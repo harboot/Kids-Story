@@ -14,7 +14,7 @@ test('portrait widens the view up to the limit, then steps the camera back', () 
   const tablet = adaptStoryFraming(frame, 3 / 4), phone = adaptStoryFraming(frame, 390 / 844);
   assert.ok(tablet.framing.verticalFov > frame.verticalFov && tablet.framing.verticalFov <= 80);
   assert.equal(phone.framing.verticalFov, 80);
-  assert.ok(phone.distanceScale > 1 && phone.distanceScale <= 1.6);
+  assert.ok(phone.distanceScale > 1 && phone.distanceScale <= 1.45);
   assert.ok(phone.framing.minVerticalFov <= phone.framing.verticalFov);
   // About 60% of the landscape width stays visible.
   const width = ({ framing, distanceScale }, aspect) => Math.tan(framing.verticalFov * Math.PI / 360) * aspect * distanceScale;
