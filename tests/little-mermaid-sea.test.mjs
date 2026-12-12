@@ -50,7 +50,7 @@ test('ambient bubbles rise from the vents and the starfish tap adds more', () =>
   const visible = () => { let n = 0; const m = new THREE.Matrix4(); for (let i = 0; i < bubbles.count; i++) { bubbles.getMatrixAt(i, m); if (m.elements[0] > 0) n++; } return n; };
   assert.ok(visible() > 0, 'vents release bubbles within five seconds');
   const before = visible();
-  scene.tapTargets.find(target => target.id === 'starfish').onTap({});
+  scene.tapTargets.find(target => target.id === 'starfish-1').onTap({});
   for (let i = 0; i < 30; i++) scene.update(1 / 60);
   assert.ok(visible() > before);
   scene.reset();

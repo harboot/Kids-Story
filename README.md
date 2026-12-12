@@ -16,10 +16,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Stage 3: the round undersea diorama for scene 1: sandy floor, a ring of rock
   cliffs, coral gardens, swaying kelp, a water dome, light rays, ambient bubbles and
   the sea king's palace in the distance.
+- Stage 4: sea creatures with idle animation and a tap reaction each: three kinds of
+  fish in schools (bubbles from their mouths), two crabs, three starfish, a clam, two
+  jellyfish and an octopus that waves all eight tentacles.
 - Choose Story menu at start (Fullscreen, Sound, Choose Story at the top right) and
   portrait support.
 
-Sea creatures, the mermaids, their reactions and the offline PWA follow in the next stages.
+The mermaids, more reaction variety, sound and the offline PWA follow in the next stages.
 
 ## Structure
 
