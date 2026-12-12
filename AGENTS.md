@@ -22,6 +22,14 @@ objects to see them react.
   starts high and far, sweeps around the diorama and settles on the normal pose. A
   tap or drag hurries it to a quick finish; reduced motion skips it. The button at
   the bottom right replays it.
+- Size: no tappable character or animal is smaller than 1.4 units in its largest
+  dimension (the camera orbits at about 10.5 units). The main character of a scene
+  (for example the Little Mermaid) is clearly the largest tappable figure.
+- Tempo: reactions last about 1.6 to 2.6 seconds and move calmly, never shaking.
+  Drive oscillations from phase clocks that advance by `speed × dt`; never write
+  `sin(time × speed)` with a speed that changes during a reaction (it jitters), and
+  blend between idle and reaction poses instead of switching. Each story checks
+  this with a scale-and-tempo test (see `tests/little-mermaid-scale-tempo.test.mjs`).
 - Every important object is a tap target with a short, repeatable reaction
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger

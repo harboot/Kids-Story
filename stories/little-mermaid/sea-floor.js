@@ -133,7 +133,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     }
     batchStaticMeshes(THREE, patch);
     const hit = createHitBox(THREE, patch, { radius: 1.2, y: .5, name: `coral-${p + 1} hit area` });
-    const reaction = createTapReaction({ duration: 1, variations: 1,
+    const reaction = createTapReaction({ duration: 1.6, variations: 1,
       apply(t) { const e = pulse(t) * (reducedMotion() ? .3 : 1); patch.scale.set(1 - e * .08, 1 + e * .18, 1 - e * .08); },
       rest() { patch.scale.setScalar(1); } });
     taps.push({ id: `coral-${p + 1}`, object: patch, hit, reaction, sound: 'coral', emitAt: { x: patch.position.x, y: seaFloorHeight(patch.position.x, patch.position.z) + .6, z: patch.position.z } });
@@ -143,13 +143,14 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   // groups; every segment is one instance of a single InstancedMesh that follows
   // its joint each frame (one draw call for all kelp).
   const kelpSegment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
-  const kelpParts = [], kelpTufts = [];
+  const kelpParts = [], kelpTufts = [], kelpSways = [];
   for (let i = 0; i < 16; i++) {
     const a = (i + .5) / 16 * TAU, r = between(3.6, 8.6);
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
     kelpTufts.push(tuft);
-    const sway = { boost: 0 };
+    const sway = { boost: 0, clock: 0, tilt: 0 };
+    kelpSways.push(sway);
     const stems = 2 + (i % 2);
     for (let k = 0; k < stems; k++) {
       let parent = addGroup(THREE, tuft, 'Kelp stem', (k - 1) * .16, 0, (k % 2) * .12);
@@ -162,7 +163,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
       }
     }
     const hit = createHitBox(THREE, tuft, { radius: .6, y: 1.1, name: `kelp-${i + 1} hit area` });
-    const reaction = createTapReaction({ duration: 1.6, variations: 1, apply(t) { sway.boost = pulse(t); }, rest() { sway.boost = 0; } });
+    const reaction = createTapReaction({ duration: 2.6, variations: 1, apply(t) { sway.boost = pulse(t); }, rest() { sway.boost = 0; } });
     taps.push({ id: `kelp-${i + 1}`, object: tuft, hit, reaction, sound: 'kelp', emitAt: { x, y: tuft.position.y + .4, z } });
   }
 
@@ -223,11 +224,17 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     update(dt) {
       time += dt;
       const calm = reducedMotion() ? .3 : 1;
+      // Each tuft's sway clock advances by speed × dt (once per tuft per frame), so
+      // a tap that speeds the sway up changes its tempo smoothly instead of shaking.
+      for (const sway of kelpSways) {
+        sway.clock += dt * (1.2 + sway.boost * 1.3);
+        sway.tilt += dt * .9 * (1 + sway.boost * 1.1);
+      }
       for (const { object, kind, phase, sway } of animated) {
         if (kind === 'kelp') {
-          const strong = sway.boost, speed = 1.2 + strong * 4, size = (.1 + strong * .3) * calm;
-          object.rotation.z = Math.sin(time * speed + phase) * size;
-          object.rotation.x = Math.cos(time * .9 * (1 + strong * 3) + phase) * size * .5;
+          const size = (.1 + sway.boost * .28) * calm;
+          object.rotation.z = Math.sin(sway.clock + phase) * size;
+          object.rotation.x = Math.cos(sway.tilt + phase) * size * .5;
         }
         else if (kind === 'fan') object.rotation.y = Math.sin(time * .8 + phase) * .18 * calm;
         else object.rotation.z = -.18 + Math.sin(time * .25 + phase) * .05 * calm;

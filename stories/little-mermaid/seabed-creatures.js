@@ -6,10 +6,11 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 const TAU = Math.PI * 2;
 
 /** A crab that scuttles sideways. Taps alternate: claps its raised claws and hops, then dances in a circle. */
-export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, color = 0xe8453c }) {
+export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, color = 0xe8453c, scale = 1.45 }) {
   const { matte, mesh } = kit;
   const home = { x, z };
   const root = addGroup(THREE, scene, `Crab ${id}`, x, sea.height(x, z), z, yaw);
+  root.scale.setScalar(scale);
   const body = addGroup(THREE, root, 'Crab body', 0, .2, 0);
   const shell = matte(color), dark = matte(0xb52f2b);
   mesh(kit.facet, shell, 0, 0, 0, .36, .15, .28, body);
@@ -36,8 +37,8 @@ export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMo
     legs.push({ hip, side, phase: k * 2.1 + (side > 0 ? 1 : 0) });
   }
   const hit = createHitBox(THREE, root, { radius: .55, y: .25, name: `${id} hit area` });
-  let clap = 0, hop = 0, spin = 0, walk = x * 3 + z;
-  const reaction = createTapReaction({ duration: 1.4, variations: 2,
+  let clap = 0, hop = 0, spin = 0, walk = x * 3 + z, stride = 1;
+  const reaction = createTapReaction({ duration: 2.2, variations: 2,
     apply(t, variation) {
       clap = pulse(t);
       hop = variation ? Math.abs(Math.sin(t * Math.PI * 4)) * (reducedMotion() ? .02 : .12) : pulse(Math.min(1, t * 2)) * (reducedMotion() ? .05 : .35);
@@ -52,14 +53,15 @@ export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMo
       root.rotation.y = yaw + spin;
       const busy = reaction.active;
       if (!busy) walk += dt * (reducedMotion() ? .3 : .8);
+      stride += ((busy ? 0 : 1) - stride) * Math.min(1, dt * 6); // Legs ease still, never snap.
       const offset = Math.sin(walk) * .7;
       const sx = Math.cos(yaw), sz = -Math.sin(yaw); // the crab's local +X in the world
       root.position.set(home.x + sx * offset, sea.height(home.x + sx * offset, home.z + sz * offset), home.z + sz * offset);
-      body.position.y = .2 + hop + (busy ? 0 : Math.abs(Math.sin(walk * 6)) * .02);
-      for (const { hip, side, phase } of legs) hip.rotation.x = busy ? 0 : Math.sin(walk * 6 + phase) * .45 * side;
+      body.position.y = .2 + hop + Math.abs(Math.sin(walk * 6)) * .02 * stride;
+      for (const { hip, side, phase } of legs) hip.rotation.x = Math.sin(walk * 6 + phase) * .45 * side * stride;
       for (const { arm, jaw, side } of claws) {
         arm.rotation.x = -clap * .9;
-        jaw.rotation.x = busy ? Math.abs(Math.sin(time * 16)) * .5 : .1 + Math.sin(time * 2 + side) * .08;
+        jaw.rotation.x = (.1 + Math.sin(time * 2 + side) * .08) * (1 - clap) + Math.abs(Math.sin(time * 7)) * .5 * clap;
       }
     },
     reset() { reaction.reset(); },
@@ -76,7 +78,7 @@ export function createStarfish({ THREE, scene, kit, sea, bubbles, sound = () => 
   mesh(kit.facet, matte(0xffd3a0), 0, .03, 0, .14, .08, .14, root);
   const hit = createHitBox(THREE, root, { radius: .55, y: .1, name: `${id} hit area` });
   const rest = root.position.y;
-  const reaction = createTapReaction({ duration: 1.2, variations: 2,
+  const reaction = createTapReaction({ duration: 1.8, variations: 2,
     apply(t, variation) {
       root.position.y = rest + pulse(t) * (reducedMotion() ? .1 : .7);
       root.rotation.y = (variation ? -1 : 1) * t * TAU;
@@ -98,9 +100,10 @@ export function createStarfish({ THREE, scene, kit, sea, bubbles, sound = () => 
 }
 
 /** A clam that breathes slowly. Taps alternate: opens wide with a shining pearl, then the pearl hops out and back. */
-export function createClam({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0 }) {
+export function createClam({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, scale = 1.6 }) {
   const { matte, mesh } = kit;
   const root = addGroup(THREE, scene, `Clam ${id}`, x, sea.height(x, z), z, yaw);
+  root.scale.setScalar(scale);
   const half = new THREE.SphereGeometry(.45, 8, 4, 0, TAU, 0, Math.PI / 2);
   const shellColor = matte(0xb28ad8);
   mesh(half, shellColor, 0, .02, 0, 1, .45, 1, root).rotation.x = Math.PI;
