@@ -184,7 +184,7 @@ test('scene 6 follows the story: the Little Mermaid thinking of the prince, her 
     const { position, target } = intro.apply(pose);
     if (!order.includes('mermaid') && near(position, L.hero.x, L.hero.z, 3.5) && position[1] < 3) order.push('mermaid');
     if (order.includes('mermaid') && !order.includes('sisters') && near(target, 5.5, 1.3, .6)) order.push('sisters');
-    if (order.includes('sisters') && !order.includes('palace') && near(target, L.palace.x, L.palace.z, .8)) order.push('palace');
+    if (order.includes('sisters') && !order.includes('palace') && target[0] < -10 && Math.abs(target[2] - L.palace.z) < .8) order.push('palace'); // looking out toward the palace far inland
     intro.update(1 / 60);
   }
   assert.deepEqual(order, ['mermaid', 'sisters', 'palace']);

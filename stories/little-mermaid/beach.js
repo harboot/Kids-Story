@@ -184,28 +184,29 @@ export function createOrangeTree({ THREE, scene, kit, sound = () => {}, reducedM
  * Trees and houses stand beyond the portrait camera (r > 16.5) or well inside the
  * orbit; everything is baked into instanced batches.
  */
-export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9 } = {}) {
+export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9, shore = BEACH.shore, top = 2, village = true } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
+  const height = (x, z) => beachHeight(x, z, shore, top), shift = shore - BEACH.shore; // the land and its things follow the shore line
   const group = addGroup(THREE, scene, 'Shore scenery');
   const stone = [0x7d8794, 0x6c7684, 0x8d96a2, 0x767060].map(matte);
   for (const { x, z, s } of rocks) {
-    const y = beachHeight(x, z);
+    const y = height(x, z);
     mesh(kit.facet, stone[0], x, y + .45 * s, z, 1.2 * s, 1.1 * s, 1 * s, group).rotation.y = random() * 3;
     mesh(kit.facet, stone[1], x + .6 * s, y + .25 * s, z + .4 * s, .7 * s, .6 * s, .6 * s, group);
     mesh(kit.facet, stone[2], x - .5 * s, y + .2 * s, z - .45 * s, .55 * s, .5 * s, .5 * s, group);
   }
   // Pebbles and small stones on the sand.
   for (let i = 0; i < 22; i++) {
-    const x = -8 + random() * 11, z = -8 + random() * 16, s = .12 + random() * .2;
-    if (Math.hypot(x - .5, z - .8) < 2.2) continue; // clear of the prince and the girl
-    mesh(kit.facet, stone[i % 4], x, beachHeight(x, z) + s * .3, z, s * 1.3, s, s, group);
+    const x = shift - 8 + random() * 11, z = -8 + random() * 16, s = .12 + random() * .2;
+    if (!shift && Math.hypot(x - .5, z - .8) < 2.2) continue; // clear of the prince and the girl
+    mesh(kit.facet, stone[i % 4], x, height(x, z) + s * .3, z, s * 1.3, s, s, group);
   }
   // Trees: palms and round trees.
   const trunk = matte(0x8a6440), palmLeaf = [0x3f9a52, 0x4fae5c].map(matte), crownLeaf = [0x3f8f4e, 0x55a85c, 0x357d44].map(matte);
   const frond = new THREE.ConeGeometry(.35, 2.2, 4).rotateZ(Math.PI / 2).translate(1.1, 0, 0);
   const palm = (x, z, h) => {
-    const y = beachHeight(x, z), lean = (random() - .5) * .4;
+    const y = height(x, z), lean = (random() - .5) * .4;
     for (let k = 0; k < 4; k++) mesh(kit.round, trunk, x + lean * k * .3, y + h * (k + .5) / 4, z, .16 - k * .015, h / 7, .16 - k * .015, group);
     const top = { x: x + lean * 1.2, y: y + h, z };
     for (let k = 0; k < 7; k++) {
@@ -214,7 +215,7 @@ export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9
     }
   };
   const roundTree = (x, z, h) => {
-    const y = beachHeight(x, z);
+    const y = height(x, z);
     mesh(kit.round, trunk, x, y + h * .35, z, .18, h * .35, .18, group);
     for (let k = 0; k < 3; k++) mesh(kit.facet, crownLeaf[k], x + (k - 1) * .5, y + h * .8 + (k % 2) * .4, z + (k - 1) * .2, h * .32, h * .28, h * .32, group);
   };
@@ -224,18 +225,20 @@ export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9
     spots.push([Math.cos(a) * r, Math.sin(a) * r]);
   }
   spots.forEach(([x, z], i) => (i % 3 ? roundTree : palm)(x, z, 2.6 + random() * 2.2));
-  for (const [x, z] of [[-6.5, 5.5], [-7, -6.2], [-3.8, -7.4], [1.5, -7.8], [-8, 1.5]]) palm(x, z, 3 + random());
+  for (const [x, z] of [[-6.5, 5.5], [-7, -6.2], [-3.8, -7.4], [1.5, -7.8], [-8, 1.5]]) palm(x + shift, z, 3 + random());
   // The village far away.
+  if (village) {
   const walls = [0xf4ead8, 0xf2d6b8, 0xe8eef2, 0xf6e3c4].map(matte), roofs = [0xc8644a, 0x4f7fa8, 0xd08a4a].map(matte), door = matte(0x8a5a3c), glass = matte(0x8fc8e8);
   const roof = new THREE.CylinderGeometry(0, 1, 1, 4, 1).rotateY(Math.PI / 4);
   [[-21, 4, .4], [-19.5, 9.5, .9], [-23, -3, -.2], [-20, -12.5, -.6], [-17, 15, 1.2], [-24.5, 9, .3]].forEach(([x, z, yaw], i) => {
-    const house = addGroup(THREE, group, 'House', x, beachHeight(x, z) - .05, z, yaw + Math.PI / 2);
+    const house = addGroup(THREE, group, 'House', x, height(x, z) - .05, z, yaw + Math.PI / 2);
     const w = 2 + (i % 3) * .5, d = 1.8, h = 1.6 + (i % 2) * .7;
     mesh(kit.box, walls[i % 4], 0, h / 2, 0, w, h, d, house);
     mesh(roof, roofs[i % 3], 0, h + .5, 0, w * .78, 1, d * .78, house);
     mesh(kit.box, door, 0, .45, d / 2 + .01, .45, .9, .04, house);
     for (const wx of [-w * .3, w * .3]) mesh(kit.box, glass, wx, h * .6, d / 2 + .01, .35, .35, .04, house);
   });
+  }
   batchStaticMeshes(THREE, group);
   return group;
 }
