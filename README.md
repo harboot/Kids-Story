@@ -10,9 +10,23 @@ fish, crabs, starfish, an octopus and her two older sisters.
 
 ## Status
 
-Stage 1 (foundation) is in place: the CORE modules copied from
-[Kids-World](https://github.com/harboot/Kids-World) and their tests. The story shell,
-the first scene and the offline PWA follow in the next stages.
+- Stage 1: CORE modules copied from [Kids-World](https://github.com/harboot/Kids-World).
+- Stage 2: story shell with the story card, 360° finger-drag rotation, scene
+  navigation and a test scene with a starfish that reacts to taps.
+
+The full undersea scene and the offline PWA follow in the next stages.
+
+## Structure
+
+- `story.js` registers the stories; `core/story-shell.js` plays one story.
+- `core/story-scene.js` is the scene template (`createStoryScene(...).complete({ tapTargets, update, reset, unload })`).
+- `core/scene-orbit.js` turns the camera around the scene when the child drags.
+- `core/tap-reactions.js` runs short, repeatable tap reactions.
+- `core/scene-loader.js` builds one scene at a time and disposes it on leave.
+- `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
+
+Open a scene directly with `?story=little-mermaid&scene=under-the-sea`. Add
+`&view=fps` for the frame meter. Arrow keys also turn the scene.
 
 ## Development
 

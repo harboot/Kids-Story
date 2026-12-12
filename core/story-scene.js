@@ -1,0 +1,40 @@
+import { validateTapTargets } from './tap-interactions.js';
+
+// Standard story diorama: a round scene seen from slightly above. +Z faces the
+// starting camera; the child turns the camera all the way around the target.
+export const STORY_SCENE = Object.freeze({
+  position: Object.freeze([0, 4.2, 10.5]),
+  target: Object.freeze([0, 1, 0]),
+  framing: Object.freeze({ referenceAspect: 16/9, verticalFov: 52, minVerticalFov: 42 }),
+});
+
+export function createStoryScene({ id, title, text, renderScene, position = STORY_SCENE.position,
+  target = STORY_SCENE.target, framing = {} }) {
+  const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+  const words = v => typeof v === 'string' && v.trim().length > 0;
+  if (!words(id) || !words(title) || !words(text) || !renderScene?.isScene || !vector(position) || !vector(target) ||
+      Math.hypot(position[0] - target[0], position[2] - target[2]) < 1e-6) throw new TypeError('Invalid story scene');
+  const frame = { ...STORY_SCENE.framing, ...framing };
+  if (![frame.referenceAspect, frame.verticalFov, frame.minVerticalFov].every(Number.isFinite) ||
+      frame.referenceAspect <= 0 || frame.minVerticalFov <= 0 || frame.verticalFov >= 180 || frame.minVerticalFov > frame.verticalFov)
+    throw new RangeError('Invalid story scene framing');
+  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene });
+
+  function complete({ tapTargets = [], update, reset, unload, music } = {}) {
+    if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');
+    const targets = tapTargets.map(target => ({ ...target, sceneId: target.sceneId ?? id }));
+    validateTapTargets(targets, [{ id }]);
+    return { id, scene: renderScene, config, position: config.position, target: config.target, tapTargets: targets, update, reset, unload, music };
+  }
+  return { config, complete };
+}
+
+/** An invisible, larger pick volume for small objects. It never draws but still receives raycasts. */
+export function createHitBox(THREE, parent, { radius = .6, y = 0, name = 'Hit area' } = {}) {
+  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 8, 6), material);
+  mesh.name = name;
+  mesh.position.y = y;
+  parent.add(mesh);
+  return mesh;
+}

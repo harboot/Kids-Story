@@ -1,0 +1,55 @@
+// THREE-free 360° orbit around a scene's target on the vertical axis.
+// Dragging across the screen turns the scene; releasing coasts briefly to a stop.
+const TAU = Math.PI * 2;
+const wrap = angle => ((angle % TAU) + TAU) % TAU;
+
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02 }) {
+  const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+  if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
+  if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
+  const dx = position[0] - target[0], dz = position[2] - target[2];
+  const radius = Math.hypot(dx, dz), startAngle = Math.atan2(dx, dz);
+  if (radius < 1e-6) throw new RangeError('Orbit camera must not sit above its target');
+  let angle = 0, velocity = 0, pending = 0, holding = false;
+
+  return {
+    get angle() { return angle; },
+    get velocity() { return velocity; },
+    get moving() { return holding || pending !== 0 || velocity !== 0; },
+    /** dx in pixels across a view `width` pixels wide. Dragging right turns the scene right. */
+    drag(dxPixels, width) {
+      if (!Number.isFinite(dxPixels) || !Number.isFinite(width) || width <= 0) return false;
+      holding = true;
+      pending -= dxPixels / width * turnPerWidth;
+      return true;
+    },
+    /** End of a drag: keep the last speed and let it coast. */
+    release() { holding = false; },
+    /** Turn by a fixed amount (keyboard). */
+    nudge(radians) { if (Number.isFinite(radians)) { angle = wrap(angle + radians); velocity = 0; } },
+    update(dt) {
+      if (!Number.isFinite(dt) || dt <= 0) return false;
+      if (pending !== 0) {
+        angle = wrap(angle + pending);
+        const speed = Math.max(-maxSpeed, Math.min(maxSpeed, pending / dt));
+        velocity = velocity * .35 + speed * .65;
+        pending = 0;
+        return true;
+      }
+      if (holding) { velocity = 0; return false; }
+      if (velocity === 0) return false;
+      angle = wrap(angle + velocity * dt);
+      velocity *= Math.exp(-damping * dt);
+      if (Math.abs(velocity) < minSpeed) velocity = 0;
+      return true;
+    },
+    reset() { angle = 0; velocity = 0; pending = 0; holding = false; },
+    pose() {
+      const a = startAngle + angle;
+      return {
+        position: [target[0] + Math.sin(a) * radius, position[1], target[2] + Math.cos(a) * radius],
+        target: [...target],
+      };
+    },
+  };
+}

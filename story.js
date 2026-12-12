@@ -1,0 +1,21 @@
+import { createStoryShell } from './core/story-shell.js';
+import { storyMetadata } from './stories/catalog.js';
+
+const loadThree = () => import('./vendor/three.module.min.js');
+
+export const stories = {
+  'little-mermaid': { ...storyMetadata['little-mermaid'], loadModule: () => import('./stories/little-mermaid/index.js') },
+};
+
+export function startStory(root) {
+  return createStoryShell({ root, loadThree, stories, defaultStory: 'little-mermaid' });
+}
+
+const root = document.querySelector('#story');
+if (root) startStory(root).then(shell => { globalThis.kidsStory = shell; }).catch(error => {
+  console.error(error);
+  root.dataset.state = 'error';
+  const notice = root.querySelector('#notice');
+  notice.hidden = false;
+  notice.textContent = 'The story could not be loaded. Reload the page to try again.';
+});
