@@ -56,6 +56,11 @@ fish, crabs, starfish, an octopus and her two older sisters.
   over the sea), a little boat, two swans (wing beats, then a dip), the Little
   Mermaid resting on a rock (tap: she sighs, then dreams) and her sisters (tap:
   one swims over and hugs her).
+- Scene 7 "The Sea Witch's Cave": a soft purple-and-green glowing cave with a
+  bubbling cauldron (colored bubbles, the brew changes color), glowing anemones,
+  the potion bottle, a pufferfish, a little whirlpool at the entrance, a gentle old
+  sea witch (tap: she raises her shell staff) and the Little Mermaid (tap: little
+  music notes float from her mouth into the bottle).
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow).
@@ -72,7 +77,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
 
-Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`). Add
+Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
 ## Development
