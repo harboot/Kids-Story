@@ -1,43 +1,90 @@
-// THREE-free opening cinematic for a story scene. For `duration` seconds the
-// camera starts high and far, sweeps around the diorama and settles exactly on
-// the orbit's normal pose. It is an offset on top of the orbit, so a drag during
-// the cinematic still turns the scene. A tap or drag speeds it to a quick finish.
-const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-const clamp01 = n => Math.max(0, Math.min(1, n));
+// THREE-free opening cinematic for a story scene, defined per scene as data.
+//
+// A cinematic is { duration, keys }. Each key places the camera at time `t`
+// (seconds) around a look point:
+//   { t, look: [x, y, z], angle, distance, height }
+//   look      the point the camera looks at
+//   angle     radians around the look point, relative to the orbit's own angle
+//             (0 = the side the child is viewing from)
+//   distance  horizontal distance from the look point
+//   height    camera height above the look point
+// The cinematic always ends on the orbit's normal pose at `duration`; give
+// `endAngle` (a multiple of 2π, default 0) to arrive after full turns. Keys are
+// joined by a smooth cubic curve, so the camera never stops between shots.
+// Distances and heights scale with the orbit (portrait steps back). Dragging
+// still turns the scene; a tap or drag hurries the cinematic to a quick finish.
+const TAU = Math.PI * 2;
 
-export const STORY_INTRO = Object.freeze({ duration: 5, sweep: -Math.PI * 1.5, distance: 1.3, height: 2.4, skip: .6 });
+export const DEFAULT_INTRO = Object.freeze({
+  duration: 5,
+  keys: Object.freeze([Object.freeze({ t: 0, look: [0, 1, 0], angle: TAU * .75, distance: 13.6, height: 7.7 })]),
+  endAngle: 0,
+});
+export const INTRO_SKIP = .6;
 
-export function createStoryIntro({ duration = STORY_INTRO.duration, sweep = STORY_INTRO.sweep, distance = STORY_INTRO.distance,
-  height = STORY_INTRO.height, skip = STORY_INTRO.skip } = {}) {
-  if (![duration, skip].every(n => Number.isFinite(n) && n > 0) || ![sweep, distance, height].every(Number.isFinite))
-    throw new RangeError('Invalid story intro settings');
-  let progress = 1, rate = 0;
+const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+
+export function validateIntro(intro) {
+  if (!intro || !Number.isFinite(intro.duration) || intro.duration <= 0 || !Array.isArray(intro.keys) || !intro.keys.length)
+    throw new TypeError('A cinematic needs a duration and keys');
+  let last = -Infinity;
+  for (const key of intro.keys) {
+    if (!Number.isFinite(key.t) || key.t <= last || key.t >= intro.duration || !vector(key.look) ||
+        ![key.angle, key.distance, key.height].every(Number.isFinite) || key.distance < 0)
+      throw new TypeError('Invalid cinematic key');
+    last = key.t;
+  }
+  if (intro.endAngle !== undefined && (!Number.isFinite(intro.endAngle) || Math.abs(intro.endAngle / TAU - Math.round(intro.endAngle / TAU)) > 1e-9))
+    throw new RangeError('endAngle must be a multiple of 2π');
+  return intro;
+}
+
+// Cubic Hermite through the keys with tangents from the neighbours (Catmull-Rom
+// for uneven times); the first and last keys start and end at rest.
+function sample(points, time) {
+  const n = points.length;
+  if (time <= points[0].t) return points[0].v;
+  if (time >= points[n - 1].t) return points[n - 1].v;
+  let i = 0;
+  while (points[i + 1].t < time) i++;
+  const a = points[i], b = points[i + 1], h = b.t - a.t, s = (time - a.t) / h;
+  const tangent = j => (j === 0 || j === n - 1) ? a.v.map(() => 0)
+    : points[j + 1].v.map((v, c) => (v - points[j - 1].v[c]) / (points[j + 1].t - points[j - 1].t));
+  const ma = tangent(i), mb = tangent(i + 1);
+  const h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2;
+  return a.v.map((v, c) => h00 * v + h10 * h * ma[c] + h01 * b.v[c] + h11 * h * mb[c]);
+}
+
+export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = {}) {
+  let plan = validateIntro(intro), time = Infinity, rate = 1;
 
   return {
-    get active() { return progress < 1; },
-    get progress() { return progress; },
+    get active() { return time < plan.duration; },
+    get duration() { return plan.duration; },
+    get progress() { return Math.min(1, time / plan.duration); },
+    /** Use another scene's cinematic (stops the current one). */
+    setIntro(next = DEFAULT_INTRO) { plan = validateIntro(next ?? DEFAULT_INTRO); time = Infinity; },
     /** Start (or restart) the cinematic from its first frame. */
-    play() { progress = 0; rate = 1 / duration; },
+    play() { time = 0; rate = 1; },
     /** Finish quickly (about `skip` seconds) instead of cutting to the end. */
-    hurry() { if (progress < 1) rate = Math.max(rate, (1 - progress) / skip); },
-    stop() { progress = 1; rate = 0; },
+    hurry() { if (time < plan.duration) rate = Math.max(rate, (plan.duration - time) / skip); },
+    stop() { time = Infinity; },
     update(dt) {
-      if (progress >= 1 || !Number.isFinite(dt) || dt <= 0) return false;
-      progress = Math.min(1, progress + dt * rate);
+      if (time >= plan.duration || !Number.isFinite(dt) || dt <= 0) return false;
+      time = Math.min(plan.duration, time + dt * rate);
       return true;
     },
-    /** Bend an orbit pose ({ position, target }) for the current frame. */
-    apply({ position, target }) {
-      if (progress >= 1) return { position: [...position], target: [...target] };
-      const rest = 1 - easeInOut(clamp01(progress));
+    /** The camera pose for this frame, given the orbit pose and its distance scale. */
+    apply({ position, target }, scale = 1) {
+      if (time >= plan.duration) return { position: [...position], target: [...target] };
       const dx = position[0] - target[0], dz = position[2] - target[2];
-      const radius = Math.hypot(dx, dz) * (1 + (distance - 1) * rest);
-      const angle = Math.atan2(dx, dz) + sweep * rest;
-      const lift = (position[1] - target[1]) * (1 + (height - 1) * rest);
-      return {
-        position: [target[0] + Math.sin(angle) * radius, target[1] + lift, target[2] + Math.cos(angle) * radius],
-        target: [...target],
-      };
+      const base = Math.atan2(dx, dz);
+      const point = key => ({ t: key.t, v: [key.angle, key.distance * scale, key.height * scale, ...key.look] });
+      const points = plan.keys.map(point);
+      points.push({ t: plan.duration, v: [plan.endAngle ?? 0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
+      const [angle, distance, height, lx, ly, lz] = sample(points, time);
+      const a = base + angle;
+      return { position: [lx + Math.sin(a) * distance, ly + height, lz + Math.cos(a) * distance], target: [lx, ly, lz] };
     },
   };
 }

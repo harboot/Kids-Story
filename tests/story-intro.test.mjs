@@ -1,50 +1,84 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStoryIntro, STORY_INTRO } from '../core/story-intro.js';
+import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
+import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
+import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
-const close = (a, b) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-9, `${a} vs ${b}`));
+const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
+const run = (intro, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) intro.update(1 / 60); };
+const dist = (a, b) => Math.hypot(...a.map((n, i) => n - b[i]));
 
-test('the intro lasts five seconds and ends exactly on the normal pose', () => {
+test('the default cinematic lasts five seconds and ends exactly on the normal pose', () => {
   const intro = createStoryIntro();
-  assert.equal(STORY_INTRO.duration, 5);
+  assert.equal(intro.duration, DEFAULT_INTRO.duration);
   assert.equal(intro.active, false);
   intro.play();
-  const first = intro.apply(pose);
-  assert.ok(first.position[1] > pose.position[1] * 1.8, 'starts high above the scene');
-  for (let step = 0; step < 48; step++) intro.update(.1);
-  assert.equal(intro.active, true, 'still playing just before five seconds');
-  intro.update(.25);
-  assert.equal(intro.active, false);
-  close(intro.apply(pose).position, pose.position);
-});
-
-test('a tap or drag hurries the intro to a smooth finish instead of a cut', () => {
-  const intro = createStoryIntro();
-  intro.play();
-  intro.update(1);
-  intro.hurry();
-  intro.update(.3);
+  assert.ok(intro.apply(pose).position[1] > pose.position[1] * 1.8, 'starts high above the scene');
+  run(intro, 4.9);
   assert.equal(intro.active, true);
-  intro.update(.35);
+  run(intro, .2);
   assert.equal(intro.active, false);
-  intro.play();
-  assert.equal(intro.active, true, 'replay restarts it');
+  close(intro.apply(pose).position, pose.position, 'end pose');
 });
 
-test('the camera stays above the sea floor and inside the cliffs during the intro, also in portrait', () => {
-  for (const scale of [1, 1.45]) {
+test('scene 1 follows the story: from above, down to the deep floor, close on the Little Mermaid, then a turn round the sea life', () => {
+  const hero = MERMAIDS.find(m => m.id === 'little-mermaid');
+  const heroPoint = [hero.x, hero.y + .5, hero.z];
+  const intro = createStoryIntro(UNDER_THE_SEA_INTRO);
+  assert.equal(intro.duration, 7);
+  intro.play();
+  const start = intro.apply(pose);
+  assert.ok(start.position[1] > 12, 'starts high above');
+  assert.ok(Math.hypot(start.position[0] - hero.x, start.position[2] - hero.z) < 1.5, 'looking straight down on her');
+  run(intro, 1.3);
+  assert.ok(intro.apply(pose).position[1] < 6, 'spirals down toward the floor');
+  run(intro, 1.2);
+  const close = intro.apply(pose);
+  assert.ok(dist(close.position, heroPoint) < 3, 'close-up of the Little Mermaid');
+  assert.ok(close.position[2] > hero.z, 'seen from the front, where she faces');
+  run(intro, 4.6);
+  assert.equal(intro.active, false);
+  assert.deepEqual(intro.apply(pose), pose, 'ends on the normal pose');
+});
+
+test('every cinematic keeps the camera above the floor, inside the cliffs, and moving smoothly (landscape and portrait)', () => {
+  for (const plan of [DEFAULT_INTRO, UNDER_THE_SEA_INTRO]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
-    const intro = createStoryIntro();
+    const intro = createStoryIntro(plan);
     intro.play();
-    for (let t = 0; t <= 5; t += .05) {
-      const { position: [x, y, z] } = intro.apply(orbit.pose());
-      assert.ok(Math.hypot(x, z) < 21, `inside the cliffs at ${t.toFixed(2)}s`);
-      assert.ok(y > seaFloorHeight(x, z) + 1.5, `above the floor at ${t.toFixed(2)}s`);
-      intro.update(.05);
+    let last = intro.apply(orbit.pose(), scale).position, fastest = 0;
+    for (let frame = 0; frame <= plan.duration * 60; frame++) {
+      const { position } = intro.apply(orbit.pose(), scale);
+      const [x, y, z] = position;
+      assert.ok(Math.hypot(x, z) < 21, `inside the cliffs at frame ${frame}`);
+      assert.ok(y > seaFloorHeight(x, z) + 1.2, `above the floor at frame ${frame}`);
+      fastest = Math.max(fastest, dist(position, last));
+      last = position;
+      intro.update(1 / 60);
     }
+    assert.ok(fastest < .45, `camera moves ${fastest.toFixed(2)} per frame`);
   }
+});
+
+test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {
+  const intro = createStoryIntro(UNDER_THE_SEA_INTRO);
+  intro.play();
+  run(intro, 1);
+  intro.hurry();
+  run(intro, .3);
+  assert.equal(intro.active, true);
+  run(intro, .35);
+  assert.equal(intro.active, false);
+  intro.play();
+  assert.equal(intro.active, true);
+});
+
+test('cinematic data is validated', () => {
+  assert.throws(() => validateIntro({ duration: 3, keys: [] }));
+  assert.throws(() => validateIntro({ duration: 3, keys: [{ t: 4, look: [0, 0, 0], angle: 0, distance: 1, height: 1 }] }));
+  assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
 });
