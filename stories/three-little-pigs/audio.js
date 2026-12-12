@@ -57,6 +57,7 @@ export const SOUNDS = Object.freeze({
   strawRebuild: [noise(60, 76, 1.6, .03, 0, 1.2, .4), ...bell([67, 72, 76, 79], .03, { step: .2, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.6])],
   pigRun: [...[0, .15, .3, .45, .6, .75, .9].map(t => noise(62, 58, .05, .03, t, 2, .01)), ...[0, .2, .4].map((t, k) => tone(79 + k * 2, 74 + k * 2, .1, .03, t + 1.1))],
   gust: [noise(58, 72, 2, .045, 0, .8, .5)],
+  pigScared: [tone(79, 86, .15, .035), tone(84, 76, .25, .03, .2)],
   wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 

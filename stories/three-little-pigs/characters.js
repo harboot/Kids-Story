@@ -187,7 +187,7 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0 }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0, panic = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   y += pedestal * scale; // standing on a little stack of bricks
@@ -294,7 +294,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
@@ -302,9 +302,11 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       play = kind === 'pip' && !laugh && !run && !variation ? hold(t, 0, .8) : 0;
       fiddling = fiddle && !variation ? hold(t, 0, .8) : 0;
       spin = fiddle && !variation ? smooth((t - .1) / .75) * TAU * (reducedMotion() ? 0 : 1) : 0; // one whole turn as he plays
-      laughing = laugh && (run ? variation : !variation) ? hold(t, 0, .78) : 0;
-      running = run && !variation ? hold(t, 0, .85, .15) : 0;
-      runAngle = run && !variation ? smooth(t) * TAU * (reducedMotion() ? 0 : 1) : 0; // once round a little loop, back where he started
+      const scared = panicW > .5; // inside the house while the wolf huffs: a fright hop instead
+      fright = scared ? Math.sin(Math.PI * smooth(t / .5)) * (t < .5 ? 1 : 0) : 0;
+      laughing = !scared && laugh && (run ? variation : !variation) ? hold(t, 0, .78) : 0;
+      running = !scared && run && !variation ? hold(t, 0, .85, .15) : 0;
+      runAngle = !scared && run && !variation ? smooth(t) * TAU * (reducedMotion() ? 0 : 1) : 0; // once round a little loop, back where he started
       lay = build && !variation ? hold(t, 0, .75, .25) : 0;
       toss = kind === 'pod' && !fiddle && !laugh && !variation ? pulse(t) * calm : 0;
       catchArms = kind === 'pod' && !fiddle && !laugh && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
@@ -317,12 +319,17 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
-    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; fright = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
     id: look.id, root, object: root, hit, character, head,
-    onTap() { const variation = reaction.trigger(); sound(run && !variation ? 'pigRun' : laugh && (run ? variation : !variation) ? 'giggle' : fiddle && !variation ? 'fiddle' : build && !variation ? 'brickLay' : sounds[variation]); },
+    /** Run to a new spot (x, z), then face `toYaw`; `panicky` says whether he panics there. */
+    dashTo(tx, tz, toYaw = yaw, panicky = false, time = 1.6) { dash = { t: 0, time, fx: root.position.x, fz: root.position.z, fyaw: root.rotation.y, tx, tz, tyaw: toYaw, panic: panicky }; },
+    get panicking() { return panicking; },
+    /** Put him straight at a spot (no run). */
+    place(tx, tz, toYaw = yaw, panicky = panicking) { dash = null; x = tx; z = tz; yaw = toYaw; panicking = panicky; panicW = panicky ? 1 : 0; },
+    onTap() { const variation = reaction.trigger(); sound(panicW > .5 ? 'pigScared' : run && !variation ? 'pigRun' : laugh && (run ? variation : !variation) ? 'giggle' : fiddle && !variation ? 'fiddle' : build && !variation ? 'brickLay' : sounds[variation]); },
     update(dt) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1;
@@ -352,18 +359,41 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         noteWait -= dt;
         if (notes && play > .5 && noteWait <= 0) { noteWait = .32; notes.emit(head.localToWorld(at.set(.2, .1, r * 2))); }
       }
-      root.rotation.y = yaw + spin + runAngle;
-      if (run) { // off he runs, giggling, round a little loop and back
-        const loop = 1.3 * scale, side = loop * (1 - Math.cos(runAngle)), ahead = loop * Math.sin(runAngle);
-        root.position.set(x + Math.cos(yaw) * side + Math.sin(yaw) * ahead, y, z - Math.sin(yaw) * side + Math.cos(yaw) * ahead);
+      // Where he is: home, plus a run loop, panicky pacing, or a dash to a new home.
+      panicW += Math.max(-dt * 2, Math.min(dt * 2, (panicking && !dash ? 1 : 0) - panicW));
+      paceClock += dt * 2.2;
+      const pace = Math.sin(paceClock) * .6 * scale * panicW, paceTurn = Math.max(-1, Math.min(1, Math.cos(paceClock) * 1.5)) * Math.PI / 2 * panicW;
+      let heading = yaw + spin + runAngle + paceTurn, dashing = 0;
+      const loop = 1.3 * scale, side = loop * (1 - Math.cos(runAngle)) + pace, ahead = loop * Math.sin(runAngle);
+      let px = x + Math.cos(yaw) * side + Math.sin(yaw) * ahead, pz = z - Math.sin(yaw) * side + Math.cos(yaw) * ahead;
+      if (dash) { // a dash across to a new spot: turn to face it, run there, then face the way given
+        dash.t = Math.min(1, dash.t + dt / dash.time);
+        const go = smooth((dash.t - .15) / .75), turnTo = smooth(dash.t / .2) * (1 - smooth((dash.t - .85) / .15));
+        px = dash.fx + (dash.tx - dash.fx) * go; pz = dash.fz + (dash.tz - dash.fz) * go;
+        const toward = Math.atan2(dash.tx - dash.fx, dash.tz - dash.fz);
+        const blend = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+        heading = blend(blend(dash.fyaw, toward, turnTo), dash.tyaw, smooth((dash.t - .85) / .15));
+        dashing = Math.sin(Math.PI * dash.t);
+        if (dash.t >= 1) { x = dash.tx; z = dash.tz; yaw = dash.tyaw; panicking = dash.panic; dash = null; }
+      }
+      root.position.set(px, y, pz);
+      root.rotation.y = heading;
+      if (panicW > .01) { // hands on his head, looking this way and that
+        turn('leftShoulder', -2.6 * panicW, 0, .35 * panicW); turn('rightShoulder', -2.6 * panicW, 0, -.35 * panicW);
+        turn('leftElbow', -2 * panicW); turn('rightElbow', -2 * panicW);
+        turn('head', 0, Math.sin(paceClock * 1.4) * .35 * panicW * calm, 0);
+      }
+      character.root.position.y += fright * .3 * calm;
+      if (run || dash || panicW > .01) {
         runClock += dt * 9;
-        if (running) {
-          const swing = Math.sin(runClock) * running * calm;
+        const legs = Math.max(running, dashing, panicW * .6);
+        if (legs) {
+          const swing = Math.sin(runClock) * legs * calm;
           turn('leftHip', -.55 * swing); turn('rightHip', .55 * swing);
           turn('leftKnee', .5 * Math.max(0, swing)); turn('rightKnee', .5 * Math.max(0, -swing));
-          turn('leftShoulder', .5 * swing); turn('rightShoulder', -.5 * swing);
-          turn('spine', .15 * running); turn('head', -.1 * running);
-          character.root.position.y = Math.abs(Math.sin(runClock)) * .05 * running;
+          turn('leftShoulder', .5 * swing * (1 - panicW)); turn('rightShoulder', -.5 * swing * (1 - panicW));
+          turn('spine', .15 * legs); turn('head', -.1 * legs);
+          character.root.position.y += Math.abs(Math.sin(runClock)) * .05 * legs;
         }
       }
       if (laugh) { // laughing: leaning back, hands on the tummy, bouncing with giggles
@@ -372,7 +402,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
           turn('spine', -.22 * laughing); turn('head', -.25 * laughing);
           for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.7 * laughing, 0, -sign * .15 * laughing); turn(`${side}Elbow`, -1.7 * laughing); }
         }
-        character.root.position.y = Math.abs(Math.sin(laughClock)) * .05 * laughing * calm;
+        character.root.position.y += Math.abs(Math.sin(laughClock)) * .05 * laughing * calm;
       }
       if (build) { // busy all the time: bent over the wall, tapping bricks into place with the shovel
         workClock += dt * 3;
