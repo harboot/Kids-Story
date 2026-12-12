@@ -29,5 +29,10 @@ export const metadata = Object.freeze({
       title: "Stella's Tree House",
       text: "Pinocchio played in the woods all afternoon and never went home. When Stella asked if he had been to school, he said yes, and his nose grew longer and longer until leaves sprouted and a bird sat on it. 'I'm sorry, I told a lie,' he said, and his nose became small again.",
     }),
+    Object.freeze({
+      id: 'playtime',
+      title: 'Playtime Island',
+      text: "On the way home, Wick the rabbit took Pinocchio on a party boat to Playtime Island, where there was no school, only games and sweets. They played under the bright lights until donkey ears popped out on their heads! Pinocchio laughed 'hee-haw' and said, 'I think it's time to go home.'",
+    }),
   ]),
 });

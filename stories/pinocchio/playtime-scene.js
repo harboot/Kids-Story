@@ -1,0 +1,254 @@
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryScene, createHitBox } from '../../core/story-scene.js';
+import { addGroup } from '../../core/geometry.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
+import { createGroundMesh } from '../../core/terrain.js';
+import { seededRandom } from '../../core/random.js';
+import { metadata } from './metadata.js';
+import { createStorySound, music } from './audio.js';
+import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
+import { createVillager } from './folk.js';
+import { createMoon, createStarrySky } from './workshop.js';
+import { createBalloonCart, createCarousel, createDonkeyBits, createFairDecor, createFerrisWheel, createFireworksCart, createLollipops, createPartyBoat, createTrampoline, createWick } from './playtime.js';
+
+const SCENE = metadata.scenes.find(scene => scene.id === 'playtime');
+const TAU = Math.PI * 2;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const toward = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
+const polar = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
+// A bright, friendly night: deep blue sky, moonlight, and the fair's own lights.
+export const NIGHT_FAIR = Object.freeze({ grass: 0x4a7a62, plaza: 0xb8a8c8, sand: 0xd0c090, sea: 0x2a4a8a, sky: 0x2a3a7a, horizon: 0x5a5aa0, fog: 0x2e3e72 });
+
+// Where things stand (world space). The island's fair fills the middle; everything
+// tall stays inside r 8.8 or beyond r 13, clear of the camera ring (r 10.5 to 15).
+const DOCK = 2.5; // the dock's direction (toward the moon)
+export const PLAYTIME_LAYOUT = Object.freeze({
+  island: 17,
+  pinocchio: { x: 1.2, z: 2.2, yaw: -.25 }, // on the trampoline
+  wick: { x: -.9, z: 2.7, yaw: .35 },
+  chirp: { x: 3.1, z: 3.4, yaw: -.6 }, // on a drum
+  carousel: { x: -4.4, z: -2.6, radius: 2.3 },
+  lollipops: { x: 4.8, z: -1.4 },
+  balloons: { x: -5, z: 3.4, yaw: toward(-5, 3.4, [0, 0]) },
+  fireworks: { x: 3.4, z: -5.6, yaw: toward(3.4, -5.6, [0, 0]) },
+  kids: { x: .6, z: -2, radius: 1.3 }, // four kids chasing round and round
+  boat: { a: DOCK, r: 21, from: 34 },
+  poles: Array.from({ length: 10 }, (_, k) => polar(k / 10 * TAU + .3, 8.4)),
+  stalls: [[.4, 14.5, 'sweets'], [1.3, 15, 'cupcake'], [3.4, 14.5, 'popcorn'], [4.1, 15, 'sweets'], [4.9, 14.5, 'cupcake'], [5.7, 15, 'popcorn']].map(([a, r, kind]) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, kind })),
+  ferris: { x: -22, z: -20 },
+  village: { x: -50, z: 0 }, // home, across the sea (west)
+});
+const L = PLAYTIME_LAYOUT;
+const [boatX, boatZ] = polar(L.boat.a, L.boat.r), [fromX, fromZ] = polar(L.boat.a, L.boat.from);
+
+/**
+ * The 10-second cinematic follows the story text: the party boat sails in over the
+ * dark sea to the island, a flight over the carousel and the fireworks, down to
+ * Pinocchio and Wick, a close-up as the donkey ears pop out, then past Pinocchio out
+ * to sea, toward the village lights at home.
+ */
+export const PLAYTIME_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [boatX + 5, 1.5, boatZ - 6], angle: -1.2, distance: 9, height: 5.5 },
+    { t: 2.6, look: [boatX, 1.8, boatZ], angle: -.4, distance: 9, height: 4 },
+    { t: 4.6, look: [-3, 4, -4], angle: .6, distance: 7, height: 3.6 },
+    { t: 6.6, look: [.2, 1.8, 2.4], angle: .1, distance: 3, height: 1.1 },
+    { t: 7.8, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.15, distance: 2.2, height: .3 },
+    { t: 9, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 2.4 },
+  ]),
+});
+// The opening, in step with the cinematic: the boat sails in, then the ears pop out.
+export const PLAYTIME_STEPS = Object.freeze({ docked: 3.4, ears: 7.4 });
+
+// Scene 6: Wick takes Pinocchio by party boat to Playtime Island. They play under the
+// lights until donkey ears pop out; Pinocchio laughs "hee-haw" and wants to go home.
+export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PLAYTIME_INTRO, target: [0, 1.6, 0], position: [0, 4.4, 10.5] });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const { mesh, matte } = kit;
+  setupSceneLighting(THREE, scene, {
+    sky: NIGHT_FAIR.sky, fog: [32, 100], fogColor: NIGHT_FAIR.fog,
+    hemisphere: [0xb8c4ff, 0x6a5a8a, 2],
+    sun: { color: 0xc8d8ff, intensity: 1.4, position: [10, 14, -12] }, // moonlight
+  });
+  const sound = createStorySound(audio);
+  const sparkles = createSparkles(THREE, scene, { count: 110 });
+  const fireworks = createSparkles(THREE, scene, { count: 160, name: 'Fireworks', fog: false });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const at = new THREE.Vector3();
+
+  // The island: grass round a paved plaza, a sandy beach, sloping down into the sea.
+  const grass = new THREE.Color(NIGHT_FAIR.grass), plaza = new THREE.Color(NIGHT_FAIR.plaza), sand = new THREE.Color(NIGHT_FAIR.sand);
+  const height = (x, z) => { const r = Math.hypot(x, z); return r < L.island ? 0 : -Math.min(1.6, (r - L.island) * .45); };
+  scene.add(createGroundMesh(THREE, {
+    size: [150, 150], segments: [75, 75], name: 'Playtime Island', height,
+    tint(x, z, color) {
+      const r = Math.hypot(x, z);
+      if (r > L.island - 1.5) return color.copy(sand);
+      if (r < 7) return color.copy(plaza).lerp(grass, (Math.sin(x * 2.1) * Math.sin(z * 2.3) + 1) * .08 + (r > 6.2 ? .5 : 0));
+      return color.copy(grass).lerp(sand, .1 + .1 * Math.sin(x * .7) * Math.sin(z * .6));
+    },
+  }));
+  const sea = mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: NIGHT_FAIR.sea, emissive: 0x0e1a44, flatShading: true }), 0, -.4, 0);
+  sea.name = 'Sea';
+  // Glints on the dark sea that twinkle (one instanced mesh).
+  const random = seededRandom(8), glintCount = 70, glints = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.12, 0).scale(1, .2, 1), new THREE.MeshBasicMaterial({ color: 0xfff2c8 }), glintCount);
+  glints.name = 'Sea glints';
+  glints.raycast = () => {};
+  const glintSpots = Array.from({ length: glintCount }, (_, i) => {
+    const towardMoon = i < 30, a = towardMoon ? DOCK + (random() - .5) * .25 : random() * TAU, r = towardMoon ? 22 + random() * 40 : 20 + random() * 30;
+    return { x: Math.sin(a) * r, z: Math.cos(a) * r, phase: random() * TAU, rate: .8 + random() };
+  });
+  scene.add(glints);
+  const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  let glintClock = 0;
+  const seaLife = {
+    update(dt) {
+      glintClock += dt;
+      glintSpots.forEach(({ x, z, phase, rate }, i) => { const k = Math.max(0, Math.sin(glintClock * rate + phase)); glints.setMatrixAt(i, matrix.compose(p.set(x, -.35, z), q, s.set(1 + k * 2, 1, 1 + k * 2).multiplyScalar(.2 + k))); });
+      glints.instanceMatrix.needsUpdate = true;
+    },
+    reset() { glintClock = 0; },
+  };
+
+  // The night sky: a gradient dome, stars, a smiling moon over the dock.
+  const domeGeometry = new THREE.SphereGeometry(90, 24, 12), low = new THREE.Color(NIGHT_FAIR.horizon), high = new THREE.Color(NIGHT_FAIR.sky), c = new THREE.Color(), colors = [];
+  const dp = domeGeometry.attributes.position;
+  for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 30))); colors.push(c.r, c.g, c.b); }
+  domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const dome = new THREE.Mesh(domeGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  dome.name = 'Night sky';
+  dome.renderOrder = -1;
+  scene.add(dome);
+  createStarrySky(THREE, scene, { count: 140, seed: 6 });
+  createMoon(THREE, scene, { x: Math.sin(DOCK) * 60, y: 20, z: Math.cos(DOCK) * 60, radius: 3 });
+
+  // Home across the sea: dark hills with little lit windows (the village).
+  const home = addGroup(THREE, scene, 'Village across the sea', L.village.x, 0, L.village.z);
+  const hill = matte(0x2a3a5a), wall = matte(0x8a8aa8), roof = matte(0x8a4a4a), lit = new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false });
+  for (const [hx, hz, sx, sy] of [[0, -10, 9, 3], [-3, 2, 12, 4.5], [1, 14, 8, 2.6]]) mesh(kit.round, hill, hx, -.6, hz, sx, sy, sx * .6, home);
+  for (let k = 0; k < 9; k++) {
+    const hx = 5 + (k % 3) * .9, hz = -12 + k * 3, hy = Math.max(0, 2.2 - Math.abs(k - 4) * .5);
+    mesh(kit.box, wall, hx, hy + .6, hz, 1.2, 1.2, 1.4, home);
+    mesh(new THREE.ConeGeometry(1.1, .8, 4), roof, hx, hy + 1.6, hz, 1, 1, 1, home).rotation.y = Math.PI / 4;
+    mesh(kit.box, lit, hx + .62, hy + .7, hz, .05, .35, .3, home);
+  }
+  mesh(new THREE.CylinderGeometry(.5, .7, 5, 6), wall, 4, 4, 0, 1, 1, 1, home); // the bell tower
+  mesh(new THREE.ConeGeometry(.8, 1.6, 6), roof, 4, 7.3, 0, 1, 1, 1, home);
+  mesh(kit.box, lit, 4.5, 5.5, 0, .05, .5, .4, home);
+
+  // The fair: light strings on poles, stalls round the edge, the carousel, lollipops,
+  // the balloon cart, the fireworks cart, the party boat at its dock, a Ferris wheel.
+  createFairDecor(ctx, { poles: L.poles, stalls: L.stalls });
+  const carousel = createCarousel(ctx, L.carousel);
+  const lollipops = createLollipops(ctx, L.lollipops);
+  const balloons = createBalloonCart(ctx, L.balloons);
+  const fireworksCart = createFireworksCart(ctx, { ...L.fireworks, fireworks });
+  const boat = createPartyBoat(ctx, { x: boatX, z: boatZ, yaw: L.boat.a + Math.PI / 2, from: { x: fromX, z: fromZ } });
+  const ferris = createFerrisWheel(ctx, { ...L.ferris, yaw: toward(L.ferris.x, L.ferris.z, [0, 0]) });
+  const dock = addGroup(THREE, scene, 'Dock', 0, 0, 0, L.boat.a);
+  const plank = matte(0x8a6a4a);
+  mesh(kit.box, plank, -2.4, .05, L.island + 1.6, 1.6, .12, 4.4, dock);
+  for (let k = 0; k < 4; k++) for (const sx of [-3.1, -1.7]) mesh(new THREE.CylinderGeometry(.09, .09, 1.4, 5), plank, sx, -.5, L.island - .2 + k * 1.2, 1, 1, 1, dock);
+  for (const sx of [-3.1, -1.7]) { mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 5), plank, sx, .6, L.island + 3.6, 1, 1, 1, dock); mesh(kit.round, new THREE.MeshBasicMaterial({ color: 0xffc870 }), sx, 1.3, L.island + 3.6, .12, .15, .12, dock); }
+
+  // Pinocchio on his trampoline, Wick, Chirp on a drum, and the kids chasing.
+  const notes = createMusicNotes(THREE, scene, { count: 10, color: 0xfff2a8 });
+  const P = L.pinocchio;
+  const jumper = addGroup(THREE, scene, 'Pinocchio on the trampoline', P.x, 0, P.z, P.yaw);
+  const trampoline = createTrampoline(ctx, { x: 0, z: 0, parent: jumper });
+  const pinocchio = createPinocchio({ ...ctx, notes }, { y: trampoline.top, alive: true, lively: true, parent: jumper });
+  const ears = createDonkeyBits(THREE, pinocchio.head, pinocchio.character.joints.get('hips'), { r: .22, y: .1, x: .2, tailY: -.03, tailZ: -.12 });
+  const wick = createWick(ctx, L.wick);
+  const drum = addGroup(THREE, scene, 'Chirp drum', L.chirp.x, 0, L.chirp.z, L.chirp.yaw);
+  mesh(new THREE.CylinderGeometry(.42, .42, .62, 14), matte(0xe8404a), 0, .31, 0, 1, 1, 1, drum);
+  mesh(new THREE.CylinderGeometry(.43, .43, .05, 14), matte(0xf2c23a), 0, .6, 0, 1, 1, 1, drum);
+  mesh(new THREE.CylinderGeometry(.43, .43, .05, 14), matte(0xf2c23a), 0, .03, 0, 1, 1, 1, drum);
+  mesh(new THREE.CylinderGeometry(.41, .41, .02, 14), matte(0xf6f0e6), 0, .63, 0, 1, 1, 1, drum);
+  const chirp = createChirp({ ...ctx, notes }, { x: 0, y: .64, z: 0, perch: false, parent: drum });
+  // Chirp chirps a warning: time to go home.
+  const chirpTarget = { ...chirp, object: drum, hit: createHitBox(THREE, drum, { radius: .72, y: .8, name: 'Chirp drum hit area' }),
+    onTap() { chirp.onTap(); sound('chirp'); sparkles.emit(drum.localToWorld(at.set(0, 1.3, 0)), { amount: 6, spread: .3, speed: .5, size: .07, life: 1.2, tint: 0x9be564 }); } };
+  const kidsCenter = L.kids;
+  const kids = ['boy', 'girl', 'pupkid', 'chick'].map((kind, k) => ({ kind, k, villager: createVillager(ctx, kind, { x: kidsCenter.x, z: kidsCenter.z + kidsCenter.radius }) }));
+  let chase = 0, chaseSpeed = 0, chaseWant = 0, chaseTimer = 0;
+  const chasing = {
+    update(dt) {
+      chaseTimer = Math.max(0, chaseTimer - dt);
+      chaseWant = chaseTimer > 0 ? 1 : 0;
+      chaseSpeed += (chaseWant - chaseSpeed) * Math.min(1, dt * 2.5);
+      chase += dt * (.5 + chaseSpeed * .9) * (reducedMotion() ? .4 : 1);
+      for (const { villager, k } of kids) {
+        const a = chase + k / kids.length * TAU;
+        villager.root.position.set(kidsCenter.x + Math.sin(a) * kidsCenter.radius, 0, kidsCenter.z + Math.cos(a) * kidsCenter.radius);
+        villager.root.rotation.y = a + Math.PI / 2; // running round, each after the next
+        villager.update(dt);
+      }
+    },
+    reset() { chase = chaseSpeed = chaseWant = chaseTimer = 0; for (const { villager } of kids) villager.reset(); },
+  };
+  const kidTargets = kids.map(({ villager }) => ({ ...villager, update() {}, onTap() { villager.onTap(); chaseTimer = 2.2; } }));
+
+  // Tap Pinocchio: a big bounce on the trampoline ("poing!", the ears flap), or a
+  // "hee-haw!" that makes him cover his mouth (once he has donkey ears).
+  let bounce = 0, bounceWant = 0, hop = 0, turnTo = 0;
+  const bouncer = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, v) { bounceWant = v === 0 ? (t < .8 ? 1 : 0) : 0; },
+    rest() { bounceWant = 0; } });
+  const pinocchioTarget = {
+    ...pinocchio, object: jumper,
+    onTap() {
+      const v = bouncer.trigger();
+      if (v === 0) { pinocchio.onTap(); sound('boing'); if (ears.shown) { ears.wiggle(); sound('poing'); } return; }
+      if (ears.shown) { ears.wiggle(); pinocchio.sorry(); sound('heehaw'); } else { pinocchio.onTap(); sound('giggle'); }
+    },
+  };
+  const jumping = {
+    update(dt) {
+      bouncer.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      bounce += (bounceWant - bounce) * Math.min(1, dt * 4);
+      hop += dt * (3 + bounce * .6);
+      const up = Math.abs(Math.sin(hop)) * (.08 + bounce * .55) * calm;
+      pinocchio.root.position.y = trampoline.top + up;
+      trampoline.bounce(Math.max(0, .12 - up) * (1 + bounce * 2));
+      // At the end of the opening he turns a little toward the sea and the village (west).
+      jumper.rotation.y = P.yaw + turnTo * -.9;
+    },
+    reset() { bouncer.reset(); bounce = bounceWant = hop = 0; },
+  };
+
+  // The opening: the boat sails in, they play, then pop! the donkey ears and tails.
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < PLAYTIME_STEPS.ears) story = PLAYTIME_STEPS.ears;
+      const before = story;
+      story += dt;
+      boat.sail(smooth(story / PLAYTIME_STEPS.docked));
+      if (before < PLAYTIME_STEPS.ears && story >= PLAYTIME_STEPS.ears) {
+        ears.show(); wick.donkey.show(); sound('poing');
+        for (const head of [pinocchio.head, wick.head]) sparkles.emit(head.localToWorld(at.set(0, .3, 0)), { amount: 12, spread: .35, speed: .8, size: .08, life: 1.2, tint: 0xfff2a8 });
+      }
+      turnTo = smooth((story - 8.6) / 1) * (1 - smooth((story - 9.8) / .8));
+    },
+    reset() { story = 0; ears.reset(); turnTo = 0; },
+  };
+
+  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat];
+  const things = [opening, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife];
+  return template.complete({
+    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    music,
+    update(dt) {
+      for (const thing of things) thing.update(dt);
+      notes.update(dt);
+      sparkles.update(dt);
+      fireworks.update(dt);
+    },
+    reset() { sparkles.clear(); fireworks.clear(); notes.clear(); for (const thing of things) thing.reset(); },
+  });
+}
