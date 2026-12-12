@@ -1,0 +1,118 @@
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryScene } from '../../core/story-scene.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
+import { createGroundMesh } from '../../core/terrain.js';
+import { seededRandom } from '../../core/random.js';
+import { metadata } from './metadata.js';
+import { createMusicNotes, createPig } from './characters.js';
+import { createClouds, createHills, createMountains, createSkyDome } from './farm.js';
+import { createGrassTufts, createRocks } from './meadow.js';
+import { createFireflies, createLongShadows, createSunDisc } from './forest.js';
+import { createBrickHouse, createBrickPile, createBuilderProps, createNightWoods, createOwl, createSheep, createStars, createTorch } from './bricks.js';
+import { createStorySound, music } from './audio.js';
+
+const SCENE = metadata.scenes.find(scene => scene.id === 'bricks');
+// Night on the hill: moonlight, stars, and warm torches round the building site.
+export const NIGHT = Object.freeze({ sky: 0x0f1838, horizon: 0x2a3a6a, top: 0x060a20, fog: 0x1a2444, grass: 0x3f5a3a, dark: 0x2f4a30, path: 0x6a5a48, moon: [10, 12, -14] });
+
+// Where things are in scene 4. The brick house's door faces +Z; Penny works at
+// the low, unfinished front-left wall; her brothers laugh in front.
+export const BRICKS_LAYOUT = Object.freeze({
+  house: { x: -.6, z: -2.8, torches: [{ x: -1.5, z: 2.7 }, { x: 1.5, z: 2.7 }, { x: 3.5, z: .6 }] },
+  penny: { x: -1.9, z: -.25, yaw: 2.6, scale: 1.5 },
+  pip: { x: 1.3, z: 1.9, yaw: -.45 },
+  pod: { x: 2.5, z: 2.5, yaw: -.8 },
+  pile: { x: 2.6, z: -.5, yaw: -.3 },
+  props: { barrow: { x: -3.8, z: .9, yaw: .7 }, tub: { x: -.6, z: 1, yaw: .3 }, sand: { x: 3.6, z: 1.8 } },
+  torches: [{ x: -4.6, z: 2.6 }, { x: 4.8, z: -1.6 }],
+  owl: { x: -5.4, z: -2.4, yaw: .8 },
+  sheep: { x: 5, z: 3.4, yaw: -.7 },
+});
+const L = BRICKS_LAYOUT;
+const onPath = (x, z) => z > L.house.z + 1.9 && Math.abs(x - L.house.x - Math.sin(z * .4) * .5) < .55;
+
+/**
+ * The 10-second cinematic follows the story text: down from the stars to the
+ * torchlit building site, along the half-built walls and up the tall chimney,
+ * then down to Penny at work while her brothers laugh.
+ */
+export const BRICKS_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [0, 4, -4], angle: .2, distance: 9, height: 12 },
+    { t: 2.6, look: [L.house.x, 1.4, L.house.z], angle: -.6, distance: 6.5, height: 2.2 },
+    { t: 5.2, look: [L.house.x + 2.4, 4, L.house.z - .8], angle: .6, distance: 5.5, height: 2.6 },
+    { t: 7.8, look: [0, 1.1, .8], angle: .1, distance: 4.4, height: 1.3 },
+  ]),
+});
+
+// Scene 4: Penny is still building her brick house late at night, while her brothers laugh.
+export function createBricksScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BRICKS_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: NIGHT.sky, fog: [24, 95], fogColor: NIGHT.fog,
+    hemisphere: [0x5a6aa8, 0x1a1a28, .95],
+    sun: { color: 0xb8c8ff, intensity: .9, position: NIGHT.moon },
+  });
+  const sound = createStorySound(audio);
+  const random = seededRandom(41);
+
+  // Ground, a path to the door, the night sky with stars and the moon, hills and mountains.
+  const grass = new THREE.Color(NIGHT.grass), dark = new THREE.Color(NIGHT.dark), dirt = new THREE.Color(NIGHT.path), site = new THREE.Color(0x4a4438);
+  scene.add(createGroundMesh(THREE, {
+    size: [90, 90], segments: [100, 100], name: 'Night ground',
+    tint(x, z, color) {
+      if (onPath(x, z)) return color.copy(dirt);
+      if (Math.hypot(x - L.house.x, (z - L.house.z) * 1.2) < 4) return color.copy(site).lerp(dark, .4); // trodden earth round the site
+      return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6));
+    },
+  }));
+  const sparkles = createSparkles(THREE, scene, { count: 48 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  createSkyDome(ctx, { horizon: NIGHT.horizon, sky: NIGHT.top, name: 'Night sky' });
+  const stars = createStars(ctx, {});
+  createSunDisc(ctx, { direction: NIGHT.moon, size: 4, color: 0xf6f2dc, halo: 0x8aa0d8 });
+  createHills(ctx, { seed: 15, colors: [0x2f4a3a, 0x3a5440, 0x2a4434] });
+  createMountains(ctx, { seed: 47, colors: [0x2a3458, 0x343e64, 0x262f50], snowColor: 0xb8c4e0 });
+  const clouds = createClouds(ctx, { count: 10, seed: 37, color: 0x6070a0, emissive: 0x101830 });
+  const woods = createNightWoods(ctx, { count: 70 });
+  const busy = [{ x: L.house.x, z: L.house.z, r: 4 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }];
+  const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: [0x3a5a3a, 0x2f4a30, 0x4a6440] });
+  const rocks = [];
+  for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }
+  createRocks(ctx, { spots: rocks, seed: 71 });
+  createBuilderProps(ctx, L.props);
+
+  // Penny and her house, her brothers, the brick pile, torches and the night animals.
+  const notes = createMusicNotes(THREE, scene);
+  const house = createBrickHouse(ctx, L.house);
+  const penny = createPig({ ...ctx, notes }, 'penny', { ...L.penny, build: true });
+  const pip = createPig({ ...ctx, notes }, 'pip', { ...L.pip, laugh: true });
+  const pod = createPig({ ...ctx, notes }, 'pod', { ...L.pod, laugh: true });
+  const pile = createBrickPile(ctx, L.pile);
+  const torches = L.torches.map(spot => createTorch(THREE, scene, spot));
+  const owl = createOwl(ctx, L.owl);
+  const sheep = createSheep(ctx, L.sheep);
+  const fireflies = createFireflies(ctx, { count: 60, seed: 9, area: [[-12, 12], [-9, 9]] });
+  createLongShadows(ctx, { sun: NIGHT.moon, opacity: .16, maxLength: 6, spots: [...woods.spots, { x: L.house.x, z: L.house.z, h: 3, w: 4 }] });
+  const things = [penny, pip, pod, house, pile, owl, sheep];
+
+  return template.complete({
+    tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    music,
+    update(dt) {
+      const calm = reducedMotion() ? .4 : 1;
+      for (const thing of things) thing.update(dt);
+      for (const torch of torches) torch.update(dt, 0, calm);
+      notes.update(dt);
+      stars.update(dt);
+      clouds.update(dt);
+      fireflies.update(dt);
+      sparkles.update(dt);
+    },
+    reset() { notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); },
+  });
+}

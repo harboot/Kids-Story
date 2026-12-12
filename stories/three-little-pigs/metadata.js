@@ -19,5 +19,10 @@ export const metadata = Object.freeze({
       title: 'The Stick House',
       text: 'The second little pig gathered sticks at the edge of the woods. He built a stick house with a round little door, then danced and played his fiddle.',
     }),
+    Object.freeze({
+      id: 'bricks',
+      title: 'The Brick House',
+      text: "The third little pig bought a pile of bricks and worked late into the night on a strong brick house. Her brothers laughed, 'You work too hard!' But Penny just smiled.",
+    }),
   ]),
 });

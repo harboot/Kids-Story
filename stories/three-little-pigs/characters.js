@@ -187,7 +187,7 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
@@ -242,6 +242,11 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     prop.bow.position.set(0, -.08, .06);
     character.joints.get('rightWrist').add(prop.bow);
   }
+  if (build) { // a brick in her left hand while she lays it
+    prop.brick = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, .11), lambert(THREE, 0xb84a32));
+    prop.brick.position.set(0, -.1, .06);
+    character.joints.get('leftWrist').add(prop.brick);
+  }
   if (look.apron && kind === 'penny') { // Penny's green apron and her shovel
     const apron = new THREE.Mesh(new THREE.BoxGeometry(look.height * .26, look.height * .3, look.height * .02), lambert(THREE, look.apron));
     apron.position.set(0, -look.height * .05, look.height * .12);
@@ -276,30 +281,33 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, fiddling = 0, spin = 0, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
-      play = kind === 'pip' && !variation ? hold(t, 0, .8) : 0;
+      play = kind === 'pip' && !laugh && !variation ? hold(t, 0, .8) : 0;
       fiddling = fiddle && !variation ? hold(t, 0, .8) : 0;
       spin = fiddle && !variation ? smooth((t - .1) / .75) * TAU * (reducedMotion() ? 0 : 1) : 0; // one whole turn as he plays
-      toss = kind === 'pod' && !fiddle && !variation ? pulse(t) * calm : 0;
-      catchArms = kind === 'pod' && !fiddle && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
-      tossSpin = kind === 'pod' && !fiddle && !variation ? smooth(t) * TAU : 0; // one whole turn, ending where it began
-      raise = kind === 'penny' && !variation ? hold(t, 0, .7, .3) : 0;
-      salute = kind === 'penny' && variation ? hold(t, 0, .78) : 0;
+      laughing = laugh && !variation ? hold(t, 0, .78) : 0;
+      lay = build && !variation ? hold(t, 0, .75, .25) : 0;
+      toss = kind === 'pod' && !fiddle && !laugh && !variation ? pulse(t) * calm : 0;
+      catchArms = kind === 'pod' && !fiddle && !laugh && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
+      tossSpin = kind === 'pod' && !fiddle && !laugh && !variation ? smooth(t) * TAU : 0; // one whole turn, ending where it began
+      raise = kind === 'penny' && !build && !variation ? hold(t, 0, .7, .3) : 0;
+      salute = kind === 'penny' && !build && variation ? hold(t, 0, .78) : 0;
+      if (build && variation) raise = hold(t, 0, .7, .3); // lifts her shovel high, proud of her work
       hanky = kind === 'mother' && !variation ? hold(t, 0, .7, .3) : 0;
       hug = kind === 'mother' && variation ? hold(t, 0, .75, .25) : 0;
       hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
-    rest() { play = 0; fiddling = 0; spin = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
     id: look.id, root, object: root, hit, character, head,
-    onTap() { const variation = reaction.trigger(); sound(fiddle && !variation ? 'fiddle' : sounds[variation]); },
+    onTap() { const variation = reaction.trigger(); sound(fiddle && !variation ? 'fiddle' : laugh && !variation ? 'giggle' : build && !variation ? 'brickLay' : sounds[variation]); },
     update(dt) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1;
@@ -330,6 +338,23 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         if (notes && play > .5 && noteWait <= 0) { noteWait = .32; notes.emit(head.localToWorld(at.set(.2, .1, r * 2))); }
       }
       root.rotation.y = yaw + spin;
+      if (laugh) { // laughing: leaning back, hands on the tummy, bouncing with giggles
+        laughClock += dt * 9;
+        if (laughing) {
+          turn('spine', -.22 * laughing); turn('head', -.25 * laughing);
+          for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.7 * laughing, 0, -sign * .15 * laughing); turn(`${side}Elbow`, -1.7 * laughing); }
+        }
+        character.root.position.y = Math.abs(Math.sin(laughClock)) * .05 * laughing * calm;
+      }
+      if (build) { // busy all the time: bent over the wall, tapping bricks into place with the shovel
+        workClock += dt * 3;
+        const work = 1 - Math.max(lay, raise);
+        turn('spine', .14 * work + .3 * lay);
+        turn('head', .12 * work);
+        turn('rightShoulder', (-.75 + Math.sin(workClock) * .15 * calm) * work, 0, 0); turn('rightElbow', -.5 * work);
+        turn('leftShoulder', -1.15 * lay, 0, .1 * lay); turn('leftElbow', -.4 * lay); turn('rightShoulder', -.9 * lay); turn('rightElbow', -.6 * lay);
+        prop.brick.visible = lay > .05;
+      }
       if (prop.fiddle) {
         prop.fiddle.visible = true;
         if (fiddling) { // fiddle up under the chin, the bow sawing to and fro

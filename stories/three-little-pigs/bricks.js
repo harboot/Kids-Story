@@ -1,0 +1,395 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+import { batchStaticMeshes } from '../../core/static-batch.js';
+import { seededRandom } from '../../core/random.js';
+
+// Scene 4's building site at night (this story's own models): Penny's half-built
+// brick house with scaffolding, brick stacks, a wheelbarrow, mortar and torches,
+// an owl, sheep, birch and poplar woods, stars and the moon.
+const TAU = Math.PI * 2;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+const BRICKS = [0xb84a32, 0xa8402c, 0xc85a3a, 0x9a3a28, 0xb85238];
+const BRICK = { length: .3, height: .13, thick: .22 };
+
+/** One wooden beam from a to b (local points). */
+function beam(THREE, kit, parent, material, [ax, ay, az], [bx, by, bz], w = .08, d = w) {
+  const a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz), dir = b.clone().sub(a), length = dir.length();
+  const m = kit.mesh(kit.box, material, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, w, length, d, parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return m;
+}
+
+/** A torch on a pole with a flickering flame and a warm light. update(dt, flare 0..1). */
+export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
+  const root = addGroup(THREE, parent, 'Torch', x, 0, z);
+  const wood = lambert(THREE, 0x6e4a2c), wrap = lambert(THREE, 0x8a6a48), iron = lambert(THREE, 0x3a3a40);
+  root.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, height, 6).translate(0, height / 2, 0), wood), { name: 'Torch pole' }));
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.13, .08, .2, 7), iron);
+  cup.position.y = height;
+  root.add(cup);
+  const rag = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .12, 7), wrap);
+  rag.position.y = height + .1;
+  root.add(rag);
+  const flame = addGroup(THREE, root, 'Torch flame', 0, height + .14, 0);
+  const outer = new THREE.Mesh(new THREE.ConeGeometry(.15, .5, 7).translate(0, .25, 0), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .9 }));
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(.08, .3, 6).translate(0, .15, 0), new THREE.MeshBasicMaterial({ color: 0xffe07a }));
+  flame.add(outer, inner);
+  const light = new THREE.PointLight(0xff9a40, 2.6, 7, 1.4);
+  light.position.y = height + .4;
+  root.add(light);
+  let clock = x * 3 + z;
+  return {
+    root, flame, top: () => flame.getWorldPosition(new THREE.Vector3()),
+    update(dt, flare = 0, calm = 1) {
+      clock += dt;
+      const flicker = (Math.sin(clock * 7.3) + Math.sin(clock * 11.7 + 1.3) * .6 + Math.sin(clock * 3.1)) * .07 * calm;
+      flame.scale.set(1 + flicker * .5 + flare * .3, 1 + flicker + flare * .8, 1 + flicker * .5 + flare * .3);
+      flame.rotation.z = Math.sin(clock * 2.3) * .06 * calm;
+      light.intensity = 2.6 + flicker * 4 + flare * 1.6;
+    },
+  };
+}
+
+/**
+ * Penny's brick house, still being built: brick walls laid course by course in
+ * running bond with mortar between, stepped where the work stopped, a door frame
+ * and windows set in, a tall chimney, the roof frame with only part of the tiles on,
+ * scaffolding with a ladder, and torches round it. Decoration only (no fading walls).
+ * Taps: the top bricks hop and settle as if laid again; then the torches flare up.
+ * Returns the tap target, plus `chimneyTop` (world point).
+ */
+export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 4.2, depth = 3.4, courses = 20, torches: torchSpots = [] }) {
+  const root = addGroup(THREE, scene, 'Brick house', x, 0, z, yaw);
+  const random = seededRandom(29);
+  const W = width / 2, D = depth / 2, { length: BL, height: BH, thick: BT } = BRICK, full = courses * BH;
+  const wood = lambert(THREE, 0x8a6440), darkWood = lambert(THREE, 0x5a3a22), stone = lambert(THREE, 0x8a8a90), white = lambert(THREE, 0xeeeae0), glass = lambert(THREE, 0x6a8ab0);
+  // The walls: where each wall stopped (in courses) and where its openings are.
+  const walls = [
+    { name: 'back', length: width + BT, at: u => [u, -D], yaw: 0, top: () => courses, holes: [{ a: -.3, b: .3, y0: 6, y1: 11 }] },
+    { name: 'right', length: depth - BT, at: u => [W, u], yaw: Math.PI / 2, top: () => courses, holes: [{ a: -.4, b: .4, y0: 6, y1: 12 }] },
+    { name: 'left', length: depth - BT, at: u => [-W, u], yaw: Math.PI / 2, top: u => courses - Math.floor((u / (depth - BT) + .5) * 5) * 2, holes: [] },
+    { name: 'front', length: width + BT, at: u => [u, D], yaw: 0, top: u => 10 + Math.floor((u / (width + BT) + .5) * 5) * 2, holes: [{ a: -.48, b: .48, y0: 0, y1: 12 }, { a: 1.05, b: 1.65, y0: 6, y1: 11 }] },
+  ];
+  const cells = [];
+  for (const wall of walls) {
+    for (let c = 0; c < courses; c++) {
+      const offset = c % 2 ? BL / 2 : 0, L = wall.length;
+      for (let u0 = -L / 2 - offset; u0 < L / 2; u0 += BL) {
+        const a = Math.max(-L / 2, u0), b = Math.min(L / 2, u0 + BL);
+        if (b - a < .05) continue;
+        const mid = (a + b) / 2;
+        if (c >= wall.top(mid)) continue;
+        if (wall.holes.some(h => mid > h.a && mid < h.b && c >= h.y0 && c < h.y1)) continue;
+        const [px, pz] = wall.at(mid);
+        cells.push({ x: px, y: (c + .5) * BH + .2, z: pz, len: b - a, yaw: wall.yaw, top: c === wall.top(mid) - 1 });
+      }
+    }
+  }
+  const bricks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lambert(THREE, 0xffffff), cells.length);
+  bricks.name = 'House bricks';
+  const mortar = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lambert(THREE, 0xc8c0b0), cells.length);
+  mortar.name = 'Mortar';
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), color = new THREE.Color();
+  const place = (i, lift = 0, tilt = 0) => {
+    const cell = cells[i];
+    q.setFromAxisAngle(up, cell.yaw + tilt);
+    bricks.setMatrixAt(i, m.compose(at.set(cell.x, cell.y + lift, cell.z), q, size.set(cell.len - .022, BH - .022, BT)));
+  };
+  cells.forEach((cell, i) => {
+    place(i);
+    bricks.setColorAt(i, color.set(BRICKS[Math.floor(random() * BRICKS.length)]).multiplyScalar(.9 + random() * .2));
+    q.setFromAxisAngle(up, cell.yaw);
+    mortar.setMatrixAt(i, m.compose(at.set(cell.x, cell.y, cell.z), q, size.set(cell.len, BH, BT * .8)));
+  });
+  root.add(bricks, mortar);
+  const topCells = cells.map((c, i) => (c.top ? i : -1)).filter(i => i >= 0).filter((_, k) => k % 3 === 0);
+  const body = addGroup(THREE, root, 'Brick house body');
+  // Stone footing and a dark inside floor.
+  kit.mesh(kit.box, stone, 0, .1, 0, width + BT + .16, .2, depth + .16, body);
+  kit.mesh(kit.box, lambert(THREE, 0x4a3a30), 0, .205, 0, width - BT, .01, depth - BT, body);
+  // The door frame (taller than the wall around it) with a plank door, and window frames.
+  for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .52, 1.05, D, .1, 1.7, BT + .04, body);
+  kit.mesh(kit.box, darkWood, 0, 1.9, D, 1.2, .14, BT + .06, body);
+  for (let k = 0; k < 4; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.33 + k * .22, 1, D + .03, .21, 1.56, .05, body);
+  kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .3, 1, D + .08, .05, .05, .05, body);
+  const windowFrame = (wx, wy, wz, ry, w, h) => {
+    const g = addGroup(THREE, body, 'Window', wx, wy, wz, ry);
+    kit.mesh(kit.box, glass, 0, 0, 0, w - .08, h - .08, .03, g);
+    for (const s of [-1, 1]) { kit.mesh(kit.box, white, s * w / 2, 0, 0, .07, h, BT + .03, g); kit.mesh(kit.box, white, 0, s * h / 2, 0, w + .07, .07, BT + .03, g); }
+    kit.mesh(kit.box, white, 0, 0, .02, .04, h, .04, g);
+    kit.mesh(kit.box, stone, 0, -h / 2 - .06, .06, w + .2, .07, BT + .14, g);
+  };
+  windowFrame(1.35, .2 + 8.5 * BH, D, 0, .6, 5 * BH);
+  windowFrame(0, .2 + 8.5 * BH, -D, 0, .6, 5 * BH);
+  windowFrame(W, .2 + 9 * BH, 0, Math.PI / 2, .8, 6 * BH);
+  // A tall chimney against the right wall, with a few loose bricks on top.
+  const chimney = addGroup(THREE, body, 'Chimney', W + .32, 0, -D * .45);
+  const chimneyBricks = 34;
+  for (let c = 0; c < chimneyBricks; c++) for (const [cx, cz, sx, sz] of [[0, -.22, .62, .2], [0, .22, .62, .2], [-.22, 0, .2, .3], [.22, 0, .2, .3]])
+    kit.mesh(kit.box, kit.matte(BRICKS[(c + Math.round(cx * 10) + 10) % BRICKS.length]), cx + (c % 2 ? .02 : -.02), .2 + (c + .5) * BH, cz, sx, BH - .02, sz, chimney);
+  // The roof frame: gable posts, a ridge beam and rafters; tiles on only part of it.
+  const rise = 1.5, eave = .3, ridgeY = full + .2 + rise, wallTop = full + .2;
+  // (Only over the back of the house, where the walls are already full height.)
+  const frameFrom = -D - .1, frameTo = -D + .62, frameMid = (frameFrom + frameTo) / 2, frameLength = frameTo - frameFrom;
+  beam(THREE, kit, body, wood, [0, wallTop, -D], [0, ridgeY, -D], .12);
+  beam(THREE, kit, body, wood, [0, wallTop - .2, frameTo], [0, ridgeY, frameTo], .1); // a prop holding the ridge until the walls are up
+  kit.mesh(kit.box, wood, 0, ridgeY, frameMid, .14, .16, frameLength + .3, body);
+  const rafters = 4;
+  for (let k = 0; k < rafters; k++) {
+    const rz = frameFrom + k * frameLength / (rafters - 1);
+    for (const s of [-1, 1]) beam(THREE, kit, body, wood, [s * (W + eave), wallTop - eave * rise / W, rz], [0, ridgeY, rz], .08, .12);
+  }
+  for (const s of [-1, 1]) for (let k = 1; k < 4; k++) { // battens across the rafters
+    const f = k / 4, bx = s * (W + eave) * (1 - f), by = wallTop - eave * rise / W * (1 - f) + (ridgeY - wallTop + eave * rise / W) * f;
+    kit.mesh(kit.box, darkWood, bx, by + .07, frameMid, .06, .05, frameLength + .2, body);
+  }
+  // Clay roof tiles on the back half of the right slope (the rest is still to do).
+  const angle = Math.atan2(rise, W), tile = lambert(THREE, 0xc0583a), tileDark = lambert(THREE, 0xa84a30);
+  for (let row = 0; row < 6; row++) for (let k = 0; k < 3; k++) {
+    if (row > 3 && k > 1) continue; // a ragged edge where the tiling stopped
+    const f = (row + .5) / 7, tx = (W + eave) * (1 - f), ty = wallTop - eave * rise / W * (1 - f) + (ridgeY - wallTop + eave * rise / W) * f + .13;
+    const t = kit.mesh(kit.box, (row + k) % 2 ? tile : tileDark, tx, ty, -D - .15 + k * .26, (W + eave) / Math.cos(angle) / 7 * 1.15, .05, .26, body);
+    t.rotation.z = -angle;
+  }
+  // Scaffolding along the unfinished left wall, with planks, a ladder and bricks waiting.
+  const scaffold = addGroup(THREE, body, 'Scaffold', -W - .7, 0, 0);
+  for (const sz of [-1, 1]) for (const sx of [-.3, .3]) beam(THREE, kit, scaffold, wood, [sx, 0, sz * (D - .2)], [sx, 2.6, sz * (D - .2)], .07);
+  for (const y of [1.2, 2.2]) {
+    for (let k = 0; k < 3; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.3 + k * .3, y, 0, .27, .05, depth - .2, scaffold);
+    for (const sx of [-.3, .3]) kit.mesh(kit.box, darkWood, sx, y - .06, 0, .06, .06, depth - .3, scaffold);
+  }
+  beam(THREE, kit, scaffold, darkWood, [-.33, .2, -D + .2], [-.33, 2.2, D - .2], .04);
+  beam(THREE, kit, scaffold, darkWood, [.33, .2, D - .2], [.33, 2.2, -D + .2], .04);
+  for (let k = 0; k < 6; k++) kit.mesh(kit.box, kit.matte(BRICKS[k % BRICKS.length]), -.1 + (k % 3) * .12, 1.29 + Math.floor(k / 3) * .14, .6, .1, .12, .28, scaffold);
+  kit.mesh(new THREE.CylinderGeometry(.14, .11, .26, 8), lambert(THREE, 0x8a8a90), .15, 2.36, -.6, 1, 1, 1, scaffold);
+  const ladder = addGroup(THREE, scaffold, 'Ladder', -.9, 0, .8);
+  ladder.rotation.z = -.28;
+  for (const s of [-1, 1]) kit.mesh(kit.box, wood, 0, 1.25, s * .22, .06, 2.5, .06, ladder);
+  for (let k = 0; k < 8; k++) kit.mesh(kit.box, wood, 0, .25 + k * .3, 0, .05, .04, .44, ladder);
+  batchStaticMeshes(THREE, body);
+  // Torches round the house (they flare on a tap).
+  const torches = torchSpots.map(spot => createTorch(THREE, root, spot));
+  const hit = createHitBox(THREE, root, { radius: 2.7, y: 1.6, name: 'brick-house hit area' });
+  let pop = 0, flare = 0, flared = false;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, variation) { pop = variation ? 0 : t; flare = variation ? hold(t, 0, .78) : 0; },
+    rest() { pop = 0; flare = 0; } });
+  root.updateWorldMatrix(true, true);
+  const chimneyTop = root.localToWorld(new THREE.Vector3(W + .32, .2 + chimneyBricks * BH + .1, -D * .45));
+  return {
+    id: 'brick-house', object: root, hit, root, torches, chimneyTop,
+    onTap() { flared = false; sound(reaction.trigger() ? 'torch' : 'bricksStack'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      topCells.forEach((i, k) => {
+        const hop = pop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (pop - (k % 12) * .05) / .3))) : 0;
+        place(i, hop * .25 * calm, hop * .15);
+      });
+      bricks.instanceMatrix.needsUpdate = true;
+      for (const torch of torches) torch.update(dt, flare, calm);
+      if (flare > .6 && !flared && sparkles) { flared = true; for (const torch of torches) sparkles.emit(torch.top(), { amount: 8, spread: .2, speed: 1, size: .07, life: 1.2, tint: 0xffc060 }); }
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/** A heap of loose bricks. Taps: they hop one by one into a neat row; then the row bounces and they go back to the heap. */
+export function createBrickPile({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const root = addGroup(THREE, scene, 'Brick pile', x, 0, z, yaw);
+  const random = seededRandom(31);
+  const pile = [];
+  for (let k = 0; k < 14; k++) {
+    const brick = kit.mesh(kit.box, kit.matte(BRICKS[k % BRICKS.length]), 0, 0, 0, BRICK.length, BRICK.height, BRICK.thick * .7, root);
+    const heap = { x: (random() - .5) * .7, y: .07 + Math.floor(k / 5) * .13, z: (random() - .5) * .7, yaw: random() * Math.PI };
+    const line = { x: -1 + (k % 7) * .32, y: .07 + Math.floor(k / 7) * .13, z: .9, yaw: 0 };
+    brick.position.set(heap.x, heap.y, heap.z);
+    brick.rotation.y = heap.yaw;
+    pile.push({ brick, heap, line, k });
+  }
+  // A pallet of neat stacks behind the heap (scenery).
+  const pallet = addGroup(THREE, root, 'Brick pallet', .2, 0, -.9);
+  kit.mesh(kit.box, lambert(THREE, 0x8a6440), 0, .06, 0, 1.3, .12, .9, pallet);
+  for (let c = 0; c < 6; c++) for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++)
+    kit.mesh(kit.box, kit.matte(BRICKS[(c + k + j) % BRICKS.length]), -.45 + k * .3 + (c % 2) * .1, .18 + c * .13, -.2 + j * .4, .28, .11, .2, pallet);
+  batchStaticMeshes(THREE, pallet);
+  const hit = createHitBox(THREE, root, { radius: 1.1, y: .4, name: 'brick-pile hit area' });
+  let neat = 0, bounce = 0, row = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 1,
+    apply(t) { row = t; },
+    rest() { row = 0; } });
+  return {
+    id: 'brick-pile', object: root, hit,
+    onTap() { reaction.trigger(); sound('bricksStack'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .5 : 1;
+      for (const { brick, heap, line, k } of pile) {
+        // In order: hop across into the row, wait, then all hop back together.
+        const go = smooth((row - k * .025) / .25) * (1 - smooth((row - .72) / .25));
+        const arc = Math.sin(Math.PI * go) * .4 * calm;
+        brick.position.set(heap.x + (line.x - heap.x) * go, heap.y + (line.y - heap.y) * go + arc, heap.z + (line.z - heap.z) * go);
+        brick.rotation.y = heap.yaw + (line.yaw - heap.yaw) * go;
+      }
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/** Builder's things: a wheelbarrow of bricks, a mortar tub with a trowel, a sand heap and buckets (scenery, batched). */
+export function createBuilderProps({ THREE, scene, kit }, { barrow, tub, sand }) {
+  const group = addGroup(THREE, scene, 'Builder props');
+  const metal = lambert(THREE, 0x6a7a8a), wood = lambert(THREE, 0x8a6440), tyre = lambert(THREE, 0x2a2a2e), mortar = lambert(THREE, 0xc8c0b0), sandy = lambert(THREE, 0xd8c08a);
+  const b = addGroup(THREE, group, 'Wheelbarrow', barrow.x, 0, barrow.z, barrow.yaw ?? 0);
+  kit.mesh(new THREE.CylinderGeometry(.45, .3, .35, 4, 1, true).rotateY(Math.PI / 4), lambert(THREE, 0x4a7a5a, { side: THREE.DoubleSide }), 0, .55, 0, 1.2, 1, .8, b);
+  kit.mesh(new THREE.TorusGeometry(.18, .06, 5, 10).rotateY(Math.PI / 2), tyre, .7, .2, 0, 1, 1, 1, b);
+  for (const s of [-1, 1]) { kit.mesh(kit.box, wood, -.4, .5, s * .22, 1.3, .05, .05, b); kit.mesh(kit.box, metal, -.25, .2, s * .22, .04, .4, .04, b); }
+  for (let k = 0; k < 6; k++) kit.mesh(kit.box, kit.matte(BRICKS[k % BRICKS.length]), -.15 + (k % 3) * .15, .7 + Math.floor(k / 3) * .12, (k % 2 - .5) * .2, .14, .1, .24, b);
+  const t = addGroup(THREE, group, 'Mortar tub', tub.x, 0, tub.z, tub.yaw ?? 0);
+  kit.mesh(new THREE.CylinderGeometry(.45, .38, .3, 10), lambert(THREE, 0x3a3a40), 0, .15, 0, 1, 1, 1, t);
+  kit.mesh(new THREE.CylinderGeometry(.42, .42, .02, 10), mortar, 0, .28, 0, 1, 1, 1, t);
+  const trowel = addGroup(THREE, t, 'Trowel', .1, .32, .05);
+  trowel.rotation.z = .5;
+  kit.mesh(kit.box, metal, 0, 0, 0, .22, .015, .14, trowel);
+  kit.mesh(kit.box, wood, .18, .04, 0, .14, .04, .04, trowel);
+  kit.mesh(new THREE.CylinderGeometry(.16, .13, .3, 8), lambert(THREE, 0x8a8a90), .75, .15, .3, 1, 1, 1, t);
+  kit.mesh(new THREE.CylinderGeometry(.14, .14, .02, 8), lambert(THREE, 0x6a8ab0), .75, .29, .3, 1, 1, 1, t);
+  kit.mesh(kit.facet, sandy, sand.x, .1, sand.z, .9, .45, .8, group);
+  kit.mesh(kit.box, wood, sand.x + .6, .3, sand.z + .2, .05, .6, .05, group).rotation.z = .5; // a spade in the sand
+  batchStaticMeshes(THREE, group);
+  return group;
+}
+
+/** An owl on an old birch stump. Taps: two soft hoots and a slow look round; then she spreads her wings and settles. */
+export function createOwl({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const root = addGroup(THREE, scene, 'Owl', x, 0, z, yaw);
+  const birch = lambert(THREE, 0xe8e4dc), mark = lambert(THREE, 0x2a2a2e), brown = lambert(THREE, 0x8a6a4a), cream = lambert(THREE, 0xe8d8b8), eyeRing = lambert(THREE, 0xffd84a), pupil = lambert(THREE, 0x1f1a24), beak = lambert(THREE, 0x5a4a3a);
+  const stump = addGroup(THREE, root, 'Birch stump');
+  kit.mesh(new THREE.CylinderGeometry(.2, .26, 1.3, 7).translate(0, .65, 0), birch, 0, 0, 0, 1, 1, 1, stump);
+  for (let k = 0; k < 6; k++) kit.mesh(kit.box, mark, Math.sin(k * 2) * .2, .2 + k * .19, Math.cos(k * 2) * .2, .12, .03, .05, stump).rotation.y = k * 2;
+  kit.mesh(kit.box, birch, .3, 1.05, 0, .5, .06, .06, stump).rotation.z = .5;
+  batchStaticMeshes(THREE, stump);
+  const owl = addGroup(THREE, root, 'Owl body', 0, 1.3, 0);
+  kit.mesh(kit.round, brown, 0, .2, 0, .18, .24, .16, owl);
+  kit.mesh(kit.round, cream, 0, .17, .08, .12, .17, .09, owl);
+  const head = addGroup(THREE, owl, 'Owl head', 0, .45, 0);
+  kit.mesh(kit.round, brown, 0, 0, 0, .17, .14, .15, head);
+  for (const s of [-1, 1]) {
+    kit.mesh(kit.round, cream, s * .07, 0, .1, .07, .07, .04, head);
+    kit.mesh(kit.round, eyeRing, s * .07, 0, .13, .045, .045, .02, head);
+    kit.mesh(kit.round, pupil, s * .07, 0, .145, .022, .022, .01, head);
+    kit.mesh(new THREE.ConeGeometry(.04, .1, 4), brown, s * .11, .14, 0, 1, 1, 1, head).rotation.z = -s * .3;
+  }
+  kit.mesh(new THREE.ConeGeometry(.02, .06, 4).rotateX(Math.PI), beak, 0, -.05, .14, 1, 1, 1, head);
+  const wings = [-1, 1].map(s => { const p = addGroup(THREE, owl, 'Owl wing', s * .16, .3, 0); kit.mesh(kit.round, brown, s * .05, -.1, 0, .06, .18, .13, p); return { p, s }; });
+  const hit = createHitBox(THREE, root, { radius: .7, y: 1.1, name: 'owl hit area' });
+  let look = 0, spread = 0, clock = x, beat = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) { look = variation ? 0 : t; spread = variation ? hold(t, 0, .7, .3) : 0; },
+    rest() { look = 0; spread = 0; } });
+  return {
+    id: 'owl', object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'owlFlap' : 'hoot'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt * .6; beat += dt * 5;
+      // Idle: a slow turn of the head now and then; on a tap, a look all round.
+      head.rotation.y = Math.sin(clock) * .5 * calm + Math.sin(Math.PI * 2 * smooth(look)) * 1.2 * calm;
+      head.rotation.z = Math.sin(clock * 1.7) * .08 * calm;
+      for (const { p, s } of wings) p.rotation.z = s * spread * (1.1 + Math.sin(beat) * .2);
+      owl.position.y = 1.3 + spread * .05;
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/** Two woolly sheep. Taps: they lift their heads and baa; then they give happy little hops. */
+export function createSheep({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const root = addGroup(THREE, scene, 'Sheep', x, 0, z, yaw);
+  const wool = lambert(THREE, 0xf2eee6), face = lambert(THREE, 0x2a2628), eye = lambert(THREE, 0xffffff);
+  const flock = [0, 1].map(k => {
+    const sheep = addGroup(THREE, root, 'Sheep body', (k - .5) * 1, 0, k * .3);
+    sheep.rotation.y = (k - .5) * .8;
+    for (let p = 0; p < 7; p++) kit.mesh(kit.round, wool, (p % 3 - 1) * .14, .5 + (p % 2) * .1, -.2 + Math.floor(p / 2) * .14, .2, .18, .2, sheep);
+    for (const [lx, lz] of [[-.1, .18], [.1, .18], [-.1, -.18], [.1, -.18]]) kit.mesh(kit.box, face, lx, .2, lz, .05, .4, .05, sheep);
+    const head = addGroup(THREE, sheep, 'Sheep head', 0, .55, .32);
+    kit.mesh(kit.round, face, 0, 0, .06, .09, .1, .12, head);
+    kit.mesh(kit.round, wool, 0, .08, 0, .1, .06, .1, head);
+    for (const s of [-1, 1]) { kit.mesh(kit.round, face, s * .1, .02, 0, .07, .025, .035, head); kit.mesh(kit.round, eye, s * .05, .03, .14, .015, .015, .01, head); }
+    return { sheep, head, k };
+  });
+  const hit = createHitBox(THREE, root, { radius: .9, y: .5, name: 'sheep hit area' });
+  let baa = 0, hop = 0, graze = z;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, variation) { baa = variation ? 0 : hold(t, 0, .75); hop = variation ? t : 0; },
+    rest() { baa = 0; hop = 0; } });
+  return {
+    id: 'sheep', object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'sheepHop' : 'baa'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      graze += dt * .5;
+      for (const { sheep, head, k } of flock) {
+        const down = (.5 + .5 * Math.sin(graze + k * 2)) * (1 - baa);
+        head.rotation.x = .7 * down - .3 * baa;
+        const jump = hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (hop - k * .3) / .35))) : 0;
+        sheep.position.y = jump * .35 * calm;
+      }
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/** Birches (white trunks with dark marks) and tall poplars round the site (scenery, batched). Returns spots. */
+export function createNightWoods({ THREE, scene, kit }, { seed = 9, count = 64, keepOut = () => false }) {
+  const random = seededRandom(seed);
+  const group = addGroup(THREE, scene, 'Birch and poplar woods');
+  const birch = lambert(THREE, 0xe0dcd4), mark = lambert(THREE, 0x2a2a2e), leaves = [0x4a6a44, 0x5a7a48, 0x3f5f3e].map(c => lambert(THREE, c)), poplar = [0x2f4f3a, 0x3a5a40].map(c => lambert(THREE, c)), bark = lambert(THREE, 0x5a4a3a);
+  const spots = [];
+  for (let i = 0; i < count; i++) {
+    const a = random() * TAU, r = 10 + random() * 17, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (keepOut(x, z)) continue;
+    const s = .8 + random() * .5;
+    if (i % 3) { // a birch: one or two slim white trunks, light round crowns
+      for (let t = 0; t < 1 + (i % 2); t++) {
+        const tx = x + t * .4, tz = z + t * .2, h = (3 + random()) * s;
+        kit.mesh(new THREE.CylinderGeometry(.09, .13, 1, 6).translate(0, .5, 0), birch, tx, 0, tz, s, h, s, group);
+        for (let k = 0; k < 4; k++) kit.mesh(kit.box, mark, tx, .4 + k * h * .2, tz + .1 * s, .14 * s, .04, .05, group);
+        for (let k = 0; k < 3; k++) kit.mesh(kit.round, leaves[(i + k) % 3], tx + (k - 1) * .4 * s, h * (.85 + k * .08), tz + (random() - .5) * .4, .7 * s, .6 * s, .6 * s, group);
+      }
+      spots.push({ x, z, h: 3.6 * s, w: 1.4 * s });
+    } else { // a poplar: a tall narrow column
+      kit.mesh(new THREE.CylinderGeometry(.12, .16, 1.2, 6).translate(0, .6, 0), bark, x, 0, z, s, s, s, group);
+      kit.mesh(kit.round, poplar[i % 2], x, 3.2 * s, z, .75 * s, 2.6 * s, .75 * s, group);
+      spots.push({ x, z, h: 5.6 * s, w: 1.4 * s });
+    }
+  }
+  batchStaticMeshes(THREE, group);
+  return { group, spots };
+}
+
+/** Stars over the night sky (one instanced draw) that twinkle softly. */
+export function createStars({ THREE, scene, reducedMotion = () => false }, { count = 220, seed = 5, radius = 74 }) {
+  const random = seededRandom(seed);
+  const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff8e0, fog: false }), count);
+  stars.name = 'Stars';
+  stars.frustumCulled = false;
+  const spots = Array.from({ length: count }, () => {
+    const a = random() * TAU, e = .12 + Math.asin(random()) * .95; // more stars higher up
+    return { p: new THREE.Vector3(Math.cos(e) * Math.sin(a) * radius, Math.sin(e) * radius, Math.cos(e) * Math.cos(a) * radius), s: .6 + random() * 1.2, phase: random() * TAU };
+  });
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), scale = new THREE.Vector3();
+  let clock = 0;
+  const draw = () => {
+    spots.forEach(({ p, s, phase }, i) => stars.setMatrixAt(i, m.compose(p, q, scale.setScalar(s * (.75 + .25 * Math.sin(clock * 1.3 + phase))))));
+    stars.instanceMatrix.needsUpdate = true;
+  };
+  draw();
+  scene.add(stars);
+  return { update(dt) { clock += dt * (reducedMotion() ? .3 : 1); draw(); } };
+}
