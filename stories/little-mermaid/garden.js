@@ -73,7 +73,8 @@ export function createGarden({ THREE, scene, kit }) {
 }
 
 /** The Little Mermaid with legs and a flowing dress. Taps: she twirls, the dress flaring; then she dances an arabesque. */
-export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+/** The Little Mermaid with legs: the Universal Humanoid in her colours, with a flowing dress (scenes 8 and 9). */
+export function createDressedMermaid(THREE) {
   const look = MERMAIDS[0];
   const character = createHumanoidCharacter({
     version: 1, id: 'little-mermaid',
@@ -83,8 +84,6 @@ export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = (
     hair: look.hair,
     clothing: { top: { style: 'sleeveless_vest', color: look.top }, bottom: { style: 'shorts', color: '#7fe3e0' }, footwear: { style: 'barefoot' } },
   });
-  const root = addGroup(THREE, scene, 'Little Mermaid dancing', x, 0, z, yaw);
-  root.add(character.root);
   // The dress: a soft flared skirt hung from the hips, in the colours of her old tail.
   const skirtMaterial = new THREE.MeshLambertMaterial({ color: 0x5fd6d2, side: THREE.DoubleSide, flatShading: true });
   const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.27, .55, .8, 12, 1, true).translate(0, -.42, 0), skirtMaterial);
@@ -93,6 +92,14 @@ export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = (
   const hem = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 4, 16).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xff9ec4, flatShading: true }));
   hem.position.y = -.82;
   skirt.add(hem);
+  return { character, skirt };
+}
+
+/** The Little Mermaid with legs and a flowing dress. Taps: she twirls, the dress flaring; then she dances an arabesque. */
+export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const { character, skirt } = createDressedMermaid(THREE);
+  const root = addGroup(THREE, scene, 'Little Mermaid dancing', x, 0, z, yaw);
+  root.add(character.root);
   const turn = createRigRotator(character);
   const hit = createHitBox(THREE, root, { radius: .9, y: 1, name: 'little-mermaid hit area' });
   let spin = 0, spinRate = 0, twirl = 0, arabesque = 0, sway = 0;
@@ -409,7 +416,7 @@ export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, r
   const at = new THREE.Vector3();
   return {
     id, object: root, hit,
-    onTap() { poured = 0; const v = reaction.trigger(); sound(v ? 'visitorWave' : { salute: 'salute', water: 'water', jump: 'jump' }[action]); },
+    onTap() { poured = 0; const v = reaction.trigger(); sound(v ? 'visitorWave' : { salute: 'salute', water: 'water', jump: 'jump', clap: 'clap' }[action]); },
     update(dt) {
       reaction.update(dt);
       sway += dt * .9;
@@ -430,6 +437,10 @@ export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, r
         root.position.y = Math.max(0, Math.sin(clock)) * .3 * act * calm; // little hops for joy
         turn('leftShoulder', -2.3 * act, 0, .3 * act); turn('rightShoulder', -2.3 * act, 0, -.3 * act);
         turn('leftKnee', .5 * act * Math.max(0, Math.sin(clock))); turn('rightKnee', .5 * act * Math.max(0, Math.sin(clock)));
+      }
+      if (action === 'clap' && act) for (const [side, sign] of [['left', 1], ['right', -1]]) { // claps for the dancers
+        turn(`${side}Shoulder`, -1.05 * act, 0, sign * (.1 - act * (.55 + .2 * Math.sin(clock * 1.4))));
+        turn(`${side}Elbow`, -1.2 * act);
       }
       if (wave) { turn('rightShoulder', -2.2 * wave, 0, -.35 * wave); turn('rightElbow', -.3 * wave - .25 * wave * (1 + Math.sin(clock)) * .5); }
     },

@@ -63,6 +63,16 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
   };
 }
 
+/** The kind girl's look (scene 5, and scene 9 where she dances with the prince). */
+export const KIND_GIRL = Object.freeze({
+  version: 1, id: 'kind-girl',
+  body: { preset: 'female', height: 1.65, headSize: 1.12 },
+  face: { preset: 'round', expression: 'smile', eyeSize: 1.2 },
+  skin: { color: '#d9a07a' },
+  hair: { style: 'ponytail', color: '#8a3b22' },
+  clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f1e6' }, bottom: { style: 'trousers', color: '#7fb3d9' }, footwear: { style: 'sandals' } },
+});
+
 /**
  * The kind girl from the chapel: a cream shirt, sky-blue trousers and an auburn
  * ponytail. Idle: she stands near the prince's head, looking down at
@@ -70,14 +80,7 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
  * help him up, then she waves and calls for help.
  */
 export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, toward = 0 }) {
-  const character = createHumanoidCharacter({
-    version: 1, id: 'kind-girl',
-    body: { preset: 'female', height: 1.65, headSize: 1.12 },
-    face: { preset: 'round', expression: 'smile', eyeSize: 1.2 },
-    skin: { color: '#d9a07a' },
-    hair: { style: 'ponytail', color: '#8a3b22' },
-    clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f1e6' }, bottom: { style: 'trousers', color: '#7fb3d9' }, footwear: { style: 'sandals' } },
-  });
+  const character = createHumanoidCharacter(KIND_GIRL);
   const root = addGroup(THREE, scene, 'Kind girl', x, beachHeight(x, z), z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character);

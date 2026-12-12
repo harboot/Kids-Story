@@ -72,6 +72,12 @@ fish, crabs, starfish, an octopus and her two older sisters.
   flaring, then dances an arabesque), the prince (claps, then bows), a fountain
   (springs up high, then a ring of spray), flower beds (bloom, butterflies), doves
   on a bench (fly round and land, then coo) and a harp player (notes float up).
+- Scene 9 "The Party Ship": a big ship at night on a calm sea, with a striped tent,
+  strings of lanterns (tap: they light up in new colours, then blink in turn), a
+  big flag, the prince dancing with the girl from the beach (twirl, then a bow),
+  guests, a sailor, a child and a harp player, fireworks, the moon set in the sea,
+  waves splashing the hull, and the Little Mermaid at the rail (tap: she gazes at
+  the sea and sighs, then wishes them joy, hand on her heart).
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow).
@@ -88,7 +94,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
 
-Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`). Add
+Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
 ## Development
