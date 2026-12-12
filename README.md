@@ -107,7 +107,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 
 The second story (`stories/three-little-pigs/`, plan: nine scenes with upright pigs
 Pip, Pod and Penny, Mother Pig and a friendly wolf, Wolfie). Stage 1 is the
-foundation: the story is listed in Choose Story (placeholder thumbnail), and the
+foundation: the story is listed in Choose Story, and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
