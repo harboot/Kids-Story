@@ -1,0 +1,735 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+
+// The characters of "Pinocchio", all original designs in this story's low poly style:
+// Pinocchio (one child rig: a wooden puppet, later a real boy; only materials and
+// details swap), Geppetto, Chirp the cricket, Stella the star fairy, Bruno the bear
+// and Big Blue the whale. Humans and the bear use the Universal Humanoid body and
+// rig; Pinocchio and Bruno wear a head of their own on the head joint (a carved
+// puppet head, a bear head), the documented exception of this story.
+const TAU = Math.PI * 2;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+/** Eases a weight toward its target, so a restarted reaction never jumps. */
+const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate))); // never faster than `speed` per second
+const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+const glow = (THREE, color, intensity = .9) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity, flatShading: true });
+const part = (THREE, parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0], name = '') => {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.rotation.set(rx, ry, rz);
+  if (name) mesh.name = name;
+  parent.add(mesh);
+  return mesh;
+};
+
+export const LOOKS = Object.freeze({
+  pinocchio: Object.freeze({ height: 1.3, wood: 0xe8c48e, woodDark: 0xb8895a, skin: 0xf6cfae, hat: 0x7f8a3a, band: 0xe98a2e, leaf: 0x5fa84a,
+    bow: 0xe2b23a, shirt: '#f4ecd8', vest: 0x5fae4a, shorts: '#c25a32', patch: 0xe0a060, shoes: '#7a4a2a', eyes: 0x3f8fd8, cheek: 0xff7a6a, carvedHair: 0x2a2220, curls: 0x7a4a26 }),
+  geppetto: Object.freeze({ height: 2, skin: '#f0c4a0', hair: '#f2f0ea', shirt: '#efe2c2', vest: 0x6a7a44, apron: 0x8a5a34, trousers: '#55565e', shoes: '#4a3424', beret: 0x6a4428 }),
+  bruno: Object.freeze({ height: 2.25, fur: 0x8a5a36, muzzle: 0xd9b48a, shirt: '#f2e6cc', vest: 0xc0392b, trousers: '#3f4a6a', shoes: '#3a2a20', bow: 0xf2c84a }),
+  stella: Object.freeze({ height: 1.36, skin: '#d9fbf4', dress: 0x8fe8d8, light: 0xc8fff4, hair: 0xe8fff8, star: 0xffe27a }),
+});
+
+/** White four-finger cartoon gloves over both hands (Pinocchio's puppet hands). */
+function addGloves(THREE, character, size) {
+  const white = lambert(THREE, 0xffffff), ball = new THREE.IcosahedronGeometry(1, 1), cuffShape = new THREE.CylinderGeometry(1, 1, 1, 8);
+  return ['left', 'right'].map(side => {
+    const hand = character.joints.get(`${side}Wrist`), glove = addGroup(THREE, hand, 'Glove');
+    part(THREE, glove, ball, white, [0, -size * .55, 0], [size * 1.05, size * 1.15, size * .8]);
+    for (let k = 0; k < 4; k++) part(THREE, glove, ball, white, [(k - 1.5) * size * .45, -size * 1.45, size * .1], [size * .26, size * .5, size * .3]);
+    part(THREE, glove, cuffShape, white, [0, size * .3, 0], [size * 1.05, size * .45, size * 1.05]);
+    return glove;
+  });
+}
+
+/**
+ * The nose that grows: a wooden peg on a pivot at the face. `grow()` pushes it out
+ * one step ("boing", with a little overshoot); at `leafAt` steps a sprig of leaves
+ * sprouts and a sparrow lands on the tip; `pop()` shrinks it back short.
+ */
+function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 3 }) {
+  const pivot = addGroup(THREE, parent, 'Nose', 0, -r * .05, r * .92);
+  const peg = part(THREE, pivot, new THREE.CylinderGeometry(r * .1, r * .13, 1, 7).rotateX(Math.PI / 2).translate(0, 0, .5), wood, [0, 0, 0], [1, 1, r * .42], [0, 0, 0], 'Nose peg');
+  const tip = part(THREE, pivot, new THREE.IcosahedronGeometry(r * .1, 1), wood, [0, 0, r * .42], [1, 1, 1], [0, 0, 0], 'Nose tip');
+  const sprig = addGroup(THREE, pivot, 'Nose leaves');
+  const leaf = lambert(THREE, leafColor), leafShape = new THREE.ConeGeometry(r * .09, r * .3, 4).rotateZ(Math.PI / 2);
+  for (const [a, y] of [[.6, .05], [-.5, .08], [2.4, .02]]) part(THREE, sprig, leafShape, leaf, [Math.cos(a) * r * .1, r * .1 + y * r, 0], [1, .35, 1], [0, a, .5]);
+  sprig.visible = false;
+  const bird = addGroup(THREE, pivot, 'Sparrow');
+  const brown = lambert(THREE, 0x9a6a44), cream = lambert(THREE, 0xf2dcb4), beak = lambert(THREE, 0xf0b030), dark = lambert(THREE, 0x222222);
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .2, 1), brown, [0, r * .2, 0], [1, .9, 1.3]);
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .15, 1), cream, [0, r * .14, r * .08], [.9, .8, 1]);
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .13, 1), brown, [0, r * .4, r * .12]);
+  part(THREE, bird, new THREE.ConeGeometry(r * .04, r * .1, 4).rotateX(Math.PI / 2), beak, [0, r * .38, r * .27]);
+  for (const s of [-1, 1]) part(THREE, bird, new THREE.IcosahedronGeometry(r * .028, 0), dark, [s * r * .07, r * .44, r * .2]);
+  const wings = [-1, 1].map(s => part(THREE, bird, new THREE.BoxGeometry(r * .02, r * .14, r * .26), brown, [s * r * .18, r * .24, -r * .02], [1, 1, 1], [0, 0, s * .3]));
+  part(THREE, bird, new THREE.BoxGeometry(r * .12, r * .02, r * .2), brown, [0, r * .26, -r * .3], [1, 1, 1], [-.4, 0, 0]);
+  bird.visible = false;
+  let steps = 0, length = 0, target = 0, wobble = 0, wobbleClock = 0, leafGrow = 0, perch = 0, flap = 0, popping = 0;
+  const base = r * .42, step = r * 1.1;
+  return {
+    pivot, peg, tip,
+    get steps() { return steps; },
+    get length() { return length; },
+    grow() { steps = Math.min(maxSteps, steps + 1); target = steps * step; wobble = 1; wobbleClock = 0; return steps; },
+    pop() { steps = 0; target = 0; wobble = .6; wobbleClock = 0; popping = 1; },
+    reset() { steps = 0; length = target = wobble = leafGrow = perch = popping = 0; },
+    update(dt) {
+      length = ease(length, target, dt, 6);
+      wobbleClock += dt * 11;
+      wobble = Math.max(0, wobble - dt * 1.4);
+      const boing = Math.sin(wobbleClock) * wobble * .12; // a springy overshoot, fading
+      const total = base + length * (1 + boing);
+      peg.scale.z = total;
+      tip.position.z = total;
+      const leafy = steps >= leafAt ? 1 : 0;
+      leafGrow = ease(leafGrow, leafy, dt, 4);
+      perch = ease(perch, leafy, dt, 2.5);
+      sprig.visible = leafGrow > .02;
+      sprig.position.z = total * .8;
+      sprig.scale.setScalar(Math.max(.01, leafGrow));
+      bird.visible = perch > .02;
+      flap += dt * 14;
+      const landing = 1 - perch;
+      bird.position.set(0, r * .08 + landing * r * 1.6, total * .92 - landing * r * .6);
+      for (const [k, w] of wings.entries()) w.rotation.z = (k ? 1 : -1) * (.3 + Math.sin(flap) * .8 * landing);
+      popping = Math.max(0, popping - dt * 3);
+      tip.scale.setScalar(1 + Math.sin(Math.PI * popping) * .5);
+    },
+  };
+}
+
+/**
+ * Pinocchio. One child rig with two looks: the wooden puppet (pine wood, ball
+ * joints, carved black hair, a peg nose, white gloves) and, after `becomeBoy()`,
+ * a real boy (soft skin, brown curls, a small round nose, bare hands); the clothes
+ * stay the same: an olive straw hat with an orange band and a leaf, a mustard bow,
+ * an ivory shirt, a leaf-green vest and brick-orange shorts with a patch.
+ *
+ * `alive: false` (scene 1) keeps him a still puppet: a tap tilts his head by
+ * itself and he blinks once. Alive, a tap makes him jump and dance with clacking
+ * joints, or wave. `noseTarget()` gives the nose its own tap target.
+ */
+export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, parent = scene } = {}) {
+  const look = LOOKS.pinocchio;
+  const skin = lambert(THREE, human ? look.skin : look.wood);
+  const character = createHumanoidCharacter({
+    version: 1, id: 'pinocchio',
+    body: { preset: 'slim', height: look.height, headSize: 1, armThickness: .78, legThickness: .8, handSize: 1.15 },
+    face: { preset: 'round', expression: 'smile' },
+    skin: { color: '#e8c48e' }, hair: { style: 'bald', color: '#2a2220' },
+    clothing: { top: { style: 't_shirt', color: look.shirt }, bottom: { style: 'shorts', color: look.shorts }, footwear: { style: 'shoes', color: look.shoes } },
+  }, { hooks: { parts: { head() {}, hair() {} }, material: role => (role === 'skin' || role === 'warm' ? skin : undefined) } });
+  const root = addGroup(THREE, parent, 'Pinocchio', x, y, z, yaw);
+  root.scale.setScalar(scale);
+  root.add(character.root);
+  const turn = createRigRotator(character), H = look.height, r = H * .17;
+  const wood = lambert(THREE, look.woodDark), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1a1a);
+
+  // The big round head: blue eyes with lids that blink, red cheeks, a smile, little ears.
+  const head = addGroup(THREE, character.joints.get('head'), 'Pinocchio head', 0, r * .85, r * .06);
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), skin, [0, 0, 0], [1, 1, .96], [0, 0, 0], 'Face');
+  const eyes = [-1, 1].map(s => {
+    const eye = addGroup(THREE, head, 'Eye', s * r * .36, r * .14, r * .84);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .2, 1), white, [0, 0, 0], [1, 1.2, .55]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .11, 1), lambert(THREE, look.eyes), [0, -r * .02, r * .08], [1, 1.1, .5]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .055, 1), black, [0, -r * .02, r * .12], [1, 1, .5]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .025, 0), white, [-r * .04, r * .03, r * .14]);
+    return eye;
+  });
+  const lids = eyes.map(eye => { const lid = part(THREE, eye, new THREE.IcosahedronGeometry(r * .21, 1), skin, [0, r * .16, r * .02], [1.05, .25, .65], [0, 0, 0], 'Eyelid'); return lid; });
+  for (const s of [-1, 1]) {
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), lambert(THREE, look.cheek), [s * r * .58, -r * .28, r * .7], [1, .8, .4]);
+    part(THREE, head, new THREE.BoxGeometry(r * .26, r * .05, r * .04), black, [s * r * .36, r * .44, r * .82], [1, 1, 1], [0, 0, -s * .15]); // eyebrows
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), skin, [s * r * .98, -r * .05, 0], [.5, 1, .8]); // ears
+  }
+  part(THREE, head, new THREE.TorusGeometry(r * .24, r * .04, 4, 12, Math.PI), lambert(THREE, 0x8a2a2a), [0, -r * .42, r * .84], [1, 1, 1], [-.3, 0, Math.PI]);
+
+  // Hair: carved and painted black on the puppet; soft brown curls on the real boy.
+  const carved = addGroup(THREE, head, 'Carved hair');
+  part(THREE, carved, new THREE.IcosahedronGeometry(r * 1.03, 1), lambert(THREE, look.carvedHair), [0, r * .25, -r * .08], [1.02, .85, 1]);
+  for (const s of [-1, 0, 1]) part(THREE, carved, new THREE.ConeGeometry(r * .14, r * .3, 4), lambert(THREE, look.carvedHair), [s * r * .3, r * .55, r * .78], [1, 1, .6], [1.2, 0, s * .3]);
+  const curls = addGroup(THREE, head, 'Curls');
+  const curl = lambert(THREE, look.curls), ball = new THREE.IcosahedronGeometry(r * .3, 1);
+  for (let k = 0; k < 11; k++) { const a = k / 11 * TAU; part(THREE, curls, ball, curl, [Math.sin(a) * r * .78, r * .45 + Math.cos(a * 2) * r * .08, Math.cos(a) * r * .7 - r * .1]); }
+  part(THREE, curls, new THREE.IcosahedronGeometry(r * 1.02, 1), curl, [0, r * .3, -r * .12], [1, .7, 1]);
+
+  // Noses: the peg that grows (puppet) and a small round button (the real boy).
+  const nose = createNose(THREE, head, { r, wood: skin, leafColor: look.leaf });
+  const button = part(THREE, head, new THREE.IcosahedronGeometry(r * .12, 1), skin, [0, -r * .05, r * .98], [1, .9, .9], [0, 0, 0], 'Button nose');
+
+  // The olive-green straw hat with an orange band and a leaf (not a feather).
+  const hat = addGroup(THREE, head, 'Straw hat', 0, r * .78, -r * .05);
+  hat.rotation.x = -.12;
+  const straw = lambert(THREE, look.hat);
+  part(THREE, hat, new THREE.CylinderGeometry(r * 1.45, r * 1.5, r * .08, 14), straw);
+  part(THREE, hat, new THREE.CylinderGeometry(r * .78, r * .9, r * .55, 12), straw, [0, r * .3, 0]);
+  part(THREE, hat, new THREE.IcosahedronGeometry(r * .78, 1), straw, [0, r * .55, 0], [1, .35, 1]);
+  part(THREE, hat, new THREE.CylinderGeometry(r * .91, r * .91, r * .16, 12), lambert(THREE, look.band), [0, r * .12, 0]);
+  part(THREE, hat, new THREE.ConeGeometry(r * .2, r * .62, 4), lambert(THREE, look.leaf), [r * .7, r * .35, r * .45], [1, 1, .3], [0, .6, -.9], 'Hat leaf');
+
+  // A big mustard bow at the neck, a leaf-green vest, a patch on the shorts.
+  const neck = character.joints.get('neck'), chest = character.joints.get('chest'), hips = character.joints.get('hips');
+  const bow = lambert(THREE, look.bow);
+  for (const s of [-1, 1]) part(THREE, neck, new THREE.ConeGeometry(H * .045, H * .09, 4).rotateZ(s * Math.PI / 2), bow, [s * H * .045, 0, H * .06], [1, 1, .4]);
+  part(THREE, neck, new THREE.IcosahedronGeometry(H * .022, 0), bow, [0, 0, H * .065]);
+  const vest = lambert(THREE, look.vest);
+  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .07, H * .17, H * .02), vest, [s * H * .045, H * .05, H * .09], [1, 1, 1], [0, s * .25, 0]);
+  part(THREE, chest, new THREE.BoxGeometry(H * .19, H * .18, H * .02), vest, [0, H * .05, -H * .085]);
+  part(THREE, hips, new THREE.BoxGeometry(H * .05, H * .05, H * .01), lambert(THREE, look.patch), [H * .06, -H * .05, H * .075], [1, 1, 1], [0, 0, .2]);
+
+  // Puppet details: wooden ball joints and white gloves.
+  const puppet = [];
+  const joint = new THREE.IcosahedronGeometry(1, 1);
+  for (const side of ['left', 'right']) for (const [id, size] of [['Shoulder', .045], ['Elbow', .036], ['Wrist', .032], ['Knee', .04], ['Ankle', .032]]) {
+    const ball = part(THREE, character.joints.get(side + id), joint, wood, [0, 0, 0], [H * size, H * size, H * size], [0, 0, 0], 'Ball joint');
+    puppet.push(ball);
+  }
+  const gloves = addGloves(THREE, character, H * .036);
+  puppet.push(...gloves, carved, nose.pivot);
+  const handMeshes = character.meshes.filter(m => /Wrist$/.test(m.parent?.name ?? '') && m.userData.humanoidPart === 'hand');
+  let boy = false;
+  const setLook = asBoy => {
+    boy = asBoy;
+    skin.color.setHex(asBoy ? look.skin : look.wood);
+    for (const p of puppet) p.visible = !asBoy;
+    for (const m of handMeshes) m.visible = asBoy;
+    curls.visible = asBoy;
+    button.visible = asBoy;
+  };
+  setLook(human);
+
+  const hit = createHitBox(THREE, root, { radius: H * .36, y: H * .38, name: 'Pinocchio hit area' });
+  const noseHit = createHitBox(THREE, head, { radius: r * 1.5, name: 'Pinocchio nose hit area' });
+  noseHit.position.set(0, -r * .05, r * .9);
+
+  // Reactions. Weights ease toward their targets so a quick second tap stays smooth.
+  let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 }, want = { ...w };
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, v) {
+      want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 };
+      if (!alive) { want.tilt = hold(t, .05, .75, .2); want.blink = hold(t, .42, .52, .05); }
+      else if (v === 0) { want.jump = Math.sin(Math.PI * smooth(t / .35)) * (t < .35 ? 1 : 0); want.dance = hold(t, .25, .85); }
+      else { want.wave = hold(t, 0, .75); want.cheer = hold(t, .05, .4, .15); }
+    },
+    rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 }; } });
+  return {
+    id: 'pinocchio', root, object: root, hit, character, head, nose,
+    get alive() { return alive; },
+    get human() { return boy; },
+    setAlive(on) { alive = on; },
+    /** The real-boy change (scene 9): same rig and clothes, new materials and details. */
+    becomeBoy() { setLook(true); },
+    becomePuppet() { setLook(false); },
+    onTap() { const v = reaction.trigger(); sound(!alive ? 'creak' : v ? 'giggle' : 'clack'); },
+    /** The nose as its own tap target: each tap grows it a step. */
+    noseTarget(onTap) {
+      return { id: 'pinocchio-nose', object: head, hit: noseHit, onTap: onTap ?? (() => { if (boy) { sound('sneeze'); return; } if (nose.steps >= 3) { nose.pop(); sound('pop'); } else { nose.grow(); sound('boing'); if (nose.steps >= 3) sound('sparrow'); } }) };
+    },
+    update(dt) {
+      reaction.update(dt);
+      nose.update(dt);
+      for (const k of Object.keys(w)) w[k] = ease(w[k], want[k], dt, 9);
+      const calm = reducedMotion() ? .4 : 1;
+      character.reset();
+      breathe += dt * 1.5;
+      blinkClock -= dt;
+      const life = alive ? 1 : 0;
+      let blink = w.blink;
+      if (alive && blinkClock < .14) blink = Math.max(blink, Math.sin(Math.PI * Math.max(0, blinkClock) / .14));
+      if (blinkClock < 0) blinkClock = 3 + (Math.abs(Math.sin(breathe)) * 2);
+      for (const lid of lids) { lid.position.y = r * (.16 - .14 * blink); lid.scale.y = .25 + .75 * blink; }
+      // Idle: alive, a little bounce and sway; a puppet hangs still with a slight droop.
+      turn('spine', Math.sin(breathe) * .02 * calm * life);
+      turn('head', (alive ? -.05 : .12) + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life, w.tilt * .35);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (alive ? .2 : .08)); turn(`${side}Elbow`, alive ? -.3 : -.1); }
+      // Jump and dance: knees up in turn, arms swinging, joints clacking.
+      danceClock += dt * 5;
+      const step = Math.sin(danceClock) * w.dance * calm;
+      character.root.position.y = w.jump * .35 * calm + Math.abs(step) * .08;
+      turn('hips', 0, step * .25, 0);
+      turn('leftHip', -.7 * Math.max(0, step)); turn('leftKnee', 1.1 * Math.max(0, step));
+      turn('rightHip', -.7 * Math.max(0, -step)); turn('rightKnee', 1.1 * Math.max(0, -step));
+      turn('leftShoulder', -1.2 * w.dance - 1.4 * w.jump, 0, .3 * w.dance); turn('rightShoulder', -1.2 * w.dance - 1.4 * w.jump, 0, -.3 * w.dance);
+      turn('leftElbow', -.8 * w.dance + step * .4); turn('rightElbow', -.8 * w.dance - step * .4);
+      // Wave hello.
+      turn('rightShoulder', -2.3 * w.wave, 0, -.4 * w.wave); turn('rightElbow', -.6 * w.wave + Math.sin(danceClock * 1.2) * .3 * w.wave);
+      turn('head', -.15 * w.cheer);
+    },
+    reset() { reaction.reset(); nose.reset(); for (const k of Object.keys(w)) w[k] = want[k] = 0; },
+  };
+}
+
+/**
+ * Geppetto: a tall, gentle old woodcarver. White hair, white eyebrows and a curly
+ * white mustache, small round glasses, a cream shirt with rolled sleeves, a moss
+ * green vest, a leather apron, grey trousers, a brown beret and a pencil behind his
+ * ear. `carve` keeps him busy at the bench: little chisel strokes, now and then a
+ * puff to blow the shavings away. Tap: he whistles while carving, or scratches his
+ * head. `scratch()` and `saw()` let a scene cue those moves.
+ */
+export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, parent = scene } = {}) {
+  const look = LOOKS.geppetto;
+  const character = createHumanoidCharacter({
+    version: 1, id: 'geppetto',
+    body: { preset: 'slim', height: look.height, headSize: 1.3, armThickness: .95 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.15, noseShape: 'button', noseSize: 1.4, facialHair: 'mustache', facialHairColor: look.hair, eyebrowColor: look.hair, eyebrowShape: 'arched' },
+    skin: { color: look.skin }, hair: { style: 'short', color: look.hair },
+    clothing: { top: { style: 'long_sleeve_shirt', color: look.shirt }, bottom: { style: 'trousers', color: look.trousers }, footwear: { style: 'shoes', color: look.shoes } },
+  });
+  const root = addGroup(THREE, parent, 'Geppetto', x, y, z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character), H = look.height, k = H / 1.82 * 1.3; // head scale
+  const head = character.joints.get('head'), chest = character.joints.get('chest'), hips = character.joints.get('hips');
+  const white = lambert(THREE, 0xf6f4ee), frame = lambert(THREE, 0x6a5a4a), glass = lambert(THREE, 0xdff2ff, { transparent: true, opacity: .45 });
+  // Big curly mustache and bushy eyebrows.
+  for (const s of [-1, 1]) {
+    part(THREE, head, new THREE.TorusGeometry(.03 * k, .013 * k, 5, 10, Math.PI * 1.3), white, [s * .03 * k, .058 * k, .112 * k], [1, 1, 1], [0, s > 0 ? 0 : Math.PI, s > 0 ? -.9 : .9 + Math.PI]);
+    part(THREE, head, new THREE.IcosahedronGeometry(.022 * k, 0), white, [s * .052 * k, .15 * k, .106 * k], [1.6, .6, .7], [0, 0, s * -.25]);
+    // Small round glasses (a little low on his nose).
+    part(THREE, head, new THREE.TorusGeometry(.026 * k, .004 * k, 4, 14), frame, [s * .05 * k, .108 * k, .126 * k]);
+    part(THREE, head, new THREE.CircleGeometry(.026 * k, 12), glass, [s * .05 * k, .108 * k, .125 * k]);
+    part(THREE, head, new THREE.BoxGeometry(.004 * k, .004 * k, .1 * k), frame, [s * .077 * k, .11 * k, .08 * k]);
+  }
+  part(THREE, head, new THREE.BoxGeometry(.03 * k, .004 * k, .004 * k), frame, [0, .11 * k, .128 * k]);
+  // Fluffy white hair puffing out at the back and the sides.
+  for (const [hx, hy, hz, s] of [[0, .16, -.09, .09], [-.1, .13, -.05, .06], [.1, .13, -.05, .06], [0, .1, -.11, .07]]) part(THREE, head, new THREE.IcosahedronGeometry(s * k, 1), white, [hx * k, hy * k, hz * k]);
+  // The brown beret, tipped a little, and a pencil behind his right ear.
+  const beret = addGroup(THREE, head, 'Beret', .012 * k, .245 * k, -.01 * k);
+  beret.rotation.z = -.18;
+  part(THREE, beret, new THREE.IcosahedronGeometry(.13 * k, 1), lambert(THREE, look.beret), [0, 0, 0], [1.05, .32, 1]);
+  part(THREE, beret, new THREE.CylinderGeometry(.008 * k, .008 * k, .03 * k, 5), lambert(THREE, look.beret), [0, .045 * k, 0]);
+  part(THREE, head, new THREE.CylinderGeometry(.006 * k, .006 * k, .12 * k, 6), lambert(THREE, 0xf2c23a), [-.12 * k, .11 * k, .0], [1, 1, 1], [1.3, 0, .2], 'Pencil');
+  // Vest and leather apron.
+  const vest = lambert(THREE, look.vest), leather = lambert(THREE, look.apron);
+  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .07, H * .15, H * .018), vest, [s * H * .05, H * .04, H * .075], [1, 1, 1], [0, s * .3, 0]);
+  part(THREE, chest, new THREE.BoxGeometry(H * .2, H * .16, H * .018), vest, [0, H * .04, -H * .075]);
+  part(THREE, chest, new THREE.BoxGeometry(H * .11, H * .1, H * .015), leather, [0, H * .0, H * .088]);
+  part(THREE, hips, new THREE.BoxGeometry(H * .16, H * .26, H * .015), leather, [0, -H * .1, H * .08], [1, 1, 1], [-.08, 0, 0], 'Apron');
+  for (const [sx, sy] of [[-.03, -.06], [.04, -.12], [-.01, -.17]]) part(THREE, hips, new THREE.TorusGeometry(H * .008, H * .003, 3, 6, Math.PI * 1.4), lambert(THREE, 0xe8c690), [sx * H, sy * H, H * .09]); // shavings on the apron
+  // Tools: a chisel (right hand), a little saw (shown when he saws).
+  const chisel = addGroup(THREE, character.joints.get('rightWrist'), 'Chisel', 0, -.09, .03);
+  part(THREE, chisel, new THREE.CylinderGeometry(.018, .02, .12, 6), lambert(THREE, 0xb87a4a), [0, 0, .04], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  part(THREE, chisel, new THREE.BoxGeometry(.012, .03, .1), lambert(THREE, 0xc0c4cc), [0, 0, .14]);
+  const saw = addGroup(THREE, character.joints.get('leftWrist'), 'Little saw', 0, -.09, .03);
+  part(THREE, saw, new THREE.BoxGeometry(.03, .06, .08), lambert(THREE, 0xb87a4a), [0, 0, .02]);
+  part(THREE, saw, new THREE.BoxGeometry(.006, .07, .26), lambert(THREE, 0xc0c4cc), [0, -.01, .19]);
+  saw.visible = false;
+
+  const hit = createHitBox(THREE, root, { radius: H * .32, y: H * .55, name: 'Geppetto hit area' });
+  const at = new THREE.Vector3();
+  let clock = x * 1.7 + z, puffClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 }, want = { ...w }, cue = null, noteWait = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, v) {
+      want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 };
+      if (cue === 'saw') want.saw = hold(t, 0, .82);
+      else if (cue === 'scratch' || v === 1) want.scratch = hold(t, 0, .8);
+      else { want.whistle = hold(t, 0, .7); want.blow = hold(t, .7, .92, .08); }
+    },
+    rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 }; cue = null; } });
+  const play = name => { cue = name; reaction.trigger(); };
+  return {
+    id: 'geppetto', root, object: root, hit, character, head,
+    onTap() { cue = null; const v = reaction.trigger(); sound(v ? 'scratch' : 'whistle'); },
+    /** He scratches his head, puzzled (when the puppet moves by itself). */
+    scratch() { play('scratch'); sound('scratch'); },
+    /** He saws a too-long nose back to size. */
+    saw() { play('saw'); sound('saw'); },
+    get sawing() { return w.saw > .5; },
+    update(dt) {
+      reaction.update(dt);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 8);
+      const calm = reducedMotion() ? .4 : 1;
+      character.reset();
+      clock += dt * 1.3;
+      puffClock += dt;
+      const busy = carve ? 1 - Math.max(w.scratch, w.saw) : 0;
+      // Idle: a slight stoop; carving, small chisel strokes with the right hand.
+      turn('spine', .12 + Math.sin(clock) * .02 * calm);
+      turn('head', .1 + Math.sin(clock * .5) * .05 * calm, Math.sin(clock * .3) * .12 * calm);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * .12); turn(`${side}Elbow`, -.3); }
+      const stroke = Math.sin(clock * 3.2) * calm;
+      turn('rightShoulder', (-1.05 + stroke * .1) * busy, 0, .15 * busy); turn('rightElbow', (-1.1 - stroke * .15) * busy);
+      turn('leftShoulder', -1 * busy, 0, -.2 * busy); turn('leftElbow', -1.3 * busy);
+      // Now and then (and after a whistle) he puffs the shavings away.
+      const puff = carve ? Math.max(hold((puffClock % 9) / 9, .86, .95, .03), w.blow) : w.blow;
+      turn('spine', .1 * puff); turn('head', .15 * puff);
+      // Whistling: lips pursed (head up a little), notes float out.
+      turn('head', -.1 * w.whistle, 0, Math.sin(clock * 2) * .06 * w.whistle);
+      noteWait -= dt;
+      if (notes && w.whistle > .5 && noteWait <= 0) { noteWait = .4; notes.emit(head.localToWorld(at.set(0, .1, .25))); }
+      // Scratching his head, puzzled.
+      turn('rightShoulder', -2.4 * w.scratch, 0, -.55 * w.scratch); turn('rightElbow', -1.6 * w.scratch + Math.sin(clock * 9) * .15 * w.scratch);
+      turn('head', 0, 0, .15 * w.scratch);
+      // Sawing: the little saw in his left hand goes to and fro.
+      saw.visible = w.saw > .1;
+      chisel.visible = w.saw < .5;
+      turn('leftShoulder', -1.3 * w.saw + Math.sin(clock * 7) * .25 * w.saw, 0, -.25 * w.saw); turn('leftElbow', -.9 * w.saw - Math.sin(clock * 7) * .3 * w.saw);
+    },
+    reset() { reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
+
+/** Small music notes (a head and a stem) that float up and fade (whistles, songs, chirps). */
+export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a } = {}) {
+  const material = lambert(THREE, color), headShape = new THREE.IcosahedronGeometry(.07, 0), stem = new THREE.BoxGeometry(.018, .16, .018).translate(.06, .08, 0);
+  const notes = Array.from({ length: count }, (_, i) => {
+    const group = addGroup(THREE, parent, 'Music note');
+    group.add(new THREE.Mesh(headShape, material), new THREE.Mesh(stem, material));
+    group.visible = false;
+    return { group, age: 0, life: 1.6, drift: (i % 3 - 1) * .1, sway: i * 1.3 };
+  });
+  let cursor = 0;
+  return {
+    emit(point) { const n = notes[cursor]; cursor = (cursor + 1) % count; n.group.position.copy(point); n.age = 0; n.group.visible = true; },
+    update(dt) {
+      for (const n of notes) {
+        if (!n.group.visible) continue;
+        n.age += dt;
+        if (n.age >= n.life) { n.group.visible = false; continue; }
+        n.group.position.y += dt * .55;
+        n.group.position.x += dt * (n.drift + Math.sin(n.age * 3 + n.sway) * .15);
+        n.group.scale.setScalar(Math.sin(Math.PI * n.age / n.life) * 1.3 + .05);
+      }
+    },
+    clear() { for (const n of notes) n.group.visible = false; },
+  };
+}
+
+/**
+ * Chirp the cricket: a small green cricket who stands upright, with round reading
+ * glasses, a scarf made of a leaf and long antennae. `perch` sets him on a little
+ * stack of two books (so he is easy to tap). Tap: he chirps ("cri-cri", his wings
+ * rub, notes float up) and pushes up his glasses, or he jumps high with surprise.
+ */
+export function createChirp({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, perch = true, parent = scene } = {}) {
+  const root = addGroup(THREE, parent, 'Chirp', x, y, z, yaw);
+  const green = lambert(THREE, 0x6cc04a), light = lambert(THREE, 0xb8e07a), dark = lambert(THREE, 0x2f5a2a), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1e1e);
+  let top = 0;
+  if (perch) {
+    const books = addGroup(THREE, root, 'Book stack');
+    for (const [h, c, rot] of [[.14, 0xb84a3a, .1], [.12, 0x3a6ab8, -.15]]) {
+      part(THREE, books, new THREE.BoxGeometry(.62, h, .44), lambert(THREE, c), [0, top + h / 2, 0], [1, 1, 1], [0, rot, 0]);
+      part(THREE, books, new THREE.BoxGeometry(.58, h * .8, .4), lambert(THREE, 0xf6efdc), [.03, top + h / 2, 0], [1, 1, 1], [0, rot, 0]);
+      top += h;
+    }
+  }
+  const body = addGroup(THREE, root, 'Cricket', 0, top, 0);
+  const torso = addGroup(THREE, body, 'Cricket body', 0, .3, 0);
+  part(THREE, torso, new THREE.IcosahedronGeometry(.16, 1), green, [0, 0, 0], [.85, 1.25, .8]);
+  part(THREE, torso, new THREE.IcosahedronGeometry(.12, 1), light, [0, -.02, .07], [.8, 1.1, .6]);
+  const wings = [-1, 1].map(s => { const wing = part(THREE, torso, new THREE.BoxGeometry(.11, .3, .02), dark, [s * .05, -.02, -.12], [1, 1, 1], [.2, 0, s * .12]); return wing; });
+  const scarf = lambert(THREE, 0x3f9a3a);
+  part(THREE, torso, new THREE.TorusGeometry(.09, .03, 4, 10).rotateX(Math.PI / 2), scarf, [0, .17, 0]);
+  part(THREE, torso, new THREE.ConeGeometry(.05, .2, 4), scarf, [.07, .07, .1], [1, 1, .3], [0, 0, .35]); // the leaf end
+  const head = addGroup(THREE, torso, 'Cricket head', 0, .3, .02);
+  part(THREE, head, new THREE.IcosahedronGeometry(.13, 1), green, [0, 0, 0], [1, .95, .95]);
+  for (const s of [-1, 1]) {
+    part(THREE, head, new THREE.IcosahedronGeometry(.055, 1), white, [s * .055, .03, .1]);
+    part(THREE, head, new THREE.IcosahedronGeometry(.03, 1), black, [s * .052, .03, .14]);
+    part(THREE, head, new THREE.TorusGeometry(.05, .007, 4, 12), lambert(THREE, 0x8a6a3a), [s * .055, .03, .15]); // reading glasses
+  }
+  part(THREE, head, new THREE.TorusGeometry(.04, .01, 4, 8, Math.PI), black, [0, -.05, .11], [1, 1, 1], [-.3, 0, Math.PI]);
+  const antennae = [-1, 1].map(s => {
+    const pivot = addGroup(THREE, head, 'Antenna', s * .04, .1, .04);
+    part(THREE, pivot, new THREE.CylinderGeometry(.006, .009, .55, 4).translate(0, .27, 0), dark);
+    part(THREE, pivot, new THREE.IcosahedronGeometry(.02, 0), dark, [0, .55, 0]);
+    pivot.rotation.set(-.35, 0, -s * .35);
+    return { pivot, s };
+  });
+  const limb = new THREE.CylinderGeometry(.018, .015, .2, 5).translate(0, -.1, 0);
+  const arms = [-1, 1].map(s => { const a = addGroup(THREE, torso, 'Cricket arm', s * .12, .08, .02); part(THREE, a, limb, green); a.rotation.z = s * .5; return a; });
+  for (const s of [-1, 1]) {
+    const leg = addGroup(THREE, body, 'Cricket leg', s * .07, .16, 0);
+    part(THREE, leg, new THREE.CylinderGeometry(.022, .018, .18, 5).translate(0, -.08, 0), green);
+    part(THREE, leg, new THREE.IcosahedronGeometry(.035, 0), dark, [0, -.16, .03], [1, .5, 1.5]);
+    // The big hind legs (folded) that make him jump.
+    part(THREE, body, new THREE.CylinderGeometry(.025, .015, .3, 5), green, [s * .13, .2, -.06], [1, 1, 1], [-.7, 0, s * .2]);
+  }
+  const hit = createHitBox(THREE, root, { radius: .5, y: top + .4, name: 'Chirp hit area' });
+  const at = new THREE.Vector3();
+  let clock = x + z, w = { chirp: 0, glasses: 0, jump: 0 }, want = { ...w }, noteWait = 0;
+  const reaction = createTapReaction({ duration: 2.2, variations: 2,
+    apply(t, v) {
+      want = { chirp: 0, glasses: 0, jump: 0 };
+      if (v === 0) { want.chirp = hold(t, 0, .7); want.glasses = hold(t, .65, .95, .1); }
+      else want.jump = Math.sin(Math.PI * smooth(t / .55)) * (t < .55 ? 1 : 0);
+    },
+    rest() { want = { chirp: 0, glasses: 0, jump: 0 }; } });
+  return {
+    id: 'chirp', root, object: root, hit,
+    onTap() { const v = reaction.trigger(); sound(v ? 'boing' : 'chirp'); },
+    update(dt) {
+      reaction.update(dt);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 9);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt;
+      body.position.y = top + w.jump * .9 * calm;
+      body.rotation.x = -w.jump * .25;
+      torso.rotation.z = Math.sin(clock * 1.4) * .04 * calm;
+      for (const { pivot, s } of antennae) pivot.rotation.set(-.35 + Math.sin(clock * 2 + s) * .1 * calm - w.jump * .5, 0, -s * (.35 + w.jump * .3));
+      for (const [k, wing] of wings.entries()) wing.rotation.z = (k ? 1 : -1) * (.12 + Math.abs(Math.sin(clock * 22)) * .25 * w.chirp);
+      arms[1].rotation.set(-1.6 * w.glasses, 0, -.5 + .3 * w.glasses);
+      arms[0].rotation.set(-.6 * w.chirp, 0, .5 + .8 * w.jump);
+      noteWait -= dt;
+      if (notes && w.chirp > .5 && noteWait <= 0) { noteWait = .35; notes.emit(head.localToWorld(at.set(0, .15, .1))); }
+    },
+    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
+
+/** A five-pointed star (flat, a little thick) for Stella's wand and her badges. */
+export function starGeometry(THREE, outer = .12, inner = .05, depth = .03) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + Math.PI / 2, rr = i % 2 ? inner : outer; i ? shape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : shape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2);
+}
+
+/**
+ * Stella, the star fairy: small and softly glowing sea-green, with firefly wings,
+ * hair like gentle flames of light and a twig wand with a star at its tip. She
+ * floats. Tap: she twirls and sprinkles stardust (`onSparkle(point)`), or waves
+ * her wand in a wide arc.
+ */
+export function createStella({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSparkle = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, float = .5, parent = scene } = {}) {
+  const look = LOOKS.stella;
+  const skin = glow(THREE, 0xbff2ea, .35);
+  const character = createHumanoidCharacter({
+    version: 1, id: 'stella',
+    body: { preset: 'female', height: look.height, headSize: 1.35 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.3, eyeColor: '#2a7a8a' },
+    skin: { color: look.skin }, hair: { style: 'bald', color: '#e8fff8' },
+    clothing: { top: { style: 't_shirt', color: '#8fe8d8' }, bottom: { style: 'shorts', color: '#8fe8d8' }, footwear: { style: 'barefoot' } },
+  }, { hooks: { material: role => (role === 'skin' || role === 'warm' ? skin : undefined) } });
+  const root = addGroup(THREE, parent, 'Stella', x, y, z, yaw);
+  const body = addGroup(THREE, root, 'Stella floating', 0, float, 0);
+  body.add(character.root);
+  const turn = createRigRotator(character), H = look.height, k = H / 1.82 * 1.35;
+  const head = character.joints.get('head'), hips = character.joints.get('hips'), chest = character.joints.get('chest');
+  // Hair like soft flames of light, rising and flickering.
+  const flame = glow(THREE, look.hair, 1), flames = [];
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU, f = part(THREE, head, new THREE.ConeGeometry(.045 * k, .2 * k, 5), flame, [Math.sin(a) * .08 * k, .22 * k, Math.cos(a) * .07 * k - .02 * k], [1, 1, 1], [Math.cos(a) * -.35, 0, Math.sin(a) * .35]);
+    flames.push({ f, a });
+  }
+  part(THREE, head, new THREE.IcosahedronGeometry(.13 * k, 1), flame, [0, .16 * k, -.02 * k], [1, .7, 1]);
+  // A soft glowing dress, wider at the hem.
+  const dress = glow(THREE, look.dress, .45);
+  part(THREE, hips, new THREE.CylinderGeometry(H * .09, H * .22, H * .34, 10, 1, true).translate(0, -H * .14, 0), new THREE.MeshLambertMaterial({ color: look.dress, emissive: look.dress, emissiveIntensity: .45, flatShading: true, side: THREE.DoubleSide }));
+  part(THREE, chest, new THREE.IcosahedronGeometry(H * .03, 0), glow(THREE, look.star, 1), [0, H * .07, H * .08], [1, 1, .4], [0, 0, 0], 'Star brooch');
+  void dress;
+  // Firefly wings: four see-through glowing leaves on her back.
+  const wingMaterial = new THREE.MeshBasicMaterial({ color: look.light, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false });
+  const wingShape = new THREE.CircleGeometry(.5, 10).scale(.42, 1, 1).translate(0, .45, 0);
+  const wings = [];
+  for (const s of [-1, 1]) for (const [tilt, size] of [[.75, .9], [2.1, .6]]) {
+    const wing = new THREE.Mesh(wingShape, wingMaterial);
+    wing.scale.setScalar(size * H * .5);
+    wing.position.set(s * .04, H * .02, -H * .07);
+    chest.add(wing);
+    wings.push({ wing, s, tilt });
+  }
+  // The twig wand with a star (right hand).
+  const wand = addGroup(THREE, character.joints.get('rightWrist'), 'Wand', 0, -.08, .03);
+  part(THREE, wand, new THREE.CylinderGeometry(.01, .014, .4, 5).translate(0, .2, 0), lambert(THREE, 0x8a6a44), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  const star = part(THREE, wand, starGeometry(THREE, .09, .04, .025), glow(THREE, look.star, 1), [0, 0, .42], [1, 1, 1], [0, 0, 0], 'Wand star');
+  const hit = createHitBox(THREE, root, { radius: H * .5, y: float + H * .55, name: 'Stella hit area' });
+  const at = new THREE.Vector3();
+  let clock = x + z, w = { twirl: 0, wave: 0 }, want = { ...w }, spin = 0, sparkleWait = 0;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, v) { want = { twirl: v ? 0 : hold(t, 0, .85), wave: v ? hold(t, 0, .8) : 0 }; },
+    rest() { want = { twirl: 0, wave: 0 }; } });
+  return {
+    id: 'stella', root, object: root, hit, character, wandStar: star,
+    onTap() { reaction.trigger(); sound('fairy'); },
+    update(dt) {
+      reaction.update(dt);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 8);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt;
+      character.reset();
+      body.position.y = float + Math.sin(clock * 1.6) * .08 * calm;
+      // She twirls round while twirling, then settles facing forward again (a whole number of turns).
+      if (w.twirl > .3 && !reducedMotion()) spin += dt * 4.2 * w.twirl;
+      else spin += Math.max(-dt * 3, Math.min(dt * 3, (Math.round(spin / TAU) * TAU - spin) * Math.min(1, dt * 3)));
+      body.rotation.y = spin;
+      for (const { wing, s, tilt } of wings) wing.rotation.set(0, s * (.5 + Math.sin(clock * 16) * .35 * calm), s * tilt);
+      for (const { f, a } of flames) f.scale.y = 1 + Math.sin(clock * 5 + a * 3) * .18 * calm;
+      turn('head', -.05, Math.sin(clock * .5) * .2 * calm);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.2, 0, sign * .35); turn(`${side}Elbow`, -.5); }
+      turn('hips', 0, 0, 0);
+      turn('leftKnee', .5); turn('leftHip', -.25); turn('rightKnee', .25); // floating with her toes pointed
+      turn('rightShoulder', -1.6 * w.wave - .8 * w.twirl, Math.sin(clock * 3) * .6 * w.wave, -.6 * w.wave - .6 * w.twirl); turn('rightElbow', -.3 * w.wave);
+      turn('leftShoulder', -.6 * w.twirl, 0, .6 * w.twirl);
+      sparkleWait -= dt;
+      if ((w.twirl > .4 || w.wave > .4) && sparkleWait <= 0) { sparkleWait = .12; onSparkle(star.getWorldPosition(at)); }
+    },
+    reset() { reaction.reset(); spin = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
+
+/**
+ * Bruno: a big brown bear who runs a travelling puppet theatre. A round bear head
+ * on the humanoid body, a red waistcoat with gold buttons and a yellow bow tie. He
+ * has a big voice, sneezes easily and cries happy tears. Tap: a huge sneeze
+ * ("HAA-CHOO!", `onSneeze(point)`), or he dabs his eyes with a giant handkerchief.
+ */
+export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSneeze = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, parent = scene } = {}) {
+  const look = LOOKS.bruno;
+  const fur = lambert(THREE, look.fur);
+  const character = createHumanoidCharacter({
+    version: 1, id: 'bruno',
+    body: { preset: 'heavy', height: look.height, headSize: 1, handSize: 1.4 },
+    face: { preset: 'round' }, skin: { color: '#8a5a36' }, hair: { style: 'bald', color: '#000000' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: look.shirt }, bottom: { style: 'trousers', color: look.trousers }, footwear: { style: 'boots', color: look.shoes } },
+  }, { hooks: { parts: { head() {}, hair() {} }, material: role => (role === 'skin' || role === 'warm' ? fur : undefined) } });
+  const root = addGroup(THREE, parent, 'Bruno', x, y, z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character), H = look.height, r = H * .14;
+  const head = addGroup(THREE, character.joints.get('head'), 'Bear head', 0, r * .7, r * .05);
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), fur, [0, 0, 0], [1.05, .95, 1]);
+  part(THREE, head, new THREE.IcosahedronGeometry(r * .45, 1), lambert(THREE, look.muzzle), [0, -r * .25, r * .82], [1.1, .8, .8]);
+  const nose = part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), lambert(THREE, 0x2a1e1a), [0, -r * .1, r * 1.17], [1.3, .9, 1], [0, 0, 0], 'Bear nose');
+  const white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1a18);
+  const tears = [];
+  for (const s of [-1, 1]) {
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .14, 1), white, [s * r * .36, r * .2, r * .82], [1, 1.1, .5]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .07, 1), black, [s * r * .35, r * .18, r * .9]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .3, 1), fur, [s * r * .7, r * .78, 0], [1, 1, .6]); // round ears
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), lambert(THREE, look.muzzle), [s * r * .7, r * .78, r * .1], [1, 1, .4]);
+    const tear = part(THREE, head, new THREE.IcosahedronGeometry(r * .06, 1), lambert(THREE, 0x8fd0ff, { transparent: true, opacity: .85 }), [s * r * .4, r * .05, r * .92], [1, 1.4, 1], [0, 0, 0], 'Tear');
+    tear.visible = false;
+    tears.push(tear);
+  }
+  part(THREE, head, new THREE.TorusGeometry(r * .2, r * .03, 4, 10, Math.PI), black, [0, -r * .45, r * 1.05], [1, 1, 1], [-.4, 0, Math.PI]);
+  // A little green hat with a red band.
+  part(THREE, head, new THREE.CylinderGeometry(r * .4, r * .45, r * .45, 10), lambert(THREE, 0x2f6a4a), [0, r * 1.05, -r * .05], [1, 1, 1], [-.1, 0, .1]);
+  part(THREE, head, new THREE.CylinderGeometry(r * .7, r * .7, r * .05, 12), lambert(THREE, 0x2f6a4a), [0, r * .84, -r * .03], [1, 1, 1], [-.1, 0, .1]);
+  part(THREE, head, new THREE.CylinderGeometry(r * .46, r * .46, r * .1, 10), lambert(THREE, 0xc0392b), [0, r * .9, -r * .04], [1, 1, 1], [-.1, 0, .1]);
+  // Waistcoat, gold buttons and a bow tie.
+  const chest = character.joints.get('chest'), neck = character.joints.get('neck');
+  const vest = lambert(THREE, look.vest), gold = lambert(THREE, 0xf2c84a);
+  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .09, H * .17, H * .02), vest, [s * H * .06, H * .03, H * .1], [1, 1, 1], [0, s * .3, 0]);
+  part(THREE, chest, new THREE.BoxGeometry(H * .26, H * .18, H * .02), vest, [0, H * .03, -H * .1]);
+  for (let b = 0; b < 3; b++) part(THREE, chest, new THREE.IcosahedronGeometry(H * .01, 0), gold, [H * .02, H * (.08 - b * .045), H * .115]);
+  for (const s of [-1, 1]) part(THREE, neck, new THREE.ConeGeometry(H * .03, H * .06, 4).rotateZ(s * Math.PI / 2), lambert(THREE, look.bow), [s * H * .03, 0, H * .06], [1, 1, .4]);
+  // Big paws (no gloves) and the giant spotted handkerchief.
+  for (const side of ['left', 'right']) part(THREE, character.joints.get(`${side}Wrist`), new THREE.IcosahedronGeometry(H * .04, 1), fur, [0, -H * .04, 0], [1, 1.1, .9]);
+  const hanky = part(THREE, character.joints.get('leftWrist'), new THREE.PlaneGeometry(.45, .45), lambert(THREE, 0xffffff, { side: THREE.DoubleSide }), [0, -.12, .12], [1, 1, 1], [0, 0, .3], 'Handkerchief');
+  hanky.visible = false;
+  const hit = createHitBox(THREE, root, { radius: H * .38, y: H * .55, name: 'Bruno hit area' });
+  const at = new THREE.Vector3();
+  let clock = x + z, w = { inhale: 0, sneeze: 0, cry: 0 }, want = { ...w }, sneezed = false;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, v) {
+      want = { inhale: 0, sneeze: 0, cry: 0 };
+      if (v === 0) { want.inhale = hold(t, 0, .4, .25); want.sneeze = hold(t, .42, .68, .06); if (t < .4) sneezed = false; }
+      else want.cry = hold(t, 0, .82);
+    },
+    rest() { want = { inhale: 0, sneeze: 0, cry: 0 }; } });
+  return {
+    id: 'bruno', root, object: root, hit, character, head,
+    onTap() { const v = reaction.trigger(); sound(v ? 'sob' : 'sneeze'); if (!v) sneezed = false; },
+    update(dt) {
+      reaction.update(dt);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 9);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt;
+      character.reset();
+      turn('spine', Math.sin(clock * 1.2) * .02 * calm - .25 * w.inhale + .3 * w.sneeze);
+      turn('head', -.3 * w.inhale + .35 * w.sneeze + .15 * w.cry, Math.sin(clock * .4) * .15 * calm);
+      nose.scale.set(1.3 + w.inhale * .4, .9 + w.inhale * .3, 1);
+      if (w.sneeze > .6 && !sneezed) { sneezed = true; onSneeze(nose.getWorldPosition(at)); }
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.1, 0, sign * .3); turn(`${side}Elbow`, -.4); }
+      // Crying happy tears: the handkerchief at his eyes, shoulders shaking gently with sobs.
+      hanky.visible = w.cry > .1;
+      for (const tear of tears) { tear.visible = w.cry > .2; tear.position.y = (.05 - ((clock * .6) % 1) * .45) * r; }
+      turn('leftShoulder', -1.9 * w.cry, 0, -.2 * w.cry); turn('leftElbow', -1.7 * w.cry);
+      turn('chest', Math.abs(Math.sin(clock * 5)) * .06 * w.cry * calm);
+    },
+    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
+
+/**
+ * Big Blue: a giant, friendly, sleepy blue whale with a pale belly, small sleepy
+ * eyes, flippers and a wide tail. Length about 14 units at scale 1. Tap: a sparkly
+ * spout of water (`onSpout(point)`), a big yawn, or a gentle slap of the tail
+ * (`onSplash(point)`).
+ */
+export function createBigBlue({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSpout = () => {}, onSplash = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, parent = scene } = {}) {
+  const root = addGroup(THREE, parent, 'Big Blue', x, y, z, yaw);
+  root.scale.setScalar(scale);
+  const blue = lambert(THREE, 0x3f6fb8), belly = lambert(THREE, 0xc8dcef), dark = lambert(THREE, 0x2a4a7a), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x15233a);
+  // The body: a long rounded shape lying along +Z (head forward).
+  const profile = [[0, -7], [.5, -6.2], [1.2, -4.5], [2, -1.5], [2.4, 1], [2.3, 3.5], [1.8, 5.5], [.9, 6.8], [0, 7.1]];
+  const bodyShape = new THREE.LatheGeometry(profile.map(([rr, zz]) => new THREE.Vector2(rr, zz)), 12).rotateX(Math.PI / 2);
+  const body = addGroup(THREE, root, 'Whale body');
+  part(THREE, body, bodyShape, blue, [0, 0, 0], [1, .8, 1], [0, 0, 0], 'Whale back');
+  part(THREE, body, bodyShape, belly, [0, -.25, .2], [.92, .65, .96], [0, 0, 0], 'Whale belly');
+  for (let g = 0; g < 5; g++) part(THREE, body, new THREE.BoxGeometry(.06, .04, 3.6), dark, [(g - 2) * .45, -1.55, 3.6], [1, 1, 1], [0, 0, 0]); // throat grooves
+  // The lower jaw opens for a yawn.
+  const jaw = addGroup(THREE, body, 'Whale jaw', 0, -.6, 3);
+  part(THREE, jaw, new THREE.IcosahedronGeometry(1.8, 1), belly, [0, -.2, 2.2], [1.05, .45, 1.3]);
+  part(THREE, jaw, new THREE.IcosahedronGeometry(1.4, 1), lambert(THREE, 0xe87a8a), [0, .2, 2], [.95, .2, 1.1], [0, 0, 0], 'Whale tongue');
+  // Sleepy eyes with heavy lids.
+  const lids = [];
+  for (const s of [-1, 1]) {
+    part(THREE, body, new THREE.IcosahedronGeometry(.32, 1), white, [s * 1.85, .15, 4.3], [.5, 1, 1]);
+    part(THREE, body, new THREE.IcosahedronGeometry(.17, 1), black, [s * 2, .12, 4.4], [.5, 1, 1]);
+    const lid = part(THREE, body, new THREE.IcosahedronGeometry(.36, 1), blue, [s * 1.88, .32, 4.3], [.55, .55, 1.05], [0, 0, 0], 'Whale eyelid');
+    lids.push(lid);
+    const fin = addGroup(THREE, body, 'Flipper', s * 2, -.9, 2.2);
+    part(THREE, fin, new THREE.IcosahedronGeometry(1, 1), blue, [s * .9, 0, -.4], [1.3, .18, .55], [0, s * -.4, s * -.3]);
+    fin.userData.side = s;
+  }
+  part(THREE, body, new THREE.ConeGeometry(.5, .9, 4), blue, [0, 1.75, -3.5], [.3, 1, 1.2], [-.5, 0, 0], 'Dorsal fin');
+  part(THREE, body, new THREE.TorusGeometry(1.6, .05, 4, 16, Math.PI * .7), dark, [0, -.55, 5.2], [1.2, 1, 1], [Math.PI / 2, 0, Math.PI * .15]); // a calm smile line
+  const fins = body.children.filter(c => c.name === 'Flipper');
+  // The tail: a stock and two wide flukes, on a pivot so it can sway and slap.
+  const tail = addGroup(THREE, root, 'Whale tail', 0, 0, -6.6);
+  part(THREE, tail, new THREE.CylinderGeometry(.45, .7, 1.6, 8).rotateX(Math.PI / 2), blue, [0, 0, -.6]);
+  for (const s of [-1, 1]) part(THREE, tail, new THREE.IcosahedronGeometry(1, 1), blue, [s * 1.4, 0, -1.6], [1.6, .14, .75], [0, s * .45, 0]);
+  // The spout: a column of water drops that rises and falls (hidden when still).
+  const spout = addGroup(THREE, root, 'Spout', 0, 1.9, 2.4);
+  const water = lambert(THREE, 0xd8f2ff, { transparent: true, opacity: .8 });
+  for (let i = 0; i < 9; i++) part(THREE, spout, new THREE.IcosahedronGeometry(.28 - i * .015, 1), water, [Math.sin(i * 2.2) * .25 * (i / 9), i * .4, Math.cos(i * 2.2) * .25 * (i / 9)]);
+  spout.scale.setScalar(.01);
+  spout.visible = false;
+  const hit = createHitBox(THREE, root, { radius: 4.5, y: 0, name: 'Big Blue hit area' });
+  hit.scale.set(.6, .45, 1.6);
+  const at = new THREE.Vector3();
+  let clock = x * .3 + z * .2, w = { spout: 0, yawn: 0, slap: 0 }, want = { ...w }, slapped = false, sprayed = false;
+  const reaction = createTapReaction({ duration: 2.6, variations: 3,
+    apply(t, v) {
+      want = { spout: v === 0 ? hold(t, .05, .7, .15) : 0, yawn: v === 1 ? hold(t, .05, .78, .25) : 0, slap: v === 2 ? Math.sin(Math.PI * smooth(t / .7)) * (t < .7 ? 1 : 0) : 0 };
+      if (t < .1) { slapped = false; sprayed = false; }
+    },
+    rest() { want = { spout: 0, yawn: 0, slap: 0 }; } });
+  const sounds = ['spout', 'yawn', 'tailSlap'];
+  return {
+    id: 'big-blue', root, object: root, hit,
+    onTap() { const v = reaction.trigger(); sound(sounds[v]); },
+    update(dt) {
+      reaction.update(dt);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt * .5;
+      body.position.y = Math.sin(clock) * .15 * calm;
+      body.rotation.x = Math.sin(clock * .8) * .02 * calm - w.slap * .08;
+      tail.position.y = body.position.y;
+      tail.rotation.x = Math.sin(clock * 1.2) * .12 * calm - w.slap * .9;
+      for (const fin of fins) fin.rotation.z = fin.userData.side * Math.sin(clock * 1.4) * .15 * calm;
+      jaw.rotation.x = w.yawn * .45;
+      for (const lid of lids) lid.scale.y = .55 + w.yawn * .4 - w.spout * .15;
+      spout.visible = w.spout > .02;
+      spout.scale.set(.6 + w.spout * .4, Math.max(.01, w.spout), .6 + w.spout * .4);
+      if (w.spout > .7 && !sprayed) { sprayed = true; onSpout(spout.localToWorld(at.set(0, 3.2, 0))); }
+      if (w.slap > .9 && !slapped) { slapped = true; onSplash(tail.localToWorld(at.set(0, 0, -1.6))); }
+    },
+    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
