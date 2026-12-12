@@ -12,13 +12,13 @@ const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) 
 const run = (intro, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) intro.update(1 / 60); };
 const dist = (a, b) => Math.hypot(...a.map((n, i) => n - b[i]));
 
-test('the default cinematic lasts five seconds and ends exactly on the normal pose', () => {
+test('the default cinematic lasts ten seconds and ends exactly on the normal pose', () => {
   const intro = createStoryIntro();
   assert.equal(intro.duration, DEFAULT_INTRO.duration);
   assert.equal(intro.active, false);
   intro.play();
   assert.ok(intro.apply(pose).position[1] > pose.position[1] * 1.8, 'starts high above the scene');
-  run(intro, 4.9);
+  run(intro, 9.9);
   assert.equal(intro.active, true);
   run(intro, .2);
   assert.equal(intro.active, false);
@@ -29,18 +29,18 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
   const hero = MERMAIDS.find(m => m.id === 'little-mermaid');
   const heroPoint = [hero.x, hero.y + .5, hero.z];
   const intro = createStoryIntro(UNDER_THE_SEA_INTRO);
-  assert.equal(intro.duration, 7);
+  assert.equal(intro.duration, 10, 'ten seconds, unhurried');
   intro.play();
   const start = intro.apply(pose);
-  assert.ok(start.position[1] > 12, 'starts high above');
+  assert.ok(start.position[1] > 18, 'starts very high above');
   assert.ok(Math.hypot(start.position[0] - hero.x, start.position[2] - hero.z) < 1.5, 'looking straight down on her');
-  run(intro, 1.3);
+  run(intro, 2.4);
   assert.ok(intro.apply(pose).position[1] < 6, 'spirals down toward the floor');
-  run(intro, 1.2);
+  run(intro, 1.6);
   const close = intro.apply(pose);
   assert.ok(dist(close.position, heroPoint) < 3, 'close-up of the Little Mermaid');
   assert.ok(close.position[2] > hero.z, 'seen from the front, where she faces');
-  run(intro, 4.6);
+  run(intro, 6.1);
   assert.equal(intro.active, false);
   assert.deepEqual(intro.apply(pose), pose, 'ends on the normal pose');
 });
@@ -74,7 +74,7 @@ test('scene 2 follows the story: down onto the wreck, then the spoon, the mirror
   const start = intro.apply(pose).position;
   assert.ok(start[1] > 9 && near(start, [L.wreck.x, 0, L.wreck.z], 3), 'starts above the wreck');
   const visits = [];
-  for (let frame = 0; frame <= 7 * 60; frame++) {
+  for (let frame = 0; frame <= 10 * 60; frame++) {
     const { position } = intro.apply(pose);
     for (const name of ['spoon', 'mirror', 'musicBox']) if (!visits.includes(name) && near(position, spot(name), 2.8)) visits.push(name);
     intro.update(1 / 60);

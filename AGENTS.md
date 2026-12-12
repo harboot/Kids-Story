@@ -18,12 +18,12 @@ objects to see them react.
   across the screen. There are no rotate buttons. A short press without movement is
   a tap. Compose every scene as a round diorama that looks good from every side, with
   interactive objects spread around it and the edges hidden by fog or scenery.
-- Each scene opens with a cinematic of up to about 7 seconds that follows its story
+- Each scene opens with a 10-second cinematic (unhurried) that follows its story
   text, defined as camera keys in the scene (`intro` in `createStoryScene`, see
   `core/story-intro.js`; scene 1: from above down to the deep floor, a close-up of
   the Little Mermaid, then a turn round the sea life). It ends on the normal pose. A
-  tap or drag hurries it to a quick finish; reduced motion skips it. The button at
-  the bottom right replays it.
+  tap or drag hurries it to a quick finish; reduced motion skips it. The round button at
+  the start of the story card (where a book icon used to be) replays it.
 - A tap moves the camera 20% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
@@ -42,7 +42,7 @@ objects to see them react.
   invisible hit box. Idle animation keeps the scene alive. There are no hand guides
   or tutorial hints.
 - Bottom left: a story card with the scene title and one to three short sentences
-  (full width at the bottom in portrait). The bottom right holds only the round replay-cinematic button; keep the rest of that corner free for dragging. Keep touch targets large, inside the safe
+  (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
 - Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
   `createSeaFloor` takes a `seed` and `clear` zones for a new layout). Move code into `core/`

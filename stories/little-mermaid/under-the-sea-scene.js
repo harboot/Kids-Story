@@ -12,20 +12,20 @@ const TAU = Math.PI * 2;
 const HERO_FACE = [0, 2.7, .7]; // The Little Mermaid's head and shoulders.
 
 /**
- * The 7-second opening cinematic follows the story text:
+ * The 10-second opening cinematic follows the story text:
  * "Deep in the blue sea": high above, looking down on the Little Mermaid, then
  * spiralling down toward the sea floor; "lives the Little Mermaid": a close-up of
  * her; then a full turn that pulls back to show all the sea life around her.
  */
 export const UNDER_THE_SEA_INTRO = Object.freeze({
-  duration: 7,
+  duration: 10,
   endAngle: -TAU,
   keys: Object.freeze([
-    { t: 0, look: [0, 2, .7], angle: 2.2, distance: .9, height: 12 }, // straight down on her from near the surface
-    { t: 1.3, look: [0, 1.3, .7], angle: .9, distance: 4.6, height: 3.4 }, // spiralling down: the deep sea floor
-    { t: 2.3, look: HERO_FACE, angle: -.25, distance: 2.3, height: .25 }, // close-up of the Little Mermaid
-    { t: 3, look: HERO_FACE, angle: -.45, distance: 2.1, height: .3 },
-    { t: 4.9, look: [0, 1.3, 0], angle: -3.4, distance: 7.4, height: 4.2 }, // turning round the sea life
+    { t: 0, look: [0, 2, .7], angle: 2.2, distance: .9, height: 18 }, // straight down on her from near the surface
+    { t: 2.4, look: [0, 1.3, .7], angle: .9, distance: 4.6, height: 3.4 }, // spiralling down: the deep sea floor
+    { t: 3.8, look: HERO_FACE, angle: -.25, distance: 2.3, height: .25 }, // close-up of the Little Mermaid
+    { t: 5, look: HERO_FACE, angle: -.45, distance: 2.1, height: .3 },
+    { t: 7.4, look: [0, 1.3, 0], angle: -3.4, distance: 7.4, height: 4.2 }, // turning round the sea life
   ]),
 });
 
