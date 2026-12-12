@@ -227,3 +227,92 @@ export function createRailMermaid({ THREE, sparkles, sound = () => {}, reducedMo
     reset() { reaction.reset(); },
   };
 }
+
+/**
+ * Details for the party ship (scenery, batched): deck planks with a hatch, round
+ * portholes and a carved stern gallery on the hull, a shell figurehead at the bow,
+ * the ship's wheel, barrels, coiled ropes, life rings, rigging from the mast to the
+ * rails and lamps on the rail posts. Added to the ship group, so they rock with it.
+ */
+export function createShipDetails({ THREE, kit }, ship) {
+  const { mesh, matte } = kit;
+  const { length: L, width: W } = DECK_SIZE;
+  const group = addGroup(THREE, ship, 'Ship details');
+  const plank = [matte(0xa47a4c), matte(0xc29a68)], seam = matte(0x6e5034), gold = matte(0xe0b04a), dark = matte(0x1d2c4a), glass = matte(0xffd27a);
+  // Deck planks: long boards in two tones with dark seams, and a hatch grate.
+  for (let k = 0; k < 14; k++) {
+    const z = -W / 2 + .3 + k * (W - .6) / 13;
+    mesh(kit.box, plank[k % 2], 0, DECK + .006, z, L - .1, .012, (W - .6) / 13 - .03, group);
+    mesh(kit.box, seam, ((k * 3.7) % 6) - 3, DECK + .014, z, .03, .01, (W - .6) / 13 - .03, group); // board ends
+  }
+  mesh(kit.box, seam, 2.2, DECK + .03, 0, 1.3, .05, 1, group);
+  for (let k = 0; k < 4; k++) mesh(kit.box, plank[1], 2.2 - .45 + k * .3, DECK + .06, 0, .08, .03, .9, group);
+  // Hull: portholes with warm light, a gold scroll line and the stern gallery windows.
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 7; k++) {
+      const x = -L / 2 + 1.4 + k * 2;
+      mesh(new THREE.CylinderGeometry(.2, .2, .06, 8).rotateX(Math.PI / 2), gold, x, DECK - .95, side * (W / 2 + .02), 1, 1, 1, group);
+      mesh(new THREE.CylinderGeometry(.14, .14, .07, 8).rotateX(Math.PI / 2), glass, x, DECK - .95, side * (W / 2 + .03), 1, 1, 1, group);
+    }
+    mesh(kit.box, gold, 0, DECK - 1.6, side * (W / 2 + .02), L, .06, .03, group);
+  }
+  for (let k = 0; k < 4; k++) {
+    mesh(kit.box, gold, -L / 2 - .03, DECK - .9, -1.8 + k * 1.2, .05, .7, .6, group);
+    mesh(kit.box, glass, -L / 2 - .05, DECK - .9, -1.8 + k * 1.2, .04, .5, .42, group);
+  }
+  // Figurehead: a golden shell at the bow.
+  mesh(new THREE.SphereGeometry(.5, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), gold, L / 2 + 3, DECK - .6, 0, 1, .9, .35, group).rotation.z = -.9;
+  // The ship's wheel by the bow.
+  const wheel = addGroup(THREE, group, 'Ship wheel', 6.1, DECK, 1.4);
+  mesh(kit.box, seam, 0, .45, 0, .14, .9, .14, wheel);
+  mesh(new THREE.TorusGeometry(.42, .05, 4, 12).rotateY(Math.PI / 2), plank[0], 0, 1.05, 0, 1, 1, 1, wheel);
+  for (let k = 0; k < 8; k++) mesh(kit.box, plank[1], 0, 1.05, 0, .04, .04, 1.05, wheel).rotation.x = k * Math.PI / 8;
+  mesh(kit.round, gold, .05, 1.05, 0, .08, .08, .08, wheel);
+  // Barrels, a coiled rope and life rings on the rails.
+  const barrel = new THREE.CylinderGeometry(.28, .28, .7, 8).translate(0, .35, 0);
+  for (const [x, z] of [[-7, -.6], [-7, .2], [-6.5, -.2], [7, -.2]]) {
+    mesh(barrel, plank[0], x, DECK, z, 1, 1, 1, group);
+    mesh(new THREE.TorusGeometry(.29, .025, 3, 10).rotateX(Math.PI / 2), seam, x, DECK + .18, z, 1, 1, 1, group);
+    mesh(new THREE.TorusGeometry(.29, .025, 3, 10).rotateX(Math.PI / 2), seam, x, DECK + .52, z, 1, 1, 1, group);
+  }
+  for (let k = 0; k < 3; k++) mesh(new THREE.TorusGeometry(.32 - k * .08, .04, 3, 12).rotateX(Math.PI / 2), matte(0xd9c48e), 4.4, DECK + .04 + k * .07, 2.4, 1, 1, 1, group);
+  const ring = new THREE.TorusGeometry(.3, .08, 4, 12), red = matte(0xe5484d), white = matte(0xfafafa);
+  for (const [x, side] of [[-2, -1], [0, 1], [5, -1]]) mesh(ring, side > 0 ? red : white, x, DECK + .35, side * (W / 2 + .06), 1, 1, 1, group);
+  // Rigging: ropes from the mast top down to the rails (one line draw).
+  const mast = new THREE.Vector3(3.4, DECK + 8.2, 0), points = [];
+  for (const side of [-1, 1]) for (let k = 0; k < 4; k++) points.push(mast, new THREE.Vector3(1.4 + k * 1.3, DECK + .65, side * (W / 2 - .05)));
+  const rigging = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: 0x4a3a2a }));
+  rigging.name = 'Rigging';
+  ship.add(rigging);
+  // Lamps on the rail posts.
+  for (let k = 0; k < 6; k++) for (const side of [-1, 1]) mesh(kit.round, glass, -L / 2 + 1 + k * 2.6, DECK + .78, side * (W / 2 - .05), .09, .12, .09, group);
+  batchStaticMeshes(THREE, group);
+  return group;
+}
+
+/** Small islands far out on the sea all round: sand, green hills, palms, a lighthouse (scenery, batched). */
+export function createDistantIslands({ THREE, kit }, parent, { spots }) {
+  const { mesh, matte } = kit;
+  const group = addGroup(THREE, parent, 'Distant islands');
+  const sand = matte(0xd8c08a), green = [matte(0x3f7a4e), matte(0x4f8a5a)], rock = matte(0x6c7684), trunk = matte(0x7a5a3a), leaf = matte(0x3f8f4e);
+  const frond = new THREE.ConeGeometry(.3, 1.8, 4).rotateZ(Math.PI / 2).translate(.9, 0, 0);
+  spots.forEach(({ x, z, size = 1, lighthouse = false }, n) => {
+    mesh(new THREE.CylinderGeometry(3 * size, 3.6 * size, .8, 9), sand, x, .1, z, 1, 1, 1, group);
+    mesh(kit.facet, green[n % 2], x, .9 * size, z, 2.4 * size, 1.6 * size, 2 * size, group).rotation.y = n;
+    mesh(kit.facet, green[(n + 1) % 2], x + 1.2 * size, .6 * size, z - .6 * size, 1.4 * size, 1 * size, 1.3 * size, group);
+    mesh(kit.facet, rock, x - 2.2 * size, .4, z + .8 * size, .8 * size, .6 * size, .7 * size, group);
+    for (let k = 0; k < 2; k++) {
+      const px = x + (k ? -1.6 : 1.9) * size, pz = z + (k ? 1.4 : .9) * size, h = 2.2 * size;
+      mesh(kit.round, trunk, px, h / 2 + .4, pz, .12, h / 2, .12, group);
+      for (let f = 0; f < 5; f++) mesh(frond, leaf, px, h + .4, pz, size, size * .3, size, group).rotation.set(0, f / 5 * Math.PI * 2 + n, -.4);
+    }
+    if (lighthouse) {
+      mesh(new THREE.CylinderGeometry(.35, .5, 3.2, 8).translate(0, 1.6, 0), matte(0xfafafa), x - .8, .5, z - .4, 1, 1, 1, group);
+      mesh(new THREE.CylinderGeometry(.52, .52, .3, 8), matte(0xe5484d), x - .8, 2.2, z - .4, 1, 1, 1, group);
+      mesh(kit.round, new THREE.MeshBasicMaterial({ color: 0xfff1b0 }), x - .8, 3.9, z - .4, .32, .32, .32, group);
+      mesh(new THREE.ConeGeometry(.5, .6, 8), matte(0xe5484d), x - .8, 4.4, z - .4, 1, 1, 1, group);
+    }
+  });
+  batchStaticMeshes(THREE, group);
+  return group;
+}
