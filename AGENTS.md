@@ -7,7 +7,11 @@ Little Mermaid) has a few scenes, and each scene is one moment of the story. The
 no arranging, dragging, inventory or score: the child rotates the scene and taps
 objects to see them react.
 
-- Landscape-only. All story text and UI are in English. There is no voice narration.
+- Landscape and portrait are both supported. All story text and UI are in English.
+  There is no voice narration.
+- The game starts with the Choose Story dialog (no scene picker; a story starts at its
+  first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
+  Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
 - Each scene is an independent small 3D diorama with its own environment. Only the
   active scene is built, rendered and animated; leaving a scene disposes it.
 - The scene rotates 360° around its center by dragging a finger (or the mouse)
@@ -18,8 +22,8 @@ objects to see them react.
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger
   invisible hit box. Idle animation keeps the scene alive.
-- Bottom left: a story card with the scene title and one to three short sentences.
-  Keep the bottom right free for dragging. Keep touch targets large, inside the safe
+- Bottom left: a story card with the scene title and one to three short sentences
+  (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
 - Story models and behavior stay in `stories/<story-id>/`. Move code into `core/`
   only when more than one story uses it.

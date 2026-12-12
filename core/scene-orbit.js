@@ -10,7 +10,7 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
   const dx = position[0] - target[0], dz = position[2] - target[2];
   const radius = Math.hypot(dx, dz), startAngle = Math.atan2(dx, dz);
   if (radius < 1e-6) throw new RangeError('Orbit camera must not sit above its target');
-  let angle = 0, velocity = 0, pending = 0, holding = false;
+  let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1;
 
   return {
     get angle() { return angle; },
@@ -43,11 +43,15 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
       if (Math.abs(velocity) < minSpeed) velocity = 0;
       return true;
     },
+    /** Move the camera along its view line, away from (> 1) or toward (< 1) the target. */
+    setDistanceScale(scale) { if (Number.isFinite(scale) && scale > 0) distanceScale = scale; },
+    get distanceScale() { return distanceScale; },
     reset() { angle = 0; velocity = 0; pending = 0; holding = false; },
     pose() {
       const a = startAngle + angle;
       return {
-        position: [target[0] + Math.sin(a) * radius, position[1], target[2] + Math.cos(a) * radius],
+        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + (position[1] - target[1]) * distanceScale,
+          target[2] + Math.cos(a) * radius * distanceScale],
         target: [...target],
       };
     },
