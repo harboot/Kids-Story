@@ -34,7 +34,7 @@ export const STICKS_LAYOUT = Object.freeze({
 });
 const L = STICKS_LAYOUT;
 export const streamZ = x => 7.6 + Math.sin(x * .15) * 1.4;
-const pathX = z => L.house.x + Math.sin(z * .45) * .8;
+export const pathX = z => L.house.x + Math.sin(z * .45) * .8;
 const onPath = (x, z) => z > L.house.z + 1.6 && z < streamZ(x) && Math.abs(x - pathX(z)) < .5;
 
 /**
@@ -52,18 +52,24 @@ export const STICKS_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 3: Pod gathers sticks, builds his stick house and plays his fiddle, in the evening sun.
-export function createSticksScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STICKS_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+/** The evening light of scene 3 (shared with scene 6). */
+export function setupEveningLight(THREE, scene) {
   setupSceneLighting(THREE, scene, {
     sky: EVENING.sky, fog: [28, 100], fogColor: EVENING.fog,
     hemisphere: [0xffd0a0, 0x5a4a3a, 1.25],
     sun: { color: 0xffa860, intensity: 2.7, position: EVENING.sun },
   });
-  const sound = createStorySound(audio);
-  const random = seededRandom(23);
+}
 
+/**
+ * The edge of the woods of scene 3, shared with scene 6 (the same place, the same
+ * evening): ground with the footpath and stream bank, sky, low sun, hills,
+ * mountains, clouds, the stream and footbridge, oak and fir woods, grass tufts,
+ * rocks, bushes, little mushrooms and fallen leaves.
+ */
+export function buildWoodsLand(ctx) {
+  const { THREE, scene, kit } = ctx;
+  const random = seededRandom(23);
   // Ground: grass going gold in the low light, the footpath, a muddy stream bank.
   const grass = new THREE.Color(EVENING.grass), dark = new THREE.Color(EVENING.dark), dirt = new THREE.Color(EVENING.path), mud = new THREE.Color(0x8a7050);
   scene.add(createGroundMesh(THREE, {
@@ -74,8 +80,6 @@ export function createSticksScene({ THREE, scene, audio, reducedMotion = () => f
       return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6) + (z < -6 ? .2 : 0));
     },
   }));
-  const sparkles = createSparkles(THREE, scene, { count: 48 });
-  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
   createSkyDome(ctx, { horizon: EVENING.horizon, sky: EVENING.top, name: 'Evening sky' });
   createSunDisc(ctx, { direction: EVENING.sun });
   createHills(ctx, { seed: 12, colors: [0x7a9a4a, 0x6a8a44, 0x8aa458] });
@@ -114,6 +118,20 @@ export function createSticksScene({ THREE, scene, audio, reducedMotion = () => f
   }
   leaves.count = leafN;
   scene.add(leaves);
+
+  return { stream, clouds, woods };
+}
+
+// Scene 3: Pod gathers sticks, builds his stick house and plays his fiddle, in the evening sun.
+export function createSticksScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STICKS_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupEveningLight(THREE, scene);
+  const sound = createStorySound(audio);
+
+  const sparkles = createSparkles(THREE, scene, { count: 48 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const { stream, clouds, woods } = buildWoodsLand(ctx);
 
   // Pod and his stick house, the stick pile and the woodland animals.
   const notes = createMusicNotes(THREE, scene);

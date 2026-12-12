@@ -3,6 +3,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
+import { makeCollapsible } from './meadow.js';
 
 // Scene 3's edge of the woods at sunset (this story's own models): Pod's very
 // detailed stick house, a stick pile, oaks and firs, squirrels on a log, a toadstool
@@ -29,7 +30,7 @@ function stick(THREE, kit, parent, material, [ax, ay, az], [bx, by, bz], r = .04
  * Taps: the roof sticks wobble and creak softly; then a stick or two hop on the roof
  * and settle. Returns the tap target, plus `lantern` (world point) for the scene's glow.
  */
-export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, width = 3.8, depth = 3, height = 2.1 }) {
+export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, width = 3.8, depth = 3, height = 2.1, collapsible = false, fall = [1, 0], bits = null }) {
   const root = addGroup(THREE, scene, 'Stick house', x, 0, z, yaw);
   const bark = BARK.map(c => lambert(THREE, c)), vine = lambert(THREE, 0x4f7a3a), moss = lambert(THREE, 0x6f9a44), leaf = [0xd8762e, 0xc9a23a, 0x8aa040].map(c => lambert(THREE, c));
   const glow = new THREE.MeshBasicMaterial({ color: 0xffc46a }), dark = lambert(THREE, 0x4a2e1a), stone = lambert(THREE, 0x9a9488);
@@ -137,6 +138,21 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     return { holder, s, y: holder.position.y };
   });
   const hit = createHitBox(THREE, root, { radius: 2.6, y: 1.7, name: 'stick-house hit area' });
+  if (collapsible) { // scene 6: the wind blows it down into a heap of sticks
+    const heap = addGroup(THREE, root, 'Stick heap');
+    const heapRandom = seededRandom(37);
+    for (let k = 0; k < 46; k++) {
+      const a = heapRandom() * TAU, r = heapRandom() * W, yy = .08 + heapRandom() * .5 * (1 - r / W);
+      const len = .8 + heapRandom() * .9, turnA = heapRandom() * Math.PI;
+      const cx = Math.cos(a) * r, cz = Math.sin(a) * r * D / W;
+      stick(THREE, kit, heap, bark[k % 4], [cx - Math.cos(turnA) * len / 2, yy, cz - Math.sin(turnA) * len / 2], [cx + Math.cos(turnA) * len / 2, yy + (heapRandom() - .5) * .3, cz + Math.sin(turnA) * len / 2], .05);
+    }
+    batchStaticMeshes(THREE, heap);
+    const target = makeCollapsible({ THREE, root, body, roof, heap, bits, sound, reducedMotion, sounds: ['sticksFall', 'sticksRebuild', 'sticksWobble'], extras: loose.map(l => l.holder) }, { size: W, height, fall, fly: 2.2 });
+    root.updateWorldMatrix(true, true);
+    const lanternWorld = root.localToWorld(new THREE.Vector3(lanternAt[0], lanternAt[1] - .1, lanternAt[2]));
+    return Object.assign(target, { id: 'stick-house', object: root, hit, root, lantern: lanternWorld, chimney });
+  }
   let wobble = 0, hop = 0, clock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { wobble = variation ? 0 : hold(t, 0, .8); hop = variation ? t : 0; },

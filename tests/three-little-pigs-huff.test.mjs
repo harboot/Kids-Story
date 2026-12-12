@@ -30,3 +30,30 @@ test('huff: only Wolfie blows the house down, and Pip shows only in the fallen h
   assert.equal(pip.object.visible, false, 'Pip is hidden inside again');
   loader.unload();
 });
+
+// Scene 6 (user): the same with the stick house; every tap on Wolfie blows it down and
+// two pigs (Pod, and Pip from the straw house) are seen panicking in the sticks.
+test('puff: Wolfie blows the stick house down, and Pod and Pip show in the heap', () => {
+  const factories = story.load().sceneFactories;
+  const index = factories.findIndex(entry => entry.id === 'puff');
+  const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
+  const scene = loader.load(factories[index], index);
+  const target = id => scene.tapTargets.find(t => t.id === id);
+  const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) scene.update(1 / 60); };
+  const house = target('stick-house'), pigs = [target('pod'), target('pip')], heap = () => house.object.getObjectByName('Stick heap');
+  assert.ok(pigs.every(pig => !pig.object.visible), 'both pigs hide inside');
+  house.onTap();
+  run(3);
+  assert.equal(heap().visible, false, 'a tap only wobbles the standing house');
+  for (let round = 0; round < 2; round++) { // a huff, then a sneeze: both blow it down
+    target('wolfie').onTap();
+    run(5);
+    assert.equal(heap().visible, true, `blow ${round + 1} knocks the house down`);
+    assert.ok(pigs.every(pig => pig.object.visible), 'Pod and Pip are seen in the sticks');
+    house.onTap();
+    run(4);
+    assert.equal(heap().visible, false, 'a tap on the heap rebuilds the house');
+    assert.ok(pigs.every(pig => !pig.object.visible), 'the pigs hide inside again');
+  }
+  loader.unload();
+});

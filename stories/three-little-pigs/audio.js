@@ -60,6 +60,9 @@ export const SOUNDS = Object.freeze({
   strawWobble: [noise(64, 70, .5, .03, 0, 1, .3), noise(66, 62, .5, .025, .5, 1, .3), noise(63, 68, .5, .02, 1, 1, .3)],
   bigGust: [noise(52, 70, 2.2, .06, 0, .6, .6), noise(60, 78, 1.6, .04, .3, 1, .4)],
   pigScared: [tone(79, 86, .15, .035), tone(84, 76, .25, .03, .2)],
+  sticksFall: [...[0, .2, .35, .55, .7, .9, 1.1, 1.3].map((t, k) => noise(70 - k, 62 - k, .1, .035, t, 2, .02)), ...bell([74, 70, 67], .025, { step: .25, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.7])],
+  sticksRebuild: [...[0, .15, .3, .45, .6, .75].map((t, k) => noise(62 + k * 2, 70 + k * 2, .08, .03, t, 2, .02)), ...bell([67, 71, 74, 79], .03, { step: .2, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.4])],
+  leafWhirl: [noise(66, 80, 1.8, .035, 0, 1, .5), ...bell([84, 88, 91], .02, { step: .2, duration: .3, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1])],
   wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 

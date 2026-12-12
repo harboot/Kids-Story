@@ -452,7 +452,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
  * Wolfie the wolf: lanky, friendly and funny. Taps: he takes a big breath, his
  * cheeks puff out and he blows (the scene can add wind); then a giant sneeze.
  */
-export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null }, { x, z, yaw = 0, scale = 1 }) {
+export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null, onSneeze = null }, { x, z, yaw = 0, scale = 1 }) {
   const look = WOLFIE;
   const character = buildBody(THREE, look, look.fur);
   const root = addGroup(THREE, scene, look.name, x, 0, z, yaw);
@@ -485,6 +485,7 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       blow = !variation ? hold(t, .45, .82) * calm : 0;
       sneeze = variation ? pulse(Math.min(1, t / .75)) * calm : 0;
       if (!variation && t > .5 && !blew) { blew = true; onBlow?.(); }
+      if (variation && t > .45 && !blew) { blew = true; onSneeze?.(); }
     },
     rest() { inhale = 0; blow = 0; sneeze = 0; } });
   return {
