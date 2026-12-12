@@ -224,11 +224,11 @@ export function createPotion({ THREE, scene, kit, sparkles, sound = () => {}, re
 }
 
 /** A pufferfish. Taps: it puffs up round, then lets the air out in a stream of bubbles. */
-export function createPufferfish({ THREE, scene, kit, bubbles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw = 0 }) {
+export function createPufferfish({ THREE, scene, kit, bubbles, sound = () => {}, reducedMotion = () => false }, { id = 'pufferfish', x, y, z, yaw = 0, color = 0xf2d36b }) {
   const { mesh, matte } = kit;
-  const root = addGroup(THREE, scene, 'Pufferfish', x, y, z, yaw);
+  const root = addGroup(THREE, scene, `Pufferfish ${id}`, x, y, z, yaw);
   const body = addGroup(THREE, root, 'Pufferfish body');
-  const skin = matte(0xf2d36b), belly = matte(0xfff2c4), spot = matte(0xb98a3a), fin = matte(0xf2a94a);
+  const skin = matte(color), belly = matte(0xfff2c4), spot = matte(0xb98a3a), fin = matte(0xf2a94a);
   mesh(kit.round, skin, 0, 0, 0, .62, .55, .66, body);
   mesh(kit.round, belly, 0, -.2, .05, .5, .36, .55, body);
   for (const [sx, sy, sz] of [[.3, .35, -.1], [-.3, .3, .05], [0, .45, -.3], [.4, .1, -.35], [-.42, .05, -.3]]) mesh(kit.round, spot, sx, sy, sz, .07, .05, .07, body);
@@ -251,14 +251,14 @@ export function createPufferfish({ THREE, scene, kit, bubbles, sound = () => {},
   const tail = addGroup(THREE, body, 'Pufferfish tail', 0, 0, -.62);
   mesh(new THREE.ConeGeometry(.28, .4, 4).rotateX(-Math.PI / 2), fin, 0, 0, -.15, 1, 1, .4, tail);
   const fins = [-1, 1].map(side => { const f = addGroup(THREE, body, 'Pufferfish fin', side * .6, 0, .05); mesh(kit.facet, fin, side * .1, 0, 0, .14, .1, .05, f); return f; });
-  const hit = createHitBox(THREE, root, { radius: .9, name: 'pufferfish hit area' });
+  const hit = createHitBox(THREE, root, { radius: .9, name: `${id} hit area` });
   let puff = 0, swimClock = 0, finClock = 0, letOut = 0, released = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 1,
     apply(t) { puff = smooth(t / .3) * (1 - smooth((t - .6) / .3)); letOut = t > .6 && t < .95 ? 1 : 0; },
     rest() { puff = 0; letOut = 0; } });
   const at = new THREE.Vector3();
   return {
-    id: 'pufferfish', object: root, hit,
+    id, object: root, hit,
     onTap() { released = 0; reaction.trigger(); sound('puffer'); },
     update(dt, time) {
       reaction.update(dt);
@@ -318,5 +318,134 @@ export function createVoiceNotes({ THREE, scene, kit }) {
       }
     },
     reset() { for (const n of notes) { n.age = -1; n.note.visible = false; } },
+  };
+}
+
+/**
+ * A friendly little shark circling the cave above everyone's heads: rounded nose,
+ * big eyes, a smile. Taps: a swift barrel roll, then a happy tail-flick dash.
+ */
+export function createShark({ THREE, scene, kit, bubbles, sound = () => {}, reducedMotion = () => false }, { radius = 6.8, y = 3.6, speed = .32, phase = 0 }) {
+  const { mesh, matte } = kit;
+  const holder = addGroup(THREE, scene, 'Shark');
+  const root = addGroup(THREE, holder, 'Shark model');
+  root.rotation.order = 'YXZ';
+  const body = addGroup(THREE, root, 'Shark body');
+  const skin = matte(0x7f9bb8), belly = matte(0xeef3f6);
+  mesh(kit.round, skin, 0, 0, 0, .36, .38, 1.05, body);
+  mesh(kit.round, belly, 0, -.14, .1, .28, .22, .85, body);
+  mesh(kit.round, skin, 0, -.02, .95, .26, .24, .28, body); // rounded nose
+  for (const side of [-1, 1]) {
+    mesh(kit.round, matte(0xffffff), side * .2, .1, .82, .08, .09, .06, body);
+    mesh(kit.round, matte(0x1b2333), side * .21, .1, .86, .045, .055, .03, body);
+    mesh(new THREE.ConeGeometry(.16, .55, 4).rotateZ(side * Math.PI / 2), skin, side * .42, -.18, .25, 1, 1, .35, body).rotation.y = side * .6; // pectoral fins
+  }
+  mesh(kit.box, matte(0x3a4a5a), 0, -.13, 1.1, .16, .02, .02, body); // a little smile
+  mesh(new THREE.ConeGeometry(.22, .6, 4), skin, 0, .5, -.05, .3, 1, 1, body).rotation.x = -.45; // dorsal fin
+  const tail = addGroup(THREE, body, 'Shark tail', 0, 0, -1);
+  mesh(kit.round, skin, 0, 0, -.15, .14, .14, .3, tail);
+  mesh(new THREE.ConeGeometry(.16, .6, 4), skin, 0, .25, -.42, .3, 1, 1, tail).rotation.x = -.8;
+  mesh(new THREE.ConeGeometry(.14, .45, 4), skin, 0, -.18, -.38, .3, 1, 1, tail).rotation.x = -2.3;
+  root.scale.setScalar(.72); // about 2.2 long: smaller than the Little Mermaid
+  const hit = createHitBox(THREE, root, { radius: 1.1, name: 'shark hit area' });
+  let angle = phase, swim = 0, roll = 0, rollRate = 0, dash = 0;
+  const duration = 2.4;
+  const reaction = createTapReaction({ duration, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .3 : 1;
+      rollRate = variation ? 0 : pulse(t) * TAU * Math.PI / (2 * duration) * calm; // one full roll
+      dash = variation ? pulse(t) * calm : pulse(t) * .4 * calm;
+    },
+    rest() { rollRate = 0; dash = 0; } });
+  const at = new THREE.Vector3();
+  return {
+    id: 'shark', root: holder, object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'sharkDash' : 'shark'); bubbles?.emit(root.getWorldPosition(at), { amount: 6, spread: .6, size: .06 }); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      angle += dt * speed * (1 + dash * 1.6) * calm;
+      swim += dt * (3 + dash * 5);
+      roll += rollRate * dt;
+      root.position.set(Math.sin(angle) * radius, y + Math.sin(angle * 2) * .3, Math.cos(angle) * radius);
+      root.rotation.set(Math.cos(angle * 2) * .06, angle + Math.PI / 2, roll + .18);
+      tail.rotation.y = Math.sin(swim) * (.3 + dash * .2);
+      body.rotation.y = -Math.sin(swim) * .05;
+    },
+    reset() { reaction.reset(); roll = 0; },
+  };
+}
+
+/**
+ * A friendly crocodile resting on the sea floor: big round eyes on top, a soft
+ * green skin and a grin. Taps: it opens its jaws wide in a big grin and swishes
+ * its tail; then it lifts its head and paddles its feet.
+ */
+export function createCrocodile({ THREE, scene, kit, bubbles, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Crocodile', x, seaFloorHeight(x, z), z, yaw);
+  root.scale.setScalar(.75); // about 2.3 long: smaller than the Little Mermaid
+  const skin = matte(0x5fae5a), belly = matte(0xd8e8a0), ridge = matte(0x4a9448), white = matte(0xffffff), dark = matte(0x1b2333);
+  const body = addGroup(THREE, root, 'Crocodile body', 0, .26, 0);
+  mesh(kit.round, skin, 0, 0, 0, .42, .22, .7, body);
+  mesh(kit.round, belly, 0, -.1, 0, .36, .12, .62, body);
+  for (let k = 0; k < 4; k++) mesh(kit.facet, ridge, 0, .2, -.45 + k * .3, .08, .06, .08, body);
+  const legs = [];
+  for (const [lx, lz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const leg = addGroup(THREE, body, 'Crocodile leg', lx * .38, -.1, lz * .42);
+    mesh(kit.round, skin, lx * .08, -.08, 0, .1, .08, .12, leg);
+    legs.push({ leg, phase: (lx * lz > 0 ? 0 : Math.PI) });
+  }
+  const head = addGroup(THREE, body, 'Crocodile head', 0, .02, .68);
+  mesh(kit.round, skin, 0, .02, .1, .3, .16, .26, head);
+  for (const side of [-1, 1]) { // big friendly eyes on top
+    mesh(kit.round, skin, side * .14, .17, .08, .1, .09, .1, head);
+    mesh(kit.round, white, side * .14, .21, .14, .07, .07, .06, head);
+    mesh(kit.round, dark, side * .14, .22, .18, .035, .04, .03, head);
+  }
+  const jaw = addGroup(THREE, head, 'Crocodile upper jaw', 0, .04, .22);
+  mesh(kit.box, skin, 0, .02, .32, .3, .1, .66, jaw);
+  for (const side of [-1, 1]) mesh(kit.round, dark, side * .07, .07, .62, .02, .02, .02, jaw); // nostrils
+  for (let k = 0; k < 5; k++) for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.025, .06, 4).rotateX(Math.PI), white, side * .12, -.05, .12 + k * .11, 1, 1, 1, jaw);
+  const lower = addGroup(THREE, head, 'Crocodile lower jaw', 0, -.06, .22);
+  mesh(kit.box, belly, 0, -.02, .3, .28, .07, .6, lower);
+  mesh(kit.box, matte(0xf28c9c), 0, .02, .25, .2, .02, .4, lower); // pink mouth inside
+  const tail = [];
+  let parent = body;
+  for (let k = 0; k < 3; k++) {
+    const seg = addGroup(THREE, parent, 'Crocodile tail', 0, 0, k ? -.36 : -.62);
+    mesh(kit.round, skin, 0, 0, -.18, .26 - k * .07, .15 - k * .03, .24, seg);
+    mesh(kit.facet, ridge, 0, .14 - k * .03, -.18, .06, .05, .06, seg);
+    tail.push(seg);
+    parent = seg;
+  }
+  const hit = createHitBox(THREE, root, { radius: 1.2, y: .4, name: 'crocodile hit area' });
+  let grin = 0, lift = 0, swish = 0, swishClock = 0, paddleClock = 0, idle = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) {
+      const h = smooth(t / .2) * (1 - smooth((t - .75) / .25));
+      grin = variation ? 0 : h * (reducedMotion() ? .5 : 1);
+      lift = variation ? h : 0;
+      swish = h;
+    },
+    rest() { grin = 0; lift = 0; swish = 0; } });
+  const at = new THREE.Vector3();
+  return {
+    id: 'crocodile', object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'crocPaddle' : 'croc'); bubbles?.emit(head.getWorldPosition(at), { amount: 5, spread: .3, size: .06 }); },
+    update(dt) {
+      reaction.update(dt);
+      idle += dt * .7;
+      swishClock += dt * (1 + swish * 3);
+      paddleClock += dt * 6 * lift;
+      const calm = reducedMotion() ? .4 : 1;
+      jaw.rotation.x = -.05 - grin * .55 - Math.max(0, Math.sin(idle * .5)) * .04;
+      lower.rotation.x = grin * .15;
+      head.rotation.x = -lift * .35 + Math.sin(idle) * .02;
+      tail.forEach((seg, k) => { seg.rotation.y = Math.sin(swishClock - k * .7) * (.08 + swish * .25) * calm; });
+      for (const { leg, phase } of legs) leg.rotation.x = Math.sin(paddleClock + phase) * .5 * lift;
+      body.position.y = .26 + lift * .1;
+    },
+    reset() { reaction.reset(); },
   };
 }

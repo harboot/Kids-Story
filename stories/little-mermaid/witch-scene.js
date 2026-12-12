@@ -3,7 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { addGroup } from '../../core/geometry.js';
 import { metadata } from './metadata.js';
-import { CAVE, createAnemone, createCauldron, createCave, createPotion, createPufferfish, createVoiceNotes } from './cave.js';
+import { CAVE, createAnemone, createCauldron, createCave, createCrocodile, createPotion, createPufferfish, createShark, createVoiceNotes } from './cave.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound, music } from './audio.js';
 
@@ -25,7 +25,13 @@ export const WITCH_LAYOUT = Object.freeze({
   cauldron: { x: -.1, z: -1.6 },
   potion: { x: -.4, z: 1.6 },
   anemones: [{ id: 'anemone-1', x: -4.6, z: 2.8 }, { id: 'anemone-2', x: 3.8, z: -4.2, color: 0x9fb4ff }],
-  pufferfish: { x: 4.4, y: 1.5, z: 3.4, yaw: -2.4 },
+  pufferfish: [
+    { id: 'pufferfish', x: 4.4, y: 1.5, z: 3.4, yaw: -2.4 },
+    { id: 'pufferfish-2', x: -4.4, y: 2.2, z: -3.4, yaw: .8, color: 0xffb36b },
+    { id: 'pufferfish-3', x: 1.8, y: 3.2, z: -4.6, yaw: 2.6, color: 0xc9e86b },
+  ],
+  shark: { radius: 6.8, y: 3.8, speed: .3 }, // circling high round the cave
+  crocodile: { x: 1.9, z: 4.9, yaw: -1.1 }, // resting on the sea floor
 });
 const L = WITCH_LAYOUT;
 
@@ -78,7 +84,9 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
   const shell = addShellStaff(THREE, kit, witch.character.joints.get('rightWrist'));
   const cauldron = createCauldron(context, L.cauldron);
   const anemones = L.anemones.map(a => createAnemone(context, a));
-  const puffer = createPufferfish(context, L.pufferfish);
+  const puffers = L.pufferfish.map(p => createPufferfish(context, p));
+  const shark = createShark(context, L.shark);
+  const crocodile = createCrocodile(context, L.crocodile);
   const point = new THREE.Vector3();
   let witchSpark = -1, time = 0;
 
@@ -92,7 +100,7 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
   witch.onTap = () => { witchTap(); witchSpark = .7; };
 
   return template.complete({
-    tapTargets: [hero, witch, cauldron, potion, ...anemones, puffer, cave.whirlpool]
+    tapTargets: [hero, witch, cauldron, potion, ...anemones, ...puffers, shark, crocodile, cave.whirlpool]
       .map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
     update(dt) {
@@ -108,11 +116,14 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
       potion.update(dt);
       notes.update(dt);
       for (const anemone of anemones) anemone.update(dt);
-      puffer.update(dt, time);
+      for (const puffer of puffers) puffer.update(dt, time);
+      shark.update(dt);
+      crocodile.update(dt);
     },
     reset() {
       time = 0; witchSpark = -1;
-      cave.reset(); hero.reset(); witch.reset(); cauldron.reset(); potion.reset(); notes.reset(); puffer.reset();
+      cave.reset(); hero.reset(); witch.reset(); cauldron.reset(); potion.reset(); notes.reset(); shark.reset(); crocodile.reset();
+      for (const puffer of puffers) puffer.reset();
       for (const anemone of anemones) anemone.reset();
     },
   });

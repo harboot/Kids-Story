@@ -88,6 +88,14 @@ export const SOUNDS = Object.freeze({
   doves: [...[0, .2, .4, .6, .8].map(t => noise(74, 66, .15, .035, t, 2, .01)), tone(67, 64, .3, .03, 1.6)],
   coo: [tone(60, 57, .35, .04), tone(62, 58, .35, .035, .45), tone(60, 57, .4, .035, .9)],
   harp: bell([67, 71, 74, 79, 83, 86, 91, 86, 83], .035, { step: .11, duration: .8, wave: 'triangle' }),
+  shark: [noise(64, 76, .6, .04, 0, 1.2, .05), ...bell([72, 79, 84], .03, { step: .14, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  sharkDash: [noise(60, 80, .8, .045, 0, 1.4, .05), tone(67, 74, .3, .03, .4)],
+  croc: [tone(48, 55, .4, .045), tone(55, 60, .3, .035, .45), note(76, .4, .025, .9, { wave: 'sine' })],
+  crocPaddle: [...[0, .2, .4, .6].map(t => noise(66, 58, .12, .035, t, 2, .01)), tone(52, 57, .3, .03, .9)],
+  salute: [tone(67, 72, .15, .04), tone(72, 79, .25, .04, .2)],
+  water: [noise(80, 74, 1, .03, 0, 2.5, .1), note(84, .3, .02, .6, { wave: 'sine' })],
+  jump: [...[0, .38, .76].map(t => tone(72, 79, .12, .035, t)), note(88, .3, .025, 1.1, { wave: 'sine' })],
+  visitorWave: bell([76, 79, 84], .035, { step: .15, duration: .4, wave: 'sine' }),
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 

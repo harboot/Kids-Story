@@ -62,11 +62,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
   one swims over and hugs her).
 - Scene 7 "The Sea Witch's Cave": a soft purple-and-green glowing cave with a
   bubbling cauldron (colored bubbles, the brew changes color), glowing anemones,
-  the potion bottle, a pufferfish, a little whirlpool at the entrance, a gentle old
+  the potion bottle, three pufferfish, a friendly shark circling overhead, a
+  crocodile resting on the floor (big grin), a little whirlpool at the entrance, a gentle old
   sea witch (tap: she raises her shell staff) and the Little Mermaid (tap: little
   music notes float from her mouth into the bottle).
-- Scene 8 "Dancing at the Palace": the palace garden on a sunny morning below the
-  marble steps; the Little Mermaid on her new legs (tap: she twirls with her dress
+- Scene 8 "Dancing at the Palace": the palace garden on a sunny morning, with the
+  great palace far back; a guard, a gardener and two children (tap: salute, water,
+  jump, wave); the Little Mermaid on her new legs (tap: she twirls with her dress
   flaring, then dances an arabesque), the prince (claps, then bows), a fountain
   (springs up high, then a ring of spray), flower beds (bloom, butterflies), doves
   on a bench (fly round and land, then coo) and a harp player (notes float up).

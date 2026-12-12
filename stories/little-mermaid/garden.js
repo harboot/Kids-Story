@@ -53,7 +53,7 @@ export function createGarden({ THREE, scene, kit }) {
   const cypress = new THREE.ConeGeometry(.7, 1, 6).translate(0, .5, 0);
   for (let i = 0; i < 30; i++) {
     const a = random() * TAU, r = 17.5 + random() * 8, x = Math.sin(a) * r, z = Math.cos(a) * r;
-    if (z < -12 && Math.abs(x) < 6) continue; // behind the palace
+    if (z < -12 && Math.abs(x) < 13) continue; // where the palace stands
     const h = 3 + random() * 2.5;
     if (i % 3 === 0) mesh(cypress, leaf[3], x, 0, z, 1, h * 1.4, 1, group);
     else {
@@ -381,6 +381,57 @@ export function createHarpist({ THREE, scene, kit, sound = () => {}, reducedMoti
         turn(`${side}Elbow`, -1.1 + Math.cos(strum + sign) * (.05 + .15 * play));
       }
       turn('spine', .08 + Math.sin(strum * .5) * .04 * play);
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/**
+ * A garden visitor (guard, gardener, children). Idle: a gentle sway. Taps: their
+ * own action (salute, water the flowers, jump for joy), then a wave.
+ */
+export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { id, look, action, x, z, yaw = 0 }) {
+  const character = createHumanoidCharacter({ version: 1, id, face: { preset: 'round', expression: 'smile', eyeSize: 1.15 }, ...look });
+  const root = addGroup(THREE, scene, `Visitor ${id}`, x, 0, z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character);
+  let can = null;
+  if (action === 'water') { // a watering can in the right hand
+    can = addGroup(THREE, character.joints.get('rightWrist'), 'Watering can', 0, -.12, .05);
+    kit.mesh(new THREE.CylinderGeometry(.12, .13, .22, 8), kit.matte(0x5f9fd0), 0, 0, 0, 1, 1, 1, can);
+    kit.mesh(new THREE.CylinderGeometry(.02, .03, .3, 5), kit.matte(0x5f9fd0), 0, .05, .2, 1, 1, 1, can).rotation.x = 1.1;
+  }
+  const hit = createHitBox(THREE, root, { radius: .8, y: look.body.height * .5, name: `${id} hit area` });
+  let act = 0, wave = 0, clock = 0, sway = Math.random() * 6, poured = 0;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, variation) { act = variation ? 0 : hold(t, 0, .8); wave = variation ? hold(t, 0, .8) : 0; },
+    rest() { act = 0; wave = 0; } });
+  const at = new THREE.Vector3();
+  return {
+    id, object: root, hit,
+    onTap() { poured = 0; const v = reaction.trigger(); sound(v ? 'visitorWave' : { salute: 'salute', water: 'water', jump: 'jump' }[action]); },
+    update(dt) {
+      reaction.update(dt);
+      sway += dt * .9;
+      clock += dt * (action === 'jump' ? 5.2 : 6) * Math.max(act, wave);
+      const calm = reducedMotion() ? .4 : 1;
+      character.reset();
+      root.position.y = 0;
+      turn('head', -.03, Math.sin(sway * .5) * .15 * calm, Math.sin(sway) * .04 * calm);
+      turn('spine', 0, 0, Math.sin(sway) * .03 * calm);
+      turn('leftShoulder', -.1, 0, .12); turn('rightShoulder', -.1, 0, -.12);
+      turn('leftElbow', -.25); turn('rightElbow', -.25);
+      if (action === 'salute' && act) { turn('rightShoulder', -1.5 * act, 0, -.9 * act); turn('rightElbow', -2 * act); turn('head', -.1 * act); }
+      if (action === 'water' && act) {
+        turn('rightShoulder', -1.1 * act, 0, 0); turn('rightElbow', .1 * act); turn('spine', .2 * act);
+        if (can && act > .9 && poured < 6) { poured += dt * 4; sparkles?.emit(can.localToWorld(at.set(0, .1, .45)), { amount: 1, spread: .15, speed: .3, tint: 0x9fdcff, size: .08 }); }
+      }
+      if (action === 'jump' && act) {
+        root.position.y = Math.max(0, Math.sin(clock)) * .3 * act * calm; // little hops for joy
+        turn('leftShoulder', -2.3 * act, 0, .3 * act); turn('rightShoulder', -2.3 * act, 0, -.3 * act);
+        turn('leftKnee', .5 * act * Math.max(0, Math.sin(clock))); turn('rightKnee', .5 * act * Math.max(0, Math.sin(clock)));
+      }
+      if (wave) { turn('rightShoulder', -2.2 * wave, 0, -.35 * wave); turn('rightElbow', -.3 * wave - .25 * wave * (1 + Math.sin(clock)) * .5); }
     },
     reset() { reaction.reset(); },
   };
