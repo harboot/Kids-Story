@@ -11,6 +11,11 @@ export const stories = {
     thumbnail: asset('./stories/little-mermaid/thumbnail.jpg'),
     loadModule: () => import('./stories/little-mermaid/index.js'),
   },
+  'three-little-pigs': {
+    ...storyMetadata['three-little-pigs'],
+    thumbnail: asset('./stories/three-little-pigs/thumbnail.jpg'), // a simple placeholder until scene 1 is finished
+    loadModule: () => import('./stories/three-little-pigs/index.js'),
+  },
 };
 
 export function startStory(root) {

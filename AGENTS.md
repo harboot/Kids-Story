@@ -48,6 +48,14 @@ objects to see them react.
 - Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
   `createSeaFloor` takes a `seed` and `clear` zones for a new layout). Move code into `core/`
   only when more than one story uses it.
+- Houses you can see inside ("The Three Little Pigs") are built from separate wall
+  and roof panels registered with `stories/three-little-pigs/fading-walls.js`: a
+  panel that faces the camera (and the roof when the camera is high) fades out in
+  about 0.3 s and comes back when the scene turns; a faded panel cannot be tapped.
+  Only the panels fade, never the whole scene. Furniture inside stays below
+  `FURNITURE_MAX_HEIGHT` (1.2) so the walls that remain never hide it.
+- Each story builds its own assets in `stories/<story-id>/` (its own trees, props
+  and characters); stories share only `core/`.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 
