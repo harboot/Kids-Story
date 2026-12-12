@@ -15,6 +15,7 @@ import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene
 import { GARDEN_INTRO, GARDEN_LAYOUT } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
+import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -62,7 +63,9 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
   const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
   const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party]) for (const scale of [1, 1.45]) {
+  const hero = AIR_LAYOUT.hero;
+  const air = { plan: AIR_INTRO, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -135,6 +138,22 @@ test('scene 4 follows the story: the storm clouds, the tall waves, the ship, the
   }
   assert.deepEqual(order, ['waves', 'ship', 'rescue']);
   assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('scene 10 follows the story: the sunrise, the sisters saying goodbye, the foam rising, then her among the clouds', () => {
+  const intro = createStoryIntro(AIR_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  assert.ok(intro.apply(pose).position[1] < 3, 'starts low over the sea, facing the sunrise');
+  run(intro, 2.2);
+  const sister = AIR_LAYOUT.sisters[0];
+  assert.ok(dist(intro.apply(pose).target, [sister.x, 1, sister.z]) < .5, 'her sisters');
+  run(intro, 2.1);
+  assert.ok(dist(intro.apply(pose).target, [AIR_LAYOUT.foam.x, .5, AIR_LAYOUT.foam.z]) < .5, 'the foam');
+  run(intro, 4);
+  const end = intro.apply(pose);
+  assert.ok(end.position[1] > AIR_LAYOUT.hero.y + 1, 'up among the clouds');
+  assert.ok(dist(end.target, [AIR_LAYOUT.hero.x, AIR_LAYOUT.hero.y + 1.4, AIR_LAYOUT.hero.z]) < .5, 'the daughter of the air');
 });
 
 test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {

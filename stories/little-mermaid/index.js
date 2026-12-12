@@ -8,6 +8,7 @@ import { createPalaceScene } from './palace-scene.js';
 import { createWitchScene } from './witch-scene.js';
 import { createGardenScene } from './garden-scene.js';
 import { createPartyScene } from './party-scene.js';
+import { createAirScene } from './air-scene.js';
 
 const builders = {
   'under-the-sea': createUnderTheSeaScene,
@@ -19,6 +20,7 @@ const builders = {
   cave: createWitchScene,
   garden: createGardenScene,
   party: createPartyScene,
+  air: createAirScene,
 };
 
 export default {

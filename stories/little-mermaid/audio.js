@@ -103,6 +103,18 @@ export const SOUNDS = Object.freeze({
   railSigh: [tone(64, 57, 1, .03), note(76, .6, .02, .9, { wave: 'sine' })],
   wish: bell([79, 83, 86, 91, 95, 98], .03, { step: .2, duration: .7, wave: 'sine' }),
   hullSplash: [noise(68, 54, .6, .045, 0, 1.2, .02), noise(70, 56, .5, .035, .35, 1.2, .02)],
+  sunrise: [tone(60, 72, 1, .03), ...bell([72, 76, 79, 84, 88], .035, { step: .2, duration: .7, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
+  sunRays: bell([84, 88, 91, 96, 100], .03, { step: .1, duration: .6, wave: 'sine' }),
+  goodbye: bell([79, 76, 72, 76], .035, { step: .22, duration: .5, wave: 'sine' }),
+  kiss: [tone(84, 91, .12, .035), ...bell([88, 91, 96], .03, { step: .16, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
+  foamRise: [noise(68, 80, .8, .03, 0, 1.4, .08), ...bell([72, 76, 79, 84, 88, 91, 96], .03, { step: .14, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .2])],
+  spiritSpin: bell([79, 84, 88, 91, 96, 91], .035, { step: .14, duration: .6, wave: 'sine' }),
+  breeze: [noise(70, 78, 1.4, .03, 0, 1.2, .2), ...bell([76, 81, 84, 88], .025, { step: .25, duration: .7, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  spiritsTwirl: bell([72, 76, 79, 84, 79, 84, 88], .03, { step: .13, duration: .5, wave: 'triangle' }),
+  spiritsDance: bell([67, 72, 76, 72, 76, 79, 84], .03, { step: .2, duration: .45, wave: 'triangle' }),
+  cloudBounce: [tone(55, 62, .25, .04), tone(60, 67, .2, .035, .4), note(84, .3, .02, .8, { wave: 'sine' })],
+  rainbow: bell([72, 74, 76, 79, 81, 84], .03, { step: .1, duration: .6, wave: 'sine' }),
+  rainbowBack: bell([84, 81, 79, 76, 74, 72], .03, { step: .1, duration: .6, wave: 'sine' }),
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 
