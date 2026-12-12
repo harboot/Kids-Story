@@ -30,8 +30,11 @@
         <button id="choose-story" class="hud-button" type="button" aria-label="Choose Story" title="Choose Story" aria-haspopup="dialog">☷</button>
       </div>
     </header>
-    <section id="story-card" aria-live="polite">
-      <button id="replay-cinematic" type="button" aria-label="Play cinematic again" title="Play cinematic again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3z"/><path d="m8 10 4 2.5L8 15z" fill="currentColor"/></svg></button>
+    <section id="story-card" aria-live="polite" data-collapsed="false">
+      <div class="story-card-buttons">
+        <button id="replay-cinematic" type="button" aria-label="Play cinematic again" title="Play cinematic again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3z"/><path d="m8 10 4 2.5L8 15z" fill="currentColor"/></svg></button>
+        <button id="story-card-toggle" type="button" aria-expanded="true" aria-label="Hide story" title="Hide story">📖</button>
+      </div>
       <div class="story-card-body">
         <h1 id="story-title"></h1>
         <p id="story-text"></p>

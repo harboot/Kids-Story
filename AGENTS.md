@@ -22,8 +22,9 @@ objects to see them react.
   text, defined as camera keys in the scene (`intro` in `createStoryScene`, see
   `core/story-intro.js`; scene 1: from above down to the deep floor, a close-up of
   the Little Mermaid, then a turn round the sea life). It ends on the normal pose. A
-  tap or drag hurries it to a quick finish; reduced motion skips it. The round button at
-  the start of the story card (where a book icon used to be) replays it.
+  tap or drag hurries it to a quick finish; reduced motion skips it. The round camera
+  button at the top left of the story card replays it; the book button at its bottom
+  left hides or shows the story text.
 - A tap moves the camera 20% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
