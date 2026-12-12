@@ -11,39 +11,46 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
   const { serviceWorker } = navigator;
   const hadController = Boolean(serviceWorker.controller);
   const registration = await serviceWorker.register(url, { updateViaCache: 'none' });
-  let button;
+  const doc = root.ownerDocument ?? document;
+  let button, reloading = false;
+  const reload = () => { if (reloading) return; reloading = true; location.reload(); };
   // An open modal dialog (such as Choose Story) sits in the browser's top layer and
   // makes the rest of the page inert, so the button moves into the topmost open
   // modal dialog while there is one, and back to the page when it closes.
   const place = () => {
     if (!button) return;
-    const host = topModalDialog(root.ownerDocument ?? document) ?? root;
+    if (shouldReloadNow(doc)) return reload(); // Choose Story opened: a quiet moment to update
+    const host = topModalDialog(doc) ?? root;
     if (button.parentNode !== host) host.append(button);
   };
-  const offer = worker => {
-    if (!worker || !hadController) return; // The first install needs no reload.
-    if (!button) {
-      button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'update-ready hud-button';
-      button.textContent = 'New version · Reload';
-      place();
-      new MutationObserver(place).observe(root.ownerDocument?.documentElement ?? document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
-    }
-    button.onclick = () => { button.disabled = true; worker.postMessage('skip-waiting'); };
+  // The new worker activates by itself (sw.js). The page reloads at once when no story is
+  // being watched (Choose Story open, or the tab hidden); during a scene it offers a button.
+  const updated = () => {
+    if (!hadController || reloading) return; // The first install needs no reload.
+    if (shouldReloadNow(doc)) return reload();
+    if (button) return;
+    button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'update-ready';
+    button.textContent = 'New version · Reload';
+    button.onclick = reload;
+    place();
+    new MutationObserver(place).observe(doc.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    doc.addEventListener('visibilitychange', place);
   };
-  if (registration.waiting) offer(registration.waiting);
+  serviceWorker.addEventListener('controllerchange', updated);
+  // A worker from an older version may still be waiting for the old "skip-waiting" message.
+  if (registration.waiting) registration.waiting.postMessage('skip-waiting');
   registration.addEventListener('updatefound', () => {
     const worker = registration.installing;
-    worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(worker); });
-  });
-  let reloading = false;
-  serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading) return;
-    reloading = true;
-    location.reload();
+    worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && registration.waiting === worker) worker.postMessage('skip-waiting'); });
   });
   return registration;
+}
+
+/** True when nothing is being watched, so reloading for a new version interrupts no one. */
+export function shouldReloadNow(doc = globalThis.document) {
+  return doc?.visibilityState === 'hidden' || Boolean(topModalDialog(doc));
 }
 
 /** The open modal dialog that is on top (the last one opened with showModal), if any. */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { renderServiceWorker, root, runtimeAssets } from '../scripts/sw-assets.mjs';
-import { shouldRegisterServiceWorker, topModalDialog } from '../core/pwa.js';
+import { shouldRegisterServiceWorker, shouldReloadNow, topModalDialog } from '../core/pwa.js';
 
 test('sw.js is generated from the current runtime files', () => {
   assert.equal(readFileSync(join(root, 'sw.js'), 'utf8'), renderServiceWorker(),
@@ -60,4 +60,13 @@ test('the New version button goes into the topmost open modal dialog, so Choose 
   const rule = css.slice(css.indexOf('.update-ready {'), css.indexOf('}', css.indexOf('.update-ready {')));
   assert.match(rule, /position:\s*fixed/);
   assert.match(rule, /z-index:\s*2147483647/);
+});
+
+test('a new version takes over by itself and the page reloads when no story is being watched', () => {
+  assert.match(renderServiceWorker(), /cache\.addAll[\s\S]*\.then\(\(\) => self\.skipWaiting\(\)\)/, 'the worker activates once cached');
+  const page = (visibilityState, dialogs) => ({ visibilityState, querySelectorAll: () => dialogs });
+  const picker = { matches: selector => selector === ':modal' };
+  assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: offer the button');
+  assert.equal(shouldReloadNow(page('visible', [picker])), true, 'Choose Story open: reload now');
+  assert.equal(shouldReloadNow(page('hidden', [])), true, 'tab hidden: reload now');
 });

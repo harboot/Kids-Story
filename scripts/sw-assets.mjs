@@ -35,8 +35,11 @@ const VERSION = '${version}';
 const CACHE = \`kids-story-\${VERSION}\`;
 const ASSETS = ${JSON.stringify(['./', ...assets], null, 2)};
 
+// A new version takes over as soon as it is cached, so a page never waits on a button it
+// might not be able to press; the page then reloads itself at a quiet moment (core/pwa.js).
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' })))));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

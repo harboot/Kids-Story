@@ -100,5 +100,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   width: auto;
   padding: 0 16px;
   border-radius: 24px;
-  font: 600 15px/1 system-ui, sans-serif;
+  height: 48px;
+  border: 3px solid #fff;
+  background: #ffcf3a; /* bright, never dimmed like the other buttons */
+  color: #3a2600;
+  font: 700 16px/1 system-ui, sans-serif;
+  box-shadow: 0 4px 14px #0006;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
 }
