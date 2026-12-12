@@ -31,20 +31,20 @@ const at = name => polar(L[name].r, L[name].a);
 const lookAt = (name, y) => { const { x, z } = at(name); return [x, y, z]; };
 
 /**
- * The 7-second opening cinematic follows the story text: down from the world
+ * The 10-second opening cinematic follows the story text: down from the world
  * above onto the little shipwreck, then past each treasure in the order the text
  * names them (spoon, mirror, music box), and finally the Little Mermaid's
  * wondering face ("Who made these?") before settling on the normal view.
  */
 export const TREASURE_INTRO = Object.freeze({
-  duration: 7,
+  duration: 10,
   keys: Object.freeze([
     { t: 0, look: [L.wreck.x, .8, L.wreck.z], angle: 3, distance: 2.5, height: 9 },
-    { t: 1.4, look: [L.wreck.x, 1.2, L.wreck.z], angle: 2.7, distance: 4.4, height: 1.8 },
-    { t: 2.5, look: lookAt('spoon', .4), angle: L.spoon.a, distance: 2.4, height: 1.1 },
-    { t: 3.6, look: lookAt('mirror', 1.1), angle: L.mirror.a, distance: 2.6, height: .7 },
-    { t: 4.7, look: lookAt('musicBox', .7), angle: L.musicBox.a + .1, distance: 2.6, height: 1 },
-    { t: 5.6, look: [L.hero.x, 2.7, L.hero.z], angle: 0, distance: 2.4, height: .3 },
+    { t: 2, look: [L.wreck.x, 1.2, L.wreck.z], angle: 2.7, distance: 4.4, height: 1.8 },
+    { t: 3.6, look: lookAt('spoon', .4), angle: L.spoon.a, distance: 2.4, height: 1.1 },
+    { t: 5.1, look: lookAt('mirror', 1.1), angle: L.mirror.a, distance: 2.6, height: .7 },
+    { t: 6.6, look: lookAt('musicBox', .7), angle: L.musicBox.a + .1, distance: 2.6, height: 1 },
+    { t: 8, look: [L.hero.x, 2.7, L.hero.z], angle: 0, distance: 2.4, height: .3 },
   ]),
 });
 

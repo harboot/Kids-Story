@@ -21,7 +21,7 @@ const KEY_TURN = Math.PI / 8;
 export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
-  const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
+  const cardTitle = $('#story-title'), cardText = $('#story-text');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
@@ -168,7 +168,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     return focusPoint.toArray();
   }
 
-  // The 5-second opening cinematic: on every scene start and from the replay button.
+  // The opening cinematic: on every scene start and from the button on the story card.
   function playIntro() {
     focus.stop();
     if (reducedMotion()) { intro.stop(); poseCamera(); return; }
@@ -192,12 +192,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
   pickerClose.addEventListener('click', () => picker.close());
   chooseButton.addEventListener('click', openPicker);
 
-  cardToggle.addEventListener('click', () => {
-    const open = card.dataset.collapsed === 'true';
-    card.dataset.collapsed = String(!open);
-    cardToggle.setAttribute('aria-expanded', String(open));
-    cardToggle.setAttribute('aria-label', open ? 'Hide story' : 'Show story');
-  });
   replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));

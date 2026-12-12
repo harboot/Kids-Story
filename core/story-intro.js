@@ -16,7 +16,7 @@
 const TAU = Math.PI * 2;
 
 export const DEFAULT_INTRO = Object.freeze({
-  duration: 5,
+  duration: 10,
   keys: Object.freeze([Object.freeze({ t: 0, look: [0, 1, 0], angle: TAU * .75, distance: 13.6, height: 7.7 })]),
   endAngle: 0,
 });
