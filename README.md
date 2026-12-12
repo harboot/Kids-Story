@@ -22,15 +22,17 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Stage 5: the Little Mermaid and her two sisters in the middle of the scene:
   Universal Humanoid upper bodies with jointed tails, floating and swimming; a tap
   spins the Little Mermaid (with a wave) and flips a sister.
+- Stage 6: a second reaction for every animal and mermaid (taps alternate), tappable
+  kelp and coral, procedural sounds for every tap and a gentle underwater waltz.
 - Choose Story menu at start (Fullscreen, Sound, Choose Story at the top right) and
   portrait support.
 
-More reaction variety, sound and the offline PWA follow in the next stages.
+The offline PWA and release polish follow in the next stage.
 
 ## Structure
 
 - `story.js` registers the stories; `core/story-shell.js` plays one story.
-- `core/story-scene.js` is the scene template (`createStoryScene(...).complete({ tapTargets, update, reset, unload })`).
+- `core/story-scene.js` is the scene template (`createStoryScene(...).complete({ tapTargets, update, reset, unload, music })`).
 - `core/story-picker.js` renders Choose Story; `core/story-framing.js` adapts the camera to portrait.
 - `core/scene-orbit.js` turns the camera around the scene when the child drags.
 - `core/tap-reactions.js` runs short, repeatable tap reactions.

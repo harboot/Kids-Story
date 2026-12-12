@@ -40,10 +40,11 @@ function buildFish({ THREE, kit }, parent, kind, name) {
 
 /**
  * A fish (or a small school) circling the diorama. The leader is the tap target;
- * school members follow the same path. Tap: bubbles from every mouth and a dart.
+ * school members follow the same path. Taps alternate: bubbles from every mouth with
+ * a dart forward, then bubbles with a loop-the-loop.
  */
 export function createFishSchool(ctx, { id, kind, count = 1, radius, height, speed, phase = 0, scale = 1 }) {
-  const { THREE, scene, bubbles, audio, reducedMotion = () => false } = ctx;
+  const { THREE, scene, bubbles, sound = () => {}, reducedMotion = () => false } = ctx;
   const root = addGroup(THREE, scene, `Fish school ${id}`);
   const fish = Array.from({ length: count }, (_, i) => {
     const model = buildFish(ctx, root, kind, i ? `${kind} fish ${i + 1}` : `${kind} fish`);
@@ -52,10 +53,14 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   });
   const leader = fish[0];
   const hit = createHitBox(THREE, leader.body, { radius: .55, name: `${id} hit area` });
-  let angle = phase, boost = 0, wagBoost = 0;
+  let angle = phase, boost = 0, wagBoost = 0, loop = 0;
   const reaction = createTapReaction({ duration: 1.4, variations: 2,
-    apply(t) { boost = pulse(t) * (reducedMotion() ? .5 : 2.6); wagBoost = pulse(t) * 2; },
-    rest() { boost = 0; wagBoost = 0; } });
+    apply(t, variation) {
+      boost = pulse(t) * (reducedMotion() ? .5 : variation ? .8 : 2.6);
+      wagBoost = pulse(t) * 2;
+      loop = variation && !reducedMotion() ? -t * TAU : 0;
+    },
+    rest() { boost = 0; wagBoost = 0; loop = 0; } });
   const mouthPoint = new THREE.Vector3();
   function place(time) {
     const direction = Math.sign(speed);
@@ -69,23 +74,27 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   return {
     id, root, object: leader.root, hit,
     onTap() {
-      reaction.trigger();
+      const variation = reaction.trigger();
       for (const member of fish) bubbles.emit(member.mouth.getWorldPosition(mouthPoint), { amount: 5, speed: 1.2, spread: .05, size: .05 });
-      audio?.effect?.('interact');
+      sound(variation ? 'loop' : 'dart');
+      sound('bubbles');
     },
     update(dt, time) {
       reaction.update(dt);
       angle += speed / radius * (1 + boost) * dt;
       place(time);
       const calm = reducedMotion() ? .4 : 1;
-      for (const member of fish) member.tail.rotation.y = Math.sin(time * (7 + wagBoost * 6) + member.lag * 4) * .45 * calm;
+      for (const member of fish) {
+        member.tail.rotation.y = Math.sin(time * (7 + wagBoost * 6) + member.lag * 4) * .45 * calm;
+        member.body.rotation.x = loop;
+      }
     },
     reset() { reaction.reset(); angle = phase; place(0); },
   };
 }
 
-/** A jellyfish drifting up and down; the bell pulses. Tap: a strong pulse and a push upward. */
-export function createJellyfish({ THREE, scene, kit, audio, reducedMotion = () => false }, { id, x, z, y, color = 0xff9ad5 }) {
+/** A jellyfish drifting up and down; the bell pulses. Taps alternate: a strong pulse upward, then a glowing twirl. */
+export function createJellyfish({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { id, x, z, y, color = 0xff9ad5 }) {
   const root = addGroup(THREE, scene, `Jellyfish ${id}`, x, y, z);
   const material = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: .72, flatShading: true, emissive: color, emissiveIntensity: .15 });
   const bell = new THREE.Mesh(new THREE.SphereGeometry(.42, 9, 5, 0, TAU, 0, Math.PI / 2), material);
@@ -103,13 +112,21 @@ export function createJellyfish({ THREE, scene, kit, audio, reducedMotion = () =
     strands.push({ s, a });
   }
   const hit = createHitBox(THREE, root, { radius: .6, y: -.15, name: `${id} hit area` });
-  let rise = 0, squeeze = 0;
-  const reaction = createTapReaction({ duration: 1.3, apply(t) { squeeze = pulse(t * 2 % 1); rise = pulse(t) * (reducedMotion() ? .2 : .9); }, rest() { squeeze = 0; rise = 0; } });
+  let rise = 0, squeeze = 0, twirl = 0;
+  const reaction = createTapReaction({ duration: 1.3, variations: 2,
+    apply(t, variation) {
+      squeeze = variation ? pulse(t) * .4 : pulse(t * 2 % 1);
+      rise = pulse(t) * (reducedMotion() ? .2 : variation ? .3 : .9);
+      twirl = variation && !reducedMotion() ? t * TAU : 0;
+      material.emissiveIntensity = .15 + (variation ? pulse(t) * .8 : 0);
+    },
+    rest() { squeeze = 0; rise = 0; twirl = 0; material.emissiveIntensity = .15; } });
   return {
     id, root, object: root, hit,
-    onTap() { reaction.trigger(); audio?.effect?.('jump'); },
+    onTap() { sound(reaction.trigger() ? 'jellyGlow' : 'jelly'); },
     update(dt, time) {
       reaction.update(dt);
+      root.rotation.y = twirl;
       const beat = (Math.sin(time * 2.4 + x) + 1) / 2;
       bell.scale.set(1 - beat * .12 - squeeze * .25, 1 + beat * .1 + squeeze * .3, 1 - beat * .12 - squeeze * .25);
       root.position.y = y + Math.sin(time * .5 + z) * .35 + rise;

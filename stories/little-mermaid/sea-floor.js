@@ -2,6 +2,8 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createBubbles } from '../../core/effects/bubbles.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 // Round undersea diorama for "Life Under the Sea". The play floor is a sandy disc
 // about 8 units across; a ring of rock cliffs closes the view on every side, and
@@ -28,11 +30,12 @@ export function seaFloorHeight(x, z) {
   return dunes + rim;
 }
 
-export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false }) {
+export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }) {
   const { matte, mesh } = kit;
   const random = seededRandom(7);
   const between = (a, b) => a + random() * (b - a);
   const animated = [];
+  const taps = []; // { id, object, hit, reaction, emitAt }
 
   // Water dome: vertex colours from deep blue at the horizon to bright water above.
   const domeGeometry = new THREE.SphereGeometry(60, 24, 12);
@@ -125,6 +128,11 @@ export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false 
       coral.scale.setScalar(between(.8, 1.3));
       coral.rotation.y = between(0, TAU);
     }
+    const hit = createHitBox(THREE, patch, { radius: 1.2, y: .5, name: `coral-${p + 1} hit area` });
+    const reaction = createTapReaction({ duration: 1, variations: 1,
+      apply(t) { const e = pulse(t) * (reducedMotion() ? .3 : 1); patch.scale.set(1 - e * .08, 1 + e * .18, 1 - e * .08); },
+      rest() { patch.scale.setScalar(1); } });
+    taps.push({ id: `coral-${p + 1}`, object: patch, hit, reaction, sound: 'coral', emitAt: { x: patch.position.x, y: seaFloorHeight(patch.position.x, patch.position.z) + .6, z: patch.position.z } });
   }
 
   // Kelp: tall segmented stems that sway from the root up.
@@ -133,6 +141,7 @@ export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false 
     const a = (i + .5) / 16 * TAU, r = between(3.6, 8.6);
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
+    const sway = { boost: 0 };
     const stems = 2 + (i % 2);
     for (let k = 0; k < stems; k++) {
       let parent = addGroup(THREE, tuft, 'Kelp stem', (k - 1) * .16, 0, (k % 2) * .12);
@@ -140,10 +149,13 @@ export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false 
       for (let s = 0; s < segments; s++) {
         const joint = addGroup(THREE, parent, 'Kelp joint', 0, s ? .62 : 0, 0);
         mesh(kelpSegment, color, 0, 0, 0, 1 - s * .12, .75, 1 - s * .12, joint);
-        animated.push({ object: joint, kind: 'kelp', phase: i * .8 + k * 1.7 + s * .5 });
+        animated.push({ object: joint, kind: 'kelp', phase: i * .8 + k * 1.7 + s * .5, sway });
         parent = joint;
       }
     }
+    const hit = createHitBox(THREE, tuft, { radius: .6, y: 1.1, name: `kelp-${i + 1} hit area` });
+    const reaction = createTapReaction({ duration: 1.6, variations: 1, apply(t) { sway.boost = pulse(t); }, rest() { sway.boost = 0; } });
+    taps.push({ id: `kelp-${i + 1}`, object: tuft, hit, reaction, sound: 'kelp', emitAt: { x, y: tuft.position.y + .4, z } });
   }
 
   // The sea king's palace, far behind the cliffs and softened by fog.
@@ -187,8 +199,12 @@ export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false 
     update(dt) {
       time += dt;
       const calm = reducedMotion() ? .3 : 1;
-      for (const { object, kind, phase } of animated) {
-        if (kind === 'kelp') { object.rotation.z = Math.sin(time * 1.2 + phase) * .1 * calm; object.rotation.x = Math.cos(time * .9 + phase) * .05 * calm; }
+      for (const { object, kind, phase, sway } of animated) {
+        if (kind === 'kelp') {
+          const strong = sway.boost, speed = 1.2 + strong * 4, size = (.1 + strong * .3) * calm;
+          object.rotation.z = Math.sin(time * speed + phase) * size;
+          object.rotation.x = Math.cos(time * .9 * (1 + strong * 3) + phase) * size * .5;
+        }
         else if (kind === 'fan') object.rotation.y = Math.sin(time * .8 + phase) * .18 * calm;
         else object.rotation.z = -.18 + Math.sin(time * .25 + phase) * .05 * calm;
       }
@@ -199,8 +215,12 @@ export function createSeaFloor({ THREE, scene, kit, reducedMotion = () => false 
         vent.wait = reducedMotion() ? 6 : between(2.5, 5);
         bubbles.emit(vent, { amount: 4, speed: 1, spread: .25, size: .06, random });
       }
+      for (const tap of taps) tap.reaction.update(dt);
       bubbles.update(dt);
     },
-    reset() { time = 0; bubbles.clear(); },
+    reset() { time = 0; bubbles.clear(); for (const tap of taps) tap.reaction.reset(); },
+    // Kelp tufts sway hard and coral gardens bounce when tapped; both release bubbles.
+    tapTargets: taps.map(tap => ({ id: tap.id, object: tap.object, pickObject: tap.object, hitArea: tap.hit,
+      onTap() { tap.reaction.trigger(); bubbles.emit(tap.emitAt, { amount: 5, spread: .4, size: .06 }); sound(tap.sound); } })),
   };
 }

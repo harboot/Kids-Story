@@ -53,8 +53,12 @@ function buildTail(THREE, hips, look, height) {
   return { joints, fin };
 }
 
-/** One mermaid. Idle: floats, the tail kicks slowly, the arms drift. Tap: see `reaction`. */
-export function createMermaid({ THREE, scene, bubbles, audio, reducedMotion = () => false }, look, { reaction: style = 'spin' } = {}) {
+/**
+ * One mermaid. Idle: floats, the tail kicks slowly, the arms drift. Taps alternate
+ * between two reactions: the Little Mermaid spins and waves, then cheers with both
+ * arms up; a sister somersaults, then twirls and waves.
+ */
+export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin' } = {}) {
   const character = createHumanoidCharacter({
     version: 1, id: look.id,
     body: { preset: 'female', height: look.height, headSize: look.headSize },
@@ -71,25 +75,27 @@ export function createMermaid({ THREE, scene, bubbles, audio, reducedMotion = ()
   const tail = buildTail(THREE, character.joints.get('hips'), look, look.height);
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: .1, name: `${look.id} hit area` });
   const turn = createRigRotator(character);
-  let spin = 0, flip = 0, waveArm = 0, kick = 0;
+  const kinds = style === 'flip' ? ['flip', 'twirl'] : ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl' };
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0;
   const reaction = createTapReaction({ duration: style === 'flip' ? 1.6 : 1.8, variations: 2,
     apply(t, variation) {
-      const e = pulse(t);
-      kick = e;
-      waveArm = variation === 0 ? e : 0;
-      if (style === 'flip') flip = reducedMotion() ? e * .4 : t * TAU;
-      else spin = (variation ? -1 : 1) * (reducedMotion() ? e * .6 : t * TAU);
+      const kind = kinds[variation], e = pulse(t), calm = reducedMotion();
+      kick = kind === 'cheer' ? e * 1.6 : e;
+      waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
+      cheer = kind === 'cheer' ? e : 0;
+      flip = kind === 'flip' ? (calm ? e * .4 : t * TAU) : 0;
+      spin = kind === 'spin' ? (calm ? e * .6 : t * TAU) : kind === 'twirl' ? (calm ? e * .6 : t * TAU * 2) : 0;
     },
-    rest() { spin = 0; flip = 0; waveArm = 0; kick = 0; } });
+    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; } });
   const point = new THREE.Vector3();
   const phase = look.x * 1.7 + look.z;
 
   return {
     id: look.id, root, object: root, hit, character, tail,
     onTap() {
-      reaction.trigger();
+      sound(sounds[kinds[reaction.trigger()]]);
       bubbles.emit(tail.fin.getWorldPosition(point), { amount: 6, spread: .3, size: .06 });
-      audio?.effect?.('jump');
     },
     update(dt, time) {
       reaction.update(dt);
@@ -103,6 +109,10 @@ export function createMermaid({ THREE, scene, bubbles, audio, reducedMotion = ()
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.25 + Math.sin(t * 1.3 + sign) * .12 * calm, 0, sign * (.35 + Math.sin(t * 1.1) * .08));
         turn(`${side}Elbow`, -.45);
+      }
+      if (cheer) for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -2.3 * cheer, 0, sign * .3 * cheer);
+        turn(`${side}Elbow`, .3 * cheer);
       }
       if (waveArm) {
         turn('rightShoulder', -1.6 * waveArm, 0, -.4 * waveArm);
