@@ -1,5 +1,6 @@
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
+import { registerServiceWorker } from './core/pwa.js';
 
 const loadThree = () => import('./vendor/three.module.min.js');
 const asset = path => new URL(path, import.meta.url).href;
@@ -17,6 +18,7 @@ export function startStory(root) {
 }
 
 const root = document.querySelector('#story');
+if (root) registerServiceWorker({ root }).catch(error => console.warn('Offline mode is unavailable', error));
 if (root) startStory(root).then(shell => { globalThis.kidsStory = shell; }).catch(error => {
   console.error(error);
   root.dataset.state = 'error';

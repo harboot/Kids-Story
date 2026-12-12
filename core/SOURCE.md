@@ -31,6 +31,15 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 - `audio.js` stores mute and volume under `kids-story-muted` and
   `kids-story-volume`.
 
+## Kids-Story modules in `core/`
+
+Written for Kids-Story (not copied): the story shell and its helpers
+(`story-shell.js`, `story-scene.js`, `story-picker.js`, `story-framing.js`,
+`scene-orbit.js`, `tap-reactions.js`, `scene-loader.js`), `static-batch.js` (bakes
+static solid meshes of a group into one InstancedMesh per geometry) and `pwa.js`
+(registers the offline service worker `sw.js`, which `scripts/generate-sw.mjs`
+generates; Kids-World's release-based PWA was not copied).
+
 ## Ported later
 
 None yet.

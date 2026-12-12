@@ -4,6 +4,7 @@ import { seededRandom } from '../../core/random.js';
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { batchStaticMeshes } from '../../core/static-batch.js';
 
 // Round undersea diorama for "Life Under the Sea". The play floor is a sandy disc
 // about 8 units across; a ring of rock cliffs closes the view on every side, and
@@ -75,10 +76,11 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     if (i % 2 === 0) mesh(kit.facet, matte(cliffColors[(i + 1) % 4]), x * .97, base + h * 1.05, z * .97, w * .65, h * .6, w * .55, cliffs).rotation.y = a + 1;
   }
   // Pebbles and mid-sized rocks inside the floor, never in the middle.
+  const pebbles = addGroup(THREE, scene, 'Pebbles');
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * TAU + between(0, .4), r = between(4.6, 8.2);
     const x = Math.sin(a) * r, z = Math.cos(a) * r, s = between(.25, .7);
-    mesh(kit.facet, matte(cliffColors[i % 4]), x, seaFloorHeight(x, z) + s * .3, z, s * 1.3, s * .8, s, scene).rotation.y = a;
+    mesh(kit.facet, matte(cliffColors[i % 4]), x, seaFloorHeight(x, z) + s * .3, z, s * 1.3, s * .8, s, pebbles).rotation.y = a;
   }
 
   // Coral gardens: six patches spread around, each mixing a few coral shapes.
@@ -110,6 +112,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   }
   function fanCoral(parent, color) {
     const group = addGroup(THREE, parent, 'Fan coral');
+    group.userData.dynamic = true; // it sways
     const fan = new THREE.Mesh(fanShape, new THREE.MeshLambertMaterial({ color, flatShading: true, side: THREE.DoubleSide }));
     fan.position.y = .05; fan.scale.set(1.2, 1.5, 1);
     group.add(fan);
@@ -128,6 +131,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
       coral.scale.setScalar(between(.8, 1.3));
       coral.rotation.y = between(0, TAU);
     }
+    batchStaticMeshes(THREE, patch);
     const hit = createHitBox(THREE, patch, { radius: 1.2, y: .5, name: `coral-${p + 1} hit area` });
     const reaction = createTapReaction({ duration: 1, variations: 1,
       apply(t) { const e = pulse(t) * (reducedMotion() ? .3 : 1); patch.scale.set(1 - e * .08, 1 + e * .18, 1 - e * .08); },
@@ -135,20 +139,24 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     taps.push({ id: `coral-${p + 1}`, object: patch, hit, reaction, sound: 'coral', emitAt: { x: patch.position.x, y: seaFloorHeight(patch.position.x, patch.position.z) + .6, z: patch.position.z } });
   }
 
-  // Kelp: tall segmented stems that sway from the root up.
+  // Kelp: tall segmented stems that sway from the root up. The joints are plain
+  // groups; every segment is one instance of a single InstancedMesh that follows
+  // its joint each frame (one draw call for all kelp).
   const kelpSegment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
+  const kelpParts = [], kelpTufts = [];
   for (let i = 0; i < 16; i++) {
     const a = (i + .5) / 16 * TAU, r = between(3.6, 8.6);
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
+    kelpTufts.push(tuft);
     const sway = { boost: 0 };
     const stems = 2 + (i % 2);
     for (let k = 0; k < stems; k++) {
       let parent = addGroup(THREE, tuft, 'Kelp stem', (k - 1) * .16, 0, (k % 2) * .12);
-      const color = matte(k % 2 ? 0x3fa25f : 0x2c8650), segments = 3 + (i % 3);
+      const color = new THREE.Color(k % 2 ? 0x3fa25f : 0x2c8650), segments = 3 + (i % 3);
       for (let s = 0; s < segments; s++) {
         const joint = addGroup(THREE, parent, 'Kelp joint', 0, s ? .62 : 0, 0);
-        mesh(kelpSegment, color, 0, 0, 0, 1 - s * .12, .75, 1 - s * .12, joint);
+        kelpParts.push({ joint, color, size: new THREE.Matrix4().makeScale(1 - s * .12, .75, 1 - s * .12) });
         animated.push({ object: joint, kind: 'kelp', phase: i * .8 + k * 1.7 + s * .5, sway });
         parent = joint;
       }
@@ -157,6 +165,19 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     const reaction = createTapReaction({ duration: 1.6, variations: 1, apply(t) { sway.boost = pulse(t); }, rest() { sway.boost = 0; } });
     taps.push({ id: `kelp-${i + 1}`, object: tuft, hit, reaction, sound: 'kelp', emitAt: { x, y: tuft.position.y + .4, z } });
   }
+
+  const kelp = new THREE.InstancedMesh(kelpSegment, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), kelpParts.length);
+  kelp.name = 'Kelp segments';
+  kelp.frustumCulled = false;
+  kelpParts.forEach(({ color }, i) => kelp.setColorAt(i, color));
+  scene.add(kelp);
+  const kelpMatrix = new THREE.Matrix4();
+  function placeKelp() {
+    for (const tuft of kelpTufts) tuft.updateWorldMatrix(true, true);
+    kelpParts.forEach(({ joint, size }, i) => kelp.setMatrixAt(i, kelpMatrix.multiplyMatrices(joint.matrixWorld, size)));
+    kelp.instanceMatrix.needsUpdate = true;
+  }
+  placeKelp();
 
   // The sea king's palace, far behind the cliffs and softened by fog.
   const palace = addGroup(THREE, scene, 'Sea palace', 0, seaFloorHeight(0, -27), -27);
@@ -169,6 +190,9 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     mesh(tower, palaceStone, x, 0, 0, s, h, s, palace);
     mesh(spire, palaceRoof, x, h, 0, s * 1.15, 2.4, s * 1.15, palace);
   }
+
+  // Static scenery draws as a few instanced batches (performance on phones).
+  for (const group of [cliffs, pebbles, palace]) batchStaticMeshes(THREE, group);
 
   // Light rays from the surface: a few faint additive shafts that sway slowly.
   const rayMaterial = new THREE.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: .07, depthWrite: false,
@@ -208,6 +232,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
         else if (kind === 'fan') object.rotation.y = Math.sin(time * .8 + phase) * .18 * calm;
         else object.rotation.z = -.18 + Math.sin(time * .25 + phase) * .05 * calm;
       }
+      placeKelp();
       rayMaterial.opacity = .06 + Math.sin(time * .6) * .015 * calm;
       for (const vent of vents) {
         vent.wait -= dt;

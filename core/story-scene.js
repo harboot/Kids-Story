@@ -31,9 +31,13 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
   return { config, complete };
 }
 
-/** An invisible, larger pick volume for small objects. It never draws but still receives raycasts. */
+/**
+ * An invisible, larger pick volume for small objects. The renderer skips it (an
+ * invisible material costs no draw call), but raycasts still hit it because the
+ * object itself stays visible.
+ */
 export function createHitBox(THREE, parent, { radius = .6, y = 0, name = 'Hit area' } = {}) {
-  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+  const material = new THREE.MeshBasicMaterial({ visible: false, depthWrite: false, colorWrite: false });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 8, 6), material);
   mesh.name = name;
   mesh.position.y = y;

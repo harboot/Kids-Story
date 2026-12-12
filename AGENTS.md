@@ -57,7 +57,9 @@ Kids-World
 
 ## Testing
 
-Run `node --test` (Node.js 22). Choose relevant test files while developing; run the
+Run `node --test` (Node.js 22). After changing any runtime file, run
+`node scripts/generate-sw.mjs` so the offline service worker (`sw.js`) lists and
+versions the current files; `tests/pwa.test.mjs` fails otherwise. Choose relevant test files while developing; run the
 whole suite for changes to `core/` or the shell. Never claim checks passed that did
 not run.
 
