@@ -32,6 +32,9 @@ fish, crabs, starfish, an octopus and her two older sisters.
   to 462, of which 424 draw), app icons, an installable manifest and an
   offline service worker with a "New version · Reload" button.
 
+- Opening cinematic: 5 seconds on every scene start, replayable from the round
+  button at the bottom right.
+
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow).
 
@@ -40,6 +43,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `story.js` registers the stories; `core/story-shell.js` plays one story.
 - `core/story-scene.js` is the scene template (`createStoryScene(...).complete({ tapTargets, update, reset, unload, music })`).
 - `core/story-picker.js` renders Choose Story; `core/story-framing.js` adapts the camera to portrait.
+- `core/story-intro.js` is the 5-second opening cinematic (replay button at the bottom right).
 - `core/scene-orbit.js` turns the camera around the scene when the child drags.
 - `core/tap-reactions.js` runs short, repeatable tap reactions.
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.

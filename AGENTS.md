@@ -18,13 +18,17 @@ objects to see them react.
   across the screen. There are no rotate buttons. A short press without movement is
   a tap. Compose every scene as a round diorama that looks good from every side, with
   interactive objects spread around it and the edges hidden by fog or scenery.
+- Each scene opens with a 5-second cinematic (`core/story-intro.js`): the camera
+  starts high and far, sweeps around the diorama and settles on the normal pose. A
+  tap or drag hurries it to a quick finish; reduced motion skips it. The button at
+  the bottom right replays it.
 - Every important object is a tap target with a short, repeatable reaction
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger
   invisible hit box. Idle animation keeps the scene alive. There are no hand guides
   or tutorial hints.
 - Bottom left: a story card with the scene title and one to three short sentences
-  (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
+  (full width at the bottom in portrait). The bottom right holds only the round replay-cinematic button; keep the rest of that corner free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
 - Story models and behavior stay in `stories/<story-id>/`. Move code into `core/`
   only when more than one story uses it.

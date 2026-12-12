@@ -39,7 +39,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-text { margin: 0; font-size: clamp(14px, 1.8vw, 19px); line-height: 1.4; }
 #story-card[data-collapsed="true"] { padding: 8px; }
 #story-card[data-collapsed="true"] .story-card-body { display: none; }
-#story:not([data-state="playing"]) #story-card, #story:not([data-state="playing"]) #scene-navigation { display: none; }
+#story:not([data-state="playing"]) #story-card, #story:not([data-state="playing"]) #scene-navigation,
+#story:not([data-state="playing"]) #replay-cinematic { display: none; }
+
+/* Bottom right: replay the opening cinematic. */
+#replay-cinematic { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 3; display: grid; place-items: center; }
 
 #notice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 14px 22px;
   border-radius: 18px; background: var(--surface); font-size: 20px; font-weight: 700; box-shadow: 0 6px 22px #06263d66; }
@@ -74,7 +79,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   .hud-actions, #scene-navigation { gap: 8px; }
   .hud-button { width: 44px; height: 44px; font-size: 23px; }
   #scene-position { min-width: 56px; padding: 7px 10px; font-size: 16px; }
-  #story-card { left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
+  #replay-cinematic { right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); }
+  #story-card { left: calc(10px + env(safe-area-inset-left)); right: calc(64px + env(safe-area-inset-right));
     bottom: calc(10px + env(safe-area-inset-bottom)); max-width: none; }
   #story-card[data-collapsed="true"] { right: auto; }
   #story-title { font-size: clamp(18px, 5vw, 26px); }
