@@ -58,7 +58,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
-  const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 3 && z < -3.6 ? 1.8 : 0), reach: 30 }; // the lawn, and the palace steps
+  const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
   for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
@@ -215,7 +215,7 @@ test('scene 8 follows the story: the palace steps, her new legs, the prince, the
   const intro = createStoryIntro(GARDEN_INTRO);
   assert.equal(intro.duration, 10);
   intro.play();
-  assert.ok(intro.apply(pose).position[1] > 10, 'starts high over the palace');
+  assert.ok(intro.apply(pose).position[1] > 10, 'starts high, looking at the palace');
   const order = [];
   const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
   for (let frame = 0; frame <= 10 * 60; frame++) {
