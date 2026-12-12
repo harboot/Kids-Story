@@ -5,8 +5,8 @@ import { addGroup } from '../../core/geometry.js';
 import { metadata } from './metadata.js';
 import { createNightSea, NIGHT } from './night-sea.js';
 import { createDistantDolphins } from './dolphins.js';
-import { DECK, SEA_LEVEL, DECK_SIZE, createDancingCouple, createPartyShip, createRailMermaid } from './party.js';
-import { createHarpist, createVisitor } from './garden.js';
+import { DECK, SEA_LEVEL, DECK_SIZE, createDancingCouple, createDistantIslands, createPartyShip, createRailMermaid, createShipDetails } from './party.js';
+import { createHarpist, createPartyDecor, createVisitor } from './garden.js';
 import { createVoiceNotes } from './cave.js';
 import { createStorySound, music } from './audio.js';
 
@@ -31,7 +31,26 @@ export const PARTY_LAYOUT = Object.freeze({
     { id: 'child', action: 'jump', x: -2.9, z: -2, yaw: .9,
       look: { body: { preset: 'slim', height: 1.45, headSize: 1.2 }, skin: { color: '#f1c7a5' }, hair: { style: 'short', color: '#f2c14e' },
         clothing: { top: { style: 't_shirt', color: '#ffd166' }, bottom: { style: 'shorts', color: '#4a7fd0' }, footwear: { style: 'sandals' } } } },
+    { id: 'captain', action: 'salute', x: 5.5, z: 1.4, yaw: 1.6,
+      look: { body: { preset: 'heavy', height: 1.75, headSize: 1.1 }, skin: { color: '#e3b08c' }, hair: { style: 'short', color: '#f4f1e6' },
+        clothing: { top: { style: 'jacket', color: '#1f2a44' }, bottom: { style: 'trousers', color: '#f4f1e6' }, footwear: { style: 'boots' } } } },
+    { id: 'child-2', action: 'jump', x: 4.6, z: -2.3, yaw: -2.6,
+      look: { body: { preset: 'slim', height: 1.42, headSize: 1.2 }, skin: { color: '#8d5a3c' }, hair: { style: 'ponytail', color: '#1f1a24' },
+        clothing: { top: { style: 't_shirt', color: '#ff7aa8' }, bottom: { style: 'shorts', color: '#9de0c0' }, footwear: { style: 'sandals' } } } },
+    { id: 'old-lady', action: 'clap', x: -4.2, z: -1.3, yaw: -1.7,
+      look: { body: { preset: 'female', height: 1.6, headSize: 1.1 }, skin: { color: '#f1c7a5' }, hair: { style: 'bun', color: '#d8d8d8' },
+        clothing: { top: { style: 'long_sleeve_shirt', color: '#7a4a8a' }, bottom: { style: 'trousers', color: '#3a2a4a' }, footwear: { style: 'shoes' } } } },
+    { id: 'guest', action: 'clap', x: -1.4, z: -2.6, yaw: .3,
+      look: { body: { preset: 'normal', height: 1.72, headSize: 1.1 }, skin: { color: '#c98b62' }, hair: { style: 'ponytail', color: '#5a3a2a' },
+        clothing: { top: { style: 'long_sleeve_shirt', color: '#e05aa0' }, bottom: { style: 'trousers', color: '#2f2f4a' }, footwear: { style: 'shoes' } } } },
+    { id: 'waiter', action: 'salute', x: -2.2, z: -.5, yaw: 1.4,
+      look: { body: { preset: 'slim', height: 1.7, headSize: 1.1 }, skin: { color: '#8d5a3c' }, hair: { style: 'side_parted', color: '#1f1a24' },
+        clothing: { top: { style: 'jacket', color: '#f4f1e6' }, bottom: { style: 'trousers', color: '#1f1a24' }, footwear: { style: 'shoes' } } } },
   ],
+  // Party accessories on the deck: a buffet table under the tent, balloons at the corners.
+  tables: [{ x: -5.8, z: -1.5, yaw: 0 }],
+  balloons: [{ id: 'balloons-1', x: -7, z: -2.6 }, { id: 'balloons-2', x: -7, z: 2.6 }, { id: 'balloons-3', x: 7.1, z: 2.3 }, { id: 'balloons-4', x: 2.6, z: -2.7 }],
+  islands: [{ x: -32, z: -6, size: 1.2, lighthouse: true }, { x: 34, z: -18, size: .9 }, { x: 30, z: 26, size: 1.1 }, { x: -34, z: 20, size: .8 }, { x: 6, z: 40, size: 1, lighthouse: true }],
   distantDolphins: [{ x: 14, z: -16, heading: -2, delay: 1 }, { x: 16, z: -14.5, heading: -2, delay: 1.5 }, { x: -17, z: 12, heading: .8, delay: 3.2 }],
 });
 const L = PARTY_LAYOUT;
@@ -72,12 +91,15 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
   const sea = createNightSea({ ...base, scene: seaGroup });
   const distant = createDistantDolphins({ ...base, scene: seaGroup, sea, splash: sea.splash }, L.distantDolphins);
   const party = createPartyShip({ ...base, sparkles: sea.sparkles });
+  createShipDetails(base, party.ship);
+  createDistantIslands(base, seaGroup, { spots: L.islands });
   const people = { ...base, scene: party.deck, sparkles: sea.sparkles };
   const couple = createDancingCouple(people, party.deck, L.couple);
   const hero = createRailMermaid(people, party.deck, { ...L.hero, couple: L.couple });
   const notes = createVoiceNotes(base); // world space: the harp hands it world positions
   const harpist = createHarpist(people, { ...L.harpist, notes });
   const visitors = L.visitors.map(v => createVisitor(people, v));
+  const decor = createPartyDecor(people, { poles: [], tables: L.tables, balloons: L.balloons });
 
   // The calm sea: a tap splashes small waves against the hull.
   const waterHit = new THREE.Mesh(new THREE.CircleGeometry(18, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
@@ -94,7 +116,7 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
       }
     },
   };
-  const figures = [hero, couple, harpist, ...visitors];
+  const figures = [hero, couple, harpist, ...visitors, ...decor.balloons];
   let time = 0, nextFirework = 3;
 
   return template.complete({
