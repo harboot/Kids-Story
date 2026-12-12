@@ -70,7 +70,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const cottage = FARM_LAYOUT.cottage;
   const farm = { plan: FARM_INTRO, ground: (x, z) => (Math.abs(x - cottage.x) < 2.4 && Math.abs(z - cottage.z) < 2 ? 3.4 : 0), reach: 30 }; // the yard and the cottage roof
   const hut = STRAW_LAYOUT.house, cart = STRAW_LAYOUT.cart;
-  const straw = { plan: STRAW_INTRO, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 2.2 ? hut.height + hut.roofHeight : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
+  const straw = { plan: STRAW_INTRO, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 3.2 ? hut.height + hut.roofHeight + .4 : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
   for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);

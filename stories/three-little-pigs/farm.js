@@ -282,13 +282,23 @@ export function createWoodCottage({ THREE, scene, kit }, { x, z, yaw = 0, width 
   const triangle = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, rise * width / 2 / half)]);
   const gable = new THREE.ExtrudeGeometry(triangle, { depth: .18, bevelEnabled: false }).translate(0, 0, -.09);
   for (const s of [-1, 1]) mesh(gable, logs[1], 0, height, s * depth / 2, 1, 1, 1, root);
-  const shingleRows = 5;
-  for (const s of [-1, 1]) for (let k = 0; k < shingleRows; k++) {
-    const along = (k + .5) / shingleRows * slope;
-    const piece = mesh(kit.box, roofWood[k % 2], s * (half - Math.cos(angle) * along), height + .1 + Math.sin(angle) * along, 0, slope / shingleRows + .08, .1, depth + .5, root);
-    piece.rotation.z = s * angle;
+  // The roof: two solid boards that rest on the gables and walls, with neat rows
+  // of overlapping shingles lying flat on them, and a ridge beam on top.
+  const thick = .1, roofBase = height - rise * .3 / half; // so the roof's underside rests on the gable edge
+  const shingleRows = 6, rowLength = slope / shingleRows;
+  for (const s of [-1, 1]) {
+    const nx = s * Math.sin(angle), ny = Math.cos(angle); // outward normal of this side
+    const at = (f, out) => [s * half * (1 - f) + nx * out, roofBase + rise * f + ny * out]; // f: 0 eave .. 1 ridge
+    const [bx, by] = at(.5, thick / 2);
+    mesh(kit.box, dark, bx, by, 0, slope + .04, thick, depth + .5, root).rotation.z = -s * angle;
+    for (let k = 0; k < shingleRows; k++) {
+      const f = (k + .5) / shingleRows, [px, py] = at(f, thick + .03 + (shingleRows - k) * .004);
+      const row = mesh(kit.box, roofWood[k % 2], px, py, 0, rowLength * 1.12, .06, depth + .56, root);
+      row.rotation.z = -s * angle;
+    }
   }
-  mesh(kit.box, dark, 0, height + rise + .14, 0, .2, .14, depth + .55, root); // ridge beam
+  const ridgeY = roofBase + rise + thick / Math.cos(angle) + .04;
+  mesh(kit.box, dark, 0, ridgeY, 0, .26, .16, depth + .62, root); // ridge beam
   // Door, windows with shutters, a flower box.
   mesh(kit.box, dark, 0, .55, depth / 2 + .11, .75, 1.1, .05, root);
   mesh(kit.round, matte(0xe8b84a), .25, .55, depth / 2 + .15, .05, .05, .05, root);
@@ -308,13 +318,13 @@ export function createWoodCottage({ THREE, scene, kit }, { x, z, yaw = 0, width 
     mesh(kit.box, glass, s * (width / 2 + .13), 1.1, 0, .03, .43, .5, root);
   }
   // Stone chimney through the back roof.
-  const chimney = addGroup(THREE, root, 'Chimney', width * .25, height + rise * .45, -depth * .2);
+  const chimney = addGroup(THREE, root, 'Chimney', width * .25, height + .25, -depth * .2); // rises up through the back of the roof
   const stone = [matte(0x9aa0a8), matte(0x868c96)];
   for (let k = 0; k < 4; k++) mesh(kit.box, stone[k % 2], 0, .15 + k * .26, 0, .5, .26, .5, chimney);
   batchStaticMeshes(THREE, root);
   const hit = createHitBox(THREE, root, { radius: 2, y: 1.3, name: 'cottage hit area' });
   root.updateWorldMatrix(true, true);
-  const top = root.localToWorld(new THREE.Vector3(-.3, height + rise + .21, 0));
+  const top = root.localToWorld(new THREE.Vector3(0, ridgeY + .08, 0)); // the top of the ridge beam, where the birds perch
   return { root, hit, chimney, ridge: { x: top.x, y: top.y, z: top.z, yaw } };
 }
 
@@ -337,6 +347,7 @@ export function createRoofBirds({ THREE, scene, kit, sound = () => {}, reducedMo
     mesh(new THREE.ConeGeometry(.04, .1, 4).rotateX(Math.PI / 2), beak, 0, .41, .28, 1, 1, 1, holder);
     for (const s of [-1, 1]) mesh(kit.round, eye, s * .07, .45, .22, .025, .025, .025, holder);
     mesh(kit.box, body, 0, .26, -.28, .1, .04, .2, holder).rotation.x = .4;
+    for (const s of [-1, 1]) mesh(kit.box, beak, s * .06, .03, .02, .03, .07, .08, holder); // little feet on the ridge
     const wings = [-1, 1].map(s => {
       const pivot = addGroup(THREE, holder, 'Roof bird wing', s * .17, .27, 0);
       mesh(kit.round, body, s * .05, 0, 0, .06, .12, .2, pivot);

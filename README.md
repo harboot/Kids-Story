@@ -126,13 +126,17 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   windmill far away. Vegetable patch, flowers, butterflies, many clouds, trees and
   mountains all round.
 - Scene 2 "The Straw House" (`straw-scene.js`, props in `meadow.js`): a yellow
-  meadow by the country road. Tap Pip (dances while he plays his flute, then waves),
-  his round straw house (the roof wobbles and straw floats off, then the house
-  sways; solid, no fading walls, as nobody goes inside), the farmer (wipes his brow,
-  then waves), the straw cart (rolls with straw bouncing, then tips its load), the
-  cow (big yawn and a moo, then a tail swish), the sparrows (fly up onto the straw
-  roof, then hop and peck) and the wheat field (a wave rolls across). Hay bales,
-  an apple tree, flowers, butterflies, clouds, hills and mountains (from scene 1).
+  meadow by the country road, with a footpath to Pip's door and a little stream with
+  a footbridge at the back. Tap Pip (dances while he plays his flute, then waves),
+  his big round straw house (bundled walls, plank door, round windows, three-tier
+  thatch; the roof wobbles and straw floats off, then the house sways; solid, no
+  fading walls, as nobody goes inside), the straw cart (rolls with straw bouncing,
+  then tips its load), the cow (big yawn and a moo, then a tail swish), the ducks
+  round a puddle (waddle round in a line, then splash), two rabbits (hop, then sit up
+  and sniff), the sparrows (fly onto the straw roof, then hop and peck) and the
+  wheat field (a wave rolls across). No people. Instanced grass tufts and rocks,
+  muddy puddles, hay bales, an apple tree, flowers, butterflies, clouds, hills and
+  mountains (from scene 1).
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
