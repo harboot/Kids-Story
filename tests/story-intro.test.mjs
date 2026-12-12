@@ -28,6 +28,7 @@ import { DINNER_INTRO } from '../stories/three-little-pigs/dinner-scene.js';
 import { WORKSHOP_INTRO, WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
 import { ALIVE_INTRO } from '../stories/pinocchio/alive-scene.js';
 import { SQUARE_INTRO, SQUARE_LAYOUT } from '../stories/pinocchio/square-scene.js';
+import { SHOW_INTRO, SHOW_LAYOUT } from '../stories/pinocchio/show-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -95,7 +96,10 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const alive = { ...workshop, plan: ALIVE_INTRO }; // the same workshop at night
   const school = SQUARE_LAYOUT.school;
   const square = { plan: SQUARE_INTRO, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square]) for (const scale of [1, 1.45]) {
+  const stage = SHOW_LAYOUT.stage, wagon = SHOW_LAYOUT.caravan, well = SHOW_LAYOUT.fountain;
+  const show = { plan: SHOW_INTRO, reach: 30, ground: (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 2 // the theatre and its canopy
+    : Math.abs(x - wagon.x) < 3 && Math.abs(z - wagon.z) < 1.8 ? 3.6 : Math.hypot(x - well.x, z - well.z) < 2 ? 3 : Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0) }; // no fountain in the middle at noon
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);

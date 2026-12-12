@@ -230,12 +230,14 @@ tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
 bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
 turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
-(`&scene=workshop`, `&scene=alive` or `&scene=square`). Scene 2 reuses the workshop at night
+(`&scene=workshop`, `&scene=alive`, `&scene=square` or `&scene=show`). Scene 2 reuses the workshop at night
 (`buildWorkshopSet(ctx, { night: true })`): Stella flies in as a falling star and
 brings Pinocchio to life; Chirp sits on the bench, Geppetto wakes in his nightcap.
 Scene 3 is the busy village square on a sunny morning (`square-scene.js`, `village.js`,
 `folk.js`): Geppetto (his coat now hangs at the second-hand stall) waves Pinocchio
-off to school among people and animal villagers; full 360° turn.
+off to school among people and animal villagers; full 360° turn. Scene 4 reuses the
+square at noon (`buildSquareSet`) with Bruno's puppet theatre (`stage.js`): Pinocchio
+dances with the stage puppets and Bruno gives him five gold coins.
 
 ## Development
 

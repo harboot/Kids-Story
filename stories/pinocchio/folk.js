@@ -27,36 +27,107 @@ const PEOPLE = Object.freeze({
   teacher: { name: 'Teacher', height: 1.78, preset: 'female', headSize: 1.2, skin: '#e8b48c', hair: { style: 'bun', color: '#6a4a3a' },
     top: { style: 'long_sleeve_shirt', color: '#e8e0d0' }, bottom: { style: 'trousers', color: '#5a6a9a' }, skirt: 0x5a6a9a, shoes: '#4a3424' },
   boy: { name: 'Schoolboy', height: 1.42, preset: 'normal', headSize: 1.3, skin: '#c8885a', hair: { style: 'short', color: '#2a1e18' },
-    top: { style: 't_shirt', color: '#f2c23a' }, bottom: { style: 'shorts', color: '#4a6aa0' }, shoes: '#6a4a2a', cap: 0x3a7ac0, satchel: 0x8a5a34 },
+    top: { style: 't_shirt', color: '#f2c23a' }, bottom: { style: 'shorts', color: '#4a6aa0' }, shoes: '#6a4a2a', hat: { type: 'cap', color: 0x3a7ac0 }, satchel: 0x8a5a34 },
   girl: { name: 'Schoolgirl', height: 1.42, preset: 'female', headSize: 1.3, skin: '#f0c8a8', hair: { style: 'ponytail', color: '#b85a2a' },
     top: { style: 't_shirt', color: '#f08aa0' }, bottom: { style: 'shorts', color: '#f08aa0' }, skirt: 0xd05a7a, shoes: '#8a3a4a', satchel: 0x5fae4a },
   grandpa: { name: 'Old fisherman', height: 1.8, preset: 'slim', headSize: 1.2, skin: '#d8a07a', hair: { style: 'short', color: '#d8d8d0' }, beard: true,
-    top: { style: 'long_sleeve_shirt', color: '#3a5a8a' }, bottom: { style: 'trousers', color: '#6a5a4a' }, shoes: '#3a2a20', cap: 0xc84a3a },
+    top: { style: 'long_sleeve_shirt', color: '#3a5a8a' }, bottom: { style: 'trousers', color: '#6a5a4a' }, shoes: '#3a2a20', hat: { type: 'cap', color: 0xc84a3a } },
+  // The audience at Bruno's puppet show (scene 4): more people, and animals on the same body.
+  lady: { name: 'Lady in a sun hat', height: 1.76, preset: 'female', headSize: 1.2, skin: '#f0c0a0', hair: { style: 'long', color: '#6a3a24' },
+    top: { style: 'long_sleeve_shirt', color: '#8ac8f0' }, bottom: { style: 'trousers', color: '#5a8ac0' }, skirt: 0x5a8ac0, shoes: '#6a3a2a', hat: { type: 'sun', color: 0xf6e0a0, band: 0xe8404a } },
+  farmer: { name: 'Farmer', height: 1.86, preset: 'normal', headSize: 1.2, skin: '#c8885a', hair: { style: 'short', color: '#3a2418' },
+    top: { style: 'long_sleeve_shirt', color: '#e8e0d0' }, bottom: { style: 'trousers', color: '#7a5a3a' }, shoes: '#3a2a20', hat: { type: 'sun', color: 0xe8c870, band: 0x8a5a34 } },
+  dog: { name: 'Dog in a bowler hat', height: 1.8, preset: 'normal', headSize: 1, animal: 'dog', fur: 0xc89a6a, skin: '#c89a6a', hair: { style: 'bald', color: '#000000' },
+    top: { style: 'long_sleeve_shirt', color: '#4f8a5a' }, bottom: { style: 'trousers', color: '#5a5a6a' }, shoes: '#2a2a2a', hat: { type: 'bowler', color: 0x2a2a2a } },
+  badger: { name: 'Grandma badger', height: 1.7, preset: 'female', headSize: 1, animal: 'badger', fur: 0x8a8a8a, skin: '#8a8a8a', hair: { style: 'bald', color: '#000000' },
+    top: { style: 'long_sleeve_shirt', color: '#a85a8a' }, bottom: { style: 'trousers', color: '#7a3a6a' }, skirt: 0x7a3a6a, shoes: '#3a2a2a', hat: { type: 'bonnet', color: 0xf6ecd8 } },
+  hen: { name: 'Mother hen', height: 1.66, preset: 'female', headSize: 1, animal: 'hen', fur: 0xf6f0e6, skin: '#f6f0e6', hair: { style: 'bald', color: '#000000' },
+    top: { style: 'long_sleeve_shirt', color: '#f2c23a' }, bottom: { style: 'trousers', color: '#e89a3a' }, skirt: 0xe89a3a, shoes: '#e89a3a', hat: { type: 'bonnet', color: 0x8ac8f0 } },
 });
+
+/** Animal heads for villagers on the humanoid body (dog, badger, hen). Returns the hat height. */
+function animalHead(THREE, head, kind, fur, r) {
+  const white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1e1e);
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), fur, [0, 0, 0], [.95, 1, 1]);
+  const eyes = (y, z, x = .38) => { for (const s of [-1, 1]) { part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), white, [s * r * x, y, z], [1, 1.1, .5]); part(THREE, head, new THREE.IcosahedronGeometry(r * .08, 1), black, [s * r * x, y - r * .02, z + r * .07]); } };
+  if (kind === 'dog') {
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .55, 1), lambert(THREE, 0xe8c8a0), [0, -r * .3, r * .75], [.9, .7, 1]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), black, [0, -r * .15, r * 1.28], [1.3, .9, 1]);
+    for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(r * .35, 1), lambert(THREE, 0x8a5a34), [s * r * .95, -r * .25, 0], [.45, 1.3, .8], [0, 0, s * .2]); // floppy ears
+    part(THREE, head, new THREE.TorusGeometry(r * .18, r * .03, 4, 10, Math.PI), black, [0, -r * .55, r * 1.05], [1, 1, 1], [-.3, 0, Math.PI]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .14, 1), lambert(THREE, 0xe86a7a), [0, -r * .72, r * 1], [1, .5, .6]); // a happy tongue
+    eyes(r * .22, r * .82);
+    return r * .85;
+  }
+  if (kind === 'badger') {
+    part(THREE, head, new THREE.ConeGeometry(r * .45, r * .9, 8).rotateX(Math.PI / 2), white, [0, -r * .2, r * .85]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .12, 1), black, [0, -r * .2, r * 1.3]);
+    part(THREE, head, new THREE.BoxGeometry(r * .4, r * .25, r * 2), white, [0, r * .88, 0], [1, 1, 1], [0, 0, 0]); // the white stripe
+    for (const s of [-1, 1]) {
+      part(THREE, head, new THREE.IcosahedronGeometry(r * .3, 1), lambert(THREE, 0x2a2a2a), [s * r * .42, r * .2, r * .72], [1, 1.4, .4], [0, 0, s * .3]); // eye stripes
+      part(THREE, head, new THREE.IcosahedronGeometry(r * .22, 1), fur, [s * r * .7, r * .7, -r * .1], [1, 1, .5]);
+    }
+    eyes(r * .22, r * .84, .42);
+    part(THREE, head, new THREE.TorusGeometry(r * .15, r * .03, 4, 10, Math.PI), black, [0, -r * .45, r * 1], [1, 1, 1], [-.3, 0, Math.PI]);
+    return r * .95;
+  }
+  // hen
+  part(THREE, head, new THREE.ConeGeometry(r * .22, r * .6, 6).rotateX(Math.PI / 2), lambert(THREE, 0xf0a030), [0, -r * .1, r * 1.15], [1, .8, 1]);
+  part(THREE, head, new THREE.IcosahedronGeometry(r * .18, 1), lambert(THREE, 0xe8403a), [0, -r * .5, r * .9], [.7, 1.3, .6]); // wattle
+  for (let k = 0; k < 3; k++) part(THREE, head, new THREE.IcosahedronGeometry(r * .2, 1), lambert(THREE, 0xe8403a), [0, r * (1 + (k === 1 ? .12 : 0)), r * (.35 - k * .3)], [.5, 1, 1]); // comb
+  eyes(r * .2, r * .8, .45);
+  return r * .9;
+}
+
+/** A hat on a head group at height y: cap, sun (wide brim), bowler or bonnet. */
+function addHat(THREE, head, { type, color, band = 0x8a5a34 }, y, k) {
+  const hat = new THREE.Group();
+  hat.name = 'Hat';
+  hat.position.set(0, y, 0);
+  head.add(hat);
+  const m = lambert(THREE, color, { side: THREE.DoubleSide }), b = lambert(THREE, band);
+  if (type === 'cap') {
+    part(THREE, hat, new THREE.IcosahedronGeometry(.12 * k, 1), m, [0, 0, 0], [1.05, .45, 1.05]);
+    part(THREE, hat, new THREE.BoxGeometry(.16 * k, .015 * k, .1 * k), m, [0, -.02 * k, .1 * k]);
+  } else if (type === 'sun') {
+    part(THREE, hat, new THREE.CylinderGeometry(.26 * k, .26 * k, .015 * k, 14), m, [0, -.02 * k, 0]);
+    part(THREE, hat, new THREE.CylinderGeometry(.1 * k, .12 * k, .1 * k, 10), m, [0, .03 * k, 0]);
+    part(THREE, hat, new THREE.CylinderGeometry(.123 * k, .123 * k, .03 * k, 10), b, [0, 0, 0]);
+  } else if (type === 'bowler') {
+    part(THREE, hat, new THREE.IcosahedronGeometry(.12 * k, 1), m, [0, .04 * k, 0], [1, .8, 1]);
+    part(THREE, hat, new THREE.CylinderGeometry(.17 * k, .17 * k, .015 * k, 12), m, [0, -.02 * k, 0]);
+  } else { // bonnet with a bow
+    part(THREE, hat, new THREE.IcosahedronGeometry(.14 * k, 1), m, [0, 0, -.03 * k], [1.1, .8, 1.1]);
+    part(THREE, hat, new THREE.TorusGeometry(.13 * k, .03 * k, 4, 12, Math.PI), m, [0, -.02 * k, .06 * k], [1, 1, 1], [-.3, 0, 0]);
+    for (const s of [-1, 1]) part(THREE, hat, new THREE.ConeGeometry(.04 * k, .08 * k, 4).rotateZ(s * Math.PI / 2), lambert(THREE, 0xe8404a), [s * .04 * k, -.12 * k, .1 * k]);
+  }
+  return hat;
+}
 
 /**
  * A villager (person). Tap: a wave, then (second tap) their own thing: the teacher
  * rings her hand bell, the children hop and spin, the fisherman lifts his cap.
  * Idle: never still (children skip on the spot, grown-ups sway and look round).
  */
-export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }, kind, { id = kind, x, z, yaw = 0 }) {
+export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }, kind, { id = kind, x, z, yaw = 0, audience = false }) {
   const look = PEOPLE[kind];
+  const furMaterial = look.animal ? lambert(THREE, look.fur) : null;
   const character = createHumanoidCharacter({
     version: 1, id,
     body: { preset: look.preset, height: look.height, headSize: look.headSize },
     face: { preset: 'round', expression: 'smile', eyeSize: 1.2, ...(look.beard ? { facialHair: 'beard', facialHairColor: '#d8d8d0' } : {}) },
     skin: { color: look.skin }, hair: look.hair,
     clothing: { top: look.top, bottom: look.bottom, footwear: { style: 'shoes', color: look.shoes } },
-  });
+  }, look.animal ? { hooks: { parts: { head() {}, hair() {} }, material: role => (role === 'skin' || role === 'warm' ? furMaterial : undefined) } } : undefined);
   const root = addGroup(THREE, scene, look.name, x, 0, z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, k = H / 1.82 * look.headSize;
   const head = character.joints.get('head'), hips = character.joints.get('hips'), chest = character.joints.get('chest');
   if (look.skirt) part(THREE, hips, new THREE.CylinderGeometry(H * .1, H * .2, H * .26, 10, 1, true).translate(0, -H * .1, 0), lambert(THREE, look.skirt, { side: THREE.DoubleSide }));
-  if (look.cap) {
-    part(THREE, head, new THREE.IcosahedronGeometry(.12 * k, 1), lambert(THREE, look.cap), [0, .22 * k, 0], [1.05, .45, 1.05]);
-    part(THREE, head, new THREE.BoxGeometry(.16 * k, .015 * k, .1 * k), lambert(THREE, look.cap), [0, .2 * k, .1 * k]);
-  }
+  let hatY = .21 * k, hatHead = head;
+  if (look.animal) { const r = H * .12; hatHead = addGroup(THREE, head, `${look.animal} head`, 0, r * .7, r * .1); hatY = animalHead(THREE, hatHead, look.animal, lambert(THREE, look.fur), r); }
+  const hat = look.hat ? addHat(THREE, hatHead, look.hat, hatY, look.animal ? H * .12 / .13 : k) : null;
+  if (look.animal) for (const side of ['left', 'right']) part(THREE, character.joints.get(`${side}Wrist`), new THREE.IcosahedronGeometry(H * .03, 1), lambert(THREE, look.fur), [0, -H * .03, 0]);
   if (look.satchel) {
     part(THREE, chest, new THREE.BoxGeometry(H * .16, H * .13, H * .06), lambert(THREE, look.satchel), [0, -H * .02, -H * .1]);
     part(THREE, chest, new THREE.BoxGeometry(H * .02, H * .3, H * .1), lambert(THREE, look.satchel), [0, 0, 0], [1, 1, 1], [0, 0, .6]);
@@ -69,15 +140,20 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
     part(THREE, bell, new THREE.ConeGeometry(.07, .1, 10, 1, true), lambert(THREE, 0xd8a840, { side: THREE.DoubleSide }), [0, -.06, 0]);
   }
   const hit = createHitBox(THREE, root, { radius: H * .35, y: H * .55, name: `${id} hit area` });
-  let clock = x * 1.3 + z, w = { wave: 0, special: 0 }, want = { ...w }, spin = 0;
+  let clock = x * 1.3 + z, w = { wave: 0, special: 0, clap: 0, toss: 0 }, want = { ...w }, spin = 0, clapClock = 0, hatSpin = 0;
   const child = kind === 'boy' || kind === 'girl';
+  // In the audience (scene 4): a tap claps along, or throws the hat up and catches it.
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
-    apply(t, v) { want = { wave: v ? 0 : hold(t, 0, .8), special: v ? hold(t, 0, .85) : 0 }; },
-    rest() { want = { wave: 0, special: 0 }; } });
+    apply(t, v) {
+      want = { wave: 0, special: 0, clap: 0, toss: 0 };
+      if (audience) { if (v === 0) want.clap = hold(t, 0, .85); else want.toss = hold(t, 0, .85); }
+      else if (v === 0) want.wave = hold(t, 0, .8); else want.special = hold(t, 0, .85);
+    },
+    rest() { want = { wave: 0, special: 0, clap: 0, toss: 0 }; } });
   const sounds = { teacher: 'handBell', boy: 'hooray', girl: 'hooray', grandpa: 'goodbye' };
   return {
     id, root, object: root, hit, character,
-    onTap() { const v = reaction.trigger(); sound(v ? sounds[kind] : 'hello'); },
+    onTap() { const v = reaction.trigger(); sound(audience ? (v ? 'hooray' : 'clap') : v ? sounds[kind] : 'hello'); },
     update(dt) {
       reaction.update(dt);
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt);
@@ -104,8 +180,25 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
         turn('leftShoulder', -2.6 * w.special, 0, .3 * w.special); turn('rightShoulder', -2.6 * w.special, 0, -.3 * w.special);
       }
       if (kind === 'grandpa') { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
+      // The audience: a gentle sway to the music, clapping, the hat thrown up high.
+      if (audience) {
+        clapClock += dt * 7;
+        const clap = Math.abs(Math.sin(clapClock)) * w.clap;
+        for (const [side, sign] of [['left', 1], ['right', -1]]) {
+          turn(`${side}Shoulder`, -1.25 * w.clap - 2.5 * w.toss, 0, sign * (.35 * w.clap * clap - .3 * w.clap + .2 * w.toss));
+          turn(`${side}Elbow`, -1.2 * w.clap - .3 * w.toss);
+        }
+        turn('spine', Math.sin(clock * 2) * .03 * calm);
+        if (hat) {
+          const up = w.toss; // up while the toss lasts, then back on the head
+          hatSpin += dt * 6 * up * calm;
+          if (up < .02) hatSpin += Math.max(-dt * 3, Math.min(dt * 3, (Math.round(hatSpin / TAU) * TAU - hatSpin) * Math.min(1, dt * 3)));
+          hat.position.y = hatY + up * .9 * calm;
+          hat.rotation.y = hatSpin;
+        }
+      }
     },
-    reset() { reaction.reset(); spin = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { reaction.reset(); spin = hatSpin = 0; if (hat) hat.position.y = hatY; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
 }
 
