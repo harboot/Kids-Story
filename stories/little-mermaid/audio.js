@@ -76,6 +76,8 @@ export const SOUNDS = Object.freeze({
   voice: bell([84, 88, 91, 88, 96], .045, { step: .24, duration: .55, wave: 'sine' }),
   puffer: [tone(60, 76, .55, .045), noise(70, 58, .7, .035, 1.6, 1.2, .02)],
   whirlpool: [noise(60, 72, 1.2, .04, 0, 1, .1), tone(67, 79, .8, .025, .2)],
+  pelican: [...[0, .45, .9].map(t => noise(70, 60, .25, .04, t, 1.8, .02)), tone(62, 58, .2, .03, 1.3)],
+  pelicanGulp: [tone(55, 50, .25, .045), tone(52, 57, .2, .04, .5), note(76, .3, .025, .9, { wave: 'sine' })],
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 
