@@ -38,5 +38,10 @@ export const metadata = Object.freeze({
       title: "The Sea Witch's Cave",
       text: "The Little Mermaid visited the old sea witch in her glowing cave. 'I will give you legs,' said the witch, 'but you must give me your lovely voice.' The Little Mermaid said yes.",
     }),
+    Object.freeze({
+      id: 'garden',
+      title: 'Dancing at the Palace',
+      text: 'She woke on the palace steps with two legs. The prince found her and took her inside. She could not speak, but when she danced, everyone smiled.',
+    }),
   ]),
 });
