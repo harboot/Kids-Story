@@ -34,6 +34,16 @@ export const SOUNDS = Object.freeze({
   cowSwish: [noise(74, 68, .3, .03, 0, 1.6, .05), noise(74, 68, .3, .03, .5, 1.6, .05)],
   sparrowsFly: [...[0, .1, .2, .3].map(t => noise(80, 72, .08, .03, t, 2, .01)), ...[0, .2, .4].map((t, k) => tone(91 + k, 98 + k, .07, .025, t + .6))],
   sparrowPeck: [0, .35, .7].map((t, k) => tone(93 + k * 2, 88 + k * 2, .06, .03, t)),
+  fiddle: bell([74, 78, 81, 78, 74, 76, 78, 81, 86], .03, { step: .24, duration: .3, wave: 'triangle' }),
+  sticksCreak: [tone(50, 53, .4, .03), tone(53, 49, .4, .03, .5), noise(70, 74, .4, .02, .2, 1.4, .1)],
+  sticksWobble: [...[0, .2, .4, .6].map(t => noise(76, 70, .08, .03, t, 2, .01))],
+  sticksHop: [...[0, .15, .3, .45, .6, .75].map((t, k) => tone(72 + k * 2, 76 + k * 2, .06, .03, t)), noise(66, 60, .3, .035, 1.4, 1.5, .03)],
+  squirrels: [...[0, .12, .24, .36, .48].map(t => noise(82, 78, .05, .025, t, 2, .01)), tone(88, 94, .1, .025, .7)],
+  squirrelChatter: [0, .1, .2, .3, .4, .5].map((t, k) => tone(90 + (k % 2) * 3, 86, .05, .025, t)),
+  mushroomBoing: [tone(60, 72, .2, .04), tone(72, 64, .25, .03, .25), ...bell([84, 88, 91], .025, { step: .12, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  leaves: [noise(72, 78, 1.6, .025, 0, 1.2, .5)],
+  deer: [tone(76, 72, .2, .03), tone(72, 76, .2, .025, .4)],
+  deerHop: [0, .5, 1].map((t, k) => noise(62, 58, .1, .03, t, 2, .02)),
   wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 

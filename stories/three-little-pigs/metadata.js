@@ -14,5 +14,10 @@ export const metadata = Object.freeze({
       title: 'The Straw House',
       text: 'The first little pig found a cart full of golden straw by the meadow. He built a straw house in no time at all, while the ducks and rabbits watched, then sat down to play his flute.',
     }),
+    Object.freeze({
+      id: 'sticks',
+      title: 'The Stick House',
+      text: 'The second little pig gathered sticks at the edge of the woods. He built a stick house with a round little door, then danced and played his fiddle.',
+    }),
   ]),
 });
