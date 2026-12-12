@@ -5,6 +5,7 @@ import { metadata } from './metadata.js';
 import { createPalace } from './palace.js';
 import { GARDEN, createPartyDecor, createVisitor, createDancer, createDoves, createFlowerBed, createFountain, createGarden, createGardenPrince, createHarpist } from './garden.js';
 import { createVoiceNotes } from './cave.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'garden');
@@ -13,7 +14,7 @@ const SCENE = metadata.scenes.find(scene => scene.id === 'garden');
 // times its first size) stands far back (−Z), its marble steps coming down to the
 // lawn; she dances in the garden with visitors all around.
 export const GARDEN_LAYOUT = Object.freeze({
-  palace: { x: 0, y: 3.4, z: -52, yaw: 0, scale: 3.5 }, // far back, so the whole palace shows above the garden
+  palace: { x: 0, y: 3.4, z: -52, yaw: 0, scale: 3.5, prince: false }, // far back, so the whole palace shows above the garden
   hero: { x: .2, z: -2.4, yaw: .15 },
   prince: { x: -1.7, z: -1.3, yaw: 1.15 },
   fountain: { x: 4.7, z: -2.6, scale: 1.6 },
@@ -91,6 +92,32 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   const garden = createGarden(base);
   const context = { ...base, sea: garden, sparkles: garden.sparkles };
   const palace = createPalace(context, L.palace);
+  // A tap on the palace: its windows light up and festive fireworks burst over it, one after another.
+  const fireworks = createSparkles(THREE, scene, { count: 260, name: 'Palace fireworks', fog: false });
+  const tints = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
+  const queue = [];
+  let shot = 0;
+  const lightUp = palace.palace.onTap;
+  palace.palace.onTap = () => {
+    lightUp();
+    const count = reducedMotion() ? 3 : 7;
+    for (let k = 0; k < count; k++) {
+      const side = k % 2 ? 1 : -1;
+      queue.push({ wait: k * .38, x: L.palace.x + side * (2 + (k * 3.7) % 9), y: 24 + (k * 2.3) % 6, z: L.palace.z + 4 - (k % 3) * 2, tint: tints[shot++ % tints.length] });
+    }
+  };
+  function updateFireworks(dt) {
+    for (let i = queue.length - 1; i >= 0; i--) {
+      const f = queue[i];
+      f.wait -= dt;
+      if (f.wait > 0) continue;
+      fireworks.emit(f, { amount: 30, sphere: 6, size: .6, life: 1.8, tint: f.tint });
+      fireworks.emit(f, { amount: 10, sphere: 2.6, size: .4, life: 1.3, tint: 0xffffff });
+      sound('firework');
+      queue.splice(i, 1);
+    }
+    fireworks.update(dt);
+  }
   const notes = createVoiceNotes(context);
   const hero = createDancer(context, L.hero);
   const prince = createGardenPrince(context, L.prince);
@@ -108,9 +135,10 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
     update(dt) {
       garden.update(dt);
       palace.update(dt);
+      updateFireworks(dt);
       notes.update(dt);
       for (const thing of things) thing.update(dt);
     },
-    reset() { garden.reset(); palace.reset(); notes.reset(); for (const thing of things) thing.reset(); },
+    reset() { queue.length = 0; fireworks.clear(); garden.reset(); palace.reset(); notes.reset(); for (const thing of things) thing.reset(); },
   });
 }
