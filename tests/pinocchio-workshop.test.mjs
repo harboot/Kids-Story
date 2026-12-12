@@ -71,3 +71,24 @@ test('scene 1 tap targets are large enough to tap', () => {
     assert.ok(Math.max(size.x, size.y, size.z) >= 1.4, `${target.id} is ${Math.max(size.x, size.y, size.z).toFixed(2)}`);
   }
 });
+
+test('scene 1 is close to the workshop and only turns round its open front, never behind a wall', async () => {
+  const { createSceneOrbit } = await import('../core/scene-orbit.js');
+  const scene = new THREE.Scene();
+  const story = createWorkshopScene({ THREE, scene });
+  const { turnLimit } = story.config;
+  assert.ok(turnLimit > 0 && turnLimit < Math.PI / 2, 'a limited turn, not 360°');
+  const [px, , pz] = story.position, [tx, , tz] = story.target;
+  assert.ok(Math.hypot(px - tx, pz - tz) < 8, 'closer than the usual 10.5');
+  const room = WORKSHOP_LAYOUT.room, front = room.z + room.depth / 2;
+  for (const scale of [1, 1.45]) for (const drag of [-4000, 4000]) for (const tiltDrag of [-500, 500]) {
+    const orbit = createSceneOrbit({ position: story.position, target: story.target, turnLimit });
+    orbit.setDistanceScale(scale);
+    for (let i = 0; i < 30; i++) { orbit.drag(drag / 30, 800, tiltDrag / 30, 600); orbit.update(1 / 60); }
+    orbit.release();
+    for (let i = 0; i < 120; i++) orbit.update(1 / 60);
+    const [x, y, z] = orbit.pose().position;
+    assert.ok(Math.abs(orbit.angle) <= turnLimit + 1e-9);
+    assert.ok(z > front + 1, `the camera stays in front of the open wall (z ${z.toFixed(2)}, x ${x.toFixed(2)}, y ${y.toFixed(2)})`);
+  }
+});

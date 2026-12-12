@@ -307,3 +307,156 @@ export function createVillage({ THREE, scene, kit }, { center = [0, 0], inner = 
   batchStaticMeshes(THREE, group);
   return group;
 }
+
+/**
+ * More of Geppetto's craft round the room (decoration, batched): a paint table under
+ * the side window with pots, brushes and a geranium on the sill, a sawhorse with a
+ * plank, a barrel and a broom, a rag rug, framed pictures, a hanging lantern and
+ * herbs on the beam, spare puppet parts on the bench, toys on the floor, wall
+ * shelves with jars and a stack of planks.
+ */
+export function createWorkshopDetails({ THREE, scene, kit }, spots) {
+  const { mesh, matte } = kit;
+  const group = addGroup(THREE, scene, 'Workshop details');
+  const wood = matte(0x9a6a40), dark = matte(0x6e4a2c), pale = matte(0xe8c690), white = matte(0xf6ecd4), iron = matte(0x5a5a62);
+  const paints = [0xd0503a, 0x3a7ac0, 0xf2c23a, 0x5fae4a, 0xf08a3a].map(matte);
+  // Paint table under the side window: pots, a jar of brushes, a little painted bird drying.
+  const t = addGroup(THREE, group, 'Paint table', spots.paintTable.x, 0, spots.paintTable.z, -Math.PI / 2);
+  mesh(kit.box, wood, 0, .78, 0, 1.1, .08, .55, t);
+  for (const [lx, lz] of [[-.48, -.22], [.48, -.22], [-.48, .22], [.48, .22]]) mesh(kit.box, dark, lx, .38, lz, .06, .76, .06, t);
+  paints.forEach((p, k) => { mesh(new THREE.CylinderGeometry(.06, .06, .1, 8), white, -.4 + k * .16, .87, -.12, 1, 1, 1, t); mesh(new THREE.CylinderGeometry(.05, .05, .02, 8), p, -.4 + k * .16, .925, -.12, 1, 1, 1, t); });
+  mesh(new THREE.CylinderGeometry(.06, .05, .16, 8), matte(0x8ac0d0), .35, .9, .14, 1, 1, 1, t);
+  for (let k = 0; k < 4; k++) { const brush = mesh(kit.box, wood, .35 + (k - 1.5) * .025, 1.04, .14, .015, .22, .015, t); brush.rotation.z = (k - 1.5) * .15; mesh(kit.box, paints[k], .35 + (k - 1.5) * .04, 1.15, .14, .025, .04, .025, t); }
+  mesh(kit.round, paints[1], -.05, .9, .14, .08, .07, .1, t);
+  mesh(kit.box, matte(0xd8c8a8), -.2, .83, .15, .3, .01, .2, t); // a sketch of a puppet on paper
+  // A geranium in a terracotta pot on the side window sill.
+  const g = addGroup(THREE, group, 'Geranium', spots.geranium.x, spots.geranium.y, spots.geranium.z);
+  mesh(new THREE.CylinderGeometry(.12, .09, .18, 8), matte(0xc8643c), 0, .09, 0, 1, 1, 1, g);
+  mesh(kit.round, matte(0x4f8a3a), 0, .26, 0, .16, .12, .16, g);
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; mesh(kit.facet, matte(0xe8404a), Math.sin(a) * .1, .34, Math.cos(a) * .1, .05, .05, .05, g); }
+  // A sawhorse with a plank across it, and a stack of planks against the wall.
+  const s = addGroup(THREE, group, 'Sawhorse', spots.sawhorse.x, 0, spots.sawhorse.z, spots.sawhorse.yaw ?? 0);
+  mesh(kit.box, wood, 0, .55, 0, .9, .08, .1, s);
+  for (const sx of [-.35, .35]) for (const sz of [-1, 1]) { const leg = mesh(kit.box, dark, sx, .28, sz * .1, .05, .58, .05, s); leg.rotation.x = sz * .3; }
+  mesh(kit.box, pale, .05, .63, 0, 1.4, .05, .26, s).rotation.y = .15;
+  const planks = addGroup(THREE, group, 'Planks', spots.planks.x, 0, spots.planks.z);
+  for (let k = 0; k < 4; k++) { const p = mesh(kit.box, k % 2 ? pale : wood, k * .07, .9, 0, .04, 1.8, .25 - k * .02, planks); p.rotation.z = -.18 + k * .02; }
+  // A barrel and a broom in the corner.
+  const b = addGroup(THREE, group, 'Barrel', spots.barrel.x, 0, spots.barrel.z);
+  mesh(new THREE.CylinderGeometry(.3, .3, .7, 10), wood, 0, .35, 0, 1, 1, 1, b);
+  for (const y of [.12, .58]) mesh(new THREE.CylinderGeometry(.31, .31, .04, 10), iron, 0, y, 0, 1, 1, 1, b);
+  mesh(new THREE.CylinderGeometry(.3, .3, .02, 10), dark, 0, .71, 0, 1, 1, 1, b);
+  const broom = addGroup(THREE, group, 'Broom', spots.broom.x, 0, spots.broom.z);
+  broom.rotation.z = .15;
+  mesh(kit.box, wood, 0, .75, 0, .04, 1.5, .04, broom);
+  mesh(new THREE.ConeGeometry(.16, .35, 6), matte(0xd8b860), 0, .17, 0, 1, 1, .5, broom);
+  // A round rag rug.
+  mesh(new THREE.CylinderGeometry(1, 1, .02, 18), matte(0xc85a4a), spots.rug.x, .11, spots.rug.z, 1, 1, .7, group);
+  mesh(new THREE.CylinderGeometry(.7, .7, .022, 18), matte(0xf2c23a), spots.rug.x, .112, spots.rug.z, 1, 1, .7, group);
+  mesh(new THREE.CylinderGeometry(.38, .38, .024, 18), matte(0x3a7ac0), spots.rug.x, .114, spots.rug.z, 1, 1, .7, group);
+  // Framed pictures: a ship, the hills and a sun.
+  for (const pic of spots.pictures) {
+    const f = addGroup(THREE, group, 'Picture', pic.x, pic.y, pic.z, pic.yaw ?? 0);
+    mesh(kit.box, dark, 0, 0, 0, pic.w + .1, pic.h + .1, .04, f);
+    mesh(kit.box, matte(pic.sky), 0, 0, .025, pic.w, pic.h, .01, f);
+    mesh(kit.box, matte(0x6aae5a), 0, -pic.h * .3, .03, pic.w, pic.h * .35, .01, f);
+    mesh(kit.facet, paints[2], pic.w * .25, pic.h * .2, .035, .08, .08, .01, f);
+  }
+  // Two wall shelves with jars of nails and glue pots.
+  for (const sh of spots.shelves) {
+    const f = addGroup(THREE, group, 'Wall shelf', sh.x, sh.y, sh.z, sh.yaw ?? 0);
+    mesh(kit.box, wood, 0, 0, .12, 1, .05, .26, f);
+    for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(.06, .06, .16 + (k % 2) * .06, 8), k % 2 ? matte(0x8ac0d0) : paints[(k + 2) % 5], -.35 + k * .23, .1 + (k % 2) * .03, .12, 1, 1, 1, f);
+  }
+  // A hanging lantern and a bundle of dried herbs on the tie beam.
+  const l = addGroup(THREE, group, 'Lantern', spots.lantern.x, spots.lantern.y, spots.lantern.z);
+  mesh(kit.box, iron, 0, .3, 0, .02, .4, .02, l);
+  mesh(kit.box, iron, 0, .08, 0, .2, .04, .2, l);
+  mesh(kit.box, new THREE.MeshLambertMaterial({ color: 0xffd890, emissive: 0xffb050, emissiveIntensity: .8, flatShading: true }), 0, -.08, 0, .16, .26, .16, l);
+  mesh(new THREE.ConeGeometry(.15, .12, 4).rotateY(Math.PI / 4), iron, 0, .14, 0, 1, 1, 1, l);
+  for (let k = 0; k < 3; k++) { const h = addGroup(THREE, group, 'Herbs', spots.herbs.x + k * .25, spots.herbs.y, spots.herbs.z); mesh(kit.box, matte(0xb89a6a), 0, -.05, 0, .01, .1, .01, h); mesh(new THREE.ConeGeometry(.07, .3, 5), matte(k % 2 ? 0x8a9a5a : 0x6a8a4a), 0, -.25, 0, 1, 1, 1, h).rotation.x = Math.PI; }
+  // Spare puppet parts on the bench: a carved head and two little arms.
+  const parts = addGroup(THREE, group, 'Puppet parts', spots.parts.x, spots.parts.y, spots.parts.z);
+  mesh(kit.round, pale, 0, .11, 0, .11, .12, .11, parts);
+  mesh(kit.box, pale, 0, .1, .11, .02, .02, .06, parts);
+  for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(.025, .025, .28, 6).rotateZ(Math.PI / 2), pale, sx * .1 + .25, .03, .12 * sx, 1, 1, 1, parts);
+  // Toys on the floor: a ball and a little wooden train.
+  mesh(kit.round, paints[0], spots.toys.x, .22, spots.toys.z, .12, .12, .12, group);
+  for (let k = 0; k < 3; k++) {
+    const car = addGroup(THREE, group, 'Toy train', spots.toys.x + .3 + k * .26, 0, spots.toys.z + .25);
+    mesh(kit.box, paints[k + 1], 0, .2, 0, .22, .14, .14, car);
+    for (const wx of [-.07, .07]) for (const wz of [-.08, .08]) mesh(new THREE.CylinderGeometry(.04, .04, .02, 8).rotateX(Math.PI / 2), dark, wx, .14, wz, 1, 1, 1, car);
+    if (!k) mesh(kit.box, dark, .06, .32, 0, .05, .1, .05, car);
+  }
+  batchStaticMeshes(THREE, group);
+  return group;
+}
+
+/** Marionettes hanging from a rail on the wall (Geppetto's earlier work). Tap: they dance on their strings. */
+export function createMarionettes({ THREE, scene, kit, sound = () => {}, reducedMotion }, { x, y, z, yaw = 0 }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Marionettes', x, y, z, yaw);
+  mesh(kit.box, matte(0x6e4a2c), 0, 0, .1, 1.3, .06, .08, root);
+  const looks = [[0xd0503a, 0xf6ecd4], [0x3a7ac0, 0xf2c23a], [0x5fae4a, 0xf08a3a]];
+  const puppets = looks.map(([cloth, hat], k) => {
+    const pivot = addGroup(THREE, root, 'Marionette', -.42 + k * .42, 0, .14);
+    mesh(kit.box, matte(0xe8e0d0), 0, -.22, 0, .006, .44, .006, pivot);
+    const body = addGroup(THREE, pivot, 'Marionette body', 0, -.45, 0);
+    mesh(kit.round, matte(0xe8c48e), 0, 0, 0, .08, .08, .08, body);
+    mesh(new THREE.ConeGeometry(.07, .14, 6), matte(hat), 0, .1, 0, 1, 1, 1, body);
+    mesh(kit.box, matte(cloth), 0, -.17, 0, .14, .2, .08, body);
+    const limbs = [-1, 1].map(s => { const arm = addGroup(THREE, body, 'Marionette arm', s * .09, -.1, 0); mesh(kit.box, matte(cloth), 0, -.08, 0, .04, .16, .04, arm); return arm; });
+    const legs = [-1, 1].map(s => { const leg = addGroup(THREE, body, 'Marionette leg', s * .04, -.27, 0); mesh(kit.box, matte(0x6a4a3a), 0, -.1, 0, .045, .2, .045, leg); return leg; });
+    return { pivot, body, limbs, legs, phase: k * 1.1 };
+  });
+  const hit = createHitBox(THREE, root, { radius: .75, y: -.4, name: 'marionettes hit area' });
+  let w = 0, want = 0, clock = 0;
+  const reaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { want = hold(t, 0, .8, .2); }, rest() { want = 0; } });
+  return {
+    id: 'marionettes', object: root, hit,
+    onTap() { reaction.trigger(); sound('clack'); },
+    update(dt) {
+      reaction.update(dt);
+      w = ease(w, want * calmOf(reducedMotion), dt, 6);
+      clock += dt * 5;
+      for (const p of puppets) {
+        const beat = Math.sin(clock + p.phase);
+        p.pivot.rotation.z = Math.sin(clock * .3 + p.phase) * .04 + beat * .12 * w;
+        p.body.position.y = -.45 + Math.abs(beat) * .06 * w;
+        p.limbs.forEach((arm, k) => { arm.rotation.z = (k ? 1 : -1) * (.1 + (1 + beat) * .6 * w); });
+        p.legs.forEach((leg, k) => { leg.rotation.x = (k ? beat : -beat) * .5 * w; });
+      }
+    },
+    reset() { reaction.reset(); w = want = 0; },
+  };
+}
+
+/** Geppetto's only coat on a peg (he sells it for a school book in scene 3). Tap: it swings, a button glints. */
+export function createCoatPeg({ THREE, scene, kit, sound = () => {}, reducedMotion }, { x, y, z, yaw = 0 }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Coat peg', x, y, z, yaw);
+  mesh(kit.box, matte(0x6e4a2c), 0, 0, .04, .5, .08, .06, root);
+  mesh(kit.box, matte(0x6e4a2c), 0, 0, .12, .04, .04, .14, root);
+  const coat = addGroup(THREE, root, 'Coat', 0, 0, .16);
+  const brown = matte(0x7a5a3a);
+  mesh(kit.box, brown, 0, -.5, 0, .55, .95, .14, coat);
+  for (const s of [-1, 1]) mesh(kit.box, brown, s * .32, -.42, 0, .12, .7, .12, coat).rotation.z = s * .1;
+  mesh(kit.box, matte(0x5a3a24), 0, -.08, .02, .3, .12, .14, coat); // collar
+  for (let k = 0; k < 3; k++) mesh(kit.facet, matte(0xd8a840), .05, -.3 - k * .2, .08, .03, .03, .02, coat);
+  mesh(kit.box, matte(0x6a4a30), -.14, -.72, .08, .16, .14, .02, coat); // a patched pocket
+  const hit = createHitBox(THREE, root, { radius: .75, y: -.5, name: 'coat hit area' });
+  let w = 0, want = 0, clock = 0;
+  const reaction = createTapReaction({ duration: 2.2, variations: 1, apply(t) { want = hold(t, 0, .7, .25); }, rest() { want = 0; } });
+  return {
+    id: 'coat', object: root, hit,
+    onTap() { reaction.trigger(); sound('swish'); },
+    update(dt) {
+      reaction.update(dt);
+      w = ease(w, want * calmOf(reducedMotion), dt, 6);
+      clock += dt * 3.2;
+      coat.rotation.z = Math.sin(clock) * .18 * w;
+      coat.rotation.x = -Math.abs(Math.sin(clock)) * .1 * w;
+    },
+    reset() { reaction.reset(); w = want = 0; },
+  };
+}

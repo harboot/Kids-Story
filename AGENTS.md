@@ -55,7 +55,10 @@ objects to see them react.
   `fading-walls.js` remains for reference but is not used by the scenes.
 - Interiors in "Pinocchio" (Geppetto's workshop, inside the whale) follow the same
   fixed doll's-house cutaway: only the front wall is taken away and drawn as lines
-  with its door and windows (`stories/pinocchio/rooms.js`); no wall ever fades.
+  with its door and windows (`stories/pinocchio/rooms.js`); no wall ever fades. Such
+  an interior scene sits closer and turns only round its open front (`turnLimit` in
+  `createStoryScene`, radians either way), so the camera never passes a wall; other
+  scenes keep the full 360° turn.
 - The Three Little Pigs' characters use the Universal Humanoid body and rig with an
   animal head, gloves and a tail of their own (`characters.js`): a documented exception.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props

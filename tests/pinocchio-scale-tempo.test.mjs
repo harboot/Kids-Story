@@ -7,7 +7,7 @@ import story from '../stories/pinocchio/index.js';
 // Size and tempo rules for every scene (see AGENTS.md): no tappable character
 // smaller than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
-const SCENERY = /^(round-window$|workbench$|shavings$|fireplace$|cuckoo-clock$|toy-ship$|rocking-horse$|cypress-|pinocchio-nose$)/; // scenery and parts, not figures
+const SCENERY = /^(round-window$|workbench$|shavings$|fireplace$|cuckoo-clock$|toy-ship$|rocking-horse$|marionettes$|coat$|cypress-|pinocchio-nose$)/; // scenery and parts, not figures
 const MAIN = { workshop: 'geppetto' }; // the main (largest) character of each scene
 
 const FACTORIES = story.load().sceneFactories;

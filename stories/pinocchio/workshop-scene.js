@@ -11,7 +11,7 @@ import { metadata } from './metadata.js';
 import { createWorkshopRoom } from './rooms.js';
 import { createStorySound, music } from './audio.js';
 import { createGeppetto, createMusicNotes, createPinocchio, starGeometry } from './characters.js';
-import { createCuckooClock, createFireplace, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor } from './workshop.js';
+import { createCoatPeg, createCuckooClock, createFireplace, createMarionettes, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor, createWorkshopDetails } from './workshop.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'workshop');
 const TAU = Math.PI * 2;
@@ -28,10 +28,22 @@ export const WORKSHOP_LAYOUT = Object.freeze({
   shelf: { x: 3.22, z: -2.4, yaw: -Math.PI / 2 },
   horse: { x: 2.2, z: .3, yaw: -.7 },
   decor: { bed: { x: -2.75, z: .5 }, woodPile: { x: -2.6, z: -2.9 }, toolRack: { x: -1.3, y: 2.25, z: -3.36 }, stool: { x: 1.3, z: -.4 } },
-  cypresses: [{ id: 'cypress-1', x: -6.2, z: -2.6, h: 4.4 }, { id: 'cypress-2', x: 5.8, z: -3.4, h: 5 }, { id: 'cypress-3', x: -4.6, z: 4.6, h: 3.6 }],
+  details: {
+    paintTable: { x: 3, z: -.6 }, geranium: { x: 3.2, y: 1.17, z: -.3 }, sawhorse: { x: -1.3, z: .75, yaw: .3 }, planks: { x: -3.1, z: 1.35 },
+    barrel: { x: 2.9, z: -3 }, broom: { x: 1.75, z: -3.22 }, rug: { x: .4, z: .45 }, lantern: { x: -1.6, y: 2.4, z: -2 }, herbs: { x: -2.4, y: 2.82, z: .125 },
+    parts: { x: -.2, y: .99, z: -2.35 }, toys: { x: 1, z: 1 },
+    pictures: [{ x: -3.38, y: 1.9, z: .5, yaw: Math.PI / 2, w: .8, h: .55, sky: 0x9ad0f0 }, { x: -2.65, y: 2.05, z: -3.38, w: .6, h: .5, sky: 0xffc890 }],
+    shelves: [{ x: -3.38, y: 1.55, z: -2.75, yaw: Math.PI / 2 }],
+  },
+  marionettes: { x: 1.42, y: 2.55, z: -3.4 },
+  coat: { x: 3.36, y: 2.05, z: .85, yaw: -Math.PI / 2 },
+  // The camera only turns this far either way, so it always looks in through the open front.
+  turnLimit: .8,
+  cypresses: [{ id: 'cypress-1', x: -6.2, z: -2.6, h: 4.4 }, { id: 'cypress-2', x: 5.8, z: -3.4, h: 5 }, { id: 'cypress-3', x: -5.6, z: -5.2, h: 3.6 }],
   star: { x: -5, y: 15, z: -42 },
 });
 const L = WORKSHOP_LAYOUT, R = L.room;
+export const WORKSHOP_VIEW = Object.freeze({ target: [R.x, 1.45, R.z - .4], position: [R.x, 3.5, R.z - .4 + 7.4] });
 const WINDOW = { x: R.x, y: 2.05, z: R.z - R.depth / 2 };
 
 /**
@@ -60,8 +72,8 @@ function cypressGeometry(THREE) {
 // house with its front wall drawn only as lines) and names him Pinocchio; the first
 // evening star shines over the village roofs.
 export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const target = [R.x, 1.4, R.z];
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WORKSHOP_INTRO, target, position: [R.x, 4.6, R.z + 10.5] });
+  // Close in on the workshop (this scene is all about it), turning only round its open front.
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WORKSHOP_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: L.turnLimit });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -155,6 +167,9 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   const shelf = createToyShelf(ctx, L.shelf);
   const horse = createRockingHorse(ctx, L.horse);
   createWorkshopDecor(ctx, L.decor);
+  createWorkshopDetails(ctx, L.details);
+  const marionettes = createMarionettes(ctx, L.marionettes);
+  const coat = createCoatPeg(ctx, L.coat);
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0x6a3a2a });
   const pinocchio = createPinocchio({ ...ctx, notes }, { ...L.pinocchio, y: bench.top, alive: false });
   const geppetto = createGeppetto({ ...ctx, notes }, L.geppetto);
@@ -197,8 +212,8 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     };
   });
 
-  const targets = [geppetto, pinocchioTarget, noseTarget, bench, shavings, fireplace, clock, shelf, horse, windowTarget, ...cypresses];
-  const things = [geppetto, pinocchio, bench, shavings, fireplace, clock, shelf, horse, windowTarget, ...cypresses, people];
+  const targets = [geppetto, pinocchioTarget, noseTarget, bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...cypresses];
+  const things = [geppetto, pinocchio, bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...cypresses, people];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
