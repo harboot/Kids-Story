@@ -12,7 +12,7 @@ and record each port below.
 | --- | --- |
 | Rendering and camera | `renderer.js`, `scene-camera.js`, `scene-framing.js`, `object-distance.js`, `animation-distance.js`, `frame-meter.js` |
 | Scenes | `interactive-scenes.js`, `scene-state.js`, `scene-lifecycle.js`, `cinematic.js` |
-| Input and hints | `tap-interactions.js`, `tap-guide.js`, `tutorial.js`, `hand-guide.js` |
+| Input | `tap-interactions.js` |
 | Low poly modelling | `scene-kit.js`, `scene-lighting.js`, `geometry.js`, `terrain.js`, `objects/instance-batcher.js` |
 | Animation and motion | `object-animation.js`, `animal-motion.js`, `animal-navigation.js`, `interaction-sequence.js`, `object-attraction.js`, `npc/pass-through.js` |
 | Audio | `audio.js`, `audio-cues.js`, `spatial-audio.js` |
@@ -20,7 +20,7 @@ and record each port below.
 | Characters | `humanoid/*` (Universal Humanoid builder and rig) |
 | Three.js | `vendor/three.module.min.js`, `vendor/three.core.min.js`, `vendor/three.LICENSE` |
 
-Not copied on purpose: drag and drop, object queue and inventory, placement and
+Not copied on purpose: hand guides and tutorials (`tap-guide.js`, `hand-guide.js`, `tutorial.js`; Kids-Story has no hand hints), drag and drop, object queue and inventory, placement and
 collision, spawner, `room/`, `shop/`, `outdoor/`, scene ride, Character Lab and
 the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 

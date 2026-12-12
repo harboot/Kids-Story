@@ -89,7 +89,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       audio.unlock();
       target.onTap(hit);
     },
-    onPan(dx) { if (orbit?.drag(dx, canvas.clientWidth)) root.dataset.turned = 'true'; },
+    onPan(dx) { orbit?.drag(dx, canvas.clientWidth); },
     onMiss() { audio.unlock(); },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
