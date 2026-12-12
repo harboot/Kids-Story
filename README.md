@@ -224,7 +224,11 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and sce
 has Geppetto's workshop on a golden afternoon as a doll's house (`rooms.js`:
 `createWorkshopRoom`, solid plaster walls with a round window, a tiled roof, the
 front wall, door and window drawn only as lines with `createOutline`; no fading
-walls), a workbench and Italian cypresses. Open it with `?story=pinocchio`
+walls). Stage 2 adds the characters (`characters.js`: Pinocchio, one child rig as a
+wooden puppet or, after `becomeBoy()`, a real boy, with a nose that grows a step a
+tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
+workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
+bed, the village with lemon and olive trees). Open it with `?story=pinocchio`
 (`&scene=workshop`).
 
 ## Development

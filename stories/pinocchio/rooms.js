@@ -98,8 +98,8 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
     for (let k = 0; k < 6; k++) mesh(new THREE.CylinderGeometry(.09, .09, 1, 6, 1, false, 0, Math.PI).rotateX(Math.PI / 2), tiles[1 + (k % 2)], -length / 2 + (k + .5) * length / 6, .06, 0, 1, 1, roofDepth, side);
   }
   mesh(new THREE.CylinderGeometry(.14, .14, roofDepth + .05, 8).rotateX(Math.PI / 2), tiles[1], 0, H + rise + .18, 0, 1, 1, 1, roof);
-  // A plaster chimney on the left slope (the fireplace will sit under it).
-  const chimney = addGroup(THREE, roof, 'Chimney', -W * .55, H + rise * .45, -D * .5);
+  // A plaster chimney on the left slope, right above the fireplace on the left wall.
+  const chimney = addGroup(THREE, roof, 'Chimney', -W + .45, H + rise * .45 / W, -.3);
   mesh(kit.box, wall, 0, .55, 0, .55, 1.4, .55, chimney);
   mesh(kit.box, tiles[1], 0, 1.3, 0, .7, .1, .7, chimney);
 
@@ -125,6 +125,7 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
     walls: shell.children.filter(child => /wall$/i.test(child.name)),
     roundWindow: { ...world(roundWindow.x, roundWindow.y, -D), r: roundWindow.r, object: frame },
     sideWindow: world(W, sideWindow.y + sideWindow.h / 2, sideWindow.u),
+    fireplace: world(-W + T / 2, 0, -.3),
     chimneyTop: world(chimney.position.x, chimney.position.y + 1.4, chimney.position.z),
     inside: { x0: x - W + T, x1: x + W - T, z0: z - D + T, z1: z + D, floor: .1, height: H },
     size: { width, depth, height, rise, front: z + fz, roofTop: H + rise + .35 },

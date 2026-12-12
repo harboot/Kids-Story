@@ -2,14 +2,19 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: Tahap 1 (fondasi). Baru scene 1 yang terdaftar, berupa bengkel kosong; tokoh dan properti lain menyusul di tahap berikutnya.
+Status: Tahap 2 (tokoh). Scene 1 sudah lengkap dengan tokohnya; scene 2 sampai 9 menyusul.
 
-## Tokoh (rencana)
+## Tokoh (`characters.js`)
 
-- **Pinocchio**: boneka kayu bersendi berproporsi anak. Topi jerami hijau zaitun dengan pita oranye dan sehelai daun, pita leher kuning mustard, kemeja gading, rompi hijau daun, celana pendek oranye bata bertambalan (tanpa tali bahu), sarung tangan putih, sepatu kayu bulat, hidung pasak pendek. Dua model dengan satu rig `core/humanoid`: boneka kayu dan anak manusia (scene 9).
-- **Geppetto**: tukang kayu tua, rambut dan kumis putih, kacamata bulat, kemeja krem, rompi hijau lumut, celemek kulit, baret cokelat.
-- **Chirp** (jangkrik, kacamata baca, syal daun), **Stella** (peri bintang bercahaya), **Bruno** (beruang dalang), **Wick** (kelinci), **Big Blue** (paus biru ramah).
-- Penduduk desa: campuran manusia dan hewan.
+- **Pinocchio** (`createPinocchio`): boneka kayu berproporsi anak, kepala besar bulat, mata biru, pipi merah, rambut hitam berukir. Topi jerami hijau zaitun dengan pita oranye dan sehelai daun, pita leher kuning mustard, kemeja gading, rompi hijau daun, celana pendek oranye bata bertambalan (tanpa tali bahu), sarung tangan putih empat jari, sendi bola kayu, sepatu cokelat, hidung pasak pendek. Satu rig `core/humanoid`; `becomeBoy()` mengganti material dan detail saja: kulit lembut, rambut ikal cokelat, hidung kecil bulat, tanpa sendi bola dan sarung tangan, pakaian sama.
+  - Klik saat belum hidup (scene 1): kepala miring sendiri dan berkedip sekali. Saat hidup: melompat dan menari dengan bunyi "klotak", atau melambai.
+  - Klik hidung (`noseTarget`): setiap klik memanjang "boing"; klik ketiga tumbuh daun dan burung pipit hinggap; klik berikutnya "pop" kembali pendek. Sebagai anak manusia hidungnya tidak memanjang lagi (bersin kecil).
+- **Geppetto** (`createGeppetto`): tinggi dan sedikit bungkuk, rambut putih mengembang, alis dan kumis putih melengkung, kacamata bulat kecil, kemeja krem, rompi hijau lumut, celemek kulit penuh serutan, celana abu-abu, baret cokelat, pensil di telinga, pahat. Idle: memahat dan sesekali meniup serutan. Klik: bersiul (not musik melayang) lalu meniup serutan, atau menggaruk kepala. `scratch()` dan `saw()` (gergaji kecil) dipanggil scene.
+- **Chirp** (`createChirp`): jangkrik hijau berdiri tegak, kacamata baca, syal daun, antena panjang, di atas tumpukan dua buku. Klik: mengerik "cri-cri" lalu membetulkan kacamata, atau kaget melompat tinggi.
+- **Stella** (`createStella`): peri kecil bercahaya hijau laut, rambut seperti nyala cahaya, sayap kunang-kunang, gaun bercahaya, tongkat ranting berujung bintang, melayang. Klik: berputar menaburkan debu bintang, atau mengayunkan tongkat.
+- **Bruno** (`createBruno`): beruang cokelat besar, kepala beruang, topi kecil hijau, rompi merah berkancing emas, dasi kupu-kupu kuning. Klik: bersin besar "HAA-CHOO!", atau menangis haru dengan sapu tangan raksasa.
+- **Big Blue** (`createBigBlue`): paus biru raksasa (sekitar 14 unit) berperut pucat, mata mengantuk, sirip, ekor lebar. Klik: menyembur air, menguap lebar, atau menepuk air dengan ekor.
+- Menyusul: **Wick** (kelinci), penduduk desa (campuran manusia dan hewan).
 
 ## Aturan
 
@@ -24,8 +29,7 @@ Status: Tahap 1 (fondasi). Baru scene 1 yang terdaftar, berupa bengkel kosong; t
 
 **scene1: The Woodcarver's Wish** (`workshop`, `workshop-scene.js`, `rooms.js`): Geppetto mengukir Pinocchio dan berharap ia menjadi anak sungguhan.
 
-- Lokasi: bengkel Geppetto di sore keemasan, potongan tetap seperti rumah boneka. Dinding plester kuning hangat, atap genteng terakota dengan cerobong, lantai papan, dua balok kayu melintang, jendela bulat di dinding belakang dengan sinar matahari sore yang masuk, jendela persegi berdaun jendela hijau di dinding kanan. Dinding depan, pintu, jendela depan, dan lubang angin bundar di atapnya hanya berupa garis. Halaman berbatu, padang rumput keemasan, bukit, dan cemara Italia di sekeliling.
-- Klik (Tahap 1): jendela bulat (bersinar keemasan, kilau, denting); meja kerja (serutan kayu berputar naik seperti pita); tiga cemara Italia (bergoyang pelan tertiup angin).
-- Menyusul: Geppetto, Pinocchio (belum hidup) dan hidungnya, perkakas, rak mainan (kuda goyang, kapal kecil), jam kukuk, perapian, atap desa di luar jendela.
+- Lokasi: bengkel Geppetto di sore keemasan, potongan tetap seperti rumah boneka (`workshop.js`). Dinding plester kuning hangat, atap genteng terakota dengan cerobong di atas perapian, lantai papan, balok kayu, jendela bulat di dinding belakang dengan sinar matahari sore, jendela persegi berdaun jendela hijau di dinding kanan. Dinding depan, pintu, jendela depan, dan lubang angin bundar hanya berupa garis. Di dalam: meja kerja dengan ragum, balok pinus, pahat, palu kayu, dan gergaji; serutan kayu di lantai; perapian batu dengan api, panci tembaga, dan lilin di rak; jam kukuk; rak mainan (kapal kecil, burung kayu, balok, gasing); kuda goyang; tempat tidur kecil berselimut tambal; tumpukan kayu; rak perkakas; bangku. Di luar: halaman berbatu, rumah-rumah desa beratap genteng, pohon lemon dan zaitun, cemara Italia, bukit, dan bintang senja pertama di langit.
+- Klik: Geppetto, tokoh utama (bersiul sambil memahat lalu meniup serutan, atau menggaruk kepala); Pinocchio berdiri di meja kerja, belum hidup (kepala miring sendiri dan berkedip, lalu Geppetto menggaruk kepala heran); hidung Pinocchio (memanjang "boing" tiga kali, daun dan burung pipit, lalu Geppetto memotongnya dengan gergaji kecil "zrrt" dan hidung kembali "pop"); jam kukuk (burung kayu keluar "koo-koo"); kuda goyang (bergoyang sendiri); kapal kecil di rak (layar terkembang, kapal terayun); perapian (api menari, percikan); serutan kayu (berputar terbang seperti pita); meja kerja (serutan beterbangan); jendela bulat (bersinar keemasan, bintang berkilau); tiga cemara Italia (bergoyang).
 - Teks: "In a little village, an old woodcarver named Geppetto made a puppet out of pine wood. He called him Pinocchio. That night he looked at the stars and wished, 'If only he were a real boy.'"
-- Cinematic: dari langit sore di atas atap, turun ke jendela bulat, masuk ke meja kerja, lalu berputar kembali ke jendela.
+- Cinematic: dari langit sore di atas atap desa, turun ke jendela bulat, mendekat ke meja kerja tempat Geppetto memahat Pinocchio, lalu berputar ke jendela dan bintang pertama.
