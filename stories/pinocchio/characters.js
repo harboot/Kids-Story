@@ -113,7 +113,7 @@ function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 
  * itself and he blinks once. Alive, a tap makes him jump and dance with clacking
  * joints, or wave. `noseTarget()` gives the nose its own tap target.
  */
-export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, parent = scene } = {}) {
+export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, show = false, parent = scene } = {}) {
   const look = LOOKS.pinocchio;
   const skin = lambert(THREE, human ? look.skin : look.wood);
   const character = createHumanoidCharacter({
@@ -270,13 +270,15 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (alive ? .2 : .08)); turn(`${side}Elbow`, alive ? -.3 : -.1); }
       // Jump and dance: knees up in turn, arms swinging, joints clacking.
       danceClock += dt * 5;
-      const step = Math.sin(danceClock) * w.dance * calm;
+      const dance = Math.max(w.dance, show && alive ? .45 : 0); // on stage (scene 4) he never stops dancing
+      const step = Math.sin(danceClock) * dance * calm;
+      const kick = show ? Math.max(0, Math.sin(danceClock * .5)) * w.dance * calm : 0; // a cancan kick on a tap
       character.root.position.y = stand + w.jump * .35 * calm + Math.abs(step) * .08;
       turn('hips', 0, step * .25, 0);
       turn('leftHip', -.7 * Math.max(0, step)); turn('leftKnee', 1.1 * Math.max(0, step));
-      turn('rightHip', -.7 * Math.max(0, -step)); turn('rightKnee', 1.1 * Math.max(0, -step));
-      turn('leftShoulder', -1.2 * w.dance - 1.4 * w.jump, 0, .3 * w.dance); turn('rightShoulder', -1.2 * w.dance - 1.4 * w.jump, 0, -.3 * w.dance);
-      turn('leftElbow', -.8 * w.dance + step * .4); turn('rightElbow', -.8 * w.dance - step * .4);
+      turn('rightHip', -.7 * Math.max(0, -step) - 1.1 * kick); turn('rightKnee', 1.1 * Math.max(0, -step) * (1 - kick));
+      turn('leftShoulder', -1.2 * dance - 1.4 * w.jump, 0, .3 * dance); turn('rightShoulder', -1.2 * dance - 1.4 * w.jump, 0, -.3 * dance);
+      turn('leftElbow', -.8 * dance + step * .4); turn('rightElbow', -.8 * dance - step * .4);
       // Wave hello.
       turn('rightShoulder', -2.3 * w.wave, 0, -.4 * w.wave); turn('rightElbow', -.6 * w.wave + Math.sin(danceClock * 1.2) * .3 * w.wave);
       turn('head', -.15 * w.cheer);

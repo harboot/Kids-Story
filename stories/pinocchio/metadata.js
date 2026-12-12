@@ -19,5 +19,10 @@ export const metadata = Object.freeze({
       title: 'Off to School',
       text: "In the morning, Geppetto sold his only coat to buy Pinocchio a school book. 'Off you go, my boy!' Pinocchio waved goodbye and skipped across the busy village square.",
     }),
+    Object.freeze({
+      id: 'show',
+      title: "Bruno's Puppet Show",
+      text: "On the way, Pinocchio saw a puppet show and danced with the other puppets. Big Bruno the bear sneezed and cried with joy. 'Take these five gold coins home to your father,' he said.",
+    }),
   ]),
 });

@@ -68,24 +68,22 @@ export const SQUARE_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 3: in the morning Geppetto (who sold his only coat for an ABC book) waves
-// Pinocchio off to school across the busy village square.
-export function createSquareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+/**
+ * The village square, shared by the scenes set there (3 and 4): ground, sky,
+ * scenery, town houses with Geppetto's house, the school and its bell, the
+ * washing line, lamps, pots, benches and crates; the fountain (`fountain`, a spot
+ * or null) and the small puppet tent (`tent`) are optional. `clear(x, z)` keeps
+ * lamps and pots off a spot. Returns the tap targets.
+ */
+export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = L.fountain, tent: withTent = true, clear = () => false,
+  benches = [{ x: -7.8, z: 4.2, yaw: facing(-7.8, 4.2) }, { x: 8, z: 3.2, yaw: facing(8, 3.2) }, { x: 7, z: -6.5, yaw: facing(7, -6.5) }],
+  crates = [{ x: -7.2, z: -3.2, yaw: .6 }, { x: 6.4, z: 6.4, yaw: -.4 }] } = {}) {
+  const { THREE, scene, kit } = ctx;
   const { mesh, matte } = kit;
-  setupSceneLighting(THREE, scene, {
-    sky: MORNING.sky, fog: [34, 95], fogColor: MORNING.fog,
-    hemisphere: [0xf6faff, 0x9a8a6a, 1.9],
-    sun: { color: 0xfff0d0, intensity: 2.2, position: [12, 14, 8] }, // a bright morning sun
-  });
-  const sound = createStorySound(audio);
-  const sparkles = createSparkles(THREE, scene, { count: 70 });
   const random = seededRandom(23);
-  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-
+  const P = palette;
   // Ground: a round cobbled square with a ring pattern, a cobbled school street and grass beyond.
-  const grass = new THREE.Color(MORNING.grass), dry = new THREE.Color(MORNING.dry), cobble = new THREE.Color(MORNING.cobble), dark = new THREE.Color(MORNING.cobbleDark);
+  const grass = new THREE.Color(P.grass), dry = new THREE.Color(P.dry), cobble = new THREE.Color(P.cobble), dark = new THREE.Color(P.cobbleDark);
   scene.add(createGroundMesh(THREE, {
     size: [110, 110], segments: [80, 80], name: 'Village square ground',
     tint(x, z, color) {
@@ -97,7 +95,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
       return color.copy(grass).lerp(dry, .5 + .5 * Math.sin(x * .45) * Math.sin(z * .5));
     },
   }));
-  const domeGeometry = new THREE.SphereGeometry(90, 24, 12), low = new THREE.Color(MORNING.horizon), high = new THREE.Color(MORNING.sky), c = new THREE.Color(), colors = [];
+  const domeGeometry = new THREE.SphereGeometry(90, 24, 12), low = new THREE.Color(P.horizon), high = new THREE.Color(P.sky), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 34))); colors.push(c.r, c.g, c.b); }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -126,17 +124,36 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   // The town: houses all round (Geppetto's among them), the school, the puppet tent.
   createTownHouses(ctx, { ...L.houses, facade: FACADE });
   const school = createSchool(ctx, L.school);
-  const tent = createPuppetTent(ctx, TENT);
-  const fountain = createFountain(ctx, L.fountain);
+  const tent = withTent ? createPuppetTent(ctx, TENT) : null;
+  const fountain = fountainAt ? createFountain(ctx, fountainAt) : null;
   const laundry = createLaundry(ctx, L.laundry);
   const lamps = [0, 1, 2, 3, 4, 5].map(k => ({ x: Math.sin(k / 6 * TAU + .5) * 9.2, z: Math.cos(k / 6 * TAU + .5) * 9.2 }));
-  const pots = [0, 1, 2, 3, 4, 5].map(k => ({ x: Math.sin(k / 6 * TAU + .25) * 2.6, z: Math.cos(k / 6 * TAU + .25) * 2.6, kind: k % 2 ? 'lemon' : 'geranium' }));
+  const pots = fountainAt ? [0, 1, 2, 3, 4, 5].map(k => ({ x: fountainAt.x + Math.sin(k / 6 * TAU + .25) * 2.6, z: fountainAt.z + Math.cos(k / 6 * TAU + .25) * 2.6, kind: k % 2 ? 'lemon' : 'geranium' })) : [];
   for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + .15; pots.push({ x: Math.sin(a) * 15.5, z: Math.cos(a) * 15.5, kind: k % 2 ? 'geranium' : 'lemon' }); }
   createSquareDecor(ctx, {
-    lamps, pots: pots.filter(({ x, z }) => Math.abs(x) > 3.5 || z > -12),
-    benches: [{ x: -7.8, z: 4.2, yaw: facing(-7.8, 4.2) }, { x: 8, z: 3.2, yaw: facing(8, 3.2) }, { x: 7, z: -6.5, yaw: facing(7, -6.5) }],
-    crates: [{ x: -7.2, z: -3.2, yaw: .6 }, { x: 6.4, z: 6.4, yaw: -.4 }],
+    lamps: lamps.filter(({ x, z }) => !clear(x, z)), pots: pots.filter(({ x, z }) => !clear(x, z)).filter(({ x, z }) => Math.abs(x) > 3.5 || z > -12),
+    benches, crates,
   });
+
+  const things = [fountain, school, tent, laundry].filter(Boolean);
+  return { fountain, school, tent, laundry, targets: things, update(dt) { for (const thing of things) thing.update(dt); }, reset() { for (const thing of things) thing.reset(); } };
+}
+
+// Scene 3: in the morning Geppetto (who sold his only coat for an ABC book) waves
+// Pinocchio off to school across the busy village square.
+export function createSquareScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: MORNING.sky, fog: [34, 95], fogColor: MORNING.fog,
+    hemisphere: [0xf6faff, 0x9a8a6a, 1.9],
+    sun: { color: 0xfff0d0, intensity: 2.2, position: [12, 14, 8] }, // a bright morning sun
+  });
+  const sound = createStorySound(audio);
+  const sparkles = createSparkles(THREE, scene, { count: 70 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+
+  const set = buildSquareSet(ctx);
 
   // The second-hand stall: Geppetto's coat hangs there now (he sold it for the book).
   const stall = createClothesStall(ctx, L.stall);
@@ -161,8 +178,8 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const ducks = createDuckFamily(ctx, L.ducks);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  const targets = [pinocchio, noseTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, fountain, school, tent, laundry, coat];
-  const things = [pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, fountain, school, tent, laundry, coat];
+  const targets = [pinocchio, noseTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
+  const things = [pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

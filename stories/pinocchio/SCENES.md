@@ -2,7 +2,7 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: scene 1 sampai 3 selesai; scene 4 sampai 9 menyusul.
+Status: scene 1 sampai 4 selesai; scene 5 sampai 9 menyusul.
 
 ## Tokoh (`characters.js`)
 
@@ -16,6 +16,9 @@ Status: scene 1 sampai 3 selesai; scene 4 sampai 9 menyusul.
 - **Big Blue** (`createBigBlue`): paus biru raksasa (sekitar 14 unit) berperut pucat, mata mengantuk, sirip, ekor lebar. Klik: menyembur air, menguap lebar, atau menepuk air dengan ekor.
 - **Penduduk desa** (`folk.js`, campuran manusia dan hewan): guru berkacamata dengan lonceng tangan, anak laki-laki bertopi dan anak perempuan berkuncir dengan tas sekolah, nelayan tua berjanggut (`createVillager`); kambing tukang roti bertopi koki di kios roti (`createGoatBaker`); angsa tukang pos bertopi biru dengan tas surat (`createGoosePostman`); induk bebek dan tiga anak bebek berbaris (`createDuckFamily`); landak penjual bunga dengan gerobak (`createHedgehogCart`). Semua sibuk saat idle.
 - Pilihan scene 3: Pinocchio `book` (buku ABC, klik pertama membaca terbalik lalu membaliknya dan tersipu) dan `pedestal` (batu pijakan); Geppetto `farewell` (tanpa mantel: melambai "dadah", atau menggigil "brrr").
+- Penonton scene 4 (`createVillager` dengan `audience`): ibu bertopi lebar, petani bertopi jerami, nelayan tua, serta hewan bertubuh humanoid: anjing bertopi bulat, nenek luak berbonet, induk ayam berbonet. Klik: bertepuk tangan, atau melempar topi ke atas.
+- Boneka panggung (`stage.js`, `createStagePuppet`): badut, ksatria dengan pedang kayu, balerina bertutu; kayu bersendi seperti Pinocchio. Idle menari, klik membungkuk atau berputar.
+- Pilihan scene 4: Pinocchio `show` (menari terus di panggung, klik = cancan sambil menendang).
 - Menyusul: **Wick** (kelinci).
 
 ## Aturan
@@ -51,3 +54,11 @@ Status: scene 1 sampai 3 selesai; scene 4 sampai 9 menyusul.
 - Klik: Pinocchio di atas batu pijakan, tokoh utama (membaca buku terbalik lalu membaliknya, atau menari, atau melambai); hidung Pinocchio (memanjang, daun dan pipit, "pop"); Geppetto tanpa mantel (melambai, atau menggigil); Chirp di papan penunjuk (mengerik, atau melompat); guru (melambai, atau membunyikan lonceng tangan); dua anak sekolah (melambai, atau melompat berputar "hore"); nelayan tua (melambai, atau mengangkat topi); kambing tukang roti (melempar roti lalu menangkapnya, atau menjuggling tiga roti kecil); angsa tukang pos (mengangkat surat "honk", atau mengepakkan sayap); keluarga bebek (bergegas sambil "kwek"); landak (menggulung jadi bola berduri, atau bunga di gerobak mekar); air mancur (semburan tinggi, merpati terbang berputar); lonceng sekolah (berayun berdentang, burung di atap terbang); tenda boneka (tirai terbuka, boneka kecil muncul dan membungkuk, bendera berkibar); jemuran (berkibar tertiup angin); mantel Geppetto di kios (berayun).
 - Teks: "In the morning, Geppetto sold his only coat to buy Pinocchio a school book. 'Off you go, my boy!' Pinocchio waved goodbye and skipped across the busy village square."
 - Cinematic: dari pintu rumah Geppetto, menyusuri batu alun-alun ke Pinocchio yang melambai, berputar di sekitar air mancur dan penduduk desa, menyusuri jalan ke sekolah dan menara loncengnya, lalu menyeberang ke tenda boneka.
+
+**scene4: Bruno's Puppet Show** (`show`, `show-scene.js`, `stage.js`): siang hari Pinocchio ikut menari di pertunjukan boneka Bruno dan diberi lima koin emas. Scene 4 sampai 6 adalah satu hari Pinocchio tidak pulang.
+
+- Lokasi: alun-alun scene 3 di siang terik (`buildSquareSet` dengan palet `NOON`), kamera 360°. Teater boneka Bruno berdiri di tengah alun-alun: panggung kayu bertangga, dinding dan atap kain bergaris merah-krem, bingkai emas dengan papan bintang, tirai merah, lampu panggung, latar bukit dan matahari, bendera di tiang. Di belakangnya karavan merah Bruno beroda kuning. Untaian bendera segitiga ke lampu jalan, dua bangku penonton, air mancur pindah ke samping, sekolah, jemuran, dan rumah kota tetap ada.
+- Saat scene dibuka (bersama cinematic): tirai tertutup lalu terbuka "ta-da!", Pinocchio dan boneka menari, Bruno bersin sampai tirai berkibar, koin emas berkilau.
+- Klik: Bruno, tokoh utama (bersin besar "HAA-CHOO!" yang membuat tirai berkibar, atau menangis haru dengan sapu tangan); Pinocchio (cancan, ketiga boneka ikut menari, not musik); hidung Pinocchio; badut, balerina, ksatria (membungkuk, atau berputar/memberi hormat dengan pedang); Chirp di atas buku sekolah Pinocchio yang tertinggal di panggung (mengerik, atau melompat); tirai/papan panggung (tertutup lalu terbuka "ta-da!"); lima koin emas di bantal merah (melompat berputar "cling"); enam penonton manusia dan hewan (bertepuk tangan, atau melempar topi); keluarga bebek; angsa tukang pos; landak penjual bunga; air mancur, lonceng sekolah, jemuran.
+- Teks: "On the way, Pinocchio saw a puppet show and danced with the other puppets. Big Bruno the bear sneezed and cried with joy. 'Take these five gold coins home to your father,' he said."
+- Cinematic: dari air mancur bergeser ke teater, tirai terbuka, Pinocchio menari di antara boneka, close-up Bruno bersin, lalu koin emas berkilau.

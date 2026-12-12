@@ -49,6 +49,11 @@ export const SOUNDS = Object.freeze({
   schoolBell: [0, .5, 1, 1.5].map(t => note(84, .5, .035, t, { wave: 'sine', attack: .005 })),
   tent: [noise(70, 66, .4, .02, 0, 1, .1), ...bell([79, 84, 88], .03, { step: .14, duration: .4 }).map(n => [n[0], n[1], n[2] + .4])],
   laundry: [noise(64, 72, .9, .03, 0, .8, .2)],
+  // Bruno's puppet show (scene 4).
+  clap: [0, .18, .36, .54, .72, .9].map(t => noise(88, 84, .06, .03, t, 3, .003)),
+  tada: [note(72, .15, .035, 0, { wave: 'triangle' }), note(79, .15, .035, .15, { wave: 'triangle' }), note(84, .5, .04, .3, { wave: 'triangle' })],
+  bow: [note(79, .2, .03, 0, { wave: 'sine' }), note(74, .35, .03, .25, { wave: 'sine' })],
+  cling: bell([91, 96, 98, 103], .025, { step: .1, duration: .35 }),
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],
