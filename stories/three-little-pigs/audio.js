@@ -22,6 +22,17 @@ export const SOUNDS = Object.freeze({
   birds: [0, .25, .5].map((t, k) => tone(88 + k * 2, 96 + k * 2, .08, .03, t)),
   birdsFly: [...[0, .12, .24, .36].map(t => noise(78, 70, .08, .03, t, 2, .01)), ...bell([91, 96, 93], .025, { step: .12, duration: .2, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .6])],
   appleDrop: [tone(79, 67, .2, .04), note(84, .3, .025, .35, { wave: 'sine' })],
+  strawRoof: [noise(74, 80, .6, .035, 0, 1.6, .1), ...bell([79, 83, 86], .03, { step: .15, duration: .3, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  strawSway: [noise(70, 76, 1.2, .03, 0, 1.3, .3), tone(67, 64, .6, .02, .3)],
+  farmerWipe: [tone(64, 60, .5, .035), note(72, .3, .025, .7, { wave: 'sine' })],
+  farmerWave: [tone(62, 69, .15, .04), tone(69, 74, .25, .035, .2)],
+  cartRoll: [...[0, .3, .6, .9].map(t => noise(60, 56, .12, .035, t, 2, .02)), note(79, .3, .025, 1.3, { wave: 'sine' })],
+  cartTip: [tone(60, 55, .5, .035), noise(72, 66, .6, .035, .5, 1.5, .1)],
+  moo: [tone(48, 52, .5, .05, 0), tone(52, 46, .9, .05, .5)],
+  cowSwish: [noise(74, 68, .3, .03, 0, 1.6, .05), noise(74, 68, .3, .03, .5, 1.6, .05)],
+  sparrowsFly: [...[0, .1, .2, .3].map(t => noise(80, 72, .08, .03, t, 2, .01)), ...[0, .2, .4].map((t, k) => tone(91 + k, 98 + k, .07, .025, t + .6))],
+  sparrowPeck: [0, .35, .7].map((t, k) => tone(93 + k * 2, 88 + k * 2, .06, .03, t)),
+  wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 
 // A bright, bouncy country tune in G major.

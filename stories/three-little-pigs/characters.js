@@ -187,10 +187,11 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0 }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
+  root.scale.setScalar(scale); // a scene may show a pig bigger, when it is that scene's main character
   root.add(character.root);
   const turn = createRigRotator(character);
   const r = look.height * .23;
@@ -262,7 +263,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
   let catchArms = 0, play = 0, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
-  let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0;
+  let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
@@ -298,6 +299,14 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         turn(`${side}Shoulder`, -.1 + Math.sin(breathe + sign) * .04 * calm, 0, sign * .25);
         turn(`${side}Elbow`, -.35);
       }
+      if (play && dance) { // a happy little dance while he plays: a bounce and a sway of the hips
+        danceClock += dt * 5;
+        const step = Math.sin(danceClock) * play * calm;
+        character.root.position.y = Math.abs(step) * .06;
+        turn('hips', 0, step * .2, step * .08);
+        turn('leftHip', -.25 * Math.max(0, step)); turn('leftKnee', .4 * Math.max(0, step));
+        turn('rightHip', -.25 * Math.max(0, -step)); turn('rightKnee', .4 * Math.max(0, -step));
+      } else character.root.position.y = 0;
       if (play) { // the flute at his snout, fingers moving
         turn('rightShoulder', -1.3 * play, 0, .1 * play); turn('rightElbow', -1.5 * play);
         turn('leftShoulder', -1.2 * play, 0, -.15 * play); turn('leftElbow', -1.7 * play);

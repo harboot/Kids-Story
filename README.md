@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs`.
+`?story=three-little-pigs` (`&scene=farm` or `&scene=straw`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -125,6 +125,14 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   splash), the clothesline (clothes flap), apple trees, the wooden cottage and the
   windmill far away. Vegetable patch, flowers, butterflies, many clouds, trees and
   mountains all round.
+- Scene 2 "The Straw House" (`straw-scene.js`, props in `meadow.js`): a yellow
+  meadow by the country road. Tap Pip (dances while he plays his flute, then waves),
+  his round straw house (the roof wobbles and straw floats off, then the house
+  sways; solid, no fading walls, as nobody goes inside), the farmer (wipes his brow,
+  then waves), the straw cart (rolls with straw bouncing, then tips its load), the
+  cow (big yawn and a moo, then a tail swish), the sparrows (fly up onto the straw
+  roof, then hop and peck) and the wheat field (a wave rolls across). Hay bales,
+  an apple tree, flowers, butterflies, clouds, hills and mountains (from scene 1).
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.

@@ -425,3 +425,30 @@ export function createClouds({ THREE, scene, kit }, { count = 8, seed = 23 } = {
   }
   return { update(dt) { group.rotation.y += dt * .008; } };
 }
+
+/** The sky dome: a gradient from a warm horizon to the blue above. */
+export function createSkyDome({ THREE, scene }, { horizon = 0xfff2d6, sky = 0x9ad8f5, name = 'Sky' } = {}) {
+  const geometry = new THREE.SphereGeometry(80, 24, 12);
+  const low = new THREE.Color(horizon), high = new THREE.Color(sky), c = new THREE.Color(), colors = [];
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, p.getY(i) / 30))); colors.push(c.r, c.g, c.b); }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  dome.name = name;
+  dome.renderOrder = -1;
+  scene.add(dome);
+  return dome;
+}
+
+/** Soft green hills in a ring round the scene (scenery, batched). */
+export function createHills({ THREE, scene, kit }, { seed = 3, colors = [0x7fbf5f, 0x6fae55, 0x8fca6a] } = {}) {
+  const random = seededRandom(seed);
+  const group = addGroup(THREE, scene, 'Hills');
+  const hill = colors.map(kit.matte);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * TAU + random() * .3, r = 26 + random() * 8, s = 5 + random() * 5;
+    kit.mesh(kit.facet, hill[i % 3], Math.sin(a) * r, 0, Math.cos(a) * r, s * 1.6, s * .6, s, group);
+  }
+  batchStaticMeshes(THREE, group);
+  return group;
+}
