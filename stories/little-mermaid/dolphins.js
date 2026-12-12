@@ -27,7 +27,7 @@ function buildDolphin({ THREE, kit }, parent, name, color) {
   return { root, body, tail };
 }
 
-export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f84a8 }) {
+export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f84a8, center = { x: 0, z: 0 } }) {
   const { THREE, scene, sea, splash, sound = () => {}, reducedMotion = () => false } = ctx;
   const holder = addGroup(THREE, scene, `Dolphin ${id}`);
   const dolphin = buildDolphin(ctx, holder, `Dolphin ${id} model`, color);
@@ -60,7 +60,7 @@ export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f8
       angle += speed * dt * calm;
       swim += dt * 1.1;
       roll += rollRate * dt;
-      const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
+      const x = center.x + Math.sin(angle) * radius, z = center.z + Math.cos(angle) * radius;
       // Idle: it swims just under the surface and rolls up over a wave now and then.
       const surfacing = Math.max(0, Math.sin(swim)) ** 2;
       const y = sea.height(x, z) - .45 + surfacing * .55 + hop;
@@ -70,5 +70,43 @@ export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f8
       dolphin.tail.rotation.x = Math.sin(swim * 5) * .3;
     },
     reset() { reaction.reset(); roll = 0; },
+  };
+}
+
+/**
+ * A few dolphins far out at sea (beyond the camera), leaping over the waves one
+ * after another on their own: life on the horizon. Not tap targets.
+ */
+export function createDistantDolphins(ctx, spots) {
+  const { THREE, scene, sea, splash, reducedMotion = () => false } = ctx;
+  const leapers = spots.map(({ x, z, heading, delay }, i) => {
+    const holder = addGroup(THREE, scene, `Distant dolphin ${i + 1}`, x, 0, z, heading);
+    const dolphin = buildDolphin(ctx, holder, `Distant dolphin ${i + 1} model`, i % 2 ? 0x6f93b5 : 0x5f84a8);
+    dolphin.root.rotation.order = 'YXZ';
+    return { x, z, dolphin, clock: -delay, swim: i, last: 0 };
+  });
+  const cycle = 4.8, air = 1.6, at = new THREE.Vector3();
+  return {
+    update(dt) {
+      const calm = reducedMotion() ? .4 : 1;
+      for (const leaper of leapers) {
+        leaper.clock += dt * calm;
+        leaper.swim += dt * 5;
+        const t = ((leaper.clock % cycle) + cycle) % cycle, k = t / air, flying = leaper.clock >= 0 && k < 1;
+        const { root, tail } = leaper.dolphin;
+        root.visible = flying;
+        if (!flying) { leaper.last = 0; continue; }
+        // A leaping arc moving forward, nose up on the way out, down on the way in.
+        root.position.set(0, sea.height(leaper.x, leaper.z) - .3 + pulse(k) * 1.9, (k - .5) * 3.2);
+        root.rotation.set(-Math.cos(Math.PI * k) * .8, 0, 0);
+        tail.rotation.x = Math.sin(leaper.swim) * .25;
+        // A splash as it leaves the water and as it dives back in.
+        if ([.05, .92].some(mark => leaper.last < mark && k >= mark)) {
+          root.getWorldPosition(at);
+          splash?.emit({ x: at.x, y: sea.height(at.x, at.z), z: at.z }, { amount: 8, speed: 2, spread: .5 });
+        }
+        leaper.last = k;
+      }
+    },
   };
 }

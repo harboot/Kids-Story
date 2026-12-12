@@ -52,34 +52,55 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   dome.renderOrder = -1;
   scene.add(dome);
 
-  // Stars: one Points draw call.
-  const starPositions = [];
-  for (let i = 0; i < 320; i++) {
-    const a = random() * TAU, up = .12 + random() * .85, r = 70;
-    starPositions.push(Math.cos(a) * Math.cos(up * Math.PI / 2) * r, Math.sin(up * Math.PI / 2) * r, Math.sin(a) * Math.cos(up * Math.PI / 2) * r);
-  }
-  const starGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
-  const starMaterial = new THREE.PointsMaterial({ color: 0xfff8e0, size: 2.2, sizeAttenuation: false, fog: false });
-  const stars = new THREE.Points(starGeometry, starMaterial);
+  // Stars: small faceted sparkles, one instanced draw call. Real geometry (not
+  // 2-pixel points) so they read on high-density screens; most sit low in the sky,
+  // where the camera sees it above the sea.
+  const starCount = 280;
+  const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff8e0, fog: false }), starCount);
   stars.name = 'Stars';
   stars.visible = !storm;
+  const starMatrix = new THREE.Matrix4(), starQuat = new THREE.Quaternion(), starScale = new THREE.Vector3(), starAt = new THREE.Vector3();
+  for (let i = 0; i < starCount; i++) {
+    const a = random() * TAU, up = (.03 + random() ** 1.7 * .8) * Math.PI / 2, r = 70, size = .16 + random() ** 2 * .4;
+    starAt.set(Math.cos(a) * Math.cos(up) * r, Math.sin(up) * r, Math.sin(a) * Math.cos(up) * r);
+    starQuat.setFromAxisAngle(starScale.set(0, 1, 0), random() * TAU);
+    stars.setMatrixAt(i, starMatrix.compose(starAt, starQuat, starScale.setScalar(size)));
+  }
+  stars.frustumCulled = false;
   scene.add(stars);
+  const starMaterial = stars.material;
 
-  // The moon with a soft halo; tapping it makes it glow, then the stars twinkle.
-  const moon = addGroup(THREE, scene, 'Moon', -20, 22, -38);
+  // The big moon, half set into the sea at the horizon, with a soft halo and a
+  // glittering path of moonlight across the water. Tapping it makes it glow, then
+  // the stars twinkle.
+  const moonSpot = { x: -16, z: -34 };
+  const moon = addGroup(THREE, scene, 'Moon', moonSpot.x, .4, moonSpot.z);
+  moon.lookAt(0, .4, 0);
   moon.visible = !storm;
   const moonMaterial = new THREE.MeshBasicMaterial({ color: 0xfff1c9, fog: false });
-  moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3, 1), moonMaterial));
-  for (const [x, y, s] of [[-.9, .6, .7], [.8, -.4, .5], [.2, 1.2, .35]]) {
+  moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(6.5, 2), moonMaterial));
+  for (const [x, y, s] of [[-2, 2.6, 1.3], [1.9, 1.2, 1], [.4, 4.4, .7], [-3.6, .8, .6]]) {
     const crater = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), new THREE.MeshBasicMaterial({ color: 0xe8d9ae, fog: false }));
-    crater.position.set(x, y, 2.6);
+    crater.position.set(x, y, Math.sqrt(Math.max(0, 6.5 ** 2 - x * x - y * y)) - .3);
     moon.add(crater);
   }
   const haloMaterial = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(5.5, 1), haloMaterial);
+  const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(10, 1), haloMaterial);
   halo.name = 'Moon halo';
   moon.add(halo);
-  const moonHit = createHitBox(THREE, moon, { radius: 4.5, name: 'moon hit area' });
+  const moonHit = createHitBox(THREE, moon, { radius: 7, y: 2.5, name: 'moon hit area' });
+  // Moonlight on the water: flat glints from the moon toward the middle of the scene.
+  const glintCount = storm ? 0 : 70;
+  const glints = Array.from({ length: glintCount }, () => {
+    const along = .12 + random() ** .8 * .82, side = (random() - .5) * (1 - along * .7) * 5;
+    return { x: moonSpot.x * (1 - along) + side * .9, z: moonSpot.z * (1 - along) - side * .42, size: .25 + random() * .45, phase: random() * TAU, rate: .8 + random() * 1.2 };
+  });
+  const glintMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, .35).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), Math.max(1, glintCount));
+  glintMesh.name = 'Moonlight path';
+  glintMesh.visible = !storm;
+  glintMesh.frustumCulled = false;
+  scene.add(glintMesh);
   let glow = 0, twinkle = 0;
   const moonReaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, variation) { glow = variation ? pulse(t) * .4 : pulse(t); twinkle = variation ? pulse(t) : 0; },
@@ -146,7 +167,15 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
       haloMaterial.opacity = .14 + glow * .3;
       halo.scale.setScalar(1 + glow * .35);
       moonMaterial.color.setRGB(1, .95 + glow * .05, .79 + glow * .2);
-      starMaterial.size = 2.2 + twinkle * 1.6 + Math.sin(time * 2.3) * .25;
+      starMaterial.color.setRGB(1, .97, .88).multiplyScalar(.85 + twinkle * .6 + Math.sin(time * 2.3) * .1);
+      for (let i = 0; i < glintCount; i++) {
+        const g = glints[i];
+        g.phase += dt * g.rate;
+        starAt.set(g.x, surfaceHeight(g.x, g.z, t, swell) + .04, g.z);
+        starScale.set(g.size * (.4 + .6 * Math.abs(Math.sin(g.phase))) * (1 + glow * .4), 1, 1);
+        glintMesh.setMatrixAt(i, starMatrix.compose(starAt, starQuat.identity(), starScale));
+      }
+      if (glintCount) glintMesh.instanceMatrix.needsUpdate = true;
       for (let i = pending.length - 1; i >= 0; i--) {
         pending[i].wait -= dt;
         if (pending[i].wait <= 0) { burst(pending[i].point, { size: pending[i].size }); pending.splice(i, 1); }

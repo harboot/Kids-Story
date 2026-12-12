@@ -39,12 +39,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
   cracked mirror, an old music box with a dancer and an open chest; the Little
   Mermaid wonders at them. It reuses scene 1's sea floor, mermaid and creatures.
   Use the ‹ › buttons at the top left to move between scenes.
-- Scene 3 "The Fifteenth Birthday": the sea surface at night with stars, the
-  moon (tap: glow, twinkle), fireworks (tap the sky), a ship strung with lanterns,
-  the laughing prince on deck, two dolphins, the sisters far off (wave, then dive)
+- Scene 3 "The Fifteenth Birthday": the sea surface at night with a starry sky, a
+  big moon half set into the sea with a path of moonlight (tap: glow, twinkle),
+  fireworks (tap the sky), a ship strung with lanterns, the laughing prince on deck,
+  four dolphins (more leaping far out at sea), the sisters far off (wave, then dive)
   and the Little Mermaid rising from the water with a tail splash.
 - Scene 4 "The Storm": tall waves (tap: higher), dark clouds with rain and soft
-  lightning (tap the sky), the ship heeling over, floating planks, and the Little
+  lightning (tap the sky), the ship heeling over, four floating planks and drifting wreckage, and the Little
   Mermaid holding the prince (tap: she holds him tighter, then swims on).
 - Scene 5 "Saved on the Shore": a morning beach with the prince lying on the sand
   (tap: he lifts his head and looks round, then lifts a hand), a kind girl (tap:
