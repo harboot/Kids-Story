@@ -64,3 +64,29 @@ test('dragging up or down raises the camera to 20° beyond 30% of its height, or
   orbit.reset();
   assert.equal(orbit.pose().position[1], 4.2);
 });
+
+test('a turn limit keeps an interior scene to its open side: no full turn, it stops softly at the ends', () => {
+  const orbit = createSceneOrbit({ position: [0, 4, 10], target: [0, 1, 0], turnLimit: 1 });
+  assert.equal(orbit.turnLimit, 1);
+  for (let i = 0; i < 40; i++) { orbit.drag(-200, 800); orbit.update(1 / 60); }
+  orbit.release();
+  for (let i = 0; i < 120; i++) orbit.update(1 / 60);
+  assert.ok(Math.abs(orbit.angle - 1) < 1e-9, `held at the limit (${orbit.angle})`);
+  assert.equal(orbit.moving, false, 'no coasting against the end');
+  for (let i = 0; i < 80; i++) { orbit.drag(200, 800); orbit.update(1 / 60); }
+  assert.ok(Math.abs(orbit.angle + 1) < 1e-9, 'and at the other end');
+  orbit.nudge(-.5);
+  assert.ok(Math.abs(orbit.angle + 1) < 1e-9, 'keys stop there too');
+  assert.ok(orbit.pose().position[2] > 10 * Math.cos(1) - 1e-6, 'the camera stays on the open side');
+  assert.throws(() => createSceneOrbit({ position: [0, 4, 10], target: [0, 1, 0], turnLimit: -1 }));
+});
+
+test('without a turn limit the orbit still turns all the way round', () => {
+  const orbit = createSceneOrbit({ position: [0, 4, 10], target: [0, 1, 0] });
+  assert.equal(orbit.turnLimit, null);
+  for (let i = 0; i < 60; i++) { orbit.drag(-200, 800); orbit.update(1 / 60); }
+  assert.ok(orbit.angle > 0 && orbit.angle < Math.PI * 2);
+  let total = 0;
+  for (let i = 0; i < 60; i++) { orbit.drag(-200, 800); total += 200 / 800 * Math.PI; orbit.update(1 / 60); }
+  assert.ok(total > Math.PI * 2, 'more than a full turn was asked and allowed');
+});

@@ -228,7 +228,8 @@ walls). Stage 2 adds the characters (`characters.js`: Pinocchio, one child rig a
 wooden puppet or, after `becomeBoy()`, a real boy, with a nose that grows a step a
 tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
-bed, the village with lemon and olive trees). Open it with `?story=pinocchio`
+bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
+turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
 (`&scene=workshop`).
 
 ## Development

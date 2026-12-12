@@ -3,20 +3,31 @@
 // Dragging up or down raises or lowers the camera, and it stays there: down to
 // `tiltRange` (30%) below its height above the target, and up to `tiltUp` degrees
 // (20°) steeper than 30% above it.
+// `turnLimit` (radians, optional) keeps the turn within ±turnLimit of the starting
+// side instead of a full 360° (an interior seen only through its open front).
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20 }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
   const dx = position[0] - target[0], dz = position[2] - target[2];
   const radius = Math.hypot(dx, dz), startAngle = Math.atan2(dx, dz);
   if (radius < 1e-6) throw new RangeError('Orbit camera must not sit above its target');
+  if (turnLimit !== null && !(Number.isFinite(turnLimit) && turnLimit > 0)) throw new RangeError('Invalid orbit turn limit');
   let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1, tilt = 0;
+  // Full turns wrap round; a limited turn stops softly at either end.
+  const turn = to => {
+    if (turnLimit === null) return wrap(to);
+    const held = Math.max(-turnLimit, Math.min(turnLimit, to));
+    if (held !== to) velocity = 0;
+    return held;
+  };
 
   return {
     get angle() { return angle; },
+    get turnLimit() { return turnLimit; },
     get velocity() { return velocity; },
     /** -1 (lowest) … 1 (highest). */
     get tilt() { return tilt; },
@@ -34,19 +45,20 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     /** End of a drag: keep the last speed and let it coast. */
     release() { holding = false; },
     /** Turn by a fixed amount (keyboard). */
-    nudge(radians) { if (Number.isFinite(radians)) { angle = wrap(angle + radians); velocity = 0; } },
+    nudge(radians) { if (Number.isFinite(radians)) { angle = turn(angle + radians); velocity = 0; } },
     update(dt) {
       if (!Number.isFinite(dt) || dt <= 0) return false;
       if (pending !== 0) {
-        angle = wrap(angle + pending);
+        angle = turn(angle + pending);
         const speed = Math.max(-maxSpeed, Math.min(maxSpeed, pending / dt));
         velocity = velocity * .35 + speed * .65;
+        if (turnLimit !== null && Math.abs(angle) >= turnLimit && Math.sign(velocity) === Math.sign(angle)) velocity = 0;
         pending = 0;
         return true;
       }
       if (holding) { velocity = 0; return false; }
       if (velocity === 0) return false;
-      angle = wrap(angle + velocity * dt);
+      angle = turn(angle + velocity * dt);
       velocity *= Math.exp(-damping * dt);
       if (Math.abs(velocity) < minSpeed) velocity = 0;
       return true;
