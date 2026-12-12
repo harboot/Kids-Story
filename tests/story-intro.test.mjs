@@ -13,6 +13,8 @@ import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
 import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
 import { GARDEN_INTRO, GARDEN_LAYOUT } from '../stories/little-mermaid/garden-scene.js';
+import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
+import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -59,7 +61,8 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
   const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden]) for (const scale of [1, 1.45]) {
+  const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -227,5 +230,24 @@ test('scene 8 follows the story: the palace steps, her new legs, the prince, the
     intro.update(1 / 60);
   }
   assert.deepEqual(order, ['legs', 'prince', 'dance']);
+  assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('scene 9 follows the story: the ship of lanterns, the prince dancing with the girl, then the Little Mermaid at the rail', () => {
+  const L = PARTY_LAYOUT;
+  const intro = createStoryIntro(PARTY_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  assert.ok(intro.apply(pose).position[1] > 10, 'starts high in the starry sky');
+  const order = [];
+  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
+  for (let frame = 0; frame <= 10 * 60; frame++) {
+    const { target } = intro.apply(pose);
+    const last = order[order.length - 1];
+    if (last !== 'couple' && near(target, L.couple.x, L.couple.z, .3)) order.push('couple');
+    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .3)) order.push('mermaid');
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(order, ['couple', 'mermaid']);
   assert.deepEqual(intro.apply(pose), pose);
 });

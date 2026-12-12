@@ -43,5 +43,10 @@ export const metadata = Object.freeze({
       title: 'Dancing at the Palace',
       text: 'She woke on the palace steps with two legs. The prince found her and took her inside. She could not speak, but when she danced, everyone smiled.',
     }),
+    Object.freeze({
+      id: 'party',
+      title: 'The Party Ship',
+      text: 'One day, the prince met the girl from the beach again. He thought she had saved him, and they were very happy together. The Little Mermaid felt sad, but she wished them joy with all her heart.',
+    }),
   ]),
 });

@@ -96,6 +96,13 @@ export const SOUNDS = Object.freeze({
   water: [noise(80, 74, 1, .03, 0, 2.5, .1), note(84, .3, .02, .6, { wave: 'sine' })],
   jump: [...[0, .38, .76].map(t => tone(72, 79, .12, .035, t)), note(88, .3, .025, 1.1, { wave: 'sine' })],
   visitorWave: bell([76, 79, 84], .035, { step: .15, duration: .4, wave: 'sine' }),
+  lanterns: bell([72, 76, 79, 84, 88, 84, 79, 76], .03, { step: .14, duration: .45, wave: 'sine' }),
+  flagFlap: [noise(76, 70, .25, .035, 0, 2, .01), noise(76, 70, .25, .035, .3, 2, .01), noise(76, 70, .25, .03, .6, 2, .01)],
+  partyDance: bell([67, 71, 74, 79, 74, 71, 67, 71, 74], .035, { step: .26, duration: .5, wave: 'triangle' }),
+  bowCouple: [tone(64, 60, .4, .035), ...bell([76, 79, 84], .03, { step: .25, duration: .6, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  railSigh: [tone(64, 57, 1, .03), note(76, .6, .02, .9, { wave: 'sine' })],
+  wish: bell([79, 83, 86, 91, 95, 98], .03, { step: .2, duration: .7, wave: 'sine' }),
+  hullSplash: [noise(68, 54, .6, .045, 0, 1.2, .02), noise(70, 56, .5, .035, .35, 1.2, .02)],
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 
