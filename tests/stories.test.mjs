@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { storyMetadata } from '../stories/catalog.js';
+import { createSceneLoader } from '../core/scene-loader.js';
+
+for (const [id, metadata] of Object.entries(storyMetadata)) {
+  test(`${id}: every scene matches its metadata and has tappable objects`, async () => {
+    const definition = (await import(`../stories/${id}/index.js`)).default;
+    assert.equal(definition.id, id);
+    const { sceneFactories } = definition.load();
+    assert.deepEqual(sceneFactories.map(entry => entry.id), metadata.scenes.map(scene => scene.id));
+    const loader = createSceneLoader(THREE);
+    for (const [index, entry] of sceneFactories.entries()) {
+      const scene = loader.load(entry, index), meta = metadata.scenes[index];
+      assert.equal(scene.config.title, meta.title);
+      assert.equal(scene.config.text, meta.text);
+      assert.ok(meta.text.split(/[.!?]\s/).length <= 3, 'one to three short sentences');
+      assert.ok(scene.tapTargets.length > 0, 'at least one object reacts to taps');
+      for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}), target.id);
+      for (let i = 0; i < 120; i++) scene.update?.(1 / 60);
+      scene.reset?.();
+    }
+    loader.unload();
+  });
+}
