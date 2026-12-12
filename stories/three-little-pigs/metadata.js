@@ -1,0 +1,13 @@
+export const metadata = Object.freeze({
+  id: 'three-little-pigs',
+  title: 'The Three Little Pigs',
+  canvasLabel: '3D farm story scene',
+  // Scenes are added one by one as they are built (the full plan has nine).
+  scenes: Object.freeze([
+    Object.freeze({
+      id: 'farm',
+      title: 'Off Into the World',
+      text: "Once upon a time, three little pigs lived with their mother on a sunny farm. One morning she said, 'You are big now. Go and build houses of your own!'",
+    }),
+  ]),
+});

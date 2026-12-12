@@ -102,6 +102,15 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
 
+### The Three Little Pigs (in progress)
+
+The second story (`stories/three-little-pigs/`, plan: nine scenes with upright pigs
+Pip, Pod and Penny, Mother Pig and a friendly wolf, Wolfie). Stage 1 is the
+foundation: the story is listed in Choose Story (placeholder thumbnail), and scene 1
+"Off Into the World" has Mother Pig's farm with the cottage built from fading wall
+panels (`fading-walls.js`, `houses.js`: box and round houses). Open it with
+`?story=three-little-pigs`.
+
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
