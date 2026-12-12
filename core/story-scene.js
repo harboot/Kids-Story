@@ -1,4 +1,5 @@
 import { validateTapTargets } from './tap-interactions.js';
+import { validateIntro } from './story-intro.js';
 
 // Standard story diorama: a round scene seen from slightly above. +Z faces the
 // starting camera; the child turns the camera all the way around the target.
@@ -9,7 +10,7 @@ export const STORY_SCENE = Object.freeze({
 });
 
 export function createStoryScene({ id, title, text, renderScene, position = STORY_SCENE.position,
-  target = STORY_SCENE.target, framing = {} }) {
+  target = STORY_SCENE.target, framing = {}, intro } = {}) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   const words = v => typeof v === 'string' && v.trim().length > 0;
   if (!words(id) || !words(title) || !words(text) || !renderScene?.isScene || !vector(position) || !vector(target) ||
@@ -18,7 +19,8 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
   if (![frame.referenceAspect, frame.verticalFov, frame.minVerticalFov].every(Number.isFinite) ||
       frame.referenceAspect <= 0 || frame.minVerticalFov <= 0 || frame.verticalFov >= 180 || frame.minVerticalFov > frame.verticalFov)
     throw new RangeError('Invalid story scene framing');
-  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene });
+  if (intro !== undefined) validateIntro(intro); // The opening cinematic (core/story-intro.js); a default one otherwise.
+  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro });
 
   function complete({ tapTargets = [], update, reset, unload, music } = {}) {
     if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');

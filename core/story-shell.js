@@ -50,7 +50,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function poseCamera() {
     if (!orbit) return;
-    const { position, target } = focus.apply(intro.apply(orbit.pose()));
+    const { position, target } = focus.apply(intro.apply(orbit.pose(), orbit.distanceScale));
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
     view.camera.updateMatrixWorld();
@@ -81,6 +81,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       view.sceneChanged();
       audio.setScore(scene.music ?? null);
       focus.stop();
+      intro.setIntro(scene.config.intro);
       playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;

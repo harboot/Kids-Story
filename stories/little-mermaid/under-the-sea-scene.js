@@ -8,12 +8,32 @@ import { createMermaids } from './mermaids.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
+const TAU = Math.PI * 2;
+const HERO_FACE = [0, 2.7, .7]; // The Little Mermaid's head and shoulders.
+
+/**
+ * The 7-second opening cinematic follows the story text:
+ * "Deep in the blue sea": high above, looking down on the Little Mermaid, then
+ * spiralling down toward the sea floor; "lives the Little Mermaid": a close-up of
+ * her; then a full turn that pulls back to show all the sea life around her.
+ */
+export const UNDER_THE_SEA_INTRO = Object.freeze({
+  duration: 7,
+  endAngle: -TAU,
+  keys: Object.freeze([
+    { t: 0, look: [0, 2, .7], angle: 2.2, distance: .9, height: 12 }, // straight down on her from near the surface
+    { t: 1.3, look: [0, 1.3, .7], angle: .9, distance: 4.6, height: 3.4 }, // spiralling down: the deep sea floor
+    { t: 2.3, look: HERO_FACE, angle: -.25, distance: 2.3, height: .25 }, // close-up of the Little Mermaid
+    { t: 3, look: HERO_FACE, angle: -.45, distance: 2.1, height: .3 },
+    { t: 4.9, look: [0, 1.3, 0], angle: -3.4, distance: 7.4, height: 4.2 }, // turning round the sea life
+  ]),
+});
 
 // Scene 1: the undersea diorama (sea-floor.js) and the creatures that live in it
 // (sea-creatures.js), with the Little Mermaid and her two sisters in the middle
 // (mermaids.js).
 export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: UNDER_THE_SEA_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
 
   setupSceneLighting(THREE, scene, {
