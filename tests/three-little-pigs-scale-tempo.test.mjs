@@ -7,8 +7,8 @@ import story from '../stories/three-little-pigs/index.js';
 // Size and tempo rules for every scene (see AGENTS.md): no tappable object smaller
 // than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
-const SCENERY = /^(cottage$|birds$|apple-tree-|well$|clothesline$|windmill$)/; // scenery, not figures
-const MAIN = { farm: 'mother-pig' }; // the main (largest) character of each scene
+const SCENERY = /^(cottage$|birds$|apple-tree-|well$|clothesline$|windmill$|straw-house$|hay-cart$|wheat$)/; // scenery, not figures
+const MAIN = { farm: 'mother-pig', straw: 'pip' }; // the main (largest) character of each scene
 
 const FACTORIES = story.load().sceneFactories;
 function build(index) {

@@ -9,5 +9,10 @@ export const metadata = Object.freeze({
       title: 'Off Into the World',
       text: "Once upon a time, three little pigs lived with their mother on a sunny farm. One morning she said, 'You are big now. Go and build houses of your own!'",
     }),
+    Object.freeze({
+      id: 'straw',
+      title: 'The Straw House',
+      text: 'The first little pig met a farmer with a cart of straw. He built a straw house in no time at all, then sat down to play his flute.',
+    }),
   ]),
 });
