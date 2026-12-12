@@ -37,7 +37,7 @@ export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
   const outer = new THREE.Mesh(new THREE.ConeGeometry(.15, .5, 7).translate(0, .25, 0), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .9 }));
   const inner = new THREE.Mesh(new THREE.ConeGeometry(.08, .3, 6).translate(0, .15, 0), new THREE.MeshBasicMaterial({ color: 0xffe07a }));
   flame.add(outer, inner);
-  const light = new THREE.PointLight(0xff9a40, 2.6, 7, 1.4);
+  const light = new THREE.PointLight(0xffa850, 4, 11, 1.2); // a wide warm pool of light
   light.position.y = height + .4;
   root.add(light);
   let clock = x * 3 + z;
@@ -48,7 +48,7 @@ export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
       const flicker = (Math.sin(clock * 7.3) + Math.sin(clock * 11.7 + 1.3) * .6 + Math.sin(clock * 3.1)) * .07 * calm;
       flame.scale.set(1 + flicker * .5 + flare * .3, 1 + flicker + flare * .8, 1 + flicker * .5 + flare * .3);
       flame.rotation.z = Math.sin(clock * 2.3) * .06 * calm;
-      light.intensity = 2.6 + flicker * 4 + flare * 1.6;
+      light.intensity = 4 + flicker * 5 + flare * 2;
     },
   };
 }
@@ -349,7 +349,7 @@ export function createSheep({ THREE, scene, kit, sound = () => {}, reducedMotion
 export function createNightWoods({ THREE, scene, kit }, { seed = 9, count = 64, keepOut = () => false }) {
   const random = seededRandom(seed);
   const group = addGroup(THREE, scene, 'Birch and poplar woods');
-  const birch = lambert(THREE, 0xe0dcd4), mark = lambert(THREE, 0x2a2a2e), leaves = [0x4a6a44, 0x5a7a48, 0x3f5f3e].map(c => lambert(THREE, c)), poplar = [0x2f4f3a, 0x3a5a40].map(c => lambert(THREE, c)), bark = lambert(THREE, 0x5a4a3a);
+  const birch = lambert(THREE, 0xe0dcd4), mark = lambert(THREE, 0x2a2a2e), leaves = [0x5e8a54, 0x6e9a5a, 0x527a4c].map(c => lambert(THREE, c)), poplar = [0x426a4e, 0x4e7654].map(c => lambert(THREE, c)), bark = lambert(THREE, 0x5a4a3a);
   const spots = [];
   for (let i = 0; i < count; i++) {
     const a = random() * TAU, r = 10 + random() * 17, x = Math.sin(a) * r, z = Math.cos(a) * r;
