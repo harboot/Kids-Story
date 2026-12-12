@@ -187,11 +187,24 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0 }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
+  y += pedestal * scale; // standing on a little stack of bricks
   const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
   root.scale.setScalar(scale); // a scene may show a pig bigger, when it is that scene's main character
+  if (pedestal) { // the brick stack under the feet (part of the pig, so it turns and taps with it)
+    const stack = addGroup(THREE, root, 'Brick stack', 0, -pedestal, 0);
+    const courses = Math.max(1, Math.round(pedestal / .13)), brickH = pedestal / courses;
+    const reds = [0xb84a32, 0xa8402c, 0xc85a3a, 0x9a3a28].map(c => lambert(THREE, c)), brick = new THREE.BoxGeometry(.28, brickH - .015, .14);
+    for (let c = 0; c < courses; c++) for (let k = 0; k < 6; k++) {
+      const m = new THREE.Mesh(brick, reds[(c + k) % 4]);
+      const across = c % 2;
+      m.position.set(across ? (k % 3 - 1) * .145 : (Math.floor(k / 3) - .5) * .29, (c + .5) * brickH, across ? (Math.floor(k / 3) - .5) * .29 : (k % 3 - 1) * .145);
+      if (across) m.rotation.y = Math.PI / 2;
+      stack.add(m);
+    }
+  }
   root.add(character.root);
   const turn = createRigRotator(character);
   const r = look.height * .23;

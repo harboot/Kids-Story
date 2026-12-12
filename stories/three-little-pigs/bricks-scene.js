@@ -20,9 +20,9 @@ export const NIGHT = Object.freeze({ sky: 0x23345e, horizon: 0x4a5e94, top: 0x12
 // the low, unfinished front-left wall; her brothers laugh in front.
 export const BRICKS_LAYOUT = Object.freeze({
   house: { x: -.4, z: -5.2, torches: [{ x: -1.9, z: 3.9 }, { x: 1.9, z: 3.9 }, { x: 5, z: 1.4 }, { x: -5.4, z: -1.6 }] },
-  penny: { x: -2.9, z: -1.6, yaw: 2.6, scale: 1.5 },
-  pip: { x: 1.3, z: 1.9, yaw: -.45 },
-  pod: { x: 2.5, z: 2.5, yaw: -.8 },
+  penny: { x: -2.9, z: -1.6, yaw: 2.6, scale: 1.15, pedestal: .52 }, // the same size as her brothers, up on a stack of bricks
+  pip: { x: 1.3, z: 1.9, yaw: -.45, scale: 1.15 },
+  pod: { x: 2.5, z: 2.5, yaw: -.8, scale: 1.15 },
   pile: { x: 3.4, z: -.9, yaw: -.3 },
   props: { barrow: { x: -4.6, z: .3, yaw: .7 }, tub: { x: -1.2, z: .3, yaw: .3 }, sand: { x: 4.4, z: 1.6 } },
   torches: [{ x: -4.8, z: 2.8 }, { x: 5.6, z: -.4 }],
