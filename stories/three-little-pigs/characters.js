@@ -1,0 +1,394 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+// The characters of "The Three Little Pigs": Pip, Pod, Penny, Mother Pig and
+// Wolfie. They walk upright: the Universal Humanoid body and rig (arms, legs,
+// clothes, shoes) with an animal head of their own on the head joint, white
+// gloves and a tail. The animal heads are this story's documented exception to
+// the humanoid rule in AGENTS.md. All designs are original.
+const TAU = Math.PI * 2;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const hex = n => '#' + n.toString(16).padStart(6, '0');
+
+export const PIGS = Object.freeze({
+  pip: Object.freeze({ id: 'pip', name: 'Pip', height: 1.22, preset: 'heavy', skin: 0xf7c6cf, cheek: 0xff8fa8,
+    top: { style: 't_shirt', color: '#7bc8f6' }, bottom: { style: 'shorts', color: '#3f6fb0' }, shoes: '#8a5a3a', scarf: 0xffd23f }),
+  pod: Object.freeze({ id: 'pod', name: 'Pod', height: 1.25, preset: 'heavy', skin: 0xf2a0b4, cheek: 0xff7a96,
+    top: { style: 'long_sleeve_shirt', color: '#a58ad8' }, bottom: { style: 'trousers', color: '#4a4a7a' }, shoes: '#6a4a3a', hat: 0xe8c45a }),
+  penny: Object.freeze({ id: 'penny', name: 'Penny', height: 1.28, preset: 'heavy', skin: 0xf5d9c4, cheek: 0xff9a9a,
+    top: { style: 't_shirt', color: '#ff8a5c' }, bottom: { style: 'shorts', color: '#d0503a' }, shoes: '#7a4a2a', apron: 0x5fb35a }),
+  mother: Object.freeze({ id: 'mother-pig', name: 'Mother Pig', height: 1.72, preset: 'female', skin: 0xf4b8c4, cheek: 0xff8fa8,
+    top: { style: 'long_sleeve_shirt', color: '#5f8fd8' }, bottom: { style: 'trousers', color: '#5f8fd8' }, shoes: '#8a4a5a', dress: 0x5f8fd8, apron: 0xffffff, kerchief: 0xff6b6b }),
+});
+export const WOLFIE = Object.freeze({ id: 'wolfie', name: 'Wolfie', height: 1.6, preset: 'slim', fur: 0x8a9bb5, muzzle: 0xd7dde8,
+  top: { style: 'sleeveless_vest', color: '#e0a83a' }, bottom: { style: 'trousers', color: '#4a6fa5' }, shoes: '#5a4030', scarf: 0xd8403a });
+
+const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+
+function buildBody(THREE, look, skin) {
+  const character = createHumanoidCharacter({
+    version: 1, id: look.id,
+    body: { preset: look.preset, height: look.height, headSize: 1 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.2 },
+    skin: { color: hex(skin) },
+    hair: { style: 'bald', color: '#000000' },
+    clothing: { top: look.top, bottom: look.bottom, footwear: { style: 'shoes', color: look.shoes } },
+  }, { hooks: { parts: { head() {}, hair() {} } } }); // the animal head replaces the human one
+  return character;
+}
+
+// White cartoon gloves over both hands.
+function addGloves(THREE, character, size) {
+  const glove = lambert(THREE, 0xffffff), geometry = new THREE.IcosahedronGeometry(1, 1);
+  for (const side of ['left', 'right']) {
+    const hand = character.joints.get(`${side}Wrist`);
+    const mitt = new THREE.Mesh(geometry, glove);
+    mitt.name = 'Glove';
+    mitt.scale.set(size * 1.1, size * 1.25, size);
+    mitt.position.y = -size * .5;
+    hand.add(mitt);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(size * 1.05, size * 1.05, size * .5, 8), glove);
+    cuff.position.y = size * .35;
+    hand.add(cuff);
+  }
+}
+
+/** A big round pig head: snout with nostrils, round eyes, pink cheeks, pointed ears that flick. */
+function buildPigHead(THREE, parent, look, r) {
+  const head = addGroup(THREE, parent, 'Pig head', 0, r * .78, r * .05);
+  const skin = lambert(THREE, look.skin), dark = lambert(THREE, 0x6a3a44), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x2a1e22);
+  const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), skin);
+  skull.scale.set(1.05, .95, 1);
+  head.add(skull);
+  const snout = new THREE.Mesh(new THREE.CylinderGeometry(r * .36, r * .4, r * .34, 12).rotateX(Math.PI / 2), lambert(THREE, look.cheek));
+  snout.position.set(0, -r * .14, r * .93);
+  head.add(snout);
+  for (const s of [-1, 1]) {
+    const nostril = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .07, 0), dark);
+    nostril.position.set(s * r * .13, -r * .14, r * 1.1);
+    nostril.scale.z = .4;
+    head.add(nostril);
+    const eye = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .17, 1), white);
+    eye.position.set(s * r * .36, r * .22, r * .8);
+    eye.scale.set(1, 1.15, .6);
+    head.add(eye);
+    const pupil = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .085, 1), black);
+    pupil.position.set(s * r * .34, r * .2, r * .9);
+    head.add(pupil);
+    const shine = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .03, 0), white);
+    shine.position.set(s * r * .31, r * .25, r * .95);
+    head.add(shine);
+    const cheek = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .16, 1), lambert(THREE, look.cheek));
+    cheek.position.set(s * r * .6, -r * .2, r * .66);
+    cheek.scale.set(1, .7, .4);
+    head.add(cheek);
+  }
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(r * .22, r * .035, 4, 10, Math.PI), dark);
+  smile.position.set(0, -r * .42, r * .82);
+  smile.rotation.set(-.3, 0, Math.PI);
+  head.add(smile);
+  const ears = [-1, 1].map(s => {
+    const pivot = addGroup(THREE, head, 'Pig ear', s * r * .55, r * .72, 0);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(r * .26, r * .5, 4), skin);
+    ear.position.y = r * .22;
+    ear.rotation.y = Math.PI / 4;
+    pivot.add(ear);
+    pivot.rotation.z = -s * .45;
+    return { pivot, s };
+  });
+  return { head, ears };
+}
+
+/** A friendly wolf head: long snout with a big round nose, round eyes, big droopy ears. No pointy teeth. */
+function buildWolfHead(THREE, parent, look, r) {
+  const head = addGroup(THREE, parent, 'Wolf head', 0, r * .75, r * .05);
+  const fur = lambert(THREE, look.fur), light = lambert(THREE, look.muzzle), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x22262e);
+  const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), fur);
+  skull.scale.set(1, .95, 1);
+  head.add(skull);
+  const snout = new THREE.Mesh(new THREE.CylinderGeometry(r * .3, r * .45, r * 1.1, 8).rotateX(Math.PI / 2), light);
+  snout.position.set(0, -r * .22, r * 1.15);
+  head.add(snout);
+  const nose = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .2, 1), black);
+  nose.position.set(0, -r * .12, r * 1.72);
+  head.add(nose);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .18, 1), white);
+    eye.position.set(s * r * .34, r * .25, r * .78);
+    eye.scale.set(1, 1.1, .6);
+    head.add(eye);
+    const pupil = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .09, 1), black);
+    pupil.position.set(s * r * .32, r * .24, r * .88);
+    head.add(pupil);
+  }
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(r * .2, r * .035, 4, 10, Math.PI), black);
+  smile.position.set(0, -r * .5, r * 1.1);
+  smile.rotation.set(-.6, 0, Math.PI);
+  head.add(smile);
+  // Cheeks that puff up when he huffs and puffs.
+  const cheeks = [-1, 1].map(s => {
+    const cheek = new THREE.Mesh(new THREE.IcosahedronGeometry(r * .3, 1), fur);
+    cheek.position.set(s * r * .52, -r * .3, r * .6);
+    cheek.scale.setScalar(.3);
+    head.add(cheek);
+    return cheek;
+  });
+  const ears = [-1, 1].map(s => {
+    const pivot = addGroup(THREE, head, 'Wolf ear', s * r * .6, r * .7, -r * .1);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(r * .3, r * .9, 4), fur);
+    ear.position.y = r * .4;
+    ear.rotation.y = Math.PI / 4;
+    pivot.add(ear);
+    pivot.rotation.z = -s * 1.1; // big ears that droop to the sides
+    return { pivot, s };
+  });
+  return { head, ears, cheeks, nose };
+}
+
+/** Small music notes (a head and a stem) that float up and fade: from Pip's flute or Pod's fiddle. */
+export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a } = {}) {
+  const material = lambert(THREE, color), head = new THREE.IcosahedronGeometry(.07, 0), stem = new THREE.BoxGeometry(.018, .16, .018).translate(.06, .08, 0);
+  const notes = Array.from({ length: count }, () => {
+    const group = addGroup(THREE, parent, 'Music note', 0, 0, 0);
+    group.add(new THREE.Mesh(head, material), new THREE.Mesh(stem, material));
+    group.visible = false;
+    return { group, age: 0, life: 1.6, vx: 0, sway: 0 };
+  });
+  let cursor = 0;
+  return {
+    emit(point) {
+      const n = notes[cursor];
+      cursor = (cursor + 1) % count;
+      n.group.position.copy(point);
+      n.age = 0; n.vx = (Math.random() - .5) * .3; n.sway = Math.random() * TAU;
+      n.group.visible = true;
+    },
+    update(dt) {
+      for (const n of notes) {
+        if (!n.group.visible) continue;
+        n.age += dt;
+        if (n.age >= n.life) { n.group.visible = false; continue; }
+        n.group.position.y += dt * .55;
+        n.group.position.x += dt * (n.vx + Math.sin(n.age * 3 + n.sway) * .15);
+        n.group.scale.setScalar(Math.sin(Math.PI * n.age / n.life) * 1.3 + .05);
+      }
+    },
+    clear() { for (const n of notes) n.group.visible = false; },
+  };
+}
+
+/**
+ * A pig. `kind` picks the look and the tap reactions:
+ * pip: plays his flute (notes float up), then waves; pod: throws his straw hat up
+ * and catches it, then waves; penny: raises her shovel high, then salutes;
+ * mother: waves her handkerchief, then hugs (arms open and close).
+ */
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0 }) {
+  const look = PIGS[kind];
+  const character = buildBody(THREE, look, look.skin);
+  const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character);
+  const r = look.height * .23;
+  const { head, ears } = buildPigHead(THREE, character.joints.get('head'), look, r);
+  addGloves(THREE, character, look.height * .045);
+  // Curly tail.
+  const tail = addGroup(THREE, character.joints.get('hips'), 'Pig tail', 0, -look.height * .02, -look.height * .13);
+  tail.add(new THREE.Mesh(new THREE.TorusGeometry(look.height * .04, look.height * .014, 4, 10, TAU * .8), lambert(THREE, look.skin)));
+  tail.rotation.y = Math.PI / 2;
+  const prop = {};
+  if (look.scarf) { // Pip's yellow scarf with a little tail
+    const scarf = lambert(THREE, look.scarf);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(look.height * .085, look.height * .03, 5, 12).rotateX(Math.PI / 2), scarf);
+    character.joints.get('neck').add(ring);
+    const end = new THREE.Mesh(new THREE.BoxGeometry(look.height * .06, look.height * .14, look.height * .02), scarf);
+    end.position.set(look.height * .05, -look.height * .07, look.height * .08);
+    end.rotation.z = .3;
+    character.joints.get('neck').add(end);
+    // The flute in his right hand.
+    prop.flute = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .42, 6), lambert(THREE, 0xc89a5a));
+    prop.flute.rotation.x = Math.PI / 2;
+    prop.flute.position.set(0, -.06, .12);
+    character.joints.get('rightWrist').add(prop.flute);
+  }
+  if (look.hat) { // Pod's straw hat, which he throws up and catches
+    prop.hat = addGroup(THREE, head, 'Straw hat', 0, r * .78, 0);
+    const straw = lambert(THREE, look.hat);
+    prop.hat.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.1, r * .06, 12), straw));
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(r * .55, r * .62, r * .45, 10), straw);
+    crown.position.y = r * .24;
+    prop.hat.add(crown);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(r * .63, r * .63, r * .1, 10), lambert(THREE, 0xd8403a));
+    band.position.y = r * .08;
+    prop.hat.add(band);
+    prop.hatRest = prop.hat.position.y;
+  }
+  if (look.apron && kind === 'penny') { // Penny's green apron and her shovel
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(look.height * .26, look.height * .3, look.height * .02), lambert(THREE, look.apron));
+    apron.position.set(0, -look.height * .05, look.height * .12);
+    character.joints.get('hips').add(apron);
+    const bib = new THREE.Mesh(new THREE.BoxGeometry(look.height * .18, look.height * .14, look.height * .02), lambert(THREE, look.apron));
+    bib.position.set(0, look.height * .05, look.height * .13);
+    character.joints.get('chest').add(bib);
+    prop.shovel = addGroup(THREE, character.joints.get('rightWrist'), 'Shovel', 0, -.05, .02);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .6, 6), lambert(THREE, 0xa77a4c));
+    handle.position.y = -.12;
+    prop.shovel.add(handle);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(.2, .24, .03), lambert(THREE, 0x9aa4b0));
+    blade.position.y = -.5;
+    prop.shovel.add(blade);
+    prop.shovel.rotation.x = .2;
+  }
+  if (kind === 'mother') { // a long dress, a white apron, a red kerchief and a handkerchief
+    const dress = new THREE.Mesh(new THREE.CylinderGeometry(look.height * .14, look.height * .27, look.height * .42, 12, 1, true).translate(0, -look.height * .2, 0),
+      lambert(THREE, look.dress, { side: THREE.DoubleSide }));
+    character.joints.get('hips').add(dress);
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(look.height * .2, look.height * .32, look.height * .02), lambert(THREE, look.apron));
+    apron.position.set(0, -look.height * .17, look.height * .16);
+    apron.rotation.x = -.18;
+    character.joints.get('hips').add(apron);
+    const kerchief = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 1.02, 1), lambert(THREE, look.kerchief));
+    kerchief.scale.set(1.04, .6, 1.02);
+    kerchief.position.y = r * .45;
+    head.add(kerchief);
+    prop.hanky = new THREE.Mesh(new THREE.PlaneGeometry(.2, .2), lambert(THREE, 0xffffff, { side: THREE.DoubleSide }));
+    prop.hanky.position.set(0, -.12, .05);
+    character.joints.get('rightWrist').add(prop.hanky);
+  }
+  const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
+  const duration = 2.6;
+  let catchArms = 0, play = 0, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0;
+  const reaction = createTapReaction({ duration, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .4 : 1;
+      play = kind === 'pip' && !variation ? hold(t, 0, .8) : 0;
+      toss = kind === 'pod' && !variation ? pulse(t) * calm : 0;
+      catchArms = kind === 'pod' && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
+      tossSpin = kind === 'pod' && !variation ? smooth(t) * TAU : 0; // one whole turn, ending where it began
+      raise = kind === 'penny' && !variation ? hold(t, 0, .7, .3) : 0;
+      salute = kind === 'penny' && variation ? hold(t, 0, .78) : 0;
+      hanky = kind === 'mother' && !variation ? hold(t, 0, .7, .3) : 0;
+      hug = kind === 'mother' && variation ? hold(t, 0, .75, .25) : 0;
+      hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
+      wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
+    },
+    rest() { play = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+  const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
+  const at = new THREE.Vector3();
+  return {
+    id: look.id, root, object: root, hit, character, head,
+    onTap() { sound(sounds[reaction.trigger()]); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      breathe += dt * 1.4;
+      wiggle += dt * (3 + play * 2);
+      waveClock += dt * 6;
+      character.reset();
+      turn('spine', Math.sin(breathe) * .025 * calm + .08 * hug);
+      turn('chest', Math.sin(breathe) * .02 * calm);
+      turn('head', -.05 + Math.sin(breathe * .6) * .05 * calm - .2 * play - .1 * toss, Math.sin(breathe * .35) * .2 * calm, Math.sin(breathe * .5) * .05 * calm);
+      // Idle: arms relaxed at the sides.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.1 + Math.sin(breathe + sign) * .04 * calm, 0, sign * .25);
+        turn(`${side}Elbow`, -.35);
+      }
+      if (play) { // the flute at his snout, fingers moving
+        turn('rightShoulder', -1.3 * play, 0, .1 * play); turn('rightElbow', -1.5 * play);
+        turn('leftShoulder', -1.2 * play, 0, -.15 * play); turn('leftElbow', -1.7 * play);
+        noteWait -= dt;
+        if (notes && play > .5 && noteWait <= 0) { noteWait = .32; notes.emit(head.localToWorld(at.set(.2, .1, r * 2))); }
+      }
+      if (wave) { turn('rightShoulder', -2.4 * wave, 0, -.35 * wave); turn('rightElbow', -.4 * wave - .35 * wave * Math.sin(waveClock)); }
+      if (prop.hat) { // up it goes, spinning, and back onto his head as he reaches up to catch it
+        prop.hat.position.y = prop.hatRest + toss * 1.3;
+        prop.hat.rotation.y = tossSpin;
+        const reach = catchArms;
+        turn('rightShoulder', -2.5 * reach, 0, -.2 * reach); turn('leftShoulder', -2.5 * reach, 0, .2 * reach);
+      }
+      if (raise) { turn('rightShoulder', -2.6 * raise, 0, -.2 * raise); turn('rightElbow', .2 * raise); turn('head', -.15 * raise); }
+      if (salute) { turn('leftShoulder', -1.5 * salute, 0, .9 * salute); turn('leftElbow', -2.1 * salute); turn('spine', -.05 * salute); }
+      if (hanky) {
+        turn('rightShoulder', -2.5 * hanky, 0, -.3 * hanky);
+        turn('rightElbow', -.3 * hanky - .3 * hanky * Math.sin(waveClock));
+        prop.hanky.rotation.y = Math.sin(waveClock * .8) * .6 * hanky;
+      }
+      if (hug) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms open wide, then close round her little ones
+        turn(`${side}Shoulder`, -1.25 * hug, 0, sign * .9 * (1 - hugClose) * hug);
+        turn(`${side}Elbow`, -(.3 + .9 * hugClose) * hug);
+      }
+      ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
+      tail.rotation.z = Math.sin(wiggle) * .25 * calm;
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/**
+ * Wolfie the wolf: lanky, friendly and funny. Taps: he takes a big breath, his
+ * cheeks puff out and he blows (the scene can add wind); then a giant sneeze.
+ */
+export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null }, { x, z, yaw = 0 }) {
+  const look = WOLFIE;
+  const character = buildBody(THREE, look, look.fur);
+  const root = addGroup(THREE, scene, look.name, x, 0, z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character);
+  const r = look.height * .17;
+  const { head, ears, cheeks, nose } = buildWolfHead(THREE, character.joints.get('head'), look, r);
+  addGloves(THREE, character, look.height * .04);
+  // A patched red scarf and a big bushy tail.
+  const scarf = lambert(THREE, look.scarf);
+  character.joints.get('neck').add(new THREE.Mesh(new THREE.TorusGeometry(look.height * .07, look.height * .028, 5, 12).rotateX(Math.PI / 2), scarf));
+  const patch = new THREE.Mesh(new THREE.BoxGeometry(look.height * .05, look.height * .05, look.height * .01), lambert(THREE, 0xf2c14e));
+  patch.position.set(look.height * .03, -look.height * .01, look.height * .09);
+  character.joints.get('neck').add(patch);
+  const tail = addGroup(THREE, character.joints.get('hips'), 'Wolf tail', 0, -look.height * .02, -look.height * .1);
+  const tailFur = lambert(THREE, look.fur), tailTip = lambert(THREE, look.muzzle);
+  for (let k = 0; k < 3; k++) {
+    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(look.height * (.07 + k * .015), 1), k === 2 ? tailTip : tailFur);
+    puff.position.set(0, -look.height * (.04 + k * .09), -look.height * (.03 + k * .06));
+    tail.add(puff);
+  }
+  tail.rotation.x = .5;
+  const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: 'wolfie hit area' });
+  let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .4 : 1;
+      inhale = !variation ? hold(t, 0, .45) * calm : 0;
+      blow = !variation ? hold(t, .45, .82) * calm : 0;
+      sneeze = variation ? pulse(Math.min(1, t / .75)) * calm : 0;
+      if (!variation && t > .5 && !blew) { blew = true; onBlow?.(); }
+    },
+    rest() { inhale = 0; blow = 0; sneeze = 0; } });
+  return {
+    id: look.id, root, object: root, hit, character, head,
+    onTap() { blew = false; sound(reaction.trigger() ? 'sneeze' : 'huff'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      breathe += dt * 1.2;
+      wag += dt * 4;
+      character.reset();
+      turn('spine', Math.sin(breathe) * .03 * calm - .15 * inhale + .3 * blow + .25 * sneeze);
+      turn('chest', -.12 * inhale);
+      turn('head', -.05 - .25 * inhale + .15 * blow - .3 * sneeze + .45 * sneeze * sneeze, Math.sin(breathe * .4) * .2 * calm, 0);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.1 + Math.sin(breathe + sign) * .04 * calm - .6 * blow, 0, sign * (.25 + .6 * inhale));
+        turn(`${side}Elbow`, -.4 - .5 * inhale);
+      }
+      const puff = .3 + inhale * .9 + blow * .6;
+      for (const cheek of cheeks) cheek.scale.setScalar(puff);
+      nose.scale.setScalar(1 + sneeze * .25);
+      ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (1.1 - .5 * sneeze + Math.sin(breathe * .7 + s) * .05 * calm); });
+      tail.rotation.z = Math.sin(wag) * .3 * calm;
+    },
+    reset() { reaction.reset(); },
+  };
+}

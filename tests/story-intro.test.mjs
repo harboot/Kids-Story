@@ -16,6 +16,7 @@ import { GARDEN_INTRO, GARDEN_LAYOUT } from '../stories/little-mermaid/garden-sc
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
 import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
+import { FARM_INTRO, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -65,7 +66,9 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
   const hero = AIR_LAYOUT.hero;
   const air = { plan: AIR_INTRO, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air]) for (const scale of [1, 1.45]) {
+  const cottage = FARM_LAYOUT.cottage;
+  const farm = { plan: FARM_INTRO, ground: (x, z) => (Math.abs(x - cottage.x) < 2.4 && Math.abs(z - cottage.z) < 2 ? 3.4 : 0), reach: 30 }; // the yard and the cottage roof
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
