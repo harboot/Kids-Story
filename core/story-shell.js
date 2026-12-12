@@ -6,37 +6,36 @@ import { createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createSceneLoader } from './scene-loader.js';
+import { adaptStoryFraming } from './story-framing.js';
+import { renderStoryList } from './story-picker.js';
 
 const KEY_TURN = Math.PI / 8;
 
-/** Story player: one story, one scene at a time, finger-drag rotation and tap reactions. */
-export async function createStoryShell({ root, loadThree, stories, defaultStory }) {
+/**
+ * Story player. Starts with "Choose Story" (unless ?story= names one), then plays
+ * one story, one scene at a time, with finger-drag rotation and tap reactions.
+ * Works in landscape and portrait.
+ */
+export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
+  const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
   const url = new URL(location.href);
-  const storyId = stories[url.searchParams.get('story')] ? url.searchParams.get('story') : defaultStory;
-  const story = stories[storyId];
   const reducedMotion = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const touchDevice = matchMedia?.('(pointer: coarse)').matches ?? false;
 
-  root.dataset.state = 'loading';
-  const [THREE, module] = await Promise.all([loadThree(), story.loadModule()]);
-  const definition = module.default;
-  const { sceneFactories } = definition.load();
-  if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)
-    throw new TypeError(`Story ${storyId} scene factories must match its metadata`);
-  document.title = `${definition.title} · Kids Story`;
-  canvas.setAttribute('aria-label', definition.canvasLabel ?? definition.title);
-
+  root.dataset.state = 'choosing';
+  const threeReady = loadThree();
+  const THREE = await threeReady;
   const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
     contextLost: () => fail('The display stopped working. Reload the page to continue.') });
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
-  let orbit = null, active = null, frameId = 0, last = 0;
+  let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const fade = createFadeTransition({ setOpacity(value) {
     fadeLayer.style.opacity = String(value);
@@ -51,27 +50,33 @@ export async function createStoryShell({ root, loadThree, stories, defaultStory 
     view.camera.updateMatrixWorld();
   }
 
+  // Landscape keeps the scene's framing; portrait widens the view and steps back.
+  function applyFraming() {
+    if (!active) return;
+    const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
+    root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
+    view.setSceneFrame(framing);
+    orbit?.setDistanceScale(distanceScale);
+    poseCamera();
+  }
+  new ResizeObserver(applyFraming).observe(canvas);
+
   const manager = createInteractiveSceneManager({
     fade,
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
-      view.setSceneFrame(scene.config.framing);
       orbit = createSceneOrbit({ position: scene.position, target: scene.target });
-      poseCamera();
     },
     onChange(scene, index, count) {
       active = scene;
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
-      view.sceneChanged();
       if (!scene) return;
+      applyFraming();
+      view.sceneChanged();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
       counter.value = counter.textContent = `${index + 1} / ${count}`;
-      const nextURL = new URL(location.href);
-      nextURL.searchParams.set('story', storyId);
-      nextURL.searchParams.set('scene', scene.id);
-      history.replaceState(null, '', nextURL);
     },
     onError(error) { console.error(error); fail('This scene could not be opened.'); },
   });
@@ -79,7 +84,7 @@ export async function createStoryShell({ root, loadThree, stories, defaultStory 
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => Boolean(active) && !fade.active,
+    enabled: () => Boolean(active) && !fade.active && !picker.open,
     runAction(target, hit) {
       audio.unlock();
       target.onTap(hit);
@@ -93,7 +98,6 @@ export async function createStoryShell({ root, loadThree, stories, defaultStory 
     root.dataset.state = 'error';
     notice.hidden = false;
     notice.textContent = message;
-    cancelAnimationFrame(frameId);
   }
 
   function frame(stamp) {
@@ -107,6 +111,49 @@ export async function createStoryShell({ root, loadThree, stories, defaultStory 
     meter.sample(stamp, view.readMetrics, active?.scene);
   }
 
+  async function openStory(id, sceneId = null) {
+    if (!stories[id]) return false;
+    picker.close();
+    if (id === storyId) return true;
+    const request = loading = {};
+    root.dataset.state = 'loading';
+    notice.hidden = false;
+    notice.textContent = 'Opening the story…';
+    try {
+      const definition = (await stories[id].loadModule()).default;
+      if (request !== loading) return false;
+      const { sceneFactories } = definition.load();
+      if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)
+        throw new TypeError(`Story ${id} scene factories must match its metadata`);
+      storyId = id;
+      document.title = `${definition.title} · Kids Story`;
+      canvas.setAttribute('aria-label', definition.canvasLabel ?? definition.title);
+      const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
+      manager.mount(sceneFactories, Math.max(0, requested));
+      if (!active) return false;
+      root.dataset.state = 'playing';
+      notice.hidden = true;
+      if (!frameId) frameId = requestAnimationFrame(frame);
+      return true;
+    } catch (error) {
+      console.error(error);
+      fail('The story could not be loaded. Reload the page to try again.');
+      return false;
+    }
+  }
+
+  function openPicker() {
+    if (picker.open) return;
+    const focus = renderStoryList(pickerList, { stories, current: storyId, select: id => { audio.unlock(); openStory(id); } });
+    pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
+    taps.cancel();
+    picker.showModal();
+    focus?.focus();
+  }
+  picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
+  pickerClose.addEventListener('click', () => picker.close());
+  chooseButton.addEventListener('click', openPicker);
+
   cardToggle.addEventListener('click', () => {
     const open = card.dataset.collapsed === 'true';
     card.dataset.collapsed = String(!open);
@@ -116,18 +163,20 @@ export async function createStoryShell({ root, loadThree, stories, defaultStory 
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
-    if (event.target.closest?.('button, input, textarea')) return;
+    if (picker.open || event.target.closest?.('button, input, textarea')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
   });
 
-  const requested = sceneFactories.findIndex(entry => entry.id === url.searchParams.get('scene'));
-  manager.mount(sceneFactories, Math.max(0, requested));
-  if (!active) return { manager };
-  root.dataset.state = 'playing';
-  notice.hidden = true;
-  frameId = requestAnimationFrame(frame);
-  return { manager, view, get scene() { return active; }, get orbit() { return orbit; }, audio };
+  // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker for development.
+  const linked = url.searchParams.get('story');
+  if (stories[linked]) await openStory(linked, url.searchParams.get('scene'));
+  else { notice.hidden = true; openPicker(); }
+
+  return {
+    manager, view, audio, openStory, openPicker,
+    get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; },
+  };
 }

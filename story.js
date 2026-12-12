@@ -2,13 +2,18 @@ import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 
 const loadThree = () => import('./vendor/three.module.min.js');
+const asset = path => new URL(path, import.meta.url).href;
 
 export const stories = {
-  'little-mermaid': { ...storyMetadata['little-mermaid'], loadModule: () => import('./stories/little-mermaid/index.js') },
+  'little-mermaid': {
+    ...storyMetadata['little-mermaid'],
+    thumbnail: asset('./stories/little-mermaid/thumbnail.jpg'),
+    loadModule: () => import('./stories/little-mermaid/index.js'),
+  },
 };
 
 export function startStory(root) {
-  return createStoryShell({ root, loadThree, stories, defaultStory: 'little-mermaid' });
+  return createStoryShell({ root, loadThree, stories });
 }
 
 const root = document.querySelector('#story');
