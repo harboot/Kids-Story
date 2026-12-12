@@ -5,7 +5,7 @@ import { metadata } from './metadata.js';
 import { createNightSea, STORM } from './night-sea.js';
 import { createShip } from './ship.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
-import { createFloatingPrince, createPlank } from './storm-props.js';
+import { createDebris, createFloatingPrince, createPlank } from './storm-props.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'storm');
@@ -15,7 +15,10 @@ const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
 export const STORM_LAYOUT = Object.freeze({
   hero: { x: 1.2, y: .3, z: 1.6, yaw: -.5 },
   ship: { x: -3, z: -8.5, yaw: .6 },
-  planks: [{ id: 'plank-1', ...polar(4.3, 1.9), yaw: .4 }, { id: 'plank-2', ...polar(5.2, -2.4), yaw: 1.2, length: 1.6 }],
+  planks: [
+    { id: 'plank-1', ...polar(4.3, 1.9), yaw: .4 }, { id: 'plank-2', ...polar(5.2, -2.4), yaw: 1.2, length: 1.6 },
+    { id: 'plank-3', ...polar(4.6, -.9), yaw: 2.1, length: 1.7 }, { id: 'plank-4', ...polar(6, 2.6), yaw: -.7, length: 2.1 },
+  ],
 });
 const L = STORM_LAYOUT;
 
@@ -54,6 +57,8 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   const princeHit = createHitBox(THREE, prince.root, { radius: .8, y: .9, name: 'prince hit area' });
   const ship = createShip(context, { ...L.ship, storm: true, prince: false });
   const planks = L.planks.map(plank => createPlank(context, plank));
+  // Smaller wreckage all around, kept clear of the Little Mermaid, the ship and the planks.
+  const debris = createDebris(context, { keepOut: [{ ...L.hero, r: 2.2 }, { ...L.ship, r: 4 }, ...L.planks.map(p => ({ ...p, r: 1.4 }))] });
   let time = 0;
 
   return template.complete({
@@ -72,6 +77,7 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
       hero.update(dt, time);
       prince.update(time);
       for (const plank of planks) plank.update(dt, time);
+      debris.update(dt);
     },
     reset() { time = 0; sea.reset(); ship.reset(); hero.reset(); for (const plank of planks) plank.reset(); },
   });

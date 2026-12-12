@@ -4,7 +4,7 @@ import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
 import { createNightSea, NIGHT } from './night-sea.js';
 import { createShip } from './ship.js';
-import { createDolphin } from './dolphins.js';
+import { createDistantDolphins, createDolphin } from './dolphins.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound, music } from './audio.js';
 
@@ -15,7 +15,17 @@ export const BIRTHDAY_LAYOUT = Object.freeze({
   hero: { x: 2.2, y: .25, z: 1.8, yaw: -1.9 }, // she looks toward the ship
   ship: { x: -1, z: -6.5, yaw: 0 },
   sisters: [{ x: -5.6, y: .2, z: -1.2, yaw: .9 }, { x: 5.9, y: .2, z: -2.8, yaw: -.8 }],
-  dolphins: [{ id: 'dolphin-1', radius: 5.2, speed: .5, phase: 0 }, { id: 'dolphin-2', radius: 6.3, speed: -.42, phase: 2.6, color: 0x6f93b5 }],
+  dolphins: [
+    { id: 'dolphin-1', radius: 5.2, speed: .5, phase: 0 },
+    { id: 'dolphin-2', radius: 2, speed: -.5, phase: 2.6, color: 0x6f93b5, center: { x: 4.6, z: 3.6 } },
+    { id: 'dolphin-3', radius: 2, speed: .55, phase: 1, color: 0x7a9cc0, center: { x: -4.2, z: 3.6 } },
+    { id: 'dolphin-4', radius: 1.6, speed: -.6, phase: 4, color: 0x58789a, center: { x: 3.6, z: -4.8 } },
+  ],
+  // Far out beyond the camera, leaping on their own.
+  distantDolphins: [
+    { x: -12, z: -20, heading: .6, delay: 0 }, { x: -10, z: -21.5, heading: .6, delay: .5 },
+    { x: 16, z: -14, heading: -1.9, delay: 1.8 }, { x: 18, z: 12, heading: 2.6, delay: 3 }, { x: -18, z: 10, heading: -.4, delay: 2.4 },
+  ],
 });
 const L = BIRTHDAY_LAYOUT;
 
@@ -53,6 +63,7 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
   const sisters = L.sisters.map((spot, i) => createMermaid(context, { ...MERMAIDS[i + 1], ...spot }, { reaction: 'waveDive', water: 0 }));
   const ship = createShip(context, L.ship);
   const dolphins = L.dolphins.map(d => createDolphin(context, d));
+  const distant = createDistantDolphins(context, L.distantDolphins);
   const figures = [hero, ...sisters, ...dolphins];
   let time = 0;
 
@@ -66,6 +77,7 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
       sea.update(dt);
       ship.update(dt, time);
       for (const figure of figures) figure.update(dt, time);
+      distant.update(dt);
     },
     reset() { time = 0; sea.reset(); ship.reset(); for (const figure of figures) figure.reset(); },
   });

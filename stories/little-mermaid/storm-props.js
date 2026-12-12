@@ -75,3 +75,45 @@ export function createFloatingPrince({ THREE }) {
     },
   };
 }
+
+/**
+ * Small wreckage from the ship drifting on the storm waves: boards, crates and
+ * broken beams, all in one instanced draw call. Not tap targets (the big planks are).
+ * `keepOut` lists circles {x, z, r} to leave clear.
+ */
+export function createDebris({ THREE, scene, sea, reducedMotion = () => false }, { count = 26, seed = 4, keepOut = [] } = {}) {
+  let s = seed;
+  const random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const woods = [0x8a5f3e, 0x6b4630, 0x9c7048, 0x5a3b28].map(color => new THREE.Color(color));
+  const kinds = [[1.1, .09, .26], [.75, .08, .22], [.5, .42, .5], [1.5, .16, .16]]; // board, short board, crate, beam
+  const pieces = [];
+  while (pieces.length < count) {
+    const a = random() * TAU, r = 3 + random() * 11, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (keepOut.some(c => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
+    const kind = kinds[pieces.length % kinds.length];
+    pieces.push({ x, z, yaw: random() * TAU, size: new THREE.Vector3(...kind).multiplyScalar(.85 + random() * .3), phase: random() * TAU, spin: (random() - .5) * .3 });
+  }
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ flatShading: true }), count);
+  mesh.name = 'Floating wreckage';
+  mesh.frustumCulled = false;
+  pieces.forEach((piece, i) => mesh.setColorAt(i, woods[i % woods.length]));
+  scene.add(mesh);
+  const matrix = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ'), at = new THREE.Vector3();
+  return {
+    mesh,
+    update(dt) {
+      const calm = reducedMotion() ? .4 : 1;
+      for (let i = 0; i < count; i++) {
+        const p = pieces[i];
+        p.phase += dt * .7;
+        p.yaw += p.spin * dt * calm;
+        // Ride the waves, tilting with their slope.
+        const h = sea.height(p.x, p.z);
+        const slopeX = sea.height(p.x + .5, p.z) - sea.height(p.x - .5, p.z), slopeZ = sea.height(p.x, p.z + .5) - sea.height(p.x, p.z - .5);
+        euler.set(slopeZ * .8 * calm + Math.sin(p.phase) * .06, p.yaw, -slopeX * .8 * calm);
+        mesh.setMatrixAt(i, matrix.compose(at.set(p.x, h + p.size.y * .2, p.z), quat.setFromEuler(euler), p.size));
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
