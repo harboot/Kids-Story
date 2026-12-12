@@ -101,6 +101,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/tap-reactions.js` runs short, repeatable tap reactions.
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
+- `stories/<story-id>/SCENES.md` describes every scene of that story as built (location, taps, text, cinematic) and the story's rules.
 
 ### The Three Little Pigs (in progress)
 
