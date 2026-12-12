@@ -46,18 +46,22 @@ export function createAppleTree({ THREE, scene, kit, sound = () => {}, reducedMo
 }
 
 /** Slim cypresses and round bushes round the farm (scenery, batched). */
-export function createCountryside({ THREE, scene, kit }, { seed = 5, keepOut = [] } = {}) {
+export function createCountryside({ THREE, scene, kit }, { seed = 5, keepOut = [], count = 26 } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
   const group = addGroup(THREE, scene, 'Countryside');
   const cypress = new THREE.ConeGeometry(.6, 1, 6).translate(0, .5, 0), dark = [0x2f6f3e, 0x3a7d48].map(matte), bush = [0x4f9a4a, 0x5fae55].map(matte);
   const blocked = (x, z) => keepOut.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
-  for (let i = 0; i < 26; i++) {
-    const a = random() * TAU, r = 11 + random() * 9, x = Math.sin(a) * r, z = Math.cos(a) * r;
+  const trunk = matte(0x8a6440), crown = [0x4f9a4a, 0x458a42, 0x5fae55].map(matte);
+  for (let i = 0; i < count; i++) {
+    const a = random() * TAU, r = 11 + random() * 16, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (blocked(x, z)) continue;
-    const h = 2.6 + random() * 2.2;
-    if (i % 2) mesh(cypress, dark[i % 2], x, 0, z, 1, h, 1, group);
-    else mesh(kit.round, bush[i % 4 > 1 ? 1 : 0], x, .4, z, .9 + random() * .5, .6, .8 + random() * .4, group);
+    const h = 2.6 + random() * 2.4, kind = i % 3;
+    if (kind === 0) mesh(cypress, dark[i % 2], x, 0, z, 1, h, 1, group);
+    else if (kind === 1) { // a round leafy tree
+      mesh(kit.round, trunk, x, h * .25, z, .16, h * .25, .16, group);
+      mesh(kit.round, crown[i % 3], x, h * .65, z, h * .3, h * .27, h * .3, group);
+    } else mesh(kit.round, bush[i % 4 > 1 ? 1 : 0], x, .4, z, .9 + random() * .5, .6, .8 + random() * .4, group);
   }
   batchStaticMeshes(THREE, group);
   return group;
@@ -237,21 +241,131 @@ export function createWindmill({ THREE, scene, kit, sound = () => {}, reducedMot
   };
 }
 
-/** Little houses of a village far away, with red and blue roofs (scenery, batched). */
-export function createVillage({ THREE, scene, kit }, { spots, seed = 12 }) {
+/** Mountains far away all round, some with snowy tops (scenery, batched). */
+export function createMountains({ THREE, scene, kit }, { count = 11, seed = 31 } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
-  const group = addGroup(THREE, scene, 'Village');
-  const walls = [0xf2e2c4, 0xfaf0dc, 0xe8d0b0].map(matte), roofs = [0xb5523b, 0x4f7fa8, 0x9a4a3a].map(matte);
-  for (const { x, z, count = 5 } of spots) for (let k = 0; k < count; k++) {
-    const px = x + (random() - .5) * 7, pz = z + (random() - .5) * 4, w = 1.4 + random() * .8, h = 1.2 + random() * .6, yaw = Math.atan2(-px, -pz);
-    const house = addGroup(THREE, group, 'Village house', px, 0, pz, yaw);
-    mesh(kit.box, walls[k % 3], 0, h / 2, 0, w, h, w * .8, house);
-    mesh(new THREE.ConeGeometry(w * .78, .9, 4).rotateY(Math.PI / 4), roofs[k % 3], 0, h + .45, 0, 1, 1, .8, house);
-    mesh(kit.box, matte(0xffe2a0), 0, h * .45, w * .41, .3, .3, .02, house);
+  const group = addGroup(THREE, scene, 'Mountains');
+  const rock = [0x7f95a8, 0x8aa0b0, 0x6f8598].map(matte), snow = matte(0xf6f8fb), peak = new THREE.ConeGeometry(1, 1, 6).translate(0, .5, 0);
+  for (let i = 0; i < count; i++) {
+    const a = i / count * TAU + random() * .35, r = 52 + random() * 10, h = 12 + random() * 12, w = 10 + random() * 8;
+    const x = Math.sin(a) * r, z = Math.cos(a) * r;
+    mesh(peak, rock[i % 3], x, -1, z, w, h, w * .8, group).rotation.y = random() * TAU;
+    if (h > 16) mesh(peak, snow, x, -1 + h * .72, z, w * .29, h * .29, w * .23, group);
   }
   batchStaticMeshes(THREE, group);
   return group;
+}
+
+/**
+ * Mother Pig's cottage: a whole wooden house (log walls, a door, windows with
+ * shutters and a flower box, a shingle roof and a stone chimney). Decoration only:
+ * no fading walls, no inside. Returns { root, hit, chimney, ridge } (ridge: where
+ * the roof birds sit, in world space).
+ */
+export function createWoodCottage({ THREE, scene, kit }, { x, z, yaw = 0, width = 3.6, depth = 2.8, height = 1.9 }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Mother Pig cottage', x, 0, z, yaw);
+  const logs = [matte(0xb07a48), matte(0x9a6a3c)], dark = matte(0x6e4a2c), roofWood = [matte(0x7a4a2a), matte(0x8a5632)], white = matte(0xf4efe4);
+  // Log walls: stacked logs, alternating tones, with round log ends at the corners.
+  const rows = 7, rowH = height / rows;
+  for (let k = 0; k < rows; k++) {
+    const y = rowH * (k + .5);
+    for (const s of [-1, 1]) {
+      mesh(kit.box, logs[k % 2], 0, y, s * depth / 2, width, rowH * .92, .2, root);
+      mesh(kit.box, logs[(k + 1) % 2], s * width / 2, y, 0, .2, rowH * .92, depth, root);
+      for (const t of [-1, 1]) mesh(new THREE.CylinderGeometry(rowH * .55, rowH * .55, .34, 7).rotateX(Math.PI / 2), logs[k % 2], s * width / 2, y, t * depth / 2, 1, 1, 1, root);
+    }
+  }
+  // Gable ends (triangles of boards) and the shingle roof in rows.
+  const rise = width * .36, half = width / 2 + .3, slope = Math.hypot(half, rise), angle = Math.atan2(rise, half);
+  const triangle = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, rise * width / 2 / half)]);
+  const gable = new THREE.ExtrudeGeometry(triangle, { depth: .18, bevelEnabled: false }).translate(0, 0, -.09);
+  for (const s of [-1, 1]) mesh(gable, logs[1], 0, height, s * depth / 2, 1, 1, 1, root);
+  const shingleRows = 5;
+  for (const s of [-1, 1]) for (let k = 0; k < shingleRows; k++) {
+    const along = (k + .5) / shingleRows * slope;
+    const piece = mesh(kit.box, roofWood[k % 2], s * (half - Math.cos(angle) * along), height + .1 + Math.sin(angle) * along, 0, slope / shingleRows + .08, .1, depth + .5, root);
+    piece.rotation.z = s * angle;
+  }
+  mesh(kit.box, dark, 0, height + rise + .14, 0, .2, .14, depth + .55, root); // ridge beam
+  // Door, windows with shutters, a flower box.
+  mesh(kit.box, dark, 0, .55, depth / 2 + .11, .75, 1.1, .05, root);
+  mesh(kit.round, matte(0xe8b84a), .25, .55, depth / 2 + .15, .05, .05, .05, root);
+  const glass = matte(0xbfe6ff), petals = [0xff7aa8, 0xffd23f, 0xffffff].map(matte), green = matte(0x4f9a4a);
+  for (const s of [-1, 1]) {
+    const wx = s * width * .3;
+    mesh(kit.box, white, wx, 1.1, depth / 2 + .11, .62, .55, .04, root);
+    mesh(kit.box, glass, wx, 1.1, depth / 2 + .13, .5, .43, .03, root);
+    for (const t of [-1, 1]) mesh(kit.box, matte(0x4f8a5a), wx + t * .42, 1.1, depth / 2 + .12, .2, .58, .04, root);
+    mesh(kit.box, dark, wx, .78, depth / 2 + .2, .66, .14, .18, root);
+    for (let k = 0; k < 4; k++) {
+      mesh(kit.round, green, wx - .22 + k * .15, .9, depth / 2 + .2, .07, .06, .07, root);
+      mesh(kit.round, petals[k % 3], wx - .22 + k * .15, .96, depth / 2 + .22, .05, .05, .05, root);
+    }
+    // Side windows.
+    mesh(kit.box, white, s * (width / 2 + .11), 1.1, 0, .04, .55, .62, root);
+    mesh(kit.box, glass, s * (width / 2 + .13), 1.1, 0, .03, .43, .5, root);
+  }
+  // Stone chimney through the back roof.
+  const chimney = addGroup(THREE, root, 'Chimney', width * .25, height + rise * .45, -depth * .2);
+  const stone = [matte(0x9aa0a8), matte(0x868c96)];
+  for (let k = 0; k < 4; k++) mesh(kit.box, stone[k % 2], 0, .15 + k * .26, 0, .5, .26, .5, chimney);
+  batchStaticMeshes(THREE, root);
+  const hit = createHitBox(THREE, root, { radius: 2, y: 1.3, name: 'cottage hit area' });
+  root.updateWorldMatrix(true, true);
+  const top = root.localToWorld(new THREE.Vector3(-.3, height + rise + .21, 0));
+  return { root, hit, chimney, ridge: { x: top.x, y: top.y, z: top.z, yaw } };
+}
+
+/**
+ * Three little birds on the cottage roof ridge. Taps: they hop and chirp one after
+ * another; then they flutter up in a little loop and land again.
+ */
+export function createRoofBirds({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw = 0 }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Roof birds', x, y, z, yaw);
+  const colours = [0x6f9fd8, 0xe5734a, 0x8fc46a], beak = matte(0xf2a33a), eye = matte(0x1f1a24), white = matte(0xfaf6ee);
+  const birds = colours.map((color, k) => {
+    const group = addGroup(THREE, root, 'Roof bird', 0, 0, (k - 1) * .62);
+    const body = matte(color);
+    const holder = addGroup(THREE, group, 'Roof bird body', 0, 0, 0);
+    holder.rotation.y = Math.PI / 2 + (k - 1) * .3; // looking out over the yard (+Z of the house)
+    mesh(kit.round, body, 0, .22, 0, .2, .18, .26, holder);
+    mesh(kit.round, white, 0, .19, .1, .13, .12, .14, holder);
+    mesh(kit.round, body, 0, .42, .12, .14, .14, .14, holder);
+    mesh(new THREE.ConeGeometry(.04, .1, 4).rotateX(Math.PI / 2), beak, 0, .41, .28, 1, 1, 1, holder);
+    for (const s of [-1, 1]) mesh(kit.round, eye, s * .07, .45, .22, .025, .025, .025, holder);
+    mesh(kit.box, body, 0, .26, -.28, .1, .04, .2, holder).rotation.x = .4;
+    const wings = [-1, 1].map(s => {
+      const pivot = addGroup(THREE, holder, 'Roof bird wing', s * .17, .27, 0);
+      mesh(kit.round, body, s * .05, 0, 0, .06, .12, .2, pivot);
+      return { pivot, s };
+    });
+    return { group, holder, wings, k };
+  });
+  const hit = createHitBox(THREE, root, { radius: .9, y: .3, name: 'birds hit area' });
+  let hop = 0, fly = 0, clock = x, beat = 0, time = 0;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, variation) { hop = variation ? 0 : t; fly = variation ? hold(t, 0, .78) * (reducedMotion() ? .3 : 1) : 0; },
+    rest() { hop = 0; fly = 0; } });
+  return {
+    id: 'birds', object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'birdsFly' : 'birds'); },
+    update(dt) {
+      reaction.update(dt);
+      clock += dt * 1.6; beat += dt * (4 + fly * 6); time += dt;
+      for (const { group, holder, wings, k } of birds) {
+        // Hop: each bird hops in turn. Fly: all flutter up round a small loop and back.
+        const turnHop = hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (hop - k * .22) / .3))) : 0;
+        const loop = fly * Math.PI * 2 * smooth(fly);
+        group.position.set(Math.sin(loop + k) * .5 * fly, turnHop * .25 + fly * (1.1 + Math.sin(beat * .3 + k) * .1), (k - 1) * .62 + Math.cos(loop + k) * .4 * fly - .4 * fly);
+        holder.rotation.x = Math.max(0, Math.sin(clock + k * 2)) * .25 * (1 - fly) - turnHop * .2;
+        for (const { pivot, s } of wings) pivot.rotation.z = s * (fly * (.6 + Math.sin(beat) * .5) + turnHop * .5);
+      }
+    },
+    reset() { reaction.reset(); },
+  };
 }
 
 /** Wild flowers in little patches (scenery, batched) and butterflies that flutter round them (no taps). */

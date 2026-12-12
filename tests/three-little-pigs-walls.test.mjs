@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createSceneKit } from '../core/scene-kit.js';
-import { createFadingWalls, FADING_WALLS, FURNITURE_MAX_HEIGHT } from '../stories/three-little-pigs/fading-walls.js';
+import { createFadingWalls, FADING_WALLS } from '../stories/three-little-pigs/fading-walls.js';
 import { createBoxHouse, createRoundHouse } from '../stories/three-little-pigs/houses.js';
-import story from '../stories/three-little-pigs/index.js';
-import { createSceneLoader } from '../core/scene-loader.js';
 
 function house(kind = 'box') {
   const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true }), walls = createFadingWalls(THREE);
@@ -76,14 +74,4 @@ test('a round house fades the segments facing the camera, one panel each', () =>
   run(walls, .5, front);
   const faded = walls.panels.filter(p => p.kind === 'wall' && p.faded).length;
   assert.ok(faded >= 2 && faded <= 4, `${faded} wall segments faded`);
-});
-
-test('three little pigs: the cottage furniture stays low enough to be seen over the walls', () => {
-  const loader = createSceneLoader(THREE);
-  const built = loader.load(story.load().sceneFactories[0], 0);
-  const furniture = built.scene.getObjectByName('Cottage furniture');
-  furniture.updateWorldMatrix(true, true);
-  const box = new THREE.Box3().setFromObject(furniture);
-  assert.ok(box.max.y < FURNITURE_MAX_HEIGHT, `furniture top at ${box.max.y.toFixed(2)}`);
-  loader.unload();
 });

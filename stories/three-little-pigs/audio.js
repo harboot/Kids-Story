@@ -19,6 +19,8 @@ export const SOUNDS = Object.freeze({
   chickens: [0, .3, .6, .9].map(t => tone(79, 74, .1, .035, t)),
   henFlap: [...[0, .15, .3, .45].map(t => noise(74, 66, .1, .035, t, 2, .01)), tone(76, 71, .3, .035, .7)],
   windmill: [noise(64, 72, 1.6, .03, 0, 1, .4), tone(55, 60, .8, .02, .2)],
+  birds: [0, .25, .5].map((t, k) => tone(88 + k * 2, 96 + k * 2, .08, .03, t)),
+  birdsFly: [...[0, .12, .24, .36].map(t => noise(78, 70, .08, .03, t, 2, .01)), ...bell([91, 96, 93], .025, { step: .12, duration: .2, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .6])],
   appleDrop: [tone(79, 67, .2, .04), note(84, .3, .025, .35, { wave: 'sine' })],
 });
 
