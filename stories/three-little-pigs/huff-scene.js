@@ -6,7 +6,7 @@ import { metadata } from './metadata.js';
 import { createMusicNotes, createPig, createWolf } from './characters.js';
 import { createAppleTree } from './farm.js';
 import { FARM } from './farm-scene.js';
-import { createCow, createDucks, createHayCart, createRabbits, createSparrows, createStrawBits, createStrawHouse, createWheatField, createWindStreaks } from './meadow.js';
+import { createCow, createDucks, createHayCart, createHuffBlast, createRabbits, createSparrows, createStrawBits, createStrawHouse, createWheatField, createWindStreaks } from './meadow.js';
 import { STRAW_LAYOUT, buildMeadowLand } from './straw-scene.js';
 import { createStorySound, music } from './audio.js';
 
@@ -17,8 +17,7 @@ const L = STRAW_LAYOUT; // the same meadow as scene 2, the same day
 // the roof, when the house blows down) goes away from him.
 export const HUFF_LAYOUT = Object.freeze({
   wolfie: { x: 2.4, z: -.6, scale: 1.25 },
-  pip: { x: .2, z: 1.6, yaw: .3, scale: 1.12 }, // where he runs to when the house blows down
-  inside: { x: L.house.x, z: L.house.z + .2, yaw: 0 }, // hidden inside; seen panicking only when the house blows down
+  pip: { x: L.house.x, z: L.house.z + .2, yaw: 0, scale: 1.12 }, // hidden inside; seen panicking in the heap once the house blows down
   wind: [L.house.x - 2.4, L.house.z + .6], // from Wolfie toward the house
 });
 const H = HUFF_LAYOUT;
@@ -27,7 +26,7 @@ const windLength = Math.hypot(...H.wind), WIND = [H.wind[0] / windLength, H.wind
 /**
  * The 10-second cinematic follows the story text: from behind Wolfie up to the
  * straw house door, close to his puffed-up cheeks, across the straw blowing in the
- * wind, and on to Pip running off giggling.
+ * wind, and back out to the flimsy house and Wolfie.
  */
 export const HUFF_INTRO = Object.freeze({
   duration: 10,
@@ -35,11 +34,11 @@ export const HUFF_INTRO = Object.freeze({
     { t: 0, look: [L.house.x, 1.6, L.house.z], angle: 1.25, distance: 8, height: 4 },
     { t: 2.6, look: [H.wolfie.x, 2, H.wolfie.z], angle: -.4, distance: 3, height: .5 },
     { t: 5.2, look: [L.house.x + .5, 2, L.house.z], angle: .3, distance: 7, height: 3.2 },
-    { t: 7.8, look: [H.pip.x, 1, H.pip.z], angle: -.3, distance: 3.6, height: 1 },
+    { t: 7.8, look: [L.house.x + 1.2, 1.5, L.house.z], angle: .8, distance: 7.5, height: 2.4 },
   ]),
 });
 
-// Scene 5: Wolfie huffs and puffs and blows the straw house down; Pip runs off giggling.
+// Scene 5: Wolfie huffs and puffs and blows the straw house down; Pip is left panicking in the heap.
 export function createHuffScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: HUFF_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -49,6 +48,7 @@ export function createHuffScene({ THREE, scene, audio, reducedMotion = () => fal
     sun: { color: 0xfff0cc, intensity: 2.1, position: [-6, 14, 9] },
   });
   const sound = createStorySound(audio);
+  const at = new THREE.Vector3();
   const sparkles = createSparkles(THREE, scene, { count: 32 });
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
   const { stream, flowers, clouds } = buildMeadowLand(ctx);
@@ -57,17 +57,28 @@ export function createHuffScene({ THREE, scene, audio, reducedMotion = () => fal
   const wind = createWindStreaks(ctx, { direction: WIND, strength: .45 });
   const straw = createStrawBits(THREE, scene, { count: 110 });
   const grassBits = createStrawBits(THREE, scene, { count: 50, color: 0x7fa84a, size: .16 });
-  for (const bits of [straw, grassBits]) bits.setWind(WIND[0] * 2.4, WIND[1] * 2.4);
+
 
   // The straw house (it can blow down), Wolfie, Pip and the animals.
   const notes = createMusicNotes(THREE, scene);
   const house = createStrawHouse({ ...ctx, straw }, { ...L.house, collapsible: true, fall: WIND });
   let gust = 0;
-  const wolfie = createWolf({ ...ctx, onBlow() { gust = 1; sound('gust'); house.blowDown(); } }, { ...H.wolfie, yaw: Math.atan2(WIND[0], WIND[1]) });
-  // Pip hides inside his solid house. When it blows down he is seen panicking in the heap,
-  // then runs out giggling; when the house is rebuilt he runs back in and is hidden again.
-  const pip = createPig({ ...ctx, notes }, 'pip', { ...H.inside, scale: H.pip.scale, run: true, laugh: true, panic: true });
-  let pipState = 'inside', pipClock = 0;
+  // Only Wolfie's huff blows the house down: a big blast from his mouth to the house.
+  const blast = createHuffBlast(ctx);
+  const mouth = new THREE.Vector3();
+  const dust = createStrawBits(THREE, scene, { count: 70, color: 0xcdb98e, size: .1 });
+  const leaves = createStrawBits(THREE, scene, { count: 40, color: 0x5f9a3a, size: .2 });
+  for (const bits of [straw, grassBits, dust, leaves]) bits.setWind(WIND[0] * 2.4, WIND[1] * 2.4);
+  const wolfie = createWolf({ ...ctx, onBlow() {
+    gust = 1; sound('bigGust');
+    wolfie.head.getWorldPosition(mouth).add(at.set(WIND[0] * .45, -.1, WIND[1] * .45));
+    blast.start(mouth, WIND, Math.hypot(L.house.x - mouth.x, L.house.z - mouth.z));
+    house.blowDown();
+  } }, { ...H.wolfie, yaw: Math.atan2(WIND[0], WIND[1]) });
+  // Pip hides inside his solid house. When it blows down he is seen in the heap,
+  // panicking; when the house is rebuilt he is hidden inside again.
+  const pip = createPig({ ...ctx, notes }, 'pip', { ...H.pip, panic: true });
+  let pipShown = false;
   pip.root.visible = false;
   const cart = createHayCart({ ...ctx, straw }, L.cart);
   const cow = createCow(ctx, L.cow);
@@ -77,22 +88,31 @@ export function createHuffScene({ THREE, scene, audio, reducedMotion = () => fal
   const wheat = createWheatField(ctx, { ...L.wheat, breeze: 2.4 });
   const trees = L.trees.map(tree => createAppleTree(ctx, tree));
   const things = [wolfie, pip, house, cart, cow, ducks, rabbits, sparrows, wheat, ...trees];
-  const at = new THREE.Vector3();
-  let blowWait = 0;
+  let blowWait = 0, blastWait = 0;
 
   return template.complete({
     tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);
-      pipClock += dt;
-      if (pipState === 'inside' && house.down && house.level > .3) { pipState = 'panic'; pipClock = 0; pip.place(H.inside.x, H.inside.z, H.inside.yaw, true); pip.root.visible = true; sound('pigScared'); }
-      else if (pipState === 'panic' && pipClock > 1.4) { pipState = 'out'; pip.dashTo(H.pip.x, H.pip.z, H.pip.yaw, false); }
-      else if ((pipState === 'out' || pipState === 'panic') && !house.down) { pipState = 'back'; pipClock = 0; pip.dashTo(H.inside.x, H.inside.z, H.inside.yaw, true, 1.2); }
-      else if (pipState === 'back' && house.down) { pipState = 'out'; pip.dashTo(H.pip.x, H.pip.z, H.pip.yaw, false); }
-      else if (pipState === 'back' && pipClock > 1.3 && house.level < .5) { pipState = 'inside'; pip.root.visible = false; }
-      gust = Math.max(0, gust - dt * .6);
+      if (!pipShown && house.down && house.level > .3) { pipShown = true; pip.place(H.pip.x, H.pip.z, H.pip.yaw, true); pip.root.visible = true; sound('pigScared'); }
+      else if (pipShown && !house.down && house.level < .5) { pipShown = false; pip.root.visible = false; }
+      gust = Math.max(0, gust - dt * .45);
       wind.gust(gust);
+      wheat.gust(gust);
+      blast.update(dt);
+      // The huff: dust, leaves and straw whipped up along the blast, toward the house.
+      blastWait -= dt;
+      if (gust > .25 && blastWait <= 0) {
+        blastWait = reducedMotion() ? .25 : .06;
+        const along = Math.random(), push = [WIND[0] * 6 * gust, WIND[1] * 6 * gust];
+        at.set(H.wolfie.x + (L.house.x - H.wolfie.x) * along, .1, H.wolfie.z + (L.house.z - H.wolfie.z) * along);
+        dust.emit(at, 3, .8, .5, push);
+        leaves.emit(at, 1, 1, 1.1, push);
+        straw.emit(at.set(L.house.x + WIND[0], 1.2 + Math.random() * 2, L.house.z + WIND[1]), 2, 1.4, .8, push);
+      }
+      dust.update(dt);
+      leaves.update(dt);
       // Straw and grass bits lifted by the wind, upwind of the middle, more in a gust.
       blowWait -= dt;
       if (blowWait <= 0) {
@@ -111,6 +131,6 @@ export function createHuffScene({ THREE, scene, audio, reducedMotion = () => fal
       clouds.update(dt);
       sparkles.update(dt);
     },
-    reset() { gust = 0; straw.clear(); grassBits.clear(); notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); pipState = 'inside'; pip.place(H.inside.x, H.inside.z, H.inside.yaw, true); pip.root.visible = false; },
+    reset() { gust = 0; blast.clear(); dust.clear(); leaves.clear(); straw.clear(); grassBits.clear(); notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); pipShown = false; pip.place(H.pip.x, H.pip.z, H.pip.yaw, true); pip.root.visible = false; },
   });
 }
