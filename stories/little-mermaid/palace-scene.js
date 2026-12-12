@@ -59,7 +59,7 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   // At the surface her sigh shows as a few glints of spray instead of bubbles.
   const glints = { emit(at, { amount = 4 } = {}) { coast.sparkles.emit(at, { amount, spread: .3, tint: 0xe6f6ff }); } };
   const context = { ...base, sea: { height: coast.seaHeight }, bubbles: glints, splash: coast.splash, sparkles: coast.sparkles };
-  createShoreScenery(context, { rocks: L.rocks, shore: L.shore, top: 1, village: false, seed: 10 });
+  createShoreScenery(context, { rocks: L.rocks, shore: L.shore, top: 1, seed: 10 });
   const palace = createPalace(context, { ...L.palace, y: coast.ground(L.palace.x, L.palace.z) + 1.4 });
   createWatchRock(context, L.rock);
   const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'longing', water: 0 });
@@ -70,7 +70,7 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   let time = 0;
 
   return template.complete({
-    tapTargets: [...mermaids, palace.balcony, palace.palace, boat, ...swans]
+    tapTargets: [...mermaids, palace.palace, boat, ...swans]
       .map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
     update(dt) {

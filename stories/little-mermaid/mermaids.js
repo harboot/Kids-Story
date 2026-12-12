@@ -99,8 +99,8 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
   // Styles: spin (scene 1), flip (sisters), wonder (scene 2), surface (scene 3: she
   // rises from the water and flicks her tail up in a splash), waveDive (scene 3
   // sisters: they wave, then dive under and come back up).
-  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'], hug: ['hug', 'swimOn'], peek: ['peek', 'peekOther'], longing: ['sigh', 'dream'], comfort: ['comfort', 'comfort'], voice: ['sing', 'sing'], staff: ['raise', 'raise'] }[style] ?? ['spin', 'cheer'];
-  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave', hug: 'hug', swimOn: 'swimOn', peek: 'peek', peekOther: 'peek', sigh: 'sigh', dream: 'dream', comfort: 'sisterHug', sing: 'voice', raise: 'witch' };
+  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'], hug: ['hug', 'swimOn'], peek: ['peek', 'peekOther'], longing: ['sigh', 'dream'], comfort: ['comfort', 'comfort'], rescue: ['rescue', 'rescue'], voice: ['sing', 'sing'], staff: ['raise', 'raise'] }[style] ?? ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave', hug: 'hug', swimOn: 'swimOn', peek: 'peek', peekOther: 'peek', sigh: 'sigh', dream: 'dream', comfort: 'sisterHug', rescue: 'hug', sing: 'voice', raise: 'witch' };
   // "wonder" (scene 2): she tilts her head, leans in and a "?" bubble rises, eyes sparkling.
   const thought = kinds.includes('wonder') ? buildWonderBubble(THREE, root, look.height * .95) : null;
   let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0, hug = 0, onward = 0, peekUp = 0, peekSide = 1, sigh = 0, dream = 0, reach = 0, embrace = 0, sing = 0, raise = 0;
@@ -125,8 +125,9 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       const hold = (a, b) => smooth((t - a) / .25) * (1 - smooth((t - b) / .25));
       sigh = kind === 'sigh' ? hold(0, .7) : 0;
       dream = kind === 'dream' ? hold(0, .72) : 0;
-      reach = kind === 'comfort' ? hold(0, .72) * (calm ? .3 : 1) : 0;
-      embrace = kind === 'comfort' ? hold(.22, .62) : 0;
+      const toward = kind === 'comfort' || kind === 'rescue'; // rescue (scene 4): she swims to the prince and holds him
+      reach = toward ? hold(0, .72) * (calm ? .3 : 1) : 0;
+      embrace = toward ? hold(.22, .62) : 0;
       sing = kind === 'sing' ? hold(0, .72) : 0;
       raise = kind === 'raise' ? hold(0, .7) : 0;
       if (kind === 'dream') kick = e * .5;

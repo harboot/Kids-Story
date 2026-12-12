@@ -1,6 +1,6 @@
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryScene, createHitBox } from '../../core/story-scene.js';
+import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
 import { createNightSea, STORM } from './night-sea.js';
 import { createShip } from './ship.js';
@@ -13,7 +13,8 @@ const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
 
 // Where things are in scene 4 (the stormy sea). The water line is y = 0.
 export const STORM_LAYOUT = Object.freeze({
-  hero: { x: 1.2, y: .3, z: 1.6, yaw: -.5 },
+  hero: { x: 2.4, y: .3, z: 2.2, yaw: -1.9 }, // looking at the prince; a tap swims her to him
+  prince: { x: -.4, z: 1.2, yaw: .5 },
   ship: { x: -3, z: -8.5, yaw: .6 },
   planks: [
     { id: 'plank-1', ...polar(4.3, 1.9), yaw: .4 }, { id: 'plank-2', ...polar(5.2, -2.4), yaw: 1.2, length: 1.6 },
@@ -52,9 +53,8 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   const sound = createStorySound(audio);
   const sea = createNightSea({ THREE, scene, kit, sound, reducedMotion }, { storm: true });
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, splash: sea.splash, sparkles: sea.sparkles, sound, reducedMotion };
-  const prince = createFloatingPrince(context);
-  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'hug', water: 0, carry: prince.root });
-  const princeHit = createHitBox(THREE, prince.root, { radius: .8, y: .9, name: 'prince hit area' });
+  const prince = createFloatingPrince(context, L.prince);
+  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'rescue', water: 0, comfort: L.prince });
   const ship = createShip(context, { ...L.ship, storm: true, prince: false });
   const planks = L.planks.map(plank => createPlank(context, plank));
   // Smaller wreckage all around, kept clear of the Little Mermaid, the ship and the planks.
@@ -64,8 +64,7 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   return template.complete({
     tapTargets: [
       { id: hero.id, object: hero.object, pickObject: hero.object, hitArea: hero.hit, onTap: hero.onTap },
-      // Tapping the prince plays the same moment: she holds him tighter.
-      { id: 'prince', object: prince.root, pickObject: prince.root, hitArea: princeHit, onTap: hero.onTap },
+      { id: 'prince', object: prince.root, pickObject: prince.root, hitArea: prince.hit, onTap: prince.onTap },
       ...[ship.ship, ...planks].map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
       ...sea.tapTargets,
     ],
@@ -75,10 +74,10 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
       sea.update(dt);
       ship.update(dt, time);
       hero.update(dt, time);
-      prince.update(time);
+      prince.update(dt, time);
       for (const plank of planks) plank.update(dt, time);
       debris.update(dt);
     },
-    reset() { time = 0; sea.reset(); ship.reset(); hero.reset(); for (const plank of planks) plank.reset(); },
+    reset() { time = 0; sea.reset(); ship.reset(); hero.reset(); prince.reset(); for (const plank of planks) plank.reset(); },
   });
 }

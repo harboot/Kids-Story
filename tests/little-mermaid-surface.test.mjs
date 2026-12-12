@@ -31,7 +31,7 @@ test('scene 3: tapping the sky sets off fireworks and the moon glows', () => {
   loader.unload();
 });
 
-test('scene 4: the waves rise when tapped, and tapping the prince makes her hold him higher', () => {
+test('scene 4: the waves rise when tapped; the Little Mermaid swims to the prince; the prince rocks side to side', () => {
   const { loader, scene } = build('storm');
   const water = scene.scene.getObjectByName('Sea surface').geometry.attributes.position;
   const spread = () => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < water.count; i++) { lo = Math.min(lo, water.getY(i)); hi = Math.max(hi, water.getY(i)); } return hi - lo; };
@@ -41,11 +41,18 @@ test('scene 4: the waves rise when tapped, and tapping the prince makes her hold
   run(scene, 1.5);
   assert.ok(spread() > calm * 1.3, 'taller waves');
   run(scene, 2);
-  const prince = target(scene, 'prince').object;
-  const before = prince.position.y;
+  const prince = target(scene, 'prince').object, hero = target(scene, 'little-mermaid').object;
+  const gap = () => Math.hypot(hero.position.x - prince.position.x, hero.position.z - prince.position.z);
+  const apart = gap();
+  assert.ok(apart > 2.5, 'she starts a little way from him');
+  target(scene, 'little-mermaid').onTap({});
+  run(scene, 1.2);
+  assert.ok(gap() < apart - 1.2, 'she swims to him');
+  run(scene, 2);
+  let lo = Infinity, hi = -Infinity;
   target(scene, 'prince').onTap({});
-  run(scene, 1.3);
-  assert.ok(prince.position.y > before + .15, 'his head lifted above the water');
+  for (let i = 0; i < 150; i++) { scene.update(1 / 60); lo = Math.min(lo, prince.rotation.z); hi = Math.max(hi, prince.rotation.z); }
+  assert.ok(hi - lo > .5, 'he rocks from side to side');
   loader.unload();
 });
 
