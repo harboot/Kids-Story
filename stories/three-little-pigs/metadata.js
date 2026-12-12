@@ -34,5 +34,10 @@ export const metadata = Object.freeze({
       title: 'The Sticks Tumble Down',
       text: "Pip ran to Pod's stick house, but Wolfie came knocking. 'Little pigs, little pigs, let me come in!' He huffed and he puffed, the stick house tumbled down, and two little pigs squealed in the sticks.",
     }),
+    Object.freeze({
+      id: 'strong',
+      title: 'The Strong Brick House',
+      text: "The two little pigs ran to Penny's brick house, and all three hid inside. Wolfie huffed and he puffed, and he puffed and he huffed, but the brick house did not move at all. Poor Wolfie was all out of breath!",
+    }),
   ]),
 });

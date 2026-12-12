@@ -47,6 +47,46 @@ export const BRICKS_INTRO = Object.freeze({
   ]),
 });
 
+/** The night colours of the hill (scene 4); scene 7 passes its own (a grey, windy day). */
+export const NIGHT_LAND = Object.freeze({
+  palette: NIGHT, name: 'Night', stars: true, moon: NIGHT.moon,
+  hills: [0x46664e, 0x52705a, 0x405e48], mountains: [0x46527a, 0x525e88, 0x404c72], snow: 0xdce4f6,
+  clouds: { count: 10, seed: 37, color: 0x8a9ac8, emissive: 0x2a3458 }, tufts: [0x587a4a, 0x4a6a3e, 0x6a8a52],
+});
+
+/**
+ * Penny's hill (scene 4, shared with scene 7): ground with the path to the door and
+ * trodden earth round the site, sky (stars and the moon at night), hills, mountains,
+ * clouds, birch and poplar woods, grass tufts and rocks.
+ */
+export function buildBrickHill(ctx, land) {
+  const { THREE, scene } = ctx, P = land.palette;
+  const random = seededRandom(41);
+  const grass = new THREE.Color(P.grass), dark = new THREE.Color(P.dark), dirt = new THREE.Color(P.path), site = new THREE.Color(land.site ?? 0x6a604e);
+  scene.add(createGroundMesh(THREE, {
+    size: [90, 90], segments: [100, 100], name: `${land.name} ground`,
+    tint(x, z, color) {
+      if (onPath(x, z)) return color.copy(dirt);
+      if (Math.hypot((x - L.house.x) * .8, z - L.house.z) < 4.6) return color.copy(site).lerp(dark, .4); // trodden earth round the house
+      return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6));
+    },
+  }));
+  createSkyDome(ctx, { horizon: P.horizon, sky: P.top, name: `${land.name} sky` });
+  const stars = land.stars ? createStars(ctx, {}) : null;
+  if (land.moon) createSunDisc(ctx, { direction: land.moon, size: 5, color: 0xfffbe8, halo: 0xb0c4f0 });
+  createHills(ctx, { seed: 15, colors: land.hills });
+  createMountains(ctx, { seed: 47, colors: land.mountains, snowColor: land.snow });
+  const clouds = createClouds(ctx, land.clouds);
+  const woods = createNightWoods(ctx, { count: 70 });
+  const busy = [{ x: L.house.x, z: L.house.z, r: 5.6 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }, ...(land.keepClear ?? [])];
+  const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: land.tufts });
+  const rocks = [];
+  for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }
+  createRocks(ctx, { spots: rocks, seed: 71 });
+  return { stars, clouds, woods, blocked };
+}
+
 // Scene 4: Penny is still building her brick house late at night, while her brothers laugh.
 export function createBricksScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BRICKS_INTRO });
@@ -57,33 +97,9 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
     sun: { color: 0xd0dcff, intensity: 1.5, position: NIGHT.moon },
   });
   const sound = createStorySound(audio);
-  const random = seededRandom(41);
-
-  // Ground, a path to the door, the night sky with stars and the moon, hills and mountains.
-  const grass = new THREE.Color(NIGHT.grass), dark = new THREE.Color(NIGHT.dark), dirt = new THREE.Color(NIGHT.path), site = new THREE.Color(0x6a604e);
-  scene.add(createGroundMesh(THREE, {
-    size: [90, 90], segments: [100, 100], name: 'Night ground',
-    tint(x, z, color) {
-      if (onPath(x, z)) return color.copy(dirt);
-      if (Math.hypot((x - L.house.x) * .8, z - L.house.z) < 4.6) return color.copy(site).lerp(dark, .4); // trodden earth round the site
-      return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6));
-    },
-  }));
   const sparkles = createSparkles(THREE, scene, { count: 48 });
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  createSkyDome(ctx, { horizon: NIGHT.horizon, sky: NIGHT.top, name: 'Night sky' });
-  const stars = createStars(ctx, {});
-  createSunDisc(ctx, { direction: NIGHT.moon, size: 5, color: 0xfffbe8, halo: 0xb0c4f0 });
-  createHills(ctx, { seed: 15, colors: [0x46664e, 0x52705a, 0x405e48] });
-  createMountains(ctx, { seed: 47, colors: [0x46527a, 0x525e88, 0x404c72], snowColor: 0xdce4f6 });
-  const clouds = createClouds(ctx, { count: 10, seed: 37, color: 0x8a9ac8, emissive: 0x2a3458 });
-  const woods = createNightWoods(ctx, { count: 70 });
-  const busy = [{ x: L.house.x, z: L.house.z, r: 5.6 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }];
-  const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
-  createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: [0x587a4a, 0x4a6a3e, 0x6a8a52] });
-  const rocks = [];
-  for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }
-  createRocks(ctx, { spots: rocks, seed: 71 });
+  const { stars, clouds, woods } = buildBrickHill(ctx, NIGHT_LAND);
   createBuilderProps(ctx, L.props);
 
   // Penny and her house, her brothers, the brick pile, torches and the night animals.
