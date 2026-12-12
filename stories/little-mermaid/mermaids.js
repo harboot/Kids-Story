@@ -1,0 +1,122 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+// The Little Mermaid and her two older sisters. The upper body is the Universal
+// Humanoid (rig, face, hair, arms); the legs and feet are replaced by a jointed,
+// scaled tail mounted on the hips joint. This specialized part is the documented
+// exception to the humanoid rule in AGENTS.md.
+//
+// Designs are original: none of them uses the red hair, green tail and purple shell
+// top of film adaptations.
+const TAU = Math.PI * 2;
+const TAIL_SEGMENTS = 6;
+
+export const MERMAIDS = Object.freeze([
+  Object.freeze({ id: 'little-mermaid', name: 'Little Mermaid', height: 1.25, headSize: 1.2, x: 0, y: 1.35, z: .7, yaw: 0,
+    skin: '#f1c7a5', hair: { style: 'long', color: '#f2c14e' }, top: '#ff8fa3', tail: 0x36c2c9, fin: 0xff9ec4, scale: 0x7fe3e0 }),
+  Object.freeze({ id: 'sister-1', name: 'Big sister Coral', height: 1.4, headSize: 1.12, x: -1.7, y: 1.6, z: -.7, yaw: .7,
+    skin: '#c98b62', hair: { style: 'bun', color: '#4a2f2a' }, top: '#ffd166', tail: 0x6b7cff, fin: 0xb9a4ff, scale: 0x9fb0ff }),
+  Object.freeze({ id: 'sister-2', name: 'Big sister Pearl', height: 1.45, headSize: 1.1, x: 1.6, y: 1.9, z: -1.1, yaw: -.6,
+    skin: '#8d5a3c', hair: { style: 'ponytail', color: '#1f1a24' }, top: '#9de0c0', tail: 0xe05aa0, fin: 0xffb3d9, scale: 0xf28cc0 }),
+]);
+
+function buildTail(THREE, hips, look, height) {
+  const length = height * .62, step = length / TAIL_SEGMENTS;
+  const body = new THREE.MeshStandardMaterial({ color: look.tail, flatShading: true, roughness: .55, metalness: .1 });
+  const scales = new THREE.MeshStandardMaterial({ color: look.scale, flatShading: true, roughness: .45, metalness: .15 });
+  const finMaterial = new THREE.MeshStandardMaterial({ color: look.fin, flatShading: true, roughness: .6, side: THREE.DoubleSide });
+  const segment = new THREE.CylinderGeometry(1, .82, 1, 8).translate(0, -.5, 0);
+  const joints = [];
+  let parent = addGroup(THREE, hips, 'Mermaid tail', 0, -.02, 0);
+  const hipWidth = .17 * height / 1.4;
+  for (let s = 0; s < TAIL_SEGMENTS; s++) {
+    const joint = addGroup(THREE, parent, 'Mermaid tail joint', 0, s ? -step : 0, 0);
+    const width = hipWidth * (1 - s * .13);
+    const piece = new THREE.Mesh(segment, s % 2 ? scales : body);
+    piece.scale.set(width, step * 1.05, width * .78);
+    joint.add(piece);
+    joints.push(joint);
+    parent = joint;
+  }
+  // Tail fin: two broad lobes at the tip.
+  const fin = addGroup(THREE, parent, 'Mermaid tail fin', 0, -step, 0);
+  const lobe = new THREE.ConeGeometry(1, 1, 4).translate(0, -.5, 0);
+  for (const side of [-1, 1]) {
+    const piece = new THREE.Mesh(lobe, finMaterial);
+    piece.scale.set(hipWidth * 1.3, height * .22, .02);
+    piece.rotation.z = side * .55;
+    fin.add(piece);
+  }
+  return { joints, fin };
+}
+
+/** One mermaid. Idle: floats, the tail kicks slowly, the arms drift. Tap: see `reaction`. */
+export function createMermaid({ THREE, scene, bubbles, audio, reducedMotion = () => false }, look, { reaction: style = 'spin' } = {}) {
+  const character = createHumanoidCharacter({
+    version: 1, id: look.id,
+    body: { preset: 'female', height: look.height, headSize: look.headSize },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.25 },
+    skin: { color: look.skin },
+    hair: look.hair,
+    clothing: { top: { style: 'sleeveless_vest', color: look.top }, bottom: { style: 'underwear', color: '#' + look.tail.toString(16).padStart(6, '0') }, footwear: { style: 'barefoot' } },
+  }, { hooks: { parts: { leg() {}, foot() {} } } });
+  const root = addGroup(THREE, scene, look.name, look.x, look.y, look.z, look.yaw);
+  // Hold the rig with its hips at the root, so the tail hangs below. (A holder group,
+  // because rig.reset() restores the rig root's own transform every frame.)
+  const holder = addGroup(THREE, root, `${look.name} body`, 0, -character.joints.get('hips').position.y, 0);
+  holder.add(character.root);
+  const tail = buildTail(THREE, character.joints.get('hips'), look, look.height);
+  const hit = createHitBox(THREE, root, { radius: look.height * .5, y: .1, name: `${look.id} hit area` });
+  const turn = createRigRotator(character);
+  let spin = 0, flip = 0, waveArm = 0, kick = 0;
+  const reaction = createTapReaction({ duration: style === 'flip' ? 1.6 : 1.8, variations: 2,
+    apply(t, variation) {
+      const e = pulse(t);
+      kick = e;
+      waveArm = variation === 0 ? e : 0;
+      if (style === 'flip') flip = reducedMotion() ? e * .4 : t * TAU;
+      else spin = (variation ? -1 : 1) * (reducedMotion() ? e * .6 : t * TAU);
+    },
+    rest() { spin = 0; flip = 0; waveArm = 0; kick = 0; } });
+  const point = new THREE.Vector3();
+  const phase = look.x * 1.7 + look.z;
+
+  return {
+    id: look.id, root, object: root, hit, character, tail,
+    onTap() {
+      reaction.trigger();
+      bubbles.emit(tail.fin.getWorldPosition(point), { amount: 6, spread: .3, size: .06 });
+      audio?.effect?.('jump');
+    },
+    update(dt, time) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1, t = time + phase;
+      root.position.y = look.y + Math.sin(t * 1.1) * .12 * calm + kick * .35;
+      root.rotation.set(flip, look.yaw + spin + Math.sin(t * .3) * .15 * calm, 0, 'YXZ');
+      character.reset();
+      turn('spine', .08 + Math.sin(t * 1.6) * .04 * calm);
+      turn('chest', .04);
+      turn('head', -.05 + Math.sin(t * .7) * .06, Math.sin(t * .5) * .25 * calm, 0);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.25 + Math.sin(t * 1.3 + sign) * .12 * calm, 0, sign * (.35 + Math.sin(t * 1.1) * .08));
+        turn(`${side}Elbow`, -.45);
+      }
+      if (waveArm) {
+        turn('rightShoulder', -1.6 * waveArm, 0, -.4 * waveArm);
+        turn('rightElbow', -.6 * waveArm - .3 * waveArm * Math.sin(time * 14));
+      }
+      const speed = 2.2 + kick * 6, amplitude = (.14 + kick * .25) * calm;
+      tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(t * speed - s * .6) * amplitude * (s ? 1 : .4); });
+      tail.fin.rotation.x = Math.sin(t * speed - TAIL_SEGMENTS * .6) * amplitude * 1.4;
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+export function createMermaids(ctx) {
+  const reactions = { 'little-mermaid': 'spin', 'sister-1': 'flip', 'sister-2': 'flip' };
+  return MERMAIDS.map(look => createMermaid(ctx, look, { reaction: reactions[look.id] }));
+}

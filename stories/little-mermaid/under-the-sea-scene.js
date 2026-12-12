@@ -4,11 +4,13 @@ import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
 import { createSeaFloor, SEA } from './sea-floor.js';
 import { createSeaCreatures } from './sea-creatures.js';
+import { createMermaids } from './mermaids.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 
 // Scene 1: the undersea diorama (sea-floor.js) and the creatures that live in it
-// (sea-creatures.js). Stage 5 adds the Little Mermaid and her two sisters.
+// (sea-creatures.js), with the Little Mermaid and her two sisters in the middle
+// (mermaids.js).
 export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -19,14 +21,22 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
   });
   const sea = createSeaFloor({ THREE, scene, kit, reducedMotion });
-  const creatures = createSeaCreatures({ THREE, scene, kit, sea, bubbles: sea.bubbles, audio, reducedMotion });
+  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, audio, reducedMotion };
+  const creatures = createSeaCreatures(context);
+  const mermaids = createMermaids(context);
+  let time = 0;
 
   return template.complete({
-    tapTargets: creatures.tapTargets,
+    tapTargets: [
+      ...mermaids.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+      ...creatures.tapTargets,
+    ],
     update(dt) {
       sea.update(dt);
       creatures.update(dt);
+      time += dt;
+      for (const mermaid of mermaids) mermaid.update(dt, time);
     },
-    reset() { sea.reset(); creatures.reset(); },
+    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); },
   });
 }
