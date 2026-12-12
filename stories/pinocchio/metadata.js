@@ -24,5 +24,10 @@ export const metadata = Object.freeze({
       title: "Bruno's Puppet Show",
       text: "On the way, Pinocchio saw a puppet show and danced with the other puppets. Big Bruno the bear sneezed and cried with joy. 'Take these five gold coins home to your father,' he said.",
     }),
+    Object.freeze({
+      id: 'treehouse',
+      title: "Stella's Tree House",
+      text: "Pinocchio played in the woods all afternoon and never went home. When Stella asked if he had been to school, he said yes, and his nose grew into a branch with a bird's nest on it. 'I'm sorry, I told a lie,' he said, and his nose became small again.",
+    }),
   ]),
 });

@@ -2,7 +2,7 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: scene 1 sampai 4 selesai; scene 5 sampai 9 menyusul.
+Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
 
 ## Tokoh (`characters.js`)
 
@@ -19,6 +19,7 @@ Status: scene 1 sampai 4 selesai; scene 5 sampai 9 menyusul.
 - Penonton scene 4 (`createVillager` dengan `audience`): ibu bertopi lebar, petani bertopi jerami, nelayan tua, serta hewan bertubuh humanoid: anjing bertopi bulat, nenek luak berbonet, induk ayam berbonet. Klik: bertepuk tangan, atau melempar topi ke atas.
 - Boneka panggung (`stage.js`, `createStagePuppet`): badut, ksatria dengan pedang kayu, balerina bertutu; kayu bersendi seperti Pinocchio. Idle menari, klik membungkuk atau berputar.
 - Pilihan scene 4: Pinocchio `show` (menari terus di panggung, klik = cancan sambil menendang).
+- Pilihan scene 5: Pinocchio `lie` (hidung 5 langkah panjang: ranting di langkah 2, daun dan pipit di 3, sarang dan burung kedua di 4, tiga telur di 5; klik Pinocchio = menutup wajah malu, atau lega melambai; `sorry()`). Penghuni hutan: penebang kayu berkapak (`woodcutter`), nenek luak, rusa (`createDeer`), tupai di pohon ek.
 - Menyusul: **Wick** (kelinci).
 
 ## Aturan
@@ -62,3 +63,11 @@ Status: scene 1 sampai 4 selesai; scene 5 sampai 9 menyusul.
 - Klik: Bruno, tokoh utama (bersin besar "HAA-CHOO!" yang membuat tirai berkibar, atau menangis haru dengan sapu tangan); Pinocchio (cancan, ketiga boneka ikut menari, not musik); hidung Pinocchio; badut, balerina, ksatria (membungkuk, atau berputar/memberi hormat dengan pedang); Chirp di atas buku sekolah Pinocchio yang tertinggal di panggung (mengerik, atau melompat); tirai/papan panggung (tertutup lalu terbuka "ta-da!"); lima koin emas di bantal merah (melompat berputar "cling"); enam penonton manusia dan hewan (bertepuk tangan, atau melempar topi); keluarga bebek; angsa tukang pos; landak penjual bunga; air mancur, lonceng sekolah, jemuran.
 - Teks: "On the way, Pinocchio saw a puppet show and danced with the other puppets. Big Bruno the bear sneezed and cried with joy. 'Take these five gold coins home to your father,' he said."
 - Cinematic: dari air mancur bergeser ke teater, tirai terbuka, Pinocchio menari di antara boneka, close-up Bruno bersin, lalu koin emas berkilau.
+
+**scene5: Stella's Tree House** (`treehouse`, `treehouse-scene.js`, `woods.js`): sore hari Pinocchio masih belum pulang, berbohong kepada Stella, hidungnya memanjang jadi dahan bersarang burung, lalu ia minta maaf.
+
+- Lokasi: hutan di sore keemasan, luar ruangan dengan kamera 360°. Pohon raksasa Stella di tengah: akar besar, mahkota daun lebar, dek bundar berpagar, pondok kecil beratap biru kehijauan dengan jendela bundar besar dan bintang di puncak atap, tangga spiral mengelilingi batang, jembatan tali ke pohon kecil berpanggung, empat lentera. Pohon ek tua berlubang dengan tupai, jamur besar berbintik, sungai kecil berkelok dengan batu pijakan dan alang-alang, jalan setapak berpasir ke arah desa, semak, pakis, batang kayu tumbang, hutan kastanye dan cemara Italia di tepi (mulai r 17,5, jauh dari kamera), sinar matahari sore yang miring.
+- Saat scene dibuka (bersama cinematic): Stella melayang turun dari jendela bundar, lalu tiga kebohongan pertama: hidung memanjang, tumbuh ranting, lalu daun dan burung pipit.
+- Klik: Stella, tokoh utama (berputar, dan debu bintang di jalan setapak menyala bergelombang menuju desa: jalan pulang); hidung Pinocchio, klik andalan scene ini (setiap klik satu kebohongan: memanjang jauh, ranting, daun dan pipit, sarang dan burung kedua, tiga telur kecil; setelah langkah kelima Pinocchio menutup wajah "I'm sorry", burung terbang, hidung kembali pendek "pop", Stella tersenyum berputar); Pinocchio (menutup wajah malu, atau melambai lega); Chirp di atas jamur besar; lentera (menyala satu per satu); tupai di pohon ek (keluar membawa biji dan mengunyah); jamur (memantul bergantian, spora berkilau); sungai (ikan kecil melompat); rusa (mengangkat kepala dan mengibas telinga, atau melompat kecil); penebang kayu dan nenek luak (melambai, atau mengangkat tangan).
+- Teks: "Pinocchio played in the woods all afternoon and never went home. When Stella asked if he had been to school, he said yes, and his nose grew into a branch with a bird's nest on it. 'I'm sorry, I told a lie,' he said, and his nose became small again."
+- Cinematic: masuk dari tepi hutan bersama sinar sore, naik ke rumah pohon berlentera, Stella turun dari jendela, close-up hidung Pinocchio yang memanjang dengan daun, lalu mundur memperlihatkan burung di ujung hidung.
