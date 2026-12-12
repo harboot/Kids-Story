@@ -24,5 +24,10 @@ export const metadata = Object.freeze({
       title: 'The Brick House',
       text: "The third little pig bought a pile of bricks and worked late into the night on a strong brick house. Her brothers laughed, 'You work too hard!' But Penny just smiled.",
     }),
+    Object.freeze({
+      id: 'huff',
+      title: 'Huff and Puff',
+      text: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and Pip ran off giggling to his brother's house.",
+    }),
   ]),
 });

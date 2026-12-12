@@ -53,6 +53,10 @@ export const SOUNDS = Object.freeze({
   baa: [tone(67, 64, .5, .04), tone(69, 65, .6, .035, .6)],
   sheepHop: [0, .4, .8].map((t, k) => tone(72 + k * 3, 79 + k * 3, .1, .03, t)),
   houseNight: [noise(58, 54, .4, .03, 0, 1.4, .1), ...bell([67, 72, 76], .025, { step: .2, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
+  strawFall: [noise(66, 74, 1.4, .04, 0, 1, .4), noise(72, 60, 1, .035, 1.2, 1.2, .3), ...bell([76, 72, 67], .025, { step: .25, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.8])],
+  strawRebuild: [noise(60, 76, 1.6, .03, 0, 1.2, .4), ...bell([67, 72, 76, 79], .03, { step: .2, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.6])],
+  pigRun: [...[0, .15, .3, .45, .6, .75, .9].map(t => noise(62, 58, .05, .03, t, 2, .01)), ...[0, .2, .4].map((t, k) => tone(79 + k * 2, 74 + k * 2, .1, .03, t + 1.1))],
+  gust: [noise(58, 72, 2, .045, 0, .8, .5)],
   wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 

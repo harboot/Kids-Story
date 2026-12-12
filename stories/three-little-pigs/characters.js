@@ -187,7 +187,7 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
@@ -281,15 +281,17 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
-      play = kind === 'pip' && !laugh && !variation ? hold(t, 0, .8) : 0;
+      play = kind === 'pip' && !laugh && !run && !variation ? hold(t, 0, .8) : 0;
       fiddling = fiddle && !variation ? hold(t, 0, .8) : 0;
       spin = fiddle && !variation ? smooth((t - .1) / .75) * TAU * (reducedMotion() ? 0 : 1) : 0; // one whole turn as he plays
-      laughing = laugh && !variation ? hold(t, 0, .78) : 0;
+      laughing = laugh && (run ? variation : !variation) ? hold(t, 0, .78) : 0;
+      running = run && !variation ? hold(t, 0, .85, .15) : 0;
+      runAngle = run && !variation ? smooth(t) * TAU * (reducedMotion() ? 0 : 1) : 0; // once round a little loop, back where he started
       lay = build && !variation ? hold(t, 0, .75, .25) : 0;
       toss = kind === 'pod' && !fiddle && !laugh && !variation ? pulse(t) * calm : 0;
       catchArms = kind === 'pod' && !fiddle && !laugh && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
@@ -302,12 +304,12 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
-    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
     id: look.id, root, object: root, hit, character, head,
-    onTap() { const variation = reaction.trigger(); sound(fiddle && !variation ? 'fiddle' : laugh && !variation ? 'giggle' : build && !variation ? 'brickLay' : sounds[variation]); },
+    onTap() { const variation = reaction.trigger(); sound(run && !variation ? 'pigRun' : laugh && (run ? variation : !variation) ? 'giggle' : fiddle && !variation ? 'fiddle' : build && !variation ? 'brickLay' : sounds[variation]); },
     update(dt) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1;
@@ -337,7 +339,20 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         noteWait -= dt;
         if (notes && play > .5 && noteWait <= 0) { noteWait = .32; notes.emit(head.localToWorld(at.set(.2, .1, r * 2))); }
       }
-      root.rotation.y = yaw + spin;
+      root.rotation.y = yaw + spin + runAngle;
+      if (run) { // off he runs, giggling, round a little loop and back
+        const loop = 1.3 * scale, side = loop * (1 - Math.cos(runAngle)), ahead = loop * Math.sin(runAngle);
+        root.position.set(x + Math.cos(yaw) * side + Math.sin(yaw) * ahead, y, z - Math.sin(yaw) * side + Math.cos(yaw) * ahead);
+        runClock += dt * 9;
+        if (running) {
+          const swing = Math.sin(runClock) * running * calm;
+          turn('leftHip', -.55 * swing); turn('rightHip', .55 * swing);
+          turn('leftKnee', .5 * Math.max(0, swing)); turn('rightKnee', .5 * Math.max(0, -swing));
+          turn('leftShoulder', .5 * swing); turn('rightShoulder', -.5 * swing);
+          turn('spine', .15 * running); turn('head', -.1 * running);
+          character.root.position.y = Math.abs(Math.sin(runClock)) * .05 * running;
+        }
+      }
       if (laugh) { // laughing: leaning back, hands on the tummy, bouncing with giggles
         laughClock += dt * 9;
         if (laughing) {
@@ -394,10 +409,11 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
  * Wolfie the wolf: lanky, friendly and funny. Taps: he takes a big breath, his
  * cheeks puff out and he blows (the scene can add wind); then a giant sneeze.
  */
-export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null }, { x, z, yaw = 0 }) {
+export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null }, { x, z, yaw = 0, scale = 1 }) {
   const look = WOLFIE;
   const character = buildBody(THREE, look, look.fur);
   const root = addGroup(THREE, scene, look.name, x, 0, z, yaw);
+  root.scale.setScalar(scale);
   root.add(character.root);
   const turn = createRigRotator(character);
   const r = look.height * .17;
