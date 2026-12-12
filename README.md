@@ -13,10 +13,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Stage 1: CORE modules copied from [Kids-World](https://github.com/harboot/Kids-World).
 - Stage 2: story shell with the story card, 360° finger-drag rotation, scene
   navigation and a test scene with a starfish that reacts to taps.
+- Stage 3: the round undersea diorama for scene 1: sandy floor, a ring of rock
+  cliffs, coral gardens, swaying kelp, a water dome, light rays, ambient bubbles and
+  the sea king's palace in the distance.
 - Choose Story menu at start (Fullscreen, Sound, Choose Story at the top right) and
   portrait support.
 
-The full undersea scene and the offline PWA follow in the next stages.
+Sea creatures, the mermaids, their reactions and the offline PWA follow in the next stages.
 
 ## Structure
 
