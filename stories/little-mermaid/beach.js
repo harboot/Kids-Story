@@ -14,21 +14,32 @@ export const BEACH = Object.freeze({ shore: 3.6, sand: 0xf0d9a4, wetSand: 0xc9b0
   horizon: 0xffd2a8, sky: 0x8fcff2, fog: 0xf5dcc0 });
 const TAU = Math.PI * 2;
 
-/** Ground height: dry sand above the water inland, sloping under the sea past the shore. */
-export function beachHeight(x, z) {
+/**
+ * Ground height: dry sand above the water inland, sloping under the sea past the
+ * shore. `shore` (where the sand meets the water) and `top` (the highest land) let
+ * later scenes reuse the same coast.
+ */
+export function beachHeight(x, z, shore = BEACH.shore, top = 2) {
   const dunes = .08 * Math.sin(x * .9 + z * .4) + .05 * Math.sin(z * 1.3 - x * .5);
-  const land = Math.min(2, (BEACH.shore - x) * .2);
-  return x < BEACH.shore ? land + dunes * Math.min(1, (BEACH.shore - x) / 2) : Math.max(-2.5, -(x - BEACH.shore) * .3);
+  const land = Math.min(top, (shore - x) * .2);
+  return x < shore ? land + dunes * Math.min(1, (shore - x) / 2) : Math.max(-2.5, -(x - shore) * .3);
 }
 
-export function createBeach({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }) {
+/**
+ * The coast: sand, sea, sky, sun and clouds. Options let a later scene reuse it:
+ * `palette` (colors, as BEACH), `shore` and `top` (see beachHeight), `sun` (its
+ * position in the sky) and `rock` (the big shore rock, or null for none).
+ */
+export function createBeach({ THREE, scene, kit, reducedMotion = () => false },
+  { palette = BEACH, shore = BEACH.shore, top = 2, sun: sunAt = [55, 9, -20], sunColor = 0xfff0b8, rock: rockAt = { x: 4.4, z: 2.2 }, seed = 5 } = {}) {
   const { mesh, matte } = kit;
-  const random = seededRandom(5);
-  const sand = new THREE.Color(BEACH.sand), wet = new THREE.Color(BEACH.wetSand), grass = new THREE.Color(BEACH.grass);
+  const random = seededRandom(seed);
+  const height = (x, z) => beachHeight(x, z, shore, top);
+  const sand = new THREE.Color(palette.sand), wet = new THREE.Color(palette.wetSand), grass = new THREE.Color(palette.grass);
   const ground = createGroundMesh(THREE, {
-    size: [90, 90], segments: [64, 64], height: beachHeight, name: 'Beach',
+    size: [90, 90], segments: [64, 64], height, name: 'Beach',
     tint(x, z, color) {
-      color.copy(sand).lerp(wet, Math.max(0, Math.min(1, 1 - (BEACH.shore - x) / 1.4)));
+      color.copy(sand).lerp(wet, Math.max(0, Math.min(1, 1 - (shore - x) / 1.4)));
       return color.lerp(grass, Math.max(0, Math.min(1, (-x - 5) / 4)) * .8);
     },
   });
@@ -36,7 +47,7 @@ export function createBeach({ THREE, scene, kit, sound = () => {}, reducedMotion
 
   // The sea: a gently rolling plane at the waterline (the land rises above it).
   const waterGeometry = new THREE.PlaneGeometry(90, 90, 48, 48).rotateX(-Math.PI / 2);
-  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: BEACH.sea, emissive: 0x0b2a3a, flatShading: true }));
+  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: palette.sea, emissive: palette.seaGlow ?? 0x0b2a3a, flatShading: true }));
   water.name = 'Morning sea';
   water.frustumCulled = false;
   scene.add(water);
@@ -44,7 +55,7 @@ export function createBeach({ THREE, scene, kit, sound = () => {}, reducedMotion
 
   // Morning sky with the sun just above the sea.
   const domeGeometry = new THREE.SphereGeometry(80, 24, 12);
-  const low = new THREE.Color(BEACH.horizon), high = new THREE.Color(BEACH.sky), c = new THREE.Color(), colors = [];
+  const low = new THREE.Color(palette.horizon), high = new THREE.Color(palette.sky), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 35))); colors.push(c.r, c.g, c.b); }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -52,38 +63,40 @@ export function createBeach({ THREE, scene, kit, sound = () => {}, reducedMotion
   dome.name = 'Morning sky';
   dome.renderOrder = -1;
   scene.add(dome);
-  const sun = new THREE.Mesh(new THREE.IcosahedronGeometry(3.5, 1), new THREE.MeshBasicMaterial({ color: 0xfff0b8, fog: false }));
+  const sun = new THREE.Mesh(new THREE.IcosahedronGeometry(3.5, 1), new THREE.MeshBasicMaterial({ color: sunColor, fog: false }));
   sun.name = 'Rising sun';
-  sun.position.set(55, 9, -20);
+  sun.position.set(...sunAt);
   scene.add(sun);
   for (let i = 0; i < 6; i++) { // a few soft morning clouds
     const cloud = addGroup(THREE, scene, 'Morning cloud', -30 + i * 14, 16 + random() * 6, -40 + random() * 15);
-    for (let k = 0; k < 4; k++) mesh(kit.facet, matte(0xfff4ea), (k - 1.5) * 2, random(), random(), 2.4, 1.1, 1.6, cloud);
+    for (let k = 0; k < 4; k++) mesh(kit.facet, matte(palette.cloud ?? 0xfff4ea), (k - 1.5) * 2, random(), random(), 2.4, 1.1, 1.6, cloud);
   }
 
   // The big rock at the water's edge (the Little Mermaid hides behind it).
-  const rock = addGroup(THREE, scene, 'Shore rock', 4.4, beachHeight(4.4, 2.2) - .2, 2.2);
   const stone = [0x7d8794, 0x6c7684, 0x8d96a2].map(matte);
-  mesh(kit.facet, stone[0], 0, 1, 0, 1.5, 1.6, 1.2, rock).rotation.y = .4;
-  mesh(kit.facet, stone[1], .6, .55, .7, .9, .9, .8, rock);
-  mesh(kit.facet, stone[2], -.5, .4, -.7, .8, .7, .7, rock);
-  for (const [x, z] of [[-6, 4], [-2, -7], [2.5, -4], [-7, -3], [1.5, 5.5]]) mesh(kit.facet, stone[(x + 9) % 3 | 0], x, beachHeight(x, z) + .1, z, .4, .25, .35, scene);
+  let rock = null;
+  if (rockAt) {
+    rock = addGroup(THREE, scene, 'Shore rock', rockAt.x, height(rockAt.x, rockAt.z) - .2, rockAt.z);
+    mesh(kit.facet, stone[0], 0, 1, 0, 1.5, 1.6, 1.2, rock).rotation.y = .4;
+    mesh(kit.facet, stone[1], .6, .55, .7, .9, .9, .8, rock);
+    mesh(kit.facet, stone[2], -.5, .4, -.7, .8, .7, .7, rock);
+  }
+  for (const [x, z] of [[-6, 4], [-2, -7], [2.5, -4], [-7, -3], [1.5, 5.5]]) if (x < shore) mesh(kit.facet, stone[(x + 9) % 3 | 0], x, height(x, z) + .1, z, .4, .25, .35, scene);
 
   const splash = createSplash(THREE, scene, { count: 48 });
   const sparkles = createSparkles(THREE, scene, { count: 32 });
-  let time = 0, t = 0;
+  let t = 0;
   return {
-    splash, sparkles, rock,
-    height: (x, z) => Math.max(beachHeight(x, z), surfaceHeight(x, z, t, .6)),
+    splash, sparkles, rock, ground: height,
+    height: (x, z) => Math.max(height(x, z), surfaceHeight(x, z, t, .6)),
     seaHeight: (x, z) => surfaceHeight(x, z, t, .6),
     update(dt) {
-      time += dt;
       t += reducedMotion() ? dt * .4 : dt;
       for (let i = 0; i < wp.count; i++) wp.setY(i, surfaceHeight(wp.getX(i), wp.getZ(i), t, .6) - .02);
       wp.needsUpdate = true;
       splash.update(dt); sparkles.update(dt);
     },
-    reset() { time = 0; t = 0; splash.clear(); sparkles.clear(); },
+    reset() { t = 0; splash.clear(); sparkles.clear(); },
   };
 }
 
