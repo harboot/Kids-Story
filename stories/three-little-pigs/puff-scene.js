@@ -1,0 +1,133 @@
+import { createSceneKit } from '../../core/scene-kit.js';
+import { createStoryScene } from '../../core/story-scene.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
+import { metadata } from './metadata.js';
+import { createPig, createWolf } from './characters.js';
+import { createFlowersAndButterflies } from './farm.js';
+import { createHuffBlast, createRabbits, createStrawBits, createWindStreaks } from './meadow.js';
+import { createDeer, createFireflies, createLongShadows, createMushrooms, createOakTree, createSquirrels, createStickHouse, createStickPile } from './forest.js';
+import { EVENING, STICKS_LAYOUT, buildWoodsLand, setupEveningLight } from './sticks-scene.js';
+import { createStorySound, music } from './audio.js';
+
+const SCENE = metadata.scenes.find(scene => scene.id === 'puff');
+const L = STICKS_LAYOUT; // the same edge of the woods as scene 3, the same evening
+
+// Wolfie stands front-right of the stick house and blows toward it. Pod and Pip hide
+// inside; they are only seen once the house tumbles down, panicking in the sticks.
+export const PUFF_LAYOUT = Object.freeze({
+  wolfie: { x: 2.8, z: .6, scale: 1.25 },
+  pod: { x: L.house.x + 1.1, z: L.house.z + .3, yaw: -.2, scale: 1.1 },
+  pip: { x: L.house.x - 1.1, z: L.house.z + .3, yaw: .2, scale: 1.1 },
+  wind: [L.house.x - 2.8, L.house.z - .6], // from Wolfie toward the house
+});
+const P = PUFF_LAYOUT;
+const windLength = Math.hypot(...P.wind), WIND = [P.wind[0] / windLength, P.wind[1] / windLength];
+
+/**
+ * The 10-second cinematic follows the story text: down the footpath to the stick
+ * house, round to Wolfie knocking at the door, close on his puffed-up cheeks, then
+ * back to the little stick house in the evening wind.
+ */
+export const PUFF_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [L.house.x, 1, 3], angle: .2, distance: 8, height: 9 },
+    { t: 2.6, look: [L.house.x + 1, 1.6, L.house.z + 1], angle: .7, distance: 6.5, height: 2.4 },
+    { t: 5.2, look: [P.wolfie.x, 2, P.wolfie.z], angle: -.5, distance: 3.2, height: .6 },
+    { t: 7.8, look: [L.house.x + .6, 1.6, L.house.z], angle: .9, distance: 7.5, height: 2.6 },
+  ]),
+});
+
+// Scene 6: Wolfie huffs and puffs and blows the stick house down; Pod and Pip panic in the sticks.
+export function createPuffScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PUFF_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupEveningLight(THREE, scene);
+  const sound = createStorySound(audio);
+  const sparkles = createSparkles(THREE, scene, { count: 32 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const { stream, clouds, woods } = buildWoodsLand(ctx);
+  const at = new THREE.Vector3();
+
+  // An evening breeze, and twigs, autumn leaves and dust for Wolfie's huff.
+  const wind = createWindStreaks(ctx, { direction: WIND, strength: .3 });
+  const twigs = createStrawBits(THREE, scene, { count: 90, color: 0x8a5a32, size: .32 });
+  const leaves = createStrawBits(THREE, scene, { count: 70, color: 0xd8762e, size: .2 });
+  const dust = createStrawBits(THREE, scene, { count: 70, color: 0xc8a878, size: .1 });
+  for (const bits of [twigs, leaves, dust]) bits.setWind(WIND[0] * 2.4, WIND[1] * 2.4);
+
+  // The stick house (only Wolfie's huff blows it down), its lantern, Wolfie and the pigs.
+  const house = createStickHouse(ctx, { ...L.house, collapsible: true, fall: WIND, bits: twigs });
+  const lanternLight = new THREE.PointLight(0xffb060, 2, 5, 1.5);
+  lanternLight.position.copy(house.lantern);
+  scene.add(lanternLight);
+  let gust = 0;
+  const blast = createHuffBlast(ctx);
+  const mouth = new THREE.Vector3();
+  const huff = () => {
+    gust = 1; sound('bigGust');
+    wolfie.head.getWorldPosition(mouth).add(at.set(WIND[0] * .45, -.1, WIND[1] * .45));
+    blast.start(mouth, WIND, Math.hypot(L.house.x - mouth.x, L.house.z - mouth.z));
+    house.blowDown();
+  };
+  // Every tap on Wolfie blows: a huff and a puff, or a giant sneeze that does the same.
+  const wolfie = createWolf({ ...ctx, onBlow: huff, onSneeze: huff }, { ...P.wolfie, yaw: Math.atan2(WIND[0], WIND[1]) });
+  const pod = createPig(ctx, 'pod', { ...P.pod, panic: true });
+  const pip = createPig(ctx, 'pip', { ...P.pip, panic: true });
+  const pigs = [[pod, P.pod], [pip, P.pip]];
+  let pigsShown = false;
+  const showPigs = shown => { pigsShown = shown; for (const [pig, spot] of pigs) { pig.place(spot.x, spot.z, spot.yaw, true); pig.root.visible = shown; } };
+  showPigs(false);
+
+  const pile = createStickPile(ctx, L.pile);
+  const oaks = L.oaks.map(oak => createOakTree(ctx, oak));
+  const squirrels = createSquirrels(ctx, { ...L.squirrels, trunk: L.oaks[0] });
+  const rabbits = createRabbits(ctx, L.rabbits);
+  const mushrooms = createMushrooms(ctx, L.mushrooms);
+  const deer = createDeer(ctx, L.deer);
+  const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers, butterflies: 3 });
+  const fireflies = createFireflies(ctx, { count: 40 });
+  createLongShadows(ctx, { sun: EVENING.sun, spots: [
+    ...woods.spots, ...L.oaks.map(o => ({ x: o.x, z: o.z, h: 4.5 * o.size, w: 2.4 * o.size })),
+    { x: P.wolfie.x, z: P.wolfie.z, h: 2.4, w: .8 }, { x: L.deer.x, z: L.deer.z, h: 1.4, w: .6 }, { ...L.pile, h: .5, w: 1.4 }, { ...L.squirrels, h: .6, w: 1.6 },
+    { ...L.mushrooms, h: .6, w: 1.4 }, { ...L.rabbits, h: .6, w: 1.2 }, ...L.bushes.map(b => ({ ...b, h: .8, w: 1.4 })),
+  ] });
+  const things = [wolfie, pod, pip, house, pile, squirrels, rabbits, mushrooms, deer, ...oaks];
+  let blastWait = 0;
+
+  return template.complete({
+    tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    music,
+    update(dt) {
+      for (const thing of things) thing.update(dt);
+      if (!pigsShown && house.down && house.level > .3) { showPigs(true); sound('pigScared'); }
+      else if (pigsShown && !house.down && house.level < .5) showPigs(false);
+      lanternLight.intensity = 2 * Math.max(0, 1 - house.level * 3);
+      gust = Math.max(0, gust - dt * .45);
+      wind.gust(gust);
+      blast.update(dt);
+      // The huff: dust, leaves and twigs whipped up along the blast, toward the house.
+      blastWait -= dt;
+      if (gust > .25 && blastWait <= 0) {
+        blastWait = reducedMotion() ? .25 : .06;
+        const along = Math.random(), push = [WIND[0] * 6 * gust, WIND[1] * 6 * gust];
+        at.set(P.wolfie.x + (L.house.x - P.wolfie.x) * along, .1, P.wolfie.z + (L.house.z - P.wolfie.z) * along);
+        dust.emit(at, 3, .8, .5, push);
+        leaves.emit(at, 2, 1.2, 1.1, push);
+        twigs.emit(at.set(L.house.x + WIND[0], 1 + Math.random() * 1.8, L.house.z + WIND[1]), 1, 1.4, .8, push);
+      }
+      for (const bits of [twigs, leaves, dust]) bits.update(dt);
+      wind.update(dt);
+      stream.update(dt);
+      flowers.update(dt);
+      clouds.update(dt);
+      fireflies.update(dt);
+      sparkles.update(dt);
+    },
+    reset() {
+      gust = 0; blast.clear(); for (const bits of [twigs, leaves, dust]) bits.clear(); sparkles.clear();
+      for (const thing of things) thing.reset();
+      showPigs(false);
+    },
+  });
+}

@@ -124,7 +124,17 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
   mesh(new THREE.ConeGeometry(.18, .7, 5), roofStraw[1], 0, roofHeight + .05, 0, 1, 1, 1, roof);
   batchStaticMeshes(THREE, roof);
   const hit = createHitBox(THREE, root, { radius: radius * 1.25, y: height, name: 'straw-house hit area' });
-  if (collapsible) return collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, reducedMotion }, { radius, height, roofHeight, fall });
+  if (collapsible) {
+    const hay = [0xe8c96a, 0xdcb85a, 0xf0d47a].map(c => lambert(THREE, c));
+    const heap = addGroup(THREE, root, 'Straw heap');
+    kit.mesh(kit.round, hay[0], 0, .2, 0, radius * 1.1, .55, radius, heap);
+    for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; kit.mesh(kit.round, hay[k % 3], Math.sin(a) * radius * .8, .25, Math.cos(a) * radius * .7, .7, .4, .6, heap); }
+    for (let k = 0; k < 14; k++) { const a = k * 2.4; const t = kit.mesh(new THREE.ConeGeometry(.06, .6, 3), hay[k % 3], Math.sin(a) * radius * .6, .5, Math.cos(a) * radius * .5, 1, 1, 1, heap); t.rotation.set(Math.cos(a) * .9, 0, Math.sin(a) * .9); }
+    batchStaticMeshes(THREE, heap);
+    const target = makeCollapsible({ THREE, root, body, roof, heap, bits: straw, sound, reducedMotion, sounds: ['strawFall', 'strawRebuild', 'strawWobble'] }, { size: radius, height, fall });
+    const tip = new THREE.Vector3();
+    return Object.assign(target, { id: 'straw-house', object: root, hit, root, top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)) });
+  }
   let wobble = 0, sway = 0, wobbleClock = 0, puffed = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { wobble = variation ? 0 : hold(t, 0, .8); sway = variation ? hold(t, 0, .78) : 0; },
@@ -154,20 +164,15 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
 }
 
 /**
- * Scene 5's straw house, which the wind can blow down: the roof lifts, drifts off
- * downwind and lands gently on the grass while the walls sink into a soft heap of
- * straw. Only `blowDown()` (Wolfie's huff) blows it down: the house strains and
- * rocks in the wind first. A tap on the standing house only makes it wobble, to show
- * how flimsy it is; a tap on the heap swirls the straw back up into the house.
+ * A house the wind can blow down (scenes 5 and 6): the roof lifts, drifts off
+ * downwind and lands gently on the grass while the walls sink into a soft heap.
+ * Only `blowDown()` (Wolfie's huff) blows it down: the house strains and rocks in
+ * the wind first. A tap on the standing house only makes it wobble, to show how
+ * flimsy it is; a tap on the heap swirls it back up into the house.
  */
-function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, reducedMotion }, { radius, height, roofHeight, fall }) {
+export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, reducedMotion, sounds, extras = [] }, { size, height, fall = [1, 0], fly = 2.6 }) {
   const fl = Math.hypot(fall[0], fall[1]), fx = fall[0] / fl, fz = fall[1] / fl; // which way it blows (local)
-  const hay = [0xe8c96a, 0xdcb85a, 0xf0d47a].map(c => lambert(THREE, c));
-  const heap = addGroup(THREE, root, 'Straw heap');
-  kit.mesh(kit.round, hay[0], 0, .2, 0, radius * 1.1, .55, radius, heap);
-  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; kit.mesh(kit.round, hay[k % 3], Math.sin(a) * radius * .8, .25, Math.cos(a) * radius * .7, .7, .4, .6, heap); }
-  for (let k = 0; k < 14; k++) { const a = k * 2.4; const t = kit.mesh(new THREE.ConeGeometry(.06, .6, 3), hay[k % 3], Math.sin(a) * radius * .6, .5, Math.cos(a) * radius * .5, 1, 1, 1, heap); t.rotation.set(Math.cos(a) * .9, 0, Math.sin(a) * .9); }
-  batchStaticMeshes(THREE, heap);
+  const roofHome = roof.position.clone();
   let level = 0, from = 0, to = 0, puffClock = 0;
   // Wobble: a tap on the standing house, or the wind straining it before it falls.
   let shake = 0, shakePhase = 0, strain = -1;
@@ -183,31 +188,29 @@ function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, red
   const draw = () => {
     const calm = reducedMotion() ? .5 : 1;
     const rf = smooth(level), bf = smooth((level - .15) / .7), hf = smooth((level - .3) / .65);
-    roof.position.set(rf * (radius + 2.6) * fx, height * (1 - rf) + .2 * rf + Math.sin(Math.PI * rf) * 2 * calm, rf * (radius + 2.6) * fz);
+    roof.position.set(roofHome.x + rf * (size + fly) * fx, roofHome.y * (1 - rf) + .2 * rf + Math.sin(Math.PI * rf) * 2 * calm, roofHome.z + rf * (size + fly) * fz);
     roof.rotation.set(rf * 1.35 * fz, rf * .8, -rf * 1.35 * fx);
     body.scale.set(1 + .25 * bf, 1 - .9 * bf, 1 + .25 * bf);
     body.rotation.set(.12 * bf * fz, 0, -.12 * bf * fx);
     heap.visible = hf > .01;
-    heap.scale.set(Math.max(hf, .01), Math.max(hf, .01), Math.max(hf, .01));
+    heap.scale.setScalar(Math.max(hf, .01));
+    for (const extra of extras) extra.visible = level < .1;
     // Rocking about the base: a gentle phase clock, its size eased in and out.
-    const lean = strain >= 0 ? smooth(strain / .9) * .12 + .04 * smooth(strain / .9) : 0;
+    const lean = strain >= 0 ? smooth(strain / .9) * .16 : 0;
     const w = (shake * Math.sin(shakePhase) + lean * (.6 + .4 * Math.sin(shakePhase * 1.3))) * calm * (1 - rf);
     root.rotation.set(base.x + w * fz, base.y, base.z - w * fx);
     roof.position.y += Math.abs(w) * 1.2;
   };
   draw();
-  const tip = new THREE.Vector3();
   return {
-    id: 'straw-house', object: root, hit, root,
     get down() { return to === 1; },
-    top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)),
     get level() { return level; }, // 0 standing, 1 blown down
     get straining() { return strain >= 0; },
     blowDown() { if (to === 0 && !reaction.active && strain < 0) { strain = 0; wobble.reset(); shake = 0; } },
     onTap() {
       if (reaction.active || strain >= 0) return;
-      if (to) { start(0); sound('strawRebuild'); return; }
-      if (!wobble.active) { wobble.trigger(); sound('strawWobble'); }
+      if (to) { start(0); sound(sounds[1]); return; }
+      if (!wobble.active) { wobble.trigger(); sound(sounds[2]); }
     },
     update(dt) {
       const before = level;
@@ -216,12 +219,12 @@ function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, red
       shakePhase += dt * (strain >= 0 ? 11 : 8);
       if (strain >= 0) {
         strain += dt;
-        if (strain >= .9) { strain = -1; start(1); sound('strawFall'); }
+        if (strain >= .9) { strain = -1; start(1); sound(sounds[0]); }
       }
-      if (straw && (shake > .03 || strain >= 0) && puffClock <= 0) { puffClock = .2; straw.emit(root.localToWorld(at.set((Math.random() - .5) * radius, height + .3, (Math.random() - .5) * radius)), 2, radius * .5, .6); }
-      draw();
       puffClock -= dt;
-      if (straw && level !== before && puffClock <= 0) { puffClock = .12; straw.emit(root.localToWorld(at.set((Math.random() - .5) * radius + fx * .5, height * .6, (Math.random() - .5) * radius + fz * .5)), reducedMotion() ? 2 : 5, radius * .6, 1.6); }
+      if (bits && (shake > .03 || strain >= 0) && puffClock <= 0) { puffClock = .2; bits.emit(root.localToWorld(at.set((Math.random() - .5) * size, height + .3, (Math.random() - .5) * size)), 2, size * .5, .6); }
+      draw();
+      if (bits && level !== before && puffClock <= 0) { puffClock = .12; bits.emit(root.localToWorld(at.set((Math.random() - .5) * size + fx * .5, height * .6, (Math.random() - .5) * size + fz * .5)), reducedMotion() ? 2 : 5, size * .6, 1.6); }
     },
     reset() { reaction.reset(); wobble.reset(); shake = 0; strain = -1; level = from = to = 0; draw(); },
   };

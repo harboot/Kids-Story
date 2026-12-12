@@ -29,5 +29,10 @@ export const metadata = Object.freeze({
       title: 'Huff and Puff',
       text: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and Pip ran off giggling to his brother's house.",
     }),
+    Object.freeze({
+      id: 'puff',
+      title: 'The Sticks Tumble Down',
+      text: "Pip ran to Pod's stick house, but Wolfie came knocking. 'Little pigs, little pigs, let me come in!' He huffed and he puffed, the stick house tumbled down, and two little pigs squealed in the sticks.",
+    }),
   ]),
 });

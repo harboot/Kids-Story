@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks` or `&scene=huff`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff` or `&scene=puff`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -165,12 +165,20 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
 
 - Scene 5 "Huff and Puff" (`huff-scene.js`): the same meadow as scene 2 on the
   same day (shared `buildMeadowLand`), now windy: wind streaks, straw and grass bits
-  blowing across, the wheat bending. Tap Wolfie (big breath, puffed cheeks, then he
-  blows: a gust, and the straw house blows down; or a giant sneeze), the straw house
-  (blows down gently: the roof lifts, drifts off downwind and lands on the grass
-  while the walls sink into a heap; tap the heap and the straw swirls back into the
-  house), Pip (runs off giggling round a little loop, or laughs), the cart, the
-  cow, the ducks, the rabbits, the sparrows and the wheat.
+  blowing across, the wheat bending. Only Wolfie blows the straw house down: tap him
+  (big breath, puffed cheeks, then a huge blast of wind from his mouth, dust, leaves
+  and straw flying, the whole wheat field bending; the house rocks, then falls; or a
+  giant sneeze). Tap the standing house and it only wobbles; tap the heap and it
+  swirls back into the house. Pip hides inside and is seen panicking in the heap once
+  it falls. Also the cart, the cow, the ducks, the rabbits, the sparrows and the wheat.
+
+- Scene 6 "The Sticks Tumble Down" (`puff-scene.js`): the edge of the woods of
+  scene 3, the same evening (shared `buildWoodsLand`, `setupEveningLight`). The same
+  play as scene 5 with the stick house: every tap on Wolfie (huff or sneeze) blows it
+  down into a heap of sticks, twigs, autumn leaves and dust flying; tap the standing
+  house and it wobbles, tap the heap to rebuild it. Pod and Pip hide inside and are
+  seen panicking in the sticks. Also the stick pile, squirrels, rabbits, mushrooms,
+  deer and oaks.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
