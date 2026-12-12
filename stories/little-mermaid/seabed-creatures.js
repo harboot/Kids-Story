@@ -5,8 +5,8 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 // Creatures that live on the sand: crabs, starfish and a clam. Models face +Z.
 const TAU = Math.PI * 2;
 
-/** A crab that scuttles sideways. Tap: raises and claps its claws and hops. */
-export function createCrab({ THREE, scene, kit, sea, audio, reducedMotion = () => false }, { id, x, z, yaw = 0, color = 0xe8453c }) {
+/** A crab that scuttles sideways. Taps alternate: claps its raised claws and hops, then dances in a circle. */
+export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, color = 0xe8453c }) {
   const { matte, mesh } = kit;
   const home = { x, z };
   const root = addGroup(THREE, scene, `Crab ${id}`, x, sea.height(x, z), z, yaw);
@@ -36,15 +36,20 @@ export function createCrab({ THREE, scene, kit, sea, audio, reducedMotion = () =
     legs.push({ hip, side, phase: k * 2.1 + (side > 0 ? 1 : 0) });
   }
   const hit = createHitBox(THREE, root, { radius: .55, y: .25, name: `${id} hit area` });
-  let clap = 0, hop = 0, walk = x * 3 + z;
+  let clap = 0, hop = 0, spin = 0, walk = x * 3 + z;
   const reaction = createTapReaction({ duration: 1.4, variations: 2,
-    apply(t) { clap = pulse(t); hop = pulse(Math.min(1, t * 2)) * (reducedMotion() ? .05 : .35); },
-    rest() { clap = 0; hop = 0; } });
+    apply(t, variation) {
+      clap = pulse(t);
+      hop = variation ? Math.abs(Math.sin(t * Math.PI * 4)) * (reducedMotion() ? .02 : .12) : pulse(Math.min(1, t * 2)) * (reducedMotion() ? .05 : .35);
+      spin = variation && !reducedMotion() ? t * TAU : 0;
+    },
+    rest() { clap = 0; hop = 0; spin = 0; } });
   return {
     id, root, object: root, hit,
-    onTap() { reaction.trigger(); audio?.effect?.('interact'); },
+    onTap() { sound(reaction.trigger() ? 'crabDance' : 'crab'); },
     update(dt, time) {
       reaction.update(dt);
+      root.rotation.y = yaw + spin;
       const busy = reaction.active;
       if (!busy) walk += dt * (reducedMotion() ? .3 : .8);
       const offset = Math.sin(walk) * .7;
@@ -62,7 +67,7 @@ export function createCrab({ THREE, scene, kit, sea, audio, reducedMotion = () =
 }
 
 /** A starfish on the sand. Tap: jumps, spins and blows a few bubbles. */
-export function createStarfish({ THREE, scene, kit, sea, bubbles, audio, reducedMotion = () => false }, { id, x, z, color = 0xf27c4a, scale = 1.4 }) {
+export function createStarfish({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, color = 0xf27c4a, scale = 1.4 }) {
   const { matte, mesh } = kit;
   const root = addGroup(THREE, scene, `Starfish ${id}`, x, sea.height(x, z) + .1, z);
   root.scale.setScalar(scale);
@@ -85,15 +90,15 @@ export function createStarfish({ THREE, scene, kit, sea, bubbles, audio, reduced
     onTap() {
       reaction.trigger();
       bubbles.emit(root.getWorldPosition(point).setY(rest + .2), { amount: 6 });
-      audio?.effect?.('jump');
+      sound('starfish');
     },
     update(dt) { reaction.update(dt); },
     reset() { reaction.reset(); },
   };
 }
 
-/** A clam that breathes slowly. Tap: opens wide and its pearl shines. */
-export function createClam({ THREE, scene, kit, sea, bubbles, audio }, { id, x, z, yaw = 0 }) {
+/** A clam that breathes slowly. Taps alternate: opens wide with a shining pearl, then the pearl hops out and back. */
+export function createClam({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0 }) {
   const { matte, mesh } = kit;
   const root = addGroup(THREE, scene, `Clam ${id}`, x, sea.height(x, z), z, yaw);
   const half = new THREE.SphereGeometry(.45, 8, 4, 0, TAU, 0, Math.PI / 2);
@@ -107,12 +112,17 @@ export function createClam({ THREE, scene, kit, sea, bubbles, audio }, { id, x, 
   root.add(pearl);
   const hit = createHitBox(THREE, root, { radius: .6, y: .15, name: `${id} hit area` });
   let open = 0;
-  const reaction = createTapReaction({ duration: 2, apply(t) { open = pulse(t); pearlMaterial.emissiveIntensity = pulse(t) * .9; },
-    rest() { open = 0; pearlMaterial.emissiveIntensity = 0; } });
+  const reaction = createTapReaction({ duration: 2, variations: 2,
+    apply(t, variation) {
+      open = pulse(t);
+      pearlMaterial.emissiveIntensity = pulse(t) * .9;
+      pearl.position.y = .1 + (variation ? pulse(Math.min(1, Math.max(0, (t - .2) / .6))) * (reducedMotion() ? .1 : .6) : 0);
+    },
+    rest() { open = 0; pearlMaterial.emissiveIntensity = 0; pearl.position.y = .1; } });
   const point = new THREE.Vector3();
   return {
     id, root, object: root, hit,
-    onTap() { reaction.trigger(); bubbles.emit(pearl.getWorldPosition(point), { amount: 4, size: .05 }); audio?.effect?.('interact'); },
+    onTap() { sound(reaction.trigger() ? 'pearl' : 'clam'); bubbles.emit(pearl.getWorldPosition(point), { amount: 4, size: .05 }); },
     update(dt, time) {
       reaction.update(dt);
       lid.rotation.x = -(.12 + Math.max(0, Math.sin(time * .9)) * .1 + open * .85);

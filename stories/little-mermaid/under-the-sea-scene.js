@@ -5,6 +5,7 @@ import { metadata } from './metadata.js';
 import { createSeaFloor, SEA } from './sea-floor.js';
 import { createSeaCreatures } from './sea-creatures.js';
 import { createMermaids } from './mermaids.js';
+import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 
@@ -20,8 +21,9 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     hemisphere: [0xc7efff, 0x2f6d6a, 2.3],
     sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
   });
-  const sea = createSeaFloor({ THREE, scene, kit, reducedMotion });
-  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, audio, reducedMotion };
+  const sound = createStorySound(audio);
+  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion });
+  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sound, reducedMotion };
   const creatures = createSeaCreatures(context);
   const mermaids = createMermaids(context);
   let time = 0;
@@ -30,7 +32,9 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     tapTargets: [
       ...mermaids.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
       ...creatures.tapTargets,
+      ...sea.tapTargets,
     ],
+    music,
     update(dt) {
       sea.update(dt);
       creatures.update(dt);

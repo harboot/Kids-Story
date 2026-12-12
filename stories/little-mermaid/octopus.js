@@ -4,12 +4,13 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 // The octopus: a round head and eight jointed tentacles that curl at the tips.
 // Idle: a slow wave. Tap: every tentacle waves in a travelling ripple, the head
-// squashes and the skin flushes a brighter colour.
+// squashes and the skin flushes pink; every second tap it also spins around and
+// flushes blue.
 const TAU = Math.PI * 2;
 const SEGMENTS = 5;
 
-export function createOctopus({ THREE, scene, kit, sea, bubbles, audio, reducedMotion = () => false }, { id = 'octopus', x, z, yaw = 0 }) {
-  const skin = new THREE.Color(0xb05ad6), flush = new THREE.Color(0xff6fb0);
+export function createOctopus({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id = 'octopus', x, z, yaw = 0 }) {
+  const skin = new THREE.Color(0xb05ad6), flushes = [new THREE.Color(0xff6fb0), new THREE.Color(0x6fd6ff)];
   const material = new THREE.MeshLambertMaterial({ color: skin, flatShading: true });
   const spotMaterial = new THREE.MeshLambertMaterial({ color: 0xe3a6f2, flatShading: true });
   const root = addGroup(THREE, scene, `Octopus`, x, sea.height(x, z), z, yaw);
@@ -47,19 +48,22 @@ export function createOctopus({ THREE, scene, kit, sea, bubbles, audio, reducedM
   });
 
   const hit = createHitBox(THREE, body, { radius: .9, y: 0, name: `${id} hit area` });
-  let wave = 0;
+  let wave = 0, spin = 0;
   const reaction = createTapReaction({ duration: 2, variations: 2,
-    apply(t) { wave = pulse(t); material.color.copy(skin).lerp(flush, pulse(t) * .7); },
-    rest() { wave = 0; material.color.copy(skin); } });
+    apply(t, variation) {
+      wave = pulse(t);
+      spin = variation && !reducedMotion() ? (t < .5 ? 0 : (t - .5) * 2 * TAU) : 0;
+      material.color.copy(skin).lerp(flushes[variation], pulse(t) * .7);
+    },
+    rest() { wave = 0; spin = 0; material.color.copy(skin); } });
   const point = new THREE.Vector3();
 
   return {
     id, root, object: root, hit,
     tentacles,
     onTap() {
-      reaction.trigger();
+      sound(reaction.trigger() ? 'octopusSpin' : 'octopus');
       bubbles.emit(head.getWorldPosition(point).setY(point.y + .5), { amount: 5, spread: .3 });
-      audio?.effect?.('jump');
     },
     update(dt, time) {
       reaction.update(dt);
@@ -71,6 +75,7 @@ export function createOctopus({ THREE, scene, kit, sea, bubbles, audio, reducedM
         joint.rotation.y = Math.cos(time * speed * .7 + phase - s * .5) * amplitude * .5;
       });
       body.position.y = .95 + Math.sin(time * 1.1) * .06 + wave * .25;
+      body.rotation.y = spin;
       head.scale.set(.55 * (1 + wave * .12), .62 * (1 - wave * .1), .52 * (1 + wave * .12));
     },
     reset() { reaction.reset(); },

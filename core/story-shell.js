@@ -73,6 +73,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       if (!scene) return;
       applyFraming();
       view.sceneChanged();
+      audio.setScore(scene.music ?? null);
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
@@ -133,6 +134,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       if (!active) return false;
       root.dataset.state = 'playing';
       notice.hidden = true;
+      audio.setPlaying(!document.hidden);
       if (!frameId) frameId = requestAnimationFrame(frame);
       return true;
     } catch (error) {
@@ -150,6 +152,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
     picker.showModal();
     focus?.focus();
   }
+  // Music and sounds pause while the page is hidden.
+  document.addEventListener('visibilitychange', () => audio.setPlaying(!document.hidden && root.dataset.state === 'playing'));
+
   picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
   pickerClose.addEventListener('click', () => picker.close());
   chooseButton.addEventListener('click', openPicker);
