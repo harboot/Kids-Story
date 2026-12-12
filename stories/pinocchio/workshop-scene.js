@@ -11,11 +11,13 @@ import { metadata } from './metadata.js';
 import { createWorkshopRoom } from './rooms.js';
 import { createStorySound, music } from './audio.js';
 import { createGeppetto, createMusicNotes, createPinocchio, starGeometry } from './characters.js';
-import { createCoatPeg, createCuckooClock, createFireplace, createMarionettes, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor, createWorkshopDetails } from './workshop.js';
+import { createMoon, createStarrySky, createCoatPeg, createCuckooClock, createFireplace, createMarionettes, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor, createWorkshopDetails } from './workshop.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'workshop');
 const TAU = Math.PI * 2;
 export const GOLDEN = Object.freeze({ grass: 0xa8b860, dry: 0xc8b26a, cobble: 0xb8a48a, sky: 0x8fb4dc, horizon: 0xffd49a, fog: 0xf6dcb0 });
+// A bright moonlit night (kept light enough to see everything).
+export const NIGHT = Object.freeze({ grass: 0x5a7a62, dry: 0x6a7a6a, cobble: 0x7a7a8a, sky: 0x24305a, horizon: 0x4a5a8a, fog: 0x2a3660 });
 
 // Where things stand (world space). The workshop's open front faces the starting camera.
 export const WORKSHOP_LAYOUT = Object.freeze({
@@ -41,6 +43,7 @@ export const WORKSHOP_LAYOUT = Object.freeze({
   turnLimit: .8,
   cypresses: [{ id: 'cypress-1', x: -6.2, z: -2.6, h: 4.4 }, { id: 'cypress-2', x: 5.8, z: -3.4, h: 5 }, { id: 'cypress-3', x: -5.6, z: -5.2, h: 3.6 }],
   star: { x: -5, y: 15, z: -42 },
+  moon: { x: -18, y: 8.5, z: -24 },
 });
 const L = WORKSHOP_LAYOUT, R = L.room;
 export const WORKSHOP_VIEW = Object.freeze({ target: [R.x, 1.45, R.z - .4], position: [R.x, 3.5, R.z - .4 + 7.4] });
@@ -68,26 +71,22 @@ function cypressGeometry(THREE) {
   return new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 7);
 }
 
-// Scene 1: on a golden afternoon Geppetto carves a puppet in his workshop (a doll's
-// house with its front wall drawn only as lines) and names him Pinocchio; the first
-// evening star shines over the village roofs.
-export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  // Close in on the workshop (this scene is all about it), turning only round its open front.
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WORKSHOP_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: L.turnLimit });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+/**
+ * Geppetto's workshop and the village round it, shared by the scenes set there
+ * (1, 2 and 9): ground, sky, hills, village, the cut-away workshop with all its
+ * props, the round window (with a sunbeam by day, a moonbeam and a smiling moon by
+ * night) and three tappable cypresses. `night` swaps colours and lights; the scene
+ * sets up its own lighting. Returns the tap targets and the room.
+ */
+export function buildWorkshopSet(ctx, { night = false } = {}) {
+  const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
-  setupSceneLighting(THREE, scene, {
-    sky: GOLDEN.sky, fog: [30, 95], fogColor: GOLDEN.fog,
-    hemisphere: [0xfff0d8, 0x8a7a5a, 1.8],
-    sun: { color: 0xffc888, intensity: 2.1, position: [6, 7, -12] }, // a low sun behind the round window
-  });
-  const sound = createStorySound(audio);
-  const sparkles = createSparkles(THREE, scene, { count: 60 });
   const random = seededRandom(11);
   const at = new THREE.Vector3();
+  const P = night ? NIGHT : GOLDEN;
 
-  // Ground: dry golden grass, a cobbled yard in front of the workshop and a lane.
-  const grass = new THREE.Color(GOLDEN.grass), dry = new THREE.Color(GOLDEN.dry), cobble = new THREE.Color(GOLDEN.cobble), dark = new THREE.Color(0x9a8870);
+  // Ground: dry grass, a cobbled yard in front of the workshop and a lane.
+  const grass = new THREE.Color(P.grass), dry = new THREE.Color(P.dry), cobble = new THREE.Color(P.cobble), dark = new THREE.Color(night ? 0x4a4a5a : 0x9a8870);
   scene.add(createGroundMesh(THREE, {
     size: [100, 100], segments: [70, 70], name: 'Village ground',
     tint(x, z, color) {
@@ -97,18 +96,18 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
       return color.copy(grass).lerp(dry, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .45));
     },
   }));
-  const domeGeometry = new THREE.SphereGeometry(85, 24, 12), low = new THREE.Color(GOLDEN.horizon), high = new THREE.Color(GOLDEN.sky), c = new THREE.Color(), colors = [];
+  const domeGeometry = new THREE.SphereGeometry(85, 24, 12), low = new THREE.Color(P.horizon), high = new THREE.Color(P.sky), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 34))); colors.push(c.r, c.g, c.b); }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(domeGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  dome.name = 'Afternoon sky';
+  dome.name = night ? 'Night sky' : 'Afternoon sky';
   dome.renderOrder = -1;
   scene.add(dome);
 
   // Soft hills all round and a ring of distant cypresses (scenery, batched).
   const scenery = addGroup(THREE, scene, 'Village scenery');
-  const hill = [0xb0b468, 0x9aa85c, 0xc2b874].map(matte), far = [0x46703f, 0x557d47].map(matte), cypress = cypressGeometry(THREE);
+  const hill = (night ? [0x4a5a6a, 0x3f4f60, 0x55657a] : [0xb0b468, 0x9aa85c, 0xc2b874]).map(matte), far = (night ? [0x2a4a3a, 0x335540] : [0x46703f, 0x557d47]).map(matte), cypress = cypressGeometry(THREE);
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU + random() * .3, r = 30 + random() * 8, s = 6 + random() * 5;
     mesh(kit.facet, hill[i % 3], Math.sin(a) * r, 0, Math.cos(a) * r, s * 1.6, s * .55, s, scenery);
@@ -119,21 +118,21 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     mesh(cypress, far[i % 2], Math.sin(a) * r, 0, Math.cos(a) * r, h * .35, h, h * .35, scenery);
   }
   batchStaticMeshes(THREE, scenery);
-  createVillage({ THREE, scene, kit }, { center: [R.x, R.z], inner: 15, outer: 25, count: 16, clear: [[-.45, .45]] });
+  createVillage({ THREE, scene, kit }, { center: [R.x, R.z], inner: 15, outer: 25, count: 16, clear: [[-.45, .45]], night });
 
   // The workshop: a doll's house cutaway; a warm lamp glow inside.
   const room = createWorkshopRoom({ THREE, scene, kit }, R);
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop walls'));
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop floor'));
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop roof'));
-  const glow = new THREE.PointLight(0xffc27a, 2.4, 9, 1.2);
+  const glow = new THREE.PointLight(night ? 0xffb060 : 0xffc27a, night ? 2 : 2.4, 9, 1.2);
   glow.position.set(R.x, 2.4, R.z);
   scene.add(glow);
 
-  // A sunbeam slanting in through the round window. Tap: the window lights up gold.
-  const beamMaterial = new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending });
+  // A sunbeam (by night a moonbeam) slanting in through the round window. Tap: the window lights up.
+  const beamMaterial = new THREE.MeshBasicMaterial({ color: night ? 0xa8c8ff : 0xffe2a0, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.62, 1, 2.6, 12, 1, true).translate(0, -1.3, 0), beamMaterial);
-  beam.name = 'Sunbeam';
+  beam.name = night ? 'Moonbeam' : 'Sunbeam';
   beam.raycast = () => {};
   beam.position.set(WINDOW.x, WINDOW.y, WINDOW.z + .15);
   beam.rotation.x = -.9;
@@ -146,30 +145,88 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     onTap() {
       windowReaction.trigger();
       sound('window');
-      sparkles.emit(at.set(WINDOW.x, WINDOW.y, WINDOW.z + .4), { amount: 18, spread: .6, speed: .7, size: .12, life: 2, tint: 0xffe6a0 });
+      sparkles.emit(at.set(WINDOW.x, WINDOW.y, WINDOW.z + .4), { amount: 18, spread: .6, speed: .7, size: .12, life: 2, tint: night ? 0xc8dcff : 0xffe6a0 });
     },
-    update(dt) { windowReaction.update(dt); shine += (shineWant - shine) * Math.min(1, dt * 8); beamMaterial.opacity = .12 + shine * .22; room.roundWindow.object.scale.setScalar(1 + shine * .05); star.scale.setScalar(1 + shine * .8); },
+    update(dt) {
+      windowReaction.update(dt);
+      shine += (shineWant - shine) * Math.min(1, dt * 8);
+      beamMaterial.opacity = .12 + shine * .22;
+      room.roundWindow.object.scale.setScalar(1 + shine * .05);
+      star.scale.setScalar(1 + shine * .8);
+      if (moon) { moon.smile.scale.set(1 + shine * .4, 1 + shine * 1.2, 1); moon.root.scale.setScalar(1 + shine * .12); }
+    },
     reset() { windowReaction.reset(); shine = shineWant = 0; },
   };
-  // The first evening star, high in the sky beyond the round window.
+  // The first evening star, high in the sky beyond the round window; by night a sky
+  // full of stars and a smiling moon.
   const star = new THREE.Mesh(starGeometry(THREE, .7, .3, .2), new THREE.MeshBasicMaterial({ color: 0xfff2b0, fog: false }));
   star.name = 'Evening star';
   star.position.set(L.star.x, L.star.y, L.star.z);
   scene.add(star);
+  const moon = night ? createMoon(THREE, scene, L.moon) : null;
+  if (night) createStarrySky(THREE, scene, { count: 120, seed: 4 });
 
-  // Inside: the workbench, Pinocchio standing on it (not alive yet), Geppetto carving,
-  // shavings, the fireplace, the cuckoo clock, the toy shelf and a rocking horse.
-  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  // Inside: the workbench, shavings, the fireplace, the cuckoo clock, the toy shelf,
+  // a rocking horse, marionettes, Geppetto's coat and lots of craft and decor.
   const bench = createWorkbench(ctx, L.bench);
   const shavings = createShavings(ctx, L.shavings);
   const fireplace = createFireplace(ctx, { x: room.fireplace.x + .02, z: room.fireplace.z });
-  const clock = createCuckooClock(ctx, L.clock);
+  const clock = createCuckooClock(ctx, { ...L.clock, sleepy: night });
   const shelf = createToyShelf(ctx, L.shelf);
   const horse = createRockingHorse(ctx, L.horse);
   createWorkshopDecor(ctx, L.decor);
   createWorkshopDetails(ctx, L.details);
   const marionettes = createMarionettes(ctx, L.marionettes);
   const coat = createCoatPeg(ctx, L.coat);
+  // Three tall cypresses near the workshop. Tap: a slow sway in the breeze.
+  const leaf = [0x3f6e3a, 0x4a7c42].map(matte), bark = matte(0x6a4a30);
+  const cypresses = L.cypresses.map(({ id, x, z, h }, n) => {
+    const root = addGroup(THREE, scene, `Cypress ${id}`, x, 0, z);
+    const sway = addGroup(THREE, root, 'Cypress crown');
+    mesh(kit.box, bark, 0, .2, 0, .16, .4, .16, root);
+    mesh(cypress, leaf[n % 2], 0, .2, 0, h * .32, h, h * .32, sway);
+    mesh(cypress, leaf[(n + 1) % 2], .1, h * .3, .08, h * .22, h * .6, h * .22, sway);
+    const hit = createHitBox(THREE, root, { radius: 1.1, y: h * .5, name: `${id} hit area` });
+    let bend = 0, clock = n * 1.7;
+    const reaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { bend = pulse(t) * (reducedMotion() ? .3 : 1); }, rest() { bend = 0; } });
+    return {
+      id, object: root, hit,
+      onTap() { reaction.trigger(); sound('cypress'); sparkles.emit(at.set(x, h * .7, z), { amount: 10, spread: .6, speed: .6, size: .1, life: 1.6, tint: 0x8fc070 }); },
+      update(dt) { reaction.update(dt); clock += dt * .9; sway.rotation.z = Math.sin(clock) * (.012 + bend * .07); sway.rotation.x = Math.sin(clock * .7) * .01; },
+      reset() { reaction.reset(); bend = 0; },
+    };
+  });
+
+  const things = [bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...cypresses];
+  return {
+    room, bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, cypresses, moon,
+    /** The props' tap targets, in the order the scenes list them. */
+    targets: [bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...(moon ? [{ ...windowTarget, id: 'moon', object: moon.root, hit: moon.hit }] : []), ...cypresses],
+    update(dt) { for (const thing of things) thing.update(dt); },
+    reset() { for (const thing of things) thing.reset(); },
+  };
+}
+
+// Scene 1: on a golden afternoon Geppetto carves a puppet in his workshop (a doll's
+// house with its front wall drawn only as lines) and names him Pinocchio; the first
+// evening star shines over the village roofs.
+export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  // Close in on the workshop (this scene is all about it), turning only round its open front.
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WORKSHOP_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: L.turnLimit });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: GOLDEN.sky, fog: [30, 95], fogColor: GOLDEN.fog,
+    hemisphere: [0xfff0d8, 0x8a7a5a, 1.8],
+    sun: { color: 0xffc888, intensity: 2.1, position: [6, 7, -12] }, // a low sun behind the round window
+  });
+  const sound = createStorySound(audio);
+  const sparkles = createSparkles(THREE, scene, { count: 60 });
+  const at = new THREE.Vector3();
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const set = buildWorkshopSet(ctx);
+  const { bench } = set;
+
+  // Pinocchio stands on the bench (not alive yet) and Geppetto carves beside him.
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0x6a3a2a });
   const pinocchio = createPinocchio({ ...ctx, notes }, { ...L.pinocchio, y: bench.top, alive: false });
   const geppetto = createGeppetto({ ...ctx, notes }, L.geppetto);
@@ -193,27 +250,8 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { puzzle = sawPop = -1; notes.clear(); },
   };
 
-  // Three tall cypresses near the workshop. Tap: a slow sway in the breeze.
-  const leaf = [0x3f6e3a, 0x4a7c42].map(matte), bark = matte(0x6a4a30);
-  const cypresses = L.cypresses.map(({ id, x, z, h }, n) => {
-    const root = addGroup(THREE, scene, `Cypress ${id}`, x, 0, z);
-    const sway = addGroup(THREE, root, 'Cypress crown');
-    mesh(kit.box, bark, 0, .2, 0, .16, .4, .16, root);
-    mesh(cypress, leaf[n % 2], 0, .2, 0, h * .32, h, h * .32, sway);
-    mesh(cypress, leaf[(n + 1) % 2], .1, h * .3, .08, h * .22, h * .6, h * .22, sway);
-    const hit = createHitBox(THREE, root, { radius: 1.1, y: h * .5, name: `${id} hit area` });
-    let bend = 0, clock = n * 1.7;
-    const reaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { bend = pulse(t) * (reducedMotion() ? .3 : 1); }, rest() { bend = 0; } });
-    return {
-      id, object: root, hit,
-      onTap() { reaction.trigger(); sound('cypress'); sparkles.emit(at.set(x, h * .7, z), { amount: 10, spread: .6, speed: .6, size: .1, life: 1.6, tint: 0x8fc070 }); },
-      update(dt) { reaction.update(dt); clock += dt * .9; sway.rotation.z = Math.sin(clock) * (.012 + bend * .07); sway.rotation.x = Math.sin(clock * .7) * .01; },
-      reset() { reaction.reset(); bend = 0; },
-    };
-  });
-
-  const targets = [geppetto, pinocchioTarget, noseTarget, bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...cypresses];
-  const things = [geppetto, pinocchio, bench, shavings, fireplace, clock, shelf, horse, marionettes, coat, windowTarget, ...cypresses, people];
+  const targets = [geppetto, pinocchioTarget, noseTarget, ...set.targets];
+  const things = [geppetto, pinocchio, set, people];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

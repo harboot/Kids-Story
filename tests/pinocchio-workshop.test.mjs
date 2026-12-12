@@ -15,7 +15,7 @@ const room = (options = {}) => {
 test('Pinocchio is listed in Choose Story with a placeholder thumbnail', () => {
   const meta = storyMetadata.pinocchio;
   assert.equal(meta.title, 'Pinocchio');
-  assert.deepEqual(meta.scenes.map(s => s.id), ['workshop']);
+  assert.equal(meta.scenes[0].id, 'workshop');
   assert.ok(existsSync(new URL('../stories/pinocchio/thumbnail.jpg', import.meta.url)));
   assert.ok(existsSync(new URL('../stories/pinocchio/SCENES.md', import.meta.url)), 'the story folder documents its scenes');
 });

@@ -271,7 +271,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
  * puff to blow the shavings away. Tap: he whistles while carving, or scratches his
  * head. `scratch()` and `saw()` let a scene cue those moves.
  */
-export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, parent = scene } = {}) {
+export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, night = false, parent = scene } = {}) {
   const look = LOOKS.geppetto;
   const character = createHumanoidCharacter({
     version: 1, id: 'geppetto',
@@ -302,7 +302,16 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   beret.rotation.z = -.18;
   part(THREE, beret, new THREE.IcosahedronGeometry(.13 * k, 1), lambert(THREE, look.beret), [0, 0, 0], [1.05, .32, 1]);
   part(THREE, beret, new THREE.CylinderGeometry(.008 * k, .008 * k, .03 * k, 5), lambert(THREE, look.beret), [0, .045 * k, 0]);
-  part(THREE, head, new THREE.CylinderGeometry(.006 * k, .006 * k, .12 * k, 6), lambert(THREE, 0xf2c23a), [-.12 * k, .11 * k, .0], [1, 1, 1], [1.3, 0, .2], 'Pencil');
+  const pencil = part(THREE, head, new THREE.CylinderGeometry(.006 * k, .006 * k, .12 * k, 6), lambert(THREE, 0xf2c23a), [-.12 * k, .11 * k, .0], [1, 1, 1], [1.3, 0, .2], 'Pencil');
+  // At night (scene 2): a long striped nightcap with a pompom instead of the beret.
+  const nightcap = addGroup(THREE, head, 'Nightcap', 0, .2 * k, -.01 * k);
+  const capCloth = [0xf2ece0, 0x8ab0d8].map(c => lambert(THREE, c));
+  for (let b = 0; b < 4; b++) part(THREE, nightcap, new THREE.CylinderGeometry(.13 * k * (1 - (b + 1) * .2), .13 * k * (1 - b * .2), .07 * k, 8), capCloth[b % 2], [b * .02 * k, b * .065 * k, -b * .02 * k], [1, 1, 1], [-.25 * b, 0, .2 * b]);
+  const pompom = part(THREE, nightcap, new THREE.IcosahedronGeometry(.03 * k, 1), capCloth[0], [.1 * k, .2 * k, -.12 * k]);
+  nightcap.rotation.set(-.75, 0, .2); // the long cap flops back over his hair
+  nightcap.visible = night;
+  beret.visible = pencil.visible = !night;
+  void pompom;
   // Vest and leather apron.
   const vest = lambert(THREE, look.vest), leather = lambert(THREE, look.apron);
   for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .07, H * .15, H * .018), vest, [s * H * .05, H * .04, H * .075], [1, 1, 1], [0, s * .3, 0]);
@@ -321,19 +330,20 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
 
   const hit = createHitBox(THREE, root, { radius: H * .32, y: H * .55, name: 'Geppetto hit area' });
   const at = new THREE.Vector3();
-  let clock = x * 1.7 + z, puffClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 }, want = { ...w }, cue = null, noteWait = 0;
+  let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 }, want = { ...w }, cue = null, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
-      want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 };
-      if (cue === 'saw') want.saw = hold(t, 0, .82);
+      want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 };
+      if (night && !cue) { if (v === 0) want.rub = hold(t, 0, .75); else want.dance = hold(t, 0, .85); }
+      else if (cue === 'saw') want.saw = hold(t, 0, .82);
       else if (cue === 'scratch' || v === 1) want.scratch = hold(t, 0, .8);
       else { want.whistle = hold(t, 0, .7); want.blow = hold(t, .7, .92, .08); }
     },
-    rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0 }; cue = null; } });
+    rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 }; cue = null; } });
   const play = name => { cue = name; reaction.trigger(); };
   return {
     id: 'geppetto', root, object: root, hit, character, head,
-    onTap() { cue = null; const v = reaction.trigger(); sound(v ? 'scratch' : 'whistle'); },
+    onTap() { cue = null; const v = reaction.trigger(); sound(night ? (v ? 'happyDance' : 'yawnSmall') : v ? 'scratch' : 'whistle'); },
     /** He scratches his head, puzzled (when the puppet moves by itself). */
     scratch() { play('scratch'); sound('scratch'); },
     /** He saws a too-long nose back to size. */
@@ -366,8 +376,19 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('head', 0, 0, .15 * w.scratch);
       // Sawing: the little saw in his left hand goes to and fro.
       saw.visible = w.saw > .1;
-      chisel.visible = w.saw < .5;
+      chisel.visible = w.saw < .5 && !night;
       turn('leftShoulder', -1.3 * w.saw + Math.sin(clock * 7) * .25 * w.saw, 0, -.25 * w.saw); turn('leftElbow', -.9 * w.saw - Math.sin(clock * 7) * .3 * w.saw);
+      // Night: rubbing sleepy eyes with both hands, then a happy dance with open arms.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -1.9 * w.rub, 0, -sign * .35 * w.rub); turn(`${side}Elbow`, -2 * w.rub + Math.sin(clock * 8 + sign) * .12 * w.rub);
+        turn(`${side}Shoulder`, -1.4 * w.dance, 0, sign * .7 * w.dance); turn(`${side}Elbow`, -.4 * w.dance);
+      }
+      turn('head', .15 * w.rub, Math.sin(clock * 3) * .2 * w.rub);
+      danceClock += dt * 4;
+      const step = Math.sin(danceClock) * w.dance * calm;
+      turn('spine', -.12 * w.dance, step * .25, step * .08);
+      turn('leftKnee', .4 * Math.max(0, step)); turn('rightKnee', .4 * Math.max(0, -step));
+      character.root.position.y = Math.abs(step) * .06;
     },
     reset() { reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
@@ -494,7 +515,7 @@ export function starGeometry(THREE, outer = .12, inner = .05, depth = .03) {
  * floats. Tap: she twirls and sprinkles stardust (`onSparkle(point)`), or waves
  * her wand in a wide arc.
  */
-export function createStella({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSparkle = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, float = .5, parent = scene } = {}) {
+export function createStella({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSparkle = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, float = .5, wings: wingSize = 1, parent = scene } = {}) {
   const look = LOOKS.stella;
   const skin = glow(THREE, 0xbff2ea, .35);
   const character = createHumanoidCharacter({
@@ -527,7 +548,7 @@ export function createStella({ THREE, scene, sound = () => {}, reducedMotion = (
   const wings = [];
   for (const s of [-1, 1]) for (const [tilt, size] of [[.75, .9], [2.1, .6]]) {
     const wing = new THREE.Mesh(wingShape, wingMaterial);
-    wing.scale.setScalar(size * H * .5);
+    wing.scale.setScalar(size * H * .5 * wingSize);
     wing.position.set(s * .04, H * .02, -H * .07);
     chest.add(wing);
     wings.push({ wing, s, tilt });
@@ -731,5 +752,39 @@ export function createBigBlue({ THREE, scene, sound = () => {}, reducedMotion = 
       if (w.slap > .9 && !slapped) { slapped = true; onSplash(tail.localToWorld(at.set(0, 0, -1.6))); }
     },
     reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+}
+
+/**
+ * Stardust: little glowing stars drifting round a point in slow circles (Stella's
+ * magic in the room). `burst()` makes them swirl faster and brighter for a moment.
+ */
+export function createStardust(THREE, parent, { x = 0, y = 1.5, z = 0, count = 28, radius = 2.4, color = 0xfff2a8 } = {}) {
+  const root = addGroup(THREE, parent, 'Stardust', x, y, z);
+  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .85, depthWrite: false });
+  const shape = starGeometry(THREE, .07, .03, .01);
+  const motes = Array.from({ length: count }, (_, i) => {
+    const mesh = new THREE.Mesh(shape, material);
+    mesh.raycast = () => {};
+    root.add(mesh);
+    return { mesh, a: i / count * TAU, r: radius * (.55 + (i % 5) * .1), h: ((i * 7) % 11) / 11 - .5, speed: .25 + (i % 3) * .08 };
+  });
+  let boost = 0, want = 0, clock = 0;
+  return {
+    root,
+    burst() { want = 1; },
+    update(dt) {
+      want = Math.max(0, want - dt * .5);
+      boost = ease(boost, want, dt, 3);
+      clock += dt;
+      for (const m of motes) {
+        m.a += dt * m.speed * (1 + boost * 3);
+        m.mesh.position.set(Math.sin(m.a) * m.r, m.h * 1.6 + Math.sin(clock * .8 + m.a * 2) * .15, Math.cos(m.a) * m.r * .7);
+        m.mesh.rotation.z = m.a * 2;
+        m.mesh.scale.setScalar(1 + boost * .8);
+      }
+      material.opacity = .65 + boost * .35;
+    },
+    reset() { boost = want = 0; },
   };
 }

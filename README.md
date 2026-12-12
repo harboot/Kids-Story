@@ -230,7 +230,9 @@ tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
 bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
 turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
-(`&scene=workshop`).
+(`&scene=workshop` or `&scene=alive`). Scene 2 reuses the workshop at night
+(`buildWorkshopSet(ctx, { night: true })`): Stella flies in as a falling star and
+brings Pinocchio to life; Chirp sits on the bench, Geppetto wakes in his nightcap.
 
 ## Development
 

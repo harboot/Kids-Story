@@ -27,8 +27,13 @@ export const SOUNDS = Object.freeze({
   spout: [noise(50, 76, 1, .05, 0, .6, .2), noise(76, 70, .8, .025, .8, .6, .1)],
   yawn: [tone(48, 43, 1.4, .05, 0, .3)],
   tailSlap: [noise(60, 46, .5, .06, 0, .6, .01)],
+  yawnSmall: [tone(64, 58, .8, .035, 0, .2), tone(70, 74, .2, .02, .9)],
+  happyDance: [[72, 0], [76, .2], [79, .4], [84, .6], [79, .8], [84, 1]].map(([p, t]) => note(p, .18, .035, t, { wave: 'triangle' })),
+  heart: bell([79, 83, 86, 91], .03, { step: .15, duration: .5, wave: 'triangle' }),
+  awaken: [...bell([72, 76, 79, 84, 88, 91, 96], .03, { step: .1, duration: .6 }), noise(80, 96, 1, .015, 0, 1, .3)],
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
+  sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],
   rock: [0, .8, 1.6].map(t => noise(50, 56, .4, .025, t, 4, .1)),
   sails: [noise(70, 78, .5, .025, 0, 1, .1), ...bell([74, 78, 81], .025, { step: .12 }).map(n => [n[0], n[1], n[2] + .4])],
   fire: [0, .2, .45, .7, 1].map((t, k) => noise(80 + k * 2, 70, .1, .03, t, 2, .005)),

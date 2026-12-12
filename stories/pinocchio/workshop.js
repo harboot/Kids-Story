@@ -86,7 +86,7 @@ export function createShavings({ THREE, scene, kit, sound = () => {}, reducedMot
 }
 
 /** A carved cuckoo clock on the wall, with pine-cone weights and a pendulum. Tap: the wooden bird pops out, "koo-koo". */
-export function createCuckooClock({ THREE, scene, kit, sound = () => {}, reducedMotion }, { x, y, z, yaw = 0 }) {
+export function createCuckooClock({ THREE, scene, kit, sound = () => {}, reducedMotion }, { x, y, z, yaw = 0, sleepy = false }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Cuckoo clock', x, y, z, yaw);
   const wood = matte(0x7a4a2a), light = matte(0xc8945a), cream = matte(0xf6ecd4), dark = matte(0x3a2618), leaf = matte(0x4f8a4a);
@@ -106,11 +106,11 @@ export function createCuckooClock({ THREE, scene, kit, sound = () => {}, reduced
   mesh(new THREE.CylinderGeometry(.07, .07, .02, 12).rotateX(Math.PI / 2), matte(0xd8a840), 0, -.52, 0, 1, 1, 1, pendulum);
   for (const s of [-1, 1]) { mesh(kit.box, dark, s * .12, -.5, .03, .006, .4, .006, root); mesh(new THREE.ConeGeometry(.045, .14, 6), wood, s * .12, -.75, .03, 1, 1, 1, root).rotation.x = Math.PI; }
   const hit = createHitBox(THREE, root, { radius: .75, y: -.1, name: 'cuckoo clock hit area' });
-  let clock = 0, out = 0, want = 0, bob = 0;
+  let clock = 0, out = 0, want = 0, bob = 0, spin = 0;
   const reaction = createTapReaction({ duration: 2.2, variations: 1, apply(t) { want = hold(t, 0, .8, .12); bob = t; }, rest() { want = 0; } });
   return {
     id: 'cuckoo-clock', object: root, hit,
-    onTap() { reaction.trigger(); sound('cuckoo'); },
+    onTap() { reaction.trigger(); sound(sleepy ? 'sleepyCuckoo' : 'cuckoo'); },
     update(dt) {
       reaction.update(dt);
       out = ease(out, want, dt, 10);
@@ -120,6 +120,10 @@ export function createCuckooClock({ THREE, scene, kit, sound = () => {}, reduced
       bird.visible = out > .05;
       bird.position.z = .02 + out * .2;
       bird.rotation.x = -Math.abs(Math.sin(bob * Math.PI * 4)) * .5 * out;
+      // Sleepy at night: it turns slowly round while out, then settles facing forward.
+      if (sleepy && out > .5) spin += dt * 4;
+      else spin += Math.max(-dt * 3, Math.min(dt * 3, (Math.round(spin / TAU) * TAU - spin) * Math.min(1, dt * 4)));
+      bird.rotation.y = spin;
     },
     reset() { reaction.reset(); out = want = 0; },
   };
@@ -271,7 +275,7 @@ export function createWorkshopDecor({ THREE, scene, kit }, { bed, woodPile, tool
 }
 
 /** The village beyond the yard: plaster houses with tiled roofs and little chimneys, lemon and olive trees (this story's own trees). */
-export function createVillage({ THREE, scene, kit }, { center = [0, 0], inner = 15, outer = 26, count = 16, seed = 2, clear = [] } = {}) {
+export function createVillage({ THREE, scene, kit }, { center = [0, 0], inner = 15, outer = 26, count = 16, seed = 2, clear = [], night = false } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
   const group = addGroup(THREE, scene, 'Village');
@@ -285,7 +289,8 @@ export function createVillage({ THREE, scene, kit }, { center = [0, 0], inner = 
     const house = addGroup(THREE, group, 'Village house', center[0] + Math.sin(a) * d, 0, center[1] + Math.cos(a) * d, a + Math.PI);
     mesh(kit.box, walls[i % 4], 0, h / 2, 0, w, h, dd, house);
     mesh(roofShape, roofs[i % 3], 0, h + .25 * w / 1.5, 0, w * .98, w / 1.5, dd * .98, house);
-    for (const s of [-1, 1]) { mesh(kit.box, matte(0x3a2a20), s * w * .25, h * .6, dd / 2 + .01, .36, .44, .02, house); mesh(kit.box, shutter[i % 2], s * w * .25 + .26, h * .6, dd / 2 + .02, .14, .44, .02, house); }
+    const pane = night ? new THREE.MeshBasicMaterial({ color: 0xffd27a }) : matte(0x3a2a20); // lit windows at night
+    for (const s of [-1, 1]) { mesh(kit.box, pane, s * w * .25, h * .6, dd / 2 + .01, .36, .44, .02, house); mesh(kit.box, shutter[i % 2], s * w * .25 + .26, h * .6, dd / 2 + .02, .14, .44, .02, house); }
     if (random() > .4) mesh(kit.box, walls[(i + 1) % 4], w * .25, h + .5 * w / 1.5, -dd * .2, .3, .6, .3, house);
   }
   // Lemon trees (round, glossy, with yellow lemons) and silvery olive trees.
@@ -456,6 +461,81 @@ export function createCoatPeg({ THREE, scene, kit, sound = () => {}, reducedMoti
       clock += dt * 3.2;
       coat.rotation.z = Math.sin(clock) * .18 * w;
       coat.rotation.x = -Math.abs(Math.sin(clock)) * .1 * w;
+    },
+    reset() { reaction.reset(); w = want = 0; },
+  };
+}
+
+/** A big round moon with a gentle sleepy face (the smile widens when the window is tapped). */
+export function createMoon(THREE, scene, { x, y, z, radius = 2.2 }) {
+  const root = addGroup(THREE, scene, 'Moon', x, y, z);
+  root.lookAt(0, 2, 0);
+  const pale = new THREE.MeshBasicMaterial({ color: 0xfff6d8, fog: false }), shade = new THREE.MeshBasicMaterial({ color: 0xe8dcb4, fog: false });
+  root.add(Object.assign(new THREE.Mesh(new THREE.CircleGeometry(radius, 28), pale), { name: 'Moon disc' }));
+  for (const [cx, cy, r] of [[-.8, .9, .35], [.9, -.6, .45], [.2, 1.3, .2]]) { const crater = new THREE.Mesh(new THREE.CircleGeometry(r, 12), shade); crater.position.set(cx, cy, .01); root.add(crater); }
+  const face = new THREE.MeshBasicMaterial({ color: 0x8a7a5a, fog: false });
+  for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.TorusGeometry(.28, .06, 4, 10, Math.PI), face); eye.position.set(s * .7, .3, .02); eye.rotation.z = Math.PI; root.add(eye); }
+  const smile = addGroup(THREE, root, 'Moon smile', 0, -.5, .02);
+  smile.add(new THREE.Mesh(new THREE.TorusGeometry(.6, .07, 4, 14, Math.PI), face));
+  smile.children[0].rotation.z = Math.PI;
+  const hit = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.1, 10), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.name = 'moon hit area';
+  root.add(hit);
+  return { root, smile, hit };
+}
+
+/** Small twinkly stars spread over the night sky dome (one instanced mesh, not tappable). */
+export function createStarrySky(THREE, scene, { count = 120, seed = 4, radius = 70 } = {}) {
+  const random = seededRandom(seed), matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.18, 0), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }), count);
+  stars.name = 'Stars';
+  stars.raycast = () => {};
+  for (let i = 0; i < count; i++) {
+    const a = random() * TAU, up = .15 + random() * .8;
+    p.set(Math.sin(a) * Math.cos(up) * radius, Math.sin(up) * radius * .6 + 4, Math.cos(a) * Math.cos(up) * radius);
+    s.setScalar(.6 + random() * 1.4);
+    stars.setMatrixAt(i, matrix.compose(p, q, s));
+  }
+  scene.add(stars);
+  return stars;
+}
+
+/** A candle in a brass holder. Tap: its flame grows into the shape of a heart, then shrinks back. */
+export function createCandle({ THREE, scene, kit, sound = () => {}, sparkles, reducedMotion }, { x, y = 0, z }) {
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, 'Candle', x, y, z);
+  mesh(new THREE.CylinderGeometry(.16, .2, .04, 12), matte(0xd8a840), 0, .02, 0, 1, 1, 1, root);
+  mesh(new THREE.TorusGeometry(.06, .015, 4, 8), matte(0xd8a840), .18, .08, 0, 1, 1, 1, root).rotation.y = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.06, .065, .32, 10), matte(0xf6ecd4), 0, .2, 0, 1, 1, 1, root);
+  const fire = new THREE.MeshLambertMaterial({ color: 0xffc050, emissive: 0xffa030, emissiveIntensity: 1, flatShading: true });
+  const flame = addGroup(THREE, root, 'Flame', 0, .38, 0);
+  mesh(new THREE.ConeGeometry(.045, .16, 6).translate(0, .08, 0), fire, 0, 0, 0, 1, 1, 1, flame);
+  const heart = addGroup(THREE, root, 'Heart flame', 0, .52, 0);
+  const love = new THREE.MeshLambertMaterial({ color: 0xff7a7a, emissive: 0xff5050, emissiveIntensity: .9, flatShading: true });
+  for (const s of [-1, 1]) mesh(new THREE.IcosahedronGeometry(.09, 1), love, s * .07, .05, 0, 1, 1, .5, heart);
+  mesh(new THREE.ConeGeometry(.12, .2, 4), love, 0, -.07, 0, 1, 1, .4, heart).rotation.set(Math.PI, 0, 0);
+  heart.scale.setScalar(.01);
+  heart.visible = false;
+  const light = new THREE.PointLight(0xffb060, 1.2, 4, 1.6);
+  light.position.set(0, .5, 0);
+  root.add(light);
+  const hit = createHitBox(THREE, root, { radius: .72, y: .35, name: 'candle hit area' });
+  const at = new THREE.Vector3();
+  let w = 0, want = 0, clock = 0;
+  const reaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { want = hold(t, .05, .78, .2); }, rest() { want = 0; } });
+  return {
+    id: 'candle', object: root, hit,
+    onTap() { reaction.trigger(); sound('heart'); sparkles?.emit(root.localToWorld(at.set(0, .55, 0)), { amount: 10, spread: .15, speed: .5, size: .06, life: 1.4, tint: 0xff9a9a }); },
+    update(dt) {
+      reaction.update(dt);
+      w = ease(w, want, dt, 6);
+      clock += dt * 7;
+      flame.scale.set(1, 1 + Math.sin(clock) * .12 * calmOf(reducedMotion), 1);
+      flame.visible = w < .6;
+      heart.visible = w > .05;
+      heart.scale.setScalar(Math.max(.01, w * 1.4));
+      heart.position.y = .52 + Math.sin(clock * .3) * .03 * w;
+      light.intensity = 1.2 + w * 1.2;
     },
     reset() { reaction.reset(); w = want = 0; },
   };
