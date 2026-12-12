@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { renderServiceWorker, root, runtimeAssets } from '../scripts/sw-assets.mjs';
-import { shouldRegisterServiceWorker } from '../core/pwa.js';
+import { shouldRegisterServiceWorker, topModalDialog } from '../core/pwa.js';
 
 test('sw.js is generated from the current runtime files', () => {
   assert.equal(readFileSync(join(root, 'sw.js'), 'utf8'), renderServiceWorker(),
@@ -47,4 +47,17 @@ test('the service worker registers only on https outside localhost', () => {
   assert.equal(shouldRegisterServiceWorker({ protocol: 'http:', hostname: 'localhost' }, navigator), false);
   assert.equal(shouldRegisterServiceWorker({ protocol: 'https:', hostname: '127.0.0.1' }, navigator), false);
   assert.equal(shouldRegisterServiceWorker({ protocol: 'https:', hostname: 'harboot.github.io' }, {}), false);
+});
+
+test('the New version button goes into the topmost open modal dialog, so Choose Story never covers it', () => {
+  const dialog = (name, modal) => ({ name, matches: selector => selector === ':modal' && modal });
+  const doc = list => ({ querySelectorAll: () => list });
+  assert.equal(topModalDialog(doc([])), null, 'no dialog: stays on the page');
+  assert.equal(topModalDialog(doc([dialog('info', false)])), null, 'a non-modal dialog does not cover the page');
+  assert.equal(topModalDialog(doc([dialog('picker', true)])).name, 'picker');
+  assert.equal(topModalDialog(doc([dialog('picker', true), dialog('other', true)])).name, 'other', 'the last opened is on top');
+  const css = readFileSync(join(root, 'style.css'), 'utf8');
+  const rule = css.slice(css.indexOf('.update-ready {'), css.indexOf('}', css.indexOf('.update-ready {')));
+  assert.match(rule, /position:\s*fixed/);
+  assert.match(rule, /z-index:\s*2147483647/);
 });
