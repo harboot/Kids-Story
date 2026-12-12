@@ -1,0 +1,62 @@
+name: Deploy to GitHub Pages
+
+# Run by hand from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: kids-story-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install dev dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Full regression audit
+        run: node --test
+      - name: Package the site
+        shell: bash
+        run: |
+          if [[ ! -f index.html ]]; then
+            echo "::error::index.html is missing on main. Merge the story shell before deploying."
+            exit 1
+          fi
+          site="$RUNNER_TEMP/kids-story-pages"
+          mkdir -p "$site"
+          # Only files tracked on main are published; dev-only folders are left out.
+          git archive HEAD | tar -x -C "$site"
+          rm -rf "$site/.github" "$site/tests" "$site/scripts" "$site/node_modules"
+          echo "Published files:"
+          (cd "$site" && find . -type f | sort | head -200)
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/kids-story-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
