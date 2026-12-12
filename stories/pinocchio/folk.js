@@ -32,6 +32,8 @@ const PEOPLE = Object.freeze({
     top: { style: 't_shirt', color: '#f08aa0' }, bottom: { style: 'shorts', color: '#f08aa0' }, skirt: 0xd05a7a, shoes: '#8a3a4a', satchel: 0x5fae4a },
   grandpa: { name: 'Old fisherman', height: 1.8, preset: 'slim', headSize: 1.2, skin: '#d8a07a', hair: { style: 'short', color: '#d8d8d0' }, beard: true,
     top: { style: 'long_sleeve_shirt', color: '#3a5a8a' }, bottom: { style: 'trousers', color: '#6a5a4a' }, shoes: '#3a2a20', hat: { type: 'cap', color: 0xc84a3a } },
+  woodcutter: { name: 'Woodcutter', height: 1.88, preset: 'heavy', headSize: 1.2, skin: '#d8a07a', hair: { style: 'short', color: '#8a3a1a' }, beard: true,
+    top: { style: 'long_sleeve_shirt', color: '#c8403a' }, bottom: { style: 'trousers', color: '#4a5a6a' }, shoes: '#3a2a20', hat: { type: 'cap', color: 0x3a5a3a }, axe: true },
   // The audience at Bruno's puppet show (scene 4): more people, and animals on the same body.
   lady: { name: 'Lady in a sun hat', height: 1.76, preset: 'female', headSize: 1.2, skin: '#f0c0a0', hair: { style: 'long', color: '#6a3a24' },
     top: { style: 'long_sleeve_shirt', color: '#8ac8f0' }, bottom: { style: 'trousers', color: '#5a8ac0' }, skirt: 0x5a8ac0, shoes: '#6a3a2a', hat: { type: 'sun', color: 0xf6e0a0, band: 0xe8404a } },
@@ -139,6 +141,11 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
     part(THREE, bell, new THREE.CylinderGeometry(.015, .015, .12, 6), lambert(THREE, 0x6a4a2a), [0, .04, 0]);
     part(THREE, bell, new THREE.ConeGeometry(.07, .1, 10, 1, true), lambert(THREE, 0xd8a840, { side: THREE.DoubleSide }), [0, -.06, 0]);
   }
+  if (look.axe) { // a wood axe resting on his shoulder
+    const axe = addGroup(THREE, character.joints.get('rightWrist'), 'Axe', 0, -.06, 0);
+    part(THREE, axe, new THREE.CylinderGeometry(.02, .025, .75, 5), lambert(THREE, 0x8a5a34), [0, .25, 0]);
+    part(THREE, axe, new THREE.BoxGeometry(.04, .16, .2), lambert(THREE, 0xb8bcc8), [0, .58, .08]);
+  }
   const hit = createHitBox(THREE, root, { radius: H * .35, y: H * .55, name: `${id} hit area` });
   let clock = x * 1.3 + z, w = { wave: 0, special: 0, clap: 0, toss: 0 }, want = { ...w }, spin = 0, clapClock = 0, hatSpin = 0;
   const child = kind === 'boy' || kind === 'girl';
@@ -153,7 +160,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
   const sounds = { teacher: 'handBell', boy: 'hooray', girl: 'hooray', grandpa: 'goodbye' };
   return {
     id, root, object: root, hit, character,
-    onTap() { const v = reaction.trigger(); sound(audience ? (v ? 'hooray' : 'clap') : v ? sounds[kind] : 'hello'); },
+    onTap() { const v = reaction.trigger(); sound(audience ? (v ? 'hooray' : 'clap') : v ? sounds[kind] ?? 'hooray' : 'hello'); },
     update(dt) {
       reaction.update(dt);
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt);
@@ -179,7 +186,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
         character.root.rotation.y = spin;
         turn('leftShoulder', -2.6 * w.special, 0, .3 * w.special); turn('rightShoulder', -2.6 * w.special, 0, -.3 * w.special);
       }
-      if (kind === 'grandpa') { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
+      if (kind === 'grandpa' || kind === 'woodcutter' || look.animal) { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
       // The audience: a gentle sway to the music, clapping, the hat thrown up high.
       if (audience) {
         clapClock += dt * 7;

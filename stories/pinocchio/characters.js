@@ -50,7 +50,9 @@ function addGloves(THREE, character, size) {
  * one step ("boing", with a little overshoot); at `leafAt` steps a sprig of leaves
  * sprouts and a sparrow lands on the tip; `pop()` shrinks it back short.
  */
-function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 3 }) {
+// `lie` (scene 5): five long steps; twigs at 2, leaves and a sparrow at 3, a nest and
+// a second bird at 4, three little eggs in the nest at 5.
+function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps = lie ? 5 : 3, leafAt = 3 }) {
   const pivot = addGroup(THREE, parent, 'Nose', 0, -r * .05, r * .92);
   const peg = part(THREE, pivot, new THREE.CylinderGeometry(r * .1, r * .13, 1, 7).rotateX(Math.PI / 2).translate(0, 0, .5), wood, [0, 0, 0], [1, 1, r * .42], [0, 0, 0], 'Nose peg');
   const tip = part(THREE, pivot, new THREE.IcosahedronGeometry(r * .1, 1), wood, [0, 0, r * .42], [1, 1, 1], [0, 0, 0], 'Nose tip');
@@ -68,15 +70,37 @@ function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 
   const wings = [-1, 1].map(s => part(THREE, bird, new THREE.BoxGeometry(r * .02, r * .14, r * .26), brown, [s * r * .18, r * .24, -r * .02], [1, 1, 1], [0, 0, s * .3]));
   part(THREE, bird, new THREE.BoxGeometry(r * .12, r * .02, r * .2), brown, [0, r * .26, -r * .3], [1, 1, 1], [-.4, 0, 0]);
   bird.visible = false;
-  let steps = 0, length = 0, target = 0, wobble = 0, wobbleClock = 0, leafGrow = 0, perch = 0, flap = 0, popping = 0;
-  const base = r * .42, step = r * 1.1;
+  // The lie extras: side twigs with leaves, a nest with eggs, a second bird.
+  let twigs = null, nest = null, eggs = [], bird2 = null;
+  if (lie) {
+    twigs = addGroup(THREE, pivot, 'Nose twigs');
+    for (const [s, a] of [[1, .7], [-1, -.6]]) {
+      const twig = addGroup(THREE, twigs, 'Twig', 0, 0, 0);
+      part(THREE, twig, new THREE.CylinderGeometry(r * .035, r * .05, r * .7, 5).translate(0, r * .35, 0), wood, [0, 0, 0], [1, 1, 1], [.4, 0, -s * .9]);
+      for (const k of [0, 1]) part(THREE, twig, leafShape, leaf, [s * r * (.35 + k * .2), r * (.35 + k * .15), r * .1], [1, .35, 1], [0, a + k, .5]);
+    }
+    for (let k = 0; k < 4; k++) part(THREE, twigs, leafShape, leaf, [Math.cos(k * 1.7) * r * .12, r * .12, (k - 1.5) * r * .35], [1, .35, 1], [0, k * 1.7, .5]);
+    twigs.visible = false;
+    nest = addGroup(THREE, pivot, 'Nest');
+    part(THREE, nest, new THREE.TorusGeometry(r * .26, r * .09, 5, 10).rotateX(Math.PI / 2), lambert(THREE, 0x8a6a3a), [0, r * .12, 0]);
+    part(THREE, nest, new THREE.SphereGeometry(r * .27, 8, 4, 0, TAU, Math.PI / 2, Math.PI / 2), lambert(THREE, 0x6a4a2a), [0, r * .14, 0]);
+    const eggShell = lambert(THREE, 0xbfe0f0);
+    eggs = [-1, 0, 1].map(k => part(THREE, nest, new THREE.IcosahedronGeometry(r * .08, 1), eggShell, [k * r * .11, r * .16, (k === 0 ? .06 : -.03) * r], [1, 1.25, 1], [0, 0, 0], 'Egg'));
+    nest.visible = false;
+    bird2 = bird.clone();
+    bird2.name = 'Second sparrow';
+    pivot.add(bird2);
+  }
+  const wings2 = bird2 ? wings.map(w => bird2.children[bird.children.indexOf(w)]) : []; // the clone's wings, at the same places
+  let steps = 0, length = 0, target = 0, wobble = 0, wobbleClock = 0, leafGrow = 0, perch = 0, flap = 0, popping = 0, twigGrow = 0, nestGrow = 0, eggGrow = 0, perch2 = 0;
+  const base = r * .42, step = lie ? r * 1.6 : r * 1.1;
   return {
     pivot, peg, tip,
     get steps() { return steps; },
     get length() { return length; },
     grow() { steps = Math.min(maxSteps, steps + 1); target = steps * step; wobble = 1; wobbleClock = 0; return steps; },
     pop() { steps = 0; target = 0; wobble = .6; wobbleClock = 0; popping = 1; },
-    reset() { steps = 0; length = target = wobble = leafGrow = perch = popping = 0; },
+    reset() { steps = 0; length = target = wobble = leafGrow = perch = popping = twigGrow = nestGrow = eggGrow = perch2 = 0; },
     update(dt) {
       length = ease(length, target, dt, 6);
       wobbleClock += dt * 11;
@@ -98,6 +122,25 @@ function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 
       for (const [k, w] of wings.entries()) w.rotation.z = (k ? 1 : -1) * (.3 + Math.sin(flap) * .8 * landing);
       popping = Math.max(0, popping - dt * 3);
       tip.scale.setScalar(1 + Math.sin(Math.PI * popping) * .5);
+      if (lie) {
+        twigGrow = ease(twigGrow, steps >= 2 ? 1 : 0, dt, 4);
+        nestGrow = ease(nestGrow, steps >= 4 ? 1 : 0, dt, 4);
+        eggGrow = ease(eggGrow, steps >= 5 ? 1 : 0, dt, 4);
+        perch2 = ease(perch2, steps >= 4 ? 1 : 0, dt, 2.5);
+        twigs.visible = twigGrow > .02;
+        twigs.position.z = total * .55;
+        twigs.scale.setScalar(Math.max(.01, twigGrow));
+        nest.visible = nestGrow > .02;
+        nest.position.set(0, r * .05, total * .9);
+        nest.scale.setScalar(Math.max(.01, nestGrow));
+        for (const egg of eggs) { egg.visible = eggGrow > .02; egg.scale.set(eggGrow, eggGrow * 1.25, eggGrow); }
+        bird.position.z = total * .78 - landing * r * .6; // the first sparrow sits just behind the nest
+        const away = 1 - perch2;
+        bird2.visible = perch2 > .02;
+        bird2.position.set(r * .2 + away * r * 1.2, r * .4 + away * r * 2, total * .55);
+        bird2.rotation.y = -.5;
+        for (const [k, w] of wings2.entries()) w.rotation.z = (k ? 1 : -1) * (.3 + Math.sin(flap + 1) * .8 * away);
+      }
     },
   };
 }
@@ -113,7 +156,7 @@ function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 
  * itself and he blinks once. Alive, a tap makes him jump and dance with clacking
  * joints, or wave. `noseTarget()` gives the nose its own tap target.
  */
-export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, show = false, parent = scene } = {}) {
+export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, show = false, lie = false, parent = scene } = {}) {
   const look = LOOKS.pinocchio;
   const skin = lambert(THREE, human ? look.skin : look.wood);
   const character = createHumanoidCharacter({
@@ -165,7 +208,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   part(THREE, curls, new THREE.IcosahedronGeometry(r * 1.02, 1), curl, [0, r * .3, -r * .12], [1, .7, 1]);
 
   // Noses: the peg that grows (puppet) and a small round button (the real boy).
-  const nose = createNose(THREE, head, { r, wood: skin, leafColor: look.leaf });
+  const nose = createNose(THREE, head, { r, wood: skin, leafColor: look.leaf, lie });
   const button = part(THREE, head, new THREE.IcosahedronGeometry(r * .12, 1), skin, [0, -r * .05, r * .98], [1, .9, .9], [0, 0, 0], 'Button nose');
 
   // The olive-green straw hat with an orange band and a leaf (not a feather).
@@ -228,16 +271,17 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   noseHit.position.set(0, -r * .05, r * .9);
 
   // Reactions. Weights ease toward their targets so a quick second tap stays smooth.
-  let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 }, want = { ...w };
+  let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0 }, want = { ...w }, sorryClock = -1;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
-      want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 };
-      if (book && alive && v === 0) { want.read = hold(t, 0, .85); want.flip = t < .45 ? 1 : 0; want.blush = hold(t, .3, .75); }
+      want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0 };
+      if (lie && alive) { if (v === 0) want.cover = hold(t, 0, .8); else { want.wave = hold(t, .1, .75); want.cheer = hold(t, .1, .45, .15); } } // ashamed, then relieved
+      else if (book && alive && v === 0) { want.read = hold(t, 0, .85); want.flip = t < .45 ? 1 : 0; want.blush = hold(t, .3, .75); }
       else if (!alive) { want.tilt = hold(t, .05, .75, .2); want.blink = hold(t, .42, .52, .05); }
       else if (v === 0) { want.jump = Math.sin(Math.PI * smooth(t / .35)) * (t < .35 ? 1 : 0); want.dance = hold(t, .25, .85); }
       else { want.wave = hold(t, 0, .75); want.cheer = hold(t, .05, .4, .15); }
     },
-    rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 }; } });
+    rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0 }; } });
   return {
     id: 'pinocchio', root, object: root, hit, character, head, nose,
     get alive() { return alive; },
@@ -246,7 +290,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     /** The real-boy change (scene 9): same rig and clothes, new materials and details. */
     becomeBoy() { setLook(true); },
     becomePuppet() { setLook(false); },
-    onTap() { const v = reaction.trigger(); sound(!alive ? 'creak' : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
+    onTap() { const v = reaction.trigger(); sound(!alive ? 'creak' : lie ? (v ? 'giggle' : 'sorry') : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
+    /** He hides his face, ashamed ("I'm sorry, I told a lie"), for about 2.4 s. */
+    sorry() { sorryClock = 0; },
     /** The nose as its own tap target: each tap grows it a step. */
     noseTarget(onTap) {
       return { id: 'pinocchio-nose', object: head, hit: noseHit, onTap: onTap ?? (() => { if (boy) { sound('sneeze'); return; } if (nose.steps >= 3) { nose.pop(); sound('pop'); } else { nose.grow(); sound('boing'); if (nose.steps >= 3) sound('sparrow'); } }) };
@@ -254,7 +300,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     update(dt) {
       reaction.update(dt);
       nose.update(dt);
-      for (const k of Object.keys(w)) w[k] = ease(w[k], want[k], dt, 9, k === 'flip' ? 1.5 : 2.4);
+      if (sorryClock >= 0) { sorryClock += dt; if (sorryClock > 2.4) sorryClock = -1; }
+      const sorryWant = sorryClock >= 0 ? hold(sorryClock / 2.4, 0, .85) : 0;
+      for (const k of Object.keys(w)) w[k] = ease(w[k], k === 'cover' ? Math.max(want.cover, sorryWant) : want[k], dt, 9, k === 'flip' ? 1.5 : 2.4);
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
       breathe += dt * 1.5;
@@ -281,7 +329,10 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       turn('leftElbow', -.8 * dance + step * .4); turn('rightElbow', -.8 * dance - step * .4);
       // Wave hello.
       turn('rightShoulder', -2.3 * w.wave, 0, -.4 * w.wave); turn('rightElbow', -.6 * w.wave + Math.sin(danceClock * 1.2) * .3 * w.wave);
-      turn('head', -.15 * w.cheer);
+      turn('head', -.15 * w.cheer + .4 * w.cover);
+      // Ashamed: both hands up over his face, head down.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.5 * w.cover, 0, sign * -.25 * w.cover); turn(`${side}Elbow`, -2 * w.cover); }
+      turn('spine', .15 * w.cover);
       if (abc) { // holding the book up in front; reading it (upside down at first)
         const holdUp = .55 + .45 * w.read;
         turn('rightShoulder', -1 * holdUp, 0, .25 * holdUp); turn('rightElbow', -1.3 * holdUp);
@@ -292,7 +343,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         for (const b of blush) { b.visible = w.blush > .05; b.scale.setScalar(Math.max(.01, w.blush)); }
       }
     },
-    reset() { reaction.reset(); nose.reset(); for (const k of Object.keys(w)) w[k] = want[k] = 0; },
+    reset() { reaction.reset(); nose.reset(); sorryClock = -1; for (const k of Object.keys(w)) w[k] = want[k] = 0; },
   };
 }
 
