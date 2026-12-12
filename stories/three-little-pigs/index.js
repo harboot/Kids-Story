@@ -5,6 +5,7 @@ import { createSticksScene } from './sticks-scene.js';
 import { createBricksScene } from './bricks-scene.js';
 import { createHuffScene } from './huff-scene.js';
 import { createPuffScene } from './puff-scene.js';
+import { createStrongScene } from './strong-scene.js';
 
 const builders = {
   farm: createFarmScene,
@@ -13,6 +14,7 @@ const builders = {
   bricks: createBricksScene,
   huff: createHuffScene,
   puff: createPuffScene,
+  strong: createStrongScene,
 };
 
 export default {

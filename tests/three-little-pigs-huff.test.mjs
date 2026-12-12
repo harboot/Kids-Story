@@ -57,3 +57,27 @@ test('puff: Wolfie blows the stick house down, and Pod and Pip show in the heap'
   }
   loader.unload();
 });
+
+// Scene 7 (user): the pigs hide in the brick house and peek from its windows; one tap
+// on Wolfie is three huffs that do not move the house, then he is out of breath.
+test('strong: three huffs leave the brick house standing and Wolfie out of breath', () => {
+  const factories = story.load().sceneFactories;
+  const index = factories.findIndex(entry => entry.id === 'strong');
+  const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
+  const scene = loader.load(factories[index], index);
+  const target = id => scene.tapTargets.find(t => t.id === id);
+  const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) scene.update(1 / 60); };
+  const headY = id => { let head; target(id).object.traverse(n => { if (n.name === 'Pig head') head = n; }); return head.getWorldPosition(new THREE.Vector3()).y; };
+  const sill = 1.11; // the windows' sills (7 courses up, createBrickHouse)
+  run(1);
+  for (const id of ['pip', 'pod', 'penny']) assert.ok(headY(id) > sill + .3, `${id} peeks out of a window`);
+  const house = target('brick-house').object, before = house.position.clone();
+  target('wolfie').onTap();
+  run(1.2);
+  assert.ok(headY('pip') + .28 < sill, 'the pigs duck while Wolfie blows');
+  run(4.5);
+  assert.ok(target('wolfie').object.children.some(child => child.position.y < -.05), 'Wolfie is bent over, out of breath');
+  assert.ok(house.position.equals(before) && house.visible, 'the brick house stands');
+  assert.ok(headY('pip') > sill + .3, 'the pigs peek out again');
+  loader.unload();
+});

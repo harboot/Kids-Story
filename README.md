@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff` or `&scene=puff`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff` or `&scene=strong`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -179,6 +179,16 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   house and it wobbles, tap the heap to rebuild it. Pod and Pip hide inside and are
   seen panicking in the sticks. Also the stick pile, squirrels, rabbits, mushrooms,
   deer and oaks.
+
+- Scene 7 "The Strong Brick House" (`strong-scene.js`): Penny's hill from scene 4
+  (shared `buildBrickHill`) on a grey, windy day, the brick house now finished
+  (`createBrickHouse` option `finished`: full walls and brick gables, a whole tiled
+  roof, open windows with shutters; solid, no interior shown). The three pigs hide
+  inside and peek out of the windows, ducking now and then (`createPig` option
+  `peek`). One tap on Wolfie (`huffs: 3`): three big huffs with the same wind as
+  scenes 5 and 6, the house only shivers, the pigs duck; then Wolfie is out of breath
+  (bent over, hands on knees, tongue out, panting) and the pigs peek out giggling.
+  Also the brick pile, sheep, rabbits and ducks.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
