@@ -16,6 +16,11 @@ export const stories = {
     thumbnail: asset('./stories/three-little-pigs/thumbnail.jpg'), // a simple placeholder until scene 1 is finished
     loadModule: () => import('./stories/three-little-pigs/index.js'),
   },
+  pinocchio: {
+    ...storyMetadata.pinocchio,
+    thumbnail: asset('./stories/pinocchio/thumbnail.jpg'), // a simple placeholder until scene 1 is finished
+    loadModule: () => import('./stories/pinocchio/index.js'),
+  },
 };
 
 export function startStory(root) {

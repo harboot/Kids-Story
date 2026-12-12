@@ -25,6 +25,7 @@ import { PUFF_INTRO } from '../stories/three-little-pigs/puff-scene.js';
 import { STRONG_INTRO } from '../stories/three-little-pigs/strong-scene.js';
 import { CHIMNEY_INTRO } from '../stories/three-little-pigs/chimney-scene.js';
 import { DINNER_INTRO } from '../stories/three-little-pigs/dinner-scene.js';
+import { WORKSHOP_INTRO, WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -87,7 +88,9 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const strong = { ...bricks, plan: STRONG_INTRO }; // the same hill as scene 4
   const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
   const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner]) for (const scale of [1, 1.45]) {
+  const room = WORKSHOP_LAYOUT.room;
+  const workshop = { plan: WORKSHOP_INTRO, ground: (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .6 ? room.height + room.rise + 1.6 : 0), reach: 30 }; // the workshop and its roof and chimney
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
