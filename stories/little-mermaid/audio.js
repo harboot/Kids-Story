@@ -2,6 +2,8 @@ import { note, noise, tone, bell } from '../../core/audio-cues.js';
 
 // Procedural sounds and the background music of "The Little Mermaid".
 // Cues use the core/audio.js note format; levels stay low so taps never startle.
+const SOUNDS_BUBBLE_TRAIL = [tone(74, 86, .09, .04, .7), tone(79, 91, .08, .035, .8), tone(72, 84, .09, .03, .9)];
+
 export const SOUNDS = Object.freeze({
   bubbles: [tone(74, 86, .09, .05), tone(79, 91, .08, .045, .07), tone(72, 84, .09, .04, .15), tone(81, 93, .07, .035, .22)],
   dart: [tone(67, 84, .16, .055), noise(80, 92, .18, .02, .02, 2)],
@@ -21,6 +23,16 @@ export const SOUNDS = Object.freeze({
   twirl: bell([79, 76, 74, 71, 74, 79], .035, { step: .07, duration: .3, wave: 'triangle' }),
   kelp: [noise(72, 62, .45, .04, 0, 1.5, .05)],
   coral: [note(83, .4, .04, 0, { wave: 'sine' }), note(88, .4, .03, .12, { wave: 'sine' })],
+  // Scene 2: treasures from the world above.
+  wonder: [tone(72, 79, .3, .045), tone(79, 84, .25, .04, .32), note(88, .3, .03, .62, { wave: 'sine' })],
+  spoon: bell([91, 96, 100], .035, { step: .14, duration: .5 }),
+  spoonFlip: [note(86, .5, .035, 0, { wave: 'sine' }), note(93, .5, .03, .2, { wave: 'sine' }), note(98, .7, .025, .45, { wave: 'sine' })],
+  mirror: [tone(84, 96, .35, .03), ...bell([96, 100, 103], .03, { step: .1, duration: .45 }).map(n => [n[0], n[1], n[2] + .2])],
+  musicBox: bell([79, 84, 88, 84, 91, 88, 84, 79, 84], .04, { step: .22, duration: .4 }),
+  musicBoxWaltz: bell([76, 79, 84, 83, 79, 76, 74, 76, 79, 84], .04, { step: .22, duration: .4 }),
+  wreck: [noise(50, 46, .6, .05, 0, 6, .08), noise(55, 50, .5, .04, .45, 6, .08), ...SOUNDS_BUBBLE_TRAIL],
+  wreckSway: [noise(48, 44, .8, .05, 0, 5, .1), tone(48, 45, .7, .035, .1)],
+  chest: [noise(52, 48, .4, .045, 0, 5, .06), ...bell([88, 91, 95, 100], .035, { step: .08 }).map(n => [n[0], n[1], n[2] + .3])],
 });
 
 // A slow, gentle underwater waltz in F major: soft bass, warm harmony, a bell melody.

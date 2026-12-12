@@ -13,7 +13,7 @@ const FISH = {
   puffer: { body: 0xffd84a, fin: 0xf2b134, stripe: 0xc98a2a, size: [.3, .3, .34] },
 };
 
-function buildFish({ THREE, kit }, parent, kind, name) {
+export function buildFish({ THREE, kit }, parent, kind, name) {
   const { matte, mesh } = kit, look = FISH[kind], [w, h, len] = look.size;
   const root = addGroup(THREE, parent, name);
   const body = addGroup(THREE, root, `${name} body`);

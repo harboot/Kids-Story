@@ -5,6 +5,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
 import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
+import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -45,7 +46,7 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 });
 
 test('every cinematic keeps the camera above the floor, inside the cliffs, and moving smoothly (landscape and portrait)', () => {
-  for (const plan of [DEFAULT_INTRO, UNDER_THE_SEA_INTRO]) for (const scale of [1, 1.45]) {
+  for (const plan of [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -62,6 +63,24 @@ test('every cinematic keeps the camera above the floor, inside the cliffs, and m
     }
     assert.ok(fastest < .45, `camera moves ${fastest.toFixed(2)} per frame`);
   }
+});
+
+test('scene 2 follows the story: down onto the wreck, then the spoon, the mirror, the music box and her wondering face', () => {
+  const L = TREASURE_LAYOUT;
+  const spot = name => [Math.sin(L[name].a) * L[name].r, 0, Math.cos(L[name].a) * L[name].r];
+  const intro = createStoryIntro(TREASURE_INTRO);
+  intro.play();
+  const near = (point, [x, , z], limit) => Math.hypot(point[0] - x, point[2] - z) < limit;
+  const start = intro.apply(pose).position;
+  assert.ok(start[1] > 9 && near(start, [L.wreck.x, 0, L.wreck.z], 3), 'starts above the wreck');
+  const visits = [];
+  for (let frame = 0; frame <= 7 * 60; frame++) {
+    const { position } = intro.apply(pose);
+    for (const name of ['spoon', 'mirror', 'musicBox']) if (!visits.includes(name) && near(position, spot(name), 2.8)) visits.push(name);
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(visits, ['spoon', 'mirror', 'musicBox'], 'treasures in the order the text names them');
+  assert.deepEqual(intro.apply(pose), pose);
 });
 
 test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {

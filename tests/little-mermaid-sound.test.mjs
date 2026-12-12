@@ -19,7 +19,7 @@ test('every cue is a list of valid notes and the music is a waltz loop', () => {
     for (const [pitch, options, offset = 0] of notes) {
       assert.ok(Number.isFinite(pitch) && pitch > 20 && pitch < 110, `${key} pitch`);
       assert.ok(options.duration > 0 && options.level > 0 && options.level <= .08, `${key} is gentle`);
-      assert.ok(offset >= 0 && offset < 1.5, `${key} offset`);
+      assert.ok(offset >= 0 && offset < 2.5, `${key} offset (the music box tune is the longest cue)`);
     }
   }
   assert.equal(music.beatsPerBar, 3);

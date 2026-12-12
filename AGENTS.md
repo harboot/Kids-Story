@@ -44,7 +44,8 @@ objects to see them react.
 - Bottom left: a story card with the scene title and one to three short sentences
   (full width at the bottom in portrait). The bottom right holds only the round replay-cinematic button; keep the rest of that corner free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
-- Story models and behavior stay in `stories/<story-id>/`. Move code into `core/`
+- Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
+  `createSeaFloor` takes a `seed` and `clear` zones for a new layout). Move code into `core/`
   only when more than one story uses it.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
