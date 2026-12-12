@@ -6,6 +6,7 @@ import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
 import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
+import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -45,8 +46,10 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
   assert.deepEqual(intro.apply(pose), pose, 'ends on the normal pose');
 });
 
-test('every cinematic keeps the camera above the floor, inside the cliffs, and moving smoothly (landscape and portrait)', () => {
-  for (const plan of [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO]) for (const scale of [1, 1.45]) {
+test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
+  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
+  const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
+  for (const { plan, ground, reach } of [...floorScenes, surface]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -55,8 +58,8 @@ test('every cinematic keeps the camera above the floor, inside the cliffs, and m
     for (let frame = 0; frame <= plan.duration * 60; frame++) {
       const { position } = intro.apply(orbit.pose(), scale);
       const [x, y, z] = position;
-      assert.ok(Math.hypot(x, z) < 21, `inside the cliffs at frame ${frame}`);
-      assert.ok(y > seaFloorHeight(x, z) + 1.2, `above the floor at frame ${frame}`);
+      assert.ok(Math.hypot(x, z) < reach, `inside the scene at frame ${frame}`);
+      assert.ok(y > ground(x, z) + 1.2, `above the floor or water at frame ${frame}`);
       fastest = Math.max(fastest, dist(position, last));
       last = position;
       intro.update(1 / 60);
@@ -80,6 +83,25 @@ test('scene 2 follows the story: down onto the wreck, then the spoon, the mirror
     intro.update(1 / 60);
   }
   assert.deepEqual(visits, ['spoon', 'mirror', 'musicBox'], 'treasures in the order the text names them');
+  assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('scene 3 follows the story: from the starry sky to her first look at the surface, then the ship and the laughing prince', () => {
+  const L = BIRTHDAY_LAYOUT;
+  const intro = createStoryIntro(BIRTHDAY_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  assert.ok(intro.apply(pose).position[1] > 18, 'starts high in the night sky');
+  const order = [];
+  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
+  for (let frame = 0; frame <= 10 * 60; frame++) {
+    const { position, target } = intro.apply(pose);
+    if (!order.includes('mermaid') && near(position, L.hero.x, L.hero.z, 3.5) && position[1] < 3) order.push('mermaid');
+    if (!order.includes('ship') && near(target, L.ship.x, L.ship.z, 1.5)) order.push('ship');
+    if (!order.includes('prince') && near(position, L.ship.x, L.ship.z + .6, 3.6) && position[1] < 4) order.push('prince');
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(order, ['mermaid', 'ship', 'prince']);
   assert.deepEqual(intro.apply(pose), pose);
 });
 

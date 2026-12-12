@@ -1,10 +1,10 @@
 // Pooled sparkles (little four-point stars) drawn as one InstancedMesh: they pop
 // up, drift and shrink away. Opaque, so they cost no blending. Used for glints on
 // treasure, mirror light and magic. No allocation per frame.
-export function createSparkles(THREE, parent, { count = 48, name = 'Sparkles' } = {}) {
+export function createSparkles(THREE, parent, { count = 48, name = 'Sparkles', fog = true } = {}) {
   if (!Number.isInteger(count) || count < 1) throw new RangeError('Invalid sparkle count');
   const geometry = new THREE.OctahedronGeometry(1, 0).scale(.55, 1, .55);
-  const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xffffff }), count);
+  const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xffffff, fog }), count);
   mesh.name = name;
   mesh.frustumCulled = false;
   parent.add(mesh);
@@ -17,11 +17,20 @@ export function createSparkles(THREE, parent, { count = 48, name = 'Sparkles' } 
 
   /**
    * origin {x, y, z}. `ring` sends sparkles outward in a horizontal circle (light
-   * spots); otherwise they burst in every direction within `spread`.
+   * spots); `sphere` bursts them outward in every direction at that speed
+   * (fireworks); otherwise they drift up from within `spread`.
    */
-  function emit(origin, { amount = 8, spread = .5, speed = .6, size = .12, life = 1.2, tint = 0xffffff, ring = 0, random = Math.random } = {}) {
+  function emit(origin, { amount = 8, spread = .5, speed = .6, size = .12, life = 1.2, tint = 0xffffff, ring = 0, sphere = 0, random = Math.random } = {}) {
     for (let n = 0; n < amount; n++) {
       const sparkle = pool[cursor];
+      if (sphere) {
+        const u = random() * 2 - 1, a = random() * Math.PI * 2, k = Math.sqrt(1 - u * u), v = sphere * (.85 + random() * .3);
+        Object.assign(sparkle, { alive: true, age: 0, life: life * (.8 + random() * .4), size: size * (.7 + random() * .6), spin: random() * 6,
+          x: origin.x, y: origin.y, z: origin.z, vx: Math.cos(a) * k * v, vy: u * v, vz: Math.sin(a) * k * v });
+        mesh.setColorAt(cursor, color.set(tint));
+        cursor = (cursor + 1) % count;
+        continue;
+      }
       const a = ring ? n / amount * Math.PI * 2 : random() * Math.PI * 2;
       const out = ring ? ring : speed * (.4 + random() * .6);
       Object.assign(sparkle, {

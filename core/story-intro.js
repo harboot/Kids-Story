@@ -40,7 +40,7 @@ export function validateIntro(intro) {
 }
 
 // Cubic Hermite through the keys with tangents from the neighbours (Catmull-Rom
-// for uneven times); the first and last keys start and end at rest.
+// for uneven times, limited to stay monotone); the first and last keys are at rest.
 function sample(points, time) {
   const n = points.length;
   if (time <= points[0].t) return points[0].v;
@@ -48,8 +48,16 @@ function sample(points, time) {
   let i = 0;
   while (points[i + 1].t < time) i++;
   const a = points[i], b = points[i + 1], h = b.t - a.t, s = (time - a.t) / h;
+  // Tangents are limited so a run of keys that only falls (or only rises) never
+  // overshoots between them (monotone cubic): the camera never dips below a key.
   const tangent = j => (j === 0 || j === n - 1) ? a.v.map(() => 0)
-    : points[j + 1].v.map((v, c) => (v - points[j - 1].v[c]) / (points[j + 1].t - points[j - 1].t));
+    : points[j + 1].v.map((v, c) => {
+      const before = (points[j].v[c] - points[j - 1].v[c]) / (points[j].t - points[j - 1].t);
+      const after = (v - points[j].v[c]) / (points[j + 1].t - points[j].t);
+      if (before * after <= 0) return 0;
+      const m = (v - points[j - 1].v[c]) / (points[j + 1].t - points[j - 1].t);
+      return Math.sign(m) * Math.min(Math.abs(m), 3 * Math.abs(before), 3 * Math.abs(after));
+    });
   const ma = tangent(i), mb = tangent(i + 1);
   const h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2;
   return a.v.map((v, c) => h00 * v + h10 * h * ma[c] + h01 * b.v[c] + h11 * h * mb[c]);

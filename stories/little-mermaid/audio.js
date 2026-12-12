@@ -33,6 +33,18 @@ export const SOUNDS = Object.freeze({
   wreck: [noise(50, 46, .6, .05, 0, 6, .08), noise(55, 50, .5, .04, .45, 6, .08), ...SOUNDS_BUBBLE_TRAIL],
   wreckSway: [noise(48, 44, .8, .05, 0, 5, .1), tone(48, 45, .7, .035, .1)],
   chest: [noise(52, 48, .4, .045, 0, 5, .06), ...bell([88, 91, 95, 100], .035, { step: .08 }).map(n => [n[0], n[1], n[2] + .3])],
+  // Scene 3: the birthday night at the surface.
+  surface: [noise(70, 58, .5, .05, 0, 1.2, .02), ...bell([76, 81, 84, 88], .04, { step: .1 }).map(n => [n[0], n[1], n[2] + .3])],
+  sisterWave: [...bell([74, 79, 83], .04, { step: .12 }), noise(68, 54, .6, .045, .8, 1.2, .02)],
+  dolphin: [tone(84, 96, .12, .035), tone(88, 100, .1, .03, .14), noise(66, 52, .6, .05, .1, 1.1, .02)],
+  dolphinSpin: [tone(86, 98, .1, .035), tone(90, 102, .1, .03, .12), tone(93, 105, .1, .03, .24), noise(66, 52, .6, .05, .2, 1.1, .02)],
+  ship: bell([72, 76, 79, 84, 88, 91], .035, { step: .12, duration: .35, wave: 'triangle' }),
+  shipFlag: [noise(76, 70, .25, .035, 0, 2, .01), noise(76, 70, .25, .035, .3, 2, .01), ...bell([79, 84], .035, { step: .15 }).map(n => [n[0], n[1], n[2] + .5])],
+  prince: [tone(67, 72, .14, .045), tone(69, 74, .14, .04, .2), tone(71, 76, .16, .04, .4), ...bell([84, 88], .03, { step: .12 }).map(n => [n[0], n[1], n[2] + .7])],
+  princeCheer: [tone(67, 79, .3, .045), ...bell([79, 84, 88], .035, { step: .1 }).map(n => [n[0], n[1], n[2] + .3])],
+  moon: bell([69, 76, 81, 88], .035, { step: .2, duration: .7, wave: 'sine' }),
+  stars: bell([96, 100, 103, 108, 103], .025, { step: .09, duration: .3 }),
+  firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 
 // A slow, gentle underwater waltz in F major: soft bass, warm harmony, a bell melody.
