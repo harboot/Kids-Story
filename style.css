@@ -33,7 +33,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-card { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom));
   display: flex; align-items: flex-start; gap: 10px; max-width: min(430px, 42vw); padding: 12px 16px 14px 12px;
   border-radius: 22px; background: var(--card); box-shadow: 0 6px 22px #06263d66; pointer-events: auto; }
-/* The round button at the start of the story card replays the opening cinematic. */
+/* Left column of the story card: replay the cinematic (top), hide or show the story (bottom). */
+.story-card-buttons { flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; align-self: stretch; }
+#story-card-toggle { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #d9eef9;
+  font-size: 24px; cursor: pointer; touch-action: manipulation; }
+#story-card-toggle:hover, #story-card-toggle:focus-visible { background: #c4e4f6; }
+#story-card[data-collapsed="true"] { padding: 8px; }
+#story-card[data-collapsed="true"] .story-card-body { display: none; }
 #replay-cinematic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0;
   border-radius: 50%; background: #d9eef9; color: var(--accent); cursor: pointer; touch-action: manipulation; }
 #replay-cinematic:hover, #replay-cinematic:focus-visible { background: #c4e4f6; }
@@ -76,6 +82,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #scene-position { min-width: 56px; padding: 7px 10px; font-size: 16px; }
   #story-card { left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
     bottom: calc(10px + env(safe-area-inset-bottom)); max-width: none; }
+  #story-card[data-collapsed="true"] { right: auto; }
   #story-title { font-size: clamp(18px, 5vw, 26px); }
   #story-text { font-size: clamp(15px, 4vw, 19px); }
   .story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

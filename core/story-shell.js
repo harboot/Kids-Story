@@ -21,7 +21,7 @@ const KEY_TURN = Math.PI / 8;
 export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
-  const cardTitle = $('#story-title'), cardText = $('#story-text');
+  const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
@@ -192,6 +192,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
   pickerClose.addEventListener('click', () => picker.close());
   chooseButton.addEventListener('click', openPicker);
 
+  // The book button hides or shows the story text; the card keeps its buttons.
+  cardToggle.addEventListener('click', () => {
+    const open = card.dataset.collapsed === 'true';
+    card.dataset.collapsed = String(!open);
+    cardToggle.setAttribute('aria-expanded', String(open));
+    const label = open ? 'Hide story' : 'Show story';
+    cardToggle.setAttribute('aria-label', label);
+    cardToggle.title = label;
+  });
   replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
