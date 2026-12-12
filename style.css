@@ -45,20 +45,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   border-radius: 18px; background: var(--surface); font-size: 20px; font-weight: 700; box-shadow: 0 6px 22px #06263d66; }
 #notice[hidden] { display: none; }
 
-/* First-visit hint: a hand swipes sideways until the child turns the scene once. */
-#drag-hint { position: absolute; right: 18%; bottom: 22%; font-size: 54px; pointer-events: none; opacity: 0;
-  filter: drop-shadow(0 3px 6px #06263d88); }
-#story[data-state="playing"]:not([data-turned]) #drag-hint { animation: drag-hint 2.4s ease-in-out 1.2s infinite; }
-@keyframes drag-hint {
-  0% { opacity: 0; transform: translateX(40px); }
-  15% { opacity: 1; transform: translateX(40px); }
-  70% { opacity: 1; transform: translateX(-80px); }
-  100% { opacity: 0; transform: translateX(-80px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  #story[data-state="playing"]:not([data-turned]) #drag-hint { animation: none; opacity: .9; }
-}
-
 .fps-meter { position: absolute; right: 12px; bottom: 12px; padding: 4px 8px; border-radius: 8px; background: #000a; color: #fff;
   font: 12px/1.2 ui-monospace, monospace; pointer-events: none; }
 .fps-meter[hidden] { display: none; }
@@ -93,7 +79,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story-card[data-collapsed="true"] { right: auto; }
   #story-title { font-size: clamp(18px, 5vw, 26px); }
   #story-text { font-size: clamp(15px, 4vw, 19px); }
-  #drag-hint { right: 30%; bottom: 40%; }
   .story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (orientation: portrait) and (max-width: 420px) {

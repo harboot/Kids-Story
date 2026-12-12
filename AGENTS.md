@@ -21,7 +21,8 @@ objects to see them react.
 - Every important object is a tap target with a short, repeatable reaction
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger
-  invisible hit box. Idle animation keeps the scene alive.
+  invisible hit box. Idle animation keeps the scene alive. There are no hand guides
+  or tutorial hints.
 - Bottom left: a story card with the scene title and one to three short sentences
   (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.

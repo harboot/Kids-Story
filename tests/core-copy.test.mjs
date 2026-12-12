@@ -19,9 +19,9 @@ test('every copied CORE module loads without missing imports', async () => {
   for (const file of files) await import(new URL(file, root));
 });
 
-test('arranging gameplay modules from Kids-World stay out of CORE', async () => {
+test('arranging gameplay and hand guide modules from Kids-World stay out of CORE', async () => {
   const files = await modules();
   for (const name of ['drag-drop.js', 'object-queue.js', 'object-inventory.js', 'object-placement.js',
-    'collision-grid.js', 'object-spawner.js', 'game.js']) assert.ok(!files.includes(name), name);
+    'collision-grid.js', 'object-spawner.js', 'game.js', 'tap-guide.js', 'hand-guide.js', 'tutorial.js']) assert.ok(!files.includes(name), name);
   for (const folder of ['room/', 'shop/', 'outdoor/']) assert.ok(!files.some(file => file.startsWith(folder)), folder);
 });
