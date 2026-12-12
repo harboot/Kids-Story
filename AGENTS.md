@@ -22,6 +22,10 @@ objects to see them react.
   starts high and far, sweeps around the diorama and settles on the normal pose. A
   tap or drag hurries it to a quick finish; reduced motion skips it. The button at
   the bottom right replays it.
+- A tap moves the camera 20% of the way toward the object (`core/tap-focus.js`),
+  starts the reaction when the camera arrives, holds, then glides back. A drag
+  sends it back early; during the cinematic or with reduced motion the reaction
+  starts at once without camera movement.
 - Size: no tappable character or animal is smaller than 1.4 units in its largest
   dimension (the camera orbits at about 10.5 units). The main character of a scene
   (for example the Little Mermaid) is clearly the largest tappable figure.

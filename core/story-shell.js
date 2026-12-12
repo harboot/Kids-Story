@@ -6,6 +6,7 @@ import { createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
+import { createTapFocus } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
@@ -38,6 +39,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   meter.setActive(isFpsView(url));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
   const intro = createStoryIntro();
+  const focus = createTapFocus();
+  const focusPoint = new THREE.Vector3();
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const fade = createFadeTransition({ setOpacity(value) {
@@ -47,7 +50,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function poseCamera() {
     if (!orbit) return;
-    const { position, target } = intro.apply(orbit.pose());
+    const { position, target } = focus.apply(intro.apply(orbit.pose()));
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
     view.camera.updateMatrixWorld();
@@ -77,6 +80,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       applyFraming();
       view.sceneChanged();
       audio.setScore(scene.music ?? null);
+      focus.stop();
       playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
@@ -91,11 +95,14 @@ export async function createStoryShell({ root, loadThree, stories }) {
     camera: view.camera,
     enabled: () => Boolean(active) && !fade.active && !picker.open,
     runAction(target, hit) {
-      intro.hurry();
       audio.unlock();
-      target.onTap(hit);
+      const react = () => target.onTap(hit);
+      // During the opening cinematic or with reduced motion the reaction starts at once.
+      if (intro.active || reducedMotion()) { intro.hurry(); react(); return; }
+      // Otherwise the camera moves 20% toward the object, the reaction plays, the camera goes back.
+      focus.focus(tapPoint(hit), react);
     },
-    onPan(dx) { intro.hurry(); orbit?.drag(dx, canvas.clientWidth); },
+    onPan(dx) { intro.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth); },
     onMiss() { intro.hurry(); audio.unlock(); },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
@@ -111,8 +118,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);
-    const turned = orbit?.update(dt), flying = intro.update(dt);
-    if (turned || flying) poseCamera();
+    const turned = orbit?.update(dt), flying = intro.update(dt), focusing = focus.update(dt);
+    if (turned || flying || focusing) poseCamera();
     active?.update?.(dt);
     if (active) view.render(active.scene, true);
     meter.sample(stamp, view.readMetrics, active?.scene);
@@ -150,8 +157,19 @@ export async function createStoryShell({ root, loadThree, stories }) {
     }
   }
 
+  // The center of what was tapped (its hit area or mesh), else the hit point.
+  function tapPoint(hit) {
+    const object = hit?.object;
+    const sphere = object?.geometry && (object.geometry.boundingSphere ?? (object.geometry.computeBoundingSphere(), object.geometry.boundingSphere));
+    if (sphere) focusPoint.copy(sphere.center).applyMatrix4(object.matrixWorld);
+    else if (hit?.point) focusPoint.copy(hit.point);
+    else return null;
+    return focusPoint.toArray();
+  }
+
   // The 5-second opening cinematic: on every scene start and from the replay button.
   function playIntro() {
+    focus.stop();
     if (reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();
@@ -186,6 +204,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     if (picker.open || event.target.closest?.('button, input, textarea')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();
+      focus.release();
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
@@ -198,6 +217,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   return {
     manager, view, audio, openStory, openPicker,
-    get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, playIntro,
+    get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, focus, playIntro,
   };
 }
