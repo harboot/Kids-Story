@@ -12,7 +12,7 @@ export const metadata = Object.freeze({
     Object.freeze({
       id: 'straw',
       title: 'The Straw House',
-      text: 'The first little pig met a farmer with a cart of straw. He built a straw house in no time at all, then sat down to play his flute.',
+      text: 'The first little pig found a cart full of golden straw by the meadow. He built a straw house in no time at all, while the ducks and rabbits watched, then sat down to play his flute.',
     }),
   ]),
 });
