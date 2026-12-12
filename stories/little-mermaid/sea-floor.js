@@ -31,9 +31,17 @@ export function seaFloorHeight(x, z) {
   return dunes + rim;
 }
 
-export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }) {
+/**
+ * The undersea diorama, shared by the Little Mermaid's sea-floor scenes. `seed`
+ * varies the layout; `clear` lists circles ({ x, z, r }) kept free of kelp, coral
+ * and pebbles for a scene's own set pieces (scenery there moves outward).
+ */
+export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { seed = 7, clear = [] } = {}) {
   const { matte, mesh } = kit;
-  const random = seededRandom(7);
+  const random = seededRandom(seed);
+  const blocked = (x, z, pad = 0) => clear.some(c => Math.hypot(x - c.x, z - c.z) < c.r + pad);
+  // The first free radius at angle `a`, starting from `r` and moving outward.
+  const freeRadius = (a, r, pad) => { while (r < 9.5 && blocked(Math.sin(a) * r, Math.cos(a) * r, pad)) r += .4; return r; };
   const between = (a, b) => a + random() * (b - a);
   const animated = [];
   const taps = []; // { id, object, hit, reaction, emitAt }
@@ -78,7 +86,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   // Pebbles and mid-sized rocks inside the floor, never in the middle.
   const pebbles = addGroup(THREE, scene, 'Pebbles');
   for (let i = 0; i < 12; i++) {
-    const a = i / 12 * TAU + between(0, .4), r = between(4.6, 8.2);
+    const a = i / 12 * TAU + between(0, .4), r = freeRadius(a, between(4.6, 8.2), .5);
     const x = Math.sin(a) * r, z = Math.cos(a) * r, s = between(.25, .7);
     mesh(kit.facet, matte(cliffColors[i % 4]), x, seaFloorHeight(x, z) + s * .3, z, s * 1.3, s * .8, s, pebbles).rotation.y = a;
   }
@@ -122,7 +130,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   }
   const makers = [branchingCoral, brainCoral, tubeCoral, fanCoral];
   for (let p = 0; p < 6; p++) {
-    const a = p / 6 * TAU + .5, r = between(5, 7.2);
+    const a = p / 6 * TAU + .5, r = freeRadius(a, between(5, 7.2), 1.2);
     const patch = addGroup(THREE, scene, 'Coral garden', Math.sin(a) * r, 0, Math.cos(a) * r, a);
     for (let k = 0; k < 4; k++) {
       const x = between(-.9, .9), z = between(-.6, .6);
@@ -145,7 +153,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const kelpSegment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
   const kelpParts = [], kelpTufts = [], kelpSways = [];
   for (let i = 0; i < 16; i++) {
-    const a = (i + .5) / 16 * TAU, r = between(3.6, 8.6);
+    const a = (i + .5) / 16 * TAU, r = freeRadius(a, between(3.6, 8.6), .5);
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
     kelpTufts.push(tuft);

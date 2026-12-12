@@ -53,6 +53,26 @@ function buildTail(THREE, hips, look, height) {
   return { joints, fin };
 }
 
+// A "?" in a soft bubble with a sparkle, shown above a wondering mermaid.
+function buildWonderBubble(THREE, parent, y) {
+  const group = addGroup(THREE, parent, 'Wonder bubble', .25, y, .1);
+  group.visible = false;
+  const ink = new THREE.MeshLambertMaterial({ color: 0xffe066, flatShading: true, emissive: 0x6b5200 });
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 5, 10, Math.PI * 1.4), ink);
+  hook.rotation.z = -Math.PI * .45;
+  hook.position.y = .1;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .1, 6), ink);
+  stem.position.y = -.07;
+  const dot = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), ink);
+  dot.position.y = -.2;
+  const bubble = new THREE.Mesh(new THREE.IcosahedronGeometry(.36, 1),
+    new THREE.MeshBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: .28, depthWrite: false }));
+  const sparkle = new THREE.Mesh(new THREE.OctahedronGeometry(.09, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  sparkle.position.set(-.42, -.25, .1);
+  group.add(hook, stem, dot, bubble, sparkle);
+  return { group, sparkle };
+}
+
 /**
  * One mermaid. Idle: floats, the tail kicks slowly, the arms drift. Taps alternate
  * between two reactions: the Little Mermaid spins and waves, then cheers with both
@@ -75,19 +95,23 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
   const tail = buildTail(THREE, character.joints.get('hips'), look, look.height);
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: .1, name: `${look.id} hit area` });
   const turn = createRigRotator(character);
-  const kinds = style === 'flip' ? ['flip', 'twirl'] : ['spin', 'cheer'];
-  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl' };
-  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0;
+  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'] }[style] ?? ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder' };
+  // "wonder" (scene 2): she tilts her head, leans in and a "?" bubble rises, eyes sparkling.
+  const thought = kinds.includes('wonder') ? buildWonderBubble(THREE, root, look.height * .95) : null;
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0;
   const reaction = createTapReaction({ duration: style === 'flip' ? 2.4 : 2.6, variations: 2,
     apply(t, variation) {
       const kind = kinds[variation], e = pulse(t), calm = reducedMotion();
-      kick = kind === 'cheer' ? e * 1.6 : e;
+      kick = kind === 'cheer' ? e * 1.6 : kind === 'wonder' ? e * .3 : e;
+      wonder = kind === 'wonder' ? e : 0;
+      wonderTime = t;
       waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
       cheer = kind === 'cheer' ? e : 0;
       flip = kind === 'flip' ? (calm ? e * .4 : t * TAU) : 0;
       spin = kind === 'spin' ? (calm ? e * .6 : t * TAU) : kind === 'twirl' ? (calm ? e * .6 : t * TAU * 2) : 0;
     },
-    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; } });
+    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; } });
   const point = new THREE.Vector3();
   const phase = look.x * 1.7 + look.z;
 
@@ -113,6 +137,19 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
       if (cheer) for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -2.3 * cheer, 0, sign * .3 * cheer);
         turn(`${side}Elbow`, .3 * cheer);
+      }
+      if (wonder) {
+        turn('head', .15 * wonder, 0, .38 * wonder); // a curious tilt
+        turn('spine', .2 * wonder);
+        turn('rightShoulder', -.9 * wonder, 0, -.2 * wonder);
+        turn('rightElbow', -1.5 * wonder); // a hand to her chin
+      }
+      if (thought) {
+        thought.group.visible = wonder > .02;
+        thought.group.scale.setScalar(.4 + wonder * .9);
+        thought.group.position.y = look.height * .95 + wonderTime * .35;
+        thought.sparkle.rotation.y = time * 2;
+        thought.sparkle.scale.setScalar(.6 + Math.abs(Math.sin(time * 3)) * .6);
       }
       if (waveArm) {
         turn('rightShoulder', -1.6 * waveArm, 0, -.4 * waveArm);
