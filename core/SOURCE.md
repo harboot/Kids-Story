@@ -1,0 +1,36 @@
+# CORE source
+
+The modules in `core/` and `vendor/` are copied from
+[harboot/Kids-World](https://github.com/harboot/Kids-World) at commit
+`59393b8487fcef2f6189e0e37f60f2d6aa77543e` (2026-12-11). Kids-Story keeps its own
+copy; nothing is shared at runtime. Port fixes between the repositories by hand
+and record each port below.
+
+## Copied modules
+
+| Group | Modules |
+| --- | --- |
+| Rendering and camera | `renderer.js`, `scene-camera.js`, `scene-framing.js`, `object-distance.js`, `animation-distance.js`, `frame-meter.js` |
+| Scenes | `interactive-scenes.js`, `scene-state.js`, `scene-lifecycle.js`, `cinematic.js` |
+| Input and hints | `tap-interactions.js`, `tap-guide.js`, `tutorial.js`, `hand-guide.js` |
+| Low poly modelling | `scene-kit.js`, `scene-lighting.js`, `geometry.js`, `terrain.js`, `objects/instance-batcher.js` |
+| Animation and motion | `object-animation.js`, `animal-motion.js`, `animal-navigation.js`, `interaction-sequence.js`, `object-attraction.js`, `npc/pass-through.js` |
+| Audio | `audio.js`, `audio-cues.js`, `spatial-audio.js` |
+| Helpers | `math.js`, `random.js` |
+| Characters | `humanoid/*` (Universal Humanoid builder and rig) |
+| Three.js | `vendor/three.module.min.js`, `vendor/three.core.min.js`, `vendor/three.LICENSE` |
+
+Not copied on purpose: drag and drop, object queue and inventory, placement and
+collision, spawner, `room/`, `shop/`, `outdoor/`, scene ride, Character Lab and
+the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
+
+## Local changes after copying
+
+- `humanoid/profile.js` imports `./humanoid.json` (copied from
+  `character-lab/humanoid.json`) instead of the Character Lab path.
+- `audio.js` stores mute and volume under `kids-story-muted` and
+  `kids-story-volume`.
+
+## Ported later
+
+None yet.

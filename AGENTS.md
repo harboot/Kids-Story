@@ -1,0 +1,61 @@
+# Kids Story repository instructions
+
+## Direction
+
+Kids Story is an interactive 3D story for young children. Each story (for example
+Little Mermaid) has a few scenes, and each scene is one moment of the story. There is
+no arranging, dragging, inventory or score: the child rotates the scene and taps
+objects to see them react.
+
+- Landscape-only. All story text and UI are in English. There is no voice narration.
+- Each scene is an independent small 3D diorama with its own environment. Only the
+  active scene is built, rendered and animated; leaving a scene disposes it.
+- The scene rotates 360° around its center by dragging a finger (or the mouse)
+  across the screen. There are no rotate buttons. A short press without movement is
+  a tap. Compose every scene as a round diorama that looks good from every side, with
+  interactive objects spread around it and the edges hidden by fog or scenery.
+- Every important object is a tap target with a short, repeatable reaction
+  (animation, effect and sound). A tap during a reaction restarts it smoothly or
+  plays a variation; it is never silently ignored. Give small objects a larger
+  invisible hit box. Idle animation keeps the scene alive.
+- Bottom left: a story card with the scene title and one to three short sentences.
+  Keep the bottom right free for dragging. Keep touch targets large, inside the safe
+  area and clear of the HUD.
+- Story models and behavior stay in `stories/<story-id>/`. Move code into `core/`
+  only when more than one story uses it.
+- Characters must be original designs. Public-domain fairy tales are fine; do not
+  copy the look of film adaptations (for example Disney's Ariel).
+
+## CORE
+
+`core/` and `vendor/` are copied from
+[Kids-World](https://github.com/harboot/Kids-World). See [core/SOURCE.md](core/SOURCE.md)
+for the source commit, the list of modules and local changes. Reuse these modules
+before writing new helpers, keep the copied files close to the original, and record
+every local change or port in `core/SOURCE.md`.
+
+## Procedural 3D models
+
+Follow the Kids-World
+[geometry guidelines](https://github.com/harboot/Kids-World/blob/main/docs/geometry-guidelines.md):
+faceted low poly with flat shading by default, appealing silhouettes, readable
+details and convincing animation. Use `createSceneKit` and `setupSceneLighting`.
+Reuse geometry and materials, keep geometry and material creation out of the frame
+loop, limit transparency and real-time shadows, and use the existing Three.js
+renderer without extra rendering libraries or post-processing. Humanoid characters
+use the Universal Humanoid builder and rig in `core/humanoid/`; a specialized part
+(such as a mermaid tail) is fine when documented in its story.
+
+Balance quality with mobile performance. Measure before optimizing and follow the
+Kids-World
+[CORE performance standards](https://github.com/harboot/Kids-World/blob/main/docs/core-performance.md).
+
+## Testing
+
+Run `node --test` (Node.js 22). Choose relevant test files while developing; run the
+whole suite for changes to `core/` or the shell. Never claim checks passed that did
+not run.
+
+## Delivery
+
+Work on a branch, open a pull request to `main` and describe which checks ran.
