@@ -13,6 +13,8 @@ import { createStorySound, music } from './audio.js';
 const SCENE = metadata.scenes.find(scene => scene.id === 'dinner');
 const L = BRICKS_LAYOUT; // the same hill and the same open-front brick house as scene 8
 const H = L.house, W = 3.5, D = 2.8, CHIMNEY_Z = -D * .45;
+// Two torches by the front corners, out to the sides so they never block the view inside (house space).
+const SIDE_TORCHES = [{ x: -W - 1.1, z: D - .4 }, { x: W + 1.1, z: D - .4 }];
 const local = (x, z, yaw = 0) => ({ x: H.x + x, z: H.z + z, yaw });
 
 // Everyone round the long dinner table: the pigs behind it (facing the open front),
@@ -60,7 +62,7 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
   const { stars, clouds } = buildBrickHill(ctx, NIGHT_LAND);
 
   // The house, open at the front; the dining room with its long table and the feast.
-  const house = createBrickHouse(ctx, { ...H, finished: true, cutaway: true, torches: [{ x: -2.4, z: 3.6 }, { x: 2.4, z: 3.6 }] });
+  const house = createBrickHouse(ctx, { ...H, finished: true, cutaway: true, torches: SIDE_TORCHES });
   const inside = createBrickInterior(ctx, { ...H, dining: true });
   const lamp = new THREE.PointLight(0xffc070, 3, 9, 1.2);
   lamp.position.copy(inside.lantern);
