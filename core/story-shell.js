@@ -5,6 +5,7 @@ import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
+import { createStoryIntro } from './story-intro.js';
 import { createSceneLoader } from './scene-loader.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
@@ -21,6 +22,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
+  const replayButton = $('#replay-cinematic');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
   const url = new URL(location.href);
   const reducedMotion = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -35,6 +37,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
+  const intro = createStoryIntro();
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const fade = createFadeTransition({ setOpacity(value) {
@@ -44,7 +47,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function poseCamera() {
     if (!orbit) return;
-    const { position, target } = orbit.pose();
+    const { position, target } = intro.apply(orbit.pose());
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
     view.camera.updateMatrixWorld();
@@ -74,6 +77,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       applyFraming();
       view.sceneChanged();
       audio.setScore(scene.music ?? null);
+      playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
@@ -87,11 +91,12 @@ export async function createStoryShell({ root, loadThree, stories }) {
     camera: view.camera,
     enabled: () => Boolean(active) && !fade.active && !picker.open,
     runAction(target, hit) {
+      intro.hurry();
       audio.unlock();
       target.onTap(hit);
     },
-    onPan(dx) { orbit?.drag(dx, canvas.clientWidth); },
-    onMiss() { audio.unlock(); },
+    onPan(dx) { intro.hurry(); orbit?.drag(dx, canvas.clientWidth); },
+    onMiss() { intro.hurry(); audio.unlock(); },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
 
@@ -106,7 +111,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);
-    if (orbit?.update(dt)) poseCamera();
+    const turned = orbit?.update(dt), flying = intro.update(dt);
+    if (turned || flying) poseCamera();
     active?.update?.(dt);
     if (active) view.render(active.scene, true);
     meter.sample(stamp, view.readMetrics, active?.scene);
@@ -144,6 +150,14 @@ export async function createStoryShell({ root, loadThree, stories }) {
     }
   }
 
+  // The 5-second opening cinematic: on every scene start and from the replay button.
+  function playIntro() {
+    if (reducedMotion()) { intro.stop(); poseCamera(); return; }
+    orbit?.reset();
+    intro.play();
+    poseCamera();
+  }
+
   function openPicker() {
     if (picker.open) return;
     const focus = renderStoryList(pickerList, { stories, current: storyId, select: id => { audio.unlock(); openStory(id); } });
@@ -165,11 +179,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
     cardToggle.setAttribute('aria-expanded', String(open));
     cardToggle.setAttribute('aria-label', open ? 'Hide story' : 'Show story');
   });
+  replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
     if (picker.open || event.target.closest?.('button, input, textarea')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      intro.hurry();
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
@@ -182,6 +198,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   return {
     manager, view, audio, openStory, openPicker,
-    get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; },
+    get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, playIntro,
   };
 }
