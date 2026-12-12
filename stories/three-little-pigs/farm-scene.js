@@ -10,17 +10,51 @@ import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { createFadingWalls } from './fading-walls.js';
 import { createBoxHouse } from './houses.js';
+import { createMusicNotes, createPig } from './characters.js';
+import { createAppleTree, createChickens, createClothesline, createClouds, createCountryside, createFlowersAndButterflies, createVegetablePatch, createVillage, createWell, createWindmill } from './farm.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'farm');
 const TAU = Math.PI * 2;
 export const FARM = Object.freeze({ grass: 0x8fca6a, dark: 0x6fae55, path: 0xd8b98a, sky: 0x9ad8f5, horizon: 0xfff2d6, fog: 0xeaf6ff });
 
-// Scene 1 (foundation): Mother Pig's farm on a sunny morning. The cottage is built
-// from fading wall panels, so turning the scene shows the low furniture inside.
-// The pigs, Mother Pig, the animals and the rest of the farm come in later stages.
+// Where things are in scene 1. The cottage door faces +Z; the dirt path winds
+// from the yard gate (+Z) to the hills.
+export const FARM_LAYOUT = Object.freeze({
+  cottage: { x: -.4, z: -2.2 },
+  mother: { x: -.4, z: -.1, yaw: .1 },
+  pigs: [{ kind: 'pip', x: 1.6, z: 1.9, yaw: -.35 }, { kind: 'pod', x: .1, z: 2.7, yaw: .05 }, { kind: 'penny', x: -1.5, z: 2.1, yaw: .4 }],
+  well: { x: 4.4, z: -.4, yaw: -.6 },
+  clothesline: { x: -5, z: -1.2, yaw: .4, length: 2.8 },
+  chickens: { x: 3.6, z: 3.4 },
+  patch: { x: 3.4, z: -4.6, yaw: -.3 },
+  trees: [{ id: 'apple-tree-1', x: 5.6, z: -6.2, seed: 1 }, { id: 'apple-tree-2', x: -5.6, z: 3, seed: 2 }, { id: 'apple-tree-3', x: -4.4, z: -6, seed: 3, size: .9 }],
+  windmill: { x: -15, z: -19 },
+  village: [{ x: 18, z: -20, count: 6 }, { x: -24, z: -6, count: 4 }],
+  flowers: [{ x: 2.2, z: -1.6 }, { x: -2.8, z: 4.6 }, { x: 5.4, z: 1.8 }, { x: -6.4, z: -3.6 }, { x: 1.6, z: 6.2 }],
+});
+const L = FARM_LAYOUT;
+
+/**
+ * The 10-second opening cinematic follows the story text: from the sky above the
+ * hills, down along the dirt path to the cottage, close to Mother Pig ("you are
+ * big now"), then a slow turn round the three little pigs as they set off, waving.
+ */
+export const FARM_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [0, 1, 7], angle: .2, distance: 6, height: 16 },
+    { t: 2.5, look: [.6, .8, 4.5], angle: .15, distance: 5, height: 2.4 },
+    { t: 5, look: [L.mother.x, 1.5, L.mother.z], angle: .3, distance: 3, height: .4 },
+    { t: 7.6, look: [0, 1, 2.2], angle: -1, distance: 4.2, height: 1.2 },
+  ]),
+});
+
+// Scene 1: Mother Pig sends the three little pigs off to build houses of their own.
+// The cottage is built from fading wall panels, so turning the scene shows the
+// low furniture inside.
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: FARM_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -70,7 +104,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   // Mother Pig's cottage, with fading walls, and low furniture inside.
   const walls = createFadingWalls(THREE);
   walls.watch(scene);
-  const cottage = createBoxHouse({ THREE, kit, walls }, scene, { x: -.4, z: -2.2, width: 3.6, depth: 2.8, height: 1.9, name: 'Mother Pig cottage' });
+  const cottage = createBoxHouse({ THREE, kit, walls }, scene, { ...L.cottage, width: 3.6, depth: 2.8, height: 1.9, name: 'Mother Pig cottage' });
   const inside = addGroup(THREE, cottage.root, 'Cottage furniture');
   const wood = matte(0x9a6a44), cloth = matte(0xff9fb4);
   mesh(kit.box, wood, 0, .7, -.3, 1.1, .08, .7, inside); // table: all furniture stays below FURNITURE_MAX_HEIGHT
@@ -92,45 +126,36 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     },
   };
 
-  // Round apple trees (this story's own kind of tree). Tap: the apples bounce.
-  const trees = [{ id: 'apple-tree-1', x: 4.2, z: -3.4 }, { id: 'apple-tree-2', x: -5.2, z: 2.2 }].map(({ id, x, z }, n) => {
-    const root = addGroup(THREE, scene, `Apple tree ${id}`, x, 0, z);
-    mesh(new THREE.CylinderGeometry(.16, .24, 1.4, 6).translate(0, .7, 0), matte(0x8a6440), 0, 0, 0, 1, 1, 1, root);
-    const crown = addGroup(THREE, root, 'Apple tree crown', 0, 2, 0);
-    mesh(kit.round, matte(0x4f9a4a), 0, 0, 0, 1.1, .95, 1.1, crown);
-    mesh(kit.round, matte(0x5fae55), .5, .3, .3, .6, .55, .6, crown);
-    const apples = [];
-    for (let k = 0; k < 7; k++) {
-      const a = k / 7 * TAU + n, apple = mesh(kit.round, matte(0xe5484d), Math.sin(a) * .95, -.2 + (k % 3) * .3, Math.cos(a) * .95, .13, .13, .13, crown);
-      apples.push({ apple, y: apple.position.y, phase: k * .7 });
-    }
-    const hit = createHitBox(THREE, root, { radius: 1.3, y: 1.8, name: `${id} hit area` });
-    let bounce = 0, clock = n;
-    const reaction = createTapReaction({ duration: 2.2, variations: 1, apply(t) { bounce = pulse(t) * (reducedMotion() ? .3 : 1); }, rest() { bounce = 0; } });
-    return {
-      id, object: root, hit,
-      onTap() { reaction.trigger(); sound('apples'); },
-      update(dt) {
-        reaction.update(dt);
-        clock += dt * 1.2;
-        crown.rotation.z = Math.sin(clock * .5) * .02;
-        crown.scale.setScalar(1 + bounce * .04);
-        for (const a of apples) a.apple.position.y = a.y + Math.abs(Math.sin(clock * 6 + a.phase)) * .12 * bounce;
-      },
-      reset() { reaction.reset(); },
-    };
-  });
+  // The family, the farm and the countryside.
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const notes = createMusicNotes(THREE, scene);
+  const mother = createPig({ ...ctx, notes }, 'mother', L.mother);
+  const pigs = L.pigs.map(({ kind, ...spot }) => createPig({ ...ctx, notes }, kind, spot));
+  const trees = L.trees.map(tree => createAppleTree(ctx, tree));
+  const well = createWell(ctx, L.well);
+  const clothesline = createClothesline(ctx, L.clothesline);
+  const chickens = createChickens(ctx, L.chickens);
+  const windmill = createWindmill(ctx, L.windmill);
+  createVegetablePatch(ctx, L.patch);
+  createVillage(ctx, { spots: L.village });
+  createCountryside(ctx, { keepOut: [{ x: L.windmill.x, z: L.windmill.z, r: 4 }, { x: 0, z: 14, r: 3 }] });
+  const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers });
+  const clouds = createClouds(ctx);
+  const things = [mother, ...pigs, chickens, ...trees, well, clothesline, windmill];
 
   return template.complete({
-    tapTargets: [cottageTarget, ...trees].map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: [...things, cottageTarget].map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
     update(dt) {
       cottageReaction.update(dt);
       cottage.root.scale.set(1 + wiggle * .02, 1 - wiggle * .015, 1 + wiggle * .02);
-      for (const tree of trees) tree.update(dt);
+      for (const thing of things) thing.update(dt);
+      notes.update(dt);
+      flowers.update(dt);
+      clouds.update(dt);
       walls.update(dt);
       sparkles.update(dt);
     },
-    reset() { cottageReaction.reset(); walls.reset(); sparkles.clear(); for (const tree of trees) tree.reset(); },
+    reset() { cottageReaction.reset(); walls.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
   });
 }

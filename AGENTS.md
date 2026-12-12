@@ -54,6 +54,8 @@ objects to see them react.
   about 0.3 s and comes back when the scene turns; a faded panel cannot be tapped.
   Only the panels fade, never the whole scene. Furniture inside stays below
   `FURNITURE_MAX_HEIGHT` (1.2) so the walls that remain never hide it.
+- The Three Little Pigs' characters use the Universal Humanoid body and rig with an
+  animal head, gloves and a tail of their own (`characters.js`): a documented exception.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props
   and characters); stories share only `core/`.
 - Characters must be original designs. Public-domain fairy tales are fine; do not

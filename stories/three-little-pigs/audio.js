@@ -5,6 +5,20 @@ import { note, noise, tone, bell } from '../../core/audio-cues.js';
 export const SOUNDS = Object.freeze({
   cottage: [noise(66, 58, .5, .03, 0, 1.2, .05), ...bell([72, 76, 79, 84], .035, { step: .14, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .3])],
   apples: [0, .18, .36].map((t, k) => tone(72 + k * 4, 67 + k * 4, .12, .04, t)),
+  flute: bell([79, 81, 83, 86, 83, 81, 79, 86], .035, { step: .2, duration: .3, wave: 'sine' }),
+  pigWave: [tone(67, 74, .15, .04), tone(74, 79, .2, .035, .2)],
+  hatToss: [tone(64, 79, .5, .035), tone(79, 67, .3, .03, 1.1), note(84, .3, .025, 1.5, { wave: 'sine' })],
+  shovel: [noise(70, 62, .2, .04, 0, 2, .01), ...bell([72, 76, 79], .035, { step: .14, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .3])],
+  salute: [tone(67, 72, .15, .04), tone(72, 79, .25, .04, .2)],
+  hanky: bell([76, 79, 76, 79, 84], .03, { step: .2, duration: .4, wave: 'sine' }),
+  hug: [tone(60, 64, .4, .035), ...bell([72, 76, 79], .03, { step: .2, duration: .6, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
+  huff: [noise(60, 66, .9, .04, 0, 1, .2), noise(70, 54, .9, .05, 1.1, 1, .2)],
+  sneeze: [tone(72, 84, .5, .035), noise(76, 60, .35, .06, .65, 1.5, .02), note(88, .3, .02, 1.2, { wave: 'sine' })],
+  well: [tone(55, 60, .6, .03), noise(76, 66, .4, .035, 1.1, 1.6, .03), note(84, .3, .025, 1.2, { wave: 'sine' })],
+  clothes: [noise(72, 78, 1.4, .03, 0, 1.4, .3)],
+  chickens: [0, .3, .6, .9].map(t => tone(79, 74, .1, .035, t)),
+  henFlap: [...[0, .15, .3, .45].map(t => noise(74, 66, .1, .035, t, 2, .01)), tone(76, 71, .3, .035, .7)],
+  windmill: [noise(64, 72, 1.6, .03, 0, 1, .4), tone(55, 60, .8, .02, .2)],
   appleDrop: [tone(79, 67, .2, .04), note(84, .3, .025, .35, { wave: 'sine' })],
 });
 

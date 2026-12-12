@@ -111,6 +111,18 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and sce
 panels (`fading-walls.js`, `houses.js`: box and round houses). Open it with
 `?story=three-little-pigs`.
 
+Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
+wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
+Penny (green apron, shovel), Mother Pig (dress, apron, red kerchief, handkerchief)
+and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
+
+- Scene 1 "Off Into the World": Mother Pig's farm in the morning. Tap Mother Pig
+  (waves her handkerchief, then hugs), Pip (plays his flute, notes float up), Pod
+  (throws his straw hat up and catches it), Penny (raises her shovel, then salutes),
+  the hen and chicks (trot round in a line, then flap and hop), the well (bucket up
+  with a splash), the clothesline (clothes flap), apple trees, the cottage and the
+  windmill far away. Vegetable patch, flowers, butterflies, clouds, a far village.
+
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
