@@ -46,3 +46,17 @@ test('orbit rejects invalid poses and input', () => {
   orbit.nudge(Math.PI / 2); close(orbit.angle, Math.PI / 2);
   orbit.reset(); assert.equal(orbit.angle, 0);
 });
+
+test('dragging up or down raises or lowers the camera by at most 30% of its height, and it stays there', () => {
+  const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
+  const orbit = createSceneOrbit(pose);
+  orbit.drag(0, 800, 2000, 600); orbit.release(); orbit.update(1 / 60);
+  assert.ok(Math.abs(orbit.pose().position[1] - (1 + 3.2 * 1.3)) < 1e-9, 'highest: 30% above');
+  for (let i = 0; i < 120; i++) orbit.update(1 / 60);
+  assert.ok(Math.abs(orbit.pose().position[1] - (1 + 3.2 * 1.3)) < 1e-9, 'stays raised');
+  orbit.drag(0, 800, -4000, 600);
+  assert.ok(Math.abs(orbit.pose().position[1] - (1 + 3.2 * .7)) < 1e-9, 'lowest: 30% below');
+  assert.equal(Math.hypot(orbit.pose().position[0], orbit.pose().position[2]), 10.5, 'the turning circle is unchanged');
+  orbit.reset();
+  assert.equal(orbit.pose().position[1], 4.2);
+});

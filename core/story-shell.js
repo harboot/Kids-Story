@@ -100,10 +100,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
       const react = () => target.onTap(hit);
       // During the opening cinematic or with reduced motion the reaction starts at once.
       if (intro.active || reducedMotion()) { intro.hurry(); react(); return; }
-      // Otherwise the camera moves 20% toward the object, the reaction plays, the camera goes back.
+      // Otherwise the camera moves 30% toward the object, the reaction plays, the camera goes back.
       focus.focus(tapPoint(hit), react);
     },
-    onPan(dx) { intro.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth); },
+    onPan(dx, dy) { intro.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
     onMiss() { intro.hurry(); audio.unlock(); },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());

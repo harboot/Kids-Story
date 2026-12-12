@@ -1,26 +1,33 @@
 // THREE-free 360° orbit around a scene's target on the vertical axis.
 // Dragging across the screen turns the scene; releasing coasts briefly to a stop.
+// Dragging up or down raises or lowers the camera a little (±`tiltRange` of its
+// height above the target, 30%), and it stays there.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02 }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3 }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
   const dx = position[0] - target[0], dz = position[2] - target[2];
   const radius = Math.hypot(dx, dz), startAngle = Math.atan2(dx, dz);
   if (radius < 1e-6) throw new RangeError('Orbit camera must not sit above its target');
-  let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1;
+  let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1, tilt = 0;
 
   return {
     get angle() { return angle; },
     get velocity() { return velocity; },
+    /** -1 (lowest) … 1 (highest). */
+    get tilt() { return tilt; },
     get moving() { return holding || pending !== 0 || velocity !== 0; },
     /** dx in pixels across a view `width` pixels wide. Dragging right turns the scene right. */
-    drag(dxPixels, width) {
+    drag(dxPixels, width, dyPixels = 0, height = 0) {
       if (!Number.isFinite(dxPixels) || !Number.isFinite(width) || width <= 0) return false;
       holding = true;
       pending -= dxPixels / width * turnPerWidth;
+      // Dragging down raises the camera to look from a little higher; up lowers it.
+      // A drag across half the screen's height covers the whole range.
+      if (Number.isFinite(dyPixels) && Number.isFinite(height) && height > 0) tilt = Math.max(-1, Math.min(1, tilt + dyPixels / height * 4));
       return true;
     },
     /** End of a drag: keep the last speed and let it coast. */
@@ -46,11 +53,11 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     /** Move the camera along its view line, away from (> 1) or toward (< 1) the target. */
     setDistanceScale(scale) { if (Number.isFinite(scale) && scale > 0) distanceScale = scale; },
     get distanceScale() { return distanceScale; },
-    reset() { angle = 0; velocity = 0; pending = 0; holding = false; },
+    reset() { angle = 0; velocity = 0; pending = 0; holding = false; tilt = 0; },
     pose() {
       const a = startAngle + angle;
       return {
-        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + (position[1] - target[1]) * distanceScale,
+        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + (position[1] - target[1]) * distanceScale * (1 + tilt * tiltRange),
           target[2] + Math.cos(a) * radius * distanceScale],
         target: [...target],
       };

@@ -1,4 +1,4 @@
-// THREE-free tap focus: when an object is tapped the camera moves `amount` (20%) of
+// THREE-free tap focus: when an object is tapped the camera moves `amount` (30%) of
 // the way toward it, the object's reaction starts once the camera has arrived,
 // the camera holds while it plays and then glides back. It is an offset on top of
 // the orbit (and intro) pose, so dragging still turns the scene; a drag sends the
@@ -6,7 +6,7 @@
 const smooth = t => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a.map((n, i) => n + (b[i] - n) * k);
 
-export const TAP_FOCUS = Object.freeze({ amount: .2, look: .35, approach: .45, hold: 1.8, back: .8, follow: 3 });
+export const TAP_FOCUS = Object.freeze({ amount: .3, look: .35, approach: .45, hold: 1.8, back: .8, follow: 2 });
 
 export function createTapFocus({ amount = TAP_FOCUS.amount, look = TAP_FOCUS.look, approach = TAP_FOCUS.approach,
   hold = TAP_FOCUS.hold, back = TAP_FOCUS.back, follow = TAP_FOCUS.follow } = {}) {
