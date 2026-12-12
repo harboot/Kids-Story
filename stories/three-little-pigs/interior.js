@@ -16,9 +16,11 @@ const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ co
 /**
  * The furniture and decoration (scenery, batched), in the house's own space: the
  * house sits at (x, z) and its inside spans ±innerW across and ±innerD deep.
+ * With `dining` (scene 9) the round table gives way to a long dinner table laid with
+ * bowls of soup, bread, cups of milk, flowers and Mother Pig's apple pie.
  * Returns the lantern's world position (for a warm light).
  */
-export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35, innerD = 2.65 }) {
+export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35, innerD = 2.65, dining = false }) {
   const root = addGroup(THREE, scene, 'Brick house inside', x, 0, z);
   const random = seededRandom(19);
   const plank = [0xb88a5a, 0xa87a4c, 0xc49a68].map(c => lambert(THREE, c)), dark = lambert(THREE, 0x6a4a2c), wood = lambert(THREE, 0x9a6a3e);
@@ -35,6 +37,30 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
     mesh(box, cloth[[0, 2, 3][k]], bx, .52, -innerD + .82, .76, .1, 1.08, group);
     mesh(box, cloth[4], bx, .55, -innerD + .24, .5, .12, .26, group);
   });
+  if (dining) { // the long dinner table, a low bench in front, and the feast
+    const tx = -.6, tz = .55, len = 3.6;
+    mesh(box, wood, tx, .95, tz, len, .07, .95, group);
+    for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(box, dark, tx + lx * (len / 2 - .15), .58, tz + lz * .35, .1, .7, .1, group);
+    mesh(box, cloth[0], tx, .992, tz, len - .2, .015, .7, group);
+    for (let k = 0; k < 9; k++) mesh(box, cloth[4], tx - len / 2 + .3 + k * .375, .996, tz, .18, .016, .7, group); // a checked cloth
+    mesh(box, wood, tx, .45, tz + .85, len - .6, .06, .3, group);
+    for (const s of [-1, 1]) mesh(box, dark, tx + s * (len / 2 - .5), .22, tz + .85, .08, .42, .26, group);
+    const bowls = [[-2.1, -.2], [-1.1, -.2], [-.1, -.2], [.85, .05], [-2.05, .25]];
+    for (const [bx, bz] of bowls) {
+      mesh(new THREE.CylinderGeometry(.16, .1, .1, 10), lambert(THREE, 0xf4ecd8), bx, 1.06, tz + bz, 1, 1, 1, group);
+      mesh(new THREE.CylinderGeometry(.14, .14, .01, 10), lambert(THREE, 0xe8903a), bx, 1.1, tz + bz, 1, 1, 1, group);
+      mesh(new THREE.CylinderGeometry(.04, .035, .09, 6), cloth[4], bx + .22, 1.05, tz + bz + .12, 1, 1, 1, group);
+    }
+    // The bread: a loaf and slices on a board; Mother Pig's apple pie; a jug and flowers.
+    mesh(box, wood, -1.6, 1.01, tz + .2, .5, .03, .28, group);
+    mesh(kit.round, lambert(THREE, 0xc8843a), -1.65, 1.1, tz + .2, .2, .1, .12, group);
+    for (let k = 0; k < 3; k++) mesh(box, lambert(THREE, 0xf0d8a0), -1.4 + k * .05, 1.06, tz + .2, .03, .1, .12, group);
+    mesh(new THREE.CylinderGeometry(.26, .22, .08, 14), lambert(THREE, 0xd8a050), -.55, 1.04, tz + .2, 1, 1, 1, group);
+    for (let k = -2; k <= 2; k++) { mesh(box, lambert(THREE, 0xb87830), -.55 + k * .09, 1.09, tz + .2, .03, .02, .44, group); mesh(box, lambert(THREE, 0xb87830), -.55, 1.09, tz + .2 + k * .09, .44, .02, .03, group); }
+    mesh(new THREE.CylinderGeometry(.09, .12, .26, 8), lambert(THREE, 0x5a8ab8), .4, 1.13, tz + .2, 1, 1, 1, group);
+    mesh(new THREE.CylinderGeometry(.06, .05, .16, 8), lambert(THREE, 0x8ac0e8), .05, 1.08, tz + .25, 1, 1, 1, group);
+    for (let k = 0; k < 5; k++) mesh(kit.round, cloth[k % 4], .05 + Math.sin(k * 1.3) * .07, 1.22, tz + .25 + Math.cos(k * 1.3) * .07, .045, .045, .045, group);
+  } else {
   // The table with a cloth, a jug and cups, and three stools.
   const tx = -1.1, tz = .5;
   mesh(new THREE.CylinderGeometry(.75, .75, .07, 16), wood, tx, .95, tz, 1, 1, 1, group);
@@ -46,6 +72,7 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
     const a = k * TAU / 3 + .5, sx = tx + Math.sin(a) * 1.05, sz = tz + Math.cos(a) * 1.05;
     mesh(new THREE.CylinderGeometry(.22, .22, .06, 10), wood, sx, .55, sz, 1, 1, 1, group);
     for (let l = 0; l < 3; l++) mesh(box, dark, sx + Math.sin(l * 2.1) * .14, .37, sz + Math.cos(l * 2.1) * .14, .04, .34, .04, group);
+  }
   }
   // A shelf of jars and a little picture on the left wall, a clock on the back wall.
   mesh(box, dark, -innerW + .14, 2, -1.3, .28, .05, 1.4, group);
@@ -161,13 +188,21 @@ export function createWashing({ THREE, scene, kit, sound = () => {}, reducedMoti
 }
 
 /** The soup pot on the stove. Taps: the lid bobs and a puff of steam rises; then it bubbles. */
-export function createSoupPot({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, y, z }) {
+export function createSoupPot({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, y, z, fire = false }) {
   const root = addGroup(THREE, scene, 'Soup pot', x, y, z);
   const iron = lambert(THREE, 0x3a3a44);
   kit.mesh(new THREE.CylinderGeometry(.32, .26, .36, 12), iron, 0, .18, 0, 1, 1, 1, root);
   for (const s of [-1, 1]) kit.mesh(new THREE.TorusGeometry(.08, .02, 4, 8, Math.PI), iron, s * .34, .3, 0, 1, 1, 1, root).rotation.y = s * Math.PI / 2;
   kit.mesh(new THREE.CylinderGeometry(.3, .3, .02, 12), lambert(THREE, 0xe8a03a), 0, .33, 0, 1, 1, 1, root);
   const lid = addGroup(THREE, root, 'Pot lid', 0, .37, 0);
+  const flames = [];
+  if (fire) { // on the hearth: logs and a little fire under it, and an iron stand
+    root.position.y += .3;
+    for (const s of [-1, 1]) kit.mesh(new THREE.CylinderGeometry(.06, .06, .6, 6).rotateZ(Math.PI / 2), lambert(THREE, 0x5a3a22), 0, -.24, s * .1, 1, 1, 1, root).rotation.y = s * .5;
+    for (const [lx, lz] of [[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25]]) kit.mesh(kit.box, iron, lx, -.12, lz, .03, .3, .03, root);
+    for (let k = 0; k < 3; k++) flames.push(kit.mesh(new THREE.ConeGeometry(.08 - k * .015, .26, 5), lambert(THREE, [0xff8a2a, 0xffb43a, 0xffe07a][k], { emissive: [0xff5a10, 0xff8a20, 0xffc040][k], emissiveIntensity: .9 }), (k - 1) * .08, -.12, (k % 2) * .05, 1, 1, 1, root));
+  }
+  let flicker = x;
   kit.mesh(new THREE.CylinderGeometry(.33, .33, .04, 12), iron, 0, 0, 0, 1, 1, 1, lid);
   kit.mesh(kit.round, iron, 0, .05, 0, .05, .04, .05, lid);
   // A wide tap area: the pot itself is small, up on the stove.
@@ -180,6 +215,8 @@ export function createSoupPot({ THREE, scene, kit, sound = () => {}, reducedMoti
     onTap() { steamed = false; reaction.trigger(); sound('potLid'); },
     update(dt) {
       reaction.update(dt);
+      flicker += dt * 8;
+      flames.forEach((flame, k) => flame.scale.set(1, .8 + .25 * Math.sin(flicker + k * 2), 1));
       lid.position.y = .37 + bob * .14 * (reducedMotion() ? .4 : 1);
       lid.rotation.z = bob * .2;
       if (bob > .5 && !steamed && sparkles) { steamed = true; sparkles.emit(root.localToWorld(at.set(0, .6, 0)), { amount: 10, spread: .25, speed: .6, size: .12, life: 1.6, tint: 0xf4f4f4 }); }

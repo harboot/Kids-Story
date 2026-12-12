@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff`, `&scene=strong` or `&scene=chimney`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff`, `&scene=strong`, `&scene=chimney` or `&scene=dinner`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -199,6 +199,15 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   (Wheee!) and lands plop in the foam, the pigs laugh; in the tub a tap makes him
   blow or sneeze foam, and every third tap he climbs back up. Also the pigs, tub,
   soup pot, washing, cat, owl and sheep.
+
+- Scene 9 "Friends for Dinner" (`dinner-scene.js`): the same open-front brick house
+  at night, now a dining room (`createBrickInterior` option `dining`: a long table
+  with a checked cloth, bowls of soup, bread, cups of milk, flowers and the apple
+  pie) and the soup pot on a little fire in the hearth. Tap Wolfie (`dinner`: his
+  tummy rumbles and he bows his head, sorry; then he eats with his spoon, tail
+  wagging), Mother Pig (waves her hanky, then hugs), Pip and Pod (laugh, wave),
+  Penny (`ladle`: offers soup, then salutes), the soup pot, the washing, the cat,
+  the owl and the sheep.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
