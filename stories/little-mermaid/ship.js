@@ -23,7 +23,24 @@ function hullGeometry(THREE) {
   return geometry;
 }
 
-export function createShip(ctx, { x, z, yaw = 0 }) {
+/** The prince's look (Universal Humanoid), shared by every scene he appears in. */
+export function createPrinceCharacter({ expression = 'smile' } = {}) {
+  return createHumanoidCharacter({
+    version: 1, id: 'prince',
+    body: { preset: 'slim', height: 1.75, headSize: 1.1 },
+    face: { preset: 'round', expression, eyeSize: 1.15 },
+    skin: { color: '#e3b08c' },
+    hair: { style: 'side_parted', color: '#3b2a1f' },
+    clothing: { top: { style: 'jacket', color: '#2f5fb3' }, bottom: { style: 'trousers', color: '#f1ead8' }, footwear: { style: 'boots' } },
+  });
+}
+
+/**
+ * The ship. `storm` (scene 4) heels it over and rocks it hard, with dimmer
+ * lanterns; a tap then makes it lean further with flapping sails. `prince: false`
+ * leaves the deck empty.
+ */
+export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck = true }) {
   const { THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false } = ctx;
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Ship', x, 0, z, yaw);
@@ -39,13 +56,14 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
   mesh(kit.box, gold, -2.6, 2.7, 0, 1.55, .1, 2.15, body);
   for (const side of [-1, 1]) for (const wx of [-2.95, -2.25]) mesh(kit.box, glow, wx, 2.2, side * 1.01, .32, .36, .04, body);
   // Masts, sails, crow's nest and pennants.
-  const masts = [];
+  const masts = [], sails = [];
   for (const [mx, h, sail] of [[.6, 6, 1], [2.5, 4.6, .8]]) {
     const mast = addGroup(THREE, body, 'Ship mast', mx, 1.6, 0);
     mesh(new THREE.CylinderGeometry(.08, .11, 1, 6).translate(0, .5, 0), deckWood, 0, 0, 0, 1, h, 1, mast);
     for (const [y, w, hh] of [[h * .42, 2.2 * sail, 1.6 * sail], [h * .75, 1.7 * sail, 1.1 * sail]]) {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 2, 1), cream);
       s.scale.set(w, hh, 1);
+      sails.push({ sail: s, w });
       s.position.set(0, y, 0);
       s.rotation.y = Math.PI / 2;
       mast.add(s);
@@ -72,7 +90,7 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
       const color = LANTERN_COLORS[lanterns.length % LANTERN_COLORS.length];
       const material = new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: .55, flatShading: true });
       const lantern = mesh(kit.round, material, lx, ly, 0, .16, .2, .16, body);
-      lanterns.push({ material, lantern, base: .55, order: lanterns.length });
+      lanterns.push({ material, lantern, base: storm ? .3 : .55, order: lanterns.length });
     }
   }
   const ropeLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(rope), new THREE.LineBasicMaterial({ color: 0x3a2f2a }));
@@ -83,24 +101,23 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
   hit.position.set(.2, .8, 0);
   body.add(hit);
 
-  let ripple = -1, blink = 0, flutter = 0, flagClock = 0;
+  let ripple = -1, blink = 0, flutter = 0, flagClock = 0, lean = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
-    apply(t, variation) { ripple = variation ? -1 : t; blink = variation ? pulse(t) : 0; flutter = pulse(t); },
-    rest() { ripple = -1; blink = 0; flutter = 0; } });
+    apply(t, variation) {
+      flutter = pulse(t);
+      // In the storm the first tap heels the ship over; otherwise light runs along the lanterns.
+      lean = storm && !variation ? pulse(t) : 0;
+      ripple = !variation && !storm ? t : storm && variation ? t : -1;
+      blink = variation && !storm ? pulse(t) : 0;
+    },
+    rest() { ripple = -1; blink = 0; flutter = 0; lean = 0; } });
 
   // The prince: a Universal Humanoid in a blue jacket on the deck.
-  const prince = createHumanoidCharacter({
-    version: 1, id: 'prince',
-    body: { preset: 'slim', height: 1.75, headSize: 1.1 },
-    face: { preset: 'round', expression: 'smile', eyeSize: 1.15 },
-    skin: { color: '#e3b08c' },
-    hair: { style: 'side_parted', color: '#3b2a1f' },
-    clothing: { top: { style: 'jacket', color: '#2f5fb3' }, bottom: { style: 'trousers', color: '#f1ead8' }, footwear: { style: 'boots' } },
-  });
-  const princeRoot = addGroup(THREE, body, 'Prince', -.6, 1.67, .55, .35);
-  princeRoot.add(prince.root);
-  const turn = createRigRotator(prince);
-  const princeHit = createHitBox(THREE, princeRoot, { radius: .75, y: 1, name: 'prince hit area' });
+  const prince = onDeck ? createPrinceCharacter() : null;
+  const princeRoot = onDeck ? addGroup(THREE, body, 'Prince', -.6, 1.67, .55, .35) : null;
+  if (onDeck) princeRoot.add(prince.root);
+  const turn = onDeck ? createRigRotator(prince) : null;
+  const princeHit = onDeck ? createHitBox(THREE, princeRoot, { radius: .75, y: 1, name: 'prince hit area' }) : null;
   let laugh = 0, cheer = 0, laughClock = 0, waveClock = 0;
   const princeReaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, variation) {
@@ -115,7 +132,7 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
       id: 'ship', root, object: root, hit,
       onTap() { sound(reaction.trigger() ? 'shipFlag' : 'ship'); },
     },
-    prince: {
+    prince: onDeck && {
       id: 'prince', root: princeRoot, object: princeRoot, hit: princeHit,
       onTap() { princeReaction.fired = false; sound(princeReaction.trigger() ? 'princeCheer' : 'prince'); },
     },
@@ -124,9 +141,11 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
       princeReaction.update(dt);
       const calm = reducedMotion() ? .3 : 1;
       body.position.y = sea.height(x, z) * .7 - .15;
-      body.rotation.set(Math.sin(time * .7) * .03 * calm, 0, Math.sin(time * .55) * .025 * calm);
-      flagClock += dt * (3 + flutter * 2);
-      for (const { flag } of masts) flag.rotation.y = Math.sin(flagClock) * (.25 + flutter * .45) * calm;
+      if (storm) body.rotation.set(Math.sin(time * .7) * .07 * calm, 0, .3 + Math.sin(time * .9) * .08 * calm + lean * .22);
+      else body.rotation.set(Math.sin(time * .7) * .03 * calm, 0, Math.sin(time * .55) * .025 * calm);
+      flagClock += dt * (storm ? 5 + flutter * 2 : 3 + flutter * 2);
+      for (const { flag } of masts) flag.rotation.y = Math.sin(flagClock) * (.25 + flutter * .45 + (storm ? .2 : 0)) * calm;
+      for (const { sail, w } of sails) sail.scale.x = w * (1 + Math.sin(flagClock * 1.3) * (storm ? .05 + flutter * .08 : 0));
       for (const l of lanterns) {
         // A wave of light runs along the string (tap 1), or every other lantern blinks (tap 2).
         const wave = ripple < 0 ? 0 : Math.max(0, 1 - Math.abs(ripple * 1.4 * lanterns.length - l.order) / 3);
@@ -135,6 +154,7 @@ export function createShip(ctx, { x, z, yaw = 0 }) {
         l.lantern.scale.setScalar(.16 * (1 + wave * .3));
         l.lantern.scale.y = .2 * (1 + wave * .3);
       }
+      if (!onDeck) return;
       laughClock += dt * 8;
       waveClock += dt * 6;
       prince.reset();

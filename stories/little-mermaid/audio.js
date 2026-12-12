@@ -44,6 +44,13 @@ export const SOUNDS = Object.freeze({
   princeCheer: [tone(67, 79, .3, .045), ...bell([79, 84, 88], .035, { step: .1 }).map(n => [n[0], n[1], n[2] + .3])],
   moon: bell([69, 76, 81, 88], .035, { step: .2, duration: .7, wave: 'sine' }),
   stars: bell([96, 100, 103, 108, 103], .025, { step: .09, duration: .3 }),
+  // Scene 4: the storm, kept soft so it never frightens.
+  thunder: [noise(40, 34, 1.4, .05, 0, .7, .08), noise(46, 38, 1, .035, .35, .7, .1)],
+  waves: [noise(58, 46, 1.2, .05, 0, .9, .15), noise(62, 50, .9, .035, .5, .9, .12)],
+  plank: [noise(60, 56, .12, .05, 0, 4, .005), noise(66, 52, .5, .04, .1, 1.1, .02)],
+  plankSpin: [noise(60, 56, .1, .045, 0, 4, .005), noise(60, 56, .1, .04, .3, 4, .005), noise(66, 52, .4, .035, .5, 1.1, .02)],
+  hug: bell([67, 72, 76, 79], .04, { step: .16, duration: .5, wave: 'sine' }),
+  swimOn: [noise(64, 50, .7, .045, 0, 1.1, .03), ...bell([72, 76, 79, 84], .035, { step: .12 }).map(n => [n[0], n[1], n[2] + .3])],
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 

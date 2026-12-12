@@ -11,17 +11,30 @@ import { seededRandom } from '../../core/random.js';
 export const NIGHT = Object.freeze({ water: 0x1d4f8a, sky: 0x0b1d3a, horizon: 0x2a4a86, zenith: 0x040a1c, fog: 0x14305c });
 const TAU = Math.PI * 2;
 
-/** Height of the sea surface at (x, z) and time t: calm, rolling waves. */
-export function surfaceHeight(x, z, t) {
-  return .12 * Math.sin(.55 * x + t * .9) + .08 * Math.sin(.75 * z - t * 1.1) + .045 * Math.sin((x + z) * 1.25 + t * 1.6);
+export const STORM = Object.freeze({ horizon: 0x26344d, zenith: 0x080c16, fog: 0x1a2436, water: 0x1f3f63 });
+
+/**
+ * Height of the sea surface at (x, z) and time t: calm, rolling waves. `swell`
+ * above 1 (the storm) makes them taller and adds a long, slow roll.
+ */
+export function surfaceHeight(x, z, t, swell = 1) {
+  const chop = .12 * Math.sin(.55 * x + t * .9) + .08 * Math.sin(.75 * z - t * 1.1) + .045 * Math.sin((x + z) * 1.25 + t * 1.6);
+  return chop * swell + (swell > 1 ? .3 * (swell - 1) * Math.sin(.28 * x + .2 * z + t * .8) : 0);
 }
 
-export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }) {
-  const random = seededRandom(15);
+/**
+ * The sea surface at night (scene 3). With `storm` (scene 4) the waves are tall,
+ * the moon and stars hide behind dark clouds, rain falls and tapping the sky makes
+ * a soft lightning flash; tapping the water makes the waves rise higher.
+ */
+export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { storm = false } = {}) {
+  const random = seededRandom(storm ? 4 : 15);
+  const baseSwell = storm ? 2.3 : 1;
+  let swell = baseSwell, surge = 0;
   // Water: one faceted plane whose vertices follow surfaceHeight. Flat shading comes
   // from the material, so no normals are recomputed per frame.
   const waterGeometry = new THREE.PlaneGeometry(90, 90, 60, 60).rotateX(-Math.PI / 2);
-  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: NIGHT.water, emissive: 0x06142a, flatShading: true }));
+  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: storm ? STORM.water : NIGHT.water, emissive: 0x06142a, flatShading: true }));
   water.name = 'Sea surface';
   water.frustumCulled = false;
   scene.add(water);
@@ -29,11 +42,12 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
 
   // Sky dome with a gradient from the glowing horizon to the deep night above.
   const domeGeometry = new THREE.SphereGeometry(80, 24, 12);
-  const low = new THREE.Color(NIGHT.horizon), high = new THREE.Color(NIGHT.zenith), c = new THREE.Color(), colors = [];
+  const low = new THREE.Color(storm ? STORM.horizon : NIGHT.horizon), high = new THREE.Color(storm ? STORM.zenith : NIGHT.zenith), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 45))); colors.push(c.r, c.g, c.b); }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const dome = new THREE.Mesh(domeGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const domeMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
+  const dome = new THREE.Mesh(domeGeometry, domeMaterial);
   dome.name = 'Night sky';
   dome.renderOrder = -1;
   scene.add(dome);
@@ -48,10 +62,12 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   const starMaterial = new THREE.PointsMaterial({ color: 0xfff8e0, size: 2.2, sizeAttenuation: false, fog: false });
   const stars = new THREE.Points(starGeometry, starMaterial);
   stars.name = 'Stars';
+  stars.visible = !storm;
   scene.add(stars);
 
   // The moon with a soft halo; tapping it makes it glow, then the stars twinkle.
   const moon = addGroup(THREE, scene, 'Moon', -20, 22, -38);
+  moon.visible = !storm;
   const moonMaterial = new THREE.MeshBasicMaterial({ color: 0xfff1c9, fog: false });
   moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3, 1), moonMaterial));
   for (const [x, y, s] of [[-.9, .6, .7], [.8, -.4, .5], [.2, 1.2, .35]]) {
@@ -98,15 +114,33 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
     pending.push({ wait: .55, point: skyPoint.clone().add(new THREE.Vector3(3, 1.5, -1)), size: .8 });
   }
 
-  let time = 0;
+  // Storm: dark clouds, rain and soft lightning (no harsh flashes: a short glow).
+  const stormy = storm ? createStormSky({ THREE, scene, kit, random }) : null;
+  let flash = 0, nextFlash = 6, bolt = null;
+  function lightning(hit) {
+    flash = 1;
+    if (hit?.point) skyPoint.copy(hit.point).normalize().multiplyScalar(26);
+    else skyPoint.set((random() - .5) * 20, 0, -18);
+    skyPoint.y = Math.max(11, skyPoint.y);
+    bolt = stormy.strike(skyPoint);
+    sound('thunder');
+  }
+  const waterHit = new THREE.Mesh(new THREE.CircleGeometry(16, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+  waterHit.name = 'waves hit area';
+  if (storm) scene.add(waterHit);
+  const waves = createTapReaction({ duration: 3, variations: 1, apply(t) { surge = pulse(t); }, rest() { surge = 0; } });
+
+  let time = 0, t = 0;
   return {
-    sparkles, splash, bubbles, burst,
-    height: (x, z) => surfaceHeight(x, z, time),
+    sparkles, splash, bubbles, burst, storm,
+    height: (x, z) => surfaceHeight(x, z, t, swell),
     get time() { return time; },
     update(dt) {
       time += dt;
-      const t = reducedMotion() ? time * .4 : time;
-      for (let i = 0; i < positions.count; i++) positions.setY(i, surfaceHeight(positions.getX(i), positions.getZ(i), t));
+      t += reducedMotion() ? dt * .4 : dt;
+      waves.update(dt);
+      swell = baseSwell + surge * (reducedMotion() ? .4 : 1.3);
+      for (let i = 0; i < positions.count; i++) positions.setY(i, surfaceHeight(positions.getX(i), positions.getZ(i), t, swell));
       positions.needsUpdate = true;
       moonReaction.update(dt);
       haloMaterial.opacity = .14 + glow * .3;
@@ -117,12 +151,89 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
         pending[i].wait -= dt;
         if (pending[i].wait <= 0) { burst(pending[i].point, { size: pending[i].size }); pending.splice(i, 1); }
       }
+      if (stormy) {
+        nextFlash -= dt;
+        if (nextFlash <= 0) { nextFlash = 7 + random() * 6; flash = Math.max(flash, .45); }
+        flash = Math.max(0, flash - dt * 2.5);
+        domeMaterial.color.setScalar(1 + flash * 1.6);
+        stormy.update(dt, flash, bolt);
+        if (flash <= 0) bolt = null;
+      }
       fireworks.update(dt); sparkles.update(dt); splash.update(dt); bubbles.update(dt);
     },
-    reset() { time = 0; moonReaction.reset(); pending.length = 0; fireworks.clear(); sparkles.clear(); splash.clear(); bubbles.clear(); },
-    tapTargets: [
+    reset() { time = 0; t = 0; flash = 0; waves.reset(); moonReaction.reset(); pending.length = 0; fireworks.clear(); sparkles.clear(); splash.clear(); bubbles.clear(); },
+    tapTargets: storm ? [
+      { id: 'clouds', object: skyHit, pickObject: skyHit, hitArea: skyHit, onTap: lightning },
+      { id: 'waves', object: waterHit, pickObject: waterHit, hitArea: waterHit, onTap() {
+        waves.trigger(); sound('waves');
+        for (let k = 0; k < 4; k++) splash.emit({ x: (random() - .5) * 10, y: .3, z: (random() - .5) * 10 }, { amount: 8, speed: 2.6, spread: .7 });
+      } },
+    ] : [
       { id: 'moon', object: moon, pickObject: moon, hitArea: moonHit, onTap() { sound(moonReaction.trigger() ? 'stars' : 'moon'); } },
       { id: 'sky', object: skyHit, pickObject: skyHit, hitArea: skyHit, onTap: skyBurst },
     ],
+  };
+}
+
+// Storm clouds (low poly clusters that drift), rain streaks (one instanced mesh)
+// and the lightning bolt shown for a moment where the child tapped.
+function createStormSky({ THREE, scene, kit, random }) {
+  const cloudMaterial = new THREE.MeshLambertMaterial({ color: 0x3d4a63, emissive: 0x0b1020, flatShading: true });
+  const clouds = new THREE.Group();
+  clouds.name = 'Storm clouds';
+  scene.add(clouds);
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU + random() * .4, r = 13 + random() * 12;
+    const cloud = new THREE.Group();
+    cloud.position.set(Math.sin(a) * r, 10 + random() * 4, Math.cos(a) * r);
+    for (let k = 0; k < 5; k++) {
+      const puff = new THREE.Mesh(kit.facet, cloudMaterial);
+      const s = 1.6 + random() * 1.8;
+      puff.scale.set(s * 1.3, s * .7, s);
+      puff.position.set((k - 2) * 1.7 + random(), random() * .8, random() * 1.5);
+      cloud.add(puff);
+    }
+    clouds.add(cloud);
+  }
+  const rainCount = 260;
+  const rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.02, .5, .02), new THREE.MeshBasicMaterial({ color: 0x9fb6d6 }), rainCount);
+  rain.name = 'Rain';
+  rain.frustumCulled = false;
+  scene.add(rain);
+  const drops = Array.from({ length: rainCount }, () => ({ x: (random() - .5) * 36, y: random() * 14, z: (random() - .5) * 36, v: 9 + random() * 4 }));
+  const matrix = new THREE.Matrix4();
+  const boltMaterial = new THREE.MeshBasicMaterial({ color: 0xfff7c2, fog: false });
+  const bolt = new THREE.Group();
+  bolt.name = 'Lightning';
+  bolt.visible = false;
+  scene.add(bolt);
+  const segment = new THREE.BoxGeometry(.14, 1, .14).translate(0, -.5, 0);
+  for (let k = 0; k < 6; k++) bolt.add(new THREE.Mesh(segment, boltMaterial));
+  return {
+    strike(point) {
+      // A zigzag down from the cloud toward the far horizon, never near the children's view.
+      bolt.position.copy(point);
+      let y = 0, x = 0;
+      bolt.children.forEach((piece, k) => {
+        const len = 1.6 + random() * 1.2, lean = (k % 2 ? 1 : -1) * (.35 + random() * .3);
+        piece.position.set(x, y, 0);
+        piece.scale.y = len;
+        piece.rotation.z = lean;
+        x += Math.sin(lean) * len; y -= Math.cos(lean) * len;
+      });
+      bolt.lookAt(0, point.y, 0);
+      return bolt;
+    },
+    update(dt, flash, active) {
+      bolt.visible = Boolean(active) && flash > .3;
+      cloudMaterial.emissive.setRGB(.04 + flash * .5, .06 + flash * .5, .12 + flash * .55);
+      clouds.rotation.y += dt * .01;
+      drops.forEach((d, i) => {
+        d.y -= d.v * dt;
+        if (d.y < 0) { d.y += 14; d.x = (random() - .5) * 36; d.z = (random() - .5) * 36; }
+        rain.setMatrixAt(i, matrix.makeTranslation(d.x, d.y, d.z));
+      });
+      rain.instanceMatrix.needsUpdate = true;
+    },
   };
 }

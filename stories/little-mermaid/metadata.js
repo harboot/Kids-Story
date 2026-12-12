@@ -18,5 +18,10 @@ export const metadata = Object.freeze({
       title: 'The Fifteenth Birthday',
       text: 'On her fifteenth birthday, the Little Mermaid swam up to the surface for the very first time. She saw a big ship full of lanterns, and a young prince laughing on the deck.',
     }),
+    Object.freeze({
+      id: 'storm',
+      title: 'The Storm',
+      text: 'Suddenly a storm came. The waves grew tall and the prince fell into the sea. The Little Mermaid held him tight and swam with him through the night.',
+    }),
   ]),
 });
