@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff` or `&scene=strong`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff`, `&scene=strong` or `&scene=chimney`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -189,6 +189,16 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   scenes 5 and 6, the house only shivers, the pigs duck; then Wolfie is out of breath
   (bent over, hands on knees, tongue out, panting) and the pigs peek out giggling.
   Also the brick pile, sheep, rabbits and ducks.
+
+- Scene 8 "Down the Chimney" (`chimney-scene.js`): the same hill at night, the brick
+  house with its front wall taken away like a doll's house (`cutaway`: the wall, its
+  door and windows drawn only as thin lines) and furnished inside (`interior.js`:
+  plank floor, rug, three little beds, table and stools, shelf, clock, lantern, stove
+  with the soup pot, the soap tub in the fireplace under the chimney, washing on a
+  line, a cat in an armchair). Tap Wolfie on the roof: he slides down the chimney
+  (Wheee!) and lands plop in the foam, the pigs laugh; in the tub a tap makes him
+  blow or sneeze foam, and every third tap he climbs back up. Also the pigs, tub,
+  soup pot, washing, cat, owl and sheep.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.

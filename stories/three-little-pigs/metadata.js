@@ -39,5 +39,10 @@ export const metadata = Object.freeze({
       title: 'The Strong Brick House',
       text: "The two little pigs ran to Penny's brick house, and all three hid inside. Wolfie huffed and he puffed, and he puffed and he huffed, but the brick house did not move at all. Poor Wolfie was all out of breath!",
     }),
+    Object.freeze({
+      id: 'chimney',
+      title: 'Down the Chimney',
+      text: 'Wolfie climbed onto the roof and slid down the chimney, whoosh! Plop, he landed right in a big tub full of soap bubbles! The three little pigs laughed and laughed.',
+    }),
   ]),
 });

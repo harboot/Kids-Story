@@ -48,12 +48,11 @@ objects to see them react.
 - Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
   `createSeaFloor` takes a `seed` and `clear` zones for a new layout). Move code into `core/`
   only when more than one story uses it.
-- Houses you can see inside ("The Three Little Pigs") are built from separate wall
-  and roof panels registered with `stories/three-little-pigs/fading-walls.js`: a
-  panel that faces the camera (and the roof when the camera is high) fades out in
-  about 0.3 s and comes back when the scene turns; a faded panel cannot be tapped.
-  Only the panels fade, never the whole scene. Furniture inside stays below
-  `FURNITURE_MAX_HEIGHT` (1.2) so the walls that remain never hide it.
+- Houses in "The Three Little Pigs" stay solid from outside (no fading walls; the
+  user dropped the camera-facing fade). To show an inside (the brick house in scene
+  8 on), take the front wall away like a doll's house and draw it, its door and its
+  windows only as thin lines (`createBrickHouse` options `finished` and `cutaway`).
+  `fading-walls.js` remains for reference but is not used by the scenes.
 - The Three Little Pigs' characters use the Universal Humanoid body and rig with an
   animal head, gloves and a tail of their own (`characters.js`): a documented exception.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props
