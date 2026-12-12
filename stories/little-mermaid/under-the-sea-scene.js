@@ -3,6 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
 import { createSeaFloor, SEA } from './sea-floor.js';
+import { CREATURE_LAYOUT } from './sea-creatures.js';
 import { createSeaCreatures } from './sea-creatures.js';
 import { createMermaids } from './mermaids.js';
 import { createStorySound, music } from './audio.js';
@@ -42,7 +43,8 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
   });
   const sound = createStorySound(audio);
-  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion });
+  const clam = CREATURE_LAYOUT.clam; // keep rocks, kelp and coral clear of the clam, so it is seen whole up close
+  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion }, { clear: [{ x: Math.sin(clam.a) * clam.r, z: Math.cos(clam.a) * clam.r, r: 1.5 }] });
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sound, reducedMotion };
   const creatures = createSeaCreatures(context);
   const mermaids = createMermaids(context);

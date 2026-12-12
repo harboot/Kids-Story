@@ -103,6 +103,8 @@ export const SOUNDS = Object.freeze({
   railSigh: [tone(64, 57, 1, .03), note(76, .6, .02, .9, { wave: 'sine' })],
   wish: bell([79, 83, 86, 91, 95, 98], .03, { step: .2, duration: .7, wave: 'sine' }),
   hullSplash: [noise(68, 54, .6, .045, 0, 1.2, .02), noise(70, 56, .5, .035, .35, 1.2, .02)],
+  balloons: [tone(67, 79, .3, .03), ...bell([79, 84, 88], .03, { step: .14, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .3])],
+  balloonTwirl: bell([76, 79, 83, 88, 83, 79], .03, { step: .14, duration: .4, wave: 'triangle' }),
   sunrise: [tone(60, 72, 1, .03), ...bell([72, 76, 79, 84, 88], .035, { step: .2, duration: .7, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
   sunRays: bell([84, 88, 91, 96, 100], .03, { step: .1, duration: .6, wave: 'sine' }),
   goodbye: bell([79, 76, 72, 76], .035, { step: .22, duration: .5, wave: 'sine' }),
