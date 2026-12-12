@@ -106,9 +106,10 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 
 The second story (`stories/three-little-pigs/`, plan: nine scenes with upright pigs
 Pip, Pod and Penny, Mother Pig and a friendly wolf, Wolfie). Stage 1 is the
-foundation: the story is listed in Choose Story (placeholder thumbnail), and scene 1
-"Off Into the World" has Mother Pig's farm with the cottage built from fading wall
-panels (`fading-walls.js`, `houses.js`: box and round houses). Open it with
+foundation: the story is listed in Choose Story (placeholder thumbnail), and the
+fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
+for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
+only). Open it with
 `?story=three-little-pigs`.
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
@@ -119,9 +120,11 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
 - Scene 1 "Off Into the World": Mother Pig's farm in the morning. Tap Mother Pig
   (waves her handkerchief, then hugs), Pip (plays his flute, notes float up), Pod
   (throws his straw hat up and catches it), Penny (raises her shovel, then salutes),
-  the hen and chicks (trot round in a line, then flap and hop), the well (bucket up
-  with a splash), the clothesline (clothes flap), apple trees, the cottage and the
-  windmill far away. Vegetable patch, flowers, butterflies, clouds, a far village.
+  the hen and chicks (trot round in a line, then flap and hop), three birds on the
+  cottage roof (hop and chirp, then flutter round), the well (bucket up with a
+  splash), the clothesline (clothes flap), apple trees, the wooden cottage and the
+  windmill far away. Vegetable patch, flowers, butterflies, many clouds, trees and
+  mountains all round.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
