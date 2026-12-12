@@ -17,9 +17,10 @@ export const DUSK = Object.freeze({ sand: 0xd8b48a, wetSand: 0xa88a6a, grass: 0x
  * one, left to right, then right to left) and the balcony (tap: the prince steps
  * out and looks over the sea, then goes back in).
  */
-export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw }) {
+export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw, scale = 1 }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Palace', x, y, z, yaw);
+  root.scale.setScalar(scale);
   const marble = matte(0xf2ece0), shade = matte(0xd9d0c2), roof = matte(0x4f8fa8), gold = matte(0xe8b84a), dark = matte(0x3a3148);
   // Terrace (reaching down into the slope) and the stone steps into the sea.
   mesh(kit.box, shade, 0, -.6, 0, 5.4, 2, 3.8, root);

@@ -54,8 +54,9 @@ fish, crabs, starfish, an octopus and her two older sisters.
   bell with a village and palms behind the beach, an orange tree, a shell, and the
   Little Mermaid hiding behind a rock (tap: she
   peeks out, then slips back under the water).
-- Scene 6 "The Palace by the Sea": the prince's marble palace at dusk (tap: the
-  windows light up one by one), its balcony (tap: the prince steps out and looks
+- Scene 6 "The Palace by the Sea": scene 5's coast (rocks, palms, trees) at dusk,
+  with the prince's great marble palace far inland (tap: the windows light up one
+  by one), its balcony (tap: the prince steps out and looks
   over the sea), a little boat, two swans (wing beats, then a dip), the Little
   Mermaid resting on a rock (tap: she sighs, then dreams) and her sisters (tap:
   one swims over and hugs her).
