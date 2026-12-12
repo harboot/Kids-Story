@@ -22,7 +22,8 @@ function visibleSize(object) {
   const box = new THREE.Box3();
   object.traverse(node => {
     let hidden = false;
-    for (let n = node; n && n !== object.parent; n = n.parent) if (!n.visible) hidden = true;
+    // A figure hidden as a whole (Pip inside his house in scene 5) is measured as it looks when shown.
+    for (let n = node; n && n !== object; n = n.parent) if (!n.visible) hidden = true;
     if (!node.isMesh || node.isInstancedMesh || node.material.visible === false || hidden) return;
     node.geometry.computeBoundingBox();
     box.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld));

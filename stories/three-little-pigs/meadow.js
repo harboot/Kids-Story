@@ -58,14 +58,14 @@ export function createStrawBits(THREE, parent, { count = 60, color = 0xf0d070, s
  * so its walls do not fade. Taps: the roof wobbles and straw floats off; then the
  * whole house sways. Returns the tap target plus `top()` (world point at the roof tip).
  */
-export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, straw }, { x, z, yaw = 0, radius = 2.2, height = 2.2, roofHeight = 3.2, collapsible = false, fall = [1, 0], walls = null }) {
+export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, straw }, { x, z, yaw = 0, radius = 2.2, height = 2.2, roofHeight = 3.2, collapsible = false, fall = [1, 0] }) {
   const { mesh } = kit;
   const root = addGroup(THREE, scene, 'Straw house', x, 0, z, yaw);
   const straws = [0xe8c96a, 0xdcb85a, 0xf0d47a].map(c => lambert(THREE, c)), rope = lambert(THREE, 0xa8743a), wood = lambert(THREE, 0x9a6a3c), dark = lambert(THREE, 0x6e4a2c);
   const roofStraw = [0xd9b04f, 0xe4be5c, 0xcda345].map(c => lambert(THREE, c)), glass = lambert(THREE, 0xbfe6ff), stone = lambert(THREE, 0xa8a49a);
   const body = addGroup(THREE, root, 'Straw house body');
   // The walls: a solid core, then upright bundles all round (leaving the door and windows clear).
-  mesh(new THREE.CylinderGeometry(radius * .97, radius * 1.02, height, 20), straws[0], 0, height / 2, 0, 1, 1, 1, body).userData.ring = true;
+  mesh(new THREE.CylinderGeometry(radius * .97, radius * 1.02, height, 20), straws[0], 0, height / 2, 0, 1, 1, 1, body);
   const bundles = 34, door = .42, windows = [.95, -.95]; // angles round the wall (0 = front, +Z)
   const clear = (a, w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w)));
   const bundle = new THREE.CylinderGeometry(.13, .15, height, 5).translate(0, height / 2, 0);
@@ -75,7 +75,7 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
     mesh(bundle, straws[k % 3], Math.sin(a) * radius, 0, Math.cos(a) * radius, 1, .96 + (k % 3) * .03, 1, body);
   }
   // Rope ties round the bundles and a ragged straw skirt at the foot.
-  for (const y of [.45, 1.25, 1.95]) mesh(new THREE.TorusGeometry(radius + .12, .04, 4, 28).rotateX(Math.PI / 2), rope, 0, y * height / 2.2, 0, 1, 1, 1, body).userData.ring = true;
+  for (const y of [.45, 1.25, 1.95]) mesh(new THREE.TorusGeometry(radius + .12, .04, 4, 28).rotateX(Math.PI / 2), rope, 0, y * height / 2.2, 0, 1, 1, 1, body);
   const skirt = new THREE.ConeGeometry(.09, .3, 3);
   for (let k = 0; k < 40; k++) {
     const a = k / 40 * TAU;
@@ -106,23 +106,7 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
       mesh(kit.round, petals[k % 4], -.24 + k * .12, -.26, .16, .05, .05, .05, win);
     }
   }
-  if (walls) { // a house you can see into (scene 5): the wall in eight panels that fade when they face the camera
-    const sectors = 8, span = TAU / sectors;
-    const groups = Array.from({ length: sectors }, (_, k) => addGroup(THREE, body, `Straw wall ${k}`));
-    const sectorOf = (px, pz) => ((Math.floor((Math.atan2(px, pz) + span / 2) / span) % sectors) + sectors) % sectors;
-    for (const child of [...body.children]) {
-      if (groups.includes(child)) continue;
-      if (child.userData.ring) { body.remove(child); continue; }
-      groups[sectorOf(child.position.x, child.position.z)].attach(child);
-    }
-    groups.forEach((group, k) => {
-      const start = k * span - span / 2;
-      mesh(new THREE.CylinderGeometry(radius * .97, radius * 1.02, height, 4, 1, true, start, span), lambert(THREE, 0xe8c96a, { side: THREE.DoubleSide }), 0, height / 2, 0, 1, 1, 1, group);
-      for (const y of [.45, 1.25, 1.95]) mesh(new THREE.TorusGeometry(radius + .12, .04, 4, 5, span).rotateX(-Math.PI / 2).rotateY(start - Math.PI / 2), rope, 0, y * height / 2.2, 0, 1, 1, 1, group);
-      batchStaticMeshes(THREE, group);
-      walls.addPanel(group, { normal: [Math.sin(k * span), 0, Math.cos(k * span)] });
-    });
-  } else batchStaticMeshes(THREE, body);
+  batchStaticMeshes(THREE, body);
   // The roof: three overlapping thatch tiers, each with a ragged fringe, and a tied top knot.
   const roof = addGroup(THREE, root, 'Straw roof', 0, height, 0);
   const tiers = [[radius + .7, 1.2, 0], [radius * .78, 1.2, .9], [radius * .5, 1, 1.75]];
@@ -138,10 +122,7 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
   mesh(new THREE.TorusGeometry(.2, .05, 4, 10).rotateX(Math.PI / 2), rope, 0, roofHeight - .25, 0, 1, 1, 1, roof);
   mesh(new THREE.ConeGeometry(.18, .7, 5), roofStraw[1], 0, roofHeight + .05, 0, 1, 1, 1, roof);
   batchStaticMeshes(THREE, roof);
-  if (walls) walls.addPanel(roof, { kind: 'roof' });
-  // With see-through walls the tap area sits up on the roof, so whoever is inside can be tapped too.
-  const hit = walls ? createHitBox(THREE, root, { radius: radius * .75, y: height + 1.4, name: 'straw-house hit area' })
-    : createHitBox(THREE, root, { radius: radius * 1.25, y: height, name: 'straw-house hit area' });
+  const hit = createHitBox(THREE, root, { radius: radius * 1.25, y: height, name: 'straw-house hit area' });
   if (collapsible) return collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, reducedMotion }, { radius, height, roofHeight, fall });
   let wobble = 0, sway = 0, wobbleClock = 0, puffed = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
