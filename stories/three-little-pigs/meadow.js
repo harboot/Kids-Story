@@ -1,6 +1,4 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
-import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
@@ -52,42 +50,77 @@ export function createStrawBits(THREE, parent, { count = 60 } = {}) {
 }
 
 /**
- * Pip's round straw house: bundled straw walls with bands, a round door and window,
- * and a shaggy cone roof. Not entered in the story, so its walls do not fade.
- * Taps: the roof wobbles and straw floats off; then the whole house sways.
- * Returns the tap target plus `top` (world point at the roof tip).
+ * Pip's big round straw house: walls of upright straw bundles tied with rope,
+ * a plank door under a straw arch, round windows with shutters and a flower box,
+ * and a three-tier thatched roof with ragged fringes. Not entered in the story,
+ * so its walls do not fade. Taps: the roof wobbles and straw floats off; then the
+ * whole house sways. Returns the tap target plus `top()` (world point at the roof tip).
  */
-export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, straw }, { x, z, yaw = 0, radius = 1.5, height = 1.6, roofHeight = 1.9 }) {
+export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, straw }, { x, z, yaw = 0, radius = 2.2, height = 2.2, roofHeight = 3.2 }) {
   const { mesh } = kit;
   const root = addGroup(THREE, scene, 'Straw house', x, 0, z, yaw);
-  const wall = lambert(THREE, 0xe8c96a), band = lambert(THREE, 0xc89a3a), roofStraw = lambert(THREE, 0xd9b04f), dark = lambert(THREE, 0x6e4a2c), glass = lambert(THREE, 0xbfe6ff);
+  const straws = [0xe8c96a, 0xdcb85a, 0xf0d47a].map(c => lambert(THREE, c)), rope = lambert(THREE, 0xa8743a), wood = lambert(THREE, 0x9a6a3c), dark = lambert(THREE, 0x6e4a2c);
+  const roofStraw = [0xd9b04f, 0xe4be5c, 0xcda345].map(c => lambert(THREE, c)), glass = lambert(THREE, 0xbfe6ff), stone = lambert(THREE, 0xa8a49a);
   const body = addGroup(THREE, root, 'Straw house body');
-  mesh(new THREE.CylinderGeometry(radius, radius * 1.05, height, 14), wall, 0, height / 2, 0, 1, 1, 1, body);
-  for (const y of [.35, .85, 1.35]) mesh(new THREE.TorusGeometry(radius * 1.01, .045, 4, 18).rotateX(Math.PI / 2), band, 0, y * height / 1.6, 0, 1, 1, 1, body);
-  // Little straw tufts sticking out of the walls.
-  const tuft = new THREE.ConeGeometry(.05, .3, 3);
-  for (let k = 0; k < 28; k++) {
-    const a = k / 28 * TAU + (k % 2) * .1, y = .2 + (k * 7 % 13) / 13 * (height - .4);
-    const t = mesh(tuft, wall, Math.sin(a) * radius * 1.02, y, Math.cos(a) * radius * 1.02, 1, 1, 1, body);
-    t.rotation.set(Math.PI / 2 + .3, a, 0);
+  // The walls: a solid core, then upright bundles all round (leaving the door and windows clear).
+  mesh(new THREE.CylinderGeometry(radius * .97, radius * 1.02, height, 20), straws[0], 0, height / 2, 0, 1, 1, 1, body);
+  const bundles = 34, door = .42, windows = [.95, -.95]; // angles round the wall (0 = front, +Z)
+  const clear = (a, w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w)));
+  const bundle = new THREE.CylinderGeometry(.13, .15, height, 5).translate(0, height / 2, 0);
+  for (let k = 0; k < bundles; k++) {
+    const a = k / bundles * TAU;
+    if (clear(a, 0) < door || windows.some(w => clear(a, w) < .34)) continue;
+    mesh(bundle, straws[k % 3], Math.sin(a) * radius, 0, Math.cos(a) * radius, 1, .96 + (k % 3) * .03, 1, body);
   }
-  // A round door and a round window on the front (+Z).
-  const door = mesh(new THREE.CylinderGeometry(.42, .42, .06, 12).rotateX(Math.PI / 2), dark, 0, .5, radius + .01, 1, 1.25, 1, body);
-  door.scale.set(1, 1.3, 1);
-  mesh(new THREE.TorusGeometry(.44, .05, 4, 14), band, 0, .62, radius + .03, 1, 1.25, 1, body);
-  mesh(new THREE.CylinderGeometry(.2, .2, .05, 10).rotateX(Math.PI / 2), glass, radius * .62, 1.05, radius * .79, 1, 1, 1, body).rotation.y = Math.atan2(.62, .79);
+  // Rope ties round the bundles and a ragged straw skirt at the foot.
+  for (const y of [.45, 1.25, 1.95]) mesh(new THREE.TorusGeometry(radius + .12, .04, 4, 28).rotateX(Math.PI / 2), rope, 0, y * height / 2.2, 0, 1, 1, 1, body);
+  const skirt = new THREE.ConeGeometry(.09, .3, 3);
+  for (let k = 0; k < 40; k++) {
+    const a = k / 40 * TAU;
+    if (clear(a, 0) < door) continue;
+    mesh(skirt, straws[k % 3], Math.sin(a) * (radius + .16), .12, Math.cos(a) * (radius + .16), 1, 1, 1, body).rotation.set(.35 * Math.cos(a), 0, -.35 * Math.sin(a));
+  }
+  // The door: planks under a thick straw arch, a stone step and a straw doormat.
+  const front = radius + .08;
+  for (let k = 0; k < 4; k++) mesh(kit.box, k % 2 ? wood : dark, -.33 + k * .22, .62, front, .21, 1.24, .06, body);
+  mesh(new THREE.CylinderGeometry(.44, .44, .06, 12, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), wood, 0, 1.24, front, 1, 1, 1, body);
+  mesh(new THREE.TorusGeometry(.5, .11, 5, 14, Math.PI), straws[2], 0, 1.24, front + .04, 1, 1, 1, body);
+  for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.11, .12, 1.24, 6), straws[2], s * .5, .62, front + .04, 1, 1, 1, body);
+  mesh(kit.round, lambert(THREE, 0xe8b84a), .22, .65, front + .06, .05, .05, .05, body);
+  mesh(kit.box, stone, 0, .06, front + .38, 1.1, .12, .5, body);
+  mesh(kit.box, straws[1], 0, .02, front + .95, .9, .04, .5, body);
+  // Round windows with wooden frames, little shutters and a flower box.
+  const petals = [0xff7aa8, 0xffd23f, 0xffffff, 0xb38cff].map(c => lambert(THREE, c)), leaf = lambert(THREE, 0x4f9a4a);
+  for (const w of windows) {
+    const win = addGroup(THREE, body, 'Straw house window', Math.sin(w) * (radius + .04), 1.3, Math.cos(w) * (radius + .04), w);
+    mesh(new THREE.CylinderGeometry(.3, .3, .05, 12).rotateX(Math.PI / 2), glass, 0, 0, 0, 1, 1, 1, win);
+    mesh(new THREE.TorusGeometry(.32, .06, 4, 14), wood, 0, 0, .03, 1, 1, 1, win);
+    mesh(kit.box, wood, 0, 0, .04, .05, .6, .03, win);
+    mesh(kit.box, wood, 0, 0, .04, .6, .05, .03, win);
+    for (const s of [-1, 1]) mesh(kit.box, lambert(THREE, 0x4f8a5a), s * .5, 0, .02, .2, .62, .04, win).rotation.y = -s * .3;
+    mesh(kit.box, dark, 0, -.42, .12, .7, .14, .2, win);
+    for (let k = 0; k < 5; k++) {
+      mesh(kit.round, leaf, -.24 + k * .12, -.32, .14, .07, .06, .07, win);
+      mesh(kit.round, petals[k % 4], -.24 + k * .12, -.26, .16, .05, .05, .05, win);
+    }
+  }
   batchStaticMeshes(THREE, body);
-  // The roof: a shaggy cone with a ragged fringe, and a little tuft on top.
+  // The roof: three overlapping thatch tiers, each with a ragged fringe, and a tied top knot.
   const roof = addGroup(THREE, root, 'Straw roof', 0, height, 0);
-  mesh(new THREE.ConeGeometry(radius + .45, roofHeight, 14).translate(0, roofHeight / 2, 0), roofStraw, 0, 0, 0, 1, 1, 1, roof);
-  for (let k = 0; k < 22; k++) {
-    const a = k / 22 * TAU;
-    const f = mesh(new THREE.ConeGeometry(.13, .4, 3), roofStraw, Math.sin(a) * (radius + .38), -.08, Math.cos(a) * (radius + .38), 1, 1, 1, roof);
-    f.rotation.set(Math.PI, 0, 0);
-  }
-  mesh(new THREE.ConeGeometry(.12, .5, 4), band, 0, roofHeight + .1, 0, 1, 1, 1, roof);
+  const tiers = [[radius + .7, 1.2, 0], [radius * .78, 1.2, .9], [radius * .5, 1, 1.75]];
+  tiers.forEach(([r, h, y], t) => {
+    mesh(new THREE.ConeGeometry(r, h * 1.6, 18).translate(0, h * .8, 0), roofStraw[t], 0, y - .1, 0, 1, 1, 1, roof);
+    const fringe = Math.round(r * 10);
+    for (let k = 0; k < fringe; k++) {
+      const a = (k + t * .5) / fringe * TAU, l = .3 + (k % 3) * .08;
+      const f = mesh(new THREE.ConeGeometry(.12, l, 3), roofStraw[(k + t) % 3], Math.sin(a) * (r - .05), y - .1 - l * .3, Math.cos(a) * (r - .05), 1, 1, 1, roof);
+      f.rotation.set(Math.PI + .3 * Math.cos(a), 0, -.3 * Math.sin(a));
+    }
+  });
+  mesh(new THREE.TorusGeometry(.2, .05, 4, 10).rotateX(Math.PI / 2), rope, 0, roofHeight - .25, 0, 1, 1, 1, roof);
+  mesh(new THREE.ConeGeometry(.18, .7, 5), roofStraw[1], 0, roofHeight + .05, 0, 1, 1, 1, roof);
   batchStaticMeshes(THREE, roof);
-  const hit = createHitBox(THREE, root, { radius: radius * 1.3, y: height * .9, name: 'straw-house hit area' });
+  const hit = createHitBox(THREE, root, { radius: radius * 1.25, y: height, name: 'straw-house hit area' });
   let wobble = 0, sway = 0, wobbleClock = 0, puffed = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { wobble = variation ? 0 : hold(t, 0, .8); sway = variation ? hold(t, 0, .78) : 0; },
@@ -95,72 +128,226 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const tip = new THREE.Vector3();
   return {
     id: 'straw-house', object: root, hit, root,
-    top: () => roof.localToWorld(tip.set(0, roofHeight, 0)),
+    top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)), // a spot on the front of the roof, for the sparrows
     onTap() {
       const variation = reaction.trigger();
       sound(variation ? 'strawSway' : 'strawRoof');
       puffed = 0;
-      straw?.emit(roof.localToWorld(tip.set(0, roofHeight * .6, 0)), reducedMotion() ? 5 : 14, radius * .8);
+      straw?.emit(roof.localToWorld(tip.set(0, roofHeight * .6, 0)), reducedMotion() ? 5 : 16, radius * .8);
     },
     update(dt) {
       reaction.update(dt);
       wobbleClock += dt * 7;
       const calm = reducedMotion() ? .4 : 1;
-      roof.rotation.z = Math.sin(wobbleClock) * .08 * wobble * calm;
-      roof.rotation.x = Math.cos(wobbleClock * .9) * .06 * wobble * calm;
+      roof.rotation.z = Math.sin(wobbleClock) * .06 * wobble * calm;
+      roof.rotation.x = Math.cos(wobbleClock * .9) * .05 * wobble * calm;
       roof.position.y = height + Math.abs(Math.sin(wobbleClock)) * .08 * wobble * calm;
-      root.rotation.z = Math.sin(wobbleClock * .5) * .035 * sway * calm;
-      if (wobble > .5 && puffed < 2 && straw) { puffed++; straw.emit(roof.localToWorld(tip.set(0, .2, 0)), 4, radius); }
+      root.rotation.z = Math.sin(wobbleClock * .5) * .03 * sway * calm;
+      if (wobble > .5 && puffed < 2 && straw) { puffed++; straw.emit(roof.localToWorld(tip.set(0, .2, 0)), 5, radius); }
     },
     reset() { reaction.reset(); },
   };
 }
 
-/** The farmer: straw hat, overalls and a red neckerchief. Taps: wipes his brow; then waves. */
-export function createFarmer({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
-  const character = createHumanoidCharacter({
-    version: 1, id: 'farmer',
-    body: { preset: 'heavy', height: 1.62, headSize: 1.1 },
-    face: { preset: 'round', expression: 'smile', eyeSize: 1.1 },
-    skin: { color: '#d99a6c' }, hair: { style: 'short', color: '#8a6a4a' },
-    clothing: { top: { style: 'long_sleeve_shirt', color: '#e8e0cc' }, bottom: { style: 'trousers', color: '#4a6fa5' }, footwear: { style: 'boots', color: '#5a4030' } },
+/** A mother duck and three ducklings round a muddy puddle. Taps: they waddle round the puddle in a line, quacking; then they splash and flap. */
+export function createDucks({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, radius = .95 }) {
+  const { mesh } = kit;
+  const root = addGroup(THREE, scene, 'Ducks', x, 0, z);
+  const white = lambert(THREE, 0xfaf6ee), yellow = lambert(THREE, 0xffd84a), orange = lambert(THREE, 0xf29a2e), eye = lambert(THREE, 0x1f1a24);
+  const ducks = [1, .55, .5, .45].map((size, k) => {
+    const group = addGroup(THREE, root, k ? 'Duckling' : 'Mother duck');
+    const holder = addGroup(THREE, group, 'Duck body');
+    holder.scale.setScalar(size);
+    const feathers = k ? yellow : white;
+    mesh(kit.round, feathers, 0, .3, 0, .26, .22, .36, holder);
+    mesh(kit.box, feathers, 0, .38, -.34, .14, .06, .16, holder).rotation.x = -.5;
+    mesh(kit.round, feathers, 0, .62, .26, .15, .16, .15, holder);
+    mesh(kit.box, orange, 0, .58, .45, .14, .05, .14, holder);
+    for (const s of [-1, 1]) mesh(kit.round, eye, s * .1, .66, .36, .025, .03, .025, holder);
+    for (const s of [-1, 1]) mesh(kit.box, orange, s * .1, .05, .04, .1, .1, .14, holder);
+    const wings = [-1, 1].map(s => { const p = addGroup(THREE, holder, 'Duck wing', s * .24, .36, -.02); mesh(kit.round, feathers, s * .03, 0, 0, .05, .14, .26, p); return { p, s }; });
+    return { group, holder, wings, k };
   });
-  const root = addGroup(THREE, scene, 'Farmer', x, 0, z, yaw);
-  root.add(character.root);
-  const turn = createRigRotator(character);
-  const hatMaterial = lambert(THREE, 0xe8c45a), denim = lambert(THREE, 0x4a6fa5);
-  const head = character.joints.get('head');
-  const hat = addGroup(THREE, head, 'Farmer hat', 0, .24, 0);
-  hat.add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .32, .03, 12), hatMaterial));
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(.15, .17, .14, 10), hatMaterial);
-  crown.position.y = .08;
-  hat.add(crown);
-  const bib = new THREE.Mesh(new THREE.BoxGeometry(.26, .22, .03), denim);
-  bib.position.set(0, .02, .13);
-  character.joints.get('chest').add(bib);
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(.08, .025, 4, 10).rotateX(Math.PI / 2), lambert(THREE, 0xd8403a));
-  character.joints.get('neck').add(scarf);
-  const hit = createHitBox(THREE, root, { radius: .7, y: .85, name: 'farmer hit area' });
-  let wipe = 0, wave = 0, waveClock = 0, breathe = x;
-  const reaction = createTapReaction({ duration: 2.4, variations: 2,
-    apply(t, variation) { wipe = variation ? 0 : hold(t, 0, .7, .3); wave = variation ? hold(t, 0, .7, .3) : 0; },
-    rest() { wipe = 0; wave = 0; } });
-  return {
-    id: 'farmer', object: root, hit,
-    onTap() { sound(reaction.trigger() ? 'farmerWave' : 'farmerWipe'); },
+  const hit = createHitBox(THREE, root, { radius: radius + .4, y: .3, name: 'ducks hit area' });
+  let walk = 0, splash = 0, step = x, clock = 0, splashed = false;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) { walk = variation ? 0 : smooth(t); splash = variation ? hold(t, 0, .75) : 0; },
+    rest() { walk = 0; splash = 0; } });
+  const at = new THREE.Vector3();
+  const ducksTarget = {
+    id: 'ducks', object: root, hit,
+    onTap() { splashed = false; sound(reaction.trigger() ? 'duckSplash' : 'quack'); },
     update(dt) {
       reaction.update(dt);
-      breathe += dt * 1.3; waveClock += dt * 6;
       const calm = reducedMotion() ? .4 : 1;
-      character.reset();
-      turn('spine', Math.sin(breathe) * .03 * calm);
-      turn('head', -.05 + .1 * wipe, Math.sin(breathe * .4) * .2 * calm, 0);
-      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.1, 0, sign * .22); turn(`${side}Elbow`, -.3); }
-      turn('rightShoulder', -2 * wipe - 2.3 * wave, 0, .35 * wipe - .35 * wave);
-      turn('rightElbow', -1.9 * wipe - .4 * wave - .35 * wave * Math.sin(waveClock));
-      hat.rotation.z = Math.sin(waveClock * .5) * .05 * wipe;
+      clock += dt * (2 + splash * 8); step += dt * 6;
+      for (const { group, holder, wings, k } of ducks) {
+        // They stand round the puddle; a walk takes the line once round it.
+        const a = k * -.75 + walk * TAU * calm + .3;
+        group.position.set(Math.sin(a) * (radius + .35), 0, Math.cos(a) * (radius + .35));
+        group.rotation.y = a + Math.PI / 2; // facing the way they walk
+        holder.rotation.z = Math.sin(step + k) * .08 * (.2 + .8 * Math.sin(Math.PI * walk)) * calm; // a waddle, bigger while they walk
+        holder.position.y = Math.abs(Math.sin(clock + k)) * .12 * splash;
+        for (const { p, s } of wings) p.rotation.z = s * splash * (.5 + Math.sin(clock) * .4);
+      }
+      if (splash > .5 && !splashed && sparkles) { splashed = true; sparkles.emit(root.localToWorld(at.set(0, .2, 0)), { amount: 12, spread: radius, speed: 1.2, size: .1, life: 1.2, tint: 0xa8d8f0 }); }
     },
     reset() { reaction.reset(); },
+  };
+  ducksTarget.update(0); // stand them round the puddle from the start
+  return ducksTarget;
+}
+
+/** Two rabbits by the path. Taps: they hop in turn; then they sit up and twitch their noses and ears. */
+export function createRabbits({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
+  const { mesh } = kit;
+  const root = addGroup(THREE, scene, 'Rabbits', x, 0, z, yaw);
+  const furs = [0xc8a888, 0xeee6dc], pink = lambert(THREE, 0xf2a8b8), eye = lambert(THREE, 0x1f1a24), tailFur = lambert(THREE, 0xffffff);
+  const rabbits = furs.map((color, k) => {
+    const fur = lambert(THREE, color);
+    const group = addGroup(THREE, root, 'Rabbit', (k - .5) * .9, 0, k * .2);
+    const holder = addGroup(THREE, group, 'Rabbit body');
+    holder.rotation.y = (k - .5) * .6;
+    mesh(kit.round, fur, 0, .28, -.05, .22, .24, .3, holder);
+    const head = addGroup(THREE, holder, 'Rabbit head', 0, .52, .18);
+    mesh(kit.round, fur, 0, 0, 0, .16, .15, .16, head);
+    mesh(kit.round, pink, 0, -.02, .15, .03, .025, .02, head);
+    for (const s of [-1, 1]) mesh(kit.round, eye, s * .08, .04, .12, .025, .03, .025, head);
+    const ears = [-1, 1].map(s => { const p = addGroup(THREE, head, 'Rabbit ear', s * .07, .12, -.02); mesh(kit.round, fur, 0, .2, 0, .05, .2, .03, p); mesh(kit.round, pink, 0, .2, .015, .03, .15, .02, p); return { p, s }; });
+    mesh(kit.round, tailFur, 0, .22, -.36, .08, .08, .08, holder);
+    for (const s of [-1, 1]) mesh(kit.round, fur, s * .14, .08, -.12, .08, .08, .16, holder);
+    return { group, holder, head, ears, k };
+  });
+  const hit = createHitBox(THREE, root, { radius: .8, y: .4, name: 'rabbits hit area' });
+  let hop = 0, sit = 0, clock = z;
+  const reaction = createTapReaction({ duration: 2.4, variations: 2,
+    apply(t, variation) { hop = variation ? 0 : t; sit = variation ? hold(t, 0, .75) : 0; },
+    rest() { hop = 0; sit = 0; } });
+  return {
+    id: 'rabbits', object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'sniff' : 'hop'); },
+    update(dt) {
+      reaction.update(dt);
+      const calm = reducedMotion() ? .4 : 1;
+      clock += dt * 2;
+      for (const { holder, head, ears, k } of rabbits) {
+        const jump = hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (hop - k * .3) / .35))) : 0;
+        holder.position.y = jump * .35 * calm;
+        holder.rotation.x = -jump * .25 - sit * .5;
+        head.rotation.x = sit * .35 + Math.sin(clock * .7 + k) * .05 * calm;
+        ears.forEach(({ p, s }) => { p.rotation.z = s * (.12 + Math.sin(clock * 3 + k + s) * .15 * sit); p.rotation.x = -jump * .4; });
+      }
+    },
+    reset() { reaction.reset(); },
+  };
+}
+
+/** Many little grass tufts (one instanced draw), kept off the given clear spots. */
+export function createGrassTufts({ THREE, scene }, { count = 700, size = 34, seed = 51, keepOut = () => false, colors = [0x8fb455, 0x7fa84a, 0xa9c25e] }) {
+  const random = seededRandom(seed);
+  const blade = new THREE.ConeGeometry(.06, .42, 3).translate(0, .21, 0);
+  const tufts = new THREE.InstancedMesh(blade, lambert(THREE, 0xffffff), count * 3);
+  tufts.name = 'Grass tufts';
+  const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), at = new THREE.Vector3(), scale = new THREE.Vector3(), color = new THREE.Color();
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    const x = (random() - .5) * size, z = (random() - .5) * size;
+    if (keepOut(x, z)) continue;
+    const s = .6 + random() * .8;
+    color.set(colors[i % colors.length]);
+    for (let b = 0; b < 3; b++) {
+      q.setFromEuler(e.set((random() - .5) * .6, random() * TAU, (random() - .5) * .6));
+      tufts.setMatrixAt(n, matrix.compose(at.set(x + (random() - .5) * .12, 0, z + (random() - .5) * .12), q, scale.set(s, s * (.8 + random() * .5), s)));
+      tufts.setColorAt(n++, color);
+    }
+  }
+  tufts.count = n;
+  scene.add(tufts);
+  return tufts;
+}
+
+/** Grey rocks of many sizes (one instanced draw). spots: [{x, z, s}] */
+export function createRocks({ THREE, scene }, { spots, seed = 61 }) {
+  const random = seededRandom(seed);
+  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), spots.length);
+  rocks.name = 'Rocks';
+  const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), at = new THREE.Vector3(), scale = new THREE.Vector3(), color = new THREE.Color();
+  const greys = [0x9aa0a8, 0x8a8f96, 0xb0aca4];
+  spots.forEach(({ x, z, s }, i) => {
+    q.setFromEuler(e.set(random(), random() * TAU, random()));
+    rocks.setMatrixAt(i, matrix.compose(at.set(x, s * .25, z), q, scale.set(s * (1 + random() * .4), s * (.6 + random() * .3), s)));
+    rocks.setColorAt(i, color.set(greys[i % 3]));
+  });
+  scene.add(rocks);
+  return rocks;
+}
+
+/** Muddy puddles: a brown muddy rim and shiny water (scenery, batched). spots: [{x, z, r, yaw}] */
+export function createPuddles({ THREE, scene, kit }, { spots }) {
+  const group = addGroup(THREE, scene, 'Puddles');
+  const mud = lambert(THREE, 0x8a6a48), water = new THREE.MeshPhongMaterial({ color: 0x7fa6b8, shininess: 80, specular: 0xffffff, flatShading: true });
+  const disc = new THREE.CircleGeometry(1, 12).rotateX(-Math.PI / 2);
+  for (const { x, z, r, yaw = 0 } of spots) {
+    kit.mesh(disc, mud, x, .02, z, r * 1.25, 1, r * .95, group).rotation.y = yaw;
+    kit.mesh(disc, water, x, .035, z, r, 1, r * .7, group).rotation.y = yaw;
+    for (let k = 0; k < 5; k++) { const a = k * 1.3 + yaw; kit.mesh(kit.round, mud, x + Math.cos(a) * r * 1.2, .02, z + Math.sin(a) * r * .9, .14, .05, .12, group); }
+  }
+  batchStaticMeshes(THREE, group);
+  return group;
+}
+
+/**
+ * A little stream winding across the back of the meadow, with a muddy bank, a
+ * wooden footbridge and white ripples that drift along it. path(x) gives its centre z.
+ */
+export function createStream({ THREE, scene, kit, reducedMotion = () => false }, { path, width = 1.8, from = -45, to = 45, bridgeX = 3 }) {
+  const group = addGroup(THREE, scene, 'Stream');
+  const strip = (w, y, material, name) => {
+    const steps = 90, positions = [], index = [];
+    for (let i = 0; i <= steps; i++) {
+      const x = from + (to - from) * i / steps, z = path(x);
+      positions.push(x, y, z - w / 2, x, y, z + w / 2);
+      if (i) { const a = i * 2; index.push(a - 2, a, a - 1, a - 1, a, a + 1); }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(index);
+    geometry.computeVertexNormals();
+    const m = new THREE.Mesh(geometry, material);
+    m.name = name;
+    group.add(m);
+    return m;
+  };
+  strip(width + 1, .025, lambert(THREE, 0x8a7a52), 'Stream bank');
+  strip(width, .045, new THREE.MeshPhongMaterial({ color: 0x5fb4dc, shininess: 90, specular: 0xffffff, flatShading: true }), 'Stream water');
+  // A small wooden footbridge.
+  const wood = lambert(THREE, 0xa77a4c), dark = lambert(THREE, 0x6e4a2c);
+  const bridge = addGroup(THREE, group, 'Footbridge', bridgeX, 0, path(bridgeX));
+  for (let k = 0; k < 7; k++) kit.mesh(kit.box, k % 2 ? wood : dark, -.6 + k * .2, .3 + Math.sin(k / 6 * Math.PI) * .15, 0, .18, .06, width + 1.2, bridge);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) kit.mesh(kit.box, dark, t * .7, .45, s * (width / 2 + .5), .08, .9, .08, bridge);
+  for (const t of [-1, 1]) kit.mesh(kit.box, wood, t * .7, .85, 0, .06, .06, width + 1.1, bridge);
+  // Ripples: little white flecks drifting downstream.
+  const count = 70;
+  const ripples = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .01, .05), new THREE.MeshBasicMaterial({ color: 0xeaf8ff }), count);
+  ripples.name = 'Stream ripples';
+  ripples.frustumCulled = false;
+  group.add(ripples);
+  const random = seededRandom(71);
+  const flecks = Array.from({ length: count }, () => ({ x: from + random() * (to - from), side: (random() - .5) * width * .7, speed: .5 + random() * .5 }));
+  const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  return {
+    group,
+    update(dt) {
+      const flow = reducedMotion() ? .3 : 1;
+      flecks.forEach((f, i) => {
+        f.x += dt * f.speed * flow;
+        if (f.x > to) f.x = from;
+        const dz = path(f.x + .1) - path(f.x);
+        q.setFromAxisAngle(up, -Math.atan2(dz, .1));
+        ripples.setMatrixAt(i, matrix.compose(at.set(f.x, .055, path(f.x) + f.side), q, one));
+      });
+      ripples.instanceMatrix.needsUpdate = true;
+    },
   };
 }
 

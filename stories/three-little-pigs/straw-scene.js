@@ -6,46 +6,54 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { metadata } from './metadata.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createAppleTree, createClouds, createCountryside, createFlowersAndButterflies, createHills, createMountains, createSkyDome } from './farm.js';
-import { createCow, createFarmer, createHayBales, createHayCart, createSparrows, createStrawBits, createStrawHouse, createWheatField } from './meadow.js';
+import { createCow, createDucks, createGrassTufts, createHayBales, createHayCart, createPuddles, createRabbits, createRocks, createSparrows, createStrawBits, createStrawHouse, createStream, createWheatField } from './meadow.js';
+import { seededRandom } from '../../core/random.js';
 import { FARM } from './farm-scene.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'straw');
-export const MEADOW = Object.freeze({ grass: 0xc4d36a, dark: 0xa9c25e, road: 0xd8b98a });
+export const MEADOW = Object.freeze({ grass: 0xc4d36a, dark: 0xa9c25e, road: 0xd8b98a, mud: 0xa8906a });
 
-// Where things are in scene 2. The straw house's round door faces +Z; the
-// country road runs left to right in front of it (z about 4.6).
+// Where things are in scene 2. The straw house's door faces +Z; a footpath runs
+// from it to the country road (z about 4.6); a little stream winds along the back.
 export const STRAW_LAYOUT = Object.freeze({
-  house: { x: -1, z: -2.2, radius: 1.5, height: 1.6, roofHeight: 1.9 },
-  pip: { x: 1.2, z: .5, yaw: -.25, scale: 1.4 },
-  farmer: { x: 3.7, z: -1.2, yaw: -.9 },
-  cart: { x: 5.6, z: -3, yaw: .4 },
-  cow: { x: -4.6, z: 2, yaw: .9 },
-  sparrows: { x: 2.4, z: 2.9 },
-  wheat: { x: -6, z: -4.4, width: 5, depth: 3.4, yaw: .3 },
-  bales: [{ x: 6.4, z: 1.4, yaw: .3 }, { x: 7.4, z: .2, yaw: -.4 }, { x: -3.8, z: -5.8, yaw: 1 }, { x: 3.2, z: -6.4, yaw: .2 }],
-  trees: [{ id: 'apple-tree-1', x: 7, z: -6.4, seed: 4 }],
-  flowers: [{ x: 1.8, z: -3.4 }, { x: -2.8, z: 6.6 }, { x: 5.4, z: 6.4 }, { x: -7.2, z: 1.2 }],
+  house: { x: -1.2, z: -3.1, radius: 2.2, height: 2.2, roofHeight: 3.2 },
+  pip: { x: 1.4, z: .9, yaw: -.3, scale: 1.4 },
+  cart: { x: 5.6, z: -3.2, yaw: .4 },
+  cow: { x: -5.2, z: 1.6, yaw: .9 },
+  ducks: { x: 4.2, z: 1.5, radius: .5 },
+  rabbits: { x: -2.9, z: 2.7, yaw: .5 },
+  sparrows: { x: 2.6, z: 3.3 },
+  wheat: { x: -7.2, z: -5.2, width: 5, depth: 3.4, yaw: .3 },
+  bales: [{ x: 6.6, z: .2, yaw: .3 }, { x: 7.6, z: -1, yaw: -.4 }, { x: -4.4, z: -6.6, yaw: 1 }, { x: 3.2, z: -6.6, yaw: .2 }],
+  puddles: [{ x: .9, z: -1.2, r: .45, yaw: .4 }, { x: -4.4, z: -1, r: .6, yaw: -.3 }, { x: 2.6, z: 5.4, r: .55, yaw: .2 }, { x: -3.4, z: 4.4, r: .5, yaw: 1 }, { x: 7.4, z: 4.2, r: .6, yaw: .6 }],
+  trees: [{ id: 'apple-tree-1', x: 7.4, z: -6.6, seed: 4 }],
+  flowers: [{ x: 2, z: -3.6 }, { x: -2.4, z: 6.8 }, { x: 5.6, z: 6.6 }, { x: -7.6, z: 1 }, { x: -4.6, z: -3.4 }],
 });
 const L = STRAW_LAYOUT;
-const ROAD_CLEAR = Array.from({ length: 21 }, (_, k) => ({ x: -30 + k * 3, z: 4.6 + Math.sin((-30 + k * 3) * .2) * .6, r: 2 })); // no trees on the road
+export const roadZ = x => 4.6 + Math.sin(x * .2) * .6;
+export const streamZ = x => -13 + Math.sin(x * .14) * 2.2;
+const pathX = z => L.house.x + Math.sin(z * .6) * .7; // the footpath from the door (z > house front) to the road
+const onPath = (x, z) => z > L.house.z + 2.2 && z < roadZ(x) && Math.abs(x - pathX(z)) < .5;
+const ROAD_CLEAR = Array.from({ length: 21 }, (_, k) => { const x = -30 + k * 3; return { x, z: roadZ(x), r: 2 }; })
+  .concat(Array.from({ length: 21 }, (_, k) => { const x = -30 + k * 3; return { x, z: streamZ(x), r: 2.2 }; })); // no trees on the road or in the stream
 
 /**
  * The 10-second cinematic follows the story text: down the country road to the
- * farmer and his cart of straw, round the new straw house as it stands finished,
- * then a pull back to Pip dancing and playing his flute in front of it.
+ * cart of straw, round the big new straw house, then a pull back to Pip dancing
+ * and playing his flute in front of it.
  */
 export const STRAW_INTRO = Object.freeze({
   duration: 10,
   keys: Object.freeze([
-    { t: 0, look: [6, 1, 5], angle: 1.3, distance: 7, height: 9 },
-    { t: 2.6, look: [L.farmer.x, 1.2, L.farmer.z], angle: .9, distance: 3.6, height: 1.2 },
-    { t: 5.2, look: [L.house.x, 1.8, L.house.z], angle: -.2, distance: 4.6, height: 2.6 },
-    { t: 7.8, look: [L.pip.x, 1.2, L.pip.z], angle: .2, distance: 3.4, height: .9 },
+    { t: 0, look: [6, 1, 5], angle: 1.3, distance: 7, height: 10 },
+    { t: 2.6, look: [L.cart.x, 1.2, L.cart.z], angle: 1, distance: 4.4, height: 2 },
+    { t: 5.2, look: [L.house.x, 2.6, L.house.z], angle: -.2, distance: 7, height: 4.4 },
+    { t: 7.8, look: [L.pip.x, 1.2, L.pip.z], angle: .2, distance: 3.6, height: 1 },
   ]),
 });
 
-// Scene 2: Pip gets straw from a farmer, builds his straw house and plays his flute.
+// Scene 2: Pip gets a cart of straw, builds his straw house and plays his flute.
 export function createStrawScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STRAW_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -56,13 +64,15 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   });
   const sound = createStorySound(audio);
 
-  // A yellow-green meadow with the country road in front, the sky, hills and mountains.
-  const grass = new THREE.Color(MEADOW.grass), dark = new THREE.Color(MEADOW.dark), dirt = new THREE.Color(MEADOW.road);
+  // A yellow-green meadow with the country road in front, the footpath to the door,
+  // a muddy stream bank at the back, the sky, hills and mountains.
+  const grass = new THREE.Color(MEADOW.grass), dark = new THREE.Color(MEADOW.dark), dirt = new THREE.Color(MEADOW.road), mud = new THREE.Color(MEADOW.mud);
   scene.add(createGroundMesh(THREE, {
-    size: [90, 90], segments: [60, 60], name: 'Meadow ground',
+    size: [90, 90], segments: [120, 120], name: 'Meadow ground',
     tint(x, z, color) {
-      const onRoad = Math.abs(z - 4.6 - Math.sin(x * .2) * .6) < .9;
-      return onRoad ? color.copy(dirt) : color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .6) * Math.sin(z * .7));
+      if (Math.abs(z - roadZ(x)) < .9 || onPath(x, z)) return color.copy(dirt);
+      if (Math.abs(z - streamZ(x)) < 1.9) return color.copy(mud).lerp(dark, .4);
+      return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .6) * Math.sin(z * .7));
     },
   }));
   const sparkles = createSparkles(THREE, scene, { count: 32 });
@@ -72,13 +82,25 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   createMountains(ctx, { seed: 37 });
   createCountryside(ctx, { count: 50, seed: 9, keepOut: ROAD_CLEAR });
   createHayBales(ctx, { spots: L.bales });
+  const stream = createStream(ctx, { path: streamZ, bridgeX: -1 });
+  createPuddles(ctx, { spots: [...L.puddles, { x: L.ducks.x, z: L.ducks.z, r: L.ducks.radius, yaw: .2 }] });
+  // Grass tufts and rocks everywhere but the road, the path, the house, the puddles, the wheat and the stream.
+  const busy = [{ ...L.house, r: 2.9 }, { ...L.cart, r: 2.2 }, { x: L.ducks.x, z: L.ducks.z, r: 1.6 }, { x: L.wheat.x, z: L.wheat.z, r: 3 }, ...L.puddles.map(p => ({ ...p, r: p.r * 1.4 })), ...L.bales.map(b => ({ ...b, r: .8 }))];
+  const blocked = (x, z) => Math.abs(z - roadZ(x)) < 1 || onPath(x, z) || Math.abs(z - streamZ(x)) < 1.3 || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  createGrassTufts(ctx, { count: 900, size: 40, keepOut: blocked });
+  const random = seededRandom(17), rocks = [];
+  for (let i = 0; i < 70; i++) { const x = (random() - .5) * 36, z = (random() - .5) * 36; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .3 }); }
+  for (let i = 0; i < 40; i++) { const x = -26 + i * 1.3 + random() * .6, side = i % 2 ? 1 : -1; if (Math.abs(x + 1) > 1.6) rocks.push({ x, z: streamZ(x) + side * (1.05 + random() * .4), s: .18 + random() * .3 }); } // along the banks
+  for (let i = 0; i < 9; i++) { const z = L.house.z + 2.6 + i * .5; if (z < roadZ(pathX(z)) - .8) rocks.push({ x: pathX(z) + (i % 2 ? .62 : -.62), z, s: .1 + random() * .08 }); } // edging the footpath
+  createRocks(ctx, { spots: rocks });
 
   // Pip and his straw house, the farmer with his cart, the cow and the sparrows.
   const straw = createStrawBits(THREE, scene);
   const notes = createMusicNotes(THREE, scene);
   const house = createStrawHouse({ ...ctx, straw }, L.house);
   const pip = createPig({ ...ctx, notes }, 'pip', { ...L.pip, dance: true });
-  const farmer = createFarmer(ctx, L.farmer);
+  const ducks = createDucks(ctx, L.ducks);
+  const rabbits = createRabbits(ctx, L.rabbits);
   const cart = createHayCart({ ...ctx, straw }, L.cart);
   const cow = createCow(ctx, L.cow);
   const sparrows = createSparrows(ctx, { ...L.sparrows, roof: house.top });
@@ -86,7 +108,7 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   const trees = L.trees.map(tree => createAppleTree(ctx, tree));
   const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers, butterflies: 4 });
   const clouds = createClouds(ctx, { count: 16, seed: 29 });
-  const things = [pip, house, farmer, cart, cow, sparrows, wheat, ...trees];
+  const things = [pip, house, cart, cow, ducks, rabbits, sparrows, wheat, ...trees];
 
   return template.complete({
     tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
@@ -94,6 +116,7 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
     update(dt) {
       for (const thing of things) thing.update(dt);
       straw.update(dt);
+      stream.update(dt);
       notes.update(dt);
       flowers.update(dt);
       clouds.update(dt);
