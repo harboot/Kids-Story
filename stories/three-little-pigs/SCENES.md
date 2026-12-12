@@ -1,0 +1,113 @@
+# The Three Little Pigs: scenes
+
+Cerita interaktif 9 adegan berdasarkan dongeng rakyat Inggris "The Three Little Pigs" (domain publik), dengan nada ceria untuk anak. Serigala tidak menakutkan dan tidak ada yang dimakan: rumah jerami dan ranting roboh dengan lembut, dan di akhir cerita serigala ternyata hanya lapar lalu semua makan bersama. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini).
+
+## Tokoh
+
+- **Pip**: babi paling kecil, syal kuning, suling.
+- **Pod**: topi jerami, biola.
+- **Penny**: kakak, celemek hijau, sekop.
+- **Mother Pig** (Ibu Babi): gaun, celemek, kerudung merah, sapu tangan.
+- **Wolfie**: serigala abu-abu kebiruan, telinga besar terkulai, syal tambal merah, ekor lebat. Ia lucu, suka meniup dan bersin.
+
+Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tangan putih, dan ekor (`characters.js`). Desainnya sendiri, bukan tampilan film kartun mana pun.
+
+## Aturan
+
+- Tanpa NPC manusia. Hewan boleh dan disukai, dan scene sebaiknya ramai dan detail.
+- Ukuran ketiga babi sama. Supaya tokoh utama tetap terbesar, pakai properti (misalnya tumpukan bata di bawah kaki), bukan memperbesar babinya.
+- Malam hari tetap cukup terang untuk dilihat.
+- Scene berikutnya memakai ulang lokasi sebelumnya: scene 5 memakai scene 2, scene 6 memakai scene 3, dan scene 7 sampai 9 memakai bukit scene 4.
+- Rumah:
+  - Rumah selalu solid dari luar. Konsep dinding memudar menurut arah kamera tidak dipakai.
+  - Di scene 5 sampai 7 babi ada di dalam rumah. Di scene 5 dan 6 babi baru terlihat saat rumah roboh. Di scene 7 babi mengintip dari jendela rumah bata.
+  - Rumah jerami dan ranting hanya roboh kalau ditiup Wolfie. Klik saat rumah masih berdiri hanya membuatnya goyang. Klik tumpukannya membuat rumah kembali seperti semula.
+  - Untuk melihat interior (scene 8 dan 9), hanya dinding depan yang dihilangkan, seperti rumah boneka. Dinding depan, pintu, dan jendelanya hanya tampil sebagai garis kerangka (`createBrickHouse` dengan `finished` dan `cutaway`).
+- Saat idle, tokoh tidak hanya diam (scene 9: bernyanyi, tertawa, bersulang, bertepuk, makan).
+- Aset cerita ini hanya ada di folder ini, dengan jenis pohon sendiri, dan tidak mengimpor dari `stories/little-mermaid/`.
+- Aturan umum (ukuran minimal 1,4 unit, tokoh utama terbesar, reaksi tenang 1,6 sampai 2,6 detik, cinematic 10 detik, kamera maju 30% saat klik) sama dengan cerita lain (lihat `AGENTS.md`).
+
+## Adegan
+
+**scene1: Off Into the World** (`farm`, `farm-scene.js`, `farm.js`): Ibu Babi menyuruh ketiga anaknya membangun rumah sendiri.
+
+- Lokasi: peternakan Ibu Babi di pagi hari. Pondok kayu dekoratif dengan atap papan dan sirap (burung di bubungan, cerobong), pagar, sumur, jemuran, ayam dan anak ayam, kebun sayur, kincir angin di kejauhan, pohon apel, bunga dan kupu-kupu, banyak awan, pohon, bukit, dan gunung. Tanpa rumah lain atau desa.
+- Klik: Ibu Babi, tokoh utama (melambaikan sapu tangan, lalu memeluk); Pip (meniup suling, nada musik melayang); Pod (melempar topi jerami lalu menangkapnya); Penny (mengangkat sekop, lalu memberi hormat); induk ayam dan anaknya (berbaris berputar, lalu mengepak dan melompat); tiga burung di atap (melompat dan berkicau, lalu terbang memutar); sumur (ember naik dengan percikan); jemuran (kain berkibar); pohon apel; pondok; kincir angin.
+- Teks: "Once upon a time, three little pigs lived with their mother on a sunny farm. One morning she said, 'You are big now. Go and build houses of your own!'"
+- Cinematic: dari langit di atas bukit, menyusuri jalan tanah ke pondok, close-up Ibu Babi, lalu memutari ketiga babi yang berangkat sambil melambai.
+
+**scene2: The Straw House** (`straw`, `straw-scene.js`, `meadow.js`): Pip membangun rumah jerami.
+
+- Lokasi: padang kuning di tepi jalan desa, jalan setapak ke pintu Pip, sungai kecil dengan jembatan di belakang, genangan berlumpur, bal jerami, rumput dan batu, pohon apel, bunga, awan, bukit, dan gunung.
+- Klik: Pip, tokoh utama (menari sambil meniup suling, lalu melambai); rumah jerami bulat yang besar dan detail (atap bergoyang dan jerami beterbangan, lalu rumah bergoyang); gerobak jerami (berguling, lalu menumpahkan muatan); sapi (menguap dan melenguh, lalu mengibas ekor); bebek di genangan (berbaris berputar, lalu memercik); dua kelinci (melompat, lalu duduk mengendus); burung pipit (terbang ke atap, lalu mematuk); ladang gandum (gelombang berjalan).
+- Teks: "The first little pig found a cart full of golden straw by the meadow. He built a straw house in no time at all, while the ducks and rabbits watched, then sat down to play his flute."
+- Cinematic: menyusuri jalan desa ke gerobak jerami, memutari rumah jerami baru, lalu mundur ke Pip yang menari dan meniup suling.
+
+**scene3: The Stick House** (`sticks`, `sticks-scene.js`, `forest.js`): Pod membangun rumah ranting.
+
+- Lokasi: tepi hutan sore hari: matahari rendah keemasan, bayangan panjang, kunang-kunang, hutan oak dan cemara, sungai dengan jembatan, semak, jamur kecil, daun gugur.
+- Klik: Pod, tokoh utama (main biola sambil berputar, lalu melambai); rumah ranting yang sangat detail, dekoratif (atap bergoyang dan berderit, lalu ranting lepas melompat); tumpukan ranting; dua tupai (berlomba naik pohon oak, lalu berceloteh); kelinci; lingkaran jamur (memantul dan menyemburkan spora berkilau); rusa (mendongak, lalu melompat); pohon oak (daun berguguran).
+- Teks: "The second little pig gathered sticks at the edge of the woods. He built a stick house with a round little door, then danced and played his fiddle."
+- Cinematic: melintasi sungai dan naik jalan setapak ke hutan, menyusuri rumah ranting dengan pintu bulatnya, lalu memutari Pod yang menari dan main biola.
+
+**scene4: The Brick House** (`bricks`, `bricks-scene.js`, `bricks.js`): Penny bekerja sampai malam membangun rumah bata.
+
+- Lokasi: bukit di malam hari yang cukup terang (bulan, bintang berkelip, kunang-kunang), obor menyala di sekitar lokasi bangunan, hutan birch dan poplar.
+- Rumah bata besar dan belum jadi (7 x 5,6, 26 lapis bata): dinding bertingkat di bagian yang belum selesai, kusen pintu dan jendela, sebagian rangka atap dengan beberapa genteng, perancah, dan tangga. Cerobongnya besar dan berongga, cukup lebar untuk Wolfie nanti.
+- Klik: Penny, tokoh utama, berdiri di atas tumpukan bata supaya lebih tinggi, sementara ukuran ketiga babi sama (selalu sibuk; saat diklik ia memasang bata, lalu mengangkat sekop dengan bangga); rumah bata (bata teratas melompat, lalu obor berkobar); tumpukan bata (melompat membentuk barisan); Pip dan Pod (tertawa, lalu melambai); burung hantu di tunggul (berhoot dan menoleh, lalu membentangkan sayap); dua domba (mengembik, lalu melompat). Ada juga gerobak dorong, bak adukan, dan gundukan pasir.
+- Teks: "The third little pig bought a pile of bricks and worked late into the night on a strong brick house. Her brothers laughed, 'You work too hard!' But Penny just smiled."
+- Cinematic: turun dari bintang ke lokasi bangunan yang diterangi obor, menyusuri dinding yang setengah jadi dan naik ke cerobong, lalu turun ke Penny yang bekerja sementara saudaranya tertawa.
+
+**scene5: Huff and Puff** (`huff`, `huff-scene.js`): Wolfie meniup rumah jerami sampai roboh.
+
+- Lokasi: padang scene 2 di hari yang sama, berangin: garis angin, jerami dan rumput beterbangan, gandum melengkung.
+- Klik:
+  - Wolfie, tokoh utama: menarik napas dan pipinya menggembung, lalu meniup. Embusan putih besar keluar dari mulutnya, disertai garis angin tebal, debu, daun, dan jerami beterbangan, dan seluruh ladang gandum melengkung. Rumah bergoyang dulu lalu roboh. Variasi lainnya bersin besar.
+  - Rumah jerami: klik saat berdiri hanya membuatnya goyang. Klik tumpukannya membuat rumah kembali seperti semula.
+  - Pip: bersembunyi di dalam dan tidak terlihat. Setelah rumah roboh ia terlihat panik di tumpukan jerami (tangan di kepala, kaget saat diklik).
+  - Juga gerobak, sapi, bebek, kelinci, burung pipit, dan gandum.
+- Teks: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and Pip ran off giggling to his brother's house."
+- Cinematic: dari belakang Wolfie ke pintu rumah jerami, close-up pipinya yang menggembung, melintasi jerami yang beterbangan, lalu kembali ke rumah yang rapuh dan Wolfie.
+
+**scene6: The Sticks Tumble Down** (`puff`, `puff-scene.js`): Wolfie meniup rumah ranting sampai roboh.
+
+- Lokasi: tepi hutan scene 3 di sore yang sama, berangin.
+- Klik: Wolfie, tokoh utama (setiap klik meniup kencang atau bersin besar, dan keduanya merobohkan rumah; embusan putih, ranting, daun gugur, dan debu beterbangan); rumah ranting (aturannya sama dengan scene 5; lentera meredup saat roboh); Pod dan Pip (tersembunyi selama rumah berdiri, lalu keduanya panik di tumpukan ranting); tumpukan ranting; tupai; kelinci; jamur; rusa; pohon oak.
+- Teks: "Pip ran to Pod's stick house, but Wolfie came knocking. 'Little pigs, little pigs, let me come in!' He huffed and he puffed, the stick house tumbled down, and two little pigs squealed in the sticks."
+- Cinematic: turun lewat jalan setapak ke rumah ranting, memutar ke Wolfie di depan pintu, close-up pipinya, lalu kembali ke rumah ranting yang rapuh di angin sore.
+
+**scene7: The Strong Brick House** (`strong`, `strong-scene.js`): rumah bata tidak bisa ditiup roboh.
+
+- Lokasi: bukit scene 4 di siang hari yang mendung dan berangin. Langit abu-abu, awan bergerak, daun dan debu tertiup angin.
+- Rumah bata versi jadi: dinding penuh dengan gevel bata, atap genteng utuh, jendela terbuka dengan daun jendela. Rumahnya solid, tanpa interior.
+- Klik:
+  - Wolfie, tokoh utama: satu klik membuatnya meniup tiga kali dengan efek angin seperti scene 5 dan 6, lalu ia kelelahan (membungkuk, tangan di lutut, lidah terjulur, terengah-engah).
+  - Rumah bata: hanya bergetar sangat sedikit, dengan debu di kaki dinding.
+  - Pip, Pod, Penny: mengintip dari jendela dan sesekali menunduk. Mereka menunduk saat angin bertiup, lalu muncul lagi sambil cekikikan saat Wolfie kelelahan.
+  - Juga tumpukan bata, domba, kelinci, dan bebek.
+- Teks: "The two little pigs ran to Penny's brick house, and all three hid inside. Wolfie huffed and he puffed, and he puffed and he huffed, but the brick house did not move at all. Poor Wolfie was all out of breath!"
+- Cinematic: melintasi bukit berangin ke rumah bata, menyusuri jendela tempat ketiga babi mengintip, close-up pipi Wolfie, lalu lebar ke rumah yang tidak bergeming.
+
+**scene8: Down the Chimney** (`chimney`, `chimney-scene.js`, `interior.js`): Wolfie meluncur lewat cerobong dan jatuh ke bak busa.
+
+- Lokasi: bukit scene 4 di malam hari (bulan, bintang, kunang-kunang). Dinding depan rumah bata dihilangkan dan hanya tampil sebagai garis kerangka. Dua obor berdiri di samping kiri dan kanan rumah supaya tidak menghalangi pandangan ke dalam.
+- Interior: lantai papan, karpet, tiga tempat tidur kecil, meja bundar dan bangku, rak toples, lukisan, jam, lentera gantung, kompor kecil dengan panci sup, perapian dengan bak busa tepat di bawah cerobong, jemuran, dan kucing di kursi berlengan.
+- Klik:
+  - Wolfie di atap, tokoh utama: meluncur lewat cerobong ("Wheee!") lalu jatuh "plop" ke bak busa. Busanya meledak dan ketiga babi tertawa.
+  - Wolfie di bak: meniup atau bersin sampai busa beterbangan. Setiap klik ketiga ia memanjat kembali ke atap.
+  - Juga bak busa (busa mengembang, gelembung), ketiga babi, panci sup (tutup naik, uap), jemuran (berayun), kucing (bangun dan menggeliat, atau ekornya bergoyang sambil mendengkur), burung hantu, dan domba.
+- Teks: "Wolfie climbed onto the roof and slid down the chimney, whoosh! Plop, he landed right in a big tub full of soap bubbles! The three little pigs laughed and laughed."
+- Cinematic: ke Wolfie di atap yang diterangi bulan, close-up puncak cerobong, turun ke bak busa di perapian, lalu ke ketiga babi yang tertawa.
+
+**scene9: Friends for Dinner** (`dinner`, `dinner-scene.js`): Wolfie ternyata hanya lapar dan kesepian, lalu semua makan sup bersama.
+
+- Lokasi: rumah bata yang sama dengan scene 8 di malam hari (dinding depan berupa garis kerangka, obor di samping). Ruang makannya punya meja panjang dengan taplak kotak-kotak, bangku, mangkuk sup, roti, cangkir susu, bunga, dan pai apel. Panci sup ada di perapian di atas api kecil yang berkedip.
+- Klik:
+  - Wolfie, tokoh utama: perutnya berbunyi lalu ia menunduk minta maaf, atau ia makan sup dengan sendok sambil ekornya bergoyang.
+  - Ibu Babi: melambaikan sapu tangan, atau memeluk.
+  - Pip dan Pod: tertawa, atau melambai.
+  - Penny: menyodorkan sendok sayur berisi sup, atau memberi hormat.
+  - Juga panci sup, jemuran, kucing, burung hantu, dan domba.
+- Idle (tanpa klik, waktunya tidak serempak): Pip bernyanyi dengan nada musik melayang, Pod tertawa terbahak, Penny bersulang, Ibu Babi bergoyang sambil bertepuk tangan, dan Wolfie terus menyendok sup sambil mengunyah.
+- Teks: "Then Wolfie's tummy rumbled very loudly. 'I'm sorry,' he said. 'I was only hungry, and I had no friends.' So the three little pigs and Mother Pig shared their warm soup with him, and from that night on, they were the best of friends."
+- Cinematic: close-up perut Wolfie yang berbunyi, naik ke wajahnya yang malu, menyeberang ke Ibu Babi di ujung meja, lalu mundur dan memutari meja tempat semua makan bersama.
