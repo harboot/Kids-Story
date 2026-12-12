@@ -29,6 +29,10 @@ objects to see them react.
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
   starts at once without camera movement.
+- A tap target may also give `cinematic()`: it returns a camera moment (a cinematic
+  plan with `fromPose: true`, see `core/story-intro.js`) or null. The moment starts
+  from the current camera and ends back there, and the reaction starts at once
+  (Pinocchio scene 5: a close-up while his nose grows). Use it sparingly.
 - Size: no tappable character or animal is smaller than 1.4 units in its largest
   dimension (the camera orbits at about 10.5 units). The main character of a scene
   (for example the Little Mermaid) is clearly the largest tappable figure.

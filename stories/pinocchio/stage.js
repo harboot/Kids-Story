@@ -288,3 +288,16 @@ export function createBunting({ THREE, scene, kit }, lines) {
   batchStaticMeshes(THREE, group);
   return group;
 }
+
+/** Striped parasols over the audience benches, against the hot noon sun (decoration, batched). */
+export function createParasols({ THREE, scene, kit }, spots) {
+  const { mesh, matte } = kit;
+  const group = addGroup(THREE, scene, 'Parasols');
+  const pole = matte(0x6a4a2a), colors = [0xf2c23a, 0xf6ecd8, 0x3a9ad8].map(color => new THREE.MeshLambertMaterial({ color, flatShading: true, side: THREE.DoubleSide }));
+  for (const { x, z } of spots) {
+    mesh(new THREE.CylinderGeometry(.04, .04, 2.6, 5), pole, x, 1.3, z - .5, 1, 1, 1, group);
+    for (let k = 0; k < 8; k++) mesh(new THREE.ConeGeometry(1.3, .5, 8, 1, true, k / 8 * TAU, TAU / 8), colors[k % 2 ? 1 : x < 0 ? 0 : 2], x, 2.75, z - .5, 1, 1, 1, group);
+  }
+  batchStaticMeshes(THREE, group);
+  return group;
+}

@@ -56,13 +56,15 @@ export const SOUNDS = Object.freeze({
   cling: bell([91, 96, 98, 103], .025, { step: .1, duration: .35 }),
   // Stella's tree house in the woods (scene 5).
   sorry: [note(67, .4, .03, 0, { wave: 'sine' }), note(64, .4, .03, .45, { wave: 'sine' }), note(62, .6, .03, .9, { wave: 'sine' })],
-  nest: [0, .12, .24, .5, .62].map((t, k) => tone(93 + (k % 2) * 3, 96, .07, .02, t, .005)),
+  yes: [note(76, .15, .035, 0, { wave: 'triangle' }), note(81, .25, .035, .16, { wave: 'triangle' })],
+  leaves: [noise(80, 86, .5, .02, 0, 1, .1)],
   lanterns: bell([76, 79, 83, 88], .025, { step: .25, duration: .4, wave: 'triangle' }),
   squirrel: [0, .1, .2, .3, .4, .5].map(t => noise(90, 86, .05, .02, t, 3, .003)),
   spores: [0, .12, .24, .36].map((t, k) => tone(60 + k * 3, 70 + k * 3, .12, .03, t, .01)),
   fish: [noise(78, 70, .25, .03, 0, 1, .01), noise(74, 64, .3, .03, .7, 1, .01)],
   deer: [tone(84, 88, .12, .02, 0, .01), tone(84, 88, .12, .02, .3, .01)],
   hop: [noise(56, 52, .12, .03, 0, 2, .01), noise(56, 52, .12, .03, .45, 2, .01)],
+  clatter: [0, .12, .22, .3, .36].map((t, k) => tone(72 - k * 3, 66 - k * 3, .08, .04, t, .005)), // a puppet flopping down
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],

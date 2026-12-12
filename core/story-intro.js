@@ -13,7 +13,14 @@
 // joined by a smooth cubic curve, so the camera never stops between shots.
 // Distances and heights scale with the orbit (portrait steps back). Dragging
 // still turns the scene; a tap or drag hurries the cinematic to a quick finish.
+//
+// A tap cinematic (a camera moment played on a tap, see `cinematic` on a tap target
+// in core/story-shell.js) sets `fromPose: true`: it starts from wherever the camera
+// is (keys then begin after t = 0) and ends there again. With `absolute: true` key
+// angles are world angles (0 = looking from +z) rather than relative to the orbit;
+// the camera takes the shorter way round to them.
 const TAU = Math.PI * 2;
+const wrap = a => a - TAU * Math.round(a / TAU);
 
 export const DEFAULT_INTRO = Object.freeze({
   duration: 10,
@@ -27,7 +34,7 @@ const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinit
 export function validateIntro(intro) {
   if (!intro || !Number.isFinite(intro.duration) || intro.duration <= 0 || !Array.isArray(intro.keys) || !intro.keys.length)
     throw new TypeError('A cinematic needs a duration and keys');
-  let last = -Infinity;
+  let last = intro.fromPose ? 0 : -Infinity; // a tap cinematic starts from the current pose at t = 0
   for (const key of intro.keys) {
     if (!Number.isFinite(key.t) || key.t <= last || key.t >= intro.duration || !vector(key.look) ||
         ![key.angle, key.distance, key.height].every(Number.isFinite) || key.distance < 0)
@@ -87,8 +94,10 @@ export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = 
       if (time >= plan.duration) return { position: [...position], target: [...target] };
       const dx = position[0] - target[0], dz = position[2] - target[2];
       const base = Math.atan2(dx, dz);
-      const point = key => ({ t: key.t, v: [key.angle, key.distance * scale, key.height * scale, ...key.look] });
+      const angleOf = key => (plan.absolute ? wrap(key.angle - base) : key.angle);
+      const point = key => ({ t: key.t, v: [angleOf(key), key.distance * scale, key.height * scale, ...key.look] });
       const points = plan.keys.map(point);
+      if (plan.fromPose) points.unshift({ t: 0, v: [0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
       points.push({ t: plan.duration, v: [plan.endAngle ?? 0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
       const [angle, distance, height, lx, ly, lz] = sample(points, time);
       const a = base + angle;

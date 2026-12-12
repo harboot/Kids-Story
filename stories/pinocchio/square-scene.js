@@ -169,7 +169,6 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   sign.root.scale.setScalar(.65);
   const chirp = createChirp({ ...ctx, notes }, { x: .23, y: sign.top * .65, z: 0, perch: false, parent: post });
   const chirpTarget = { ...chirp, object: post, hit: createHitBox(THREE, post, { radius: .8, y: 1, name: 'signpost hit area' }) };
-  const noseTarget = pinocchio.noseTarget();
 
   // The village folk: people and animals, all busy.
   const people = L.people.map(({ kind, ...spot }) => createVillager(ctx, kind, spot));
@@ -178,7 +177,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const ducks = createDuckFamily(ctx, L.ducks);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  const targets = [pinocchio, noseTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
+  const targets = [pinocchio, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
   const things = [pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),

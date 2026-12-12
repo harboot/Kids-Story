@@ -189,6 +189,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       renderPending = false;
       renderObjectPreview();
       camera.getWorldPosition(viewer);
+      if (scene.userData.liveShadows) renderer.shadowMap.needsUpdate = true; // a scene with moving shadow casters
       withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
       return true;
     },

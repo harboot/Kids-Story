@@ -64,7 +64,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const candle = createCandle(ctx, A.candle);
   const notes = createMusicNotes(THREE, scene, { count: 12, color: 0x4a6ab0 });
 
-  const pinocchio = createPinocchio(ctx, { ...A.pinocchio, alive: false });
+  const pinocchio = createPinocchio(ctx, { ...A.pinocchio, alive: false, lively: true }); // once alive, a tap = a lively dance
   const geppetto = createGeppetto({ ...ctx, notes }, { ...A.geppetto, carve: false, night: true });
   const chirp = createChirp({ ...ctx, notes }, A.chirp);
   const stella = createStella({ ...ctx, onSparkle: point => sparkles.emit(point, { amount: 3, spread: .1, speed: .4, size: .07, life: 1.2, tint: 0xfff2a8 }) }, A.stella);
@@ -114,8 +114,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   // Stella's tap: she twirls, sprinkles stardust, and every toy on the shelf and the
   // floor comes alive for a moment.
   const stellaTarget = { ...stella, onTap() { stella.onTap(); stardust.burst(); for (const toy of toys) toy.onTap(); } };
-  const noseTarget = pinocchio.noseTarget();
-  const targets = [stellaTarget, pinocchio, noseTarget, chirp, geppetto, candle, ...set.targets];
+  const targets = [stellaTarget, pinocchio, chirp, geppetto, candle, ...set.targets];
   const things = [magic, stella, pinocchio, chirp, geppetto, candle, stardust, set];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),

@@ -27,7 +27,7 @@ export const metadata = Object.freeze({
     Object.freeze({
       id: 'treehouse',
       title: "Stella's Tree House",
-      text: "Pinocchio played in the woods all afternoon and never went home. When Stella asked if he had been to school, he said yes, and his nose grew into a branch with a bird's nest on it. 'I'm sorry, I told a lie,' he said, and his nose became small again.",
+      text: "Pinocchio played in the woods all afternoon and never went home. When Stella asked if he had been to school, he said yes, and his nose grew longer and longer until leaves sprouted and a bird sat on it. 'I'm sorry, I told a lie,' he said, and his nose became small again.",
     }),
   ]),
 });
