@@ -207,7 +207,9 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   tummy rumbles and he bows his head, sorry; then he eats with his spoon, tail
   wagging), Mother Pig (waves her hanky, then hugs), Pip and Pod (laugh, wave),
   Penny (`ladle`: offers soup, then salutes), the soup pot, the washing, the cat,
-  the owl and the sheep.
+  the owl and the sheep. Between taps everyone keeps busy (`createPig` option `party`): Pip
+  sings with music notes, Pod laughs, Penny raises toasts, Mother Pig sways and
+  claps, and Wolfie eats spoonful after spoonful, tail wagging.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.

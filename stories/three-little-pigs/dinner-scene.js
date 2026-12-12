@@ -72,10 +72,10 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
   const washing = createWashing(ctx, P.washing);
   const cat = createCat(ctx, P.cat);
   const wolfie = createWolf(ctx, { ...P.wolfie, dinner: true });
-  const pip = createPig({ ...ctx, notes }, 'pip', { ...P.pip, laugh: true });
-  const pod = createPig({ ...ctx, notes }, 'pod', { ...P.pod, laugh: true });
-  const penny = createPig({ ...ctx, notes }, 'penny', { ...P.penny, ladle: true });
-  const mother = createPig({ ...ctx, notes }, 'mother', P.mother);
+  const pip = createPig({ ...ctx, notes }, 'pip', { ...P.pip, laugh: true, party: 'sing' });
+  const pod = createPig({ ...ctx, notes }, 'pod', { ...P.pod, laugh: true, party: 'laugh' });
+  const penny = createPig({ ...ctx, notes }, 'penny', { ...P.penny, ladle: true, party: 'toast' });
+  const mother = createPig({ ...ctx, notes }, 'mother', { ...P.mother, party: 'sway' });
   const owl = createOwl(ctx, P.owl);
   const sheep = createSheep(ctx, P.sheep);
   const fireflies = createFireflies(ctx, { count: 40, seed: 9, area: [[-12, 12], [-12, 6]] });
