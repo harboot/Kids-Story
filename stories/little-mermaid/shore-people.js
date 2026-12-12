@@ -1,0 +1,135 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createPrinceCharacter } from './ship.js';
+import { beachHeight } from './beach.js';
+
+// Scene 5's people on the beach: the prince lying on the sand, and the kind girl
+// from the chapel who finds him.
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+
+/**
+ * The prince lying on his back on the sand, head inland (−X), feet toward the sea.
+ * Idle: slow breathing. Taps alternate: he slowly lifts his head and looks round at
+ * the girl, then he lifts a hand.
+ */
+export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z }) {
+  const prince = createPrinceCharacter({ expression: 'neutral' });
+  // Feet at the root; the holder lays the standing rig on its back (face up, head −Z),
+  // the root's yaw turns the head toward −X.
+  const root = addGroup(THREE, scene, 'Prince on the sand', x, beachHeight(x, z) + .14, z, Math.PI / 2);
+  const holder = addGroup(THREE, root, 'Prince lying');
+  holder.rotation.x = -Math.PI / 2;
+  holder.add(prince.root);
+  const turn = createRigRotator(prince);
+  const hit = createHitBox(THREE, root, { radius: .95, y: .25, name: 'prince hit area' });
+  hit.position.z = -.85; // the middle of his body
+  let breath = 0, lift = 0, look = 0, hand = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) {
+      const e = smooth(t / .35) * (1 - smooth((t - .7) / .3)), calm = reducedMotion() ? .5 : 1;
+      lift = (variation ? .4 : 1) * e * calm;
+      look = variation ? 0 : e * calm;
+      hand = variation ? e * calm : 0;
+    },
+    rest() { lift = 0; look = 0; hand = 0; } });
+  return {
+    id: 'prince', root, object: root, hit,
+    onTap() { sound(reaction.trigger() ? 'princeHand' : 'princeWake'); },
+    update(dt) {
+      reaction.update(dt);
+      breath += dt * 1.4; // a phase clock: slow, even breathing
+      prince.reset();
+      const b = Math.sin(breath) * (reducedMotion() ? .4 : 1);
+      turn('chest', -.03 + b * .03);
+      turn('spine', .12 * lift);
+      // Head lifts (chin toward chest) and turns toward the girl on his left.
+      turn('head', .45 * lift, -.7 * look, 0);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, .1, 0, sign * .25);
+        turn(`${side}Elbow`, -.25);
+      }
+      if (hand) { turn('leftShoulder', -1.3 * hand, 0, .2 * hand); turn('leftElbow', -.7 * hand); }
+      turn('leftHip', .05); turn('rightHip', -.12);
+      turn('rightKnee', .25);
+    },
+    reset() { reaction.reset(); breath = 0; },
+  };
+}
+
+/**
+ * The kind girl from the chapel: a cream shirt, sky-blue trousers and an auburn
+ * ponytail. Idle: she stands near the prince's head, looking down at
+ * him with a gentle sway. Taps alternate: she hurries a step closer and kneels to
+ * help him up, then she waves and calls for help.
+ */
+export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, toward = 0 }) {
+  const character = createHumanoidCharacter({
+    version: 1, id: 'kind-girl',
+    body: { preset: 'female', height: 1.65, headSize: 1.12 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.2 },
+    skin: { color: '#d9a07a' },
+    hair: { style: 'ponytail', color: '#8a3b22' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f1e6' }, bottom: { style: 'trousers', color: '#7fb3d9' }, footwear: { style: 'sandals' } },
+  });
+  const root = addGroup(THREE, scene, 'Kind girl', x, beachHeight(x, z), z, yaw);
+  root.add(character.root);
+  const turn = createRigRotator(character);
+  const hit = createHitBox(THREE, root, { radius: .85, y: .85, name: 'girl hit area' });
+  // How far the hips drop when she kneels: measured once from the pose itself.
+  const ankle = new THREE.Vector3();
+  function kneelPose(k) {
+    turn('spine', .35 * k);
+    turn('head', .3 * k);
+    turn('leftHip', -1.35 * k); turn('leftKnee', 1.9 * k);
+    turn('rightHip', -.25 * k); turn('rightKnee', 2.1 * k);
+    turn('leftShoulder', -1 * k, 0, .1 * k); turn('leftElbow', -.5 * k);
+    turn('rightShoulder', -1.1 * k, 0, -.1 * k); turn('rightElbow', -.4 * k);
+  }
+  character.reset(); kneelPose(1); character.root.updateMatrixWorld(true);
+  const footY = Math.min(...['leftAnkle', 'rightAnkle'].map(id => root.worldToLocal(character.joints.get(id).getWorldPosition(ankle)).y));
+  const kneelDrop = Math.max(0, footY - .06);
+  character.reset();
+
+  let kneel = 0, step = 0, waveArm = 0, wave = 0, sway = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .4 : 1;
+      if (variation === 0) {
+        step = smooth(t / .3) * (1 - smooth((t - .78) / .22)) * calm;
+        kneel = smooth((t - .2) / .25) * (1 - smooth((t - .75) / .2));
+        waveArm = 0;
+      } else {
+        step = 0; kneel = 0;
+        waveArm = smooth(t / .2) * (1 - smooth((t - .8) / .2)) * calm;
+      }
+    },
+    rest() { kneel = 0; step = 0; waveArm = 0; } });
+  return {
+    id: 'girl', root, object: root, hit, character,
+    onTap() { sound(reaction.trigger() ? 'girlWave' : 'girl'); },
+    update(dt) {
+      reaction.update(dt);
+      sway += dt * .9; wave += dt * 6;
+      const calm = reducedMotion() ? .4 : 1;
+      // The step: a short hurry toward the prince along `toward`.
+      const sx = x + Math.sin(toward) * .45 * step, sz = z + Math.cos(toward) * .45 * step;
+      root.position.set(sx, beachHeight(sx, sz) - kneelDrop * kneel, sz);
+      character.reset();
+      turn('spine', .12 + Math.sin(sway) * .03 * calm); // looking down at him
+      turn('head', .28 + Math.sin(sway * .7) * .05 * calm, Math.sin(sway * .5) * .12 * calm, 0);
+      turn('leftShoulder', -.15, 0, .12); turn('rightShoulder', -.15, 0, -.12);
+      turn('leftElbow', -.5); turn('rightElbow', -.5);
+      if (step) { const s = Math.sin(wave) * .3 * step * (1 - kneel); turn('leftHip', -s); turn('rightHip', s); } // steps fade into the kneel
+      if (kneel) kneelPose(kneel);
+      if (waveArm) {
+        turn('head', -.35 * waveArm);
+        turn('rightShoulder', -2.2 * waveArm, 0, -.35 * waveArm);
+        turn('rightElbow', -.4 * waveArm - .25 * waveArm * (1 + Math.sin(wave)) * .5);
+      }
+    },
+    reset() { reaction.reset(); },
+  };
+}
