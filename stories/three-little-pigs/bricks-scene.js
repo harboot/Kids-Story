@@ -19,18 +19,18 @@ export const NIGHT = Object.freeze({ sky: 0x23345e, horizon: 0x4a5e94, top: 0x12
 // Where things are in scene 4. The brick house's door faces +Z; Penny works at
 // the low, unfinished front-left wall; her brothers laugh in front.
 export const BRICKS_LAYOUT = Object.freeze({
-  house: { x: -.6, z: -2.8, torches: [{ x: -1.5, z: 2.7 }, { x: 1.5, z: 2.7 }, { x: 3.5, z: .6 }] },
-  penny: { x: -1.9, z: -.25, yaw: 2.6, scale: 1.5 },
+  house: { x: -.4, z: -5.2, torches: [{ x: -1.9, z: 3.9 }, { x: 1.9, z: 3.9 }, { x: 5, z: 1.4 }, { x: -5.4, z: -1.6 }] },
+  penny: { x: -2.9, z: -1.6, yaw: 2.6, scale: 1.5 },
   pip: { x: 1.3, z: 1.9, yaw: -.45 },
   pod: { x: 2.5, z: 2.5, yaw: -.8 },
-  pile: { x: 2.6, z: -.5, yaw: -.3 },
-  props: { barrow: { x: -3.8, z: .9, yaw: .7 }, tub: { x: -.6, z: 1, yaw: .3 }, sand: { x: 3.6, z: 1.8 } },
-  torches: [{ x: -4.6, z: 2.6 }, { x: 4.8, z: -1.6 }],
-  owl: { x: -5.4, z: -2.4, yaw: .8 },
+  pile: { x: 3.4, z: -.9, yaw: -.3 },
+  props: { barrow: { x: -4.6, z: .3, yaw: .7 }, tub: { x: -1.2, z: .3, yaw: .3 }, sand: { x: 4.4, z: 1.6 } },
+  torches: [{ x: -4.8, z: 2.8 }, { x: 5.6, z: -.4 }],
+  owl: { x: -7.2, z: -1.4, yaw: .8 },
   sheep: { x: 5, z: 3.4, yaw: -.7 },
 });
 const L = BRICKS_LAYOUT;
-const onPath = (x, z) => z > L.house.z + 1.9 && Math.abs(x - L.house.x - Math.sin(z * .4) * .5) < .55;
+const onPath = (x, z) => z > L.house.z + 3 && Math.abs(x - L.house.x - Math.sin(z * .4) * .5) < .55;
 
 /**
  * The 10-second cinematic follows the story text: down from the stars to the
@@ -40,9 +40,9 @@ const onPath = (x, z) => z > L.house.z + 1.9 && Math.abs(x - L.house.x - Math.si
 export const BRICKS_INTRO = Object.freeze({
   duration: 10,
   keys: Object.freeze([
-    { t: 0, look: [0, 4, -4], angle: .2, distance: 9, height: 12 },
-    { t: 2.6, look: [L.house.x, 1.4, L.house.z], angle: -.6, distance: 6.5, height: 2.2 },
-    { t: 5.2, look: [L.house.x + 2.4, 4, L.house.z - .8], angle: .6, distance: 5.5, height: 2.6 },
+    { t: 0, look: [0, 5, -5], angle: .2, distance: 11, height: 13 },
+    { t: 2.6, look: [L.house.x, 2, L.house.z], angle: -.5, distance: 9, height: 3 },
+    { t: 5.2, look: [L.house.x + 4, 5.5, L.house.z - 1.3], angle: .7, distance: 7, height: 3 },
     { t: 7.8, look: [0, 1.1, .8], angle: .1, distance: 4.4, height: 1.3 },
   ]),
 });
@@ -65,7 +65,7 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
     size: [90, 90], segments: [100, 100], name: 'Night ground',
     tint(x, z, color) {
       if (onPath(x, z)) return color.copy(dirt);
-      if (Math.hypot(x - L.house.x, (z - L.house.z) * 1.2) < 4) return color.copy(site).lerp(dark, .4); // trodden earth round the site
+      if (Math.hypot((x - L.house.x) * .8, z - L.house.z) < 4.6) return color.copy(site).lerp(dark, .4); // trodden earth round the site
       return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6));
     },
   }));
@@ -78,7 +78,7 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
   createMountains(ctx, { seed: 47, colors: [0x46527a, 0x525e88, 0x404c72], snowColor: 0xdce4f6 });
   const clouds = createClouds(ctx, { count: 10, seed: 37, color: 0x8a9ac8, emissive: 0x2a3458 });
   const woods = createNightWoods(ctx, { count: 70 });
-  const busy = [{ x: L.house.x, z: L.house.z, r: 4 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }];
+  const busy = [{ x: L.house.x, z: L.house.z, r: 5.6 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }];
   const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
   createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: [0x587a4a, 0x4a6a3e, 0x6a8a52] });
   const rocks = [];
@@ -97,7 +97,7 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
   const owl = createOwl(ctx, L.owl);
   const sheep = createSheep(ctx, L.sheep);
   const fireflies = createFireflies(ctx, { count: 60, seed: 9, area: [[-12, 12], [-9, 9]] });
-  createLongShadows(ctx, { sun: NIGHT.moon, opacity: .16, maxLength: 6, spots: [...woods.spots, { x: L.house.x, z: L.house.z, h: 3, w: 4 }] });
+  createLongShadows(ctx, { sun: NIGHT.moon, opacity: .16, maxLength: 6, spots: [...woods.spots, { x: L.house.x, z: L.house.z, h: 3.6, w: 7 }] });
   const things = [penny, pip, pod, house, pile, owl, sheep];
 
   return template.complete({
