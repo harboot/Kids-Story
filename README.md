@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm` or `&scene=straw`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw` or `&scene=sticks`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -137,6 +137,19 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   wheat field (a wave rolls across). No people. Instanced grass tufts and rocks,
   muddy puddles, hay bales, an apple tree, flowers, butterflies, clouds, hills and
   mountains (from scene 1).
+
+- Scene 3 "The Stick House" (`sticks-scene.js`, props in `forest.js`): the edge of
+  the woods in the late afternoon (low golden sun on the horizon, warm sky, long
+  evening shadows, fireflies). Tap Pod (plays his fiddle and turns round, then
+  waves), his very detailed stick house (upright stick walls bound with vines, round
+  door, glowing crossed-stick windows, porch with a lantern, layered stick roof with
+  moss and leaves, twig chimney, bird box, woodpile, little fence; the roof wobbles
+  and creaks, then loose sticks hop; decoration only, no fading walls), the stick
+  pile (sticks hop and stack again), two squirrels on a log (race up the oak, then
+  chatter), the rabbits, the toadstool ring (bounce and puff glittery spores), a deer
+  (looks up, then prances) and the oaks (leaves drift down). No people. Oak and fir
+  woods, a stream with a footbridge, bushes, small mushrooms, fallen leaves, grass
+  tufts and rocks.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.

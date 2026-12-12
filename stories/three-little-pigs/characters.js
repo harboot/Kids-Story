@@ -187,7 +187,7 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   const root = addGroup(THREE, scene, look.name, x, y, z, yaw);
@@ -228,6 +228,20 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     prop.hat.add(band);
     prop.hatRest = prop.hat.position.y;
   }
+  if (fiddle) { // a fiddle under his chin (left hand) and a bow (right hand): he plays and turns round
+    prop.fiddle = addGroup(THREE, character.joints.get('leftWrist'), 'Fiddle', 0, -.08, .06);
+    const varnish = lambert(THREE, 0xa0522d), black = lambert(THREE, 0x2a2224);
+    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 1), varnish);
+    body.scale.set(1, .45, 1.6);
+    prop.fiddle.add(body);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .22), black);
+    neck.position.z = .24;
+    prop.fiddle.add(neck);
+    prop.bow = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .5, 4), lambert(THREE, 0x6e4a2c));
+    prop.bow.rotation.z = Math.PI / 2;
+    prop.bow.position.set(0, -.08, .06);
+    character.joints.get('rightWrist').add(prop.bow);
+  }
   if (look.apron && kind === 'penny') { // Penny's green apron and her shovel
     const apron = new THREE.Mesh(new THREE.BoxGeometry(look.height * .26, look.height * .3, look.height * .02), lambert(THREE, look.apron));
     apron.position.set(0, -look.height * .05, look.height * .12);
@@ -262,15 +276,17 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, fiddling = 0, spin = 0, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
       play = kind === 'pip' && !variation ? hold(t, 0, .8) : 0;
-      toss = kind === 'pod' && !variation ? pulse(t) * calm : 0;
-      catchArms = kind === 'pod' && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
-      tossSpin = kind === 'pod' && !variation ? smooth(t) * TAU : 0; // one whole turn, ending where it began
+      fiddling = fiddle && !variation ? hold(t, 0, .8) : 0;
+      spin = fiddle && !variation ? smooth((t - .1) / .75) * TAU * (reducedMotion() ? 0 : 1) : 0; // one whole turn as he plays
+      toss = kind === 'pod' && !fiddle && !variation ? pulse(t) * calm : 0;
+      catchArms = kind === 'pod' && !fiddle && !variation ? hold(t, .1, .68, .3) : 0; // arms up to catch it
+      tossSpin = kind === 'pod' && !fiddle && !variation ? smooth(t) * TAU : 0; // one whole turn, ending where it began
       raise = kind === 'penny' && !variation ? hold(t, 0, .7, .3) : 0;
       salute = kind === 'penny' && variation ? hold(t, 0, .78) : 0;
       hanky = kind === 'mother' && !variation ? hold(t, 0, .7, .3) : 0;
@@ -278,12 +294,12 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
-    rest() { play = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+    rest() { play = 0; fiddling = 0; spin = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
     id: look.id, root, object: root, hit, character, head,
-    onTap() { sound(sounds[reaction.trigger()]); },
+    onTap() { const variation = reaction.trigger(); sound(fiddle && !variation ? 'fiddle' : sounds[variation]); },
     update(dt) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1;
@@ -312,6 +328,17 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         turn('leftShoulder', -1.2 * play, 0, -.15 * play); turn('leftElbow', -1.7 * play);
         noteWait -= dt;
         if (notes && play > .5 && noteWait <= 0) { noteWait = .32; notes.emit(head.localToWorld(at.set(.2, .1, r * 2))); }
+      }
+      root.rotation.y = yaw + spin;
+      if (prop.fiddle) {
+        prop.fiddle.visible = true;
+        if (fiddling) { // fiddle up under the chin, the bow sawing to and fro
+          turn('leftShoulder', -1.4 * fiddling, 0, .35 * fiddling); turn('leftElbow', -1.7 * fiddling);
+          turn('rightShoulder', -1.1 * fiddling, 0, -.2 * fiddling); turn('rightElbow', (-1.2 - Math.sin(waveClock * .9) * .35) * fiddling);
+          turn('head', 0, 0, .2 * fiddling);
+          noteWait -= dt;
+          if (notes && fiddling > .5 && noteWait <= 0) { noteWait = .3; notes.emit(head.localToWorld(at.set(-.2, .1, r))); }
+        }
       }
       if (wave) { turn('rightShoulder', -2.4 * wave, 0, -.35 * wave); turn('rightElbow', -.4 * wave - .35 * wave * Math.sin(waveClock)); }
       if (prop.hat) { // up it goes, spinning, and back onto his head as he reaches up to catch it

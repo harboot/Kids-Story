@@ -301,7 +301,7 @@ export function createPuddles({ THREE, scene, kit }, { spots }) {
  * A little stream winding across the back of the meadow, with a muddy bank, a
  * wooden footbridge and white ripples that drift along it. path(x) gives its centre z.
  */
-export function createStream({ THREE, scene, kit, reducedMotion = () => false }, { path, width = 1.8, from = -45, to = 45, bridgeX = 3 }) {
+export function createStream({ THREE, scene, kit, reducedMotion = () => false }, { path, width = 1.8, from = -45, to = 45, bridgeX = 3, water = 0x5fb4dc, bank = 0x8a7a52, ripple = 0xeaf8ff }) {
   const group = addGroup(THREE, scene, 'Stream');
   const strip = (w, y, material, name) => {
     const steps = 90, positions = [], index = [];
@@ -319,17 +319,18 @@ export function createStream({ THREE, scene, kit, reducedMotion = () => false },
     group.add(m);
     return m;
   };
-  strip(width + 1, .025, lambert(THREE, 0x8a7a52), 'Stream bank');
-  strip(width, .045, new THREE.MeshPhongMaterial({ color: 0x5fb4dc, shininess: 90, specular: 0xffffff, flatShading: true }), 'Stream water');
+  strip(width + 1, .025, lambert(THREE, bank), 'Stream bank');
+  strip(width, .045, new THREE.MeshPhongMaterial({ color: water, shininess: 90, specular: 0xffffff, flatShading: true }), 'Stream water');
   // A small wooden footbridge.
   const wood = lambert(THREE, 0xa77a4c), dark = lambert(THREE, 0x6e4a2c);
-  const bridge = addGroup(THREE, group, 'Footbridge', bridgeX, 0, path(bridgeX));
+  const bridge = addGroup(THREE, group, 'Footbridge', bridgeX ?? 0, 0, path(bridgeX ?? 0));
+  bridge.visible = bridgeX !== null;
   for (let k = 0; k < 7; k++) kit.mesh(kit.box, k % 2 ? wood : dark, -.6 + k * .2, .3 + Math.sin(k / 6 * Math.PI) * .15, 0, .18, .06, width + 1.2, bridge);
   for (const s of [-1, 1]) for (const t of [-1, 1]) kit.mesh(kit.box, dark, t * .7, .45, s * (width / 2 + .5), .08, .9, .08, bridge);
   for (const t of [-1, 1]) kit.mesh(kit.box, wood, t * .7, .85, 0, .06, .06, width + 1.1, bridge);
   // Ripples: little white flecks drifting downstream.
   const count = 70;
-  const ripples = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .01, .05), new THREE.MeshBasicMaterial({ color: 0xeaf8ff }), count);
+  const ripples = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .01, .05), new THREE.MeshBasicMaterial({ color: ripple }), count);
   ripples.name = 'Stream ripples';
   ripples.frustumCulled = false;
   group.add(ripples);

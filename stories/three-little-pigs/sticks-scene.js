@@ -1,0 +1,155 @@
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryScene } from '../../core/story-scene.js';
+import { addGroup } from '../../core/geometry.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
+import { createGroundMesh } from '../../core/terrain.js';
+import { batchStaticMeshes } from '../../core/static-batch.js';
+import { seededRandom } from '../../core/random.js';
+import { metadata } from './metadata.js';
+import { createMusicNotes, createPig } from './characters.js';
+import { createClouds, createFlowersAndButterflies, createHills, createMountains, createSkyDome } from './farm.js';
+import { createGrassTufts, createRabbits, createRocks, createStream } from './meadow.js';
+import { createDeer, createFireflies, createLongShadows, createMushrooms, createOakTree, createSquirrels, createStickHouse, createStickPile, createSunDisc, createWoods } from './forest.js';
+import { createStorySound, music } from './audio.js';
+
+const SCENE = metadata.scenes.find(scene => scene.id === 'sticks');
+const TAU = Math.PI * 2;
+// Late afternoon at the edge of the woods: warm golden light from a low sun.
+export const EVENING = Object.freeze({ sky: 0xf2a873, horizon: 0xffc080, top: 0x7080c0, fog: 0xeab088, grass: 0x8aa04a, dark: 0x6a8a3a, path: 0xc89a6a, sun: [-14, 5, -6] });
+
+// Where things are in scene 3. The stick house's round door faces +Z; a footpath
+// runs from it past Pod to a little footbridge over the stream in front.
+export const STICKS_LAYOUT = Object.freeze({
+  house: { x: -.8, z: -2.8, yaw: .08, width: 3.8, depth: 3, height: 2.1 },
+  pod: { x: 1.6, z: 1.3, yaw: -.35, scale: 1.55 },
+  pile: { x: 3.6, z: -.8, yaw: .5 },
+  squirrels: { x: 4.4, z: 2.8, yaw: -.4 },
+  rabbits: { x: -3.8, z: 2.2, yaw: .6 },
+  mushrooms: { x: 1.6, z: 4.6 },
+  deer: { x: -6.2, z: -1.4, yaw: .9 },
+  oaks: [{ id: 'oak-tree-1', x: 6.2, z: 3.6, seed: 3, size: 1 }, { id: 'oak-tree-2', x: -5.8, z: -5.4, seed: 8, size: 1.15 }, { id: 'oak-tree-3', x: 5.4, z: -5.6, seed: 12, size: .95 }],
+  bushes: [{ x: -4.4, z: 1.4 }, { x: -2.4, z: 5.6 }, { x: 3.6, z: 5.8 }, { x: -6.6, z: 2.6 }, { x: 7.2, z: -1.6 }],
+  flowers: [{ x: -2.6, z: .6 }, { x: 3.2, z: 1.4 }, { x: -5.2, z: 4.4 }],
+});
+const L = STICKS_LAYOUT;
+export const streamZ = x => 7.6 + Math.sin(x * .15) * 1.4;
+const pathX = z => L.house.x + Math.sin(z * .45) * .8;
+const onPath = (x, z) => z > L.house.z + 1.6 && z < streamZ(x) && Math.abs(x - pathX(z)) < .5;
+
+/**
+ * The 10-second cinematic follows the story text: over the stream and up the
+ * footpath to the woods, along the new stick house with its round little door,
+ * then round Pod as he dances and plays his fiddle.
+ */
+export const STICKS_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [0, 1, 7], angle: .3, distance: 8, height: 11 },
+    { t: 2.6, look: [L.house.x, 1.4, 0], angle: -.4, distance: 5, height: 1.8 },
+    { t: 5.2, look: [L.house.x, 2, L.house.z], angle: .5, distance: 6.5, height: 3.4 },
+    { t: 7.8, look: [L.pod.x, 1.2, L.pod.z], angle: -1.2, distance: 3.6, height: 1 },
+  ]),
+});
+
+// Scene 3: Pod gathers sticks, builds his stick house and plays his fiddle, in the evening sun.
+export function createSticksScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STICKS_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: EVENING.sky, fog: [28, 100], fogColor: EVENING.fog,
+    hemisphere: [0xffd0a0, 0x5a4a3a, 1.25],
+    sun: { color: 0xffa860, intensity: 2.7, position: EVENING.sun },
+  });
+  const sound = createStorySound(audio);
+  const random = seededRandom(23);
+
+  // Ground: grass going gold in the low light, the footpath, a muddy stream bank.
+  const grass = new THREE.Color(EVENING.grass), dark = new THREE.Color(EVENING.dark), dirt = new THREE.Color(EVENING.path), mud = new THREE.Color(0x8a7050);
+  scene.add(createGroundMesh(THREE, {
+    size: [90, 90], segments: [120, 120], name: 'Woods ground',
+    tint(x, z, color) {
+      if (onPath(x, z)) return color.copy(dirt);
+      if (Math.abs(z - streamZ(x)) < 1.9) return color.copy(mud).lerp(dark, .4);
+      return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .5) * Math.sin(z * .6) + (z < -6 ? .2 : 0));
+    },
+  }));
+  const sparkles = createSparkles(THREE, scene, { count: 48 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  createSkyDome(ctx, { horizon: EVENING.horizon, sky: EVENING.top, name: 'Evening sky' });
+  createSunDisc(ctx, { direction: EVENING.sun });
+  createHills(ctx, { seed: 12, colors: [0x7a9a4a, 0x6a8a44, 0x8aa458] });
+  createMountains(ctx, { seed: 43, colors: [0x8a7a9a, 0x9a88a8, 0x7a6a8a], snowColor: 0xffe0c8 });
+  const clouds = createClouds(ctx, { count: 14, seed: 33, color: 0xffd8b8, emissive: 0x8a4a4a });
+  const stream = createStream(ctx, { path: streamZ, bridgeX: pathX(7.6), water: 0x6fa4c8, bank: 0x7a6a48, ripple: 0xffe8c8 });
+  const busy = [{ x: L.house.x, z: L.house.z, r: 3.4 }, { ...L.pile, r: 1.3 }, { ...L.squirrels, r: 1.3 }, { ...L.mushrooms, r: 1.1 }, ...L.oaks.map(o => ({ ...o, r: 1 })), ...L.bushes.map(b => ({ ...b, r: 1 }))];
+  const blocked = (x, z) => onPath(x, z) || Math.abs(z - streamZ(x)) < 1.4 || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  const woods = createWoods(ctx, { count: 80, keepOut: (x, z) => Math.abs(z - streamZ(x)) < 2.4 });
+  createGrassTufts(ctx, { count: 900, size: 40, seed: 57, keepOut: blocked, colors: [0x7a9a40, 0x6a8a3a, 0x9aa850] });
+  const rocks = [];
+  for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .3 }); }
+  for (let i = 0; i < 40; i++) { const x = -26 + i * 1.3 + random() * .6, side = i % 2 ? 1 : -1; if (Math.abs(x - pathX(7.6)) > 1.6) rocks.push({ x, z: streamZ(x) + side * (1.05 + random() * .4), s: .18 + random() * .3 }); }
+  createRocks(ctx, { spots: rocks, seed: 67 });
+  // Bushes, little mushrooms and fallen leaves dotted about (scenery).
+  const decor = addGroup(THREE, scene, 'Woods decor');
+  const bushGreens = [0x4f7a34, 0x5f8a3a].map(kit.matte), capReds = [0xd8403a, 0xe8763a].map(kit.matte), stem = kit.matte(0xf4ecd8);
+  for (const [k, b] of L.bushes.entries()) for (let j = 0; j < 3; j++) kit.mesh(kit.facet, bushGreens[(k + j) % 2], b.x + (j - 1) * .45, .4, b.z + (j % 2) * .2, .6, .5, .55, decor);
+  for (let i = 0; i < 40; i++) {
+    const x = (random() - .5) * 26, z = (random() - .5) * 26;
+    if (blocked(x, z) || Math.hypot(x - L.pod.x, z - L.pod.z) < 1) continue;
+    const s = .5 + random() * .6;
+    kit.mesh(new THREE.CylinderGeometry(.04, .05, .2, 5).translate(0, .1, 0), stem, x, 0, z, s, s, s, decor);
+    kit.mesh(new THREE.ConeGeometry(.14, .1, 7).translate(0, .23, 0), capReds[i % 2], x, 0, z, s, s, s, decor);
+  }
+  batchStaticMeshes(THREE, decor);
+  const leafCount = 260, leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(.16, .11).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, side: THREE.DoubleSide }), leafCount);
+  leaves.name = 'Fallen leaves';
+  const tones = [0xd8762e, 0xe0a83a, 0xb8502a, 0xc8863a], color = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  let leafN = 0;
+  for (let i = 0; i < leafCount * 2 && leafN < leafCount; i++) {
+    const a = random() * TAU, r = 1 + random() * 16, x = Math.sin(a) * r, z = Math.cos(a) * r - 2;
+    if (Math.abs(z - streamZ(x)) < 1.2) continue;
+    leaves.setMatrixAt(leafN, m.compose(at.set(x, .04 + random() * .02, z), q.setFromEuler(e.set(random() * .2, random() * TAU, 0)), one));
+    leaves.setColorAt(leafN++, color.set(tones[i % 4]));
+  }
+  leaves.count = leafN;
+  scene.add(leaves);
+
+  // Pod and his stick house, the stick pile and the woodland animals.
+  const notes = createMusicNotes(THREE, scene);
+  const house = createStickHouse(ctx, L.house);
+  const lanternLight = new THREE.PointLight(0xffb060, 2, 5, 1.5);
+  lanternLight.position.copy(house.lantern);
+  scene.add(lanternLight);
+  const pod = createPig({ ...ctx, notes }, 'pod', { ...L.pod, fiddle: true });
+  const pile = createStickPile(ctx, L.pile);
+  const oaks = L.oaks.map(oak => createOakTree(ctx, oak));
+  const squirrels = createSquirrels(ctx, { ...L.squirrels, trunk: L.oaks[0] });
+  const rabbits = createRabbits(ctx, L.rabbits);
+  const mushrooms = createMushrooms(ctx, L.mushrooms);
+  const deer = createDeer(ctx, L.deer);
+  const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers, butterflies: 3 });
+  const fireflies = createFireflies(ctx, { count: 46 });
+  // Long evening shadows stretching away from the sun.
+  createLongShadows(ctx, { sun: EVENING.sun, spots: [
+    ...woods.spots, { x: L.house.x, z: L.house.z, h: 3.6, w: 3.4 }, ...L.oaks.map(o => ({ x: o.x, z: o.z, h: 4.5 * o.size, w: 2.4 * o.size })),
+    { x: L.pod.x, z: L.pod.z, h: 1.9, w: .7 }, { x: L.deer.x, z: L.deer.z, h: 1.4, w: .6 }, { ...L.pile, h: .5, w: 1.4 }, { ...L.squirrels, h: .6, w: 1.6 },
+    { ...L.mushrooms, h: .6, w: 1.4 }, { ...L.rabbits, h: .6, w: 1.2 }, ...L.bushes.map(b => ({ ...b, h: .8, w: 1.4 })),
+  ] });
+  const things = [pod, house, pile, squirrels, rabbits, mushrooms, deer, ...oaks];
+
+  return template.complete({
+    tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    music,
+    update(dt) {
+      for (const thing of things) thing.update(dt);
+      notes.update(dt);
+      stream.update(dt);
+      flowers.update(dt);
+      clouds.update(dt);
+      fireflies.update(dt);
+      sparkles.update(dt);
+    },
+    reset() { notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); },
+  });
+}

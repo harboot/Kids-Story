@@ -242,11 +242,11 @@ export function createWindmill({ THREE, scene, kit, sound = () => {}, reducedMot
 }
 
 /** Mountains far away all round, some with snowy tops (scenery, batched). */
-export function createMountains({ THREE, scene, kit }, { count = 11, seed = 31 } = {}) {
+export function createMountains({ THREE, scene, kit }, { count = 11, seed = 31, colors = [0x7f95a8, 0x8aa0b0, 0x6f8598], snowColor = 0xf6f8fb } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
   const group = addGroup(THREE, scene, 'Mountains');
-  const rock = [0x7f95a8, 0x8aa0b0, 0x6f8598].map(matte), snow = matte(0xf6f8fb), peak = new THREE.ConeGeometry(1, 1, 6).translate(0, .5, 0);
+  const rock = colors.map(matte), snow = matte(snowColor), peak = new THREE.ConeGeometry(1, 1, 6).translate(0, .5, 0);
   for (let i = 0; i < count; i++) {
     const a = i / count * TAU + random() * .35, r = 52 + random() * 10, h = 12 + random() * 12, w = 10 + random() * 8;
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
@@ -421,9 +421,9 @@ export function createFlowersAndButterflies({ THREE, scene, kit, reducedMotion =
 }
 
 /** Fluffy clouds drifting slowly round the sky (scenery). */
-export function createClouds({ THREE, scene, kit }, { count = 8, seed = 23 } = {}) {
+export function createClouds({ THREE, scene, kit }, { count = 8, seed = 23, color = 0xffffff, emissive = 0x6a7a8a } = {}) {
   const random = seededRandom(seed);
-  const material = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x6a7a8a, flatShading: true });
+  const material = new THREE.MeshLambertMaterial({ color, emissive, flatShading: true });
   const group = addGroup(THREE, scene, 'Clouds');
   for (let i = 0; i < count; i++) {
     const a = i / count * TAU + random() * .4, r = 20 + random() * 10, cloud = addGroup(THREE, group, 'Cloud', Math.sin(a) * r, 11 + random() * 4, Math.cos(a) * r);

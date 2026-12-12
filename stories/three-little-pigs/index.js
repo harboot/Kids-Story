@@ -1,10 +1,12 @@
 import { metadata } from './metadata.js';
 import { createFarmScene } from './farm-scene.js';
 import { createStrawScene } from './straw-scene.js';
+import { createSticksScene } from './sticks-scene.js';
 
 const builders = {
   farm: createFarmScene,
   straw: createStrawScene,
+  sticks: createSticksScene,
 };
 
 export default {
