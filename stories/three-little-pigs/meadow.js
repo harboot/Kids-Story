@@ -24,12 +24,13 @@ export function createStrawBits(THREE, parent, { count = 60, color = 0xf0d070, s
   let cursor = 0, windX = 0, windZ = 0;
   return {
     setWind(x, z) { windX = x; windZ = z; }, // a steady push (units per second per second)
-    emit({ x, y, z }, amount = 12, spread = .6, up = 1.2) {
+    emit({ x, y, z }, amount = 12, spread = .6, up = 1.2, push = null) {
       for (let n = 0; n < amount; n++) {
         const b = pool[cursor];
         const a = Math.random() * TAU, s = Math.random() * spread;
         Object.assign(b, { alive: true, age: 0, life: 1.8 + Math.random(), x: x + Math.cos(a) * s, y, z: z + Math.sin(a) * s,
           vx: Math.cos(a) * (.4 + Math.random() * .6), vy: up * (.6 + Math.random() * .6), vz: Math.sin(a) * (.4 + Math.random() * .6), spin: Math.random() * 6 });
+        if (push) { b.vx += push[0] * (.7 + Math.random() * .6); b.vz += push[1] * (.7 + Math.random() * .6); }
         cursor = (cursor + 1) % count;
       }
     },
@@ -154,9 +155,10 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
 
 /**
  * Scene 5's straw house, which the wind can blow down: the roof lifts, drifts off
- * downwind (+X) and lands gently on the grass while the walls sink into a soft heap
- * of straw. A tap on the standing house (or `blowDown()`, from Wolfie's huff) blows
- * it down; a tap on the heap swirls the straw back up into the house again.
+ * downwind and lands gently on the grass while the walls sink into a soft heap of
+ * straw. Only `blowDown()` (Wolfie's huff) blows it down: the house strains and
+ * rocks in the wind first. A tap on the standing house only makes it wobble, to show
+ * how flimsy it is; a tap on the heap swirls the straw back up into the house.
  */
 function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, reducedMotion }, { radius, height, roofHeight, fall }) {
   const fl = Math.hypot(fall[0], fall[1]), fx = fall[0] / fl, fz = fall[1] / fl; // which way it blows (local)
@@ -167,6 +169,12 @@ function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, red
   for (let k = 0; k < 14; k++) { const a = k * 2.4; const t = kit.mesh(new THREE.ConeGeometry(.06, .6, 3), hay[k % 3], Math.sin(a) * radius * .6, .5, Math.cos(a) * radius * .5, 1, 1, 1, heap); t.rotation.set(Math.cos(a) * .9, 0, Math.sin(a) * .9); }
   batchStaticMeshes(THREE, heap);
   let level = 0, from = 0, to = 0, puffClock = 0;
+  // Wobble: a tap on the standing house, or the wind straining it before it falls.
+  let shake = 0, shakePhase = 0, strain = -1;
+  const base = root.rotation.clone();
+  const wobble = createTapReaction({ duration: 2.2, variations: 1,
+    apply(t) { shake = smooth(t / .12) * (1 - smooth((t - .2) / .8)) * .07; },
+    rest() { shake = 0; } });
   const reaction = createTapReaction({ duration: 2.6, variations: 1,
     apply(t) { level = from + (to - from) * t; },
     rest() { level = to; } });
@@ -181,6 +189,11 @@ function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, red
     body.rotation.set(.12 * bf * fz, 0, -.12 * bf * fx);
     heap.visible = hf > .01;
     heap.scale.set(Math.max(hf, .01), Math.max(hf, .01), Math.max(hf, .01));
+    // Rocking about the base: a gentle phase clock, its size eased in and out.
+    const lean = strain >= 0 ? smooth(strain / .9) * .12 + .04 * smooth(strain / .9) : 0;
+    const w = (shake * Math.sin(shakePhase) + lean * (.6 + .4 * Math.sin(shakePhase * 1.3))) * calm * (1 - rf);
+    root.rotation.set(base.x + w * fz, base.y, base.z - w * fx);
+    roof.position.y += Math.abs(w) * 1.2;
   };
   draw();
   const tip = new THREE.Vector3();
@@ -188,20 +201,84 @@ function collapsibleHouse({ THREE, kit, root, body, roof, hit, straw, sound, red
     id: 'straw-house', object: root, hit, root,
     get down() { return to === 1; },
     top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)),
-    blowDown() { if (to === 0 && !reaction.active) { start(1); sound('strawFall'); } },
+    get level() { return level; }, // 0 standing, 1 blown down
+    get straining() { return strain >= 0; },
+    blowDown() { if (to === 0 && !reaction.active && strain < 0) { strain = 0; wobble.reset(); shake = 0; } },
     onTap() {
-      if (reaction.active) return;
-      start(to ? 0 : 1);
-      sound(to ? 'strawFall' : 'strawRebuild');
+      if (reaction.active || strain >= 0) return;
+      if (to) { start(0); sound('strawRebuild'); return; }
+      if (!wobble.active) { wobble.trigger(); sound('strawWobble'); }
     },
     update(dt) {
       const before = level;
       reaction.update(dt);
+      wobble.update(dt);
+      shakePhase += dt * (strain >= 0 ? 11 : 8);
+      if (strain >= 0) {
+        strain += dt;
+        if (strain >= .9) { strain = -1; start(1); sound('strawFall'); }
+      }
+      if (straw && (shake > .03 || strain >= 0) && puffClock <= 0) { puffClock = .2; straw.emit(root.localToWorld(at.set((Math.random() - .5) * radius, height + .3, (Math.random() - .5) * radius)), 2, radius * .5, .6); }
       draw();
       puffClock -= dt;
       if (straw && level !== before && puffClock <= 0) { puffClock = .12; straw.emit(root.localToWorld(at.set((Math.random() - .5) * radius + fx * .5, height * .6, (Math.random() - .5) * radius + fz * .5)), reducedMotion() ? 2 : 5, radius * .6, 1.6); }
     },
-    reset() { reaction.reset(); level = from = to = 0; draw(); },
+    reset() { reaction.reset(); wobble.reset(); shake = 0; strain = -1; level = from = to = 0; draw(); },
+  };
+}
+
+/**
+ * Wolfie's huff, seen: soft white puffs that rush from his mouth toward the house,
+ * swelling as they go, with a swirl of thin streaks round them (two instanced draws).
+ */
+export function createHuffBlast({ THREE, scene, reducedMotion = () => false }, { count = 18, streaks = 24 } = {}) {
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, depthWrite: false });
+  const puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), material, count);
+  const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, depthWrite: false });
+  const lines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .03, .03), lineMaterial, streaks);
+  puffs.name = 'Huff puffs'; lines.name = 'Huff streaks';
+  for (const mesh of [puffs, lines]) { mesh.frustumCulled = false; scene.add(mesh); }
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0), m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), scale = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const random = seededRandom(57);
+  const slots = Array.from({ length: count }, (_, k) => ({ delay: k / count * .9, side: (random() - .5) * 2, up: (random() - .5) * 2, size: .7 + random() * .6 }));
+  const swirl = Array.from({ length: streaks }, (_, k) => ({ delay: random() * .9, angle: random() * TAU, r: .3 + random() * .9, speed: 1 + random() * .5 }));
+  const from = new THREE.Vector3(), dir = new THREE.Vector3(), side = new THREE.Vector3(), upAxis = new THREE.Vector3(0, 1, 0);
+  let clock = -1, length = 5;
+  const hide = () => { for (let i = 0; i < count; i++) puffs.setMatrixAt(i, hidden); for (let i = 0; i < streaks; i++) lines.setMatrixAt(i, hidden); puffs.instanceMatrix.needsUpdate = lines.instanceMatrix.needsUpdate = true; };
+  hide();
+  return {
+    get active() { return clock >= 0; },
+    /** Starts a blast from `origin` along the ground direction [dx, dz] for `distance` units. */
+    start(origin, [dx, dz], distance = 5) {
+      from.copy(origin); dir.set(dx, 0, dz).normalize(); side.crossVectors(upAxis, dir); length = distance + 1.5; clock = 0;
+      q.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+    },
+    update(dt) {
+      if (clock < 0) return;
+      clock += dt * (reducedMotion() ? .6 : 1);
+      if (clock > 2.4) { clock = -1; hide(); return; }
+      material.opacity = .45 * (1 - smooth((clock - 1.6) / .8));
+      lineMaterial.opacity = .7 * (1 - smooth((clock - 1.4) / .8));
+      slots.forEach((s, i) => {
+        const t = (clock - s.delay) / 1.1;
+        if (t <= 0 || t >= 1) { puffs.setMatrixAt(i, hidden); return; }
+        const d = smooth(t) * length, spread = .15 + t * 1.1;
+        at.copy(from).addScaledVector(dir, d).addScaledVector(side, s.side * spread * .8);
+        at.y += s.up * spread * .4 - t * .5;
+        const r = (.12 + t * .7) * s.size * Math.sin(Math.PI * Math.min(1, t * 1.2 + .1));
+        puffs.setMatrixAt(i, m.compose(at, q, scale.set(r * 1.4, r, r)));
+      });
+      swirl.forEach((s, i) => {
+        const t = (clock - s.delay) / 1.2;
+        if (t <= 0 || t >= 1) { lines.setMatrixAt(i, hidden); return; }
+        const a = s.angle + t * 5 * s.speed, r = s.r * (.3 + t);
+        at.copy(from).addScaledVector(dir, smooth(t) * length).addScaledVector(side, Math.cos(a) * r);
+        at.y += Math.sin(a) * r * .6;
+        lines.setMatrixAt(i, m.compose(at, q, scale.set(.6 + t * 1.4, 1, 1)));
+      });
+      puffs.instanceMatrix.needsUpdate = lines.instanceMatrix.needsUpdate = true;
+    },
+    clear() { clock = -1; hide(); },
   };
 }
 
@@ -231,7 +308,7 @@ export function createWindStreaks({ THREE, scene, reducedMotion = () => false },
         if (f.u > area) f.u -= area * 2;
         const wave = Math.sin(clock * 2 + f.p + f.u * .4) * .25;
         at.set(ux * f.u - uz * f.v, f.y + wave, uz * f.u + ux * f.v);
-        streaks.setMatrixAt(i, m.compose(at, q, scale.set(f.s * (1 + gustLevel), 1, 1)));
+        streaks.setMatrixAt(i, m.compose(at, q, scale.set(f.s * (1 + 2.5 * gustLevel), 1 + 1.5 * gustLevel, 1 + 1.5 * gustLevel)));
       });
       streaks.instanceMatrix.needsUpdate = true;
     },
@@ -590,11 +667,12 @@ export function createWheatField({ THREE, scene, kit, sound = () => {}, reducedM
   hitMesh.position.y = .5;
   root.add(hitMesh);
   const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), at = new THREE.Vector3(), scale = new THREE.Vector3();
-  let clock = 0, wave = -1;
+  let clock = 0, wave = -1, gustLevel = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { wave = t; }, rest() { wave = -1; } });
   return {
     id: 'wheat', object: root, hit: hitMesh,
     onTap() { reaction.trigger(); sound('wheat'); },
+    gust(level) { gustLevel = level; }, // Wolfie's huff bends the whole field over
     update(dt) {
       reaction.update(dt);
       clock += dt * 1.4;
@@ -602,7 +680,7 @@ export function createWheatField({ THREE, scene, kit, sound = () => {}, reducedM
       for (let i = 0; i < count; i++) {
         const s = spots[i];
         const front = wave < 0 ? 0 : Math.max(0, 1 - Math.abs((s.x / width + .5) - wave * 1.4 + .2) * 4);
-        const bend = (Math.sin(clock + s.phase + s.x * .8) * .08 * breeze + (breeze - 1) * .08 + front * .5) * calm;
+        const bend = (Math.sin(clock + s.phase + s.x * .8) * .08 * breeze + (breeze - 1) * .08 + front * .5 + gustLevel * (.55 + .1 * Math.sin(clock * 4 + s.phase))) * calm;
         q.setFromEuler(e.set(bend * .4, 0, -bend));
         field.setMatrixAt(i, matrix.compose(at.set(s.x, 0, s.z), q, scale.set(1, s.h, 1)));
       }
