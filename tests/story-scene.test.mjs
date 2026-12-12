@@ -29,7 +29,7 @@ test('story scene template rejects missing text, bad poses and bad targets', () 
 test('hit boxes draw nothing but can be picked', () => {
   const group = new THREE.Group(), hit = createHitBox(THREE, group, { radius: 1 });
   assert.equal(hit.visible, true);
-  assert.equal(hit.material.colorWrite, false);
+  assert.equal(hit.material.visible, false, 'the renderer skips it');
   const ray = new THREE.Raycaster(new THREE.Vector3(0, 0, 5), new THREE.Vector3(0, 0, -1));
   assert.equal(ray.intersectObject(group, true)[0]?.object, hit);
 });

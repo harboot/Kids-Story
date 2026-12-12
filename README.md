@@ -27,7 +27,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Choose Story menu at start (Fullscreen, Sound, Choose Story at the top right) and
   portrait support.
 
-The offline PWA and release polish follow in the next stage.
+- Stage 7: phone performance (static scenery baked into instanced meshes, one
+  instanced mesh for all kelp, hit boxes without draw calls: scene 1 went from 723 meshes
+  to 462, of which 424 draw), app icons, an installable manifest and an
+  offline service worker with a "New version · Reload" button.
+
+Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
+"Deploy to GitHub Pages" workflow).
 
 ## Structure
 
@@ -51,6 +57,11 @@ There is no build step. Tests need Node.js 22.
 node --test
 python3 -m http.server 8080
 ```
+
+After changing any runtime file (HTML, CSS, JS, images), regenerate the offline
+service worker with `node scripts/generate-sw.mjs`; a test fails while `sw.js` is
+out of date. The service worker is not registered on localhost. App icons come
+from `python3 scripts/make-icons.py`.
 
 - [Repository instructions](AGENTS.md)
 - [CORE source and local changes](core/SOURCE.md)

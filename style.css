@@ -84,3 +84,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 @media (orientation: portrait) and (max-width: 420px) {
   .story-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Shown when a new offline version is waiting (core/pwa.js). */
+.update-ready {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 72px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  z-index: 6;
+  width: auto;
+  padding: 0 16px;
+  border-radius: 24px;
+  font: 600 15px/1 system-ui, sans-serif;
+}

@@ -15,7 +15,15 @@ function build() {
 test('the camera clears the floor and the cliffs all the way around, in landscape and portrait', () => {
   const { loader, scene } = build();
   const phone = adaptStoryFraming(scene.config.framing, 390 / 844).distanceScale;
-  const cliffs = scene.scene.getObjectByName('Rock cliffs').children.map(rock => Math.hypot(rock.position.x, rock.position.z) - rock.scale.x);
+  // Cliff rocks are baked into instanced batches: read each instance's position and size.
+  const cliffs = [], m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  scene.scene.getObjectByName('Rock cliffs').traverse(node => {
+    if (node.isInstancedMesh) for (let i = 0; i < node.count; i++) {
+      node.getMatrixAt(i, m); m.decompose(p, q, s);
+      cliffs.push(Math.hypot(p.x, p.z) - Math.max(s.x, s.z));
+    } else if (node.isMesh) cliffs.push(Math.hypot(node.position.x, node.position.z) - Math.max(node.scale.x, node.scale.z));
+  });
+  assert.ok(cliffs.length >= 22);
   for (const scale of [1, phone, 1.45]) {
     const orbit = createSceneOrbit({ position: scene.position, target: scene.target });
     orbit.setDistanceScale(scale);
