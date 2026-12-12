@@ -2,10 +2,11 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
-import { BEACH, beachHeight, createBeach, createChapel, createOrangeTree } from './beach.js';
+import { BEACH, beachHeight, createBeach, createChapel, createOrangeTree, createPelican, createShoreScenery } from './beach.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createGirl, createLyingPrince } from './shore-people.js';
-import { createClam } from './seabed-creatures.js';
+import { createClam, createCrab } from './seabed-creatures.js';
+import { createShipwreck } from './treasures.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'beach');
@@ -18,7 +19,13 @@ export const BEACH_LAYOUT = Object.freeze({
   rock: { x: 4.4, z: 2.2 },
   prince: { x: 1.4, z: .6 }, // his feet; his head lies toward −X
   girl: { x: -.9, z: 1.5, yaw: -2.4, toward: -2.4 },
-  chapel: { x: -3.2, z: -4.6, yaw: .35 },
+  chapel: { x: -18.5, z: -6.5, yaw: 1.4 }, // far inland, with the village
+  // Big rocks along the shore and boulders on the sand (scenery).
+  rocks: [{ x: 2.6, z: -3.4, s: 1.3 }, { x: 4.6, z: -5.6, s: 1.6 }, { x: 3.4, z: 5.4, s: 1.4 }, { x: 5.4, z: -.6, s: .9 },
+    { x: -3.6, z: -3, s: .8 }, { x: -6.2, z: 3.6, s: .9 }, { x: 1.2, z: 6.6, s: .8 }, { x: -2.6, z: 6.2, s: .6 }],
+  pelican: { x: 2.6, z: -3.4, yaw: -1.2 }, // standing on the first big rock
+  crabs: [{ id: 'crab-1', x: -2.6, z: 3.4, yaw: .6 }, { id: 'crab-2', x: 1.6, z: -1.8, yaw: -2.2, color: 0xf06a3a }],
+  wreck: { x: 6.8, z: -2.6, yaw: -1.2 }, // half sunk in the sea
   orangeTree: { x: -5, z: -.8 },
   shell: { x: 2.2, z: 3.6, yaw: .6 },
 });
@@ -63,7 +70,11 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
   const chapel = createChapel(context, L.chapel);
   const tree = createOrangeTree(context, L.orangeTree);
   const shell = createClam({ ...context, sea: { height: beachHeight } }, { id: 'shell', ...L.shell, scale: 1.7 });
-  const props = [chapel, tree, shell];
+  createShoreScenery(context, { rocks: L.rocks });
+  const pelican = createPelican(context, { ...L.pelican, y: beachHeight(L.pelican.x, L.pelican.z) + 1.65 });
+  const crabs = L.crabs.map(crab => createCrab({ ...context, sea: { height: beachHeight } }, crab));
+  const wreck = createShipwreck({ ...context, sea: { height: beachHeight } }, L.wreck);
+  const props = [chapel, tree, shell, pelican, ...crabs, wreck];
   let time = 0;
 
   return template.complete({
@@ -78,6 +89,9 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
       chapel.update(dt);
       tree.update(dt, time);
       shell.update(dt, time);
+      pelican.update(dt);
+      for (const crab of crabs) crab.update(dt, time);
+      wreck.update(dt, time);
     },
     reset() { time = 0; beach.reset(); hero.reset(); prince.reset(); girl.reset(); for (const prop of props) prop.reset(); },
   });

@@ -49,8 +49,10 @@ fish, crabs, starfish, an octopus and her two older sisters.
   Mermaid holding the prince (tap: she holds him tighter, then swims on).
 - Scene 5 "Saved on the Shore": a morning beach with the prince lying on the sand
   (tap: he lifts his head and looks round, then lifts a hand), a kind girl (tap:
-  she hurries over and kneels to help, then waves for help), a chapel bell, an
-  orange tree, a shell, and the Little Mermaid hiding behind a rock (tap: she
+  she hurries over and kneels to help, then waves for help), two crabs, a pelican
+  on a big rock (wing beats, then a gulp), a half-sunk shipwreck, a far chapel
+  bell with a village and palms behind the beach, an orange tree, a shell, and the
+  Little Mermaid hiding behind a rock (tap: she
   peeks out, then slips back under the water).
 - Scene 6 "The Palace by the Sea": the prince's marble palace at dusk (tap: the
   windows light up one by one), its balcony (tap: the prince steps out and looks
