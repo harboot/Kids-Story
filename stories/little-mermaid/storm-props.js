@@ -48,31 +48,44 @@ export function createPlank(ctx, { id, x, z, yaw = 0, length = 1.9 }) {
 }
 
 /**
- * The prince floating in the Little Mermaid's arms, eyes closed and calm. The
- * returned `root` is handed to her as `carry`; `update` keeps his limp pose.
+ * The prince floating on his back in the waves, eyes closed and calm, a little
+ * way from the Little Mermaid. Tap: he rocks from side to side on the swell.
  */
-export function createFloatingPrince({ THREE }) {
+export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
   const prince = createPrinceCharacter({ expression: 'neutral' });
-  const root = new THREE.Group();
-  root.name = 'Prince in her arms';
-  // Lying back in the water in front of her, head on her shoulder, feet under.
-  root.position.set(0, -.15, 1.85);
-  root.rotation.x = -1.15;
-  root.add(prince.root);
+  const root = addGroup(THREE, scene, 'Prince in the waves', x, 0, z, yaw);
+  const body = addGroup(THREE, root, 'Prince floating');
+  // Lying back in the water, chest up, feet a little under.
+  body.rotation.x = -1.35;
+  body.position.set(0, .05, .8);
+  body.add(prince.root);
   const turn = createRigRotator(prince);
+  const hit = createHitBox(THREE, root, { radius: .95, y: .2, name: 'prince hit area' });
+  let rock = 0, rockClock = 0, splashed = 0;
+  const reaction = createTapReaction({ duration: 2.6, variations: 1,
+    apply(t) { rock = pulse(t) * (reducedMotion() ? .3 : 1); while (splashed < 2 && t > [.2, .6][splashed]) { splashed++; splash?.emit({ x: root.position.x, y: root.position.y, z: root.position.z }, { amount: 8, speed: 1.8, spread: .6 }); } },
+    rest() { rock = 0; } });
   return {
-    root,
-    update(time) {
+    id: 'prince', root, object: root, hit,
+    onTap() { splashed = 0; reaction.trigger(); sound('plank'); },
+    update(dt, time) {
+      reaction.update(dt);
+      rockClock += dt * 3; // a phase clock: two calm rolls to each side
+      const calm = reducedMotion() ? .4 : 1;
+      root.position.y = sea.height(x, z) * .9;
+      const slopeX = sea.height(x + .5, z) - sea.height(x - .5, z), slopeZ = sea.height(x, z + .5) - sea.height(x, z - .5);
+      root.rotation.set(slopeZ * .6 * calm, yaw + Math.sin(time * .25) * .15, -slopeX * .6 * calm + Math.sin(rockClock) * .45 * rock);
       prince.reset();
-      turn('head', .25 + Math.sin(time * .8) * .03, .3, 0); // resting on her shoulder
+      turn('head', .25 + Math.sin(time * .8) * .03, 0, 0);
       turn('spine', -.1);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
-        turn(`${side}Shoulder`, .2 + Math.sin(time * .9 + sign) * .05, 0, sign * .35);
-        turn(`${side}Elbow`, -.4);
+        turn(`${side}Shoulder`, .2 + Math.sin(time * .9 + sign) * .05, 0, sign * .6);
+        turn(`${side}Elbow`, -.3);
       }
-      turn('leftHip', .35); turn('rightHip', .2);
-      turn('leftKnee', .3); turn('rightKnee', .45);
+      turn('leftHip', .25); turn('rightHip', .15);
+      turn('leftKnee', .3); turn('rightKnee', .4);
     },
+    reset() { reaction.reset(); },
   };
 }
 

@@ -20,6 +20,10 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
   // Feet at the root; the holder lays the standing rig on its back (face up, head −Z),
   // the root's yaw turns the head toward −X.
   const root = addGroup(THREE, scene, 'Prince on the sand', x, beachHeight(x, z) + .14, z, Math.PI / 2);
+  // The sand rises inland under his head: tilt him along the slope so his head
+  // rests on the sand instead of sinking into it.
+  root.rotation.order = 'YXZ';
+  root.rotation.x = Math.atan2(beachHeight(x - 1.6, z) - beachHeight(x, z), 1.6);
   const holder = addGroup(THREE, root, 'Prince lying');
   holder.rotation.x = -Math.PI / 2;
   holder.add(prince.root);

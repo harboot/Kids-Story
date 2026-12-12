@@ -137,7 +137,7 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
 
   // Storm: dark clouds, rain and soft lightning (no harsh flashes: a short glow).
   const stormy = storm ? createStormSky({ THREE, scene, kit, random }) : null;
-  let flash = 0, nextFlash = 6, bolt = null;
+  let flash = 0, nextFlash = 4, bolt = null;
   function lightning(hit) {
     flash = 1;
     if (hit?.point) skyPoint.copy(hit.point).normalize().multiplyScalar(26);
@@ -182,7 +182,14 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
       }
       if (stormy) {
         nextFlash -= dt;
-        if (nextFlash <= 0) { nextFlash = 7 + random() * 6; flash = Math.max(flash, .45); }
+        if (nextFlash <= 0) { // lightning every few seconds on its own, somewhere round the sky
+          nextFlash = 3 + random() * 3;
+          const a = random() * TAU;
+          skyPoint.set(Math.sin(a) * 26, 11 + random() * 5, Math.cos(a) * 26);
+          flash = Math.max(flash, .7);
+          bolt = stormy.strike(skyPoint);
+          sound('thunder');
+        }
         flash = Math.max(0, flash - dt * 2.5);
         domeMaterial.color.setScalar(1 + flash * 1.6);
         stormy.update(dt, flash, bolt);

@@ -13,9 +13,9 @@ export const DUSK = Object.freeze({ sand: 0xd8b48a, wetSand: 0xa88a6a, grass: 0x
   horizon: 0xff9466, sky: 0x3d4a8a, fog: 0xd98f8a, cloud: 0xffc2a8 });
 
 /**
- * The palace. Two targets: the palace itself (tap: its windows light up one by
- * one, left to right, then right to left) and the balcony (tap: the prince steps
- * out and looks over the sea, then goes back in).
+ * The palace. Tapping any part of it lights the windows one by one (left to right,
+ * then right to left) and brings the prince out onto the balcony to look over the
+ * sea; both last about five seconds. The balcony is also returned as its own target.
  */
 export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw, scale = 1 }) {
   const { mesh, matte } = kit;
@@ -51,10 +51,11 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
     mesh(kit.box, marble, wx, wy + .33, tower ? .17 : .72, .42, .08, .07, root);
     return { material, pane, order: (wx + 2.2) / 4.4 };
   });
-  const hit = createHitBox(THREE, root, { radius: 2, y: 1.9, name: 'palace hit area' });
-  hit.position.z = -.4;
+  const hit = createHitBox(THREE, root, { radius: 3, y: 2.2, name: 'palace hit area' }); // the whole palace, towers included
+  hit.position.z = -.2;
   let lit = 0, direction = 1;
-  const glowReaction = createTapReaction({ duration: 2.6, variations: 2,
+  const LONG = 4.8;
+  const glowReaction = createTapReaction({ duration: LONG, variations: 2,
     apply(t, variation) { lit = t; direction = variation ? -1 : 1; },
     rest() { lit = 0; } });
 
@@ -74,10 +75,10 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
   const turn = createRigRotator(princeRig);
   const balconyHit = createHitBox(THREE, balcony, { radius: .95, y: .4, name: 'balcony hit area' });
   let out = 0, gaze = 0, breathe = 0;
-  const balconyReaction = createTapReaction({ duration: 2.6, variations: 2,
+  const balconyReaction = createTapReaction({ duration: LONG, variations: 2,
     apply(t, variation) {
-      out = smooth(t / .25) * (1 - smooth((t - .78) / .22));
-      gaze = smooth((t - .2) / .2) * (1 - smooth((t - .7) / .2)) * (variation ? -1 : 1);
+      out = smooth(t / .14) * (1 - smooth((t - .86) / .14));
+      gaze = smooth((t - .15) / .12) * (1 - smooth((t - .74) / .12)) * (variation ? -1 : 1);
     },
     rest() { out = 0; gaze = 0; } });
 
@@ -86,7 +87,7 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
     root,
     palace: {
       id: 'palace', object: root, hit,
-      onTap() { glowReaction.trigger(); sound('palace'); },
+      onTap() { glowReaction.trigger(); balconyReaction.trigger(); sound('palace'); },
     },
     balcony: {
       id: 'balcony', object: balcony, hit: balconyHit,
@@ -99,7 +100,8 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
       // A bright band moves across the windows, each one glowing up then settling.
       for (const w of windows) {
         const along = direction > 0 ? w.order : 1 - w.order;
-        const glow = lit ? pulse((lit - along * .55) / .45) : 0;
+        // Each window lights as the band reaches it and stays lit, then all settle together.
+        const glow = lit ? smooth((lit - along * .5) / .08) * (1 - smooth((lit - .84) / .16)) : 0;
         w.material.emissiveIntensity = .35 + glow * (reducedMotion() ? .4 : 1.1);
         if (glow > .97 && !w.sparkled) { w.sparkled = true; sparkles?.emit(w.pane.getWorldPosition(at), { amount: 3, spread: .25, tint: 0xffd88a }); }
         if (!lit) w.sparkled = false;

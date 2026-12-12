@@ -18,7 +18,7 @@ export const BEACH_LAYOUT = Object.freeze({
   hero: { x: 6, y: .6, z: 2.4, yaw: -Math.PI / 2 },
   rock: { x: 4.4, z: 2.2 },
   prince: { x: 1.4, z: .6 }, // his feet; his head lies toward −X
-  girl: { x: -.9, z: 1.5, yaw: -2.4, toward: -2.4 },
+  girl: { x: -.9, z: 1.5, yaw: 2.3, toward: 2.3 }, // facing the prince (his chest is toward +X, −Z of her)
   chapel: { x: -18.5, z: -6.5, yaw: 1.4 }, // far inland, with the village
   // Big rocks along the shore and boulders on the sand (scenery).
   rocks: [{ x: 2.6, z: -3.4, s: 1.3 }, { x: 4.6, z: -5.6, s: 1.6 }, { x: 3.4, z: 5.4, s: 1.4 }, { x: 5.4, z: -.6, s: .9 },
