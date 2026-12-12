@@ -238,8 +238,9 @@ Scene 3 is the busy village square on a sunny morning (`square-scene.js`, `villa
 off to school among people and animal villagers; full 360° turn. Scene 4 reuses the
 square at noon (`buildSquareSet`) with Bruno's puppet theatre (`stage.js`): Pinocchio
 dances with the stage puppets and Bruno gives him five gold coins. Scene 5 is Stella's
-tree house in the woods (`treehouse-scene.js`, `woods.js`): each tap on the nose is one
-more lie, until a nest sits on it and Pinocchio says sorry.
+tree house in the woods (`treehouse-scene.js`, `woods.js`): tapping Pinocchio plays a
+camera close-up while his nose grows four times (leaves, then birds); tap again and
+he says sorry and it pops back. Only scene 5 has the growing nose.
 
 ## Development
 

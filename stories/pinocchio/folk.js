@@ -111,7 +111,7 @@ function addHat(THREE, head, { type, color, band = 0x8a5a34 }, y, k) {
  * rings her hand bell, the children hop and spin, the fisherman lifts his cap.
  * Idle: never still (children skip on the spot, grown-ups sway and look round).
  */
-export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }, kind, { id = kind, x, z, yaw = 0, audience = false }) {
+export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }, kind, { id = kind, x, z, yaw = 0, audience = false, hot = false }) {
   const look = PEOPLE[kind];
   const furMaterial = look.animal ? lambert(THREE, look.fur) : null;
   const character = createHumanoidCharacter({
@@ -196,6 +196,10 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
           turn(`${side}Elbow`, -1.2 * w.clap - .3 * w.toss);
         }
         turn('spine', Math.sin(clock * 2) * .03 * calm);
+        // A hot noon (scene 4): now and then fanning the face with a hand.
+        const fan = hot ? hold(((clock + x) % 8) / 8, .55, .85, .08) * (1 - Math.max(w.clap, w.toss)) : 0;
+        turn('rightShoulder', -1.7 * fan, 0, -.2 * fan); turn('rightElbow', -1.9 * fan + Math.sin(clock * 9) * .25 * fan * calm);
+        turn('head', -.15 * fan);
         if (hat) {
           const up = w.toss; // up while the toss lasts, then back on the head
           hatSpin += dt * 6 * up * calm;

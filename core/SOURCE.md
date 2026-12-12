@@ -30,6 +30,8 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
   `character-lab/humanoid.json`) instead of the Character Lab path.
 - `audio.js` stores mute and volume under `kids-story-muted` and
   `kids-story-volume`.
+- `renderer.js` refreshes the (otherwise cached) shadow map every frame for a
+  scene that sets `scene.userData.liveShadows` (Pinocchio scene 4).
 
 ## Kids-Story modules in `core/`
 

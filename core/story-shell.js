@@ -39,6 +39,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   meter.setActive(isFpsView(url));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
   const intro = createStoryIntro();
+  const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
   const focusPoint = new THREE.Vector3();
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
@@ -50,7 +51,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function poseCamera() {
     if (!orbit) return;
-    const { position, target } = focus.apply(intro.apply(orbit.pose(), orbit.distanceScale));
+    const { position, target } = focus.apply(moment.apply(intro.apply(orbit.pose(), orbit.distanceScale), orbit.distanceScale));
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
     view.camera.updateMatrixWorld();
@@ -81,6 +82,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       view.sceneChanged();
       audio.setScore(scene.music ?? null);
       focus.stop();
+      moment.stop();
       intro.setIntro(scene.config.intro);
       playIntro();
       cardTitle.textContent = scene.config.title;
@@ -98,12 +100,16 @@ export async function createStoryShell({ root, loadThree, stories }) {
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
+      // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
+      // plays it from the current camera pose and back, while the reaction starts at once.
+      const plan = reducedMotion() ? null : target.cinematic?.();
+      if (plan) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(); react(); return; }
       // During the opening cinematic or with reduced motion the reaction starts at once.
       if (intro.active || reducedMotion()) { intro.hurry(); react(); return; }
       // Otherwise the camera moves 30% toward the object, the reaction plays, the camera goes back.
       focus.focus(tapPoint(hit), react);
     },
-    onPan(dx, dy) { intro.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
+    onPan(dx, dy) { intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
     onMiss() { intro.hurry(); audio.unlock(); },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
@@ -119,8 +125,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);
-    const turned = orbit?.update(dt), flying = intro.update(dt), focusing = focus.update(dt);
-    if (turned || flying || focusing) poseCamera();
+    const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
+    if (turned || flying || moving || focusing) poseCamera();
     active?.update?.(dt);
     if (active) view.render(active.scene, true);
     meter.sample(stamp, view.readMetrics, active?.scene);
@@ -171,6 +177,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   // The opening cinematic: on every scene start and from the button on the story card.
   function playIntro() {
     focus.stop();
+    moment.stop();
     if (reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();

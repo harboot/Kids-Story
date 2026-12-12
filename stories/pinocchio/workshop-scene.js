@@ -230,27 +230,19 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0x6a3a2a });
   const pinocchio = createPinocchio({ ...ctx, notes }, { ...L.pinocchio, y: bench.top, alive: false });
   const geppetto = createGeppetto({ ...ctx, notes }, L.geppetto);
-  // The puppet moves by itself: his head tilts and he blinks, and Geppetto scratches his head.
-  let puzzle = -1, sawPop = -1;
-  const pinocchioTarget = { ...pinocchio, onTap() { pinocchio.onTap(); puzzle = .9; } };
-  // The nose: each tap grows it ("boing"); on the third a sprig of leaves sprouts and a
-  // sparrow lands; the next tap and Geppetto saws it back to size ("zrrt"), pop!
-  const noseTarget = pinocchio.noseTarget(() => {
-    if (sawPop >= 0) return;
-    if (pinocchio.nose.steps >= 3) { geppetto.saw(); sawPop = 1.4; return; }
-    pinocchio.nose.grow(); sound('boing');
-    if (pinocchio.nose.steps >= 3) sound('sparrow');
-  });
+  // Tap the puppet and he flops down in a heap, clattering (Geppetto scratches his head);
+  // tap again and he stands up by himself, as if he were alive.
+  let puzzle = -1;
+  const pinocchioTarget = { ...pinocchio, onTap() { pinocchio.onTap(); puzzle = 1; if (pinocchio.slumped) sparkles.emit(pinocchio.root.localToWorld(at.set(0, .2, 0)), { amount: 8, spread: .3, speed: .5, size: .06, life: .9, tint: 0xe8c690 }); } };
   const people = {
     id: 'people', update(dt) {
       if (puzzle >= 0) { puzzle -= dt; if (puzzle < 0) geppetto.scratch(); }
-      if (sawPop >= 0) { sawPop -= dt; if (sawPop < 0) { pinocchio.nose.pop(); sound('pop'); sparkles.emit(pinocchio.head.localToWorld(at.set(0, 0, .5)), { amount: 10, spread: .2, speed: .8, size: .07, life: 1, tint: 0xe8c690 }); } }
       notes.update(dt);
     },
-    reset() { puzzle = sawPop = -1; notes.clear(); },
+    reset() { puzzle = -1; notes.clear(); },
   };
 
-  const targets = [geppetto, pinocchioTarget, noseTarget, ...set.targets];
+  const targets = [geppetto, pinocchioTarget, ...set.targets];
   const things = [geppetto, pinocchio, set, people];
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),

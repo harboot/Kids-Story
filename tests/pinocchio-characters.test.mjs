@@ -86,16 +86,25 @@ test('Pinocchio becomes a real boy on the same rig: only materials and details c
   assert.equal(p.nose.steps, before, 'a real boy\'s nose does not grow');
 });
 
-test('the puppet (not alive yet) only tilts his head and blinks; alive he jumps and dances', () => {
+test('the puppet (not alive yet) flops down on a tap and stands up again on the next; alive he jumps and dances', () => {
   const still = createPinocchio(ctx(), { alive: false });
   run(still, .5);
   const feet = still.character.root.position.y;
-  still.onTap(); run(still, 1);
-  assert.equal(still.character.root.position.y, feet, 'no jump');
+  still.onTap(); run(still, 2);
+  assert.ok(still.slumped && still.character.root.position.y < feet - .2, 'collapsed in a heap');
+  still.onTap(); run(still, 2);
+  assert.ok(!still.slumped && Math.abs(still.character.root.position.y - feet) < 1e-6, 'standing again');
   const alive = makers.pinocchio();
   run(alive, .5);
   alive.onTap(); run(alive, .4);
   assert.ok(alive.character.root.position.y > .05, 'jumps');
+  const lively = createPinocchio(ctx(), { lively: true });
+  run(lively, .5);
+  const hip = () => Math.min(lively.character.joints.get('leftHip').rotation.x, lively.character.joints.get('rightHip').rotation.x);
+  const rest = hip();
+  let lowest = rest;
+  lively.onTap(); for (let i = 0; i < 60; i++) { run(lively, 1 / 60); lowest = Math.min(lowest, hip()); }
+  assert.ok(lowest < rest - .8, 'knees lifted high in the lively dance');
 });
 
 test('effects are handed to the scene: stardust, a sneeze, a spout and a splash', () => {
