@@ -44,5 +44,10 @@ export const metadata = Object.freeze({
       title: 'Down the Chimney',
       text: 'Wolfie climbed onto the roof and slid down the chimney, whoosh! Plop, he landed right in a big tub full of soap bubbles! The three little pigs laughed and laughed.',
     }),
+    Object.freeze({
+      id: 'dinner',
+      title: 'Friends for Dinner',
+      text: "Then Wolfie's tummy rumbled very loudly. 'I'm sorry,' he said. 'I was only hungry, and I had no friends.' So the three little pigs and Mother Pig shared their warm soup with him, and from that night on, they were the best of friends.",
+    }),
   ]),
 });

@@ -188,7 +188,7 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0, panic = false, peek = false }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0, panic = false, peek = false, ladle = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   y += pedestal * scale; // standing on a little stack of bricks
@@ -276,6 +276,13 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     blade.position.y = -.5;
     prop.shovel.add(blade);
     prop.shovel.rotation.x = .2;
+    if (ladle) { // at dinner (scene 9) she holds a soup ladle instead, and offers soup
+      blade.visible = false;
+      const scoop = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 4, 0, TAU, Math.PI / 2, Math.PI / 2), lambert(THREE, 0xc8ccd4, { side: THREE.DoubleSide }));
+      scoop.position.y = -.44;
+      scoop.rotation.x = Math.PI;
+      prop.shovel.add(scoop);
+    }
   }
   if (kind === 'mother') { // a long dress, a white apron, a red kerchief and a handkerchief
     const dress = new THREE.Mesh(new THREE.CylinderGeometry(look.height * .14, look.height * .27, look.height * .42, 12, 1, true).translate(0, -look.height * .2, 0),
@@ -321,7 +328,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
     rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; fright = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
-  const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: ['shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
+  const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: [ladle ? 'potLid' : 'shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
     id: look.id, root, object: root, hit, character, head,
@@ -460,7 +467,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
  * Wolfie the wolf: lanky, friendly and funny. Taps: he takes a big breath, his
  * cheeks puff out and he blows (the scene can add wind); then a giant sneeze.
  */
-export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null, onSneeze = null }, { x, z, yaw = 0, scale = 1, huffs = 1 }) {
+export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () => false, onBlow = null, onSneeze = null }, { x, z, yaw = 0, scale = 1, huffs = 1, dinner = false }) {
   const look = WOLFIE;
   const character = buildBody(THREE, look, look.fur);
   const root = addGroup(THREE, scene, look.name, x, 0, z, yaw);
@@ -492,11 +499,28 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
   }
   tail.rotation.x = .5;
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: 'wolfie hit area' });
-  let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false, tired = 0, pant = 0, blown = 0;
+  let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false, tired = 0, pant = 0, blown = 0, sorry = 0, eat = 0, chew = 0;
+  // At dinner (scene 9) he holds a spoon: a tap and his tummy rumbles, he bows his head,
+  // sorry; then he eats his soup happily, his tail wagging.
+  const spoon = dinner ? addGroup(THREE, character.joints.get('rightWrist'), 'Spoon', 0, -.06, .04) : null;
+  if (spoon) {
+    const steel = lambert(THREE, 0xc8ccd4);
+    spoon.add(new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .26, 5).translate(0, -.1, 0), steel));
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 4), steel);
+    bowl.position.y = -.24;
+    bowl.scale.set(1, .4, 1.3);
+    spoon.add(bowl);
+  }
   // With huffs: 3 (scene 7) one tap is three big huffs and puffs in a row, and then he
   // is all out of breath: bent over, hands on knees, tongue out, panting.
   const HUFF = 1.4, huffing = huffs * HUFF, tiredTime = 3.2;
-  const reaction = huffs > 1 ? createTapReaction({ duration: huffing + tiredTime, variations: 1,
+  const reaction = dinner ? createTapReaction({ duration: 2.6, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .4 : 1;
+      sorry = !variation ? hold(t, 0, .8, .25) * calm : 0;
+      eat = variation ? hold(t, 0, .82, .2) * calm : 0;
+    },
+    rest() { sorry = 0; eat = 0; } }) : huffs > 1 ? createTapReaction({ duration: huffing + tiredTime, variations: 1,
     apply(t) {
       const calm = reducedMotion() ? .4 : 1, s = t * (huffing + tiredTime);
       if (s < huffing) {
@@ -523,6 +547,7 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
     get tired() { return tired; },
     onTap() {
       if (huffs > 1) { if (reaction.active) return; blown = 0; reaction.trigger(); sound('huff'); return; }
+      if (dinner) { sound(reaction.trigger() ? 'slurp' : 'rumble'); return; }
       blew = false; sound(reaction.trigger() ? 'sneeze' : 'huff');
     },
     update(dt) {
@@ -531,26 +556,30 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       const calm = reducedMotion() ? .4 : 1;
       breathe += dt * 1.2;
       pant += dt * 7;
-      wag += dt * 4;
+      chew += dt * 6;
+      wag += dt * (4 + 6 * eat);
       character.reset();
       const gasp = Math.sin(pant) * .05 * tired * calm; // quick little pants
       turn('spine', Math.sin(breathe) * .03 * calm - .15 * inhale + .3 * blow + .25 * sneeze + .55 * tired + gasp);
       turn('chest', -.12 * inhale + .2 * tired);
-      turn('head', -.05 - .25 * inhale + .15 * blow - .3 * sneeze + .45 * sneeze * sneeze - .45 * tired, Math.sin(breathe * .4) * .2 * calm * (1 - tired), 0);
+      turn('head', -.05 - .25 * inhale + .15 * blow - .3 * sneeze + .45 * sneeze * sneeze - .45 * tired - .4 * sorry + .1 * eat * Math.sin(chew), Math.sin(breathe * .4) * .2 * calm * (1 - tired) * (1 - sorry), 0);
+      turn('spine', .25 * sorry);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.1 + Math.sin(breathe + sign) * .04 * calm - .6 * blow - .55 * tired, 0, sign * (.25 + .6 * inhale - .1 * tired));
-        turn(`${side}Elbow`, -.4 - .5 * inhale + .2 * tired);
+        turn(`${side}Elbow`, -.4 - .5 * inhale + .2 * tired - 1.2 * sorry);
+        turn(`${side}Shoulder`, -.5 * sorry, 0, -sign * .2 * sorry); // hands on his rumbling tummy
         turn(`${side}Hip`, -.35 * tired);
         turn(`${side}Knee`, .45 * tired);
       }
       character.root.position.y = -.06 * tired * look.height;
+      if (eat) { const lift = eat * (.7 + .3 * Math.sin(chew)); turn('rightShoulder', -1.1 * lift); turn('rightElbow', -1.3 * lift); } // spoon up to his mouth
+      tail.rotation.z = Math.sin(wag) * (.3 + .4 * eat) * calm;
       tongue.scale.setScalar(Math.max(.01, tired) * (1 + Math.sin(pant) * .1));
       if (before && !reaction.active) blown = 0;
       const puff = .3 + inhale * .9 + blow * .6;
       for (const cheek of cheeks) cheek.scale.setScalar(puff);
       nose.scale.setScalar(1 + sneeze * .25);
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (1.1 - .5 * sneeze + Math.sin(breathe * .7 + s) * .05 * calm); });
-      tail.rotation.z = Math.sin(wag) * .3 * calm;
     },
     reset() { reaction.reset(); },
   };

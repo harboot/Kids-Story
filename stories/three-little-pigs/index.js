@@ -7,6 +7,7 @@ import { createHuffScene } from './huff-scene.js';
 import { createPuffScene } from './puff-scene.js';
 import { createStrongScene } from './strong-scene.js';
 import { createChimneyScene } from './chimney-scene.js';
+import { createDinnerScene } from './dinner-scene.js';
 
 const builders = {
   farm: createFarmScene,
@@ -17,6 +18,7 @@ const builders = {
   puff: createPuffScene,
   strong: createStrongScene,
   chimney: createChimneyScene,
+  dinner: createDinnerScene,
 };
 
 export default {
