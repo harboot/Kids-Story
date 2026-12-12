@@ -65,6 +65,15 @@ export const SOUNDS = Object.freeze({
   deer: [tone(84, 88, .12, .02, 0, .01), tone(84, 88, .12, .02, .3, .01)],
   hop: [noise(56, 52, .12, .03, 0, 2, .01), noise(56, 52, .12, .03, .45, 2, .01)],
   clatter: [0, .12, .22, .3, .36].map((t, k) => tone(72 - k * 3, 66 - k * 3, .08, .04, t, .005)), // a puppet flopping down
+  // Playtime Island (scene 6).
+  heehaw: [tone(76, 70, .3, .035, 0, .02), tone(62, 58, .4, .035, .32, .02), tone(76, 70, .3, .03, .8, .02), tone(62, 58, .45, .03, 1.12, .02)], // a funny little "hee-haw!"
+  poing: [tone(60, 88, .22, .04, 0, .005), tone(88, 84, .2, .02, .22, .01)], // donkey ears popping out
+  munch: [0, .15, .3].map(t => noise(70, 66, .08, .025, t, 2, .005)),
+  carousel: [[72, 0], [76, .2], [79, .4], [84, .6], [79, .8], [76, 1], [72, 1.2]].map(([p, t]) => note(p, .2, .03, t, { wave: 'triangle' })),
+  balloon: [noise(70, 84, .6, .015, 0, 1, .2)],
+  whoosh: [noise(60, 90, .9, .025, 0, 1, .4)],
+  firework: [noise(70, 50, .5, .03, 0, 2, .005), ...[0, .15, .3].map(t => tone(90, 94, .06, .012, .2 + t, .005))],
+  toot: [note(55, .35, .025, 0, { wave: 'square' }), note(55, .5, .025, .45, { wave: 'square' })],
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],

@@ -34,6 +34,11 @@ const PEOPLE = Object.freeze({
     top: { style: 'long_sleeve_shirt', color: '#3a5a8a' }, bottom: { style: 'trousers', color: '#6a5a4a' }, shoes: '#3a2a20', hat: { type: 'cap', color: 0xc84a3a } },
   woodcutter: { name: 'Woodcutter', height: 1.88, preset: 'heavy', headSize: 1.2, skin: '#d8a07a', hair: { style: 'short', color: '#8a3a1a' }, beard: true,
     top: { style: 'long_sleeve_shirt', color: '#c8403a' }, bottom: { style: 'trousers', color: '#4a5a6a' }, shoes: '#3a2a20', hat: { type: 'cap', color: 0x3a5a3a }, axe: true },
+  // Children on Playtime Island (scene 6): animal kids on the same body.
+  pupkid: { name: 'Puppy kid', height: 1.44, preset: 'normal', headSize: 1, animal: 'dog', fur: 0xe8c08a, skin: '#e8c08a', hair: { style: 'bald', color: '#000000' }, child: true,
+    top: { style: 't_shirt', color: '#8a6ad0' }, bottom: { style: 'shorts', color: '#3a7ac0' }, shoes: '#e8404a', hat: { type: 'cap', color: 0xf2c23a } },
+  chick: { name: 'Chick kid', height: 1.42, preset: 'female', headSize: 1, animal: 'hen', fur: 0xf6e07a, skin: '#f6e07a', hair: { style: 'bald', color: '#000000' }, child: true,
+    top: { style: 't_shirt', color: '#5fae4a' }, bottom: { style: 'shorts', color: '#f08aa0' }, skirt: 0xf08aa0, shoes: '#f08a3a' },
   // The audience at Bruno's puppet show (scene 4): more people, and animals on the same body.
   lady: { name: 'Lady in a sun hat', height: 1.76, preset: 'female', headSize: 1.2, skin: '#f0c0a0', hair: { style: 'long', color: '#6a3a24' },
     top: { style: 'long_sleeve_shirt', color: '#8ac8f0' }, bottom: { style: 'trousers', color: '#5a8ac0' }, skirt: 0x5a8ac0, shoes: '#6a3a2a', hat: { type: 'sun', color: 0xf6e0a0, band: 0xe8404a } },
@@ -148,7 +153,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
   }
   const hit = createHitBox(THREE, root, { radius: H * .35, y: H * .55, name: `${id} hit area` });
   let clock = x * 1.3 + z, w = { wave: 0, special: 0, clap: 0, toss: 0 }, want = { ...w }, spin = 0, clapClock = 0, hatSpin = 0;
-  const child = kind === 'boy' || kind === 'girl';
+  const child = kind === 'boy' || kind === 'girl' || Boolean(look.child);
   // In the audience (scene 4): a tap claps along, or throws the hat up and catches it.
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
@@ -186,7 +191,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
         character.root.rotation.y = spin;
         turn('leftShoulder', -2.6 * w.special, 0, .3 * w.special); turn('rightShoulder', -2.6 * w.special, 0, -.3 * w.special);
       }
-      if (kind === 'grandpa' || kind === 'woodcutter' || look.animal) { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
+      if (kind === 'grandpa' || kind === 'woodcutter' || (look.animal && !child)) { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
       // The audience: a gentle sway to the music, clapping, the hat thrown up high.
       if (audience) {
         clapClock += dt * 7;
