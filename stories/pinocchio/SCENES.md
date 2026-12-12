@@ -2,7 +2,7 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: Tahap 2 (tokoh). Scene 1 sudah lengkap dengan tokohnya; scene 2 sampai 9 menyusul.
+Status: scene 1 dan 2 selesai; scene 3 sampai 9 menyusul.
 
 ## Tokoh (`characters.js`)
 
@@ -34,3 +34,11 @@ Status: Tahap 2 (tokoh). Scene 1 sudah lengkap dengan tokohnya; scene 2 sampai 9
 - Klik: Geppetto, tokoh utama (bersiul sambil memahat lalu meniup serutan, atau menggaruk kepala); Pinocchio berdiri di meja kerja, belum hidup (kepala miring sendiri dan berkedip, lalu Geppetto menggaruk kepala heran); hidung Pinocchio (memanjang "boing" tiga kali, daun dan burung pipit, lalu Geppetto memotongnya dengan gergaji kecil "zrrt" dan hidung kembali "pop"); jam kukuk (burung kayu keluar "koo-koo"); kuda goyang (bergoyang sendiri); kapal kecil di rak (layar terkembang, kapal terayun); perapian (api menari, percikan); serutan kayu (berputar terbang seperti pita); meja kerja (serutan beterbangan); marionet di dinding (menari di talinya); mantel di gantungan (berayun, kancing berkilau); jendela bulat (bersinar keemasan, bintang berkilau); tiga cemara Italia (bergoyang).
 - Teks: "In a little village, an old woodcarver named Geppetto made a puppet out of pine wood. He called him Pinocchio. That night he looked at the stars and wished, 'If only he were a real boy.'"
 - Cinematic: dari langit sore di atas atap desa, turun ke jendela bulat, mendekat ke meja kerja tempat Geppetto memahat Pinocchio, lalu berputar ke jendela dan bintang pertama.
+
+**scene2: Pinocchio Comes Alive** (`alive`, `alive-scene.js`): pada malam hari Stella menghidupkan Pinocchio.
+
+- Lokasi: bengkel scene 1 di malam terang bulan (`buildWorkshopSet` dengan `night`), kamera dekat dan putaran dibatasi seperti scene 1. Langit malam berbintang, bulan besar tersenyum, sinar bulan biru masuk lewat jendela bulat, jendela rumah desa menyala, lilin di bangku, debu bintang berputar pelan di dalam ruangan.
+- Saat scene dibuka (diperlihatkan cinematic): sebuah bintang jatuh pelan dari langit ke jendela bulat dengan jejak kilau, masuk dan menjadi Stella, tongkatnya menyentuh Pinocchio, Pinocchio hidup dan melompat menari, lalu Geppetto terbangun.
+- Klik: Stella, tokoh utama dengan sayap kunang-kunang besar (berputar menaburkan debu bintang, semua mainan di rak dan lantai ikut bergerak sebentar, atau mengayunkan tongkat); Pinocchio (melompat dan menari "klotak-klotak", atau melambai); hidung Pinocchio (memanjang "boing", daun dan burung pipit, lalu "pop"); Chirp di atas buku di meja kerja (mengerik "cri-cri" dan membetulkan kacamata, atau kaget melompat tinggi); Geppetto bertopi tidur bergaris (mengucek mata, atau menari gembira dengan tangan terbuka); lilin (nyala berubah jadi hati); jam kukuk (burung kayu keluar dan berputar mengantuk); jendela bulat dan bulan (bulan tersenyum lebar, sinar bulan terang); serta semua benda bengkel dari scene 1.
+- Teks: "A star fairy named Stella flew in and touched Pinocchio with her wand. 'Be brave, be kind and tell the truth, and one day you will be a real boy.' Pinocchio jumped up and danced, and Geppetto cried happy tears."
+- Cinematic: bintang jatuh dari langit malam ke jendela bengkel, Stella masuk dengan jejak kilau, close-up tongkatnya dan Pinocchio, lalu kamera mundur memperlihatkan Pinocchio melompat dan Geppetto terbangun.
