@@ -66,7 +66,7 @@ export const WORKSHOP_INTRO = Object.freeze({
 });
 
 /** A slim Italian cypress: a flame-shaped column (this story's own tree). */
-function cypressGeometry(THREE) {
+export function cypressGeometry(THREE) {
   const profile = [[0, 0], [.12, 0], [.12, .25], [.42, .3], [.55, .5], [.58, .7], [.5, .85], [.34, .95], [0, 1]];
   return new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 7);
 }
