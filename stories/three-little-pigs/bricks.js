@@ -62,9 +62,12 @@ export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
  * With `finished` (scene 7) it is the same house done: full walls and brick gables,
  * a whole tiled roof, open windows (the pigs can peek out), no scaffold; a tap or
  * `withstand()` (Wolfie's huff) only makes it shiver a tiny bit, dust at its feet.
+ * With `cutaway` too (scene 8), the front wall is taken away like a doll's house and
+ * only drawn as thin lines (its outline, bricks, door and windows), and the fireplace
+ * opens into the chimney, so the rooms can be seen and furnished.
  * Returns the tap target, plus `chimneyTop` (world point) and `windows` (local spots).
  */
-export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 7, depth = 5.6, courses = 26, torches: torchSpots = [], finished = false }) {
+export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 7, depth = 5.6, courses = 26, torches: torchSpots = [], finished = false, cutaway = false }) {
   const root = addGroup(THREE, scene, 'Brick house', x, 0, z, yaw);
   const random = seededRandom(29);
   const W = width / 2, D = depth / 2, { length: BL, height: BH, thick: BT } = BRICK, full = courses * BH;
@@ -75,9 +78,9 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const gableTop = u => courses + Math.max(0, Math.floor(gable * (1 - Math.abs(u) / W)));
   const walls = [
     { name: 'back', length: width + BT, at: u => [u, -D], yaw: 0, top: finished ? gableTop : () => courses, holes: [{ a: -1.9, b: -1.3, y0: 7, y1: 13 }, { a: 1.3, b: 1.9, y0: 7, y1: 13 }] },
-    { name: 'right', length: depth - BT, at: u => [W, u], yaw: Math.PI / 2, top: () => courses, holes: [{ a: .3, b: 1.3, y0: 7, y1: 14 }] },
+    { name: 'right', length: depth - BT, at: u => [W, u], yaw: Math.PI / 2, top: () => courses, holes: [{ a: .3, b: 1.3, y0: 7, y1: 14 }, ...(cutaway ? [{ a: -D * .45 - .42, b: -D * .45 + .42, y0: 0, y1: 9 }] : [])] },
     { name: 'left', length: depth - BT, at: u => [-W, u], yaw: Math.PI / 2, top: finished ? () => courses : u => courses - Math.floor((u / (depth - BT) + .5) * 5) * 2, holes: finished ? [{ a: -.8, b: .2, y0: 7, y1: 14 }] : [] },
-    { name: 'front', length: width + BT, at: u => [u, D], yaw: 0, top: finished ? gableTop : u => 12 + Math.floor((u / (width + BT) + .5) * 6) * 2, holes: [{ a: -.56, b: .56, y0: 0, y1: 14 }, { a: -2.4, b: -1.8, y0: 7, y1: 13 }, { a: 1.8, b: 2.4, y0: 7, y1: 13 }] },
+    { name: 'front', length: width + BT, at: u => [u, D], yaw: 0, top: cutaway ? () => 0 : finished ? gableTop : u => 12 + Math.floor((u / (width + BT) + .5) * 6) * 2, holes: [{ a: -.56, b: .56, y0: 0, y1: 14 }, { a: -2.4, b: -1.8, y0: 7, y1: 13 }, { a: 1.8, b: 2.4, y0: 7, y1: 13 }] },
   ];
   const cells = [];
   for (const wall of walls) {
@@ -117,10 +120,12 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   kit.mesh(kit.box, stone, 0, .1, 0, width + BT + .16, .2, depth + .16, body);
   kit.mesh(kit.box, lambert(THREE, 0x4a3a30), 0, .205, 0, width - BT, .01, depth - BT, body);
   // The door frame (taller than the wall around it) with a plank door, and window frames.
-  for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .62, 1.15, D, .12, 1.95, BT + .04, body);
-  kit.mesh(kit.box, darkWood, 0, 2.15, D, 1.45, .16, BT + .06, body);
-  for (let k = 0; k < 5; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.44 + k * .22, 1.12, D + .03, .21, 1.82, .05, body);
-  kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .36, 1.1, D + .08, .05, .05, .05, body);
+  if (!cutaway) {
+    for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .62, 1.15, D, .12, 1.95, BT + .04, body);
+    kit.mesh(kit.box, darkWood, 0, 2.15, D, 1.45, .16, BT + .06, body);
+    for (let k = 0; k < 5; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.44 + k * .22, 1.12, D + .03, .21, 1.82, .05, body);
+    kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .36, 1.1, D + .08, .05, .05, .05, body);
+  }
   const windows = [];
   const windowFrame = (wx, wy, wz, ry, w, h) => {
     const g = addGroup(THREE, body, 'Window', wx, wy, wz, ry);
@@ -132,21 +137,48 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     kit.mesh(kit.box, stone, 0, -h / 2 - .06, .06, w + .2, .07, BT + .14, g);
   };
   for (const s of [-1, 1]) {
-    windowFrame(s * 2.1, .2 + 10 * BH, D, 0, .6, 6 * BH);
+    if (!cutaway) windowFrame(s * 2.1, .2 + 10 * BH, D, 0, .6, 6 * BH);
     windowFrame(s * 1.6, .2 + 10 * BH, -D, Math.PI, .6, 6 * BH);
   }
   windowFrame(W, .2 + 10.5 * BH, .8, Math.PI / 2, 1, 7 * BH); // in the right wall's opening (z .3 to 1.3)
   if (finished) {
     windowFrame(-W, .2 + 10.5 * BH, -.3, -Math.PI / 2, 1, 7 * BH);
-    kit.mesh(kit.box, new THREE.MeshLambertMaterial({ color: 0x3a3028, side: THREE.BackSide, flatShading: true }), 0, full / 2 + .2, 0, width - BT - .1, full, depth - BT - .1, body); // a dim inside
+    if (!cutaway) kit.mesh(kit.box, new THREE.MeshLambertMaterial({ color: 0x3a3028, side: THREE.BackSide, flatShading: true }), 0, full / 2 + .2, 0, width - BT - .1, full, depth - BT - .1, body); // a dim inside
+  }
+  if (cutaway) { // the missing front wall, drawn as thin lines: outline, gable, courses, door and windows
+    const lines = [], top = full + .2, F = D + BT / 2, left = -W - BT / 2, right = W + BT / 2;
+    const seg = (ax, ay, bx, by) => lines.push(ax, ay, F, bx, by, F);
+    const rect = (cx, cy, w, h) => { seg(cx - w / 2, cy - h / 2, cx + w / 2, cy - h / 2); seg(cx + w / 2, cy - h / 2, cx + w / 2, cy + h / 2); seg(cx + w / 2, cy + h / 2, cx - w / 2, cy + h / 2); seg(cx - w / 2, cy + h / 2, cx - w / 2, cy - h / 2); };
+    seg(left, .2, right, .2); seg(left, .2, left, top); seg(right, .2, right, top); seg(left, top, right, top);
+    seg(left, top, 0, top + rise); seg(0, top + rise, right, top);
+    const faint = [];
+    for (let c = 2; c < courses; c += 2) {
+      const y = .2 + c * BH;
+      if (y < 2.2) { faint.push(left, y, F, -.7, y, F, .7, y, F, right, y, F); } else faint.push(left, y, F, right, y, F);
+    }
+    rect(0, 1.15, 1.3, 1.95); // the door
+    rect(0, 1.15, 1.06, 1.8);
+    for (const s of [-1, 1]) { rect(s * 2.1, .2 + 10 * BH, .6, 6 * BH); seg(s * 2.1, .2 + 7 * BH, s * 2.1, .2 + 13 * BH); }
+    const outline = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: .85 }));
+    const courseLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(faint, 3)), new THREE.LineBasicMaterial({ color: 0xffd8b0, transparent: true, opacity: .22 }));
+    outline.name = 'Front wall outline'; courseLines.name = 'Front wall courses';
+    root.add(outline, courseLines);
   }
   // A big, wide chimney against the right wall: hollow (wide enough for a wolf to
   // climb down later), with a dark flue inside and a wider rim at the top.
   const chimney = addGroup(THREE, body, 'Chimney', W + .5, 0, -D * .45);
   const chimneyBricks = Math.ceil((full + rise + 1.1) / BH);
   for (let c = 0; c < chimneyBricks; c++) for (const [cx, cz, sx, sz] of [[0, -.52, 1.3, .24], [0, .52, 1.3, .24], [-.53, 0, .24, .8], [.53, 0, .24, .8]])
-    kit.mesh(kit.box, kit.matte(BRICKS[(c + Math.round(cx * 10) + 10) % BRICKS.length]), cx + (c % 2 ? .02 : -.02), .2 + (c + .5) * BH, cz, sx, BH - .02, sz, chimney);
+    if (!(cutaway && cx < 0 && c < 9)) kit.mesh(kit.box, kit.matte(BRICKS[(c + Math.round(cx * 10) + 10) % BRICKS.length]), cx + (c % 2 ? .02 : -.02), .2 + (c + .5) * BH, cz, sx, BH - .02, sz, chimney);
   const chimneyHeight = .2 + chimneyBricks * BH;
+  if (cutaway) { // the fireplace inside: a stone surround, a mantel shelf, a hearth and the sooty back
+    const fx = W - BT / 2 - .06, fz = -D * .45, soot = lambert(THREE, 0x2a2420);
+    for (const s of [-1, 1]) kit.mesh(kit.box, stone, fx, .75, fz + s * .55, .16, 1.3, .24, body);
+    kit.mesh(kit.box, stone, fx, 1.42, fz, .2, .2, 1.4, body);
+    kit.mesh(kit.box, darkWood, fx - .08, 1.58, fz, .34, .08, 1.6, body); // the mantel shelf
+    kit.mesh(kit.box, stone, fx - .45, .24, fz, .9, .06, 1.5, body); // the hearth stone
+    kit.mesh(kit.box, soot, W + .9, .9, 0 + fz, .06, 1.4, .8, body); // the chimney's sooty back
+  }
   kit.mesh(kit.box, lambert(THREE, 0x1e1a1a), 0, chimneyHeight - .5, 0, .82, 1, .8, chimney); // the sooty flue
   for (const [cx, cz, sx, sz] of [[0, -.6, 1.5, .2], [0, .6, 1.5, .2], [-.65, 0, .2, 1.4], [.65, 0, .2, 1.4]]) kit.mesh(kit.box, stone, cx, chimneyHeight + .06, cz, sx, .12, sz, chimney);
   // The roof frame: gable posts, a ridge beam and rafters; tiles on only part of it.
@@ -212,8 +244,10 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     rest() { pop = 0; flare = 0; } });
   root.updateWorldMatrix(true, true);
   const chimneyTop = root.localToWorld(new THREE.Vector3(W + .5, chimneyHeight + .1, -D * .45));
+  // Where a wolf comes down the chimney (world points): the top, the bottom of the flue, the hearth.
+  const flueBottom = root.localToWorld(new THREE.Vector3(W + .5, .4, -D * .45)), hearth = root.localToWorld(new THREE.Vector3(W - .9, .25, -D * .45));
   if (finished) return {
-    id: 'brick-house', object: root, hit, root, torches, chimneyTop, windows, wallTop,
+    id: 'brick-house', object: root, hit, root, torches, chimneyTop, windows, wallTop, flueBottom, hearth,
     /** Wolfie's huff (or a tap): the house hardly moves, a puff of dust at its feet. */
     withstand() { dusted = false; sturdy.trigger(); },
     onTap() { dusted = false; sturdy.trigger(); sound('bricksStack'); },

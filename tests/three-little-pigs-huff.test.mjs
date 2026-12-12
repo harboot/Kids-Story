@@ -81,3 +81,24 @@ test('strong: three huffs leave the brick house standing and Wolfie out of breat
   assert.ok(headY('pip') > sill + .3, 'the pigs peek out again');
   loader.unload();
 });
+
+// Scene 8 (user): the brick house's front wall is taken away and only drawn as lines;
+// Wolfie slides from the roof down the chimney into the soap tub, and climbs back up.
+test('chimney: an open-front house, and Wolfie goes down the chimney into the tub and back', () => {
+  const factories = story.load().sceneFactories;
+  const index = factories.findIndex(entry => entry.id === 'chimney');
+  const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
+  const scene = loader.load(factories[index], index);
+  const target = id => scene.tapTargets.find(t => t.id === id);
+  const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) scene.update(1 / 60); };
+  assert.ok(scene.scene.getObjectByName('Front wall outline')?.isLineSegments, 'the front wall is drawn as lines');
+  const wolf = target('wolfie').object, tub = target('soap-tub').object;
+  const roofY = wolf.position.y;
+  assert.ok(roofY > 4, 'Wolfie starts up on the roof');
+  target('wolfie').onTap();
+  run(3.3);
+  assert.ok(Math.hypot(wolf.position.x - tub.position.x, wolf.position.z - tub.position.z) < .05 && wolf.position.y < 1, 'he lands in the soap tub');
+  for (let k = 0; k < 3; k++) { target('wolfie').onTap(); run(3.3); }
+  assert.ok(Math.abs(wolf.position.y - roofY) < .05, 'every third tap in the tub he climbs back onto the roof');
+  loader.unload();
+});
