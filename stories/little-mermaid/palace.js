@@ -17,7 +17,7 @@ export const DUSK = Object.freeze({ sand: 0xd8b48a, wetSand: 0xa88a6a, grass: 0x
  * then right to left) and brings the prince out onto the balcony to look over the
  * sea; both last about five seconds. The balcony is also returned as its own target.
  */
-export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw, scale = 1 }) {
+export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw, scale = 1, prince: withPrince = true }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Palace', x, y, z, yaw);
   root.scale.setScalar(scale);
@@ -87,7 +87,7 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
     root,
     palace: {
       id: 'palace', object: root, hit,
-      onTap() { glowReaction.trigger(); balconyReaction.trigger(); sound('palace'); },
+      onTap() { glowReaction.trigger(); if (withPrince) balconyReaction.trigger(); sound('palace'); },
     },
     balcony: {
       id: 'balcony', object: balcony, hit: balconyHit,

@@ -1,11 +1,12 @@
 // THREE-free 360° orbit around a scene's target on the vertical axis.
 // Dragging across the screen turns the scene; releasing coasts briefly to a stop.
-// Dragging up or down raises or lowers the camera a little (±`tiltRange` of its
-// height above the target, 30%), and it stays there.
+// Dragging up or down raises or lowers the camera, and it stays there: down to
+// `tiltRange` (30%) below its height above the target, and up to `tiltUp` degrees
+// (20°) steeper than 30% above it.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3 }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20 }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
@@ -55,9 +56,14 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     get distanceScale() { return distanceScale; },
     reset() { angle = 0; velocity = 0; pending = 0; holding = false; tilt = 0; },
     pose() {
-      const a = startAngle + angle;
+      const a = startAngle + angle, height = (position[1] - target[1]) * distanceScale, across = radius * distanceScale;
+      let rise = height * (1 + tilt * tiltRange);
+      if (tilt > 0) { // up: from the normal angle to 20° beyond the 30% height
+        const from = Math.atan2(height, across), to = Math.atan2(height * (1 + tiltRange), across) + tiltUp * Math.PI / 180;
+        rise = across * Math.tan(Math.min(1.4, from + (to - from) * tilt));
+      }
       return {
-        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + (position[1] - target[1]) * distanceScale * (1 + tilt * tiltRange),
+        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + rise,
           target[2] + Math.cos(a) * radius * distanceScale],
         target: [...target],
       };
