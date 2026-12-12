@@ -78,6 +78,16 @@ export const SOUNDS = Object.freeze({
   whirlpool: [noise(60, 72, 1.2, .04, 0, 1, .1), tone(67, 79, .8, .025, .2)],
   pelican: [...[0, .45, .9].map(t => noise(70, 60, .25, .04, t, 1.8, .02)), tone(62, 58, .2, .03, 1.3)],
   pelicanGulp: [tone(55, 50, .25, .045), tone(52, 57, .2, .04, .5), note(76, .3, .025, .9, { wave: 'sine' })],
+  dance: bell([76, 79, 84, 88, 91, 88, 84, 79], .04, { step: .16, duration: .4, wave: 'sine' }),
+  curtsy: bell([84, 79, 76, 72, 76], .035, { step: .22, duration: .5, wave: 'sine' }),
+  clap: [0, .25, .5, .75, 1, 1.25].map(t => noise(88, 84, .05, .06, t, 4, .003)),
+  princeBow: [tone(60, 67, .35, .035), ...bell([72, 76, 79], .035, { step: .2, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .4])],
+  fountain: [noise(72, 80, 1, .035, 0, 1.5, .1), tone(67, 79, .4, .025, .1)],
+  fountainRing: [noise(70, 64, .8, .035, 0, 1.4, .08), ...bell([84, 88, 91, 96], .03, { step: .08 }).map(n => [n[0], n[1], n[2] + .3])],
+  flowers: bell([79, 83, 86, 91, 95], .035, { step: .12, duration: .5, wave: 'sine' }),
+  doves: [...[0, .2, .4, .6, .8].map(t => noise(74, 66, .15, .035, t, 2, .01)), tone(67, 64, .3, .03, 1.6)],
+  coo: [tone(60, 57, .35, .04), tone(62, 58, .35, .035, .45), tone(60, 57, .4, .035, .9)],
+  harp: bell([67, 71, 74, 79, 83, 86, 91, 86, 83], .035, { step: .11, duration: .8, wave: 'triangle' }),
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 
