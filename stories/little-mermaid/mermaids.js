@@ -15,11 +15,11 @@ const TAU = Math.PI * 2;
 const TAIL_SEGMENTS = 6;
 
 export const MERMAIDS = Object.freeze([
-  Object.freeze({ id: 'little-mermaid', name: 'Little Mermaid', height: 1.25, headSize: 1.2, x: 0, y: 1.35, z: .7, yaw: 0,
+  Object.freeze({ id: 'little-mermaid', name: 'Little Mermaid', height: 2, headSize: 1.2, x: 0, y: 2, z: .7, yaw: 0,
     skin: '#f1c7a5', hair: { style: 'long', color: '#f2c14e' }, top: '#ff8fa3', tail: 0x36c2c9, fin: 0xff9ec4, scale: 0x7fe3e0 }),
-  Object.freeze({ id: 'sister-1', name: 'Big sister Coral', height: 1.4, headSize: 1.12, x: -1.7, y: 1.6, z: -.7, yaw: .7,
+  Object.freeze({ id: 'sister-1', name: 'Big sister Coral', height: 1.65, headSize: 1.12, x: -1.7, y: 1.8, z: -.7, yaw: .7,
     skin: '#c98b62', hair: { style: 'bun', color: '#4a2f2a' }, top: '#ffd166', tail: 0x6b7cff, fin: 0xb9a4ff, scale: 0x9fb0ff }),
-  Object.freeze({ id: 'sister-2', name: 'Big sister Pearl', height: 1.45, headSize: 1.1, x: 1.6, y: 1.9, z: -1.1, yaw: -.6,
+  Object.freeze({ id: 'sister-2', name: 'Big sister Pearl', height: 1.7, headSize: 1.1, x: 1.6, y: 1.9, z: -1.1, yaw: -.6,
     skin: '#8d5a3c', hair: { style: 'ponytail', color: '#1f1a24' }, top: '#9de0c0', tail: 0xe05aa0, fin: 0xffb3d9, scale: 0xf28cc0 }),
 ]);
 
@@ -77,8 +77,8 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
   const turn = createRigRotator(character);
   const kinds = style === 'flip' ? ['flip', 'twirl'] : ['spin', 'cheer'];
   const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl' };
-  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0;
-  const reaction = createTapReaction({ duration: style === 'flip' ? 1.6 : 1.8, variations: 2,
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0;
+  const reaction = createTapReaction({ duration: style === 'flip' ? 2.4 : 2.6, variations: 2,
     apply(t, variation) {
       const kind = kinds[variation], e = pulse(t), calm = reducedMotion();
       kick = kind === 'cheer' ? e * 1.6 : e;
@@ -116,11 +116,15 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
       }
       if (waveArm) {
         turn('rightShoulder', -1.6 * waveArm, 0, -.4 * waveArm);
-        turn('rightElbow', -.6 * waveArm - .3 * waveArm * Math.sin(time * 14));
+        turn('rightElbow', -.6 * waveArm - .3 * waveArm * Math.sin(wave));
       }
-      const speed = 2.2 + kick * 6, amplitude = (.14 + kick * .25) * calm;
-      tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(t * speed - s * .6) * amplitude * (s ? 1 : .4); });
-      tail.fin.rotation.x = Math.sin(t * speed - TAIL_SEGMENTS * .6) * amplitude * 1.4;
+      // Phases advance by speed × dt, so a speed change during a reaction never
+      // jumps the wave (sin(time × speed) would shake when the speed changes).
+      swim += dt * (2.2 + kick * 2.6);
+      wave += dt * 7;
+      const amplitude = (.14 + kick * .22) * calm;
+      tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4); });
+      tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
     },
     reset() { reaction.reset(); },
   };

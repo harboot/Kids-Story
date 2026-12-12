@@ -53,8 +53,8 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   });
   const leader = fish[0];
   const hit = createHitBox(THREE, leader.body, { radius: .55, name: `${id} hit area` });
-  let angle = phase, boost = 0, wagBoost = 0, loop = 0;
-  const reaction = createTapReaction({ duration: 1.4, variations: 2,
+  let angle = phase, boost = 0, wagBoost = 0, loop = 0, wag = 0;
+  const reaction = createTapReaction({ duration: 2, variations: 2,
     apply(t, variation) {
       boost = pulse(t) * (reducedMotion() ? .5 : variation ? .8 : 2.6);
       wagBoost = pulse(t) * 2;
@@ -84,8 +84,9 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
       angle += speed / radius * (1 + boost) * dt;
       place(time);
       const calm = reducedMotion() ? .4 : 1;
+      wag += dt * (6 + wagBoost * 2.5); // Accumulated, so a faster wag never jumps.
       for (const member of fish) {
-        member.tail.rotation.y = Math.sin(time * (7 + wagBoost * 6) + member.lag * 4) * .45 * calm;
+        member.tail.rotation.y = Math.sin(wag + member.lag * 4) * .45 * calm;
         member.body.rotation.x = loop;
       }
     },
@@ -113,7 +114,7 @@ export function createJellyfish({ THREE, scene, kit, sound = () => {}, reducedMo
   }
   const hit = createHitBox(THREE, root, { radius: .6, y: -.15, name: `${id} hit area` });
   let rise = 0, squeeze = 0, twirl = 0;
-  const reaction = createTapReaction({ duration: 1.3, variations: 2,
+  const reaction = createTapReaction({ duration: 2, variations: 2,
     apply(t, variation) {
       squeeze = variation ? pulse(t) * .4 : pulse(t * 2 % 1);
       rise = pulse(t) * (reducedMotion() ? .2 : variation ? .3 : .9);

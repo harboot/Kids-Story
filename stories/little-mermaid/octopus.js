@@ -48,7 +48,7 @@ export function createOctopus({ THREE, scene, kit, sea, bubbles, sound = () => {
   });
 
   const hit = createHitBox(THREE, body, { radius: .9, y: 0, name: `${id} hit area` });
-  let wave = 0, spin = 0;
+  let wave = 0, spin = 0, swim = 0;
   const reaction = createTapReaction({ duration: 2, variations: 2,
     apply(t, variation) {
       wave = pulse(t);
@@ -68,11 +68,12 @@ export function createOctopus({ THREE, scene, kit, sea, bubbles, sound = () => {
     update(dt, time) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1;
-      const amplitude = (.12 + wave * .5) * calm, speed = 1.4 + wave * 5;
+      const amplitude = (.12 + wave * .5) * calm;
+      swim += dt * (1.4 + wave * 2.2); // Accumulated, so speed changes never jump the wave.
       for (const { joints, phase } of tentacles) joints.forEach((joint, s) => {
         // Tips curl up a little; the wave travels from the root to the tip.
-        joint.rotation.x = (s ? -.2 - s * .04 : 0) + Math.sin(time * speed + phase - s * .7) * amplitude;
-        joint.rotation.y = Math.cos(time * speed * .7 + phase - s * .5) * amplitude * .5;
+        joint.rotation.x = (s ? -.2 - s * .04 : 0) + Math.sin(swim + phase - s * .7) * amplitude;
+        joint.rotation.y = Math.cos(swim * .7 + phase - s * .5) * amplitude * .5;
       });
       body.position.y = .95 + Math.sin(time * 1.1) * .06 + wave * .25;
       body.rotation.y = spin;

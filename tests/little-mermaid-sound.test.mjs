@@ -47,7 +47,7 @@ test('kelp tufts and coral gardens are tappable too', () => {
   coral.onTap({});
   run(scene, .5);
   assert.ok(coral.object.scale.y > 1.05, 'coral bounces');
-  run(scene, 1);
+  run(scene, 1.5);
   assert.equal(coral.object.scale.y, 1);
   loader.unload();
 });
