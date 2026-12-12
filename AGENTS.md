@@ -53,6 +53,9 @@ objects to see them react.
   8 on), take the front wall away like a doll's house and draw it, its door and its
   windows only as thin lines (`createBrickHouse` options `finished` and `cutaway`).
   `fading-walls.js` remains for reference but is not used by the scenes.
+- Interiors in "Pinocchio" (Geppetto's workshop, inside the whale) follow the same
+  fixed doll's-house cutaway: only the front wall is taken away and drawn as lines
+  with its door and windows (`stories/pinocchio/rooms.js`); no wall ever fades.
 - The Three Little Pigs' characters use the Universal Humanoid body and rig with an
   animal head, gloves and a tail of their own (`characters.js`): a documented exception.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props

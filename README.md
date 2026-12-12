@@ -215,6 +215,18 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
+### Pinocchio (in progress)
+
+The third story (`stories/pinocchio/`, plan: nine scenes after Collodi's novel, with
+Pinocchio, Geppetto, Chirp the cricket, Stella the star fairy, Bruno the bear, Wick
+the rabbit and Big Blue the whale; see `stories/pinocchio/SCENES.md`). Stage 1 is the
+foundation: the story is listed in Choose Story (placeholder thumbnail), and scene 1
+has Geppetto's workshop on a golden afternoon as a doll's house (`rooms.js`:
+`createWorkshopRoom`, solid plaster walls with a round window, a tiled roof, the
+front wall, door and window drawn only as lines with `createOutline`; no fading
+walls), a workbench and Italian cypresses. Open it with `?story=pinocchio`
+(`&scene=workshop`).
+
 ## Development
 
 The project uses native JavaScript modules and vendored Three.js and needs WebGL 2.
