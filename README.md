@@ -156,7 +156,7 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   building site. Penny is still busy building (always working; tap: lays a brick,
   then lifts her shovel proudly). Her very detailed half-built brick house has
   instanced bricks in running bond with mortar, walls stepped where the work stopped,
-  a door frame and windows, a tall chimney, part of the roof frame with a few tiles,
+  a door frame and windows, a big hollow chimney (wide enough for Wolfie later), part of the roof frame with a few tiles,
   scaffolding and a ladder (tap: the top bricks hop as if laid again, then the
   torches flare). Also the brick pile (bricks hop into a neat row), Pip and Pod
   (laugh, then wave), an owl on a birch stump (hoots and looks round, then spreads

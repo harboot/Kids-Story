@@ -61,17 +61,17 @@ export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
  * Taps: the top bricks hop and settle as if laid again; then the torches flare up.
  * Returns the tap target, plus `chimneyTop` (world point).
  */
-export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 4.2, depth = 3.4, courses = 20, torches: torchSpots = [] }) {
+export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 7, depth = 5.6, courses = 26, torches: torchSpots = [] }) {
   const root = addGroup(THREE, scene, 'Brick house', x, 0, z, yaw);
   const random = seededRandom(29);
   const W = width / 2, D = depth / 2, { length: BL, height: BH, thick: BT } = BRICK, full = courses * BH;
   const wood = lambert(THREE, 0x8a6440), darkWood = lambert(THREE, 0x5a3a22), stone = lambert(THREE, 0x8a8a90), white = lambert(THREE, 0xeeeae0), glass = lambert(THREE, 0x6a8ab0);
   // The walls: where each wall stopped (in courses) and where its openings are.
   const walls = [
-    { name: 'back', length: width + BT, at: u => [u, -D], yaw: 0, top: () => courses, holes: [{ a: -.3, b: .3, y0: 6, y1: 11 }] },
-    { name: 'right', length: depth - BT, at: u => [W, u], yaw: Math.PI / 2, top: () => courses, holes: [{ a: -.4, b: .4, y0: 6, y1: 12 }] },
+    { name: 'back', length: width + BT, at: u => [u, -D], yaw: 0, top: () => courses, holes: [{ a: -1.9, b: -1.3, y0: 7, y1: 13 }, { a: 1.3, b: 1.9, y0: 7, y1: 13 }] },
+    { name: 'right', length: depth - BT, at: u => [W, u], yaw: Math.PI / 2, top: () => courses, holes: [{ a: .3, b: 1.3, y0: 7, y1: 14 }] },
     { name: 'left', length: depth - BT, at: u => [-W, u], yaw: Math.PI / 2, top: u => courses - Math.floor((u / (depth - BT) + .5) * 5) * 2, holes: [] },
-    { name: 'front', length: width + BT, at: u => [u, D], yaw: 0, top: u => 10 + Math.floor((u / (width + BT) + .5) * 5) * 2, holes: [{ a: -.48, b: .48, y0: 0, y1: 12 }, { a: 1.05, b: 1.65, y0: 6, y1: 11 }] },
+    { name: 'front', length: width + BT, at: u => [u, D], yaw: 0, top: u => 12 + Math.floor((u / (width + BT) + .5) * 6) * 2, holes: [{ a: -.56, b: .56, y0: 0, y1: 14 }, { a: -2.4, b: -1.8, y0: 7, y1: 13 }, { a: 1.8, b: 2.4, y0: 7, y1: 13 }] },
   ];
   const cells = [];
   for (const wall of walls) {
@@ -111,10 +111,10 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   kit.mesh(kit.box, stone, 0, .1, 0, width + BT + .16, .2, depth + .16, body);
   kit.mesh(kit.box, lambert(THREE, 0x4a3a30), 0, .205, 0, width - BT, .01, depth - BT, body);
   // The door frame (taller than the wall around it) with a plank door, and window frames.
-  for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .52, 1.05, D, .1, 1.7, BT + .04, body);
-  kit.mesh(kit.box, darkWood, 0, 1.9, D, 1.2, .14, BT + .06, body);
-  for (let k = 0; k < 4; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.33 + k * .22, 1, D + .03, .21, 1.56, .05, body);
-  kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .3, 1, D + .08, .05, .05, .05, body);
+  for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .62, 1.15, D, .12, 1.95, BT + .04, body);
+  kit.mesh(kit.box, darkWood, 0, 2.15, D, 1.45, .16, BT + .06, body);
+  for (let k = 0; k < 5; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.44 + k * .22, 1.12, D + .03, .21, 1.82, .05, body);
+  kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .36, 1.1, D + .08, .05, .05, .05, body);
   const windowFrame = (wx, wy, wz, ry, w, h) => {
     const g = addGroup(THREE, body, 'Window', wx, wy, wz, ry);
     kit.mesh(kit.box, glass, 0, 0, 0, w - .08, h - .08, .03, g);
@@ -122,18 +122,25 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     kit.mesh(kit.box, white, 0, 0, .02, .04, h, .04, g);
     kit.mesh(kit.box, stone, 0, -h / 2 - .06, .06, w + .2, .07, BT + .14, g);
   };
-  windowFrame(1.35, .2 + 8.5 * BH, D, 0, .6, 5 * BH);
-  windowFrame(0, .2 + 8.5 * BH, -D, 0, .6, 5 * BH);
-  windowFrame(W, .2 + 9 * BH, 0, Math.PI / 2, .8, 6 * BH);
-  // A tall chimney against the right wall, with a few loose bricks on top.
-  const chimney = addGroup(THREE, body, 'Chimney', W + .32, 0, -D * .45);
-  const chimneyBricks = 34;
-  for (let c = 0; c < chimneyBricks; c++) for (const [cx, cz, sx, sz] of [[0, -.22, .62, .2], [0, .22, .62, .2], [-.22, 0, .2, .3], [.22, 0, .2, .3]])
+  for (const s of [-1, 1]) {
+    windowFrame(s * 2.1, .2 + 10 * BH, D, 0, .6, 6 * BH);
+    windowFrame(s * 1.6, .2 + 10 * BH, -D, 0, .6, 6 * BH);
+  }
+  windowFrame(W, .2 + 10.5 * BH, .8, Math.PI / 2, 1, 7 * BH); // in the right wall's opening (z .3 to 1.3)
+  // A big, wide chimney against the right wall: hollow (wide enough for a wolf to
+  // climb down later), with a dark flue inside and a wider rim at the top.
+  const rise = width * .33;
+  const chimney = addGroup(THREE, body, 'Chimney', W + .5, 0, -D * .45);
+  const chimneyBricks = Math.ceil((full + rise + 1.1) / BH);
+  for (let c = 0; c < chimneyBricks; c++) for (const [cx, cz, sx, sz] of [[0, -.52, 1.3, .24], [0, .52, 1.3, .24], [-.53, 0, .24, .8], [.53, 0, .24, .8]])
     kit.mesh(kit.box, kit.matte(BRICKS[(c + Math.round(cx * 10) + 10) % BRICKS.length]), cx + (c % 2 ? .02 : -.02), .2 + (c + .5) * BH, cz, sx, BH - .02, sz, chimney);
+  const chimneyHeight = .2 + chimneyBricks * BH;
+  kit.mesh(kit.box, lambert(THREE, 0x1e1a1a), 0, chimneyHeight - .5, 0, .82, 1, .8, chimney); // the sooty flue
+  for (const [cx, cz, sx, sz] of [[0, -.6, 1.5, .2], [0, .6, 1.5, .2], [-.65, 0, .2, 1.4], [.65, 0, .2, 1.4]]) kit.mesh(kit.box, stone, cx, chimneyHeight + .06, cz, sx, .12, sz, chimney);
   // The roof frame: gable posts, a ridge beam and rafters; tiles on only part of it.
-  const rise = 1.5, eave = .3, ridgeY = full + .2 + rise, wallTop = full + .2;
+  const eave = .3, ridgeY = full + .2 + rise, wallTop = full + .2;
   // (Only over the back of the house, where the walls are already full height.)
-  const frameFrom = -D - .1, frameTo = -D + .62, frameMid = (frameFrom + frameTo) / 2, frameLength = frameTo - frameFrom;
+  const frameFrom = -D - .1, frameTo = -D + depth * .28, frameMid = (frameFrom + frameTo) / 2, frameLength = frameTo - frameFrom;
   beam(THREE, kit, body, wood, [0, wallTop, -D], [0, ridgeY, -D], .12);
   beam(THREE, kit, body, wood, [0, wallTop - .2, frameTo], [0, ridgeY, frameTo], .1); // a prop holding the ridge until the walls are up
   kit.mesh(kit.box, wood, 0, ridgeY, frameMid, .14, .16, frameLength + .3, body);
@@ -148,37 +155,38 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   }
   // Clay roof tiles on the back half of the right slope (the rest is still to do).
   const angle = Math.atan2(rise, W), tile = lambert(THREE, 0xc0583a), tileDark = lambert(THREE, 0xa84a30);
-  for (let row = 0; row < 6; row++) for (let k = 0; k < 3; k++) {
-    if (row > 3 && k > 1) continue; // a ragged edge where the tiling stopped
+  for (let row = 0; row < 6; row++) for (let k = 0; k < 6; k++) {
+    if (row > 3 && k > 3) continue; // a ragged edge where the tiling stopped
     const f = (row + .5) / 7, tx = (W + eave) * (1 - f), ty = wallTop - eave * rise / W * (1 - f) + (ridgeY - wallTop + eave * rise / W) * f + .13;
     const t = kit.mesh(kit.box, (row + k) % 2 ? tile : tileDark, tx, ty, -D - .15 + k * .26, (W + eave) / Math.cos(angle) / 7 * 1.15, .05, .26, body);
     t.rotation.z = -angle;
   }
   // Scaffolding along the unfinished left wall, with planks, a ladder and bricks waiting.
   const scaffold = addGroup(THREE, body, 'Scaffold', -W - .7, 0, 0);
-  for (const sz of [-1, 1]) for (const sx of [-.3, .3]) beam(THREE, kit, scaffold, wood, [sx, 0, sz * (D - .2)], [sx, 2.6, sz * (D - .2)], .07);
-  for (const y of [1.2, 2.2]) {
+  for (const sz of [-1, 1]) for (const sx of [-.3, .3]) beam(THREE, kit, scaffold, wood, [sx, 0, sz * (D - .2)], [sx, full + .4, sz * (D - .2)], .07);
+  const levels = [full * .4, full * .78];
+  for (const y of levels) {
     for (let k = 0; k < 3; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.3 + k * .3, y, 0, .27, .05, depth - .2, scaffold);
     for (const sx of [-.3, .3]) kit.mesh(kit.box, darkWood, sx, y - .06, 0, .06, .06, depth - .3, scaffold);
   }
-  beam(THREE, kit, scaffold, darkWood, [-.33, .2, -D + .2], [-.33, 2.2, D - .2], .04);
-  beam(THREE, kit, scaffold, darkWood, [.33, .2, D - .2], [.33, 2.2, -D + .2], .04);
-  for (let k = 0; k < 6; k++) kit.mesh(kit.box, kit.matte(BRICKS[k % BRICKS.length]), -.1 + (k % 3) * .12, 1.29 + Math.floor(k / 3) * .14, .6, .1, .12, .28, scaffold);
-  kit.mesh(new THREE.CylinderGeometry(.14, .11, .26, 8), lambert(THREE, 0x8a8a90), .15, 2.36, -.6, 1, 1, 1, scaffold);
-  const ladder = addGroup(THREE, scaffold, 'Ladder', -.9, 0, .8);
+  beam(THREE, kit, scaffold, darkWood, [-.33, .2, -D + .2], [-.33, levels[1], D - .2], .04);
+  beam(THREE, kit, scaffold, darkWood, [.33, .2, D - .2], [.33, levels[1], -D + .2], .04);
+  for (let k = 0; k < 6; k++) kit.mesh(kit.box, kit.matte(BRICKS[k % BRICKS.length]), -.1 + (k % 3) * .12, levels[0] + .09 + Math.floor(k / 3) * .14, .6, .1, .12, .28, scaffold);
+  kit.mesh(new THREE.CylinderGeometry(.14, .11, .26, 8), lambert(THREE, 0x8a8a90), .15, levels[1] + .16, -.6, 1, 1, 1, scaffold);
+  const ladder = addGroup(THREE, scaffold, 'Ladder', -1.25, 0, 1.2);
   ladder.rotation.z = -.28;
-  for (const s of [-1, 1]) kit.mesh(kit.box, wood, 0, 1.25, s * .22, .06, 2.5, .06, ladder);
-  for (let k = 0; k < 8; k++) kit.mesh(kit.box, wood, 0, .25 + k * .3, 0, .05, .04, .44, ladder);
+  for (const s of [-1, 1]) kit.mesh(kit.box, wood, 0, 1.75, s * .22, .06, 3.5, .06, ladder);
+  for (let k = 0; k < 11; k++) kit.mesh(kit.box, wood, 0, .25 + k * .3, 0, .05, .04, .44, ladder);
   batchStaticMeshes(THREE, body);
   // Torches round the house (they flare on a tap).
   const torches = torchSpots.map(spot => createTorch(THREE, root, spot));
-  const hit = createHitBox(THREE, root, { radius: 2.7, y: 1.6, name: 'brick-house hit area' });
+  const hit = createHitBox(THREE, root, { radius: width * .55, y: 2, name: 'brick-house hit area' });
   let pop = 0, flare = 0, flared = false;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { pop = variation ? 0 : t; flare = variation ? hold(t, 0, .78) : 0; },
     rest() { pop = 0; flare = 0; } });
   root.updateWorldMatrix(true, true);
-  const chimneyTop = root.localToWorld(new THREE.Vector3(W + .32, .2 + chimneyBricks * BH + .1, -D * .45));
+  const chimneyTop = root.localToWorld(new THREE.Vector3(W + .5, chimneyHeight + .1, -D * .45));
   return {
     id: 'brick-house', object: root, hit, root, torches, chimneyTop,
     onTap() { flared = false; sound(reaction.trigger() ? 'torch' : 'bricksStack'); },
