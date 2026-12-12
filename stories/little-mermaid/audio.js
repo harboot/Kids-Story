@@ -59,6 +59,15 @@ export const SOUNDS = Object.freeze({
   girlWave: [tone(72, 79, .25, .045), tone(74, 81, .25, .04, .35), ...bell([84, 88], .03, { step: .15 }).map(n => [n[0], n[1], n[2] + .7])],
   peek: [tone(76, 84, .2, .03), note(88, .3, .025, .25, { wave: 'sine' }), noise(68, 54, .5, .04, 1.6, 1.2, .02)],
   shell: bell([84, 88, 91, 96], .04, { step: .09, duration: .4, wave: 'sine' }),
+  palace: bell([72, 76, 79, 84, 88, 91, 96, 100], .03, { step: .16, duration: .5, wave: 'sine' }),
+  balcony: [tone(60, 64, .2, .03), ...bell([76, 79, 84], .035, { step: .22, duration: .6, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .35])],
+  boat: [noise(64, 54, .6, .04, 0, 1.1, .03), tone(55, 52, .3, .03, .2), noise(76, 70, .2, .025, .6, 2, .01)],
+  boatTurn: [noise(64, 54, .8, .035, 0, 1.1, .03), tone(57, 60, .5, .03, .3)],
+  swan: [...[0, .35, .7].map(t => noise(70, 60, .22, .04, t, 1.8, .02)), tone(74, 70, .15, .035, 1.05)],
+  swanDip: [tone(72, 67, .2, .035), noise(70, 58, .4, .035, .45, 1.2, .02), note(88, .3, .02, .7, { wave: 'sine' })],
+  sigh: [tone(67, 60, .9, .035), note(84, .5, .02, .6, { wave: 'sine' }), note(88, .5, .02, .8, { wave: 'sine' })],
+  dream: bell([76, 79, 83, 86, 83], .03, { step: .28, duration: .7, wave: 'sine' }),
+  sisterHug: [noise(64, 52, .5, .035, 0, 1.1, .02), ...bell([67, 72, 76, 79], .04, { step: .16, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 

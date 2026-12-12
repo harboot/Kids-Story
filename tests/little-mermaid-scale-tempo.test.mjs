@@ -7,7 +7,7 @@ import story from '../stories/little-mermaid/index.js';
 // Size and tempo rules for every scene (see AGENTS.md): no tappable object smaller
 // than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
-const SCENERY = /^(kelp-|coral-|shipwreck$|ship$|moon$|sky$|clouds$|waves$|bell$|orange-tree$)/; // scenery, not figures
+const SCENERY = /^(kelp-|coral-|shipwreck$|ship$|moon$|sky$|clouds$|waves$|bell$|orange-tree$|palace$|balcony$)/; // scenery, not figures
 
 const FACTORIES = story.load().sceneFactories;
 function build(index) {
@@ -40,7 +40,7 @@ eachScene('no tappable character, animal or treasure is too small, and the Littl
 });
 
 eachScene('the mermaids float above the sea floor', index => {
-  if (['birthday', 'storm', 'beach'].includes(FACTORIES[index].id)) return; // at the surface or behind the rock, tails under the water
+  if (['birthday', 'storm', 'beach', 'palace'].includes(FACTORIES[index].id)) return; // at the surface or behind the rock, tails under the water
   const { loader, scene } = build(index);
   for (const id of ['little-mermaid', 'sister-1', 'sister-2']) {
     const target = scene.tapTargets.find(t => t.id === id);

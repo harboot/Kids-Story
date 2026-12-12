@@ -28,5 +28,10 @@ export const metadata = Object.freeze({
       title: 'Saved on the Shore',
       text: 'In the morning, she laid the prince on a sandy beach. A kind girl found him and helped him wake up. The Little Mermaid watched from behind a rock, but the prince never saw her.',
     }),
+    Object.freeze({
+      id: 'palace',
+      title: 'The Palace by the Sea',
+      text: 'Back home, she could not stop thinking about the prince. Her sisters showed her where his palace stood, and every evening she swam there to watch the lights.',
+    }),
   ]),
 });
