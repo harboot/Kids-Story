@@ -35,7 +35,7 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 Written for Kids-Story (not copied): the story shell and its helpers
 (`story-shell.js`, `story-scene.js`, `story-picker.js`, `story-framing.js`,
-`scene-orbit.js`, `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints), `static-batch.js` (bakes
+`scene-orbit.js`, `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints and firework bursts), `effects/splash.js` (pooled water droplets), `static-batch.js` (bakes
 static solid meshes of a group into one InstancedMesh per geometry) and `pwa.js`
 (registers the offline service worker `sw.js`, which `scripts/generate-sw.mjs`
 generates; Kids-World's release-based PWA was not copied).

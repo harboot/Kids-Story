@@ -13,5 +13,10 @@ export const metadata = Object.freeze({
       title: 'Treasures from Above',
       text: "One day, the Little Mermaid found strange treasures from the world above: a rusty silver spoon, a cracked mirror and an old music box. 'Who made these?' she wondered.",
     }),
+    Object.freeze({
+      id: 'birthday',
+      title: 'The Fifteenth Birthday',
+      text: 'On her fifteenth birthday, the Little Mermaid swam up to the surface for the very first time. She saw a big ship full of lanterns, and a young prince laughing on the deck.',
+    }),
   ]),
 });

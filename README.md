@@ -39,6 +39,10 @@ fish, crabs, starfish, an octopus and her two older sisters.
   cracked mirror, an old music box with a dancer and an open chest; the Little
   Mermaid wonders at them. It reuses scene 1's sea floor, mermaid and creatures.
   Use the ‹ › buttons at the top left to move between scenes.
+- Scene 3 "The Fifteenth Birthday": the sea surface at night with stars, the
+  moon (tap: glow, twinkle), fireworks (tap the sky), a ship strung with lanterns,
+  the laughing prince on deck, two dolphins, the sisters far off (wave, then dive)
+  and the Little Mermaid rising from the water with a tail splash.
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow).
@@ -55,7 +59,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
 
-Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`). Add
+Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
 ## Development

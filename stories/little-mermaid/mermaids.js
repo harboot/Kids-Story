@@ -78,7 +78,7 @@ function buildWonderBubble(THREE, parent, y) {
  * between two reactions: the Little Mermaid spins and waves, then cheers with both
  * arms up; a sister somersaults, then twirls and waves.
  */
-export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin' } = {}) {
+export function createMermaid({ THREE, scene, bubbles, splash = null, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin', water = null } = {}) {
   const character = createHumanoidCharacter({
     version: 1, id: look.id,
     body: { preset: 'female', height: look.height, headSize: look.headSize },
@@ -95,37 +95,54 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
   const tail = buildTail(THREE, character.joints.get('hips'), look, look.height);
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: .1, name: `${look.id} hit area` });
   const turn = createRigRotator(character);
-  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'] }[style] ?? ['spin', 'cheer'];
-  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder' };
+  // Styles: spin (scene 1), flip (sisters), wonder (scene 2), surface (scene 3: she
+  // rises from the water and flicks her tail up in a splash), waveDive (scene 3
+  // sisters: they wave, then dive under and come back up).
+  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'] }[style] ?? ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave' };
   // "wonder" (scene 2): she tilts her head, leans in and a "?" bubble rises, eyes sparkling.
   const thought = kinds.includes('wonder') ? buildWonderBubble(THREE, root, look.height * .95) : null;
-  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0;
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0;
   const reaction = createTapReaction({ duration: style === 'flip' ? 2.4 : 2.6, variations: 2,
     apply(t, variation) {
       const kind = kinds[variation], e = pulse(t), calm = reducedMotion();
       kick = kind === 'cheer' ? e * 1.6 : kind === 'wonder' ? e * .3 : e;
       wonder = kind === 'wonder' ? e : 0;
       wonderTime = t;
-      waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
+      rise = kind === 'surface' ? e : 0;
+      // Wave during the first third, then dive under and come back up.
+      dive = kind === 'waveDive' && !calm ? pulse((t - .32) / .68) : 0;
+      if (kind === 'waveDive') { waveArm = pulse(t / .36); kick = dive; }
+      if (kind === 'surface') kick = e * .9;
+      // Splashes: the tail flick at its height (surface), into and out of the water (dive).
+      const marks = kind === 'surface' ? [.45] : kind === 'waveDive' ? [.36, .9] : [];
+      while (splashed < marks.length && t >= marks[splashed]) { splashed++; makeSplash(); }
+      if (kind !== 'waveDive') waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
       cheer = kind === 'cheer' ? e : 0;
       flip = kind === 'flip' ? (calm ? e * .4 : t * TAU) : 0;
       spin = kind === 'spin' ? (calm ? e * .6 : t * TAU) : kind === 'twirl' ? (calm ? e * .6 : t * TAU * 2) : 0;
     },
-    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; } });
+    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; rise = 0; dive = 0; } });
   const point = new THREE.Vector3();
   const phase = look.x * 1.7 + look.z;
+  function makeSplash() {
+    if (!splash || water === null) return;
+    const at = rise ? tail.fin.getWorldPosition(point) : root.getWorldPosition(point);
+    splash.emit({ x: at.x, y: water, z: at.z }, { amount: 12, speed: 2.2, spread: .5 });
+  }
 
   return {
     id: look.id, root, object: root, hit, character, tail,
     onTap() {
+      splashed = 0;
       sound(sounds[kinds[reaction.trigger()]]);
       bubbles.emit(tail.fin.getWorldPosition(point), { amount: 6, spread: .3, size: .06 });
     },
     update(dt, time) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1, t = time + phase;
-      root.position.y = look.y + Math.sin(t * 1.1) * .12 * calm + kick * .35;
-      root.rotation.set(flip, look.yaw + spin + Math.sin(t * .3) * .15 * calm, 0, 'YXZ');
+      root.position.y = look.y + Math.sin(t * 1.1) * .12 * calm + (dive ? -dive * 2.8 : kick * .35);
+      root.rotation.set(flip + dive * .9 - rise * .25, look.yaw + spin + Math.sin(t * .3) * .15 * calm, 0, 'YXZ');
       character.reset();
       turn('spine', .08 + Math.sin(t * 1.6) * .04 * calm);
       turn('chest', .04);
@@ -151,6 +168,10 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
         thought.sparkle.rotation.y = time * 2;
         thought.sparkle.scale.setScalar(.6 + Math.abs(Math.sin(time * 3)) * .6);
       }
+      if (rise) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms open wide: the first sight of the sky
+        turn(`${side}Shoulder`, -.6 * rise, 0, sign * 1.1 * rise);
+        turn(`${side}Elbow`, .3 * rise);
+      }
       if (waveArm) {
         turn('rightShoulder', -1.6 * waveArm, 0, -.4 * waveArm);
         turn('rightElbow', -.6 * waveArm - .3 * waveArm * Math.sin(wave));
@@ -160,7 +181,8 @@ export function createMermaid({ THREE, scene, bubbles, sound = () => {}, reduced
       swim += dt * (2.2 + kick * 2.6);
       wave += dt * 7;
       const amplitude = (.14 + kick * .22) * calm;
-      tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4); });
+      // When she rises (scene 3) the tail curls back so its fin flicks up out of the water.
+      tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4) + (s >= 2 ? .38 * rise : 0); });
       tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
     },
     reset() { reaction.reset(); },
