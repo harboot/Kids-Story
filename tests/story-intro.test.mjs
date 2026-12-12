@@ -7,6 +7,7 @@ import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-sce
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
 import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
+import { STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -49,7 +50,8 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
   const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
   const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
-  for (const { plan, ground, reach } of [...floorScenes, surface]) for (const scale of [1, 1.45]) {
+  const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -102,6 +104,25 @@ test('scene 3 follows the story: from the starry sky to her first look at the su
     intro.update(1 / 60);
   }
   assert.deepEqual(order, ['mermaid', 'ship', 'prince']);
+  assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('scene 4 follows the story: the storm clouds, the tall waves, the ship, then the Little Mermaid holding the prince', () => {
+  const L = STORM_LAYOUT;
+  const intro = createStoryIntro(STORM_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  assert.ok(intro.apply(pose).position[1] > 11, 'starts up among the clouds');
+  const order = [];
+  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
+  for (let frame = 0; frame <= 10 * 60; frame++) {
+    const { position, target } = intro.apply(pose);
+    if (frame > 60 && !order.includes('waves') && near(target, 0, 0, 1) && position[1] < 3.5) order.push('waves');
+    if (order.includes('waves') && !order.includes('ship') && near(target, L.ship.x, L.ship.z, 1.5)) order.push('ship');
+    if (!order.includes('rescue') && near(position, L.hero.x, L.hero.z, 3.6) && position[1] < 3) order.push('rescue');
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(order, ['waves', 'ship', 'rescue']);
   assert.deepEqual(intro.apply(pose), pose);
 });
 

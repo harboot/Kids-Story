@@ -78,7 +78,7 @@ function buildWonderBubble(THREE, parent, y) {
  * between two reactions: the Little Mermaid spins and waves, then cheers with both
  * arms up; a sister somersaults, then twirls and waves.
  */
-export function createMermaid({ THREE, scene, bubbles, splash = null, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin', water = null } = {}) {
+export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin', water = null, carry = null } = {}) {
   const character = createHumanoidCharacter({
     version: 1, id: look.id,
     body: { preset: 'female', height: look.height, headSize: look.headSize },
@@ -98,11 +98,15 @@ export function createMermaid({ THREE, scene, bubbles, splash = null, sound = ()
   // Styles: spin (scene 1), flip (sisters), wonder (scene 2), surface (scene 3: she
   // rises from the water and flicks her tail up in a splash), waveDive (scene 3
   // sisters: they wave, then dive under and come back up).
-  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'] }[style] ?? ['spin', 'cheer'];
-  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave' };
+  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'], hug: ['hug', 'swimOn'] }[style] ?? ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave', hug: 'hug', swimOn: 'swimOn' };
   // "wonder" (scene 2): she tilts her head, leans in and a "?" bubble rises, eyes sparkling.
   const thought = kinds.includes('wonder') ? buildWonderBubble(THREE, root, look.height * .95) : null;
-  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0;
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0, hug = 0, onward = 0;
+  // `carry` (scene 4): she holds someone in her arms; a tap hugs tighter and lifts
+  // his head higher, the next swims on strongly through the waves.
+  if (carry) root.add(carry);
+  const carryRest = carry ? { y: carry.position.y, x: carry.rotation.x } : null;
   const reaction = createTapReaction({ duration: style === 'flip' ? 2.4 : 2.6, variations: 2,
     apply(t, variation) {
       const kind = kinds[variation], e = pulse(t), calm = reducedMotion();
@@ -110,19 +114,23 @@ export function createMermaid({ THREE, scene, bubbles, splash = null, sound = ()
       wonder = kind === 'wonder' ? e : 0;
       wonderTime = t;
       rise = kind === 'surface' ? e : 0;
+      hug = kind === 'hug' ? e : 0;
+      onward = kind === 'swimOn' ? e : 0;
+      if (kind === 'hug') kick = e * .5;
+      if (kind === 'swimOn') kick = e * 1.3;
       // Wave during the first third, then dive under and come back up.
       dive = kind === 'waveDive' && !calm ? pulse((t - .32) / .68) : 0;
       if (kind === 'waveDive') { waveArm = pulse(t / .36); kick = dive; }
       if (kind === 'surface') kick = e * .9;
       // Splashes: the tail flick at its height (surface), into and out of the water (dive).
-      const marks = kind === 'surface' ? [.45] : kind === 'waveDive' ? [.36, .9] : [];
+      const marks = kind === 'surface' ? [.45] : kind === 'waveDive' ? [.36, .9] : kind === 'swimOn' ? [.15, .55] : [];
       while (splashed < marks.length && t >= marks[splashed]) { splashed++; makeSplash(); }
       if (kind !== 'waveDive') waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
       cheer = kind === 'cheer' ? e : 0;
       flip = kind === 'flip' ? (calm ? e * .4 : t * TAU) : 0;
       spin = kind === 'spin' ? (calm ? e * .6 : t * TAU) : kind === 'twirl' ? (calm ? e * .6 : t * TAU * 2) : 0;
     },
-    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; rise = 0; dive = 0; } });
+    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; rise = 0; dive = 0; hug = 0; onward = 0; } });
   const point = new THREE.Vector3();
   const phase = look.x * 1.7 + look.z;
   function makeSplash() {
@@ -141,7 +149,9 @@ export function createMermaid({ THREE, scene, bubbles, splash = null, sound = ()
     update(dt, time) {
       reaction.update(dt);
       const calm = reducedMotion() ? .4 : 1, t = time + phase;
-      root.position.y = look.y + Math.sin(t * 1.1) * .12 * calm + (dive ? -dive * 2.8 : kick * .35);
+      // At the surface (scenes 3 and 4) she rides the waves.
+      const waves = water !== null && sea?.height ? sea.height(look.x, look.z) * .8 : 0;
+      root.position.set(look.x, look.y + waves + Math.sin(t * 1.1) * .12 * calm + (dive ? -dive * 2.8 : kick * .35), look.z);
       root.rotation.set(flip + dive * .9 - rise * .25, look.yaw + spin + Math.sin(t * .3) * .15 * calm, 0, 'YXZ');
       character.reset();
       turn('spine', .08 + Math.sin(t * 1.6) * .04 * calm);
@@ -167,6 +177,16 @@ export function createMermaid({ THREE, scene, bubbles, splash = null, sound = ()
         thought.group.position.y = look.height * .95 + wonderTime * .35;
         thought.sparkle.rotation.y = time * 2;
         thought.sparkle.scale.setScalar(.6 + Math.abs(Math.sin(time * 3)) * .6);
+      }
+      if (carry) {
+        for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms round him, tighter on a tap
+          turn(`${side}Shoulder`, -1.05 - .3 * hug, 0, -sign * (.15 + .25 * hug));
+          turn(`${side}Elbow`, -1.25 - .35 * hug);
+        }
+        turn('head', -.12 - .15 * onward, 0, .1 * hug);
+        carry.position.y = carryRest.y + .3 * hug + .1 * onward;
+        carry.rotation.x = carryRest.x + .28 * hug;
+        root.translateZ(onward * .7); // swims on a little, then drifts back
       }
       if (rise) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms open wide: the first sight of the sky
         turn(`${side}Shoulder`, -.6 * rise, 0, sign * 1.1 * rise);

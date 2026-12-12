@@ -1,0 +1,77 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createPrinceCharacter } from './ship.js';
+
+// Scene 4 props: floating planks from the ship, and the prince held in the water.
+const TAU = Math.PI * 2;
+
+/** A wooden plank riding the waves. Taps alternate: tossed up with a flip, then spun round. */
+export function createPlank(ctx, { id, x, z, yaw = 0, length = 1.9 }) {
+  const { THREE, scene, kit, sea, splash, sound = () => {}, reducedMotion = () => false } = ctx;
+  const { mesh, matte } = kit;
+  const root = addGroup(THREE, scene, `Plank ${id}`, x, 0, z, yaw);
+  const board = addGroup(THREE, root, 'Plank board');
+  mesh(kit.box, matte(0x8a5f3e), 0, 0, 0, length, .12, .42, board);
+  mesh(kit.box, matte(0x6b4630), -length * .3, .07, 0, .08, .03, .44, board);
+  mesh(kit.box, matte(0x6b4630), length * .3, .07, 0, .08, .03, .44, board);
+  for (const px of [-length * .3, length * .3]) for (const pz of [-.12, .12]) mesh(kit.round, matte(0x40464d), px, .09, pz, .025, .02, .025, board);
+  const hit = createHitBox(THREE, root, { radius: 1, name: `${id} hit area` });
+  let toss = 0, flip = 0, flipRate = 0, spin = 0, spinRate = 0, splashes = 0;
+  const duration = 2.2;
+  const reaction = createTapReaction({ duration, variations: 2,
+    apply(t, variation) {
+      const calm = reducedMotion() ? .3 : 1, rate = TAU * pulse(t) * Math.PI / (2 * duration) * calm;
+      toss = variation ? pulse(t) * .4 * calm : pulse(t) * 1.6 * calm;
+      flipRate = variation ? 0 : rate;
+      spinRate = variation ? rate : 0;
+      while (splashes < 2 && t >= [0, .9][splashes]) { splashes++; splash?.emit({ x: root.position.x, y: root.position.y, z: root.position.z }, { amount: 9, speed: 2, spread: .5 }); }
+    },
+    rest() { toss = 0; flipRate = 0; spinRate = 0; } });
+  return {
+    id, root, object: root, hit,
+    onTap() { splashes = 0; sound(reaction.trigger() ? 'plankSpin' : 'plank'); },
+    update(dt, time) {
+      reaction.update(dt);
+      flip += flipRate * dt;
+      spin += spinRate * dt;
+      const calm = reducedMotion() ? .4 : 1;
+      root.position.y = sea.height(x, z) + .02 + toss;
+      // Tilt with the slope of the waves under it.
+      const slopeX = (sea.height(x + .5, z) - sea.height(x - .5, z)), slopeZ = (sea.height(x, z + .5) - sea.height(x, z - .5));
+      root.rotation.set(slopeZ * .8 * calm, yaw + spin + Math.sin(time * .3 + x) * .2, -slopeX * .8 * calm);
+      board.rotation.x = flip;
+    },
+    reset() { reaction.reset(); flip = spin = 0; },
+  };
+}
+
+/**
+ * The prince floating in the Little Mermaid's arms, eyes closed and calm. The
+ * returned `root` is handed to her as `carry`; `update` keeps his limp pose.
+ */
+export function createFloatingPrince({ THREE }) {
+  const prince = createPrinceCharacter({ expression: 'neutral' });
+  const root = new THREE.Group();
+  root.name = 'Prince in her arms';
+  // Lying back in the water in front of her, head on her shoulder, feet under.
+  root.position.set(0, -.15, 1.85);
+  root.rotation.x = -1.15;
+  root.add(prince.root);
+  const turn = createRigRotator(prince);
+  return {
+    root,
+    update(time) {
+      prince.reset();
+      turn('head', .25 + Math.sin(time * .8) * .03, .3, 0); // resting on her shoulder
+      turn('spine', -.1);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, .2 + Math.sin(time * .9 + sign) * .05, 0, sign * .35);
+        turn(`${side}Elbow`, -.4);
+      }
+      turn('leftHip', .35); turn('rightHip', .2);
+      turn('leftKnee', .3); turn('rightKnee', .45);
+    },
+  };
+}
