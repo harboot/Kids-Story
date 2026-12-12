@@ -15,6 +15,8 @@ import { createStorySound, music } from './audio.js';
 const SCENE = metadata.scenes.find(scene => scene.id === 'chimney');
 const L = BRICKS_LAYOUT; // Penny's hill from scene 4, at night again
 const H = L.house, W = 3.5, D = 2.8, CHIMNEY_Z = -D * .45; // the house's half width and depth; the chimney's place along the right wall
+// Two torches by the front corners, out to the sides so they never block the view inside (house space).
+const SIDE_TORCHES = [{ x: -W - 1.1, z: D - .4 }, { x: W + 1.1, z: D - .4 }];
 const local = (x, z) => ({ x: H.x + x, z: H.z + z });
 const face = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 
@@ -69,7 +71,7 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
   const { stars, clouds } = buildBrickHill(ctx, NIGHT_LAND);
 
   // The finished house, front wall cut away; the rooms inside and their warm lantern.
-  const house = createBrickHouse(ctx, { ...H, finished: true, cutaway: true, torches: [{ x: -2.4, z: 3.6 }, { x: 2.4, z: 3.6 }] });
+  const house = createBrickHouse(ctx, { ...H, finished: true, cutaway: true, torches: SIDE_TORCHES });
   const inside = createBrickInterior(ctx, H);
   const lamp = new THREE.PointLight(0xffc070, 3, 9, 1.2);
   lamp.position.copy(inside.lantern);
