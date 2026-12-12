@@ -110,7 +110,7 @@ foundation: the story is listed in Choose Story (placeholder thumbnail), and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw` or `&scene=sticks`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks` or `&scene=bricks`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -150,6 +150,18 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   (looks up, then prances) and the oaks (leaves drift down). No people. Oak and fir
   woods, a stream with a footbridge, bushes, small mushrooms, fallen leaves, grass
   tufts and rocks.
+
+- Scene 4 "The Brick House" (`bricks-scene.js`, props in `bricks.js`): night on the
+  hill (moon, twinkling stars, fireflies) with flickering torches lighting the
+  building site. Penny is still busy building (always working; tap: lays a brick,
+  then lifts her shovel proudly). Her very detailed half-built brick house has
+  instanced bricks in running bond with mortar, walls stepped where the work stopped,
+  a door frame and windows, a tall chimney, part of the roof frame with a few tiles,
+  scaffolding and a ladder (tap: the top bricks hop as if laid again, then the
+  torches flare). Also the brick pile (bricks hop into a neat row), Pip and Pod
+  (laugh, then wave), an owl on a birch stump (hoots and looks round, then spreads
+  her wings) and two sheep (baa, then hop). Wheelbarrow, mortar tub, sand heap, birch
+  and poplar woods. No people.
 
 Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
