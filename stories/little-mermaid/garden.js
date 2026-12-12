@@ -180,9 +180,10 @@ export function createGardenPrince({ THREE, scene, sound = () => {}, reducedMoti
 }
 
 /** The marble fountain. Taps: the jet springs up high with a big splash; then a ring of spray and sparkles. */
-export function createFountain({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, z }) {
+export function createFountain({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { x, z, scale = 1 }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Fountain', x, 0, z);
+  root.scale.setScalar(scale);
   const marble = matte(0xf2ece0), shade = matte(0xd9d0c2);
   mesh(new THREE.CylinderGeometry(1.35, 1.45, .5, 16).translate(0, .25, 0), marble, 0, 0, 0, 1, 1, 1, root);
   mesh(new THREE.CircleGeometry(1.2, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6fc6ea, emissive: 0x1a4a66, flatShading: true }), 0, .46, 0, 1, 1, 1, root);
@@ -207,16 +208,16 @@ export function createFountain({ THREE, scene, kit, sparkles, sound = () => {}, 
     update(dt) {
       reaction.update(dt);
       jet.scale.y = .5 + high * 2;
-      top.y = 1.65 + jet.scale.y;
+      top.y = (1.65 + jet.scale.y) * scale;
       wait -= dt;
       if (wait <= 0) {
         wait = reducedMotion() ? .4 : .12;
-        splash.emit(top, { amount: 2 + Math.round(high * 3), speed: 1.4 + high * 1.5, spread: .3 + high * .2, size: .05 });
+        splash.emit(top, { amount: 3 + Math.round(high * 4), speed: (1.4 + high * 1.5) * Math.sqrt(scale), spread: (.3 + high * .2) * scale, size: .05 * scale });
       }
       if (ring > .5 && !rang) {
         rang = true;
-        sparkles.emit({ x, y: 2.2, z }, { amount: 18, spread: 1.4, ring: 1, tint: 0xd8f4ff });
-        splash.emit({ x, y: 1.9, z }, { amount: 20, speed: 2, spread: 1.2, size: .06 });
+        sparkles.emit({ x, y: 2.2 * scale, z }, { amount: 18, spread: 1.4 * scale, ring: scale, tint: 0xd8f4ff });
+        splash.emit({ x, y: 1.9 * scale, z }, { amount: 20, speed: 2 * Math.sqrt(scale), spread: 1.2 * scale, size: .06 * scale });
       }
       splash.update(dt);
     },
@@ -446,4 +447,109 @@ export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, r
     },
     reset() { reaction.reset(); },
   };
+}
+
+/**
+ * Party decorations for the garden: poles with strings of little flags and paper
+ * lanterns between them, ribbons, party tables with cakes and cups (all batched
+ * scenery), and bunches of balloons that bob in the breeze. A tap on a bunch sends
+ * its balloons bouncing up and swaying, then they settle; the next tap twirls them.
+ */
+export function createPartyDecor({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { poles, tables, balloons }) {
+  const { mesh, matte } = kit;
+  const group = addGroup(THREE, scene, 'Party decorations');
+  const colours = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
+  const flagMaterials = colours.map(color => new THREE.MeshLambertMaterial({ color, flatShading: true, side: THREE.DoubleSide }));
+  const lanternMaterials = colours.map(color => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: .25, flatShading: true }));
+  const pole = matte(0xf2ece0), gold = matte(0xe8b84a), cord = matte(0x6a5a4a);
+  const flag = new THREE.ConeGeometry(.2, .42, 3).rotateX(Math.PI).rotateY(Math.PI / 6);
+  const poleHeight = 3.4;
+  poles.forEach(([x, z], i) => {
+    mesh(new THREE.CylinderGeometry(.07, .09, poleHeight, 6).translate(0, poleHeight / 2, 0), pole, x, 0, z, 1, 1, 1, group);
+    mesh(kit.round, gold, x, poleHeight + .08, z, .14, .14, .14, group);
+    // Ribbons wound round the pole.
+    for (let k = 0; k < 3; k++) mesh(kit.box, flagMaterials[(i + k) % 6], x, .8 + k * .9, z, .2, .5, .2, group).rotation.set(.4, k, .3);
+  });
+  // Strings of flags and lanterns between neighbouring poles, sagging in the middle.
+  for (let i = 0; i < poles.length - 1; i++) {
+    const [ax, az] = poles[i], [bx, bz] = poles[i + 1];
+    const span = Math.hypot(bx - ax, bz - az), steps = Math.max(6, Math.round(span / .55)), yaw = Math.atan2(bx - ax, bz - az);
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps, sag = Math.sin(Math.PI * f) * .9, x = ax + (bx - ax) * f, z = az + (bz - az) * f, y = poleHeight - .1 - sag;
+      if (k < steps) mesh(kit.box, cord, x + (bx - ax) / steps / 2, y - .02, z + (bz - az) / steps / 2, .02, .02, span / steps * 1.05, group).rotation.y = yaw;
+      if (k === 0 || k === steps) continue;
+      if (k % 3 === 0) mesh(kit.round, lanternMaterials[(k + i) % 6], x, y - .3, z, .2, .26, .2, group);
+      else mesh(flag, flagMaterials[(k + i) % 6], x, y - .22, z, 1, 1, 1, group).rotation.y = yaw + Math.PI / 2;
+    }
+  }
+  // Party tables: a white cloth, a cake with candles, cups and fruit.
+  const cloth = matte(0xfffaf0), cake = matte(0xffd6e0), cream = matte(0xffffff), wood = matte(0x9a6a44), cup = matte(0x7bdff2), fruit = [0xff6b6b, 0xffd166, 0x9be564].map(matte);
+  for (const { x, z, yaw = 0 } of tables) {
+    const t = addGroup(THREE, group, 'Party table', x, 0, z, yaw);
+    for (const [lx, lz] of [[-.8, -.4], [.8, -.4], [-.8, .4], [.8, .4]]) mesh(kit.box, wood, lx, .38, lz, .08, .76, .08, t);
+    mesh(kit.box, cloth, 0, .8, 0, 2, .08, 1.1, t);
+    mesh(kit.box, cloth, 0, .62, .56, 2, .36, .02, t);
+    mesh(kit.box, cloth, 0, .62, -.56, 2, .36, .02, t);
+    mesh(new THREE.CylinderGeometry(.3, .3, .26, 10).translate(0, .13, 0), cake, -.3, .84, 0, 1, 1, 1, t);
+    mesh(new THREE.CylinderGeometry(.2, .2, .2, 10).translate(0, .1, 0), cream, -.3, 1.1, 0, 1, 1, 1, t);
+    for (let k = 0; k < 3; k++) {
+      mesh(kit.box, flagMaterials[k], -.38 + k * .08, 1.36, 0, .025, .12, .025, t);
+      mesh(kit.round, gold, -.38 + k * .08, 1.45, 0, .03, .04, .03, t);
+    }
+    for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(.06, .05, .14, 6).translate(0, .07, 0), cup, .25 + (k % 2) * .3, .84, -.25 + Math.floor(k / 2) * .5, 1, 1, 1, t);
+    for (let k = 0; k < 5; k++) mesh(kit.round, fruit[k % 3], .75 + Math.sin(k * 2) * .1, .9 + (k % 2) * .06, Math.cos(k * 2) * .12, .07, .07, .07, t);
+  }
+  batchStaticMeshes(THREE, group);
+
+  // Bunches of balloons on strings, tied to a little weight on the lawn.
+  const balloonShape = new THREE.SphereGeometry(.24, 8, 6).scale(1, 1.2, 1);
+  const balloonMaterials = colours.map(color => new THREE.MeshLambertMaterial({ color, flatShading: true }));
+  const stringGeometry = new THREE.CylinderGeometry(.008, .008, 1, 3).translate(0, .5, 0);
+  const bunches = balloons.map(({ id, x, z }, n) => {
+    const root = addGroup(THREE, scene, `Balloons ${id}`, x, 0, z);
+    mesh(new THREE.CylinderGeometry(.12, .14, .14, 8), gold, 0, .07, 0, 1, 1, 1, root);
+    const bunch = addGroup(THREE, root, 'Balloon bunch', 0, .14, 0);
+    const parts = [0, 1, 2, 3, 4].map(k => {
+      const a = k / 5 * TAU + n, lean = .18 + (k % 2) * .08, length = 1.25 + (k % 3) * .15;
+      const holder = addGroup(THREE, bunch, 'Balloon', 0, 0, 0);
+      holder.rotation.set(Math.cos(a) * lean, 0, Math.sin(a) * lean);
+      const string = new THREE.Mesh(stringGeometry, cord);
+      string.scale.y = length;
+      holder.add(string);
+      const balloon = new THREE.Mesh(balloonShape, balloonMaterials[(k + n) % 6]);
+      balloon.position.y = length + .28;
+      holder.add(balloon);
+      return { holder, base: { x: holder.rotation.x, z: holder.rotation.z }, phase: a };
+    });
+    const hit = createHitBox(THREE, root, { radius: .7, y: 1.4, name: `${id} hit area` });
+    let lift = 0, twirl = 0, spin = 0, clock = n * 1.7;
+    const reaction = createTapReaction({ duration: 2.4, variations: 2,
+      apply(t, variation) {
+        const calm = reducedMotion() ? .3 : 1;
+        lift = variation ? 0 : pulse(t) * calm;
+        twirl = variation ? pulse(t) * TAU * Math.PI / (2 * 2.4) * calm : 0; // one gentle turn
+      },
+      rest() { lift = 0; twirl = 0; } });
+    const top = new THREE.Vector3();
+    return {
+      id, object: root, hit,
+      onTap() {
+        sound(reaction.trigger() ? 'balloonTwirl' : 'balloons');
+        sparkles?.emit(root.localToWorld(top.set(0, 1.8, 0)), { amount: 10, spread: .8, speed: .6, tint: colours[n % 6] });
+      },
+      update(dt) {
+        reaction.update(dt);
+        clock += dt * 1.1;
+        spin += twirl * dt;
+        bunch.rotation.y = spin + Math.sin(clock * .4) * .15;
+        bunch.position.y = .14 + lift * .35;
+        for (const part of parts) {
+          part.holder.rotation.x = part.base.x * (1 + lift * .6) + Math.sin(clock + part.phase) * .05;
+          part.holder.rotation.z = part.base.z * (1 + lift * .6) + Math.cos(clock * .9 + part.phase) * .05;
+        }
+      },
+      reset() { reaction.reset(); spin = 0; },
+    };
+  });
+  return { balloons: bunches };
 }

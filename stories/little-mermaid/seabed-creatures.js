@@ -99,29 +99,48 @@ export function createStarfish({ THREE, scene, kit, sea, bubbles, sound = () => 
   };
 }
 
+// Half of a clam shell: a dome with scalloped ribs fanning round it.
+function scallopHalf(THREE) {
+  const geometry = new THREE.SphereGeometry(.45, 20, 5, 0, TAU, 0, Math.PI / 2);
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), k = 1 + .08 * Math.cos(Math.atan2(z, x) * 10) * Math.min(1, Math.hypot(x, z) / .3);
+    p.setXYZ(i, x * k, p.getY(i), z * k);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** A clam that breathes slowly. Taps alternate: opens wide with a shining pearl, then the pearl hops out and back. */
-export function createClam({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, scale = 1.6 }) {
-  const { matte, mesh } = kit;
+export function createClam({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, scale = 1.8 }) {
+  const { mesh } = kit;
   const root = addGroup(THREE, scene, `Clam ${id}`, x, sea.height(x, z), z, yaw);
   root.scale.setScalar(scale);
-  const half = new THREE.SphereGeometry(.45, 8, 4, 0, TAU, 0, Math.PI / 2);
-  const shellColor = matte(0xb28ad8);
-  mesh(half, shellColor, 0, .02, 0, 1, .45, 1, root).rotation.x = Math.PI;
-  const lid = addGroup(THREE, root, 'Clam lid', 0, .04, -.42);
-  mesh(half, matte(0xc6a2ea), 0, 0, .42, 1, .45, 1, lid);
+  // Two whole shells joined by a hinge at the back. Drawn on both sides so they
+  // never look like thin cut arcs, with a soft pink lining inside.
+  const half = scallopHalf(THREE);
+  const shell = color => new THREE.MeshLambertMaterial({ color, flatShading: true, side: THREE.DoubleSide });
+  const lining = new THREE.MeshLambertMaterial({ color: 0xffe3f0, flatShading: true, side: THREE.BackSide });
+  const bottom = addGroup(THREE, root, 'Clam bottom shell', 0, .2, 0);
+  mesh(half, shell(0xa77fd0), 0, 0, 0, 1, .45, 1, bottom).rotation.x = Math.PI;
+  mesh(half, lining, 0, -.005, 0, .93, .4, .93, bottom).rotation.x = Math.PI;
+  const lid = addGroup(THREE, root, 'Clam lid', 0, .2, -.42);
+  mesh(half, shell(0xc6a2ea), 0, 0, .42, 1, .5, 1, lid);
+  mesh(half, lining, 0, .005, .42, .93, .45, .93, lid);
+  mesh(kit.round, shell(0x8e68b8), 0, .2, -.43, .16, .1, .1, root); // the hinge
   const pearlMaterial = new THREE.MeshLambertMaterial({ color: 0xfaf7ff, emissive: 0xfff3c4, emissiveIntensity: 0 });
   const pearl = new THREE.Mesh(kit.round, pearlMaterial);
-  pearl.position.set(0, .1, .05); pearl.scale.setScalar(.11);
+  pearl.position.set(0, .26, .05); pearl.scale.setScalar(.13);
   root.add(pearl);
-  const hit = createHitBox(THREE, root, { radius: .6, y: .15, name: `${id} hit area` });
+  const hit = createHitBox(THREE, root, { radius: .6, y: .25, name: `${id} hit area` });
   let open = 0;
   const reaction = createTapReaction({ duration: 2, variations: 2,
     apply(t, variation) {
       open = pulse(t);
       pearlMaterial.emissiveIntensity = pulse(t) * .9;
-      pearl.position.y = .1 + (variation ? pulse(Math.min(1, Math.max(0, (t - .2) / .6))) * (reducedMotion() ? .1 : .6) : 0);
+      pearl.position.y = .26 + (variation ? pulse(Math.min(1, Math.max(0, (t - .2) / .6))) * (reducedMotion() ? .1 : .6) : 0);
     },
-    rest() { open = 0; pearlMaterial.emissiveIntensity = 0; pearl.position.y = .1; } });
+    rest() { open = 0; pearlMaterial.emissiveIntensity = 0; pearl.position.y = .26; } });
   const point = new THREE.Vector3();
   return {
     id, root, object: root, hit,

@@ -21,8 +21,8 @@ export const BEACH_LAYOUT = Object.freeze({
   girl: { x: -.9, z: 1.5, yaw: 2.3, toward: 2.3 }, // facing the prince (his chest is toward +X, −Z of her)
   chapel: { x: -18.5, z: -6.5, yaw: 1.4 }, // far inland, with the village
   // Big rocks along the shore and boulders on the sand (scenery).
-  rocks: [{ x: 2.6, z: -3.4, s: 1.3 }, { x: 4.6, z: -5.6, s: 1.6 }, { x: 3.4, z: 5.4, s: 1.4 }, { x: 5.4, z: -.6, s: .9 },
-    { x: -3.6, z: -3, s: .8 }, { x: -6.2, z: 3.6, s: .9 }, { x: 1.2, z: 6.6, s: .8 }, { x: -2.6, z: 6.2, s: .6 }],
+  rocks: [{ x: 2.6, z: -3.4, s: 1.3 }, { x: 4.6, z: -5.6, s: 1.6 }, { x: 4.6, z: 6.6, s: 1.4 }, { x: 5.4, z: -.6, s: .9 },
+    { x: -3.6, z: -3, s: .8 }, { x: -6.2, z: 3.6, s: .9 }, { x: .2, z: 7.2, s: .8 }, { x: -2.6, z: 6.2, s: .6 }],
   pelican: { x: 2.6, z: -3.4, yaw: -1.2 }, // standing on the first big rock
   crabs: [{ id: 'crab-1', x: -2.6, z: 3.4, yaw: .6 }, { id: 'crab-2', x: 1.6, z: -1.8, yaw: -2.2, color: 0xf06a3a }],
   wreck: { x: 6.8, z: -2.6, yaw: -1.2 }, // half sunk in the sea
@@ -69,7 +69,7 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
   const girl = createGirl(context, L.girl);
   const chapel = createChapel(context, L.chapel);
   const tree = createOrangeTree(context, L.orangeTree);
-  const shell = createClam({ ...context, sea: { height: beachHeight } }, { id: 'shell', ...L.shell, scale: 1.7 });
+  const shell = createClam({ ...context, sea: { height: beachHeight } }, { id: 'shell', ...L.shell, scale: 1.85 });
   createShoreScenery(context, { rocks: L.rocks });
   const pelican = createPelican(context, { ...L.pelican, y: beachHeight(L.pelican.x, L.pelican.z) + 1.65 });
   const crabs = L.crabs.map(crab => createCrab({ ...context, sea: { height: beachHeight } }, crab));
