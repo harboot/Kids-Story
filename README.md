@@ -153,7 +153,7 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
 
 - Scene 4 "The Brick House" (`bricks-scene.js`, props in `bricks.js`): night on the
   hill (moon, twinkling stars, fireflies) with flickering torches lighting the
-  building site. Penny is still busy building (always working; tap: lays a brick,
+  building site. Penny, the same size as her brothers but standing up on a stack of bricks, is still busy building (always working; tap: lays a brick,
   then lifts her shovel proudly). Her very detailed half-built brick house has
   instanced bricks in running bond with mortar, walls stepped where the work stopped,
   a door frame and windows, a big hollow chimney (wide enough for Wolfie later), part of the roof frame with a few tiles,
