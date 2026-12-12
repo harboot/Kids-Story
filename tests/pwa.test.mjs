@@ -13,7 +13,7 @@ test('sw.js is generated from the current runtime files', () => {
 test('the precache covers every relative import and asset the page uses', () => {
   const assets = new Set(runtimeAssets().map(path => path.slice(2)));
   for (const required of ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'vendor/three.module.min.js',
-    'vendor/three.core.min.js', 'stories/little-mermaid/thumbnail.jpg']) assert.ok(assets.has(required), required);
+    'vendor/three.core.min.js', 'stories/little-mermaid/thumbnail.webp', 'stories/three-little-pigs/thumbnail.webp']) assert.ok(assets.has(required), required);
   const pattern = /(?:import\s*\(\s*|from\s+|import\s+|new URL\(\s*|asset\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
   for (const file of [...assets].filter(path => path.endsWith('.js') && !path.startsWith('vendor/'))) {
     const source = readFileSync(join(root, file), 'utf8');

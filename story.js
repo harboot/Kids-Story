@@ -8,12 +8,12 @@ const asset = path => new URL(path, import.meta.url).href;
 export const stories = {
   'little-mermaid': {
     ...storyMetadata['little-mermaid'],
-    thumbnail: asset('./stories/little-mermaid/thumbnail.jpg'),
+    thumbnail: asset('./stories/little-mermaid/thumbnail.webp'),
     loadModule: () => import('./stories/little-mermaid/index.js'),
   },
   'three-little-pigs': {
     ...storyMetadata['three-little-pigs'],
-    thumbnail: asset('./stories/three-little-pigs/thumbnail.jpg'), // a simple placeholder until scene 1 is finished
+    thumbnail: asset('./stories/three-little-pigs/thumbnail.webp'),
     loadModule: () => import('./stories/three-little-pigs/index.js'),
   },
   pinocchio: {
