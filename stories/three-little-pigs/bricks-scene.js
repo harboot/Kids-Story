@@ -14,7 +14,7 @@ import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'bricks');
 // Night on the hill: moonlight, stars, and warm torches round the building site.
-export const NIGHT = Object.freeze({ sky: 0x0f1838, horizon: 0x2a3a6a, top: 0x060a20, fog: 0x1a2444, grass: 0x3f5a3a, dark: 0x2f4a30, path: 0x6a5a48, moon: [10, 12, -14] });
+export const NIGHT = Object.freeze({ sky: 0x23345e, horizon: 0x4a5e94, top: 0x121c44, fog: 0x2e3e68, grass: 0x5a7a4e, dark: 0x46663e, path: 0x8a7a62, moon: [10, 12, -14] });
 
 // Where things are in scene 4. The brick house's door faces +Z; Penny works at
 // the low, unfinished front-left wall; her brothers laugh in front.
@@ -52,15 +52,15 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BRICKS_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
-    sky: NIGHT.sky, fog: [24, 95], fogColor: NIGHT.fog,
-    hemisphere: [0x5a6aa8, 0x1a1a28, .95],
-    sun: { color: 0xb8c8ff, intensity: .9, position: NIGHT.moon },
+    sky: NIGHT.sky, fog: [30, 105], fogColor: NIGHT.fog,
+    hemisphere: [0x9aaae0, 0x3a3a50, 1.6], // a bright moonlit night: everything stays easy to see
+    sun: { color: 0xd0dcff, intensity: 1.5, position: NIGHT.moon },
   });
   const sound = createStorySound(audio);
   const random = seededRandom(41);
 
   // Ground, a path to the door, the night sky with stars and the moon, hills and mountains.
-  const grass = new THREE.Color(NIGHT.grass), dark = new THREE.Color(NIGHT.dark), dirt = new THREE.Color(NIGHT.path), site = new THREE.Color(0x4a4438);
+  const grass = new THREE.Color(NIGHT.grass), dark = new THREE.Color(NIGHT.dark), dirt = new THREE.Color(NIGHT.path), site = new THREE.Color(0x6a604e);
   scene.add(createGroundMesh(THREE, {
     size: [90, 90], segments: [100, 100], name: 'Night ground',
     tint(x, z, color) {
@@ -73,14 +73,14 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
   createSkyDome(ctx, { horizon: NIGHT.horizon, sky: NIGHT.top, name: 'Night sky' });
   const stars = createStars(ctx, {});
-  createSunDisc(ctx, { direction: NIGHT.moon, size: 4, color: 0xf6f2dc, halo: 0x8aa0d8 });
-  createHills(ctx, { seed: 15, colors: [0x2f4a3a, 0x3a5440, 0x2a4434] });
-  createMountains(ctx, { seed: 47, colors: [0x2a3458, 0x343e64, 0x262f50], snowColor: 0xb8c4e0 });
-  const clouds = createClouds(ctx, { count: 10, seed: 37, color: 0x6070a0, emissive: 0x101830 });
+  createSunDisc(ctx, { direction: NIGHT.moon, size: 5, color: 0xfffbe8, halo: 0xb0c4f0 });
+  createHills(ctx, { seed: 15, colors: [0x46664e, 0x52705a, 0x405e48] });
+  createMountains(ctx, { seed: 47, colors: [0x46527a, 0x525e88, 0x404c72], snowColor: 0xdce4f6 });
+  const clouds = createClouds(ctx, { count: 10, seed: 37, color: 0x8a9ac8, emissive: 0x2a3458 });
   const woods = createNightWoods(ctx, { count: 70 });
   const busy = [{ x: L.house.x, z: L.house.z, r: 4 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }];
   const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
-  createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: [0x3a5a3a, 0x2f4a30, 0x4a6440] });
+  createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: [0x587a4a, 0x4a6a3e, 0x6a8a52] });
   const rocks = [];
   for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }
   createRocks(ctx, { spots: rocks, seed: 71 });
