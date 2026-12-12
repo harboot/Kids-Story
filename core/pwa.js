@@ -12,6 +12,14 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
   const hadController = Boolean(serviceWorker.controller);
   const registration = await serviceWorker.register(url, { updateViaCache: 'none' });
   let button;
+  // An open modal dialog (such as Choose Story) sits in the browser's top layer and
+  // makes the rest of the page inert, so the button moves into the topmost open
+  // modal dialog while there is one, and back to the page when it closes.
+  const place = () => {
+    if (!button) return;
+    const host = topModalDialog(root.ownerDocument ?? document) ?? root;
+    if (button.parentNode !== host) host.append(button);
+  };
   const offer = worker => {
     if (!worker || !hadController) return; // The first install needs no reload.
     if (!button) {
@@ -19,7 +27,8 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
       button.type = 'button';
       button.className = 'update-ready hud-button';
       button.textContent = 'New version · Reload';
-      root.append(button);
+      place();
+      new MutationObserver(place).observe(root.ownerDocument?.documentElement ?? document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
     }
     button.onclick = () => { button.disabled = true; worker.postMessage('skip-waiting'); };
   };
@@ -35,4 +44,12 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
     location.reload();
   });
   return registration;
+}
+
+/** The open modal dialog that is on top (the last one opened with showModal), if any. */
+export function topModalDialog(doc = globalThis.document) {
+  const open = [...(doc?.querySelectorAll?.('dialog[open]') ?? [])].filter(dialog => {
+    try { return dialog.matches(':modal'); } catch { return true; } // older browsers: treat any open dialog as modal
+  });
+  return open.at(-1) ?? null;
 }
