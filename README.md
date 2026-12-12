@@ -78,6 +78,14 @@ fish, crabs, starfish, an octopus and her two older sisters.
   guests, a sailor, a child and a harp player, fireworks, the moon set in the sea,
   waves splashing the hull, and the Little Mermaid at the rail (tap: she gazes at
   the sea and sighs, then wishes them joy, hand on her heart).
+- Scene 10 "Daughter of the Air" (the last scene): a diorama in two layers. Below,
+  the sea at sunrise (orange and pink sky; tap the sun: it rises a little and its
+  rays shine out), her two sisters saying goodbye (wave, then blow a kiss), dolphins,
+  the ship sailing away and the sparkling foam (tap: it bursts into lights that
+  float up to the clouds). Above, puffy clouds (tap: a soft bounce), a rainbow (its
+  colours light up in turn), daughters of the air holding hands (they whirl round,
+  then swing and kick up their heels) and the Little Mermaid as a daughter of the
+  air (tap: she spins, leaving a sparkle trail; then sends a breeze of kind wishes).
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow).
@@ -94,7 +102,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
 - `stories/<story-id>/` holds a story's `metadata.js`, `index.js` and scene modules.
 
-Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`). Add
+Without parameters the page opens Choose Story. Open a scene directly with `?story=little-mermaid&scene=under-the-sea` (or `scene=treasures`, `scene=birthday`, `scene=storm`, `scene=beach`, `scene=palace`, `scene=cave`, `scene=garden`, `scene=party`, `scene=air`). Add
 `&view=fps` for the frame meter. Arrow keys also turn the scene.
 
 ## Development

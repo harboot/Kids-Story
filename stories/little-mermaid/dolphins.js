@@ -27,12 +27,12 @@ function buildDolphin({ THREE, kit }, parent, name, color) {
   return { root, body, tail };
 }
 
-export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f84a8, center = { x: 0, z: 0 } }) {
+export function createDolphin(ctx, { id, radius, speed, phase = 0, color = 0x5f84a8, center = { x: 0, z: 0 }, size = .75 }) {
   const { THREE, scene, sea, splash, sound = () => {}, reducedMotion = () => false } = ctx;
   const holder = addGroup(THREE, scene, `Dolphin ${id}`);
   const dolphin = buildDolphin(ctx, holder, `Dolphin ${id} model`, color);
   dolphin.root.rotation.order = 'YXZ';
-  dolphin.body.scale.setScalar(.75); // about 2.2 long: smaller than the Little Mermaid
+  dolphin.body.scale.setScalar(size); // .75: about 2.2 long: smaller than the Little Mermaid
   const hit = createHitBox(THREE, dolphin.root, { radius: 1, name: `${id} hit area` });
   let angle = phase, roll = 0, rollRate = 0, hop = 0, pitch = 0, swim = phase, kick = 0, splashes = 0;
   const duration = 2.4;

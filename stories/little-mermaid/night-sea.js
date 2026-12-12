@@ -12,6 +12,8 @@ export const NIGHT = Object.freeze({ water: 0x1d4f8a, sky: 0x0b1d3a, horizon: 0x
 const TAU = Math.PI * 2;
 
 export const STORM = Object.freeze({ horizon: 0x26344d, zenith: 0x080c16, fog: 0x1a2436, water: 0x1f3f63 });
+// Sunrise (scene 10): an orange horizon, pink above it and a soft blue sky.
+export const DAWN = Object.freeze({ horizon: 0xffa66b, middle: 0xf7a3b8, zenith: 0x7d97d8, fog: 0xf2b49a, sky: 0xf6b896, water: 0x4a7fb0, sun: 0xffc45e });
 
 /**
  * Height of the sea surface at (x, z) and time t: calm, rolling waves. `swell`
@@ -25,16 +27,18 @@ export function surfaceHeight(x, z, t, swell = 1) {
 /**
  * The sea surface at night (scene 3). With `storm` (scene 4) the waves are tall,
  * the moon and stars hide behind dark clouds, rain falls and tapping the sky makes
- * a soft lightning flash; tapping the water makes the waves rise higher.
+ * a soft lightning flash; tapping the water makes the waves rise higher. With
+ * `dawn` (scene 10) the sky glows orange and pink, the stars are gone and the moon
+ * becomes the rising sun: a tap lifts it a little and its rays shine out.
  */
-export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { storm = false } = {}) {
+export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { storm = false, dawn = false } = {}) {
   const random = seededRandom(storm ? 4 : 15);
   const baseSwell = storm ? 2.3 : 1;
   let swell = baseSwell, surge = 0;
   // Water: one faceted plane whose vertices follow surfaceHeight. Flat shading comes
   // from the material, so no normals are recomputed per frame.
   const waterGeometry = new THREE.PlaneGeometry(90, 90, 60, 60).rotateX(-Math.PI / 2);
-  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: storm ? STORM.water : NIGHT.water, emissive: 0x06142a, flatShading: true }));
+  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: storm ? STORM.water : dawn ? DAWN.water : NIGHT.water, emissive: dawn ? 0x2a1c2a : 0x06142a, flatShading: true }));
   water.name = 'Sea surface';
   water.frustumCulled = false;
   scene.add(water);
@@ -42,9 +46,15 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
 
   // Sky dome with a gradient from the glowing horizon to the deep night above.
   const domeGeometry = new THREE.SphereGeometry(80, 24, 12);
-  const low = new THREE.Color(storm ? STORM.horizon : NIGHT.horizon), high = new THREE.Color(storm ? STORM.zenith : NIGHT.zenith), c = new THREE.Color(), colors = [];
+  const palette = storm ? STORM : dawn ? DAWN : NIGHT;
+  const low = new THREE.Color(palette.horizon), high = new THREE.Color(palette.zenith), middle = new THREE.Color(dawn ? DAWN.middle : palette.horizon).lerp(high, dawn ? 0 : .4);
+  const c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
-  for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 45))); colors.push(c.r, c.g, c.b); }
+  for (let i = 0; i < dp.count; i++) {
+    const k = Math.max(0, Math.min(1, dp.getY(i) / 45));
+    if (k < .4) c.copy(low).lerp(middle, k / .4); else c.copy(middle).lerp(high, (k - .4) / .6);
+    colors.push(c.r, c.g, c.b);
+  }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const domeMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
   const dome = new THREE.Mesh(domeGeometry, domeMaterial);
@@ -58,7 +68,7 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   const starCount = 280;
   const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff8e0, fog: false }), starCount);
   stars.name = 'Stars';
-  stars.visible = !storm;
+  stars.visible = !storm && !dawn;
   const starMatrix = new THREE.Matrix4(), starQuat = new THREE.Quaternion(), starScale = new THREE.Vector3(), starAt = new THREE.Vector3();
   for (let i = 0; i < starCount; i++) {
     const a = random() * TAU, up = (.03 + random() ** 1.7 * .8) * Math.PI / 2, r = 70, size = .16 + random() ** 2 * .4;
@@ -74,21 +84,36 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   // glittering path of moonlight across the water. Tapping it makes it glow, then
   // the stars twinkle.
   const moonSpot = { x: -16, z: -34 };
-  const moon = addGroup(THREE, scene, 'Moon', moonSpot.x, .4, moonSpot.z);
+  const moon = addGroup(THREE, scene, dawn ? 'Sun' : 'Moon', moonSpot.x, .4, moonSpot.z);
   moon.lookAt(0, .4, 0);
   moon.visible = !storm;
-  const moonMaterial = new THREE.MeshBasicMaterial({ color: 0xfff1c9, fog: false });
+  const moonMaterial = new THREE.MeshBasicMaterial({ color: dawn ? DAWN.sun : 0xfff1c9, fog: false });
   moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(6.5, 2), moonMaterial));
   for (const [x, y, s] of [[-2, 2.6, 1.3], [1.9, 1.2, 1], [.4, 4.4, .7], [-3.6, .8, .6]]) {
     const crater = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), new THREE.MeshBasicMaterial({ color: 0xe8d9ae, fog: false }));
     crater.position.set(x, y, Math.sqrt(Math.max(0, 6.5 ** 2 - x * x - y * y)) - .3);
+    crater.visible = !dawn;
     moon.add(crater);
   }
-  const haloMaterial = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const haloMaterial = new THREE.MeshBasicMaterial({ color: dawn ? 0xffb070 : 0xfff3c4, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(10, 1), haloMaterial);
   halo.name = 'Moon halo';
   moon.add(halo);
-  const moonHit = createHitBox(THREE, moon, { radius: 7, y: 2.5, name: 'moon hit area' });
+  const moonHit = createHitBox(THREE, moon, { radius: 7, y: 2.5, name: `${dawn ? 'sun' : 'moon'} hit area` });
+  // The sun's rays (dawn): long thin spokes round the disc that shine out on a tap.
+  const rays = addGroup(THREE, moon, 'Sun rays');
+  rays.visible = dawn;
+  if (dawn) {
+    const rayMaterial = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const ray = new THREE.ConeGeometry(.7, 1, 3).translate(0, .5, 0);
+    for (let k = 0; k < 14; k++) {
+      const spoke = new THREE.Mesh(ray, rayMaterial);
+      spoke.rotation.z = k / 14 * TAU;
+      spoke.position.set(-Math.sin(spoke.rotation.z) * 7, Math.cos(spoke.rotation.z) * 7, .5);
+      spoke.scale.set(1, 4 + (k % 2) * 2.5, 1);
+      rays.add(spoke);
+    }
+  }
   // Moonlight on the water: flat glints from the moon toward the middle of the scene.
   const glintCount = storm ? 0 : 70;
   const glints = Array.from({ length: glintCount }, () => {
@@ -96,15 +121,20 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
     return { x: moonSpot.x * (1 - along) + side * .9, z: moonSpot.z * (1 - along) - side * .42, size: .25 + random() * .45, phase: random() * TAU, rate: .8 + random() * 1.2 };
   });
   const glintMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, .35).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), Math.max(1, glintCount));
+    new THREE.MeshBasicMaterial({ color: dawn ? 0xffd27a : 0xfff0b8, transparent: true, opacity: dawn ? .7 : .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), Math.max(1, glintCount));
   glintMesh.name = 'Moonlight path';
   glintMesh.visible = !storm;
   glintMesh.frustumCulled = false;
   scene.add(glintMesh);
-  let glow = 0, twinkle = 0;
+  let glow = 0, twinkle = 0, lift = 0, shine = 0;
   const moonReaction = createTapReaction({ duration: 2.6, variations: 2,
-    apply(t, variation) { glow = variation ? pulse(t) * .4 : pulse(t); twinkle = variation ? pulse(t) : 0; },
-    rest() { glow = 0; twinkle = 0; } });
+    apply(t, variation) {
+      glow = variation ? pulse(t) * .4 : pulse(t); twinkle = variation ? pulse(t) : 0;
+      // Dawn: the sun rises a little and its rays shine out; then the rays alone.
+      lift = dawn && !variation ? pulse(t) * (reducedMotion() ? .6 : 1.8) : 0;
+      shine = dawn ? pulse(t) : 0;
+    },
+    rest() { glow = 0; twinkle = 0; lift = 0; shine = 0; } });
 
   // The sky: tapping anywhere in it sets off fireworks. Its pick area is the top
   // cap of a large sphere, seen from inside (so it never covers the water).
@@ -166,7 +196,12 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
       moonReaction.update(dt);
       haloMaterial.opacity = .14 + glow * .3;
       halo.scale.setScalar(1 + glow * .35);
-      moonMaterial.color.setRGB(1, .95 + glow * .05, .79 + glow * .2);
+      if (dawn) {
+        moon.position.y = .4 + lift;
+        rays.scale.setScalar(1 + shine * .45);
+        rays.rotation.z = shine * .25;
+        rays.children[0].material.opacity = .35 + shine * .5;
+      } else moonMaterial.color.setRGB(1, .95 + glow * .05, .79 + glow * .2);
       starMaterial.color.setRGB(1, .97, .88).multiplyScalar(.85 + twinkle * .6 + Math.sin(time * 2.3) * .1);
       for (let i = 0; i < glintCount; i++) {
         const g = glints[i];
@@ -205,8 +240,11 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
         for (let k = 0; k < 4; k++) splash.emit({ x: (random() - .5) * 10, y: .3, z: (random() - .5) * 10 }, { amount: 8, speed: 2.6, spread: .7 });
       } },
     ] : [
-      { id: 'moon', object: moon, pickObject: moon, hitArea: moonHit, onTap() { sound(moonReaction.trigger() ? 'stars' : 'moon'); } },
-      { id: 'sky', object: skyHit, pickObject: skyHit, hitArea: skyHit, onTap: skyBurst },
+      { id: dawn ? 'sun' : 'moon', object: moon, pickObject: moon, hitArea: moonHit, onTap() {
+        const variation = moonReaction.trigger();
+        sound(dawn ? (variation ? 'sunRays' : 'sunrise') : variation ? 'stars' : 'moon');
+      } },
+      ...(dawn ? [] : [{ id: 'sky', object: skyHit, pickObject: skyHit, hitArea: skyHit, onTap: skyBurst }]),
     ],
   };
 }

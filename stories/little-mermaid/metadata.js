@@ -48,5 +48,10 @@ export const metadata = Object.freeze({
       title: 'The Party Ship',
       text: 'One day, the prince met the girl from the beach again. He thought she had saved him, and they were very happy together. The Little Mermaid felt sad, but she wished them joy with all her heart.',
     }),
+    Object.freeze({
+      id: 'air',
+      title: 'Daughter of the Air',
+      text: 'At sunrise, her sisters rose from the waves to say goodbye. The little mermaid jumped into the sea and turned into sparkling foam that floated up to the sky. There she became a daughter of the air, bringing cool breezes and kind wishes to children everywhere.',
+    }),
   ]),
 });
