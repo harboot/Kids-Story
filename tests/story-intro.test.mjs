@@ -8,6 +8,8 @@ import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
 import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
 import { STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
+import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
+import { beachHeight } from '../stories/little-mermaid/beach.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -51,7 +53,8 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
   const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm]) for (const scale of [1, 1.45]) {
+  const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -143,4 +146,23 @@ test('cinematic data is validated', () => {
   assert.throws(() => validateIntro({ duration: 3, keys: [] }));
   assert.throws(() => validateIntro({ duration: 3, keys: [{ t: 4, look: [0, 0, 0], angle: 0, distance: 1, height: 1 }] }));
   assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
+});
+
+test('scene 5 follows the story: over the morning sea, the prince on the sand, the kind girl, then the Little Mermaid behind the rock', () => {
+  const L = BEACH_LAYOUT;
+  const intro = createStoryIntro(BEACH_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  assert.ok(intro.apply(pose).position[1] > 10, 'starts high over the sea');
+  const order = [];
+  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
+  for (let frame = 0; frame <= 10 * 60; frame++) {
+    const { target } = intro.apply(pose);
+    if (!order.includes('prince') && near(target, L.prince.x - .8, L.prince.z, .6)) order.push('prince');
+    if (order.includes('prince') && !order.includes('girl') && near(target, L.girl.x, L.girl.z, .6)) order.push('girl');
+    if (order.includes('girl') && !order.includes('mermaid') && near(target, L.hero.x - .5, L.hero.z, .6)) order.push('mermaid');
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(order, ['prince', 'girl', 'mermaid']);
+  assert.deepEqual(intro.apply(pose), pose);
 });

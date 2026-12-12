@@ -23,5 +23,10 @@ export const metadata = Object.freeze({
       title: 'The Storm',
       text: 'Suddenly a storm came. The waves grew tall and the prince fell into the sea. The Little Mermaid held him tight and swam with him through the night.',
     }),
+    Object.freeze({
+      id: 'beach',
+      title: 'Saved on the Shore',
+      text: 'In the morning, she laid the prince on a sandy beach. A kind girl found him and helped him wake up. The Little Mermaid watched from behind a rock, but the prince never saw her.',
+    }),
   ]),
 });

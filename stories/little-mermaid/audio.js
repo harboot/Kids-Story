@@ -51,6 +51,14 @@ export const SOUNDS = Object.freeze({
   plankSpin: [noise(60, 56, .1, .045, 0, 4, .005), noise(60, 56, .1, .04, .3, 4, .005), noise(66, 52, .4, .035, .5, 1.1, .02)],
   hug: bell([67, 72, 76, 79], .04, { step: .16, duration: .5, wave: 'sine' }),
   swimOn: [noise(64, 50, .7, .045, 0, 1.1, .03), ...bell([72, 76, 79, 84], .035, { step: .12 }).map(n => [n[0], n[1], n[2] + .3])],
+  bell: [note(67, 1.4, .05, 0, { wave: 'sine' }), note(79, 1.1, .03, 0, { wave: 'sine' }), note(67, 1.2, .045, .75, { wave: 'sine' }), note(74, 1, .03, .75, { wave: 'sine' })],
+  orange: [noise(70, 62, .3, .035, 0, 1.6, .04), tone(64, 58, .12, .05, .55), tone(62, 57, .1, .035, .8), noise(60, 56, .4, .02, .9, 3, .05)],
+  princeWake: [tone(55, 60, .5, .04), tone(60, 64, .45, .035, .55), ...bell([76, 79], .03, { step: .2, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1])],
+  princeHand: [tone(60, 67, .4, .035), note(79, .5, .03, .45, { wave: 'sine' })],
+  girl: [...[0, .14, .28].map(t => noise(80, 74, .06, .04, t, 3, .005)), ...bell([72, 76, 79, 84], .035, { step: .12, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  girlWave: [tone(72, 79, .25, .045), tone(74, 81, .25, .04, .35), ...bell([84, 88], .03, { step: .15 }).map(n => [n[0], n[1], n[2] + .7])],
+  peek: [tone(76, 84, .2, .03), note(88, .3, .025, .25, { wave: 'sine' }), noise(68, 54, .5, .04, 1.6, 1.2, .02)],
+  shell: bell([84, 88, 91, 96], .04, { step: .09, duration: .4, wave: 'sine' }),
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 

@@ -98,11 +98,11 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
   // Styles: spin (scene 1), flip (sisters), wonder (scene 2), surface (scene 3: she
   // rises from the water and flicks her tail up in a splash), waveDive (scene 3
   // sisters: they wave, then dive under and come back up).
-  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'], hug: ['hug', 'swimOn'] }[style] ?? ['spin', 'cheer'];
-  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave', hug: 'hug', swimOn: 'swimOn' };
+  const kinds = { flip: ['flip', 'twirl'], wonder: ['wonder', 'cheer'], surface: ['surface', 'cheer'], waveDive: ['waveDive', 'twirl'], hug: ['hug', 'swimOn'], peek: ['peek', 'peekOther'] }[style] ?? ['spin', 'cheer'];
+  const sounds = { spin: 'mermaid', cheer: 'cheer', flip: 'sister', twirl: 'twirl', wonder: 'wonder', surface: 'surface', waveDive: 'sisterWave', hug: 'hug', swimOn: 'swimOn', peek: 'peek', peekOther: 'peek' };
   // "wonder" (scene 2): she tilts her head, leans in and a "?" bubble rises, eyes sparkling.
   const thought = kinds.includes('wonder') ? buildWonderBubble(THREE, root, look.height * .95) : null;
-  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0, hug = 0, onward = 0;
+  let spin = 0, flip = 0, waveArm = 0, cheer = 0, kick = 0, swim = 0, wave = 0, wonder = 0, wonderTime = 0, rise = 0, dive = 0, splashed = 0, hug = 0, onward = 0, peekUp = 0, peekSide = 1;
   // `carry` (scene 4): she holds someone in her arms; a tap hugs tighter and lifts
   // his head higher, the next swims on strongly through the waves.
   if (carry) root.add(carry);
@@ -121,16 +121,23 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       // Wave during the first third, then dive under and come back up.
       dive = kind === 'waveDive' && !calm ? pulse((t - .32) / .68) : 0;
       if (kind === 'waveDive') { waveArm = pulse(t / .36); kick = dive; }
+      // peek (scene 5): up and out from behind the rock, a look, then down out of sight.
+      if (kind === 'peek' || kind === 'peekOther') {
+        const up = Math.min(1, t / .2), held = 1 - Math.max(0, Math.min(1, (t - .55) / .2));
+        peekUp = (up * up * (3 - 2 * up)) * held * (calm ? .4 : 1);
+        peekSide = kind === 'peek' ? 1 : -1;
+        dive = calm ? 0 : pulse(Math.max(0, (t - .6) / .4)) * .35;
+      } else peekUp = 0;
       if (kind === 'surface') kick = e * .9;
       // Splashes: the tail flick at its height (surface), into and out of the water (dive).
-      const marks = kind === 'surface' ? [.45] : kind === 'waveDive' ? [.36, .9] : kind === 'swimOn' ? [.15, .55] : [];
+      const marks = kind === 'surface' ? [.45] : kind === 'waveDive' ? [.36, .9] : kind === 'swimOn' ? [.15, .55] : kind.startsWith('peek') ? [.66] : [];
       while (splashed < marks.length && t >= marks[splashed]) { splashed++; makeSplash(); }
       if (kind !== 'waveDive') waveArm = kind === 'spin' || kind === 'twirl' ? e : 0;
       cheer = kind === 'cheer' ? e : 0;
       flip = kind === 'flip' ? (calm ? e * .4 : t * TAU) : 0;
       spin = kind === 'spin' ? (calm ? e * .6 : t * TAU) : kind === 'twirl' ? (calm ? e * .6 : t * TAU * 2) : 0;
     },
-    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; rise = 0; dive = 0; hug = 0; onward = 0; } });
+    rest() { spin = 0; flip = 0; waveArm = 0; cheer = 0; kick = 0; wonder = 0; rise = 0; dive = 0; hug = 0; onward = 0; peekUp = 0; } });
   const point = new THREE.Vector3();
   const phase = look.x * 1.7 + look.z;
   function makeSplash() {
@@ -151,8 +158,8 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       const calm = reducedMotion() ? .4 : 1, t = time + phase;
       // At the surface (scenes 3 and 4) she rides the waves.
       const waves = water !== null && sea?.height ? sea.height(look.x, look.z) * .8 : 0;
-      root.position.set(look.x, look.y + waves + Math.sin(t * 1.1) * .12 * calm + (dive ? -dive * 2.8 : kick * .35), look.z);
-      root.rotation.set(flip + dive * .9 - rise * .25, look.yaw + spin + Math.sin(t * .3) * .15 * calm, 0, 'YXZ');
+      root.position.set(look.x, look.y + waves + Math.sin(t * 1.1) * .12 * calm + (dive ? -dive * 2.8 : kick * .35) + peekUp * .6, look.z);
+      root.rotation.set(flip + (peekUp || style === 'peek' ? 0 : dive * .9) - rise * .25, look.yaw + spin + Math.sin(t * .3) * .15 * calm, peekUp * peekSide * .45, 'YXZ');
       character.reset();
       turn('spine', .08 + Math.sin(t * 1.6) * .04 * calm);
       turn('chest', .04);
