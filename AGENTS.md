@@ -25,7 +25,7 @@ objects to see them react.
   tap or drag hurries it to a quick finish; reduced motion skips it. The round camera
   button at the top left of the story card replays it; the book button at its bottom
   left hides or shows the story text.
-- A tap moves the camera 20% of the way toward the object (`core/tap-focus.js`),
+- A tap moves the camera 30% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
   starts at once without camera movement.

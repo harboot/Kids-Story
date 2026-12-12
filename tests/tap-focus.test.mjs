@@ -7,7 +7,7 @@ const object = [2, 1, 3];
 const run = (focus, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) focus.update(1 / 60); };
 const distance = (a, b) => Math.hypot(...a.map((n, i) => n - b[i]));
 
-test('a tap moves the camera 20% toward the object, then runs the reaction, then goes back', () => {
+test('a tap moves the camera 30% toward the object, then runs the reaction, then goes back', () => {
   const focus = createTapFocus();
   let reacted = 0;
   focus.focus(object, () => reacted++);
@@ -16,7 +16,7 @@ test('a tap moves the camera 20% toward the object, then runs the reaction, then
   assert.equal(reacted, 1);
   const near = focus.apply(pose).position;
   const before = distance(pose.position, object);
-  assert.ok(Math.abs(distance(near, object) - before * .8) < 1e-6, 'moved 20% of the distance');
+  assert.ok(Math.abs(distance(near, object) - before * .7) < 1e-6, 'moved 30% of the distance');
   run(focus, TAP_FOCUS.hold + TAP_FOCUS.back + .1);
   assert.equal(focus.active, false);
   assert.deepEqual(focus.apply(pose), pose, 'back at the normal pose');
