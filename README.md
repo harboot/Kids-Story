@@ -19,10 +19,13 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Stage 4: sea creatures with idle animation and a tap reaction each: three kinds of
   fish in schools (bubbles from their mouths), two crabs, three starfish, a clam, two
   jellyfish and an octopus that waves all eight tentacles.
+- Stage 5: the Little Mermaid and her two sisters in the middle of the scene:
+  Universal Humanoid upper bodies with jointed tails, floating and swimming; a tap
+  spins the Little Mermaid (with a wave) and flips a sister.
 - Choose Story menu at start (Fullscreen, Sound, Choose Story at the top right) and
   portrait support.
 
-The mermaids, more reaction variety, sound and the offline PWA follow in the next stages.
+More reaction variety, sound and the offline PWA follow in the next stages.
 
 ## Structure
 

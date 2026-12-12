@@ -34,7 +34,7 @@ test('scene 1 has the creatures from the story, each one tappable', () => {
 test('creatures are spread around the diorama, leaving the center free', () => {
   const { loader, scene } = build();
   const sectors = new Set(), position = new THREE.Vector3();
-  for (const target of scene.tapTargets) {
+  for (const target of scene.tapTargets.filter(target => !/mermaid|sister/.test(target.id))) {
     target.object.getWorldPosition(position);
     const r = Math.hypot(position.x, position.z);
     assert.ok(r > 2 && r < SEA.rimRadius, `${target.id} at r ${r.toFixed(1)}`);
