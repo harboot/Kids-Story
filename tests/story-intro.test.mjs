@@ -20,6 +20,7 @@ import { FARM_INTRO, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene
 import { STRAW_INTRO, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
 import { STICKS_INTRO, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
 import { BRICKS_INTRO, BRICKS_LAYOUT } from '../stories/three-little-pigs/bricks-scene.js';
+import { HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -77,7 +78,8 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const sticks = { plan: STICKS_INTRO, ground: (x, z) => (Math.abs(x - shack.x) < 3 && Math.abs(z - shack.z) < 2.8 ? shack.height + 2 : 0), reach: 30 }; // the stick house and its roof
   const site = BRICKS_LAYOUT.house;
   const bricks = { plan: BRICKS_INTRO, ground: (x, z) => (Math.abs(x - site.x) < 3.4 && Math.abs(z - site.z) < 2.6 ? 4.8 : 0), reach: 30 }; // the brick house, its roof frame and chimney
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks]) for (const scale of [1, 1.45]) {
+  const huff = { ...straw, plan: HUFF_INTRO }; // the same meadow as scene 2
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);

@@ -33,7 +33,7 @@ export const STRAW_LAYOUT = Object.freeze({
 const L = STRAW_LAYOUT;
 export const roadZ = x => 4.6 + Math.sin(x * .2) * .6;
 export const streamZ = x => -13 + Math.sin(x * .14) * 2.2;
-const pathX = z => L.house.x + Math.sin(z * .6) * .7; // the footpath from the door (z > house front) to the road
+export const pathX = z => L.house.x + Math.sin(z * .6) * .7; // the footpath from the door (z > house front) to the road
 const onPath = (x, z) => z > L.house.z + 2.2 && z < roadZ(x) && Math.abs(x - pathX(z)) < .5;
 const ROAD_CLEAR = Array.from({ length: 21 }, (_, k) => { const x = -30 + k * 3; return { x, z: roadZ(x), r: 2 }; })
   .concat(Array.from({ length: 21 }, (_, k) => { const x = -30 + k * 3; return { x, z: streamZ(x), r: 2.2 }; })); // no trees on the road or in the stream
@@ -53,17 +53,13 @@ export const STRAW_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 2: Pip gets a cart of straw, builds his straw house and plays his flute.
-export function createStrawScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STRAW_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, {
-    sky: FARM.sky, fog: [30, 110], fogColor: FARM.fog,
-    hemisphere: [0xf8f6ea, 0x9aae5a, 1.7],
-    sun: { color: 0xfff0cc, intensity: 2.1, position: [-6, 14, 9] },
-  });
-  const sound = createStorySound(audio);
-
+/**
+ * The meadow of scene 2, shared with scene 5 (the same place, the same day): the
+ * ground with the road, footpath and stream bank, sky, hills, mountains, trees,
+ * hay bales, the stream, puddles, grass tufts, rocks, flowers and clouds.
+ */
+export function buildMeadowLand(ctx) {
+  const { THREE, scene } = ctx;
   // A yellow-green meadow with the country road in front, the footpath to the door,
   // a muddy stream bank at the back, the sky, hills and mountains.
   const grass = new THREE.Color(MEADOW.grass), dark = new THREE.Color(MEADOW.dark), dirt = new THREE.Color(MEADOW.road), mud = new THREE.Color(MEADOW.mud);
@@ -75,8 +71,6 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
       return color.copy(grass).lerp(dark, .5 + .5 * Math.sin(x * .6) * Math.sin(z * .7));
     },
   }));
-  const sparkles = createSparkles(THREE, scene, { count: 32 });
-  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
   createSkyDome(ctx, { horizon: FARM.horizon, sky: FARM.sky, name: 'Meadow sky' });
   createHills(ctx, { seed: 8, colors: [0x9fc25f, 0x8fb455, 0xb4cc6a] });
   createMountains(ctx, { seed: 37 });
@@ -94,6 +88,26 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   for (let i = 0; i < 9; i++) { const z = L.house.z + 2.6 + i * .5; if (z < roadZ(pathX(z)) - .8) rocks.push({ x: pathX(z) + (i % 2 ? .62 : -.62), z, s: .1 + random() * .08 }); } // edging the footpath
   createRocks(ctx, { spots: rocks });
 
+  const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers, butterflies: 4 });
+  const clouds = createClouds(ctx, { count: 16, seed: 29 });
+  return { stream, flowers, clouds };
+}
+
+// Scene 2: Pip gets a cart of straw, builds his straw house and plays his flute.
+export function createStrawScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STRAW_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: FARM.sky, fog: [30, 110], fogColor: FARM.fog,
+    hemisphere: [0xf8f6ea, 0x9aae5a, 1.7],
+    sun: { color: 0xfff0cc, intensity: 2.1, position: [-6, 14, 9] },
+  });
+  const sound = createStorySound(audio);
+
+  const sparkles = createSparkles(THREE, scene, { count: 32 });
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const { stream, flowers, clouds } = buildMeadowLand(ctx);
+
   // Pip and his straw house, the cart of straw, the animals.
   const straw = createStrawBits(THREE, scene);
   const notes = createMusicNotes(THREE, scene);
@@ -106,8 +120,6 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparrows = createSparrows(ctx, { ...L.sparrows, roof: house.top });
   const wheat = createWheatField(ctx, L.wheat);
   const trees = L.trees.map(tree => createAppleTree(ctx, tree));
-  const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers, butterflies: 4 });
-  const clouds = createClouds(ctx, { count: 16, seed: 29 });
   const things = [pip, house, cart, cow, ducks, rabbits, sparrows, wheat, ...trees];
 
   return template.complete({

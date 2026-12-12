@@ -8,7 +8,7 @@ import story from '../stories/three-little-pigs/index.js';
 // than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
 const SCENERY = /^(cottage$|birds$|apple-tree-|well$|clothesline$|windmill$|straw-house$|hay-cart$|wheat$|stick-house$|stick-pile$|oak-tree-|brick-house$|brick-pile$)/; // scenery, not figures
-const MAIN = { farm: 'mother-pig', straw: 'pip', sticks: 'pod', bricks: 'penny' }; // the main (largest) character of each scene
+const MAIN = { farm: 'mother-pig', straw: 'pip', sticks: 'pod', bricks: 'penny', huff: 'wolfie' }; // the main (largest) character of each scene
 
 const FACTORIES = story.load().sceneFactories;
 function build(index) {
