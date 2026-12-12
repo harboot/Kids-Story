@@ -4,8 +4,9 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 
-// Scene 2's meadow (and later scene 5): Pip's round straw house, the farmer and
-// his straw cart, a cow, sparrows, a wheat field, hay bales and floating straw.
+// Scene 2's meadow (and later scene 5): Pip's round straw house, the
+// straw cart, a cow, ducks, rabbits, sparrows, a wheat field, grass, rocks, puddles,
+// a stream, hay bales and floating straw.
 const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
@@ -351,7 +352,7 @@ export function createStream({ THREE, scene, kit, reducedMotion = () => false },
   };
 }
 
-/** The farmer's cart piled with straw. Taps: the wheels turn as it rolls a little and back, straw bouncing off; then it tips its load and settles. */
+/** A cart piled with straw. Taps: the wheels turn as it rolls a little and back, straw bouncing off; then it tips its load and settles. */
 export function createHayCart({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, straw }, { x, z, yaw = 0 }) {
   const { mesh } = kit;
   const root = addGroup(THREE, scene, 'Hay cart', x, 0, z, yaw);

@@ -94,7 +94,7 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
   for (let i = 0; i < 9; i++) { const z = L.house.z + 2.6 + i * .5; if (z < roadZ(pathX(z)) - .8) rocks.push({ x: pathX(z) + (i % 2 ? .62 : -.62), z, s: .1 + random() * .08 }); } // edging the footpath
   createRocks(ctx, { spots: rocks });
 
-  // Pip and his straw house, the farmer with his cart, the cow and the sparrows.
+  // Pip and his straw house, the cart of straw, the animals.
   const straw = createStrawBits(THREE, scene);
   const notes = createMusicNotes(THREE, scene);
   const house = createStrawHouse({ ...ctx, straw }, L.house);
