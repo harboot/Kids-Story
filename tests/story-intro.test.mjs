@@ -11,6 +11,7 @@ import { STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene
 import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
 import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
+import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -51,7 +52,7 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 });
 
 test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
-  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
+  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO, WITCH_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
   const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
@@ -185,5 +186,24 @@ test('scene 6 follows the story: the Little Mermaid thinking of the prince, her 
     intro.update(1 / 60);
   }
   assert.deepEqual(order, ['mermaid', 'sisters', 'palace']);
+  assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('scene 7 follows the story: into the glowing cave, the Little Mermaid, the sea witch, the potion, then her face as she says yes', () => {
+  const L = WITCH_LAYOUT;
+  const intro = createStoryIntro(WITCH_INTRO);
+  assert.equal(intro.duration, 10);
+  intro.play();
+  const order = [];
+  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
+  for (let frame = 0; frame <= 10 * 60; frame++) {
+    const { target } = intro.apply(pose);
+    const last = order[order.length - 1];
+    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .4)) order.push('mermaid');
+    if (last !== 'witch' && near(target, L.witch.x + .6, L.witch.z - .3, .4)) order.push('witch');
+    if (last !== 'potion' && near(target, L.potion.x, L.potion.z, .4)) order.push('potion');
+    intro.update(1 / 60);
+  }
+  assert.deepEqual(order, ['mermaid', 'witch', 'potion', 'mermaid']);
   assert.deepEqual(intro.apply(pose), pose);
 });

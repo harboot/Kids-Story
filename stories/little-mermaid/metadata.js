@@ -33,5 +33,10 @@ export const metadata = Object.freeze({
       title: 'The Palace by the Sea',
       text: 'Back home, she could not stop thinking about the prince. Her sisters showed her where his palace stood, and every evening she swam there to watch the lights.',
     }),
+    Object.freeze({
+      id: 'cave',
+      title: "The Sea Witch's Cave",
+      text: "The Little Mermaid visited the old sea witch in her glowing cave. 'I will give you legs,' said the witch, 'but you must give me your lovely voice.' The Little Mermaid said yes.",
+    }),
   ]),
 });

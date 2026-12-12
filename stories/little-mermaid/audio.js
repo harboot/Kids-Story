@@ -68,6 +68,14 @@ export const SOUNDS = Object.freeze({
   sigh: [tone(67, 60, .9, .035), note(84, .5, .02, .6, { wave: 'sine' }), note(88, .5, .02, .8, { wave: 'sine' })],
   dream: bell([76, 79, 83, 86, 83], .03, { step: .28, duration: .7, wave: 'sine' }),
   sisterHug: [noise(64, 52, .5, .035, 0, 1.1, .02), ...bell([67, 72, 76, 79], .04, { step: .16, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .5])],
+  cauldron: [...[0, .15, .3, .45, .6].map((t, k) => tone(60 + k * 4, 72 + k * 4, .12, .035, t)), note(84, .5, .025, .8, { wave: 'sine' })],
+  cauldronPop: [tone(55, 79, .25, .045), ...bell([84, 88, 91, 96], .03, { step: .06, duration: .3 }).map(n => [n[0], n[1], n[2] + .3])],
+  anemone: [tone(72, 64, .3, .03), ...bell([76, 81, 84, 88], .035, { step: .1, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .7])],
+  potion: bell([88, 93, 96, 100, 96], .03, { step: .1, duration: .4 }),
+  witch: [tone(60, 67, .4, .035), ...bell([79, 83, 86, 91], .035, { step: .1, duration: .5, wave: 'sine' }).map(n => [n[0], n[1], n[2] + .6])],
+  voice: bell([84, 88, 91, 88, 96], .045, { step: .24, duration: .55, wave: 'sine' }),
+  puffer: [tone(60, 76, .55, .045), noise(70, 58, .7, .035, 1.6, 1.2, .02)],
+  whirlpool: [noise(60, 72, 1.2, .04, 0, 1, .1), tone(67, 79, .8, .025, .2)],
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
 });
 

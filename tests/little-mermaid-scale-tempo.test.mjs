@@ -7,7 +7,7 @@ import story from '../stories/little-mermaid/index.js';
 // Size and tempo rules for every scene (see AGENTS.md): no tappable object smaller
 // than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
-const SCENERY = /^(kelp-|coral-|shipwreck$|ship$|moon$|sky$|clouds$|waves$|bell$|orange-tree$|palace$|balcony$)/; // scenery, not figures
+const SCENERY = /^(kelp-|coral-|shipwreck$|ship$|moon$|sky$|clouds$|waves$|bell$|orange-tree$|palace$|balcony$|whirlpool$)/; // scenery, not figures
 
 const FACTORIES = story.load().sceneFactories;
 function build(index) {

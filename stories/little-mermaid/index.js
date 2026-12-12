@@ -5,6 +5,7 @@ import { createBirthdayScene } from './birthday-scene.js';
 import { createStormScene } from './storm-scene.js';
 import { createBeachScene } from './beach-scene.js';
 import { createPalaceScene } from './palace-scene.js';
+import { createWitchScene } from './witch-scene.js';
 
 const builders = {
   'under-the-sea': createUnderTheSeaScene,
@@ -13,6 +14,7 @@ const builders = {
   storm: createStormScene,
   beach: createBeachScene,
   palace: createPalaceScene,
+  cave: createWitchScene,
 };
 
 export default {
