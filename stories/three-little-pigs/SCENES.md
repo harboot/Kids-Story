@@ -66,7 +66,7 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
   - Rumah jerami: klik saat berdiri hanya membuatnya goyang. Klik tumpukannya membuat rumah kembali seperti semula.
   - Pip: bersembunyi di dalam dan tidak terlihat. Setelah rumah roboh ia terlihat panik di tumpukan jerami (tangan di kepala, kaget saat diklik).
   - Juga gerobak, sapi, bebek, kelinci, burung pipit, dan gandum.
-- Teks: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and Pip ran off giggling to his brother's house."
+- Teks: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and there was Pip, squealing in the heap of straw!"
 - Cinematic: dari belakang Wolfie ke pintu rumah jerami, close-up pipinya yang menggembung, melintasi jerami yang beterbangan, lalu kembali ke rumah yang rapuh dan Wolfie.
 
 **scene6: The Sticks Tumble Down** (`puff`, `puff-scene.js`): Wolfie meniup rumah ranting sampai roboh.

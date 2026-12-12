@@ -27,7 +27,7 @@ export const metadata = Object.freeze({
     Object.freeze({
       id: 'huff',
       title: 'Huff and Puff',
-      text: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and Pip ran off giggling to his brother's house.",
+      text: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and there was Pip, squealing in the heap of straw!",
     }),
     Object.freeze({
       id: 'puff',
