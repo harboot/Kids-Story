@@ -113,7 +113,7 @@ function createNose(THREE, parent, { r, wood, leafColor, maxSteps = 3, leafAt = 
  * itself and he blinks once. Alive, a tap makes him jump and dance with clacking
  * joints, or wave. `noseTarget()` gives the nose its own tap target.
  */
-export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, parent = scene } = {}) {
+export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, parent = scene } = {}) {
   const look = LOOKS.pinocchio;
   const skin = lambert(THREE, human ? look.skin : look.wood);
   const character = createHumanoidCharacter({
@@ -127,6 +127,13 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   root.scale.setScalar(scale);
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, r = H * .17;
+  if (pedestal) { // a round stone step under his feet (part of him, so it turns and taps with him)
+    const step = addGroup(THREE, root, 'Stone step', 0, 0, 0);
+    part(THREE, step, new THREE.CylinderGeometry(.42, .48, pedestal, 10), lambert(THREE, 0xcdbda6), [0, pedestal / 2, 0]);
+    part(THREE, step, new THREE.CylinderGeometry(.44, .44, .05, 10), lambert(THREE, 0xb8a890), [0, pedestal - .02, 0]);
+  }
+  const stand = pedestal;
+  character.root.position.y = stand; // on the step from the start
   const wood = lambert(THREE, look.woodDark), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1a1a);
 
   // The big round head: blue eyes with lids that blink, red cheeks, a smile, little ears.
@@ -202,20 +209,35 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   };
   setLook(human);
 
-  const hit = createHitBox(THREE, root, { radius: H * .36, y: H * .38, name: 'Pinocchio hit area' });
+  // The ABC book (scene 3): held in front with both hands; a tap and he opens it upside
+  // down, blushes, turns it the right way round.
+  const abc = book ? addGroup(THREE, character.joints.get('rightWrist'), 'ABC book', -.06, -.08, .08) : null;
+  const blush = [];
+  if (abc) {
+    const cover = lambert(THREE, 0xd0403a), pages = lambert(THREE, 0xf6efdc);
+    const turnOver = addGroup(THREE, abc, 'Book turn');
+    part(THREE, turnOver, new THREE.BoxGeometry(.2, .26, .05), cover);
+    part(THREE, turnOver, new THREE.BoxGeometry(.18, .24, .045), pages, [.012, 0, 0]);
+    for (const [k, c] of [[0, 0xf2c23a], [1, 0x3a7ac0], [2, 0x5fae4a]]) part(THREE, turnOver, new THREE.BoxGeometry(.04, .045, .01), lambert(THREE, c), [-.05 + k * .05, .06 - k * .04, .03]); // painted letters A, B, C
+    abc.userData.turn = turnOver;
+    for (const s2 of [-1, 1]) blush.push(part(THREE, head, new THREE.IcosahedronGeometry(r * .2, 1), lambert(THREE, 0xff5a6a), [s2 * r * .58, -r * .26, r * .72], [1, .8, .4], [0, 0, 0], 'Blush'));
+    for (const b of blush) b.visible = false;
+  }
+  const hit = createHitBox(THREE, root, { radius: H * .36, y: stand + H * .38, name: 'Pinocchio hit area' });
   const noseHit = createHitBox(THREE, head, { radius: r * 1.5, name: 'Pinocchio nose hit area' });
   noseHit.position.set(0, -r * .05, r * .9);
 
   // Reactions. Weights ease toward their targets so a quick second tap stays smooth.
-  let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 }, want = { ...w };
+  let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 }, want = { ...w };
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
-      want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 };
-      if (!alive) { want.tilt = hold(t, .05, .75, .2); want.blink = hold(t, .42, .52, .05); }
+      want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 };
+      if (book && alive && v === 0) { want.read = hold(t, 0, .85); want.flip = t < .45 ? 1 : 0; want.blush = hold(t, .3, .75); }
+      else if (!alive) { want.tilt = hold(t, .05, .75, .2); want.blink = hold(t, .42, .52, .05); }
       else if (v === 0) { want.jump = Math.sin(Math.PI * smooth(t / .35)) * (t < .35 ? 1 : 0); want.dance = hold(t, .25, .85); }
       else { want.wave = hold(t, 0, .75); want.cheer = hold(t, .05, .4, .15); }
     },
-    rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0 }; } });
+    rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0 }; } });
   return {
     id: 'pinocchio', root, object: root, hit, character, head, nose,
     get alive() { return alive; },
@@ -224,7 +246,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     /** The real-boy change (scene 9): same rig and clothes, new materials and details. */
     becomeBoy() { setLook(true); },
     becomePuppet() { setLook(false); },
-    onTap() { const v = reaction.trigger(); sound(!alive ? 'creak' : v ? 'giggle' : 'clack'); },
+    onTap() { const v = reaction.trigger(); sound(!alive ? 'creak' : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
     /** The nose as its own tap target: each tap grows it a step. */
     noseTarget(onTap) {
       return { id: 'pinocchio-nose', object: head, hit: noseHit, onTap: onTap ?? (() => { if (boy) { sound('sneeze'); return; } if (nose.steps >= 3) { nose.pop(); sound('pop'); } else { nose.grow(); sound('boing'); if (nose.steps >= 3) sound('sparrow'); } }) };
@@ -232,7 +254,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     update(dt) {
       reaction.update(dt);
       nose.update(dt);
-      for (const k of Object.keys(w)) w[k] = ease(w[k], want[k], dt, 9);
+      for (const k of Object.keys(w)) w[k] = ease(w[k], want[k], dt, 9, k === 'flip' ? 1.5 : 2.4);
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
       breathe += dt * 1.5;
@@ -249,7 +271,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       // Jump and dance: knees up in turn, arms swinging, joints clacking.
       danceClock += dt * 5;
       const step = Math.sin(danceClock) * w.dance * calm;
-      character.root.position.y = w.jump * .35 * calm + Math.abs(step) * .08;
+      character.root.position.y = stand + w.jump * .35 * calm + Math.abs(step) * .08;
       turn('hips', 0, step * .25, 0);
       turn('leftHip', -.7 * Math.max(0, step)); turn('leftKnee', 1.1 * Math.max(0, step));
       turn('rightHip', -.7 * Math.max(0, -step)); turn('rightKnee', 1.1 * Math.max(0, -step));
@@ -258,6 +280,15 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       // Wave hello.
       turn('rightShoulder', -2.3 * w.wave, 0, -.4 * w.wave); turn('rightElbow', -.6 * w.wave + Math.sin(danceClock * 1.2) * .3 * w.wave);
       turn('head', -.15 * w.cheer);
+      if (abc) { // holding the book up in front; reading it (upside down at first)
+        const holdUp = .55 + .45 * w.read;
+        turn('rightShoulder', -1 * holdUp, 0, .25 * holdUp); turn('rightElbow', -1.3 * holdUp);
+        turn('leftShoulder', -1 * holdUp * (1 - w.wave), 0, -.25 * holdUp); turn('leftElbow', -1.3 * holdUp * (1 - w.wave));
+        turn('head', .25 * w.read);
+        abc.userData.turn.rotation.z = Math.PI * w.flip;
+        abc.rotation.y = -.5 * w.read;
+        for (const b of blush) { b.visible = w.blush > .05; b.scale.setScalar(Math.max(.01, w.blush)); }
+      }
     },
     reset() { reaction.reset(); nose.reset(); for (const k of Object.keys(w)) w[k] = want[k] = 0; },
   };
@@ -271,7 +302,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
  * puff to blow the shavings away. Tap: he whistles while carving, or scratches his
  * head. `scratch()` and `saw()` let a scene cue those moves.
  */
-export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, night = false, parent = scene } = {}) {
+export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, night = false, farewell = false, parent = scene } = {}) {
   const look = LOOKS.geppetto;
   const character = createHumanoidCharacter({
     version: 1, id: 'geppetto',
@@ -330,20 +361,21 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
 
   const hit = createHitBox(THREE, root, { radius: H * .32, y: H * .55, name: 'Geppetto hit area' });
   const at = new THREE.Vector3();
-  let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 }, want = { ...w }, cue = null, noteWait = 0;
+  let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }, want = { ...w }, cue = null, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
-      want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 };
-      if (night && !cue) { if (v === 0) want.rub = hold(t, 0, .75); else want.dance = hold(t, 0, .85); }
+      want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 };
+      if (farewell && !cue) { if (v === 0) want.wave = hold(t, 0, .8); else want.shiver = hold(t, 0, .8); }
+      else if (night && !cue) { if (v === 0) want.rub = hold(t, 0, .75); else want.dance = hold(t, 0, .85); }
       else if (cue === 'saw') want.saw = hold(t, 0, .82);
       else if (cue === 'scratch' || v === 1) want.scratch = hold(t, 0, .8);
       else { want.whistle = hold(t, 0, .7); want.blow = hold(t, .7, .92, .08); }
     },
-    rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0 }; cue = null; } });
+    rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }; cue = null; } });
   const play = name => { cue = name; reaction.trigger(); };
   return {
     id: 'geppetto', root, object: root, hit, character, head,
-    onTap() { cue = null; const v = reaction.trigger(); sound(night ? (v ? 'happyDance' : 'yawnSmall') : v ? 'scratch' : 'whistle'); },
+    onTap() { cue = null; const v = reaction.trigger(); sound(farewell ? (v ? 'brr' : 'goodbye') : night ? (v ? 'happyDance' : 'yawnSmall') : v ? 'scratch' : 'whistle'); },
     /** He scratches his head, puzzled (when the puppet moves by itself). */
     scratch() { play('scratch'); sound('scratch'); },
     /** He saws a too-long nose back to size. */
@@ -376,7 +408,7 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('head', 0, 0, .15 * w.scratch);
       // Sawing: the little saw in his left hand goes to and fro.
       saw.visible = w.saw > .1;
-      chisel.visible = w.saw < .5 && !night;
+      chisel.visible = w.saw < .5 && !night && !farewell;
       turn('leftShoulder', -1.3 * w.saw + Math.sin(clock * 7) * .25 * w.saw, 0, -.25 * w.saw); turn('leftElbow', -.9 * w.saw - Math.sin(clock * 7) * .3 * w.saw);
       // Night: rubbing sleepy eyes with both hands, then a happy dance with open arms.
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
@@ -389,6 +421,12 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('spine', -.12 * w.dance, step * .25, step * .08);
       turn('leftKnee', .4 * Math.max(0, step)); turn('rightKnee', .4 * Math.max(0, -step));
       character.root.position.y = Math.abs(step) * .06;
+      // Farewell (scene 3, without his coat): a big wave, or a little shiver, hugging himself, then a smile.
+      turn('rightShoulder', -2.4 * w.wave, 0, -.5 * w.wave); turn('rightElbow', -.5 * w.wave + Math.sin(clock * 5) * .35 * w.wave);
+      turn('head', -.1 * w.wave);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.1 * w.shiver, 0, -sign * .5 * w.shiver); turn(`${side}Elbow`, -1.9 * w.shiver); }
+      turn('chest', 0, Math.sin(clock * 9) * .05 * w.shiver * calm, 0);
+      turn('head', .1 * w.shiver, 0, Math.sin(clock * 4) * .08 * w.shiver);
     },
     reset() { reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };

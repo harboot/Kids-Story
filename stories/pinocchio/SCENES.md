@@ -2,7 +2,7 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: scene 1 dan 2 selesai; scene 3 sampai 9 menyusul.
+Status: scene 1 sampai 3 selesai; scene 4 sampai 9 menyusul.
 
 ## Tokoh (`characters.js`)
 
@@ -14,7 +14,9 @@ Status: scene 1 dan 2 selesai; scene 3 sampai 9 menyusul.
 - **Stella** (`createStella`): peri kecil bercahaya hijau laut, rambut seperti nyala cahaya, sayap kunang-kunang, gaun bercahaya, tongkat ranting berujung bintang, melayang. Klik: berputar menaburkan debu bintang, atau mengayunkan tongkat.
 - **Bruno** (`createBruno`): beruang cokelat besar, kepala beruang, topi kecil hijau, rompi merah berkancing emas, dasi kupu-kupu kuning. Klik: bersin besar "HAA-CHOO!", atau menangis haru dengan sapu tangan raksasa.
 - **Big Blue** (`createBigBlue`): paus biru raksasa (sekitar 14 unit) berperut pucat, mata mengantuk, sirip, ekor lebar. Klik: menyembur air, menguap lebar, atau menepuk air dengan ekor.
-- Menyusul: **Wick** (kelinci), penduduk desa (campuran manusia dan hewan).
+- **Penduduk desa** (`folk.js`, campuran manusia dan hewan): guru berkacamata dengan lonceng tangan, anak laki-laki bertopi dan anak perempuan berkuncir dengan tas sekolah, nelayan tua berjanggut (`createVillager`); kambing tukang roti bertopi koki di kios roti (`createGoatBaker`); angsa tukang pos bertopi biru dengan tas surat (`createGoosePostman`); induk bebek dan tiga anak bebek berbaris (`createDuckFamily`); landak penjual bunga dengan gerobak (`createHedgehogCart`). Semua sibuk saat idle.
+- Pilihan scene 3: Pinocchio `book` (buku ABC, klik pertama membaca terbalik lalu membaliknya dan tersipu) dan `pedestal` (batu pijakan); Geppetto `farewell` (tanpa mantel: melambai "dadah", atau menggigil "brrr").
+- Menyusul: **Wick** (kelinci).
 
 ## Aturan
 
@@ -42,3 +44,10 @@ Status: scene 1 dan 2 selesai; scene 3 sampai 9 menyusul.
 - Klik: Stella, tokoh utama dengan sayap kunang-kunang besar (berputar menaburkan debu bintang, semua mainan di rak dan lantai ikut bergerak sebentar, atau mengayunkan tongkat); Pinocchio (melompat dan menari "klotak-klotak", atau melambai); hidung Pinocchio (memanjang "boing", daun dan burung pipit, lalu "pop"); Chirp di atas buku di meja kerja (mengerik "cri-cri" dan membetulkan kacamata, atau kaget melompat tinggi); Geppetto bertopi tidur bergaris (mengucek mata, atau menari gembira dengan tangan terbuka); lilin (nyala berubah jadi hati); jam kukuk (burung kayu keluar dan berputar mengantuk); jendela bulat dan bulan (bulan tersenyum lebar, sinar bulan terang); serta semua benda bengkel dari scene 1.
 - Teks: "A star fairy named Stella flew in and touched Pinocchio with her wand. 'Be brave, be kind and tell the truth, and one day you will be a real boy.' Pinocchio jumped up and danced, and Geppetto cried happy tears."
 - Cinematic: bintang jatuh dari langit malam ke jendela bengkel, Stella masuk dengan jejak kilau, close-up tongkatnya dan Pinocchio, lalu kamera mundur memperlihatkan Pinocchio melompat dan Geppetto terbangun.
+
+**scene3: Off to School** (`square`, `square-scene.js`, `village.js`, `folk.js`): pagi hari Geppetto, yang menjual mantelnya demi buku ABC, melepas Pinocchio berangkat sekolah.
+
+- Lokasi: alun-alun desa bundar berbatu di pagi cerah, kamera berputar penuh 360°. Rumah-rumah kota berplester warna-warni mengelilingi alun-alun (mulai r 18, jadi kamera potret pun tidak menabraknya) dengan daun jendela, kotak bunga, balkon, dan tenda jendela; rumah Geppetto dengan papan boneka di atas pintu. Di ujung jalan sekolah: gedung sekolah kuning dengan jam, papan nama, tangga, dan menara lonceng; jemuran melintang di atas jalan itu. Di sisi lain: tenda boneka bergaris merah-krem (tempat scene 4). Air mancur batu dengan merpati di tengah, lampu jalan, bangku, pot lemon dan geranium, peti buah, kios roti, kios baju bekas tempat mantel Geppetto kini tergantung, papan penunjuk jalan ke sekolah, bukit, cemara, dan awan.
+- Klik: Pinocchio di atas batu pijakan, tokoh utama (membaca buku terbalik lalu membaliknya, atau menari, atau melambai); hidung Pinocchio (memanjang, daun dan pipit, "pop"); Geppetto tanpa mantel (melambai, atau menggigil); Chirp di papan penunjuk (mengerik, atau melompat); guru (melambai, atau membunyikan lonceng tangan); dua anak sekolah (melambai, atau melompat berputar "hore"); nelayan tua (melambai, atau mengangkat topi); kambing tukang roti (melempar roti lalu menangkapnya, atau menjuggling tiga roti kecil); angsa tukang pos (mengangkat surat "honk", atau mengepakkan sayap); keluarga bebek (bergegas sambil "kwek"); landak (menggulung jadi bola berduri, atau bunga di gerobak mekar); air mancur (semburan tinggi, merpati terbang berputar); lonceng sekolah (berayun berdentang, burung di atap terbang); tenda boneka (tirai terbuka, boneka kecil muncul dan membungkuk, bendera berkibar); jemuran (berkibar tertiup angin); mantel Geppetto di kios (berayun).
+- Teks: "In the morning, Geppetto sold his only coat to buy Pinocchio a school book. 'Off you go, my boy!' Pinocchio waved goodbye and skipped across the busy village square."
+- Cinematic: dari pintu rumah Geppetto, menyusuri batu alun-alun ke Pinocchio yang melambai, berputar di sekitar air mancur dan penduduk desa, menyusuri jalan ke sekolah dan menara loncengnya, lalu menyeberang ke tenda boneka.
