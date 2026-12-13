@@ -6,7 +6,7 @@ import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
 import { PLAY_CINEMATIC, UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT, MUSIC_CINEMATIC } from '../stories/little-mermaid/treasure-scene.js';
-import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
+import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT, PRINCE_CINEMATIC } from '../stories/little-mermaid/birthday-scene.js';
 import { STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
 import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
 import { beachHeight } from '../stories/little-mermaid/beach.js';
@@ -75,7 +75,8 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 
 test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
   const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, PLAY_CINEMATIC, TREASURE_INTRO, MUSIC_CINEMATIC, WITCH_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
-  const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
+  const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 };
+  const princeMoment = { plan: PRINCE_CINEMATIC, ground: () => .25, reach: 30 }; // low in the water, looking up at the prince // above the waves; no cliffs at the surface
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
@@ -112,7 +113,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);

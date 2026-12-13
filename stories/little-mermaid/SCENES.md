@@ -34,7 +34,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene3: The Fifteenth Birthday** (`birthday`): ulang tahun ke-15, naik ke permukaan pertama kali.
 
 - Lokasi: permukaan laut malam, langit berbintang, bulan besar setengah tenggelam di laut dengan jalur cahaya bulan.
-- Klik: bulan (bersinar, bintang berkelip); langit (kembang api); kapal berhias lentera; pangeran yang tertawa di dek; empat lumba-lumba (dan lumba-lumba yang melompat jauh di laut); kakak-kakak di kejauhan (melambai lalu menyelam); putri duyung (muncul dari air dengan percikan ekor).
+- Saat scene dibuka (bersama cinematic, `BIRTHDAY_STEPS`): putri duyung naik dari bawah air dan menembus permukaan (0,4 sampai 2,8 detik) dengan kibasan ekor yang memercik (2,9), kakak-kakak melambai lalu menyelam (3,6), kembang api pertama meletus (5 dan 5,8), kapal penuh lentera berlayar masuk dari barat (3,6 sampai 7,4), dan pangeran tertawa sambil melambai ke langit (8).
+- Klik cerita: pangeran memutar cinematic klik `PRINCE_CINEMATIC` (8 detik): kamera rendah dari arah putri duyung memandang pangeran yang melambai di bawah kembang api, lalu close-up wajah putri duyung yang terpesona.
+- Klik: bulan (bersinar, bintang berkelip); langit (kembang api); kapal berhias lentera; pangeran yang tertawa di dek (klik cerita); empat lumba-lumba (dan lumba-lumba yang melompat jauh di laut); kakak-kakak di kejauhan (melambai lalu menyelam); putri duyung (muncul dari air dengan percikan ekor).
 - Teks: "On her fifteenth birthday, the Little Mermaid swam up to the surface for the very first time. She saw a big ship full of lanterns, and a young prince laughing on the deck."
 - Cinematic: dari langit berbintang turun ke air saat putri duyung muncul, close-up wajahnya, kapal penuh lentera, lalu pangeran di dek.
 

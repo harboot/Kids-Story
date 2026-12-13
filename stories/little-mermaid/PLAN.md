@@ -59,7 +59,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: kotak musik = 7 dtk. Ia memegang kotak itu, berputar menari pelan mengikuti melodi, dan kamera mengitarinya.
 - Kode: titik pegang di tangan putri duyung (benda dipindah ke tangan lalu dikembalikan), pose "lihat cermin". Tes: benda kembali ke tempatnya setelah reset.
 
-**scene3: The Fifteenth Birthday**
+**scene3: The Fifteenth Birthday** (SELESAI)
 - Beat: muncul ke permukaan pertama kali dan melihat kapal dan pangeran.
 - Pembukaan (10 dtk):
   - 0 sampai 3: ia naik dari bawah air dan menembus permukaan dengan cipratan.
