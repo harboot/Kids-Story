@@ -153,7 +153,10 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     const lanternWorld = root.localToWorld(new THREE.Vector3(lanternAt[0], lanternAt[1] - .1, lanternAt[2]));
     return Object.assign(target, { id: 'stick-house', object: root, hit, root, lantern: lanternWorld, chimney });
   }
-  let wobble = 0, hop = 0, clock = 0;
+  let wobble = 0, hop = 0, clock = 0, built = 1;
+  // Being built (scene 3's opening): the walls rise from the ground, then the roof
+  // comes down onto them and the loose sticks last. 0 nothing yet, 1 finished.
+  const roofHome = roof.position.y;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { wobble = variation ? 0 : hold(t, 0, .8); hop = variation ? t : 0; },
     rest() { wobble = 0; hop = 0; } });
@@ -161,17 +164,26 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const lantern = root.localToWorld(new THREE.Vector3(lanternAt[0], lanternAt[1] - .1, lanternAt[2]));
   return {
     id: 'stick-house', object: root, hit, root, lantern, chimney,
+    get built() { return built; },
+    /** How far the house is built, 0 (nothing) to 1 (finished): set by the story each frame. */
+    setBuilt(value) { built = Math.max(0, Math.min(1, value)); },
     onTap() { sound(reaction.trigger() ? 'sticksWobble' : 'sticksCreak'); },
     update(dt) {
       reaction.update(dt);
       clock += dt * 6;
       const calm = reducedMotion() ? .4 : 1;
+      body.scale.y = Math.max(.001, smooth(built / .6));
+      body.visible = built > .001;
+      const drop = (1 - smooth((built - .5) / .45)) * 3.2;
+      roof.visible = built > .45;
+      roof.position.y = roofHome + drop;
       roof.rotation.z = Math.sin(clock) * .025 * wobble * calm;
       roof.rotation.x = Math.sin(clock * .8) * .015 * wobble * calm;
       for (const { holder, s, y } of loose) {
         const jump = hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (hop - (s > 0 ? .15 : .4)) / .35))) : 0;
-        holder.position.y = y + jump * .45 * calm;
+        holder.position.y = y + jump * .45 * calm + drop;
         holder.rotation.y = jump * .6 * s;
+        holder.visible = built > .95;
       }
     },
     reset() { reaction.reset(); },
@@ -201,6 +213,7 @@ export function createStickPile({ THREE, scene, kit, sound = () => {}, reducedMo
     rest() { hop = 0; shuffle = 0; } });
   return {
     id: 'stick-pile', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { sound(reaction.trigger() ? 'sticksWobble' : 'sticksHop'); },
     update(dt) {
       reaction.update(dt);
@@ -339,6 +352,7 @@ export function createSquirrels({ THREE, scene, kit, sound = () => {}, reducedMo
   const base = new THREE.Vector3();
   return {
     id: 'squirrels', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { sound(reaction.trigger() ? 'squirrelChatter' : 'squirrels'); },
     update(dt) {
       reaction.update(dt);

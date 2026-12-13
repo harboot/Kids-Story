@@ -66,7 +66,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: rumah jerami = "bangun lagi" 7 dtk. Jerami berputar naik, rumah tersusun ulang dari bawah ke atap, Pip bersorak, kamera memutar setengah lingkaran.
 - Kode: `createStrawHouse` dengan `collapsible` dipakai di scene 2, plus `build(level)` dari jam cerita; jerami terbang terarah dari gerobak ke rumah.
 
-**scene3: The Stick House** (12 dtk)
+**scene3: The Stick House** (SELESAI, 12 dtk: Pod tidak membawa ikat ranting dan tidak membuka pintu; tarian di lapangan depan rumah, bukan mengelilingi rumah)
 - Beat: Pod mengumpulkan ranting di tepi hutan, membangun rumah dengan pintu bulat, lalu menari dan main biola.
 - Pembukaan:
   - 0 sampai 2,5: Pod berjalan dari hutan membawa seikat ranting, tupai memperhatikan dari pohon oak.

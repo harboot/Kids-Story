@@ -302,18 +302,18 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, partyClock = x * 2.3 + z, partyW = 1, partyNote = 0, ducking = 0, duckWant = false, peekClock = x * 1.7, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, playing = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, partyClock = x * 2.3 + z, partyW = 1, partyNote = 0, ducking = 0, duckWant = false, peekClock = x * 1.7, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0, walkClock = 0;
   // Story travel (the cinematic openings): `weight` blends the pig from its own spot
   // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
   // the legs and arms in a calm walk; `wave` (0..1, whatever the weight) waves the
-  // right hand high, goodbye.
-  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0 };
+  // right hand high, goodbye; `fiddle` (0..1, Pod) plays his fiddle.
+  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0, fiddle: 0 };
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
       play = kind === 'pip' && !laugh && !run && !variation ? hold(t, 0, .8) : 0;
-      fiddling = fiddle && !variation ? hold(t, 0, .8) : 0;
+      playing = fiddle && !variation ? hold(t, 0, .8) : 0;
       spin = fiddle && !variation ? smooth((t - .1) / .75) * TAU * (reducedMotion() ? 0 : 1) : 0; // one whole turn as he plays
       const scared = panicW > .5; // inside the house while the wolf huffs: a fright hop instead
       fright = scared ? Math.sin(Math.PI * smooth(t / .5)) * (t < .5 ? 1 : 0) : 0;
@@ -332,7 +332,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       hugClose = kind === 'mother' && variation ? smooth((t - .3) / .25) : 0;
       wave = (kind === 'pip' || kind === 'pod') && variation ? hold(t, 0, .7, .3) : 0;
     },
-    rest() { play = 0; fiddling = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; fright = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
+    rest() { play = 0; playing = 0; spin = 0; laughing = 0; lay = 0; running = 0; runAngle = 0; fright = 0; toss = 0; tossSpin = 0; catchArms = 0; raise = 0; salute = 0; hanky = 0; hug = 0; wave = 0; } });
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: [ladle ? 'potLid' : 'shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
@@ -480,6 +480,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       }
       if (prop.fiddle) {
         prop.fiddle.visible = true;
+        const fiddling = Math.max(playing, travel.fiddle); // a tap, or the story (a dance with his fiddle)
         if (fiddling) { // fiddle up under the chin, the bow sawing to and fro
           turn('leftShoulder', -1.4 * fiddling, 0, .35 * fiddling); turn('leftElbow', -1.7 * fiddling);
           turn('rightShoulder', -1.1 * fiddling, 0, -.2 * fiddling); turn('rightElbow', (-1.2 - Math.sin(waveClock * .9) * .35) * fiddling);
@@ -511,7 +512,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; },
   };
 }
 

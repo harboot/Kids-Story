@@ -360,6 +360,7 @@ export function createDucks({ THREE, scene, kit, sound = () => {}, reducedMotion
   const at = new THREE.Vector3();
   const ducksTarget = {
     id: 'ducks', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { splashed = false; sound(reaction.trigger() ? 'duckSplash' : 'quack'); },
     update(dt) {
       reaction.update(dt);
@@ -409,6 +410,7 @@ export function createRabbits({ THREE, scene, kit, sound = () => {}, reducedMoti
     rest() { hop = 0; sit = 0; } });
   return {
     id: 'rabbits', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { sound(reaction.trigger() ? 'sniff' : 'hop'); },
     update(dt) {
       reaction.update(dt);
@@ -562,6 +564,7 @@ export function createHayCart({ THREE, scene, kit, sound = () => {}, reducedMoti
   const at = new THREE.Vector3();
   return {
     id: 'hay-cart', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { bounced = false; sound(reaction.trigger() ? 'cartTip' : 'cartRoll'); },
     update(dt) {
       reaction.update(dt);
