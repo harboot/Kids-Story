@@ -39,5 +39,10 @@ export const metadata = Object.freeze({
       title: 'Big Blue Under the Moon',
       text: "Late that night, Chirp brought big news: 'Your father sailed out to find you, and a giant whale swallowed his boat!' Far out in the moonlit sea, Pinocchio saw the huge whale. Without thinking twice, he jumped in and swam as fast as he could.",
     }),
+    Object.freeze({
+      id: 'belly',
+      title: 'Inside the Whale',
+      text: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!",
+    }),
   ]),
 });

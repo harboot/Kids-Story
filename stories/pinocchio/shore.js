@@ -66,7 +66,7 @@ export function createLighthouse({ THREE, scene, kit, sound = () => {}, reducedM
 }
 
 /** A little fishing boat (decoration or the fisherman's): a wooden hull, benches, a short mast. */
-function boatModel(THREE, kit, parent, color, { mast = true } = {}) {
+export function buildBoat(THREE, kit, parent, color, { mast = true } = {}) {
   const { mesh, matte } = kit;
   const wood = matte(color), dark = matte(0x6a4a30), rim = matte(0xf6ecd8);
   mesh(new THREE.CylinderGeometry(.8, .55, .55, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), wood, 0, .1, 0, 1, 1, 2.2, parent);
@@ -85,7 +85,7 @@ export function createMooredBoats({ THREE, scene, kit, reducedMotion }, spots) {
   const colors = [0x3a6ab8, 0xe8a040, 0x4f8a5a, 0xd8603a];
   const boats = spots.map(({ x, z, yaw }, k) => {
     const root = addGroup(THREE, scene, 'Moored boat', x, -.3, z, yaw);
-    boatModel(THREE, kit, root, colors[k % colors.length], { mast: k % 2 === 0 });
+    buildBoat(THREE, kit, root, colors[k % colors.length], { mast: k % 2 === 0 });
     mesh(new THREE.CylinderGeometry(.08, .1, 1.6, 5), matte(0x6a4a30), x + Math.sin(yaw) * 1.6, 0, z + Math.cos(yaw) * 1.6, 1, 1, 1, scene); // the mooring post
     return { root, k };
   });
@@ -99,7 +99,7 @@ export function createMooredBoats({ THREE, scene, kit, reducedMotion }, spots) {
 /** The old fisherman's boat on the water (a group his figure stands in); it rocks gently. */
 export function createFishermanBoat({ THREE, scene, kit, reducedMotion }, { x, z, yaw = 0 }) {
   const root = addGroup(THREE, scene, "Fisherman's boat", x, -.3, z, yaw);
-  boatModel(THREE, kit, root, 0x8a3a3a, { mast: false });
+  buildBoat(THREE, kit, root, 0x8a3a3a, { mast: false });
   const lantern = kit.mesh(kit.round, new THREE.MeshBasicMaterial({ color: 0xffc870 }), .6, .62, -.8, .12, .16, .12, root);
   lantern.name = 'Boat lantern';
   let clock = 0;

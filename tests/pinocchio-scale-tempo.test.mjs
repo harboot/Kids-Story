@@ -7,8 +7,8 @@ import story from '../stories/pinocchio/index.js';
 // Size and tempo rules for every scene (see AGENTS.md): no tappable character
 // smaller than MIN_SIZE, the main character is the largest, and reactions never shake.
 const MIN_SIZE = 1.4;
-const SCENERY = /^(round-window$|workbench$|shavings$|fireplace$|cuckoo-clock$|toy-ship$|rocking-horse$|marionettes$|coat$|candle$|moon$|cypress-|pinocchio-nose$|fountain$|school-bell$|puppet-tent$|laundry$|curtain$|coins$|lanterns$|squirrel$|mushrooms$|stream$|carousel$|lollipops$|balloons$|fireworks$|boat$|lighthouse$|waves$)/; // scenery and parts, not figures
-const MAIN = { workshop: 'geppetto', alive: 'stella', square: 'pinocchio', show: 'bruno', treehouse: 'stella', playtime: 'pinocchio', shore: 'big-blue' }; // the main (largest) character of each scene
+const SCENERY = /^(round-window$|workbench$|shavings$|fireplace$|cuckoo-clock$|toy-ship$|rocking-horse$|marionettes$|coat$|candle$|moon$|cypress-|pinocchio-nose$|fountain$|school-bell$|puppet-tent$|laundry$|curtain$|coins$|lanterns$|squirrel$|mushrooms$|stream$|carousel$|lollipops$|balloons$|fireworks$|boat$|lighthouse$|waves$|ribs$|pool$|fish$)/; // scenery and parts, not figures
+const MAIN = { workshop: 'geppetto', alive: 'stella', square: 'pinocchio', show: 'bruno', treehouse: 'stella', playtime: 'pinocchio', shore: 'big-blue', belly: 'geppetto' }; // the main (largest) character of each scene
 
 const FACTORIES = story.load().sceneFactories;
 function build(index) {

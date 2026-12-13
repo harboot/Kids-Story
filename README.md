@@ -230,7 +230,7 @@ tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
 bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
 turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
-(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime` or `&scene=shore`). Scene 2 reuses the workshop at night
+(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime`, `&scene=shore` or `&scene=belly`). Scene 2 reuses the workshop at night
 (`buildWorkshopSet(ctx, { night: true })`): Stella flies in as a falling star and
 brings Pinocchio to life; Chirp sits on the bench, Geppetto wakes in his nightcap.
 Scene 3 is the busy village square on a sunny morning (`square-scene.js`, `village.js`,
@@ -246,6 +246,9 @@ with a carousel, giant lollipops, balloons, fireworks and the lantern party boat
 Pinocchio bounces on a trampoline beside Wick the rabbit until donkey ears pop out.
 Scene 7 is the rocky shore on a full-moon night (`shore-scene.js`, `shore.js`): Big
 Blue surfaces and spouts, the lighthouse beam turns, and Pinocchio dives in to swim.
+Scene 8 is inside the whale (`belly-scene.js`, `belly.js`), a doll's-house cutaway of
+a pink arched belly with ribs (turn limited like the workshop): Geppetto hugs
+Pinocchio, and three feather tickles make Big Blue sneeze.
 
 ## Development
 
