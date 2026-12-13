@@ -2,7 +2,7 @@
 
 Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
+Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pengguna).
 
 ## Tokoh (`characters.js`)
 
@@ -20,7 +20,9 @@ Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
 - Boneka panggung (`stage.js`, `createStagePuppet`): badut, ksatria dengan pedang kayu, balerina bertutu; kayu bersendi seperti Pinocchio. Idle menari, klik membungkuk atau berputar.
 - Pilihan scene 4: Pinocchio `show` (menari terus di panggung, klik = cancan sambil menendang).
 - Pilihan Pinocchio per scene: scene 1 belum hidup (klik = roboh terduduk lemas, klik lagi = berdiri lagi; `slumped`); scene 2 `lively` (klik = menari lincah: lutut diangkat tinggi, atau menendang bergantian sambil melompat kecil); scene 3 `book` (lompatan kecil gembira di tempat, melambai dengan tangan kiri yang bebas); scene 4 `show`; scene 5 `lie` (hidung 4 langkah panjang: ranting dan daun di 3, dua pipit di 4; `sorry()`). Penghuni hutan: penebang kayu berkapak (`woodcutter`), nenek luak, rusa (`createDeer`), tupai di pohon ek. Geppetto `farewell`: tidak memahat, idle tangan terlipat di perut, bergoyang bangga, sesekali melambai kecil.
-- Menyusul: **Wick** (kelinci).
+- **Wick** (`createWick`, `playtime.js`): kelinci abu-putih yang jahil, telinga panjang, gigi kelinci, topi merah terbalik, kaus bergaris, permen kapas. Idle melompat dari kaki ke kaki sambil menggigit permen. Klik: menggigit permen kapas sampai pipinya menggembung, atau tertawa sambil telinga keledai mengepak. Telinga dan ekor keledai (`createDonkeyBits`) juga dipakai Pinocchio di scene 6.
+- Pilihan scene 7 sampai 9: Pinocchio di batu (scene 7: menarik topi, atau melompat ke laut dan berenang); Pinocchio dengan bulu camar (scene 8: menggelitik, klik ketiga paus bersin); Geppetto duduk di peti dan memeluk sambil mengangkat Pinocchio (scene 8 dan 9, pose ditambahkan scene lewat rig); `becomeBoy()` di scene 9 lewat klik pertama.
+- Anak-anak berkepala hewan (`folk.js`): `pupkid` (anak anjing bertopi) dan `chick` (anak ayam berrok), dipakai di Pulau Bermain.
 
 ## Aturan
 
@@ -28,7 +30,9 @@ Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
 - Scene interior membatasi putaran kamera (tidak 360°) supaya kamera tidak menabrak dinding; scene luar tetap 360°.
 - Interior (bengkel Geppetto, perut paus) memakai potongan tetap seperti rumah boneka: hanya dinding depan yang dihilangkan dan tampil sebagai garis kerangka, bersama pintu dan jendelanya. Dinding lain solid. Tanpa dinding memudar menurut arah kamera (`createWorkshopRoom` dan `createOutline` di `rooms.js`).
 - Klik hidung memanjang BUKAN standar semua scene: hanya scene 5 (lewat klik Pinocchio dan cinematic tap, `cinematic()` pada target, lihat `core/story-shell.js`).
-- Lokasi dipakai ulang: bengkel (scene 1, 2, 9), alun-alun desa (scene 3, 4).
+- Lokasi dipakai ulang: bengkel (scene 1, 2, 9; scene 9 dengan palet `MORNING`), alun-alun desa (scene 3, 4). Big Blue dari luar di scene 7, perut paus (`belly.js`) di scene 8.
+- Tokoh utama (terbesar) per scene: Geppetto (1), Stella (2), Pinocchio (3), Bruno (4), Stella (5), Pinocchio di trampolin (6), Big Blue (7), Geppetto (8), Stella (9).
+- Performa HP: bagian model polos yang menempel pada simpul yang sama dengan material yang sama digabung menjadi satu mesh saat scene dibangun (`merge-parts.js`), sehingga jumlah draw call turun sekitar 20 sampai 60% per scene. Mesh yang dianimasikan sendiri harus diberi nama; `tests/pinocchio-merge.test.mjs` memeriksa tidak ada bagian gabungan yang berubah sendiri.
 - Aset cerita ini hanya ada di folder ini, dengan pohon sendiri (cemara Italia, zaitun, lemon), dan tidak mengimpor dari `stories/little-mermaid/` atau `stories/three-little-pigs/`.
 - Aturan umum (ukuran minimal 1,4 unit, tokoh utama terbesar, reaksi tenang 1,6 sampai 2,6 detik, cinematic 10 detik, kamera maju 30% saat klik) sama dengan cerita lain (lihat `AGENTS.md`).
 

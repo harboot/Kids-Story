@@ -7,6 +7,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createCoatPeg } from './workshop.js';
@@ -179,6 +180,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
 
   const targets = [pinocchio, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
   const things = [pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

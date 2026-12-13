@@ -78,7 +78,7 @@ export function createPuppetStage({ THREE, scene, kit, sound = () => {}, sparkle
   const curtainGeometry = new THREE.BoxGeometry(1, height - .45, .05, 6, 1, 1).translate(0, -(height - .45) / 2, 0);
   const halves = [-1, 1].map(s => {
     const pivot = addGroup(THREE, root, 'Curtain half', s * (W - .3), top - .4, D - .08);
-    const cloth = part(THREE, pivot, curtainGeometry, velvet, [-s * .5, 0, 0]);
+    const cloth = part(THREE, pivot, curtainGeometry, velvet, [-s * .5, 0, 0], [1, 1, 1], [0, 0, 0], 'Curtain cloth');
     return { pivot, cloth, s };
   });
   const span = W - .3; // a half's travel to the middle

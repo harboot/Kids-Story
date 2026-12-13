@@ -6,6 +6,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createChirp, createMusicNotes, createPinocchio, createStella } from './characters.js';
 import { cypressGeometry } from './workshop-scene.js';
@@ -218,6 +219,7 @@ export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () =
 
   const targets = [stellaTarget, pinocchioTarget, chirpTarget, woodcutter, badger, deer, treeHouse.lanterns, oak, mushrooms, stream];
   const things = [opening, story5, stella, pinocchio, chirp, woodcutter, badger, deer, treeHouse.lanterns, oak, mushrooms, stream, lightPath];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,

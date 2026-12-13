@@ -66,7 +66,7 @@ function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps =
   part(THREE, bird, new THREE.IcosahedronGeometry(r * .13, 1), brown, [0, r * .4, r * .12]);
   part(THREE, bird, new THREE.ConeGeometry(r * .04, r * .1, 4).rotateX(Math.PI / 2), beak, [0, r * .38, r * .27]);
   for (const s of [-1, 1]) part(THREE, bird, new THREE.IcosahedronGeometry(r * .028, 0), dark, [s * r * .07, r * .44, r * .2]);
-  const wings = [-1, 1].map(s => part(THREE, bird, new THREE.BoxGeometry(r * .02, r * .14, r * .26), brown, [s * r * .18, r * .24, -r * .02], [1, 1, 1], [0, 0, s * .3]));
+  const wings = [-1, 1].map(s => part(THREE, bird, new THREE.BoxGeometry(r * .02, r * .14, r * .26), brown, [s * r * .18, r * .24, -r * .02], [1, 1, 1], [0, 0, s * .3], 'Sparrow wing'));
   part(THREE, bird, new THREE.BoxGeometry(r * .12, r * .02, r * .2), brown, [0, r * .26, -r * .3], [1, 1, 1], [-.4, 0, 0]);
   bird.visible = false;
   // The lie extras: side twigs with leaves, and a second bird.
@@ -564,7 +564,7 @@ export function createChirp({ THREE, scene, sound = () => {}, reducedMotion = ()
   const torso = addGroup(THREE, body, 'Cricket body', 0, .3, 0);
   part(THREE, torso, new THREE.IcosahedronGeometry(.16, 1), green, [0, 0, 0], [.85, 1.25, .8]);
   part(THREE, torso, new THREE.IcosahedronGeometry(.12, 1), light, [0, -.02, .07], [.8, 1.1, .6]);
-  const wings = [-1, 1].map(s => { const wing = part(THREE, torso, new THREE.BoxGeometry(.11, .3, .02), dark, [s * .05, -.02, -.12], [1, 1, 1], [.2, 0, s * .12]); return wing; });
+  const wings = [-1, 1].map(s => part(THREE, torso, new THREE.BoxGeometry(.11, .3, .02), dark, [s * .05, -.02, -.12], [1, 1, 1], [.2, 0, s * .12], 'Cricket wing'));
   const scarf = lambert(THREE, 0x3f9a3a);
   part(THREE, torso, new THREE.TorusGeometry(.09, .03, 4, 10).rotateX(Math.PI / 2), scarf, [0, .17, 0]);
   part(THREE, torso, new THREE.ConeGeometry(.05, .2, 4), scarf, [.07, .07, .1], [1, 1, .3], [0, 0, .35]); // the leaf end
@@ -655,7 +655,7 @@ export function createStella({ THREE, scene, sound = () => {}, reducedMotion = (
   // Hair like soft flames of light, rising and flickering.
   const flame = glow(THREE, look.hair, 1), flames = [];
   for (let i = 0; i < 9; i++) {
-    const a = i / 9 * TAU, f = part(THREE, head, new THREE.ConeGeometry(.045 * k, .2 * k, 5), flame, [Math.sin(a) * .08 * k, .22 * k, Math.cos(a) * .07 * k - .02 * k], [1, 1, 1], [Math.cos(a) * -.35, 0, Math.sin(a) * .35]);
+    const a = i / 9 * TAU, f = part(THREE, head, new THREE.ConeGeometry(.045 * k, .2 * k, 5), flame, [Math.sin(a) * .08 * k, .22 * k, Math.cos(a) * .07 * k - .02 * k], [1, 1, 1], [Math.cos(a) * -.35, 0, Math.sin(a) * .35], 'Hair flame');
     flames.push({ f, a });
   }
   part(THREE, head, new THREE.IcosahedronGeometry(.13 * k, 1), flame, [0, .16 * k, -.02 * k], [1, .7, 1]);

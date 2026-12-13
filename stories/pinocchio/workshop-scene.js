@@ -8,6 +8,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createWorkshopRoom } from './rooms.js';
 import { createStorySound, music } from './audio.js';
 import { createGeppetto, createMusicNotes, createPinocchio, starGeometry } from './characters.js';
@@ -246,6 +247,7 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
 
   const targets = [geppetto, pinocchioTarget, ...set.targets];
   const things = [geppetto, pinocchio, set, people];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

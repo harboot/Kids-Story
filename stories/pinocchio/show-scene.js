@@ -3,6 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createBruno, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { buildSquareSet } from './square-scene.js';
@@ -160,6 +161,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const targets = [bruno, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
   const things = [opening, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

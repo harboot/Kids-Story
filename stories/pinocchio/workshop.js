@@ -37,6 +37,7 @@ export function createWorkbench({ THREE, scene, kit, sound = () => {}, sparkles,
   for (const [bx, bz, s] of [[-.9, -.32, .14], [.5, .1, .1]]) mesh(kit.box, pale, bx, .45 + s / 2 - .1, bz, s * 2, s, s, root); // offcuts on the shelf
   const curls = [];
   for (let k = 0; k < 9; k++) curls.push(mesh(new THREE.TorusGeometry(.06, .018, 4, 8, Math.PI * 1.5), pale, -.95 + k * .24, 1.01, (k % 3 - 1) * .22, 1, 1, 1, root));
+  for (const curl of curls) curl.name = 'Bench shaving'; // animated on its own
   const hit = createHitBox(THREE, root, { radius: .8, y: .35, name: 'workbench hit area' }); // low, so it never covers a figure standing on the bench
   hit.scale.set(1.6, 1, .8);
   const at = new THREE.Vector3();
@@ -62,6 +63,7 @@ export function createShavings({ THREE, scene, kit, sound = () => {}, reducedMot
   const curls = Array.from({ length: 22 }, (_, k) => {
     const a = random() * TAU, d = Math.sqrt(random()) * radius;
     const curl = kit.mesh(shape, shades[k % 3], Math.sin(a) * d, .13, Math.cos(a) * d * .7, 1, 1, 1, root);
+    curl.name = 'Shaving'; // animated on its own (kept out of the draw-call merge)
     curl.rotation.set(random() * 3, random() * 3, 0);
     return { curl, a, d, spin: random() * 3, lift: .6 + random() * .6 };
   });
@@ -219,6 +221,7 @@ export function createFireplace({ THREE, scene, kit, sound = () => {}, sparkles,
   const flameMat = [0xffb03a, 0xff7a2a, 0xffe07a].map(c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .9, flatShading: true }));
   const flames = [[-.18, .32, .9], [.0, .45, 1.2], [.18, .32, .85], [.06, .25, .7], [-.08, .22, .6]].map(([fx, h, s], k) => {
     const f = mesh(new THREE.ConeGeometry(.12, 1, 5).translate(0, .5, 0), flameMat[k % 3], fx, .18, .15, s, h, s, root);
+    f.name = 'Fire flame';
     return { f, h, phase: k * 1.3 };
   });
   for (const [cx, cy, cz] of [[-.75, 1.68, .25], [.7, 1.68, .25]]) mesh(new THREE.CylinderGeometry(.04, .05, .18, 8), matte(0xf6ecd4), cx, cy + .07, cz, 1, 1, 1, root); // candles on the mantel
