@@ -103,3 +103,18 @@ Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
   - Rusuk (bergetar saat paus bergumam "mmm").
 - Teks: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!"
 - Cinematic: kamera masuk lewat mulut paus yang terbuka, melayang di antara rusuk menuju cahaya lilin, close-up pelukan Geppetto dan Pinocchio, lalu bulu menggelitik dan semuanya bergetar.
+
+**scene9: A Real Boy** (`home`, `home-scene.js`): pagi hari di bengkel, Pinocchio membelikan Geppetto mantel baru dengan koin emas, Stella datang, dan saat Pinocchio diklik ia menjadi anak manusia sungguhan; para sahabat datang merayakan.
+
+- Lokasi: bengkel scene 1 di pagi cerah (`buildWorkshopSet` dengan palet `MORNING`), potongan rumah boneka dan putaran kamera dibatasi seperti scene 1 dan 2. Sinar pagi masuk lewat jendela bulat. Mantel baru biru berkancing emas tergantung di gantungan, bunga dalam stoples di meja kerja, panci sup di perapian dengan uap berbentuk hati, dan debu bintang Stella berputar pelan di ruangan. Di luar, dekat pintu (depan kanan), Wick, Bruno (sedikit membungkuk di pintu kecil), seorang anak perempuan, dan induk ayam datang.
+- Saat scene dibuka (bersama cinematic): mantel baru berputar di gantungan dan Geppetto senang (2,8 detik), Stella muncul berkilau (4,6 detik) lalu melambai, dan para sahabat bertepuk tangan (7,6 detik). Perubahan menjadi anak manusia tidak terjadi di cinematic, tetapi menunggu klik anak.
+- Klik:
+  - Pinocchio, klik utama. Klik pertama: debu bintang Stella menyelimutinya dalam pilar cahaya, lalu ia berubah menjadi anak manusia (`becomeBoy()`, rig dan pakaian yang sama: kulit lembut, rambut ikal, tanpa sarung tangan, tanpa sendi kayu). Ia memegang pipinya yang lembut dengan kaget, berputar, lalu melompat, dan para sahabat bersorak dengan confetti. Klik berikutnya: melompat, tertawa, dan menari. Tidak ada klik hidung (hanya scene 5).
+  - Geppetto: mengangkat Pinocchio tinggi dan menari.
+  - Stella, tokoh utama terbesar dengan sayap besar: berputar, dan debu bintangnya membentuk pelangi kecil di ruangan.
+  - Chirp dengan lencana bintang emas: mengerik bangga, lencananya berkilau.
+  - Sup di perapian: uap hati.
+  - Wick, Bruno, anak perempuan, dan induk ayam di pintu: reaksi masing-masing, confetti, dan "ta-da".
+  - Semua benda bengkel dari scene 1, termasuk mantel baru yang berputar di gantungan dan jam kukuk.
+- Teks: "In the morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart."
+- Cinematic: sinar pagi lewat jendela bulat, menyusuri bengkel ke Pinocchio dan Geppetto dengan mantel baru, Stella muncul dan melambai, lalu kamera mundur dan berputar ke para sahabat di pintu.

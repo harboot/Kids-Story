@@ -16,6 +16,8 @@ import { createMoon, createStarrySky, createCoatPeg, createCuckooClock, createFi
 const SCENE = metadata.scenes.find(scene => scene.id === 'workshop');
 const TAU = Math.PI * 2;
 export const GOLDEN = Object.freeze({ grass: 0xa8b860, dry: 0xc8b26a, cobble: 0xb8a48a, sky: 0x8fb4dc, horizon: 0xffd49a, fog: 0xf6dcb0 });
+// A fresh, bright morning (scene 9).
+export const MORNING = Object.freeze({ grass: 0x9ac868, dry: 0xc0c47a, cobble: 0xc4b6a0, sky: 0x8ec6f0, horizon: 0xfff2d6, fog: 0xeef2e6 });
 // A bright moonlit night (kept light enough to see everything).
 export const NIGHT = Object.freeze({ grass: 0x5a7a62, dry: 0x6a7a6a, cobble: 0x7a7a8a, sky: 0x24305a, horizon: 0x4a5a8a, fog: 0x2a3660 });
 
@@ -78,12 +80,12 @@ export function cypressGeometry(THREE) {
  * night) and three tappable cypresses. `night` swaps colours and lights; the scene
  * sets up its own lighting. Returns the tap targets and the room.
  */
-export function buildWorkshopSet(ctx, { night = false } = {}) {
+export function buildWorkshopSet(ctx, { night = false, palette = null } = {}) {
   const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const random = seededRandom(11);
   const at = new THREE.Vector3();
-  const P = night ? NIGHT : GOLDEN;
+  const P = palette ?? (night ? NIGHT : GOLDEN);
 
   // Ground: dry grass, a cobbled yard in front of the workshop and a lane.
   const grass = new THREE.Color(P.grass), dry = new THREE.Color(P.dry), cobble = new THREE.Color(P.cobble), dark = new THREE.Color(night ? 0x4a4a5a : 0x9a8870);
@@ -101,7 +103,7 @@ export function buildWorkshopSet(ctx, { night = false } = {}) {
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 34))); colors.push(c.r, c.g, c.b); }
   domeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(domeGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  dome.name = night ? 'Night sky' : 'Afternoon sky';
+  dome.name = night ? 'Night sky' : palette ? 'Morning sky' : 'Afternoon sky';
   dome.renderOrder = -1;
   scene.add(dome);
 
