@@ -43,7 +43,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene4: The Storm** (`storm`): badai, pangeran jatuh ke laut, putri duyung menolongnya.
 
 - Lokasi: laut badai di malam hari: ombak tinggi, awan gelap, hujan, petir lembut otomatis setiap 3 sampai 6 detik.
-- Klik: ombak (makin tinggi); langit (petir); kapal miring; empat papan terapung dan puing; pangeran yang mengapung terpisah; putri duyung (berenang ke pangeran dan memeluknya erat, lalu berenang terus).
+- Saat scene dibuka (bersama cinematic 12 detik, `STORM_STEPS`): petir (0,3 dan 5,2), ombak meninggi (1,6), kapal miring (2), pangeran yang berdiri di pagar dek tergelincir dan jatuh ke laut dengan cipratan (3,4 sampai 4,6), putri duyung melesat ke arahnya (5,8 sampai 7,6), memeluknya erat (7,6), membawanya berenang menjauh dari kapal (8,4 sampai 10,8), lalu membiarkannya mengapung di tempatnya dan kembali ke tempatnya sendiri (10,8 sampai 12).
+- Klik cerita: putri duyung memutar cinematic klik `RESCUE_CINEMATIC` (8 detik, kamera di samping mereka): ombak besar menyeret pangeran menjauh, putri duyung mengejar, menangkapnya, membawanya kembali ke tempatnya, lalu berenang pulang.
+- Klik: ombak (makin tinggi); langit (petir); kapal miring; empat papan terapung dan puing; pangeran yang mengapung terpisah (bergoyang); putri duyung (klik cerita).
 - Teks: "Suddenly a storm came. The waves grew tall and the prince fell into the sea. The Little Mermaid held him tight and swam with him through the night."
 - Cinematic: di antara awan badai di atas kapal, rendah di atas ombak, kembali ke kapal, putri duyung memeluk pangeran, lalu ikut berenang bersama mereka.
 

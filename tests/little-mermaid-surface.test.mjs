@@ -40,14 +40,16 @@ test('scene 4: the waves rise when tapped; the Little Mermaid swims to the princ
   target(scene, 'waves').onTap({});
   run(scene, 1.5);
   assert.ok(spread() > calm * 1.3, 'taller waves');
-  run(scene, 2);
+  run(scene, 10); // after the opening
   const prince = target(scene, 'prince').object, hero = target(scene, 'little-mermaid').object;
   const gap = () => Math.hypot(hero.position.x - prince.position.x, hero.position.z - prince.position.z);
   const apart = gap();
   assert.ok(apart > 2.5, 'she starts a little way from him');
   target(scene, 'little-mermaid').onTap({});
-  run(scene, 1.2);
-  assert.ok(gap() < apart - 1.2, 'she swims to him');
+  run(scene, 3.6);
+  assert.ok(gap() < 1.6, 'she swims to him and holds him');
+  run(scene, 5);
+  assert.ok(Math.abs(gap() - apart) < .3, 'then back to her spot');
   run(scene, 2);
   let lo = Infinity, hi = -Infinity;
   target(scene, 'prince').onTap({});

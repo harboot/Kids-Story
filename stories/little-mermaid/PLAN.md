@@ -71,7 +71,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: kapal/pangeran = 7 dtk. Kamera dari sudut putri duyung (rendah di air) memandang pangeran di dek yang menyalakan kembang api, lalu close-up wajah putri duyung yang terpesona.
 - Kode: pose muncul dari air (posisi y dari jam) dan kapal yang berlayar (lintasan). Tes: tinggi kamera di bawah air diizinkan khusus scene ini, atau kamera tetap di atas air dan putri duyung yang naik (lebih sederhana, disarankan).
 
-**scene4: The Storm** (aksi terbesar)
+**scene4: The Storm** (SELESAI: pangeran jatuh dari pagar kapal; klik cerita = ombak menyeretnya, ia ditangkap dan dibawa kembali)
 - Beat: badai, kapal miring, pangeran jatuh, diselamatkan.
 - Pembukaan (12 dtk):
   - 0: badai dan petir.
