@@ -12,7 +12,7 @@ import { BEACH_INTRO, BEACH_LAYOUT, SHORE_CINEMATIC } from '../stories/little-me
 import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { BALCONY, PALACE_CINEMATIC, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
 import { VOICE_CINEMATIC, WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
-import { GARDEN_INTRO, GARDEN_LAYOUT } from '../stories/little-mermaid/garden-scene.js';
+import { DANCE_CINEMATIC, GARDEN_INTRO, GARDEN_LAYOUT, WAKE } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
 import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
@@ -83,6 +83,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const shoreMoment = { ...beach, plan: SHORE_CINEMATIC };
   const palaceMoment = { plan: PALACE_CINEMATIC, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
+  const danceMoment = { plan: DANCE_CINEMATIC, ground: () => 0, reach: 30 };
   const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
   const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
   const hero = AIR_LAYOUT.hero;
@@ -116,7 +117,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -286,23 +287,23 @@ test('scene 7 follows the story: in through the cave entrance with the Little Me
   assert.deepEqual(intro.apply(pose), pose);
 });
 
-test('scene 8 follows the story: the palace steps, her new legs, the prince, the smiling garden, then her dancing', () => {
+test('scene 8 follows the story: the palace, her waking on the path, the prince coming, the walk into the garden, then her dancing', () => {
   const L = GARDEN_LAYOUT;
   const intro = createStoryIntro(GARDEN_INTRO);
-  assert.equal(intro.duration, 10);
+  assert.equal(intro.duration, 12);
   intro.play();
   assert.ok(intro.apply(pose).position[1] > 10, 'starts high, looking at the palace');
   const order = [];
   const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 10 * 60; frame++) {
-    const { position, target } = intro.apply(pose);
+  for (let frame = 0; frame <= 12 * 60; frame++) {
+    const { target } = intro.apply(pose);
     const last = order[order.length - 1];
-    if (last !== 'legs' && last !== 'dance' && near(target, L.hero.x, L.hero.z, .3) && target[1] < 1.1) order.push('legs');
-    if (last !== 'prince' && near(target, L.prince.x, L.prince.z, .3)) order.push('prince');
+    if (!order.length && near(target, WAKE.x, WAKE.z, .3) && target[1] < .6) order.push('wake');
+    if (last === 'wake' && near(target, (WAKE.x - .7) / 2, (WAKE.z - 5.5) / 2, .3)) order.push('prince');
     if (last === 'prince' && near(target, L.hero.x, L.hero.z, .3) && target[1] > 1.4) order.push('dance');
     intro.update(1 / 60);
   }
-  assert.deepEqual(order, ['legs', 'prince', 'dance']);
+  assert.deepEqual(order, ['wake', 'prince', 'dance']);
   assert.deepEqual(intro.apply(pose), pose);
 });
 
