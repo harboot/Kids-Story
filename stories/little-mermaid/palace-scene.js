@@ -6,6 +6,7 @@ import { createBeach, createShoreScenery } from './beach.js';
 import { createBoat, createPalace, createSwan, createWatchRock, DUSK } from './palace.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound, music } from './audio.js';
+import { createPathMover } from '../../core/path-mover.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'palace');
 
@@ -26,20 +27,47 @@ export const PALACE_LAYOUT = Object.freeze({
 });
 const L = PALACE_LAYOUT;
 
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
+const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
+// The balcony (palace space 0, 1.75, 0.95), in the world: the palace faces +X.
+export const BALCONY = Object.freeze([L.palace.x + .95 * L.palace.scale, 1 + 1.4 + 1.75 * L.palace.scale, L.palace.z]);
+
+// The opening's story actions, in step with the camera: her sisters bring her
+// swimming in from the open sea, she comes to rest on her rock, Pearl points to the
+// palace, its windows light up one by one and the prince steps out on the balcony,
+// and the Little Mermaid sighs.
+export const PALACE_STEPS = Object.freeze({
+  swim: [.3, 3.6], from: 11.5, point: [4.4, 6.6], lights: 6, sigh: 8.6, settle: 12,
+});
+// The story tap on the palace: the windows light up and the prince comes out on the
+// balcony; the camera goes from the balcony to her face and back out to the palace.
+export const PALACE_MOMENT = Object.freeze({ sigh: 6.1 });
+export const PALACE_CINEMATIC = Object.freeze({
+  duration: 9.8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 2.4, look: BALCONY, angle: 1.55, distance: 8, height: .4 },
+    { t: 3.8, look: [BALCONY[0], BALCONY[1] - .3, BALCONY[2]], angle: 1.5, distance: 6.5, height: .3 },
+    { t: 6.4, look: [L.hero.x, 1.25, L.hero.z], angle: -1.2, distance: 2.6, height: .9 },
+    { t: 8.3, look: [-6, 2.6, L.palace.z], angle: 1.5, distance: 11, height: .3 },
+  ]),
+});
+
 /**
- * The 10-second opening cinematic follows the story text: down from the dusk sky
- * to the Little Mermaid on her rock, "thinking about the prince"; her two sisters
- * who showed her the way; then across the water to the palace and its lights.
+ * The 12-second opening cinematic follows the story text: down from the dusk sky
+ * behind the three sisters as they swim in, low over the water, past them toward
+ * the palace far inland as Pearl points, across to its lights and the prince on the
+ * balcony, then back to the Little Mermaid on her rock, "thinking about the prince".
  */
 export const PALACE_INTRO = Object.freeze({
-  duration: 10,
+  duration: 12,
   keys: Object.freeze([
-    { t: 0, look: [L.hero.x, 1, L.hero.z], angle: 1.1, distance: 6, height: 11 },
-    { t: 2.3, look: [L.hero.x, 1.2, L.hero.z], angle: -1.1, distance: 3.2, height: 1.4 },
-    { t: 4.4, look: [5.5, 1, 1.3], angle: .9, distance: 4.8, height: 1.8 },
-    // Across the water toward the palace far away, then closer to its lights.
-    { t: 6.5, look: [-12, 4, L.palace.z], angle: 1.5, distance: 7, height: .6 },
-    { t: 8.3, look: [-17, 6, L.palace.z], angle: 1.42, distance: 9.5, height: -.6 },
+    { t: 0, look: [8, 1, 1.3], angle: 1.4, distance: 6, height: 10 },
+    { t: 2.4, look: [6.5, .9, 1.3], angle: 1.5, distance: 4.5, height: 1.4 },
+    { t: 4.6, look: [-6, 2.5, .6], angle: 1.5, distance: 13, height: .3 },
+    { t: 6.6, look: [-17, 6, L.palace.z], angle: 1.42, distance: 9.5, height: -.6 },
+    { t: 8.4, look: BALCONY, angle: 1.5, distance: 7.5, height: .3 },
+    { t: 10.3, look: [L.hero.x, 1.2, L.hero.z], angle: -1.2, distance: 3, height: 1.2 },
   ]),
 });
 
@@ -69,18 +97,72 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   const mermaids = [hero, ...sisters];
   let time = 0;
 
+  // The opening: what the story text says happens, as the camera flies in.
+  const P = PALACE_STEPS;
+  const homes = [L.hero, ...L.sisters];
+  const paths = homes.map((home, i) => createPathMover([[P.from + i * .4, 0, home.z + [0, -1, 1][i] * .6], [home.x + 2.2, 0, home.z + [0, -.4, .4][i]], [home.x, 0, home.z]]));
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < P.settle) story = P.settle;
+      const before = story;
+      story += dt;
+      const passed = when => before < when && story >= when;
+      if (story < P.settle) mermaids.forEach((mermaid, i) => {
+        // Swimming in together from the open sea, each to her own place.
+        const u = span(story, P.swim), at = paths[i].progress(smooth(u)), home = homes[i], t = mermaid.travel;
+        t.position.set(at.position[0], home.y + coast.seaHeight(at.position[0], at.position[2]) * .8, at.position[2]);
+        t.yaw = turnTo(at.yaw, home.yaw, smooth((u - .8) / .2));
+        t.weight = 1 - smooth((u - .85) / .15);
+        t.swim = u < 1 ? smooth(u / .1) * (1 - smooth((u - .85) / .15)) : 0;
+        // Pearl points out the palace, turned toward it.
+        if (i === 2) {
+          const p = smooth(span(story, P.point) / .15) * (1 - smooth((span(story, P.point) - .85) / .15));
+          t.point = p;
+          if (u >= 1) { t.position.set(home.x, home.y + coast.seaHeight(home.x, home.z) * .8, home.z); t.yaw = -Math.PI / 2; t.weight = p * .8; }
+        }
+      });
+      if (passed(P.swim[0])) sound('swimOn');
+      if (passed(P.point[0])) sound('sister');
+      if (passed(P.lights)) palace.palace.onTap(); // the windows light up and the prince comes out
+      if (passed(P.sigh)) hero.onTap(); // she sighs, thinking of him
+      if (passed(P.settle)) { for (const mermaid of mermaids) mermaid.reset(); palace.reset(); } // taps start from the first reaction
+    },
+    reset() { story = 0; for (const { travel } of mermaids) travel.weight = travel.swim = travel.point = 0; },
+  };
+
+  // The story tap on the palace (PALACE_CINEMATIC): lights, the prince, her sigh.
+  let moment = -1;
+  const palaceMoment = {
+    update(dt) {
+      if (moment < 0) return;
+      const before = moment;
+      moment += dt;
+      if (before < PALACE_MOMENT.sigh && moment >= PALACE_MOMENT.sigh) hero.onTap();
+      if (moment > PALACE_CINEMATIC.duration) moment = -1;
+    },
+    reset() { moment = -1; },
+  };
+  const palaceTarget = {
+    ...palace.palace,
+    cinematic: () => (moment < 0 && story > P.settle ? PALACE_CINEMATIC : null),
+    onTap() { if (moment < 0 && story > P.settle) moment = 0; palace.palace.onTap(); },
+  };
+
   return template.complete({
-    tapTargets: [...mermaids, palace.palace, boat, ...swans]
-      .map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: [...mermaids, palaceTarget, boat, ...swans]
+      .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       time += dt;
       coast.update(dt);
+      opening.update(dt);
+      palaceMoment.update(dt);
       palace.update(dt);
       for (const mermaid of mermaids) mermaid.update(dt, time);
       boat.update(dt, time);
       for (const swan of swans) swan.update(dt, time);
     },
-    reset() { time = 0; coast.reset(); palace.reset(); boat.reset(); for (const item of [...mermaids, ...swans]) item.reset(); },
+    reset() { time = 0; coast.reset(); palace.reset(); boat.reset(); for (const item of [...mermaids, ...swans]) item.reset(); opening.reset(); palaceMoment.reset(); },
   });
 }

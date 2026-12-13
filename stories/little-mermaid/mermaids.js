@@ -162,8 +162,9 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
   // Story travel (scene openings and story taps): the scene moves her along a path.
   // `weight` blends from her home spot (0) to the travel spot (1); `swim` speeds the
   // tail and lays her forward a little; `hold` puts her arms round someone she
-  // carries. Set every frame by the scene, eased there.
-  const travel = { weight: 0, swim: 0, hold: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
+  // carries; `point` stretches her right arm out ahead. Set every frame by the
+  // scene, eased there.
+  const travel = { weight: 0, swim: 0, hold: 0, point: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
   function makeSplash() {
     if (!splash || water === null) return;
     const at = rise ? tail.fin.getWorldPosition(point) : root.getWorldPosition(point);
@@ -270,6 +271,7 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
         turn(`${side}Shoulder`, .35 * sweep, 0, sign * -.2 * sweep);
         turn(`${side}Elbow`, .3 * sweep);
       }
+      if (travel.point) { turn('rightShoulder', -1.45 * travel.point, 0, -.15 * travel.point); turn('rightElbow', .35 * travel.point); turn('head', -.12 * travel.point); }
       if (travel.hold) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms round someone she carries (scene 4)
         turn(`${side}Shoulder`, -1.1 * travel.hold, 0, -sign * .2 * travel.hold);
         turn(`${side}Elbow`, -1.2 * travel.hold);
@@ -281,7 +283,7 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4) + (s >= 2 ? .38 * rise : 0); });
       tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
     },
-    reset() { reaction.reset(); travel.weight = travel.swim = travel.hold = 0; },
+    reset() { reaction.reset(); travel.weight = travel.swim = travel.hold = travel.point = 0; },
   };
 }
 
