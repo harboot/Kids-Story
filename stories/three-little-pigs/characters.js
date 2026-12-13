@@ -307,8 +307,9 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   // Story travel (the cinematic openings): `weight` blends the pig from its own spot
   // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
   // the legs and arms in a calm walk; `wave` (0..1, whatever the weight) waves the
-  // right hand high, goodbye; `fiddle` (0..1, Pod) plays his fiddle.
-  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0, fiddle: 0 };
+  // right hand high, goodbye; `fiddle` (0..1, Pod) plays his fiddle; `carry` (0..1)
+  // holds both hands out in front (a pie); `hush` (0..1) stops the party idle.
+  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0, fiddle: 0, carry: 0, hush: 0 };
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
@@ -447,7 +448,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         prop.brick.visible = lay > .05;
       }
       if (party) { // at the dinner party (scene 9) everyone is busy, each in a different way, without a tap
-        partyW += Math.max(-dt * 2, Math.min(dt * 2, (reaction.active ? 0 : 1) - partyW)); // a tap's reaction takes over smoothly
+        partyW += Math.max(-dt * 2, Math.min(dt * 2, (reaction.active || travel.hush > .5 ? 0 : 1) - partyW)); // a tap's reaction (or the story) takes over smoothly
         partyClock += dt;
         const k = partyW * calm, beat = partyClock * 2.4;
         if (party === 'sing') { // singing along, swaying, arms open; music notes float up
@@ -509,10 +510,14 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         turn(`${side}Shoulder`, -1.25 * hug, 0, sign * .9 * (1 - hugClose) * hug);
         turn(`${side}Elbow`, -(.3 + .9 * hugClose) * hug);
       }
+      if (travel.carry) for (const [side, sign] of [['left', 1], ['right', -1]]) { // both hands out in front, holding something
+        turn(`${side}Shoulder`, -1.05 * travel.carry, 0, -sign * .12 * travel.carry);
+        turn(`${side}Elbow`, -.75 * travel.carry);
+      }
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; travel.carry = 0; travel.hush = 0; },
   };
 }
 
@@ -611,6 +616,12 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       if (reaction.active || dinner) return false;
       if (huffs > 1) { this.onTap(); return true; }
       reaction.reset(); blew = false; reaction.trigger(); sound('huff');
+      return true;
+    },
+    /** A story spoonful at dinner: straight to eating his soup, tail wagging. */
+    eat() {
+      if (!dinner || reaction.active) return false;
+      reaction.reset(); reaction.trigger(); reaction.trigger(); sound('slurp');
       return true;
     },
     onTap() {

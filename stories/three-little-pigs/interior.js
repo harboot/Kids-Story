@@ -27,6 +27,7 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
   const cloth = [0xd84a4a, 0xf2c14e, 0x5a9ad8, 0x6ab86a, 0xf4f0e6].map(c => lambert(THREE, c)), plaster = lambert(THREE, 0xe8dcc4);
   const group = addGroup(THREE, root, 'Furniture');
   const { mesh, box, round } = kit;
+  let pie = null;
   // Plank floor and a round rag rug.
   for (let k = 0; k < 14; k++) mesh(box, plank[k % 3], -innerW + (k + .5) * innerW * 2 / 14, .225, 0, innerW * 2 / 14 - .02, .03, innerD * 2, group);
   for (let k = 0; k < 3; k++) mesh(new THREE.CylinderGeometry(1.3 - k * .35, 1.3 - k * .35, .02, 18), cloth[k], -1.1, .245 + k * .005, .5, 1, 1, 1, group);
@@ -55,8 +56,9 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
     mesh(box, wood, -1.6, 1.01, tz + .2, .5, .03, .28, group);
     mesh(kit.round, lambert(THREE, 0xc8843a), -1.65, 1.1, tz + .2, .2, .1, .12, group);
     for (let k = 0; k < 3; k++) mesh(box, lambert(THREE, 0xf0d8a0), -1.4 + k * .05, 1.06, tz + .2, .03, .1, .12, group);
-    mesh(new THREE.CylinderGeometry(.26, .22, .08, 14), lambert(THREE, 0xd8a050), -.55, 1.04, tz + .2, 1, 1, 1, group);
-    for (let k = -2; k <= 2; k++) { mesh(box, lambert(THREE, 0xb87830), -.55 + k * .09, 1.09, tz + .2, .03, .02, .44, group); mesh(box, lambert(THREE, 0xb87830), -.55, 1.09, tz + .2 + k * .09, .44, .02, .03, group); }
+    pie = addGroup(THREE, root, 'Apple pie', -.55, 1.04, tz + .2); // its own group (not batched): Mother Pig carries it in (scene 9)
+    mesh(new THREE.CylinderGeometry(.26, .22, .08, 14), lambert(THREE, 0xd8a050), 0, 0, 0, 1, 1, 1, pie);
+    for (let k = -2; k <= 2; k++) { mesh(box, lambert(THREE, 0xb87830), k * .09, .05, 0, .03, .02, .44, pie); mesh(box, lambert(THREE, 0xb87830), 0, .05, k * .09, .44, .02, .03, pie); }
     mesh(new THREE.CylinderGeometry(.09, .12, .26, 8), lambert(THREE, 0x5a8ab8), .4, 1.13, tz + .2, 1, 1, 1, group);
     mesh(new THREE.CylinderGeometry(.06, .05, .16, 8), lambert(THREE, 0x8ac0e8), .05, 1.08, tz + .25, 1, 1, 1, group);
     for (let k = 0; k < 5; k++) mesh(kit.round, cloth[k % 4], .05 + Math.sin(k * 1.3) * .07, 1.22, tz + .25 + Math.cos(k * 1.3) * .07, .045, .045, .045, group);
@@ -108,6 +110,7 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
     root,
     lantern: root.localToWorld(new THREE.Vector3(0, 2.6, 0)),
     stove: root.localToWorld(new THREE.Vector3(stove[0], 1.08, stove[1])),
+    pie, // with `dining`: Mother Pig's apple pie on the table (a group of its own)
   };
 }
 

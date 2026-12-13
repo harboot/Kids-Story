@@ -143,7 +143,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: Wolfie di bak = "naik lagi dan meluncur" 8 dtk. Ia memanjat kembali lewat cerobong dan meluncur lagi, kamera mengikuti. Klik lain di bak tetap meniup atau bersin busa.
 - Kode: mengendap di atap (jalan pelan di bubungan), jam cerita menggerakkan `pose(s)` yang sudah ada.
 
-**scene9: Friends for Dinner** (13 dtk)
+**scene9: Friends for Dinner** (SELESAI, 13 dtk; disederhanakan: tanpa handuk dan uap berbentuk hati, Penny membawa sup ke Wolfie saja)
 - Beat: perut Wolfie berbunyi, ia minta maaf, semua berbagi sup dan bersahabat.
 - Pembukaan:
   - 0: Wolfie duduk basah dengan handuk di bangku, babi-babi memandanginya.
