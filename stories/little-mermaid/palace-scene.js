@@ -32,6 +32,9 @@ const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
 const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 // The balcony (palace space 0, 1.75, 0.95), in the world: the palace faces +X.
 export const BALCONY = Object.freeze([L.palace.x + .95 * L.palace.scale, 1 + 1.4 + 1.75 * L.palace.scale, L.palace.z]);
+// The middle of the prince when he steps out (he stands on the balcony floor, about
+// 4.3 tall at the palace's scale): the camera frames him whole, not just his feet.
+export const PRINCE_ON_BALCONY = Object.freeze([BALCONY[0] + .6, BALCONY[1] + 2.3, BALCONY[2]]);
 
 // The opening's story actions, in step with the camera: her sisters bring her
 // swimming in from the open sea, she comes to rest on her rock, Pearl points to the
@@ -46,8 +49,8 @@ export const PALACE_MOMENT = Object.freeze({ sigh: 6.1 });
 export const PALACE_CINEMATIC = Object.freeze({
   duration: 9.8, fromPose: true, absolute: true,
   keys: Object.freeze([
-    { t: 2.4, look: BALCONY, angle: 1.55, distance: 8, height: .4 },
-    { t: 3.8, look: [BALCONY[0], BALCONY[1] - .3, BALCONY[2]], angle: 1.5, distance: 6.5, height: .3 },
+    { t: 2.4, look: PRINCE_ON_BALCONY, angle: 1.55, distance: 10, height: .3 },
+    { t: 3.8, look: PRINCE_ON_BALCONY, angle: 1.5, distance: 8.6, height: .2 },
     { t: 6.4, look: [L.hero.x, 1.25, L.hero.z], angle: -1.2, distance: 2.6, height: .9 },
     { t: 8.3, look: [-6, 2.6, L.palace.z], angle: 1.5, distance: 11, height: .3 },
   ]),
@@ -66,7 +69,7 @@ export const PALACE_INTRO = Object.freeze({
     { t: 2.4, look: [6.5, .9, 1.3], angle: 1.5, distance: 4.5, height: 1.4 },
     { t: 4.6, look: [-6, 2.5, .6], angle: 1.5, distance: 13, height: .3 },
     { t: 6.6, look: [-17, 6, L.palace.z], angle: 1.42, distance: 9.5, height: -.6 },
-    { t: 8.4, look: BALCONY, angle: 1.5, distance: 7.5, height: .3 },
+    { t: 8.4, look: PRINCE_ON_BALCONY, angle: 1.5, distance: 9, height: .2 },
     { t: 10.3, look: [L.hero.x, 1.2, L.hero.z], angle: -1.2, distance: 3, height: 1.2 },
   ]),
 });
