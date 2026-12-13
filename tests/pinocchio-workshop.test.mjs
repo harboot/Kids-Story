@@ -12,11 +12,11 @@ const room = (options = {}) => {
   return { scene, built: createWorkshopRoom({ THREE, scene, kit }, options) };
 };
 
-test('Pinocchio is listed in Choose Story with a placeholder thumbnail', () => {
+test('Pinocchio is listed in Choose Story with an illustrated thumbnail', () => {
   const meta = storyMetadata.pinocchio;
   assert.equal(meta.title, 'Pinocchio');
   assert.equal(meta.scenes[0].id, 'workshop');
-  assert.ok(existsSync(new URL('../stories/pinocchio/thumbnail.jpg', import.meta.url)));
+  assert.ok(existsSync(new URL('../stories/pinocchio/thumbnail.webp', import.meta.url)));
   assert.ok(existsSync(new URL('../stories/pinocchio/SCENES.md', import.meta.url)), 'the story folder documents its scenes');
 });
 

@@ -18,7 +18,7 @@ export const stories = {
   },
   pinocchio: {
     ...storyMetadata.pinocchio,
-    thumbnail: asset('./stories/pinocchio/thumbnail.jpg'), // a simple placeholder until scene 1 is finished
+    thumbnail: asset('./stories/pinocchio/thumbnail.webp'),
     loadModule: () => import('./stories/pinocchio/index.js'),
   },
 };
