@@ -30,7 +30,7 @@ function stick(THREE, kit, parent, material, [ax, ay, az], [bx, by, bz], r = .04
  * Taps: the roof sticks wobble and creak softly; then a stick or two hop on the roof
  * and settle. Returns the tap target, plus `lantern` (world point) for the scene's glow.
  */
-export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, width = 3.8, depth = 3, height = 2.1, collapsible = false, fall = [1, 0], bits = null }) {
+export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, width = 3.8, depth = 3, height = 2.1, collapsible = false, fall = [1, 0], bits = null, peekers = false }) {
   const root = addGroup(THREE, scene, 'Stick house', x, 0, z, yaw);
   const bark = BARK.map(c => lambert(THREE, c)), vine = lambert(THREE, 0x4f7a3a), moss = lambert(THREE, 0x6f9a44), leaf = [0xd8762e, 0xc9a23a, 0x8aa040].map(c => lambert(THREE, c));
   const glow = new THREE.MeshBasicMaterial({ color: 0xffc46a }), dark = lambert(THREE, 0x4a2e1a), stone = lambert(THREE, 0x9a9488);
@@ -38,7 +38,10 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const body = addGroup(THREE, root, 'Stick house body');
   const W = width / 2, D = depth / 2;
   // A dark inner box so no gaps show through, then upright sticks on all four walls.
-  kit.mesh(kit.box, dark, 0, height / 2, 0, width - .1, height, depth - .1, body);
+  // With `peekers` (scene 6) the dark box stops short of the front wall and the windows
+  // are open, so two little pigs can stand inside and peek out.
+  const hollow = peekers ? .55 : 0;
+  kit.mesh(kit.box, dark, 0, height / 2, -hollow / 2, width - .1, height, depth - .1 - hollow, body);
   const doorHalf = .55;
   const wall = (len, place, skip = () => false) => {
     const n = Math.round(len / .11);
@@ -79,7 +82,7 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   // Windows: crossed sticks over a warm glowing pane, with little flower boxes.
   for (const s of [-1, 1]) {
     const wx = s * width * .3;
-    kit.mesh(kit.box, glow, wx, 1.25, D + .07, .55, .5, .02, body);
+    if (!peekers) kit.mesh(kit.box, glow, wx, 1.25, D + .07, .55, .5, .02, body);
     for (const [a, b] of [[[-.32, 1.25], [.32, 1.25]], [[0, .95], [0, 1.55]], [[-.32, 1.52], [.32, 1.52]], [[-.32, .98], [.32, .98]], [[-.3, .95], [-.3, 1.55]], [[.3, .95], [.3, 1.55]]])
       stick(THREE, kit, body, bark[3], [wx + a[0], a[1], D + .1], [wx + b[0], b[1], D + .1], .03);
     kit.mesh(kit.box, bark[1], wx, .86, D + .2, .7, .12, .18, body);
@@ -151,7 +154,9 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
     const target = makeCollapsible({ THREE, root, body, roof, heap, bits, sound, reducedMotion, sounds: ['sticksFall', 'sticksRebuild', 'sticksWobble'], extras: loose.map(l => l.holder) }, { size: W, height, fall, fly: 2.2 });
     root.updateWorldMatrix(true, true);
     const lanternWorld = root.localToWorld(new THREE.Vector3(lanternAt[0], lanternAt[1] - .1, lanternAt[2]));
-    return Object.assign(target, { id: 'stick-house', object: root, hit, root, lantern: lanternWorld, chimney });
+    // Where a pig stands inside to peek out of each front window (world x, z, facing out).
+    const windows = [-1, 1].map(s => { const p = root.localToWorld(new THREE.Vector3(s * width * .3, 0, D - .3)); return { x: p.x, z: p.z, yaw }; });
+    return Object.assign(target, { id: 'stick-house', object: root, hit, root, lantern: lanternWorld, chimney, windows });
   }
   let wobble = 0, hop = 0, clock = 0, built = 1;
   // Being built (scene 3's opening): the walls rise from the ground, then the roof

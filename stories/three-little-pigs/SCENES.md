@@ -77,9 +77,10 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 **scene6: The Sticks Tumble Down** (`puff`, `puff-scene.js`): Wolfie meniup rumah ranting sampai roboh.
 
 - Lokasi: tepi hutan scene 3 di sore yang sama, berangin.
-- Klik: Wolfie, tokoh utama (setiap klik meniup kencang atau bersin besar, dan keduanya merobohkan rumah; embusan putih, ranting, daun gugur, dan debu beterbangan); rumah ranting (aturannya sama dengan scene 5; lentera meredup saat roboh); Pod dan Pip (tersembunyi selama rumah berdiri, lalu keduanya panik di tumpukan ranting); tumpukan ranting; tupai; kelinci; jamur; rusa; pohon oak.
+- Klik: Wolfie, tokoh utama (meniup kencang atau bersin besar, dan keduanya merobohkan rumah; embusan putih, ranting, daun gugur, dan debu beterbangan); rumah ranting (aturannya sama dengan scene 5; lentera meredup saat roboh); Pod dan Pip (selama rumah berdiri mereka terlihat mengintip dari dua jendela dan sesekali menunduk, lalu keduanya panik di tumpukan ranting); tumpukan ranting; tupai; kelinci; jamur; rusa; pohon oak.
 - Teks: "Pip ran to Pod's stick house, but Wolfie came knocking. 'Little pigs, little pigs, let me come in!' He huffed and he puffed, the stick house tumbled down, and two little pigs squealed in the sticks."
-- Cinematic: turun lewat jalan setapak ke rumah ranting, memutar ke Wolfie di depan pintu, close-up pipinya, lalu kembali ke rumah ranting yang rapuh di angin sore.
+- Pembukaan (12 detik, `PUFF_STEPS`, diulang lewat tombol replay): Pod dan Pip mengintip dari jendela rumah ranting. Wolfie berjalan dari jalan setapak ke pintu bulat (2,2 sampai 4) dan mengetuk tiga kali (suara tok tok tok, tanpa gelembung kata); kedua babi menunduk dan rumah bergoyang. Ia mundur ke tempatnya dan meniup (6,5). Rumah roboh, dua babi panik di tumpukan ranting, dan rumah tetap roboh sampai pembukaan selesai. Saat bermain dimulai, rumah langsung berdiri lagi dan kedua babi kembali di jendela (keputusan pengguna). Kamera turun ke jendela, ke ketukan di pintu, close-up pipi Wolfie, lebar saat rumah roboh, lalu ke tumpukan.
+- Klik cerita (klik Wolfie selama rumah berdiri, `PUFF_BLOW_CINEMATIC` 7 detik): tiupan besar, kamera dari samping Wolfie mengikuti embusan ke rumah yang roboh, lalu ke dua babi di tumpukan. Selama rumah roboh, klik Wolfie tetap tiup atau bersin biasa, dan klik tumpukan membangun rumah lagi.
 
 **scene7: The Strong Brick House** (`strong`, `strong-scene.js`): rumah bata tidak bisa ditiup roboh.
 
