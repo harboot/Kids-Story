@@ -96,11 +96,14 @@ test('chimney: an open-front house, and Wolfie goes down the chimney into the tu
   const wolf = target('wolfie').object, tub = target('soap-tub').object;
   const roofY = wolf.position.y;
   assert.ok(roofY > 4, 'Wolfie starts up on the roof');
+  run(13); // the opening: down the chimney he goes
+  const inTub = () => Math.hypot(wolf.position.x - tub.position.x, wolf.position.z - tub.position.z) < .05 && wolf.position.y < 1;
+  assert.ok(inTub(), 'he lands in the soap tub');
   target('wolfie').onTap();
-  run(3.3);
-  assert.ok(Math.hypot(wolf.position.x - tub.position.x, wolf.position.z - tub.position.z) < .05 && wolf.position.y < 1, 'he lands in the soap tub');
-  for (let k = 0; k < 3; k++) { target('wolfie').onTap(); run(3.3); }
-  assert.ok(Math.abs(wolf.position.y - roofY) < .05, 'every third tap in the tub he climbs back onto the roof');
+  run(3.2);
+  assert.ok(Math.abs(wolf.position.y - roofY) < .05, 'every other tap in the tub he climbs back onto the roof');
+  run(4.5);
+  assert.ok(inTub(), 'and slides down again');
   loader.unload();
 });
 

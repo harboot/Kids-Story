@@ -23,7 +23,7 @@ import { BRICKS_INTRO, BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-lit
 import { BLOW_CINEMATIC, HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
 import { PUFF_BLOW_CINEMATIC, PUFF_INTRO } from '../stories/three-little-pigs/puff-scene.js';
 import { STAND_CINEMATIC, STRONG_INTRO } from '../stories/three-little-pigs/strong-scene.js';
-import { CHIMNEY_INTRO } from '../stories/three-little-pigs/chimney-scene.js';
+import { CHIMNEY_INTRO, CLIMB_CINEMATIC } from '../stories/three-little-pigs/chimney-scene.js';
 import { DINNER_INTRO } from '../stories/three-little-pigs/dinner-scene.js';
 import { WORKSHOP_INTRO, WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
 import { ALIVE_INTRO } from '../stories/pinocchio/alive-scene.js';
@@ -110,6 +110,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const strong = { ...bricks, plan: STRONG_INTRO }; // the same hill as scene 4
   const stand = { ...bricks, plan: STAND_CINEMATIC }; // scene 7's story tap on the house
   const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
+  const climb = { ...bricks, plan: CLIMB_CINEMATIC }; // scene 8's story tap on Wolfie
   const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
   const room = WORKSHOP_LAYOUT.room;
   const workshop = { plan: WORKSHOP_INTRO, ground: (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .6 ? room.height + room.rise + 1.6 : 0), reach: 30 }; // the workshop and its roof and chimney
@@ -127,7 +128,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);

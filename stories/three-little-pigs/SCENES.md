@@ -100,11 +100,11 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 - Lokasi: bukit scene 4 di malam hari (bulan, bintang, kunang-kunang). Dinding depan rumah bata dihilangkan dan hanya tampil sebagai garis kerangka. Dua obor berdiri di samping kiri dan kanan rumah supaya tidak menghalangi pandangan ke dalam.
 - Interior: lantai papan, karpet, tiga tempat tidur kecil, meja bundar dan bangku, rak toples, lukisan, jam, lentera gantung, kompor kecil dengan panci sup, perapian dengan bak busa tepat di bawah cerobong, jemuran, dan kucing di kursi berlengan.
 - Klik:
-  - Wolfie di atap, tokoh utama: meluncur lewat cerobong ("Wheee!") lalu jatuh "plop" ke bak busa. Busanya meledak dan ketiga babi tertawa.
-  - Wolfie di bak: meniup atau bersin sampai busa beterbangan. Setiap klik ketiga ia memanjat kembali ke atap.
+  - Wolfie, tokoh utama: saat bermain ia sudah di bak busa. Klik membuatnya meniup atau bersin sampai busa beterbangan, dan setiap klik kedua ia memanjat kembali lewat cerobong lalu meluncur lagi ("Wheee!", "plop") sambil ketiga babi tertawa.
   - Juga bak busa (busa mengembang, gelembung), ketiga babi, panci sup (tutup naik, uap), jemuran (berayun), kucing (bangun dan menggeliat, atau ekornya bergoyang sambil mendengkur), burung hantu, dan domba.
 - Teks: "Wolfie climbed onto the roof and slid down the chimney, whoosh! Plop, he landed right in a big tub full of soap bubbles! The three little pigs laughed and laughed."
-- Cinematic: ke Wolfie di atap yang diterangi bulan, close-up puncak cerobong, turun ke bak busa di perapian, lalu ke ketiga babi yang tertawa.
+- Pembukaan (12 detik, `CHIMNEY_STEPS`, diulang lewat tombol replay): Wolfie sudah di atap (tanpa tangga; keputusan pengguna) dan berjalan mengendap-endap di sepanjang atap ke cerobong (0,4 sampai 2,6), berhenti mengintip (2,9), lalu meluncur turun "Wheee!" (4,5) dan jatuh "plop" ke bak busa; ketiga babi tertawa. Di 9 ia meniup busa dari janggutnya dan babi tertawa lagi. Saat bermain dimulai, Wolfie ada di bak. Kamera dari Wolfie di atap, close-up puncak cerobong, turun di sepanjang cerobong ke bak, ke ketiga babi yang tertawa, lalu dekat ke Wolfie di bak.
+- Klik cerita (setiap klik kedua pada Wolfie di bak, `CLIMB_CINEMATIC` 8 detik): ia memanjat kembali lewat cerobong ke atap, lalu meluncur turun lagi, dengan kamera mengikuti naik dan turun.
 
 **scene9: Friends for Dinner** (`dinner`, `dinner-scene.js`): Wolfie ternyata hanya lapar dan kesepian, lalu semua makan sup bersama.
 
