@@ -178,6 +178,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   function playIntro() {
     focus.stop();
     moment.stop();
+    active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();
