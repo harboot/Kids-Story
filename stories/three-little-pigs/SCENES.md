@@ -92,7 +92,8 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
   - Pip, Pod, Penny: mengintip dari jendela dan sesekali menunduk. Mereka menunduk saat angin bertiup, lalu muncul lagi sambil cekikikan saat Wolfie kelelahan.
   - Juga tumpukan bata, domba, kelinci, dan bebek.
 - Teks: "The two little pigs ran to Penny's brick house, and all three hid inside. Wolfie huffed and he puffed, and he puffed and he huffed, but the brick house did not move at all. Poor Wolfie was all out of breath!"
-- Cinematic: melintasi bukit berangin ke rumah bata, menyusuri jendela tempat ketiga babi mengintip, close-up pipi Wolfie, lalu lebar ke rumah yang tidak bergeming.
+- Pembukaan (14 detik, `STRONG_STEPS`, diulang lewat tombol replay): ketiga babi sudah di dalam dan hanya terlihat mengintip dari jendela, tanpa adegan lari (keputusan pengguna). Wolfie berjalan naik bukit ke pintu (2,2 sampai 4,4) dan mengetuk tiga kali (suara tok tok tok, babi menunduk). Ia mundur ke tempatnya dan meniup tiga kali (7,2); babi menunduk di setiap tiupan, rumah hanya bergetar sedikit dan berdebu. Lalu Wolfie membungkuk kelelahan, dan babi mengintip lagi sambil cekikikan. Kamera melintasi bukit ke jendela, ke ketukan di pintu, close-up pipi Wolfie, lebar ke rumah yang tidak bergeming, lalu ke Wolfie yang terengah.
+- Klik cerita (setiap klik kedua pada rumah bata saat bermain, `STAND_CINEMATIC` 8 detik): Wolfie meniup tiga kali, kamera dari pipinya ke rumah yang tetap berdiri, ke babi di jendela, lalu ke Wolfie yang kelelahan. Klik di antaranya tetap getaran biasa, dan klik Wolfie tetap tiga tiupan.
 
 **scene8: Down the Chimney** (`chimney`, `chimney-scene.js`, `interior.js`): Wolfie meluncur lewat cerobong dan jatuh ke bak busa.
 

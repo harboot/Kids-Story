@@ -119,7 +119,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Tetap seperti sekarang: klik rumah berdiri hanya goyang, klik tumpukan membuat rumah berdiri lagi, bisa diulang.
 - Kode: rumah ranting mendapat jendela tempat dua babi mengintip (pose `peek` dan `duck` yang ada dari scene 7), disembunyikan saat rumah roboh dan diganti babi panik di tumpukan; `travel` dan `knock` Wolfie dari scene 5.
 
-**scene7: The Strong Brick House** (14 dtk)
+**scene7: The Strong Brick House** (SELESAI, 14 dtk; babi sudah di dalam dan hanya terlihat di jendela, tanpa lari, keputusan pengguna)
 - Beat: dua babi berlari ke rumah Penny, Wolfie meniup tiga kali, rumah diam saja, Wolfie kehabisan napas.
 - Pembukaan:
   - 0 sampai 2,5: Pip dan Pod berlari naik bukit ke rumah bata. Penny membuka pintu dan melambai cepat, semuanya masuk.
