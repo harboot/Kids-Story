@@ -98,7 +98,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: putri duyung di batu = 6 dtk. Kamera berada di bahunya dan melihat pangeran tersenyum pada gadis, lalu berputar ke wajahnya yang sedih tetapi lega, dan ia menyelam.
 - Kode: gadis berjalan di jalur (`createGirl` mode berjalan), pangeran pose bangun bertahap, putri duyung bergerak dari air ke batu. Tes: gadis berhenti di samping pangeran dan menghadapnya.
 
-**scene6: The Palace by the Sea**
+**scene6: The Palace by the Sea** (SELESAI: kakak-kakak tidak menarik tangannya, mereka berenang berdampingan; matahari tidak ikut turun saat klik)
 - Beat: kakak menunjukkan istana, ia memandangi setiap senja.
 - Pembukaan (10 dtk):
   - 0 sampai 2: kakak-kakak menarik tangannya, mereka berenang bersama.

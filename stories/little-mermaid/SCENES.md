@@ -61,7 +61,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene6: The Palace by the Sea** (`palace`): putri duyung setiap senja melihat istana pangeran.
 
 - Lokasi: pantai scene 5 saat senja, istana marmer besar jauh di daratan, desa terlihat.
-- Klik: istana (jendela menyala satu per satu, pangeran keluar ke balkon sekitar 4,8 detik); perahu kecil; dua angsa; putri duyung di atas batu (menghela napas, lalu bermimpi); kakak-kakak (berenang mendekat dan memeluk).
+- Saat scene dibuka (bersama cinematic 12 detik, `PALACE_STEPS`): ketiga putri duyung berenang bersama dari laut lepas ke tempat masing-masing (0,3 sampai 3,6), Pearl menghadap dan menunjuk istana (4,4 sampai 6,6), jendela istana menyala satu per satu dan pangeran keluar ke balkon (6), lalu putri duyung menghela napas (8,6).
+- Klik cerita: istana memutar cinematic klik `PALACE_CINEMATIC` (9,8 detik): jendela menyala dan pangeran keluar ke balkon, kamera ke balkon, lalu ke wajah putri duyung yang menghela napas, lalu mundur memandang istana dari belakangnya.
+- Klik: istana (klik cerita; jendela menyala satu per satu, pangeran keluar ke balkon sekitar 4,8 detik); perahu kecil; dua angsa; putri duyung di atas batu (menghela napas, lalu bermimpi); kakak-kakak (berenang mendekat dan memeluk).
 - Teks: "Back home, she could not stop thinking about the prince. Her sisters showed her where his palace stood, and every evening she swam there to watch the lights."
 - Cinematic: dari langit senja turun ke putri duyung di batu, kakak-kakaknya, lalu menyeberang air ke istana dan lampunya.
 
