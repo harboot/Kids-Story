@@ -25,7 +25,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene2: Treasures from Above** (`treasures`): putri duyung menemukan barang dari dunia atas.
 
 - Lokasi: dasar laut scene 1 dengan susunan baru, perahu kecil yang karam dan peti terbuka.
-- Klik: sendok perak berkarat; cermin retak; kotak musik tua dengan penari; peti; perahu karam; putri duyung (gaya "wonder", takjub); makhluk laut dari scene 1.
+- Saat scene dibuka (bersama cinematic, `TREASURE_STEPS`): putri duyung berenang keluar dari perahu karam, berhenti di sendok (sendok melayang berkilau, 3,4 detik), cermin (memantulkan kilau, 4,9), dan kotak musik (terbuka dan berbunyi, 6,4), lalu kembali dan bertanya-tanya "Who made these?" (8,1).
+- Klik cerita: kotak musik memutar cinematic klik `MUSIC_CINEMATIC` (7,6 detik, kamera mengitari kotak musik): putri duyung berenang ke kotak musik, kotak terbuka dan berbunyi, ia berputar pelan mengikuti melodi di sampingnya, lalu berenang pulang.
+- Klik: sendok perak berkarat; cermin retak; kotak musik tua dengan penari (klik cerita); peti; perahu karam; putri duyung (gaya "wonder", takjub); makhluk laut dari scene 1.
 - Teks: "One day, the Little Mermaid found strange treasures from the world above: a rusty silver spoon, a cracked mirror and an old music box. 'Who made these?' she wondered."
 - Cinematic: turun ke perahu karam, menyusuri sendok, cermin, dan kotak musik sesuai urutan teks, lalu wajah putri duyung yang bertanya-tanya.
 

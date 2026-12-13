@@ -47,7 +47,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: putri duyung = "ayo main" 6 dtk. Ia memimpin kawanan ikan berenang satu putaran besar mengelilingi karang (jalur melingkar r ~4), dan kamera ikut di sampingnya.
 - Kode: putri duyung butuh mode "berenang di jalur" (posisi dan arah dari jam, belok halus); `createFishSchool` ikut target. Tes: posisinya kembali ke tempat semula, belokan halus.
 
-**scene2: Treasures from Above**
+**scene2: Treasures from Above** (SELESAI: putri duyung tidak mengangkat benda; benda bereaksi saat ia tiba)
 - Beat: menemukan dan mengamati barang manusia.
 - Pembukaan (10 dtk):
   - 0 sampai 2: ia berenang ke perahu karam.
