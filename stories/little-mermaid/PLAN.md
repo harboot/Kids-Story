@@ -110,7 +110,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: istana = 8 dtk (memperluas reaksi sekarang). Matahari turun, lampu menyala, pangeran di balkon, dan kamera bergantian antara balkon dan putri duyung.
 - Kode: tiga putri duyung berenang di jalur bersama, gerakan tangan menunjuk. Tes: jalur bebas dari batu.
 
-**scene7: The Sea Witch's Cave**
+**scene7: The Sea Witch's Cave** (SELESAI: ia tidak memegang botol dan mengangguk; botol tetap di rak)
 - Beat: tawar-menawar suara dengan kaki.
 - Pembukaan (12 dtk):
   - 0 sampai 2,5: ia berenang ragu melewati pusaran ke dalam gua.

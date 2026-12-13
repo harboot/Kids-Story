@@ -70,7 +70,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene7: The Sea Witch's Cave** (`cave`): penyihir laut memberi kaki dengan imbalan suara.
 
 - Lokasi: gua bercahaya ungu dan hijau yang lembut, pusaran air kecil di pintu masuk.
-- Klik: kuali (gelembung warna-warni, ramuan ganti warna); anemon bercahaya; botol ramuan; tiga ikan buntal; hiu ramah yang berputar di atas; buaya yang tersenyum lebar di dasar; pusaran air; penyihir laut (mengangkat tongkat kerang); putri duyung (nada musik kecil keluar dari mulutnya masuk ke botol).
+- Saat scene dibuka (bersama cinematic 12 detik, `WITCH_STEPS`): putri duyung berenang masuk lewat pusaran di gerbang gua (0,3 sampai 1,7), berhenti di tengah jalan dan menoleh ragu (1,7 sampai 2,3), lalu melanjutkan ke tempatnya (2,3 sampai 3,4); penyihir berbalik dari kualinya (3,4 sampai 4,3), mengangkat tongkat kerang dan kuali bergelembung warna-warni (5); putri duyung bernyanyi dan nada-nada suaranya terbang masuk ke botol yang lalu bersinar (7).
+- Klik cerita: putri duyung memutar cinematic klik `VOICE_CINEMATIC` (7 detik): ia bernyanyi lagi, kamera dari wajahnya mengikuti nada-nada ke botol, lalu kembali ke wajahnya yang kini diam.
+- Klik: kuali (gelembung warna-warni, ramuan ganti warna); anemon bercahaya; botol ramuan; tiga ikan buntal; hiu ramah yang berputar di atas; buaya yang tersenyum lebar di dasar; pusaran air; penyihir laut (mengangkat tongkat kerang); putri duyung (klik cerita: nada musik kecil keluar dari mulutnya masuk ke botol).
 - Teks: "The Little Mermaid visited the old sea witch in her glowing cave. 'I will give you legs,' said the witch, 'but you must give me your lovely voice.' The Little Mermaid said yes."
 - Cinematic: masuk ke gua, putri duyung tiba, penyihir di kualinya, botol ramuan, lalu wajah putri duyung saat setuju.
 
