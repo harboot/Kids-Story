@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
+import { PLAY_CINEMATIC, UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
 import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
@@ -74,7 +74,7 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 });
 
 test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
-  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, TREASURE_INTRO, WITCH_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
+  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, PLAY_CINEMATIC, TREASURE_INTRO, WITCH_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
   const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 }; // above the waves; no cliffs at the surface
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
@@ -316,4 +316,20 @@ test('scene 9 follows the story: the ship of lanterns, the prince dancing with t
   }
   assert.deepEqual(order, ['couple', 'mermaid']);
   assert.deepEqual(intro.apply(pose), pose);
+});
+
+test('a moment with world angles can circle all the way round, turning the short way between keys', () => {
+  const plan = { duration: 6, fromPose: true, absolute: true, keys: [1, 2, 3, 4, 5].map((t, i) => ({ t, look: [0, 1, 0], angle: i * 1.5, distance: 8, height: 2 })) };
+  const orbit = createSceneOrbit(pose);
+  const intro = createStoryIntro(plan);
+  intro.play();
+  let last = intro.apply(orbit.pose()).position, fastest = 0;
+  for (let frame = 0; frame <= plan.duration * 60; frame++) {
+    const { position } = intro.apply(orbit.pose());
+    fastest = Math.max(fastest, dist(position, last));
+    last = position;
+    intro.update(1 / 60);
+  }
+  assert.ok(fastest < .45, `camera moves ${fastest.toFixed(2)} per frame`);
+  close(intro.apply(orbit.pose()).position, orbit.pose().position, 'ends on the normal pose');
 });

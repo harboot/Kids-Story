@@ -99,6 +99,9 @@ export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = 
       const points = plan.keys.map(point);
       if (plan.fromPose) points.unshift({ t: 0, v: [0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
       points.push({ t: plan.duration, v: [plan.endAngle ?? 0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
+      // World angles turn the short way from each key to the next (so a moment can
+      // circle all the way round), and back to the normal pose the short way too.
+      if (plan.absolute) for (let i = 1; i < points.length; i++) if (i < points.length - 1 || plan.endAngle === undefined) points[i].v[0] = points[i - 1].v[0] + wrap(points[i].v[0] - points[i - 1].v[0]);
       const [angle, distance, height, lx, ly, lz] = sample(points, time);
       const a = base + angle;
       return { position: [lx + Math.sin(a) * distance, ly + height, lz + Math.cos(a) * distance], target: [lx, ly, lz] };
