@@ -54,7 +54,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: Ibu Babi = "selamat jalan" 7 dtk. Ia melambai, ketiga babi melambai balik dari pagar dan melompat kecil, kamera dari bahu Ibu Babi ke wajah babi-babi.
 - Kode: langkah berjalan tenang untuk babi (`walkTo`, berbeda dari `dashTo` yang berlari), pelukan memakai pose `hug` yang ada.
 
-**scene2: The Straw House** (12 dtk)
+**scene2: The Straw House** (SELESAI, 12 dtk: rumah tetap versi solid dengan `setBuilt` (dinding naik, atap turun), bukan versi roboh; Pip tidak duduk saat bermain suling)
 - Beat: Pip menemukan gerobak jerami, membangun rumah dengan cepat, hewan menonton, lalu ia bermain suling.
 - Pembukaan:
   - 0 sampai 2: Pip berjalan di jalan desa ke gerobak jerami.

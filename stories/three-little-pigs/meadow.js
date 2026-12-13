@@ -135,7 +135,16 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
     const tip = new THREE.Vector3();
     return Object.assign(target, { id: 'straw-house', object: root, hit, root, top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)) });
   }
-  let wobble = 0, sway = 0, wobbleClock = 0, puffed = 0;
+  let wobble = 0, sway = 0, wobbleClock = 0, puffed = 0, built = 1;
+  // Being built (scene 2's opening and story tap): the walls rise from the ground,
+  // then the roof comes down onto them. 0 nothing yet, 1 finished.
+  const raise = () => {
+    const walls = smooth(built / .6), drop = 1 - smooth((built - .5) / .5);
+    body.scale.y = Math.max(.001, walls);
+    body.visible = built > .001;
+    roof.visible = built > .45;
+    return drop * 3.4;
+  };
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { wobble = variation ? 0 : hold(t, 0, .8); sway = variation ? hold(t, 0, .78) : 0; },
     rest() { wobble = 0; sway = 0; } });
@@ -143,6 +152,9 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
   return {
     id: 'straw-house', object: root, hit, root,
     top: () => roof.localToWorld(tip.set(0, 1.25, radius * .63)), // a spot on the front of the roof, for the sparrows
+    get built() { return built; },
+    /** How far the house is built, 0 (nothing) to 1 (finished): set by the story each frame. */
+    setBuilt(value) { built = Math.max(0, Math.min(1, value)); },
     onTap() {
       const variation = reaction.trigger();
       sound(variation ? 'strawSway' : 'strawRoof');
@@ -155,7 +167,7 @@ export function createStrawHouse({ THREE, scene, kit, sound = () => {}, reducedM
       const calm = reducedMotion() ? .4 : 1;
       roof.rotation.z = Math.sin(wobbleClock) * .06 * wobble * calm;
       roof.rotation.x = Math.cos(wobbleClock * .9) * .05 * wobble * calm;
-      roof.position.y = height + Math.abs(Math.sin(wobbleClock)) * .08 * wobble * calm;
+      roof.position.y = height + raise() + Math.abs(Math.sin(wobbleClock)) * .08 * wobble * calm;
       root.rotation.z = Math.sin(wobbleClock * .5) * .03 * sway * calm;
       if (wobble > .5 && puffed < 2 && straw) { puffed++; straw.emit(roof.localToWorld(tip.set(0, .2, 0)), 5, radius); }
     },
