@@ -5,6 +5,7 @@ import { createSquareScene } from './square-scene.js';
 import { createShowScene } from './show-scene.js';
 import { createTreehouseScene } from './treehouse-scene.js';
 import { createPlaytimeScene } from './playtime-scene.js';
+import { createShoreScene } from './shore-scene.js';
 
 const builders = {
   workshop: createWorkshopScene,
@@ -13,6 +14,7 @@ const builders = {
   show: createShowScene,
   treehouse: createTreehouseScene,
   playtime: createPlaytimeScene,
+  shore: createShoreScene,
 };
 
 export default {

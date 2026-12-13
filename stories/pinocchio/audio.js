@@ -74,6 +74,14 @@ export const SOUNDS = Object.freeze({
   whoosh: [noise(60, 90, .9, .025, 0, 1, .4)],
   firework: [noise(70, 50, .5, .03, 0, 2, .005), ...[0, .15, .3].map(t => tone(90, 94, .06, .012, .2 + t, .005))],
   toot: [note(55, .35, .025, 0, { wave: 'square' }), note(55, .5, .025, .45, { wave: 'square' })],
+  // The night shore (scene 7).
+  splash: [noise(64, 44, .6, .05, 0, 1, .01), noise(80, 70, .5, .02, .15, 1, .05)],
+  wave: [noise(52, 66, 1.2, .035, 0, .6, .5), noise(70, 50, .8, .035, 1.1, .8, .02)],
+  scuttle: [0, .1, .2, .3, .4, .5, .6].map(t => noise(88, 84, .04, .02, t, 3, .003)),
+  snip: [0, .2, .4, .6].map(t => tone(92, 86, .05, .03, t, .003)),
+  lighthouse: [note(45, 1.2, .03, 0, { wave: 'sine', attack: .2 }), note(45, 1, .025, 1.3, { wave: 'sine', attack: .2 })], // a soft foghorn
+  moonShine: bell([79, 83, 86, 91], .025, { step: .2, duration: .6 }),
+  hatTug: [tone(70, 74, .1, .03, 0, .01), tone(74, 79, .12, .03, .3, .01), note(79, .2, .03, .7, { wave: 'triangle' })],
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],

@@ -31,6 +31,7 @@ import { SQUARE_INTRO, SQUARE_LAYOUT } from '../stories/pinocchio/square-scene.j
 import { SHOW_INTRO, SHOW_LAYOUT } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
 import { PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
+import { SHORE_INTRO, SHORE_LAYOUT } from '../stories/pinocchio/shore-scene.js';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -105,7 +106,9 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const treehouse = { plan: TREEHOUSE_INTRO, reach: 30, ground: (x, z) => (near(x, z, T.tree, 4) ? 14 : near(x, z, T.tree.second, 2.6) || near(x, z, T.oak, 3) ? 8 : Math.hypot(x, z) > 15.5 ? 10 : 0) }; // the giant tree and crown, the small tree, the oak, the forest round
   const F = PLAYTIME_LAYOUT, boat = [Math.sin(F.boat.a) * F.boat.r, Math.cos(F.boat.a) * F.boat.r];
   const playtime = { plan: PLAYTIME_INTRO, reach: 30, ground: (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.lollipops, 1.6) ? 4 : Math.hypot(x - boat[0], z - boat[1]) < 3.4 ? 5 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0) }; // the carousel, lollipops, party boat, stalls and the light-string poles
-  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime]) for (const scale of [1, 1.45]) {
+  const S = SHORE_LAYOUT;
+  const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 9.5 && Math.abs(z - S.whale.z) < 3.4 ? 4 : [...S.moored, S.fisherman].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
+  for (const { plan, ground, reach } of [...floorScenes, surface, storm, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
