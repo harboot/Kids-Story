@@ -207,6 +207,9 @@ export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, re
     get level() { return level; }, // 0 standing, 1 blown down
     get straining() { return strain >= 0; },
     blowDown() { if (to === 0 && !reaction.active && strain < 0) { strain = 0; wobble.reset(); shake = 0; } },
+    /** Story actions (the openings): put the house at a level straight away, 0 standing
+     *  to 1 down (a build is the level running from 1 to 0), with no wobble or strain. */
+    setLevel(value) { reaction.reset(); wobble.reset(); shake = 0; strain = -1; level = from = to = Math.max(0, Math.min(1, value)); draw(); },
     onTap() {
       if (reaction.active || strain >= 0) return;
       if (to) { start(0); sound(sounds[1]); return; }
