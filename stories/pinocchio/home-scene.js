@@ -10,7 +10,7 @@ import { createStorySound, music } from './audio.js';
 import { createBruno, createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
 import { createVillager } from './folk.js';
 import { createWick } from './playtime.js';
-import { MORNING, WORKSHOP_LAYOUT, WORKSHOP_VIEW, buildWorkshopSet } from './workshop-scene.js';
+import { MORNING, WORKSHOP_LAYOUT, buildWorkshopSet } from './workshop-scene.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'home');
 const TAU = Math.PI * 2;
@@ -21,8 +21,8 @@ const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b
 const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
 const CONFETTI = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
 
-// Where things stand (world space): scene 1's workshop on a bright morning, the
-// friends arriving outside, by the door (front right).
+// Where things stand (world space): scene 1's workshop on a bright morning, its side
+// walls drawn as lines too, and the friends outside along both sides, looking in.
 export const HOME_LAYOUT = Object.freeze({
   pinocchio: { x: .2, z: -.7, yaw: .2 },
   geppetto: { x: 1.75, z: -1.35, yaw: -.95 },
@@ -30,19 +30,30 @@ export const HOME_LAYOUT = Object.freeze({
   chirp: { x: .25, y: .99, z: -2.05, yaw: .3 }, // on the workbench, among the flowers
   soup: { x: -2.75, z: -3.05 }, // the pot in the fireplace
   friends: {
-    wick: { x: 2.8, z: 2.4, yaw: -.5 },
-    bruno: { x: 4.9, z: .3, yaw: -1.3 },
-    girl: { x: 4.5, z: -1.5, yaw: -1.4 },
-    hen: { x: 5.6, z: 1.7, yaw: -1.6 },
+    // On the right (east) side.
+    wick: { x: 4.3, z: 1, yaw: -1.7 },
+    girl: { x: 4.2, z: -.5, yaw: -1.5 },
+    boy: { x: 5.2, z: .3, yaw: -1.6 },
+    hen: { x: 4.4, z: -1.9, yaw: -1.4 },
+    lady: { x: 5.4, z: -1.1, yaw: -1.4 },
+    pupkid: { x: 5.2, z: 1.5, yaw: -1.9 },
+    // On the left (west) side.
+    bruno: { x: -4.6, z: -1.6, yaw: 1.3 },
+    badger: { x: -4.2, z: -.3, yaw: 1.5 },
+    dog: { x: -5.3, z: .5, yaw: 1.4 },
+    teacher: { x: -4.3, z: 1.1, yaw: 1.7 },
+    chick: { x: -5.5, z: -.6, yaw: 1.4 },
   },
 });
+// Closer than scene 1: the camera sits just outside the open front.
+export const HOME_VIEW = Object.freeze({ target: [R.x, 1.35, R.z - .2], position: [R.x, 3.1, R.z - .2 + 5.8] });
 const H = HOME_LAYOUT;
 
 /**
  * The 10-second cinematic follows the story text: the morning sun shines in through
  * the round window, along the workshop to Pinocchio giving Geppetto his new coat,
- * Stella appears and waves, then back and round to the friends at the door. (The
- * change into a real boy waits for the child's tap.)
+ * Stella appears and waves, then out past the friends on the left side and across to
+ * those on the right. (The change into a real boy waits for the child's tap.)
  */
 export const HOME_INTRO = Object.freeze({
   duration: 10,
@@ -50,18 +61,36 @@ export const HOME_INTRO = Object.freeze({
     { t: 0, look: [WINDOW.x, WINDOW.y + .3, WINDOW.z], angle: .15, distance: 7, height: .9 },
     { t: 2.6, look: [1, 1.3, -1], angle: -.35, distance: 3.8, height: .5 },
     { t: 5, look: [H.stella.x, 1.6, H.stella.z], angle: .3, distance: 4, height: .5 },
-    { t: 7.4, look: [2.8, 1.4, 1.2], angle: .75, distance: 7.5, height: 1.8 },
+    { t: 6.8, look: [-4.6, 1.3, -.3], angle: -.75, distance: 6, height: 1.6 },
+    { t: 8.6, look: [4.6, 1.3, -.3], angle: .75, distance: 6, height: 1.6 },
   ]),
 });
 // The opening, in step with the cinematic.
-export const HOME_STEPS = Object.freeze({ coat: 2.8, stella: 4.6, wave: 5.4, friends: 7.6 });
-// Pinocchio's change into a real boy (his first tap): seconds into it.
-export const CHANGE = Object.freeze({ glow: 1.6, become: 1.2, cheeks: [1.5, 2.6], spin: [2.6, 4.1], end: 4.6 });
+export const HOME_STEPS = Object.freeze({ coat: 2.8, stella: 4.6, wave: 5.4, friends: 7 });
+// Pinocchio's change into a real boy (tap him): seconds into it. He glows, becomes a
+// boy, feels his soft cheeks, Geppetto lifts him up high, and everyone cheers.
+export const CHANGE = Object.freeze({ glow: 1.6, become: 1.2, cheeks: [1.5, 2.8], lift: 3, cheer: 4.6, end: 7.2 });
+// Tap the real boy: a puff of stardust and he is a wooden puppet again.
+export const BACK = Object.freeze({ become: .6, end: 1.4 });
+const PH = HOME_LAYOUT.pinocchio, G0 = HOME_LAYOUT.geppetto;
+const LIFTED = [G0.x + Math.sin(G0.yaw) * .62, 1.55, G0.z + Math.cos(G0.yaw) * .62];
+// The camera moment of the change (from the current camera and back): a close-up of
+// Pinocchio becoming a boy, Geppetto lifting him, then wide to all the cheering friends.
+export const CHANGE_CINEMATIC = Object.freeze({
+  duration: 8.4, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1, look: [PH.x, 1.15, PH.z], angle: PH.yaw + .05, distance: 1.7, height: .15 },
+    { t: 2.8, look: [PH.x, 1.2, PH.z], angle: PH.yaw - .15, distance: 1.6, height: .1 },
+    { t: 4.4, look: LIFTED, angle: -.25, distance: 3, height: .3 },
+    { t: 6.2, look: [R.x, 1.4, R.z + .2], angle: 0, distance: 9.5, height: 2.6 },
+    { t: 7.4, look: [R.x, 1.4, R.z + .2], angle: 0, distance: 9.6, height: 2.6 },
+  ]),
+});
 
 // Scene 9: in the morning Pinocchio gives Geppetto a warm new coat, Stella comes, and
 // (tap him!) Pinocchio becomes a real boy; the friends come to celebrate.
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: HOME_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: HOME_INTRO, target: HOME_VIEW.target, position: HOME_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -73,7 +102,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkles = createSparkles(THREE, scene, { count: 140 });
   const at = new THREE.Vector3();
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  const set = buildWorkshopSet(ctx, { palette: MORNING });
+  const set = buildWorkshopSet(ctx, { palette: MORNING, openSides: true });
   const notes = createMusicNotes(THREE, scene, { count: 12, color: 0xd85a7a });
   const stardust = createStardust(THREE, scene, { x: 0, y: 1.6, z: -1.3, radius: 2.6 });
 
@@ -160,34 +189,39 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     reset() { arc = -1; },
   };
 
-  // The friends at the door: Wick, Bruno, and village folk, clapping.
+  // The friends outside along both sides: Wick, Bruno, and village folk, clapping.
   const F = H.friends;
   const wick = createWick(ctx, F.wick);
   const bruno = createBruno({ ...ctx, onSneeze: point => sparkles.emit(point, { amount: 8, spread: .3, speed: .8, size: .07, life: 1, tint: 0xffffff }) }, F.bruno);
-  bruno.root.scale.setScalar(.82); // he stoops at the little door
-  const girl = createVillager(ctx, 'girl', { ...F.girl, audience: true });
-  const hen = createVillager(ctx, 'hen', { ...F.hen, audience: true });
-  const friends = [wick, bruno, girl, hen];
+  bruno.root.scale.setScalar(.82); // he stoops by the little house
+  const folk = ['girl', 'boy', 'hen', 'lady', 'pupkid', 'badger', 'dog', 'teacher', 'chick'].map(kind => createVillager(ctx, kind, { ...F[kind], audience: true }));
+  const friends = [wick, bruno, ...folk];
   const confetti = point => { for (let k = 0; k < 4; k++) sparkles.emit(point, { amount: 8, spread: .6, speed: 1.4, size: .07, life: 1.8, tint: CONFETTI[(k * 2 + Math.floor(point.x * 3)) % CONFETTI.length] }); };
   const friendTargets = friends.map(friend => ({ ...friend, onTap() { friend.onTap(); confetti(friend.root.localToWorld(at.set(0, 2, 0))); sound('tada'); } }));
-  const cheer = () => { for (const friend of [girl, hen]) friend.onTap(); confetti(at.set(3.6, 2.4, 1)); confetti(at.set(4.8, 2.4, -.6)); sound('hooray'); };
+  const cheer = (all = false) => {
+    for (const friend of all ? friends : folk) friend.onTap();
+    for (const [cx, cz] of [[4.6, .6], [4.9, -1.4], [-4.6, .6], [-4.9, -1.2]]) confetti(at.set(cx, 2.6, cz));
+    sound('hooray');
+  };
 
-  // Tap Pinocchio (first time): Stella's stardust wraps him in a pillar of light, and
-  // out steps a real boy (same rig and clothes): he feels his soft cheeks, spins round
-  // and jumps; the friends cheer. After that: jumps, laughs and dances.
+  // Tap Pinocchio: Stella's stardust wraps him in a pillar of light, and out steps a
+  // real boy (same rig and clothes); a camera moment (CHANGE_CINEMATIC) follows: he
+  // feels his soft cheeks, Geppetto lifts him up high, everyone cheers. Tap the boy:
+  // a puff of stardust and he is a wooden puppet again (tap again to change again).
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 3.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   pillar.name = 'Stardust pillar';
   pillar.raycast = () => {};
   pillar.position.set(H.pinocchio.x, 1.6, H.pinocchio.z);
   scene.add(pillar);
-  let change = -1, boy = false, swirl = 0, hugClock = -1, spin = 0;
+  let change = -1, back = -1, boy = false, swirl = 0, hugClock = -1, danceClock = 0;
   const w = { cheeks: 0, hug: 0, lift: 0, dance: 0 }, want = { ...w };
   const pinocchioTarget = {
     ...pinocchio,
+    cinematic: () => (change < 0 && back < 0 && !boy ? CHANGE_CINEMATIC : null),
     onTap() {
-      if (change >= 0) { sound('fairy'); return; } // mid-change: more sparkles
+      if (change >= 0 || back >= 0) { sound('fairy'); return; } // mid-change: more sparkles
       if (!boy) { change = 0; sound('transform'); stella.onTap(); stardust.burst(); return; }
-      pinocchio.onTap(); sound('giggle'); confetti(pinocchio.head.getWorldPosition(at));
+      back = 0; sound('pop'); sparkles.emit(pinocchio.head.getWorldPosition(at), { amount: 20, spread: .7, speed: .9, size: .09, life: 1.4, tint: 0xfff2a8 });
     },
   };
   // Tap Geppetto: in his new coat he lifts Pinocchio up high and dances with him.
@@ -214,9 +248,19 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
           pinocchio.becomeBoy(); boy = true; sound('awaken');
           sparkles.emit(pinocchio.head.getWorldPosition(at), { amount: 30, spread: .6, speed: 1.2, size: .1, life: 1.8, tint: 0xfff2a8 });
         }
-        if (before < CHANGE.spin[1] && change >= CHANGE.spin[1]) { pinocchio.onTap(); cheer(); }
-        spin = smooth((change - CHANGE.spin[0]) / (CHANGE.spin[1] - CHANGE.spin[0])) * TAU;
-        if (change > CHANGE.end) { change = -1; spin = 0; }
+        if (before < CHANGE.lift && change >= CHANGE.lift) { hugClock = Math.min(Math.max(hugClock, 0), .2); sound('happyDance'); }
+        if (before < CHANGE.cheer && change >= CHANGE.cheer) { cheer(true); chirp.onTap(); sound('tada'); }
+        if (change > CHANGE.end) change = -1;
+      } else if (back >= 0) {
+        const before = back;
+        back += dt;
+        pillar.material.opacity = hold(back / BACK.end, 0, .7, .25) * .4;
+        pillar.scale.set(1, 1, 1);
+        if (before < BACK.become && back >= BACK.become) {
+          pinocchio.becomePuppet(); boy = false; sound('clack');
+          sparkles.emit(pinocchio.head.getWorldPosition(at), { amount: 16, spread: .5, speed: .8, size: .08, life: 1.2, tint: 0xd8a868 });
+        }
+        if (back > BACK.end) { back = -1; pillar.material.opacity = 0; }
       }
       want.cheeks = change >= 0 ? hold(change, CHANGE.cheeks[0], CHANGE.cheeks[1], .3) : 0;
       if (hugClock >= 0) { hugClock += dt; if (hugClock > 3.4) hugClock = -1; }
@@ -225,13 +269,14 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
       want.lift = hugT >= 0 ? hold(hugT, .15, .8) : 0;
       want.dance = hugT >= 0 ? hold(hugT, .3, .8) : 0;
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 1.2);
-      const dance = Math.sin((hugClock >= 0 ? hugClock : 0) * 4) * w.dance * calm;
+      danceClock += dt;
+      const dance = Math.sin(danceClock * 4) * w.dance * calm;
       pinocchio.root.position.lerpVectors(P0, front, smooth(w.lift * 1.4)).setY(w.lift * .75);
-      pinocchio.root.rotation.y = H.pinocchio.yaw + TURN * smooth(w.lift * 1.4) + spin;
+      pinocchio.root.rotation.y = H.pinocchio.yaw + TURN * smooth(w.lift * 1.4);
       geppetto.root.rotation.y = G.yaw + dance * .25;
     },
     pose() {
-      const calm = reducedMotion() ? .4 : 1, wiggle = Math.sin((hugClock >= 0 ? hugClock : 0) * 9) * calm;
+      const calm = reducedMotion() ? .4 : 1, wiggle = Math.sin(danceClock * 9) * calm;
       if (chisel) chisel.visible = false;
       // Pinocchio: both hands to his soft cheeks; kicking happily when lifted.
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
@@ -242,10 +287,10 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
       pTurn('head', .15 * w.cheeks, 0, Math.sin(change * 4) * .1 * w.cheeks);
       gTurn('spine', -.12 * w.lift);
       gTurn('head', -.25 * w.lift);
-      const step = Math.sin((hugClock >= 0 ? hugClock : 0) * 4) * w.dance * calm;
+      const step = Math.sin(danceClock * 4) * w.dance * calm;
       gTurn('leftKnee', .35 * Math.max(0, step)); gTurn('rightKnee', .35 * Math.max(0, -step));
     },
-    reset() { change = hugClock = -1; boy = false; spin = 0; pillar.material.opacity = 0; pinocchio.becomePuppet(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { change = back = hugClock = -1; danceClock = 0; boy = false; pillar.material.opacity = 0; pinocchio.becomePuppet(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
 
   // The opening: the new coat twirls on its peg, Stella appears and waves, the friends clap.
@@ -273,7 +318,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const things = [opening, story9, stella, pinocchio, geppetto, chirp, soup, rainbowLife, stardust, ...friends, set];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);

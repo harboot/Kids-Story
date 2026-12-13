@@ -12,6 +12,7 @@ import { createStorySound, music } from './audio.js';
 import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
 import { createMoon, createStarrySky } from './workshop.js';
+import { createBalloonBunches, createBouncyCastle, createBunting, createFairBridge, createMaypoleRing, createSeesaw } from './playtime-fair.js';
 import { createBalloonCart, createCarousel, createDonkeyBits, createFairDecor, createFerrisWheel, createFireworksCart, createLollipops, createPartyBoat, createTrampoline, createWick } from './playtime.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'playtime');
@@ -37,8 +38,13 @@ export const PLAYTIME_LAYOUT = Object.freeze({
   kids: { x: .6, z: -2, radius: 1.3 }, // four kids chasing round and round
   boat: { a: DOCK, r: 21, from: 34 },
   poles: Array.from({ length: 10 }, (_, k) => polar(k / 10 * TAU + .3, 8.4)),
-  stalls: [[.4, 14.5, 'sweets'], [1.3, 15, 'cupcake'], [3.4, 14.5, 'popcorn'], [4.1, 15, 'sweets'], [4.9, 14.5, 'cupcake'], [5.7, 15, 'popcorn']].map(([a, r, kind]) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, kind })),
+  stalls: [[.4, 14.5, 'sweets'], [1.3, 15, 'cupcake'], [3.4, 14.5, 'popcorn'], [2, 15, 'popcorn'], [4.45, 15, 'sweets'], [4.9, 14.5, 'cupcake'], [5.7, 15, 'popcorn'], [6.2, 14.5, 'cupcake']].map(([a, r, kind]) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, kind })),
   ferris: { x: -22, z: -20 },
+  bridge: { from: 15.6, to: 25.4 }, // along the line from the island's middle to the Ferris islet
+  castle: { x: -.8, z: -6.4, yaw: .1 },
+  seesaw: { x: -3.6, z: 5.8, yaw: .5 },
+  maypole: { x: 5.9, z: 3, radius: 1.15 },
+  clown: { x: -6.6, z: .6, yaw: toward(-6.6, .6, [0, 2]) },
   village: { x: -50, z: 0 }, // home, across the sea (west)
 });
 const L = PLAYTIME_LAYOUT;
@@ -77,7 +83,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   });
   const sound = createStorySound(audio);
   const sparkles = createSparkles(THREE, scene, { count: 110 });
-  const fireworks = createSparkles(THREE, scene, { count: 160, name: 'Fireworks', fog: false });
+  const fireworks = createSparkles(THREE, scene, { count: 260, name: 'Fireworks', fog: false });
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
   const at = new THREE.Vector3();
 
@@ -150,6 +156,18 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const fireworksCart = createFireworksCart(ctx, { ...L.fireworks, fireworks });
   const boat = createPartyBoat(ctx, { x: boatX, z: boatZ, yaw: L.boat.a + Math.PI / 2, from: { x: fromX, z: fromZ } });
   const ferris = createFerrisWheel(ctx, { ...L.ferris, yaw: toward(L.ferris.x, L.ferris.z, [0, 0]) });
+  // More fun: a bridge out to the Ferris islet, a bouncy castle, a see-saw, a candy
+  // maypole with dancing children, a juggling clown, balloons and bunting.
+  const ferrisAngle = Math.atan2(L.ferris.x, L.ferris.z);
+  const bridge = createFairBridge(ctx, { from: polar(ferrisAngle, L.bridge.from), to: polar(ferrisAngle, L.bridge.to), walkers: [
+    { kind: 'blondkid', id: 'bridge-boy', side: -.38, phase: 0 }, { kind: 'badgerkid', id: 'bridge-badger', side: .38, phase: .45 }] });
+  const castle = createBouncyCastle(ctx, { ...L.castle, kids: [{ kind: 'pigtails', id: 'castle-girl', x: -.5, z: .1, yaw: .4 }, { kind: 'pupkid', id: 'castle-pup', x: .5, z: -.2, yaw: -.5 }] });
+  const seesaw = createSeesaw(ctx, { ...L.seesaw, kids: [{ kind: 'chick', id: 'seesaw-chick' }, { kind: 'boy', id: 'seesaw-boy' }] });
+  const maypole = createMaypoleRing(ctx, { ...L.maypole, kids: [
+    { kind: 'girl', id: 'ring-girl' }, { kind: 'badgerkid', id: 'ring-badger' }, { kind: 'blondkid', id: 'ring-boy' }, { kind: 'pigtails', id: 'ring-pigtails' }, { kind: 'pupkid', id: 'ring-pup' }] });
+  const clown = createVillager(ctx, 'clown', L.clown);
+  const bunches = createBalloonBunches(ctx, { spots: L.poles.map(([px, pz]) => [px, pz, 4]) });
+  createBunting(ctx, { poles: L.poles });
   const dock = addGroup(THREE, scene, 'Dock', 0, 0, 0, L.boat.a);
   const plank = matte(0x8a6a4a);
   mesh(kit.box, plank, -2.4, .05, L.island + 1.6, 1.6, .12, 4.4, dock);
@@ -239,8 +257,21 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { story = 0; ears.reset(); turnTo = 0; },
   };
 
-  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat];
-  const things = [opening, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife];
+  // Now and then fireworks burst on their own high over the sea.
+  let skyClock = 0, skyShot = 0;
+  const skyShow = {
+    update(dt) {
+      skyClock += dt;
+      if (skyClock < 4.5) return;
+      skyClock = 0; skyShot++;
+      const a = DOCK + Math.sin(skyShot * 2.4) * 1.6, r = 30 + (skyShot % 3) * 6;
+      fireworks.emit(at.set(Math.sin(a) * r, 13 + (skyShot % 4) * 2, Math.cos(a) * r), { amount: 30, sphere: 3.4, size: .45, life: 2.2, tint: [0xff6b8a, 0xffd166, 0x7bdff2, 0x9be564][skyShot % 4] });
+    },
+    reset() { skyClock = skyShot = 0; },
+  };
+
+  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
+  const things = [opening, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),

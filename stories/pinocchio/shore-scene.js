@@ -11,7 +11,6 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createBigBlue, createChirp, createMusicNotes, createPinocchio } from './characters.js';
-import { createVillager } from './folk.js';
 import { createMoon, createStarrySky, createVillage } from './workshop.js';
 import { createCrab, createFishermanBoat, createLighthouse, createMooredBoats, createShoreDecor, createWaves } from './shore.js';
 
@@ -31,9 +30,9 @@ export const SHORE_LAYOUT = Object.freeze({
   shore: -1.4,
   pinocchio: { x: 1.2, z: -1.8, rock: .58, yaw: .5 }, // on a big rock in the shallows
   chirp: { x: 2.8, z: -.8, yaw: -.4 }, // on a small rock beside him
-  whale: { x: -3, z: -21, yaw: Math.PI / 2, scale: 1.2 },
+  whale: { x: -3, z: -31, yaw: Math.PI / 2, scale: 1.45, float: -1.2 }, // far out, its belly under the water
   lighthouse: { x: 14, z: -14 },
-  fisherman: { x: 5.6, z: -6.2, yaw: -.5 },
+  rowboat: { x: 5.6, z: -6.2, yaw: -.5 }, // an empty little boat at anchor
   crab: { x: -2.6, z: 1.2, yaw: .7 },
   moored: [{ x: -6.4, z: -3.4, yaw: .4 }, { x: -8.4, z: -2.6, yaw: .9 }, { x: 7.8, z: -3.6, yaw: -.6 }],
   moon: { x: -14, y: 22, z: -62 },
@@ -52,10 +51,10 @@ const P = L.pinocchio;
 export const SHORE_INTRO = Object.freeze({
   duration: 10,
   keys: Object.freeze([
-    { t: 0, look: [L.whale.x, 2, L.whale.z], angle: .1, distance: 13, height: 10 },
-    { t: 2.4, look: [L.whale.x, 1.5, L.whale.z], angle: .45, distance: 10, height: 3.6 },
-    { t: 4.4, look: [L.whale.x, 4, L.whale.z], angle: -.3, distance: 11, height: 2.4 },
-    { t: 6, look: [6, 1, -8], angle: .9, distance: 9, height: 3.2 },
+    { t: 0, look: [L.whale.x, 2, L.whale.z], angle: .1, distance: 15, height: 11 },
+    { t: 2.4, look: [L.whale.x, 1.5, L.whale.z], angle: .45, distance: 12, height: 3.8 },
+    { t: 4.2, look: [L.whale.x, 3.5, L.whale.z + 2], angle: -.3, distance: 12, height: 2.6 },
+    { t: 6.2, look: [6, 1, -8], angle: .9, distance: 9, height: 3.2 },
     { t: 7.4, look: [P.x, 1.8, P.z], angle: .35, distance: 2.4, height: .3 },
     { t: 8.8, look: [P.x, .8, P.z - 1.6], angle: 1.25, distance: 5.6, height: 2 },
   ]),
@@ -143,6 +142,18 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   const hill = matte(0x34445e);
   for (let k = 0; k < 9; k++) { const a = -1.3 + k / 8 * 2.6; mesh(kit.round, hill, Math.sin(a) * 38, -1, Math.cos(a) * 38, 9 + (k % 3) * 2, 5 + (k % 2) * 3, 7, scene); }
   for (const sx of [-1, 1]) mesh(kit.round, hill, sx * 30, -1.5, -6, 8, 5, 10, scene); // headlands at both ends of the bay
+  // Big mountains all round in the distance (lower across the sea, none under the moon).
+  const rock = [0x3a4a6e, 0x34405f, 0x445478].map(matte), snow = matte(0xdfe6f6);
+  const moonAngle = Math.atan2(L.moon.x, L.moon.z);
+  for (let k = 0; k < 22; k++) {
+    const a = k / 22 * Math.PI * 2 + .1;
+    if (Math.abs(Math.atan2(Math.sin(a - moonAngle), Math.cos(a - moonAngle))) < .4) continue;
+    const seaward = Math.cos(a) < -.3, r = (seaward ? 84 : 66) + (k % 3) * 7;
+    const h = (seaward ? 11 : 20) + ((k * 7) % 5) * 2.6, w = h * (.9 + (k % 2) * .3);
+    const peak = mesh(new THREE.ConeGeometry(w, h, 6 + (k % 3), 1), rock[k % 3], Math.sin(a) * r, h / 2 - 1.5, Math.cos(a) * r, 1, 1, 1, scene);
+    peak.rotation.y = k;
+    mesh(new THREE.ConeGeometry(w * .3, h * .3, 6 + (k % 3), 1), snow, Math.sin(a) * r, h * .85 - 1.5 + .02, Math.cos(a) * r, 1, 1, 1, scene).rotation.y = k;
+  }
 
   // The shore: lighthouse, boats, waves, boulders and beach things.
   createShoreDecor(ctx, { boulders: L.boulders, lanterns: L.lanterns, clear: (x, z) => Math.hypot(x - L.crab.x, z - L.crab.z) < 1.2 });
@@ -156,15 +167,10 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
     onSpout: point => sparkles.emit(point, { amount: 26, spread: 1.4, speed: 1, size: .12, life: 1.8, tint: 0xe8f6ff }),
     onSplash: point => { splash.emit(at.set(point.x, -.3, point.z), { amount: 30, speed: 4, spread: 1.6, size: .2 }); },
   }, L.whale);
-  whale.root.position.y = -3; // under the sea until the opening brings it up
+  whale.root.position.y = L.whale.float - 3; // under the sea until the opening brings it up
 
-  // The old fisherman in his boat (he points at the whale, or lifts his hat).
-  const boat = createFishermanBoat(ctx, L.fisherman);
-  const fisherman = createVillager(ctx, 'grandpa', { id: 'fisherman', x: 0, z: 0 });
-  boat.root.add(fisherman.root);
-  fisherman.root.position.set(0, .25, 0);
-  fisherman.root.rotation.y = Math.PI - .4;
-  const fishermanTarget = { ...fisherman, object: boat.root, hit: createHitBox(THREE, boat.root, { radius: 1.1, y: 1, name: 'fisherman hit area' }) };
+  // An empty little boat at anchor, rocking on the swell.
+  const boat = createFishermanBoat(ctx, L.rowboat);
 
   // Pinocchio on a big rock in the shallows, Chirp on a little rock beside him.
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0xfff2a8 });
@@ -202,7 +208,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
       want.crouch = d ? hold(t, 0, DIVE.jump, .15) : 0;
       want.dive = d && t > DIVE.jump - .1 && t < DIVE.land + .15 ? 1 : 0;
       want.swim = d && t > DIVE.land && t < DIVE.climb ? 1 : 0;
-      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 2);
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 1.7);
       yaw = ease(yaw, d && t < DIVE.climb ? Math.PI : d ? 0 : P.yaw, dt, 5, 4);
       // Where he is (in the rock's space): on the rock, in a leap, in the water, climbing back.
       let y = P.rock, z = 0;
@@ -237,7 +243,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
       if (reducedMotion() && story < SHORE_STEPS.up) story = SHORE_STEPS.up;
       const before = story;
       story += dt;
-      whale.root.position.y = -3 * (1 - smooth((story - SHORE_STEPS.surface) / (SHORE_STEPS.up - SHORE_STEPS.surface)));
+      whale.root.position.y = L.whale.float - 3 * (1 - smooth((story - SHORE_STEPS.surface) / (SHORE_STEPS.up - SHORE_STEPS.surface)));
       const passed = step => before < step && story >= step;
       if (passed(SHORE_STEPS.spout)) whale.onTap();
       if (passed(SHORE_STEPS.chirp)) chirpTarget.onTap();
@@ -246,8 +252,8 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
     reset() { story = 0; },
   };
 
-  const targets = [whale, pinocchioTarget, chirpTarget, fishermanTarget, crab, moonTarget, lighthouse, waves];
-  const things = [opening, diving, whale, pinocchio, chirp, fisherman, boat, moored, crab, moonTarget, lighthouse, waves];
+  const targets = [whale, pinocchioTarget, chirpTarget, crab, moonTarget, lighthouse, waves];
+  const things = [opening, diving, whale, pinocchio, chirp, boat, moored, crab, moonTarget, lighthouse, waves];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
