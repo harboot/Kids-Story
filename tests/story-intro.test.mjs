@@ -11,7 +11,7 @@ import { RESCUE_CINEMATIC, SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/
 import { BEACH_INTRO, BEACH_LAYOUT, SHORE_CINEMATIC } from '../stories/little-mermaid/beach-scene.js';
 import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { BALCONY, PALACE_CINEMATIC, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
-import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
+import { VOICE_CINEMATIC, WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
 import { GARDEN_INTRO, GARDEN_LAYOUT } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
@@ -74,7 +74,7 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
 });
 
 test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
-  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, PLAY_CINEMATIC, TREASURE_INTRO, MUSIC_CINEMATIC, WITCH_INTRO].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
+  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, PLAY_CINEMATIC, TREASURE_INTRO, MUSIC_CINEMATIC, WITCH_INTRO, VOICE_CINEMATIC].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
   const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 };
   const princeMoment = { plan: PRINCE_CINEMATIC, ground: () => .25, reach: 30 }; // low in the water, looking up at the prince // above the waves; no cliffs at the surface
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
@@ -265,22 +265,24 @@ test('scene 6 follows the story: the sisters swimming in, toward the palace, its
   assert.deepEqual(intro.apply(pose), pose);
 });
 
-test('scene 7 follows the story: into the glowing cave, the Little Mermaid, the sea witch, the potion, then her face as she says yes', () => {
+test('scene 7 follows the story: in through the cave entrance with the Little Mermaid, the sea witch, the cauldron, her singing, the potion, then her face as she says yes', () => {
   const L = WITCH_LAYOUT;
   const intro = createStoryIntro(WITCH_INTRO);
-  assert.equal(intro.duration, 10);
+  assert.equal(intro.duration, 12);
   intro.play();
   const order = [];
   const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 10 * 60; frame++) {
+  for (let frame = 0; frame <= 12 * 60; frame++) {
     const { target } = intro.apply(pose);
     const last = order[order.length - 1];
-    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .4)) order.push('mermaid');
+    if (last !== 'gate' && !order.length && near(target, -2.4, -7.6, .4)) order.push('gate');
     if (last !== 'witch' && near(target, L.witch.x + .6, L.witch.z - .3, .4)) order.push('witch');
+    if (last !== 'cauldron' && near(target, L.cauldron.x, L.cauldron.z, .4)) order.push('cauldron');
+    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .4)) order.push('mermaid');
     if (last !== 'potion' && near(target, L.potion.x, L.potion.z, .4)) order.push('potion');
     intro.update(1 / 60);
   }
-  assert.deepEqual(order, ['mermaid', 'witch', 'potion', 'mermaid']);
+  assert.deepEqual(order, ['gate', 'witch', 'cauldron', 'mermaid', 'potion', 'mermaid']);
   assert.deepEqual(intro.apply(pose), pose);
 });
 
