@@ -123,7 +123,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: putri duyung = 7 dtk. Nada-nada suaranya diulang masuk ke botol, dan kamera mengikuti nada terakhir lalu kembali ke wajahnya yang diam.
 - Kode: `createVoiceNotes` dengan lintasan terarah ke botol, botol pindah ke tangan, pose bernyanyi. Tes: nada sampai di botol.
 
-**scene8: Dancing at the Palace**
+**scene8: Dancing at the Palace** (SELESAI: ia terbangun di jalan menuju istana, bukan di tangganya yang jauh; jari kaki tidak digerakkan)
 - Beat: bangun dengan kaki, ditemukan pangeran, menari.
 - Pembukaan (10 dtk):
   - 0 sampai 2: ia terbaring di tangga dan membuka mata.

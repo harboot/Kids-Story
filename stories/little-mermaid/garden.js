@@ -112,16 +112,31 @@ export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = (
       arabesque = variation ? hold(t, 0, .75, .25) : 0;
     },
     rest() { twirl = 0; spinRate = 0; arabesque = 0; } });
+  // Story travel (scene 8's opening): `weight` blends her from her spot (0) to
+  // `x`/`z`/`yaw` (1); `lie` lays her on her back on the grass (1) or stands her up
+  // (0); `look` bends her head to her new feet, `wobble` sways her unsteady, `walk`
+  // swings her legs.
+  const travel = { weight: 0, x, z, yaw, lie: 0, look: 0, wobble: 0, walk: 0 };
+  let walkClock = 0, wobbleClock = 0;
   return {
-    id: 'little-mermaid', root, object: root, hit, character,
+    id: 'little-mermaid', root, object: root, hit, character, travel,
+    get busy() { return reaction.active; },
     onTap() { sound(reaction.trigger() ? 'curtsy' : 'dance'); },
     update(dt) {
       reaction.update(dt);
       sway += dt * 1.2;
       spin += spinRate * dt;
-      const calm = reducedMotion() ? .4 : 1;
-      root.rotation.y = yaw + spin;
-      root.position.y = twirl * .05;
+      const calm = reducedMotion() ? .4 : 1, w = travel.weight;
+      walkClock += dt * 7; wobbleClock += dt * 2.4;
+      root.rotation.set(0, yaw + spin, 0);
+      root.position.set(x, twirl * .05, z);
+      if (w) {
+        root.position.x += (travel.x - x) * w; root.position.z += (travel.z - z) * w;
+        root.rotation.y += Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * w;
+        root.rotation.x = -1.45 * travel.lie * w;
+        root.rotation.z = Math.sin(wobbleClock) * .1 * travel.wobble * w * calm;
+        root.position.y += .14 * travel.lie * w;
+      }
       character.reset();
       turn('spine', Math.sin(sway * .5) * .03 * calm, 0, Math.sin(sway) * .04 * calm);
       turn('head', -.05, Math.sin(sway * .4) * .15 * calm, Math.sin(sway) * .06 * calm);
@@ -135,10 +150,15 @@ export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = (
       turn('head', -.3 * arabesque);
       turn('leftHip', .95 * arabesque);
       turn('leftKnee', .15 * arabesque);
+      if (w) {
+        turn('head', .55 * travel.look * w); turn('spine', .15 * travel.look * w); // looking down at her feet
+        const step = Math.sin(walkClock) * .45 * travel.walk * w;
+        turn('leftHip', -step); turn('rightHip', step); turn('leftKnee', Math.max(0, step) * .6); turn('rightKnee', Math.max(0, -step) * .6);
+      }
       const flare = Math.max(twirl, arabesque * .5) * (reducedMotion() ? .4 : 1);
       skirt.scale.set(1 + flare * .55, 1 - flare * .15, 1 + flare * .55);
     },
-    reset() { reaction.reset(); spin = 0; },
+    reset() { reaction.reset(); spin = 0; travel.weight = 0; },
   };
 }
 
@@ -153,12 +173,20 @@ export function createGardenPrince({ THREE, scene, sound = () => {}, reducedMoti
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, variation) { clap = variation ? 0 : hold(t, 0, .8); bow = variation ? hold(t, 0, .75, .25) : 0; },
     rest() { clap = 0; bow = 0; } });
+  // Story travel (scene 8's opening): `weight` blends him from his spot (0) to
+  // `x`/`z`/`yaw` (1); `walk` swings his legs, `offer` holds out his hand to her.
+  const travel = { weight: 0, x, z, yaw, walk: 0, offer: 0 };
+  let walkClock = 0;
   return {
-    id: 'prince', root, object: root, hit,
+    id: 'prince', root, object: root, hit, travel,
+    get busy() { return reaction.active; },
     onTap() { sound(reaction.trigger() ? 'princeBow' : 'clap'); },
     update(dt) {
       reaction.update(dt);
-      sway += dt;
+      sway += dt; walkClock += dt * 7;
+      const w = travel.weight;
+      root.position.x = x + (travel.x - x) * w; root.position.z = z + (travel.z - z) * w;
+      root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * w;
       clapClock += dt * 8 * clap; // a phase clock: steady claps, never a jitter
       const calm = reducedMotion() ? .4 : 1;
       prince.reset();
@@ -174,8 +202,13 @@ export function createGardenPrince({ THREE, scene, sound = () => {}, reducedMoti
       turn('head', .2 * bow);
       turn('rightShoulder', -.9 * bow, 0, .3 * bow); turn('rightElbow', -1.4 * bow);
       turn('leftShoulder', -.5 * bow, 0, .9 * bow);
+      if (w) {
+        const step = Math.sin(walkClock) * .45 * travel.walk * w;
+        turn('leftHip', -step); turn('rightHip', step); turn('leftKnee', Math.max(0, step) * .6); turn('rightKnee', Math.max(0, -step) * .6);
+        turn('rightShoulder', -1.25 * travel.offer * w, 0, .15 * travel.offer * w); turn('rightElbow', .2 * travel.offer * w); // his hand held out to her
+      }
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); travel.weight = 0; },
   };
 }
 

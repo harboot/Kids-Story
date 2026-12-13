@@ -79,6 +79,8 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene8: Dancing at the Palace** (`garden`): putri duyung berkaki dan menari di taman istana.
 
 - Lokasi: taman istana pagi yang cerah, istana besar jauh di belakang, dekorasi pesta (bendera, lentera, meja, balon).
+- Saat scene dibuka (bersama cinematic 12 detik, `GARDEN_STEPS`): ia terbaring di jalan menuju istana dan membuka mata, menatap kakinya yang baru (1,8 sampai 2,8), berdiri (2,8 sampai 3,8) dan bergoyang belum mantap (3,6 sampai 5,6); pangeran datang lewat jalan (3,4 sampai 5,2) dan mengulurkan tangan (5 sampai 6,6); mereka berjalan bersama ke taman (6,4 sampai 8,4), ia mulai menari dan tamu-tamu bertepuk (8,6).
+- Klik cerita: putri duyung memutar cinematic klik `DANCE_CINEMATIC` (7,4 detik): ia berputar lalu ber-arabesque sementara kamera memutar penuh di sekelilingnya, lalu pangeran dan tamu bertepuk.
 - Klik: putri duyung berkaki (berputar dengan gaun mengembang, lalu arabesque); pangeran (bertepuk, lalu membungkuk); air mancur besar; petak bunga dan kupu-kupu; merpati di bangku; pemain harpa; istana (lampu jendela dan kembang api); pengunjung: penjaga, tukang kebun, anak-anak, dan tamu lain.
 - Teks: "She woke on the palace steps with two legs. The prince found her and took her inside. She could not speak, but when she danced, everyone smiled."
 - Cinematic: turun di atas istana ke tangga marmer, rendah menyusuri kakinya yang baru, pangeran yang menemukannya, memutari taman, lalu wajahnya saat menari.
