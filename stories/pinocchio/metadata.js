@@ -34,5 +34,10 @@ export const metadata = Object.freeze({
       title: 'Playtime Island',
       text: "On the way home, Wick the rabbit took Pinocchio on a party boat to Playtime Island, where there was no school, only games and sweets. They played under the bright lights until donkey ears popped out on their heads! Pinocchio laughed 'hee-haw' and said, 'I think it's time to go home.'",
     }),
+    Object.freeze({
+      id: 'shore',
+      title: 'Big Blue Under the Moon',
+      text: "Late that night, Chirp brought big news: 'Your father sailed out to find you, and a giant whale swallowed his boat!' Far out in the moonlit sea, Pinocchio saw the huge whale. Without thinking twice, he jumped in and swam as fast as he could.",
+    }),
   ]),
 });
