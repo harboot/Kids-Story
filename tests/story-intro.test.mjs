@@ -20,7 +20,7 @@ import { FAREWELL_CINEMATIC, FARM_INTRO, FARM_LAYOUT } from '../stories/three-li
 import { REBUILD_CINEMATIC, STRAW_INTRO, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
 import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_INTRO, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
 import { BRICKS_INTRO, BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
-import { HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
+import { BLOW_CINEMATIC, HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
 import { PUFF_INTRO } from '../stories/three-little-pigs/puff-scene.js';
 import { STRONG_INTRO } from '../stories/three-little-pigs/strong-scene.js';
 import { CHIMNEY_INTRO } from '../stories/three-little-pigs/chimney-scene.js';
@@ -104,6 +104,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const rebuild = { ...straw, plan: REBUILD_CINEMATIC }; // scene 2's story tap on the straw house
   const oneMoreRow = { ...bricks, plan: ROW_CINEMATIC }; // scene 4's story tap on Penny
   const huff = { ...straw, plan: HUFF_INTRO }; // the same meadow as scene 2
+  const bigBlow = { ...straw, plan: BLOW_CINEMATIC }; // scene 5's story tap on Wolfie
   const puff = { ...sticks, plan: PUFF_INTRO }; // the same woods as scene 3
   const strong = { ...bricks, plan: STRONG_INTRO }; // the same hill as scene 4
   const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
@@ -124,7 +125,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
