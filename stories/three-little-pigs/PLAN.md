@@ -42,7 +42,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 
 ### Rencana per scene
 
-**scene1: Off Into the World** (11 dtk)
+**scene1: Off Into the World** (SELESAI, 12 dtk: Ibu Babi tetap di tempat)
 - Beat: Ibu Babi menyuruh anak-anaknya membangun rumah sendiri, dan mereka berangkat.
 - Pembukaan:
   - 0 sampai 2,5: pagi di peternakan, ayam berbaris, burung di atap.
