@@ -70,7 +70,7 @@ test('strong: three huffs leave the brick house standing and Wolfie out of breat
   const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) scene.update(1 / 60); };
   const headY = id => { let head; target(id).object.traverse(n => { if (n.name === 'Pig head') head = n; }); return head.getWorldPosition(new THREE.Vector3()).y; };
   const sill = 1.11; // the windows' sills (7 courses up, createBrickHouse)
-  run(1);
+  run(15); // past the opening (it plays the three huffs itself)
   for (const id of ['pip', 'pod', 'penny']) assert.ok(headY(id) > sill + .3, `${id} peeks out of a window`);
   const house = target('brick-house').object, before = house.position.clone();
   target('wolfie').onTap();

@@ -2,6 +2,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { smooth } from '../../core/math.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { createPig, createWolf } from './characters.js';
 import { createDucks, createHuffBlast, createRabbits, createStrawBits, createWindStreaks } from './meadow.js';
@@ -36,18 +38,49 @@ const S = STRONG_LAYOUT;
 const door = [L.house.x, L.house.z + D];
 const windLength = Math.hypot(door[0] - S.wolfie.x, door[1] - S.wolfie.z), WIND = [(door[0] - S.wolfie.x) / windLength, (door[1] - S.wolfie.z) / windLength];
 
+const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const WOLF_YAW = Math.atan2(WIND[0], WIND[1]); // facing the door, blowing
+
+// The opening's story actions, in step with the camera (seconds): the three pigs are
+// already inside, peeking from the windows (no running in; user decision). Wolfie
+// comes up the hill to the door and knocks (the pigs duck), steps back to his spot
+// and huffs and puffs three times; the house does not move, and he ends up bent over,
+// out of breath, while the pigs peek out again and giggle.
+export const STRONG_STEPS = Object.freeze({ walk: [2.2, 4.4], knock: [4.5, 5.7], back: [5.9, 7], blow: 7.2, settle: 14 });
+export const DOOR = Object.freeze({ x: L.house.x, z: L.house.z + D + .9 }); // on the path, before the door step
+const ROAD = { x: 5.6, z: 6.2 };
+const TO_DOOR = createPathMover([[ROAD.x, 0, ROAD.z], [2.6, 0, 2.4], [DOOR.x, 0, DOOR.z]]);
+const BACK = createPathMover([[DOOR.x, 0, DOOR.z], [S.wolfie.x, 0, S.wolfie.z]]);
+
+// The story tap on the brick house (every other tap): "it does not move". Wolfie huffs
+// three times, the camera on his cheeks, on the house that stands, on the pigs at the
+// windows, then on Wolfie out of breath.
+export const STAND = Object.freeze({ blow: .3, end: 7.8 });
+export const STAND_CINEMATIC = Object.freeze({
+  duration: 8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1, look: [S.wolfie.x, 2, S.wolfie.z], angle: -.6, distance: 3.4, height: .6 },
+    { t: 3, look: [L.house.x + .5, 2.4, L.house.z + D], angle: .4, distance: 7.5, height: 1.6 },
+    { t: 5, look: [L.house.x, 1.6, L.house.z + D], angle: -.2, distance: 5, height: .8 },
+    { t: 6.6, look: [S.wolfie.x - .3, 1.5, S.wolfie.z - .6], angle: 1.1, distance: 4.2, height: .8 },
+  ]),
+});
+
 /**
- * The 10-second cinematic follows the story text: across the windy hill to the
- * finished brick house, along the windows where the three pigs peek out, close on
- * Wolfie's puffed-up cheeks, then wide on the house that will not budge.
+ * The 14-second opening cinematic follows the story text: across the windy hill to
+ * the finished brick house, along the windows where the three pigs peek out, to
+ * Wolfie knocking at the door, close on his puffed-up cheeks, wide on the house that
+ * will not budge, then on Wolfie all out of breath.
  */
 export const STRONG_INTRO = Object.freeze({
-  duration: 10,
+  duration: 14,
   keys: Object.freeze([
     { t: 0, look: [0, 4, -5], angle: -.3, distance: 12, height: 10 },
-    { t: 2.6, look: [L.house.x, 1.6, L.house.z + D], angle: .35, distance: 6, height: 1.4 },
-    { t: 5.2, look: [S.wolfie.x, 2, S.wolfie.z], angle: -.6, distance: 3.2, height: .6 },
-    { t: 7.8, look: [L.house.x + 1, 2.6, L.house.z], angle: .5, distance: 10, height: 3.4 },
+    { t: 2.4, look: [L.house.x, 1.6, L.house.z + D], angle: .2, distance: 5.5, height: .8 },
+    { t: 4.8, look: [DOOR.x, 1.6, DOOR.z - .4], angle: .8, distance: 3.8, height: .8 },
+    { t: 7.6, look: [S.wolfie.x, 2, S.wolfie.z], angle: -.6, distance: 3.2, height: .6 },
+    { t: 10.2, look: [L.house.x + 1, 2.6, L.house.z], angle: .5, distance: 10, height: 3.4 },
+    { t: 12.6, look: [S.wolfie.x - .3, 1.5, S.wolfie.z - .6], angle: 1.1, distance: 4.2, height: .8 },
   ]),
 });
 
@@ -98,13 +131,70 @@ export function createStrongScene({ THREE, scene, audio, reducedMotion = () => f
   const things = [wolfie, ...pigs, house, pile, sheep, rabbits, ducks];
   let blowWait = 0, blastWait = 0;
 
+  // The opening: what the story text says happens, played as the camera flies in.
+  const T = STRONG_STEPS;
+  let story = 0, heading = TO_DOOR.progress(0).yaw; // Wolfie's heading eases round to where he is going or looking
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < T.settle) story = T.settle; // straight to play
+      const before = story;
+      story += dt;
+      const passed = when => before < when && story >= when;
+      if (before > T.settle + .1) return;
+      let spot, yaw, walk;
+      if (story < T.back[0]) { // up the hill to the door, and a knock
+        const { position, yaw: ahead } = TO_DOOR.progress(smooth((story - T.walk[0]) / (T.walk[1] - T.walk[0])));
+        spot = position; yaw = story < T.walk[1] ? ahead : Math.PI; // facing the door
+        walk = hold(story, T.walk[0], T.walk[1] - .2, .35);
+      } else { // back to his spot, turned to blow
+        const { position, yaw: ahead } = BACK.progress(smooth((story - T.back[0]) / (T.back[1] - T.back[0])));
+        spot = position; yaw = story < T.back[1] - .3 ? ahead : WOLF_YAW;
+        walk = hold(story, T.back[0], T.back[1] - .2, .3);
+      }
+      const turn = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading)) * (1 - Math.exp(-dt * 7));
+      heading += Math.max(-dt * 3.5, Math.min(dt * 3.5, turn)); // eased, and never faster than a calm turn
+      Object.assign(wolfie.travel, { x: spot[0], z: spot[2], yaw: heading, walk, knock: hold(story, T.knock[0], T.knock[1], .3), weight: 1 - smooth((story - T.back[1]) / .5) });
+      if (passed(T.knock[0] + .3)) sound('knock'); // tok tok tok
+      if (passed(T.blow) && !wolfie.busy) wolfie.blow(); // three huffs and puffs, then out of breath
+      if (passed(T.settle)) Object.assign(wolfie.travel, { weight: 0, walk: 0, knock: 0 });
+    },
+    reset() { story = 0; heading = TO_DOOR.progress(0).yaw; Object.assign(wolfie.travel, { weight: 0, walk: 0, knock: 0 }); },
+  };
+
+  // The story tap on the house (every other tap, once play starts): STAND_CINEMATIC.
+  let moment = -1, houseTaps = 0;
+  const standing = {
+    update(dt) {
+      if (moment < 0) return;
+      const before = moment;
+      moment += dt;
+      if (before < STAND.blow && moment >= STAND.blow && !wolfie.busy) wolfie.blow();
+      if (moment > STAND.end) moment = -1;
+    },
+    reset() { moment = -1; houseTaps = 0; },
+  };
+  const ready = () => story > T.settle && moment < 0 && !wolfie.busy;
+  const storyTap = () => ready() && houseTaps % 2 === 0;
+  const houseTarget = {
+    ...house,
+    cinematic: () => (storyTap() ? STAND_CINEMATIC : null),
+    onTap() {
+      const tell = storyTap();
+      if (ready()) houseTaps++;
+      if (tell) { moment = 0; return; }
+      house.onTap(); // its usual little shiver
+    },
+  };
+
   return template.complete({
-    tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: things.map(thing => (thing === house ? houseTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
+      opening.update(dt);
+      standing.update(dt);
       for (const thing of things) thing.update(dt);
-      // The pigs duck while the wind roars, and peek out again (giggling) once Wolfie is puffed out.
-      for (const pig of pigs) pig.duck(gust > .2);
+      // The pigs duck at a knock or while the wind roars, and peek out again (giggling) once Wolfie is puffed out.
+      for (const pig of pigs) pig.duck(gust > .2 || wolfie.travel.knock > .2);
       if (wolfie.tired > .3 && !tiredSaid) { tiredSaid = true; sound('pant'); sound('giggle'); }
       else if (wolfie.tired === 0) tiredSaid = false;
       gust = Math.max(0, gust - dt * .7);
@@ -129,6 +219,6 @@ export function createStrongScene({ THREE, scene, audio, reducedMotion = () => f
       clouds.update(dt);
       sparkles.update(dt);
     },
-    reset() { gust = 0; tiredSaid = false; blast.clear(); for (const bits of [leaves, dust]) bits.clear(); sparkles.clear(); for (const thing of things) thing.reset(); },
+    reset() { gust = 0; tiredSaid = false; blast.clear(); for (const bits of [leaves, dust]) bits.clear(); sparkles.clear(); for (const thing of things) thing.reset(); opening.reset(); standing.reset(); },
   });
 }
