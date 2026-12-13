@@ -85,7 +85,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: putri duyung = penyelamatan 8 dtk. Pangeran tergelincir lagi dari papan, ia menangkap dan membawanya satu lintasan, lalu kamera mengikuti dari samping.
 - Kode: pangeran di kapal yang bisa "jatuh" (dari `createShip` ke `createFloatingPrince`, satu rig dipindah parent), mode bawa (carry) berenang di jalur. Tes: pangeran tidak pernah di bawah permukaan > 0,3; transisi tanpa lompatan sendi.
 
-**scene5: Saved on the Shore**
+**scene5: Saved on the Shore** (SELESAI: ia tidak merapikan rambut pangeran; ia tetap di air)
 - Beat: membaringkan pangeran, gadis datang, putri duyung bersembunyi.
 - Pembukaan (10 dtk):
   - 0 sampai 2,5: fajar, ia mendorong pangeran ke pasir.

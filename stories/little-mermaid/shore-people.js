@@ -23,7 +23,6 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
   // The sand rises inland under his head: tilt him along the slope so his head
   // rests on the sand instead of sinking into it.
   root.rotation.order = 'YXZ';
-  root.rotation.x = Math.atan2(beachHeight(x - 1.6, z) - beachHeight(x, z), 1.6);
   const holder = addGroup(THREE, root, 'Prince lying');
   holder.rotation.x = -Math.PI / 2;
   holder.add(prince.root);
@@ -39,11 +38,22 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
       hand = variation ? e * calm : 0;
     },
     rest() { lift = 0; look = 0; hand = 0; } });
+  // Story travel (scene 5's opening): `weight` blends his feet from their spot (0)
+  // to `x` (1), out in the shallows where the Little Mermaid pushes him ashore;
+  // in the water he floats at the surface.
+  const travel = { weight: 0, x };
+  const slope = px => Math.atan2(beachHeight(px - 1.6, z) - beachHeight(px, z), 1.6);
   return {
-    id: 'prince', root, object: root, hit,
+    id: 'prince', root, object: root, hit, travel,
+    get busy() { return reaction.active; },
     onTap() { sound(reaction.trigger() ? 'princeHand' : 'princeWake'); },
     update(dt) {
       reaction.update(dt);
+      if (travel.weight > 0) {
+        const px = x + (travel.x - x) * travel.weight, sand = beachHeight(px, z) + .14, afloat = smooth((.1 - sand) / .2);
+        root.position.set(px, Math.max(sand, .06), z);
+        root.rotation.x = slope(px) * (1 - afloat);
+      } else { root.position.set(x, beachHeight(x, z) + .14, z); root.rotation.x = slope(x); }
       breath += dt * 1.4; // a phase clock: slow, even breathing
       prince.reset();
       const b = Math.sin(breath) * (reducedMotion() ? .4 : 1);
@@ -59,7 +69,7 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
       turn('leftHip', .05); turn('rightHip', -.12);
       turn('rightKnee', .25);
     },
-    reset() { reaction.reset(); breath = 0; },
+    reset() { reaction.reset(); breath = 0; travel.weight = 0; },
   };
 }
 
@@ -114,22 +124,36 @@ export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () 
       }
     },
     rest() { kneel = 0; step = 0; waveArm = 0; } });
+  // Story travel (scene 5's opening): `weight` blends her from her spot (0) to
+  // `x`/`z`/`yaw` (1); `walk` swings her legs and arms as she runs.
+  const travel = { weight: 0, x, z, yaw, walk: 0 };
   return {
-    id: 'girl', root, object: root, hit, character,
+    id: 'girl', root, object: root, hit, character, travel,
+    get busy() { return reaction.active; },
     onTap() { sound(reaction.trigger() ? 'girlWave' : 'girl'); },
     update(dt) {
       reaction.update(dt);
       sway += dt * .9; wave += dt * 6;
       const calm = reducedMotion() ? .4 : 1;
       // The step: a short hurry toward the prince along `toward`.
-      const sx = x + Math.sin(toward) * .45 * step, sz = z + Math.cos(toward) * .45 * step;
+      const w = travel.weight;
+      const sx = x + Math.sin(toward) * .45 * step + (travel.x - x) * w, sz = z + Math.cos(toward) * .45 * step + (travel.z - z) * w;
       root.position.set(sx, beachHeight(sx, sz) - kneelDrop * kneel, sz);
+      root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * w;
       character.reset();
       turn('spine', .12 + Math.sin(sway) * .03 * calm); // looking down at him
       turn('head', .28 + Math.sin(sway * .7) * .05 * calm, Math.sin(sway * .5) * .12 * calm, 0);
       turn('leftShoulder', -.15, 0, .12); turn('rightShoulder', -.15, 0, -.12);
       turn('leftElbow', -.5); turn('rightElbow', -.5);
       if (step) { const s = Math.sin(wave) * .3 * step * (1 - kneel); turn('leftHip', -s); turn('rightHip', s); } // steps fade into the kneel
+      const run = travel.walk * w;
+      if (run) { // running: legs and arms swing, a little lean forward
+        const r = Math.sin(wave * 1.3) * run;
+        turn('spine', -.1 * run); turn('head', -.25 * run);
+        turn('leftHip', -.6 * r); turn('rightHip', .6 * r);
+        turn('leftKnee', .5 * Math.max(0, r) + .2 * run); turn('rightKnee', .5 * Math.max(0, -r) + .2 * run);
+        turn('leftShoulder', .5 * r); turn('rightShoulder', -.5 * r);
+      }
       if (kneel) kneelPose(kneel);
       if (waveArm) {
         turn('head', -.35 * waveArm);
@@ -137,6 +161,6 @@ export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () 
         turn('rightElbow', -.4 * waveArm - .25 * waveArm * (1 + Math.sin(wave)) * .5);
       }
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); travel.weight = travel.walk = 0; },
   };
 }

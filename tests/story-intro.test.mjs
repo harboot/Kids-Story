@@ -8,7 +8,7 @@ import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
 import { TREASURE_INTRO, TREASURE_LAYOUT, MUSIC_CINEMATIC } from '../stories/little-mermaid/treasure-scene.js';
 import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT, PRINCE_CINEMATIC } from '../stories/little-mermaid/birthday-scene.js';
 import { RESCUE_CINEMATIC, SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
-import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
+import { BEACH_INTRO, BEACH_LAYOUT, SHORE_CINEMATIC } from '../stories/little-mermaid/beach-scene.js';
 import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
 import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
@@ -80,6 +80,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
   const rescueMoment = { plan: RESCUE_CINEMATIC, ground: () => 1, reach: 30 };
   const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
+  const shoreMoment = { ...beach, plan: SHORE_CINEMATIC };
   const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
   const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
   const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
@@ -114,7 +115,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, garden, party, air, farm, straw, sticks, bricks, huff, puff, strong, chimney, dinner, workshop, alive, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
@@ -224,22 +225,23 @@ test('cinematic data is validated', () => {
   assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
 });
 
-test('scene 5 follows the story: over the morning sea, the prince on the sand, the kind girl, then the Little Mermaid behind the rock', () => {
+test('scene 5 follows the story: over the morning sea, the prince brought ashore, the chapel, the kind girl, then the Little Mermaid behind the rock', () => {
   const L = BEACH_LAYOUT;
   const intro = createStoryIntro(BEACH_INTRO);
-  assert.equal(intro.duration, 10);
+  assert.equal(intro.duration, 12);
   intro.play();
   assert.ok(intro.apply(pose).position[1] > 10, 'starts high over the sea');
   const order = [];
   const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 10 * 60; frame++) {
-    const { target } = intro.apply(pose);
-    if (!order.includes('prince') && near(target, L.prince.x - .8, L.prince.z, .6)) order.push('prince');
-    if (order.includes('prince') && !order.includes('girl') && near(target, L.girl.x, L.girl.z, .6)) order.push('girl');
-    if (order.includes('girl') && !order.includes('mermaid') && near(target, L.hero.x - .5, L.hero.z, .6)) order.push('mermaid');
+  for (let frame = 0; frame <= 12 * 60; frame++) {
+    const { target, position } = intro.apply(pose);
+    if (!order.includes('shallows') && near(target, 3.4, L.prince.z, .6) && position[1] < 3) order.push('shallows');
+    if (order.includes('shallows') && !order.includes('chapel') && target[0] < -6) order.push('chapel');
+    if (order.includes('chapel') && !order.includes('girl') && near(target, -4.5, 3.4, .6)) order.push('girl');
+    if (order.includes('girl') && !order.includes('mermaid') && frame > 9.6 * 60 && Math.hypot(position[0] - L.hero.x, position[2] - L.hero.z) < 2.5) order.push('mermaid');
     intro.update(1 / 60);
   }
-  assert.deepEqual(order, ['prince', 'girl', 'mermaid']);
+  assert.deepEqual(order, ['shallows', 'chapel', 'girl', 'mermaid']);
   assert.deepEqual(intro.apply(pose), pose);
 });
 

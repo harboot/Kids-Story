@@ -52,7 +52,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene5: Saved on the Shore** (`beach`): pagi hari, pangeran di pantai ditemukan gadis baik hati.
 
 - Lokasi: pantai pagi: batu besar, pohon palem dan pohon lain, kapel dengan lonceng dan desa di kejauhan, kapal karam setengah tenggelam.
-- Klik: pangeran berbaring (mengangkat kepala lalu tangan); gadis baik hati (bergegas berlutut menolong, lalu melambai minta bantuan); dua kepiting; burung pelikan di batu; lonceng kapel; pohon jeruk; kerang; putri duyung di balik batu (mengintip, lalu menyelam).
+- Saat scene dibuka (bersama cinematic 12 detik, `BEACH_STEPS`): putri duyung mendorong pangeran dari air dangkal ke pasir (0,4 sampai 3,4), lonceng kapel berbunyi (4), ia berenang memutari batu dan bersembunyi (4,6 sampai 6,4), gadis baik hati berlari dari arah kapel (5,8 sampai 8,4) lalu berlutut di samping pangeran (8,5), pangeran membuka mata dan menoleh padanya (9,3), dan putri duyung mengintip dari balik batu (9,8).
+- Klik cerita: putri duyung memutar cinematic klik `SHORE_CINEMATIC` (7,4 detik): ia naik di samping batu, kamera dari balik bahunya melihat gadis berlutut dan pangeran menoleh padanya, lalu close-up wajahnya, ia menyelam dan kembali ke tempatnya.
+- Klik: pangeran berbaring (mengangkat kepala lalu tangan); gadis baik hati (bergegas berlutut menolong, lalu melambai minta bantuan); dua kepiting; burung pelikan di batu; lonceng kapel; pohon jeruk; kerang; putri duyung di balik batu (klik cerita).
 - Teks: "In the morning, she laid the prince on a sandy beach. A kind girl found him and helped him wake up. The Little Mermaid watched from behind a rock, but the prince never saw her."
 - Cinematic: tinggi di atas laut pagi, turun ke pantai dan batu besar, pangeran di pasir, gadis yang menemukannya, lalu putri duyung yang mengintip.
 
