@@ -34,6 +34,10 @@ objects to see them react.
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
   starts at once without camera movement.
+- A tap on anything else drawn in the scene (a tree, a house, the ground; not the
+  far sky) moves the camera the same way toward the tapped point, only without a
+  reaction (`createScenePointPicker` in `core/tap-interactions.js`; user,
+  2026-12-13). Not during the opening, a tap cinematic or with reduced motion.
 - A tap target may also give `cinematic()`: it returns a camera moment (a cinematic
   plan with `fromPose: true`, see `core/story-intro.js`) or null. The moment starts
   from the current camera and ends back there, and the reaction starts at once

@@ -96,7 +96,7 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 - `core/story-scene.js` is the scene template (`createStoryScene(...).complete({ tapTargets, update, reset, unload, music })`).
 - `core/story-picker.js` renders Choose Story; `core/story-framing.js` adapts the camera to portrait.
 - `core/story-intro.js` plays each scene's opening cinematic from camera keys in the scene (replay button on the story card).
-- `core/tap-focus.js` moves the camera 30% toward a tapped object while it reacts, then back.
+- `core/tap-focus.js` moves the camera 30% toward a tapped object while it reacts, then back; a tap on anything else in the scene moves it toward that point too.
 - `core/scene-orbit.js` turns the camera around the scene when the child drags.
 - `core/tap-reactions.js` runs short, repeatable tap reactions.
 - `core/scene-loader.js` builds one scene at a time and disposes it on leave.
