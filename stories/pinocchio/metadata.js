@@ -2,7 +2,7 @@ export const metadata = Object.freeze({
   id: 'pinocchio',
   title: 'Pinocchio',
   canvasLabel: '3D woodcarver workshop story scene',
-  // Scenes are added one by one as they are built (the full plan has nine).
+  // The nine scenes of the story.
   scenes: Object.freeze([
     Object.freeze({
       id: 'workshop',
@@ -43,6 +43,11 @@ export const metadata = Object.freeze({
       id: 'belly',
       title: 'Inside the Whale',
       text: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!",
+    }),
+    Object.freeze({
+      id: 'home',
+      title: 'A Real Boy',
+      text: "In the morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart.",
     }),
   ]),
 });

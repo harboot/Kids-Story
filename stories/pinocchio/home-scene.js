@@ -1,0 +1,284 @@
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryScene, createHitBox } from '../../core/story-scene.js';
+import { addGroup } from '../../core/geometry.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { metadata } from './metadata.js';
+import { createStorySound, music } from './audio.js';
+import { createBruno, createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
+import { createVillager } from './folk.js';
+import { createWick } from './playtime.js';
+import { MORNING, WORKSHOP_LAYOUT, WORKSHOP_VIEW, buildWorkshopSet } from './workshop-scene.js';
+
+const SCENE = metadata.scenes.find(scene => scene.id === 'home');
+const TAU = Math.PI * 2;
+const R = WORKSHOP_LAYOUT.room;
+const WINDOW = { x: R.x, y: 2.05, z: R.z - R.depth / 2 };
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
+const CONFETTI = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
+
+// Where things stand (world space): scene 1's workshop on a bright morning, the
+// friends arriving outside, by the door (front right).
+export const HOME_LAYOUT = Object.freeze({
+  pinocchio: { x: .2, z: -.7, yaw: .2 },
+  geppetto: { x: 1.75, z: -1.35, yaw: -.95 },
+  stella: { x: -1.4, z: -1.25, yaw: .55, float: .55, wings: 3.1 },
+  chirp: { x: .25, y: .99, z: -2.05, yaw: .3 }, // on the workbench, among the flowers
+  soup: { x: -2.75, z: -3.05 }, // the pot in the fireplace
+  friends: {
+    wick: { x: 2.8, z: 2.4, yaw: -.5 },
+    bruno: { x: 4.9, z: .3, yaw: -1.3 },
+    girl: { x: 4.5, z: -1.5, yaw: -1.4 },
+    hen: { x: 5.6, z: 1.7, yaw: -1.6 },
+  },
+});
+const H = HOME_LAYOUT;
+
+/**
+ * The 10-second cinematic follows the story text: the morning sun shines in through
+ * the round window, along the workshop to Pinocchio giving Geppetto his new coat,
+ * Stella appears and waves, then back and round to the friends at the door. (The
+ * change into a real boy waits for the child's tap.)
+ */
+export const HOME_INTRO = Object.freeze({
+  duration: 10,
+  keys: Object.freeze([
+    { t: 0, look: [WINDOW.x, WINDOW.y + .3, WINDOW.z], angle: .15, distance: 7, height: .9 },
+    { t: 2.6, look: [1, 1.3, -1], angle: -.35, distance: 3.8, height: .5 },
+    { t: 5, look: [H.stella.x, 1.6, H.stella.z], angle: .3, distance: 4, height: .5 },
+    { t: 7.4, look: [2.8, 1.4, 1.2], angle: .75, distance: 7.5, height: 1.8 },
+  ]),
+});
+// The opening, in step with the cinematic.
+export const HOME_STEPS = Object.freeze({ coat: 2.8, stella: 4.6, wave: 5.4, friends: 7.6 });
+// Pinocchio's change into a real boy (his first tap): seconds into it.
+export const CHANGE = Object.freeze({ glow: 1.6, become: 1.2, cheeks: [1.5, 2.6], spin: [2.6, 4.1], end: 4.6 });
+
+// Scene 9: in the morning Pinocchio gives Geppetto a warm new coat, Stella comes, and
+// (tap him!) Pinocchio becomes a real boy; the friends come to celebrate.
+export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: HOME_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const { mesh, matte } = kit;
+  setupSceneLighting(THREE, scene, {
+    sky: MORNING.sky, fog: [30, 95], fogColor: MORNING.fog,
+    hemisphere: [0xfff8ec, 0x8a8a6a, 2],
+    sun: { color: 0xfff0d0, intensity: 2.2, position: [-5, 9, -12] }, // the morning sun behind the round window
+  });
+  const sound = createStorySound(audio);
+  const sparkles = createSparkles(THREE, scene, { count: 140 });
+  const at = new THREE.Vector3();
+  const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
+  const set = buildWorkshopSet(ctx, { palette: MORNING });
+  const notes = createMusicNotes(THREE, scene, { count: 12, color: 0xd85a7a });
+  const stardust = createStardust(THREE, scene, { x: 0, y: 1.6, z: -1.3, radius: 2.6 });
+
+  // The new coat on the peg: a warm blue coat with gold buttons (bought with Bruno's coins).
+  set.coat.object.traverse(node => {
+    if (!node.isMesh) return;
+    const hex = node.material.color.getHex();
+    if (hex === 0x7a5a3a || hex === 0x6a4a30) { node.material = node.material.clone(); node.material.color.setHex(0x3a6ab8); }
+    if (hex === 0x5a3a24) { node.material = node.material.clone(); node.material.color.setHex(0x2a4a8a); }
+  });
+  // Flowers in a jar on the workbench (a thank-you), decoration.
+  const jar = addGroup(THREE, scene, 'Flowers', -1.1, .99, -2.15);
+  mesh(new THREE.CylinderGeometry(.08, .07, .2, 8), new THREE.MeshLambertMaterial({ color: 0xbfe6f0, transparent: true, opacity: .7 }), 0, .1, 0, 1, 1, 1, jar);
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; mesh(new THREE.CylinderGeometry(.008, .008, .3, 3), matte(0x4f8a3a), Math.sin(a) * .03, .3, Math.cos(a) * .03, 1, 1, 1, jar); mesh(kit.round, matte(CONFETTI[k]), Math.sin(a) * .07, .46, Math.cos(a) * .07, .05, .04, .05, jar); }
+
+  // The soup pot in the fireplace: tap it and the steam rises in little hearts.
+  const pot = addGroup(THREE, scene, 'Soup pot', H.soup.x, 0, H.soup.z);
+  mesh(new THREE.CylinderGeometry(.28, .22, .32, 12), matte(0x3a3a3a), 0, .36, 0, 1, 1, 1, pot);
+  mesh(new THREE.CylinderGeometry(.26, .26, .02, 12), matte(0xe8a040), 0, .5, 0, 1, 1, 1, pot);
+  mesh(new THREE.TorusGeometry(.3, .02, 4, 14).rotateX(Math.PI / 2), matte(0x2a2a2a), 0, .52, 0, 1, 1, 1, pot);
+  const heartMaterial = new THREE.MeshBasicMaterial({ color: 0xffe8f0, transparent: true, opacity: .8, depthWrite: false });
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo(0, -.08); heartShape.bezierCurveTo(-.16, .02, -.08, .14, 0, .06); heartShape.bezierCurveTo(.08, .14, .16, .02, 0, -.08);
+  const heartGeometry = new THREE.ShapeGeometry(heartShape);
+  const hearts = Array.from({ length: 6 }, (_, k) => { const heart = new THREE.Mesh(heartGeometry, heartMaterial); heart.name = 'Steam heart'; heart.raycast = () => {}; heart.visible = false; pot.add(heart); return { heart, age: -1, k }; });
+  const potHit = createHitBox(THREE, pot, { radius: .72, y: .5, name: 'soup hit area' });
+  let steamWait = 0, burst = 0;
+  const soup = {
+    id: 'soup', object: pot, hit: potHit,
+    onTap() { burst = 6; sound('heart'); },
+    update(dt) {
+      steamWait -= dt;
+      if (steamWait <= 0) {
+        const free = hearts.find(h => h.age < 0);
+        if (free) { free.age = 0; burst = Math.max(0, burst - 1); }
+        steamWait = burst > 0 ? .25 : 1.6; // a calm heart now and then, a puff of them on a tap
+      }
+      for (const h of hearts) {
+        if (h.age < 0) continue;
+        h.age += dt;
+        const u = h.age / 2.2;
+        h.heart.visible = u < 1;
+        h.heart.position.set(Math.sin(h.age * 2 + h.k) * .12, .6 + u * 1.4, 0);
+        h.heart.scale.setScalar(.6 + u * 1.2);
+        if (u >= 1) h.age = -1;
+      }
+    },
+    reset() { burst = 0; steamWait = 0; for (const h of hearts) { h.age = -1; h.heart.visible = false; } },
+  };
+
+  // The family: Pinocchio, Geppetto, Stella, and Chirp (now with a gold star badge).
+  const pinocchio = createPinocchio({ ...ctx, notes }, { ...H.pinocchio, alive: true });
+  const pTurn = createRigRotator(pinocchio.character);
+  const geppetto = createGeppetto({ ...ctx, notes }, { ...H.geppetto, carve: false });
+  const gTurn = createRigRotator(geppetto.character);
+  let chisel = null;
+  geppetto.root.traverse(node => { if (node.name === 'Chisel') chisel = node; });
+  const stella = createStella({ ...ctx, onSparkle: point => sparkles.emit(point, { amount: 3, spread: .1, speed: .4, size: .07, life: 1.2, tint: 0xfff2a8 }) }, H.stella);
+  const chirp = createChirp({ ...ctx, notes }, H.chirp);
+  const badge = new THREE.Mesh(starGeometry(THREE, .07, .03, .02), new THREE.MeshLambertMaterial({ color: 0xf2c23a, emissive: 0xa07010, flatShading: true }));
+  badge.name = 'Star badge';
+  badge.position.set(0, .3, .14);
+  chirp.root.add(badge);
+  const chirpTarget = { ...chirp, onTap() { chirp.onTap(); sound('cling'); sparkles.emit(badge.getWorldPosition(at), { amount: 8, spread: .1, speed: .5, size: .06, life: 1.1, tint: 0xffd166 }); } };
+  // Stella's tap: she twirls and her stardust makes a little rainbow arc in the room.
+  const rainbow = addGroup(THREE, scene, 'Stardust rainbow', -.2, .3, -1.6);
+  const bands = [0xff6b6b, 0xffb84a, 0xffe66a, 0x7ee08a, 0x6ab8ff, 0xb69cff].map((color, k) => {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(2 - k * .1, .05, 4, 28, Math.PI), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false }));
+    band.name = 'Rainbow band';
+    band.raycast = () => {};
+    rainbow.add(band);
+    return band;
+  });
+  let arc = -1;
+  const stellaTarget = { ...stella, onTap() { stella.onTap(); stardust.burst(); arc = 0; sound('fairy'); } };
+  const rainbowLife = {
+    update(dt) {
+      if (arc >= 0) { arc += dt; if (arc > 3) arc = -1; }
+      const k = arc >= 0 ? hold(arc / 3, .05, .8) : 0;
+      rainbow.visible = k > .01;
+      bands.forEach(band => { band.material.opacity = k * .6; });
+      rainbow.scale.setScalar(.6 + k * .4);
+    },
+    reset() { arc = -1; },
+  };
+
+  // The friends at the door: Wick, Bruno, and village folk, clapping.
+  const F = H.friends;
+  const wick = createWick(ctx, F.wick);
+  const bruno = createBruno({ ...ctx, onSneeze: point => sparkles.emit(point, { amount: 8, spread: .3, speed: .8, size: .07, life: 1, tint: 0xffffff }) }, F.bruno);
+  bruno.root.scale.setScalar(.82); // he stoops at the little door
+  const girl = createVillager(ctx, 'girl', { ...F.girl, audience: true });
+  const hen = createVillager(ctx, 'hen', { ...F.hen, audience: true });
+  const friends = [wick, bruno, girl, hen];
+  const confetti = point => { for (let k = 0; k < 4; k++) sparkles.emit(point, { amount: 8, spread: .6, speed: 1.4, size: .07, life: 1.8, tint: CONFETTI[(k * 2 + Math.floor(point.x * 3)) % CONFETTI.length] }); };
+  const friendTargets = friends.map(friend => ({ ...friend, onTap() { friend.onTap(); confetti(friend.root.localToWorld(at.set(0, 2, 0))); sound('tada'); } }));
+  const cheer = () => { for (const friend of [girl, hen]) friend.onTap(); confetti(at.set(3.6, 2.4, 1)); confetti(at.set(4.8, 2.4, -.6)); sound('hooray'); };
+
+  // Tap Pinocchio (first time): Stella's stardust wraps him in a pillar of light, and
+  // out steps a real boy (same rig and clothes): he feels his soft cheeks, spins round
+  // and jumps; the friends cheer. After that: jumps, laughs and dances.
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 3.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  pillar.name = 'Stardust pillar';
+  pillar.raycast = () => {};
+  pillar.position.set(H.pinocchio.x, 1.6, H.pinocchio.z);
+  scene.add(pillar);
+  let change = -1, boy = false, swirl = 0, hugClock = -1, spin = 0;
+  const w = { cheeks: 0, hug: 0, lift: 0, dance: 0 }, want = { ...w };
+  const pinocchioTarget = {
+    ...pinocchio,
+    onTap() {
+      if (change >= 0) { sound('fairy'); return; } // mid-change: more sparkles
+      if (!boy) { change = 0; sound('transform'); stella.onTap(); stardust.burst(); return; }
+      pinocchio.onTap(); sound('giggle'); confetti(pinocchio.head.getWorldPosition(at));
+    },
+  };
+  // Tap Geppetto: in his new coat he lifts Pinocchio up high and dances with him.
+  const P0 = new THREE.Vector3(H.pinocchio.x, 0, H.pinocchio.z);
+  const G = H.geppetto, front = new THREE.Vector3(G.x + Math.sin(G.yaw) * .62, 0, G.z + Math.cos(G.yaw) * .62);
+  const TURN = Math.atan2(Math.sin(G.yaw + Math.PI - H.pinocchio.yaw), Math.cos(G.yaw + Math.PI - H.pinocchio.yaw));
+  const geppettoTarget = { ...geppetto, onTap() { if (change >= 0) { sound('happyDance'); return; } hugClock = 0; sound('happyDance'); } }; // (mid-change: a happy hum)
+  const story9 = {
+    update(dt) {
+      const calm = reducedMotion() ? .4 : 1;
+      if (change >= 0) {
+        const before = change;
+        change += dt;
+        const glowOn = hold(change / CHANGE.glow, 0, .9, .25);
+        pillar.material.opacity = glowOn * .55;
+        pillar.scale.set(1 + Math.sin(change * 3) * .05, .3 + smooth(change / .6) * .7, 1 + Math.sin(change * 3) * .05);
+        swirl -= dt;
+        if (change < CHANGE.glow && swirl <= 0) {
+          swirl = .07;
+          const a = change * 9, y = .2 + (change / CHANGE.glow) * 2.4;
+          sparkles.emit(at.set(H.pinocchio.x + Math.sin(a) * .6, y, H.pinocchio.z + Math.cos(a) * .6), { amount: 3, spread: .1, speed: .3, size: .08, life: 1.2, tint: 0xfff2a8 });
+        }
+        if (before < CHANGE.become && change >= CHANGE.become) {
+          pinocchio.becomeBoy(); boy = true; sound('awaken');
+          sparkles.emit(pinocchio.head.getWorldPosition(at), { amount: 30, spread: .6, speed: 1.2, size: .1, life: 1.8, tint: 0xfff2a8 });
+        }
+        if (before < CHANGE.spin[1] && change >= CHANGE.spin[1]) { pinocchio.onTap(); cheer(); }
+        spin = smooth((change - CHANGE.spin[0]) / (CHANGE.spin[1] - CHANGE.spin[0])) * TAU;
+        if (change > CHANGE.end) { change = -1; spin = 0; }
+      }
+      want.cheeks = change >= 0 ? hold(change, CHANGE.cheeks[0], CHANGE.cheeks[1], .3) : 0;
+      if (hugClock >= 0) { hugClock += dt; if (hugClock > 3.4) hugClock = -1; }
+      const hugT = hugClock >= 0 ? hugClock / 3.4 : -1;
+      want.hug = hugT >= 0 ? hold(hugT, .05, .88) : 0;
+      want.lift = hugT >= 0 ? hold(hugT, .15, .8) : 0;
+      want.dance = hugT >= 0 ? hold(hugT, .3, .8) : 0;
+      for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 1.2);
+      const dance = Math.sin((hugClock >= 0 ? hugClock : 0) * 4) * w.dance * calm;
+      pinocchio.root.position.lerpVectors(P0, front, smooth(w.lift * 1.4)).setY(w.lift * .75);
+      pinocchio.root.rotation.y = H.pinocchio.yaw + TURN * smooth(w.lift * 1.4) + spin;
+      geppetto.root.rotation.y = G.yaw + dance * .25;
+    },
+    pose() {
+      const calm = reducedMotion() ? .4 : 1, wiggle = Math.sin((hugClock >= 0 ? hugClock : 0) * 9) * calm;
+      if (chisel) chisel.visible = false;
+      // Pinocchio: both hands to his soft cheeks; kicking happily when lifted.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        pTurn(`${side}Shoulder`, -1.5 * w.cheeks - 1.2 * w.lift, 0, sign * -.35 * w.cheeks); pTurn(`${side}Elbow`, -2 * w.cheeks);
+        pTurn(`${side}Hip`, sign * wiggle * .35 * w.lift); pTurn(`${side}Knee`, .4 * w.lift);
+        gTurn(`${side}Shoulder`, -1.9 * w.hug, 0, sign * -.25 * w.hug); gTurn(`${side}Elbow`, -.6 * w.hug);
+      }
+      pTurn('head', .15 * w.cheeks, 0, Math.sin(change * 4) * .1 * w.cheeks);
+      gTurn('spine', -.12 * w.lift);
+      gTurn('head', -.25 * w.lift);
+      const step = Math.sin((hugClock >= 0 ? hugClock : 0) * 4) * w.dance * calm;
+      gTurn('leftKnee', .35 * Math.max(0, step)); gTurn('rightKnee', .35 * Math.max(0, -step));
+    },
+    reset() { change = hugClock = -1; boy = false; spin = 0; pillar.material.opacity = 0; pinocchio.becomePuppet(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+  };
+
+  // The opening: the new coat twirls on its peg, Stella appears and waves, the friends clap.
+  let story = 0;
+  const stellaHome = new THREE.Vector3(H.stella.x, 0, H.stella.z);
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < HOME_STEPS.stella + .6) story = HOME_STEPS.stella + .6;
+      const before = story;
+      story += dt;
+      const passed = step => before < step && story >= step;
+      if (passed(HOME_STEPS.coat)) { set.coat.onTap(); geppetto.onTap(); }
+      if (passed(HOME_STEPS.stella)) { stardust.burst(); sound('fairy'); sparkles.emit(at.set(H.stella.x, 1.6, H.stella.z), { amount: 24, spread: .5, speed: 1, size: .09, life: 1.6, tint: 0xfff2a8 }); }
+      if (passed(HOME_STEPS.wave)) stella.onTap();
+      if (passed(HOME_STEPS.friends)) cheer();
+      const shown = smooth((story - HOME_STEPS.stella) / .6);
+      stella.root.visible = shown > .01;
+      stella.root.scale.setScalar(Math.max(.01, shown));
+      stella.root.position.copy(stellaHome);
+    },
+    reset() { story = 0; },
+  };
+
+  const targets = [geppettoTarget, pinocchioTarget, stellaTarget, chirpTarget, soup, ...friendTargets, ...set.targets];
+  const things = [opening, story9, stella, pinocchio, geppetto, chirp, soup, rainbowLife, stardust, ...friends, set];
+  return template.complete({
+    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    music,
+    update(dt) {
+      for (const thing of things) thing.update(dt);
+      story9.pose();
+      notes.update(dt);
+      sparkles.update(dt);
+    },
+    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
+  });
+}

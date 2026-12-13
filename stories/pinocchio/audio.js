@@ -86,6 +86,8 @@ export const SOUNDS = Object.freeze({
   hum: [note(43, 1.2, .035, 0, { wave: 'sine', attack: .3 }), note(47, .9, .025, .5, { wave: 'sine', attack: .3 })], // the whale's "mmm"
   tickle: [0, .1, .2, .3, .4].map((t, k) => tone(84 + (k % 2) * 3, 86, .07, .02, t, .005)),
   ahChoo: [tone(64, 70, .35, .03, 0, .05), tone(66, 74, .35, .035, .45, .05), noise(80, 44, .9, .07, 1, .7, .01), noise(60, 40, .8, .04, 1.2, .5, .1)], // "AH-AH-CHOOO!"
+  // Morning at home (scene 9).
+  transform: [...bell([72, 76, 79, 84, 88, 91], .03, { step: .18, duration: .7 }), noise(70, 96, 1.4, .015, 0, 1, .6)], // starlight rising round him
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],
