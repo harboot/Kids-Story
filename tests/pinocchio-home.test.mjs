@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { CHANGE, HOME_INTRO } from '../stories/pinocchio/home-scene.js';
+import { BACK, CHANGE, CHANGE_CINEMATIC, HOME_INTRO, HOME_LAYOUT } from '../stories/pinocchio/home-scene.js';
 
 // Scene 9, the last morning: Pinocchio becomes a real boy only when the child taps
 // him (never in the cinematic), with the same rig; the friends cheer.
@@ -40,10 +40,36 @@ test('home: the first tap on Pinocchio turns him into a real boy; the cinematic 
   let after = 0; scene.scene.traverse(n => { if (n.name === 'Pinocchio') n.traverse(() => after++); });
   assert.equal(after, joints, 'the same model, only the look changes');
   run(scene, CHANGE.end);
-  played.length = 0;
-  pinocchio.onTap({});
-  assert.equal(isBoy(scene), true, 'stays a real boy');
-  assert.ok(played.includes(SOUNDS.giggle), 'laughs');
   assert.ok(!scene.tapTargets.some(t => t.id === 'pinocchio-nose'), 'no nose tap');
   loader.unload();
+});
+
+test('home: the change plays a camera moment, Geppetto lifts him and everyone cheers; a tap turns him back to wood', () => {
+  const { loader, scene, played } = build();
+  const pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
+  run(scene, HOME_INTRO.duration + 1);
+  assert.equal(pinocchio.cinematic(), CHANGE_CINEMATIC, 'a close-up for the change');
+  assert.ok(CHANGE_CINEMATIC.fromPose && CHANGE_CINEMATIC.keys.every(key => key.t > 0 && key.t < CHANGE_CINEMATIC.duration));
+  const body = (() => { let found; scene.scene.traverse(n => { if (!found && n.name === 'Pinocchio') found = n; }); return found; })();
+  pinocchio.onTap({});
+  run(scene, CHANGE.lift + 1.4);
+  assert.ok(body.position.y > .5, `lifted up by Geppetto (${body.position.y.toFixed(2)})`);
+  played.length = 0;
+  run(scene, CHANGE.cheer - CHANGE.lift - 1.4 + .1);
+  assert.ok(played.includes(SOUNDS.hooray) && played.includes(SOUNDS.tada), 'everyone cheers');
+  run(scene, CHANGE.end);
+  assert.equal(isBoy(scene), true);
+  assert.equal(pinocchio.cinematic(), null, 'no camera moment to turn back');
+  pinocchio.onTap({});
+  run(scene, BACK.become + .1);
+  assert.equal(isBoy(scene), false, 'a wooden puppet again');
+  run(scene, BACK.end);
+  assert.equal(pinocchio.cinematic(), CHANGE_CINEMATIC, 'and ready to change again');
+  loader.unload();
+});
+
+test('home: the friends stand outside along both sides of the workshop', () => {
+  const sides = Object.values(HOME_LAYOUT.friends).map(f => Math.sign(f.x));
+  assert.ok(sides.filter(s => s < 0).length >= 4 && sides.filter(s => s > 0).length >= 4);
+  assert.ok(Object.values(HOME_LAYOUT.friends).every(f => Math.abs(f.x) > 3.9), 'outside the walls');
 });

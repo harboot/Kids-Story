@@ -81,7 +81,7 @@ export function cypressGeometry(THREE) {
  * night) and three tappable cypresses. `night` swaps colours and lights; the scene
  * sets up its own lighting. Returns the tap targets and the room.
  */
-export function buildWorkshopSet(ctx, { night = false, palette = null } = {}) {
+export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false } = {}) {
   const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const random = seededRandom(11);
@@ -124,7 +124,7 @@ export function buildWorkshopSet(ctx, { night = false, palette = null } = {}) {
   createVillage({ THREE, scene, kit }, { center: [R.x, R.z], inner: 15, outer: 25, count: 16, clear: [[-.45, .45]], night });
 
   // The workshop: a doll's house cutaway; a warm lamp glow inside.
-  const room = createWorkshopRoom({ THREE, scene, kit }, R);
+  const room = createWorkshopRoom({ THREE, scene, kit }, { ...R, openSides });
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop walls'));
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop floor'));
   batchStaticMeshes(THREE, room.root.getObjectByName('Workshop roof'));

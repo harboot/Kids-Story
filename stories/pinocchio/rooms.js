@@ -33,6 +33,7 @@ const circle = (cx, cy, r, z, steps = 20) => Array.from({ length: steps }, (_, i
 export function createWorkshopRoom({ THREE, scene, kit }, {
   x = 0, z = 0, width = 7, depth = 5, height = 3, rise = 1.5, thick = .2,
   plaster = 0xf0cd8c, trim = 0x7a4e2e, tile = 0xc8643c, floor = 0xb98a58, name = 'Geppetto workshop',
+  openSides = false, // the side walls taken away too, drawn as lines (scene 9: friends outside)
 } = {}) {
   const { mesh, matte } = kit;
   const W = width / 2, D = depth / 2, H = height, T = thick;
@@ -59,7 +60,7 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
     if (hole) shape.holes.push(new THREE.Path([[hole.u - hole.w / 2, hole.y], [hole.u - hole.w / 2, hole.y + hole.h], [hole.u + hole.w / 2, hole.y + hole.h], [hole.u + hole.w / 2, hole.y]].map(([a, b]) => new THREE.Vector2(a, b))));
     return shape;
   };
-  for (const s of [-1, 1]) {
+  for (const s of openSides ? [] : [-1, 1]) {
     const side = mesh(extrude(sideShape(s > 0 && sideWindow)), wall, s * W, 0, 0, 1, 1, 1, shell);
     side.rotation.y = -Math.PI / 2; // local x runs along +Z
     side.name = s > 0 ? 'Right wall' : 'Left wall';
@@ -69,11 +70,12 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
     mesh(kit.box, wood, 0, dy + sideWindow.h / 2, dz, T + .06, sy, sz, win);
   const shutter = matte(0x4f8a5a);
   for (const s of [-1, 1]) mesh(kit.box, shutter, T / 2 + .05, sideWindow.h / 2, s * (sideWindow.w * .78), .05, sideWindow.h, sideWindow.w * .5, win);
+  if (openSides) root.remove(win); // no wall, no window frame (its outline is drawn below)
 
   // A stone plinth round the outside, and corner quoins.
   const stone = matte(0xcdb592);
   mesh(kit.box, stone, 0, .14, -D - T / 2 - .03, width + T + .1, .28, .08, shell);
-  for (const s of [-1, 1]) mesh(kit.box, stone, s * (W + T / 2 + .03), .14, 0, .08, .28, depth, shell);
+  for (const s of openSides ? [] : [-1, 1]) mesh(kit.box, stone, s * (W + T / 2 + .03), .14, 0, .08, .28, depth, shell);
 
   // The floor: planks, and a dark skirting board along the walls inside.
   const planks = addGroup(THREE, root, 'Workshop floor');
@@ -114,6 +116,15 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
     ...circle(0, H + rise * .45, .28, fz, 14), // a little round vent in the gable
   ];
   const outline = createOutline(THREE, root, segments, { name: 'Front wall outline' });
+  let sideLines = null;
+  if (openSides) { // both side walls as lines: their edges, and the right one's window
+    const sx = W + T / 2, wz = sideWindow.u, sides = [];
+    for (const s of [-1, 1]) sides.push([[s * sx, 0, -D - T / 2], [s * sx, 0, fz]], [[s * sx, H, -D - T / 2], [s * sx, H, fz]], [[s * sx, 0, -D - T / 2], [s * sx, H, -D - T / 2]]);
+    for (const [a, b] of [[[sx, sideWindow.y, wz - sideWindow.w / 2], [sx, sideWindow.y, wz + sideWindow.w / 2]], [[sx, sideWindow.y + sideWindow.h, wz - sideWindow.w / 2], [sx, sideWindow.y + sideWindow.h, wz + sideWindow.w / 2]],
+      [[sx, sideWindow.y, wz - sideWindow.w / 2], [sx, sideWindow.y + sideWindow.h, wz - sideWindow.w / 2]], [[sx, sideWindow.y, wz + sideWindow.w / 2], [sx, sideWindow.y + sideWindow.h, wz + sideWindow.w / 2]],
+      [[sx, sideWindow.y + sideWindow.h / 2, wz - sideWindow.w / 2], [sx, sideWindow.y + sideWindow.h / 2, wz + sideWindow.w / 2]], [[sx, sideWindow.y, wz], [sx, sideWindow.y + sideWindow.h, wz]]]) sides.push([a, b]);
+    sideLines = createOutline(THREE, root, sides, { name: 'Side wall outlines' });
+  }
   const boards = [];
   for (let k = 1; k < 4; k++) boards.push([[door.x - door.w / 2 + k * door.w / 4, 0, fz], [door.x - door.w / 2 + k * door.w / 4, door.h, fz]]);
   boards.push(...circle(door.x + door.w * .32, door.h * .48, .05, fz, 8));
@@ -121,7 +132,7 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
 
   const world = (px, py, pz) => ({ x: x + px, y: py, z: z + pz });
   return {
-    root, outline, doorLines,
+    root, outline, doorLines, sideLines,
     walls: shell.children.filter(child => /wall$/i.test(child.name)),
     roundWindow: { ...world(roundWindow.x, roundWindow.y, -D), r: roundWindow.r, object: frame },
     sideWindow: world(W, sideWindow.y + sideWindow.h / 2, sideWindow.u),

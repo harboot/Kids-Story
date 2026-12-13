@@ -39,6 +39,14 @@ const PEOPLE = Object.freeze({
     top: { style: 't_shirt', color: '#8a6ad0' }, bottom: { style: 'shorts', color: '#3a7ac0' }, shoes: '#e8404a', hat: { type: 'cap', color: 0xf2c23a } },
   chick: { name: 'Chick kid', height: 1.42, preset: 'female', headSize: 1, animal: 'hen', fur: 0xf6e07a, skin: '#f6e07a', hair: { style: 'bald', color: '#000000' }, child: true,
     top: { style: 't_shirt', color: '#5fae4a' }, bottom: { style: 'shorts', color: '#f08aa0' }, skirt: 0xf08aa0, shoes: '#f08a3a' },
+  blondkid: { name: 'Party boy', height: 1.4, preset: 'normal', headSize: 1.3, skin: '#f0c8a8', hair: { style: 'short', color: '#e8c860' }, child: true,
+    top: { style: 't_shirt', color: '#7bdff2' }, bottom: { style: 'shorts', color: '#e8404a' }, shoes: '#3a7ac0', hat: { type: 'party', color: 0xb69cff, band: 0xffd166 } },
+  pigtails: { name: 'Party girl', height: 1.4, preset: 'female', headSize: 1.3, skin: '#8a5a3a', hair: { style: 'ponytail', color: '#1e1610' }, child: true,
+    top: { style: 't_shirt', color: '#ffd166' }, bottom: { style: 'shorts', color: '#5fae4a' }, skirt: 0x5fae4a, shoes: '#e8404a', hat: { type: 'party', color: 0xff6b8a, band: 0x7bdff2 } },
+  badgerkid: { name: 'Badger kid', height: 1.42, preset: 'normal', headSize: 1, animal: 'badger', fur: 0x9a9a9a, skin: '#9a9a9a', hair: { style: 'bald', color: '#000000' }, child: true,
+    top: { style: 't_shirt', color: '#ff9f43' }, bottom: { style: 'shorts', color: '#5a6a9a' }, shoes: '#2a2a2a', hat: { type: 'party', color: 0x9be564, band: 0xff6b8a } },
+  clown: { name: 'Juggling clown', height: 1.78, preset: 'normal', headSize: 1.25, skin: '#f6e6d8', hair: { style: 'short', color: '#e8602a' }, juggler: true,
+    top: { style: 'long_sleeve_shirt', color: '#e8404a' }, bottom: { style: 'trousers', color: '#3a7ac0' }, shoes: '#ffd166', hat: { type: 'party', color: 0xffd166, band: 0x9be564 } },
   // The audience at Bruno's puppet show (scene 4): more people, and animals on the same body.
   lady: { name: 'Lady in a sun hat', height: 1.76, preset: 'female', headSize: 1.2, skin: '#f0c0a0', hair: { style: 'long', color: '#6a3a24' },
     top: { style: 'long_sleeve_shirt', color: '#8ac8f0' }, bottom: { style: 'trousers', color: '#5a8ac0' }, skirt: 0x5a8ac0, shoes: '#6a3a2a', hat: { type: 'sun', color: 0xf6e0a0, band: 0xe8404a } },
@@ -86,7 +94,7 @@ function animalHead(THREE, head, kind, fur, r) {
   return r * .9;
 }
 
-/** A hat on a head group at height y: cap, sun (wide brim), bowler or bonnet. */
+/** A hat on a head group at height y: cap, sun (wide brim), bowler, party cone or bonnet. */
 function addHat(THREE, head, { type, color, band = 0x8a5a34 }, y, k) {
   const hat = new THREE.Group();
   hat.name = 'Hat';
@@ -103,6 +111,10 @@ function addHat(THREE, head, { type, color, band = 0x8a5a34 }, y, k) {
   } else if (type === 'bowler') {
     part(THREE, hat, new THREE.IcosahedronGeometry(.12 * k, 1), m, [0, .04 * k, 0], [1, .8, 1]);
     part(THREE, hat, new THREE.CylinderGeometry(.17 * k, .17 * k, .015 * k, 12), m, [0, -.02 * k, 0]);
+  } else if (type === 'party') { // a striped party cone with a pompom
+    part(THREE, hat, new THREE.ConeGeometry(.1 * k, .26 * k, 10), m, [0, .1 * k, 0]);
+    part(THREE, hat, new THREE.TorusGeometry(.085 * k, .015 * k, 4, 12), b, [0, .04 * k, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+    part(THREE, hat, new THREE.IcosahedronGeometry(.035 * k, 1), b, [0, .24 * k, 0]);
   } else { // bonnet with a bow
     part(THREE, hat, new THREE.IcosahedronGeometry(.14 * k, 1), m, [0, 0, -.03 * k], [1.1, .8, 1.1]);
     part(THREE, hat, new THREE.TorusGeometry(.13 * k, .03 * k, 4, 12, Math.PI), m, [0, -.02 * k, .06 * k], [1, 1, 1], [-.3, 0, 0]);
@@ -151,6 +163,11 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
     part(THREE, axe, new THREE.CylinderGeometry(.02, .025, .75, 5), lambert(THREE, 0x8a5a34), [0, .25, 0]);
     part(THREE, axe, new THREE.BoxGeometry(.04, .16, .2), lambert(THREE, 0xb8bcc8), [0, .58, .08]);
   }
+  let balls = null;
+  if (look.juggler) { // a red clown nose and three juggling balls
+    part(THREE, head, new THREE.IcosahedronGeometry(.03 * k, 1), lambert(THREE, 0xe8202a), [0, .085 * k, .125 * k], [1, 1, 1], [0, 0, 0], 'Clown nose');
+    balls = [0xffd166, 0x7bdff2, 0x9be564].map(color => part(THREE, root, new THREE.IcosahedronGeometry(.06, 1), lambert(THREE, color), [0, H * .6, .3], [1, 1, 1], [0, 0, 0], 'Juggling ball'));
+  }
   const hit = createHitBox(THREE, root, { radius: H * .35, y: H * .55, name: `${id} hit area` });
   let clock = x * 1.3 + z, w = { wave: 0, special: 0, clap: 0, toss: 0 }, want = { ...w }, spin = 0, clapClock = 0, hatSpin = 0;
   const child = kind === 'boy' || kind === 'girl' || Boolean(look.child);
@@ -162,7 +179,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
       else if (v === 0) want.wave = hold(t, 0, .8); else want.special = hold(t, 0, .85);
     },
     rest() { want = { wave: 0, special: 0, clap: 0, toss: 0 }; } });
-  const sounds = { teacher: 'handBell', boy: 'hooray', girl: 'hooray', grandpa: 'goodbye' };
+  const sounds = { teacher: 'handBell', boy: 'hooray', girl: 'hooray', grandpa: 'goodbye', clown: 'juggle' };
   return {
     id, root, object: root, hit, character,
     onTap() { const v = reaction.trigger(); sound(audience ? (v ? 'hooray' : 'clap') : v ? sounds[kind] ?? 'hooray' : 'hello'); },
@@ -190,6 +207,16 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
         else spin += Math.max(-dt * 3, Math.min(dt * 3, (Math.round(spin / TAU) * TAU - spin) * Math.min(1, dt * 3)));
         character.root.rotation.y = spin;
         turn('leftShoulder', -2.6 * w.special, 0, .3 * w.special); turn('rightShoulder', -2.6 * w.special, 0, -.3 * w.special);
+      }
+      if (balls) { // juggling all the time; higher and faster-looking after a tap
+        const up = 1 + w.wave * .6 + w.special * 1.2;
+        balls.forEach((ball, i) => {
+          const a = clock * 3.2 + i * TAU / 3;
+          ball.position.set(Math.cos(a) * .24, H * .58 + Math.max(0, Math.sin(a)) * .42 * up * calm, .32);
+        });
+        const bob = Math.sin(clock * 6.4) * .12 * calm;
+        turn('leftShoulder', -.9 + bob, 0, .15); turn('rightShoulder', -.9 - bob, 0, -.15);
+        turn('leftElbow', -.9); turn('rightElbow', -.9);
       }
       if (kind === 'grandpa' || kind === 'woodcutter' || (look.animal && !child)) { turn('rightShoulder', -2.6 * w.special, 0, -.2 * w.special); turn('rightElbow', -1.2 * w.special); turn('spine', .15 * w.special); }
       // The audience: a gentle sway to the music, clapping, the hat thrown up high.

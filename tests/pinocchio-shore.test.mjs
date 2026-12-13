@@ -22,9 +22,11 @@ test('shore: Big Blue rises out of the sea and spouts during the opening', () =>
   const { loader, scene, played } = build();
   const whale = find(scene, 'Big Blue');
   scene.update(1 / 60);
-  assert.ok(whale.position.y < -2, 'under the sea at first');
+  assert.ok(whale.position.y < SHORE_LAYOUT.whale.float - 2, 'under the sea at first');
   run(scene, SHORE_STEPS.spout + .5);
-  assert.ok(Math.abs(whale.position.y) < .01, 'up at the surface');
+  assert.ok(Math.abs(whale.position.y - SHORE_LAYOUT.whale.float) < .01, 'up, its belly under the water');
+  assert.ok(SHORE_LAYOUT.whale.float < -.5, 'partly under the water');
+  assert.ok(!find(scene, 'Old fisherman'), 'no fisherman: Pinocchio is out looking for Geppetto');
   assert.ok(played.includes(SOUNDS.spout), 'spout');
   loader.unload();
 });
