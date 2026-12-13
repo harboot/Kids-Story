@@ -5,12 +5,39 @@ import { metadata } from './metadata.js';
 import { createSeaFloor, SEA } from './sea-floor.js';
 import { CREATURE_LAYOUT } from './sea-creatures.js';
 import { createSeaCreatures } from './sea-creatures.js';
-import { createMermaids } from './mermaids.js';
+import { createMermaids, MERMAIDS } from './mermaids.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 const TAU = Math.PI * 2;
 const HERO_FACE = [0, 2.7, .7]; // The Little Mermaid's head and shoulders.
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const HERO = MERMAIDS.find(m => m.id === 'little-mermaid');
+const home = look => [look.x, look.y, look.z];
+
+// The opening's story actions, in step with the camera (seconds): she swims down from
+// near the surface, her sisters swim in and somersault, the fish swirl round her, she
+// waves to the octopus (who waves all its arms back), and everyone twirls together.
+export const UNDER_THE_SEA_STEPS = Object.freeze({ down: [0, 3.2], sisters: [2.2, 3.9], flip: 4, fish: 5, octopus: 6.1, twirl: 8 });
+const DOWN = createPathMover([[2.6, 9.5, -1.8], [1.8, 6.5, 1.6], [-.9, 3.8, 1.4], home(HERO)]);
+const SISTER_FROM = { 'sister-1': [-5.5, 3.2, -4.5], 'sister-2': [5.5, 3.6, -4.8] };
+
+// The story tap on the Little Mermaid (every other tap): "come and play!" She leads a
+// big swim once round the coral garden and back, the fish darting along, and the
+// camera swims beside her (from the current camera and back).
+export const PLAY_SWIM = Object.freeze({ start: .6, end: 6.4 });
+const LOOP = createPathMover([home(HERO), [3.2, 2.5, 2.6], [4.4, 3, -1.4], [.2, 3.3, -4.4], [-4.3, 3, -1.6], [-3.2, 2.5, 2.6], home(HERO)], { smoothing: 1.2 });
+const swimAt = t => // where she is t seconds into the story tap
+  LOOP.progress(smooth((t - PLAY_SWIM.start) / (PLAY_SWIM.end - PLAY_SWIM.start)));
+export const PLAY_CINEMATIC = Object.freeze({
+  duration: 7.4, fromPose: true, absolute: true,
+  keys: Object.freeze([1.3, 2.4, 3.4, 4.4, 5.5].map(t => {
+    const { position, yaw } = swimAt(t);
+    return { t, look: [position[0] * .8, position[1] + .2, position[2] * .8], angle: Math.atan2(position[0], position[2]), distance: 4.6, height: 1.2 }; // outside her, as she circles
+  })),
+});
 
 /**
  * The 10-second opening cinematic follows the story text:
@@ -48,21 +75,85 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sound, reducedMotion };
   const creatures = createSeaCreatures(context);
   const mermaids = createMermaids(context);
+  const hero = mermaids.find(m => m.id === 'little-mermaid'), sisters = mermaids.filter(m => m !== hero);
+  const creature = id => creatures.tapTargets.find(t => t.id === id);
+  const fish = creatures.tapTargets.filter(t => /fish$|tang$/.test(t.id));
   let time = 0;
+
+  // The opening: what the story text says happens, played as the camera flies in.
+  const S = UNDER_THE_SEA_STEPS;
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < S.flip) story = S.flip - .01;
+      const before = story;
+      story += dt;
+      const passed = at => before < at && story >= at;
+      if (story < S.down[1] + .8) { // swimming down from near the surface
+        const u = smooth((story - S.down[0]) / (S.down[1] - S.down[0])), { position, yaw } = DOWN.progress(u);
+        hero.travel.position.set(...position); hero.travel.yaw = yaw;
+        hero.travel.weight = 1 - smooth((story - S.down[1]) / .8);
+        hero.travel.swim = hero.travel.weight * (1 - u * .5);
+      }
+      for (const sister of sisters) { // the sisters swim in from both sides
+        const from = SISTER_FROM[sister.id], look = MERMAIDS.find(m => m.id === sister.id);
+        const u = smooth((story - S.sisters[0]) / (S.sisters[1] - S.sisters[0]));
+        sister.travel.position.set(from[0] + (look.x - from[0]) * u, from[1] + (look.y - from[1]) * u, from[2] + (look.z - from[2]) * u);
+        sister.travel.yaw = Math.atan2(look.x - from[0], look.z - from[2]);
+        sister.travel.weight = 1 - smooth((story - S.sisters[1]) / .6);
+        sister.travel.swim = sister.travel.weight * hold(story, S.sisters[0], S.sisters[1], .4);
+        sister.root.visible = story >= S.sisters[0] - .05 || story > S.twirl;
+      }
+      if (passed(S.flip)) for (const sister of sisters) sister.onTap(); // somersaults
+      if (passed(S.fish)) for (const school of fish) school.onTap({});
+      if (passed(S.octopus)) { hero.onTap(); creature('octopus')?.onTap({}); }
+      if (passed(S.twirl + 1)) hero.reset(); // her wave is over: her next tap starts from her first reaction again
+      if (passed(S.twirl)) { for (const sister of sisters) sister.onTap(); for (const id of ['starfish-1', 'crab-1']) creature(id)?.onTap({}); }
+    },
+    reset() { story = 0; for (const m of mermaids) { m.travel.weight = m.travel.swim = 0; m.root.visible = true; } },
+  };
+
+  // The story tap on the Little Mermaid: every other tap she leads a swim round the
+  // coral garden (PLAY_CINEMATIC); the taps in between play her usual reactions.
+  let play = -1, swimNext = true;
+  const playing = {
+    update(dt) {
+      if (play < 0) return;
+      play += dt;
+      const { position, yaw } = swimAt(play);
+      hero.travel.position.set(...position); hero.travel.yaw = yaw;
+      hero.travel.weight = hold(play, PLAY_SWIM.start - .5, PLAY_SWIM.end, .5);
+      hero.travel.swim = hold(play, PLAY_SWIM.start - .3, PLAY_SWIM.end - .3, .6);
+      if (play > PLAY_SWIM.end + .6) { play = -1; hero.travel.weight = hero.travel.swim = 0; }
+    },
+    reset() { play = -1; swimNext = true; },
+  };
+  const heroTarget = {
+    ...hero,
+    cinematic: () => (swimNext && play < 0 && story > S.twirl ? PLAY_CINEMATIC : null),
+    onTap() {
+      if (play >= 0) { swimNext = true; hero.onTap(); return; } // mid-swim: her usual spin or cheer
+      if (swimNext && story > S.twirl) { play = 0; swimNext = false; sound('swimOn'); for (const school of fish) school.onTap({}); return; }
+      swimNext = true; hero.onTap();
+    },
+  };
+  const mermaidTargets = [heroTarget, ...sisters];
 
   return template.complete({
     tapTargets: [
-      ...mermaids.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+      ...mermaidTargets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
       ...creatures.tapTargets,
       ...sea.tapTargets,
     ],
     music,
     update(dt) {
+      opening.update(dt);
+      playing.update(dt);
       sea.update(dt);
       creatures.update(dt);
       time += dt;
       for (const mermaid of mermaids) mermaid.update(dt, time);
     },
-    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); },
+    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); opening.reset(); playing.reset(); },
   });
 }

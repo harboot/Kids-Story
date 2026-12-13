@@ -16,7 +16,9 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene1: Life Under the Sea** (`under-the-sea`): putri duyung hidup di dasar laut bersama ikan, kepiting, bintang laut, gurita, dan dua kakaknya.
 
 - Lokasi: diorama bawah laut yang bulat: pasir, dinding tebing batu, taman karang, rumput laut bergoyang, kubah air, berkas cahaya, gelembung, istana raja laut di kejauhan.
-- Klik: putri duyung (berputar sambil melambai); kakak Coral dan Pearl (salto); tiga jenis ikan dalam kawanan (gelembung dari mulut); dua kepiting; tiga bintang laut; kerang; dua ubur-ubur; gurita (delapan tentakel melambai); rumput laut dan karang. Setiap klik bergantian antara dua reaksi.
+- Saat scene dibuka (bersama cinematic, `UNDER_THE_SEA_STEPS`): putri duyung berenang turun dari dekat permukaan (0 sampai 3,2 detik), Coral dan Pearl berenang masuk dari kiri dan kanan (2,2 sampai 3,9) lalu bersalto (4), kawanan ikan melesat berputar (5), ia melambai dan gurita melambaikan delapan tentakelnya (6,1), lalu kakak-kakak, bintang laut, dan kepiting ikut berputar dan menari (8). Tombol replay memutar aksi ini lagi.
+- Klik cerita: putri duyung, klik bergantian. Klik pertama memutar cinematic klik `PLAY_CINEMATIC` (7,4 detik): ia memimpin berenang satu putaran besar mengelilingi taman karang dan kembali, ikan-ikan melesat, dan kamera mengikuti dari luar lingkarannya. Klik berikutnya memutar reaksi biasanya.
+- Klik: putri duyung (berenang keliling taman karang, atau berputar sambil melambai); kakak Coral dan Pearl (salto); tiga jenis ikan dalam kawanan (gelembung dari mulut); dua kepiting; tiga bintang laut; kerang; dua ubur-ubur; gurita (delapan tentakel melambai); rumput laut dan karang. Setiap klik bergantian antara dua reaksi.
 - Teks: "Deep in the blue sea lives the Little Mermaid. Every day she plays with the fish, the crabs, the starfish, the octopus and her two big sisters."
 - Cinematic: dari atas melihat putri duyung, berputar turun ke dasar laut, close-up putri duyung, lalu memutar dan mundur memperlihatkan kehidupan laut di sekitarnya.
 

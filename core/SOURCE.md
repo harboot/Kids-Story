@@ -44,7 +44,8 @@ generates; Kids-World's release-based PWA was not copied).
 
 The story shell resets the active scene each time the opening cinematic plays (scene
 start and the replay button), so a scene's own opening actions start again with the
-camera.
+camera. A cinematic with world angles (`absolute`) turns the short way from key to key,
+so a moment can circle all the way round.
 
 ## Ported later
 

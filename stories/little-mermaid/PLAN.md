@@ -35,7 +35,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 
 ### Rencana per scene
 
-**scene1: Life Under the Sea**
+**scene1: Life Under the Sea** (SELESAI)
 - Beat: hari biasa yang ceria.
 - Pembukaan (10 dtk):
   - 0 sampai 2,4: ia berenang turun dari dekat permukaan.

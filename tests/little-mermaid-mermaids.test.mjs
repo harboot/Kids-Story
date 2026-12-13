@@ -65,7 +65,9 @@ test('mermaids float above the sand while they swim and react', () => {
 test('a tap spins the Little Mermaid and flips a sister, then they settle', () => {
   const { loader, scene } = build();
   const little = scene.scene.getObjectByName('Little Mermaid'), sister = scene.scene.getObjectByName('Big sister Coral');
-  run(scene, .1);
+  run(scene, 11); // after the opening (its story actions)
+  scene.tapTargets.find(target => target.id === 'little-mermaid').onTap({}); // her story tap: a swim round the garden
+  run(scene, 8);
   const yaw = little.rotation.y;
   scene.tapTargets.find(target => target.id === 'little-mermaid').onTap({});
   scene.tapTargets.find(target => target.id === 'sister-1').onTap({});
