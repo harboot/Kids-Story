@@ -132,6 +132,8 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
       id: 'ship', root, object: root, hit,
       onTap() { sound(reaction.trigger() ? 'shipFlag' : 'ship'); },
     },
+    // A point on the deck (ship body space) in world space, as the ship rolls (scene 4).
+    deckPoint(x, y, z, out = new THREE.Vector3()) { body.updateWorldMatrix(true, false); return body.localToWorld(out.set(x, y, z)); },
     prince: onDeck && {
       id: 'prince', root: princeRoot, object: princeRoot, hit: princeHit,
       onTap() { princeReaction.fired = false; sound(princeReaction.trigger() ? 'princeCheer' : 'prince'); },

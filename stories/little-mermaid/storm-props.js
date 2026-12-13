@@ -55,9 +55,6 @@ export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => 
   const prince = createPrinceCharacter({ expression: 'neutral' });
   const root = addGroup(THREE, scene, 'Prince in the waves', x, 0, z, yaw);
   const body = addGroup(THREE, root, 'Prince floating');
-  // Lying back in the water, chest up, feet a little under.
-  body.rotation.x = -1.35;
-  body.position.set(0, .05, .8);
   body.add(prince.root);
   const turn = createRigRotator(prince);
   const hit = createHitBox(THREE, root, { radius: .95, y: .2, name: 'prince hit area' });
@@ -65,27 +62,40 @@ export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => 
   const reaction = createTapReaction({ duration: 2.6, variations: 1,
     apply(t) { rock = pulse(t) * (reducedMotion() ? .3 : 1); while (splashed < 2 && t > [.2, .6][splashed]) { splashed++; splash?.emit({ x: root.position.x, y: root.position.y, z: root.position.z }, { amount: 8, speed: 1.8, spread: .6 }); } },
     rest() { rock = 0; } });
+  // Story travel (scene 4's opening and story tap), set every frame by the scene:
+  // `weight` blends from his spot in the waves (0) to `position`/`yaw` (1), where
+  // `y` is used as given (on the deck, falling) or, when `float`, he rides the waves.
+  // `lie` lays him back in the water (1) or stands him up (0, on the deck); `flail`
+  // lifts his arms as he falls.
+  const travel = { weight: 0, position: new THREE.Vector3(x, 0, z), yaw, lie: 1, flail: 0, float: true };
+  const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
   return {
-    id: 'prince', root, object: root, hit,
+    id: 'prince', root, object: root, hit, travel,
     onTap() { splashed = 0; reaction.trigger(); sound('plank'); },
     update(dt, time) {
       reaction.update(dt);
       rockClock += dt * 3; // a phase clock: two calm rolls to each side
-      const calm = reducedMotion() ? .4 : 1;
-      root.position.y = sea.height(x, z) * .9;
-      const slopeX = sea.height(x + .5, z) - sea.height(x - .5, z), slopeZ = sea.height(x, z + .5) - sea.height(x, z - .5);
-      root.rotation.set(slopeZ * .6 * calm, yaw + Math.sin(time * .25) * .15, -slopeX * .6 * calm + Math.sin(rockClock) * .45 * rock);
+      const calm = reducedMotion() ? .4 : 1, w = travel.weight, lie = w ? 1 + (travel.lie - 1) * w : 1;
+      const px = x + (travel.position.x - x) * w, pz = z + (travel.position.z - z) * w;
+      const waterY = sea.height(px, pz) * .9;
+      root.position.set(px, travel.float ? waterY : waterY + (travel.position.y - waterY) * w, pz);
+      const slopeX = sea.height(px + .5, pz) - sea.height(px - .5, pz), slopeZ = sea.height(px, pz + .5) - sea.height(px, pz - .5);
+      root.rotation.set(slopeZ * .6 * calm * lie, turnTo(yaw, travel.yaw, w) + Math.sin(time * .25) * .15 * lie, (-slopeX * .6 * calm + Math.sin(rockClock) * .45 * rock) * lie);
+      // Lying back in the water, chest up, feet a little under (or standing on the deck).
+      body.rotation.x = -1.35 * lie;
+      body.position.set(0, .05 * lie, .8 * lie);
+      const flail = travel.flail * w;
       prince.reset();
-      turn('head', .25 + Math.sin(time * .8) * .03, 0, 0);
-      turn('spine', -.1);
+      turn('head', .25 * lie + Math.sin(time * .8) * .03, 0, 0);
+      turn('spine', -.1 * lie);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
-        turn(`${side}Shoulder`, .2 + Math.sin(time * .9 + sign) * .05, 0, sign * .6);
-        turn(`${side}Elbow`, -.3);
+        turn(`${side}Shoulder`, .2 * lie + Math.sin(time * .9 + sign) * .05 - 2 * flail, 0, sign * (.6 * lie + .15 * (1 - lie) + .3 * flail));
+        turn(`${side}Elbow`, -.3 - .3 * flail);
       }
-      turn('leftHip', .25); turn('rightHip', .15);
-      turn('leftKnee', .3); turn('rightKnee', .4);
+      turn('leftHip', .25 * lie); turn('rightHip', .15 * lie);
+      turn('leftKnee', .3 * lie); turn('rightKnee', .4 * lie);
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); travel.weight = 0; travel.flail = 0; },
   };
 }
 

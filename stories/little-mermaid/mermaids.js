@@ -161,8 +161,9 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
   const phase = look.x * 1.7 + look.z;
   // Story travel (scene openings and story taps): the scene moves her along a path.
   // `weight` blends from her home spot (0) to the travel spot (1); `swim` speeds the
-  // tail and lays her forward a little. Set every frame by the scene, eased there.
-  const travel = { weight: 0, swim: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
+  // tail and lays her forward a little; `hold` puts her arms round someone she
+  // carries. Set every frame by the scene, eased there.
+  const travel = { weight: 0, swim: 0, hold: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
   function makeSplash() {
     if (!splash || water === null) return;
     const at = rise ? tail.fin.getWorldPosition(point) : root.getWorldPosition(point);
@@ -264,9 +265,14 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       }
       // Phases advance by speed × dt, so a speed change during a reaction never
       // jumps the wave (sin(time × speed) would shake when the speed changes).
-      if (travel.swim) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms back along her sides
-        turn(`${side}Shoulder`, .35 * travel.swim, 0, sign * -.2 * travel.swim);
-        turn(`${side}Elbow`, .3 * travel.swim);
+      const sweep = travel.swim * (1 - travel.hold);
+      if (sweep) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms back along her sides
+        turn(`${side}Shoulder`, .35 * sweep, 0, sign * -.2 * sweep);
+        turn(`${side}Elbow`, .3 * sweep);
+      }
+      if (travel.hold) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms round someone she carries (scene 4)
+        turn(`${side}Shoulder`, -1.1 * travel.hold, 0, -sign * .2 * travel.hold);
+        turn(`${side}Elbow`, -1.2 * travel.hold);
       }
       swim += dt * (2.2 + (kick + travel.swim) * 2.6);
       wave += dt * 7;
@@ -275,7 +281,7 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4) + (s >= 2 ? .38 * rise : 0); });
       tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
     },
-    reset() { reaction.reset(); travel.weight = travel.swim = 0; },
+    reset() { reaction.reset(); travel.weight = travel.swim = travel.hold = 0; },
   };
 }
 
