@@ -72,7 +72,6 @@ export function createGarden({ THREE, scene, kit }) {
   return { sparkles, height: () => 0, update(dt) { sparkles.update(dt); }, reset() { sparkles.clear(); } };
 }
 
-/** The Little Mermaid with legs and a flowing dress. Taps: she twirls, the dress flaring; then she dances an arabesque. */
 /** The Little Mermaid with legs: the Universal Humanoid in her colours, with a flowing dress (scenes 8 and 9). */
 export function createDressedMermaid(THREE) {
   const look = MERMAIDS[0];
@@ -84,14 +83,22 @@ export function createDressedMermaid(THREE) {
     hair: look.hair,
     clothing: { top: { style: 'sleeveless_vest', color: look.top }, bottom: { style: 'shorts', color: '#7fe3e0' }, footwear: { style: 'barefoot' } },
   });
-  // The dress: a soft flared skirt hung from the hips, in the colours of her old tail.
+  // The dress: a soft bell-shaped skirt in the colours of her old tail. It starts at
+  // her waist, just over the hem of her top, and is closed at the top (the cap sits
+  // inside her body), so no gap shows round the waist from any side or from above.
   const skirtMaterial = new THREE.MeshLambertMaterial({ color: 0x5fd6d2, side: THREE.DoubleSide, flatShading: true });
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.27, .55, .8, 12, 1, true).translate(0, -.42, 0), skirtMaterial);
+  const profile = [[0, .16], [.16, .16], [.19, .12], [.215, .03], [.26, -.1], [.33, -.27], [.42, -.47], [.5, -.66], [.55, -.8]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  const skirt = new THREE.Mesh(new THREE.LatheGeometry(profile, 18), skirtMaterial);
   skirt.name = 'Dress skirt';
   character.joints.get('hips').add(skirt);
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 4, 16).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xff9ec4, flatShading: true }));
+  const trim = new THREE.MeshLambertMaterial({ color: 0xff9ec4, flatShading: true });
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 4, 18).rotateX(Math.PI / 2), trim);
   hem.position.y = -.82;
   skirt.add(hem);
+  const sash = new THREE.Mesh(new THREE.TorusGeometry(.175, .035, 4, 18).rotateX(Math.PI / 2), trim); // a sash at the waist
+  sash.position.y = .14;
+  skirt.add(sash);
   return { character, skirt };
 }
 
