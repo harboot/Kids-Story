@@ -25,6 +25,11 @@ objects to see them react.
   tap or drag hurries it to a quick finish; reduced motion skips it. The round camera
   button at the top left of the story card replays it; the book button at its bottom
   left hides or shows the story text.
+- A scene's opening may also play story actions (characters acting the beat, timed
+  from the scene's own clock in step with the camera keys; up to 14 seconds). The
+  shell resets the scene whenever the opening plays, so the replay button plays the
+  actions again: keep `reset()` complete. `core/path-mover.js` moves a character
+  evenly along a path with smooth headings.
 - A tap moves the camera 30% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
