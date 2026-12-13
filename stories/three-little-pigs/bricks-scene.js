@@ -4,6 +4,8 @@ import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { seededRandom } from '../../core/random.js';
+import { smooth } from '../../core/math.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createClouds, createHills, createMountains, createSkyDome } from './farm.js';
@@ -32,18 +34,43 @@ export const BRICKS_LAYOUT = Object.freeze({
 const L = BRICKS_LAYOUT;
 const onPath = (x, z) => z > L.house.z + 3 && Math.abs(x - L.house.x - Math.sin(z * .4) * .5) < .55;
 
+const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const WORK = [L.house.x - 2.3, 2.2, L.house.z + 2.8]; // where Penny lays her bricks (the low front wall at her end)
+
+// The opening's story actions, in step with the camera (seconds): Penny lays brick
+// after brick, the top courses of her wall growing one by one; her brothers stroll
+// up the hill and stop to laugh ("You work too hard!"); she lifts her shovel high and
+// smiles, and the owl hoots.
+export const BRICKS_STEPS = Object.freeze({ lay: [2, 7.2], stroll: [4.4, 6.8], stagger: .3, laugh: 7.1, proud: 9.2, hoot: 9.8, settle: 12.4 });
+export const BROTHERS_FROM = Object.freeze({ pip: { x: 3.2, z: 7.2 }, pod: { x: 4.4, z: 6.8 } });
+const STROLLS = { pip: createPathMover([[BROTHERS_FROM.pip.x, 0, BROTHERS_FROM.pip.z], [L.pip.x, 0, L.pip.z]]), pod: createPathMover([[BROTHERS_FROM.pod.x, 0, BROTHERS_FROM.pod.z], [L.pod.x, 0, L.pod.z]]) };
+
+// The story tap on Penny (every other tap): "one more row!" The top course comes off
+// and she lays it again, brick by brick, the camera close along the wall.
+export const ONE_MORE_ROW = Object.freeze({ off: [.1, .6], lay: [1, 4.8], end: 5.4 });
+export const ROW_CINEMATIC = Object.freeze({
+  duration: 6.2, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.1, look: WORK, angle: .5, distance: 3.6, height: .8 },
+    { t: 3.2, look: [WORK[0] - .4, WORK[1], WORK[2]], angle: -.4, distance: 3.4, height: .6 },
+    { t: 4.9, look: [L.penny.x, 2.4, L.penny.z], angle: .3, distance: 3, height: .2 },
+  ]),
+});
+
 /**
- * The 10-second cinematic follows the story text: down from the stars to the
- * torchlit building site, along the half-built walls and up the tall chimney,
- * then down to Penny at work while her brothers laugh.
+ * The 12-second opening cinematic follows the story text: down from the stars to
+ * Penny laying her bricks in the torchlight, along the half-built walls and up the
+ * tall chimney, round to her brothers laughing, then to Penny smiling with her
+ * shovel held high.
  */
 export const BRICKS_INTRO = Object.freeze({
-  duration: 10,
+  duration: 12,
   keys: Object.freeze([
     { t: 0, look: [0, 5, -5], angle: .2, distance: 11, height: 13 },
-    { t: 2.6, look: [L.house.x, 2, L.house.z], angle: -.5, distance: 9, height: 3 },
-    { t: 5.2, look: [L.house.x + 4, 5.5, L.house.z - 1.3], angle: .7, distance: 7, height: 3 },
-    { t: 7.8, look: [0, 1.1, .8], angle: .1, distance: 4.4, height: 1.3 },
+    { t: 2.6, look: WORK, angle: .45, distance: 4.2, height: 1 },
+    { t: 5, look: [L.house.x + 4, 5.5, L.house.z - 1.3], angle: .7, distance: 7, height: 3 },
+    { t: 7.4, look: [1.9, 1.1, 2.2], angle: -.3, distance: 4.2, height: 1.2 },
+    { t: 9.6, look: [L.penny.x, 2.3, L.penny.z], angle: .5, distance: 4, height: .6 },
   ]),
 });
 
@@ -116,10 +143,65 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
   createLongShadows(ctx, { sun: NIGHT.moon, opacity: .16, maxLength: 6, spots: [...woods.spots, { x: L.house.x, z: L.house.z, h: 3.6, w: 7 }] });
   const things = [penny, pip, pod, house, pile, owl, sheep];
 
+  // A brick going in: a click, and a puff of mortar dust where it lands.
+  const at = new THREE.Vector3();
+  const laidSome = count => { if (count > 0) { sound('brickLay'); sparkles.emit(at.set(...WORK), { amount: 5, spread: .5, speed: .5, size: .06, life: .8, tint: 0xe8dcc8 }); } };
+
+  // The opening: what the story text says happens, played as the camera flies in.
+  const S = BRICKS_STEPS;
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < S.settle) story = S.settle; // straight to the end: the wall laid, the brothers in front
+      const before = story;
+      story += dt;
+      const passed = when => before < when && story >= when;
+      if (before <= S.lay[1]) laidSome(house.setLaid((story - S.lay[0]) / (S.lay[1] - S.lay[0]))); // brick after brick (then the story tap may lay them)
+      for (const [i, brother] of [pip, pod].entries()) {
+        const start = S.stroll[0] + i * S.stagger, end = S.stroll[1] + i * S.stagger;
+        const u = smooth((story - start) / (end - start)), { position, yaw } = STROLLS[brother.id].progress(u);
+        Object.assign(brother.travel, { x: position[0], z: position[2], yaw, walk: hold(story, start, end - .2, .35), weight: 1 - smooth((story - end) / .6) });
+      }
+      if (passed(S.laugh)) { for (const brother of [pip, pod]) if (!brother.busy) brother.onTap(); } // "You work too hard!"
+      if (passed(S.lay[0] + .1) && !penny.busy) penny.onTap(); // she bends to lay a brick
+      if (passed(S.proud) && !penny.busy) penny.onTap(); // then her second reaction: the shovel held high, smiling
+      if (passed(S.hoot) && !owl.busy) owl.onTap();
+      if (passed(S.settle)) for (const thing of [penny, pip, pod, owl]) if (!thing.busy) thing.reset(); // their next taps start from the first reaction again
+    },
+    reset() { story = 0; house.setLaid(0); for (const brother of [pip, pod]) brother.travel.weight = brother.travel.walk = 0; },
+  };
+
+  // The story tap on Penny (every other tap): one more row, with a camera moment.
+  let row = -1, rowNext = true;
+  const rowCourse = () => 1 - Math.ceil(house.bricks / 2) / house.bricks; // the top course of the bricks she lays
+  const laying = {
+    update(dt) {
+      if (row < 0) return;
+      row += dt;
+      const R = ONE_MORE_ROW, off = smooth((row - R.off[0]) / (R.off[1] - R.off[0])), on = (row - R.lay[0]) / (R.lay[1] - R.lay[0]);
+      const top = rowCourse();
+      laidSome(house.setLaid(row < R.lay[0] ? 1 - (1 - top) * off : top + (1 - top) * Math.max(0, Math.min(1, on))));
+      if (row > R.end) { row = -1; house.setLaid(1); }
+    },
+    reset() { row = -1; rowNext = true; },
+  };
+  const ready = () => story > S.settle && row < 0;
+  const pennyTarget = {
+    ...penny,
+    cinematic: () => (rowNext && ready() ? ROW_CINEMATIC : null),
+    onTap() {
+      if (rowNext && ready()) { row = 0; rowNext = false; if (!penny.busy) penny.onTap(); return; } // she bends to lay a brick
+      if (row < 0) rowNext = true;
+      penny.onTap();
+    },
+  };
+
   return template.complete({
-    tapTargets: things.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: things.map(thing => (thing === penny ? pennyTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
+      opening.update(dt);
+      laying.update(dt);
       const calm = reducedMotion() ? .4 : 1;
       for (const thing of things) thing.update(dt);
       for (const torch of torches) torch.update(dt, 0, calm);
@@ -129,6 +211,6 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
       fireflies.update(dt);
       sparkles.update(dt);
     },
-    reset() { notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); },
+    reset() { notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); opening.reset(); laying.reset(); },
   });
 }

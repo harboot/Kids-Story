@@ -77,7 +77,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: Pod = "tarian biola" 7 dtk. Pod menari mengelilingi rumahnya, tupai dan kelinci ikut melompat, kamera ikut di sampingnya.
 - Kode: rumah ranting dengan `collapsible` di scene 3 juga (bangun dari tumpukan), `walkTo` dengan ikat ranting di tangan (properti ditempel ke `Wrist`), Pod mengikuti jalur melingkar (`createPathMover`).
 
-**scene4: The Brick House** (12 dtk)
+**scene4: The Brick House** (SELESAI, 12 dtk: obor tidak dinyalakan satu per satu; Pip dan Pod berjalan naik bukit dari depan)
 - Beat: Penny bekerja sampai malam, saudaranya menertawakan, Penny tersenyum.
 - Pembukaan:
   - 0 sampai 2: bintang muncul, obor menyala satu per satu.
