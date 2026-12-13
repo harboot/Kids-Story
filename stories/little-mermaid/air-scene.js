@@ -39,20 +39,45 @@ export const AIR_LAYOUT = Object.freeze({
 const L = AIR_LAYOUT;
 const top = { x: L.hero.x, y: L.hero.y - .3, z: L.hero.z + .2 };
 
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
+
+// The opening's story actions, in step with the camera: at sunrise her sisters come
+// up from the waves and wave goodbye; a splash where she dives in, and the foam
+// sparkles; its lights rise in a spiral to the clouds, where she appears as a
+// daughter of the air and twirls; the other spirits welcome her and the rainbow shines.
+export const AIR_STEPS = Object.freeze({
+  rise: [1.6, 3.2], wave: 3.3, splash: 4.4, appear: [8.6, 10], spin: 10.4, welcome: 11.8, settle: 14.8,
+});
+// The story tap on the foam: its lights rise again and the camera goes up with
+// them to her cloud, where she twirls.
+export const FOAM_MOMENT = Object.freeze({ spin: 5 });
+export const FOAM_CINEMATIC = Object.freeze({
+  duration: 8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1, look: [L.foam.x, .6, L.foam.z], angle: .3, distance: 3.8, height: 1.3 },
+    { t: 3, look: [(L.foam.x + top.x) / 2, 1.8, (L.foam.z + top.z) / 2], angle: .2, distance: 4.4, height: .6 },
+    { t: 4.8, look: [top.x, top.y + .8, top.z], angle: .1, distance: 3.6, height: .4 },
+    { t: 6.4, look: [L.hero.x, L.hero.y + 1.4, L.hero.z], angle: -.2, distance: 2.8, height: .2 },
+  ]),
+});
+
 /**
- * The 10-second opening cinematic follows the story text: the sun rising over the
+ * The 14-second opening cinematic follows the story text: the sun rising over the
  * sea, her sisters come up from the waves to say goodbye, the foam where she dived
- * in, then up with its sparkling lights to the clouds, where she is now a daughter
- * of the air.
+ * in, up with its sparkling lights to the clouds, where she appears as a daughter
+ * of the air, then wide among the clouds, the spirits and the rainbow.
  */
 export const AIR_INTRO = Object.freeze({
-  duration: 10,
+  duration: 14,
   keys: Object.freeze([
     { t: 0, look: [-8, 1.6, -16], angle: .35, distance: 22, height: .3 }, // from the front, across the sea to the sunrise
-    { t: 2.2, look: [L.sisters[0].x, 1, L.sisters[0].z], angle: .2, distance: 3.2, height: .9 },
-    { t: 4.3, look: [L.foam.x, .5, L.foam.z], angle: .3, distance: 3.6, height: 1.5 },
-    { t: 6.3, look: [(L.foam.x + top.x) / 2, 2, (L.foam.z + top.z) / 2], angle: .15, distance: 4.4, height: .6 },
-    { t: 8.3, look: [L.hero.x, L.hero.y + 1.4, L.hero.z], angle: 0, distance: 2.7, height: .2 },
+    { t: 2.6, look: [L.sisters[0].x, 1, L.sisters[0].z], angle: .2, distance: 3.2, height: .9 },
+    { t: 4.6, look: [L.foam.x, .5, L.foam.z], angle: .3, distance: 3.6, height: 1.5 },
+    { t: 6.7, look: [(L.foam.x + top.x) / 2, 2, (L.foam.z + top.z) / 2], angle: .15, distance: 4.4, height: .6 },
+    { t: 8.7, look: [top.x, top.y + .8, top.z], angle: .1, distance: 3.4, height: .4 },
+    { t: 10.6, look: [L.hero.x, L.hero.y + 1.4, L.hero.z], angle: 0, distance: 2.7, height: .2 },
+    { t: 12.4, look: [0, 3.8, -2.4], angle: -.6, distance: 7.5, height: 1.4 },
   ]),
 });
 
@@ -94,14 +119,63 @@ export function createAirScene({ THREE, scene, audio, reducedMotion = () => fals
   const figures = [hero, ...pairs, ...sisters, ...dolphins];
   let time = 0;
 
+  // The opening: what the story text says happens, as the camera flies in.
+  const A = AIR_STEPS;
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < A.settle) story = A.settle;
+      const before = story;
+      story += dt;
+      const passed = when => before < when && story >= when;
+      if (story < A.settle) {
+        // Her sisters rise up from under the waves (hidden by the water until then).
+        const up = smooth(span(story, A.rise));
+        sisters.forEach((sister, i) => {
+          const spot = L.sisters[i], t = sister.travel;
+          t.position.set(spot.x, -2.4 + (spot.y + 2.4) * up, spot.z); t.yaw = spot.yaw;
+          t.weight = 1 - smooth((story - A.rise[1]) / .4); t.swim = (1 - up) * t.weight;
+        });
+        hero.travel.appear = smooth(span(story, A.appear));
+      }
+      if (passed(A.wave)) for (const sister of sisters) sister.onTap(); // goodbye waves
+      if (passed(A.splash)) { sea.splash.emit({ x: L.foam.x, y: .2, z: L.foam.z }, { amount: 20, speed: 2.6, spread: .6 }); sound('surface'); foam.onTap(); }
+      if (passed(A.appear[0])) sea.sparkles.emit({ x: top.x, y: top.y + 1, z: top.z }, { amount: 18, spread: .8, speed: .6, size: .1, life: 1.6, tint: 0xfff3b0 });
+      if (passed(A.spin) && !hero.busy) hero.onTap(); // she twirls as a daughter of the air
+      if (passed(A.welcome)) { for (const pair of pairs) pair.onTap(); rainbow.onTap(); } // the spirits welcome her, the rainbow shines
+      if (passed(A.settle)) { hero.travel.appear = 1; if (!hero.busy) hero.reset(); for (const f of [...sisters, ...pairs, rainbow]) f.reset(); } // taps start from the first reaction
+    },
+    reset() { story = 0; for (const { travel } of sisters) travel.weight = travel.swim = 0; },
+  };
+
+  // The story tap on the foam (FOAM_CINEMATIC).
+  let moment = -1;
+  const foamMoment = {
+    update(dt) {
+      if (moment < 0) return;
+      const before = moment;
+      moment += dt;
+      if (before < FOAM_MOMENT.spin && moment >= FOAM_MOMENT.spin && !hero.busy) hero.onTap();
+      if (moment > FOAM_CINEMATIC.duration) { moment = -1; if (!hero.busy) hero.reset(); }
+    },
+    reset() { moment = -1; },
+  };
+  const foamTarget = {
+    ...foam,
+    cinematic: () => (moment < 0 && story > A.settle ? FOAM_CINEMATIC : null),
+    onTap() { if (moment < 0 && story > A.settle) moment = 0; foam.onTap(); },
+  };
+
   return template.complete({
-    tapTargets: [hero, ...pairs, ...sisters, ...dolphins, foam, rainbow, ...clouds, ship.ship]
-      .map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap }))
+    tapTargets: [hero, ...pairs, ...sisters, ...dolphins, foamTarget, rainbow, ...clouds, ship.ship]
+      .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
     music,
     update(dt) {
       time += dt;
       sea.update(dt);
+      opening.update(dt);
+      foamMoment.update(dt);
       ship.update(dt, time);
       for (const cloud of clouds) cloud.update(dt);
       for (const figure of figures) figure.update(dt, time);
@@ -110,6 +184,6 @@ export function createAirScene({ THREE, scene, audio, reducedMotion = () => fals
       distant.update(dt);
       gulls.update(dt);
     },
-    reset() { time = 0; sea.reset(); ship.reset(); foam.reset(); rainbow.reset(); for (const cloud of clouds) cloud.reset(); for (const figure of figures) figure.reset(); },
+    reset() { time = 0; sea.reset(); ship.reset(); foam.reset(); rainbow.reset(); for (const cloud of clouds) cloud.reset(); for (const figure of figures) figure.reset(); opening.reset(); foamMoment.reset(); },
   });
 }
