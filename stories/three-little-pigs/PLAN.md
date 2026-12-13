@@ -29,7 +29,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 
 1. **Pembukaan bercerita** (`*_STEPS` + `*_INTRO`): kejadian utama dimainkan otomatis saat scene dibuka, serempak dengan kamera, 10 sampai 14 detik. Aksi digerakkan dari jam cerita scene (`story += dt`, reset di `reset()`), bukan dari reaksi klik. Replay mengulangnya.
 2. **Klik cerita** (`cinematic()`, `fromPose: true, absolute: true`): satu target per scene memutar ulang beat terpenting dalam bentuk pendek (5 sampai 9 detik) dengan kamera berpindah, lalu kembali. Klik yang sama tidak memulai ulang selama cinematic berjalan. Klik lain tetap reaksi biasa.
-3. **Akhir pembukaan = keadaan awal bermain.** Setelah pembukaan, klik biasa tetap berfungsi dari situ. Di scene 5 dan 6 rumah masih berdiri setelah pembukaan, dan anak yang merobohkannya lewat klik Wolfie.
+3. **Akhir pembukaan = keadaan awal bermain.** Setelah pembukaan, klik biasa tetap berfungsi dari situ. Di scene 5 dan 6 rumah roboh di pembukaan lalu berdiri lagi, sehingga anak bisa merobohkannya sendiri lewat klik Wolfie.
 4. Aturan yang tetap berlaku:
    - Gerakan tenang tanpa gemetar (sendi < 0,13 rad per frame), reduced motion langsung ke akhir pembukaan.
    - Tokoh utama tetap yang terbesar. Ketiga babi sama besar.
@@ -88,30 +88,34 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: Penny = "satu lapis lagi" 6 dtk. Satu baris bata tersusun di bawah tangannya, debu adukan berkilau, kamera dari dekat bergerak sepanjang dinding.
 - Kode: `createBrickHouse` dengan `progress` (jumlah bata terlihat dari jam, instanced count), Pip dan Pod `walkTo` lalu pose `laugh`.
 
-**scene5: Huff and Puff** (12 dtk)
-- Beat: Wolfie datang dan mengetuk, lalu bersiap meniup. Robohnya rumah dimainkan anak sendiri lewat klik Wolfie (keputusan pengguna).
-- Pembukaan (rumah tetap berdiri di akhir):
+**scene5: Huff and Puff** (14 dtk)
+- Beat: Wolfie datang dan mengetuk, menarik napas dan meniup, rumah jerami roboh, Pip menjerit di tumpukan. Setelah pembukaan rumah berdiri lagi supaya anak bisa merobohkannya sendiri (keputusan pengguna).
+- Pembukaan:
   - 0 sampai 3: Wolfie berjalan santai di jalan desa ke rumah jerami, ekornya bergoyang.
   - 3,5: ia mengetuk pintu tiga kali (suara tok tok tok, tanpa gelembung kata). Rumah bergoyang sedikit.
-  - 5: Pip menjerit kecil dari dalam (suara saja, Pip tetap tidak terlihat). Atap bergetar.
-  - 6,5: Wolfie menggaruk kepala, lalu mundur selangkah ke tempatnya.
-  - 8: ia menarik napas, dada dan pipi menggembung, gandum mulai melengkung.
-  - 10: ia menahan napas sambil melirik ke kamera, siap meniup. Pembukaan selesai dengan rumah masih berdiri.
-- Kamera: dari belakang Wolfie mengikuti langkahnya, close-up tangan di pintu, ke rumah yang bergetar, lalu close-up pipinya yang menggembung.
-- Klik cerita: Wolfie = "tiupan besar" 7 dtk, selama rumah berdiri. Ia meniup (`onBlow` yang ada), kamera mengikuti embusan ke rumah dan melambat saat rumah roboh, lalu ke Pip yang panik di tumpukan jerami. Klik Wolfie saat rumah sudah roboh = reaksi tiup atau bersin biasa.
+  - 5: ia mundur selangkah, menarik napas, dada dan pipi menggembung.
+  - 6,5: tiupan besar (`onBlow` yang ada), gandum melengkung, rumah menahan lalu roboh.
+  - 8,5: Pip terlihat panik di tumpukan jerami. Wolfie tertawa kecil.
+  - 11: jerami berputar naik dan rumah tersusun lagi dari tumpukan (Pip bersembunyi lagi di dalam), Wolfie menggaruk kepala.
+  - 13: rumah berdiri, pembukaan selesai.
+- Kamera: dari belakang Wolfie mengikuti langkahnya, close-up tangan di pintu, close-up pipi, menyeberang mengikuti embusan ke rumah, lebar ke tumpukan dan Pip, lalu mundur melihat rumah berdiri lagi.
+- Klik cerita: Wolfie = "tiupan besar" 7 dtk, selama rumah berdiri. Ia meniup, kamera mengikuti embusan ke rumah dan melambat saat rumah roboh, lalu ke Pip yang panik. Klik Wolfie saat rumah sudah roboh = reaksi tiup atau bersin biasa.
 - Tetap seperti sekarang: klik rumah yang berdiri hanya goyang, klik tumpukan membuat rumah berdiri lagi (Pip bersembunyi lagi), dan bisa diulang. Pip tetap di tumpukan jerami, tidak lari.
-- Kode: `createWolf` mendapat `travel` (berjalan di jalur, `createPathMover`), pose `knock`, dan tahan napas di akhir pembukaan (lepas dengan halus saat klik pertama).
+- Kode: `createWolf` mendapat `travel` (berjalan di jalur, `createPathMover`) dan pose `knock`. Rumah dirobohkan dan dibangun lagi dari jam cerita (`blowDown()` yang ada, lalu dibangun lagi seperti klik tumpukan).
 
-**scene6: The Sticks Tumble Down** (12 dtk)
-- Beat: Pip dan Pod bersembunyi di rumah ranting, Wolfie mengetuk dan bersiap meniup. Robohnya rumah lewat klik Wolfie, sama seperti scene 5.
-- Pembukaan (rumah tetap berdiri di akhir):
+**scene6: The Sticks Tumble Down** (14 dtk)
+- Beat: Pip dan Pod bersembunyi di rumah ranting, Wolfie mengetuk, meniup, rumah roboh, dua babi menjerit. Setelah pembukaan rumah berdiri lagi, sama seperti scene 5.
+- Pembukaan:
   - 0 sampai 2,5: kamera turun ke rumah ranting. Pip dan Pod terlihat di jendela rumah, berpelukan dan mengintip (tidak ada adegan lari; keputusan pengguna).
-  - 3,5: Wolfie muncul dari jalan setapak dan berjalan ke pintu bulat.
-  - 5: mengetuk pintu (tok tok tok). Kedua babi menunduk dari jendela, lentera di dalam bergetar.
-  - 7: Wolfie mundur, menarik napas, pipi menggembung.
-  - 9,5: ia menahan napas, siap meniup. Pip dan Pod mengintip lagi dengan takut.
-- Kamera: turun lewat jalan setapak ke jendela dengan dua babi, ke Wolfie yang datang, close-up ketukan di pintu bulat, lalu close-up pipinya dengan jendela di belakang.
-- Klik cerita: Wolfie = "tiupan atau bersin" 7 dtk, selama rumah berdiri. Ranting dan daun beterbangan, rumah roboh, lentera meredup, kamera dari belakang tumpukan ke Pip dan Pod yang panik, lalu ke wajah Wolfie.
+  - 3: Wolfie muncul dari jalan setapak dan berjalan ke pintu bulat.
+  - 4,5: mengetuk pintu (tok tok tok). Kedua babi menunduk dari jendela, lentera di dalam bergetar.
+  - 6: Wolfie mundur, menarik napas, lalu meniup kencang.
+  - 7,5: rumah ranting roboh, daun dan ranting beterbangan, lentera meredup.
+  - 9: Pip dan Pod panik di tumpukan ranting.
+  - 11: ranting melompat kembali dan rumah tersusun lagi (kedua babi kembali di jendela).
+  - 13: rumah berdiri, pembukaan selesai.
+- Kamera: turun lewat jalan setapak ke jendela dengan dua babi, ke Wolfie yang datang, close-up ketukan di pintu bulat, close-up pipinya, lebar ke tumpukan, lalu mundur melihat rumah berdiri lagi.
+- Klik cerita: Wolfie = "tiupan atau bersin" 7 dtk, selama rumah berdiri. Ranting dan daun beterbangan, rumah roboh, kamera dari belakang tumpukan ke Pip dan Pod yang panik, lalu ke wajah Wolfie.
 - Tetap seperti sekarang: klik rumah berdiri hanya goyang, klik tumpukan membuat rumah berdiri lagi, bisa diulang.
 - Kode: rumah ranting mendapat jendela tempat dua babi mengintip (pose `peek` dan `duck` yang ada dari scene 7), disembunyikan saat rumah roboh dan diganti babi panik di tumpukan; `travel` dan `knock` Wolfie dari scene 5.
 
@@ -154,7 +158,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 
 ### Urutan tahap pengerjaan (satu PR per tahap)
 
-0. **Bantuan tokoh dan rumah** (tanpa ubah scene): `createPig` `walkTo` (jalan tenang) dan properti di tangan; `createWolf` `travel` (jalan di jalur), `knock`, tahan napas; rumah jerami dan ranting `build(level)`; `createBrickHouse` `progress` dan pintu yang bisa dibuka. Tes di `tests/three-little-pigs-characters.test.mjs` (langkah halus, berhenti di tujuan, sendi < 0,13 rad per frame).
+0. **Bantuan tokoh dan rumah** (tanpa ubah scene): `createPig` `walkTo` (jalan tenang) dan properti di tangan; `createWolf` `travel` (jalan di jalur), `knock`; rumah jerami dan ranting `build(level)`; `createBrickHouse` `progress` dan pintu yang bisa dibuka. Tes di `tests/three-little-pigs-characters.test.mjs` (langkah halus, berhenti di tujuan, sendi < 0,13 rad per frame).
 1. **Scene 1** sampai **Scene 9** berurutan, satu PR per scene, dan bertanya dulu sebelum scene berikutnya (sama seperti keputusan Little Mermaid).
 2. Poles: SCENES.md, sw.js, cek durasi dan ritme semua cinematic.
 
@@ -165,7 +169,7 @@ Setiap tahap:
 
 ### Keputusan pengguna (2026-12-13)
 
-1. Scene 5 dan 6: setelah pembukaan rumah masih berdiri. Klik Wolfie meniup dan merobohkan rumah, klik tumpukan membuat rumah berdiri lagi, dan bisa diulang. Pembukaan berakhir dengan Wolfie siap meniup.
+1. Scene 5 dan 6: Wolfie meniup dan rumah roboh di pembukaan, lalu rumah berdiri lagi sebelum pembukaan selesai. Setelah itu klik Wolfie merobohkan rumah, klik tumpukan membuatnya berdiri lagi, dan bisa diulang.
 2. Tanpa gelembung kata: cukup suara ketukan.
 3. Pip tetap di tumpukan jerami (scene 5). Awal scene 6 hanya memperlihatkan dua babi di dalam rumah lewat jendela, tanpa adegan lari.
 4. Scene 8: tanpa tangga, Wolfie sudah di atap.
