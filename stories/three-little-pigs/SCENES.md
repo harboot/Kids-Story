@@ -42,7 +42,8 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 - Lokasi: padang kuning di tepi jalan desa, jalan setapak ke pintu Pip, sungai kecil dengan jembatan di belakang, genangan berlumpur, bal jerami, rumput dan batu, pohon apel, bunga, awan, bukit, dan gunung.
 - Klik: Pip, tokoh utama (menari sambil meniup suling, lalu melambai); rumah jerami bulat yang besar dan detail (atap bergoyang dan jerami beterbangan, lalu rumah bergoyang); gerobak jerami (berguling, lalu menumpahkan muatan); sapi (menguap dan melenguh, lalu mengibas ekor); bebek di genangan (berbaris berputar, lalu memercik); dua kelinci (melompat, lalu duduk mengendus); burung pipit (terbang ke atap, lalu mematuk); ladang gandum (gelombang berjalan).
 - Teks: "The first little pig found a cart full of golden straw by the meadow. He built a straw house in no time at all, while the ducks and rabbits watched, then sat down to play his flute."
-- Cinematic: menyusuri jalan desa ke gerobak jerami, memutari rumah jerami baru, lalu mundur ke Pip yang menari dan meniup suling.
+- Pembukaan (12 detik, `STRAW_STEPS`, diulang lewat tombol replay): Pip berjalan dari jalan desa ke gerobak jerami dan menepuknya (jerami melompat), lalu berjalan ke dekat rumah. Jerami terbang dari gerobak sementara rumah tumbuh: dinding naik dulu, lalu atap turun ke atasnya (3,8 sampai 7,9). Bebek dan kelinci menoleh, lalu Pip berjalan ke tempatnya, menari, dan meniup suling. Kamera turun dari jalan desa ke gerobak, ke jerami yang terbang, memutari rumah saat atapnya turun, lalu ke Pip.
+- Klik cerita (setiap klik kedua pada rumah jerami, `REBUILD_CINEMATIC` 7 detik): jerami terlepas dari dinding, lalu rumah dibangun lagi (dinding lalu atap) dengan jerami terbang dari gerobak, kamera memutar setengah lingkaran, dan Pip bersorak. Klik di antaranya tetap goyang atap atau goyang rumah.
 
 **scene3: The Stick House** (`sticks`, `sticks-scene.js`, `forest.js`): Pod membangun rumah ranting.
 
