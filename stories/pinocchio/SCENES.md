@@ -87,3 +87,19 @@ Status: scene 1 sampai 5 selesai; scene 6 sampai 9 menyusul.
 - Klik: Big Blue, tokoh utama dan yang terbesar (menyembur air berkilau, menguap lebar, atau ekornya menepuk air dengan cipratan); Pinocchio di batu (bergantian: menarik topinya erat lalu mengangguk berani, atau melompat ke laut "splash!", berenang karena kayu mengapung, lalu naik lagi ke batu; diklik saat berenang: melambai). Tidak ada klik hidung (hanya scene 5); Chirp di batu kecil (mengerik); nelayan tua di perahunya (reaksi melambai atau mengangkat topi); kepiting besar (berjalan miring sambil melambaikan capit, atau mencapit "klik-klik" dengan mata naik); bulan (bersinar lebih terang, jalur kilau di laut menyala); mercusuar (sinarnya berputar menyorot paus, bunyi peluit kabut); ombak (ombak besar naik lalu pecah memercik di sepanjang pantai).
 - Teks: "Late that night, Chirp brought big news: 'Your father sailed out to find you, and a giant whale swallowed his boat!' Far out in the moonlit sea, Pinocchio saw the huge whale. Without thinking twice, he jumped in and swam as fast as he could."
 - Cinematic: dari langit malam turun ke laut berkilau, Big Blue muncul dan menyembur di bawah bulan, sinar mercusuar menyapu ombak, kamera berbalik ke pantai, close-up wajah Pinocchio yang berani, lalu ia melompat ke air.
+
+**scene8: Inside the Whale** (`belly`, `belly-scene.js`, `belly.js`): di dalam perut Big Blue, Pinocchio menemukan Geppetto dengan lilinnya; mereka berpelukan, lalu Pinocchio menggelitik paus dengan bulu camar sampai Big Blue bersin.
+
+- Lokasi: perut paus seperti gua lembut merah muda keunguan, potongan tetap seperti rumah boneka (`createBellyRoom`): lengkungan panjang sepanjang x dengan lipatan lembut, sembilan rusuk melengkung seperti lengkungan katedral, bagian depan dibuang dan hanya digambar sebagai garis (ujung depan rusuk, tepi lengkungan, dan lingkaran ujung). Ujung kiri adalah mulut dengan bibir dan lempeng balin yang terbuka ke laut malam (cahaya biru bulan masuk), ujung kanan dinding lambung berlipat. Lantai berdaging bergelombang dengan tepi depan bergulung. Di dalam ada perahu Geppetto berlentera, meja kecil dengan lilin, roti, dan cangkir kaleng, peti untuk duduk, peti dan tong dari perahu, gulungan tali, selimut kain layar, jaring, kolam air bertepi daging dengan gelembung, dan ikan-ikan kecil. Cahaya hangat lilin menerangi tempat itu. Kamera dekat dan putarannya dibatasi sekitar 46° ke kiri dan kanan (`turnLimit`), jadi selalu melihat dari depan yang terbuka dan tidak pernah menembus dinding.
+- Saat scene dibuka (bersama cinematic): Geppetto bangun dan memeluk Pinocchio (5,6 detik), lalu Pinocchio menggelitik pertama kali (8,3 detik, tidak dihitung untuk bersin).
+- Klik:
+  - Geppetto, tokoh utama yang duduk di peti: berdiri, memeluk dan mengangkat Pinocchio tinggi, dan kacamatanya berembun.
+  - Pinocchio dengan bulu camar: menggelitik, paus bergumam "mmm" dan perut bergetar. Klik ketiga membuat paus bersin "AH-AH-CHOOO!": perut mengembang, lalu ada semburan air dan busa, perahu terlempar keluar lewat mulut lalu kembali, semua condong ke belakang, dan Chirp berputar. Tidak ada klik hidung (hanya scene 5).
+  - Chirp di peti kecil (mengerik).
+  - Lilin (nyala menjadi hati).
+  - Perahu (bergoyang, lentera berayun).
+  - Kolam (gelembung dan cipratan).
+  - Ikan kecil (berenang melingkar lebih cepat lalu melompat bergantian).
+  - Rusuk (bergetar saat paus bergumam "mmm").
+- Teks: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!"
+- Cinematic: kamera masuk lewat mulut paus yang terbuka, melayang di antara rusuk menuju cahaya lilin, close-up pelukan Geppetto dan Pinocchio, lalu bulu menggelitik dan semuanya bergetar.

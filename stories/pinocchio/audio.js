@@ -82,6 +82,10 @@ export const SOUNDS = Object.freeze({
   lighthouse: [note(45, 1.2, .03, 0, { wave: 'sine', attack: .2 }), note(45, 1, .025, 1.3, { wave: 'sine', attack: .2 })], // a soft foghorn
   moonShine: bell([79, 83, 86, 91], .025, { step: .2, duration: .6 }),
   hatTug: [tone(70, 74, .1, .03, 0, .01), tone(74, 79, .12, .03, .3, .01), note(79, .2, .03, .7, { wave: 'triangle' })],
+  // Inside Big Blue (scene 8).
+  hum: [note(43, 1.2, .035, 0, { wave: 'sine', attack: .3 }), note(47, .9, .025, .5, { wave: 'sine', attack: .3 })], // the whale's "mmm"
+  tickle: [0, .1, .2, .3, .4].map((t, k) => tone(84 + (k % 2) * 3, 86, .07, .02, t, .005)),
+  ahChoo: [tone(64, 70, .35, .03, 0, .05), tone(66, 74, .35, .035, .45, .05), noise(80, 44, .9, .07, 1, .7, .01), noise(60, 40, .8, .04, 1.2, .5, .1)], // "AH-AH-CHOOO!"
   // Things in the workshop.
   cuckoo: [note(79, .3, .05, 0, { wave: 'sine' }), note(76, .4, .05, .35, { wave: 'sine' }), note(79, .3, .04, .9, { wave: 'sine' }), note(76, .4, .04, 1.25, { wave: 'sine' })],
   sleepyCuckoo: [note(76, .5, .04, 0, { wave: 'sine' }), note(72, .7, .035, .55, { wave: 'sine' })],
