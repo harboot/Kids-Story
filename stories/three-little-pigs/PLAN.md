@@ -88,7 +88,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: Penny = "satu lapis lagi" 6 dtk. Satu baris bata tersusun di bawah tangannya, debu adukan berkilau, kamera dari dekat bergerak sepanjang dinding.
 - Kode: `createBrickHouse` dengan `progress` (jumlah bata terlihat dari jam, instanced count), Pip dan Pod `walkTo` lalu pose `laugh`.
 
-**scene5: Huff and Puff** (12 dtk)
+**scene5: Huff and Puff** (SELESAI, 12 dtk)
 - Beat: Wolfie datang dan mengetuk, menarik napas dan meniup, rumah jerami roboh, Pip menjerit di tumpukan. Rumah tetap roboh sampai pembukaan selesai. Saat mulai bermain rumah sudah berdiri lagi, supaya anak bisa merobohkannya sendiri (keputusan pengguna).
 - Pembukaan:
   - 0 sampai 3: Wolfie berjalan santai di jalan desa ke rumah jerami, ekornya bergoyang.

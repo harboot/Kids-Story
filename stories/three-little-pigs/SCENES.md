@@ -71,7 +71,8 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
   - Pip: bersembunyi di dalam dan tidak terlihat. Setelah rumah roboh ia terlihat panik di tumpukan jerami (tangan di kepala, kaget saat diklik).
   - Juga gerobak, sapi, bebek, kelinci, burung pipit, dan gandum.
 - Teks: "Along came Wolfie the wolf. 'Little pig, little pig, let me come in!' 'Not by the hair on my chinny chin chin!' So Wolfie huffed and puffed, the straw house blew down, and there was Pip, squealing in the heap of straw!"
-- Cinematic: dari belakang Wolfie ke pintu rumah jerami, close-up pipinya yang menggembung, melintasi jerami yang beterbangan, lalu kembali ke rumah yang rapuh dan Wolfie.
+- Pembukaan (12 detik, `HUFF_STEPS`, diulang lewat tombol replay): Wolfie berjalan dari jalan desa ke pintu rumah jerami dan mengetuk tiga kali (suara tok tok tok, tanpa gelembung kata, rumah bergoyang). Ia mundur ke tempatnya, menarik napas, dan meniup (6,6). Rumah roboh, Pip terlihat panik di tumpukan jerami, dan rumah tetap roboh sampai pembukaan selesai. Saat bermain dimulai, rumah langsung berdiri lagi dan Pip kembali bersembunyi di dalam (keputusan pengguna). Kamera dari belakang Wolfie, ke ketukan di pintu, close-up pipinya, lebar saat rumah roboh, lalu ke Pip di tumpukan.
+- Klik cerita (klik Wolfie selama rumah berdiri, `BLOW_CINEMATIC` 7 detik): tiupan besar, kamera dari samping Wolfie mengikuti embusan ke rumah yang roboh, lalu ke Pip. Selama rumah roboh, klik Wolfie tetap tiup atau bersin biasa, dan klik tumpukan membangun rumah lagi.
 
 **scene6: The Sticks Tumble Down** (`puff`, `puff-scene.js`): Wolfie meniup rumah ranting sampai roboh.
 
