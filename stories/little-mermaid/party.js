@@ -153,17 +153,24 @@ export function createDancingCouple({ THREE, kit, sound = () => {}, reducedMotio
       bow = variation ? hold(t, 0, .75, .25) : 0;
     },
     rest() { spinRate = 0; bow = 0; } });
+  // Story travel (scene 9's opening): `apart` stops the waltz and puts the girl at
+  // `x`/`z` (couple space) facing `yaw`, `walk` swings her legs as she comes up;
+  // `know` opens his arms as he knows her.
+  const travel = { apart: 0, x: .42, z: 0, yaw: -Math.PI / 2, walk: 0, know: 0 };
+  let walkClock = 0;
   return {
-    id: 'dancers', object: root, hit,
+    id: 'dancers', object: root, hit, travel,
+    get busy() { return reaction.active; },
     onTap() { sound(reaction.trigger() ? 'bowCouple' : 'partyDance'); },
     update(dt) {
       reaction.update(dt);
-      const calm = reducedMotion() ? .3 : 1;
-      waltz += dt * (.45 + spinRate * .25) * calm * (1 - bow);
-      step += dt * 2.6;
+      const calm = reducedMotion() ? .3 : 1, apart = travel.apart, together = 1 - apart;
+      waltz += dt * (.45 + spinRate * .25) * calm * (1 - bow) * together;
+      step += dt * 2.6; walkClock += dt * 7;
       spin += spinRate * dt;
       root.rotation.y = waltz;
-      she.rotation.y = -Math.PI / 2 + spin;
+      she.position.set(.42 + (travel.x - .42) * apart, 0, travel.z * apart);
+      she.rotation.y = -Math.PI / 2 + spin + Math.atan2(Math.sin(travel.yaw + Math.PI / 2), Math.cos(travel.yaw + Math.PI / 2)) * apart;
       const sway = Math.sin(step) * .05 * calm;
       prince.reset(); girl.reset();
       for (const [turn, lead] of [[turnHim, 1], [turnHer, -1]]) {
@@ -174,10 +181,22 @@ export function createDancingCouple({ THREE, kit, sound = () => {}, reducedMotio
         turn('rightElbow', -.6 * (1 - bow));
         turn('leftShoulder', -1 * (1 - bow), 0, .35 * (1 - bow));
         turn('leftElbow', -1 * (1 - bow));
-        turn('leftHip', Math.sin(step) * .18 * calm * lead * (1 - bow)); turn('rightHip', -Math.sin(step) * .18 * calm * lead * (1 - bow));
+        turn('leftHip', Math.sin(step) * .18 * calm * lead * (1 - bow) * together); turn('rightHip', -Math.sin(step) * .18 * calm * lead * (1 - bow) * together);
+      }
+      if (apart) {
+        // Apart: arms down by their sides; she walks up; he opens his arms, knowing her.
+        for (const turn of [turnHim, turnHer]) {
+          turn('rightShoulder', 1.15 * apart, 0, .1 * apart); turn('rightElbow', .5 * apart);
+          turn('leftShoulder', 1 * apart, 0, -.25 * apart); turn('leftElbow', .9 * apart);
+        }
+        const stride = Math.sin(walkClock) * .45 * travel.walk;
+        turnHer('leftHip', -stride); turnHer('rightHip', stride);
+        const know = travel.know;
+        turnHim('rightShoulder', -1.2 * know, 0, -.5 * know); turnHim('leftShoulder', -1.2 * know, 0, .5 * know);
+        turnHim('head', -.15 * know);
       }
     },
-    reset() { reaction.reset(); spin = 0; },
+    reset() { reaction.reset(); spin = 0; waltz = 0; travel.apart = travel.walk = travel.know = 0; },
   };
 }
 
@@ -206,6 +225,7 @@ export function createRailMermaid({ THREE, sparkles, sound = () => {}, reducedMo
   const towardCouple = couple ? Math.atan2(Math.sin(Math.atan2(couple.x - x, couple.z - z) - yaw), Math.cos(Math.atan2(couple.x - x, couple.z - z) - yaw)) : 1;
   return {
     id: 'little-mermaid', object: root, hit,
+    get busy() { return reaction.active; },
     onTap() { sparkled = false; sound(reaction.trigger() ? 'wish' : 'railSigh'); },
     update(dt) {
       reaction.update(dt);

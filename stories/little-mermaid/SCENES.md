@@ -88,6 +88,8 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene9: The Party Ship** (`party`): pangeran bahagia bersama gadis dari pantai, putri duyung mendoakan mereka.
 
 - Lokasi: kapal besar di malam hari di laut tenang, dek sebagai lantai, tenda bergaris, untaian lentera, bendera besar, bulan di laut, pulau-pulau di kejauhan, prasmanan dan balon.
+- Saat scene dibuka (bersama cinematic 12 detik, `PARTY_STEPS`): kembang api di atas kapal (0,4 dan 1,3), gadis dari pantai naik ke dek dan berjalan ke pangeran (1,4 sampai 3,6), pangeran mengenalinya dan membuka tangan (3,4 sampai 5), mereka mulai berdansa dan gadis berputar (5,5); putri duyung di pagar menatap laut dan menghela napas (6,5), lalu menoleh dengan tangan di dada mendoakan mereka (9,4) saat kembang api mekar (9,8 dan 10,4).
+- Klik cerita: putri duyung memutar cinematic klik `WISH_CINEMATIC` (7,4 detik): dari belakangnya terlihat pasangan yang berdansa, lalu wajahnya saat ia mendoakan mereka, lalu kembang api di langit.
 - Klik: lentera (menyala warna baru, lalu berkedip bergantian); pangeran dan gadis berdansa (berputar, lalu membungkuk); tamu, pelaut, anak, pemain harpa; kembang api; putri duyung di pagar kapal (memandang laut dan menghela napas, lalu mendoakan dengan tangan di dada).
 - Teks: "One day, the prince met the girl from the beach again. He thought she had saved him, and they were very happy together. The Little Mermaid felt sad, but she wished them joy with all her heart."
 - Cinematic: dari langit berbintang turun ke kapal penuh lentera, pangeran dan gadis berdansa, memutari mereka, lalu putri duyung di pagar kapal.
