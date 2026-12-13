@@ -93,7 +93,7 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
         if (c >= wall.top(mid)) continue;
         if (wall.holes.some(h => mid > h.a && mid < h.b && c >= h.y0 && c < h.y1)) continue;
         const [px, pz] = wall.at(mid);
-        cells.push({ x: px, y: (c + .5) * BH + .2, z: pz, len: b - a, yaw: wall.yaw, top: c === wall.top(mid) - 1 });
+        cells.push({ x: px, y: (c + .5) * BH + .2, z: pz, len: b - a, yaw: wall.yaw, top: c === wall.top(mid) - 1, below: wall.top(mid) - 1 - c });
       }
     }
   }
@@ -102,10 +102,19 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const mortar = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lambert(THREE, 0xc8c0b0), cells.length);
   mortar.name = 'Mortar';
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), color = new THREE.Color();
+  // The bricks Penny lays in the story (scene 4): the top two courses of the stepped
+  // front wall at her end, in laying order (low courses first). `laid` (0..1) says how many are in; the newest
+  // drops into place. The others are always there.
+  const work = finished ? [] : cells.map((cell, i) => ({ cell, i })).filter(({ cell }) => Math.abs(cell.z - D) < .05 && cell.x > -W && cell.x < -1.2);
+  const laying = work.filter(({ cell }) => cell.below < 2).sort((a, b) => a.cell.y - b.cell.y || a.cell.x - b.cell.x).map(w => w.i);
+  const order = new Map(laying.map((i, k) => [i, k]));
+  let laid = 1;
   const place = (i, lift = 0, tilt = 0) => {
-    const cell = cells[i];
+    const cell = cells[i], k = order.get(i);
+    let scale = 1;
+    if (k !== undefined) { const frac = Math.max(0, Math.min(1, laid * laying.length - k)); scale = frac > 0 ? 1 : 0; lift += (1 - smooth(frac)) * .4; }
     q.setFromAxisAngle(up, cell.yaw + tilt);
-    bricks.setMatrixAt(i, m.compose(at.set(cell.x, cell.y + lift, cell.z), q, size.set(cell.len - .022, BH - .022, BT)));
+    bricks.setMatrixAt(i, m.compose(at.set(cell.x, cell.y + lift, cell.z), q, size.set((cell.len - .022) * scale, (BH - .022) * scale, BT * scale)));
   };
   cells.forEach((cell, i) => {
     place(i);
@@ -115,6 +124,7 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   });
   root.add(bricks, mortar);
   const topCells = cells.map((c, i) => (c.top ? i : -1)).filter(i => i >= 0).filter((_, k) => k % 3 === 0);
+  const topSet = new Set(topCells);
   const body = addGroup(THREE, root, 'Brick house body');
   // Stone footing and a dark inside floor.
   kit.mesh(kit.box, stone, 0, .1, 0, width + BT + .16, .2, depth + .16, body);
@@ -266,6 +276,22 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   };
   return {
     id: 'brick-house', object: root, hit, root, torches, chimneyTop,
+    /** How many of the bricks Penny lays are in (0..1), set by the story; `bricks` is how many that is. */
+    get laid() { return laid; },
+    bricks: laying.length,
+    setLaid(value) {
+      const was = Math.floor(laid * laying.length + 1e-9), next = Math.max(0, Math.min(1, value));
+      if (next === laid) return 0;
+      laid = next;
+      const now = Math.floor(laid * laying.length + 1e-9);
+      for (const i of laying) { // the mortar bed shows with its brick
+        const shown = order.get(i) < laid * laying.length, cell = cells[i];
+        q.setFromAxisAngle(up, cell.yaw);
+        mortar.setMatrixAt(i, m.compose(at.set(cell.x, cell.y, cell.z), q, shown ? size.set(cell.len, BH, BT * .8) : size.set(0, 0, 0)));
+      }
+      mortar.instanceMatrix.needsUpdate = true;
+      return now - was; // bricks put in since the last call
+    },
     onTap() { flared = false; sound(reaction.trigger() ? 'torch' : 'bricksStack'); },
     update(dt) {
       reaction.update(dt);
@@ -274,6 +300,7 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
         const hop = pop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (pop - (k % 12) * .05) / .3))) : 0;
         place(i, hop * .25 * calm, hop * .15);
       });
+      for (const i of laying) if (!topSet.has(i)) place(i); // the bricks being laid drop in
       bricks.instanceMatrix.needsUpdate = true;
       for (const torch of torches) torch.update(dt, flare, calm);
       if (flare > .6 && !flared && sparkles) { flared = true; for (const torch of torches) sparkles.emit(torch.top(), { amount: 8, spread: .2, speed: 1, size: .07, life: 1.2, tint: 0xffc060 }); }
@@ -377,6 +404,7 @@ export function createOwl({ THREE, scene, kit, sound = () => {}, reducedMotion =
     rest() { look = 0; spread = 0; } });
   return {
     id: 'owl', object: root, hit,
+    get busy() { return reaction.active; }, // a story action should not tap it again mid-reaction
     onTap() { sound(reaction.trigger() ? 'owlFlap' : 'hoot'); },
     update(dt) {
       reaction.update(dt);
