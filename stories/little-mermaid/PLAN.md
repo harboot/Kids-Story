@@ -136,7 +136,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: penari = tarian 7 dtk. Kamera memutar penuh di sekelilingnya saat ia berputar dan ber-arabesque, tamu bersorak di akhir.
 - Kode: pose berbaring lalu bangun dan berdiri (`createDancer` mode baru), pangeran berjalan di jalur. Tes: transisi pose halus, keduanya berhenti di titik tari.
 
-**scene9: The Party Ship**
+**scene9: The Party Ship** (SELESAI)
 - Beat: pangeran bersama gadis; ia mendoakan dari pagar.
 - Pembukaan (10 dtk):
   - 0: kapal pesta dan kembang api.
