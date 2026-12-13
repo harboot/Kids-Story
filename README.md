@@ -220,7 +220,7 @@ Without parameters the page opens Choose Story. Open a scene directly with `?sto
 The third story (`stories/pinocchio/`, plan: nine scenes after Collodi's novel, with
 Pinocchio, Geppetto, Chirp the cricket, Stella the star fairy, Bruno the bear, Wick
 the rabbit and Big Blue the whale; see `stories/pinocchio/SCENES.md`). Stage 1 is the
-foundation: the story is listed in Choose Story (placeholder thumbnail), and scene 1
+foundation: the story is listed in Choose Story, and scene 1
 has Geppetto's workshop on a golden afternoon as a doll's house (`rooms.js`:
 `createWorkshopRoom`, solid plaster walls with a round window, a tiled roof, the
 front wall, door and window drawn only as lines with `createOutline`; no fading
