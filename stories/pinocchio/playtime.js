@@ -409,7 +409,7 @@ export function createPartyBoat({ THREE, scene, kit, sound = () => {}, sparkles,
 }
 
 /** A big lit Ferris wheel on a little islet out at sea (scenery): it turns slowly, its bulbs glow. */
-export function createFerrisWheel({ THREE, scene, kit }, { x, z, yaw = 0, radius = 4.5 }) {
+export function createFerrisWheel({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { id = 'ferris', x, z, yaw = 0, radius = 4.5 }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Ferris wheel', x, 0, z, yaw);
   mesh(new THREE.CylinderGeometry(4, 5, 1, 12), matte(0x6a8a5a), 0, -.3, 0, 1, 1, 1, root);
@@ -424,11 +424,20 @@ export function createFerrisWheel({ THREE, scene, kit }, { x, z, yaw = 0, radius
     mesh(kit.box, glow(THREE, LIGHTS[k % LIGHTS.length], .7), 0, -.35, 0, .5, .45, .5, cabin);
     cabins.push(cabin);
   }
-  let angle = 0;
+  // Tap: the wheel turns faster for a while (and the scene plays a camera moment round it).
+  const hit = createHitBox(THREE, root, { radius: radius + .6, y: radius + 1.2, name: `${id} hit area` });
+  let angle = 0, boost = 0, boostWant = 0;
+  const reaction = createTapReaction({ duration: 6, apply(t) { boostWant = hold(t, 0, .85, .15); }, rest() { boostWant = 0; } });
   return {
-    root,
-    update(dt) { angle += dt * .15; wheel.rotation.z = angle; for (const cabin of cabins) cabin.rotation.z = -angle; },
-    reset() { angle = 0; },
+    id, root, object: root, hit,
+    onTap() { reaction.trigger(); sound('carousel'); },
+    update(dt) {
+      reaction.update(dt);
+      boost = ease(boost, boostWant, dt, 3, .8);
+      angle += dt * (.15 + boost * .45) * (reducedMotion() ? .5 : 1);
+      wheel.rotation.z = angle; for (const cabin of cabins) cabin.rotation.z = -angle;
+    },
+    reset() { reaction.reset(); angle = boost = boostWant = 0; },
   };
 }
 
