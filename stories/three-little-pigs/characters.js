@@ -303,7 +303,11 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
   let catchArms = 0, play = 0, fiddling = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, partyClock = x * 2.3 + z, partyW = 1, partyNote = 0, ducking = 0, duckWant = false, peekClock = x * 1.7, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
-  let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0;
+  let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0, walkClock = 0;
+  // Story travel (the cinematic openings): `weight` blends the pig from its own spot
+  // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
+  // the legs and arms in a calm walk.
+  const travel = { weight: 0, x, z, yaw, walk: 0 };
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
@@ -331,7 +335,9 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   const sounds = { pip: ['flute', 'pigWave'], pod: ['hatToss', 'pigWave'], penny: [ladle ? 'potLid' : 'shovel', 'salute'], mother: ['hanky', 'hug'] }[kind];
   const at = new THREE.Vector3();
   return {
-    id: look.id, root, object: root, hit, character, head,
+    id: look.id, root, object: root, hit, character, head, travel,
+    /** True while a tap reaction plays (a story action should not tap it again then). */
+    get busy() { return reaction.active; },
     /** Run to a new spot (x, z), then face `toYaw`; `panicky` says whether he panics there. */
     dashTo(tx, tz, toYaw = yaw, panicky = false, time = 1.6) { dash = { t: 0, time, fx: root.position.x, fz: root.position.z, fyaw: root.rotation.y, tx, tz, tyaw: toYaw, panic: panicky }; },
     get panicking() { return panicking; },
@@ -391,8 +397,19 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         const away = duckWant || (peekClock % 7) > 5.6;
         ducking += Math.max(-dt * 2.2, Math.min(dt * 2.2, (away ? 1 : 0) - ducking));
       }
+      const tw = travel.weight;
+      if (tw > 0) { px += (travel.x - px) * tw; pz += (travel.z - pz) * tw; heading += Math.atan2(Math.sin(travel.yaw - heading), Math.cos(travel.yaw - heading)) * tw; }
       root.position.set(px, y - smoothStep(ducking) * .75 * scale, pz);
       root.rotation.y = heading;
+      const strolling = travel.walk * tw;
+      if (strolling > .001) { // a calm walk: legs and arms swing from a phase clock
+        walkClock += dt * 6.5;
+        const swing = Math.sin(walkClock) * strolling * calm;
+        turn('leftHip', -.4 * swing); turn('rightHip', .4 * swing);
+        turn('leftKnee', .35 * Math.max(0, swing)); turn('rightKnee', .35 * Math.max(0, -swing));
+        turn('leftShoulder', .3 * swing); turn('rightShoulder', -.3 * swing);
+        character.root.position.y += Math.abs(Math.sin(walkClock)) * .025 * strolling;
+      }
       if (panicW > .01) { // hands on his head, looking this way and that
         turn('leftShoulder', -2.6 * panicW, 0, .35 * panicW); turn('rightShoulder', -2.6 * panicW, 0, -.35 * panicW);
         turn('leftElbow', -2 * panicW); turn('rightElbow', -2 * panicW);
@@ -491,7 +508,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; },
   };
 }
 
@@ -531,6 +548,11 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
   }
   tail.rotation.x = .5;
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: 'wolfie hit area' });
+  // Story travel (the cinematic openings), as for the pigs: `weight` blends him from
+  // his spot to the scene's (x, z, yaw); `walk` swings his legs; `knock` (0..1) raises
+  // his right fist and raps on a door.
+  const travel = { weight: 0, x, z, yaw, walk: 0, knock: 0 };
+  let walkClock = 0, knockClock = 0, travelled = false;
   let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false, tired = 0, pant = 0, blown = 0, sorry = 0, eat = 0, chew = 0, dinnerW = 1, dinnerClock = x;
   // At dinner (scene 9) he holds a spoon: a tap and his tummy rumbles, he bows his head,
   // sorry; then he eats his soup happily, his tail wagging.
@@ -576,7 +598,17 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
     rest() { inhale = 0; blow = 0; sneeze = 0; } });
   return {
     id: look.id, root, object: root, hit, character, head,
+    travel,
     get tired() { return tired; },
+    /** True while a tap reaction plays (a story action should not tap it again then). */
+    get busy() { return reaction.active; },
+    /** A story blow (the openings): always the big huff, never the sneeze. Ignored while he is busy. */
+    blow() {
+      if (reaction.active || dinner) return false;
+      if (huffs > 1) { this.onTap(); return true; }
+      reaction.reset(); blew = false; reaction.trigger(); sound('huff');
+      return true;
+    },
     onTap() {
       if (huffs > 1) { if (reaction.active) return; blown = 0; reaction.trigger(); sound('huff'); return; }
       if (dinner) { sound(reaction.trigger() ? 'slurp' : 'rumble'); return; }
@@ -604,6 +636,30 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
         turn(`${side}Knee`, .45 * tired);
       }
       character.root.position.y = -.06 * tired * look.height;
+      // Only while travelling (scenes such as the chimney place him themselves otherwise);
+      // when the weight drops back to 0 he is put home once.
+      const tw = travel.weight;
+      if (tw > 0 || travelled) {
+        root.position.x = x + (travel.x - x) * tw; root.position.z = z + (travel.z - z) * tw;
+        root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
+        travelled = tw > 0;
+      }
+      const strolling = travel.walk * tw;
+      if (strolling > .001) { // a calm, loose-limbed walk from a phase clock
+        walkClock += dt * 5.5;
+        const swing = Math.sin(walkClock) * strolling * calm;
+        turn('leftHip', -.42 * swing); turn('rightHip', .42 * swing);
+        turn('leftKnee', .4 * Math.max(0, swing)); turn('rightKnee', .4 * Math.max(0, -swing));
+        turn('leftShoulder', .3 * swing); turn('rightShoulder', -.3 * swing);
+        character.root.position.y += Math.abs(Math.sin(walkClock)) * .03 * strolling;
+      }
+      const knock = travel.knock * tw;
+      if (knock > .001) { // fist up at the door, rapping: the forearm swings from a phase clock
+        knockClock += dt * 9;
+        turn('rightShoulder', -1.35 * knock, 0, .1 * knock);
+        turn('rightElbow', (-1.1 + Math.max(0, Math.sin(knockClock)) * .4 * calm) * knock);
+        turn('head', .08 * knock);
+      } else knockClock = 0;
       if (dinner) { // between taps he keeps eating: spoonfuls of soup, chewing, tail wagging
         dinnerW += Math.max(-dt * 2, Math.min(dt * 2, (reaction.active ? 0 : 1) - dinnerW));
         dinnerClock += dt;
@@ -620,6 +676,6 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       nose.scale.setScalar(1 + sneeze * .25);
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (1.1 - .5 * sneeze + Math.sin(breathe * .7 + s) * .05 * calm); });
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.knock = 0; if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; } },
   };
 }

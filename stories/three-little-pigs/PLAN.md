@@ -158,7 +158,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 
 ### Urutan tahap pengerjaan (satu PR per tahap)
 
-0. **Bantuan tokoh dan rumah** (tanpa ubah scene): `createPig` `walkTo` (jalan tenang) dan properti di tangan; `createWolf` `travel` (jalan di jalur), `knock`; rumah jerami dan ranting `build(level)`; `createBrickHouse` `progress` dan pintu yang bisa dibuka. Tes di `tests/three-little-pigs-characters.test.mjs` (langkah halus, berhenti di tujuan, sendi < 0,13 rad per frame).
+0. **Bantuan tokoh dan rumah** (SELESAI: `travel` {weight, x, z, yaw, walk} dan `busy` untuk babi dan Wolfie, `travel.knock` dan `blow()` untuk Wolfie, `setLevel()` untuk rumah jerami dan ranting, tes `tests/three-little-pigs-travel.test.mjs`. `progress` dan pintu rumah bata dibuat di scene 4 dan 7, saat dipakai) (tanpa ubah scene): `createPig` `walkTo` (jalan tenang) dan properti di tangan; `createWolf` `travel` (jalan di jalur), `knock`; rumah jerami dan ranting `build(level)`; `createBrickHouse` `progress` dan pintu yang bisa dibuka. Tes di `tests/three-little-pigs-characters.test.mjs` (langkah halus, berhenti di tujuan, sendi < 0,13 rad per frame).
 1. **Scene 1** sampai **Scene 9** berurutan, satu PR per scene, dan bertanya dulu sebelum scene berikutnya (sama seperti keputusan Little Mermaid).
 2. Poles: SCENES.md, sw.js, cek durasi dan ritme semua cinematic.
 
