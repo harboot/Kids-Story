@@ -41,13 +41,14 @@ test('puff: Wolfie blows the stick house down, and Pod and Pip show in the heap'
   const target = id => scene.tapTargets.find(t => t.id === id);
   const run = seconds => { for (let t = 0; t < seconds; t += 1 / 60) scene.update(1 / 60); };
   const house = target('stick-house'), pigs = [target('pod'), target('pip')], heap = () => house.object.getObjectByName('Stick heap');
+  run(13); // past the opening (it blows the house down itself, and stands it again for play)
   assert.ok(pigs.every(pig => !pig.object.visible), 'both pigs hide inside');
   house.onTap();
   run(3);
   assert.equal(heap().visible, false, 'a tap only wobbles the standing house');
-  for (let round = 0; round < 2; round++) { // a huff, then a sneeze: both blow it down
-    target('wolfie').onTap();
-    run(5);
+  for (let round = 0; round < 2; round++) { // it can be blown down and rebuilt again and again
+    target('wolfie').onTap(); // while the house stands: his big blow (scene 6's story tap)
+    run(6.5);
     assert.equal(heap().visible, true, `blow ${round + 1} knocks the house down`);
     assert.ok(pigs.every(pig => pig.object.visible), 'Pod and Pip are seen in the sticks');
     house.onTap();

@@ -103,7 +103,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Tetap seperti sekarang: klik rumah yang berdiri hanya goyang, klik tumpukan membuat rumah berdiri lagi (Pip bersembunyi lagi), dan bisa diulang. Pip tetap di tumpukan jerami, tidak lari.
 - Kode: `createWolf` mendapat `travel` (berjalan di jalur, `createPathMover`) dan pose `knock`. Rumah dirobohkan dari jam cerita (`blowDown()` yang ada), lalu dipasang berdiri lagi seketika saat pembukaan selesai (juga saat dilewati dengan hurry atau reduced motion).
 
-**scene6: The Sticks Tumble Down** (12 dtk)
+**scene6: The Sticks Tumble Down** (SELESAI, 12 dtk)
 - Beat: Pip dan Pod bersembunyi di rumah ranting, Wolfie mengetuk, meniup, rumah roboh, dua babi menjerit. Rumah tetap roboh sampai pembukaan selesai dan sudah berdiri lagi saat mulai bermain, sama seperti scene 5.
 - Pembukaan:
   - 0 sampai 2,5: kamera turun ke rumah ranting. Pip dan Pod terlihat di jendela rumah, berpelukan dan mengintip (tidak ada adegan lari; keputusan pengguna).
