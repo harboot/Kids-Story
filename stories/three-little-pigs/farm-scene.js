@@ -7,6 +7,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
+import { smooth } from '../../core/math.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createAppleTree, createChickens, createClothesline, createClouds, createCountryside, createFlowersAndButterflies, createMountains, createRoofBirds, createVegetablePatch, createWell, createWindmill, createWoodCottage } from './farm.js';
@@ -21,29 +23,58 @@ export const FARM = Object.freeze({ grass: 0x8fca6a, dark: 0x6fae55, path: 0xd8b
 export const FARM_LAYOUT = Object.freeze({
   cottage: { x: -.4, z: -2.2 },
   mother: { x: -.4, z: -.1, yaw: .1 },
-  pigs: [{ kind: 'pip', x: 1.6, z: 1.9, yaw: -.35 }, { kind: 'pod', x: .1, z: 2.7, yaw: .05 }, { kind: 'penny', x: -1.5, z: 2.1, yaw: .4 }],
+  // The three little pigs end the opening out on the dirt path, setting off, turned
+  // back to wave to their mother; the opening starts them in front of her.
+  pigs: [{ kind: 'pip', x: 2.3, z: 5.5, yaw: -2.75 }, { kind: 'pod', x: 1.4, z: 6.1, yaw: -2.9 }, { kind: 'penny', x: .5, z: 5.4, yaw: -3.0 }],
+  front: [{ x: .8, z: 1.5 }, { x: -.4, z: 1.8 }, { x: -1.6, z: 1.5 }],
+  via: [{ x: 1.9, z: 3.4 }, { x: 1.2, z: 3.8 }, { x: .3, z: 3.4 }],
   well: { x: 4.4, z: -.4, yaw: -.6 },
   clothesline: { x: -5, z: -1.2, yaw: .4, length: 2.8 },
   chickens: { x: 3.6, z: 3.4 },
   patch: { x: 3.4, z: -4.6, yaw: -.3 },
   trees: [{ id: 'apple-tree-1', x: 5.6, z: -6.2, seed: 1 }, { id: 'apple-tree-2', x: -5.6, z: 3, seed: 2 }, { id: 'apple-tree-3', x: -4.4, z: -6, seed: 3, size: .9 }],
   windmill: { x: -15, z: -19 },
-  flowers: [{ x: 2.2, z: -1.6 }, { x: -2.8, z: 4.6 }, { x: 5.4, z: 1.8 }, { x: -6.4, z: -3.6 }, { x: 1.6, z: 6.2 }],
+  flowers: [{ x: 2.2, z: -1.6 }, { x: -2.8, z: 4.6 }, { x: 5.4, z: 1.8 }, { x: -6.4, z: -3.6 }, { x: -1.6, z: 6.8 }],
 });
 const L = FARM_LAYOUT;
+const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
+const facing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+
+// The opening's story actions, in step with the camera (seconds): Mother Pig waves
+// her handkerchief ("You are big now"), hugs her three little ones, they walk off
+// down the dirt path one after another, then turn back and wave goodbye.
+export const FARM_STEPS = Object.freeze({ hanky: 2.6, hug: 5.3, walk: [6.9, 9.7], stagger: .2, wave: [10, 11.6], settle: 12.6 });
+const WALKS = L.pigs.map((home, i) => createPathMover([[L.front[i].x, 0, L.front[i].z], [L.via[i].x, 0, L.via[i].z], [home.x, 0, home.z]], { smoothing: .8 }));
+
+// The story tap on Mother Pig (every other tap): "Goodbye, my dears!" She waves her
+// handkerchief, the three little pigs wave back from the path, and the camera goes
+// from beside her to the pigs and back to her smiling face.
+export const FAREWELL = Object.freeze({ mother: [.3, 5.2], pigs: [1.3, 5.6], stagger: .25, end: 6.6 });
+const PIGS_AT = [1.43, 1.1, 5.67]; // the middle of the three on the path
+export const FAREWELL_CINEMATIC = Object.freeze({
+  duration: 7, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.4, look: PIGS_AT, angle: -2.35, distance: 4.6, height: 1.5 }, // from beside Mother Pig, out to the path
+    { t: 3.6, look: PIGS_AT, angle: -2.9, distance: 3.2, height: .5 }, // the pigs waving back
+    { t: 5.6, look: [L.mother.x, 1.5, L.mother.z], angle: .35, distance: 3.2, height: .3 }, // her smiling face
+  ]),
+});
 
 /**
- * The 10-second opening cinematic follows the story text: from the sky above the
- * hills, down along the dirt path to the cottage, close to Mother Pig ("you are
- * big now"), then a slow turn round the three little pigs as they set off, waving.
+ * The 12-second opening cinematic follows the story text: from the sky above the
+ * hills, down to Mother Pig waving her handkerchief to her little ones ("you are
+ * big now"), close as she hugs them, ahead of them as they walk off down the dirt
+ * path, then round to the side as they turn and wave goodbye.
  */
 export const FARM_INTRO = Object.freeze({
-  duration: 10,
+  duration: 12,
   keys: Object.freeze([
     { t: 0, look: [0, 1, 7], angle: .2, distance: 6, height: 16 },
-    { t: 2.5, look: [.6, .8, 4.5], angle: .15, distance: 5, height: 2.4 },
-    { t: 5, look: [L.mother.x, 1.5, L.mother.z], angle: .3, distance: 3, height: .4 },
-    { t: 7.6, look: [0, 1, 2.2], angle: -1, distance: 4.2, height: 1.2 },
+    { t: 2.6, look: [L.mother.x, 1.3, .6], angle: .5, distance: 5, height: 1.4 },
+    { t: 5.2, look: [L.mother.x, 1.1, .8], angle: 1.1, distance: 3.6, height: .6 },
+    { t: 7.6, look: [1.2, 1, 3.8], angle: .25, distance: 5.2, height: 1.4 },
+    { t: 10, look: [.5, 1.2, 2.6], angle: -1.3, distance: 6.5, height: 2 },
   ]),
 });
 
@@ -133,10 +164,70 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const clouds = createClouds(ctx, { count: 16 });
   const things = [mother, ...pigs, birds, chickens, ...trees, well, clothesline, windmill];
 
+  // The opening: what the story text says happens, played as the camera flies in.
+  const S = FARM_STEPS;
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < S.settle) story = S.settle; // straight to the end: the pigs out on the path
+      const before = story;
+      story += dt;
+      const passed = at => before < at && story >= at;
+      pigs.forEach((pig, i) => {
+        const start = S.walk[0] + i * S.stagger, end = S.walk[1] + i * S.stagger;
+        const u = smooth((story - start) / (end - start)), { position, yaw } = WALKS[i].progress(u);
+        const toMother = facing(L.front[i], L.mother);
+        Object.assign(pig.travel, {
+          x: position[0], z: position[2],
+          yaw: u >= 1 ? yaw : turnTo(toMother, yaw, smooth((story - start) / .5)), // turn from her to the path
+          weight: 1 - smooth((story - end) / .6), // at the path's end: turn back round to face her (their own spot)
+          walk: hold(story, start, end - .2, .35),
+          wave: hold(story, S.wave[0] + i * S.stagger, S.wave[1], .7), // arm up and down gently (< 0.13 rad a frame)
+        });
+      });
+      mother.travel.wave = hold(story, S.wave[0] - .2, S.wave[1] + .2, .7);
+      if (passed(S.hanky) && !mother.busy) mother.onTap(); // the handkerchief: "you are big now!"
+      if (passed(S.hug) && !mother.busy) mother.onTap(); // then a hug
+      if (passed(S.wave[0])) { sound('pigWave'); sound('hanky'); }
+      if (passed(S.settle) && !mother.busy) mother.reset(); // her next tap starts from her first reaction again
+    },
+    reset() { story = 0; for (const pig of [mother, ...pigs]) { pig.travel.weight = pig.travel.walk = pig.travel.wave = 0; } },
+  };
+
+  // The story tap on Mother Pig: every other tap a goodbye (FAREWELL_CINEMATIC); the
+  // taps in between are her usual handkerchief and hug.
+  let farewell = -1, goodbyeNext = true;
+  const goodbye = {
+    update(dt) {
+      if (farewell < 0) return;
+      const before = farewell;
+      farewell += dt;
+      const passed = at => before < at && farewell >= at;
+      mother.travel.wave = hold(farewell, FAREWELL.mother[0], FAREWELL.mother[1], .7);
+      pigs.forEach((pig, i) => { pig.travel.wave = hold(farewell, FAREWELL.pigs[0] + i * FAREWELL.stagger, FAREWELL.pigs[1], .7); });
+      if (passed(FAREWELL.mother[0])) sound('hanky');
+      if (passed(FAREWELL.pigs[0])) sound('pigWave');
+      if (farewell > FAREWELL.end) { farewell = -1; for (const pig of [mother, ...pigs]) pig.travel.wave = 0; }
+    },
+    reset() { farewell = -1; goodbyeNext = true; },
+  };
+  const ready = () => story > S.settle && farewell < 0;
+  const motherTarget = {
+    ...mother,
+    cinematic: () => (goodbyeNext && ready() && !mother.busy ? FAREWELL_CINEMATIC : null),
+    onTap() {
+      if (goodbyeNext && ready() && !mother.busy) { farewell = 0; goodbyeNext = false; return; }
+      if (farewell < 0) goodbyeNext = true;
+      mother.onTap();
+    },
+  };
+
   return template.complete({
-    tapTargets: [...things, cottageTarget].map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: [motherTarget, ...things.filter(t => t !== mother), cottageTarget].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
+      opening.update(dt);
+      goodbye.update(dt);
       cottageReaction.update(dt);
       cottage.root.scale.set(1 + wiggle * .02, 1 - wiggle * .015, 1 + wiggle * .02);
       for (const thing of things) thing.update(dt);
@@ -145,6 +236,6 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
       clouds.update(dt);
       sparkles.update(dt);
     },
-    reset() { cottageReaction.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
+    reset() { cottageReaction.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); goodbye.reset(); },
   });
 }

@@ -25,7 +25,7 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
   - Untuk melihat interior (scene 8 dan 9), hanya dinding depan yang dihilangkan, seperti rumah boneka. Dinding depan, pintu, dan jendelanya hanya tampil sebagai garis kerangka (`createBrickHouse` dengan `finished` dan `cutaway`).
 - Saat idle, tokoh tidak hanya diam (scene 9: bernyanyi, tertawa, bersulang, bertepuk, makan).
 - Aset cerita ini hanya ada di folder ini, dengan jenis pohon sendiri, dan tidak mengimpor dari `stories/little-mermaid/`.
-- Aturan umum (ukuran minimal 1,4 unit, tokoh utama terbesar, reaksi tenang 1,6 sampai 2,6 detik, cinematic 10 detik, kamera maju 30% saat klik) sama dengan cerita lain (lihat `AGENTS.md`).
+- Aturan umum (ukuran minimal 1,4 unit, tokoh utama terbesar, reaksi tenang 1,6 sampai 2,6 detik, cinematic 10 detik atau sampai 14 detik bila ada aksi cerita, kamera maju 30% saat klik) sama dengan cerita lain (lihat `AGENTS.md`).
 
 ## Adegan
 
@@ -34,7 +34,8 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 - Lokasi: peternakan Ibu Babi di pagi hari. Pondok kayu dekoratif dengan atap papan dan sirap (burung di bubungan, cerobong), pagar, sumur, jemuran, ayam dan anak ayam, kebun sayur, kincir angin di kejauhan, pohon apel, bunga dan kupu-kupu, banyak awan, pohon, bukit, dan gunung. Tanpa rumah lain atau desa.
 - Klik: Ibu Babi, tokoh utama (melambaikan sapu tangan, lalu memeluk); Pip (meniup suling, nada musik melayang); Pod (melempar topi jerami lalu menangkapnya); Penny (mengangkat sekop, lalu memberi hormat); induk ayam dan anaknya (berbaris berputar, lalu mengepak dan melompat); tiga burung di atap (melompat dan berkicau, lalu terbang memutar); sumur (ember naik dengan percikan); jemuran (kain berkibar); pohon apel; pondok; kincir angin.
 - Teks: "Once upon a time, three little pigs lived with their mother on a sunny farm. One morning she said, 'You are big now. Go and build houses of your own!'"
-- Cinematic: dari langit di atas bukit, menyusuri jalan tanah ke pondok, close-up Ibu Babi, lalu memutari ketiga babi yang berangkat sambil melambai.
+- Pembukaan (12 detik, `FARM_STEPS`, diulang lewat tombol replay): ketiga babi mulai berdiri di depan Ibu Babi. Ia melambaikan sapu tangan (2,6), memeluk mereka (5,3), lalu ketiganya berjalan bergiliran menyusuri jalan tanah (6,9 sampai 10,1) dan berbalik melambai ke ibunya (10). Kamera turun dari langit ke sapu tangan, close-up pelukan, di depan mereka saat berjalan, lalu dari samping saat mereka melambai. Setelah pembukaan, ketiga babi berdiri di jalan tanah menghadap pondok.
+- Klik cerita (setiap klik kedua pada Ibu Babi, `FAREWELL_CINEMATIC` 7 detik): Ibu Babi melambaikan sapu tangan, ketiga babi melambai balik dari jalan, kamera dari samping Ibu Babi ke babi-babi lalu ke wajahnya. Klik di antaranya tetap sapu tangan atau pelukan.
 
 **scene2: The Straw House** (`straw`, `straw-scene.js`, `meadow.js`): Pip membangun rumah jerami.
 

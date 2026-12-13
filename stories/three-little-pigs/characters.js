@@ -306,8 +306,9 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0, walkClock = 0;
   // Story travel (the cinematic openings): `weight` blends the pig from its own spot
   // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
-  // the legs and arms in a calm walk.
-  const travel = { weight: 0, x, z, yaw, walk: 0 };
+  // the legs and arms in a calm walk; `wave` (0..1, whatever the weight) waves the
+  // right hand high, goodbye.
+  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0 };
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
@@ -487,7 +488,8 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
           if (notes && fiddling > .5 && noteWait <= 0) { noteWait = .3; notes.emit(head.localToWorld(at.set(-.2, .1, r))); }
         }
       }
-      if (wave) { turn('rightShoulder', -2.4 * wave, 0, -.35 * wave); turn('rightElbow', -.4 * wave - .35 * wave * Math.sin(waveClock)); }
+      const waving = Math.max(wave, kind === 'mother' ? 0 : travel.wave);
+      if (waving) { turn('rightShoulder', -2.4 * waving, 0, -.35 * waving); turn('rightElbow', -.4 * waving - .35 * waving * Math.sin(waveClock)); }
       if (prop.hat) { // up it goes, spinning, and back onto his head as he reaches up to catch it
         prop.hat.position.y = prop.hatRest + toss * 1.3;
         prop.hat.rotation.y = tossSpin;
@@ -496,10 +498,11 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       }
       if (raise) { turn('rightShoulder', -2.6 * raise, 0, -.2 * raise); turn('rightElbow', .2 * raise); turn('head', -.15 * raise); }
       if (salute) { turn('leftShoulder', -1.5 * salute, 0, .9 * salute); turn('leftElbow', -2.1 * salute); turn('spine', -.05 * salute); }
-      if (hanky) {
-        turn('rightShoulder', -2.5 * hanky, 0, -.3 * hanky);
-        turn('rightElbow', -.3 * hanky - .3 * hanky * Math.sin(waveClock));
-        prop.hanky.rotation.y = Math.sin(waveClock * .8) * .6 * hanky;
+      const flutter = kind === 'mother' ? Math.max(hanky, travel.wave) : 0; // Mother Pig waves goodbye with her handkerchief
+      if (flutter) {
+        turn('rightShoulder', -2.5 * flutter, 0, -.3 * flutter);
+        turn('rightElbow', -.3 * flutter - .3 * flutter * Math.sin(waveClock));
+        prop.hanky.rotation.y = Math.sin(waveClock * .8) * .6 * flutter;
       }
       if (hug) for (const [side, sign] of [['left', 1], ['right', -1]]) { // arms open wide, then close round her little ones
         turn(`${side}Shoulder`, -1.25 * hug, 0, sign * .9 * (1 - hugClose) * hug);
@@ -508,7 +511,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; },
   };
 }
 
