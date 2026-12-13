@@ -50,7 +50,8 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 - Lokasi: tepi hutan sore hari: matahari rendah keemasan, bayangan panjang, kunang-kunang, hutan oak dan cemara, sungai dengan jembatan, semak, jamur kecil, daun gugur.
 - Klik: Pod, tokoh utama (main biola sambil berputar, lalu melambai); rumah ranting yang sangat detail, dekoratif (atap bergoyang dan berderit, lalu ranting lepas melompat); tumpukan ranting; dua tupai (berlomba naik pohon oak, lalu berceloteh); kelinci; lingkaran jamur (memantul dan menyemburkan spora berkilau); rusa (mendongak, lalu melompat); pohon oak (daun berguguran).
 - Teks: "The second little pig gathered sticks at the edge of the woods. He built a stick house with a round little door, then danced and played his fiddle."
-- Cinematic: melintasi sungai dan naik jalan setapak ke hutan, menyusuri rumah ranting dengan pintu bulatnya, lalu memutari Pod yang menari dan main biola.
+- Pembukaan (12 detik, `STICKS_STEPS`, diulang lewat tombol replay): Pod keluar dari hutan ke tumpukan ranting (ranting melompat saat ia menambah bawaannya), lalu berjalan ke dekat rumah. Ranting terbang dari tumpukan sementara rumah tumbuh: dinding naik dulu, lalu atap turun, dan lentera menyala (3,8 sampai 8). Tupai dan kelinci melompat, lalu Pod berjalan ke tempatnya dan main biola sambil berputar. Kamera dari sungai ke Pod di tumpukan, ke ranting yang terbang, menyusuri rumah yang jadi, lalu memutari Pod.
+- Klik cerita (setiap klik kedua pada Pod, `DANCE_CINEMATIC` 7 detik): Pod menari sambil main biola satu putaran di lapangan depan rumahnya, tupai dan kelinci ikut melompat, dan kamera mengikutinya. Klik di antaranya tetap reaksi biasa.
 
 **scene4: The Brick House** (`bricks`, `bricks-scene.js`, `bricks.js`): Penny bekerja sampai malam membangun rumah bata.
 

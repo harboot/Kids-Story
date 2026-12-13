@@ -196,11 +196,11 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
       Object.assign(pip.travel, { x: spot[0], z: spot[2], yaw: heading, walk, weight: 1 - smooth((story - S.toSpot[1]) / .5) });
       house.setBuilt(smooth((story - S.build[0]) / (S.build[1] - S.build[0])));
       if (story > S.build[0] - .3 && story < S.build[1] - .4) flyStraw(dt);
-      if (passed(S.pat)) cart.onTap(); // a pat: the cart rolls a little and straw bounces off
+      if (passed(S.pat) && !cart.busy) cart.onTap(); // a pat: the cart rolls a little and straw bounces off
       if (passed(S.build[0])) sound('strawRebuild');
-      if (passed(S.look)) { ducks.onTap(); rabbits.onTap(); }
+      if (passed(S.look)) for (const animal of [ducks, rabbits]) if (!animal.busy) animal.onTap();
       if (passed(S.flute) && !pip.busy) pip.onTap(); // he dances and plays his flute
-      if (passed(S.settle) && !pip.busy) { pip.reset(); cart.reset(); ducks.reset(); rabbits.reset(); } // their next taps start from the first reaction again
+      if (passed(S.settle)) for (const thing of [pip, cart, ducks, rabbits]) if (!thing.busy) thing.reset(); // their next taps start from the first reaction again
     },
     reset() { story = 0; heading = TO_CART.progress(0).yaw; pip.travel.weight = pip.travel.walk = 0; house.setBuilt(0); },
   };
