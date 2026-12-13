@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
+import { FERRIS_CINEMATIC, LEAP, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
 
 // Scene 6, Playtime Island: the donkey ears pop out during the opening; then a tap
 // on Pinocchio bounces him on the trampoline or makes him "hee-haw".
@@ -48,10 +48,25 @@ test('playtime: tapping Pinocchio alternates a big trampoline bounce and a hee-h
   let highest = 0;
   for (let i = 0; i < 90; i++) { scene.update(1 / 60); highest = Math.max(highest, body.position.y); }
   assert.ok(played.includes(SOUNDS.boing), 'boing on the trampoline');
-  assert.ok(highest > .9, `a big bounce (${highest.toFixed(2)})`);
+  assert.ok(highest > LEAP.height * .9, `a very high leap (${highest.toFixed(2)})`);
   run(scene, 2);
   pinocchio.onTap({});
   assert.ok(played.includes(SOUNDS.heehaw), 'hee-haw!');
   assert.ok(!scene.tapTargets.some(t => t.id === 'pinocchio-nose'), 'no nose tap here');
+  loader.unload();
+});
+
+test('playtime: tapping the Ferris wheel turns it faster and flies the camera round it and the bridge', () => {
+  const { loader, scene } = build();
+  run(scene, 10);
+  const ferris = scene.tapTargets.find(t => t.id === 'ferris');
+  assert.equal(ferris.cinematic(), FERRIS_CINEMATIC);
+  assert.ok(FERRIS_CINEMATIC.fromPose && FERRIS_CINEMATIC.keys.every(key => key.t > 0 && key.t < FERRIS_CINEMATIC.duration));
+  const spin = scene.scene.getObjectByName('Ferris wheel spin');
+  const turned = seconds => { const a = spin.rotation.z; run(scene, seconds); return spin.rotation.z - a; };
+  const calm = turned(1);
+  ferris.onTap({});
+  run(scene, 1.5);
+  assert.ok(turned(1) > calm * 2, 'turns faster after a tap');
   loader.unload();
 });

@@ -45,6 +45,18 @@ export const ALIVE_INTRO = Object.freeze({
 const STEPS = Object.freeze({ fall: 2.6, enter: 3.6, touch: 4.4, alive: 5, wake: 6.6 });
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
+// A camera moment for Pinocchio's lively dance (each tap once he is alive): from the
+// current camera to a close-up of him dancing, and back.
+const AP = ALIVE_LAYOUT.pinocchio;
+export const DANCE_CINEMATIC = Object.freeze({
+  duration: 4.4, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1, look: [AP.x, .75, AP.z], angle: AP.yaw + .25, distance: 2, height: .25 },
+    { t: 2.4, look: [AP.x, .8, AP.z], angle: AP.yaw - .2, distance: 1.9, height: .2 },
+    { t: 3.2, look: [AP.x, .8, AP.z], angle: AP.yaw - .3, distance: 2, height: .25 },
+  ]),
+});
+
 // Scene 2: at night Stella the star fairy brings Pinocchio to life.
 export function createAliveScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: ALIVE_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
@@ -109,17 +121,27 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
       }
       if (story >= STEPS.wake && !done.wake) { done.wake = true; geppetto.onTap(); }
     },
-    reset() { story = 0; trail = 0; done = { touch: false, alive: false, wake: false }; pinocchio.setAlive(false); },
+    reset() { story = 0; trail = 0; lastMoment = -99; done = { touch: false, alive: false, wake: false }; pinocchio.setAlive(false); },
   };
 
   // Stella's tap: she twirls, sprinkles stardust, and every toy on the shelf and the
   // floor comes alive for a moment.
   const stellaTarget = { ...stella, onTap() { stella.onTap(); stardust.burst(); for (const toy of toys) toy.onTap(); } };
-  const targets = [stellaTarget, pinocchio, chirp, geppetto, candle, ...set.targets];
+  // Tap Pinocchio (once alive): a lively dance with a close-up camera moment.
+  let lastMoment = -99;
+  const pinocchioTarget = {
+    ...pinocchio,
+    cinematic() {
+      if (!done.alive || story - lastMoment < DANCE_CINEMATIC.duration) return null; // not twice at once
+      lastMoment = story;
+      return DANCE_CINEMATIC;
+    },
+  };
+  const targets = [stellaTarget, pinocchioTarget, chirp, geppetto, candle, ...set.targets];
   const things = [magic, stella, pinocchio, chirp, geppetto, candle, stardust, set];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);

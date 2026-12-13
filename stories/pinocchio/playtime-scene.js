@@ -67,6 +67,22 @@ export const PLAYTIME_INTRO = Object.freeze({
     { t: 9, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 2.4 },
   ]),
 });
+// A camera moment on a tap on the Ferris wheel: out along the bridge, once round the
+// wheel on its islet, back along the bridge (from the current camera and back).
+const FA = Math.atan2(PLAYTIME_LAYOUT.ferris.x, PLAYTIME_LAYOUT.ferris.z), FX = PLAYTIME_LAYOUT.ferris.x, FZ = PLAYTIME_LAYOUT.ferris.z;
+const toIsland = Math.atan2(-FX, -FZ), bridgeMid = polar(FA, (PLAYTIME_LAYOUT.bridge.from + PLAYTIME_LAYOUT.bridge.to) / 2);
+export const FERRIS_CINEMATIC = Object.freeze({
+  duration: 10, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.6, look: [bridgeMid[0], 1.6, bridgeMid[1]], angle: FA + Math.PI + 1.2, distance: 7, height: 2.6 },
+    { t: 3.4, look: [FX, 5, FZ], angle: toIsland + 1.1, distance: 12, height: 2.4 },
+    { t: 5, look: [FX, 5.4, FZ], angle: toIsland + 2.4, distance: 12, height: 3.4 },
+    { t: 6.6, look: [FX, 5, FZ], angle: toIsland + 3.7, distance: 12, height: 2.6 },
+    { t: 8.4, look: [bridgeMid[0], 1.4, bridgeMid[1]], angle: FA + Math.PI - 1.2, distance: 7, height: 2.4 },
+  ]),
+});
+// Pinocchio's big trampoline leap (his first kind of tap): how high and how long.
+export const LEAP = Object.freeze({ height: 2.6, time: 1.5 });
 // The opening, in step with the cinematic: the boat sails in, then the ears pop out.
 export const PLAYTIME_STEPS = Object.freeze({ docked: 3.4, ears: 7.4 });
 
@@ -213,7 +229,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
 
   // Tap Pinocchio: a big bounce on the trampoline ("poing!", the ears flap), or a
   // "hee-haw!" that makes him cover his mouth (once he has donkey ears).
-  let bounce = 0, bounceWant = 0, hop = 0, turnTo = 0;
+  let bounce = 0, bounceWant = 0, hop = 0, turnTo = 0, leap = -1;
   const bouncer = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) { bounceWant = v === 0 ? (t < .8 ? 1 : 0) : 0; },
     rest() { bounceWant = 0; } });
@@ -221,7 +237,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
     ...pinocchio, object: jumper,
     onTap() {
       const v = bouncer.trigger();
-      if (v === 0) { pinocchio.onTap(); sound('boing'); if (ears.shown) { ears.wiggle(); sound('poing'); } return; }
+      if (v === 0) { leap = 0; pinocchio.onTap(); sound('boing'); if (ears.shown) { ears.wiggle(); sound('poing'); } return; }
       if (ears.shown) { ears.wiggle(); pinocchio.sorry(); sound('heehaw'); } else { pinocchio.onTap(); sound('giggle'); }
     },
   };
@@ -231,13 +247,16 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       const calm = reducedMotion() ? .4 : 1;
       bounce += (bounceWant - bounce) * Math.min(1, dt * 4);
       hop += dt * (3 + bounce * .6);
-      const up = Math.abs(Math.sin(hop)) * (.08 + bounce * .55) * calm;
+      // A very high leap: one big slow arc up from the trampoline and back down.
+      let high = 0;
+      if (leap >= 0) { leap += dt; const u = leap / LEAP.time; high = u < 1 ? Math.sin(Math.PI * u) * LEAP.height * calm : 0; if (u >= 1) leap = -1; }
+      const up = Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * (leap >= 0 ? .2 : 1) + high;
       pinocchio.root.position.y = trampoline.top + up;
       trampoline.bounce(Math.max(0, .12 - up) * (1 + bounce * 2));
       // At the end of the opening he turns a little toward the sea and the village (west).
       jumper.rotation.y = P.yaw + turnTo * -.9;
     },
-    reset() { bouncer.reset(); bounce = bounceWant = hop = 0; },
+    reset() { bouncer.reset(); bounce = bounceWant = hop = 0; leap = -1; },
   };
 
   // The opening: the boat sails in, they play, then pop! the donkey ears and tails.
@@ -270,11 +289,12 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { skyClock = skyShot = 0; },
   };
 
-  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
+  const ferrisTarget = { ...ferris, cinematic: () => FERRIS_CINEMATIC };
+  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
   const things = [opening, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);

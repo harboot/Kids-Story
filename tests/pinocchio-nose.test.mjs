@@ -6,6 +6,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
 import { NOSE_CINEMATIC, GROW_AT, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
+import { DANCE_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
 
 // The growing nose belongs to scene 5 only: a tap on Pinocchio there plays a camera
 // moment (close-up, then back) while the nose grows four times; the next tap brings
@@ -18,12 +19,12 @@ const build = id => {
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
 
-test('only scene 5 lets the nose grow; no scene has a separate nose target (scene 9 has the real-boy moment)', () => {
+test('only scene 5 lets the nose grow; no scene has a separate nose target (scene 2 has a dance close-up, scene 9 the real-boy moment)', () => {
   for (const { id } of FACTORIES) {
     const { loader, scene } = build(id);
     assert.ok(!scene.tapTargets.some(t => t.id === 'pinocchio-nose'), `${id} has no nose tap`);
     const pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
-    assert.equal(Boolean(pinocchio.cinematic), id === 'treehouse' || id === 'home', `${id}: tap cinematic only in scene 5 (nose) and scene 9 (real boy)`);
+    assert.equal(Boolean(pinocchio.cinematic), ['alive', 'treehouse', 'home'].includes(id), `${id}: tap cinematic only in scene 2 (dance), 5 (nose) and 9 (real boy)`);
     loader.unload();
   }
 });
@@ -74,4 +75,19 @@ test('the nose cinematic starts and ends at the camera, closes in on the face, t
     assert.ok(fastest < .45, `moves smoothly (${fastest.toFixed(2)} per frame)`);
     assert.deepEqual(moment.apply(start, scale), start, 'ends back on the normal pose');
   }
+});
+
+test('scene 2: once alive, a tap on Pinocchio dances with a close-up camera moment (not twice at once)', () => {
+  const { loader, scene } = build('alive');
+  const target = scene.tapTargets.find(t => t.id === 'pinocchio');
+  assert.equal(target.cinematic(), null, 'not before he comes alive');
+  run(scene, 11);
+  assert.equal(target.cinematic(), DANCE_CINEMATIC);
+  assert.ok(DANCE_CINEMATIC.fromPose && DANCE_CINEMATIC.keys.every(key => key.t > 0 && key.t < DANCE_CINEMATIC.duration && key.distance <= 2.2));
+  target.onTap({});
+  run(scene, 1);
+  assert.equal(target.cinematic(), null, 'no restart in the middle');
+  run(scene, DANCE_CINEMATIC.duration);
+  assert.equal(target.cinematic(), DANCE_CINEMATIC, 'again after it ends');
+  loader.unload();
 });
