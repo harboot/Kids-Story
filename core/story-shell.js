@@ -2,7 +2,7 @@ import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
 import { createFadeTransition } from './cinematic.js';
 import { createInteractiveSceneManager } from './interactive-scenes.js';
-import { createTapInteractions } from './tap-interactions.js';
+import { createScenePointPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
@@ -93,6 +93,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onError(error) { console.error(error); fail('This scene could not be opened.'); },
   });
 
+  const pickPoint = createScenePointPicker(THREE, view.camera);
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
@@ -110,7 +111,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
       focus.focus(tapPoint(hit), react);
     },
     onPan(dx, dy) { intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
-    onMiss() { intro.hurry(); audio.unlock(); },
+    // A tap on anything else in the scene (a tree, a house, the ground) still moves the
+    // camera toward it, as for a tap target, only without a reaction.
+    onMiss(tap) {
+      intro.hurry();
+      audio.unlock();
+      if (!active || intro.active || moment.active || reducedMotion()) return;
+      const point = pickPoint(active.scene, tap.bounds, tap.x, tap.y);
+      if (point) focus.focus(point);
+    },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
 
