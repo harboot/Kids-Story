@@ -277,11 +277,17 @@ export function createSkyMermaid({ THREE, scene, sparkles, sound = () => {}, red
     },
     rest() { twirl = 0; spinRate = 0; wish = 0; open = 0; } });
   const hand = new THREE.Vector3();
+  // Story travel (scene 10's opening): `appear` grows her in from nothing (0) to her
+  // full size (1) as the foam's lights reach her cloud.
+  const travel = { appear: 1 };
   return {
-    id: 'little-mermaid', root, object: root, hit, character,
+    id: 'little-mermaid', root, object: root, hit, character, travel,
+    get busy() { return reaction.active; },
     onTap() { trail = 0; breeze = 0; sound(reaction.trigger() ? 'breeze' : 'spiritSpin'); },
     update(dt) {
       reaction.update(dt);
+      root.visible = travel.appear > .01;
+      root.scale.setScalar(Math.max(.01, travel.appear));
       const calm = reducedMotion() ? .4 : 1;
       float += dt * 1.1; beat += dt * (2.4 + twirl * 1.6);
       spin += spinRate * dt;
@@ -318,7 +324,7 @@ export function createSkyMermaid({ THREE, scene, sparkles, sound = () => {}, red
         }
       }
     },
-    reset() { reaction.reset(); spin = 0; },
+    reset() { reaction.reset(); spin = 0; travel.appear = 1; },
   };
 }
 

@@ -97,6 +97,8 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 **scene10: Daughter of the Air** (`air`): putri duyung menjadi busa lalu menjadi peri udara.
 
 - Lokasi: diorama dua lapis. Bawah: laut saat matahari terbit (langit jingga dan merah muda), lumba-lumba, kapal yang berlayar pergi. Atas: awan, pelangi.
+- Saat scene dibuka (bersama cinematic 14 detik, `AIR_STEPS`): matahari terbit di atas laut, kakak-kakak naik dari bawah ombak (1,6 sampai 3,2) dan melambai berpamitan (3,3), cipratan tempat ia terjun dan buih berkilau (4,4), cahaya buih naik berputar ke awan, ia muncul di awan sebagai putri udara (8,6 sampai 10) lalu berputar (10,4), dan peri-peri lain menyambutnya sementara pelangi bersinar (11,8).
+- Klik cerita: buih memutar cinematic klik `FOAM_CINEMATIC` (8 detik): cahaya buih naik lagi, kamera ikut naik bersamanya ke awan, dan putri udara berputar.
 - Klik: matahari (naik sedikit, sinarnya memancar); kakak-kakak (melambai, lalu meniup cium); busa berkilau (pecah menjadi cahaya yang naik ke awan); awan (memantul lembut); pelangi (warnanya menyala bergantian); peri-peri udara bergandengan (berputar, lalu berayun); putri duyung sebagai peri udara (berputar meninggalkan jejak kilau, lalu mengirim angin harapan baik).
 - Teks: "At sunrise, her sisters rose from the waves to say goodbye. The little mermaid jumped into the sea and turned into sparkling foam that floated up to the sky. There she became a daughter of the air, bringing cool breezes and kind wishes to children everywhere."
 - Cinematic: matahari terbit di atas laut, kakak-kakak muncul untuk berpamitan, busa tempat ia menyelam, lalu naik bersama cahayanya ke awan tempat ia menjadi peri udara.

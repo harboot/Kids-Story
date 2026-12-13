@@ -148,7 +148,7 @@ Tujuan: setiap scene benar-benar *memperlihatkan* kejadian utamanya. Tokoh berge
 - Klik cerita: putri duyung di pagar = 6 dtk. Kamera di belakangnya memandang pasangan yang berdansa, lalu ke wajahnya saat ia mendoakan, lalu kembang api.
 - Kode: gadis berjalan masuk (jalur di dek), pose "mengenali". Tes: jalur di dek.
 
-**scene10: Daughter of the Air** (penutup)
+**scene10: Daughter of the Air** (penutup, SELESAI: lompatan dari kapal diganti cipratan di tempat buih)
 - Beat: berpamitan, melompat, menjadi buih, naik menjadi peri udara.
 - Pembukaan (14 dtk):
   - 0: matahari terbit.
