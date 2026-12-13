@@ -8,6 +8,7 @@ import { createSplash } from '../../core/effects/splash.js';
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createCandle } from './workshop.js';
@@ -224,6 +225,7 @@ export function createBellyScene({ THREE, scene, audio, reducedMotion = () => fa
 
   const targets = [geppettoTarget, pinocchioTarget, chirpTarget, candle, boat, pool, fish, belly];
   const things = [opening, story8, belly, geppetto, pinocchio, chirp, candle, boat, pool, fish];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

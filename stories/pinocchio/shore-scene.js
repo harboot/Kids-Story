@@ -8,6 +8,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createBigBlue, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
@@ -247,6 +248,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
 
   const targets = [whale, pinocchioTarget, chirpTarget, fishermanTarget, crab, moonTarget, lighthouse, waves];
   const things = [opening, diving, whale, pinocchio, chirp, fisherman, boat, moored, crab, moonTarget, lighthouse, waves];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

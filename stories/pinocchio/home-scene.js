@@ -5,6 +5,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createBruno, createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
 import { createVillager } from './folk.js';
@@ -270,6 +271,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const targets = [geppettoTarget, pinocchioTarget, stellaTarget, chirpTarget, soup, ...friendTargets, ...set.targets];
   const things = [opening, story9, stella, pinocchio, geppetto, chirp, soup, rainbowLife, stardust, ...friends, set];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,

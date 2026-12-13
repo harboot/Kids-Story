@@ -91,6 +91,11 @@ renderer without extra rendering libraries or post-processing. Humanoid characte
 use the Universal Humanoid builder and rig in `core/humanoid/`; a specialized part
 (such as a mermaid tail) is fine when documented in its story.
 
+In "Pinocchio" every scene merges plain model parts that share a parent and a
+material before it starts (`stories/pinocchio/merge-parts.js`): give any mesh that
+is animated or changed on its own a name (or put it in its own group), and keep
+`tests/pinocchio-merge.test.mjs` passing.
+
 Balance quality with mobile performance. Measure before optimizing and follow the
 Kids-World
 [CORE performance standards](https://github.com/harboot/Kids-World/blob/main/docs/core-performance.md).

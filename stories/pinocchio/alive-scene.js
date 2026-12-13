@@ -3,6 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { metadata } from './metadata.js';
+import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
 import { createCandle } from './workshop.js';
@@ -116,6 +117,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const stellaTarget = { ...stella, onTap() { stella.onTap(); stardust.burst(); for (const toy of toys) toy.onTap(); } };
   const targets = [stellaTarget, pinocchio, chirp, geppetto, candle, ...set.targets];
   const things = [magic, stella, pinocchio, chirp, geppetto, candle, stardust, set];
+  mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
     music,
