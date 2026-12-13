@@ -131,7 +131,7 @@ Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md
 - Klik cerita: rumah bata = "tidak bergerak" 7 dtk. Kamera dari jendela (bahu Penny) melihat Wolfie meniup, rumah tetap diam, lalu ke babi-babi yang tertawa. Klik Wolfie tetap tiga kali tiup seperti sekarang.
 - Kode: babi berlari lalu pindah ke posisi `peek` di jendela, pintu rumah bata bisa terbuka dan tertutup.
 
-**scene8: Down the Chimney** (12 dtk)
+**scene8: Down the Chimney** (SELESAI, 12 dtk)
 - Beat: Wolfie (sudah di atap) meluncur lewat cerobong, jatuh ke bak busa, para babi tertawa.
 - Pembukaan:
   - 0 sampai 2,5: Wolfie sudah di atap (tanpa tangga; keputusan pengguna), mengendap-endap ke cerobong.
