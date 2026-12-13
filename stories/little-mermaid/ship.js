@@ -140,7 +140,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
       reaction.update(dt);
       princeReaction.update(dt);
       const calm = reducedMotion() ? .3 : 1;
-      body.position.y = sea.height(x, z) * .7 - .15;
+      body.position.y = sea.height(root.position.x, root.position.z) * .7 - .15;
       if (storm) body.rotation.set(Math.sin(time * .7) * .07 * calm, 0, .3 + Math.sin(time * .9) * .08 * calm + lean * .22);
       else body.rotation.set(Math.sin(time * .7) * .03 * calm, 0, Math.sin(time * .55) * .025 * calm);
       flagClock += dt * (storm ? 5 + flutter * 2 : 3 + flutter * 2);

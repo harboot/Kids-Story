@@ -28,6 +28,28 @@ export const BIRTHDAY_LAYOUT = Object.freeze({
   ],
 });
 const L = BIRTHDAY_LAYOUT;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+// The prince on deck (ship space -0.6, 1.67, 0.55), his head about 1.4 higher.
+const PRINCE = [L.ship.x - .6, 1.67 + 1.4, L.ship.z + .55];
+
+// The opening's story actions, in step with the camera: she rises up through the
+// water and breaks the surface with a flick of her tail, her sisters wave and dive,
+// the first fireworks burst, the ship sails in full of lanterns, and the prince
+// laughs and waves up at the sky.
+export const BIRTHDAY_STEPS = Object.freeze({ rise: [.4, 2.8], flick: 2.9, sisters: 3.6, fireworks: [5, 5.8, 8.7], sail: [3.6, 7.4], sailFrom: -13, prince: 8, settle: 11 });
+// The story tap on the prince: seen from where she is, low in the water, he waves up
+// at the fireworks; then a close look at her face, full of wonder.
+const toHero = Math.atan2(L.hero.x - PRINCE[0], L.hero.z - PRINCE[2]), heroDistance = Math.hypot(L.hero.x - PRINCE[0], L.hero.z - PRINCE[2]);
+export const PRINCE_CINEMATIC = Object.freeze({
+  duration: 8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.2, look: PRINCE, angle: toHero, distance: heroDistance + .6, height: -.7 },
+    { t: 3.2, look: [PRINCE[0], PRINCE[1] + 1.5, PRINCE[2]], angle: toHero + .12, distance: heroDistance + .4, height: -1.7 },
+    { t: 5.3, look: [L.hero.x, 1, L.hero.z], angle: L.hero.yaw + .25, distance: 1.9, height: .5 },
+    { t: 6.7, look: [L.hero.x, 1.05, L.hero.z], angle: L.hero.yaw - .1, distance: 2, height: .5 },
+  ]),
+});
+export const PRINCE_MOMENT = Object.freeze({ wave: .9, fireworks: [1.6, 2.5, 3.4], wonder: 5 });
 
 /**
  * The 10-second opening cinematic follows the story text: from high in the starry
@@ -66,19 +88,71 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
   const distant = createDistantDolphins(context, L.distantDolphins);
   const figures = [hero, ...sisters, ...dolphins];
   let time = 0;
+  const shipRoot = ship.ship.root, sky = (dx, dy) => shipRoot.localToWorld(new THREE.Vector3(dx, dy, 0));
+
+  // The opening: what the story text says happens, as the camera flies in.
+  const B = BIRTHDAY_STEPS;
+  let story = 0;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < B.prince) story = B.prince;
+      const before = story;
+      story += dt;
+      const passed = when => before < when && story >= when;
+      // Up from under the water to the surface (the water hides her until then).
+      const up = smooth((story - B.rise[0]) / (B.rise[1] - B.rise[0]));
+      hero.travel.position.set(L.hero.x, -2.6 + (L.hero.y + 2.6) * up, L.hero.z);
+      hero.travel.yaw = L.hero.yaw;
+      hero.travel.weight = 1 - smooth((story - B.rise[1]) / .4);
+      hero.travel.swim = (1 - up) * hero.travel.weight;
+      // The ship sails in from the west.
+      const u = smooth((story - B.sail[0]) / (B.sail[1] - B.sail[0]));
+      shipRoot.position.x = B.sailFrom + (L.ship.x - B.sailFrom) * u;
+      if (passed(B.flick)) hero.onTap(); // "surface": the tail flicks up in a splash
+      if (passed(B.sisters)) for (const sister of sisters) sister.onTap();
+      for (const [i, when] of B.fireworks.entries()) if (passed(when)) sea.burst(sky(i - 1, 9 + i));
+      if (passed(B.prince)) ship.prince.onTap(); // he laughs and waves at the sky
+      if (passed(B.settle)) { hero.reset(); for (const sister of sisters) sister.reset(); ship.reset(); } // taps start from the first reaction
+    },
+    reset() { story = 0; hero.travel.weight = hero.travel.swim = 0; shipRoot.position.x = L.ship.x; },
+  };
+
+  // The story tap on the prince (PRINCE_CINEMATIC).
+  const PM = PRINCE_MOMENT;
+  let moment = -1;
+  const princeMoment = {
+    update(dt) {
+      if (moment < 0) return;
+      const before = moment;
+      moment += dt;
+      const passed = when => before < when && moment >= when;
+      if (passed(PM.wave)) ship.prince.onTap();
+      for (const [i, when] of PM.fireworks.entries()) if (passed(when)) sea.burst(sky(i - 1, 9 + (i % 2) * 2));
+      if (passed(PM.wonder)) hero.onTap();
+      if (moment > PRINCE_CINEMATIC.duration) moment = -1;
+    },
+    reset() { moment = -1; },
+  };
+  const princeTarget = {
+    ...ship.prince,
+    cinematic: () => (moment < 0 && story > B.settle ? PRINCE_CINEMATIC : null),
+    onTap() { if (moment < 0 && story > B.settle) { moment = 0; return; } ship.prince.onTap(); },
+  };
 
   return template.complete({
-    tapTargets: [hero, ship.prince, ...sisters, ...dolphins, ship.ship]
-      .map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap }))
+    tapTargets: [hero, princeTarget, ...sisters, ...dolphins, ship.ship]
+      .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
     music,
     update(dt) {
       time += dt;
+      opening.update(dt);
+      princeMoment.update(dt);
       sea.update(dt);
       ship.update(dt, time);
       for (const figure of figures) figure.update(dt, time);
       distant.update(dt);
     },
-    reset() { time = 0; sea.reset(); ship.reset(); for (const figure of figures) figure.reset(); },
+    reset() { time = 0; sea.reset(); ship.reset(); for (const figure of figures) figure.reset(); opening.reset(); princeMoment.reset(); },
   });
 }
