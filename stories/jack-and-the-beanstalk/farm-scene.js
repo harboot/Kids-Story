@@ -7,6 +7,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
+import { createFarmProps } from './farm-props.js';
 import { metadata } from './metadata.js';
 import { createCastShadows, createLead } from './outdoor-cast.js';
 
@@ -14,6 +15,12 @@ export const FARM_LAYOUT = Object.freeze({
   cottage: { x: -1.7, z: -3.15, width: 4.2, depth: 3.25 },
   tree: { x: 4.2, z: -.4 },
   pail: { x: -1.25, z: 1.38 },
+  well: { x: -3.99, z: 1.08 },
+  laundry: { x: -5.54, z: -.89 },
+  chickens: { x: -3.11, z: 3.11 },
+  windmill: { x: 7.18, z: -3.33 },
+  garden: { x: 4.91, z: -2.81 },
+  basket: { x: 3.59, z: 1.89 },
   mother: { x: -1.47, z: .21, yaw: .57 },
   jackStart: { x: -.29, z: 1.51, yaw: -1.8 },
   jack: { x: 1.73, z: 5.13, yaw: -2.62 },
@@ -26,6 +33,12 @@ export function farmGround(x, z) {
   const { cottage, tree } = L;
   if (Math.abs(x - cottage.x) < cottage.width / 2 + .3 && Math.abs(z - cottage.z) < cottage.depth / 2 + .3) return 4.05;
   if (Math.hypot(x - tree.x, z - tree.z) < 1.45) return 4;
+  if (Math.hypot(x - L.well.x, z - L.well.z) < .73) return 1.96;
+  if (Math.hypot(x - L.windmill.x, z - L.windmill.z) < 1.25) return 2.75;
+  if (Math.abs(x - L.laundry.x) < 1.16 && Math.abs(z - L.laundry.z) < .48) return 1.7;
+  if (Math.hypot(x - L.chickens.x, z - L.chickens.z) < 1.1) return 1;
+  if (Math.abs(x - L.garden.x) < 1.1 && Math.abs(z - L.garden.z) < 1.1) return .55;
+  if (Math.hypot(x - L.basket.x, z - L.basket.z) < .49) return .73;
   if (Math.abs(z - 4.3) < .13 && Math.abs(x - 1.61) > 1.6 && Math.abs(x - 1.61) < 5) return .8;
   return 0;
 }
@@ -83,7 +96,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const cow = createCow(context, L.cow);
   const lead = createLead(THREE, scene, kit);
   const actors = [jack, mother, cow];
-  const props = [pail, cottage, tree];
+  const props = [pail, cottage, tree, ...createFarmProps(context, L)];
   const updateShadows = createCastShadows(THREE, scene, [[jack, .48, .38], [mother, .41, .33], [cow, .59, .91]]);
 
   const S = FARM_STEPS;
