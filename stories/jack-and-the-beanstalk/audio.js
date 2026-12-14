@@ -16,6 +16,8 @@ export const SOUNDS = Object.freeze({
   pepperSneeze: [noise(75, 89, .38, .023, .08), noise(87, 53, .44, .044, .68, 1, .055)],
   cookieMarch: bell([67, 72, 69, 74, 71, 76], .031, { step: .19, duration: .17 }),
   mouseSnack: [tone(86, 93, .12, .028, .52), tone(89, 82, .14, .024, .76), noise(78, 66, .19, .025, 1.04)],
+  stalkCreak: [noise(53, 78, .49, .041, .07, 1.2, .15), tone(51, 43, .41, .031, .26), noise(75, 59, .61, .031, .58)],
+  yardLanding: [noise(62, 46, .13, .039), ...bell([69, 74, 78], .031, { step: .19 })],
   henCatch: [noise(80, 61, .14, .033), tone(72, 78, .18, .024, .15)],
   harpAlarm: bell([72, 79, 84, 86, 88, 86, 84, 79, 76], .05, { step: .31, duration: .53 }),
   giantStir: [tone(42, 55, .54, .048, .02, .14), noise(62, 47, .32, .031, .48, 1, .11)],

@@ -10,6 +10,8 @@ import { createGiantKitchenScene } from './giant-kitchen-scene.js';
 
 import { createSingingHarpScene } from './singing-harp-scene.js';
 
+import { createDownBeanstalkScene } from './down-beanstalk-scene.js';
+
 export default {
   ...metadata,
   load() {
@@ -21,6 +23,7 @@ export default {
         { id: 'above-clouds', build: createAboveCloudsScene },
         { id: 'giant-kitchen', build: createGiantKitchenScene },
         { id: 'singing-harp', build: createSingingHarpScene },
+        { id: 'down-beanstalk', build: createDownBeanstalkScene },
       ],
     };
   },
