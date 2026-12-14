@@ -1,6 +1,6 @@
 # Jack and the Beanstalk
 
-Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada delapan scene. Scene 1–5 tersedia di game. Scene 6–8 menjadi rencana produksi dan baru masuk navigasi setelah masing-masing selesai.
+Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada delapan scene. Scene 1–6 tersedia di game. Scene 7–8 menjadi rencana produksi dan baru masuk navigasi setelah masing-masing selesai.
 
 **scene1: Off to Market** - Kamera turun dari atas pondok ke halaman. Ibu menunjukkan ember susu kosong, menyerahkan tali sapi kepada Jack, lalu Jack mengelus sapi dan menuntunnya menuju pasar sambil melambai.
 - Lokasi: halaman pondok, kebun, pagar, dan jalan tanah ke pasar.

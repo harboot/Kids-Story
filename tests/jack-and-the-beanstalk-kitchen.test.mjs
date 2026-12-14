@@ -110,3 +110,19 @@ test('the doubled kitchen orbit keeps its low height and clears the open bays', 
     assert.equal(orbit.angle, KITCHEN_POSE.turnLimit);
   }
 });
+
+test('giant mugs are hollow at the mouth but have rendered inside walls and a solid bottom', () => {
+  const root = new THREE.Scene();
+  createGiantKitchenScene({ THREE, scene: root });
+  const shells = root.getObjectsByProperty('name', 'Ceramic cup shell');
+  assert.equal(shells.length, 3);
+  root.updateMatrixWorld(true);
+  for (const shell of shells) {
+    const at = shell.getWorldPosition(new THREE.Vector3());
+    const inner = new THREE.Raycaster(at.clone().add(new THREE.Vector3(0, .65, 0)), new THREE.Vector3(1, 0, 0));
+    assert.ok(inner.intersectObject(shell).length, 'inside wall faces the cup interior');
+    const down = new THREE.Raycaster(at.clone().add(new THREE.Vector3(0, 1.65, 0)), new THREE.Vector3(0, -1, 0));
+    const hit = down.intersectObject(shell)[0];
+    assert.ok(hit && hit.point.y > .10 && hit.point.y < .20, 'the mouth is open and the base opaque');
+  }
+});
