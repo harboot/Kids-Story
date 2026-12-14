@@ -2,6 +2,10 @@ import { bell, noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
 export const SOUNDS = Object.freeze({
+  beanToss: [noise(79, 65, .27, .03), ...bell([74, 77, 81], .034, { step: .19 })],
+  soilCrack: [noise(57, 47, .22, .052), noise(62, 43, .36, .04, .18)],
+  stalkRise: [noise(59, 78, 1.75, .04, .16, .9, .22), ...bell([60, 65, 69, 72, 77, 81], .04, { step: .25 })],
+  windowLight: bell([77, 81], .026, { step: .12 }),
   beans: bell([76, 81, 84], .042, { step: .15, duration: .38 }),
   pocket: [noise(73, 64, .18, .027), tone(81, 74, .24, .032, .1)],
   cart: [noise(59, 48, .32, .035), tone(61, 55, .22, .022, .33)],
