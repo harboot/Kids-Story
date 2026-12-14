@@ -7,6 +7,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createCow, createPerson } from './characters.js';
 import { createMarketBeans } from './magic-beans.js';
+import { createMarketFair, marketFairGround } from './market-fair.js';
 import { createMarketRoad } from './market-road.js';
 import { metadata } from './metadata.js';
 import { createCastShadows, createLead } from './outdoor-cast.js';
@@ -29,7 +30,7 @@ export function marketGround(x, z) {
   if (Math.hypot(x - L.cart.x, z - L.cart.z) < 1.6) return 2.38;
   if (Math.hypot(x - L.pouch.x, z - L.pouch.z) < .48) return 1.10;
   if (Math.hypot(x - L.sign.x, z - L.sign.z) < .95) return 1.75;
-  return 0;
+  return marketFairGround(x, z);
 }
 
 export const MARKET_STEPS = Object.freeze({
@@ -88,6 +89,7 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
   const trader = createPerson(context, 'trader', L.trader);
   const cow = createCow(context, L.cow);
   const cart = createMarketRoad(context, L);
+  const fair = createMarketFair(context);
   const beans = createMarketBeans(context, L.pouch);
   const lead = createLead(THREE, scene, kit);
   const updateShadows = createCastShadows(THREE, scene, [[jack, .48, .38], [trader, .43, .36], [cow, .59, .91]]);
@@ -169,6 +171,7 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
     }
     lead.update(jack.hand, trader.hand, cow.lead, rope);
     updateShadows();
+    fair.update(dt);
     cart.update(dt);
     beans.update(dt);
   }
@@ -180,6 +183,7 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
     jackYaw = L.jackStart.yaw;
     cowYaw = L.cowStart.yaw;
     for (const actor of actors) actor.reset();
+    fair.reset();
     cart.reset();
     beans.reset();
     update(0);
@@ -187,6 +191,6 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
 
   reset();
   mergeRigidParts(THREE, scene);
-  const targets = [jack, trader, cow, { ...beans, onTap: beanTap.onTap, cinematic: beanTap.cinematic }, cart];
+  const targets = [jack, trader, cow, { ...beans, onTap: beanTap.onTap, cinematic: beanTap.cinematic }, cart, ...fair.people];
   return template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music });
 }

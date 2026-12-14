@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
+import { addFarmLandscape } from './farm-landscape.js';
 import { reactiveProp } from './farm-activities.js';
 
 const pathCenter = z => .62 + .3 * Math.max(0, z - 1);
@@ -223,17 +224,7 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiv
     mesh(round, leaves[1], .32, 2, -.07, .66, .85, .67, tree);
     mesh(round, leaves[2], 0, 2.33, 0, .59, .73, .67, tree);
   }
-  const cream = matte(0xfff0c1), lilac = matte(0xbb9bd4), pollen = matte(0xeeb448);
-  for (let i = 0; i < 58; i++) {
-    const px = (random() - .5) * 16, pz = (random() - .5) * 16;
-    if (Math.abs(px - pathCenter(pz)) < 1.55 || (Math.abs(px - x) < width * .59 && Math.abs(pz - z) < depth * .64)) continue;
-    const stem = .17 + random() * .2;
-    mesh(facet, leaves[i % leaves.length], px, stem * .4, pz, .055, stem, .06, scenery).rotation.z = .22;
-    if (i % 3) {
-      mesh(facet, i % 2 ? cream : lilac, px, stem, pz, .085, .05, .08, scenery);
-      mesh(facet, pollen, px, stem + .04, pz, .029, .03, .029, scenery);
-    }
-  }
+  addFarmLandscape(THREE, kit, scenery, layout, pathCenter);
   const cloud = matte(0xfff8e8);
   for (const [cx, cy, cz] of [[-10, 8, -20], [8, 9, -25], [23, 10, -6], [-22, 9, 8], [7, 10, 22]]) {
     for (let i = -1; i <= 1; i++) mesh(round, cloud, cx + i * 1.65, cy + .5 * (1 - Math.abs(i)), cz, 2, .83, 1.24, scenery);

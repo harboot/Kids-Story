@@ -22,7 +22,7 @@ const layout = { ...FARM_LAYOUT, birdhouse: { x: 3.05, z: -4.76 } };
 const motherHome = { x: -.52, z: .45, yaw: 2.15 };
 const jackHome = { x: .92, z: 2.23, yaw: 2.83 };
 
-export const GROWTH_POSE = { position: [1.5, 8.9, 16.7], target: [0, 6.25, 0] };
+export const GROWTH_POSE = { position: [1.35, 4.05, 11.4], target: [.15, 1.85, -.45] };
 export const GROWTH_STEPS = { toss: 2.54, dusk: 3.25, night: 5.6, sunrise: 8.25, crack: 7.0, grow: [7.45, 11.75], settle: 13.5 };
 const S = GROWTH_STEPS;
 
@@ -33,15 +33,15 @@ export const GROWTH_INTRO = {
     { t: 2.25, look: [.39, 1.01, .56], angle: .24, distance: 5.15, height: 1.62 },
     { t: 4.35, look: [.72, .88, -.5], angle: .32, distance: 5.82, height: 2.78 },
     { t: 7.25, look: [patch.x, .46, patch.z], angle: .39, distance: 6.5, height: 2.36 },
-    { t: 9.65, look: [patch.x, 5.4, patch.z], angle: .42, distance: 8.0, height: 2.04 },
-    { t: 11.7, look: [1.68, 8.3, -1.46], angle: .30, distance: 11.05, height: 2.48 },
+    { t: 9.83, look: [1.83, 7.15, -1.25], angle: .31, distance: 10.1, height: -1.65 },
+    { t: 11.7, look: [.63, 2.8, -.64], angle: .24, distance: 9.2, height: 1.53 },
   ],
 };
 export const BEANSTALK_LOOK = {
   duration: 6.4, fromPose: true, absolute: true,
   keys: [
-    { t: 2.5, look: [patch.x, 8.2, patch.z], angle: -.28, distance: 10.4, height: 2.55 },
-    { t: 4.1, look: [patch.x, 8.9, patch.z], angle: -.18, distance: 11.2, height: 2.38 },
+    { t: 2.5, look: [patch.x, 8.2, patch.z], angle: -.28, distance: 10.4, height: -1.65 },
+    { t: 4.1, look: [patch.x, 8.9, patch.z], angle: -.18, distance: 11.2, height: -1.8 },
   ],
 };
 
@@ -70,11 +70,16 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
   const mother = createPerson(context, 'mother', motherHome);
   const shadows = createCastShadows(THREE, scene, [[jack, .48, .38], [mother, .41, .33]]);
   const beanstalk = createBeanstalk(THREE, scene, kit, patch.x, patch.z);
-  const clouds = addGroup(THREE, scene, 'Clouds around the beanstalk', 0, 0, -2.6);
-  const white = kit.matte(0xffeddb);
-  for (const [x, y, z, size] of [[-.5, 12.15, -2, 1.3], [.8, 12.33, -2.1, 1.15], [2, 12.05, -1.2, 1.05], [3.25, 12.24, -.64, .94], [4.6, 12.2, -.8, .9], [5.5, 11.98, -.85, .78]]) {
-    kit.mesh(kit.round, white, x, y, z, size, size * .39, size * .54, clouds);
-  }
+  // Wrap the stem tip in an opaque cloud bank so orbiting cannot reveal the cut end.
+  const clouds = addGroup(THREE, scene, 'Cloud bank over the beanstalk', patch.x, STALK_HEIGHT - .36, patch.z);
+  const white = kit.matte(0xfff3e7);
+  const shade = kit.matte(0xe5dedf);
+  for (const [x, y, z, sx, sy, sz] of [
+    [0, .1, 0, 2.5, 1.37, 2.02], [-1.85, -.16, .14, 1.8, .86, 1.35],
+    [1.88, -.11, -.15, 1.71, .95, 1.47], [-.67, .61, -.48, 1.41, 1.17, 1.31],
+    [1.01, .26, .7, 1.46, .97, 1.29], [-3.03, -.19, .23, 1.27, .61, 1.09],
+    [3.01, -.29, .08, 1.13, .55, 1.11], [.31, -.32, -1.07, 1.65, .74, 1.14],
+  ]) kit.mesh(kit.round, y < -.2 ? shade : white, x, y, z, sx, sy, sz, clouds);
   const seeds = Array.from({ length: 3 }, (_, i) => {
     const seed = addGroup(THREE, scene, `Thrown bean ${i + 1}`);
     kit.mesh(kit.round, kit.matte(0xa7cb58), 0, 0, 0, .082, .122, .073, seed);
@@ -103,7 +108,7 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
     const growing = clock.settled ? 1 : smooth(span(t, S.grow));
     const inspecting = accent.update(dt);
     beanstalk.pose(growing, time, inspecting < 0 ? 0 : pulse(inspecting / 2.3) ** 2);
-    clouds.position.x = .26 * Math.sin(time * .18);
+    clouds.position.x = patch.x + .26 * Math.sin(time * .18);
     clouds.visible = growing > .45;
     Object.assign(mother.travel, {
       weight: 1, toss: hold(t, [1.92, 2.55], .44), gaze: -1.6 * growing,

@@ -67,3 +67,16 @@ test('reduced motion settles the trade, and tapping the pouch can replay the spa
   const grip = trader.object.getObjectByName('Lead grip');
   assert.ok(world(scene.getObjectByName('Cow lead rope').children[0]).distanceTo(world(grip)) < .18);
 });
+
+test('the market crowd has separate tappable sellers and shoppers', () => {
+  const scene = new THREE.Scene();
+  const sounds = [];
+  const market = createMagicBeansScene({ THREE, scene, audio: { playCue: cue => sounds.push(cue) } });
+  const people = market.tapTargets.filter(target => target.id.startsWith('market-person-'));
+  assert.equal(people.length, 11);
+  assert.equal(people.filter(target => target.object.name.startsWith('Market seller')).length, 6);
+  people[6].onTap();
+  advance(market, .8);
+  assert.ok(people[6].object.getObjectByName('Market waving arm').rotation.x < -.7);
+  assert.deepEqual(sounds, [SOUNDS.wave]);
+});

@@ -20,7 +20,8 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
     name: 'Road to market', size: [74, 74], segments: [124, 124],
     tint(x, z, color) {
       const texture = .35 + .31 * Math.sin(x * 1.4) * Math.cos(z * .5);
-      const edge = roadEdge(x, z);
+      const plaza = Math.hypot(x * .77, (z + 2.36) * .73) - 3.28;
+      const edge = Math.min(roadEdge(x, z), plaza);
       if (edge < 0) return color.copy(dust).lerp(verge, texture * .13);
       return color.copy(grass).lerp(shade, texture).lerp(verge, Math.max(0, 1 - edge * 1.65));
     },
@@ -30,7 +31,7 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
   const wood = matte(0x764735), boards = matte(0xb37a4e);
   const rock = matte(0xa9a290), moss = matte(0x899453);
   const trunk = new THREE.CylinderGeometry(.11, .23, 2.2, 7);
-  for (const [x, z, size] of [[-6, .2, 1], [-6.2, -4.9, 1.13], [6.5, -4.9, 1], [6.9, 4.1, .84], [-7.4, 6, .9], [8.5, -9, 1.25], [-4.9, -9.5, 1]]) {
+  for (const [x, z, size] of [[-8, .2, 1], [-8.0, -5.9, 1.13], [8.7, -6.2, 1], [6.9, 4.1, .84], [-7.4, 6, .9], [8.5, -9, 1.25], [-4.9, -9.5, 1]]) {
     const tree = addGroup(THREE, landscape, 'Roadside tree', x, 0, z);
     tree.scale.setScalar(size);
     mesh(trunk, wood, 0, 1.1, 0, 1, 1, 1, tree);
@@ -46,7 +47,7 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
   const flower = [0xe8a3a2, 0xf3d36e, 0xe8e0b5].map(matte);
   for (let i = 0; i < 91; i++) {
     const z = (random() - .5) * 22, x = (random() - .5) * 20;
-    if (roadEdge(x, z) < .45) {
+    if (roadEdge(x, z) < .45 || (z > -8 && z < 2.8 && Math.abs(x) < 6.8)) {
       if (i % 3 === 0) mesh(facet, rock, x, .01, z, .07 + random() * .08, .033, .085, landscape);
       continue;
     }
