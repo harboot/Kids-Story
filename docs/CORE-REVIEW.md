@@ -189,6 +189,8 @@ Langkah 3 selesai: `core/story-travel.js` (`createTravel`, `resetTravel`, `creat
 Langkah 4 selesai: `core/merge-parts.js` (dipindah dari Pinocchio, yang tetap memakainya
 lewat re-export), `toTapTarget` di `core/story-scene.js`, `createCueSound` di
 `core/story-sound.js` (dipakai `audio.js` ketiga cerita) dan tes nama suara.
+Langkah 5 selesai: `docs/NEW-STORY.md` (struktur, pendaftaran, kerangka scene dengan helper
+baru, tes cerita termasuk `checkMergeSafety`, daftar periksa per scene). Siap untuk cerita ke-4.
 
 1. **Tes bersama + anggaran performa** (temuan 3 dan 4 tes): jaring pengaman dulu. M + S.
 2. **`core/story-timeline.js`** (jam cerita, settle, story tap) + tes settle umum. M.
