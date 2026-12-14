@@ -3,6 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox } from '../../core/story-scene.js';
 import { addGroup } from '../../core/geometry.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
@@ -52,20 +53,44 @@ const polar = ({ a, r }) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, yaw: a + 
 const FACADE = polar(L.facade), TENT = polar(L.tent);
 const DOOR = { x: Math.sin(L.facade.a) * (L.facade.r - 1.6), z: Math.cos(L.facade.a) * (L.facade.r - 1.6) };
 
+void DOOR; void TENT;
+// The opening's spots: Geppetto at the second-hand stall (hanging up his coat), and
+// Pinocchio waiting for his book in front of Geppetto's own place.
+export const STALL_SPOT = Object.freeze({ x: -3.75, z: 5.1, yaw: Math.atan2(-.65, .89) });
+export const WAIT_SPOT = Object.freeze({ x: -.4, z: 4.1, yaw: Math.atan2(L.geppetto.x + .4, L.geppetto.z - 4.1) });
+// Pinocchio's skip once round the fountain: from where he waits (the opening) or from
+// his stone step (the story tap), ending back up on the step.
+const RING = [[-2.4, 0, 1.4], [-1.5, 0, -2.2], [1.3, 0, -2.3], [2.7, 0, .5]];
+const STEP = [L.pinocchio.x, 0, L.pinocchio.z];
+export const SQUARE_STEPS = Object.freeze({ coat: .6, book: 1.6, walk: [2.2, 4.2], give: 4.6, offYouGo: 5.2, skip: [6.2, 11.2], wave: [7.4, 9], folk: 7.4, hello: [11.4, 13], settle: 13.8 });
+// The story tap on Pinocchio (every other tap): off his step, once round the fountain
+// waving, and back up; the camera runs alongside.
+export const SKIP = Object.freeze({ skip: [.3, 5.7], wave: [2.2, 4], end: 6.4 });
+
 /**
- * The 10-second cinematic follows the story text: from Geppetto's front door (he
- * sold his coat for the ABC book), across the cobbles to Pinocchio waving goodbye,
- * round the fountain and the busy villagers, down the school street to the school
- * with its bell, and across to the striped puppet tent on the other side.
+ * The 13-second cinematic follows the story text: at the second-hand stall Geppetto
+ * hangs up his only coat and takes the ABC book, walks over and gives it to
+ * Pinocchio ("Off you go, my boy!"), then runs alongside Pinocchio skipping round the
+ * fountain past the busy villagers, and ends wide on him waving from his stone step
+ * with Geppetto behind.
  */
 export const SQUARE_INTRO = Object.freeze({
-  duration: 10,
+  duration: 13,
   keys: Object.freeze([
-    { t: 0, look: [DOOR.x, 1.6, DOOR.z], angle: Math.atan2(-DOOR.x, -DOOR.z), distance: 5, height: 1.4 },
-    { t: 2.6, look: [L.pinocchio.x, 1.9, L.pinocchio.z], angle: .25, distance: 4.4, height: .6 },
-    { t: 4.8, look: [0, 1.4, 0], angle: -1.1, distance: 6.5, height: 2.2 },
-    { t: 6.6, look: [L.school.x, 4, L.school.z], angle: .1, distance: 13, height: 1.6 },
-    { t: 8.4, look: [TENT.x, 2.4, TENT.z], angle: Math.atan2(-TENT.x, -TENT.z), distance: 9, height: 2 },
+    { t: 0, look: [-4, 1.7, 5.5], angle: -.8, distance: 3.6, height: .5 },
+    { t: 2.6, look: [-2.2, 1.6, 4.4], angle: .55, distance: 4.4, height: .6 },
+    { t: 4.6, look: [-.85, 1.3, 4], angle: .2, distance: 3.6, height: .4 },
+    { t: 7.4, look: [-1.8, 1.2, -.4], angle: -1.3, distance: 4.6, height: 1.2 },
+    { t: 9.6, look: [1.8, 1.2, -1.4], angle: 1, distance: 4.8, height: 1.4 },
+    { t: 11.4, look: [.4, 1.7, 3.4], angle: .35, distance: 6.4, height: 1.4 },
+  ]),
+});
+export const SKIP_CINEMATIC = Object.freeze({
+  duration: 7, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.8, look: [2.2, 1.2, -.6], angle: 1.2, distance: 4.6, height: 1.2 },
+    { t: 3.6, look: [-1.8, 1.2, -1.2], angle: -1.4, distance: 4.6, height: 1.2 },
+    { t: 5.4, look: [.8, 1.7, 3.4], angle: .35, distance: 6, height: 1.2 },
   ]),
 });
 
@@ -178,11 +203,95 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const ducks = createDuckFamily(ctx, L.ducks);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  const targets = [pinocchio, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
-  const things = [pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
+  // The opening: the coat, the book, "Off you go!" and the skip across the square.
+  const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+  const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+  const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
+  const at = new THREE.Vector3();
+  const giftBook = addGroup(THREE, geppetto.hand, 'Geppetto ABC book', -.02, -.1, .1); // the book he got for his coat
+  kit.mesh(kit.box, kit.matte(0xd0403a), 0, 0, 0, .2, .26, .05, giftBook);
+  kit.mesh(kit.box, kit.matte(0xf6efdc), .012, 0, 0, .18, .24, .045, giftBook);
+  const S = SQUARE_STEPS, G = L.geppetto;
+  const toGeppetto = createPathMover([[STALL_SPOT.x, 0, STALL_SPOT.z], [-2.4, 0, 4.4], [G.x, 0, G.z]]);
+  const roundFromWait = createPathMover([[WAIT_SPOT.x, 0, WAIT_SPOT.z], ...RING, STEP]), roundFromStep = createPathMover([STEP, ...[...RING].reverse(), [-1, 0, 3.4], STEP]);
+  let story = 0, settled = false, gHeading = STALL_SPOT.yaw, pHeading = WAIT_SPOT.yaw, skipClock = -1, skipNext = true;
+  // Pinocchio round the fountain: `t` seconds into a skip of `timing` along `path`.
+  const skipAt = (t, timing, path) => {
+    const u = smooth(span(t, timing.skip)), place = path.progress(u);
+    const off = hold(t, [timing.skip[0], timing.skip[1]], .6); // down off the step, back up at the end
+    return { place, off, skip: hold(t, timing.skip, .5), wave: hold(t, timing.wave, .7) }; // (a wave needs >= .7 s edges: the shoulder swings far)
+  };
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < S.settle) story = S.settle;
+      const before = story;
+      story += dt;
+      const t = story, passed = step => before < step && t >= step;
+      // Geppetto: hangs up his coat, takes the book, walks over, gives it, "Off you go!".
+      let gPlace = { position: [STALL_SPOT.x, 0, STALL_SPOT.z], yaw: STALL_SPOT.yaw };
+      if (t >= S.walk[0] && t < S.walk[1]) gPlace = toGeppetto.progress(smooth(span(t, S.walk)));
+      else if (t >= S.walk[1]) gPlace = { position: [G.x, 0, G.z], yaw: G.yaw };
+      gHeading = turnToward(gHeading, gPlace.yaw, dt);
+      Object.assign(geppetto.travel, {
+        weight: settled ? 0 : 1, x: gPlace.position[0], z: gPlace.position[2], yaw: gHeading,
+        walk: hold(t, S.walk, .4), carry: hold(t, [S.coat - .4, S.coat + .8], .5) + hold(t, [S.walk[1] - .4, S.give + .2], .5), wave: hold(t, [S.offYouGo, S.offYouGo + 1.6], .7) + hold(t, [S.hello[0] + .2, S.hello[1]], .7),
+      });
+      const shown = smooth((t - S.coat) / .5);
+      coat.cloth.visible = shown > .01;
+      coat.cloth.scale.setScalar(Math.max(.01, shown));
+      giftBook.visible = t >= S.book && t < S.give;
+      pinocchio.book.visible = t >= S.give;
+      if (passed(S.coat + .4)) coat.onTap();
+      if (passed(S.book)) sound('pages');
+      if (passed(S.give)) { sound('pages'); sparkles.emit(pinocchio.book.getWorldPosition(at), { amount: 10, spread: .3, speed: .5, size: .07, life: 1.2, tint: 0xffe6a0 }); }
+      if (passed(S.offYouGo)) sound('goodbye');
+      // Pinocchio: waits, gets his book, skips once round the fountain and up onto his step.
+      const ring = skipAt(t, S, roundFromWait);
+      const pPlace = t < S.skip[0] ? { position: [WAIT_SPOT.x, 0, WAIT_SPOT.z], yaw: WAIT_SPOT.yaw } : t < S.skip[1] ? ring.place : { position: STEP, yaw: L.pinocchio.yaw };
+      pHeading = turnToward(pHeading, pPlace.yaw, dt);
+      if (skipClock < 0) Object.assign(pinocchio.travel, {
+        weight: settled ? 0 : 1, x: pPlace.position[0], z: pPlace.position[2], yaw: pHeading,
+        ground: t < S.skip[1] - .6 ? 1 : 1 - smooth((t - S.skip[1] + .6) / .6), skip: ring.skip, wave: ring.wave + hold(t, S.hello, .7),
+      });
+      if (passed(S.skip[0] + .1)) sound('hop');
+      if (passed(S.folk)) { set.fountain.onTap(); ducks.onTap(); for (const folk of people) if (!folk.busy) folk.onTap(); }
+      if (passed(S.hello[0])) sound('hello');
+      // Play starts: everyone in place, the taps start from their first reaction again.
+      if (!settled && t >= S.settle && gHeading === G.yaw && pHeading === L.pinocchio.yaw && !geppetto.busy && !pinocchio.busy) {
+        settled = true; geppetto.reset(); pinocchio.reset(); pinocchio.book.visible = true;
+      }
+    },
+    reset() { story = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw; skipClock = -1; skipNext = true; },
+  };
+  // The story tap on Pinocchio: every other tap he skips once round the fountain again.
+  const skipping = {
+    update(dt) {
+      if (skipClock < 0) return;
+      skipClock += dt;
+      const ring = skipAt(skipClock, SKIP, roundFromStep);
+      const place = skipClock < SKIP.skip[1] ? ring.place : { position: STEP, yaw: L.pinocchio.yaw };
+      pHeading = turnToward(pHeading, skipClock < SKIP.skip[0] ? L.pinocchio.yaw : place.yaw, dt);
+      Object.assign(pinocchio.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: pHeading, ground: ring.off, skip: ring.skip, wave: ring.wave });
+      if (skipClock > SKIP.end && pHeading === L.pinocchio.yaw) { skipClock = -1; Object.assign(pinocchio.travel, { weight: 0, ground: 0, skip: 0, wave: 0 }); }
+    },
+    reset() {},
+  };
+  const ready = () => settled && skipClock < 0 && !pinocchio.busy;
+  const pinocchioTarget = {
+    ...pinocchio,
+    cinematic: () => (skipNext && ready() ? SKIP_CINEMATIC : null),
+    onTap() {
+      if (skipNext && ready()) { skipClock = 0; skipNext = false; sound('hop'); return; }
+      if (skipClock < 0) skipNext = true;
+      pinocchio.onTap(); // (on his way he still reads his book or waves)
+    },
+  };
+
+  const targets = [pinocchioTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
+  const things = [opening, skipping, pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);

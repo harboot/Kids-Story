@@ -27,7 +27,7 @@ import { CHIMNEY_INTRO, CLIMB_CINEMATIC } from '../stories/three-little-pigs/chi
 import { DINNER_INTRO, SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
 import { WORKSHOP_INTRO, WORKSHOP_LAYOUT, WISH_CINEMATIC as GEPPETTO_WISH_CINEMATIC } from '../stories/pinocchio/workshop-scene.js';
 import { ALIVE_INTRO, MAGIC_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
-import { SQUARE_INTRO, SQUARE_LAYOUT } from '../stories/pinocchio/square-scene.js';
+import { SQUARE_INTRO, SQUARE_LAYOUT, SKIP_CINEMATIC } from '../stories/pinocchio/square-scene.js';
 import { SHOW_INTRO, SHOW_LAYOUT } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
 import { PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
@@ -121,6 +121,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const home = { ...workshop, plan: HOME_INTRO }; // and on the last morning
   const school = SQUARE_LAYOUT.school;
   const square = { plan: SQUARE_INTRO, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
+  const squareSkip = { ...square, plan: SKIP_CINEMATIC }; // scene 3's story tap on Pinocchio
   const stage = SHOW_LAYOUT.stage, wagon = SHOW_LAYOUT.caravan, well = SHOW_LAYOUT.fountain;
   const show = { plan: SHOW_INTRO, reach: 30, ground: (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 2 // the theatre and its canopy
     : Math.abs(x - wagon.x) < 3 && Math.abs(z - wagon.z) < 1.8 ? 3.6 : Math.hypot(x - well.x, z - well.z) < 2 ? 3 : Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0) }; // no fountain in the middle at noon
@@ -131,7 +132,7 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
