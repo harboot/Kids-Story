@@ -48,3 +48,12 @@ export function createHitBox(THREE, parent, { radius = .6, y = 0, name = 'Hit ar
   parent.add(mesh);
   return mesh;
 }
+
+/**
+ * A tap target for `complete({ tapTargets })` from a figure or prop of a story
+ * ({ id, object, hit, onTap, cinematic? }): the object is also what a tap picks, and
+ * `hit` its larger invisible hit area.
+ */
+export function toTapTarget({ id, object, hit, onTap, cinematic }) {
+  return { id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) };
+}

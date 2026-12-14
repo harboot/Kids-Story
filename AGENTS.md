@@ -113,10 +113,14 @@ renderer without extra rendering libraries or post-processing. Humanoid characte
 use the Universal Humanoid builder and rig in `core/humanoid/`; a specialized part
 (such as a mermaid tail) is fine when documented in its story.
 
-In "Pinocchio" every scene merges plain model parts that share a parent and a
-material before it starts (`stories/pinocchio/merge-parts.js`): give any mesh that
-is animated or changed on its own a name (or put it in its own group), and keep
-`tests/pinocchio-merge.test.mjs` passing.
+In "Pinocchio", and in every new scene, the scene merges plain model parts that share
+a parent and a material before it starts (`mergeRigidParts` in `core/merge-parts.js`,
+called once at the end of the build): give any mesh that is animated or changed on its
+own a name (or put it in its own group), and keep `tests/pinocchio-merge.test.mjs`
+passing (a new story adds the same check for its scenes). Build tap targets with
+`toTapTarget` (`core/story-scene.js`) and a story's `createStorySound` with
+`createCueSound` (`core/story-sound.js`); `tests/story-helpers.test.mjs` checks that every
+`sound('…')` name a scene uses exists.
 
 Balance quality with mobile performance. Measure before optimizing and follow the
 Kids-World

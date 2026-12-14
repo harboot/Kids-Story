@@ -1,4 +1,5 @@
 import { note, noise, tone, bell } from '../../core/audio-cues.js';
+import { createCueSound } from '../../core/story-sound.js';
 
 // Procedural sounds and the background music of "The Little Mermaid".
 // Cues use the core/audio.js note format; levels stay low so taps never startle.
@@ -147,7 +148,5 @@ export const music = Object.freeze({
   ],
 });
 
-/** play(key): plays a cue through the shell's audio, if there is one. */
-export function createStorySound(audio) {
-  return key => audio?.playCue?.(SOUNDS[key]) ?? false;
-}
+/** play(key): plays a cue through the shell's audio, if there is one (core/story-sound.js). */
+export const createStorySound = audio => createCueSound(audio, SOUNDS);
