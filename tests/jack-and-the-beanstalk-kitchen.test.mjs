@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
+import { HARP_LOOK, KITCHEN_INTRO, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
+import { KITCHEN_LAYOUT } from '../stories/jack-and-the-beanstalk/giant-kitchen-set.js';
+import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
+
+for (const plan of [KITCHEN_INTRO, HARP_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
+  test(`kitchen camera avoids props and walls (${plan.duration}s, scale ${scale})`, () => {
+    assertCameraClear(plan, kitchenGround, 31, scale, KITCHEN_POSE);
+  });
+}
+const advance = (scene, seconds) => {
+  for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
+};
+
+test('the giant carries the treasures, the hen lays a gold egg, and the harp puts him to sleep', () => {
+  const root = new THREE.Scene(), cues = [];
+  const kitchen = createGiantKitchenScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
+  const hen = root.getObjectByName('Golden hen'), harp = root.getObjectByName('Golden harp');
+  const egg = root.getObjectByName('Golden egg'), giant = root.getObjectByName('Giant');
+  const entry = hen.position.clone();
+  assert.equal(egg.visible, false);
+  assert.ok(entry.y > KITCHEN_LAYOUT.table.y);
+  advance(kitchen, 5.4);
+  assert.equal(hen.position.y, KITCHEN_LAYOUT.table.y);
+  assert.equal(harp.position.y, KITCHEN_LAYOUT.table.y);
+  assert.ok(giant.getObjectByName('leftHip').rotation.x < -1);
+  advance(kitchen, 2.6);
+  assert.equal(egg.visible, true);
+  assert.equal(root.getObjectByName('Golden music note').visible, true);
+  advance(kitchen, 5.55);
+  assert.ok(giant.getObjectByName('head').rotation.x > .22);
+  assert.deepEqual(cues, [SOUNDS.goldEgg, SOUNDS.goldHarp, SOUNDS.giantSnore]);
+  kitchen.reset();
+  assert.equal(egg.visible, false);
+  assert.ok(hen.position.distanceTo(entry) < .001);
+});
+
+test('reduced motion starts with the giant asleep and harp and egg available', () => {
+  const root = new THREE.Scene(), cues = [];
+  const kitchen = createGiantKitchenScene({ THREE, scene: root, reducedMotion: () => true, audio: { playCue: cue => cues.push(cue) } });
+  const targets = new Map(kitchen.tapTargets.map(t => [t.id, t]));
+  assert.deepEqual(cues, []);
+  assert.equal(targets.get('golden-egg').object.visible, true);
+  assert.equal(targets.get('golden-harp').cinematic(), HARP_LOOK);
+  targets.get('golden-harp').onTap();
+  targets.get('giant').onTap();
+  advance(kitchen, .8);
+  assert.deepEqual(cues, [SOUNDS.goldHarp, SOUNDS.giantSnore]);
+  assert.ok(root.getObjectByName('Golden music note').visible);
+});
