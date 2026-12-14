@@ -16,7 +16,7 @@ import { metadata } from './metadata.js';
 const home = { x: -.25, z: .46, yaw: Math.PI };
 const climbBase = { x: -1.93, z: 2.75, yaw: -1.79 };
 const bridgePath = createPathMover([[-1.93, BRIDGE_HEIGHT, 2.75], [-.78, BRIDGE_HEIGHT, 2.12], [home.x, BRIDGE_HEIGHT, home.z]]);
-export const CLOUD_POSE = { position: [5.6, 8.65, 12], target: [0, 5.12, -2.75] };
+export const CLOUD_POSE = { position: [5.6, 9.5, 14.25], target: [0, 6.23, -3.0] };
 export const CLOUD_STEPS = { climb: [.5, 5.05], brush: [5.25, 6.5], reveal: 6.42, walk: [7.15, 10.5], settle: 13 };
 const S = CLOUD_STEPS;
 export const CLOUD_INTRO = {
@@ -26,7 +26,7 @@ export const CLOUD_INTRO = {
     { t: 3.6, look: [-1.72, 2.99, 2.5], angle: .75, distance: 5.7, height: 2.58 },
     { t: 6.15, look: [-1.27, 4.47, 1.73], angle: .68, distance: 6.18, height: 2.1 },
     { t: 8.86, look: [-.12, 5.16, -2.13], angle: .45, distance: 9.8, height: 3.04 },
-    { t: 11.15, look: [0, 5.4, -3.34], angle: .34, distance: 12.4, height: 3.02 },
+    { t: 11.15, look: [0, 6.39, -4.19], angle: .34, distance: 14.2, height: 3.3 },
   ],
 };
 export const CASTLE_LOOK = {
@@ -38,7 +38,7 @@ export const CASTLE_LOOK = {
 };
 
 export function cloudGround(x, z) {
-  if (Math.abs(x) < 4.1 && Math.abs(z + 7.85) < 2.45) return 10.55;
+  if (Math.abs(x) < 5.68 && Math.abs(z + 7.85) < 2.45) return 12.85;
   if (Math.abs(x + .18) < 1.37 && Math.abs(z + 1.61) < 4.23) return 3.82;
   if (Math.hypot(x - SKY_VINE.x, z - SKY_VINE.z) < 1) return 5.4;
   return .15;
