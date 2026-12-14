@@ -62,7 +62,7 @@ Yang sudah ada dan bisa dipakai ulang:
 - Kamera: dari langit ke jendela, close-up tangan dan serutan, wajah Pinocchio yang berdiri, mengikuti Geppetto ke jendela, dari balik bahunya ke bintang.
 - Klik cerita: Geppetto = "harapan" 8 dtk. Ia berjalan ke jendela, berharap, bintang berkilau, kamera dari bahunya ke langit lalu kembali.
 
-**scene2: Pinocchio Comes Alive** (13 dtk)
+**scene2: Pinocchio Comes Alive** (SELESAI, 13 dtk; disederhanakan: Pinocchio tidak melompat ke pelukan, ia menari di depan Geppetto yang mengusap air mata)
 - Beat: Stella menghidupkan Pinocchio, Pinocchio menari, Geppetto menangis bahagia.
 - Pembukaan: urutan bintang sampai Pinocchio hidup tetap (sedikit dipadatkan), lalu:
   - 7,5: Geppetto bangun, mengucek mata, terkejut.
