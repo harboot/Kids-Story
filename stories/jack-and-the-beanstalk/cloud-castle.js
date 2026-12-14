@@ -24,7 +24,35 @@ export function createCloudCastle(THREE, scene, kit, sound) {
     for (let i = -1; i <= 1; i++) mesh(round, clouds[i + 1], x + i * 1.92, y + .39 * (1 - Math.abs(i)), z, 2.1, .68, 1.21, set);
   }
 
+  const rainbow = addGroup(THREE, set, 'Great rainbow', 0, 4.8, -13.3);
+  const bands = [0xe87176, 0xf0a76c, 0xf4d77c, 0x98c588, 0x80b9e1, 0x8f94cf, 0xb7a2cb];
+  bands.forEach((color, i) => {
+    const outer = 10.65 - i * .34;
+    const geometry = new THREE.RingGeometry(outer - .35, outer, 64, 1, 0, Math.PI);
+    rainbow.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })));
+  });
+
+  const flock = [];
+  const feather = matte(0xf8f1df), tips = matte(0xa6adba), beak = matte(0xd39850);
+  for (let i = 0; i < 8; i++) {
+    const bird = addGroup(THREE, scene, 'Flying castle bird');
+    const size = .82 + i % 3 * .13;
+    bird.scale.setScalar(size);
+    mesh(round, feather, 0, 0, 0, .156, .118, .287, bird);
+    mesh(round, feather, 0, .067, .229, .108, .108, .115, bird);
+    mesh(facet, beak, 0, .045, .344, .056, .044, .077, bird);
+    mesh(facet, tips, 0, -.014, -.27, .124, .049, .17, bird);
+    const wings = [-1, 1].map(side => {
+      const wing = addGroup(THREE, bird, 'Flying bird wing', .116 * side, .019, 0);
+      mesh(facet, feather, .161 * side, 0, -.023, .214, .038, .145, wing);
+      mesh(facet, tips, .316 * side, -.014, -.085, .142, .031, .091, wing);
+      return wing;
+    });
+    flock.push({ bird, wings });
+  }
+
   const base = addGroup(THREE, set, 'Floating castle island', 0, 0, -8.04);
+  base.scale.x = 1.32;
   mesh(facet, mortar, 0, 1.27, 0, 5.11, 2.05, 3.49, base);
   mesh(round, rock[0], 0, 2.36, 0, 5.08, .88, 3.57, base);
   mesh(round, grass, 0, 2.99, 0, 4.9, .31, 3.42, base);
@@ -48,6 +76,7 @@ export function createCloudCastle(THREE, scene, kit, sound) {
   }
 
   const castle = addGroup(THREE, set, 'Giant’s castle', 0, BRIDGE_HEIGHT, -7.85);
+  castle.scale.set(1.4, 1.28, 1);
   mesh(box, rock[1], 0, 1.66, 0, 6.42, 3.32, 4.02, castle);
   mesh(box, rock[0], 0, 3.45, 0, 6.57, .21, 4.18, castle);
   mesh(box, rock[2], 0, 3.22, 0, 6.54, .17, 4.14, castle);
@@ -68,6 +97,7 @@ export function createCloudCastle(THREE, scene, kit, sound) {
   }
 
   const door = addGroup(THREE, scene, 'Enormous door', 0, BRIDGE_HEIGHT, CLOUD_GATE_Z);
+  door.scale.set(1.28, 1.24, 1);
   const arch = new THREE.Shape().moveTo(-1.14, 0).lineTo(1.14, 0).lineTo(1.14, 1.88)
     .quadraticCurveTo(1.14, 3, 0, 3.08).quadraticCurveTo(-1.14, 3, -1.14, 1.88).closePath();
   const plank = new THREE.ShapeGeometry(arch, 12);
@@ -95,6 +125,18 @@ export function createCloudCastle(THREE, scene, kit, sound) {
   }
   return {
     doorTap,
-    update(time) { banners.forEach((flag, i) => { flag.rotation.x = .08 * Math.sin(time * 1.7 + i); }); },
+    update(time) {
+      banners.forEach((flag, i) => { flag.rotation.x = .08 * Math.sin(time * 1.7 + i); });
+      flock.forEach(({ bird, wings }, i) => {
+        const pair = Math.floor(i / 2);
+        const a = time * (.29 + pair * .019) + pair * 1.55 + i % 2 * .21 + .4;
+        const radius = 6.9 + pair * .63, depth = 6.2 + pair * .19;
+        bird.position.set(Math.cos(a) * radius, 8.45 + pair * .75 + .23 * Math.sin(time * 1.55 + i), -7.55 + Math.sin(a) * depth);
+        bird.rotation.y = Math.atan2(-Math.sin(a) * radius, Math.cos(a) * depth);
+        const flap = .56 * Math.sin(time * 10.6 + i * .62);
+        wings[0].rotation.z = flap;
+        wings[1].rotation.z = -flap;
+      });
+    },
   };
 }

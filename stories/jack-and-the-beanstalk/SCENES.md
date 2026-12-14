@@ -46,3 +46,4 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Mode reduced motion langsung menampilkan keadaan setelah raksasa tertidur. Set dapur dan model ayam, telur, serta harpa disiapkan untuk dipakai lagi di Scene 6.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=giant-kitchen`.
 - Setelah raksasa tertidur, ketuk mangkuk untuk melihat sendok menyelam dan membuat sup memercik, wadah merica untuk membuatnya bersin, papan kue untuk memulai parade, dan serbet untuk menemukan tikus yang membawa remah.
+- Istana diperbesar dengan sayap bangunan lebih lebar, menara lebih tinggi, dan pintu yang lebih besar. Pelangi tujuh warna membentang di belakang istana. Delapan burung terbang berpasangan mengitari menara sambil mengepakkan sayap.

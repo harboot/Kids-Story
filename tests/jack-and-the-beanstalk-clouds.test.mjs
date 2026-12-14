@@ -71,3 +71,21 @@ test('castle curiosities activate independently and reset on replay', () => {
   assert.equal(root.getObjectByName('Armour chick').visible, false);
   assert.equal(root.getObjectByName('Confused arrow').rotation.y, 0);
 });
+
+test('the castle is enlarged and birds travel beneath the rainbow', () => {
+  const root = new THREE.Scene();
+  const chapter = createAboveCloudsScene({ THREE, scene: root, reducedMotion: () => true });
+  const rainbow = root.getObjectByName('Great rainbow');
+  const flock = root.getObjectsByProperty('name', 'Flying castle bird');
+  assert.equal(rainbow.children.length, 7);
+  assert.equal(flock.length, 8);
+  assert.ok(root.getObjectByName('Giant’s castle').scale.x > 1.3);
+  const start = flock[0].position.clone();
+  const wing = flock[0].getObjectByName('Flying bird wing');
+  const atRest = wing.rotation.z;
+  advance(chapter, .7);
+  assert.ok(flock[0].position.distanceTo(start) > .5);
+  assert.ok(Math.abs(wing.rotation.z - atRest) > .05);
+  chapter.reset();
+  assert.ok(flock[0].position.distanceTo(start) < .001);
+});
