@@ -14,6 +14,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'above-clouds',
   title: 'Above the Clouds',
   text: 'Jack climbed the beanstalk, leaf by leaf. Above the clouds, he found a castle with an enormous door.',
+}), Object.freeze({
+  id: 'giant-kitchen',
+  title: 'The Giant’s Kitchen',
+  text: 'From behind a teapot, Jack saw a hen lay a golden egg. A golden harp played a tune, and the giant fell asleep.',
 })]);
 
 export const metadata = Object.freeze({

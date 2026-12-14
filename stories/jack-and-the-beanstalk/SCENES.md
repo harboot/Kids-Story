@@ -37,3 +37,11 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Ketuk Jack untuk melihat kastel dari dekat. Daun lebar bergoyang, awan mengembuskan partikel, dan pengetuk pintu berayun dengan bunyi ketukan.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=above-clouds`.
 - Setelah pembukaan, ketuk zirah untuk menemukan anak ayam, teko untuk memunculkan gelembung berwarna, papan penunjuk untuk memutarnya, atau lonceng yang tertidur agar berbunyi bergiliran.
+
+## Scene 5 · The Giant’s Kitchen
+
+- Lokasi: dapur kastel dengan tampilan rumah boneka, perapian, rak panci, meja kayu besar, dan cangkir sebesar tong.
+- Pembukaan (13,45 detik): Jack mengintip dari balik teko. Raksasa masuk membawa ayam dan harpa, menaruh keduanya di meja, lalu duduk. Ayam bertelur emas, harpa memainkan melodi, dan raksasa tertidur.
+- Ketuk ayam untuk mendengar kotek dan melihat sayapnya bergerak, telur untuk membuatnya bergoyang, atau teko untuk melihat uap. Harpa bisa diketuk untuk memainkan melodi dan cinematic pendek. Raksasa mengangguk dan mendengkur saat diketuk setelah pembukaan.
+- Mode reduced motion langsung menampilkan keadaan setelah raksasa tertidur. Set dapur dan model ayam, telur, serta harpa disiapkan untuk dipakai lagi di Scene 6.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=giant-kitchen`.

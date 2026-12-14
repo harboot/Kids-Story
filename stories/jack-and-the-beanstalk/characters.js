@@ -18,6 +18,12 @@ const PEOPLE = {
     face: { eyebrowShape: 'arched', facialHair: 'mustache' },
     top: '#af6d43', bottom: '#414653', trousers: 'trousers', shoes: '#4e3832',
   },
+  giant: {
+    name: 'Giant', hair: '#654933', style: 'side_parted', skin: '#d79e76',
+    body: { height: 1.93, headSize: 1.24, chestScale: 1.21, shoulderWidth: .56, armThickness: 1.15 },
+    face: { eyebrowShape: 'arched', facialHair: 'mustache', eyeSize: .96, jawWidth: 1.26 },
+    top: '#6b7195', bottom: '#584840', trousers: 'trousers', shoes: '#493733',
+  },
   mother: {
     name: 'Mother', hair: '#533731', style: 'bun', skin: '#daa37c',
     body: { height: 1.83, headSize: 1.12 },
@@ -65,6 +71,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const { name, body, face, hair, style, skin, top, bottom, trousers, shoes } = PEOPLE[id];
   const child = id === 'jack';
   const trader = id === 'trader';
+  const giant = id === 'giant';
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset: 'slim', ...body },
@@ -80,6 +87,8 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const object = addGroup(THREE, scene, name, home.x, 0, home.z, home.yaw);
   object.add(rig.root);
   const chest = rig.joints.get('chest');
+  const eyes = giant ? rig.joints.get('head').children
+    .filter(mesh => ['eye', 'iris', 'cream'].includes(mesh.name)).map(mesh => [mesh, mesh.scale.y]) : [];
   const { mesh, matte, box, facet } = kit;
   let pocket;
   if (child) {
@@ -97,17 +106,21 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(new THREE.CylinderGeometry(.122, .125, .029, 12), matte(0xd5a555), 0, .245, -.013, 1, 1, 1, head);
     mesh(box, matte(0x7b3837), 0, .084, .105, .23, .095, .049, chest);
     mesh(facet, matte(0xc97951), .048, .005, .123, .066, .13, .037, chest).rotation.z = .23;
+  } else if (giant) {
+    mesh(box, matte(0x684c46), 0, -.129, .024, .45, .086, .29, chest);
+    mesh(box, matte(0xd4ae5f), 0, -.125, .179, .105, .109, .042, chest);
+    mesh(facet, matte(0xd9b572), 0, .047, .167, .064, .072, .023, chest);
   } else {
     mesh(box, matte(0xffe5b8), 0, -.105, .11, .25, .36, .04, chest);
     mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
   const turn = createRigRotator(rig);
-  const ropeSide = child || trader ? 'left' : 'right';
+  const ropeSide = child || trader || giant ? 'left' : 'right';
   const hand = addGroup(THREE, rig.joints.get(`${ropeSide}Wrist`), 'Lead grip', 0, -.065, .02);
   const palm = addGroup(THREE, rig.joints.get('rightWrist'), 'Open palm', 0, -.083, .016);
   let time = 0, gesture = 0, response = 0;
@@ -138,6 +151,14 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       turn('rightHip', climb * (-.44 + .29 * reach));
       turn('leftKnee', climb * (.5 + .27 * reach));
       turn('rightKnee', climb * (.5 - .27 * reach));
+      for (const side of ['left', 'right']) {
+        turn(`${side}Hip`, -1.49 * travel.seat);
+        turn(`${side}Knee`, 1.49 * travel.seat);
+        turn(`${side}Shoulder`, -.94 * travel.carry);
+        turn(`${side}Elbow`, -.92 * travel.carry);
+      }
+      for (const [eye, height] of eyes) eye.scale.y = height * (1 - .88 * Math.min(1, travel.drowse));
+      turn('head', travel.drowse * (.28 + Math.sin(time * 2.2) * .047), 0, -.15 * travel.drowse);
       turn('chest', .018 * Math.sin(time * 2.2));
       turn('head', .18 * travel.point + .12 * travel.pat + .22 * travel.gaze + (response ? .22 * Math.sin(time * 5) * gesture : 0));
       turn('rightShoulder', -1.65 * travel.pat - .78 * travel.point, -.10 * travel.pat);
