@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { dressWornKitchen } from './kitchen-wear.js';
 
-export const KITCHEN_SIDE_WALL = { x: 9.37, backZ: -6.51, columns: 7, spacing: 1.01, frontZ: .215 };
+export const KITCHEN_SIDE_WALL = { x: 9.37, backZ: -6.51, columns: 10, spacing: 1.01, frontZ: 3.245 };
 
 export const KITCHEN_LAYOUT = Object.freeze({
   table: { x: 0, z: -1.25, y: 2.32 },
@@ -29,7 +29,6 @@ export function createKitchenSet(THREE, scene, kit) {
       const x = i * 1.3 + (row % 2 ? .29 : -.29);
       mesh(box, wall[(row * 2 + i + 6) % 3], x, row * .78 + .39, -7.12, 1.28, .759, .27, room);
     }
-    // Leave the front bays open for the wider, low camera orbit.
     for (let i = 0; i < KITCHEN_SIDE_WALL.columns; i++) {
       const z = KITCHEN_SIDE_WALL.backZ + i * KITCHEN_SIDE_WALL.spacing + (row % 2) * .17;
       for (const side of [-1, 1]) mesh(box, wall[(row + i) % 3], side * KITCHEN_SIDE_WALL.x, row * .78 + .39, z, .24, .758, .99, room);
