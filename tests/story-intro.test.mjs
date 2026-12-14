@@ -3,37 +3,18 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { PLAY_CINEMATIC, UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
+import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
 import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
-import { TREASURE_INTRO, TREASURE_LAYOUT, MUSIC_CINEMATIC } from '../stories/little-mermaid/treasure-scene.js';
-import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT, PRINCE_CINEMATIC } from '../stories/little-mermaid/birthday-scene.js';
-import { RESCUE_CINEMATIC, SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
-import { BEACH_INTRO, BEACH_LAYOUT, SHORE_CINEMATIC } from '../stories/little-mermaid/beach-scene.js';
-import { beachHeight } from '../stories/little-mermaid/beach.js';
-import { BALCONY, PALACE_CINEMATIC, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
-import { VOICE_CINEMATIC, WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
-import { DANCE_CINEMATIC, GARDEN_INTRO, GARDEN_LAYOUT, WAKE } from '../stories/little-mermaid/garden-scene.js';
-import { PARTY_INTRO, PARTY_LAYOUT, WISH_CINEMATIC } from '../stories/little-mermaid/party-scene.js';
-import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
-import { AIR_INTRO, AIR_LAYOUT, FOAM_CINEMATIC } from '../stories/little-mermaid/air-scene.js';
-import { FAREWELL_CINEMATIC, FARM_INTRO, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene.js';
-import { REBUILD_CINEMATIC, STRAW_INTRO, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
-import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_INTRO, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
-import { BRICKS_INTRO, BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
-import { BLOW_CINEMATIC, HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
-import { PUFF_BLOW_CINEMATIC, PUFF_INTRO } from '../stories/three-little-pigs/puff-scene.js';
-import { STAND_CINEMATIC, STRONG_INTRO } from '../stories/three-little-pigs/strong-scene.js';
-import { CHIMNEY_INTRO, CLIMB_CINEMATIC } from '../stories/three-little-pigs/chimney-scene.js';
-import { DINNER_INTRO, SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
-import { WORKSHOP_INTRO, WORKSHOP_LAYOUT, WISH_CINEMATIC as GEPPETTO_WISH_CINEMATIC } from '../stories/pinocchio/workshop-scene.js';
-import { ALIVE_INTRO, MAGIC_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
-import { SQUARE_INTRO, SQUARE_LAYOUT, SKIP_CINEMATIC } from '../stories/pinocchio/square-scene.js';
-import { SHOW_INTRO, SHOW_LAYOUT, GIFT_CINEMATIC } from '../stories/pinocchio/show-scene.js';
-import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
-import { HOME_CINEMATIC, PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
-import { SHORE_INTRO, SHORE_LAYOUT, SWIM_CINEMATIC } from '../stories/pinocchio/shore-scene.js';
-import { BELLY_INTRO, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
-import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
+import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
+import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
+import { SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
+import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
+import { BALCONY, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
+import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
+import { GARDEN_INTRO, GARDEN_LAYOUT, WAKE } from '../stories/little-mermaid/garden-scene.js';
+import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
+import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
+import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
 const close = (a, b, label) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-6, `${label}: ${a} vs ${b}`));
@@ -73,86 +54,9 @@ test('scene 1 follows the story: from above, down to the deep floor, close on th
   assert.deepEqual(intro.apply(pose), pose, 'ends on the normal pose');
 });
 
-test('every cinematic keeps the camera above the floor or water, inside the scene, and moving smoothly (landscape and portrait)', () => {
-  const floorScenes = [DEFAULT_INTRO, UNDER_THE_SEA_INTRO, PLAY_CINEMATIC, TREASURE_INTRO, MUSIC_CINEMATIC, WITCH_INTRO, VOICE_CINEMATIC].map(plan => ({ plan, ground: seaFloorHeight, reach: 21 }));
-  const surface = { plan: BIRTHDAY_INTRO, ground: () => .25, reach: 30 };
-  const princeMoment = { plan: PRINCE_CINEMATIC, ground: () => .25, reach: 30 }; // low in the water, looking up at the prince // above the waves; no cliffs at the surface
-  const storm = { plan: STORM_INTRO, ground: () => 1, reach: 30 }; // above the tall storm waves
-  const rescueMoment = { plan: RESCUE_CINEMATIC, ground: () => 1, reach: 30 };
-  const beach = { plan: BEACH_INTRO, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
-  const shoreMoment = { ...beach, plan: SHORE_CINEMATIC };
-  const palaceMoment = { plan: PALACE_CINEMATIC, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
-  const palace = { plan: PALACE_INTRO, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
-  const danceMoment = { plan: DANCE_CINEMATIC, ground: () => 0, reach: 30 };
-  const garden = { plan: GARDEN_INTRO, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
-  const partyGround = (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3);
-  const wishMoment = { plan: WISH_CINEMATIC, ground: partyGround, reach: 30 };
-  const party = { plan: PARTY_INTRO, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
-  const hero = AIR_LAYOUT.hero;
-  const foamMoment = { plan: FOAM_CINEMATIC, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 };
-  const air = { plan: AIR_INTRO, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
-  const cottage = FARM_LAYOUT.cottage;
-  const farm = { plan: FARM_INTRO, ground: (x, z) => (Math.abs(x - cottage.x) < 2.4 && Math.abs(z - cottage.z) < 2 ? 3.4 : 0), reach: 30 }; // the yard and the cottage roof
-  const farewell = { ...farm, plan: FAREWELL_CINEMATIC }; // scene 1's story tap on Mother Pig
-  const hut = STRAW_LAYOUT.house, cart = STRAW_LAYOUT.cart;
-  const straw = { plan: STRAW_INTRO, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 3.2 ? hut.height + hut.roofHeight + .4 : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
-  const shack = STICKS_LAYOUT.house;
-  const sticks = { plan: STICKS_INTRO, ground: (x, z) => (Math.abs(x - shack.x) < 3 && Math.abs(z - shack.z) < 2.8 ? shack.height + 2 : 0), reach: 30 }; // the stick house and its roof
-  const podDance = { ...sticks, plan: POD_DANCE_CINEMATIC }; // scene 3's story tap on Pod
-  const site = BRICKS_LAYOUT.house;
-  const bricks = { plan: BRICKS_INTRO, ground: (x, z) => (Math.abs(x - site.x) < 5.4 && Math.abs(z - site.z) < 3.6 ? 7.4 : 0), reach: 30 }; // the brick house, its roof frame and chimney
-  const rebuild = { ...straw, plan: REBUILD_CINEMATIC }; // scene 2's story tap on the straw house
-  const oneMoreRow = { ...bricks, plan: ROW_CINEMATIC }; // scene 4's story tap on Penny
-  const huff = { ...straw, plan: HUFF_INTRO }; // the same meadow as scene 2
-  const bigBlow = { ...straw, plan: BLOW_CINEMATIC }; // scene 5's story tap on Wolfie
-  const puff = { ...sticks, plan: PUFF_INTRO }; // the same woods as scene 3
-  const puffBlow = { ...sticks, plan: PUFF_BLOW_CINEMATIC }; // scene 6's story tap on Wolfie
-  const strong = { ...bricks, plan: STRONG_INTRO }; // the same hill as scene 4
-  const stand = { ...bricks, plan: STAND_CINEMATIC }; // scene 7's story tap on the house
-  const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
-  const climb = { ...bricks, plan: CLIMB_CINEMATIC }; // scene 8's story tap on Wolfie
-  const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
-  const share = { ...bricks, plan: SHARE_CINEMATIC }; // scene 9's story tap on the soup pot
-  const room = WORKSHOP_LAYOUT.room;
-  const workshop = { plan: WORKSHOP_INTRO, ground: (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .6 ? room.height + room.rise + 1.6 : 0), reach: 30 }; // the workshop and its roof and chimney
-  const geppettoWish = { ...workshop, plan: GEPPETTO_WISH_CINEMATIC }; // scene 1's story tap on Geppetto
-  const alive = { ...workshop, plan: ALIVE_INTRO }; // the same workshop at night
-  const stellaMagic = { ...workshop, plan: MAGIC_CINEMATIC }; // scene 2's story tap on Stella
-  const home = { ...workshop, plan: HOME_INTRO }; // and on the last morning
-  const school = SQUARE_LAYOUT.school;
-  const square = { plan: SQUARE_INTRO, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
-  const squareSkip = { ...square, plan: SKIP_CINEMATIC }; // scene 3's story tap on Pinocchio
-  const stage = SHOW_LAYOUT.stage, wagon = SHOW_LAYOUT.caravan, well = SHOW_LAYOUT.fountain;
-  const show = { plan: SHOW_INTRO, reach: 30, ground: (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 2 // the theatre and its canopy
-    : Math.abs(x - wagon.x) < 3 && Math.abs(z - wagon.z) < 1.8 ? 3.6 : Math.hypot(x - well.x, z - well.z) < 2 ? 3 : Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0) }; // no fountain in the middle at noon
-  const brunoGift = { ...show, plan: GIFT_CINEMATIC }; // scene 4's story tap on Bruno
-  const T = TREEHOUSE_LAYOUT, near = (x, z, p, r) => Math.hypot(x - p.x, z - p.z) < r;
-  const treehouse = { plan: TREEHOUSE_INTRO, reach: 30, ground: (x, z) => (near(x, z, T.tree, 4) ? 14 : near(x, z, T.tree.second, 2.6) || near(x, z, T.oak, 3) ? 8 : Math.hypot(x, z) > 15.5 ? 10 : 0) }; // the giant tree and crown, the small tree, the oak, the forest round
-  const F = PLAYTIME_LAYOUT, boat = [Math.sin(F.boat.a) * F.boat.r, Math.cos(F.boat.a) * F.boat.r];
-  const playtime = { plan: PLAYTIME_INTRO, reach: 30, ground: (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.castle, 2) ? 3.2 : near(x, z, F.maypole, 1.6) ? 3.8 : near(x, z, F.seesaw, 1.8) ? 1.6 : near(x, z, F.lollipops, 1.6) ? 4 : Math.hypot(x - boat[0], z - boat[1]) < 3.4 ? 5 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0) };
-  const goHome = { ...playtime, plan: HOME_CINEMATIC }; // scene 6's story tap on Pinocchio // the carousel, bouncy castle, maypole, see-saw, lollipops, party boat, stalls and the light-string poles
-  const S = SHORE_LAYOUT;
-  const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
-  const swimMoment = { ...shore, plan: SWIM_CINEMATIC }; // scene 7's story tap on Pinocchio
-  const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  const sneezeMoment = { ...belly, plan: SNEEZE_CINEMATIC }; // scene 8's story tap on Pinocchio
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, sneezeMoment, home]) for (const scale of [1, 1.45]) {
-    const orbit = createSceneOrbit(pose);
-    orbit.setDistanceScale(scale);
-    const intro = createStoryIntro(plan);
-    intro.play();
-    let last = intro.apply(orbit.pose(), scale).position, fastest = 0;
-    for (let frame = 0; frame <= plan.duration * 60; frame++) {
-      const { position } = intro.apply(orbit.pose(), scale);
-      const [x, y, z] = position;
-      assert.ok(Math.hypot(x, z) < reach, `inside the scene at frame ${frame}`);
-      assert.ok(y > ground(x, z) + 1.2, `above the floor or water at frame ${frame}`);
-      fastest = Math.max(fastest, dist(position, last));
-      last = position;
-      intro.update(1 / 60);
-    }
-    assert.ok(fastest < .45, `camera moves ${fastest.toFixed(2)} per frame`);
-  }
+test('the default cinematic keeps the camera above the floor, inside the scene, and moving smoothly (landscape and portrait)', () => {
+  // Each story checks its own cinematics: tests/<story>-camera.test.mjs (tests/helpers/story-checks.mjs).
+  for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(DEFAULT_INTRO, seaFloorHeight, 21, scale);
 });
 
 test('scene 2 follows the story: down onto the wreck, then the spoon, the mirror, the music box and her wondering face', () => {
