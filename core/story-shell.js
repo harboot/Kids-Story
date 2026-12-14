@@ -2,11 +2,11 @@ import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
 import { createFadeTransition } from './cinematic.js';
 import { createInteractiveSceneManager } from './interactive-scenes.js';
-import { createScenePointPicker, createTapInteractions } from './tap-interactions.js';
+import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
-import { createTapFocus } from './tap-focus.js';
+import { createTapFocus, focusAmount } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
@@ -41,7 +41,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const intro = createStoryIntro();
   const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
-  const focusPoint = new THREE.Vector3();
+  const focusPoint = new THREE.Vector3(), focusBox = new THREE.Box3(), focusSphere = new THREE.Sphere();
+  let focusSize = null; // { radius, distance } of what is in focus, for a double tap
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const fade = createFadeTransition({ setOpacity(value) {
@@ -93,7 +94,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onError(error) { console.error(error); fail('This scene could not be opened.'); },
   });
 
-  const pickPoint = createScenePointPicker(THREE, view.camera);
+  const pickHit = createSceneHitPicker(THREE, view.camera);
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
@@ -107,8 +108,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
       if (plan) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(); react(); return; }
       // During the opening cinematic or with reduced motion the reaction starts at once.
       if (intro.active || reducedMotion()) { intro.hurry(); react(); return; }
-      // Otherwise the camera moves 30% toward the object, the reaction plays, the camera goes back.
-      focus.focus(tapPoint(hit), react);
+      // Otherwise the camera moves 30% toward the object (more for a small one), the
+      // reaction plays, the camera goes back.
+      const point = tapPoint(hit);
+      focusOn(point, sizeOf(target.object, point), react);
     },
     onPan(dx, dy) { intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
     // A tap on anything else in the scene (a tree, a house, the ground) still moves the
@@ -117,8 +120,17 @@ export async function createStoryShell({ root, loadThree, stories }) {
       intro.hurry();
       audio.unlock();
       if (!active || intro.active || moment.active || reducedMotion()) return;
-      const point = pickPoint(active.scene, tap.bounds, tap.x, tap.y);
-      if (point) focus.focus(point);
+      const hit = pickHit(active.scene, tap.bounds, tap.x, tap.y);
+      if (hit) focusOn(hit.point, sizeOf(hit.object, hit.point));
+    },
+    // A double tap zooms in further (50%, more for a small object) on what the first
+    // tap focused, without a second reaction. During a tap cinematic it does nothing
+    // (no replay); otherwise (the opening, reduced motion, nothing in focus) it is a tap.
+    onDoubleTap() {
+      if (!active || reducedMotion()) return false;
+      if (moment.active) return true;
+      if (intro.active || !focus.active || !focusSize) return false;
+      return focus.deepen(focusAmount({ ...focusSize, double: true }));
     },
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
@@ -173,6 +185,20 @@ export async function createStoryShell({ root, loadThree, stories }) {
     }
   }
 
+  function focusOn(point, size, action) {
+    focusSize = point ? size : null;
+    focus.focus(point, action, { amount: focusAmount(size ?? {}) });
+  }
+
+  // How big a tapped object is (the radius around it) and how far the camera is from it.
+  function sizeOf(object, point) {
+    if (!object || !point) return null;
+    focusBox.setFromObject(object);
+    if (focusBox.isEmpty()) return null;
+    const radius = focusBox.getBoundingSphere(focusSphere).radius;
+    return { radius, distance: view.camera.position.distanceTo(focusPoint.fromArray(point)) };
+  }
+
   // The center of what was tapped (its hit area or mesh), else the hit point.
   function tapPoint(hit) {
     const object = hit?.object;
@@ -186,6 +212,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   // The opening cinematic: on every scene start and from the button on the story card.
   function playIntro() {
     focus.stop();
+    focusSize = null;
     moment.stop();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (reducedMotion()) { intro.stop(); poseCamera(); return; }

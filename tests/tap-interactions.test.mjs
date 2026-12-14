@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { validateTapTargets, createScenePointPicker, createTapPicker, createTapInteractions } from '../core/tap-interactions.js';
+import { validateTapTargets, createScenePointPicker, createSceneHitPicker, createTapPicker, createTapInteractions, DOUBLE_TAP } from '../core/tap-interactions.js';
 
 function fixture() {
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 100);
@@ -108,7 +108,41 @@ test('a miss reports where it was tapped, and the scene point picker finds solid
   const pickPoint = createScenePointPicker(THREE, camera);
   const point = pickPoint(scene, bounds, 60, 70);
   assert.ok(point && Math.abs(point[2] - .5) < 1e-6, 'the tree front, through the mist and the sparkles');
+  assert.equal(createSceneHitPicker(THREE, camera)(scene, bounds, 60, 70).object, tree, 'the hit picker names the mesh');
   tree.visible = false;
   assert.equal(pickPoint(scene, bounds, 60, 70), null, 'the far sky dome does not count');
   assert.equal(pickPoint(scene, bounds, 5, 5), null, 'outside the canvas');
+});
+
+// User (2026-12-14): a double tap zooms further instead of counting as a second tap.
+test('a quick second tap close by is a double tap; a third tap is a single tap again', () => {
+  const { camera, target, bounds } = fixture();
+  const canvas = new EventTarget();
+  canvas.getBoundingClientRect = () => bounds;
+  let actions = 0, doubles = 0, take = true;
+  const tap = createTapInteractions(THREE, { canvas, camera, enabled: () => true, runAction: () => actions++, onMiss: () => actions++,
+    onDoubleTap: () => { doubles++; return take; } });
+  let clock = 1000;
+  const click = (x = 60, y = 70, wait = 100) => {
+    clock += wait;
+    for (const type of ['pointerdown', 'pointerup']) {
+      const e = new Event(type, { cancelable: true });
+      Object.assign(e, { pointerId: 1, clientX: x, clientY: y, button: 0, isPrimary: true, pointerType: 'touch' });
+      Object.defineProperty(e, 'timeStamp', { value: clock });
+      canvas.dispatchEvent(e);
+    }
+  };
+  tap.setScene('one', [target]);
+  click(); click(); click();
+  assert.deepEqual([actions, doubles], [2, 1], 'tap, double, tap');
+  click(60, 70, 1000); click(60, 70, DOUBLE_TAP.time + 1);
+  assert.deepEqual([actions, doubles], [4, 1], 'too slow');
+  click(60, 70, 1000); click(60 + DOUBLE_TAP.distance + 1, 70); // a tap, then a miss
+  assert.deepEqual([actions, doubles], [6, 1], 'too far apart');
+  take = false;
+  click(60, 70, 1000); click();
+  assert.deepEqual([actions, doubles], [8, 2], 'a double tap not taken is a plain tap');
+  click(60, 70, 1000); tap.setScene('one', [target]); click();
+  assert.deepEqual([actions, doubles], [10, 2], 'a scene change forgets the first tap');
+  tap.dispose();
 });
