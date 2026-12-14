@@ -15,10 +15,11 @@ import { createKitchenTreasures } from './kitchen-treasures.js';
 import { metadata } from './metadata.js';
 
 const L = KITCHEN_LAYOUT;
-const jackHome = { x: -3.57, z: 1.82, yaw: 2.84 };
+const jackHome = { x: -5.45, z: 1.82, yaw: 2.84 };
+const jackPeekPath = createPathMover([[-2.77, 0, 3.65], [-5.45, 0, 3.65], [jackHome.x, 0, jackHome.z]], { smoothing: .34 });
 const giantHome = { ...L.chair, yaw: 0 };
 const giantPath = createPathMover([[3.32, 0, -4.31], [1.86, 0, -4.15], [L.chair.x, 0, L.chair.z]]);
-export const KITCHEN_POSE = { position: [-3.47, 1.78, 7.96], target: [-1.05, 2.58, -.91], turnLimit: 1.06 };
+export const KITCHEN_POSE = { position: [-1.05, 1.78, 8.25], target: [-1.05, 2.58, -.91], turnLimit: 1.06 };
 export const KITCHEN_STEPS = {
   arrive: [.65, 3.09], lower: [3.28, 4.95], seat: [4.43, 5.53],
   lay: [5.5, 6.44], egg: 6.02, harp: 7.04, sleep: [8.49, 11.1], settle: 13.45,
@@ -107,8 +108,9 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     giant.object.position.y = -.89 * seated;
     giant.update(dt);
     const peek = smooth(span(t, [1.0, 3.37]));
-    Object.assign(jack.travel, { weight: 1, x: -2.77 - .80 * peek, z: jackHome.z + .28 * (1 - peek),
-      yaw: jackHome.yaw - .48 * (1 - peek), gaze: -.91 * peek });
+    const jackSpot = jackPeekPath.progress(peek).position;
+    Object.assign(jack.travel, { weight: 1, x: jackSpot[0], z: jackSpot[2],
+      yaw: jackHome.yaw - .48 * (1 - peek), gaze: -.91 * peek, walk: .55 * hold(t, [1, 2.98], .39) });
     jack.update(dt);
 
     giant.palm.getWorldPosition(treasures.hen.position).lerp(henRest, placed);
