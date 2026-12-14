@@ -37,7 +37,7 @@ Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada
 - Klik: Jack, ayam, daun, Ibu.
 - Teks: “Jack tucked the hen into his bag and climbed down as fast as he could. Mother was waiting for him in the yard.”
 
-**scene8: The Falling Beanstalk** - Ibu memeluk Jack lalu menebang pangkal batang. Kamera melebar, batang rebah di padang kosong, daun beterbangan, lalu kamera kembali ke Jack dan Ibu di halaman sebagai penutup.
+**scene8: The Falling Beanstalk** - Ibu membawa kapak ke pangkal batang dan menebangnya. Kamera melebar, batang rebah di padang kosong, daun beterbangan, lalu kamera kembali ke Jack dan Ibu di halaman sebagai penutup.
 - Lokasi: halaman pondok dan padang kosong. Tokoh yang tampil adalah Jack dan Ibu, bersama ayam.
 - Klik: Jack, Ibu, ayam, daun dan tunggul batang kacang.
-- Teks: “Mother hugged Jack and chopped down the beanstalk. It fell into the empty field in a shower of leaves.”
+- Teks: “Mother took her axe and chopped down the beanstalk. It fell into the empty field in a shower of leaves.”

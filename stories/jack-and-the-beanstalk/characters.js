@@ -132,7 +132,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching', 'embrace', 'chopping', 'swing']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching', 'chopping', 'swing']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
   const turn = createRigRotator(rig);
@@ -173,10 +173,8 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
         turn(`${side}Shoulder`, -.94 * travel.carry);
         turn(`${side}Elbow`, -.92 * travel.carry);
       }
-      turn('leftShoulder', -1.14 * travel.embrace, .36 * travel.embrace);
-      turn('rightShoulder', -1.14 * travel.embrace - 2.05 * travel.chopping + 1.39 * travel.swing, -.36 * travel.embrace);
-      turn('leftElbow', -.82 * travel.embrace);
-      turn('rightElbow', -.82 * travel.embrace - .75 * travel.chopping + .47 * travel.swing);
+      turn('rightShoulder', -2.05 * travel.chopping + 1.39 * travel.swing);
+      turn('rightElbow', -.75 * travel.chopping + .47 * travel.swing);
       turn('rightShoulder', .35 * travel.nudgeHarp, 0, -.49 * travel.nudgeHarp);
       turn('rightElbow', -.62 * travel.nudgeHarp);
       for (const [eye, height] of eyes) {

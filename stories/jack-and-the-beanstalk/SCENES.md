@@ -71,6 +71,6 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 ## Scene 8 · The Falling Beanstalk
 
 - Lokasi: halaman pondok dan padang di sebelahnya, dengan cahaya sore. Tokohnya Jack, Ibu, dan ayam emas.
-- Pembukaan (13,6 detik): Ibu menyambut dan memeluk Jack, berjalan ke batang kacang, lalu menebangnya. Kamera melebar saat batang jatuh ke padang dan daun beterbangan, lalu kembali ke Jack dan Ibu di halaman.
-- Ketuk tunggul atau batang rebah untuk membuat daun berdesir. Jack, Ibu, ayam, dan benda di halaman juga dapat diketuk. Tombol kamera mengulang pembukaan. Mode reduced motion langsung menampilkan keadaan setelah batang rebah.
+- Pembukaan (13,6 detik): Ibu membawa kapak ke batang kacang dan menebangnya. Kamera melebar saat batang jatuh ke padang, daun beterbangan dan debu mengepul, lalu kembali ke Jack dan Ibu di halaman.
+- Ketuk batang rebah untuk mendirikannya kembali, lalu ketuk Ibu untuk mengulang cinematic penebangan. Ketuk tunggul untuk membuat daun berdesir. Jack, Ibu, ayam, dan benda di halaman juga dapat diketuk. Tombol kamera mengulang pembukaan. Mode reduced motion langsung menampilkan keadaan setelah batang rebah.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=falling-beanstalk`.
