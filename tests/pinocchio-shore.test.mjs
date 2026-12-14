@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { DIVE, SHORE_LAYOUT, SHORE_STEPS } from '../stories/pinocchio/shore-scene.js';
+import { SHORE_LAYOUT, SHORE_STEPS, SWIM, SWIM_CINEMATIC } from '../stories/pinocchio/shore-scene.js';
 
 // Scene 7, the night shore: Big Blue rises and spouts in the opening, and Pinocchio
 // dives into the sea, swims and climbs back onto his rock.
@@ -31,20 +31,42 @@ test('shore: Big Blue rises out of the sea and spouts during the opening', () =>
   loader.unload();
 });
 
-test('shore: Pinocchio dives in, swims in the sea and climbs back onto his rock', () => {
+test('shore: the opening brings Chirp with the news, then Pinocchio swims far out and is back on his rock', () => {
   const { loader, scene, played } = build();
-  run(scene, 14);
+  const body = find(scene, 'Pinocchio'), chirp = find(scene, 'Chirp');
+  const where = node => node.getWorldPosition(new THREE.Vector3());
+  run(scene, SHORE_STEPS.hop[0] - .1);
+  assert.ok(where(chirp).z > 3, 'Chirp up on the village path at first');
+  run(scene, SHORE_STEPS.hop[1] - SHORE_STEPS.hop[0] + .4);
+  assert.ok(Math.hypot(where(chirp).x - SHORE_LAYOUT.chirp.x, where(chirp).z - SHORE_LAYOUT.chirp.z) < .01, 'Chirp on his little rock');
+  assert.ok(played.includes(SOUNDS.chirp), 'he chirps the news');
+  run(scene, SHORE_STEPS.cut - .3 - (SHORE_STEPS.hop[1] + .3));
+  assert.ok(where(body).z < SHORE_LAYOUT.pinocchio.z - 12, `far out toward Big Blue (${where(body).z.toFixed(1)})`);
+  assert.ok(played.includes(SOUNDS.splash), 'splash!');
+  run(scene, SHORE_STEPS.settle - SHORE_STEPS.cut + .4);
+  assert.ok(Math.abs(body.position.y - SHORE_LAYOUT.pinocchio.rock) < .01 && Math.abs(body.position.z) < .01, 'back on the rock');
+  loader.unload();
+});
+
+test('shore: every other Pinocchio tap is the long swim to Big Blue and back; the others tug his hat', () => {
+  const { loader, scene, played } = build();
+  run(scene, SHORE_STEPS.settle + 1);
   const pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
   const body = find(scene, 'Pinocchio');
-  assert.ok(Math.abs(body.position.y - SHORE_LAYOUT.pinocchio.rock) < .01, 'on the rock');
-  pinocchio.onTap({}); // first tap: hat
-  run(scene, 2.5);
+  assert.equal(pinocchio.cinematic(), SWIM_CINEMATIC);
+  assert.ok(SWIM_CINEMATIC.keys.every(key => key.t > 0 && key.t <= SWIM_CINEMATIC.duration - 1.4));
   played.length = 0;
-  pinocchio.onTap({}); // second tap: the dive
-  run(scene, (DIVE.land + DIVE.climb) / 2);
-  assert.ok(body.position.y < -.8 && body.position.z < -2, `swimming in the sea (${body.position.y.toFixed(2)}, ${body.position.z.toFixed(2)})`);
+  pinocchio.onTap({});
+  assert.equal(pinocchio.cinematic(), null, 'not again while it plays');
+  run(scene, SWIM.out[1]);
+  assert.ok(body.position.y < -.8 && body.position.z < -SWIM.far, `far out in the sea (${body.position.y.toFixed(2)}, ${body.position.z.toFixed(2)})`);
   assert.ok(played.includes(SOUNDS.splash), 'splash!');
-  run(scene, 2);
+  run(scene, SWIM.back - SWIM.out[1] + .3);
   assert.ok(Math.abs(body.position.y - SHORE_LAYOUT.pinocchio.rock) < .01 && Math.abs(body.position.z) < .01, 'back on the rock');
+  assert.equal(pinocchio.cinematic(), null, 'the next tap is the hat');
+  pinocchio.onTap({});
+  assert.ok(played.includes(SOUNDS.hatTug), 'hat tug');
+  run(scene, 2.5);
+  assert.equal(pinocchio.cinematic(), SWIM_CINEMATIC, 'then the swim again');
   loader.unload();
 });

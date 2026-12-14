@@ -114,7 +114,7 @@ Yang sudah ada dan bisa dipakai ulang:
   - 10: Pinocchio "hee-haw", menutup mulut, lalu menoleh ke lampu desa di seberang laut.
 - Klik cerita: Pinocchio = "waktunya pulang" 7 dtk. Hee-haw, telinga mengepak, kamera dari belakangnya ke lampu desa di seberang laut, lalu kembali. Bianglala (`FERRIS_CINEMATIC`) tetap ada.
 
-**scene7: The Big Whale** (13 dtk)
+**scene7: The Big Whale** (SELESAI, 13 dtk; klik cerita 8,8 dtk, sudah pada klik pertama setelah pembukaan; berenang keluar 11 unit lalu berbalik)
 - Beat: Chirp membawa kabar, paus besar terlihat, Pinocchio melompat dan berenang.
 - Pembukaan:
   - 0 sampai 2: Pinocchio di batu, memandang laut dengan tangan di atas mata (mencari Geppetto).

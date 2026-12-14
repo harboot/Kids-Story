@@ -42,27 +42,44 @@ export const SHORE_LAYOUT = Object.freeze({
 const L = SHORE_LAYOUT;
 const P = L.pinocchio;
 
+const W = L.whale;
 /**
- * The 10-second cinematic follows the story text: from the night sky down over the
- * glittering sea, Big Blue surfaces and spouts under the moon, the lighthouse beam
- * sweeps the waves, the camera turns back to the shore, a close-up of Pinocchio's
- * brave face, then he jumps into the sea.
+ * The 13-second cinematic follows the story text: Pinocchio on his rock looking out
+ * to sea, Chirp hopping down from the village with the news, Big Blue rising and
+ * spouting under the moon, Pinocchio's brave face as he points, then low over the
+ * water after him as he swims far out toward the whale (cut: back on his rock).
  */
 export const SHORE_INTRO = Object.freeze({
-  duration: 10,
+  duration: 13,
   keys: Object.freeze([
-    { t: 0, look: [L.whale.x, 2, L.whale.z], angle: .1, distance: 15, height: 11 },
-    { t: 2.4, look: [L.whale.x, 1.5, L.whale.z], angle: .45, distance: 12, height: 3.8 },
-    { t: 4.2, look: [L.whale.x, 3.5, L.whale.z + 2], angle: -.3, distance: 12, height: 2.6 },
-    { t: 6.2, look: [6, 1, -8], angle: .9, distance: 9, height: 3.2 },
-    { t: 7.4, look: [P.x, 1.8, P.z], angle: .35, distance: 2.4, height: .3 },
-    { t: 8.8, look: [P.x, .8, P.z - 1.6], angle: 1.25, distance: 5.6, height: 2 },
+    { t: 0, look: [P.x, 1.4, P.z], angle: .6, distance: 4, height: 1.6 },
+    { t: 2.2, look: [2.8, .8, 0], angle: .3, distance: 5, height: 1.6 },
+    { t: 4.2, look: [W.x, 2, W.z], angle: .2, distance: 16, height: 3 },
+    { t: 5.7, look: [W.x, 3, W.z + 2], angle: -.25, distance: 13, height: 2.6 },
+    { t: 7.2, look: [P.x, 1.8, P.z], angle: .35, distance: 2.4, height: .3 },
+    { t: 8.6, look: [P.x, .6, P.z - 4], angle: .2, distance: 5.6, height: 2 },
+    { t: 10.2, look: [P.x, .4, P.z - 12], angle: 0, distance: 6, height: 1.8 },
+    { t: 11.1, look: [W.x, 2, W.z], angle: .1, distance: 14, height: 2.6 },
   ]),
 });
-// The opening, in step with the cinematic.
-export const SHORE_STEPS = Object.freeze({ surface: 1.2, up: 3.4, spout: 4, chirp: 6.3, dive: 8.4 });
-// Pinocchio's dive (a tap, or the end of the opening): seconds into the sequence.
-export const DIVE = Object.freeze({ jump: .45, land: 1.1, climb: 2.4, back: 3.2 });
+// The opening, in step with the cinematic: he looks out to sea (hand over his eyes),
+// Chirp hops down to his little rock and chirps the news, Big Blue rises and spouts,
+// Pinocchio points, dives in and swims far out; (cut) back on his rock.
+export const SHORE_STEPS = Object.freeze({ look: [0, 2.6], hop: [2, 4], chirp: 4.2, surface: 3.6, up: 5.4, spout: 5.6, point: [6.6, 7.8], dive: 7.6, cut: 11.5, settle: 13 });
+// Pinocchio's long swim (the story tap; the opening's swim stays out): seconds into it.
+export const SWIM = Object.freeze({ jump: .45, land: 1.1, out: [1.1, 4.2], far: 11, turn: [4.2, 4.9], home: [4.9, 7.2], climb: 7.2, back: 8 });
+export const OPEN_SWIM = Object.freeze({ ...SWIM, far: 14, turn: [99, 99], home: [99, 99], climb: 99, back: 99 });
+// The camera on the story tap: behind him as he dives, low over the water after him,
+// behind him toward Big Blue, then back with him to his rock.
+export const SWIM_CINEMATIC = Object.freeze({
+  duration: 8.8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.2, look: [P.x, .8, P.z - 3], angle: .4, distance: 4, height: 2 },
+    { t: 3.2, look: [P.x, .2, P.z - 11], angle: 0, distance: 6, height: 1.6 },
+    { t: 4.8, look: [W.x, 2, W.z], angle: .1, distance: 18, height: 2.4 },
+    { t: 6.8, look: [P.x, .6, P.z - 5], angle: .3, distance: 5, height: 1.8 },
+  ]),
+});
 
 // Scene 7: late at night Chirp brings the news that Geppetto's boat was swallowed by
 // a giant whale. Pinocchio sees Big Blue in the moonlit sea and jumps in.
@@ -187,38 +204,44 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
 
   // Tap Pinocchio: he pulls his hat down tight and nods bravely, or he dives into
   // the sea ("splash!"), swims (wood floats) and climbs back onto his rock.
-  let mode = -1, act = 0, next = 0, yaw = P.yaw, swimClock = 0, splashed = false, climbed = false;
-  const w = { hat: 0, crouch: 0, dive: 0, swim: 0 }, want = { ...w };
-  const startDive = () => { mode = 1; act = 0; splashed = climbed = false; sound('yes'); };
+  // Every other tap (the first after the opening) is the story tap: a long swim out
+  // toward Big Blue and back (SWIM, with SWIM_CINEMATIC).
+  let mode = -1, act = 0, yaw = P.yaw, swimClock = 0, splashed = false, climbed = false, plan = SWIM;
+  let swimNext = true, settled = false, lookYaw = null;
+  const w = { hat: 0, crouch: 0, dive: 0, swim: 0, look: 0, point: 0 }, want = { ...w };
+  const startSwim = which => { plan = which; mode = 1; act = 0; splashed = climbed = false; sound('yes'); };
+  const ready = () => settled && mode < 0 && !pinocchio.busy;
   const pinocchioTarget = {
     ...pinocchio, object: perch,
+    cinematic: () => (swimNext && ready() ? SWIM_CINEMATIC : null),
     onTap() {
-      if (mode === 1) { pinocchio.onTap(); return; } // mid-dive: a happy wave from the water
-      if (next === 0) { mode = 0; act = 0; sound('hatTug'); } else startDive();
-      next = 1 - next;
+      if (mode === 1) { pinocchio.onTap(); return; } // mid-swim: a happy wave from the water
+      if (swimNext && ready()) { swimNext = false; startSwim(SWIM); return; }
+      swimNext = true; mode = 0; act = 0; sound('hatTug');
     },
   };
   const diving = {
     update(dt) {
       if (mode >= 0) act += dt;
       if (mode === 0 && act > 2.2) mode = -1;
-      if (mode === 1 && act > DIVE.back) mode = -1;
-      const t = act, d = mode === 1;
+      if (mode === 1 && act > plan.back) mode = -1;
+      const t = act, d = mode === 1, D = plan;
       want.hat = mode === 0 ? hold(t / 2.2, 0, .8) : 0;
-      want.crouch = d ? hold(t, 0, DIVE.jump, .15) : 0;
-      want.dive = d && t > DIVE.jump - .1 && t < DIVE.land + .15 ? 1 : 0;
-      want.swim = d && t > DIVE.land && t < DIVE.climb ? 1 : 0;
+      want.crouch = d ? hold(t, 0, D.jump, .15) : 0;
+      want.dive = d && t > D.jump - .1 && t < D.land + .15 ? 1 : 0;
+      want.swim = d && t > D.land && t < D.climb ? 1 : 0;
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 1.7);
-      yaw = ease(yaw, d && t < DIVE.climb ? Math.PI : d ? 0 : P.yaw, dt, 5, 4);
+      yaw = ease(yaw, d ? (t < D.turn[0] ? Math.PI : 0) : lookYaw ?? P.yaw, dt, 5, 4);
       // Where he is (in the rock's space): on the rock, in a leap, in the water, climbing back.
       let y = P.rock, z = 0;
-      if (d && t > DIVE.jump && t <= DIVE.land) { const u = (t - DIVE.jump) / (DIVE.land - DIVE.jump); y = lerp(P.rock, -1.15, u) + 1.3 * Math.sin(Math.PI * u); z = -2.4 * u; }
-      else if (d && t > DIVE.land && t <= DIVE.climb) { y = -1.15 + Math.sin(swimClock * .8) * .05; z = -2.4 - .6 * Math.sin(Math.PI * (t - DIVE.land) / (DIVE.climb - DIVE.land)); }
-      else if (d && t > DIVE.climb && t <= DIVE.back) { const u = (t - DIVE.climb) / (DIVE.back - DIVE.climb); y = lerp(-1.15, P.rock, u) + 1.1 * Math.sin(Math.PI * u); z = -2.4 * (1 - u); }
+      const span = ([a, b]) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+      if (d && t > D.jump && t <= D.land) { const u = (t - D.jump) / (D.land - D.jump); y = lerp(P.rock, -1.15, u) + 1.3 * Math.sin(Math.PI * u); z = -2.4 * u; }
+      else if (d && t > D.land && t <= D.climb) { y = -1.15 + Math.sin(swimClock * .8) * .05; z = -2.4 - D.far * smooth(span(D.out)) * (1 - smooth(span(D.home))); } // out toward Big Blue, and home
+      else if (d && t > D.climb && t <= D.back) { const u = (t - D.climb) / (D.back - D.climb); y = lerp(-1.15, P.rock, u) + 1.1 * Math.sin(Math.PI * u); z = -2.4 * (1 - u); }
       pinocchio.root.position.set(0, y, z);
       pinocchio.root.rotation.y = yaw;
-      if (d && t > DIVE.land && !splashed) { splashed = true; sound('splash'); splash.emit(perch.localToWorld(at.set(0, -.3, -2.4)).setY(-.3), { amount: 26, speed: 3.4, spread: 1, size: .13 }); }
-      if (d && t > DIVE.climb && !climbed) { climbed = true; splash.emit(perch.localToWorld(at.set(0, -.3, -2.4)).setY(-.3), { amount: 12, speed: 2.2, spread: .6, size: .1 }); }
+      if (d && t > D.land && !splashed) { splashed = true; sound('splash'); splash.emit(perch.localToWorld(at.set(0, -.3, -2.4)).setY(-.3), { amount: 26, speed: 3.4, spread: 1, size: .13 }); }
+      if (d && t > D.climb && !climbed) { climbed = true; splash.emit(perch.localToWorld(at.set(0, -.3, -2.4)).setY(-.3), { amount: 12, speed: 2.2, spread: .6, size: .1 }); }
       swimClock += dt * 5;
     },
     pose() {
@@ -230,33 +253,58 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
         turn(`${side}Hip`, -.6 * w.crouch + sign * stroke * .3 * w.swim * calm);
         turn(`${side}Knee`, 1.1 * w.crouch + .3 * w.swim);
       }
+      // Story poses: a hand over his eyes (looking out to sea), pointing at Big Blue.
+      turn('rightShoulder', -2.5 * w.look - 1.55 * w.point, 0, -.35 * w.look); turn('rightElbow', -2 * w.look - .15 * w.point);
       turn('head', .25 * w.hat * Math.max(0, Math.sin(act * 5)) - .3 * w.swim, 0, 0);
     },
-    reset() { mode = -1; act = 0; next = 0; yaw = P.yaw; swimClock = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { mode = -1; act = 0; swimNext = true; plan = SWIM; yaw = P.yaw; swimClock = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
 
-  // The opening: Big Blue rises out of the sea and spouts, Chirp chirps the news,
-  // and Pinocchio dives in.
+  // The opening: he looks out to sea, Chirp hops down from the village with the news,
+  // Big Blue rises and spouts, he points, dives in and swims far out; (cut) back on his rock.
+  const S = SHORE_STEPS;
+  const chirpPath = [[3.8, 4.2], [3.4, 1.2], [L.chirp.x, L.chirp.z]];
+  const chirpHome = chirp.root.position.clone(), local = new THREE.Vector3();
+  const towardWhale = Math.atan2(W.x - P.x, W.z - P.z) + TAU, towardChirp = Math.atan2(L.chirp.x - P.x, L.chirp.z - P.z);
+  const range = (t, [a, b], edge = .7) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
   let story = 0;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < SHORE_STEPS.up) story = SHORE_STEPS.up;
+      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
       story += dt;
-      whale.root.position.y = L.whale.float - 3 * (1 - smooth((story - SHORE_STEPS.surface) / (SHORE_STEPS.up - SHORE_STEPS.surface)));
-      const passed = step => before < step && story >= step;
-      if (passed(SHORE_STEPS.spout)) whale.onTap();
-      if (passed(SHORE_STEPS.chirp)) chirpTarget.onTap();
-      if (passed(SHORE_STEPS.dive) && !reducedMotion()) { startDive(); next = 0; }
+      const t = story, passed = step => before < step && t >= step;
+      whale.root.position.y = W.float - 3 * (1 - smooth((t - S.surface) / (S.up - S.surface)));
+      // Where Pinocchio looks: out to sea, at Chirp, at Big Blue (then his own way).
+      lookYaw = t < S.settle ? (t < S.chirp - .6 ? Math.PI : t < S.up ? towardChirp : towardWhale) : null;
+      if (before === 0) yaw = lookYaw ?? P.yaw;
+      want.look = t < S.settle ? range(t, S.look) : 0;
+      want.point = t < S.settle ? range(t, S.point, .6) : 0;
+      // Chirp hops down the village path to his little rock.
+      if (t < S.hop[1] + .1) {
+        const u = Math.max(0, Math.min(1, (t - S.hop[0]) / (S.hop[1] - S.hop[0]))), k = u * 2, i = Math.min(1, Math.floor(k)), f = k - i;
+        const [ax, az] = chirpPath[i], [bx, bz] = chirpPath[i + 1], x = ax + (bx - ax) * f, z = az + (bz - az) * f;
+        chirpRock.updateMatrixWorld();
+        chirpRock.worldToLocal(local.set(x, 0, z));
+        const hops = u > 0 && u < 1 ? Math.abs(Math.sin(u * Math.PI * 7)) * .35 : 0;
+        chirp.root.position.set(local.x, lerp(height(x, z), chirpHome.y, smooth((u - .8) / .2)) + hops, local.z);
+        chirp.root.rotation.y = u < 1 ? Math.atan2(bx - ax, bz - az) - L.chirp.yaw : 0;
+      } else if (before < S.hop[1] + .1 + dt) { chirp.root.position.copy(chirpHome); chirp.root.rotation.y = 0; }
+      if (passed(S.hop[0] + .1)) sound('boing');
+      if (passed(S.chirp) && !chirp.busy) chirpTarget.onTap();
+      if (passed(S.spout)) whale.onTap();
+      if (passed(S.dive) && !reducedMotion()) startSwim(OPEN_SWIM);
+      if (passed(S.cut) && mode === 1) { mode = -1; act = 0; plan = SWIM; } // (the camera is out at Big Blue)
+      if (!settled && t >= S.settle && mode < 0) settled = true;
     },
-    reset() { story = 0; },
+    reset() { story = 0; settled = false; lookYaw = null; chirp.root.position.copy(chirpHome); chirp.root.rotation.y = 0; },
   };
 
   const targets = [whale, pinocchioTarget, chirpTarget, crab, moonTarget, lighthouse, waves];
   const things = [opening, diving, whale, pinocchio, chirp, boat, moored, crab, moonTarget, lighthouse, waves];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);
