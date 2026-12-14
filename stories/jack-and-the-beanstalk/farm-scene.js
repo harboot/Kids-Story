@@ -33,19 +33,19 @@ export const FARM_LAYOUT = Object.freeze({
 });
 const L = FARM_LAYOUT;
 
-export function farmGround(x, z) {
-  const { cottage, tree } = L;
+export function farmGround(x, z, layout = L) {
+  const { cottage, tree } = layout;
   if (Math.abs(x - cottage.x) < cottage.width / 2 + .3 && Math.abs(z - cottage.z) < cottage.depth / 2 + .3) return 4.05;
   if (Math.hypot(x - tree.x, z - tree.z) < 1.45) return 4;
-  if (Math.hypot(x - L.well.x, z - L.well.z) < .73) return 1.96;
-  if (Math.hypot(x - L.windmill.x, z - L.windmill.z) < 1.25) return 2.75;
-  if (Math.abs(x - L.laundry.x) < 1.16 && Math.abs(z - L.laundry.z) < .48) return 1.7;
-  if (Math.hypot(x - L.chickens.x, z - L.chickens.z) < 1.1) return 1;
-  if (Math.abs(x - L.garden.x) < 1.1 && Math.abs(z - L.garden.z) < 1.1) return .55;
-  if (Math.hypot(x - L.basket.x, z - L.basket.z) < .49) return .73;
-  if (Math.hypot(x - L.watering.x, z - L.watering.z) < .99) return .83;
-  if (Math.hypot(x - L.birdhouse.x, z - L.birdhouse.z) < .4) return 2.21;
-  if (Math.abs(x - L.shed.x) < 1.3 && Math.abs(z - L.shed.z) < 1.1) return 2.4;
+  if (Math.hypot(x - layout.well.x, z - layout.well.z) < .73) return 1.96;
+  if (Math.hypot(x - layout.windmill.x, z - layout.windmill.z) < 1.25) return 2.75;
+  if (Math.abs(x - layout.laundry.x) < 1.16 && Math.abs(z - layout.laundry.z) < .48) return 1.7;
+  if (Math.hypot(x - layout.chickens.x, z - layout.chickens.z) < 1.1) return 1;
+  if (Math.abs(x - layout.garden.x) < 1.1 && Math.abs(z - layout.garden.z) < 1.1) return .55;
+  if (Math.hypot(x - layout.basket.x, z - layout.basket.z) < .49) return .73;
+  if (Math.hypot(x - layout.watering.x, z - layout.watering.z) < .99) return .83;
+  if (Math.hypot(x - layout.birdhouse.x, z - layout.birdhouse.z) < .4) return 2.21;
+  if (Math.abs(x - layout.shed.x) < 1.3 && Math.abs(z - layout.shed.z) < 1.1) return 2.4;
   if (Math.abs(z - 4.3) < .13 && Math.abs(x - 1.61) > 1.6 && Math.abs(x - 1.61) < 5) return .8;
   return 0;
 }

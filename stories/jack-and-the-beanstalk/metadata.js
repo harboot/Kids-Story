@@ -26,6 +26,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'down-beanstalk',
   title: 'Down the Beanstalk',
   text: 'Jack tucked the hen into his bag and climbed down as fast as he could. Mother was waiting for him in the yard.',
+}), Object.freeze({
+  id: 'falling-beanstalk',
+  title: 'The Falling Beanstalk',
+  text: 'Mother hugged Jack and chopped down the beanstalk. It fell into the empty field in a shower of leaves.',
 })]);
 
 export const metadata = Object.freeze({
