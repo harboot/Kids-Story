@@ -45,3 +45,4 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Ketuk ayam untuk mendengar kotek dan melihat sayapnya bergerak, telur untuk membuatnya bergoyang, atau teko untuk melihat uap. Harpa bisa diketuk untuk memainkan melodi dan cinematic pendek. Raksasa mengangguk dan mendengkur saat diketuk setelah pembukaan.
 - Mode reduced motion langsung menampilkan keadaan setelah raksasa tertidur. Set dapur dan model ayam, telur, serta harpa disiapkan untuk dipakai lagi di Scene 6.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=giant-kitchen`.
+- Setelah raksasa tertidur, ketuk mangkuk untuk melihat sendok menyelam dan membuat sup memercik, wadah merica untuk membuatnya bersin, papan kue untuk memulai parade, dan serbet untuk menemukan tikus yang membawa remah.
