@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { HARP_LOOK, KITCHEN_INTRO, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
+import { EGG_LOOK, HARP_LOOK, KITCHEN_INTRO, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from '../stories/jack-and-the-beanstalk/giant-kitchen-set.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [KITCHEN_INTRO, HARP_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
+for (const plan of [KITCHEN_INTRO, HARP_LOOK, EGG_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
   test(`kitchen camera avoids props and walls (${plan.duration}s, scale ${scale})`, () => {
     assertCameraClear(plan, kitchenGround, 31, scale, KITCHEN_POSE);
   });
@@ -137,4 +137,40 @@ test('Jack stays clear of the teapot and its stand throughout the opening', () =
     assert.ok(!new THREE.Box3().setFromObject(jack).intersectsBox(bounds), `clear at frame ${frame}`);
     kitchen.update(1 / 60);
   }
+});
+
+test('each completed hen tap can replay the sparkling egg and break the previous one', () => {
+  const root = new THREE.Scene(), cues = [];
+  const kitchen = createGiantKitchenScene({ THREE, scene: root, reducedMotion: () => true,
+    audio: { playCue: cue => cues.push(cue) } });
+  const tap = kitchen.tapTargets.find(target => target.id === 'golden-hen');
+  const egg = root.getObjectByName('Golden egg'), oldEgg = root.getObjectByName('Previous golden egg');
+  const shell = root.getObjectByName('Broken golden eggshell');
+  const glints = root.getObjectByName('Kitchen steam and glints');
+  const matrix = new THREE.Matrix4();
+  for (let replay = 0; replay < 2; replay++) {
+    assert.equal(tap.cinematic(), EGG_LOOK);
+    tap.onTap();
+    advance(kitchen, .4);
+    assert.equal(egg.visible, false);
+    assert.equal(oldEgg.visible, true);
+    advance(kitchen, 1.48);
+    assert.equal(egg.visible, true);
+    assert.ok(oldEgg.position.y < egg.position.y);
+    advance(kitchen, .6);
+    assert.equal(oldEgg.visible, false);
+    assert.equal(shell.visible, true);
+    assert.ok(Array.from({ length: glints.count }, (_, i) => {
+      glints.getMatrixAt(i, matrix);
+      return matrix.elements[12] !== 0 && Math.abs(matrix.determinant()) > 0;
+    }).some(Boolean));
+    advance(kitchen, EGG_LOOK.duration - 2.4);
+    assert.equal(shell.visible, false);
+  }
+  assert.equal(cues.filter(cue => cue === SOUNDS.eggCrack).length, 2);
+  assert.equal(cues.filter(cue => cue === SOUNDS.goldEgg).length, 2);
+  kitchen.reset();
+  assert.equal(oldEgg.visible, false);
+  assert.equal(shell.visible, false);
+  assert.equal(egg.visible, true);
 });
