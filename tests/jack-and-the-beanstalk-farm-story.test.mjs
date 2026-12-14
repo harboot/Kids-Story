@@ -21,6 +21,9 @@ test('Jack receives the lead, walks out with the cow, waves and can replay', () 
   advance(farm, 5.2);
   assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo]);
   assert.ok(ropeStart.distanceTo(initialRope) > .3, 'lead transfers to Jack');
+  const hand = jack.object.getObjectByName('rightWrist').localToWorld(new THREE.Vector3(0, -.06, 0));
+  const muzzle = cow.object.getObjectByName('Cow head').localToWorld(new THREE.Vector3(0, .01, .53));
+  assert.ok(hand.distanceTo(muzzle) < .14, 'Jack can reach the cow’s muzzle');
   advance(farm, 2.2);
   assert.ok(jack.object.position.z > FARM_LAYOUT.jackStart.z);
   assert.ok(cow.object.position.z > FARM_LAYOUT.cowStart.z);

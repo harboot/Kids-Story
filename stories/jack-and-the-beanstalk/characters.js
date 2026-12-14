@@ -7,34 +7,74 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 const PEOPLE = {
   jack: {
-    name: 'Jack', height: 2.2, headSize: 1.45, hair: '#69452d', style: 'side_parted',
-    top: '#248c89', bottom: '#67504a', shoes: '#63422e',
+    name: 'Jack', hair: '#dba947', style: 'bald', skin: '#efb78e',
+    body: { height: 1.58, headSize: 1.6, legLength: .79, armLength: .89, neckThickness: .82, footSize: 1.08 },
+    face: { headWidth: 1.16, eyeSize: 1.37, noseSize: .91, earSize: 1.15, eyebrowColor: '#92622d' },
+    top: '#248c89', bottom: '#67504a', trousers: 'shorts', shoes: '#63422e',
   },
   mother: {
-    name: 'Mother', height: 1.83, headSize: 1.12, hair: '#533731', style: 'bun',
-    top: '#b66b73', bottom: '#74536c', shoes: '#583d35',
+    name: 'Mother', hair: '#533731', style: 'bun', skin: '#daa37c',
+    body: { height: 1.83, headSize: 1.12 },
+    top: '#b66b73', bottom: '#74536c', trousers: 'trousers', shoes: '#583d35',
   },
 };
 
+// Hair geometry is fitted to Jack's head joint so it follows nods and turns.
+function buildJackCurls(THREE, { config, shaped, mesh }) {
+  const { body, face } = config;
+  const head = body.height / 1.82 * body.headSize;
+  const fit = [head * face.headWidth, head, head * face.headDepth];
+  shaped('head', 'Blond hair base', [
+    [.108, .111, .075, -.043], [.151, .127, .104, -.014], [.198, .122, .108],
+    [.235, .101, .09], [.273, .061, .058], [.288, .027, .026],
+  ], 'hair', undefined, 12);
+  const points = Array.from({ length: 19 }, (_, i) => {
+    const t = i / 18, angle = t * Math.PI * 2.35, radius = .042 - .026 * t;
+    return new THREE.Vector3(radius * Math.cos(angle), radius * Math.sin(angle), .033 * t);
+  });
+  const curl = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, .017, 6, false);
+  const locks = [
+    // Forehead, crown, then the shorter curls behind each ear.
+    [-.101, .194, .081, -.54, -.36, 1.10], [-.057, .225, .104, -.15, .36, 1.16],
+    [-.008, .239, .105, .05, -.67, 1.19], [.050, .229, .098, .32, .57, 1.12],
+    [.097, .196, .080, .52, -.42, 1.03], [-.116, .244, .032, -.65, .84, .98],
+    [-.073, .273, .040, -.45, .46, 1.10], [-.023, .287, .040, -.12, -.61, 1.10],
+    [.032, .275, .035, .39, .54, 1.21], [.090, .247, .027, .80, -.66, 1.05],
+    [-.071, .246, -.061, -2.4, .25, 1.14], [-.017, .273, -.055, -2.7, -.64, 1.05],
+    [.045, .254, -.066, 2.89, .62, 1.04], [.098, .206, -.058, 2.39, -.76, 1.01],
+    [-.119, .161, -.017, -1.46, .24, .89], [.122, .163, -.019, 1.41, -.6, .89],
+    [-.087, .154, -.088, -2.52, .63, .92], [.078, .151, -.091, 2.73, -.53, .91],
+    [.001, .189, -.103, 3.0, .42, 1.05],
+  ];
+  locks.forEach(([x, y, z, yaw, roll, size], i) => {
+    mesh('head', curl, i % 3 === 1 ? 'hair' : 'hairLight', {
+      position: [x, y, z].map((n, axis) => n * fit[axis]),
+      scale: fit.map(factor => factor * size),
+      rotation: [-.24, yaw, roll],
+    });
+  });
+}
+
 export function createPerson({ THREE, scene, kit, sound }, id, home) {
-  const { name, height, headSize, hair, style, top, bottom, shoes } = PEOPLE[id];
+  const { name, body, face, hair, style, skin, top, bottom, trousers, shoes } = PEOPLE[id];
+  const child = id === 'jack';
   const rig = createHumanoidCharacter({
     version: 1, id,
-    body: { preset: 'slim', height, headSize },
-    face: { preset: 'round', expression: 'smile', noseShape: 'button' },
-    skin: { color: '#daa37c' },
+    body: { preset: 'slim', ...body },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', ...face },
+    skin: { color: skin },
     hair: { style, color: hair },
     clothing: {
       top: { style: 'long_sleeve_shirt', color: top },
-      bottom: { style: 'trousers', color: bottom },
+      bottom: { style: trousers, color: bottom },
       footwear: { style: 'shoes', color: shoes },
     },
-  });
+  }, child ? { hooks: { parts: { hair: context => buildJackCurls(THREE, context) } } } : undefined);
   const object = addGroup(THREE, scene, name, home.x, 0, home.z, home.yaw);
   object.add(rig.root);
   const chest = rig.joints.get('chest');
   const { mesh, matte, box, facet } = kit;
-  if (id === 'jack') {
+  if (child) {
     const satchel = mesh(box, matte(0xb37a3c), -.17, -.13, -.13, .23, .28, .11, chest);
     satchel.rotation.z = -.17;
     mesh(box, matte(0xe0a55c), -.17, -.06, -.19, .22, .11, .04, chest).rotation.z = -.17;
@@ -45,7 +85,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
-  const hit = createHitBox(THREE, object, { radius: height * .47, y: height * .52 });
+  const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
   const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
@@ -71,7 +111,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       rig.root.position.y += walkPose(turn, gait.update(dt, walking), walking, { armFree: 1 - travel.lead });
       turn('chest', .018 * Math.sin(time * 2.2));
       turn('head', .18 * travel.point + .12 * travel.pat + (response ? .22 * Math.sin(time * 5) * gesture : 0));
-      turn('rightShoulder', -.98 * travel.pat - .78 * travel.point, -.10 * travel.pat);
+      turn('rightShoulder', -1.65 * travel.pat - .78 * travel.point, -.10 * travel.pat);
       turn('rightElbow', -.38 * travel.pat - .35 * travel.point);
       const lead = travel.lead * weight;
       const ropeSide = id === 'jack' ? 'left' : 'right';

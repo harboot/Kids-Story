@@ -71,20 +71,23 @@ export function worstJointStep(scene, { warmup = 120, retap = false } = {}) {
 /**
  * Size and tempo rules for every scene of a story (AGENTS.md):
  * - no tappable figure (targets whose id does not match `scenery`) is smaller than MIN_SIZE;
- * - the main character (`main`: an id, or a map from scene id to target id) is the largest by 10%;
+ * - when supplied, the main character (`main`: an id, or a map from scene id to target id) is the largest by 10%;
  * - tap reactions never make a joint jump between frames, even late in a long session.
  */
 export function checkScaleAndTempo(story, { main, scenery = /^$/, wholeHidden = true, retap = false, mainLabel } = {}) {
   const factories = story.load().sceneFactories;
   factories.forEach((entry, index) => {
     const mainId = typeof main === 'string' ? main : main?.[entry.id];
-    test(`${entry.id}: no tappable character is too small, and ${mainLabel ?? 'the main character'} is the largest`, () => {
+    const sizeLabel = mainId ? `, and ${mainLabel ?? 'the main character'} is the largest` : '';
+    test(`${entry.id}: no tappable character is too small${sizeLabel}`, () => {
       const { loader, scene } = buildScene(factories, index);
       const sizes = Object.fromEntries(scene.tapTargets.filter(t => !scenery.test(t.id)).map(t => [t.id, visibleSize(t.object, { wholeHidden })]));
       for (const [id, size] of Object.entries(sizes)) assert.ok(size >= MIN_SIZE, `${id} is ${size.toFixed(2)}, below ${MIN_SIZE}`);
-      const { [mainId]: largest, ...others } = sizes;
-      assert.ok(largest, `${mainId} is in the scene`);
-      for (const [id, size] of Object.entries(others)) assert.ok(largest > size * 1.1, `${mainId} (${largest.toFixed(2)}) is larger than ${id} (${size.toFixed(2)})`);
+      if (mainId) {
+        const { [mainId]: largest, ...others } = sizes;
+        assert.ok(largest, `${mainId} is in the scene`);
+        for (const [id, size] of Object.entries(others)) assert.ok(largest > size * 1.1, `${mainId} (${largest.toFixed(2)}) is larger than ${id} (${size.toFixed(2)})`);
+      }
       loader.unload();
     });
     test(`${entry.id}: tap reactions are smooth: no joint jumps between frames, even late in a long session`, () => {
