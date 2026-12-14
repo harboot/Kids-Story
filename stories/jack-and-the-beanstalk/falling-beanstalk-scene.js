@@ -152,8 +152,8 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     const approach = smooth(span(t, [.79, 3.73]));
     const withdraw = smooth(span(t, [10.29, 11.74]));
     const spot = motherPath.progress(approach).position;
-    const chopping = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .48, beat + .08], .28), 0);
-    const swing = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .19, beat + .01], .19), 0);
+    const chopping = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .65, beat + .08], .44), 0);
+    const swing = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .33, beat + .01], .33), 0);
     Object.assign(mother.travel, {
       weight: 1, x: spot[0] + (motherHome.x - spot[0]) * withdraw, z: spot[2] + (motherHome.z - spot[2]) * withdraw,
       yaw: motherHome.yaw + 3.75 * (approach - withdraw), chopping, swing,
