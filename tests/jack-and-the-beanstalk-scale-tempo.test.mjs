@@ -1,4 +1,16 @@
 import story from '../stories/jack-and-the-beanstalk/index.js';
-import { checkScaleAndTempo } from './helpers/story-checks.mjs';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildScene, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'jack', scenery: /^(pail|cottage|orchard-tree)$/, retap: true });
+checkScaleAndTempo(story, { scenery: /^(pail|cottage|orchard-tree)$/, retap: true });
+
+test('farm: Jack reads as a child next to his mother', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+  try {
+    const [jack, mother] = scene.tapTargets;
+    assert.ok(visibleSize(jack.object) <= visibleSize(mother.object) * .94);
+  } finally {
+    loader.unload();
+  }
+});

@@ -167,7 +167,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     cowYaw = turnToward(cowYaw, cowHeading, dt, 2.7);
     const walkingPose = hold(t, [S.walk[0], S.walk[1] - .38], .38);
     Object.assign(jack.travel, {
-      weight: 1, x: jackPlace.position[0], z: jackPlace.position[2], yaw: jackYaw,
+      weight: 1, x: jackPlace.position[0] + .16 * patting, z: jackPlace.position[2] - .23 * patting, yaw: jackYaw,
       walk: walkingPose, offer: handing, pat: patting, lead: transfer * .78, wave: hold(t, S.wave, .72),
     });
     Object.assign(mother.travel, {
