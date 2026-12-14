@@ -118,11 +118,18 @@ export function createWick({ THREE, scene, sound = () => {}, reducedMotion = () 
   const donkey = createDonkeyBits(THREE, head, hips, { r, y: r * .6, x: r * .5, tailY: -H * .02, tailZ: -H * .1 });
   const hit = createHitBox(THREE, root, { radius: .72, y: H * .6, name: 'Wick hit area' });
   let clock = x + z, hop = 0, w = { bite: 0, giggle: 0 }, want = { ...w }, bunnyEars = 1;
+  // Story travel (the openings), as for Pinocchio: `weight` blends him to the spot the
+  // scene sets (x, z, yaw, and `y` above the ground: a boat deck, a hop); `run` (0..1)
+  // a bouncy run with arms swinging.
+  const travel = { weight: 0, x, z, yaw, y: 0, run: 0 };
+  let runClock = 0, travelled = false;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) { want = { bite: v ? 0 : hold(t, 0, .8), giggle: v ? hold(t, 0, .85) : 0 }; },
     rest() { want = { bite: 0, giggle: 0 }; } });
   return {
-    id: 'wick', root, object: root, hit, character, head, donkey,
+    id: 'wick', root, object: root, hit, character, head, donkey, travel,
+    /** True while a tap reaction plays (story cues wait for it). */
+    get busy() { return reaction.active; },
     onTap() { const v = reaction.trigger(); sound(v ? (donkey.shown ? 'heehaw' : 'giggle') : 'munch'); if (v) donkey.wiggle(); },
     update(dt) {
       reaction.update(dt);
@@ -145,8 +152,28 @@ export function createWick({ THREE, scene, sound = () => {}, reducedMotion = () 
       turn('leftShoulder', -.1 - 1.2 * w.giggle, 0, .25 + .5 * w.giggle); turn('leftElbow', -.4 - .6 * w.giggle);
       turn('head', .1 * bite - .15 * w.giggle, Math.sin(clock * .6) * .2 * calm, Math.sin(hop * 1.5) * .15 * w.giggle);
       for (const cheek of cheeks) cheek.scale.set(1 + w.bite * .5, .9 + w.bite * .4, .8 + w.bite * .3);
+      // Story travel: running along a path the scene sets.
+      const tw = travel.weight;
+      if (tw > 0 || travelled) {
+        root.position.set(x + (travel.x - x) * tw, travel.y * tw, z + (travel.z - z) * tw);
+        root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
+        travelled = tw > 0;
+      }
+      const running = travel.run * tw;
+      if (running > .001) {
+        runClock += dt * 8;
+        const swing = Math.sin(runClock) * running * calm;
+        turn('leftHip', -.5 * swing); turn('rightHip', .5 * swing);
+        turn('leftKnee', .6 * Math.max(0, swing)); turn('rightKnee', .6 * Math.max(0, -swing));
+        turn('leftShoulder', .45 * swing);
+        character.root.position.y += Math.abs(Math.sin(runClock)) * .08 * running * calm;
+      }
     },
-    reset() { reaction.reset(); donkey.reset(); bunnyEars = 1; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() {
+      reaction.reset(); donkey.reset(); bunnyEars = 1; for (const key of Object.keys(w)) w[key] = want[key] = 0;
+      Object.assign(travel, { weight: 0, y: 0, run: 0 });
+      if (travelled) { root.position.set(x, 0, z); root.rotation.y = yaw; travelled = false; }
+    },
   };
 }
 

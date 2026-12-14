@@ -104,7 +104,7 @@ Yang sudah ada dan bisa dipakai ulang:
   - 13: saat permainan dimulai hidung sudah pendek (keadaan bermain).
 - Klik cerita: Pinocchio = `NOSE_CINEMATIC` yang ada (tidak berubah: klik memanjangkan, klik lagi minta maaf).
 
-**scene6: Playtime Island** (13 dtk)
+**scene6: Playtime Island** (SELESAI, 13 dtk; potongan kamera antara dermaga dan plaza, mereka tidak berlari sepanjang jalan; Chirp mengerik di klik cerita)
 - Beat: Wick membawa Pinocchio dengan perahu pesta, mereka bermain, telinga keledai muncul, Pinocchio ingin pulang.
 - Pembukaan:
   - 0 sampai 3,4: perahu berlayar masuk, Pinocchio dan Wick di geladak melambai.

@@ -30,7 +30,7 @@ import { ALIVE_INTRO, MAGIC_CINEMATIC } from '../stories/pinocchio/alive-scene.j
 import { SQUARE_INTRO, SQUARE_LAYOUT, SKIP_CINEMATIC } from '../stories/pinocchio/square-scene.js';
 import { SHOW_INTRO, SHOW_LAYOUT, GIFT_CINEMATIC } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
-import { PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
+import { HOME_CINEMATIC, PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
 import { SHORE_INTRO, SHORE_LAYOUT } from '../stories/pinocchio/shore-scene.js';
 import { BELLY_INTRO } from '../stories/pinocchio/belly-scene.js';
 import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
@@ -129,11 +129,12 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const T = TREEHOUSE_LAYOUT, near = (x, z, p, r) => Math.hypot(x - p.x, z - p.z) < r;
   const treehouse = { plan: TREEHOUSE_INTRO, reach: 30, ground: (x, z) => (near(x, z, T.tree, 4) ? 14 : near(x, z, T.tree.second, 2.6) || near(x, z, T.oak, 3) ? 8 : Math.hypot(x, z) > 15.5 ? 10 : 0) }; // the giant tree and crown, the small tree, the oak, the forest round
   const F = PLAYTIME_LAYOUT, boat = [Math.sin(F.boat.a) * F.boat.r, Math.cos(F.boat.a) * F.boat.r];
-  const playtime = { plan: PLAYTIME_INTRO, reach: 30, ground: (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.castle, 2) ? 3.2 : near(x, z, F.maypole, 1.6) ? 3.8 : near(x, z, F.seesaw, 1.8) ? 1.6 : near(x, z, F.lollipops, 1.6) ? 4 : Math.hypot(x - boat[0], z - boat[1]) < 3.4 ? 5 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0) }; // the carousel, bouncy castle, maypole, see-saw, lollipops, party boat, stalls and the light-string poles
+  const playtime = { plan: PLAYTIME_INTRO, reach: 30, ground: (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.castle, 2) ? 3.2 : near(x, z, F.maypole, 1.6) ? 3.8 : near(x, z, F.seesaw, 1.8) ? 1.6 : near(x, z, F.lollipops, 1.6) ? 4 : Math.hypot(x - boat[0], z - boat[1]) < 3.4 ? 5 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0) };
+  const goHome = { ...playtime, plan: HOME_CINEMATIC }; // scene 6's story tap on Pinocchio // the carousel, bouncy castle, maypole, see-saw, lollipops, party boat, stalls and the light-string poles
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
