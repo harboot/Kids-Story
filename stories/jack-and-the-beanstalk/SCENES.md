@@ -36,3 +36,4 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Pembukaan (13 detik): Jack naik dari balik awan, menyibakkan awan di depan wajahnya, lalu menginjak daun lebar dan melangkah ke jembatan. Kamera menyingkap kastel dan pintunya yang besar.
 - Ketuk Jack untuk melihat kastel dari dekat. Daun lebar bergoyang, awan mengembuskan partikel, dan pengetuk pintu berayun dengan bunyi ketukan.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=above-clouds`.
+- Setelah pembukaan, ketuk zirah untuk menemukan anak ayam, teko untuk memunculkan gelembung berwarna, papan penunjuk untuk memutarnya, atau lonceng yang tertidur agar berbunyi bergiliran.

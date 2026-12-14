@@ -9,6 +9,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
 import { BRIDGE_HEIGHT, CLOUD_GATE_Z, createCloudCastle, SKY_VINE } from './cloud-castle.js';
+import { createCloudGags } from './cloud-gags.js';
 import { reactiveProp } from './farm-activities.js';
 import { metadata } from './metadata.js';
 
@@ -104,6 +105,7 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
   const climb = createCloudClimb(THREE, scene, kit, sound);
   const jack = createPerson({ THREE, scene, kit, sound }, 'jack', home);
   const props = [climb.leafTap, climb.cloudTap, doorTap];
+  const gags = createCloudGags(THREE, scene, kit, sound);
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const look = createActionClock(3.1);
   const sceneTap = createStoryTap({ plan: CASTLE_LOOK, ready: () => clock.settled && !look.active && !jack.busy,
@@ -139,6 +141,7 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
     for (const prop of props) prop.update(dt);
     climb.update(dt, time);
     animateCastle(time);
+    gags.update(dt, clock.settled);
   }
   function reset() {
     time = 0;
@@ -146,6 +149,7 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
     look.reset();
     sceneTap.reset();
     climb.reset();
+    gags.reset();
     jack.reset();
     for (const prop of props) prop.reset();
     update(0);
@@ -154,7 +158,7 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [{ ...jack, onTap: sceneTap.onTap, cinematic: sceneTap.cinematic }, ...props].map(toTapTarget),
+    tapTargets: [{ ...jack, onTap: sceneTap.onTap, cinematic: sceneTap.cinematic }, ...props, ...gags.props].map(toTapTarget),
     update, reset, music,
   });
 }
