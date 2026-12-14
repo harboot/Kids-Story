@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+import { KITCHEN_POSE } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import { SINGING_INTRO, SINGING_LOOK, SINGING_POSE, singingGround, createSingingHarpScene } from '../stories/jack-and-the-beanstalk/singing-harp-scene.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -19,6 +20,7 @@ test('Jack catches the hen, brushes the harp, and carries her towards the door',
   const scene = createSingingHarpScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
   const hen = root.getObjectByName('Golden hen'), giant = root.getObjectByName('Giant');
   const jack = root.getObjectByName('Jack'), harp = root.getObjectByName('Golden harp');
+  assert.equal(SINGING_POSE, KITCHEN_POSE);
   const henStart = hen.position.clone(), jackStart = jack.position.clone();
   const eyes = giant.getObjectByName('head').children.filter(part => part.name === 'eye');
   const start = eyes.map(eye => eye.scale.y);
@@ -29,7 +31,13 @@ test('Jack catches the hen, brushes the harp, and carries her towards the door',
   advance(scene, 1.17);
   assert.ok(harp.rotation.z > .08);
   assert.ok(cues.includes(SOUNDS.harpAlarm));
-  advance(scene, 6.9);
+  const arm = giant.getObjectByName('rightElbow');
+  const restingArm = arm.rotation.x;
+  advance(scene, 2.19);
+  assert.ok(arm.rotation.x < restingArm - .3, 'the giant jerks his arm awake');
+  advance(scene, 1.08);
+  assert.ok(giant.getObjectByName('head').rotation.y > .3, 'the giant looks toward Jack');
+  advance(scene, 3.63);
   assert.ok(jack.position.x > 3);
   assert.ok(eyes.some((eye, i) => eye.scale.y > start[i] * 3));
   assert.ok(eyes.some((eye, i) => eye.scale.y < start[i] * 2));

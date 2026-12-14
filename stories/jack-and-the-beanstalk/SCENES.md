@@ -42,7 +42,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 - Lokasi: dapur kastel yang diperluas dengan plafon papan, balok terbuka, alat masak gantung, perapian, dan cangkir sebesar tong. Jelaga, noda lantai, remah, karung, peti tua, dan sarang laba-laba memberi kesan kumuh. Sudut kamera bermain rendah dan dekat dengan Jack. Bentuk raksasa mengikuti referensi, dengan tubuh bulat, baju merah bata, rambut cokelat, dan janggut tebal.
 - Pembukaan (13,45 detik): Jack mengintip dari balik teko. Raksasa masuk membawa ayam dan harpa, menaruh keduanya di meja, lalu duduk. Ayam bertelur emas, harpa memainkan melodi, dan raksasa tertidur.
-- Ketuk ayam untuk mendengar kotek dan melihat sayapnya bergerak, telur untuk membuatnya bergoyang, atau teko untuk melihat uap. Harpa bisa diketuk untuk memainkan melodi dan cinematic pendek. Raksasa mengangguk dan mendengkur saat diketuk setelah pembukaan.
+- Setiap ketukan pada ayam setelah pembukaan memainkan cinematic bertelur. Telur baru berkilau sementara telur lama menggelinding dari meja, jatuh, dan pecah. Ketuk telur untuk membuatnya bergoyang atau teko untuk melihat uap. Harpa bisa diketuk untuk memainkan melodi dan cinematic pendek. Raksasa mengangguk dan mendengkur saat diketuk setelah pembukaan.
 - Mode reduced motion langsung menampilkan keadaan setelah raksasa tertidur. Set dapur dan model ayam, telur, serta harpa disiapkan untuk dipakai lagi di Scene 6.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=giant-kitchen`.
 - Setelah raksasa tertidur, ketuk mangkuk untuk melihat sendok menyelam dan membuat sup memercik, wadah merica untuk membuatnya bersin, papan kue untuk memulai parade, dan serbet untuk menemukan tikus yang membawa remah.
@@ -51,15 +51,15 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 6 · The Singing Harp
 
-- Dapur, gelas keramik, raksasa, dan benda ajaib memakai set Scene 5. Gelas punya dinding dalam dan dasar tertutup, dengan mulut yang tetap terbuka.
-- Pembukaan (13,5 detik): Jack bergegas ke bangku saat ayam tergelincir dari meja, menangkapnya, dan menyenggol harpa dengan sikunya. Harpa berbunyi keras. Raksasa membuka satu mata, lalu Jack mundur sambil menggendong ayam dan menghadap pintu.
+- Dapur, gelas keramik, raksasa, dan benda ajaib memakai set Scene 5. Kamera bermain sama rendah dan bisa berputar sekitar 61° ke tiap sisi, dengan kedua dinding samping utuh. Gelas punya dinding dalam dan dasar tertutup, dengan mulut yang tetap terbuka.
+- Pembukaan (13,5 detik): Jack bergegas ke bangku saat ayam tergelincir dari meja, menangkapnya, dan menyenggol harpa dengan sikunya. Harpa berbunyi keras. Raksasa tersentak, mengangkat kedua lengan, membuka satu mata, dan menoleh ke arah Jack. Jack lalu mundur sambil menggendong ayam dan menghadap pintu.
 - Ketuk harpa untuk mengulang melodinya, atau ketuk ayam, Jack, raksasa, telur, dan kait pintu. Mode reduced motion mulai setelah Jack menangkap ayam.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=singing-harp`.
 
 ## Scene 7 · Down the Beanstalk
 
 - Lokasi: batang kacang, awan, dan halaman pondok dari Scene 3.
-- Pembukaan (13,6 detik): kamera mengikuti Jack turun dengan ayam di tas selempangnya. Tangan raksasa meraih batang dari awan dan dedaunan bergoyang. Tangan mundur saat Jack mendekati tanah. Jack melompat ke halaman lalu mendekati Ibu yang menunggunya.
+- Pembukaan (13,6 detik): kamera mengikuti Jack turun dengan ayam di tas selempangnya. Tangan raksasa meraih batang dari bawah awan, dengan lengan baju tersambung sampai ke bahu. Dedaunan bergoyang. Tangan mundur saat Jack mendekati tanah. Jack melompat ke halaman lalu mendekati Ibu yang menunggunya.
 - Ketuk batang untuk membuat daun bergoyang, ketuk ayam agar berkotek, atau ketuk Jack dan Ibu. Mode reduced motion dimulai setelah Jack tiba di halaman.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=down-beanstalk`.
 

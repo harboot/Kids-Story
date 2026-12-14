@@ -9,7 +9,7 @@ import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
-import { KITCHEN_POSE, kitchenGround } from './giant-kitchen-scene.js';
+import { KITCHEN_JACK_HOME, KITCHEN_POSE, kitchenGround } from './giant-kitchen-scene.js';
 import { createKitchenTreasures } from './kitchen-treasures.js';
 import { createSingingGags } from './escape-gags.js';
 import { metadata } from './metadata.js';
@@ -17,9 +17,9 @@ import { metadata } from './metadata.js';
 const L = KITCHEN_LAYOUT;
 const catchSpot = [1.01, .66, .71];
 const exitSpot = { x: 3.29, z: 1.74, yaw: 2.03 };
-const approach = createPathMover([[-3.57, 0, 1.82], [-1.87, 0, 2.08], [.5, 0, 1.53], catchSpot]);
+const approach = createPathMover([[KITCHEN_JACK_HOME.x, 0, KITCHEN_JACK_HOME.z], [-5.45, 0, 3.65], [-2.77, 0, 3.65], [.5, 0, 1.53], catchSpot]);
 const retreat = createPathMover([catchSpot, [1.75, 0, 1.42], [exitSpot.x, 0, exitSpot.z]]);
-export const SINGING_POSE = { ...KITCHEN_POSE, position: [1.24, 1.83, 8.26], target: [1.42, 2.5, -.83] };
+export const SINGING_POSE = KITCHEN_POSE;
 export const SINGING_STEPS = {
   run: [1.21, 4.14], fall: [4.03, 5.36], catch: 5.36,
   bump: 6.62, song: [6.66, 11.02], wake: [8.43, 10.31], retreat: [9.48, 12.15], settle: 13.5,
@@ -91,6 +91,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   const gags = createSingingGags({ THREE, scene, kit, sound });
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const reprise = createActionClock(4.15);
+  const stir = createActionClock(2.5);
   const storyHarp = createStoryTap({ plan: SINGING_LOOK, ready: () => clock.settled && !reprise.active,
     playing: () => reprise.active, react: harpTap.onTap, start() { reprise.start(); sound('harpAlarm'); } });
   const palm = new THREE.Vector3(), grip = new THREE.Vector3();
@@ -118,8 +119,12 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     jack.update(dt);
     const alarm = reprise.update(dt);
     const awake = Math.max(smooth(span(t, S.wake)), alarm < 0 ? 0 : hold(alarm, [.4, 3.5], .47));
-    Object.assign(giant.travel, { weight: 1, ...L.chair, yaw: 0, seat: 1, drowse: 1 - .12 * awake, oneEye: awake });
-    giant.object.position.y = -.89;
+    const tapped = stir.update(dt);
+    const startled = Math.max(hold(t, [S.wake[0], 8.94], .29), hold(alarm, [.4, .89], .29), hold(tapped, [0, .52], .29));
+    const searching = Math.max(hold(t, [8.85, 11.62], .47), hold(alarm, [.78, 3.15], .45), hold(tapped, [.36, 1.87], .43));
+    Object.assign(giant.travel, { weight: 1, ...L.chair, yaw: 0, seat: 1,
+      drowse: 1 - .12 * awake - .45 * startled, oneEye: Math.max(awake, startled, searching), startled, searching });
+    giant.object.position.y = -.89 + .09 * startled;
     giant.update(dt);
 
     jack.palm.getWorldPosition(palm).lerp(jack.hand.getWorldPosition(grip), .5);
@@ -147,6 +152,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     clock.reset();
     gags.reset();
     reprise.reset();
+    stir.reset();
     storyHarp.reset();
     jack.reset();
     giant.reset();
@@ -157,7 +163,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [jack, { ...giant, onTap() { sound('giantStir'); } }, treasures.props[0], eggTap,
+    tapTargets: [jack, { ...giant, onTap() { stir.start(); sound('giantStir'); } }, treasures.props[0], eggTap,
       { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, door, ...gags.props].map(toTapTarget),
     update, reset, music,
   });

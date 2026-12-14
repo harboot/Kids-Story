@@ -23,6 +23,7 @@ export const SOUNDS = Object.freeze({
   giantStir: [tone(42, 55, .54, .048, .02, .14), noise(62, 47, .32, .031, .48, 1, .11)],
   kitchenLatch: [noise(79, 55, .16, .032), tone(59, 50, .20, .026, .29)],
   goldHen: [tone(73, 64, .16, .033, .16), tone(75, 68, .17, .036, .39), tone(76, 68, .18, .025, .59)],
+  eggCrack: [noise(138, 55, .16, .045), tone(72, 66, .12, .022, .28)],
   goldEgg: bell([77, 81, 89], .041, { step: .14, duration: .37 }),
   goldHarp: bell([65, 69, 72, 77, 81, 77, 72, 69, 65], .037, { step: .39, duration: .78 }),
   giantSnore: [tone(45, 37, .66, .04, .12, .19), noise(52, 43, .64, .028, .62, .85, .13), tone(42, 36, .58, .026, 1.28, .19)],

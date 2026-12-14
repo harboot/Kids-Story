@@ -31,7 +31,7 @@ export const DESCENT_INTRO = {
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [2.04, 12.0, -1.38], angle: .7, distance: 6.3, height: 1.02 },
-    { t: 2.39, look: [2.06, 11.08, -1.2], angle: .55, distance: 6.4, height: .9 },
+    { t: 2.39, look: [2.53, 10.98, -1.2], angle: .55, distance: 6.4, height: .9 },
     { t: 5.45, look: [2.81, 6.58, -1.27], angle: .72, distance: 6.93, height: .94 },
     { t: 8.66, look: [2.43, 1.84, -.77], angle: .53, distance: 7.08, height: 1.85 },
     { t: 11.57, look: [.42, 1.41, .87], angle: .25, distance: 7.05, height: 1.4 },
@@ -39,11 +39,17 @@ export const DESCENT_INTRO = {
 };
 export const descentGround = growthGround;
 
-function createGiantGrip(THREE, scene, kit) {
+function createGiantGrip(THREE, scene, kit, clouds) {
   const arm = addGroup(THREE, scene, 'Giant hand above the clouds');
   const { mesh, matte, round } = kit;
   const skin = matte(0xd89d7a), cuff = matte(0x9d4939);
-  mesh(round, cuff, 1.85, .56, -.12, 1.31, .41, .39, arm).rotation.z = .19;
+  const sleeve = mesh(round, cuff, 0, 0, 0, 1, .5, .47, arm);
+  sleeve.name = 'Giant sleeve';
+  const shoulder = mesh(round, cuff, 0, 0, 0, .74, .8, .67, arm);
+  shoulder.name = 'Giant shoulder';
+  const wrist = new THREE.Vector3(1.2, .29, -.08);
+  const shoulderAt = new THREE.Vector3(), sleeveAxis = new THREE.Vector3();
+  const right = new THREE.Vector3(1, 0, 0);
   mesh(round, skin, .96, .24, -.08, .78, .335, .35, arm).rotation.z = .18;
   mesh(round, skin, .29, .10, .075, .55, .23, .39, arm).rotation.z = .18;
   const fingers = [];
@@ -59,9 +65,16 @@ function createGiantGrip(THREE, scene, kit) {
     pose(at, amount, time) {
       arm.visible = amount > .01;
       arm.position.copy(at);
-      arm.position.x += 2.55 * (1 - amount);
-      arm.position.y += .23 + 1.48 * (1 - amount);
-      arm.position.z += .32;
+      arm.position.x += 1.8 * (1 - amount);
+      arm.position.y += .12 + 1.08 * (1 - amount);
+      arm.position.z += .41;
+      // Keep the shoulder anchored inside the cloud while the wrist follows the vine.
+      shoulderAt.set(clouds.position.x + 2.67, clouds.position.y - .26, clouds.position.z - .26).sub(arm.position);
+      shoulder.position.copy(shoulderAt);
+      sleeve.position.copy(shoulderAt).lerp(wrist, .5);
+      sleeveAxis.copy(shoulderAt).sub(wrist);
+      sleeve.scale.x = sleeveAxis.length() * .5 + .38;
+      sleeve.quaternion.setFromUnitVectors(right, sleeveAxis.normalize());
       fingers.forEach((finger, i) => { finger.rotation.y = -.15 - (.55 + i * .074) * amount + .07 * Math.sin(time * 3.4 + i); });
       thumb.rotation.y = .62 * amount;
     },
@@ -82,7 +95,7 @@ export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = 
   const props = [cottage, pail, tree, ...createFarmProps(context, BEAN_FARM_LAYOUT)];
   const bean = createBeanstalk(THREE, scene, kit, patch.x, patch.z);
   const clouds = createStalkCloudBank(THREE, scene, kit);
-  const hand = createGiantGrip(THREE, scene, kit);
+  const hand = createGiantGrip(THREE, scene, kit, clouds);
   const jack = createPerson(context, 'jack', jackHome);
   const mother = createPerson(context, 'mother', motherHome);
   const { hen, henTap } = createGoldenHen(THREE, scene, kit, sound, { x: 0, y: 0, z: 0 });
@@ -106,7 +119,7 @@ export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = 
     bean.stalk.rotation.z = .035 * wave * Math.sin(time * 4.6);
     bean.stalk.rotation.x = .014 * wave * Math.sin(time * 3.8);
     clouds.position.x = patch.x + .22 * Math.sin(time * .19);
-    hand.pose(bean.stalk.localToWorld(beanstalkPoint(THREE, 12.02)), gripping, time);
+    hand.pose(bean.stalk.localToWorld(beanstalkPoint(THREE, 10.94)), gripping, time);
 
     const progress = smooth(span(t, S.climb));
     const branch = beanstalkPoint(THREE, 11.98 - progress * 11.15);

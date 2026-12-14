@@ -24,6 +24,12 @@ test('Jack descends with the hen, the giant hand lets go, and Jack meets Mother'
   advance(chapter, 3.3);
   assert.ok(jack.position.y < start.y - 1);
   assert.equal(hand.visible, true);
+  const clouds = root.getObjectByName('Cloud bank over the beanstalk');
+  const palm = hand.getObjectByName('Giant gripping finger').getWorldPosition(new THREE.Vector3());
+  const shoulder = hand.getObjectByName('Giant shoulder');
+  const sleeve = new THREE.Box3().setFromObject(hand.getObjectByName('Giant sleeve'));
+  assert.ok(palm.y < clouds.position.y - 1.5, 'fingers are visible below the clouds');
+  assert.ok(sleeve.containsPoint(shoulder.getWorldPosition(new THREE.Vector3())), 'sleeve reaches the shoulder');
   assert.ok(Math.abs(stalk.rotation.z) > .005);
   advance(chapter, 6.4);
   assert.equal(hand.visible, false);
