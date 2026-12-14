@@ -29,3 +29,10 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Klik batang kacang untuk menggoyangkan daun dan melihat sulurnya dari dekat. Ketuk jendela untuk menyalakan cahaya hangat. Jack, Ibu, dan objek halaman juga dapat diketuk.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=beanstalk`.
 - Setelah batang tumbuh, kebun punya enam lelucon tambahan. Polong memantulkan bijinya, awan bersin dan membuat topi jamur menjadi payung, katak mengintip dari topi, siput mengukur batang, cacing bergantian muncul dari dua lubang, dan sepasang sepatu saling menjawab. Jejak siput, kulit polong, pagar terangkat, dan sendok tersangkut melengkapi petak kebun.
+
+## Scene 4 · Above the Clouds
+
+- Lokasi: puncak batang kacang di atas lautan awan, jembatan batu, dan kastel raksasa di pulau melayang.
+- Pembukaan (13 detik): Jack naik dari balik awan, menyibakkan awan di depan wajahnya, lalu menginjak daun lebar dan melangkah ke jembatan. Kamera menyingkap kastel dan pintunya yang besar.
+- Ketuk Jack untuk melihat kastel dari dekat. Daun lebar bergoyang, awan mengembuskan partikel, dan pengetuk pintu berayun dengan bunyi ketukan.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=above-clouds`.
