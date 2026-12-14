@@ -51,6 +51,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data === 'skip-waiting') self.skipWaiting();
+  if (event.data === 'version') event.ports?.[0]?.postMessage(VERSION);
 });
 
 self.addEventListener('fetch', event => {

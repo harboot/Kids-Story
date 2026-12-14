@@ -92,6 +92,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 }
 
 /* Shown when a new offline version is waiting (core/pwa.js). */
+/* Version line and manual update check at the bottom of Choose Story (core/pwa.js). */
+.app-update { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+  padding: 6px clamp(12px, 2vw, 24px) calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #d5e4ec;
+  color: #4b6575; font: 13px/1.2 system-ui, sans-serif; }
+.app-update[hidden] { display: none; }
+.app-update #app-version { margin-right: auto; }
+.app-update button { min-height: 44px; padding: 0 16px; border: 1px solid #1d6f9e50; border-radius: 22px;
+  background: #e7f2f8; color: var(--ink); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.app-update button:disabled { opacity: .6; cursor: default; }
 .update-ready {
   position: fixed; /* in front of everything, also inside the Choose Story dialog */
   top: calc(env(safe-area-inset-top) + 72px);
