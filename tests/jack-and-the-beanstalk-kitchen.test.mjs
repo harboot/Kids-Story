@@ -87,7 +87,7 @@ test('the low kitchen view preserves the scale contrast and includes an overhead
   assert.equal(root.getObjectsByProperty('name', 'Exposed ceiling beam').length, 5);
 });
 
-test('the doubled kitchen orbit keeps its low height and clears the open bays', () => {
+test('the doubled kitchen orbit keeps its low height and clears the full side walls', () => {
   assert.equal(KITCHEN_POSE.turnLimit, 2 * .53);
   for (const scale of [1, PORTRAIT_SCALE]) {
     const orbit = createSceneOrbit(KITCHEN_POSE);
@@ -124,5 +124,17 @@ test('giant mugs are hollow at the mouth but have rendered inside walls and a so
     const down = new THREE.Raycaster(at.clone().add(new THREE.Vector3(0, 1.65, 0)), new THREE.Vector3(0, -1, 0));
     const hit = down.intersectObject(shell)[0];
     assert.ok(hit && hit.point.y > .10 && hit.point.y < .20, 'the mouth is open and the base opaque');
+  }
+});
+
+test('Jack stays clear of the teapot and its stand throughout the opening', () => {
+  const root = new THREE.Scene();
+  const kitchen = createGiantKitchenScene({ THREE, scene: root });
+  const jack = root.getObjectByName('Jack'), teapot = root.getObjectByName('Oversized teapot');
+  const bounds = new THREE.Box3().setFromObject(teapot);
+  for (let frame = 0; frame <= 815; frame++) {
+    root.updateMatrixWorld(true);
+    assert.ok(!new THREE.Box3().setFromObject(jack).intersectsBox(bounds), `clear at frame ${frame}`);
+    kitchen.update(1 / 60);
   }
 });
