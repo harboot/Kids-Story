@@ -13,6 +13,7 @@ import { createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
 import { createFarmProps } from './farm-props.js';
 import { createGoldenHen } from './kitchen-treasures.js';
+import { createDescentGags } from './escape-gags.js';
 import { metadata } from './metadata.js';
 import { createCastShadows } from './outdoor-cast.js';
 
@@ -90,6 +91,7 @@ export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = 
   hen.position.set(-.036, -.39, -.17);
   hen.rotation.y = Math.PI;
   const shadows = createCastShadows(THREE, scene, [[mother, .41, .34]]);
+  const gags = createDescentGags({ THREE, scene, kit, sound });
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const leafTap = createActionClock(2.45);
   let time = 0;
@@ -134,11 +136,13 @@ export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = 
     if (clock.active && clock.passed(S.hop[1])) sound('yardLanding');
     for (const prop of props) prop.update(dt);
     henTap.update(dt);
+    gags.update(dt, clock.settled);
   }
 
   function reset() {
     time = 0;
     clock.reset();
+    gags.reset();
     leafTap.reset();
     jack.reset();
     mother.reset();
@@ -150,7 +154,7 @@ export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = 
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [jack, mother, henTap, { ...bean, onTap() { leafTap.start(); sound('stalkCreak'); } }, ...props].map(toTapTarget),
+    tapTargets: [jack, mother, henTap, { ...bean, onTap() { leafTap.start(); sound('stalkCreak'); } }, ...props, ...gags.props].map(toTapTarget),
     update, reset, music,
   });
 }

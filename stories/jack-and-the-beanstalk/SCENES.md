@@ -62,3 +62,8 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Pembukaan (13,6 detik): kamera mengikuti Jack turun dengan ayam di tas selempangnya. Tangan raksasa meraih batang dari awan dan dedaunan bergoyang. Tangan mundur saat Jack mendekati tanah. Jack melompat ke halaman lalu mendekati Ibu yang menunggunya.
 - Ketuk batang untuk membuat daun bergoyang, ketuk ayam agar berkotek, atau ketuk Jack dan Ibu. Mode reduced motion dimulai setelah Jack tiba di halaman.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=down-beanstalk`.
+
+### Lelucon tambahan di Scene 6 dan 7
+
+- Scene 6: ketuk karung tepung untuk memergoki kentang berbedak, laci untuk melihat alat makan memberi hormat, atau tumpukan piring untuk melihatnya hampir jatuh lalu kembali seimbang.
+- Scene 7: ketuk daun untuk menerbangkan biji berparasut, biji ek untuk menaikkan kumbang penasaran, atau batu untuk membuatnya melompat bergantian.
