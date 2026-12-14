@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { renderServiceWorker, root, runtimeAssets } from '../scripts/sw-assets.mjs';
-import { shouldRegisterServiceWorker, shouldReloadNow, topModalDialog } from '../core/pwa.js';
+import { MIN_CHECK_GAP, UPDATE_CHECK_INTERVAL, askVersion, createUpdateChecker, shouldRegisterServiceWorker, shouldReloadNow,
+  topModalDialog, watchForUpdates } from '../core/pwa.js';
 
 test('sw.js is generated from the current runtime files', () => {
   assert.equal(readFileSync(join(root, 'sw.js'), 'utf8'), renderServiceWorker(),
@@ -69,4 +70,50 @@ test('a new version takes over by itself and the page reloads when no story is b
   assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: offer the button');
   assert.equal(shouldReloadNow(page('visible', [picker])), true, 'Choose Story open: reload now');
   assert.equal(shouldReloadNow(page('hidden', [])), true, 'tab hidden: reload now');
+});
+
+test('the page asks for a new version itself, at most once a minute unless asked by hand', async () => {
+  let time = 0, updates = 0, installing = null;
+  const registration = { update: async () => { updates++; }, get installing() { return installing; }, waiting: null };
+  const checker = createUpdateChecker({ registration, now: () => time });
+  assert.equal(await checker.check(), 'skipped', 'registering has just checked');
+  time += MIN_CHECK_GAP;
+  assert.equal(await checker.check(), 'current');
+  assert.equal(await checker.check(), 'skipped');
+  installing = {};
+  assert.equal(await checker.check({ force: true }), 'found', 'the button always checks');
+  assert.equal(updates, 2);
+  const offline = createUpdateChecker({ registration: { update: async () => { throw new Error('offline'); } }, now: () => 0, minGap: 0 });
+  assert.equal(await offline.check(), 'failed');
+  const slow = { update: () => new Promise(resolve => setTimeout(resolve, 5)), installing: null, waiting: null };
+  const once = createUpdateChecker({ registration: slow, now: () => 0, minGap: 0 });
+  assert.equal(once.check(), once.check(), 'a check in progress is shared');
+});
+
+test('an open or resumed app checks for updates when it is shown again and regularly', () => {
+  const listeners = {}, on = target => (type, fn) => { listeners[`${target}:${type}`] = fn; };
+  const doc = { visibilityState: 'visible', addEventListener: on('doc'), removeEventListener() {} };
+  const win = { addEventListener: on('win'), removeEventListener() {} };
+  let checks = 0, timer;
+  watchForUpdates({ checker: { check: () => { checks++; } }, doc, win, every: (fn, ms) => { timer = { fn, ms }; return 1; }, stop() {} });
+  assert.equal(timer.ms, UPDATE_CHECK_INTERVAL);
+  assert.ok(UPDATE_CHECK_INTERVAL <= 30 * 60 * 1000);
+  listeners['doc:visibilitychange'](); listeners['win:focus'](); listeners['win:online'](); timer.fn();
+  listeners['win:pageshow']({ persisted: true }); listeners['win:pageshow']({ persisted: false });
+  assert.equal(checks, 5);
+  doc.visibilityState = 'hidden';
+  listeners['doc:visibilitychange'](); timer.fn();
+  assert.equal(checks, 5, 'a hidden app does not check');
+});
+
+test('Choose Story shows the version and a Check for updates button, and the worker reports its version', async () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const picker = html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>'));
+  for (const id of ['app-update', 'app-version', 'update-status', 'check-update']) assert.match(picker, new RegExp(`id="${id}"`), id);
+  assert.match(picker, /id="app-update"[^>]*hidden/, 'hidden until the worker is registered');
+  assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(VERSION\)/);
+  const worker = { postMessage: (message, [port]) => { assert.equal(message, 'version'); port.postMessage('47d5577cff2404dc'); } };
+  assert.equal(await askVersion(worker), '47d5577cff2404dc');
+  assert.equal(await askVersion({ postMessage() {} }, 10), null, 'an older worker does not answer');
+  assert.equal(await askVersion(null), null);
 });
