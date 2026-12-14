@@ -154,4 +154,4 @@ Tahap 0 dulu (PR sendiri), lalu scene 1 sampai 9 berurutan, bertanya sebelum sce
 
 1. DIPUTUSKAN (pengguna, 2026-12-14): scene 5, hidung memanjang di pembukaan dan kembali pendek saat permainan dimulai.
 2. DIPUTUSKAN (pengguna, 2026-12-14): scene 7, Pinocchio kembali ke batu setelah berenang.
-3. Masih terbuka: Scene 2 dan 6 sudah punya klik cinematic (tari, bianglala). Tambah klik cerita baru (Stella, Pinocchio pulang) di samping yang lama (usulan), atau ganti?
+3. DIPUTUSKAN (pengguna, 2026-12-14): scene 2 dan 6, klik cerita baru (Stella, Pinocchio pulang) ditambahkan di samping klik lama (tari, bianglala), tidak menggantikan.
