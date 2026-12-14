@@ -51,3 +51,24 @@ test('reduced motion starts with the giant asleep and harp and egg available', (
   assert.deepEqual(cues, [SOUNDS.goldHarp, SOUNDS.giantSnore]);
   assert.ok(root.getObjectByName('Golden music note').visible);
 });
+
+test('kitchen gags reveal four distinct reactions and reset with the opening', () => {
+  const root = new THREE.Scene(), cues = [];
+  const kitchen = createGiantKitchenScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
+  const corner = root.getObjectByName('Kitchen curiosities');
+  assert.equal(corner.visible, false);
+  advance(kitchen, 13.55);
+  assert.equal(corner.visible, true);
+  cues.length = 0;
+  const targets = new Map(kitchen.tapTargets.map(target => [target.id, target]));
+  for (const id of ['diving-spoon', 'pepper-sneezer', 'cookie-parade', 'napkin-mouse']) targets.get(id).onTap();
+  advance(kitchen, .9);
+  assert.ok(root.getObjectByName('Soup splash').visible);
+  assert.ok(root.getObjectByName('Pepper cap').position.y > .6);
+  assert.ok(root.getObjectByName('Parade cookie').position.y > .97);
+  assert.ok(root.getObjectByName('Napkin mouse peek').visible);
+  assert.deepEqual(cues, [SOUNDS.soupDive, SOUNDS.pepperSneeze, SOUNDS.cookieMarch, SOUNDS.mouseSnack]);
+  kitchen.reset();
+  assert.equal(corner.visible, false);
+  assert.equal(root.getObjectByName('Napkin mouse peek').visible, false);
+});

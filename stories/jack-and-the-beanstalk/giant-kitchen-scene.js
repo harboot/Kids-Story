@@ -10,6 +10,7 @@ import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
+import { createKitchenGags } from './kitchen-gags.js';
 import { createKitchenTreasures } from './kitchen-treasures.js';
 import { metadata } from './metadata.js';
 
@@ -78,6 +79,7 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     sound('teaSteam');
   }, (weight, t) => { lid.position.y = 1.81 + weight * .15 * Math.sin(t * 13) ** 2; },
     () => { lid.position.y = 1.81; });
+  const gags = createKitchenGags(THREE, scene, kit, sound);
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const reprise = createActionClock(4.6);
   const nod = createActionClock(2.3);
@@ -128,6 +130,7 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     const orchestra = Math.max(hold(t, [S.harp, 11.05], .61), replayTime < 0 ? 0 : hold(replayTime, [0, 3.88], .42));
     treasures.update(dt, time, orchestra, span(t, S.lay));
     kettleTap.update(dt);
+    gags.update(dt, clock.settled);
     sparkles.update(dt);
   }
 
@@ -140,6 +143,7 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     giant.reset();
     jack.reset();
     kettleTap.reset();
+    gags.reset();
     treasures.props.forEach(target => target.reset());
     sparkles.clear();
     update(0);
@@ -153,7 +157,7 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
       if (!clock.settled) { giant.onTap(); return; }
       nod.start();
       sound('giantSnore');
-    } }, hen, egg, { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, kettleTap].map(toTapTarget),
+    } }, hen, egg, { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, kettleTap, ...gags.props].map(toTapTarget),
     update, reset, music,
   });
 }
