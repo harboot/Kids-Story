@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import { HARP_LOOK, KITCHEN_INTRO, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
-import { KITCHEN_LAYOUT } from '../stories/jack-and-the-beanstalk/giant-kitchen-set.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from '../stories/jack-and-the-beanstalk/giant-kitchen-set.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 for (const plan of [KITCHEN_INTRO, HARP_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
@@ -84,4 +85,28 @@ test('the low kitchen view preserves the scale contrast and includes an overhead
   assert.ok(giant.getObjectByName('Giant’s thick beard'));
   assert.ok(root.getObjectByName('Kitchen plank ceiling'));
   assert.equal(root.getObjectsByProperty('name', 'Exposed ceiling beam').length, 5);
+});
+
+test('the doubled kitchen orbit keeps its low height and clears the open bays', () => {
+  assert.equal(KITCHEN_POSE.turnLimit, 2 * .53);
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    const orbit = createSceneOrbit(KITCHEN_POSE);
+    orbit.setDistanceScale(scale);
+    const startHeight = orbit.pose().position[1];
+    orbit.nudge(-10);
+    assert.equal(orbit.angle, -KITCHEN_POSE.turnLimit);
+    for (let i = 0; i <= 52; i++) {
+      const { position, target } = orbit.pose();
+      assert.equal(position[1], startHeight);
+      if (Math.abs(position[0]) >= KITCHEN_SIDE_WALL.x - .12) {
+        const edge = Math.sign(position[0]) * (KITCHEN_SIDE_WALL.x - .12);
+        const fraction = (edge - position[0]) / (target[0] - position[0]);
+        const z = position[2] + (target[2] - position[2]) * fraction;
+        assert.ok(z > KITCHEN_SIDE_WALL.frontZ + .25, 'view line clears the wall edge');
+      }
+      if (i < 52) orbit.nudge(2 * KITCHEN_POSE.turnLimit / 52);
+    }
+    orbit.nudge(10);
+    assert.equal(orbit.angle, KITCHEN_POSE.turnLimit);
+  }
 });
