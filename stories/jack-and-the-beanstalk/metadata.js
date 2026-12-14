@@ -2,6 +2,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'farm',
   title: 'Off to Market',
   text: 'Jack and his mother had one cow, but her milk pail was empty. Mother asked Jack to take the cow to market. He patted her nose and waved goodbye.',
+}), Object.freeze({
+  id: 'magic-beans',
+  title: 'The Magic Beans',
+  text: 'A trader offered Jack three magic beans for his cow. Jack put the shining beans in his pocket and hurried home.',
 })]);
 
 export const metadata = Object.freeze({

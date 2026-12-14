@@ -12,6 +12,12 @@ const PEOPLE = {
     face: { headWidth: 1.16, eyeSize: 1.37, noseSize: .91, earSize: 1.15, eyebrowColor: '#92622d' },
     top: '#248c89', bottom: '#67504a', trousers: 'shorts', shoes: '#63422e',
   },
+  trader: {
+    name: 'Trader', hair: '#573d37', style: 'short', skin: '#a76a4b',
+    body: { height: 1.88, headSize: 1.09, chestScale: 1.03 },
+    face: { eyebrowShape: 'arched', facialHair: 'mustache' },
+    top: '#af6d43', bottom: '#414653', trousers: 'trousers', shoes: '#4e3832',
+  },
   mother: {
     name: 'Mother', hair: '#533731', style: 'bun', skin: '#daa37c',
     body: { height: 1.83, headSize: 1.12 },
@@ -58,6 +64,7 @@ function buildJackCurls(THREE, { config, shaped, mesh }) {
 export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const { name, body, face, hair, style, skin, top, bottom, trousers, shoes } = PEOPLE[id];
   const child = id === 'jack';
+  const trader = id === 'trader';
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset: 'slim', ...body },
@@ -74,23 +81,35 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   object.add(rig.root);
   const chest = rig.joints.get('chest');
   const { mesh, matte, box, facet } = kit;
+  let pocket;
   if (child) {
     const satchel = mesh(box, matte(0xb37a3c), -.17, -.13, -.13, .23, .28, .11, chest);
     satchel.rotation.z = -.17;
     mesh(box, matte(0xe0a55c), -.17, -.06, -.19, .22, .11, .04, chest).rotation.z = -.17;
     const strap = mesh(box, matte(0xc88b42), 0, .02, .105, .035, .37, .025, chest);
     strap.rotation.z = -.65;
+    pocket = addGroup(THREE, chest, 'Jack’s pocket', -.16, -.01, -.113);
+  } else if (trader) {
+    const head = rig.joints.get('head');
+    const felt = matte(0x62505f);
+    mesh(new THREE.CylinderGeometry(.175, .175, .026, 12), felt, 0, .225, 0, 1, 1, 1, head);
+    mesh(new THREE.CylinderGeometry(.1, .122, .108, 12), felt, 0, .28, -.013, 1, 1, 1, head);
+    mesh(new THREE.CylinderGeometry(.122, .125, .029, 12), matte(0xd5a555), 0, .245, -.013, 1, 1, 1, head);
+    mesh(box, matte(0x7b3837), 0, .084, .105, .23, .095, .049, chest);
+    mesh(facet, matte(0xc97951), .048, .005, .123, .066, .13, .037, chest).rotation.z = .23;
   } else {
     mesh(box, matte(0xffe5b8), 0, -.105, .11, .25, .36, .04, chest);
     mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
   const turn = createRigRotator(rig);
-  const hand = addGroup(THREE, rig.joints.get(id === 'jack' ? 'leftWrist' : 'rightWrist'), 'Lead grip', 0, -.065, .02);
+  const ropeSide = child || trader ? 'left' : 'right';
+  const hand = addGroup(THREE, rig.joints.get(`${ropeSide}Wrist`), 'Lead grip', 0, -.065, .02);
+  const palm = addGroup(THREE, rig.joints.get('rightWrist'), 'Open palm', 0, -.083, .016);
   let time = 0, gesture = 0, response = 0;
   const reaction = createTapReaction({
     duration: 2.3,
@@ -100,7 +119,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   });
 
   return {
-    id, object, hit, travel, hand, get busy() { return reaction.active; },
+    id, object, hit, travel, hand, palm, pocket, get busy() { return reaction.active; },
     onTap() { reaction.trigger(); sound('wave'); },
     update(dt) {
       time += dt;
@@ -110,11 +129,13 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       const walking = travel.walk * weight;
       rig.root.position.y += walkPose(turn, gait.update(dt, walking), walking, { armFree: 1 - travel.lead });
       turn('chest', .018 * Math.sin(time * 2.2));
-      turn('head', .18 * travel.point + .12 * travel.pat + (response ? .22 * Math.sin(time * 5) * gesture : 0));
+      turn('head', .18 * travel.point + .12 * travel.pat + .22 * travel.gaze + (response ? .22 * Math.sin(time * 5) * gesture : 0));
       turn('rightShoulder', -1.65 * travel.pat - .78 * travel.point, -.10 * travel.pat);
       turn('rightElbow', -.38 * travel.pat - .35 * travel.point);
       const lead = travel.lead * weight;
-      const ropeSide = id === 'jack' ? 'left' : 'right';
+      turn('rightShoulder', -1.05 * travel.show + .61 * travel.stow, 0, .17 * travel.show);
+      turn('rightElbow', -.79 * travel.show - .3 * travel.stow);
+      turn('rightWrist', -.24 * travel.show, 0, .2 * travel.show);
       turn(`${ropeSide}Elbow`, -.55 * lead - .26 * travel.offer);
       turn(`${ropeSide}Shoulder`, -.25 * lead - .85 * travel.offer);
       const waving = Math.max(travel.wave, response === 0 ? gesture : 0);

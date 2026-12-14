@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildScene, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { scenery: /^(pail|cottage|orchard-tree)$/, retap: true });
+checkScaleAndTempo(story, { scenery: /^(pail|cottage|orchard-tree|magic-pouch|cart)$/, retap: true });
 
 test('farm: Jack reads as a child next to his mother', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);

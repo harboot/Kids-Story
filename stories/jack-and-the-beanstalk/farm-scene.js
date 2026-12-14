@@ -1,4 +1,3 @@
-import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -9,6 +8,7 @@ import { createStorySound, music } from './audio.js';
 import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
 import { metadata } from './metadata.js';
+import { createCastShadows, createLead } from './outdoor-cast.js';
 
 export const FARM_LAYOUT = Object.freeze({
   cottage: { x: -1.7, z: -3.15, width: 4.2, depth: 3.25 },
@@ -67,61 +67,6 @@ const point = ({ x, z }) => [x, 0, z];
 const jackPath = createPathMover([point(L.jackStart), [.32, 0, 2.82], point(L.jack)]);
 const cowPath = createPathMover([point(L.cowStart), [.56, 0, 1.85], point(L.cow)]);
 
-function createLead(THREE, scene, kit) {
-  const rope = addGroup(THREE, scene, 'Cow lead rope');
-  const cylinder = new THREE.CylinderGeometry(.025, .025, 1, 6);
-  const hemp = kit.matte(0x80532c);
-  const links = Array.from({ length: 10 }, () => {
-    const link = kit.mesh(cylinder, hemp, 0, 0, 0, 1, 1, 1, rope);
-    link.name = 'Moving rope segment';
-    return link;
-  });
-  const up = new THREE.Vector3(0, 1, 0), direction = new THREE.Vector3();
-  const from = new THREE.Vector3(), to = new THREE.Vector3(), before = new THREE.Vector3(), next = new THREE.Vector3();
-  return {
-    update(mother, jack, collar, transfer) {
-      mother.getWorldPosition(from).lerp(jack.getWorldPosition(next), transfer);
-      collar.getWorldPosition(to);
-      const sag = Math.min(.27, from.distanceTo(to) * .12);
-      before.copy(from);
-      for (const [i, segment] of links.entries()) {
-        const t = (i + 1) / links.length;
-        next.copy(from).lerp(to, t);
-        next.y -= sag * 4 * t * (1 - t);
-        direction.subVectors(next, before);
-        segment.position.copy(before).lerp(next, .5);
-        segment.scale.y = direction.length() + .008;
-        segment.quaternion.setFromUnitVectors(up, direction.normalize());
-        before.copy(next);
-      }
-    },
-  };
-}
-
-function createFarmShadows(THREE, scene, actors) {
-  const geometry = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
-  const count = geometry.attributes.position.count;
-  const colors = new Float32Array(count * 4).fill(1);
-  for (let i = 1; i < count; i++) colors[i * 4 + 3] = 0;
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
-  const material = new THREE.MeshBasicMaterial({
-    color: 0x423425, opacity: .34, vertexColors: true, transparent: true, depthWrite: false,
-  });
-  const shadows = [[.48, .38], [.41, .33], [.59, .91]].map(([width, length]) => {
-    const shadow = new THREE.Mesh(geometry, material);
-    shadow.name = 'Ground shadow';
-    shadow.scale.set(width, 1, length);
-    scene.add(shadow);
-    return shadow;
-  });
-  return () => {
-    for (const [i, { object }] of actors.entries()) {
-      shadows[i].position.set(object.position.x + .04, .016, object.position.z - .05);
-      shadows[i].rotation.y = object.rotation.y;
-    }
-  };
-}
-
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes[0], renderScene: scene, intro: FARM_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -139,7 +84,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const lead = createLead(THREE, scene, kit);
   const actors = [jack, mother, cow];
   const props = [pail, cottage, tree];
-  const updateShadows = createFarmShadows(THREE, scene, actors);
+  const updateShadows = createCastShadows(THREE, scene, [[jack, .48, .38], [mother, .41, .33], [cow, .59, .91]]);
 
   const S = FARM_STEPS;
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
