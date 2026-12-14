@@ -4,11 +4,12 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 1 · Off to Market
 
-- Lokasi: diorama halaman pondok pada pagi hari, dengan pagar terbuka, jalan tanah, kebun sayur, pohon buah, awan, dan perbukitan. Tumpukan jerami dan kayu bakar, tong, pot bunga, tembok batu, dan pepohonan di tepi ladang mengisi halaman. Kamera dapat diputar 360°.
+- Lokasi: diorama halaman pondok pada pagi hari, dengan pagar terbuka, jalan tanah, kebun sayur, pohon buah, awan, dan perbukitan. Tumpukan jerami dan kayu bakar, tong, pot bunga, tembok batu, dan pepohonan di tepi ladang mengisi halaman. Gudang gandum, karung, batu pijakan, peti hasil kebun, bak minum ternak, dan semak beri menambah detail di sisi pondok dan pagar. Kamera dapat diputar 360°.
 - Tokoh: Jack adalah anak kecil berwajah bulat dengan rambut pirang keriting, kemeja hijau kebiruan, celana pendek, dan tas selempang, Ibu bercelemek dan berambut sanggul, serta sapi belang dengan kalung merah dan lonceng. Jack dan Ibu memakai rig Universal Humanoid, dengan model berkaki empat khusus untuk sapi. Jack lebih pendek daripada Ibu supaya proporsi anak dan dewasa terbaca. Kamera mendekat saat Jack menerima tali dan mengelus sapi.
 - Pembukaan (12 detik): kamera turun dari atas pondok ke ember yang dimiringkan Ibu. Tali berpindah dari Ibu ke Jack. Jack mengelus sapi, berjalan bersamanya ke pagar, lalu keduanya berhenti dan Jack melambai kepada Ibu. Tombol kamera mengulang adegan sejak awal.
 - Klik biasa: Jack dan Ibu melambai atau mengangguk, sapi melenguh atau mengibaskan ekor, ember dimiringkan, pintu pondok membuka lalu menutup, dan daun pohon bergoyang.
 - Klik tambahan: ember sumur naik dan turun, kincir angin berputar lebih cepat, jemuran berkibar, apel melompat di keranjang, ayam melompat sambil mengepak dan berkotek, serta tanaman sayur bergerak bergantian.
+- Aktivitas: ketuk wadah pakan untuk melihat biji berhamburan dan ayam menghampiri lalu mematuknya. Ketuk penyiram untuk membuat air mengalir ke pot dan bunga mengembang. Ketuk rumah burung untuk membuat burung pipit keluar, terbang pendek, dan kembali.
 - Klik cerita: setelah pembukaan, tiap klik bergantian pada Jack memainkan adegan lambaian Jack dan Ibu (6,8 detik) atau reaksi biasa. Pada mode reduced motion, lambaian cerita tetap dapat dimainkan dari kamera normal.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=farm`.
 

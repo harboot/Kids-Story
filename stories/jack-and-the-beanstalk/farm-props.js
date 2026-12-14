@@ -1,14 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-
-export function reactiveProp(id, object, hit, onSound, apply, rest) {
-  const reaction = createTapReaction({ duration: 2.2, apply: t => apply(pulse(t) ** 2, t), rest });
-  return {
-    id, object, hit, onTap() { reaction.trigger(); onSound(); },
-    update: reaction.update, reset: reaction.reset,
-  };
-}
+import { createFeeder, reactiveProp } from './farm-activities.js';
 
 function createWell({ THREE, scene, kit, sound }, { x, z }) {
   const root = addGroup(THREE, scene, 'Stone well', x, 0, z);
@@ -139,12 +131,13 @@ function createChickenYard({ THREE, scene, kit, sound }, { x, z }) {
     const hen = addGroup(THREE, root, 'Hen', x, 0, z, yaw);
     const body = addGroup(THREE, hen, 'Hen bounce');
     mesh(round, feather[i], 0, .28, 0, .23, .19, .27, body);
-    mesh(round, feather[i], 0, .46, .16, .136, .146, .139, body);
-    mesh(facet, matte(0xde9842), 0, .446, .308, .068, .049, .071, body);
-    mesh(round, matte(0xbd5146), 0, .585, .166, .05, .069, .065, body);
+    const head = addGroup(THREE, body, 'Hen peck', 0, .30, .129);
+    mesh(round, feather[i], 0, .16, .031, .136, .146, .139, head);
+    mesh(facet, matte(0xde9842), 0, .146, .179, .068, .049, .071, head);
+    mesh(round, matte(0xbd5146), 0, .285, .037, .05, .069, .065, head);
     mesh(facet, feather[i], 0, .41, -.218, .16, .17, .082, body).rotation.x = .41;
     for (const sign of [-1, 1]) {
-      mesh(round, shadow, sign * .102, .49, .244, .019, .02, .016, body);
+      mesh(round, shadow, sign * .102, .19, .115, .019, .02, .016, head);
       mesh(box, matte(0xc88843), sign * .072, .07, .026, .028, .14, .025, body);
     }
     const wings = [-1, 1].map(side => {
@@ -152,9 +145,9 @@ function createChickenYard({ THREE, scene, kit, sound }, { x, z }) {
       mesh(round, matte(i ? 0xf7cf8d : 0xf0d197), .045 * side, -.023, -.025, .078, .102, .15, wing);
       return wing;
     });
-    return { body, wings };
+    return { hen, head, body, wings, home: hen.position.clone(), yaw };
   });
-  return reactiveProp('chickens', root, createHitBox(THREE, root, { radius: .73, y: .42 }),
+  const flock = reactiveProp('chickens', root, createHitBox(THREE, root, { radius: .73, y: .42 }),
     () => sound('cluck'), (lift, t) => {
       chickens.forEach(({ body, wings }, i) => {
         body.position.y = lift * .22 * Math.abs(Math.sin(t * 10 + i * 1.4));
@@ -164,6 +157,7 @@ function createChickenYard({ THREE, scene, kit, sound }, { x, z }) {
       body.position.y = 0;
       wings.forEach(wing => { wing.rotation.z = 0; });
     }));
+  return [flock, createFeeder({ THREE, kit, sound }, root, chickens)];
 }
 
 function createGarden({ THREE, scene, kit, sound }, { x, z }) {
@@ -197,7 +191,7 @@ export function createFarmProps(context, layout) {
     createWindmill(context, layout.windmill),
     createLaundry(context, layout.laundry),
     createAppleBasket(context, layout.basket),
-    createChickenYard(context, layout.chickens),
+    ...createChickenYard(context, layout.chickens),
     createGarden(context, layout.garden),
   ];
 }
