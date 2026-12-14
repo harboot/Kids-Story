@@ -7,7 +7,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { BELLY } from '../stories/pinocchio/belly.js';
-import { BELLY_INTRO, BELLY_LAYOUT, BELLY_STEPS, BELLY_VIEW, SNEEZE } from '../stories/pinocchio/belly-scene.js';
+import { BELLY_INTRO, BELLY_LAYOUT, BELLY_STEPS, BELLY_VIEW, BIG_SNEEZE, SNEEZE, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
 
 // Scene 8, inside Big Blue: a doll's-house cutaway (the camera never passes a wall),
 // the hug, and three tickles that make the whale sneeze the boat out and back.
@@ -43,12 +43,14 @@ test('belly: the camera only turns round the open front and the cinematic never 
       const pos = [BELLY_VIEW.target[0] + Math.sin(a) * d, BELLY_VIEW.position[1], BELLY_VIEW.target[2] + Math.cos(a) * d];
       assert.equal(clear(pos), '', `normal view at turn ${turn}, scale ${scale}`);
     }
-    const intro = createStoryIntro(BELLY_INTRO);
-    intro.play();
-    for (let frame = 0; frame <= BELLY_INTRO.duration * 60; frame++) {
-      const position = intro.apply(orbit.pose(), scale).position;
-      assert.equal(clear(position), '', `frame ${frame} at scale ${scale}: ${position.map(n => n.toFixed(2))}`);
-      intro.update(1 / 60);
+    for (const plan of [BELLY_INTRO, SNEEZE_CINEMATIC]) {
+      const intro = createStoryIntro(plan);
+      intro.play();
+      for (let frame = 0; frame <= plan.duration * 60; frame++) {
+        const position = intro.apply(orbit.pose(), scale).position;
+        assert.equal(clear(position), '', `${plan.duration} s plan, frame ${frame} at scale ${scale}: ${position.map(n => n.toFixed(2))}`);
+        intro.update(1 / 60);
+      }
     }
   }
 });
@@ -65,16 +67,40 @@ test('belly: Geppetto hugs and lifts Pinocchio; the third tickle sneezes the boa
   run(scene, 1);
   assert.ok(Math.abs(body.position.y) < .01, 'set down again');
   const home = boat.position.x;
-  pinocchio.onTap({}); run(scene, 2.4);
-  pinocchio.onTap({}); run(scene, 2.4);
-  assert.ok(Math.abs(boat.position.x - home) < .01, 'two tickles: no sneeze yet');
+  assert.equal(pinocchio.cinematic(), SNEEZE_CINEMATIC, 'the first tap is the story tap');
+  assert.ok(SNEEZE_CINEMATIC.keys.every(key => key.t > 0 && key.t <= SNEEZE_CINEMATIC.duration - 1.4));
   played.length = 0;
   pinocchio.onTap({});
+  assert.ok(played.includes(SOUNDS.tickle), 'a tickle');
+  assert.equal(pinocchio.cinematic(), null, 'not again while it plays');
+  run(scene, BIG_SNEEZE.sneeze);
   assert.ok(played.includes(SOUNDS.ahChoo), 'AH-AH-CHOOO!');
   run(scene, SNEEZE.out);
   assert.ok(boat.position.x < home - 6, 'the boat is blown out of the mouth');
   run(scene, SNEEZE.back - SNEEZE.out + .2);
   assert.ok(Math.abs(boat.position.x - home) < .01, 'and comes back');
-  assert.ok(BELLY_STEPS.hug < BELLY_STEPS.tickle);
+  run(scene, BIG_SNEEZE.end);
+  assert.equal(pinocchio.cinematic(), null, 'the next tap is a plain tickle');
+  played.length = 0;
+  pinocchio.onTap({}); run(scene, 2.4);
+  assert.ok(played.includes(SOUNDS.tickle) && !played.includes(SOUNDS.ahChoo), 'a tickle, no sneeze');
+  assert.equal(pinocchio.cinematic(), SNEEZE_CINEMATIC, 'then the story tap again');
+  assert.ok(BELLY_STEPS.hug < BELLY_STEPS.tickle && BELLY_STEPS.tickle < BELLY_STEPS.sneeze);
+  loader.unload();
+});
+
+test('belly: the opening walks Pinocchio in from the mouth, then the hug and the big sneeze', () => {
+  const { loader, scene, played } = build();
+  const body = find(scene, 'Pinocchio'), boat = find(scene, "Geppetto's boat");
+  const home = boat.position.x;
+  run(scene, BELLY_STEPS.walk[0]);
+  assert.ok(body.position.x < -5, `at the mouth at first (${body.position.x.toFixed(2)})`);
+  run(scene, BELLY_STEPS.walk[1] - BELLY_STEPS.walk[0] + .6);
+  assert.ok(Math.hypot(body.position.x - BELLY_LAYOUT.pinocchio.x, body.position.z - BELLY_LAYOUT.pinocchio.z) < .01, 'by the candlelight');
+  run(scene, BELLY_STEPS.sneeze + SNEEZE.out - BELLY_STEPS.walk[1] - .6);
+  assert.ok(played.includes(SOUNDS.heart) && played.includes(SOUNDS.ahChoo), 'the hug and the sneeze');
+  assert.ok(boat.position.x < home - 6, 'the boat blown out of the mouth');
+  run(scene, BELLY_STEPS.settle - BELLY_STEPS.sneeze - SNEEZE.out + .5);
+  assert.ok(Math.abs(boat.position.x - home) < .01, 'back for play');
   loader.unload();
 });
