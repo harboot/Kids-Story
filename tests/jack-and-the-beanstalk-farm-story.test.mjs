@@ -93,3 +93,37 @@ test('farm props can be tapped, play their own cues and restore their poses on r
   }
   assert.deepEqual(cues, [...props, ...props].map(({ cue }) => cue));
 });
+
+test('feeding, watering, and the sparrow tell different short stories and replay cleanly', () => {
+  const scene = new THREE.Scene(), cues = [];
+  const farm = createFarmScene({
+    THREE, scene, reducedMotion: () => true, audio: { playCue: cue => cues.push(cue) },
+  });
+  const targets = new Map(farm.tapTargets.map(target => [target.id, target]));
+  const hen = scene.getObjectByName('Hen');
+  const home = hen.position.clone();
+  const grain = scene.getObjectByName('Feed grain');
+  const drop = scene.getObjectByName('Water drop');
+  const bloom = scene.getObjectByName('Opening flower');
+  const bird = scene.getObjectByName('Flying sparrow');
+
+  targets.get('chicken-feeder').onTap();
+  targets.get('watering-can').onTap();
+  targets.get('birdhouse').onTap();
+  advance(farm, .72);
+  assert.ok(drop.visible);
+  assert.ok(hen.position.distanceTo(home) > .35);
+  assert.ok(bird.visible);
+
+  advance(farm, .67);
+  assert.equal(grain.visible, false);
+  assert.ok(bloom.scale.x > 1.2);
+  assert.ok(bird.position.y > 1.95);
+  assert.deepEqual(cues, [SOUNDS.feed, SOUNDS.waterBed, SOUNDS.sparrow]);
+  farm.reset();
+  assert.ok(hen.position.distanceTo(home) < .001);
+  assert.equal(grain.visible, true);
+  assert.equal(bloom.scale.x, 1);
+  assert.equal(drop.visible, false);
+  assert.equal(bird.visible, false);
+});

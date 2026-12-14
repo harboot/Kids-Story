@@ -7,6 +7,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
+import { createBirdhouse, createWateringBed } from './farm-activities.js';
 import { createFarmProps } from './farm-props.js';
 import { metadata } from './metadata.js';
 import { createCastShadows, createLead } from './outdoor-cast.js';
@@ -21,6 +22,9 @@ export const FARM_LAYOUT = Object.freeze({
   windmill: { x: 7.18, z: -3.33 },
   garden: { x: 4.91, z: -2.81 },
   basket: { x: 3.59, z: 1.89 },
+  watering: { x: 4.11, z: 3.32 },
+  birdhouse: { x: 2.05, z: -2.99 },
+  shed: { x: -5.67, z: -3.38 },
   mother: { x: -1.47, z: .21, yaw: .57 },
   jackStart: { x: -.29, z: 1.51, yaw: -1.8 },
   jack: { x: 1.73, z: 5.13, yaw: -2.62 },
@@ -39,6 +43,9 @@ export function farmGround(x, z) {
   if (Math.hypot(x - L.chickens.x, z - L.chickens.z) < 1.1) return 1;
   if (Math.abs(x - L.garden.x) < 1.1 && Math.abs(z - L.garden.z) < 1.1) return .55;
   if (Math.hypot(x - L.basket.x, z - L.basket.z) < .49) return .73;
+  if (Math.hypot(x - L.watering.x, z - L.watering.z) < .99) return .83;
+  if (Math.hypot(x - L.birdhouse.x, z - L.birdhouse.z) < .4) return 2.21;
+  if (Math.abs(x - L.shed.x) < 1.3 && Math.abs(z - L.shed.z) < 1.1) return 2.4;
   if (Math.abs(z - 4.3) < .13 && Math.abs(x - 1.61) > 1.6 && Math.abs(x - 1.61) < 5) return .8;
   return 0;
 }
@@ -96,7 +103,10 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const cow = createCow(context, L.cow);
   const lead = createLead(THREE, scene, kit);
   const actors = [jack, mother, cow];
-  const props = [pail, cottage, tree, ...createFarmProps(context, L)];
+  const props = [
+    pail, cottage, tree, ...createFarmProps(context, L),
+    createWateringBed(context, L.watering), createBirdhouse(context, L.birdhouse),
+  ];
   const updateShadows = createCastShadows(THREE, scene, [[jack, .48, .38], [mother, .41, .33], [cow, .59, .91]]);
 
   const S = FARM_STEPS;

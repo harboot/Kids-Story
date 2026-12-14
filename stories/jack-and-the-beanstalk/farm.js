@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { reactiveProp } from './farm-props.js';
+import { reactiveProp } from './farm-activities.js';
 
 const pathCenter = z => .62 + .3 * Math.max(0, z - 1);
 
@@ -21,9 +21,75 @@ function createTerrainPath(THREE) {
   });
 }
 
+function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
+  const { mesh, matte, box, facet, round } = kit;
+  const fieldstone = [0x9c9381, 0xb0a68d, 0xc2b49b].map(matte);
+  const boards = [0xa77154, 0xb67e5a, 0xc28e67].map(matte);
+  const wood = matte(0x785240), slate = matte(0x6b777a);
+  const shed = addGroup(THREE, scenery, 'Grain shed', site.x, 0, site.z);
+  mesh(box, fieldstone[0], 0, .09, 0, 2.04, .18, 1.53, shed);
+  mesh(box, wood, 0, .83, 0, 1.94, 1.37, 1.43, shed);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 9; i++) {
+      mesh(box, boards[i % 3], (i - 4) * .219, .84, .718 * side, .211, 1.35, .055, shed);
+    }
+    for (let i = 0; i < 6; i++) {
+      mesh(box, boards[(i + 1) % 3], .975 * side, .84, (i - 2.5) * .238, .055, 1.35, .227, shed);
+    }
+    mesh(box, slate, side * .512, 1.73, 0, 1.18, .12, 1.82, shed).rotation.z = -.37 * side;
+  }
+  const gable = new THREE.Shape().moveTo(-.99, 1.49).lineTo(.99, 1.49).lineTo(0, 1.92).closePath();
+  const cap = new THREE.ExtrudeGeometry(gable, { depth: 1.43, bevelEnabled: false }).translate(0, 0, -.715);
+  mesh(cap, boards[0], 0, 0, 0, 1, 1, 1, shed);
+  mesh(box, wood, -.18, .72, .759, .78, 1.1, .075, shed);
+  mesh(box, boards[2], -.18, .72, .805, .7, .075, .044, shed).rotation.z = .58;
+  mesh(round, matte(0xe1b66a), .057, .72, .822, .04, .04, .03, shed);
+  mesh(box, matte(0x82a3a4), .54, 1.08, .759, .34, .27, .04, shed);
+  for (let i = 0; i < 6; i++) {
+    const stone = mesh(facet, fieldstone[i % 3], site.x - .16 + i * .30, .018, site.z + .97 + i * .36, .22, .055, .19, scenery);
+    stone.rotation.y = i * .8;
+  }
+  const canvas = [0xbb9b73, 0xcdaf83].map(matte);
+  for (const [x, z, scale] of [[-6.36, -2.14, 1], [-6.94, -2.21, .82], [-5.93, -2.4, .76]]) {
+    const sack = addGroup(THREE, scenery, 'Grain sack', x, 0, z);
+    sack.scale.setScalar(scale);
+    mesh(round, canvas[0], 0, .345, 0, .245, .37, .209, sack);
+    mesh(facet, canvas[1], 0, .694, 0, .12, .102, .096, sack);
+    mesh(round, wood, 0, .643, 0, .112, .023, .095, sack);
+  }
+
+  const trough = addGroup(THREE, scenery, 'Stock trough', 6.33, 0, .11, .22);
+  mesh(box, boards[0], 0, .19, 0, 1.29, .25, .585, trough);
+  mesh(box, matte(0x7fadb0), 0, .316, 0, 1.08, .028, .42, trough);
+  for (const side of [-1, 1]) {
+    mesh(box, wood, 0, .36, side * .258, 1.3, .15, .09, trough);
+    mesh(box, boards[1], side * .61, .36, 0, .09, .15, .52, trough);
+    mesh(box, wood, side * .42, .079, 0, .12, .15, .68, trough);
+  }
+  const berry = matte(0xd07369);
+  const greens = [0x629154, 0x789d5d, 0x8ca952].map(matte);
+  for (const [x, z] of [[-6.84, 2.41], [-4.61, 5.07], [6.48, 5.11], [7.5, 1.91], [3.23, -5.3]]) {
+    const bush = addGroup(THREE, scenery, 'Berry hedge', x, 0, z);
+    for (let i = 0; i < 3; i++) {
+      mesh(round, greens[i], (i - 1) * .31, .33 + .13 * (i % 2), 0, .38, .37, .34, bush);
+      mesh(round, berry, (i - 1) * .31, .44, .27, .052, .052, .05, bush);
+      mesh(round, berry, (i - 1) * .31 + .13, .31, .28, .049, .051, .048, bush);
+    }
+  }
+  const crate = addGroup(THREE, scenery, 'Produce crates', 7.1, 0, -1.45, -.2);
+  for (const [x, y, z] of [[0, .17, 0], [.66, .17, .14], [.65, .5, .15]]) {
+    mesh(box, boards[1], x, y, z, .58, .33, .51, crate);
+    for (const sign of [-1, 1]) {
+      mesh(box, wood, x + sign * .212, y, z + .267, .068, .34, .033, crate);
+      mesh(box, boards[0], x, y + .18, z + sign * .17, .59, .035, .075, crate);
+    }
+  }
+}
+
 export function createFarmSet({ THREE, scene, kit, sound }, layout) {
   const { mesh, matte, box, round, facet } = kit;
   const scenery = addGroup(THREE, scene, 'Farm scenery');
+  addFarmyardDecor(THREE, kit, scenery, layout);
   scene.add(createTerrainPath(THREE));
   const random = seededRandom(21);
   const plaster = matte(0xf8d994), beam = matte(0x7b5040), fence = matte(0xbb8a55);
