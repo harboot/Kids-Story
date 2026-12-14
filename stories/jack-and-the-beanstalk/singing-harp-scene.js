@@ -11,6 +11,7 @@ import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
 import { KITCHEN_POSE, kitchenGround } from './giant-kitchen-scene.js';
 import { createKitchenTreasures } from './kitchen-treasures.js';
+import { createSingingGags } from './escape-gags.js';
 import { metadata } from './metadata.js';
 
 const L = KITCHEN_LAYOUT;
@@ -87,6 +88,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   for (const x of [-.35, .35]) for (const z of [-.27, .27]) {
     kit.mesh(kit.box, kit.matte(0x785746), x, .29, z, .126, .58, .12, stool);
   }
+  const gags = createSingingGags({ THREE, scene, kit, sound });
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const reprise = createActionClock(4.15);
   const storyHarp = createStoryTap({ plan: SINGING_LOOK, ready: () => clock.settled && !reprise.active,
@@ -137,11 +139,13 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     const music = Math.max(hold(t, S.song, .45), alarm < 0 ? 0 : hold(alarm, [0, 3.63], .36));
     treasures.update(dt, time, music, -1);
     door.update(dt);
+    gags.update(dt, clock.settled);
   }
 
   function reset() {
     time = 0;
     clock.reset();
+    gags.reset();
     reprise.reset();
     storyHarp.reset();
     jack.reset();
@@ -154,7 +158,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   mergeRigidParts(THREE, scene);
   return template.complete({
     tapTargets: [jack, { ...giant, onTap() { sound('giantStir'); } }, treasures.props[0], eggTap,
-      { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, door].map(toTapTarget),
+      { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, door, ...gags.props].map(toTapTarget),
     update, reset, music,
   });
 }
