@@ -46,6 +46,11 @@ objects to see them react.
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
   starts at once without camera movement.
+- A small object (radius under 12% of its distance from the camera) zooms up to
+  20% further, keeping a gap of 1.2 m (or 3 radii); a double tap (350 ms, 30 px)
+  zooms 50% (plus the same boost) on what is in focus without a second reaction,
+  and does nothing during a tap cinematic (`focusAmount`, `deepen`, `DOUBLE_TAP`;
+  user, 2026-12-14).
 - A tap on anything else drawn in the scene (a tree, a house, the ground; not the
   far sky) moves the camera the same way toward the tapped point, only without a
   reaction (`createScenePointPicker` in `core/tap-interactions.js`; user,

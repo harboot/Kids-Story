@@ -64,12 +64,18 @@ export function createTapPicker(THREE, camera) {
 // that is not a tap target): the nearest solid mesh point under the pointer, within
 // `far` (so the sky dome does not count). Particles, lines and see-through meshes are
 // skipped. Returns [x, y, z] or null.
-export function createScenePointPicker(THREE, camera, { far = 60 } = {}) {
+export function createScenePointPicker(THREE, camera, options) {
+  const pickHit = createSceneHitPicker(THREE, camera, options);
+  return (scene, bounds, x, y) => pickHit(scene, bounds, x, y)?.point ?? null;
+}
+
+// The same, with the mesh that was hit: { point: [x, y, z], object } or null.
+export function createSceneHitPicker(THREE, camera, { far = 60 } = {}) {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const hits = [];
   const solid = material => (Array.isArray(material) ? material.some(solid) : Boolean(material) && material.visible !== false && !(material.transparent && material.opacity < .3));
-  return function pickPoint(scene, bounds, x, y) {
+  return function pickHit(scene, bounds, x, y) {
     if (!scene || !bounds.width || !bounds.height) return null;
     const px = x - bounds.left, py = y - bounds.top;
     if (px < 0 || py < 0 || px > bounds.width || py > bounds.height) return null;
@@ -84,15 +90,18 @@ export function createScenePointPicker(THREE, camera, { far = 60 } = {}) {
     for (const hit of hits) {
       const object = hit.object;
       if (!object.isMesh || !solid(object.material) || !visibleInCamera(object, camera)) continue;
-      return hit.point.toArray();
+      return { point: hit.point.toArray(), object };
     }
     return null;
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onPan, onMiss, observationMode = () => false, threshold = 12 }) {
+// A second tap this soon (ms) and this close (px) to the first is a double tap.
+export const DOUBLE_TAP = Object.freeze({ time: 350, distance: 30 });
+
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onPan, onMiss, onDoubleTap, observationMode = () => false, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
-  let targets = [], sceneId = null, press = null;
+  let targets = [], sceneId = null, press = null, lastTap = null;
   const listeners = new AbortController();
   const { signal } = listeners;
   function cancel() {
@@ -141,6 +150,15 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     }
     dragDrop?.cancel();releasePress();
     const b=canvas.getBoundingClientRect();
+    // A double tap goes to `onDoubleTap` (when it takes it) instead of a second tap;
+    // a third tap is a single tap again.
+    const now = event.timeStamp, first = lastTap;
+    lastTap = { time: now, x: event.clientX, y: event.clientY };
+    if (onDoubleTap && first && now - first.time >= 0 && now - first.time <= DOUBLE_TAP.time &&
+        tapDistance(event.clientX, event.clientY, first.x, first.y) <= DOUBLE_TAP.distance && !observationMode()) {
+      lastTap = null;
+      if (onDoubleTap({ bounds: b, x: event.clientX, y: event.clientY })) return;
+    }
     const result = observationMode() ? null : pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
     if(result) runAction(result.target,result.hit);
     else if (!observationMode()) onMiss?.({ bounds: b, x: event.clientX, y: event.clientY });
@@ -149,7 +167,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     if (press?.id === event.pointerId) cancel();
   }, { signal });
   return {
-    setScene(id, all = []) { cancel(); sceneId = id; targets = all.filter(t => t.sceneId === id); },
+    setScene(id, all = []) { cancel(); lastTap = null; sceneId = id; targets = all.filter(t => t.sceneId === id); },
     cancel,
     get pressing(){return press!==null;},
     clear() { cancel(); sceneId = null; targets = []; },
