@@ -7,7 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { pulse } from '../../core/tap-reactions.js';
 import { createStorySound, music } from './audio.js';
-import { createBeanstalk, STALK_HEIGHT } from './beanstalk.js';
+import { BEAN_PATCH, createBeanstalk, createStalkCloudBank, STALK_HEIGHT } from './beanstalk.js';
 import { createPerson } from './characters.js';
 import { createBirdhouse, createWateringBed } from './farm-activities.js';
 import { createFarmProps } from './farm-props.js';
@@ -17,8 +17,9 @@ import { createMagicYard } from './magic-yard.js';
 import { metadata } from './metadata.js';
 import { createCastShadows } from './outdoor-cast.js';
 
-const patch = { x: 2.25, z: -1.8 };
-const layout = { ...FARM_LAYOUT, birdhouse: { x: 3.05, z: -4.76 } };
+const patch = BEAN_PATCH;
+export const BEAN_FARM_LAYOUT = { ...FARM_LAYOUT, birdhouse: { x: 3.05, z: -4.76 } };
+const layout = BEAN_FARM_LAYOUT;
 const motherHome = { x: -.52, z: .45, yaw: 2.15 };
 const jackHome = { x: .92, z: 2.23, yaw: 2.83 };
 
@@ -70,16 +71,7 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
   const mother = createPerson(context, 'mother', motherHome);
   const shadows = createCastShadows(THREE, scene, [[jack, .48, .38], [mother, .41, .33]]);
   const beanstalk = createBeanstalk(THREE, scene, kit, patch.x, patch.z);
-  // Wrap the stem tip in an opaque cloud bank so orbiting cannot reveal the cut end.
-  const clouds = addGroup(THREE, scene, 'Cloud bank over the beanstalk', patch.x, STALK_HEIGHT - .36, patch.z);
-  const white = kit.matte(0xfff3e7);
-  const shade = kit.matte(0xe5dedf);
-  for (const [x, y, z, sx, sy, sz] of [
-    [0, .1, 0, 2.5, 1.37, 2.02], [-1.85, -.16, .14, 1.8, .86, 1.35],
-    [1.88, -.11, -.15, 1.71, .95, 1.47], [-.67, .61, -.48, 1.41, 1.17, 1.31],
-    [1.01, .26, .7, 1.46, .97, 1.29], [-3.03, -.19, .23, 1.27, .61, 1.09],
-    [3.01, -.29, .08, 1.13, .55, 1.11], [.31, -.32, -1.07, 1.65, .74, 1.14],
-  ]) kit.mesh(kit.round, y < -.2 ? shade : white, x, y, z, sx, sy, sz, clouds);
+  const clouds = createStalkCloudBank(THREE, scene, kit);
   const seeds = Array.from({ length: 3 }, (_, i) => {
     const seed = addGroup(THREE, scene, `Thrown bean ${i + 1}`);
     kit.mesh(kit.round, kit.matte(0xa7cb58), 0, 0, 0, .082, .122, .073, seed);

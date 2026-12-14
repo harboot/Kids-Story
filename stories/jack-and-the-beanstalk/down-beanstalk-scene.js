@@ -1,0 +1,156 @@
+import { addGroup } from '../../core/geometry.js';
+import { mergeRigidParts } from '../../core/merge-parts.js';
+import { createPathMover } from '../../core/path-mover.js';
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { pulse } from '../../core/tap-reactions.js';
+import { createStorySound, music } from './audio.js';
+import { BEAN_PATCH, beanstalkPoint, createBeanstalk, createStalkCloudBank } from './beanstalk.js';
+import { BEAN_FARM_LAYOUT, growthGround } from './beanstalk-scene.js';
+import { createPerson } from './characters.js';
+import { createFarmSet } from './farm.js';
+import { createFarmProps } from './farm-props.js';
+import { createGoldenHen } from './kitchen-treasures.js';
+import { metadata } from './metadata.js';
+import { createCastShadows } from './outdoor-cast.js';
+
+const patch = BEAN_PATCH;
+const jackHome = { x: .72, z: 1.21, yaw: -1.28 };
+const motherHome = { x: -1.14, z: .72, yaw: 1.31 };
+const landing = [2.14, 0, .18];
+const wayHome = createPathMover([landing, [1.57, 0, .86], [jackHome.x, 0, jackHome.z]]);
+export const DESCENT_POSE = { position: [2.85, 3.54, 10.02], target: [.49, 1.47, .06] };
+export const DESCENT_STEPS = {
+  grip: [1.08, 5.35], climb: [1.02, 8.89], hop: [8.89, 9.62], walk: [9.6, 11.93], settle: 13.6,
+};
+const S = DESCENT_STEPS;
+export const DESCENT_INTRO = {
+  duration: S.settle, absolute: true,
+  keys: [
+    { t: 0, look: [2.04, 12.0, -1.38], angle: .7, distance: 6.3, height: 1.02 },
+    { t: 2.39, look: [2.06, 11.08, -1.2], angle: .55, distance: 6.4, height: .9 },
+    { t: 5.45, look: [2.81, 6.58, -1.27], angle: .72, distance: 6.93, height: .94 },
+    { t: 8.66, look: [2.43, 1.84, -.77], angle: .53, distance: 7.08, height: 1.85 },
+    { t: 11.57, look: [.42, 1.41, .87], angle: .25, distance: 7.05, height: 1.4 },
+  ],
+};
+export const descentGround = growthGround;
+
+function createGiantGrip(THREE, scene, kit) {
+  const arm = addGroup(THREE, scene, 'Giant hand above the clouds');
+  const { mesh, matte, round } = kit;
+  const skin = matte(0xd89d7a), cuff = matte(0x9d4939);
+  mesh(round, cuff, 1.85, .56, -.12, 1.31, .41, .39, arm).rotation.z = .19;
+  mesh(round, skin, .96, .24, -.08, .78, .335, .35, arm).rotation.z = .18;
+  mesh(round, skin, .29, .10, .075, .55, .23, .39, arm).rotation.z = .18;
+  const fingers = [];
+  for (let i = 0; i < 4; i++) {
+    const finger = addGroup(THREE, arm, 'Giant gripping finger', .19, .24 - i * .13, .274);
+    mesh(round, skin, -.225, 0, .045, .32, .086, .093, finger);
+    mesh(round, skin, -.475, -.026, .001, .139, .086, .091, finger);
+    fingers.push(finger);
+  }
+  const thumb = addGroup(THREE, arm, 'Giant thumb', .04, -.065, -.22);
+  mesh(round, skin, -.21, -.11, .005, .245, .114, .108, thumb).rotation.z = .29;
+  return {
+    pose(at, amount, time) {
+      arm.visible = amount > .01;
+      arm.position.copy(at);
+      arm.position.x += 2.55 * (1 - amount);
+      arm.position.y += .23 + 1.48 * (1 - amount);
+      arm.position.z += .32;
+      fingers.forEach((finger, i) => { finger.rotation.y = -.15 - (.55 + i * .074) * amount + .07 * Math.sin(time * 3.4 + i); });
+      thumb.rotation.y = .62 * amount;
+    },
+  };
+}
+
+export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...metadata.scenes[6], ...DESCENT_POSE, renderScene: scene, intro: DESCENT_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  setupSceneLighting(THREE, scene, {
+    sky: 0xd4e3ef, fog: [23, 61], fogColor: 0xe2e9e0,
+    hemisphere: [0xffe5cc, 0x8b9e78, 1.73],
+    sun: { color: 0xffe1ab, intensity: 1.92, position: [8, 12, 6] },
+  });
+  const sound = createStorySound(audio);
+  const context = { THREE, scene, kit, sound };
+  const { cottage, pail, tree } = createFarmSet(context, BEAN_FARM_LAYOUT);
+  const props = [cottage, pail, tree, ...createFarmProps(context, BEAN_FARM_LAYOUT)];
+  const bean = createBeanstalk(THREE, scene, kit, patch.x, patch.z);
+  const clouds = createStalkCloudBank(THREE, scene, kit);
+  const hand = createGiantGrip(THREE, scene, kit);
+  const jack = createPerson(context, 'jack', jackHome);
+  const mother = createPerson(context, 'mother', motherHome);
+  const { hen, henTap } = createGoldenHen(THREE, scene, kit, sound, { x: 0, y: 0, z: 0 });
+  jack.pocket.add(hen);
+  hen.scale.setScalar(.46);
+  hen.position.set(-.036, -.39, -.17);
+  hen.rotation.y = Math.PI;
+  const shadows = createCastShadows(THREE, scene, [[mother, .41, .34]]);
+  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  const leafTap = createActionClock(2.45);
+  let time = 0;
+
+  function update(dt) {
+    time += dt;
+    const t = clock.update(dt);
+    const gripping = clock.active ? hold(t, S.grip, .95) : 0;
+    const tapping = leafTap.update(dt);
+    const wave = Math.max(gripping, tapping < 0 ? 0 : pulse(tapping / 2.45) ** 2);
+    bean.pose(1, time, wave);
+    bean.stalk.rotation.z = .035 * wave * Math.sin(time * 4.6);
+    bean.stalk.rotation.x = .014 * wave * Math.sin(time * 3.8);
+    clouds.position.x = patch.x + .22 * Math.sin(time * .19);
+    hand.pose(bean.stalk.localToWorld(beanstalkPoint(THREE, 12.02)), gripping, time);
+
+    const progress = smooth(span(t, S.climb));
+    const branch = beanstalkPoint(THREE, 11.98 - progress * 11.15);
+    branch.z += .43;
+    bean.stalk.localToWorld(branch);
+    const land = smooth(span(t, S.hop)), done = t >= S.hop[1];
+    const walk = wayHome.progress(smooth(span(t, S.walk)));
+    const arrival = smooth(span(t, [11.04, 12.58]));
+    const pivot = smooth(span(t, [8.43, 9.62]));
+    const turnFromVine = Math.atan2(Math.sin(walk.yaw - Math.PI), Math.cos(walk.yaw - Math.PI));
+    Object.assign(jack.travel, {
+      weight: 1, x: done ? walk.position[0] : branch.x + (landing[0] - branch.x) * land,
+      z: done ? walk.position[2] : branch.z + (landing[2] - branch.z) * land,
+      yaw: done ? walk.yaw + (jackHome.yaw - walk.yaw) * arrival : Math.PI + turnFromVine * pivot,
+      climb: clock.active ? hold(t, [.53, 8.39], .5) : 0,
+      walk: clock.active ? hold(t, [S.walk[0], 11.46], .46) : 0,
+    });
+    if (clock.settled) Object.assign(jack.travel, jackHome);
+    jack.object.position.y = done ? 0 : branch.y * (1 - land) + .29 * Math.sin(Math.PI * land);
+    Object.assign(mother.travel, { weight: 1, point: .43 * hold(t, [8.47, 10.7], .51),
+      wave: .63 * hold(t, [10.13, 11.92], .75), gaze: -.8 * hold(t, [0, 8.09], .68) });
+    jack.update(dt);
+    mother.update(dt);
+    shadows();
+    if (clock.active && clock.passed(1.37)) sound('stalkCreak');
+    if (clock.active && clock.passed(5.12)) henTap.onTap();
+    if (clock.active && clock.passed(S.hop[1])) sound('yardLanding');
+    for (const prop of props) prop.update(dt);
+    henTap.update(dt);
+  }
+
+  function reset() {
+    time = 0;
+    clock.reset();
+    leafTap.reset();
+    jack.reset();
+    mother.reset();
+    henTap.reset();
+    for (const prop of props) prop.reset();
+    update(0);
+  }
+
+  reset();
+  mergeRigidParts(THREE, scene);
+  return template.complete({
+    tapTargets: [jack, mother, henTap, { ...bean, onTap() { leafTap.start(); sound('stalkCreak'); } }, ...props].map(toTapTarget),
+    update, reset, music,
+  });
+}

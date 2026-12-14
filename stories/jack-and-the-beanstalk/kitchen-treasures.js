@@ -3,12 +3,12 @@ import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 import { reactiveProp } from './farm-activities.js';
 
-export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
+export function createGoldenHen(THREE, scene, kit, sound, position) {
   const { mesh, matte, round, facet, box } = kit;
   const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
-  const gold = matte(0xe7ac38), bright = matte(0xffdc75), dark = matte(0x543c43);
+  const gold = matte(0xe7ac38), dark = matte(0x543c43);
   const cream = matte(0xf8e2b7), feathers = matte(0xe5b876), coral = matte(0xc87560);
-  const hen = group('Golden hen', layout.hen.x, layout.hen.y, layout.hen.z);
+  const hen = group('Golden hen', position.x, position.y, position.z);
   const henBody = group('Hen bounce', 0, 0, 0, hen);
   mesh(round, cream, 0, .44, 0, .41, .32, .47, henBody);
   mesh(round, cream, 0, .76, .29, .25, .26, .24, henBody);
@@ -33,6 +33,14 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
       wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * weight * .43 * Math.sin(t * 14); });
     }, () => { henBody.position.y = 0; wings.forEach(wing => { wing.rotation.z = 0; }); });
 
+  return { hen, henBody, henTap };
+}
+
+export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
+  const { mesh, matte, round, box } = kit;
+  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
+  const gold = matte(0xe7ac38), bright = matte(0xffdc75);
+  const { hen, henBody, henTap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
   const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
   const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
   mesh(round, bright, 0, 0, 0, .18, .242, .179, eggBody);

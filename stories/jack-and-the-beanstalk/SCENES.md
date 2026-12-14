@@ -55,3 +55,10 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Pembukaan (13,5 detik): Jack bergegas ke bangku saat ayam tergelincir dari meja, menangkapnya, dan menyenggol harpa dengan sikunya. Harpa berbunyi keras. Raksasa membuka satu mata, lalu Jack mundur sambil menggendong ayam dan menghadap pintu.
 - Ketuk harpa untuk mengulang melodinya, atau ketuk ayam, Jack, raksasa, telur, dan kait pintu. Mode reduced motion mulai setelah Jack menangkap ayam.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=singing-harp`.
+
+## Scene 7 · Down the Beanstalk
+
+- Lokasi: batang kacang, awan, dan halaman pondok dari Scene 3.
+- Pembukaan (13,6 detik): kamera mengikuti Jack turun dengan ayam di tas selempangnya. Tangan raksasa meraih batang dari awan dan dedaunan bergoyang. Tangan mundur saat Jack mendekati tanah. Jack melompat ke halaman lalu mendekati Ibu yang menunggunya.
+- Ketuk batang untuk membuat daun bergoyang, ketuk ayam agar berkotek, atau ketuk Jack dan Ibu. Mode reduced motion dimulai setelah Jack tiba di halaman.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=down-beanstalk`.

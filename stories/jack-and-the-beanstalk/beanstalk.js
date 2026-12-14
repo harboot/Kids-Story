@@ -3,6 +3,27 @@ import { createHitBox } from '../../core/story-scene.js';
 import { smooth, span } from '../../core/story-timeline.js';
 
 export const STALK_HEIGHT = 13.7;
+export const BEAN_PATCH = Object.freeze({ x: 2.25, z: -1.8 });
+
+export function beanstalkPoint(THREE, y, offset = 0) {
+  return new THREE.Vector3(
+    .48 * Math.sin(y * .51) + Math.sin(y * 1.8 + offset) * .22,
+    y,
+    .36 * Math.sin(y * .57) + Math.cos(y * 1.8 + offset) * .22,
+  );
+}
+
+export function createStalkCloudBank(THREE, scene, kit) {
+  const clouds = addGroup(THREE, scene, 'Cloud bank over the beanstalk', BEAN_PATCH.x, STALK_HEIGHT - .36, BEAN_PATCH.z);
+  const white = kit.matte(0xfff3e7), shade = kit.matte(0xe5dedf);
+  for (const [x, y, z, sx, sy, sz] of [
+    [0, .1, 0, 2.5, 1.37, 2.02], [-1.85, -.16, .14, 1.8, .86, 1.35],
+    [1.88, -.11, -.15, 1.71, .95, 1.47], [-.67, .61, -.48, 1.41, 1.17, 1.31],
+    [1.01, .26, .7, 1.46, .97, 1.29], [-3.03, -.19, .23, 1.27, .61, 1.09],
+    [3.01, -.29, .08, 1.13, .55, 1.11], [.31, -.32, -1.07, 1.65, .74, 1.14],
+  ]) kit.mesh(kit.round, y < -.2 ? shade : white, x, y, z, sx, sy, sz, clouds);
+  return clouds;
+}
 
 export function createBeanstalk(THREE, scene, kit, x, z) {
   const object = addGroup(THREE, scene, 'Beanstalk roots', x, 0, z);
@@ -11,11 +32,7 @@ export function createBeanstalk(THREE, scene, kit, x, z) {
   const stem = matte(0x59883c), vine = matte(0x94b655), rib = matte(0xc3d278);
   const soil = mesh(round, matte(0x906343), 0, .008, 0, .87, .12, .66, object);
   soil.name = 'Bean patch';
-  const point = (y, offset = 0) => new THREE.Vector3(
-    .48 * Math.sin(y * .51) + Math.sin(y * 1.8 + offset) * .22,
-    y,
-    .36 * Math.sin(y * .57) + Math.cos(y * 1.8 + offset) * .22,
-  );
+  const point = (y, offset) => beanstalkPoint(THREE, y, offset);
   for (const [offset, thickness, material] of [[0, .32, stem], [Math.PI, .135, vine]]) {
     const path = new THREE.CatmullRomCurve3(Array.from({ length: 42 }, (_, i) => point(STALK_HEIGHT * i / 41, offset)));
     mesh(new THREE.TubeGeometry(path, 72, thickness, 8, false), material, 0, 0, 0, 1, 1, 1, stalk);
