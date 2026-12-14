@@ -49,7 +49,8 @@ objects to see them react.
   Drive oscillations from phase clocks that advance by `speed × dt`; never write
   `sin(time × speed)` with a speed that changes during a reaction (it jitters), and
   blend between idle and reaction poses instead of switching. Each story checks
-  this with a scale-and-tempo test (see `tests/little-mermaid-scale-tempo.test.mjs`).
+  this with a scale-and-tempo test (`checkScaleAndTempo` in `tests/helpers/story-checks.mjs`;
+  see `tests/pinocchio-scale-tempo.test.mjs`).
 - Every important object is a tap target with a short, repeatable reaction
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger
@@ -113,7 +114,17 @@ Kids-World
 
 Run `node --test` (Node.js 22). After changing any runtime file, run
 `node scripts/generate-sw.mjs` so the offline service worker (`sw.js`) lists and
-versions the current files; `tests/pwa.test.mjs` fails otherwise. Choose relevant test files while developing; run the
+versions the current files; `tests/pwa.test.mjs` fails otherwise.
+
+Shared story checks live in `tests/helpers/story-checks.mjs` (not run on their own).
+Each story has its own small test files that call them: `<story>-scale-tempo.test.mjs`
+(sizes and smooth reactions) and `<story>-camera.test.mjs` (every opening and story-tap
+cinematic clears the ground, roofs and props, in landscape and portrait). A new scene
+adds its cinematics to its story's camera file; a new story copies these two files.
+In a new scene, export the camera's ground function next to the layout so the test does
+not copy it by hand. `tests/performance-budget.test.mjs` holds every scene to a phone
+budget (visible meshes, triangles, lights); scenes already over it have a ceiling there
+that may only go down. Choose relevant test files while developing; run the
 whole suite for changes to `core/` or the shell. Never claim checks passed that did
 not run.
 
