@@ -1,6 +1,6 @@
 # Jack and the Beanstalk
 
-Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada delapan scene. Scene 1 tersedia di game. Scene 2–8 menjadi rencana produksi dan baru masuk navigasi setelah masing-masing selesai.
+Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada delapan scene. Scene 1 dan 2 tersedia di game. Scene 3–8 menjadi rencana produksi dan baru masuk navigasi setelah masing-masing selesai.
 
 **scene1: Off to Market** - Kamera turun dari atas pondok ke halaman. Ibu menunjukkan ember susu kosong, menyerahkan tali sapi kepada Jack, lalu Jack mengelus sapi dan menuntunnya menuju pasar sambil melambai.
 - Lokasi: halaman pondok, kebun, pagar, dan jalan tanah ke pasar.
@@ -9,7 +9,7 @@ Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada
 
 **scene2: The Magic Beans** - Kamera menyusuri jalan pasar. Seorang pedagang membuka telapak tangan dan memperlihatkan tiga biji berkilau. Jack menyerahkan tali sapi lalu menyimpan biji itu di sakunya.
 - Lokasi: jalan setapak menuju pasar.
-- Klik: Jack, pedagang, sapi, biji ajaib.
+- Klik: Jack, pedagang, sapi, kantong biji ajaib, gerobak.
 - Teks: “A trader offered Jack three magic beans for his cow. Jack put the shining beans in his pocket and hurried home.”
 
 **scene3: The Beanstalk Grows** - Ibu menggeleng dan melempar biji ke kebun. Langit berganti dari senja ke fajar. Tanah retak dan kamera mendongak saat batang kacang tumbuh melewati atap dan menembus awan.

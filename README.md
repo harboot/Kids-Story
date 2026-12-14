@@ -276,5 +276,7 @@ from `python3 scripts/make-icons.py`.
 The fourth story starts with **Off to Market**, an interactive farm diorama.
 Jack's mother shows him the empty milk pail, hands him the cow's lead, and
 waves goodbye as they head for market. Open it with
-`?story=jack-and-the-beanstalk&scene=farm`. The remaining seven scenes are
-outlined in [the story plan](stories/jack-and-the-beanstalk/PLAN.md).
+`?story=jack-and-the-beanstalk&scene=farm`. In **The Magic Beans**, Jack trades
+the cow for three glowing beans on the road to market. Open it with
+`?story=jack-and-the-beanstalk&scene=magic-beans`. Scenes 3–8 are outlined in
+[the story plan](stories/jack-and-the-beanstalk/PLAN.md).

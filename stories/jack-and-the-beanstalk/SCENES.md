@@ -10,3 +10,12 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Klik biasa: Jack dan Ibu melambai atau mengangguk, sapi melenguh atau mengibaskan ekor, ember dimiringkan, pintu pondok membuka lalu menutup, dan daun pohon bergoyang.
 - Klik cerita: setelah pembukaan, tiap klik bergantian pada Jack memainkan adegan lambaian Jack dan Ibu (6,8 detik) atau reaksi biasa. Pada mode reduced motion, lambaian cerita tetap dapat dimainkan dari kamera normal.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=farm`.
+
+## Scene 2 · The Magic Beans
+
+- Lokasi: jalan tanah menuju pasar dengan percabangan menuju rumah, pepohonan, papan penunjuk, dan gerobak beratap kanvas. Kamera dapat diputar 360°.
+- Tokoh: Jack dan sapi yang sama dari Scene 1, serta pedagang bertopi dengan syal merah.
+- Pembukaan (13,25 detik): Jack datang bersama sapi. Kamera mendekat saat pedagang mengulurkan tangan dan tiga biji hijau berkilau muncul di atas telapak tangannya. Biji berpindah ke tangan Jack, dan ia menyerahkan tali sapi. Jack memasukkan biji ke tas selempangnya, lalu berjalan cepat ke arah rumah.
+- Klik biasa: Jack atau pedagang melambai dan mengangguk, sapi melenguh atau mengibaskan ekor, gerobak bergoyang, dan kantong biji di atas tunggul memperlihatkan tiga biji berkilau.
+- Klik cerita: ketuk kantong biji untuk melihat biji dari dekat. Klik selanjutnya memainkan reaksi singkat, lalu bergantian dengan cinematic. Pertukaran sapi dan biji diputar ulang lewat tombol kamera.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=magic-beans`.

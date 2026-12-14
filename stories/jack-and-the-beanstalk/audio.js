@@ -2,6 +2,9 @@ import { bell, noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
 export const SOUNDS = Object.freeze({
+  beans: bell([76, 81, 84], .042, { step: .15, duration: .38 }),
+  pocket: [noise(73, 64, .18, .027), tone(81, 74, .24, .032, .1)],
+  cart: [noise(59, 48, .32, .035), tone(61, 55, .22, .022, .33)],
   pail: [tone(74, 73, .28, .035), tone(81, 77, .2, .02, .1)],
   rope: [noise(70, 62, .24, .024)],
   moo: [tone(47, 44, .63, .047), tone(59, 54, .4, .014, .12)],
