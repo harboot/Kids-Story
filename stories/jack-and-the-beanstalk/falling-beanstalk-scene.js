@@ -88,6 +88,7 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   const bladeEdge = new THREE.Vector3(.25, .566, 0).normalize();
   const cutPoint = new THREE.Vector3(patch.x + .06, .56, patch.z + .49);
   const strikeDirection = new THREE.Vector3(), strikeRotation = new THREE.Quaternion();
+  const axeEuler = new THREE.Euler(), axeTarget = new THREE.Quaternion();
   const leaves = addGroup(THREE, bean.object, 'Falling leaves');
   const greens = [matte(0x789942), matte(0xb4c763), matte(0x548544)];
   const leafBits = Array.from({ length: 18 }, (_, i) => {
@@ -159,15 +160,16 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
       walk: hold(t, [.79, 3.4], .33) + hold(t, [10.29, 11.43], .31),
     });
     axe.visible = t < 10.3;
-    axe.rotation.set(-.39 + .85 * swing, 0, 0);
+    axeTarget.setFromEuler(axeEuler.set(-.39 + .85 * swing, 0, 0));
     Object.assign(jack.travel, { weight: 1, gaze: -.54 * hold(t, [7.62, 10], .68) });
     jack.update(dt);
     mother.update(dt);
     if (axe.visible && swing > 0) {
       mother.palm.worldToLocal(strikeDirection.copy(cutPoint)).sub(grip).normalize();
       strikeRotation.setFromUnitVectors(bladeEdge, strikeDirection);
-      axe.quaternion.slerp(strikeRotation, swing);
+      axeTarget.slerp(strikeRotation, swing);
     }
+    axe.quaternion.rotateTowards(axeTarget, 6.6 * dt);
     shadows();
     const cueClock = replay < 0 ? clock : rechop;
     if (clock.active || replay >= 0) {
@@ -187,6 +189,7 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     rise.reset();
     rechop.reset();
     standing = false;
+    axe.rotation.set(-.39, 0, 0);
     jack.reset();
     mother.reset();
     henTap.reset();
