@@ -72,3 +72,16 @@ test('kitchen gags reveal four distinct reactions and reset with the opening', (
   assert.equal(corner.visible, false);
   assert.equal(root.getObjectByName('Napkin mouse peek').visible, false);
 });
+
+test('the low kitchen view preserves the scale contrast and includes an overhead ceiling', () => {
+  const root = new THREE.Scene();
+  const kitchen = createGiantKitchenScene({ THREE, scene: root, reducedMotion: () => true });
+  const jack = kitchen.tapTargets.find(target => target.id === 'jack').object;
+  const giant = kitchen.tapTargets.find(target => target.id === 'giant').object;
+  assert.ok(kitchen.position[1] < jack.position.y + 2);
+  assert.ok(kitchen.position[1] < kitchen.target[1]);
+  assert.ok(giant.scale.y >= jack.scale.y * 2.5);
+  assert.ok(giant.getObjectByName('Giant’s thick beard'));
+  assert.ok(root.getObjectByName('Kitchen plank ceiling'));
+  assert.equal(root.getObjectsByProperty('name', 'Exposed ceiling beam').length, 5);
+});

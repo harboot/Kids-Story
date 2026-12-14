@@ -18,7 +18,7 @@ const L = KITCHEN_LAYOUT;
 const jackHome = { x: -3.57, z: 1.82, yaw: 2.84 };
 const giantHome = { ...L.chair, yaw: 0 };
 const giantPath = createPathMover([[3.32, 0, -4.31], [1.86, 0, -4.15], [L.chair.x, 0, L.chair.z]]);
-export const KITCHEN_POSE = { position: [.34, 6.6, 13.4], target: [0, 2.15, -.93], turnLimit: .67 };
+export const KITCHEN_POSE = { position: [-3.47, 1.78, 7.96], target: [-1.05, 2.58, -.91], turnLimit: .53 };
 export const KITCHEN_STEPS = {
   arrive: [.65, 3.09], lower: [3.28, 4.95], seat: [4.43, 5.53],
   lay: [5.5, 6.44], egg: 6.02, harp: 7.04, sleep: [8.49, 11.1], settle: 13.45,
@@ -27,28 +27,28 @@ const S = KITCHEN_STEPS;
 export const KITCHEN_INTRO = {
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-2.61, 1.11, 1.78], angle: .30, distance: 5.35, height: 1.66 },
-    { t: 2.78, look: [.17, 3.01, -2.02], angle: .23, distance: 8.05, height: 2.11 },
-    { t: 5.99, look: [-1.02, 2.79, -.69], angle: .18, distance: 6.17, height: 1.6 },
-    { t: 7.6, look: [.71, 2.94, -.86], angle: .22, distance: 6.51, height: 1.74 },
-    { t: 10.73, look: [.53, 3.02, -2.35], angle: .36, distance: 8.7, height: 1.91 },
+    { t: 0, look: [-2.79, 1.37, 1.86], angle: .25, distance: 4.55, height: .02 },
+    { t: 2.78, look: [-.64, 3.16, -1.42], angle: .19, distance: 7.36, height: -.86 },
+    { t: 5.99, look: [-1.07, 2.69, -.69], angle: .01, distance: 5.99, height: .58 },
+    { t: 7.6, look: [.39, 2.98, -.66], angle: .18, distance: 6.01, height: .47 },
+    { t: 10.73, look: [-.83, 3.13, -1.56], angle: -.23, distance: 7.69, height: -.69 },
   ],
 };
 export const HARP_LOOK = {
   duration: 6.7, fromPose: true, absolute: true,
   keys: [
-    { t: 2.62, look: [1.37, 3.12, -.67], angle: .22, distance: 5.66, height: 1.35 },
-    { t: 4.42, look: [.91, 3.27, -1.48], angle: .22, distance: 6.62, height: 1.45 },
+    { t: 2.62, look: [1.37, 3.12, -.67], angle: .22, distance: 5.66, height: .22 },
+    { t: 4.42, look: [.91, 3.27, -1.48], angle: .22, distance: 6.62, height: .11 },
   ],
 };
 
 export function kitchenGround(x, z) {
-  if (z < -5.57 && Math.abs(x) < 7.42) return 6.32;
-  if (Math.abs(x) > 6.95 && Math.abs(x) < 7.35 && z < 1.6 && z > -5.9) return 5.1;
+  if (z < -7.05 && Math.abs(x) < 9.69) return 7.8;
+  if (Math.abs(x) > 9.18 && Math.abs(x) < 9.57 && z < 2.7 && z > -7.44) return 7.8;
   if (Math.abs(x) < 3.31 && Math.abs(z - L.table.z) < 1.53) return 2.32;
   if (Math.hypot(x - L.kettle.x, z - L.kettle.z) < 1.42) return 2.08;
   if (Math.hypot(x - L.chair.x, z - L.chair.z) < 1.38) return 3.43;
-  for (const [cx, cz] of [[-4.64, 3.58], [4.76, 2.31], [3.99, 4.35]]) {
+  for (const [cx, cz] of [[-5.88, 4.1], [4.76, 2.31], [5.85, 4.84]]) {
     if (Math.hypot(x - cx, z - cz) < 1.15) return 1.33;
   }
   return 0;
