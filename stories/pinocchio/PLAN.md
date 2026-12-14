@@ -125,7 +125,7 @@ Yang sudah ada dan bisa dipakai ulang:
   - 11 sampai 13: keadaan bermain, Pinocchio kembali di batu (dipotong saat kamera di paus).
 - Klik cerita: Pinocchio = "berenang ke paus" 8 dtk. Menyelam, berenang jauh ke arah Big Blue dengan kamera mengikuti, lalu kembali ke batu. Klik menarik topi tetap ada.
 
-**scene8: Inside the Whale** (13 dtk)
+**scene8: Inside the Whale** (SELESAI, 13 dtk; Pinocchio berjalan masuk, tidak naik perahu; perahu terlempar tanpa mereka berdua; Geppetto berseru dengan bunyi, tanpa kata)
 - Beat: Pinocchio menemukan Geppetto, berpelukan, menggelitik paus, bersin besar meniup mereka pulang.
 - Pembukaan:
   - 0 sampai 3: Pinocchio masuk lewat mulut paus, menyeberangi kolam dengan perahu kecil atau berenang ke arah cahaya lilin.

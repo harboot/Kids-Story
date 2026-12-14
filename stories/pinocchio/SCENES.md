@@ -101,10 +101,10 @@ Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pe
 **scene8: Inside the Whale** (`belly`, `belly-scene.js`, `belly.js`): di dalam perut Big Blue, Pinocchio menemukan Geppetto dengan lilinnya; mereka berpelukan, lalu Pinocchio menggelitik paus dengan bulu camar sampai Big Blue bersin.
 
 - Lokasi: perut paus seperti gua lembut merah muda keunguan, potongan tetap seperti rumah boneka (`createBellyRoom`): lengkungan panjang sepanjang x dengan lipatan lembut, sembilan rusuk melengkung seperti lengkungan katedral, bagian depan dibuang dan hanya digambar sebagai garis (ujung depan rusuk, tepi lengkungan, dan lingkaran ujung). Ujung kiri adalah mulut dengan bibir dan lempeng balin yang terbuka ke laut malam (cahaya biru bulan masuk), ujung kanan dinding lambung berlipat. Lantai berdaging bergelombang dengan tepi depan bergulung. Di dalam ada perahu Geppetto berlentera, meja kecil dengan lilin, roti, dan cangkir kaleng, peti untuk duduk, peti dan tong dari perahu, gulungan tali, selimut kain layar, jaring, kolam air bertepi daging dengan gelembung, dan ikan-ikan kecil. Cahaya hangat lilin menerangi tempat itu. Kamera dekat dan putarannya dibatasi sekitar 46° ke kiri dan kanan (`turnLimit`), jadi selalu melihat dari depan yang terbuka dan tidak pernah menembus dinding.
-- Saat scene dibuka (bersama cinematic): Geppetto bangun dan memeluk Pinocchio (5,6 detik), lalu Pinocchio menggelitik pertama kali (8,3 detik, tidak dihitung untuk bersin).
+- Saat scene dibuka (bersama cinematic, 13 detik, `BELLY_STEPS`): Pinocchio berjalan masuk dari mulut paus menuju cahaya lilin (0,3 sampai 3,6 detik, `WALK_IN`), Geppetto berseru (3,8), bangun dan memeluk serta mengangkatnya (4,4), Pinocchio menggelitik dengan bulu (7,8), lalu paus bersin besar (9): perahu terlempar keluar mulut dan kembali sebelum permainan dimulai (13).
 - Klik:
   - Geppetto, tokoh utama yang duduk di peti: berdiri, memeluk dan mengangkat Pinocchio tinggi, dan kacamatanya berembun.
-  - Pinocchio dengan bulu camar: menggelitik, paus bergumam "mmm" dan perut bergetar. Klik ketiga membuat paus bersin "AH-AH-CHOOO!": perut mengembang, lalu ada semburan air dan busa, perahu terlempar keluar lewat mulut lalu kembali, semua condong ke belakang, dan Chirp berputar. Tidak ada klik hidung (hanya scene 5).
+  - Pinocchio dengan bulu camar: setiap klik kedua (yang pertama setelah pembukaan) adalah klik cerita `SNEEZE_CINEMATIC` 7,6 detik: menggelitik, lalu langsung bersin besar (`BIG_SNEEZE`), kamera mengikuti perahu ke mulut paus lalu kembali. Klik lainnya: menggelitik, paus bergumam "mmm" dan perut bergetar. Klik ketiga membuat paus bersin "AH-AH-CHOOO!": perut mengembang, lalu ada semburan air dan busa, perahu terlempar keluar lewat mulut lalu kembali, semua condong ke belakang, dan Chirp berputar. Tidak ada klik hidung (hanya scene 5).
   - Chirp di peti kecil (mengerik).
   - Lilin (nyala menjadi hati).
   - Perahu (bergoyang, lentera berayun).
@@ -112,7 +112,7 @@ Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pe
   - Ikan kecil (berenang melingkar lebih cepat lalu melompat bergantian).
   - Rusuk (bergetar saat paus bergumam "mmm").
 - Teks: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!"
-- Cinematic: kamera masuk lewat mulut paus yang terbuka, melayang di antara rusuk menuju cahaya lilin, close-up pelukan Geppetto dan Pinocchio, lalu bulu menggelitik dan semuanya bergetar.
+- Cinematic: kamera masuk lewat mulut paus mengikuti Pinocchio, di antara rusuk menuju cahaya lilin, Geppetto di dekat lilinnya, close-up pelukan, bulu menggelitik, lalu bersin besar dan perahu terlempar ke arah mulut.
 
 **scene9: A Real Boy** (`home`, `home-scene.js`): pagi hari di bengkel, Pinocchio membelikan Geppetto mantel baru dengan koin emas, Stella datang, dan saat Pinocchio diklik ia menjadi anak manusia sungguhan; para sahabat di luar bersorak.
 
