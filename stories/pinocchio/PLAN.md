@@ -81,7 +81,7 @@ Yang sudah ada dan bisa dipakai ulang:
 - Kamera: dari kios ke wajah Geppetto, close-up serah buku, mengikuti Pinocchio dari samping di alun-alun, lalu lebar ke batu pijakan dengan Geppetto di belakang.
 - Klik cerita: Pinocchio = "berangkat sekolah" 7 dtk. Ia turun dari batu, melompat-lompat mengitari air mancur sambil melambai, kembali ke batu, kamera di sampingnya.
 
-**scene4: Bruno's Puppet Show** (13 dtk)
+**scene4: Bruno's Puppet Show** (SELESAI, 13 dtk; Pinocchio melompat naik dari depan panggung, bukan lewat tangga; koin masuk kantong di tangannya)
 - Beat: Pinocchio melihat pertunjukan, ikut menari, Bruno bersin dan menangis haru, lalu memberi lima koin emas.
 - Pembukaan:
   - 0 sampai 2,5: tirai tertutup. Pinocchio datang dari jalan sekolah membawa buku, berhenti dan menatap panggung.

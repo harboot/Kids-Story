@@ -262,8 +262,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   // to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) a calm walk;
   // `skip` (0..1) a happy skipping hop; `carry` (0..1) both hands out in front
   // (a prop the scene hangs on `hand`); `wave` (0..1) waves the left hand high.
-  // `ground` (0..1) brings him down off his stone step (the step stays where it is).
-  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0 };
+  // `ground` (0..1) brings him down off his stone step (the step stays where it is);
+  // `hush` (0..1) stops the never-ending stage dance (scene 4) while the story moves him.
+  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0 };
   let walkClock = 0, travelled = false;
   let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }, want = { ...w }, sorryClock = -1, slumped = false, slump = 0, skipClock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
@@ -324,7 +325,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (alive ? .2 : .08)); turn(`${side}Elbow`, alive ? -.3 : -.1); }
       // Jump and dance: knees up in turn, arms swinging, joints clacking.
       danceClock += dt * 5;
-      const dance = Math.max(w.dance, show && alive ? .45 : 0); // on stage (scene 4) he never stops dancing
+      const dance = Math.max(w.dance, show && alive ? .45 * (1 - travel.hush) : 0); // on stage (scene 4) he never stops dancing
       const step = Math.sin(danceClock) * dance * calm;
       const kick = show ? Math.max(0, Math.sin(danceClock * .5)) * w.dance * calm : 0; // a cancan kick on a tap
       character.root.position.y = stand * (1 - travel.ground) + w.jump * .35 * calm + Math.abs(step) * .08; // (travel.ground: down off his step)
@@ -408,7 +409,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     },
     reset() {
       reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0 });
+      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0 });
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
       if (stoneStep) { stoneStep.position.set(0, 0, 0); stoneStep.rotation.y = 0; }
     },
@@ -855,6 +856,11 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
   const hit = createHitBox(THREE, root, { radius: H * .38, y: H * .55, name: 'Bruno hit area' });
   const at = new THREE.Vector3();
   let clock = x + z, w = { inhale: 0, sneeze: 0, cry: 0 }, want = { ...w }, sneezed = false;
+  // Story travel (the cinematic openings), as for Pinocchio and Geppetto: `weight`
+  // blends him to the spot the scene sets (x, z, yaw); `walk` (0..1) a heavy, calm
+  // bear walk; `offer` (0..1) both paws held out in front (giving the coins).
+  const travel = { weight: 0, x, z, yaw, walk: 0, offer: 0 };
+  let walkClock = 0, travelled = false;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
       want = { inhale: 0, sneeze: 0, cry: 0 };
@@ -863,7 +869,9 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
     },
     rest() { want = { inhale: 0, sneeze: 0, cry: 0 }; } });
   return {
-    id: 'bruno', root, object: root, hit, character, head,
+    id: 'bruno', root, object: root, hit, character, head, travel,
+    /** True while a tap reaction plays (story cues wait for it). */
+    get busy() { return reaction.active; },
     onTap() { const v = reaction.trigger(); sound(v ? 'sob' : 'sneeze'); if (!v) sneezed = false; },
     update(dt) {
       reaction.update(dt);
@@ -881,8 +889,30 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
       for (const tear of tears) { tear.visible = w.cry > .2; tear.position.y = (.05 - ((clock * .6) % 1) * .45) * r; }
       turn('leftShoulder', -1.9 * w.cry, 0, -.2 * w.cry); turn('leftElbow', -1.7 * w.cry);
       turn('chest', Math.abs(Math.sin(clock * 5)) * .06 * w.cry * calm);
+      // Story travel: a calm walk, paws out to give something.
+      const tw = travel.weight;
+      if (tw > 0 || travelled) {
+        root.position.x = x + (travel.x - x) * tw; root.position.z = z + (travel.z - z) * tw;
+        root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
+        travelled = tw > 0;
+      }
+      const strolling = travel.walk * tw;
+      if (strolling > .001) {
+        walkClock += dt * 5;
+        const swing = Math.sin(walkClock) * strolling * calm;
+        turn('leftHip', -.35 * swing); turn('rightHip', .35 * swing);
+        turn('leftKnee', .3 * Math.max(0, swing)); turn('rightKnee', .3 * Math.max(0, -swing));
+        turn('leftShoulder', .25 * swing * (1 - travel.offer)); turn('rightShoulder', -.25 * swing * (1 - travel.offer));
+        turn('spine', 0, 0, Math.sin(walkClock) * .04 * strolling); // a bear's sway
+      }
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.1 * travel.offer, 0, -sign * .2 * travel.offer); turn(`${side}Elbow`, -.6 * travel.offer); }
+      turn('spine', .15 * travel.offer); turn('head', .2 * travel.offer);
     },
-    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() {
+      reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0;
+      Object.assign(travel, { weight: 0, walk: 0, offer: 0 });
+      if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
+    },
   };
 }
 

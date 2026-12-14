@@ -2,6 +2,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { addGroup } from '../../core/geometry.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
@@ -46,24 +48,48 @@ export const SHOW_LAYOUT = Object.freeze({
 const L = SHOW_LAYOUT;
 const TOP = FLOOR + STAGE.height;
 
+// The opening's path: Pinocchio walks in through the audience to the front of the
+// stage, hops up, lays his school book by Chirp and goes to the middle to dance.
+export const ARRIVE = Object.freeze([[-1.6, 0, 6.2], [-1.4, 0, 1.2], [-.3, 0, -.8]]);
+const HOP_TO = [-.6, -2], BOOK_SPOT = [-.75, -2.1];
+// Where Bruno gives Pinocchio the coins.
+export const GIVE_SPOT = Object.freeze({ x: 1.2, z: -2.45 });
+// The opening, in step with the cinematic: Pinocchio walks in (0 to 2.4 s), the
+// curtains open (2.4), he hops on stage (2.8 to 3.5), lays his book down (3.9) and
+// dances with the puppets (4.8); Bruno sneezes (6.6) and cries with joy (9.3), then
+// gives him the five gold coins (walks over 10.2, coins 11.4) and goes back.
+export const SHOW_STEPS = Object.freeze({ walk: [0, 2.4], curtain: 2.4, hop: [2.8, 3.5], book: 3.9, toSpot: [4, 4.6], dance: 4.8, sneeze: 6.6, sob: 9.3, gift: 10.2, settle: 14 });
+const STEPS = SHOW_STEPS;
+// Bruno's gift, timed from its start (the opening's, or a story tap's): he walks to
+// Pinocchio, holds out his paws, the coins jump and Pinocchio takes them, and back.
+export const GIFT = Object.freeze({ walk: [0, 1], offer: [1, 2.4], coins: 1.2, take: [1.5, 2.7], back: [2.6, 3.6], end: 3.8 });
+// The story tap on Bruno (every other tap): he sneezes or sobs, then gives the coins again.
+const GIFT_TAP_DELAY = 2.6;
+
 /**
- * The 10-second cinematic follows the story text: from the fountain the camera
- * slides across to Bruno's theatre, the curtains open, Pinocchio dances among the
- * puppets, a close-up of Bruno's twitching nose and his big sneeze, then the gold
- * coins glinting at Pinocchio's feet.
+ * The 13-second cinematic follows the story text: behind Pinocchio walking in through
+ * the audience, the curtains opening, Pinocchio dancing among the puppets, Bruno's
+ * big sneeze and happy tears, and close on the gold coins as Bruno gives them.
  */
 export const SHOW_INTRO = Object.freeze({
-  duration: 10,
+  duration: 13,
   keys: Object.freeze([
-    { t: 0, look: [L.fountain.x, 1.6, L.fountain.z], angle: .6, distance: 5, height: 2 },
-    { t: 2.2, look: [STAGE.x, 2.4, STAGE.z + .8], angle: .3, distance: 8, height: 1.5 },
-    { t: 4, look: [L.pinocchio.x, 2, L.pinocchio.z], angle: -.15, distance: 3.8, height: .5 },
-    { t: 6, look: [L.bruno.x, 2.8, L.bruno.z], angle: -.35, distance: 3.6, height: .3 },
-    { t: 8.4, look: [L.coins.x, 1.6, L.coins.z], angle: .1, distance: 3.2, height: .9 },
+    { t: 0, look: [-1.4, 1.2, 3.6], angle: -.5, distance: 4.4, height: 1 },
+    { t: 2.6, look: [STAGE.x, 2.6, STAGE.z + .6], angle: .15, distance: 5.6, height: .4 },
+    { t: 4.8, look: [L.pinocchio.x, 1.9, L.pinocchio.z], angle: -.15, distance: 3.8, height: .5 },
+    { t: 7, look: [L.bruno.x, 2.8, L.bruno.z], angle: -.35, distance: 3.6, height: .3 },
+    { t: 9.4, look: [1.7, 2.2, -2.4], angle: .3, distance: 3.8, height: .6 },
+    { t: 11.4, look: [.7, 1.7, -2.2], angle: .1, distance: 3, height: .6 },
   ]),
 });
-// The opening on the stage, in step with the cinematic.
-const STEPS = Object.freeze({ curtain: 2.4, dance: 3.4, sneeze: 6, coins: 8.6 });
+export const GIFT_CINEMATIC = Object.freeze({
+  duration: 7.6, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.6, look: [L.bruno.x, 2.8, L.bruno.z], angle: -.35, distance: 3.6, height: .3 },
+    { t: 3.8, look: [.9, 1.9, -2.3], angle: .25, distance: 3.4, height: .5 },
+    { t: 5.6, look: [.4, 1.6, -2.3], angle: -.2, distance: 3.4, height: .5 },
+  ]),
+});
 
 // Scene 4: on the way to school Pinocchio joins Bruno's puppet show, dances with the
 // puppets, and Bruno (sneezing and crying with joy) gives him five gold coins.
@@ -122,23 +148,110 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
   const goose = createGoosePostman(ctx, L.goose);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  // The opening: curtains closed, then they open, the dance starts, Bruno sneezes and the coins glint.
+  // A pouch for the coins in Pinocchio's hand (once Bruno has given them), and the
+  // school book he carries in and lays down by Chirp.
+  const pouch = addGroup(THREE, pinocchio.hand, 'Coin pouch', 0, -.1, .06);
+  kit.mesh(kit.facet, kit.matte(0x9a6a3a), 0, 0, 0, .14, .16, .14, pouch);
+  kit.mesh(kit.facet, kit.matte(0xf2c23a), 0, .09, 0, .06, .02, .06, pouch);
+  pouch.visible = false;
+  const book = addGroup(THREE, pinocchio.hand, 'Carried school book', -.02, -.1, .1);
+  kit.mesh(kit.box, kit.matte(0xd0403a), 0, 0, 0, .2, .26, .05, book);
+  kit.mesh(kit.box, kit.matte(0xf6efdc), .012, 0, 0, .18, .24, .045, book);
+  const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+  const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+  const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
+  const P = L.pinocchio, B = L.bruno;
+  const arrive = createPathMover(ARRIVE), toSpot = createPathMover([[HOP_TO[0], 0, HOP_TO[1]], [BOOK_SPOT[0] + .3, 0, BOOK_SPOT[1] - .1], [P.x, 0, P.z]]);
+  const toGive = createPathMover([[B.x, 0, B.z], [GIVE_SPOT.x, 0, GIVE_SPOT.z]]), fromGive = createPathMover([[GIVE_SPOT.x, 0, GIVE_SPOT.z], [B.x, 0, B.z]]);
+  const GIVE_YAW = Math.atan2(P.x - GIVE_SPOT.x, P.z - GIVE_SPOT.z), TO_BRUNO = Math.atan2(GIVE_SPOT.x - P.x, GIVE_SPOT.z - P.z);
+  let bHeading = B.yaw, pHeading = P.yaw, giftClock = -1, giftNext = true;
+  // Bruno's gift `g` seconds in (or < 0: none): where he is, his pose, Pinocchio's turn.
+  const gift = (g, dt) => {
+    let place = { position: [B.x, 0, B.z], yaw: B.yaw };
+    if (g >= GIFT.walk[0] && g < GIFT.walk[1]) place = toGive.progress(smooth(span(g, GIFT.walk)));
+    else if (g >= GIFT.walk[1] && g < GIFT.back[0]) place = { position: [GIVE_SPOT.x, 0, GIVE_SPOT.z], yaw: GIVE_YAW };
+    else if (g >= GIFT.back[0] && g < GIFT.back[1]) place = fromGive.progress(smooth(span(g, GIFT.back)));
+    bHeading = turnToward(bHeading, place.yaw, dt);
+    Object.assign(bruno.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: bHeading, walk: hold(g, GIFT.walk, .35) + hold(g, GIFT.back, .35), offer: hold(g, GIFT.offer, .5) });
+    return { take: hold(g, GIFT.take, .5), turn: g >= GIFT.walk[0] && g < GIFT.back[0] + .4 };
+  };
+  const giftCues = (before, g) => {
+    if (before < GIFT.coins && g >= GIFT.coins) coins.onTap();
+    if (before < GIFT.take[0] + .3 && g >= GIFT.take[0] + .3) { pouch.visible = true; sound('cling'); sparkles.emit(pouch.getWorldPosition(at), { amount: 18, spread: .3, speed: .6, size: .08, life: 1.4, tint: 0xffe08a }); }
+  };
+
+  // The opening: Pinocchio arrives, the curtains open, the dance, Bruno's sneeze, tears and gift.
   let story = 0, done = {};
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < STEPS.coins) story = STEPS.coins;
+      if (reducedMotion() && story < STEPS.settle) story = STEPS.settle;
+      const before = story;
       story += dt;
-      stage.setOpen(story >= STEPS.curtain ? 1 : 0);
-      const cue = (key, fn) => { if (story >= STEPS[key] && !done[key]) { done[key] = true; fn(); } };
-      cue('curtain', () => { sound('tada'); sparkles.emit(at.set(STAGE.x, TOP - .3, front + .2), { amount: 18, spread: 1.2, speed: .8, size: .1, life: 1.6, tint: 0xffe08a }); });
-      cue('dance', () => pinocchioTarget.onTap());
-      cue('sneeze', () => bruno.onTap());
-      cue('coins', () => coins.onTap());
+      const t = story;
+      stage.setOpen(t >= STEPS.curtain ? 1 : 0);
+      const cue = (key, fn) => { if (t >= STEPS[key] && !done[key]) { done[key] = true; fn(); } };
+      cue('curtain', () => { sound('tada'); sparkles.emit(at.set(STAGE.x, TOP - .3, front + .2), { amount: 18, spread: 1.2, speed: .8, size: .1, life: 1.6, tint: 0xffe08a }); for (const puppet of puppets) puppet.onTap(); });
+      if (before < STEPS.hop[0] && t >= STEPS.hop[0]) sound('hop');
+      cue('book', () => { book.visible = false; sound('pages'); });
+      cue('dance', () => { if (!pinocchio.busy) pinocchioTarget.onTap(); });
+      cue('sneeze', () => { if (!bruno.busy) bruno.onTap(); });
+      cue('sob', () => { if (!bruno.busy) bruno.onTap(); });
+      if (!done.settle) {
+        // Pinocchio: walks in, hops up, lays his book down, to the middle; turns to Bruno for the coins.
+        let place = { position: [P.x, 0, P.z], yaw: P.yaw }, y = FLOOR;
+        if (t < STEPS.walk[1]) { place = arrive.progress(smooth(span(t, STEPS.walk))); y = 0; }
+        else if (t < STEPS.hop[0]) { place = { position: ARRIVE[2], yaw: Math.PI }; y = 0; }
+        else if (t < STEPS.hop[1]) { const u = smooth(span(t, STEPS.hop)); place = { position: [ARRIVE[2][0] + (HOP_TO[0] - ARRIVE[2][0]) * u, 0, ARRIVE[2][2] + (HOP_TO[1] - ARRIVE[2][2]) * u], yaw: Math.PI }; y = FLOOR * u + Math.sin(Math.PI * u) * .45; }
+        else if (t < STEPS.toSpot[0]) place = { position: [HOP_TO[0], 0, HOP_TO[1]], yaw: Math.atan2(BOOK_SPOT[0] - HOP_TO[0], BOOK_SPOT[1] - HOP_TO[1]) };
+        else if (t < STEPS.toSpot[1]) place = toSpot.progress(smooth(span(t, STEPS.toSpot)));
+        const g = t - STEPS.gift, given = gift(g, dt);
+        if (t >= STEPS.dance) place = { position: [P.x, 0, P.z], yaw: given.turn ? TO_BRUNO : P.yaw };
+        pHeading = turnToward(pHeading, place.yaw, dt);
+        pinocchio.root.position.y = y;
+        Object.assign(pinocchio.travel, {
+          weight: 1, x: place.position[0], z: place.position[2], yaw: pHeading,
+          walk: hold(t, STEPS.walk, .4) + hold(t, STEPS.toSpot, .2), carry: Math.max(hold(t, [-1, STEPS.book], .4), given.take),
+          hush: Math.max(1 - smooth((t - STEPS.toSpot[1] + .2) / .6), given.take),
+        });
+        giftCues(before - STEPS.gift, g);
+        // Play starts once everyone is back in place: the taps start from their first reaction again.
+        if (t >= STEPS.settle && bHeading === B.yaw && pHeading === P.yaw && !bruno.busy && !pinocchio.busy) {
+          done.settle = true; bruno.reset(); pinocchio.reset();
+        }
+      }
       // Music notes rise over the stage while the dance is on.
       noteWait -= dt;
       if (noteWait > 0 && Math.floor(noteWait * 3) !== Math.floor((noteWait + dt) * 3)) notes.emit(pinocchio.head.localToWorld(at.set(0, .3, 0)));
     },
-    reset() { story = 0; done = {}; noteWait = 0; },
+    reset() { story = 0; done = {}; noteWait = 0; bHeading = B.yaw; pHeading = P.yaw; giftClock = -1; giftNext = true; pouch.visible = false; book.visible = true; pinocchio.root.position.y = 0; },
+  };
+  // Every other tap on Bruno after the opening: a sneeze or happy tears, then the gift again.
+  const giving = {
+    update(dt) {
+      if (giftClock < 0) return;
+      const before = giftClock;
+      giftClock += dt;
+      const g = giftClock - GIFT_TAP_DELAY, given = gift(g, dt);
+      giftCues(before - GIFT_TAP_DELAY, g);
+      pHeading = turnToward(pHeading, given.turn ? TO_BRUNO : P.yaw, dt);
+      Object.assign(pinocchio.travel, { weight: 1, x: P.x, z: P.z, yaw: pHeading, carry: given.take, hush: given.take });
+      if (g > GIFT.end && bHeading === B.yaw && pHeading === P.yaw) {
+        giftClock = -1;
+        Object.assign(bruno.travel, { weight: 0, walk: 0, offer: 0 });
+        Object.assign(pinocchio.travel, { weight: 0, carry: 0, hush: 0 });
+      }
+    },
+    reset() {},
+  };
+  const ready = () => done.settle && giftClock < 0 && !bruno.busy;
+  const brunoTarget = {
+    ...bruno,
+    cinematic: () => (giftNext && ready() ? GIFT_CINEMATIC : null),
+    onTap() {
+      if (giftNext && ready()) { giftClock = 0; giftNext = false; bruno.onTap(); return; }
+      if (giftClock < 0) giftNext = true;
+      bruno.onTap(); // (during the gift too: a sneeze or a sob, never ignored)
+    },
   };
 
   // Real-time shadows under the high sun (updated every frame: things move), in a box
@@ -159,11 +272,11 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
   });
   scene.userData.liveShadows = true;
 
-  const targets = [bruno, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
-  const things = [opening, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
+  const targets = [brunoTarget, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
+  const things = [opening, giving, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update(dt);
