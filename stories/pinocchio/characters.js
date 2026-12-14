@@ -763,6 +763,8 @@ export function createStella({ THREE, scene, sound = () => {}, reducedMotion = (
     rest() { want = { twirl: 0, wave: 0 }; } });
   return {
     id: 'stella', root, object: root, hit, character, wandStar: star,
+    /** True while a tap reaction plays (story cues wait for it). */
+    get busy() { return reaction.active; },
     onTap() { reaction.trigger(); sound('fairy'); },
     update(dt) {
       reaction.update(dt);
