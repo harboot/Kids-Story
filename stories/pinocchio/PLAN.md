@@ -34,7 +34,7 @@ Yang sudah ada dan bisa dipakai ulang:
 2. **Klik cerita** (`cinematic()`, `fromPose: true, absolute: true`): satu target per scene memutar ulang beat terpenting dalam bentuk pendek (6 sampai 9 detik) dengan kamera berpindah, lalu kembali. Setiap klik kedua pada target itu (seperti Three Little Pigs), dan tidak dimulai ulang selama berjalan. Klik lain tetap reaksi biasa.
 3. **Akhir pembukaan = keadaan awal bermain.** Tokoh kembali ke tempat bermainnya, lalu variasi reaksi di-`reset()`.
 4. Aturan yang tetap berlaku:
-   - Hidung memanjang hanya di scene 5, dan hanya lewat klik.
+   - Hidung memanjang hanya di scene 5 (di pembukaan dan lewat klik Pinocchio).
    - Pinocchio berubah jadi anak manusia hanya lewat klik di scene 9 (tidak di pembukaan).
    - Gerakan tenang tanpa gemetar (sendi < 0,13 rad per frame), reduced motion langsung ke akhir pembukaan.
    - Tokoh utama tetap yang terbesar per scene (MAIN di `pinocchio-scale-tempo`).
@@ -93,15 +93,16 @@ Yang sudah ada dan bisa dipakai ulang:
 - Kamera: dari air mancur mengikuti Pinocchio ke panggung, tirai terbuka, close-up tarian, Bruno bersin, close-up koin di tangan.
 - Klik cerita: Bruno = "hadiah koin" 7 dtk. Ia bersin, terharu, memberikan koin; kamera dari bahu Bruno ke Pinocchio.
 
-**scene5: Stella's Tree House** (12 dtk)
-- Beat: Pinocchio bermain di hutan sepanjang sore, Stella bertanya apakah ia sudah ke sekolah, ia berbohong (hidung memanjang lewat klik).
-- Pembukaan:
-  - 0 sampai 4: Pinocchio melompat-lompat di batu pijakan sungai, mengejar tupai ke pohon ek, buku tergeletak di rumput.
-  - 4,5 sampai 7: Stella melayang turun dari jendela (yang ada).
-  - 7,5: Pinocchio berjalan ke hadapan Stella, menyembunyikan tangan di belakang punggung.
-  - 9: Stella memiringkan kepala bertanya. Pinocchio melirik ke samping (siap berbohong).
-  - Pembukaan berhenti di sini; hidung memanjang tetap menunggu klik anak (lihat pertanyaan 1).
-- Klik cerita: Pinocchio = `NOSE_CINEMATIC` yang ada (tidak berubah).
+**scene5: Stella's Tree House** (14 dtk)
+- Beat: Pinocchio bermain di hutan sepanjang sore, Stella bertanya apakah ia sudah ke sekolah, ia berbohong, hidung memanjang, ia minta maaf.
+- Pembukaan (keputusan pengguna: pembukaan menceritakan adegannya, termasuk hidung memanjang):
+  - 0 sampai 3,5: Pinocchio melompat-lompat di batu pijakan sungai, mengejar tupai ke pohon ek, buku tergeletak di rumput.
+  - 3,5 sampai 5,5: Stella melayang turun dari jendela (yang ada).
+  - 5,5 sampai 6,5: Pinocchio berjalan ke hadapan Stella, menyembunyikan tangan di belakang punggung. Stella memiringkan kepala bertanya.
+  - 7 sampai 10,5: ia mengangguk "yes", hidung memanjang 4 langkah (daun di langkah 3, burung di langkah 4), kamera mundur seperti `NOSE_CINEMATIC`.
+  - 11: ia menutup wajah "I'm sorry", hidung kembali pendek "pop", burung terbang, Stella berputar dan jalan cahaya menyala.
+  - 13: saat permainan dimulai hidung sudah pendek (keadaan bermain).
+- Klik cerita: Pinocchio = `NOSE_CINEMATIC` yang ada (tidak berubah: klik memanjangkan, klik lagi minta maaf).
 
 **scene6: Playtime Island** (13 dtk)
 - Beat: Wick membawa Pinocchio dengan perahu pesta, mereka bermain, telinga keledai muncul, Pinocchio ingin pulang.
@@ -151,6 +152,6 @@ Tahap 0 dulu (PR sendiri), lalu scene 1 sampai 9 berurutan, bertanya sebelum sce
 
 ### Pertanyaan terbuka
 
-1. Scene 5: apakah pembukaan berhenti tepat sebelum berbohong (hidung memanjang hanya lewat klik, usulan), atau pembukaan juga memperlihatkan hidung memanjang lalu kembali?
-2. Scene 7: setelah berenang di pembukaan Pinocchio kembali ke batu (usulan, supaya klik tetap bekerja), atau tetap di laut dekat paus?
-3. Scene 2 dan 6 sudah punya klik cinematic (tari, bianglala). Tambah klik cerita baru (Stella, Pinocchio pulang) di samping yang lama (usulan), atau ganti?
+1. DIPUTUSKAN (pengguna, 2026-12-14): scene 5, hidung memanjang di pembukaan dan kembali pendek saat permainan dimulai.
+2. DIPUTUSKAN (pengguna, 2026-12-14): scene 7, Pinocchio kembali ke batu setelah berenang.
+3. Masih terbuka: Scene 2 dan 6 sudah punya klik cinematic (tari, bianglala). Tambah klik cerita baru (Stella, Pinocchio pulang) di samping yang lama (usulan), atau ganti?
