@@ -257,6 +257,12 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   noseHit.position.set(0, -r * .05, r * .9);
 
   // Reactions. Weights ease toward their targets so a quick second tap stays smooth.
+  // Story travel (the cinematic openings): `weight` blends him from his own spot (0)
+  // to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) a calm walk;
+  // `skip` (0..1) a happy skipping hop; `carry` (0..1) both hands out in front
+  // (a prop the scene hangs on `hand`); `wave` (0..1) waves the left hand high.
+  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0 };
+  let walkClock = 0, travelled = false;
   let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }, want = { ...w }, sorryClock = -1, slumped = false, slump = 0, skipClock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
@@ -270,7 +276,11 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     },
     rest() { want = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }; } });
   return {
-    id: 'pinocchio', root, object: root, hit, character, head, nose,
+    id: 'pinocchio', root, object: root, hit, character, head, nose, travel,
+    /** His right hand, for a prop he carries. */
+    hand: character.joints.get('rightWrist'),
+    /** True while a tap reaction plays (story cues wait for it). */
+    get busy() { return reaction.active; },
     get alive() { return alive; },
     get human() { return boy; },
     setAlive(on) { alive = on; },
@@ -279,6 +289,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     becomePuppet() { setLook(false); },
     /** Not alive (scene 1): a tap and the puppet flops down in a heap; another tap and he stands up again. */
     get slumped() { return slumped; },
+    /** The story sets the puppet down in a heap or up on his feet (`instant`: no easing). */
+    setSlumped(on, instant = false) { slumped = on; if (instant) slump = on && !alive ? 1 : 0; },
     onTap() { if (!alive) slumped = !slumped; const v = reaction.trigger(); sound(!alive ? (slumped ? 'clatter' : 'creak') : lively ? 'clack' : lie ? (v ? 'giggle' : 'sorry') : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
     /** He hides his face, ashamed ("I'm sorry, I told a lie"), for about 2.4 s. */
     sorry() { sorryClock = 0; },
@@ -350,6 +362,27 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         abc.rotation.y = -.5 * w.read;
         for (const b of blush) { b.visible = w.blush > .05; b.scale.setScalar(Math.max(.01, w.blush)); }
       }
+      // Story travel: walking or skipping along a path the scene sets, carrying, waving.
+      const tw = travel.weight;
+      if (tw > 0 || travelled) {
+        root.position.x = x + (travel.x - x) * tw; root.position.z = z + (travel.z - z) * tw;
+        root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
+        travelled = tw > 0;
+      }
+      const skipping = Math.min(1, travel.skip * tw), strolling = travel.walk * tw * (1 - skipping); // a skip takes over from the walk
+      if (strolling + skipping > .001) { // legs and arms swing from a phase clock; a skip adds a hop
+        walkClock += dt * (6.5 + 1.5 * Math.min(1, skipping));
+        const swing = Math.sin(walkClock) * calm, legs = .45 * strolling + .6 * skipping, arms = (.35 * strolling + .55 * skipping) * (1 - travel.carry);
+        turn('leftHip', -legs * swing); turn('rightHip', legs * swing);
+        turn('leftKnee', (.4 * strolling + .8 * skipping) * Math.max(0, swing)); turn('rightKnee', (.4 * strolling + .8 * skipping) * Math.max(0, -swing));
+        turn('leftShoulder', arms * swing); turn('rightShoulder', -arms * swing);
+        character.root.position.y += Math.abs(Math.sin(walkClock)) * (.03 * strolling + .13 * skipping) * calm;
+      }
+      if (travel.carry > .001) for (const [side, sign] of [['left', 1], ['right', -1]]) { // both hands out in front, holding something
+        turn(`${side}Shoulder`, -1 * travel.carry, 0, -sign * .15 * travel.carry);
+        turn(`${side}Elbow`, -.9 * travel.carry);
+      }
+      if (travel.wave > .001) { turn('leftShoulder', -2.3 * travel.wave, 0, .4 * travel.wave); turn('leftElbow', -.6 * travel.wave - Math.sin(danceClock * 1.2) * .3 * travel.wave); }
       // Collapsed (a puppet with nobody holding him): sitting in a heap, leaning over,
       // head dropped to one side, arms limp.
       if (slump > .001) {
@@ -363,7 +396,11 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         character.root.rotation.z = .18 * slump;
       } else character.root.rotation.z = 0;
     },
-    reset() { reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0; },
+    reset() {
+      reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0;
+      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0 });
+      if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
+    },
   };
 }
 
@@ -434,6 +471,13 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
 
   const hit = createHitBox(THREE, root, { radius: H * .32, y: H * .55, name: 'Geppetto hit area' });
   const at = new THREE.Vector3();
+  // Story travel (the cinematic openings), as for Pinocchio: `weight` blends him from
+  // his own spot to the one the scene sets (x, z, yaw); `walk` (0..1) a calm walk;
+  // `carry` (0..1) both hands out in front; `wish` (0..1) hands clasped at his chest,
+  // looking up to the sky; `wipe` (0..1) wipes a happy tear with his right hand;
+  // `wave` (0..1) a big wave. Any of them puts his carving down.
+  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0 };
+  let walkClock = 0, travelled = false, away = 0;
   let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }, want = { ...w }, cue = null, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
@@ -447,7 +491,11 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
     rest() { want = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }; cue = null; } });
   const play = name => { cue = name; reaction.trigger(); };
   return {
-    id: 'geppetto', root, object: root, hit, character, head,
+    id: 'geppetto', root, object: root, hit, character, head, travel,
+    /** His right hand, for a prop he carries. */
+    hand: character.joints.get('rightWrist'),
+    /** True while a tap reaction plays (story cues wait for it). */
+    get busy() { return reaction.active; },
     onTap() { cue = null; const v = reaction.trigger(); sound(farewell ? (v ? 'brr' : 'goodbye') : night ? (v ? 'happyDance' : 'yawnSmall') : v ? 'scratch' : 'whistle'); },
     /** He scratches his head, puzzled (when the puppet moves by itself). */
     scratch() { play('scratch'); sound('scratch'); },
@@ -461,7 +509,8 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       character.reset();
       clock += dt * 1.3;
       puffClock += dt;
-      const busy = carve && !farewell ? 1 - Math.max(w.scratch, w.saw) : 0; // no carving in the square
+      away = ease(away, travel.weight > 0 ? 1 : 0, dt, 6, 2.5); // the story takes him from his bench
+      const busy = carve && !farewell ? (1 - Math.max(w.scratch, w.saw)) * (1 - away) : 0; // no carving in the square
       // Idle: a slight stoop; carving, small chisel strokes with the right hand.
       turn('spine', .12 + Math.sin(clock) * .02 * calm);
       turn('head', .1 + Math.sin(clock * .5) * .05 * calm, Math.sin(clock * .3) * .12 * calm);
@@ -470,7 +519,7 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('rightShoulder', (-1.05 + stroke * .1) * busy, 0, .15 * busy); turn('rightElbow', (-1.1 - stroke * .15) * busy);
       turn('leftShoulder', -1 * busy, 0, -.2 * busy); turn('leftElbow', -1.3 * busy);
       // Now and then (and after a whistle) he puffs the shavings away.
-      const puff = carve ? Math.max(hold((puffClock % 9) / 9, .86, .95, .03), w.blow) : w.blow;
+      const puff = carve && away < .01 ? Math.max(hold((puffClock % 9) / 9, .86, .95, .03), w.blow) : w.blow;
       turn('spine', .1 * puff); turn('head', .15 * puff);
       // Whistling: lips pursed (head up a little), notes float out.
       turn('head', -.1 * w.whistle, 0, Math.sin(clock * 2) * .06 * w.whistle);
@@ -511,8 +560,35 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.1 * w.shiver, 0, -sign * .5 * w.shiver); turn(`${side}Elbow`, -1.9 * w.shiver); }
       turn('chest', 0, Math.sin(clock * 9) * .05 * w.shiver * calm, 0);
       turn('head', .1 * w.shiver, 0, Math.sin(clock * 4) * .08 * w.shiver);
+      // Story travel: walking along a path the scene sets, carrying, wishing, wiping a tear, waving.
+      const tw = travel.weight;
+      if (tw > 0 || travelled) {
+        root.position.x = x + (travel.x - x) * tw; root.position.z = z + (travel.z - z) * tw;
+        root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
+        travelled = tw > 0;
+      }
+      const strolling = travel.walk * tw;
+      if (strolling > .001) {
+        walkClock += dt * 5.5;
+        const swing = Math.sin(walkClock) * strolling * calm, arms = swing * (1 - Math.max(travel.carry, travel.wish));
+        turn('leftHip', -.38 * swing); turn('rightHip', .38 * swing);
+        turn('leftKnee', .35 * Math.max(0, swing)); turn('rightKnee', .35 * Math.max(0, -swing));
+        turn('leftShoulder', .28 * arms); turn('rightShoulder', -.28 * arms);
+        character.root.position.y += Math.abs(Math.sin(walkClock)) * .02 * strolling;
+      }
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -1 * travel.carry, 0, -sign * .12 * travel.carry); turn(`${side}Elbow`, -.85 * travel.carry);
+        turn(`${side}Shoulder`, -.75 * travel.wish, 0, -sign * .45 * travel.wish); turn(`${side}Elbow`, -1.95 * travel.wish); // hands clasped at the chest
+      }
+      turn('spine', -.12 * travel.wish); turn('head', -.45 * travel.wish + .15 * travel.wipe);
+      turn('rightShoulder', -1.85 * travel.wipe, 0, -.25 * travel.wipe); turn('rightElbow', -2.1 * travel.wipe + Math.sin(clock * 3) * .08 * travel.wipe);
+      turn('rightShoulder', -2.4 * travel.wave, 0, -.5 * travel.wave); turn('rightElbow', -.5 * travel.wave + Math.sin(clock * 5) * .35 * travel.wave);
     },
-    reset() { reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() {
+      reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0;
+      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0 }); away = 0;
+      if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
+    },
   };
 }
 
