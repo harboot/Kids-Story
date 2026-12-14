@@ -31,7 +31,7 @@ import { SQUARE_INTRO, SQUARE_LAYOUT, SKIP_CINEMATIC } from '../stories/pinocchi
 import { SHOW_INTRO, SHOW_LAYOUT, GIFT_CINEMATIC } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
 import { HOME_CINEMATIC, PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
-import { SHORE_INTRO, SHORE_LAYOUT } from '../stories/pinocchio/shore-scene.js';
+import { SHORE_INTRO, SHORE_LAYOUT, SWIM_CINEMATIC } from '../stories/pinocchio/shore-scene.js';
 import { BELLY_INTRO } from '../stories/pinocchio/belly-scene.js';
 import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
 
@@ -133,8 +133,9 @@ test('every cinematic keeps the camera above the floor or water, inside the scen
   const goHome = { ...playtime, plan: HOME_CINEMATIC }; // scene 6's story tap on Pinocchio // the carousel, bouncy castle, maypole, see-saw, lollipops, party boat, stalls and the light-string poles
   const S = SHORE_LAYOUT;
   const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
+  const swimMoment = { ...shore, plan: SWIM_CINEMATIC }; // scene 7's story tap on Pinocchio
   const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
-  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, belly, home]) for (const scale of [1, 1.45]) {
+  for (const { plan, ground, reach } of [...floorScenes, surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment, farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, strong, stand, chimney, climb, dinner, share, workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, home]) for (const scale of [1, 1.45]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     const intro = createStoryIntro(plan);
