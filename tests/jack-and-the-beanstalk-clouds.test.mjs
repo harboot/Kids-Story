@@ -49,3 +49,25 @@ test('reduced motion starts on the bridge and the giant knocker still moves on t
   assert.ok(Math.abs(scene.getObjectByName('Giant door knocker').rotation.x) > .1);
   assert.deepEqual(cues, [SOUNDS.skyKnock]);
 });
+
+test('castle curiosities activate independently and reset on replay', () => {
+  const root = new THREE.Scene(), cues = [];
+  const chapter = createAboveCloudsScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
+  const yard = root.getObjectByName('Castle curiosities');
+  assert.equal(yard.visible, false);
+  advance(chapter, 13.1);
+  assert.equal(yard.visible, true);
+  const targets = new Map(chapter.tapTargets.map(target => [target.id, target]));
+  cues.length = 0;
+  for (const id of ['chick-armour', 'hiccup-teapot', 'confused-sign', 'sleepy-bells']) targets.get(id).onTap();
+  advance(chapter, .77);
+  assert.ok(root.getObjectByName('Armour chick').visible);
+  assert.ok(root.getObjectByName('Tea bubble').visible);
+  assert.ok(root.getObjectByName('Confused arrow').rotation.y > .3);
+  assert.ok(Math.abs(root.getObjectByName('Sleepy chime').rotation.z) > .05);
+  assert.deepEqual(cues, [SOUNDS.armorChirp, SOUNDS.teaHiccup, SOUNDS.signSpin, SOUNDS.sleepyBells]);
+  chapter.reset();
+  assert.equal(yard.visible, false);
+  assert.equal(root.getObjectByName('Armour chick').visible, false);
+  assert.equal(root.getObjectByName('Confused arrow').rotation.y, 0);
+});
