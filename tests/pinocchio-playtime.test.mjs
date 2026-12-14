@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { FERRIS_CINEMATIC, LEAP, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
+import { FERRIS_CINEMATIC, HOME, HOME_CINEMATIC, LEAP, PLAYTIME_LAYOUT, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
 
 // Scene 6, Playtime Island: the donkey ears pop out during the opening; then a tap
 // on Pinocchio bounces him on the trampoline or makes him "hee-haw".
@@ -39,17 +39,54 @@ test('playtime: donkey ears pop out on Pinocchio and Wick during the opening and
   loader.unload();
 });
 
-test('playtime: tapping Pinocchio alternates a big trampoline bounce and a hee-haw', () => {
+test('playtime: the opening brings Pinocchio and Wick by boat, over the dock, to the trampoline', () => {
   const { loader, scene, played } = build();
-  run(scene, 10);
+  const find = name => { let found; scene.scene.traverse(n => { if (n.name === name) found = n; }); return found; };
+  const body = find('Pinocchio'), boat = find('Party boat'), wick = scene.tapTargets.find(t => t.id === 'wick').object;
+  const where = node => node.getWorldPosition(new THREE.Vector3());
+  run(scene, 2);
+  assert.ok(where(body).distanceTo(where(boat)) < 2.6, 'Pinocchio is on the boat');
+  assert.ok(where(wick).distanceTo(where(boat)) < 2.6, 'Wick is on the boat');
+  run(scene, PLAYTIME_STEPS.dock[1] - 2.1);
+  assert.ok(Math.hypot(where(body).x, where(body).z) > 15, 'on the dock, far from the plaza');
+  assert.ok(played.includes(SOUNDS.boing), 'a hop off the boat');
+  run(scene, PLAYTIME_STEPS.settle + .1 - PLAYTIME_STEPS.dock[1] + .1);
+  const P = PLAYTIME_LAYOUT.pinocchio, W = PLAYTIME_LAYOUT.wick;
+  assert.ok(Math.hypot(where(body).x - P.x, where(body).z - P.z) < .05, 'Pinocchio on his trampoline');
+  assert.ok(Math.hypot(where(wick).x - W.x, where(wick).z - W.z) < .05, 'Wick at his spot');
+  assert.ok(played.includes(SOUNDS.heehaw), 'hee-haw in the opening');
+  loader.unload();
+});
+
+test('playtime: every other Pinocchio tap is "time to go home"; the others bounce or hee-haw', () => {
+  const { loader, scene, played } = build();
+  run(scene, PLAYTIME_STEPS.settle + 1);
   const pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
   const body = (() => { let found; scene.scene.traverse(n => { if (n.name === 'Pinocchio') found = n; }); return found; })();
+  const jumper = pinocchio.object, still = jumper.rotation.y;
+  assert.equal(pinocchio.cinematic(), HOME_CINEMATIC);
+  played.length = 0;
+  pinocchio.onTap({});
+  assert.equal(pinocchio.cinematic(), null, 'not again while it plays');
+  let turned = 0;
+  for (let i = 0; i < Math.round(HOME.end * 60); i++) { scene.update(1 / 60); turned = Math.max(turned, Math.abs(jumper.rotation.y - still)); }
+  assert.ok(played.includes(SOUNDS.heehaw), 'hee-haw!');
+  assert.ok(turned > .8, `he turns toward the village (${turned.toFixed(2)})`);
+  run(scene, .5);
+  assert.ok(Math.abs(jumper.rotation.y - still) < 1e-6, 'and back');
+  assert.ok(HOME_CINEMATIC.keys.every(key => key.t > 0 && key.t <= HOME_CINEMATIC.duration - 1.4));
+  assert.equal(pinocchio.cinematic(), null, 'the next tap is a plain one');
+  played.length = 0;
   pinocchio.onTap({});
   let highest = 0;
   for (let i = 0; i < 90; i++) { scene.update(1 / 60); highest = Math.max(highest, body.position.y); }
   assert.ok(played.includes(SOUNDS.boing), 'boing on the trampoline');
   assert.ok(highest > LEAP.height * .9, `a very high leap (${highest.toFixed(2)})`);
   run(scene, 2);
+  assert.equal(pinocchio.cinematic(), HOME_CINEMATIC, 'then the story tap again');
+  pinocchio.onTap({});
+  run(scene, HOME.end + .5);
+  played.length = 0;
   pinocchio.onTap({});
   assert.ok(played.includes(SOUNDS.heehaw), 'hee-haw!');
   assert.ok(!scene.tapTargets.some(t => t.id === 'pinocchio-nose'), 'no nose tap here');
@@ -58,7 +95,7 @@ test('playtime: tapping Pinocchio alternates a big trampoline bounce and a hee-h
 
 test('playtime: tapping the Ferris wheel turns it faster and flies the camera round it and the bridge', () => {
   const { loader, scene } = build();
-  run(scene, 10);
+  run(scene, PLAYTIME_STEPS.settle + 1);
   const ferris = scene.tapTargets.find(t => t.id === 'ferris');
   assert.equal(ferris.cinematic(), FERRIS_CINEMATIC);
   assert.ok(FERRIS_CINEMATIC.fromPose && FERRIS_CINEMATIC.keys.every(key => key.t > 0 && key.t < FERRIS_CINEMATIC.duration));

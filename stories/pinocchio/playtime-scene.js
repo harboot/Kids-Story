@@ -1,6 +1,7 @@
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox } from '../../core/story-scene.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { addGroup } from '../../core/geometry.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
@@ -50,21 +51,28 @@ export const PLAYTIME_LAYOUT = Object.freeze({
 const L = PLAYTIME_LAYOUT;
 const [boatX, boatZ] = polar(L.boat.a, L.boat.r), [fromX, fromZ] = polar(L.boat.a, L.boat.from);
 
+// Where the dock's plank is (lateral, radial along the dock's direction) in world space.
+const onDock = (lateral, radial) => [lateral * Math.cos(DOCK) + radial * Math.sin(DOCK), -lateral * Math.sin(DOCK) + radial * Math.cos(DOCK)];
+const dockEnd = onDock(-2.2, 19.4);
+
 /**
- * The 10-second cinematic follows the story text: the party boat sails in over the
- * dark sea to the island, a flight over the carousel and the fireworks, down to
- * Pinocchio and Wick, a close-up as the donkey ears pop out, then past Pinocchio out
- * to sea, toward the village lights at home.
+ * The 13-second cinematic follows the story text: the party boat sails in over the
+ * dark sea with Pinocchio and Wick waving on deck, down to the dock as they hop off,
+ * a flight over the carousel, down to the plaza as they run in, a close-up as the
+ * donkey ears pop out, the "hee-haw", then past Pinocchio out to sea, toward the
+ * village lights at home.
  */
 export const PLAYTIME_INTRO = Object.freeze({
-  duration: 10,
+  duration: 13,
   keys: Object.freeze([
     { t: 0, look: [boatX + 5, 1.5, boatZ - 6], angle: -1.2, distance: 9, height: 5.5 },
-    { t: 2.6, look: [boatX, 1.8, boatZ], angle: -.4, distance: 9, height: 4 },
-    { t: 4.6, look: [-3, 4, -4], angle: .6, distance: 7, height: 3.6 },
-    { t: 6.6, look: [.2, 1.8, 2.4], angle: .1, distance: 3, height: 1.1 },
-    { t: 7.8, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.15, distance: 2.2, height: .3 },
-    { t: 9, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 2.4 },
+    { t: 2.6, look: [boatX, 1.6, boatZ], angle: -.4, distance: 8, height: 3.4 },
+    { t: 4.2, look: [dockEnd[0], 1.2, dockEnd[1]], angle: -.2, distance: 7, height: 3 },
+    { t: 5.8, look: [-3, 4, -4], angle: .6, distance: 7, height: 3.6 },
+    { t: 7.4, look: [1.6, 1.6, 1.4], angle: .15, distance: 3.6, height: 1.6 },
+    { t: 9, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.15, distance: 2.2, height: .3 },
+    { t: 10.4, look: [L.pinocchio.x, 2, L.pinocchio.z], angle: .3, distance: 3, height: .6 },
+    { t: 11.6, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 2.4 },
   ]),
 });
 // A camera moment on a tap on the Ferris wheel: out along the bridge, once round the
@@ -83,8 +91,21 @@ export const FERRIS_CINEMATIC = Object.freeze({
 });
 // Pinocchio's big trampoline leap (his first kind of tap): how high and how long.
 export const LEAP = Object.freeze({ height: 2.6, time: 1.5 });
-// The opening, in step with the cinematic: the boat sails in, then the ears pop out.
-export const PLAYTIME_STEPS = Object.freeze({ docked: 3.4, ears: 7.4 });
+// The opening, in step with the cinematic: the boat sails in (they wave on deck), they
+// hop onto the dock and run along it, (cut) run across the plaza, Pinocchio climbs onto
+// his trampoline and leaps, Wick munches, pop! the ears, "hee-haw", a look toward home.
+export const PLAYTIME_STEPS = Object.freeze({ docked: 3.4, wave: [1, 3.2], hop: [3.6, 4.4], dock: [4.4, 5.2], run: [5.2, 7.4], climb: [7.4, 7.9], leap: 8.1, munch: 8.3, ears: 9, heehaw: 10.4, look: [10.9, 12.4], settle: 13 });
+// The story tap on Pinocchio: "time to go home": hee-haw, a long look at the village
+// lights across the sea (the camera from behind him, out over the sea), and back.
+export const HOME = Object.freeze({ heehaw: .3, look: [1.1, 5.2], chirp: 3.6, end: 6.2 });
+export const HOME_CINEMATIC = Object.freeze({
+  duration: 7.4, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.2, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.2, distance: 3, height: 2.2 }, // (high over the light strings)
+    { t: 2.6, look: [-2, 1.8, 2.4], angle: 1.3, distance: 4, height: .8 },
+    { t: 4.8, look: [-14, 2, 1.4], angle: 1.55, distance: 12, height: 2.2 },
+  ]),
+});
 
 // Scene 6: Wick takes Pinocchio by party boat to Playtime Island. They play under the
 // lights until donkey ears pop out; Pinocchio laughs "hee-haw" and wants to go home.
@@ -228,18 +249,39 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const kidTargets = kids.map(({ villager }) => ({ ...villager, update() {}, onTap() { villager.onTap(); chaseTimer = 2.2; } }));
 
   // Tap Pinocchio: a big bounce on the trampoline ("poing!", the ears flap), or a
-  // "hee-haw!" that makes him cover his mouth (once he has donkey ears).
-  let bounce = 0, bounceWant = 0, hop = 0, turnTo = 0, leap = -1;
+  // "hee-haw!" that makes him cover his mouth (once he has donkey ears). Every other
+  // tap after the opening is the story tap: "time to go home" (HOME).
+  let bounce = 0, bounceWant = 0, hop = 0, turnTo = 0, leap = -1, ride = 0, rideY = 0;
   const bouncer = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) { bounceWant = v === 0 ? (t < .8 ? 1 : 0) : 0; },
     rest() { bounceWant = 0; } });
+  const heehaw = () => { ears.wiggle(); pinocchio.sorry(); sound('heehaw'); };
+  let homeClock = -1, homeNext = true, settled = false;
+  const ready = () => settled && homeClock < 0 && !pinocchio.busy && !bouncer.active;
   const pinocchioTarget = {
     ...pinocchio, object: jumper,
+    cinematic: () => (homeNext && ready() ? HOME_CINEMATIC : null),
     onTap() {
+      if (homeNext && ready()) { homeClock = 0; homeNext = false; return; }
+      if (homeClock >= 0) return; // (he is looking toward home)
+      homeNext = true;
       const v = bouncer.trigger();
       if (v === 0) { leap = 0; pinocchio.onTap(); sound('boing'); if (ears.shown) { ears.wiggle(); sound('poing'); } return; }
-      if (ears.shown) { ears.wiggle(); pinocchio.sorry(); sound('heehaw'); } else { pinocchio.onTap(); sound('giggle'); }
+      if (ears.shown) heehaw(); else { pinocchio.onTap(); sound('giggle'); }
     },
+  };
+  const homeLook = {
+    update(dt) {
+      if (homeClock < 0) return;
+      const before = homeClock;
+      homeClock += dt;
+      const passed = t => before < t && homeClock >= t;
+      if (passed(HOME.heehaw)) heehaw();
+      if (passed(HOME.chirp) && !chirp.busy) chirpTarget.onTap();
+      turnTo = smooth((homeClock - HOME.look[0]) / 1.2) * (1 - smooth((homeClock - HOME.look[1] + 1) / 1));
+      if (homeClock >= HOME.end) { homeClock = -1; turnTo = 0; }
+    },
+    reset() { homeClock = -1; homeNext = true; },
   };
   const jumping = {
     update(dt) {
@@ -250,30 +292,85 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       // A very high leap: one big slow arc up from the trampoline and back down.
       let high = 0;
       if (leap >= 0) { leap += dt; const u = leap / LEAP.time; high = u < 1 ? Math.sin(Math.PI * u) * LEAP.height * calm : 0; if (u >= 1) leap = -1; }
-      const up = Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * (leap >= 0 ? .2 : 1) + high;
-      pinocchio.root.position.y = trampoline.top + up;
-      trampoline.bounce(Math.max(0, .12 - up) * (1 + bounce * 2));
-      // At the end of the opening he turns a little toward the sea and the village (west).
+      const up = (Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * (leap >= 0 ? .2 : 1) + high) * (1 - ride);
+      // (in the opening he arrives on foot: `ride` hands his height to the story)
+      pinocchio.root.position.y = (trampoline.top + up) * (1 - ride) + rideY * ride;
+      trampoline.bounce(Math.max(0, .12 - up) * (1 + bounce * 2) * (1 - ride));
+      // He turns toward the sea and the village (west) at the end of the opening and in the story tap.
       jumper.rotation.y = P.yaw + turnTo * -.9;
     },
     reset() { bouncer.reset(); bounce = bounceWant = hop = 0; leap = -1; },
   };
 
-  // The opening: the boat sails in, they play, then pop! the donkey ears and tails.
-  let story = 0;
+  // The opening: the boat sails in with Pinocchio and Wick waving on deck; they hop onto
+  // the dock and run along it; (cut) they run across the plaza, Pinocchio climbs onto his
+  // trampoline, Wick to his spot; they play; pop! the donkey ears; "hee-haw"; a look home.
+  const S = PLAYTIME_STEPS;
+  const deckP = new THREE.Vector3(1.4, .64, -.6), deckW = new THREE.Vector3(2, .64, -.6); // boat-local deck spots (the dock side)
+  const dockP = onDock(-2.2, 19.6), dockW = onDock(-2.2, 19), offP = onDock(-2.2, 17.2), offW = onDock(-2.4, 16.6);
+  const runP = createPathMover([[5.6, 0, -2.9], [3.4, 0, -.9], [2.6, 0, 1.3]]);
+  const runW = createPathMover([[4.4, 0, 1.2], [2.4, 0, 4.1], [L.wick.x, 0, L.wick.z]]);
+  const W = L.wick;
+  const world = new THREE.Vector3(), local = new THREE.Vector3();
+  const span = (t, [a, b]) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const hold = (t, [a, b], edge = .7) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
+  const shortest = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
+  const ease = (v, to, dt) => v + (to - v) * Math.min(1, dt * 5);
+  let story = 0, pRun = 0, wRun = 0;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < PLAYTIME_STEPS.ears) story = PLAYTIME_STEPS.ears;
+      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
       story += dt;
-      boat.sail(smooth(story / PLAYTIME_STEPS.docked));
-      if (before < PLAYTIME_STEPS.ears && story >= PLAYTIME_STEPS.ears) {
+      const t = story, passed = k => before < k && t >= k;
+      boat.sail(smooth(t / S.docked));
+      // Where each of them is (world x, y, z and heading) at this moment.
+      let p = null, w = null;
+      if (t < S.climb[1]) {
+        boat.object.updateMatrixWorld();
+        if (t < S.hop[1]) {
+          const u = smooth(span(t, S.hop)), facing = toward(dockP[0], dockP[1], [0, 0]) + .5 * (1 - u);
+          const a = boat.object.localToWorld(world.copy(deckP)), ax = a.x, ay = a.y, az = a.z;
+          const b = boat.object.localToWorld(world.copy(deckW));
+          p = { x: ax + (dockP[0] - ax) * u, y: ay * (1 - u) + Math.sin(Math.PI * u) * .5 + .11 * u, z: az + (dockP[1] - az) * u, yaw: facing };
+          const v = smooth(span(t, [S.hop[0] + .15, S.hop[1]]));
+          w = { x: b.x + (dockW[0] - b.x) * v, y: b.y * (1 - v) + Math.sin(Math.PI * v) * .5 + .11 * v, z: b.z + (dockW[1] - b.z) * v, yaw: facing };
+        } else if (t < S.run[0]) {
+          const u = span(t, S.dock), yaw = toward(dockP[0], dockP[1], offP);
+          p = { x: dockP[0] + (offP[0] - dockP[0]) * u, y: .11, z: dockP[1] + (offP[1] - dockP[1]) * u, yaw, run: 1 };
+          w = { x: dockW[0] + (offW[0] - dockW[0]) * u, y: .11, z: dockW[1] + (offW[1] - dockW[1]) * u, yaw, run: 1 };
+        } else {
+          const u = span(t, [S.run[0], S.run[1]]), there = runP.progress(u), wick = runW.progress(span(t, [S.run[0], S.climb[0]]));
+          if (t < S.climb[0]) p = { x: there.position[0], y: 0, z: there.position[2], yaw: there.yaw, run: 1 };
+          else { // up onto the trampoline and into the middle
+            const c = smooth(span(t, S.climb)), from = runP.progress(1);
+            p = { x: from.position[0] + (P.x - from.position[0]) * c, y: trampoline.top * c + Math.sin(Math.PI * c) * .3, z: from.position[2] + (P.z - from.position[2]) * c, yaw: shortest(from.yaw, P.yaw, c) };
+          }
+          w = { x: wick.position[0], y: 0, z: wick.position[2], yaw: t < S.climb[0] - .3 ? wick.yaw : shortest(runW.progress(1).yaw, W.yaw, smooth(span(t, [S.climb[0] - .3, S.climb[1]]))), run: t < S.climb[0] ? 1 : 0 };
+        }
+      }
+      // Pinocchio lives inside the trampoline group: hand him his spot in its frame.
+      if (p) {
+        jumper.updateMatrixWorld();
+        jumper.worldToLocal(local.set(p.x, 0, p.z));
+        Object.assign(pinocchio.travel, { weight: 1, x: local.x, z: local.z, yaw: p.yaw - jumper.rotation.y, skip: pRun = ease(pRun, p.run ? 1 : 0, dt), wave: hold(t, S.wave) });
+        ride = 1; rideY = p.y;
+      } else if (ride > 0) { Object.assign(pinocchio.travel, { weight: 0, skip: 0, wave: 0 }); ride = 0; }
+      if (w) Object.assign(wick.travel, { weight: 1, x: w.x, z: w.z, yaw: w.yaw, y: w.y, run: wRun = ease(wRun, w.run ? 1 : 0, dt) });
+      else if (wick.travel.weight > 0) Object.assign(wick.travel, { weight: 0, y: 0, run: 0 });
+      if (passed(S.hop[0])) sound('boing');
+      if (passed(S.leap) && !reducedMotion()) { leap = 0; sound('boing'); }
+      if (passed(S.munch) && !wick.busy) wick.onTap();
+      if (passed(S.ears)) {
         ears.show(); wick.donkey.show(); sound('poing');
         for (const head of [pinocchio.head, wick.head]) sparkles.emit(head.localToWorld(at.set(0, .3, 0)), { amount: 12, spread: .35, speed: .8, size: .08, life: 1.2, tint: 0xfff2a8 });
       }
-      turnTo = smooth((story - 8.6) / 1) * (1 - smooth((story - 9.8) / .8));
+      if (passed(S.heehaw) && !pinocchio.busy) heehaw();
+      if (homeClock < 0) turnTo = t < S.settle ? hold(t, S.look, 1) : 0;
+      // Play starts: everyone in place, the taps start from their first reaction again.
+      if (!settled && t >= S.settle && !pinocchio.busy && !wick.busy && leap < 0) { settled = true; bouncer.reset(); }
     },
-    reset() { story = 0; ears.reset(); turnTo = 0; },
+    reset() { story = 0; pRun = wRun = 0; settled = false; ears.reset(); turnTo = 0; ride = 0; Object.assign(pinocchio.travel, { weight: 0, skip: 0, wave: 0 }); },
   };
 
   // Now and then fireworks burst on their own high over the sea.
@@ -291,7 +388,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
 
   const ferrisTarget = { ...ferris, cinematic: () => FERRIS_CINEMATIC };
   const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
-  const things = [opening, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
+  const things = [opening, homeLook, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
