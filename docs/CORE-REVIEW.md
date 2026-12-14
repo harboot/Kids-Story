@@ -100,11 +100,14 @@ segitiga, lampu):
 Usulan:
 - (WAJIB, S) Pindahkan `merge-parts.js` ke `core/` (Pinocchio tinggal re-export), jadikan
   langkah standar scene baru.
-- (WAJIB, S) Tes anggaran: per scene paling banyak ±700 mesh terlihat, 160k segitiga,
+- (WAJIB, S) Tes anggaran: per scene paling banyak ±700 mesh terlihat, 400k segitiga (semula 160k),
   5 lampu (angka awal, bisa disesuaikan). Scene lama yang melewati batas dicatat sebagai
   pengecualian sampai diperbaiki.
-- (SEBAIKNYA, M) Terapkan merge ke LM garden/party dan TLP, rapikan Pinocchio
-  playtime/home/show sampai di bawah anggaran. Perlu cek manual dengan `?fps` di HP.
+- (NANTI, M) Terapkan merge ke LM garden/party dan TLP, rapikan Pinocchio
+  playtime/home/show, hanya bila scene itu terasa tersendat di HP (cek `?fps`).
+  Keputusan pengguna (2026-12-14): kualitas diutamakan, batas segitiga tidak perlu
+  ketat. Batas segitiga di tes kini 400k (hanya penjaga lonjakan ekstrem); scene tidak
+  dirampingkan hanya demi angka.
 - (SEBAIKNYA, S) Pemanasan shader saat ganti scene (`renderer.compile`) supaya frame
   pertama tidak tersendat, terutama scene dengan banyak lampu.
 
@@ -195,5 +198,5 @@ yang dipindah (merge-parts) dan tes yang dipindah ke harness bersama.
 - Setuju urutan di atas, atau langsung mulai cerita ke-4 dan kerjakan helper sambil jalan?
 - Scene lama dipindah ke helper baru (lebih seragam, tapi menyentuh 28 scene) atau
   dibiarkan seperti sekarang (disarankan: dibiarkan, pindah hanya saat scene itu disentuh)?
-- Angka anggaran performa awal (±700 mesh, 160k segitiga, 5 lampu) dan scene berat mana
-  yang dicek dulu di HP.
+- Anggaran performa: diputuskan 2026-12-14, batas segitiga longgar (400k), kualitas
+  diutamakan; batas 700 mesh dan 5 lampu tetap sebagai penjaga.
