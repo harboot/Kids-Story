@@ -32,9 +32,13 @@ export function createMarketFair(context) {
     const color = matte(tops[i % tops.length]), skin = matte(skins[i % skins.length]);
     const hair = matte(i % 3 ? 0x523d2b : 0xa87246);
     mesh(coat, color, 0, .98, 0, 1, 1, .64, object);
+    const legs = [];
     for (const side of [-1, 1]) {
-      mesh(box, trousers, side * .123, .44, 0, .154, .63, .158, object);
-      mesh(round, boot, side * .123, .13, .047, .102, .092, .154, object);
+      const parent = !vendor && i % 2 === 0 ? addGroup(THREE, object, 'Market walking leg', 0, .77, 0) : object;
+      const rise = parent === object ? 0 : .77;
+      if (parent !== object) legs.push(parent);
+      mesh(box, trousers, side * .123, .44 - rise, 0, .154, .63, .158, parent);
+      mesh(round, boot, side * .123, .13 - rise, .047, .102, .092, .154, parent);
     }
     const head = addGroup(THREE, object, 'Market head', 0, 1.48, .005);
     mesh(round, skin, 0, 0, 0, .213, .244, .186, head);
@@ -60,6 +64,14 @@ export function createMarketFair(context) {
       onTap() { reaction.trigger(); context.sound('wave'); },
       update(dt, phase) {
         reaction.update(dt);
+        if (legs.length) {
+          const stride = Math.sin(phase * .84);
+          const direction = Math.cos(phase * .84);
+          object.position.x = x + Math.sin(yaw) * .38 * stride;
+          object.position.z = z + Math.cos(yaw) * .38 * stride;
+          object.rotation.y = yaw + (1 - direction) * .24;
+          legs.forEach((leg, side) => { leg.rotation.x = (side ? 1 : -1) * .23 * Math.sin(phase * 5.2) * direction; });
+        }
         head.rotation.y = .18 * Math.sin(phase);
         arm.rotation.x = -.37 * Math.max(0, Math.sin(phase * .65)) ** 3 - gesture * 1.62;
         arm.rotation.z = -.10 - gesture * (.3 + .15 * Math.sin(phase * 5));
@@ -106,7 +118,9 @@ export function createMarketFair(context) {
   }
 
   const shoppers = [[-3.15, -2.8, -1.38], [-4, 2.06, -.9], [-.66, -4.85, 2.94],
-    [3.44, -4.17, .84], [4.96, 1.58, 2.16]];
+    [3.44, -4.17, .84], [4.96, 1.58, 2.16],
+    [-3.46, .53, -1.02], [-4.52, -.87, .78], [-2.58, -4.61, 2.4], [-1.63, -3.29, -1.87],
+    [.88, -4.24, .6], [5.36, -.72, .94], [3.29, 2.53, -1.05], [4.33, 3.65, 2.32]];
   shoppers.forEach(([x, z, yaw], i) => people.push(person(stalls.length + i, x, z, yaw, false)));
 
   let time = 0;

@@ -73,10 +73,23 @@ test('the market crowd has separate tappable sellers and shoppers', () => {
   const sounds = [];
   const market = createMagicBeansScene({ THREE, scene, audio: { playCue: cue => sounds.push(cue) } });
   const people = market.tapTargets.filter(target => target.id.startsWith('market-person-'));
-  assert.equal(people.length, 11);
+  assert.equal(people.length, 19);
   assert.equal(people.filter(target => target.object.name.startsWith('Market seller')).length, 6);
   people[6].onTap();
   advance(market, .8);
   assert.ok(people[6].object.getObjectByName('Market waving arm').rotation.x < -.7);
   assert.deepEqual(sounds, [SOUNDS.wave]);
+});
+
+test('market clutter stays in the scene while shoppers pace and reset', () => {
+  const scene = new THREE.Scene();
+  const market = createMagicBeansScene({ THREE, scene });
+  assert.equal(scene.getObjectsByProperty('name', 'Used wooden crate stack').length, 9);
+  assert.equal(scene.getObjectsByProperty('name', 'Ragged hay bales').length, 5);
+  const shopper = market.tapTargets.find(target => target.id === 'market-person-16').object;
+  const start = shopper.position.clone();
+  advance(market, .8);
+  assert.ok(shopper.position.distanceTo(start) > .02);
+  market.reset();
+  assert.ok(shopper.position.distanceTo(start) < .001);
 });
