@@ -4,6 +4,7 @@ import { createStoryScene, createHitBox } from '../../core/story-scene.js';
 import { addGroup } from '../../core/geometry.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
@@ -50,23 +51,27 @@ export const HOME_VIEW = Object.freeze({ target: [R.x, 1.35, R.z - .2], position
 const H = HOME_LAYOUT;
 
 /**
- * The 10-second cinematic follows the story text: the morning sun shines in through
- * the round window, along the workshop to Pinocchio giving Geppetto his new coat,
- * Stella appears and waves, then out past the friends on the left side and across to
- * those on the right. (The change into a real boy waits for the child's tap.)
+ * The 12-second cinematic follows the story text: Pinocchio comes in from outside with
+ * a folded new coat, gives it to Geppetto, the coat goes up on its peg, a hug, Stella
+ * appears and waves, then out past the friends on the left side and across to those
+ * on the right. (The change into a real boy waits for the child's tap.)
  */
 export const HOME_INTRO = Object.freeze({
-  duration: 10,
+  duration: 12,
   keys: Object.freeze([
-    { t: 0, look: [WINDOW.x, WINDOW.y + .3, WINDOW.z], angle: .15, distance: 7, height: .9 },
+    { t: 0, look: [1.4, 1, 2.2], angle: .5, distance: 5, height: 1.2 },
     { t: 2.6, look: [1, 1.3, -1], angle: -.35, distance: 3.8, height: .5 },
-    { t: 5, look: [H.stella.x, 1.6, H.stella.z], angle: .3, distance: 4, height: .5 },
-    { t: 6.8, look: [-4.6, 1.3, -.3], angle: -.75, distance: 6, height: 1.6 },
-    { t: 8.6, look: [4.6, 1.3, -.3], angle: .75, distance: 6, height: 1.6 },
+    { t: 4.6, look: [1.2, 1.4, -.9], angle: .1, distance: 3.6, height: .5 },
+    { t: 6.6, look: [H.stella.x, 1.6, H.stella.z], angle: .3, distance: 4, height: .5 },
+    { t: 8.4, look: [-4.6, 1.3, -.3], angle: -.75, distance: 6, height: 1.6 },
+    { t: 10.2, look: [4.6, 1.3, -.3], angle: .75, distance: 6, height: 1.6 },
   ]),
 });
-// The opening, in step with the cinematic.
-export const HOME_STEPS = Object.freeze({ coat: 2.8, stella: 4.6, wave: 5.4, friends: 7 });
+// The opening, in step with the cinematic: Pinocchio walks in carrying the folded coat
+// (COAT_WALK), turns to Geppetto and gives it, the coat goes up on its peg, a hug,
+// Stella appears and waves, the friends clap.
+export const HOME_STEPS = Object.freeze({ walk: [.3, 2.6], give: 3.2, coat: 3.9, hug: 4.8, stella: 6.2, wave: 7, friends: 8.4, settle: 12 });
+export const COAT_WALK = Object.freeze([[2.4, 0, 3.4], [1.2, 0, .8], [H.pinocchio.x, 0, H.pinocchio.z]]);
 // Pinocchio's change into a real boy (tap him): seconds into it. He glows, becomes a
 // boy, feels his soft cheeks, Geppetto lifts him up high, and everyone cheers.
 export const CHANGE = Object.freeze({ glow: 1.6, become: 1.2, cheeks: [1.5, 2.8], lift: 3, cheer: 4.6, end: 7.2 });
@@ -271,8 +276,10 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6, 1.2);
       danceClock += dt;
       const dance = Math.sin(danceClock * 4) * w.dance * calm;
-      pinocchio.root.position.lerpVectors(P0, front, smooth(w.lift * 1.4)).setY(w.lift * .75);
-      pinocchio.root.rotation.y = H.pinocchio.yaw + TURN * smooth(w.lift * 1.4);
+      if (pinocchio.travel.weight === 0) { // (in the opening he walks in himself)
+        pinocchio.root.position.lerpVectors(P0, front, smooth(w.lift * 1.4)).setY(w.lift * .75);
+        pinocchio.root.rotation.y = H.pinocchio.yaw + TURN * smooth(w.lift * 1.4);
+      }
       geppetto.root.rotation.y = G.yaw + dance * .25;
     },
     pose() {
@@ -293,25 +300,52 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     reset() { change = back = hugClock = -1; danceClock = 0; boy = false; pillar.material.opacity = 0; pinocchio.becomePuppet(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
 
-  // The opening: the new coat twirls on its peg, Stella appears and waves, the friends clap.
-  let story = 0;
+  // The opening: Pinocchio walks in with the folded coat, gives it to Geppetto, the
+  // coat goes up on its peg (it twirls), a hug, Stella appears and waves, the friends clap.
+  const S = HOME_STEPS, walkIn = createPathMover(COAT_WALK);
+  const folded = addGroup(THREE, pinocchio.hand, 'Folded new coat', -.02, -.12, .14);
+  mesh(kit.box, matte(0x3a6ab8), 0, 0, 0, .34, .1, .26, folded);
+  mesh(kit.box, matte(0xf2c23a), .1, .052, .06, .04, .01, .04, folded);
+  const coatCloth = set.coat.cloth;
+  const toGeppetto = Math.atan2(G.x - H.pinocchio.x, G.z - H.pinocchio.z);
+  const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; };
+  let story = 0, heading = 0, stroll = 0, carry = 0, gCarry = 0;
   const stellaHome = new THREE.Vector3(H.stella.x, 0, H.stella.z);
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < HOME_STEPS.stella + .6) story = HOME_STEPS.stella + .6;
+      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
       story += dt;
-      const passed = step => before < step && story >= step;
-      if (passed(HOME_STEPS.coat)) { set.coat.onTap(); geppetto.onTap(); }
-      if (passed(HOME_STEPS.stella)) { stardust.burst(); sound('fairy'); sparkles.emit(at.set(H.stella.x, 1.6, H.stella.z), { amount: 24, spread: .5, speed: 1, size: .09, life: 1.6, tint: 0xfff2a8 }); }
-      if (passed(HOME_STEPS.wave)) stella.onTap();
-      if (passed(HOME_STEPS.friends)) cheer();
-      const shown = smooth((story - HOME_STEPS.stella) / .6);
+      const t = story, passed = step => before < step && t >= step;
+      // Pinocchio's walk in, the turn to Geppetto and back.
+      if (t < S.settle && pinocchio.travel.weight > 0 || before === 0) {
+        const u = Math.max(0, Math.min(1, (t - S.walk[0]) / (S.walk[1] - S.walk[0]))), place = walkIn.progress(u);
+        const goal = u < 1 ? place.yaw : t < S.coat + .2 ? toGeppetto : H.pinocchio.yaw;
+        heading = before === 0 ? walkIn.progress(0).yaw : turnToward(heading, goal, dt);
+        stroll = ease(stroll, u > 0 && u < 1 ? 1 : 0, dt, 6, 3);
+        carry = ease(carry, t < S.give ? 1 : 0, dt, 6, 2);
+        Object.assign(pinocchio.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, walk: stroll, carry });
+        if (t > S.coat && heading === H.pinocchio.yaw && stroll < .01 && carry < .01) Object.assign(pinocchio.travel, { weight: 0, walk: 0, carry: 0 });
+      }
+      if (t >= S.settle && pinocchio.travel.weight > 0) Object.assign(pinocchio.travel, { weight: 0, walk: 0, carry: 0 });
+      // The coat: in Pinocchio's hands, then Geppetto's, then up on its peg.
+      if (before === 0) { pinocchio.hand.add(folded); folded.position.set(-.02, -.12, .14); }
+      if (passed(S.give)) { geppetto.hand.add(folded); folded.position.set(-.02, -.12, .14); sound('heart'); }
+      gCarry = ease(gCarry, t >= S.give && t < S.coat ? 1 : 0, dt, 6, 2);
+      geppetto.travel.carry = gCarry;
+      folded.visible = t < S.coat;
+      coatCloth.scale.setScalar(Math.max(.01, smooth((t - S.coat) / .5)));
+      if (passed(S.coat)) { set.coat.onTap(); sparkles.emit(coatCloth.getWorldPosition(at), { amount: 14, spread: .4, speed: .7, size: .08, life: 1.2, tint: 0xfff2a8 }); }
+      if (passed(S.hug) && pinocchio.travel.weight === 0) { hugClock = 0; sound('happyDance'); }
+      if (passed(S.stella)) { stardust.burst(); sound('fairy'); sparkles.emit(at.set(H.stella.x, 1.6, H.stella.z), { amount: 24, spread: .5, speed: 1, size: .09, life: 1.6, tint: 0xfff2a8 }); }
+      if (passed(S.wave)) stella.onTap();
+      if (passed(S.friends)) cheer();
+      const shown = smooth((t - S.stella) / .6);
       stella.root.visible = shown > .01;
       stella.root.scale.setScalar(Math.max(.01, shown));
       stella.root.position.copy(stellaHome);
     },
-    reset() { story = 0; },
+    reset() { story = 0; heading = stroll = carry = gCarry = 0; geppetto.travel.carry = 0; Object.assign(pinocchio.travel, { weight: 0, walk: 0, carry: 0 }); },
   };
 
   const targets = [geppettoTarget, pinocchioTarget, stellaTarget, chirpTarget, soup, ...friendTargets, ...set.targets];

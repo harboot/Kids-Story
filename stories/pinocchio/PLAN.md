@@ -136,7 +136,7 @@ Yang sudah ada dan bisa dipakai ulang:
   - 12: kembali di dalam (keadaan bermain).
 - Klik cerita: bulu Pinocchio = "bersin besar" 8 dtk. Gelitik, bersin, kamera mengikuti perahu ke mulut paus lalu kembali. Klik gelitik biasa tetap ada.
 
-**scene9: A Real Boy** (12 dtk)
+**scene9: A Real Boy** (SELESAI, 12 dtk; Pinocchio datang dari depan bengkel yang terbuka, bukan pintu; Geppetto tidak memakai mantel, mantel digantung di gantungannya)
 - Beat: Pinocchio membelikan Geppetto mantel baru, Stella memujinya, (perubahan lewat klik), pelukan.
 - Pembukaan:
   - 0 sampai 2,5: Pinocchio masuk dari pintu membawa mantel baru terlipat.

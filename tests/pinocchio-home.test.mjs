@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { BACK, CHANGE, CHANGE_CINEMATIC, HOME_INTRO, HOME_LAYOUT } from '../stories/pinocchio/home-scene.js';
+import { BACK, CHANGE, CHANGE_CINEMATIC, HOME_INTRO, HOME_LAYOUT, HOME_STEPS } from '../stories/pinocchio/home-scene.js';
 
 // Scene 9, the last morning: Pinocchio becomes a real boy only when the child taps
 // him (never in the cinematic), with the same rig; the friends cheer.
@@ -72,4 +72,24 @@ test('home: the friends stand outside along both sides of the workshop', () => {
   const sides = Object.values(HOME_LAYOUT.friends).map(f => Math.sign(f.x));
   assert.ok(sides.filter(s => s < 0).length >= 4 && sides.filter(s => s > 0).length >= 4);
   assert.ok(Object.values(HOME_LAYOUT.friends).every(f => Math.abs(f.x) > 3.9), 'outside the walls');
+});
+
+test('home: the opening walks Pinocchio in with the folded coat, gives it, the coat goes up, a hug', () => {
+  const { loader, scene, played } = build();
+  const find = name => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
+  const body = find('Pinocchio'), folded = find('Folded new coat');
+  const holder = node => { for (let n = node.parent; n; n = n.parent) if (n.name === 'Pinocchio' || n.name === 'Geppetto') return n.name; return ''; };
+  run(scene, .1);
+  assert.ok(body.position.z > 2.5, `outside at first (${body.position.z.toFixed(2)})`);
+  assert.equal(holder(folded), 'Pinocchio', 'carrying the folded coat');
+  run(scene, HOME_STEPS.give + .1);
+  assert.equal(holder(folded), 'Geppetto', 'given to Geppetto');
+  assert.ok(Math.hypot(body.position.x - HOME_LAYOUT.pinocchio.x, body.position.z - HOME_LAYOUT.pinocchio.z) < .01, 'in his place');
+  run(scene, HOME_STEPS.coat - HOME_STEPS.give + .3);
+  assert.equal(folded.visible, false, 'the coat goes up on its peg');
+  let highest = 0;
+  for (let i = 0; i < Math.round((HOME_STEPS.stella - HOME_STEPS.coat) * 60); i++) { scene.update(1 / 60); highest = Math.max(highest, body.position.y); }
+  assert.ok(highest > .5, `Geppetto lifts him in the hug (${highest.toFixed(2)})`);
+  assert.ok(played.includes(SOUNDS.happyDance));
+  loader.unload();
 });
