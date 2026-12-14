@@ -456,7 +456,7 @@ export function createCoatPeg({ THREE, scene, kit, sound = () => {}, reducedMoti
   let w = 0, want = 0, clock = 0;
   const reaction = createTapReaction({ duration: 2.2, variations: 1, apply(t) { want = hold(t, 0, .7, .25); }, rest() { want = 0; } });
   return {
-    id: 'coat', object: root, hit,
+    id: 'coat', object: root, hit, cloth: coat,
     onTap() { reaction.trigger(); sound('swish'); },
     update(dt) {
       reaction.update(dt);

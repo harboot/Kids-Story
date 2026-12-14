@@ -71,7 +71,7 @@ Yang sudah ada dan bisa dipakai ulang:
   - 12,5: kembali ke tempat masing-masing.
 - Klik cerita: Stella = "keajaiban" 7 dtk. Ia terbang melingkari Pinocchio, tongkat menyentuhnya, Pinocchio melompat menari, kamera dari tongkat ke Pinocchio. Klik tari Pinocchio (`DANCE_CINEMATIC`) tetap ada.
 
-**scene3: Off to School** (13 dtk)
+**scene3: Off to School** (SELESAI, 13 dtk; Pinocchio menunggu di depan Geppetto, tidak di pintu rumahnya; Geppetto melambai, tidak menepuk kepala)
 - Beat: Geppetto menjual mantel demi buku, "Off you go!", Pinocchio melompat-lompat menyeberangi alun-alun.
 - Pembukaan:
   - 0 sampai 2,5: di kios baju bekas Geppetto menggantungkan mantelnya (mantel muncul di kait) dan menerima buku ABC.

@@ -156,8 +156,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   root.scale.setScalar(scale);
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, r = H * .17;
-  if (pedestal) { // a round stone step under his feet (part of him, so it turns and taps with him)
-    const step = addGroup(THREE, root, 'Stone step', 0, 0, 0);
+  let stoneStep = null;
+  if (pedestal) { // a round stone step under his feet (part of him, so it turns and taps with him; it stays put when the story walks him off)
+    const step = stoneStep = addGroup(THREE, root, 'Stone step', 0, 0, 0);
     part(THREE, step, new THREE.CylinderGeometry(.42, .48, pedestal, 10), lambert(THREE, 0xcdbda6), [0, pedestal / 2, 0]);
     part(THREE, step, new THREE.CylinderGeometry(.44, .44, .05, 10), lambert(THREE, 0xb8a890), [0, pedestal - .02, 0]);
   }
@@ -261,7 +262,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   // to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) a calm walk;
   // `skip` (0..1) a happy skipping hop; `carry` (0..1) both hands out in front
   // (a prop the scene hangs on `hand`); `wave` (0..1) waves the left hand high.
-  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0 };
+  // `ground` (0..1) brings him down off his stone step (the step stays where it is).
+  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0 };
   let walkClock = 0, travelled = false;
   let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }, want = { ...w }, sorryClock = -1, slumped = false, slump = 0, skipClock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
@@ -279,6 +281,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     id: 'pinocchio', root, object: root, hit, character, head, nose, travel,
     /** His right hand, for a prop he carries. */
     hand: character.joints.get('rightWrist'),
+    /** The ABC book he holds (scene 3), or null. */
+    book: abc,
     /** True while a tap reaction plays (story cues wait for it). */
     get busy() { return reaction.active; },
     get alive() { return alive; },
@@ -323,7 +327,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       const dance = Math.max(w.dance, show && alive ? .45 : 0); // on stage (scene 4) he never stops dancing
       const step = Math.sin(danceClock) * dance * calm;
       const kick = show ? Math.max(0, Math.sin(danceClock * .5)) * w.dance * calm : 0; // a cancan kick on a tap
-      character.root.position.y = stand + w.jump * .35 * calm + Math.abs(step) * .08;
+      character.root.position.y = stand * (1 - travel.ground) + w.jump * .35 * calm + Math.abs(step) * .08; // (travel.ground: down off his step)
       turn('hips', 0, step * .25, 0);
       turn('leftHip', -.7 * Math.max(0, step)); turn('leftKnee', 1.1 * Math.max(0, step));
       turn('rightHip', -.7 * Math.max(0, -step) - 1.1 * kick); turn('rightKnee', 1.1 * Math.max(0, -step) * (1 - kick));
@@ -356,7 +360,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       if (abc) { // holding the book up in front; reading it (upside down at first)
         const holdUp = .55 + .45 * w.read;
         turn('rightShoulder', -1 * holdUp, 0, .25 * holdUp); turn('rightElbow', -1.3 * holdUp);
-        turn('leftShoulder', -1 * holdUp * (1 - w.wave), 0, -.25 * holdUp); turn('leftElbow', -1.3 * holdUp * (1 - w.wave));
+        const free = 1 - Math.max(w.wave, travel.wave);
+        turn('leftShoulder', -1 * holdUp * free, 0, -.25 * holdUp); turn('leftElbow', -1.3 * holdUp * free);
         turn('head', .25 * w.read);
         abc.userData.turn.rotation.z = Math.PI * w.flip;
         abc.rotation.y = -.5 * w.read;
@@ -368,6 +373,11 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         root.position.x = x + (travel.x - x) * tw; root.position.z = z + (travel.z - z) * tw;
         root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * tw;
         travelled = tw > 0;
+        if (stoneStep) { // the step stays on its own spot while he travels
+          const dx = x - root.position.x, dz = z - root.position.z, a = -root.rotation.y;
+          stoneStep.position.set(dx * Math.cos(a) + dz * Math.sin(a), 0, -dx * Math.sin(a) + dz * Math.cos(a));
+          stoneStep.rotation.y = yaw - root.rotation.y;
+        }
       }
       const skipping = Math.min(1, travel.skip * tw), strolling = travel.walk * tw * (1 - skipping); // a skip takes over from the walk
       if (strolling + skipping > .001) { // legs and arms swing from a phase clock; a skip adds a hop
@@ -375,7 +385,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         const swing = Math.sin(walkClock) * calm, legs = .45 * strolling + .6 * skipping, arms = (.35 * strolling + .55 * skipping) * (1 - travel.carry);
         turn('leftHip', -legs * swing); turn('rightHip', legs * swing);
         turn('leftKnee', (.4 * strolling + .8 * skipping) * Math.max(0, swing)); turn('rightKnee', (.4 * strolling + .8 * skipping) * Math.max(0, -swing));
-        turn('leftShoulder', arms * swing); turn('rightShoulder', -arms * swing);
+        turn('leftShoulder', arms * swing * (1 - travel.wave)); turn('rightShoulder', -arms * swing); // (the waving arm does not swing)
         character.root.position.y += Math.abs(Math.sin(walkClock)) * (.03 * strolling + .13 * skipping) * calm;
       }
       if (travel.carry > .001) for (const [side, sign] of [['left', 1], ['right', -1]]) { // both hands out in front, holding something
@@ -398,8 +408,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     },
     reset() {
       reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0 });
+      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0 });
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
+      if (stoneStep) { stoneStep.position.set(0, 0, 0); stoneStep.rotation.y = 0; }
     },
   };
 }
@@ -546,7 +557,7 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       // Farewell idle (scene 3): a proud papa, hands folded over his tummy, rocking on his
       // heels and nodding; now and then a little wave after Pinocchio.
       if (farewell) {
-        const free = 1 - Math.max(w.wave, w.shiver), rock = Math.sin(clock * 1.1) * calm;
+        const free = 1 - Math.max(w.wave, w.shiver, travel.carry, travel.wave, travel.wipe, travel.wish), rock = Math.sin(clock * 1.1) * calm;
         const little = hold((clock % 9) / 9, .68, .9, .1) * free;
         for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.35 * free, 0, -sign * .18 * free); turn(`${side}Elbow`, -1.6 * free); }
         turn('rightShoulder', -1.9 * little, 0, -.3 * little); turn('rightElbow', 1.1 * little - .5 * little + Math.sin(clock * 4) * .25 * little); // (the fold is undone as the arm goes up)

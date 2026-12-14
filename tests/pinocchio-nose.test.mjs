@@ -19,12 +19,12 @@ const build = id => {
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
 
-test('only scene 5 lets the nose grow; no scene has a separate nose target (scene 2 has a dance close-up, scene 9 the real-boy moment)', () => {
+test('only scene 5 lets the nose grow; no scene has a separate nose target (scene 2 has a dance close-up, scene 3 the skip round the fountain, scene 9 the real-boy moment)', () => {
   for (const { id } of FACTORIES) {
     const { loader, scene } = build(id);
     assert.ok(!scene.tapTargets.some(t => t.id === 'pinocchio-nose'), `${id} has no nose tap`);
     const pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
-    assert.equal(Boolean(pinocchio.cinematic), ['alive', 'treehouse', 'home'].includes(id), `${id}: tap cinematic only in scene 2 (dance), 5 (nose) and 9 (real boy)`);
+    assert.equal(Boolean(pinocchio.cinematic), ['alive', 'square', 'treehouse', 'home'].includes(id), `${id}: tap cinematic only in scene 2 (dance), 3 (skip), 5 (nose) and 9 (real boy)`);
     loader.unload();
   }
 });
