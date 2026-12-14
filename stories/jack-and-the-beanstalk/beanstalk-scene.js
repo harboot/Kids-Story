@@ -13,6 +13,7 @@ import { createBirdhouse, createWateringBed } from './farm-activities.js';
 import { createFarmProps } from './farm-props.js';
 import { FARM_LAYOUT, farmGround } from './farm-scene.js';
 import { createFarmSet } from './farm.js';
+import { createMagicYard } from './magic-yard.js';
 import { metadata } from './metadata.js';
 import { createCastShadows } from './outdoor-cast.js';
 
@@ -62,6 +63,7 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
   const sound = createStorySound(audio);
   const context = { THREE, scene, kit, sound };
   const farm = createFarmSet(context, layout, { interactiveWindow: true });
+  const magic = createMagicYard(THREE, scene, kit, sound);
   const props = [farm.cottage, farm.window, farm.pail, farm.tree, ...createFarmProps(context, layout),
     createWateringBed(context, layout.watering), createBirdhouse(context, layout.birdhouse)];
   const jack = createPerson(context, 'jack', jackHome);
@@ -126,6 +128,7 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
     if (clock.active && clock.passed(S.crack)) { glint(); sound('soilCrack'); }
     if (clock.active && clock.passed(S.grow[0])) sound('stalkRise');
     for (const prop of props) prop.update(dt);
+    magic.update(dt, clock.settled);
     sparkles.update(dt);
   }
 
@@ -138,13 +141,14 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
     mother.reset();
     for (const prop of props) prop.reset();
     sparkles.clear();
+    magic.reset();
     update(0);
   }
 
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [jack, mother, { ...beanstalk, onTap: look.onTap, cinematic: look.cinematic }, ...props].map(toTapTarget),
+    tapTargets: [jack, mother, { ...beanstalk, onTap: look.onTap, cinematic: look.cinematic }, ...props, ...magic.props].map(toTapTarget),
     update, reset, music,
   });
 }

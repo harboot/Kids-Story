@@ -28,3 +28,4 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Pembukaan (13,5 detik): Ibu melempar tiga biji dari tangannya ke kebun. Halaman menjadi gelap, lalu menjelang fajar tanah retak dan batang kacang tumbuh. Kamera mendongak mengikuti sulur melewati atap pondok sampai ke awan.
 - Klik batang kacang untuk menggoyangkan daun dan melihat sulurnya dari dekat. Ketuk jendela untuk menyalakan cahaya hangat. Jack, Ibu, dan objek halaman juga dapat diketuk.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=beanstalk`.
+- Setelah batang tumbuh, kebun punya enam lelucon tambahan. Polong memantulkan bijinya, awan bersin dan membuat topi jamur menjadi payung, katak mengintip dari topi, siput mengukur batang, cacing bergantian muncul dari dua lubang, dan sepasang sepatu saling menjawab. Jejak siput, kulit polong, pagar terangkat, dan sendok tersangkut melengkapi petak kebun.

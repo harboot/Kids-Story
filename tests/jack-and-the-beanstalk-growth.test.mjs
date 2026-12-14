@@ -57,3 +57,26 @@ test('reduced motion shows the grown stalk, with separate stalk and window react
   assert.deepEqual(cues, [SOUNDS.windowLight, SOUNDS.stalkRise]);
   assert.ok(window.object.children.some(child => child.material?.emissiveIntensity > .4));
 });
+
+test('enchanted props become available after growth and the cloud opens the mushroom umbrella', () => {
+  const root = new THREE.Scene();
+  const scene = createBeanstalkScene({ THREE, scene: root });
+  const yard = root.getObjectByName('Enchanted garden');
+  assert.equal(yard.visible, false);
+  advance(scene, 14);
+  assert.equal(yard.visible, true);
+  const targets = new Map(scene.tapTargets.map(target => [target.id, target]));
+  for (const id of ['popcorn-pod', 'mushroom-scarecrow', 'sneeze-cloud', 'measuring-snail', 'worm-door', 'talking-boots']) assert.ok(targets.has(id));
+  targets.get('sneeze-cloud').onTap();
+  advance(scene, 1.68);
+  assert.ok(root.getObjectByName('Mushroom hat').scale.x > 1.4);
+  targets.get('worm-door').onTap();
+  advance(scene, 1);
+  assert.ok(root.getObjectByName('Lost worm').position.x > 0);
+  targets.get('worm-door').onTap();
+  advance(scene, 1);
+  assert.ok(root.getObjectByName('Lost worm').position.x < 0);
+  scene.reset();
+  assert.equal(yard.visible, false);
+  assert.equal(root.getObjectByName('Mushroom hat').scale.x, 1);
+});

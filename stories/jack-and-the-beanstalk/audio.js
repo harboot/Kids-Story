@@ -2,6 +2,12 @@ import { bell, noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
 export const SOUNDS = Object.freeze({
+  podPop: bell([76, 84, 79], .035, { step: .18 }),
+  frogCroak: [tone(58, 48, .22, .035, .42), tone(59, 51, .19, .03, .75)],
+  cloudSneeze: [noise(75, 59, .39, .045, .49), ...bell([88, 84, 86], .022, { step: .11 }).map(([p, o, t]) => [p, o, t + .9])],
+  tapeZip: [noise(70, 83, .68, .027, .08), noise(85, 59, .52, .025, 1.12)],
+  wormPop: bell([72, 81], .033, { step: .16 }),
+  bootTalk: [.24, .58, 1.24, 1.56].map((t, i) => tone(i < 2 ? 60 : 49, 43, .16, .035, t)),
   beanToss: [noise(79, 65, .27, .03), ...bell([74, 77, 81], .034, { step: .19 })],
   soilCrack: [noise(57, 47, .22, .052), noise(62, 43, .36, .04, .18)],
   stalkRise: [noise(59, 78, 1.75, .04, .16, .9, .22), ...bell([60, 65, 69, 72, 77, 81], .04, { step: .25 })],
