@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
+import {
+  BEANSTALK_LOOK, createBeanstalkScene, GROWTH_INTRO, GROWTH_POSE, growthGround,
+} from '../stories/jack-and-the-beanstalk/beanstalk-scene.js';
+import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
+
+for (const plan of [GROWTH_INTRO, BEANSTALK_LOOK]) {
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    test(`beanstalk camera (duration ${plan.duration}, scale ${scale}) clears the cottage and stalk`, () => {
+      assertCameraClear(plan, growthGround, 32, scale, GROWTH_POSE);
+    });
+  }
+}
+
+const advance = (scene, seconds) => {
+  for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
+};
+
+test('Mother tosses three beans, night falls, and the stalk emerges at sunrise', () => {
+  const root = new THREE.Scene(), cues = [];
+  const scene = createBeanstalkScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
+  const stalk = root.getObjectByName('Growing beanstalk');
+  const beans = [1, 2, 3].map(i => root.getObjectByName(`Thrown bean ${i}`));
+  const dusk = root.background.clone();
+  assert.equal(stalk.visible, false);
+  advance(scene, 2.85);
+  assert.ok(beans.every(bean => bean.visible));
+  advance(scene, 3.15);
+  assert.ok(root.background.r < dusk.r);
+  assert.ok(beans.every(bean => !bean.visible));
+  advance(scene, 2.85);
+  assert.ok(stalk.visible && stalk.scale.y < .6);
+  advance(scene, 4.8);
+  assert.equal(stalk.scale.y, 1);
+  assert.ok(root.background.r > dusk.r);
+  assert.deepEqual(cues, [SOUNDS.beanToss, SOUNDS.soilCrack, SOUNDS.stalkRise]);
+  scene.reset();
+  assert.equal(stalk.visible, false);
+  assert.ok(beans.every(bean => !bean.visible));
+});
+
+test('reduced motion shows the grown stalk, with separate stalk and window reactions', () => {
+  const cues = [];
+  const root = new THREE.Scene();
+  const scene = createBeanstalkScene({ THREE, scene: root, reducedMotion: () => true, audio: { playCue: cue => cues.push(cue) } });
+  assert.equal(root.getObjectByName('Growing beanstalk').scale.y, 1);
+  assert.deepEqual(cues, []);
+  const window = scene.tapTargets.find(target => target.id === 'cottage-window');
+  const stalk = scene.tapTargets.find(target => target.id === 'beanstalk');
+  assert.equal(stalk.cinematic(), BEANSTALK_LOOK);
+  window.onTap();
+  stalk.onTap();
+  advance(scene, 1);
+  assert.deepEqual(cues, [SOUNDS.windowLight, SOUNDS.stalkRise]);
+  assert.ok(window.object.children.some(child => child.material?.emissiveIntensity > .4));
+});

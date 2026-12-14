@@ -21,3 +21,10 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Klik biasa: Jack atau pedagang melambai dan mengangguk, sapi melenguh atau mengibaskan ekor, gerobak bergoyang, dan kantong biji di atas tunggul memperlihatkan tiga biji berkilau.
 - Klik cerita: ketuk kantong biji untuk melihat biji dari dekat. Klik selanjutnya memainkan reaksi singkat, lalu bergantian dengan cinematic. Pertukaran sapi dan biji diputar ulang lewat tombol kamera.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=magic-beans`.
+
+## Scene 3 · The Beanstalk Grows
+
+- Lokasi: halaman dan kebun dari Scene 1, dengan petak tanah untuk biji ajaib.
+- Pembukaan (13,5 detik): Ibu melempar tiga biji dari tangannya ke kebun. Halaman menjadi gelap, lalu menjelang fajar tanah retak dan batang kacang tumbuh. Kamera mendongak mengikuti sulur melewati atap pondok sampai ke awan.
+- Klik batang kacang untuk menggoyangkan daun dan melihat sulurnya dari dekat. Ketuk jendela untuk menyalakan cahaya hangat. Jack, Ibu, dan objek halaman juga dapat diketuk.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=beanstalk`.

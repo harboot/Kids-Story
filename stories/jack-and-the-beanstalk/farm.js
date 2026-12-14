@@ -86,7 +86,7 @@ function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
   }
 }
 
-export function createFarmSet({ THREE, scene, kit, sound }, layout) {
+export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiveWindow = false } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const scenery = addGroup(THREE, scene, 'Farm scenery');
   addFarmyardDecor(THREE, kit, scenery, layout);
@@ -241,7 +241,13 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout) {
 
   const tipping = reactiveProp('pail', pail, createHitBox(THREE, pail, { radius: .36, y: .38 }),
     () => sound('pail'), weight => { bucket.rotation.x = .82 * weight; }, () => { bucket.rotation.x = 0; });
+  const windowTarget = interactiveWindow
+    ? reactiveProp('cottage-window', window, undefined, () => sound('windowLight'),
+      amount => { glass.emissive.setHex(0xf5c36b); glass.emissiveIntensity = amount * .68; },
+      () => { glass.emissiveIntensity = 0; })
+    : null;
   return {
+    window: windowTarget,
     pail: tipping,
     cottage: reactiveProp('cottage', house, undefined, () => sound('door'),
       weight => { door.rotation.y = -.78 * weight; }, () => { door.rotation.y = 0; }),
