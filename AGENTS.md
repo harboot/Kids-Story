@@ -30,6 +30,12 @@ objects to see them react.
   shell resets the scene whenever the opening plays, so the replay button plays the
   actions again: keep `reset()` complete. `core/path-mover.js` moves a character
   evenly along a path with smooth headings.
+- Build a new scene's story actions on `core/story-timeline.js`: `createStoryClock`
+  (the opening's clock: `passed(step)` cues, the settle when everyone is ready, never
+  hanging, reduced motion jumps to the settle), `createActionClock` (a story tap's
+  action), `createStoryTap` (every other tap tells the story, with its camera moment)
+  and the easing helpers `smooth`, `span`, `hold`, `turnToward`. Do not copy them into
+  a scene. Older scenes keep their own copies until they are reworked.
 - A tap moves the camera 30% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction
