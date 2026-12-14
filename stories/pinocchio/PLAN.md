@@ -51,7 +51,7 @@ Yang sudah ada dan bisa dipakai ulang:
 
 ### Rencana per scene
 
-**scene1: The Woodcarver's Wish** (12 dtk)
+**scene1: The Woodcarver's Wish** (SELESAI, 12 dtk; Geppetto tidak menamai dengan gelembung kata, jam kukuk menandai momen itu)
 - Beat: Geppetto selesai mengukir Pinocchio, menamainya, lalu berharap pada bintang.
 - Pembukaan:
   - 0 sampai 2,5: langit sore turun ke bengkel. Geppetto memahat, serutan beterbangan, Pinocchio terduduk lemas di meja (pose roboh yang ada).

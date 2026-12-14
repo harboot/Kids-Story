@@ -3,6 +3,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox } from '../../core/story-scene.js';
 import { addGroup } from '../../core/geometry.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
@@ -52,21 +53,44 @@ const L = WORKSHOP_LAYOUT, R = L.room;
 export const WORKSHOP_VIEW = Object.freeze({ target: [R.x, 1.45, R.z - .4], position: [R.x, 3.5, R.z - .4 + 7.4] });
 const WINDOW = { x: R.x, y: 2.05, z: R.z - R.depth / 2 };
 
+// Where Geppetto stands to wish on the star: beside the bench, below the round window.
+export const WISH_SPOT = Object.freeze({ x: .95, z: -2.95, yaw: Math.atan2(WINDOW.x - .95, WINDOW.z + 2.95) });
+// His walk to the window and back (seconds from the start of the walk): out, the wish
+// with the star twinkling, back to his bench, then he turns to it again.
+export const WISH_WALK = Object.freeze({ out: [0, 2.2], wish: [2.4, 4.8], star: 2.8, back: [5, 6.8], end: 7.6 });
+// The opening, in step with the cinematic: Geppetto whistles and carves while the
+// puppet sits in a heap on the bench, puffs the shavings away, stands Pinocchio up
+// (the cuckoo clock calls), then walks to the window and wishes on the first star.
+export const WORKSHOP_STEPS = Object.freeze({ whistle: .6, shavings: 1.9, stand: 3, cuckoo: 4, walk: 4.4, settle: 12.6 });
+
 /**
- * The 10-second cinematic follows the story text: from the evening sky above the
- * village roofs, down to the round window, in to the workbench where Geppetto's
- * hands carve Pinocchio's face (shavings fly), then round to the window and the
- * first star.
+ * The 12-second cinematic follows the story text: from the evening sky above the
+ * village roofs down to the workbench where Geppetto carves (shavings fly), the
+ * puppet's face as he stands him up, Geppetto walking to the round window, and the
+ * first star he wishes on. The camera stays in front of the open wall throughout.
  */
 export const WORKSHOP_INTRO = Object.freeze({
-  duration: 10,
+  duration: 12,
   keys: Object.freeze([
     { t: 0, look: [0, 3, -8], angle: .25, distance: 13, height: 9 },
-    { t: 2.4, look: [WINDOW.x, WINDOW.y, WINDOW.z], angle: .12, distance: 6.6, height: .8 },
-    { t: 5, look: [WORKSHOP_LAYOUT.pinocchio.x, 2, WORKSHOP_LAYOUT.pinocchio.z], angle: -.35, distance: 4.6, height: .5 },
-    { t: 7.8, look: [WINDOW.x - 1, WINDOW.y + 1.5, WINDOW.z], angle: .45, distance: 7.4, height: 1.4 },
+    { t: 2.2, look: [WORKSHOP_LAYOUT.pinocchio.x, 1.3, WORKSHOP_LAYOUT.pinocchio.z], angle: -.3, distance: 4.6, height: .6 },
+    { t: 4.2, look: [WORKSHOP_LAYOUT.pinocchio.x, 1.75, WORKSHOP_LAYOUT.pinocchio.z], angle: .12, distance: 4.4, height: .2 },
+    { t: 6.4, look: [.8, 1.9, -2.6], angle: .3, distance: 5.2, height: .6 },
+    { t: 8.4, look: [WINDOW.x - 1, WINDOW.y + 1.5, WINDOW.z], angle: .45, distance: 7.4, height: 1.4 },
   ]),
 });
+// The story tap on Geppetto (every other tap): he walks to the window again and
+// wishes on the star; the camera follows him, rises to the window and the star, and
+// comes back with him to the bench.
+export const WISH_CINEMATIC = Object.freeze({
+  duration: 8, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: 1.8, look: [.8, 1.9, -2.6], angle: .3, distance: 5.2, height: .6 },
+    { t: 3.8, look: [WINDOW.x - 1, WINDOW.y + 1.5, WINDOW.z], angle: .45, distance: 7.4, height: 1.4 },
+    { t: 6, look: [WORKSHOP_LAYOUT.geppetto.x, 1.7, WORKSHOP_LAYOUT.geppetto.z], angle: .1, distance: 5, height: .5 },
+  ]),
+});
+const WISH_TAP_LEAD = .4; // the tap moment starts this long before he sets off
 
 /** A slim Italian cypress: a flame-shaped column (this story's own tree). */
 export function cypressGeometry(THREE) {
@@ -230,6 +254,7 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   const { bench } = set;
 
   // Pinocchio stands on the bench (not alive yet) and Geppetto carves beside him.
+  // (In the opening the puppet first sits in a heap until Geppetto stands him up.)
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0x6a3a2a });
   const pinocchio = createPinocchio({ ...ctx, notes }, { ...L.pinocchio, y: bench.top, alive: false });
   const geppetto = createGeppetto({ ...ctx, notes }, L.geppetto);
@@ -245,11 +270,77 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { puzzle = -1; notes.clear(); },
   };
 
-  const targets = [geppetto, pinocchioTarget, ...set.targets];
-  const things = [geppetto, pinocchio, set, people];
+  // Geppetto's walk to the round window and back (the opening, and the story tap):
+  // `walkClock` counts from his setting off (negative: he puts his carving down first).
+  const G = L.geppetto, home = [G.x, 0, G.z], spot = [WISH_SPOT.x, 0, WISH_SPOT.z], bend = [1.4, 0, -2.45];
+  const toWindow = createPathMover([home, bend, spot]), fromWindow = createPathMover([spot, bend, home]);
+  const W = WISH_WALK, smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+  const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+  let walkClock = null, heading = G.yaw;
+  const walker = {
+    start(lead = 0) { walkClock = -lead; heading = G.yaw; },
+    get active() { return walkClock !== null; },
+    update(dt) {
+      if (walkClock === null) return;
+      const before = walkClock;
+      walkClock += dt;
+      const t = walkClock;
+      let place = { position: home, yaw: G.yaw };
+      if (t >= W.out[0] && t < W.wish[0]) place = toWindow.progress(smooth(span(t, W.out)));
+      else if (t >= W.wish[0] && t < W.back[0]) place = { position: spot, yaw: WISH_SPOT.yaw };
+      else if (t >= W.back[0] && t < W.back[1]) place = fromWindow.progress(smooth(span(t, W.back)));
+      const turnBy = Math.atan2(Math.sin(place.yaw - heading), Math.cos(place.yaw - heading));
+      heading += Math.max(-dt * 3.2, Math.min(dt * 3.2, turnBy)); // turns calmly, never snaps
+      Object.assign(geppetto.travel, {
+        weight: 1, x: place.position[0], z: place.position[2], yaw: heading,
+        walk: hold(t, W.out, .4) + hold(t, W.back, .4), wish: hold(t, [W.wish[0] + .1, W.wish[1]], .5),
+      });
+      if (before < W.star && t >= W.star) { set.windowTarget.onTap(); sound('fairy'); } // the first star twinkles for his wish
+      if (t > W.end) { walkClock = null; Object.assign(geppetto.travel, { weight: 0, walk: 0, wish: 0 }); }
+    },
+    reset() { walkClock = null; heading = G.yaw; Object.assign(geppetto.travel, { weight: 0, walk: 0, wish: 0 }); },
+  };
+
+  // The opening, on the scene's own story clock (see WORKSHOP_STEPS).
+  const S = WORKSHOP_STEPS;
+  let story = 0, settled = false, wishNext = true;
+  const opening = {
+    update(dt) {
+      if (reducedMotion() && story < S.settle) { story = S.settle; pinocchio.setSlumped(false, true); walker.reset(); }
+      const before = story;
+      story += dt;
+      const passed = at => before < at && story >= at;
+      if (before === 0) pinocchio.setSlumped(true, true); // a heap of pine wood on the bench
+      if (passed(S.whistle)) geppetto.onTap(); // whistling as he carves, then a puff at the shavings
+      if (passed(S.shavings)) bench.onTap();
+      if (passed(S.stand)) { pinocchio.setSlumped(false); sound('creak'); sparkles.emit(pinocchio.root.localToWorld(at.set(0, .8, 0)), { amount: 14, spread: .4, speed: .6, size: .08, life: 1.4, tint: 0xffe6a0 }); }
+      if (passed(S.cuckoo)) set.clock.onTap();
+      if (passed(S.walk)) walker.start(.6);
+      // Once the story has played, the taps start from their first reaction again
+      // (waiting for a reaction a child started to finish, so nothing jumps).
+      if (!settled && story >= S.settle && !walker.active && !geppetto.busy) { settled = true; geppetto.reset(); }
+    },
+    reset() { story = 0; settled = false; wishNext = true; },
+  };
+
+  // The story tap on Geppetto: every other tap he walks to the window and wishes on
+  // the star again (WISH_CINEMATIC); the taps in between are his usual whistle or scratch.
+  const ready = () => settled && !walker.active && !geppetto.busy;
+  const geppettoTarget = {
+    ...geppetto,
+    cinematic: () => (wishNext && ready() ? WISH_CINEMATIC : null),
+    onTap() {
+      if (wishNext && ready()) { walker.start(WISH_TAP_LEAD); wishNext = false; sound('hello'); return; }
+      if (!walker.active) wishNext = true;
+      geppetto.onTap(); // (on his way he still whistles or scratches his head)
+    },
+  };
+
+  const targets = [geppettoTarget, pinocchioTarget, ...set.targets];
+  const things = [opening, walker, geppetto, pinocchio, set, people];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(({ id, object, hit, onTap }) => ({ id, object, pickObject: object, hitArea: hit, onTap })),
+    tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
     update(dt) {
       for (const thing of things) thing.update?.(dt);
