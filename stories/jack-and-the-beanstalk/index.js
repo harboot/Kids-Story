@@ -12,6 +12,8 @@ import { createSingingHarpScene } from './singing-harp-scene.js';
 
 import { createDownBeanstalkScene } from './down-beanstalk-scene.js';
 
+import { createFallingBeanstalkScene } from './falling-beanstalk-scene.js';
+
 export default {
   ...metadata,
   load() {
@@ -24,6 +26,7 @@ export default {
         { id: 'giant-kitchen', build: createGiantKitchenScene },
         { id: 'singing-harp', build: createSingingHarpScene },
         { id: 'down-beanstalk', build: createDownBeanstalkScene },
+        { id: 'falling-beanstalk', build: createFallingBeanstalkScene },
       ],
     };
   },
