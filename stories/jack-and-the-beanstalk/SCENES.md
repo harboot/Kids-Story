@@ -4,7 +4,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 1 · Off to Market
 
-- Lokasi: diorama halaman pondok pada pagi hari, dengan pagar terbuka, jalan tanah, kebun sayur, pohon buah, awan, dan perbukitan. Tumpukan jerami dan kayu bakar, tong, pot bunga, tembok batu, dan pepohonan di tepi ladang mengisi halaman. Gudang gandum, karung, batu pijakan, peti hasil kebun, bak minum ternak, dan semak beri menambah detail di sisi pondok dan pagar. Kamera dapat diputar 360°.
+- Lokasi: diorama halaman pondok pada pagi hari, dengan pagar terbuka, jalan tanah, kebun sayur, pohon buah, awan, dan perbukitan. Rumpun rumput, bunga liar, pepohonan, dan pegunungan mengisi sekeliling halaman. Tumpukan jerami dan kayu bakar, tong, pot bunga, tembok batu, dan pepohonan di tepi ladang mengisi halaman. Gudang gandum, karung, batu pijakan, peti hasil kebun, bak minum ternak, dan semak beri menambah detail di sisi pondok dan pagar. Kamera dapat diputar 360°.
 - Tokoh: Jack adalah anak kecil berwajah bulat dengan rambut pirang keriting, kemeja hijau kebiruan, celana pendek, dan tas selempang, Ibu bercelemek dan berambut sanggul, serta sapi belang dengan kalung merah dan lonceng. Jack dan Ibu memakai rig Universal Humanoid, dengan model berkaki empat khusus untuk sapi. Jack lebih pendek daripada Ibu supaya proporsi anak dan dewasa terbaca. Kamera mendekat saat Jack menerima tali dan mengelus sapi.
 - Pembukaan (12 detik): kamera turun dari atas pondok ke ember yang dimiringkan Ibu. Tali berpindah dari Ibu ke Jack. Jack mengelus sapi, berjalan bersamanya ke pagar, lalu keduanya berhenti dan Jack melambai kepada Ibu. Tombol kamera mengulang adegan sejak awal.
 - Klik biasa: Jack dan Ibu melambai atau mengangguk, sapi melenguh atau mengibaskan ekor, ember dimiringkan, pintu pondok membuka lalu menutup, dan daun pohon bergoyang.
@@ -15,7 +15,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 2 · The Magic Beans
 
-- Lokasi: jalan tanah menuju pasar dengan percabangan menuju rumah, pepohonan, papan penunjuk, dan gerobak beratap kanvas. Kamera dapat diputar 360°.
+- Lokasi: jalan tanah menuju pasar dengan percabangan menuju rumah, papan penunjuk, enam kios beratap belang, dan tiga gerobak. Selain pedagang biji ajaib, enam penjual dan lima pembeli beraktivitas di sekitar kios. Ketuk mereka untuk mendapat lambaian. Kamera dapat diputar 360°.
 - Tokoh: Jack dan sapi yang sama dari Scene 1, serta pedagang bertopi dengan syal merah.
 - Pembukaan (13,25 detik): Jack datang bersama sapi. Kamera mendekat saat pedagang mengulurkan tangan dan tiga biji hijau berkilau muncul di atas telapak tangannya. Biji berpindah ke tangan Jack, dan ia menyerahkan tali sapi. Jack memasukkan biji ke tas selempangnya, lalu berjalan cepat ke arah rumah.
 - Klik biasa: Jack atau pedagang melambai dan mengangguk, sapi melenguh atau mengibaskan ekor, gerobak bergoyang, dan kantong biji di atas tunggul memperlihatkan tiga biji berkilau.
@@ -24,7 +24,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 3 · The Beanstalk Grows
 
-- Lokasi: halaman dan kebun dari Scene 1, dengan petak tanah untuk biji ajaib.
+- Lokasi: halaman dan kebun dari Scene 1, dengan petak tanah untuk biji ajaib. Kamera saat bermain tetap dekat Jack, Ibu, dan pondok. Awan tebal mengitari ujung batang.
 - Pembukaan (13,5 detik): Ibu melempar tiga biji dari tangannya ke kebun. Halaman menjadi gelap, lalu menjelang fajar tanah retak dan batang kacang tumbuh. Kamera mendongak mengikuti sulur melewati atap pondok sampai ke awan.
 - Klik batang kacang untuk menggoyangkan daun dan melihat sulurnya dari dekat. Ketuk jendela untuk menyalakan cahaya hangat. Jack, Ibu, dan objek halaman juga dapat diketuk.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=beanstalk`.
