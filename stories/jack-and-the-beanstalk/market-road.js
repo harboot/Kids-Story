@@ -2,6 +2,7 @@ import { addGroup, paintCanvasTexture } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { addMarketClutter } from './market-clutter.js';
 import { createGroundMesh } from '../../core/terrain.js';
 
 const roadCenter = z => .47 + .63 * Math.sin(z * .24);
@@ -15,6 +16,7 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
   const { mesh, matte, box, facet, round } = kit;
   const random = seededRandom(44);
   const grass = new THREE.Color(0x92b666), shade = new THREE.Color(0x69974f);
+  const mud = new THREE.Color(0x7f6d4c);
   const dust = new THREE.Color(0xcaa777), verge = new THREE.Color(0xafb36b);
   scene.add(createGroundMesh(THREE, {
     name: 'Road to market', size: [74, 74], segments: [124, 124],
@@ -22,10 +24,12 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
       const texture = .35 + .31 * Math.sin(x * 1.4) * Math.cos(z * .5);
       const plaza = Math.hypot(x * .77, (z + 2.36) * .73) - 3.28;
       const edge = Math.min(roadEdge(x, z), plaza);
-      if (edge < 0) return color.copy(dust).lerp(verge, texture * .13);
+      const grime = Math.max(0, Math.sin(x * 1.91 + z * 1.17) * Math.cos(z * 1.9 - x * .72));
+      if (edge < 0) return color.copy(dust).lerp(verge, texture * .13).lerp(mud, .13 + grime ** 2 * .51);
       return color.copy(grass).lerp(shade, texture).lerp(verge, Math.max(0, 1 - edge * 1.65));
     },
   }));
+  addMarketClutter(THREE, scene, kit);
   const landscape = addGroup(THREE, scene, 'Roadside countryside');
   const foliage = [0x63934d, 0x7da64b, 0xa3bb64].map(matte);
   const wood = matte(0x764735), boards = matte(0xb37a4e);

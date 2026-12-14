@@ -15,7 +15,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 2 · The Magic Beans
 
-- Lokasi: jalan tanah menuju pasar dengan percabangan menuju rumah, papan penunjuk, enam kios beratap belang, dan tiga gerobak. Selain pedagang biji ajaib, enam penjual dan lima pembeli beraktivitas di sekitar kios. Ketuk mereka untuk mendapat lambaian. Kamera dapat diputar 360°.
+- Lokasi: jalan tanah menuju pasar dengan percabangan menuju rumah, papan penunjuk, enam kios beratap belang, dan tiga gerobak. Selain pedagang biji ajaib, enam penjual dan tiga belas pembeli beraktivitas di sekitar kios. Sebagian pembeli berjalan pendek di tepi lapak. Ketuk mereka untuk mendapat lambaian. Peti tua, tumpukan jerami, potongan kayu, sampah kertas, sisa dagangan, dan noda tanah membuat pasar tampak ramai dan berantakan. Kamera dapat diputar 360°.
 - Tokoh: Jack dan sapi yang sama dari Scene 1, serta pedagang bertopi dengan syal merah.
 - Pembukaan (13,25 detik): Jack datang bersama sapi. Kamera mendekat saat pedagang mengulurkan tangan dan tiga biji hijau berkilau muncul di atas telapak tangannya. Biji berpindah ke tangan Jack, dan ia menyerahkan tali sapi. Jack memasukkan biji ke tas selempangnya, lalu berjalan cepat ke arah rumah.
 - Klik biasa: Jack atau pedagang melambai dan mengangguk, sapi melenguh atau mengibaskan ekor, gerobak bergoyang, dan kantong biji di atas tunggul memperlihatkan tiga biji berkilau.
