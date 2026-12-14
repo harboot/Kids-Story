@@ -71,9 +71,13 @@ export function createKitchenSet(THREE, scene, kit) {
   for (const [x, z, size] of [[-5.88, 4.1, 1.13], [4.76, 2.31, 1.23], [5.85, 4.84, .83]]) {
     const cup = addGroup(THREE, room, 'Barrel-sized cup', x, 0, z);
     const clay = matte(x < 0 ? 0xa17e8d : 0x789493);
-    mesh(new THREE.CylinderGeometry(.63, .53, 1.08, 12, 1, true), clay, 0, .57, 0, size, size, size, cup);
-    mesh(new THREE.CylinderGeometry(.54, .51, .088, 12), clay, 0, .051, 0, size, 1, size, cup);
-    mesh(new THREE.TorusGeometry(.62, .033, 6, 16), linen, 0, .57 + .54 * size, 0, size, size, size, cup).rotation.x = Math.PI / 2;
+    // A continuous profile joins the exterior, thick rim, inner wall and solid base.
+    const lip = .57 + .54 * size;
+    const profile = [[0, .021], [.49, .021], [.53, .075], [.63, lip],
+      [.557, lip], [.461, .145], [0, .145]].map(([radius, y]) => new THREE.Vector2(radius * size, y));
+    const ceramic = mesh(new THREE.LatheGeometry(profile, 16), clay, 0, 0, 0, 1, 1, 1, cup);
+    ceramic.name = 'Ceramic cup shell';
+    mesh(new THREE.TorusGeometry(.593, .035, 6, 16), linen, 0, lip, 0, size, size, size, cup).rotation.x = Math.PI / 2;
     mesh(new THREE.TorusGeometry(.345, .085, 7, 15), clay, .67 * size, .62, 0, 1, 1, 1, cup);
   }
   const kettle = addGroup(THREE, scene, 'Oversized teapot', L.kettle.x, 0, L.kettle.z);

@@ -48,3 +48,10 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Setelah raksasa tertidur, ketuk mangkuk untuk melihat sendok menyelam dan membuat sup memercik, wadah merica untuk membuatnya bersin, papan kue untuk memulai parade, dan serbet untuk menemukan tikus yang membawa remah.
 - Istana diperbesar dengan sayap bangunan lebih lebar, menara lebih tinggi, dan pintu yang lebih besar. Pelangi tujuh warna membentang di belakang istana. Delapan burung terbang berpasangan mengitari menara sambil mengepakkan sayap.
 - Kamera bermain bisa berputar sekitar 61° ke kiri dan 61° ke kanan dari posisi awal, pada ketinggian rendah yang sama. Bagian depan dinding samping terbuka agar sudut tambahan tetap bisa melihat ke dalam dapur.
+
+## Scene 6 · The Singing Harp
+
+- Dapur, gelas keramik, raksasa, dan benda ajaib memakai set Scene 5. Gelas punya dinding dalam dan dasar tertutup, dengan mulut yang tetap terbuka.
+- Pembukaan (13,5 detik): Jack bergegas ke bangku saat ayam tergelincir dari meja, menangkapnya, dan menyenggol harpa dengan sikunya. Harpa berbunyi keras. Raksasa membuka satu mata, lalu Jack mundur sambil menggendong ayam dan menghadap pintu.
+- Ketuk harpa untuk mengulang melodinya, atau ketuk ayam, Jack, raksasa, telur, dan kait pintu. Mode reduced motion mulai setelah Jack menangkap ayam.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=singing-harp`.

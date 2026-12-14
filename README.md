@@ -281,5 +281,6 @@ the cow for three glowing beans on the road to market. Open it with
 `?story=jack-and-the-beanstalk&scene=magic-beans`. In **The Beanstalk Grows**, the beans sprout at dawn. Open it with
 `?story=jack-and-the-beanstalk&scene=beanstalk`. In **Above the Clouds**, Jack climbs to a castle beyond a stone bridge. Open it with
 `?story=jack-and-the-beanstalk&scene=above-clouds`. In **The Giant’s Kitchen**, Jack watches the golden hen and harp. Open it with
-`?story=jack-and-the-beanstalk&scene=giant-kitchen`. Scenes 6–8 are outlined in
+`?story=jack-and-the-beanstalk&scene=giant-kitchen`. In **The Singing Harp**, Jack catches the hen and accidentally wakes the giant. Open it with
+`?story=jack-and-the-beanstalk&scene=singing-harp`. Scenes 7–8 are outlined in
 [the story plan](stories/jack-and-the-beanstalk/PLAN.md).

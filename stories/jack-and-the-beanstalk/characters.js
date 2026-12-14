@@ -132,7 +132,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
   const turn = createRigRotator(rig);
@@ -173,7 +173,12 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
         turn(`${side}Shoulder`, -.94 * travel.carry);
         turn(`${side}Elbow`, -.92 * travel.carry);
       }
-      for (const [eye, height] of eyes) eye.scale.y = height * (1 - .88 * Math.min(1, travel.drowse));
+      turn('rightShoulder', .35 * travel.nudgeHarp, 0, -.49 * travel.nudgeHarp);
+      turn('rightElbow', -.62 * travel.nudgeHarp);
+      for (const [eye, height] of eyes) {
+        const opening = eye.position.x > 0 ? travel.oneEye : 0;
+        eye.scale.y = height * (1 - .88 * Math.min(1, travel.drowse) * (1 - opening));
+      }
       turn('head', travel.drowse * (.28 + Math.sin(time * 2.2) * .047), 0, -.15 * travel.drowse);
       turn('chest', .018 * Math.sin(time * 2.2));
       turn('head', .18 * travel.point + .12 * travel.pat + .22 * travel.gaze + (response ? .22 * Math.sin(time * 5) * gesture : 0));
