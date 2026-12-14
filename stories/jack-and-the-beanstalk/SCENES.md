@@ -40,7 +40,7 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 
 ## Scene 5 · The Giant’s Kitchen
 
-- Lokasi: dapur kastel dengan tampilan rumah boneka, perapian, rak panci, meja kayu besar, dan cangkir sebesar tong.
+- Lokasi: dapur kastel yang diperluas dengan plafon papan, balok terbuka, alat masak gantung, perapian, dan cangkir sebesar tong. Jelaga, noda lantai, remah, karung, peti tua, dan sarang laba-laba memberi kesan kumuh. Sudut kamera bermain rendah dan dekat dengan Jack. Bentuk raksasa mengikuti referensi, dengan tubuh bulat, baju merah bata, rambut cokelat, dan janggut tebal.
 - Pembukaan (13,45 detik): Jack mengintip dari balik teko. Raksasa masuk membawa ayam dan harpa, menaruh keduanya di meja, lalu duduk. Ayam bertelur emas, harpa memainkan melodi, dan raksasa tertidur.
 - Ketuk ayam untuk mendengar kotek dan melihat sayapnya bergerak, telur untuk membuatnya bergoyang, atau teko untuk melihat uap. Harpa bisa diketuk untuk memainkan melodi dan cinematic pendek. Raksasa mengangguk dan mendengkur saat diketuk setelah pembukaan.
 - Mode reduced motion langsung menampilkan keadaan setelah raksasa tertidur. Set dapur dan model ayam, telur, serta harpa disiapkan untuk dipakai lagi di Scene 6.

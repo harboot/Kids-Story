@@ -19,10 +19,10 @@ const PEOPLE = {
     top: '#af6d43', bottom: '#414653', trousers: 'trousers', shoes: '#4e3832',
   },
   giant: {
-    name: 'Giant', hair: '#654933', style: 'side_parted', skin: '#d79e76',
-    body: { height: 1.93, headSize: 1.24, chestScale: 1.21, shoulderWidth: .56, armThickness: 1.15 },
-    face: { eyebrowShape: 'arched', facialHair: 'mustache', eyeSize: .96, jawWidth: 1.26 },
-    top: '#6b7195', bottom: '#584840', trousers: 'trousers', shoes: '#493733',
+    name: 'Giant', hair: '#4f3124', style: 'short', skin: '#dc9e7e',
+    body: { preset: 'heavy', height: 1.93, headSize: 1.36, chestScale: 1.42, chestDepth: 1.39, shoulderWidth: .61, armThickness: 1.3 },
+    face: { eyebrowShape: 'angled', facialHair: 'mustache', eyeSize: 1.12, noseSize: 1.47, headWidth: 1.11, jawWidth: 1.28 },
+    top: '#9d4939', bottom: '#503a32', trousers: 'trousers', shoes: '#3e2b23',
   },
   mother: {
     name: 'Mother', hair: '#533731', style: 'bun', skin: '#daa37c',
@@ -81,7 +81,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     clothing: {
       top: { style: 'long_sleeve_shirt', color: top },
       bottom: { style: trousers, color: bottom },
-      footwear: { style: 'shoes', color: shoes },
+      footwear: { style: giant ? 'boots' : 'shoes', color: shoes },
     },
   }, child ? { hooks: { parts: { hair: context => buildJackCurls(THREE, context) } } } : undefined);
   const object = addGroup(THREE, scene, name, home.x, 0, home.z, home.yaw);
@@ -107,9 +107,25 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(box, matte(0x7b3837), 0, .084, .105, .23, .095, .049, chest);
     mesh(facet, matte(0xc97951), .048, .005, .123, .066, .13, .037, chest).rotation.z = .23;
   } else if (giant) {
-    mesh(box, matte(0x684c46), 0, -.129, .024, .45, .086, .29, chest);
-    mesh(box, matte(0xd4ae5f), 0, -.125, .179, .105, .109, .042, chest);
-    mesh(facet, matte(0xd9b572), 0, .047, .167, .064, .072, .023, chest);
+    const head = rig.joints.get('head');
+    const beard = addGroup(THREE, head, 'Giant’s thick beard');
+    const bark = matte(0x4f3124), brown = matte(0x59382a), deep = matte(0x432b23);
+    mesh(kit.round, deep, 0, -.082, .127, .238, .235, .13, beard);
+    for (const [x, y, z, width, length] of [
+      [-.169, -.014, .175, .084, .16], [.169, -.014, .175, .084, .16],
+      [-.12, -.116, .201, .094, .182], [.117, -.116, .201, .092, .183],
+      [-.053, -.17, .205, .078, .153], [.053, -.165, .206, .083, .157],
+    ]) mesh(kit.round, x > 0 ? brown : bark, x, y, z, width, length, .086, beard).rotation.z = .22 * Math.sign(x);
+    for (const side of [-1, 1]) {
+      mesh(kit.round, deep, side * .088, .036, .196, .105, .039, .066, beard).rotation.z = side * -.24;
+      mesh(kit.round, matte(0xca886e), side * .137, .09, .147, .069, .056, .039, head);
+      mesh(kit.round, bark, side * .178, .138, -.016, .072, .159, .093, head);
+    }
+    for (let i = -2; i <= 2; i++) {
+      mesh(kit.round, i % 2 ? brown : bark, i * .079, .297 - Math.abs(i) * .022, .069,
+        .073, .089, .093, head).rotation.z = -.36 * i;
+    }
+    mesh(kit.round, matte(0x9d4939), 0, -.094, .086, .291, .226, .191, chest);
   } else {
     mesh(box, matte(0xffe5b8), 0, -.105, .11, .25, .36, .04, chest);
     mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);

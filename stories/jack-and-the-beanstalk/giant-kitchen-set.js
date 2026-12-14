@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { dressWornKitchen } from './kitchen-wear.js';
 
 export const KITCHEN_LAYOUT = Object.freeze({
   table: { x: 0, z: -1.25, y: 2.32 },
@@ -18,17 +19,17 @@ export function createKitchenSet(THREE, scene, kit) {
   const lightWood = matte(0xbe9262), copper = matte(0xc38156), linen = matte(0xdcbd98);
 
   // All stone tiles share a parent so they can be combined into three meshes.
-  for (let x = -5; x <= 5; x++) for (let z = -4; z <= 4; z++) {
+  for (let x = -7; x <= 7; x++) for (let z = -5; z <= 5; z++) {
     mesh(box, tile[((x + z) % 3 + 3) % 3], x * 1.32, -.12, z * 1.29, 1.302, .23, 1.274, room);
   }
-  for (let row = 0; row < 8; row++) {
-    for (let i = -5; i <= 5; i++) {
+  for (let row = 0; row < 10; row++) {
+    for (let i = -7; i <= 7; i++) {
       const x = i * 1.3 + (row % 2 ? .29 : -.29);
-      mesh(box, wall[(row * 2 + i + 6) % 3], x, row * .78 + .39, -5.77, 1.28, .759, .27, room);
+      mesh(box, wall[(row * 2 + i + 6) % 3], x, row * .78 + .39, -7.12, 1.28, .759, .27, room);
     }
-    for (let i = 0; i < 7; i++) {
-      const z = -5.14 + i * 1.01 + (row % 2) * .17;
-      for (const side of [-1, 1]) mesh(box, wall[(row + i) % 3], side * 7.11, row * .63 + .315, z, .24, .61, .99, room);
+    for (let i = 0; i < 10; i++) {
+      const z = -6.51 + i * 1.01 + (row % 2) * .17;
+      for (const side of [-1, 1]) mesh(box, wall[(row + i) % 3], side * 9.37, row * .78 + .39, z, .24, .758, .99, room);
     }
   }
 
@@ -47,7 +48,7 @@ export function createKitchenSet(THREE, scene, kit) {
     mesh(box, wood, side * .88, .78, end * .51, .23, 1.56, .23, chair);
   }
 
-  const fireplace = addGroup(THREE, room, 'Kitchen hearth', -4.6, 0, -5.39);
+  const fireplace = addGroup(THREE, room, 'Kitchen hearth', -5.25, 0, -6.72);
   mesh(box, iron, 0, 1.34, .03, 2.25, 2.64, .21, fireplace);
   for (const side of [-1, 1]) mesh(box, tile[1], side * 1.33, 1.44, .15, .42, 2.88, .64, fireplace);
   mesh(box, wood, 0, 2.83, .21, 3.09, .27, .84, fireplace);
@@ -56,7 +57,7 @@ export function createKitchenSet(THREE, scene, kit) {
     mesh(round, matte(0xe28d49), x, .46, .31, .27, .33, .24, fireplace);
     mesh(round, matte(0xeac26b), x, .45, .44, .143, .227, .118, fireplace);
   }
-  const shelf = addGroup(THREE, room, 'Shelves of copper pans', 4.72, 0, -5.46);
+  const shelf = addGroup(THREE, room, 'Shelves of copper pans', 5.54, 0, -6.79);
   for (const y of [1.51, 3.53]) {
     mesh(box, wood, 0, y, .27, 3.43, .17, .75, shelf);
     for (let i = -2; i <= 2; i++) {
@@ -64,7 +65,7 @@ export function createKitchenSet(THREE, scene, kit) {
         i * .6, y + .24, .3, 1, 1, 1, shelf);
     }
   }
-  for (const [x, z, size] of [[-4.64, 3.58, 1.13], [4.76, 2.31, 1.23], [3.99, 4.35, .83]]) {
+  for (const [x, z, size] of [[-5.88, 4.1, 1.13], [4.76, 2.31, 1.23], [5.85, 4.84, .83]]) {
     const cup = addGroup(THREE, room, 'Barrel-sized cup', x, 0, z);
     const clay = matte(x < 0 ? 0xa17e8d : 0x789493);
     mesh(new THREE.CylinderGeometry(.63, .53, 1.08, 12, 1, true), clay, 0, .57, 0, size, size, size, cup);
@@ -80,5 +81,6 @@ export function createKitchenSet(THREE, scene, kit) {
   const lid = addGroup(THREE, kettle, 'Teapot lid', 0, 1.81, 0);
   mesh(round, copper, 0, .035, 0, .63, .165, .59, lid);
   mesh(round, iron, 0, .195, 0, .12, .12, .118, lid);
+  dressWornKitchen(THREE, kit, room);
   return { kettle, lid };
 }
