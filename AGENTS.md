@@ -36,6 +36,12 @@ objects to see them react.
   action), `createStoryTap` (every other tap tells the story, with its camera moment)
   and the easing helpers `smooth`, `span`, `hold`, `turnToward`. Do not copy them into
   a scene. Older scenes keep their own copies until they are reworked.
+- A character that a scene moves in a story gives `travel` from `core/story-travel.js`:
+  `createTravel` (`{ weight, x, z, yaw, …pose channels }`), `createTravelMover` (blends
+  the root between its own spot and the travel spot, leaves a figure the scene places
+  itself alone), `createWalkCycle` and the humanoid poses `walkPose`, `carryPose`,
+  `wavePose` (blend a wave in and out over at least .7 s). The Little Mermaid's
+  swimmers keep their own `{ weight, swim, position, yaw }` contract.
 - A tap moves the camera 30% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag
   sends it back early; during the cinematic or with reduced motion the reaction

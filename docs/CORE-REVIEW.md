@@ -183,6 +183,9 @@ tes kamera per cerita, `tests/performance-budget.test.mjs`.
 Langkah 2 selesai: `core/story-timeline.js` (`createStoryClock`, `createActionClock`,
 `createStoryTap`, `smooth`/`span`/`hold`/`turnToward`) dengan `tests/story-timeline.test.mjs`;
 scene lama belum dipindah.
+Langkah 3 selesai: `core/story-travel.js` (`createTravel`, `resetTravel`, `createTravelMover`,
+`createWalkCycle`, `walkPose`, `carryPose`, `wavePose`) dengan `tests/story-travel.test.mjs`
+(termasuk perjalanan penuh di rig humanoid sungguhan); tokoh lama belum dipindah.
 
 1. **Tes bersama + anggaran performa** (temuan 3 dan 4 tes): jaring pengaman dulu. M + S.
 2. **`core/story-timeline.js`** (jam cerita, settle, story tap) + tes settle umum. M.
