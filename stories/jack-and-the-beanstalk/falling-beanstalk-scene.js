@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
-import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { BEAN_PATCH, createBeanstalk, createStalkCloudBank } from './beanstalk.js';
 import { BEAN_FARM_LAYOUT } from './beanstalk-scene.js';
@@ -24,7 +24,7 @@ const layout = {
 };
 const jackHome = { x: .14, z: 1.65, yaw: .56 };
 const motherHome = { x: 1.41, z: .42, yaw: -.93 };
-const motherPath = createPathMover([[.1, 0, .61], [1.28, 0, .38], [1.86, 0, -.86]]);
+const motherPath = createPathMover([[motherHome.x, 0, motherHome.z], [1.72, 0, -.11], [1.86, 0, -.86]]);
 const cutTimes = [4.56, 5.79, 7.02];
 const fallStart = 7.44, impact = 10.24, settle = 13.6;
 
@@ -32,15 +32,18 @@ export const FALL_POSE = { position: [3.7, 4.5, 10.8], target: [1.7, 1.18, -.49]
 export const FALL_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [.17, 1.19, .8], angle: .29, distance: 5.8, height: 1.8 },
-    { t: 2.1, look: [.41, 1.12, .63], angle: .21, distance: 5.3, height: 1.58 },
+    { t: 0, look: [1.4, 1.5, -.45], angle: .22, distance: 6.7, height: 2 },
+    { t: 1.55, look: [1.87, 1.22, -.65], angle: .22, distance: 5.45, height: 1.65 },
     { t: 4.3, look: [1.98, 1.72, -1.12], angle: .08, distance: 7.1, height: 2.31 },
-    { t: 7.22, look: [3.28, 5.09, -1.37], angle: .05, distance: 10.8, height: 2.72 },
-    { t: 9.54, look: [7.0, 3.11, -2.03], angle: .12, distance: 12.3, height: 5.13 },
-    { t: 10.38, look: [7.57, 1.09, -2.26], angle: .12, distance: 12.65, height: 5.56 },
+    { t: 7.15, look: [2.65, 6.15, -1.58], angle: -.12, distance: 13.2, height: 1.35 },
+    { t: 8.52, look: [4.84, 5.58, -1.9], angle: -.16, distance: 15.25, height: 2.36 },
+    { t: 9.86, look: [7.72, 2.38, -2.32], angle: -.06, distance: 14.4, height: 3.62 },
+    { t: 10.44, look: [8.18, 1.25, -2.44], angle: .01, distance: 14.05, height: 4.62 },
+    { t: 11.33, look: [7.88, 1.22, -2.41], angle: .11, distance: 13.6, height: 4.68 },
     { t: 12.32, look: [2.14, 1.44, -.43], angle: .16, distance: 11.7, height: 3.64 },
   ],
 };
+export const RECHOP_INTRO = { ...FALL_INTRO, fromPose: true, keys: FALL_INTRO.keys.slice(1) };
 export const fallGround = (x, z) => Math.hypot(x - patch.x, z - patch.z) < 1 ? 14 : farmGround(x, z, layout);
 
 export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion = () => false }) {
@@ -66,7 +69,7 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   hinge.add(bean.stalk);
   bean.stalk.position.set(0, 0, -.19);
 
-  const { mesh, matte, box, facet } = kit;
+  const { mesh, matte, box, facet, round } = kit;
   const stump = addGroup(THREE, bean.object, 'Cut beanstalk stump', 0, 0, .19);
   const cut = mesh(new THREE.CylinderGeometry(.33, .415, .53, 10), matte(0x62853e), 0, .265, 0, 1, 1, 1, stump);
   cut.name = 'Stump base';
@@ -92,7 +95,19 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     bit.name = 'Loose bean leaf';
     return bit;
   });
+  const dust = addGroup(THREE, bean.object, 'Impact dust');
+  const dustColors = [matte(0xccab7e), matte(0xdfc397), matte(0xe6cea6)];
+  const puffs = Array.from({ length: 22 }, (_, i) => {
+    const puff = mesh(round, dustColors[i % 3], 0, 0, 0, 1, 1, 1, dust);
+    puff.name = 'Drifting dust puff';
+    return puff;
+  });
   const clock = createStoryClock({ settle, reducedMotion });
+  const riseSeconds = 2.15;
+  const rise = createActionClock(riseSeconds);
+  const rechop = createActionClock(settle);
+  let standing = false;
+  const canChop = () => clock.settled && standing && !rise.active && !rechop.active;
   let time = 0, stumpRustle = 0, vineRustle = 0;
   const stumpTap = reactiveProp('bean-stump', stump, createHitBox(THREE, stump, { radius: .65, y: .29 }),
     () => sound('leaves'), weight => { stumpRustle = weight; }, () => { stumpRustle = 0; });
@@ -101,14 +116,17 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt);
-    const falling = smooth(span(t, [fallStart, impact]));
+    const opening = clock.update(dt);
+    const replay = rechop.update(dt);
+    const rising = rise.update(dt);
+    const t = replay < 0 ? opening : replay;
+    const falling = standing ? 1 - smooth(rising < 0 ? 1 : rising / riseSeconds) : smooth(span(t, [fallStart, impact]));
     const bounce = falling < 1 ? 0 : .045 * hold(t, [impact, impact + .16], .16);
     hinge.rotation.z = -1.515 * falling + bounce;
     bean.pose(1, time, .55 * Math.max(stumpRustle, vineRustle) + .82 * hold(t, [fallStart, impact], .42));
-    top.visible = t >= cutTimes[2];
+    top.visible = falling > .015 || (!standing && t >= cutTimes[2]);
     clouds.position.x = patch.x + 1.3 * falling;
-    const scattered = t >= fallStart + .18 && t < impact + 1.24;
+    const scattered = !standing && t >= fallStart + .18 && t < impact + 1.24;
     leaves.visible = scattered;
     if (scattered) leafBits.forEach((bit, i) => {
       const drift = smooth(span(t, [fallStart + .18 + i * .045, impact + 1.24]));
@@ -118,21 +136,31 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
       bit.rotation.set(drift * 7 + phase, phase + 3 * drift, drift * 5);
       bit.scale.set(.15 * drift, .028 * drift, .087 * drift);
     });
-    const embrace = hold(t, [.48, 1.64], .52);
-    const approach = smooth(span(t, [2.14, 3.73]));
+    const dustAge = t - impact;
+    dust.visible = !standing && dustAge >= 0 && dustAge < 2.06;
+    if (dust.visible) puffs.forEach((puff, i) => {
+      const phase = i * 2.4, along = 1.5 + i * .51;
+      const age = dustAge - .018 * (i % 8);
+      const spread = smooth(age / 1.55);
+      const size = (.39 + .125 * (i % 5)) * smooth(age / .18) * (1 - smooth(span(age, [.45, 1.85])));
+      puff.position.set(along + Math.cos(phase) * spread * 1.48, .08 + .77 * spread + size * .24,
+        -.15 * along + Math.sin(phase) * (.27 + spread * 1.27));
+      puff.scale.set(size * 1.36, size * .58, size);
+      puff.rotation.y = phase + spread;
+    });
+    const approach = smooth(span(t, [.79, 3.73]));
     const withdraw = smooth(span(t, [10.29, 11.74]));
     const spot = motherPath.progress(approach).position;
     const chopping = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .48, beat + .08], .28), 0);
     const swing = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .19, beat + .01], .19), 0);
     Object.assign(mother.travel, {
       weight: 1, x: spot[0] + (motherHome.x - spot[0]) * withdraw, z: spot[2] + (motherHome.z - spot[2]) * withdraw,
-      yaw: .11 + 2.71 * approach - 3.75 * withdraw, embrace, chopping, swing,
-      walk: hold(t, [2.14, 3.4], .33) + hold(t, [10.29, 11.43], .31),
+      yaw: motherHome.yaw + 3.75 * (approach - withdraw), chopping, swing,
+      walk: hold(t, [.79, 3.4], .33) + hold(t, [10.29, 11.43], .31),
     });
-    axe.visible = t >= 3.46 && t < 10.3;
+    axe.visible = t < 10.3;
     axe.rotation.set(-.39 + .85 * swing, 0, 0);
-    Object.assign(jack.travel, { weight: 1, embrace, z: jackHome.z - .37 * embrace,
-      yaw: Math.PI - 2.58 * smooth(span(t, [2.08, 3.45])), gaze: -.54 * hold(t, [7.62, 10], .68) });
+    Object.assign(jack.travel, { weight: 1, gaze: -.54 * hold(t, [7.62, 10], .68) });
     jack.update(dt);
     mother.update(dt);
     if (axe.visible && swing > 0) {
@@ -141,10 +169,11 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
       axe.quaternion.slerp(strikeRotation, swing);
     }
     shadows();
-    if (clock.active) {
-      for (const beat of cutTimes) if (clock.passed(beat)) sound('stalkChop');
-      if (clock.passed(fallStart)) sound('stalkCreak');
-      if (clock.passed(impact)) { sound('stalkFall'); henTap.onTap(); }
+    const cueClock = replay < 0 ? clock : rechop;
+    if (clock.active || replay >= 0) {
+      for (const beat of cutTimes) if (cueClock.passed(beat)) sound('stalkChop');
+      if (cueClock.passed(fallStart)) sound('stalkCreak');
+      if (cueClock.passed(impact)) { sound('stalkFall'); henTap.onTap(); }
     }
     henTap.update(dt);
     stumpTap.update(dt);
@@ -155,6 +184,9 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   function reset() {
     time = 0;
     clock.reset();
+    rise.reset();
+    rechop.reset();
+    standing = false;
     jack.reset();
     mother.reset();
     henTap.reset();
@@ -167,7 +199,26 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [jack, mother, henTap, stumpTap, vineTap, ...props].map(toTapTarget),
+    tapTargets: [jack, {
+      ...mother, cinematic: () => canChop() ? RECHOP_INTRO : null,
+      onTap() {
+        if (canChop()) {
+          standing = false;
+          rechop.start();
+        } else {
+          mother.onTap();
+        }
+      },
+    }, henTap, stumpTap, {
+      ...vineTap, onTap() {
+        if (clock.settled && !standing && !rechop.active) {
+          standing = true;
+          rise.start();
+          sound('stalkRise');
+        }
+        vineTap.onTap();
+      },
+    }, ...props].map(toTapTarget),
     update, reset, music,
   });
 }
