@@ -4,6 +4,8 @@ import { createMagicBeansScene } from './magic-beans-scene.js';
 
 import { createBeanstalkScene } from './beanstalk-scene.js';
 
+import { createAboveCloudsScene } from './above-clouds-scene.js';
+
 export default {
   ...metadata,
   load() {
@@ -12,6 +14,7 @@ export default {
         { id: 'farm', build: createFarmScene },
         { id: 'magic-beans', build: createMagicBeansScene },
         { id: 'beanstalk', build: createBeanstalkScene },
+        { id: 'above-clouds', build: createAboveCloudsScene },
       ],
     };
   },

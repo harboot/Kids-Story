@@ -279,5 +279,6 @@ waves goodbye as they head for market. Open it with
 `?story=jack-and-the-beanstalk&scene=farm`. In **The Magic Beans**, Jack trades
 the cow for three glowing beans on the road to market. Open it with
 `?story=jack-and-the-beanstalk&scene=magic-beans`. In **The Beanstalk Grows**, the beans sprout at dawn. Open it with
-`?story=jack-and-the-beanstalk&scene=beanstalk`. Scenes 4–8 are outlined in
+`?story=jack-and-the-beanstalk&scene=beanstalk`. In **Above the Clouds**, Jack climbs to a castle beyond a stone bridge. Open it with
+`?story=jack-and-the-beanstalk&scene=above-clouds`. Scenes 5–8 are outlined in
 [the story plan](stories/jack-and-the-beanstalk/PLAN.md).
