@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
+import { createFarmScene, FARM_LAYOUT, FAREWELL_CINEMATIC } from '../stories/jack-and-the-beanstalk/farm-scene.js';
+
+const advance = (farm, seconds) => {
+  for (let frame = 0; frame < Math.round(seconds * 60); frame++) farm.update(1 / 60);
+};
+const position = figure => [figure.object.position.x, figure.object.position.z].map(value => Number(value.toFixed(4)));
+
+test('Jack receives the lead, walks out with the cow, waves and can replay', () => {
+  const cues = [];
+  const root = new THREE.Scene();
+  const farm = createFarmScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
+  const [jack, mother, cow] = farm.tapTargets;
+  const ropeStart = root.getObjectByName('Cow lead rope').children[0].position;
+  const initialRope = ropeStart.clone();
+  assert.deepEqual(position(jack), [FARM_LAYOUT.jackStart.x, FARM_LAYOUT.jackStart.z]);
+  assert.deepEqual(position(cow), [FARM_LAYOUT.cowStart.x, FARM_LAYOUT.cowStart.z]);
+  advance(farm, 5.2);
+  assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo]);
+  assert.ok(ropeStart.distanceTo(initialRope) > .3, 'lead transfers to Jack');
+  advance(farm, 2.2);
+  assert.ok(jack.object.position.z > FARM_LAYOUT.jackStart.z);
+  assert.ok(cow.object.position.z > FARM_LAYOUT.cowStart.z);
+  advance(farm, 2.85);
+  assert.ok(jack.object.getObjectByName('rightShoulder').rotation.x < -1, 'Jack waves');
+  assert.ok(mother.object.getObjectByName('leftShoulder').rotation.x < -1, 'Mother waves back');
+  advance(farm, 2);
+  assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z]);
+  assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
+  assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo, SOUNDS.steps, SOUNDS.wave]);
+
+  assert.equal(jack.cinematic(), FAREWELL_CINEMATIC);
+  assert.equal(jack.onTap(), 'story');
+  advance(farm, 7);
+  assert.equal(jack.cinematic(), null);
+  assert.equal(jack.onTap(), 'reaction');
+  advance(farm, 2.5);
+  assert.equal(jack.cinematic(), FAREWELL_CINEMATIC);
+
+  farm.reset();
+  assert.deepEqual(position(jack), [FARM_LAYOUT.jackStart.x, FARM_LAYOUT.jackStart.z]);
+  assert.ok(ropeStart.distanceTo(initialRope) < .001);
+  assert.equal(jack.cinematic(), null);
+});
+
+test('reduced motion starts with both travelers by the gate without playing opening cues', () => {
+  const cues = [];
+  const farm = createFarmScene({
+    THREE, scene: new THREE.Scene(), reducedMotion: () => true, audio: { playCue: cue => cues.push(cue) },
+  });
+  const [jack, , cow] = farm.tapTargets;
+  assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z]);
+  assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
+  assert.deepEqual(cues, []);
+});

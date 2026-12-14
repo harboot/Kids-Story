@@ -21,6 +21,11 @@ export const stories = {
     thumbnail: asset('./stories/pinocchio/thumbnail.webp'),
     loadModule: () => import('./stories/pinocchio/index.js'),
   },
+  'jack-and-the-beanstalk': {
+    ...storyMetadata['jack-and-the-beanstalk'],
+    thumbnail: asset('./stories/jack-and-the-beanstalk/thumbnail.webp'),
+    loadModule: () => import('./stories/jack-and-the-beanstalk/index.js'),
+  },
 };
 
 export function startStory(root) {
