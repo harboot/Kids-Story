@@ -9,7 +9,7 @@ import { pulse } from '../../core/tap-reactions.js';
 import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
-import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
+import { createKitchenSet, KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from './giant-kitchen-set.js';
 import { createKitchenGags } from './kitchen-gags.js';
 import { createKitchenTreasures } from './kitchen-treasures.js';
 import { metadata } from './metadata.js';
@@ -18,7 +18,7 @@ const L = KITCHEN_LAYOUT;
 const jackHome = { x: -3.57, z: 1.82, yaw: 2.84 };
 const giantHome = { ...L.chair, yaw: 0 };
 const giantPath = createPathMover([[3.32, 0, -4.31], [1.86, 0, -4.15], [L.chair.x, 0, L.chair.z]]);
-export const KITCHEN_POSE = { position: [-3.47, 1.78, 7.96], target: [-1.05, 2.58, -.91], turnLimit: .53 };
+export const KITCHEN_POSE = { position: [-3.47, 1.78, 7.96], target: [-1.05, 2.58, -.91], turnLimit: 1.06 };
 export const KITCHEN_STEPS = {
   arrive: [.65, 3.09], lower: [3.28, 4.95], seat: [4.43, 5.53],
   lay: [5.5, 6.44], egg: 6.02, harp: 7.04, sleep: [8.49, 11.1], settle: 13.45,
@@ -44,7 +44,7 @@ export const HARP_LOOK = {
 
 export function kitchenGround(x, z) {
   if (z < -7.05 && Math.abs(x) < 9.69) return 7.8;
-  if (Math.abs(x) > 9.18 && Math.abs(x) < 9.57 && z < 2.7 && z > -7.44) return 7.8;
+  if (Math.abs(x) > 9.18 && Math.abs(x) < 9.57 && z < KITCHEN_SIDE_WALL.frontZ && z > -7.44) return 7.8;
   if (Math.abs(x) < 3.31 && Math.abs(z - L.table.z) < 1.53) return 2.32;
   if (Math.hypot(x - L.kettle.x, z - L.kettle.z) < 1.42) return 2.08;
   if (Math.hypot(x - L.chair.x, z - L.chair.z) < 1.38) return 3.43;
