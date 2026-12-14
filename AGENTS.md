@@ -117,7 +117,7 @@ In "Pinocchio", and in every new scene, the scene merges plain model parts that 
 a parent and a material before it starts (`mergeRigidParts` in `core/merge-parts.js`,
 called once at the end of the build): give any mesh that is animated or changed on its
 own a name (or put it in its own group), and keep `tests/pinocchio-merge.test.mjs`
-passing (a new story adds the same check for its scenes). Build tap targets with
+passing (a new story adds the same check, `checkMergeSafety`, for its scenes). Build tap targets with
 `toTapTarget` (`core/story-scene.js`) and a story's `createStorySound` with
 `createCueSound` (`core/story-sound.js`); `tests/story-helpers.test.mjs` checks that every
 `sound('…')` name a scene uses exists.
@@ -125,6 +125,11 @@ passing (a new story adds the same check for its scenes). Build tap targets with
 Balance quality with mobile performance. Measure before optimizing and follow the
 Kids-World
 [CORE performance standards](https://github.com/harboot/Kids-World/blob/main/docs/core-performance.md).
+
+## New stories
+
+Follow [docs/NEW-STORY.md](docs/NEW-STORY.md): files, registration, a scene built on the
+shared helpers, the story's test files and a checklist per scene.
 
 ## Testing
 

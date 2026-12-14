@@ -2,6 +2,7 @@
 // test files call these instead of copying them:
 //   checkScaleAndTempo(story, { main, scenery })   size and tempo rules per scene
 //   checkCameraClearance(label, entries)           opening and tap cinematics stay clear
+//   checkMergeSafety(story)                        merged parts (core/merge-parts.js) never change by themselves
 // Helpers live in tests/helpers/, which `node --test` does not run on its own.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -9,6 +10,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { createSceneLoader } from '../../core/scene-loader.js';
 import { createStoryIntro } from '../../core/story-intro.js';
 import { createSceneOrbit } from '../../core/scene-orbit.js';
+import { mergeCandidates, mergeParts } from '../../core/merge-parts.js';
 
 export const MIN_SIZE = 1.4; // no tappable character or animal is smaller (AGENTS.md)
 export const MAX_JOINT_STEP = .13; // radians a joint may turn in one frame at 60 fps
@@ -142,4 +144,30 @@ export function measureScene(root) {
     triangles += ((index ? index.count : attributes.position.count) / 3) * (node.isInstancedMesh ? node.count : 1);
   });
   return { meshes, triangles: Math.round(triangles), lights };
+}
+
+/**
+ * The draw-call merge (core/merge-parts.js) bakes plain parts that share a parent and a
+ * material; that is only safe if no such part ever moves, turns, scales, hides or
+ * reshapes by itself. Built without the merge, every scene runs its opening and every
+ * tap (twice), and no candidate may change. Give a part that changes a name.
+ */
+export function checkMergeSafety(story) {
+  const factories = story.load().sceneFactories;
+  const snapshot = mesh => [...mesh.matrix.elements.map(n => n.toFixed(5)), mesh.visible, mesh.parent?.uuid, mesh.material.uuid, mesh.geometry.uuid, mesh.geometry.attributes.position.version].join('|');
+  factories.forEach((entry, index) => test(`${entry.id}: merged parts never change by themselves`, () => {
+    mergeParts.enabled = false;
+    try {
+      const { loader, scene } = buildScene(factories, index);
+      const candidates = mergeCandidates(scene.scene).filter(mesh => mesh.visible);
+      const start = candidates.map(mesh => { mesh.updateMatrix(); return snapshot(mesh); });
+      const check = when => candidates.forEach((mesh, i) => { mesh.updateMatrix(); assert.equal(snapshot(mesh), start[i], `${mesh.parent?.name} › a part changes ${when}`); });
+      for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
+      for (const round of [0, 1]) for (const target of scene.tapTargets) {
+        target.onTap({});
+        for (let frame = 0; frame < 60 * (round ? 1 : 4.5); frame++) { scene.update(1 / 60); if (frame % 6 === 0) check(`after a tap on ${target.id}`); }
+      }
+      loader.unload();
+    } finally { mergeParts.enabled = true; }
+  }));
 }

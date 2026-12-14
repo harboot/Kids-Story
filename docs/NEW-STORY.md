@@ -1,0 +1,124 @@
+# Adding a new story
+
+A guide and checklist for story 4 and later. The rules themselves are in
+[AGENTS.md](../AGENTS.md); this page puts them in the order you meet them. The three
+existing stories were built before the shared helpers existed and still copy some of
+them: follow this page rather than their code where the two differ.
+
+## 1. Plan
+
+- Write the story plan in the project's plan file for the story (one MD file per story,
+  `sceneN:` lines with Lokasi, Klik, Teks in English) and agree it with the user.
+- Public-domain tale, original character designs (never a film adaptation's look).
+- 9 or 10 scenes. Each scene: a story card text of one to three short sentences
+  (`tests/stories.test.mjs` checks the count; keep it short for portrait), an opening of
+  up to 14 seconds that *shows* the beat with characters acting, and one story tap.
+
+## 2. Files
+
+```
+stories/<id>/
+  metadata.js      id, title, canvasLabel, scenes [{ id, title, text }] (frozen)
+  index.js         default { ...metadata, load() { return { sceneFactories } } }
+  audio.js         SOUNDS (core/audio-cues.js format), music, createStorySound
+  characters.js    the cast (Universal Humanoid rig from core/humanoid/)
+  <set>.js         sets and props, reused by later scenes with a seed or options
+  <scene>-scene.js one file per scene: layout, STEPS, INTRO, story tap, build
+  SCENES.md        what the code does, in Indonesian (kept in step with the code)
+  PLAN.md          the cinematic plan, in Indonesian
+  thumbnail.webp   480 × 270
+```
+
+Register the story in `stories/catalog.js` (metadata) and `story.js` (thumbnail and
+`loadModule`). `audio.js` ends with
+`export const createStorySound = audio => createCueSound(audio, SOUNDS);`
+(`core/story-sound.js`).
+
+## 3. A scene, built on the shared helpers
+
+```js
+import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
+import { createStoryClock, createActionClock, createStoryTap, hold, span, smooth, turnToward } from '../../core/story-timeline.js';
+import { createPathMover } from '../../core/path-mover.js';
+import { resetTravel } from '../../core/story-travel.js';
+import { mergeRigidParts } from '../../core/merge-parts.js';
+
+export const MEADOW_LAYOUT = Object.freeze({ hero: { x: 1.6, z: 2.4, yaw: -.4 }, house: { x: -4, z: -3 } });
+// The height the camera must clear at (x, z): exported for tests/<id>-camera.test.mjs.
+export const meadowGround = (x, z) => (Math.hypot(x - MEADOW_LAYOUT.house.x, z - MEADOW_LAYOUT.house.z) < 3 ? 5 : 0);
+export const MEADOW_STEPS = Object.freeze({ walk: [1, 4], wave: [4.4, 6], settle: 12 });
+export const MEADOW_INTRO = Object.freeze({ duration: 12, keys: [/* camera keys in step with the STEPS */] });
+export const DANCE = Object.freeze({ end: 6 });
+export const DANCE_CINEMATIC = Object.freeze({ duration: 6.6, fromPose: true, absolute: true, keys: [/* … */] });
+
+export function createMeadowScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: MEADOW_INTRO });
+  // … kit, lighting, set, characters (each with `travel`, `busy`, `onTap`, `reset`) …
+  const S = MEADOW_STEPS, path = createPathMover([[-3, 0, 6], [0, 0, 4], [1.6, 0, 2.4]]);
+  let heading = 0;
+  const clock = createStoryClock({ settle: S.settle, reducedMotion,
+    ready: () => !hero.busy, onSettle: () => { resetTravel(hero.travel); hero.reset(); } }); // back on its spot, taps from the first reaction
+  const opening = {
+    update(dt) {
+      const t = clock.update(dt);
+      if (clock.settled) return;                     // play has started
+      const place = path.progress(smooth(span(t, S.walk)));
+      heading = turnToward(heading, place.yaw, dt);
+      Object.assign(hero.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading,
+        walk: hold(t, S.walk, .4), wave: hold(t, S.wave, .7) });   // a wave needs edges of at least .7 s
+      if (clock.passed(S.wave[0])) sound('hello');
+    },
+    reset() { clock.reset(); heading = 0; },
+  };
+  const dance = createActionClock(DANCE.end, { onEnd: () => { hero.travel.dance = 0; } });
+  const story = createStoryTap({ plan: DANCE_CINEMATIC,
+    ready: () => clock.settled && !dance.active && !hero.busy, playing: () => dance.active,
+    start: () => { dance.start(); sound('dance'); }, react: hit => hero.onTap(hit) });
+
+  const targets = [{ ...hero, cinematic: story.cinematic, onTap: story.onTap }, house, …];
+  const things = [opening, { update: dt => dance.update(dt), reset: () => { dance.reset(); story.reset(); } }, hero, house, …];
+  mergeRigidParts(THREE, scene);                     // last: fewer draw calls on phones
+  return template.complete({ tapTargets: targets.map(toTapTarget), music,
+    update(dt) { for (const thing of things) thing.update(dt); },
+    reset() { for (const thing of things) thing.reset(); } });
+}
+```
+
+A character a scene moves gives `travel` from `core/story-travel.js`
+(`createTravel`, `createTravelMover`, `createWalkCycle`, `walkPose`, `carryPose`,
+`wavePose`) and a `busy` flag that is true while a reaction plays.
+
+## 4. Tests for the story
+
+Copy these and fill in the story's own lists:
+
+- `tests/<id>-scale-tempo.test.mjs`: `checkScaleAndTempo(story, { main, scenery })`.
+- `tests/<id>-camera.test.mjs`: `checkCameraClearance('<id>', [{ name, plan, ground, reach }])`
+  for every `*_INTRO` and story-tap `*_CINEMATIC`, using the ground functions the scenes
+  export.
+- `tests/<id>-merge.test.mjs`: `checkMergeSafety(story)`.
+- A test per scene for its story beats (who is where at which step, the story tap
+  alternating), as the existing `<story>-<scene>-story` tests do.
+
+These run without any change elsewhere: `stories.test.mjs` (metadata, taps, update and
+reset), `story-replay.test.mjs` (openings of at most 14 s replay their sounds),
+`performance-budget.test.mjs` (700 visible meshes, 400k triangles, 5 lights; quality first)
+and `story-helpers.test.mjs` (every `sound('…')` name exists).
+
+## 5. Checklist for each scene
+
+- [ ] Every important object is a tap target with a short, repeatable reaction; small
+      objects have a hit box (`createHitBox`).
+- [ ] No tappable figure smaller than 1.4; the scene's main character is the largest.
+- [ ] Reactions 1.6 to 2.6 s, driven by phase clocks; waves eased over ≥ .7 s; story code
+      never re-triggers a figure while it is `busy`.
+- [ ] The opening shows the beat (up to 14 s), settles with `createStoryClock`, and
+      `reset()` puts everything back (the replay button plays it again).
+- [ ] One story tap with `createStoryTap` (every other tap) and a `fromPose` cinematic.
+- [ ] Camera keys clear roofs and props in landscape and portrait (1.45×), move less than
+      .45 per frame (allow ≥ 2.4 s for a far jump), and never enter an interior's walls
+      (`turnLimit` for doll's-house interiors).
+- [ ] `mergeRigidParts` at the end of the build; animated parts have names.
+- [ ] Sounds named in `SOUNDS`; one music score per story.
+- [ ] `node scripts/generate-sw.mjs`, then `node --test`.
+- [ ] SCENES.md and the project plan file updated; the user tests by hand in the browser.
