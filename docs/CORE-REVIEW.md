@@ -180,6 +180,9 @@ file di `sw.js`) dan hanya unduh yang berubah. Semua cerita tetap tersedia offli
 
 Status: rencana disetujui pengguna (2026-12-14). Langkah 1 selesai: `tests/helpers/story-checks.mjs`,
 tes kamera per cerita, `tests/performance-budget.test.mjs`.
+Langkah 2 selesai: `core/story-timeline.js` (`createStoryClock`, `createActionClock`,
+`createStoryTap`, `smooth`/`span`/`hold`/`turnToward`) dengan `tests/story-timeline.test.mjs`;
+scene lama belum dipindah.
 
 1. **Tes bersama + anggaran performa** (temuan 3 dan 4 tes): jaring pengaman dulu. M + S.
 2. **`core/story-timeline.js`** (jam cerita, settle, story tap) + tes settle umum. M.
