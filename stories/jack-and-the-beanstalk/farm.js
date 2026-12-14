@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { reactiveProp } from './farm-props.js';
 
 const pathCenter = z => .62 + .3 * Math.max(0, z - 1);
 
@@ -19,14 +19,6 @@ function createTerrainPath(THREE) {
       return color.copy(green).lerp(shade, texture).lerp(dirt, road);
     },
   });
-}
-
-function reactiveProp(id, object, hit, onSound, apply, rest) {
-  const reaction = createTapReaction({ duration: 2.2, apply: t => apply(pulse(t) ** 2), rest });
-  return {
-    id, object, hit, onTap() { reaction.trigger(); onSound(); },
-    update: reaction.update, reset: reaction.reset,
-  };
 }
 
 export function createFarmSet({ THREE, scene, kit, sound }, layout) {
@@ -122,13 +114,48 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout) {
     const distance = 19 + random() * 8;
     mesh(round, leaves[i % leaves.length], Math.sin(a) * distance, -.9, Math.cos(a) * distance, 7 + random() * 5, 2.6 + random() * 3, 7, scenery);
   }
-  const soil = matte(0xa4794f);
-  for (let row = 0; row < 3; row++) {
-    mesh(round, soil, 4.4 + row * .65, .015, -2.8, .34, .09, 1.24, scenery);
+  // Cluster the small static details around farm structures and the gate edges.
+  const hay = [0xd0a64f, 0xe1bd68, 0xb88640].map(matte);
+  for (const [x, y, z, yaw] of [[5.5, .21, 2.63, .14], [6.24, .21, 2.78, -.18], [5.91, .62, 2.7, .23], [-3.41, .2, 5.38, -.3]]) {
+    const bale = addGroup(THREE, scenery, 'Hay bale', x, y, z, yaw);
+    mesh(box, hay[0], 0, 0, 0, .73, .41, .53, bale);
+    for (const side of [-1, 1]) mesh(box, hay[2], .21 * side, 0, 0, .049, .431, .547, bale);
     for (let i = 0; i < 4; i++) {
-      const plant = mesh(facet, leaves[i % leaves.length], 4.4 + row * .65, .15, -3.5 + i * .46, .2, .25, .16, scenery);
-      plant.rotation.z = (i % 2 ? 1 : -1) * .5;
+      mesh(box, hay[i % 2], 0, -.128 + i * .071, .272, .69, .016, .02, bale);
     }
+  }
+  const log = new THREE.CylinderGeometry(.105, .116, .59, 8).rotateX(Math.PI / 2);
+  const grain = new THREE.CircleGeometry(.095, 8);
+  for (const [i, [dx, y]] of [[-.26, .12], [0, .12], [.26, .12], [-.13, .31], [.13, .31], [0, .49]].entries()) {
+    mesh(log, beam, .71 + dx, y, -3.93 + (i % 2) * .05, 1, 1, 1, scenery);
+    mesh(grain, fence, .71 + dx, y, -3.623 + (i % 2) * .05, 1, 1, 1, scenery);
+  }
+  const barrel = new THREE.CylinderGeometry(.24, .22, .62, 12);
+  const hoop = new THREE.CylinderGeometry(.247, .247, .052, 12, 1, true);
+  for (const [x, z] of [[-.11, -1.18], [.53, -2.29], [-3.83, -4.88]]) {
+    mesh(barrel, fence, x, .31, z, 1, 1, 1, scenery);
+    for (const y of [.18, .47]) mesh(hoop, beam, x, y, z, 1, 1, 1, scenery);
+  }
+  const stone = [0xaaa492, 0xbdb198, 0x9c9e88].map(matte);
+  for (let i = 0; i < 14; i++) {
+    const px = -6.3 + i * .38, pz = -5.4 + Math.sin(i * .6) * .2;
+    for (const row of [0, 1]) {
+      mesh(round, stone[(i + row) % 3], px + row * .13, .12 + row * .19, pz, .25, .146, .28, scenery);
+    }
+  }
+  for (const [px, pz] of [[-3.55, -1.31], [-.64, -1.31], [3.38, 3.83], [-1.78, 3.93]]) {
+    mesh(box, beam, px, .16, pz, .62, .3, .31, scenery);
+    for (let i = -1; i <= 1; i++) {
+      mesh(facet, leaves[(i + 1) % 3], px + i * .18, .32, pz, .084, .12, .075, scenery);
+      mesh(round, matte(i === 0 ? 0xf0c168 : 0xd48b8e), px + i * .18, .42, pz, .071, .058, .066, scenery);
+    }
+  }
+  for (const [x, z] of [[-5.6, -7.4], [-8, -.5], [8.6, -.8], [7.8, -7.2]]) {
+    const tree = addGroup(THREE, scenery, 'Distant orchard tree', x, 0, z);
+    mesh(new THREE.CylinderGeometry(.09, .15, 1.83, 7), beam, 0, .91, 0, 1, 1, 1, tree);
+    mesh(round, leaves[0], -.31, 1.85, 0, .67, .86, .72, tree);
+    mesh(round, leaves[1], .32, 2, -.07, .66, .85, .67, tree);
+    mesh(round, leaves[2], 0, 2.33, 0, .59, .73, .67, tree);
   }
   const cream = matte(0xfff0c1), lilac = matte(0xbb9bd4), pollen = matte(0xeeb448);
   for (let i = 0; i < 58; i++) {

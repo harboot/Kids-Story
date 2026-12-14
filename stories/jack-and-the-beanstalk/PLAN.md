@@ -4,7 +4,7 @@ Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada
 
 **scene1: Off to Market** - Kamera turun dari atas pondok ke halaman. Ibu menunjukkan ember susu kosong, menyerahkan tali sapi kepada Jack, lalu Jack mengelus sapi dan menuntunnya menuju pasar sambil melambai.
 - Lokasi: halaman pondok, kebun, pagar, dan jalan tanah ke pasar.
-- Klik: Jack, Ibu, sapi, ember susu, pintu pondok, pohon buah.
+- Klik: Jack, Ibu, sapi, ember susu, pintu pondok, pohon buah, sumur, kincir angin, jemuran, keranjang apel, ayam, dan kebun sayur.
 - Teks: “Jack and his mother had one cow, but her milk pail was empty. Mother asked Jack to take the cow to market. He patted her nose and waved goodbye.”
 
 **scene2: The Magic Beans** - Kamera menyusuri jalan pasar. Seorang pedagang membuka telapak tangan dan memperlihatkan tiga biji berkilau. Jack menyerahkan tali sapi lalu menyimpan biji itu di sakunya.

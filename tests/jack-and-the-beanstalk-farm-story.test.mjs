@@ -59,3 +59,37 @@ test('reduced motion starts with both travelers by the gate without playing open
   assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
   assert.deepEqual(cues, []);
 });
+
+test('farm props can be tapped, play their own cues and restore their poses on replay', () => {
+  const scene = new THREE.Scene(), cues = [];
+  const farm = createFarmScene({
+    THREE, scene, reducedMotion: () => true, audio: { playCue: cue => cues.push(cue) },
+  });
+  const props = [
+    ['well', 'Well bucket', 'well'],
+    ['windmill', 'Windmill sails', 'mill'],
+    ['laundry', 'Hanging cloth', 'cloth'],
+    ['apple-basket', 'Basket apple', 'apples'],
+    ['chickens', 'Hen bounce', 'cluck'],
+    ['garden', 'Garden seedling', 'garden'],
+  ].map(([id, part, cue]) => {
+    const target = farm.tapTargets.find(candidate => candidate.id === id);
+    assert.ok(target, id);
+    const object = target.object.getObjectByName(part);
+    assert.ok(object, part);
+    return { target, object, cue: SOUNDS[cue], position: object.position.clone(), rotation: object.quaternion.clone() };
+  });
+  for (const { target } of props) target.onTap();
+  advance(farm, 1.1);
+  assert.deepEqual(cues, props.map(({ cue }) => cue));
+  for (const { target, object, position, rotation } of props) {
+    assert.ok(object.position.distanceTo(position) > .01 || object.quaternion.angleTo(rotation) > .01, target.id);
+  }
+  farm.reset();
+  for (const { target, object, position, rotation } of props) {
+    assert.ok(object.position.distanceTo(position) < .001, target.id);
+    assert.ok(object.quaternion.angleTo(rotation) < .001, target.id);
+    target.onTap();
+  }
+  assert.deepEqual(cues, [...props, ...props].map(({ cue }) => cue));
+});
