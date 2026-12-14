@@ -4,6 +4,7 @@ import { createStoryScene, createHitBox } from '../../core/story-scene.js';
 import { addGroup } from '../../core/geometry.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
@@ -39,24 +40,15 @@ export const TREEHOUSE_LAYOUT = Object.freeze({
 const L = TREEHOUSE_LAYOUT;
 const TREE = L.tree;
 
-/**
- * The 10-second cinematic follows the story text: in from the edge of the woods
- * with the low sun, up to the tree house and its lanterns, Stella floating down
- * from her round window, then Pinocchio and Stella face to face (tap Pinocchio for
- * his nose: NOSE_CINEMATIC).
- */
-export const TREEHOUSE_INTRO = Object.freeze({
-  duration: 10,
-  keys: Object.freeze([
-    { t: 0, look: [0, 3, -2], angle: .9, distance: 9, height: 1.6 },
-    { t: 2.6, look: [TREE.x, TREE.deck + .8, TREE.z], angle: .2, distance: 7, height: 1.2 },
-    { t: 4.6, look: [L.stella.x, 2.2, L.stella.z], angle: -.3, distance: 4.2, height: .6 },
-    { t: 6.4, look: [L.pinocchio.x, 1.5, L.pinocchio.z], angle: .2, distance: 2.8, height: .4 },
-    { t: 8.4, look: [L.pinocchio.x, 1.8, L.pinocchio.z], angle: .45, distance: 6, height: 1.4 },
-  ]),
-});
-// The opening, in step with the cinematic: Stella floats down from her window.
-const STEPS = Object.freeze({ descend: 2.6, arrive: 4.4 });
+// The opening (user, 2026-12-14: it tells the whole scene, nose and all): Pinocchio
+// skips through the woods past the oak (0.6 to 3.6 s), Stella floats down from her
+// window (3.5 to 5.5), she asks (6), he says yes and his nose grows four times
+// (OPEN_GROW after the lie at 6.4), he says sorry (11.4), the nose pops back (12.6)
+// and Stella lights the way home (13.2); play starts with his nose short again.
+export const TREEHOUSE_STEPS = Object.freeze({ squirrel: .4, skip: [.6, 3.6], descend: 3.5, arrive: 5.5, ask: 6, lie: 6.4, confess: 11.4, settle: 14.2 });
+const STEPS = TREEHOUSE_STEPS;
+export const OPEN_GROW = Object.freeze([1.2, 2.1, 3, 3.9]); // after the lie, a little quicker than a tap's
+export const PLAY_PATH = Object.freeze([[-3.6, 0, -.8], [-3.3, 0, 1.6], [-1.9, 0, 2.9], [-.2, 0, 3], [L.pinocchio.x, 0, L.pinocchio.z]]);
 
 // The nose cinematic (played from the current camera on a tap on Pinocchio, and back):
 // a close-up of his face, then the camera steps back, round toward his profile, as
@@ -72,6 +64,28 @@ export const NOSE_CINEMATIC = Object.freeze({
     { t: 4.2, look: along(.45), angle: FACE + 1.15, distance: 2.5, height: .2 },
     { t: 5.4, look: along(.7), angle: FACE + 1.35, distance: 3.2, height: .3 },
     { t: 6.8, look: along(.85), angle: FACE + 1.5, distance: 3.8, height: .4 },
+  ]),
+});
+
+/**
+ * The 14-second cinematic follows the story text: Pinocchio skipping through the
+ * golden woods, Stella floating down from her round window, the two face to face,
+ * then close on his face as he says yes and the camera steps back while his nose
+ * grows (leaves, birds), and wide again as he says sorry and Stella lights the way.
+ */
+export const TREEHOUSE_INTRO = Object.freeze({
+  duration: 14,
+  keys: Object.freeze([
+    { t: 0, look: [-2.8, 1.2, .6], angle: -.6, distance: 5.5, height: 1.4 },
+    { t: 2.6, look: [-.8, 1.3, 2.4], angle: .1, distance: 5, height: 1 },
+    { t: 4.4, look: [L.stella.x, 2.6, L.stella.z], angle: -.3, distance: 4.6, height: .6 },
+    { t: 6.2, look: [-.2, 1.5, 1.5], angle: .2, distance: 4, height: .5 },
+    { t: 7.3, look: along(.05), angle: FACE + .7, distance: 1.3, height: .05 },
+    { t: 8.3, look: along(.2), angle: FACE + .9, distance: 1.8, height: .1 },
+    { t: 9.2, look: along(.45), angle: FACE + 1.15, distance: 2.5, height: .2 },
+    { t: 10.1, look: along(.7), angle: FACE + 1.35, distance: 3.2, height: .3 },
+    { t: 11.2, look: along(.85), angle: FACE + 1.5, distance: 3.8, height: .4 },
+    { t: 12.6, look: [-.2, 1.7, 1.5], angle: .3, distance: 5, height: 1 },
   ]),
 });
 
@@ -167,13 +181,13 @@ export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () =
   // (NOSE_CINEMATIC): close up on his face, then back as his nose grows four times,
   // leaves at the third, birds at the fourth. Tap him again: "I'm sorry, I told a
   // lie", he hides his face, the birds fly off and his nose pops back.
-  let lie = -1, grown = 0, confess = -1;
+  let lie = -1, grown = 0, confess = -1, growAt = GROW_AT;
   const pinocchioTarget = {
     ...pinocchio,
-    cinematic: () => (lie < 0 && grown === 0 && confess < 0 ? NOSE_CINEMATIC : null),
+    cinematic: () => (story >= STEPS.settle && lie < 0 && grown === 0 && confess < 0 ? NOSE_CINEMATIC : null),
     onTap() {
-      if (lie >= 0 || confess >= 0) { sound('giggle'); return; } // mid-way: a nervous giggle
-      if (grown === 0) { lie = 0; sound('yes'); stella.onTap(); return; }
+      if (lie >= 0 || confess >= 0 || story < STEPS.settle) { sound('giggle'); return; } // mid-way (or while the opening tells it): a nervous giggle
+      if (grown === 0) { growAt = GROW_AT; lie = 0; sound('yes'); stella.onTap(); return; }
       confess = 0; pinocchio.sorry(); sound('sorry');
     },
   };
@@ -182,12 +196,12 @@ export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () =
       if (lie >= 0) {
         const before = lie;
         lie += dt;
-        for (const at_ of GROW_AT) if (before < at_ && lie >= at_) {
+        for (const at_ of growAt) if (before < at_ && lie >= at_) {
           pinocchio.nose.grow(); grown = pinocchio.nose.steps; sound('boing');
           if (grown === 3) { sound('leaves'); sparkles.emit(pinocchio.head.localToWorld(at.set(0, .2, .8)), { amount: 8, spread: .3, speed: .4, size: .06, life: 1.2, tint: 0x8fc070 }); }
           if (grown === 4) sound('sparrow');
         }
-        if (lie > GROW_AT[GROW_AT.length - 1] + 1) lie = -1;
+        if (lie > growAt[growAt.length - 1] + 1) lie = -1;
       }
       if (confess >= 0) {
         const before = confess;
@@ -200,21 +214,38 @@ export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () =
         if (confess > 2.6) confess = -1;
       }
     },
-    reset() { lie = confess = -1; grown = 0; },
+    reset() { lie = confess = -1; grown = 0; growAt = GROW_AT; },
   };
 
-  // The opening: Stella floats down from her window.
+  // The opening: Pinocchio skips through the woods, Stella floats down from her
+  // window and asks, he lies and his nose grows, he says sorry and it pops back.
   const home = new THREE.Vector3(L.stella.x, 0, L.stella.z), window = treeHouse.windowPoint.clone().setY(treeHouse.windowPoint.y - L.stella.float - 1);
-  let story = 0;
+  const play = createPathMover(PLAY_PATH);
+  const hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
+  const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
+  let story = 0, heading = PLAY_PATH[0] && Math.atan2(PLAY_PATH[1][0] - PLAY_PATH[0][0], PLAY_PATH[1][2] - PLAY_PATH[0][2]), settled = false;
+  const START_YAW = heading;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < STEPS.arrive) story = STEPS.arrive;
+      if (reducedMotion() && story < STEPS.settle) { story = STEPS.settle; heading = P.yaw; }
+      const before = story;
       story += dt;
-      const down = smooth((story - STEPS.descend) / (STEPS.arrive - STEPS.descend));
-      stella.root.position.lerpVectors(window, home, story < STEPS.descend ? 0 : down);
-      stella.root.visible = story > 1.2;
+      const t = story, passed = step => before < step && t >= step;
+      const down = smooth((t - STEPS.descend) / (STEPS.arrive - STEPS.descend));
+      stella.root.position.lerpVectors(window, home, t < STEPS.descend ? 0 : down);
+      stella.root.visible = t > 1.2;
+      if (passed(STEPS.squirrel)) oak.onTap();
+      if (passed(STEPS.ask) && !stella.busy) { stella.onTap(); sound('hello'); }
+      if (passed(STEPS.lie)) { growAt = OPEN_GROW; lie = 0; sound('yes'); }
+      if (passed(STEPS.confess)) { confess = 0; pinocchio.sorry(); sound('sorry'); }
+      if (!settled) {
+        const place = t < STEPS.skip[1] ? play.progress(smooth((t - STEPS.skip[0]) / (STEPS.skip[1] - STEPS.skip[0]))) : { position: PLAY_PATH[PLAY_PATH.length - 1], yaw: P.yaw };
+        heading = turnToward(heading, place.yaw, dt);
+        Object.assign(pinocchio.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, skip: hold(t, STEPS.skip, .5) });
+        if (t >= STEPS.settle && heading === P.yaw && lie < 0 && confess < 0 && !stella.busy && !pinocchio.busy) { settled = true; pinocchio.reset(); stella.reset(); }
+      }
     },
-    reset() { story = 0; },
+    reset() { story = 0; settled = false; heading = START_YAW; },
   };
 
   const targets = [stellaTarget, pinocchioTarget, chirpTarget, woodcutter, badger, deer, treeHouse.lanterns, oak, mushrooms, stream];

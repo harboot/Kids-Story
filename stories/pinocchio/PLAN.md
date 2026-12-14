@@ -93,7 +93,7 @@ Yang sudah ada dan bisa dipakai ulang:
 - Kamera: dari air mancur mengikuti Pinocchio ke panggung, tirai terbuka, close-up tarian, Bruno bersin, close-up koin di tangan.
 - Klik cerita: Bruno = "hadiah koin" 7 dtk. Ia bersin, terharu, memberikan koin; kamera dari bahu Bruno ke Pinocchio.
 
-**scene5: Stella's Tree House** (14 dtk)
+**scene5: Stella's Tree House** (SELESAI, 14 dtk; buku tidak digeletakkan di rumput, Pinocchio tidak menyembunyikan tangan)
 - Beat: Pinocchio bermain di hutan sepanjang sore, Stella bertanya apakah ia sudah ke sekolah, ia berbohong, hidung memanjang, ia minta maaf.
 - Pembukaan (keputusan pengguna: pembukaan menceritakan adegannya, termasuk hidung memanjang):
   - 0 sampai 3,5: Pinocchio melompat-lompat di batu pijakan sungai, mengejar tupai ke pohon ek, buku tergeletak di rumput.

@@ -5,7 +5,7 @@ import { createSceneLoader } from '../core/scene-loader.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
-import { NOSE_CINEMATIC, GROW_AT, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
+import { NOSE_CINEMATIC, GROW_AT, TREEHOUSE_LAYOUT, OPEN_GROW, TREEHOUSE_STEPS } from '../stories/pinocchio/treehouse-scene.js';
 import { DANCE_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
 
 // The growing nose belongs to scene 5 only: a tap on Pinocchio there plays a camera
@@ -31,7 +31,7 @@ test('only scene 5 lets the nose grow; no scene has a separate nose target (scen
 
 test('scene 5: a tap plays the nose cinematic and grows the nose four times; the next tap brings it back', () => {
   const { loader, scene } = build('treehouse');
-  run(scene, 11);
+  run(scene, TREEHOUSE_STEPS.settle + 1.5); // after the opening (which tells the lie itself)
   const target = scene.tapTargets.find(t => t.id === 'pinocchio');
   const nose = () => scene.scene.getObjectByName('Nose peg').scale.z;
   const short = nose();
@@ -89,5 +89,21 @@ test('scene 2: once alive, a tap on Pinocchio dances with a close-up camera mome
   assert.equal(target.cinematic(), null, 'no restart in the middle');
   run(scene, DANCE_CINEMATIC.duration);
   assert.equal(target.cinematic(), DANCE_CINEMATIC, 'again after it ends');
+  loader.unload();
+});
+
+test('scene 5: the opening tells the lie: the nose grows four times with leaves and birds, then pops back before play starts', () => {
+  const { loader, scene } = build('treehouse');
+  const target = scene.tapTargets.find(t => t.id === 'pinocchio');
+  const nose = () => scene.scene.getObjectByName('Nose peg').scale.z;
+  run(scene, TREEHOUSE_STEPS.lie - .2);
+  const short = nose();
+  assert.equal(target.cinematic(), null, 'no nose tap while the opening tells it');
+  run(scene, OPEN_GROW[3] + .9);
+  assert.ok(nose() > short * 10, 'a long nose in the opening');
+  assert.ok(scene.scene.getObjectByName('Second sparrow').visible, 'birds');
+  run(scene, TREEHOUSE_STEPS.settle - TREEHOUSE_STEPS.lie - OPEN_GROW[3] + .5);
+  assert.ok(Math.abs(nose() - short) < .01, 'short again when play starts');
+  assert.equal(target.cinematic(), NOSE_CINEMATIC, 'and the child can make it grow');
   loader.unload();
 });
