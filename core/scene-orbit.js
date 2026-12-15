@@ -4,11 +4,12 @@
 // `tiltRange` (30%) below its height above the target, and up to `tiltUp` degrees
 // (20°) steeper than 30% above it.
 // `turnLimit` (radians, optional) keeps the turn within ±turnLimit of the starting
-// side instead of a full 360° (an interior seen only through its open front).
+// side instead of a full 360°. With rotateInPlace, the camera pans and tilts
+// from the starting position and only its look target moves.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, rotateInPlace = false }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
@@ -74,9 +75,13 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
         const from = Math.atan2(height, across), to = Math.atan2(height * (1 + tiltRange), across) + tiltUp * Math.PI / 180;
         rise = across * Math.tan(Math.min(1.4, from + (to - from) * tilt));
       }
+      const offset = [Math.sin(a) * across, rise, Math.cos(a) * across];
+      if (rotateInPlace) {
+        const eye = [target[0] + dx * distanceScale, target[1] + height, target[2] + dz * distanceScale];
+        return { position: eye, target: eye.map((coordinate, i) => coordinate - offset[i]) };
+      }
       return {
-        position: [target[0] + Math.sin(a) * radius * distanceScale, target[1] + rise,
-          target[2] + Math.cos(a) * radius * distanceScale],
+        position: target.map((coordinate, i) => coordinate + offset[i]),
         target: [...target],
       };
     },

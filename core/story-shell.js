@@ -73,7 +73,12 @@ export async function createStoryShell({ root, loadThree, stories }) {
     fade,
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
-      orbit = createSceneOrbit({ position: scene.position, target: scene.target, turnLimit: scene.config?.turnLimit ?? null });
+      orbit = createSceneOrbit({
+        position: scene.position,
+        target: scene.target,
+        turnLimit: scene.config?.turnLimit ?? null,
+        rotateInPlace: scene.config?.rotateInPlace,
+      });
     },
     onChange(scene, index, count) {
       active = scene;
