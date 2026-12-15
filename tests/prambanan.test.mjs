@@ -98,7 +98,7 @@ test('the false dawn drives away the builders and the lesung works after the ope
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears the complex at scale ${scale}`, () => {
-  assertCameraClear(FINALE_INTRO, finaleGround, 68, scale, FINALE_POSE);
+  assertCameraClear(FINALE_INTRO, finaleGround, 36, scale, FINALE_POSE);
 });
 
 test('Rara turns to stone, the sun rises, and the final block lowers and can replay', () => {

@@ -103,7 +103,7 @@ export function createDistantTemples(THREE, scene, kit, courtyard = [], ringLayo
       ['Temple upper roof tiers', box, 1.38, .12, .784, 1.38, stone[1]],
       ['Temple spires', roof, 1.43, .22, .935, 1.43, stone[tier]],
     ] : pieces;
-    const footprint = ringLayouts ? 1.55 : 1;
+    const footprint = ringLayouts ? 2.325 : 1;
     for (const [name, geometry, width, height, y, depth, material, offsetZ] of architecture) {
       const batch = new THREE.InstancedMesh(geometry, material, layout.length);
       batch.name = name;
