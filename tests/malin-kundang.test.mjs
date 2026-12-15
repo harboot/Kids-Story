@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
+import { STORY_SCENE } from '../core/story-scene.js';
 import story from '../stories/malin-kundang/index.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
@@ -56,7 +57,7 @@ test('the beach stays clear of buildings and the waves run onto the sand before 
 });
 
 for (const aspect of [16 / 9, 9 / 16]) test(`return camera clears the ship at aspect ratio ${aspect}`, () => {
-  const { distanceScale } = adaptStoryFraming(RETURN_POSE.framing, aspect);
+  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...RETURN_POSE.framing }, aspect);
   assertCameraClear(RETURN_INTRO, returnGround, 43, distanceScale, RETURN_POSE);
 });
 
@@ -87,7 +88,7 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
 });
 
 for (const aspect of [16 / 9, 9 / 16]) test(`denial camera clears the village and jetty at aspect ratio ${aspect}`, () => {
-  const { distanceScale } = adaptStoryFraming(DENIAL_POSE.framing, aspect);
+  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...DENIAL_POSE.framing }, aspect);
   assertCameraClear(DENIAL_INTRO, denialGround, 37, distanceScale, DENIAL_POSE);
 });
 
