@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 
-export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 1 } = {}) {
+export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 1, carved = false } = {}) {
   const root = addGroup(THREE, scene, 'Prambanan-inspired temple', x, 0, z);
   root.scale.setScalar(scale);
   const { mesh, matte, box, round } = kit;
@@ -40,6 +40,17 @@ export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 
   }
   for (let side = 0; side < 4; side++) {
     const facade = addGroup(THREE, root, 'Carved stone panels', 0, 0, 0, side * Math.PI / 2);
+    if (carved) {
+      // Repeating lotus-like reliefs on the plinth and above the wall niches.
+      for (const [y, z, width, count] of [[.72, 2.37, 4.34, 13], [3.72, 1.69, 3.16, 11]]) {
+        block(shadow, 0, y, z, width, .18, .05, facade);
+        for (let i = 0; i < count; i++) {
+          const x = (i - (count - 1) / 2) * width / count;
+          block(i % 2 ? ash : pale, x, y, z + .034, .108, .108, .045, facade).rotation.z = Math.PI / 4;
+          block(pale, x + .116, y, z + .031, .06, .03, .04, facade);
+        }
+      }
+    }
     for (const px of [-1.045, 0, 1.045]) {
       if (side === 0 && px === 0) continue;
       block(shadow, px, 2.23, 1.651, .67, 1.43, .14, facade);
@@ -65,6 +76,16 @@ export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 
     block(stone, 0, y + .245, 0, width * .87, .49, width * .87);
     block(ash, 0, y + .064, 0, width, .128, width);
     block(pale, 0, y + .44, 0, width * .93, .068, width * .93);
+    if (carved) {
+      for (let side = 0; side < 4; side++) {
+        const cornice = addGroup(THREE, root, 'Roof tier ornament', 0, y, 0, side * Math.PI / 2);
+        block(shadow, 0, .25, width * .44, width * .65, .21, .055, cornice);
+        for (const x of [-.22, 0, .22]) {
+          block(ash, x * width, .25, width * .45, .17, .29, .12, cornice);
+          block(pale, x * width, .4, width * .45, .13, .13, .12, cornice).rotation.z = Math.PI / 4;
+        }
+      }
+    }
     for (const px of [-1, 1]) for (const pz of [-1, 1]) finial(px * width * .385, y + .12, pz * width * .385, .49 - i * .047);
   }
   finial(0, 6.62, 0, .88);

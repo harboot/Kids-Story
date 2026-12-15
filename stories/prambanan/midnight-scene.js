@@ -55,13 +55,13 @@ export function createBuilders(THREE, scene, kit, stations = [[1.98,.58],[-2.02,
   });
 }
 
-export function createDistantTemples(THREE, scene, kit, courtyard = []) {
+export function createDistantTemples(THREE, scene, kit, courtyard = [], ringLayouts) {
   const distant = addGroup(THREE, scene, 'Rows of distant temple spires');
   const { box, matte } = kit;
   const roof = new THREE.ConeGeometry(.72, 1, 4).rotateY(Math.PI / 4);
   const rows = [11, 13, 13, 15, 15, 17, 17, 19];
-  const layouts = [[], [], []];
-  rows.forEach((count, row) => {
+  const layouts = ringLayouts ?? [[], [], []];
+  if (!ringLayouts) rows.forEach((count, row) => {
     const tier = row < 2 ? 0 : row < 5 ? 1 : 2;
     for (let column = 0; column < count; column++) {
       const x = (column - (count - 1) / 2) * 3.6 + (row % 2 ? .59 : -.34);
@@ -70,7 +70,7 @@ export function createDistantTemples(THREE, scene, kit, courtyard = []) {
       layouts[tier].push([x, z, h]);
     }
   });
-  layouts[0].push(...courtyard);
+  if (!ringLayouts) layouts[0].push(...courtyard);
   const stone = [matte(0x73717a), matte(0x94919a), matte(0xa6a2a4)];
   const matrix = new THREE.Matrix4();
   const point = new THREE.Vector3();
