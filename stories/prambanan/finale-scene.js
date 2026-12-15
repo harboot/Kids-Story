@@ -135,7 +135,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
       const lift = Math.sin(Math.PI*progress);
       const angle = progress*Math.PI*2;
       root.position.set(x+3.48*Math.sin(angle)*lift,2.39*lift,z+5.1*(Math.cos(angle)-1)*lift);
-      root.rotation.y = -2.5*lift*Math.sin(angle);
+      root.rotation.y = -2.19*lift*Math.sin(angle);
       wings.forEach((wing,j) => { wing.rotation.z = (j ? 1 : -1)*lift*.66*Math.sin(flightTime*10); });
     });
     if (clock.active && clock.passed(6.48)) sound('statueRise');
