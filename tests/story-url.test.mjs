@@ -11,7 +11,7 @@ test('the scene-change callback shares the active story and scene without adding
   const noop = () => {};
   const context = {
     URL, location: { href: 'https://story.harboot.com/?fps=1#view' },
-    active: null, storyId: 'prambanan', index: 0, count: 4, scene: null,
+    active: null, drone: null, storyId: 'prambanan', index: 0, count: 4, scene: null,
     taps: { setScene: noop }, applyFraming: noop, view: { sceneChanged: noop },
     audio: { setScore: noop }, focus: { stop: noop }, moment: { stop: noop },
     intro: { setIntro: noop }, playIntro: noop, cardTitle: {}, cardText: {}, nav: {}, counter: {},

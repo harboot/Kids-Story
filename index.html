@@ -40,6 +40,12 @@
         <p id="story-text"></p>
       </div>
     </section>
+    <div id="drone-marker" aria-hidden="true" hidden></div>
+    <section id="drone-controls" aria-label="Drone view" hidden>
+      <output id="drone-coordinates" aria-live="polite"></output>
+      <button id="drone-start" type="button" hidden>Start Camera</button>
+      <button id="drone-map" type="button" hidden>Top View</button>
+    </section>
     <p id="notice" role="status" hidden>Opening the story…</p>
     <dialog id="story-picker" aria-labelledby="story-picker-title">
       <header class="dialog-header">

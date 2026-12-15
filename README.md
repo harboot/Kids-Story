@@ -285,3 +285,7 @@ the cow for three glowing beans on the road to market. Open it with
 `?story=jack-and-the-beanstalk&scene=singing-harp`. In **Down the Beanstalk**, Jack returns to the farm with the hen. Open it with
 `?story=jack-and-the-beanstalk&scene=down-beanstalk`. Scene 8 is outlined in
 [the story plan](stories/jack-and-the-beanstalk/PLAN.md).
+
+Open a story scene with `&view=drone` for a top-down map. Tap a surface to read its
+world coordinates, then choose **Start Camera**. Drag to pan 360° from the
+selected spot. **Top View** returns to the map to pick another point.

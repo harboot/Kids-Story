@@ -70,7 +70,7 @@ export function createScenePointPicker(THREE, camera, options) {
 }
 
 // The same, with the mesh that was hit: { point: [x, y, z], object } or null.
-export function createSceneHitPicker(THREE, camera, { far = 60 } = {}) {
+export function createSceneHitPicker(THREE, camera, { far = 60, accept = () => true } = {}) {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const hits = [];
@@ -89,7 +89,7 @@ export function createSceneHitPicker(THREE, camera, { far = 60 } = {}) {
     ray.intersectObject(scene, true, hits);
     for (const hit of hits) {
       const object = hit.object;
-      if (!object.isMesh || !solid(object.material) || !visibleInCamera(object, camera)) continue;
+      if (!object.isMesh || !solid(object.material) || !visibleInCamera(object, camera) || !accept(hit)) continue;
       return { point: hit.point.toArray(), object };
     }
     return null;

@@ -8,6 +8,7 @@ import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
 import { createTapFocus, focusAmount } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
+import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
 
@@ -34,6 +35,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const THREE = await threeReady;
   const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
     contextLost: () => fail('The display stopped working. Reload the page to continue.') });
+  const drone = url.searchParams.get('view') === 'drone' ? createDroneView(THREE, {
+    canvas, controls: $('#drone-controls'), coordinates: $('#drone-coordinates'),
+    startButton: $('#drone-start'), mapButton: $('#drone-map'), marker: $('#drone-marker'),
+  }) : null;
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
@@ -64,7 +69,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
-    orbit?.setDistanceScale(distanceScale);
+    orbit?.setDistanceScale(drone ? 1 : distanceScale);
+    drone?.resize();
     poseCamera();
   }
   new ResizeObserver(applyFraming).observe(canvas);
@@ -91,6 +97,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
       focus.stop();
       moment.stop();
       intro.setIntro(scene.config.intro);
+      if (drone) {
+        drone.open(scene);
+        root.dataset.drone = 'map';
+      }
       playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
@@ -108,16 +118,16 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => Boolean(active) && !fade.active && !picker.open,
+    enabled: () => Boolean(active) && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
       // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
       // plays it from the current camera pose and back, while the reaction starts at once.
       const plan = reducedMotion() ? null : target.cinematic?.();
-      if (plan) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(); react(); return; }
+      if (plan && !drone) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(); react(); return; }
       // During the opening cinematic or with reduced motion the reaction starts at once.
-      if (intro.active || reducedMotion()) { intro.hurry(); react(); return; }
+      if (drone || intro.active || reducedMotion()) { intro.hurry(); react(); return; }
       // Otherwise the camera moves 30% toward the object (more for a small one), the
       // reaction plays, the camera goes back.
       const point = tapPoint(hit);
@@ -129,7 +139,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onMiss(tap) {
       intro.hurry();
       audio.unlock();
-      if (!active || intro.active || moment.active || reducedMotion()) return;
+      if (!active || drone || intro.active || moment.active || reducedMotion()) return;
       const hit = pickHit(active.scene, tap.bounds, tap.x, tap.y);
       if (hit) focusOn(hit.point, sizeOf(hit.object, hit.point));
     },
@@ -137,7 +147,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     // tap focused, without a second reaction. During a tap cinematic it does nothing
     // (no replay); otherwise (the opening, reduced motion, nothing in focus) it is a tap.
     onDoubleTap() {
-      if (!active || reducedMotion()) return false;
+      if (!active || drone || reducedMotion()) return false;
       if (moment.active) return true;
       if (intro.active || !focus.active || !focusSize) return false;
       return focus.deepen(focusAmount({ ...focusSize, double: true }));
@@ -159,7 +169,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     if (turned || flying || moving || focusing) poseCamera();
     active?.update?.(dt);
-    if (active) view.render(active.scene, true);
+    if (active) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
     meter.sample(stamp, view.readMetrics, active?.scene);
   }
 
@@ -225,7 +235,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focusSize = null;
     moment.stop();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
-    if (reducedMotion()) { intro.stop(); poseCamera(); return; }
+    if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();
     poseCamera();
@@ -238,6 +248,33 @@ export async function createStoryShell({ root, loadThree, stories }) {
     taps.cancel();
     picker.showModal();
     focus?.focus();
+  }
+  if (drone) {
+    const selecting = () => Boolean(active && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
+    canvas.addEventListener('click', event => {
+      if (selecting()) drone.choose(event.clientX, event.clientY);
+    });
+    canvas.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || !selecting()) return;
+      const bounds = canvas.getBoundingClientRect();
+      drone.choose(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      if (!$('#drone-start').hidden) $('#drone-start').focus();
+    });
+    $('#drone-start').addEventListener('click', () => {
+      if (!selecting()) return;
+      const start = drone.start();
+      if (!start) return;
+      orbit = createSceneOrbit(start);
+      root.dataset.drone = 'camera';
+      poseCamera();
+    });
+    $('#drone-map').addEventListener('click', () => {
+      if (!active || fade.active || picker.open) return;
+      taps.cancel();
+      drone.open(active);
+      root.dataset.drone = 'map';
+      canvas.focus();
+    });
   }
   // Music and sounds pause while the page is hidden.
   document.addEventListener('visibilitychange', () => audio.setPlaying(!document.hidden && root.dataset.state === 'playing'));
@@ -260,6 +297,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
     if (picker.open || event.target.closest?.('button, input, textarea')) return;
+    if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();
       focus.release();
