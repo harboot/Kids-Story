@@ -1,6 +1,9 @@
 import { bell, noise } from '../../core/audio-cues.js';
 
 export const SOUNDS = Object.freeze({
+  stoneLift: bell([54, 61, 65, 70], .037, { step: .28, duration: .49 }),
+  lastStone: bell([62, 66, 69, 74], .036, { step: .18, duration: .51 }),
+  builderOops: bell([72, 78, 69, 75], .032, { step: .21, duration: .25 }),
   greet: bell([67, 71, 76], .026, { step: .23, duration: .44 }),
   guardCount: bell([64, 67, 69, 71, 64, 69], .028, { step: .15, duration: .16 }),
   bambooTune: bell([67, 72, 74, 72, 76], .032, { step: .18, duration: .24 }),

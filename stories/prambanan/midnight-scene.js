@@ -1,0 +1,160 @@
+import { addGroup } from '../../core/geometry.js';
+import { mergeRigidParts } from '../../core/merge-parts.js';
+import { createSceneKit } from '../../core/scene-kit.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createCueSound } from '../../core/story-sound.js';
+import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { SOUNDS } from './audio.js';
+import { createPalacePerson } from './characters.js';
+import { metadata } from './metadata.js';
+import { createTemple } from './temple.js';
+import { addForest } from './village.js';
+
+const settle = 13.7;
+const sites = [[4.55,-4.45,1,3.7],[-3.6,-5.48,.77,5.15],[10.7,-8.15,.69,6.05]];
+export const MIDNIGHT_POSE = { position: [1.3, 4.26, 11.8], target: [2.47, 2.4, -.99] };
+export const MIDNIGHT_INTRO = {
+  duration: settle, absolute: true,
+  keys: [
+    { t: 0, look: [1.55,1.37,1.42], angle: -.38, distance: 7.1, height: 2.23 },
+    { t: 3.12, look: [2.53,1.33,.65], angle: -.52, distance: 6.22, height: 1.62 },
+    { t: 5.84, look: [3.74,2.41,-2.37], angle: -.24, distance: 8.39, height: 2.84 },
+    { t: 8.44, look: [4.05,3.86,-5.79], angle: .14, distance: 15.1, height: 4.86 },
+    { t: 11.32, look: [4.02,2.78,-4.58], angle: .21, distance: 13.8, height: 4.44 },
+  ],
+};
+export function midnightGround(x, z) {
+  for (const [cx, cz, scale] of sites) {
+    if (Math.abs(x - cx) < 2.7 * scale && Math.abs(z - cz) < 2.7 * scale) return 8.15 * scale;
+  }
+  return .11;
+}
+
+function createBuilders(THREE, scene, kit) {
+  const { mesh, matte, round, facet } = kit;
+  const wash = matte(0x689c9b), bright = matte(0x83c4bc), dark = matte(0x415867);
+  const eyeWhite = matte(0xf6e6b2), pupil = matte(0x243344);
+  return [[1.98,.58],[-2.02,.68],[6.95,-.69]].map(([x,z], index) => {
+    const actor = addGroup(THREE, scene, 'Night builder', x, .54, z, -.21 + .32 * index);
+    actor.scale.setScalar(1.08);
+    mesh(round,wash,0,.57,0,.35,.5,.26,actor);
+    mesh(facet,bright,-.11,.18,-.19,.23,.17,.35,actor).rotation.y = -.33;
+    mesh(round,bright,0,1.02,.01,.32,.3,.269,actor);
+    mesh(round,dark,0,1.22,-.045,.303,.115,.25,actor);
+    const arms = [-1,1].map(side => {
+      const arm = addGroup(THREE, actor, 'Builder arm', side*.285,.69,.02);
+      mesh(round,wash,side*.151,-.059,0,.216,.073,.075,arm).rotation.z = side * -.26;
+      mesh(round,bright,side*.3,-.095,.03,.104,.077,.075,arm);
+      mesh(round,eyeWhite,side*.114,1.052,.237,.077,.087,.039,actor);
+      mesh(round,pupil,side*.111,1.05,.273,.032,.045,.019,actor);
+      return arm;
+    });
+    return { actor, arms };
+  });
+}
+
+export function createMidnightScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const { mesh, box, round, matte } = kit;
+  setupSceneLighting(THREE, scene, {
+    sky: 0x28334f, fogColor: 0x394460, fog: [19, 65],
+    hemisphere: [0xc4d2f1, 0x687998, 1.64],
+    sun: { color: 0xffd193, intensity: 1.19, position: [-8, 9, 3] },
+  });
+  const sound = createCueSound(audio, SOUNDS);
+  const land = addGroup(THREE, scene, 'Wooded construction field');
+  mesh(box, matte(0x6b7b61), 0,-.195,0,86,.37,72,land);
+  mesh(box, matte(0x9c927a), 2.85,-.02,-3.6,20,.055,13.3,land);
+  addForest(THREE, scene, kit);
+  mesh(round, new THREE.MeshBasicMaterial({color:0xffdfab, fog:false}), -15,15,-43,1.6,1.6,1.6, land);
+  const towers = sites.map(([x,z,scale,start]) => ({
+    model: createTemple(THREE, scene, kit, x,z,scale), scale, start,
+  }));
+  const distant = addGroup(THREE, scene, 'Rows of distant temple spires', 0,0,-12);
+  const blocks = [0x70717e,0x9996a0,0x83838e].map(matte);
+  const cap = new THREE.ConeGeometry(.48,1.01,4).rotateY(Math.PI/4);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
+    const x = -14 + i*3.64 + (row % 2)*.67, z = -row*3.43;
+    const h = .85 + .17*((i+row*3)%4);
+    mesh(box,blocks[0],x,.16,z,1.68,.32,1.6,distant);
+    mesh(box,blocks[1],x,.32+h/2,z,1.13,h,1.14,distant);
+    mesh(box,blocks[2],x,h+.35,z,1.28,.13,1.29,distant);
+    mesh(cap,blocks[1],x,h+.86,z,1,1,1,distant);
+    mesh(cap,blocks[2],x,h+1.08,z,.63,.81,.63,distant);
+  }
+  const bandung = createPalacePerson(THREE, scene, kit, 'bandung', -.34, 2.04, 1.18, sound);
+  const builders = createBuilders(THREE, scene, kit);
+  const reversed = addGroup(THREE, builders[0].actor, 'Oops stone', 0,1.48,.27);
+  mesh(box,blocks[2],0,0,0,.38,.26,.31,reversed);
+  mesh(box,blocks[1],0,.148,.02,.28,.057,.267,reversed);
+  const pile = addGroup(THREE, scene, 'Loose building blocks', -2.9,0,3.32);
+  const stones = Array.from({length:5}, (_,i) => {
+    const stone = addGroup(THREE,pile,'Stackable block', (i-2)*.33,.145, i%2*.21);
+    mesh(box,blocks[i%3],0,0,0,.3,.275,.37,stone);
+    return stone;
+  });
+  const flight = addGroup(THREE, scene, 'Flying stones');
+  const flying = Array.from({length:11}, (_,i) => {
+    const stone = addGroup(THREE,flight,'Airborne block');
+    mesh(box,blocks[i%3],0,0,0,.35,.33,.45,stone);
+    return stone;
+  });
+  const clock = createStoryClock({settle,reducedMotion});
+  const joke = createActionClock(2.55), stack = createActionClock(2.65);
+  let time = 0;
+  function update(dt) {
+    time += dt;
+    const t = clock.update(dt), surprise = joke.update(dt), restack = stack.update(dt);
+    const oops = hold(surprise,[0,1.79],.42), height = hold(restack,[0,1.99],.5);
+    const working = hold(t,[1.15,10.4],1.2);
+    for (const { model, scale, start } of towers) {
+      const growth = smooth(span(t,[start,start+3.9]));
+      model.visible = growth > .003;
+      model.scale.y = Math.max(.003,growth)*scale;
+    }
+    const many = smooth(span(t,[6.92,10.95]));
+    distant.visible = many > .01;
+    distant.scale.y = Math.max(.01,many);
+    bandung.pose(dt,{gesture:.62*hold(t,[1.18,4.17],.65), field:.66*hold(t,[7.27,9.93],.67)});
+    builders.forEach(({actor,arms},i) => {
+      actor.visible = t > .62+i*.43;
+      const rise = smooth(span(t,[.62+i*.43,1.7+i*.43]));
+      const live = reducedMotion() ? 0 : .085*Math.sin(time*2.4+i);
+      actor.position.y = -.52 + 1.02*rise + live;
+      arms.forEach((arm,j) => { arm.rotation.z = (j ? 1 : -1) * (.64*working+.26*working*Math.sin(time*5+i+j)+ (i===0 ? .62*oops : 0)); });
+    });
+    reversed.visible = oops > .04;
+    reversed.rotation.x = Math.PI * smooth(span(surprise,[.52,1.74]));
+    reversed.position.y = 1.48 + .34*oops*Math.sin(surprise*4.1)**2;
+    for (let i=0;i<flying.length;i++) {
+      const path = span(t,[1.28+i*.79,3.95+i*.79]);
+      flying[i].visible = path > 0 && path < 1;
+      if (!flying[i].visible) continue;
+      const v = smooth(path), offset = i%3 === 0 ? -1.48 : .31;
+      flying[i].position.set(-2.62+(7.27+offset)*v, .2+(2.22+i%4*.24)*Math.sin(Math.PI*path)+1.84*v, 2.34-(5.98+offset)*v);
+      flying[i].rotation.set(path*2.2+i*.6,path*1.8,path*3.4);
+    }
+    stones.forEach((stone,i) => {
+      const amount = height * smooth(span(restack,[.11+i*.09,.57+i*.11]));
+      stone.position.set((i-2)*.33*(1-amount), .145 + i*.26*amount, i%2*.21*(1-amount));
+      stone.rotation.y = .43 * amount * (i%2 ? -1 : 1);
+    });
+    if (clock.active && clock.passed(1.6)) sound('stoneLift');
+    if (clock.active && clock.passed(10.94)) sound('lastStone');
+  }
+  function reset() {
+    time = 0; clock.reset(); joke.reset(); stack.reset(); bandung.reset(); update(0);
+  }
+  reset();
+  mergeRigidParts(THREE,scene);
+  return createStoryScene({...metadata.scenes[1], ...MIDNIGHT_POSE, renderScene:scene, intro:MIDNIGHT_INTRO}).complete({
+    update,reset,
+    tapTargets: [bandung,
+      {id:'night-builder',object:builders[0].actor,hit:createHitBox(THREE,builders[0].actor,{y:.78,radius:.56}),
+        onTap(){ if (!joke.active) { joke.start(); sound('builderOops'); } }},
+      {id:'stone-pile',object:pile,hit:createHitBox(THREE,pile,{y:.24,radius:.84}),
+        onTap(){ if (!stack.active) { stack.start(); sound('stoneLift'); } }},
+    ].map(toTapTarget),
+  });
+}
