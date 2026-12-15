@@ -96,6 +96,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
       counter.value = counter.textContent = `${index + 1} / ${count}`;
+      const sceneUrl = new URL(location.href);
+      sceneUrl.searchParams.set('story', storyId);
+      sceneUrl.searchParams.set('scene', scene.id);
+      if (sceneUrl.href !== location.href) history.replaceState(history.state, '', sceneUrl);
     },
     onError(error) { console.error(error); fail('This scene could not be opened.'); },
   });
@@ -264,7 +268,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
   });
 
-  // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker for development.
+  // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker and resume the linked scene.
   const linked = url.searchParams.get('story');
   if (stories[linked]) await openStory(linked, url.searchParams.get('scene'));
   else { notice.hidden = true; openPicker(); }

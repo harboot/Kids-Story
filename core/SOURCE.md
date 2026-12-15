@@ -54,3 +54,5 @@ None yet.
 Scene 2 of Malin Kundang opts into `rotateInPlace` in `story-scene.js`. The shell forwards it to `scene-orbit.js`, keeping the camera fixed while yaw and tilt move the look target.
 
 The scene camera also accepts a signed `turnRange` for asymmetric yaw. Scene 2 of Malin Kundang uses it to pan 35° left and 65° right.
+
+After a scene loads, `story-shell.js` replaces the current history entry with its story and scene parameters so the address can be shared or reloaded.
