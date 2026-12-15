@@ -1,3 +1,4 @@
+import { createBeachGags } from './beach-gags.js';
 import { SOUNDS } from './audio.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -32,6 +33,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   const { mesh, matte, box, round, facet } = kit;
   const shoreWaves = createCoast(THREE, scene, kit);
   const sound = createCueSound(audio, SOUNDS);
+  const gags = createBeachGags(THREE, scene, kit, sound);
   const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
   const rack = addGroup(THREE, scene, 'Fish drying rack', -1.8, 0, -.38);
   for (const x of [-.62, .62]) for (const z of [-.32, .32]) mesh(box, wood[0], x, .35, z, .09, .7, .09, rack);
@@ -89,6 +91,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     tail.rotation.y = .37 * Math.sin(time * 2.4);
     fish.rotation.z = .62 * leap * Math.sin(fishTime * 6);
     shoreWaves(reducedMotion() ? 1.12 : time);
+    gags.update(dt);
     boat.position.set(2.65 + 3.65 * departure, -.10 + .028 * Math.sin(time * 1.9) + .034 * sailPulse, 4.4 + 2.5 * departure);
     boat.rotation.x = (.026 + .047 * sailPulse) * Math.sin(time * 2.7);
     boat.rotation.y = -.54 * departure;
@@ -114,6 +117,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function reset() {
+    gags.reset();
     time = 0;
     clock.reset();
     fishTap.reset();
@@ -124,7 +128,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [malin, mother, fisher, vendor, crew,
+    tapTargets: [malin, mother, fisher, vendor, crew, ...gags.targets,
       { id: 'fish-basket', object: basket, hit: createHitBox(THREE, basket, { radius: .42, y: .23 }), onTap() { fishTap.start(); sound('fish'); } },
       { id: 'sailboat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
     ].map(toTapTarget),
