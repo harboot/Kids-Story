@@ -20,6 +20,7 @@ export const FAREWELL_POSE = {
   target: [-.78, 1.16, .52],
   framing: { verticalFov: 55, maxDistanceScale: 1 },
   rotateInPlace: true,
+  lookUpLimit: 75,
 };
 export const FAREWELL_INTRO = {
   duration: settle, absolute: true,

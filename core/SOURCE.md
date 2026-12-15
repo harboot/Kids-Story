@@ -60,3 +60,5 @@ After a scene loads, `story-shell.js` replaces the current history entry with it
 `drone-view.js` adds an orthographic scene map and surface picking. The renderer uses the map camera with fog disabled for that pass. Starting from a point uses the existing in-place rotation and keeps the eye 1.7 scene units above the selected surface.
 
 A scene can set `framing.maxDistanceScale` to keep portrait framing from moving its camera. The drone map can copy the selected surface coordinates to the clipboard.
+
+- Fixed-position story cameras can set `lookUpLimit` in degrees. Vertical drag pitches the view upward while the camera stays at its starting position.
