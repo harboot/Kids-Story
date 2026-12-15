@@ -9,16 +9,17 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createVillager } from './characters.js';
 import { metadata } from './metadata.js';
+import { createShoreWaves } from './shore-waves.js';
 import { createBoat, createGadang } from './village.js';
 
 const settle = 13.4;
 const path = createPathMover([[.05, .08, .48], [.42, .18, 1.46], [.72, .22, 3.52], [1.12, .21, 4.4]]);
 const shore = x => 1.51 + .38 * Math.sin(x * .34);
 const buildings = [
-  [-3.65, -4.8, 1.48], [-9.15, -.83, .94, true],
-  [5.6, -5.1, 1.12], [-11.7, -6.2, 1.12],
-  [12.7, -7.75, 1.06], [.25, -12.9, 1.12],
-  [-8.65, -14.9, 1.06], [10.5, -15.7, 1.18],
+  [-3.65, -9, 1.48], [-9.15, -5.9, .94, true],
+  [5.6, -9.8, 1.12], [-12.6, -11, 1.12],
+  [13.1, -11.4, 1.06], [.25, -17.2, 1.12],
+  [-8.65, -18.2, 1.06], [10.5, -19.3, 1.18],
 ];
 const backdrop = [
   [-43, -44, 12, 10], [-25, -42, 15, 14], [-5, -48, 16, 16], [15, -46, 15, 13], [38, -48, 20, 17],
@@ -29,7 +30,7 @@ export const FAREWELL_POSE = { position: [4.65, 7.4, 19.2], target: [2.7, 1.65, 
 export const FAREWELL_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [-3.3, 3.8, -4.0], angle: .34, distance: 10.3, height: 5.1 },
+    { t: 0, look: [-3.3, 3.8, -8.35], angle: .34, distance: 14.5, height: 5.1 },
     { t: 2.34, look: [-.37, 1.13, .19], angle: .39, distance: 5.62, height: 1.36 },
     { t: 4.47, look: [.41, 1.18, 1.79], angle: .54, distance: 6.7, height: 1.69 },
     { t: 7.15, look: [1.45, 1.19, 3.4], angle: .42, distance: 8, height: 2.22 },
@@ -68,11 +69,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     mesh(round, matte(z < -38 ? 0x819ba5 : 0x78979a), x, -.45, z, width, height, width * .67, mountains);
     mesh(facet, matte(z < -38 ? 0x8ba0a9 : 0x819da0), x - width * .24, -.5, z + 2, width * .72, height * .77, width * .45, mountains);
   }
-  const foam = addGroup(THREE, scene, 'Shore foam');
-  for (let i = -12; i <= 12; i++) {
-    const x = .92 * i;
-    mesh(box, matte(i % 2 ? 0xd4f0e2 : 0x9dcfc6), x, -.106, shore(x) + .35, .7, .012, .108, foam);
-  }
+  const shoreWaves = createShoreWaves(THREE, scene, shore);
 
   for (const building of buildings) createGadang(THREE, scene, kit, ...building);
   const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
@@ -82,8 +79,8 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     mesh(box, wood[2], x, .10, z, .13, .54, .13, dock);
   }
 
-  for (const [x, z, h] of [[-12.1, -1.8, 4.6], [-9.45, -4.3, 4.8], [-7.7, -9.7, 5.7], [1.64, -3.6, 4.9],
-    [7.5, -1.05, 4.5], [10.25, -.48, 4.25], [14.8, -5.15, 5.4], [-17.2, -9.3, 5.3],
+  for (const [x, z, h] of [[-13.4, -4.1, 4.6], [-9.45, -4.3, 4.8], [-7.7, -9.7, 5.7], [1.64, -5.8, 4.9],
+    [7.5, -4.3, 4.5], [10.25, -3.55, 4.25], [14.8, -5.15, 5.4], [-17.2, -9.3, 5.3],
     [-4.7, -17, 5.8], [4.2, -17.1, 5.2], [15.9, -13.4, 5.8], [19.8, -9.3, 4.75]]) {
     const palm = addGroup(THREE, scene, 'Coconut palm', x, 0, z);
     mesh(new THREE.CylinderGeometry(.11, .18, h, 8), wood[0], 0, h * .49, 0, 1, 1, 1, palm).rotation.z = -.085;
@@ -159,7 +156,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     cat.rotation.x = -.26 * leap;
     tail.rotation.y = .37 * Math.sin(time * 2.4);
     fish.rotation.z = .62 * leap * Math.sin(fishTime * 6);
-    foam.position.z = .11 * Math.sin(time * 1.64);
+    shoreWaves(reducedMotion() ? 1.12 : time);
     boat.position.set(2.65 + 3.65 * departure, -.10 + .028 * Math.sin(time * 1.9) + .034 * sailPulse, 4.4 + 2.5 * departure);
     boat.rotation.x = (.026 + .047 * sailPulse) * Math.sin(time * 2.7);
     boat.rotation.y = -.54 * departure;
