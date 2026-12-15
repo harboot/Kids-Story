@@ -9,13 +9,16 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
-import { createDistantTemples, midnightGround, TEMPLE_SITES } from './midnight-scene.js';
+import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
 import { addForest } from './village.js';
 
 const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
+const [mainX, mainZ] = TEMPLE_SITES[0];
+const mainScale = 1.3;
+const finaleSites = [[mainX,mainZ,mainScale], [mainX-6.55,mainZ-2.42,.79], [mainX+6.55,mainZ-2.42,.79]];
 const meeting = createPathMover([[3.56,0,-.18],[2.76,0,.68],[1.16,0,1.4]]);
-export const FINALE_POSE = { position: [-2.6, 4.0, 9.1], target: [1.21, 1.53, -.44] };
+export const FINALE_POSE = { position: [-3.03, 2.58, 6.32], target: [-.41, 1.17, .69] };
 export const FINALE_INTRO = {
   duration: settle, absolute: true,
   keys: [
@@ -23,10 +26,16 @@ export const FINALE_INTRO = {
     { t: 3.48, look:[.73,1.32,1.1], angle:.29, distance:5.61, height:1.27 },
     { t: 6.95, look:[-.61,1.06,.89], angle:.26, distance:4.32, height:1.19 },
     { t: 9.16, look:[-.64,1.15,.92], angle:.24, distance:4.34, height:1.11 },
-    { t: 11.74, look:[3.1,3.75,-4.35], angle:.02, distance:13.88, height:4.19 },
+    { t: 10.25, look:[.71,1.57,-.64], angle:.08, distance:7.48, height:1.51 },
+    { t: 11.93, look:[4.34,5.25,-5.53], angle:.025, distance:17.35, height:6.22 },
   ],
 };
-export const finaleGround = midnightGround;
+export function finaleGround(x,z) {
+  for (const [cx, cz, scale] of finaleSites) {
+    if (Math.abs(x-cx)<2.7*scale && Math.abs(z-cz)<2.7*scale) return 8.15*scale;
+  }
+  return .11;
+}
 
 function stoneFinish(THREE, actor) {
   const groups = new Map(), point = new THREE.Vector3();
@@ -74,21 +83,41 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const kit = createSceneKit(THREE,scene,{flatShading:true});
   const { mesh, matte, box, round } = kit;
   const lights = setupSceneLighting(THREE,scene,{
-    sky:0xc08778, fogColor:0xb28582, fog:[18,71],
+    sky:0xc08778, fogColor:0xb28582, fog:[26,73],
     hemisphere:[0xf6d8c0,0x927b82,1.53],
     sun:{ color:0xffca8c,intensity:1.36,position:[10,5,-9] },
   });
   const sound = createCueSound(audio,SOUNDS);
-  const early = scene.background.clone(), day = new THREE.Color(0xeacad0);
+  const early = scene.background.clone(), day = new THREE.Color(0xf3d5a1);
   const earlyFog = scene.fog.color.clone(), dayFog = new THREE.Color(0xddc6ab);
   const field = addGroup(THREE,scene,'Prambanan field at sunrise');
   mesh(box,matte(0x849064),0,-.2,0,87,.38,108,field);
   mesh(box,matte(0xae9b81),1.7,-.029,.9,13.4,.071,10.2,field);
   mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
   addForest(THREE,scene,kit).position.z = -28;
-  for (const [x,z,scale] of TEMPLE_SITES) createTemple(THREE,scene,kit,x,z,scale);
+  for (const [x,z,scale] of finaleSites) {
+    createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1});
+  }
+  const avenue = addGroup(THREE,scene,'Ceremonial stone avenue');
+  const paving = [0xaaa294,0xb6aa98,0x9c968c].map(matte);
+  const curb = matte(0x83796f);
+  for (let i=0;i<16;i++) {
+    const z = -.03 + i*.54;
+    for (const side of [-1,1]) {
+      mesh(box,paving[(i+(side===1?1:0))%3],mainX+side*.561,.039,z,1.109,.041,.527,avenue);
+      mesh(box,curb,mainX+side*1.201,.076,z,.152,.087,.528,avenue);
+    }
+  }
+  const branch = addGroup(THREE,avenue,'Path from the statue',1.85,0,1.35,-.128);
+  for (let i=0;i<11;i++) mesh(box,paving[i%3],-2+i*.421,.039,0,.404,.041,1.12,branch);
+  for (const side of [-1,1]) for (const z of [2.38,5.13]) {
+    const x = mainX+1.73*side;
+    mesh(box,paving[1],x,.077,z,.52,.15,.52,avenue);
+    mesh(box,curb,x,.29,z,.33,.28,.34,avenue);
+    mesh(box,paving[1],x,.475,z,.49,.091,.48,avenue);
+  }
   createDistantTemples(THREE,scene,kit);
-  const sunrise = addGroup(THREE,scene,'True sunrise',19,-.5,-28);
+  const sunrise = addGroup(THREE,scene,'True sunrise',11.8,-.5,-32);
   mesh(round,new THREE.MeshBasicMaterial({color:0xffde8b,fog:false}),0,0,0,2.11,2.11,2.11,sunrise);
 
   const rara = createPalacePerson(THREE,scene,kit,'rara',-.66,.91,.78,sound);
@@ -98,6 +127,10 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const birds = addGroup(THREE,scene,'Doves by the steps',4.32,0,2.8);
   const flock = [createBird(THREE,birds,kit,-.42,-.12),
     createBird(THREE,birds,kit,0,.18), createBird(THREE,birds,kit,.42,-.17)];
+  const flyover = addGroup(THREE,scene,'Sunrise flock between the temple towers');
+  const passingDoves = Array.from({length:6}, (_,i) => createBird(THREE,flyover,kit,
+    -i*.59, (i%2 ? 1 : -1) * Math.floor((i+1)/2)*.46));
+  const duskLight = lights.sun.color.clone(), goldenLight = new THREE.Color(0xffbd63);
   const clock = createStoryClock({settle,reducedMotion});
   const tryStone = createActionClock(3.55), takeoff = createActionClock(3.4);
   let landed = false, liftFromGround = false, finish = 0;
@@ -118,8 +151,19 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     stoneColors(t);
     scene.background.copy(early).lerp(day,morning);
     scene.fog.color.copy(earlyFog).lerp(dayFog,morning);
-    lights.sun.intensity = 1.36 + .73*morning;
-    sunrise.position.y = -.5 + morning*7.25;
+    lights.sun.intensity = 1.36 + .88*morning;
+    lights.sun.color.copy(duskLight).lerp(goldenLight,morning);
+    lights.sun.position.set(12-3.8*morning, 4+2.2*morning, -2+5.4*morning);
+    sunrise.position.y = -.5 + morning*9.12;
+    const pass = span(t,[10.48,13.2]);
+    flyover.visible = pass > 0 && pass < 1;
+    if (flyover.visible) {
+      flyover.position.set(-5.6+16.8*smooth(pass),4.6+1.11*Math.sin(Math.PI*pass),-1.73);
+      for (const {root,wings} of passingDoves) {
+        root.rotation.y = 1.21;
+        wings.forEach((wing,j)=>{ wing.rotation.z = (j ? 1 : -1)*.55*Math.sin(t*8+root.position.x); });
+      }
+    }
 
     const lowering = blockTime < 0 ? Number(landed) : smooth(span(blockTime,[.8,2.76]));
     const lift = liftFromGround && blockTime >= 0 ? smooth(span(blockTime,[0,.72])) : 1;
@@ -139,7 +183,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
       wings.forEach((wing,j) => { wing.rotation.z = (j ? 1 : -1)*lift*.66*Math.sin(flightTime*10); });
     });
     if (clock.active && clock.passed(6.48)) sound('statueRise');
-    if (clock.active && clock.passed(10.14)) sound('doves');
+    if (clock.active && clock.passed(10.57)) sound('sunriseGong');
   }
 
   function reset() {
