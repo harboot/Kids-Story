@@ -3,7 +3,7 @@
 Adaptasi cerita rakyat untuk Kids Story. Bentuk candi mengambil inspirasi dari kompleks Prambanan. Kisah pembangunan seribu candi merupakan legenda.
 
 1. **A Thousand Temples** — Kamera menyusuri desa berdinding kayu dan pendopo, lalu mengikuti Bandung menemui Rara. Ia melamar dan Rara meminta seribu candi sebelum fajar. Lahan di sebelah desa masih kosong. Ketuk tokoh, gong, atau benda di pelataran. Scene ini sudah bisa dimainkan.
-2. **The Midnight Builders** — Para jin menyusun batu dan mendirikan 999 candi dalam satu malam.
+2. **The Midnight Builders** — Para jin menyusun batu dan mendirikan 999 candi dalam satu malam. Scene ini sudah bisa dimainkan. Ketuk jin untuk melihatnya membalik batu atau ketuk tumpukan balok untuk menyusunnya.
 3. **The False Dawn** — Warga menumbuk padi dan ayam berkokok. Para jin berhenti saat cahaya menyerupai fajar.
 4. **The Thousandth Temple** — Bandung mendapati satu candi belum selesai. Kisah ditutup dengan perubahan Rara menjadi arca dan bidikan kompleks saat matahari terbit.
 
