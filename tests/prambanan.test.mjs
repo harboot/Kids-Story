@@ -9,7 +9,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan cameras clear the court
   for (const plan of [CONDITION_INTRO, TEMPLE_VIEW]) assertCameraClear(plan, conditionGround, 36, scale, CONDITION_POSE);
 });
 
-checkScaleAndTempo(story, { scenery: /^(temple-relief|palace-gong)$/ });
+checkScaleAndTempo(story, { scenery: /^(temple-relief|palace-gong|bamboo-music|rice-mouse|proud-rooster)$/ });
 checkMergeSafety(story);
 
 test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinematic can replay', () => {

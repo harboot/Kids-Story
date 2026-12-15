@@ -8,6 +8,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
+import { createCourtyardDetails } from './courtyard.js';
 import { metadata } from './metadata.js';
 import { createPendopo, createTemple } from './temple.js';
 
@@ -50,6 +51,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     sun: { color: 0xffdfac, intensity: 1.89, position: [-6, 10, 6] },
   });
   const sound = createCueSound(audio, SOUNDS);
+  const courtyard = createCourtyardDetails(THREE, scene, kit, sound);
   const land = addGroup(THREE, scene, 'Palace grounds and foothills');
   const grass = matte(0x7b9360), gravel = matte(0xc8ae86), trim = matte(0x9d775b);
   mesh(box, grass, 0, -.19, 0, 85, .35, 73, land);
@@ -102,6 +104,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
 
   function update(dt) {
     const t = clock.update(dt);
+    courtyard.update(dt);
     const walk = hold(t, [.74, 4.38], .47);
     const arrival = wayIn.progress(smooth(span(t, [.74, 4.83])));
     bandung.object.position.set(...arrival.position);
@@ -126,6 +129,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   function reset() {
     clock.reset();
     gongTap.reset();
+    courtyard.reset();
     for (const actor of [rara, bandung, guard, attendant]) actor.reset();
     update(0);
   }
@@ -133,7 +137,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[0], renderScene: scene, ...CONDITION_POSE, intro: CONDITION_INTRO }).complete({
     update, reset,
-    tapTargets: [rara, bandung, guard, attendant,
+    tapTargets: [rara, bandung, guard, attendant, ...courtyard.targets,
       { id: 'palace-gong', object: stand, hit: createHitBox(THREE, stand, { y: 1.1, radius: .58 }), onTap() { if (!gongTap.active) { gongTap.start(); sound('gong'); } } },
       { id: 'temple-relief', object: main, cinematic: () => clock.settled ? TEMPLE_VIEW : null, onTap() { sound('greet'); } },
     ].map(toTapTarget),
