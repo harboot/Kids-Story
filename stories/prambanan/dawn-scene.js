@@ -10,15 +10,15 @@ import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createBuilders, createDistantTemples, midnightGround, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
-import { addForest, createWoodenHouse } from './village.js';
+import { addForest, createRiceYard, createWoodenHouse, riceYard, riceYardHouse } from './village.js';
 
 const settle = 13.7;
 export const DAWN_POSE = { position: [-2.45, 4.18, 10.1], target: [1.05, 1.62, -.65] };
 export const DAWN_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [-1.72,1.38,1.35], angle: .14, distance: 7.4, height: 1.82 },
-    { t: 3.04, look: [-2.2,1.2,1.94], angle: -.26, distance: 5.43, height: 1.35 },
+    { t: 0, look: [riceYard.x + .45,1.38,riceYard.z - .84], angle: .14, distance: 7.4, height: 1.82 },
+    { t: 3.04, look: [riceYard.x,1.2,riceYard.z], angle: -.26, distance: 5.43, height: 1.35 },
     { t: 6.38, look: [1.77,1.43,.72], angle: .26, distance: 6.37, height: 1.8 },
     { t: 9.1, look: [3.13,2.76,-3.4], angle: -.34, distance: 10.49, height: 3.68 },
     { t: 11.46, look: [3.72,2.26,-2.45], angle: -.27, distance: 9.77, height: 2.96 },
@@ -64,36 +64,18 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
     mesh(flameShape,flameCore,0,-.075,.015,.53,.62,.52,flame);
     return flame;
   });
-  for (const [x,z,scale,yaw] of [[-7.4,-4.25,1,.23],[-8.6,-8.55,.87,.26],[-12.1,-6.53,.92,.18]]) {
-    createWoodenHouse(THREE,scene,kit,x,z,scale,yaw,0);
+  for (const [x,z,scale,yaw,variant = 0] of [riceYardHouse,[-8.6,-8.55,.87,.26],[-12.1,-6.53,.92,.18]]) {
+    createWoodenHouse(THREE,scene,kit,x,z,scale,yaw,variant);
   }
 
-  const rara = createPalacePerson(THREE,scene,kit,'rara',-.65,1.12,-1.03,sound);
+  const rara = createPalacePerson(THREE,scene,kit,'rara',riceYard.x + 1.52,riceYard.z - 1.07,-1.03,sound);
   const workers = [
-    createPalacePerson(THREE,scene,kit,'attendant',-2.92,1.44,.41,sound),
-    createPalacePerson(THREE,scene,kit,'guard',-1.4,1.44,-.42,sound),
+    createPalacePerson(THREE,scene,kit,'attendant',riceYard.x - .75,riceYard.z - .75,.41,sound),
+    createPalacePerson(THREE,scene,kit,'guard',riceYard.x + .77,riceYard.z - .75,-.42,sound),
   ];
   const builders = createBuilders(THREE,scene,kit);
-  const wood = matte(0x966746), rim = matte(0xb28a60), shade = matte(0x5d4340);
-  const trough = addGroup(THREE,scene,'Wooden lesung',-2.17,0,2.19);
-  mesh(box,wood,0,.24,0,2.83,.43,.72,trough);
-  mesh(box,shade,0,.466,0,2.57,.033,.48,trough);
-  for (const side of [-1,1]) {
-    mesh(box,rim,0,.51,side*.312,2.88,.15,.133,trough);
-    mesh(box,rim,side*1.31,.51,0,.304,.15,.731,trough);
-    mesh(box,wood,side*.96,.087,0,.24,.171,.87,trough);
-  }
-  const grain = matte(0xf0cd84);
-  for (let i=0;i<30;i++) {
-    mesh(facet,grain,1.1*Math.sin(i*1.92),.495 + (i%3)*.013,.213*Math.cos(i*1.38),.051,.022,.036,trough);
-  }
-  const pestles = [-.75,.75].map(x => {
-    const root = addGroup(THREE,trough,'Rice pestle',x,.83,0);
-    mesh(new THREE.CylinderGeometry(.048,.062,1.07,8),wood,0,.15,0,1,1,1,root);
-    mesh(round,rim,0,.685,0,.053,.067,.059,root);
-    return root;
-  });
-
+  const { trough, pestles } = createRiceYard(THREE, scene, kit);
+  const shade = matte(0x5d4340);
   const bird = addGroup(THREE,scene,'Dawn rooster',2.62,0,2.13,.19);
   const body = addGroup(THREE,bird,'Rooster body');
   const russet = matte(0xb16045), crest = matte(0xc44d46), beak = matte(0xe7b258), plumage = matte(0x456e63);

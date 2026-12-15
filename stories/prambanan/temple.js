@@ -33,10 +33,8 @@ export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 
   }
   // Carved lintel and side panels catch the light without a texture.
   block(shadow, 0, 3.12, 1.698, 1.47, .31, .18);
-  mesh(round, pale, 0, 3.18, 1.817, .31, .17, .12, root);
-  for (const side of [-1, 1]) {
-    mesh(round, shadow, .112 * side, 3.2, 1.926, .058, .044, .026, root);
-    block(pale, side * .41, 3.12, 1.813, .25, .14, .14).rotation.z = side * .28;
+  for (const x of [-.44, 0, .44]) {
+    block(pale, x, 3.12, 1.81, .15, .15, .065).rotation.z = Math.PI / 4;
   }
   for (let side = 0; side < 4; side++) {
     const facade = addGroup(THREE, root, 'Carved stone panels', 0, 0, 0, side * Math.PI / 2);

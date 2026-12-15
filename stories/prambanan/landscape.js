@@ -153,3 +153,46 @@ export function addFinaleAtmosphere(THREE, scene, kit, canPlant, reducedMotion) 
     },
   };
 }
+
+export function addVillageLake(THREE, scene, kit) {
+  const { mesh, matte, round, facet } = kit;
+  const lake = addGroup(THREE, scene, 'Clear woodland lake', 11.8, 0, 13.1);
+  const contour = new THREE.Shape();
+  for (let i = 0; i < 40; i++) {
+    const angle = i * Math.PI / 20;
+    const radius = 1 + .09 * Math.sin(angle * 3) + .045 * Math.cos(angle * 5);
+    const x = 6.4 * radius * Math.cos(angle), z = 5.2 * radius * Math.sin(angle);
+    if (i === 0) contour.moveTo(x, z);
+    else contour.lineTo(x, z);
+  }
+  contour.closePath();
+  const shape = new THREE.ShapeGeometry(contour);
+  const surface = (material, y, scale) =>
+    mesh(shape, material, 0, y, 0, scale, scale, 1, lake).rotation.x = -Math.PI / 2;
+  surface(matte(0xd1bb87), .015, 1.1);
+  surface(matte(0x73cbbc), .022, 1);
+  surface(matte(0x3b9fa7), .028, .78);
+  const glint = matte(0xa8e5d5);
+  for (let i = 0; i < 23; i++) {
+    mesh(round, glint, 4.1 * Math.sin(i * 2.4), .038,
+      3.4 * Math.cos(i * 1.53), .25 + (i % 4) * .21, .012, .045, lake);
+  }
+  const bark = matte(0x665441), trunk = new THREE.CylinderGeometry(.3, .52, 1, 7);
+  const greens = [0x486b48, 0x5e844d, 0x729753].map(matte);
+  for (let i = 0; i < 15; i++) {
+    const angle = -.25 + i * .23;
+    addTropicalTree(THREE, kit, lake, 8.6 * Math.cos(angle),
+      7.5 * Math.sin(angle), 3.3 + (i % 5) * .29, i, bark, greens, trunk);
+  }
+  const caps = [0xe16959, 0xe4b84f, 0xa06bb8, 0xd781a5].map(matte);
+  const stem = matte(0xf0dfbd);
+  for (let i = 0; i < 24; i++) {
+    const angle = i * 2.39996;
+    const x = (7.1 + (i % 3) * .32) * Math.cos(angle);
+    const z = (5.9 + (i % 4) * .23) * Math.sin(angle);
+    const h = .16 + (i % 5) * .055;
+    mesh(round, stem, x, h * .56, z, .072, h * .64, .07, lake);
+    mesh(round, caps[i % caps.length], x, h, z, h * .75, h * .36, h * .68, lake);
+    mesh(facet, stem, x + .04, h * 1.32, z, .028, .014, .027, lake);
+  }
+}
