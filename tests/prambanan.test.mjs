@@ -135,3 +135,17 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
   assert.ok(sun.position.y < 0);
   loader.unload();
 });
+
+test('the temple complex is shared across scenes with cheaper distant silhouettes', () => {
+  const factories = story.load().sceneFactories;
+  for (const index of [1, 2, 3]) {
+    const { loader, scene } = buildScene(factories, index);
+    assert.equal(scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple').length, 3);
+    const rows = scene.scene.getObjectByName('Rows of distant temple spires');
+    assert.deepEqual(rows.children.map(layer => layer.children.length), [6, 4, 3]);
+    const bases = rows.getObjectsByProperty('name', 'Temple bases');
+    assert.equal(bases.reduce((count, batch) => count + batch.count, 0), 120);
+    assert.ok(rows.children.every(layer => layer.children.every(mesh => mesh.isInstancedMesh && mesh.material.fog)));
+    loader.unload();
+  }
+});
