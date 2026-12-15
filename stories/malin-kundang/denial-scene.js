@@ -18,7 +18,12 @@ const settle = 13.85;
 const board = 10.74;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
 const retreat = createPathMover([[1.08, 0, -.35], [1.34, 0, -.08], [.47, 0, .36]]);
-export const DENIAL_POSE = { position: [-3.8, 3.58, 6.5], target: [-.14, 1.36, .24] };
+export const DENIAL_POSE = {
+  position: [17.45, 3.28, 5.3],
+  target: [4.5, 1.95, 6.1],
+  turnLimit: 50 * Math.PI / 180,
+  rotateInPlace: true,
+};
 export const DENIAL_INTRO = {
   duration: settle, absolute: true,
   keys: [
@@ -27,7 +32,7 @@ export const DENIAL_INTRO = {
     { t: 5.23, look: [.38, 1.33, -.22], angle: -.54, distance: 4.15, height: .88 },
     { t: 7.58, look: [.59, 1.18, .68], angle: -.61, distance: 6.8, height: 1.84 },
     { t: 10.7, look: [1.61, 1.45, 2.64], angle: -.86, distance: 9.34, height: 2.67 },
-    { t: 12.32, look: [-.36, 1.22, -.27], angle: -.54, distance: 5.25, height: 1.22 },
+    { t: 11.56, look: [-.36, 1.22, -.27], angle: -.54, distance: 5.25, height: 1.22 },
   ],
 };
 export const denialGround = returnGround;
