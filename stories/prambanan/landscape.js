@@ -70,3 +70,19 @@ export function addTropicalFlanks(THREE, scene, kit, { river = false } = {}) {
     mesh(facet,bark,center(z)+ (i%2?3:-3.1),.12,z+.61,.24,.15,.33,channel);
   }
 }
+
+export function addTropicalForestRing(THREE, scene, kit, centerX, centerZ) {
+  const forest = addGroup(THREE, scene, 'Outer tropical forest ring');
+  const trunk = new THREE.CylinderGeometry(.3, .52, 1, 7);
+  const bark = kit.matte(0x665441);
+  const greens = [0x486b48, 0x5e844d, 0x729753].map(kit.matte);
+  for (const [row, count] of [48, 56].entries()) {
+    for (let i = 0; i < count; i++) {
+      const angle = (i + row * .5) * 2 * Math.PI / count;
+      const radius = 27 + row * 4 + .74 * Math.sin(i * 2.11);
+      addTropicalTree(THREE, kit, forest, centerX + radius * Math.cos(angle),
+        centerZ + radius * Math.sin(angle), 3.8 + .25 * ((i * 7 + row) % 8),
+        i + row, bark, greens, trunk);
+    }
+  }
+}

@@ -11,12 +11,19 @@ import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
-import { addForest } from './village.js';
+import { addTropicalForestRing } from './landscape.js';
 
 const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
 const [mainX, mainZ] = TEMPLE_SITES[0];
 const mainScale = 1.3;
 const finaleSites = [[mainX,mainZ,mainScale], [mainX-6.55,mainZ-2.42,.79], [mainX+6.55,mainZ-2.42,.79]];
+const templeRings = [[12, 18, 2.9], [17, 26, 2.4], [22, 34, 1.95]].map(
+  ([radius, count, height], row) => Array.from({ length: count }, (_, i) => {
+    const angle = (i + row * .5) * 2 * Math.PI / count;
+    return [mainX + radius * Math.sin(angle), mainZ + radius * Math.cos(angle),
+      height + .12 * (i % 5)];
+  }).filter(([x, z]) => z < mainZ || Math.abs(x - mainX) > 2.2),
+);
 const meeting = createPathMover([[3.56,0,-.18],[2.76,0,.68],[1.16,0,1.4]]);
 export const FINALE_POSE = { position: [-3.03, 2.58, 6.32], target: [-.41, 1.17, .69] };
 export const FINALE_INTRO = {
@@ -94,10 +101,10 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   mesh(box,matte(0x849064),0,-.2,0,87,.38,108,field);
   mesh(box,matte(0xae9b81),1.7,-.029,.9,13.4,.071,10.2,field);
   mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
-  addForest(THREE,scene,kit).position.z = -28;
-  for (const [x,z,scale] of finaleSites) {
-    createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1});
-  }
+  addTropicalForestRing(THREE, scene, kit, mainX, mainZ);
+  const temples = finaleSites.map(([x,z,scale]) =>
+    createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1}));
+
   const avenue = addGroup(THREE,scene,'Ceremonial stone avenue');
   const paving = [0xaaa294,0xb6aa98,0x9c968c].map(matte);
   const curb = matte(0x83796f);
@@ -116,7 +123,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     mesh(box,curb,x,.29,z,.33,.28,.34,avenue);
     mesh(box,paving[1],x,.475,z,.49,.091,.48,avenue);
   }
-  createDistantTemples(THREE,scene,kit);
+  createDistantTemples(THREE, scene, kit, [], templeRings);
   const sunrise = addGroup(THREE,scene,'True sunrise',11.8,-.5,-32);
   mesh(round,new THREE.MeshBasicMaterial({color:0xffde8b,fog:false}),0,0,0,2.11,2.11,2.11,sunrise);
 
@@ -193,6 +200,24 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     update(0);
   }
   reset();
+  // Keep the moving sunrise shadows inside the main courtyard.
+  const sun = lights.sun;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: .5, far: 40 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0005;
+  sun.shadow.normalBias = .035;
+  sun.target.position.set(mainX, 0, mainZ);
+  scene.add(sun.target);
+  for (const group of [field, avenue, ...temples, rara.object, bandung.object, stone]) {
+    group.traverse(mesh => {
+      if (!mesh.isMesh || !mesh.material?.visible || mesh.material.transparent) return;
+      mesh.receiveShadow = true;
+      mesh.castShadow = group !== field && group !== avenue;
+    });
+  }
+  scene.userData.liveShadows = true;
   mergeRigidParts(THREE,scene);
   return createStoryScene({...metadata.scenes[3],...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
     update,reset,
