@@ -28,6 +28,7 @@ export const stories = {
   },
   'malin-kundang': {
     ...storyMetadata['malin-kundang'],
+    thumbnail: asset('./stories/malin-kundang/thumbnail.webp'),
     loadModule: () => import('./stories/malin-kundang/index.js'),
   },
   prambanan: {
