@@ -9,12 +9,16 @@ const people = {
   rara: ['Rara Jonggrang', 1.78, '#bd825f', '#a84461', '#695065', 'bun'],
   bandung: ['Bandung Bondowoso', 1.91, '#a57151', '#355756', '#4c4142', 'short'],
   guard: ['Palace guard', 1.83, '#ad7655', '#8b5142', '#59484c', 'short'],
+  weaver: ['Village weaver', 1.71, '#bb805a', '#7b578d', '#7a503f', 'bun'],
+  farmer: ['Village farmer', 1.83, '#a87855', '#456d79', '#5d4837', 'short'],
+  seller: ['Market seller', 1.75, '#af7655', '#ba7842', '#69494d', 'bun'],
+  porter: ['Village porter', 1.84, '#ae7252', '#737b49', '#694c3d', 'short'],
   attendant: ['Palace attendant', 1.74, '#b9815a', '#547e68', '#645047', 'bun'],
 };
 
 export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
   const [name, height, skin, top, bottom, hair] = people[id];
-  const kebaya = id === 'rara' || id === 'attendant';
+  const kebaya = id === 'rara' || id === 'attendant' || id === 'weaver' || id === 'seller';
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset: 'slim', height, headSize: 1.12 },

@@ -18,8 +18,12 @@ test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinemati
   const bandung = scene.scene.getObjectByName('Bandung Bondowoso');
   const gong = scene.scene.getObjectByName('Hanging bronze gong');
   assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
-  assert.equal(scene.scene.getObjectsByProperty('name', 'Wooden village house').length, 9);
+  assert.equal(scene.scene.getObjectsByProperty('name', 'Wooden village house').length, 15);
   assert.ok(scene.scene.getObjectByName('Forest around the village'));
+  assert.ok(scene.scene.getObjectByName('Village shrubs and wildflowers'));
+  for (const id of ['weaver', 'farmer', 'seller', 'porter']) {
+    assert.ok(scene.tapTargets.some(target => target.id === id));
+  }
   const sky = scene.scene.background.getHex();
   const start = bandung.position.clone();
   const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
