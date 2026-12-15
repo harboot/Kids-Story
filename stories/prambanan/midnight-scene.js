@@ -89,11 +89,25 @@ export function createDistantTemples(THREE, scene, kit, courtyard = [], ringLayo
       pieces.push(['Temple upper roofs', roof, .69, .38, 1.15, .69, stone[1]],
         ['Temple doorways', box, .25, .29, .47, .014, matte(0x53535b)]);
     }
-    for (const [name, geometry, width, height, y, depth, material] of pieces) {
+    const architecture = ringLayouts ? [
+      ['Temple bases', box, 3.1, .14, .07, 3.1, stone[tier]],
+      ['Temple plinths', box, 2.7, .09, .185, 2.7, stone[2]],
+      ['Temple bodies', box, 2.12, .36, .41, 2.12, stone[tier]],
+      ['Temple doorways', box, .62, .31, .385, .05, matte(0x45414a), 1.075],
+      ['Temple lintels', box, .96, .07, .566, .19, stone[2], 1.06],
+      ['Temple lower steps', box, 1.28, .07, .035, .33, stone[1], 2.01],
+      ['Temple middle steps', box, 1.28, .14, .07, .33, stone[1], 1.69],
+      ['Temple upper steps', box, 1.28, .22, .11, .33, stone[2], 1.37],
+      ['Temple cornices', box, 2.48, .065, .601, 2.48, stone[2]],
+      ['Temple lower roof tiers', box, 1.92, .125, .677, 1.92, stone[tier]],
+      ['Temple upper roof tiers', box, 1.38, .12, .784, 1.38, stone[1]],
+      ['Temple spires', roof, 1.43, .22, .935, 1.43, stone[tier]],
+    ] : pieces;
+    for (const [name, geometry, width, height, y, depth, material, offsetZ] of architecture) {
       const batch = new THREE.InstancedMesh(geometry, material, layout.length);
       batch.name = name;
       layout.forEach(([x, z, h], i) => {
-        point.set(x, y * h, z + (name === 'Temple doorways' ? .524 : 0));
+        point.set(x, y * h, z + (offsetZ ?? (name === 'Temple doorways' ? .524 : 0)));
         size.set(width, height * h, depth);
         batch.setMatrixAt(i, matrix.compose(point, upright, size));
       });

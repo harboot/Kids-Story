@@ -72,7 +72,7 @@ export function addTropicalFlanks(THREE, scene, kit, { river = false } = {}) {
   }
 }
 
-export function addTropicalForestRing(THREE, scene, kit, centerX, centerZ) {
+export function addTropicalForestRing(THREE, scene, kit, centerX, centerZ, innerRadius) {
   const forest = addGroup(THREE, scene, 'Outer tropical forest ring');
   const trunk = new THREE.CylinderGeometry(.3, .52, 1, 7);
   const bark = kit.matte(0x665441);
@@ -80,7 +80,7 @@ export function addTropicalForestRing(THREE, scene, kit, centerX, centerZ) {
   for (const [row, count] of [48, 56].entries()) {
     for (let i = 0; i < count; i++) {
       const angle = (i + row * .5) * 2 * Math.PI / count;
-      const radius = 27 + row * 4 + .74 * Math.sin(i * 2.11);
+      const radius = innerRadius + row * 4 + .74 * Math.sin(i * 2.11);
       addTropicalTree(THREE, kit, forest, centerX + radius * Math.cos(angle),
         centerZ + radius * Math.sin(angle), 3.8 + .25 * ((i * 7 + row) % 8),
         i + row, bark, greens, trunk);
