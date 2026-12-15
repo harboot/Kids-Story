@@ -4,12 +4,13 @@
 // `tiltRange` (30%) below its height above the target, and up to `tiltUp` degrees
 // (20°) steeper than 30% above it.
 // `turnLimit` (radians, optional) keeps the turn within ±turnLimit of the starting
-// side instead of a full 360°. With rotateInPlace, the camera pans and tilts
+// side instead of a full 360°. An optional turnRange gives signed bounds.
+// With rotateInPlace, the camera pans and tilts
 // from the starting position and only its look target moves.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, rotateInPlace = false }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, turnRange = null, rotateInPlace = false }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
@@ -17,11 +18,16 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
   const radius = Math.hypot(dx, dz), startAngle = Math.atan2(dx, dz);
   if (radius < 1e-6) throw new RangeError('Orbit camera must not sit above its target');
   if (turnLimit !== null && !(Number.isFinite(turnLimit) && turnLimit > 0)) throw new RangeError('Invalid orbit turn limit');
+  if (turnRange !== null && !(Array.isArray(turnRange) && turnRange.length === 2 &&
+      turnRange.every(Number.isFinite) && turnRange[0] < 0 && turnRange[1] > 0)) {
+    throw new RangeError('Invalid orbit turn range');
+  }
+  const bounds = turnRange ?? (turnLimit === null ? null : [-turnLimit, turnLimit]);
   let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1, tilt = 0;
   // Full turns wrap round; a limited turn stops softly at either end.
   const turn = to => {
-    if (turnLimit === null) return wrap(to);
-    const held = Math.max(-turnLimit, Math.min(turnLimit, to));
+    if (!bounds) return wrap(to);
+    const held = Math.max(bounds[0], Math.min(bounds[1], to));
     if (held !== to) velocity = 0;
     return held;
   };
@@ -53,7 +59,7 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
         angle = turn(angle + pending);
         const speed = Math.max(-maxSpeed, Math.min(maxSpeed, pending / dt));
         velocity = velocity * .35 + speed * .65;
-        if (turnLimit !== null && Math.abs(angle) >= turnLimit && Math.sign(velocity) === Math.sign(angle)) velocity = 0;
+        if (bounds && ((angle <= bounds[0] && velocity < 0) || (angle >= bounds[1] && velocity > 0))) velocity = 0;
         pending = 0;
         return true;
       }
