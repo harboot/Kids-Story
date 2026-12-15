@@ -14,14 +14,14 @@ import { createBoat } from './village.js';
 
 const settle = 13.4;
 const path = createPathMover([[.05, .08, .48], [.42, .18, 1.46], [.72, .22, 3.52], [1.12, .21, 4.4]]);
-export const FAREWELL_POSE = { position: [4.65, 7.4, 19.2], target: [2.7, 1.65, 2.05] };
+export const FAREWELL_POSE = { position: [5.8, 5.3, 16.7], target: [4.75, 1.45, 4.3] };
 export const FAREWELL_INTRO = {
   duration: settle, absolute: true,
   keys: [
     { t: 0, look: [-3.3, 3.8, -8.35], angle: .34, distance: 14.5, height: 5.1 },
-    { t: 2.34, look: [-.37, 1.13, .19], angle: .39, distance: 5.62, height: 1.36 },
-    { t: 4.47, look: [.41, 1.18, 1.79], angle: .54, distance: 6.7, height: 1.69 },
-    { t: 7.15, look: [1.45, 1.19, 3.4], angle: .42, distance: 8, height: 2.22 },
+    { t: 2.34, look: [-.37, 1.13, .19], angle: .39, distance: 4, height: .99 },
+    { t: 4.47, look: [.41, 1.18, 1.79], angle: .54, distance: 5.15, height: 1.29 },
+    { t: 7.15, look: [1.45, 1.19, 3.4], angle: .42, distance: 6.5, height: 1.72 },
     { t: 10.69, look: [3.7, 1.3, 5.14], angle: .38, distance: 10.25, height: 2.78 },
   ],
 };
