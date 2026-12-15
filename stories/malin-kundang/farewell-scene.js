@@ -14,7 +14,11 @@ import { createBoat } from './village.js';
 
 const settle = 13.4;
 const path = createPathMover([[.05, .08, .48], [.42, .18, 1.46], [.72, .22, 3.52], [1.12, .21, 4.4]]);
-export const FAREWELL_POSE = { position: [5.8, 5.3, 16.7], target: [4.75, 1.45, 4.3] };
+export const FAREWELL_POSE = {
+  position: [4.75, 3.45, 17.1],
+  target: [4.75, 1.45, 4.3],
+  turnLimit: 50 * Math.PI / 180,
+};
 export const FAREWELL_INTRO = {
   duration: settle, absolute: true,
   keys: [
