@@ -1,0 +1,56 @@
+import { addGroup } from '../../core/geometry.js';
+
+export function createWoodenHouse(THREE, scene, kit, x, z, scale, yaw, variant) {
+  const house = addGroup(THREE, scene, 'Wooden village house', x, 0, z, yaw);
+  house.scale.setScalar(scale);
+  const { mesh, box, matte } = kit;
+  const wood = [0xb38965, 0x9d6950, 0xc49769].map(matte);
+  const beam = matte(0x654936), tile = matte(variant ? 0x985541 : 0xae6a47);
+  const seam = matte(0x895339), shade = matte(0x514039);
+  mesh(box, beam, 0, .16, 0, 3.1, .32, 2.14, house);
+  mesh(box, wood[variant], 0, .98, 0, 3, 1.44, 2, house);
+  for (let i = -5; i <= 5; i++) {
+    mesh(box, wood[(i + 6) % 3], i * .265, .98, 1.011, .25, 1.41, .037, house);
+  }
+  for (const px of [-1.44, 1.44]) for (const pz of [-1.02, 1.02]) {
+    mesh(box, beam, px, .92, pz, .13, 1.68, .12, house);
+  }
+  mesh(box, shade, 0, .91, 1.038, .53, 1.17, .038, house);
+  for (const px of [-.96,.96]) {
+    mesh(box, beam, px, 1.145, 1.042, .57, .53, .056, house);
+    for (const offset of [-.147,.147]) mesh(box, wood[0], px + offset, 1.145, 1.078, .24, .453, .028, house);
+  }
+  for (const [y,z,w] of [[.153,1.19,.82],[.072,1.43,.96]]) mesh(box, wood[0], 0, y, z, w, y * 2, .30, house);
+  const gable = new THREE.Shape().moveTo(-1.48,1.7).lineTo(1.48,1.7).lineTo(0,2.65).closePath();
+  const shape = new THREE.ShapeGeometry(gable);
+  mesh(shape, wood[0], 0, 0, 1.005, 1, 1, 1, house);
+  mesh(shape, wood[0], 0, 0, -1.005, 1, 1, 1, house).rotation.y = Math.PI;
+  for (const side of [-1,1]) {
+    const roof = addGroup(THREE, house, 'Tiled village roof', .84 * side, 2.18, 0);
+    roof.rotation.z = -.58 * side;
+    mesh(box, tile, 0,0,0,2.06,.13,2.56,roof);
+    for (let i = 0; i < 7; i++) mesh(box, seam, -.87 + i * .283, .076, 0, .038,.031,2.58,roof);
+    for (const z of [-1.27,1.27]) mesh(box, beam, 0, -.034,z, 2.07,.092,.104,roof);
+  }
+  mesh(box, seam, 0, 2.744, 0, .139, .102, 2.62, house);
+  return house;
+}
+
+export function addForest(THREE, scene, kit) {
+  const forest = addGroup(THREE, scene, 'Forest around the village');
+  const { mesh, matte, round, facet } = kit;
+  const trunk = new THREE.CylinderGeometry(.085,.19,1,7);
+  const bark = matte(0x66533c), greens = [0x567548,0x64864c,0x4d704b,0x7c9256].map(matte);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 14; i++) {
+    const x = -26 + 4.02*i + 1.23*Math.sin(i*2.17+row);
+    const z = -15.5 - row*4.1 + .78*Math.sin(i*1.78);
+    const h = 3.2 + (i*7 % 9)*.24 + row*.16;
+    mesh(trunk,bark,x,h*.47,z,1,h,1,forest);
+    for (let j = 0; j < 3; j++) {
+      const a = j * 2.1 + i;
+      mesh(j === 1 ? facet : round,greens[(i+j+row)%4],x+.82*Math.cos(a),h+j*.37,z+.84*Math.sin(a),
+        1.42+.13*(i%4),1.01+.13*j,1.53,forest);
+    }
+  }
+  return forest;
+}

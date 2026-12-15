@@ -10,32 +10,30 @@ import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
 import { metadata } from './metadata.js';
-import { createPendopo, createTemple } from './temple.js';
+import { createPendopo } from './temple.js';
+import { addForest, createWoodenHouse } from './village.js';
 
 const settle = 13.45;
 const wayIn = createPathMover([[.95, 0, 5.8], [1.02, 0, 3.26], [1.13, 0, 1.04]]);
-const sites = [[4.58,-5.75,1], [9.33,-8.7,.61], [.55,-10.3,.57]];
+const houses = [
+  [-9.1,-2.71,1.1,.18,0], [-10.9,-7.2,.93,.28,1], [-7.2,-10.8,1.09,.16,0],
+  [-3.64,-9.1,.97,-.15,1], [.57,-11.92,1.04,.17,0], [4.6,-10.1,.96,-.18,1],
+  [8.32,-10.76,1.12,-.24,0], [11.55,-8.8,.9,-.26,1], [13.28,-4.5,1.17,-.48,1],
+];
 export const CONDITION_POSE = { position: [2.2, 4.15, 11.9], target: [.58, 1.55, -.06] };
 export const CONDITION_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [3.87, 3.48, -4.85], angle: -.31, distance: 13.2, height: 2.84 },
+    { t: 0, look: [-3.9, 2.12, -5.52], angle: -.21, distance: 15.2, height: 4.25 },
     { t: 2.9, look: [-.18, 1.45, 2.12], angle: .45, distance: 6.21, height: 1.57 },
     { t: 5.71, look: [.02, 1.32, .76], angle: .32, distance: 4.82, height: 1.13 },
     { t: 8.61, look: [-.55, 1.4, .69], angle: .4, distance: 4.54, height: 1.11 },
     { t: 11.48, look: [5.3, 1.15, 1.65], angle: .19, distance: 9.1, height: 3.23 },
   ],
 };
-export const TEMPLE_VIEW = {
-  duration: 5.9, fromPose: true, absolute: true,
-  keys: [
-    { t: 1.92, look: [4.58, 1.96, -3.99], angle: -.28, distance: 6.18, height: 1.15 },
-    { t: 3.7, look: [4.58, 4.33, -5.0], angle: .19, distance: 8.56, height: 2.1 },
-  ],
-};
 export function conditionGround(x, z) {
-  for (const [cx, cz, scale] of sites) {
-    if (Math.abs(x - cx) < 2.7 * scale && Math.abs(z - cz) < 2.7 * scale) return 8.15 * scale;
+  for (const [cx, cz, scale] of houses) {
+    if (Math.abs(x - cx) < 2.06 * scale && Math.abs(z - cz) < 1.8 * scale) return 2.84 * scale;
   }
   if (Math.abs(x + 5.85) < 3.08 && Math.abs(z + 4.5) < 2.15) return 4.43;
   if (Math.abs(z - 4) < 1.5 && Math.abs(x + 6) < 2.1) return 3.2;
@@ -56,7 +54,9 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   const grass = matte(0x7b9360), gravel = matte(0xc8ae86), trim = matte(0x9d775b);
   mesh(box, grass, 0, -.19, 0, 85, .35, 73, land);
   mesh(box, gravel, -.46, -.033, 1.0, 8.56, .067, 13.2, land);
-  mesh(box, matte(0xad9e80), 4.6, -.023, -5.91, 11.7, .082, 7.46, land);
+  for (let i = 0; i < 11; i++) {
+    mesh(round, matte(0x9c9a65), 6.52 + 3.7 * Math.sin(i * 1.4), -.108, -2.84 + 4.9 * Math.cos(i * 1.03), 1.32, .121, .94, land);
+  }
   for (let i = 0; i < 30; i++) for (const x of [-4.59, 3.78]) {
     mesh(box, trim, x, .035, -5.32 + i * .421, .16, .066, .40, land);
   }
@@ -79,8 +79,8 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     }
   }
   createPendopo(THREE, scene, kit, -5.85, -4.5);
-  const temples = sites.map(site => createTemple(THREE, scene, kit, ...site));
-  const main = temples[0];
+  for (const house of houses) createWoodenHouse(THREE, scene, kit, ...house);
+  addForest(THREE, scene, kit);
   const rara = createPalacePerson(THREE, scene, kit, 'rara', -.97, .62, 1.37, sound);
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', .95, 5.8, Math.PI, sound);
   const guard = createPalacePerson(THREE, scene, kit, 'guard', -2.67, 2.28, .45, sound);
@@ -139,7 +139,6 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     update, reset,
     tapTargets: [rara, bandung, guard, attendant, ...courtyard.targets,
       { id: 'palace-gong', object: stand, hit: createHitBox(THREE, stand, { y: 1.1, radius: .58 }), onTap() { if (!gongTap.active) { gongTap.start(); sound('gong'); } } },
-      { id: 'temple-relief', object: main, cinematic: () => clock.settled ? TEMPLE_VIEW : null, onTap() { sound('greet'); } },
     ].map(toTapTarget),
   });
 }
