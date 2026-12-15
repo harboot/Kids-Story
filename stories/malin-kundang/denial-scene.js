@@ -18,7 +18,12 @@ const settle = 13.85;
 const board = 10.74;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
 const retreat = createPathMover([[1.08, 0, -.35], [1.34, 0, -.08], [.47, 0, .36]]);
-export const DENIAL_POSE = { position: [-3.8, 3.58, 6.5], target: [-.14, 1.36, .24] };
+export const DENIAL_POSE = {
+  position: [17.45, 3.28, 5.3],
+  target: [4.5, 1.95, 6.1],
+  turnLimit: 50 * Math.PI / 180,
+  rotateInPlace: true,
+};
 export const DENIAL_INTRO = {
   duration: settle, absolute: true,
   keys: [

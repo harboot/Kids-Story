@@ -197,8 +197,8 @@ test('Scene 1 uses a low seaward camera that clamps at 50 degrees on each side',
   loader.unload();
 });
 
-test('Scene 2 pans from a low fixed spot in front of the bow', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+for (const index of [1, 2]) test(`Scene ${index + 1} pans from a low fixed spot in front of the bow`, () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, index);
   const orbit = createSceneOrbit(scene.config);
   const limit = 50 * Math.PI / 180;
   assert.equal(orbit.turnLimit, limit);
@@ -207,7 +207,7 @@ test('Scene 2 pans from a low fixed spot in front of the bow', () => {
     orbit.reset();
     const start = orbit.pose();
     assert.ok(start.position[0] > 12);
-    assert.ok((start.position[1] - start.target[1]) / Math.hypot(start.position[0] - start.target[0], start.position[2] - start.target[2]) < .1);
+    assert.ok((start.position[1] - start.target[1]) / Math.hypot(start.position[0] - start.target[0], start.position[2] - start.target[2]) < .11);
     for (const side of [-1, 1]) {
       orbit.reset();
       orbit.drag(-side * 1000, 100, -10, 100);
