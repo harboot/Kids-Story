@@ -16,7 +16,12 @@ import { createTradingShip, DECK } from './trading-ship.js';
 const settle = 13.6;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
-export const RETURN_POSE = { position: [-4.25, 4.65, 8.3], target: [1.55, 1.8, 1.6] };
+export const RETURN_POSE = {
+  position: [16.3, 3.35, 3.36],
+  target: [5.4, 2.5, 5.45],
+  turnLimit: 50 * Math.PI / 180,
+  rotateInPlace: true,
+};
 export const RETURN_INTRO = {
   duration: settle, absolute: true,
   keys: [
