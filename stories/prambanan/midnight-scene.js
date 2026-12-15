@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
+import { addTropicalFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
 import { createTemple } from './temple.js';
 import { addForest } from './village.js';
@@ -31,11 +32,11 @@ export function midnightGround(x, z) {
   return .11;
 }
 
-export function createBuilders(THREE, scene, kit) {
+export function createBuilders(THREE, scene, kit, stations = [[1.98,.58],[-2.02,.68],[6.95,-.69]]) {
   const { mesh, matte, round, facet } = kit;
   const wash = matte(0x689c9b), bright = matte(0x83c4bc), dark = matte(0x415867);
   const eyeWhite = matte(0xf6e6b2), pupil = matte(0x243344);
-  return [[1.98,.58],[-2.02,.68],[6.95,-.69]].map(([x,z], index) => {
+  return stations.map(([x,z], index) => {
     const actor = addGroup(THREE, scene, 'Night builder', x, .54, z, -.21 + .32 * index);
     actor.scale.setScalar(1.08);
     mesh(round,wash,0,.57,0,.35,.5,.26,actor);
@@ -54,7 +55,7 @@ export function createBuilders(THREE, scene, kit) {
   });
 }
 
-export function createDistantTemples(THREE, scene, kit) {
+export function createDistantTemples(THREE, scene, kit, courtyard = []) {
   const distant = addGroup(THREE, scene, 'Rows of distant temple spires');
   const { box, matte } = kit;
   const roof = new THREE.ConeGeometry(.72, 1, 4).rotateY(Math.PI / 4);
@@ -69,6 +70,7 @@ export function createDistantTemples(THREE, scene, kit) {
       layouts[tier].push([x, z, h]);
     }
   });
+  layouts[0].push(...courtyard);
   const stone = [matte(0x73717a), matte(0x94919a), matte(0xa6a2a4)];
   const matrix = new THREE.Matrix4();
   const point = new THREE.Vector3();
@@ -116,14 +118,19 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   mesh(box, matte(0x6b7b61), 0,-.195,0,86,.37,108,land);
   mesh(box, matte(0x9c927a), 2.85,-.02,-3.6,20,.055,13.3,land);
   addForest(THREE, scene, kit).position.z = -28;
+  addTropicalFlanks(THREE, scene, kit, { river: true });
   mesh(round, new THREE.MeshBasicMaterial({color:0xffdfab, fog:false}), -15,15,-43,1.6,1.6,1.6, land);
   const towers = TEMPLE_SITES.map(([x,z,scale,start]) => ({
     model: createTemple(THREE, scene, kit, x,z,scale), scale, start,
   }));
-  const distant = createDistantTemples(THREE, scene, kit);
+  const wings = [-15.9,-12.9,-9.9,13.3,16.3,19.3].flatMap((x,i) =>
+    [-3.65,-7.7].map((z,j) => [x,z,1.3 + .12*((i+j)%4)]));
+  const distant = createDistantTemples(THREE, scene, kit, wings);
   const blocks = [0x70717e,0x9996a0,0x83838e].map(matte);
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', -.34, 2.04, 1.18, sound);
-  const builders = createBuilders(THREE, scene, kit);
+  const stations = [[1.98,.58],[-2.02,.68],[6.95,-.69],[8.85,-3.95], [7.9,-7.12],
+    [4.25,-8.8],[.54,-6.51],[-.28,-3.51],[3.75,.94],[-4.83,-1.28]];
+  const builders = createBuilders(THREE, scene, kit, stations);
   const reversed = addGroup(THREE, builders[0].actor, 'Oops stone', 0,1.48,.27);
   mesh(box,blocks[2],0,0,0,.38,.26,.31,reversed);
   mesh(box,blocks[1],0,.148,.02,.28,.057,.267,reversed);
@@ -157,10 +164,15 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
     distant.scale.y = Math.max(.01,many);
     bandung.pose(dt,{gesture:.62*hold(t,[1.18,4.17],.65), field:.66*hold(t,[7.27,9.93],.67)});
     builders.forEach(({actor,arms},i) => {
-      actor.visible = t > .62+i*.43;
-      const rise = smooth(span(t,[.62+i*.43,1.7+i*.43]));
-      const live = reducedMotion() ? 0 : .085*Math.sin(time*2.4+i);
-      actor.position.y = -.52 + 1.02*rise + live;
+      const [x,z] = stations[i];
+      const appear = .62+i*.26;
+      actor.visible = t >= appear;
+      const rise = smooth(span(t,[appear,appear+1.16]));
+      const motion = reducedMotion() ? 0 : time;
+      const travel = reducedMotion() ? 0 : (.34 + .4*working)*Math.sin(motion*1.62+i*.81)*rise;
+      actor.position.set(x + travel, -.52 + 1.02*rise + .23*Math.sin(motion*2.4+i)*rise,
+        z + travel*.51*Math.cos(i));
+      actor.rotation.y = Math.atan2(TEMPLE_SITES[0][0]-actor.position.x,TEMPLE_SITES[0][1]-actor.position.z);
       arms.forEach((arm,j) => { arm.rotation.z = (j ? 1 : -1) * (.64*working+.26*working*Math.sin(time*5+i+j)+ (i===0 ? .62*oops : 0)); });
     });
     reversed.visible = oops > .04;

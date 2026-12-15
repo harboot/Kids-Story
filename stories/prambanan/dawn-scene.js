@@ -24,13 +24,20 @@ export const DAWN_INTRO = {
     { t: 11.46, look: [3.72,2.26,-2.45], angle: -.27, distance: 9.77, height: 2.96 },
   ],
 };
-export const dawnGround = midnightGround;
+const ring = Array.from({length: 16}, (_, i) => (i+.28)*Math.PI/8)
+  .map((a,i) => [TEMPLE_SITES[0][0]+7.35*Math.cos(a), TEMPLE_SITES[0][1]+7.35*Math.sin(a), 1.15+.09*(i%4)])
+  .filter(([x,z]) => TEMPLE_SITES.slice(1).every(([tx,tz]) => Math.hypot(x-tx,z-tz)>2.5))
+  .slice(0,12);
+export function dawnGround(x,z) {
+  for (const [tx,tz,h] of ring) if (Math.abs(tx-x)<.79 && Math.abs(tz-z)<.79) return 1.35*h;
+  return midnightGround(x,z);
+}
 
 export function createDawnScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   const lights = setupSceneLighting(THREE, scene, {
-    sky: 0x30394e, fogColor: 0x414961, fog: [18, 69],
+    sky: 0x30394e, fogColor: 0x414961, fog: [8, 38],
     hemisphere: [0xc5d2ee, 0x807a7f, 1.62],
     sun: { color: 0xffc087, intensity: 1.24, position: [9, 4, -8] },
   });
@@ -43,7 +50,20 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   mesh(box, matte(0x8a8277), 4.42,-.03,-4.02,17.8,.066,9.1,land);
   addForest(THREE, scene, kit).position.z = -28;
   for (const [x,z,scale] of TEMPLE_SITES) createTemple(THREE, scene, kit, x,z,scale);
-  createDistantTemples(THREE, scene, kit);
+  createDistantTemples(THREE, scene, kit, ring);
+  const torchRack = addGroup(THREE,scene,'Torches around the temple courtyard');
+  const torchWood = matte(0x674936), torchIron = matte(0x544441);
+  const flameGold = new THREE.MeshBasicMaterial({color:0xffbc55});
+  const flameCore = new THREE.MeshBasicMaterial({color:0xffe7a0});
+  const flameShape = new THREE.ConeGeometry(.143,.45,7);
+  const torches = [...ring.map(([x,z])=>[x*.88+.55,z*.88-.53]),[-3.76,3.64],[-.63,4.12],[1.66,3.4],[4.52,3.62],[6.37,.82],[.49,-2.12]].map(([x,z],i) => {
+    mesh(box,torchWood,x,.71,z,.058,1.42,.058,torchRack);
+    mesh(box,torchIron,x,1.36,z,.17,.143,.17,torchRack);
+    const flame = addGroup(THREE,torchRack,'Torch flame',x,1.57,z,i*.52);
+    mesh(flameShape,flameGold,0,0,0,1,1,1,flame);
+    mesh(flameShape,flameCore,0,-.075,.015,.53,.62,.52,flame);
+    return flame;
+  });
   for (const [x,z,scale,yaw] of [[-7.4,-4.25,1,.23],[-8.6,-8.55,.87,.26],[-12.1,-6.53,.92,.18]]) {
     createWoodenHouse(THREE,scene,kit,x,z,scale,yaw,0);
   }
@@ -101,7 +121,14 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   const block = createUnfinishedStone(THREE, scene, kit);
   const clock = createStoryClock({settle,reducedMotion});
   const pound = createActionClock(3.25), crow = createActionClock(2.25);
+  let time = 0;
   function update(dt) {
+    time += dt;
+    torches.forEach((flame,i)=> {
+      const phase = reducedMotion() ? i : time*8.3+i*1.29;
+      flame.scale.y = .88+.21*Math.sin(phase)+.09*Math.sin(phase*1.81);
+      flame.rotation.z = .14*Math.sin(phase*.83);
+    });
     const t = clock.update(dt), banging = pound.update(dt), calling = crow.update(dt);
     const sunrise = smooth(span(t,[4.25,9.31]));
     const openingBeat = hold(t,[2.43,6.67],.54), tapBeat = hold(banging,[0,2.81],.42);
@@ -136,6 +163,7 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
     if (clock.active && clock.passed(8.1)) sound('spiritsLeave');
   }
   function reset() {
+    time = 0;
     clock.reset(); pound.reset(); crow.reset(); rara.reset();
     for (const worker of workers) worker.reset();
     update(0);

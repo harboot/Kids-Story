@@ -144,8 +144,38 @@ test('the temple complex is shared across scenes with cheaper distant silhouette
     const rows = scene.scene.getObjectByName('Rows of distant temple spires');
     assert.deepEqual(rows.children.map(layer => layer.children.length), [6, 4, 3]);
     const bases = rows.getObjectsByProperty('name', 'Temple bases');
-    assert.equal(bases.reduce((count, batch) => count + batch.count, 0), 120);
+    assert.equal(bases.reduce((count, batch) => count + batch.count, 0), index === 3 ? 120 : 132);
     assert.ok(rows.children.every(layer => layer.children.every(mesh => mesh.isInstancedMesh && mesh.material.fog)));
     loader.unload();
   }
+});
+
+test('night builders face the main temple and move beside the tropical river', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const actors = scene.scene.getObjectsByProperty('name', 'Night builder');
+  const center = scene.scene.getObjectByName('Prambanan-inspired temple').position;
+  assert.equal(actors.length, 10);
+  assert.ok(scene.scene.getObjectByName('Meandering forest river'));
+  for (let i = 0; i < 270; i++) scene.update(1 / 60);
+  assert.ok(actors.every(actor => actor.visible));
+  for (const actor of actors) {
+    assert.equal(actor.rotation.y, Math.atan2(center.x - actor.position.x, center.z - actor.position.z));
+  }
+  const before = actors[0].position.clone();
+  let excursion = 0;
+  for (let i = 0; i < 120; i++) {
+    scene.update(1 / 60);
+    excursion = Math.max(excursion, actors[0].position.distanceTo(before));
+  }
+  assert.ok(excursion > .2);
+  loader.unload();
+});
+
+test('false dawn has a shorter fog distance than the finale and its ring is lit by torches', () => {
+  const factories = story.load().sceneFactories;
+  const dawn = buildScene(factories, 2), finale = buildScene(factories, 3);
+  assert.ok(dawn.scene.scene.fog.far < finale.scene.scene.fog.far);
+  assert.equal(dawn.scene.scene.getObjectsByProperty('name', 'Torch flame').length, 18);
+  dawn.loader.unload();
+  finale.loader.unload();
 });
