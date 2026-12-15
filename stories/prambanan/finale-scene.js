@@ -17,12 +17,12 @@ const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
 const [mainX, mainZ] = TEMPLE_SITES[0];
 const mainScale = 1.3;
 const finaleSites = [[mainX,mainZ,mainScale], [mainX-6.55,mainZ-2.42,.79], [mainX+6.55,mainZ-2.42,.79]];
-const templeRings = [[15, 14, 4.25], [23, 22, 3.85], [31, 30, 3.45]].map(
+const templeRings = [[36, 14, 9.15], [57, 22, 8.325], [79.5, 30, 7.575]].map(
   ([radius, count, height], row) => Array.from({ length: count }, (_, i) => {
     const angle = (i + row * .5) * 2 * Math.PI / count;
     return [mainX + radius * Math.sin(angle), mainZ + radius * Math.cos(angle),
-      height + .12 * (i % 5)];
-  }).filter(([x, z]) => z < mainZ || Math.abs(x - mainX) > 2.6),
+      height + .18 * (i % 5)];
+  }).filter(([x, z]) => z < mainZ || Math.abs(x - mainX) > 7.5),
 );
 const meeting = createPathMover([[3.56,0,-.18],[2.76,0,.68],[1.16,0,1.4]]);
 export const FINALE_POSE = { position: [-3.03, 2.58, 6.32], target: [-.41, 1.17, .69] };
@@ -90,7 +90,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const kit = createSceneKit(THREE,scene,{flatShading:true});
   const { mesh, matte, box, round } = kit;
   const lights = setupSceneLighting(THREE,scene,{
-    sky:0xc08778, fogColor:0xb28582, fog:[26,73],
+    sky:0xc08778, fogColor:0xb28582, fog:[58,110],
     hemisphere:[0xf6d8c0,0x927b82,1.53],
     sun:{ color:0xffca8c,intensity:1.36,position:[10,5,-9] },
   });
@@ -98,10 +98,10 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const early = scene.background.clone(), day = new THREE.Color(0xf3d5a1);
   const earlyFog = scene.fog.color.clone(), dayFog = new THREE.Color(0xddc6ab);
   const field = addGroup(THREE,scene,'Prambanan field at sunrise');
-  mesh(box,matte(0x849064),mainX,-.2,mainZ,96,.38,108,field);
+  mesh(box,matte(0x849064),mainX,-.2,mainZ,204,.38,204,field);
   mesh(box,matte(0xae9b81),1.7,-.029,.9,13.4,.071,10.2,field);
   mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
-  addTropicalForestRing(THREE, scene, kit, mainX, mainZ, 37);
+  addTropicalForestRing(THREE, scene, kit, mainX, mainZ, 87);
   const temples = finaleSites.map(([x,z,scale]) =>
     createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1, carved:true}));
 
@@ -125,7 +125,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   }
   createDistantTemples(THREE, scene, kit, [], templeRings);
   const grassClearings = [...finaleSites.map(([x,z,scale]) => [x,z,3.5*scale]),
-    ...templeRings.flat().map(([x,z]) => [x,z,2.2])];
+    ...templeRings.flat().map(([x,z]) => [x,z,5.1])];
   const atmosphere = addFinaleAtmosphere(THREE, scene, kit, (x, z) => {
     if (x > -4.5 && x < 8.5 && z > -4.2 && z < 6.2) return false;
     if (z > 0 && z < 9 && Math.abs(x - mainX) < 1.65) return false;
