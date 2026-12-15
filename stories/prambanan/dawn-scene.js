@@ -9,7 +9,7 @@ import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createBuilders, createDistantTemples, midnightGround, TEMPLE_SITES } from './midnight-scene.js';
-import { createTemple } from './temple.js';
+import { createTemple, createUnfinishedStone } from './temple.js';
 import { addForest, createWoodenHouse } from './village.js';
 
 const settle = 13.7;
@@ -98,9 +98,7 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
     mesh(box,wicker,.303,.302,0,.026,.622,.032,ribs).rotation.z = .53;
   }
 
-  const block = addGroup(THREE,scene,'Unfinished temple stone',3.37,.16,-.41);
-  mesh(box,matte(0x837f87),0,0,0,.73,.31,.64,block);
-  mesh(box,matte(0x99929a),0,.168,0,.67,.049,.56,block);
+  const block = createUnfinishedStone(THREE, scene, kit);
   const clock = createStoryClock({settle,reducedMotion});
   const pound = createActionClock(3.25), crow = createActionClock(2.25);
   function update(dt) {

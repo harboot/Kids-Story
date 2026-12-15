@@ -5,9 +5,11 @@ import { createMidnightScene } from './midnight-scene.js';
 
 import { createDawnScene } from './dawn-scene.js';
 
+import { createFinaleScene } from './finale-scene.js';
+
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'thousand-temples', build: createConditionScene }, { id: 'midnight-builders', build: createMidnightScene }, { id: 'false-dawn', build: createDawnScene }] };
+    return { sceneFactories: [{ id: 'thousand-temples', build: createConditionScene }, { id: 'midnight-builders', build: createMidnightScene }, { id: 'false-dawn', build: createDawnScene }, { id: 'thousandth-temple', build: createFinaleScene }] };
   },
 };
