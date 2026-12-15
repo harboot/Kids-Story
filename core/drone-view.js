@@ -2,7 +2,7 @@ import { createScenePointPicker } from './tap-interactions.js';
 
 const EYE_HEIGHT = 1.7;
 
-export function createDroneView(THREE, { canvas, controls, coordinates, startButton, mapButton, marker }) {
+export function createDroneView(THREE, { canvas, controls, coordinates, startButton, mapButton, marker, copyButton, copyStatus }) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .05, 360);
   camera.up.set(0, 0, -1);
   const pick = createScenePointPicker(THREE, camera, {
@@ -17,6 +17,8 @@ export function createDroneView(THREE, { canvas, controls, coordinates, startBut
   function showSelection() {
     startButton.hidden = !selected || !mapping;
     marker.hidden = !selected || !mapping;
+    copyButton.hidden = !selected || !mapping;
+    copyStatus.hidden = !mapping || !copyStatus.textContent;
     coordinates.hidden = !mapping;
     if (!mapping) return;
     coordinates.textContent = selected
@@ -59,6 +61,7 @@ export function createDroneView(THREE, { canvas, controls, coordinates, startBut
     open(next) {
       scene = next;
       selected = null;
+      copyStatus.textContent = '';
       controls.hidden = false;
       setMapping(true);
       resize();
@@ -66,7 +69,24 @@ export function createDroneView(THREE, { canvas, controls, coordinates, startBut
     choose(x, y) {
       if (!mapping || !scene) return;
       selected = pick(scene.scene, canvas.getBoundingClientRect(), x, y);
+      copyStatus.textContent = '';
       showSelection();
+    },
+    async copyCoordinates(clipboard) {
+      if (!mapping || !selected) return false;
+      const point = selected;
+      let copied = false;
+      try {
+        await clipboard.writeText(coordinates.textContent);
+        copied = true;
+      } catch {
+        // Clipboard APIs can be unavailable when the page is embedded.
+      }
+      if (mapping && selected === point) {
+        copyStatus.textContent = copied ? 'Coordinates copied' : 'Could not copy coordinates';
+        copyStatus.hidden = false;
+      }
+      return copied;
     },
     start() {
       if (!mapping || !selected) return null;

@@ -38,6 +38,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const drone = url.searchParams.get('view') === 'drone' ? createDroneView(THREE, {
     canvas, controls: $('#drone-controls'), coordinates: $('#drone-coordinates'),
     startButton: $('#drone-start'), mapButton: $('#drone-map'), marker: $('#drone-marker'),
+    copyButton: $('#drone-copy'), copyStatus: $('#drone-copy-status'),
   }) : null;
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
@@ -259,6 +260,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
       const bounds = canvas.getBoundingClientRect();
       drone.choose(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
       if (!$('#drone-start').hidden) $('#drone-start').focus();
+    });
+    $('#drone-copy').addEventListener('click', () => {
+      if (selecting()) drone.copyCoordinates(navigator.clipboard);
     });
     $('#drone-start').addEventListener('click', () => {
       if (!selecting()) return;

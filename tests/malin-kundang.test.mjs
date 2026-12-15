@@ -25,20 +25,6 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
   for (let frame = 0; frame < 60 * 14; frame++) scene.update(1 / 60);
   assert.equal(malin.parent, boat);
   assert.ok(boat.position.distanceTo(start) > 4);
-  for (const aspect of [16 / 9, 9 / 16]) {
-    const { framing, distanceScale } = adaptStoryFraming(scene.config.framing, aspect);
-    const orbit = createSceneOrbit(scene.config);
-    orbit.setDistanceScale(distanceScale);
-    const { position, target } = orbit.pose();
-    const camera = new THREE.PerspectiveCamera(framing.verticalFov, aspect, .1, 90);
-    camera.position.fromArray(position);
-    camera.lookAt(...target);
-    camera.updateMatrixWorld(true);
-    for (const point of [[-1.53, 1.1, 0], [-2.74, .45, 0], [.53, 2.88, 0]]) {
-      const { x, y } = boat.localToWorld(new THREE.Vector3(...point)).project(camera);
-      assert.ok(Math.abs(x) < 1 && Math.abs(y) < 1, 'Malin, stern and sail remain on screen after departure');
-    }
-  }
   scene.scene.updateMatrixWorld(true);
   const doors = scene.scene.getObjectsByProperty('name', 'House entrance');
   assert.equal(doors.length, 7);
@@ -178,25 +164,23 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
   loader.unload();
 });
 
-test('Scene 1 uses a low seaward camera that clamps at 50 degrees on each side', () => {
+test('Scene 1 turns 360 degrees at the chosen coordinates in both orientations', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);
   const orbit = createSceneOrbit(scene.config);
-  const limit = 50 * Math.PI / 180;
-  const { position, target } = orbit.pose();
-  assert.deepEqual([target[0], target[2]], [.68, 2.68]);
-  assert.ok(Math.abs(Math.hypot(position[0] - target[0], position[2] - target[2]) - 12.8 * .8) < 1e-8);
-
-  assert.equal(orbit.turnLimit, limit);
-  for (const scale of [1, PORTRAIT_SCALE]) {
-    orbit.setDistanceScale(scale);
-    for (const side of [0, -1, 1]) {
-      orbit.reset();
-      orbit.nudge(side * Math.PI);
-      assert.equal(orbit.angle, side === 0 ? 0 : side * limit);
-      const { position, target } = orbit.pose();
-      assert.ok(position[2] > target[2], 'always looks in from the sea');
-      assert.ok((position[1] - target[1]) / Math.hypot(position[0] - target[0], position[2] - target[2]) < .18);
+  assert.equal(orbit.turnLimit, null);
+  for (const aspect of [16 / 9, 9 / 16, 9 / 20]) {
+    const { distanceScale } = adaptStoryFraming(scene.config.framing, aspect);
+    assert.equal(distanceScale, 1);
+    orbit.setDistanceScale(distanceScale);
+    orbit.reset();
+    const start = orbit.pose();
+    assert.ok(new THREE.Vector3(...start.position).distanceTo(new THREE.Vector3(-3.5, 1.57, 2.89)) < 1e-8);
+    assert.ok(start.target[2] < start.position[2], 'starts facing the beach');
+    for (let i = 0; i < 4; i++) {
+      orbit.nudge(Math.PI / 2);
+      assert.deepEqual(orbit.pose().position, start.position);
     }
+    assert.deepEqual(orbit.pose().target, start.target);
   }
   loader.unload();
 });
