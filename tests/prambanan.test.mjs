@@ -105,7 +105,14 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
   const factories = story.load().sceneFactories;
   assert.equal(factories.length, 4);
   assert.equal(factories.at(-1).id, 'thousandth-temple');
-  const { loader, scene } = buildScene(factories, 3);
+  const cues = [];
+  const { loader, scene } = buildScene(factories, 3, { playCue: cue => cues.push(cue) });
+  const [main, left, right] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
+  const flock = scene.scene.getObjectByName('Sunrise flock between the temple towers');
+  assert.equal(main.scale.x, 1.3);
+  assert.equal(left.position.z, right.position.z);
+  assert.ok(Math.abs(left.position.x + right.position.x - 2 * main.position.x) < 1e-8);
+  assert.ok(scene.scene.getObjectByName('Ceremonial stone avenue'));
   const rara = scene.scene.getObjectByName('Rara Jonggrang');
   const stone = scene.scene.getObjectByName('Unfinished temple stone');
   const sun = scene.scene.getObjectByName('True sunrise');
@@ -120,7 +127,11 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
   const changing = color();
   assert.ok(changing.some((value,i) => value !== start[i]));
   assert.ok(changing.some((value,i) => value === start[i]));
-  advance(380);
+  advance(230);
+  assert.ok(flock.visible);
+  assert.ok(cues.includes(SOUNDS.sunriseGong));
+  advance(150);
+  assert.equal(flock.visible, false);
   assert.ok(sun.position.y > 6);
   assert.ok(color().every((value,i) => value !== start[i]));
   const target = scene.tapTargets.find(target => target.id === 'unfinished-stone');

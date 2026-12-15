@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 
-export function createTemple(THREE, scene, kit, x, z, scale = 1) {
+export function createTemple(THREE, scene, kit, x, z, scale = 1, { stairScale = 1 } = {}) {
   const root = addGroup(THREE, scene, 'Prambanan-inspired temple', x, 0, z);
   root.scale.setScalar(scale);
   const { mesh, matte, box, round } = kit;
@@ -24,12 +24,12 @@ export function createTemple(THREE, scene, kit, x, z, scale = 1) {
   mesh(new THREE.ShapeGeometry(doorway), recess, 0, 0, 1.648, 1, 1, 1, root);
   for (const side of [-1, 1]) {
     for (let i = 0; i < 4; i++) block(i % 2 ? ash : pale, .68 * side, 1.42 + i * .34, 1.71, .18, .31, .19);
-    block(pale, side * .8, .58, 2.84, .22, 1.14, 1.39).rotation.x = -.49;
+    block(pale, side * .8 * stairScale, .58, 2.84, .22, 1.14, 1.39).rotation.x = -.49;
     for (let i = 0; i < 5; i++) block(i % 2 ? ash : stone, side * .99, .69, 2.374 + (i % 2) * .013, .24, .38, .067);
   }
   for (let i = 0; i < 10; i++) {
     const y = (i + 1) * .117;
-    block(i % 2 ? pale : ash, 0, y / 2, 3.47 - i * .146, 1.38, y, .155);
+    block(i % 2 ? pale : ash, 0, y / 2, 3.47 - i * .146, 1.38 * stairScale, y, .155);
   }
   // Carved lintel and side panels catch the light without a texture.
   block(shadow, 0, 3.12, 1.698, 1.47, .31, .18);

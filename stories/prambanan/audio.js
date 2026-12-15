@@ -7,6 +7,7 @@ export const SOUNDS = Object.freeze({
   lesung: Array.from({ length: 9 }, (_, i) => noise(i % 2 ? 72 : 65, 49, .115, .041, i * .315)),
   roosterDawn: [tone(68, 78, .16, .037), tone(77, 85, .24, .042, .16), tone(84, 69, .5, .038, .36), tone(67, 76, .18, .024, 1.04), tone(76, 65, .41, .026, 1.26)],
   spiritsLeave: [noise(76, 53, .79, .032), ...bell([76, 71, 67], .025, { step: .24 })],
+  sunriseGong: bell([38, 51, 64], .038, { step: .039, duration: 1.49 }),
   statueRise: [noise(62, 49, 1.03, .032), ...bell([67, 62, 57], .026, { step: .28, duration: .57 })],
   stoneSettle: [noise(61, 43, .28, .044), ...bell([54, 61], .026, { step: .18 })],
   doves: [noise(79, 61, .43, .023), ...bell([79, 83, 81], .023, { step: .17, duration: .24 })],
