@@ -14,9 +14,13 @@ import { createBoat } from './village.js';
 
 const settle = 13.4;
 const path = createPathMover([[.05, .08, .48], [.42, .18, 1.46], [.72, .22, 3.52], [1.12, .21, 4.4]]);
+const jettyPivot = [.68, 1.12, 2.68];
+const shoreAngle = 39 * Math.PI / 180;
+const shoreDistance = 10.24;
 export const FAREWELL_POSE = {
-  position: [4.75, 3.45, 17.1],
-  target: [4.75, 1.45, 4.3],
+  position: [jettyPivot[0] + shoreDistance * Math.sin(shoreAngle), 2.55, jettyPivot[2] + shoreDistance * Math.cos(shoreAngle)],
+  target: jettyPivot,
+  framing: { verticalFov: 55 },
   turnLimit: 50 * Math.PI / 180,
 };
 export const FAREWELL_INTRO = {

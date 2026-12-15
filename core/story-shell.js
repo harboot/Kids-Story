@@ -77,6 +77,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
         position: scene.position,
         target: scene.target,
         turnLimit: scene.config?.turnLimit ?? null,
+        turnRange: scene.config?.turnRange,
         rotateInPlace: scene.config?.rotateInPlace,
       });
     },

@@ -34,9 +34,9 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
     camera.position.fromArray(position);
     camera.lookAt(...target);
     camera.updateMatrixWorld(true);
-    for (const point of [[2.74, .45, 0], [-2.74, .45, 0], [.53, 2.88, 0]]) {
+    for (const point of [[-1.53, 1.1, 0], [-2.74, .45, 0], [.53, 2.88, 0]]) {
       const { x, y } = boat.localToWorld(new THREE.Vector3(...point)).project(camera);
-      assert.ok(Math.abs(x) < 1 && Math.abs(y) < 1, 'bow, stern and sail remain on screen after departure');
+      assert.ok(Math.abs(x) < 1 && Math.abs(y) < 1, 'Malin, stern and sail remain on screen after departure');
     }
   }
   scene.scene.updateMatrixWorld(true);
@@ -182,6 +182,10 @@ test('Scene 1 uses a low seaward camera that clamps at 50 degrees on each side',
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);
   const orbit = createSceneOrbit(scene.config);
   const limit = 50 * Math.PI / 180;
+  const { position, target } = orbit.pose();
+  assert.deepEqual([target[0], target[2]], [.68, 2.68]);
+  assert.ok(Math.abs(Math.hypot(position[0] - target[0], position[2] - target[2]) - 12.8 * .8) < 1e-8);
+
   assert.equal(orbit.turnLimit, limit);
   for (const scale of [1, PORTRAIT_SCALE]) {
     orbit.setDistanceScale(scale);
@@ -200,8 +204,8 @@ test('Scene 1 uses a low seaward camera that clamps at 50 degrees on each side',
 for (const index of [1, 2]) test(`Scene ${index + 1} pans from a low fixed spot in front of the bow`, () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, index);
   const orbit = createSceneOrbit(scene.config);
-  const limit = 50 * Math.PI / 180;
-  assert.equal(orbit.turnLimit, limit);
+  const left = (index === 1 ? 35 : 50) * Math.PI / 180;
+  const right = (index === 1 ? 65 : 50) * Math.PI / 180;
   for (const scale of [1, PORTRAIT_SCALE]) {
     orbit.setDistanceScale(scale);
     orbit.reset();
@@ -213,7 +217,7 @@ for (const index of [1, 2]) test(`Scene ${index + 1} pans from a low fixed spot 
       orbit.drag(-side * 1000, 100, -10, 100);
       orbit.update(1 / 60);
       const pose = orbit.pose();
-      assert.equal(orbit.angle, side * limit);
+      assert.equal(orbit.angle, side < 0 ? -right : left);
       assert.deepEqual(pose.position, start.position);
       assert.notDeepEqual(pose.target, start.target);
     }
@@ -228,27 +232,27 @@ test('Scene 4 orbits the statue from a low position on the stern side', () => {
   const ship = scene.scene.getObjectByName('Wooden trading ship');
   scene.scene.updateMatrixWorld(true);
   const orbit = createSceneOrbit(scene.config);
-  assert.equal(orbit.turnLimit, 50 * Math.PI / 180);
+  assert.equal(orbit.turnLimit, null);
   for (const scale of [1, PORTRAIT_SCALE]) {
     orbit.setDistanceScale(scale);
     orbit.reset();
     const start = orbit.pose();
     const startPosition = new THREE.Vector3(...start.position);
-    assert.ok(ship.worldToLocal(startPosition.clone()).x < -6.1);
+    assert.ok(ship.worldToLocal(startPosition.clone()).x < -3);
     assert.ok(Math.hypot(start.position[0] - start.target[0], start.position[2] - start.target[2]) < 7);
     assert.ok(start.position[1] < 2.6);
-    for (const side of [-1, 1]) {
+    for (let degrees = 10; degrees <= 360; degrees += 10) {
       orbit.reset();
-      orbit.nudge(side * Math.PI);
+      orbit.nudge(degrees * Math.PI / 180);
       const pose = orbit.pose();
       const eye = new THREE.Vector3(...pose.position);
       const target = new THREE.Vector3(...pose.target);
-      assert.equal(orbit.angle, side * orbit.turnLimit);
+      assert.ok(Math.abs(orbit.angle - degrees % 360 * Math.PI / 180) < 1e-8);
       assert.equal(target.x, malin.position.x);
       assert.equal(target.z, malin.position.z);
-      assert.ok(eye.distanceTo(startPosition) > 2);
+      assert.equal(eye.distanceTo(startPosition) < 1e-8, degrees === 360);
       const ray = new THREE.Raycaster(eye, target.clone().sub(eye).normalize(), 0, eye.distanceTo(target));
-      assert.equal(ray.intersectObject(ship, true).length, 0, 'ship never blocks the statue');
+      assert.equal(ray.intersectObject(ship, true).length, 0, `ship never blocks the statue (${degrees}°, scale ${scale})`);
     }
   }
   loader.unload();

@@ -17,9 +17,9 @@ const settle = 13.6;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
 export const RETURN_POSE = {
-  position: [16.3, 3.35, 3.36],
-  target: [5.4, 2.5, 5.45],
-  turnLimit: 50 * Math.PI / 180,
+  position: [12.7, 2.72, 1.38],
+  target: [1.75, 1.58, 1.05],
+  turnRange: [-65 * Math.PI / 180, 35 * Math.PI / 180],
   rotateInPlace: true,
 };
 export const RETURN_INTRO = {
@@ -29,7 +29,9 @@ export const RETURN_INTRO = {
     { t: 3.9, look: [5.24, 3.69, 5.72], angle: -.52, distance: 13.8, height: 3.72 },
     { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
     { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
-    { t: 11.47, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
+    { t: 10.65, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
+    { t: 11.64, look: [-.8, 1.4, -.2], angle: .23, distance: 3.22, height: 2.32 },
+    { t: 12.25, look: [.9, 1.4, .1], angle: .94, distance: 3.08, height: 2.32 },
   ],
 };
 
