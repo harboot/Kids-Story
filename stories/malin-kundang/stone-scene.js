@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createStoneGags } from './stone-gags.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
 import { coastGround, createCoast } from './coast.js';
@@ -85,6 +86,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const { mesh, matte, box, round, facet } = kit;
   const waves = createCoast(THREE, scene, kit);
   const sound = createCueSound(audio, SOUNDS);
+  const gags = createStoneGags(THREE, scene, kit, sound);
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'adult', .94, 2.97, -2, sound);
   const mother = createVillager(THREE, scene, kit, 'mother', -3.95, -1.85, .87, sound);
@@ -153,6 +155,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     clouds.scale.y = Math.max(.01, storm);
     rain(time, storm);
     waves(reducedMotion() ? 1.12 : time * 1.2);
+    gags.update(dt, clock.settled);
 
     const walking = smooth(span(t, [3.62, 6.09]));
     const spot = escape.progress(walking);
@@ -189,6 +192,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   function reset() {
     time = 0;
     clock.reset();
+    gags.reset();
     ripple.reset();
     hide.reset();
     malin.reset();
@@ -201,7 +205,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     update, reset,
     tapTargets: [
       { ...malin, onTap() { if (clock.settled) { ripple.start(); sound('surf'); } } },
-      mother,
+      mother, ...gags.targets,
       { id: 'tide-pool', object: pool, hit: createHitBox(THREE, pool, { y: .12, radius: .56 }), onTap() { hide.start(); sound('fish'); } },
     ].map(toTapTarget),
   });
