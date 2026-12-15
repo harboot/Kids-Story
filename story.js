@@ -33,6 +33,7 @@ export const stories = {
   },
   prambanan: {
     ...storyMetadata.prambanan,
+    thumbnail: asset('./stories/prambanan/thumbnail.webp'),
     loadModule: () => import('./stories/prambanan/index.js'),
   },
 };
