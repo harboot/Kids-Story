@@ -162,3 +162,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story:not([data-state="playing"]) #drone-marker,
 #story[data-drone] #story-card { display: none; }
 #story[data-drone="map"] #view { cursor: crosshair; }
+
+#drone-copy:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+#drone-copy-status { flex-basis: 100%; padding: 0 7px; text-align: right; font-size: .85rem; }
