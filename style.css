@@ -119,3 +119,46 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   pointer-events: auto;
   cursor: pointer;
 }
+
+#drone-controls {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 28px);
+  padding: 8px;
+  border-radius: 16px;
+  background: #fffaf0;
+  color: #26415b;
+}
+#drone-controls output { padding: 0 7px; font-variant-numeric: tabular-nums; }
+#drone-controls button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #284b71;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+#drone-marker {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #284b71;
+  box-shadow: 0 0 0 2px #284b71;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#drone-controls[hidden], #drone-marker[hidden],
+#story:not([data-state="playing"]) #drone-controls,
+#story:not([data-state="playing"]) #drone-marker,
+#story[data-drone] #story-card { display: none; }
+#story[data-drone="map"] #view { cursor: crosshair; }

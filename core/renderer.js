@@ -184,10 +184,17 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       observer.disconnect?.();
       renderer.dispose?.();
     },
-    render(scene, playing) {
+    render(scene, playing, topCamera = null) {
       if (lost || disposed || !scene || !(playing || renderPending)) return false;
       renderPending = false;
       renderObjectPreview();
+      if (topCamera) {
+        const fog = scene.fog;
+        scene.fog = null;
+        try { renderer.render(scene, topCamera); }
+        finally { scene.fog = fog; }
+        return true;
+      }
       camera.getWorldPosition(viewer);
       if (scene.userData.liveShadows) renderer.shadowMap.needsUpdate = true; // a scene with moving shadow casters
       withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
