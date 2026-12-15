@@ -56,12 +56,22 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
     id, object: root, hit: createHitBox(THREE, root, { radius: .46, y: .77 }),
     onTap() { reaction.trigger(); sound('greet'); },
     reset() { time = 0; gait.reset(); reaction.reset(); },
-    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0 } = {}) {
+    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0, kneel = 0 } = {}) {
       time += dt;
       reaction.update(dt);
       rig.reset();
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk);
       turn('chest', .29 * farewell + .018 * Math.sin(time * 2.15));
+      rig.root.position.y -= .47 * kneel;
+      for (const side of ['left', 'right']) {
+        turn(`${side}Hip`, -.24 * kneel);
+        turn(`${side}Knee`, 1.84 * kneel);
+        turn(`${side}Ankle`, -.26 * kneel);
+        turn(`${side}Shoulder`, -.81 * kneel);
+        turn(`${side}Elbow`, -.69 * kneel);
+      }
+      turn('chest', .57 * kneel);
+      turn('head', .41 * kneel);
       turn('head', .34 * farewell + .34 * lowered, -.43 * refuse);
       turn('rightShoulder', -.94 * reach - .67 * refuse, -.33 * refuse);
       turn('rightElbow', -.55 * reach - 1.01 * refuse);
