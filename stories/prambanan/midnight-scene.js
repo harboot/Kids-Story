@@ -12,7 +12,7 @@ import { createTemple } from './temple.js';
 import { addForest } from './village.js';
 
 const settle = 13.7;
-const sites = [[4.55,-4.45,1,3.7],[-3.6,-5.48,.77,5.15],[10.7,-8.15,.69,6.05]];
+export const TEMPLE_SITES = [[4.55,-4.45,1,3.7],[-3.6,-5.48,.77,5.15],[10.7,-8.15,.69,6.05]];
 export const MIDNIGHT_POSE = { position: [1.3, 4.26, 11.8], target: [2.47, 2.4, -.99] };
 export const MIDNIGHT_INTRO = {
   duration: settle, absolute: true,
@@ -25,13 +25,13 @@ export const MIDNIGHT_INTRO = {
   ],
 };
 export function midnightGround(x, z) {
-  for (const [cx, cz, scale] of sites) {
+  for (const [cx, cz, scale] of TEMPLE_SITES) {
     if (Math.abs(x - cx) < 2.7 * scale && Math.abs(z - cz) < 2.7 * scale) return 8.15 * scale;
   }
   return .11;
 }
 
-function createBuilders(THREE, scene, kit) {
+export function createBuilders(THREE, scene, kit) {
   const { mesh, matte, round, facet } = kit;
   const wash = matte(0x689c9b), bright = matte(0x83c4bc), dark = matte(0x415867);
   const eyeWhite = matte(0xf6e6b2), pupil = matte(0x243344);
@@ -54,6 +54,23 @@ function createBuilders(THREE, scene, kit) {
   });
 }
 
+export function createDistantTemples(THREE, scene, kit) {
+  const { mesh, box, matte } = kit;
+  const distant = addGroup(THREE, scene, 'Rows of distant temple spires', 0,0,-12);
+  const blocks = [0x70717e,0x9996a0,0x83838e].map(matte);
+  const cap = new THREE.ConeGeometry(.48,1.01,4).rotateY(Math.PI/4);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
+    const x = -14 + i*3.64 + (row % 2)*.67, z = -row*3.43;
+    const h = .85 + .17*((i+row*3)%4);
+    mesh(box,blocks[0],x,.16,z,1.68,.32,1.6,distant);
+    mesh(box,blocks[1],x,.32+h/2,z,1.13,h,1.14,distant);
+    mesh(box,blocks[2],x,h+.35,z,1.28,.13,1.29,distant);
+    mesh(cap,blocks[1],x,h+.86,z,1,1,1,distant);
+    mesh(cap,blocks[2],x,h+1.08,z,.63,.81,.63,distant);
+  }
+  return distant;
+}
+
 export function createMidnightScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, box, round, matte } = kit;
@@ -68,21 +85,11 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   mesh(box, matte(0x9c927a), 2.85,-.02,-3.6,20,.055,13.3,land);
   addForest(THREE, scene, kit);
   mesh(round, new THREE.MeshBasicMaterial({color:0xffdfab, fog:false}), -15,15,-43,1.6,1.6,1.6, land);
-  const towers = sites.map(([x,z,scale,start]) => ({
+  const towers = TEMPLE_SITES.map(([x,z,scale,start]) => ({
     model: createTemple(THREE, scene, kit, x,z,scale), scale, start,
   }));
-  const distant = addGroup(THREE, scene, 'Rows of distant temple spires', 0,0,-12);
+  const distant = createDistantTemples(THREE, scene, kit);
   const blocks = [0x70717e,0x9996a0,0x83838e].map(matte);
-  const cap = new THREE.ConeGeometry(.48,1.01,4).rotateY(Math.PI/4);
-  for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
-    const x = -14 + i*3.64 + (row % 2)*.67, z = -row*3.43;
-    const h = .85 + .17*((i+row*3)%4);
-    mesh(box,blocks[0],x,.16,z,1.68,.32,1.6,distant);
-    mesh(box,blocks[1],x,.32+h/2,z,1.13,h,1.14,distant);
-    mesh(box,blocks[2],x,h+.35,z,1.28,.13,1.29,distant);
-    mesh(cap,blocks[1],x,h+.86,z,1,1,1,distant);
-    mesh(cap,blocks[2],x,h+1.08,z,.63,.81,.63,distant);
-  }
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', -.34, 2.04, 1.18, sound);
   const builders = createBuilders(THREE, scene, kit);
   const reversed = addGroup(THREE, builders[0].actor, 'Oops stone', 0,1.48,.27);

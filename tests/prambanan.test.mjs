@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
+import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -10,7 +11,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan cameras clear the court
   assertCameraClear(CONDITION_INTRO, conditionGround, 36, scale, CONDITION_POSE);
 });
 
-checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile)$/ });
+checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster)$/ });
 checkMergeSafety(story);
 
 test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinematic can replay', () => {
@@ -64,5 +65,33 @@ test('the temples rise and the builder and stack can repeat after the cinematic'
   assert.ok(towers.every(tower => !tower.visible));
   assert.equal(reversed.visible, false);
   assert.equal(blocks.at(-1).position.y, .145);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the temples at scale ${scale}`, () => {
+  assertCameraClear(DAWN_INTRO, dawnGround, 36, scale, DAWN_POSE);
+});
+
+test('the false dawn drives away the builders and the lesung works after the opening', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2, { playCue: cue => cues.push(cue) });
+  const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
+  const stone = scene.scene.getObjectByName('Unfinished temple stone');
+  const sun = scene.scene.background.getHex();
+  const advance = n => { for (let i=0;i<n;i++) scene.update(1/60); };
+  assert.ok(spirits.every(spirit => spirit.visible));
+  advance(840);
+  assert.ok(spirits.every(spirit => !spirit.visible));
+  assert.ok(stone.position.y > 1.5);
+  assert.notEqual(scene.scene.background.getHex(), sun);
+  assert.ok(cues.includes(SOUNDS.roosterDawn));
+  const pestle = scene.scene.getObjectByName('Rice pestle');
+  const idle = pestle.position.y;
+  scene.tapTargets.find(target => target.id === 'lesung').onTap();
+  advance(35);
+  assert.notEqual(pestle.position.y, idle);
+  scene.reset();
+  assert.ok(spirits.every(spirit => spirit.visible));
+  assert.equal(scene.scene.background.getHex(), sun);
   loader.unload();
 });
