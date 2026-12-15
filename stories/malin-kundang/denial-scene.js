@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createDenialGags } from './denial-gags.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
 import { createCoast } from './coast.js';
@@ -36,6 +37,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   const { mesh, matte, round, box } = kit;
   const waves = createCoast(THREE, scene, kit, { jettyPlanks: 16 });
   const sound = createCueSound(audio, SOUNDS);
+  const gags = createDenialGags(THREE, scene, kit, sound);
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   const plank = createGangplank(THREE, scene, kit);
   const mother = createVillager(THREE, scene, kit, 'mother', -3.3, -5, .7, sound);
@@ -115,6 +117,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
     glass.emissiveIntensity = lit ? 1.35 : 0;
     amber.opacity = lit ? .26 + .036 * Math.sin(time * 8.4) : 0;
     waves(reducedMotion() ? 1.12 : time);
+    gags.update(dt);
     if (clock.active && clock.passed(5.1)) sound('parting');
     if (clock.active && clock.passed(11.52)) sound('sail');
   }
@@ -122,6 +125,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
     time = 0;
     lit = false;
     clock.reset();
+    gags.reset();
     wave.reset();
     for (const actor of [mother, malin, wife, crew, fisher]) actor.reset();
     update(0);
@@ -131,7 +135,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   return createStoryScene({ ...metadata.scenes[2], ...DENIAL_POSE, renderScene: scene, intro: DENIAL_INTRO }).complete({
     update, reset,
     tapTargets: [
-      { ...mother, onTap() { wave.start(); sound('parting'); } }, malin, wife, crew, fisher,
+      { ...mother, onTap() { wave.start(); sound('parting'); } }, malin, wife, crew, fisher, ...gags.targets,
       { id: 'jetty-lantern', object: lamp, hit: createHitBox(THREE, lamp, { y: 1.53, radius: .56 }), onTap() { lit = !lit; sound('lantern'); } },
     ].map(toTapTarget),
   });
