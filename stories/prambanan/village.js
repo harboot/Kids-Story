@@ -41,7 +41,7 @@ export function addForest(THREE, scene, kit) {
   const { mesh, matte, round, facet } = kit;
   const trunk = new THREE.CylinderGeometry(.085,.19,1,7);
   const bark = matte(0x66533c), greens = [0x567548,0x64864c,0x4d704b,0x7c9256].map(matte);
-  for (let row = 0; row < 3; row++) for (let i = 0; i < 14; i++) {
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 14; i++) {
     const x = -26 + 4.02*i + 1.23*Math.sin(i*2.17+row);
     const z = -15.5 - row*4.1 + .78*Math.sin(i*1.78);
     const h = 3.2 + (i*7 % 9)*.24 + row*.16;
@@ -53,4 +53,30 @@ export function addForest(THREE, scene, kit) {
     }
   }
   return forest;
+}
+
+export function addVillageGarden(THREE, scene, kit) {
+  const beds = addGroup(THREE, scene, 'Village shrubs and wildflowers');
+  const { mesh, round, facet, matte } = kit;
+  const leaves = [0x658048, 0x849952, 0x567646].map(matte);
+  const petals = [0xd889a2, 0xf3d188, 0xf2e6c4, 0xa28dc1].map(matte);
+  const gold = matte(0xe0a85a);
+  const edges = [[-5.3,3.7],[-6.45,2.23],[-7.1,-.3],[-3.8,-2.43],[-7.65,-5.75],
+    [-2.45,-7.75],[-7.7,-8],[-11,-4.8],[-13.3,-3.2],[-12.1,1.05],[-10.1,5.4],
+    [2.52,-2.63],[3.14,5.55],[4.43,6.5],[5.61,-7.8],[8.8,-8.72],[12.55,-7],[-.8,-6.45]];
+  edges.forEach(([x,z], i) => {
+    for (let j = 0; j < 3; j++) {
+      mesh(round, leaves[(j+i)%3], x + (j-1)*.38,.21+.075*j,z + Math.sin(i+j)*.28,.42,.28+j*.04,.37,beds);
+    }
+    for (let j = 0; j < 7; j++) {
+      const a = j * 2.4, h = .11 + .048 * (j % 4);
+      const px = x + .59 * Math.cos(a), pz = z + .61 * Math.sin(a);
+      mesh(facet, leaves[0], px,h*.55,pz,.022,h,.025,beds);
+      for (let k = 0; k < 4; k++) {
+        const angle = k * Math.PI / 2;
+        mesh(round, petals[(i+j)%4], px+.041*Math.cos(angle),h+.04,pz+.041*Math.sin(angle),.046,.029,.046,beds);
+      }
+      mesh(round,gold,px,h+.057,pz,.03,.024,.03,beds);
+    }
+  });
 }

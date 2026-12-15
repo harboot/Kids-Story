@@ -7,11 +7,11 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
-import { createPalacePerson } from './characters.js';
+import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
 import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
-import { addForest, createWoodenHouse } from './village.js';
+import { addForest, addVillageGarden, createWoodenHouse } from './village.js';
 
 const settle = 13.45;
 const wayIn = createPathMover([[.95, 0, 5.8], [1.02, 0, 3.26], [1.13, 0, 1.04]]);
@@ -19,6 +19,8 @@ const houses = [
   [-9.1,-2.71,1.1,.18,0], [-10.9,-7.2,.93,.28,1], [-7.2,-10.8,1.09,.16,0],
   [-3.64,-9.1,.97,-.15,1], [.57,-11.92,1.04,.17,0], [4.6,-10.1,.96,-.18,1],
   [8.32,-10.76,1.12,-.24,0], [11.55,-8.8,.9,-.26,1], [13.28,-4.5,1.17,-.48,1],
+  [-14.2,-1.4,1.03,.27,0], [-13.75,-11.4,1.04,.24,1], [-10.5,-13.1,.91,.11,0],
+  [-4.3,-13.52,1.07,-.22,1], [2.51,-14,.98,.19,1], [15.41,-11.73,1.04,-.16,0],
 ];
 export const CONDITION_POSE = { position: [2.2, 4.15, 11.9], target: [.58, 1.55, -.06] };
 export const CONDITION_INTRO = {
@@ -81,10 +83,17 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   createPendopo(THREE, scene, kit, -5.85, -4.5);
   for (const house of houses) createWoodenHouse(THREE, scene, kit, ...house);
   addForest(THREE, scene, kit);
+  addVillageGarden(THREE, scene, kit);
   const rara = createPalacePerson(THREE, scene, kit, 'rara', -.97, .62, 1.37, sound);
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', .95, 5.8, Math.PI, sound);
   const guard = createPalacePerson(THREE, scene, kit, 'guard', -2.67, 2.28, .45, sound);
   const attendant = createPalacePerson(THREE, scene, kit, 'attendant', -2.58, -.7, 1.03, sound);
+  const villagers = [
+    ['weaver',-5.61,2.2,.62],
+    ['farmer',-6.9,-1.35,.29],
+    ['seller',-1.5,-4.13,.33],
+    ['porter',-7.66,3.78,.78],
+  ].map(([id,x,z,yaw]) => createBackgroundVillager(THREE, scene, kit, id, x, z, yaw, sound));
   const stand = addGroup(THREE, scene, 'Palace gong', -3.66, 0, .06);
   const timber = matte(0x62493e);
   for (const x of [-.59, .59]) {
@@ -115,6 +124,10 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     rara.pose(dt, { gesture: .83 * hold(t, [6.77, 8.1], .67), field: hold(t, [8.05, 10.29], .68) });
     guard.pose(dt, { bow: .46 * hold(t, [2.24, 3.4], .63) });
     attendant.pose(dt);
+    villagers.forEach((actor, i) => {
+      const acknowledgment = .27 * hold(t, [2.05 + i * .33, 3.08 + i * .33], .5);
+      actor.pose(dt, { gesture: acknowledgment, bow: acknowledgment });
+    });
     const fade = smooth(span(t, [10.27, 13.38]));
     scene.background.copy(sky).lerp(dusk, fade);
     scene.fog.color.copy(fog).lerp(twilightFog, fade);
@@ -130,14 +143,14 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     clock.reset();
     gongTap.reset();
     courtyard.reset();
-    for (const actor of [rara, bandung, guard, attendant]) actor.reset();
+    for (const actor of [rara, bandung, guard, attendant, ...villagers]) actor.reset();
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[0], renderScene: scene, ...CONDITION_POSE, intro: CONDITION_INTRO }).complete({
     update, reset,
-    tapTargets: [rara, bandung, guard, attendant, ...courtyard.targets,
+    tapTargets: [rara, bandung, guard, attendant, ...villagers, ...courtyard.targets,
       { id: 'palace-gong', object: stand, hit: createHitBox(THREE, stand, { y: 1.1, radius: .58 }), onTap() { if (!gongTap.active) { gongTap.start(); sound('gong'); } } },
     ].map(toTapTarget),
   });
