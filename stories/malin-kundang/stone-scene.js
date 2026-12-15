@@ -15,7 +15,11 @@ import { createTradingShip } from './trading-ship.js';
 const settle = 13.85, grounding = 3.24;
 const finalSpot = [-.75, 0, .72];
 const escape = createPathMover([[.94, .97, 2.97], [.58, .08, 1.7], [-.06, 0, 1.15], finalSpot]);
-export const STONE_POSE = { position: [-3.83, 3.45, 6.85], target: [-.69, .91, 1.16] };
+export const STONE_POSE = {
+  position: [-5.2, 1.98, 2.52],
+  target: [finalSpot[0], .76, finalSpot[2]],
+  turnLimit: 50 * Math.PI / 180,
+};
 export const STONE_INTRO = {
   duration: settle, absolute: true,
   keys: [

@@ -220,3 +220,36 @@ for (const index of [1, 2]) test(`Scene ${index + 1} pans from a low fixed spot 
   }
   loader.unload();
 });
+
+test('Scene 4 orbits the statue from a low position on the stern side', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3);
+  for (let frame = 0; frame < 840; frame++) scene.update(1 / 60);
+  const malin = scene.scene.getObjectByName('Malin');
+  const ship = scene.scene.getObjectByName('Wooden trading ship');
+  scene.scene.updateMatrixWorld(true);
+  const orbit = createSceneOrbit(scene.config);
+  assert.equal(orbit.turnLimit, 50 * Math.PI / 180);
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    orbit.setDistanceScale(scale);
+    orbit.reset();
+    const start = orbit.pose();
+    const startPosition = new THREE.Vector3(...start.position);
+    assert.ok(ship.worldToLocal(startPosition.clone()).x < -6.1);
+    assert.ok(Math.hypot(start.position[0] - start.target[0], start.position[2] - start.target[2]) < 7);
+    assert.ok(start.position[1] < 2.6);
+    for (const side of [-1, 1]) {
+      orbit.reset();
+      orbit.nudge(side * Math.PI);
+      const pose = orbit.pose();
+      const eye = new THREE.Vector3(...pose.position);
+      const target = new THREE.Vector3(...pose.target);
+      assert.equal(orbit.angle, side * orbit.turnLimit);
+      assert.equal(target.x, malin.position.x);
+      assert.equal(target.z, malin.position.z);
+      assert.ok(eye.distanceTo(startPosition) > 2);
+      const ray = new THREE.Raycaster(eye, target.clone().sub(eye).normalize(), 0, eye.distanceTo(target));
+      assert.equal(ray.intersectObject(ship, true).length, 0, 'ship never blocks the statue');
+    }
+  }
+  loader.unload();
+});
