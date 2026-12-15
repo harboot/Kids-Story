@@ -177,3 +177,22 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
   assert.deepEqual([...materials].map(material => material.color.getHex()), colors);
   loader.unload();
 });
+
+test('Scene 1 uses a low seaward camera that clamps at 50 degrees on each side', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+  const orbit = createSceneOrbit(scene.config);
+  const limit = 50 * Math.PI / 180;
+  assert.equal(orbit.turnLimit, limit);
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    orbit.setDistanceScale(scale);
+    for (const side of [0, -1, 1]) {
+      orbit.reset();
+      orbit.nudge(side * Math.PI);
+      assert.equal(orbit.angle, side === 0 ? 0 : side * limit);
+      const { position, target } = orbit.pose();
+      assert.ok(position[2] > target[2], 'always looks in from the sea');
+      assert.ok((position[1] - target[1]) / Math.hypot(position[0] - target[0], position[2] - target[2]) < .18);
+    }
+  }
+  loader.unload();
+});
