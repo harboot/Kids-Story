@@ -46,3 +46,22 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
   assert.equal(malin.parent, scene.scene);
   loader.unload();
 });
+
+test('the beach stays clear of buildings and the waves run onto the sand before retreating', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+  scene.scene.updateMatrixWorld(true);
+  for (const name of ['Rumah gadang', 'Rangkiang']) {
+    for (const building of scene.scene.getObjectsByProperty('name', name)) {
+      assert.ok(new THREE.Box3().setFromObject(building).max.z < -2.3, 'house and stairs are set back from the beach');
+    }
+  }
+  const wave = scene.scene.getObjectByName('Breaking shore wave');
+  const crestAtCenter = () => wave.geometry.attributes.position.getZ(88 * 4 + 1);
+  const offshore = crestAtCenter();
+  for (let frame = 0; frame < 156; frame++) scene.update(1 / 60);
+  const onshore = crestAtCenter();
+  for (let frame = 0; frame < 144; frame++) scene.update(1 / 60);
+  assert.ok(offshore > 1.5 && onshore < 1.5);
+  assert.ok(crestAtCenter() > onshore + 2);
+  loader.unload();
+});
