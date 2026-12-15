@@ -55,8 +55,9 @@ test('the beach stays clear of buildings and the waves run onto the sand before 
   loader.unload();
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`return camera clears the ship at scale ${scale}`, () => {
-  assertCameraClear(RETURN_INTRO, returnGround, 43, scale, RETURN_POSE);
+for (const aspect of [16 / 9, 9 / 16]) test(`return camera clears the ship at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming(RETURN_POSE.framing, aspect);
+  assertCameraClear(RETURN_INTRO, returnGround, 43, distanceScale, RETURN_POSE);
 });
 
 test('the trading ship moors, the passengers reach shore, and the fisher heads inland', () => {
@@ -85,8 +86,9 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
   loader.unload();
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`denial camera clears the village and jetty at scale ${scale}`, () => {
-  assertCameraClear(DENIAL_INTRO, denialGround, 37, scale, DENIAL_POSE);
+for (const aspect of [16 / 9, 9 / 16]) test(`denial camera clears the village and jetty at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming(DENIAL_POSE.framing, aspect);
+  assertCameraClear(DENIAL_INTRO, denialGround, 37, distanceScale, DENIAL_POSE);
 });
 
 test('Mother reaches the shore, the ship leaves, and the lantern can be toggled and reset', () => {
@@ -164,8 +166,9 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
   loader.unload();
 });
 
-test('Scene 1 turns 360 degrees at the chosen coordinates in both orientations', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+const fixedCameraPositions = [[-3.5, 1.57, 2.89], [3.19, 1.7, -3.21], [3.98, 1.7, -6.57]];
+for (const [index, position] of fixedCameraPositions.entries()) test(`Scene ${index + 1} turns fully and looks up from the selected spot`, () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, index);
   const orbit = createSceneOrbit(scene.config);
   assert.equal(orbit.turnLimit, null);
   for (const aspect of [16 / 9, 9 / 16, 9 / 20]) {
@@ -174,39 +177,32 @@ test('Scene 1 turns 360 degrees at the chosen coordinates in both orientations',
     orbit.setDistanceScale(distanceScale);
     orbit.reset();
     const start = orbit.pose();
-    assert.ok(new THREE.Vector3(...start.position).distanceTo(new THREE.Vector3(-3.5, 1.57, 2.89)) < 1e-8);
-    assert.ok(start.target[2] < start.position[2], 'starts facing the beach');
+    assert.ok(new THREE.Vector3(...start.position).distanceTo(new THREE.Vector3(...position)) < 1e-8);
+    if (index === 0) assert.ok(start.target[2] < start.position[2], 'starts facing the beach');
     for (let i = 0; i < 4; i++) {
       orbit.nudge(Math.PI / 2);
       assert.deepEqual(orbit.pose().position, start.position);
     }
     assert.deepEqual(orbit.pose().target, start.target);
+    orbit.drag(0, 100, 25, 100);
+    const raised = orbit.pose();
+    assert.deepEqual(raised.position, start.position);
+    const direction = new THREE.Vector3(...raised.target).sub(new THREE.Vector3(...raised.position)).normalize();
+    assert.ok(direction.y > .95, 'looks up at 75 degrees');
   }
   loader.unload();
 });
 
-for (const index of [1, 2]) test(`Scene ${index + 1} pans from a low fixed spot in front of the bow`, () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, index);
-  const orbit = createSceneOrbit(scene.config);
-  const left = (index === 1 ? 35 : 50) * Math.PI / 180;
-  const right = (index === 1 ? 65 : 50) * Math.PI / 180;
-  for (const scale of [1, PORTRAIT_SCALE]) {
-    orbit.setDistanceScale(scale);
-    orbit.reset();
-    const start = orbit.pose();
-    assert.ok(start.position[0] > 12);
-    assert.ok((start.position[1] - start.target[1]) / Math.hypot(start.position[0] - start.target[0], start.position[2] - start.target[2]) < .11);
-    for (const side of [-1, 1]) {
-      orbit.reset();
-      orbit.drag(-side * 1000, 100, -10, 100);
-      orbit.update(1 / 60);
-      const pose = orbit.pose();
-      assert.equal(orbit.angle, side < 0 ? -right : left);
-      assert.deepEqual(pose.position, start.position);
-      assert.notDeepEqual(pose.target, start.target);
-    }
+test('Ibu has white hair in all four scenes', () => {
+  for (const [index] of story.load().sceneFactories.entries()) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const mother = scene.scene.getObjectByName('Ibu');
+    assert.ok(mother, `Ibu is present in Scene ${index + 1}`);
+    let hasWhiteHair = false;
+    mother.traverse(object => { if (object.material?.color?.getHex() === 0xf2f0e8) hasWhiteHair = true; });
+    assert.ok(hasWhiteHair, `Ibu has white hair in Scene ${index + 1}`);
+    loader.unload();
   }
-  loader.unload();
 });
 
 test('Scene 4 orbits the statue from a low position on the stern side', () => {

@@ -10,7 +10,7 @@ export const STORY_SCENE = Object.freeze({
 });
 
 export function createStoryScene({ id, title, text, renderScene, position = STORY_SCENE.position,
-  target = STORY_SCENE.target, framing = {}, intro, turnLimit, turnRange, rotateInPlace = false } = {}) {
+  target = STORY_SCENE.target, framing = {}, intro, turnLimit, turnRange, lookUpLimit, rotateInPlace = false } = {}) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   const words = v => typeof v === 'string' && v.trim().length > 0;
   if (!words(id) || !words(title) || !words(text) || !renderScene?.isScene || !vector(position) || !vector(target) ||
@@ -23,10 +23,11 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
   if (turnRange !== undefined && !(Array.isArray(turnRange) && turnRange.length === 2 &&
       turnRange.every(Number.isFinite) && turnRange[0] > -Math.PI && turnRange[0] < 0 &&
       turnRange[1] > 0 && turnRange[1] < Math.PI)) throw new RangeError('Invalid story scene turn range');
+  if (lookUpLimit !== undefined && !(Number.isFinite(lookUpLimit) && lookUpLimit > 0 && lookUpLimit < 90)) throw new RangeError('Invalid camera look-up limit');
   if (typeof rotateInPlace !== 'boolean') throw new TypeError('Invalid camera rotation mode');
   if (intro !== undefined) validateIntro(intro); // The opening cinematic (core/story-intro.js); a default one otherwise.
   // `turnLimit` (radians): the child may turn only this far either way from the start (an interior seen through its open front).
-  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro, turnLimit, turnRange: turnRange && Object.freeze([...turnRange]), rotateInPlace });
+  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro, turnLimit, turnRange: turnRange && Object.freeze([...turnRange]), rotateInPlace, lookUpLimit });
 
   function complete({ tapTargets = [], update, reset, unload, music } = {}) {
     if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');
