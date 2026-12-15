@@ -3,9 +3,11 @@ import { createConditionScene } from './condition-scene.js';
 
 import { createMidnightScene } from './midnight-scene.js';
 
+import { createDawnScene } from './dawn-scene.js';
+
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'thousand-temples', build: createConditionScene }, { id: 'midnight-builders', build: createMidnightScene }] };
+    return { sceneFactories: [{ id: 'thousand-temples', build: createConditionScene }, { id: 'midnight-builders', build: createMidnightScene }, { id: 'false-dawn', build: createDawnScene }] };
   },
 };
