@@ -91,3 +91,11 @@ export function createPendopo(THREE, scene, kit, x, z) {
   mesh(box, timber, 0, 4.365, 0, 2.05, .102, 1.44, hall);
   return hall;
 }
+
+export function createUnfinishedStone(THREE, scene, kit) {
+  const { mesh, matte, box } = kit;
+  const block = addGroup(THREE,scene,'Unfinished temple stone',3.37,.16,-.41);
+  mesh(box,matte(0x837f87),0,0,0,.73,.31,.64,block);
+  mesh(box,matte(0x99929a),0,.168,0,.67,.049,.56,block);
+  return block;
+}

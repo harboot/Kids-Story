@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
+import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, conditionGround } from '../stories/prambanan/condition-scene.js';
@@ -11,7 +12,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan cameras clear the court
   assertCameraClear(CONDITION_INTRO, conditionGround, 36, scale, CONDITION_POSE);
 });
 
-checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster)$/ });
+checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinematic can replay', () => {
@@ -93,5 +94,44 @@ test('the false dawn drives away the builders and the lesung works after the ope
   scene.reset();
   assert.ok(spirits.every(spirit => spirit.visible));
   assert.equal(scene.scene.background.getHex(), sun);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears the complex at scale ${scale}`, () => {
+  assertCameraClear(FINALE_INTRO, finaleGround, 36, scale, FINALE_POSE);
+});
+
+test('Rara turns to stone, the sun rises, and the final block lowers and can replay', () => {
+  const factories = story.load().sceneFactories;
+  assert.equal(factories.length, 4);
+  assert.equal(factories.at(-1).id, 'thousandth-temple');
+  const { loader, scene } = buildScene(factories, 3);
+  const rara = scene.scene.getObjectByName('Rara Jonggrang');
+  const stone = scene.scene.getObjectByName('Unfinished temple stone');
+  const sun = scene.scene.getObjectByName('True sunrise');
+  const color = () => {
+    const out = [];
+    rara.traverse(node => { if (node.isMesh && node.material.visible && node.material.color) out.push(node.material.color.getHex()); });
+    return out;
+  };
+  const start = color();
+  const advance = n => { for (let i=0;i<n;i++) scene.update(1/60); };
+  advance(460);
+  const changing = color();
+  assert.ok(changing.some((value,i) => value !== start[i]));
+  assert.ok(changing.some((value,i) => value === start[i]));
+  advance(380);
+  assert.ok(sun.position.y > 6);
+  assert.ok(color().every((value,i) => value !== start[i]));
+  const target = scene.tapTargets.find(target => target.id === 'unfinished-stone');
+  target.onTap();
+  advance(220);
+  assert.equal(stone.position.y, .18);
+  target.onTap();
+  advance(40);
+  assert.ok(stone.position.y > 1.2);
+  scene.reset();
+  assert.deepEqual(color(),start);
+  assert.ok(sun.position.y < 0);
   loader.unload();
 });
