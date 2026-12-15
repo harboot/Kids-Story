@@ -17,7 +17,7 @@ const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
 const [mainX, mainZ] = TEMPLE_SITES[0];
 const mainScale = 1.3;
 const finaleSites = [[mainX,mainZ,mainScale], [mainX-6.55,mainZ-2.42,.79], [mainX+6.55,mainZ-2.42,.79]];
-const templeRings = [[12, 18, 2.9], [17, 26, 2.4], [22, 34, 1.95]].map(
+const templeRings = [[12, 24, 2.9], [17, 42, 2.4], [22, 58, 1.95]].map(
   ([radius, count, height], row) => Array.from({ length: count }, (_, i) => {
     const angle = (i + row * .5) * 2 * Math.PI / count;
     return [mainX + radius * Math.sin(angle), mainZ + radius * Math.cos(angle),
