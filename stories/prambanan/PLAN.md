@@ -1,0 +1,13 @@
+# Prambanan — Legenda Rara Jonggrang
+
+Adaptasi cerita rakyat untuk Kids Story. Bentuk candi mengambil inspirasi dari kompleks Prambanan. Kisah pembangunan seribu candi merupakan legenda.
+
+1. **A Thousand Temples** — Kamera menyusuri candi dan pendopo, lalu mengikuti Bandung menemui Rara. Ia melamar dan Rara meminta seribu candi sebelum fajar. Ketuk tokoh, gong, atau panel relief untuk melihat candi dari dekat. Scene ini sudah bisa dimainkan.
+2. **The Midnight Builders** — Para jin menyusun batu dan mendirikan 999 candi dalam satu malam.
+3. **The False Dawn** — Warga menumbuk padi dan ayam berkokok. Para jin berhenti saat cahaya menyerupai fajar.
+4. **The Thousandth Temple** — Bandung mendapati satu candi belum selesai. Kisah ditutup dengan perubahan Rara menjadi arca dan bidikan kompleks saat matahari terbit.
+
+Busana memakai interpretasi visual kebaya, kain bermotif batik, sanggul, dan blangkon. Bangunan memakai batu berlapis, tangga, ambang berukir, relief yang dibuat khusus untuk game, dan kemuncak pada atap bertingkat.
+
+- [UNESCO World Heritage Centre — Prambanan Temple Compounds](https://whc.unesco.org/en/list/642/)
+- [Indonesia Travel — arsitektur Prambanan dan legenda Roro Jonggrang](https://www.indonesia.travel/id/id/travel-ideas/heritage/candi-prambanan)

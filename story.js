@@ -30,6 +30,10 @@ export const stories = {
     ...storyMetadata['malin-kundang'],
     loadModule: () => import('./stories/malin-kundang/index.js'),
   },
+  prambanan: {
+    ...storyMetadata.prambanan,
+    loadModule: () => import('./stories/prambanan/index.js'),
+  },
 };
 
 export function startStory(root) {

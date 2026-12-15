@@ -1,0 +1,87 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createWalkCycle, walkPose } from '../../core/story-travel.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+const people = {
+  rara: ['Rara Jonggrang', 1.78, '#bd825f', '#a84461', '#695065', 'bun'],
+  bandung: ['Bandung Bondowoso', 1.91, '#a57151', '#355756', '#4c4142', 'short'],
+  guard: ['Palace guard', 1.83, '#ad7655', '#8b5142', '#59484c', 'short'],
+  attendant: ['Palace attendant', 1.74, '#b9815a', '#547e68', '#645047', 'bun'],
+};
+
+export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
+  const [name, height, skin, top, bottom, hair] = people[id];
+  const kebaya = id === 'rara' || id === 'attendant';
+  const rig = createHumanoidCharacter({
+    version: 1, id,
+    body: { preset: 'slim', height, headSize: 1.12 },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button' },
+    skin: { color: skin }, hair: { style: hair, color: '#302529' },
+    clothing: {
+      top: { style: 'long_sleeve_shirt', color: top },
+      bottom: { style: 'trousers', color: bottom },
+      footwear: { style: 'shoes', color: '#634439' },
+    },
+  });
+  const root = addGroup(THREE, scene, name, x, 0, z, yaw);
+  root.add(rig.root);
+  const { mesh, matte, box, round, facet } = kit;
+  const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
+  const fabric = matte(top), gold = matte(0xddae67), browns = [matte(0x77503e), matte(0x965e43), matte(0xead0a1)];
+  const skirt = new THREE.CylinderGeometry(.18, kebaya ? .205 : .194, kebaya ? .71 : .48, 12);
+  skirt.rotateZ(.025);
+  mesh(skirt, browns[0], 0, kebaya ? -.267 : -.153, 0, 1, 1, .77, hips);
+  for (let i = 0; i < 6; i++) for (let j = -2; j <= 2; j++) {
+    const angle = j * .42 + (i % 2 ? .12 : -.12);
+    const pattern = mesh(box, browns[(i + j + 3) % 2 + 1], .189 * Math.sin(angle),
+      (kebaya ? -.53 : -.321) + i * (kebaya ? .092 : .066), .15 * Math.cos(angle), .037, .037, .012, hips);
+    pattern.rotation.set(0, angle, Math.PI / 4);
+  }
+  if (kebaya) {
+    mesh(new THREE.CylinderGeometry(.174, .218, .21, 12), fabric, 0, -.04, 0, 1, 1, .7, hips);
+    for (const side of [-1, 1]) {
+      mesh(box, gold, side * .048, -.064, .111, .014, .246, .017, chest).rotation.z = side * .25;
+      mesh(round, gold, side * .135, .061, .021, .029, .04, .02, head);
+    }
+    for (let i = 0; i < 3; i++) mesh(facet, gold, 0, .018 - i * .058, .135, .028, .028, .018, chest);
+    if (id === 'rara') for (let i = 0; i < 5; i++) {
+      mesh(round, matte(0xffe7bd), -.104 - .006 * i, .213 - .015 * i, -.088 - .013 * i, .021, .019, .022, head);
+    }
+  } else {
+    const cap = matte(id === 'bandung' ? 0x644735 : 0x714338);
+    mesh(round, cap, 0, .205, -.024, .145, .092, .145, head);
+    mesh(round, cap, 0, .152, -.14, .074, .055, .047, head);
+    for (let i = -3; i <= 3; i++) {
+      mesh(box, gold, i * .033, .194, .109 - i * i * .0028, .02, .02, .017, head).rotation.z = Math.PI / 4;
+    }
+    mesh(box, gold, .028, -.032, .117, .014, .264, .022, chest).rotation.z = -.19;
+    for (let i = 0; i < 4; i++) mesh(round, gold, -.009 + i * .014, .059 - i * .05, .133, .012, .013, .012, chest);
+  }
+  const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.7 });
+  let time = 0, reaction = 0;
+  const tap = createTapReaction({ duration: 2.4,
+    apply(progress) { reaction = pulse(progress) ** 2; }, rest() { reaction = 0; } });
+  return {
+    id, object: root, hit: createHitBox(THREE, root, { y: .94, radius: .51 }),
+    onTap() { tap.trigger(); sound(id === 'guard' ? 'guardCount' : 'greet'); },
+    reset() { time = 0; gait.reset(); tap.reset(); },
+    pose(dt, { walk = 0, gesture = 0, bow = 0, field = 0 } = {}) {
+      time += dt;
+      tap.update(dt);
+      rig.reset();
+      const greeting = Math.max(gesture, .8 * reaction);
+      rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk);
+      turn('chest', .082 * bow + .015 * Math.sin(time * 2.4));
+      turn('head', .23 * bow + .09 * reaction * Math.sin(time * 6), -.31 * field);
+      turn('rightShoulder', -.92 * greeting - .51 * field, -.19 * greeting - .63 * field);
+      turn('rightElbow', -.79 * greeting);
+      turn('rightWrist', -.39 * greeting + .34 * reaction * Math.sin(time * 7));
+      turn('leftShoulder', -.64 * reaction * (id === 'guard' ? 1 : .16));
+      turn('leftElbow', -.85 * reaction);
+      if (id === 'guard') turn('rightWrist', .28 * reaction * Math.sin(time * 5));
+    },
+  };
+}
