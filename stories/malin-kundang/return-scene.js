@@ -8,14 +8,11 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
 import { coastGround, createCoast } from './coast.js';
+import { arrival, createGangplank, mooring } from './jetty.js';
 import { metadata } from './metadata.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
 const settle = 13.6;
-const mooring = [5.4, 0, 6.29];
-const gangplankFoot = [1.22, .22, 4.42];
-const gangplankHead = [4.55, DECK, 4.42];
-const arrival = createPathMover([gangplankHead, gangplankFoot, [.65, .22, 3.99], [.53, .22, 2.14], [.47, 0, .36], [1.08, 0, -.35]]);
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
 export const RETURN_POSE = { position: [-5.8, 6.4, 13.4], target: [2, 2.35, 3.35] };
@@ -48,12 +45,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   const crew = createVillager(THREE, ship, kit, 'sailor', 1.05, -.96, -2.6, sound);
   crew.object.position.y = DECK;
   const wood = matte(0x885f44), dark = matte(0x543e32), light = matte(0xbd9561), iron = matte(0x594741);
-  const plank = addGroup(THREE, scene, 'Ship gangplank');
-  const rampLength = Math.hypot(gangplankHead[0] - gangplankFoot[0], DECK - gangplankFoot[1]);
-  plank.position.fromArray(gangplankFoot);
-  plank.rotation.z = Math.atan2(DECK - gangplankFoot[1], gangplankHead[0] - gangplankFoot[0]);
-  mesh(box, wood, rampLength / 2, -.067, 0, rampLength, .127, 1.03, plank);
-  for (let i = 0; i < 12; i++) mesh(box, light, rampLength * (i + .5) / 12, .017, 0, .245, .074, .98, plank);
+  const plank = createGangplank(THREE, scene, kit);
   const hoist = addGroup(THREE, ship, 'Cargo pulley', 1.36, DECK, -1.62);
   mesh(box, dark, 0, 1.01, 0, .11, 2.03, .13, hoist);
   mesh(box, wood, 0, 1.98, -.32, .12, .13, .74, hoist);

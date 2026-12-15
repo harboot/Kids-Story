@@ -1,10 +1,10 @@
 # Malin Kundang
 
-Adaptasi empat scene di kampung pesisir Sumatera Barat. Scene 1 dan 2 sudah dapat dimainkan.
+Adaptasi empat scene di kampung pesisir Sumatera Barat. Scene 1–3 sudah dapat dimainkan.
 
 1. **A Promise by the Sea** — Kamera turun dari atap gonjong dan menemukan Malin bersama Ibu di dekat jemuran ikan. Malin menunduk untuk berpamitan, berjalan ke dermaga, dan berlayar. Ketuk keranjang ikan, perahu, atau warga. [Buka Scene 1](../../index.html?story=malin-kundang&scene=farewell)
 2. **The Great Ship Returns** — Kapal dagang kayu bergaya pinisi memasuki teluk. Ketuk katrol untuk menurunkan peti atau keranjang untuk melihat kepiting membawa tali. Malin dewasa turun bersama istrinya dan seorang nelayan berlari memberi kabar kepada Ibu.
-3. **The Mother He Denied** — Ibu menghampiri Malin di dermaga. Malin menyangkal mengenalnya dan kembali ke kapal.
+3. **The Mother He Denied** — Ibu menghampiri Malin di dermaga. Malin menyangkal mengenalnya dan kembali ke kapal. Ketuk Ibu untuk lambaian pelan atau lentera dermaga untuk menyalakannya.
 4. **Stone by the Sea** — Badai mendorong kapal kembali ke pantai. Malin berlutut, lalu berubah menjadi batu saat ombak surut.
 
 ## Referensi desain

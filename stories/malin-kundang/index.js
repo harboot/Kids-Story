@@ -3,9 +3,11 @@ import { createFarewellScene } from './farewell-scene.js';
 
 import { createReturnScene } from './return-scene.js';
 
+import { createDenialScene } from './denial-scene.js';
+
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }] };
+    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }, { id: 'denial', build: createDenialScene }] };
   },
 };
