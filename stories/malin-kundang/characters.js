@@ -1,0 +1,65 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+const people = {
+  malin: ['Malin', 1.61, '#b57b54', '#b36b43', '#424a47', 'short'],
+  mother: ['Ibu', 1.76, '#a97150', '#8f4b65', '#533c58', 'bun'],
+  fisher: ['Fisher', 1.83, '#9f694b', '#52727b', '#44464f', 'short'],
+  vendor: ['Fish seller', 1.70, '#b67b56', '#3d8276', '#554645', 'bun'],
+  sailor: ['Boat crew', 1.79, '#ab7350', '#8d6746', '#4b5358', 'short'],
+};
+
+export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
+  const [name, height, skin, top, bottom, hair] = people[id];
+  const rig = createHumanoidCharacter({
+    version: 1, id,
+    body: { preset: 'slim', height, headSize: id === 'malin' ? 1.36 : 1.09 },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', facialHair: id === 'fisher' ? 'mustache' : 'none' },
+    skin: { color: skin }, hair: { style: hair, color: '#302529' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#564334' } },
+  });
+  const root = addGroup(THREE, scene, name, x, 0, z, yaw);
+  root.add(rig.root);
+  const { mesh, matte, box, round, facet } = kit;
+  const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
+  if (id === 'mother' || id === 'vendor') {
+    const fabric = matte(id === 'mother' ? 0x764960 : 0x3e6d65);
+    mesh(round, fabric, 0, .16, -.041, .136, .12, .132, head);
+    mesh(box, fabric, -.111, .008, -.025, .055, .251, .13, head).rotation.z = -.12;
+    mesh(new THREE.CylinderGeometry(.139, .211, .4, 9), matte(top), 0, -.119, 0, 1, 1, .69, hips);
+    mesh(box, matte(0xdbb571), 0, -.303, .091, .276, .025, .024, hips);
+  }
+  if (id === 'fisher' || id === 'sailor') {
+    const cloth = matte(id === 'fisher' ? 0x503838 : 0x3c5358);
+    mesh(round, cloth, 0, .208, -.006, .147, .072, .143, head);
+    mesh(facet, cloth, -.061, .263, .042, .107, .083, .086, head).rotation.z = -.28;
+    mesh(box, matte(0xc59054), 0, .203, .131, .197, .024, .028, head);
+  }
+  if (id === 'malin') {
+    mesh(box, matte(0xc59a63), .019, -.054, .108, .03, .35, .022, chest).rotation.z = -.61;
+    mesh(round, matte(0xa97a49), -.127, -.168, -.115, .12, .135, .059, chest);
+  }
+  const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 8 });
+  let time = 0, tapWave = 0;
+  const reaction = createTapReaction({ duration: 2.25, apply(t) { tapWave = pulse(t) ** 2; }, rest() { tapWave = 0; } });
+  return {
+    id, object: root, hit: createHitBox(THREE, root, { radius: .46, y: .77 }),
+    onTap() { reaction.trigger(); sound('greet'); },
+    reset() { time = 0; gait.reset(); reaction.reset(); },
+    pose(dt, { walk = 0, wave = 0, farewell = 0 } = {}) {
+      time += dt;
+      reaction.update(dt);
+      rig.reset();
+      rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk);
+      turn('chest', .29 * farewell + .018 * Math.sin(time * 2.15));
+      turn('head', .34 * farewell);
+      turn('rightShoulder', -.86 * farewell);
+      turn('rightElbow', -.47 * farewell);
+      wavePose(turn, Math.max(wave, tapWave), time * 5.3, { side: 'left' });
+    },
+  };
+}

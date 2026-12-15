@@ -26,6 +26,10 @@ export const stories = {
     thumbnail: asset('./stories/jack-and-the-beanstalk/thumbnail.webp'),
     loadModule: () => import('./stories/jack-and-the-beanstalk/index.js'),
   },
+  'malin-kundang': {
+    ...storyMetadata['malin-kundang'],
+    loadModule: () => import('./stories/malin-kundang/index.js'),
+  },
 };
 
 export function startStory(root) {

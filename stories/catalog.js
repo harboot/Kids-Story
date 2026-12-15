@@ -1,3 +1,4 @@
+import { metadata as malin } from './malin-kundang/metadata.js';
 import { metadata as littleMermaid } from './little-mermaid/metadata.js';
 import { metadata as threeLittlePigs } from './three-little-pigs/metadata.js';
 import { metadata as pinocchio } from './pinocchio/metadata.js';
@@ -9,4 +10,5 @@ export const storyMetadata = {
   [threeLittlePigs.id]: threeLittlePigs,
   [pinocchio.id]: pinocchio,
   [jack.id]: jack,
+  [malin.id]: malin,
 };
