@@ -9,6 +9,7 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { SOUNDS } from './audio.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
+import { addMountainFlanks, addTropicalFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
 import { addForest, addVillageGarden, createWoodenHouse } from './village.js';
@@ -83,6 +84,8 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   createPendopo(THREE, scene, kit, -5.85, -4.5);
   for (const house of houses) createWoodenHouse(THREE, scene, kit, ...house);
   addForest(THREE, scene, kit);
+  addMountainFlanks(THREE, scene, kit);
+  addTropicalFlanks(THREE, scene, kit);
   addVillageGarden(THREE, scene, kit);
   const rara = createPalacePerson(THREE, scene, kit, 'rara', -.97, .62, 1.37, sound);
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', .95, 5.8, Math.PI, sound);
