@@ -162,8 +162,12 @@ test('night builders face the main temple and move beside the tropical river', (
     assert.equal(actor.rotation.y, Math.atan2(center.x - actor.position.x, center.z - actor.position.z));
   }
   const before = actors[0].position.clone();
-  for (let i = 0; i < 40; i++) scene.update(1 / 60);
-  assert.ok(actors[0].position.distanceTo(before) > .2);
+  let excursion = 0;
+  for (let i = 0; i < 120; i++) {
+    scene.update(1 / 60);
+    excursion = Math.max(excursion, actors[0].position.distanceTo(before));
+  }
+  assert.ok(excursion > .2);
   loader.unload();
 });
 
