@@ -6,6 +6,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'return',
   title: 'The Great Ship Returns',
   text: 'Years later, a great wooden ship sailed into the bay. Malin stepped ashore with his wife. A fisherman recognized him and hurried to tell his mother.',
+}), Object.freeze({
+  id: 'denial',
+  title: 'The Mother He Denied',
+  text: 'Mother reached out to Malin, but he said he did not know her. He turned away and sailed off while she stood by the shore.',
 })]);
 
 export const metadata = Object.freeze({

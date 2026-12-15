@@ -5,13 +5,14 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import story from '../stories/malin-kundang/index.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
+import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
@@ -94,5 +95,41 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
   scene.reset();
   assert.equal(ramp.visible, false);
   assert.equal(crate.position.y, rest);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`denial camera clears the village and jetty at scale ${scale}`, () => {
+  assertCameraClear(DENIAL_INTRO, denialGround, 37, scale, DENIAL_POSE);
+});
+
+test('Mother reaches the shore, the ship leaves, and the lantern can be toggled and reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2);
+  const ship = scene.scene.getObjectByName('Wooden trading ship');
+  const mother = scene.scene.getObjectByName('Ibu');
+  const malin = scene.scene.getObjectByName('Malin');
+  const ramp = scene.scene.getObjectByName('Ship gangplank');
+  const lamp = scene.tapTargets.find(target => target.id === 'jetty-lantern');
+  const glass = scene.scene.getObjectByName('Lantern glass');
+  const start = ship.position.clone();
+  const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
+  advance(285);
+  assert.ok(mother.position.z > -.65);
+  assert.equal(malin.position.y, 0);
+  assert.ok(ramp.visible);
+  advance(555);
+  assert.ok(ship.position.distanceTo(start) > 4.8);
+  assert.ok(malin.position.y > 1);
+  assert.ok(mother.position.z < 0);
+  assert.equal(ramp.visible, false);
+  lamp.onTap();
+  advance(1);
+  assert.ok(glass.material.emissiveIntensity > 1);
+  lamp.onTap();
+  advance(1);
+  assert.equal(glass.material.emissiveIntensity, 0);
+  scene.reset();
+  assert.deepEqual(ship.position.toArray(), start.toArray());
+  assert.ok(mother.position.z <= -5);
+  assert.ok(ramp.visible);
   loader.unload();
 });
