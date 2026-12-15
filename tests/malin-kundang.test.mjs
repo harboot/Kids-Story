@@ -6,13 +6,14 @@ import { adaptStoryFraming } from '../core/story-framing.js';
 import story from '../stories/malin-kundang/index.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
+import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|tide-pool)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
@@ -131,5 +132,48 @@ test('Mother reaches the shore, the ship leaves, and the lantern can be toggled 
   assert.deepEqual(ship.position.toArray(), start.toArray());
   assert.ok(mother.position.z <= -5);
   assert.ok(ramp.visible);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`stone finale camera clears the wreck at scale ${scale}`, () => {
+  assertCameraClear(STONE_INTRO, stoneGround, 44, scale, STONE_POSE);
+});
+
+test('the storm ends with Malin kneeling in stone and the finale can replay', () => {
+  const factories = story.load().sceneFactories;
+  assert.equal(factories.length, 4);
+  assert.equal(factories.at(-1).id, 'stone');
+  const { loader, scene } = buildScene(factories, 3);
+  const rain = scene.scene.getObjectByName('Storm rain');
+  const malin = scene.scene.getObjectByName('Malin');
+  const foam = scene.scene.getObjectByName('Wave around the statue');
+  const crab = scene.scene.getObjectByName('Tide pool crab');
+  const knee = malin.getObjectByName('leftKnee');
+  const materials = new Set();
+  malin.traverse(part => {
+    if (part.isMesh && part.material.visible && part.material.color) materials.add(part.material);
+  });
+  const colors = [...materials].map(material => material.color.getHex());
+  const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
+
+  assert.ok(rain.visible);
+  advance(8 * 60);
+  assert.ok(knee.rotation.x > 1.2);
+  const changing = [...materials].map(material => material.color.getHex());
+  assert.ok(changing.some((color, i) => color !== colors[i]));
+  assert.ok(changing.some((color, i) => color === colors[i]));
+  advance(6 * 60);
+  assert.equal(rain.visible, false);
+  assert.ok([...materials].every(material => material.color.getHSL({}).s < .08));
+  assert.equal(foam.visible, false);
+  scene.tapTargets.find(target => target.id === 'adult').onTap();
+  scene.tapTargets.find(target => target.id === 'tide-pool').onTap();
+  advance(40);
+  assert.equal(foam.visible, true);
+  assert.equal(crab.visible, false);
+  scene.reset();
+  assert.equal(foam.visible, false);
+  assert.equal(rain.visible, true);
+  assert.deepEqual([...materials].map(material => material.color.getHex()), colors);
   loader.unload();
 });

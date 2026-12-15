@@ -10,6 +10,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'denial',
   title: 'The Mother He Denied',
   text: 'Mother reached out to Malin, but he said he did not know her. He turned away and sailed off while she stood by the shore.',
+}), Object.freeze({
+  id: 'stone',
+  title: 'Stone by the Sea',
+  text: 'A storm drove the ship back toward shore. Malin knelt on the beach and asked his mother to forgive him. As the waves calmed, he turned to stone.',
 })]);
 
 export const metadata = Object.freeze({

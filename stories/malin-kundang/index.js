@@ -5,9 +5,11 @@ import { createReturnScene } from './return-scene.js';
 
 import { createDenialScene } from './denial-scene.js';
 
+import { createStoneScene } from './stone-scene.js';
+
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }, { id: 'denial', build: createDenialScene }] };
+    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }, { id: 'denial', build: createDenialScene }, { id: 'stone', build: createStoneScene }] };
   },
 };
