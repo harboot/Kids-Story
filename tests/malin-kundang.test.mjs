@@ -5,12 +5,13 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import story from '../stories/malin-kundang/index.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
+import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
@@ -63,5 +64,35 @@ test('the beach stays clear of buildings and the waves run onto the sand before 
   for (let frame = 0; frame < 144; frame++) scene.update(1 / 60);
   assert.ok(offshore > 1.5 && onshore < 1.5);
   assert.ok(crestAtCenter() > onshore + 2);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`return camera clears the ship at scale ${scale}`, () => {
+  assertCameraClear(RETURN_INTRO, returnGround, 43, scale, RETURN_POSE);
+});
+
+test('the trading ship moors, the passengers reach shore, and the fisher heads inland', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const ship = scene.scene.getObjectByName('Wooden trading ship');
+  const ramp = scene.scene.getObjectByName('Ship gangplank');
+  const malin = scene.scene.getObjectByName('Malin');
+  const wife = scene.scene.getObjectByName('Malin’s wife');
+  const fisher = scene.scene.getObjectByName('Fisher');
+  const start = ship.position.clone();
+  assert.equal(ramp.visible, false);
+  for (let frame = 0; frame < 840; frame++) scene.update(1 / 60);
+  assert.ok(ship.position.distanceTo(start) > 5);
+  assert.ok(ramp.visible);
+  assert.equal(malin.position.y, 0);
+  assert.equal(wife.position.y, 0);
+  assert.ok(fisher.position.z < -4.9);
+  const crate = scene.scene.getObjectByName('Suspended cargo crate');
+  const rest = crate.position.y;
+  scene.tapTargets.find(t => t.id === 'cargo-pulley').onTap();
+  for (let frame = 0; frame < 72; frame++) scene.update(1 / 60);
+  assert.ok(crate.position.y < rest - .65);
+  scene.reset();
+  assert.equal(ramp.visible, false);
+  assert.equal(crate.position.y, rest);
   loader.unload();
 });
