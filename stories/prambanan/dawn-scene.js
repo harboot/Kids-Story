@@ -30,7 +30,7 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   const lights = setupSceneLighting(THREE, scene, {
-    sky: 0x30394e, fogColor: 0x414961, fog: [22, 69],
+    sky: 0x30394e, fogColor: 0x414961, fog: [18, 69],
     hemisphere: [0xc5d2ee, 0x807a7f, 1.62],
     sun: { color: 0xffc087, intensity: 1.24, position: [9, 4, -8] },
   });
@@ -38,10 +38,10 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   const sky = scene.background.clone(), paintedDawn = new THREE.Color(0xcf947e);
   const fog = scene.fog.color.clone(), paleFog = new THREE.Color(0xb68482);
   const land = addGroup(THREE, scene, 'Village edge at false dawn');
-  mesh(box, matte(0x6d795c), 0,-.19,0,88,.37,72,land);
+  mesh(box, matte(0x6d795c), 0,-.19,0,88,.37,108,land);
   mesh(box, matte(0xa8967d), -.34,-.02,1.65,10.7,.055,9.2,land);
   mesh(box, matte(0x8a8277), 4.42,-.03,-4.02,17.8,.066,9.1,land);
-  addForest(THREE, scene, kit);
+  addForest(THREE, scene, kit).position.z = -28;
   for (const [x,z,scale] of TEMPLE_SITES) createTemple(THREE, scene, kit, x,z,scale);
   createDistantTemples(THREE, scene, kit);
   for (const [x,z,scale,yaw] of [[-7.4,-4.25,1,.23],[-8.6,-8.55,.87,.26],[-12.1,-6.53,.92,.18]]) {

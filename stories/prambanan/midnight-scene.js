@@ -55,19 +55,51 @@ export function createBuilders(THREE, scene, kit) {
 }
 
 export function createDistantTemples(THREE, scene, kit) {
-  const { mesh, box, matte } = kit;
-  const distant = addGroup(THREE, scene, 'Rows of distant temple spires', 0,0,-12);
-  const blocks = [0x70717e,0x9996a0,0x83838e].map(matte);
-  const cap = new THREE.ConeGeometry(.48,1.01,4).rotateY(Math.PI/4);
-  for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
-    const x = -14 + i*3.64 + (row % 2)*.67, z = -row*3.43;
-    const h = .85 + .17*((i+row*3)%4);
-    mesh(box,blocks[0],x,.16,z,1.68,.32,1.6,distant);
-    mesh(box,blocks[1],x,.32+h/2,z,1.13,h,1.14,distant);
-    mesh(box,blocks[2],x,h+.35,z,1.28,.13,1.29,distant);
-    mesh(cap,blocks[1],x,h+.86,z,1,1,1,distant);
-    mesh(cap,blocks[2],x,h+1.08,z,.63,.81,.63,distant);
-  }
+  const distant = addGroup(THREE, scene, 'Rows of distant temple spires');
+  const { box, matte } = kit;
+  const roof = new THREE.ConeGeometry(.72, 1, 4).rotateY(Math.PI / 4);
+  const rows = [11, 13, 13, 15, 15, 17, 17, 19];
+  const layouts = [[], [], []];
+  rows.forEach((count, row) => {
+    const tier = row < 2 ? 0 : row < 5 ? 1 : 2;
+    for (let column = 0; column < count; column++) {
+      const x = (column - (count - 1) / 2) * 3.6 + (row % 2 ? .59 : -.34);
+      const z = -11.6 - row * 4.1;
+      const h = 1.38 + .22 * ((column + 3 * row) % 5) + .055 * row;
+      layouts[tier].push([x, z, h]);
+    }
+  });
+  const stone = [matte(0x73717a), matte(0x94919a), matte(0xa6a2a4)];
+  const matrix = new THREE.Matrix4();
+  const point = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  const upright = new THREE.Quaternion();
+
+  layouts.forEach((layout, tier) => {
+    const layer = addGroup(THREE, distant, ['Outer courtyards', 'Far courtyards', 'Fogside silhouettes'][tier]);
+    const pieces = [
+      ['Temple bases', box, 1.51, .26, .13, 1.53, stone[tier]],
+      ['Temple bodies', box, 1.02, .56, .50, 1.035, stone[tier]],
+      ['Temple roofs', roof, 1.13, .48, .91, 1.13, stone[tier]],
+    ];
+    if (tier < 2) pieces.push(['Temple cornices', box, 1.22, .11, .746, 1.24, stone[2]]);
+    if (tier === 0) {
+      pieces.push(['Temple upper roofs', roof, .69, .38, 1.15, .69, stone[1]],
+        ['Temple doorways', box, .25, .29, .47, .014, matte(0x53535b)]);
+    }
+    for (const [name, geometry, width, height, y, depth, material] of pieces) {
+      const batch = new THREE.InstancedMesh(geometry, material, layout.length);
+      batch.name = name;
+      layout.forEach(([x, z, h], i) => {
+        point.set(x, y * h, z + (name === 'Temple doorways' ? .524 : 0));
+        size.set(width, height * h, depth);
+        batch.setMatrixAt(i, matrix.compose(point, upright, size));
+      });
+      batch.instanceMatrix.needsUpdate = true;
+      batch.computeBoundingSphere();
+      layer.add(batch);
+    }
+  });
   return distant;
 }
 
@@ -75,15 +107,15 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, box, round, matte } = kit;
   setupSceneLighting(THREE, scene, {
-    sky: 0x28334f, fogColor: 0x394460, fog: [19, 65],
+    sky: 0x28334f, fogColor: 0x394460, fog: [16, 65],
     hemisphere: [0xc4d2f1, 0x687998, 1.64],
     sun: { color: 0xffd193, intensity: 1.19, position: [-8, 9, 3] },
   });
   const sound = createCueSound(audio, SOUNDS);
   const land = addGroup(THREE, scene, 'Wooded construction field');
-  mesh(box, matte(0x6b7b61), 0,-.195,0,86,.37,72,land);
+  mesh(box, matte(0x6b7b61), 0,-.195,0,86,.37,108,land);
   mesh(box, matte(0x9c927a), 2.85,-.02,-3.6,20,.055,13.3,land);
-  addForest(THREE, scene, kit);
+  addForest(THREE, scene, kit).position.z = -28;
   mesh(round, new THREE.MeshBasicMaterial({color:0xffdfab, fog:false}), -15,15,-43,1.6,1.6,1.6, land);
   const towers = TEMPLE_SITES.map(([x,z,scale,start]) => ({
     model: createTemple(THREE, scene, kit, x,z,scale), scale, start,

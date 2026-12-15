@@ -74,7 +74,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const kit = createSceneKit(THREE,scene,{flatShading:true});
   const { mesh, matte, box, round } = kit;
   const lights = setupSceneLighting(THREE,scene,{
-    sky:0xc08778, fogColor:0xb28582, fog:[22,71],
+    sky:0xc08778, fogColor:0xb28582, fog:[18,71],
     hemisphere:[0xf6d8c0,0x927b82,1.53],
     sun:{ color:0xffca8c,intensity:1.36,position:[10,5,-9] },
   });
@@ -82,10 +82,10 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const early = scene.background.clone(), day = new THREE.Color(0xeacad0);
   const earlyFog = scene.fog.color.clone(), dayFog = new THREE.Color(0xddc6ab);
   const field = addGroup(THREE,scene,'Prambanan field at sunrise');
-  mesh(box,matte(0x849064),0,-.2,0,87,.38,72,field);
+  mesh(box,matte(0x849064),0,-.2,0,87,.38,108,field);
   mesh(box,matte(0xae9b81),1.7,-.029,.9,13.4,.071,10.2,field);
   mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
-  addForest(THREE,scene,kit);
+  addForest(THREE,scene,kit).position.z = -28;
   for (const [x,z,scale] of TEMPLE_SITES) createTemple(THREE,scene,kit,x,z,scale);
   createDistantTemples(THREE,scene,kit);
   const sunrise = addGroup(THREE,scene,'True sunrise',19,-.5,-28);
