@@ -11,7 +11,7 @@ import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
-import { addTropicalForestRing } from './landscape.js';
+import { addFinaleAtmosphere, addTropicalForestRing } from './landscape.js';
 
 const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
 const [mainX, mainZ] = TEMPLE_SITES[0];
@@ -103,7 +103,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
   addTropicalForestRing(THREE, scene, kit, mainX, mainZ);
   const temples = finaleSites.map(([x,z,scale]) =>
-    createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1}));
+    createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1, carved:true}));
 
   const avenue = addGroup(THREE,scene,'Ceremonial stone avenue');
   const paving = [0xaaa294,0xb6aa98,0x9c968c].map(matte);
@@ -124,6 +124,13 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     mesh(box,paving[1],x,.475,z,.49,.091,.48,avenue);
   }
   createDistantTemples(THREE, scene, kit, [], templeRings);
+  const grassClearings = [...finaleSites.map(([x,z,scale]) => [x,z,3.5*scale]),
+    ...templeRings.flat().map(([x,z]) => [x,z,.9])];
+  const atmosphere = addFinaleAtmosphere(THREE, scene, kit, (x, z) => {
+    if (x > -4.5 && x < 8.5 && z > -4.2 && z < 6.2) return false;
+    if (z > 0 && z < 9 && Math.abs(x - mainX) < 1.65) return false;
+    return grassClearings.every(([cx, cz, radius]) => Math.abs(x-cx) > radius || Math.abs(z-cz) > radius);
+  }, reducedMotion);
   const sunrise = addGroup(THREE,scene,'True sunrise',11.8,-.5,-32);
   mesh(round,new THREE.MeshBasicMaterial({color:0xffde8b,fog:false}),0,0,0,2.11,2.11,2.11,sunrise);
 
@@ -143,6 +150,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   let landed = false, liftFromGround = false, finish = 0;
 
   function update(dt) {
+    atmosphere.update(dt);
     const t = clock.update(dt), blockTime = tryStone.update(dt), birdsTime = takeoff.update(dt);
     const morning = smooth(span(t,[9.03,13.34]));
     const approach = smooth(span(t,[1.44,4.2]));
@@ -194,6 +202,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function reset() {
+    atmosphere.reset();
     finish = 0;
     landed = liftFromGround = false;
     clock.reset(); tryStone.reset(); takeoff.reset(); rara.reset(); bandung.reset();

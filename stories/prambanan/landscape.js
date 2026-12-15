@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { seededRandom } from '../../core/random.js';
 
 export function addMountainFlanks(THREE, scene, kit) {
   const { mesh, matte, round, facet } = kit;
@@ -85,4 +86,70 @@ export function addTropicalForestRing(THREE, scene, kit, centerX, centerZ) {
         i + row, bark, greens, trunk);
     }
   }
+}
+
+export function addFinaleAtmosphere(THREE, scene, kit, canPlant, reducedMotion) {
+  const random = seededRandom(402);
+  const grassShape = new THREE.BufferGeometry();
+  grassShape.setAttribute('position', new THREE.Float32BufferAttribute([
+    -.065, 0, 0, .035, 0, .025, -.14, .49, 0,
+    -.035, 0, .025, .045, 0, -.03, .02, .65, .04,
+    .01, 0, -.025, .08, 0, .012, .19, .39, -.065,
+  ], 3));
+  grassShape.computeVertexNormals();
+  const windTime = { value: 0 };
+  const grassMaterial = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  // Bend the tips in spatial waves while keeping the roots fixed.
+  grassMaterial.onBeforeCompile = shader => {
+    shader.uniforms.windTime = windTime;
+    shader.vertexShader = 'uniform float windTime;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      vec2 root = instanceMatrix[3].xz;
+      float gust = sin(windTime * 1.7 - root.x * .56 - root.y * .31);
+      transformed.x += position.y * position.y * (.35 + .57 * gust);
+      transformed.z += position.y * position.y * .22 * gust;`,
+    );
+  };
+  const locations = [];
+  for (let i = 0; i < 2600; i++) {
+    const x = (random() - .5) * 62;
+    const z = (random() - .5) * 63 - 4;
+    if (canPlant(x, z)) locations.push([x, z]);
+  }
+  const grass = new THREE.InstancedMesh(grassShape, grassMaterial, locations.length);
+  grass.name = 'Windblown grass';
+  grass.receiveShadow = true;
+  const pose = new THREE.Object3D();
+  const greens = [0x557640, 0x688c45, 0x859e54, 0x9ca852].map(color => new THREE.Color(color));
+  locations.forEach(([x, z], i) => {
+    pose.position.set(x, 0, z);
+    pose.rotation.y = (random() - .5) * 1.2;
+    pose.scale.setScalar(.43 + random() * .8);
+    pose.updateMatrix();
+    grass.setMatrixAt(i, pose.matrix);
+    grass.setColorAt(i, greens[i % greens.length]);
+  });
+  scene.add(grass);
+  const clouds = [[-26, 10, -33], [-10, 14, -40], [9, 12, -32], [29, 15, -37],
+    [35, 11, -14], [-30, 13, 9], [21, 15, 15]].map(([x, y, z], i) => {
+    const cloud = addGroup(THREE, scene, 'Drifting sunrise cloud', x, y, z);
+    const cream = kit.matte(i % 2 ? 0xffebd0 : 0xffe0cd);
+    for (const [px, py, w, h] of [[-2.4, 0, 2.65, .65], [0, .33, 3.5, 1.02],
+      [2.4, -.04, 2.8, .68], [.95, .55, 2.2, .86]]) {
+      kit.mesh(kit.round, cream, px, py, 0, w, h, 1.46, cloud);
+    }
+    return { cloud, x };
+  });
+  return {
+    update(dt) {
+      if (reducedMotion()) return;
+      windTime.value += dt;
+      for (const { cloud, x } of clouds) cloud.position.x = x + 4 * Math.sin(windTime.value * .09);
+    },
+    reset() {
+      windTime.value = 0;
+      for (const { cloud, x } of clouds) cloud.position.x = x;
+    },
+  };
 }
