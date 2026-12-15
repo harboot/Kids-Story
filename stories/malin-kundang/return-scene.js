@@ -1,0 +1,143 @@
+import { addGroup } from '../../core/geometry.js';
+import { mergeRigidParts } from '../../core/merge-parts.js';
+import { createPathMover } from '../../core/path-mover.js';
+import { createSceneKit } from '../../core/scene-kit.js';
+import { createCueSound } from '../../core/story-sound.js';
+import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { SOUNDS } from './audio.js';
+import { createVillager } from './characters.js';
+import { coastGround, createCoast } from './coast.js';
+import { metadata } from './metadata.js';
+import { createTradingShip, DECK } from './trading-ship.js';
+
+const settle = 13.6;
+const mooring = [5.4, 0, 6.29];
+const gangplankFoot = [1.22, .22, 4.42];
+const gangplankHead = [4.55, DECK, 4.42];
+const arrival = createPathMover([gangplankHead, gangplankFoot, [.65, .22, 3.99], [.53, .22, 2.14], [.47, 0, .36], [1.08, 0, -.35]]);
+const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
+
+export const RETURN_POSE = { position: [-5.8, 6.4, 13.4], target: [2, 2.35, 3.35] };
+export const RETURN_INTRO = {
+  duration: settle, absolute: true,
+  keys: [
+    { t: 0, look: [7.68, 3.86, 8.32], angle: -.27, distance: 17.8, height: 4.8 },
+    { t: 3.9, look: [5.24, 3.69, 5.72], angle: -.52, distance: 13.8, height: 3.72 },
+    { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 7.9, height: 1.95 },
+    { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 6.4, height: 1.98 },
+    { t: 11.47, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
+  ],
+};
+
+export function returnGround(x, z) {
+  if (x > 3.5 && x < 10 && z > 4.4 && z < 8.25) return 8.65;
+  return coastGround(x, z);
+}
+
+export function createReturnScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const { mesh, box, round, matte } = kit;
+  const waves = createCoast(THREE, scene, kit, { jettyPlanks: 16 });
+  const sound = createCueSound(audio, SOUNDS);
+  const { ship, sails } = createTradingShip(THREE, scene, kit);
+  const malin = createVillager(THREE, scene, kit, 'adult', 0, 0, 0, sound);
+  const wife = createVillager(THREE, scene, kit, 'wife', 0, 0, 0, sound);
+  const fisher = createVillager(THREE, scene, kit, 'fisher', -1.89, .35, 1.49, sound);
+  const vendor = createVillager(THREE, scene, kit, 'vendor', -2.58, .12, 1.1, sound);
+  const crew = createVillager(THREE, ship, kit, 'sailor', 1.05, -.96, -2.6, sound);
+  crew.object.position.y = DECK;
+  const wood = matte(0x885f44), dark = matte(0x543e32), light = matte(0xbd9561), iron = matte(0x594741);
+  const plank = addGroup(THREE, scene, 'Ship gangplank');
+  const rampLength = Math.hypot(gangplankHead[0] - gangplankFoot[0], DECK - gangplankFoot[1]);
+  plank.position.fromArray(gangplankFoot);
+  plank.rotation.z = Math.atan2(DECK - gangplankFoot[1], gangplankHead[0] - gangplankFoot[0]);
+  mesh(box, wood, rampLength / 2, -.067, 0, rampLength, .127, 1.03, plank);
+  for (let i = 0; i < 12; i++) mesh(box, light, rampLength * (i + .5) / 12, .017, 0, .245, .074, .98, plank);
+  const hoist = addGroup(THREE, ship, 'Cargo pulley', 1.36, DECK, -1.62);
+  mesh(box, dark, 0, 1.01, 0, .11, 2.03, .13, hoist);
+  mesh(box, wood, 0, 1.98, -.32, .12, .13, .74, hoist);
+  const wheel = addGroup(THREE, hoist, 'Pulley wheel', 0, 1.92, -.65);
+  mesh(new THREE.TorusGeometry(.135, .038, 6, 11), iron, 0, 0, 0, 1, 1, 1, wheel).rotation.y = Math.PI / 2;
+  mesh(box, light, 0, 0, 0, .054, .244, .055, wheel);
+  const line = mesh(box, dark, 0, 1.18, -.65, .023, 1.28, .023, hoist);
+  line.name = 'Cargo rope';
+  const cargo = addGroup(THREE, hoist, 'Suspended cargo crate', 0, .48, -.65);
+  mesh(box, light, 0, 0, 0, .52, .44, .45, cargo);
+  for (const x of [-.18, .18]) mesh(box, wood, x, 0, -.234, .062, .45, .034, cargo);
+
+  const basket = addGroup(THREE, scene, 'Dockside basket', -.65, 0, .89);
+  mesh(new THREE.CylinderGeometry(.25, .19, .24, 10), light, 0, .12, 0, 1, 1, 1, basket);
+  const crab = addGroup(THREE, basket, 'Rope thief crab', .1, .25, .11);
+  const shell = matte(0xbb5740);
+  mesh(round, shell, 0, 0, 0, .14, .066, .106, crab);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) mesh(box, shell, .127 * side, -.035, -.067 + .052 * i, .126, .023, .029, crab).rotation.z = .2 * side;
+    mesh(round, shell, .15 * side, .028, .092, .06, .052, .065, crab);
+    mesh(round, iron, .05 * side, .062, .072, .023, .026, .02, crab);
+  }
+  mesh(new THREE.TorusGeometry(.078, .017, 5, 11), wood, .13, .025, .129, 1, .85, 1, crab);
+
+  const clock = createStoryClock({ settle, reducedMotion });
+  const lift = createActionClock(2.5), scuttle = createActionClock(2.2), sailsCue = createActionClock(2.5);
+  let time = 0;
+  const posePassenger = (actor, dt, t, delay, zOffset) => {
+    const progress = smooth(span(t, [5 + delay, 9.6 + delay]));
+    const step = arrival.progress(progress);
+    actor.object.position.set(step.position[0] + (progress === 0 ? ship.position.x - mooring[0] : 0),
+      step.position[1], step.position[2] + zOffset + (progress === 0 ? ship.position.z - mooring[2] : 0));
+    actor.object.rotation.y = -1.57 + 4.49 * smooth(span(t, [6.66 + delay, 7.84 + delay]))
+      - 2.49 * smooth(span(t, [9.34 + delay, 10.1 + delay]));
+    actor.pose(dt, { walk: hold(t, [5 + delay, 9.24 + delay], .36) });
+  };
+
+  function update(dt) {
+    time += dt;
+    const t = clock.update(dt), docked = smooth(span(t, [0, 4.44]));
+    const hoisting = lift.update(dt), stealing = scuttle.update(dt), gust = sailsCue.update(dt);
+    const load = hoisting < 0 ? 0 : Math.sin(Math.PI * hoisting / 2.5) ** 2;
+    const sneak = stealing < 0 ? 0 : Math.sin(Math.PI * stealing / 2.2) ** 2;
+    const wind = gust < 0 ? 0 : Math.sin(Math.PI * gust / 2.5) ** 2;
+    ship.position.set(mooring[0] + 4.2 * (1 - docked), 0, mooring[2] + 4.12 * (1 - docked));
+    ship.rotation.y = -.09 * (1 - docked);
+    plank.visible = t >= 4.2;
+    plank.scale.x = Math.max(.01, smooth(span(t, [4.2, 5])));
+    for (const sail of sails) sail.rotation.y = (.035 + .12 * wind) * Math.sin(time * 2.1);
+    wheel.rotation.x = 3.7 * load;
+    cargo.position.y = .48 - .96 * load;
+    line.scale.y = 1 + .75 * load;
+    line.position.y = 1.18 - .48 * load;
+    crab.visible = sneak > .09;
+    crab.position.set(.1 + .72 * sneak, .25 - .2 * sneak, .11 + .34 * sneak);
+    crab.rotation.y = 1.57;
+    waves(reducedMotion() ? 1.12 : time);
+    posePassenger(malin, dt, t, 0, 0);
+    posePassenger(wife, dt, t, 1.08, .32);
+    wife.object.position.x += .79 * (1 - smooth(span(t, [5.53, 6.43]))) + .72 * smooth(span(t, [9.7, 10.8]));
+    const runner = message.progress(smooth(span(t, [9.34, 12.45])));
+    fisher.object.position.set(...runner.position);
+    fisher.object.rotation.y = 1.49 + 2.08 * smooth(span(t, [9.19, 9.9]));
+    fisher.pose(dt, { walk: hold(t, [9.34, 12.02], .41), wave: .55 * hold(t, [8.44, 9.14], .4) });
+    vendor.pose(dt);
+    crew.pose(dt, { wave: .45 * hold(t, [3.3, 4.62], .76) });
+    if (clock.active && clock.passed(4.33)) sound('sail');
+    if (clock.active && clock.passed(9.28)) sound('greet');
+  }
+  function reset() {
+    time = 0;
+    clock.reset();
+    for (const action of [lift, scuttle, sailsCue]) action.reset();
+    for (const actor of [malin, wife, fisher, vendor, crew]) actor.reset();
+    update(0);
+  }
+  reset();
+  mergeRigidParts(THREE, scene);
+  return createStoryScene({ ...metadata.scenes[1], ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
+    update, reset,
+    tapTargets: [malin, wife, fisher, vendor, crew,
+      { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
+      { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
+      { id: 'trading-ship', object: ship, onTap() { sailsCue.start(); sound('sail'); } },
+    ].map(toTapTarget),
+  });
+}

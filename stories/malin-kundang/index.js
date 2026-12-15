@@ -1,9 +1,11 @@
 import { metadata } from './metadata.js';
 import { createFarewellScene } from './farewell-scene.js';
 
+import { createReturnScene } from './return-scene.js';
+
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }] };
+    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }] };
   },
 };

@@ -7,6 +7,8 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 const people = {
   malin: ['Malin', 1.61, '#b57b54', '#b36b43', '#424a47', 'short'],
+  adult: ['Malin', 1.87, '#b57b54', '#a55b43', '#443c49', 'short'],
+  wife: ['Malin’s wife', 1.77, '#c98f68', '#836193', '#544769', 'bun'],
   mother: ['Ibu', 1.76, '#a97150', '#8f4b65', '#533c58', 'bun'],
   fisher: ['Fisher', 1.83, '#9f694b', '#52727b', '#44464f', 'short'],
   vendor: ['Fish seller', 1.70, '#b67b56', '#3d8276', '#554645', 'bun'],
@@ -26,8 +28,8 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
   root.add(rig.root);
   const { mesh, matte, box, round, facet } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
-  if (id === 'mother' || id === 'vendor') {
-    const fabric = matte(id === 'mother' ? 0x764960 : 0x3e6d65);
+  if (id === 'mother' || id === 'vendor' || id === 'wife') {
+    const fabric = matte(id === 'mother' ? 0x764960 : id === 'wife' ? 0x86619c : 0x3e6d65);
     mesh(round, fabric, 0, .16, -.041, .136, .12, .132, head);
     mesh(box, fabric, -.111, .008, -.025, .055, .251, .13, head).rotation.z = -.12;
     mesh(new THREE.CylinderGeometry(.139, .211, .4, 9), matte(top), 0, -.119, 0, 1, 1, .69, hips);
@@ -42,6 +44,10 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
   if (id === 'malin') {
     mesh(box, matte(0xc59a63), .019, -.054, .108, .03, .35, .022, chest).rotation.z = -.61;
     mesh(round, matte(0xa97a49), -.127, -.168, -.115, .12, .135, .059, chest);
+  }
+  if (id === 'adult' || id === 'wife') {
+    mesh(box, matte(0xddaf61), 0, -.045, .125, .06, .35, .027, chest).rotation.z = -.61;
+    mesh(facet, matte(0xffcf78), .062, .097, .147, .032, .043, .018, chest);
   }
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 8 });
   let time = 0, tapWave = 0;
