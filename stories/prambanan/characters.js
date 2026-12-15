@@ -89,3 +89,47 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
     },
   };
 }
+
+export function createBackgroundVillager(THREE, scene, kit, id, x, z, yaw, sound) {
+  const [name, height, skin, top, bottom, hair] = people[id];
+  const root = addGroup(THREE, scene, name, x, 0, z, yaw);
+  const { mesh, matte, round, box, facet } = kit;
+  const complexion = matte(skin), fabric = matte(top), batik = matte(bottom);
+  const detail = matte(0xd0a05f), dark = matte(0x3c2d31);
+  const head = addGroup(THREE, root, 'Villager head', 0, height - .25, 0);
+  mesh(round, complexion, 0, .047, 0, .133, .179, .122, head);
+  mesh(round, dark, 0, .143, -.026, .138, .107, .132, head);
+  if (hair === 'bun') mesh(round, dark, 0, .151, -.127, .072, .064, .074, head);
+  else mesh(round, batik, 0, .161, -.025, .143, .077, .135, head);
+  for (const side of [-1, 1]) {
+    mesh(round, dark, .051*side,.078,.112,.017,.017,.012,head);
+    mesh(box, dark, .095*side,.086,.07,.114,.17,.234,root);
+  }
+  mesh(round, complexion, 0,.055,.124,.021,.024,.021,head);
+  mesh(new THREE.CylinderGeometry(.153,.213,.63,10),batik,0,.466,0,1,1,.71,root);
+  mesh(new THREE.CylinderGeometry(.212,.181,.063,10),detail,0,.78,0,1,1,.73,root);
+  mesh(round,fabric,0,1.013,0,.218,.335,.145,root);
+  for (const j of [-1,0,1]) {
+    mesh(facet,detail,j*.094,.455+.063*(j%2),.13,.032,.072,.026,root);
+  }
+  const arm = addGroup(THREE, root, 'Villager greeting arm', .196,1.2,0);
+  mesh(round,fabric,0,-.166,0,.063,.202,.062,arm);
+  mesh(round,complexion,0,-.357,0,.052,.063,.052,arm);
+  mesh(round,fabric,-.209,1.018,0,.063,.202,.062,root);
+  mesh(round,complexion,-.21,.815,0,.051,.061,.051,root);
+  let reaction = 0, time = 0;
+  const tap = createTapReaction({ duration: 2.25,
+    apply(t) { reaction = pulse(t) ** 2; }, rest() { reaction = 0; } });
+  return {
+    id, object: root, hit: createHitBox(THREE, root, { y: .82, radius: .44 }),
+    onTap() { tap.trigger(); sound('greet'); },
+    reset() { time = 0; tap.reset(); },
+    pose(dt, { gesture = 0 } = {}) {
+      time += dt;
+      tap.update(dt);
+      const hello = Math.max(gesture, reaction);
+      head.rotation.x = .15 * hello + .025 * Math.sin(time * 2);
+      arm.rotation.x = -hello * (1.16 + .24 * Math.sin(time * 7));
+    },
+  };
+}

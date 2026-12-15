@@ -7,7 +7,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
-import { createPalacePerson } from './characters.js';
+import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
 import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
@@ -93,7 +93,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     ['farmer',-6.9,-1.35,.29],
     ['seller',-1.5,-4.13,.33],
     ['porter',-7.66,3.78,.78],
-  ].map(([id,x,z,yaw]) => createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound));
+  ].map(([id,x,z,yaw]) => createBackgroundVillager(THREE, scene, kit, id, x, z, yaw, sound));
   const stand = addGroup(THREE, scene, 'Palace gong', -3.66, 0, .06);
   const timber = matte(0x62493e);
   for (const x of [-.59, .59]) {
