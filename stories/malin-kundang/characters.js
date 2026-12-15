@@ -9,7 +9,7 @@ const people = {
   malin: ['Malin', 1.61, '#b57b54', '#b36b43', '#424a47', 'short'],
   adult: ['Malin', 1.87, '#b57b54', '#a55b43', '#443c49', 'short'],
   wife: ['Malin’s wife', 1.77, '#c98f68', '#836193', '#544769', 'bun'],
-  mother: ['Ibu', 1.76, '#a97150', '#8f4b65', '#533c58', 'bun'],
+  mother: ['Ibu', 1.67, '#a97150', '#8f4b65', '#533c58', 'bun'],
   fisher: ['Fisher', 1.83, '#9f694b', '#52727b', '#44464f', 'short'],
   vendor: ['Fish seller', 1.70, '#b67b56', '#3d8276', '#554645', 'bun'],
   sailor: ['Boat crew', 1.79, '#ab7350', '#8d6746', '#4b5358', 'short'],
@@ -17,11 +17,13 @@ const people = {
 
 export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
   const [name, height, skin, top, bottom, hair] = people[id];
+  const elder = id === 'mother';
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset: 'slim', height, headSize: id === 'malin' ? 1.36 : 1.09 },
-    face: { preset: 'round', expression: 'smile', noseShape: 'button', facialHair: id === 'fisher' ? 'mustache' : 'none' },
-    skin: { color: skin }, hair: { style: hair, color: '#302529' },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', facialHair: id === 'fisher' ? 'mustache' : 'none',
+      ...(elder ? { eyeSize: .9, eyebrowColor: '#c4beb4', noseShape: 'straight' } : {}) },
+    skin: { color: skin }, hair: { style: hair, color: elder ? '#f2f0e8' : '#302529' },
     clothing: { top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#564334' } },
   });
   const root = addGroup(THREE, scene, name, x, 0, z, yaw);
@@ -30,8 +32,17 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   if (id === 'mother' || id === 'vendor' || id === 'wife') {
     const fabric = matte(id === 'mother' ? 0x764960 : id === 'wife' ? 0x86619c : 0x3e6d65);
-    mesh(round, fabric, 0, .16, -.041, .136, .12, .132, head);
-    mesh(box, fabric, -.111, .008, -.025, .055, .251, .13, head).rotation.z = -.12;
+    if (elder) {
+      mesh(round, fabric, 0, -.018, -.092, .138, .064, .082, chest);
+      const crease = matte(0x8d5b49);
+      for (const side of [-1, 1]) {
+        mesh(round, crease, side * .096, .096, .099, .018, .0038, .004, head).rotation.y = side * -.39;
+        mesh(round, crease, side * .062, .049, .104, .0043, .019, .004, head).rotation.z = side * .43;
+      }
+    } else {
+      mesh(round, fabric, 0, .16, -.041, .136, .12, .132, head);
+      mesh(box, fabric, -.111, .008, -.025, .055, .251, .13, head).rotation.z = -.12;
+    }
     mesh(new THREE.CylinderGeometry(.139, .211, .4, 9), matte(top), 0, -.119, 0, 1, 1, .69, hips);
     mesh(box, matte(0xdbb571), 0, -.303, .091, .276, .025, .024, hips);
   }
@@ -61,7 +72,7 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
       reaction.update(dt);
       rig.reset();
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk);
-      turn('chest', .29 * farewell + .018 * Math.sin(time * 2.15));
+      turn('chest', .29 * farewell + (elder ? .085 : 0) + .018 * Math.sin(time * 2.15));
       rig.root.position.y -= .47 * kneel;
       for (const side of ['left', 'right']) {
         turn(`${side}Hip`, -.24 * kneel);

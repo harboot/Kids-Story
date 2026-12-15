@@ -16,14 +16,14 @@ import { createTradingShip, DECK } from './trading-ship.js';
 const settle = 13.6;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
-export const RETURN_POSE = { position: [-5.8, 6.4, 13.4], target: [2, 2.35, 3.35] };
+export const RETURN_POSE = { position: [-4.25, 4.65, 8.3], target: [1.55, 1.8, 1.6] };
 export const RETURN_INTRO = {
   duration: settle, absolute: true,
   keys: [
     { t: 0, look: [7.68, 3.86, 8.32], angle: -.27, distance: 17.8, height: 4.8 },
     { t: 3.9, look: [5.24, 3.69, 5.72], angle: -.52, distance: 13.8, height: 3.72 },
-    { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 7.9, height: 1.95 },
-    { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 6.4, height: 1.98 },
+    { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
+    { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
     { t: 11.47, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
   ],
 };
