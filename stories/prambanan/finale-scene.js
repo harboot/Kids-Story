@@ -34,7 +34,7 @@ export const FINALE_INTRO = {
     { t: 6.95, look:[-.61,1.06,.89], angle:.26, distance:4.32, height:1.19 },
     { t: 9.16, look:[-.64,1.15,.92], angle:.24, distance:4.34, height:1.11 },
     { t: 10.25, look:[.71,1.57,-.64], angle:.08, distance:7.48, height:1.51 },
-    { t: 11.93, look:[4.34,5.25,-5.53], angle:.025, distance:31, height:13 },
+    { t: 11.93, look:[4.34,5.25,-5.53], angle:.025, distance:27, height:13 },
   ],
 };
 export function finaleGround(x,z) {
