@@ -32,7 +32,7 @@ export const DENIAL_INTRO = {
     { t: 5.23, look: [.38, 1.33, -.22], angle: -.54, distance: 4.15, height: .88 },
     { t: 7.58, look: [.59, 1.18, .68], angle: -.61, distance: 6.8, height: 1.84 },
     { t: 10.7, look: [1.61, 1.45, 2.64], angle: -.86, distance: 9.34, height: 2.67 },
-    { t: 12.32, look: [-.36, 1.22, -.27], angle: -.54, distance: 5.25, height: 1.22 },
+    { t: 11.56, look: [-.36, 1.22, -.27], angle: -.54, distance: 5.25, height: 1.22 },
   ],
 };
 export const denialGround = returnGround;
