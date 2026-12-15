@@ -13,7 +13,7 @@ import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PO
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|tide-pool)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|tide-pool)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {

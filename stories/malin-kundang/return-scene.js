@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createReturnGags } from './return-gags.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
 import { coastGround, createCoast } from './coast.js';
@@ -37,6 +38,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   const { mesh, box, round, matte } = kit;
   const waves = createCoast(THREE, scene, kit, { jettyPlanks: 16 });
   const sound = createCueSound(audio, SOUNDS);
+  const gags = createReturnGags(THREE, scene, kit, sound);
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'adult', 0, 0, 0, sound);
   const wife = createVillager(THREE, scene, kit, 'wife', 0, 0, 0, sound);
@@ -103,6 +105,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     crab.position.set(.1 + .72 * sneak, .25 - .2 * sneak, .11 + .34 * sneak);
     crab.rotation.y = 1.57;
     waves(reducedMotion() ? 1.12 : time);
+    gags.update(dt);
     posePassenger(malin, dt, t, 0, 0);
     posePassenger(wife, dt, t, 1.08, .32);
     wife.object.position.x += .79 * (1 - smooth(span(t, [5.53, 6.43]))) + .72 * smooth(span(t, [9.7, 10.8]));
@@ -118,6 +121,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   function reset() {
     time = 0;
     clock.reset();
+    gags.reset();
     for (const action of [lift, scuttle, sailsCue]) action.reset();
     for (const actor of [malin, wife, fisher, vendor, crew]) actor.reset();
     update(0);
@@ -126,7 +130,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[1], ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
     update, reset,
-    tapTargets: [malin, wife, fisher, vendor, crew,
+    tapTargets: [malin, wife, fisher, vendor, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
       { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
       { id: 'trading-ship', object: ship, onTap() { sailsCue.start(); sound('sail'); } },
