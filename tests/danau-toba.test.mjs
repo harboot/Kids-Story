@@ -29,7 +29,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar)$/, retap: true });
+checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail)$/, retap: true });
 checkMergeSafety(story);
 
 test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
@@ -215,5 +215,24 @@ test('the lunch yard props animate and reset', () => {
   assert.equal(kernel.visible, true);
   scene.reset();
   for (const object of [mouse, drop, kernel]) assert.equal(object.visible, false);
+  loader.unload();
+});
+
+test('the field props perform their reactions and reset', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 2);
+  const hats = scene.scene.getObjectByName('Bouncing straw hat');
+  const duck = scene.scene.getObjectByName('Mother duck');
+  const umbrella = scene.scene.getObjectByName('Snail flower umbrella');
+  for (const id of ['paddy-scarecrow', 'paddy-ducks', 'umbrella-snail']) {
+    scene.tapTargets.find(target => target.id === id).onTap();
+  }
+  for (let i = 0; i < 60; i++) scene.update(1 / 60);
+  assert.ok(hats.position.y > .65);
+  assert.ok(duck.position.x > .5);
+  assert.ok(umbrella.rotation.y > 1);
+  scene.reset();
+  assert.equal(hats.position.y, .49);
+  assert.equal(duck.position.x, 0);
+  assert.equal(umbrella.rotation.y, 0);
   loader.unload();
 });

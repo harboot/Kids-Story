@@ -24,6 +24,9 @@ export const SOUNDS = Object.freeze({
   mouse: bell([78, 84, 86, 78], .024, { step: .136, duration: .20 }),
   dipper: [noise(85, 62, .36, .030, .54), ...bell([77, 72], .026, { step: .24 })],
   mortar: [noise(58, 44, .17, .044, .36), noise(61, 45, .17, .044, .90), ...bell([74, 81], .022, { step: .21 })],
+  scarecrow: bell([58, 66, 73, 69], .027, { step: .21, duration: .25 }),
+  ducks: [tone(71, 57, .20, .032), tone(74, 61, .17, .025, .30), tone(76, 62, .15, .020, .54)],
+  snail: bell([67, 71, 76, 74], .024, { step: .26, duration: .37 }),
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

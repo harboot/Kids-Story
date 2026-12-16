@@ -50,6 +50,12 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 - Capung naik dari tangkai rumput ke ikat kepala hijau Samosir. Ia ikut terbawa
   saat Samosir bergerak, lalu terbang kembali.
 - Toba dan Samosir bisa merespons ketukan dengan lambaian.
+- Ketuk orang-orangan sawah agar berjoget sampai topi jeraminya melompat.
+- Ketuk induk bebek agar anak-anaknya ikut berbaris dengan langkah bergoyang.
+- Ketuk siput agar merayap sambil memutar payung bunganya.
+- Barisan padi bergoyang di petak berair yang dibatasi pematang. Pohon tempat
+  Samosir berhenti memiliki akar, cabang, dan tajuk berlapis. Bunga liar,
+  kilau sungai yang bergerak, dan awan rendah mengisi pemandangan lembah.
 
 ## Scene 4 — A Lake and an Island
 
