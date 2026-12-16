@@ -1,6 +1,6 @@
 # Danau Toba
 
-Adaptasi cerita rakyat dalam empat scene. Lembah, rumah Bolon, sawah, sungai,
+Adaptasi cerita rakyat dalam empat scene 3D dan satu halaman bacaan penutup. Lembah, rumah Bolon, sawah, sungai,
 dan bukit menjadi patokan visual yang dapat digunakan kembali sampai penutup.
 
 - Scene 1 — The Golden Fish and the Promise. Lokasi: sungai di lembah sebelum
@@ -23,3 +23,5 @@ dan bukit menjadi patokan visual yang dapat digunakan kembali sampai penutup.
   riak dan klik dedaunan basah untuk menjatuhkan tetes hujan. Teks: “His
   mother sent Samosir to the highest hill. Rain filled the valley and made
   Lake Toba. The hill became Samosir Island.”
+- Scene 5 — The Complete Story. Halaman teks yang bisa digulir, berisi cerita
+  rakyat lengkap dan lima fakta tentang Danau Toba.
