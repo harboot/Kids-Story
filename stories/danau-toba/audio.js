@@ -21,6 +21,9 @@ export const SOUNDS = Object.freeze({
   flutter: bell([78, 83, 86], .024, { step: .15, duration: .28 }),
   pebbles: bell([59, 69, 64, 74], .028, { step: .16, duration: .17 }),
   kingfisher: bell([76, 83, 81], .030, { step: .13, duration: .17 }),
+  mouse: bell([78, 84, 86, 78], .024, { step: .136, duration: .20 }),
+  dipper: [noise(85, 62, .36, .030, .54), ...bell([77, 72], .026, { step: .24 })],
+  mortar: [noise(58, 44, .17, .044, .36), noise(61, 45, .17, .044, .90), ...bell([74, 81], .022, { step: .21 })],
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

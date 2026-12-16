@@ -9,6 +9,7 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel, createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
+import { createYardGags } from './yard-gags.js';
 import { createValley, valley, valleyGround } from './valley.js';
 
 const [homeX, homeZ] = valley.houses[0];
@@ -47,12 +48,25 @@ function buildPorch(THREE, scene, kit) {
   const porch = addGroup(THREE, scene, 'Bolon front landing', homeX + .76, 0, homeZ + 3.63);
   for (let i = 0; i < 12; i++) mesh(box, i % 4 ? timber : ends, (i - 5.5) * .195, .070, 0, .19, .14, .83, porch);
   const table = addGroup(THREE, scene, 'Low preparation table', tableX, 0, tableZ);
-  mesh(box, timber, 0, .64, 0, 1.05, .10, .62, table);
+  for (let i = -2; i <= 2; i++) {
+    mesh(box, matte(i % 2 ? 0xa77553 : 0x946448), 0, .64, i * .124, 1.05, .10, .121, table);
+  }
+  for (const x of [-.43, .43]) mesh(box, timber, x, .29, 0, .051, .069, .55, table);
+  mesh(box, ends, 0, .54, .268, .92, .10, .053, table);
   for (const x of [-.43, .43]) for (const z of [-.22, .22]) mesh(box, ends, x, .32, z, .077, .64, .076, table);
   const mat = addGroup(THREE, scene, 'Woven yard mat', childX + .21, 0, childZ + .18, .13);
   mesh(box, matte(0xcaa268), 0, .022, 0, 1.24, .044, 1.09, mat);
   for (let i = -4; i <= 4; i++) {
     mesh(box, matte(i % 2 ? 0xad5743 : 0xe5c98f), i * .123, .047, 0, .045, .008, 1.06, mat);
+  }
+  for (const z of [-.47, .47]) {
+    mesh(box, matte(0x775848), 0, .051, z, 1.22, .012, .071, mat);
+    for (let i = -6; i <= 6; i++) {
+      mesh(box, matte(0xf0d4a0), i * .093, .061, z, .045, .01, .045, mat).rotation.y = Math.PI / 4;
+    }
+  }
+  for (const side of [-1, 1]) for (let i = -8; i <= 8; i++) {
+    mesh(box, matte(0xd4b17a), i * .071, .018, side * .565, .024, .027, .11, mat);
   }
   const basket = addGroup(THREE, scene, 'Rice basket', tableX - .54, 0, tableZ - .33);
   mesh(new THREE.CylinderGeometry(.27, .22, .33, 12), matte(0xaf7c49), 0, .165, 0, 1, 1, 1, basket);
@@ -60,10 +74,21 @@ function buildPorch(THREE, scene, kit) {
     mesh(new THREE.TorusGeometry(.251 + .03 * y, .018, 4, 12), matte(0xd2a867), 0, y, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
   }
   mesh(round, matte(0xe7cf9e), 0, .321, 0, .249, .042, .249, basket);
+  for (let i = 0; i < 16; i++) {
+    const angle = i * Math.PI / 8;
+    const strand = mesh(box, matte(i % 2 ? 0xc2945c : 0x9f7149), Math.cos(angle) * .247, .17,
+      Math.sin(angle) * .247, .030, .28, .013, basket);
+    strand.rotation.y = Math.PI / 2 - angle;
+    strand.rotateZ(i % 2 ? .19 : -.19);
+  }
   const jar = addGroup(THREE, scene, 'Clay water jar', homeX - 1.57, 0, homeZ + 3.13);
   mesh(round, matte(0x9d684b), 0, .30, 0, .30, .32, .30, jar);
   mesh(new THREE.CylinderGeometry(.145, .157, .19, 10), ends, 0, .55, 0, 1, 1, 1, jar);
-  mesh(box, matte(0x5d493c), 0, .648, 0, .21, .012, .21, jar);
+  mesh(new THREE.CylinderGeometry(.131, .122, .014, 12), matte(0x649b97), 0, .647, 0, 1, 1, 1, jar);
+  for (const [y, radius] of [[.34, .292], [.47, .240], [.651, .146]]) {
+    mesh(new THREE.TorusGeometry(radius, .016, 5, 14), matte(0xbc8c63), 0, y, 0, 1, 1, 1, jar).rotation.x = Math.PI / 2;
+  }
+  return { basket, jar, homeX, yardZ };
 }
 
 export function createLunchScene({ THREE, scene, audio, reducedMotion = () => false }) {
@@ -71,7 +96,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const { mesh, matte, round } = kit;
   const sound = createStorySound(audio);
   createValley(THREE, scene, kit);
-  buildPorch(THREE, scene, kit);
+  const yard = createYardGags(THREE, scene, kit, buildPorch(THREE, scene, kit), sound);
   const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: tableX - .16, z: tableZ - .69, yaw: .27 });
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: childX, z: childZ, yaw: -.83 });
   const parcel = createRiceParcel(THREE, scene, kit);
@@ -88,6 +113,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const slide = createPathMover([[henX, 0, henZ], [henX + .58, 0, henZ + .08], [henX + 1.22, 0, henZ + .24]]);
   const leaf = mesh(round, matte(0x93a74e), henX + 1.08, .021, henZ + .20, .47, .032, .20);
   leaf.name = 'Slippery banana leaf';
+  mesh(kit.box, matte(0xc0be75), 0, .77, 0, .83, .22, .09, leaf);
   const grain = mesh(round, matte(0xffe7b1), henX + .36, .077, henZ + .08, .075, .056, .052);
   grain.name = 'Rolling rice grain';
   const henHit = createHitBox(THREE, hen.object, { radius: .43, y: .28 });
@@ -108,6 +134,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   });
 
   function update(dt) {
+    yard.update(dt);
     const time = opening.update(dt);
     const replayTime = sniff.update(dt), quickTime = quickSniff.update(dt);
     if (!reducedMotion()) {
@@ -162,6 +189,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function reset() {
+    yard.reset();
     for (const clock of [opening, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) clock.reset();
     update(0);
   }
@@ -172,6 +200,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
     tapTargets: [
       { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },
       { id: 'yard-hen', object: hen.object, hit: henHit, onTap() { if (!cluck.active) { cluck.start(); sound('cluck'); } } },
+      ...yard.targets,
       { ...mother, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
     ].map(toTapTarget),

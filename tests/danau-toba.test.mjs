@@ -29,7 +29,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher)$/, retap: true });
+checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar)$/, retap: true });
 checkMergeSafety(story);
 
 test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
@@ -198,5 +198,22 @@ test('the riverbank butterflies, crab, and kingfisher react and return to rest',
   assert.equal(catchLeaf.visible, false);
   scene.reset();
   assert.equal(catchLeaf.visible, false);
+  loader.unload();
+});
+
+test('the lunch yard props animate and reset', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 1);
+  const tap = id => scene.tapTargets.find(target => target.id === id).onTap();
+  const mouse = scene.scene.getObjectByName('Rice basket mouse');
+  const drop = scene.scene.getObjectByName('Dipper droplet');
+  const kernel = scene.scene.getObjectByName('Popping grain');
+  assert.equal(mouse.visible, false);
+  for (const id of ['rice-basket', 'water-jar', 'rice-mortar']) tap(id);
+  for (let i = 0; i < 51; i++) scene.update(1 / 60);
+  assert.equal(mouse.visible, true);
+  assert.equal(drop.visible, true);
+  assert.equal(kernel.visible, true);
+  scene.reset();
+  for (const object of [mouse, drop, kernel]) assert.equal(object.visible, false);
   loader.unload();
 });
