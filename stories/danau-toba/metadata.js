@@ -10,6 +10,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'broken-promise',
   title: 'The Broken Promise',
   text: 'Samosir ate almost all his father’s lunch beside the rice field. Toba lost his temper and shouted, “You child of a fish!” Samosir ran home to tell his mother.',
+}), Object.freeze({
+  id: 'lake',
+  title: 'A Lake and an Island',
+  text: 'Mother told Samosir to run to the highest hill. Heavy rain filled the valley and made Lake Toba. The hill where Samosir sheltered became Samosir Island.',
 })]);
 
 export const metadata = Object.freeze({

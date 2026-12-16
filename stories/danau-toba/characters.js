@@ -61,3 +61,12 @@ export function createValleyCharacter(THREE, scene, kit, { id, x, z, yaw, animat
     },
   };
 }
+
+export function addFieldHat(THREE, head, { mesh, round, matte }) {
+  const hat = addGroup(THREE, head, 'Samosir’s woven field hat', 0, .19, 0);
+  const straw = matte(0xbd9b62);
+  mesh(new THREE.CylinderGeometry(.145, .207, .045, 11), straw, 0, .002, 0, 1, 1, 1, hat);
+  mesh(round, straw, 0, .037, -.011, .123, .08, .111, hat);
+  mesh(new THREE.CylinderGeometry(.112, .134, .025, 11), matte(0x8b5945), 0, .045, -.011, 1, 1, 1, hat);
+  return hat;
+}
