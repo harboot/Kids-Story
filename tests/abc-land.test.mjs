@@ -11,7 +11,7 @@ import { LETTER_LAYOUT, LETTER_NAMES } from '../stories/abc-land/letter-objects.
 import { REVEAL } from '../stories/abc-land/letter-reveal.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { scenery: /./ });
+checkScaleAndTempo(story, { main: 'astronaut', mainLabel: 'the little astronaut', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
