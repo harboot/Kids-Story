@@ -7,7 +7,7 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { metadata } from './metadata.js';
 import { createRiverGarden } from './river-garden.js';
-import { createValley, riverCenter, riverLevel, valley, valleyGround } from './valley.js';
+import { createValley, riverCenter, fishingRiverLevel as riverLevel, valley, valleyGround } from './valley.js';
 
 const settle = 13.4;
 export const POSE = { position: [4.3, 3.05, 5.9], target: [.21, .92, .42] };
@@ -34,7 +34,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, facet, box, matte } = kit;
   const sound = createStorySound(audio);
-  const { sun } = createValley(THREE, scene, kit);
+  const { sun } = createValley(THREE, scene, kit, { fishingLandscape: true });
   sun.color.setHex(0xffd6a3);
   sun.intensity = 2.12;
   const garden = createRiverGarden(THREE, scene, kit, sound, reducedMotion);
@@ -57,16 +57,52 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     mesh(facet, fin, -.09, -.05, side * .159, .15, .069, .049, fish).rotation.z = -.34;
   }
   const rod = addGroup(THREE, scene, 'Bamboo fishing rod');
-  const rodMesh = mesh(box, matte(0xb4a460), 0, .92, 0, .034, 1.84, .034, rod);
-  rodMesh.rotation.z = -.27;
-  const linePoints = new Float32Array(6);
+  const bamboo = [0xb6a16b, 0xc6ae76].map(matte);
+  const sections = Array.from({ length: 4 }, (_, i) => {
+    const shaft = mesh(new THREE.CylinderGeometry(.023 - i * .0035, .027 - i * .0035, 1, 8),
+      bamboo[i % 2], 0, 0, 0, 1, 1, 1, rod);
+    shaft.name = 'Bamboo rod section';
+    return shaft;
+  });
+  const linePoints = new Float32Array(9 * 3);
   const lineGeometry = new THREE.BufferGeometry();
-  lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePoints, 3));
-  const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: 0x6c6555 }));
+  lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePoints, 3).setUsage(THREE.DynamicDrawUsage));
+  const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: 0x534f40 }));
+  line.name = 'Fishing line';
   line.frustumCulled = false;
   scene.add(line);
-  const handPoint = new THREE.Vector3(), lineEnd = new THREE.Vector3();
-  const tip = new THREE.Vector3(Math.sin(.27) * .92, .92 + Math.cos(.27) * .92, 0);
+  const up = new THREE.Vector3(0, 1, 0);
+  const handPoint = new THREE.Vector3(), rodDirection = new THREE.Vector3();
+  const from = new THREE.Vector3(), to = new THREE.Vector3(), delta = new THREE.Vector3();
+  const lineEnd = new THREE.Vector3(), hook = new THREE.Vector3(), linePoint = new THREE.Vector3();
+
+  function poseRod(cast, lift, tension) {
+    toba.object.updateMatrixWorld(true);
+    toba.hand.getWorldPosition(handPoint);
+    rod.position.copy(handPoint);
+    rodDirection.set(floatX - handPoint.x, .80 - 1.04 * cast + .96 * lift, floatZ - handPoint.z).normalize();
+    from.set(0, 0, 0);
+    sections.forEach((shaft, i) => {
+      const step = (i + 1) / sections.length;
+      to.copy(rodDirection).multiplyScalar(1.77 * step);
+      to.y -= (.10 + .31 * tension) * step * step;
+      delta.subVectors(to, from);
+      shaft.scale.y = delta.length();
+      shaft.quaternion.setFromUnitVectors(up, delta.normalize());
+      shaft.position.copy(from).lerp(to, .5);
+      from.copy(to);
+    });
+    lineEnd.copy(handPoint).add(to);
+    hook.copy(float.position);
+    hook.y += .085;
+    for (let i = 0; i < linePoints.length / 3; i++) {
+      const step = i / (linePoints.length / 3 - 1);
+      linePoint.copy(lineEnd).lerp(hook, step);
+      linePoint.y -= .14 * (1 - tension) * Math.sin(step * Math.PI);
+      linePoints.set([linePoint.x, linePoint.y, linePoint.z], i * 3);
+    }
+    lineGeometry.attributes.position.needsUpdate = true;
+  }
 
   const ripple = mesh(new THREE.TorusGeometry(1, .026, 5, 25), matte(0xa9d8c6), floatX, riverLevel + .016, floatZ, .13, .13, .13);
   ripple.name = 'Fishing ripple';
@@ -128,30 +164,33 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     woman.object.visible = !playing || time >= 6.75;
     woman.object.scale.setScalar(playing && woman.object.visible ? .53 + .47 * reveal : 1);
     const fishTravel = playing ? smooth(catchProgress) : 0;
-    fish.position.set(floatX + (.24 - floatX) * fishTravel, riverLevel + (playing ? 1.16 * Math.sin(Math.PI * catchProgress) + .62 * fishTravel : .92 * Math.sin(Math.PI * fishHop)), floatZ + (-.48 - floatZ) * fishTravel);
+    fish.position.set(floatX + (.24 - floatX) * fishTravel, riverLevel + (playing ? 1.18 * Math.sin(Math.PI * catchProgress) + (0.68 - riverLevel) * fishTravel : .92 * Math.sin(Math.PI * fishHop)), floatZ + (-.48 - floatZ) * fishTravel);
     fish.rotation.set(0, playing ? 2.21 : 2.21 + .36 * Math.sin(fishHop * Math.PI), .43 * Math.sin((playing ? catchProgress : fishHop) * Math.PI * 2));
-    const fishing = playing ? hold(time, [clock.settled ? 3 : -.7, 5.8], .8) : .29 * pulse(bobTime, 2.2);
+    const cast = !clock.settled ? hold(time, [1.16, 1.61], .58) : 0;
+    const tension = playing ? hold(time, [3.64, 5.69], .60) : 0;
+    const lift = playing ? hold(time, [3.82, 5.38], .68) : 0;
+    const fishing = playing ? hold(time, [clock.settled ? 3 : -.7, 5.84], .78) - .29 * cast : .29 * pulse(bobTime, 2.2);
     const promise = playing ? hold(time, [8.27, 10.17], .72) : 0;
-    toba.pose(openingTime, { fishing, lift: playing ? hold(time, [3.9, 5.16], .65) : 0,
-      promise, surprise: .57 * pulse(bobTime, 2.2), wave: pulse(greet.update(dt), 2.2) });
+    toba.pose(openingTime, { fishing, lift, promise, surprise: .57 * pulse(bobTime, 2.2),
+      wave: pulse(greet.update(dt), 2.2) });
     woman.pose(openingTime, { promise, wave: pulse(reply.update(dt), 2.2) });
-    toba.object.updateMatrixWorld(true);
-    toba.hand.getWorldPosition(handPoint);
-    rod.position.copy(handPoint);
-    rod.rotation.set(.06, .10, -.56 - .66 * fishing);
-    rod.visible = line.visible = playing && time < 6.56;
-    if (rod.visible) {
-      rod.updateMatrixWorld(true);
-      const end = rod.localToWorld(lineEnd.copy(tip));
-      linePoints.set([end.x, end.y, end.z, floatX, float.position.y + .09, floatZ]);
-      lineGeometry.attributes.position.needsUpdate = true;
-    }
 
     const splash = playing ? time - 3.89 : bobTime;
     const ripplePhase = splash >= 0 && splash < 1.22 ? splash / 1.22 : 0;
     ripple.visible = ripplePhase > 0;
     ripple.scale.setScalar(.14 + ripplePhase * .62);
-    float.position.y = riverLevel + .038 + .024 * Math.sin(openingTime * 3) - .075 * Math.sin(ripplePhase * Math.PI);
+    const floatHeight = riverLevel + .038 + .024 * Math.sin(openingTime * 3) - .075 * Math.sin(ripplePhase * Math.PI);
+    const recovery = playing ? 1 - smooth(span(time, [6.41, 6.99])) : 0;
+    const pulling = fishTravel * recovery;
+    const castProgress = clock.settled ? 1 : smooth(span(time, [1.31, 2.22]));
+    const uncast = 1 - castProgress;
+    const catchHeight = smooth(span(time, [3.86, 4.12])) * recovery;
+    float.position.set(floatX - .98 * uncast + (.24 - floatX) * pulling,
+      floatHeight + (1.04 - floatHeight) * uncast + .52 * Math.sin(castProgress * Math.PI)
+        + (fish.position.y + .095 - floatHeight) * catchHeight,
+      floatZ - .21 * uncast + (-.48 - floatZ) * pulling);
+    rod.visible = line.visible = playing && time < 6.54;
+    if (rod.visible) poseRod(cast, lift, tension);
     droplets.forEach((drop, i) => {
       const step = activeProgress(splash, [0, .73]);
       drop.visible = step > 0 && step < 1;
@@ -169,7 +208,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     const jump = activeProgress(frogTime, [0, .88]);
     const back = activeProgress(frogTime, [1.37, 2.2]);
     const onLeaf = smooth(jump) - smooth(back);
-    const frogHeight = .18 - .16 * onLeaf + .42 * (Math.sin(jump * Math.PI) + Math.sin(back * Math.PI));
+    const frogHeight = .18 + (riverLevel + .05 - .18) * onLeaf + .53 * (Math.sin(jump * Math.PI) + Math.sin(back * Math.PI));
     frog.position.set(1.03 + .92 * onLeaf, frogHeight, 2.21);
     leaf.rotation.z = .35 * hold(frogTime, [.54, 1.34], .4);
   }

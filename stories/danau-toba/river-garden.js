@@ -1,12 +1,16 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { riverCenter, riverLevel } from './valley.js';
+import { grassBlade } from './river-terrain.js';
+import { riverCenter, fishingRiverLevel as riverLevel } from './valley.js';
 
 export function createRiverGarden(THREE, scene, kit, sound, reducedMotion) {
   const { mesh, round, facet, box, matte } = kit;
   const garden = addGroup(THREE, scene, 'Wild riverbanks');
   const greens = [0x58894e, 0x6c9b55, 0x81ab62].map(matte);
+  const bladeGeometry = grassBlade(THREE);
+  const bladeMaterials = [0x5e8c52, 0x769d59, 0x89aa61].map(color =>
+    new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
   const petals = [0xf2d888, 0xd6919d, 0xaf9fd2, 0xf3edca].map(matte);
   const pollen = matte(0xd79b4b);
   const flowers = addGroup(THREE, garden, 'Butterfly flowers', -1.56, 0, 1.28);
@@ -30,7 +34,8 @@ export function createRiverGarden(THREE, scene, kit, sound, reducedMotion) {
       bloom(garden, x + side * .26, z + .19, .30 + i % 3 * .075, i + 1);
     }
     for (let blade = -1; blade <= 1; blade++) {
-      mesh(facet, greens[i % 3], x + blade * .11, .23, z, .078, .31, .059, garden).rotation.z = blade * .34;
+      mesh(bladeGeometry, bladeMaterials[(i + blade + 3) % 3], x + blade * .039, .009, z,
+        .085, .31 + (i + blade + 3) % 3 * .074, .17, garden).rotation.y = blade * 2.05 + i;
     }
   }
   // Pale strokes and lily pads follow the river, leaving the fishing area open.
@@ -145,7 +150,7 @@ export function createRiverGarden(THREE, scene, kit, sound, reducedMotion) {
         * Math.sin(Math.max(0, juggleTime) * 7.3 + i * Math.PI);
     });
     const plunge = hold(diveTime, [0, .65], .65);
-    bird.position.set(-.14 - .84 * plunge, .78 - .76 * plunge, .27 * plunge);
+    bird.position.set(-.14 - .84 * plunge, .78 + (riverLevel - .79) * plunge, .27 * plunge);
     bird.rotation.x = .60 * plunge - .30 * hold(diveTime, [1.31, 1.74], .33);
     reed.visible = diveTime > .84;
     reed.rotation.y = .55 * hold(diveTime, [1.34, 1.77], .35) * Math.sin(diveTime * 13);

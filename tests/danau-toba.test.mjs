@@ -271,3 +271,31 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   assert.equal(songbird.visible, false);
   loader.unload();
 });
+
+test('Toba casts into the lowered river and the line stays attached as he lands the fish', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 0);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const line = scene.scene.getObjectByName('Fishing line');
+  const float = scene.scene.getObjectByName('Fishing float');
+  const river = scene.scene.getObjectByName('Lower river surface');
+  const points = line.geometry.attributes.position;
+  const last = points.count - 1;
+  const checkLine = () => {
+    assert.ok(Math.abs(points.getX(last) - float.position.x) < .001);
+    assert.ok(Math.abs(points.getY(last) - float.position.y - .085) < .001);
+    assert.ok(Math.abs(points.getZ(last) - float.position.z) < .001);
+  };
+  const nearX = float.position.x;
+  advance(2.5);
+  assert.ok(river.geometry.attributes.position.getY(0) < -.5);
+  assert.ok(float.position.x > nearX + .8);
+  assert.ok(float.position.y < -.5);
+  checkLine();
+  advance(2);
+  assert.ok(float.position.y > .4);
+  checkLine();
+  advance(2.5);
+  assert.equal(line.visible, false);
+  assert.ok(float.position.y < -.5);
+  loader.unload();
+});
