@@ -10,6 +10,10 @@ yang tertulis di kartu cerita.
 - Pelampung bergantian memutar ulang transformasi dengan kamera dan memicu
   lompatan ikan dengan riak serta percikan.
 - Katak melompat dari batu ke daun terapung, membuat daun miring, lalu kembali.
+- Rumpun bunga mengundang tiga kupu-kupu yang berputar dan naik saat diketuk.
+- Kepiting bermain lempar tangkap dengan tiga kerikil.
+- Burung raja-udang menukik dan muncul sambil membawa daun yang dikiranya ikan.
+- Cahaya pagi, bunga liar, teratai, kilau air yang bergerak, dan awan lembah memperkaya tepi sungai.
 - Toba dan perempuan melambaikan tangan saat diketuk.
 - Tata letak rumah panggung, sawah, dan bukit disimpan di `valley.js` untuk
   scene berikutnya. Toba mengenakan baju hijau, ikat kepala oker, dan kain pinggang. Ibu memakai baju ungu bertepi emas serta rambut panjang.
