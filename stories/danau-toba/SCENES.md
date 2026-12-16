@@ -12,7 +12,7 @@ yang tertulis di kartu cerita.
 - Katak melompat dari batu ke daun terapung, membuat daun miring, lalu kembali.
 - Toba dan perempuan melambaikan tangan saat diketuk.
 - Tata letak rumah panggung, sawah, dan bukit disimpan di `valley.js` untuk
-  scene berikutnya. Busana tokoh memakai kain selempang bermotif geometris.
+  scene berikutnya. Toba mengenakan baju hijau, ikat kepala oker, dan kain pinggang. Ibu memakai baju ungu bertepi emas serta rambut panjang.
 
 Bentuk rumah mengacu pada deskripsi rumah Batak Toba dalam
 [Arsitektur Tradisional Daerah Sumatera Utara](https://repositori.kemendikdasmen.go.id/7603/1/ARSITEKTUR%20TRADISIONAL%20DAERAH%20SUMATERA%20UTARA.pdf#page=46).
@@ -37,7 +37,7 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 
 - Ketuk bungkusan di batu untuk memutar ulang ketiga suapan dengan kamera.
   Pada ketukan berikutnya daun menutup sebentar lalu membuka lagi.
-- Capung naik dari tangkai rumput ke topi anyaman Samosir. Ia ikut terbawa
+- Capung naik dari tangkai rumput ke ikat kepala hijau Samosir. Ia ikut terbawa
   saat Samosir bergerak, lalu terbang kembali.
 - Toba dan Samosir bisa merespons ketukan dengan lambaian.
 

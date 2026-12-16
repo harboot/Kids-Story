@@ -6,7 +6,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { addFieldHat, createValleyCharacter } from './characters.js';
+import { createValleyCharacter } from './characters.js';
 import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { createValley, valley, valleyGround } from './valley.js';
@@ -104,10 +104,9 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   createFieldProps(THREE, scene, kit);
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start[0], z: start[2], yaw: 1.02, animateFace: true });
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: 1.12, animateFace: true });
-  const hat = addFieldHat(THREE, samosir.head, kit);
   const parcel = createRiceParcel(THREE, scene, kit);
   const dragonfly = createDragonfly(THREE, scene, kit);
-  const hatPoint = new THREE.Vector3(), carryPoint = new THREE.Vector3();
+  const headbandPoint = new THREE.Vector3(), carryPoint = new THREE.Vector3();
   const stonePoint = new THREE.Vector3(stoneX, .39, stoneZ);
   const warmup = createStoryClock({ settle, reducedMotion });
   const replay = createActionClock(BITE_REPLAY.duration);
@@ -191,11 +190,11 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
     parcel.fold(1 - open);
     parcel.portion(settled && !replaying ? 0 : 1 - bitesTaken / bites.length);
 
-    hat.getWorldPosition(hatPoint);
-    hatPoint.y += .12;
+    samosir.headwear.getWorldPosition(headbandPoint);
+    headbandPoint.y += .075;
     const approachHat = hold(flightTime, [0, 1.55], .74);
     const flutter = Math.sin(Math.PI * approachHat);
-    dragonfly.object.position.copy(dragonfly.perch).lerp(hatPoint, approachHat);
+    dragonfly.object.position.copy(dragonfly.perch).lerp(headbandPoint, approachHat);
     dragonfly.object.position.y += flutter * .69;
     dragonfly.object.position.x += flutter * .32 * Math.sin(flightTime * 8);
     dragonfly.pose(time, flutter);
