@@ -6,7 +6,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { addFieldHat, createValleyCharacter } from './characters.js';
+import { createValleyCharacter } from './characters.js';
 import { createLakeWeather } from './lake-weather.js';
 import { metadata } from './metadata.js';
 import { createValley, hillHeight, riverCenter, valley, valleyGround } from './valley.js';
@@ -139,7 +139,6 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
     id: 'woman', x: houseX + .24, z: houseFrontZ, yaw: .62, animateFace: true,
   });
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: -2.96, z: .88, yaw: -2.68, animateFace: true });
-  addFieldHat(THREE, samosir.head, kit);
   const clock = createStoryClock({ settle, reducedMotion });
   const ripple = createActionClock(2.08), bird = createActionClock(2.28), island = createActionClock(ISLAND_VIEW.duration);
   const wave = createActionClock(2.18), gait = createWalkCycle({ rate: 8.4 }), motherGait = createWalkCycle({ rate: 8.2 });
