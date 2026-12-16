@@ -1,10 +1,11 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { walkPose, wavePose } from '../../core/story-travel.js';
 
-export function createValleyCharacter(THREE, scene, kit, { id, x, z, yaw }) {
+export function createValleyCharacter(THREE, scene, kit, { id, x, z, yaw, animateFace = false }) {
   const toba = id === 'toba';
   const samosir = id === 'samosir';
   const name = toba ? 'Toba' : samosir ? 'Samosir' : 'The woman from the golden fish';
@@ -30,10 +31,12 @@ export function createValleyCharacter(THREE, scene, kit, { id, x, z, yaw }) {
     mesh(box, matte(i % 2 ? 0xba6854 : 0xe1b992), clothX + i * .013, -.025 + i * .043, .141, .115, .013, .009, chest).rotation.z = -.30;
   }
   const turn = createRigRotator(rig);
+  const face = animateFace ? createNpcFace(rig) : null;
   return {
-    id, object, hand: rig.joints.get('rightHand') ?? rig.joints.get('rightWrist'),
+    id, object, head: rig.joints.get('head'), hand: rig.joints.get('rightHand') ?? rig.joints.get('rightWrist'),
     hit: createHitBox(THREE, object, { radius: .49, y: .87 }),
-    pose(time, { fishing = 0, lift = 0, promise = 0, wave = 0, surprise = 0, crouch = 0, sniff = 0, pack = 0, carry = 0, walk = 0, stride = 0 } = {}) {
+    resetFace() { face?.reset(); },
+    pose(time, { fishing = 0, lift = 0, promise = 0, wave = 0, surprise = 0, crouch = 0, sniff = 0, pack = 0, carry = 0, walk = 0, stride = 0, eat = 0, point = 0, sad = 0, expression, talking = false, dt = 0 } = {}) {
       rig.reset();
       turn('chest', .018 * Math.sin(time * 2) + .16 * fishing - .21 * surprise);
       turn('head', .29 * fishing - .25 * surprise + .18 * promise);
@@ -49,7 +52,12 @@ export function createValleyCharacter(THREE, scene, kit, { id, x, z, yaw }) {
         turn(`${side}Shoulder`, -.76 * pack - .48 * carry);
         turn(`${side}Elbow`, -.46 * pack - .93 * carry);
       }
+      turn('rightShoulder', -.92 * eat - 1.17 * point, 0, -.17 * eat);
+      turn('rightElbow', -1.33 * eat - .14 * point);
+      turn('head', .16 * eat + .29 * sad);
+      turn('chest', .17 * point + .10 * sad);
       wavePose(turn, wave, time * 5.3, { side: 'left' });
+      face?.update(dt, { expression, talking });
     },
   };
 }

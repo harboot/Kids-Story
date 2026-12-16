@@ -5,6 +5,7 @@ export const valley = Object.freeze({
   houses: [[-6, -7, 1], [-13, -10, .91], [1, -11, .88], [-9, -17, .93]],
   hill: [14, -13],
   bank: [-.3, .7],
+  restTree: [-1.65, 2.64],
 });
 export const riverCenter = z => 2.8 + 1.05 * Math.sin(z * .19);
 export const riverLevel = -.08;
@@ -106,7 +107,7 @@ export function createValley(THREE, scene, kit) {
   const trunk = matte(0x75543b), leaves = [0x537e42, 0x6c964b, 0x82a553].map(matte);
   const trees = [[13.8, 5, 1.1], [8, -7, 1.2], [-12, 3, 1], [-7, -3, .78], [-17, -7, 1.3],
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
-    [valley.hill[0], valley.hill[1], 1.3]];
+    [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
     const y = x === valley.hill[0] && z === valley.hill[1] ? 5.65 : 0;
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);

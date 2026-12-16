@@ -6,6 +6,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'lunch',
   title: 'A Lunch for Father',
   text: 'Toba and his wife had a son named Samosir. One day, his mother packed some rice and asked him to take it to his father in the fields.',
+}), Object.freeze({
+  id: 'broken-promise',
+  title: 'The Broken Promise',
+  text: 'Samosir ate almost all his father’s lunch beside the rice field. Toba lost his temper and shouted, “You child of a fish!” Samosir ran home to tell his mother.',
 })]);
 
 export const metadata = Object.freeze({

@@ -5,11 +5,15 @@ export function createRiceParcel(THREE, scene, kit) {
   const object = addGroup(THREE, scene, 'Banana-leaf rice parcel');
   const leaf = [0x657d39, 0x7b9847, 0xa2b260].map(matte);
   mesh(box, leaf[0], 0, .035, 0, .45, .07, .34, object);
-  mesh(round, matte(0xffe8b5), 0, .115, 0, .172, .086, .126, object);
+  const food = addGroup(THREE, object, 'Rice and side dish', 0, .07, 0);
+  mesh(round, matte(0xffe8b5), 0, .045, 0, .172, .086, .126, food);
   for (let i = 0; i < 7; i++) {
-    mesh(facet, matte(0xfff2d1), -.09 + (i % 4) * .06, .178 - i % 2 * .026, -.058 + Math.floor(i / 4) * .092, .038, .022, .034, object);
+    mesh(facet, matte(0xfff2d1), -.09 + (i % 4) * .06, .108 - i % 2 * .026, -.058 + Math.floor(i / 4) * .092, .038, .022, .034, food);
   }
-  mesh(round, matte(0xa96436), .105, .127, .072, .061, .036, .048, object);
+  mesh(round, matte(0xa96436), .105, .057, .072, .061, .036, .048, food);
+  const lastGrain = mesh(round, matte(0xfff2d1), .044, .087, -.045, .044, .027, .025, object);
+  lastGrain.name = 'Last grain of rice';
+  lastGrain.visible = false;
   const flaps = [-1, 1].map(side => {
     const flap = addGroup(THREE, object, 'Folding banana leaf', side * .20, .066, 0);
     mesh(box, leaf[1], side * .108, .011, 0, .223, .021, .346, flap);
@@ -22,6 +26,11 @@ export function createRiceParcel(THREE, scene, kit) {
   tie.name = 'Parcel tie';
   return {
     object,
+    portion(amount) {
+      food.visible = amount > .01;
+      food.scale.set(.4 + .6 * amount, .05 + .95 * amount, .4 + .6 * amount);
+      lastGrain.visible = !food.visible;
+    },
     fold(amount) {
       flaps[0].rotation.z = -2.54 * amount;
       flaps[1].rotation.z = 2.54 * amount;

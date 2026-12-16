@@ -1,6 +1,7 @@
 import { metadata } from './metadata.js';
 import { createPromiseScene } from './promise-scene.js';
 import { createLunchScene } from './lunch-scene.js';
+import { createBrokenPromiseScene } from './broken-promise-scene.js';
 
 export default {
   ...metadata,
@@ -8,6 +9,7 @@ export default {
     return { sceneFactories: [
       { id: 'promise', build: createPromiseScene },
       { id: 'lunch', build: createLunchScene },
+      { id: 'broken-promise', build: createBrokenPromiseScene },
     ] };
   },
 };

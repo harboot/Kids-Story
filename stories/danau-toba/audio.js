@@ -1,4 +1,4 @@
-import { bell, noise } from '../../core/audio-cues.js';
+import { bell, noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
 export const SOUNDS = Object.freeze({
@@ -9,6 +9,9 @@ export const SOUNDS = Object.freeze({
   wrap: [noise(69, 55, .22, .028), noise(64, 51, .31, .02, .47)],
   sniff: bell([67, 72, 76], .026, { step: .20, duration: .23 }),
   cluck: [noise(78, 66, .13, .035), noise(84, 73, .14, .036, .22), noise(75, 63, .22, .035, .79)],
+  bite: [noise(79, 63, .12, .028), ...bell([71, 76], .024, { step: .13, duration: .18 })],
+  outburst: [tone(54, 43, .39, .041), ...bell([53, 48], .022, { step: .22, duration: .39 })],
+  dragonfly: bell([81, 86, 83], .022, { step: .18, duration: .20 }),
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

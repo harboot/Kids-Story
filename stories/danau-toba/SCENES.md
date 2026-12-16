@@ -27,3 +27,16 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
   sedikit bungkusnya pada reaksi singkat. Ibu menoleh saat cinematic.
 - Ayam mengejar butir nasi, meluncur di atas daun pisang, lalu kembali.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
+
+## Scene 3 — The Broken Promise
+
+Pembuka mengikuti Samosir dari jalan desa ke pohon di tepi pematang. Tiga
+suapan menyisakan sebutir nasi. Samosir menyerahkan bungkusan kepada Toba
+di sawah. Saat melihat isi bekal, Toba menunjuk sambil marah dan melanggar
+janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
+
+- Ketuk bungkusan di batu untuk memutar ulang ketiga suapan dengan kamera.
+  Pada ketukan berikutnya daun menutup sebentar lalu membuka lagi.
+- Capung naik dari tangkai rumput ke topi anyaman Samosir. Ia ikut terbawa
+  saat Samosir bergerak, lalu terbang kembali.
+- Toba dan Samosir bisa merespons ketukan dengan lambaian.
