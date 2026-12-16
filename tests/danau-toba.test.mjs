@@ -29,7 +29,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves)$/, retap: true });
+checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher)$/, retap: true });
 checkMergeSafety(story);
 
 test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
@@ -174,5 +174,29 @@ test('Samosir climbs out of the flood and the finale changes from rain to a play
   assert.equal(lake.visible, false);
   assert.equal(bird.visible, false);
   assert.equal(samosir.position.y, 0);
+  loader.unload();
+});
+
+test('the riverbank butterflies, crab, and kingfisher react and return to rest', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 0);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const tap = id => scene.tapTargets.find(target => target.id === id).onTap();
+  const butterfly = scene.scene.getObjectByName('Flower butterfly');
+  const pebble = scene.scene.getObjectByName('Juggling pebble');
+  const catchLeaf = scene.scene.getObjectByName('Kingfisher’s mistaken catch');
+  advance(14);
+  const height = butterfly.position.y;
+  tap('butterfly-flowers');
+  tap('juggling-crab');
+  tap('kingfisher');
+  advance(1.2);
+  assert.ok(butterfly.position.y > height + .2);
+  assert.ok(pebble.position.y > .25);
+  assert.equal(catchLeaf.visible, true);
+  advance(1.5);
+  assert.equal(pebble.position.y, .18);
+  assert.equal(catchLeaf.visible, false);
+  scene.reset();
+  assert.equal(catchLeaf.visible, false);
   loader.unload();
 });

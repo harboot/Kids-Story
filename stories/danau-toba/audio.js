@@ -18,6 +18,9 @@ export const SOUNDS = Object.freeze({
   clearSky: bell([62, 69, 74, 78], .037, { step: .30, duration: .77 }),
   puddle: [noise(83, 63, .19, .031), ...bell([79, 83], .023, { step: .19 })],
   bird: bell([78, 84, 86, 81], .031, { step: .15, duration: .18 }),
+  flutter: bell([78, 83, 86], .024, { step: .15, duration: .28 }),
+  pebbles: bell([59, 69, 64, 74], .028, { step: .16, duration: .17 }),
+  kingfisher: bell([76, 83, 81], .030, { step: .13, duration: .17 }),
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

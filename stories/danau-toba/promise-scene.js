@@ -6,6 +6,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { metadata } from './metadata.js';
+import { createRiverGarden } from './river-garden.js';
 import { createValley, riverCenter, riverLevel, valley, valleyGround } from './valley.js';
 
 const settle = 13.4;
@@ -33,7 +34,10 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, facet, box, matte } = kit;
   const sound = createStorySound(audio);
-  createValley(THREE, scene, kit);
+  const { sun } = createValley(THREE, scene, kit);
+  sun.color.setHex(0xffd6a3);
+  sun.intensity = 2.12;
+  const garden = createRiverGarden(THREE, scene, kit, sound, reducedMotion);
   const [bankX, bankZ] = valley.bank;
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: bankX - .69, z: bankZ, yaw: 1.08 });
   const woman = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: .24, z: -.48, yaw: -.68 });
@@ -106,6 +110,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   });
 
   function update(dt) {
+    garden.update(dt);
     const openingTime = clock.update(dt);
     const replayTime = retell.update(dt);
     const playing = !clock.settled || replayTime >= 0 && retell.active;
@@ -170,6 +175,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function reset() {
+    garden.reset();
     for (const action of [clock, retell, bob, hop, greet, reply, storyTap]) action.reset();
     update(0);
   }
@@ -182,6 +188,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
         onTap() { if (!hop.active) hop.start(); sound('frog'); } },
       { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
       { ...woman, onTap() { if (!reply.active) reply.start(); sound('greet'); } },
+      ...garden.targets,
     ].map(toTapTarget),
     music, update, reset,
   });
