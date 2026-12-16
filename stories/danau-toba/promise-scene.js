@@ -7,8 +7,9 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { metadata } from './metadata.js';
 import { createGoldenFish } from './golden-fish.js';
+import { createVillageLife } from './village-life.js';
 import { createRiverGarden } from './river-garden.js';
-import { createValley, riverCenter, fishingRiverLevel as riverLevel, valley, valleyGround } from './valley.js';
+import { createValley, riverCenter, fishingRiverLevel as riverLevel, valley, villageGround } from './valley.js';
 
 const settle = 13.4;
 export const POSE = { position: [4.3, 3.05, 5.9], target: [.21, .92, .42] };
@@ -38,6 +39,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const { sun } = createValley(THREE, scene, kit, { lowerRiver: true });
   sun.color.setHex(0xffd6a3);
   sun.intensity = 2.12;
+  const village = createVillageLife(THREE, scene, kit, sound, reducedMotion);
   const garden = createRiverGarden(THREE, scene, kit, sound, reducedMotion);
   const [bankX, bankZ] = valley.bank;
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: bankX - .69, z: bankZ, yaw: 1.08 });
@@ -139,6 +141,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   });
 
   function update(dt) {
+    village.update(dt);
     garden.update(dt);
     const openingTime = clock.update(dt);
     const replayTime = retell.update(dt);
@@ -207,6 +210,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function reset() {
+    village.reset();
     garden.reset();
     for (const action of [clock, retell, bob, hop, greet, reply, storyTap]) action.reset();
     update(0);
@@ -221,6 +225,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
       { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
       { ...woman, onTap() { if (!reply.active) reply.start(); sound('greet'); } },
       ...garden.targets,
+      ...village.targets,
     ].map(toTapTarget),
     music, update, reset,
   });
@@ -228,4 +233,4 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
 
 const activeProgress = (time, range) => Math.max(0, Math.min(1, span(time, range)));
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
-export { valleyGround as promiseGround };
+export { villageGround as promiseGround };

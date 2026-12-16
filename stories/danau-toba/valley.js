@@ -13,24 +13,63 @@ export const valley = Object.freeze({
 export const riverCenter = z => 2.8 + 1.05 * Math.sin(z * .19);
 export const riverLevel = -.08;
 export const fishingRiverLevel = -.61;
-export const hill = Object.freeze({ height: 8.15, radiusX: 10.7, radiusZ: 8.8, crest: .28 });
+export const hill = Object.freeze({ height: 8.15, radiusX: 10.7, radiusZ: 8.8 });
+
+// Profile samples form the shoulder, steeper middle slope and gentle apron.
+const hillProfile = [[0, 1], [.28, 1], [.40, .87], [.52, .65], [.70, .34], [.86, .12], [1, 0]];
+const hillOutline = angle => 1 + .116 * Math.cos(2 * angle + .51) + .095 * Math.sin(3 * angle - .69)
+  + .048 * Math.cos(5 * angle + .21);
+
+export function hillContourPoint(angle, radius) {
+  const [hx, hz] = valley.hill;
+  const shape = radius * hillOutline(angle);
+  return [hx + Math.cos(angle) * hill.radiusX * shape, hz + Math.sin(angle) * hill.radiusZ * shape];
+}
+
+export function hillRadiusAtHeight(height) {
+  const fraction = Math.max(0, Math.min(1, height / hill.height));
+  for (let i = 2; i < hillProfile.length; i++) {
+    const [a, top] = hillProfile[i - 1], [b, bottom] = hillProfile[i];
+    if (fraction >= bottom) return a + (b - a) * (top - fraction) / (top - bottom);
+  }
+  return 1;
+}
 
 export function hillHeight(x, z) {
   const [hx, hz] = valley.hill;
-  const radius = Math.hypot((x - hx) / hill.radiusX, (z - hz) / hill.radiusZ);
-  return hill.height * Math.max(0, Math.min(1, (1 - radius) / (1 - hill.crest)));
+  const dx = (x - hx) / hill.radiusX, dz = (z - hz) / hill.radiusZ;
+  const radius = Math.hypot(dx, dz) / hillOutline(Math.atan2(dz, dx));
+  for (let i = 1; i < hillProfile.length; i++) {
+    const [a, top] = hillProfile[i - 1], [b, bottom] = hillProfile[i];
+    if (radius <= b) return hill.height * (top + (bottom - top) * (radius - a) / (b - a));
+  }
+  return 0;
 }
 
-export function valleyGround(x, z) {
-  for (const [cx, cz, scale] of valley.houses) {
-    if (Math.abs(x - cx) < 2.5 * scale && Math.abs(z - cz) < 3 * scale) return 5.6 * scale;
+function groundWithHouses(x, z, houses) {
+  for (const [cx, cz, scale, yaw = 0] of houses) {
+    const dx = x - cx, dz = z - cz;
+    if (Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)) < 2.46 * scale &&
+        Math.abs(dx * Math.sin(yaw) + dz * Math.cos(yaw)) < 2.72 * scale) {
+      return Math.max(hillHeight(x, z), hillHeight(cx, cz) + 5.6 * scale);
+    }
   }
   return hillHeight(x, z);
 }
 
-function createBolon(THREE, scene, kit, x, z, scale) {
+export const valleyGround = (x, z) => groundWithHouses(x, z, valley.houses);
+const riverVillage = [
+  [-6, -7, 1, 0], [-13, -10, .91, .21], [-3.45, -14.55, .88, .44], [-9.7, -17.9, .82, .26],
+  [-15.1, -15.9, .78, .66], [-15.8, .2, .83, .75], [-13.55, 8.5, .83, 1.80],
+  [8.6, -.7, .88, -1.32], [11.2, 6.2, .95, -1.63], [7.7, 13.0, .77, -2.04],
+  [17.2, 2.5, .79, -.71], [7.0, -25.6, .85, -.53], [13.5, -24.2, .87, -.33],
+];
+const nearHouse = (x, z, houses) => houses.some(([cx, cz, scale]) => Math.hypot(x - cx, z - cz) < 3.1 * scale);
+export const villageGround = (x, z) => groundWithHouses(x, z, riverVillage);
+
+function createBolon(THREE, scene, kit, x, z, scale, yaw = 0) {
   const { mesh, box, matte } = kit;
-  const home = addGroup(THREE, scene, 'Ruma Bolon', x, 0, z);
+  const home = addGroup(THREE, scene, 'Ruma Bolon', x, hillHeight(x, z), z, yaw);
   home.scale.setScalar(scale);
   const wood = matte(0x6c4333), wall = matte(0xa56b49), shade = matte(0x442b27);
   const red = matte(0xad4231), ivory = matte(0xf1dfb2);
@@ -39,6 +78,35 @@ function createBolon(THREE, scene, kit, x, z, scale) {
   }
   mesh(box, wood, 0, 1.28, 0, 3.65, .22, 4.4, home);
   mesh(box, wall, 0, 2.24, -.12, 3.46, 1.76, 3.96, home);
+  const planks = [0x9b6547, 0xb67b54, 0xad714b].map(matte);
+  const frame = matte(0xcc965e), fiber = [0x493930, 0x534136].map(matte);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 9; i++) {
+      mesh(box, planks[i % 3], side * 1.747, 2.23, -1.87 + i * .431, .063, 1.72, .415, home);
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = side * (.48 + i * .217);
+      mesh(box, planks[(i + 1) % 3], x, 2.25, 1.876, .207, 1.664, .060, home);
+      mesh(box, planks[i % 3], x, 2.25, -2.108, .207, 1.664, .059, home);
+    }
+    const wx = side * 1.11;
+    mesh(box, wood, wx, 2.36, 1.936, .69, .67, .082, home);
+    mesh(box, shade, wx, 2.36, 1.981, .54, .49, .033, home);
+    for (let slat = -1; slat <= 1; slat++) {
+      mesh(box, frame, wx + slat * .13, 2.36, 2.007, .047, .48, .044, home);
+    }
+    mesh(box, frame, wx, 2.079, 2.015, .70, .075, .144, home);
+    mesh(box, wood, side * 1.55, .69, -.06, .119, .13, 3.74, home);
+    mesh(box, wood, side * .55, .76, 2.68, .085, .94, .085, home);
+    mesh(box, wood, side * .55, 1.11, 2.68, .092, .108, 1.23, home).rotation.x = -.52;
+    mesh(box, red, side * .93, 2.98, 1.934, 1.53, .089, .071, home);
+    for (let j = 0; j < 5; j++) {
+      mesh(box, frame, side * (.43 + .229 * j), 2.982, 1.976, .063, .064, .017, home).rotation.z = Math.PI / 4;
+    }
+  }
+  mesh(box, wood, 0, 1.27, 2.16, 1.36, .14, .59, home);
+  mesh(box, frame, 0, 2.86, 1.938, .88, .078, .105, home);
+  for (const x of [-.416, .416]) mesh(box, frame, x, 2.12, 1.94, .077, 1.45, .105, home);
   mesh(box, shade, 0, 2.09, 1.868, .74, 1.39, .05, home);
   for (let i = 0; i < 6; i++) {
     mesh(box, wood, 0, .11 + i * .20, 3.17 - i * .17, .90, .20, .26, home);
@@ -60,6 +128,19 @@ function createBolon(THREE, scene, kit, x, z, scale) {
   roof.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   roof.computeVertexNormals();
   mesh(roof, new THREE.MeshLambertMaterial({ color: 0x382d29, side: THREE.DoubleSide }), 0, 0, 0, 1, 1, 1, home);
+  // Thin thatch courses follow the saddle roof profile.
+  for (const side of [-1, 1]) for (let course = 1; course <= 5; course++) {
+    const ratio = course / 6;
+    for (let i = 1; i < roofProfile.length; i++) {
+      const [az, aw, ar, ae] = roofProfile[i - 1], [bz, bw, br, be] = roofProfile[i];
+      const a = new THREE.Vector3(side * aw * ratio, ar + (ae - ar) * ratio + .027, az);
+      const b = new THREE.Vector3(side * bw * ratio, br + (be - br) * ratio + .027, bz);
+      const axis = b.clone().sub(a);
+      const line = mesh(box, fiber[course % 2], (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2,
+        .043, .035, axis.length(), home);
+      line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis.normalize());
+    }
+  }
   const back = new THREE.BufferGeometry();
   back.setAttribute('position', new THREE.Float32BufferAttribute([-1.91, 3.40, -2.58, 0, 5.49, -2.65, 1.91, 3.40, -2.58], 3));
   back.computeVertexNormals();
@@ -83,15 +164,13 @@ function createBolon(THREE, scene, kit, x, z, scale) {
 }
 
 function createHill(THREE, kit) {
-  const [x, z] = valley.hill;
-  const rings = [0, hill.crest, .48, .73, 1];
-  const palette = [0x899b54, 0x778e49, 0x708249, 0x808e55].map(color => new THREE.Color(color));
+  const rings = hillProfile.map(([radius]) => radius);
+  const palette = [0x899d59, 0x7c994e, 0x728d49, 0x70834e, 0x778950, 0x85945e].map(color => new THREE.Color(color));
   const positions = [], colors = [];
-  const segments = 32;
+  const segments = 48;
   function point(radius, i) {
     const angle = i / segments * Math.PI * 2;
-    const px = x + Math.cos(angle) * hill.radiusX * radius;
-    const pz = z + Math.sin(angle) * hill.radiusZ * radius;
+    const [px, pz] = hillContourPoint(angle, radius);
     return [px, hillHeight(px, pz), pz];
   }
   for (let ring = 0; ring < rings.length - 1; ring++) for (let i = 0; i < segments; i++) {
@@ -140,17 +219,15 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     groundStrip('Lower river surface', z => riverCenter(z) - 1.63, z => riverCenter(z) + 1.63, fishingRiverLevel, matte(0x519b9f));
     groundStrip('West river bank slope', z => riverCenter(z) - 1.92, z => riverCenter(z) - 1.60, 0, sand, fishingRiverLevel);
     groundStrip('East river bank slope', z => riverCenter(z) + 1.60, z => riverCenter(z) + 1.92, fishingRiverLevel, sand, 0);
-    addRiverForest(kit, hillHeight, insideTerraces);
+    addRiverForest(kit, hillHeight, (x, z) => insideTerraces?.(x, z) || (!fieldLandscape && nearHouse(x, z, riverVillage)));
   } else {
     groundStrip('Shallow river', z => riverCenter(z) - 2, z => riverCenter(z) + 2, riverLevel, matte(0x509d9d));
     for (const side of [-1, 1]) {
       groundStrip('Wet sand', z => riverCenter(z) + side * 1.92 - .20, z => riverCenter(z) + side * 1.92 + .20, .009, sand);
     }
   }
-  for (const [x, z, scale] of fieldLandscape ? [] : valley.houses) {
-    if (lowerRiver && x === 1) createBolon(THREE, scene, kit, -3.45, -14.55, scale);
-    else createBolon(THREE, scene, kit, x, z, scale);
-  }
+  const houses = lowerRiver ? riverVillage : valley.houses;
+  if (!fieldLandscape) for (const [x, z, scale, yaw] of houses) createBolon(THREE, scene, kit, x, z, scale, yaw);
   createHill(THREE, kit);
   for (let i = 0; i < 9; i++) {
     if (fieldLandscape) {
@@ -165,7 +242,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
     [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
-    if (insideTerraces?.(x, z) || (detailedFields && x === valley.restTree[0] && z === valley.restTree[1])) continue;
+    if ((lowerRiver && !fieldLandscape && nearHouse(x, z, houses)) || insideTerraces?.(x, z) || (detailedFields && x === valley.restTree[0] && z === valley.restTree[1])) continue;
     const y = hillHeight(x, z);
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);
     for (let i = 0; i < 3; i++) {

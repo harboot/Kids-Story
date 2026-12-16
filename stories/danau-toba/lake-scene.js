@@ -11,7 +11,7 @@ import { createLakeWildlife } from './lake-wildlife.js';
 import { createLakeTransformation, DIVE_START, WATER_ENTRY } from './lake-transformation.js';
 import { createLakeWeather, lakeLevel } from './lake-weather.js';
 import { metadata } from './metadata.js';
-import { createValley, hillHeight, riverCenter, valley, valleyGround } from './valley.js';
+import { createValley, hillContourPoint, hillHeight, riverCenter, valley, valleyGround } from './valley.js';
 
 const [hx, hz] = valley.hill, [houseX, houseZ] = valley.houses[0];
 const bridgeZ = -3.59, bridgeX = riverCenter(bridgeZ);
@@ -102,6 +102,18 @@ function buildSummit(THREE, scene, kit) {
     ring.name = 'Puddle ripple';
     return ring;
   });
+  for (let i = 0; i < 17; i++) {
+    const angle = i * 2.39996;
+    const radius = .37 + i % 4 * .072;
+    const [x, z] = hillContourPoint(angle, radius);
+    if (x < hx - 1.65 && z > hz) continue; // Keep the climb and the dive approach open.
+    const y = hillHeight(x, z);
+    mesh(facet, matte(i % 2 ? 0x9a9679 : 0x7e855d), x, y - .05, z,
+      .30 + i % 3 * .18, .19 + i % 4 * .05, .25 + i % 2 * .23).rotation.y = angle;
+    if (i % 3 === 0) {
+      mesh(round, matte(0x6f8e50), x + .26, y + .10, z, .25, .22, .23);
+    }
+  }
   const leaves = addGroup(THREE, scene, 'Wet leaves', safeX - 1.15, safeY + .42, safeZ - .28);
   mesh(box, matte(0x74694a), .055, -.18, 0, .042, .51, .048, leaves).rotation.z = -.25;
   for (let i = 0; i < 5; i++) {

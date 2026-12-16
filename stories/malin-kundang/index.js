@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { reading } from './reading.js';
 import { metadata } from './metadata.js';
 import { createFarewellScene } from './farewell-scene.js';
 
@@ -10,6 +12,12 @@ import { createStoneScene } from './stone-scene.js';
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'farewell', build: createFarewellScene }, { id: 'return', build: createReturnScene }, { id: 'denial', build: createDenialScene }, { id: 'stone', build: createStoneScene }] };
+    return { sceneFactories: [
+      { id: 'farewell', build: createFarewellScene },
+      { id: 'return', build: createReturnScene },
+      { id: 'denial', build: createDenialScene },
+      { id: 'stone', build: createStoneScene },
+      createReadingScene(reading),
+    ] };
   },
 };

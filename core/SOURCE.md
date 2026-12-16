@@ -63,4 +63,4 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - Fixed-position story cameras can set `lookUpLimit` in degrees. Vertical drag pitches the view upward while the camera stays at its starting position.
 
-A story scene can supply a reading page. The shell presents its sections, facts and source links in a scrollable panel while navigation stays available.
+`story-reading.js` provides metadata, a scene factory and a renderer for reusable reading pages. Danau Toba and Malin Kundang supply their own sections, facts and source links. The shell handles scrolling and scene navigation.

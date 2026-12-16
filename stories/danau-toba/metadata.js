@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 const scenes = Object.freeze([Object.freeze({
   id: 'promise',
   title: 'The Golden Fish and the Promise',
@@ -14,12 +16,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
   text: 'Mother and Samosir climbed a hill as rain filled the valley. Once the water rose, Mother leaped into Lake Toba and became a golden fish again. The hill where Samosir stood became Samosir Island.',
-}), Object.freeze({
-  id: 'full-story',
-  title: 'The Complete Story',
-  text: 'Read the legend of Lake Toba and discover facts about the real lake.',
-  kind: 'reading',
-})]);
+}), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
   id: 'danau-toba',

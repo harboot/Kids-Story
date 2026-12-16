@@ -130,8 +130,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`stone finale camera clears the wr
 
 test('the storm ends with Malin kneeling in stone and the finale can replay', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 4);
-  assert.equal(factories.at(-1).id, 'stone');
+  assert.equal(factories[3].id, 'stone');
+  assert.equal(factories[4].id, 'full-story');
   const { loader, scene } = buildScene(factories, 3);
   const rain = scene.scene.getObjectByName('Storm rain');
   const malin = scene.scene.getObjectByName('Malin');
@@ -196,6 +196,7 @@ for (const [index, position] of fixedCameraPositions.entries()) test(`Scene ${in
 
 test('Ibu has white hair in all four scenes', () => {
   for (const [index] of story.load().sceneFactories.entries()) {
+    if (story.scenes[index].kind === 'reading') continue;
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const mother = scene.scene.getObjectByName('Ibu');
     assert.ok(mother, `Ibu is present in Scene ${index + 1}`);

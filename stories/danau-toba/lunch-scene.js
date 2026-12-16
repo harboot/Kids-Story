@@ -11,7 +11,7 @@ import { createRiceParcel, createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { createVillageLife } from './village-life.js';
 import { createYardGags } from './yard-gags.js';
-import { createValley, valley, valleyGround } from './valley.js';
+import { createValley, valley, villageGround } from './valley.js';
 
 const [homeX, homeZ] = valley.houses[0];
 const yardZ = homeZ + 4.45;
@@ -41,7 +41,7 @@ export const LUNCH_REPLAY = {
     { t: 2.82, look: [childX - .82, 1.06, childZ + 1.40], angle: .17, distance: 3.4, height: 1.48 },
   ],
 };
-export { valleyGround as lunchGround };
+export { villageGround as lunchGround };
 
 function buildPorch(THREE, scene, kit) {
   const { box, round, mesh, matte } = kit;
