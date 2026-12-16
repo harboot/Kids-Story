@@ -1,0 +1,15 @@
+// ABC Land: a letter hunt. The child stands in one spot, looks all around and taps
+// things; some of them are shaped like capital letters. Six scenes are planned, each
+// with its own theme (project plan file abc-land.md); scene 1 is space (A to E).
+const scenes = Object.freeze([Object.freeze({
+  id: 'space',
+  title: 'Letters in Space',
+  text: 'A little astronaut landed on the Moon! Five letters are hiding here: A, B, C, D and E. Look all around and tap each one.',
+})]);
+
+export const metadata = Object.freeze({
+  id: 'abc-land',
+  title: 'ABC Land',
+  canvasLabel: 'ABC Land interactive 3D letter hunt',
+  scenes,
+});

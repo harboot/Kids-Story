@@ -90,3 +90,19 @@ test('without a turn limit the orbit still turns all the way round', () => {
   for (let i = 0; i < 60; i++) { orbit.drag(-200, 800); total += 200 / 800 * Math.PI; orbit.update(1 / 60); }
   assert.ok(total > Math.PI * 2, 'more than a full turn was asked and allowed');
 });
+
+test('rotating in place keeps the eye fixed and pitches between the look-down and look-up limits', () => {
+  const pitch = pose => Math.atan2(pose.target[1] - pose.position[1], Math.hypot(pose.target[0] - pose.position[0], pose.target[2] - pose.position[2])) * 180 / Math.PI;
+  const orbit = createSceneOrbit({ position: [0, 1.6, 0], target: [0, .7, -10], rotateInPlace: true, lookUpLimit: 60, lookDownLimit: 25 });
+  const start = orbit.pose();
+  assert.deepEqual(start.position, [0, 1.6, 0]);
+  assert.ok(Math.abs(pitch(start) - -5.14) < .1);
+  orbit.drag(0, 1000, 1000, 1000); // all the way down the screen: look up
+  assert.deepEqual(orbit.pose().position, [0, 1.6, 0]);
+  assert.ok(Math.abs(pitch(orbit.pose()) - 60) < .01);
+  orbit.drag(0, 1000, -2000, 1000); // all the way up: look down
+  assert.deepEqual(orbit.pose().position, [0, 1.6, 0]);
+  assert.ok(Math.abs(pitch(orbit.pose()) - -25) < .01);
+  orbit.drag(500, 1000); orbit.update(1 / 60);
+  assert.deepEqual(orbit.pose().position, [0, 1.6, 0], 'turning moves only the look target');
+});
