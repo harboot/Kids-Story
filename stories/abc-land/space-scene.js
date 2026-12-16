@@ -3,11 +3,13 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound } from './audio.js';
+import { createStorySound, music } from './audio.js';
 import { EYE, around, place } from './layout.js';
 import { metadata } from './metadata.js';
 import { createMoonBase } from './base-buildings.js';
-import { createLetterObjects } from './letter-objects.js';
+import { createBaseGags } from './base-gags.js';
+import { createAlien, createAstronaut, createRobot } from './characters.js';
+import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { createMoonSurface, createSkyBodies, createStarDome, moonGround } from './moon-base.js';
 
@@ -61,11 +63,16 @@ export function createSpaceScene({ THREE, scene, audio, badge }) {
   const sound = createStorySound(audio);
   createMoonSurface(THREE, scene, kit);
   createStarDome(THREE, scene);
-  createSkyBodies(THREE, scene, kit);
-  createMoonBase(THREE, scene, kit);
+  const sky = createSkyBodies(THREE, scene, kit);
+  const base = createMoonBase(THREE, scene, kit);
+  const gags = createBaseGags(THREE, base, sky, sound);
+  const astronaut = createAstronaut(THREE, scene, kit, sound);
+  const robot = createRobot(THREE, scene, kit, sound);
+  const alien = createAlien(THREE, scene, kit, sound);
+  const cast = [astronaut, robot, alien];
 
   const letters = createLetterObjects(THREE, scene, kit);
-  const reveal = createLetterReveal(THREE, scene, letters, { sound, audio, badge, onFound: letter => sound(THINGS[letter]) });
+  const reveal = createLetterReveal(THREE, scene, letters, { sound, audio, badge, onFound: letter => { sound(THINGS[letter]); astronaut.cheer(); robot.signal(LETTER_COLORS[letter]); } });
   const [A, B, C, D, E] = letters;
   const glow = new THREE.Color(), warm = new THREE.Color(0xffc45a), moonGlow = C.glow.emissive.clone(), dishOff = new THREE.Color(0), dishOn = new THREE.Color(0x2bd94a);
 
@@ -100,19 +107,21 @@ export function createSpaceScene({ THREE, scene, audio, badge }) {
   function update(dt) {
     reveal.update(dt);
     animateLetters();
+    gags.update(dt);
+    for (const figure of cast) figure.update(dt);
     const t = puffing.update(dt);
     const k = t < 0 ? 0 : Math.sin(Math.PI * smooth(span(t, [0, 2.2])));
     rocket.puff.opacity = .8 * k;
     rocket.cloud.scale.setScalar(.6 + .8 * smooth(span(t < 0 ? 0 : t, [0, 2.2])));
     rocket.body.position.y = .05 * k;
   }
-  function reset() { puffing.reset(); reveal.reset(); update(0); }
+  function reset() { puffing.reset(); reveal.reset(); gags.reset(); for (const figure of cast) figure.reset(); update(0); }
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[0], ...SPACE_POSE, renderScene: scene, intro: SPACE_INTRO }).complete({
-    update, reset,
+    update, reset, music,
     tapTargets: [
-      ...reveal.targets,
+      ...reveal.targets, ...cast, ...gags.targets,
       { id: 'rocket', object: rocket.rocket, hit: createHitBox(THREE, rocket.rocket, { y: 2.2, radius: 1.6 }),
         onTap() { puffing.start(); sound('rocketPuff'); } },
     ].map(toTapTarget),

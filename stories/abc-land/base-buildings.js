@@ -10,9 +10,9 @@ export const BASE_LAYOUT = Object.freeze({
   rover: around(196, 9),
   greenhouse: around(266, 12.5),
   panels: [around(298, 8.6), around(306, 8.8), around(314, 9)],
-  crates: around(330, 8),
-  antenna: around(338, 9.5),
-  flag: around(348, 5.5),
+  crates: around(322, 8),
+  antenna: around(331, 9.5),
+  flag: around(60, 4.6),
   lamps: [around(45, 3.2), around(135, 3.2), around(225, 3.2), around(315, 3.2)],
 });
 
@@ -110,9 +110,10 @@ export function createMoonBase(THREE, scene, kit) {
 
   // Crates and an ordinary antenna mast.
   const crates = place(addGroup(THREE, base, 'Crates'), L.crates);
-  for (const [x, y, z, s] of [[0, .45, 0, .9], [1, .4, .2, .8], [.45, 1.3, .1, .8], [-.9, .35, .3, .7]]) {
-    mesh(box, matte(s > .85 ? 0xd9a35a : 0xc28a45), x, y, z, s, s, s, crates);
-    mesh(box, matte(0x8a5f2c), x, y, z, s * 1.02, s * .15, s * 1.02, crates);
+  const topCrate = addGroup(THREE, crates, 'Top crate', .45, .9, .1);
+  for (const [x, y, z, s, parent] of [[0, .45, 0, .9, crates], [1, .4, .2, .8, crates], [0, .4, 0, .8, topCrate], [-.9, .35, .3, .7, crates]]) {
+    mesh(box, matte(s > .85 ? 0xd9a35a : 0xc28a45), x, y, z, s, s, s, parent);
+    mesh(box, matte(0x8a5f2c), x, y, z, s * 1.02, s * .15, s * 1.02, parent);
   }
   const antenna = place(addGroup(THREE, base, 'Antenna'), L.antenna);
   mesh(box, matte(GREY), 0, 1.6, 0, .12, 3.2, .12, antenna);
@@ -131,5 +132,5 @@ export function createMoonBase(THREE, scene, kit) {
     mesh(box, matte(GREY), spot.x, .15, spot.z, .25, .3, .25, base);
     mesh(round, lamp, spot.x, .38, spot.z, .12, .12, .12, base).name = 'Landing lamp';
   }
-  return { base, domes, bottles, rover, chassis, wheels, greenhouse, plants, panels, crates, antenna, beacon, flag, cloth };
+  return { base, domes, bottles, rover, chassis, wheels, greenhouse, plants, panels, crates, topCrate, antenna, beacon, flag, cloth };
 }

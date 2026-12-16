@@ -9,7 +9,7 @@ export const DECK = Object.freeze({ radius: 2.4, top: .14 });
 // The rocky hill the radio telescope (D) stands on.
 export const HILL = Object.freeze({ ...around(215, 17), radius: 5, top: 1.3 });
 export const SKY = Object.freeze({
-  earth: { ...around(0, 82, 17), radius: 8 },
+  earth: { ...around(345, 82, 17), radius: 8 },
   planet: { ...around(168, 66, 52), radius: 6 },
 });
 
