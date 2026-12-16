@@ -96,3 +96,7 @@ yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
 fakta tentang Danau Toba dan tautan sumber.
+
+Puncak Pulau Samosir melandai ke bahu bukit dan lereng yang lebih halus.
+Empat punggung pegunungan berlapis membingkai danau di latar Scene 4.
+Thumbnail menu menampilkan Samosir, ikan emas, dan danau selepas hujan.

@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addRiverForest, grassBlade } from './river-terrain.js';
+import { createLakeRidges } from './lake-ridges.js';
 import { terraceGround } from './rice-terraces.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
@@ -16,7 +17,8 @@ export const fishingRiverLevel = -.61;
 export const hill = Object.freeze({ height: 8.15, radiusX: 10.7, radiusZ: 8.8 });
 
 // Profile samples form the shoulder, steeper middle slope and gentle apron.
-const hillProfile = [[0, 1], [.28, 1], [.40, .87], [.52, .65], [.70, .34], [.86, .12], [1, 0]];
+const hillProfile = [[0, 1], [.12, .998], [.22, .983], [.31, .950], [.38, .895], [.44, .804],
+  [.52, .651], [.60, .512], [.70, .343], [.80, .203], [.90, .081], [1, 0]];
 const hillOutline = angle => 1 + .116 * Math.cos(2 * angle + .51) + .095 * Math.sin(3 * angle - .69)
   + .048 * Math.cos(5 * angle + .21);
 
@@ -28,7 +30,7 @@ export function hillContourPoint(angle, radius) {
 
 export function hillRadiusAtHeight(height) {
   const fraction = Math.max(0, Math.min(1, height / hill.height));
-  for (let i = 2; i < hillProfile.length; i++) {
+  for (let i = 1; i < hillProfile.length; i++) {
     const [a, top] = hillProfile[i - 1], [b, bottom] = hillProfile[i];
     if (fraction >= bottom) return a + (b - a) * (top - fraction) / (top - bottom);
   }
@@ -164,34 +166,41 @@ function createBolon(THREE, scene, kit, x, z, scale, yaw = 0) {
 }
 
 function createHill(THREE, kit) {
-  const rings = hillProfile.map(([radius]) => radius);
-  const palette = [0x899d59, 0x7c994e, 0x728d49, 0x70834e, 0x778950, 0x85945e].map(color => new THREE.Color(color));
-  const positions = [], colors = [];
-  const segments = 48;
-  function point(radius, i) {
-    const angle = i / segments * Math.PI * 2;
-    const [px, pz] = hillContourPoint(angle, radius);
-    return [px, hillHeight(px, pz), pz];
+  const rings = hillProfile.slice(1);
+  const positions = [...[valley.hill[0], hill.height, valley.hill[1]]];
+  const colors = [], indices = [], segments = 72;
+  const summit = new THREE.Color(0x91a768), flank = new THREE.Color(0x697e4e);
+  const shade = new THREE.Color();
+  colors.push(summit.r, summit.g, summit.b);
+  for (const [radius, height] of rings) {
+    for (let i = 0; i < segments; i++) {
+      const angle = i * Math.PI * 2 / segments;
+      const [x, z] = hillContourPoint(angle, radius);
+      positions.push(x, height * hill.height, z);
+      shade.copy(flank).lerp(summit, height).multiplyScalar(1 +
+        radius * (.08 * Math.sin(x * .66 + z * .34) + .041 * Math.cos(z * 1.48 - x * .91)));
+      colors.push(shade.r, shade.g, shade.b);
+    }
   }
-  for (let ring = 0; ring < rings.length - 1; ring++) for (let i = 0; i < segments; i++) {
-    const a = point(rings[ring], i), b = point(rings[ring + 1], i);
-    const c = point(rings[ring], i + 1), d = point(rings[ring + 1], i + 1);
-    positions.push(...a, ...c, ...b, ...c, ...d, ...b);
-    for (let vertex = 0; vertex < 6; vertex++) {
-      const color = palette[ring];
-      const shade = .94 + .075 * Math.sin(i * 2.11 + Math.floor(vertex / 3));
-      colors.push(color.r * shade, color.g * shade, color.b * shade);
+  for (let i = 0; i < segments; i++) {
+    const next = (i + 1) % segments;
+    indices.push(0, 1 + next, 1 + i);
+    for (let ring = 0; ring < rings.length - 1; ring++) {
+      const offset = 1 + ring * segments;
+      const a = offset + i, b = a + segments, c = offset + next, d = c + segments;
+      indices.push(a, c, b, c, d, b);
     }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const material = new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true });
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
 }
 
-export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false } = {}) {
+export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false, lakeLandscape = false } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
@@ -229,7 +238,8 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
   const houses = lowerRiver ? riverVillage : valley.houses;
   if (!fieldLandscape) for (const [x, z, scale, yaw] of houses) createBolon(THREE, scene, kit, x, z, scale, yaw);
   createHill(THREE, kit);
-  for (let i = 0; i < 9; i++) {
+  if (lakeLandscape) createLakeRidges(THREE, kit);
+  for (let i = 0; i < 9 && !lakeLandscape; i++) {
     if (fieldLandscape) {
       mesh(facet, matte(i % 2 ? 0x6b8b78 : 0x799a89), -46 + i * 11, -.1,
         -36 - i % 3 * 5, 14, 11 + i % 4 * 2.8, 13).rotation.y = i * 1.2;
