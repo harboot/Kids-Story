@@ -10,7 +10,7 @@ export const DECK = Object.freeze({ radius: 2.4, top: .14 });
 export const HILL = Object.freeze({ ...around(215, 17), radius: 5, top: 1.3 });
 export const SKY = Object.freeze({
   earth: { ...around(345, 82, 17), radius: 8 },
-  planet: { ...around(168, 66, 52), radius: 6 },
+  planet: { ...around(170, 72, 27.8), radius: 6 },
 });
 
 export function createRandom(seed) {
