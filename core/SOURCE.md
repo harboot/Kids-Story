@@ -61,6 +61,6 @@ After a scene loads, `story-shell.js` replaces the current history entry with it
 
 A scene can set `framing.maxDistanceScale` to keep portrait framing from moving its camera. The drone map can copy the selected surface coordinates to the clipboard.
 
-- Fixed-position story cameras can set `lookUpLimit` in degrees. Vertical drag pitches the view upward while the camera stays at its starting position.
+- Fixed-position story cameras can set `lookUpLimit` in degrees. Vertical drag pitches the view upward while the camera stays at its starting position. `lookDownLimit` (degrees below the horizon) does the same downward (ABC Land, where the child looks all around from one spot).
 
 `story-reading.js` provides metadata, a scene factory and a renderer for reusable reading pages. Danau Toba and Malin Kundang supply their own sections, facts and source links. The shell handles scrolling and scene navigation.

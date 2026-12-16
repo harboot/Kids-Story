@@ -41,6 +41,11 @@ export const stories = {
     thumbnail: asset('./stories/prambanan/thumbnail.webp'),
     loadModule: () => import('./stories/prambanan/index.js'),
   },
+  'abc-land': {
+    ...storyMetadata['abc-land'],
+    thumbnail: asset('./stories/abc-land/thumbnail.webp'),
+    loadModule: () => import('./stories/abc-land/index.js'),
+  },
 };
 
 export function startStory(root) {
