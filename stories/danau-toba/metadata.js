@@ -13,7 +13,7 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
-  text: 'Mother told Samosir to run to the highest hill. Heavy rain filled the valley and made Lake Toba. The hill where Samosir sheltered became Samosir Island.',
+  text: 'Mother and Samosir climbed a hill as rain filled the valley. Once the water rose, Mother leaped into Lake Toba and became a golden fish again. The hill where Samosir stood became Samosir Island.',
 }), Object.freeze({
   id: 'full-story',
   title: 'The Complete Story',

@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock } from '../../core/story-timeline.js';
-import { addRiverForest, grassBlade } from './river-terrain.js';
+import { grassBlade } from './river-terrain.js';
 import { hillHeight, riverCenter } from './valley.js';
 
 const residents = [
@@ -24,7 +24,6 @@ export function createVillageLife(THREE, scene, kit, sound, reducedMotion) {
   const grassColors = [0x567e4e, 0x749756, 0x8caa64].map(color =>
     new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
   const flowers = [0xefd0a1, 0xd9aaad, 0xbfa8cb].map(matte);
-  addRiverForest(kit, hillHeight);
 
   for (const [x, z, size] of [[-11.6, -1.13, 1.16], [-9.65, -5.34, .81], [-1.14, -8.74, .86],
     [-1.28, -4.53, .74], [6.14, -5.81, 1.12], [7.84, .92, .94], [-13.51, -4.71, 1.28]]) {

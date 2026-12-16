@@ -316,3 +316,38 @@ test('the lunch scene has nine residents who can greet the player', () => {
   assert.ok(carrier.object.position.distanceTo(origin) < .001);
   loader.unload();
 });
+
+test('Scene 2 carries over the lowered river and Scene 3 opens on fields without houses', () => {
+  const factories = story.load().sceneFactories;
+  const village = buildScene(factories, 1);
+  assert.ok(village.scene.scene.getObjectByName('West river bank slope'));
+  assert.ok(village.scene.scene.getObjectByName('Lower river surface'));
+  assert.ok(village.scene.scene.getObjectByName('Ruma Bolon'));
+  village.loader.unload();
+  const field = buildScene(factories, 2);
+  assert.ok(field.scene.scene.getObjectByName('Wide rice terraces'));
+  assert.ok(field.scene.scene.getObjectByName('Lower river surface'));
+  assert.equal(field.scene.scene.getObjectByName('Ruma Bolon'), undefined);
+  field.loader.unload();
+});
+
+test('Mother reaches the summit before the flood finishes and becomes a fish after jumping', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 3);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const mother = scene.scene.getObjectByName('The woman from the golden fish');
+  const fish = scene.scene.getObjectByName('Mother as the golden fish');
+  const lake = scene.scene.getObjectByName('Rising Lake Toba');
+  advance(9);
+  assert.ok(mother.visible && mother.position.y > 8);
+  assert.ok(lake.position.y < lakeLevel && !fish.visible);
+  advance(2);
+  assert.equal(lake.position.y, lakeLevel);
+  assert.ok(mother.visible && !fish.visible);
+  advance(1.5);
+  assert.ok(!mother.visible && fish.visible && fish.position.y > lakeLevel);
+  advance(1.5);
+  assert.equal(fish.visible, false);
+  scene.reset();
+  assert.ok(mother.visible && !fish.visible && mother.position.y === 0);
+  loader.unload();
+});

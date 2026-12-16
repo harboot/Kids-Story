@@ -96,7 +96,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round } = kit;
   const sound = createStorySound(audio);
-  createValley(THREE, scene, kit);
+  createValley(THREE, scene, kit, { lowerRiver: true });
   const village = createVillageLife(THREE, scene, kit, sound, reducedMotion);
   const yard = createYardGags(THREE, scene, kit, buildPorch(THREE, scene, kit), sound);
   const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: tableX - .16, z: tableZ - .69, yaw: .27 });

@@ -3,7 +3,7 @@ import { smooth, span } from '../../core/story-timeline.js';
 import { hill, hillHeight, riverLevel, valley } from './valley.js';
 
 export const lakeLevel = 5.86;
-export const floodHeight = time => riverLevel + (lakeLevel - riverLevel) * smooth(span(time, [7.65, 11.65]));
+export const floodHeight = time => riverLevel + (lakeLevel - riverLevel) * smooth(span(time, [7.65, 10.70]));
 
 export function createLakeWeather(THREE, scene, kit, lights) {
   const { mesh, matte, round } = kit;
