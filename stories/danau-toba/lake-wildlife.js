@@ -2,20 +2,19 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { lakeLevel } from './lake-weather.js';
-import { hill, hillHeight, valley } from './valley.js';
+import { hillContourPoint, hillHeight, hillRadiusAtHeight, valley } from './valley.js';
 
 export function createLakeWildlife(THREE, scene, kit, sound, reducedMotion) {
   const { mesh, round, facet, box, matte } = kit;
   const [hx, hz] = valley.hill;
   const shoreline = addGroup(THREE, scene, 'Shore rocks and reeds');
-  const shoreRadius = 1 - (1 - hill.crest) * lakeLevel / hill.height;
+  const shoreRadius = hillRadiusAtHeight(lakeLevel);
   const rock = [0xa29f85, 0xb7b192, 0x929785].map(matte);
   const reed = [0x718e51, 0x8fa55f].map(matte);
   for (let i = 0; i < 19; i++) {
     const angle = i * Math.PI * 2 / 19;
     const radius = shoreRadius + .012 * Math.sin(i * 2.4);
-    const x = hx + hill.radiusX * radius * Math.cos(angle);
-    const z = hz + hill.radiusZ * radius * Math.sin(angle);
+    const [x, z] = hillContourPoint(angle, radius);
     const y = hillHeight(x, z);
     mesh(facet, rock[i % 3], x, y - .06, z, .22 + i % 4 * .13, .19 + i % 3 * .07, .22 + i % 2 * .12, shoreline).rotation.y = angle;
     if (i % 3 === 0) for (const side of [-1, 0, 1]) {
@@ -69,7 +68,8 @@ export function createLakeWildlife(THREE, scene, kit, sound, reducedMotion) {
     return { bird, wings, i };
   });
 
-  const fishSpot = addGroup(THREE, scene, 'Ripple by the shore', hx + 3.36, lakeLevel + .03, hz + 3.65);
+  const [fishX, fishZ] = hillContourPoint(.93, shoreRadius + .080);
+  const fishSpot = addGroup(THREE, scene, 'Ripple by the shore', fishX, lakeLevel + .03, fishZ);
   const rippleGeometry = new THREE.RingGeometry(.86, 1, 22).rotateX(-Math.PI / 2);
   const wake = mesh(rippleGeometry, matte(0xb6d9d1), 0, .01, 0, .43, 1, .34, fishSpot);
   wake.name = 'Fish ripple';

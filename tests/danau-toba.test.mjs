@@ -300,10 +300,10 @@ test('Toba casts into the lowered river and the line stays attached as he lands 
   loader.unload();
 });
 
-test('the lunch scene has nine residents who can greet the player', () => {
+test('the lunch scene has twelve residents who can greet the player', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, 1);
   const residents = scene.tapTargets.filter(target => target.id.startsWith('resident-'));
-  assert.equal(residents.length, 9);
+  assert.equal(residents.length, 12);
   const carrier = residents[0];
   const origin = carrier.object.position.clone();
   const wavingArm = carrier.object.children.filter(child => child.name === 'Resident arm').at(-1);
@@ -356,4 +356,22 @@ test('Mother reaches the summit before the flood finishes and becomes a fish aft
   scene.reset();
   assert.ok(mother.visible && !fish.visible && mother.position.y === 0);
   loader.unload();
+});
+
+test('the fishing and lunch scenes share houses and villagers on both banks', () => {
+  const factories = story.load().sceneFactories;
+  const houses = [];
+  const villagers = [];
+  for (const index of [0, 1]) {
+    const { scene, loader } = buildScene(factories, index);
+    const homes = scene.scene.children.filter(object => object.name === 'Ruma Bolon');
+    houses.push(homes.map(home => [...home.position.toArray(), home.rotation.y]));
+    villagers.push(scene.tapTargets.filter(target => target.id.startsWith('resident-')).map(target => target.object.name));
+    loader.unload();
+  }
+  assert.deepEqual(houses[0], houses[1]);
+  assert.equal(houses[0].length, 13);
+  assert.ok(houses[0].filter(([x]) => x > 5).length >= 5);
+  assert.deepEqual(villagers[0], villagers[1]);
+  assert.equal(villagers[0].length, 12);
 });

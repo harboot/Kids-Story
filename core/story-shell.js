@@ -1,3 +1,4 @@
+import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
 import { createFadeTransition } from './cinematic.js';
@@ -333,30 +334,4 @@ export async function createStoryShell({ root, loadThree, stories }) {
     manager, view, audio, openStory, openPicker,
     get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, focus, playIntro,
   };
-}
-
-function renderReading(container, reading) {
-  function append(parent, tag, value) {
-    const element = document.createElement(tag);
-    element.textContent = value;
-    parent.append(element);
-    return element;
-  }
-  container.replaceChildren();
-  append(container, 'h1', reading.title).id = 'reading-title';
-  for (const { heading, paragraphs } of reading.sections) {
-    append(container, 'h2', heading);
-    for (const paragraph of paragraphs) append(container, 'p', paragraph);
-  }
-  append(container, 'h2', reading.factsHeading);
-  const facts = append(container, 'ul', '');
-  for (const fact of reading.facts) append(facts, 'li', fact);
-  const sources = append(container, 'p', 'Sources');
-  sources.className = 'reading-sources';
-  for (const { label, url } of reading.sources) {
-    const link = append(sources, 'a', label);
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-  }
 }

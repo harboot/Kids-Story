@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { smooth, span } from '../../core/story-timeline.js';
-import { hill, hillHeight, riverLevel, valley } from './valley.js';
+import { hillContourPoint, hillHeight, hillRadiusAtHeight, riverLevel, valley } from './valley.js';
 
 export const lakeLevel = 5.86;
 export const floodHeight = time => riverLevel + (lakeLevel - riverLevel) * smooth(span(time, [7.65, 10.70]));
@@ -23,9 +23,27 @@ export function createLakeWeather(THREE, scene, kit, lights) {
   }
   water.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   mesh(water, new THREE.MeshLambertMaterial({ vertexColors: true }), 0, 0, -8, 1, 1, 1, lake);
-  const shoreGeometry = new THREE.RingGeometry(.983, 1, 32).rotateX(-Math.PI / 2);
-  const shore = mesh(shoreGeometry, matte(0xbbd6bb), hx, .022, hz, 1, 1, 1, lake);
+  const shoreSegments = 96;
+  const shoreGeometry = new THREE.BufferGeometry();
+  const shorePositions = new THREE.BufferAttribute(new Float32Array(shoreSegments * 18), 3).setUsage(THREE.DynamicDrawUsage);
+  shoreGeometry.setAttribute('position', shorePositions);
+  const shore = mesh(shoreGeometry, new THREE.MeshBasicMaterial({ color: 0xbad8bd, side: THREE.DoubleSide }),
+    0, .022, 0, 1, 1, 1, lake);
+  shore.frustumCulled = false;
   shore.name = 'Shoreline around Samosir Island';
+  let previousLevel;
+  function updateShore(level) {
+    if (level === previousLevel) return;
+    previousLevel = level;
+    const radius = hillRadiusAtHeight(level);
+    for (let i = 0; i < shoreSegments; i++) {
+      const a = i * Math.PI * 2 / shoreSegments, b = (i + 1) * Math.PI * 2 / shoreSegments;
+      const nearA = hillContourPoint(a, radius + .001), farA = hillContourPoint(a, radius + .013);
+      const nearB = hillContourPoint(b, radius + .001), farB = hillContourPoint(b, radius + .013);
+      [nearA, nearB, farA, nearB, farB, farA].forEach(([x, z], vertex) => shorePositions.setXYZ(i * 6 + vertex, x, 0, z));
+    }
+    shorePositions.needsUpdate = true;
+  }
   const streaks = Array.from({ length: 22 }, (_, i) => {
     const angle = i * 2.399963, distance = 8 + i % 7 * 2.65;
     const glint = mesh(round, matte(i % 2 ? 0xa0c5bd : 0x86b7af), hx + Math.cos(angle) * distance, .019,
@@ -75,8 +93,7 @@ export function createLakeWeather(THREE, scene, kit, lights) {
       const clearing = smooth(span(time, [10.85, 13.1]));
       lake.position.y = floodHeight(time);
       lake.visible = lake.position.y > .008;
-      const radius = 1 - (1 - hill.crest) * lake.position.y / hill.height;
-      shore.scale.set(hill.radiusX * radius * 1.014, 1, hill.radiusZ * radius * 1.014);
+      if (lake.visible) updateShore(lake.position.y);
       for (const [i, { glint, x, z }] of streaks.entries()) {
         const wave = reducedMotion ? 0 : Math.sin(phase * .87 + i * 1.31);
         glint.position.x = x + .40 * wave;

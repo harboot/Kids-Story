@@ -40,8 +40,9 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
 - Meja papan, tikar berjumbai, bakul anyaman, dan garis pada daun bekal
   menambah detail di sekitar rumah.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
-- Sembilan warga mengobrol atau membawa bakul di sekitar rumah. Warga
-  melambaikan tangan saat diketuk.
+- Scene 1 dan 2 memakai tata letak 13 rumah Bolon yang sama di kedua sisi
+  sungai. Dua belas warga membawa bakul, menyapu, menampi beras, atau
+  mengobrol. Warga melambaikan tangan saat diketuk.
 - Rumpun rumput dan bunga mengisi sudut halaman. Sungai dan tepian miring
   memakai tinggi air Scene 1. Pohon dan hutan membingkai desa di luar jalur
   Samosir.
@@ -74,7 +75,8 @@ Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
 jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
 air mencapai tinggi akhirnya, Ibu melambaikan tangan, melompat, lalu
 berubah menjadi ikan mas. Kamera mengikuti percikan dan ikan sebelum
-kembali ke Samosir di puncak Pulau Samosir.
+kembali ke Samosir di puncak Pulau Samosir. Bukit memiliki bahu dan lereng
+yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
 
 - Genangan di puncak memunculkan riak. Ketukan bergantian juga memutar
   cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.

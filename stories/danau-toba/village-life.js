@@ -6,14 +6,17 @@ import { hillHeight, riverCenter } from './valley.js';
 
 const residents = [
   { name: 'Basket carrier', x: -7.85, z: -1.67, yaw: .65, shirt: 0x637e76, cloth: 0xad855d, basket: true, stride: .35 },
-  { name: 'Neighbor in red', x: -8.86, z: -2.68, yaw: .85, shirt: 0xa55b52, cloth: 0x655161 },
-  { name: 'Neighbor in ochre', x: -9.69, z: -2.41, yaw: 1.90, shirt: 0xb58a4e, cloth: 0x666d52 },
-  { name: 'Market-goer', x: -10.47, z: -5.86, yaw: .2, shirt: 0x737e62, cloth: 0x91595f, basket: true, stride: .65 },
-  { name: 'Village elder', x: -2.05, z: -5.06, yaw: -.76, shirt: 0x767398, cloth: 0x57636d, elder: true },
-  { name: 'Neighbor in blue', x: -3.04, z: -5.65, yaw: .52, shirt: 0x537c94, cloth: 0x9b765e },
+  { name: 'Rice winnower', work: 'winnow', x: -8.86, z: -2.68, yaw: .85, shirt: 0xa55b52, cloth: 0x655161 },
+  { name: 'Courtyard sweeper', work: 'sweep', x: -9.69, z: -2.41, yaw: 1.90, shirt: 0xb58a4e, cloth: 0x666d52 },
+  { name: 'Market-goer', x: -10.61, z: -4.79, yaw: .2, shirt: 0x737e62, cloth: 0x91595f, basket: true, stride: .65 },
+  { name: 'Village elder', work: 'chat', x: -2.05, z: -5.06, yaw: -.76, shirt: 0x767398, cloth: 0x57636d, elder: true },
+  { name: 'Neighbor in blue', work: 'chat', x: -3.04, z: -5.65, yaw: .52, shirt: 0x537c94, cloth: 0x9b765e },
   { name: 'Rice grower', x: -7.68, z: .21, yaw: 1.04, shirt: 0x9a815b, cloth: 0x786951, basket: true, stride: .41 },
   { name: 'Riverside neighbor', x: -1.03, z: -7.13, yaw: -.56, shirt: 0x916679, cloth: 0x6b8d61, basket: true, stride: .29 },
-  { name: 'Neighbor near the grove', x: -11.27, z: -7.08, yaw: .4, shirt: 0x6f8874, cloth: 0x8c6354 },
+  { name: 'East bank sweeper', work: 'sweep', x: 6.55, z: .86, yaw: -1.04, shirt: 0x73866a, cloth: 0xa16b57 },
+  { name: 'East bank basket carrier', x: 6.62, z: 3.14, yaw: -.51, shirt: 0x9a6673, cloth: 0x74825a, basket: true, stride: .45 },
+  { name: 'East bank rice winnower', work: 'winnow', x: 6.89, z: 6.57, yaw: -1.52, shirt: 0xa98355, cloth: 0x756580 },
+  { name: 'Neighbor near the grove', work: 'winnow', x: -11.27, z: -7.08, yaw: .4, shirt: 0x6f8874, cloth: 0x8c6354 },
 ];
 
 export function createVillageLife(THREE, scene, kit, sound, reducedMotion) {
@@ -59,7 +62,7 @@ export function createVillageLife(THREE, scene, kit, sound, reducedMotion) {
   const clothTrim = matte(0xd0a76c), sandals = matte(0x6c523d), dark = matte(0x4a3a35);
   const people = residents.map((person, index) => {
     const { name, x, z, yaw, shirt, cloth, basket, elder } = person;
-    const object = addGroup(THREE, village, name, x, 0, z, yaw);
+    const object = addGroup(THREE, village, name, x, hillHeight(x, z), z, yaw);
     object.scale.setScalar(.98 + index % 4 * .026);
     const skin = matte([0xb88564, 0xa87055, 0xc48b63][index % 3]);
     const hair = matte(elder ? 0xa6a197 : 0x3c302c);
@@ -100,6 +103,20 @@ export function createVillageLife(THREE, scene, kit, sound, reducedMotion) {
       mesh(new THREE.TorusGeometry(.144, .014, 5, 12), clothTrim, 0, -.036, 0, 1, .84, 1, load).rotation.x = Math.PI / 2;
       mesh(round, matte(0x82905a), 0, -.053, 0, .129, .051, .109, load);
     }
+    if (person.work === 'sweep') {
+      const broom = addGroup(THREE, arms[0], 'Broom', -.03, -.30, .02);
+      broom.rotation.x = -.16;
+      mesh(box, bark, 0, -.26, 0, .025, .65, .027, broom);
+      mesh(facet, clothTrim, 0, -.58, 0, .132, .109, .077, broom);
+    }
+    if (person.work === 'winnow') {
+      const tray = addGroup(THREE, arms[0], 'Winnowing tray', .087, -.277, .19);
+      const woven = new THREE.CylinderGeometry(.26, .21, .048, 12);
+      mesh(woven, clothTrim, 0, 0, 0, 1, 1, .76, tray);
+      mesh(round, matte(0xf1d48e), 0, .027, 0, .192, .041, .137, tray);
+      tray.rotation.x = .96;
+      arms[0].rotation.x = -.96;
+    }
     const greet = createActionClock(2.24);
     const target = { id: `resident-${index + 1}`, object,
       hit: createHitBox(THREE, object, { radius: .44, y: .79 }),
@@ -119,12 +136,28 @@ export function createVillageLife(THREE, scene, kit, sound, reducedMotion) {
         const wave = greeting < 0 ? 0 : Math.sin(Math.PI * greeting / 2.24) ** 2;
         object.position.x = person.x + Math.sin(phase) * stride;
         object.position.z = person.z + Math.cos(phase) * stride * .63;
+        object.position.y = hillHeight(object.position.x, object.position.z);
         object.rotation.y = person.yaw + .31 * Math.sin(phase);
         head.rotation.y = .20 * Math.sin(phase * 1.3);
         legs.forEach((leg, i) => { leg.rotation.x = (i ? 1 : -1) * stride * .48 * Math.sin(time * 6 + index); });
         arms[0].rotation.x = (person.basket ? -.15 : .08) + stride * .16 * Math.sin(time * 6 + index);
         arms[0].rotation.z = -.18;
+        arms[1].rotation.x = 0;
         arms[1].rotation.z = .17 + wave * (1.53 + .25 * Math.sin(greeting * 10.4));
+        const work = time * (person.work === 'sweep' ? 3.28 : 2.65) + index;
+        if (person.work === 'sweep') {
+          arms[0].rotation.x = -.19 + .12 * Math.cos(work);
+          arms[0].rotation.z = -.20 + .24 * Math.sin(work);
+          head.rotation.x = .21 + .061 * Math.sin(work);
+        } else if (person.work === 'winnow') {
+          arms[0].rotation.x = -.96 + .15 * Math.sin(work);
+          arms[0].rotation.z = -.13 + .11 * Math.cos(work);
+          arms[1].rotation.x = (-.66 + .16 * Math.sin(work)) * (1 - wave);
+          head.rotation.x = .21 + .047 * Math.sin(work);
+        } else if (person.work === 'chat') {
+          arms[0].rotation.x = -.38 - .24 * Math.sin(work);
+          head.rotation.x = .073 * Math.sin(work * 1.37);
+        }
       });
     },
     reset() { time = 0; people.forEach(({ greet }) => greet.reset()); },

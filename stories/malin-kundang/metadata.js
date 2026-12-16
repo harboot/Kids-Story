@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 const scenes = Object.freeze([Object.freeze({
   id: 'farewell',
   title: 'A Promise by the Sea',
@@ -14,7 +16,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Stone by the Sea',
   text: 'A storm drove the ship back toward shore. Malin knelt on the beach and asked his mother to forgive him. As the waves calmed, he turned to stone.',
-})]);
+}), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
   id: 'malin-kundang',
