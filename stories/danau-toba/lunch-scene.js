@@ -9,6 +9,7 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel, createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
+import { createVillageLife } from './village-life.js';
 import { createYardGags } from './yard-gags.js';
 import { createValley, valley, valleyGround } from './valley.js';
 
@@ -96,6 +97,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const { mesh, matte, round } = kit;
   const sound = createStorySound(audio);
   createValley(THREE, scene, kit);
+  const village = createVillageLife(THREE, scene, kit, sound, reducedMotion);
   const yard = createYardGags(THREE, scene, kit, buildPorch(THREE, scene, kit), sound);
   const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: tableX - .16, z: tableZ - .69, yaw: .27 });
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: childX, z: childZ, yaw: -.83 });
@@ -134,6 +136,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   });
 
   function update(dt) {
+    village.update(dt);
     yard.update(dt);
     const time = opening.update(dt);
     const replayTime = sniff.update(dt), quickTime = quickSniff.update(dt);
@@ -189,6 +192,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function reset() {
+    village.reset();
     yard.reset();
     for (const clock of [opening, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) clock.reset();
     update(0);
@@ -201,6 +205,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },
       { id: 'yard-hen', object: hen.object, hit: henHit, onTap() { if (!cluck.active) { cluck.start(); sound('cluck'); } } },
       ...yard.targets,
+      ...village.targets,
       { ...mother, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
     ].map(toTapTarget),

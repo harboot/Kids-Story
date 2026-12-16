@@ -40,6 +40,10 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
 - Meja papan, tikar berjumbai, bakul anyaman, dan garis pada daun bekal
   menambah detail di sekitar rumah.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
+- Sembilan warga mengobrol atau membawa bakul di sekitar rumah. Warga
+  melambaikan tangan saat diketuk.
+- Rumpun rumput dan bunga mengisi sudut halaman. Pohon dan barisan hutan
+  membingkai desa di luar jalur Samosir.
 
 ## Scene 3 — The Broken Promise
 

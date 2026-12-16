@@ -299,3 +299,20 @@ test('Toba casts into the lowered river and the line stays attached as he lands 
   assert.ok(float.position.y < -.5);
   loader.unload();
 });
+
+test('the lunch scene has nine residents who can greet the player', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 1);
+  const residents = scene.tapTargets.filter(target => target.id.startsWith('resident-'));
+  assert.equal(residents.length, 9);
+  const carrier = residents[0];
+  const origin = carrier.object.position.clone();
+  const wavingArm = carrier.object.children.filter(child => child.name === 'Resident arm').at(-1);
+  carrier.onTap();
+  for (let frame = 0; frame < 65; frame++) scene.update(1 / 60);
+  assert.ok(wavingArm.rotation.z > 1);
+  assert.ok(carrier.object.position.distanceTo(origin) > .15);
+  scene.reset();
+  assert.equal(wavingArm.rotation.z, .17);
+  assert.ok(carrier.object.position.distanceTo(origin) < .001);
+  loader.unload();
+});
