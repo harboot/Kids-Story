@@ -6,6 +6,9 @@ export const SOUNDS = Object.freeze({
   magic: bell([69, 74, 78, 81, 86], .035, { step: .22, duration: .62 }),
   promise: bell([62, 69, 74], .034, { step: .27, duration: .69 }),
   frog: bell([54, 48, 54], .032, { step: .19, duration: .21 }),
+  wrap: [noise(69, 55, .22, .028), noise(64, 51, .31, .02, .47)],
+  sniff: bell([67, 72, 76], .026, { step: .20, duration: .23 }),
+  cluck: [noise(78, 66, .13, .035), noise(84, 73, .14, .036, .22), noise(75, 63, .22, .035, .79)],
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

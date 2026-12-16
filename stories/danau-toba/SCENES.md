@@ -16,3 +16,14 @@ yang tertulis di kartu cerita.
 
 Bentuk rumah mengacu pada deskripsi rumah Batak Toba dalam
 [Arsitektur Tradisional Daerah Sumatera Utara](https://repositori.kemendikdasmen.go.id/7603/1/ARSITEKTUR%20TRADISIONAL%20DAERAH%20SUMATERA%20UTARA.pdf#page=46).
+
+## Scene 2 — A Lunch for Father
+
+Pembuka 12,85 detik dimulai di depan rumah Bolon yang sama. Ibu membuka
+bungkusan daun pisang di meja rendah. Uap nasi membuat Samosir bangkit dari
+tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
+
+- Bekal bergantian memutar cinematic Samosir mengendus nasi dan membuka
+  sedikit bungkusnya pada reaksi singkat. Ibu menoleh saat cinematic.
+- Ayam mengejar butir nasi, meluncur di atas daun pisang, lalu kembali.
+- Ibu dan Samosir melambaikan tangan saat diketuk.
