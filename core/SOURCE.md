@@ -30,6 +30,7 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
   `character-lab/humanoid.json`) instead of the Character Lab path.
 - `audio.js` stores mute and volume under `kids-story-muted` and
   `kids-story-volume`.
+- `audio.js` adds `speak(text)`: a short word through the browser's speech synthesis (an English voice), silent when muted, hidden or without such a voice (ABC Land's letter names).
 - `renderer.js` refreshes the (otherwise cached) shadow map every frame for a
   scene that sets `scene.userData.liveShadows` (Pinocchio scene 4).
 
@@ -37,7 +38,7 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 Written for Kids-Story (not copied): the story shell and its helpers
 (`story-shell.js`, `story-scene.js`, `story-picker.js`, `story-framing.js`,
-`scene-orbit.js`, `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints and firework bursts), `effects/splash.js` (pooled water droplets), `static-batch.js` (bakes
+`scene-orbit.js`, `scene-badge.js` (a short announcement at the top middle, the `badge` service every scene gets), `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints and firework bursts), `effects/splash.js` (pooled water droplets), `static-batch.js` (bakes
 static solid meshes of a group into one InstancedMesh per geometry), `path-mover.js` (even movement and smooth headings along a path, for story actions), `story-timeline.js` (easing helpers, the opening's story clock with its settle, a one-shot action clock and the every-other-tap story tap), `story-travel.js` (the characters' `travel` contract, the mover between a figure's own spot and the travel spot, a walk phase clock and the humanoid walk, carry and wave poses), `merge-parts.js` (merges plain parts per parent and material for fewer draw calls; moved from Pinocchio), `story-sound.js` (a story's cues by name) and `pwa.js`
 (registers the offline service worker `sw.js`, which `scripts/generate-sw.mjs`
 generates; Kids-World's release-based PWA was not copied).
