@@ -95,6 +95,13 @@ objects to see them react.
   animal head, gloves and a tail of their own (`characters.js`): a documented exception.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props
   and characters); stories share only `core/`.
+- "ABC Land" is a letter hunt, a documented exception: the camera stays on one spot at
+  a child's eye height and turns 360° in place (`rotateInPlace`, `lookUpLimit`,
+  `lookDownLimit`). Some things are shaped like capital letters; a tap shows the letter
+  badge ("A found!", `core/scene-badge.js`, the `badge` service) and says the letter's
+  name with the browser's English voice (`audio.speak`, the only spoken words). Nothing
+  is counted, required or saved, and there are no hints (user, 2026-12-16). See
+  `stories/abc-land/SCENES.md`.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 

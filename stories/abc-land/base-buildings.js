@@ -13,7 +13,6 @@ export const BASE_LAYOUT = Object.freeze({
   crates: around(322, 8),
   antenna: around(331, 9.5),
   flag: around(60, 4.6),
-  lamps: [around(45, 3.2), around(135, 3.2), around(225, 3.2), around(315, 3.2)],
 });
 
 const WHITE = 0xe9ecf3, GREY = 0x9aa3b5, ORANGE = 0xf07a2e, BLUE = 0x2b4fa8, WINDOW = 0x79d2ff;
@@ -95,8 +94,8 @@ export function createMoonBase(THREE, scene, kit) {
   const plants = addGroup(THREE, greenhouse, 'Greenhouse plants', 0, .2, 0);
   for (let i = 0; i < 7; i++) {
     const a = i * 2.2, r = i ? 1.1 : 0;
-    mesh(kit.facet, matte(i % 2 ? 0x56b85a : 0x7fd16a), Math.cos(a) * r, .45, Math.sin(a) * r, .35, .55, .35, plants);
-    if (i % 3 === 0) mesh(round, matte(0xff6a5a), Math.cos(a) * r, .8, Math.sin(a) * r, .12, .12, .12, plants);
+    mesh(kit.facet, matte(i % 2 ? 0x56b85a : 0x7fd16a), Math.cos(a) * r, .35, Math.sin(a) * r, .28, .42, .28, plants);
+    if (i % 3 === 0) mesh(round, matte(0xff6a5a), Math.cos(a) * r, .66, Math.sin(a) * r, .1, .1, .1, plants);
   }
 
   // Ordinary solar panels tilted on the ground (the E tower's look-alikes).
@@ -121,16 +120,11 @@ export function createMoonBase(THREE, scene, kit) {
   const beacon = new THREE.MeshLambertMaterial({ color: 0xff4d4d, emissive: 0xaa1010, flatShading: true });
   mesh(round, beacon, 0, 3.3, 0, .14, .14, .14, antenna).name = 'Antenna beacon';
 
-  // A flag beside the deck, and landing lamps round it.
+  // A flag beside the deck.
   const flag = place(addGroup(THREE, base, 'Flag'), L.flag);
   mesh(box, matte(GREY), 0, 1.1, 0, .06, 2.2, .06, flag);
   const cloth = addGroup(THREE, flag, 'Flag cloth', .03, 1.9, 0);
   mesh(box, matte(0xffd24a), .45, 0, 0, .9, .55, .03, cloth);
   mesh(kit.facet, matte(0xf05a5a), .45, 0, .02, .16, .16, .02, cloth);
-  const lamp = new THREE.MeshLambertMaterial({ color: 0xffe2a0, emissive: 0xc98a20, flatShading: true });
-  for (const spot of L.lamps) {
-    mesh(box, matte(GREY), spot.x, .15, spot.z, .25, .3, .25, base);
-    mesh(round, lamp, spot.x, .38, spot.z, .12, .12, .12, base).name = 'Landing lamp';
-  }
   return { base, domes, bottles, rover, chassis, wheels, greenhouse, plants, panels, crates, topCrate, antenna, beacon, flag, cloth };
 }

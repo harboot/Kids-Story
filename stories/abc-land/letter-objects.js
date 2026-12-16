@@ -12,7 +12,7 @@ export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee
 export const LETTER_LAYOUT = Object.freeze({
   A: around(25, 13.2),
   B: around(95, 10),
-  C: around(145, 66, 56),
+  C: around(145, 70, 43.7),
   D: { ...around(215, 17), y: HILL.top - .2 },
   E: around(285, 11),
 });
@@ -101,7 +101,7 @@ function buildC(THREE, kit, group) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, R, outer, Math.PI * 2 - outer, false);
   shape.absarc(d * R, 0, r * R, -inner, inner, true);
-  const glow = new THREE.MeshLambertMaterial({ color: 0xfff0b0, emissive: 0x8a7330, flatShading: true, fog: false });
+  const glow = new THREE.MeshLambertMaterial({ color: 0xfff0b0, emissive: 0xb89a40, flatShading: true, fog: false });
   const crescent = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 1.2, bevelEnabled: false, curveSegments: 18 }), glow);
   crescent.name = 'Crescent moon';
   group.add(crescent);

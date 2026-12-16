@@ -136,7 +136,7 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
     const burning = landed ? 0 : 1 - smooth(span(t, [S.flame[1] - .6, S.flame[1]]));
     rocket.flame.visible = burning > .01;
     rocket.flame.scale.set(burning, burning * (1 + .12 * Math.sin(time * 23)), burning);
-    rocket.hatch.rotation.x = 2.5 * (landed ? 1 : smooth(span(t, S.hatch)));
+    rocket.hatch.rotation.x = 2.1 * (landed ? 1 : smooth(span(t, S.hatch)));
     const dust = landed ? 0 : Math.sin(Math.PI * span(t, S.dust));
     const travel = astronaut.travel;
     astronaut.object.visible = landed || t >= S.out;
