@@ -18,11 +18,84 @@ export function createRandom(seed) {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
+// Craters dug into the ground: [angle, distance, radius]. Kept clear of the letters,
+// the base and the cast; the alien hides in the one at 120°.
+export const CRATERS = Object.freeze([[60, 6.4, 1.3], [120, 7.5, 1.6], [150, 15, 3.2], [175, 9, 1.8], [245, 8, 1.5],
+  [255, 20, 3.6], [320, 14, 2.4], [5, 22, 3], [75, 24, 2.8], [130, 30, 4], [195, 28, 3.4], [300, 26, 3],
+  [140, 4.6, .7], [200, 5, .6], [235, 12, 1], [100, 16, 1.2], [160, 22, 1.6], [338, 18, 1.4], [30, 30, 2.2],
+  [270, 6, .8], [165, 5.5, .55], [225, 26, 2], [345, 30, 2.6], [110, 36, 3], [60, 15.5, 1]].map(([a, d, r]) => ({ ...around(a, d), r })));
+
+// Smooth value noise for the ground's gentle rolls.
+const hash = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n); };
+function noise(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash(ix, iz), b = hash(ix + 1, iz), c = hash(ix, iz + 1), d = hash(ix + 1, iz + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** The Moon's ground height at (x, z): gentle rolls (flat round the deck) and craters. */
+export function terrainHeight(x, z) {
+  const r = Math.hypot(x, z);
+  const roll = Math.min(1, Math.max(0, (r - 3) / 4)) * (r < 14 ? .1 : .1 + Math.min(.5, (r - 14) * .03));
+  let h = roll * (noise(x * .35, z * .35) * .7 + noise(x * 1.1, z * 1.1) * .3 - .5) * 2;
+  for (const c of CRATERS) {
+    const d = Math.hypot(x - c.x, z - c.z) / c.r;
+    if (d > 1.7) continue;
+    const depth = .22 * c.r ** .6;
+    h += d < 1 ? -depth * (1 - d * d) : 0;
+    h += .5 * depth * Math.exp(-(((d - 1) / .28) ** 2));
+  }
+  return h;
+}
+
 /** The height the camera must clear at (x, z): the deck, the hill, else the ground. */
 export function moonGround(x, z) {
   if (Math.hypot(x, z) < DECK.radius) return DECK.top;
   if (Math.hypot(x - HILL.x, z - HILL.z) < HILL.radius) return HILL.top;
-  return Math.hypot(x, z) > 40 ? 6 : 0;
+  return Math.hypot(x, z) > 40 ? 6 : Math.max(0, terrainHeight(x, z));
+}
+
+/** The ground as one faceted mesh: dense near the child, coarser far away, with dust tones. */
+function createTerrain(THREE, parent) {
+  const segments = 180, reach = 98, geometry = new THREE.PlaneGeometry(2, 2, segments, segments);
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position, colors = new Float32Array(position.count * 3);
+  const dust = new THREE.Color(0x8f93a4), dark = new THREE.Color(0x646a7d), light = new THREE.Color(0xb3b6c3), tone = new THREE.Color();
+  const spread = u => Math.sign(u) * reach * Math.abs(u) ** 1.7;
+  for (let i = 0; i < position.count; i++) {
+    const x = spread(position.getX(i)), z = spread(position.getZ(i)), y = terrainHeight(x, z);
+    position.setXYZ(i, x, y, z);
+    let bowl = 0;
+    for (const c of CRATERS) { const d = Math.hypot(x - c.x, z - c.z) / c.r; if (d < 1) bowl = Math.max(bowl, 1 - d); }
+    const speck = noise(x * 2.3, z * 2.3);
+    tone.copy(dust).lerp(light, Math.max(0, speck - .55) * 1.6).lerp(dark, Math.min(1, bowl * 1.6 + Math.max(0, .4 - speck) * 1.4));
+    tone.toArray(colors, i * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const terrain = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  terrain.name = 'Moon terrain';
+  parent.add(terrain);
+  return terrain;
+}
+
+/** Thousands of pebbles as one instanced mesh, more of them near the child. */
+function createPebbles(THREE, parent, random, count = 420) {
+  const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ flatShading: true }), count);
+  pebbles.name = 'Pebbles';
+  const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(), place = new THREE.Vector3(), size = new THREE.Vector3();
+  const color = new THREE.Color(), tones = [0x7a7f90, 0x8a8e9e, 0x666b7c, 0xa3a7b4];
+  for (let i = 0; i < count; i++) {
+    const a = random() * Math.PI * 2, d = 3.2 + random() ** 1.4 * 30, x = Math.sin(a) * d, z = -Math.cos(a) * d, s = .04 + random() ** 2 * .16;
+    if (d < 5.5 && Math.abs(Math.atan2(x, -z)) < .55) { pebbles.setMatrixAt(i, matrix.makeScale(0, 0, 0)); continue; } // clear round the kid and the robot
+    place.set(x, terrainHeight(x, z) + s * .3, z);
+    turn.setFromEuler(euler.set(random() * 3, random() * 3, random() * 3));
+    pebbles.setMatrixAt(i, matrix.compose(place, turn, size.set(s * (1 + random() * .6), s * .6, s * (1 + random() * .5))));
+    pebbles.setColorAt(i, color.set(tones[i % tones.length]));
+  }
+  parent.add(pebbles);
+  return pebbles;
 }
 
 export function createMoonSurface(THREE, scene, kit) {
@@ -33,31 +106,29 @@ export function createMoonSurface(THREE, scene, kit) {
     sun: { color: 0xfff3dc, intensity: 2.3, position: [8, 12, 6] },
   });
   const ground = addGroup(THREE, scene, 'Moon ground');
-  const dust = matte(0x8e93a3), shade = matte(0x767b8c), pale = matte(0xa9adbb), rock = matte(0x6c7183);
-  mesh(new THREE.CylinderGeometry(1, 1, 1, 48), dust, 0, -.5, 0, 98, 1, 98, ground);
+  const shade = matte(0x767b8c), pale = matte(0xa9adbb), rock = matte(0x6c7183);
+  createTerrain(THREE, ground);
 
   const deck = addGroup(THREE, scene, 'Landing deck');
-  mesh(new THREE.CylinderGeometry(1, 1.05, 1, 16), matte(0x9aa3b5), 0, DECK.top / 2, 0, DECK.radius, DECK.top, DECK.radius, deck);
-  mesh(new THREE.CylinderGeometry(1, 1, 1, 16), matte(0xf09a3e), 0, DECK.top + .005, 0, DECK.radius * .55, .01, DECK.radius * .55, deck);
-  mesh(new THREE.CylinderGeometry(1, 1, 1, 16), matte(0x9aa3b5), 0, DECK.top + .01, 0, DECK.radius * .42, .012, DECK.radius * .42, deck);
-
-  // Craters: a low rim round a darker floor. Kept clear of the letters' spots.
-  const rim = new THREE.TorusGeometry(1, .28, 5, 14), floor = new THREE.CylinderGeometry(1, 1, 1, 14);
-  const craters = [[60, 6, 1.4], [120, 7.5, 1.6], [150, 15, 3.2], [175, 9, 1.8], [245, 8, 1.5], [255, 20, 3.6],
-    [320, 14, 2.4], [5, 22, 3], [75, 24, 2.8], [130, 30, 4], [195, 28, 3.4], [300, 26, 3]];
-  for (const [angle, distance, size] of craters) {
-    const spot = around(angle, distance);
-    mesh(rim, pale, spot.x, .02, spot.z, size, size * .9, size * .35, ground).rotation.x = Math.PI / 2;
-    mesh(floor, shade, spot.x, .01, spot.z, size * .92, .02, size * .92, ground);
+  const metal = matte(0x9aa3b5), dark = matte(0x5f6678);
+  mesh(new THREE.CylinderGeometry(1, 1.05, 1, 20), metal, 0, DECK.top / 2, 0, DECK.radius, DECK.top, DECK.radius, deck);
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 20), matte(0xf09a3e), 0, DECK.top + .005, 0, DECK.radius * .55, .01, DECK.radius * .55, deck);
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 20), metal, 0, DECK.top + .01, 0, DECK.radius * .42, .012, DECK.radius * .42, deck);
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    mesh(kit.round, dark, Math.sin(a) * DECK.radius * .93, DECK.top + .01, Math.cos(a) * DECK.radius * .93, .035, .02, .035, deck);
   }
 
-  // Rocks scattered round, more of them further out.
+  // Rocks scattered round, more of them further out, sitting on the rolling ground.
   const random = createRandom(11);
+  createPebbles(THREE, ground, random);
   for (let i = 0; i < 70; i++) {
-    const angle = random() * 360, distance = 4 + random() ** .7 * 34, size = .15 + random() ** 2 * (distance > 15 ? 1.4 : .5);
+    const angle = random() * 360, distance = 4 + random() ** .7 * 34, size = .1 + random() ** 2 * (distance > 15 ? 1.4 : distance > 8 ? .45 : .2);
     const spot = around(angle, distance);
     if (Math.hypot(spot.x - HILL.x, spot.z - HILL.z) < HILL.radius) continue;
-    const stone = mesh(facet, random() < .5 ? rock : shade, spot.x, size * .3, spot.z, size * (1 + random() * .6), size * (.6 + random() * .5), size * (1 + random() * .6), ground);
+    if (distance < 5.5 && (angle < 30 || angle > 330)) continue; // clear round the kid and the robot
+    if (CRATERS.some(c => Math.hypot(spot.x - c.x, spot.z - c.z) < c.r * .9)) continue;
+    const stone = mesh(facet, random() < .5 ? rock : shade, spot.x, terrainHeight(spot.x, spot.z) + size * .3, spot.z, size * (1 + random() * .6), size * (.6 + random() * .5), size * (1 + random() * .6), ground);
     stone.rotation.set(random(), random() * 6, random());
   }
 
@@ -76,6 +147,19 @@ export function createMoonSurface(THREE, scene, kit) {
     const spot = around(angle, distance);
     const peak = mesh(facet, i % 3 ? shade : pale, spot.x, -1, spot.z, size, 3 + random() * 6, size * .7, hills);
     peak.rotation.y = random() * 6;
+  }
+  // Footprints from the rocket to where the little astronaut stands, and the rover's tracks.
+  const print = matte(0x6a6f80);
+  const steps = [around(-4, 6.6), around(-16, 3.6)];
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8, x = steps[0].x + (steps[1].x - steps[0].x) * k, z = steps[0].z + (steps[1].z - steps[0].z) * k;
+    const heading = Math.atan2(steps[1].x - steps[0].x, steps[1].z - steps[0].z), side = i % 2 ? .13 : -.13;
+    const foot = mesh(kit.round, print, x + Math.cos(heading) * side, terrainHeight(x, z) + .005, z - Math.sin(heading) * side, .07, .012, .12, ground);
+    foot.rotation.y = heading;
+  }
+  for (const side of [-.62, .62]) for (let i = 0; i < 26; i++) {
+    const a = 196 + 4 - i * .9, d = 9 + i * .38 + side * .2, spot = around(a, d);
+    mesh(kit.box, print, spot.x, terrainHeight(spot.x, spot.z) + .005, spot.z, .22, .012, .14, ground).rotation.y = spot.yaw;
   }
   return { lights, ground, deck, hill };
 }

@@ -52,28 +52,52 @@ export const SPACE_INTRO = Object.freeze({
 // Where the rocket is during its landing (0 = on the pad), for the opening and its test.
 export const rocketHeight = t => 30 * (1 - smooth(span(t, SPACE_STEPS.descent)));
 
+// The astronaut's rocket: a round-bellied body tapering to a red nose, red bands, a
+// porthole, three swept fins that reach down to the ground as landing legs with pads,
+// an engine bell, and a hatch at the front that swings open.
 function createRocket(THREE, kit, parent) {
-  const { mesh, matte, round } = kit;
+  const { mesh, matte, round, box } = kit;
   const rocket = addGroup(THREE, parent, 'Landing rocket');
-  const white = matte(0xeef0f6), orange = matte(0xf07a2e), glass = matte(0x6fc6ff);
+  const white = matte(0xeef0f6), red = matte(0xe2483c), grey = matte(0x8d95a8), dark = matte(0x4a5164);
   const body = addGroup(THREE, rocket, 'Rocket body');
-  mesh(new THREE.CylinderGeometry(.62, .7, 2.6, 12), white, 0, 1.9, 0, 1, 1, 1, body);
-  mesh(new THREE.ConeGeometry(.62, 1.2, 12), orange, 0, 3.8, 0, 1, 1, 1, body);
-  mesh(round, glass, 0, 2.5, .58, .26, .26, .1, body);
+  const profile = [[.001, .82], [.5, .84], [.66, 1.05], [.74, 1.6], [.75, 2.2], [.7, 2.9], [.6, 3.45], [.44, 3.95], [.24, 4.35], [.001, 4.7]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  mesh(new THREE.LatheGeometry(profile, 14), white, 0, 0, 0, 1, 1, 1, body);
+  // The red nose and two bands follow the body's curve.
+  const nose = [[.001, 3.78], [.5, 3.78], [.44, 3.95], [.24, 4.35], [.001, 4.72]].map(([r, y]) => new THREE.Vector2(r * 1.02, y));
+  mesh(new THREE.LatheGeometry(nose, 14), red, 0, 0, 0, 1, 1, 1, body);
+  mesh(new THREE.CylinderGeometry(.765, .76, .16, 14), red, 0, 1.55, 0, 1, 1, 1, body);
+  mesh(new THREE.CylinderGeometry(.66, .71, .12, 14), red, 0, 3.05, 0, 1, 1, 1, body);
+  // Porthole with a metal rim, and a little lamp on the nose.
+  const glass = new THREE.MeshLambertMaterial({ color: 0x7fd0ff, emissive: 0x1c5a80, flatShading: true });
+  mesh(new THREE.CylinderGeometry(.24, .24, .08, 14), glass, 0, 2.45, .72, 1, 1, 1, body).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(.26, .05, 5, 16), grey, 0, 2.45, .74, 1, 1, 1, body);
+  mesh(round, matte(0xffd24a), 0, 4.72, 0, .07, .07, .07, body);
+  // The engine bell under the body.
+  mesh(new THREE.CylinderGeometry(.34, .5, .4, 12, 1, true), dark, 0, .62, 0, 1, 1, 1, body);
+  mesh(new THREE.CylinderGeometry(.36, .36, .06, 12), grey, 0, .83, 0, 1, 1, 1, body);
+  // Three swept fins reaching to the ground, with round landing pads.
+  const fin = new THREE.Shape([[0, 1.9], [.08, 1.9], [.62, 1.05], [.62, .05], [.42, .05], [0, 1.05]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const finGeometry = new THREE.ExtrudeGeometry(fin, { depth: .1, bevelEnabled: false }).translate(0, 0, -.05);
   for (let i = 0; i < 3; i++) {
-    const fin = addGroup(THREE, body, `Fin ${i + 1}`, 0, 0, 0, Math.PI / 3 + i * Math.PI * 2 / 3);
-    mesh(kit.box, orange, 0, .9, .78, .1, 1, .55, fin);
+    const leg = addGroup(THREE, body, `Fin ${i + 1}`, 0, 0, 0, Math.PI / 3 + i * Math.PI * 2 / 3);
+    // The fin's plane points outward along local +x; turn it so it points out along +z.
+    const blade = mesh(finGeometry, red, 0, 0, .6, 1, 1, 1, leg);
+    blade.rotation.y = -Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(.16, .2, .07, 10), grey, 0, .035, 1.12, 1, 1, 1, leg);
   }
+  // The hatch at the front, hinged on its left side, swings open; a dark doorway behind.
+  mesh(box, dark, 0, 1.38, .66, .5, .7, .1, body);
+  const hatch = addGroup(THREE, body, 'Rocket hatch', -.27, 1.02, .73);
+  mesh(box, matte(0xc9ced9), .27, .36, 0, .52, .72, .06, hatch);
+  mesh(box, red, .27, .62, .035, .4, .05, .02, hatch);
+  mesh(round, grey, .44, .36, .04, .035, .035, .02, hatch);
   const puff = new THREE.MeshLambertMaterial({ color: 0xdfe3ee, transparent: true, opacity: 0 });
   const cloud = addGroup(THREE, rocket, 'Rocket puff');
   for (let i = 0; i < 5; i++) mesh(round, puff, Math.cos(i * 1.3) * .6, .35, Math.sin(i * 1.3) * .6, .45, .3, .45, cloud).name = `Puff ${i + 1}`;
-  // The hatch at the front opens down into a little ramp.
-  const hatch = addGroup(THREE, body, 'Rocket hatch', 0, .62, .66);
-  mesh(kit.box, matte(0xc9ced9), 0, .37, 0, .5, .74, .06, hatch);
-  mesh(kit.box, orange, 0, .37, .035, .36, .05, .02, hatch);
-  // The flame under the rocket while it comes down.
+  // The flame under the engine bell while it comes down.
   const fire = new THREE.MeshBasicMaterial({ color: 0xffa13a, fog: false });
-  const flame = addGroup(THREE, rocket, 'Rocket flame', 0, .5, 0);
+  const flame = addGroup(THREE, rocket, 'Rocket flame', 0, .42, 0);
   mesh(new THREE.ConeGeometry(.42, 1.6, 10), fire, 0, -.8, 0, 1, 1, 1, flame).rotation.x = Math.PI;
   mesh(new THREE.ConeGeometry(.22, .9, 8), new THREE.MeshBasicMaterial({ color: 0xfff2a8, fog: false }), 0, -.45, 0, 1, 1, 1, flame).rotation.x = Math.PI;
   return { rocket, body, cloud, puff, hatch, flame };
@@ -136,7 +160,7 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
     const burning = landed ? 0 : 1 - smooth(span(t, [S.flame[1] - .6, S.flame[1]]));
     rocket.flame.visible = burning > .01;
     rocket.flame.scale.set(burning, burning * (1 + .12 * Math.sin(time * 23)), burning);
-    rocket.hatch.rotation.x = 2.1 * (landed ? 1 : smooth(span(t, S.hatch)));
+    rocket.hatch.rotation.y = -1.9 * (landed ? 1 : smooth(span(t, S.hatch)));
     const dust = landed ? 0 : Math.sin(Math.PI * span(t, S.dust));
     const travel = astronaut.travel;
     astronaut.object.visible = landed || t >= S.out;

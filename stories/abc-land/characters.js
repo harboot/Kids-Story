@@ -75,26 +75,51 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
   };
 }
 
-/** The robot: a round body on one wheel, two short arms and an antenna light. */
+/**
+ * The robot: a rounded body balancing on one wheel in a fork, a chest panel with
+ * buttons, a neck, a round head with a screen face (glowing eyes and a smile), ear
+ * bolts, two arms with little claws, and an antenna light on a short spring.
+ */
 export function createRobot(THREE, scene, kit, sound, { spot = CAST_LAYOUT.robot, theme = 'space' } = {}) {
   const { mesh, matte, box, round } = kit;
   const costume = costumeOf(theme, 'robot');
   const root = place(addGroup(THREE, scene, costume.name), spot);
   const body = addGroup(THREE, root, 'Robot body', 0, .55, 0);
-  mesh(new THREE.TorusGeometry(.22, .08, 6, 14), matte(0x3d4252), 0, -.2, 0, 1, 1, 1, body).rotation.y = Math.PI / 2;
-  mesh(round, matte(0xeceff6), 0, .1, 0, .42, .4, .4, body);
-  mesh(box, matte(0x2a3550), 0, .18, .33, .5, .24, .1, body);
+  const shell = matte(0xeceff6), metal = matte(0x9aa3b5), dark = matte(0x3d4252), orange = matte(0xf07a2e), screen = matte(0x1d2740);
+  // The wheel in its fork.
+  mesh(new THREE.CylinderGeometry(.19, .19, .12, 14), dark, 0, -.33, 0, 1, 1, 1, body).rotation.z = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.08, .08, .14, 10), orange, 0, -.33, 0, 1, 1, 1, body).rotation.z = Math.PI / 2;
+  for (const side of [-1, 1]) mesh(box, metal, side * .1, -.22, 0, .04, .26, .14, body);
+  mesh(box, metal, 0, -.1, 0, .26, .05, .16, body);
+  // The rounded body with a chest panel and three buttons.
+  mesh(new THREE.SphereGeometry(1, 14, 10), shell, 0, .08, 0, .33, .28, .29, body);
+  mesh(new THREE.CylinderGeometry(.34, .34, .05, 16), orange, 0, -.04, 0, 1, 1, .88, body);
+  mesh(box, screen, 0, .1, .26, .26, .14, .04, body);
+  const buttons = [0xe84a4a, 0xf5c723, 0x3fb85a].map(color => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(.35), flatShading: true }));
+  buttons.forEach((button, i) => mesh(round, button, -.08 + i * .08, .1, .285, .025, .025, .015, body));
+  // Neck and head.
+  mesh(new THREE.CylinderGeometry(.06, .08, .1, 10), metal, 0, .37, 0, 1, 1, 1, body);
+  const head = addGroup(THREE, body, 'Robot head', 0, .55, 0);
+  mesh(new THREE.SphereGeometry(1, 14, 10), shell, 0, 0, 0, .29, .23, .26, head);
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, false, -Math.PI * .32, Math.PI * .64), screen, 0, 0, 0, .275, .2, .262, head);
   const eyes = new THREE.MeshLambertMaterial({ color: 0x8ff5ff, emissive: 0x2fb6c9, flatShading: true });
-  for (const x of [-.12, .12]) mesh(round, eyes, x, .19, .39, .06, .06, .03, body);
-  mesh(box, matte(0xf07a2e), 0, -.08, .37, .3, .05, .05, body);
+  for (const x of [-.085, .085]) mesh(round, eyes, x, .03, .27, .045, .055, .02, head);
+  mesh(new THREE.TorusGeometry(.06, .012, 3, 10, Math.PI), eyes, 0, -.04, .272, 1, 1, 1, head).rotation.z = Math.PI;
   for (const side of [-1, 1]) {
-    const arm = addGroup(THREE, body, side < 0 ? 'Robot left arm' : 'Robot right arm', side * .42, .05, 0);
-    mesh(box, matte(0x9aa3b5), side * .1, -.08, 0, .07, .26, .07, arm);
-    mesh(round, matte(0xf07a2e), side * .12, -.24, 0, .07, .07, .07, arm);
+    mesh(new THREE.CylinderGeometry(.06, .06, .06, 10), metal, side * .29, 0, 0, 1, 1, 1, head).rotation.z = Math.PI / 2;
+    mesh(round, orange, side * .33, 0, 0, .035, .035, .035, head);
   }
-  mesh(box, matte(0x9aa3b5), 0, .6, 0, .04, .46, .04, body);
+  // Arms: a shoulder ball, an arm and a two-finger claw.
+  for (const side of [-1, 1]) {
+    const arm = addGroup(THREE, body, side < 0 ? 'Robot left arm' : 'Robot right arm', side * .33, .12, 0);
+    mesh(round, metal, 0, 0, 0, .06, .06, .06, arm);
+    mesh(new THREE.CylinderGeometry(.03, .03, .22, 8), metal, side * .02, -.12, 0, 1, 1, 1, arm);
+    for (const f of [-1, 1]) mesh(box, orange, side * .02 + f * .03, -.26, 0, .025, .07, .04, arm);
+  }
+  // A short spring and the antenna light on top of the head.
+  for (let k = 0; k < 4; k++) mesh(new THREE.TorusGeometry(.03, .009, 3, 8), metal, 0, .24 + k * .025, 0, 1, 1, 1, head).rotation.x = Math.PI / 2;
   const light = new THREE.MeshLambertMaterial({ color: 0xfff2b0, emissive: 0x806a10, flatShading: true });
-  mesh(round, light, 0, .85, 0, .09, .09, .09, body).name = 'Robot antenna light';
+  mesh(round, light, 0, .9, 0, .085, .085, .085, body).name = 'Robot antenna light';
   costume.dress(THREE, kit, { body });
   const idleLight = light.emissive.clone(), letterLight = new THREE.Color();
   const arms = body.children.filter(child => child.name.startsWith('Robot') && child.name.endsWith('arm'));
