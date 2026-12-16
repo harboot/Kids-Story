@@ -2,19 +2,34 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/danau-toba/index.js';
 import { INTRO, POSE, REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
+import { createStoryIntro } from '../core/story-intro.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, lakeGround } from '../stories/danau-toba/lake-scene.js';
+import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BITE_REPLAY, BROKEN_INTRO, BROKEN_POSE, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, lunchGround } from '../stories/danau-toba/lunch-scene.js';
-import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
+import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
 for (const scale of [1, PORTRAIT_SCALE]) {
   test(`Toba opening and replay cameras clear the valley at scale ${scale}`, () => {
     for (const plan of [INTRO, REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [BROKEN_INTRO, BITE_REPLAY]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
+    assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
+    assertCameraClear(ISLAND_VIEW, (x, z) => Math.max(lakeLevel, lakeGround(x, z)), 38, scale, LAKE_POSE);
+    const orbit = createSceneOrbit(LAKE_POSE);
+    orbit.setDistanceScale(scale);
+    const intro = createStoryIntro(LAKE_INTRO);
+    intro.play();
+    for (let frame = 0; frame <= LAKE_INTRO.duration * 60; frame++) {
+      const [, y] = intro.apply(orbit.pose(), scale).position;
+      assert.ok(y > floodHeight(frame / 60) + CAMERA_CLEARANCE, `camera stays above rising water at frame ${frame}`);
+      intro.update(1 / 60);
+    }
   });
 }
-checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly)$/, retap: true });
+checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves)$/, retap: true });
 checkMergeSafety(story);
 
 test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
@@ -122,5 +137,42 @@ test('three bites leave one grain, Toba breaks his promise, and the field intera
   scene.reset();
   assert.equal(food.visible, true);
   assert.equal(grain.visible, false);
+  loader.unload();
+});
+
+test('Samosir climbs out of the flood and the finale changes from rain to a playable dry summit', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 3);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const samosir = scene.scene.getObjectByName('Samosir');
+  const mother = scene.scene.getObjectByName('The woman from the golden fish');
+  const lake = scene.scene.getObjectByName('Rising Lake Toba');
+  const rain = scene.scene.getObjectByName('Valley rain');
+  const bird = scene.scene.getObjectByName('Summit bird');
+  const ripple = scene.scene.getObjectByName('Puddle ripple');
+  const puddle = scene.tapTargets.find(target => target.id === 'summit-puddle');
+  const leaves = scene.tapTargets.find(target => target.id === 'wet-leaves');
+  assert.equal(lake.visible, false);
+  assert.equal(mother.visible, true);
+  assert.equal(puddle.object.visible, false);
+  for (let frame = 0; frame < 14 * 60; frame++) {
+    scene.update(1 / 60);
+    if (lake.visible) assert.ok(samosir.position.y > lake.position.y, 'Samosir stays above the rising lake');
+    if (frame === 390) assert.equal(rain.visible, true);
+  }
+  assert.equal(samosir.position.y, 8.15);
+  assert.equal(lake.position.y, lakeLevel);
+  assert.equal(rain.visible, false);
+  assert.equal(puddle.object.visible, true);
+  assert.equal(puddle.cinematic(), ISLAND_VIEW);
+  puddle.onTap();
+  advance(.35);
+  assert.equal(ripple.visible, true);
+  leaves.onTap();
+  advance(.9);
+  assert.equal(bird.visible, true);
+  scene.reset();
+  assert.equal(lake.visible, false);
+  assert.equal(bird.visible, false);
+  assert.equal(samosir.position.y, 0);
   loader.unload();
 });

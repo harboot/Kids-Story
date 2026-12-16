@@ -6,7 +6,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { createValleyCharacter } from './characters.js';
+import { addFieldHat, createValleyCharacter } from './characters.js';
 import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { createValley, valley, valleyGround } from './valley.js';
@@ -104,11 +104,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   createFieldProps(THREE, scene, kit);
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start[0], z: start[2], yaw: 1.02, animateFace: true });
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: 1.12, animateFace: true });
-  const hat = addGroup(THREE, samosir.head, 'Samosir’s woven field hat', 0, .19, 0);
-  const straw = matte(0xbd9b62);
-  mesh(new THREE.CylinderGeometry(.145, .207, .045, 11), straw, 0, .002, 0, 1, 1, 1, hat);
-  mesh(round, straw, 0, .037, -.011, .123, .08, .111, hat);
-  mesh(new THREE.CylinderGeometry(.112, .134, .025, 11), matte(0x8b5945), 0, .045, -.011, 1, 1, 1, hat);
+  const hat = addFieldHat(THREE, samosir.head, kit);
   const parcel = createRiceParcel(THREE, scene, kit);
   const dragonfly = createDragonfly(THREE, scene, kit);
   const hatPoint = new THREE.Vector3(), carryPoint = new THREE.Vector3();

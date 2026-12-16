@@ -12,6 +12,12 @@ export const SOUNDS = Object.freeze({
   bite: [noise(79, 63, .12, .028), ...bell([71, 76], .024, { step: .13, duration: .18 })],
   outburst: [tone(54, 43, .39, .041), ...bell([53, 48], .022, { step: .22, duration: .39 })],
   dragonfly: bell([81, 86, 83], .022, { step: .18, duration: .20 }),
+  warning: bell([60, 65, 62], .035, { step: .26, duration: .47 }),
+  storm: [noise(50, 40, 1.62, .052), noise(74, 66, 1.43, .028, .30)],
+  flood: [noise(65, 48, 1.4, .044), noise(55, 62, 1.31, .026, .8)],
+  clearSky: bell([62, 69, 74, 78], .037, { step: .30, duration: .77 }),
+  puddle: [noise(83, 63, .19, .031), ...bell([79, 83], .023, { step: .19 })],
+  bird: bell([78, 84, 86, 81], .031, { step: .15, duration: .18 }),
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

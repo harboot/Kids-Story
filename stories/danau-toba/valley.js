@@ -9,13 +9,19 @@ export const valley = Object.freeze({
 });
 export const riverCenter = z => 2.8 + 1.05 * Math.sin(z * .19);
 export const riverLevel = -.08;
+export const hill = Object.freeze({ height: 8.15, radiusX: 10.7, radiusZ: 8.8, crest: .28 });
+
+export function hillHeight(x, z) {
+  const [hx, hz] = valley.hill;
+  const radius = Math.hypot((x - hx) / hill.radiusX, (z - hz) / hill.radiusZ);
+  return hill.height * Math.max(0, Math.min(1, (1 - radius) / (1 - hill.crest)));
+}
 
 export function valleyGround(x, z) {
   for (const [cx, cz, scale] of valley.houses) {
     if (Math.abs(x - cx) < 2.5 * scale && Math.abs(z - cz) < 3 * scale) return 5.6 * scale;
   }
-  const [hx, hz] = valley.hill;
-  return Math.max(0, 6.4 * (1 - Math.hypot((x - hx) / 9, (z - hz) / 7)));
+  return hillHeight(x, z);
 }
 
 function createBolon(THREE, scene, kit, x, z, scale) {
@@ -72,9 +78,39 @@ function createBolon(THREE, scene, kit, x, z, scale) {
   }
 }
 
+function createHill(THREE, kit) {
+  const [x, z] = valley.hill;
+  const rings = [0, hill.crest, .48, .73, 1];
+  const palette = [0x899b54, 0x778e49, 0x708249, 0x808e55].map(color => new THREE.Color(color));
+  const positions = [], colors = [];
+  const segments = 32;
+  function point(radius, i) {
+    const angle = i / segments * Math.PI * 2;
+    const px = x + Math.cos(angle) * hill.radiusX * radius;
+    const pz = z + Math.sin(angle) * hill.radiusZ * radius;
+    return [px, hillHeight(px, pz), pz];
+  }
+  for (let ring = 0; ring < rings.length - 1; ring++) for (let i = 0; i < segments; i++) {
+    const a = point(rings[ring], i), b = point(rings[ring + 1], i);
+    const c = point(rings[ring], i + 1), d = point(rings[ring + 1], i + 1);
+    positions.push(...a, ...c, ...b, ...c, ...d, ...b);
+    for (let vertex = 0; vertex < 6; vertex++) {
+      const color = palette[ring];
+      const shade = .94 + .075 * Math.sin(i * 2.11 + Math.floor(vertex / 3));
+      colors.push(color.r * shade, color.g * shade, color.b * shade);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true });
+  kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
+}
+
 export function createValley(THREE, scene, kit) {
   const { mesh, round, box, facet, matte } = kit;
-  setupSceneLighting(THREE, scene, {
+  const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
     hemisphere: [0xfff1ce, 0x879d61, 1.5],
     sun: { color: 0xffdfaa, intensity: 1.9, position: [-8, 13, 7] },
@@ -100,7 +136,7 @@ export function createValley(THREE, scene, kit) {
       z => riverCenter(z) + side * 1.92 + .20, .009, matte(0xad9b70));
   }
   for (const [x, z, scale] of valley.houses) createBolon(THREE, scene, kit, x, z, scale);
-  mesh(facet, matte(0x718346), valley.hill[0], 0, valley.hill[1], 10, 7.1, 8).name = 'Samosir’s hill';
+  createHill(THREE, kit);
   for (let i = 0; i < 9; i++) {
     mesh(round, matte(i % 2 ? 0x688e79 : 0x739184), -39 + i * 10, -.1, -37 - i % 3 * 4, 13, 8 + i % 4 * 2.4, 12);
   }
@@ -109,7 +145,7 @@ export function createValley(THREE, scene, kit) {
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
     [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
-    const y = x === valley.hill[0] && z === valley.hill[1] ? 5.65 : 0;
+    const y = hillHeight(x, z);
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);
     for (let i = 0; i < 3; i++) {
       mesh(round, leaves[i], x + (i - 1) * .66 * scale, y + (2.21 + i % 2 * .65) * scale,
@@ -137,4 +173,5 @@ export function createValley(THREE, scene, kit) {
     mesh(facet, matte(0xa9a38d), riverCenter(z) - 1.55 + (i % 3) * .22, .02, z, .31, .18, .25);
   }
   for (let i = 0; i < 8; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
+  return lights;
 }

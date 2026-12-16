@@ -40,3 +40,16 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 - Capung naik dari tangkai rumput ke topi anyaman Samosir. Ia ikut terbawa
   saat Samosir bergerak, lalu terbang kembali.
 - Toba dan Samosir bisa merespons ketukan dengan lambaian.
+
+## Scene 4 — A Lake and an Island
+
+Samosir menyusul Ibu di depan rumah Bolon. Ibu menunjuk bukit dan
+menyuruhnya segera naik. Samosir berlari melewati jembatan bambu dan
+mendaki. Hujan deras turun sementara air sungai meluap dan memenuhi
+lembah. Kamera tetap dekat dengan Samosir ketika hujan reda dan air
+terlihat mengelilingi bukit yang kini menjadi Pulau Samosir.
+
+- Genangan di puncak memunculkan riak. Ketukan bergantian juga memutar
+  cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.
+- Daun basah menumpahkan tetesan air dan memunculkan burung kecil.
+- Samosir melambaikan tangan saat diketuk setelah pembuka.
