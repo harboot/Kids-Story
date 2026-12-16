@@ -20,7 +20,7 @@ const isBoy = scene => { let gloves = 0, shown = 0; scene.scene.traverse(n => { 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
 
 test('home: the last scene of the nine, turning only round the workshop front', () => {
-  assert.equal(FACTORIES.length, 9);
+  assert.equal(FACTORIES.length, 10);
   assert.equal(FACTORIES[8].id, 'home');
   const { loader, scene } = build();
   assert.ok(scene.config.turnLimit > 0 && scene.config.turnLimit < Math.PI / 2);

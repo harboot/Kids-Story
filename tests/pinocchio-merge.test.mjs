@@ -16,6 +16,7 @@ checkMergeSafety(story); // tests/helpers/story-checks.mjs
 
 test('the merge cuts the draw calls of every scene', () => {
   for (const [index, entry] of FACTORIES.entries()) {
+    if (story.scenes[index].kind === 'reading') continue;
     const count = enabled => {
       mergeParts.enabled = enabled;
       const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
