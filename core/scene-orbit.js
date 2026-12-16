@@ -6,11 +6,12 @@
 // `turnLimit` (radians, optional) keeps the turn within ±turnLimit of the starting
 // side instead of a full 360°. An optional turnRange gives signed bounds.
 // With rotateInPlace, the camera pans and tilts
-// from the starting position and only its look target moves.
+// from the starting position and only its look target moves; `lookUpLimit` and
+// `lookDownLimit` (degrees above and below the horizon) then bound the pitch.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, turnRange = null, rotateInPlace = false }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, turnRange = null, rotateInPlace = false, lookUpLimit, lookDownLimit }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
@@ -77,7 +78,15 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     pose() {
       const a = startAngle + angle, height = (position[1] - target[1]) * distanceScale, across = radius * distanceScale;
       let rise = height * (1 + tilt * tiltRange);
-      if (tilt > 0) { // up: from the normal angle to 20° beyond the 30% height
+      if (tilt > 0 && rotateInPlace && lookUpLimit !== undefined) {
+        const startPitch = Math.atan2(-height, across);
+        const limit = lookUpLimit * Math.PI / 180;
+        rise = -across * Math.tan(startPitch + (limit - startPitch) * tilt);
+      } else if (tilt < 0 && rotateInPlace && lookDownLimit !== undefined) {
+        const startPitch = Math.atan2(-height, across);
+        const limit = -lookDownLimit * Math.PI / 180;
+        rise = -across * Math.tan(startPitch + (limit - startPitch) * -tilt);
+      } else if (tilt > 0) {
         const from = Math.atan2(height, across), to = Math.atan2(height * (1 + tiltRange), across) + tiltUp * Math.PI / 180;
         rise = across * Math.tan(Math.min(1.4, from + (to - from) * tilt));
       }

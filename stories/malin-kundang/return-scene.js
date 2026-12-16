@@ -17,9 +17,10 @@ const settle = 13.6;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
 export const RETURN_POSE = {
-  position: [12.7, 2.72, 1.38],
-  target: [1.75, 1.58, 1.05],
-  turnRange: [-65 * Math.PI / 180, 35 * Math.PI / 180],
+  position: [3.19, 1.7, -3.21],
+  target: [2.4, 1.45, 2.8],
+  framing: { verticalFov: 55, maxDistanceScale: 1 },
+  lookUpLimit: 75,
   rotateInPlace: true,
 };
 export const RETURN_INTRO = {
@@ -51,6 +52,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   const wife = createVillager(THREE, scene, kit, 'wife', 0, 0, 0, sound);
   const fisher = createVillager(THREE, scene, kit, 'fisher', -1.89, .35, 1.49, sound);
   const vendor = createVillager(THREE, scene, kit, 'vendor', -2.58, .12, 1.1, sound);
+  const mother = createVillager(THREE, scene, kit, 'mother', -3.8, -5.9, .45, sound);
   const crew = createVillager(THREE, ship, kit, 'sailor', 1.05, -.96, -2.6, sound);
   crew.object.position.y = DECK;
   const wood = matte(0x885f44), dark = matte(0x543e32), light = matte(0xbd9561), iron = matte(0x594741);
@@ -119,6 +121,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     const runner = message.progress(smooth(span(t, [9.34, 12.45])));
     fisher.object.position.set(...runner.position);
     fisher.object.rotation.y = 1.49 + 2.08 * smooth(span(t, [9.19, 9.9]));
+    mother.pose(dt, { wave: .48 * hold(t, [11.7, settle], .7) });
     fisher.pose(dt, { walk: hold(t, [9.34, 12.02], .41), wave: .55 * hold(t, [8.44, 9.14], .4) });
     vendor.pose(dt);
     crew.pose(dt, { wave: .45 * hold(t, [3.3, 4.62], .76) });
@@ -130,14 +133,14 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     clock.reset();
     gags.reset();
     for (const action of [lift, scuttle, sailsCue]) action.reset();
-    for (const actor of [malin, wife, fisher, vendor, crew]) actor.reset();
+    for (const actor of [malin, wife, fisher, vendor, mother, crew]) actor.reset();
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[1], ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
     update, reset,
-    tapTargets: [malin, wife, fisher, vendor, crew, ...gags.targets,
+    tapTargets: [malin, wife, fisher, vendor, mother, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
       { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
       { id: 'trading-ship', object: ship, onTap() { sailsCue.start(); sound('sail'); } },

@@ -77,6 +77,7 @@ export function worstJointStep(scene, { warmup = 120, retap = false } = {}) {
 export function checkScaleAndTempo(story, { main, scenery = /^$/, wholeHidden = true, retap = false, mainLabel } = {}) {
   const factories = story.load().sceneFactories;
   factories.forEach((entry, index) => {
+    if (story.scenes[index]?.kind === 'reading') return;
     const mainId = typeof main === 'string' ? main : main?.[entry.id];
     const sizeLabel = mainId ? `, and ${mainLabel ?? 'the main character'} is the largest` : '';
     test(`${entry.id}: no tappable character is too small${sizeLabel}`, () => {
@@ -158,19 +159,22 @@ export function measureScene(root) {
 export function checkMergeSafety(story) {
   const factories = story.load().sceneFactories;
   const snapshot = mesh => [...mesh.matrix.elements.map(n => n.toFixed(5)), mesh.visible, mesh.parent?.uuid, mesh.material.uuid, mesh.geometry.uuid, mesh.geometry.attributes.position.version].join('|');
-  factories.forEach((entry, index) => test(`${entry.id}: merged parts never change by themselves`, () => {
-    mergeParts.enabled = false;
-    try {
-      const { loader, scene } = buildScene(factories, index);
-      const candidates = mergeCandidates(scene.scene).filter(mesh => mesh.visible);
-      const start = candidates.map(mesh => { mesh.updateMatrix(); return snapshot(mesh); });
-      const check = when => candidates.forEach((mesh, i) => { mesh.updateMatrix(); assert.equal(snapshot(mesh), start[i], `${mesh.parent?.name} › a part changes ${when}`); });
-      for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
-      for (const round of [0, 1]) for (const target of scene.tapTargets) {
-        target.onTap({});
-        for (let frame = 0; frame < 60 * (round ? 1 : 4.5); frame++) { scene.update(1 / 60); if (frame % 6 === 0) check(`after a tap on ${target.id}`); }
-      }
-      loader.unload();
-    } finally { mergeParts.enabled = true; }
-  }));
+  factories.forEach((entry, index) => {
+    if (story.scenes[index]?.kind === 'reading') return;
+    test(`${entry.id}: merged parts never change by themselves`, () => {
+      mergeParts.enabled = false;
+      try {
+        const { loader, scene } = buildScene(factories, index);
+        const candidates = mergeCandidates(scene.scene).filter(mesh => mesh.visible);
+        const start = candidates.map(mesh => { mesh.updateMatrix(); return snapshot(mesh); });
+        const check = when => candidates.forEach((mesh, i) => { mesh.updateMatrix(); assert.equal(snapshot(mesh), start[i], `${mesh.parent?.name} › a part changes ${when}`); });
+        for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
+        for (const round of [0, 1]) for (const target of scene.tapTargets) {
+          target.onTap({});
+          for (let frame = 0; frame < 60 * (round ? 1 : 4.5); frame++) { scene.update(1 / 60); if (frame % 6 === 0) check(`after a tap on ${target.id}`); }
+        }
+        loader.unload();
+      } finally { mergeParts.enabled = true; }
+    });
+  });
 }

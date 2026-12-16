@@ -1,3 +1,4 @@
+import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
 import { createFadeTransition } from './cinematic.js';
@@ -8,6 +9,7 @@ import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
 import { createTapFocus, focusAmount } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
+import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
@@ -23,6 +25,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
+  const readingPanel = $('#story-reading'), readingContent = $('#reading-content');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
@@ -38,11 +41,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const drone = url.searchParams.get('view') === 'drone' ? createDroneView(THREE, {
     canvas, controls: $('#drone-controls'), coordinates: $('#drone-coordinates'),
     startButton: $('#drone-start'), mapButton: $('#drone-map'), marker: $('#drone-marker'),
+    copyButton: $('#drone-copy'), copyStatus: $('#drone-copy-status'),
   }) : null;
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
-  const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
+  const badge = createSceneBadge($('#scene-badge'));
+  const loader = createSceneLoader(THREE, { services: { audio, reducedMotion, badge } });
   const intro = createStoryIntro();
   const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
@@ -65,7 +70,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // Landscape keeps the scene's framing; portrait widens the view and steps back.
   function applyFraming() {
-    if (!active) return;
+    if (!active || active.reading) return;
     const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
@@ -79,29 +84,43 @@ export async function createStoryShell({ root, loadThree, stories }) {
     fade,
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
+      if (scene.reading) { orbit = null; return; }
       orbit = createSceneOrbit({
         position: scene.position,
         target: scene.target,
         turnLimit: scene.config?.turnLimit ?? null,
         turnRange: scene.config?.turnRange,
         rotateInPlace: scene.config?.rotateInPlace,
+        lookUpLimit: scene.config?.lookUpLimit,
+        lookDownLimit: scene.config?.lookDownLimit,
       });
     },
     onChange(scene, index, count) {
       active = scene;
+      badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
+      root.toggleAttribute('data-reading', Boolean(scene?.reading));
+      readingPanel.hidden = !scene?.reading;
       if (!scene) return;
-      applyFraming();
-      view.sceneChanged();
       audio.setScore(scene.music ?? null);
       focus.stop();
       moment.stop();
       intro.setIntro(scene.config.intro);
-      if (drone) {
-        drone.open(scene);
-        root.dataset.drone = 'map';
+      if (scene.reading) {
+        intro.stop();
+        renderReading(readingContent, scene.reading);
+        readingPanel.scrollTop = 0;
+        readingPanel.focus({ preventScroll: true });
+      } else {
+        readingContent.replaceChildren();
+        applyFraming();
+        view.sceneChanged();
+        if (drone) {
+          drone.open(scene);
+          root.dataset.drone = 'map';
+        }
+        playIntro();
       }
-      playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
@@ -118,7 +137,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => Boolean(active) && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
@@ -169,7 +188,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     if (turned || flying || moving || focusing) poseCamera();
     active?.update?.(dt);
-    if (active) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
+    if (active && !active.reading) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
     meter.sample(stamp, view.readMetrics, active?.scene);
   }
 
@@ -234,6 +253,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focus.stop();
     focusSize = null;
     moment.stop();
+    if (active?.reading) return;
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
@@ -250,7 +270,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focus?.focus();
   }
   if (drone) {
-    const selecting = () => Boolean(active && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
+    const selecting = () => Boolean(active && !active.reading && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
     canvas.addEventListener('click', event => {
       if (selecting()) drone.choose(event.clientX, event.clientY);
     });
@@ -259,6 +279,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
       const bounds = canvas.getBoundingClientRect();
       drone.choose(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
       if (!$('#drone-start').hidden) $('#drone-start').focus();
+    });
+    $('#drone-copy').addEventListener('click', () => {
+      if (selecting()) drone.copyCoordinates(navigator.clipboard);
     });
     $('#drone-start').addEventListener('click', () => {
       if (!selecting()) return;
@@ -269,7 +292,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       poseCamera();
     });
     $('#drone-map').addEventListener('click', () => {
-      if (!active || fade.active || picker.open) return;
+      if (!active || active.reading || fade.active || picker.open) return;
       taps.cancel();
       drone.open(active);
       root.dataset.drone = 'map';
@@ -296,7 +319,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
-    if (picker.open || event.target.closest?.('button, input, textarea')) return;
+    if (picker.open || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();

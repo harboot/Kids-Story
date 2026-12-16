@@ -31,10 +31,20 @@ export const stories = {
     thumbnail: asset('./stories/malin-kundang/thumbnail.webp'),
     loadModule: () => import('./stories/malin-kundang/index.js'),
   },
+  'danau-toba': {
+    ...storyMetadata['danau-toba'],
+    thumbnail: asset('./stories/danau-toba/thumbnail.webp'),
+    loadModule: () => import('./stories/danau-toba/index.js'),
+  },
   prambanan: {
     ...storyMetadata.prambanan,
     thumbnail: asset('./stories/prambanan/thumbnail.webp'),
     loadModule: () => import('./stories/prambanan/index.js'),
+  },
+  'abc-land': {
+    ...storyMetadata['abc-land'],
+    thumbnail: asset('./stories/abc-land/thumbnail.webp'),
+    loadModule: () => import('./stories/abc-land/index.js'),
   },
 };
 

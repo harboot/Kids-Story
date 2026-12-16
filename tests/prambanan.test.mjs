@@ -103,8 +103,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears th
 
 test('Rara turns to stone, the sun rises, and the final block lowers and can replay', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 4);
-  assert.equal(factories.at(-1).id, 'thousandth-temple');
+  assert.equal(factories.length, 5);
+  assert.equal(factories[3].id, 'thousandth-temple');
+  assert.equal(factories[4].id, 'full-story');
   const cues = [];
   const { loader, scene } = buildScene(factories, 3, { playCue: cue => cues.push(cue) });
   const [main, left, right] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');

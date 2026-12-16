@@ -17,6 +17,7 @@ for (const meta of Object.values(storyMetadata)) test(`${meta.id}: after a reset
   const story = (await import(`../stories/${meta.id}/index.js`)).default;
   const factories = story.load().sceneFactories;
   factories.forEach((entry, index) => {
+    if (meta.scenes[index]?.kind === 'reading') return;
     let cues = [];
     const loader = createSceneLoader(THREE, { services: { audio: { playCue(cue) { cues.push(cue); return true; } } } });
     const scene = loader.load(entry, index);

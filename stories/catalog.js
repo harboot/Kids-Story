@@ -5,6 +5,8 @@ import { metadata as pinocchio } from './pinocchio/metadata.js';
 import { metadata as jack } from './jack-and-the-beanstalk/metadata.js';
 
 import { metadata as prambanan } from './prambanan/metadata.js';
+import { metadata as danauToba } from './danau-toba/metadata.js';
+import { metadata as abcLand } from './abc-land/metadata.js';
 
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
@@ -14,4 +16,6 @@ export const storyMetadata = {
   [jack.id]: jack,
   [malin.id]: malin,
   [prambanan.id]: prambanan,
+  [danauToba.id]: danauToba,
+  [abcLand.id]: abcLand,
 };

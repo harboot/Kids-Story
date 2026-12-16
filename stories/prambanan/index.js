@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { reading } from './reading.js';
 import { metadata } from './metadata.js';
 import { createConditionScene } from './condition-scene.js';
 
@@ -10,6 +12,12 @@ import { createFinaleScene } from './finale-scene.js';
 export default {
   ...metadata,
   load() {
-    return { sceneFactories: [{ id: 'thousand-temples', build: createConditionScene }, { id: 'midnight-builders', build: createMidnightScene }, { id: 'false-dawn', build: createDawnScene }, { id: 'thousandth-temple', build: createFinaleScene }] };
+    return { sceneFactories: [
+      { id: 'thousand-temples', build: createConditionScene },
+      { id: 'midnight-builders', build: createMidnightScene },
+      { id: 'false-dawn', build: createDawnScene },
+      { id: 'thousandth-temple', build: createFinaleScene },
+      createReadingScene(reading),
+    ] };
   },
 };

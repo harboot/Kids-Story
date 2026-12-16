@@ -17,6 +17,9 @@
 <body>
   <main id="story" data-state="choosing">
     <canvas id="view" aria-label="3D story scene"></canvas>
+    <section id="story-reading" aria-labelledby="reading-title" tabindex="0" hidden>
+      <article id="reading-content"></article>
+    </section>
     <div id="scene-fade" aria-hidden="true" hidden></div>
     <header class="hud-top">
       <nav id="scene-navigation" aria-label="Scenes" hidden>
@@ -30,6 +33,7 @@
         <button id="choose-story" class="hud-button" type="button" aria-label="Choose Story" title="Choose Story" aria-haspopup="dialog">☷</button>
       </div>
     </header>
+    <div id="scene-badge" role="status" aria-live="polite" hidden><span class="scene-badge-mark"></span><span class="scene-badge-text"></span></div>
     <section id="story-card" aria-live="polite" data-collapsed="false">
       <div class="story-card-buttons">
         <button id="replay-cinematic" type="button" aria-label="Play cinematic again" title="Play cinematic again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3z"/><path d="m8 10 4 2.5L8 15z" fill="currentColor"/></svg></button>
@@ -43,8 +47,12 @@
     <div id="drone-marker" aria-hidden="true" hidden></div>
     <section id="drone-controls" aria-label="Drone view" hidden>
       <output id="drone-coordinates" aria-live="polite"></output>
+      <button id="drone-copy" type="button" title="Copy coordinates" aria-label="Copy coordinates" hidden>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+      </button>
       <button id="drone-start" type="button" hidden>Start Camera</button>
       <button id="drone-map" type="button" hidden>Top View</button>
+      <span id="drone-copy-status" role="status" hidden></span>
     </section>
     <p id="notice" role="status" hidden>Opening the story…</p>
     <dialog id="story-picker" aria-labelledby="story-picker-title">

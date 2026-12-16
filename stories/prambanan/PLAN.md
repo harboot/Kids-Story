@@ -7,6 +7,8 @@ Adaptasi cerita rakyat untuk Kids Story. Bentuk candi mengambil inspirasi dari k
 3. **The False Dawn** — Warga menumbuk padi dan ayam berkokok. Para jin berhenti saat cahaya menyerupai fajar. Scene ini sudah bisa dimainkan. Ketuk lesung untuk menumbuk padi atau ayam agar berkokok.
 4. **The Thousandth Temple** — Bandung mendapati satu candi belum selesai. Kisah ditutup dengan perubahan Rara menjadi arca dan bidikan kompleks saat matahari terbit. Scene ini sudah bisa dimainkan. Ketuk balok yang tertinggal atau merpati di pelataran.
 
+5. **The Complete Story** — Halaman bacaan berbahasa Inggris yang dapat digulir. Empat bagian menceritakan legenda lengkap, disusul lima fakta tentang Prambanan dan sumbernya.
+
 Busana memakai interpretasi visual kebaya, kain bermotif batik, sanggul, dan blangkon. Bangunan memakai batu berlapis, tangga, ambang berukir, relief yang dibuat khusus untuk game, dan kemuncak pada atap bertingkat.
 
 - [UNESCO World Heritage Centre — Prambanan Temple Compounds](https://whc.unesco.org/en/list/642/)

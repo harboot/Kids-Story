@@ -110,7 +110,7 @@ test('chimney: an open-front house, and Wolfie goes down the chimney into the tu
 // Scene 9 (user): everyone at dinner in the open-front brick house, Mother Pig too.
 test('dinner: Mother Pig, the three pigs and Wolfie at the table in the open-front house', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 9, 'the story has its nine scenes');
+  assert.equal(factories.length, 10, 'nine 3D scenes and a reading finale');
   const index = factories.findIndex(entry => entry.id === 'dinner');
   assert.equal(index, 8, 'dinner is the last scene');
   const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
