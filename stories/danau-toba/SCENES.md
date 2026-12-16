@@ -69,3 +69,11 @@ terlihat mengelilingi bukit yang kini menjadi Pulau Samosir.
   cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.
 - Daun basah menumpahkan tetesan air dan memunculkan burung kecil.
 - Samosir melambaikan tangan saat diketuk setelah pembuka.
+- Jembatan memakai batang bambu bulat, simpul tali, dan pegangan di kedua sisi.
+- Awan di atas danau dapat diketuk untuk menggelapkan langit dan memanggil
+  hujan deras sekitar lima detik. Percikan muncul di tanah dan di air.
+  Permukaan danau tetap pada ketinggian akhir cerita selama interaksi.
+- Setelah cerah, kupu-kupu muncul di rumpun bunga dan burung warna-warni
+  berputar di atas pulau. Ketuk bunga agar kupu-kupu naik. Ketuk ranting
+  agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
+  ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.

@@ -7,6 +7,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
+import { createLakeWildlife } from './lake-wildlife.js';
 import { createLakeWeather } from './lake-weather.js';
 import { metadata } from './metadata.js';
 import { createValley, hillHeight, riverCenter, valley, valleyGround } from './valley.js';
@@ -54,13 +55,28 @@ function bridgeDeck(x, z) {
 
 function buildBridge(THREE, scene, { mesh, box, matte }) {
   const bridge = addGroup(THREE, scene, 'Bamboo crossing', bridgeX, 0, bridgeZ);
-  const timber = matte(0x8e7551), planks = [0xb89565, 0xa88457].map(matte);
-  for (const z of [-.46, .46]) {
-    mesh(box, timber, 0, .094, z, 4.41, .13, .11, bridge);
-    for (const x of [-1.71, 1.71]) mesh(box, timber, x, .01, z, .16, .38, .16, bridge);
+  const cane = [0x9b9456, 0xb3a967, 0xa29c65].map(matte);
+  const knots = matte(0xbca674), wood = matte(0x78684a), rope = matte(0xcdb787);
+  const slat = new THREE.CylinderGeometry(.075, .08, 1.16, 9);
+  const joint = new THREE.TorusGeometry(.078, .009, 4, 9);
+  for (const z of [-.47, .47]) {
+    mesh(box, wood, 0, .098, z, 4.45, .125, .11, bridge);
+    for (const side of [-1, 1]) {
+      mesh(new THREE.CylinderGeometry(.061, .069, .99, 9), cane[1], side * 1.76, .30, z * 1.27, 1, 1, 1, bridge);
+      mesh(new THREE.TorusGeometry(.064, .013, 4, 10), rope, side * 1.76, .697, z * 1.27,
+        1, 1, 1, bridge).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 4; i++) {
+        mesh(box, rope, side * (.24 + i * .49), .67 + i * .021, z * 1.27, .53, .023, .024, bridge).rotation.z = side * .079;
+      }
+    }
   }
-  for (let i = -9; i <= 9; i++) {
-    mesh(box, planks[Math.abs(i) % 2], i * .24, .15 - Math.max(0, Math.abs(i) - 7) * .039, 0, .218, .106, 1.15, bridge);
+  for (let i = -12; i <= 12; i++) {
+    const x = i * .177, y = .131 - Math.max(0, Math.abs(i) - 10) * .021;
+    mesh(slat, cane[(i + 12) % cane.length], x, y, 0, 1, 1, 1, bridge).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const binding = mesh(joint, i % 2 ? rope : knots, x, y, side * (.36 + .045 * (Math.abs(i) % 3)), 1, 1, 1, bridge);
+      binding.rotation.z = .10 * side;
+    }
   }
 }
 
@@ -135,12 +151,14 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   buildBridge(THREE, scene, kit);
   const weather = createLakeWeather(THREE, scene, kit, lights);
   const summit = buildSummit(THREE, scene, kit);
+  const wildlife = createLakeWildlife(THREE, scene, kit, sound, reducedMotion);
   const mother = createValleyCharacter(THREE, scene, kit, {
     id: 'woman', x: houseX + .24, z: houseFrontZ, yaw: .62, animateFace: true,
   });
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: -2.96, z: .88, yaw: -2.68, animateFace: true });
   const clock = createStoryClock({ settle, reducedMotion });
   const ripple = createActionClock(2.08), bird = createActionClock(2.28), island = createActionClock(ISLAND_VIEW.duration);
+  const rainAgain = createActionClock(5.8);
   const wave = createActionClock(2.18), gait = createWalkCycle({ rate: 8.4 }), motherGait = createWalkCycle({ rate: 8.2 });
   let heading = -2.68, motherHeading = .62;
   const puddleTap = createStoryTap({
@@ -189,13 +207,17 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
       point: .92 * hold(storyTime, [2.04, 3.20], .39) });
 
     island.update(dt);
-    weather.update(storyTime, time, reducedMotion());
+    const rainTime = rainAgain.update(dt);
+    const repeatStorm = hold(rainTime, [0, 4.35], .84);
+    weather.update(storyTime, time, reducedMotion(), repeatStorm);
+    wildlife.update(dt, smooth(span(storyTime, [11.36, 13.15])) * (1 - repeatStorm));
     const puddleTime = ripple.update(dt), leafTime = bird.update(dt);
     summit.update(storyTime > 10.72, puddleTime, leafTime, reducedMotion() ? 0 : time);
   }
 
   function reset() {
-    for (const action of [clock, ripple, bird, island, wave, gait, motherGait, puddleTap]) action.reset();
+    wildlife.reset();
+    for (const action of [clock, ripple, bird, island, wave, gait, motherGait, puddleTap, rainAgain]) action.reset();
     heading = -2.68;
     motherHeading = .62;
     samosir.resetFace();
@@ -207,6 +229,13 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   return createStoryScene({ ...metadata.scenes[3], ...LAKE_POSE, intro: LAKE_INTRO, renderScene: scene }).complete({
     music, update, reset,
     tapTargets: [
+      { id: 'rain-cloud', object: weather.cloud, hit: createHitBox(THREE, weather.cloud, { radius: 2.45, y: .41 }),
+        onTap() {
+          if (!clock.settled || rainAgain.active) return;
+          sound('storm');
+          rainAgain.start();
+        } },
+      ...wildlife.targets,
       { id: 'summit-puddle', object: summit.puddle, hit: createHitBox(THREE, summit.puddle, { radius: .43, y: .12 }), ...puddleTap },
       { id: 'wet-leaves', object: summit.leaves, hit: createHitBox(THREE, summit.leaves, { radius: .42 }),
         onTap() { if (clock.settled && !bird.active) { bird.start(); sound('bird'); } } },
