@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { addRiverForest, grassBlade } from './river-terrain.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
 export const valley = Object.freeze({
@@ -10,6 +11,7 @@ export const valley = Object.freeze({
 });
 export const riverCenter = z => 2.8 + 1.05 * Math.sin(z * .19);
 export const riverLevel = -.08;
+export const fishingRiverLevel = -.61;
 export const hill = Object.freeze({ height: 8.15, radiusX: 10.7, radiusZ: 8.8, crest: .28 });
 
 export function hillHeight(x, z) {
@@ -109,18 +111,18 @@ function createHill(THREE, kit) {
   kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
 }
 
-export function createValley(THREE, scene, kit, { detailedFields = false } = {}) {
+export function createValley(THREE, scene, kit, { detailedFields = false, fishingLandscape = false } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
     hemisphere: [0xfff1ce, 0x879d61, 1.5],
     sun: { color: 0xffdfaa, intensity: 1.9, position: [-8, 13, 7] },
   });
-  function groundStrip(name, from, to, y, material) {
+  function groundStrip(name, from, to, fromY, material, toY = fromY) {
     const points = [];
     for (let z = -45; z < 34; z++) {
-      const a = [from(z), y, z], b = [to(z), y, z];
-      const c = [from(z + 1), y, z + 1], d = [to(z + 1), y, z + 1];
+      const a = [from(z), fromY, z], b = [to(z), toY, z];
+      const c = [from(z + 1), fromY, z + 1], d = [to(z + 1), toY, z + 1];
       points.push(...a, ...c, ...b, ...c, ...d, ...b);
     }
     const geometry = new THREE.BufferGeometry();
@@ -131,12 +133,22 @@ export function createValley(THREE, scene, kit, { detailedFields = false } = {})
   const bank = matte(0x929a58);
   groundStrip('West bank', () => -60, z => riverCenter(z) - 1.92, 0, bank);
   groundStrip('East bank', z => riverCenter(z) + 1.92, () => 60, 0, bank);
-  groundStrip('Shallow river', z => riverCenter(z) - 2, z => riverCenter(z) + 2, riverLevel, matte(0x509d9d));
-  for (const side of [-1, 1]) {
-    groundStrip('Wet sand', z => riverCenter(z) + side * 1.92 - .20,
-      z => riverCenter(z) + side * 1.92 + .20, .009, matte(0xad9b70));
+  const sand = matte(0xad9b70);
+  if (fishingLandscape) {
+    groundStrip('Lower river surface', z => riverCenter(z) - 1.63, z => riverCenter(z) + 1.63, fishingRiverLevel, matte(0x519b9f));
+    groundStrip('West river bank slope', z => riverCenter(z) - 1.92, z => riverCenter(z) - 1.60, 0, sand, fishingRiverLevel);
+    groundStrip('East river bank slope', z => riverCenter(z) + 1.60, z => riverCenter(z) + 1.92, fishingRiverLevel, sand, 0);
+    addRiverForest(kit, hillHeight);
+  } else {
+    groundStrip('Shallow river', z => riverCenter(z) - 2, z => riverCenter(z) + 2, riverLevel, matte(0x509d9d));
+    for (const side of [-1, 1]) {
+      groundStrip('Wet sand', z => riverCenter(z) + side * 1.92 - .20, z => riverCenter(z) + side * 1.92 + .20, .009, sand);
+    }
   }
-  for (const [x, z, scale] of valley.houses) createBolon(THREE, scene, kit, x, z, scale);
+  for (const [x, z, scale] of valley.houses) {
+    if (fishingLandscape && x === 1) createBolon(THREE, scene, kit, -3.45, -14.55, scale);
+    else createBolon(THREE, scene, kit, x, z, scale);
+  }
   createHill(THREE, kit);
   for (let i = 0; i < 9; i++) {
     mesh(round, matte(i % 2 ? 0x688e79 : 0x739184), -39 + i * 10, -.1, -37 - i % 3 * 4, 13, 8 + i % 4 * 2.4, 12);
@@ -163,17 +175,23 @@ export function createValley(THREE, scene, kit, { detailedFields = false } = {})
       mesh(facet, rice, x - 1.65 + col * .55, .20, z - 1.04 + row * .68, .11, .19, .09).rotation.z = .2;
     }
   }
+  const blade = fishingLandscape ? grassBlade(THREE) : null;
+  const bladeColors = fishingLandscape ? [0x537e42, 0x6c964b, 0x82a553].map(color =>
+    new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide })) : null;
   for (let i = 0; i < 46; i++) {
     const z = -13 + i * .47;
     const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.11 + i % 4 * .12);
     for (let j = -1; j <= 1; j++) {
-      mesh(facet, leaves[i % 3], x + j * .10, .17, z, .052, .22, .065).rotation.z = j * .31;
+      if (blade) mesh(blade, bladeColors[(i + j + 3) % 3], x + j * .038, .007, z, .086, .25 + (i + j + 3) % 4 * .044, .15).rotation.y = j * 2.15 + i;
+      else mesh(facet, leaves[i % 3], x + j * .10, .17, z, .052, .22, .065).rotation.z = j * .31;
     }
     if (i % 4 === 0) mesh(round, matte(0xf0ca78), x, .32, z + .07, .075, .055, .074);
   }
   for (let i = 0; i < 10; i++) {
     const z = -4.5 + i * 1.3;
-    mesh(facet, matte(0xa9a38d), riverCenter(z) - 1.55 + (i % 3) * .22, .02, z, .31, .18, .25);
+    const offset = fishingLandscape ? 1.71 + (i % 3) * .17 : 1.55 - (i % 3) * .22;
+    const height = fishingLandscape && i % 3 < 2 ? fishingRiverLevel + .15 + (i % 3) * .32 : .02;
+    mesh(facet, matte(0xa9a38d), riverCenter(z) - offset, height, z, .31, .18, .25);
   }
   for (let i = 0; i < 8; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
   return lights;

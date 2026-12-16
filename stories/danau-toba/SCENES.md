@@ -3,7 +3,8 @@
 ## Scene 1 — The Golden Fish and the Promise
 
 Pembuka 13,4 detik mengikuti aliran sungai menuju Toba yang memancing.
-Ikan melompat dari sungai, bergerak ke tepian, lalu muncul sosok perempuan
+Toba melempar pelampung dan menarik joran bambu yang melentur saat ikan
+menyambar. Ikan melompat ke tepian, lalu muncul sosok perempuan
 di tengah kilau emas. Keduanya mengangkat tangan saat Toba mengucapkan janji
 yang tertulis di kartu cerita.
 
@@ -14,6 +15,8 @@ yang tertulis di kartu cerita.
 - Kepiting bermain lempar tangkap dengan tiga kerikil.
 - Burung raja-udang menukik dan muncul sambil membawa daun yang dikiranya ikan.
 - Cahaya pagi, bunga liar, teratai, kilau air yang bergerak, dan awan lembah memperkaya tepi sungai.
+- Alur sungai turun di bawah daratan dengan tebing miring; rumput tumbuh
+  dari pangkal, dan barisan hutan memenuhi tepian luar lembah.
 - Toba dan perempuan melambaikan tangan saat diketuk.
 - Tata letak rumah panggung, sawah, dan bukit disimpan di `valley.js` untuk
   scene berikutnya. Toba mengenakan baju hijau, ikat kepala oker, dan kain pinggang. Ibu memakai baju ungu bertepi emas serta rambut panjang.
