@@ -5,7 +5,7 @@ import { storyMetadata } from '../stories/catalog.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 
 for (const [id, metadata] of Object.entries(storyMetadata)) {
-  test(`${id}: every scene matches its metadata and has tappable objects`, async () => {
+  test(`${id}: every scene matches its metadata and has content`, async () => {
     const definition = (await import(`../stories/${id}/index.js`)).default;
     assert.equal(definition.id, id);
     const { sceneFactories } = definition.load();
@@ -16,7 +16,15 @@ for (const [id, metadata] of Object.entries(storyMetadata)) {
       assert.equal(scene.config.title, meta.title);
       assert.equal(scene.config.text, meta.text);
       assert.ok(meta.text.split(/[.!?]\s/).length <= 3, 'one to three short sentences');
-      assert.ok(scene.tapTargets.length > 0, 'at least one object reacts to taps');
+      if (meta.kind === 'reading') {
+        assert.ok(scene.reading.title && scene.reading.sections.every(section => section.heading && section.paragraphs.length));
+        assert.ok(scene.reading.sections.length > 0);
+        assert.ok(scene.reading.facts.length > 0 && scene.reading.sources.length > 0);
+        assert.equal(scene.tapTargets.length, 0);
+        assert.equal(scene.scene.children.length, 0);
+      } else {
+        assert.ok(scene.tapTargets.length > 0, 'at least one object reacts to taps');
+      }
       for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}), target.id);
       for (let i = 0; i < 120; i++) scene.update?.(1 / 60);
       scene.reset?.();

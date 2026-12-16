@@ -23,6 +23,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
+  const readingPanel = $('#story-reading'), readingContent = $('#reading-content');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
@@ -66,7 +67,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // Landscape keeps the scene's framing; portrait widens the view and steps back.
   function applyFraming() {
-    if (!active) return;
+    if (!active || active.reading) return;
     const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
@@ -80,6 +81,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     fade,
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
+      if (scene.reading) { orbit = null; return; }
       orbit = createSceneOrbit({
         position: scene.position,
         target: scene.target,
@@ -92,18 +94,28 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onChange(scene, index, count) {
       active = scene;
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
+      root.toggleAttribute('data-reading', Boolean(scene?.reading));
+      readingPanel.hidden = !scene?.reading;
       if (!scene) return;
-      applyFraming();
-      view.sceneChanged();
       audio.setScore(scene.music ?? null);
       focus.stop();
       moment.stop();
       intro.setIntro(scene.config.intro);
-      if (drone) {
-        drone.open(scene);
-        root.dataset.drone = 'map';
+      if (scene.reading) {
+        intro.stop();
+        renderReading(readingContent, scene.reading);
+        readingPanel.scrollTop = 0;
+        readingPanel.focus({ preventScroll: true });
+      } else {
+        readingContent.replaceChildren();
+        applyFraming();
+        view.sceneChanged();
+        if (drone) {
+          drone.open(scene);
+          root.dataset.drone = 'map';
+        }
+        playIntro();
       }
-      playIntro();
       cardTitle.textContent = scene.config.title;
       cardText.textContent = scene.config.text;
       nav.hidden = count < 2;
@@ -120,7 +132,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => Boolean(active) && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
@@ -171,7 +183,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     if (turned || flying || moving || focusing) poseCamera();
     active?.update?.(dt);
-    if (active) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
+    if (active && !active.reading) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
     meter.sample(stamp, view.readMetrics, active?.scene);
   }
 
@@ -236,6 +248,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focus.stop();
     focusSize = null;
     moment.stop();
+    if (active?.reading) return;
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
@@ -252,7 +265,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focus?.focus();
   }
   if (drone) {
-    const selecting = () => Boolean(active && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
+    const selecting = () => Boolean(active && !active.reading && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
     canvas.addEventListener('click', event => {
       if (selecting()) drone.choose(event.clientX, event.clientY);
     });
@@ -274,7 +287,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       poseCamera();
     });
     $('#drone-map').addEventListener('click', () => {
-      if (!active || fade.active || picker.open) return;
+      if (!active || active.reading || fade.active || picker.open) return;
       taps.cancel();
       drone.open(active);
       root.dataset.drone = 'map';
@@ -301,7 +314,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
-    if (picker.open || event.target.closest?.('button, input, textarea')) return;
+    if (picker.open || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();
@@ -320,4 +333,30 @@ export async function createStoryShell({ root, loadThree, stories }) {
     manager, view, audio, openStory, openPicker,
     get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, focus, playIntro,
   };
+}
+
+function renderReading(container, reading) {
+  function append(parent, tag, value) {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    parent.append(element);
+    return element;
+  }
+  container.replaceChildren();
+  append(container, 'h1', reading.title).id = 'reading-title';
+  for (const { heading, paragraphs } of reading.sections) {
+    append(container, 'h2', heading);
+    for (const paragraph of paragraphs) append(container, 'p', paragraph);
+  }
+  append(container, 'h2', reading.factsHeading);
+  const facts = append(container, 'ul', '');
+  for (const fact of reading.facts) append(facts, 'li', fact);
+  const sources = append(container, 'p', 'Sources');
+  sources.className = 'reading-sources';
+  for (const { label, url } of reading.sources) {
+    const link = append(sources, 'a', label);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
 }

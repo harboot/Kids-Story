@@ -14,6 +14,11 @@ const scenes = Object.freeze([Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
   text: 'Mother told Samosir to run to the highest hill. Heavy rain filled the valley and made Lake Toba. The hill where Samosir sheltered became Samosir Island.',
+}), Object.freeze({
+  id: 'full-story',
+  title: 'The Complete Story',
+  text: 'Read the legend of Lake Toba and discover facts about the real lake.',
+  kind: 'reading',
 })]);
 
 export const metadata = Object.freeze({

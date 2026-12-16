@@ -29,13 +29,13 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
   // `turnLimit` (radians): the child may turn only this far either way from the start (an interior seen through its open front).
   const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro, turnLimit, turnRange: turnRange && Object.freeze([...turnRange]), rotateInPlace, lookUpLimit });
 
-  function complete({ tapTargets = [], update, reset, unload, music } = {}) {
+  function complete({ tapTargets = [], update, reset, unload, music, reading } = {}) {
     if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');
     if (music !== undefined && (!Number.isFinite(music?.beat) || !Array.isArray(music?.bars) || !music.bars.length))
       throw new TypeError('Invalid story scene music');
     const targets = tapTargets.map(target => ({ ...target, sceneId: target.sceneId ?? id }));
     validateTapTargets(targets, [{ id }]);
-    return { id, scene: renderScene, config, position: config.position, target: config.target, tapTargets: targets, update, reset, unload, music };
+    return { id, scene: renderScene, config, position: config.position, target: config.target, tapTargets: targets, update, reset, unload, music, reading };
   }
   return { config, complete };
 }

@@ -77,3 +77,9 @@ terlihat mengelilingi bukit yang kini menjadi Pulau Samosir.
   berputar di atas pulau. Ketuk bunga agar kupu-kupu naik. Ketuk ranting
   agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
   ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.
+
+## Scene 5 — The Complete Story
+
+Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
+ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
+fakta tentang Danau Toba dan tautan sumber.
