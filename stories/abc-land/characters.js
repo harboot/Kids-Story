@@ -5,58 +5,44 @@ import { createHitBox } from '../../core/story-scene.js';
 import { smooth, span } from '../../core/story-timeline.js';
 import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { costumeOf } from './costumes.js';
 import { around, place } from './layout.js';
 
-// The cast of scene 1 (no names: each ABC Land scene has its own cast, user
-// 2026-12-16): a little astronaut, the main and largest figure, a round robot on one
-// wheel and a small green alien who peeks out of a crater. All original designs.
+// The ABC Land cast, the same three friends in every scene (user, 2026-12-16): a
+// little kid (the main and largest figure), a round robot on one wheel and a small
+// three-eyed alien. These are their plain bodies and behaviour; the scene's theme
+// dresses them (costumes.js). All original designs, without names.
+// Where they stand in scene 1 (space).
 export const CAST_LAYOUT = Object.freeze({
-  astronaut: { ...around(-16, 3.6), yaw: around(-16, 3.6).yaw - .35 },
+  kid: { ...around(-16, 3.6), yaw: around(-16, 3.6).yaw - .35 },
   robot: around(14, 3.4),
   alien: around(120, 7.5),
 });
 
-/** The little astronaut: a white suit with orange stripes, a clear bubble helmet and an oxygen pack. */
-export function createAstronaut(THREE, scene, kit, sound) {
-  const { mesh, matte, box, round } = kit;
+/** The kid: a cheerful child of about six, in the theme's costume. A tap: a floaty hop and a wave. */
+export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, theme = 'space' } = {}) {
+  const costume = costumeOf(theme, 'kid');
   const rig = createHumanoidCharacter({
-    version: 1, id: 'astronaut',
+    version: 1, id: 'kid',
     body: { preset: 'normal', height: 1.56, headSize: 1.3, armThickness: 1.3, legThickness: 1.25 },
     face: { preset: 'round', expression: 'smile', noseShape: 'button' },
-    skin: { color: '#c98f68' }, hair: { style: 'short', color: '#3a2a22' },
-    clothing: {
-      top: { style: 'winter_jacket', color: '#f1f3f8' },
-      bottom: { style: 'trousers', color: '#f1f3f8' },
-      footwear: { style: 'boots', color: '#8d96aa' },
-    },
+    skin: { color: '#c98f68' }, hair: costume.hair, clothing: costume.clothing,
   });
-  const root = place(addGroup(THREE, scene, 'Little astronaut'), CAST_LAYOUT.astronaut);
+  const root = place(addGroup(THREE, scene, costume.name), spot);
   root.add(rig.root);
-  const head = rig.joints.get('head'), chest = rig.joints.get('chest');
-  const orange = matte(0xf07a2e), grey = matte(0x9aa3b5);
-  // The bubble helmet, its collar and a light on top.
-  const glass = new THREE.MeshLambertMaterial({ color: 0xd8f0ff, emissive: 0x1d3c55, transparent: true, opacity: .28, depthWrite: false });
-  mesh(new THREE.IcosahedronGeometry(1, 2), glass, 0, .06, .01, .27, .28, .27, head).name = 'Helmet glass';
-  mesh(new THREE.TorusGeometry(.16, .045, 5, 14), grey, 0, -.17, 0, 1, 1, 1, head).rotation.x = Math.PI / 2;
-  mesh(round, matte(0xffd24a), .12, .27, -.05, .035, .035, .035, head);
-  // Oxygen pack, chest panel and stripes.
-  mesh(box, matte(0xdfe3ec), 0, .02, -.2, .3, .36, .14, chest);
-  for (const x of [-.08, .08]) mesh(new THREE.CylinderGeometry(.045, .045, .3, 8), orange, x, .03, -.29, 1, 1, 1, chest);
-  mesh(box, matte(0x3d8ee8), .06, .03, .15, .1, .08, .03, chest);
-  mesh(round, matte(0xe84a4a), -.06, .05, .16, .025, .025, .02, chest);
-  mesh(box, orange, 0, -.12, .15, .3, .03, .02, chest);
+  costume.dress(THREE, kit, { head: rig.joints.get('head'), chest: rig.joints.get('chest'), hips: rig.joints.get('hips'), root: rig.root });
 
   const turn = createRigRotator(rig);
-  const home = CAST_LAYOUT.astronaut, travel = createTravel(home, ['walk', 'wave']);
+  const home = spot, travel = createTravel(home, ['walk', 'wave']);
   const mover = createTravelMover(root, home), gait = createWalkCycle({ rate: 6 });
   let time = 0, hop = 0, wave = 0, cheer = 0, wavePhase = 0;
   const tap = createTapReaction({ duration: 2.6,
     apply(t) { hop = t; wave = pulse(span(t, [.45, 1])); }, rest() { hop = 0; wave = 0; } });
   const joy = createTapReaction({ duration: 2.2, apply(t) { cheer = pulse(t) ** 1.5; }, rest() { cheer = 0; } });
   return {
-    id: 'astronaut', object: root, hit: createHitBox(THREE, root, { y: .85, radius: .62 }), travel,
+    id: 'kid', object: root, hit: createHitBox(THREE, root, { y: .85, radius: .62 }), travel,
     get busy() { return tap.active || joy.active; },
-    onTap() { tap.trigger(); sound('astronautHop'); },
+    onTap() { tap.trigger(); sound('kidHop'); },
     /** A small cheer when a letter is found. */
     cheer() { if (!tap.active) joy.trigger(); },
     reset() { time = 0; wavePhase = 0; tap.reset(); joy.reset(); resetTravel(travel); mover.reset(); gait.reset(); },
@@ -90,9 +76,10 @@ export function createAstronaut(THREE, scene, kit, sound) {
 }
 
 /** The robot: a round body on one wheel, two short arms and an antenna light. */
-export function createRobot(THREE, scene, kit, sound) {
+export function createRobot(THREE, scene, kit, sound, { spot = CAST_LAYOUT.robot, theme = 'space' } = {}) {
   const { mesh, matte, box, round } = kit;
-  const root = place(addGroup(THREE, scene, 'Robot'), CAST_LAYOUT.robot);
+  const costume = costumeOf(theme, 'robot');
+  const root = place(addGroup(THREE, scene, costume.name), spot);
   const body = addGroup(THREE, root, 'Robot body', 0, .55, 0);
   mesh(new THREE.TorusGeometry(.22, .08, 6, 14), matte(0x3d4252), 0, -.2, 0, 1, 1, 1, body).rotation.y = Math.PI / 2;
   mesh(round, matte(0xeceff6), 0, .1, 0, .42, .4, .4, body);
@@ -108,6 +95,7 @@ export function createRobot(THREE, scene, kit, sound) {
   mesh(box, matte(0x9aa3b5), 0, .6, 0, .04, .46, .04, body);
   const light = new THREE.MeshLambertMaterial({ color: 0xfff2b0, emissive: 0x806a10, flatShading: true });
   mesh(round, light, 0, .85, 0, .09, .09, .09, body).name = 'Robot antenna light';
+  costume.dress(THREE, kit, { body });
   const idleLight = light.emissive.clone(), letterLight = new THREE.Color();
   const arms = body.children.filter(child => child.name.startsWith('Robot') && child.name.endsWith('arm'));
   let time = 0, spin = 0, flash = 0;
@@ -132,10 +120,14 @@ export function createRobot(THREE, scene, kit, sound) {
   };
 }
 
-/** The alien: a little green jelly drop with three eyes, peeking out of a crater. */
-export function createAlien(THREE, scene, kit, sound) {
+/**
+ * The alien: a little green jelly drop with three eyes. With `peek` it hides in a hole
+ * (scene 1: a crater) and peeks out now and then; otherwise it stands on the ground.
+ */
+export function createAlien(THREE, scene, kit, sound, { spot = CAST_LAYOUT.alien, theme = 'space', peek = true } = {}) {
   const { mesh, matte, round } = kit;
-  const root = place(addGroup(THREE, scene, 'Alien'), CAST_LAYOUT.alien);
+  const costume = costumeOf(theme, 'alien');
+  const root = place(addGroup(THREE, scene, costume.name), spot);
   root.scale.setScalar(.87);
   const body = addGroup(THREE, root, 'Alien body', 0, -.2, 0);
   const jelly = matte(0x7fe36a);
@@ -154,6 +146,7 @@ export function createAlien(THREE, scene, kit, sound) {
     mesh(round, jelly, side * .08, 0, 0, .12, .08, .08, hand);
     return hand;
   });
+  costume.dress(THREE, kit, { body, eyes, hands });
   let time = 0, pop = 0;
   const tap = createTapReaction({ duration: 2.6, apply(t) { pop = t; }, rest() { pop = 0; } });
   return {
@@ -165,8 +158,8 @@ export function createAlien(THREE, scene, kit, sound) {
       tap.update(dt);
       const up = pulse(span(pop, [0, 1])) ** .6;
       // Idle: it peeks up a little now and then; a tap pops it right out to wave.
-      const peek = .5 + .5 * Math.sin(time * .9);
-      body.position.y = -.55 + .25 * peek + .75 * up;
+      const peeking = .5 + .5 * Math.sin(time * .9);
+      body.position.y = peek ? -.55 + .25 * peeking + .75 * up : -.2 + .45 * up;
       body.scale.set(1 + .06 * Math.sin(time * 3), 1 - .05 * Math.sin(time * 3), 1 + .06 * Math.sin(time * 3));
       eyes.forEach((eye, i) => { eye.rotation.z = .25 * Math.sin(time * 1.5 + i * 2.1); eye.scale.y = 1 - .8 * up * pulse(span(pop, [.35 + i * .08, .5 + i * .08])); });
       hands.forEach((hand, i) => { hand.rotation.z = (i ? -1 : 1) * (.2 + up * (1.2 + .3 * Math.sin(time * 6))); });

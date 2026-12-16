@@ -8,7 +8,7 @@ import { EYE, around, place } from './layout.js';
 import { metadata } from './metadata.js';
 import { createMoonBase } from './base-buildings.js';
 import { createBaseGags } from './base-gags.js';
-import { CAST_LAYOUT, createAlien, createAstronaut, createRobot } from './characters.js';
+import { CAST_LAYOUT, createAlien, createKid, createRobot } from './characters.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
@@ -38,7 +38,7 @@ export const SPACE_STEPS = Object.freeze({
   descent: [0, 5.6], flame: [0, 5.9], dust: [5.2, 7.4], hatch: [6, 6.8],
   out: 6.4, walk: [6.6, 9.4], wave: [9.4, 11.2], settle: 12,
 });
-const HOP_OUT = around(-4, 6.6), CAST_HOME = CAST_LAYOUT.astronaut;
+const HOP_OUT = around(-4, 6.6), CAST_HOME = CAST_LAYOUT.kid;
 export const SPACE_INTRO = Object.freeze({
   duration: 12, absolute: true,
   keys: [
@@ -87,9 +87,9 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
   const sky = createSkyBodies(THREE, scene, kit);
   const base = createMoonBase(THREE, scene, kit);
   const gags = createBaseGags(THREE, base, sky, sound);
-  const astronaut = createAstronaut(THREE, scene, kit, sound);
-  const robot = createRobot(THREE, scene, kit, sound);
-  const alien = createAlien(THREE, scene, kit, sound);
+  const astronaut = createKid(THREE, scene, kit, sound, { theme: 'space' });
+  const robot = createRobot(THREE, scene, kit, sound, { theme: 'space' });
+  const alien = createAlien(THREE, scene, kit, sound, { theme: 'space', peek: true });
   const cast = [astronaut, robot, alien];
 
   const letters = createLetterObjects(THREE, scene, kit);
@@ -147,7 +147,7 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
       walk: hold(t, S.walk, .45), wave: hold(t, S.wave, .7) });
     if (clock.passed(.2)) sound('rocketDescent');
     if (clock.passed(S.descent[1] - .1)) sound('rocketLand');
-    if (clock.passed(S.wave[0])) sound('astronautHello');
+    if (clock.passed(S.wave[0])) sound('kidHello');
     return dust;
   }
 
