@@ -23,7 +23,7 @@ const toSummit = createPathMover([
   [-4.65, 0, houseFrontZ + .28], [-1.55, 0, -3.47], [bridgeX - 1.88, .205, bridgeZ],
   [bridgeX + 1.98, .205, bridgeZ], [6.2, 0, -5.29], [8.45, 0, -7.92], [10.82, 0, -10.8], [safeX, 0, safeZ],
 ]);
-const motherSummit = [hx - .72, 0, hz + 1.56];
+const motherSummit = [hx - .72, 0, hz + 1.40];
 const motherPath = createPathMover([
   [houseX + .24, 0, houseFrontZ], [-1.55, 0, -3.72], [bridgeX - 1.88, .205, bridgeZ - .19],
   [bridgeX + 1.98, .205, bridgeZ - .19], [6.34, 0, -5.13], [8.72, 0, -7.65], [11.32, 0, -10.16], motherSummit,
@@ -94,7 +94,7 @@ function buildBridge(THREE, scene, { mesh, box, matte }) {
 
 function buildSummit(THREE, scene, kit) {
   const { mesh, box, round, facet, matte } = kit;
-  const px = safeX + .46, pz = safeZ + 1.0;
+  const px = safeX + .46, pz = safeZ + .74;
   const puddle = addGroup(THREE, scene, 'Summit puddle', px, hillHeight(px, pz) + .026, pz);
   mesh(new THREE.CylinderGeometry(.43, .41, .023, 14), matte(0x77acad), 0, 0, 0, 1, 1, .76, puddle);
   const rings = Array.from({ length: 3 }, () => {
@@ -171,7 +171,7 @@ function buildSummit(THREE, scene, kit) {
 export function createLakeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
-  const lights = createValley(THREE, scene, kit);
+  const lights = createValley(THREE, scene, kit, { lakeLandscape: true });
   buildBridge(THREE, scene, kit);
   const weather = createLakeWeather(THREE, scene, kit, lights);
   const transformation = createLakeTransformation(THREE, scene, kit, [entryX, entryZ]);

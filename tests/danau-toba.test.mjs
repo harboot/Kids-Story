@@ -6,6 +6,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, lakeGround } from '../stories/danau-toba/lake-scene.js';
 import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
+import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BITE_REPLAY, BROKEN_INTRO, BROKEN_POSE, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, lunchGround } from '../stories/danau-toba/lunch-scene.js';
@@ -159,7 +160,8 @@ test('Samosir climbs out of the flood and the finale changes from rain to a play
     if (lake.visible) assert.ok(samosir.position.y > lake.position.y, 'Samosir stays above the rising lake');
     if (frame === 390) assert.equal(rain.visible, true);
   }
-  assert.equal(samosir.position.y, 8.15);
+  assert.equal(samosir.position.y, hillHeight(samosir.position.x, samosir.position.z));
+  assert.equal(scene.scene.getObjectsByProperty('name', 'Lake caldera ridge').length, 4);
   assert.equal(lake.position.y, lakeLevel);
   assert.equal(rain.visible, false);
   assert.equal(puddle.object.visible, true);
