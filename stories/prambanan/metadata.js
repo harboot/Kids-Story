@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 const scenes = Object.freeze([Object.freeze({
   id: 'thousand-temples',
   title: 'A Thousand Temples',
@@ -14,7 +16,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'thousandth-temple',
   title: 'The Thousandth Temple',
   text: 'Bandung counted 999 temples. In the legend, he turned Rara Jonggrang into a statue to finish the count. This is a Javanese folktale about Prambanan.',
-})]);
+}), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
   id: 'prambanan',
