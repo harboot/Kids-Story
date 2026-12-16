@@ -1,8 +1,9 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 export const metadata = Object.freeze({
   id: 'pinocchio',
   title: 'Pinocchio',
   canvasLabel: '3D woodcarver workshop story scene',
-  // The nine scenes of the story.
   scenes: Object.freeze([
     Object.freeze({
       id: 'workshop',
@@ -49,5 +50,6 @@ export const metadata = Object.freeze({
       title: 'A Real Boy',
       text: "In the morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart.",
     }),
+    completeStoryMetadata,
   ]),
 });
