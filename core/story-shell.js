@@ -9,6 +9,7 @@ import { createSceneOrbit } from './scene-orbit.js';
 import { createStoryIntro } from './story-intro.js';
 import { createTapFocus, focusAmount } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
+import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { renderStoryList } from './story-picker.js';
@@ -45,7 +46,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
-  const loader = createSceneLoader(THREE, { services: { audio, reducedMotion } });
+  const badge = createSceneBadge($('#scene-badge'));
+  const loader = createSceneLoader(THREE, { services: { audio, reducedMotion, badge } });
   const intro = createStoryIntro();
   const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
@@ -95,6 +97,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     },
     onChange(scene, index, count) {
       active = scene;
+      badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
       readingPanel.hidden = !scene?.reading;

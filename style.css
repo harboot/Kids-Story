@@ -47,6 +47,24 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-text { margin: 0; font-size: clamp(14px, 1.8vw, 19px); line-height: 1.4; }
 #story:not([data-state="playing"]) #story-card, #story:not([data-state="playing"]) #scene-navigation { display: none; }
 
+/* A short announcement at the top middle (core/scene-badge.js): ABC Land's "A found!". */
+#scene-badge { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 12px;
+  padding: 6px 22px 6px 10px; border-radius: 999px; background: var(--surface); box-shadow: 0 6px 22px #06263d66;
+  pointer-events: none; transform: translateX(-50%); opacity: 0; }
+#scene-badge[hidden] { display: none; }
+#scene-badge.showing { animation: scene-badge 2.2s ease-out both; }
+.scene-badge-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: #fff;
+  background: var(--badge-color, var(--accent)); font: 900 44px/1 "Trebuchet MS", system-ui, sans-serif; }
+.scene-badge-text { font-weight: 800; font-size: 24px; color: var(--badge-color, var(--accent)); }
+@keyframes scene-badge {
+  0% { opacity: 0; transform: translateX(-50%) scale(.5); }
+  12% { opacity: 1; transform: translateX(-50%) scale(1.12); }
+  20% { transform: translateX(-50%) scale(1); }
+  80% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(.96); }
+}
+@media (prefers-reduced-motion: reduce) { #scene-badge.showing { animation: none; opacity: 1; } }
+
 #notice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 14px 22px;
   border-radius: 18px; background: var(--surface); font-size: 20px; font-weight: 700; box-shadow: 0 6px 22px #06263d66; }
 #notice[hidden] { display: none; }
@@ -86,6 +104,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story-title { font-size: clamp(18px, 5vw, 26px); }
   #story-text { font-size: clamp(15px, 4vw, 19px); }
   .story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #scene-badge { top: calc(68px + env(safe-area-inset-top)); }
 }
 @media (orientation: portrait) and (max-width: 420px) {
   .story-list { grid-template-columns: minmax(0, 1fr); }

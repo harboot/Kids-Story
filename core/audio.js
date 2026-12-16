@@ -237,7 +237,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   function setPlaying(active) {
     playing = active;
-    if (!active) { stopCues(); setMusicDuck(false); }
+    if (!active) { stopCues(); setMusicDuck(false); globalThis.speechSynthesis?.cancel?.(); }
     syncMusic();
   }
 
@@ -338,13 +338,35 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
         // Keep the in-memory preference for this page.
       }
       syncButton();
-      if (muted) stopCues();
+      if (muted) { stopCues(); globalThis.speechSynthesis?.cancel?.(); }
       syncVolume();
       unlock();
       syncMusic();
     });
   }
 
-  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener };
+  // Speaks a short word with the browser's speech synthesis (ABC Land's letter names),
+  // after `delay` seconds. Silent when muted, hidden, or without an English voice.
+  let speechTimer = 0;
+  globalThis.speechSynthesis?.getVoices?.(); // some browsers load their voices on first ask
+  function speak(text, { lang = 'en', rate = .8, pitch = 1.15, delay = 0 } = {}) {
+    const speech = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance;
+    if (muted || !playing || !speech || !Utterance || typeof text !== 'string' || !text) return false;
+    const voices = speech.getVoices?.() ?? [], code = v => v.lang?.toLowerCase().replace('_', '-') ?? '';
+    const voice = voices.find(v => code(v) === 'en-us' && v.localService) ?? voices.find(v => code(v) === 'en-us') ?? voices.find(v => code(v).startsWith(lang));
+    if (!voice) return false;
+    clearTimeout(speechTimer);
+    speech.cancel();
+    const say = () => {
+      if (muted || !playing) return;
+      const words = new Utterance(text);
+      Object.assign(words, { voice, lang: voice.lang, rate, pitch, volume: Math.max(.2, volume / 100) });
+      speech.speak(words);
+    };
+    if (delay > 0) speechTimer = setTimeout(say, delay * 1000); else say();
+    return true;
+  }
+
+  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak };
 }
 
