@@ -2,6 +2,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'promise',
   title: 'The Golden Fish and the Promise',
   text: 'Toba caught a golden fish that turned into a woman. She agreed to marry him if he promised never to tell anyone she had been a fish. Toba gave her his word.',
+}), Object.freeze({
+  id: 'lunch',
+  title: 'A Lunch for Father',
+  text: 'Toba and his wife had a son named Samosir. One day, his mother packed some rice and asked him to take it to his father in the fields.',
 })]);
 
 export const metadata = Object.freeze({
