@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 export const metadata = Object.freeze({
   id: 'little-mermaid',
   title: 'The Little Mermaid',
@@ -53,5 +55,6 @@ export const metadata = Object.freeze({
       title: 'Daughter of the Air',
       text: 'At sunrise, her sisters rose from the waves to say goodbye. The little mermaid jumped into the sea and turned into sparkling foam that floated up to the sky. There she became a daughter of the air, bringing cool breezes and kind wishes to children everywhere.',
     }),
+    completeStoryMetadata,
   ]),
 });
