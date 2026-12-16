@@ -9,12 +9,16 @@ test('the scene-change callback shares the active story and scene without adding
   const end = shell.indexOf('    onError(error)', start);
   const [, callback] = shell.slice(start, end).match(/onChange\(scene, index, count\) \{([\s\S]*)\},/);
   const noop = () => {};
+  let readingMode = false, renderCount = 0;
   const context = {
     URL, location: { href: 'https://story.harboot.com/?fps=1#view' },
     active: null, drone: null, storyId: 'prambanan', index: 0, count: 4, scene: null,
     taps: { setScene: noop }, applyFraming: noop, view: { sceneChanged: noop },
     audio: { setScore: noop }, focus: { stop: noop }, moment: { stop: noop },
-    intro: { setIntro: noop }, playIntro: noop, cardTitle: {}, cardText: {}, nav: {}, counter: {},
+    root: { toggleAttribute(_name, value) { readingMode = value; } },
+    readingPanel: { hidden: true, focus: noop, scrollTop: 100 }, readingContent: { replaceChildren: noop },
+    renderReading() { renderCount++; },
+    intro: { setIntro: noop, stop: noop }, playIntro: noop, cardTitle: {}, cardText: {}, nav: {}, counter: {},
   };
   const updates = [];
   const state = { existing: true };
@@ -26,8 +30,8 @@ test('the scene-change callback shares the active story and scene without adding
       context.location.href = url.href;
     },
   };
-  const changeScene = id => {
-    context.scene = id ? { id, config: {} } : null;
+  const changeScene = (id, reading) => {
+    context.scene = id ? { id, config: {}, reading } : null;
     runInNewContext(`(() => {${callback}})()`, context);
   };
 
@@ -38,9 +42,20 @@ test('the scene-change callback shares the active story and scene without adding
   changeScene('false-dawn');
   context.storyId = 'malin-kundang';
   changeScene('farewell');
+  context.storyId = 'danau-toba';
+  changeScene('full-story', { title: 'The Legend of Lake Toba' });
+  assert.equal(readingMode, true);
+  assert.equal(context.readingPanel.hidden, false);
+  assert.equal(context.readingPanel.scrollTop, 0);
+  assert.equal(renderCount, 1);
+  changeScene('lake');
+  assert.equal(readingMode, false);
+  assert.equal(context.readingPanel.hidden, true);
   assert.deepEqual(updates, [
     'https://story.harboot.com/?fps=1&story=prambanan&scene=thousand-temples#view',
     'https://story.harboot.com/?fps=1&story=prambanan&scene=false-dawn#view',
     'https://story.harboot.com/?fps=1&story=malin-kundang&scene=farewell#view',
+    'https://story.harboot.com/?fps=1&story=danau-toba&scene=full-story#view',
+    'https://story.harboot.com/?fps=1&story=danau-toba&scene=lake#view',
   ]);
 });
