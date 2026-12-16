@@ -111,7 +111,7 @@ function createHill(THREE, kit) {
   kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
 }
 
-export function createValley(THREE, scene, kit, { detailedFields = false, fishingLandscape = false } = {}) {
+export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
@@ -134,7 +134,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, fishin
   groundStrip('West bank', () => -60, z => riverCenter(z) - 1.92, 0, bank);
   groundStrip('East bank', z => riverCenter(z) + 1.92, () => 60, 0, bank);
   const sand = matte(0xad9b70);
-  if (fishingLandscape) {
+  if (lowerRiver) {
     groundStrip('Lower river surface', z => riverCenter(z) - 1.63, z => riverCenter(z) + 1.63, fishingRiverLevel, matte(0x519b9f));
     groundStrip('West river bank slope', z => riverCenter(z) - 1.92, z => riverCenter(z) - 1.60, 0, sand, fishingRiverLevel);
     groundStrip('East river bank slope', z => riverCenter(z) + 1.60, z => riverCenter(z) + 1.92, fishingRiverLevel, sand, 0);
@@ -145,13 +145,18 @@ export function createValley(THREE, scene, kit, { detailedFields = false, fishin
       groundStrip('Wet sand', z => riverCenter(z) + side * 1.92 - .20, z => riverCenter(z) + side * 1.92 + .20, .009, sand);
     }
   }
-  for (const [x, z, scale] of valley.houses) {
-    if (fishingLandscape && x === 1) createBolon(THREE, scene, kit, -3.45, -14.55, scale);
+  for (const [x, z, scale] of fieldLandscape ? [] : valley.houses) {
+    if (lowerRiver && x === 1) createBolon(THREE, scene, kit, -3.45, -14.55, scale);
     else createBolon(THREE, scene, kit, x, z, scale);
   }
   createHill(THREE, kit);
   for (let i = 0; i < 9; i++) {
-    mesh(round, matte(i % 2 ? 0x688e79 : 0x739184), -39 + i * 10, -.1, -37 - i % 3 * 4, 13, 8 + i % 4 * 2.4, 12);
+    if (fieldLandscape) {
+      mesh(facet, matte(i % 2 ? 0x6b8b78 : 0x799a89), -46 + i * 11, -.1,
+        -36 - i % 3 * 5, 14, 11 + i % 4 * 2.8, 13).rotation.y = i * 1.2;
+    } else {
+      mesh(round, matte(i % 2 ? 0x688e79 : 0x739184), -39 + i * 10, -.1, -37 - i % 3 * 4, 13, 8 + i % 4 * 2.4, 12);
+    }
   }
   const trunk = matte(0x75543b), leaves = [0x537e42, 0x6c964b, 0x82a553].map(matte);
   const trees = [[13.8, 5, 1.1], [8, -7, 1.2], [-12, 3, 1], [-7, -3, .78], [-17, -7, 1.3],
@@ -175,8 +180,8 @@ export function createValley(THREE, scene, kit, { detailedFields = false, fishin
       mesh(facet, rice, x - 1.65 + col * .55, .20, z - 1.04 + row * .68, .11, .19, .09).rotation.z = .2;
     }
   }
-  const blade = fishingLandscape ? grassBlade(THREE) : null;
-  const bladeColors = fishingLandscape ? [0x537e42, 0x6c964b, 0x82a553].map(color =>
+  const blade = lowerRiver ? grassBlade(THREE) : null;
+  const bladeColors = lowerRiver ? [0x537e42, 0x6c964b, 0x82a553].map(color =>
     new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide })) : null;
   for (let i = 0; i < 46; i++) {
     const z = -13 + i * .47;
@@ -189,10 +194,10 @@ export function createValley(THREE, scene, kit, { detailedFields = false, fishin
   }
   for (let i = 0; i < 10; i++) {
     const z = -4.5 + i * 1.3;
-    const offset = fishingLandscape ? 1.71 + (i % 3) * .17 : 1.55 - (i % 3) * .22;
-    const height = fishingLandscape && i % 3 < 2 ? fishingRiverLevel + .15 + (i % 3) * .32 : .02;
+    const offset = lowerRiver ? 1.71 + (i % 3) * .17 : 1.55 - (i % 3) * .22;
+    const height = lowerRiver && i % 3 < 2 ? fishingRiverLevel + .15 + (i % 3) * .32 : .02;
     mesh(facet, matte(0xa9a38d), riverCenter(z) - offset, height, z, .31, .18, .25);
   }
-  for (let i = 0; i < 8; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
+  for (let i = 0; i < 8 && !fieldLandscape; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
   return lights;
 }

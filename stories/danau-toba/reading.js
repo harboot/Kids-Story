@@ -19,14 +19,14 @@ export const reading = {
       heading: 'The broken promise',
       paragraphs: [
         'Toba was tired and hungry. When he opened the banana leaf and saw what was left, he lost his temper. “You child of a fish!” he shouted. The moment he said those words, he had broken the promise he made to Samosir’s mother.',
-        'Samosir ran home in tears and told his mother what he had heard. She was sad when she learned what Toba had said. She pointed to the highest hill in the valley and told Samosir to run there at once.',
+        'Samosir ran home in tears and told his mother what he had heard. She was sad when she learned what Toba had said. She pointed to the highest hill in the valley and told Samosir to follow her.',
       ],
     },
     {
       heading: 'A lake and an island',
       paragraphs: [
-        'Samosir crossed the bamboo bridge and climbed the hill. Heavy rain began to fall. The river spilled over its banks, and water spread across the rice fields and through the valley.',
-        'When the rain stopped, Samosir looked down from the hill. Water surrounded him in every direction. In the legend, that water became Lake Toba, and the hill where Samosir sheltered became Samosir Island.',
+        'Samosir and his mother crossed the bamboo bridge and climbed the hill together. Heavy rain began to fall. The river spilled over its banks, and water spread across the rice fields and through the valley.',
+        'When the water surrounded the hill, his mother waved to Samosir. Then she leaped into the lake and became a golden fish again. Samosir watched her swim away. In the legend, the water became Lake Toba, and the hill where he sheltered became Samosir Island.',
       ],
     },
   ],

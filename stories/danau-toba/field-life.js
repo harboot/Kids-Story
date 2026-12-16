@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { riverCenter, riverLevel, valley } from './valley.js';
+import { riverCenter, fishingRiverLevel as riverLevel, valley } from './valley.js';
 
 export function createFieldLife(THREE, scene, kit, sound, reducedMotion) {
   const { mesh, matte, box, round, facet } = kit;
@@ -30,6 +30,26 @@ export function createFieldLife(THREE, scene, kit, sound, reducedMotion) {
         }
       }
       mesh(round, gleam, -.83 + row * .31, .096, rowZ + .21, .40 + row % 2 * .22, .006, .036, field);
+    }
+  }
+
+  // Broad outer fields fill the view beyond the small, individually animated rows.
+  const terraces = [
+    [-18, 9, 9, 5.8], [-7.6, 10.4, 10.1, 6.4], [9.4, 9.6, 7.3, 6.1], [19.8, 9.6, 9.1, 6.1],
+    [-20, 2, 8.6, 5.5], [-17.2, -5.8, 8.4, 4.7], [-7.7, -7.1, 8.9, 4.8], [-6.65, -12.9, 9.8, 5.9],
+    [-16.5, -12.7, 8.4, 5.4], [-21, -19, 8.3, 5.2], [-11.3, -21, 8.9, 6.5],
+    [8.3, 1.2, 5.2, 4.2], [17.2, 1.7, 7.3, 4.7], [20.2, -5.2, 5.6, 4.6],
+    [-9.6, 17.2, 10.0, 5.9], [10.3, 16.9, 8.5, 5.2],
+  ];
+  const distant = addGroup(THREE, roots, 'Wide rice terraces');
+  for (const [index, [x, z, width, depth]] of terraces.entries()) {
+    const y = .045;
+    mesh(box, damp, x, y, z, width, .09, depth, distant);
+    mesh(box, water, x, y + .057, z, width - .24, .024, depth - .23, distant);
+    const rows = Math.floor(depth / .36);
+    for (let r = 0; r < rows; r++) {
+      const rowZ = z - depth * .5 + .30 + r * .35;
+      mesh(round, (index + r) % 4 ? young : mature, x, y + .17, rowZ, width * .475, .11, .108, distant);
     }
   }
 

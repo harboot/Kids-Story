@@ -6,6 +6,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { metadata } from './metadata.js';
+import { createGoldenFish } from './golden-fish.js';
 import { createRiverGarden } from './river-garden.js';
 import { createValley, riverCenter, fishingRiverLevel as riverLevel, valley, valleyGround } from './valley.js';
 
@@ -34,7 +35,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, facet, box, matte } = kit;
   const sound = createStorySound(audio);
-  const { sun } = createValley(THREE, scene, kit, { fishingLandscape: true });
+  const { sun } = createValley(THREE, scene, kit, { lowerRiver: true });
   sun.color.setHex(0xffd6a3);
   sun.intensity = 2.12;
   const garden = createRiverGarden(THREE, scene, kit, sound, reducedMotion);
@@ -46,16 +47,8 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   mesh(round, matte(0xc84b43), 0, .1, 0, .101, .086, .101, float);
   mesh(round, matte(0xffe5af), 0, .036, 0, .114, .071, .114, float);
   const floatHit = createHitBox(THREE, float, { radius: .43, y: .04 });
-  const fish = addGroup(THREE, scene, 'Golden fish');
-  const gold = matte(0xffbd45), fin = matte(0xf38e36);
-  mesh(round, gold, 0, 0, 0, .44, .244, .18, fish);
-  mesh(facet, matte(0xffdf75), .08, -.103, 0, .31, .13, .152, fish);
-  mesh(facet, fin, -.46, .07, 0, .21, .25, .068, fish).rotation.z = -.23;
-  mesh(facet, fin, -.08, .18, 0, .22, .155, .06, fish);
-  for (const side of [-1, 1]) {
-    mesh(round, matte(0x443630), .244, .071, side * .144, .049, .045, .029, fish);
-    mesh(facet, fin, -.09, -.05, side * .159, .15, .069, .049, fish).rotation.z = -.34;
-  }
+  const fish = createGoldenFish(THREE, scene, kit);
+  const gold = matte(0xffbd45);
   const rod = addGroup(THREE, scene, 'Bamboo fishing rod');
   const bamboo = [0xb6a16b, 0xc6ae76].map(matte);
   const sections = Array.from({ length: 4 }, (_, i) => {

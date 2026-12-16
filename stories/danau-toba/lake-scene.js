@@ -8,7 +8,8 @@ import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createLakeWildlife } from './lake-wildlife.js';
-import { createLakeWeather } from './lake-weather.js';
+import { createLakeTransformation, DIVE_START, WATER_ENTRY } from './lake-transformation.js';
+import { createLakeWeather, lakeLevel } from './lake-weather.js';
 import { metadata } from './metadata.js';
 import { createValley, hillHeight, riverCenter, valley, valleyGround } from './valley.js';
 
@@ -16,13 +17,21 @@ const [hx, hz] = valley.hill, [houseX, houseZ] = valley.houses[0];
 const bridgeZ = -3.59, bridgeX = riverCenter(bridgeZ);
 const safeX = hx - 1.14, safeZ = hz + .69, safeY = hillHeight(safeX, safeZ);
 const houseFrontZ = houseZ + 3.65;
-const settle = 13.86;
+const settle = 14;
 const toMother = createPathMover([[-2.96, 0, .88], [-3.89, 0, -1.57], [-4.65, 0, houseFrontZ + .28]]);
 const toSummit = createPathMover([
   [-4.65, 0, houseFrontZ + .28], [-1.55, 0, -3.47], [bridgeX - 1.88, .205, bridgeZ],
   [bridgeX + 1.98, .205, bridgeZ], [6.2, 0, -5.29], [8.45, 0, -7.92], [10.82, 0, -10.8], [safeX, 0, safeZ],
 ]);
-const motherPath = createPathMover([[houseX + .24, 0, houseFrontZ], [houseX - 2.8, 0, -5.3], [-13.3, 0, -5.3]]);
+const motherSummit = [hx - .72, 0, hz + 1.56];
+const motherPath = createPathMover([
+  [houseX + .24, 0, houseFrontZ], [-1.55, 0, -3.72], [bridgeX - 1.88, .205, bridgeZ - .19],
+  [bridgeX + 1.98, .205, bridgeZ - .19], [6.34, 0, -5.13], [8.72, 0, -7.65], [11.32, 0, -10.16], motherSummit,
+]);
+const launchX = hx - 3.49, launchZ = hz + 2.12;
+const entryX = hx - 5.32, entryZ = hz + 2.96;
+const launchY = hillHeight(launchX, launchZ);
+const diveYaw = Math.atan2(entryX - launchX, entryZ - launchZ);
 
 export const LAKE_POSE = { position: [17.76, 10.86, -7.97], target: [safeX, safeY + .72, safeZ - .39] };
 export const LAKE_INTRO = {
@@ -33,7 +42,10 @@ export const LAKE_INTRO = {
     { t: 4.78, look: [1.29, 1.03, -3.60], angle: .18, distance: 4.53, height: 2.38 },
     { t: 6.59, look: [7.5, 2.25, -6.93], angle: -.15, distance: 5.92, height: 3.03 },
     { t: 8.51, look: [safeX, safeY + .71, safeZ], angle: -.26, distance: 6.43, height: 2.06 },
-    { t: 10.80, look: [safeX - .63, safeY + .52, safeZ - .63], angle: .18, distance: 7.42, height: 2.70 },
+    { t: 9.78, look: [safeX - .26, safeY + .70, safeZ + .43], angle: .12, distance: 6.40, height: 2.13 },
+    { t: 11.01, look: [launchX + .45, launchY + .66, launchZ], angle: .27, distance: 7.0, height: 2.87 },
+    { t: 12.35, look: [entryX + .35, lakeLevel + .59, entryZ], angle: .30, distance: 7.64, height: 3.62 },
+    { t: 13.13, look: [entryX + .84, lakeLevel + 1.24, entryZ - .11], angle: .45, distance: 7.34, height: 3.60 },
   ],
 };
 export const ISLAND_VIEW = {
@@ -150,6 +162,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   const lights = createValley(THREE, scene, kit);
   buildBridge(THREE, scene, kit);
   const weather = createLakeWeather(THREE, scene, kit, lights);
+  const transformation = createLakeTransformation(THREE, scene, kit, [entryX, entryZ]);
   const summit = buildSummit(THREE, scene, kit);
   const wildlife = createLakeWildlife(THREE, scene, kit, sound, reducedMotion);
   const mother = createValleyCharacter(THREE, scene, kit, {
@@ -176,7 +189,9 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
       if (clock.passed(2.12)) sound('warning');
       if (clock.passed(4.75)) sound('storm');
       if (clock.passed(7.78)) sound('flood');
-      if (clock.passed(11.73)) sound('clearSky');
+      if (clock.passed(WATER_ENTRY)) sound('splash');
+      if (clock.passed(WATER_ENTRY + .17)) sound('magic');
+      if (clock.passed(13.48)) sound('clearSky');
     }
 
     const run = hold(storyTime, [3.23, 8.29], .46);
@@ -196,15 +211,24 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
       expression: storyTime < 3.3 ? 'sad' : storyTime < 11.75 ? undefined : 'smile',
       wave: pulse(wave.update(dt)) });
 
-    const motherWalk = hold(storyTime, [3.93, 6.91], .47);
-    const retreat = motherPath.progress(smooth(span(storyTime, [3.93, 7.39])));
-    mother.object.position.set(...retreat.position);
-    motherHeading = turnToward(motherHeading, motherWalk > .12 ? retreat.yaw : .74, dt);
+    const climb = motherPath.progress(smooth(span(storyTime, [3.12, 8.86])));
+    const approach = smooth(span(storyTime, [10.10, DIVE_START]));
+    const jump = smooth(span(storyTime, [DIVE_START, WATER_ENTRY]));
+    const mx = climb.position[0] + (launchX - motherSummit[0]) * approach + (entryX - launchX) * jump;
+    const mz = climb.position[2] + (launchZ - motherSummit[2]) * approach + (entryZ - launchZ) * jump;
+    const leapHeight = launchY + (lakeLevel - launchY) * jump + 1.02 * Math.sin(jump * Math.PI);
+    mother.object.position.set(mx, storyTime >= DIVE_START ? leapHeight : Math.max(hillHeight(mx, mz), bridgeDeck(mx, mz)), mz);
+    const climbing = hold(storyTime, [3.12, 8.38], .45);
+    const motherWalk = climbing + .78 * hold(storyTime, [10.10, 10.77], .39);
+    const direction = storyTime >= 10.10 ? diveYaw : climbing > .10 ? climb.yaw : .74;
+    motherHeading = turnToward(motherHeading, direction, dt);
     mother.object.rotation.y = motherHeading;
-    mother.object.visible = storyTime < 7.43;
-    mother.pose(time, { dt, walk: motherWalk, stride: motherGait.update(dt, motherWalk),
-      sad: .57, expression: 'sad', talking: storyTime >= 2.13 && storyTime < 3.06,
-      point: .92 * hold(storyTime, [2.04, 3.20], .39) });
+    mother.object.visible = storyTime < WATER_ENTRY;
+    mother.pose(time, { dt, walk: motherWalk, stride: motherGait.update(dt, motherWalk, 4.1 * climbing),
+      sad: .57 * (1 - jump), expression: 'sad', talking: storyTime >= 2.13 && storyTime < 3.06,
+      wave: .46 * hold(storyTime, [9.1, 9.56], .43), lift: .81 * hold(storyTime, [DIVE_START, 11.69], .30),
+      point: .92 * hold(storyTime, [2.04, 3.00], .39) });
+    transformation.update(storyTime);
 
     island.update(dt);
     const rainTime = rainAgain.update(dt);

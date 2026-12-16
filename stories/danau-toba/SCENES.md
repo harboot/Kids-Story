@@ -42,12 +42,14 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
 - Sembilan warga mengobrol atau membawa bakul di sekitar rumah. Warga
   melambaikan tangan saat diketuk.
-- Rumpun rumput dan bunga mengisi sudut halaman. Pohon dan barisan hutan
-  membingkai desa di luar jalur Samosir.
+- Rumpun rumput dan bunga mengisi sudut halaman. Sungai dan tepian miring
+  memakai tinggi air Scene 1. Pohon dan hutan membingkai desa di luar jalur
+  Samosir.
 
 ## Scene 3 — The Broken Promise
 
-Pembuka mengikuti Samosir dari jalan desa ke pohon di tepi pematang. Tiga
+Pembuka memperlihatkan hamparan sawah tanpa rumah, diapit sungai, hutan
+dan gunung. Kamera mengikuti Samosir ke pohon di tepi pematang. Tiga
 suapan menyisakan sebutir nasi. Samosir menyerahkan bungkusan kepada Toba
 di sawah. Saat melihat isi bekal, Toba menunjuk sambil marah dan melanggar
 janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
@@ -66,11 +68,11 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 
 ## Scene 4 — A Lake and an Island
 
-Samosir menyusul Ibu di depan rumah Bolon. Ibu menunjuk bukit dan
-menyuruhnya segera naik. Samosir berlari melewati jembatan bambu dan
-mendaki. Hujan deras turun sementara air sungai meluap dan memenuhi
-lembah. Kamera tetap dekat dengan Samosir ketika hujan reda dan air
-terlihat mengelilingi bukit yang kini menjadi Pulau Samosir.
+Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
+jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
+air mencapai tinggi akhirnya, Ibu melambaikan tangan, melompat, lalu
+berubah menjadi ikan mas. Kamera mengikuti percikan dan ikan sebelum
+kembali ke Samosir di puncak Pulau Samosir.
 
 - Genangan di puncak memunculkan riak. Ketukan bergantian juga memutar
   cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.

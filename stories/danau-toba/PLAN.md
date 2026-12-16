@@ -19,9 +19,11 @@ dan bukit menjadi patokan visual yang dapat digunakan kembali sampai penutup.
   topi. Teks: “Samosir ate his father’s lunch on the way. Toba shouted, ‘You
   child of a fish!’ Samosir ran back to his mother.”
 - Scene 4 — A Lake and an Island. Lokasi: rumah dan bukit. Ibu menyuruh Samosir
-  naik ke bukit sebelum hujan memenuhi lembah. Klik air untuk memunculkan
-  riak dan klik dedaunan basah untuk menjatuhkan tetes hujan. Teks: “His
-  mother sent Samosir to the highest hill. Rain filled the valley and made
-  Lake Toba. The hill became Samosir Island.”
+  naik ke bukit bersamanya sebelum hujan memenuhi lembah. Setelah air naik,
+  Ibu melompat dan menjadi ikan mas lagi. Klik air untuk memunculkan
+  riak dan klik dedaunan basah untuk menjatuhkan tetes hujan. Teks: “Mother
+  and Samosir climbed a hill as rain filled the valley. Once the water rose,
+  Mother leaped into Lake Toba and became a golden fish again. The hill
+  where Samosir stood became Samosir Island.”
 - Scene 5 — The Complete Story. Halaman teks yang bisa digulir, berisi cerita
   rakyat lengkap dan lima fakta tentang Danau Toba.
