@@ -6,7 +6,8 @@ import { createActionClock, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { EYE, around, place } from './layout.js';
 import { metadata } from './metadata.js';
-import { createMoonSurface, createStarDome, moonGround } from './moon-base.js';
+import { createMoonBase } from './base-buildings.js';
+import { createMoonSurface, createSkyBodies, createStarDome, moonGround } from './moon-base.js';
 
 // Scene 1, "Letters in Space": the child stands on a landing deck on the Moon and
 // turns all the way round in place (rotateInPlace), looking for A, B, C, D and E.
@@ -56,6 +57,8 @@ export function createSpaceScene({ THREE, scene, audio }) {
   const sound = createStorySound(audio);
   createMoonSurface(THREE, scene, kit);
   createStarDome(THREE, scene);
+  createSkyBodies(THREE, scene, kit);
+  createMoonBase(THREE, scene, kit);
 
   const rocket = createRocket(THREE, kit, scene);
   place(rocket.rocket, SPACE_LAYOUT.rocket);
