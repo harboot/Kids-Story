@@ -10,8 +10,9 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
-- Lokasi: pangkalan kecil di bulan. Dek pendaratan di titik kamera (0, 1.6, 0), kawah,
-  batu, bukit di cakrawala, langit berbintang dengan pita nebula tipis, Bumi di
+- Lokasi: pangkalan kecil di bulan. Dek pendaratan berbaut di titik kamera (0, 1.6, 0); tanah
+  bergelombang faceted dengan kawah cekung dan warna debu (`terrainHeight`, `CRATERS`),
+  ratusan kerikil (instanced), batu, jejak kaki astronot dari roket, jejak roda jip, bukit di cakrawala, langit berbintang dengan pita nebula tipis, Bumi di
   cakrawala depan-kiri (345°), planet bercincin di belakang (170°).
 - Sudut diukur searah jarum jam dari arah awal (0°), `layout.js`: `around(sudut, jarak, y)`.
 - Huruf (`letter-objects.js`, semua menghadap kamera):
