@@ -30,6 +30,12 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
 - Bekal bergantian memutar cinematic Samosir mengendus nasi dan membuka
   sedikit bungkusnya pada reaksi singkat. Ibu menoleh saat cinematic.
 - Ayam mengejar butir nasi, meluncur di atas daun pisang, lalu kembali.
+- Ketuk bakul nasi agar tikus mengangkat tutup, mengintip sambil memegang
+  sebutir nasi, lalu bersembunyi lagi.
+- Ketuk tempayan agar gayung terangkat, miring, dan meneteskan air ke tanah.
+- Ketuk lesung agar alu melompat dan butir nasi beterbangan.
+- Meja papan, tikar berjumbai, bakul anyaman, dan garis pada daun bekal
+  menambah detail di sekitar rumah.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
 
 ## Scene 3 — The Broken Promise
