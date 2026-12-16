@@ -80,3 +80,32 @@ export function addVillageGarden(THREE, scene, kit) {
     }
   });
 }
+
+export const riceYard = { x: -8, z: 4.65 };
+export const riceYardHouse = [-9.1, -2.71, 1.1, .18, 0];
+
+export function createRiceYard(THREE, scene, kit) {
+  const { mesh, matte, box, round, facet } = kit;
+  mesh(box, matte(0xb39a73), riceYard.x, .009, riceYard.z, 4.2, .027, 3);
+  const wood = matte(0x966746), rim = matte(0xb28a60), shade = matte(0x5d4340);
+  const trough = addGroup(THREE,scene,'Wooden lesung',riceYard.x,0,riceYard.z);
+  mesh(box,wood,0,.24,0,2.83,.43,.72,trough);
+  mesh(box,shade,0,.466,0,2.57,.033,.48,trough);
+  for (const side of [-1,1]) {
+    mesh(box,rim,0,.51,side*.312,2.88,.15,.133,trough);
+    mesh(box,rim,side*1.31,.51,0,.304,.15,.731,trough);
+    mesh(box,wood,side*.96,.087,0,.24,.171,.87,trough);
+  }
+  const grain = matte(0xf0cd84);
+  for (let i=0;i<30;i++) {
+    mesh(facet,grain,1.1*Math.sin(i*1.92),.495 + (i%3)*.013,.213*Math.cos(i*1.38),.051,.022,.036,trough);
+  }
+  const pestles = [-.75,.75].map(x => {
+    const root = addGroup(THREE,trough,'Rice pestle',x,.83,0);
+    mesh(new THREE.CylinderGeometry(.048,.062,1.07,8),wood,0,.15,0,1,1,1,root);
+    mesh(round,rim,0,.685,0,.053,.067,.059,root);
+    return root;
+  });
+
+  return { trough, pestles };
+}
