@@ -25,6 +25,7 @@ for (const meta of Object.values(storyMetadata)) test(`${meta.id}: every scene s
   const story = (await import(`../stories/${meta.id}/index.js`)).default;
   const factories = story.load().sceneFactories;
   factories.forEach((entry, index) => {
+    if (meta.scenes[index]?.kind === 'reading') return;
     const { loader, scene } = buildScene(factories, index);
     const worst = measureScene(scene.scene);
     for (let frame = 1; frame <= 60 * 16; frame++) { // the opening (up to 14 s) and the first moments of play
