@@ -6,6 +6,7 @@ export const valley = Object.freeze({
   hill: [14, -13],
   bank: [-.3, .7],
   restTree: [-1.65, 2.64],
+  paddies: [[-5.1, 2.8], [-9.9, 2.8], [7.8, -2.9], [-10.8, -2.6]],
 });
 export const riverCenter = z => 2.8 + 1.05 * Math.sin(z * .19);
 export const riverLevel = -.08;
@@ -108,7 +109,7 @@ function createHill(THREE, kit) {
   kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
 }
 
-export function createValley(THREE, scene, kit) {
+export function createValley(THREE, scene, kit, { detailedFields = false } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
@@ -145,6 +146,7 @@ export function createValley(THREE, scene, kit) {
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
     [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
+    if (detailedFields && x === valley.restTree[0] && z === valley.restTree[1]) continue;
     const y = hillHeight(x, z);
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);
     for (let i = 0; i < 3; i++) {
@@ -153,8 +155,9 @@ export function createValley(THREE, scene, kit) {
     }
   }
   const soil = matte(0xa98954), paddy = matte(0x6b9855), rice = matte(0xbacf6f);
-  for (const [x, z] of [[-5.1, 2.8], [-9.9, 2.8], [7.8, -2.9], [-10.8, -2.6]]) {
+  for (const [x, z] of valley.paddies) {
     mesh(box, soil, x, .022, z, 4.28, .08, 3.15);
+    if (detailedFields) continue;
     mesh(box, paddy, x, .064, z, 4.01, .028, 2.86);
     for (let row = 0; row < 4; row++) for (let col = 0; col < 7; col++) {
       mesh(facet, rice, x - 1.65 + col * .55, .20, z - 1.04 + row * .68, .11, .19, .09).rotation.z = .2;

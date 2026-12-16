@@ -9,6 +9,7 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
+import { createFieldLife } from './field-life.js';
 import { createValley, valley, valleyGround } from './valley.js';
 
 const [treeX, treeZ] = valley.restTree;
@@ -100,7 +101,9 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, matte } = kit;
   const sound = createStorySound(audio);
-  createValley(THREE, scene, kit);
+  const { sun } = createValley(THREE, scene, kit, { detailedFields: true });
+  sun.color.setHex(0xffdaa7);
+  const fieldLife = createFieldLife(THREE, scene, kit, sound, reducedMotion);
   createFieldProps(THREE, scene, kit);
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start[0], z: start[2], yaw: 1.02, animateFace: true });
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: 1.12, animateFace: true });
@@ -122,6 +125,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   });
 
   function update(dt) {
+    fieldLife.update(dt);
     const time = warmup.update(dt);
     const flightTime = dragonTap.update(dt);
     const replayTime = replay.update(dt), nibbleTime = nibble.update(dt);
@@ -201,6 +205,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   }
 
   function reset() {
+    fieldLife.reset();
     for (const action of [warmup, replay, dragonTap, childWave, fatherWave, nibble, gait, storyTap]) action.reset();
     samosir.resetFace();
     toba.resetFace();
@@ -214,6 +219,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
       { id: 'field-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
       { id: 'dragonfly', object: dragonfly.object, hit: createHitBox(THREE, dragonfly.object, { radius: .37 }),
         onTap() { if (!dragonTap.active) { dragonTap.start(); sound('dragonfly'); } } },
+      ...fieldLife.targets,
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
       { ...toba, onTap() { if (!fatherWave.active) { fatherWave.start(); sound('greet'); } } },
     ].map(toTapTarget),
