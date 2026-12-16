@@ -26,6 +26,10 @@ export const SOUNDS = Object.freeze({
   flagFlap: [0, .3, .6, .9].map(t => noise(78, 70, .15, .022, t, 2, .02)),
   antennaBlink: [0, .25, .5, .75].map(t => tone(90, 90, .08, .022, t, .005)),
   crateHop: [noise(55, 45, .15, .04, .05), noise(55, 45, .12, .03, 1.25)],
+  // The opening: the rocket comes down, touches the pad, the astronaut says hello.
+  rocketDescent: [noise(52, 44, 5, .03, 0, .6, 1.2), tone(40, 36, 5, .02, 0, 1)],
+  rocketLand: [noise(60, 40, 1.2, .045, 0, .8, .02), ...bell([60, 67], .02, { step: .4, duration: .5 })],
+  astronautHello: bell([72, 76, 79, 84], .03, { step: .16, duration: .3 }),
   rocketPuff: [noise(70, 52, .6, .035, 0, 1, .03), ...bell([67, 74], .022, { step: .3 })],
 });
 

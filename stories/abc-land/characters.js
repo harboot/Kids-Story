@@ -3,6 +3,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth, span } from '../../core/story-timeline.js';
+import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { around, place } from './layout.js';
 
@@ -46,21 +47,28 @@ export function createAstronaut(THREE, scene, kit, sound) {
   mesh(box, orange, 0, -.12, .15, .3, .03, .02, chest);
 
   const turn = createRigRotator(rig);
-  let time = 0, hop = 0, wave = 0, cheer = 0;
+  const home = CAST_LAYOUT.astronaut, travel = createTravel(home, ['walk', 'wave']);
+  const mover = createTravelMover(root, home), gait = createWalkCycle({ rate: 6 });
+  let time = 0, hop = 0, wave = 0, cheer = 0, wavePhase = 0;
   const tap = createTapReaction({ duration: 2.6,
     apply(t) { hop = t; wave = pulse(span(t, [.45, 1])); }, rest() { hop = 0; wave = 0; } });
   const joy = createTapReaction({ duration: 2.2, apply(t) { cheer = pulse(t) ** 1.5; }, rest() { cheer = 0; } });
   return {
-    id: 'astronaut', object: root, hit: createHitBox(THREE, root, { y: .85, radius: .62 }),
+    id: 'astronaut', object: root, hit: createHitBox(THREE, root, { y: .85, radius: .62 }), travel,
+    get busy() { return tap.active || joy.active; },
     onTap() { tap.trigger(); sound('astronautHop'); },
     /** A small cheer when a letter is found. */
     cheer() { if (!tap.active) joy.trigger(); },
-    reset() { time = 0; tap.reset(); joy.reset(); },
+    reset() { time = 0; wavePhase = 0; tap.reset(); joy.reset(); resetTravel(travel); mover.reset(); gait.reset(); },
     update(dt) {
       time += dt;
       tap.update(dt);
       joy.update(dt);
       rig.reset();
+      const tw = mover.update(travel);
+      rig.root.position.y += walkPose(turn, gait.update(dt, travel.walk * tw), travel.walk * tw);
+      if (travel.wave > 0 && dt > 0) wavePhase += dt * 6;
+      wavePose(turn, travel.wave, wavePhase, { side: 'right', shoulder: -2.2 });
       // A slow, floaty Moon hop: crouch, rise high, drift down, land softly.
       const crouch = pulse(span(hop, [0, .14])) + pulse(span(hop, [.8, .95])) * .7;
       const lift = hop > 0 ? Math.sin(Math.PI * smooth(span(hop, [.12, .86]))) : 0;
