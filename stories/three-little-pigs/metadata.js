@@ -1,8 +1,9 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 export const metadata = Object.freeze({
   id: 'three-little-pigs',
   title: 'The Three Little Pigs',
   canvasLabel: '3D farm story scene',
-  // Scenes are added one by one as they are built (the full plan has nine).
   scenes: Object.freeze([
     Object.freeze({
       id: 'farm',
@@ -49,5 +50,6 @@ export const metadata = Object.freeze({
       title: 'Friends for Dinner',
       text: "Then Wolfie's tummy rumbled very loudly. 'I'm sorry,' he said. 'I was only hungry, and I had no friends.' So the three little pigs and Mother Pig shared their warm soup with him, and from that night on, they were the best of friends.",
     }),
+    completeStoryMetadata,
   ]),
 });
