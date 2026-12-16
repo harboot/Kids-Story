@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 const scenes = Object.freeze([Object.freeze({
   id: 'farm',
   title: 'Off to Market',
@@ -30,7 +32,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'falling-beanstalk',
   title: 'The Falling Beanstalk',
   text: 'Mother took her axe and chopped down the beanstalk. It fell into the empty field in a shower of leaves.',
-})]);
+}), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
   id: 'jack-and-the-beanstalk',
