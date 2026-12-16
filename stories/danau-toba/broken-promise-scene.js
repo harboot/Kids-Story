@@ -9,6 +9,7 @@ import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
+import { terraceGround } from './rice-terraces.js';
 import { createFieldLife } from './field-life.js';
 import { createValley, hillHeight, valley } from './valley.js';
 
@@ -27,7 +28,7 @@ export const BROKEN_POSE = { position: [1.18, 3.38, 6.35], target: [-3.05, .88, 
 export const BROKEN_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [-6.2, 2.05, -1.7], angle: .58, distance: 10.4, height: 4.8 },
+    { t: 0, look: [-8.4, 2.20, -2.5], angle: .61, distance: 12.65, height: 7.1 },
     { t: 2.52, look: [stoneX - .14, .88, stoneZ], angle: .24, distance: 3.92, height: 1.55 },
     { t: 4.75, look: [stoneX - .22, .88, stoneZ], angle: .10, distance: 3.53, height: 1.48 },
     { t: 8.55, look: [-3.67, .94, 4.78], angle: .23, distance: 4.22, height: 1.43 },
@@ -45,7 +46,7 @@ export const BITE_REPLAY = {
 
 export function brokenGround(x, z) {
   const distanceFromTrunk = Math.hypot(x - treeX, z - treeZ);
-  return Math.max(hillHeight(x, z), distanceFromTrunk < 1.6 ? 4.62 : 0);
+  return Math.max(hillHeight(x, z), terraceGround(x, z), distanceFromTrunk < 1.6 ? 4.62 : 0);
 }
 
 function createFieldProps(THREE, scene, kit) {

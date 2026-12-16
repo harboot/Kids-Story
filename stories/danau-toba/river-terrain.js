@@ -13,7 +13,7 @@ export function grassBlade(THREE) {
   return geometry;
 }
 
-export function addRiverForest(kit, groundHeight) {
+export function addRiverForest(kit, groundHeight, exclude) {
   const { mesh, box, round, matte } = kit;
   const bark = [0x745543, 0x80654a].map(matte);
   const canopy = [0x486e46, 0x527e4b, 0x6d9256, 0x82a061].map(matte);
@@ -22,6 +22,7 @@ export function addRiverForest(kit, groundHeight) {
       const index = column + row * columns + band * 53;
       const x = startX + column * 2.95 + .78 * Math.sin(index * 2.4);
       const z = startZ + row * 3.27 + .89 * Math.cos(index * 2.4);
+      if (exclude?.(x, z)) continue;
       const y = groundHeight(x, z);
       const height = 1.50 + (index * 7 % 13) * .104;
       mesh(box, bark[index % 2], x, y + height * .48, z, .19, height, .19).rotation.z = .095 * Math.sin(index);

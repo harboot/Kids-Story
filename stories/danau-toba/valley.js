@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addRiverForest, grassBlade } from './river-terrain.js';
+import { terraceGround } from './rice-terraces.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
 export const valley = Object.freeze({
@@ -131,6 +132,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = name;
   }
   const bank = matte(0x929a58);
+  const insideTerraces = fieldLandscape ? (x, z) => terraceGround(x, z) > 0 : undefined;
   groundStrip('West bank', () => -60, z => riverCenter(z) - 1.92, 0, bank);
   groundStrip('East bank', z => riverCenter(z) + 1.92, () => 60, 0, bank);
   const sand = matte(0xad9b70);
@@ -138,7 +140,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     groundStrip('Lower river surface', z => riverCenter(z) - 1.63, z => riverCenter(z) + 1.63, fishingRiverLevel, matte(0x519b9f));
     groundStrip('West river bank slope', z => riverCenter(z) - 1.92, z => riverCenter(z) - 1.60, 0, sand, fishingRiverLevel);
     groundStrip('East river bank slope', z => riverCenter(z) + 1.60, z => riverCenter(z) + 1.92, fishingRiverLevel, sand, 0);
-    addRiverForest(kit, hillHeight);
+    addRiverForest(kit, hillHeight, insideTerraces);
   } else {
     groundStrip('Shallow river', z => riverCenter(z) - 2, z => riverCenter(z) + 2, riverLevel, matte(0x509d9d));
     for (const side of [-1, 1]) {
@@ -163,7 +165,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
     [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
-    if (detailedFields && x === valley.restTree[0] && z === valley.restTree[1]) continue;
+    if (insideTerraces?.(x, z) || (detailedFields && x === valley.restTree[0] && z === valley.restTree[1])) continue;
     const y = hillHeight(x, z);
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);
     for (let i = 0; i < 3; i++) {

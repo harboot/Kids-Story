@@ -62,9 +62,11 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 - Ketuk orang-orangan sawah agar berjoget sampai topi jeraminya melompat.
 - Ketuk induk bebek agar anak-anaknya ikut berbaris dengan langkah bergoyang.
 - Ketuk siput agar merayap sambil memutar payung bunganya.
-- Barisan padi bergoyang di petak berair yang dibatasi pematang. Pohon tempat
-  Samosir berhenti memiliki akar, cabang, dan tajuk berlapis. Bunga liar,
-  kilau sungai yang bergerak, dan awan rendah mengisi pemandangan lembah.
+- Lima lereng sawah memiliki teras melengkung dengan tujuh hingga sepuluh
+  tingkat, tanggul hijau, dan petak padi keemasan. Kamera pembuka memperlihatkan
+  jenjangnya sebelum turun ke petak berpadi di dekat Samosir.
+- Pohon tempat Samosir berhenti memiliki akar, cabang, dan tajuk berlapis.
+  Bunga liar, kilau sungai yang bergerak, dan awan rendah mengisi lembah.
 
 ## Scene 4 — A Lake and an Island
 

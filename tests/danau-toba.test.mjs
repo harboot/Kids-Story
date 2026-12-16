@@ -325,7 +325,13 @@ test('Scene 2 carries over the lowered river and Scene 3 opens on fields without
   assert.ok(village.scene.scene.getObjectByName('Ruma Bolon'));
   village.loader.unload();
   const field = buildScene(factories, 2);
-  assert.ok(field.scene.scene.getObjectByName('Wide rice terraces'));
+  const terraces = field.scene.scene.getObjectByName('Wide rice terraces');
+  assert.equal(terraces.children.length, 5);
+  const geometry = terraces.children[0].children.find(mesh => mesh.material.vertexColors).geometry;
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.max.y > 5);
+  assert.ok(brokenGround(-14.3, -7.1) > brokenGround(-13.9, -.8));
+  assert.equal(brokenGround(-4.25, 4.86), 0, 'Toba’s working path stays on low ground');
   assert.ok(field.scene.scene.getObjectByName('Lower river surface'));
   assert.equal(field.scene.scene.getObjectByName('Ruma Bolon'), undefined);
   field.loader.unload();
