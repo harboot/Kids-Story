@@ -14,7 +14,7 @@ export const SOUNDS = Object.freeze({
   dishBeep: [0, .35, .7].map(t => tone(84, 84, .12, .03, .2 + t, .005)),
   panelWhirr: [noise(60, 74, .9, .025, .1, 2, .1), ...bell([74, 79], .02, { step: .5 })],
   // The cast.
-  astronautHop: [noise(64, 78, .3, .025, 0, 1.4, .04), ...bell([67, 72, 76, 79], .028, { step: .32, duration: .4 })],
+  kidHop: [noise(64, 78, .3, .025, 0, 1.4, .04), ...bell([67, 72, 76, 79], .028, { step: .32, duration: .4 })],
   robotBeep: [tone(79, 86, .12, .03, 0, .005), tone(86, 79, .12, .03, .2, .005), tone(91, 91, .1, .028, .5, .005), tone(84, 96, .3, .025, .8, .005)],
   alienPop: [tone(60, 84, .25, .035, 0, .01), ...bell([84, 88, 91], .024, { step: .18, duration: .2, wave: 'triangle' })],
   // The base.
@@ -29,7 +29,7 @@ export const SOUNDS = Object.freeze({
   // The opening: the rocket comes down, touches the pad, the astronaut says hello.
   rocketDescent: [noise(52, 44, 5, .03, 0, .6, 1.2), tone(40, 36, 5, .02, 0, 1)],
   rocketLand: [noise(60, 40, 1.2, .045, 0, .8, .02), ...bell([60, 67], .02, { step: .4, duration: .5 })],
-  astronautHello: bell([72, 76, 79, 84], .03, { step: .16, duration: .3 }),
+  kidHello: bell([72, 76, 79, 84], .03, { step: .16, duration: .3 }),
   rocketPuff: [noise(70, 52, .6, .035, 0, 1, .03), ...bell([67, 74], .022, { step: .3 })],
 });
 

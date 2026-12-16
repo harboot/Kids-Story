@@ -26,7 +26,9 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
   denting), reaksi benda (jendela A menyala, uap B, C berkelip, piringan D bergoyang dan
   berbunyi bip, panel E berputar), astronot bersorak, lampu antena robot berwarna huruf.
   Warna: A merah, B oranye, C kuning, D hijau, E biru. Bisa diulang tanpa batas.
-- Tokoh (`characters.js`, tanpa nama): astronot cilik (tokoh utama, lompat pelan gravitasi
+- Tokoh tetap ABC Land (`characters.js`, tanpa nama), ada di semua scene dengan kostum
+  sesuai tema (`costumes.js`, keputusan pengguna 16 Des 2026; tubuh sama, kostum terpisah):
+  scene 1 kostum `space`: anak sebagai astronot cilik (tokoh utama, lompat pelan gravitasi
   bulan dan melambai), robot bulat beroda satu (berputar, bip), alien hijau bermata tiga
   di kawah 120° (muncul dan melambai).
 - Benda lain (`base-gags.js`): rumah kubah (pintu terbuka, jendela menyala), jip bulan

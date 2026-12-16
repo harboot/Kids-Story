@@ -14,7 +14,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'astronaut', mainLabel: 'the little astronaut', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -94,7 +94,7 @@ function assertRocketClear() {
 test('the opening lands the rocket, opens the hatch and brings the astronaut to its spot, and plays again after reset', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);
   const rocket = scene.scene.getObjectByName('Landing rocket'), astronaut = scene.scene.getObjectByName('Little astronaut');
-  const home = [CAST_LAYOUT.astronaut.x, CAST_LAYOUT.astronaut.z];
+  const home = [CAST_LAYOUT.kid.x, CAST_LAYOUT.kid.z];
   for (const round of [0, 1]) {
     assert.ok(rocket.position.y > 25, `round ${round}: the rocket starts high in the sky`);
     assert.equal(astronaut.visible, false, 'the astronaut is still inside');
@@ -105,4 +105,13 @@ test('the opening lands the rocket, opens the hatch and brings the astronaut to 
     scene.reset();
   }
   loader.unload();
+});
+
+test('the cast keeps its body in every theme and only the costume changes', async () => {
+  const { COSTUMES, costumeOf } = await import('../stories/abc-land/costumes.js');
+  for (const [theme, cast] of Object.entries(COSTUMES)) for (const who of ['kid', 'robot', 'alien']) {
+    assert.equal(typeof cast[who]?.dress, 'function', `${theme}: ${who} has a costume`);
+    assert.ok(cast[who].name, `${theme}: ${who} costume names the figure`);
+  }
+  assert.throws(() => costumeOf('jungle-that-does-not-exist', 'kid'), RangeError);
 });
