@@ -27,6 +27,8 @@ export const SOUNDS = Object.freeze({
   scarecrow: bell([58, 66, 73, 69], .027, { step: .21, duration: .25 }),
   ducks: [tone(71, 57, .20, .032), tone(74, 61, .17, .025, .30), tone(76, 62, .15, .020, .54)],
   snail: bell([67, 71, 76, 74], .024, { step: .26, duration: .37 }),
+  songbirds: bell([79, 84, 88, 86, 81], .028, { step: .15, duration: .22 }),
+  lakeFish: [noise(81, 61, .21, .033, .48), noise(83, 60, .26, .032, 1.42)],
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 

@@ -29,7 +29,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail)$/, retap: true });
+checkScaleAndTempo(story, { main: { promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
 
 test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
@@ -234,5 +234,40 @@ test('the field props perform their reactions and reset', () => {
   assert.equal(hats.position.y, .49);
   assert.equal(duck.position.x, 0);
   assert.equal(umbrella.rotation.y, 0);
+  loader.unload();
+});
+
+test('the finale cloud darkens the lake with repeatable rain and wildlife returns when it clears', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, 3);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const tap = id => scene.tapTargets.find(target => target.id === id).onTap();
+  const rain = scene.scene.getObjectByName('Valley rain');
+  const impacts = scene.scene.getObjectByName('Rain impacts');
+  const lake = scene.scene.getObjectByName('Rising Lake Toba');
+  const songbird = scene.scene.getObjectByName('Lakeside songbird');
+  const butterfly = scene.scene.getObjectByName('Lake butterfly');
+  const fish = scene.scene.getObjectByName('Leaping lake fish');
+  advance(14);
+  const clearSky = scene.scene.background.getHex();
+  assert.ok(songbird.visible && butterfly.visible);
+  tap('rain-cloud');
+  advance(1);
+  assert.notEqual(scene.scene.background.getHex(), clearSky);
+  assert.ok(rain.visible && impacts.visible);
+  assert.equal(lake.position.y, lakeLevel);
+  assert.equal(songbird.visible, false);
+  advance(5);
+  assert.equal(scene.scene.background.getHex(), clearSky);
+  assert.equal(rain.visible, false);
+  assert.ok(songbird.visible && butterfly.visible);
+  tap('lake-fish-ripple');
+  advance(.45);
+  assert.equal(fish.visible, true);
+  tap('rain-cloud');
+  advance(1);
+  assert.equal(rain.visible, true);
+  scene.reset();
+  assert.equal(rain.visible, false);
+  assert.equal(songbird.visible, false);
   loader.unload();
 });
