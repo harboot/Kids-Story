@@ -14,8 +14,11 @@ import { metadata } from './metadata.js';
 import { returnGround } from './return-scene.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
-const settle = 13.85;
-const board = 10.74;
+// Scene 6: in the evening light at the jetty Ibu reaches out to Malin; he shakes his
+// head for a long moment, turns away and walks back up to his ship. The ship sails
+// in scene 7.
+const settle = 12.4;
+const board = 11.4;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
 const retreat = createPathMover([[1.08, 0, -.35], [1.34, 0, -.08], [.47, 0, .36]]);
 export const DENIAL_POSE = {
@@ -29,12 +32,11 @@ export const DENIAL_INTRO = {
   duration: settle, absolute: true,
   keys: [
     { t: 0, look: [-2.96, 1.3, -4], angle: -.38, distance: 7.34, height: 2.64 },
-    { t: 3.45, look: [.2, 1.14, -.37], angle: -.47, distance: 4.18, height: .91 },
-    { t: 5.23, look: [.38, 1.33, -.22], angle: -.54, distance: 4.15, height: .88 },
-    { t: 7.58, look: [.59, 1.18, .68], angle: -.61, distance: 6.8, height: 1.84 },
-    { t: 10.7, look: [1.61, 1.45, 2.64], angle: -.86, distance: 9.34, height: 2.67 },
-    { t: 11.56, look: [-.36, 1.22, -.27], angle: -2.35, distance: 3.1, height: 1.22 },
-    { t: 12.8, look: [.1, 1.3, -.5], angle: 2.37, distance: 3.4, height: .75 },
+    { t: 3.1, look: [.2, 1.14, -.37], angle: -.47, distance: 4.18, height: .91 },
+    { t: 5.2, look: [.38, 1.33, -.22], angle: -.54, distance: 3.7, height: .82 },
+    { t: 6.9, look: [.38, 1.33, -.22], angle: -.64, distance: 3.9, height: .86 },
+    { t: 9.3, look: [1.2, 1.4, 1.6], angle: -.86, distance: 7.6, height: 2.1 },
+    { t: 10.9, look: [.1, 1.3, -.5], angle: 2.37, distance: 3.4, height: .75 },
   ],
 };
 export const denialGround = returnGround;
@@ -76,8 +78,8 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   let time = 0, lit = false;
 
   function returnToShip(actor, delay, offsetX, offsetZ, dt, t) {
-    const boarding = smooth(span(t, [6.9 + delay, board + delay]));
-    const back = smooth(span(t, [4.78 + delay, 6.9 + delay]));
+    const boarding = smooth(span(t, [7.8 + delay, board + delay]));
+    const back = smooth(span(t, [6.2 + delay, 7.8 + delay]));
     const path = boarding > 0 ? arrival.progress(1 - boarding) : retreat.progress(back);
     passenger.set(path.position[0] + offsetX * (1 - boarding + .77 * smooth(span(boarding, [.82, 1]))),
       path.position[1], path.position[2] + offsetZ);
@@ -87,46 +89,42 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
       ship.localToWorld(passenger);
     }
     actor.object.position.copy(passenger);
-    const turn = smooth(span(t, [5.76 + delay, 7.34 + delay]));
-    const rampTurn = smooth(span(t, [9.53 + delay, board + delay]));
+    const turn = smooth(span(t, [6.6 + delay, 7.9 + delay]));
+    const rampTurn = smooth(span(t, [10.2 + delay, board + delay]));
     actor.object.rotation.y = -1.45 + 1.62 * turn + 1.48 * rampTurn;
     actor.pose(dt, {
-      walk: hold(t, [6.28 + delay, board + delay - .37], .31),
-      refuse: actor === malin ? hold(t, [4.22, 5.86], .53) : 0,
-      lowered: actor === wife ? .81 * hold(t, [4.6, 6.35], .53) : 0,
+      walk: hold(t, [6.6 + delay, board + delay - .37], .31),
+      refuse: actor === malin ? hold(t, [3.9, 6.9], .53) : 0,
+      lowered: actor === wife ? .81 * hold(t, [4.4, 7.4], .53) : 0,
     });
   }
 
   function update(dt) {
     time += dt;
     const t = clock.update(dt);
-    const daylight = smooth(span(t, [7.21, 13.6]));
-    const departing = smooth(span(t, [11.48, 13.61]));
-    ship.position.set(mooring[0] + 3.48 * departing, 0, mooring[2] + 3.57 * departing);
-    ship.rotation.y = -.21 * departing;
-    plank.scale.x = Math.max(.01, 1 - smooth(span(t, [11.07, 11.49])));
-    plank.visible = plank.scale.x > .012;
-    for (const sail of sails) sail.rotation.y = (.036 + .074 * departing) * Math.sin(time * 2.04);
+    const daylight = .55 + .45 * smooth(span(t, [6, settle]));
+    ship.position.set(mooring[0], 0, mooring[2]);
+    for (const sail of sails) sail.rotation.y = .036 * Math.sin(time * 2.04);
     returnToShip(malin, 0, 0, 0, dt, t);
     returnToShip(wife, .32, .68, .29, dt, t);
 
-    const approach = meet.progress(smooth(span(t, [.65, 3.62])));
+    const approach = meet.progress(smooth(span(t, [.65, 3.4])));
     mother.object.position.set(...approach.position);
-    mother.object.rotation.y = .48 + .93 * smooth(span(t, [2.25, 3.78])) - .37 * daylight;
+    mother.object.rotation.y = .48 + .93 * smooth(span(t, [2.25, 3.78])) - .37 * smooth(span(t, [7.2, 12]));
     const waving = wave.update(dt);
     const replay = waving < 0 ? 0 : hold(waving, [0, 1.22], .69);
-    mother.pose(dt, { walk: hold(t, [.65, 3.21], .38), reach: hold(t, [3.5, 5.93], .56),
-      wave: Math.max(replay, .65 * hold(t, [11.03, 12.78], .73)), lowered: .61 * hold(t, [6.14, settle], .63) });
+    mother.pose(dt, { walk: hold(t, [.65, 3.21], .38), reach: hold(t, [3.3, 7.2], .56),
+      wave: replay, lowered: .61 * hold(t, [7, 30], .63) });
     crew.pose(dt);
-    fisher.pose(dt, { lowered: .46 * hold(t, [5, 8], .6) });
+    fisher.pose(dt, { lowered: .46 * hold(t, [4.5, 8.5], .6) });
     scene.background.copy(sky).lerp(evening, daylight);
     scene.fog.color.copy(fog).lerp(darkFog, daylight);
     glass.emissiveIntensity = lit ? 1.35 : 0;
     amber.opacity = lit ? .26 + .036 * Math.sin(time * 8.4) : 0;
     waves(reducedMotion() ? 1.12 : time);
     gags.update(dt);
-    if (clock.active && clock.passed(5.1)) sound('parting');
-    if (clock.active && clock.passed(11.52)) sound('sail');
+    if (clock.active && clock.passed(4.4)) sound('parting');
+    if (clock.active && clock.passed(10.2)) sound('parting');
   }
   function reset() {
     time = 0;
