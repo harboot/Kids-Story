@@ -214,7 +214,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[2], ...BROKEN_POSE, renderScene: scene, intro: BROKEN_INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'broken-promise'), ...BROKEN_POSE, renderScene: scene, intro: BROKEN_INTRO }).complete({
     music, update, reset,
     tapTargets: [
       { id: 'field-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },

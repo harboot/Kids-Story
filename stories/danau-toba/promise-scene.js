@@ -217,7 +217,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[0], ...POSE, renderScene: scene, intro: INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), ...POSE, renderScene: scene, intro: INTRO }).complete({
     tapTargets: [
       { id: 'float', object: float, hit: floatHit, ...storyTap },
       { id: 'frog-stone', object: rock, hit: createHitBox(THREE, rock, { radius: .47, y: .12 }),

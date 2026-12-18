@@ -13,11 +13,11 @@ export function grassBlade(THREE) {
   return geometry;
 }
 
-export function addRiverForest(kit, groundHeight, exclude) {
+export function addRiverForest(kit, groundHeight, exclude, bands = [[-28, -22, 5, 4], [15.8, -10, 6, 5], [-19, 8, 4, 3]]) {
   const { mesh, box, round, matte } = kit;
   const bark = [0x745543, 0x80654a].map(matte);
   const canopy = [0x486e46, 0x527e4b, 0x6d9256, 0x82a061].map(matte);
-  for (const [band, [startX, startZ, columns, rows]] of [[-28, -22, 5, 4], [15.8, -10, 6, 5], [-19, 8, 4, 3]].entries()) {
+  for (const [band, [startX, startZ, columns, rows]] of bands.entries()) {
     for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
       const index = column + row * columns + band * 53;
       const x = startX + column * 2.95 + .78 * Math.sin(index * 2.4);
