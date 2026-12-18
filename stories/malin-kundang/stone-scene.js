@@ -13,7 +13,12 @@ import { coastGround, createCoast } from './coast.js';
 import { metadata } from './metadata.js';
 import { createTradingShip } from './trading-ship.js';
 
+// Scene 8: Pantai Air Manis, a rocky beach away from the village (no houses, no
+// jetty) with a small island offshore. The storm drives the ship aground, Malin kneels
+// and slowly turns to stone, and the sky clears with a rainbow.
 const settle = 13.85, grounding = 3.24;
+const ISLAND = [12, 0, 22];
+export const STONE_STEPS = Object.freeze({ stone: [7.66, 11.5], clear: [9.5, 12.5] });
 const finalSpot = [-.75, 0, .72];
 const escape = createPathMover([[.94, .97, 2.97], [.58, .08, 1.7], [-.06, 0, 1.15], finalSpot]);
 export const STONE_POSE = {
@@ -34,7 +39,31 @@ export const STONE_INTRO = {
 
 export function stoneGround(x, z) {
   if (x > .7 && x < 9.8 && z > 2.38 && z < 11.2) return 8.6;
+  if (Math.hypot(x - ISLAND[0], z - ISLAND[2]) < 6) return 6;
   return coastGround(x, z);
+}
+
+function createIsland(THREE, scene, kit) {
+  const { mesh, matte, facet, round } = kit;
+  const island = addGroup(THREE, scene, 'Small island offshore', ...ISLAND);
+  mesh(round, matte(0x6f8f4d), 0, -.6, 0, 4.4, 2.8, 3.4, island);
+  mesh(facet, matte(0x7c766c), 0, -.3, 0, 4.9, .9, 3.9, island);
+  for (const [x, z, h] of [[-1.2, .4, 3.2], [.6, -.5, 3.6], [1.6, .8, 2.9]]) {
+    mesh(new THREE.CylinderGeometry(.08, .13, h, 6), matte(0x7a5a43), x, 1.4 + h / 2, z, 1, 1, 1, island);
+    mesh(facet, matte(0x5f8343), x + .2, 1.4 + h, z, .9, .25, .9, island);
+  }
+  return island;
+}
+
+function createRainbow(THREE, scene) {
+  const rainbow = addGroup(THREE, scene, 'Rainbow after the storm', 4, -3, 42);
+  [0xe46b5f, 0xf0b454, 0xf4e27a, 0x7cc47a, 0x6fa6dc, 0x9a7cc9].forEach((color, i) => {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(24 - i * .7, .36, 4, 48, Math.PI),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    band.name = 'Rainbow band';
+    rainbow.add(band);
+  });
+  return rainbow;
 }
 
 function createStoneColors(THREE, actor) {
@@ -55,7 +84,7 @@ function createStoneColors(THREE, actor) {
   });
   return t => {
     for (const { material, original, stone, layer } of surfaces.values()) {
-      material.color.copy(original).lerp(stone, smooth(span(t, [7.66 + .31 * layer, 8.94 + .31 * layer])));
+      material.color.copy(original).lerp(stone, smooth(span(t, [7.66 + .55 * layer, 9.26 + .55 * layer])));
     }
   };
 }
@@ -63,7 +92,9 @@ function createStoneColors(THREE, actor) {
 export function createStoneScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
-  const waves = createCoast(THREE, scene, kit);
+  const waves = createCoast(THREE, scene, kit, { jetty: false, village: false });
+  createIsland(THREE, scene, kit);
+  const rainbow = createRainbow(THREE, scene);
   const sound = createCueSound(audio, SOUNDS);
   const gags = createStoneGags(THREE, scene, kit, sound);
   const { ship, sails } = createTradingShip(THREE, scene, kit);
@@ -119,7 +150,9 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     time += dt;
     const t = clock.update(dt);
-    const storm = 1 - smooth(span(t, [8.58, 11.5]));
+    const storm = 1 - smooth(span(t, STONE_STEPS.clear));
+    rainbow.visible = storm < .99;
+    for (const band of rainbow.children) band.material.opacity = .32 * (1 - storm);
     const drift = smooth(span(t, [0, grounding]));
     const swell = Math.sin(t * 4.66) * (1 - drift);
     ship.position.set(3.13 + 3.84 * (1 - drift), .14 * swell, 4.61 + 3.85 * (1 - drift));

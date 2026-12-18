@@ -31,7 +31,7 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'stone',
   title: 'Stone by the Sea',
-  text: 'A storm drove the ship back toward shore. Malin knelt on the beach and asked his mother to forgive him. As the waves calmed, he turned to stone.',
+  text: 'The storm threw the ship onto a rocky beach. Malin knelt and begged his mother to forgive him. As the storm calmed, he slowly turned to stone.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

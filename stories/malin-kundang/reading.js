@@ -18,7 +18,7 @@ export const reading = {
     {
       heading: 'Stone by the sea',
       paragraphs: [
-        'Malin left his mother standing on the beach and sailed away. Heartbroken, she asked that he answer for what he had done. Soon the wind rose and a storm drove the ship back toward shore.',
+        'Malin left his mother standing on the beach and sailed away. Heartbroken, she knelt on the headland, cried and prayed. Soon the wind rose and a storm drove the ship back toward the rocky shore of Air Manis.',
         'Malin knelt on the beach and begged his mother to forgive him. When the waves calmed, he had turned to stone. In the legend, the kneeling figure on the shore is a reminder of the promise Malin made and the kindness he owed his mother.',
       ],
     },
