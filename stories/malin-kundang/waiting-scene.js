@@ -14,7 +14,7 @@ import { createBoat } from './village.js';
 // Scene 4: back home, Ibu walks out to the headland at sunset, shades her eyes and
 // watches a sail go by. She waves, hoping, but it is not Malin, and she lowers her head.
 export const WAITING_STEPS = Object.freeze({
-  walk: [.6, 3.8], look: [4.2, 6.6], wave: [6.8, 8], sad: [8.4, 11], settle: 10.8,
+  walk: [.6, 3.8], look: [4.2, 6.6], wave: [6.8, 8], sad: [8.4, 11.6], settle: 11.8,
 });
 const S = WAITING_STEPS;
 const walk = createPathMover([[-2.7, 0, -4.2], [-2.5, 0, -1.2], [-1.2, 0, 1.6], WATCH_SPOT]);
@@ -31,7 +31,8 @@ export const WAITING_INTRO = Object.freeze({
     { t: 0, look: [0, 1, 6], angle: .2, distance: 14, height: 4.5 },
     { t: 2.6, look: [-1.4, 1.2, .6], angle: -.9, distance: 5, height: 1.3 },
     { t: 5.2, look: [.3, 1.4, 3.3], angle: .35, distance: 3.6, height: .35 },
-    { t: 7.6, look: [1.5, 1, 7], angle: -2.75, distance: 6.4, height: 1.1 },
+    { t: 7.4, look: [1.5, 1, 7], angle: -2.75, distance: 6.4, height: 1.1 },
+    { t: 9.5, look: [.3, 1.3, 3.3], angle: -.4, distance: 3.2, height: .25 },
   ],
 });
 export const LOOK = Object.freeze({ end: 4.4 });

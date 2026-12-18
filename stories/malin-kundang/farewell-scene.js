@@ -6,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createVillager } from './characters.js';
 import { metadata } from './metadata.js';
 import { coastGround, createCoast } from './coast.js';
@@ -41,6 +41,12 @@ export const FAREWELL_INTRO = {
     { t: 8.9, look: [.35, 1.3, 1.4], angle: .3, distance: 3.6, height: .3 },
   ],
 };
+// Story tap on Ibu: she waves again and Malin waves back from the far boat.
+export const WAVE_AGAIN = Object.freeze({ end: 3.8 });
+export const WAVE_CINEMATIC = Object.freeze({
+  duration: 5, fromPose: true, absolute: true,
+  keys: [{ t: 1, look: [.35, 1.3, 1.4], angle: .3, distance: 3.4, height: .3 }, { t: 3.2, look: [4.5, 1.3, 4.6], angle: -2.2, distance: 6.6, height: .8 }],
+});
 export const farewellGround = coastGround;
 
 export function createFarewellScene({ THREE, scene, audio, reducedMotion = () => false }) {
@@ -99,13 +105,19 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   crew.object.position.y = .31;
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const seat = new THREE.Vector3(), side = new THREE.Vector3();
+  const waveAgain = createActionClock(WAVE_AGAIN.end);
+  const story = createStoryTap({
+    plan: WAVE_CINEMATIC, ready: () => clock.settled && !waveAgain.active,
+    playing: () => waveAgain.active, start: () => { waveAgain.start(); sound('parting'); }, react: () => mother.onTap(),
+  });
   let time = 0;
 
   function update(dt) {
     time += dt;
     const t = clock.update(dt), aboard = t >= S.hop[1];
     const departure = smooth(span(t, S.depart));
-    const waving = hold(t, S.wave, .76);
+    const again = waveAgain.update(dt), replay = again < 0 ? 0 : hold(again, [.2, 3.4], .76);
+    const waving = Math.max(hold(t, S.wave, .76), replay);
     const sailTime = sailTap.update(dt), fishTime = fishTap.update(dt);
     const sailPulse = sailTime < 0 ? 0 : Math.sin(Math.PI * sailTime / 2.05) ** 2;
     const leap = fishTime < 0 ? 0 : Math.sin(Math.PI * fishTime / 1.85) ** 2;
@@ -137,7 +149,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
       malin.object.position.copy(side);
       malin.object.rotation.y = t < S.walk[1] ? step.yaw : step.yaw + (-2.64 - step.yaw) * hop;
     }
-    malin.pose(dt, { walk: hold(t, [S.walk[0], S.walk[1] - .3], .34), wave: .85 * hold(t, [S.wave[0] + .4, S.wave[1] - .2], .76) });
+    malin.pose(dt, { walk: hold(t, [S.walk[0], S.walk[1] - .3], .34), wave: .85 * Math.max(hold(t, [S.wave[0] + .4, S.wave[1] - .2], .76), again < 0 ? 0 : hold(again, [.7, 3.6], .76)) });
     const going = motherPath.progress(smooth(span(t, S.motherWalk)));
     mother.object.position.set(...going.position);
     mother.object.rotation.y = t < S.motherWalk[0] ? 1.2 : t < S.motherWalk[1] ? going.yaw : going.yaw + .3 * smooth(span(t, [S.motherWalk[1], S.motherWalk[1] + 1]));
@@ -153,6 +165,8 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     time = 0;
     clock.reset();
     fishTap.reset();
+    waveAgain.reset();
+    story.reset();
     sailTap.reset();
     for (const actor of [malin, mother, crew, fisher, vendor]) actor.reset();
     update(0);
@@ -160,7 +174,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    tapTargets: [malin, mother, fisher, vendor, crew, ...gags.targets,
+    tapTargets: [malin, { ...mother, cinematic: story.cinematic, onTap: story.onTap }, fisher, vendor, crew, ...gags.targets,
       { id: 'fish-basket', object: basket, hit: createHitBox(THREE, basket, { radius: .42, y: .23 }), onTap() { fishTap.start(); sound('fish'); } },
       { id: 'sailboat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
     ].map(toTapTarget),
