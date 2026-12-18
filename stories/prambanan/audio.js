@@ -18,5 +18,10 @@ export const SOUNDS = Object.freeze({
   roosterStrut: bell([76, 79, 83, 76], .034, { step: .19, duration: .32 }),
   gong: bell([42, 54, 66], .057, { step: .036, duration: 1.24 }),
   condition: bell([62, 66, 69, 74], .03, { step: .24, duration: .54 }),
+  summon: [noise(52, 40, 1.2, .026), ...bell([55, 62, 67, 74, 79], .028, { step: .32, duration: .7 })],
+  spiritRise: bell([67, 74, 79], .024, { step: .14, duration: .35 }),
+  owl: [tone(64, 61, .32, .034), tone(64, 60, .5, .03, .46)],
+  fireflies: bell([84, 88, 91, 88], .018, { step: .11, duration: .2 }),
+  moonGlow: bell([60, 67, 72], .022, { step: .3, duration: 1.1 }),
   dusk: [noise(68, 43, .86, .029), ...bell([74, 69, 66], .026, { step: .34, duration: .68 })],
 });

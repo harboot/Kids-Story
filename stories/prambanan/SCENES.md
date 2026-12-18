@@ -16,3 +16,10 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`CONDITION_STEPS`, 10,8 dtk): Rara berjalan di tepi kolam sambil berpikir (0–3) → jari terangkat, mendapat ide, tersenyum (3,2–4,7) → menoleh ke Bandung dan membuka kedua tangan lebar, "a thousand temples" (4,9–7,7, dua tokoh dalam satu shot) → Bandung mengangguk yakin (7,9–9,8, wajahnya).
 - Ketuk cerita: Rara mengulang tangan terbuka (`THOUSAND_REPLAY`).
 - Klik lain: Bandung, kolam (ikan koi melompat dan riak), semak kupu-kupu (terbang melebar), merak (ekor mengembang).
+
+## Scene 3 — Calling the Spirits (`summon`, summon-scene.js)
+- Latar: bukit batu di tepi hutan pada malam hari, bulan purnama terbit di atas pepohonan, kunang-kunang, dan seekor burung hantu di pohon kering. Belum ada candi.
+- Kamera: satu titik tetap dan berputar di tempat.
+- Opening (`SUMMON_STEPS`, 10,8 dtk): Bandung duduk bersila di batu datar dengan mata terpejam (wajahnya) → cahaya biru muncul dari tanah (3,4) → enam jin bangkit satu per satu (4,2–7,8) → jin memberi hormat kepada Bandung (8,2–9,9).
+- Ketuk cerita: Bandung memanggil lagi, cahaya berdenyut, jin membungkuk (`CALL_REPLAY`).
+- Klik lain: jin mengantuk (menguap dan meregang), burung hantu (menoleh), kunang-kunang (berkumpul), bulan (halo bersinar). Suara baru: summon, spiritRise, owl, fireflies, moonGlow.

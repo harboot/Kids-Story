@@ -78,7 +78,7 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { an
     onTap() { tap.trigger(); sound(id === 'guard' ? 'guardCount' : 'greet'); },
     reset() { time = 0; gait.reset(); tap.reset(); face?.reset(); },
     pose(dt, { walk = 0, gesture = 0, bow = 0, field = 0, sit = 0, crouch = 0, cheek = 0, think = 0, open = 0,
-      point = 0, look = 0, lookUp = 0, expression, talking = false } = {}) {
+      point = 0, look = 0, lookUp = 0, expression, talking = false, closed = false } = {}) {
       time += dt;
       tap.update(dt);
       rig.reset();
@@ -110,7 +110,7 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { an
       turn('rightShoulder', -1.05 * think - 1.15 * open - 1.4 * point, 0, .38 * think - .75 * open);
       turn('rightElbow', -1.95 * think - .25 * open - .12 * point);
       turn('head', -.32 * lookUp + .1 * cheek, .7 * look, .14 * cheek);
-      face?.update(dt, { expression, talking });
+      face?.update(dt, { expression, talking, closed });
     },
   };
 }

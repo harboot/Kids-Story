@@ -6,6 +6,7 @@ import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/fi
 import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
+import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
@@ -39,7 +40,7 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   loader.unload();
 });
 
-checkScaleAndTempo(story, { scenery: /^(lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
+checkScaleAndTempo(story, { scenery: /^(fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
@@ -76,6 +77,38 @@ test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temp
   assert.deepEqual(rara.position.toArray(), start.toArray());
   assert.equal(koi.visible, false);
   assert.equal(Math.abs(tail.rotation.x), 0);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Summon cameras clear the hill and trees at scale ${scale}`, () => {
+  for (const plan of [SUMMON_INTRO, CALL_REPLAY]) assertCameraClear(plan, summonGround, 36, scale, SUMMON_POSE);
+});
+
+test('Bandung sits still with closed eyes and the spirits rise one by one, then bow', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('summon'));
+  assert.equal(at('summon'), 2);
+  const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
+  const moon = scene.scene.getObjectByName('Rising full moon');
+  assert.equal(spirits.length, 6);
+  assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
+  assert.ok(spirits.every(spirit => !spirit.visible));
+  const low = moon.position.y;
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(SUMMON_STEPS.rise[0] + .8);
+  assert.ok(spirits[0].visible && !spirits[5].visible, 'they rise one by one');
+  advance(SUMMON_STEPS.bow[0] + .8 - SUMMON_STEPS.rise[0] - .8);
+  assert.ok(spirits.every(spirit => spirit.visible && spirit.rotation.x > .2), 'all bow');
+  assert.ok(moon.position.y > low + 2);
+  advance(4);
+  assert.ok(spirits.every(spirit => Math.abs(spirit.rotation.x) < .01));
+  const bandung = scene.tapTargets.find(entry => entry.id === 'bandung');
+  assert.ok(bandung.cinematic());
+  bandung.onTap();
+  advance(2.6);
+  assert.ok(spirits.every(spirit => spirit.rotation.x > .2), 'the story tap bows them again');
+  scene.reset();
+  assert.ok(spirits.every(spirit => !spirit.visible));
+  assert.equal(moon.position.y, low);
   loader.unload();
 });
 
