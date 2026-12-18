@@ -36,3 +36,10 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`WORRY_STEPS`, 10,8 dtk): Rara keluar ke beranda (0,2–2,2) → dari balik bahunya, candi muncul satu demi satu di seberang sawah (2,4–5,4) → wajahnya: tangan ke pipi, cemas (5,6–8) → matanya berbinar, jari terangkat, mendapat ide (8,2–9,9).
 - Ketuk cerita: Rara (cemas lalu mendapat ide lagi, `IDEA_REPLAY`).
 - Klik lain: pelita (menyala besar), kucing (meregang), kentongan (berayun), kelelawar (terbang berputar).
+
+## Scene 6 — The False Dawn (`false-dawn`, dawn-scene.js, dipindah ke desa)
+- Latar: halaman lesung di desa sebelum subuh (rumah `riceYardHouse`, lesung, beberapa rumah lain), api jerami di tepi sawah timur. Tanpa candi dan tanpa jin (keduanya pindah ke scene 7).
+- Kamera: satu titik tetap dan berputar di tempat.
+- Opening (`DAWN_STEPS`, 10,8 dtk): dua perempuan desa menumbuk padi, wajah mereka menghadap kamera (0,5–4,4) → Rara menunjuk ke sawah, api jerami menyala dan langit menjadi jingga (3,6–7,4) → ayam jago melompat ke atas keranjang dan berkokok (7,6–9,8).
+- Ketuk cerita: Rara (api menyala lagi lalu ayam berkokok, `GLOW_REPLAY`).
+- Klik lain: dua penumbuk, lesung (menumbuk), ayam jago (berkokok).

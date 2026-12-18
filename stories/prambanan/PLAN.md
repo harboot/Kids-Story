@@ -7,7 +7,7 @@ Adaptasi cerita rakyat untuk Kids Story. Rencana v2 (delapan scene pendek, diset
 1b. **Calling the Spirits** — Di bukit batu tepi hutan saat bulan purnama terbit, Bandung duduk bersila memejamkan mata; cahaya biru muncul dan jin bangkit satu per satu lalu memberi hormat.
 2. **The Midnight Builders** — Jin sudah bekerja sejak awal; batu terbang dan candi utama tumbuh, candi lain muncul tipis di latar. Ketuk jin atau tumpukan batu.
 2b. **Rara Is Worried** — Di beranda rumah desa pada larut malam, Rara melihat candi bertambah di seberang sawah, cemas, lalu mendapat ide.
-3. **The False Dawn** — Warga menumbuk padi dan ayam berkokok. Para jin berhenti saat cahaya menyerupai fajar. Scene ini sudah bisa dimainkan. Ketuk lesung untuk menumbuk padi atau ayam agar berkokok.
+3. **The False Dawn** — Di halaman lesung desa sebelum subuh, para perempuan menumbuk padi, api jerami menyala sehingga langit jingga, dan ayam jago berkokok di atas keranjang.
 4. **The Thousandth Temple** — Bandung mendapati satu candi belum selesai. Kisah ditutup dengan perubahan Rara menjadi arca dan bidikan kompleks saat matahari terbit. Scene ini sudah bisa dimainkan. Ketuk balok yang tertinggal atau merpati di pelataran.
 
 5. **The Complete Story** — Halaman bacaan berbahasa Inggris yang dapat digulir. Empat bagian menceritakan legenda lengkap, disusul lima fakta tentang Prambanan dan sumbernya.

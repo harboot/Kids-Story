@@ -23,7 +23,7 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'false-dawn',
   title: 'The False Dawn',
-  text: 'Rara asked the villagers to pound rice and make the sky look bright. The roosters crowed. Thinking morning had come, the spirits fled and left the last temple unfinished.',
+  text: 'Rara woke the village. They pounded rice and burned straw until the sky glowed. Then the roosters crowed, “Cock-a-doodle-doo!”',
 }), Object.freeze({
   id: 'thousandth-temple',
   title: 'The Thousandth Temple',
