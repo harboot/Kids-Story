@@ -21,29 +21,28 @@ wajah Toba.
   dari `river-garden.js`.
 - Toba melambaikan tangan saat diketuk.
 
-## Scene 2 — The Golden Fish and the Promise (versi lama, akan dipindah ke gubuk)
+## Scene 2 — The Promise
 
-Pembuka 13,4 detik mengikuti aliran sungai menuju Toba yang memancing.
-Toba melempar pelampung dan menarik joran bambu yang melentur saat ikan
-menyambar. Ikan melompat ke tepian, lalu muncul sosok perempuan
-di tengah kilau emas. Keduanya mengangkat tangan saat Toba mengucapkan janji
-yang tertulis di kartu cerita.
+Halaman gubuk Toba di tepi ladang saat senja (`hut.js`): gubuk bambu berpanggung rendah
+beratap ijuk gelap dengan pintu menghadap kamera, tempayan tanah liat di halaman, pelita
+di atas tiang, barisan singkong dan jagung, pagar anyaman, hutan dan bukit ungu di
+kejauhan. Langit jingga, kabut hangat, matahari rendah. Tidak ada sungai atau desa.
 
-- Pelampung bergantian memutar ulang transformasi dengan kamera dan memicu
-  lompatan ikan dengan riak serta percikan.
-- Katak melompat dari batu ke daun terapung, membuat daun miring, lalu kembali.
-- Rumpun bunga mengundang tiga kupu-kupu yang berputar dan naik saat diketuk.
-- Kepiting bermain lempar tangkap dengan tiga kerikil.
-- Burung raja-udang menukik dan muncul sambil membawa daun yang dikiranya ikan.
-- Cahaya pagi, bunga liar, teratai, kilau air yang bergerak, dan awan lembah memperkaya tepi sungai.
-- Alur sungai turun di bawah daratan dengan tebing miring; rumput tumbuh
-  dari pangkal, dan barisan hutan memenuhi tepian luar lembah.
-- Toba dan perempuan melambaikan tangan saat diketuk.
-- Tata letak rumah panggung, sawah, dan bukit disimpan di `valley.js` untuk
-  scene berikutnya. Toba mengenakan baju hijau, ikat kepala oker, dan kain pinggang. Ibu memakai baju ungu bertepi emas serta rambut panjang.
+Kamera: titik tetap + putar di tempat (`rotateInPlace`, seperti Malin Kundang).
+Opening 11 detik (`PROMISE_STEPS`):
+- 0–2,5: shot dari balik tempayan ke wajah Toba yang berjongkok mengintip; air tempayan
+  berdenyut keemasan.
+- 2,5–4,4: ikan naik dari tempayan dan melayang melengkung ke sebelah kanan; Toba berdiri
+  dan mundur kagum.
+- 4,2–6,2: ikan mengecil, kilau berputar, dan perempuan tumbuh menjadi utuh (±2 dtk).
+  Kamera di depan kiri sehingga wajah perempuan terlihat.
+- 6–7,1: Toba menoleh menghadap perempuan.
+- 7,2–10,3: keduanya mengangkat tangan berjanji (±3 dtk), wajah keduanya tiga perempat
+  ke kamera.
 
-Bentuk rumah mengacu pada deskripsi rumah Batak Toba dalam
-[Arsitektur Tradisional Daerah Sumatera Utara](https://repositori.kemendikdasmen.go.id/7603/1/ARSITEKTUR%20TRADISIONAL%20DAERAH%20SUMATERA%20UTARA.pdf#page=46).
+- Tempayan bergantian memutar ulang perubahan dengan kamera (`CHANGE_REPLAY`) dan
+  memunculkan riak serta kilau air.
+- Pelita menyala lebih besar, kunang-kunang berputar naik, Toba dan perempuan melambai.
 
 ## Scene 3 — A Lunch for Father
 

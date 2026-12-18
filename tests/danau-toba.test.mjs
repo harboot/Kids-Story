@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/danau-toba/index.js';
-import { INTRO, POSE, REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
+import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, lakeGround } from '../stories/danau-toba/lake-scene.js';
@@ -18,7 +18,7 @@ const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id)
 for (const scale of [1, PORTRAIT_SCALE]) {
   test(`Toba opening and replay cameras clear the valley at scale ${scale}`, () => {
     for (const plan of [FISHING_INTRO, CATCH_REPLAY]) assertCameraClear(plan, fishingGround, 35, scale, FISHING_POSE);
-    for (const plan of [INTRO, REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, POSE);
+    for (const plan of [PROMISE_INTRO, CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [BROKEN_INTRO, BITE_REPLAY]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
@@ -34,44 +34,8 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
+checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
-
-test('the fish transforms in the opening and the float alternates transformation and a splash', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('promise'));
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  const fish = scene.scene.getObjectByName('Golden fish');
-  const woman = scene.scene.getObjectByName('The woman from the golden fish');
-  const float = scene.tapTargets.find(target => target.id === 'float');
-  const frog = scene.scene.getObjectByName('Frog');
-  const stone = scene.tapTargets.find(target => target.id === 'frog-stone');
-
-  assert.equal(woman.visible, false);
-  advance(5);
-  assert.equal(fish.visible, true);
-  advance(9);
-  assert.equal(fish.visible, false);
-  assert.equal(woman.visible, true);
-  assert.equal(float.cinematic(), REPLAY);
-  float.onTap();
-  advance(1.5);
-  assert.equal(fish.visible, true);
-  assert.equal(woman.visible, false);
-  advance(7);
-  assert.equal(woman.visible, true);
-  assert.equal(float.cinematic(), null);
-  float.onTap();
-  advance(.5);
-  assert.equal(fish.visible, true);
-  assert.equal(woman.visible, true);
-  stone.onTap();
-  advance(.9);
-  assert.ok(frog.position.x > 1.9);
-  scene.reset();
-  assert.equal(frog.position.x, 1.03);
-  assert.equal(woman.visible, false);
-  loader.unload();
-});
 
 test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
@@ -184,7 +148,7 @@ test('Samosir climbs out of the flood and the finale changes from rain to a play
 });
 
 test('the riverbank butterflies, crab, and kingfisher react and return to rest', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('promise'));
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('fishing'));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   const tap = id => scene.tapTargets.find(target => target.id === id).onTap();
   const butterfly = scene.scene.getObjectByName('Flower butterfly');
@@ -278,8 +242,8 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   loader.unload();
 });
 
-test('Toba casts into the lowered river and the line stays attached as he lands the fish', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('promise'));
+test('Toba casts into the lowered river and the line stays attached until the fish lands', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('fishing'));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   const line = scene.scene.getObjectByName('Fishing line');
   const float = scene.scene.getObjectByName('Fishing float');
@@ -292,17 +256,16 @@ test('Toba casts into the lowered river and the line stays attached as he lands 
     assert.ok(Math.abs(points.getZ(last) - float.position.z) < .001);
   };
   const nearX = float.position.x;
-  advance(2.5);
+  advance(2.9);
   assert.ok(river.geometry.attributes.position.getY(0) < -.5);
   assert.ok(float.position.x > nearX + .8);
   assert.ok(float.position.y < -.5);
   checkLine();
   advance(2);
-  assert.ok(float.position.y > .4);
+  assert.equal(line.visible, true);
   checkLine();
-  advance(2.5);
+  advance(2);
   assert.equal(line.visible, false);
-  assert.ok(float.position.y < -.5);
   loader.unload();
 });
 
@@ -364,24 +327,6 @@ test('Mother reaches the summit before the flood finishes and becomes a fish aft
   loader.unload();
 });
 
-test('the fishing and lunch scenes share houses and villagers on both banks', () => {
-  const factories = story.load().sceneFactories;
-  const houses = [];
-  const villagers = [];
-  for (const index of [at('promise'), at('lunch')]) {
-    const { scene, loader } = buildScene(factories, index);
-    const homes = scene.scene.children.filter(object => object.name === 'Ruma Bolon');
-    houses.push(homes.map(home => [...home.position.toArray(), home.rotation.y]));
-    villagers.push(scene.tapTargets.filter(target => target.id.startsWith('resident-')).map(target => target.object.name));
-    loader.unload();
-  }
-  assert.deepEqual(houses[0], houses[1]);
-  assert.equal(houses[0].length, 13);
-  assert.ok(houses[0].filter(([x]) => x > 5).length >= 5);
-  assert.deepEqual(villagers[0], villagers[1]);
-  assert.equal(villagers[0].length, 12);
-});
-
 test('Scene 1: alone at a misty forest river, Toba lands the golden fish in his basket and turns to it', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('fishing'), { playCue(cue) { cues.push(cue); return true; } });
@@ -418,5 +363,46 @@ test('Scene 1: alone at a misty forest river, Toba lands the golden fish in his 
   scene.reset();
   assert.equal(fish.visible, false);
   assert.equal(toba.rotation.y, 1.08);
+  loader.unload();
+});
+
+test('Scene 2: at dusk by Toba’s hut the fish rises from the jar, becomes a woman, and they promise', () => {
+  const cues = [];
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('promise'), { playCue(cue) { cues.push(cue); return true; } });
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('promise'), 1);
+  assert.ok(scene.scene.getObjectByName('Toba’s hut'));
+  assert.equal(scene.scene.getObjectByName('Ruma Bolon'), undefined);
+  assert.equal(scene.scene.getObjectByName('Lower river surface'), undefined, 'no river at the hut');
+  assert.ok(PROMISE_INTRO.duration <= 12);
+  assert.ok(PROMISE_STEPS.change[1] - PROMISE_STEPS.change[0] >= 2, 'the change is not rushed');
+  assert.ok(PROMISE_STEPS.promise[1] - PROMISE_STEPS.promise[0] >= 2.5, 'the promise is held');
+  const fish = scene.scene.getObjectByName('Golden fish');
+  const woman = scene.scene.getObjectByName('The woman from the golden fish');
+  const toba = scene.scene.getObjectByName('Toba');
+  const jar = scene.tapTargets.find(target => target.id === 'fish-jar');
+  assert.equal(fish.visible, true);
+  assert.equal(woman.visible, false);
+  advance(5.5);
+  assert.equal(woman.visible, true);
+  assert.ok(cues.includes(SOUNDS.magic));
+  advance(6);
+  assert.equal(fish.visible, false);
+  assert.equal(woman.scale.x, 1);
+  assert.ok(cues.includes(SOUNDS.promise));
+  // They face each other for the promise, turned a little toward the camera.
+  const toward = Math.atan2(woman.position.x - toba.position.x, woman.position.z - toba.position.z);
+  assert.ok(Math.abs(toba.rotation.y - toward) < .7);
+  assert.equal(jar.cinematic(), CHANGE_REPLAY);
+  jar.onTap();
+  advance(.5);
+  assert.equal(fish.visible, true);
+  assert.equal(woman.visible, false);
+  advance(CHANGE_REPLAY.duration);
+  assert.equal(woman.visible, true);
+  assert.equal(jar.cinematic(), null);
+  scene.reset();
+  assert.equal(woman.visible, false);
+  assert.equal(fish.visible, true);
   loader.unload();
 });
