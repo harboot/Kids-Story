@@ -71,7 +71,22 @@ ke sawah di scene ini.
   memakai tinggi air sungai Scene 1. Pohon dan hutan membingkai desa di luar jalur
   Samosir.
 
-## Scene 4 — The Broken Promise
+## Scene 4 — Just One Bite
+
+Jalan setapak di padang alang-alang yang cerah dengan satu pohon beringin besar
+(`meadow.js`): batang tebal berbanir, akar gantung, tajuk lebar; terasering dan bukit
+hanya terlihat jauh. Kamera: titik tetap + putar di tempat. Opening 10,2 detik
+(`NIBBLE_STEPS`), satu momen: Samosir datang lewat jalan setapak sambil membawa bekal
+(0–2,3), duduk di bawah beringin menghadap kamera (2,1–2,9), membuka daun pisang, lalu
+tiga suapan (3,9 / 5,2 / 6,5) sampai tersisa sebutir nasi (7). Ia terkejut, lalu
+menutup bungkusan dengan wajah bersalah (7,2–9,6).
+
+- Bungkusan bergantian memutar ulang ketiga suapan dengan kamera (`BITE_CINEMATIC`)
+  dan membuka sedikit untuk mengintip.
+- Capung (`dragonfly.js`, juga dipakai scene 5) terbang ke ikat kepala Samosir.
+- Burung kecil melompat di akar beringin; Samosir melambai.
+
+## Scene 5 — The Broken Promise
 
 Pembuka memperlihatkan hamparan sawah tanpa rumah, diapit sungai, hutan
 dan gunung. Kamera mengikuti Samosir ke pohon di tepi pematang. Tiga
@@ -93,7 +108,7 @@ janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
 - Pohon tempat Samosir berhenti memiliki akar, cabang, dan tajuk berlapis.
   Bunga liar, kilau sungai yang bergerak, dan awan rendah mengisi lembah.
 
-## Scene 5 — A Lake and an Island
+## Scene 6 — A Lake and an Island
 
 Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
 jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
@@ -115,7 +130,7 @@ yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
   agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
   ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.
 
-## Scene 6 — The Complete Story
+## Scene 7 — The Complete Story
 
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
