@@ -13,6 +13,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'A Rich Trader',
   text: 'Years passed. Malin became a rich trader with his own ship, and he married a lady from a faraway town.',
 }), Object.freeze({
+  id: 'waiting',
+  title: 'Mother Waits',
+  text: 'Back home, Mother waited by the sea every evening, hoping to see her son again.',
+}), Object.freeze({
   id: 'return',
   title: 'The Great Ship Returns',
   text: 'Years later, a great wooden ship sailed into the bay. Malin stepped ashore with his wife. A fisherman recognized him and hurried to tell his mother.',

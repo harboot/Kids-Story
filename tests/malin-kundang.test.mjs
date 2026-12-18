@@ -7,6 +7,7 @@ import { STORY_SCENE } from '../core/story-scene.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, KISS_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_INTRO, RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
+import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
@@ -18,7 +19,7 @@ const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id)
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant|spice-crates|lantern-string|cloth-stall)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant|spice-crates|lantern-string|cloth-stall|sea-gulls|rock-crab|passing-boat)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
@@ -299,5 +300,31 @@ test('Malin walks down from his ship and meets his wife on the quay', () => {
   assert.equal(lady.onTap(), 'story');
   scene.reset();
   assert.ok(malin.position.y > 1);
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`waiting camera clears the headland at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...WAITING_POSE.framing }, aspect);
+  assertCameraClear(WAITING_INTRO, waitingGround, 30, distanceScale, WAITING_POSE);
+  assertCameraClear(LOOK_CINEMATIC, waitingGround, 30, distanceScale, WAITING_POSE);
+});
+
+test('Ibu walks out to the headland and watches a sail that is not Malin’s', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('waiting'));
+  const mother = scene.scene.getObjectByName('Ibu');
+  const boat = scene.scene.getObjectByName('Passing fishing boat');
+  const sun = scene.scene.getObjectByName('Evening sun');
+  const start = mother.position.clone(), sunStart = sun.position.y, boatStart = boat.position.x;
+  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
+  advance(WAITING_STEPS.settle + .2);
+  assert.ok(mother.position.z > 3, 'she reaches the edge of the headland');
+  assert.ok(mother.position.distanceTo(start) > 6);
+  assert.ok(boat.position.x < boatStart - 15, 'the sail goes by');
+  assert.ok(sun.position.y < sunStart - 1, 'the sun sets');
+  const ibu = scene.tapTargets.find(target => target.id === 'mother');
+  assert.ok(ibu.cinematic());
+  assert.equal(ibu.onTap(), 'story');
+  scene.reset();
+  assert.deepEqual(mother.position.toArray(), start.toArray());
   loader.unload();
 });
