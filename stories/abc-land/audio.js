@@ -47,6 +47,24 @@ export const SOUNDS = Object.freeze({
   flowerBloom: bell([76, 79, 84, 88], .022, { step: .15, duration: .5 }),
   pondSplash: [noise(74, 58, .4, .035, .1, 1.2, .02), noise(70, 56, .3, .025, .7, 1.2, .02)],
   forestWalk: [0, .55, 1.1, 1.65, 2.2, 2.75, 3.3, 3.85].map(t => noise(62, 58, .08, .016, t, 2, .01)),
+  // Scene 3, the farm: the letter things.
+  scarecrowWave: [noise(70, 76, .6, .02, .1, 2, .05), ...bell([67, 72, 76], .022, { step: .2 }), ...[1, 1.15, 1.3].map(t => noise(82, 78, .08, .02, t, 3, .01))],
+  bootStomp: [noise(50, 40, .25, .045, .35, 1, .01), ...bell([72, 76, 79, 84], .022, { step: .14, duration: .35 })],
+  hillsBaa: [tone(67, 65, .4, .028, .3, .05), tone(69, 66, .45, .025, .9, .05), ...bell([72, 79, 84], .02, { step: .2, duration: .5 })],
+  gateCreak: [noise(55, 66, .7, .028, 0, 4, .1), noise(66, 55, .6, .025, 1.3, 4, .1), noise(50, 42, .15, .035, 2, 1, .01)],
+  // The farm's animals and other things.
+  cowMoo: [tone(50, 46, 1, .04, .1, .15)],
+  pigOink: [tone(58, 62, .15, .035, 0, .01), tone(58, 62, .15, .035, .3, .01), noise(60, 50, .5, .02, .6, 1, .05)],
+  henCluck: [0, .35, .7, 1.05].map(t => tone(74, 70, .08, .03, t, .005)),
+  duckQuack: [tone(62, 58, .18, .035, 0, .01), tone(62, 58, .18, .035, .35, .01), tone(62, 58, .18, .035, .7, .01)],
+  roosterCrow: [tone(72, 79, .25, .035, .1, .02), tone(79, 84, .3, .035, .4, .02), tone(84, 76, .6, .035, .75, .05)],
+  sheepBaa: [tone(67, 65, .5, .035, .1, .05)],
+  ponyNeigh: [tone(76, 84, .25, .03, 0, .03), tone(84, 70, .7, .03, .25, .05), noise(54, 44, .2, .03, 1.2, 1, .01)],
+  barnDoor: [noise(52, 60, .8, .028, 0, 3, .1), noise(60, 50, .7, .028, 1.4, 3, .1)],
+  windmillWhirr: [noise(60, 72, 1.6, .025, 0, 1.5, .3), ...bell([67, 71, 74], .018, { step: .4 })],
+  cartRock: [noise(48, 44, .3, .03, 0, 2, .02), noise(48, 44, .3, .028, .7, 2, .02), noise(80, 70, .5, .015, .2, 1, .05)],
+  sunflowerTurn: bell([72, 76, 79, 84, 88], .02, { step: .16, duration: .5 }),
+  pumpkinBounce: [tone(48, 60, .2, .04, .05, .01), tone(52, 62, .18, .03, 1.05, .01)],
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -81,6 +99,24 @@ export const forestMusic = Object.freeze({
     { voices: [1, 2], offset: 1, spread: .3, duration: 1, level: .014, wave: 'sine', attack: .2 },
   ],
   melody: [{ duration: .7, level: .028, wave: 'triangle', attack: .02 }],
+});
+
+// Scene 3: a bouncy morning tune in G major.
+export const farmMusic = Object.freeze({
+  beat: .5,
+  beatsPerBar: 4,
+  bars: [
+    { chord: [43, 55, 59], melody: [[0, 74], [1, 76], [2, 79], [3, 76]] },
+    { chord: [48, 55, 64], melody: [[0, 76], [2, 72]] },
+    { chord: [50, 57, 66], melody: [[0, 74], [1, 72], [2, 69], [3, 72]] },
+    { chord: [43, 55, 62], melody: [[0, 71], [2, 67]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: 1, level: .028, wave: 'triangle', attack: .02 },
+    { voices: [1, 2], offset: 1, spread: .1, duration: .8, level: .013, wave: 'sine', attack: .05 },
+    { voices: [1, 2], offset: 3, spread: .1, duration: .8, level: .013, wave: 'sine', attack: .05 },
+  ],
+  melody: [{ duration: .6, level: .028, wave: 'triangle', attack: .02 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

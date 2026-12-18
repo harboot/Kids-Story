@@ -13,6 +13,9 @@ import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { metadata } from './metadata.js';
 
+// A window's progress clamped to 0..1 (`span` itself is not clamped).
+const win = (t, w) => Math.max(0, Math.min(1, span(t, w)));
+
 // Scene 2, "Letters in the Magic Forest": dusk in a mossy clearing. The child stands on
 // a flat tree stump and turns all the way round, looking for F, G, H, I and J. The
 // same three friends as in space, dressed for the forest (costumes.js `forest`).
@@ -73,11 +76,11 @@ export function createForestScene({ THREE, scene, audio, badge, reducedMotion = 
   // Each letter thing's own reaction, timed from its reveal (seconds, -1 when idle).
   function animateLetters() {
     const f = reveal.time('F');
-    F.boards.forEach((board, i) => { board.rotation.y = f < 0 ? 0 : Math.PI * 2 * smooth(span(f, [.2 + i * .2, 1.8 + i * .2])); });
+    F.boards.forEach((board, i) => { board.rotation.y = f < 0 ? 0 : Math.PI * 2 * smooth(win(f, [.2 + i * .2, 1.8 + i * .2])); });
     const g = reveal.time('G');
-    G.flowers.forEach((flower, i) => { flower.scale.setScalar(g < 0 ? 1 : 1 + .7 * Math.sin(Math.PI * smooth(span(g, [.1 + i * .08, 2 + i * .08])))); });
+    G.flowers.forEach((flower, i) => { flower.scale.setScalar(g < 0 ? 1 : 1 + .7 * Math.sin(Math.PI * smooth(win(g, [.1 + i * .08, 2 + i * .08])))); });
     G.flying.forEach((petal, i) => {
-      const p = g < 0 ? -1 : span(g, [.4 + i * .1, 2.2 + i * .05]);
+      const p = g < 0 ? -1 : win(g, [.4 + i * .1, 2.2 + i * .05]);
       petal.visible = p > 0 && p < 1;
       if (!petal.visible) return;
       const flower = G.flowers[i % G.flowers.length].position;
@@ -85,19 +88,19 @@ export function createForestScene({ THREE, scene, audio, badge, reducedMotion = 
       petal.rotation.z = 4 * p;
     });
     const h = reveal.time('H');
-    const sway = h < 0 ? 0 : Math.sin(Math.PI * 4 * span(h, [.1, 2.5])) * (1 - span(h, [.1, 2.5]));
+    const sway = h < 0 ? 0 : Math.sin(Math.PI * 4 * win(h, [.1, 2.5])) * (1 - win(h, [.1, 2.5]));
     H.bridge.rotation.x = .12 * sway;
     H.lantern.rotation.x = -.25 * sway;
     H.glass.emissive.copy(lanternOff).lerp(lanternOn, h < 0 ? 0 : hold(h, [.2, 2.5], .3));
     const i = reveal.time('I');
-    const bounce = i < 0 ? 0 : Math.abs(Math.sin(Math.PI * 3 * smooth(span(i, [.1, 2.3])))) * (1 - .6 * span(i, [.1, 2.3]));
+    const bounce = i < 0 ? 0 : Math.abs(Math.sin(Math.PI * 3 * smooth(win(i, [.1, 2.3])))) * (1 - .6 * win(i, [.1, 2.3]));
     I.cap.position.y = 3.15 + .35 * bounce;
     I.cap.scale.set(1 + .08 * bounce, 1 - .12 * bounce, 1 + .08 * bounce);
     I.spots.emissive.copy(spotsIdle).lerp(spotsBright, i < 0 ? 0 : (Math.floor(i / .25) % 2 ? .3 : 1) * hold(i, [0, 2.5], .3));
     const j = reveal.time('J');
-    J.hook.rotation.z = j < 0 ? .03 * Math.sin(time * .9) : .12 * Math.sin(Math.PI * 2 * span(j, [.1, 2.5])) * (1 - span(j, [.1, 2.5]));
+    J.hook.rotation.z = j < 0 ? .03 * Math.sin(time * .9) : .12 * Math.sin(Math.PI * 2 * win(j, [.1, 2.5])) * (1 - win(j, [.1, 2.5]));
     J.gold.emissive.copy(goldIdle).lerp(goldBright, j < 0 ? .3 + .3 * Math.sin(time * 1.2) : 1);
-    const leap = j < 0 ? -1 : span(j, [.9, 1.9]);
+    const leap = j < 0 ? -1 : win(j, [.9, 1.9]);
     J.fish.visible = leap > 0 && leap < 1;
     J.fish.position.set(.9 - 1.6 * leap, .1 + 1.5 * Math.sin(Math.PI * leap), -1.2);
     J.fish.rotation.z = .9 - 1.8 * leap;
@@ -116,13 +119,13 @@ export function createForestScene({ THREE, scene, audio, badge, reducedMotion = 
       return;
     }
     // The explorer walks in along the path and turns to face the child.
-    const step = smooth(span(t, S.walk)), turn = smooth(span(t, [S.walk[1] - .8, S.walk[1] + .2]));
+    const step = smooth(win(t, S.walk)), turn = smooth(win(t, [S.walk[1] - .8, S.walk[1] + .2]));
     Object.assign(kid.travel, { weight: 1,
       x: KID_FROM.x + (kidHome.x - KID_FROM.x) * step, z: KID_FROM.z + (kidHome.z - KID_FROM.z) * step,
       yaw: heading(KID_FROM, kidHome) * (1 - turn) + kidHome.yaw * turn,
       walk: hold(t, S.walk, .45), wave: hold(t, S.wave, .7) });
     // The robot rolls after it.
-    const roll = smooth(span(t, S.roll)), face = smooth(span(t, [S.roll[1] - .8, S.roll[1] + .2]));
+    const roll = smooth(win(t, S.roll)), face = smooth(win(t, [S.roll[1] - .8, S.roll[1] + .2]));
     robot.object.position.set(ROBOT_FROM.x + (robotHome.x - ROBOT_FROM.x) * roll, 0, ROBOT_FROM.z + (robotHome.z - ROBOT_FROM.z) * roll);
     robot.object.rotation.y = heading(ROBOT_FROM, robotHome) * (1 - face) + robotHome.yaw * face;
     if (clock.passed(S.walk[0])) sound('forestWalk');

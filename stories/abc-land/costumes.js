@@ -98,6 +98,81 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  farm: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little farmer',
+      hop: .45,
+      clothing: {
+        top: { style: 'long_sleeve_shirt', color: '#d8483c' },
+        bottom: { style: 'trousers', color: '#3d6fb8' },
+        footwear: { style: 'boots', color: '#4a9a4a' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // A wide straw hat, the bib and straps of blue overalls over a red shirt, and a
+      // little basket of eggs in the left hand.
+      dress(THREE, { mesh, matte, box, round }, { head, chest, leftHand }) {
+        const straw = matte(0xe8c860), denim = matte(0x3d6fb8);
+        mesh(new THREE.CylinderGeometry(.36, .36, .03, 14), straw, 0, .2, 0, 1, 1, 1, head);
+        mesh(new THREE.CylinderGeometry(.16, .19, .14, 12), straw, 0, .27, 0, 1, 1, 1, head);
+        mesh(new THREE.CylinderGeometry(.195, .195, .04, 12), matte(0xc8423a), 0, .23, 0, 1, 1, 1, head);
+        mesh(box, denim, 0, -.07, .14, .24, .22, .035, chest);
+        mesh(box, matte(0x2e5a9a), 0, -.05, .162, .1, .07, .015, chest);
+        for (const side of [-1, 1]) {
+          mesh(box, denim, side * .09, .08, .13, .05, .2, .03, chest);
+          mesh(box, denim, side * .09, .02, -.14, .05, .3, .03, chest);
+          mesh(round, matte(0xf2d060), side * .09, .03, .16, .02, .02, .01, chest);
+        }
+        mesh(new THREE.TorusGeometry(.08, .012, 3, 8, Math.PI), matte(0x8a6238), 0, -.1, 0, 1, 1, 1, leftHand);
+        mesh(new THREE.CylinderGeometry(.11, .08, .1, 8), matte(0xb88a52), 0, -.2, 0, 1, 1, 1, leftHand);
+        for (const [x, z] of [[-.04, 0], [.04, .03], [0, -.04]]) mesh(round, matte(0xfaf2e0), x, -.15, z, .035, .045, .035, leftHand);
+      },
+    }),
+    // The robot wears a little straw hat and carries a watering can that sprinkles
+    // when it is tapped.
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, box }, { head, body }) {
+        const straw = matte(0xe8c860);
+        mesh(new THREE.CylinderGeometry(.3, .3, .025, 12), straw, 0, .2, 0, 1, 1, 1, head);
+        mesh(new THREE.CylinderGeometry(.14, .17, .12, 10), straw, 0, .26, 0, 1, 1, 1, head);
+        const arm = body.getObjectByName('Robot right arm');
+        const can = new THREE.Group();
+        can.name = 'Watering can';
+        can.position.set(.04, -.34, .05);
+        arm.add(can);
+        const green = matte(0x3fb85a);
+        mesh(new THREE.CylinderGeometry(.08, .09, .14, 8), green, 0, 0, 0, 1, 1, 1, can);
+        mesh(new THREE.CylinderGeometry(.015, .02, .18, 5), green, .1, .04, 0, 1, 1, 1, can).rotation.z = -.9;
+        mesh(new THREE.CylinderGeometry(.035, .02, .03, 6), green, .17, .1, 0, 1, 1, 1, can).rotation.z = -.9;
+        const water = new THREE.MeshBasicMaterial({ color: 0x9ad8ff, transparent: true, opacity: .85, depthWrite: false });
+        const drops = Array.from({ length: 6 }, (_, i) => {
+          const drop = mesh(box, water, .2, .1, 0, .025, .05, .025, can);
+          drop.name = `Water drop ${i + 1}`;
+          drop.visible = false;
+          return drop;
+        });
+        return {
+          react(t) {
+            drops.forEach((drop, i) => {
+              const p = ((t * 4 + i / drops.length) % 1);
+              drop.visible = t > 0 && t < 1;
+              drop.position.set(.2 + .25 * p, .1 - .5 * p * p, (i % 3 - 1) * .04);
+            });
+          },
+        };
+      },
+    }),
+    // The alien wears a red neckerchief.
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte }, { body }) {
+        const red = matte(0xd8483c);
+        mesh(new THREE.TorusGeometry(.4, .05, 4, 14), red, 0, .74, 0, 1, 1, 1, body).rotation.x = Math.PI / 2;
+        mesh(new THREE.ConeGeometry(.14, .22, 3), red, 0, .62, .4, 1, 1, .4, body).rotation.x = Math.PI;
+        for (const x of [-.05, .05]) mesh(new THREE.SphereGeometry(.015, 4, 3), matte(0xffffff), x, .66, .43, 1, 1, 1, body);
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {

@@ -13,11 +13,13 @@ import { CAST_LAYOUT } from '../stories/abc-land/characters.js';
 import { FOREST_CAST, FOREST_INTRO, FOREST_POSE, FOREST_STEPS, forestGround } from '../stories/abc-land/forest-scene.js';
 import { FOREST_LETTERS } from '../stories/abc-land/forest-letters.js';
 import { POND } from '../stories/abc-land/forest-set.js';
+import { FARM_CAST, FARM_INTRO, FARM_POSE, FARM_STEPS, farmGround } from '../stories/abc-land/farm-scene.js';
+import { FARM_LETTERS } from '../stories/abc-land/farm-letters.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -47,7 +49,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   loader.unload();
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
@@ -66,8 +68,8 @@ for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F'
     target.object.traverse(node => { if (node.name === 'Letter outline' && node.visible) outline++; });
     assert.equal(outline, 0, `${letter}: the outline is gone again`);
   }
-  assert.equal(spoken.length, 6);
-  assert.ok(cues.length >= 12, 'a chime and the thing\'s own sound each time');
+  assert.equal(spoken.length, order.length);
+  assert.ok(cues.length >= order.length * 2, 'a chime and the thing\'s own sound each time');
   loader.unload();
 });
 
@@ -153,6 +155,39 @@ test('the forest opening walks the explorer and the robot in to their spots, and
     for (let i = 0; i < 60 * (FOREST_STEPS.settle + 1); i++) scene.update(1 / 60);
     assert.ok(near(kid, FOREST_CAST.kid) < 1e-6, 'the explorer is on its own spot');
     assert.ok(near(robot, FOREST_CAST.robot) < 1e-6, 'the robot is on its own spot');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`farm opening comes down from the rooster to the yard clear of the ground at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...FARM_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(FARM_INTRO, farmGround, 12, distanceScale, FARM_POSE);
+});
+
+test('the farm letters K to N are spread round the camera, and M stands far off on the horizon', () => {
+  assert.deepEqual(Object.keys(FARM_LETTERS), ['K', 'L', 'M', 'N']);
+  const angles = Object.values(FARM_LETTERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 70, `letters ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+  const m = FARM_LETTERS.M;
+  assert.ok(Math.hypot(m.x, m.z) > 40 && Math.hypot(m.x, m.z) < 60, 'M is on the horizon, inside the far plane');
+});
+
+test('the farm opening brings the farmer out of the barn and the robot to their spots, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2);
+  const kid = scene.scene.getObjectByName('Little farmer'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  for (const round of [0, 1]) {
+    assert.equal(kid.visible, false, `round ${round}: the farmer is still in the barn`);
+    assert.ok(near(robot, FARM_CAST.robot) > 7, 'the robot starts by the barn');
+    for (let i = 0; i < 60 * (FARM_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.equal(kid.visible, true);
+    assert.ok(near(kid, FARM_CAST.kid) < 1e-6, 'the farmer is on its own spot');
+    assert.ok(near(robot, FARM_CAST.robot) < 1e-6, 'the robot is on its own spot');
     scene.reset();
   }
   loader.unload();
