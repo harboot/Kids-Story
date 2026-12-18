@@ -9,7 +9,7 @@ Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu mom
 5. **The Great Ship Returns** (`return`, selesai) — Dermaga kayu kampung, siang (satu-satunya latar dermaga, bersama scene 6). Kapal merapat, Malin dan istri turun, nelayan mengenali Malin lalu berlari pergi. Kamera tidak lagi mengikuti nelayan ke Ibu, dan Ibu tidak ada di scene ini. Opening 11,8 dtk (sebelumnya 13,6).
 6. **The Mother He Denied** (`denial`, selesai) — Dermaga yang sama dengan cahaya sore sejak awal. Ibu datang dan merentangkan tangan, Malin menggeleng dan berpaling selama 3 detik (sebelumnya 1,6 detik), lalu kembali naik titian bersama istrinya. Kapal tetap berlabuh; keberangkatannya pindah ke scene 7. Opening 12,4 dtk.
 7. **Mother’s Tears** (`tears`, selesai) — Tanjung yang sama dengan scene 4 (`mood: storm`), petang kelabu. Kapal Malin menjauh di laut; Ibu menunduk, berlutut, dan berdoa (tanpa kata kutukan). Awan badai mendekat, langit menggelap, kilat dua kali, hujan turun, kapal terombang-ambing. Ketuk Ibu untuk mengulang doa (close-up), awan (kilat), kapal, atau pohon kelapa. Hujan dipindah ke `storm.js` (dipakai juga scene 8). Opening 11,4 dtk.
-8. **Stone by the Sea** (`stone`) — Pantai Air Manis; Malin menjadi batu.
+8. **Stone by the Sea** (`stone`, selesai) — Pantai Air Manis: pantai berkarang tanpa rumah gadang dan dermaga (`createCoast` opsi `village: false`), dengan pulau kecil di lepas pantai. Kapal kandas, Malin turun dan berlutut, lalu berubah menjadi batu lebih perlahan (±3,8 dtk, sebelumnya ±2,5 dtk). Badai reda dan pelangi muncul. Teks bacaan disesuaikan (Ibu menangis dan berdoa).
 9. **The Complete Story** — halaman bacaan.
 
 ## Catatan versi lama (4 scene)
