@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; baru scene 1.
+`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 dan 2.
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -42,3 +42,35 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
   melambai; kamera mengikuti lalu berhenti di titik putar menghadap 0°.
 - Tes: `tests/abc-land.test.mjs` (ukuran dan tempo, merge, kamera pembuka bersih dari dek
   dan roket, arah hadap, indikator dan suara huruf, sebaran huruf, pembuka dan putar ulang).
+
+## Scene 2: Letters in the Magic Forest (`forest-scene.js`)
+
+- Lokasi (`forest-set.js`): senja di lapangan bundar berlumut, kamera di atas tunggul kayu
+  rata (0, 1.6, 0). Langit kubah gradasi jingga-merah muda-ungu, bintang pertama, bulan sabit
+  (200°). Dinding pohon raksasa berbatang tebal dengan tajuk faceted hijau toska/ungu (jenis
+  pohon baru, `addGiantTree`), jalan setapak masuk di 0°, pakis, batu berlumut, jamur dan bunga
+  bercahaya, kolam (310°, 11 m) dengan teratai dan alang-alang, 150 kunang-kunang (instanced).
+  Lantai rata di dalam lapangan (r < 13) lalu naik pelan di bawah pohon (`forestGround`).
+- Huruf (`forest-letters.js`, `FOREST_LETTERS`):
+  - F (30°, 9 m): papan penunjuk jalan, dua papan panah ke kanan, di samping pagar rendah.
+  - G (100°, 11 m): gerbang akar melengkung dengan palang ke dalam, berlumut dan berbunga.
+  - H (170°, 13 m): dua pohon kembar dengan jembatan papan dan lentera di tengah.
+  - I (240°, 10 m): jamur ajaib tinggi bertopi pipih ungu dan kaki lebar.
+  - J (310°, 9.6 m): kail emas tergantung dari pancingan bambu di atas kolam.
+  Reaksi: papan F berputar, bunga G mekar dan kelopaknya terbang, jembatan H bergoyang dan
+  lenteranya menyala, topi I memantul dan bintiknya berkelip, kail J berayun dan ikan melompat.
+  Warna: F merah muda, G ungu, H biru muda, I hijau limau, J emas.
+- Tokoh kostum `forest` (`costumes.js`): penjelajah cilik (topi bertepi berdaun, rompi lumut,
+  ransel, lentera; lompatnya kecil, `hop`), robot bertopi lumut dengan tunas yang tumbuh saat
+  diklik dan lampu antena hijau-kuning berdenyut, alien bermahkota bunga di tunggul berongga (120°).
+- Benda lain (`forest-life.js`): burung hantu di batang mati (140°, mata terbuka, kepala
+  berputar, "hu-hu"), katak di daun teratai (melompat ke daun lain dan kembali), kelinci di semak
+  (205°, muncul lalu sembunyi), tupai di pohon (272°, berlari memutari batang), kawanan
+  kunang-kunang (55°, membentuk lingkaran), jamur bercahaya (68°), bunga bercahaya (342°), kolam
+  (riak dan ikan).
+- Teks: "The little explorer walked into the magic forest at sunset. Five letters are hiding here:
+  F, G, H, I and J. Look all around and tap each one."
+- Cinematic (12 dtk): kamera turun dari atas pepohonan ke lapangan, penjelajah berjalan masuk
+  lewat jalan setapak membawa lentera, robot menyusul, penjelajah melambai di sebelah kamera, alien
+  menyembul dari tunggulnya; berakhir di titik putar menghadap 0°.
+- Musik: lagu nina bobo hutan 3/4 dalam F mayor (`forestMusic`).

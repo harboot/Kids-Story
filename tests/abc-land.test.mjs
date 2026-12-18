@@ -10,11 +10,14 @@ import * as THREE from '../vendor/three.module.min.js';
 import { LETTER_LAYOUT, LETTER_NAMES } from '../stories/abc-land/letter-objects.js';
 import { REVEAL } from '../stories/abc-land/letter-reveal.js';
 import { CAST_LAYOUT } from '../stories/abc-land/characters.js';
+import { FOREST_CAST, FOREST_INTRO, FOREST_POSE, FOREST_STEPS, forestGround } from '../stories/abc-land/forest-scene.js';
+import { FOREST_LETTERS } from '../stories/abc-land/forest-letters.js';
+import { POND } from '../stories/abc-land/forest-set.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -44,12 +47,12 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   loader.unload();
 });
 
-test('tapping a letter shows "A found!", chimes and says its name, every time; nothing is counted', () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
-  const scene = loader.load(story.load().sceneFactories[0], 0);
-  for (const letter of ['C', 'A', 'E', 'B', 'D', 'A']) {
+  const scene = loader.load(story.load().sceneFactories[index], index);
+  for (const letter of order) {
     const target = scene.tapTargets.find(t => t.id === `letter-${letter.toLowerCase()}`);
     target.onTap({});
     assert.deepEqual([badge.last.mark, badge.last.text], [letter, `${letter} found!`]);
@@ -114,4 +117,43 @@ test('the cast keeps its body in every theme and only the costume changes', asyn
     assert.ok(cast[who].name, `${theme}: ${who} costume names the figure`);
   }
   assert.throws(() => costumeOf('jungle-that-does-not-exist', 'kid'), RangeError);
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`forest opening comes down into the clearing clear of the ground at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...FOREST_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(FOREST_INTRO, forestGround, 13, distanceScale, FOREST_POSE);
+});
+
+test('the forest scene turns in place like the space scene', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  assert.equal(scene.config.rotateInPlace, true);
+  assert.deepEqual(scene.position, [0, 1.6, 0]);
+  assert.equal(scene.config.lookDownLimit, 25);
+  loader.unload();
+});
+
+test('the forest letters F to J are spread round the camera, and J hangs over the pond', () => {
+  const angles = Object.values(FOREST_LETTERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  assert.deepEqual(Object.keys(FOREST_LETTERS), ['F', 'G', 'H', 'I', 'J']);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 50, `letters ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+  assert.ok(Math.hypot(FOREST_LETTERS.J.x - POND.x, FOREST_LETTERS.J.z - POND.z) < POND.radius, 'the hook hangs over the water');
+});
+
+test('the forest opening walks the explorer and the robot in to their spots, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const kid = scene.scene.getObjectByName('Little explorer'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  for (const round of [0, 1]) {
+    assert.ok(near(kid, FOREST_CAST.kid) > 8, `round ${round}: the explorer starts out on the path`);
+    assert.ok(near(robot, FOREST_CAST.robot) > 8, 'the robot starts behind it');
+    for (let i = 0; i < 60 * (FOREST_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.ok(near(kid, FOREST_CAST.kid) < 1e-6, 'the explorer is on its own spot');
+    assert.ok(near(robot, FOREST_CAST.robot) < 1e-6, 'the robot is on its own spot');
+    scene.reset();
+  }
+  loader.unload();
 });

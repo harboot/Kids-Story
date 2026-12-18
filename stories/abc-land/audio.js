@@ -31,6 +31,22 @@ export const SOUNDS = Object.freeze({
   rocketLand: [noise(60, 40, 1.2, .045, 0, .8, .02), ...bell([60, 67], .02, { step: .4, duration: .5 })],
   kidHello: bell([72, 76, 79, 84], .03, { step: .16, duration: .3 }),
   rocketPuff: [noise(70, 52, .6, .035, 0, 1, .03), ...bell([67, 74], .022, { step: .3 })],
+  // Scene 2, the magic forest: the letter things.
+  signSpin: [noise(66, 78, .9, .025, .1, 1.6, .1), ...bell([67, 71, 74], .022, { step: .3 })],
+  rootBloom: bell([72, 76, 79, 83, 86], .024, { step: .14, duration: .4 }),
+  bridgeSway: [noise(50, 46, .5, .025, 0, 3, .1), noise(52, 48, .5, .022, .9, 3, .1), ...bell([84, 88], .022, { step: .3, duration: .6 })],
+  capBounce: [tone(55, 67, .25, .035, 0, .01), tone(60, 72, .25, .03, .45, .01), ...bell([88, 91, 96], .018, { step: .12 })],
+  hookSplash: [...bell([79, 84, 88], .022, { step: .12 }), noise(72, 56, .5, .035, .9, 1.2, .02)],
+  // The forest's animals and other things.
+  owlHoot: [tone(62, 60, .35, .035, .2, .06), tone(62, 59, .5, .035, .75, .06)],
+  frogHop: [tone(50, 58, .12, .035, 0, .01), tone(50, 58, .12, .03, .2, .01), noise(70, 60, .2, .02, .6, 2, .02), noise(70, 60, .2, .02, 1.6, 2, .02)],
+  rabbitPeek: bell([79, 84, 91], .022, { step: .1, duration: .2, wave: 'triangle' }),
+  squirrelRun: [0, .15, .3, .45, .6, .75, .9, 1.05].map(t => noise(80, 76, .06, .018, t, 3, .005)),
+  firefliesDance: bell([84, 88, 91, 96, 100, 96], .016, { step: .16, duration: .4 }),
+  mushroomGlow: [tone(60, 72, .3, .028, 0, .02), ...bell([79, 84], .02, { step: .25 })],
+  flowerBloom: bell([76, 79, 84, 88], .022, { step: .15, duration: .5 }),
+  pondSplash: [noise(74, 58, .4, .035, .1, 1.2, .02), noise(70, 56, .3, .025, .7, 1.2, .02)],
+  forestWalk: [0, .55, 1.1, 1.65, 2.2, 2.75, 3.3, 3.85].map(t => noise(62, 58, .08, .016, t, 2, .01)),
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -48,6 +64,23 @@ export const music = Object.freeze({
     { voices: [1, 2], offset: 0, spread: .6, duration: 1.8, level: .015, wave: 'sine', attack: .4 },
   ],
   melody: [{ duration: .9, level: .03, wave: 'sine', attack: .02 }],
+});
+
+// Scene 2: a gentle forest lullaby in F major, a little slower.
+export const forestMusic = Object.freeze({
+  beat: .65,
+  beatsPerBar: 3,
+  bars: [
+    { chord: [53, 60, 69], melody: [[0, 72], [1, 74], [2, 76]] },
+    { chord: [50, 57, 65], melody: [[0, 77], [2, 74]] },
+    { chord: [46, 53, 62], melody: [[0, 74], [1, 72], [2, 70]] },
+    { chord: [48, 55, 64], melody: [[0, 72]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: 1.8, level: .028, wave: 'sine', attack: .2 },
+    { voices: [1, 2], offset: 1, spread: .3, duration: 1, level: .014, wave: 'sine', attack: .2 },
+  ],
+  melody: [{ duration: .7, level: .028, wave: 'triangle', attack: .02 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

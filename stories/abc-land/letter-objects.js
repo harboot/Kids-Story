@@ -6,9 +6,12 @@ import { HILL } from './moon-base.js';
 // built in its own plane facing the camera (+z towards the child, the letter's left
 // on local -x, so it never reads mirrored). `strokes` trace the letter in that plane
 // (2D segments, local units) for the glowing outline drawn when it is tapped.
-export const LETTER_COLORS = Object.freeze({ A: 0xe84a4a, B: 0xf28b2c, C: 0xf5c723, D: 0x3fb85a, E: 0x3d8ee8 });
+export const LETTER_COLORS = Object.freeze({
+  A: 0xe84a4a, B: 0xf28b2c, C: 0xf5c723, D: 0x3fb85a, E: 0x3d8ee8,
+  F: 0xff6fb5, G: 0xa45cf0, H: 0x5fd0ff, I: 0xa8e83a, J: 0xffc23a,
+});
 // How the speech voice says each letter's name (a word every English voice reads right).
-export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'ee' });
+export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'ee', F: 'eff', G: 'jee', H: 'aitch', I: 'eye', J: 'jay' });
 export const LETTER_LAYOUT = Object.freeze({
   A: around(25, 13.2),
   B: around(95, 10),
@@ -20,13 +23,13 @@ export const LETTER_LAYOUT = Object.freeze({
 const WHITE = 0xe9ecf3, GREY = 0x9aa3b5, DARK = 0x4b5266, ORANGE = 0xf07a2e, WINDOW = 0x79d2ff, PANEL = 0x23479c;
 
 /** Points along an ellipse arc (radians), for strokes. */
-function arc(cx, cy, rx, ry, from, to, steps) {
+export function arc(cx, cy, rx, ry, from, to, steps) {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const a = from + (to - from) * i / steps;
     return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
   });
 }
-const segments = points => points.slice(1).map((p, i) => [...points[i], ...p]);
+export const segments = points => points.slice(1).map((p, i) => [...points[i], ...p]);
 
 /** A: an A-frame moon house. Two leaning white walls, a walkway with round windows as the bar. */
 function buildA(THREE, kit, group) {
@@ -110,7 +113,7 @@ function buildC(THREE, kit, group) {
   return {
     glow,
     strokes: segments(arc(0, 0, R * .78, R * .78, outer * .9, Math.PI * 2 - outer * .9, 16)),
-    front: 1.6, center: [-R * .4, 0], width: .9,
+    front: 1.6, center: [-R * .4, 0], width: .9, hitRadius: 8.5,
   };
 }
 
@@ -155,10 +158,13 @@ function buildE(THREE, kit, group) {
 
 const BUILDERS = { A: buildA, B: buildB, C: buildC, D: buildD, E: buildE };
 
-/** Builds the five letter objects in place; each turns to face the camera. */
-export function createLetterObjects(THREE, scene, kit) {
-  return Object.entries(BUILDERS).map(([letter, build]) => {
-    const spot = LETTER_LAYOUT[letter];
+/**
+ * Builds a scene's letter objects in place; each turns to face the camera. Scene 1's
+ * by default; another scene passes its own `builders` and `layout` (forest-letters.js).
+ */
+export function createLetterObjects(THREE, scene, kit, { builders = BUILDERS, layout = LETTER_LAYOUT } = {}) {
+  return Object.entries(builders).map(([letter, build]) => {
+    const spot = layout[letter];
     const group = place(addGroup(THREE, scene, `Letter ${letter}`), spot);
     if (letter === 'C') { group.lookAt(0, EYE, 0); }
     const parts = build(THREE, kit, group);
