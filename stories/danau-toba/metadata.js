@@ -19,7 +19,7 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'broken-promise',
   title: 'The Broken Promise',
-  text: 'Samosir ate almost all his father’s lunch beside the rice field. Toba lost his temper and shouted, “You child of a fish!” Samosir ran home to tell his mother.',
+  text: 'Toba opened the leaf and saw just one grain of rice. He lost his temper and shouted, “You child of a fish!”',
 }), Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
