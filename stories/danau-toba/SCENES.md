@@ -46,9 +46,13 @@ Opening 11 detik (`PROMISE_STEPS`):
 
 ## Scene 3 — A Lunch for Father
 
-Pembuka 12,85 detik dimulai di depan rumah Bolon yang sama. Ibu membuka
-bungkusan daun pisang di meja rendah. Uap nasi membuat Samosir bangkit dari
-tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
+Beranda rumah Bolon keluarga, pagi cerah (satu-satunya scene desa 13 rumah). Kamera: titik
+tetap di depan halaman + putar di tempat (`rotateInPlace`). Opening 10,4 detik
+(`LUNCH_STEPS`), satu momen: Ibu membungkus nasi di daun pisang (0,8–3,2) dan uap naik.
+Samosir bangun dari tikar (2,6–3,6), berjalan singkat ke ujung meja (3,4–5), lalu berdiri
+menghadap kamera sambil mengendus aroma dengan senyum lebar selama ±2,6 detik (5,2–7,8).
+Ibu melipat bungkusan dan menyerahkannya (7,6–8,9). Samosir tidak lagi berjalan pergi
+ke sawah di scene ini.
 
 - Bekal bergantian memutar cinematic Samosir mengendus nasi dan membuka
   sedikit bungkusnya pada reaksi singkat. Ibu menoleh saat cinematic.
@@ -60,11 +64,11 @@ tikar dan melongok. Ibu melipat bekal dan Samosir membawanya menuju sawah.
 - Meja papan, tikar berjumbai, bakul anyaman, dan garis pada daun bekal
   menambah detail di sekitar rumah.
 - Ibu dan Samosir melambaikan tangan saat diketuk.
-- Scene 1 dan 2 memakai tata letak 13 rumah Bolon yang sama di kedua sisi
+- Desa memakai tata letak 13 rumah Bolon di kedua sisi
   sungai. Dua belas warga membawa bakul, menyapu, menampi beras, atau
   mengobrol. Warga melambaikan tangan saat diketuk.
 - Rumpun rumput dan bunga mengisi sudut halaman. Sungai dan tepian miring
-  memakai tinggi air Scene 1. Pohon dan hutan membingkai desa di luar jalur
+  memakai tinggi air sungai Scene 1. Pohon dan hutan membingkai desa di luar jalur
   Samosir.
 
 ## Scene 4 — The Broken Promise
