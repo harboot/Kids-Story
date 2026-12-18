@@ -20,7 +20,7 @@ export const TEARS_STEPS = Object.freeze({
 const S = TEARS_STEPS;
 export const TEARS_POSE = {
   position: [-2.7, 1.7, 1.2],
-  target: [.3, .95, 3.4],
+  target: [.45, 1.1, 5.1],
   framing: { verticalFov: 55, maxDistanceScale: 1 },
   rotateInPlace: true,
   lookUpLimit: 75,
@@ -31,7 +31,7 @@ export const TEARS_INTRO = Object.freeze({
     { t: 0, look: [5, 1.5, 16], angle: 3.44, distance: 13, height: 3 },
     { t: 3, look: [.3, 1.2, 3.3], angle: .4, distance: 3.8, height: .4 },
     { t: 6, look: [.3, .9, 3.3], angle: -.4, distance: 3.4, height: .35 },
-    { t: 8.6, look: [3, 3, 12], angle: -2.9, distance: 9, height: 1.5 },
+    { t: 8.6, look: [2.5, 1.5, 12], angle: -2.95, distance: 12.5, height: .4 },
   ],
 });
 export const PRAYER = Object.freeze({ end: 4.4 });
