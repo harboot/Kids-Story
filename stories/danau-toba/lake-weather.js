@@ -3,9 +3,13 @@ import { smooth, span } from '../../core/story-timeline.js';
 import { hillContourPoint, hillHeight, hillRadiusAtHeight, riverLevel, valley } from './valley.js';
 
 export const lakeLevel = 5.86;
-export const floodHeight = time => riverLevel + (lakeLevel - riverLevel) * smooth(span(time, [7.65, 10.70]));
+// When the storm builds and ends, the water rises and the sky clears (seconds of the
+// scene's opening), and the level the water rises from and to.
+export const LAKE_TIMELINE = Object.freeze({ storm: [4.12, 6.62], calm: [10.25, 12.84], flood: [7.65, 10.70], clear: [10.85, 13.1], from: riverLevel, to: lakeLevel });
+export const floodHeight = (time, { flood, from, to } = LAKE_TIMELINE) => from + (to - from) * smooth(span(time, flood));
 
-export function createLakeWeather(THREE, scene, kit, lights) {
+export function createLakeWeather(THREE, scene, kit, lights, timeline = LAKE_TIMELINE) {
+  const T = timeline;
   const { mesh, matte, round } = kit;
   const [hx, hz] = valley.hill;
   const lake = addGroup(THREE, scene, 'Rising Lake Toba');
@@ -88,10 +92,10 @@ export function createLakeWeather(THREE, scene, kit, lights) {
   return {
     cloud,
     update(time, phase, reducedMotion, repeat = 0) {
-      const openingStorm = smooth(span(time, [4.12, 6.62])) * (1 - smooth(span(time, [10.25, 12.84])));
+      const openingStorm = smooth(span(time, T.storm)) * (1 - smooth(span(time, T.calm)));
       const storm = Math.max(openingStorm, repeat);
-      const clearing = smooth(span(time, [10.85, 13.1]));
-      lake.position.y = floodHeight(time);
+      const clearing = smooth(span(time, T.clear));
+      lake.position.y = floodHeight(time, T);
       lake.visible = lake.position.y > .008;
       if (lake.visible) updateShore(lake.position.y);
       for (const [i, { glint, x, z }] of streaks.entries()) {
@@ -106,7 +110,7 @@ export function createLakeWeather(THREE, scene, kit, lights) {
       scene.fog.near = 26 - storm * 12;
       scene.fog.far = 80 - storm * 31;
       lights.sun.intensity = 1.9 - 1.0 * storm + .30 * clearing;
-      clouds.visible = time > 3.8;
+      clouds.visible = time > T.storm[0] - .3;
       cloud.visible = clearing > .59;
       cloud.position.x = 8.7 + (reducedMotion ? 0 : .28 * Math.sin(phase * .22));
       cloudMaterial.color.copy(brightCloud).lerp(darkCloud, storm);

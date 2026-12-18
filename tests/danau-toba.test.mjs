@@ -13,6 +13,7 @@ import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from 
 import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_INTRO, WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
+import { FLOOD_INTRO, FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -23,6 +24,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [PROMISE_INTRO, CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [NIBBLE_INTRO, BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
     for (const plan of [WARNING_INTRO, POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
+    for (const plan of [FLOOD_INTRO, LOOK_BACK]) assertCameraClear(plan, floodGround, 35, scale, FLOOD_POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [BROKEN_INTRO, GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
@@ -38,7 +40,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
+checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(storm-sky|bamboo-bridge|rain-frog|clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
 
 test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
@@ -473,5 +475,32 @@ test('Scene 6: on a cloudy afternoon behind the house Ibu hugs Samosir, then poi
   assert.equal(ibu.cinematic(), POINT_CINEMATIC);
   scene.reset();
   assert.equal(scene.scene.background.getHex(), skyAtStart);
+  loader.unload();
+});
+
+test('Scene 7: in heavy rain Ibu and Samosir cross the bamboo bridge and stay above the rising flood', () => {
+  const cues = [];
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('flood'), { playCue(cue) { cues.push(cue); return true; } });
+  assert.equal(at('flood'), 6);
+  assert.ok(FLOOD_INTRO.duration <= 12);
+  assert.ok(scene.scene.getObjectByName('Bamboo crossing'));
+  assert.equal(scene.scene.getObjectByName('Toba'), undefined);
+  const rain = scene.scene.getObjectByName('Valley rain');
+  const water = scene.scene.getObjectByName('Rising Lake Toba');
+  const mother = scene.scene.getObjectByName('The woman from the golden fish');
+  const child = scene.scene.getObjectByName('Samosir');
+  const startX = mother.position.x;
+  for (let frame = 0; frame < FLOOD_STEPS.settle * 60 + 30; frame++) {
+    scene.update(1 / 60);
+    if (frame === 60) assert.equal(rain.visible, true, 'it rains from the start');
+    if (water.visible) for (const figure of [mother, child]) assert.ok(figure.position.y > water.position.y, `${figure.name} stays above the water`);
+  }
+  assert.ok(Math.abs(water.position.y - FLOOD_TIMELINE.to) < .01, 'the fields are flooded, the lake is not full yet');
+  assert.ok(mother.position.x > startX + 8, 'they crossed the bridge');
+  assert.ok(cues.includes(SOUNDS.flood));
+  const ibu = scene.tapTargets.find(target => target.id === 'woman');
+  assert.equal(ibu.cinematic(), LOOK_BACK);
+  scene.reset();
+  assert.ok(Math.abs(mother.position.x - startX) < .01);
   loader.unload();
 });
