@@ -65,6 +65,24 @@ export const SOUNDS = Object.freeze({
   cartRock: [noise(48, 44, .3, .03, 0, 2, .02), noise(48, 44, .3, .028, .7, 2, .02), noise(80, 70, .5, .015, .2, 1, .05)],
   sunflowerTurn: bell([72, 76, 79, 84, 88], .02, { step: .16, duration: .5 }),
   pumpkinBounce: [tone(48, 60, .2, .04, .05, .01), tone(52, 62, .18, .03, 1.05, .01)],
+  // Scene 4, the snowy village: the letter things.
+  iceShimmer: bell([84, 88, 91, 96, 100, 103], .018, { step: .14, duration: .5 }),
+  tyreSwing: [noise(60, 66, .6, .022, .1, 3, .1), noise(66, 60, .6, .02, 1, 3, .1), noise(80, 70, .4, .015, .5, 1, .05)],
+  birdTweet: [0, .25, .5, 1.3, 1.55].map(t => tone(91, 96, .08, .025, t, .005)),
+  slideWhoosh: [noise(70, 50, 1.1, .03, .2, 1, .2), tone(48, 44, .2, .025, 1.4, .01)],
+  // The village's animals and other things.
+  penguinsWaddle: [0, .3, .6, .9, 1.2].map(t => tone(64, 60, .1, .025, t, .01)),
+  penguinSlide: [noise(76, 60, 1.2, .025, .3, 1.2, .2), tone(67, 72, .15, .025, 0, .01)],
+  chicksPeep: [0, .2, .4, .9, 1.1].map(t => tone(91, 93, .07, .022, t, .005)),
+  reindeerSnort: [noise(50, 44, .4, .035, .1, 1, .05), noise(50, 44, .2, .03, 1.9, 1, .01)],
+  foxPounce: [noise(72, 60, .3, .025, .1, 2, .05), noise(60, 48, .4, .035, .9, 1, .01), tone(76, 79, .1, .02, 2, .01)],
+  hareHop: [noise(64, 56, .15, .02, 1.1, 1, .01), noise(64, 56, .12, .018, 1.7, 1, .01), ...bell([84, 88], .018, { step: .2 })],
+  birdsChirp: [0, .2, .4, .7, .9, 1.2, 1.4].map((t, i) => tone(88 + (i % 3) * 3, 93 + (i % 3) * 3, .07, .022, t, .005)),
+  snowmanHat: bell([67, 72, 76, 79], .024, { step: .18, duration: .4 }),
+  cabinGlow: bell([60, 64, 67, 72], .022, { step: .2, duration: .6 }),
+  pineSnow: [noise(78, 70, 1.2, .02, .1, .8, .2)],
+  sledSwoosh: [noise(74, 58, 1, .028, 0, 1, .15)],
+  iceSparkle: bell([88, 93, 96, 100], .018, { step: .18, duration: .5 }),
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -117,6 +135,24 @@ export const farmMusic = Object.freeze({
     { voices: [1, 2], offset: 3, spread: .1, duration: .8, level: .013, wave: 'sine', attack: .05 },
   ],
   melody: [{ duration: .6, level: .028, wave: 'triangle', attack: .02 }],
+});
+
+// Scene 4: a twinkly winter waltz in D major.
+export const snowMusic = Object.freeze({
+  beat: .55,
+  beatsPerBar: 3,
+  bars: [
+    { chord: [50, 57, 66], melody: [[0, 78], [1, 81], [2, 78]] },
+    { chord: [43, 50, 59], melody: [[0, 79], [2, 74]] },
+    { chord: [45, 52, 61], melody: [[0, 76], [1, 79], [2, 76]] },
+    { chord: [50, 57, 62], melody: [[0, 74]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: 1, level: .026, wave: 'sine', attack: .05 },
+    { voices: [1, 2], offset: 1, spread: 0, duration: .8, level: .012, wave: 'sine', attack: .05 },
+    { voices: [1, 2], offset: 2, spread: 0, duration: .8, level: .012, wave: 'sine', attack: .05 },
+  ],
+  melody: [{ duration: .8, level: .026, wave: 'sine', attack: .02 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

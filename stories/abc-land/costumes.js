@@ -173,6 +173,54 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  snow: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little skier',
+      hop: .45,
+      clothing: {
+        top: { style: 'winter_jacket', color: '#3a8ee8' },
+        bottom: { style: 'trousers', color: '#2a3a6a' },
+        footwear: { style: 'boots', color: '#8a5a3a' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // A knitted hat with a pompom, a long striped scarf, mittens and a snowball in the left hand.
+      dress(THREE, { mesh, matte, round, box }, { head, chest, leftHand, rightHand }) {
+        const knit = matte(0xe8443a), stripe = matte(0xf4f0e6), scarf = matte(0xf2c230);
+        mesh(new THREE.SphereGeometry(.22, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), knit, 0, .1, 0, 1, .9, 1, head);
+        mesh(new THREE.CylinderGeometry(.225, .225, .07, 12), stripe, 0, .11, 0, 1, 1, 1, head);
+        mesh(round, stripe, 0, .33, 0, .07, .07, .07, head);
+        mesh(new THREE.TorusGeometry(.13, .05, 5, 12), scarf, 0, .2, 0, 1, 1, 1, chest).rotation.x = Math.PI / 2;
+        mesh(box, scarf, .08, .02, .15, .09, .3, .04, chest).rotation.z = .12;
+        for (const y of [-.04, .06]) mesh(box, knit, .085, y, .175, .1, .04, .02, chest).rotation.z = .12;
+        for (const hand of [leftHand, rightHand]) mesh(round, knit, 0, -.06, 0, .06, .07, .06, hand);
+        mesh(round, matte(0xfafcff), 0, -.15, .02, .07, .07, .07, leftHand);
+      },
+    }),
+    // The robot wears fluffy earmuffs and a striped scarf.
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, round }, { head, body }) {
+        const fluff = matte(0xff8ab0);
+        for (const side of [-1, 1]) mesh(round, fluff, side * .3, 0, 0, .07, .1, .1, head);
+        mesh(new THREE.TorusGeometry(.3, .015, 3, 14, Math.PI), matte(0x8a8a96), 0, 0, 0, 1, 1, 1, head);
+        const scarf = [matte(0x3fb85a), matte(0xf4f0e6)];
+        for (let k = 0; k < 8; k++) {
+          const a = k / 8 * Math.PI * 2;
+          mesh(round, scarf[k % 2], Math.sin(a) * .2, .36, Math.cos(a) * .18, .07, .05, .07, body);
+        }
+        mesh(new THREE.BoxGeometry(.08, .22, .03), scarf[0], .12, .26, .2, 1, 1, 1, body).rotation.z = .2;
+      },
+    }),
+    // The alien wears a little knitted hat with a pompom on top of its cone.
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte, round }, { body }) {
+        mesh(new THREE.ConeGeometry(.2, .3, 10), matte(0x3a7ef0), 0, 1.25, 0, 1, 1, 1, body);
+        mesh(new THREE.CylinderGeometry(.21, .21, .06, 10), matte(0xf4f0e6), 0, 1.12, 0, 1, 1, 1, body);
+        mesh(round, matte(0xf4f0e6), 0, 1.42, 0, .06, .06, .06, body);
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {

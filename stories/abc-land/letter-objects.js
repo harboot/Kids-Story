@@ -10,9 +10,10 @@ export const LETTER_COLORS = Object.freeze({
   A: 0xe84a4a, B: 0xf28b2c, C: 0xf5c723, D: 0x3fb85a, E: 0x3d8ee8,
   F: 0xff6fb5, G: 0xa45cf0, H: 0x5fd0ff, I: 0xa8e83a, J: 0xffc23a,
   K: 0xe8443a, L: 0xff8a1e, M: 0x2ec46a, N: 0x3a7ef0,
+  O: 0xff4a4a, P: 0xb05cf0, Q: 0x2ed0a0, R: 0x3a8ef0,
 });
 // How the speech voice says each letter's name (a word every English voice reads right).
-export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'ee', F: 'eff', G: 'jee', H: 'aitch', I: 'eye', J: 'jay', K: 'kay', L: 'el', M: 'em', N: 'en' });
+export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'ee', F: 'eff', G: 'jee', H: 'aitch', I: 'eye', J: 'jay', K: 'kay', L: 'el', M: 'em', N: 'en', O: 'oh', P: 'pee', Q: 'cue', R: 'ar' });
 export const LETTER_LAYOUT = Object.freeze({
   A: around(25, 13.2),
   B: around(95, 10),
