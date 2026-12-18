@@ -5,7 +5,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import { STORY_SCENE } from '../core/story-scene.js';
 import story from '../stories/malin-kundang/index.js';
-import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, KISS_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
+import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_INTRO, RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
@@ -248,33 +248,43 @@ test('the stone finale orbits the statue from a low position on the stern side',
 for (const aspect of [16 / 9, 9 / 16]) test(`promise camera clears the stilt house at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...PROMISE_POSE.framing }, aspect);
   assertCameraClear(PROMISE_INTRO, promiseGround, 30, distanceScale, PROMISE_POSE);
-  assertCameraClear(KISS_CINEMATIC, promiseGround, 30, distanceScale, PROMISE_POSE);
+  assertCameraClear(GOODBYE_CINEMATIC, promiseGround, 30, distanceScale, PROMISE_POSE);
 });
 
-test('Malin comes down the stairs, kisses Ibu’s hand and takes the rice parcel', () => {
+test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and walks off toward the sea', () => {
   const factories = story.load().sceneFactories;
   assert.equal(factories[0].id, 'promise');
   const { loader, scene } = buildScene(factories, 0);
   const malin = scene.scene.getObjectByName('Malin');
   const mother = scene.scene.getObjectByName('Ibu');
+  const door = scene.scene.getObjectByName('House door');
   const parcel = scene.scene.getObjectByName('Rice parcel in a banana leaf');
   const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
-  assert.ok(malin.position.y > 1, 'starts on the porch');
+  const gap = () => Math.hypot(malin.position.x - mother.position.x, malin.position.z - mother.position.z);
+  assert.ok(malin.position.y > 1, 'starts in the house');
+  assert.equal(door.rotation.y, 0, 'the door starts closed');
   assert.ok(parcel.position.distanceTo(mother.position) < 1.4, 'Ibu holds the parcel');
-  advance(PROMISE_STEPS.stairs[1] + .1);
+  advance(PROMISE_STEPS.door[1]);
+  assert.ok(door.rotation.y > 1.4, 'the door opens');
+  advance(PROMISE_STEPS.stairs[1] - PROMISE_STEPS.door[1] + .1);
   assert.equal(malin.position.y, 0);
-  assert.ok(Math.hypot(malin.position.x - mother.position.x, malin.position.z - mother.position.z) < 1.2);
+  assert.ok(gap() < 1.2);
+  const facing = new THREE.Vector3(Math.sin(mother.rotation.y), 0, Math.cos(mother.rotation.y));
+  assert.ok(facing.dot(malin.position.clone().sub(mother.position).setY(0).normalize()) > .9, 'Ibu looks at Malin');
   advance(PROMISE_STEPS.settle - PROMISE_STEPS.stairs[1]);
   scene.scene.updateMatrixWorld(true);
   const hand = new THREE.Vector3();
   malin.getObjectByName('rightWrist').getWorldPosition(hand);
   assert.ok(parcel.position.distanceTo(hand) < .15, 'Malin keeps the parcel');
+  assert.ok(gap() > 2.2, 'Malin has set off down the path');
+  assert.ok(malin.position.z > 3, 'toward the sea');
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
   assert.ok(ibu.cinematic());
   assert.equal(ibu.onTap(), 'story');
   assert.equal(ibu.onTap(), 'reaction');
   scene.reset();
   assert.ok(malin.position.y > 1);
+  assert.equal(door.rotation.y, 0);
   loader.unload();
 });
 
