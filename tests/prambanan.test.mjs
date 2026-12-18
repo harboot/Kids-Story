@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
 import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/finale-scene.js';
-import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
+import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
@@ -168,31 +168,40 @@ test('Rara steps onto the porch, the far temples appear one by one, and she worr
   loader.unload();
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the temples at scale ${scale}`, () => {
-  assertCameraClear(DAWN_INTRO, dawnGround, 36, scale, DAWN_POSE);
+for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the village houses at scale ${scale}`, () => {
+  for (const plan of [DAWN_INTRO, GLOW_REPLAY]) assertCameraClear(plan, dawnGround, 36, scale, DAWN_POSE);
 });
 
-test('the false dawn drives away the builders and the lesung works after the opening', () => {
+test('the women pound rice, the straw fires make the sky glow, and the rooster crows on his basket', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('false-dawn'), { playCue: cue => cues.push(cue) });
-  const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
-  const stone = scene.scene.getObjectByName('Unfinished temple stone');
-  const sun = scene.scene.background.getHex();
-  const advance = n => { for (let i=0;i<n;i++) scene.update(1/60); };
-  assert.ok(spirits.every(spirit => spirit.visible));
-  advance(840);
-  assert.ok(spirits.every(spirit => !spirit.visible));
-  assert.ok(stone.position.y > 1.5);
-  assert.notEqual(scene.scene.background.getHex(), sun);
-  assert.ok(cues.includes(SOUNDS.roosterDawn));
+  assert.equal(at('false-dawn'), 5);
+  assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
+  assert.equal(scene.scene.getObjectByName('Night builder'), undefined);
+  const sky = scene.scene.background.getHex();
+  const rooster = scene.scene.getObjectByName('Dawn rooster');
   const pestle = scene.scene.getObjectByName('Rice pestle');
-  const idle = pestle.position.y;
+  const flame = scene.scene.getObjectByName('Straw flame');
+  assert.equal(flame.visible, false);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(2);
+  assert.ok(pestle.position.y > .9 || cues.includes(SOUNDS.lesung));
+  advance(DAWN_STEPS.fire[1] - 2);
+  assert.ok(flame.visible);
+  assert.notEqual(scene.scene.background.getHex(), sky);
+  advance(DAWN_STEPS.settle + 3 - DAWN_STEPS.fire[1]);
+  assert.ok(rooster.position.y > .5, 'the rooster is on his basket');
+  assert.ok(cues.includes(SOUNDS.roosterDawn));
+  const rara = scene.tapTargets.find(entry => entry.id === 'rara');
+  assert.ok(rara.cinematic());
+  rara.onTap();
   scene.tapTargets.find(target => target.id === 'lesung').onTap();
-  advance(35);
-  assert.notEqual(pestle.position.y, idle);
+  advance(.6);
+  assert.ok(Math.abs(pestle.position.y - .86) > .01);
   scene.reset();
-  assert.ok(spirits.every(spirit => spirit.visible));
-  assert.equal(scene.scene.background.getHex(), sun);
+  assert.equal(scene.scene.background.getHex(), sky);
+  assert.equal(flame.visible, false);
+  assert.ok(rooster.position.y < .01);
   loader.unload();
 });
 
@@ -249,7 +258,7 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
 test('the temple complex is shared across scenes with cheaper distant silhouettes', () => {
   const factories = story.load().sceneFactories;
   const finale = at('thousandth-temple');
-  for (const index of ['builders', 'false-dawn', 'thousandth-temple'].map(at)) {
+  for (const index of ['builders', 'thousandth-temple'].map(at)) {
     const { loader, scene } = buildScene(factories, index);
     assert.equal(scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple').length, 3);
     const rows = scene.scene.getObjectByName('Rows of distant temple spires');
@@ -301,11 +310,3 @@ test('night builders face the main temple and move beside the tropical river', (
   loader.unload();
 });
 
-test('false dawn has a shorter fog distance than the finale and its ring is lit by torches', () => {
-  const factories = story.load().sceneFactories;
-  const dawn = buildScene(factories, at('false-dawn')), finale = buildScene(factories, at('thousandth-temple'));
-  assert.ok(dawn.scene.scene.fog.far < finale.scene.scene.fog.far);
-  assert.equal(dawn.scene.scene.getObjectsByProperty('name', 'Torch flame').length, 18);
-  dawn.loader.unload();
-  finale.loader.unload();
-});
