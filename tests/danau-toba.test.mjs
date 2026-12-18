@@ -11,6 +11,7 @@ import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BITE_REPLAY, BROKEN_INTRO, BROKEN_POSE, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
+import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -19,6 +20,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
   test(`Toba opening and replay cameras clear the valley at scale ${scale}`, () => {
     for (const plan of [FISHING_INTRO, CATCH_REPLAY]) assertCameraClear(plan, fishingGround, 35, scale, FISHING_POSE);
     for (const plan of [PROMISE_INTRO, CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
+    for (const plan of [NIBBLE_INTRO, BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [BROKEN_INTRO, BITE_REPLAY]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
@@ -34,7 +36,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
+checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
 
 test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
@@ -418,5 +420,37 @@ test('Scene 3: Samosir sniffs the rice facing the camera with a smile, and the o
   const [cx, , cz] = LUNCH_POSE.position;
   const toCamera = Math.atan2(cx - child.position.x, cz - child.position.z);
   assert.ok(Math.abs(child.rotation.y - toCamera) < 1, 'Samosir’s face is toward the camera while he sniffs');
+  loader.unload();
+});
+
+test('Scene 4: under the banyan Samosir eats three bites, one grain is left, and he looks guilty', () => {
+  const cues = [];
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('nibble'), { playCue(cue) { cues.push(cue); return true; } });
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('nibble'), 3);
+  assert.ok(scene.scene.getObjectByName('Banyan tree'));
+  assert.equal(scene.scene.getObjectByName('Ruma Bolon'), undefined);
+  assert.equal(scene.scene.getObjectByName('Toba'), undefined, 'Toba is not in this scene');
+  assert.ok(NIBBLE_INTRO.duration <= 12);
+  const grain = scene.scene.getObjectByName('Last grain of rice');
+  const food = scene.scene.getObjectByName('Rice and side dish');
+  const child = scene.scene.getObjectByName('Samosir');
+  assert.equal(food.visible, true);
+  advance(NIBBLE_STEPS.grain + .3);
+  assert.equal(cues.filter(cue => cue === SOUNDS.bite).length, 3);
+  assert.equal(grain.visible, true);
+  assert.equal(food.visible, false);
+  advance(4);
+  const [cx, , cz] = NIBBLE_POSE.position;
+  assert.ok(Math.abs(child.rotation.y - Math.atan2(cx - child.position.x, cz - child.position.z)) < .6, 'Samosir faces the camera');
+  const parcel = scene.tapTargets.find(target => target.id === 'nibble-parcel');
+  assert.equal(parcel.cinematic(), BITE_CINEMATIC);
+  parcel.onTap();
+  advance(.6);
+  assert.equal(food.visible, true);
+  advance(BITE_CINEMATIC.duration);
+  assert.equal(grain.visible, true);
+  scene.reset();
+  assert.equal(food.visible, true);
   loader.unload();
 });

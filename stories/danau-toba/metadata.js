@@ -13,6 +13,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'A Lunch for Father',
   text: 'Toba and his wife had a son named Samosir. One morning his mother wrapped some rice for him to take to his father in the fields.',
 }), Object.freeze({
+  id: 'nibble',
+  title: 'Just One Bite',
+  text: 'On the way, the rice smelled so good. Samosir sat under a big banyan tree and took one bite, then another, until only one grain was left.',
+}), Object.freeze({
   id: 'broken-promise',
   title: 'The Broken Promise',
   text: 'Samosir ate almost all his father’s lunch beside the rice field. Toba lost his temper and shouted, “You child of a fish!” Samosir ran home to tell his mother.',

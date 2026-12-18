@@ -11,6 +11,7 @@ import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { terraceGround } from './rice-terraces.js';
 import { createFieldLife } from './field-life.js';
+import { createDragonfly } from './dragonfly.js';
 import { createValley, hillHeight, valley } from './valley.js';
 
 const [treeX, treeZ] = valley.restTree;
@@ -75,29 +76,6 @@ function createFieldProps(THREE, scene, kit) {
   }
 }
 
-function createDragonfly(THREE, scene, kit) {
-  const { mesh, matte, round } = kit;
-  const object = addGroup(THREE, scene, 'Blue dragonfly');
-  const perch = new THREE.Vector3(treeX + .44, .92, treeZ - .87);
-  mesh(round, matte(0x497a4b), perch.x, .43, perch.z, .041, .48, .045);
-  mesh(round, matte(0x479c9e), 0, 0, -.095, .045, .048, .20, object);
-  mesh(round, matte(0x376d76), 0, .017, .09, .071, .06, .069, object);
-  const wings = [-1, 1].map(side => {
-    const joint = addGroup(THREE, object, 'Dragonfly wing');
-    for (const z of [-.09, .018]) {
-      mesh(round, matte(0xbaddce), side * .147, .015, z, .155, .013, .047, joint).rotation.y = side * z;
-    }
-    return joint;
-  });
-  return {
-    object, perch,
-    pose(time, flight) {
-      const wiggle = Math.sin(time * 26);
-      wings.forEach((wing, i) => { wing.rotation.z = (i ? 1 : -1) * (.075 + .24 * flight * wiggle); });
-    },
-  };
-}
-
 export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, matte } = kit;
@@ -109,7 +87,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start[0], z: start[2], yaw: 1.02, animateFace: true });
   const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: 1.12, animateFace: true });
   const parcel = createRiceParcel(THREE, scene, kit);
-  const dragonfly = createDragonfly(THREE, scene, kit);
+  const dragonfly = createDragonfly(THREE, scene, kit, [treeX + .44, .92, treeZ - .87]);
   const headbandPoint = new THREE.Vector3(), carryPoint = new THREE.Vector3();
   const stonePoint = new THREE.Vector3(stoneX, .39, stoneZ);
   const warmup = createStoryClock({ settle, reducedMotion });
