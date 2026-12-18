@@ -4,7 +4,7 @@ import story from '../stories/danau-toba/index.js';
 import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
-import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, lakeGround } from '../stories/danau-toba/lake-scene.js';
+import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, LAKE_STEPS, LAKE_TIMELINE_8, lakeGround } from '../stories/danau-toba/lake-scene.js';
 import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
@@ -35,7 +35,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     intro.play();
     for (let frame = 0; frame <= LAKE_INTRO.duration * 60; frame++) {
       const [, y] = intro.apply(orbit.pose(), scale).position;
-      assert.ok(y > floodHeight(frame / 60) + CAMERA_CLEARANCE, `camera stays above rising water at frame ${frame}`);
+      assert.ok(y > floodHeight(frame / 60, LAKE_TIMELINE_8) + CAMERA_CLEARANCE, `camera stays above rising water at frame ${frame}`);
       intro.update(1 / 60);
     }
   });
@@ -108,24 +108,28 @@ test('Scene 5: Toba opens the parcel, sees one grain, and shouts for ±3 s while
   loader.unload();
 });
 
-test('Samosir climbs out of the flood and the finale changes from rain to a playable dry summit', () => {
+test('Scene 8: on the summit the lake fills, Ibu waves and dives, and the summit becomes playable when it clears', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lake'));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('lake'), 7);
+  assert.ok(LAKE_INTRO.duration <= 12);
+  assert.ok(LAKE_STEPS.wave[1] - LAKE_STEPS.wave[0] >= 2.5, 'the goodbye wave is not rushed');
   const samosir = scene.scene.getObjectByName('Samosir');
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
   const lake = scene.scene.getObjectByName('Rising Lake Toba');
   const rain = scene.scene.getObjectByName('Valley rain');
-  const bird = scene.scene.getObjectByName('Summit bird');
-  const ripple = scene.scene.getObjectByName('Puddle ripple');
   const puddle = scene.tapTargets.find(target => target.id === 'summit-puddle');
   const leaves = scene.tapTargets.find(target => target.id === 'wet-leaves');
-  assert.equal(lake.visible, false);
-  assert.equal(mother.visible, true);
+  const ripple = scene.scene.getObjectByName('Puddle ripple');
+  const bird = scene.scene.getObjectByName('Summit bird');
+  assert.ok(mother.visible && mother.position.y > 8, 'Ibu starts on the summit');
+  assert.ok(samosir.position.y > 8, 'Samosir starts on the summit');
+  assert.equal(scene.scene.getObjectByName('Bamboo crossing'), undefined);
   assert.equal(puddle.object.visible, false);
-  for (let frame = 0; frame < 14 * 60; frame++) {
+  for (let frame = 0; frame < LAKE_STEPS.settle * 60 + 30; frame++) {
     scene.update(1 / 60);
-    if (lake.visible) assert.ok(samosir.position.y > lake.position.y, 'Samosir stays above the rising lake');
-    if (frame === 390) assert.equal(rain.visible, true);
+    if (lake.visible) assert.ok(samosir.position.y > lake.position.y);
+    if (frame === 60) assert.equal(rain.visible, true);
   }
   assert.equal(samosir.position.y, hillHeight(samosir.position.x, samosir.position.z));
   assert.equal(scene.scene.getObjectsByProperty('name', 'Lake caldera ridge').length, 4);
@@ -140,9 +144,8 @@ test('Samosir climbs out of the flood and the finale changes from rain to a play
   advance(.9);
   assert.equal(bird.visible, true);
   scene.reset();
-  assert.equal(lake.visible, false);
   assert.equal(bird.visible, false);
-  assert.equal(samosir.position.y, 0);
+  assert.ok(mother.visible && mother.position.y > 8);
   loader.unload();
 });
 
@@ -236,7 +239,7 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   advance(1);
   assert.equal(rain.visible, true);
   scene.reset();
-  assert.equal(rain.visible, false);
+  assert.equal(rain.visible, true, 'the opening starts in the last of the rain');
   assert.equal(songbird.visible, false);
   loader.unload();
 });
@@ -305,24 +308,21 @@ test('Scene 2 carries over the lowered river and Scene 3 opens on fields without
   field.loader.unload();
 });
 
-test('Mother reaches the summit before the flood finishes and becomes a fish after jumping', () => {
+test('Ibu waves while the lake is full and becomes a fish after jumping', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lake'));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
   const fish = scene.scene.getObjectByName('Mother as the golden fish');
   const lake = scene.scene.getObjectByName('Rising Lake Toba');
-  advance(9);
-  assert.ok(mother.visible && mother.position.y > 8);
-  assert.ok(lake.position.y < lakeLevel && !fish.visible);
-  advance(2);
+  advance(LAKE_STEPS.wave[0] + .5);
   assert.equal(lake.position.y, lakeLevel);
   assert.ok(mother.visible && !fish.visible);
-  advance(1.5);
+  advance(LAKE_STEPS.approach[1] + 1.2 - LAKE_STEPS.wave[0] - .5);
   assert.ok(!mother.visible && fish.visible && fish.position.y > lakeLevel);
   advance(1.5);
   assert.equal(fish.visible, false);
   scene.reset();
-  assert.ok(mother.visible && !fish.visible && mother.position.y === 0);
+  assert.ok(mother.visible && !fish.visible);
   loader.unload();
 });
 

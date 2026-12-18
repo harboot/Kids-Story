@@ -9,8 +9,8 @@ Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu mom
 5. **The Broken Promise** (`broken-promise`, selesai) — Sawah bertingkat. Samosir menyerahkan bekal, Toba melihat sebutir nasi, lalu menunjuk dan berteriak marah (±3 dtk, sebelumnya 0,7 dtk); Samosir terkejut lalu menunduk sedih. Suapan pindah ke scene 4, lari pulang ke scene 6. Kamera titik tetap + putar di tempat. Opening 10,8 dtk (sebelumnya 13,75).
 6. **Mother’s Sadness** (`warning`, selesai) — Halaman belakang rumah Bolon, sore mendung berangin (tungku, jemuran, lumbung sopo). Samosir berlari masuk menangis, Ibu berlutut memeluknya (±2,8 dtk), lalu menunjuk bukit sementara awan gelap berkumpul. Kamera titik tetap + putar di tempat. Opening 10,8 dtk.
 7. **The Great Rain** (`flood`, selesai) — Jembatan bambu dan lereng bawah bukit, hujan deras. Ibu dan Samosir menyeberang (wajah terlihat), Ibu menoleh menyuruh bergegas, petir, lalu keduanya berbalik menatap lembah yang mulai tergenang. Kamera keyframe ringan. Set: `bridge.js`, cuaca `lake-weather.js` (opsi timeline). Opening 10,6 dtk.
-8. **A Lake and an Island** (`lake`) — Puncak bukit. Ibu melambai, melompat, dan menjadi ikan mas; bukit menjadi Pulau Samosir.
-9. **The Complete Story** — halaman bacaan.
+8. **A Lake and an Island** (`lake`, selesai) — Puncak bukit dikelilingi air. Air naik ke tinggi akhir, Ibu melambai perpisahan (±2,8 dtk, sebelumnya 0,46 dtk), melompat dan menjadi ikan mas; langit cerah dan Samosir tersenyum. Pose akhir lebih dekat. Opening 10,8 dtk (sebelumnya 14).
+9. **The Complete Story** — halaman bacaan, disesuaikan dengan latar baru (sungai hutan, gubuk, beringin, pelukan Ibu).
 
 Rencana lengkap dan review: file rencana proyek `stories/danau-toba.md`.
 

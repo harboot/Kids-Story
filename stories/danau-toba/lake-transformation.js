@@ -2,8 +2,9 @@ import { hold, smooth, span } from '../../core/story-timeline.js';
 import { createGoldenFish } from './golden-fish.js';
 import { lakeLevel } from './lake-weather.js';
 
-export const DIVE_START = 11.18;
-export const WATER_ENTRY = 12.05;
+// Scene 8: Ibu leaps from the hillside at DIVE_START and enters the water at WATER_ENTRY.
+export const DIVE_START = 6.2;
+export const WATER_ENTRY = 7.05;
 
 export function createLakeTransformation(THREE, scene, kit, [x, z]) {
   const { mesh, matte, round, facet } = kit;
