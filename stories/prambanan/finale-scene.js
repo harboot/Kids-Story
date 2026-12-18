@@ -228,7 +228,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   }
   scene.userData.liveShadows = true;
   mergeRigidParts(THREE,scene);
-  return createStoryScene({...metadata.scenes[3],...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
+  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'thousandth-temple'),...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
     update,reset,
     tapTargets:[
       { ...rara, onTap() { if (clock.settled) sound('statueRise'); } }, bandung,

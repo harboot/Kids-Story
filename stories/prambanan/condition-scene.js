@@ -153,7 +153,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[0], renderScene: scene, ...CONDITION_POSE, intro: CONDITION_INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'thousand-temples'), renderScene: scene, ...CONDITION_POSE, intro: CONDITION_INTRO }).complete({
     update, reset,
     tapTargets: [rara, bandung, guard, attendant, ...villagers, ...courtyard.targets,
       { id: 'palace-gong', object: stand, hit: createHitBox(THREE, stand, { y: 1.1, radius: .58 }), onTap() { if (!gongTap.active) { gongTap.start(); sound('gong'); } } },

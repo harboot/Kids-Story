@@ -152,7 +152,7 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   reset();
   mergeRigidParts(THREE,scene);
-  return createStoryScene({...metadata.scenes[2], ...DAWN_POSE, renderScene:scene, intro:DAWN_INTRO}).complete({
+  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'false-dawn'), ...DAWN_POSE, renderScene:scene, intro:DAWN_INTRO}).complete({
     update,reset,
     tapTargets: [rara,...workers,
       {id:'lesung',object:trough,hit:createHitBox(THREE,trough,{y:.61,radius:.87}),
