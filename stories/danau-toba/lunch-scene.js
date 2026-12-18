@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
@@ -19,28 +19,37 @@ const tableX = homeX + .92;
 const tableZ = yardZ - .47;
 const childX = homeX + 2.19;
 const childZ = yardZ + .18;
-const settle = 12.85;
-const approachLength = Math.hypot(.55, .24);
-const path = createPathMover([[childX, 0, childZ], [childX - .55, 0, childZ - .24],
-  [childX - .66, 0, childZ + .68], [childX - .71, 0, childZ + 1.72]]);
+// Scene 3: on the porch of the family's Bolon house Ibu wraps rice in a banana leaf.
+// Samosir gets up from the mat, sniffs the steam with a big smile (facing the camera),
+// and Ibu hands him the parcel for his father.
+export const LUNCH_STEPS = Object.freeze({
+  wrap: [.8, 3.2], stand: [2.6, 3.6], walk: [3.4, 5], sniff: [5.2, 7.8], hand: [7.6, 8.9], settle: 10.4,
+});
+const S = LUNCH_STEPS;
+const spotX = tableX + .88, spotZ = tableZ + .05;
+const path = createPathMover([[childX, 0, childZ], [childX - .25, 0, childZ - .45], [spotX, 0, spotZ]]);
+const SNIFF_YAW = -.55;
 
-export const LUNCH_POSE = { position: [-1.85, 3.06, 3.78], target: [-5.04, 1, -1.92] };
-export const LUNCH_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [homeX, 2.56, homeZ + 1.1], angle: .43, distance: 9.6, height: 3.1 },
-    { t: 3.25, look: [tableX + .22, .86, tableZ + .28], angle: .35, distance: 4.8, height: 1.5 },
-    { t: 6.55, look: [childX - .27, .98, childZ], angle: .41, distance: 4.12, height: 1.45 },
-    { t: 9.37, look: [childX - .56, .96, childZ + .64], angle: .49, distance: 4.25, height: 1.48 },
-  ],
+export const LUNCH_POSE = {
+  position: [-3.3, 1.6, 1.0], target: [-4.7, 1.0, -2.9],
+  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const LUNCH_REPLAY = {
+export const LUNCH_INTRO = Object.freeze({
+  duration: S.settle, absolute: true,
+  keys: [
+    { t: 0, look: [tableX, .95, tableZ], angle: .2, distance: 3.6, height: .9 },
+    { t: 2.6, look: [-4.5, .9, -2.7], angle: .45, distance: 4.3, height: .8 },
+    { t: 5.1, look: [spotX, 1.05, spotZ], angle: -.25, distance: 2.6, height: .25 },
+    { t: 7.6, look: [-4.6, .95, -3.0], angle: .15, distance: 3.2, height: .45 },
+  ],
+});
+export const LUNCH_REPLAY = Object.freeze({
   duration: 4.5, fromPose: true, absolute: true,
   keys: [
-    { t: 1.35, look: [childX - .71, .91, childZ + 1.72], angle: .38, distance: 3.3, height: 1.43 },
-    { t: 2.82, look: [childX - .82, 1.06, childZ + 1.40], angle: .17, distance: 3.4, height: 1.48 },
+    { t: 1.35, look: [spotX, 1.0, spotZ], angle: -.25, distance: 2.5, height: .25 },
+    { t: 2.9, look: [spotX, 1.05, spotZ], angle: -.1, distance: 2.6, height: .3 },
   ],
-};
+});
 export { villageGround as lunchGround };
 
 function buildPorch(THREE, scene, kit) {
@@ -100,7 +109,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const village = createVillageLife(THREE, scene, kit, sound, reducedMotion);
   const yard = createYardGags(THREE, scene, kit, buildPorch(THREE, scene, kit), sound);
   const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: tableX - .16, z: tableZ - .69, yaw: .27 });
-  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: childX, z: childZ, yaw: -.83 });
+  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: childX, z: childZ, yaw: -.83, animateFace: true });
   const parcel = createRiceParcel(THREE, scene, kit);
   const parcelHit = createHitBox(THREE, parcel.object, { radius: .33, y: .11 });
   const steam = Array.from({ length: 5 }, () => {
@@ -120,7 +129,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   grain.name = 'Rolling rice grain';
   const henHit = createHitBox(THREE, hen.object, { radius: .43, y: .28 });
 
-  const opening = createStoryClock({ settle, reducedMotion });
+  const opening = createStoryClock({ settle: S.settle, reducedMotion });
   const sniff = createActionClock(LUNCH_REPLAY.duration);
   const quickSniff = createActionClock(2.18), cluck = createActionClock(2.2);
   const wave = createActionClock(2.2), childWave = createActionClock(2.2);
@@ -135,41 +144,45 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
     react() { if (opening.settled && !sniff.active && !quickSniff.active) { quickSniff.start(); sound('sniff'); } },
   });
 
+  let heading = -.83;
+
   function update(dt) {
     village.update(dt);
     yard.update(dt);
     const time = opening.update(dt);
     const replayTime = sniff.update(dt), quickTime = quickSniff.update(dt);
     if (!reducedMotion()) {
-      if (opening.passed(2.2) || opening.passed(6.43)) sound('wrap');
-      if (opening.passed(4.27)) sound('sniff');
-      if (opening.passed(7.92)) sound('greet');
+      if (opening.passed(S.wrap[0] + .6) || opening.passed(S.hand[0])) sound('wrap');
+      if (opening.passed(S.sniff[0])) sound('sniff');
+      if (opening.passed(S.hand[1])) sound('greet');
     }
 
-    const approach = smooth(span(time, [4.55, 6.30]));
-    const depart = smooth(span(time, [8.45, 11.12]));
-    const place = path.at(approach * approachLength + depart * (path.length - approachLength));
+    const going = smooth(span(time, S.walk));
+    const place = path.progress(going);
     samosir.object.position.set(...place.position);
-    samosir.object.rotation.y = -.9 - .90 * approach + 1.70 * smooth(span(time, [7.58, 8.78]));
-    const walk = hold(time, [4.55, 5.93], .36) + hold(time, [8.45, 10.69], .42);
-    const pickup = smooth(span(time, [7.1, 8.19]));
-    const aroma = Math.max(hold(time, [4.12, 5.58], .61), hold(replayTime, [.70, 1.78], .61), pulse(quickTime, 2.18) * .62);
-    const folding = smooth(span(time, [6.12, 7.05]));
-    const openingGesture = .56 * hold(time, [7.67, 8.50], .72);
-    mother.pose(time, { pack: .91 * hold(time, [1.42, 2.73], .65) + .91 * hold(time, [6.07, 6.95], .51),
-      wave: Math.max(openingGesture, pulse(wave.update(dt), 2.2)), promise: .37 * hold(replayTime, [1.37, 2.44], .55) });
-    samosir.pose(time, { crouch: .93 * (1 - smooth(span(time, [3.48, 4.65]))), sniff: aroma,
-      carry: pickup, walk, stride: gait.update(dt, walk), wave: .46 * pulse(childWave.update(dt), 2.2) });
+    // Seated facing the table, a short walk, then turned toward the camera to sniff.
+    const desired = going <= 0 ? -.83 : going < .8 ? place.yaw : SNIFF_YAW;
+    heading = opening.settled ? SNIFF_YAW : turnToward(heading, desired, dt, 4.2);
+    samosir.object.rotation.y = heading;
+    const walk = hold(time, [S.walk[0], S.walk[1] - .2], .3);
+    const pickup = smooth(span(time, S.hand));
+    const aroma = Math.max(hold(time, S.sniff, .6), hold(replayTime, [.70, 1.78], .61), pulse(quickTime, 2.18) * .62);
+    const folding = smooth(span(time, [S.sniff[1] - .6, S.hand[0] + .2]));
+    mother.pose(time, { pack: .91 * hold(time, S.wrap, .65) + .91 * hold(time, [S.sniff[1] - .6, S.hand[1]], .5),
+      wave: pulse(wave.update(dt), 2.2), promise: .37 * hold(replayTime, [1.37, 2.44], .55) });
+    samosir.pose(time, { dt, crouch: .93 * (1 - smooth(span(time, S.stand))), sniff: aroma,
+      carry: pickup, walk, stride: gait.update(dt, walk), wave: .46 * pulse(childWave.update(dt), 2.2),
+      expression: time >= S.stand[0] ? 'smile' : undefined });
 
     samosir.object.updateMatrixWorld(true);
     samosir.object.localToWorld(carryPoint.set(0, .78 - .12 * aroma, .33));
     parcel.object.position.copy(placeOnTable).lerp(carryPoint, pickup);
     parcel.object.rotation.y = samosir.object.rotation.y * pickup;
     const peek = .72 * Math.max(hold(replayTime, [.52, 1.84], .6), pulse(quickTime, 2.18));
-    parcel.fold(Math.min(1, .83 * (1 - smooth(span(time, [1.8, 2.77]))) + folding) * (1 - peek));
+    parcel.fold(Math.min(1, .83 * (1 - smooth(span(time, [S.wrap[0] + .4, S.wrap[1] - .4]))) + folding) * (1 - peek));
     steam.forEach((puff, index) => {
       const progress = (time * .91 + index * .23) % 1;
-      puff.visible = time >= 2.17 && time < 7.1 || peek > .38;
+      puff.visible = time >= S.wrap[0] + .6 && time < S.hand[0] || peek > .38;
       puff.position.copy(parcel.object.position);
       puff.position.x += Math.sin(progress * 5 + index) * .061;
       puff.position.y += .19 + .5 * progress;
@@ -195,6 +208,8 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
     village.reset();
     yard.reset();
     for (const clock of [opening, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) clock.reset();
+    samosir.resetFace();
+    heading = -.83;
     update(0);
   }
   reset();

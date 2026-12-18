@@ -9,7 +9,7 @@ import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BITE_REPLAY, BROKEN_INTRO, BROKEN_POSE, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
-import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, lunchGround } from '../stories/danau-toba/lunch-scene.js';
+import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
@@ -50,7 +50,7 @@ test('Samosir gets up, takes the parcel, and can replay the sniff while the yard
   advance(13);
   assert.ok(visibleSize(child) >= 1.4);
   assert.ok(visibleSize(child) > crouchedSize);
-  assert.ok(parcel.object.position.distanceTo(startingParcel) > 1);
+  assert.ok(parcel.object.position.distanceTo(startingParcel) > .6);
   assert.ok(parcel.object.position.distanceTo(child.position) < 1);
   assert.equal(parcel.cinematic(), LUNCH_REPLAY);
   parcel.onTap();
@@ -404,5 +404,19 @@ test('Scene 2: at dusk by Toba’s hut the fish rises from the jar, becomes a wo
   scene.reset();
   assert.equal(woman.visible, false);
   assert.equal(fish.visible, true);
+  loader.unload();
+});
+
+test('Scene 3: Samosir sniffs the rice facing the camera with a smile, and the opening has one beat', () => {
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('lunch'), 2);
+  assert.ok(LUNCH_INTRO.duration <= 12);
+  assert.ok(LUNCH_STEPS.sniff[1] - LUNCH_STEPS.sniff[0] >= 2.5, 'the sniff is not rushed');
+  const child = scene.scene.getObjectByName('Samosir');
+  advance(LUNCH_STEPS.sniff[0] + 1);
+  const [cx, , cz] = LUNCH_POSE.position;
+  const toCamera = Math.atan2(cx - child.position.x, cz - child.position.z);
+  assert.ok(Math.abs(child.rotation.y - toCamera) < 1, 'Samosir’s face is toward the camera while he sniffs');
   loader.unload();
 });
