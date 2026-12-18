@@ -1,5 +1,19 @@
 # Malin Kundang
 
+Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu momen utama per scene, opening ±9–11 detik, dan setiap scene memakai latar atau waktu yang berbeda. Doa Ibu ditampilkan lembut (menangis dan berdoa, tanpa kata kutukan).
+
+1. **A Promise** (`promise`, selesai) — Halaman rumah panggung kecil Ibu di atas bukit; kampung dan laut terlihat di bawah. Malin turun tangga, mencium tangan Ibu, dan menerima bekal nasi berbungkus daun pisang. Ketuk Ibu untuk mengulang salim (dengan close-up), ayam, jemuran ikan, atau pohon pisang. Set: `home.js`.
+2. **Sailing Away** (`farewell`) — Pantai dengan perahu nelayan di pasir; Malin berlayar, Ibu melambai.
+3. **A Rich Trader** (`rantau`) — Pelabuhan kota rantau; Malin jadi saudagar dan menikah.
+4. **Mother Waits** (`waiting`) — Tanjung karang saat senja; Ibu menunggu.
+5. **The Great Ship Returns** (`return`) — Kapal merapat di dermaga; nelayan mengenali Malin.
+6. **The Mother He Denied** (`denial`) — Dermaga sore; Malin menyangkal Ibu.
+7. **Mother's Tears** (`tears`) — Tanjung petang berawan; Ibu berdoa, badai datang.
+8. **Stone by the Sea** (`stone`) — Pantai Air Manis; Malin menjadi batu.
+9. **The Complete Story** — halaman bacaan.
+
+## Catatan versi lama (4 scene)
+
 Adaptasi empat scene di kampung pesisir Sumatera Barat. Keempat scene sudah dapat dimainkan.
 
 1. **A Promise by the Sea** — Kamera turun dari atap gonjong dan menemukan Malin bersama Ibu di dekat jemuran ikan. Malin menunduk untuk berpamitan, berjalan ke dermaga, dan berlayar. Ketuk keranjang ikan, perahu, atau warga. [Buka Scene 1](../../index.html?story=malin-kundang&scene=farewell)

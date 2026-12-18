@@ -1,6 +1,10 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
 const scenes = Object.freeze([Object.freeze({
+  id: 'promise',
+  title: 'A Promise',
+  text: 'Malin and his mother were poor. One morning he kissed her hand and promised to come back.',
+}), Object.freeze({
   id: 'farewell',
   title: 'A Promise by the Sea',
   text: 'Malin kissed his mother’s hand and promised to return. She waved from the shore as his little boat sailed away.',

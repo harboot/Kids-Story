@@ -204,7 +204,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[3], renderScene: scene, ...STONE_POSE, intro: STONE_INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes[4], renderScene: scene, ...STONE_POSE, intro: STONE_INTRO }).complete({
     update, reset,
     tapTargets: [
       { ...malin, onTap() { if (clock.settled) { ripple.start(); sound('surf'); } } },
