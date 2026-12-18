@@ -258,7 +258,7 @@ test('Toba casts into the lowered river and the line stays attached until the fi
     assert.ok(Math.abs(points.getZ(last) - float.position.z) < .001);
   };
   const nearX = float.position.x;
-  advance(2.9);
+  advance(3.4);
   assert.ok(river.geometry.attributes.position.getY(0) < -.5);
   assert.ok(float.position.x > nearX + .8);
   assert.ok(float.position.y < -.5);
@@ -380,12 +380,16 @@ test('Scene 2: at dusk by Toba’s hut the fish rises from the jar, becomes a wo
   const woman = scene.scene.getObjectByName('The woman from the golden fish');
   const toba = scene.scene.getObjectByName('Toba');
   const jar = scene.tapTargets.find(target => target.id === 'fish-jar');
-  assert.equal(fish.visible, true);
+  // Toba first walks home carrying the fish; it is in his basket.
+  assert.equal(fish.visible, false);
   assert.equal(woman.visible, false);
-  advance(5.5);
+  advance(3.6);
+  assert.equal(fish.visible, true, 'the fish is tipped into the jar');
+  assert.ok(cues.includes(SOUNDS.splash));
+  advance(3.6);
   assert.equal(woman.visible, true);
   assert.ok(cues.includes(SOUNDS.magic));
-  advance(6);
+  advance(4.6);
   assert.equal(fish.visible, false);
   assert.equal(woman.scale.x, 1);
   assert.ok(cues.includes(SOUNDS.promise));
@@ -402,7 +406,7 @@ test('Scene 2: at dusk by Toba’s hut the fish rises from the jar, becomes a wo
   assert.equal(jar.cinematic(), null);
   scene.reset();
   assert.equal(woman.visible, false);
-  assert.equal(fish.visible, true);
+  assert.equal(fish.visible, false);
   loader.unload();
 });
 

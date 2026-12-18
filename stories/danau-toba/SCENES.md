@@ -7,12 +7,14 @@ tanpa rumah, sawah, dan jalan setapak; barisan pohon tambahan (`FOREST_BANDS`) m
 tepian. Langit pucat, kabut dekat (9–38), matahari rendah, dan gumpalan kabut tipis
 (`Morning mist`) hanyut di atas air.
 
-Opening 10,8 detik (`FISHING_STEPS`): kamera sudah dekat sejak awal (tanpa shot udara).
-Toba melempar pelampung (1,2–2,4), pelampung bergetar dua kali, lalu ikan menyambar
-(4,3). Joran melentur, ikan mas melompat melengkung dan mendarat di keranjang anyaman
-(5,3–6,6) dengan kilau emas. Toba meletakkan joran di tepian, menoleh ke keranjang dan
-kamera (6,6–7,6), lalu berjongkok sedikit dan tersenyum kagum. Kamera berakhir di depan
-wajah Toba.
+Opening 10,9 detik (`FISHING_STEPS`), satu alur dari jauh ke dekat:
+- 0–1,7: satu-satunya shot lebar, sungai berkabut, kamera mendekat ke Toba.
+- 1,8–3,0: Toba melempar pelampung dalam shot dua orang (wajah Toba dan pelampung
+  sekaligus, ±3,5 m).
+- 3,0–4,6: pelampung bergetar dua kali, kamera turun ke dekat air.
+- 4,6–6,8: ikan menyambar, joran melentur, ikan mas melompat ke keranjang.
+- 6,8–7,7: Toba meletakkan joran dan menoleh ke keranjang.
+- 7,6–10,4: close-up wajah Toba yang tersenyum kagum (±2,5 m), wajah menghadap kamera.
 
 - Pelampung bergantian memutar ulang gigitan dan tangkapan dengan kamera
   (`CATCH_REPLAY`, berawal dari pose diam secara halus) dan memercikkan air.
@@ -29,15 +31,14 @@ di atas tiang, barisan singkong dan jagung, pagar anyaman, hutan dan bukit ungu 
 kejauhan. Langit jingga, kabut hangat, matahari rendah. Tidak ada sungai atau desa.
 
 Kamera: titik tetap + putar di tempat (`rotateInPlace`, seperti Malin Kundang).
-Opening 11 detik (`PROMISE_STEPS`):
-- 0–2,5: shot dari balik tempayan ke wajah Toba yang berjongkok mengintip; air tempayan
-  berdenyut keemasan.
-- 2,5–4,4: ikan naik dari tempayan dan melayang melengkung ke sebelah kanan; Toba berdiri
-  dan mundur kagum.
-- 4,2–6,2: ikan mengecil, kilau berputar, dan perempuan tumbuh menjadi utuh (±2 dtk).
-  Kamera di depan kiri sehingga wajah perempuan terlihat.
-- 6–7,1: Toba menoleh menghadap perempuan.
-- 7,2–10,3: keduanya mengangkat tangan berjanji (±3 dtk), wajah keduanya tiga perempat
+Opening 11,8 detik (`PROMISE_STEPS`), lanjutan langsung dari Scene 1:
+- 0–2,3: shot pembuka gubuk saat senja; Toba pulang dari ladang membawa keranjang ikan.
+- 2,4–3,4: Toba berlutut di belakang tempayan (wajah ke kamera) dan menuangkan ikan.
+- 3,4–4,6: Toba mengintip; air tempayan berdenyut keemasan.
+- 4,6–6,2: ikan naik melengkung; Toba berdiri dan menoleh ke ikan sebelum perubahan.
+- 6,0–8,0: ikan berubah menjadi perempuan (±2 dtk), keduanya terlihat dalam satu shot.
+- 8,0–8,7: keduanya saling menatap, perempuan menunduk kecil memberi salam.
+- 8,7–11,3: janji dalam shot dua orang yang dekat (±3 m), wajah keduanya tiga perempat
   ke kamera.
 
 - Tempayan bergantian memutar ulang perubahan dengan kamera (`CHANGE_REPLAY`) dan
