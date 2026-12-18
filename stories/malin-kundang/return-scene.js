@@ -13,7 +13,9 @@ import { arrival, createGangplank, mooring } from './jetty.js';
 import { metadata } from './metadata.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
-const settle = 13.6;
+// Scene 5: the great ship moors at the jetty, Malin and his wife come ashore, and a
+// fisherman recognizes Malin and hurries off to tell Ibu (the camera stays at the jetty).
+const settle = 11.8;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
 export const RETURN_POSE = {
@@ -31,8 +33,6 @@ export const RETURN_INTRO = {
     { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
     { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
     { t: 10.65, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
-    { t: 11.64, look: [-.8, 1.4, -.2], angle: .23, distance: 3.22, height: 2.32 },
-    { t: 12.25, look: [.9, 1.4, .1], angle: .94, distance: 3.08, height: 2.32 },
   ],
 };
 
@@ -52,7 +52,6 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   const wife = createVillager(THREE, scene, kit, 'wife', 0, 0, 0, sound);
   const fisher = createVillager(THREE, scene, kit, 'fisher', -1.89, .35, 1.49, sound);
   const vendor = createVillager(THREE, scene, kit, 'vendor', -2.58, .12, 1.1, sound);
-  const mother = createVillager(THREE, scene, kit, 'mother', -3.8, -5.9, .45, sound);
   const crew = createVillager(THREE, ship, kit, 'sailor', 1.05, -.96, -2.6, sound);
   crew.object.position.y = DECK;
   const wood = matte(0x885f44), dark = matte(0x543e32), light = matte(0xbd9561), iron = matte(0x594741);
@@ -121,7 +120,6 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     const runner = message.progress(smooth(span(t, [9.34, 12.45])));
     fisher.object.position.set(...runner.position);
     fisher.object.rotation.y = 1.49 + 2.08 * smooth(span(t, [9.19, 9.9]));
-    mother.pose(dt, { wave: .48 * hold(t, [11.7, settle], .7) });
     fisher.pose(dt, { walk: hold(t, [9.34, 12.02], .41), wave: .55 * hold(t, [8.44, 9.14], .4) });
     vendor.pose(dt);
     crew.pose(dt, { wave: .45 * hold(t, [3.3, 4.62], .76) });
@@ -133,14 +131,14 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     clock.reset();
     gags.reset();
     for (const action of [lift, scuttle, sailsCue]) action.reset();
-    for (const actor of [malin, wife, fisher, vendor, mother, crew]) actor.reset();
+    for (const actor of [malin, wife, fisher, vendor, crew]) actor.reset();
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'return'), ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
     update, reset,
-    tapTargets: [malin, wife, fisher, vendor, mother, crew, ...gags.targets,
+    tapTargets: [malin, wife, fisher, vendor, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
       { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
       { id: 'trading-ship', object: ship, onTap() { sailsCue.start(); sound('sail'); } },
