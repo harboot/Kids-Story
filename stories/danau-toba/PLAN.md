@@ -7,7 +7,7 @@ Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu mom
 3. **A Lunch for Father** (`lunch`, selesai) — Beranda rumah Bolon, pagi cerah. Ibu membungkus nasi, Samosir bangun, mengendus sambil menghadap kamera dan tersenyum (±2,6 dtk), lalu menerima bekal. Kamera titik tetap + putar di tempat. Opening 10,4 dtk (sebelumnya 12,85).
 4. **Just One Bite** (`nibble`, selesai) — Pohon beringin di padang alang-alang, siang cerah. Samosir duduk menghadap kamera, tiga suapan (±5 dtk) sampai tersisa sebutir nasi, lalu menutup bungkusan dengan wajah bersalah. Kamera titik tetap + putar di tempat. Set: `meadow.js`. Opening 10,2 dtk.
 5. **The Broken Promise** (`broken-promise`, selesai) — Sawah bertingkat. Samosir menyerahkan bekal, Toba melihat sebutir nasi, lalu menunjuk dan berteriak marah (±3 dtk, sebelumnya 0,7 dtk); Samosir terkejut lalu menunduk sedih. Suapan pindah ke scene 4, lari pulang ke scene 6. Kamera titik tetap + putar di tempat. Opening 10,8 dtk (sebelumnya 13,75).
-6. **Mother’s Sadness** (`warning`) — Halaman belakang rumah Bolon, sore mendung. Samosir mengadu sambil menangis, Ibu sedih dan menunjuk bukit.
+6. **Mother’s Sadness** (`warning`, selesai) — Halaman belakang rumah Bolon, sore mendung berangin (tungku, jemuran, lumbung sopo). Samosir berlari masuk menangis, Ibu berlutut memeluknya (±2,8 dtk), lalu menunjuk bukit sementara awan gelap berkumpul. Kamera titik tetap + putar di tempat. Opening 10,8 dtk.
 7. **The Great Rain** (`flood`) — Jembatan bambu dan lereng, hujan deras. Sungai meluap.
 8. **A Lake and an Island** (`lake`) — Puncak bukit. Ibu melambai, melompat, dan menjadi ikan mas; bukit menjadi Pulau Samosir.
 9. **The Complete Story** — halaman bacaan.

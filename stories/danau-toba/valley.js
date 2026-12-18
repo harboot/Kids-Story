@@ -70,6 +70,8 @@ const riverVillage = [
 const FOREST_BANDS = [[-17, -20, 5, 4], [-14, -6, 4, 4], [6, -4, 4, 4], [7, 4, 4, 4], [-12, 6, 3, 3]];
 const nearHouse = (x, z, houses) => houses.some(([cx, cz, scale]) => Math.hypot(x - cx, z - cz) < 3.1 * scale);
 export const villageGround = (x, z) => groundWithHouses(x, z, riverVillage);
+/** The village ground without some houses (Scene 6 leaves out the two behind Ibu's backyard). */
+export const villageGroundWithout = omit => (x, z) => groundWithHouses(x, z, riverVillage.filter((_, i) => !omit.includes(i)));
 
 function createBolon(THREE, scene, kit, x, z, scale, yaw = 0) {
   const { mesh, box, matte } = kit;
@@ -203,7 +205,7 @@ function createHill(THREE, kit) {
 }
 
 // `forest`: the lonely forest river of Scene 1 (no houses, paddies or paths; trees fill the banks).
-export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false, lakeLandscape = false, forest = false } = {}) {
+export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false, lakeLandscape = false, forest = false, omitHouses = [] } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
@@ -239,7 +241,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
       groundStrip('Wet sand', z => riverCenter(z) + side * 1.92 - .20, z => riverCenter(z) + side * 1.92 + .20, .009, sand);
     }
   }
-  const houses = lowerRiver ? riverVillage : valley.houses;
+  const houses = (lowerRiver ? riverVillage : valley.houses).filter((_, i) => !omitHouses.includes(i));
   if (!fieldLandscape && !forest) for (const [x, z, scale, yaw] of houses) createBolon(THREE, scene, kit, x, z, scale, yaw);
   createHill(THREE, kit);
   if (lakeLandscape) createLakeRidges(THREE, kit);

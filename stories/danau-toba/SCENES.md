@@ -106,7 +106,25 @@ saat marah dan ke wajah Samosir saat sedih. Samosir tidak berlari pulang di scen
 - Pohon di tepi pematang memiliki akar, cabang, dan tajuk berlapis.
   Bunga liar, kilau sungai yang bergerak, dan awan rendah mengisi lembah.
 
-## Scene 6 — A Lake and an Island
+## Scene 6 — Mother’s Sadness
+
+Halaman belakang rumah Bolon yang sama dengan scene 3, sore mendung berangin. Langit
+kelabu, kabut, matahari redup; tungku batu dengan periuk dan asap, jemuran kain yang
+berkibar, lumbung sopo kecil, pohon pisang bergoyang, daun beterbangan. Dua rumah tepat
+di belakang halaman dihilangkan di scene ini (`omitHouses`) agar kamera leluasa.
+Kamera: titik tetap + putar di tempat. Opening 10,8 detik (`WARNING_STEPS`): Samosir
+berlari masuk sambil menangis (0–2,3); Ibu menoleh dari tungku, berlutut, dan memeluknya
+dengan wajah sedih (2,3–5,1; kamera melihat wajah Ibu dari balik bahu Samosir); Ibu
+berdiri, menoleh ke bukit tertinggi, dan menunjuk sambil berbicara (5,3–8,6) sementara
+awan gelap berkumpul dan langit menggelap; shot terakhir dari belakang keduanya ke arah
+bukit (8,4–10,2).
+
+- Ketuk Ibu bergantian untuk menunjuk bukit lagi dengan kamera (`POINT_CINEMATIC`) atau
+  memeluk lagi.
+- Jemuran (angin kencang), tungku (asap mengepul), ayam (berlari ke bawah lumbung),
+  Samosir melambai.
+
+## Scene 7 — A Lake and an Island
 
 Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
 jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
@@ -128,7 +146,7 @@ yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
   agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
   ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.
 
-## Scene 7 — The Complete Story
+## Scene 8 — The Complete Story
 
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima

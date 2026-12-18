@@ -12,6 +12,7 @@ import { BROKEN_INTRO, BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround 
 import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
+import { WARNING_INTRO, WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -21,6 +22,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [FISHING_INTRO, CATCH_REPLAY]) assertCameraClear(plan, fishingGround, 35, scale, FISHING_POSE);
     for (const plan of [PROMISE_INTRO, CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [NIBBLE_INTRO, BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
+    for (const plan of [WARNING_INTRO, POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [BROKEN_INTRO, GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
@@ -36,7 +38,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
+checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
 
 test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
@@ -445,5 +447,31 @@ test('Scene 4: under the banyan Samosir eats three bites, one grain is left, and
   assert.equal(grain.visible, true);
   scene.reset();
   assert.equal(food.visible, true);
+  loader.unload();
+});
+
+test('Scene 6: on a cloudy afternoon behind the house Ibu hugs Samosir, then points to the hill', () => {
+  const cues = [];
+  const { scene, loader } = buildScene(story.load().sceneFactories, at('warning'), { playCue(cue) { cues.push(cue); return true; } });
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('warning'), 5);
+  assert.ok(WARNING_INTRO.duration <= 12);
+  assert.ok(scene.scene.getObjectByName('Sopo rice barn'));
+  assert.ok(scene.scene.getObjectByName('Clothesline'));
+  assert.equal(scene.scene.getObjectByName('Toba'), undefined, 'Toba does not appear after Scene 5');
+  const mother = scene.scene.getObjectByName('The woman from the golden fish');
+  const child = scene.scene.getObjectByName('Samosir');
+  const skyAtStart = scene.scene.background.getHex();
+  advance(WARNING_STEPS.hug[0] + 1);
+  assert.ok(mother.position.distanceTo(child.position) < 1.2, 'Samosir reaches Ibu');
+  advance(WARNING_STEPS.point[0] + 1.5 - WARNING_STEPS.hug[0] - 1);
+  assert.ok(cues.includes(SOUNDS.warning));
+  assert.ok(Math.abs(mother.rotation.y - 1.75) < .2, 'Ibu turns toward the hill');
+  advance(5);
+  assert.notEqual(scene.scene.background.getHex(), skyAtStart, 'the sky darkens');
+  const ibu = scene.tapTargets.find(target => target.id === 'woman');
+  assert.equal(ibu.cinematic(), POINT_CINEMATIC);
+  scene.reset();
+  assert.equal(scene.scene.background.getHex(), skyAtStart);
   loader.unload();
 });
