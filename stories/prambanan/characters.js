@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
@@ -16,7 +17,10 @@ const people = {
   attendant: ['Palace attendant', 1.74, '#b9815a', '#547e68', '#645047', 'bun'],
 };
 
-export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
+// `animateFace` adds blinking, talking and expressions (smile, sad, surprised, angry);
+// the extra pose channels (sit, crouch, cheek, think, open, point, look, lookUp) are used
+// by the reworked scenes and stay 0 for the older ones.
+export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { animateFace = false } = {}) {
   const [name, height, skin, top, bottom, hair] = people[id];
   const kebaya = id === 'rara' || id === 'attendant' || id === 'weaver' || id === 'seller';
   const rig = createHumanoidCharacter({
@@ -65,14 +69,16 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
     for (let i = 0; i < 4; i++) mesh(round, gold, -.009 + i * .014, .059 - i * .05, .133, .012, .013, .012, chest);
   }
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.7 });
+  const face = animateFace ? createNpcFace(rig) : null;
   let time = 0, reaction = 0;
   const tap = createTapReaction({ duration: 2.4,
     apply(progress) { reaction = pulse(progress) ** 2; }, rest() { reaction = 0; } });
   return {
     id, object: root, hit: createHitBox(THREE, root, { y: .94, radius: .51 }),
     onTap() { tap.trigger(); sound(id === 'guard' ? 'guardCount' : 'greet'); },
-    reset() { time = 0; gait.reset(); tap.reset(); },
-    pose(dt, { walk = 0, gesture = 0, bow = 0, field = 0 } = {}) {
+    reset() { time = 0; gait.reset(); tap.reset(); face?.reset(); },
+    pose(dt, { walk = 0, gesture = 0, bow = 0, field = 0, sit = 0, crouch = 0, cheek = 0, think = 0, open = 0,
+      point = 0, look = 0, lookUp = 0, expression, talking = false } = {}) {
       time += dt;
       tap.update(dt);
       rig.reset();
@@ -86,6 +92,25 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound) {
       turn('leftShoulder', -.64 * reaction * (id === 'guard' ? 1 : .16));
       turn('leftElbow', -.85 * reaction);
       if (id === 'guard') turn('rightWrist', .28 * reaction * Math.sin(time * 5));
+      // Sitting cross-legged on the ground (or a flat rock), and a low crouch.
+      rig.root.position.y -= .78 * sit + .34 * crouch;
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Hip`, -1.5 * sit - .95 * crouch, 0, sign * .62 * sit);
+        turn(`${side}Knee`, 2.15 * sit + 1.55 * crouch);
+        turn(`${side}Ankle`, -.5 * crouch, 0, -sign * .25 * sit);
+        // Hands resting on the knees while sitting.
+        turn(`${side}Shoulder`, -.45 * sit, 0, sign * .1 * sit);
+        turn(`${side}Elbow`, -.7 * sit);
+      }
+      turn('chest', .2 * crouch);
+      // A hand to the cheek (worried), a finger up by the chin (an idea), both arms
+      // open wide ("a thousand!"), and a straight pointing arm.
+      turn('leftShoulder', -1.25 * cheek - 1.15 * open, 0, -.42 * cheek + .75 * open);
+      turn('leftElbow', -2.05 * cheek - .25 * open);
+      turn('rightShoulder', -1.05 * think - 1.15 * open - 1.4 * point, 0, .38 * think - .75 * open);
+      turn('rightElbow', -1.95 * think - .25 * open - .12 * point);
+      turn('head', -.32 * lookUp + .1 * cheek, .7 * look, .14 * cheek);
+      face?.update(dt, { expression, talking });
     },
   };
 }

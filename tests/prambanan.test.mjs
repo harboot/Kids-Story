@@ -5,6 +5,7 @@ import { SOUNDS } from '../stories/prambanan/audio.js';
 import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
+import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
@@ -12,12 +13,42 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan cameras clear the court
   assertCameraClear(CONDITION_INTRO, conditionGround, 36, scale, CONDITION_POSE);
 });
 
+const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Proposal cameras clear the palace courtyard at scale ${scale}`, () => {
+  for (const plan of [PROPOSAL_INTRO, DOUBT_REPLAY]) assertCameraClear(plan, proposalGround, 36, scale, PROPOSAL_POSE);
+});
+
+test('Bandung bows and asks, Rara looks down, and her story tap replays the doubt', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('proposal'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('proposal'), 0);
+  const rara = scene.scene.getObjectByName('Rara Jonggrang');
+  assert.ok(scene.scene.getObjectByName('Timber pendopo'));
+  assert.equal(scene.scene.getObjectByName('Wooden lesung'), undefined);
+  const yaw = rara.rotation.y;
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(PROPOSAL_STEPS.doubt[0] + 1.5);
+  assert.ok(cues.includes(SOUNDS.greet) && cues.includes(SOUNDS.condition));
+  assert.ok(rara.rotation.y < yaw - .3, 'Rara turns a little away');
+  advance(PROPOSAL_STEPS.settle + 3);
+  assert.ok(Math.abs(rara.rotation.y - yaw) < 1e-6, 'she is back on her spot when play starts');
+  const target = scene.tapTargets.find(entry => entry.id === 'rara');
+  assert.ok(target.cinematic());
+  target.onTap();
+  advance(2);
+  assert.ok(rara.rotation.y < yaw - .3);
+  scene.reset();
+  assert.equal(rara.rotation.y, yaw);
+  loader.unload();
+});
+
 checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinematic can replay', () => {
   const cues = [];
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0, { playCue: cue => cues.push(cue) });
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('thousand-temples'), { playCue: cue => cues.push(cue) });
   const bandung = scene.scene.getObjectByName('Bandung Bondowoso');
   const gong = scene.scene.getObjectByName('Hanging bronze gong');
   assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
@@ -49,7 +80,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Midnight cameras clear the rising
 });
 
 test('the temples rise and the builder and stack can repeat after the cinematic', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('midnight-builders'));
   const towers = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
   const reversed = scene.scene.getObjectByName('Oops stone');
   const blocks = scene.scene.getObjectsByProperty('name', 'Stackable block');
@@ -75,7 +106,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the temp
 
 test('the false dawn drives away the builders and the lesung works after the opening', () => {
   const cues = [];
-  const { loader, scene } = buildScene(story.load().sceneFactories, 2, { playCue: cue => cues.push(cue) });
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('false-dawn'), { playCue: cue => cues.push(cue) });
   const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
   const stone = scene.scene.getObjectByName('Unfinished temple stone');
   const sun = scene.scene.background.getHex();
@@ -103,11 +134,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears th
 
 test('Rara turns to stone, the sun rises, and the final block lowers and can replay', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 5);
-  assert.equal(factories[3].id, 'thousandth-temple');
-  assert.equal(factories[4].id, 'full-story');
+  assert.equal(factories.at(-2).id, 'thousandth-temple');
+  assert.equal(factories.at(-1).id, 'full-story');
   const cues = [];
-  const { loader, scene } = buildScene(factories, 3, { playCue: cue => cues.push(cue) });
+  const { loader, scene } = buildScene(factories, at('thousandth-temple'), { playCue: cue => cues.push(cue) });
   const [main, left, right] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
   const flock = scene.scene.getObjectByName('Sunrise flock between the temple towers');
   assert.equal(main.scale.x, 1.3);
@@ -150,20 +180,21 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
 
 test('the temple complex is shared across scenes with cheaper distant silhouettes', () => {
   const factories = story.load().sceneFactories;
-  for (const index of [1, 2, 3]) {
+  const finale = at('thousandth-temple');
+  for (const index of ['midnight-builders', 'false-dawn', 'thousandth-temple'].map(at)) {
     const { loader, scene } = buildScene(factories, index);
     assert.equal(scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple').length, 3);
     const rows = scene.scene.getObjectByName('Rows of distant temple spires');
-    assert.deepEqual(rows.children.map(layer => layer.children.length), index === 3 ? [12, 12, 12] : [6, 4, 3]);
+    assert.deepEqual(rows.children.map(layer => layer.children.length), index === finale ? [12, 12, 12] : [6, 4, 3]);
     const bases = rows.getObjectsByProperty('name', 'Temple bases');
-    assert.equal(bases.reduce((count, batch) => count + batch.count, 0), index === 3 ? 64 : 132);
+    assert.equal(bases.reduce((count, batch) => count + batch.count, 0), index === finale ? 64 : 132);
     assert.ok(rows.children.every(layer => layer.children.every(mesh => mesh.isInstancedMesh && mesh.material.fog)));
     loader.unload();
   }
 });
 
 test('night builders face the main temple and move beside the tropical river', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('midnight-builders'));
   const actors = scene.scene.getObjectsByProperty('name', 'Night builder');
   const center = scene.scene.getObjectByName('Prambanan-inspired temple').position;
   assert.equal(actors.length, 10);
@@ -185,7 +216,7 @@ test('night builders face the main temple and move beside the tropical river', (
 
 test('false dawn has a shorter fog distance than the finale and its ring is lit by torches', () => {
   const factories = story.load().sceneFactories;
-  const dawn = buildScene(factories, 2), finale = buildScene(factories, 3);
+  const dawn = buildScene(factories, at('false-dawn')), finale = buildScene(factories, at('thousandth-temple'));
   assert.ok(dawn.scene.scene.fog.far < finale.scene.scene.fog.far);
   assert.equal(dawn.scene.scene.getObjectsByProperty('name', 'Torch flame').length, 18);
   dawn.loader.unload();

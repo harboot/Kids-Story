@@ -1,6 +1,10 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
 const scenes = Object.freeze([Object.freeze({
+  id: 'proposal',
+  title: 'The Prince’s Proposal',
+  text: 'Long ago in Java, a mighty prince named Bandung Bondowoso asked Princess Rara Jonggrang to marry him. But Rara did not want to.',
+}), Object.freeze({
   id: 'thousand-temples',
   title: 'A Thousand Temples',
   text: 'Bandung Bondowoso asked Rara Jonggrang to marry him. She gave him one condition. He must build a thousand temples before sunrise.',

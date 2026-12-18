@@ -214,7 +214,7 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   }
   reset();
   mergeRigidParts(THREE,scene);
-  return createStoryScene({...metadata.scenes[1], ...MIDNIGHT_POSE, renderScene:scene, intro:MIDNIGHT_INTRO}).complete({
+  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'midnight-builders'), ...MIDNIGHT_POSE, renderScene:scene, intro:MIDNIGHT_INTRO}).complete({
     update,reset,
     tapTargets: [bandung,
       {id:'night-builder',object:builders[0].actor,hit:createHitBox(THREE,builders[0].actor,{y:.78,radius:.56}),

@@ -1,7 +1,8 @@
 # Prambanan — Legenda Rara Jonggrang
 
-Adaptasi cerita rakyat untuk Kids Story. Bentuk candi mengambil inspirasi dari kompleks Prambanan. Kisah pembangunan seribu candi merupakan legenda.
+Adaptasi cerita rakyat untuk Kids Story. Rencana v2 (delapan scene pendek, disetujui 2026-12-18) sedang dikerjakan satu scene per PR; rincian kode ada di SCENES.md. Bentuk candi mengambil inspirasi dari kompleks Prambanan. Kisah pembangunan seribu candi merupakan legenda.
 
+0. **The Prince's Proposal** — Di halaman keraton siang hari, Bandung membungkuk dan melamar Rara; senyum Rara hilang dan ia menunduk ragu. Kamera berdiri di satu titik dan berputar di tempat.
 1. **A Thousand Temples** — Kamera menyusuri desa berdinding kayu dan pendopo, lalu mengikuti Bandung menemui Rara. Ia melamar dan Rara meminta seribu candi sebelum fajar. Lahan di sebelah desa masih kosong. Ketuk tokoh, gong, atau benda di pelataran. Scene ini sudah bisa dimainkan.
 2. **The Midnight Builders** — Para jin menyusun batu dan mendirikan 999 candi dalam satu malam. Scene ini sudah bisa dimainkan. Ketuk jin untuk melihatnya membalik batu atau ketuk tumpukan balok untuk menyusunnya.
 3. **The False Dawn** — Warga menumbuk padi dan ayam berkokok. Para jin berhenti saat cahaya menyerupai fajar. Scene ini sudah bisa dimainkan. Ketuk lesung untuk menumbuk padi atau ayam agar berkokok.
