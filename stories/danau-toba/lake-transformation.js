@@ -5,6 +5,8 @@ import { lakeLevel } from './lake-weather.js';
 // Scene 8: Ibu leaps from the hillside at DIVE_START and enters the water at WATER_ENTRY.
 export const DIVE_START = 6.2;
 export const WATER_ENTRY = 7.05;
+// The golden fish leaps once more near Samosir's hill, as if to say goodbye.
+export const FAREWELL_LEAP = Object.freeze([8.7, 9.5]);
 
 export function createLakeTransformation(THREE, scene, kit, [x, z]) {
   const { mesh, matte, round, facet } = kit;
@@ -21,8 +23,12 @@ export function createLakeTransformation(THREE, scene, kit, [x, z]) {
   });
   return {
     update(time) {
-      const splash = span(time, [WATER_ENTRY, WATER_ENTRY + .84]);
+      const fx = x - 1.42, fz = z + 1.55;
+      const farewell = span(time, FAREWELL_LEAP);
+      const second = span(time, [FAREWELL_LEAP[0], FAREWELL_LEAP[0] + .84]);
+      const splash = second > 0 && second < 1 ? second : span(time, [WATER_ENTRY, WATER_ENTRY + .84]);
       wave.visible = splash > 0 && splash < 1;
+      wave.position.set(second > 0 && second < 1 ? fx : x, lakeLevel + .024, second > 0 && second < 1 ? fz : z);
       const radius = .14 + 1.13 * smooth(splash);
       wave.scale.set(radius, 1, radius);
       drops.forEach((drop, i) => {
@@ -40,6 +46,11 @@ export function createLakeTransformation(THREE, scene, kit, [x, z]) {
         z + 1.55 * swim);
       fish.rotation.y = 2.27;
       fish.rotation.z = -.33 + .68 * smooth(span(swim, [.05, .68]));
+      if (farewell > 0 && farewell < 1) {
+        fish.visible = true;
+        fish.position.set(fx - .5 * farewell, lakeLevel - .17 + 1.1 * Math.sin(Math.PI * farewell), fz + .3 * farewell);
+        fish.rotation.z = -.6 + 1.2 * farewell;
+      }
     },
   };
 }

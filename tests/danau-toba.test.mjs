@@ -1,3 +1,4 @@
+import { FAREWELL_LEAP } from '../stories/danau-toba/lake-transformation.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/danau-toba/index.js';
@@ -319,7 +320,12 @@ test('Ibu waves while the lake is full and becomes a fish after jumping', () => 
   assert.ok(mother.visible && !fish.visible);
   advance(LAKE_STEPS.approach[1] + 1.2 - LAKE_STEPS.wave[0] - .5);
   assert.ok(!mother.visible && fish.visible && fish.position.y > lakeLevel);
-  advance(1.5);
+  advance(1.2);
+  assert.equal(fish.visible, false);
+  // The fish leaps once more to say goodbye, then is gone.
+  advance(FAREWELL_LEAP[0] + .4 - 8.6);
+  assert.ok(fish.visible && fish.position.y > lakeLevel);
+  advance(FAREWELL_LEAP[1] - FAREWELL_LEAP[0]);
   assert.equal(fish.visible, false);
   scene.reset();
   assert.ok(mother.visible && !fish.visible);
