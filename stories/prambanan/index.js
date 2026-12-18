@@ -24,7 +24,7 @@ export default {
       { id: 'worry', build: createWorryScene },
       { id: 'false-dawn', build: createDawnScene },
       { id: 'flee', build: createFleeScene },
-      { id: 'thousandth-temple', build: createFinaleScene },
+      { id: 'statue', build: createFinaleScene },
       createReadingScene(reading),
     ] };
   },

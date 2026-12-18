@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
-import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/finale-scene.js';
+import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
@@ -238,15 +238,15 @@ test('the spirits look up at the glow, drop the last stone and fly away from the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears the complex at scale ${scale}`, () => {
-  assertCameraClear(FINALE_INTRO, finaleGround, 36, scale, FINALE_POSE);
+  for (const plan of [FINALE_INTRO, COUNT_REPLAY]) assertCameraClear(plan, finaleGround, 36, scale, FINALE_POSE);
 });
 
-test('Rara turns to stone, the sun rises, and the final block lowers and can replay', () => {
+test('Bandung counts the temples, turns to Rara, she gently turns to stone and the sun rises', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.at(-2).id, 'thousandth-temple');
+  assert.equal(factories.at(-2).id, 'statue');
   assert.equal(factories.at(-1).id, 'full-story');
   const cues = [];
-  const { loader, scene } = buildScene(factories, at('thousandth-temple'), { playCue: cue => cues.push(cue) });
+  const { loader, scene } = buildScene(factories, at('statue'), { playCue: cue => cues.push(cue) });
   const [main, left, right] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
   const flock = scene.scene.getObjectByName('Sunrise flock between the temple towers');
   assert.equal(main.scale.x, 1.3);
@@ -262,25 +262,34 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
     return out;
   };
   const start = color();
-  const advance = n => { for (let i=0;i<n;i++) scene.update(1/60); };
-  advance(460);
+  const bandung = scene.scene.getObjectByName('Bandung Bondowoso');
+  const yaw = bandung.rotation.y;
+  assert.equal(stone.position.y, .18, 'the last stone lies on the ground');
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(STATUE_STEPS.count[1] - .3);
+  assert.ok(Math.abs(bandung.rotation.y - yaw) > .8, 'he sweeps across the temples as he counts');
+  assert.ok(cues.includes(SOUNDS.guardCount));
+  advance(STATUE_STEPS.stone[0] + 1.2 - STATUE_STEPS.count[1] + .3);
+  assert.ok(Math.abs(bandung.rotation.y + 1.74) < .05, 'he faces Rara');
   const changing = color();
   assert.ok(changing.some((value,i) => value !== start[i]));
   assert.ok(changing.some((value,i) => value === start[i]));
-  advance(230);
+  advance(9.4 - STATUE_STEPS.stone[0] - 1.2);
   assert.ok(flock.visible);
   assert.ok(cues.includes(SOUNDS.sunriseGong));
-  advance(150);
+  advance(STATUE_STEPS.settle + 3 - 9.4);
   assert.equal(flock.visible, false);
   assert.ok(sun.position.y > 6);
   assert.ok(color().every((value,i) => value !== start[i]));
+  const counter = scene.tapTargets.find(target => target.id === 'bandung');
+  assert.ok(counter.cinematic());
+  counter.onTap();
   const target = scene.tapTargets.find(target => target.id === 'unfinished-stone');
   target.onTap();
-  advance(220);
-  assert.equal(stone.position.y, .18);
-  target.onTap();
-  advance(40);
+  advance(.7);
   assert.ok(stone.position.y > 1.2);
+  advance(3);
+  assert.equal(stone.position.y, .18);
   scene.reset();
   assert.deepEqual(color(),start);
   assert.ok(sun.position.y < 0);
@@ -289,8 +298,8 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
 
 test('the temple complex is shared across scenes with cheaper distant silhouettes', () => {
   const factories = story.load().sceneFactories;
-  const finale = at('thousandth-temple');
-  for (const index of ['builders', 'thousandth-temple'].map(at)) {
+  const finale = at('statue');
+  for (const index of ['builders', 'statue'].map(at)) {
     const { loader, scene } = buildScene(factories, index);
     assert.equal(scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple').length, 3);
     const rows = scene.scene.getObjectByName('Rows of distant temple spires');
