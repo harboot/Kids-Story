@@ -25,7 +25,7 @@ const meetWalk = createPathMover([RANTAU_LAYOUT.wifeFrom, [-3, 0, -1.55], RANTAU
 
 export const RANTAU_POSE = {
   position: [2.6, 1.7, -1.4],
-  target: [-1.4, 1.25, -.25],
+  target: [-.7, 1.6, 1.4],
   framing: { verticalFov: 55, maxDistanceScale: 1 },
   rotateInPlace: true,
   lookUpLimit: 75,
@@ -36,14 +36,14 @@ export const RANTAU_INTRO = Object.freeze({
     { t: 0, look: [0, 3, 1], angle: 1.6, distance: 13, height: 7 },
     { t: 1.5, look: [-.6, 2.4, 1], angle: 1.75, distance: 8.5, height: 3.6 },
     { t: 2.9, look: [-1.1, 1.7, 1.2], angle: 2.3, distance: 5, height: 1 },
-    { t: 5.4, look: [-1.55, 1.25, -.6], angle: 1.55, distance: 3.6, height: .4 },
+    { t: 5.4, look: [-1.6, 1.3, -.6], angle: 2.47, distance: 3.6, height: .35 },
     { t: 8, look: [-1.4, 1.6, .4], angle: 2.3, distance: 4.4, height: .5 },
   ],
 });
 export const GREET = Object.freeze({ end: 3.6 });
 export const GREET_CINEMATIC = Object.freeze({
   duration: 4.2, fromPose: true, absolute: true,
-  keys: [{ t: 1, look: [-1.55, 1.25, -.6], angle: 1.55, distance: 3.4, height: .4 }, { t: 3, look: [-1.55, 1.25, -.6], angle: 1.7, distance: 3.5, height: .4 }],
+  keys: [{ t: 1, look: [-1.6, 1.3, -.6], angle: 2.47, distance: 3.4, height: .35 }, { t: 3, look: [-1.6, 1.3, -.6], angle: 2.3, distance: 3.6, height: .4 }],
 });
 export { rantauGround };
 
@@ -93,7 +93,7 @@ function createSpiceCrates(THREE, scene, kit, sound) {
   };
 }
 
-function createLanterns(THREE, scene, kit, sound) {
+function createLanterns(THREE, scene, kit, sound, festive = () => 0) {
   const { mesh, matte, box, round } = kit;
   const line = addGroup(THREE, scene, 'Lantern string', 1.2, 0, -2.4);
   const post = matte(0x6b4b37);
@@ -114,7 +114,7 @@ function createLanterns(THREE, scene, kit, sound) {
     update(dt) {
       time += dt;
       const t = action.update(dt), lit = t < 0 ? 0 : Math.sin(Math.PI * t / 2.4);
-      glow.emissiveIntensity = .15 + 1.1 * lit;
+      glow.emissiveIntensity = .15 + 1.1 * Math.max(lit, festive());
       lamps.forEach((lamp, i) => { lamp.rotation.z = (.04 + .2 * lit) * Math.sin(time * 2.2 + i); });
     },
     reset() { action.reset(); time = 0; this.update(0); },
@@ -135,7 +135,8 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
   crew.object.position.y = DECK;
   const vendor = createVillager(THREE, scene, kit, 'vendor', -2.4, -2.75, 0, sound);
   const crates = createSpiceCrates(THREE, scene, kit, sound);
-  const lanterns = createLanterns(THREE, scene, kit, sound);
+  let glowing = 0;
+  const lanterns = createLanterns(THREE, scene, kit, sound, () => glowing);
   const clothTap = createActionClock(2.2), shipTap = createActionClock(2.5);
   const greet = createActionClock(GREET.end);
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
@@ -167,6 +168,7 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
     for (const sail of sails) sail.rotation.y = (.04 + .12 * wind) * Math.sin(time * 1.6);
     const flutter = clothTap.update(dt), cloth = flutter < 0 ? 0 : Math.sin(Math.PI * flutter / 2.2);
     stalls.forEach(({ canopy }, i) => { canopy.rotation.z = .015 * Math.sin(time * 1.3 + i) + (i === 1 ? .12 * cloth * Math.sin(flutter * 7) : 0); });
+    glowing = .8 * hold(t, [S.greet[0], S.settle], .8);
     crates.update(dt);
     lanterns.update(dt);
     if (clock.active && clock.passed(S.greet[0] + .2)) sound('greet');

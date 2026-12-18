@@ -9,7 +9,7 @@ import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseG
 import { RANTAU_INTRO, RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
-import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
+import { FAREWELL_INTRO, FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
@@ -363,5 +363,23 @@ test('Ibu kneels and prays while the storm gathers and catches the ship', () => 
   assert.equal(ibu.onTap(), 'story');
   scene.reset();
   assert.equal(rain.visible, false);
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`farewell wave-again moment clears the beach at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...FAREWELL_POSE.framing }, aspect);
+  assertCameraClear(WAVE_CINEMATIC, farewellGround, 30, distanceScale, FAREWELL_POSE);
+});
+
+test('tapping Ibu on the beach replays the wave with a close-up, every other tap', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('farewell'));
+  const ibu = scene.tapTargets.find(target => target.id === 'mother');
+  assert.equal(ibu.cinematic(), null, 'not during the opening');
+  for (let frame = 0; frame < 12 * 60; frame++) scene.update(1 / 60);
+  assert.ok(ibu.cinematic());
+  assert.equal(ibu.onTap(), 'story');
+  for (let frame = 0; frame < 5 * 60; frame++) scene.update(1 / 60);
+  assert.equal(ibu.onTap(), 'reaction');
+  assert.equal(ibu.onTap(), 'story');
   loader.unload();
 });
