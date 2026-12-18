@@ -1,11 +1,10 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
@@ -13,7 +12,12 @@ import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
 import { addFinaleAtmosphere, addTropicalForestRing } from './landscape.js';
 
-const settle = 13.85, stoneStart = 6.44, stoneEnd = 9.22;
+// Scene 8: the main courtyard at the true sunrise. Bandung points and counts the
+// temples ("998, 999…", his face), turns to Rara, cross but not scary, and Rara
+// gently turns to stone with her eyes closed. Then the sun rises.
+export const STATUE_STEPS = Object.freeze({ count: [.5, 3.8], cross: [3.9, 5.3], stone: [5.4, 8.4], morning: [7.4, 10.4], settle: 10.8 });
+const S = STATUE_STEPS;
+const settle = S.settle, stoneStart = S.stone[0], stoneEnd = S.stone[1];
 const [mainX, mainZ] = TEMPLE_SITES[0];
 const mainScale = 1.3;
 const finaleSites = [[mainX,mainZ,mainScale], [mainX-6.55,mainZ-2.42,.79], [mainX+6.55,mainZ-2.42,.79]];
@@ -24,19 +28,32 @@ const templeRings = [[36, 14, 9.15], [57, 22, 8.325], [79.5, 30, 7.575]].map(
       height + .18 * (i % 5)];
   }).filter(([x, z]) => z < mainZ || Math.abs(x - mainX) > 7.5),
 );
-const meeting = createPathMover([[3.56,0,-.18],[2.76,0,.68],[1.16,0,1.4]]);
-export const FINALE_POSE = { position: [-3.03, 2.58, 6.32], target: [-.41, 1.17, .69] };
+export const STATUE_LAYOUT = Object.freeze({ bandung: { x: 1.6, z: 1.35, count: [2.1, .6], toRara: -1.74 }, rara: { x: -.66, z: .91, yaw: 1.4 } });
+const L = STATUE_LAYOUT;
+export const FINALE_POSE = { position: [-2.6, 2.4, 6.1], target: [.2, 1.3, .7] };
 export const FINALE_INTRO = {
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look:[3.34,1.59,-.2], angle:-.34, distance:7.38, height:2.16 },
-    { t: 3.48, look:[.73,1.32,1.1], angle:.29, distance:5.61, height:1.27 },
-    { t: 6.95, look:[-.61,1.06,.89], angle:.26, distance:4.32, height:1.19 },
-    { t: 9.16, look:[-.64,1.15,.92], angle:.24, distance:4.34, height:1.11 },
-    { t: 10.25, look:[.71,1.57,-.64], angle:.08, distance:7.48, height:1.51 },
-    { t: 11.93, look:[4.34,5.25,-5.53], angle:.025, distance:17.35, height:6.22 },
+    // Bandung counts the temples, pointing: his face, then the temples behind.
+    { t: 0, look:[1.6,1.75,1.35], angle:1.55, distance:2.6, height:.08 },
+    { t: 2.2, look:[1.1,1.9,.4], angle:.75, distance:4.6, height:.45 },
+    // He turns to Rara, cross but not scary.
+    { t: 4.2, look:[1.6,1.75,1.35], angle:-.95, distance:2.5, height:.08 },
+    // Rara closes her eyes and gently turns to stone.
+    { t: 5.8, look:[-.66,1.55,.91], angle:1.15, distance:2.4, height:.08 },
+    { t: 8.4, look:[-.66,1.5,.91], angle:1.05, distance:2.6, height:.1 },
+    // The sun rises over the temples.
+    { t: 9.8, look:[.6,2,-.4], angle:.55, distance:6.2, height:1 },
   ],
 };
+// Bandung's story tap: he counts the temples again.
+export const COUNT_REPLAY = Object.freeze({
+  duration: 4.6, fromPose: true, absolute: true,
+  keys: [
+    { t: 1.1, look:[1.6,1.75,1.35], angle:1.05, distance:2.6, height:.08 },
+    { t: 3.2, look:[1.1,1.9,.4], angle:.75, distance:4.6, height:.45 },
+  ],
+});
 export function finaleGround(x,z) {
   for (const [cx, cz, scale] of finaleSites) {
     if (Math.abs(x-cx)<2.7*scale && Math.abs(z-cz)<2.7*scale) return 8.15*scale;
@@ -134,8 +151,8 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const sunrise = addGroup(THREE,scene,'True sunrise',11.8,-.5,-32);
   mesh(round,new THREE.MeshBasicMaterial({color:0xffde8b,fog:false}),0,0,0,2.11,2.11,2.11,sunrise);
 
-  const rara = createPalacePerson(THREE,scene,kit,'rara',-.66,.91,.78,sound);
-  const bandung = createPalacePerson(THREE,scene,kit,'bandung',3.56,-.18,-1.15,sound);
+  const rara = createPalacePerson(THREE,scene,kit,'rara',L.rara.x,L.rara.z,L.rara.yaw,sound,{animateFace:true});
+  const bandung = createPalacePerson(THREE,scene,kit,'bandung',L.bandung.x,L.bandung.z,L.bandung.count[0],sound,{animateFace:true});
   const stoneColors = stoneFinish(THREE,rara.object);
   const stone = createUnfinishedStone(THREE,scene,kit);
   const birds = addGroup(THREE,scene,'Doves by the steps',4.32,0,2.8);
@@ -146,23 +163,36 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     -i*.59, (i%2 ? 1 : -1) * Math.floor((i+1)/2)*.46));
   const duskLight = lights.sun.color.clone(), goldenLight = new THREE.Color(0xffbd63);
   const clock = createStoryClock({settle,reducedMotion});
-  const tryStone = createActionClock(3.55), takeoff = createActionClock(3.4);
-  let landed = false, liftFromGround = false, finish = 0;
+  const tryStone = createActionClock(3.55), takeoff = createActionClock(3.4), recount = createActionClock(COUNT_REPLAY.duration);
+  const storyTap = createStoryTap({
+    plan: COUNT_REPLAY,
+    ready: () => clock.settled && !recount.active,
+    playing: () => recount.active,
+    start() { recount.start(); sound('guardCount'); },
+    react() { bandung.onTap(); },
+  });
+  let landed = true, liftFromGround = true, finish = 0, heading = L.bandung.count[0];
 
   function update(dt) {
     atmosphere.update(dt);
     const t = clock.update(dt), blockTime = tryStone.update(dt), birdsTime = takeoff.update(dt);
-    const morning = smooth(span(t,[9.03,13.34]));
-    const approach = smooth(span(t,[1.44,4.2]));
-    const step = meeting.progress(approach);
-    bandung.object.position.set(...step.position);
-    bandung.object.rotation.y = -1.145 - .56*approach + .62*smooth(span(t,[8.68,11.31]));
-    bandung.pose(dt,{walk:hold(t,[1.44,3.76],.44), gesture:.73*hold(t,[4.54,6.4],.59), bow:.35*hold(t,[.31,1.3],.51)});
+    const morning = smooth(span(t,S.morning));
+    const again = recount.update(dt);
+    // Bandung sweeps his pointing arm across the temples as he counts.
+    const counting = Math.max(clock.settled ? 0 : hold(t,S.count,.5), again < 0 ? 0 : hold(again,[.3,3.8],.5));
+    const sweep = again >= 0 ? smooth(span(again,[.3,3.6])) : smooth(span(t,S.count));
+    const [from, to] = L.bandung.count;
+    const desired = counting > .05 ? from + (to - from) * sweep : clock.settled || t > S.cross[0] ? L.bandung.toRara : from;
+    heading = turnToward(heading, desired, dt, 2.2);
+    bandung.object.rotation.y = heading;
+    const cross = clock.settled ? 0 : hold(t,[S.cross[0],S.stone[1]],.5);
+    bandung.pose(dt,{point:.95*counting, gesture:.5*hold(t,[S.cross[0]+.3,S.cross[1]+.4],.5),
+      talking:counting > .5 || (t > S.cross[0] + .3 && t < S.cross[1] && !clock.settled),
+      expression: cross > .3 ? 'angry' : 'smile'});
     const wasStone = finish >= stoneEnd;
     finish = t;
-    rara.object.rotation.y = .78 - .43*smooth(span(t,[6.51,8.94]));
-    if (!wasStone) rara.pose(dt,{bow:.46*smooth(span(t,[5.56,7.88])),
-      gesture:.28*hold(t,[4.04,5.86],.55)*(1-smooth(span(t,[6.1,7.15])))});
+    if (!wasStone) rara.pose(dt,{bow:.46*smooth(span(t,[stoneStart,stoneStart+1.6])),
+      gesture:.28*hold(t,[S.cross[0],S.stone[0]+.4],.55), closed: t > stoneStart + .3, expression: t > S.cross[0] ? 'sad' : undefined});
     stoneColors(t);
     scene.background.copy(early).lerp(day,morning);
     scene.fog.color.copy(earlyFog).lerp(dayFog,morning);
@@ -170,7 +200,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     lights.sun.color.copy(duskLight).lerp(goldenLight,morning);
     lights.sun.position.set(12-3.8*morning, 4+2.2*morning, -2+5.4*morning);
     sunrise.position.y = -.5 + morning*9.12;
-    const pass = span(t,[10.48,13.2]);
+    const pass = span(t,[8.4,10.8]);
     flyover.visible = pass > 0 && pass < 1;
     if (flyover.visible) {
       flyover.position.set(-5.6+16.8*smooth(pass),4.6+1.11*Math.sin(Math.PI*pass),-1.73);
@@ -188,7 +218,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
     stone.rotation.z = -.14*lift*(1-lowering) + .22*hold(blockTime,[.07,1.23],.52)*Math.sin(blockTime*5);
     if (tryStone.passed(2.76)) { landed = true; sound('stoneSettle'); }
 
-    const flightTime = birdsTime >= 0 ? birdsTime : reducedMotion() ? -1 : t-10.16;
+    const flightTime = birdsTime >= 0 ? birdsTime : reducedMotion() ? -1 : t-8.2;
     flock.forEach(({ root,wings,x,z },i) => {
       const progress = smooth(span(flightTime,[i*.14,3.01+i*.13]));
       const lift = Math.sin(Math.PI*progress);
@@ -197,15 +227,17 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
       root.rotation.y = -2.19*lift*Math.sin(angle);
       wings.forEach((wing,j) => { wing.rotation.z = (j ? 1 : -1)*lift*.66*Math.sin(flightTime*10); });
     });
-    if (clock.active && clock.passed(6.48)) sound('statueRise');
-    if (clock.active && clock.passed(10.57)) sound('sunriseGong');
+    if (clock.active && clock.passed(.6)) sound('guardCount');
+    if (clock.active && clock.passed(stoneStart + .05)) sound('statueRise');
+    if (clock.active && clock.passed(S.morning[0] + 1)) sound('sunriseGong');
   }
 
   function reset() {
     atmosphere.reset();
     finish = 0;
-    landed = liftFromGround = false;
-    clock.reset(); tryStone.reset(); takeoff.reset(); rara.reset(); bandung.reset();
+    heading = L.bandung.count[0];
+    landed = liftFromGround = true;
+    clock.reset(); tryStone.reset(); takeoff.reset(); recount.reset(); storyTap.reset(); rara.reset(); bandung.reset();
     update(0);
   }
   reset();
@@ -228,12 +260,13 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   }
   scene.userData.liveShadows = true;
   mergeRigidParts(THREE,scene);
-  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'thousandth-temple'),...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
+  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'statue'),...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
     update,reset,
     tapTargets:[
-      { ...rara, onTap() { if (clock.settled) sound('statueRise'); } }, bandung,
+      { ...rara, onTap() { sound('statueRise'); } },
+      { ...bandung, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       {id:'unfinished-stone',object:stone,hit:createHitBox(THREE,stone,{radius:.54}),
-        onTap(){ if (clock.settled && !tryStone.active) { liftFromGround = landed; tryStone.start(); sound('builderOops'); } }},
+        onTap(){ if (clock.settled && !tryStone.active) { liftFromGround = landed; tryStone.start(); sound('builderOops'); } else sound('stoneSettle'); }},
       {id:'courtyard-doves',object:birds,hit:createHitBox(THREE,birds,{y:.31,radius:.66}), onTap(){
         if (clock.settled && !takeoff.active) { takeoff.start(); sound('doves'); }
       }},

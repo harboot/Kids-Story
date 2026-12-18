@@ -4,28 +4,28 @@ export const reading = {
     {
       heading: 'A princess sets a condition',
       paragraphs: [
-        'Long ago in Java, a princess named Rara Jonggrang lived in a kingdom ruled by her father. A powerful prince named Bandung Bondowoso defeated the king and took control of the kingdom. Then he asked Rara to marry him.',
-        'Rara did not want to marry Bandung. She gave him a condition she thought he could never meet. He had to build a thousand temples in one night and finish them before sunrise. Bandung accepted the challenge.',
+        'Long ago in Java, a princess named Rara Jonggrang lived in a palace with a pendopo hall and a lotus garden. One day a mighty prince named Bandung Bondowoso came to the palace, bowed, and asked Rara to marry him.',
+        'Rara did not want to marry Bandung. Walking by the lotus pool, she thought of a clever plan: a condition she thought he could never meet. He had to build a thousand temples in one night and finish them before sunrise. Bandung said, “I will!”',
       ],
     },
     {
       heading: 'The midnight builders',
       paragraphs: [
-        'When darkness fell, Bandung called on spirits to help him. They carried heavy stones through the air, laid the foundations, and stacked the carved blocks. Tower after tower rose in the moonlight.',
-        'Rara watched the work from her village. The spirits were building far faster than she had imagined. As they finished the 999th temple, she knew there was still time for them to build one more.',
+        'When the full moon rose, Bandung sat very still on a rocky hill and called the spirits. One by one they rose from the ground to help him. They carried heavy stones through the air, laid the foundations, and stacked the carved blocks. Tower after tower rose in the moonlight.',
+        'Rara watched from the porch of a village house. The spirits were building far faster than she had imagined. Soon there would be a thousand temples. Then she had an idea.',
       ],
     },
     {
       heading: 'A false dawn',
       paragraphs: [
-        'Rara asked the villagers to light fires so the sky would glow. She asked them to pound rice, a task they usually did in the morning. The pounding echoed across the fields, and the roosters began to crow.',
-        'The spirits saw the light and heard the sounds. They thought the sun was about to rise. They put down their stones and fled, leaving the last temple unfinished.',
+        'Rara woke the village. The women pounded rice in the lesung, a task they usually did in the morning, and burned piles of straw at the edge of the fields so the eastern sky glowed orange. The pounding echoed across the fields, and the roosters began to crow.',
+        'At the last temple by the river, the spirits saw the light and heard the sounds. They thought the sun was about to rise. They dropped their stones and flew away, leaving the last temple unfinished.',
       ],
     },
     {
       heading: 'The thousandth temple',
       paragraphs: [
-        'At daybreak, Bandung counted the temples. There were only 999. When he discovered how Rara had fooled the spirits, he grew angry. In the legend, he turned her into a stone statue and counted her as the last of his thousand temples.',
+        'At daybreak, Bandung counted the temples. There were only 999. When he found out how Rara had fooled the spirits, he was very cross. In the legend, Rara became a stone statue, and she was counted as the last of the thousand temples.',
         'People tell this story about the statue of a woman at Prambanan. In the real temple, the statue depicts Durga, a Hindu goddess. The princess and the midnight builders belong to the folktale.',
       ],
     },

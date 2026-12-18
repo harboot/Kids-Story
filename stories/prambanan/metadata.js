@@ -29,9 +29,9 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Spirits Flee',
   text: 'The spirits thought morning had come. They dropped their stones and flew away. The last temple was not finished.',
 }), Object.freeze({
-  id: 'thousandth-temple',
+  id: 'statue',
   title: 'The Thousandth Temple',
-  text: 'Bandung counted 999 temples. In the legend, he turned Rara Jonggrang into a statue to finish the count. This is a Javanese folktale about Prambanan.',
+  text: 'Bandung counted only 999 temples. In the legend, Rara became a stone statue, the thousandth one. People still tell this story at Prambanan.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

@@ -1,6 +1,6 @@
 # Prambanan — scene (v2, scene pendek)
 
-Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, latar berbeda-beda, opening ±10–11 detik. Scene yang belum dikerjakan ulang masih memakai versi lama sampai PR-nya masuk.
+Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, latar berbeda-beda, opening ±10–11 detik. Kedelapan scene sudah dikerjakan ulang (PR 243–250).
 
 ## Scene 1 — The Prince's Proposal (`proposal`, proposal-scene.js)
 - Latar: halaman keraton siang hari, pendopo di belakang Rara dengan karpet merah, deretan rumah kayu melingkar agak jauh, gong di sisi kanan. Tanpa lesung dan rumah lesung (itu milik scene desa).
@@ -50,3 +50,13 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`FLEE_STEPS`, 10,6 dtk): jin menengadah ke langit jingga dan terkejut (0,4–2,6) → batu terakhir lepas dari tangan jin dan jatuh ke tanah (2,6–3,6) → jin terbang pergi satu per satu (3,8–7,4) → kamera turun ke candi setengah jadi dan batu yang tertinggal.
 - Ketuk cerita: batu yang tertinggal (terangkat sedikit lalu jatuh lagi, `STONE_CINEMATIC`).
 - Klik lain: katak di batu sungai (melompat), obor (menyala besar).
+
+## Scene 8 — The Thousandth Temple (`statue`, finale-scene.js, dipersingkat)
+- Latar: pelataran utama Prambanan saat matahari terbit sungguhan (set finale lama). Batu terakhir kini tergeletak di tanah sejak awal.
+- Kamera: keyframe ringan, pose akhir lebih dekat; kamera tidak lagi naik ke 17 m.
+- Opening (`STATUE_STEPS`, 10,8 dtk): Bandung menunjuk dan menghitung candi sambil menyapu lengan, "998, 999…" (0,5–3,8, wajahnya) → menoleh ke Rara, kesal tetapi tidak menakutkan (3,9–5,3) → Rara memejamkan mata, menunduk, dan perlahan menjadi arca batu (5,4–8,4) → matahari terbit dan merpati terbang (7,4–10,4).
+- Ketuk cerita: Bandung menghitung lagi (`COUNT_REPLAY`).
+- Klik lain: arca Rara (suara berkilau), batu terakhir (diangkat lalu turun lagi), merpati.
+
+## Halaman bacaan (`full-story`, reading.js)
+- Disesuaikan dengan urutan baru: pendopo, taman teratai, bukit batu, beranda desa, api jerami, candi tepi sungai. Perang dan kekalahan ayah Rara dihapus (keputusan pengguna); perubahan menjadi arca diceritakan dengan lembut. Fakta Durga dan sumber tetap.
