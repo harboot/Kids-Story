@@ -1,29 +1,19 @@
 # Danau Toba
 
-Adaptasi cerita rakyat dalam empat scene 3D dan satu halaman bacaan penutup. Lembah, rumah Bolon, sawah, sungai,
-dan bukit menjadi patokan visual yang dapat digunakan kembali sampai penutup.
+Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu momen utama per scene, opening ±9–12 dtk, setiap scene memakai latar atau waktu yang berbeda, wajah tokoh utama terlihat pada momen penting. Kamera: titik tetap + putar di tempat untuk scene dekat (2, 3, 4, 6), keyframe ringan untuk scene 1, 7, 8. Toba tidak muncul lagi setelah scene 5.
 
-- Scene 1 — The Golden Fish and the Promise. Lokasi: sungai di lembah sebelum
-  danau terbentuk. Toba memancing, ikan mas berubah menjadi perempuan, lalu
-  Toba berjanji merahasiakan asal-usulnya. Klik pelampung untuk memutar ulang
-  perubahan atau membuat ikan melompat. Klik batu untuk melihat katak naik
-  ke daun. Teks mengikuti kartu Scene 1 di `metadata.js`.
-- Scene 2 — A Lunch for Father. Lokasi: beranda rumah Bolon. Ibu membungkus
-  bekal untuk Toba. Samosir lebih tertarik pada aroma nasi daripada berangkat
-  ke sawah. Klik bekal untuk melihatnya mengendus dan klik ayam untuk
-  melihatnya mengejar beras. Teks: “Toba and his wife had a son named Samosir.
-  One day, his mother asked him to bring lunch to his father in the fields.”
-- Scene 3 — The Broken Promise. Lokasi: pematang dan sawah di lembah yang sama.
-  Samosir menyisakan sebutir nasi. Toba yang marah menyebutnya anak ikan.
-  Klik bekal untuk mengulang lelucon suapan dan klik capung agar hinggap di
-  topi. Teks: “Samosir ate his father’s lunch on the way. Toba shouted, ‘You
-  child of a fish!’ Samosir ran back to his mother.”
-- Scene 4 — A Lake and an Island. Lokasi: rumah dan bukit. Ibu menyuruh Samosir
-  naik ke bukit bersamanya sebelum hujan memenuhi lembah. Setelah air naik,
-  Ibu melompat dan menjadi ikan mas lagi. Klik air untuk memunculkan
-  riak dan klik dedaunan basah untuk menjatuhkan tetes hujan. Teks: “Mother
-  and Samosir climbed a hill as rain filled the valley. Once the water rose,
-  Mother leaped into Lake Toba and became a golden fish again. The hill
-  where Samosir stood became Samosir Island.”
-- Scene 5 — The Complete Story. Halaman teks yang bisa digulir, berisi cerita
-  rakyat lengkap dan lima fakta tentang Danau Toba.
+1. **The Golden Fish** (`fishing`, selesai) — Sungai sepi di hutan saat pagi berkabut, tanpa desa. Toba sendirian melempar pelampung, menunggu, lalu ikan mas menyambar, melompat, dan mendarat di keranjangnya; Toba meletakkan joran, menoleh ke keranjang, dan tersenyum kagum. Ketuk pelampung untuk mengulang tangkapan (cinematic) atau memercikkan air, keranjang agar ikan menggelepar berkilau, katak, kupu-kupu, kepiting, raja-udang, atau Toba. Set: `createValley({ forest: true })`, kabut di `fishing-scene.js`. Opening 10,8 dtk.
+2. **The Promise** (`promise`) — Gubuk Toba saat senja, cahaya pelita. Ikan di tempayan berubah menjadi perempuan, lalu Toba menoleh dan keduanya berjanji. (Sementara masih versi lama di tepi sungai.)
+3. **A Lunch for Father** (`lunch`) — Beranda rumah Bolon, pagi cerah. Ibu membungkus nasi, Samosir mengendus sambil menghadap kamera.
+4. **Just One Bite** (`nibble`) — Pohon beringin di padang ilalang, siang terik. Samosir makan bekal sampai tersisa sebutir nasi.
+5. **The Broken Promise** (`broken-promise`) — Sawah bertingkat. Toba membuka bekal, marah, dan berteriak (±3 dtk); Samosir sedih.
+6. **Mother’s Sadness** (`warning`) — Halaman belakang rumah Bolon, sore mendung. Samosir mengadu sambil menangis, Ibu sedih dan menunjuk bukit.
+7. **The Great Rain** (`flood`) — Jembatan bambu dan lereng, hujan deras. Sungai meluap.
+8. **A Lake and an Island** (`lake`) — Puncak bukit. Ibu melambai, melompat, dan menjadi ikan mas; bukit menjadi Pulau Samosir.
+9. **The Complete Story** — halaman bacaan.
+
+Rencana lengkap dan review: file rencana proyek `stories/danau-toba.md`.
+
+## Catatan versi lama (4 scene)
+
+Adaptasi empat scene: The Golden Fish and the Promise (sungai di desa), A Lunch for Father (beranda), The Broken Promise (sawah), A Lake and an Island (rumah dan bukit). Lembah, rumah Bolon, sawah, sungai, dan bukit dipakai di keempat scene.

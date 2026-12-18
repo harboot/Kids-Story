@@ -1,9 +1,13 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
 const scenes = Object.freeze([Object.freeze({
+  id: 'fishing',
+  title: 'The Golden Fish',
+  text: 'Long ago, a poor farmer named Toba lived all alone. One misty morning he went fishing and caught a shining golden fish.',
+}), Object.freeze({
   id: 'promise',
-  title: 'The Golden Fish and the Promise',
-  text: 'Toba caught a golden fish that turned into a woman. She agreed to marry him if he promised never to tell anyone she had been a fish. Toba gave her his word.',
+  title: 'The Promise',
+  text: 'The golden fish turned into a kind woman. She agreed to marry Toba if he promised never to say she had been a fish. Toba gave his word.',
 }), Object.freeze({
   id: 'lunch',
   title: 'A Lunch for Father',

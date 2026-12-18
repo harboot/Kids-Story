@@ -199,7 +199,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[1], ...LUNCH_POSE, intro: LUNCH_INTRO, renderScene: scene }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lunch'), ...LUNCH_POSE, intro: LUNCH_INTRO, renderScene: scene }).complete({
     music, update, reset,
     tapTargets: [
       { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },

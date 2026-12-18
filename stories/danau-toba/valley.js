@@ -66,6 +66,8 @@ const riverVillage = [
   [8.6, -.7, .88, -1.32], [11.2, 6.2, .95, -1.63], [7.7, 13.0, .77, -2.04],
   [17.2, 2.5, .79, -.71], [7.0, -25.6, .85, -.53], [13.5, -24.2, .87, -.33],
 ];
+// Extra stands of trees where the village stands in later scenes.
+const FOREST_BANDS = [[-17, -20, 5, 4], [-14, -6, 4, 4], [6, -4, 4, 4], [7, 4, 4, 4], [-12, 6, 3, 3]];
 const nearHouse = (x, z, houses) => houses.some(([cx, cz, scale]) => Math.hypot(x - cx, z - cz) < 3.1 * scale);
 export const villageGround = (x, z) => groundWithHouses(x, z, riverVillage);
 
@@ -200,7 +202,8 @@ function createHill(THREE, kit) {
   kit.mesh(geometry, material, 0, 0, 0, 1, 1, 1).name = 'Samosir’s hill';
 }
 
-export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false, lakeLandscape = false } = {}) {
+// `forest`: the lonely forest river of Scene 1 (no houses, paddies or paths; trees fill the banks).
+export function createValley(THREE, scene, kit, { detailedFields = false, lowerRiver = false, fieldLandscape = false, lakeLandscape = false, forest = false } = {}) {
   const { mesh, round, box, facet, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xb8dddf, fog: [26, 80], fogColor: 0xc2dcd6,
@@ -228,7 +231,8 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     groundStrip('Lower river surface', z => riverCenter(z) - 1.63, z => riverCenter(z) + 1.63, fishingRiverLevel, matte(0x519b9f));
     groundStrip('West river bank slope', z => riverCenter(z) - 1.92, z => riverCenter(z) - 1.60, 0, sand, fishingRiverLevel);
     groundStrip('East river bank slope', z => riverCenter(z) + 1.60, z => riverCenter(z) + 1.92, fishingRiverLevel, sand, 0);
-    addRiverForest(kit, hillHeight, (x, z) => insideTerraces?.(x, z) || (!fieldLandscape && nearHouse(x, z, riverVillage)));
+    addRiverForest(kit, hillHeight, (x, z) => insideTerraces?.(x, z) || (!fieldLandscape && !forest && nearHouse(x, z, riverVillage)));
+    if (forest) addRiverForest(kit, hillHeight, (x, z) => Math.abs(x - riverCenter(z)) < 4.2 || Math.hypot(x, z) < 6.5, FOREST_BANDS);
   } else {
     groundStrip('Shallow river', z => riverCenter(z) - 2, z => riverCenter(z) + 2, riverLevel, matte(0x509d9d));
     for (const side of [-1, 1]) {
@@ -236,7 +240,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     }
   }
   const houses = lowerRiver ? riverVillage : valley.houses;
-  if (!fieldLandscape) for (const [x, z, scale, yaw] of houses) createBolon(THREE, scene, kit, x, z, scale, yaw);
+  if (!fieldLandscape && !forest) for (const [x, z, scale, yaw] of houses) createBolon(THREE, scene, kit, x, z, scale, yaw);
   createHill(THREE, kit);
   if (lakeLandscape) createLakeRidges(THREE, kit);
   for (let i = 0; i < 9 && !lakeLandscape; i++) {
@@ -252,7 +256,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     [-17, -14, 1.1], [10, -22, 1], [16, -23, 1.25], [-3, -19, 1.1], [-13, -21, 1.4], [18, -1, 1.4],
     [...valley.restTree, 1.28], [valley.hill[0], valley.hill[1], 1.3]];
   for (const [x, z, scale] of trees) {
-    if ((lowerRiver && !fieldLandscape && nearHouse(x, z, houses)) || insideTerraces?.(x, z) || (detailedFields && x === valley.restTree[0] && z === valley.restTree[1])) continue;
+    if ((lowerRiver && !fieldLandscape && !forest && nearHouse(x, z, houses)) || insideTerraces?.(x, z) || (detailedFields && x === valley.restTree[0] && z === valley.restTree[1])) continue;
     const y = hillHeight(x, z);
     mesh(box, trunk, x, y + 1.1 * scale, z, .25 * scale, 2.2 * scale, .24 * scale);
     for (let i = 0; i < 3; i++) {
@@ -261,7 +265,7 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     }
   }
   const soil = matte(0xa98954), paddy = matte(0x6b9855), rice = matte(0xbacf6f);
-  for (const [x, z] of valley.paddies) {
+  for (const [x, z] of forest ? [] : valley.paddies) {
     mesh(box, soil, x, .022, z, 4.28, .08, 3.15);
     if (detailedFields) continue;
     mesh(box, paddy, x, .064, z, 4.01, .028, 2.86);
@@ -287,6 +291,6 @@ export function createValley(THREE, scene, kit, { detailedFields = false, lowerR
     const height = lowerRiver && i % 3 < 2 ? fishingRiverLevel + .15 + (i % 3) * .32 : .02;
     mesh(facet, matte(0xa9a38d), riverCenter(z) - offset, height, z, .31, .18, .25);
   }
-  for (let i = 0; i < 8 && !fieldLandscape; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
+  for (let i = 0; i < 8 && !fieldLandscape && !forest; i++) mesh(box, soil, -1.44 - i * .57, .018, -.3 - i * .65, 1.25, .044, .87).rotation.y = .35;
   return lights;
 }

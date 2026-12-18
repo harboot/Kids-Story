@@ -262,7 +262,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[3], ...LAKE_POSE, intro: LAKE_INTRO, renderScene: scene }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lake'), ...LAKE_POSE, intro: LAKE_INTRO, renderScene: scene }).complete({
     music, update, reset,
     tapTargets: [
       { id: 'rain-cloud', object: weather.cloud, hit: createHitBox(THREE, weather.cloud, { radius: 2.45, y: .41 }),
