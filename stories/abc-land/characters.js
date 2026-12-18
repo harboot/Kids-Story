@@ -174,7 +174,7 @@ export function createAlien(THREE, scene, kit, sound, { spot = CAST_LAYOUT.alien
     mesh(round, jelly, side * .08, 0, 0, .12, .08, .08, hand);
     return hand;
   });
-  costume.dress(THREE, kit, { body, eyes, hands });
+  const worn = costume.dress(THREE, kit, { body, eyes, hands }) ?? {};
   let time = 0, pop = 0;
   const tap = createTapReaction({ duration: 2.6, apply(t) { pop = t; }, rest() { pop = 0; } });
   return {
@@ -191,6 +191,7 @@ export function createAlien(THREE, scene, kit, sound, { spot = CAST_LAYOUT.alien
       body.scale.set(1 + .06 * Math.sin(time * 3), 1 - .05 * Math.sin(time * 3), 1 + .06 * Math.sin(time * 3));
       eyes.forEach((eye, i) => { eye.rotation.z = .25 * Math.sin(time * 1.5 + i * 2.1); eye.scale.y = 1 - .8 * up * pulse(span(pop, [.35 + i * .08, .5 + i * .08])); });
       hands.forEach((hand, i) => { hand.rotation.z = (i ? -1 : 1) * (.2 + up * (1.2 + .3 * Math.sin(time * 6))); });
+      worn.react?.(pop, time);
     },
   };
 }

@@ -2,7 +2,7 @@
 // things; some of them are shaped like capital letters. Six scenes are planned, each
 // with its own theme (project plan file abc-land.md): scene 1 is space (A to E),
 // scene 2 the magic forest (F to J), scene 3 the farm (K to N),
-// scene 4 the snowy village (O to R).
+// scene 4 the snowy village (O to R), scene 5 the alien's home planet (S to V).
 const scenes = Object.freeze([Object.freeze({
   id: 'space',
   title: 'Letters in Space',
@@ -19,6 +19,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'snow',
   title: 'Letters in the Snow',
   text: 'The little skier is out to play in the snow. Four letters are hiding here: O, P, Q and R. Look all around and tap each one.',
+}), Object.freeze({
+  id: 'planet',
+  title: 'Letters on the Alien Planet',
+  text: 'The little alien invited its friends to its home planet! Four letters are hiding here: S, T, U and V. Look all around and tap each one.',
 })]);
 
 export const metadata = Object.freeze({

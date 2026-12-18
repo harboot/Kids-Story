@@ -83,6 +83,21 @@ export const SOUNDS = Object.freeze({
   pineSnow: [noise(78, 70, 1.2, .02, .1, .8, .2)],
   sledSwoosh: [noise(74, 58, 1, .028, 0, 1, .15)],
   iceSparkle: bell([88, 93, 96, 100], .018, { step: .18, duration: .5 }),
+  // Scene 5, the alien's home planet: the letter things.
+  wormGiggle: [0, .15, .3, .45, .6, .75].map((t, i) => tone(84 + (i % 2) * 4, 88 + (i % 2) * 4, .1, .024, .2 + t, .005)),
+  scooterHover: [tone(55, 72, 1, .022, .1, .2), tone(72, 55, .9, .02, 1.3, .1), ...bell([84, 91], .018, { step: .2 })],
+  magnetZap: [tone(48, 84, .5, .025, .1, .02), ...[.7, .85, 1, 1.15].map(t => tone(91, 91, .05, .02, t, .005))],
+  crystalChime: bell([84, 91, 88, 96, 93, 100], .02, { step: .15, duration: .7 }),
+  // The planet's creatures and other things.
+  jellyBoing: [tone(48, 67, .3, .04, .1, .01), tone(55, 72, .25, .03, 1.6, .01)],
+  jellyFloat: bell([79, 83, 86, 91], .02, { step: .25, duration: .7, wave: 'triangle' }),
+  birdTrill: [0, .1, .2, .3, .8, .9, 1].map((t, i) => tone(93 + (i % 2) * 2, 96, .06, .02, t, .005)),
+  houseDoor: [tone(60, 72, .3, .025, 0, .02), ...bell([76, 79, 84], .02, { step: .18 })],
+  geyserBubbles: [0, .15, .3, .45, .6, .8, 1, 1.2].map((t, i) => tone(70 + (i % 4) * 4, 80 + (i % 4) * 4, .08, .02, t, .005)),
+  bulbsGlow: bell([72, 79, 84, 88], .02, { step: .16, duration: .6 }),
+  saucerHum: [tone(52, 56, 1.4, .025, 0, .3), ...bell([88, 91, 96], .016, { step: .15 })],
+  moonShimmer: bell([88, 91, 96, 100, 96, 91], .016, { step: .14, duration: .5 }),
+  saucerLand: [tone(64, 48, 4, .02, 0, 1), noise(60, 44, .8, .03, 4.6, 1, .05), ...bell([72, 79], .02, { step: .3, duration: .5 })],
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -153,6 +168,23 @@ export const snowMusic = Object.freeze({
     { voices: [1, 2], offset: 2, spread: 0, duration: .8, level: .012, wave: 'sine', attack: .05 },
   ],
   melody: [{ duration: .8, level: .026, wave: 'sine', attack: .02 }],
+});
+
+// Scene 5: a playful, bubbly tune with a whole-tone sparkle.
+export const planetMusic = Object.freeze({
+  beat: .48,
+  beatsPerBar: 4,
+  bars: [
+    { chord: [48, 55, 64], melody: [[0, 76], [1, 78], [2, 80], [3, 78]] },
+    { chord: [46, 53, 62], melody: [[0, 74], [2, 78]] },
+    { chord: [44, 51, 60], melody: [[0, 72], [1, 74], [2, 76], [3, 80]] },
+    { chord: [43, 50, 59], melody: [[0, 79], [2, 74]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: 1.6, level: .026, wave: 'sine', attack: .05 },
+    { voices: [1, 2], offset: 2, spread: .25, duration: 1.2, level: .012, wave: 'triangle', attack: .05 },
+  ],
+  melody: [{ duration: .6, level: .026, wave: 'sine', attack: .01 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

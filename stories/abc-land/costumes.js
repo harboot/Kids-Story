@@ -221,6 +221,65 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  planet: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little visitor',
+      hop: .5,
+      clothing: {
+        top: { style: 'jacket', color: '#2ec4b0' },
+        bottom: { style: 'trousers', color: '#7a5ad8' },
+        footwear: { style: 'boots', color: '#f2f4fa' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // Space goggles pushed up on the head, a star badge and a bubble backpack.
+      dress(THREE, { mesh, matte, round, box }, { head, chest }) {
+        const strap = matte(0x3a3a50), lens = new THREE.MeshLambertMaterial({ color: 0x9af0ff, emissive: 0x2a7a8a, flatShading: true });
+        mesh(new THREE.TorusGeometry(.205, .02, 3, 16), strap, 0, .14, 0, 1, 1, 1, head).rotation.x = Math.PI / 2 - .25;
+        for (const x of [-.07, .07]) mesh(new THREE.CylinderGeometry(.055, .055, .04, 10), lens, x, .2, .17, 1, 1, 1, head).rotation.x = Math.PI / 2 - .5;
+        mesh(new THREE.OctahedronGeometry(.05, 0), matte(0xfff06a), -.08, .06, .16, 1, 1, .4, chest);
+        mesh(new THREE.SphereGeometry(.15, 10, 6), new THREE.MeshLambertMaterial({ color: 0xc8f4ff, emissive: 0x2a5a7a, flatShading: true }), 0, .02, -.22, 1, 1.1, .8, chest);
+        mesh(round, matte(0xff8ad8), 0, .05, -.24, .05, .05, .05, chest);
+        mesh(box, strap, 0, -.13, -.18, .22, .04, .06, chest);
+        // Bouncy antenna boppers, to look a little like the alien friend.
+        for (const side of [-1, 1]) {
+          mesh(new THREE.CylinderGeometry(.012, .012, .26, 4), strap, side * .08, .36, 0, 1, 1, 1, head).rotation.z = -side * .25;
+          mesh(new THREE.OctahedronGeometry(.06, 0), matte(side < 0 ? 0xff8ad8 : 0xfff06a), side * .115, .5, 0, 1, 1, 1, head);
+        }
+      },
+    }),
+    // The robot has a little ring orbiting round it, like a ringed planet; it whirls on a tap.
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, round }, { body }) {
+        const orbit = new THREE.Group();
+        orbit.name = 'Robot orbit ring';
+        orbit.position.y = .1;
+        orbit.rotation.x = .35;
+        body.add(orbit);
+        mesh(new THREE.TorusGeometry(.48, .022, 3, 24), matte(0xfff06a), 0, 0, 0, 1, 1, 1, orbit).rotation.x = Math.PI / 2;
+        mesh(round, matte(0xff8ad8), .48, 0, 0, .05, .05, .05, orbit);
+        return {
+          react(t) { const k = Math.max(0, Math.min(1, t)); orbit.rotation.y = Math.PI * 2 * k * k * (3 - 2 * k); },
+        };
+      },
+    }),
+    // At home the alien wears a little propeller cap.
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte, box }, { body }) {
+        mesh(new THREE.SphereGeometry(.17, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), matte(0xff8ad8), 0, 1.2, 0, 1, .8, 1, body);
+        mesh(new THREE.CylinderGeometry(.02, .02, .12, 4), matte(0x3a3a50), 0, 1.36, 0, 1, 1, 1, body);
+        const propeller = new THREE.Group();
+        propeller.name = 'Alien propeller';
+        propeller.position.y = 1.43;
+        body.add(propeller);
+        for (const color of [0xfff06a, 0x7af0e0]) mesh(box, matte(color), 0, 0, 0, .34, .015, .06, propeller).rotation.y = color === 0xfff06a ? 0 : Math.PI / 2;
+        return {
+          react(t, time) { const k = Math.max(0, Math.min(1, t)); propeller.rotation.y = (time * 3 + Math.PI * 2 * k * k * (3 - 2 * k)) % (Math.PI * 2); },
+        };
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {
