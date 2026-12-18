@@ -21,6 +21,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Broken Promise',
   text: 'Toba opened the leaf and saw just one grain of rice. He lost his temper and shouted, “You child of a fish!”',
 }), Object.freeze({
+  id: 'warning',
+  title: 'Mother’s Sadness',
+  text: 'Samosir ran home crying and told his mother. She grew very sad, and pointed to the tallest hill. “Climb it, quickly!”',
+}), Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
   text: 'Mother and Samosir climbed a hill as rain filled the valley. Once the water rose, Mother leaped into Lake Toba and became a golden fish again. The hill where Samosir stood became Samosir Island.',
