@@ -98,10 +98,12 @@ hanya terlihat jauh. Kamera: titik tetap + putar di tempat. Opening 11,1 detik
 
 Sawah bertingkat tempat Toba bekerja, siang. Kamera: titik tetap di depan keduanya + putar
 di tempat. Opening 10,8 detik (`BROKEN_STEPS`), satu momen: Samosir datang dan
-menyerahkan bekal (0–3), Toba membuka daun dan melihat sebutir nasi (3–5), lalu menunjuk
+menyerahkan bekal (0–3), Toba membuka daun dan melihat sebutir nasi (3–5; close-up menunduk ke
+bungkusan di tangan Toba), lalu menunjuk
 dan berteriak "You child of a fish!" dengan wajah marah selama ±3 detik (5–8,2). Samosir
-terkejut lalu menunduk sedih dan mundur selangkah (7,8–10,3). Kamera dekat ke wajah Toba
-saat marah dan ke wajah Samosir saat sedih. Samosir tidak berlari pulang di scene ini.
+terkejut (±1,6 dtk) lalu menunduk sedih dan mundur selangkah (7,8–10,3). Kamera dekat ke
+wajah Toba saat marah, lalu shot dua orang dari depan (Toba menunjuk, Samosir terkejut),
+lalu wajah Samosir saat sedih. Tidak ada lagi ayunan kamera besar di tengah teriakan. Samosir tidak berlari pulang di scene ini.
 
 - Bungkusan di tangan Toba bergantian memperlihatkan sebutir nasi dari dekat
   (`GRAIN_CINEMATIC`) dan membuka sedikit.
@@ -122,10 +124,11 @@ berkibar, lumbung sopo kecil, pohon pisang bergoyang, daun beterbangan. Dua ruma
 di belakang halaman dihilangkan di scene ini (`omitHouses`) agar kamera leluasa.
 Kamera: titik tetap + putar di tempat. Opening 10,8 detik (`WARNING_STEPS`): Samosir
 berlari masuk sambil menangis (0–2,3); Ibu menoleh dari tungku, berlutut, dan memeluknya
-dengan wajah sedih (2,3–5,1; kamera melihat wajah Ibu dari balik bahu Samosir); Ibu
+dengan wajah sedih (2,3–5,1; kamera mulai dari wajah Samosir yang mengadu, lalu bergeser
+pelan ke wajah Ibu); Ibu
 berdiri, menoleh ke bukit tertinggi, dan menunjuk sambil berbicara (5,3–8,6) sementara
-awan gelap berkumpul dan langit menggelap; shot terakhir dari belakang keduanya ke arah
-bukit (8,4–10,2).
+awan gelap berkumpul dan langit menggelap; shot terakhir satu shot lebar dari samping:
+Samosir, Ibu, dan bukit dalam satu bingkai (8,4–10,2), tanpa ayunan kamera ke belakang.
 
 - Ketuk Ibu bergantian untuk menunjuk bukit lagi dengan kamera (`POINT_CINEMATIC`) atau
   memeluk lagi.

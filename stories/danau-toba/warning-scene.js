@@ -36,10 +36,12 @@ export const WARNING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [homeX - 2.2, .9, backZ - .6], angle: 2.6, distance: 4.5, height: .8 },
-    { t: 2.4, look: [homeX, .85, backZ - .1], angle: 3.0, distance: 3.0, height: .6 },
-    { t: 4.4, look: [homeX + .1, .85, backZ - .05], angle: -2.0, distance: 2.4, height: .55 },
+    // Samosir tells Ibu what happened (his face), then Ibu's sad face as she hugs him.
+    { t: 2.6, look: [homeX - .1, .8, backZ - .1], angle: 2.85, distance: 2.6, height: .5 },
+    { t: 4.8, look: [homeX + .1, .85, backZ - .05], angle: -2.75, distance: 2.4, height: .5 },
     { t: 6.7, look: [homeX + .4, 1.3, backZ + .05], angle: 2.3, distance: 3.0, height: .3 },
-    { t: 8.8, look: [homeX + 4, 2.2, backZ - .3], angle: -1.57, distance: 5.6, height: .1 },
+    // Both look at the hill: one wide side shot with Ibu, Samosir and the hill together.
+    { t: 9.0, look: [homeX + 1.3, 1.4, backZ - .2], angle: 3.14, distance: 5.4, height: .3 },
   ],
 });
 // Ibu's story tap: she points to the hill again, and the camera turns to see it.
@@ -47,7 +49,7 @@ export const POINT_CINEMATIC = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
   keys: [
     { t: 1.3, look: [homeX + .4, 1.3, backZ + .05], angle: 2.3, distance: 3.0, height: .3 },
-    { t: 3.2, look: [homeX + 4, 2.2, backZ - .3], angle: -1.57, distance: 5.6, height: .1 },
+    { t: 3.4, look: [homeX + 1.3, 1.4, backZ - .2], angle: 3.14, distance: 5.4, height: .3 },
   ],
 });
 // The two houses right behind the backyard are left out so the camera has room.
