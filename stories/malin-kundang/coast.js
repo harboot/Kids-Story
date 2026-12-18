@@ -24,7 +24,7 @@ export function coastGround(x, z) {
   return .22;
 }
 
-export function createCoast(THREE, scene, kit, { jettyPlanks = 13 } = {}) {
+export function createCoast(THREE, scene, kit, { jettyPlanks = 13, jetty = true } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   setupSceneLighting(THREE, scene, {
     sky: 0xb8dfed, fog: [23, 76], fogColor: 0xc6e3e7,
@@ -49,8 +49,9 @@ export function createCoast(THREE, scene, kit, { jettyPlanks = 13 } = {}) {
   for (const building of buildings) createGadang(THREE, scene, kit, ...building);
   const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
   const dock = addGroup(THREE, scene, 'Timber jetty');
-  for (let i = 0; i < jettyPlanks; i++) mesh(box, wood[i % 3], .68, .144, 1.47 + i * .198, 1.4, .15, .189, dock);
-  for (const x of [.08, 1.27]) for (const z of [1.5, 2.66, 3.83]) {
+  dock.visible = jetty;
+  if (jetty) for (let i = 0; i < jettyPlanks; i++) mesh(box, wood[i % 3], .68, .144, 1.47 + i * .198, 1.4, .15, .189, dock);
+  if (jetty) for (const x of [.08, 1.27]) for (const z of [1.5, 2.66, 3.83]) {
     mesh(box, wood[2], x, .10, z, .13, .54, .13, dock);
   }
 

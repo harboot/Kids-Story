@@ -12,8 +12,17 @@ import { metadata } from './metadata.js';
 import { coastGround, createCoast } from './coast.js';
 import { createBoat } from './village.js';
 
-const settle = 13.4;
-const path = createPathMover([[.05, .08, .48], [.42, .18, 1.46], [.72, .22, 3.52], [1.12, .21, 4.4]]);
+// Scene 2: on the beach (no jetty), Malin wades to the little boat, climbs in and
+// sails away while Ibu follows him to the water's edge and waves. The goodbye at
+// the house is scene 1.
+export const FAREWELL_STEPS = Object.freeze({
+  walk: [.6, 3.6], hop: [3.6, 4.3], sail: [4.4, 5.8], depart: [5.8, 11], motherWalk: [3.8, 6.2],
+  wave: [5.8, 10.6], settle: 11.2,
+});
+const S = FAREWELL_STEPS;
+const BOAT = [2.4, -.1, 2.75];
+const path = createPathMover([[-.05, 0, .48], [.6, 0, 1.15], [1.55, 0, 1.75], [1.75, -.05, 2.05]]);
+const motherPath = createPathMover([[-.78, 0, .52], [-.2, 0, 1.05], [.35, 0, 1.4]]);
 const shoreSurface = [-3.5, -.13, 2.89];
 export const FAREWELL_POSE = {
   position: [shoreSurface[0], shoreSurface[1] + 1.7, shoreSurface[2]],
@@ -23,13 +32,13 @@ export const FAREWELL_POSE = {
   lookUpLimit: 75,
 };
 export const FAREWELL_INTRO = {
-  duration: settle, absolute: true,
+  duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-3.3, 3.8, -8.35], angle: .34, distance: 14.5, height: 5.1 },
-    { t: 2.34, look: [-.37, 1.13, .19], angle: .39, distance: 4, height: .99 },
-    { t: 4.47, look: [.41, 1.18, 1.79], angle: .54, distance: 5.15, height: 1.29 },
-    { t: 7.15, look: [1.45, 1.19, 3.4], angle: .42, distance: 6.5, height: 1.72 },
-    { t: 10.69, look: [3.7, 1.3, 5.14], angle: .38, distance: 10.25, height: 2.78 },
+    { t: 0, look: [-1.5, 2.5, -3], angle: .34, distance: 13, height: 5 },
+    { t: 2.4, look: [.8, 1.1, 1.4], angle: .7, distance: 5, height: 1.1 },
+    { t: 4.6, look: [2.2, 1, 2.6], angle: .25, distance: 5.4, height: 1 },
+    { t: 7.4, look: [3.6, 1.3, 4], angle: -.5, distance: 7.5, height: 1.8 },
+    { t: 9.6, look: [-.3, 1.2, 1.1], angle: -.75, distance: 4.4, height: .6 },
   ],
 };
 export const farewellGround = coastGround;
@@ -38,7 +47,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   const template = createStoryScene({ ...metadata.scenes[1], renderScene: scene, ...FAREWELL_POSE, intro: FAREWELL_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
-  const shoreWaves = createCoast(THREE, scene, kit);
+  const shoreWaves = createCoast(THREE, scene, kit, { jetty: false });
   const sound = createCueSound(audio, SOUNDS);
   const gags = createBeachGags(THREE, scene, kit, sound);
   const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
@@ -70,6 +79,15 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   const tail = mesh(round, fur, 0, .26, -.193, .042, .041, .16, cat);
   tail.name = 'Cat tail';
   tail.rotation.x = .5;
+  // Fishing canoes pulled up on the sand, where the jetty stands in later scenes.
+  for (const [x, z, turn] of [[-5.9, 1.3, .25], [5.6, 1.2, -.18]]) {
+    const canoe = addGroup(THREE, scene, 'Beached canoe', x, 0, z, turn);
+    const hull = matte(0x7d4a32), rim = matte(0xd3a861);
+    mesh(round, hull, 0, .1, 0, 1.45, .2, .32, canoe);
+    mesh(box, rim, 0, .26, 0, 2.3, .04, .5, canoe);
+    for (const side of [-1, 1]) mesh(box, matte(0x5d4a3a), .2, .16, side * .78, 1.6, .05, .05, canoe);
+    mesh(new THREE.CylinderGeometry(.04, .04, .9, 6), matte(0x8d6a49), -.6, .3, 0, 1, 1, 1, canoe).rotation.z = 1.35;
+  }
   const fishTap = createActionClock(1.85), sailTap = createActionClock(2.05);
 
   const { boat, sail } = createBoat(THREE, scene, kit);
@@ -79,16 +97,15 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   const vendor = createVillager(THREE, scene, kit, 'vendor', -2.57, -.22, .73, sound);
   const crew = createVillager(THREE, boat, kit, 'sailor', 1.05, .035, -1.5, sound);
   crew.object.position.y = .31;
-  const clock = createStoryClock({ settle, reducedMotion });
+  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  const seat = new THREE.Vector3(), side = new THREE.Vector3();
   let time = 0;
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt), aboard = t >= 6.31;
-    const departure = smooth(span(t, [7.12, 12.2]));
-    const waving = hold(t, [6.65, 10.68], .76);
-    const greeting = hold(t, [.68, 1.85], .7);
-    const step = path.progress(smooth(span(t, [2.67, 6.31])));
+    const t = clock.update(dt), aboard = t >= S.hop[1];
+    const departure = smooth(span(t, S.depart));
+    const waving = hold(t, S.wave, .76);
     const sailTime = sailTap.update(dt), fishTime = fishTap.update(dt);
     const sailPulse = sailTime < 0 ? 0 : Math.sin(Math.PI * sailTime / 2.05) ** 2;
     const leap = fishTime < 0 ? 0 : Math.sin(Math.PI * fishTime / 1.85) ** 2;
@@ -99,28 +116,36 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     fish.rotation.z = .62 * leap * Math.sin(fishTime * 6);
     shoreWaves(reducedMotion() ? 1.12 : time);
     gags.update(dt);
-    boat.position.set(2.65 + 3.65 * departure, -.10 + .028 * Math.sin(time * 1.9) + .034 * sailPulse, 4.4 + 2.5 * departure);
+    boat.position.set(BOAT[0] + 3.9 * departure, BOAT[1] + .028 * Math.sin(time * 1.9) + .034 * sailPulse, BOAT[2] + 2.6 * departure);
     boat.rotation.x = (.026 + .047 * sailPulse) * Math.sin(time * 2.7);
     boat.rotation.y = -.54 * departure;
-    sail.scale.y = .23 + .77 * Math.max(smooth(span(t, [5.97, 7.43])), sailPulse);
+    sail.scale.y = .23 + .77 * Math.max(smooth(span(t, S.sail)), sailPulse);
     sail.rotation.y = .11 * Math.sin(time * 1.9);
-    const yaw = -1.55 + 1.78 * smooth(span(t, [2.08, 3.31]));
     if (aboard) {
       if (malin.object.parent !== boat) boat.add(malin.object);
       malin.object.position.set(-1.53, .31, 0);
       malin.object.rotation.y = -2.64;
     } else {
       if (malin.object.parent !== scene) scene.add(malin.object);
-      malin.object.position.set(step.position[0] - .2 * greeting, step.position[1], step.position[2]);
-      malin.object.rotation.y = yaw + .28 * smooth(span(t, [5.31, 6.31]));
+      const step = path.progress(smooth(span(t, S.walk)));
+      const hop = smooth(span(t, S.hop));
+      boat.updateMatrixWorld();
+      seat.set(-1.53, .31, 0);
+      boat.localToWorld(seat);
+      side.fromArray(step.position).lerp(seat, hop);
+      side.y += .45 * Math.sin(Math.PI * hop);
+      malin.object.position.copy(side);
+      malin.object.rotation.y = t < S.walk[1] ? step.yaw : step.yaw + (-2.64 - step.yaw) * hop;
     }
-    malin.pose(dt, { walk: hold(t, [2.67, 5.99], .34), farewell: greeting, wave: waving * .85 });
-    mother.object.rotation.y = 1.48 - .83 * smooth(span(t, [3.32, 6.73]));
-    mother.pose(dt, { farewell: .28 * greeting, wave: waving });
+    malin.pose(dt, { walk: hold(t, [S.walk[0], S.walk[1] - .3], .34), wave: .85 * hold(t, [S.wave[0] + .4, S.wave[1] - .2], .76) });
+    const going = motherPath.progress(smooth(span(t, S.motherWalk)));
+    mother.object.position.set(...going.position);
+    mother.object.rotation.y = t < S.motherWalk[0] ? 1.2 : t < S.motherWalk[1] ? going.yaw : going.yaw + .3 * smooth(span(t, [S.motherWalk[1], S.motherWalk[1] + 1]));
+    mother.pose(dt, { walk: hold(t, [S.motherWalk[0], S.motherWalk[1] - .3], .34), wave: waving });
     crew.pose(dt, { wave: .42 * waving });
-    fisher.pose(dt, { wave: .54 * hold(t, [6.4, 8.61], .84) });
+    fisher.pose(dt, { wave: .54 * hold(t, [5, 7.5], .84) });
     vendor.pose(dt);
-    if (clock.active && clock.passed(6.7)) sound('sail');
+    if (clock.active && clock.passed(S.sail[0] + .3)) sound('sail');
   }
 
   function reset() {
