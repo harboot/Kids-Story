@@ -4,7 +4,7 @@ import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
 import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
-import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
+import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
@@ -113,11 +113,11 @@ test('Bandung sits still with closed eyes and the spirits rise one by one, then 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Midnight cameras clear the rising temples at scale ${scale}`, () => {
-  assertCameraClear(MIDNIGHT_INTRO, midnightGround, 36, scale, MIDNIGHT_POSE);
+  for (const plan of [MIDNIGHT_INTRO, STONES_REPLAY]) assertCameraClear(plan, midnightGround, 36, scale, MIDNIGHT_POSE);
 });
 
 test('the temples rise and the builder and stack can repeat after the cinematic', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, at('midnight-builders'));
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('builders'));
   const towers = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
   const reversed = scene.scene.getObjectByName('Oops stone');
   const blocks = scene.scene.getObjectsByProperty('name', 'Stackable block');
@@ -218,7 +218,7 @@ test('Rara turns to stone, the sun rises, and the final block lowers and can rep
 test('the temple complex is shared across scenes with cheaper distant silhouettes', () => {
   const factories = story.load().sceneFactories;
   const finale = at('thousandth-temple');
-  for (const index of ['midnight-builders', 'false-dawn', 'thousandth-temple'].map(at)) {
+  for (const index of ['builders', 'false-dawn', 'thousandth-temple'].map(at)) {
     const { loader, scene } = buildScene(factories, index);
     assert.equal(scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple').length, 3);
     const rows = scene.scene.getObjectByName('Rows of distant temple spires');
@@ -230,8 +230,27 @@ test('the temple complex is shared across scenes with cheaper distant silhouette
   }
 });
 
+test('the spirits are at work from the start and the story tap sends the stones flying again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('builders'));
+  const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
+  const stones = scene.scene.getObjectsByProperty('name', 'Airborne block');
+  const [main] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
+  assert.ok(spirits.every(spirit => spirit.visible));
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(MIDNIGHT_STEPS.grow[1] + .2);
+  assert.ok(main.scale.y > .95, 'the main temple has risen');
+  advance(MIDNIGHT_STEPS.settle + 3 - MIDNIGHT_STEPS.grow[1] - .2);
+  assert.ok(stones.every(stone => !stone.visible));
+  const bandung = scene.tapTargets.find(entry => entry.id === 'bandung');
+  assert.ok(bandung.cinematic());
+  bandung.onTap();
+  advance(1.2);
+  assert.ok(stones.some(stone => stone.visible));
+  loader.unload();
+});
+
 test('night builders face the main temple and move beside the tropical river', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, at('midnight-builders'));
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('builders'));
   const actors = scene.scene.getObjectsByProperty('name', 'Night builder');
   const center = scene.scene.getObjectByName('Prambanan-inspired temple').position;
   assert.equal(actors.length, 10);

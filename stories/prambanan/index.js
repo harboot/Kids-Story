@@ -18,7 +18,7 @@ export default {
       { id: 'proposal', build: createProposalScene },
       { id: 'condition', build: createConditionScene },
       { id: 'summon', build: createSummonScene },
-      { id: 'midnight-builders', build: createMidnightScene },
+      { id: 'builders', build: createMidnightScene },
       { id: 'false-dawn', build: createDawnScene },
       { id: 'thousandth-temple', build: createFinaleScene },
       createReadingScene(reading),

@@ -13,9 +13,9 @@ const scenes = Object.freeze([Object.freeze({
   title: 'Calling the Spirits',
   text: 'When night came, Bandung sat very still and called the spirits. One by one, they rose up to help him.',
 }), Object.freeze({
-  id: 'midnight-builders',
+  id: 'builders',
   title: 'The Midnight Builders',
-  text: 'At midnight, Bandung called for help. The spirits lifted stones into the air and worked quickly. Before dawn, they had built 999 temples.',
+  text: 'The spirits lifted heavy stones through the air. Temple after temple rose in the moonlight.',
 }), Object.freeze({
   id: 'false-dawn',
   title: 'The False Dawn',

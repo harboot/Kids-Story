@@ -23,3 +23,9 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`SUMMON_STEPS`, 10,8 dtk): Bandung duduk bersila di batu datar dengan mata terpejam (wajahnya) → cahaya biru muncul dari tanah (3,4) → enam jin bangkit satu per satu (4,2–7,8) → jin memberi hormat kepada Bandung (8,2–9,9).
 - Ketuk cerita: Bandung memanggil lagi, cahaya berdenyut, jin membungkuk (`CALL_REPLAY`).
 - Klik lain: jin mengantuk (menguap dan meregang), burung hantu (menoleh), kunang-kunang (berkumpul), bulan (halo bersinar). Suara baru: summon, spiritRise, owl, fireflies, moonGlow.
+
+## Scene 4 — The Midnight Builders (`builders`, midnight-scene.js, dipersingkat)
+- Latar: lapangan pembangunan di bawah bulan purnama (set lama), kamera rendah dan tidak lagi mundur jauh.
+- Opening (`MIDNIGHT_STEPS`, 10,6 dtk): jin sudah bekerja sejak awal → batu terbang dari tumpukan ke candi (0,6–7,5) → candi utama tumbuh (3,4–7,3, dilihat dari bawah) → dua candi samping dan deretan candi jauh muncul tipis di latar (6,1–10).
+- Ketuk cerita: Bandung (batu terbang lagi, `STONES_REPLAY`).
+- Klik lain: jin "oops" membalik batu, tumpukan batu menyusun diri.
