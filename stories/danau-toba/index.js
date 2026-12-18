@@ -5,6 +5,7 @@ import { createLunchScene } from './lunch-scene.js';
 import { createNibbleScene } from './nibble-scene.js';
 import { createBrokenPromiseScene } from './broken-promise-scene.js';
 import { createWarningScene } from './warning-scene.js';
+import { createFloodScene } from './flood-scene.js';
 import { createLakeScene } from './lake-scene.js';
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
@@ -19,6 +20,7 @@ export default {
       { id: 'nibble', build: createNibbleScene },
       { id: 'broken-promise', build: createBrokenPromiseScene },
       { id: 'warning', build: createWarningScene },
+      { id: 'flood', build: createFloodScene },
       { id: 'lake', build: createLakeScene },
       createReadingScene(reading),
     ] };

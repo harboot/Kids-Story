@@ -124,7 +124,20 @@ bukit (8,4–10,2).
 - Jemuran (angin kencang), tungku (asap mengepul), ayam (berlari ke bawah lumbung),
   Samosir melambai.
 
-## Scene 7 — A Lake and an Island
+## Scene 7 — The Great Rain
+
+Jembatan bambu (`bridge.js`, juga dipakai scene 8) dan lereng bawah bukit, hujan deras
+sejak awal (`createLakeWeather` dengan `FLOOD_TIMELINE`). Kamera: keyframe ringan (orbit
+biasa). Opening 10,6 detik (`FLOOD_STEPS`): Ibu dan Samosir berlari melintasi jembatan
+dengan kamera di depan mereka sehingga wajah terlihat; di tengah jembatan Ibu menoleh dan
+melambai menyuruh Samosir bergegas (3,2–4,6); petir sekali (5); mereka mendaki lereng
+pertama, lalu berbalik menatap lembah (7,8–8,8). Air sungai meluap dan naik sampai 0,78
+(sawah tergenang, danau belum penuh) antara 4,6 dan 9,9 detik, selalu di bawah keduanya.
+
+- Ketuk Ibu bergantian untuk melihat ke belakang dari dekat (`LOOK_BACK`) atau melambai.
+- Langit (petir), jembatan (bergoyang), katak di batu tepi sungai, Samosir melambai.
+
+## Scene 8 — A Lake and an Island
 
 Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
 jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
@@ -146,7 +159,7 @@ yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
   agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
   ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.
 
-## Scene 8 — The Complete Story
+## Scene 9 — The Complete Story
 
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
