@@ -9,6 +9,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'A Thousand Temples',
   text: 'Rara thought of a clever plan. “Build me a thousand temples in one night, before the sun rises.” Bandung said, “I will!”',
 }), Object.freeze({
+  id: 'summon',
+  title: 'Calling the Spirits',
+  text: 'When night came, Bandung sat very still and called the spirits. One by one, they rose up to help him.',
+}), Object.freeze({
   id: 'midnight-builders',
   title: 'The Midnight Builders',
   text: 'At midnight, Bandung called for help. The spirits lifted stones into the air and worked quickly. Before dawn, they had built 999 temples.',
