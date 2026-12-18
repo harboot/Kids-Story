@@ -6,12 +6,8 @@ import { FINALE_INTRO, FINALE_POSE, finaleGround } from '../stories/prambanan/fi
 import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
-import { CONDITION_INTRO, CONDITION_POSE, conditionGround } from '../stories/prambanan/condition-scene.js';
+import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
-
-for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan cameras clear the courtyard at scale ${scale}`, () => {
-  assertCameraClear(CONDITION_INTRO, conditionGround, 36, scale, CONDITION_POSE);
-});
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 
@@ -43,35 +39,43 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   loader.unload();
 });
 
-checkScaleAndTempo(story, { scenery: /^(palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
+checkScaleAndTempo(story, { scenery: /^(lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
-test('Bandung approaches Rara, the scene reaches dusk, and the gong and cinematic can replay', () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
+  for (const plan of [CONDITION_INTRO, THOUSAND_REPLAY]) assertCameraClear(plan, conditionGround, 36, scale, CONDITION_POSE);
+});
+
+test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temples; the koi and peacock replay', () => {
   const cues = [];
-  const { loader, scene } = buildScene(story.load().sceneFactories, at('thousand-temples'), { playCue: cue => cues.push(cue) });
-  const bandung = scene.scene.getObjectByName('Bandung Bondowoso');
-  const gong = scene.scene.getObjectByName('Hanging bronze gong');
-  assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
-  assert.equal(scene.scene.getObjectsByProperty('name', 'Wooden village house').length, 15);
-  assert.ok(scene.scene.getObjectByName('Forest around the village'));
-  assert.ok(scene.scene.getObjectByName('Village shrubs and wildflowers'));
-  for (const id of ['weaver', 'farmer', 'seller', 'porter']) {
-    assert.ok(scene.tapTargets.some(target => target.id === id));
-  }
-  const sky = scene.scene.background.getHex();
-  const start = bandung.position.clone();
-  const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
-  advance(840);
-  assert.ok(bandung.position.distanceTo(start) > 4);
-  assert.notEqual(scene.scene.background.getHex(), sky);
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('condition'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('condition'), 1);
+  assert.ok(scene.scene.getObjectByName('Lotus pool'));
+  assert.equal(scene.scene.getObjectsByProperty('name', 'Split gate tower').length, 2);
+  assert.equal(scene.scene.getObjectByName('Wooden village house'), undefined);
+  const rara = scene.scene.getObjectByName('Rara Jonggrang');
+  const start = rara.position.clone();
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(CONDITION_STEPS.ask[1]);
+  assert.ok(rara.position.distanceTo(start) > 2);
   assert.ok(cues.includes(SOUNDS.condition));
-  scene.tapTargets.find(target => target.id === 'palace-gong').onTap();
-  advance(20);
-  assert.ok(Math.abs(gong.rotation.x) > .005);
+  advance(CONDITION_STEPS.settle + 3 - CONDITION_STEPS.ask[1]);
+  const target = scene.tapTargets.find(entry => entry.id === 'rara');
+  assert.ok(target.cinematic());
+  target.onTap();
+  assert.equal(target.cinematic(), null);
+  const koi = scene.scene.getObjectByName('Leaping koi');
+  const tail = scene.scene.getObjectByName('Peacock tail');
+  scene.tapTargets.find(entry => entry.id === 'lotus-pool').onTap();
+  scene.tapTargets.find(entry => entry.id === 'garden-peacock').onTap();
+  advance(.6);
+  assert.ok(koi.visible && koi.position.y > .4);
+  advance(.6);
+  assert.ok(tail.rotation.x < -.8);
   scene.reset();
-  assert.deepEqual(bandung.position.toArray(), start.toArray());
-  assert.equal(scene.scene.background.getHex(), sky);
-  assert.equal(gong.rotation.x, 0);
+  assert.deepEqual(rara.position.toArray(), start.toArray());
+  assert.equal(koi.visible, false);
+  assert.equal(Math.abs(tail.rotation.x), 0);
   loader.unload();
 });
 

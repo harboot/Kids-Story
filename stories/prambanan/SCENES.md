@@ -9,3 +9,10 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Ketuk cerita: Rara (setiap ketuk kedua) mengulang momen ragu dengan close-up `DOUBT_REPLAY`.
 - Klik lain: Bandung, penjaga, dayang, empat warga, gamelan bambu, tikus nasi, ayam jago, gong.
 - Wajah Rara dan Bandung memakai `animateFace` (berkedip, bicara, sedih).
+
+## Scene 2 — A Thousand Temples (`condition`, condition-scene.js, garden.js)
+- Latar: taman keraton saat senja keemasan. Kolam teratai berbingkai batu, gapura bentar bata merah dengan tembok taman di belakang, pohon kamboja, semak kupu-kupu, lentera, dan burung merak. Tanpa rumah desa.
+- Kamera: satu titik tetap dan berputar di tempat.
+- Opening (`CONDITION_STEPS`, 10,8 dtk): Rara berjalan di tepi kolam sambil berpikir (0–3) → jari terangkat, mendapat ide, tersenyum (3,2–4,7) → menoleh ke Bandung dan membuka kedua tangan lebar, "a thousand temples" (4,9–7,7, dua tokoh dalam satu shot) → Bandung mengangguk yakin (7,9–9,8, wajahnya).
+- Ketuk cerita: Rara mengulang tangan terbuka (`THOUSAND_REPLAY`).
+- Klik lain: Bandung, kolam (ikan koi melompat dan riak), semak kupu-kupu (terbang melebar), merak (ekor mengembang).
