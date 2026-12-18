@@ -202,7 +202,7 @@ for (const [index, [id, position]] of fixedCameraPositions.entries()) test(`${id
 test('Ibu has white hair in every scene she is in', () => {
   for (const [index] of story.load().sceneFactories.entries()) {
     if (story.scenes[index].kind === 'reading') continue;
-    if (story.scenes[index].id === 'rantau') continue; // Ibu stays home while Malin is far away
+    if (['rantau', 'return'].includes(story.scenes[index].id)) continue; // Ibu is not there when Malin lands
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const mother = scene.scene.getObjectByName('Ibu');
     assert.ok(mother, `Ibu is present in Scene ${index + 1}`);
