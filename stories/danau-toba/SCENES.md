@@ -140,9 +140,10 @@ Samosir, Ibu, dan bukit dalam satu bingkai (8,4–10,2), tanpa ayunan kamera ke 
 Jembatan bambu (`bridge.js`, juga dipakai scene 8) dan lereng bawah bukit, hujan deras
 sejak awal (`createLakeWeather` dengan `FLOOD_TIMELINE`). Kamera: keyframe ringan (orbit
 biasa). Opening 10,6 detik (`FLOOD_STEPS`): Ibu dan Samosir berlari melintasi jembatan
-dengan kamera di depan mereka sehingga wajah terlihat; di tengah jembatan Ibu menoleh dan
-melambai menyuruh Samosir bergegas (3,2–4,6); petir sekali (5); mereka mendaki lereng
-pertama, lalu berbalik menatap lembah (7,8–8,8). Air sungai meluap dan naik sampai 0,78
+dengan kamera di depan mereka sehingga wajah terlihat; di tengah jembatan Ibu menoleh lewat bahu kanan
+(wajah tetap ke kamera) dan melambai menyuruh Samosir bergegas (3,2–4,6); petir sekali (5);
+mereka mendaki lereng pertama, dilihat dari samping sehingga wajah keduanya dan sungai yang
+meluap di belakang terlihat dalam satu shot, lalu berbalik menatap lembah (7,8–8,8). Air sungai meluap dan naik sampai 0,78
 (sawah tergenang, danau belum penuh) antara 4,6 dan 9,9 detik, selalu di bawah keduanya.
 
 - Ketuk Ibu bergantian untuk melihat ke belakang dari dekat (`LOOK_BACK`) atau melambai.
@@ -153,10 +154,11 @@ pertama, lalu berbalik menatap lembah (7,8–8,8). Air sungai meluap dan naik sa
 Puncak bukit dikelilingi air. Kamera: keyframe ringan, pose akhir lebih dekat ke Samosir
 (sebelumnya sangat jauh). Opening 10,8 detik (`LAKE_STEPS`, cuaca `LAKE_TIMELINE_8`):
 air naik dari 3,4 sampai tinggi akhir danau (0–2,6) sementara gerimis terakhir turun;
-Ibu memandang Samosir dan melambai perpisahan selama ±2,8 detik (2,6–5,4) dengan wajah
-keduanya tiga perempat ke kamera; Ibu berjalan ke tepi, melompat (6,2), masuk air (7,05),
-dan menjadi ikan mas; langit cerah, satwa muncul, dan Samosir tersenyum ke arah danau
-(7,4–9,8). Jembatan tidak lagi dibuat di scene ini.
+Ibu memandang Samosir dan melambai perpisahan selama ±2,8 detik (2,6–5,4): shot dua orang,
+lalu close-up wajah Ibu; Ibu berjalan ke tepi, melompat (6,2), masuk air (7,05),
+dan menjadi ikan mas; langit cerah, satwa muncul. Ikan mas melompat sekali lagi seperti
+berpamitan (8,7–9,5) sementara Samosir tersenyum dan melambai; keduanya terlihat dalam satu
+shot lebar (7,4–9,8). Jembatan tidak lagi dibuat di scene ini.
 
 - Genangan di puncak memunculkan riak. Ketukan bergantian juga memutar
   cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.

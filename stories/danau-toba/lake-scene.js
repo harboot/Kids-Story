@@ -7,7 +7,7 @@ import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
 import { createLakeWildlife } from './lake-wildlife.js';
-import { createLakeTransformation, DIVE_START, WATER_ENTRY } from './lake-transformation.js';
+import { createLakeTransformation, DIVE_START, FAREWELL_LEAP, WATER_ENTRY } from './lake-transformation.js';
 import { createLakeWeather, lakeLevel } from './lake-weather.js';
 import { metadata } from './metadata.js';
 import { bridgeDeck } from './bridge.js';
@@ -18,7 +18,8 @@ const [hx, hz] = valley.hill;
 const safeX = hx - 1.14, safeZ = hz + .69, safeY = hillHeight(safeX, safeZ);
 // Scene 8: on the hilltop, as the water fills the valley and the rain eases, Ibu looks
 // at Samosir and waves goodbye (±2.8 s, both faces toward the camera), walks to the edge,
-// leaps, and becomes a golden fish again. The sky clears and Samosir smiles at the fish.
+// leaps, and becomes a golden fish again. The sky clears, the fish leaps once more, and
+// Samosir smiles and waves at it.
 export const LAKE_STEPS = Object.freeze({ rise: [0, 2.6], wave: [2.6, 5.4], approach: [5.4, DIVE_START], clear: [7.4, 9.8], settle: 10.8 });
 const S = LAKE_STEPS;
 const settle = S.settle;
@@ -37,10 +38,12 @@ export const LAKE_INTRO = Object.freeze({
   keys: [
     { t: 0, look: [safeX - .5, safeY + .3, safeZ + .5], angle: -1.0, distance: 9, height: 3.5 },
     { t: 2.8, look: [midX, safeY + .75, midZ], angle: -1.03, distance: 3.6, height: .5 },
-    { t: 5.0, look: [midX, safeY + .75, midZ], angle: -.9, distance: 3.9, height: .6 },
+    // Close on Ibu's face as she waves goodbye.
+    { t: 4.4, look: [motherSummit[0], safeY + .85, motherSummit[2]], angle: -1.5, distance: 2.6, height: .4 },
     { t: 6.3, look: [launchX, launchY + .6, launchZ], angle: -.6, distance: 5.5, height: 1.8 },
     { t: 7.6, look: [entryX + .3, lakeLevel + .5, entryZ], angle: -.4, distance: 6, height: 2.4 },
-    { t: 9.2, look: [safeX, safeY + .7, safeZ], angle: -.6, distance: 4.2, height: 1.0 },
+    // Samosir on the hill and the fish's farewell leap in one frame.
+    { t: 9.0, look: [10.06, 7.4, -10.4], angle: .55, distance: 7.5, height: 1.3 },
   ],
 });
 export const ISLAND_VIEW = {
@@ -173,7 +176,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
     samosir.object.position.set(safeX, safeY, safeZ);
     samosir.object.rotation.y = heading;
     samosir.pose(time, { dt, sad: .6 * hold(storyTime, [-1, S.approach[1] + .5], .6),
-      surprise: .56 * hold(storyTime, [DIVE_START, WATER_ENTRY + 1], .5), wave: Math.max(.55 * hold(storyTime, [S.wave[0] + .6, S.wave[1]], .7), pulse(wave.update(dt))),
+      surprise: .56 * hold(storyTime, [DIVE_START, WATER_ENTRY + 1], .5), wave: Math.max(.55 * hold(storyTime, [S.wave[0] + .6, S.wave[1]], .7), .6 * hold(storyTime, [FAREWELL_LEAP[0] - .1, FAREWELL_LEAP[1] + .3], .5), pulse(wave.update(dt))),
       expression: storyTime < WATER_ENTRY + .6 ? 'sad' : 'smile' });
 
     const approach = smooth(span(storyTime, S.approach));

@@ -13,8 +13,8 @@ import { metadata } from './metadata.js';
 import { createValley, hillHeight, riverLevel, valleyGround } from './valley.js';
 
 // Scene 7: heavy rain. Ibu and Samosir hurry across the bamboo bridge (the camera ahead
-// of them, so their faces show), Ibu looks back and waves him on, and they climb the
-// first slope of the hill. Below them the river spills over and fills the fields.
+// of them, so their faces show), Ibu glances over her shoulder and waves him on, and they
+// climb the first slope of the hill, seen from the side with the flooding river behind them.
 export const FLOOD_TIMELINE = Object.freeze({ storm: [-1, 0], calm: [99, 100], flood: [4.6, 9.9], clear: [99, 100], from: riverLevel, to: .78 });
 export const FLOOD_STEPS = Object.freeze({ run: [.3, 7.6], lookBack: [3.2, 4.6], turn: [7.8, 8.8], settle: 10.6 });
 const S = FLOOD_STEPS;
@@ -26,10 +26,12 @@ export const FLOOD_POSE = { position: [4.2, 4.6, 1.6], target: [6.6, 2.4, -6.8] 
 export const FLOOD_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [bx - 2.6, 1.0, bz + .2], angle: 1.25, distance: 4.6, height: 1.4 },
-    { t: 3.0, look: [bx - .2, 1.15, bz], angle: 1.45, distance: 4.2, height: 1.35 },
-    { t: 5.6, look: [5.8, 1.6, -5.0], angle: .9, distance: 4.8, height: 1.6 },
-    { t: 8.4, look: [8.6, 2.6, -8.0], angle: -.6, distance: 4.4, height: 1.3 },
+    { t: 0, look: [bx - 2.6, 1.0, bz + .2], angle: 1.25, distance: 4.0, height: 1.2 },
+    { t: 2.8, look: [bx + .6, 1.1, bz], angle: 1.3, distance: 3.8, height: 1.0 },
+    { t: 4.6, look: [bx + 2.8, 1.1, bz - .6], angle: 1.4, distance: 4.2, height: 1.2 },
+    // The climb from the side: both faces, and the river spilling over behind them.
+    { t: 6.6, look: [7.2, 2.0, -6.6], angle: 1.6, distance: 5.0, height: 1.5 },
+    { t: 8.8, look: [8.6, 2.6, -8.0], angle: .2, distance: 4.4, height: 1.3 },
   ],
 });
 // Ibu's story tap: the look back at the flooded valley, close on their faces.
@@ -97,7 +99,8 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
     const lead = path.at(travelled + GAP), follow = path.at(travelled);
     const turnBack = smooth(span(time, S.turn));
     const glance = hold(time, S.lookBack, .4);
-    const motherDesired = turnBack > 0 ? LOOK_YAW : lead.yaw + Math.PI * .8 * glance;
+    // She glances back over her right shoulder, so her face stays toward the camera.
+    const motherDesired = turnBack > 0 ? LOOK_YAW : lead.yaw - .9 * glance;
     motherHeading = clock.settled ? LOOK_YAW : turnToward(motherHeading, motherDesired, dt, 4.4);
     childHeading = clock.settled ? LOOK_YAW + .2 : turnToward(childHeading, turnBack > 0 ? LOOK_YAW + .2 : follow.yaw, dt, 4.4);
     mother.object.position.set(lead.position[0], onGround(lead.position[0], lead.position[2]), lead.position[2]);
