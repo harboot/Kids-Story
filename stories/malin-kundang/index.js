@@ -10,6 +10,7 @@ import { createReturnScene } from './return-scene.js';
 
 import { createDenialScene } from './denial-scene.js';
 
+import { createTearsScene } from './tears-scene.js';
 import { createStoneScene } from './stone-scene.js';
 
 export default {
@@ -22,6 +23,7 @@ export default {
       { id: 'waiting', build: createWaitingScene },
       { id: 'return', build: createReturnScene },
       { id: 'denial', build: createDenialScene },
+      { id: 'tears', build: createTearsScene },
       { id: 'stone', build: createStoneScene },
       createReadingScene(reading),
     ] };

@@ -25,6 +25,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Mother He Denied',
   text: 'Mother reached out to him. But Malin said he did not know her, and walked back to his ship.',
 }), Object.freeze({
+  id: 'tears',
+  title: 'Mother’s Tears',
+  text: 'Mother cried and prayed by the sea. Dark clouds rolled in, and a storm caught Malin’s ship.',
+}), Object.freeze({
   id: 'stone',
   title: 'Stone by the Sea',
   text: 'A storm drove the ship back toward shore. Malin knelt on the beach and asked his mother to forgive him. As the waves calmed, he turned to stone.',
