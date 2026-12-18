@@ -67,7 +67,7 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
     id, object: root, hit: createHitBox(THREE, root, { radius: .46, y: .77 }),
     onTap() { reaction.trigger(); sound('greet'); },
     reset() { time = 0; gait.reset(); reaction.reset(); },
-    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0, kneel = 0 } = {}) {
+    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0, kneel = 0, shade = 0, pray = 0 } = {}) {
       time += dt;
       reaction.update(dt);
       rig.reset();
@@ -89,6 +89,15 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
       turn('rightWrist', -.43 * refuse);
       turn('rightShoulder', -.86 * farewell);
       turn('rightElbow', -.47 * farewell);
+      // shade: a hand over the eyes to look far out to sea; pray: both hands together.
+      turn('rightShoulder', -1.3 * shade, .3 * shade);
+      turn('rightElbow', -1.75 * shade);
+      turn('head', -.12 * shade);
+      for (const side of ['left', 'right']) {
+        turn(`${side}Shoulder`, -.62 * pray, (side === 'left' ? -.38 : .38) * pray);
+        turn(`${side}Elbow`, -1.45 * pray);
+      }
+      turn('head', .3 * pray);
       wavePose(turn, Math.max(wave, tapWave), time * 5.3, { side: 'left' });
     },
   };
