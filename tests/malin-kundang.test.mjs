@@ -98,7 +98,7 @@ for (const aspect of [16 / 9, 9 / 16]) test(`denial camera clears the village an
   assertCameraClear(DENIAL_INTRO, denialGround, 37, distanceScale, DENIAL_POSE);
 });
 
-test('Mother reaches the shore, the ship leaves, and the lantern can be toggled and reset', () => {
+test('Mother reaches Malin, he walks back up to his ship, and the lantern can be toggled and reset', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('denial'));
   const ship = scene.scene.getObjectByName('Wooden trading ship');
   const mother = scene.scene.getObjectByName('Ibu');
@@ -111,12 +111,11 @@ test('Mother reaches the shore, the ship leaves, and the lantern can be toggled 
   advance(285);
   assert.ok(mother.position.z > -.65);
   assert.equal(malin.position.y, 0);
-  assert.ok(ramp.visible);
   advance(555);
-  assert.ok(ship.position.distanceTo(start) > 4.8);
-  assert.ok(malin.position.y > 1);
+  assert.ok(malin.position.y > 1, 'Malin is back on deck');
   assert.ok(mother.position.z < 0);
-  assert.equal(ramp.visible, false);
+  assert.ok(ramp.visible);
+  assert.deepEqual(ship.position.toArray(), start.toArray(), 'the ship sails in the next scene');
   lamp.onTap();
   advance(1);
   assert.ok(glass.material.emissiveIntensity > 1);
@@ -124,9 +123,8 @@ test('Mother reaches the shore, the ship leaves, and the lantern can be toggled 
   advance(1);
   assert.equal(glass.material.emissiveIntensity, 0);
   scene.reset();
-  assert.deepEqual(ship.position.toArray(), start.toArray());
   assert.ok(mother.position.z <= -5);
-  assert.ok(ramp.visible);
+  assert.equal(malin.position.y, 0);
   loader.unload();
 });
 

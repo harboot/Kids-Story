@@ -23,7 +23,7 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'denial',
   title: 'The Mother He Denied',
-  text: 'Mother reached out to Malin, but he said he did not know her. He turned away and sailed off while she stood by the shore.',
+  text: 'Mother reached out to him. But Malin said he did not know her, and walked back to his ship.',
 }), Object.freeze({
   id: 'stone',
   title: 'Stone by the Sea',
