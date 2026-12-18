@@ -31,7 +31,8 @@ export const RETURN_INTRO = {
     { t: 0, look: [7.68, 3.86, 8.32], angle: -.27, distance: 17.8, height: 4.8 },
     { t: 3.9, look: [5.24, 3.69, 5.72], angle: -.52, distance: 13.8, height: 3.72 },
     { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
-    { t: 8.52, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
+    { t: 7.7, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
+    { t: 9.1, look: [-1.89, 1.45, .35], angle: 2.2, distance: 3.1, height: .25 },
     { t: 10.65, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
   ],
 };
@@ -89,7 +90,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     actor.object.position.set(step.position[0] + (progress === 0 ? ship.position.x - mooring[0] : 0),
       step.position[1], step.position[2] + zOffset + (progress === 0 ? ship.position.z - mooring[2] : 0));
     actor.object.rotation.y = -1.57 + 4.49 * smooth(span(t, [6.66 + delay, 7.84 + delay]))
-      - 2.49 * smooth(span(t, [9.34 + delay, 10.1 + delay]));
+      - .42 * smooth(span(t, [9.34 + delay, 10.1 + delay]));
     actor.pose(dt, { walk: hold(t, [5 + delay, 9.24 + delay], .36) });
   };
 
@@ -117,14 +118,14 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     posePassenger(malin, dt, t, 0, 0);
     posePassenger(wife, dt, t, 1.08, .32);
     wife.object.position.x += .79 * (1 - smooth(span(t, [5.53, 6.43]))) + .72 * smooth(span(t, [9.7, 10.8]));
-    const runner = message.progress(smooth(span(t, [9.34, 12.45])));
+    const runner = message.progress(smooth(span(t, [9.8, 12.8])));
     fisher.object.position.set(...runner.position);
-    fisher.object.rotation.y = 1.49 + 2.08 * smooth(span(t, [9.19, 9.9]));
-    fisher.pose(dt, { walk: hold(t, [9.34, 12.02], .41), wave: .55 * hold(t, [8.44, 9.14], .4) });
+    fisher.object.rotation.y = 1.49 + 2.08 * smooth(span(t, [9.6, 10.3]));
+    fisher.pose(dt, { walk: hold(t, [9.8, 12.4], .41), wave: hold(t, [8.2, 9.6], .5), reach: .6 * hold(t, [8.4, 9.5], .4) });
     vendor.pose(dt);
     crew.pose(dt, { wave: .45 * hold(t, [3.3, 4.62], .76) });
     if (clock.active && clock.passed(4.33)) sound('sail');
-    if (clock.active && clock.passed(9.28)) sound('greet');
+    if (clock.active && clock.passed(8.3)) sound('greet');
   }
   function reset() {
     time = 0;
