@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 4.
+`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 5.
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -134,3 +134,35 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
   dari kaki bukit luncur, robot menyusul dan sedikit tergelincir, anak melambai di sebelah
   kamera, alien menyembul dari gundukan salju; berakhir di titik putar menghadap 0°.
 - Musik: waltz musim dingin dalam D mayor (`snowMusic`).
+
+## Scene 5: Letters on the Alien Planet (`planet-scene.js`)
+
+Tema dipilih sendiri atas keleluasaan pengguna ("buat sesuai yg seru, baru, mungkin rumah
+alien", 18 Des 2026): si alien mengajak teman-temannya ke planet rumahnya.
+
+- Lokasi (`planet-set.js`): siang di desa alien, kamera di atas landasan bundar bercahaya
+  (0, 1.6, 0). Tanah ungu-toska, langit merah muda dengan bulan bercincin (30°) dan bulan
+  kecil toska, rumah gelembung bertiang (rumah alien di 108°), tanaman bola cahaya (jenis
+  tanaman baru, `addBulbPlant`), tanaman spiral, kristal, geiser gelembung (284°), mesa di
+  kejauhan, pulau batu melayang (`planetGround`).
+- Huruf (`planet-letters.js`, `PLANET_LETTERS`):
+  - S (45°, 9 m): cacing manik-manik yang bergelantungan dari dahan pohon aneh.
+  - T (135°, 9 m): landasan tinggi di atas satu tiang dengan skuter gelembung.
+  - U (225°, 8 m): magnet tapal kuda merah dengan ujung perak, batu kecil melayang.
+  - V (315°, 9 m): dua kristal besar yang tumbuh miring dari satu titik.
+  Reaksi: cacing menggeliat dan tertawa; skuter naik berputar dan lampu pinggir landasan
+  berkedip; batu-batu melompat ke ujung magnet lalu kembali; kristal menyala bergantian dan
+  berdenting. Warna: S kuning, T merah muda, U merah, V toska.
+- Tokoh kostum `planet` (`costumes.js`): anak sebagai tamu (jaket toska, kacamata pelindung,
+  antena bopper, lencana bintang, ransel gelembung), robot dengan cincin yang mengorbit
+  (berputar saat diklik), alien di rumahnya sendiri (berdiri, tidak mengintip) dengan topi
+  baling-baling yang berputar.
+- Makhluk dan benda lain (`planet-life.js`): hewan peliharaan jeli bermata satu (78°), tiga
+  ubur-ubur balon melayang (192°), burung bermata tiga di kristal (262°), rumah gelembung
+  alien, geiser, tanaman bola cahaya (350°), piring terbang (0°), bulan bercincin.
+- Teks: "The little alien invited its friends to its home planet! Four letters are hiding here:
+  S, T, U and V. Look all around and tap each one."
+- Cinematic (12 dtk): piring terbang turun dari langit merah muda dengan sinar lembut,
+  mendarat, pintunya turun, anak keluar dan berjalan ke sebelah kamera, robot menyusul,
+  alien melompat menyambut di depan rumahnya.
+- Musik: lagu ceria bergelembung (`planetMusic`).

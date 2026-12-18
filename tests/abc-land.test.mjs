@@ -17,11 +17,14 @@ import { FARM_CAST, FARM_INTRO, FARM_POSE, FARM_STEPS, farmGround } from '../sto
 import { FARM_LETTERS } from '../stories/abc-land/farm-letters.js';
 import { SNOW_CAST, SNOW_INTRO, SNOW_POSE, SNOW_STEPS, snowGround } from '../stories/abc-land/snow-scene.js';
 import { SNOW_LETTERS } from '../stories/abc-land/snow-letters.js';
+import { PLANET_CAST, PLANET_INTRO, PLANET_POSE, PLANET_STEPS, planetGround, saucerHeight } from '../stories/abc-land/planet-scene.js';
+import { PLANET_LETTERS } from '../stories/abc-land/planet-letters.js';
+import { PLANET_SPOTS } from '../stories/abc-land/planet-set.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -51,7 +54,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   loader.unload();
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
@@ -229,6 +232,44 @@ test('the snow opening runs the skier and the robot in to their spots, and plays
     assert.ok(near(kid, SNOW_CAST.kid) < 1e-6, 'the skier is on its own spot');
     assert.ok(near(robot, SNOW_CAST.robot) < 1e-6, 'the robot is on its own spot');
     assert.equal(robot.rotation.z, 0, 'the robot stands upright again');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`planet opening follows the saucer down clear of the ground and the saucer at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...PLANET_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(PLANET_INTRO, planetGround, 13, distanceScale, PLANET_POSE);
+  const intro = createStoryIntro(PLANET_INTRO), orbit = createSceneOrbit(PLANET_POSE), s = PLANET_SPOTS.saucer;
+  intro.play();
+  for (let frame = 0; frame <= PLANET_INTRO.duration * 60; frame++) {
+    const t = frame / 60, [x, y, z] = intro.apply(orbit.pose()).position, base = saucerHeight(t);
+    assert.ok(!(Math.hypot(x - s.x, z - s.z) < 2.2 && y > base - .5 && y < base + 2.2), `the camera clears the saucer at ${t.toFixed(2)} s`);
+    intro.update(1 / 60);
+  }
+});
+
+test('the planet letters S to V are spread round the camera', () => {
+  assert.deepEqual(Object.keys(PLANET_LETTERS), ['S', 'T', 'U', 'V']);
+  const angles = Object.values(PLANET_LETTERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 70, `letters ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+});
+
+test('the planet opening lands the saucer and brings the visitor and the robot to their spots, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4);
+  const saucer = scene.scene.getObjectByName('Flying saucer'), kid = scene.scene.getObjectByName('Little visitor'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  for (const round of [0, 1]) {
+    assert.ok(saucer.position.y > 20, `round ${round}: the saucer starts high in the sky`);
+    assert.equal(kid.visible, false, 'the visitor is still inside');
+    for (let i = 0; i < 60 * (PLANET_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.equal(saucer.position.y, 0);
+    assert.equal(kid.visible, true);
+    assert.ok(near(kid, PLANET_CAST.kid) < 1e-6 && near(robot, PLANET_CAST.robot) < 1e-6, 'both are on their own spots');
     scene.reset();
   }
   loader.unload();
