@@ -15,7 +15,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'proposal', build: createProposalScene },
-      { id: 'thousand-temples', build: createConditionScene },
+      { id: 'condition', build: createConditionScene },
       { id: 'midnight-builders', build: createMidnightScene },
       { id: 'false-dawn', build: createDawnScene },
       { id: 'thousandth-temple', build: createFinaleScene },

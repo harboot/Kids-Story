@@ -5,9 +5,9 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Prince’s Proposal',
   text: 'Long ago in Java, a mighty prince named Bandung Bondowoso asked Princess Rara Jonggrang to marry him. But Rara did not want to.',
 }), Object.freeze({
-  id: 'thousand-temples',
+  id: 'condition',
   title: 'A Thousand Temples',
-  text: 'Bandung Bondowoso asked Rara Jonggrang to marry him. She gave him one condition. He must build a thousand temples before sunrise.',
+  text: 'Rara thought of a clever plan. “Build me a thousand temples in one night, before the sun rises.” Bandung said, “I will!”',
 }), Object.freeze({
   id: 'midnight-builders',
   title: 'The Midnight Builders',
