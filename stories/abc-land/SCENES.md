@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 3.
+`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 4.
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -104,3 +104,33 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
   terbuka, petani cilik keluar membawa keranjang telur, robot menyusul, petani melambai di sebelah
   kamera, alien menyembul dari jerami; berakhir di titik putar menghadap 0°.
 - Musik: lagu pagi yang ceria dalam G mayor (`farmMusic`).
+
+## Scene 4: Letters in the Snow (`snow-scene.js`)
+
+- Lokasi (`snow-set.js`): sore bersalju di desa pegunungan, kamera di atas dek kayu bundar
+  bersalju (0, 1.6, 0). Langit pucat, salju turun (instanced), bukit luncur di depan (0°),
+  kabin kayu dengan jendela menyala dan cerobong berasap (56°), cemara bersalju (jenis pohon
+  baru, `addSnowPine`), gunung bersalju di kejauhan, pagar, kolam beku (246°), tumpukan balok
+  es. Lantai rata di lapangan (r < 14) lalu naik pelan, ditambah bukit luncur (`snowGround`).
+- Huruf (`snow-letters.js`, `SNOW_LETTERS`):
+  - Q (32°, 10 m): cincin balok es dengan satu balok miring sebagai ekor (keputusan pengguna:
+    "Balok Es").
+  - O (110°, 9 m): ayunan ban di dahan pohon bersalju.
+  - P (200°, 8 m): rumah burung bundar di sisi kanan atas tiang.
+  - R (290°, 10 m): perosotan salju (tangga, pagar melengkung, papan luncur miring).
+  Reaksi: balok es berkilau berurutan dan cahaya biru di tengah; ban berayun dan saljunya
+  jatuh; burung keluar dari lubang rumah burung; bola salju meluncur di perosotan lalu
+  menggelinding. Warna: O merah, P ungu, Q hijau toska, R biru.
+- Tokoh kostum `snow` (`costumes.js`): anak pemain ski (jaket tebal, kupluk berpompom, syal,
+  sarung tangan, bola salju), robot dengan penutup telinga dan syal, alien berkupluk di
+  gundukan salju (146°).
+- Hewan dan benda lain (`snow-life.js`): banyak penguin (keputusan pengguna): barisan tiga
+  penguin (334°), penguin meluncur di kolam beku, induk penguin dengan dua anak (266°), dan
+  empat penguin hiasan di tepi kolam; rusa kutub (82°), rubah (166°), kelinci salju (66°),
+  burung di pagar (216°), manusia salju, kabin, cemara, kereta luncur, kolam beku.
+- Teks: "The little skier is out to play in the snow. Four letters are hiding here: O, P, Q and
+  R. Look all around and tap each one."
+- Cinematic (12 dtk): dari pegunungan saat salju turun, kamera turun ke lapangan, anak berlari
+  dari kaki bukit luncur, robot menyusul dan sedikit tergelincir, anak melambai di sebelah
+  kamera, alien menyembul dari gundukan salju; berakhir di titik putar menghadap 0°.
+- Musik: waltz musim dingin dalam D mayor (`snowMusic`).

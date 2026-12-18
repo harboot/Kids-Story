@@ -15,11 +15,13 @@ import { FOREST_LETTERS } from '../stories/abc-land/forest-letters.js';
 import { POND } from '../stories/abc-land/forest-set.js';
 import { FARM_CAST, FARM_INTRO, FARM_POSE, FARM_STEPS, farmGround } from '../stories/abc-land/farm-scene.js';
 import { FARM_LETTERS } from '../stories/abc-land/farm-letters.js';
+import { SNOW_CAST, SNOW_INTRO, SNOW_POSE, SNOW_STEPS, snowGround } from '../stories/abc-land/snow-scene.js';
+import { SNOW_LETTERS } from '../stories/abc-land/snow-letters.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -49,7 +51,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   loader.unload();
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
@@ -188,6 +190,45 @@ test('the farm opening brings the farmer out of the barn and the robot to their 
     assert.equal(kid.visible, true);
     assert.ok(near(kid, FARM_CAST.kid) < 1e-6, 'the farmer is on its own spot');
     assert.ok(near(robot, FARM_CAST.robot) < 1e-6, 'the robot is on its own spot');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`snow opening comes down from the mountains to the square clear of the snow at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...SNOW_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(SNOW_INTRO, snowGround, 13, distanceScale, SNOW_POSE);
+});
+
+test('the snow letters O to R are spread round the camera', () => {
+  assert.deepEqual(Object.keys(SNOW_LETTERS).sort(), ['O', 'P', 'Q', 'R']);
+  const angles = Object.values(SNOW_LETTERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 70, `letters ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+});
+
+test('the snow scene has lots of penguins, three groups of them tappable', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3);
+  let penguins = 0;
+  scene.scene.traverse(node => { if (/penguin \d|^Pond penguin$|^Sliding penguin$|^Parent penguin$/.test(node.name)) penguins++; });
+  assert.ok(penguins >= 8, `${penguins} penguins`);
+  for (const id of ['penguins', 'penguin-slide', 'penguin-chicks']) assert.ok(scene.tapTargets.some(t => t.id === id), id);
+  loader.unload();
+});
+
+test('the snow opening runs the skier and the robot in to their spots, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3);
+  const kid = scene.scene.getObjectByName('Little skier'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  for (const round of [0, 1]) {
+    assert.ok(near(kid, SNOW_CAST.kid) > 8, `round ${round}: the skier starts at the hill`);
+    for (let i = 0; i < 60 * (SNOW_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.ok(near(kid, SNOW_CAST.kid) < 1e-6, 'the skier is on its own spot');
+    assert.ok(near(robot, SNOW_CAST.robot) < 1e-6, 'the robot is on its own spot');
+    assert.equal(robot.rotation.z, 0, 'the robot stands upright again');
     scene.reset();
   }
   loader.unload();
