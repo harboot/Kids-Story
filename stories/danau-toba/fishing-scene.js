@@ -13,7 +13,7 @@ import { createValley, hillHeight, riverCenter, fishingRiverLevel as riverLevel,
 // Scene 1: Toba lives alone. On a misty morning at a quiet forest river he casts,
 // waits, and lands a shining golden fish in his basket, then turns to look at it.
 export const FISHING_STEPS = Object.freeze({
-  cast: [1.2, 2.4], bite: [4.3, 5.3], land: [5.3, 6.6], turn: [6.6, 7.6], marvel: [7.4, 10.4], settle: 10.8,
+  cast: [1.8, 3.0], wait: [3.0, 4.6], bite: [4.6, 5.5], land: [5.5, 6.8], turn: [6.8, 7.7], marvel: [7.6, 10.4], settle: 10.9,
 });
 const S = FISHING_STEPS;
 const [bankX, bankZ] = valley.bank;
@@ -25,24 +25,32 @@ export const FISHING_LAYOUT = Object.freeze({
 const L = FISHING_LAYOUT;
 const FLIGHT_YAW = Math.atan2(-(L.basket.z - L.float.z), L.basket.x - L.float.x);
 export const FISHING_POSE = { position: [3.9, 2.85, 6.2], target: [-.05, .9, .75] };
+// Shots: the lonely misty river with Toba small on the bank; close on him as he casts;
+// Toba and the float together while he waits; closer as the fish bites and he pulls (his
+// face visible); following the fish into the basket; then close on his smile.
 export const FISHING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [.5, .95, .7], angle: 1.05, distance: 7.4, height: 2.3 },
-    { t: 2.3, look: [.55, .85, .75], angle: .88, distance: 5.6, height: 1.6 },
-    { t: 4.6, look: [1.25, .55, .8], angle: .78, distance: 4.5, height: 1.35 },
-    { t: 6.9, look: [-.62, .95, 1.05], angle: .6, distance: 3.5, height: .55 },
-    { t: 9.1, look: [-.6, .95, 1.05], angle: .5, distance: 3.8, height: .7 },
+    { t: 0, look: [.2, .7, 1.4], angle: 1.25, distance: 7.6, height: 1.9 },
+    { t: 1.7, look: [-.85, 1.25, .75], angle: 1.15, distance: 3.4, height: .45 },
+    { t: 3.0, look: [-.1, 1.0, .75], angle: 1.05, distance: 3.7, height: .55 },
+    { t: 4.0, look: [.45, .4, .8], angle: 1.0, distance: 4.4, height: 1.0 },
+    { t: 5.2, look: [.2, .8, .8], angle: .9, distance: 3.6, height: .6 },
+    { t: 6.5, look: [-.45, .75, 1.2], angle: .7, distance: 3.2, height: .8 },
+    { t: 8.0, look: [-.8, 1.2, 1.0], angle: .62, distance: 2.5, height: .35 },
+    { t: 9.6, look: [-.75, 1.15, 1.0], angle: .55, distance: 2.8, height: .45 },
   ],
 });
 // The float's story tap replays the bite and the catch from the waiting float.
-const REPLAY_FROM = 3.6;
+const REPLAY_FROM = 3.8;
 export const CATCH_REPLAY = Object.freeze({
-  duration: 7.2, fromPose: true, absolute: true,
+  duration: S.settle - REPLAY_FROM, fromPose: true, absolute: true,
   keys: [
-    { t: 1.1, look: [1.25, .55, .8], angle: .78, distance: 4.5, height: 1.35 },
-    { t: 3.6, look: [-.62, .95, 1.05], angle: .6, distance: 3.5, height: .55 },
-    { t: 5.6, look: [-.6, .95, 1.05], angle: .5, distance: 3.8, height: .7 },
+    { t: .3, look: [.45, .4, .8], angle: 1.0, distance: 4.4, height: 1.0 },
+    { t: 1.4, look: [.2, .8, .8], angle: .9, distance: 3.6, height: .6 },
+    { t: 2.8, look: [-.45, .75, 1.2], angle: .7, distance: 3.2, height: .8 },
+    { t: 4.3, look: [-.8, 1.2, 1.0], angle: .62, distance: 2.5, height: .35 },
+    { t: 5.8, look: [-.75, 1.15, 1.0], angle: .55, distance: 2.8, height: .45 },
   ],
 });
 export const fishingGround = (x, z) => hillHeight(x, z);
@@ -227,17 +235,17 @@ export function createFishingScene({ THREE, scene, audio, reducedMotion = () => 
     });
     rod.visible = line.visible = holding;
     restingRod.visible = !holding;
-    if (rod.visible) poseRod(cast, lift, tension);
 
     const splash = playing && time >= S.bite[0] && time < S.bite[0] + 1.22 ? time - S.bite[0] : bobTime;
     const ripplePhase = splash >= 0 && splash < 1.22 ? splash / 1.22 : 0;
     ripple.visible = ripplePhase > 0;
     ripple.scale.setScalar(.14 + ripplePhase * .62);
     const uncast = 1 - castProgress;
-    const nibble = .05 * Math.sin(Math.PI * clamp01(span(time, [3.2, 3.7]))) + .05 * Math.sin(Math.PI * clamp01(span(time, [3.85, 4.25])));
+    const nibble = .05 * Math.sin(Math.PI * clamp01(span(time, [S.wait[0] + .5, S.wait[0] + 1]))) + .05 * Math.sin(Math.PI * clamp01(span(time, [S.wait[1] - .6, S.wait[1] - .2])));
     const floatHeight = riverLevel + .038 + .024 * Math.sin(idle * 3) - .075 * Math.sin(ripplePhase * Math.PI) - (playing ? nibble : 0);
     const dunk = playing ? hold(time, [S.bite[0], S.bite[0] + .6], .2) : 0;
     float.position.set(L.float.x - .98 * uncast, floatHeight - .12 * dunk + (1.04 - floatHeight) * uncast + .52 * Math.sin(castProgress * Math.PI), L.float.z - .21 * uncast);
+    if (rod.visible) poseRod(cast, lift, tension); // after the float moves, so the line stays attached
     droplets.forEach((drop, i) => {
       const step = clamp01(span(splash, [0, .73]));
       drop.visible = step > 0 && step < 1;
