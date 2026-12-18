@@ -23,6 +23,7 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
   const boat = scene.scene.getObjectByName('Malin’s wooden sailing boat');
   const malin = scene.scene.getObjectByName('Malin');
   assert.equal(malin.parent, scene.scene);
+  assert.equal(scene.scene.getObjectByName('Timber jetty').visible, false, 'the boat leaves from the beach, not the jetty');
   const start = boat.position.clone();
   for (let frame = 0; frame < 60 * 14; frame++) scene.update(1 / 60);
   assert.equal(malin.parent, boat);
