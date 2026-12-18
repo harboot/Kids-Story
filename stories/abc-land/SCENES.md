@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 dan 2.
+`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 3.
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -74,3 +74,33 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
   lewat jalan setapak membawa lentera, robot menyusul, penjelajah melambai di sebelah kamera, alien
   menyembul dari tunggulnya; berakhir di titik putar menghadap 0°.
 - Musik: lagu nina bobo hutan 3/4 dalam F mayor (`forestMusic`).
+
+## Scene 3: Letters on the Farm (`farm-scene.js`)
+
+- Lokasi (`farm-set.js`): pagi cerah di halaman peternakan, kamera di atas tutup sumur kayu
+  (0, 1.6, 0). Langit biru bergradasi, matahari (220°) dan awan yang bergeser pelan. Lumbung
+  merah beratap gambrel di depan (0°, pintu dua daun), kebun sayur, kolam bebek (336°),
+  kandang ayam, kincir angin (246°), pohon apel (jenis pohon baru), jerami, gerobak jerami,
+  pagar kayu, bukit bulat di cakrawala. Lantai rata di halaman (r < 20) lalu naik pelan
+  (`farmGround`).
+- Huruf (`farm-letters.js`, `FARM_LETTERS`):
+  - K (40°, 10 m): orang-orangan sawah, satu lengan miring ke atas dan satu ke bawah.
+  - L (130°, 9 m): sepatu bot karet kuning raksasa sebagai pot bunga.
+  - M (220°, 45 m): bukit kembar runcing di cakrawala dengan pohon dan domba.
+  - N (300°, 9 m): gerbang pagar kayu, dua tiang dan palang miring.
+  Reaksi: orang-orangan sawah melambai, topinya terangkat, dua gagak terbang; bunga di sepatu
+  mekar dan sepatunya menghentak; domba di bukit melompat dan matahari bersinar lebih terang;
+  gerbang berayun terbuka lalu menutup. Warna: K merah, L oranye, M hijau, N biru.
+- Tokoh kostum `farm` (`costumes.js`): petani cilik (topi jerami, celana kodok, sepatu bot
+  hijau, keranjang telur), robot bertopi jerami dengan penyiram yang memercikkan air saat
+  diklik, alien berkacu merah di tumpukan jerami berongga (162°).
+- Hewan dan benda lain (`farm-life.js`): sapi (78°), babi di kubangan (102°), induk ayam dan
+  anak ayam (258°), keluarga bebek di kolam, ayam jago di atap lumbung, domba (204°), kuda poni
+  (184°; domba dan kuda ditambahkan atas permintaan pengguna), pintu lumbung, kincir angin,
+  gerobak jerami, bunga matahari, labu.
+- Teks: "The little farmer is up early to help on the farm. Four letters are hiding here: K, L, M
+  and N. Look all around and tap each one."
+- Cinematic (12 dtk): ayam jago berkokok di atap lumbung, kamera turun ke halaman, pintu lumbung
+  terbuka, petani cilik keluar membawa keranjang telur, robot menyusul, petani melambai di sebelah
+  kamera, alien menyembul dari jerami; berakhir di titik putar menghadap 0°.
+- Musik: lagu pagi yang ceria dalam G mayor (`farmMusic`).
