@@ -10,6 +10,7 @@ import { createMidnightScene } from './midnight-scene.js';
 import { createWorryScene } from './worry-scene.js';
 import { createDawnScene } from './dawn-scene.js';
 
+import { createFleeScene } from './flee-scene.js';
 import { createFinaleScene } from './finale-scene.js';
 
 export default {
@@ -22,6 +23,7 @@ export default {
       { id: 'builders', build: createMidnightScene },
       { id: 'worry', build: createWorryScene },
       { id: 'false-dawn', build: createDawnScene },
+      { id: 'flee', build: createFleeScene },
       { id: 'thousandth-temple', build: createFinaleScene },
       createReadingScene(reading),
     ] };

@@ -25,6 +25,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The False Dawn',
   text: 'Rara woke the village. They pounded rice and burned straw until the sky glowed. Then the roosters crowed, “Cock-a-doodle-doo!”',
 }), Object.freeze({
+  id: 'flee',
+  title: 'The Spirits Flee',
+  text: 'The spirits thought morning had come. They dropped their stones and flew away. The last temple was not finished.',
+}), Object.freeze({
   id: 'thousandth-temple',
   title: 'The Thousandth Temple',
   text: 'Bandung counted 999 temples. In the legend, he turned Rara Jonggrang into a statue to finish the count. This is a Javanese folktale about Prambanan.',
