@@ -16,6 +16,7 @@ export const SOUNDS = Object.freeze({
   teapotScuttle: bell([68, 73, 68, 77], .029, { step: .15 }),
   starCartwheel: bell([68, 74, 80, 85], .031, { step: .24 }),
   chestSneeze: [noise(67, 88, .27, .026, .09), noise(94, 58, .42, .041, .49), ...bell([75, 68], .024, { step: .2 })],
+  hen: [0, .16, .3].map(t => noise(88, 76, .09, .03, t)),
   lantern: bell([67, 74], .024, { step: .18 }),
   parting: bell([69, 65, 62], .028, { step: .29, duration: .48 }),
   greet: bell([64, 69, 71], .03, { step: .14 }),

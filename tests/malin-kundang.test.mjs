@@ -5,6 +5,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import { STORY_SCENE } from '../core/story-scene.js';
 import story from '../stories/malin-kundang/index.js';
+import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, KISS_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { FAREWELL_INTRO, FAREWELL_POSE, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
@@ -14,11 +15,11 @@ import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PO
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
   const boat = scene.scene.getObjectByName('Malin’s wooden sailing boat');
   const malin = scene.scene.getObjectByName('Malin');
   assert.equal(malin.parent, scene.scene);
@@ -38,7 +39,7 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
 });
 
 test('the beach stays clear of buildings and the waves run onto the sand before retreating', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
   scene.scene.updateMatrixWorld(true);
   for (const name of ['Rumah gadang', 'Rangkiang']) {
     for (const building of scene.scene.getObjectsByProperty('name', name)) {
@@ -62,7 +63,7 @@ for (const aspect of [16 / 9, 9 / 16]) test(`return camera clears the ship at as
 });
 
 test('the trading ship moors, the passengers reach shore, and the fisher heads inland', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 1);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2);
   const ship = scene.scene.getObjectByName('Wooden trading ship');
   const ramp = scene.scene.getObjectByName('Ship gangplank');
   const malin = scene.scene.getObjectByName('Malin');
@@ -93,7 +94,7 @@ for (const aspect of [16 / 9, 9 / 16]) test(`denial camera clears the village an
 });
 
 test('Mother reaches the shore, the ship leaves, and the lantern can be toggled and reset', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 2);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3);
   const ship = scene.scene.getObjectByName('Wooden trading ship');
   const mother = scene.scene.getObjectByName('Ibu');
   const malin = scene.scene.getObjectByName('Malin');
@@ -130,9 +131,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`stone finale camera clears the wr
 
 test('the storm ends with Malin kneeling in stone and the finale can replay', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories[3].id, 'stone');
-  assert.equal(factories[4].id, 'full-story');
-  const { loader, scene } = buildScene(factories, 3);
+  assert.equal(factories[4].id, 'stone');
+  assert.equal(factories[5].id, 'full-story');
+  const { loader, scene } = buildScene(factories, 4);
   const rain = scene.scene.getObjectByName('Storm rain');
   const malin = scene.scene.getObjectByName('Malin');
   const foam = scene.scene.getObjectByName('Wave around the statue');
@@ -168,8 +169,8 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
 });
 
 const fixedCameraPositions = [[-3.5, 1.57, 2.89], [3.19, 1.7, -3.21], [3.98, 1.7, -6.57]];
-for (const [index, position] of fixedCameraPositions.entries()) test(`Scene ${index + 1} turns fully and looks up from the selected spot`, () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, index);
+for (const [index, position] of fixedCameraPositions.entries()) test(`Scene ${index + 2} turns fully and looks up from the selected spot`, () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, index + 1);
   const orbit = createSceneOrbit(scene.config);
   assert.equal(orbit.turnLimit, null);
   for (const aspect of [16 / 9, 9 / 16, 9 / 20]) {
@@ -194,7 +195,7 @@ for (const [index, position] of fixedCameraPositions.entries()) test(`Scene ${in
   loader.unload();
 });
 
-test('Ibu has white hair in all four scenes', () => {
+test('Ibu has white hair in every scene she is in', () => {
   for (const [index] of story.load().sceneFactories.entries()) {
     if (story.scenes[index].kind === 'reading') continue;
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
@@ -207,8 +208,8 @@ test('Ibu has white hair in all four scenes', () => {
   }
 });
 
-test('Scene 4 orbits the statue from a low position on the stern side', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 3);
+test('Scene 5 orbits the statue from a low position on the stern side', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4);
   for (let frame = 0; frame < 840; frame++) scene.update(1 / 60);
   const malin = scene.scene.getObjectByName('Malin');
   const ship = scene.scene.getObjectByName('Wooden trading ship');
@@ -237,5 +238,38 @@ test('Scene 4 orbits the statue from a low position on the stern side', () => {
       assert.equal(ray.intersectObject(ship, true).length, 0, `ship never blocks the statue (${degrees}°, scale ${scale})`);
     }
   }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`promise camera clears the stilt house at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...PROMISE_POSE.framing }, aspect);
+  assertCameraClear(PROMISE_INTRO, promiseGround, 30, distanceScale, PROMISE_POSE);
+  assertCameraClear(KISS_CINEMATIC, promiseGround, 30, distanceScale, PROMISE_POSE);
+});
+
+test('Malin comes down the stairs, kisses Ibu’s hand and takes the rice parcel', () => {
+  const factories = story.load().sceneFactories;
+  assert.equal(factories[0].id, 'promise');
+  const { loader, scene } = buildScene(factories, 0);
+  const malin = scene.scene.getObjectByName('Malin');
+  const mother = scene.scene.getObjectByName('Ibu');
+  const parcel = scene.scene.getObjectByName('Rice parcel in a banana leaf');
+  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
+  assert.ok(malin.position.y > 1, 'starts on the porch');
+  assert.ok(parcel.position.distanceTo(mother.position) < 1.4, 'Ibu holds the parcel');
+  advance(PROMISE_STEPS.stairs[1] + .1);
+  assert.equal(malin.position.y, 0);
+  assert.ok(Math.hypot(malin.position.x - mother.position.x, malin.position.z - mother.position.z) < 1.2);
+  advance(PROMISE_STEPS.settle - PROMISE_STEPS.stairs[1]);
+  scene.scene.updateMatrixWorld(true);
+  const hand = new THREE.Vector3();
+  malin.getObjectByName('rightWrist').getWorldPosition(hand);
+  assert.ok(parcel.position.distanceTo(hand) < .15, 'Malin keeps the parcel');
+  const ibu = scene.tapTargets.find(target => target.id === 'mother');
+  assert.ok(ibu.cinematic());
+  assert.equal(ibu.onTap(), 'story');
+  assert.equal(ibu.onTap(), 'reaction');
+  scene.reset();
+  assert.ok(malin.position.y > 1);
   loader.unload();
 });

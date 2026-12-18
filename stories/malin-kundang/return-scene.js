@@ -138,7 +138,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[1], ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes[2], ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
     update, reset,
     tapTargets: [malin, wife, fisher, vendor, mother, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
