@@ -280,6 +280,61 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  candy: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little baker',
+      hop: .9,
+      clothing: {
+        top: { style: 'long_sleeve_shirt', color: '#ff9ac8' },
+        bottom: { style: 'trousers', color: '#6a4ad8' },
+        footwear: { style: 'boots', color: '#e8343a' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // A puffy chef's hat, a white apron with a heart and a lollipop in the left hand.
+      dress(THREE, { mesh, matte, round, box }, { head, chest, hips, leftHand }) {
+        const white = matte(0xfffaf4);
+        mesh(new THREE.CylinderGeometry(.17, .17, .16, 12), white, 0, .2, 0, 1, 1, 1, head);
+        for (const [x, z] of [[0, 0], [-.1, .04], [.1, .04], [0, -.08]]) mesh(round, white, x, .36, z, .14, .12, .14, head);
+        mesh(box, white, 0, -.02, .17, .26, .34, .03, chest);
+        mesh(round, matte(0xff4a7a), 0, .02, .19, .05, .045, .02, chest);
+        mesh(box, white, 0, -.05, .15, .3, .22, .03, hips);
+        mesh(new THREE.CylinderGeometry(.015, .015, .34, 4), white, 0, -.12, 0, 1, 1, 1, leftHand);
+        mesh(new THREE.CylinderGeometry(.11, .11, .04, 12), matte(0x5ab8ff), 0, -.32, 0, 1, 1, 1, leftHand).rotation.x = Math.PI / 2;
+        mesh(new THREE.TorusGeometry(.06, .018, 3, 10), white, 0, -.32, .025, 1, 1, 1, leftHand);
+      },
+    }),
+    // A swirl of whipped cream with a cherry on top; the cherry hops on a tap.
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, round }, { head }) {
+        const cream = matte(0xfffaf4);
+        for (const [y, r] of [[.2, .16], [.26, .11], [.31, .06]]) mesh(round, cream, 0, y, 0, r, .06, r, head);
+        const cherry = new THREE.Group();
+        cherry.name = 'Robot cherry';
+        cherry.position.y = .37;
+        head.add(cherry);
+        mesh(round, matte(0xe8143a), 0, 0, 0, .08, .08, .08, cherry);
+        mesh(new THREE.CylinderGeometry(.01, .01, .14, 4), matte(0x3a8a2a), .03, .1, 0, 1, 1, 1, cherry).rotation.z = -.3;
+        return {
+          react(t) { const k = Math.max(0, Math.min(1, t)); cherry.position.y = .37 + .2 * Math.sin(Math.PI * k); },
+        };
+      },
+    }),
+    // A sprinkle doughnut swim ring round its middle and a little striped candy cap.
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte, box }, { body }) {
+        mesh(new THREE.TorusGeometry(.5, .13, 6, 16), matte(0xff9ac8), 0, .45, 0, 1, 1, 1, body).rotation.x = Math.PI / 2;
+        const bits = [0xffd23a, 0x5ab8ff, 0x6ae06a, 0xffffff].map(color => matte(color));
+        for (let k = 0; k < 12; k++) {
+          const a = k / 12 * Math.PI * 2;
+          mesh(box, bits[k % 4], Math.cos(a) * .5, .57, Math.sin(a) * .5, .08, .025, .025, body).rotation.y = a * 1.7;
+        }
+        mesh(new THREE.ConeGeometry(.2, .28, 10), matte(0xff4a6a), 0, 1.25, 0, 1, 1, 1, body);
+        mesh(new THREE.CylinderGeometry(.205, .205, .05, 10), matte(0xffffff), 0, 1.14, 0, 1, 1, 1, body);
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {

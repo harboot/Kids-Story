@@ -98,6 +98,21 @@ export const SOUNDS = Object.freeze({
   saucerHum: [tone(52, 56, 1.4, .025, 0, .3), ...bell([88, 91, 96], .016, { step: .15 })],
   moonShimmer: bell([88, 91, 96, 100, 96, 91], .016, { step: .14, duration: .5 }),
   saucerLand: [tone(64, 48, 4, .02, 0, 1), noise(60, 44, .8, .03, 4.6, 1, .05), ...bell([72, 79], .02, { step: .3, duration: .5 })],
+  // Scene 6, Candy Land: the letter things.
+  licoriceBoing: [0, .25, .5, .75, 1].map((t, i) => tone(60 + i * 4, 72 + i * 4, .18, .028, .15 + t, .01)),
+  peppermintTwinkle: bell([84, 88, 91, 96, 91, 96], .02, { step: .14, duration: .5 }),
+  lollipopSpin: [noise(66, 82, .9, .022, .1, 2, .1), ...bell([79, 84, 88], .02, { step: .25, duration: .5 })],
+  jellySlide: [tone(84, 60, 1.1, .026, .2, .1), tone(55, 72, .25, .03, 1.4, .01), ...bell([79, 84], .02, { step: .2 })],
+  // Candy Land's sweet folk and other things.
+  gummyHop: [0, .43, .86].map((t, i) => tone(60 + i * 5, 74 + i * 5, .2, .03, t, .01)),
+  gingerWave: [...bell([72, 76, 79], .024, { step: .2, duration: .3 }), noise(70, 84, .6, .02, 1.2, 1.5, .1)],
+  jelloWobble: [0, .3, .6, .9, 1.2].map((t, i) => tone(52 + (i % 2) * 5, 56 + (i % 2) * 5, .22, .03, t, .02)),
+  cakeCandles: [noise(80, 70, .3, .02, 0, 1.5, .02), ...bell([72, 76, 79, 84, 88], .024, { step: .18, duration: .5 })],
+  lollipopsSpin: [noise(70, 86, 1.2, .02, 0, 2, .2), ...bell([84, 88], .018, { step: .3 })],
+  cupcakePop: [0, .27, .54].map((t, i) => tone(67 + i * 5, 84 + i * 5, .12, .03, t, .005)),
+  boatSplash: [noise(62, 48, .6, .03, 0, 1.2, .05), noise(60, 46, .5, .022, 1, 1.2, .05), ...bell([76, 79], .018, { step: .3, duration: .4 })],
+  cloudSprinkle: [0, .12, .24, .36, .48, .6, .72, .84].map((t, i) => tone(88 + (i % 4) * 3, 88 + (i % 4) * 3, .08, .018, t, .005)),
+  boatDrift: [noise(56, 50, 5, .018, 0, .8, 1), ...bell([67, 72, 76], .018, { step: .5, duration: .6 })],
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -185,6 +200,24 @@ export const planetMusic = Object.freeze({
     { voices: [1, 2], offset: 2, spread: .25, duration: 1.2, level: .012, wave: 'triangle', attack: .05 },
   ],
   melody: [{ duration: .6, level: .026, wave: 'sine', attack: .01 }],
+});
+
+// Scene 6: a sweet, skipping tune in F major.
+export const candyMusic = Object.freeze({
+  beat: .46,
+  beatsPerBar: 4,
+  bars: [
+    { chord: [53, 60, 69], melody: [[0, 77], [1, 79], [2, 81], [3, 77]] },
+    { chord: [46, 53, 62], melody: [[0, 74], [2, 77]] },
+    { chord: [48, 55, 64], melody: [[0, 76], [1, 79], [2, 76], [3, 72]] },
+    { chord: [53, 60, 65], melody: [[0, 77], [2, 72]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: .8, level: .026, wave: 'triangle', attack: .02 },
+    { voices: [1, 2], offset: 1, spread: .1, duration: .6, level: .012, wave: 'sine', attack: .03 },
+    { voices: [1, 2], offset: 3, spread: .1, duration: .6, level: .012, wave: 'sine', attack: .03 },
+  ],
+  melody: [{ duration: .5, level: .026, wave: 'triangle', attack: .01 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
