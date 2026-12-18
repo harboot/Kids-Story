@@ -1,10 +1,15 @@
 // ABC Land: a letter hunt. The child stands in one spot, looks all around and taps
 // things; some of them are shaped like capital letters. Six scenes are planned, each
-// with its own theme (project plan file abc-land.md); scene 1 is space (A to E).
+// with its own theme (project plan file abc-land.md): scene 1 is space (A to E),
+// scene 2 the magic forest (F to J).
 const scenes = Object.freeze([Object.freeze({
   id: 'space',
   title: 'Letters in Space',
   text: 'A little astronaut landed on the Moon! Five letters are hiding here: A, B, C, D and E. Look all around and tap each one.',
+}), Object.freeze({
+  id: 'forest',
+  title: 'Letters in the Magic Forest',
+  text: 'The little explorer walked into the magic forest at sunset. Five letters are hiding here: F, G, H, I and J. Look all around and tap each one.',
 })]);
 
 export const metadata = Object.freeze({

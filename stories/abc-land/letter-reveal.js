@@ -33,7 +33,7 @@ export function createLetterReveal(THREE, scene, letters, { sound, audio, badge,
     const strokes = item.strokes.map(segment => createStroke(THREE, item.group, material, segment, item.front, width));
     const total = strokes.reduce((sum, s) => sum + s.length, 0);
     const clock = createActionClock(REVEAL.end);
-    const radius = item.letter === 'C' ? 8.5 : 3.2;
+    const radius = item.hitRadius ?? 3.2;
     const hit = createHitBox(THREE, item.group, { radius, y: item.center[1], name: `Letter ${item.letter} hit area` });
     hit.position.x = item.center[0];
     const state = { item, color, strokes, total, clock, phase: 0, react: 0 };

@@ -30,7 +30,9 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
   });
   const root = place(addGroup(THREE, scene, costume.name), spot);
   root.add(rig.root);
-  costume.dress(THREE, kit, { head: rig.joints.get('head'), chest: rig.joints.get('chest'), hips: rig.joints.get('hips'), root: rig.root });
+  costume.dress(THREE, kit, { head: rig.joints.get('head'), chest: rig.joints.get('chest'), hips: rig.joints.get('hips'),
+    leftHand: rig.joints.get('leftWrist'), rightHand: rig.joints.get('rightWrist'), root: rig.root });
+  const hopHeight = costume.hop ?? 1.1; // a floaty Moon hop in space, a small jump elsewhere
 
   const turn = createRigRotator(rig);
   const home = spot, travel = createTravel(home, ['walk', 'wave']);
@@ -59,7 +61,7 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
       const crouch = pulse(span(hop, [0, .14])) + pulse(span(hop, [.8, .95])) * .7;
       const lift = hop > 0 ? Math.sin(Math.PI * smooth(span(hop, [.12, .86]))) : 0;
       const small = cheer * Math.sin(Math.PI * Math.min(1, cheer * 1.4));
-      rig.root.position.y += 1.1 * lift + .18 * small - .08 * crouch;
+      rig.root.position.y += hopHeight * lift + .18 * small - .08 * crouch;
       turn('hips', 0, 0, 0);
       turn('leftKnee', .5 * crouch);
       turn('rightKnee', .5 * crouch);
@@ -120,7 +122,7 @@ export function createRobot(THREE, scene, kit, sound, { spot = CAST_LAYOUT.robot
   for (let k = 0; k < 4; k++) mesh(new THREE.TorusGeometry(.03, .009, 3, 8), metal, 0, .24 + k * .025, 0, 1, 1, 1, head).rotation.x = Math.PI / 2;
   const light = new THREE.MeshLambertMaterial({ color: 0xfff2b0, emissive: 0x806a10, flatShading: true });
   mesh(round, light, 0, .9, 0, .085, .085, .085, body).name = 'Robot antenna light';
-  costume.dress(THREE, kit, { body });
+  const worn = costume.dress(THREE, kit, { body, head, light }) ?? {};
   const idleLight = light.emissive.clone(), letterLight = new THREE.Color();
   const arms = body.children.filter(child => child.name.startsWith('Robot') && child.name.endsWith('arm'));
   let time = 0, spin = 0, flash = 0;
@@ -140,7 +142,8 @@ export function createRobot(THREE, scene, kit, sound, { spot = CAST_LAYOUT.robot
       body.position.y = .55 + .03 * Math.sin(time * 2.2) + .12 * pulse(span(spin, [.1, .9]));
       body.rotation.z = .05 * Math.sin(time * 1.3);
       arms.forEach((arm, i) => { arm.rotation.z = (i ? 1 : -1) * (.2 + 1.1 * pulse(span(spin, [.05, .95])) + .9 * flash); });
-      light.emissive.copy(idleLight).lerp(letterLight, flash);
+      worn.react?.(spin);
+      light.emissive.copy(idleLight).multiplyScalar(worn.glow?.(time) ?? 1).lerp(letterLight, flash);
     },
   };
 }
