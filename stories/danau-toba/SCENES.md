@@ -48,12 +48,14 @@ Opening 11,8 detik (`PROMISE_STEPS`), lanjutan langsung dari Scene 1:
 ## Scene 3 — A Lunch for Father
 
 Beranda rumah Bolon keluarga, pagi cerah (satu-satunya scene desa 13 rumah). Kamera: titik
-tetap di depan halaman + putar di tempat (`rotateInPlace`). Opening 10,4 detik
-(`LUNCH_STEPS`), satu momen: Ibu membungkus nasi di daun pisang (0,8–3,2) dan uap naik.
-Samosir bangun dari tikar (2,6–3,6), berjalan singkat ke ujung meja (3,4–5), lalu berdiri
-menghadap kamera sambil mengendus aroma dengan senyum lebar selama ±2,6 detik (5,2–7,8).
-Ibu melipat bungkusan dan menyerahkannya (7,6–8,9). Samosir tidak lagi berjalan pergi
-ke sawah di scene ini.
+tetap di depan halaman + putar di tempat (`rotateInPlace`). Opening 10,6 detik
+(`LUNCH_STEPS`):
+- 0–3: close-up Ibu membungkus nasi di daun pisang, wajah ke kamera, uap naik; Samosir
+  duduk di tikar di sampingnya.
+- 2,6–4,6: Samosir bangun dan berjalan menyamping ke ujung meja (wajah tetap terlihat).
+- 4,8–7,3: Samosir menghadap kamera, mengendus aroma dengan senyum lebar.
+- 7,2–8,5: Ibu menoleh ke Samosir, melipat bungkusan, dan menyerahkannya.
+- 8,6–9,9: Ibu menunjuk jalan ke sawah ayah; Samosir mengangguk sambil memeluk bekal.
 
 - Bekal bergantian memutar cinematic Samosir mengendus nasi dan membuka
   sedikit bungkusnya pada reaksi singkat. Ibu menoleh saat cinematic.
@@ -76,11 +78,16 @@ ke sawah di scene ini.
 
 Jalan setapak di padang alang-alang yang cerah dengan satu pohon beringin besar
 (`meadow.js`): batang tebal berbanir, akar gantung, tajuk lebar; terasering dan bukit
-hanya terlihat jauh. Kamera: titik tetap + putar di tempat. Opening 10,2 detik
-(`NIBBLE_STEPS`), satu momen: Samosir datang lewat jalan setapak sambil membawa bekal
-(0–2,3), duduk di bawah beringin menghadap kamera (2,1–2,9), membuka daun pisang, lalu
-tiga suapan (3,9 / 5,2 / 6,5) sampai tersisa sebutir nasi (7). Ia terkejut, lalu
-menutup bungkusan dengan wajah bersalah (7,2–9,6).
+hanya terlihat jauh. Kamera: titik tetap + putar di tempat. Opening 11,1 detik
+(`NIBBLE_STEPS`):
+- 0–2,4: satu shot lebar beringin dan jalan setapak; Samosir datang dari kanan membawa
+  bekal, wajahnya terlihat.
+- 2,2–3: duduk di bawah beringin menghadap kamera.
+- 3–4: mengendus bekal (close-up wajah).
+- 3,9–5,1: menoleh ke kiri dan kanan, memastikan tidak ada yang melihat.
+- 5–5,6: membuka daun pisang; tiga suapan (5,9 / 6,9 / 7,9).
+- 8,4: tersisa sebutir nasi (kamera menunduk ke bungkusan), Samosir terkejut.
+- 8,6–10,6: menutup bungkusan dengan wajah bersalah.
 
 - Bungkusan bergantian memutar ulang ketiga suapan dengan kamera (`BITE_CINEMATIC`)
   dan membuka sedikit untuk mengintip.

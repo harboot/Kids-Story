@@ -11,11 +11,12 @@ import { createRiceParcel } from './lunch-props.js';
 import { BANYAN, createBanyanBird, createMeadow, MEADOW_PATH, meadowGround, SEAT } from './meadow.js';
 import { metadata } from './metadata.js';
 
-// Scene 4: on the way to the field Samosir sits down in the banyan's shade. He opens
-// the parcel "just for one bite", eats three, and only one grain is left. He wraps
-// it up again with a guilty face.
+// Scene 4: on the way to the field Samosir sits down in the banyan's shade. He sniffs
+// the parcel, glances left and right to see that nobody is watching, opens it "just for
+// one bite", eats three, and only one grain is left. He wraps it up with a guilty face.
 export const NIBBLE_STEPS = Object.freeze({
-  walk: [0, 2.3], sit: [2.1, 2.9], open: [2.8, 3.4], bites: [3.9, 5.2, 6.5], grain: 7, guilty: [7.2, 9.6], close: [8.6, 9.4], settle: 10.2,
+  walk: [0, 2.4], sit: [2.2, 3.0], sniff: [3.0, 4.0], glance: [3.9, 5.1], open: [5.0, 5.6],
+  bites: [5.9, 6.9, 7.9], grain: 8.4, guilty: [8.6, 10.6], close: [9.7, 10.4], settle: 11.1,
 });
 const S = NIBBLE_STEPS;
 const path = createPathMover(MEADOW_PATH);
@@ -26,11 +27,13 @@ export const NIBBLE_POSE = {
 export const NIBBLE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [3.2, .95, 1.0], angle: .75, distance: 4.6, height: 1.0 },
-    { t: 2.3, look: [SEAT.x, .8, SEAT.z], angle: .35, distance: 3.3, height: .5 },
-    { t: 4.5, look: [SEAT.x, .75, SEAT.z + .1], angle: .15, distance: 2.3, height: .6 },
-    { t: 6.8, look: [SEAT.x + .05, .55, SEAT.z + .2], angle: .4, distance: 2.0, height: .85 },
-    { t: 8.6, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 2.6, height: .55 },
+    // One wide shot of the banyan and the path, Samosir walking in from the right.
+    { t: 0, look: [2.9, 1.3, .2], angle: -.58, distance: 8, height: 1.0 },
+    { t: 2.4, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 3.0, height: .5 },
+    { t: 3.5, look: [SEAT.x, .85, SEAT.z + .1], angle: .05, distance: 2.2, height: .5 },
+    { t: 5.2, look: [SEAT.x, .75, SEAT.z + .1], angle: .15, distance: 2.3, height: .6 },
+    { t: 8.1, look: [SEAT.x + .05, .55, SEAT.z + .2], angle: .4, distance: 2.0, height: .85 },
+    { t: 9.6, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 2.6, height: .55 },
   ],
 });
 // The parcel's story tap replays the three bites from the opening of the leaf.
@@ -38,9 +41,10 @@ const REPLAY_FROM = S.sit[1] + .1;
 export const BITE_CINEMATIC = Object.freeze({
   duration: S.close[1] - REPLAY_FROM + .5, fromPose: true, absolute: true,
   keys: [
-    { t: 1.4, look: [SEAT.x, .75, SEAT.z + .1], angle: .15, distance: 2.3, height: .6 },
-    { t: 4.2, look: [SEAT.x + .05, .55, SEAT.z + .2], angle: .4, distance: 2.0, height: .85 },
-    { t: 5.6, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 2.6, height: .55 },
+    { t: 1.2, look: [SEAT.x, .85, SEAT.z + .1], angle: .05, distance: 2.2, height: .5 },
+    { t: 2.4, look: [SEAT.x, .75, SEAT.z + .1], angle: .15, distance: 2.3, height: .6 },
+    { t: 5.0, look: [SEAT.x + .05, .55, SEAT.z + .2], angle: .4, distance: 2.0, height: .85 },
+    { t: 6.5, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 2.6, height: .55 },
   ],
 });
 export const nibbleGround = meadowGround;
@@ -79,18 +83,22 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
     if (!reducedMotion() && playing) {
       for (const bite of S.bites) if (clock.passed(bite) || retell.passed(bite - REPLAY_FROM)) sound('bite');
       if (clock.passed(S.open[0]) || retell.passed(S.open[0] - REPLAY_FROM) || clock.passed(S.close[0])) sound('wrap');
+      if (clock.passed(S.sniff[0]) || retell.passed(S.sniff[0] - REPLAY_FROM)) sound('sniff');
     }
     const going = smooth(span(time, S.walk));
     const place = path.progress(going);
     samosir.object.position.set(...place.position);
     heading = clock.settled ? SEAT.yaw : turnToward(heading, going < .85 ? place.yaw : SEAT.yaw, dt, 4.2);
-    samosir.object.rotation.y = heading;
+    // Seated, he glances left and right before opening the leaf.
+    const glance = Math.sin(Math.PI * 2 * span(time, S.glance)) * hold(time, [S.glance[0] + .1, S.glance[1] - .3], .3);
+    samosir.object.rotation.y = heading + .42 * glance;
     const walk = hold(time, [S.walk[0], S.walk[1] - .3], .3);
     const peekTime = peek.t;
     const posed = t => {
       const eat = Math.max(...S.bites.map(bite => hold(t, [bite - .35, bite + .05], .26)));
       const seated = smooth(span(t, S.sit));
       return {
+        sniff: .9 * hold(t, [S.sniff[0] + .1, S.sniff[1] - .3], .35),
         eat, carry: .88 * (1 - seated) + .5 * (1 - eat) * seated, crouch: .56 * seated,
         sad: .5 * hold(t, [S.guilty[0], 99], .6), surprise: .5 * hold(t, [S.grain - .2, S.grain + .5], .25),
       };
@@ -103,15 +111,15 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
     const { eat } = now;
     const bitesTaken = S.bites.reduce((total, bite) => total + smooth(span(time, [bite, bite + .27])), 0);
     samosir.pose(idle, {
-      dt, walk, stride: gait.update(dt, walk), eat, carry: now.carry, crouch: now.crouch, sad: now.sad,
+      dt, walk, stride: gait.update(dt, walk), eat, sniff: now.sniff, carry: now.carry, crouch: now.crouch, sad: now.sad,
       surprise: now.surprise + .3 * pulse(peekTime, 2.2), wave: .5 * pulse(wave.update(dt), 2.2),
-      expression: time >= S.guilty[0] ? 'sad' : time >= S.open[0] ? 'smile' : undefined,
+      expression: time >= S.guilty[0] ? 'sad' : time >= S.sniff[0] ? 'smile' : undefined,
     });
 
     samosir.object.updateMatrixWorld(true);
     samosir.object.localToWorld(carryPoint.set(.015, .72 - .19 * smooth(span(time, S.sit)), .32));
     parcel.object.position.copy(carryPoint);
-    parcel.object.rotation.y = heading;
+    parcel.object.rotation.y = samosir.object.rotation.y;
     const open = (replaying ? smooth(replayTime / .7) : smooth(span(time, S.open))) * (1 - smooth(span(time, S.close)));
     parcel.fold(1 - Math.max(open * (1 - .28 * eat), .6 * pulse(peekTime, 2.2)));
     parcel.portion(1 - bitesTaken / S.bites.length);

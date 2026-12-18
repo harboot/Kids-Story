@@ -508,3 +508,26 @@ test('Scene 7: in heavy rain Ibu and Samosir cross the bamboo bridge and stay ab
   assert.ok(Math.abs(mother.position.x - startX) < .01);
   loader.unload();
 });
+
+test('Scene 3 ends with Ibu turning to point the way; Scene 4 has a sniff and a glance before the bites', () => {
+  assert.ok(LUNCH_STEPS.point[0] >= LUNCH_STEPS.hand[1], 'Ibu points after the hand-over');
+  assert.ok(LUNCH_INTRO.duration <= 11);
+  const lunch = buildScene(story.load().sceneFactories, at('lunch'));
+  const ibu = lunch.scene.scene.getObjectByName('The woman from the golden fish');
+  const startYaw = ibu.rotation.y;
+  for (let i = 0; i < LUNCH_STEPS.point[1] * 60; i++) lunch.scene.update(1 / 60);
+  assert.ok(ibu.rotation.y - startYaw > .4, 'Ibu turns toward Samosir');
+  lunch.loader.unload();
+
+  assert.ok(NIBBLE_STEPS.sniff[1] <= NIBBLE_STEPS.open[0] && NIBBLE_STEPS.glance[1] <= NIBBLE_STEPS.open[0] + .2);
+  assert.ok(NIBBLE_INTRO.duration <= 11.5);
+  const nibble = buildScene(story.load().sceneFactories, at('nibble'));
+  const samosir = nibble.scene.scene.getObjectByName('Samosir');
+  let low = Infinity, high = -Infinity;
+  for (let i = 0; i < NIBBLE_STEPS.open[0] * 60; i++) {
+    nibble.scene.update(1 / 60);
+    if (i / 60 > NIBBLE_STEPS.glance[0]) { low = Math.min(low, samosir.rotation.y); high = Math.max(high, samosir.rotation.y); }
+  }
+  assert.ok(high - low > .5, 'he looks left and right');
+  nibble.loader.unload();
+});
