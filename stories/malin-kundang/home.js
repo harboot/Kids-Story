@@ -7,6 +7,7 @@ import { createGadang } from './village.js';
 // below the edge of the hill, toward +z.
 export const HOUSE = Object.freeze({ x: 0, z: -2.6, width: 3.3, depth: 2.6, floor: 1.08, wall: 1.62 });
 export const PORCH = Object.freeze({ depth: .9, steps: 5 });
+export const DOOR = Object.freeze({ x: -.55, width: .9, height: 1.45 });
 const edge = 15.5, drop = 6.5;
 
 /** The highest point the camera must clear at (x, z) in the yard. */
@@ -32,11 +33,17 @@ function createStiltHouse(THREE, scene, kit) {
   // Walls of vertical boards, a door and a window with wooden shutters.
   for (let i = 0; i < 11; i++) {
     const bx = -width / 2 + (i + .5) * width / 11;
-    mesh(box, i % 2 ? plank : board, bx, floor + wall / 2, depth / 2, width / 11 + .01, wall, .07, house);
+    if (Math.abs(bx - DOOR.x) < DOOR.width / 2) {
+      mesh(box, i % 2 ? plank : board, bx, floor + DOOR.height + (wall - DOOR.height) / 2, depth / 2, width / 11 + .01, wall - DOOR.height, .07, house);
+    } else mesh(box, i % 2 ? plank : board, bx, floor + wall / 2, depth / 2, width / 11 + .01, wall, .07, house);
   }
   mesh(box, board, 0, floor + wall / 2, -depth / 2, width, wall, .07, house);
   for (const side of [-1, 1]) mesh(box, board, side * width / 2, floor + wall / 2, 0, .07, wall, depth, house);
-  mesh(box, dark, -.55, floor + .78, depth / 2 + .04, .72, 1.42, .03, house).name = 'House doorway';
+  // The dark room behind the doorway and a door leaf that swings open (scene 1).
+  mesh(box, dark, DOOR.x, floor + DOOR.height / 2, depth / 2 - .5, DOOR.width + .2, DOOR.height, .04, house);
+  const door = addGroup(THREE, house, 'House door', DOOR.x - DOOR.width / 2, floor, depth / 2 + .05);
+  mesh(box, plank, DOOR.width / 2, DOOR.height / 2, 0, DOOR.width - .04, DOOR.height - .02, .05, door);
+  mesh(box, post, DOOR.width - .12, DOOR.height * .5, .04, .05, .12, .04, door);
   mesh(box, dark, .9, floor + 1.02, depth / 2 + .04, .62, .5, .03, house);
   for (const side of [-1, 1]) mesh(box, plank, .9 + side * .43, floor + 1.02, depth / 2 + .06, .24, .52, .03, house);
   // Porch rail and stairs down to the yard.
@@ -69,7 +76,7 @@ function createStiltHouse(THREE, scene, kit) {
     const end = mesh(new THREE.ShapeGeometry(gable), board, side * (width / 2 + .01), eave, PORCH.depth / 2, 1, 1, 1, house);
     end.rotation.y = side * Math.PI / 2;
   }
-  return house;
+  return { house, door };
 }
 
 function createBanana(THREE, parent, kit, x, z, turn) {
@@ -114,7 +121,7 @@ export function createHomeSet(THREE, scene, kit) {
     mesh(round, matte(0x7d9a8c), x, -.4, z, w, h, w * .6, mountains);
     mesh(facet, matte(0x87a395), x - w * .25, -.5, z + 2, w * .7, h * .75, w * .44, mountains);
   }
-  const house = createStiltHouse(THREE, scene, kit);
+  const { house, door } = createStiltHouse(THREE, scene, kit);
   const bananas = BANANAS.map(([x, z], i) => createBanana(THREE, scene, kit, x, z, i * 1.9));
   const trunk = matte(0x8a6447);
   for (const [x, z, h] of PALMS) {
@@ -136,5 +143,5 @@ export function createHomeSet(THREE, scene, kit) {
   for (let i = 0; i < 9; i++) mesh(box, bamboo, 4.3, .45, -1.5 + i * .45, .07, .9, .07);
   for (const y of [.35, .72]) mesh(box, bamboo, 4.3, y, .3, .05, .05, 3.7);
   for (let i = 0; i < 6; i++) mesh(new THREE.CylinderGeometry(.07, .07, 1, 6), matte(0x8b6a4a), .9 + (i % 3) * .15, .1 + Math.floor(i / 3) * .13, -2.4, 1, 1, 1).rotation.x = Math.PI / 2;
-  return { house, bananas };
+  return { house, door, bananas };
 }

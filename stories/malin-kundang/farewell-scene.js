@@ -26,7 +26,7 @@ const motherPath = createPathMover([[-.78, 0, .52], [-.2, 0, 1.05], [.35, 0, 1.4
 const shoreSurface = [-3.5, -.13, 2.89];
 export const FAREWELL_POSE = {
   position: [shoreSurface[0], shoreSurface[1] + 1.7, shoreSurface[2]],
-  target: [-.78, 1.16, .52],
+  target: [1.6, 1.2, 2.6],
   framing: { verticalFov: 55, maxDistanceScale: 1 },
   rotateInPlace: true,
   lookUpLimit: 75,
@@ -34,11 +34,11 @@ export const FAREWELL_POSE = {
 export const FAREWELL_INTRO = {
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-1.5, 2.5, -3], angle: .34, distance: 13, height: 5 },
+    { t: 0, look: [1.2, 1.2, 2], angle: .95, distance: 12, height: 4.2 },
     { t: 2.4, look: [.8, 1.1, 1.4], angle: .7, distance: 5, height: 1.1 },
     { t: 4.6, look: [2.2, 1, 2.6], angle: .25, distance: 5.4, height: 1 },
-    { t: 7.4, look: [3.6, 1.3, 4], angle: -.5, distance: 7.5, height: 1.8 },
-    { t: 9.6, look: [-.3, 1.2, 1.1], angle: -.75, distance: 4.4, height: .6 },
+    { t: 6.8, look: [3.2, 1.2, 3.4], angle: -2.16, distance: 5.6, height: .7 },
+    { t: 8.9, look: [.35, 1.3, 1.4], angle: .3, distance: 3.6, height: .3 },
   ],
 };
 export const farewellGround = coastGround;
@@ -116,7 +116,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     fish.rotation.z = .62 * leap * Math.sin(fishTime * 6);
     shoreWaves(reducedMotion() ? 1.12 : time);
     gags.update(dt);
-    boat.position.set(BOAT[0] + 3.9 * departure, BOAT[1] + .028 * Math.sin(time * 1.9) + .034 * sailPulse, BOAT[2] + 2.6 * departure);
+    boat.position.set(BOAT[0] + 9.5 * departure, BOAT[1] + .028 * Math.sin(time * 1.9) + .034 * sailPulse, BOAT[2] + 6.5 * departure);
     boat.rotation.x = (.026 + .047 * sailPulse) * Math.sin(time * 2.7);
     boat.rotation.y = -.54 * departure;
     sail.scale.y = .23 + .77 * Math.max(smooth(span(t, S.sail)), sailPulse);

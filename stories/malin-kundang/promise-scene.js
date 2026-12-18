@@ -4,29 +4,32 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
-import { createHomeSet, homeGround, HOUSE, PORCH } from './home.js';
+import { createHomeSet, DOOR, homeGround, HOUSE, PORCH } from './home.js';
 import { metadata } from './metadata.js';
 
-// Scene 1: Malin comes down the stairs of Ibu's little house, kisses her hand and
-// takes the rice parcel she wrapped for his journey. One beat, unhurried.
+// Scene 1: Malin opens the door of Ibu's little house and comes down the stairs. She
+// watches him come; he kisses her hand and takes the rice parcel she wrapped, then walks
+// off down the path toward the sea, turns and waves (scene 2 starts on that beach).
 const porchFront = HOUSE.z + HOUSE.depth / 2 + PORCH.depth;
 const stairsFoot = porchFront + PORCH.steps * .3;
 export const PROMISE_STEPS = Object.freeze({
-  stairs: [.6, 3.4], kiss: [4, 6.1], parcel: [6.5, 8.3], wave: [8.6, 10.4], settle: 10.8,
+  door: [.3, 1.1], stairs: [1, 3.6], kiss: [4, 6], parcel: [6.3, 7.9], leave: [8.2, 10.4], wave: [10.5, 12.3], settle: 12.6,
 });
 export const PROMISE_LAYOUT = Object.freeze({
-  malin: [-.35, 0, 1.05], mother: [-1, 0, 1.75], hen: [2.3, 0, 1.6], rack: [-2.6, 0, 1.4],
+  malin: [-.35, 0, 1.05], mother: [-1, 0, 1.75], leave: [.55, 0, 3.45], hen: [2.3, 0, 1.6], rack: [-2.6, 0, 1.4],
 });
+const doorX = HOUSE.x + DOOR.x, inside = HOUSE.z + HOUSE.depth / 2 - .32;
 const stairs = createPathMover([
-  [-.55, HOUSE.floor, HOUSE.z + HOUSE.depth / 2 + .2], [-.55, HOUSE.floor, porchFront - .1], [-.55, 0, stairsFoot + .1], [-.4, 0, .75], PROMISE_LAYOUT.malin,
+  [doorX, HOUSE.floor, inside], [doorX, HOUSE.floor, porchFront - .1], [doorX, 0, stairsFoot + .1], [-.4, 0, .75], PROMISE_LAYOUT.malin,
 ]);
+const leave = createPathMover([PROMISE_LAYOUT.malin, [-.1, 0, 1.9], [.35, 0, 2.7], PROMISE_LAYOUT.leave]);
 
 export const PROMISE_POSE = {
   position: [3.4, 1.7, 4.6],
-  target: [-.5, 1.25, .9],
+  target: [-.3, 1.25, 2.3],
   framing: { verticalFov: 55, maxDistanceScale: 1 },
   rotateInPlace: true,
   lookUpLimit: 75,
@@ -34,16 +37,17 @@ export const PROMISE_POSE = {
 export const PROMISE_INTRO = Object.freeze({
   duration: PROMISE_STEPS.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 2.2, -2.2], angle: .35, distance: 14, height: 5.6 },
-    { t: 2.6, look: [-.45, 1.5, -.2], angle: .5, distance: 6.2, height: 1.3 },
-    { t: 4.9, look: [-.68, 1.25, 1.4], angle: 1.25, distance: 3.4, height: .35 },
-    { t: 7.4, look: [-.68, 1.15, 1.4], angle: .6, distance: 3.3, height: .3 },
+    { t: 0, look: [0, 1.6, -1.5], angle: .2, distance: 19, height: 3.2 },
+    { t: 2.4, look: [-.5, 1.8, -.8], angle: .45, distance: 5.8, height: .6 },
+    { t: 4.8, look: [-.68, 1.25, 1.4], angle: 1.25, distance: 3.4, height: .35 },
+    { t: 7.1, look: [-.68, 1.15, 1.4], angle: .6, distance: 3.3, height: .3 },
+    { t: 9.6, look: [-.2, 1.2, 2.5], angle: 1.45, distance: 5, height: .6 },
   ],
 });
-export const KISS = Object.freeze({ end: 4.2 });
-export const KISS_CINEMATIC = Object.freeze({
-  duration: 4.8, fromPose: true, absolute: true,
-  keys: [{ t: 1.1, look: [-.68, 1.2, 1.4], angle: 1.3, distance: 3.2, height: .3 }, { t: 3.5, look: [-.68, 1.2, 1.4], angle: 1.15, distance: 3.3, height: .35 }],
+export const GOODBYE = Object.freeze({ end: 3.8 });
+export const GOODBYE_CINEMATIC = Object.freeze({
+  duration: 4.6, fromPose: true, absolute: true,
+  keys: [{ t: 1.1, look: [-.2, 1.25, 2.6], angle: 1.5, distance: 4.4, height: .4 }, { t: 3.4, look: [-.2, 1.25, 2.6], angle: 1.3, distance: 4.5, height: .45 }],
 });
 export const promiseGround = homeGround;
 
@@ -133,7 +137,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE, intro: PROMISE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { bananas } = createHomeSet(THREE, scene, kit);
+  const { bananas, door } = createHomeSet(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'malin', PROMISE_LAYOUT.malin[0], PROMISE_LAYOUT.malin[2], Math.PI, sound);
   const mother = createVillager(THREE, scene, kit, 'mother', PROMISE_LAYOUT.mother[0], PROMISE_LAYOUT.mother[2], Math.PI, sound);
   const hen = createChickens(THREE, scene, kit, sound);
@@ -143,30 +147,36 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const from = new THREE.Vector3(), to = new THREE.Vector3();
   const S = PROMISE_STEPS;
 
-  // Malin and Ibu face each other at the foot of the stairs.
-  const facing = Math.atan2(PROMISE_LAYOUT.mother[0] - PROMISE_LAYOUT.malin[0], PROMISE_LAYOUT.mother[2] - PROMISE_LAYOUT.malin[2]);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !malin.busy && !mother.busy });
-  const kiss = createActionClock(KISS.end);
+  // Malin and Ibu face each other at the foot of the stairs; at the end he looks back at her.
+  const at = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
+  const facing = at(PROMISE_LAYOUT.malin, PROMISE_LAYOUT.mother), lookBack = at(PROMISE_LAYOUT.leave, PROMISE_LAYOUT.mother);
+  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  const goodbye = createActionClock(GOODBYE.end);
   const story = createStoryTap({
-    plan: KISS_CINEMATIC, ready: () => clock.settled && !kiss.active,
-    playing: () => kiss.active, start: () => { kiss.start(); sound('parting'); }, react: () => mother.onTap(),
+    plan: GOODBYE_CINEMATIC, ready: () => clock.settled && !goodbye.active,
+    playing: () => goodbye.active, start: () => { goodbye.start(); sound('parting'); }, react: () => mother.onTap(),
   });
   const bananaTap = createActionClock(2.2);
-  let time = 0;
+  let time = 0, motherYaw = Math.PI;
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt), again = kiss.update(dt);
-    const walking = smooth(span(t, S.stairs));
-    const step = stairs.progress(walking);
+    const t = clock.update(dt), again = goodbye.update(dt);
+    door.rotation.y = 1.6 * smooth(span(t, S.door)) * (1 - smooth(span(t, [S.stairs[0] + 1.4, S.stairs[0] + 2.2])) * .85);
+    const walking = smooth(span(t, S.stairs)), going = smooth(span(t, S.leave));
+    const step = going > 0 ? leave.progress(going) : stairs.progress(walking);
     malin.object.position.set(...step.position);
-    malin.object.rotation.y = walking < 1 ? step.yaw : facing;
-    if (walking >= 1) malin.object.rotation.y = facing - .2 * hold(t, S.wave, .7);
-    const bow = Math.max(hold(t, S.kiss, .6), again < 0 ? 0 : hold(again, [.4, 3.4], .6));
-    const taking = hold(t, S.parcel, .5);
-    malin.pose(dt, { walk: hold(t, [S.stairs[0], S.stairs[1] - .3], .3), farewell: Math.max(bow, .7 * taking) });
-    mother.object.rotation.y = facing + Math.PI;
-    mother.pose(dt, { farewell: .3 * bow, reach: Math.max(.45 * bow, .8 * taking), wave: hold(t, S.wave, .7) });
+    if (going > 0) malin.object.rotation.y = going < 1 ? step.yaw : step.yaw + (lookBack - step.yaw) * smooth(span(t, [S.leave[1], S.leave[1] + .6]));
+    else malin.object.rotation.y = walking < 1 ? step.yaw : facing;
+    const bow = hold(t, S.kiss, .6), taking = hold(t, S.parcel, .5);
+    const waving = Math.max(hold(t, S.wave, .7), again < 0 ? 0 : hold(again, [.2, 3.4], .7));
+    malin.pose(dt, { walk: Math.max(hold(t, [S.stairs[0], S.stairs[1] - .3], .3), hold(t, [S.leave[0], S.leave[1] - .3], .34)),
+      farewell: Math.max(bow, .7 * taking), wave: .85 * waving });
+    // Ibu watches Malin all the time: as he comes down, and as he goes.
+    const toMalin = Math.atan2(malin.object.position.x - PROMISE_LAYOUT.mother[0], malin.object.position.z - PROMISE_LAYOUT.mother[2]);
+    motherYaw = dt > 0 ? turnToward(motherYaw, toMalin, dt, 2.2) : toMalin;
+    mother.object.rotation.y = motherYaw;
+    mother.pose(dt, { farewell: .3 * bow, reach: Math.max(.45 * bow, .8 * taking), wave: waving, lowered: .4 * hold(t, [S.leave[0] + .6, S.wave[0]], .6) });
     // The parcel waits in Ibu's hand until she gives it; Malin keeps it.
     const handOver = smooth(span(t, [S.parcel[0] + .4, S.parcel[1] - .4]));
     scene.updateMatrixWorld();
@@ -182,13 +192,16 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     });
     hen.update(dt);
     rack.update(dt);
+    if (clock.active && clock.passed(S.door[0])) sound('lantern');
     if (clock.active && clock.passed(S.kiss[0] + .3)) sound('parting');
     if (clock.active && clock.passed(S.parcel[0] + .4)) sound('greet');
+    if (clock.active && clock.passed(S.wave[0])) sound('parting');
   }
   function reset() {
     time = 0;
     clock.reset();
-    kiss.reset();
+    goodbye.reset();
+    motherYaw = Math.PI;
     story.reset();
     bananaTap.reset();
     malin.reset();
