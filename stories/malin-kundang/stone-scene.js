@@ -20,7 +20,7 @@ const settle = 13.85, grounding = 3.24;
 const ISLAND = [12, 0, 22];
 export const STONE_STEPS = Object.freeze({ stone: [7.66, 11.5], clear: [9.5, 12.5] });
 const finalSpot = [-.75, 0, .72];
-const escape = createPathMover([[.94, .97, 2.97], [.58, .08, 1.7], [-.06, 0, 1.15], finalSpot]);
+const escape = createPathMover([[1.9, 1.38, 3.2], [.58, .08, 1.7], [-.06, 0, 1.15], finalSpot]);
 export const STONE_POSE = {
   position: [-2.89, 1.76, 1.18],
   target: [finalSpot[0], .76, finalSpot[2]],
@@ -29,7 +29,7 @@ export const STONE_INTRO = {
   duration: settle, absolute: true,
   keys: [
     { t: 0, look: [5.28, 4.4, 6.72], angle: -.52, distance: 16.4, height: 4.55 },
-    { t: 3.11, look: [2.43, 2.63, 3.58], angle: -.72, distance: 9.45, height: 2.83 },
+    { t: 3.11, look: [2.43, 2.63, 3.58], angle: -.72, distance: 9.45, height: 4.2 },
     { t: 5.52, look: [.16, 1.19, 1.05], angle: -.71, distance: 6.54, height: 1.81 },
     { t: 8.54, look: [-.57, .8, .69], angle: -.66, distance: 3.9, height: 1.36 },
     { t: 10.67, look: [-.64, .69, .74], angle: -.36, distance: 3.93, height: 1.13 },
@@ -99,7 +99,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const gags = createStoneGags(THREE, scene, kit, sound);
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'adult', .94, 2.97, -2, sound);
-  const mother = createVillager(THREE, scene, kit, 'mother', -3.95, -1.85, .87, sound);
+  const mother = createVillager(THREE, scene, kit, 'mother', 1.6, -.4, -1.13, sound);
   const stoneColors = createStoneColors(THREE, malin.object);
   const rain = createRain(THREE, scene);
   const clouds = addGroup(THREE, scene, 'Storm clouds', 0, 10.1, -12.5);
