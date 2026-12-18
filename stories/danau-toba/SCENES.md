@@ -88,24 +88,22 @@ menutup bungkusan dengan wajah bersalah (7,2–9,6).
 
 ## Scene 5 — The Broken Promise
 
-Pembuka memperlihatkan hamparan sawah tanpa rumah, diapit sungai, hutan
-dan gunung. Kamera mengikuti Samosir ke pohon di tepi pematang. Tiga
-suapan menyisakan sebutir nasi. Samosir menyerahkan bungkusan kepada Toba
-di sawah. Saat melihat isi bekal, Toba menunjuk sambil marah dan melanggar
-janjinya. Kamera mengikuti Samosir yang berlari ke arah rumah.
+Sawah bertingkat tempat Toba bekerja, siang. Kamera: titik tetap di depan keduanya + putar
+di tempat. Opening 10,8 detik (`BROKEN_STEPS`), satu momen: Samosir datang dan
+menyerahkan bekal (0–3), Toba membuka daun dan melihat sebutir nasi (3–5), lalu menunjuk
+dan berteriak "You child of a fish!" dengan wajah marah selama ±3 detik (5–8,2). Samosir
+terkejut lalu menunduk sedih dan mundur selangkah (7,8–10,3). Kamera dekat ke wajah Toba
+saat marah dan ke wajah Samosir saat sedih. Samosir tidak berlari pulang di scene ini.
 
-- Ketuk bungkusan di batu untuk memutar ulang ketiga suapan dengan kamera.
-  Pada ketukan berikutnya daun menutup sebentar lalu membuka lagi.
-- Capung naik dari tangkai rumput ke ikat kepala hijau Samosir. Ia ikut terbawa
-  saat Samosir bergerak, lalu terbang kembali.
+- Bungkusan di tangan Toba bergantian memperlihatkan sebutir nasi dari dekat
+  (`GRAIN_CINEMATIC`) dan membuka sedikit.
 - Toba dan Samosir bisa merespons ketukan dengan lambaian.
 - Ketuk orang-orangan sawah agar berjoget sampai topi jeraminya melompat.
 - Ketuk induk bebek agar anak-anaknya ikut berbaris dengan langkah bergoyang.
 - Ketuk siput agar merayap sambil memutar payung bunganya.
 - Lima lereng sawah memiliki teras melengkung dengan tujuh hingga sepuluh
-  tingkat, tanggul hijau, dan petak padi keemasan. Kamera pembuka memperlihatkan
-  jenjangnya sebelum turun ke petak berpadi di dekat Samosir.
-- Pohon tempat Samosir berhenti memiliki akar, cabang, dan tajuk berlapis.
+  tingkat, tanggul hijau, dan petak padi keemasan.
+- Pohon di tepi pematang memiliki akar, cabang, dan tajuk berlapis.
   Bunga liar, kilau sungai yang bergerak, dan awan rendah mengisi lembah.
 
 ## Scene 6 — A Lake and an Island

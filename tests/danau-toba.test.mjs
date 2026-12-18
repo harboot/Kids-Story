@@ -8,7 +8,7 @@ import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, lakeGround } from '../stories/danau
 import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
-import { BITE_REPLAY, BROKEN_INTRO, BROKEN_POSE, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
+import { BROKEN_INTRO, BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_INTRO, LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
@@ -22,7 +22,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [PROMISE_INTRO, CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [NIBBLE_INTRO, BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
     for (const plan of [LUNCH_INTRO, LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
-    for (const plan of [BROKEN_INTRO, BITE_REPLAY]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
+    for (const plan of [BROKEN_INTRO, GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
     assertCameraClear(ISLAND_VIEW, (x, z) => Math.max(lakeLevel, lakeGround(x, z)), 38, scale, LAKE_POSE);
     const orbit = createSceneOrbit(LAKE_POSE);
@@ -72,42 +72,35 @@ test('Samosir gets up, takes the parcel, and can replay the sniff while the yard
   loader.unload();
 });
 
-test('three bites leave one grain, Toba breaks his promise, and the field interactions reset', () => {
+test('Scene 5: Toba opens the parcel, sees one grain, and shouts for ±3 s while Samosir hangs his head', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('broken-promise'), { playCue(cue) { cues.push(cue); return true; } });
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  assert.equal(at('broken-promise'), 4);
+  assert.ok(BROKEN_INTRO.duration <= 12);
+  assert.ok(BROKEN_STEPS.shout[1] - BROKEN_STEPS.shout[0] >= 3, 'the outburst is held');
   const child = scene.scene.getObjectByName('Samosir');
-  const parcel = scene.tapTargets.find(target => target.id === 'field-parcel');
-  const dragonfly = scene.tapTargets.find(target => target.id === 'dragonfly');
+  const toba = scene.scene.getObjectByName('Toba');
   const grain = scene.scene.getObjectByName('Last grain of rice');
-  const food = scene.scene.getObjectByName('Rice and side dish');
-  assert.equal(grain.visible, false);
-  assert.equal(food.visible, true);
-  advance(5);
-  assert.equal(cues.filter(cue => cue === SOUNDS.bite).length, 3);
-  assert.equal(grain.visible, true);
-  assert.equal(food.visible, false);
-  advance(5);
+  const parcel = scene.tapTargets.find(target => target.id === 'field-parcel');
+  assert.equal(grain.visible, true, 'only one grain is left from Scene 4');
+  assert.equal(cues.filter(cue => cue === SOUNDS.bite).length, 0);
+  advance(BROKEN_STEPS.shout[0] + 1);
   assert.ok(cues.includes(SOUNDS.outburst));
-  const fieldZ = child.position.z;
-  advance(4);
-  assert.ok(child.position.z < fieldZ - 2);
-  assert.equal(parcel.cinematic(), BITE_REPLAY);
+  assert.ok(parcel.object.position.distanceTo(toba.position) < 1, 'Toba holds the parcel');
+  const [cx, , cz] = BROKEN_POSE.position;
+  for (const figure of [child, toba]) {
+    assert.ok(Math.abs(figure.rotation.y - Math.atan2(cx - figure.position.x, cz - figure.position.z)) < 1.2, `${figure.name} is turned toward the camera`);
+  }
+  const zBefore = child.position.z;
+  advance(6);
+  assert.ok(Math.abs(child.position.z - zBefore) < .3, 'Samosir does not run off in this scene');
+  assert.equal(parcel.cinematic(), GRAIN_CINEMATIC);
   parcel.onTap();
-  advance(1.1);
-  assert.equal(food.visible, true);
-  advance(4.7);
-  assert.equal(grain.visible, true);
+  advance(GRAIN_CINEMATIC.duration + .2);
   assert.equal(parcel.cinematic(), null);
-  const perch = dragonfly.object.position.clone();
-  dragonfly.onTap();
-  advance(1.1);
-  assert.ok(dragonfly.object.position.y > perch.y + .35);
-  advance(2);
-  assert.ok(dragonfly.object.position.distanceTo(perch) < .001);
   scene.reset();
-  assert.equal(food.visible, true);
-  assert.equal(grain.visible, false);
+  assert.ok(parcel.object.position.distanceTo(toba.position) > 1);
   loader.unload();
 });
 

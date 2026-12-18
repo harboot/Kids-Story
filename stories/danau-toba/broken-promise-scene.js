@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createValleyCharacter } from './characters.js';
@@ -11,39 +11,42 @@ import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { terraceGround } from './rice-terraces.js';
 import { createFieldLife } from './field-life.js';
-import { createDragonfly } from './dragonfly.js';
 import { createValley, hillHeight, valley } from './valley.js';
 
 const [treeX, treeZ] = valley.restTree;
 const stoneX = treeX - .69, stoneZ = treeZ + .19;
-const start = [-4.42, 0, -.63], rest = [-2.72, 0, 2.43], father = [-4.25, 0, 4.86];
-const meet = [-3.09, 0, 4.68], homeward = [-2.77, 0, 1.12];
-const toTree = createPathMover([start, [-2.72, 0, .47], rest]);
-const toFather = createPathMover([rest, [-2.52, 0, 3.7], meet]);
-const goHome = createPathMover([meet, [-2.27, 0, 3.28], homeward]);
-const fromHome = createPathMover([homeward, rest]);
-const settle = 13.75;
-const bites = [2.65, 3.52, 4.39];
-
-export const BROKEN_POSE = { position: [1.18, 3.38, 6.35], target: [-3.05, .88, 2.95] };
-export const BROKEN_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [-8.4, 2.20, -2.5], angle: .61, distance: 12.65, height: 7.1 },
-    { t: 2.52, look: [stoneX - .14, .88, stoneZ], angle: .24, distance: 3.92, height: 1.55 },
-    { t: 4.75, look: [stoneX - .22, .88, stoneZ], angle: .10, distance: 3.53, height: 1.48 },
-    { t: 8.55, look: [-3.67, .94, 4.78], angle: .23, distance: 4.22, height: 1.43 },
-    { t: 10.1, look: [-3.66, 1.12, 4.8], angle: .14, distance: 3.64, height: 1.49 },
-    { t: 11.95, look: [-2.69, 1.03, 2.22], angle: .63, distance: 4.85, height: 1.75 },
-  ],
+const father = [-4.25, 0, 4.86], meet = [-3.09, 0, 4.68];
+const toFather = createPathMover([[-2.55, 0, 2.6], [-2.6, 0, 3.9], meet]);
+// Scene 5: Samosir hands the parcel to Toba in the rice terraces. Toba opens it and sees
+// one grain of rice. Angry, he points and shouts "You child of a fish!" (held for ±3 s),
+// and Samosir startles, then hangs his head. He runs home in the next scene.
+export const BROKEN_STEPS = Object.freeze({
+  walk: [0, 1.9], offer: [1.8, 3.0], open: [3.0, 3.9], look: [3.9, 5.0], shout: [5.0, 8.2], sad: [7.8, 10.3], settle: 10.8,
+});
+const S = BROKEN_STEPS;
+const TOBA_YAW = .95, CHILD_YAW = -.95;
+export const BROKEN_POSE = {
+  position: [-3.67, 1.65, 8.4], target: [-3.67, 1.0, 4.77],
+  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const BITE_REPLAY = {
-  duration: 5.7, fromPose: true, absolute: true,
+export const BROKEN_INTRO = Object.freeze({
+  duration: S.settle, absolute: true,
   keys: [
-    { t: 1.35, look: [stoneX - .24, .87, stoneZ], angle: .25, distance: 3.69, height: 1.45 },
-    { t: 3.95, look: [stoneX - .24, .88, stoneZ], angle: .12, distance: 3.61, height: 1.46 },
+    { t: 0, look: [-3.0, .95, 4.3], angle: .5, distance: 4.2, height: .8 },
+    { t: 2.4, look: [-3.67, 1.0, 4.77], angle: .05, distance: 3.6, height: .55 },
+    { t: 4.3, look: [-4.1, .9, 4.85], angle: .9, distance: 2.4, height: .6 },
+    { t: 6.1, look: [-4.15, 1.3, 4.85], angle: .95, distance: 2.6, height: .3 },
+    { t: 8.4, look: [-3.15, 1.0, 4.68], angle: -.9, distance: 2.4, height: .45 },
   ],
-};
+});
+// The parcel's story tap: a close look at the single grain in Toba's hands.
+export const GRAIN_CINEMATIC = Object.freeze({
+  duration: 4.4, fromPose: true, absolute: true,
+  keys: [
+    { t: 1.3, look: [-4.0, .95, 4.85], angle: .9, distance: 1.9, height: .55 },
+    { t: 3, look: [-4.0, .95, 4.85], angle: .7, distance: 2.0, height: .6 },
+  ],
+});
 
 export function brokenGround(x, z) {
   const distanceFromTrunk = Math.hypot(x - treeX, z - treeZ);
@@ -78,114 +81,78 @@ function createFieldProps(THREE, scene, kit) {
 
 export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, round, matte } = kit;
   const sound = createStorySound(audio);
   const { sun } = createValley(THREE, scene, kit, { detailedFields: true, lowerRiver: true, fieldLandscape: true });
   sun.color.setHex(0xffdaa7);
   const fieldLife = createFieldLife(THREE, scene, kit, sound, reducedMotion);
   createFieldProps(THREE, scene, kit);
-  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start[0], z: start[2], yaw: 1.02, animateFace: true });
-  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: 1.12, animateFace: true });
+  const start = toFather.progress(0);
+  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: start.position[0], z: start.position[2], yaw: start.yaw, animateFace: true });
+  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: father[0], z: father[2], yaw: TOBA_YAW, animateFace: true });
   const parcel = createRiceParcel(THREE, scene, kit);
-  const dragonfly = createDragonfly(THREE, scene, kit, [treeX + .44, .92, treeZ - .87]);
-  const headbandPoint = new THREE.Vector3(), carryPoint = new THREE.Vector3();
-  const stonePoint = new THREE.Vector3(stoneX, .39, stoneZ);
-  const warmup = createStoryClock({ settle, reducedMotion });
-  const replay = createActionClock(BITE_REPLAY.duration);
-  const dragonTap = createActionClock(2.6), childWave = createActionClock(2.2), fatherWave = createActionClock(2.2);
-  const nibble = createActionClock(2.2);
+  parcel.portion(0);
+  const childHands = new THREE.Vector3(), fatherHands = new THREE.Vector3();
+  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  const look = createActionClock(GRAIN_CINEMATIC.duration), flap = createActionClock(2);
+  const childWave = createActionClock(2.2), fatherWave = createActionClock(2.2);
   const gait = createWalkCycle({ rate: 8 });
   const storyTap = createStoryTap({
-    plan: BITE_REPLAY,
-    ready: () => warmup.settled && !replay.active && !nibble.active,
-    playing: () => replay.active,
-    start() { replay.start(); },
-    react() { if (warmup.settled && !replay.active && !nibble.active) { nibble.start(); sound('bite'); } },
+    plan: GRAIN_CINEMATIC,
+    ready: () => clock.settled && !look.active,
+    playing: () => look.active,
+    start() { look.start(); sound('wrap'); },
+    react() { if (clock.settled && !look.active) { flap.start(); sound('wrap'); } },
   });
+  let heading = start.yaw, idle = 0;
 
   function update(dt) {
+    idle += dt;
     fieldLife.update(dt);
-    const time = warmup.update(dt);
-    const flightTime = dragonTap.update(dt);
-    const replayTime = replay.update(dt), nibbleTime = nibble.update(dt);
-    const snackTime = warmup.settled ? replayTime + 1.33 : time;
+    const time = clock.update(dt);
+    const lookTime = look.update(dt), flapTime = flap.update(dt);
     if (!reducedMotion()) {
-      for (const bite of bites) {
-        if (warmup.passed(bite) || replay.passed(bite - 1.33)) sound('bite');
-      }
-      if (warmup.passed(9.56)) sound('outburst');
+      if (clock.passed(S.open[0])) sound('wrap');
+      if (clock.passed(S.shout[0] + .1)) sound('outburst');
     }
-    const bitesTaken = bites.reduce((total, bite) => total + smooth(span(snackTime, [bite, bite + .27])), 0);
-    const settled = warmup.settled;
-    const replaying = replay.active;
-    const leaving = smooth(span(time, [10.67, 12.77]));
-    const run = hold(time, [10.68, 12.41], .34);
-    const returnToRock = hold(replayTime, [0, 4.48], 1.05);
-    const eat = !settled || replaying
-      ? Math.max(...bites.map(bite => hold(snackTime, [bite - .33, bite + .04], .26))) : 0;
-    const tell = hold(time, [9.52, 10.21], .34) * (settled ? 0 : 1);
-    const dropped = smooth(span(time, [11.28, 11.66]));
-    let place, yaw;
-    if (settled) {
-      place = fromHome.progress(returnToRock);
-      const faceRock = smooth(span(replayTime, [0, .9]));
-      const faceHome = smooth(span(replayTime, [4.55, 5.55]));
-      yaw = 2.93 - 2.1 * faceRock + 2.1 * faceHome;
-    } else if (time >= 10.67) {
-      place = goHome.progress(leaving);
-      yaw = -1.39 - 3.97 * smooth(span(time, [10.67, 11.49])) + 2.007 * smooth(span(time, [11.93, 12.76]));
-    } else if (time >= 5.12) {
-      place = toFather.progress(smooth(span(time, [5.12, 8.38])));
-      yaw = .86 - 1.02 * smooth(span(time, [5.12, 6.10])) - 1.23 * smooth(span(time, [7.02, 8.38]));
-    } else {
-      place = toTree.progress(smooth(span(time, [0, 2.10])));
-      yaw = 1.02 - .16 * smooth(span(time, [1.3, 2.16]));
-    }
-
-    const returnWalk = hold(replayTime, [0, .6], .32) + hold(replayTime, [4.51, 5.20], .35);
-    const shuffle = settled ? hold(flightTime, [.76, 1.32], .47) * (1 - returnToRock) : 0;
-    const walk = settled ? Math.max(returnWalk, .51 * shuffle) : hold(time, [0, 1.75], .32) + hold(time, [5.12, 7.98], .37) + run;
+    const going = smooth(span(time, S.walk));
+    const place = toFather.progress(going);
     samosir.object.position.set(...place.position);
-    samosir.object.position.z -= .39 * shuffle;
-    samosir.object.rotation.y = yaw;
-    samosir.pose(time, {
-      dt, walk, stride: gait.update(dt, walk, 5.5 * run), eat,
-      carry: settled ? 0 : .88 * (1 - Math.max(eat, dropped)),
-      crouch: !settled || replaying ? .56 * hold(snackTime, [2.07, 4.73], .41) : 0,
-      sad: .65 * smooth(span(time, [10, 10.7])) * (1 - returnToRock),
-      surprise: .8 * hold(time, [9.55, 9.83], .34) + .31 * shuffle, wave: pulse(childWave.update(dt), 2.2),
-      expression: !replaying && time > 10.1 ? 'sad' : undefined,
+    samosir.object.position.x += .25 * smooth(span(time, [S.sad[0], S.sad[0] + 1]));
+    heading = clock.settled ? CHILD_YAW : turnToward(heading, going < .85 ? place.yaw : CHILD_YAW, dt, 4);
+    samosir.object.rotation.y = heading;
+    const walk = hold(time, [S.walk[0], S.walk[1] - .2], .3) + .4 * hold(time, [S.sad[0], S.sad[0] + 1], .4);
+    const handed = smooth(span(time, S.offer));
+    const shout = hold(time, S.shout, .5);
+    const startled = hold(time, [S.shout[0], S.shout[0] + 1], .3);
+    const sad = smooth(span(time, [S.shout[0] + .8, S.sad[0] + .6]));
+    samosir.pose(idle, {
+      dt, walk, stride: gait.update(dt, walk), carry: .88 * (1 - handed) + .3 * hold(time, S.offer, .4),
+      surprise: .8 * startled + .3 * pulse(flapTime, 2), sad: .8 * sad, wave: .5 * pulse(childWave.update(dt), 2.2),
+      expression: time >= S.shout[0] + .8 ? 'sad' : time >= S.shout[0] ? 'surprised' : undefined,
     });
-    const offer = hold(time, [8.36, 9.23], .52);
-    toba.pose(time, {
-      dt, point: tell, pack: .43 * offer, sad: .52 * smooth(span(time, [10.49, 11.62])),
-      wave: pulse(fatherWave.update(dt), 2.2), expression: tell > .34 ? 'angry' : time > 10.7 ? 'sad' : undefined,
-      talking: tell > .48,
+    const seeing = hold(time, [S.look[0], 99], .5);
+    const peering = lookTime < 0 ? 0 : hold(lookTime, [.3, 3.8], .6);
+    toba.pose(idle, {
+      dt, pack: .55 * Math.max(handed * (1 - .7 * shout), peering), point: shout, sad: .3 * seeing * (1 - shout) + .3 * smooth(span(time, [S.shout[1], S.shout[1] + 1])),
+      surprise: .5 * hold(time, S.look, .35) + .4 * peering, wave: pulse(fatherWave.update(dt), 2.2),
+      expression: shout > .3 ? 'angry' : time >= S.look[0] ? 'sad' : undefined, talking: shout > .5,
     });
 
     samosir.object.updateMatrixWorld(true);
-    samosir.object.localToWorld(carryPoint.set(.015, .72 - .19 * hold(snackTime, [2.15, 4.60], .38), .32));
-    parcel.object.position.copy(carryPoint).lerp(stonePoint, settled ? 1 : dropped);
-    parcel.object.rotation.y = settled ? .57 : yaw + Math.atan2(Math.sin(.57 - yaw), Math.cos(.57 - yaw)) * dropped;
-    const open = settled
-      ? 1 - .63 * pulse(nibbleTime, 2.2)
-      : Math.max(hold(time, [2.14, 4.63], .38) * (1 - .28 * eat), hold(time, [8.3, 10.23], .45), dropped);
-    parcel.fold(1 - open);
-    parcel.portion(settled && !replaying ? 0 : 1 - bitesTaken / bites.length);
-
-    samosir.headwear.getWorldPosition(headbandPoint);
-    headbandPoint.y += .075;
-    const approachHat = hold(flightTime, [0, 1.55], .74);
-    const flutter = Math.sin(Math.PI * approachHat);
-    dragonfly.object.position.copy(dragonfly.perch).lerp(headbandPoint, approachHat);
-    dragonfly.object.position.y += flutter * .69;
-    dragonfly.object.position.x += flutter * .32 * Math.sin(flightTime * 8);
-    dragonfly.pose(time, flutter);
+    toba.object.updateMatrixWorld(true);
+    samosir.object.localToWorld(childHands.set(.015, .72, .32));
+    toba.object.localToWorld(fatherHands.set(0, .92, .36));
+    parcel.object.position.copy(childHands).lerp(fatherHands, handed);
+    parcel.object.rotation.y = heading + (TOBA_YAW + Math.PI - heading) * handed;
+    const opened = smooth(span(time, S.open)) * (1 - .6 * shout) ;
+    parcel.fold(1 - Math.max(opened, peering, .6 * pulse(flapTime, 2)));
   }
 
   function reset() {
+    idle = 0;
+    heading = start.yaw;
     fieldLife.reset();
-    for (const action of [warmup, replay, dragonTap, childWave, fatherWave, nibble, gait, storyTap]) action.reset();
+    for (const action of [clock, look, flap, childWave, fatherWave, gait, storyTap]) action.reset();
     samosir.resetFace();
     toba.resetFace();
     update(0);
@@ -196,8 +163,6 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
     music, update, reset,
     tapTargets: [
       { id: 'field-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
-      { id: 'dragonfly', object: dragonfly.object, hit: createHitBox(THREE, dragonfly.object, { radius: .37 }),
-        onTap() { if (!dragonTap.active) { dragonTap.start(); sound('dragonfly'); } } },
       ...fieldLife.targets,
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
       { ...toba, onTap() { if (!fatherWave.active) { fatherWave.start(); sound('greet'); } } },
