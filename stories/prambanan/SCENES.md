@@ -29,3 +29,10 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`MIDNIGHT_STEPS`, 10,6 dtk): jin sudah bekerja sejak awal → batu terbang dari tumpukan ke candi (0,6–7,5) → candi utama tumbuh (3,4–7,3, dilihat dari bawah) → dua candi samping dan deretan candi jauh muncul tipis di latar (6,1–10).
 - Ketuk cerita: Bandung (batu terbang lagi, `STONES_REPLAY`).
 - Klik lain: jin "oops" membalik batu, tumpukan batu menyusun diri.
+
+## Scene 5 — Rara Is Worried (`worry`, worry-scene.js)
+- Latar (keputusan pengguna): beranda rumah kayu di desa pada larut malam. Jendela rumah menyala, pelita di tiang beranda, kentongan, kucing, kelelawar di atas atap, dan di seberang sawah siluet candi yang bertambah satu per satu.
+- Kamera: satu titik tetap dan berputar di tempat.
+- Opening (`WORRY_STEPS`, 10,8 dtk): Rara keluar ke beranda (0,2–2,2) → dari balik bahunya, candi muncul satu demi satu di seberang sawah (2,4–5,4) → wajahnya: tangan ke pipi, cemas (5,6–8) → matanya berbinar, jari terangkat, mendapat ide (8,2–9,9).
+- Ketuk cerita: Rara (cemas lalu mendapat ide lagi, `IDEA_REPLAY`).
+- Klik lain: pelita (menyala besar), kucing (meregang), kentongan (berayun), kelelawar (terbang berputar).

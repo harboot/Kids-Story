@@ -7,6 +7,7 @@ import { DAWN_INTRO, DAWN_POSE, dawnGround } from '../stories/prambanan/dawn-sce
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
+import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
@@ -40,7 +41,7 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   loader.unload();
 });
 
-checkScaleAndTempo(story, { scenery: /^(fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
+checkScaleAndTempo(story, { scenery: /^(oil-lamp|porch-cat|kentongan|night-bats|fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
@@ -134,6 +135,36 @@ test('the temples rise and the builder and stack can repeat after the cinematic'
   assert.ok(towers.every(tower => !tower.visible));
   assert.equal(reversed.visible, false);
   assert.equal(blocks.at(-1).position.y, .145);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Porch cameras clear the house and roof at scale ${scale}`, () => {
+  for (const plan of [WORRY_INTRO, IDEA_REPLAY]) assertCameraClear(plan, worryGround, 36, scale, WORRY_POSE);
+});
+
+test('Rara steps onto the porch, the far temples appear one by one, and she worries, then has an idea', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('worry'));
+  assert.equal(at('worry'), 4);
+  const rara = scene.scene.getObjectByName('Rara Jonggrang');
+  const batch = scene.scene.getObjectByName('Temple bases');
+  const all = batch.instanceMatrix.count;
+  const start = rara.position.clone();
+  assert.ok(batch.count < all / 2);
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(WORRY_STEPS.watch[1] + .2);
+  assert.equal(batch.count, all);
+  assert.ok(rara.position.distanceTo(start) > 1);
+  assert.ok(Math.abs(rara.rotation.y - Math.PI / 2) < .05, 'she faces the fields');
+  advance(WORRY_STEPS.settle + 3 - WORRY_STEPS.watch[1] - .2);
+  const target = scene.tapTargets.find(entry => entry.id === 'rara');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.tapTargets.find(entry => entry.id === 'kentongan').onTap();
+  advance(.5);
+  assert.ok(Math.abs(scene.scene.getObjectByName('Kentongan').rotation.z) > .01);
+  scene.reset();
+  assert.deepEqual(rara.position.toArray(), start.toArray());
+  assert.ok(batch.count < all / 2);
   loader.unload();
 });
 

@@ -7,6 +7,7 @@ import { createConditionScene } from './condition-scene.js';
 import { createSummonScene } from './summon-scene.js';
 import { createMidnightScene } from './midnight-scene.js';
 
+import { createWorryScene } from './worry-scene.js';
 import { createDawnScene } from './dawn-scene.js';
 
 import { createFinaleScene } from './finale-scene.js';
@@ -19,6 +20,7 @@ export default {
       { id: 'condition', build: createConditionScene },
       { id: 'summon', build: createSummonScene },
       { id: 'builders', build: createMidnightScene },
+      { id: 'worry', build: createWorryScene },
       { id: 'false-dawn', build: createDawnScene },
       { id: 'thousandth-temple', build: createFinaleScene },
       createReadingScene(reading),
