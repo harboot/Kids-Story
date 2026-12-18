@@ -34,9 +34,12 @@ export const BROKEN_INTRO = Object.freeze({
   keys: [
     { t: 0, look: [-3.0, .95, 4.3], angle: .5, distance: 4.2, height: .8 },
     { t: 2.4, look: [-3.67, 1.0, 4.77], angle: .05, distance: 3.6, height: .55 },
-    { t: 4.3, look: [-4.1, .9, 4.85], angle: .9, distance: 2.4, height: .6 },
-    { t: 6.1, look: [-4.15, 1.3, 4.85], angle: .95, distance: 2.6, height: .3 },
-    { t: 8.4, look: [-3.15, 1.0, 4.68], angle: -.9, distance: 2.4, height: .45 },
+    // A close look down at the single grain in Toba's hands.
+    { t: 4.2, look: [-4.0, .95, 4.85], angle: .9, distance: 1.9, height: .55 },
+    // Toba's angry face for the shout, then both of them: Samosir's startle and his sad face.
+    { t: 5.6, look: [-4.15, 1.3, 4.85], angle: .95, distance: 2.6, height: .3 },
+    { t: 7.2, look: [-3.67, 1.05, 4.77], angle: .05, distance: 3.2, height: .4 },
+    { t: 9.0, look: [-3.0, 1.0, 4.68], angle: -.6, distance: 2.5, height: .45 },
   ],
 });
 // The parcel's story tap: a close look at the single grain in Toba's hands.
@@ -123,12 +126,12 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
     const walk = hold(time, [S.walk[0], S.walk[1] - .2], .3) + .4 * hold(time, [S.sad[0], S.sad[0] + 1], .4);
     const handed = smooth(span(time, S.offer));
     const shout = hold(time, S.shout, .5);
-    const startled = hold(time, [S.shout[0], S.shout[0] + 1], .3);
-    const sad = smooth(span(time, [S.shout[0] + .8, S.sad[0] + .6]));
+    const startled = hold(time, [S.shout[0], S.shout[0] + 1.6], .4);
+    const sad = smooth(span(time, [S.shout[0] + 1.6, S.sad[0] + .6]));
     samosir.pose(idle, {
       dt, walk, stride: gait.update(dt, walk), carry: .88 * (1 - handed) + .3 * hold(time, S.offer, .4),
       surprise: .8 * startled + .3 * pulse(flapTime, 2), sad: .8 * sad, wave: .5 * pulse(childWave.update(dt), 2.2),
-      expression: time >= S.shout[0] + .8 ? 'sad' : time >= S.shout[0] ? 'surprised' : undefined,
+      expression: time >= S.shout[0] + 1.6 ? 'sad' : time >= S.shout[0] ? 'surprised' : undefined,
     });
     const seeing = hold(time, [S.look[0], 99], .5);
     const peering = lookTime < 0 ? 0 : hold(lookTime, [.3, 3.8], .6);
