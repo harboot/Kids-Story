@@ -4,7 +4,7 @@ Rencana v2 (pengguna, 2026-12-18): **8 scene pendek** + halaman bacaan. Satu mom
 
 1. **A Promise** (`promise`, selesai) — Halaman rumah panggung kecil Ibu di atas bukit; kampung dan laut terlihat di bawah. Malin turun tangga, mencium tangan Ibu, dan menerima bekal nasi berbungkus daun pisang. Ketuk Ibu untuk mengulang salim (dengan close-up), ayam, jemuran ikan, atau pohon pisang. Set: `home.js`.
 2. **Sailing Away** (`farewell`, selesai) — Pantai tanpa dermaga, kano nelayan di pasir. Malin mengarungi air dangkal, naik ke perahu, layar terbentang, dan berlayar; Ibu berjalan ke tepi air dan melambai. Opening 11,2 dtk (`FAREWELL_STEPS`). Dermaga di `createCoast` kini opsional (`jetty: false`).
-3. **A Rich Trader** (`rantau`) — Pelabuhan kota rantau; Malin jadi saudagar dan menikah.
+3. **A Rich Trader** (`rantau`, selesai) — Pelabuhan kota rantau saat sore keemasan: dermaga batu, gudang beratap genting merah, kios kain, peti rempah, untaian lentera. Malin dewasa turun dari kapalnya sendiri, istrinya datang menyambut, mereka saling memberi salam lalu menoleh ke kapal sambil melambai ke awak. Ketuk istri untuk mengulang salam (close-up), peti rempah, lentera, kios kain, atau kapal. Ibu tidak muncul di scene ini. Set: `rantau.js`.
 4. **Mother Waits** (`waiting`) — Tanjung karang saat senja; Ibu menunggu.
 5. **The Great Ship Returns** (`return`) — Kapal merapat di dermaga; nelayan mengenali Malin.
 6. **The Mother He Denied** (`denial`) — Dermaga sore; Malin menyangkal Ibu.
