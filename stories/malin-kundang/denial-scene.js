@@ -35,7 +35,7 @@ export const DENIAL_INTRO = {
     { t: 3.1, look: [.2, 1.14, -.37], angle: -.47, distance: 4.18, height: .91 },
     { t: 5.2, look: [.38, 1.33, -.22], angle: -.54, distance: 3.7, height: .82 },
     { t: 6.9, look: [.38, 1.33, -.22], angle: -.64, distance: 3.9, height: .86 },
-    { t: 9.3, look: [1.2, 1.4, 1.6], angle: -.86, distance: 7.6, height: 2.1 },
+    { t: 8.3, look: [-.38, 1.3, -.53], angle: 1.4, distance: 2.8, height: .2 },
     { t: 10.9, look: [.1, 1.3, -.5], angle: 2.37, distance: 3.4, height: .75 },
   ],
 };
@@ -56,7 +56,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   crew.object.position.y = DECK;
   const fisher = createVillager(THREE, scene, kit, 'fisher', -2.37, -1.25, 1.1, sound);
 
-  const lamp = addGroup(THREE, scene, 'Jetty lantern', -1.05, 0, 1.27);
+  const lamp = addGroup(THREE, scene, 'Jetty lantern', -2.6, 0, 1.75);
   const timber = matte(0x745441), iron = matte(0x514542);
   mesh(box, timber, 0, 1.04, 0, .095, 2.08, .095, lamp);
   mesh(box, timber, .24, 1.96, 0, .56, .071, .092, lamp);
