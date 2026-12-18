@@ -17,6 +17,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Midnight Builders',
   text: 'The spirits lifted heavy stones through the air. Temple after temple rose in the moonlight.',
 }), Object.freeze({
+  id: 'worry',
+  title: 'Rara Is Worried',
+  text: 'Rara watched from a village porch. So many temples, soon there would be a thousand! Then she had an idea.',
+}), Object.freeze({
   id: 'false-dawn',
   title: 'The False Dawn',
   text: 'Rara asked the villagers to pound rice and make the sky look bright. The roosters crowed. Thinking morning had come, the spirits fled and left the last temple unfinished.',
