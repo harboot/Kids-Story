@@ -130,7 +130,7 @@ function createParcel(THREE, scene, kit) {
 }
 
 export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[0], renderScene: scene, ...PROMISE_POSE, intro: PROMISE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE, intro: PROMISE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
   const { bananas } = createHomeSet(THREE, scene, kit);

@@ -139,7 +139,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[3], ...DENIAL_POSE, renderScene: scene, intro: DENIAL_INTRO }).complete({
+  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'denial'), ...DENIAL_POSE, renderScene: scene, intro: DENIAL_INTRO }).complete({
     update, reset,
     tapTargets: [
       { ...mother, onTap() { wave.start(); sound('parting'); } }, malin, wife, crew, fisher, ...gags.targets,

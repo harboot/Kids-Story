@@ -4,6 +4,7 @@ import { metadata } from './metadata.js';
 import { createPromiseScene } from './promise-scene.js';
 import { createFarewellScene } from './farewell-scene.js';
 
+import { createRantauScene } from './rantau-scene.js';
 import { createReturnScene } from './return-scene.js';
 
 import { createDenialScene } from './denial-scene.js';
@@ -16,6 +17,7 @@ export default {
     return { sceneFactories: [
       { id: 'promise', build: createPromiseScene },
       { id: 'farewell', build: createFarewellScene },
+      { id: 'rantau', build: createRantauScene },
       { id: 'return', build: createReturnScene },
       { id: 'denial', build: createDenialScene },
       { id: 'stone', build: createStoneScene },

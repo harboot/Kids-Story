@@ -9,6 +9,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'Sailing Away',
   text: 'Malin climbed into a little boat and sailed away to find work. Mother waved until he was gone.',
 }), Object.freeze({
+  id: 'rantau',
+  title: 'A Rich Trader',
+  text: 'Years passed. Malin became a rich trader with his own ship, and he married a lady from a faraway town.',
+}), Object.freeze({
   id: 'return',
   title: 'The Great Ship Returns',
   text: 'Years later, a great wooden ship sailed into the bay. Malin stepped ashore with his wife. A fisherman recognized him and hurried to tell his mother.',

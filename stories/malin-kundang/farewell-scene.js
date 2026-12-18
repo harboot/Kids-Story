@@ -44,7 +44,7 @@ export const FAREWELL_INTRO = {
 export const farewellGround = coastGround;
 
 export function createFarewellScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[1], renderScene: scene, ...FAREWELL_POSE, intro: FAREWELL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farewell'), renderScene: scene, ...FAREWELL_POSE, intro: FAREWELL_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   const shoreWaves = createCoast(THREE, scene, kit, { jetty: false });
