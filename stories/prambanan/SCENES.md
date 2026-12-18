@@ -43,3 +43,10 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 - Opening (`DAWN_STEPS`, 10,8 dtk): dua perempuan desa menumbuk padi, wajah mereka menghadap kamera (0,5–4,4) → Rara menunjuk ke sawah, api jerami menyala dan langit menjadi jingga (3,6–7,4) → ayam jago melompat ke atas keranjang dan berkokok (7,6–9,8).
 - Ketuk cerita: Rara (api menyala lagi lalu ayam berkokok, `GLOW_REPLAY`).
 - Klik lain: dua penumbuk, lesung (menumbuk), ayam jago (berkokok).
+
+## Scene 7 — The Spirits Flee (`flee`, flee-scene.js)
+- Latar: candi terakhir yang belum selesai (bagian atasnya belum ada, hanya beberapa balok di atas badan candi) di tepi sungai, langit jingga palsu, obor masih menyala, deretan candi yang sudah jadi jauh di sisi barat.
+- Kamera: keyframe ringan (orbit biasa).
+- Opening (`FLEE_STEPS`, 10,6 dtk): jin menengadah ke langit jingga dan terkejut (0,4–2,6) → batu terakhir lepas dari tangan jin dan jatuh ke tanah (2,6–3,6) → jin terbang pergi satu per satu (3,8–7,4) → kamera turun ke candi setengah jadi dan batu yang tertinggal.
+- Ketuk cerita: batu yang tertinggal (terangkat sedikit lalu jatuh lagi, `STONE_CINEMATIC`).
+- Klik lain: katak di batu sungai (melompat), obor (menyala besar).

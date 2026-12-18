@@ -8,6 +8,7 @@ import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightG
 import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
+import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
@@ -41,7 +42,7 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   loader.unload();
 });
 
-checkScaleAndTempo(story, { scenery: /^(oil-lamp|porch-cat|kentongan|night-bats|fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
+checkScaleAndTempo(story, { scenery: /^(river-frog|site-torches|oil-lamp|porch-cat|kentongan|night-bats|fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
@@ -202,6 +203,37 @@ test('the women pound rice, the straw fires make the sky glow, and the rooster c
   assert.equal(scene.scene.background.getHex(), sky);
   assert.equal(flame.visible, false);
   assert.ok(rooster.position.y < .01);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Flee cameras clear the half-built temple at scale ${scale}`, () => {
+  for (const plan of [FLEE_INTRO, STONE_CINEMATIC]) assertCameraClear(plan, fleeGround, 36, scale, FLEE_POSE);
+});
+
+test('the spirits look up at the glow, drop the last stone and fly away from the unfinished temple', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('flee'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('flee'), 6);
+  const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
+  const stone = scene.scene.getObjectByName('Unfinished temple stone');
+  const half = scene.scene.getObjectByName('Unfinished last temple');
+  assert.ok(spirits.every(spirit => spirit.visible));
+  assert.ok(stone.position.y > 1.5, 'a spirit holds the last stone');
+  assert.ok(half.children.every(part => part.position.y < 4));
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  advance(FLEE_STEPS.drop[1] + .1);
+  assert.ok(Math.abs(stone.position.x - FLEE_LAYOUT.stone.x) < .01 && stone.position.y < .2);
+  advance(FLEE_STEPS.settle + 3 - FLEE_STEPS.drop[1] - .1);
+  assert.ok(spirits.every(spirit => !spirit.visible));
+  assert.ok(cues.includes(SOUNDS.spiritsLeave));
+  const target = scene.tapTargets.find(entry => entry.id === 'unfinished-stone');
+  assert.ok(target.cinematic());
+  target.onTap();
+  advance(1.5);
+  assert.ok(stone.position.y > .6);
+  scene.reset();
+  assert.ok(spirits.every(spirit => spirit.visible));
+  assert.ok(stone.position.y > 1.5);
   loader.unload();
 });
 
