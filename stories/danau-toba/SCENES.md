@@ -139,12 +139,13 @@ pertama, lalu berbalik menatap lembah (7,8–8,8). Air sungai meluap dan naik sa
 
 ## Scene 8 — A Lake and an Island
 
-Samosir menyusul Ibu di depan rumah Bolon. Keduanya berlari melewati
-jembatan bambu dan mendaki bukit. Setelah hujan memenuhi lembah dan
-air mencapai tinggi akhirnya, Ibu melambaikan tangan, melompat, lalu
-berubah menjadi ikan mas. Kamera mengikuti percikan dan ikan sebelum
-kembali ke Samosir di puncak Pulau Samosir. Bukit memiliki bahu dan lereng
-yang tidak simetris, dengan riak mengikuti kontur garis pantainya.
+Puncak bukit dikelilingi air. Kamera: keyframe ringan, pose akhir lebih dekat ke Samosir
+(sebelumnya sangat jauh). Opening 10,8 detik (`LAKE_STEPS`, cuaca `LAKE_TIMELINE_8`):
+air naik dari 3,4 sampai tinggi akhir danau (0–2,6) sementara gerimis terakhir turun;
+Ibu memandang Samosir dan melambai perpisahan selama ±2,8 detik (2,6–5,4) dengan wajah
+keduanya tiga perempat ke kamera; Ibu berjalan ke tepi, melompat (6,2), masuk air (7,05),
+dan menjadi ikan mas; langit cerah, satwa muncul, dan Samosir tersenyum ke arah danau
+(7,4–9,8). Jembatan tidak lagi dibuat di scene ini.
 
 - Genangan di puncak memunculkan riak. Ketukan bergantian juga memutar
   cinematic pendek yang memperlihatkan garis pantai pulau dari dekat.

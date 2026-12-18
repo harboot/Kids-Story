@@ -1,6 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -11,45 +10,39 @@ import { createLakeWildlife } from './lake-wildlife.js';
 import { createLakeTransformation, DIVE_START, WATER_ENTRY } from './lake-transformation.js';
 import { createLakeWeather, lakeLevel } from './lake-weather.js';
 import { metadata } from './metadata.js';
-import { BRIDGE, bridgeDeck, buildBridge } from './bridge.js';
+import { bridgeDeck } from './bridge.js';
 import { createValley, hillContourPoint, hillHeight, valley, valleyGround } from './valley.js';
 
-const { x: bridgeX, z: bridgeZ } = BRIDGE;
 
-const [hx, hz] = valley.hill, [houseX, houseZ] = valley.houses[0];
+const [hx, hz] = valley.hill;
 const safeX = hx - 1.14, safeZ = hz + .69, safeY = hillHeight(safeX, safeZ);
-const houseFrontZ = houseZ + 3.65;
-const settle = 14;
-const toMother = createPathMover([[-2.96, 0, .88], [-3.89, 0, -1.57], [-4.65, 0, houseFrontZ + .28]]);
-const toSummit = createPathMover([
-  [-4.65, 0, houseFrontZ + .28], [-1.55, 0, -3.47], [bridgeX - 1.88, .205, bridgeZ],
-  [bridgeX + 1.98, .205, bridgeZ], [6.2, 0, -5.29], [8.45, 0, -7.92], [10.82, 0, -10.8], [safeX, 0, safeZ],
-]);
+// Scene 8: on the hilltop, as the water fills the valley and the rain eases, Ibu looks
+// at Samosir and waves goodbye (±2.8 s, both faces toward the camera), walks to the edge,
+// leaps, and becomes a golden fish again. The sky clears and Samosir smiles at the fish.
+export const LAKE_STEPS = Object.freeze({ rise: [0, 2.6], wave: [2.6, 5.4], approach: [5.4, DIVE_START], clear: [7.4, 9.8], settle: 10.8 });
+const S = LAKE_STEPS;
+const settle = S.settle;
+export const LAKE_TIMELINE_8 = Object.freeze({ storm: [-1, 0], calm: [5.6, 8.6], flood: S.rise, clear: S.clear, from: 3.4, to: lakeLevel });
 const motherSummit = [hx - .72, 0, hz + 1.40];
-const motherPath = createPathMover([
-  [houseX + .24, 0, houseFrontZ], [-1.55, 0, -3.72], [bridgeX - 1.88, .205, bridgeZ - .19],
-  [bridgeX + 1.98, .205, bridgeZ - .19], [6.34, 0, -5.13], [8.72, 0, -7.65], [11.32, 0, -10.16], motherSummit,
-]);
+const CHILD_WAVE_YAW = -.2, MOTHER_WAVE_YAW = -1.9, CHILD_WATCH_YAW = -1.0, CHILD_END_YAW = -.45;
 const launchX = hx - 3.49, launchZ = hz + 2.12;
 const entryX = hx - 5.32, entryZ = hz + 2.96;
 const launchY = hillHeight(launchX, launchZ);
 const diveYaw = Math.atan2(entryX - launchX, entryZ - launchZ);
 
-export const LAKE_POSE = { position: [17.76, 10.86, -7.97], target: [safeX, safeY + .72, safeZ - .39] };
-export const LAKE_INTRO = {
+export const LAKE_POSE = { position: [safeX - 3.1, safeY + 2.6, safeZ + 5.7], target: [safeX, safeY + .72, safeZ - .39] };
+const midX = (safeX + motherSummit[0]) / 2, midZ = (safeZ + motherSummit[2]) / 2;
+export const LAKE_INTRO = Object.freeze({
   duration: settle, absolute: true,
   keys: [
-    { t: 0, look: [-5.13, 1.24, -2.69], angle: .56, distance: 5.72, height: 1.77 },
-    { t: 2.42, look: [-5.25, 1.08, -3.20], angle: .38, distance: 4.62, height: 1.50 },
-    { t: 4.78, look: [1.29, 1.03, -3.60], angle: .18, distance: 4.53, height: 2.38 },
-    { t: 6.59, look: [7.5, 2.25, -6.93], angle: -.15, distance: 5.92, height: 3.03 },
-    { t: 8.51, look: [safeX, safeY + .71, safeZ], angle: -.26, distance: 6.43, height: 2.06 },
-    { t: 9.78, look: [safeX - .26, safeY + .70, safeZ + .43], angle: .12, distance: 6.40, height: 2.13 },
-    { t: 11.01, look: [launchX + .45, launchY + .66, launchZ], angle: .27, distance: 7.0, height: 2.87 },
-    { t: 12.35, look: [entryX + .35, lakeLevel + .59, entryZ], angle: .30, distance: 7.64, height: 3.62 },
-    { t: 13.13, look: [entryX + .84, lakeLevel + 1.24, entryZ - .11], angle: .45, distance: 7.34, height: 3.60 },
+    { t: 0, look: [safeX - .5, safeY + .3, safeZ + .5], angle: -1.0, distance: 9, height: 3.5 },
+    { t: 2.8, look: [midX, safeY + .75, midZ], angle: -1.03, distance: 3.6, height: .5 },
+    { t: 5.0, look: [midX, safeY + .75, midZ], angle: -.9, distance: 3.9, height: .6 },
+    { t: 6.3, look: [launchX, launchY + .6, launchZ], angle: -.6, distance: 5.5, height: 1.8 },
+    { t: 7.6, look: [entryX + .3, lakeLevel + .5, entryZ], angle: -.4, distance: 6, height: 2.4 },
+    { t: 9.2, look: [safeX, safeY + .7, safeZ], angle: -.6, distance: 4.2, height: 1.0 },
   ],
-};
+});
 export const ISLAND_VIEW = {
   duration: 6, fromPose: true, absolute: true,
   keys: [
@@ -142,20 +135,19 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   const lights = createValley(THREE, scene, kit, { lakeLandscape: true });
-  buildBridge(THREE, scene, kit);
-  const weather = createLakeWeather(THREE, scene, kit, lights);
+  const weather = createLakeWeather(THREE, scene, kit, lights, LAKE_TIMELINE_8);
   const transformation = createLakeTransformation(THREE, scene, kit, [entryX, entryZ]);
   const summit = buildSummit(THREE, scene, kit);
   const wildlife = createLakeWildlife(THREE, scene, kit, sound, reducedMotion);
   const mother = createValleyCharacter(THREE, scene, kit, {
-    id: 'woman', x: houseX + .24, z: houseFrontZ, yaw: .62, animateFace: true,
+    id: 'woman', x: motherSummit[0], z: motherSummit[2], yaw: MOTHER_WAVE_YAW, animateFace: true,
   });
-  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: -2.96, z: .88, yaw: -2.68, animateFace: true });
+  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: safeX, z: safeZ, yaw: CHILD_WAVE_YAW, animateFace: true });
   const clock = createStoryClock({ settle, reducedMotion });
   const ripple = createActionClock(2.08), bird = createActionClock(2.28), island = createActionClock(ISLAND_VIEW.duration);
   const rainAgain = createActionClock(5.8);
-  const wave = createActionClock(2.18), gait = createWalkCycle({ rate: 8.4 }), motherGait = createWalkCycle({ rate: 8.2 });
-  let heading = -2.68, motherHeading = .62;
+  const wave = createActionClock(2.18), motherGait = createWalkCycle({ rate: 8.2 });
+  let heading = CHILD_WAVE_YAW, motherHeading = MOTHER_WAVE_YAW;
   const puddleTap = createStoryTap({
     plan: ISLAND_VIEW,
     ready: () => clock.settled && !island.active,
@@ -168,64 +160,51 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
     const time = clock.update(dt);
     const storyTime = Math.min(time, settle);
     if (!reducedMotion()) {
-      if (clock.passed(2.12)) sound('warning');
-      if (clock.passed(4.75)) sound('storm');
-      if (clock.passed(7.78)) sound('flood');
+      if (clock.passed(.3)) sound('flood');
+      if (clock.passed(S.wave[0])) sound('greet');
       if (clock.passed(WATER_ENTRY)) sound('splash');
       if (clock.passed(WATER_ENTRY + .17)) sound('magic');
-      if (clock.passed(13.48)) sound('clearSky');
+      if (clock.passed(S.clear[0] + .8)) sound('clearSky');
     }
 
-    const run = hold(storyTime, [3.23, 8.29], .46);
-    const towardHill = storyTime >= 3.23;
-    const place = towardHill ? toSummit.progress(smooth(span(storyTime, [3.23, 8.76])))
-      : toMother.progress(smooth(span(storyTime, [0, 1.77])));
-    const childWalk = run + hold(storyTime, [0, 1.43], .31);
-    const lookAtMother = hold(storyTime, [1.68, 2.75], .44);
-    const desired = storyTime > 8.42 ? -.39 : lookAtMother > .4 ? -1.92 : place.yaw;
-    heading = clock.settled && reducedMotion() ? -.39 : turnToward(heading, desired, dt, 4.3);
-    const [x, , z] = place.position;
-    samosir.object.position.set(x, Math.max(hillHeight(x, z), bridgeDeck(x, z)), z);
+    // Samosir stays on the summit: he faces Ibu, watches her dive, then smiles at the lake.
+    const desired = storyTime >= S.clear[0] + .6 ? CHILD_END_YAW : storyTime >= S.approach[0] ? CHILD_WATCH_YAW : CHILD_WAVE_YAW;
+    heading = clock.settled ? CHILD_END_YAW : turnToward(heading, desired, dt, 3.4);
+    samosir.object.position.set(safeX, safeY, safeZ);
     samosir.object.rotation.y = heading;
-    samosir.pose(time, { dt, walk: childWalk, stride: gait.update(dt, childWalk, 5.4 * run),
-      sad: .75 * (1 - smooth(span(storyTime, [3.1, 4]))), promise: .32 * lookAtMother,
-      surprise: .56 * hold(storyTime, [9.14, 10.65], .65),
-      expression: storyTime < 3.3 ? 'sad' : storyTime < 11.75 ? undefined : 'smile',
-      wave: pulse(wave.update(dt)) });
+    samosir.pose(time, { dt, sad: .6 * hold(storyTime, [-1, S.approach[1] + .5], .6),
+      surprise: .56 * hold(storyTime, [DIVE_START, WATER_ENTRY + 1], .5), wave: Math.max(.55 * hold(storyTime, [S.wave[0] + .6, S.wave[1]], .7), pulse(wave.update(dt))),
+      expression: storyTime < WATER_ENTRY + .6 ? 'sad' : 'smile' });
 
-    const climb = motherPath.progress(smooth(span(storyTime, [3.12, 8.86])));
-    const approach = smooth(span(storyTime, [10.10, DIVE_START]));
+    const approach = smooth(span(storyTime, S.approach));
     const jump = smooth(span(storyTime, [DIVE_START, WATER_ENTRY]));
-    const mx = climb.position[0] + (launchX - motherSummit[0]) * approach + (entryX - launchX) * jump;
-    const mz = climb.position[2] + (launchZ - motherSummit[2]) * approach + (entryZ - launchZ) * jump;
+    const mx = motherSummit[0] + (launchX - motherSummit[0]) * approach + (entryX - launchX) * jump;
+    const mz = motherSummit[2] + (launchZ - motherSummit[2]) * approach + (entryZ - launchZ) * jump;
     const leapHeight = launchY + (lakeLevel - launchY) * jump + 1.02 * Math.sin(jump * Math.PI);
-    mother.object.position.set(mx, storyTime >= DIVE_START ? leapHeight : Math.max(hillHeight(mx, mz), bridgeDeck(mx, mz)), mz);
-    const climbing = hold(storyTime, [3.12, 8.38], .45);
-    const motherWalk = climbing + .78 * hold(storyTime, [10.10, 10.77], .39);
-    const direction = storyTime >= 10.10 ? diveYaw : climbing > .10 ? climb.yaw : .74;
-    motherHeading = turnToward(motherHeading, direction, dt);
+    mother.object.position.set(mx, storyTime >= DIVE_START ? leapHeight : hillHeight(mx, mz), mz);
+    const motherWalk = .8 * hold(storyTime, [S.approach[0], S.approach[1] - .1], .3);
+    motherHeading = clock.settled ? diveYaw : turnToward(motherHeading, storyTime >= S.approach[0] - .3 ? diveYaw : MOTHER_WAVE_YAW, dt, 3.6);
     mother.object.rotation.y = motherHeading;
     mother.object.visible = storyTime < WATER_ENTRY;
-    mother.pose(time, { dt, walk: motherWalk, stride: motherGait.update(dt, motherWalk, 4.1 * climbing),
-      sad: .57 * (1 - jump), expression: 'sad', talking: storyTime >= 2.13 && storyTime < 3.06,
-      wave: .46 * hold(storyTime, [9.1, 9.56], .43), lift: .81 * hold(storyTime, [DIVE_START, 11.69], .30),
-      point: .92 * hold(storyTime, [2.04, 3.00], .39) });
+    mother.pose(time, { dt, walk: motherWalk, stride: motherGait.update(dt, motherWalk, 3.6),
+      sad: .57 * (1 - jump), expression: storyTime < S.wave[0] + 1.4 ? 'sad' : 'smile', talking: storyTime >= S.wave[0] && storyTime < S.wave[0] + 1,
+      wave: .9 * hold(storyTime, S.wave, .7), lift: .81 * hold(storyTime, [DIVE_START, DIVE_START + .5], .30) });
     transformation.update(storyTime);
 
     island.update(dt);
     const rainTime = rainAgain.update(dt);
     const repeatStorm = hold(rainTime, [0, 4.35], .84);
     weather.update(storyTime, time, reducedMotion(), repeatStorm);
-    wildlife.update(dt, smooth(span(storyTime, [11.36, 13.15])) * (1 - repeatStorm));
+    wildlife.update(dt, smooth(span(storyTime, [S.clear[0] + .3, S.clear[1] + .3])) * (1 - repeatStorm));
     const puddleTime = ripple.update(dt), leafTime = bird.update(dt);
-    summit.update(storyTime > 10.72, puddleTime, leafTime, reducedMotion() ? 0 : time);
+    summit.update(storyTime > S.clear[0], puddleTime, leafTime, reducedMotion() ? 0 : time);
   }
 
   function reset() {
     wildlife.reset();
-    for (const action of [clock, ripple, bird, island, wave, gait, motherGait, puddleTap, rainAgain]) action.reset();
-    heading = -2.68;
-    motherHeading = .62;
+    for (const action of [clock, ripple, bird, island, wave, motherGait, puddleTap, rainAgain]) action.reset();
+    heading = CHILD_WAVE_YAW;
+    motherHeading = MOTHER_WAVE_YAW;
     samosir.resetFace();
     mother.resetFace();
     update(0);
