@@ -20,11 +20,13 @@ import { SNOW_LETTERS } from '../stories/abc-land/snow-letters.js';
 import { PLANET_CAST, PLANET_INTRO, PLANET_POSE, PLANET_STEPS, planetGround, saucerHeight } from '../stories/abc-land/planet-scene.js';
 import { PLANET_LETTERS } from '../stories/abc-land/planet-letters.js';
 import { PLANET_SPOTS } from '../stories/abc-land/planet-set.js';
+import { CANDY_CAST, CANDY_INTRO, CANDY_POSE, CANDY_STEPS, candyGround } from '../stories/abc-land/candy-scene.js';
+import { CANDY_LETTERS } from '../stories/abc-land/candy-letters.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -54,7 +56,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   loader.unload();
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
@@ -270,6 +272,35 @@ test('the planet opening lands the saucer and brings the visitor and the robot t
     assert.equal(saucer.position.y, 0);
     assert.equal(kid.visible, true);
     assert.ok(near(kid, PLANET_CAST.kid) < 1e-6 && near(robot, PLANET_CAST.robot) < 1e-6, 'both are on their own spots');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`candy opening follows the boat down the chocolate river clear of the ground at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...CANDY_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(CANDY_INTRO, candyGround, 42, distanceScale, CANDY_POSE);
+});
+
+test('the candy letters W to Z are spread round the camera', () => {
+  assert.deepEqual(Object.keys(CANDY_LETTERS).sort(), ['W', 'X', 'Y', 'Z']);
+  const angles = Object.values(CANDY_LETTERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 70, `letters ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+});
+
+test('the candy opening floats the boat in, brings the baker and the robot to their spots, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 5);
+  const boat = scene.scene.getObjectByName('Biscuit boat'), kid = scene.scene.getObjectByName('Little baker'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  for (const round of [0, 1]) {
+    assert.ok(boat.position.x < -25, `round ${round}: the boat starts far up the river`);
+    for (let i = 0; i < 60 * (CANDY_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.equal(boat.position.x, 0, 'the boat is at the dock');
+    assert.ok(near(kid, CANDY_CAST.kid) < 1e-6 && near(robot, CANDY_CAST.robot) < 1e-6, 'both are on their own spots');
     scene.reset();
   }
   loader.unload();

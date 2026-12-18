@@ -166,3 +166,35 @@ alien", 18 Des 2026): si alien mengajak teman-temannya ke planet rumahnya.
   mendarat, pintunya turun, anak keluar dan berjalan ke sebelah kamera, robot menyusul,
   alien melompat menyambut di depan rumahnya.
 - Musik: lagu ceria bergelembung (`planetMusic`).
+
+## Scene 6: Letters in Candy Land (`candy-scene.js`)
+
+Tema dari pengguna ("candy land, sungai coklat, jelly, cake", 18 Des 2026).
+
+- Lokasi (`candy-set.js`): siang cerah di negeri permen, kamera di atas kue biskuit bundar
+  (0, 1.6, 0). Tanah krim pastel kotak-kotak, sungai coklat melintang di depan (z -7,
+  `RIVER`) dengan marshmallow yang hanyut, jembatan wafer, dermaga biskuit, pohon tongkat
+  permen bermahkota gulali, gumdrop, lolipop, permen bungkus, bukit gumdrop dan gunung es
+  krim di kejauhan, awan gulali (`candyGround`).
+- Huruf (`candy-letters.js`, `CANDY_LETTERS`):
+  - Z (35°, 13 m, seberang sungai): perosotan jelly hijau dari papan wafer atas ke papan
+    wafer bawah, beruang gummy di atas.
+  - W (120°, 10 m): pagar tali licorice merah zig-zag di antara tiang permen dan gumdrop.
+  - X (205°, 9 m): dua batang peppermint bersilang diikat pita merah muda.
+  - Y (290°, 9.5 m): pohon coklat bercabang dua dengan lolipop spiral di tiap ujung.
+  Reaksi: beruang meluncur turun lalu muncul lagi di atas; bola mint melompat dan gumdrop
+  memantul bergantian; batang bergoyang dan pita membesar; kedua lolipop berputar.
+  Warna: W merah muda tua, X biru, Y oranye, Z hijau.
+- Tokoh kostum `candy` (`costumes.js`): anak sebagai tukang kue cilik (topi koki, celemek
+  berhati, lolipop di tangan kiri), robot dengan krim kocok dan ceri (ceri melompat saat
+  diklik), alien dengan pelampung donat bertabur sprinkle dan topi permen, berdiri dekat kue.
+- Benda lain (`candy-life.js`): tiga beruang gummy (80°), cupcake (100°), rumah kue tiga
+  tingkat (160°, lilin menyala dan ceri melompat), lolipop raksasa (182°), tiga jelly di
+  piring (250°, bergoyang), teman roti jahe (270°, melambai dan berputar), perahu biskuit di
+  dermaga, awan gulali yang menurunkan sprinkle.
+- Teks: "The friends found a land made of sweets, with a chocolate river! Four letters are
+  hiding here: W, X, Y and Z. Look all around and tap each one."
+- Cinematic (12 dtk): kamera mengikuti perahu biskuit yang hanyut di sungai coklat membawa
+  anak dan robot, perahu merapat di dermaga, anak turun dan berjalan ke sebelah kamera lalu
+  melambai, robot menyusul, alien melompat menyapa.
+- Musik: lagu manis yang melompat-lompat (`candyMusic`).
