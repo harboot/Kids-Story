@@ -32,6 +32,9 @@ export const SOUNDS = Object.freeze({
   page: [noise(86, 74, .25, .028, 0, 1.4), noise(84, 72, .2, .024, .3, 1.4)],
   snip: [noise(90, 80, .08, .04, 0, 4), noise(90, 78, .1, .04, .22, 4)],
   gate: [tone(58, 66, .5, .022), tone(66, 57, .4, .02, .9)],
+  baa: [tone(67, 64, .5, .034), tone(69, 65, .6, .03, .6)],
+  tears: bell([84, 88, 91, 96], .022, { step: .22, duration: .7 }),
+  joy: bell([67, 71, 74, 79, 83], .026, { step: .18, duration: .5 }),
 });
 
 // A gentle waltz for the story.

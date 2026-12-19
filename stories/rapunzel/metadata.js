@@ -29,6 +29,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'fall',
   title: 'The Prince Falls',
   text: 'The prince climbed up, but the witch was waiting. “Rapunzel is gone!” He fell into the thorny bushes and could not see, and he wandered sadly away.',
+}), Object.freeze({
+  id: 'found',
+  title: 'Found by a Song',
+  text: 'At last he heard the song again. Rapunzel’s happy tears fell on his eyes, and he could see! Together they rode home and lived happily.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

@@ -8,6 +8,7 @@ import { createClimbScene } from './climb-scene.js';
 import { createFriendScene } from './friend-scene.js';
 import { createSnipScene } from './snip-scene.js';
 import { createFallScene } from './fall-scene.js';
+import { createFoundScene } from './found-scene.js';
 
 export default {
   ...metadata,
@@ -20,6 +21,7 @@ export default {
       { id: 'friend', build: createFriendScene },
       { id: 'snip', build: createSnipScene },
       { id: 'fall', build: createFallScene },
+      { id: 'found', build: createFoundScene },
       createReadingScene(reading),
     ] };
   },
