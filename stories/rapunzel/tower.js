@@ -46,9 +46,9 @@ function addPine(kit, shapes, parent, x, z, h, shade) {
 
 /**
  * Builds the clearing and the tower. `palette` sets the grass and stone tints of the
- * time of day; `rapunzelWindow` adds the warm light inside the window.
+ * time of day; `windowLight` and `roomGlow` tint the warm room seen through the window.
  */
-export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0 } = {}) {
+export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68 } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const cylinders = new Map();
   const shapes = {
@@ -135,7 +135,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
   }
   // The warm room seen through the window: a lit inner wall, a curtain and a shelf.
   const inner = mesh(new THREE.CylinderGeometry(T.roomRadius - .3, T.roomRadius - .3, T.top - T.height - .4, 12, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xc89a68, side: THREE.BackSide }), 0, (T.height + .4 + T.top) / 2, 0, 1, 1, 1, tower);
+    new THREE.MeshBasicMaterial({ color: roomGlow, side: THREE.BackSide }), 0, (T.height + .4 + T.top) / 2, 0, 1, 1, 1, tower);
   inner.name = 'Tower room glow';
   for (const side of [-1, 1]) mesh(box, matte(0xb8545a), side * .5, T.sill + .85, T.roomRadius - .42, .14, 1.4, .05, tower);
   mesh(box, matte(0x7a5a3e), -.7, T.sill + .7, -T.roomRadius + .62, .7, .06, .2, tower);
@@ -215,9 +215,10 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
  * as it falls; `sway(angle)` swings the hanging part. Parent it to Rapunzel's root at
  * the window.
  */
-export function createBraid(THREE, kit, parent, { from, sill, ground, links = 30 }) {
+export function createBraid(THREE, kit, parent, { from, sill, ground, links = 30, glow = 1 }) {
   const { mesh, round } = kit;
-  const lambert = (color, emissive) => new THREE.MeshLambertMaterial({ color, emissive, flatShading: true });
+  // `glow` scales the gold's own light, so the braid stays golden in a dim dusk.
+  const lambert = (color, emissive) => new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(emissive).multiplyScalar(glow), flatShading: true });
   const gold = lambert(0xf0c050, 0x4a3000), light = lambert(0xffdc78, 0x5a3c08), deep = lambert(0xd8a03c, 0x3a2400);
   const ribbon = lambert(0x6f9a58, 0x102008);
   const braid = addGroup(THREE, parent, 'Golden braid');

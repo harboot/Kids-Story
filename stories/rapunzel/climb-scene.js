@@ -9,16 +9,19 @@ import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
+import { addSkyDome } from './sky.js';
 import { createBraid, createTowerClearing, TOWER, towerGround } from './tower.js';
 
-// Scene 4: the same tower at purple dusk with the moon rising, seen from the west.
-// Dame Gothel walks away into the trees while Rapunzel pulls her braid back up. The
-// prince peeks from behind a flowering bush (his face), steps out and calls the
-// witch's words; the braid tumbles down and he climbs it (about 3 s), the camera rising
-// with him. A wide scene: light camera keys and the normal orbit round the tower.
+// Scene 4: the same tower at purple dusk with the moon rising behind it. Over the
+// prince's shoulder, from behind the flowering bush, Dame Gothel walks off into the
+// trees with her basket while Rapunzel pulls her braid back up. The prince grins (his
+// face), steps out and calls the witch's words; Rapunzel leans out, puzzled (a close-up
+// at the window), and lets the braid tumble down, the camera following its tip. He
+// climbs it (about 3 s), seen from the side, and the opening ends on him, Rapunzel at
+// the lit window and the moon in one frame. Light camera keys and the normal orbit.
 export const CLIMB_STEPS = Object.freeze({
-  leave: [0, 4.3], pullUp: [.8, 3], peek: [.4, 3.6], step: [3.4, 4.4], call: [4.3, 5.7], fall: [5.5, 7.4],
-  toBraid: [6.6, 7.5], climb: [7.7, 10.8], settle: 11.2,
+  leave: [0, 5], pullUp: [1, 3.4], peek: [0, 4.2], step: [4, 5], call: [5, 6.4], hear: [6.2, 7.8], fall: [7.4, 9.1],
+  toBraid: [8.4, 9.3], climb: [9.4, 11.7], settle: 12,
 });
 const S = CLIMB_STEPS;
 const T = TOWER;
@@ -27,11 +30,14 @@ export const CLIMB_LAYOUT = Object.freeze({
   rapunzel: { x: T.x, y: FLOOR, z: T.z + T.roomRadius - .55 },
   bush: { x: -3.2, z: 2.3 },
   prince: { hide: [-3.85, 0, 2.85], call: [-1.1, 0, 2.05], braid: [.06, 0, 1.52] },
-  gothel: { path: [[1.6, 0, 4.4], [3, 0, 7.8], [4.6, 0, 11.6]] },
+  gothel: { path: [[2.4, 0, 2.9], [4.6, 0, 2.4], [7.6, 0, 1], [10.4, 0, -.6]] },
+  thicket: { x: 11.4, z: -1.1 },
   braidFoot: [T.x, 0, T.z + T.roomRadius + .18],
-  horse: { x: 3.6, z: 4.4, yaw: -2.2 },
+  horse: { x: -6.8, z: .2, yaw: 1.2 },
   perch: { x: 4.6, z: -4.4 },
-  moon: [-24, 16, -40],
+  moon: [-10, 15, -46],
+  // The little stream from scene 3, winding round the west and back of the clearing.
+  stream: [[-22, 5], [-12, 1.5], [-7.5, -2.5], [-4.5, -7.5], [1, -10.5], [8, -12], [22, -13]],
 });
 const L = CLIMB_LAYOUT;
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
@@ -45,31 +51,38 @@ const away = createPathMover(L.gothel.path);
 export const PRINCE_CLIMBED = 2.4;
 
 export const CLIMB_POSE = {
-  position: [-8.6, 3.9, 8.8], target: [0, 3.3, .2],
+  position: [5, 5, 7], target: [-1.6, 6.4, .6],
   framing: { verticalFov: 54, maxDistanceScale: 1.2 },
 };
 export const CLIMB_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // Dame Gothel walks off into the trees; the braid goes back up.
-    { t: 0, look: [2.4, 1.7, 6.4], angle: .3, distance: 5, height: .5 },
-    // The prince peeks from behind the flowering bush: his face.
-    { t: 2.4, look: [-3.8, 1.5, 2.8], angle: 1.8, distance: 2.8, height: .5 },
+    // Over the prince's shoulder: Dame Gothel walks off; the braid goes back up.
+    { t: 0, look: [-1.8, 1.6, 2.4], angle: -.95, distance: 4, height: .35 },
+    { t: 2.4, look: [-1.5, 1.7, 2.3], angle: -.85, distance: 4.3, height: .4 },
+    // He peeks over the flowering bush and grins: his face.
+    { t: 3.7, look: [-3.85, 1.3, 2.85], angle: 1.6, distance: 2.2, height: .35 },
     // He steps out and calls up.
-    { t: 4.8, look: [-1.1, 1.75, 2.05], angle: 1.55, distance: 2.7, height: .25 },
-    // The braid tumbles down, seen from the west.
-    { t: 6.4, look: [0, 5.2, 1.2], angle: -.75, distance: 7.6, height: -2.4 },
-    // He climbs, and the camera rises with him.
-    { t: 8.6, look: [.06, 2.9, 1.5], angle: -1.0, distance: 4.1, height: .2 },
-    { t: 10.1, look: [.06, 3.9, 1.5], angle: -.9, distance: 4.7, height: .4 },
+    { t: 5.3, look: [-1.1, 1.8, 2.05], angle: 1.5, distance: 2.5, height: .05 },
+    // Up the tower to the window...
+    { t: 6.1, look: [0, 6.2, .9], angle: -.3, distance: 6.6, height: .2 },
+    // ...where Rapunzel leans out, puzzled: her face.
+    { t: 6.8, look: [0, 9.3, .45], angle: -.35, distance: 2.4, height: .05 },
+    { t: 7.5, look: [0, 9.25, .45], angle: -.5, distance: 2.6, height: .05 },
+    // The braid tumbles down; the camera follows its tip.
+    { t: 8.1, look: [0, 7.6, 1], angle: -.7, distance: 3.4, height: .5 },
+    { t: 9, look: [0, 3.8, 1.2], angle: -.7, distance: 5.6, height: .3 },
+    // He climbs, looking up: his face from the side, then rising with him.
+    { t: 10.2, look: [.06, 2.6, 1.5], angle: 1.7, distance: 2.8, height: .6 },
+    { t: 11.2, look: [.06, 3.6, 1.5], angle: 1.25, distance: 4.2, height: .8 },
   ],
 });
 // The prince's story tap: close beside him on the braid while he climbs a little more.
 export const CLIMB_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
   keys: [
-    { t: 1.2, look: [.06, PRINCE_CLIMBED + 1.6, 1.5], angle: -.85, distance: 3.4, height: .2 },
-    { t: 3.6, look: [.06, PRINCE_CLIMBED + 1.8, 1.5], angle: -.75, distance: 3.4, height: .3 },
+    { t: 1.2, look: [.06, PRINCE_CLIMBED + 1.6, 1.5], angle: 1.5, distance: 3.2, height: .4 },
+    { t: 3.6, look: [.06, PRINCE_CLIMBED + 1.8, 1.5], angle: 1.3, distance: 3.2, height: .5 },
   ],
 });
 export const climbGround = towerGround;
@@ -80,32 +93,81 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
-    sky: 0x9a86b4, fog: [16, 58], fogColor: 0x9c8cb2,
-    hemisphere: [0xd8c4e8, 0x5a5a62, 1.6],
-    sun: { color: 0xffb88a, intensity: 1.3, position: [-10, 5, 8] },
+    sky: 0x9a86b4, fog: [18, 62], fogColor: 0xa48eb8,
+    hemisphere: [0xe4d4f0, 0x5e5c6a, 1.95],
+    sun: { color: 0xffbe94, intensity: 1.35, position: [10, 5, 8] },
   });
+  // Cool moonlight from behind the tower, so faces and the braid read in the dusk.
+  const moonlight = new THREE.DirectionalLight(0xbcc8ff, .55);
+  moonlight.name = 'Moonlight';
+  moonlight.position.set(-10, 15, -30);
+  scene.add(moonlight);
+  // A dusk sky: deep violet overhead, pink and orange where the sun has just set, and
+  // the first stars.
+  addSkyDome(THREE, scene, { top: 0x3e3a7c, horizon: 0xf2a68c, below: 0xa48eb8,
+    sun: { direction: [1, .02, .35], color: 0xffd0a0, glow: 0xff9a7a, size: 5 } });
+  const starPoints = [];
+  for (let i = 0; i < 70; i++) {
+    const a = i * 2.39996, up = .35 + (i * .618 % 1) * .6, r = 84;
+    starPoints.push(Math.cos(a) * Math.sqrt(1 - up * up) * r, up * r, Math.sin(a) * Math.sqrt(1 - up * up) * r);
+  }
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPoints, 3));
+  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xfff8e8, size: 1.1, fog: false, transparent: true, opacity: .85 }));
+  stars.name = 'Stars';
+  scene.add(stars);
   const sound = createStorySound(audio);
-  const set = createTowerClearing(THREE, scene, kit, { grass: 0x627a5e, moss: 0x56704e, windowLight: 0xffcf78 });
+  const set = createTowerClearing(THREE, scene, kit, { grass: 0x627a5e, moss: 0x56704e, windowLight: 0xffe09a, roomGlow: 0xffd28c });
+
+  // The stream: flat water following its bends, pebbles and reeds on the banks.
+  const brook = addGroup(THREE, scene, 'Little stream');
+  const water = new THREE.MeshLambertMaterial({ color: 0x5f84b4 }), bank = matte(0x4e6248);
+  const glint = new THREE.MeshBasicMaterial({ color: 0xd8dcff });
+  for (let i = 0; i < L.stream.length - 1; i++) {
+    const [x0, z0] = L.stream[i], [x1, z1] = L.stream[i + 1];
+    const length = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
+    mesh(box, bank, (x0 + x1) / 2, .006, (z0 + z1) / 2, 1.9, .02, length + 1, brook).rotation.y = yaw;
+    mesh(box, water, (x0 + x1) / 2, .018, (z0 + z1) / 2, 1.3, .02, length + 1, brook).rotation.y = yaw;
+    for (let k = 0; k < length; k += 1.3) {
+      const u = k / length, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u, side = (k / 1.3) % 2 < 1 ? 1 : -1;
+      const nx = Math.cos(yaw) * side, nz = -Math.sin(yaw) * side;
+      mesh(kit.facet, matte(0x8a857c), x + nx * .85, .05, z + nz * .85, .18, .1, .14, brook);
+      if ((k / 1.3 | 0) % 3 === 0) mesh(box, matte(0x5a7a44), x + nx * 1.05, .3, z + nz * 1.05, .04, .6, .04, brook);
+      if ((k / 1.3 | 0) % 4 === 1) mesh(box, glint, x - nx * .2, .032, z - nz * .2, .03, .01, .5, brook).rotation.y = yaw;
+    }
+  }
+  // The thicket at the clearing's edge where Dame Gothel disappears.
+  for (const [dx, dz, s] of [[0, 0, 1], [.8, 1.1, .8], [-.4, -1.2, .9], [.9, -.4, .7]]) {
+    mesh(round, matte(dz > 0 ? 0x3f6a44 : 0x46724a), L.thicket.x + dx, .75 * s, L.thicket.z + dz, .9 * s, .85 * s, .8 * s, set.tower.parent);
+  }
 
   const rapunzel = createPerson(THREE, scene, kit, 'rapunzel', L.rapunzel.x, L.rapunzel.z, 0, sound, { tapSound: 'sing' });
   rapunzel.object.position.y = L.rapunzel.y;
   const sillLocal = [0, T.sill + .03 - L.rapunzel.y, T.z + T.roomRadius + .2 - L.rapunzel.z];
-  const braid = createBraid(THREE, kit, rapunzel.object, { from: [.1, 1.45, .08], sill: sillLocal, ground: -L.rapunzel.y });
+  const braid = createBraid(THREE, kit, rapunzel.object, { from: [.1, 1.45, .08], sill: sillLocal, ground: -L.rapunzel.y, glow: 1.9 });
   const coil = addGroup(THREE, rapunzel.grip, 'Braid coil', 0, -.05, .05);
   for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(.1 + i * .03, .035, 5, 10), matte(i % 2 ? 0xf3cf6e : 0xe8b84f), 0, i * .03, 0, 1, 1, 1, coil).rotation.x = Math.PI / 2;
   const prince = createPerson(THREE, scene, kit, 'prince', L.prince.hide[0], L.prince.hide[2], HIDE_YAW, sound);
   const start = away.progress(0);
   const gothel = createPerson(THREE, scene, kit, 'gothel', start.position[0], start.position[2], start.yaw, sound, { tapSound: 'wag' });
+  // Her basket, empty now, on her arm as she goes home.
+  const basket = addGroup(THREE, gothel.grip, 'Basket in hand', 0, -.1, 0);
+  mesh(new THREE.CylinderGeometry(.16, .12, .14, 8, 1, true), matte(0xb08850), 0, 0, 0, 1, 1, 1, basket);
+  mesh(new THREE.TorusGeometry(.13, .015, 4, 10, Math.PI), matte(0x8a6a40), 0, .06, 0, 1, 1, 1, basket);
+  // The prince's horse grazes, tied by its reins to a post.
   const horse = createHorse(THREE, scene, kit, L.horse.x, L.horse.z, L.horse.yaw, sound);
-  mesh(box, matte(0x6a5040), L.horse.x + .9, .6, L.horse.z - .6, .12, 1.2, .12);
+  const post = [L.horse.x + Math.sin(L.horse.yaw) * 1.5, L.horse.z + Math.cos(L.horse.yaw) * 1.5];
+  mesh(box, matte(0x6a5040), post[0], .6, post[1], .12, 1.2, .12);
+  const tie = mesh(box, matte(0x5a3e2e), (post[0] + L.horse.x + Math.sin(L.horse.yaw) * .9) / 2, .9, (post[1] + L.horse.z + Math.cos(L.horse.yaw) * .9) / 2, .02, .02, .75);
+  tie.rotation.set(-.35, L.horse.yaw, 0);
 
   // The flowering bush the prince hides behind (its flowers open on a tap).
   const bush = addGroup(THREE, scene, 'Flowering bush', L.bush.x, 0, L.bush.z);
-  for (let i = 0; i < 5; i++) mesh(round, matte(i % 2 ? 0x3f6a44 : 0x4a7a4c), Math.cos(i * 1.3) * .45, .45 + (i % 2) * .2, Math.sin(i * 1.3) * .3, .6, .48, .5, bush);
+  for (let i = 0; i < 7; i++) mesh(round, matte(i % 2 ? 0x3f6a44 : 0x4a7a4c), Math.cos(i * 1.3) * .5, .42 + (i % 3) * .14, Math.sin(i * 1.3) * .36, .6, .46, .5, bush);
   const blooms = [];
-  for (let i = 0; i < 9; i++) {
-    const bloom = addGroup(THREE, bush, 'Bush flower', Math.cos(i * 2.1) * .6, .45 + (i % 3) * .22, Math.sin(i * 2.1) * .45 + .1);
-    mesh(round, matte(i % 2 ? 0xf2a6c8 : 0xffffff), 0, 0, 0, .08, .08, .05, bloom);
+  for (let i = 0; i < 16; i++) {
+    const bloom = addGroup(THREE, bush, 'Bush flower', Math.cos(i * 2.1) * .66, .4 + (i % 4) * .16, Math.sin(i * 2.1) * .48 + .08);
+    mesh(round, matte(i % 3 ? (i % 2 ? 0xf2a6c8 : 0xffffff) : 0xffd6ea), 0, 0, 0, .09, .09, .06, bloom);
     blooms.push(bloom);
   }
   // A dead branch with an owl, the rising moon, and fireflies round the bush.
@@ -123,13 +185,14 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   const moon = addGroup(THREE, scene, 'Rising moon', ...L.moon);
   mesh(new THREE.CircleGeometry(3.2, 16), new THREE.MeshBasicMaterial({ color: 0xfff2c8, fog: false }), 0, 0, 0, 1, 1, 1, moon);
-  const halo = mesh(new THREE.CircleGeometry(4.6, 16), new THREE.MeshBasicMaterial({ color: 0xd8c8e8, fog: false, transparent: true, opacity: .35 }), 0, 0, -.1, 1, 1, 1, moon);
+  const halo = mesh(new THREE.CircleGeometry(5.4, 16), new THREE.MeshBasicMaterial({ color: 0xe8dcf4, fog: false, transparent: true, opacity: .32 }), 0, 0, -.1, 1, 1, 1, moon);
+  mesh(new THREE.CircleGeometry(8, 16), new THREE.MeshBasicMaterial({ color: 0xd8c8f0, fog: false, transparent: true, opacity: .14 }), 0, 0, -.2, 1, 1, 1, moon);
   halo.name = 'Moon halo';
   moon.lookAt(0, 4, 0);
-  const glow = new THREE.MeshBasicMaterial({ color: 0xf6f07a });
+  const glow = new THREE.MeshBasicMaterial({ color: 0xfaf690 });
   const fireflies = addGroup(THREE, scene, 'Fireflies', L.bush.x + .4, 0, L.bush.z + .2);
-  const flies = Array.from({ length: 10 }, (_, i) => {
-    const fly = mesh(round, glow, 0, 0, 0, .045, .045, .045, fireflies);
+  const flies = Array.from({ length: 14 }, (_, i) => {
+    const fly = mesh(round, glow, 0, 0, 0, .055, .055, .055, fireflies);
     fly.name = 'Firefly';
     return { fly, phase: i * .63 };
   });
@@ -162,9 +225,13 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     coil.visible = length < .05;
     const swayK = .5 + (again < 0 ? 0 : .5 * hold(again, [.6, 4.2], .6));
     braid.sway(.04 * swayK * Math.sin(swing), .03 * swayK * Math.cos(swing * .8));
+    // She hears a voice that is not the witch's: she leans out, puzzled, then lets it down.
+    const hearing = settled ? 0 : hold(t, S.hear, .5);
     rapunzel.pose(dt, {
-      hold: coil.visible ? .9 : 0, bow: .35 * (settled ? 0 : hold(t, [S.fall[0] - .3, S.fall[1] - .4], .5)),
-      lookUp: -.35, expression: settled || t > S.fall[1] ? 'surprised' : 'smile',
+      hold: coil.visible ? .9 - .4 * hearing : 0,
+      bow: Math.max(.3 * hearing, .4 * (settled ? 0 : hold(t, [S.fall[0] - .3, S.fall[1] - .4], .5))),
+      look: .3 * hearing * Math.sin(idle * 1.4), lookUp: -.35 - .15 * hearing,
+      expression: settled || hearing > .3 || t > S.fall[1] ? 'surprised' : 'smile',
       talking: !settled && (hold(t, [1, 2.6], .3) > .5),
     });
 
@@ -174,7 +241,7 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     gHeading = turnToward(gHeading, g.yaw, dt, 3);
     gothel.object.rotation.y = gHeading;
     gothel.object.visible = !settled && t < S.leave[1] - .05;
-    gothel.pose(dt, { walk: settled ? 0 : hold(t, [S.leave[0], S.leave[1] - .1], .3), hold: .4 });
+    gothel.pose(dt, { walk: settled ? 0 : hold(t, [S.leave[0], S.leave[1] - .1], .3), hold: .45 });
 
     // The prince peeks, steps out to call, walks to the braid and climbs.
     let spot, facing;
@@ -191,11 +258,13 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     const peeking = settled ? 0 : hold(t, S.peek, .5);
     const calling = settled ? 0 : hold(t, S.call, .45);
     const climbing = settled ? 1 : hold(t, [S.climb[0] - .3, S.settle + 5], .4);
+    // While she walks away he follows her with his eyes (to his right), then grins.
+    const watching = settled ? 0 : hold(t, [0, 2.9], .5);
     prince.pose(dt, {
       walk: settled ? 0 : hold(t, [S.step[0], S.step[1] - .1], .25) + hold(t, [S.toBraid[0], S.toBraid[1] - .1], .25),
-      crouch: .3 * peeking, lookUp: Math.max(calling, .5 * climbing, .3 * peeking), open: .4 * calling,
+      crouch: .3 * peeking, look: -.6 * watching, lookUp: Math.max(calling, .5 * climbing, .3 * peeking * (1 - watching)), open: .4 * calling,
       climb: climbing * (.9 + .1 * Math.sin(idle * 1.8)), talking: calling > .5,
-      expression: peeking > .3 ? 'surprised' : 'smile',
+      expression: watching > .3 ? 'surprised' : 'smile',
     });
     horse.pose(dt, { graze: .6 + .15 * Math.sin(idle * .5) });
 

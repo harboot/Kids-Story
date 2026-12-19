@@ -74,7 +74,11 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     // A feathered cap (left off with `hat: false`, when a scene moves it on its own),
     // a short brick-red cape and a gold belt.
     if (hat) addPrinceHat(THREE, kit, head);
-    mesh(box, matte(0xa4473a), 0, -.18, -.15, .42, .55, .04, chest).rotation.x = .1;
+    // The cape drapes round the back as a curved half-cylinder that flares to its hem
+    // (not a flat board), under a rolled collar.
+    const cape = new THREE.MeshLambertMaterial({ color: 0xa4473a, flatShading: true, side: THREE.DoubleSide });
+    mesh(new THREE.CylinderGeometry(.2, .26, .5, 9, 1, true, Math.PI / 2, Math.PI), cape, 0, -.17, -.05, 1, 1, .7, chest).rotation.x = .2;
+    mesh(new THREE.TorusGeometry(.16, .035, 4, 10, Math.PI), matte(0x8c3a30), 0, .11, -.02, 1, 1, .75, chest).rotation.set(-Math.PI / 2, 0, Math.PI);
     mesh(box, matte(0xd6aa55), 0, .02, 0, .36, .05, .24, hips);
   } else if (id === 'father') {
     // A leather vest and a straw-coloured cap.
@@ -135,8 +139,8 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
         turn(`${side}Shoulder`, -.55 * ride * (1 - (side === 'left' ? ear : 0)), 0, -sign * .12 * ride);
         turn(`${side}Elbow`, -1 * ride * (1 - (side === 'left' ? ear : 0)));
       }
-      turn('leftShoulder', -1.3 * ear, 0, .55 * ear);
-      turn('leftElbow', -2.1 * ear);
+      turn('leftShoulder', -1.75 * ear, 0, 1 * ear);
+      turn('leftElbow', -2.2 * ear);
       wavePose(turn, wave, waving, { side: 'left' });
       face.update(dt, { expression, talking, closed });
     },

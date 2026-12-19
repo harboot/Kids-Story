@@ -17,9 +17,19 @@ export function createHorse(THREE, scene, kit, x, z, yaw, sound, { name = 'Princ
   mesh(round, patch, .2, .08, -.25, .2, .22, .3, body);
   mesh(round, patch, -.22, -.05, .2, .17, .18, .22, body);
   // Saddle cloth and saddle.
-  mesh(box, matte(0xa8423a), 0, .3, -.02, .72, .05, .6, body);
-  mesh(box, matte(0xd6aa55), 0, .32, -.02, .74, .03, .64, body);
-  mesh(round, matte(0x6a4430), 0, .38, -.02, .24, .08, .3, body);
+  // The red cloth lies over the back and hangs down both flanks with a thin gold hem;
+  // the leather saddle has a raised front (pommel) and back (cantle) and stirrups.
+  const cloth = matte(0xa8423a), gold = matte(0xd6aa55), leather = matte(0x6a4430);
+  mesh(box, cloth, 0, .36, -.02, .4, .04, .56, body);
+  for (const side of [-1, 1]) {
+    mesh(box, cloth, side * .29, .25, -.02, .04, .22, .5, body).rotation.z = side * .45;
+    mesh(box, gold, side * .34, .15, -.02, .03, .03, .52, body).rotation.z = side * .45;
+    mesh(box, leather, side * .3, .02, .02, .02, .34, .03, body);
+    mesh(box, matte(0x8a8a90), side * .3, -.16, .02, .08, .03, .06, body);
+  }
+  mesh(round, leather, 0, .4, -.02, .2, .06, .26, body);
+  mesh(round, leather, 0, .46, .2, .1, .08, .06, body);
+  mesh(round, leather, 0, .47, -.25, .16, .09, .06, body);
   const saddle = addGroup(THREE, body, 'Saddle', 0, SADDLE_HEIGHT - 1.15, -.02);
   const neck = addGroup(THREE, body, 'Horse neck', 0, .12, .6);
   mesh(round, coat, 0, .25, .08, .17, .38, .2, neck);
@@ -33,6 +43,12 @@ export function createHorse(THREE, scene, kit, x, z, yaw, sound, { name = 'Princ
     mesh(new THREE.ConeGeometry(.04, .13, 4), coat, side * .07, .18, -.02, 1, 1, 1, head);
   }
   head.rotation.x = .05;
+  // Bridle round the nose, and the reins running back from it along the neck.
+  mesh(new THREE.TorusGeometry(.13, .018, 4, 10), leather, 0, -.02, .25, 1, .85, 1, head).rotation.x = Math.PI / 2 - .2;
+  for (const side of [-1, 1]) {
+    mesh(box, leather, side * .12, .02, .12, .015, .015, .32, head);
+    mesh(box, leather, side * .1, .3, -.12, .015, .6, .015, neck).rotation.x = -.6;
+  }
   const tail = addGroup(THREE, body, 'Horse tail', 0, .15, -.74);
   mesh(round, dark, 0, -.32, -.06, .07, .36, .08, tail);
   tail.rotation.x = .35;
