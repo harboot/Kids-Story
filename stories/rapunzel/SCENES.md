@@ -50,3 +50,11 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`SNIP_STEPS`, 11,4 dtk): Dame Gothel memanjat masuk lewat jendela (0–2,4) dan berjalan ke tengah (2,4–3,8) → Rapunzel tidak sengaja berkata pangeran lebih cepat naik, wajahnya (3,7–5,5) → menutup mulut (5,2–6,4) → Dame Gothel mengerutkan dahi dan menunjuk tangga sutra, wajahnya (5,6–7,4) → Rapunzel berpaling ke jendela, Dame Gothel melangkah ke belakangnya dengan gunting besar (6,9–8,1) → "snip!", kepang panjang jatuh lembut ke lantai seperti pita (8,3–9,3) → Rapunzel menunduk sedih, Dame Gothel bersedekap (9,1–11,2). Tidak ada rambut berantakan; rambut Rapunzel tinggal sebahu.
 - Ketuk cerita: Dame Gothel mengatupkan gunting lagi dengan close-up (`SCISSORS_REPLAY`).
 - Klik lain: Rapunzel, kepang di lantai (berkilau), tangga sutra (berayun), burung pipit, kursi pintal, rak buku.
+
+## Scene 7 — The Prince Falls (`fall`, fall-scene.js)
+- Latar: menara dan lapangan yang sama pada malam berangin (`createTowerClearing` warna malam): daun beterbangan, awan melintas di depan bulan, tanpa petir. Semak berduri berbunga mawar merah muda di bawah jendela, burung hantu di cabang mati, kuda pangeran menunggu. Kamera melihat dari timur.
+- Kepang yang sudah digunting diikat Dame Gothel pada kait di jendela (`createBraid` dipasang di `Window hook`). Topi pangeran dibuat terpisah (`addPrinceHat`, `createPerson(..., { hat: false })`) supaya bisa terbang.
+- Kamera: orbit biasa mengelilingi menara, dengan keyframe ringan di opening.
+- Opening (`FALL_STEPS`, 12,2 dtk): pangeran memanggil (0,3–1,9) → kepang turun (1,6–3,4) → ia berjalan ke kepang dan memanjat tinggi sampai `TOP_CLIMB` (3–6,6) → Dame Gothel maju ke jendela dan menunjuk ke bawah, "Rapunzel is gone!", wajahnya tegas tetapi tidak menyeramkan (6,3–8,6) → pangeran melepas pegangan dan turun pelan ke dekat semak, topinya terbang ke rumput (8,4–9,6) → ia berdiri dengan mata terpejam dan meraba jalan (10–12). Tidak ada luka yang ditampilkan.
+- Ketuk cerita: pangeran meraba jalan dengan mata terpejam, dengan close-up (`FEEL_REPLAY`).
+- Klik lain: Dame Gothel di jendela, kuda, semak berduri (mawar mekar), topi pangeran (melompat dan berputar), burung hantu.

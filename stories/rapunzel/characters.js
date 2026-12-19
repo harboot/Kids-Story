@@ -30,7 +30,7 @@ const PEOPLE = {
  *   expression ('smile' | 'sad' | 'surprised' | 'angry'), talking, closed.
  * The tap reaction (a nod and a small wave) blends on top of any pose.
  */
-export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound = 'greet' } = {}) {
+export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound = 'greet', hat = true } = {}) {
   const [name, height, skin, top, bottom, hair, hairColor, dress] = PEOPLE[id];
   const rig = createHumanoidCharacter({
     version: 1, id,
@@ -71,9 +71,9 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     mesh(round, matte(0xc9cdd4), 0, .17, .12, .04, .04, .02, chest);
     mesh(round, matte(0x8c868d), 0, .21, -.1, .1, .07, .09, head);
   } else if (id === 'prince') {
-    // A feathered cap, a short brick-red cape and a gold belt.
-    mesh(new THREE.CylinderGeometry(.15, .16, .09, 10), matte(0x7a2f2a), 0, .22, 0, 1, 1, 1, head);
-    mesh(facet, matte(0xf1ead8), -.12, .3, -.05, .03, .16, .03, head).rotation.z = .5;
+    // A feathered cap (left off with `hat: false`, when a scene moves it on its own),
+    // a short brick-red cape and a gold belt.
+    if (hat) addPrinceHat(THREE, kit, head);
     mesh(box, matte(0xa4473a), 0, -.18, -.15, .42, .55, .04, chest).rotation.x = .1;
     mesh(box, matte(0xd6aa55), 0, .02, 0, .36, .05, .24, hips);
   } else if (id === 'father') {
@@ -164,4 +164,13 @@ export function addLongBraid(THREE, kit, person) {
     coil.rotation.x = Math.PI / 2;
   }
   return { top, cut };
+}
+
+/** The prince's feathered cap, built on `parent` at the top of his head. */
+export function addPrinceHat(THREE, kit, parent, name = 'Prince’s hat') {
+  const { mesh, matte, facet } = kit;
+  const cap = addGroup(THREE, parent, name, 0, .22, 0);
+  mesh(new THREE.CylinderGeometry(.15, .16, .09, 10), matte(0x7a2f2a), 0, 0, 0, 1, 1, 1, cap);
+  mesh(facet, matte(0xf1ead8), -.12, .08, -.05, .03, .16, .03, cap).rotation.z = .5;
+  return cap;
 }
