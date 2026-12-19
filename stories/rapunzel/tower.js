@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
 
 // The tall tower in the forest clearing (scenes 2, 4 and 7): a round stone tower with
 // no door and no stairs, one window at the top facing +z, and a steep slate roof. The
@@ -22,6 +23,23 @@ export const YOUNG_PINES = Object.freeze(Array.from({ length: 12 }, (_, i) => {
   return [Math.sin(a) * r, Math.cos(a) * r - 1, 3.4 + (i % 3) * .8];
 }));
 export const LOG = Object.freeze({ x: 6.6, z: -4.6, yaw: .7 });
+// The busier clearing's taller props, [x, z, radius, height]: outside the characters'
+// ground in front of the tower and off scene 4's stream.
+export const TOWER_PROPS = Object.freeze([
+  [9.5, -7.6, .9, 1.7], [10.5, -6.6, .7, 1.2], // a doe and her fawn
+  [-11, 8, .9, 1.7], // a stag at the forest edge
+  [-9.6, -7.6, 1.2, 1.1], [6.2, -8.2, 1, .9], [-8.6, 10.6, .9, .8], [12.2, 3.2, 1, 1], // boulders
+  [-8.6, 6.8, .9, 1.3], [7.8, 7.4, .9, 1.3], [-6.4, -10.2, .9, 1.3], [-3.8, 9.9, .9, 1.3], [-11.2, -2.8, .9, 1.3], [1.6, -7.4, .9, 1.3], // flowering bushes
+]);
+// Scene 4's stream runs here, so the low plants keep off it (see climb-scene.js).
+const STREAM_PATH = [[-22, 5], [-12, 1.5], [-7.5, -2.5], [-4.5, -7.5], [1, -10.5], [8, -12], [22, -13]];
+const nearStream = (x, z, gap) => STREAM_PATH.slice(1).some(([x1, z1], i) => {
+  const [x0, z0] = STREAM_PATH[i], dx = x1 - x0, dz = z1 - z0;
+  const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - x0 - dx * t, z - z0 - dz * t) < gap;
+});
+// Where the characters walk and stand in scenes 2, 4 and 7 (in front of the tower).
+const stage = (x, z) => (x > -7.5 && x < 11.5 && z > -1.8 && z < 5.6) || Math.hypot(x - T.x, z - T.z) < 4.2;
 
 /** The height the camera must clear at (x, z). */
 export function towerGround(x, z) {
@@ -31,6 +49,7 @@ export function towerGround(x, z) {
   if (Math.hypot(x - LOG.x, z - LOG.z) < 1.4) return .8;
   if (Math.hypot(x - T.nest.x, z - T.nest.z) < 1.2) return 4.6;
   if (Math.hypot(x - T.stump.x, z - T.stump.z) < .9) return 1.2;
+  for (const [px, pz, r, h] of TOWER_PROPS) if (Math.hypot(x - px, z - pz) < r) return h;
   return .2;
 }
 
@@ -205,7 +224,63 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
     mesh(new THREE.SphereGeometry(.17, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(i % 2 ? 0xd24a3c : 0xe0663c), 0, .28, 0, 1, .8, 1, shroom);
     caps.push(shroom);
   }
+  addClearingLife(THREE, scene, kit);
   return { tower, flag, nestTree, nest, chicks, stump, squirrel, squirrelBody, squirrelTail, ring, caps };
+}
+
+// The busier clearing (user, 2026-12-19): deer at the forest edge, boulders, flowering
+// bushes, ferns, flower clumps, toadstools, fallen leaves and small animals.
+function addClearingLife(THREE, scene, kit) {
+  const { mesh, matte, round, facet } = kit;
+  const life = addGroup(THREE, scene, 'Clearing life');
+  const P = TOWER_PROPS;
+  addDeer(THREE, kit, life, P[0][0], P[0][1], -2.3);
+  addDeer(THREE, kit, life, P[1][0], P[1][1], -2.8, { scale: .65 });
+  addDeer(THREE, kit, life, P[2][0], P[2][1], 2.4);
+  const stag = life.children.at(-1);
+  for (const side of [-1, 1]) {
+    const antler = addGroup(THREE, stag, 'Antler', side * .07, 1.68, .56);
+    mesh(kit.box, matte(0xd8c8a8), 0, .14, 0, .03, .28, .03, antler).rotation.z = side * -.4;
+    mesh(kit.box, matte(0xd8c8a8), side * .1, .26, 0, .03, .16, .03, antler).rotation.z = side * -1.1;
+  }
+  P.slice(3, 7).forEach(([x, z, r, h], i) => {
+    addRock(kit, life, x, z, h * 1.2, i * 1.3, { moss: 0x6d8d58 });
+    addRock(kit, life, x + r * .8, z - r * .4, h * .6, i, { moss: 0 });
+    addFern(THREE, kit, life, x - r * .9, z + r * .5, 1);
+  });
+  P.slice(7).forEach(([x, z], i) => addBush(kit, life, x, z, .62, [0x4f7d48, 0x568a4c, 0x5f8a4a][i % 3],
+    [[0xf2f0e6, 0xf6d0e0], [0xd24a4a], [0xf2d060, 0xffffff], [0x3a5f9a]][i % 4]));
+  // Low plants all round the clearing's edge, off the stage and the stream.
+  const clumps = [[0xf2e6a8, 0xffffff], [0xd9a0d6, 0xf2f0e6], [0x8ab0f0, 0xffffff], [0xf2a0a0, 0xf2e6a8]];
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.39996, r = 5 + (i % 9) * .85;
+    const x = Math.sin(a) * r + T.x, z = Math.cos(a) * r + T.z;
+    if (stage(x, z) || nearStream(x, z, 1.8) || towerGround(x, z) > .21) continue;
+    if (i % 3 === 0) addFern(THREE, kit, life, x, z, .9 + (i % 4) * .1);
+    else if (i % 3 === 1) addFlowerClump(kit, life, x, z, clumps[i % 4], { count: 6, spread: .3, h: .24 });
+    else for (let k = 0; k < 3; k++) {
+      mesh(kit.box, matte(0xf1e8d4), x + k * .15, .07, z + (k % 2) * .1, .035, .14, .035, life);
+      mesh(new THREE.SphereGeometry(.08, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), matte(k % 2 ? 0xc8964a : 0xd24a3c), x + k * .15, .13, z + (k % 2) * .1, 1, .8, 1, life);
+    }
+  }
+  // Fallen leaves and grass tufts scattered over the grass.
+  for (let i = 0; i < 40; i++) {
+    const a = i * 1.618 * Math.PI, r = 3.6 + (i % 10) * .9;
+    const x = Math.sin(a) * r + T.x, z = Math.cos(a) * r + T.z;
+    if (nearStream(x, z, 1.4)) continue;
+    if (i % 2) mesh(facet, matte([0xc8964a, 0xb8642e, 0xd8b25e][i % 3]), x, .01, z, .09, .01, .06, life).rotation.y = a;
+    else for (let k = 0; k < 3; k++) mesh(kit.box, matte(0x5f8a4a), x + (k - 1) * .05, .1, z, .02, .2, .02, life).rotation.z = (k - 1) * .4;
+  }
+  // Small animals: rabbits, a hedgehog, a snail on the log, birds and butterflies.
+  addRabbit(THREE, kit, life, -8.2, -5.2, .6);
+  addRabbit(THREE, kit, life, -7.7, -5.7, 2.2, { color: 0xe8e0d4 });
+  addRabbit(THREE, kit, life, 8.6, 6.2, -2.4);
+  addHedgehog(THREE, kit, life, -3.4, 7.6, 1.8);
+  addHedgehog(THREE, kit, life, 3.4, -6.2, -1.4);
+  addSnail(THREE, kit, life, LOG.x - .2, .6, LOG.z + .1, LOG.yaw + 1.57);
+  addSongbird(THREE, kit, life, T.stump.x + .3, .61, T.stump.z - .2, -1, { color: 0xc8524a, breast: 0xf0d0a0 });
+  addSongbird(THREE, kit, life, P[3][0], P[3][2] * 1.2 * .7 + .02, P[3][1], 1.2, { color: 0x5a8ac8 });
+  for (const [x, y, z, color] of [[-6.4, .7, 7.4, 0xf2a03a], [8.4, .8, 7.8, 0x6a9ae8], [-5.6, .9, -10.8, 0xf2e07a], [-10.6, .8, -2.2, 0xe86a9a]]) addButterfly(THREE, kit, life, x, y, z, x, color);
 }
 
 /**

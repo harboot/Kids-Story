@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBirch, addOak } from './garden.js';
+import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addFrog, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
 
 // Scene 3's set: a forest road crossing a clear stream on a humped stone bridge, at
 // midday with light through the leaves. The stream runs along x; the bridge spans it
@@ -18,6 +19,15 @@ export const WOODS = Object.freeze({
   }).filter(([x, z]) => !(x > 8 && Math.abs(z + 2) < 6))),
 });
 const W = WOODS;
+// The busier wood's taller props, [x, z, radius, height], away from the road, the
+// bridge and the camera's corner of the bank.
+export const WOODS_PROPS = Object.freeze([
+  [11.2, 2.1, .9, 1.2], // a deer drinking from the stream
+  [-7.4, -3, .5, 1.1], // a heron wading
+  [-1.7, -5.2, .35, 1.5], // a signpost by the road
+  [-9.4, 4.6, .9, 1.1], [9.8, -4.6, .9, 1.1], [-5.2, -10.2, .9, 1.1], [4.2, 9.4, .9, 1.1], [-12.4, -6.4, .9, 1.1], // berry and flowering bushes
+  [-9.8, -.4, .9, .9], [7.6, -7.4, .8, .8], // boulders
+]);
 
 /** The bridge deck's height at z (0 off the bridge). */
 export function bridgeHeight(z) {
@@ -30,6 +40,7 @@ export function bridgeHeight(z) {
 export function woodsGround(x, z) {
   if (Math.abs(x) < W.bridge.width / 2 + .25 && z > W.bridge.from && z < W.bridge.to) return bridgeHeight(z) + .7;
   for (const [tx, tz, h] of [...W.trees, ...W.backTrees]) if (Math.hypot(x - tx, z - tz) < 1.8) return h + 1;
+  for (const [px, pz, r, h] of WOODS_PROPS) if (Math.hypot(x - px, z - pz) < r) return h;
   return .2;
 }
 
@@ -195,5 +206,82 @@ export function createWoods(THREE, scene, kit) {
     });
     return { fly, wings, phase: i * 3 };
   });
+  addWoodsLife(THREE, scene, kit);
   return { stream, bridge, rabbit, bunny, ducks, duckList, fish, flowerBed, butterflies, birds: birdList };
+}
+
+// The busier wood (user, 2026-12-19): a deer drinking, a heron, frogs on the lily pads,
+// dragonflies, rocks in the water, a signpost, bushes, ferns, flowers and small animals.
+function addWoodsLife(THREE, scene, kit) {
+  const { mesh, matte, box, round, facet } = kit;
+  const life = addGroup(THREE, scene, 'Woods life');
+  const P = WOODS_PROPS, S = W.stream;
+  const offRoad = (x, z) => !(Math.abs(x) < 1.5 && z > -13 && z < 10) && !(x > -.2 && x < 7 && Math.abs(z - (W.bridge.to + 1.2)) < 1);
+  const onBank = (x, z) => Math.abs(z - streamZ(x)) < S.width / 2 + .3;
+
+  addDeer(THREE, kit, life, P[0][0], P[0][1], Math.PI, { drinking: true });
+  // The heron: long legs in the water, an S neck and a dagger bill.
+  const heron = addGroup(THREE, life, 'Heron', P[1][0], 0, P[1][1], .9);
+  const grey = matte(0x9aa4b0), pale = matte(0xe8ecf0);
+  for (const side of [-1, 1]) mesh(box, matte(0xc8a050), side * .05, .25, 0, .025, .5, .025, heron);
+  mesh(round, grey, 0, .62, 0, .14, .14, .26, heron);
+  mesh(box, pale, 0, .82, .14, .05, .3, .05, heron).rotation.x = .35;
+  mesh(round, pale, 0, .98, .2, .06, .06, .08, heron);
+  mesh(box, matte(0x2a2a32), 0, 1, .16, .02, .02, .14, heron).rotation.x = -.3;
+  mesh(facet, matte(0xe0a43c), 0, .97, .33, .02, .02, .1, heron);
+  // Frogs on the bare lily pads, dragonflies and stones in the stream.
+  for (const [x, dz, yaw] of [[-6.3, -.3, 1], [5.2, -.6, -2], [-9.4, .2, 2.6]]) addFrog(THREE, kit, life, x, .04, streamZ(x) + dz, yaw);
+  for (const [x, dz, y, color] of [[-4.4, .3, .5, 0x3a8ad8], [3.2, -.4, .45, 0x4ac8a0], [7.6, .5, .55, 0x3a8ad8], [-11, -.2, .5, 0xd84a6a]]) {
+    const fly = addGroup(THREE, life, 'Dragonfly', x, y, streamZ(x) + dz, x);
+    mesh(box, matte(color), 0, 0, 0, .02, .02, .16, fly);
+    for (const side of [-1, 1]) mesh(box, matte(0xdaf0f8), side * .07, .005, .02, .12, .005, .035, fly);
+  }
+  const foam = new THREE.MeshBasicMaterial({ color: 0xeefcff });
+  for (const [x, dz, s] of [[-3.4, .4, .3], [-2.7, -.5, .22], [3.4, .5, .26], [4.4, -.3, .32], [-14, .2, .35], [12.6, -.4, .3]]) {
+    mesh(facet, matte(0x8d877b), x, .06, streamZ(x) + dz, s, s * .5, s * .8, life);
+    mesh(round, foam, x - s * .9, .025, streamZ(x) + dz, s * .5, .01, s * .7, life);
+  }
+  // A signpost by the road pointing the way to the tower.
+  const [sx, sz] = P[2];
+  mesh(box, matte(0x5e4434), sx, .75, sz, .08, 1.5, .08, life);
+  for (const [y, yaw] of [[1.3, Math.PI / 2 - .3], [1.05, -Math.PI / 2 + .2]]) {
+    const board = addGroup(THREE, life, 'Signpost board', sx, y, sz, yaw);
+    mesh(box, matte(0x8a6544), .3, 0, 0, .6, .14, .03, board);
+    mesh(new THREE.ConeGeometry(.1, .14, 3), matte(0x8a6544), .66, 0, 0, 1, 1, .3, board).rotation.z = -Math.PI / 2;
+  }
+  // Bushes, boulders and a songbird on each.
+  P.slice(3, 8).forEach(([x, z], i) => addBush(kit, life, x, z, .62, [0x4f7d48, 0x568a4c, 0x46703c][i % 3], [[0xd24a4a], [0x3a5f9a], [0xf2f0e6, 0xf6d0e0], [0xf2d060], [0xe86a9a]][i]));
+  P.slice(8).forEach(([x, z, r, h], i) => { addRock(kit, life, x, z, h * 1.2, i + .6); addRock(kit, life, x + r * .7, z + r * .5, h * .55, i, { moss: 0 }); });
+  addSongbird(THREE, kit, life, P[8][0], P[8][3] * 1.2 * .7 + .02, P[8][1], 1.4, { color: 0xc8524a, breast: 0xf0d0a0 });
+  addSongbird(THREE, kit, life, W.bridge.width / 2 - .08, bridgeHeight(-3.1) + .45, -3.1, Math.PI / 2, { color: 0x5a8ac8 });
+  // Flowers along both banks and in the glades, ferns under the trees, more toadstools.
+  const clumps = [[0x8ab0f0, 0xffffff], [0xf2d060, 0xffffff], [0xe86a8a, 0xf6c6dc], [0x9a7ae0, 0xf2f0e6]];
+  for (let i = 0; i < 30; i++) {
+    const x = -15 + i * 1.03 + (i % 3) * .3, side = i % 2 ? 1 : -1, z = streamZ(x) + side * (S.width / 2 + .7 + (i % 4) * .25);
+    if (Math.abs(x) < 1.8 || !offRoad(x, z) || woodsGround(x, z) > .21) continue;
+    addFlowerClump(kit, life, x, z, clumps[i % 4], { count: 5, spread: .25, h: .28 });
+  }
+  for (let i = 0; i < 40; i++) {
+    const a = i * 2.39996, r = 4 + (i % 10) * .9, x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (!offRoad(x, z) || onBank(x, z) || woodsGround(x, z) > .21) continue;
+    if (i % 4 === 0) addFern(THREE, kit, life, x, z, 1);
+    else if (i % 4 === 3) for (let k = 0; k < 3; k++) {
+      mesh(box, matte(0xf1e8d4), x + k * .15, .07, z + (k % 2) * .1, .035, .14, .035, life);
+      mesh(new THREE.SphereGeometry(.08, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), matte(k % 2 ? 0xc8964a : 0xd24a3c), x + k * .15, .13, z + (k % 2) * .1, 1, .8, 1, life);
+    }
+    else addFlowerClump(kit, life, x, z, clumps[(i + 1) % 4], { count: 6, spread: .3, h: .24 });
+  }
+  // Small animals: rabbits, a hedgehog, a snail on the log, a squirrel, butterflies.
+  addRabbit(THREE, kit, life, -4.8, 7.4, -.8, { color: 0xe8e0d4 });
+  addRabbit(THREE, kit, life, 6.4, 5.6, 2.6);
+  addHedgehog(THREE, kit, life, -5.4, 6.2, 1.2);
+  addHedgehog(THREE, kit, life, 5.6, -4.4, -2);
+  addSnail(THREE, kit, life, -6.6, .52, 3.1, 2);
+  const squirrel = addGroup(THREE, life, 'Squirrel', -6.1, .52, 3.4, 1.2);
+  const red = matte(0xb8642e);
+  mesh(round, red, 0, .12, 0, .08, .12, .08, squirrel);
+  mesh(round, red, 0, .26, .03, .06, .06, .06, squirrel);
+  for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.02, .05, 4), red, side * .03, .32, .02, 1, 1, 1, squirrel);
+  mesh(round, matte(0xc8743a), 0, .18, -.1, .07, .18, .05, squirrel);
+  for (const [x, y, z, color] of [[-4.2, .7, 6, 0xf2e07a], [5.8, .8, 6.4, 0xe86a9a], [-8.6, .9, -5.8, 0x6a9ae8], [9.4, .7, -2.6, 0xf2a03a]]) addButterfly(THREE, kit, life, x, y, z, x, color);
 }

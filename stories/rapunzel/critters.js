@@ -1,0 +1,181 @@
+import { addGroup } from '../../core/geometry.js';
+
+// Small still props and animals that fill a set so it feels lived in: hens, sheep, deer,
+// rabbits, ducks, a hedgehog, frogs, snails, songbirds and butterflies, plus flower
+// clumps, ferns and flowering bushes. None of them move, so the static-part merge folds
+// them into a few draw calls. Every builder faces the animal along +z before `yaw`.
+
+export function addHen(THREE, kit, parent, x, z, yaw, { pecking = false, color = 0xf2ece0 } = {}) {
+  const { mesh, matte, round, facet } = kit;
+  const hen = addGroup(THREE, parent, 'Hen', x, 0, z, yaw);
+  mesh(round, matte(color), 0, .2, 0, .14, .13, .18, hen);
+  mesh(facet, matte(color), 0, .26, -.17, .06, .1, .08, hen);
+  const head = pecking ? [0, .12, .2] : [0, .36, .13];
+  mesh(round, matte(color), head[0], head[1], head[2], .07, .07, .07, hen);
+  mesh(facet, matte(0xd8423a), head[0], head[1] + .07, head[2], .02, .04, .04, hen);
+  mesh(facet, matte(0xe8a33a), head[0], head[1] - .01, head[2] + .07, .02, .02, .04, hen);
+  for (const side of [-1, 1]) mesh(kit.box, matte(0xe8a33a), side * .05, .05, 0, .02, .1, .02, hen);
+  return hen;
+}
+
+export function addChick(THREE, kit, parent, x, z, yaw) {
+  const { mesh, matte, round, facet } = kit;
+  const chick = addGroup(THREE, parent, 'Chick', x, 0, z, yaw);
+  mesh(round, matte(0xf6dc6a), 0, .06, 0, .06, .055, .065, chick);
+  mesh(round, matte(0xf6dc6a), 0, .12, .04, .04, .04, .04, chick);
+  mesh(facet, matte(0xe8963a), 0, .12, .085, .012, .012, .02, chick);
+  return chick;
+}
+
+export function addSheep(THREE, kit, parent, x, z, yaw, { grazing = false } = {}) {
+  const { mesh, matte, round, box } = kit;
+  const sheep = addGroup(THREE, parent, 'Sheep', x, 0, z, yaw);
+  const wool = matte(0xf4f0e6), face = matte(0x3a3532);
+  mesh(round, wool, 0, .5, 0, .34, .28, .44, sheep);
+  for (let i = 0; i < 5; i++) mesh(round, wool, Math.cos(i * 1.3) * .22, .66 + (i % 2) * .05, Math.sin(i * 1.3) * .3, .16, .14, .16, sheep);
+  const head = grazing ? [0, .28, .5] : [0, .58, .46];
+  mesh(round, face, head[0], head[1], head[2], .11, .13, .15, sheep);
+  mesh(round, wool, head[0], head[1] + .1, head[2] - .04, .1, .06, .09, sheep);
+  for (const side of [-1, 1]) mesh(box, face, side * .12, head[1] + .04, head[2] - .04, .1, .03, .05, sheep);
+  for (const [lx, lz] of [[-.15, .26], [.15, .26], [-.15, -.26], [.15, -.26]]) mesh(box, face, lx, .14, lz, .06, .28, .06, sheep);
+  return sheep;
+}
+
+export function addDeer(THREE, kit, parent, x, z, yaw, { scale = 1, drinking = false } = {}) {
+  const { mesh, matte, round, box, facet } = kit;
+  const deer = addGroup(THREE, parent, 'Deer', x, 0, z, yaw);
+  deer.scale.setScalar(scale);
+  const coat = matte(0xa8703e), belly = matte(0xf0dcc0), hoof = matte(0x3a2c24);
+  mesh(round, coat, 0, .95, 0, .22, .24, .5, deer);
+  mesh(round, belly, 0, .86, .02, .17, .14, .38, deer);
+  mesh(round, belly, 0, 1.02, -.48, .07, .09, .05, deer);
+  for (const [lx, lz] of [[-.12, .34], [.12, .34], [-.12, -.34], [.12, -.34]]) {
+    mesh(box, coat, lx, .5, lz, .07, .7, .07, deer);
+    mesh(box, hoof, lx, .06, lz, .08, .1, .08, deer);
+  }
+  const neck = drinking ? { y: .72, z: .62, tilt: 1.15 } : { y: 1.28, z: .5, tilt: -.5 };
+  mesh(box, coat, 0, neck.y, neck.z, .12, .48, .14, deer).rotation.x = neck.tilt;
+  const head = drinking ? [0, .42, .86] : [0, 1.55, .62];
+  mesh(round, coat, head[0], head[1], head[2], .1, .11, .17, deer);
+  mesh(round, hoof, head[0], head[1] - .02, head[2] + .17, .03, .03, .03, deer);
+  for (const side of [-1, 1]) {
+    mesh(facet, coat, side * .1, head[1] + .14, head[2] - .06, .05, .11, .03, deer).rotation.z = side * -.6;
+    mesh(round, hoof, side * .06, head[1] + .04, head[2] + .06, .018, .02, .018, deer);
+  }
+  return deer;
+}
+
+export function addRabbit(THREE, kit, parent, x, z, yaw, { color = 0xb8a48a } = {}) {
+  const { mesh, matte, round } = kit;
+  const rabbit = addGroup(THREE, parent, 'Rabbit', x, 0, z, yaw);
+  const fur = matte(color);
+  mesh(round, fur, 0, .14, 0, .12, .13, .16, rabbit);
+  mesh(round, fur, 0, .27, .11, .085, .085, .085, rabbit);
+  for (const side of [-1, 1]) mesh(round, fur, side * .035, .41, .08, .025, .09, .02, rabbit);
+  mesh(round, matte(0xf4efe6), 0, .15, -.16, .05, .05, .05, rabbit);
+  return rabbit;
+}
+
+export function addHedgehog(THREE, kit, parent, x, z, yaw) {
+  const { mesh, matte, round, facet } = kit;
+  const hog = addGroup(THREE, parent, 'Hedgehog', x, 0, z, yaw);
+  mesh(round, matte(0x6a5444), 0, .1, 0, .14, .1, .18, hog);
+  for (let i = 0; i < 7; i++) mesh(facet, matte(0x4f3e32), Math.cos(i * .9) * .09, .16, -.04 + Math.sin(i * .9) * .1, .05, .06, .05, hog);
+  mesh(round, matte(0xd8c0a0), 0, .07, .16, .06, .05, .07, hog);
+  mesh(round, matte(0x2a2420), 0, .07, .23, .02, .02, .02, hog);
+  return hog;
+}
+
+export function addDuck(THREE, kit, parent, x, y, z, yaw, { small = false, drake = false } = {}) {
+  const { mesh, matte, round, facet } = kit;
+  const duck = addGroup(THREE, parent, 'Duck', x, y, z, yaw);
+  const s = small ? .6 : 1;
+  const body = small ? 0xe8d070 : drake ? 0xd8d0c0 : 0xb89a70;
+  mesh(round, matte(body), 0, .1 * s, 0, .15 * s, .1 * s, .22 * s, duck);
+  mesh(round, matte(small ? 0xe8d070 : drake ? 0x2f7a4a : 0xa08460), 0, .24 * s, .14 * s, .085 * s, .085 * s, .085 * s, duck);
+  mesh(facet, matte(0xe8963a), 0, .23 * s, .24 * s, .035 * s, .02 * s, .06 * s, duck);
+  return duck;
+}
+
+export function addFrog(THREE, kit, parent, x, y, z, yaw) {
+  const { mesh, matte, round } = kit;
+  const frog = addGroup(THREE, parent, 'Frog', x, y, z, yaw);
+  const green = matte(0x5fa84a);
+  mesh(round, green, 0, .05, 0, .08, .05, .09, frog);
+  for (const side of [-1, 1]) {
+    mesh(round, green, side * .045, .09, .05, .03, .03, .03, frog);
+    mesh(round, matte(0x1f2a1a), side * .045, .1, .07, .012, .012, .012, frog);
+    mesh(round, green, side * .08, .02, -.04, .05, .02, .04, frog);
+  }
+  return frog;
+}
+
+export function addSnail(THREE, kit, parent, x, y, z, yaw) {
+  const { mesh, matte, round } = kit;
+  const snail = addGroup(THREE, parent, 'Snail', x, y, z, yaw);
+  mesh(round, matte(0xc8b088), 0, .015, 0, .025, .015, .08, snail);
+  mesh(round, matte(0xb06a3a), 0, .05, -.015, .045, .045, .025, snail);
+  mesh(round, matte(0xe8c070), .026, .05, -.015, .02, .02, .01, snail);
+  return snail;
+}
+
+export function addSongbird(THREE, kit, parent, x, y, z, yaw, { color = 0x5a8ac8, breast = 0xf0a050 } = {}) {
+  const { mesh, matte, round, facet } = kit;
+  const bird = addGroup(THREE, parent, 'Songbird', x, y, z, yaw);
+  mesh(round, matte(color), 0, .06, 0, .05, .05, .07, bird);
+  mesh(round, matte(breast), 0, .055, .03, .04, .035, .04, bird);
+  mesh(round, matte(color), 0, .12, .04, .035, .035, .035, bird);
+  mesh(facet, matte(0xe8a33a), 0, .115, .08, .01, .01, .02, bird);
+  mesh(kit.box, matte(color), 0, .07, -.08, .03, .01, .06, bird).rotation.x = -.4;
+  return bird;
+}
+
+export function addButterfly(THREE, kit, parent, x, y, z, yaw, color = 0xf2a03a) {
+  const { mesh, matte, box } = kit;
+  const fly = addGroup(THREE, parent, 'Still butterfly', x, y, z, yaw);
+  for (const side of [-1, 1]) mesh(box, matte(color), side * .055, .02, 0, .1, .01, .09, fly).rotation.z = side * .5;
+  mesh(box, matte(0x2a2420), 0, 0, 0, .015, .015, .08, fly);
+  return fly;
+}
+
+/** A clump of stems with round blooms (height about `h`). */
+export function addFlowerClump(kit, parent, x, z, colors, { count = 7, spread = .3, h = .3, stem = 0x4f7d48 } = {}) {
+  const { mesh, matte, box, round } = kit;
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.4 + x, r = spread * (.35 + (i % 3) * .3), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    const height = h * (.75 + (i % 3) * .15);
+    mesh(box, matte(stem), px, height / 2, pz, .02, height, .02, parent);
+    mesh(round, matte(colors[i % colors.length]), px, height, pz, .055, .045, .055, parent);
+  }
+}
+
+/** A fern: a fan of leaning fronds. */
+export function addFern(THREE, kit, parent, x, z, size = 1, color = 0x4f7a42) {
+  const { mesh, matte } = kit;
+  const frond = kit.cone ??= new THREE.ConeGeometry(1, 1, 4);
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2 + x;
+    const leaf = mesh(frond, matte(k % 2 ? color : 0x5d8a4a), x + Math.cos(a) * .14 * size, .2 * size, z + Math.sin(a) * .14 * size, .07 * size, .5 * size, .03 * size, parent);
+    leaf.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7);
+  }
+}
+
+/** A round bush dotted with blossoms or berries (height about 2 × `size`). */
+export function addBush(kit, parent, x, z, size, green, dots) {
+  const { mesh, matte, round, facet } = kit;
+  for (let k = 0; k < 4; k++) {
+    const a = k * 1.9 + x;
+    mesh(facet, matte(k % 2 ? green : 0x4a7a44), x + Math.cos(a) * size * .45, size * (.8 + (k % 2) * .35), z + Math.sin(a) * size * .45, size * .75, size * .7, size * .75, parent);
+  }
+  if (dots) for (let i = 0; i < 9; i++) {
+    const a = i * 2.1 + z, y = size * (.6 + (i % 3) * .4);
+    mesh(round, matte(dots[i % dots.length]), x + Math.cos(a) * size * .95, y, z + Math.sin(a) * size * .95, .06, .06, .06, parent);
+  }
+}
+
+/** A mossy rock (height about .75 × `size`). */
+export function addRock(kit, parent, x, z, size, yaw = 0, { moss = 0x6d8d58, stone = 0x8f8a80 } = {}) {
+  const { mesh, matte, round, facet } = kit;
+  mesh(facet, matte(stone), x, size * .35, z, size, size * .7, size * .8, parent).rotation.y = yaw;
+  if (moss) mesh(round, matte(moss), x, size * .66, z, size * .65, size * .1, size * .55, parent);
+}

@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { addBush, addButterfly, addChick, addDuck, addFern, addFlowerClump, addFrog, addHedgehog, addHen, addRabbit, addRock, addSheep, addSnail, addSongbird } from './critters.js';
 
 // Scene 1's set: the parents' thatched cottage beside the witch's walled garden at dusk.
 // The garden lies behind a low stone wall (front at z = WALL.front) with beds of bright
@@ -20,6 +21,27 @@ export const GARDEN = Object.freeze({
 });
 const G = GARDEN;
 
+// A spot beside the cottage, given in the cottage's own frame (its door faces local +z).
+const byCottage = (lx, lz) => {
+  const { x, z, yaw } = G.cottage;
+  return [x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
+};
+// The busier set's taller props, [x, z, radius, height], kept clear by the camera.
+export const GARDEN_PROPS = Object.freeze([
+  [6.5, -3.05, .45, .95], // birdbath
+  [7.5, -5.45, .45, .8], // bee skeps
+  [...byCottage(1.95, 1.1), .5, .85], // rain barrel
+  [...byCottage(-2.2, .1), 1, .9], // woodpile
+  [...byCottage(-1.5, 1.95), .7, .55], // bench by the door
+  [-8.4, -4.6, .3, 1.8], [-8.7, -.9, .3, 1.8], // washing-line posts
+  [1.3, 3.5, .35, 1.5], // signpost
+  [7.3, 2.4, 1.6, .9], // duck pond with reeds
+  [1.8, 7.4, .6, .9], [3.1, 8.4, .6, .9], [-4.4, 10.2, .6, .9], [6.2, 9.4, .6, .9], // sheep
+  [9, -2.6, .9, 1.4], [9.1, -6.2, .9, 1.4], [-1.6, -10.4, .9, 1.4], [-7.4, 6.2, .9, 1.4], [8.4, -10.2, .9, 1.4], // lilac and berry bushes
+]);
+// Sunflowers stand in a row just behind the garden's back wall.
+const SUNFLOWER_ROW = { z: -9.7, from: .2, to: 7.7 };
+
 /** The height the camera must clear at (x, z). */
 export function gardenGround(x, z) {
   const W = G.wall, band = .25;
@@ -31,6 +53,8 @@ export function gardenGround(x, z) {
   if (Math.hypot(x - G.scarecrow.x, z - G.scarecrow.z) < .9) return 2.1;
   if (Math.hypot(x - G.well.x, z - G.well.z) < 1) return 2.1;
   for (const [tx, tz, h] of G.trees) if (Math.hypot(x - tx, z - tz) < 1.8) return h + 1;
+  for (const [px, pz, r, h] of GARDEN_PROPS) if (Math.hypot(x - px, z - pz) < r) return h;
+  if (Math.abs(z - SUNFLOWER_ROW.z) < .4 && x > SUNFLOWER_ROW.from - .3 && x < SUNFLOWER_ROW.to + .3) return 2;
   const along = (v, a, b) => v > a - band && v < b + band;
   if (Math.abs(z - W.front) < band && along(x, W.left, W.right)) return W.height;
   if (Math.abs(z - W.back) < band && along(x, W.left, W.right)) return W.height;
@@ -317,5 +341,158 @@ export function createCottageGarden(THREE, scene, kit) {
     scene.add(fly);
     return { fly, phase: i * 1.7, x: G.hedge.x - 1.6 + (i % 5) * .8, z: G.hedge.z + 1 - Math.floor(i / 5) * .4 };
   });
+  addGardenLife(THREE, scene, kit);
   return { puffs, birds, fireflies, rapunzel, rosettes, scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
+}
+
+// The busier garden (user, 2026-12-19): sunflowers over the back wall, pumpkins, a
+// birdbath, bee skeps, hens by the cottage, a woodpile, a bench and a washing line, a
+// duck pond, sheep in the meadow, flowering bushes, rocks and little animals.
+function addGardenLife(THREE, scene, kit) {
+  const { mesh, matte, box, round, facet } = kit;
+  const life = addGroup(THREE, scene, 'Garden life');
+  const W = G.wall, wood = matte(0x7a5a3e), woodDark = matte(0x5e4434), stone = matte(0x9a948a);
+  const cylinder = (top, bottom, height, open = false) => new THREE.CylinderGeometry(top, bottom, height, 10, 1, open);
+
+  // Sunflowers peeping over the back wall, faces to the garden.
+  for (let i = 0, x = SUNFLOWER_ROW.from; x <= SUNFLOWER_ROW.to; i++, x += .58) {
+    const h = 1.45 + (i % 3) * .18, z = SUNFLOWER_ROW.z + (i % 2) * .12;
+    mesh(box, matte(0x4f7d48), x, h / 2, z, .05, h, .05, life);
+    for (const side of [-1, 1]) mesh(facet, matte(0x5d8a4a), x + side * .12, h * .55, z, .16, .05, .1, life);
+    const head = addGroup(THREE, life, 'Sunflower head', x, h, z + .04);
+    head.rotation.x = .25;
+    for (let k = 0; k < 10; k++) {
+      const a = k / 10 * Math.PI * 2;
+      mesh(facet, matte(k % 2 ? 0xf6c83a : 0xf2b02a), Math.cos(a) * .16, Math.sin(a) * .16, 0, .07, .07, .02, head);
+    }
+    mesh(new THREE.CylinderGeometry(.1, .1, .04, 10), matte(0x6a4a2a), 0, 0, .01, 1, 1, 1, head).rotation.x = Math.PI / 2;
+  }
+  // Pumpkins and marrows along the outside of the front wall, by the gate.
+  for (const [x, z, s] of [[6, -1.15, .22], [6.5, -1.05, .17], [7.1, -1.2, .24], [7.6, -1.05, .16], [2.6, -1.1, .18], [3.1, -1.2, .14]]) {
+    mesh(round, matte(s > .2 ? 0xe8822e : 0xf0a040), x, s * .8, z, s * 1.15, s * .8, s, life);
+    mesh(box, matte(0x5e6a34), x, s * 1.6, z, .03, .08, .03, life);
+    mesh(facet, matte(0x5d8a4a), x + s, .05, z + .05, s * .8, .04, s * .6, life);
+  }
+  // A stone birdbath with a bird on its rim.
+  const [bx, bz] = GARDEN_PROPS[0];
+  mesh(cylinder(.08, .14, .7), stone, bx, .35, bz, 1, 1, 1, life);
+  mesh(cylinder(.34, .2, .14), stone, bx, .76, bz, 1, 1, 1, life);
+  mesh(cylinder(.28, .28, .02), matte(0x7fb8d0), bx, .83, bz, 1, 1, 1, life);
+  addSongbird(THREE, kit, life, bx + .3, .82, bz, -1.4);
+  addSongbird(THREE, kit, life, bx - .1, .82, bz - .29, 2.6, { color: 0x8a6a4a, breast: 0xe8d0b0 });
+  // Straw bee skeps on a little bench by the scarecrow, with bees about.
+  const [kx, kz] = GARDEN_PROPS[1];
+  mesh(box, wood, kx, .22, kz, .9, .06, .4, life);
+  for (const side of [-1, 1]) mesh(box, woodDark, kx + side * .38, .1, kz, .06, .2, .34, life);
+  for (const side of [-1, 1]) {
+    for (let r = 0; r < 4; r++) mesh(cylinder(.16 - r * .035, .18 - r * .035, .1), matte(r % 2 ? 0xd8b25e : 0xc8a050), kx + side * .22, .3 + r * .09, kz, 1, 1, 1, life);
+    mesh(box, matte(0x3a2c24), kx + side * .22, .3, kz + .17, .06, .04, .02, life);
+  }
+  for (let i = 0; i < 6; i++) mesh(round, matte(i % 2 ? 0xf2c83a : 0x2a2420), kx - .5 + i * .2, .7 + (i % 3) * .12, kz + .3 + (i % 2) * .15, .025, .02, .03, life);
+  // A hedgehog by the hedge, a snail on the back wall, butterflies over the borders.
+  addHedgehog(THREE, kit, life, G.hedge.x + 1.5, G.hedge.z - .35, -2.2);
+  addSnail(THREE, kit, life, 1.5, W.height + .09, W.back, 1.4);
+  addSnail(THREE, kit, life, W.left, W.height + .09, -6.1, .1);
+  for (const [x, y, z, yaw, color] of [[1.4, .55, -2.2, .6, 0xf2a03a], [.4, .6, -5.2, 2, 0x6a9ae8], [6.2, .9, -7.4, 1, 0xf2e07a], [3.9, 1.1, -8.8, -1, 0xe86a9a]]) addButterfly(THREE, kit, life, x, y, z, yaw, color);
+  // Herbs in pots along the inside of the left wall, and a basket of picked carrots.
+  for (let i = 0; i < 4; i++) {
+    const z = -7.2 - i * .45;
+    mesh(cylinder(.12, .09, .18), matte(0xc0704a), W.left + .4, .09, z, 1, 1, 1, life);
+    mesh(round, matte(i % 2 ? 0x6fa04c : 0x86b05a), W.left + .4, .24, z, .12, .1, .12, life);
+  }
+
+  // By the cottage: a rain barrel, a woodpile with a chopping block, a bench, flower pots,
+  // hens and chicks, and a dog asleep by the door.
+  const [rx, rz] = GARDEN_PROPS[2];
+  mesh(cylinder(.3, .26, .8), matte(0x8a6544), rx, .4, rz, 1, 1, 1, life);
+  for (const y of [.18, .62]) mesh(cylinder(.31, .31, .05), matte(0x4a4440), rx, y, rz, 1, 1, 1, life);
+  mesh(cylinder(.27, .27, .02), matte(0x5a8aa0), rx, .79, rz, 1, 1, 1, life);
+  const pile = addGroup(THREE, life, 'Woodpile', ...[GARDEN_PROPS[3][0], 0, GARDEN_PROPS[3][1]], G.cottage.yaw);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - r; k++) {
+    const log = mesh(cylinder(.1, .1, .7), r % 2 ? matte(0x8a6a48) : matte(0x7a5a40), 0, .1 + r * .18, -.5 + k * .2 + r * .1, 1, 1, 1, pile);
+    log.rotation.z = Math.PI / 2;
+    mesh(cylinder(.09, .09, .01), matte(0xd8b88a), .36, .1 + r * .18, -.5 + k * .2 + r * .1, 1, 1, 1, pile).rotation.z = Math.PI / 2;
+  }
+  const [cx, cz] = byCottage(-2.4, 1.6);
+  mesh(cylinder(.24, .26, .4), matte(0x7a5a40), cx, .2, cz, 1, 1, 1, life);
+  mesh(cylinder(.23, .23, .01), matte(0xd8b88a), cx, .405, cz, 1, 1, 1, life);
+  mesh(box, matte(0x8a6544), cx + .05, .55, cz, .04, .4, .04, life).rotation.z = -.4;
+  mesh(box, matte(0x9aa0a8), cx + .13, .74, cz, .14, .1, .02, life).rotation.z = -.4;
+  const bench = addGroup(THREE, life, 'Cottage bench', GARDEN_PROPS[4][0], 0, GARDEN_PROPS[4][1], G.cottage.yaw);
+  mesh(box, wood, 0, .42, 0, 1.1, .06, .32, bench);
+  for (const side of [-1, 1]) mesh(box, woodDark, side * .45, .2, 0, .08, .4, .28, bench);
+  mesh(new THREE.CylinderGeometry(.1, .08, .14, 10), matte(0xc0704a), .3, .52, 0, 1, 1, 1, bench);
+  mesh(round, matte(0xe86a7a), .3, .64, 0, .1, .08, .1, bench);
+  for (const [lx, color] of [[-.05, 0xf2d060], [.25, 0xe58fb0]]) {
+    const [px, pz] = byCottage(lx, 1.75);
+    mesh(cylinder(.13, .1, .22), matte(0xc0704a), px, .11, pz, 1, 1, 1, life);
+    addFlowerClump(kit, life, px, pz, [color, 0xffffff], { count: 5, spread: .1, h: .34 });
+  }
+  const [dx, dz] = byCottage(.6, 2.05);
+  const dog = addGroup(THREE, life, 'Sleeping dog', dx, 0, dz, G.cottage.yaw + 1.6);
+  const coat = matte(0xb07a48), light = matte(0xf0dcc0);
+  mesh(round, coat, 0, .14, 0, .18, .14, .32, dog);
+  mesh(round, light, .06, .1, .1, .12, .08, .16, dog);
+  mesh(round, coat, .12, .12, .32, .11, .1, .12, dog);
+  mesh(round, light, .14, .09, .42, .06, .05, .06, dog);
+  for (const side of [-1, 1]) mesh(round, matte(0x7a4a2a), .12 + side * .08, .14, .3, .04, .07, .06, dog);
+  mesh(box, coat, -.12, .06, -.34, .05, .05, .26, dog).rotation.y = .6;
+  for (const [lx, lz, yaw, pecking, color] of [[-2.9, 2.7, 1, true, 0xf2ece0], [-3.6, 3.3, -.4, false, 0xb8642e], [-2.4, 3.6, 2.4, true, 0xf2ece0], [-4.2, 2.6, .5, true, 0x8a5a34]]) {
+    const [hx, hz] = byCottage(lx, lz);
+    addHen(THREE, kit, life, hx, hz, yaw, { pecking, color });
+  }
+  for (const [lx, lz] of [[-3, 3.1], [-3.15, 3.25], [-2.8, 3.3]]) addChick(THREE, kit, life, ...byCottage(lx, lz), lx * 2);
+  for (let i = 0; i < 9; i++) { const [gx, gz] = byCottage(-3.6 + (i % 3) * .5, 2.6 + Math.floor(i / 3) * .4); mesh(round, matte(0xe8d08a), gx, .01, gz, .03, .01, .03, life); }
+  // A washing line behind the cottage with little clothes on it.
+  const [[ax, az], [lx2, lz2]] = [GARDEN_PROPS[5], GARDEN_PROPS[6]];
+  for (const [px, pz] of [[ax, az], [lx2, lz2]]) mesh(box, woodDark, px, .85, pz, .08, 1.7, .08, life);
+  const lineLength = Math.hypot(lx2 - ax, lz2 - az), lineYaw = Math.atan2(lx2 - ax, lz2 - az);
+  const line = addGroup(THREE, life, 'Washing line', ax, 1.6, az, lineYaw);
+  mesh(box, matte(0xe8e2d4), 0, 0, lineLength / 2, .01, .01, lineLength, line);
+  for (const [t, w, h, color] of [[.15, .4, .45, 0xe8e2d4], [.32, .3, .5, 0x6a8ac8], [.5, .45, .35, 0xe86a6a], [.68, .25, .3, 0xf2d060], [.84, .35, .4, 0x9ad08a]]) {
+    mesh(box, matte(color), 0, -h / 2, t * lineLength, .02, h, w, line);
+  }
+  mesh(new THREE.CylinderGeometry(.24, .18, .2, 10, 1, true), matte(0xb08850), ax + .3, .1, az + .5, 1, 1, 1, life);
+
+  // The lane: a signpost, a duck pond with reeds and a frog, sheep in the meadow.
+  const [sx, sz] = GARDEN_PROPS[7];
+  mesh(box, woodDark, sx, .75, sz, .08, 1.5, .08, life);
+  for (const [y, yaw] of [[1.3, .3], [1.05, -2.4]]) {
+    const board = addGroup(THREE, life, 'Signpost board', sx, y, sz, yaw);
+    mesh(box, wood, .3, 0, 0, .6, .14, .03, board);
+    mesh(new THREE.ConeGeometry(.1, .14, 3), wood, .66, 0, 0, 1, 1, .3, board).rotation.z = -Math.PI / 2;
+  }
+  const [ox, oz] = GARDEN_PROPS[8];
+  mesh(cylinder(1.3, 1.3, .03), matte(0x5e7a5a), ox, -.005, oz, 1.2, 1, .8, life);
+  mesh(cylinder(1.15, 1.15, .02), new THREE.MeshLambertMaterial({ color: 0x6fb0c8 }), ox, .012, oz, 1.2, 1, .8, life);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    mesh(facet, matte(i % 2 ? 0x9a948a : 0xb2ab9c), ox + Math.cos(a) * 1.55, .05, oz + Math.sin(a) * 1.05, .2, .12, .16, life);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = 2.2 + i * .25, rx2 = ox + Math.cos(a) * 1.5, rz2 = oz + Math.sin(a) * 1;
+    mesh(box, matte(0x6a8a44), rx2, .4, rz2, .03, .8, .03, life);
+    if (i % 2) mesh(cylinder(.035, .035, .16), matte(0x6a4a2a), rx2, .82, rz2, 1, 1, 1, life);
+  }
+  for (const [dx2, dz2] of [[-.6, .3], [.5, -.25]]) mesh(cylinder(.2, .2, .02), matte(0x5f9a4a), ox + dx2, .03, oz + dz2, 1, 1, 1, life);
+  addFrog(THREE, kit, life, ox + .5, .04, oz - .25, 2.6);
+  addDuck(THREE, kit, life, ox - .2, .0, oz + .15, 1.2, { drake: true });
+  addDuck(THREE, kit, life, ox + .25, .0, oz + .4, 1.5);
+  for (let i = 0; i < 3; i++) addDuck(THREE, kit, life, ox + .55 + i * .2, .0, oz + .5 - i * .1, 1.5, { small: true });
+  for (const [i, prop] of GARDEN_PROPS.slice(9, 13).entries()) addSheep(THREE, kit, life, prop[0], prop[1], i * 1.7 + .4, { grazing: i % 2 === 0 });
+  addSheep(THREE, kit, life, 4.6, 10.6, -2.1, { grazing: true });
+  // Flowering bushes round the garden, rocks, ferns, rabbits and flower clumps in the grass.
+  GARDEN_PROPS.slice(13).forEach(([x, z], i) => addBush(kit, life, x, z, .65, [0x5f8a4a, 0x4f7d48, 0x568a4c][i % 3], i % 2 ? [0xb08ae0, 0xd8b0f0] : [0xd24a4a, 0xf2f0e6]));
+  for (const [x, z, s, yaw] of [[-6.4, 4.9, .5, .4], [5.4, 3.6, .4, 1.2], [9.4, .4, .55, 2], [-9.6, 2.8, .6, .9], [2.8, -11.2, .5, .3], [-3, 5.3, .35, 1.6]]) addRock(kit, life, x, z, s, yaw);
+  for (const [x, z] of [[8.7, -4.3], [8.7, -7.8], [-.9, -9.6], [-6.8, -4.2], [-5.6, 5.6], [5.2, 4.2]]) addFern(THREE, kit, life, x, z, 1.1);
+  addRabbit(THREE, kit, life, 9.6, -5, -1.2);
+  addRabbit(THREE, kit, life, 9.9, -4.5, 2.4, { color: 0xe8e0d4 });
+  addRabbit(THREE, kit, life, -6.6, 7.6, .8);
+  const clumps = [[0xf2f0e6, 0xf2d060], [0xe58fb0, 0xffffff], [0x9a7ad8, 0xf2f0e6], [0xf2e07a, 0xe86a6a]];
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.39996 + .7, r = 5.5 + (i % 6) * 1.1;
+    const x = Math.cos(a) * r + 1.5, z = Math.sin(a) * r * .9 + 2.5;
+    if (z < -1.2 || gardenGround(x, z) > .31) continue;
+    addFlowerClump(kit, life, x, z, clumps[i % 4], { count: 6, spread: .28, h: .26 });
+  }
 }
