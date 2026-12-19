@@ -69,3 +69,13 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Ketuk cerita (Rapunzel): air matanya berkilau lagi, dengan close-up keduanya (`TEARS_REPLAY`).
 - Klik lain: pangeran, kuda, pondok (pintu terbuka), domba (mengangkat kepala, "baa"), bebek (berenang berputar), bunga liar (mekar).
 - Pembaruan (review v2): langit matahari terbit `addSkyDome` (biru muda ke emas) dengan matahari di `VALLEY.sun` (timur, terlihat dari kamera), kebun berpagar dan jendela menyala di pondok, burung terbang. Opening 13 dtk (`FOUND_STEPS`): pangeran berjalan ke arah kamera dengan mata terpejam → mendengar lagu → Rapunzel berlari dan memeluknya (wajahnya di atas bahu pangeran) → dua tetes air mata (`Happy tear`) jatuh dari matanya ke mata pangeran → ia membuka mata, tongkat jatuh (`Dropped stick`) → kuda datang → keduanya naik ke pelana (pangeran di depan, Rapunzel di belakang, duduk menurut tinggi pinggul seperti scene 3) → berkuda pulang ke `horse.home` (`RIDE_YAW`). `reset` mengembalikan keduanya ke rumput.
+
+## Busier sets for scenes 1-3 (2026-12-19)
+
+`critters.js` holds still props and animals (hens, sheep, deer, rabbits, ducks,
+hedgehog, frog, snail, songbird, butterfly, flower clumps, ferns, bushes, rocks).
+Each set lists its taller props in `GARDEN_PROPS`, `TOWER_PROPS` and `WOODS_PROPS`
+([x, z, radius, height]); the set's ground function keeps the camera above them.
+The clearing's props (shared by scenes 2, 4 and 7) stay off the stage in front of
+the tower and off scene 4's stream, and the tall ones sit where no opening flies low
+(the openings dip low to the south of the tower).
