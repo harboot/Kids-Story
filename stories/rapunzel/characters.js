@@ -142,3 +142,26 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     },
   };
 }
+
+/**
+ * Rapunzel's long braid indoors: from the back of her head down to the floor, where it
+ * lies in a big coil behind her. `cut` (a named group) is everything below her
+ * shoulders, so a scene can snip it off and leave a short bob.
+ */
+export function addLongBraid(THREE, kit, person) {
+  const { mesh, matte, round } = kit;
+  const gold = matte(0xe8b84f), light = matte(0xf3cf6e);
+  const top = addGroup(THREE, person.object, 'Braid at her neck', 0, 1.42, -.13);
+  for (let i = 0; i < 3; i++) mesh(round, i % 2 ? light : gold, 0, -i * .09, -.02, .075, .06, .07, top);
+  const cut = addGroup(THREE, person.object, 'Long braid', 0, 1.16, -.17);
+  const links = 11;
+  for (let i = 0; i < links; i++) {
+    const y = -i * 1.05 / links, z = -.02 - .3 * (i / links) ** 2;
+    mesh(round, i % 2 ? light : gold, i % 2 ? .02 : -.02, y, z, .08, .07, .075, cut);
+  }
+  for (let ring = 0; ring < 3; ring++) {
+    const coil = mesh(new THREE.TorusGeometry(.26 + ring * .14, .07, 5, 14), ring % 2 ? light : gold, 0, -1.1 + ring * .02, -.65, 1, 1, 1, cut);
+    coil.rotation.x = Math.PI / 2;
+  }
+  return { top, cut };
+}

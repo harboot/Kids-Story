@@ -6,6 +6,7 @@ import { GARDEN_INTRO, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, g
 import { CLIMBED, SING_REPLAY, TOWER_INTRO, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
 import { LISTEN_REPLAY, SONG_INTRO, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_INTRO, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
+import { FRIEND_INTRO, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -13,7 +14,7 @@ const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); 
 // Runs a scene's opening on to `time` seconds from its start (`clock` keeps the time so far).
 const runTo = (scene, clock, time) => { run(scene, time - clock.t); clock.t = Math.round(time * 60) / 60; };
 
-checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower|rabbit|ducks|stream-fish|wild-flowers|flowering-bush|owl|moon|fireflies)$/ });
+checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower|rabbit|ducks|stream-fish|wild-flowers|flowering-bush|owl|moon|fireflies|silk-spool|candle|spinning-wheel|bookshelf|sparrow)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the walls, cottage and hedge at scale ${scale}`, () => {
@@ -151,5 +152,39 @@ test('The witch walks off, the prince peeks and calls, the braid comes down, and
   assert.ok(prince.position.y > PRINCE_CLIMBED + .1, 'he climbs a little higher on his story tap');
   scene.reset();
   assert.equal(prince.position.y, 0);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Tower room cameras stay inside the walls at scale ${scale}`, () => {
+  for (const plan of [FRIEND_INTRO, WEAVE_REPLAY]) assertCameraClear(plan, friendGround, 30, scale, FRIEND_POSE);
+});
+
+test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and weaves the ladder', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('friend'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('friend'), 4);
+  const prince = scene.scene.getObjectByName('Prince');
+  const spool = scene.scene.getObjectByName('Silk spool');
+  const rungs = scene.scene.getObjectsByProperty('name', 'Ladder rung');
+  const shown = () => rungs.filter(rung => rung.visible).length;
+  assert.ok(scene.scene.getObjectByName('Tower room') && scene.scene.getObjectByName('Long braid'));
+  assert.ok(prince.position.y < 0, 'he starts below the window, outside');
+  assert.equal(shown(), RUNGS.before);
+  const clock = { t: 0 };
+  runTo(scene, clock, FRIEND_STEPS.startle[1]);
+  assert.ok(Math.abs(prince.position.z - FRIEND_LAYOUT.prince.inside[2]) < 1e-6, 'he is in the room');
+  assert.ok(cues.includes(SOUNDS.gasp));
+  runTo(scene, clock, FRIEND_STEPS.gift[1]);
+  let holder = spool.parent; while (holder && !['Rapunzel', 'Prince'].includes(holder.name)) holder = holder.parent;
+  assert.equal(holder.name, 'Rapunzel', 'she has the silk');
+  runTo(scene, clock, FRIEND_STEPS.settle + 2);
+  assert.equal(shown(), RUNGS.after, 'the ladder has grown');
+  const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');
+  assert.ok(target.cinematic());
+  target.onTap();
+  run(scene, 3);
+  assert.equal(shown(), RUNGS.after + 1, 'her story tap weaves another rung');
+  scene.reset();
+  assert.equal(shown(), RUNGS.before);
   loader.unload();
 });

@@ -36,3 +36,11 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`CLIMB_STEPS`, 11,2 dtk): Dame Gothel berjalan pergi ke arah pepohonan dan menghilang (0–4,3) sementara Rapunzel menarik kepangnya ke atas (0,8–3) → pangeran mengintip dari balik semak, wajahnya (0,4–3,6) → keluar dan memanggil ke atas (3,4–5,7) → kepang jatuh lagi (5,5–7,4) → pangeran berjalan ke kepang dan memanjat sampai `PRINCE_CLIMBED`, kamera ikut naik (7,7–10,8).
 - Ketuk cerita: pangeran memanjat sedikit lebih tinggi lalu kembali, dengan kamera di sampingnya (`CLIMB_REPLAY`).
 - Klik lain: Rapunzel di jendela, kuda, semak berbunga (bunga mekar), burung hantu (menoleh), bulan (halo membesar), kunang-kunang (berkumpul dan naik).
+
+## Scene 5 — A Friend in the Tower (`friend`, friend-scene.js, room.js)
+- Latar: kamar bundar di puncak menara pada malam hari, diterangi lilin (satu PointLight hangat). Kamar dibuat lebih besar daripada menara dari luar supaya kamera bisa berdiri di dalam dan berputar di tempat tanpa terhalang dinding (tanpa potongan rumah boneka). Isinya: dinding batu dengan satu jendela menghadap -z (bulan dan bintang di luar), tirai, lantai papan, karpet bundar, langit-langit kerucut berbalok, tempat tidur berselimut tambal, kursi pintal, rak buku, meja lilin, peti, cermin, pot bunga, dan pasak tempat tangga sutra digantung (`rungs`).
+- `addLongBraid` (characters.js): kepang Rapunzel di dalam ruangan, dari tengkuk sampai lantai dan melingkar di belakangnya. Grup `Long braid` bisa digunting di scene 6.
+- Kamera: satu titik tetap di tengah kamar dan berputar di tempat.
+- Opening (`FRIEND_STEPS`, 11,2 dtk): pangeran memanjat masuk lewat jendela (0–2,6) → Rapunzel menoleh dari kursi pintal, terkejut, dan mundur, wajahnya dari dekat (2,4–4,6) → perlahan tersenyum (4,4–6,6) → pangeran mendekat dan menyerahkan gulungan benang sutra (5,6–8,4) → Rapunzel ke pasak dan mulai menganyam; anak tangga bertambah dari 2 menjadi 5 (8,6–10,8).
+- Ketuk cerita: Rapunzel menganyam satu anak tangga lagi dengan close-up (`WEAVE_REPLAY`).
+- Klik lain: pangeran, gulungan sutra (berputar), lilin (nyala membesar), kursi pintal (roda berputar), rak buku (sebuah buku menyembul), burung pipit di ambang jendela (melompat).
