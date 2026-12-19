@@ -1,0 +1,134 @@
+import { addGroup } from '../../core/geometry.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+// The cast of Rapunzel: original designs (not a film's look). Every figure is a
+// Universal Humanoid with a dress, cloak, hat or apron of its own on the rig's joints.
+//   name, height, skin, top, bottom, hair style, hair colour, dress colour (null: trousers)
+// How far the upper arms turn in to fold across the body.
+const CROSS_Y = -.9;
+const PEOPLE = {
+  rapunzel: ['Rapunzel', 1.74, '#efc29c', '#6f9a58', '#6f9a58', 'long', '#e8b84f', 0x6f9a58],
+  gothel: ['Dame Gothel', 1.9, '#d9b49a', '#5b3d63', '#4a3352', 'bun', '#a7a2a6', 0x4f3558],
+  prince: ['Prince', 1.86, '#d7a07c', '#2f4f7a', '#3a3a4a', 'short', '#6a4630', null],
+  father: ['Father', 1.82, '#d29c78', '#8a6a46', '#5b4a3c', 'short', '#5a3f2c', null],
+  mother: ['Mother', 1.72, '#e3ad89', '#b7735a', '#7d5a6a', 'bun', '#7a4a32', 0x8f6a7d],
+};
+
+/**
+ * A person of the story at (x, z) facing `yaw`. `pose(dt, channels)` sets the pose for
+ * one frame; channels default to 0:
+ *   walk, bow, point (right arm straight out), cross (arms folded, stern), wag (a finger
+ *   raised and shaking), crouch, reach (a hand down to the ground), climb (hands up a
+ *   wall or a braid), cheek, think, open (arms wide), look (head turn), lookUp,
+ *   wave (left hand), hold (the right hand up in front, holding something),
+ *   expression ('smile' | 'sad' | 'surprised' | 'angry'), talking, closed.
+ * The tap reaction (a nod and a small wave) blends on top of any pose.
+ */
+export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound = 'greet' } = {}) {
+  const [name, height, skin, top, bottom, hair, hairColor, dress] = PEOPLE[id];
+  const rig = createHumanoidCharacter({
+    version: 1, id,
+    body: { preset: dress ? 'female' : 'slim', height, headSize: 1.14 },
+    face: { preset: id === 'gothel' ? 'oval' : 'round', expression: id === 'gothel' ? 'neutral' : 'smile',
+      noseShape: id === 'gothel' ? 'aquiline' : 'button', eyebrowShape: id === 'gothel' ? 'arched' : 'natural',
+      facialHair: id === 'father' ? 'beard' : 'none', facialHairColor: hairColor },
+    skin: { color: skin }, hair: { style: hair, color: hairColor },
+    clothing: {
+      top: { style: 'long_sleeve_shirt', color: top },
+      bottom: { style: 'trousers', color: bottom },
+      footwear: { style: id === 'rapunzel' ? 'barefoot' : 'shoes', color: id === 'rapunzel' ? skin : '#4b3a32' },
+    },
+  });
+  const object = addGroup(THREE, scene, name, x, 0, z, yaw);
+  object.add(rig.root);
+  const { mesh, matte, box, round, facet } = kit;
+  const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
+  const scale = height / 1.82;
+  if (dress) {
+    // A long skirt from the waist to just above the ankles, with a hem band.
+    const skirt = new THREE.CylinderGeometry(.19 * scale, .33 * scale, .84 * scale, 12);
+    mesh(skirt, matte(dress), 0, -.36 * scale, 0, 1, 1, .82, hips);
+    mesh(new THREE.CylinderGeometry(.335 * scale, .34 * scale, .06, 12), matte(id === 'gothel' ? 0x2f2236 : 0xe9dcb8),
+      0, -.76 * scale, 0, 1, 1, .82, hips);
+  }
+  if (id === 'rapunzel') {
+    // A cream apron, a laced bodice and a ribbon round the end of her hair.
+    mesh(box, matte(0xf1e4c4), 0, -.32, .17, .3, .66, .03, hips).rotation.x = -.18;
+    for (let i = 0; i < 3; i++) mesh(box, matte(0xd8b46a), 0, .04 - i * .07, .13, .12, .012, .012, chest);
+    mesh(round, matte(0xf1e4c4), 0, .16, -.13, .05, .05, .04, head);
+  } else if (id === 'gothel') {
+    // A deep hood lying on her shoulders, a cloak down her back, and a silver clasp.
+    const cloak = matte(0x3e2a46);
+    mesh(round, cloak, 0, .02, -.1, .25, .22, .17, chest);
+    mesh(box, cloak, 0, -.3, -.14, .44, .7, .05, chest).rotation.x = .08;
+    mesh(new THREE.CylinderGeometry(.13, .19, .12, 10, 1, true), cloak, 0, .16, -.02, 1, 1, 1, chest);
+    mesh(round, matte(0xc9cdd4), 0, .17, .12, .04, .04, .02, chest);
+    mesh(round, matte(0x8c868d), 0, .21, -.1, .1, .07, .09, head);
+  } else if (id === 'prince') {
+    // A feathered cap, a short brick-red cape and a gold belt.
+    mesh(new THREE.CylinderGeometry(.15, .16, .09, 10), matte(0x7a2f2a), 0, .22, 0, 1, 1, 1, head);
+    mesh(facet, matte(0xf1ead8), -.12, .3, -.05, .03, .16, .03, head).rotation.z = .5;
+    mesh(box, matte(0xa4473a), 0, -.18, -.15, .42, .55, .04, chest).rotation.x = .1;
+    mesh(box, matte(0xd6aa55), 0, .02, 0, .36, .05, .24, hips);
+  } else if (id === 'father') {
+    // A leather vest and a straw-coloured cap.
+    mesh(box, matte(0x6a4a30), 0, -.07, .1, .32, .38, .04, chest);
+    mesh(round, matte(0xc9a86a), 0, .2, -.01, .15, .07, .15, head);
+  } else if (id === 'mother') {
+    // A white apron and a headscarf.
+    mesh(box, matte(0xf4ead6), 0, -.32, .15, .3, .6, .03, hips).rotation.x = -.15;
+    mesh(round, matte(0xd8c19a), 0, .16, -.05, .16, .1, .16, head);
+  }
+  // Something carried in the right hand (a lantern, a bundle of leaves): scenes add to it.
+  const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
+  const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.4 });
+  const face = createNpcFace(rig);
+  let time = 0, reaction = 0, waving = 0;
+  const tap = createTapReaction({ duration: 2.3,
+    apply(progress) { reaction = pulse(progress) ** 2; }, rest() { reaction = 0; } });
+  return {
+    id, object, rig, grip, head, height,
+    hit: createHitBox(THREE, object, { y: height * .52, radius: height * .3 }),
+    get busy() { return tap.active; },
+    onTap() { tap.trigger(); sound(tapSound); },
+    reset() { time = 0; waving = 0; gait.reset(); tap.reset(); face.reset(); },
+    pose(dt, { walk = 0, bow = 0, point = 0, cross = 0, wag = 0, crouch = 0, reach = 0, climb = 0, cheek = 0,
+      think = 0, open = 0, look = 0, lookUp = 0, wave = 0, hold = 0, expression, talking = false, closed = false } = {}) {
+      time += dt;
+      waving += dt * 6;
+      tap.update(dt);
+      rig.reset();
+      const nod = reaction;
+      rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(cross, climb, hold) });
+      turn('chest', .09 * bow + .25 * crouch + .3 * reach + .015 * Math.sin(time * 2.2));
+      turn('spine', .12 * bow + .2 * reach);
+      turn('head', .2 * bow + .1 * nod * Math.sin(waving) - .32 * lookUp - .2 * crouch + .1 * cheek, .7 * look, .14 * cheek);
+      // Crouching low, with knees bent.
+      rig.root.position.y -= .42 * crouch * scale;
+      for (const side of ['left', 'right']) {
+        turn(`${side}Hip`, -1.05 * crouch - .5 * climb);
+        turn(`${side}Knee`, 1.6 * crouch + .7 * climb);
+        turn(`${side}Ankle`, -.45 * crouch);
+      }
+      // Arms: folded (stern), straight pointing, a finger wagging, reaching down,
+      // both up a wall, wide open, hand to cheek, a finger by the chin, holding up.
+      const sternLeft = cross, sternRight = Math.max(cross - point - wag, 0);
+      turn('leftShoulder', -.55 * sternLeft - 2.2 * climb - 1.15 * open - 1.2 * cheek, CROSS_Y * sternLeft,
+        -.2 * sternLeft + .3 * climb + .75 * open - .42 * cheek);
+      turn('leftElbow', -1.75 * sternLeft - .5 * climb - .25 * open - 2.05 * cheek);
+      turn('rightShoulder', -.55 * sternRight - 1.45 * point - 1.25 * wag - 1.1 * reach - 2.2 * climb - 1.15 * open
+        - 1.05 * think - .95 * hold - .7 * nod, -CROSS_Y * sternRight,
+        .2 * sternRight + .2 * wag + .1 * reach - .3 * climb - .75 * open + .38 * think - .2 * nod);
+      turn('rightElbow', -1.75 * sternRight - .1 * point - 1.6 * wag - .2 * reach - .5 * climb - .25 * open
+        - 1.95 * think - 1.2 * hold - .6 * nod);
+      turn('rightWrist', .35 * wag * Math.sin(waving * 1.3) + .3 * nod * Math.sin(waving));
+      wavePose(turn, wave, waving, { side: 'left' });
+      face.update(dt, { expression, talking, closed });
+    },
+  };
+}

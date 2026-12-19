@@ -1,0 +1,37 @@
+import { bell, noise, tone } from '../../core/audio-cues.js';
+import { createCueSound } from '../../core/story-sound.js';
+
+export const SOUNDS = Object.freeze({
+  greet: bell([67, 71, 74], .026, { step: .2, duration: .4 }),
+  longing: bell([72, 69, 65, 64], .026, { step: .3, duration: .6 }),
+  climb: [noise(62, 55, .25, .03), noise(60, 52, .25, .03, .4), noise(64, 56, .25, .028, .8)],
+  rustle: [noise(80, 66, .5, .03, 0, 1.2, .08), ...bell([79, 84], .02, { step: .15 })],
+  caught: bell([62, 58, 55, 50], .034, { step: .26, duration: .7, wave: 'triangle' }),
+  sorry: bell([67, 64, 62], .026, { step: .32, duration: .55 }),
+  wag: [tone(70, 66, .14, .028), tone(70, 66, .14, .028, .3)],
+  leaves: [noise(82, 70, .4, .024, 0, 1.3, .06), ...bell([84, 88, 91], .02, { step: .12, duration: .3 })],
+  meow: [tone(76, 82, .16, .032), tone(82, 72, .4, .03, .15)],
+  crow: [noise(66, 60, .2, .035, 0, 2), noise(66, 58, .22, .033, .32, 2)],
+  scarecrow: [noise(70, 60, .5, .025, 0, .9), ...bell([64, 67], .022, { step: .3 })],
+  well: [noise(58, 72, .35, .037), noise(81, 69, .18, .04, 1.1), tone(78, 73, .19, .031, 1.15)],
+  gate: [tone(58, 66, .5, .022), tone(66, 57, .4, .02, .9)],
+});
+
+// A gentle waltz for the story.
+export const music = Object.freeze({
+  beat: .5,
+  beatsPerBar: 3,
+  bars: [
+    { chord: [50, 53, 57], melody: [[0, 69], [1, 72], [2, 74]] },
+    { chord: [46, 50, 53], melody: [[0, 74], [1.5, 72]] },
+    { chord: [48, 52, 55], melody: [[0, 72], [1, 76], [2, 74]] },
+    { chord: [45, 49, 52], melody: [[0, 73], [1, 69], [2, 64]] },
+  ],
+  accompaniment: [
+    { voices: [0], duration: .46, level: .03, wave: 'triangle' },
+    { voices: [1, 2], offset: 1, spread: .5, duration: .36, level: .02, wave: 'sine' },
+  ],
+  melody: [{ duration: .42, level: .033, wave: 'sine', attack: .04 }],
+});
+
+export const createStorySound = audio => createCueSound(audio, SOUNDS);
