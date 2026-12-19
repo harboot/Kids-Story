@@ -8,6 +8,7 @@ import { LISTEN_REPLAY, SONG_INTRO, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGrou
 import { CLIMB_INTRO, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_INTRO, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_INTRO, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
+import { FALL_INTRO, FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -15,7 +16,7 @@ const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); 
 // Runs a scene's opening on to `time` seconds from its start (`clock` keeps the time so far).
 const runTo = (scene, clock, time) => { run(scene, time - clock.t); clock.t = Math.round(time * 60) / 60; };
 
-checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower|rabbit|ducks|stream-fish|wild-flowers|flowering-bush|owl|moon|fireflies|silk-spool|candle|spinning-wheel|bookshelf|sparrow|cut-braid|silk-ladder)$/ });
+checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower|rabbit|ducks|stream-fish|wild-flowers|flowering-bush|owl|moon|fireflies|silk-spool|candle|spinning-wheel|bookshelf|sparrow|cut-braid|silk-ladder|thorn-bush|prince-cap)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the walls, cottage and hedge at scale ${scale}`, () => {
@@ -218,5 +219,40 @@ test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the lo
   assert.ok(scissors.visible, 'her story tap snaps the scissors again');
   scene.reset();
   assert.ok(longBraid.visible && !fallen.visible);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Windy night cameras clear the tower, bush and pines at scale ${scale}`, () => {
+  for (const plan of [FALL_INTRO, FEEL_REPLAY]) assertCameraClear(plan, fallGround, 30, scale, FALL_POSE);
+});
+
+test('The prince climbs, the witch leans out, he drops softly into the bush, and stands with his eyes shut', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('fall'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('fall'), 6);
+  const prince = scene.scene.getObjectByName('Prince');
+  const gothel = scene.scene.getObjectByName('Dame Gothel');
+  const cap = scene.scene.getObjectByName('Prince’s hat');
+  const backZ = gothel.position.z;
+  const clock = { t: 0 };
+  runTo(scene, clock, FALL_STEPS.reveal[0]);
+  assert.ok(prince.position.y > TOP_CLIMB - .2, 'he has climbed high');
+  let parent = cap.parent; while (parent && parent.name !== 'Prince') parent = parent.parent;
+  assert.ok(parent, 'his cap is on his head');
+  runTo(scene, clock, FALL_STEPS.drop[0]);
+  assert.ok(gothel.position.z > backZ + .5, 'the witch has stepped to the window');
+  assert.ok(cues.includes(SOUNDS.caught));
+  runTo(scene, clock, FALL_STEPS.feel[0]);
+  const landed = FALL_LAYOUT.prince.landed;
+  assert.ok(Math.abs(prince.position.y) < 1e-6 && Math.hypot(prince.position.x - landed[0], prince.position.z - landed[2]) < 1e-6, 'he is down by the bush');
+  assert.equal(cap.parent, scene.scene, 'his cap has flown off');
+  runTo(scene, clock, FALL_STEPS.settle + 2);
+  assert.ok(Math.abs(prince.rotation.y - LOST_YAW) < 1e-6);
+  const target = scene.tapTargets.find(entry => entry.id === 'prince');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.equal(gothel.position.z, backZ);
+  assert.notEqual(cap.parent, scene.scene);
   loader.unload();
 });
