@@ -7,7 +7,7 @@ import { adaptStoryFraming } from '../core/story-framing.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import { createSceneBadge } from '../core/scene-badge.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { LETTER_LAYOUT, LETTER_NAMES } from '../stories/abc-land/letter-objects.js';
+import { LETTER_LAYOUT, LETTER_NAMES, markId } from '../stories/abc-land/letter-objects.js';
 import { REVEAL } from '../stories/abc-land/letter-reveal.js';
 import { CAST_LAYOUT } from '../stories/abc-land/characters.js';
 import { FOREST_CAST, FOREST_INTRO, FOREST_POSE, FOREST_STEPS, forestGround } from '../stories/abc-land/forest-scene.js';
@@ -22,11 +22,14 @@ import { PLANET_LETTERS } from '../stories/abc-land/planet-letters.js';
 import { PLANET_SPOTS } from '../stories/abc-land/planet-set.js';
 import { CANDY_CAST, CANDY_INTRO, CANDY_POSE, CANDY_STEPS, candyGround } from '../stories/abc-land/candy-scene.js';
 import { CANDY_LETTERS } from '../stories/abc-land/candy-letters.js';
+import { PIRATE_CAST, PIRATE_INTRO, PIRATE_POSE, PIRATE_STEPS, SWING, pirateGround, swingSpot } from '../stories/abc-land/pirate-scene.js';
+import { PIRATE_NUMBERS } from '../stories/abc-land/pirate-numbers.js';
+import { HULL, MASTS } from '../stories/abc-land/pirate-set.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud|number-|enemy-|ally-|dolphins|gulls|chest)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -58,7 +61,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
 
 test('every ABC Land scene stops looking up at 45° so the view never swings overhead', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 6);
+  assert.equal(factories.length, 7);
   factories.forEach((_, i) => {
     const { loader, scene } = buildScene(factories, i);
     assert.equal(scene.config.lookUpLimit, 45, `scene ${i + 1}`);
@@ -66,13 +69,13 @@ test('every ABC Land scene stops looking up at 45° so the view never swings ove
   });
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']], [6, ['3', '1', '5', '2', '4', '1']]]) test(`scene ${index + 1}: tapping a ${/\d/.test(order[1]) ? 'number' : 'letter'} shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
   const scene = loader.load(story.load().sceneFactories[index], index);
   for (const letter of order) {
-    const target = scene.tapTargets.find(t => t.id === `letter-${letter.toLowerCase()}`);
+    const target = scene.tapTargets.find(t => t.id === markId(letter));
     target.onTap({});
     assert.deepEqual([badge.last.mark, badge.last.text], [letter, `${letter} found!`]);
     assert.equal(spoken.at(-1), LETTER_NAMES[letter]);
@@ -311,6 +314,69 @@ test('the candy opening floats the boat in, brings the baker and the robot to th
     for (let i = 0; i < 60 * (CANDY_STEPS.settle + 1); i++) scene.update(1 / 60);
     assert.equal(boat.position.x, 0, 'the boat is at the dock');
     assert.ok(near(kid, CANDY_CAST.kid) < 1e-6 && near(robot, CANDY_CAST.robot) < 1e-6, 'both are on their own spots');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`pirate opening comes down from over the battle to the deck clear of the sea and the deck at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...PIRATE_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(PIRATE_INTRO, pirateGround, 40, distanceScale, PIRATE_POSE);
+  // It never flies through a mast or a sail: below the lowest sail whenever it is over the ship.
+  const intro = createStoryIntro(PIRATE_INTRO), orbit = createSceneOrbit(PIRATE_POSE);
+  intro.play();
+  for (let frame = 0; frame <= PIRATE_INTRO.duration * 60; frame++) {
+    const [x, y, z] = intro.apply(orbit.pose()).position;
+    if (Math.abs(x) < HULL.half + 1 && y > 2.9) for (const { z: mz } of Object.values(MASTS)) assert.ok(Math.abs(z - mz) > 1, `clear of the mast and sails at ${z.toFixed(1)}, frame ${frame}`);
+    intro.update(1 / 60);
+  }
+});
+
+test('the pirate numbers 1 to 5 are spread round the camera on the deck, below 30°', () => {
+  assert.deepEqual(Object.keys(PIRATE_NUMBERS), ['1', '2', '3', '4', '5']);
+  const angles = Object.values(PIRATE_NUMBERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 55, `numbers ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6);
+  for (const n of Object.keys(PIRATE_NUMBERS)) {
+    const target = scene.tapTargets.find(t => t.id === `number-${n}`);
+    const box = new THREE.Box3().setFromObject(target.object), d = Math.hypot(target.object.position.x, target.object.position.z);
+    assert.ok(Math.atan2(box.max.y - 1.6, d) * 180 / Math.PI < 30, `${n} is below 30° up`);
+  }
+  loader.unload();
+});
+
+test('the pirate scene: a friendly battle, crew to tap, and nothing on our deck rocks', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6);
+  for (const id of ['gunner', 'duel', 'swinger', 'lookout', 'helmsman', 'enemy-1', 'enemy-2', 'ally-1', 'ally-2', 'dolphins', 'gulls', 'chest']) assert.ok(scene.tapTargets.some(t => t.id === id), id);
+  const deck = scene.scene.getObjectByName('Pirate ship');
+  let flying = 0;
+  for (let i = 0; i < 60 * 20; i++) {
+    scene.update(1 / 60);
+    scene.scene.traverse(node => { if (/^Foam ball/.test(node.name) && node.visible) flying++; });
+    assert.equal(deck.position.y, 0);
+    assert.equal(deck.rotation.x + deck.rotation.z, 0);
+  }
+  assert.ok(flying > 0, 'foam balls fly between the ships');
+  loader.unload();
+});
+
+test('the pirate opening swings the kid in on a rope, rolls the robot to its spot, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6);
+  const kid = scene.scene.getObjectByName('Little captain'), robot = scene.scene.getObjectByName('Robot'), rope = scene.scene.getObjectByName('Kid rope');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  const top = swingSpot((PIRATE_STEPS.swing[0] + PIRATE_STEPS.swing[1]) / 2);
+  assert.ok(top.y > .8, 'the kid flies over the deck at the middle of the swing');
+  for (const round of [0, 1]) {
+    assert.ok(Math.hypot(kid.position.x - SWING.from.x, kid.position.z - SWING.from.z) < 1e-6, `round ${round}: the kid starts on the port rail`);
+    assert.equal(rope.visible, true);
+    for (let i = 0; i < 60 * (PIRATE_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.equal(rope.visible, false);
+    assert.equal(kid.position.y, 0, 'the kid has landed');
+    assert.ok(near(kid, PIRATE_CAST.kid) < 1e-6 && near(robot, PIRATE_CAST.robot) < 1e-6, 'both are on their own spots');
     scene.reset();
   }
   loader.unload();

@@ -113,6 +113,25 @@ export const SOUNDS = Object.freeze({
   boatSplash: [noise(62, 48, .6, .03, 0, 1.2, .05), noise(60, 46, .5, .022, 1, 1.2, .05), ...bell([76, 79], .018, { step: .3, duration: .4 })],
   cloudSprinkle: [0, .12, .24, .36, .48, .6, .72, .84].map((t, i) => tone(88 + (i % 4) * 3, 88 + (i % 4) * 3, .08, .018, t, .005)),
   boatDrift: [noise(56, 50, 5, .018, 0, .8, 1), ...bell([67, 72, 76], .018, { step: .5, duration: .6 })],
+
+  // Scene 7, the pirate sea: the number things.
+  mopSwab: [0, .4, .8].map(t => noise(66, 74, .3, .022, .1 + t, 2, .08)).concat(bell([84, 88, 91], .018, { step: .15, duration: .3 })),
+  parrotSquawk: [tone(79, 86, .12, .03, .1, .01), tone(84, 76, .15, .03, .3, .01), tone(81, 88, .12, .028, .7, .01)],
+  ropeSway: [noise(52, 58, .6, .022, 0, 3, .1), noise(58, 52, .6, .02, .8, 3, .1), ...bell([67, 72], .018, { step: .4 })],
+  pennantFlap: [0, .2, .4, .6, .8, 1].map(t => noise(78, 70, .12, .02, t, 2, .02)).concat(bell([76, 81], .018, { step: .3, duration: .5 })),
+  hammockYawn: [noise(48, 44, .8, .02, 0, 3, .2), tone(72, 64, .7, .022, .9, .15)],
+  // The crew, the ships and the sea.
+  cannonPop: [noise(48, 36, .5, .05, .3, .8, .01), ...bell([79, 84, 88], .02, { step: .12, duration: .3 })],
+  swordClash: [0, .3, .6].map(t => tone(88, 86, .12, .025, .2 + t, .003)).concat(bell([72, 76, 79], .022, { step: .18 }).map(([pitch, options, offset]) => [pitch, options, offset + 1.7])),
+  ropeSwing: [noise(70, 82, 1, .022, .1, 1.5, .3), ...bell([67, 72, 76, 79], .022, { step: .3, duration: .4 })],
+  lookoutCall: bell([79, 84, 79, 84], .024, { step: .25, duration: .3 }),
+  wheelSpin: [0, .2, .4, .6, .8, 1, 1.2, 1.4].map(t => noise(66, 62, .05, .018, t, 3, .005)),
+  enemyFire: [noise(44, 34, .6, .04, 0, .8, .02), ...bell([60, 63, 67], .018, { step: .2, duration: .4 })],
+  allyHorn: [tone(55, 55, .5, .03, 0, .08), tone(60, 60, .8, .03, .55, .1)],
+  dolphinSplash: [tone(84, 96, .2, .025, 0, .01), noise(72, 56, .4, .03, .7, 1.2, .02), tone(86, 98, .2, .022, .6, .01), noise(72, 56, .4, .025, 1.3, 1.2, .02)],
+  gullCry: [tone(84, 79, .25, .025, 0, .02), tone(86, 80, .25, .022, .35, .02), tone(84, 78, .3, .02, .75, .02)],
+  chestOpen: [noise(55, 66, .4, .022, 0, 4, .1), ...bell([76, 79, 84, 88, 91], .022, { step: .1, duration: .3 })],
+  seaBattle: [noise(50, 44, 6, .012, 0, .6, 1.5), ...bell([67, 72, 76], .018, { step: .6, duration: .6 })],
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -218,6 +237,24 @@ export const candyMusic = Object.freeze({
     { voices: [1, 2], offset: 3, spread: .1, duration: .6, level: .012, wave: 'sine', attack: .03 },
   ],
   melody: [{ duration: .5, level: .026, wave: 'triangle', attack: .01 }],
+});
+
+// Scene 7: a jolly sea shanty in D minor, a little bouncy.
+export const pirateMusic = Object.freeze({
+  beat: .45,
+  beatsPerBar: 3,
+  bars: [
+    { chord: [50, 57, 65], melody: [[0, 74], [1, 77], [2, 74]] },
+    { chord: [46, 53, 62], melody: [[0, 70], [2, 74]] },
+    { chord: [48, 55, 64], melody: [[0, 72], [1, 76], [2, 79]] },
+    { chord: [45, 52, 61], melody: [[0, 76], [2, 73]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: .8, level: .026, wave: 'triangle', attack: .02 },
+    { voices: [1, 2], offset: 1, spread: .05, duration: .5, level: .012, wave: 'sine', attack: .03 },
+    { voices: [1, 2], offset: 2, spread: .05, duration: .5, level: .012, wave: 'sine', attack: .03 },
+  ],
+  melody: [{ duration: .45, level: .026, wave: 'triangle', attack: .01 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

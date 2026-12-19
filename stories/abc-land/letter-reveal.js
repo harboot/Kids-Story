@@ -1,7 +1,7 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, smooth, span } from '../../core/story-timeline.js';
-import { LETTER_COLORS, LETTER_NAMES } from './letter-objects.js';
+import { LETTER_COLORS, LETTER_NAMES, markId } from './letter-objects.js';
 
 // What happens when a letter is tapped: its outline draws itself in the letter's
 // colour along the thing's shape, stars burst, the badge shows "A found!", a chime
@@ -58,7 +58,7 @@ export function createLetterReveal(THREE, scene, letters, { sound, audio, badge,
       sparkles.emit(center, { amount: 24, sphere: 1.4 * k, size: .16 * k, life: 1.3, tint: color });
       onFound(item.letter);
     }
-    return { state, draw, onTap, target: { id: `letter-${item.letter.toLowerCase()}`, object: item.group, hit, onTap } };
+    return { state, draw, onTap, target: { id: markId(item.letter), object: item.group, hit, onTap } };
   });
 
   return {

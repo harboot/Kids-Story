@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Direncanakan 6 scene dengan tema berbeda; sudah ada scene 1 sampai 5.
+`kids-story/stories/abc-land.md`. Scene 1 sampai 6 huruf A-Z, scene 7 dan seterusnya angka (scene 7: 1-5).
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -198,3 +198,47 @@ Tema dari pengguna ("candy land, sungai coklat, jelly, cake", 18 Des 2026).
   anak dan robot, perahu merapat di dermaga, anak turun dan berjalan ke sebelah kamera lalu
   melambai, robot menyusul, alien melompat menyapa.
 - Musik: lagu manis yang melompat-lompat (`candyMusic`).
+
+## Scene 7: Numbers on the Pirate Sea (`pirate-scene.js`)
+
+Scene angka pertama (pengguna, 19 Des 2026): setelah huruf, ABC Land mencari angka 1-10,
+scene 7 angka 1-5 dan scene 8 angka 6-10. Angka ditemukan sama seperti huruf: badge
+"3 found!", denting, dan suara "three" (`LETTER_NAMES`, id ketuk `number-3`, `markId`).
+Tema dari pengguna: perang bajak laut di tengah laut, kamera di dek kapal besar.
+
+- Lokasi (`pirate-set.js`): kamera di dek tengah kapal bajak laut besar milik tiga sahabat
+  (0, 1.6, 0). Haluan di 0°, buritan di 180° (`HULL`), dek y = 0, dek buritan (poop) 1.6 lebih
+  tinggi, laut di y = -2.6 dengan ombak bergerak (`waveHeight`). Tiga tiang dengan layar
+  putih bergaris biru (`MASTS`), sarang gagak di tiang depan, bendera matahari, temali,
+  meriam, tong, peti, gulungan tali, tumpukan bola busa. Dek kapal kita diam (tidak
+  bergoyang, supaya anak tidak pusing); kapal lain dan laut bergoyang. Kapal musuh (50°,
+  250°) berbendera gurita kartun (bukan tengkorak), kapal kawan (120°, 320°), enam kapal kecil
+  jauh, pulau kelapa (330°), camar, lumba-lumba, awan (`pirateGround`).
+- Perang ramah anak (`pirate-life.js`): tiap ~3 dtk satu kapal menembak bola busa/bola cat
+  yang jatuh ke laut dan meletus jadi cincin warna dan konfeti; tidak pernah mengenai kapal
+  atau orang.
+- Angka (`pirate-numbers.js`, `PIRATE_NUMBERS`, semua di bawah elevasi 30°):
+  - 1 (18°, 6 m): pel dek berdiri di ember, kepala pel terkulai ke kiri.
+  - 2 (95°, 3.5 m, di pagar kanan): tenggeran burung beo, beo merah di atasnya.
+  - 3 (150°, 4.2 m): tali tambang di tiga pasak papan rak, dua lengkung ke kanan.
+  - 4 (210°, 7.6 m, dek buritan): tiang bendera dengan bendera segitiga merah dan palang.
+  - 5 (285°, 3.6 m): tempat tidur gantung dari palang kayu, kucing kapal tidur di dalamnya.
+  Reaksi: pel mengepel dan gelembung naik; beo mengepak; tali berayun; bendera berkibar dan
+  lentera menyala; tempat tidur gantung berayun dan kucing menguap. Warna: 1 merah, 2 jingga,
+  3 kuning, 4 hijau, 5 biru.
+- Tokoh kostum `pirate`: anak sebagai kapten cilik (topi tiga sudut, kemeja bergaris merah,
+  sabuk, teropong; tanpa penutup mata), robot dengan bandana merah, kait, dan bendera kecil,
+  alien dengan bandana ungu mengintip dari tong (240°).
+- Kru dan benda lain: juru meriam (menembak bola busa ke kapal musuh 1, jatuh di laut),
+  dua pelaut berduel pedang busa (330°, tiga kali beradu lalu tertawa), pelaut berayun tali
+  di pagar kanan (keluar ke atas laut dan kembali sambil berputar), pengintai di sarang gagak
+  (melambai, menunjuk), juru mudi (memutar kemudi), kapal musuh (membalas bola cat ke laut,
+  kru melambai), kapal kawan (terompet, bendera), lumba-lumba (melompat), camar (menukik),
+  peti harta (koin coklat melompat).
+- Teks: "Ahoy, the friends sailed into a big, silly pirate battle at sea! Five numbers are
+  hiding here: 1, 2, 3, 4 and 5. Look all around and tap each one."
+- Cinematic (12 dtk): mulai tinggi di atas pertempuran, turun melewati kapal-kapal, masuk
+  lewat atas pagar kanan (di atas beo) ke dek; anak berayun dengan tali dari pagar kiri dan
+  mendarat di sebelah kamera lalu melambai, robot meluncur dari haluan, alien menyembul dari
+  tong.
+- Musik: lagu pelaut yang riang (`pirateMusic`).
