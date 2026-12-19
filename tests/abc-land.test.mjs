@@ -51,17 +51,17 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);
   assert.equal(scene.config.rotateInPlace, true);
   assert.deepEqual(scene.position, [0, 1.6, 0]);
-  assert.equal(scene.config.lookUpLimit, 35);
+  assert.equal(scene.config.lookUpLimit, 45);
   assert.equal(scene.config.lookDownLimit, 25);
   loader.unload();
 });
 
-test('every ABC Land scene stops looking up at 35° so the view never swings overhead', () => {
+test('every ABC Land scene stops looking up at 45° so the view never swings overhead', () => {
   const factories = story.load().sceneFactories;
   assert.equal(factories.length, 6);
   factories.forEach((_, i) => {
     const { loader, scene } = buildScene(factories, i);
-    assert.equal(scene.config.lookUpLimit, 35, `scene ${i + 1}`);
+    assert.equal(scene.config.lookUpLimit, 45, `scene ${i + 1}`);
     loader.unload();
   });
 });
