@@ -26,6 +26,11 @@ export const stories = {
     thumbnail: asset('./stories/jack-and-the-beanstalk/thumbnail.webp'),
     loadModule: () => import('./stories/jack-and-the-beanstalk/index.js'),
   },
+  rapunzel: {
+    ...storyMetadata.rapunzel,
+    thumbnail: asset('./stories/rapunzel/thumbnail.webp'),
+    loadModule: () => import('./stories/rapunzel/index.js'),
+  },
   'malin-kundang': {
     ...storyMetadata['malin-kundang'],
     thumbnail: asset('./stories/malin-kundang/thumbnail.webp'),
