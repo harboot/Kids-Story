@@ -58,3 +58,10 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`FALL_STEPS`, 12,2 dtk): pangeran memanggil (0,3–1,9) → kepang turun (1,6–3,4) → ia berjalan ke kepang dan memanjat tinggi sampai `TOP_CLIMB` (3–6,6) → Dame Gothel maju ke jendela dan menunjuk ke bawah, "Rapunzel is gone!", wajahnya tegas tetapi tidak menyeramkan (6,3–8,6) → pangeran melepas pegangan dan turun pelan ke dekat semak, topinya terbang ke rumput (8,4–9,6) → ia berdiri dengan mata terpejam dan meraba jalan (10–12). Tidak ada luka yang ditampilkan.
 - Ketuk cerita: pangeran meraba jalan dengan mata terpejam, dengan close-up (`FEEL_REPLAY`).
 - Klik lain: Dame Gothel di jendela, kuda, semak berduri (mawar mekar), topi pangeran (melompat dan berputar), burung hantu.
+
+## Scene 8 — Found by a Song (`found`, found-scene.js)
+- Latar (`valley.js`, `createValley`): padang rumput di lembah jauh saat matahari terbit keemasan, tanpa menara. Ada pondok kecil Rapunzel (dinding batu, atap rumput berbunga, pintu bundar, asap cerobong), danau dengan tiga bebek, tiga domba, bunga liar, jalan setapak, bukit dan gunung jauh, serta matahari pagi. Kamera berdiri di satu titik dan berputar di tempat (`rotateInPlace`).
+- Rapunzel tidak memakai `addLongBraid` karena rambutnya sudah pendek. Pangeran memegang tongkat (`Walking stick` di `grip`), yang diarahkan lurus ke bawah setiap frame.
+- Opening (`FOUND_STEPS`, 11,6 dtk): pangeran berjalan pelan dengan tongkat, mata terpejam (0,2–3,6) → berhenti dan mendengar lagu (3,7–5) → Rapunzel berlari dari pintu pondok (4,6–6,4) → memeluknya (6,4 dst.) → air mata bahagia jatuh ke matanya dan berkilau (7,4–9) → pada 9 dtk matanya terbuka, ada kilau emas, dan keduanya tersenyum → kuda datang (9,2–11,2).
+- Ketuk cerita (Rapunzel): air matanya berkilau lagi, dengan close-up keduanya (`TEARS_REPLAY`).
+- Klik lain: pangeran, kuda, pondok (pintu terbuka), domba (mengangkat kepala, "baa"), bebek (berenang berputar), bunga liar (mekar).
