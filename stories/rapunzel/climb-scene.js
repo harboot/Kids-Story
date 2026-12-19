@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
+import { addDuck, addFox, addFrog, addHeron } from './critters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
@@ -85,7 +86,21 @@ export const CLIMB_REPLAY = Object.freeze({
     { t: 3.6, look: [.06, PRINCE_CLIMBED + 1.8, 1.5], angle: 1.3, distance: 3.2, height: .5 },
   ],
 });
-export const climbGround = towerGround;
+// Scene 4's own dusk life (the shared clearing's props are in tower.js), [x, z, radius,
+// height]: reeds and cattails at the stream's bends, a heron in the water, a fox at the
+// forest edge, the hay and bucket by the horse. All of it lies off the characters' paths and away
+// from the low opening shots (which stay south-west of the tower, z > 1.5).
+export const CLIMB_PROPS = Object.freeze([
+  [-10.9, -.9, .45, 1.1], [-7.05, -5.3, .45, 1.1], [-3.1, -9.5, .45, 1.1], [2.9, -12, .45, 1.1], [9.3, -13.15, .45, 1.1], // cattails
+  [6.2, -11.8, .5, 1.25], // heron
+  [-12.6, -5.2, .5, .8], // fox
+  [-5.95, .2, .55, .45], [-4.85, .3, .3, .4], // hay and bucket
+]);
+export function climbGround(x, z) {
+  let ground = towerGround(x, z);
+  for (const [px, pz, r, h] of CLIMB_PROPS) if (Math.hypot(x - px, z - pz) < r) ground = Math.max(ground, h);
+  return ground;
+}
 
 export function createClimbScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'climb'),
@@ -197,6 +212,73 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     return { fly, phase: i * .63 };
   });
 
+  // Dusk life by the stream and the forest edge (user, 2026-12-19: a busier set).
+  const dusk = addGroup(THREE, scene, 'Dusk life');
+  const P = CLIMB_PROPS;
+  // Lily pads with white water lilies on the stream, and frogs sitting on two of them.
+  const pad = new THREE.CylinderGeometry(.24, .24, .02, 9);
+  [[-9.6, -.8], [-5.65, -5.8], [-1.25, -9.4], [4.5, -11.35]].forEach(([x, z], i) => {
+    for (let k = 0; k < 3; k++) mesh(pad, matte(k % 2 ? 0x4f8a4a : 0x5f9a52), x + (k - 1) * .36, .035, z + (k % 2) * .28, 1, 1, 1, dusk);
+    for (let k = 0; k < 4; k++) mesh(kit.facet, matte(k % 2 ? 0xf8f4ff : 0xf2d6e8), x + .36 + Math.cos(k * 1.57) * .06, .08, z + Math.sin(k * 1.57) * .06, .06, .04, .04, dusk).rotation.y = k * .8;
+    mesh(round, matte(0xf2d060), x + .36, .1, z, .03, .03, .03, dusk);
+    if (i % 2) addFrog(THREE, kit, dusk, x - .36, .045, z, 1.2 + i);
+  });
+  // Cattails and reeds at the bends, a heron fishing, and ducks resting on the bank.
+  P.slice(0, 5).forEach(([x, z], i) => {
+    for (let k = 0; k < 7; k++) {
+      const a = k * 2.4 + i, r = .1 + (k % 3) * .1, h = .7 + (k % 3) * .14, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+      mesh(box, matte(k % 2 ? 0x5a7a44 : 0x6a8a4a), px, h / 2, pz, .025, h, .025, dusk).rotation.z = (k - 3) * .05;
+      if (k % 2 === 0) mesh(box, matte(0x6a4a2e), px, h - .06, pz, .055, .18, .055, dusk);
+    }
+  });
+  addHeron(THREE, kit, dusk, P[5][0], .03, P[5][1], -2.2);
+  addDuck(THREE, kit, dusk, -2.9, 0, -6.55, 2.4, { drake: true });
+  addDuck(THREE, kit, dusk, -2.36, 0, -6.85, 2.1);
+  addDuck(THREE, kit, dusk, -1.97, 0, -7.06, 2.8, { small: true });
+  // A fox at the forest edge, watching.
+  addFox(THREE, kit, dusk, P[6][0], P[6][1], 1.1);
+  // Hay and a water bucket by the grazing horse, and a lantern lit on its post.
+  for (let k = 0; k < 5; k++) mesh(kit.facet, matte(k % 2 ? 0xe0c070 : 0xd0a850), P[7][0] + Math.cos(k * 1.3) * .22, .14 + (k % 2) * .08, P[7][1] + Math.sin(k * 1.3) * .2, .3, .16, .26, dusk);
+  mesh(new THREE.CylinderGeometry(.17, .14, .32, 10), matte(0x7a5a3e), P[8][0], .16, P[8][1], 1, 1, 1, dusk);
+  mesh(new THREE.CylinderGeometry(.15, .15, .02, 10), new THREE.MeshBasicMaterial({ color: 0x7a96c0 }), P[8][0], .3, P[8][1], 1, 1, 1, dusk);
+  mesh(box, matte(0x3a3340), post[0], 1.22, post[1], .26, .04, .04, dusk);
+  const lantern = addGroup(THREE, dusk, 'Post lantern', post[0] + .12, 1.02, post[1]);
+  mesh(box, matte(0x3a3340), 0, .16, 0, .14, .03, .14, lantern);
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 0, 0, .1, .2, .1, lantern);
+  mesh(new THREE.SphereGeometry(.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .22, depthWrite: false }), 0, 0, 0, 1, 1, 1, lantern);
+  // Night flowers that glow pale in the dusk, and glowing toadstools by stones and roots.
+  const moonBloom = new THREE.MeshBasicMaterial({ color: 0xf0f2ff }), toadGlow = new THREE.MeshBasicMaterial({ color: 0x9ae8e0 });
+  for (const [x, z] of [[-9, 2.2], [-3.4, -5.6], [2.8, -8.4], [8.6, -9.2], [-11.4, -3.4], [12.6, 6.4]]) {
+    for (let k = 0; k < 6; k++) {
+      const a = k * 2.4 + x, r = .12 + (k % 3) * .1, h = .22 + (k % 2) * .1;
+      mesh(box, matte(0x3f6a3e), x + Math.cos(a) * r, h / 2, z + Math.sin(a) * r, .02, h, .02, dusk);
+      mesh(round, moonBloom, x + Math.cos(a) * r, h, z + Math.sin(a) * r, .06, .035, .06, dusk);
+    }
+  }
+  for (const [x, z] of [[7.6, -5.4], [5.2, -3.6], [-8.8, -6.4], [-10.2, 3.6], [-6.8, -9.4], [10.8, 4.4]]) {
+    for (let k = 0; k < 3; k++) {
+      mesh(box, matte(0xe8e0d0), x + k * .14, .06, z + (k % 2) * .1, .03, .12, .03, dusk);
+      mesh(new THREE.SphereGeometry(.07, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), toadGlow, x + k * .14, .11, z + (k % 2) * .1, 1, .7, 1, dusk);
+    }
+  }
+  // Fireflies over the whole meadow (they drift up and down together), and bats
+  // wheeling in front of the moon.
+  const meadowFlies = addGroup(THREE, scene, 'Meadow fireflies');
+  for (let i = 0; i < 30; i++) {
+    const a = i * 2.39996, r = 7 + (i % 7) * 1.1;
+    const x = Math.sin(a) * r, z = Math.cos(a) * r - 1;
+    if (z > 1.5 && x > -8 && x < 6) continue;
+    mesh(round, glow, x, .5 + (i % 5) * .3, z, .045, .045, .045, meadowFlies);
+  }
+  const bats = addGroup(THREE, scene, 'Bats', L.moon[0] * .8, L.moon[1] * .8, L.moon[2] * .8);
+  bats.scale.setScalar(1.6);
+  const batWing = matte(0x2a2436);
+  for (let i = 0; i < 5; i++) {
+    const bat = addGroup(THREE, bats, 'Bat', Math.cos(i * 1.26) * (2.4 + i * .5), Math.sin(i * 2.1) * 1.4, Math.sin(i * 1.26) * (2.4 + i * .5), i * 1.26);
+    mesh(round, batWing, 0, 0, 0, .14, .12, .2, bat);
+    for (const side of [-1, 1]) mesh(box, batWing, side * .34, .05, 0, .55, .03, .26, bat).rotation.z = side * .35;
+  }
+
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !prince.busy });
   const climbAgain = createActionClock(CLIMB_REPLAY.duration);
   const storyTap = createStoryTap({
@@ -267,6 +349,8 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
       expression: watching > .3 ? 'surprised' : 'smile',
     });
     horse.pose(dt, { graze: .6 + .15 * Math.sin(idle * .5) });
+    meadowFlies.position.y = .25 * Math.sin(idle * .7);
+    bats.rotation.y = idle * .18;
 
     // Props.
     const b = bloom.update(dt), bK = b < 0 ? 0 : hold(b, [0, 1.7], .4);

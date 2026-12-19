@@ -112,6 +112,15 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
   const sparrow = addGroup(THREE, scene, 'Sill sparrow', .55, W.sill + .02, -ROOM.radius + .3, 2.6);
   const sparrowBody = addGroup(THREE, sparrow, 'Sparrow body');
   addSparrow(THREE, kit, sparrowBody);
+  // Night details (busier room, 2026-12-19): a pale patch of moonlight on the floor under
+  // the window, fireflies over the pines outside, and a moth circling the sill candle.
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0x9ab0e0, transparent: true, opacity: .35, depthWrite: false }), -.15, .013, -2.75, 1.1, .01, 1.7, set.room);
+  const nightGlow = new THREE.MeshBasicMaterial({ color: 0xfaf690 });
+  for (let i = 0; i < 12; i++) mesh(round, nightGlow, -4 + (i * 1.71) % 6.5, 1 + (i * .43) % 1.1, -.45, .04, .04, .04, set.outside);
+  const moth = addGroup(THREE, scene, 'Moth', -.18, W.sill + .55, -ROOM.radius + .3);
+  const mothBody = addGroup(THREE, moth, 'Moth body', .22, 0, 0);
+  mesh(round, matte(0xd8ccb0), 0, 0, 0, .015, .015, .04, mothBody);
+  for (const side of [-1, 1]) mesh(box, matte(0xeee4cc), side * .04, .005, 0, .06, .005, .05, mothBody).rotation.z = side * .4;
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !rapunzel.busy && !prince.busy });
   const weaveAgain = createActionClock(WEAVE_REPLAY.duration);
@@ -202,6 +211,8 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
     set.sillFlame.position.y = .07 + .3 * height;
     set.sillFlame.scale.setScalar(1 + .08 * Math.sin(flicker * 1.4));
     sillLight.intensity = 7 * (1 + .05 * Math.sin(flicker * 1.4));
+    moth.rotation.y = idle * 2.3;
+    moth.position.y = W.sill + .25 + .3 * height + .06 * Math.sin(idle * 3.1);
 
     // Props: the spinning wheel, a book, the candle, the sparrow.
     const s = spin.update(dt), sK = s < 0 ? 0 : hold(s, [0, 1.9], .45);

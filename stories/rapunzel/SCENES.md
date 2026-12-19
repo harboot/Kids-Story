@@ -79,3 +79,21 @@ Each set lists its taller props in `GARDEN_PROPS`, `TOWER_PROPS` and `WOODS_PROP
 The clearing's props (shared by scenes 2, 4 and 7) stay off the stage in front of
 the tower and off scene 4's stream, and the tall ones sit where no opening flies low
 (the openings dip low to the south of the tower).
+
+## Busier sets for scenes 4-6 (2026-12-19)
+
+- Scene 4 (`climb-scene.js`): dusk life by the stream and forest edge on top of the
+  shared clearing props: lily pads with water lilies and frogs, cattails at the bends,
+  a heron, resting ducks, a fox, hay and a bucket by the horse, a lantern lit on its
+  post, pale night flowers, glowing toadstools, meadow fireflies (they bob together) and
+  bats wheeling in front of the moon. Taller ones are in `CLIMB_PROPS`; `climbGround`
+  adds them to `towerGround`.
+- Scenes 5 and 6 (`room.js`, `addRoomDecor`): Rapunzel's wall paintings (vines, a sun,
+  a moon with stars, a flower frieze), bunting and a hanging lantern (lit at night), a
+  wall shelf of jars, a lute and quilts on the chest, a book and a teacup on the table,
+  candles on the bookshelf (lit at night), her easel (`ROOM.easel`, in `roomGround`)
+  with paint pots, floor cushions, a stack of books and slippers. All against the wall,
+  on furniture or above head height, since the cameras keep to the middle of the room.
+- Scene 5 only: moonlight on the floor, fireflies outside, a moth circling the sill
+  candle. Scene 6 only: a jug of flowers, Dame Gothel's food basket by the window, two
+  butterflies.
