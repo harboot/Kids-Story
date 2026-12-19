@@ -21,3 +21,11 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`TOWER_STEPS`, 11,2 dtk): kamera mendongak dari kaki menara ke Rapunzel yang bernyanyi di jendela sambil memegang gulungan rambut (0–2,6) → wajah Dame Gothel saat memanggil ke atas (2,6–4,4) → kepang emas jatuh dari jendela sampai ke tanah (4,3–7,1) → Dame Gothel berjalan ke kepang (6,9–7,9) → memegang dan mulai memanjat, berhenti pada ketinggian `CLIMBED` (8,1–10,8).
 - Ketuk cerita: Rapunzel bernyanyi lagi, not musik melayang, kepang berayun, dan ia melambai (`SING_REPLAY`).
 - Klik lain: Dame Gothel, sarang (anak burung mencicit), tupai (berdiri dengan biji ek), lingkaran jamur (memantul), menara (bendera berkibar, lonceng).
+
+## Scene 3 — A Song in the Woods (`song`, song-scene.js, woods.js, horse.js)
+- Latar: jalan hutan yang menyeberangi sungai jernih lewat jembatan batu melengkung, siang cerah dengan bercak cahaya di tanah. Pohon ek dan birch (dari garden.js), kerikil dan alang-alang di tepi sungai, semak pakis. Puncak menara terlihat samar jauh di timur laut.
+- `createHorse` (horse.js): kuda putih berbercak cokelat dengan surai gelap dan kain pelana merah; kaki bergerak dari jam fase, `graze` menunduk merumput, ketuk = kepala mendongak dan ekor dikibas. Pangeran duduk di grup `saddle` dengan kanal pose `ride`; `ear` = tangan di dekat telinga.
+- Kamera: satu titik tetap dan berputar di tempat.
+- Opening (`SONG_STEPS`, 11 dtk): pangeran menunggang kuda keluar dari pepohonan dan melewati jembatan (0–4,3) → berhenti, menoleh ke arah menara, tangan di telinga, not lagu melayang dari kejauhan, wajahnya dari dekat (4,9–8,2) → tersenyum (7,4–9,4) → membelokkan kuda ke arah lagu, menara terlihat di belakangnya (8,6–10,6). Setelah itu kuda merumput.
+- Ketuk cerita: pangeran mendengarkan lagi dengan close-up (`LISTEN_REPLAY`).
+- Klik lain: kuda (meringkik), kelinci (melompat), keluarga bebek (berputar), sungai (ikan melompat), bunga liar (kupu-kupu terbang melebar).

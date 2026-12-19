@@ -4,6 +4,7 @@ import story from '../stories/rapunzel/index.js';
 import { SOUNDS } from '../stories/rapunzel/audio.js';
 import { GARDEN_INTRO, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
 import { CLIMBED, SING_REPLAY, TOWER_INTRO, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
+import { LISTEN_REPLAY, SONG_INTRO, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -11,7 +12,7 @@ const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); 
 // Runs a scene's opening on to `time` seconds from its start (`clock` keeps the time so far).
 const runTo = (scene, clock, time) => { run(scene, time - clock.t); clock.t = Math.round(time * 60) / 60; };
 
-checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower)$/ });
+checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|garden-gate|bird-nest|squirrel|mushroom-ring|stone-tower|rabbit|ducks|stream-fish|wild-flowers)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the walls, cottage and hedge at scale ${scale}`, () => {
@@ -85,5 +86,34 @@ test('Dame Gothel calls up, the braid tumbles to the ground, and she starts to c
   scene.reset();
   assert.equal(shown(), 0);
   assert.equal(gothel.position.y, 0);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Song cameras clear the bridge and trees at scale ${scale}`, () => {
+  for (const plan of [SONG_INTRO, LISTEN_REPLAY]) assertCameraClear(plan, songGround, 30, scale, SONG_POSE);
+});
+
+test('The prince rides over the bridge, stops to listen, and turns his horse toward the song', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('song'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('song'), 2);
+  const horse = scene.scene.getObjectByName('Prince’s horse');
+  const prince = scene.scene.getObjectByName('Prince');
+  assert.equal(prince.parent.name, 'Saddle', 'the prince sits in the saddle');
+  assert.ok(scene.scene.getObjectByName('Stone bridge'));
+  const clock = { t: 0 };
+  runTo(scene, clock, SONG_STEPS.ride[1] * .5);
+  assert.ok(horse.position.y > .3, 'the horse is up on the humped bridge');
+  runTo(scene, clock, (SONG_STEPS.listen[0] + SONG_STEPS.listen[1]) / 2);
+  assert.ok(Math.abs(horse.position.z - SONG_LAYOUT.stop[1]) < 1e-6, 'he has stopped on the near bank');
+  assert.ok(scene.scene.getObjectsByProperty('name', 'Song note').some(note => note.visible), 'song notes drift in');
+  assert.ok(cues.includes(SOUNDS.hooves) && cues.includes(SOUNDS.sing));
+  runTo(scene, clock, SONG_STEPS.settle + 2);
+  assert.ok(Math.abs(horse.rotation.y - SONG_LAYOUT.turnedYaw) < 1e-6, 'he turns toward the song');
+  const target = scene.tapTargets.find(entry => entry.id === 'prince');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.equal(horse.position.z, SONG_LAYOUT.start[1]);
   loader.unload();
 });

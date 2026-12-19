@@ -1,0 +1,72 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+
+// The prince's horse (scenes 3, 4, 7 and 8): white with brown patches, a dark mane,
+// a red saddle cloth. Faces +z. `saddle` is where a rider sits (put the rider's root
+// in it). `pose(dt, { walk, graze })` moves the legs from a phase clock, lowers the
+// head to graze, and blends the tap reaction (a head toss and a tail swish) on top.
+export const SADDLE_HEIGHT = 1.42;
+
+export function createHorse(THREE, scene, kit, x, z, yaw, sound, { name = 'Prince’s horse' } = {}) {
+  const { mesh, matte, round, box, facet } = kit;
+  const coat = matte(0xf1ece2), patch = matte(0x8a5a3a), dark = matte(0x3a2a24), hoof = matte(0x4a3a30);
+  const object = addGroup(THREE, scene, name, x, 0, z, yaw);
+  const body = addGroup(THREE, object, 'Horse body', 0, 1.15, 0);
+  mesh(round, coat, 0, 0, 0, .36, .38, .78, body);
+  mesh(round, patch, .2, .08, -.25, .2, .22, .3, body);
+  mesh(round, patch, -.22, -.05, .2, .17, .18, .22, body);
+  // Saddle cloth and saddle.
+  mesh(box, matte(0xa8423a), 0, .3, -.02, .72, .05, .6, body);
+  mesh(box, matte(0xd6aa55), 0, .32, -.02, .74, .03, .64, body);
+  mesh(round, matte(0x6a4430), 0, .38, -.02, .24, .08, .3, body);
+  const saddle = addGroup(THREE, body, 'Saddle', 0, SADDLE_HEIGHT - 1.15, -.02);
+  const neck = addGroup(THREE, body, 'Horse neck', 0, .12, .6);
+  mesh(round, coat, 0, .25, .08, .17, .38, .2, neck);
+  neck.rotation.x = .5;
+  for (let i = 0; i < 5; i++) mesh(facet, dark, 0, .1 + i * .11, -.08, .05, .09, .08, neck);
+  const head = addGroup(THREE, neck, 'Horse head', 0, .58, .1);
+  mesh(round, coat, 0, 0, .1, .14, .16, .28, head);
+  mesh(round, patch, 0, -.04, .32, .11, .1, .1, head);
+  for (const side of [-1, 1]) {
+    mesh(round, dark, side * .12, .05, .14, .03, .035, .03, head);
+    mesh(new THREE.ConeGeometry(.04, .13, 4), coat, side * .07, .18, -.02, 1, 1, 1, head);
+  }
+  head.rotation.x = .05;
+  const tail = addGroup(THREE, body, 'Horse tail', 0, .15, -.74);
+  mesh(round, dark, 0, -.32, -.06, .07, .36, .08, tail);
+  tail.rotation.x = .35;
+  const legs = [[-.2, .48], [.2, .48], [-.2, -.5], [.2, -.5]].map(([lx, lz]) => {
+    const leg = addGroup(THREE, object, 'Horse leg', lx, .98, lz);
+    mesh(box, coat, 0, -.25, 0, .13, .5, .15, leg);
+    const shin = addGroup(THREE, leg, 'Horse shin', 0, -.5, 0);
+    mesh(box, coat, 0, -.2, 0, .1, .4, .11, shin);
+    mesh(box, hoof, 0, -.44, .01, .13, .09, .15, shin);
+    return { leg, shin };
+  });
+  let phase = 0, swish = 0, toss = 0;
+  const tap = createTapReaction({ duration: 2.3, apply(t) { toss = pulse(t) ** 2; }, rest() { toss = 0; } });
+  return {
+    id: 'horse', object, saddle, body,
+    hit: createHitBox(THREE, object, { y: 1.1, radius: .9 }),
+    get busy() { return tap.active; },
+    onTap() { tap.trigger(); sound('neigh'); },
+    reset() { phase = 0; swish = 0; tap.reset(); },
+    pose(dt, { walk = 0, graze = 0 } = {}) {
+      phase += dt * 6.2 * (walk > .01 ? 1 : 0);
+      swish += dt * 1.6;
+      tap.update(dt);
+      legs.forEach(({ leg, shin }, i) => {
+        const s = Math.sin(phase + (i === 0 || i === 3 ? 0 : Math.PI));
+        leg.rotation.x = .38 * walk * s;
+        shin.rotation.x = .45 * walk * Math.max(0, -s) + .5 * toss * (i < 2 ? Math.max(0, Math.sin(swish * 4)) : 0);
+      });
+      body.position.y = 1.15 + .03 * walk * Math.abs(Math.sin(phase));
+      neck.rotation.x = .5 + .7 * graze - .4 * toss;
+      head.rotation.x = .05 - .2 * toss + .3 * graze;
+      head.rotation.y = .25 * toss * Math.sin(swish * 3);
+      tail.rotation.x = .35 + .25 * toss;
+      tail.rotation.y = .25 * Math.sin(swish) + .5 * toss * Math.sin(swish * 4);
+    },
+  };
+}

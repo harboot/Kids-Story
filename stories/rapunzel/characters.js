@@ -25,7 +25,8 @@ const PEOPLE = {
  *   walk, bow, point (right arm straight out), cross (arms folded, stern), wag (a finger
  *   raised and shaking), crouch, reach (a hand down to the ground), climb (hands up a
  *   wall or a braid), cheek, think, open (arms wide), look (head turn), lookUp,
- *   wave (left hand), hold (the right hand up in front, holding something),
+ *   wave (left hand), hold (the right hand up in front, holding something), ride (seated
+ *   astride a horse, the reins in both hands), ear (the left hand cupped by the ear),
  *   expression ('smile' | 'sad' | 'surprised' | 'angry'), talking, closed.
  * The tap reaction (a nod and a small wave) blends on top of any pose.
  */
@@ -98,7 +99,7 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     onTap() { tap.trigger(); sound(tapSound); },
     reset() { time = 0; waving = 0; gait.reset(); tap.reset(); face.reset(); },
     pose(dt, { walk = 0, bow = 0, point = 0, cross = 0, wag = 0, crouch = 0, reach = 0, climb = 0, cheek = 0,
-      think = 0, open = 0, look = 0, lookUp = 0, wave = 0, hold = 0, expression, talking = false, closed = false } = {}) {
+      think = 0, open = 0, look = 0, lookUp = 0, wave = 0, hold = 0, ride = 0, ear = 0, expression, talking = false, closed = false } = {}) {
       time += dt;
       waving += dt * 6;
       tap.update(dt);
@@ -127,6 +128,15 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       turn('rightElbow', -1.75 * sternRight - .1 * point - 1.6 * wag - .2 * reach - .5 * climb - .25 * open
         - 1.95 * think - 1.2 * hold - .6 * nod);
       turn('rightWrist', .35 * wag * Math.sin(waving * 1.3) + .3 * nod * Math.sin(waving));
+      // Astride a horse: thighs forward and apart, knees bent, hands low on the reins.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Hip`, -1.35 * ride, 0, sign * .38 * ride);
+        turn(`${side}Knee`, 1.25 * ride);
+        turn(`${side}Shoulder`, -.55 * ride * (1 - (side === 'left' ? ear : 0)), 0, -sign * .12 * ride);
+        turn(`${side}Elbow`, -1 * ride * (1 - (side === 'left' ? ear : 0)));
+      }
+      turn('leftShoulder', -1.3 * ear, 0, .55 * ear);
+      turn('leftElbow', -2.1 * ear);
       wavePose(turn, wave, waving, { side: 'left' });
       face.update(dt, { expression, talking, closed });
     },
