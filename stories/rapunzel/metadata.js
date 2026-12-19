@@ -21,6 +21,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'friend',
   title: 'A Friend in the Tower',
   text: 'Rapunzel was surprised, but the prince was kind. Each evening he brought silk thread, and she wove a ladder to climb down.',
+}), Object.freeze({
+  id: 'snip',
+  title: 'The Witch Finds Out',
+  text: '“The prince climbs faster than you,” Rapunzel said by mistake. The witch frowned and cut off her long hair. Then she sent Rapunzel far away.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

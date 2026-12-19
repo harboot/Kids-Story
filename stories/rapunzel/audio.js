@@ -30,6 +30,7 @@ export const SOUNDS = Object.freeze({
   weave: bell([76, 79, 83, 79, 76], .022, { step: .16, duration: .22 }),
   spin: [noise(66, 70, 1.2, .022, 0, .9, .2), tone(60, 62, .9, .016, .1)],
   page: [noise(86, 74, .25, .028, 0, 1.4), noise(84, 72, .2, .024, .3, 1.4)],
+  snip: [noise(90, 80, .08, .04, 0, 4), noise(90, 78, .1, .04, .22, 4)],
   gate: [tone(58, 66, .5, .022), tone(66, 57, .4, .02, .9)],
 });
 

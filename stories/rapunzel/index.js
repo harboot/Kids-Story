@@ -6,6 +6,7 @@ import { createTowerScene } from './tower-scene.js';
 import { createSongScene } from './song-scene.js';
 import { createClimbScene } from './climb-scene.js';
 import { createFriendScene } from './friend-scene.js';
+import { createSnipScene } from './snip-scene.js';
 
 export default {
   ...metadata,
@@ -16,6 +17,7 @@ export default {
       { id: 'song', build: createSongScene },
       { id: 'climb', build: createClimbScene },
       { id: 'friend', build: createFriendScene },
+      { id: 'snip', build: createSnipScene },
       createReadingScene(reading),
     ] };
   },
