@@ -4,9 +4,9 @@
 // the right: x = d·sin θ, z = -d·cos θ.
 export const EYE = 1.6;
 // How far the in-place camera may look up, in degrees above the horizon (view centre).
-// Kept low for small children: with the 60° view the top of the screen stops near 65°,
+// Kept low for small children: with the 60° view the top of the screen stops near 75°,
 // so the sky never swings overhead. The highest letter, C on scene 1, sits at about 31°.
-export const LOOK_UP_LIMIT = 35;
+export const LOOK_UP_LIMIT = 45;
 
 /** A spot `distance` away at `angle` degrees, turned so its front (+z) faces the camera. */
 export function around(angle, distance, y = 0) {

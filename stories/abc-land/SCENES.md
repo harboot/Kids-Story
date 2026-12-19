@@ -2,7 +2,7 @@
 
 Permainan mencari huruf kapital. Kamera diam di satu titik setinggi mata anak dan
 berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (sampai
-35°, `LOOK_UP_LIMIT` di layout.js, supaya langit tidak berputar ke atas kepala) atau menunduk (sampai 25°, `lookDownLimit`). Bukan game serius: setiap benda
+45°, `LOOK_UP_LIMIT` di layout.js, supaya langit tidak berputar ke atas kepala) atau menunduk (sampai 25°, `lookDownLimit`). Bukan game serius: setiap benda
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
