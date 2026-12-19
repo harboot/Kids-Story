@@ -4,6 +4,7 @@ import { metadata } from './metadata.js';
 import { createGardenScene } from './garden-scene.js';
 import { createTowerScene } from './tower-scene.js';
 import { createSongScene } from './song-scene.js';
+import { createClimbScene } from './climb-scene.js';
 
 export default {
   ...metadata,
@@ -12,6 +13,7 @@ export default {
       { id: 'garden', build: createGardenScene },
       { id: 'tower', build: createTowerScene },
       { id: 'song', build: createSongScene },
+      { id: 'climb', build: createClimbScene },
       createReadingScene(reading),
     ] };
   },
