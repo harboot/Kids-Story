@@ -11,7 +11,7 @@ export const GARDEN = Object.freeze({
   cottage: { x: -4.6, z: -2.6, yaw: .35 },
   bed: { x: 2.2, z: -3.1 },
   hedge: { x: 4.3, z: -4.95, width: 2.4, depth: .9, height: 2.2 },
-  scarecrow: { x: 6.5, z: -3.3 },
+  scarecrow: { x: 7, z: -4.4 },
   well: { x: -1.9, z: 2.6 },
   cat: { x: 6.6, z: -1.7 },
   witchHouse: { x: 4.2, z: -11.6 },
@@ -108,7 +108,8 @@ export function createCottageGarden(THREE, scene, kit) {
   mesh(box, thatch, 0, 3.67, 0, 3.95, .22, .34, cottage);
   mesh(box, matte(0x8a7a6c), 1.1, 3.6, -.5, .42, 1.1, .42, cottage);
   mesh(box, matte(0x6b4a34), -.6, .78, 1.42, .78, 1.56, .06, cottage);
-  mesh(box, matte(0xffd68a), .95, 1.35, 1.42, .66, .6, .05, cottage);
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+  mesh(box, glow, .95, 1.35, 1.42, .66, .6, .05, cottage);
   mesh(box, timber, .95, 1.35, 1.45, .06, .64, .04, cottage);
   mesh(box, matte(0xc06a5a), .95, .98, 1.55, .78, .14, .2, cottage);
   for (let i = 0; i < 4; i++) mesh(round, matte([0xe56b6b, 0xf0d070, 0xe58fb0, 0xf2f2f2][i]), .7 + i * .17, 1.1, 1.58, .07, .07, .07, cottage);
@@ -147,7 +148,7 @@ export function createCottageGarden(THREE, scene, kit) {
   for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) {
     const rosette = addGroup(THREE, rapunzel, 'Rapunzel rosette', -1 + k * .5, 0, -.45 + r * .45);
     for (let l = 0; l < 5; l++) {
-      const leaf = mesh(facet, l % 2 ? leafBright : leafDeep, Math.cos(l * 1.26) * .07, .07, Math.sin(l * 1.26) * .07, .055, .13, .035, rosette);
+      const leaf = mesh(facet, l % 2 ? leafBright : leafDeep, Math.cos(l * 1.26) * .09, .1, Math.sin(l * 1.26) * .09, .08, .2, .045, rosette);
       leaf.rotation.set(Math.sin(l * 1.26) * .7, 0, -Math.cos(l * 1.26) * .7);
     }
     rosettes.push(rosette);
@@ -155,15 +156,53 @@ export function createCottageGarden(THREE, scene, kit) {
 
   // The tall clipped hedge the witch steps out from behind, and a rose arch.
   const hedge = addGroup(THREE, scene, 'Tall hedge', G.hedge.x, 0, G.hedge.z);
-  mesh(box, matte(0x3f6a3c), 0, G.hedge.height / 2, 0, G.hedge.width, G.hedge.height, G.hedge.depth, hedge);
-  for (let i = 0; i < 5; i++) mesh(round, matte(0x4a7a44), -1 + i * .5, G.hedge.height, 0, .32, .22, .5, hedge);
-  for (const side of [-1, 1]) mesh(box, matte(0x6b4f3a), G.gate.x + side * .55, 1.1, -2.6, .08, 2.2, .08, walls);
+  mesh(box, matte(0x3f6a3c), 0, G.hedge.height / 2, 0, G.hedge.width - .2, G.hedge.height - .15, G.hedge.depth - .2, hedge);
+  // Leafy clumps all over its sides and top, dotted with little white flowers.
+  const hedgeGreens = [matte(0x4a7a44), matte(0x3f6f3c), matte(0x568a4c)], bloom = matte(0xf4f1e4);
+  for (let row = 0; row < 4; row++) for (let k = 0; k < 6; k++) {
+    const x = -1.05 + k * .42 + (row % 2) * .2, y = .35 + row * .55;
+    for (const side of [-1, 1]) {
+      mesh(facet, hedgeGreens[(row + k + (side > 0 ? 1 : 0)) % 3], x, y, side * (G.hedge.depth / 2 - .04), .27, .26, .12, hedge);
+      if ((row + k) % 2) mesh(round, bloom, x + .08, y + .1, side * (G.hedge.depth / 2 + .06), .04, .04, .03, hedge);
+    }
+  }
+  for (const side of [-1, 1]) for (let row = 0; row < 4; row++) mesh(facet, hedgeGreens[row % 3], side * (G.hedge.width / 2 - .04), .35 + row * .55, 0, .13, .3, .5, hedge);
+  for (let i = 0; i < 6; i++) mesh(facet, hedgeGreens[i % 3], -1 + i * .4, G.hedge.height - .06, 0, .3, .2, .5, hedge);
+  const archZ = -7.3;
+  for (const side of [-1, 1]) mesh(box, matte(0x6b4f3a), G.gate.x + side * .55, 1.1, archZ, .08, 2.2, .08, walls);
   const arch = new THREE.TorusGeometry(.55, .05, 4, 12, Math.PI);
-  mesh(arch, matte(0x6b4f3a), G.gate.x, 2.2, -2.6, 1, 1, 1, walls);
+  mesh(arch, matte(0x6b4f3a), G.gate.x, 2.2, archZ, 1, 1, 1, walls);
   for (let i = 0; i < 7; i++) {
     const a = i / 6 * Math.PI;
-    mesh(round, matte(i % 2 ? 0xd2546a : 0x4d7a3e), G.gate.x + Math.cos(a) * .55, 2.2 + Math.sin(a) * .55, -2.6, .12, .12, .12, walls);
+    mesh(round, matte(i % 2 ? 0xd2546a : 0x4d7a3e), G.gate.x + Math.cos(a) * .55, 2.2 + Math.sin(a) * .55, archZ, .12, .12, .12, walls);
   }
+
+  // Garden life along the walls: foxgloves, lavender, daisies; stepping stones, a
+  // watering can, a basket and a hoe leaning on the wall.
+  const border = addGroup(THREE, scene, 'Garden borders');
+  const spireColors = [matte(0xc77ac9), matte(0xe7a0c0), matte(0xf2f0e6)], stem = matte(0x4f7d48);
+  for (let i = 0; i < 16; i++) {
+    const x = W.left + .5 + i * .48;
+    if (Math.abs(x - G.gate.x) < 1) continue;
+    const z = W.front - .45 - (i % 2) * .12;
+    mesh(facet, stem, x, .16, z, .07, .28, .07, border);
+    if (i % 3 === 0) for (let k = 0; k < 4; k++) mesh(round, spireColors[i % 3], x, .28 + k * .08, z, .05 - k * .007, .04, .05 - k * .007, border);
+    else mesh(round, spireColors[(i + 1) % 3], x, .32, z, .07, .05, .07, border);
+  }
+  for (let i = 0; i < 14; i++) {
+    const z = W.front - .7 - i * .5;
+    mesh(facet, stem, W.left + .45, .16, z, .08, .28, .08, border);
+    mesh(round, i % 2 ? matte(0x9a7ad8) : matte(0xf2d060), W.left + .45, .33, z, .07, .06, .07, border);
+  }
+  const flagstone = matte(0xa49b88);
+  for (const [x, z] of [[3.3, -3.4], [3.75, -3.95], [3.45, -4.55], [3.9, -5.6], [3.5, -6.1]]) mesh(facet, flagstone, x, .03, z, .42, .05, .36, border);
+  const tin = matte(0x7f95a0);
+  mesh(new THREE.CylinderGeometry(.14, .16, .28, 10), tin, .7, .14, -4.3, 1, 1, 1, border);
+  mesh(box, tin, .9, .2, -4.3, .3, .04, .04, border).rotation.z = .5;
+  mesh(new THREE.CylinderGeometry(.24, .18, .22, 10, 1, true), matte(0xb08850), 1.2, .11, -4.9, 1, 1, 1, border);
+  for (let i = 0; i < 4; i++) mesh(facet, i % 2 ? leafBright : leafDeep, 1.12 + i * .05, .25, -4.9, .06, .14, .04, border);
+  mesh(box, plank, 7.6, .75, -2.05, .05, 1.5, .05, border).rotation.x = -.25;
+  mesh(box, matte(0x6e6a64), 7.6, .06, -2.3, .26, .1, .05, border);
 
   // The witch's tall stone house beyond the back wall: a steep slate roof, a crooked
   // chimney, ivy and a round window.
@@ -172,7 +211,9 @@ export function createCottageGarden(THREE, scene, kit) {
   mesh(box, stone, 0, 2.2, 0, 3.6, 4.4, 3.2, house);
   mesh(new THREE.ConeGeometry(2.9, 3.2, 4), slate, 0, 6, 0, 1, 1, .9, house).rotation.y = Math.PI / 4;
   mesh(box, matte(0x6e6779), 1.1, 6.4, .4, .45, 1.8, .45, house).rotation.z = -.12;
-  mesh(new THREE.CylinderGeometry(.42, .42, .06, 12), matte(0xf2c96a), 0, 3.3, 1.62, 1, 1, 1, house).rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.42, .42, .06, 12), new THREE.MeshBasicMaterial({ color: 0xffcf6a }), 0, 3.3, 1.62, 1, 1, 1, house).rotation.x = Math.PI / 2;
+  for (const x of [-1, 1]) mesh(box, new THREE.MeshBasicMaterial({ color: 0xffc35a }), x, 1.6, 1.61, .5, .6, .05, house);
+  for (let i = 0; i < 5; i++) mesh(round, matte(i % 2 ? 0x6f9a58 : 0x8aa86a), -1.2 + i * .6, .18, 1.9, .26, .22, .22, house);
   mesh(box, matte(0x4f3a33), 0, .9, 1.61, .9, 1.8, .06, house);
   for (let i = 0; i < 9; i++) mesh(round, matte(i % 2 ? 0x4f7a42 : 0x3d6436), -1.5 + (i % 3) * .3, .6 + i * .38, 1.62, .25, .3, .1, house);
 
@@ -247,5 +288,34 @@ export function createCottageGarden(THREE, scene, kit) {
     mesh(box, plaster, 0, 1 * s, 0, 2.6 * s, 2 * s, 2 * s, roof);
     mesh(new THREE.ConeGeometry(2.1 * s, 1.6 * s, 4), thatch, 0, 2.8 * s, 0, 1, 1, .8, roof).rotation.y = Math.PI / 4;
   }
-  return { rapunzel, rosettes, scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
+  // Smoke from both chimneys, birds flying home, and fireflies by the hedge (the scene animates them).
+  const smokeMat = new THREE.MeshLambertMaterial({ color: 0xe8ddd4, transparent: true, opacity: .55, flatShading: true });
+  const puffs = [];
+  const cottageChimney = new THREE.Vector3(1.1, 4.2, -.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.yaw).add(new THREE.Vector3(c.x, 0, c.z));
+  for (const [origin, count] of [[cottageChimney, 4], [new THREE.Vector3(G.witchHouse.x + 1.15, 7.4, G.witchHouse.z + .4), 4]]) {
+    for (let i = 0; i < count; i++) {
+      const puff = new THREE.Mesh(round, smokeMat);
+      puff.name = 'Chimney smoke';
+      scene.add(puff);
+      puffs.push({ puff, origin, phase: i / count });
+    }
+  }
+  const birds = [0, 1, 2].map(i => {
+    const bird = addGroup(THREE, scene, 'Evening bird');
+    const wings = [-1, 1].map(side => {
+      const wing = addGroup(THREE, bird, 'Bird wing');
+      mesh(box, matte(0x3a3442), side * .22, 0, 0, .44, .03, .12, wing);
+      return wing;
+    });
+    return { bird, wings, phase: i * .9 };
+  });
+  const fireflyMat = new THREE.MeshBasicMaterial({ color: 0xffe45a });
+  const fireflies = Array.from({ length: 10 }, (_, i) => {
+    const fly = new THREE.Mesh(round, fireflyMat);
+    fly.name = 'Firefly';
+    fly.scale.setScalar(.022);
+    scene.add(fly);
+    return { fly, phase: i * 1.7, x: G.hedge.x - 1.6 + (i % 5) * .8, z: G.hedge.z + 1 - Math.floor(i / 5) * .4 };
+  });
+  return { puffs, birds, fireflies, rapunzel, rosettes, scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
 }

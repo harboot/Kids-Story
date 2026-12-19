@@ -34,6 +34,7 @@ export const SOUNDS = Object.freeze({
   gate: [tone(58, 66, .5, .022), tone(66, 57, .4, .02, .9)],
   baa: [tone(67, 64, .5, .034), tone(69, 65, .6, .03, .6)],
   tears: bell([84, 88, 91, 96], .022, { step: .22, duration: .7 }),
+  cradle: bell([79, 76, 72, 76, 79], .02, { step: .3, duration: .6 }),
   joy: bell([67, 71, 74, 79, 83], .026, { step: .18, duration: .5 }),
 });
 

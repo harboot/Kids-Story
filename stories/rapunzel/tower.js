@@ -15,10 +15,20 @@ export const PINES = Object.freeze(Array.from({ length: 30 }, (_, i) => {
   return [Math.sin(a) * r, Math.cos(a) * r - 1, 6.5 + (i % 4) * 1.4];
 }));
 
+// Young pines in a closer ring (still outside every camera's path), so the forest
+// feels near rather than a far fence of trees.
+export const YOUNG_PINES = Object.freeze(Array.from({ length: 12 }, (_, i) => {
+  const a = i * 2.39996 + 1.1, r = 17.2 + (i % 3) * 1.3;
+  return [Math.sin(a) * r, Math.cos(a) * r - 1, 3.4 + (i % 3) * .8];
+}));
+export const LOG = Object.freeze({ x: 6.6, z: -4.6, yaw: .7 });
+
 /** The height the camera must clear at (x, z). */
 export function towerGround(x, z) {
   if (Math.hypot(x - T.x, z - T.z) < T.roomRadius + .6) return T.top + 3.2;
   for (const [px, pz, h] of PINES) if (Math.hypot(x - px, z - pz) < 2.2) return h + 1;
+  for (const [px, pz, h] of YOUNG_PINES) if (Math.hypot(x - px, z - pz) < 1.6) return h + 1;
+  if (Math.hypot(x - LOG.x, z - LOG.z) < 1.4) return .8;
   if (Math.hypot(x - T.nest.x, z - T.nest.z) < 1.2) return 4.6;
   if (Math.hypot(x - T.stump.x, z - T.stump.z) < .9) return 1.2;
   return .2;
@@ -106,15 +116,56 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
   mesh(box, matte(0x3a3530), 0, T.top + 3.6, 0, .05, .8, .05, tower);
   const flag = addGroup(THREE, tower, 'Tower flag', 0, T.top + 3.85, 0);
   mesh(box, matte(0xc8524a), .2, 0, 0, .4, .22, .02, flag);
-  // Ivy climbs one side (never near the window).
-  for (let i = 0; i < 14; i++) {
-    const a = 2.3 + Math.sin(i * 1.3) * .25;
-    mesh(round, matte(i % 2 ? 0x4b7a40 : 0x3e6a37), Math.sin(a) * (T.radius + .02), .4 + i * .42, Math.cos(a) * (T.radius + .02), .32, .3, .14, tower);
+  // Ivy climbs two sides (never near the window), and moss and stones ring the foot.
+  for (const [base, count] of [[2.3, 14], [-2.1, 10]]) for (let i = 0; i < count; i++) {
+    const a = base + Math.sin(i * 1.3) * .25;
+    const leaf = mesh(round, matte(i % 2 ? 0x4b7a40 : 0x3e6a37), Math.sin(a) * (T.radius + .02), .4 + i * .42, Math.cos(a) * (T.radius + .02), .32, .3, .14, tower);
+    leaf.rotation.y = a;
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2 + .2;
+    mesh(round, matte(i % 3 ? 0x6d8d58 : 0x5d7d4a), Math.sin(a) * (T.radius + .12), .08, Math.cos(a) * (T.radius + .12), .42, .2, .3, tower).rotation.y = a;
+    if (i % 4 === 1) mesh(facet, matte(0x8f897f), Math.sin(a) * (T.radius + .35), .12, Math.cos(a) * (T.radius + .35), .3, .22, .26, tower);
+  }
+  // Extra stone blocks so the shaft reads as built of stones, not a smooth pipe.
+  for (let i = 0; i < 40; i++) {
+    const a = i * 1.37 + .3, y = .3 + (i * .19) % (T.height - .5);
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .35 && y > T.height - 1) continue;
+    mesh(box, i % 2 ? stoneB : trim, Math.sin(a) * (T.radius - .01), y, Math.cos(a) * (T.radius - .01), .36, .2, .08, tower).rotation.y = a;
+  }
+  // The warm room seen through the window: a lit inner wall, a curtain and a shelf.
+  const inner = mesh(new THREE.CylinderGeometry(T.roomRadius - .3, T.roomRadius - .3, T.top - T.height - .4, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xc89a68, side: THREE.BackSide }), 0, (T.height + .4 + T.top) / 2, 0, 1, 1, 1, tower);
+  inner.name = 'Tower room glow';
+  for (const side of [-1, 1]) mesh(box, matte(0xb8545a), side * .5, T.sill + .85, T.roomRadius - .42, .14, 1.4, .05, tower);
+  mesh(box, matte(0x7a5a3e), -.7, T.sill + .7, -T.roomRadius + .62, .7, .06, .2, tower);
+  for (let i = 0; i < 3; i++) mesh(box, matte([0x4f6aa0, 0xc8524a, 0x6f9a58][i]), -.92 + i * .14, T.sill + .83, -T.roomRadius + .62, .1, .2, .14, tower);
+  // Birds perched on the roof's eave.
+  for (const a of [.9, 2.4]) {
+    const r = T.roomRadius + .3;
+    mesh(round, matte(0x9a6a44), Math.sin(a) * r, T.top + .26, Math.cos(a) * r, .1, .09, .14, tower).rotation.y = a;
+    mesh(round, matte(0x9a6a44), Math.sin(a) * r, T.top + .38, Math.cos(a) * r + .05, .07, .07, .07, tower);
   }
 
-  // Pines all round.
+  // Pines all round, young pines closer in, a fallen log, berry bushes and wild flowers.
   const forest = addGroup(THREE, scene, 'Pine forest');
   PINES.forEach(([x, z, h], i) => addPine(kit, shapes, forest, x, z, h, i));
+  YOUNG_PINES.forEach(([x, z, h], i) => addPine(kit, shapes, forest, x, z, h, i + 1));
+  const log = addGroup(THREE, scene, 'Fallen log', LOG.x, 0, LOG.z, LOG.yaw);
+  mesh(shapes.cylinder(.3, .34), matte(0x6a5444), 0, .3, 0, 1, 2.6, 1, log).rotation.z = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.28, .28, .02, 9), matte(0xc9a36e), 1.31, .3, 0, 1, 1, 1, log).rotation.z = Math.PI / 2;
+  for (let i = 0; i < 4; i++) mesh(round, matte(moss), -.9 + i * .55, .58, .05, .3, .1, .22, log);
+  for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(.12, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(0xe0b85a), -.6 + i * .4, .62, .18, 1, .7, 1, log);
+  const berries = matte(0x3a5f9a), bush = matte(0x4a7a44), redBerry = matte(0xd24a4a);
+  for (const [x, z, k] of [[-6.8, -2.4, 0], [4.2, 6.4, 1], [-3.2, 6.8, 2], [7.4, 1.8, 3], [-7.6, -6.6, 4]]) {
+    for (let i = 0; i < 3; i++) mesh(facet, bush, x + Math.cos(i * 2.1) * .35, .32, z + Math.sin(i * 2.1) * .35, .5, .45, .5, forest);
+    for (let i = 0; i < 6; i++) mesh(round, k % 2 ? redBerry : berries, x + Math.cos(i * 1.1) * .45, .45 + (i % 2) * .15, z + Math.sin(i * 1.1) * .45, .06, .06, .06, forest);
+  }
+  const petals = [matte(0xf2e6a8), matte(0xd9a0d6), matte(0xffffff), matte(0xf2a0a0)];
+  for (let g = 0; g < 10; g++) {
+    const a = g * 2.2 + .5, r = 4.2 + (g % 4) * 1.4, cx = Math.sin(a) * r, cz = Math.cos(a) * r - 1;
+    for (let i = 0; i < 7; i++) mesh(round, petals[(g + i) % 4], cx + Math.cos(i * 2.4) * .35 * (i % 3 + 1) / 2, .1, cz + Math.sin(i * 2.4) * .35 * (i % 3 + 1) / 2, .08, .06, .08, forest);
+  }
 
   // A dead tree with a nest of chicks.
   const nestTree = addGroup(THREE, scene, 'Nest tree', T.nest.x, 0, T.nest.z);
@@ -158,37 +209,55 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
 }
 
 /**
- * Rapunzel's braid: a chain of golden plaits that hangs from her head over the window
- * sill and down the tower. `setLength(metres)` lets it down (0 is coiled up), and
- * `sway(angle)` swings the hanging part. Parent it to Rapunzel's root at the window.
+ * Rapunzel's braid: a chain of golden three-strand plaits that hangs from her head over
+ * the window sill and down the tower. `setLength(metres)` lets it down (0 is coiled
+ * up): the ribboned tip leads the way down and the hanging part swings a little
+ * as it falls; `sway(angle)` swings the hanging part. Parent it to Rapunzel's root at
+ * the window.
  */
 export function createBraid(THREE, kit, parent, { from, sill, ground, links = 30 }) {
-  const { mesh, matte, round } = kit;
-  const gold = matte(0xe8b84f), light = matte(0xf3cf6e), ribbon = matte(0x6f9a58);
+  const { mesh, round } = kit;
+  const lambert = (color, emissive) => new THREE.MeshLambertMaterial({ color, emissive, flatShading: true });
+  const gold = lambert(0xf0c050, 0x4a3000), light = lambert(0xffdc78, 0x5a3c08), deep = lambert(0xd8a03c, 0x3a2400);
+  const ribbon = lambert(0x6f9a58, 0x102008);
   const braid = addGroup(THREE, parent, 'Golden braid');
   // The short piece from her head to the sill never moves.
   const top = Math.hypot(sill[1] - from[1], sill[2] - from[2]);
   const neck = addGroup(THREE, braid, 'Braid over the sill', ...from);
   neck.rotation.x = Math.atan2(-(sill[2] - from[2]), -(sill[1] - from[1]));
-  for (let i = 0; i < 4; i++) mesh(round, i % 2 ? light : gold, 0, -(i + .5) * top / 4, 0, .07, top / 7, .07, neck);
+  for (let i = 0; i < 4; i++) mesh(round, i % 2 ? light : gold, 0, -(i + .5) * top / 4, 0, .1, top / 6, .1, neck);
   const hang = addGroup(THREE, braid, 'Hanging braid', ...sill);
   const drop = sill[1] - ground, step = drop / links;
   const plaits = [];
   for (let i = 0; i < links; i++) {
     const plait = addGroup(THREE, hang, 'Braid link', 0, -(i + .5) * step, 0);
-    mesh(round, i % 2 ? light : gold, i % 2 ? .025 : -.025, 0, 0, .1, step * .64, .095, plait);
-    if (i === links - 1) mesh(round, ribbon, 0, -step * .45, 0, .08, .05, .08, plait);
+    // Two crossing strands and a centre one: a plait that reads from any side.
+    const side = i % 2 ? 1 : -1;
+    mesh(round, i % 2 ? light : gold, side * .045, .02, 0, .1, step * .58, .11, plait).rotation.z = side * .45;
+    mesh(round, deep, -side * .03, -.04, .02, .08, step * .42, .09, plait).rotation.z = -side * .35;
     plaits.push(plait);
   }
-  let shown = links;
+  const tip = addGroup(THREE, hang, 'Braid tip', 0, -drop, 0);
+  mesh(round, ribbon, 0, .04, 0, .12, .06, .12, tip);
+  mesh(round, light, 0, -.1, 0, .09, .14, .09, tip);
+  let shown = links, fallen = drop, wobble = 0;
   return {
-    braid, hang, plaits, length: drop,
+    braid, hang, plaits, tip, length: drop,
     setLength(metres) {
-      const count = Math.max(0, Math.min(links, Math.round(metres / step)));
+      const length = Math.max(0, Math.min(drop, metres));
+      // The tip swings out a little while it is still falling, then hangs straight.
+      wobble = length > .05 && length < drop - .05 ? Math.min(1, (drop - length) / drop * 3) : 0;
+      fallen = length;
+      tip.visible = length > .05;
+      tip.position.y = -Math.max(step * .6, length);
+      const count = Math.max(0, Math.min(links, Math.round(length / step)));
       if (count === shown) return;
       shown = count;
       plaits.forEach((plait, i) => { plait.visible = i < count; });
     },
-    sway(angleX, angleZ = 0) { hang.rotation.set(angleX, 0, angleZ); },
+    sway(angleX, angleZ = 0) {
+      const swing = .05 * wobble * Math.sin(fallen * 2.4);
+      hang.rotation.set(angleX + swing, 0, angleZ + swing * .6);
+    },
   };
 }
