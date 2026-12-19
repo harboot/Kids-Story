@@ -3,6 +3,7 @@ import { reading } from './reading.js';
 import { metadata } from './metadata.js';
 import { createGardenScene } from './garden-scene.js';
 import { createTowerScene } from './tower-scene.js';
+import { createSongScene } from './song-scene.js';
 
 export default {
   ...metadata,
@@ -10,6 +11,7 @@ export default {
     return { sceneFactories: [
       { id: 'garden', build: createGardenScene },
       { id: 'tower', build: createTowerScene },
+      { id: 'song', build: createSongScene },
       createReadingScene(reading),
     ] };
   },

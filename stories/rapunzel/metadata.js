@@ -9,6 +9,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'tower',
   title: 'The Tall Tower',
   text: 'Rapunzel grew up with long golden hair. The witch kept her in a tall tower with no door and no stairs. “Rapunzel, Rapunzel, let down your hair!”',
+}), Object.freeze({
+  id: 'song',
+  title: 'A Song in the Woods',
+  text: 'One day a prince rode through the forest. He heard a beautiful song and followed it.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

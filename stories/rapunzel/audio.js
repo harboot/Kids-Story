@@ -21,6 +21,10 @@ export const SOUNDS = Object.freeze({
   nibble: bell([86, 84, 86, 84], .018, { step: .12, duration: .1 }),
   boing: [tone(60, 72, .2, .03), tone(62, 74, .2, .026, .3)],
   bell: bell([64, 71, 76], .03, { step: .06, duration: 1 }),
+  hooves: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 66 : 60, 52, .09, .03, i * .27, 2)),
+  neigh: [tone(76, 84, .25, .03), tone(84, 70, .6, .028, .22)],
+  quack: [noise(64, 60, .14, .03, 0, 3), noise(64, 58, .14, .03, .22, 3)],
+  splash: [noise(84, 60, .5, .032, 0, 1.4), ...bell([84, 88], .02, { step: .1 })],
   gate: [tone(58, 66, .5, .022), tone(66, 57, .4, .02, .9)],
 });
 
