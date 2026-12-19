@@ -3,7 +3,7 @@
 // Each scene has its own theme (project plan file abc-land.md): scene 1 is space (A to E),
 // scene 2 the magic forest (F to J), scene 3 the farm (K to N),
 // scene 4 the snowy village (O to R), scene 5 the alien's home planet (S to V), scene 6 Candy Land (W to Z),
-// scene 7 the pirate sea (numbers 1 to 5).
+// scene 7 the pirate sea (numbers 1 to 5), scene 8 the giant cake table (numbers 6 to 10).
 const scenes = Object.freeze([Object.freeze({
   id: 'space',
   title: 'Letters in Space',
@@ -32,6 +32,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'pirate',
   title: 'Numbers on the Pirate Sea',
   text: 'Ahoy, the friends sailed into a big, silly pirate battle at sea! Five numbers are hiding here: 1, 2, 3, 4 and 5. Look all around and tap each one.',
+}), Object.freeze({
+  id: 'bakery',
+  title: 'Numbers on the Giant Cake Table',
+  text: 'Whoa, the friends shrank as small as a glass, on a giant baker\'s table! Five numbers are hiding here: 6, 7, 8, 9 and 10. Look all around and tap each one.',
 })]);
 
 export const metadata = Object.freeze({

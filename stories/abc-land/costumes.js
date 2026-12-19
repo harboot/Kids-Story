@@ -399,6 +399,68 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  // Scene 8, the giant cake table (user 2026-12-19): a little chef in a tall hat with a red
+  // neckerchief and a whisk, a robot in a striped apron with an oven mitt and a cupcake-case
+  // cap, the alien peeking out of a cookie jar with crumbs on its cheeks.
+  bakery: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little chef',
+      hop: .9,
+      clothing: {
+        top: { style: 'long_sleeve_shirt', color: '#fffaf2' },
+        bottom: { style: 'trousers', color: '#3a3a4a' },
+        footwear: { style: 'boots', color: '#5a3a2a' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // A tall pleated chef's hat, a red neckerchief, a dotted apron and a little whisk.
+      dress(THREE, { mesh, matte, round, box }, { head, chest, hips, leftHand }) {
+        const white = matte(0xffffff), red = matte(0xe8343a), dot = matte(0x5ab8ff);
+        mesh(new THREE.CylinderGeometry(.19, .17, .22, 12), white, 0, .27, 0, 1, 1, 1, head);
+        for (let k = 0; k < 6; k++) {
+          const a = k / 6 * Math.PI * 2;
+          mesh(round, white, Math.sin(a) * .12, .42, Math.cos(a) * .12, .13, .1, .13, head);
+        }
+        mesh(round, white, 0, .46, 0, .14, .1, .14, head);
+        mesh(new THREE.TorusGeometry(.17, .02, 3, 12), matte(0xe8e4dc), 0, .16, 0, 1, 1, 1, head).rotation.x = Math.PI / 2;
+        mesh(new THREE.ConeGeometry(.08, .14, 3), red, 0, .17, .15, 1, 1, 1, chest).rotation.x = Math.PI;
+        mesh(new THREE.TorusGeometry(.13, .03, 3, 10), red, 0, .2, 0, 1, 1, 1, chest).rotation.x = Math.PI / 2;
+        mesh(box, matte(0xfff4c8), 0, -.04, .17, .26, .3, .03, chest);
+        for (const [x, y] of [[-.07, .04], [.06, -.06], [-.02, -.14], [.08, .06]]) mesh(round, dot, x, y, .19, .02, .02, .01, chest);
+        mesh(box, matte(0xfff4c8), 0, -.08, .15, .3, .26, .03, hips);
+        mesh(new THREE.CylinderGeometry(.015, .015, .2, 4), matte(0xc89a5a), 0, -.1, 0, 1, 1, 1, leftHand);
+        mesh(new THREE.SphereGeometry(1, 8, 6), matte(0xd8dce6), 0, -.28, 0, .07, .11, .07, leftHand);
+      },
+    }),
+    // A striped apron, an oven mitt on one claw and a paper cupcake case as a cap; the
+    // mitt waves on a tap.
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, box }, { body, head }) {
+        mesh(box, matte(0xffffff), 0, .02, .28, .34, .36, .03, body);
+        for (const y of [-.1, .02, .14]) mesh(box, matte(0xff6a8a), 0, y, .3, .34, .04, .02, body);
+        mesh(new THREE.CylinderGeometry(.2, .14, .14, 12, 1, true), matte(0xff9ac8), 0, .27, 0, 1, 1, 1, head);
+        mesh(new THREE.CylinderGeometry(.14, .14, .02, 12), matte(0xff9ac8), 0, .2, 0, 1, 1, 1, head);
+        const arm = body.children.find(child => child.name === 'Robot right arm');
+        const mitt = new THREE.Group();
+        mitt.name = 'Robot oven mitt';
+        mitt.position.set(.02, -.28, 0);
+        arm?.add(mitt);
+        mesh(new THREE.SphereGeometry(1, 8, 6), matte(0xe8343a), 0, 0, 0, .08, .1, .06, mitt);
+        mesh(new THREE.SphereGeometry(1, 6, 4), matte(0xe8343a), -.06, .03, 0, .03, .05, .03, mitt);
+        return {
+          react(t) { mitt.rotation.z = .8 * Math.sin(Math.PI * 2 * Math.max(0, Math.min(1, t))); },
+        };
+      },
+    }),
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte }, { body }) {
+        for (const [x, y, z] of [[-.3, .55, .38], [.32, .5, .36], [.2, .7, .42]]) mesh(new THREE.IcosahedronGeometry(1, 0), matte(0xc89058), x, y, z, .05, .04, .04, body);
+        mesh(new THREE.CylinderGeometry(.3, .32, .06, 12), matte(0xffd23a), 0, 1.02, 0, 1, 1, 1, body);
+        mesh(new THREE.CylinderGeometry(.06, .06, .1, 6), matte(0xffd23a), 0, 1.1, 0, 1, 1, 1, body);
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {

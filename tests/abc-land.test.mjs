@@ -25,11 +25,14 @@ import { CANDY_LETTERS } from '../stories/abc-land/candy-letters.js';
 import { PIRATE_CAST, PIRATE_INTRO, PIRATE_POSE, PIRATE_STEPS, SWING, pirateGround, swingSpot } from '../stories/abc-land/pirate-scene.js';
 import { PIRATE_NUMBERS } from '../stories/abc-land/pirate-numbers.js';
 import { HULL, MASTS } from '../stories/abc-land/pirate-set.js';
+import { BAKERY_CAST, BAKERY_INTRO, BAKERY_POSE, BAKERY_STEPS, bakeryGround, slideSpot } from '../stories/abc-land/bakery-scene.js';
+import { BAKERY_NUMBERS } from '../stories/abc-land/bakery-numbers.js';
+import { SLIDE, TABLE_PROPS } from '../stories/abc-land/bakery-set.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud|number-|enemy-|ally-|dolphins|gulls|chest)/ });
+checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud|number-|enemy-|ally-|dolphins|gulls|chest|glass|teapot|cocoa|flour|sprinkles|oven|clock|ants)/ });
 checkMergeSafety(story);
 
 for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
@@ -61,7 +64,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
 
 test('every ABC Land scene stops looking up at 45° so the view never swings overhead', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 7);
+  assert.equal(factories.length, 8);
   factories.forEach((_, i) => {
     const { loader, scene } = buildScene(factories, i);
     assert.equal(scene.config.lookUpLimit, 45, `scene ${i + 1}`);
@@ -69,7 +72,7 @@ test('every ABC Land scene stops looking up at 45° so the view never swings ove
   });
 });
 
-for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']], [6, ['3', '1', '5', '2', '4', '1']]]) test(`scene ${index + 1}: tapping a ${/\d/.test(order[1]) ? 'number' : 'letter'} shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
+for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']], [6, ['3', '1', '5', '2', '4', '1']], [7, ['8', '6', '10', '7', '9', '6']]]) test(`scene ${index + 1}: tapping a ${/\d/.test(order[1]) ? 'number' : 'letter'} shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
   const spoken = [], cues = [], badge = createSceneBadge(null);
   const audio = { playCue(cue) { cues.push(cue); return true; }, speak(text) { spoken.push(text); return true; } };
   const loader = createSceneLoader(THREE, { services: { audio, badge } });
@@ -377,6 +380,63 @@ test('the pirate opening swings the kid in on a rope, rolls the robot to its spo
     assert.equal(rope.visible, false);
     assert.equal(kid.position.y, 0, 'the kid has landed');
     assert.ok(near(kid, PIRATE_CAST.kid) < 1e-6 && near(robot, PIRATE_CAST.robot) < 1e-6, 'both are on their own spots');
+    scene.reset();
+  }
+  loader.unload();
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`bakery opening comes down from the kitchen to the cake table clear of the table and the cakes at aspect ratio ${aspect}`, () => {
+  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...BAKERY_POSE.framing }, aspect);
+  assert.equal(distanceScale, 1);
+  assertCameraClear(BAKERY_INTRO, bakeryGround, 31, distanceScale, BAKERY_POSE);
+  const intro = createStoryIntro(BAKERY_INTRO), orbit = createSceneOrbit(BAKERY_POSE);
+  intro.play();
+  for (let frame = 0; frame <= BAKERY_INTRO.duration * 60; frame++) {
+    const [x, y, z] = intro.apply(orbit.pose()).position;
+    for (const [px, pz, r, top] of TABLE_PROPS) assert.ok(Math.hypot(x - px, z - pz) > r + .5 || y > top + 1, `clear of a prop at ${px.toFixed(1)}, ${pz.toFixed(1)}, frame ${frame}`);
+    intro.update(1 / 60);
+  }
+});
+
+test('the bakery numbers 6 to 10 are spread round the camera on the table, below 30°', () => {
+  assert.deepEqual(Object.keys(BAKERY_NUMBERS), ['6', '7', '8', '9', '10']);
+  const angles = Object.values(BAKERY_NUMBERS).map(spot => (Math.atan2(spot.x, -spot.z) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b);
+  angles.forEach((angle, i) => {
+    const next = angles[(i + 1) % angles.length] + (i === angles.length - 1 ? 360 : 0);
+    assert.ok(next - angle >= 55, `numbers ${angle.toFixed(0)}° and ${next.toFixed(0)}° are far enough apart`);
+  });
+  const { loader, scene } = buildScene(story.load().sceneFactories, 7);
+  for (const n of Object.keys(BAKERY_NUMBERS)) {
+    const target = scene.tapTargets.find(t => t.id === `number-${n}`);
+    const box = new THREE.Box3().setFromObject(target.object), d = Math.hypot(target.object.position.x, target.object.position.z);
+    assert.ok(Math.atan2(box.max.y - 1.6, d) * 180 / Math.PI < 30, `${n} is below 30° up`);
+  }
+  loader.unload();
+});
+
+test('the bakery scene: the friends are as tall as a glass, the world is giant, and the ants keep marching', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 7);
+  for (const id of ['glass', 'cake', 'teapot', 'cocoa', 'flour', 'mouse', 'sprinkles', 'cupcakes', 'jello', 'oven', 'clock', 'ants']) assert.ok(scene.tapTargets.some(t => t.id === id), id);
+  const height = id => new THREE.Box3().setFromObject(scene.tapTargets.find(t => t.id === id).object).getSize(new THREE.Vector3()).y;
+  assert.ok(Math.abs(height('glass') - height('kid')) < .2, `the glass (${height('glass').toFixed(2)}) is as tall as the kid (${height('kid').toFixed(2)})`);
+  for (const id of ['cake', 'teapot', 'flour']) assert.ok(height(id) > height('kid') * 1.3, `${id} is giant next to the kid`);
+  const ant = scene.scene.getObjectByName('Ant 1'), start = ant.position.clone();
+  for (let i = 0; i < 60 * 3; i++) scene.update(1 / 60);
+  assert.ok(ant.position.distanceTo(start) > .5, 'the ants march along');
+  loader.unload();
+});
+
+test('the bakery opening slides the kid down the spoon, rolls the robot out of the cup, and plays again after reset', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 7);
+  const kid = scene.scene.getObjectByName('Little chef'), robot = scene.scene.getObjectByName('Robot');
+  const near = (object, spot) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z);
+  const middle = slideSpot((BAKERY_STEPS.slide[0] + BAKERY_STEPS.slide[1]) / 2);
+  assert.ok(middle.y > .3 && middle.y < SLIDE.top.y, 'half way down the spoon');
+  for (const round of [0, 1]) {
+    assert.ok(near(kid, SLIDE.top) < 1e-6 && Math.abs(kid.position.y - SLIDE.top.y) < 1e-6, `round ${round}: the kid starts on the spoon at the bowl's rim`);
+    for (let i = 0; i < 60 * (BAKERY_STEPS.settle + 1); i++) scene.update(1 / 60);
+    assert.equal(kid.position.y, 0, 'the kid is down on the cloth');
+    assert.ok(near(kid, BAKERY_CAST.kid) < 1e-6 && near(robot, BAKERY_CAST.robot) < 1e-6, 'both are on their own spots');
     scene.reset();
   }
   loader.unload();
