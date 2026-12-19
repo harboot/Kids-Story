@@ -29,3 +29,10 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`SONG_STEPS`, 11 dtk): pangeran menunggang kuda keluar dari pepohonan dan melewati jembatan (0–4,3) → berhenti, menoleh ke arah menara, tangan di telinga, not lagu melayang dari kejauhan, wajahnya dari dekat (4,9–8,2) → tersenyum (7,4–9,4) → membelokkan kuda ke arah lagu, menara terlihat di belakangnya (8,6–10,6). Setelah itu kuda merumput.
 - Ketuk cerita: pangeran mendengarkan lagi dengan close-up (`LISTEN_REPLAY`).
 - Klik lain: kuda (meringkik), kelinci (melompat), keluarga bebek (berputar), sungai (ikan melompat), bunga liar (kupu-kupu terbang melebar).
+
+## Scene 4 — The Prince Climbs (`climb`, climb-scene.js)
+- Latar: menara dan lapangan yang sama (`createTowerClearing` dengan warna senja), senja ungu dengan bulan terbit di barat, kunang-kunang, semak berbunga tempat pangeran bersembunyi, cabang mati dengan burung hantu, dan kuda pangeran merumput di dekat tiang tambatan. Kamera melihat dari barat (scene 2 dari selatan).
+- Kamera: orbit biasa mengelilingi menara, dengan keyframe ringan di opening.
+- Opening (`CLIMB_STEPS`, 11,2 dtk): Dame Gothel berjalan pergi ke arah pepohonan dan menghilang (0–4,3) sementara Rapunzel menarik kepangnya ke atas (0,8–3) → pangeran mengintip dari balik semak, wajahnya (0,4–3,6) → keluar dan memanggil ke atas (3,4–5,7) → kepang jatuh lagi (5,5–7,4) → pangeran berjalan ke kepang dan memanjat sampai `PRINCE_CLIMBED`, kamera ikut naik (7,7–10,8).
+- Ketuk cerita: pangeran memanjat sedikit lebih tinggi lalu kembali, dengan kamera di sampingnya (`CLIMB_REPLAY`).
+- Klik lain: Rapunzel di jendela, kuda, semak berbunga (bunga mekar), burung hantu (menoleh), bulan (halo membesar), kunang-kunang (berkumpul dan naik).

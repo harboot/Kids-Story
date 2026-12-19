@@ -13,6 +13,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'song',
   title: 'A Song in the Woods',
   text: 'One day a prince rode through the forest. He heard a beautiful song and followed it.',
+}), Object.freeze({
+  id: 'climb',
+  title: 'The Prince Climbs',
+  text: 'When the witch had gone, the prince called, “Rapunzel, Rapunzel, let down your hair!” And up he climbed.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
