@@ -5,7 +5,7 @@ import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, snowMusic } from './audio.js';
 import { createAlien, createKid, createRobot } from './characters.js';
-import { EYE, around, place } from './layout.js';
+import { EYE, around, place, LOOK_UP_LIMIT } from './layout.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { metadata } from './metadata.js';
@@ -27,7 +27,7 @@ export const SNOW_POSE = Object.freeze({
   target: [0, EYE - Math.tan(LOOK_DOWN) * 10, -10],
   framing: { verticalFov: 60, maxDistanceScale: 1 },
   rotateInPlace: true,
-  lookUpLimit: 60,
+  lookUpLimit: LOOK_UP_LIMIT,
   lookDownLimit: 25,
 });
 export const SNOW_CAST = Object.freeze({

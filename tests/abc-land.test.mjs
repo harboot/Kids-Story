@@ -51,9 +51,19 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
   const { loader, scene } = buildScene(story.load().sceneFactories, 0);
   assert.equal(scene.config.rotateInPlace, true);
   assert.deepEqual(scene.position, [0, 1.6, 0]);
-  assert.equal(scene.config.lookUpLimit, 60);
+  assert.equal(scene.config.lookUpLimit, 35);
   assert.equal(scene.config.lookDownLimit, 25);
   loader.unload();
+});
+
+test('every ABC Land scene stops looking up at 35° so the view never swings overhead', () => {
+  const factories = story.load().sceneFactories;
+  assert.equal(factories.length, 6);
+  factories.forEach((_, i) => {
+    const { loader, scene } = buildScene(factories, i);
+    assert.equal(scene.config.lookUpLimit, 35, `scene ${i + 1}`);
+    loader.unload();
+  });
 });
 
 for (const [index, order] of [[0, ['C', 'A', 'E', 'B', 'D', 'A']], [1, ['J', 'F', 'H', 'G', 'I', 'F']], [2, ['N', 'K', 'M', 'L', 'K']], [3, ['R', 'O', 'Q', 'P', 'Q']], [4, ['V', 'S', 'U', 'T', 'S']], [5, ['Y', 'W', 'Z', 'X', 'W']]]) test(`scene ${index + 1}: tapping a letter shows "${order[1]} found!", chimes and says its name, every time; nothing is counted`, () => {
