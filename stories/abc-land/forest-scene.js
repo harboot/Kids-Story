@@ -8,7 +8,7 @@ import { createAlien, createKid, createRobot } from './characters.js';
 import { FOREST_BUILDERS, FOREST_LETTERS } from './forest-letters.js';
 import { createForestLife } from './forest-life.js';
 import { FOREST_SPOTS, createForestSet, forestGround } from './forest-set.js';
-import { EYE, around } from './layout.js';
+import { EYE, around, LOOK_UP_LIMIT } from './layout.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { metadata } from './metadata.js';
@@ -25,7 +25,7 @@ export const FOREST_POSE = Object.freeze({
   target: [0, EYE - Math.tan(LOOK_DOWN) * 10, -10],
   framing: { verticalFov: 60, maxDistanceScale: 1 },
   rotateInPlace: true,
-  lookUpLimit: 60,
+  lookUpLimit: LOOK_UP_LIMIT,
   lookDownLimit: 25,
 });
 export const FOREST_CAST = Object.freeze({

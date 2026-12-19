@@ -8,7 +8,7 @@ import { CANDY_BUILDERS, CANDY_LETTERS } from './candy-letters.js';
 import { createCandyLife } from './candy-life.js';
 import { CANDY_SPOTS, RIVER, candyGround, createCandySet } from './candy-set.js';
 import { createAlien, createKid, createRobot } from './characters.js';
-import { EYE, around } from './layout.js';
+import { EYE, around, LOOK_UP_LIMIT } from './layout.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { metadata } from './metadata.js';
@@ -26,7 +26,7 @@ export const CANDY_POSE = Object.freeze({
   target: [0, EYE - Math.tan(LOOK_DOWN) * 10, -10],
   framing: { verticalFov: 60, maxDistanceScale: 1 },
   rotateInPlace: true,
-  lookUpLimit: 60,
+  lookUpLimit: LOOK_UP_LIMIT,
   lookDownLimit: 25,
 });
 export const CANDY_CAST = Object.freeze({
