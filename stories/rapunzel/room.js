@@ -15,6 +15,8 @@ export const ROOM = Object.freeze({
   // Beside the window (to its right seen from inside), so she weaves within reach.
   peg: { x: 1.55, z: -3.63 },
   basket: { x: -1.75, z: -2.65 },
+  // Rapunzel's easel by the wall between the table and the tapestry.
+  easel: { x: -2.27, z: 2.62 },
 });
 const R = ROOM;
 
@@ -24,6 +26,7 @@ export function roomGround(x, z) {
   if (Math.abs(x - R.bed.x) < 1.3 && Math.abs(z - R.bed.z) < 1.6) return .9;
   if (Math.hypot(x - R.wheel.x, z - R.wheel.z) < .9) return 1.3;
   if (Math.hypot(x - R.table.x, z - R.table.z) < .7) return 1.1;
+  if (Math.hypot(x - R.easel.x, z - R.easel.z) < .5) return 1.6;
   return .05;
 }
 
@@ -182,6 +185,8 @@ export function createTowerRoom(THREE, scene, kit, { day = false } = {}) {
     return rung;
   });
 
+  addRoomDecor(THREE, scene, kit, { day, onWall, candleFlame, shelf, table });
+
   // Outside the window: the night (or day) sky, stars and the tops of the pines.
   // Wide enough to fill the window from the side of the room too.
   const outside = addGroup(THREE, scene, 'Window view', 0, 0, -R.radius - 1.6);
@@ -198,6 +203,123 @@ export function createTowerRoom(THREE, scene, kit, { day = false } = {}) {
   }
   for (let i = 0; i < 11; i++) mesh(new THREE.ConeGeometry(.5, 1.6, 7), matte(day ? 0x3f6a4c : 0x1f3a32), -6 + i, .4 + (i % 2) * .3, -.7, 1, 1, 1, outside);
   return { room, bed, spinner, wheel, shelf, book, table, flame, peg, rungs, outside, moon, flames, sillCandle, wax, sillFlame, basket, mirror };
+}
+
+// The busier room (user, 2026-12-19): Rapunzel's paintings of vines, flowers, a sun and
+// stars on the walls and a painted frieze, bunting under the beams and a hanging lantern,
+// a wall shelf of jars, a lute and folded quilts on the chest, a book and a teacup on the
+// table, candles on the bookshelf (lit at night), her easel and paint pots, floor
+// cushions, a stack of books and her slippers. Everything stands against the wall, on
+// furniture or above head height: the cameras keep to the middle of the room.
+function addRoomDecor(THREE, scene, kit, { day, onWall, candleFlame, shelf, table }) {
+  const { mesh, matte, box, round } = kit;
+  const decor = addGroup(THREE, scene, 'Room decor');
+  const disc = new THREE.CircleGeometry(1, 10);
+  const paint = (angle, y) => onWall(angle, .22, y, 'Wall painting');
+  // Climbing vines with leaves and flowers, painted on either side of the tapestry.
+  for (const [angle, bloom] of [[-.45, [0xe86a8a, 0xf2d060]], [.32, [0x8ab0f0, 0xf2f0e6]], [-2.42, [0xf2a03a, 0xe86a8a]], [2.2, [0xb88ad8, 0xf2d060]]]) {
+    const vine = paint(angle, 0);
+    for (let i = 0; i < 9; i++) {
+      const y = .35 + i * .26, x = Math.sin(i * 1.1) * .12;
+      mesh(box, matte(0x5a8a4a), x, y, 0, .035, .3, .01, vine).rotation.z = Math.cos(i * 1.1) * .4;
+      mesh(disc, matte(i % 2 ? 0x6aa05a : 0x4f8a48), x + (i % 2 ? .1 : -.1), y + .05, .006, .07, .04, 1, vine).rotation.z = i % 2 ? .5 : -.5;
+      if (i % 3 === 2) {
+        for (let k = 0; k < 5; k++) mesh(disc, matte(bloom[0]), x + Math.cos(k * 1.26) * .07, y + .12 + Math.sin(k * 1.26) * .07, .01, .055, .055, 1, vine);
+        mesh(disc, matte(bloom[1]), x, y + .12, .014, .04, .04, 1, vine);
+      }
+    }
+  }
+  // A painted sun (warm side of the room) and a crescent moon with stars (cool side).
+  const sun = paint(1.62, 2.85);
+  mesh(disc, matte(0xf2c048), 0, 0, .01, .24, .24, 1, sun);
+  for (let i = 0; i < 10; i++) mesh(box, matte(0xf2a03a), Math.cos(i * .628) * .34, Math.sin(i * .628) * .34, 0, .14, .035, .01, sun).rotation.z = i * .628;
+  const night = paint(-1.38, 2.8);
+  mesh(disc, matte(0xf4e8b0), 0, 0, .01, .22, .22, 1, night);
+  mesh(disc, matte(day ? 0xdcc8a8 : 0xaa9c8e), .1, .05, .014, .2, .2, 1, night);
+  for (const [x, y, s] of [[-.4, .25, .05], [.38, .3, .04], [-.25, -.3, .035], [.45, -.2, .045], [0, .45, .03]]) {
+    for (let k = 0; k < 2; k++) mesh(box, matte(0xf2e07a), x, y, .01, s * 2, s * .5, .01, night).rotation.z = k * Math.PI / 2 + .4;
+  }
+  // A frieze of little painted flowers round the top of the wall (not over the window).
+  for (let i = 0; i < 26; i++) {
+    const angle = (i + .5) / 26 * Math.PI * 2 - Math.PI;
+    if (Math.abs(Math.abs(angle) - Math.PI) < .3) continue;
+    const flower = onWall(angle, .22, 3.35, 'Frieze flower');
+    for (let k = 0; k < 4; k++) mesh(disc, matte([0xe86a8a, 0x8ab0f0, 0xf2d060, 0xb88ad8][i % 4]), Math.cos(k * 1.57) * .05, Math.sin(k * 1.57) * .05, .01, .045, .045, 1, flower);
+    mesh(disc, matte(0xffffff), 0, 0, .014, .03, .03, 1, flower);
+    mesh(box, matte(0x5a8a4a), .14, -.02, 0, .16, .02, .01, flower).rotation.z = .3;
+  }
+  // Bunting strung round under the beams, and a lantern hanging from the roof.
+  const flag = new THREE.ConeGeometry(.12, .24, 3);
+  const flags = [0xe86a8a, 0xf2d060, 0x6a9ad8, 0x7ab86a, 0xf2a03a, 0xb88ad8];
+  for (let i = 0; i < 30; i++) {
+    const a = i / 30 * Math.PI * 2, sag = Math.abs(Math.sin(i / 30 * Math.PI * 5)) * .18;
+    const y = 3.34 - sag, x = Math.sin(a) * 3.1, z = Math.cos(a) * 3.1;
+    mesh(box, matte(0xf1e8d4), x, y + .02, z, .66, .012, .012, decor).rotation.y = a;
+    const f = mesh(flag, matte(flags[i % flags.length]), x, y - .12, z, 1, 1, .15, decor);
+    f.rotation.set(0, a, Math.PI);
+  }
+  mesh(box, matte(0x3a3340), 0, 3.95, 0, .02, 1.1, .02, decor);
+  mesh(new THREE.ConeGeometry(.2, .14, 6), matte(0x3a3340), 0, 3.38, 0, 1, 1, 1, decor);
+  mesh(new THREE.CylinderGeometry(.13, .15, .26, 6), day ? matte(0xd8c8a0) : new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 3.18, 0, 1, 1, 1, decor);
+  mesh(new THREE.CylinderGeometry(.16, .16, .03, 6), matte(0x3a3340), 0, 3.04, 0, 1, 1, 1, decor);
+  if (!day) mesh(new THREE.SphereGeometry(.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .16, depthWrite: false }), 0, 3.18, 0, 1, 1, 1, decor);
+  // A wall shelf of jars and pots above the chest.
+  const jars = onWall(.62, .32, 1.6, 'Wall shelf');
+  mesh(box, matte(0x7a5a3e), 0, 0, 0, .9, .05, .26, jars);
+  for (const side of [-1, 1]) mesh(box, matte(0x5e4434), side * .38, -.12, -.06, .04, .22, .12, jars);
+  [[-.32, .12, 0xb8d8c8], [-.14, .1, 0xe8a07a], [.04, .14, 0xd8c060], [.22, .09, 0x8ab0f0], [.36, .11, 0xc86a6a]].forEach(([x, h, c]) => {
+    mesh(new THREE.CylinderGeometry(.055, .06, h * 1.6, 8), matte(c), x, .025 + h * .8, 0, 1, 1, 1, jars);
+    mesh(new THREE.CylinderGeometry(.035, .035, .03, 8), matte(0x8a5a3a), x, .04 + h * 1.6, 0, 1, 1, 1, jars);
+  });
+  // On the chest: folded quilts and her lute.
+  const chest = addGroup(THREE, decor, 'Chest top', R.chest.x, .65, R.chest.z, .4);
+  for (let i = 0; i < 3; i++) mesh(box, matte([0x6a9ad8, 0xe8c45a, 0xd86a6a][i]), -.22, .04 + i * .07, 0, .42, .07, .4, chest);
+  const lute = addGroup(THREE, chest, 'Lute', .16, .04, 0, 0);
+  lute.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+  lute.scale.setScalar(.75);
+  mesh(round, matte(0xc8884a), 0, 0, 0, .15, .2, .05, lute);
+  mesh(disc, matte(0x3a2a24), 0, .03, .052, .04, .04, 1, lute);
+  mesh(box, matte(0x8a5a3a), 0, .3, .02, .04, .32, .02, lute);
+  mesh(box, matte(0x5e4434), 0, .48, .02, .06, .08, .03, lute);
+  // On the table: an open book and a teacup.
+  const book = addGroup(THREE, table, 'Open book', -.2, .835, -.16, .5);
+  for (const side of [-1, 1]) mesh(box, matte(0xf4ecd8), side * .09, .015, 0, .17, .02, .22, book).rotation.z = side * -.1;
+  mesh(box, matte(0x8a3a4a), 0, .004, 0, .38, .01, .25, book);
+  mesh(new THREE.CylinderGeometry(.05, .04, .07, 8), matte(0xf2f0e6), .12, .87, -.28, 1, 1, 1, table);
+  mesh(new THREE.CylinderGeometry(.08, .08, .01, 10), matte(0xf2f0e6), .12, .835, -.28, 1, 1, 1, table);
+  // Candles on top of the bookshelf, lit at night.
+  for (const x of [-.4, -.22, .42]) {
+    const h = x > 0 ? .18 : .26 + x * .2;
+    mesh(new THREE.CylinderGeometry(.04, .045, h, 8), matte(0xf4ecd8), x, 2.2 + h / 2, 0, 1, 1, 1, shelf);
+    candleFlame(shelf, x, 2.27 + h, 0, 'Shelf candle flame');
+  }
+  // Her easel with a half-painted picture of the tower in the forest, and paint pots.
+  const e = R.easel, easel = addGroup(THREE, decor, 'Easel', e.x, 0, e.z, Math.atan2(-e.x, -e.z));
+  for (const side of [-1, 1]) mesh(box, matte(0x8a6a48), side * .26, .75, 0, .05, 1.55, .05, easel).rotation.z = side * -.12;
+  mesh(box, matte(0x8a6a48), 0, .7, -.28, .05, 1.45, .05, easel).rotation.x = -.2;
+  mesh(box, matte(0x7a5a3e), 0, .62, .05, .62, .05, .1, easel);
+  mesh(box, matte(0xf4ecd8), 0, 1.0, .06, .56, .66, .03, easel);
+  mesh(box, matte(0x9ac8e8), 0, 1.15, .08, .5, .32, .01, easel);
+  mesh(box, matte(0x6aa05a), 0, .82, .08, .5, .24, .01, easel);
+  mesh(box, matte(0x9a8a7a), .08, 1.04, .085, .08, .36, .01, easel);
+  mesh(box, matte(0x6a5a8a), .08, 1.25, .085, .12, .06, .01, easel);
+  mesh(disc, matte(0xf2c048), -.15, 1.24, .086, .05, .05, 1, easel);
+  for (const [x, z, c] of [[-.35, .25, 0xd86a6a], [-.18, .34, 0x6a9ad8], [.02, .3, 0xf2d060], [.2, .36, 0x7ab86a]]) {
+    mesh(new THREE.CylinderGeometry(.05, .05, .08, 8), matte(0xe8e0d0), x, .04, z, 1, 1, 1, easel);
+    mesh(new THREE.CylinderGeometry(.042, .042, .01, 8), matte(c), x, .085, z, 1, 1, 1, easel);
+  }
+  mesh(box, matte(0x8a6a48), .32, .09, .3, .03, .03, .26, easel).rotation.y = .6;
+  // Floor cushions and a stack of books against the wall, and her slippers by the bed.
+  const at = (angle, r) => [Math.sin(angle) * r, Math.cos(angle) * r];
+  const [cx, cz] = at(-1.45, 3.45);
+  mesh(round, matte(day ? 0xe8a07a : 0xa85a5a), cx, .1, cz, .34, .1, .34, decor);
+  mesh(round, matte(day ? 0x8ab0a0 : 0x5a7a72), cx + .05, .25, cz - .05, .28, .08, .28, decor);
+  const [bx, bz] = at(-1.85, 3.45);
+  for (let i = 0; i < 5; i++) mesh(box, matte([0xb84a4a, 0x4a6ab8, 0xd8a84a, 0x5a9a5a, 0x8a5ab8][i]), bx, .04 + i * .075, bz, .36 - (i % 2) * .05, .07, .26, decor).rotation.y = i * .25;
+  for (const side of [-1, 1]) {
+    mesh(round, matte(0xd86a8a), 2.2 + side * .1, .04, 1.95, .06, .04, .13, decor);
+    mesh(round, matte(0xf2f0e6), 2.2 + side * .1, .07, 1.91, .05, .03, .05, decor);
+  }
 }
 
 /** A sparrow with wings, a tail and a beak, built on `parent` (it hops on a tap). */

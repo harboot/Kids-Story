@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { addLongBraid, braidMaterials, createPerson } from './characters.js';
+import { addButterfly } from './critters.js';
 import { metadata } from './metadata.js';
 import { addSparrow, createTowerRoom, ROOM, roomGround } from './room.js';
 
@@ -133,6 +134,24 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparrow = addGroup(THREE, scene, 'Sill sparrow', .62, W.sill + .02, -ROOM.radius + .3, 2.2);
   const sparrowBody = addGroup(THREE, sparrow, 'Sparrow body');
   addSparrow(THREE, kit, sparrowBody);
+  // Day details (busier room, 2026-12-19): fresh flowers in a jug on the table, the
+  // basket of food Dame Gothel brought up, set down by the window, and two butterflies
+  // that flew in on the sunshine.
+  const jug = addGroup(THREE, set.table, 'Flower jug', -.18, .83, .26);
+  mesh(new THREE.CylinderGeometry(.06, .08, .18, 8), matte(0x6a9ad8), 0, .09, 0, 1, 1, 1, jug);
+  for (let i = 0; i < 7; i++) {
+    const a = i * .9, lean = .06 + (i % 3) * .03;
+    mesh(box, matte(0x4f7d48), Math.cos(a) * lean / 2, .25, Math.sin(a) * lean / 2, .015, .22, .015, jug).rotation.set(Math.sin(a) * .3, 0, -Math.cos(a) * .3);
+    mesh(round, matte([0xf2d060, 0xffffff, 0xe86a8a, 0xf2a03a][i % 4]), Math.cos(a) * lean, .36 + (i % 2) * .04, Math.sin(a) * lean, .045, .035, .045, jug);
+  }
+  const food = addGroup(THREE, scene, 'Food basket', -.95, 0, -3.45, .5);
+  mesh(new THREE.CylinderGeometry(.26, .2, .24, 10), matte(0xb8894a), 0, .12, 0, 1, 1, 1, food);
+  mesh(new THREE.TorusGeometry(.2, .025, 4, 10, Math.PI), matte(0x8a5a3a), 0, .24, 0, 1, 1, 1, food);
+  mesh(box, matte(0xf2f0e6), -.05, .25, .02, .36, .02, .3, food).rotation.z = .1;
+  mesh(round, matte(0xd8a060), -.08, .28, -.04, .13, .07, .08, food);
+  for (const [x, z] of [[.09, .06], [.14, -.06], [.03, .12]]) mesh(round, matte(0xd84a3a), x, .29, z, .05, .05, .05, food);
+  addButterfly(THREE, kit, scene, -1.05, 2.3, -3.62, .3, 0xf2a03a);
+  addButterfly(THREE, kit, scene, 1.1, 1.95, -3.7, -.4, 0x6a9ae8);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !gothel.busy && !rapunzel.busy });
   const snapAgain = createActionClock(SCISSORS_REPLAY.duration);

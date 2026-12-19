@@ -179,3 +179,38 @@ export function addRock(kit, parent, x, z, size, yaw = 0, { moss = 0x6d8d58, sto
   mesh(facet, matte(stone), x, size * .35, z, size, size * .7, size * .8, parent).rotation.y = yaw;
   if (moss) mesh(round, matte(moss), x, size * .66, z, size * .65, size * .1, size * .55, parent);
 }
+
+/** A fox sitting up with its tail curled round its paws (about .7 tall). */
+export function addFox(THREE, kit, parent, x, z, yaw) {
+  const { mesh, matte, round, facet, box } = kit;
+  const fox = addGroup(THREE, parent, 'Fox', x, 0, z, yaw);
+  const coat = matte(0xd8743a), white = matte(0xf4ece0), dark = matte(0x3a2a24);
+  mesh(round, coat, 0, .28, -.04, .15, .24, .16, fox);
+  mesh(round, white, 0, .3, .08, .09, .16, .07, fox);
+  mesh(round, coat, 0, .55, .04, .12, .11, .12, fox);
+  mesh(facet, white, 0, .51, .16, .06, .05, .09, fox);
+  mesh(round, dark, 0, .53, .25, .022, .022, .022, fox);
+  for (const side of [-1, 1]) {
+    mesh(new THREE.ConeGeometry(.05, .13, 4), coat, side * .07, .69, .02, 1, 1, 1, fox);
+    mesh(box, dark, side * .06, .09, .1, .04, .18, .04, fox);
+  }
+  const tail = mesh(round, coat, .17, .08, .04, .07, .07, .22, fox);
+  tail.rotation.y = -.5;
+  mesh(round, white, .23, .08, .22, .045, .045, .05, fox);
+  return fox;
+}
+
+/** A grey heron standing on one leg in shallow water (about 1.2 tall). */
+export function addHeron(THREE, kit, parent, x, y, z, yaw) {
+  const { mesh, matte, round, box, facet } = kit;
+  const heron = addGroup(THREE, parent, 'Heron', x, y, z, yaw);
+  const grey = matte(0xa8b0b8), pale = matte(0xe8ecee), leg = matte(0x8a7a5a);
+  mesh(box, leg, 0, .3, 0, .025, .6, .025, heron);
+  mesh(round, grey, 0, .72, -.05, .13, .14, .26, heron);
+  mesh(box, pale, 0, .92, .12, .05, .34, .05, heron).rotation.x = .35;
+  mesh(round, pale, 0, 1.1, .2, .06, .06, .08, heron);
+  mesh(box, matte(0x2a2a30), 0, 1.13, .17, .02, .02, .14, heron).rotation.x = .3;
+  mesh(facet, matte(0xe0b040), 0, 1.09, .32, .016, .016, .12, heron);
+  mesh(box, grey, 0, .68, -.32, .09, .03, .16, heron).rotation.x = -.4;
+  return heron;
+}
