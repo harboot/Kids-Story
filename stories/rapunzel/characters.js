@@ -153,8 +153,8 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
  * shoulders, so a scene can snip it off and leave a short bob.
  */
 export function addLongBraid(THREE, kit, person) {
-  const { mesh, matte, round } = kit;
-  const gold = matte(0xe8b84f), light = matte(0xf3cf6e);
+  const { mesh, round } = kit;
+  const { gold, light } = braidMaterials(THREE);
   const top = addGroup(THREE, person.object, 'Braid at her neck', 0, 1.42, -.13);
   for (let i = 0; i < 3; i++) mesh(round, i % 2 ? light : gold, 0, -i * .09, -.02, .075, .06, .07, top);
   const cut = addGroup(THREE, person.object, 'Long braid', 0, 1.16, -.17);
@@ -168,6 +168,12 @@ export function addLongBraid(THREE, kit, person) {
     coil.rotation.x = Math.PI / 2;
   }
   return { top, cut };
+}
+
+/** Braid gold with a little glow of its own, so it reads as golden hair in any light. */
+export function braidMaterials(THREE) {
+  const make = (color, emissive) => new THREE.MeshLambertMaterial({ color, emissive, flatShading: true });
+  return { gold: make(0xe8b84f, 0x5a3a08), light: make(0xf3cf6e, 0x6a4a10) };
 }
 
 /** The prince's feathered cap, built on `parent` at the top of his head. */
