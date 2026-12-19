@@ -13,3 +13,11 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`GARDEN_STEPS`, 10,9 dtk): Ibu menunjuk kebun (0,3–2,6) → Ayah berjalan ke tembok (0,8–2,2) → memanjat tembok (2,2–3,8) → berjongkok dan memetik seikat daun (4,3–6) → Dame Gothel keluar dari balik pagar tanaman membawa lentera (5,4–7,5) → ia bersedekap dan mengacungkan jari, wajahnya tegas dari dekat (7,3–10,4) → Ayah berdiri, menoleh, dan membungkuk minta maaf (8,5–10,3). Kamera naik melewati tembok sebelum masuk dan keluar kebun.
 - Ketuk cerita: Dame Gothel (setiap ketuk kedua) bersedekap dan mengacungkan jari lagi dengan close-up `STERN_REPLAY`.
 - Klik lain: Ayah, Ibu, bedeng rapunzel (daun bergoyang dan membesar), orang-orangan sawah (lengan berayun, gagak terbang dari topinya), kucing di tembok (meregang), sumur (ember turun), gerbang kebun (berderit terbuka).
+
+## Scene 2 — The Tall Tower (`tower`, tower-scene.js, tower.js)
+- Latar: lapangan hutan pinus berkabut di pagi hari. Menara batu bundar tanpa pintu dan tangga, satu jendela di puncak menghadap +z, atap kerucut batu tulis dengan bendera, tanaman rambat di satu sisi. Di sekelilingnya ada batu berlumut, pakis, bunga, pohon mati dengan sarang anak burung, tunggul dengan tupai, dan lingkaran jamur. Pinus berdiri di luar orbit kamera (juga saat potret).
+- `createTowerClearing` dan `createBraid` dipakai lagi di scene 4 dan 7. Kepang adalah rantai mata kepang yang dipasang di root Rapunzel: `setLength(meter)` menurunkannya, `sway()` mengayunkannya.
+- Kamera: orbit biasa mengelilingi menara, dengan keyframe ringan di opening.
+- Opening (`TOWER_STEPS`, 11,2 dtk): kamera mendongak dari kaki menara ke Rapunzel yang bernyanyi di jendela sambil memegang gulungan rambut (0–2,6) → wajah Dame Gothel saat memanggil ke atas (2,6–4,4) → kepang emas jatuh dari jendela sampai ke tanah (4,3–7,1) → Dame Gothel berjalan ke kepang (6,9–7,9) → memegang dan mulai memanjat, berhenti pada ketinggian `CLIMBED` (8,1–10,8).
+- Ketuk cerita: Rapunzel bernyanyi lagi, not musik melayang, kepang berayun, dan ia melambai (`SING_REPLAY`).
+- Klik lain: Dame Gothel, sarang (anak burung mencicit), tupai (berdiri dengan biji ek), lingkaran jamur (memantul), menara (bendera berkibar, lonceng).
