@@ -97,3 +97,19 @@ the tower and off scene 4's stream, and the tall ones sit where no opening flies
 - Scene 5 only: moonlight on the floor, fireflies outside, a moth circling the sill
   candle. Scene 6 only: a jug of flowers, Dame Gothel's food basket by the window, two
   butterflies.
+
+## Busier sets for scenes 7-8 (2026-12-19)
+
+- Scene 7 (`fall-scene.js`): windy-night life on top of the shared clearing props: grass
+  tufts bending in the wind, the prince's lantern swinging on a pole by his horse, his
+  bedroll and saddlebag, a signpost at the forest path, piles of blown leaves, rose
+  petals swirling off the thorn bush, puddles with the moon in them, glow-worms at the
+  tower's foot, a badger, moths round the lit window and a shooting star every 7 s.
+  Taller ones are in `FALL_PROPS`; `fallGround` adds them.
+- Scene 8 (`valley.js`, `addValleyLife`): hens and chicks, a washing line with flapping
+  clothes, beehives with bees, a vegetable patch and scarecrow, a cat asleep on the
+  bench, a well, a fence and gate behind the camera, a haystack, a hay cart, a goat,
+  a doe and fawn, rabbits, a rowboat at a pier with lily pads, flower clumps, butterflies,
+  low morning mist and a windmill on a far hill. Taller ones are in `VALLEY_PROPS` (in
+  `valleyGround`); all stand round the edge, never between the camera (near
+  (-1.5, 4.2)) and the middle where the characters walk, run and ride.
