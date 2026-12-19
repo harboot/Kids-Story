@@ -15,6 +15,7 @@ export const LETTER_COLORS = Object.freeze({
   W: 0xff3a7a, X: 0x3ab8ff, Y: 0xffb01e, Z: 0x4ad84a,
   // Numbers (scene 7 on, user 2026-12-19): found the same way as the letters.
   1: 0xe84a4a, 2: 0xf28b2c, 3: 0xf5c723, 4: 0x3fb85a, 5: 0x3d8ee8,
+  6: 0xa45cf0, 7: 0xff5ab8, 8: 0xff8a1e, 9: 0x1ec8b8, 10: 0xe8b81e,
 });
 // How the speech voice says each letter's name (a word every English voice reads right).
 export const LETTER_NAMES = Object.freeze({ A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'ee', F: 'eff', G: 'jee', H: 'aitch', I: 'eye', J: 'jay', K: 'kay', L: 'el', M: 'em', N: 'en', O: 'oh', P: 'pee', Q: 'cue', R: 'ar', S: 'ess', T: 'tee', U: 'you', V: 'vee', W: 'double you', X: 'ex', Y: 'why', Z: 'zee',

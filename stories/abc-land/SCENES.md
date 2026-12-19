@@ -6,7 +6,7 @@ berputar 360° di tempat (`rotateInPlace`); geser atas-bawah untuk menengadah (s
 bisa diklik dan bereaksi, benda berbentuk huruf memunculkan indikator "A found!", dan
 tidak ada syarat menemukan semua huruf, tidak ada skor, progres, petunjuk, atau
 penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
-`kids-story/stories/abc-land.md`. Scene 1 sampai 6 huruf A-Z, scene 7 dan seterusnya angka (scene 7: 1-5).
+`kids-story/stories/abc-land.md`. Scene 1 sampai 6 huruf A-Z, scene 7 dan seterusnya angka (scene 7: 1-5, scene 8: 6-10).
 
 ## Scene 1: Letters in Space (`space-scene.js`)
 
@@ -242,3 +242,44 @@ Tema dari pengguna: perang bajak laut di tengah laut, kamera di dek kapal besar.
   mendarat di sebelah kamera lalu melambai, robot meluncur dari haluan, alien menyembul dari
   tong.
 - Musik: lagu pelaut yang riang (`pirateMusic`).
+
+## Scene 8: Numbers on the Giant Cake Table (`bakery-scene.js`)
+
+Lanjutan scene 7: angka 6-10 (pengguna, 19 Des 2026: "meja kue raksasa. karakter utama
+setinggi gelas saja. semua objek besar"). Ketiga sahabat menyusut setinggi gelas dan berdiri
+di tengah meja kue; semua benda raksasa.
+
+- Skala: tokoh tetap ukuran biasa (anak 1.89 dengan topi koki, robot dan alien < 1.545) supaya
+  aturan ukuran tetap berlaku; dunianya yang dibesarkan sekitar 12 kali (`SCALE` di
+  `bakery-set.js`): gelas di samping anak setinggi anak (1.85), cangkir 1.1, sendok teh 2.2,
+  kue tart dua tingkat 3.6, kubus gula .32.
+- Lokasi (`bakery-set.js`): meja bundar (jari-jari 11, `TABLE`) bertaplak kotak-kotak merah
+  putih, permukaan y = 0, kamera di tengah (0, 1.6, 0). Di luar tepi meja dapur raksasa dengan
+  lantai jauh di bawah (`FLOOR` -9): rak toples dan perkakas gantung (0°), jendela dengan sinar
+  pagi dan pot bunga (120°), oven menyala (180°), kulkas (250°), jam kukuk (300°). Berkas sinar
+  matahari dari jendela dengan debu tepung melayang. `bakeryGround`, `TABLE_PROPS`.
+- Angka (`bakery-numbers.js`, `BAKERY_NUMBERS`, semua di bawah elevasi 30°):
+  - 6 (20°, 6 m): roti gulung kayu manis berdiri, ujung adonannya melengkung ke atas kanan.
+  - 7 (90°, 5 m): stik wafer mendatar di atas menara kubus gula, stik kedua bersandar miring.
+  - 8 (150°, 6 m): pretzel raksasa bergaram bersandar ke teko.
+  - 9 (215°, 5.5 m): sendok teh tegak, kepala bulat di atas, gagang melengkung ke kiri bawah.
+  - 10 (278°, 6 m): lilin ulang tahun bergaris (1) dan donat merah muda berdiri (0) di satu piring.
+  Reaksi: roti berputar dan krimnya meletup; wafer berdenting dan kubus gula melompat; pretzel
+  bergoyang dan garam berjatuhan; sendok berayun dan madu menetes; api lilin membesar dan donat
+  menggelinding sedikit. Warna: 6 ungu, 7 merah muda, 8 jingga, 9 toska, 10 emas.
+- Tokoh kostum `bakery`: anak koki cilik (topi koki tinggi, syal merah, celemek berbintik,
+  pengocok telur), robot dengan celemek bergaris, sarung tangan oven, dan topi kertas cupcake,
+  alien mengintip dari toples kue kering (250°, tutupnya terangkat saat alien muncul).
+- Kehidupan dan benda lain (`bakery-life.js`): barisan semut membawa gula dan remah dari balik
+  cupcake ke tepi meja (ketuk: berhenti, semut depan melambai, satu menjatuhkan gulanya), uap teko
+  dan cokelat panas, asap harum dari oven. Ketuk: gelas (berdenting), kue tart (ceri melompat,
+  lilin menyala), teko (bersiul, tutup melompat), cokelat panas (uap berbentuk hati), kantong
+  tepung (kepulan tepung), tikus di balik kantong tepung (mengintip dan mengendus), botol sprinkle
+  (hujan sprinkle), tiga cupcake, jelly, oven (lampu, "ding", asap), jam kukuk (burung keluar).
+- Teks: "Whoa, the friends shrank as small as a glass, on a giant baker's table!
+  Five numbers are hiding here: 6, 7, 8, 9 and 10. Look all around and tap each one."
+- Cinematic (12 dtk): mulai tinggi di dapur (meja terlihat biasa dari atas), turun ke permukaan
+  meja sampai semuanya raksasa; anak meluncur di sendok besar yang bersandar ke mangkuk adonan,
+  berjalan ke samping gelas lalu melambai, robot menggelinding keluar dari cangkir terguling,
+  alien membuka tutup toples. Berhenti menghadap 0°.
+- Musik: waltz dapur yang ringan (`bakeryMusic`).

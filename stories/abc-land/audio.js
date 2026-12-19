@@ -132,6 +132,25 @@ export const SOUNDS = Object.freeze({
   gullCry: [tone(84, 79, .25, .025, 0, .02), tone(86, 80, .25, .022, .35, .02), tone(84, 78, .3, .02, .75, .02)],
   chestOpen: [noise(55, 66, .4, .022, 0, 4, .1), ...bell([76, 79, 84, 88, 91], .022, { step: .1, duration: .3 })],
   seaBattle: [noise(50, 44, 6, .012, 0, .6, 1.5), ...bell([67, 72, 76], .018, { step: .6, duration: .6 })],
+
+  // Scene 8, the giant cake table: the number things.
+  rollSpin: [noise(60, 70, .5, .02, .1, 2, .1), ...bell([72, 76, 79, 84], .02, { step: .14, duration: .3 })],
+  waferChime: bell([76, 79, 83, 86, 88], .024, { step: .12, duration: .4, wave: 'triangle' }),
+  pretzelWobble: [tone(60, 64, .3, .022, 0, .02), tone(64, 60, .3, .022, .35, .02), ...[.5, .7, .9, 1.1, 1.3].map(t => tone(96, 96, .05, .012, t, .003))],
+  spoonDing: [tone(91, 91, .9, .028, .05, .003), tone(98, 98, .6, .014, .07, .003), tone(84, 82, .3, .018, 1.1, .02)],
+  candleGlow: [noise(80, 72, .5, .016, 0, 2, .15), ...bell([79, 84, 88, 91], .02, { step: .16, duration: .4 })],
+  // The table, the kitchen and the opening.
+  antMarch: [0, .2, .4, .6, .8, 1].map(t => tone(84 + (t * 10 % 3), 84, .05, .016, t, .003)).concat(bell([88, 91], .02, { step: .2 }).map(([p, o, at]) => [p, o, at + 1.3])),
+  teapotWhistle: [tone(88, 96, 1.2, .02, .1, .2), noise(80, 76, .8, .015, 0, 2, .2), ...bell([84, 88], .018, { step: .3 })],
+  cocoaBubble: [0, .25, .45, .7, .9].map(t => tone(60 + t * 10, 72 + t * 10, .08, .02, t, .005)),
+  flourPuff: [noise(70, 54, .7, .03, .05, 1.2, .05), ...bell([79, 84], .016, { step: .3, duration: .3 })],
+  mouseSqueak: [tone(96, 100, .1, .02, .1, .01), tone(98, 102, .1, .02, .3, .01), tone(100, 96, .12, .018, .9, .01)],
+  sprinkleShake: [0, .12, .24, .36, .48, .6, .72].map((t, i) => noise(90 + (i % 3) * 2, 86, .06, .016, t, 3, .005)).concat(bell([84, 88, 91], .016, { step: .12 })),
+  ovenDing: [tone(88, 88, 1.2, .03, .2, .003), tone(95, 95, .8, .012, .2, .003), noise(55, 50, 1.2, .014, 0, 1, .3)],
+  cuckooCall: [tone(76, 76, .25, .028, .2, .02), tone(72, 72, .35, .028, .5, .02), tone(76, 76, .25, .028, 1.1, .02), tone(72, 72, .35, .028, 1.4, .02)],
+  glassClink: [tone(100, 100, 1.1, .022, 0, .002), tone(107, 107, .7, .01, 0, .002)],
+  spoonSlide: [noise(70, 86, .9, .02, 0, 2, .1), ...bell([72, 76, 79, 84], .022, { step: .2, duration: .3 })],
+  kitchenMorning: [...bell([72, 76, 79], .018, { step: .5, duration: .6 }), tone(88, 88, .6, .012, 2, .003)],
 });
 
 // Soft, floating space music: slow chords and a twinkling tune in C major.
@@ -255,6 +274,24 @@ export const pirateMusic = Object.freeze({
     { voices: [1, 2], offset: 2, spread: .05, duration: .5, level: .012, wave: 'sine', attack: .03 },
   ],
   melody: [{ duration: .45, level: .026, wave: 'triangle', attack: .01 }],
+});
+
+// Scene 8: a light kitchen waltz in F major.
+export const bakeryMusic = Object.freeze({
+  beat: .42,
+  beatsPerBar: 3,
+  bars: [
+    { chord: [53, 60, 69], melody: [[0, 77], [1, 81], [2, 84]] },
+    { chord: [48, 55, 64], melody: [[0, 79], [2, 76]] },
+    { chord: [50, 57, 65], melody: [[0, 77], [1, 74], [2, 77]] },
+    { chord: [48, 55, 64], melody: [[0, 76], [2, 72]] },
+  ],
+  accompaniment: [
+    { voices: [0], transpose: -12, duration: .7, level: .024, wave: 'triangle', attack: .02 },
+    { voices: [1, 2], offset: 1, spread: .04, duration: .4, level: .011, wave: 'sine', attack: .03 },
+    { voices: [1, 2], offset: 2, spread: .04, duration: .4, level: .011, wave: 'sine', attack: .03 },
+  ],
+  melody: [{ duration: .42, level: .024, wave: 'triangle', attack: .01 }],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
