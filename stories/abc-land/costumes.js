@@ -335,6 +335,70 @@ export const COSTUMES = Object.freeze({
       },
     }),
   }),
+  // Scene 7, the pirate sea (user 2026-12-19): a little captain, a robot in a bandana
+  // with a hook and a little flag, the alien in a bandana peeking from a barrel.
+  pirate: Object.freeze({
+    kid: Object.freeze({
+      name: 'Little captain',
+      hop: .8,
+      clothing: {
+        top: { style: 'long_sleeve_shirt', color: '#fbf6ec' },
+        bottom: { style: 'trousers', color: '#3a4a8a' },
+        footwear: { style: 'boots', color: '#3a2a22' },
+      },
+      hair: { style: 'short', color: '#3a2a22' },
+      // A three-cornered captain's hat with a gold trim and a star, red stripes on the
+      // shirt, a wide belt with a gold buckle and a toy spyglass in the left hand. No eye
+      // patch, so the face stays friendly and clear.
+      dress(THREE, { mesh, matte, box, round }, { head, chest, hips, leftHand }) {
+        const black = matte(0x22222e), gold = matte(0xe8b83a), red = matte(0xe8343a);
+        mesh(new THREE.CylinderGeometry(.17, .2, .14, 12), black, 0, .27, 0, 1, 1, 1, head);
+        for (let k = 0; k < 3; k++) {
+          const a = k / 3 * Math.PI * 2;
+          const corner = mesh(box, black, Math.sin(a) * .15, .22, Math.cos(a) * .15, .3, .1, .05, head);
+          corner.rotation.y = a;
+          corner.rotation.x = -.5;
+        }
+        mesh(new THREE.TorusGeometry(.2, .015, 3, 14), gold, 0, .21, 0, 1, 1, 1, head).rotation.x = Math.PI / 2;
+        mesh(round, matte(0xffd23a), 0, .3, .2, .045, .045, .015, head);
+        for (const y of [.08, -.02, -.12]) mesh(box, red, 0, y, .02, .34, .035, .3, chest);
+        mesh(box, matte(0x5a3420), 0, .04, 0, .32, .07, .26, hips);
+        mesh(box, gold, 0, .04, .135, .08, .06, .015, hips);
+        mesh(new THREE.CylinderGeometry(.035, .045, .36, 8), matte(0xc89a5a), 0, -.14, 0, 1, 1, 1, leftHand);
+        mesh(new THREE.CylinderGeometry(.05, .05, .06, 8), gold, 0, -.33, 0, 1, 1, 1, leftHand);
+      },
+    }),
+    robot: Object.freeze({
+      name: 'Robot',
+      dress(THREE, { mesh, matte, box, round }, { body, head }) {
+        const red = matte(0xe8343a);
+        mesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2.4), red, 0, .06, 0, .3, .24, .27, head);
+        for (const [x, z] of [[-.08, .25], [.06, .26], [.17, .2]]) mesh(round, matte(0xffffff), x, .16, z, .025, .025, .01, head);
+        mesh(new THREE.ConeGeometry(.06, .16, 4), red, -.03, .02, -.3, 1, 1, 1, head).rotation.x = -1.9;
+        // A hook on the right arm and a little flag on the back of its head.
+        mesh(new THREE.TorusGeometry(.06, .015, 4, 10, Math.PI * 1.3), matte(0xd8dce6), .37, -.24, 0, 1, 1, 1, body);
+        const flag = new THREE.Group();
+        flag.name = 'Robot flag';
+        flag.position.set(-.16, .12, -.18);
+        head.add(flag);
+        mesh(new THREE.CylinderGeometry(.008, .008, .2, 4), matte(0x3d4252), 0, .05, 0, 1, 1, 1, flag);
+        mesh(box, matte(0x2a68c8), .07, .1, 0, .13, .08, .01, flag);
+        mesh(round, matte(0xffd23a), .07, .1, .006, .022, .022, .005, flag);
+        return {
+          react(t) { flag.rotation.y = .9 * Math.sin(Math.PI * 2 * Math.max(0, Math.min(1, t))); },
+        };
+      },
+    }),
+    alien: Object.freeze({
+      name: 'Alien',
+      dress(THREE, { mesh, matte, round }, { body }) {
+        const purple = matte(0x8a3ac8);
+        mesh(new THREE.CylinderGeometry(.25, .33, .14, 10), purple, 0, 1.0, 0, 1, 1, 1, body);
+        for (const [x, z] of [[-.15, .24], [.1, .27], [.25, .1]]) mesh(round, matte(0xffffff), x, 1.02, z, .03, .03, .01, body);
+        mesh(round, purple, -.05, .98, -.33, .07, .05, .1, body);
+      },
+    }),
+  }),
 });
 
 export function costumeOf(theme, who) {

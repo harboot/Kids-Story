@@ -97,8 +97,8 @@ objects to see them react.
   and characters); stories share only `core/`.
 - "ABC Land" is a letter hunt, a documented exception: the camera stays on one spot at
   a child's eye height and turns 360° in place (`rotateInPlace`, `lookUpLimit`,
-  `lookDownLimit`). Some things are shaped like capital letters; a tap shows the letter
-  badge ("A found!", `core/scene-badge.js`, the `badge` service) and says the letter's
+  `lookDownLimit`). Some things are shaped like capital letters (from scene 7 on, numbers);
+  a tap shows the letter badge ("A found!", `core/scene-badge.js`, the `badge` service) and says the letter's
   name with the browser's English voice (`audio.speak`, the only spoken words). Nothing
   is counted, required or saved, and there are no hints (user, 2026-12-16). See
   `stories/abc-land/SCENES.md`.
