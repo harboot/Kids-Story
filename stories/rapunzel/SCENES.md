@@ -44,3 +44,9 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`FRIEND_STEPS`, 11,2 dtk): pangeran memanjat masuk lewat jendela (0–2,6) → Rapunzel menoleh dari kursi pintal, terkejut, dan mundur, wajahnya dari dekat (2,4–4,6) → perlahan tersenyum (4,4–6,6) → pangeran mendekat dan menyerahkan gulungan benang sutra (5,6–8,4) → Rapunzel ke pasak dan mulai menganyam; anak tangga bertambah dari 2 menjadi 5 (8,6–10,8).
 - Ketuk cerita: Rapunzel menganyam satu anak tangga lagi dengan close-up (`WEAVE_REPLAY`).
 - Klik lain: pangeran, gulungan sutra (berputar), lilin (nyala membesar), kursi pintal (roda berputar), rak buku (sebuah buku menyembul), burung pipit di ambang jendela (melompat).
+
+## Scene 6 — The Witch Finds Out (`snip`, snip-scene.js)
+- Latar: kamar menara yang sama (`createTowerRoom({ day: true })`) di siang terang: dinding lebih cerah, langit biru dan awan di jendela, berkas sinar matahari di lantai, tangga sutra sudah enam anak tangga. Kamera berdiri dekat jendela (scene 5 di seberang kamar) dan berputar di tempat.
+- Opening (`SNIP_STEPS`, 11,4 dtk): Dame Gothel memanjat masuk lewat jendela (0–2,4) dan berjalan ke tengah (2,4–3,8) → Rapunzel tidak sengaja berkata pangeran lebih cepat naik, wajahnya (3,7–5,5) → menutup mulut (5,2–6,4) → Dame Gothel mengerutkan dahi dan menunjuk tangga sutra, wajahnya (5,6–7,4) → Rapunzel berpaling ke jendela, Dame Gothel melangkah ke belakangnya dengan gunting besar (6,9–8,1) → "snip!", kepang panjang jatuh lembut ke lantai seperti pita (8,3–9,3) → Rapunzel menunduk sedih, Dame Gothel bersedekap (9,1–11,2). Tidak ada rambut berantakan; rambut Rapunzel tinggal sebahu.
+- Ketuk cerita: Dame Gothel mengatupkan gunting lagi dengan close-up (`SCISSORS_REPLAY`).
+- Klik lain: Rapunzel, kepang di lantai (berkilau), tangga sutra (berayun), burung pipit, kursi pintal, rak buku.
