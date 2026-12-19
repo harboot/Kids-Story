@@ -9,7 +9,7 @@ import { CLIMB_INTRO, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINC
 import { FRIEND_INTRO, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_INTRO, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
 import { FALL_INTRO, FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
-import { FOUND_INTRO, FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, MEET_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
+import { FOUND_INTRO, FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -282,13 +282,16 @@ test('The prince walks with eyes shut, Rapunzel runs to hug him, her tears spark
   runTo(scene, clock, S8.see + .2);
   assert.ok(cues.includes(SOUNDS.tears) && cues.includes(SOUNDS.joy));
   runTo(scene, clock, S8.settle + 2);
-  assert.ok(horse.visible && Math.hypot(horse.position.x - FOUND_LAYOUT.horse.met[0], horse.position.z - FOUND_LAYOUT.horse.met[2]) < 1e-6);
-  assert.ok(Math.abs(prince.rotation.y - MEET_YAW.prince) < 1e-6 && Math.abs(rapunzel.rotation.y - MEET_YAW.rapunzel) < 1e-6);
+  assert.ok(horse.visible && Math.hypot(horse.position.x - FOUND_LAYOUT.horse.home[0], horse.position.z - FOUND_LAYOUT.horse.home[2]) < 1e-6, 'they have ridden off');
+  assert.ok(Math.abs(horse.rotation.y - RIDE_YAW) < 1e-6);
+  const saddle = scene.scene.getObjectByName('Saddle');
+  assert.ok(prince.parent === saddle && rapunzel.parent === saddle, 'both ride in the saddle');
   const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');
   assert.ok(target.cinematic());
   target.onTap();
   scene.reset();
   assert.equal(horse.visible, false);
+  assert.ok(prince.parent === scene.scene && rapunzel.parent === scene.scene, 'reset puts them back on the grass');
   loader.unload();
 });
 const S8 = FOUND_STEPS;

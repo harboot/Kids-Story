@@ -6,8 +6,10 @@ import { addBirch, addOak } from './garden.js';
 export const VALLEY = Object.freeze({
   cottage: { x: -4.4, z: -3.4, yaw: .45 },
   lake: { x: 5, z: -4.2, rx: 3.2, rz: 2 },
-  sheep: [[2.6, 3.4, .8], [4.6, 1.8, -1.2], [-2.6, 3.8, 2.2]],
+  sheep: [[2.6, 3.4, .8], [6.6, .2, -1.2], [-2.6, 3.8, 2.2]],
   flowers: { x: -1.4, z: 2.4 },
+  // Low in the east, behind the meadow seen from the camera's place.
+  sun: [24, 6.5, -44],
   trees: [[-9.6, -8, 5], [-12.4, 1, 4.6], [-9, 9.6, 4.8], [2, 13, 5], [11, 9, 4.6], [13, -1.6, 5.2], [9, -11, 5], [-1, -13, 5.4], [-13, -6, 4.4], [14, 5, 4.4]],
 });
 const V = VALLEY;
@@ -104,8 +106,25 @@ export function createValley(THREE, scene, kit) {
   // Trees round the edge, and a rising sun with rays.
   const trees = addGroup(THREE, scene, 'Valley trees');
   V.trees.forEach(([x, z, h], i) => (i % 3 === 1 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
-  const sun = addGroup(THREE, scene, 'Rising sun', -30, 7, -42);
+  const sun = addGroup(THREE, scene, 'Rising sun', ...V.sun);
   mesh(new THREE.CircleGeometry(4, 18), new THREE.MeshBasicMaterial({ color: 0xffd47a, fog: false }), 0, 0, 0, 1, 1, 1, sun);
   sun.lookAt(0, 3, 0);
-  return { cottage, door, smoke, chimneyTop, lake, ducks, sheep, flowers, blooms, sun };
+  // A little garden in front of the cottage: a picket fence and rows of flowers, and
+  // a lit window.
+  const garden = addGroup(THREE, cottage, 'Cottage garden', 0, 0, 2.3);
+  for (let i = 0; i < 9; i++) mesh(box, matte(0xf1e8d8), -1.6 + i * .4, .3, .55, .08, .6, .05, garden);
+  mesh(box, matte(0xf1e8d8), 0, .45, .55, 3.3, .06, .04, garden);
+  for (let i = 0; i < 14; i++) {
+    const x = -1.5 + (i % 7) * .5, z = i < 7 ? -.2 : .2;
+    mesh(round, matte(0x5a8a44), x, .12, z, .14, .12, .14, garden);
+    mesh(round, matte([0xf06a8a, 0xf2d060, 0xb88ad8, 0xffffff][i % 4]), x, .26, z, .07, .06, .07, garden);
+  }
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd88a }), .75, 1.2, 1.34, .45, .4, .02, cottage);
+  // Birds flying high over the meadow.
+  const birds = addGroup(THREE, scene, 'Flying birds', 0, 9, -8);
+  for (let i = 0; i < 4; i++) {
+    const bird = addGroup(THREE, birds, 'Bird', i * 1.4 - 2, (i % 2) * .6, i * .5);
+    for (const side of [-1, 1]) mesh(box, matte(0x4a4038), side * .14, 0, 0, .28, .03, .07, bird).rotation.z = side * .35;
+  }
+  return { cottage, door, smoke, chimneyTop, lake, ducks, sheep, flowers, blooms, sun, birds };
 }
