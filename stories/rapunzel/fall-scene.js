@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { addPrinceHat, createPerson } from './characters.js';
+import { addBadger } from './critters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
@@ -81,9 +82,18 @@ export const FEEL_REPLAY = Object.freeze({
     { t: 3.4, look: [2.75, 1.55, 4.35], angle: .85, distance: 2.6, height: .2 },
   ],
 });
+// Scene 7's own windy-night props (the shared clearing's are in tower.js), [x, z,
+// radius, height]: the prince's lantern on a pole by his horse and a signpost at the
+// forest path. Both stand off his path and outside the camera's swings.
+export const FALL_PROPS = Object.freeze([
+  [-5.3, 3.4, .35, 1.75], // lantern pole
+  [-7.2, 6.2, .35, 1.6], // signpost
+]);
 export function fallGround(x, z) {
   if (Math.hypot(x - L.bush.x, z - L.bush.z) < 1.1) return 1.3;
-  return towerGround(x, z);
+  let ground = towerGround(x, z);
+  for (const [px, pz, r, h] of FALL_PROPS) if (Math.hypot(x - px, z - pz) < r) ground = Math.max(ground, h);
+  return ground;
 }
 
 export function createFallScene({ THREE, scene, audio, reducedMotion = () => false }) {
@@ -170,6 +180,84 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   mesh(round, matte(0x8a6e52), 0, .15, 0, .16, .2, .14, owl);
   mesh(round, matte(0x8a6e52), 0, 0, 0, .14, .12, .13, owlHead);
   for (const side of [-1, 1]) mesh(round, matte(0xf2d060), side * .06, .01, .11, .045, .045, .02, owlHead);
+
+  // Windy-night life (user, 2026-12-19: a busier set): grass tufts bending in the wind,
+  // the prince's lantern swinging on its pole, a signpost, his bedroll, piles of blown
+  // leaves, rose petals torn off by the wind, puddles with the moon in them, glow-worms
+  // at the tower's foot, a badger out snuffling, moths round the lit window, and a
+  // shooting star now and then. All of it is low or off his path.
+  const night = addGroup(THREE, scene, 'Windy night life');
+  const P = FALL_PROPS;
+  const tufts = [[-2.6, 3.6], [-.4, 4.4], [1.2, 5.7], [3.9, 3.1], [6.2, 4.2], [-5.6, 2.1], [5.6, 1.3], [-2.4, -3.6], [2.6, -3.8],
+    [-4.6, -1.6], [4.8, -1.2], [.6, 6.9], [-1.4, 6.1], [1.6, 8]].map(([x, z], i) => {
+    const tuft = addGroup(THREE, night, 'Wind grass', x, 0, z, i * 1.3);
+    for (let k = 0; k < 6; k++) {
+      const h = .38 + (k % 3) * .1;
+      mesh(box, matte(k % 2 ? 0x5f7a52 : 0x6e8a5a), (k - 2.5) * .05, h / 2, (k % 2) * .05, .025, h, .025, tuft).rotation.z = (k - 2.5) * .12;
+    }
+    if (i % 3 === 0) mesh(round, matte(0xe8e4f4), 0, .52, 0, .05, .04, .05, tuft);
+    return { tuft, phase: i * .9 };
+  });
+  // His lantern hangs from a pole by the horse and swings a little.
+  const pole = addGroup(THREE, night, 'Lantern pole', P[0][0], 0, P[0][1]);
+  mesh(box, matte(0x6a4a34), 0, .8, 0, .07, 1.6, .07, pole);
+  mesh(box, matte(0x6a4a34), .18, 1.58, 0, .42, .05, .05, pole);
+  const swingLamp = addGroup(THREE, pole, 'Swinging lantern', .34, 1.56, 0);
+  mesh(box, matte(0x3a3340), 0, -.08, 0, .03, .16, .03, swingLamp);
+  mesh(box, matte(0x3a3340), 0, -.18, 0, .16, .03, .16, swingLamp);
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, -.31, 0, .12, .22, .12, swingLamp);
+  mesh(box, matte(0x3a3340), 0, -.43, 0, .16, .03, .16, swingLamp);
+  mesh(new THREE.SphereGeometry(.38, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .2, depthWrite: false }), 0, -.31, 0, 1, 1, 1, swingLamp);
+  mesh(new THREE.CircleGeometry(.9, 12), new THREE.MeshBasicMaterial({ color: 0xffc870, transparent: true, opacity: .14, depthWrite: false }), .34, .02, 0, 1, 1, 1, pole).rotation.x = -Math.PI / 2;
+  // His rolled blanket and saddlebag on the grass by the horse.
+  mesh(new THREE.CylinderGeometry(.14, .14, .7, 8), matte(0x8a3a3a), -4.9, .14, 5.7, 1, 1, 1, night).rotation.set(0, .6, Math.PI / 2);
+  mesh(box, matte(0x7a5232), -4.4, .14, 6.1, .34, .28, .2, night).rotation.y = .4;
+  // A signpost at the forest path.
+  const sign = addGroup(THREE, night, 'Signpost', P[1][0], 0, P[1][1], .5);
+  mesh(box, matte(0x6a4a34), 0, .75, 0, .09, 1.5, .09, sign);
+  mesh(box, matte(0x8a6a48), .28, 1.3, 0, .6, .16, .04, sign).rotation.z = .08;
+  mesh(box, matte(0x8a6a48), -.24, 1.06, 0, .5, .14, .04, sign).rotation.z = -.1;
+  mesh(box, matte(0x8a6a48), .56, 1.3, 0, .1, .1, .04, sign).rotation.z = .8;
+  // Piles of blown leaves against the tower's foot and the edges.
+  const autumn = [matte(0xc8964a), matte(0xb8642e), matte(0xd8b25e), matte(0x8aa050)];
+  for (const [x, z] of [[-2.6, -2.8], [2.8, -3], [6, -2], [-5.6, .8], [-6.4, 5.4], [7.6, 5.6]]) {
+    for (let k = 0; k < 9; k++) {
+      const a = k * 2.4, r = (k % 3) * .16;
+      mesh(kit.facet, autumn[k % 4], x + Math.cos(a) * r, .04 + (2 - k % 3) * .04, z + Math.sin(a) * r, .14, .04, .1, night).rotation.y = a;
+    }
+  }
+  // Puddles from an earlier shower, with the moon shining in them.
+  const puddle = new THREE.MeshBasicMaterial({ color: 0x5a6a9a }), glint = new THREE.MeshBasicMaterial({ color: 0xe8ecff });
+  for (const [x, z, s] of [[4.8, 7.9, 1], [-2.6, 8.4, .8], [-6.4, -3.2, .7]]) {
+    mesh(new THREE.CircleGeometry(.6, 12), puddle, x, .012, z, s * 1.3, s, 1, night).rotation.x = -Math.PI / 2;
+    mesh(new THREE.CircleGeometry(.12, 10), glint, x - .15 * s, .016, z - .1 * s, s, s, 1, night).rotation.x = -Math.PI / 2;
+  }
+  // Glow-worms twinkling in the grass round the back of the tower.
+  const worms = addGroup(THREE, scene, 'Glow-worms');
+  const wormGlow = new THREE.MeshBasicMaterial({ color: 0xc8ff8a });
+  for (let i = 0; i < 16; i++) {
+    const a = Math.PI * (.65 + i * .043) * (i % 2 ? 1 : -1), r = 2.5 + (i % 4) * .35;
+    mesh(round, wormGlow, T.x + Math.sin(a) * r, .05, T.z + Math.cos(a) * r, .03, .03, .03, worms);
+  }
+  // A badger out snuffling behind the tower.
+  addBadger(THREE, kit, night, -1.6, -6.2, 1.1);
+  // Moths fluttering round the lit window.
+  const moths = addGroup(THREE, scene, 'Window moths', L.window.x, T.sill + .9, T.z + T.roomRadius + .5);
+  for (let i = 0; i < 3; i++) {
+    const moth = addGroup(THREE, moths, 'Moth', Math.cos(i * 2.1) * .6, (i - 1) * .25, Math.sin(i * 2.1) * .35, i * 2.1);
+    for (const side of [-1, 1]) mesh(box, matte(0xe8dcc0), side * .05, 0, 0, .09, .01, .07, moth).rotation.z = side * .3;
+  }
+  // A shooting star streaks across the sky every few seconds.
+  const shooting = addGroup(THREE, scene, 'Shooting star', 0, 0, 0);
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0xfff8e0, fog: false }), 0, 0, 0, .35, .35, .35, shooting);
+  mesh(box, new THREE.MeshBasicMaterial({ color: 0xc8d4ff, fog: false, transparent: true, opacity: .5, depthWrite: false }), -2.4, .5, 0, 4.4, .12, .12, shooting).rotation.z = -.2;
+  // Rose petals torn off by the wind, swirling over the bush and the grass.
+  const petalMat = [matte(0xf06a9a), matte(0xf8a6c8)];
+  const petals = Array.from({ length: 14 }, (_, i) => {
+    const petal = mesh(kit.facet, petalMat[i % 2], 0, 0, 0, .07, .015, .05, scene);
+    petal.name = 'Blowing petal';
+    return { petal, phase: i * .83, height: .4 + (i % 5) * .45, radius: .9 + (i % 4) * .7 };
+  });
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !prince.busy });
   const feelAgain = createActionClock(FEEL_REPLAY.duration);
@@ -260,6 +348,19 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
       leaf.rotation.set(wind * 2 + phase, wind + phase, 0);
     });
     clouds.forEach(({ cloud, phase }) => { cloud.position.x = L.moon[0] + 9 * Math.sin(idle * .12 + phase); });
+    tufts.forEach(({ tuft, phase }) => { tuft.rotation.z = .18 + .14 * Math.sin(wind * 2.2 + phase); });
+    swingLamp.rotation.z = .12 * Math.sin(wind * 1.7);
+    petals.forEach(({ petal, phase, height, radius }) => {
+      const a = wind * .9 + phase * 2;
+      petal.position.set(L.bush.x + Math.cos(a) * radius * 1.4, height + .3 * Math.sin(wind * 1.3 + phase), L.bush.z + Math.sin(a) * radius);
+      petal.rotation.set(wind * 3 + phase, wind * 2, phase);
+    });
+    worms.visible = Math.sin(idle * 2.3) > -.6;
+    moths.rotation.y = idle * 1.6;
+    moths.children.forEach((moth, i) => { moth.position.y = (i - 1) * .25 + .08 * Math.sin(idle * 7 + i); });
+    const streak = (idle % 7) / 1.1;
+    shooting.visible = streak < 1;
+    if (streak < 1) shooting.position.set(-34 + 30 * streak, 34 - 7 * streak, -56);
     const bl = bloom.update(dt), bK = bl < 0 ? 0 : hold(bl, [0, 1.7], .4);
     roses.forEach((rose, i) => rose.scale.setScalar(1 + .9 * bK * Math.max(0, Math.sin(bl * 4 + i))));
     const h = hop.update(dt), hK = h < 0 ? 0 : hold(h, [0, 1.7], .4);

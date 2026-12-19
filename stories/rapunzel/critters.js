@@ -214,3 +214,50 @@ export function addHeron(THREE, kit, parent, x, y, z, yaw) {
   mesh(box, grey, 0, .68, -.32, .09, .03, .16, heron).rotation.x = -.4;
   return heron;
 }
+
+/** A badger snuffling along with its nose down (about .35 tall), out at night. */
+export function addBadger(THREE, kit, parent, x, z, yaw) {
+  const { mesh, matte, round, box } = kit;
+  const badger = addGroup(THREE, parent, 'Badger', x, 0, z, yaw);
+  const grey = matte(0x6e6a68), white = matte(0xf2eee8), black = matte(0x262222);
+  mesh(round, grey, 0, .2, 0, .2, .15, .3, badger);
+  mesh(round, white, 0, .19, .3, .1, .09, .13, badger);
+  for (const side of [-1, 1]) {
+    mesh(box, black, side * .045, .22, .33, .03, .05, .16, badger);
+    mesh(round, black, side * .06, .29, .25, .03, .02, .02, badger);
+    for (const end of [-1, 1]) mesh(box, black, side * .12, .06, end * .17, .06, .12, .07, badger);
+  }
+  mesh(round, black, 0, .15, .43, .025, .025, .025, badger);
+  return badger;
+}
+
+/** A cat curled asleep in the sun (about .2 tall). */
+export function addCat(THREE, kit, parent, x, y, z, yaw, color = 0xe0954a) {
+  const { mesh, matte, round } = kit;
+  const cat = addGroup(THREE, parent, 'Sleeping cat', x, y, z, yaw);
+  const fur = matte(color);
+  mesh(round, fur, 0, .08, 0, .16, .08, .12, cat);
+  mesh(round, fur, .13, .1, .05, .07, .065, .065, cat);
+  for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.025, .06, 4), fur, .14 + side * .035, .17, .05, 1, 1, 1, cat);
+  mesh(round, fur, -.02, .05, .12, .14, .025, .03, cat).rotation.y = .4;
+  mesh(round, matte(0xf4ece0), .17, .08, .1, .03, .025, .02, cat);
+  return cat;
+}
+
+/** A white nanny goat with little horns and a beard (about .8 tall). */
+export function addGoat(THREE, kit, parent, x, z, yaw, { grazing = false } = {}) {
+  const { mesh, matte, round, box, facet } = kit;
+  const goat = addGroup(THREE, parent, 'Goat', x, 0, z, yaw);
+  const coat = matte(0xf0ebe0), horn = matte(0xb8a888);
+  mesh(round, coat, 0, .48, 0, .17, .16, .3, goat);
+  for (const [lx, lz] of [[-.1, .2], [.1, .2], [-.1, -.2], [.1, -.2]]) mesh(box, coat, lx, .18, lz, .05, .36, .05, goat);
+  const head = grazing ? [0, .2, .38] : [0, .66, .32];
+  mesh(round, coat, head[0], head[1], head[2], .08, .09, .12, goat);
+  mesh(facet, coat, head[0], head[1] - .1, head[2] + .06, .025, .07, .025, goat);
+  for (const side of [-1, 1]) {
+    mesh(box, horn, side * .04, head[1] + .1, head[2] - .05, .02, .1, .02, goat).rotation.x = -.5;
+    mesh(round, coat, side * .09, head[1] + .02, head[2] - .02, .06, .02, .03, goat);
+  }
+  mesh(box, coat, 0, .58, -.3, .04, .08, .04, goat).rotation.x = -.6;
+  return goat;
+}

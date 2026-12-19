@@ -243,6 +243,13 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
       tears.emit({ x: eyes.x, y: eyes.y + .03, z: eyes.z }, { amount: 10, sphere: .3, size: .04, life: 1, tint: 0xfff2b0 });
     }
     tears.update(dt);
+    set.clothes.forEach((cloth, i) => { cloth.rotation.z = .25 + .2 * Math.sin(idle * 2.4 + i * 1.3); });
+    set.bees.rotation.y = idle * 1.8;
+    set.bees.children.forEach((bee, i) => { bee.position.y = (i % 3) * .15 + .06 * Math.sin(idle * 9 + i); });
+    set.flutter.rotation.y = -idle * .5;
+    set.flutter.position.y = .12 * Math.sin(idle * 2.6);
+    set.mist.position.x = .8 * Math.sin(idle * .15);
+    set.sails.rotation.z = idle * .6;
     set.birds.position.x = -14 + ((idle * 1.2) % 28);
     set.birds.children.forEach((bird, i) => { bird.rotation.z = .25 * Math.sin(idle * 6 + i); });
 
