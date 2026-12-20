@@ -1,6 +1,6 @@
 # The Monkey King (Kera Sakti) — Rencana pengembangan (8 scene + halaman bacaan)
 
-Status: **Phase 1 sampai Phase 5 selesai (scene 1–8)** (2026-12-20). Phase 6 menunggu instruksi. Cerita sudah tampil di Choose Story.
+Status: **Semua phase selesai (scene 1–8 + The Complete Story, thumbnail final)** (2026-12-20). Cerita sudah tampil di Choose Story.
 Scene 8 menunggu instruksi pengguna.
 Sumber: legenda Tiongkok *Journey to the West* (Wu Cheng'en, abad ke-16, domain publik), bab 1–22
 yang diringkas dan dibuat ramah anak. Desain tokoh **asli**, bukan tampilan film, serial TV,
@@ -167,7 +167,7 @@ scene8: Journey to the West (`west`)
   lentera, anak-anak bermain layang-layang.
 - Teks: "On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!"
 
-halaman bacaan (`complete-story`): ringkasan cerita lengkap 4 bagian + fakta (Journey to the West, Gunung
+halaman bacaan (`full-story`, `reading.js`): ringkasan cerita lengkap 4 bagian + fakta (Journey to the West, Gunung
 Bunga Buah, tongkat Ruyi Jingu Bang) + sumber. Memakai `core/story-reading.js` (Phase 6).
 
 ## 4. Pendekatan teknis
@@ -210,7 +210,7 @@ Karena itu:
 - **Phase 3 — Scene 3–4** (selesai): kuil gunung + Guru Subodhi; istana bawah laut + Raja Naga, pengawal.
 - **Phase 4 — Scene 5–6** (selesai): istana langit + Kaisar Langit, pasukan, naga langit; Gunung Lima Elemen + musim.
 - **Phase 5 — Scene 7–8** (selesai): pembebasan, desa/pasar/sawah, ending rombongan.
-- **Phase 6** — thumbnail 480×270, halaman bacaan *The Complete Story*, penyempurnaan visual, optimasi
+- **Phase 6** (selesai) — thumbnail 480×270, halaman bacaan *The Complete Story*, penyempurnaan visual, optimasi
   (anggaran 700 mesh / 400k segitiga / 5 lampu), tes akhir. (Bendera `hidden` sudah dilepas di Phase 2.)
 
 ## 6. Keputusan pengguna (2026-12-20)

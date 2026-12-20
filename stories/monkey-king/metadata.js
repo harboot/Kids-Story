@@ -1,6 +1,7 @@
 
-// "The Monkey King" (Kera Sakti): plan in stories/monkey-king/PLAN.md. Scenes are
-// added phase by phase (Phase 2: scenes 1 and 2; Phase 3: scene 3).
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+// "The Monkey King" (Kera Sakti): plan in stories/monkey-king/PLAN.md. Eight scenes and a reading page.
 const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Born from a Stone',
@@ -33,7 +34,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'west',
   title: 'Journey to the West',
   text: 'On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!',
-})]);
+}), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
   id: 'monkey-king',
