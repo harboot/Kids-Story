@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { caveFloorTint, createPatternGround } from './ground.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
@@ -41,9 +42,8 @@ export function caveGround(x, z) {
 export function createWaterCurtainCave(THREE, scene, kit, { sound = () => {} } = {}) {
   const { mesh, matte, round, box, facet } = kit;
   const rock = matte(0x8a8378), rock2 = matte(0x77706a), rock3 = matte(0x9c9588), moss = matte(0x6a8a4a), sand = matte(0xb9ae98);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(22, 40).rotateX(-Math.PI / 2), sand);
-  floor.name = 'Cave floor';
-  scene.add(floor);
+  // Patterned floor (flagstones round the throne, sand, moss by the stream): one surface.
+  scene.add(createPatternGround(THREE, { size: 44, segments: 66, tint: caveFloorTint(C), name: 'Cave floor' }));
   const walls = addGroup(THREE, scene, 'Cave walls');
   // Rock columns all round, leaning in, with slabs above that leave a round skylight.
   for (let i = 0; i < 22; i++) {

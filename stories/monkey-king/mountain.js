@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPatternGround, mountainGrassTint } from './ground.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
@@ -85,9 +86,8 @@ export function createFlowerFruitMountain(THREE, scene, kit, { layout = MOUNTAIN
   const L = layout;
   // Grass, with soft mounds, and a rocky edge.
   const grass = matte(0x84b85a), grass2 = matte(0x76a94e), rock = matte(0x9a958a), rock2 = matte(0x86817a), moss = matte(0x6f9a4a);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(70, 48).rotateX(-Math.PI / 2), grass);
-  ground.name = 'Ground';
-  scene.add(ground);
+  // Patterned grass (patches, speckles, wet banks, a worn path): one vertex-coloured surface.
+  scene.add(createPatternGround(THREE, { size: 140, segments: 120, tint: mountainGrassTint(L), name: 'Ground' }));
   const land = addGroup(THREE, scene, 'Mountain land');
   for (let i = 0; i < 14; i++) {
     const a = i * 2.3, r = 4 + (i * 41 % 7);
@@ -117,7 +117,7 @@ export function createFlowerFruitMountain(THREE, scene, kit, { layout = MOUNTAIN
   // The pool at its foot and the river winding away, with stones along the banks.
   const waterMat = new THREE.MeshLambertMaterial({ color: 0x6cc0dc, emissive: 0x123a48, flatShading: true });
   const pool = addGroup(THREE, scene, 'Pool', L.pool.x, 0, L.pool.z);
-  mesh(new THREE.CylinderGeometry(L.pool.r, L.pool.r, .06, 24), waterMat, 0, .03, 0, 1, 1, 1, pool);
+  mesh(new THREE.CylinderGeometry(L.pool.r, L.pool.r, .06, 24), waterMat, 0, .045, 0, 1, 1, 1, pool);
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * TAU;
     mesh(facet, i % 2 ? rock : rock2, Math.sin(a) * (L.pool.r + .2), .15, Math.cos(a) * (L.pool.r + .2), .5, .3, .4, pool).rotation.y = a;
