@@ -6,6 +6,7 @@ import { createYardScene } from './yard-scene.js';
 import { createMarshScene } from './marsh-scene.js';
 import { createCottageScene } from './cottage-scene.js';
 import { createSwansScene } from './swans-scene.js';
+import { createWinterScene } from './winter-scene.js';
 
 export default {
   ...metadata,
@@ -16,6 +17,7 @@ export default {
       { id: 'marsh', build: createMarshScene },
       { id: 'cottage', build: createCottageScene },
       { id: 'swans', build: createSwansScene },
+      { id: 'winter', build: createWinterScene },
       createReadingScene(reading),
     ] };
   },
