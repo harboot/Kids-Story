@@ -37,6 +37,8 @@ export const SOUNDS = Object.freeze({
   hello: bell([67, 72, 76], .026, { step: .18, duration: .4 }),
   crackle: Array.from({ length: 7 }, (_, i) => noise(84 - (i % 3) * 4, 70, .05, .03, i * .14 + (i % 2) * .05, 5)),
   boing: [tone(60, 72, .2, .03), tone(62, 74, .2, .026, .3)],
+  // Swans: a soft trumpet call; the scene's wing beats reuse `flutter`.
+  trumpet: [tone(62, 67, .3, .03), tone(64, 60, .4, .028, .34), tone(67, 64, .35, .022, .8)],
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 

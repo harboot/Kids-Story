@@ -175,7 +175,7 @@ export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth =
       const k = neck.length === 3;
       if (k) { neck[0].rotation.x = -.18; neck[1].rotation.x = .3; neck[2].rotation.x = -.1; } // a swan's gentle S
       else { neck[0].rotation.x = .32; neck[1].rotation.x = -.22; } // a duck's neck leans forward, head upright
-      neckTurn(.55 * bow + 1.1 * peck - .35 * stretch + 1.2 * huddle - .25 * proud + .8 * curl + .5 * fly - .25 * lookUp,
+      neckTurn(.55 * bow + 1.1 * peck - .35 * stretch + 1.2 * huddle - .25 * proud + .8 * curl + (k ? .62 : .5) * fly - .25 * lookUp,
         .9 * look, .45 * tilt);
       head.rotation.set(.35 * bow - .45 * lookUp - .3 * stretch + .25 * fly - .55 * peck * .2 + .3 * curl - .15 * bob * Math.sin(time * 7),
         .25 * look, .3 * tilt);
