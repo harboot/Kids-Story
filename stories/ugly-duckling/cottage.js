@@ -12,7 +12,7 @@ export const ROOM = Object.freeze({
   window: { x: 3.2, z: -4.98, w: 2, h: 1.7, sill: .9 },
   door: { x: -5.98, z: 1.5, w: 1.6, h: 3 },
   chair: { x: -2.6, z: -2.7, yaw: .75 },
-  basket: { x: 1.9, z: -1.8 },
+  basket: { x: 3.4, z: 2.2 }, // the hen's basket, out of the camera's way between the window and the door
   rug: { x: -.4, z: -1.8 },
   table: { x: -4, z: 3.8 },
   dresser: { x: 5.5, z: -1 },
@@ -125,5 +125,39 @@ export function createCottageRoom(THREE, scene, kit) {
   for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(.12, .12, .8, 7), matte(0x7a5a3e), F.x + 2.1 + (i % 2 ? .12 : -.12), .7, F.z + 1.1 + (i > 1 ? .1 : -.1), 1, 1, 1, room).rotation.z = Math.PI / 2;
   mesh(box, matte(0xf4ead6), -2.6, 3, D - .17, 1.2, .9, .03, room);
   mesh(box, matte(0xc8604a), -2.6, 3, D - .19, .7, .4, .03, room);
+  // Things on the walls, so no wall is bare: checked curtains at the window, a round
+  // clock and a little shelf of jars beside the fireplace, framed pictures, a plate rack,
+  // a coat and hat on pegs by the door, and a calendar.
+  const cloth = matte(0xc8504a), check = matte(0xf4e6d0);
+  for (const side of [-1, 1]) {
+    const x = win.x + side * (win.w / 2 + .25);
+    mesh(box, cloth, x, win.sill + win.h / 2 + .1, -D + .22, .5, win.h + .5, .05, room);
+    for (let k = 0; k < 4; k++) mesh(box, check, x, win.sill + .1 + k * .5, -D + .25, .5, .08, .02, room);
+  }
+  mesh(box, wood, win.x, win.sill + win.h + .4, -D + .24, win.w + 1.2, .08, .08, room);
+  mesh(new THREE.CylinderGeometry(.38, .38, .08, 16), wood, -3.4, 3.4, -D + .2, 1, 1, 1, room).rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.32, .32, .08, 16), matte(0xf8f0dc), -3.4, 3.4, -D + .23, 1, 1, 1, room).rotation.x = Math.PI / 2;
+  for (const [len, a] of [[.22, .5], [.16, 2.2]]) mesh(box, matte(0x2a2420), -3.4 + Math.sin(a) * len / 2, 3.4 + Math.cos(a) * len / 2, -D + .28, .03, len, .02, room).rotation.z = -a;
+  mesh(box, wood, -3.4, 2.3, -D + .28, 1.6, .08, .4, room);
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(.11, .11, .26 + (i % 2) * .08, 8), matte([0xd8a860, 0x8ab0a0, 0xc8604a, 0xe8d8b0][i]), -3.95 + i * .37, 2.47 + (i % 2) * .04, -D + .3, 1, 1, 1, room);
+  // Pictures: a pond with a duck (east wall), flowers and a little house (south wall).
+  for (const [x, z, ry, colors] of [[W - .17, -2.6, -Math.PI / 2, [0x8ac0d8, 0x7aa85a, 0xf4f0e0]], [-.2, D - .17, Math.PI, [0xf0d890, 0xe8706a, 0x7aa85a]], [1.8, D - .17, Math.PI, [0x9ac4e0, 0xc8604a, 0x7aa85a]]]) {
+    const frame = addGroup(THREE, room, 'Picture', x, 2.9, z, ry);
+    mesh(box, matte(0x8a5a34), 0, 0, 0, 1.1, .85, .05, frame);
+    mesh(box, matte(colors[0]), 0, .08, .03, .9, .5, .02, frame);
+    mesh(box, matte(colors[1]), 0, -.22, .03, .9, .2, .02, frame);
+    mesh(round, matte(colors[2]), .15, -.05, .05, .14, .1, .02, frame);
+  }
+  const rack = addGroup(THREE, room, 'Plate rack', W - .2, 3.4, 2.2, -Math.PI / 2);
+  mesh(box, wood, 0, -.45, .1, 2, .08, .25, rack);
+  mesh(box, wood, 0, .45, .02, 2, .08, .1, rack);
+  for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(.24, .24, .03, 14), matte(i % 2 ? 0x6a9ac8 : 0xf4ecdc), -.72 + i * .48, -.15, .08, 1, 1, 1, rack).rotation.x = Math.PI / 2 - .15;
+  for (const [z, color] of [[door.z - 1.3, 0x5a6a8a], [door.z - 1.9, 0x8a6a4a]]) {
+    mesh(box, wood, -W + .2, 2.6, z, .12, .08, .08, room);
+    mesh(box, matte(color), -W + .25, 1.9, z, .12, 1.3, .5, room);
+  }
+  mesh(new THREE.CylinderGeometry(.22, .3, .2, 10), matte(0x6a4a3a), -W + .32, 2.72, door.z - 1.9, 1, 1, 1, room);
+  mesh(box, matte(0xf8f0e0), 4, 3.2, D - .17, .6, .8, .03, room);
+  mesh(box, matte(0xc8504a), 4, 3.5, D - .19, .6, .16, .03, room);
   return { room };
 }

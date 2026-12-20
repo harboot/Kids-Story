@@ -1,6 +1,6 @@
 # The Ugly Duckling — Rencana cerita (8 scene pendek + halaman bacaan)
 
-Status: DISETUJUI pengguna (2026-12-20, semua usulan "ya"). Dikerjakan satu scene per PR (PR pertama: rig burung + scene 1), merge otomatis setelah tes lulus, tanpa tes browser, tanpa deploy. Rincian kode per scene ada di SCENES.md.
+Status: SELESAI (2026-12-20), review v2 scene 1–4 dikerjakan. Semua 8 scene + halaman bacaan sudah merge ke main (PR 272, 274–280), belum di-deploy. Disetujui pengguna 2026-12-20 (semua usulan "ya"). Rincian kode per scene ada di repo, stories/ugly-duckling/SCENES.md.
 Sumber: dongeng Hans Christian Andersen "Den grimme ælling" (1843, domain publik). Desain tokoh asli, **bukan tampilan film atau kartun tertentu**.
 Pola mengikuti `stories/rapunzel.md`, `stories/prambanan.md`, `stories/danau-toba.md`, dan `docs/NEW-STORY.md` di repo. Id cerita: `ugly-duckling`.
 
@@ -122,3 +122,73 @@ Jawaban: 1 ya (lembut), 2 ya, 3 ya, 4 ya, 5 ya, 6 ok.
 4. Scene 6: lewati adegan kacau di rumah petani (susu dan tepung tumpah), cukup petani menolong dengan syal? Usulan: ya, satu momen hangat.
 5. Teks memakai "he" untuk anak itik (seperti Andersen) dan judul "The Ugly Duckling"? Usulan: ya.
 6. Durasi opening ±12 dtk (maks. 13) seperti hasil perbaikan Rapunzel? Usulan: ya.
+
+## 7. Review scene 1–4 (2026-12-20, main 111f555)
+
+Cara cek: keempat opening dirender di Chromium headless (landscape 960×540 dan portrait 540×960, gambar tiap 0,8 dtk sampai pose akhir), ditambah hitungan posisi layar dan arah hadap tiap tokoh terhadap kamera. Lembar gambar sebelum perbaikan: `kids-story/ugly-duckling/review-s1-s4/<scene>-landscape.png` dan `-portrait.png`.
+
+### Scene 1 — The Big Egg: temuan
+Yang sudah baik: set padat (burdock, parit, teratai, dedalu, rumah), telur kecil menetas satu per satu terbaca jelas, close-up wajah anak itik abu-abu saat keluar (8,8–9,6 dtk) bagus dan menghadap kamera.
+- 0,8 dtk: kamera lewat terlalu dekat dengan kepala Induk Bebek: wajahnya terpotong setengah di tepi kanan, daun burdock menutupi.
+- 6,4 dtk (Induk mengetuk telur besar): kamera di belakang seekor anak itik kuning yang menutupi setengah layar; ketukan paruh tidak terlihat.
+- Pose akhir (10,4 dtk dst.): **Induk Bebek tidak terlihat**, tertutup tubuh anak itik abu-abu yang berdiri tepat di antara kamera dan Induk. Anak itik abu-abu terlihat **dari samping** (±67° dari kamera) dan terlalu besar di tengah; satu anak itik kuning tersembunyi di belakangnya.
+- Cahaya pagi dan langit sudah baik.
+
+### Scene 2 — The Farmyard: temuan
+Yang sudah baik: lumbung merah, kandang ayam, sumur, bunga matahari; close-up wajah sedih (8,8 dtk) terbaca.
+- 3,2 dtk (tersandung): anak itik abu-abu terlihat dari belakang, seperti gumpalan abu-abu; wajahnya tidak terlihat.
+- 4,8–5,6 dtk (yang lain tertawa): kepala dan badan anak itik abu-abu yang sangat dekat menutupi sisi kiri layar; bebek halaman, ayam jago, dan kalkun kecil di tengah.
+- 6,4–7,2 dtk: anak itik kuning berlari ke kolam tidak terbaca (terpotong di bawah layar).
+- 10,4 dtk (Induk kembali): Induk berjalan **melintas di depan kamera**, badan putih besar menutupi kiri layar; wajahnya tidak terlihat saat melindungi.
+- Pose akhir: Induk tertutup sebagian oleh anak itik abu-abu, keduanya agak jauh (±230 px), banyak tanah kosong di depan. Portrait: separuh bawah layar tanah kosong.
+- Set: tanah halaman datar polos, dinding lumbung merah polos besar.
+
+### Scene 3 — Running Away: temuan
+Yang sudah baik: langit senja ungu-jingga, alang-alang dan cattail, batang kayu berlumut dan jamur.
+- 1,6–2,4 dtk (berlari): alang-alang menutupi badan anak itik; ia terlihat dari samping/belakang.
+- 6,4 dtk (bebek liar lewat): anak itik hanya punggung di pojok kiri bawah; bebek liar terpotong di tepi kanan.
+- 7,2 dtk (bebek liar terbang): **kamera tertinggal**, bebek liar terpotong di tepi atas.
+- 8,8–9,6 dtk (melompat ke batang kayu): dari belakang.
+- 10,4 dtk (close-up sedih): kepala terpotong di kiri, dilihat dari atas-samping.
+- Pose akhir: wajah **dari samping** (±62°), alis jadi terlihat marah dari sudut itu. Matahari tidak terlihat.
+- Air kolam abu-abu dengan garis putih, terlihat seperti aspal jalan, bukan air senja. Cahaya jingga membuat anak itik tampak cokelat, bukan abu-abu.
+
+### Scene 4 — The Old Cottage: temuan
+Yang sudah baik: api, jendela hujan, nenek berkacamata di kursi goyang, kucing gemuk.
+- 0–0,8 dtk: pembuka berisi lantai dan dinding kosong; anak itik kecil di pojok, dari samping.
+- 5,6 dtk (ayam betina): ayam dilihat dari samping-belakang, telurnya kecil.
+- 7,2 dtk (kucing): kepala anak itik masuk di tepi kiri.
+- 10,4 dtk (bermimpi di jendela): gambar kolam di kaca berupa lingkaran putih konsentris seperti sasaran panah; anak itik dari samping.
+- Pose akhir: anak itik **jauh dan kecil** (±60 px) di ambang pintu, dari samping. Kucing terpotong di kanan.
+- Set: dinding plester polos dan gelap, ruangan rata cokelat-oranye.
+
+### Usulan perbaikan (dikerjakan langsung, tanpa pertanyaan baru)
+Scene 1
+1. Shot pembuka dari tepi selatan parit, lalu bergerak ke sarang tanpa lewat dekat kepala Induk.
+2. Shot ketukan dari depan-samping (paruh dan telur terlihat), tanpa anak itik kuning di depan lensa: tempat anak itik kuning diatur ulang.
+3. Pose akhir: Induk berdiri di kiri depan, anak itik abu-abu di kanan, menghadap kamera tiga perempat, anak itik kuning di kedua sisi; tidak ada yang tertutup.
+
+Scene 2
+1. Shot tersandung dari depan jalur (wajahnya terlihat).
+2. Shot tertawa dari samping anak itik (ia tidak menutupi lensa), wajah para penertawa menghadap kamera.
+3. Induk kembali lewat belakang anak itik, bukan di depan kamera; pose akhir Induk di kiri, anak itik di kanan, sedikit lebih dekat.
+4. Set: tumpukan jerami, karung, peti, bunga di kaki pagar, ayam betina mematuk, jendela dan tanda silang putih di lumbung.
+
+Scene 3
+1. Kamera berlari di depan anak itik (wajah ke kamera), tidak dari belakang alang-alang.
+2. Shot bebek liar dari seberang kolam: bebek di depan, wajah anak itik penuh harap di tengah.
+3. Shot terbang lebih lebar dan mengikuti seluruh lengkung terbang (tidak terpotong).
+4. Melompat ke batang kayu dan close-up dilihat dari depan; pose akhir wajah tiga perempat.
+5. Air kolam warna senja (lila-jingga) dengan kilau keemasan; cahaya sedikit kurang jingga agar anak itik tetap abu-abu.
+
+Scene 4
+1. Pembuka dekat di pintu: anak itik basah masuk menghadap kamera.
+2. Ayam betina dan kucing dilihat dari depan, tanpa kepala anak itik di tepi.
+3. Mimpi di jendela: kolam oval lembut dengan riak, teratai, dan anak itik kecil; wajah anak itik tiga perempat di depan jendela.
+4. Pose akhir: anak itik berhenti di dalam dekat pintu, lebih dekat ke kamera, menoleh ke kamera; kucing tidak terpotong.
+5. Set: hiasan dinding (bingkai, rak piring kecil, jam), tirai jendela, cahaya perapian lebih hangat di dinding.
+
+Durasi opening tetap (12–14 dtk). Ukuran tokoh dan aturan tes tidak berubah.
+
+### Status perbaikan (2026-12-20)
+Semua usulan scene 1–4 di atas dikerjakan dalam satu PR (lihat thread), tanpa deploy. Lembar gambar sesudah: `kids-story/ugly-duckling/review-s1-s4/<scene>-landscape-after.png` dan `-portrait-after.png`. Sisa kecil: di scene 4 kamera sempat lewat dekat anak itik saat ia masuk (±2,4 dtk), dan di scene 1 anak itik abu-abu yang meringkuk sedikit menyembul di dasar telur besar (sudah begitu sejak awal).

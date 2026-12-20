@@ -25,17 +25,21 @@ export const HATCH_STEPS = Object.freeze({
 });
 const S = HATCH_STEPS;
 export const HATCH_LAYOUT = Object.freeze({
-  mother: { nest: [0, 0, 0], side: [-1.5, 0, -.1], knock: [-.8, 0, -.6] },
+  // She steps aside, knocks on the big egg from its west side and steps back; to welcome
+  // him she comes to the front-left of the nest (left of him in the final shot, never behind him).
+  mother: { nest: [0, 0, 0], side: [-1.5, 0, -.1], knock: [-1.15, 0, -.6], welcome: [-1, 0, .55] },
   // Small eggs under Mother Duck, and where each duckling hops to once it has hatched.
   eggs: [[-.52, .3], [.5, .36], [-.44, -.38], [.46, -.34]],
-  chicks: [[1.25, 0], [.95, -.8], [-.35, -1.42], [-1, .8]],
+  // Spread round the nest so none stands in front of Mother Duck or the grey duckling.
+  chicks: [[-1.5, .8], [1.25, .1], [-1.15, -1.05], [.95, -.9]],
   bigEgg: [0, -.82],
-  grey: { out: [.3, 0, .6] },
+  grey: { out: [.35, 0, .1] },
 });
 const L = HATCH_LAYOUT;
 const NEST_FLOOR = .1;
+const WELCOME_WALK = .8;
 const walkOff = createPathMover([L.mother.nest, [-.9, 0, .35], L.mother.side]);
-const greyPath = createPathMover([[L.bigEgg[0], 0, L.bigEgg[1]], [.18, 0, -.1], L.grey.out]);
+const greyPath = createPathMover([[L.bigEgg[0], 0, L.bigEgg[1]], [.15, 0, -.4], L.grey.out]);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 /** Feet height at (x, z): the nest floor inside, over the woven rim, the grass outside. */
@@ -52,20 +56,20 @@ export const HATCH_POSE = {
 };
 const BIG = [L.bigEgg[0], 0, L.bigEgg[1]];
 const MOTHER_TO_EGG = yawTo(L.mother.knock, BIG);
-const MOTHER_TO_GREY = turnPart(yawTo(L.mother.side, L.grey.out), yawTo(L.mother.side, HATCH_POSE.position), .3);
-const GREY_FRONT = turnPart(yawTo(L.grey.out, HATCH_POSE.position), yawTo(L.grey.out, L.mother.side), .45);
+const MOTHER_TO_GREY = turnPart(yawTo(L.mother.welcome, L.grey.out), yawTo(L.mother.welcome, HATCH_POSE.position), .5);
+const GREY_FRONT = turnPart(yawTo(L.grey.out, HATCH_POSE.position), yawTo(L.grey.out, L.mother.welcome), .15);
 export const HATCH_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // The moat in the morning: lily pads, reeds and the willow over the water.
-    { t: 0, look: [-4.6, 1.3, -1], angle: .9, distance: 4, height: .4 },
+    // The moat in the morning from the south bank: lily pads, reeds and the willow.
+    { t: 0, look: [-5, 1, -.5], angle: .72, distance: 5.3, height: .5 },
     // Mother Duck on her nest under the burdock leaves; she stands and steps aside.
     { t: 1.7, look: [0, .75, 0], angle: .35, distance: 3.6, height: .75 },
     // The small eggs crack one by one: yellow ducklings pop out.
     { t: 3, look: [.1, .5, 0], angle: .55, distance: 2.8, height: .9 },
     { t: 4.5, look: [.6, .5, .1], angle: .9, distance: 2.6, height: .9 },
-    // She knocks on the big egg at the back of the nest.
-    { t: 5.9, look: [-.5, .75, -.6], angle: -.4, distance: 2.8, height: .6 },
+    // She knocks on the big egg at the back of the nest: her beak and the egg from the front.
+    { t: 5.9, look: [-.4, .75, -.7], angle: -.2, distance: 2.6, height: .6 },
     // It rocks, cracks, and the grey duckling tumbles out.
     { t: 7.3, look: [0, .75, -.75], angle: .12, distance: 2.5, height: .55 },
     { t: 8.3, look: [.05, .9, -.6], angle: .2, distance: 2.2, height: .45 },
@@ -216,17 +220,28 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     let spot, facing;
     if (!at(S.walk[0])) { spot = L.mother.nest; facing = 0; }
     else if (!at(S.walk[1])) { const p = walkOff.progress(smooth(span(t, S.walk))); spot = p.position; facing = p.yaw; }
-    else if (settled || t >= S.back[1]) { spot = L.mother.side; facing = MOTHER_TO_GREY; }
+    else if (settled || t >= S.welcome[0] + WELCOME_WALK) { spot = L.mother.welcome; facing = MOTHER_TO_GREY; }
+    else if (t >= S.welcome[0]) {
+      // She steps forward to the front-left of the nest to welcome him.
+      const u = smooth(span(t, [S.welcome[0], S.welcome[0] + WELCOME_WALK]));
+      spot = L.mother.side.map((v, i) => v + (L.mother.welcome[i] - v) * u);
+      facing = yawTo(L.mother.side, L.mother.welcome);
+    }
+    else if (t >= S.back[1]) { spot = L.mother.side; facing = yawTo(L.mother.side, BIG); }
     else if (t < S.approach[0]) { spot = L.mother.side; facing = yawTo(L.mother.side, BIG); }
-    else {
-      const u = t < S.back[0] ? smooth(span(t, S.approach)) : 1 - smooth(span(t, S.back));
+    else if (t < S.back[0]) {
+      const u = smooth(span(t, S.approach));
       spot = L.mother.side.map((v, i) => v + (L.mother.knock[i] - v) * u);
-      facing = t < S.back[0] ? MOTHER_TO_EGG : yawTo(L.mother.side, BIG);
+      facing = MOTHER_TO_EGG;
+    } else {
+      const u = 1 - smooth(span(t, S.back));
+      spot = L.mother.side.map((v, i) => v + (L.mother.knock[i] - v) * u);
+      facing = yawTo(L.mother.side, BIG);
     }
     mother.object.position.set(spot[0], footY(spot[0], spot[2]), spot[2]);
     motherHeading = settled ? MOTHER_TO_GREY : turnToward(motherHeading, facing, dt, 3);
     mother.object.rotation.y = motherHeading;
-    const walking = settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, [S.approach[0], S.approach[1] - .05], .2) + hold(t, [S.back[0], S.back[1] - .05], .2);
+    const walking = settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, [S.approach[0], S.approach[1] - .05], .2) + hold(t, [S.back[0], S.back[1] - .05], .2) + hold(t, [S.welcome[0], S.welcome[0] + WELCOME_WALK - .05], .2);
     const knocking = settled ? 0 : hold(t, S.knock, .25);
     const welcome = settled ? .35 : hold(t, [S.welcome[0], S.settle + 1], .6);
     mother.pose(dt, {
