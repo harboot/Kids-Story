@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, proposalTint } from './ground.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
 import { addMountainFlanks, addTropicalFlanks } from './landscape.js';
@@ -78,11 +79,11 @@ export function createProposalScene({ THREE, scene, audio, reducedMotion = () =>
   const sound = createCueSound(audio, SOUNDS);
   const courtyard = createCourtyardDetails(THREE, scene, kit, sound);
   const land = addGroup(THREE, scene, 'Palace courtyard');
-  const grass = matte(0x7b9360), gravel = matte(0xc8ae86), trim = matte(0x9d775b);
-  mesh(box, grass, 0, -.19, 0, 85, .35, 73, land);
-  mesh(box, gravel, 0, -.033, .2, 9.4, .067, 12.4, land);
+  const trim = matte(0x9d775b);
+  // One patterned floor: flowery grass round the gravel court (the court is a colour of the floor).
+  createSetGround(THREE, land, { size: 90, tint: proposalTint() });
   for (let i = 0; i < 30; i++) for (const x of [-4.8, 4.8]) {
-    mesh(box, trim, x, .035, -5.9 + i * .421, .16, .066, .40, land);
+    mesh(box, trim, x, .02, -5.9 + i * .421, .16, .066, .40, land);
   }
   // A red carpet runs from the pendopo steps toward the camera.
   mesh(box, matte(0xa4434a), 0, .005, -.6, 1.25, .02, 2.4, land);

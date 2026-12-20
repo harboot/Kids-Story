@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, dawnTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addMountainFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
@@ -124,8 +125,8 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   const sky = scene.background.clone(), glowSky = new THREE.Color(0xd9906a);
   const fog = scene.fog.color.clone(), glowFog = new THREE.Color(0xb98479);
   const land = addGroup(THREE, scene, 'Village before dawn');
-  mesh(box, matte(0x5f6e52), 0, -.19, 0, 100, .37, 100, land);
-  for (let i = 0; i < 6; i++) mesh(box, matte(i % 2 ? 0x6a7a55 : 0x5d6d4c), rx + 6 + i * 2.2, -.01, rz - 3, 2, .04, 18, land);
+  // One patterned floor: the packed rice yard, the field strips and scorched ground by the fires.
+  createSetGround(THREE, land, { size: 100, tint: dawnTint(L, riceYard) });
   addForest(THREE, scene, kit).position.set(rx, 0, rz - 6);
   addMountainFlanks(THREE, scene, kit);
   for (const house of L.houses) createWoodenHouse(THREE, scene, kit, ...house);

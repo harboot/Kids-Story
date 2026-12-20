@@ -86,7 +86,7 @@ export const riceYardHouse = [-9.1, -2.71, 1.1, .18, 0];
 
 export function createRiceYard(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
-  mesh(box, matte(0xb39a73), riceYard.x, .009, riceYard.z, 4.2, .027, 3);
+  // The packed earth of the yard is painted in the scene's floor (dawnTint).
   const wood = matte(0x966746), rim = matte(0xb28a60), shade = matte(0x5d4340);
   const trough = addGroup(THREE,scene,'Wooden lesung',riceYard.x,0,riceYard.z);
   mesh(box,wood,0,.24,0,2.83,.43,.72,trough);

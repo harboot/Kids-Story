@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, fleeTint } from './ground.js';
 import { addTropicalFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
 import { createBuilders, createDistantTemples } from './midnight-scene.js';
@@ -63,13 +64,12 @@ export function fleeGround(x, z) {
 function createRiverSide(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Temple field by the river');
-  mesh(box, matte(0x6d795c), 0, -.19, 0, 110, .37, 110, land);
-  mesh(box, matte(0x9a8a74), -1, -.02, -.6, 9, .05, 8, land);
-  // A gentle river along the east side of the field.
-  const bank = matte(0x76836a), water = matte(0x4f8590), current = matte(0x5b97a0);
+  // One patterned floor: grass, the work site and the river's bed and banks.
+  createSetGround(THREE, land, { size: 110, tint: fleeTint(L) });
+  // A gentle river along the east side of the field (its banks are in the floor).
+  const water = matte(0x4f8590), current = matte(0x5b97a0);
   for (let i = 0; i < 24; i++) {
     const z = -40 + i * 3.6, x = L.river + 1.3 * Math.sin(i * .5);
-    mesh(box, bank, x, .01, z, 4.4, .02, 3.8, land).rotation.y = .12 * Math.cos(i * .5);
     mesh(box, water, x, .025, z, 3.2, .02, 3.8, land).rotation.y = .12 * Math.cos(i * .5);
     mesh(box, current, x + .3 * Math.sin(i), .03, z, .6, .01, 1.2, land);
     mesh(facet, matte(0x7c7a76), x + (i % 2 ? 2 : -2), .12, z + .8, .35, .2, .3, land);

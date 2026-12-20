@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, summonTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createBuilders } from './midnight-scene.js';
@@ -64,7 +65,8 @@ export function summonGround(x, z) {
 function createHill(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Rocky hill at the forest edge');
-  mesh(box, matte(0x4f5f4c), 0, -.19, 0, 90, .35, 90, land);
+  // One patterned floor: dark grass, moss and grey grit round the rocks.
+  createSetGround(THREE, land, { size: 90, tint: summonTint() });
   mesh(round, matte(0x5a6a55), 0, -.6, -1, 9, 1.1, 7, land);
   const rock = [matte(0x6f7480), matte(0x878a94), matte(0x5d616c)];
   // The flat meditation rock.
