@@ -41,6 +41,11 @@ export const SOUNDS = Object.freeze({
   bell: bell([48, 55, 60], .04, { step: .01, duration: 2.6, wave: 'triangle' }),
   hiya: [noise(66, 78, .22, .032, 0, 1.2), tone(50, 45, .16, .036, .2)],
   chime: bell([79, 83, 86, 91], .02, { step: .16, duration: .7 }),
+  bubble: [tone(72, 84, .12, .026), tone(76, 88, .1, .022, .16), tone(79, 91, .1, .02, .3)],
+  laugh: [tone(55, 52, .16, .034), tone(57, 53, .16, .032, .24), tone(59, 55, .18, .03, .48)],
+  clack: [noise(84, 78, .06, .034, 0, 4), noise(84, 78, .06, .034, .2, 4), noise(86, 80, .06, .03, .4, 4)],
+  boing: [tone(55, 79, .35, .032), tone(79, 60, .4, .026, .35)],
+  treasure: bell([76, 79, 84, 88, 91, 96], .022, { step: .09, duration: .5 }),
   wood: [noise(72, 64, .08, .036, 0, 3), noise(74, 66, .08, .03, .3, 3), noise(76, 68, .08, .024, .6, 3)],
 });
 

@@ -70,6 +70,14 @@ dibuka lewat `?story=monkey-king`.
   membungkuk, kung fu, jadi burung, lompat tinggi, terbang pertama dengan awan. Ketuk Wukong: berubah wujud
   bergantian (burung, kelinci, pinus). Story tap awan: terbang keliling kuil (`RIDE`, `RIDE_CINEMATIC`).
   Ketuk lain: Guru, lonceng, tungku dupa, 2 boneka latihan, 2 kelompok murid, bangau.
+- `sea-people.js` — `createDragonKing` (kepala naga, jubah, ekor; channel welcome/gape/point/laugh), `createShrimpGuard`
+  (pedang/tombak, salut atau jungkir balik), `createCrab` (capit naik dan berbunyi). Ketukan ulang diantre (`pending`).
+- `seapalace.js` — istana bawah laut scene 4: `PALACE_LAYOUT`, `palaceGround`, `palaceTint` (cincin ubin giok-mutiara di
+  pasir beriak), pilar karang di r 17.4, singgasana karang, peti harta, kerang raksasa + mutiara, guci, karang, rumput laut,
+  berkas cahaya, ubur-ubur, kawanan ikan (instanced), penyu, gelembung.
+- `palace-scene.js` — scene 4 **The Golden Staff**: Wukong menyelam, disambut Raja Naga, menolak dua senjata, pilar besi
+  bersinar lalu mengecil ke tangannya, berputar, jadi jarum, kembali. Ketuk tongkat = membesar setinggi menara lalu kembali;
+  ketuk Wukong = memutar tongkat.
 
 ## Tes
 

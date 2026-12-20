@@ -13,6 +13,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'temple',
   title: 'Learning Magic',
   text: 'The Monkey King climbed to a mountain temple to learn from wise Master Subodhi. He learned to change shape, jump very high and fly on a magic cloud.',
+}), Object.freeze({
+  id: 'palace',
+  title: 'The Golden Staff',
+  text: 'Wukong dived down to the Dragon King\u2019s palace under the sea. There he found a magic golden staff that could grow as tall as a tower or as tiny as a needle.',
 })]);
 
 export const metadata = Object.freeze({
