@@ -9,6 +9,7 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createHero } from './characters.js';
 import { createCrane, createDeer } from './critters.js';
+import { addMountainDecor } from './decor.js';
 import { createMagicPuff, leapArc } from './magic.js';
 import { createMonkeyGroup } from './monkeys.js';
 import { createFlowerFruitMountain, createRainbow, MOUNTAIN_LAYOUT, mountainGround, waterfallTarget } from './mountain.js';
@@ -74,6 +75,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   addMonkeySky(THREE, scene, { top: 0x6fb2e6, horizon: 0xf3e4c8, clouds: 0xfff6ea, sun: { direction: [.6, .35, .5], color: 0xfff2c0, size: 4.5 } });
   const sound = createStorySound(audio);
   const set = createFlowerFruitMountain(THREE, scene, kit);
+  const decor = addMountainDecor(THREE, scene, kit, MOUNTAIN_LAYOUT);
   const rainbow = createRainbow(THREE, scene, { x: MOUNTAIN_LAYOUT.pool.x, y: 0, z: MOUNTAIN_LAYOUT.pool.z + .4, radius: 3.2 });
   const stone = createMagicStone(THREE, scene, kit, { x: L.stone[0], z: L.stone[1], ledge: L.ledge, sound });
   const wukong = createHero(THREE, scene, kit, 'wukong', { x: L.wukong[0], z: L.wukong[1], yaw: L.wukong[2], look: 'wild', sound });
@@ -156,6 +158,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     rainbow.update(dt);
     stone.update(dt);
     set.update(dt);
+    decor.update(dt);
     puff.update(dt);
     sparkles.update(dt);
   }
@@ -164,7 +167,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const action of [clock, shine, storyTap]) action.reset();
     wukong.reset();
     wukong.object.position.y = 0;
-    for (const thing of [stone, crane, deer, rainbow, set, ...groups]) thing.reset();
+    for (const thing of [stone, crane, deer, rainbow, set, decor, ...groups]) thing.reset();
     puff.clear(); sparkles.clear();
     update(0);
   }

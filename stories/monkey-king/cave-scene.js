@@ -12,6 +12,7 @@ import { CAVE_LAYOUT, caveGround, createWaterCurtainCave } from './cave.js';
 import { createHero } from './characters.js';
 import { createMagicPuff, leapArc } from './magic.js';
 import { createMonkey, createMonkeyGroup } from './monkeys.js';
+import { addCaveDecor, CAVE_DECOR_LAYOUT } from './decor.js';
 import { metadata } from './metadata.js';
 
 // Scene 2, "King of the Monkeys": inside the Water Curtain Cave. Daylight shines
@@ -32,7 +33,13 @@ export const CAVE_SCENE_LAYOUT = Object.freeze({
   ],
 });
 const L = CAVE_SCENE_LAYOUT;
-export const caveSceneGround = caveGround;
+// The banner poles and braziers of the decor stand inside the cameras' reach.
+export const caveSceneGround = (x, z) => {
+  let h = caveGround(x, z);
+  if (CAVE_DECOR_LAYOUT.banners.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < .6)) h = Math.max(h, 3.5);
+  if (CAVE_DECOR_LAYOUT.braziers.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < .5)) h = Math.max(h, 1.3);
+  return h;
+};
 export const CAVE_STEPS = Object.freeze({ leap: [2.2, 3.4], wonder: [3.6, 6.2], call: [6.2, 7.8], monkeys: [7.2, 10.4], walk: [8.6, 10.4], hop: [10.4, 11.2], crown: [11.2, 12.4], cheer: [11.4, 12.8], settle: 13.4 });
 const S = CAVE_STEPS;
 export const CAVE_INTRO = Object.freeze({
@@ -77,6 +84,7 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
   scene.add(glow);
   const sound = createStorySound(audio);
   const set = createWaterCurtainCave(THREE, scene, kit, { sound });
+  const decor = addCaveDecor(THREE, scene, kit, CAVE_LAYOUT, { createMonkey });
   const wukong = createHero(THREE, scene, kit, 'wukong', { x: L.seat[0], z: L.seat[1], yaw: 0, look: 'wild', sound });
   // The crown of flowers the monkeys give him.
   const crown = addGroup(THREE, wukong.head, 'Flower crown', 0, .3, 0);
@@ -182,6 +190,7 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
     set.vine.rotation.x = .35 * swing * Math.sin(clockTime * 2.4);
     swinger.update(dt);
     set.update(dt);
+    decor.update(dt);
     puff.update(dt);
     sparkles.update(dt);
   }
@@ -191,7 +200,7 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
     heading = 0; clockTime = 0; swing = 0;
     wukong.reset();
     wukong.object.position.y = L.seatHeight;
-    for (const thing of [set, swinger, ...groups]) thing.reset();
+    for (const thing of [set, decor, swinger, ...groups]) thing.reset();
     puff.clear(); sparkles.clear();
     update(0);
   }
