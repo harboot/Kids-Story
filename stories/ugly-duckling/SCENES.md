@@ -66,3 +66,11 @@ Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`WINTER_STEPS`, 13 dtk): anak itik meringkuk di tepi es dan gemetar pelan (kamera tidak bergetar) → petani (memanggul kayu bakar) dan anaknya (menarik kereta luncur berisi kayu) berjalan di salju (1–5) → anak petani menunjuk (4,2–5,8) → petani berlutut (5–6), menyelimutinya dengan syal merah (6–7,6) dan mengangkatnya (7,6–8,8) → berjalan ke arah pondok (9–11,6) → berbalik dan tersenyum, anak melambai (11,4–13).
 - Ketuk cerita: anak itik meringkuk nyaman di syal dalam gendongan petani (`WARM_REPLAY`).
 - Klik lain: petani, anak petani, manusia salju (bergoyang), kereta kayu bakar, rubah (mengintip keluar dan mengibas ekor), burung gereja (melompat dan mengepak).
+
+## Scene 7 — Spring Wings (`spring`, spring-scene.js, orchard.js)
+- Latar: pagi musim semi di peternakan. `orchard.js`: padang hijau, lumbung kecil merah dengan pintu terbuka ke timur dan jerami di dalam, pohon-pohon apel berbunga, bukit kecil berumput (`knoll`) di utara, dan di bawahnya danau taman dengan tiga angsa, dedalu musim semi, dan sungai kecil dari kebun ke danau.
+- Anak itik memakai `growth: .55`: lebih besar, leher tiga ruas, bulu abu-abu keputihan.
+- Kamera: satu titik di belakang bukit kecil, berputar di tempat. Pose akhir: dari atas bahunya ke danau dengan tiga angsa.
+- Opening (`SPRING_STEPS`, 12,6 dtk): ia keluar dari lumbung ke sinar matahari (0,3–2,8) → merentangkan sayap (2,6–4,2) → berlari sambil mengepak (4–5) → terbang pertama kali naik melewati pohon apel berbunga (5–11,4; kelopak beterbangan, kamera di sampingnya) → melihat danau dan angsa (9,4) → meluncur turun dan mendarat di bukit kecil (11–11,8).
+- Ketuk cerita: ia terbang memutar sekali di atas kebun lalu mendarat lagi (`LOOP_REPLAY`).
+- Klik lain: angsa di danau (menegakkan leher dan memanggil), pohon apel (bergoyang, kelopak jatuh lebih banyak), domba kecil (melompat, mengembik), kelinci (melompat), kupu-kupu (terbang memutar lebih lebar), sarang burung di tiang (anak burung mencicit).
