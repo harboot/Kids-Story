@@ -26,7 +26,7 @@ import { createGoldenStaff } from './magic.js';
 //             heads blink and open their mouths for 'surprised')
 const TAU = Math.PI * 2;
 export const POSE_CHANNELS = Object.freeze(['walk', 'wave', 'bow', 'point', 'cheer', 'kungfu', 'kick', 'crouch',
-  'ride', 'surf', 'hold', 'lookUp', 'look', 'carry', 'palms', 'yawn', 'leap']);
+  'ride', 'surf', 'hold', 'lookUp', 'look', 'carry', 'palms', 'yawn', 'leap', 'munch']);
 
 // name, height, body preset, colours. Wukong is as tall as the others (user, 2026-12-20).
 export const CAST = Object.freeze({
@@ -321,7 +321,7 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       rig.reset();
       const tw = mover.update(travel), c = travel;
       const walk = c.walk;
-      const busyArms = Math.max(c.carry, c.hold, c.palms, c.ride, c.surf, c.kungfu, c.cheer);
+      const busyArms = Math.max(c.carry, c.hold, c.palms, c.ride, c.surf, c.kungfu, c.cheer, c.munch);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { armFree: 1 - busyArms, hip: id === 'wukong' ? .5 : .4 });
       // Hops and the somersault (Wukong), a leap (any hero the scene lifts), and the ride seat.
       // The somersault turns round his middle (half his height), not round his feet.
@@ -350,6 +350,10 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       turn('leftElbow', -1.6 * c.kungfu - .3 * c.cheer - 1.6 * c.palms - 1 * c.ride - 1 * c.carry);
       turn('rightShoulder', -1.6 * c.point - .5 * c.kungfu - 2.6 * c.cheer - 1.2 * c.palms - .5 * c.ride - .45 * c.hold, -.6 * c.palms, -.3 * c.cheer - 1.1 * c.surf + .2 * c.palms);
       turn('rightElbow', -.1 * c.point - 1.9 * c.kungfu - .3 * c.cheer - 1.6 * c.palms - 1 * c.ride - 1.1 * c.hold);
+      // Munching (a peach): the left hand up at the mouth, the head bobbing as he chews.
+      turn('leftShoulder', -1.25 * c.munch, .35 * c.munch, .15 * c.munch);
+      turn('leftElbow', -2.2 * c.munch);
+      turn('head', .06 * c.munch * Math.sin(waving * 1.4), 0, 0);
       wavePose(turn, c.wave, waving, { side: 'left' });
       // A yawn (Bajie): arms stretch up and the head tips back.
       const yawn = Math.max(c.yawn, v === 1 && id === 'bajie' ? act : 0);

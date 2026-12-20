@@ -17,6 +17,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'palace',
   title: 'The Golden Staff',
   text: 'Wukong dived down to the Dragon King\u2019s palace under the sea. There he found a magic golden staff that could grow as tall as a tower or as tiny as a needle.',
+}), Object.freeze({
+  id: 'heaven',
+  title: 'Trouble in Heaven',
+  text: 'In the palace above the clouds, Wukong ate the magic peaches and made a big mess. He turned into many monkeys, and nobody could catch him!',
 })]);
 
 export const metadata = Object.freeze({

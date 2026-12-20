@@ -3,6 +3,7 @@ import { createStoneScene } from './stone-scene.js';
 import { createCaveScene } from './cave-scene.js';
 import { createTempleScene } from './temple-scene.js';
 import { createPalaceScene } from './palace-scene.js';
+import { createHeavenScene } from './heaven-scene.js';
 
 export default {
   ...metadata,
@@ -12,6 +13,7 @@ export default {
       { id: 'cave', build: createCaveScene },
       { id: 'temple', build: createTempleScene },
       { id: 'palace', build: createPalaceScene },
+      { id: 'heaven', build: createHeavenScene },
     ] };
   },
 };

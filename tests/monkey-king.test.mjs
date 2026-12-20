@@ -11,6 +11,7 @@ import { SHINE, SHINE_CINEMATIC, STONE_INTRO, STONE_LAYOUT, STONE_STEPS, stoneGr
 import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround } from '../stories/monkey-king/cave-scene.js';
 import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround } from '../stories/monkey-king/temple-scene.js';
 import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
+import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -20,11 +21,12 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // so no scene asks him to be the largest figure.
 checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple and the sea palace (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace and heaven (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
   for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
   for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale);
+  for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -341,6 +343,44 @@ test('The Golden Staff: Wukong dives to the sea palace, refuses the guards\u2019
     assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
   scene.reset();
   assert.ok(pillar.visible && hero.position.y > 5);
+  loader.unload();
+});
+
+test('Trouble in Heaven: Wukong eats the peaches, turns into five monkeys, and two soldiers bump together', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('heaven'), { playCue: cue => { cues.push(cue); return true; } });
+  const hero = scene.scene.getObjectByName('Sun Wukong'), mess = scene.scene.getObjectByName('Peach mess');
+  const copies = () => scene.scene.children.filter(node => /^Wukong copy \d$/.test(node.name) && node.visible).length;
+  const L = HEAVEN_SCENE_LAYOUT, S = HEAVEN_STEPS;
+  assert.ok(hero.position.y > 2, 'he rides in high on his cloud');
+  assert.equal(mess.visible, false);
+  run(scene, (S.munch[0] + S.munch[1]) / 2);
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < .05, 'down in the peach garden');
+  assert.ok(hero.getObjectByName('Held peach').visible, 'munching a peach');
+  run(scene, S.clone + .3 - (S.munch[0] + S.munch[1]) / 2);
+  assert.ok(mess.visible, 'a big mess');
+  assert.equal(copies(), 4, 'five Wukongs');
+  run(scene, (S.sit[0] + S.sit[1]) / 2 - S.clone - .3);
+  const soldier = scene.scene.getObjectByName('Heavenly soldier');
+  assert.ok(soldier.getObjectByName('Soldier body').position.y < -.3, 'bumped down onto the floor');
+  run(scene, S.settle + 1.5 - (S.sit[0] + S.sit[1]) / 2);
+  assert.equal(copies(), 0);
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6);
+  for (const cue of ['whoosh', 'leap', 'peach', 'munch', 'pop', 'gong', 'clones', 'boing', 'gasp']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'wukong');
+  assert.equal(target.cinematic(), CLONE_CINEMATIC);
+  target.onTap({});
+  run(scene, CLONE.show + .4);
+  assert.equal(copies(), 4);
+  run(scene, CLONE.end + 1 - CLONE.show - .4);
+  assert.equal(copies(), 0);
+  scene.tapTargets.find(entry => entry.id === 'peach-tree').onTap({});
+  run(scene, (CATCH.munch[0] + CATCH.munch[1]) / 2);
+  assert.ok(hero.getObjectByName('Held peach').visible, 'caught the falling peach');
+  for (const id of ['jade-emperor', 'soldier-1', 'soldier-2', 'soldier-3', 'peach-fairies', 'crane', 'magic-cloud', 'sky-dragon', 'heaven-gong'])
+    assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  scene.reset();
+  assert.ok(hero.position.y > 2 && !mess.visible && copies() === 0);
   loader.unload();
 });
 

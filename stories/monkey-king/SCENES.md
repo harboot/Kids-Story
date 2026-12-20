@@ -78,6 +78,15 @@ dibuka lewat `?story=monkey-king`.
 - `palace-scene.js` — scene 4 **The Golden Staff**: Wukong menyelam, disambut Raja Naga, menolak dua senjata, pilar besi
   bersinar lalu mengecil ke tangannya, berputar, jadi jarum, kembali. Ketuk tongkat = membesar setinggi menara lalu kembali;
   ketuk Wukong = memutar tongkat.
+- `heaven-people.js` — `createJadeEmperor` (act shock/facepalm/point), `createSoldier` (act run/sit/look/alarm; helm
+  berputar saat duduk dan kembali pelan ke depan), `createFairies` (dua peri taman persik, act gasp).
+- `heaven.js` — istana langit scene 5: `HEAVEN_LAYOUT`, `heavenTerrain`, `heavenGround`, lantai marmer berpetak dengan
+  cincin giok, medali awan dan jalan kekaisaran emas; aula Kaisar di teras marmer, dua menara, pilar awan, langkan,
+  lautan awan (instanced), aliran awan dengan jembatan giok berpelangi, taman persik, gong, tungku dupa, naga langit
+  (segmen diarahkan dengan heading yang di-unwrap), pulau melayang dan pelangi. `addRoof` kini diekspor dari temple.js.
+- `heaven-scene.js` — scene 5 **Trouble in Heaven**: Wukong datang dengan awan, memetik dan makan persik (channel
+  `munch` baru di characters.js), prajurit berlari datang, Wukong meniup bulu jadi lima (createMirrorClones), dua
+  prajurit bertabrakan, Kaisar menepuk dahi. Ketuk Wukong = menggandakan diri; pohon persik = Wukong menangkap persik.
 
 ## Tes
 
