@@ -8,6 +8,7 @@ import { LONELY_REPLAY, MARSH_INTRO, MARSH_LAYOUT, MARSH_POSE, MARSH_STEPS, mars
 import { COTTAGE_INTRO, COTTAGE_LAYOUT, COTTAGE_POSE, COTTAGE_STEPS, DREAM_REPLAY, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
 import { SWANS_INTRO, SWANS_LAYOUT, SWANS_POSE, SWANS_STEPS, WISH_REPLAY, swansGround } from '../stories/ugly-duckling/swans-scene.js';
 import { WARM_REPLAY, WINTER_INTRO, WINTER_LAYOUT, WINTER_POSE, WINTER_STEPS, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
+import { LOOP_REPLAY, SPRING_INTRO, SPRING_LAYOUT, SPRING_POSE, SPRING_STEPS, springGround } from '../stories/ugly-duckling/spring-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -19,7 +20,7 @@ const near = (object, [x, z], within = .05) => Math.hypot(object.position.x - x,
 // The grey duckling is not the largest figure (Mother Duck, swans and people are
 // bigger): a documented exception the user approved (2026-12-20). Close-ups and a low
 // camera keep him the centre of every scene instead.
-checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow)$/ });
+checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow|lamb|rabbit|butterfly|bird-nest)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Moat bank cameras clear the nest, burdock and willow at scale ${scale}`, () => {
@@ -226,5 +227,36 @@ test('The farmer wraps him in a red scarf and carries him toward the cottage', (
   target.onTap();
   scene.reset();
   assert.ok(near(grey, [start[0], start[2]]) && scarf.scale.x < .01);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Orchard cameras clear the barn, apple trees and knoll at scale ${scale}`, () => {
+  for (const plan of [SPRING_INTRO, LOOP_REPLAY]) assertCameraClear(plan, springGround, 30, scale, SPRING_POSE);
+});
+
+test('He walks out of the barn, flies over the apple trees and lands on the knoll by the lake', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('spring'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('spring'), 6);
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  assert.ok(scene.scene.getObjectByName('Barn') && scene.scene.getObjectByName('Park lake'));
+  assert.equal(scene.scene.getObjectsByProperty('name', 'Swan').length, 3);
+  const clock = { t: 0 };
+  runTo(scene, clock, SPRING_STEPS.out[1]);
+  const out = SPRING_LAYOUT.out.at(-1);
+  assert.ok(near(grey, [out[0], out[2]]) && grey.position.y === 0, 'he has walked out of the barn');
+  runTo(scene, clock, (SPRING_STEPS.fly[0] + SPRING_STEPS.fly[1]) / 2);
+  assert.ok(grey.position.y > 4.4, 'he flies high over the apple trees');
+  assert.ok(cues.includes(SOUNDS.flutter) && cues.includes(SOUNDS.wonder));
+  run(scene, SPRING_STEPS.settle + 2 - clock.t);
+  const land = SPRING_LAYOUT.flight.at(-1);
+  assert.ok(near(grey, [land[0], land[2]]) && Math.abs(grey.position.y - land[1]) < .01, 'he has landed on the knoll');
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  run(scene, 3);
+  assert.ok(grey.position.y > 2.5, 'he flies a loop');
+  scene.reset();
+  assert.ok(near(grey, [SPRING_LAYOUT.out[0][0], SPRING_LAYOUT.out[0][2]]));
   loader.unload();
 });

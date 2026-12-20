@@ -25,6 +25,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'winter',
   title: 'Winter',
   text: 'Winter came and the pond froze. The duckling was cold and tired. A kind farmer wrapped him up and carried him home to the warm fire.',
+}), Object.freeze({
+  id: 'spring',
+  title: 'Spring Wings',
+  text: 'At last spring came. The duckling spread his wings, and they were big and strong. He flew over the apple trees to a lovely lake.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
