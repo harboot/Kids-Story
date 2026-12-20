@@ -96,6 +96,10 @@ dibuka lewat `?story=monkey-king`.
 - `mountain-scene.js` — scene 6 **Under the Mountain**: tangan cahaya keemasan turun dari awan (tanpa sosok), jadi lima
   puncak; Wukong tertindih (`PINNED_DEPTH`), musim berganti sambil kamera berputar, burung membawa persik. Ketuk
   gunung = musim berganti sekali lagi; Wukong (tertindih) menggoyangkan jari atau bersin.
+- `freed-scene.js` — scene 7 **A New Friend**: lembah scene 6 (`createFiveElementsMountain`, musim semi pagi).
+  Tang berkuda di jalan setapak (`pathAt`), Wukong melambai, segel emas melayang turun lalu jadi kilau, gunung
+  bergemuruh, batu penindih bergeser, Wukong melompat keluar + salto, membungkuk, lalu keduanya berbalik berangkat.
+  Ketuk Tang = membunyikan tongkat dan Wukong membungkuk; segel berputar; batu berguling.
 
 ## Tes
 

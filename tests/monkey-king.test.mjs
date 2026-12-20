@@ -13,6 +13,7 @@ import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, T
 import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
 import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
 import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround } from '../stories/monkey-king/mountain-scene.js';
+import { FREED_INTRO, FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround } from '../stories/monkey-king/freed-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -20,15 +21,16 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
-checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven and the five peaks (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks and Wukong set free (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
   for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
   for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale);
   for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale);
   for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale);
+  for (const plan of [FREED_INTRO, RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -420,6 +422,37 @@ test('Under the Mountain: a golden hand of light becomes five peaks over Wukong,
   scene.reset();
   assert.equal(rise.visible, false);
   assert.ok(Math.abs(hero.position.y) < 1e-6);
+  loader.unload();
+});
+
+test('A New Friend: Tang rides up, the seal floats away, and Wukong leaps out from under the mountain', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('freed'), { playCue: cue => { cues.push(cue); return true; } });
+  const hero = scene.scene.getObjectByName('Sun Wukong'), horse = scene.scene.getObjectByName('White horse'), seal = scene.scene.getObjectByName('Golden seal');
+  const S = FREED_STEPS, L = FREED_LAYOUT;
+  assert.ok(Math.abs(hero.position.y + PINNED_DEPTH) < 1e-6, 'still pinned at first');
+  assert.ok(horse.position.z > 10, 'Tang starts far down the path');
+  assert.ok(horse.getObjectByName('Tang Sanzang'), 'Tang rides the white horse');
+  run(scene, (S.seal[0] + S.vanish) / 2);
+  assert.ok(seal.position.y < 10, 'the seal floats down');
+  run(scene, (S.leap[0] + S.leap[1]) / 2 - (S.seal[0] + S.vanish) / 2);
+  assert.ok(hero.position.y > .2, 'Wukong leaps out');
+  run(scene, S.settle + 1.5 - (S.leap[0] + S.leap[1]) / 2);
+  assert.ok(Math.hypot(hero.position.x - L.wukongEnd[0], hero.position.z - L.wukongEnd[1]) < 1e-6, 'free, beside his master');
+  assert.ok(Math.abs(hero.position.y) < 1e-6);
+  assert.ok(Math.hypot(horse.position.x - L.horseEnd[0], horse.position.z - L.horseEnd[1]) < 1e-6);
+  assert.ok(hero.getObjectByName('Golden staff').visible);
+  for (const cue of ['hooves', 'giggle', 'bow', 'shine', 'sparkle', 'stone', 'leap', 'flip', 'cheer']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'tang');
+  assert.equal(target.cinematic(), RING_CINEMATIC);
+  target.onTap({});
+  run(scene, (RING.bow[0] + RING.bow[1]) / 2);
+  const tangHero = scene.tapTargets.find(entry => entry.id === 'tang');
+  assert.ok(tangHero);
+  run(scene, RING.end + 1);
+  for (const id of ['wukong', 'white-horse', 'fruit-bird', 'deer', 'rabbits', 'golden-seal', 'rolling-rock']) assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  scene.reset();
+  assert.ok(Math.abs(hero.position.y + PINNED_DEPTH) < 1e-6 && horse.position.z > 10);
   loader.unload();
 });
 
