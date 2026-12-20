@@ -60,3 +60,14 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 
 ## Halaman bacaan (`full-story`, reading.js)
 - Disesuaikan dengan urutan baru: pendopo, taman teratai, bukit batu, beranda desa, api jerami, candi tepi sungai. Perang dan kekalahan ayah Rara dihapus (keputusan pengguna); perubahan menjadi arca diceritakan dengan lembut. Fakta Durga dan sumber tetap.
+
+## Patterned ground (2026-12-20)
+
+Every scene's floor is one mesh from `createSetGround` in `ground.js` (CORE
+`createPatternGround`): each triangle takes its colour from the scene's tint (grass greens
+with a few flowers, the gravel court, sand paths, damp grass and fallen frangipani in the
+garden, grit on the hill, the work sites with stone chips, rice-field strips with dikes,
+the rice yard, scorched ground by the straw fires, the river's bed and banks, the finale's
+plazas). These replace the flat slabs laid on the old base box, so nothing z-fights. The
+floor sits at y -.015; the finale's paving and curbs were lowered to stay on it. The
+hill mound in scene 3 is still its own faceted shape.

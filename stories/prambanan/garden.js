@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, gardenTint } from './ground.js';
 
 // The palace garden of scene 2: a lotus pool with a stone rim, a split brick gate
 // (candi bentar) behind it, frangipani trees, a peacock and butterflies.
@@ -23,9 +24,8 @@ export function gardenGround(x, z) {
 export function createGarden(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Palace garden');
-  mesh(box, matte(0x7f9a5d), 0, -.19, 0, 80, .35, 70, land);
-  mesh(box, matte(0xc9b28b), 0, -.02, 1.9, 9, .05, 2.2, land);
-  mesh(box, matte(0xc9b28b), 0, -.021, -4.6, 2.2, .05, 2.4, land);
+  // One patterned floor: grass, sand paths, damp grass round the pool and fallen frangipani.
+  createSetGround(THREE, land, { size: 80, tint: gardenTint(G) });
   // The pool: a stone rim round still water with lotus pads.
   const { x: px, z: pz, width, depth } = G.pool;
   const stone = matte(0x9c8f80), light = matte(0xb6a894);
