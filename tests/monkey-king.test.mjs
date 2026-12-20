@@ -9,6 +9,7 @@ import { SOUNDS } from '../stories/monkey-king/audio.js';
 import { CAST, POSE_CHANNELS, createHero } from '../stories/monkey-king/characters.js';
 import { SHINE, SHINE_CINEMATIC, STONE_INTRO, STONE_LAYOUT, STONE_STEPS, stoneGround } from '../stories/monkey-king/stone-scene.js';
 import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround } from '../stories/monkey-king/cave-scene.js';
+import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround } from '../stories/monkey-king/temple-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -16,11 +17,12 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
-checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone and the cave (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave and the temple (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
+  for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -263,6 +265,50 @@ test('King of the Monkeys: Wukong leaps in through the water curtain, calls the 
   assert.equal(crown.visible, false);
   loader.unload();
 });
+test('Learning Magic: Wukong climbs to the temple, bows, practises, turns into a bird, leaps and flies on his cloud', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('temple'), { playCue: cue => { cues.push(cue); return true; } });
+  const hero = scene.scene.getObjectByName('Sun Wukong'), cloud = scene.scene.getObjectByName('Magic cloud');
+  const L = TEMPLE_SCENE_LAYOUT, S = TEMPLE_STEPS;
+  assert.ok(hero.getObjectByName('Golden headband'), 'from scene 3 on he wears the golden headband');
+  assert.equal(hero.getObjectByName('Golden staff'), undefined, 'the staff comes in scene 4');
+  assert.ok(hero.position.z > 18.5 && hero.position.y < -1, 'he starts down on the stairs');
+  assert.equal(cloud.visible, false);
+  run(scene, (S.bird[0] + S.bird[1]) / 2);
+  assert.equal(scene.scene.getObjectByName('Sun Wukong shapes').children.find(form => form.visible)?.name, 'Bird form');
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6, 'up in the courtyard by the master');
+  run(scene, (S.leap[0] + S.leap[1]) / 2 - (S.bird[0] + S.bird[1]) / 2);
+  assert.ok(hero.position.y > 2, 'a leap high into the air');
+  run(scene, (S.fly[0] + S.fly[1]) / 2 - (S.leap[0] + S.leap[1]) / 2);
+  assert.equal(cloud.visible, true);
+  assert.ok(cloud.position.y > 1.5 && hero.position.y > cloud.position.y, 'riding his cloud');
+  run(scene, S.settle + 1 - (S.fly[0] + S.fly[1]) / 2);
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6 && Math.abs(hero.position.y) < 1e-6, 'back on his spot');
+  for (const cue of ['bell', 'bow', 'hiya', 'puff', 'leap', 'whoosh']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  // His tap: a new shape each time (bird, rabbit, little pine), then himself again.
+  const wukong = scene.tapTargets.find(target => target.id === 'wukong'), forms = scene.scene.getObjectByName('Sun Wukong shapes');
+  for (const shape of SHAPE_ORDER) {
+    wukong.onTap({});
+    run(scene, .5);
+    assert.equal(forms.children.find(form => form.visible)?.name.toLowerCase(), `${shape} form`);
+    run(scene, 2.4);
+    assert.equal(forms.children.some(form => form.visible), false);
+  }
+  // The cloud's story tap: once round the temple and back.
+  const cloudTarget = scene.tapTargets.find(target => target.id === 'magic-cloud');
+  assert.equal(cloudTarget.cinematic(), RIDE_CINEMATIC);
+  cloudTarget.onTap({});
+  run(scene, (RIDE.fly[0] + RIDE.fly[1]) / 2);
+  assert.ok(Math.abs(Math.hypot(cloud.position.x, cloud.position.z) - RIDE.radius) < .3 && cloud.position.y > 2.5, 'flying round the courtyard');
+  run(scene, RIDE.end + 1 - (RIDE.fly[0] + RIDE.fly[1]) / 2);
+  assert.ok(Math.hypot(cloud.position.x - L.cloud[0], cloud.position.z - L.cloud[2]) < 1e-6);
+  for (const id of ['master-subodhi', 'bell', 'incense-burner', 'training-dummy-1', 'training-dummy-2', 'students-left', 'students-right', 'crane'])
+    assert.ok(scene.tapTargets.some(target => target.id === id), id);
+  scene.reset();
+  assert.ok(hero.position.z > 18.5);
+  loader.unload();
+});
+
 test('Choose Story leaves out a hidden story (still being built); a link can still open it', () => {
   const entry = readFileSync(new URL('../story.js', import.meta.url), 'utf8');
   assert.doesNotMatch(entry, /'monkey-king': \{[^}]*hidden: true/, 'The Monkey King is in Choose Story (user, 2026-12-20)');

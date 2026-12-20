@@ -1,6 +1,7 @@
 import { metadata } from './metadata.js';
 import { createStoneScene } from './stone-scene.js';
 import { createCaveScene } from './cave-scene.js';
+import { createTempleScene } from './temple-scene.js';
 
 export default {
   ...metadata,
@@ -8,6 +9,7 @@ export default {
     return { sceneFactories: [
       { id: 'stone', build: createStoneScene },
       { id: 'cave', build: createCaveScene },
+      { id: 'temple', build: createTempleScene },
     ] };
   },
 };

@@ -7,7 +7,7 @@ import { addGroup } from '../../core/geometry.js';
 const TAU = Math.PI * 2;
 
 /** Small fluttering butterflies over `spots` ([x, z]), each on its own little loop. */
-function addButterflies(THREE, parent, kit, spots) {
+export function addButterflies(THREE, parent, kit, spots) {
   const colors = [0xf6d24a, 0xf3a9bd, 0xffffff, 0x8ac8f0, 0xf08a5a];
   const flies = spots.map(([x, z], i) => {
     const object = addGroup(THREE, parent, 'Butterfly', x, .8, z);
@@ -33,7 +33,7 @@ function addButterflies(THREE, parent, kit, spots) {
 }
 
 /** Birds gliding in a wide circle high above (`count` of them), wings beating slowly. */
-function addBirds(THREE, parent, kit, { count = 5, radius = 9, y = 9.5, color = 0x3a3a40 } = {}) {
+export function addBirds(THREE, parent, kit, { count = 5, radius = 9, y = 9.5, color = 0x3a3a40 } = {}) {
   const mat = kit.matte(color);
   const birds = Array.from({ length: count }, (_, i) => {
     const object = addGroup(THREE, parent, 'Bird');
@@ -92,7 +92,7 @@ function addRabbit(THREE, parent, kit, x, z, yaw, coat = 0xe9e2d6) {
 }
 
 /** A round bush with a few berries or blossoms. */
-function addBush(kit, parent, x, z, s, leaf, dot) {
+export function addBush(kit, parent, x, z, s, leaf, dot) {
   const { mesh, round } = kit;
   mesh(round, leaf, x, s * .45, z, s * .8, s * .6, s * .75, parent);
   mesh(round, leaf, x + s * .5, s * .32, z + s * .2, s * .5, s * .42, s * .5, parent);
@@ -104,7 +104,7 @@ function addBush(kit, parent, x, z, s, leaf, dot) {
 }
 
 /** A cluster of little mushrooms. */
-function addMushrooms(kit, parent, x, z, cap, stem, glow = null, size = 1) {
+export function addMushrooms(kit, parent, x, z, cap, stem, glow = null, size = 1) {
   const { mesh, round } = kit;
   for (let i = 0; i < 4; i++) {
     const a = i * 2.1 + x, r = (i ? .18 + i * .05 : 0) * size, s = (1 - i * .18) * size;
