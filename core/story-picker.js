@@ -1,8 +1,9 @@
 // "Choose Story" gallery: one card per story with its thumbnail. No scene picker:
-// a story always starts at its first scene.
+// a story always starts at its first scene. A story marked `hidden` (still being built)
+// gets no card; a link (?story=<id>) still opens it.
 export function renderStoryList(list, { stories, current, select }) {
   const document = list.ownerDocument;
-  const cards = Object.entries(stories).map(([id, story]) => {
+  const cards = Object.entries(stories).filter(([, story]) => !story.hidden).map(([id, story]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'story-option';
