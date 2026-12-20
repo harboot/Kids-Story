@@ -9,6 +9,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'yard',
   title: 'The Farmyard',
   text: 'In the farmyard, everyone laughed at the grey duckling. “He is so big and ugly!” they said. The duckling felt very sad.',
+}), Object.freeze({
+  id: 'marsh',
+  title: 'Running Away',
+  text: 'The duckling ran away to a big marsh. The wild ducks flew off without him. He was all alone.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

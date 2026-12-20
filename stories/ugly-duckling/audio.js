@@ -31,6 +31,8 @@ export const SOUNDS = Object.freeze({
   comfort: bell([65, 69, 72, 77], .024, { step: .26, duration: .6 }),
   slosh: [noise(78, 62, .45, .03, 0, 1.2), noise(74, 60, .35, .026, .4, 1.2)],
   stumble: [noise(60, 54, .12, .032, 0, 2), tone(79, 72, .2, .022, .1)],
+  flutter: Array.from({ length: 8 }, (_, i) => noise(76, 70, .1, .026, i * .1, 1.5)),
+  longing: bell([72, 69, 65, 64], .024, { step: .32, duration: .6 }),
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 
