@@ -5,6 +5,7 @@ import { SOUNDS } from '../stories/ugly-duckling/audio.js';
 import { GREY_REPLAY, HATCH_INTRO, HATCH_LAYOUT, HATCH_POSE, HATCH_STEPS, hatchGround } from '../stories/ugly-duckling/hatch-scene.js';
 import { COMFORT_REPLAY, YARD_INTRO, YARD_LAYOUT, YARD_POSE, YARD_STEPS, yardSceneGround } from '../stories/ugly-duckling/yard-scene.js';
 import { LONELY_REPLAY, MARSH_INTRO, MARSH_LAYOUT, MARSH_POSE, MARSH_STEPS, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
+import { COTTAGE_INTRO, COTTAGE_LAYOUT, COTTAGE_POSE, COTTAGE_STEPS, DREAM_REPLAY, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -16,7 +17,7 @@ const near = (object, [x, z], within = .05) => Math.hypot(object.position.x - x,
 // The grey duckling is not the largest figure (Mother Duck, swans and people are
 // bigger): a documented exception the user approved (2026-12-20). Close-ups and a low
 // camera keep him the centre of every scene instead.
-checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies)$/ });
+checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Moat bank cameras clear the nest, burdock and willow at scale ${scale}`, () => {
@@ -122,5 +123,41 @@ test('He runs through the reeds, the wild ducks fly off without him, and he sits
   target.onTap();
   scene.reset();
   assert.ok(near(grey, [MARSH_LAYOUT.run[0][0], MARSH_LAYOUT.run[0][2]]) && grey.position.y === 0);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Cottage cameras stay inside the walls and clear the furniture at scale ${scale}`, () => {
+  for (const plan of [COTTAGE_INTRO, DREAM_REPLAY]) assertCameraClear(plan, cottageSceneGround, 30, scale, COTTAGE_POSE);
+});
+
+test('He comes in from the rain, the hen and the cat ask what he can do, he dreams of the water and goes back out', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('cottage'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('cottage'), 3);
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const egg = scene.scene.getObjectByName('New egg');
+  const dream = scene.scene.getObjectByName('Dream pond');
+  assert.ok(scene.scene.getObjectByName('Old woman') && scene.scene.getObjectByName('Hen') && scene.scene.getObjectByName('Cat'));
+  assert.equal(egg.visible, false);
+  assert.equal(dream.visible, false);
+  const clock = { t: 0 };
+  runTo(scene, clock, COTTAGE_STEPS.enter[1]);
+  const stop = COTTAGE_LAYOUT.enter.at(-1);
+  assert.ok(near(grey, [stop[0], stop[2]]), 'he has come in');
+  runTo(scene, clock, COTTAGE_STEPS.cat[0]);
+  assert.ok(egg.visible, 'the hen has laid an egg');
+  assert.ok(cues.includes(SOUNDS.cluck) && cues.includes(SOUNDS.hello));
+  runTo(scene, clock, (COTTAGE_STEPS.dream[0] + COTTAGE_STEPS.dream[1]) / 2);
+  assert.ok(near(grey, [COTTAGE_LAYOUT.window[0], COTTAGE_LAYOUT.window[2]]), 'he is at the window');
+  assert.ok(dream.visible, 'he dreams of the pond');
+  assert.ok(cues.includes(SOUNDS.purr) && cues.includes(SOUNDS.longing));
+  run(scene, COTTAGE_STEPS.settle + 2 - clock.t);
+  assert.ok(near(grey, [COTTAGE_LAYOUT.door[0], COTTAGE_LAYOUT.door[2]]), 'he goes back to the door');
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.equal(egg.visible, false);
+  assert.ok(grey.position.x < -6);
   loader.unload();
 });

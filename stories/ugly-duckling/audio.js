@@ -33,6 +33,10 @@ export const SOUNDS = Object.freeze({
   stumble: [noise(60, 54, .12, .032, 0, 2), tone(79, 72, .2, .022, .1)],
   flutter: Array.from({ length: 8 }, (_, i) => noise(76, 70, .1, .026, i * .1, 1.5)),
   longing: bell([72, 69, 65, 64], .024, { step: .32, duration: .6 }),
+  creak: [tone(55, 62, .5, .02), tone(62, 53, .45, .018, .5)],
+  hello: bell([67, 72, 76], .026, { step: .18, duration: .4 }),
+  crackle: Array.from({ length: 7 }, (_, i) => noise(84 - (i % 3) * 4, 70, .05, .03, i * .14 + (i % 2) * .05, 5)),
+  boing: [tone(60, 72, .2, .03), tone(62, 74, .2, .026, .3)],
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 
