@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
+import { aimKey } from './camera-track.js';
 import { createBird } from './birds.js';
 import { cottageGround, createCottageRoom, ROOM } from './cottage.js';
 import { createCat, createChicken } from './farm-animals.js';
@@ -66,7 +67,8 @@ export const COTTAGE_INTRO = Object.freeze({
     // At the window he dreams of the water: his face and the shimmering glass together.
     { t: 10.6, look: [3.9, 1.3, -4.3], angle: -1.25, distance: 2.2, height: .3 },
     // He goes back out of the door.
-    { t: 12.4, look: [-1.2, .9, .55], angle: 1.4, distance: 3, height: .65 },
+    // (The camera stands back by the south wall, so he never walks under it.)
+    aimKey(12.2, [.8, 1.55, 2.3], [1.5, .8, -.1], { reach: 1.5 }),
   ],
 });
 // The grey duckling's story tap: he dreams of the water at the door again.

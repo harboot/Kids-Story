@@ -52,7 +52,13 @@ export const SWANS_POSE = {
 const SETTLE_YAW = yawTo(SPOT, SWANS_POSE.position) - 1.05;
 const HEAD = [SPOT[0], .7, SPOT[2]];
 // The camera turns after the flock from one spot: it aims between his head and the lead swan.
-const flockKeys = (times, start) => times.map(([t, weight]) => aimKey(t, L.watch, mix3(HEAD, leadAt((t - start) / 6.6), weight), { reach: 2 }));
+// The weight blends the two directions (not the points), so .5 frames both evenly even when
+// the swans are far: in narrow portrait he stays in frame as they fly away.
+const toward = to => { const d = to.map((v, i) => v - L.watch[i]), n = Math.hypot(...d); return d.map(v => v / n); };
+const flockKeys = (times, start) => times.map(([t, weight]) => {
+  const dir = toward(mix3(toward(HEAD).map((v, i) => v + L.watch[i]), toward(leadAt((t - start) / 6.6)).map((v, i) => v + L.watch[i]), weight));
+  return aimKey(t, L.watch, dir.map((v, i) => L.watch[i] + 2 * v));
+});
 const swimLook = t => { const [x, , z] = swimPath.progress(smooth(span(t, S.swim))).position; return [x, .5, z]; };
 const SWIM_YAW = yawTo(L.swim[0], SPOT);
 export const SWANS_INTRO = Object.freeze({
@@ -65,7 +71,7 @@ export const SWANS_INTRO = Object.freeze({
     { t: 3.5, look: HEAD, angle: yawTo(SPOT, L.sky.from) + .6, distance: 2.4, height: .6 },
     // The swans fly in from the east, low right over him, and on into the sunset:
     // the camera turns after them with his upturned head low in the frame.
-    ...flockKeys([[4.6, .8], [5.3, .7], [6, .62], [6.7, .62], [7.4, .6], [8.1, .58], [8.8, .55], [9.5, .55]], S.flight[0]),
+    ...flockKeys([[4.6, .75], [5.3, .65], [6, .58], [6.7, .52], [7.4, .5], [8.1, .5], [8.8, .5], [9.5, .48]], S.flight[0]),
     // His face as he stretches after them and flaps, wishing.
     { t: 10.6, look: [SPOT[0], .78, SPOT[2]], angle: SETTLE_YAW + .25, distance: 2.1, height: .55 },
     { t: 11.8, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .5, distance: 2.4, height: .6 },
@@ -75,7 +81,7 @@ export const SWANS_INTRO = Object.freeze({
 export const WISH_REPLAY = Object.freeze({
   duration: 7.4, fromPose: true, absolute: true,
   keys: [
-    ...flockKeys([[1.2, .55], [2, .6], [2.8, .62], [3.6, .6], [4.4, .58], [5.2, .55]], 0),
+    ...flockKeys([[1.2, .75], [2, .65], [2.8, .58], [3.6, .52], [4.4, .5], [5.2, .5]], 0),
     { t: 6.4, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .4, distance: 2.3, height: .55 },
   ],
 });
