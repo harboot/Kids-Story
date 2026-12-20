@@ -106,6 +106,8 @@ dibuka lewat `?story=monkey-king`.
 - `west-scene.js` — scene 8 **Journey to the West**: Bajie makan bakpao lalu menguap, ikut rombongan; Sha muncul
   dari sungai mengangkat barang; ending keempatnya berjalan ke pegunungan (Tang berkuda, Wukong di awan).
   Ketuk Bajie = makan, menguap, tidur sebentar (sinematik `NAP_CINEMATIC`); Wukong berputar di awan.
+- `reading.js` — halaman *The Complete Story* (`createReadingScene` dari CORE): 4 bagian, 4 fakta, 3 sumber.
+- `thumbnail.webp` — 480×270, keempat tokoh di jembatan desa scene 8.
 
 ## Tes
 

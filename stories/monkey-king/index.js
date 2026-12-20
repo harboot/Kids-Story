@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { reading } from './reading.js';
 import { metadata } from './metadata.js';
 import { createStoneScene } from './stone-scene.js';
 import { createCaveScene } from './cave-scene.js';
@@ -20,6 +22,7 @@ export default {
       { id: 'mountain', build: createMountainScene },
       { id: 'freed', build: createFreedScene },
       { id: 'west', build: createWestScene },
+      createReadingScene(reading),
     ] };
   },
 };
