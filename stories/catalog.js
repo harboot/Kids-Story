@@ -4,6 +4,7 @@ import { metadata as threeLittlePigs } from './three-little-pigs/metadata.js';
 import { metadata as pinocchio } from './pinocchio/metadata.js';
 import { metadata as jack } from './jack-and-the-beanstalk/metadata.js';
 import { metadata as rapunzel } from './rapunzel/metadata.js';
+import { metadata as uglyDuckling } from './ugly-duckling/metadata.js';
 
 import { metadata as prambanan } from './prambanan/metadata.js';
 import { metadata as danauToba } from './danau-toba/metadata.js';
@@ -16,6 +17,7 @@ export const storyMetadata = {
   [pinocchio.id]: pinocchio,
   [jack.id]: jack,
   [rapunzel.id]: rapunzel,
+  [uglyDuckling.id]: uglyDuckling,
   [malin.id]: malin,
   [prambanan.id]: prambanan,
   [danauToba.id]: danauToba,
