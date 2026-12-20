@@ -48,3 +48,14 @@ Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`COTTAGE_STEPS`, 14 dtk): pintu berderit terbuka, anak itik basah masuk meringkuk dengan tetes air (0,3–2,6) lalu mengibaskan bulu (2,4–3,2) → nenek berhenti merajut, mengintip di balik kacamata dan melambai memanggil (2,8–4,8) → ayam betina membusungkan dada "Can you lay eggs?" dan bertelur (4,8–6,8; telur 5,7) → kucing melengkungkan punggung "Can you purr?" (6,6–8,4) → anak itik menggeleng (8,2–9) → berjalan ke jendela (8,8–10) dan membayangkan berenang: kolam berkilau dengan riak dan anak itik kecil muncul samar di kaca (`Dream pond`), wajahnya dari samping (9,8–11,8) → keluar lagi lewat pintu (11,6–13,6) dan berhenti di ambang, menoleh ke dalam.
 - Ketuk cerita: anak itik membayangkan air lagi di pintu (`DREAM_REPLAY`).
 - Klik lain: nenek (mengangguk, kursi berayun lebih kencang), ayam betina, kucing (mendengkur), api (berkobar), bola wol (menggelinding).
+
+## Danau hutan (lake.js), dipakai scene 5 dan 6
+- `createLake(THREE, scene, kit, { winter })`: danau oval (pusat [-2,-5], radius 11×8) di tepi hutan, terbuka ke barat-barat laut tempat matahari terbenam. Musim gugur: dedalu dan alder kuning-merah, daun mengapung, tumpukan daun di tepi. `winter: true`: air jadi es (`Frozen lake`), salju di tanah dan di tepi es, pohon gundul bersalju. `lakeGround` menjaga kamera dari pohon, alang-alang, rusa, dan kayu apung.
+
+## Scene 5 — The Swans Fly South (`swans`, swans-scene.js)
+- Latar: senja akhir musim gugur, langit ungu-merah muda, kabut tipis di atas air, daun berguguran di sekitar anak itik.
+- Kamera: satu titik di atas air di tenggara, berputar di tempat. Pose akhir: anak itik di danau dengan matahari terbenam di belakangnya.
+- Opening (`SWANS_STEPS`, 12,6 dtk): anak itik berenang sendirian (0,3–3,6) → mendengar panggilan dari langit (3,4) → lima angsa dalam formasi V terbang rendah melintas di atasnya dengan kecepatan tetap lalu menjauh ke arah matahari terbenam (3,1–9,7), kamera dari belakangnya mendongak → close-up wajah: ia menjulurkan leher dan mengepak kecil (8,6–11) → menatap mereka, berharap (10,6–12,6).
+- Ketuk cerita: angsa terbang lewat sekali lagi dan kamera ikut mendongak (`WISH_REPLAY`).
+- Klik lain: angsa (terbang lewat lagi), daun gugur (berputar ditiup angin), ikan (melompat jungkir balik), berang-berang di kayu apung (berguling), rusa di tepi hutan (mengangkat kepala, telinga bergerak).
+- birds.js: leher angsa saat terbang lebih condong ke depan.
