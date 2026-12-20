@@ -8,6 +8,7 @@ import { createCottageScene } from './cottage-scene.js';
 import { createSwansScene } from './swans-scene.js';
 import { createWinterScene } from './winter-scene.js';
 import { createSpringScene } from './spring-scene.js';
+import { createReflectionScene } from './reflection-scene.js';
 
 export default {
   ...metadata,
@@ -20,6 +21,7 @@ export default {
       { id: 'swans', build: createSwansScene },
       { id: 'winter', build: createWinterScene },
       { id: 'spring', build: createSpringScene },
+      { id: 'reflection', build: createReflectionScene },
       createReadingScene(reading),
     ] };
   },
