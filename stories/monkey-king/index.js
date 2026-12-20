@@ -5,6 +5,7 @@ import { createTempleScene } from './temple-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createHeavenScene } from './heaven-scene.js';
 import { createMountainScene } from './mountain-scene.js';
+import { createFreedScene } from './freed-scene.js';
 
 export default {
   ...metadata,
@@ -16,6 +17,7 @@ export default {
       { id: 'palace', build: createPalaceScene },
       { id: 'heaven', build: createHeavenScene },
       { id: 'mountain', build: createMountainScene },
+      { id: 'freed', build: createFreedScene },
     ] };
   },
 };

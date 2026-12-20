@@ -25,6 +25,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'mountain',
   title: 'Under the Mountain',
   text: 'Wukong was too naughty, so he was trapped under the Five Elements Mountain. He waited there for five hundred years, through many springs and winters.',
+}), Object.freeze({
+  id: 'freed',
+  title: 'A New Friend',
+  text: 'One day a kind monk named Tang Sanzang came by. He set Wukong free, and Wukong promised to protect him on his long journey.',
 })]);
 
 export const metadata = Object.freeze({
