@@ -1,7 +1,7 @@
 # The Monkey King (Kera Sakti) — Rencana pengembangan (8 scene + halaman bacaan)
 
-Status: **Phase 1, Phase 2 (scene 1–2), scene 3, 4 dan 5 selesai** (2026-12-20). Cerita sudah tampil di Choose Story.
-Scene 6 menunggu instruksi pengguna.
+Status: **Phase 1, Phase 2 (scene 1–2), scene 3, 4, 5 dan 6 selesai** (2026-12-20). Cerita sudah tampil di Choose Story.
+Scene 7 menunggu instruksi pengguna.
 Sumber: legenda Tiongkok *Journey to the West* (Wu Cheng'en, abad ke-16, domain publik), bab 1–22
 yang diringkas dan dibuat ramah anak. Desain tokoh **asli**, bukan tampilan film, serial TV,
 anime atau gim tertentu.
@@ -208,7 +208,7 @@ Karena itu:
 - **Phase 2 — Scene 1–2** (selesai): `mountain.js` (Gunung Bunga Buah, air terjun, bambu, persik), `monkeys.js`,
   batu ajaib, gua Tirai Air. Scene pratinjau `heroes` diganti oleh scene 1.
 - **Phase 3 — Scene 3–4** (selesai): kuil gunung + Guru Subodhi; istana bawah laut + Raja Naga, pengawal.
-- **Phase 4 — Scene 5–6**: istana langit + Kaisar Langit, pasukan, naga langit; Gunung Lima Elemen + musim.
+- **Phase 4 — Scene 5–6** (selesai): istana langit + Kaisar Langit, pasukan, naga langit; Gunung Lima Elemen + musim.
 - **Phase 5 — Scene 7–8**: pembebasan, desa/pasar/sawah, ending rombongan.
 - **Phase 6** — thumbnail 480×270, halaman bacaan *The Complete Story*, penyempurnaan visual, optimasi
   (anggaran 700 mesh / 400k segitiga / 5 lampu), tes akhir. (Bendera `hidden` sudah dilepas di Phase 2.)
