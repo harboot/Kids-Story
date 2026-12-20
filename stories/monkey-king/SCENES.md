@@ -32,18 +32,31 @@ dibuka lewat `?story=monkey-king`.
 - `audio.js` — `SOUNDS` (hello, flip, giggle, puff, whoosh, grow, shrink, twirl, clones, gong, ring, bow, oink,
   yawn, munch, heave, hum, neigh, hooves, sparkle, cheer) dan satu musik pentatonik.
 
+## Set dan figuran bersama (Phase 2)
+
+- `sky.js` — `addMonkeySky` (kubah gradasi, pita awan, matahari).
+- `flora.js` — `createBambooGrove`, `createPeachTree` (ketuk: tajuk bergoyang, persik jatuh memantul lalu
+  kembali), `createPine`, `createFlowers` (instanced).
+- `monkeys.js` — `createMonkey` (rig murah, aktivitas eat/groom/hop/clap/wave/drum/sweep/juggle/scratch/sit)
+  dan `createMonkeyGroup` (satu target ketuk per kelompok, ukuran ≥ 1,4, sorakan bersama `cheer`).
+- `critters.js` — `createCrane`, `createDeer`.
+- `mountain.js` — Gunung Bunga Buah: `createFlowerFruitMountain`, `createWaterfall`, `createRainbow`,
+  `MOUNTAIN_LAYOUT`, `mountainGround` (tebing mulai r 17, cincin tebing r 20+ supaya kamera portrait r ≈ 15,2 aman).
+- `stone.js` — `createMagicStone` (pose glow/crack/open; dua belahan kiri-kanan).
+- `cave.js` — gua Tirai Air: `createWaterCurtainCave`, `CAVE_LAYOUT`, `caveGround` (dinding r 18+).
+
 ## Scene
 
-- `heroes-scene.js` — **sementara (Phase 1)**: "Meet the Heroes", halaman batu bundar di bukit dengan bambu,
-  pohon persik, paviliun merah, gong dan puncak-puncak jauh. Opening 12 dtk: gong, lalu Wukong melambai,
-  Tang (di atas kuda) memberi salam telapak tangan, Bajie bersorak, Sha melambai. Story tap Wukong
-  (`SHOW`, 10,2 dtk, close-up `SHOW_CINEMATIC`): tongkat berputar, membesar, menjadi jarum, kembali;
-  berubah jadi burung; menjadi lima Wukong. Ketuk awan: Wukong melompat ke awan, terbang satu putaran
-  keliling halaman (`RIDE`) dan turun lagi. Ketuk lain: Tang, kuda, Bajie, Sha, gong, 3 pohon persik.
-  Diganti scene 1 (`stone`) di Phase 2.
+- `stone-scene.js` — scene 1 **Born from a Stone**: batu ajaib bersinar, retak, terbuka; Wukong (wild) lahir,
+  melompat, matanya memancarkan cahaya emas. Story tap Wukong `SHINE` + `SHINE_CINEMATIC`. Ketuk lain: batu,
+  4 kelompok kera, bangau, rusa, air terjun (pelangi + percikan), 4 pohon persik.
+- `cave-scene.js` — scene 2 **King of the Monkeys**: Wukong melompat menembus air terjun ke gua, para kera
+  mengikuti, ia duduk di singgasana batu dan diberi mahkota bunga. Story tap `CROWN` + `CROWN_CINEMATIC`
+  (sorakan). Ketuk lain: 4 kelompok kera, tumpukan buah, gendang, prasasti batu, kristal, kera berayun di
+  sulur, tirai air.
 
 ## Tes
 
 `tests/monkey-king.test.mjs`: ukuran dan tempo (`checkScaleAndTempo`, dengan ketuk ulang), keamanan merge,
 kamera (landscape dan portrait), konsistensi tokoh, kemampuan (tongkat, awan, ubah wujud, klon), kuda,
-opening, story tap, naik awan, dan Choose Story yang menyembunyikan cerita `hidden`.
+opening, story tap, naik awan, scene 1–2, dan cerita tampil di Choose Story (tanpa `hidden`).

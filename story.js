@@ -56,11 +56,9 @@ export const stories = {
     thumbnail: asset('./stories/abc-land/thumbnail.webp'),
     loadModule: () => import('./stories/abc-land/index.js'),
   },
-  // In development (stories/monkey-king/PLAN.md): not listed in Choose Story until it is
-  // ready; ?story=monkey-king opens it.
   'monkey-king': {
     ...storyMetadata['monkey-king'],
-    hidden: true,
+    thumbnail: asset('./stories/monkey-king/thumbnail.webp'),
     loadModule: () => import('./stories/monkey-king/index.js'),
   },
 };
