@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import story from '../stories/ugly-duckling/index.js';
 import { SOUNDS } from '../stories/ugly-duckling/audio.js';
 import { GREY_REPLAY, HATCH_INTRO, HATCH_LAYOUT, HATCH_POSE, HATCH_STEPS, hatchGround } from '../stories/ugly-duckling/hatch-scene.js';
+import { COMFORT_REPLAY, YARD_INTRO, YARD_LAYOUT, YARD_POSE, YARD_STEPS, yardSceneGround } from '../stories/ugly-duckling/yard-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -14,7 +15,7 @@ const near = (object, [x, z], within = .05) => Math.hypot(object.position.x - x,
 // The grey duckling is not the largest figure (Mother Duck, swans and people are
 // bigger): a documented exception the user approved (2026-12-20). Close-ups and a low
 // camera keep him the centre of every scene instead.
-checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies)$/ });
+checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Moat bank cameras clear the nest, burdock and willow at scale ${scale}`, () => {
@@ -56,5 +57,38 @@ test('Mother Duck stands up, the small eggs hatch one by one, and the big egg ha
   scene.reset();
   assert.ok(near(mother, [0, 0]) && near(grey, HATCH_LAYOUT.bigEgg));
   assert.ok(caps.every(cap => cap.position.x === 0), 'reset puts the eggs back together');
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Farmyard cameras clear the barn, well, pond reeds and bales at scale ${scale}`, () => {
+  for (const plan of [YARD_INTRO, COMFORT_REPLAY]) assertCameraClear(plan, yardSceneGround, 30, scale, YARD_POSE);
+});
+
+test('The ducklings parade in, the farmyard laughs, the yellow ones swim off, and Mother Duck comes back to him', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('yard'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('yard'), 1);
+  const mother = scene.scene.getObjectByName('Mother Duck');
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const chicks = scene.scene.getObjectsByProperty('name', 'Yellow duckling');
+  assert.ok(scene.scene.getObjectByName('Red barn') && scene.scene.getObjectByName('Duck pond'));
+  const clock = { t: 0 };
+  runTo(scene, clock, YARD_STEPS.parade[1] + .1);
+  assert.ok(near(grey, [YARD_LAYOUT.grey[0], YARD_LAYOUT.grey[2]]), 'he waddles last and stops');
+  assert.ok(near(mother, [YARD_LAYOUT.mother.end[0], YARD_LAYOUT.mother.end[2]]), 'she leads them to the pond');
+  assert.ok(cues.includes(SOUNDS.stumble));
+  runTo(scene, clock, YARD_STEPS.leave[1] + .4);
+  assert.ok(cues.includes(SOUNDS.laugh) && cues.includes(SOUNDS.giggle), 'they laugh at him');
+  chicks.forEach((chick, i) => assert.ok(near(chick, YARD_LAYOUT.swim[i]), 'the yellow ducklings swim off'));
+  run(scene, YARD_STEPS.settle + 2 - clock.t);
+  const comfort = YARD_LAYOUT.mother.comfort;
+  assert.ok(near(mother, [comfort[0], comfort[2]]), 'Mother Duck has come back to him');
+  assert.ok(cues.includes(SOUNDS.sad) && cues.includes(SOUNDS.comfort));
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  assert.equal(target.cinematic(), null);
+  scene.reset();
+  assert.ok(near(mother, [-7.6, 5.6]) && grey.position.x < -9, 'reset sends the family back to the gate');
   loader.unload();
 });
