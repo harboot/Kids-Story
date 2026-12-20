@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, yardTint } from './ground.js';
 import { addAlder, addFence, addFlowers, addHills, addReeds, addShrub, addStone } from './flora.js';
 
 // Scene 2's set: the farmyard at hot midday. A worn dirt yard in the middle, a red
@@ -42,16 +43,10 @@ export function yardGround(x, z) {
 export function createFarmyard(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Farmyard');
-  mesh(box, matte(0x8fb058), 0, -.19, 0, 100, .35, 100, land);
-  // The trodden dirt yard, with darker patches, scattered grain and a few feathers.
-  mesh(new THREE.CylinderGeometry(8.6, 8.6, .02, 24), matte(0xc8ac7a), 0, .001, 0, 1, 1, 1, land);
-  for (let i = 0; i < 12; i++) {
-    const a = i * 2.2, r = 1.5 + (i % 5) * 1.3;
-    mesh(round, matte(i % 2 ? 0xb89c6a : 0xd4bc8c), Math.sin(a) * r, .006, Math.cos(a) * r, .8, .02, .55, land);
-  }
+  // One patterned floor: the trodden dirt yard (darker scuffs, spilled grain), the sunny
+  // gate path, the pond's muddy rim, the pig pen's mud and the grass round it all.
+  createSetGround(THREE, land, { size: 100, tint: yardTint(Y) });
   for (let i = 0; i < 30; i++) mesh(kit.box, matte(0xf0d890), Math.sin(i * 1.9) * (1 + (i % 7)), .02, Math.cos(i * 1.9) * (1 + (i % 7)) - 1, .05, .02, .05, land);
-  // The gate path, bright with sun.
-  for (let i = 0; i < 6; i++) mesh(round, matte(0xd8c49a), Y.gate[0] + i * .9, .008, Y.gate[1] - i * .7, .7, .02, .5, land);
 
   // The red barn with white trim, big doors and a hay loft.
   const B = Y.barn;
@@ -89,7 +84,6 @@ export function createFarmyard(THREE, scene, kit) {
   // The duck pond with a muddy rim, reeds and lily pads.
   const P = Y.pond;
   const pond = addGroup(THREE, scene, 'Duck pond');
-  mesh(new THREE.CylinderGeometry(1, 1, .02, 20), matte(0x7a6a4a), P.x, .004, P.z, P.rx + .35, 1, P.rz + .35, land);
   mesh(new THREE.CylinderGeometry(1, 1, .02, 20), new THREE.MeshLambertMaterial({ color: 0x6cb2c4 }), P.x, .012, P.z, P.rx, 1, P.rz, pond);
   for (let i = 0; i < 6; i++) mesh(box, new THREE.MeshBasicMaterial({ color: 0xeefcff }), P.x - 1.4 + i * .55, .026, P.z - .8 + (i % 3) * .6, .4, .01, .04, pond);
   for (let i = 0; i < 10; i++) {
@@ -121,7 +115,6 @@ export function createFarmyard(THREE, scene, kit) {
   mesh(box, matte(0x7a5a3e), Y.trough.x, .35, Y.trough.z, 1.8, .7, .7, land);
   mesh(box, matte(0x6cb2c4), Y.trough.x, .66, Y.trough.z, 1.6, .04, .5, land);
   const pen = addGroup(THREE, land, 'Pig pen', Y.pen.x, 0, Y.pen.z);
-  mesh(new THREE.CylinderGeometry(2, 2, .02, 14), matte(0x8a6a4a), 0, .006, 0, 1, 1, 1, pen);
   addFence(kit, pen, -2, -1.6, 2, -1.6);
   addFence(kit, pen, -2, -1.6, -2, 1.6);
   addFence(kit, pen, -2, 1.6, .6, 1.6);
