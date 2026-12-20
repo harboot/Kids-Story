@@ -200,7 +200,7 @@ export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth =
       for (const { pupil, lid, side } of eyes) {
         pupil.scale.set(1 + .2 * wow, lidded * (1 + .2 * wow), 1);
         lid.position.y = headR * (.38 + .12 * wow + .04 * glad - .05 * sad);
-        lid.rotation.z = side * (-.4 * sad - .12 * glad);
+        lid.rotation.z = side * (-.12 - .35 * sad - .06 * glad); // a resting brow tips up a little inside: never cross
       }
     },
   };
