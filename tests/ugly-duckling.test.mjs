@@ -9,6 +9,7 @@ import { COTTAGE_INTRO, COTTAGE_LAYOUT, COTTAGE_POSE, COTTAGE_STEPS, DREAM_REPLA
 import { SWANS_INTRO, SWANS_LAYOUT, SWANS_POSE, SWANS_STEPS, WISH_REPLAY, swansGround } from '../stories/ugly-duckling/swans-scene.js';
 import { WARM_REPLAY, WINTER_INTRO, WINTER_LAYOUT, WINTER_POSE, WINTER_STEPS, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
 import { LOOP_REPLAY, SPRING_INTRO, SPRING_LAYOUT, SPRING_POSE, SPRING_STEPS, springGround } from '../stories/ugly-duckling/spring-scene.js';
+import { MIRROR_REPLAY, REFLECTION_INTRO, REFLECTION_LAYOUT, REFLECTION_POSE, REFLECTION_STEPS, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -20,7 +21,7 @@ const near = (object, [x, z], within = .05) => Math.hypot(object.position.x - x,
 // The grey duckling is not the largest figure (Mother Duck, swans and people are
 // bigger): a documented exception the user approved (2026-12-20). Close-ups and a low
 // camera keep him the centre of every scene instead.
-checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow|lamb|rabbit|butterfly|bird-nest)$/ });
+checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow|lamb|rabbit|butterfly|bird-nest|ripples)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Moat bank cameras clear the nest, burdock and willow at scale ${scale}`, () => {
@@ -258,5 +259,38 @@ test('He walks out of the barn, flies over the apple trees and lands on the knol
   assert.ok(grey.position.y > 2.5, 'he flies a loop');
   scene.reset();
   assert.ok(near(grey, [SPRING_LAYOUT.out[0][0], SPRING_LAYOUT.out[0][2]]));
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Park lake cameras clear the willows, bridge and bench at scale ${scale}`, () => {
+  for (const plan of [REFLECTION_INTRO, MIRROR_REPLAY]) assertCameraClear(plan, reflectionGround, 30, scale, REFLECTION_POSE);
+});
+
+test('He lands on the park lake, sees he is a swan, and the swans and children welcome him', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('reflection'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('reflection'), 7);
+  const hero = scene.scene.getObjectByName('New swan');
+  const mirror = scene.scene.getObjectByName('Reflection');
+  const swans = scene.scene.getObjectsByProperty('name', 'Swan');
+  assert.equal(swans.length, 3);
+  assert.ok(scene.scene.getObjectByName('Girl') && scene.scene.getObjectByName('Boy') && scene.scene.getObjectByName('Wooden bridge'));
+  assert.ok(hero.position.y > 3, 'he starts in the air');
+  const clock = { t: 0 };
+  runTo(scene, clock, REFLECTION_STEPS.land[1]);
+  assert.ok(hero.position.y < .05, 'he has landed on the water');
+  assert.ok(cues.includes(SOUNDS.splash));
+  runTo(scene, clock, REFLECTION_STEPS.wow[0] + .5);
+  const spot = REFLECTION_LAYOUT.swim.at(-1);
+  assert.ok(near(hero, [spot[0], spot[2]]) && near(mirror, [spot[0], spot[2]]), 'his reflection is under him');
+  assert.ok(mirror.scale.y < 0 && mirror.position.y <= hero.position.y, 'the reflection is mirrored at the water line');
+  run(scene, REFLECTION_STEPS.settle + 2 - clock.t);
+  swans.forEach((swan, i) => assert.ok(near(swan, REFLECTION_LAYOUT.swans.to[i]), 'the swans have come to welcome him'));
+  assert.ok(cues.includes(SOUNDS.clap) && cues.includes(SOUNDS.welcome));
+  const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.ok(hero.position.y > 3);
   loader.unload();
 });

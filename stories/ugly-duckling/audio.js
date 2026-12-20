@@ -44,6 +44,8 @@ export const SOUNDS = Object.freeze({
   yip: [tone(84, 90, .08, .026), tone(86, 92, .08, .024, .16)],
   // Spring: a lamb's bleat.
   baa: [noise(66, 62, .35, .026, 0, 2.5, .12), noise(68, 62, .3, .022, .4, 2.5, .12)],
+  // The park: children clapping and cheering.
+  clap: [...Array.from({ length: 8 }, (_, i) => noise(90, 80, .05, .03, i * .2 + (i % 2) * .06, 6)), ...bell([79, 84, 88], .02, { step: .16, duration: .4 })],
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 

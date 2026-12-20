@@ -74,3 +74,11 @@ Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah h
 - Opening (`SPRING_STEPS`, 12,6 dtk): ia keluar dari lumbung ke sinar matahari (0,3–2,8) → merentangkan sayap (2,6–4,2) → berlari sambil mengepak (4–5) → terbang pertama kali naik melewati pohon apel berbunga (5–11,4; kelopak beterbangan, kamera di sampingnya) → melihat danau dan angsa (9,4) → meluncur turun dan mendarat di bukit kecil (11–11,8).
 - Ketuk cerita: ia terbang memutar sekali di atas kebun lalu mendarat lagi (`LOOP_REPLAY`).
 - Klik lain: angsa di danau (menegakkan leher dan memanggil), pohon apel (bergoyang, kelopak jatuh lebih banyak), domba kecil (melompat, mengembik), kelinci (melompat), kupu-kupu (terbang memutar lebih lebar), sarang burung di tiang (anak burung mencicit).
+
+## Scene 8 — A Beautiful Swan (`reflection`, reflection-scene.js, park.js)
+- Latar: danau taman musim semi, siang cerah keemasan. `park.js`: rumput berlubang oval dengan cekungan di bawah danau (air agak tembus pandang supaya bayangan terlihat), dedalu, teratai, batu di tepi, sungai kecil dengan jembatan kayu melengkung di timur, bangku taman, bedeng bunga.
+- Tokoh utama sekarang angsa: `createBird(..., 'ugly', ..., { growth: 1, name: 'New swan' })`. Bayangannya burung yang sama dengan `scale.y = -1` di garis air (`Reflection`), meniru pose dan bergoyang pelan.
+- Kamera: satu titik rendah di tepi tenggara, berputar di tempat. Pose akhir: dia di tengah tiga angsa yang menunduk menyambut.
+- Opening (`REFLECTION_STEPS`, 13 dtk): ia meluncur turun dan mendarat di air dengan cipratan (0,3–2,4) → berenang pelan ke arah angsa dengan kepala menunduk malu (2,4–5) → melihat ke bawah: bayangannya angsa putih yang cantik (5–8,4), terkejut lalu gembira (6,4) → tiga angsa berenang menghampiri (7,8–10,2) dan menundukkan leher (9,4) → anak-anak di tepi bertepuk tangan (9,4–11,8) → ia menegakkan leher dan tersenyum, sayap sedikit terbuka (10,8–13).
+- Ketuk cerita: ia melihat bayangannya lagi (`MIRROR_REPLAY`).
+- Klik lain: tiga angsa (menunduk), anak-anak (melempar remah roti), riak air di bayangan, katak di teratai.
