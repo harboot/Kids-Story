@@ -7,6 +7,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, worryTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples } from './midnight-scene.js';
@@ -138,8 +139,8 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
   });
   const sound = createCueSound(audio, SOUNDS);
   const land = addGroup(THREE, scene, 'Village fields at night');
-  mesh(box, matte(0x4d5d48), 0, -.19, 0, 120, .35, 120, land);
-  for (let i = 0; i < 8; i++) mesh(box, matte(i % 2 ? 0x56684c : 0x4a5b43), 10 + i * 2.6, -.01, 0, 2.4, .04, 40, land);
+  // One patterned floor: packed earth before the porch, rice-field strips with dikes to the east.
+  createSetGround(THREE, land, { size: 120, tint: worryTint(L) });
   createWoodenHouse(THREE, scene, kit, L.house.x, L.house.z, L.house.scale, 0, 0);
   for (const house of neighbours) createWoodenHouse(THREE, scene, kit, ...house);
   addForest(THREE, scene, kit).position.z = -6;

@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { createSetGround, finaleTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
@@ -115,9 +116,8 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   const early = scene.background.clone(), day = new THREE.Color(0xf3d5a1);
   const earlyFog = scene.fog.color.clone(), dayFog = new THREE.Color(0xddc6ab);
   const field = addGroup(THREE,scene,'Prambanan field at sunrise');
-  mesh(box,matte(0x849064),mainX,-.2,mainZ,204,.38,204,field);
-  mesh(box,matte(0xae9b81),1.7,-.029,.9,13.4,.071,10.2,field);
-  mesh(box,matte(0x8e8479),4.42,-.034,-4.02,17.8,.067,9.1,field);
+  // One patterned floor: flowery grass and the dusty and stone plazas before the temples.
+  createSetGround(THREE,field,{ size:204, x:mainX, z:mainZ, tint:finaleTint() });
   addTropicalForestRing(THREE, scene, kit, mainX, mainZ, 87);
   const temples = finaleSites.map(([x,z,scale]) =>
     createTemple(THREE,scene,kit,x,z,scale,{stairScale:scale===mainScale ? 1.21 : 1, carved:true}));
@@ -128,12 +128,12 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   for (let i=0;i<16;i++) {
     const z = -.03 + i*.54;
     for (const side of [-1,1]) {
-      mesh(box,paving[(i+(side===1?1:0))%3],mainX+side*.561,.039,z,1.109,.041,.527,avenue);
-      mesh(box,curb,mainX+side*1.201,.076,z,.152,.087,.528,avenue);
+      mesh(box,paving[(i+(side===1?1:0))%3],mainX+side*.561,.012,z,1.109,.041,.527,avenue);
+      mesh(box,curb,mainX+side*1.201,.049,z,.152,.087,.528,avenue);
     }
   }
   const branch = addGroup(THREE,avenue,'Path from the statue',1.85,0,1.35,-.128);
-  for (let i=0;i<11;i++) mesh(box,paving[i%3],-2+i*.421,.039,0,.404,.041,1.12,branch);
+  for (let i=0;i<11;i++) mesh(box,paving[i%3],-2+i*.421,.012,0,.404,.041,1.12,branch);
   for (const side of [-1,1]) for (const z of [2.38,5.13]) {
     const x = mainX+1.73*side;
     mesh(box,paving[1],x,.077,z,.52,.15,.52,avenue);

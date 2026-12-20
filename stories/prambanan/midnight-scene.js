@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { buildersTint, createSetGround } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addTropicalFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
@@ -145,8 +146,8 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   });
   const sound = createCueSound(audio, SOUNDS);
   const land = addGroup(THREE, scene, 'Wooded construction field');
-  mesh(box, matte(0x6b7b61), 0,-.195,0,86,.37,108,land);
-  mesh(box, matte(0x9c927a), 2.85,-.02,-3.6,20,.055,13.3,land);
+  // One patterned floor: the trodden work site with stone chips in the wooded field.
+  createSetGround(THREE, land, { size: 110, tint: buildersTint() });
   addForest(THREE, scene, kit).position.z = -28;
   addTropicalFlanks(THREE, scene, kit, { river: true });
   mesh(round, new THREE.MeshBasicMaterial({color:0xffdfab, fog:false}), -15,15,-43,1.6,1.6,1.6, land);
