@@ -142,14 +142,14 @@ export function addMountainDecor(THREE, scene, kit, layout) {
   // Lotus pads and flowers on the pool.
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4, r = .7 + (i * 13 % 7) * .25;
-    mesh(new THREE.CylinderGeometry(.32, .32, .02, 9), pad, P.x + Math.sin(a) * r, .07, P.z + Math.cos(a) * r, 1, 1, 1, group);
+    mesh(new THREE.CylinderGeometry(.32, .32, .02, 9), pad, P.x + Math.sin(a) * r, .1, P.z + Math.cos(a) * r, 1, 1, 1, group);
     if (i % 2 === 0) {
       const fx = P.x + Math.sin(a) * r, fz = P.z + Math.cos(a) * r;
       for (let k = 0; k < 5; k++) {
-        const petal = mesh(round, lotus, fx + Math.sin(k * 1.26) * .07, .14, fz + Math.cos(k * 1.26) * .07, .05, .1, .03, group);
+        const petal = mesh(round, lotus, fx + Math.sin(k * 1.26) * .07, .17, fz + Math.cos(k * 1.26) * .07, .05, .1, .03, group);
         petal.rotation.set(Math.cos(k * 1.26) * .5, 0, -Math.sin(k * 1.26) * .5);
       }
-      mesh(round, gold, fx, .15, fz, .04, .03, .04, group);
+      mesh(round, gold, fx, .18, fz, .04, .03, .04, group);
     }
   }
   // A little red-railed wooden bridge arching over the river.
@@ -290,9 +290,9 @@ export function addCaveDecor(THREE, scene, kit, layout, { createMonkey } = {}) {
     cord.rotation.z = Math.atan2(y1 - y0, (b1[0] - b0[0]) / 6);
   }
   // A rug before the throne.
-  mesh(new THREE.CylinderGeometry(1.5, 1.5, .02, 20), gold, 0, .01, -1.1, 1, 1, .62, group);
-  mesh(new THREE.CylinderGeometry(1.36, 1.36, .02, 20), red, 0, .02, -1.1, 1, 1, .6, group);
-  mesh(new THREE.CylinderGeometry(.5, .5, .02, 12), gold, 0, .03, -1.1, 1, 1, .6, group);
+  mesh(new THREE.CylinderGeometry(1.5, 1.5, .02, 20), gold, 0, .015, -1.1, 1, 1, .62, group);
+  mesh(new THREE.CylinderGeometry(1.36, 1.36, .02, 20), red, 0, .04, -1.1, 1, 1, .6, group);
+  mesh(new THREE.CylinderGeometry(.5, .5, .02, 12), gold, 0, .065, -1.1, 1, 1, .6, group);
   // Two braziers with flickering flames.
   const flameMat = new THREE.MeshBasicMaterial({ color: 0xffa83a });
   const flameCore = new THREE.MeshBasicMaterial({ color: 0xfff0a0 });

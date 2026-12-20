@@ -43,6 +43,8 @@ dibuka lewat `?story=monkey-king`.
 - `mountain.js` — Gunung Bunga Buah: `createFlowerFruitMountain`, `createWaterfall`, `createRainbow`,
   `MOUNTAIN_LAYOUT`, `mountainGround` (tebing mulai r 17, cincin tebing r 20+ supaya kamera portrait r ≈ 15,2 aman).
 - `stone.js` — `createMagicStone` (pose glow/crack/open; dua belahan kiri-kanan).
+- `ground.js` — lantai bermotif `createPatternGround` (di atas CORE `createGroundMesh`; segitiga tak beraturan, warna per
+  segitiga, satu permukaan jadi tanpa z-fighting), `mountainGrassTint`, `caveFloorTint`.
 - `decor.js` — dekor tanpa ketukan: `addMountainDecor` (scene 1: teratai, jembatan merah, batu pijakan, semak, jamur,
   batang kayu, keranjang buah, kelinci, kura-kura, kupu-kupu, burung, kabut, sulur, air terjun kecil) dan
   `addCaveDecor` (scene 2: stalagmit, panji + bendera kecil, karpet, tungku api, bangku batu, pot, keranjang,
