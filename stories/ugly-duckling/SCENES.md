@@ -1,0 +1,22 @@
+# The Ugly Duckling — scene
+
+Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah halaman bacaan, mengikuti satu tahun (musim panas → gugur → dingin → semi), satu momen utama per scene, opening ±12 detik (maks. 13). Scene ditambahkan satu per satu.
+
+## Tokoh burung (birds.js)
+- `createBird(THREE, scene, kit, kind, x, z, yaw, sound, options)` untuk semua bebek, anak itik, dan angsa. Satu rig: `object › model › body › (tail, wings, neck › … › head › beak, eyes, brows), legs`. Jenis (`KINDS`): `mother` (Induk Bebek putih, pita biru di leher), `chick` (anak itik kuning), `ugly` (anak itik abu-abu), `swan`, `wild` (bebek liar), `farm` (bebek halaman). `growth` 0…1 mengubah anak itik abu-abu perlahan menjadi angsa muda (warna, leher, ukuran).
+- Leher: rantai segmen berbentuk tiang meruncing dengan sendi bulat; bebek condong ke depan, angsa berbentuk S.
+- Kanal pose (default 0): walk (berjalan terhuyung), swim (badan rendah di air, kaki mengayuh), sit (mengeram), flap, spread, fly, bow (menunduk malu/sedih), stretch, look, lookUp, tilt (memiringkan kepala, heran), peck, huddle, proud, hop, curl (meringkuk di dalam telur), quack (paruh membuka), expression ('happy' | 'sad' | 'surprised'), closed. Mata berkedip sendiri; alis miring sesuai ekspresi.
+- Reaksi ketuk: tubuh memantul, sayap mengepak, paruh membuka, suara (`tapSound`). `react()` = reaksi tanpa suara (sekelompok burung menjawab satu ketukan). Nilai reaksi mengikuti targetnya dengan halus, jadi ketukan di tengah reaksi tidak membuat sendi melompat.
+- Ukuran: anak itik abu-abu bukan tokoh terbesar (Induk Bebek, angsa, dan manusia lebih besar). Pengecualian ini disetujui pengguna (2026-12-20); kamera rendah dan close-up membuatnya tetap menonjol. Semua tokoh yang bisa diketuk tetap ≥ 1,4.
+
+## Tanaman (flora.js)
+- Pohon khusus cerita ini: dedalu menjuntai (`addWillow`), alder (`addAlder`), apel berbunga (`addAppleTree`); musim lewat `season` (`LEAVES`: summer, autumn, spring, winter = ranting gundul, bisa bersalju).
+- Tepi air: `addReeds` (alang-alang dan cattail), `addLilyPad`, `addBurdock` (daun burdock besar; tiap daun di tangkai sendiri, `userData.lean` untuk animasi). Lainnya: `addFlowers`, `addStone`, `addShrub`, `addHills`, `addFence`.
+
+## Scene 1 — The Big Egg (`hatch`, hatch-scene.js, moat.js)
+- Latar: tepi parit rumah pertanian tua di pagi awal musim panas. Langit kubah gradasi (`sky.js`) biru ke krem dengan matahari rendah di timur. Sarang ranting dan jerami di tengah, berlapis bulu halus, di depan rumpun burdock besar. Parit di barat (`moatEdge(z)`, berkelok) dengan teratai, kilau air, alang-alang dan cattail di kedua tepi, batu tepi, dedalu condong ke air, batu katak. Di seberang parit: rumah pertanian tua beratap genteng merah dan tembok batu. Sisi lain: padang dengan bunga, semak, pohon alder, pagar kayu, gerobak jerami, kupu-kupu, bukit jauh.
+- Kamera: satu titik tetap di tepi parit, berputar di tempat (`rotateInPlace`). Pose akhir: Induk Bebek, anak itik abu-abu, dan anak-anak itik kuning di sekitar sarang.
+- Opening (`HATCH_STEPS`, 12 dtk): parit pagi, teratai dan dedalu → Induk Bebek di sarang berdiri (0,6–1,2) dan melangkah ke samping (1,2–2,3) → empat telur kecil bergoyang, retak, tutupnya meloncat, dan anak itik kuning menyembul "peep!" satu per satu (2,8 / 3,4 / 4 / 4,6), lalu melompat ke tempatnya; bulu halus melayang → Induk mendekat dan mengetuk telur besar dengan paruh (5–6,6) → telur besar bergoyang dan retak (6,4–7,6) → anak itik abu-abu meringkuk lalu bangun keluar dari telur (7,6–8,6), berkedip, tersenyum, mengepak sayap kecil, close-up wajah (8,6–10) → melangkah keluar ke depan (9,4–10,4) → anak-anak itik kuning memiringkan kepala, heran (9,6–11,6), ia sedikit menunduk → Induk menunduk dan membuka sayap menyambutnya (10,4–11,8).
+- Sebelum menetas, setiap anak itik meringkuk di dalam telurnya yang tertutup (tidak disembunyikan), jadi ukurannya terukur sejak awal. Anak itik abu-abu dan telur besarnya satu target ketuk (`Grey duckling and his egg`); anak-anak itik kuning dan telurnya juga satu target (`Yellow ducklings`).
+- Ketuk cerita: anak itik abu-abu (setiap ketuk kedua) mengepak sayap kecilnya dan mencicit dengan close-up `GREY_REPLAY`.
+- Klik lain: Induk Bebek, anak-anak itik kuning (melompat bersama, "peep"), burdock (daun memantul), katak (melompat berputar), capung (terbang memutar lebar), teratai (bunga mekar, ikan melompat).

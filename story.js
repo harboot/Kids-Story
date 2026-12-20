@@ -31,6 +31,11 @@ export const stories = {
     thumbnail: asset('./stories/rapunzel/thumbnail.webp'),
     loadModule: () => import('./stories/rapunzel/index.js'),
   },
+  'ugly-duckling': {
+    ...storyMetadata['ugly-duckling'],
+    thumbnail: asset('./stories/ugly-duckling/thumbnail.webp'),
+    loadModule: () => import('./stories/ugly-duckling/index.js'),
+  },
   'malin-kundang': {
     ...storyMetadata['malin-kundang'],
     thumbnail: asset('./stories/malin-kundang/thumbnail.webp'),
