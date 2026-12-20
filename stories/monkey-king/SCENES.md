@@ -61,6 +61,16 @@ dibuka lewat `?story=monkey-king`.
   (sorakan). Ketuk lain: 4 kelompok kera, tumpukan buah, gendang, prasasti batu, kristal, kera berayun di
   sulur, tirai air.
 
+- `temple.js` — kuil gunung scene 3: `createMountainTemple`, `TEMPLE_LAYOUT`, `templeTerrain` (teras, tangga turun ke
+  selatan), `templeGround` (kamera); lantai ubin batu (grid tetap persegi di halaman), aula besar, gerbang, paviliun
+  lonceng, tungku dupa, boneka latihan, kolam teratai + koi, lentera batu, panji, rak senjata, pinus, bambu, kabut.
+- `people.js` — `createSubodhi` (Guru: janggut putih, jubah biru, kipas bulu; kanal `act`) dan `createStudents`
+  (murid kecil berlatih kung fu, satu target per kelompok).
+- `temple-scene.js` — scene 3 **Learning Magic**: Wukong (baju kuning, ikat kepala, tanpa tongkat) naik tangga,
+  membungkuk, kung fu, jadi burung, lompat tinggi, terbang pertama dengan awan. Ketuk Wukong: berubah wujud
+  bergantian (burung, kelinci, pinus). Story tap awan: terbang keliling kuil (`RIDE`, `RIDE_CINEMATIC`).
+  Ketuk lain: Guru, lonceng, tungku dupa, 2 boneka latihan, 2 kelompok murid, bangau.
+
 ## Tes
 
 `tests/monkey-king.test.mjs`: ukuran dan tempo (`checkScaleAndTempo`, dengan ketuk ulang), keamanan merge,

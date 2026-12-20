@@ -38,6 +38,10 @@ export const SOUNDS = Object.freeze({
   leap: [noise(64, 82, .5, .03, 0, 1, .1), noise(84, 60, .5, .03, .5, 1.4)],
   crown: bell([72, 76, 79, 84, 88, 91], .026, { step: .12, duration: .5 }),
   echo: [tone(76, 76, .3, .03), tone(76, 76, .3, .016, .35), tone(76, 76, .3, .008, .7)],
+  bell: bell([48, 55, 60], .04, { step: .01, duration: 2.6, wave: 'triangle' }),
+  hiya: [noise(66, 78, .22, .032, 0, 1.2), tone(50, 45, .16, .036, .2)],
+  chime: bell([79, 83, 86, 91], .02, { step: .16, duration: .7 }),
+  wood: [noise(72, 64, .08, .036, 0, 3), noise(74, 66, .08, .03, .3, 3), noise(76, 68, .08, .024, .6, 3)],
 });
 
 // A bright pentatonic tune (C D E G A) with a plucked, zither-like accompaniment.

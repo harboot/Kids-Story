@@ -12,6 +12,7 @@ export function createCrane(THREE, scene, kit, { x = 0, z = 0, yaw = 0, ground =
   const { mesh, matte, round, box, facet } = kit;
   const white = matte(0xf6f4ee), black = matte(0x2a2a2e), red = matte(0xd8283a), leg = matte(0x4a4a50), beak = matte(0xc8b07a), grey = matte(0xdcdad2);
   const object = addGroup(THREE, scene, 'Crane', x, ground, z, yaw);
+  object.scale.setScalar(1.1);
   const body = addGroup(THREE, object, 'Crane body', 0, 1.05, 0);
   // A teardrop body that tips up at the chest, with a bushy black "tail" (the folded wing tips).
   mesh(round, white, 0, 0, .02, .22, .22, .36, body).rotation.x = -.15;

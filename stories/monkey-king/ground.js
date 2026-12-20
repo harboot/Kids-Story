@@ -34,19 +34,22 @@ export function distanceToPath(points, x, z) {
 /**
  * A square floor `size` wide with `segments` cells a side, at y = 0. `tint(x, z, h)`
  * returns a hex colour for the triangle whose centre is (x, z); h is a per-triangle
- * hash in [0, 1). `jitter` (fraction of a cell) nudges inner vertices.
+ * hash in [0, 1). `jitter` (fraction of a cell) nudges inner vertices; `height(x, z)`
+ * shapes the floor (flat by default); where `smooth(x, z)` is true the grid stays square
+ * (for paving whose slabs follow the grid).
  */
-export function createPatternGround(THREE, { size, segments, tint, jitter = .32, name = 'Ground' }) {
+export function createPatternGround(THREE, { size, segments, tint, jitter = .32, name = 'Ground', height = () => 0, smooth = () => false }) {
   const base = createGroundMesh(THREE, { size: [size, size], segments: [segments, segments], name });
   const cell = size / segments, half = size / 2 - cell / 2;
   const indexed = base.geometry;
   const p = indexed.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
-    if (Math.abs(x) >= half || Math.abs(z) >= half) continue;
+    if (Math.abs(x) >= half || Math.abs(z) >= half || smooth(x, z)) continue;
     p.setX(i, x + (hash2(x, z) - .5) * jitter * cell);
     p.setZ(i, z + (hash2(z + 3.1, x - 7.7) - .5) * jitter * cell);
   }
+  for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   const geometry = indexed.toNonIndexed();
   indexed.dispose();
   const position = geometry.attributes.position;
