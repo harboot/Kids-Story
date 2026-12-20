@@ -1,11 +1,13 @@
 import { metadata } from './metadata.js';
-import { createHeroesScene } from './heroes-scene.js';
+import { createStoneScene } from './stone-scene.js';
+import { createCaveScene } from './cave-scene.js';
 
 export default {
   ...metadata,
   load() {
     return { sceneFactories: [
-      { id: 'heroes', build: createHeroesScene },
+      { id: 'stone', build: createStoneScene },
+      { id: 'cave', build: createCaveScene },
     ] };
   },
 };

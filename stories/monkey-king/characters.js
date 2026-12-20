@@ -28,10 +28,9 @@ const TAU = Math.PI * 2;
 export const POSE_CHANNELS = Object.freeze(['walk', 'wave', 'bow', 'point', 'cheer', 'kungfu', 'kick', 'crouch',
   'ride', 'surf', 'hold', 'lookUp', 'look', 'carry', 'palms', 'yawn', 'leap']);
 
-// name, height, body preset, colours. Heights: Wukong is a monkey, so he is shorter than
-// the monk and Sha Wujing (PLAN.md section 2, question 1).
+// name, height, body preset, colours. Wukong is as tall as the others (user, 2026-12-20).
 export const CAST = Object.freeze({
-  wukong: Object.freeze({ id: 'wukong', name: 'Sun Wukong', height: 1.5, preset: 'slim',
+  wukong: Object.freeze({ id: 'wukong', name: 'Sun Wukong', height: 1.76, preset: 'slim',
     fur: 0xc8893a, face: 0xf3d7ae, eye: 0xe9b21c, tunic: 0xf2c230, trim: 0xc8372d, trousers: '#c8372d' }),
   tang: Object.freeze({ id: 'tang', name: 'Tang Sanzang', height: 1.78, preset: 'slim',
     skin: '#efc6a0', robe: 0xb8322c, gold: 0xe0b041, inner: '#f1e2c2' }),

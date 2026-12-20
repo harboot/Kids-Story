@@ -24,6 +24,20 @@ export const SOUNDS = Object.freeze({
   hooves: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 66 : 60, 52, .09, .03, i * .27, 2)),
   sparkle: bell([84, 88, 91, 96], .02, { step: .08, duration: .4 }),
   cheer: bell([67, 72, 76, 79, 84], .026, { step: .14, duration: .45 }),
+  morning: bell([72, 76, 79, 84], .022, { step: .35, duration: .8 }),
+  stone: [tone(48, 52, .6, .03), ...bell([76, 83], .02, { step: .2, duration: .6 })],
+  crack: [noise(78, 70, .12, .034, 0, 3), noise(80, 72, .12, .03, .35, 3), noise(82, 74, .14, .03, .75, 3)],
+  pop: [noise(60, 80, .3, .04, 0, 1.4), ...bell([79, 84, 88, 91], .026, { step: .08, duration: .4 })],
+  shine: bell([84, 88, 91, 96, 100], .022, { step: .12, duration: .6 }),
+  chatter: [tone(80, 88, .08, .028), tone(78, 86, .08, .028, .14), tone(82, 90, .1, .028, .3), tone(80, 86, .08, .026, .5)],
+  crane: [tone(74, 79, .22, .03), tone(76, 81, .3, .03, .3)],
+  deer: [tone(70, 76, .18, .028), tone(72, 66, .25, .024, .2)],
+  splash: [noise(84, 60, .5, .032, 0, 1.4), ...bell([84, 88, 91], .02, { step: .1 })],
+  peach: [tone(72, 60, .3, .03), noise(66, 60, .08, .03, .32, 3), noise(66, 60, .06, .024, .52, 3)],
+  drum: Array.from({ length: 6 }, (_, i) => noise(i % 2 ? 50 : 46, 40, .12, .045, i * .22, 2)),
+  leap: [noise(64, 82, .5, .03, 0, 1, .1), noise(84, 60, .5, .03, .5, 1.4)],
+  crown: bell([72, 76, 79, 84, 88, 91], .026, { step: .12, duration: .5 }),
+  echo: [tone(76, 76, .3, .03), tone(76, 76, .3, .016, .35), tone(76, 76, .3, .008, .7)],
 });
 
 // A bright pentatonic tune (C D E G A) with a plucked, zither-like accompaniment.

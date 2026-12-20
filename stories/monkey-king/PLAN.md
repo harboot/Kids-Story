@@ -1,6 +1,7 @@
 # The Monkey King (Kera Sakti) — Rencana pengembangan (8 scene + halaman bacaan)
 
-Status: **Phase 1 (fondasi) selesai** (2026-12-20). Phase 2 menunggu instruksi pengguna.
+Status: **Phase 1 dan Phase 2 (scene 1–2) selesai** (2026-12-20). Cerita sudah tampil di Choose Story.
+Phase 3 menunggu instruksi pengguna.
 Sumber: legenda Tiongkok *Journey to the West* (Wu Cheng'en, abad ke-16, domain publik), bab 1–22
 yang diringkas dan dibuat ramah anak. Desain tokoh **asli**, bukan tampilan film, serial TV,
 anime atau gim tertentu.
@@ -204,21 +205,19 @@ Karena itu:
 - **Phase 1 — Fondasi** (selesai): rencana ini, struktur folder dan registrasi tersembunyi, tokoh utama
   (Wukong, Tang, Bajie, Sha) + kuda putih, kemampuan sakti, audio, scene pratinjau sementara
   **"Meet the Heroes"** (`heroes`) untuk mencoba tokoh dan kemampuan di browser, tes.
-- **Phase 2 — Scene 1–2**: `mountain.js` (Gunung Bunga Buah, air terjun, bambu, persik), `monkeys.js`,
+- **Phase 2 — Scene 1–2** (selesai): `mountain.js` (Gunung Bunga Buah, air terjun, bambu, persik), `monkeys.js`,
   batu ajaib, gua Tirai Air. Scene pratinjau `heroes` diganti oleh scene 1.
 - **Phase 3 — Scene 3–4**: kuil gunung + Guru Subodhi; istana bawah laut + Raja Naga, pengawal.
 - **Phase 4 — Scene 5–6**: istana langit + Kaisar Langit, pasukan, naga langit; Gunung Lima Elemen + musim.
 - **Phase 5 — Scene 7–8**: pembebasan, desa/pasar/sawah, ending rombongan.
 - **Phase 6** — thumbnail 480×270, halaman bacaan *The Complete Story*, penyempurnaan visual, optimasi
-  (anggaran 700 mesh / 400k segitiga / 5 lampu), tes akhir, lepas bendera `hidden`.
+  (anggaran 700 mesh / 400k segitiga / 5 lampu), tes akhir. (Bendera `hidden` sudah dilepas di Phase 2.)
 
-## 6. Pertanyaan terbuka (usulan default dipakai bila tidak ada jawaban)
+## 6. Keputusan pengguna (2026-12-20)
 
-1. Ukuran: Wukong terbesar di scene 1–6, pengecualian terdokumentasi di scene 7–8 (Tang di kuda, Sha tinggi)? Usulan: ya.
-2. Scene 6: tangan raksasa ditampilkan sebagai **tangan cahaya keemasan dari awan** tanpa menampilkan sosok
-   Buddha, dan teks tidak menyebut Buddha? Usulan: ya (lebih netral untuk anak).
-3. Ikat kepala emas: dalam legenda diberikan setelah ia bergabung dengan Tang. Pengguna meminta ikat kepala
-   sebagai ciri Wukong; usulan: dipakai sejak scene 3 (setelah berguru), scene 1–2 tanpa baju dan ikat kepala.
-4. Kapan cerita muncul di Choose Story? Usulan: setelah Phase 5 (semua scene ada); sampai itu dibuka lewat
-   `?story=monkey-king`.
-5. Nama tampil di layar: "The Monkey King" (teks bahasa Inggris), atau "The Monkey King (Kera Sakti)"? Usulan: "The Monkey King".
+1. Ukuran: Wukong **setinggi tokoh lain** (tinggi 1,76; tidak ada aturan "tokoh utama terbesar" di cerita ini).
+2. Scene 6: **tangan cahaya keemasan dari awan**, tanpa sosok Buddha, dan teks tidak menyebut Buddha.
+3. Ikat kepala emas dipakai sejak scene 3; scene 1–2 Wukong tanpa baju dan ikat kepala (`look: 'wild'`).
+4. Cerita tampil di Choose Story **sejak sekarang** (bendera `hidden` dilepas; thumbnail sementara dari scene 1,
+   diperbarui di Phase 6).
+5. Judul tampil: "The Monkey King".
