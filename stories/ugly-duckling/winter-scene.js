@@ -44,7 +44,7 @@ const G = L.duckling, F = L.farmerIn.at(-1), C = L.childIn.at(-1), E = L.farmerH
 const KNEEL_YAW = yawTo(F, G) + WINTER_CHEAT.farmer;
 export const CAMERA_SPOT = [1.3, 1.6, 2.3];
 // The opening looks at him from the side away from the farmer, who walks in behind him.
-const OPEN_ANGLE = yawTo(L.farmerIn[0], G);
+const OPEN_ANGLE = yawTo(L.farmerIn[0], G) - .35; // the farmer far off beside him, not hidden behind his head
 const OPEN_EYE = [G[0] + Math.sin(OPEN_ANGLE) * 2.4, 0, G[2] + Math.cos(OPEN_ANGLE) * 2.4];
 const COLD_YAW = yawTo(G, OPEN_EYE);
 const FACE_YAW = yawTo(E, CAMERA_SPOT), CHILD_FACE = yawTo(E2, CAMERA_SPOT);
@@ -249,8 +249,9 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     folded.scale.setScalar(Math.max(.001, settled ? 0 : 1 - smooth(span(t, [S.wrap[0] + .2, S.wrap[0] + .9]))));
     const cosy = s < 0 ? 0 : hold(s, [.5, 3.8], .5);
     grey.pose(dt, {
-      huddle: Math.max(.5 * cold, .5 * cosy), bow: .25 * cold + .3 * cosy, closed: (cold > .5 && !at(S.point[0] + .3)) || cosy > .5,
-      lookUp: settled ? .2 : .4 * hold(t, [S.kneel[0], S.lift[1]], .4), sit: up > .3 ? 1 : 0,
+      // Fluffed up against the cold, but with his head up so his sad face shows.
+      huddle: Math.max(.28 * cold, .5 * cosy), bow: .08 * cold + .3 * cosy, closed: cosy > .5,
+      lookUp: settled ? .2 : Math.max(.2 * cold, .4 * hold(t, [S.kneel[0], S.lift[1]], .4)), sit: up > .3 ? 1 : 0,
       expression: at(S.wrap[0] + .6) ? 'happy' : at(S.point[0] + .3) ? 'surprised' : 'sad',
     });
 
