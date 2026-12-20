@@ -1,5 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
-import { addAppleTree, addFence, addFlowers, addHills, addReeds, addStone, addWillow } from './flora.js';
+import { addAppleTree, addFence, addFlowers, addHills, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
 // Scene 7's set: a fresh spring morning on the farm. The farmer's little barn stands on
 // the meadow with its doors open to the east; blossoming apple trees grow between it and
@@ -10,13 +10,17 @@ export const ORCHARD = Object.freeze({
   knoll: { x: 3, z: -8.4, r: 3.2, top: 1.25 },
   lake: { x: 3.4, z: -21, rx: 10, rz: 5.6 },
   // Apple trees round the flight's path, clear of the cameras (the shaking tree is the scene's own).
-  trees: [[-3.6, -1.6, 4.2], [-5.2, 7.6, 4], [-1.6, 11.6, 4.4], [8.4, 5.8, 4.2], [-6.8, -3.6, 4.4], [7.6, -2.4, 4], [-9.6, -1, 4.2], [-2.4, -6.4, 4]],
-  shaker: { x: .2, z: .6, h: 4.2 },
+  trees: [[-3.6, -1.6, 4.2], [-5.2, 7.6, 4], [-1.6, 11.6, 4.4], [8.4, 5.8, 4.2], [-6.8, -3.6, 4.4], [7.6, -2.4, 4], [-9.6, -1, 4.2], [-6.6, -9, 4]],
+  shaker: { x: -.5, z: -.5, h: 4.2 },
   lamb: { x: -4.6, z: 6.4 },
   rabbit: { x: 5.6, z: -6.2 },
   nest: { x: 6.2, z: -8.6 },
   flowers: { x: 1.4, z: -7.4 },
   swans: [[1.4, -18.4], [3.8, -17.6], [6.2, -18.6]],
+  // Round the knoll: flowering bushes, a beehive on a stand, a haystack and a little cart.
+  bushes: [[6.4, -12.6, .8, 0xf6c6dc], [-.4, -12.8, .7, 0xffffff], [7.6, -6.4, .7, 0xf6d24a], [-2.6, -10.8, .65, 0xd0a0e8]],
+  hive: { x: 8, z: -9.6 },
+  hay: [[-4.8, -.6], [-3.6, 7.4]],
 });
 const O = ORCHARD;
 export const knollHeight = (x, z) => {
@@ -31,6 +35,9 @@ export function orchardGround(x, z) {
   if (Math.abs(x - B.x) < 3.4 && Math.abs(z - B.z) < 3.8) return 5;
   if (Math.hypot(x - O.knoll.x, z - O.knoll.z) < O.knoll.r + .3) return O.knoll.top + .1;
   if (Math.hypot(x - O.nest.x, z - O.nest.z) < .8) return 1.6;
+  for (const [bx, bz, s] of O.bushes) if (Math.hypot(x - bx, z - bz) < s + .6) return 1.4 * s + .2;
+  if (Math.hypot(x - O.hive.x, z - O.hive.z) < .8) return 1.3;
+  for (const [hx, hz] of O.hay) if (Math.hypot(x - hx, z - hz) < 1.4) return 1.6;
   return 0;
 }
 
@@ -92,6 +99,19 @@ export function createOrchard(THREE, scene, kit) {
   addFence(kit, land, 9.2, 6.6, 11.6, 1.6);
   for (const [x, z] of [[-1.6, 3.8], [2.8, 3], [-4.6, .4], [4.8, -1], [.2, -3.6], [-8, 6.6], [4.4, 6.6], [-.6, -9.2], [6, -10.4]])
     addFlowers(kit, land, x, z, [0xf6d24a, 0xffffff, 0xd0a0e8, 0xf08aa8], { count: 6, h: .35 });
+  // Flowering bushes, a beehive with bees' door, haystacks and wild flowers round the knoll.
+  for (const [x, z, s, bloom] of O.bushes) addShrub(kit, land, x, z, s, 0x5a9a48, [bloom, 0xffffff]);
+  const hive = addGroup(THREE, land, 'Beehive', O.hive.x, 0, O.hive.z, -.6);
+  mesh(box, matte(0x8a6a4a), 0, .25, 0, .6, .5, .6, hive);
+  for (let i = 0; i < 3; i++) mesh(box, matte(i % 2 ? 0xe8c060 : 0xf0d078), 0, .62 + i * .26, 0, .74 - i * .08, .24, .74 - i * .08, hive);
+  mesh(new THREE.ConeGeometry(.5, .3, 4), matte(0x8a5a3a), 0, 1.4, 0, 1, 1, 1, hive).rotation.y = Math.PI / 4;
+  mesh(box, matte(0x3a2a20), 0, .58, .35, .2, .06, .02, hive);
+  for (const [x, z] of O.hay) {
+    mesh(round, matte(0xe8c868), x, .55, z, 1.1, .8, 1, land);
+    mesh(new THREE.ConeGeometry(.9, .8, 7), matte(0xd8b858), x, 1.45, z, 1, 1, 1, land);
+  }
+  for (const [x, z] of [[1.2, -11.2], [5.4, -9.6], [-1.6, -7.2], [4.2, -12.4], [7.4, -8.2], [.6, -6]])
+    addFlowers(kit, land, x, z, [0xf08aa8, 0xffffff, 0xf6d24a], { count: 5, h: .3 });
   addHills(kit, land, [[-34, -26, 18, 6, 12, 0x7ab452], [10, -44, 26, 7, 12, 0x86bc5c], [36, -12, 16, 5, 12, 0x7cb456],
     [32, 22, 16, 5, 12, 0x82ba5a], [0, 38, 24, 6, 12, 0x7ab452], [-34, 18, 16, 5, 12, 0x86bc5c]]);
   return { barn, lake };
