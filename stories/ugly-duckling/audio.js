@@ -39,6 +39,9 @@ export const SOUNDS = Object.freeze({
   boing: [tone(60, 72, .2, .03), tone(62, 74, .2, .026, .3)],
   // Swans: a soft trumpet call; the scene's wing beats reuse `flutter`.
   trumpet: [tone(62, 67, .3, .03), tone(64, 60, .4, .028, .34), tone(67, 64, .35, .022, .8)],
+  // Winter: footsteps crunching in the snow and a little fox's yip.
+  crunch: Array.from({ length: 6 }, (_, i) => noise(72, 64, .1, .026, i * .32, 2)),
+  yip: [tone(84, 90, .08, .026), tone(86, 92, .08, .024, .16)],
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 

@@ -59,3 +59,10 @@ Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah h
 - Ketuk cerita: angsa terbang lewat sekali lagi dan kamera ikut mendongak (`WISH_REPLAY`).
 - Klik lain: angsa (terbang lewat lagi), daun gugur (berputar ditiup angin), ikan (melompat jungkir balik), berang-berang di kayu apung (berguling), rusa di tepi hutan (mengangkat kepala, telinga bergerak).
 - birds.js: leher angsa saat terbang lebih condong ke depan.
+
+## Scene 6 — Winter (`winter`, winter-scene.js, winter.js)
+- Latar: danau yang sama (`createLake` dengan `winter: true`), siang kelabu kebiruan, salju turun pelan. `winter.js`: pondok petani di tepi tenggara (jendela kuning menyala, cerobong berasap, tumpukan kayu, pagar bersalju), manusia salju dengan burung gereja di topinya, semak bersalju tempat rubah bersembunyi.
+- Kamera: satu titik di tepi es, berputar di tempat. Pose akhir: petani menggendong anak itik berselimut syal merah, menghadap kamera, pondok di belakangnya.
+- Opening (`WINTER_STEPS`, 13 dtk): anak itik meringkuk di tepi es dan gemetar pelan (kamera tidak bergetar) → petani (memanggul kayu bakar) dan anaknya (menarik kereta luncur berisi kayu) berjalan di salju (1–5) → anak petani menunjuk (4,2–5,8) → petani berlutut (5–6), menyelimutinya dengan syal merah (6–7,6) dan mengangkatnya (7,6–8,8) → berjalan ke arah pondok (9–11,6) → berbalik dan tersenyum, anak melambai (11,4–13).
+- Ketuk cerita: anak itik meringkuk nyaman di syal dalam gendongan petani (`WARM_REPLAY`).
+- Klik lain: petani, anak petani, manusia salju (bergoyang), kereta kayu bakar, rubah (mengintip keluar dan mengibas ekor), burung gereja (melompat dan mengepak).
