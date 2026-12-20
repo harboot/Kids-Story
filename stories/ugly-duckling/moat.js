@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, moatTint } from './ground.js';
 import { addAlder, addBurdock, addFence, addFlowers, addHills, addLilyPad, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
 // Scene 1's set: the grassy bank of an old farmhouse's moat on an early summer
@@ -39,22 +40,16 @@ export function moatGround(x, z) {
 export function createMoatBank(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Moat bank');
-  mesh(box, matte(0x86ad5a), 0, -.19, 0, 100, .35, 100, land);
-  // Lighter patches of grass and clover, and a worn path to the water.
-  for (let i = 0; i < 18; i++) {
-    const a = i * 2.3, r = 2.4 + (i % 6) * 1.5;
-    mesh(round, matte(i % 2 ? 0x9cc066 : 0x7aa452), Math.sin(a) * r + 1, .004, Math.cos(a) * r, 1, .02, .7, land);
-  }
-  for (let i = 0; i < 6; i++) mesh(round, matte(0xb9a77c), -1.2 - i * .45, .006, .9 + i * .1, .35, .02, .25, land);
+  // One patterned floor: greens, clover, daisies, a worn path to the water and the moat's bed.
+  createSetGround(THREE, land, { size: 100, tint: moatTint(M, moatEdge) });
 
-  // The moat: a long band of water on a darker bed, laid in pieces that follow its bend.
+  // The moat: a long band of water (its bed is painted in the floor), in pieces that follow its bend.
   const water = new THREE.MeshLambertMaterial({ color: 0x6cb2c4 });
   const moat = addGroup(THREE, scene, 'Moat water');
   const step = 1.5;
   for (let z = -40; z < 40; z += step) {
     const x0 = moatEdge(z) - M.water.width / 2, x1 = moatEdge(z + step) - M.water.width / 2;
     const yaw = Math.atan2(x1 - x0, step), length = Math.hypot(step, x1 - x0) + .1;
-    mesh(box, matte(0x5e7a5a), (x0 + x1) / 2, -.004, z + step / 2, M.water.width + .6, .02, length, land).rotation.y = yaw;
     mesh(box, water, (x0 + x1) / 2, M.water.y, z + step / 2, M.water.width, .02, length, moat).rotation.y = yaw;
   }
   const sparkle = new THREE.MeshBasicMaterial({ color: 0xeefcff });

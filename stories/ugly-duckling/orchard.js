@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, orchardTint } from './ground.js';
 import { addAppleTree, addFence, addFlowers, addHills, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
 // Scene 7's set: a fresh spring morning on the farm. The farmer's little barn stands on
@@ -23,6 +24,7 @@ export const ORCHARD = Object.freeze({
   hay: [[-4.8, -.6], [-3.6, 7.4]],
 });
 const O = ORCHARD;
+const BROOK = [[10, 2], [10.6, -2.6], [10.2, -7.4], [9.2, -12], [7.8, -15.6]];
 export const knollHeight = (x, z) => {
   const r = Math.hypot(x - O.knoll.x, z - O.knoll.z) / O.knoll.r;
   return r < 1 ? O.knoll.top * (1 - r * r) : 0;
@@ -44,18 +46,14 @@ export function orchardGround(x, z) {
 export function createOrchard(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Spring meadow');
-  mesh(box, matte(0x8cc45c), 0, -.19, 0, 120, .35, 120, land);
-  for (let i = 0; i < 22; i++) {
-    const a = i * 2.3, r = 3 + (i % 7) * 2.2;
-    mesh(round, matte(i % 2 ? 0x9fd068 : 0x7ab452), Math.sin(a) * r, .004, Math.cos(a) * r, 1.4, .02, .9, land);
-  }
-  // The grassy knoll overlooking the lake, with wild flowers and a stone.
+  // One patterned floor, raised into the grassy knoll overlooking the lake: fresh greens,
+  // daisies and buttercups, blossom fallen under the apple trees, trodden straw before the
+  // barn, lush banks by the brook and the lake's grassy mud rim.
+  createSetGround(THREE, land, { size: 120, tint: orchardTint(O, BROOK), height: knollHeight });
   const K = O.knoll;
-  mesh(round, matte(0x92c85e), K.x, 0, K.z, K.r, K.top, K.r, land);
   addStone(kit, land, K.x + 1.6, K.z + .9, .45, { y: .6, moss: 0x7ab452 });
   // The park lake below, with willows on its banks and a few reeds.
   const P = O.lake, disc = new THREE.CylinderGeometry(1, 1, .02, 28);
-  mesh(disc, matte(0x7a8a54), P.x, .004, P.z, P.rx + .6, 1, P.rz + .6, land);
   const lake = mesh(disc, new THREE.MeshLambertMaterial({ color: 0x8ac4e0, emissive: 0x10304a }), P.x, .014, P.z, P.rx, 1, P.rz, land);
   lake.name = 'Park lake';
   const glint = new THREE.MeshBasicMaterial({ color: 0xeaf8ff });
@@ -65,7 +63,7 @@ export function createOrchard(THREE, scene, kit) {
   for (const [x, z] of [[-6, -17.6], [12.6, -22], [8.4, -16.4]]) addReeds(THREE, kit, land, x, z, 1.5, { count: 7, cattails: 2 });
   // A brook from the orchard down to the lake.
   const brook = new THREE.MeshLambertMaterial({ color: 0x8ac4e0, emissive: 0x10304a });
-  [[10, 2], [10.6, -2.6], [10.2, -7.4], [9.2, -12], [7.8, -15.6]].forEach(([x, z], i, all) => {
+  BROOK.forEach(([x, z], i, all) => {
     if (!i) return;
     const [px, pz] = all[i - 1];
     mesh(box, brook, (x + px) / 2, .012, (z + pz) / 2, .7, .02, Math.hypot(x - px, z - pz) + .4, land).rotation.y = Math.atan2(x - px, z - pz);

@@ -99,3 +99,13 @@ Perbaikan setelah review (temuan di PLAN file bagian 8, lembar gambar di `kids-s
 - Scene 8: pendaratan lebih lebar; berenang malu dari depan-samping; shot bayangan dari depan-samping rendah (kepala menunduk dan bayangan di air dalam satu bingkai); close-up wajah dari depan; tiga angsa di kiri, kanan, dan belakang-kanan; pose akhir tiga perempat (`PROUD_YAW`). Satu dedalu digeser untuk jalur kamera.
 - Scene 1: anak itik yang meringkuk di telur besar sedikit lebih kecil dan lebih tinggi (`EGG_LIFT`, `EGG_SHRINK`), jadi tidak menembus cangkang. Scene 4: kamera tidak lagi lewat dekat anak itik saat ia masuk dan saat kucing bertanya.
 - Sisa kecil (2026-12-20, setelah review): scene 5 mencampur arah (bukan titik) ke anak itik dan angsa, jadi di portrait ia tetap di bingkai saat angsa menjauh; scene 6 meringkuk dengan kepala tegak (wajah sedih terlihat di pembuka) dan petani tidak lagi tertutup kepalanya; scene 4 kamera menunggu di dekat dinding selatan saat ia keluar, jadi ia berjalan ke arah kamera dan tidak lewat di bawahnya.
+
+## Patterned ground (2026-12-20)
+
+Every outdoor set's floor is one mesh from `createSetGround` in `ground.js` (CORE
+`createPatternGround`): each triangle takes its colour from the set's tint (grass greens,
+clover and flower speckles, worn paths, dirt, mud rims, wet banks, fallen leaves or blossom,
+snow drifts, mown stripes in the park). Patches and rims are colours of that surface, not
+pieces laid on it, so nothing z-fights. The floor sits at y -.015 (the park lawn at -.01,
+with an oval hole over the basin); the orchard's knoll is the floor raised by `knollHeight`.
+The cottage keeps its floorboards.

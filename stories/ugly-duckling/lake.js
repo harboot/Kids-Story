@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, lakeTint } from './ground.js';
 import { addAlder, addHills, addReeds, addStone, addWillow } from './flora.js';
 
 // Scenes 5 and 6 share this set: a quiet lake at the edge of a forest. In late autumn
@@ -33,16 +34,11 @@ export function createLake(THREE, scene, kit, { winter = false } = {}) {
   const { mesh, matte, box, round } = kit;
   const season = winter ? 'winter' : 'autumn';
   const land = addGroup(THREE, scene, 'Lake shore');
-  mesh(box, matte(winter ? 0xeef2f8 : 0x8a8a52), 0, -.19, 0, 110, .35, 110, land);
-  // Patches of fallen leaves (or drifts of snow) on the shore.
-  const patch = winter ? [0xf8faff, 0xe2e8f2] : [0xc8862e, 0xa8a04a, 0xb8602a];
-  for (let i = 0; i < 18; i++) {
-    const a = i * 2.2, r = 13 + (i % 5) * 2;
-    mesh(round, matte(patch[i % patch.length]), C[0] + Math.sin(a) * r, .006, C[1] + Math.cos(a) * r, 1.6, .03, 1.1, land);
-  }
-  // The water (or ice) on a muddy, stony rim.
+  // One patterned floor: autumn grass strewn with fallen leaves (thickest under the trees)
+  // and a muddy rim, or snow with blue drift shadows and an icy rim.
+  createSetGround(THREE, land, { size: 110, tint: lakeTint(LAKE, winter) });
+  // The water (or ice).
   const disc = new THREE.CylinderGeometry(1, 1, .02, 28);
-  mesh(disc, matte(winter ? 0xd6dee8 : 0x6e6044), C[0], .004, C[1], R[0] + .6, 1, R[1] + .6, land);
   const water = winter
     ? new THREE.MeshLambertMaterial({ color: 0xc8e2f0, emissive: 0x1a2a3a })
     : new THREE.MeshLambertMaterial({ color: 0x8a90b8, emissive: 0x3a2030 });

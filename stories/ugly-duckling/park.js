@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, parkTint } from './ground.js';
 import { addFlowers, addHills, addLilyPad, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
 // Scene 8's set: the park lake on a bright golden spring day. The lake lies in a basin
@@ -16,6 +17,7 @@ export const PARK = Object.freeze({
   reeds: [[-8.6, -2.4], [8.4, -6.6], [-7.6, -8], [6.6, -9.6]],
 });
 const C = PARK.center, R = PARK.radius;
+const BROOK = { x: 13, z: C[1], w: 8.4, d: 1.6 };
 export const inPark = (x, z, grow = 0) => ((x - C[0]) / (R[0] + grow)) ** 2 + ((z - C[1]) / (R[1] + grow)) ** 2 < 1;
 
 /** The height the camera must clear at (x, z). */
@@ -30,14 +32,9 @@ export function parkGround(x, z) {
 export function createPark(THREE, scene, kit) {
   const { mesh, matte, box, round } = kit;
   const land = addGroup(THREE, scene, 'Park');
-  // The lawn: a big flat sheet with an oval hole, and a basin under the hole.
-  const lawn = new THREE.Shape([new THREE.Vector2(-60, -60), new THREE.Vector2(60, -60), new THREE.Vector2(60, 60), new THREE.Vector2(-60, 60)]);
-  const hole = new THREE.Path();
-  hole.absellipse(C[0], -C[1], R[0] + .5, R[1] + .5, 0, Math.PI * 2, true);
-  lawn.holes.push(hole);
-  const sheet = mesh(new THREE.ShapeGeometry(lawn, 40), matte(0x8ccc5c), 0, 0, 0, 1, 1, 1, land);
-  sheet.rotation.x = -Math.PI / 2;
-  sheet.name = 'Lawn';
+  // The lawn: one patterned floor (mown stripes, clover, daisies, a damp edge, worn grass
+  // by the bench, the brook's bed) with an oval hole, and a basin under the hole.
+  createSetGround(THREE, land, { size: 120, tint: parkTint(PARK, BROOK), hole: { x: C[0], z: C[1], rx: R[0] + .5, rz: R[1] + .5 }, y: -.01, name: 'Lawn' });
   const wall = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true);
   const basin = mesh(wall, new THREE.MeshLambertMaterial({ color: 0x4a7a6a, side: THREE.BackSide }), C[0], -1.4, C[1], R[0] + .5, 2.8, R[1] + .5, land);
   basin.name = 'Lake basin';
@@ -54,7 +51,7 @@ export function createPark(THREE, scene, kit) {
   for (let i = 0; i < 10; i++) mesh(box, glint, C[0] - 6 + i * 1.3, .03, C[1] - 3.6 + (i % 3) * .5, .6, .01, .05, land);
   for (const [x, z, s, f] of PARK.lilies) addLilyPad(THREE, kit, land, x, .03, z, s, f);
   // The brook at the east end and its little arched bridge.
-  mesh(box, water, 13, .004, C[1], 8.4, .02, 1.6, land);
+  mesh(box, water, BROOK.x, .004, BROOK.z, BROOK.w, .02, BROOK.d, land);
   const Br = PARK.bridge;
   const bridge = addGroup(THREE, scene, 'Wooden bridge', Br.x, 0, Br.z);
   const wood = matte(0xa8784a), rail = matte(0x8a5e3a);
