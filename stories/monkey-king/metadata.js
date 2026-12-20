@@ -29,6 +29,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'freed',
   title: 'A New Friend',
   text: 'One day a kind monk named Tang Sanzang came by. He set Wukong free, and Wukong promised to protect him on his long journey.',
+}), Object.freeze({
+  id: 'west',
+  title: 'Journey to the West',
+  text: 'On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!',
 })]);
 
 export const metadata = Object.freeze({
