@@ -20,3 +20,13 @@ Rencana disetujui pengguna 2026-12-20 (PLAN.md): delapan scene pendek ditambah h
 - Sebelum menetas, setiap anak itik meringkuk di dalam telurnya yang tertutup (tidak disembunyikan), jadi ukurannya terukur sejak awal. Anak itik abu-abu dan telur besarnya satu target ketuk (`Grey duckling and his egg`); anak-anak itik kuning dan telurnya juga satu target (`Yellow ducklings`).
 - Ketuk cerita: anak itik abu-abu (setiap ketuk kedua) mengepak sayap kecilnya dan mencicit dengan close-up `GREY_REPLAY`.
 - Klik lain: Induk Bebek, anak-anak itik kuning (melompat bersama, "peep"), burdock (daun memantul), katak (melompat berputar), capung (terbang memutar lebar), teratai (bunga mekar, ikan melompat).
+
+## Hewan peternakan (farm-animals.js)
+- `createChicken` (ayam jago; `hen: true` ayam betina cokelat), `createTurkey` (kalkun dengan ekor kipas yang mengembang, `puff`), `createCat` (kucing oranye gemuk; dipakai scene 4). Kanal pose: ayam walk, crow, laugh, proud, peck, look; kalkun puff, laugh, look; kucing arch, purr, look, talk. Reaksi ketuk halus seperti burung.
+
+## Scene 2 — The Farmyard (`yard`, yard-scene.js, yard.js)
+- Latar: halaman peternakan siang terik. Tanah halaman cokelat muda dengan biji-bijian, lumbung merah berlis putih dengan pintu besar dan loteng jerami, bunga matahari di sisi lumbung, kolam bebek berlumpur dengan alang-alang dan teratai (`YARD.pond`), sumur beratap, kandang ayam berkaki, jerami bal, palung air, kandang babi, gerobak dorong, pagar kayu melingkar dengan gerbang di barat daya, pohon alder dan bukit. Langit biru tua dengan matahari tinggi.
+- Kamera: satu titik tetap di halaman, berputar di tempat. Pose akhir: Induk Bebek melindungi anak itik abu-abu dengan sayapnya; kalkun dan ayam jago di belakang.
+- Opening (`YARD_STEPS`, 13 dtk): Induk Bebek memimpin barisan masuk lewat gerbang; anak-anak itik menunggu di antrean lalu mengikuti, anak itik abu-abu paling belakang (0,3–4,4) dan tersandung (3–3,7) → bebek halaman, ayam jago (berkokok), dan kalkun (ekor mengembang) menoleh dan tertawa (4,6–6,9) → anak itik kuning ikut terkikik (5,8–6,9) lalu berlari ke kolam dan berenang (6,5–8,7) → anak itik abu-abu berhenti sendirian, menoleh ke kamera dan menunduk sedih, close-up (7,4–10,6) → Induk Bebek kembali (8,8–10,6) dan membentangkan sayap di sampingnya (10,6–12,8) → ia mendongak dan tersenyum (11,3–12,8). Ejekan tetap lembut: tertawa dan menjauh, tanpa mematuk.
+- Ketuk cerita: anak itik abu-abu menunduk sedih lalu Induk membentangkan sayap lagi (`COMFORT_REPLAY`).
+- Klik lain: Induk Bebek, anak-anak itik kuning (memercik di kolam), bebek halaman (tertawa), ayam jago (berkokok), kalkun (ekor mengembang), anak babi (berguling), ember (air memercik).

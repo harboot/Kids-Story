@@ -20,6 +20,18 @@ export const SOUNDS = Object.freeze({
   rustle: [noise(80, 66, .5, .03, 0, 1.2, .08), ...bell([79, 84], .02, { step: .15 })],
   splash: [noise(84, 60, .5, .032, 0, 1.4), ...bell([84, 88], .02, { step: .1 })],
   bloom: bell([84, 88, 91, 96], .02, { step: .12, duration: .3 }),
+  // The farmyard.
+  laugh: Array.from({ length: 6 }, (_, i) => noise(66 - (i % 2) * 3, 60, .1, .03, i * .16, 3)),
+  giggle: Array.from({ length: 5 }, (_, i) => tone(92 - i, 96 - i, .07, .022, i * .12)),
+  crow: [tone(67, 74, .2, .03), tone(74, 79, .25, .03, .22), tone(79, 70, .55, .028, .5)],
+  gobble: Array.from({ length: 5 }, (_, i) => noise(62 + (i % 2) * 4, 58, .08, .032, i * .1, 4)),
+  oink: [noise(55, 50, .16, .036, 0, 3), noise(56, 50, .16, .034, .26, 3)],
+  cluck: [noise(70, 64, .07, .03, 0, 4), noise(70, 64, .07, .03, .16, 4), noise(72, 62, .12, .03, .34, 4)],
+  sad: bell([69, 67, 64, 62], .022, { step: .34, duration: .6 }),
+  comfort: bell([65, 69, 72, 77], .024, { step: .26, duration: .6 }),
+  slosh: [noise(78, 62, .45, .03, 0, 1.2), noise(74, 60, .35, .026, .4, 1.2)],
+  stumble: [noise(60, 54, .12, .032, 0, 2), tone(79, 72, .2, .022, .1)],
+  purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 
 // A light, rocking tune in F major (6/8 feel), different from the other stories' scores.
