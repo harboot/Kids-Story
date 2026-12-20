@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSetGround, marshTint } from './ground.js';
 import { addAlder, addFence, addFlowers, addHills, addLilyPad, addReeds, addStone, addWillow } from './flora.js';
 
 // Scene 3's set: a wide reed marsh in the golden late afternoon. Pools of still water
@@ -33,18 +34,15 @@ export function marshGround(x, z) {
 export function createMarsh(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Marsh');
-  mesh(box, matte(0x8aa05a), 0, -.19, 0, 100, .35, 100, land);
-  for (let i = 0; i < 16; i++) {
-    const a = i * 2.3, r = 2 + (i % 6) * 1.6;
-    mesh(round, matte(i % 2 ? 0x9aae62 : 0x7a9250), Math.sin(a) * r, .004, Math.cos(a) * r, 1.1, .02, .8, land);
-  }
-  // Pools of still water that catch the sunset, each on a muddy rim.
+  // One patterned floor: warm greens, dry sedge, damp ground under the reeds and by the
+  // water, and the pools' muddy rims.
+  createSetGround(THREE, land, { size: 100, tint: marshTint(M) });
+  // Pools of still water that catch the sunset (their muddy rims are in the floor).
   // Lilac-blue water lit warm by the sunset (not grey), with golden glints.
   const water = new THREE.MeshLambertMaterial({ color: 0x9aa4dc, emissive: 0x4a2a2a });
   const pools = addGroup(THREE, scene, 'Marsh pools');
   const disc = new THREE.CylinderGeometry(1, 1, .02, 22);
   for (const [x, z, rx, rz] of M.pools) {
-    mesh(disc, matte(0x6a5e44), x, .004, z, rx + .35, 1, rz + .35, land);
     mesh(disc, water, x, .012, z, rx, 1, rz, pools);
   }
   const glint = new THREE.MeshBasicMaterial({ color: 0xffd08a });
