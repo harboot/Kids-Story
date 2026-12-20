@@ -36,7 +36,9 @@ const L = MARSH_LAYOUT;
 const runPath = createPathMover(L.run);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const STOP = L.run.at(-1);
-const SUNSET_YAW = yawTo(L.seat, [-30, 0, -14]);
+// He looks out west toward the low sun, turned a little toward the camera so his face
+// shows three-quarters (from straight at the sun he would be seen side on).
+const SUNSET_YAW = yawTo(L.seat, [-30, 0, 2]);
 
 export const MARSH_POSE = {
   position: [-1.35, 1.5, 1.55], target: [1.15, 1, -.45],
@@ -45,17 +47,20 @@ export const MARSH_POSE = {
 export const MARSH_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // He slips under the old fence at the farm's edge.
-    { t: 0, look: [-7.3, .6, 4.4], angle: .9, distance: 3.2, height: .7 },
-    // He runs through the tall reeds.
-    { t: 1.8, look: [-4.2, .7, 2.6], angle: .45, distance: 3, height: .7 },
-    { t: 3.3, look: [-.6, .75, .7], angle: .75, distance: 3.2, height: .6 },
-    // Wild ducks swim past on the golden water; he steps toward them.
-    { t: 5, look: [1.6, .7, -2.2], angle: .55, distance: 4.4, height: .65 },
-    // They take off and fly away over the reeds to the far pool.
-    { t: 7, look: [-2.6, 2.8, -2.6], angle: .7, distance: 5, height: -.9 },
-    // He hops onto the log and sits.
-    { t: 8.9, look: [L0.x, .95, L0.z], angle: .55, distance: 2.6, height: .5 },
+    // He slips under the old fence at the farm's edge, toward the camera.
+    { t: 0, look: [-7.3, .6, 4.4], angle: 1.9, distance: 3.2, height: .7 },
+    // He runs through the tall reeds: the camera keeps ahead of him, so his face shows.
+    { t: 1.8, look: [-4.2, .7, 2.6], angle: 1.85, distance: 3, height: .7 },
+    { t: 3.3, look: [-.6, .75, .7], angle: 1.1, distance: 3.2, height: .6 },
+    // Wild ducks swim past on the golden water; he steps toward them, hoping. The camera
+    // looks across from the east: his face on one side, the ducks on the other.
+    { t: 5, look: [1.3, .7, -1.55], angle: 1.56, distance: 3.7, height: .7 },
+    // They take off and fly away over the reeds to the far pool: wide, from across the
+    // pool, so the whole flight shows and his upturned face stays in the frame.
+    { t: 6.6, look: [-2, 2.6, -2.8], angle: 2.6, distance: 6.8, height: -.85 },
+    { t: 8, look: [-3.5, 1.9, -1.2], angle: 2.2, distance: 6.4, height: -.45 },
+    // He hops onto the log and sits: from in front of him.
+    { t: 9.1, look: [L0.x - .1, .95, L0.z], angle: -1, distance: 2.6, height: .5 },
     // His face as he hangs his head, then looks at the sunset.
     { t: 10.3, look: [L0.x - .15, 1.1, L0.z], angle: -.8, distance: 2, height: .35 },
     { t: 11.6, look: [L0.x - .15, 1.15, L0.z], angle: -1.4, distance: 2.4, height: .3 },
@@ -78,8 +83,8 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
     sky: 0xf2c08a, fog: [24, 76], fogColor: 0xf0c490,
-    hemisphere: [0xffe0b0, 0x6a7058, 1.6],
-    sun: { color: 0xffb060, intensity: 2.1, position: [-12, 3.5, -5] },
+    hemisphere: [0xf4e4d4, 0x6a7058, 1.6],
+    sun: { color: 0xffc890, intensity: 2, position: [-12, 3.5, -5] },
   });
   // Golden late afternoon: lilac overhead, warm orange at the horizon, the sun low in the west.
   addSkyDome(THREE, scene, { top: 0x8a8ad0, horizon: 0xffb46a, below: 0xf0c490,
@@ -181,7 +186,7 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
       const [ox, oz] = L.wild[i];
       const k = Math.max(0, Math.min(1, (air - i * .06) / (1 - i * .06)));
       const px = cx + ox + (L.fly[0] - cx) * k, pz = cz + oz + (L.fly[2] - cz) * k;
-      duck.object.position.set(px, .012 + 4.5 * Math.sin(Math.PI * k), pz);
+      duck.object.position.set(px, .012 + 3.6 * Math.sin(Math.PI * k), pz);
       const want = k > .99 ? 2.4 + i * .6 : k > .01 ? yawTo([cx, 0, cz], L.fly) : t > S.glance[0] && t < S.glance[1] ? yawTo([px, 0, pz], grey.object.position.toArray()) : -Math.PI / 2;
       wildHeadings[i] = settled ? want : turnToward(wildHeadings[i], want, dt, 3);
       duck.object.rotation.y = wildHeadings[i];

@@ -26,8 +26,9 @@ export const COTTAGE_STEPS = Object.freeze({
 const S = COTTAGE_STEPS;
 export const COTTAGE_LAYOUT = Object.freeze({
   enter: [[-6.5, 0, 1.5], [-4.8, 0, 1.3], [-2.4, 0, .6], [-.9, 0, .3]],
-  window: [4.3, 0, -3.3],
-  door: [-5.4, 0, 1.45],
+  // He dreams beside the window, looking up at it, so the camera sees his face and the glass together.
+  window: [4.5, 0, -3.9],
+  door: [-5.2, 0, 1.45],
   cat: [-.4, -2.2],
 });
 const L = COTTAGE_LAYOUT;
@@ -40,30 +41,32 @@ const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.co
 const C = ROOM.chair;
 
 export const COTTAGE_POSE = {
-  position: [1.4, 1.9, 2.2], target: [-3.4, 1.1, -.2],
+  // Near the door: the duckling at the threshold and the old woman by the fire in one frame.
+  position: [-1, 1.8, 2.5], target: [-4.4, 1.1, -.7],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
-const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .6);
+const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
 export const COTTAGE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // The door creaks open on the rainy night; the wet duckling squeezes in.
-    { t: 0, look: [-5.4, 1, 1.4], angle: 1.3, distance: 3.2, height: .5 },
+    // The door creaks open on the rainy night; the wet duckling squeezes in, toward the camera.
+    { t: 0, look: [-5.6, .75, 1.45], angle: 1.5, distance: 2.3, height: .65 },
     { t: 2.2, look: [-1.6, .85, .45], angle: .9, distance: 2.6, height: .55 },
     // The old woman peers at him from her rocking chair and beckons.
     { t: 3.8, look: [-2.5, 2.2, -2.6], angle: .9, distance: 3, height: .05 },
-    // "Can you lay eggs?" asks the hen in her basket.
-    { t: 5.6, look: [1.9, .9, -1.8], angle: .45, distance: 2.6, height: .6 },
+    // "Can you lay eggs?" asks the hen in her basket (from in front of her).
+    { t: 5.6, look: [3.3, .9, 2.1], angle: -1.66, distance: 2.6, height: .6 },
+    { t: 6.6, look: [1.2, .85, -.6], angle: .1, distance: 2.6, height: .6 },
     // "Can you purr?" asks the cat on the rug.
-    { t: 7.4, look: [-.2, .8, -2.2], angle: .45, distance: 2.8, height: .65 },
-    // He shakes his head.
-    { t: 8.7, look: [-.9, .9, .3], angle: 1.9, distance: 2.2, height: .45 },
-    // At the window he dreams of the water: his face and the shimmering glass.
-    { t: 10.6, look: [3.9, 1.2, -3.7], angle: -.9, distance: 2.2, height: .3 },
+    { t: 7.4, look: [-.3, .8, -2.2], angle: .4, distance: 2.8, height: .65 },
+    // He shakes his head (facing the cat, seen from in front).
+    { t: 8.7, look: [-.9, .9, .3], angle: 2.3, distance: 2, height: .45 },
+    { t: 9.6, look: [2.6, 1, -1.4], angle: .5, distance: 2.4, height: .6 },
+    // At the window he dreams of the water: his face and the shimmering glass together.
+    { t: 10.6, look: [3.9, 1.3, -4.3], angle: -1.25, distance: 2.2, height: .3 },
     // He goes back out of the door.
-    { t: 12.6, look: [.6, .9, 0], angle: .6, distance: 3.2, height: .6 },
-    { t: 13.4, look: [-4, 1, 1.2], angle: 1.1, distance: 3, height: .6 },
+    { t: 12.4, look: [-1.2, .9, .55], angle: 1.4, distance: 3, height: .65 },
   ],
 });
 // The grey duckling's story tap: he dreams of the water at the door again.
@@ -83,13 +86,13 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
   const { mesh, matte, round, box } = kit;
   // A warm room at night: dim violet light from outside, the fire's orange glow.
   setupSceneLighting(THREE, scene, {
-    sky: 0x2a2438, hemisphere: [0xd8b8a0, 0x4a3a3a, 1.25],
+    sky: 0x2a2438, hemisphere: [0xe8c8a8, 0x4a3a3a, 1.4],
     sun: { color: 0x9ab0e0, intensity: .45, position: [4, 6, -8] },
   });
   const sound = createStorySound(audio);
   createCottageRoom(THREE, scene, kit);
   const F = ROOM.fire;
-  const fireLight = new THREE.PointLight(0xffa050, 2.6, 13, 1.3);
+  const fireLight = new THREE.PointLight(0xffa050, 3, 15, 1.2);
   fireLight.name = 'Fire light';
   fireLight.position.set(F.x, 1, F.z + 1.4);
   scene.add(fireLight);
@@ -117,17 +120,23 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
   });
   // A dream of the pond, shimmering faintly on the window glass.
   const dream = addGroup(THREE, scene, 'Dream pond', ROOM.window.x, ROOM.window.sill + ROOM.window.h * .45, -4.86);
-  const dreamWater = new THREE.MeshBasicMaterial({ color: 0x9ad8e8, transparent: true, opacity: .55, depthWrite: false });
-  mesh(new THREE.CircleGeometry(.75, 20), dreamWater, 0, 0, 0, 1.2, .55, 1, dream);
-  const ripples = [0, 1, 2].map(i => {
-    const ring = mesh(new THREE.RingGeometry(.9, 1, 20), new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: .7, depthWrite: false }), 0, -.05, .01, .2, .1, 1, dream);
+  // A soft oval pond with a sunny sky band, reeds, lily pads, faint ripples and a little
+  // duckling swimming across (a dream, so everything is pale and see-through).
+  const dreamMat = color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .6, depthWrite: false });
+  mesh(new THREE.CircleGeometry(.75, 24), dreamMat(0xbfe8f4), 0, .05, 0, 1.2, .72, 1, dream);
+  mesh(new THREE.CircleGeometry(.75, 24), dreamMat(0x6ab8d8), 0, -.12, .005, 1.05, .42, 1, dream);
+  for (const [x, h] of [[-.72, .32], [-.62, .4], [.66, .3], [.74, .36]]) mesh(kit.box, dreamMat(0x7ab06a), x, -.1 + h / 2, .008, .03, h, .01, dream);
+  for (const [x, y, r] of [[-.4, -.22, .1], [.32, -.3, .08]]) mesh(new THREE.CircleGeometry(r, 10), dreamMat(0x8ac87a), x, y, .009, 1.4, .6, 1, dream);
+  const ripples = [0, 1, 2].map(() => {
+    const ring = mesh(new THREE.RingGeometry(.95, 1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .3, depthWrite: false }), 0, -.14, .01, .2, .1, 1, dream);
     ring.name = 'Dream ripple';
     return ring;
   });
-  const dreamDuck = addGroup(THREE, dream, 'Dream duckling', 0, 0, .02);
-  const silhouette = new THREE.MeshBasicMaterial({ color: 0xf4f4f0, transparent: true, opacity: .8, depthWrite: false });
-  mesh(new THREE.CircleGeometry(.14, 10), silhouette, 0, .02, 0, 1.3, .7, 1, dreamDuck);
-  mesh(new THREE.CircleGeometry(.07, 8), silhouette, .13, .12, 0, 1, 1, 1, dreamDuck);
+  const dreamDuck = addGroup(THREE, dream, 'Dream duckling', 0, -.12, .02);
+  const silhouette = new THREE.MeshBasicMaterial({ color: 0xfdfaf0, transparent: true, opacity: .85, depthWrite: false });
+  mesh(new THREE.CircleGeometry(.16, 12), silhouette, 0, .04, 0, 1.4, .75, 1, dreamDuck);
+  mesh(new THREE.CircleGeometry(.08, 10), silhouette, .16, .16, 0, 1, 1, 1, dreamDuck);
+  mesh(new THREE.CircleGeometry(.04, 3), dreamMat(0xf2a13a), .25, .15, .001, 1, .6, 1, dreamDuck);
 
   // The rocking chair with the old woman knitting in it.
   const chair = addGroup(THREE, scene, 'Rocking chair', C.x, 0, C.z, C.yaw);
@@ -248,7 +257,7 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
     // The fire flickers (a tap makes it crackle up), the rain falls, the dream shimmers.
     const c = crackle.update(dt), cK = c < 0 ? 0 : hold(c, [0, 1.8], .4);
     flameParts.forEach(({ flame, h, phase }) => { flame.scale.y = h * (1 + .12 * Math.sin(flicker + phase) + .5 * cK); flame.position.y = flame.scale.y / 2 + .05; });
-    fireLight.intensity = 2.6 + .25 * Math.sin(flicker * 1.3) + 1.2 * cK;
+    fireLight.intensity = 3 + .25 * Math.sin(flicker * 1.3) + 1.2 * cK;
     drops.forEach(({ drop, x, z, phase, lo, hi }) => {
       const k = (idle * 1.6 + phase) % 1;
       drop.position.set(x, hi - (hi - lo) * k, z);
@@ -257,7 +266,7 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
     dream.scale.setScalar(.2 + .8 * dreaming);
     ripples.forEach((ring, i) => { const k = (idle * .5 + i / 3) % 1; ring.scale.set(.2 + .6 * k, .1 + .3 * k, 1); });
     dreamDuck.position.x = .45 * Math.sin(idle * .6);
-    dreamDuck.position.y = .03 * Math.sin(idle * 2);
+    dreamDuck.position.y = -.12 + .03 * Math.sin(idle * 2);
   }
 
   function reset() {

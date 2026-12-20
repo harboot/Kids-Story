@@ -35,7 +35,8 @@ const lineAt = s => {
 };
 export const YARD_LAYOUT = Object.freeze({
   grey: line.at(line.length - LAST).position,
-  mother: { end: line.at(line.length).position, comfort: [-1.75, 0, 2] },
+  // She comes back round behind him and stands at his left (screen left in the final shot).
+  mother: { end: line.at(line.length).position, comfort: [-2.25, 0, 2.55] },
   swim: [[3.9, -2.2], [4.7, -1.6], [5.5, -2.5], [4.5, -3.3]],
   ducks: [[-2.7, -.5], [-1.5, -1.5]],
   rooster: [-3.3, -1.9], turkey: [-3.9, .7],
@@ -44,25 +45,26 @@ const L = YARD_LAYOUT;
 const G = L.grey;
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
-const returning = createPathMover([L.mother.end, [1, 0, 1.6], L.mother.comfort]);
+const returning = createPathMover([L.mother.end, [.3, 0, .45], [-1.5, 0, 1.1], L.mother.comfort]);
 
 export const YARD_POSE = {
   position: [1.4, 1.55, 4.8], target: [-1.4, .8, 1.3],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
 const GREY_TO_LAUGHERS = yawTo(G, [-2.4, 0, -.8]);
-const GREY_TO_CAMERA = turnPart(yawTo(G, YARD_POSE.position), yawTo(G, L.mother.comfort), .3);
-const MOTHER_TO_GREY = turnPart(yawTo(L.mother.comfort, G), yawTo(L.mother.comfort, YARD_POSE.position), .35);
+const GREY_TO_CAMERA = turnPart(yawTo(G, YARD_POSE.position), yawTo(G, L.mother.comfort), .2);
+const MOTHER_TO_GREY = turnPart(yawTo(L.mother.comfort, G), yawTo(L.mother.comfort, YARD_POSE.position), .5);
 export const YARD_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     // Mother Duck leads the line in through the gate.
     { t: 0, look: [-6.2, .8, 4.6], angle: 1, distance: 4, height: .6 },
     { t: 1.8, look: [-3.6, .7, 2.9], angle: .8, distance: 3.6, height: .7 },
-    // The grey duckling, last in line, stumbles.
-    { t: 3.4, look: [-1.2, .7, 2], angle: .5, distance: 3, height: .7 },
-    // The farm ducks, rooster and turkey laugh at him.
-    { t: 5, look: [-2.7, 1, -.6], angle: 1.45, distance: 4, height: .5 },
+    // The grey duckling, last in line, stumbles: from ahead of him, so his face shows.
+    { t: 3.1, look: [-1.4, .6, 2.1], angle: 1.25, distance: 2.8, height: .7 },
+    // The farm ducks, rooster and turkey laugh at him: from beside him (out of the frame),
+    // so their faces turn toward the camera.
+    { t: 5, look: [-2.6, .9, -.6], angle: 1.35, distance: 3.5, height: .55 },
     // The yellow ducklings giggle and run off to the pond.
     { t: 6.7, look: [1.4, .6, .4], angle: .5, distance: 3.8, height: .8 },
     // He hangs his head, alone: his face.

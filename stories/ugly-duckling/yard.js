@@ -62,9 +62,20 @@ export function createFarmyard(THREE, scene, kit) {
   mesh(box, matte(0xb8423a), 0, B.h * .78, B.d / 2 - .02, B.w * .6, B.h * .2, .05, barn);
   const trim = matte(0xf4efe6);
   for (const x of [-B.w / 2, B.w / 2]) mesh(box, trim, x, B.h * .35, B.d / 2 + .02, .2, B.h * .7, .06, barn);
-  mesh(box, matte(0x8a2f2a), 0, 1.6, B.d / 2 + .03, 2.8, 3.2, .05, barn);
-  for (const r of [-1, 1]) mesh(box, trim, 0, 1.6, B.d / 2 + .06, 3.9, .14, .03, barn).rotation.z = r * .85;
-  mesh(box, matte(0x8a2f2a), 0, 1.6, B.d / 2 + .07, 2.6, 3, .02, barn);
+  // Big doors in a white frame with a white cross on each leaf (the cross sits in front of the door).
+  mesh(box, trim, 0, 1.65, B.d / 2 + .03, 3.1, 3.4, .04, barn);
+  mesh(box, matte(0x8a2f2a), 0, 1.6, B.d / 2 + .05, 2.8, 3.2, .04, barn);
+  mesh(box, trim, 0, 1.6, B.d / 2 + .08, .1, 3.2, .03, barn);
+  for (const leaf of [-.7, .7]) for (const r of [-1, 1]) mesh(box, trim, leaf, 1.6, B.d / 2 + .09, 3.2, .12, .03, barn).rotation.z = r * 1.16;
+  // Plank lines and two small windows with white frames and flower boxes on the front.
+  for (let i = 1; i < 6; i++) mesh(box, matte(0xa63a33), 0, i * B.h * .7 / 6, B.d / 2 + .015, B.w - .3, .04, .02, barn);
+  for (const x of [-2.75, 2.75]) {
+    mesh(box, trim, x, 3, B.d / 2 + .04, 1.1, 1, .04, barn);
+    mesh(box, matte(0x3a2a24), x, 3, B.d / 2 + .06, .85, .75, .03, barn);
+    mesh(box, trim, x, 3, B.d / 2 + .08, .06, .75, .02, barn);
+    mesh(box, matte(0x7a5a3e), x, 2.42, B.d / 2 + .2, 1.1, .22, .3, barn);
+    for (let k = 0; k < 4; k++) mesh(round, matte(k % 2 ? 0xe86a6a : 0xf6d24a), x - .36 + k * .24, 2.6, B.d / 2 + .22, .1, .09, .1, barn);
+  }
   mesh(box, matte(0x3a2a24), 0, B.h * .78, B.d / 2 + .04, 1.2, 1, .03, barn);
   mesh(round, matte(0xe0c46a), 0, B.h * .72, B.d / 2 + .05, .5, .25, .1, barn);
   // Sunflowers along the barn's sunny side.
@@ -132,6 +143,38 @@ export function createFarmyard(THREE, scene, kit) {
   mesh(box, matte(0x6a8aa0), 0, .55, 0, .8, .35, 1.1, barrow);
   mesh(new THREE.CylinderGeometry(.22, .22, .08, 10), matte(0x3a3a3a), 0, .22, .65, 1, 1, 1, barrow).rotation.z = Math.PI / 2;
   for (const side of [-1, 1]) mesh(box, matte(0x7a5a3e), side * .3, .45, -.7, .06, .06, .8, barrow);
+  // Farm life round the edge (all low, away from the camera's paths): a heap of loose
+  // hay and grain sacks by the barn, crates by the hen house, milk cans by the trough,
+  // flowers along the fence, a puddle, and hens pecking.
+  for (const [x, z, sx] of [[-6.6, -7.2, 1.3], [-6, -6.6, .9]]) mesh(round, matte(0xe8cc72), x, .2, z, sx, .5, sx * .8, land);
+  for (const [x, z, r] of [[-7.4, -6.2, .3], [-7.9, -6.6, -.4]]) {
+    mesh(round, matte(0xd8c8a0), x, .32, z, .32, .38, .26, land).rotation.y = r;
+    mesh(box, matte(0xb8a880), x, .7, z, .12, .08, .12, land);
+  }
+  for (const [x, z, y, r] of [[-9.2, 3.1, .3, .2], [-8.6, 3.5, .3, -.3], [-8.9, 3.3, .85, .1]]) {
+    mesh(box, matte(0xb08a5a), x, y, z, .6, .55, .6, land).rotation.y = r;
+    mesh(box, matte(0x8a6a44), x, y, z, .62, .08, .62, land).rotation.y = r;
+  }
+  for (const [x, z] of [[2.3, -6.6], [2.75, -6.4]]) {
+    mesh(new THREE.CylinderGeometry(.18, .22, .6, 10), matte(0xc8ccd0), x, .3, z, 1, 1, 1, land);
+    mesh(new THREE.CylinderGeometry(.1, .14, .14, 8), matte(0xc8ccd0), x, .67, z, 1, 1, 1, land);
+  }
+  mesh(new THREE.CylinderGeometry(1, 1, .02, 14), new THREE.MeshLambertMaterial({ color: 0x9ac4d0 }), -4.4, .009, -2.6, .9, 1, .55, land);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2 + .2, x = Math.sin(a) * (Y.fence - .6), z = Math.cos(a) * (Y.fence - .6);
+    if (Math.hypot(x - Y.gate[0], z - Y.gate[1]) < 2.6 || Math.hypot(x - Y.pen.x, z - Y.pen.z) < 3) continue;
+    addFlowers(kit, land, x, z, [[0xf6d24a, 0xffffff], [0xe86a6a, 0xf4a0c8], [0xb08ae0, 0xffffff]][i % 3], { count: 5, h: .45 });
+  }
+  for (const [x, z, yaw, peck] of [[-7.2, -1.6, 1.2, 1], [-6.4, -2.4, 2.4, 0], [6.8, 6.4, -2.4, 1]]) {
+    const hen = addGroup(THREE, land, 'Pecking hen', x, 0, z, yaw);
+    const brown = matte(0xa8643a);
+    mesh(round, brown, 0, .32, 0, .2, .18, .26, hen);
+    mesh(facet, matte(0x7a4428), 0, .42, -.24, .1, .16, .1, hen).rotation.x = -.5;
+    mesh(round, brown, 0, peck ? .2 : .5, peck ? .26 : .22, .1, .1, .1, hen);
+    mesh(round, matte(0xd83a2a), 0, peck ? .29 : .6, peck ? .26 : .22, .03, .05, .06, hen);
+    mesh(facet, matte(0xf2b23a), 0, peck ? .17 : .48, peck ? .37 : .33, .03, .03, .05, hen);
+    for (const side of [-1, 1]) mesh(box, matte(0xf2b23a), side * .07, .08, 0, .03, .16, .03, hen);
+  }
   addHills(kit, land, [[-30, -24, 18, 7, 12, 0x8aa462], [4, -34, 26, 8, 12, 0x82a05e], [30, -14, 16, 6, 12, 0x8ea866],
     [30, 16, 16, 6, 12, 0x86a262], [2, 32, 22, 6, 12, 0x8aa466], [-30, 20, 16, 6, 12, 0x84a060]]);
   return { pond };

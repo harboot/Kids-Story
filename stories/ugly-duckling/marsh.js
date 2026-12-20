@@ -13,8 +13,8 @@ export const MARSH = Object.freeze({
   frog: { x: 4.8, z: -2.2 },
   reeds: { x: -2.2, z: -1.6 },
   // Reed clumps away from the duckling's path, the log and the camera's corner.
-  clumps: [[-5.6, 1.4], [-3.4, 4.4], [-1.2, 3.4], [-6.6, -2.8], [-2.2, -1.6], [-.6, -2.6], [1.4, 6.4], [6.6, 4.8], [6, -.8],
-    [-9.2, 2.6], [-10.6, -4.6], [0, -6.6], [5.6, -6.4], [8.8, -3.6], [9.6, 4.4], [1.6, 6.8], [-5.2, 7.4], [-12, 1], [-6.4, -9.2], [2, -9.6]],
+  clumps: [[-5.6, 1.4], [-3.4, 4.4], [-1.2, 3.4], [-6.6, -2.8], [-2.2, -1.6], [-.6, -2.6], [1.4, 6.4], [6.6, 4.8], [7.8, -.2],
+    [-9.2, 2.6], [-10.6, -4.6], [-.9, -7.6], [5.6, -6.4], [8.8, -3.6], [9.6, 4.4], [1.6, 6.8], [-5.2, 7.4], [-12, 1], [-6.4, -9.2], [2, -9.6]],
   trees: [[-14, 9, 6], [13, -8, 5.6], [12.6, 8.6, 6.2], [-4, 14, 5.6], [5.4, 14.6, 6], [-15, -6, 5.8]],
 });
 const M = MARSH;
@@ -39,15 +39,17 @@ export function createMarsh(THREE, scene, kit) {
     mesh(round, matte(i % 2 ? 0x9aae62 : 0x7a9250), Math.sin(a) * r, .004, Math.cos(a) * r, 1.1, .02, .8, land);
   }
   // Pools of still water that catch the sunset, each on a muddy rim.
-  const water = new THREE.MeshLambertMaterial({ color: 0x8ab0c0, emissive: 0x3a2410 });
+  // Lilac-blue water lit warm by the sunset (not grey), with golden glints.
+  const water = new THREE.MeshLambertMaterial({ color: 0x9aa4dc, emissive: 0x4a2a2a });
   const pools = addGroup(THREE, scene, 'Marsh pools');
   const disc = new THREE.CylinderGeometry(1, 1, .02, 22);
   for (const [x, z, rx, rz] of M.pools) {
     mesh(disc, matte(0x6a5e44), x, .004, z, rx + .35, 1, rz + .35, land);
     mesh(disc, water, x, .012, z, rx, 1, rz, pools);
   }
-  const glint = new THREE.MeshBasicMaterial({ color: 0xffe0a8 });
-  for (let i = 0; i < 12; i++) mesh(box, glint, 1 + i * .6 - 3, .026, -3.6 + (i % 4) * .5, .45, .01, .04, pools);
+  const glint = new THREE.MeshBasicMaterial({ color: 0xffd08a });
+  for (const [x, z, rx, rz] of M.pools) for (let i = 0; i < 4; i++)
+    mesh(box, glint, x - rx * .45 + i * rx * .3, .026, z - rz * .4 + (i % 2) * rz * .5, rx * .22, .01, .06, pools).rotation.y = .15 * (i % 2 ? 1 : -1);
   for (const [x, z, s, f] of [[2.4, -2.6, .42, 0], [4.6, -4.4, .5, 0xffffff], [-3, -6, .4, 0], [6.8, 1.2, .38, 0xf6c6dc], [-8.4, -.6, .45, 0], [1, -4.6, .36, 0]])
     addLilyPad(THREE, kit, pools, x, .028, z, s, f);
   // Reeds and cattails: thick clumps, and short tufts between them.
