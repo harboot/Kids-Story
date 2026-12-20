@@ -100,6 +100,12 @@ dibuka lewat `?story=monkey-king`.
   Tang berkuda di jalan setapak (`pathAt`), Wukong melambai, segel emas melayang turun lalu jadi kilau, gunung
   bergemuruh, batu penindih bergeser, Wukong melompat keluar + salto, membungkuk, lalu keduanya berbalik berangkat.
   Ketuk Tang = membunyikan tongkat dan Wukong membungkuk; segel berputar; batu berguling.
+- `village.js` — desa scene 8: sungai (`riverX`), jembatan batu melengkung (`bridgeDeck`), pasar (bakpao,
+  lentera, buah), sawah berjenjang, rumah, bambu, willow, bebek; tanah bermotif `villageGround`.
+- `village-people.js` — pedagang bakpao, petani bercaping, anak-anak bermain layang-layang, kerbau.
+- `west-scene.js` — scene 8 **Journey to the West**: Bajie makan bakpao lalu menguap, ikut rombongan; Sha muncul
+  dari sungai mengangkat barang; ending keempatnya berjalan ke pegunungan (Tang berkuda, Wukong di awan).
+  Ketuk Bajie = makan, menguap, tidur sebentar (sinematik `NAP_CINEMATIC`); Wukong berputar di awan.
 
 ## Tes
 

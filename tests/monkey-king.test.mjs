@@ -14,6 +14,7 @@ import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, 
 import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
 import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround } from '../stories/monkey-king/mountain-scene.js';
 import { FREED_INTRO, FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround } from '../stories/monkey-king/freed-scene.js';
+import { NAP, NAP_CINEMATIC, WEST_INTRO, WEST_LAYOUT, WEST_STEPS, westGround } from '../stories/monkey-king/west-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -21,9 +22,9 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
-checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock|lanterns|ducks)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks and Wukong set free (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks, Wukong set free and the road west (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
   for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
@@ -31,6 +32,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mou
   for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale);
   for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale);
   for (const plan of [FREED_INTRO, RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale);
+  for (const plan of [WEST_INTRO, NAP_CINEMATIC]) assertCameraClear(plan, westGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -453,6 +455,41 @@ test('A New Friend: Tang rides up, the seal floats away, and Wukong leaps out fr
   for (const id of ['wukong', 'white-horse', 'fruit-bird', 'deer', 'rabbits', 'golden-seal', 'rolling-rock']) assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
   scene.reset();
   assert.ok(Math.abs(hero.position.y + PINNED_DEPTH) < 1e-6 && horse.position.z > 10);
+  loader.unload();
+});
+
+test('Journey to the West: Bajie eats the buns and joins, Sha wades out of the river, and the four set off', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('west'), { playCue: cue => { cues.push(cue); return true; } });
+  const get = name => scene.scene.getObjectByName(name);
+  const wukong = get('Sun Wukong'), bajie = get('Zhu Bajie'), sha = get('Sha Wujing'), horse = get('White horse');
+  const buns = () => scene.scene.children.find(n => n.name === 'Bun stall').children.filter(n => n.name === 'Bun' && n.visible).length;
+  const S = WEST_STEPS, L = WEST_LAYOUT;
+  assert.ok(buns() > 5, 'a pile of buns');
+  assert.equal(sha.visible, false, 'Sha is still in the river');
+  run(scene, S.yawn[0]);
+  assert.ok(buns() < 2, 'Bajie ate them');
+  let highest = 0;
+  for (let i = 0; i < Math.round((S.walk[1] - S.yawn[0]) * 60); i++) { scene.update(1 / 60); highest = Math.max(highest, horse.position.y); }
+  assert.ok(highest > .5, 'Tang rides over the stone bridge');
+  run(scene, S.heave + .5 - S.walk[1]);
+  assert.ok(sha.visible && Math.abs(sha.position.y) < 1e-6, 'Sha out of the river');
+  run(scene, S.settle + 1.5 - S.heave - .5);
+  const end = legs => legs[legs.length - 1][legs[legs.length - 1].length - 1];
+  for (const [obj, at] of [[horse, end(L.horse)], [bajie, end(L.bajie)], [sha, end(L.sha)], [wukong, L.cloud[L.cloud.length - 1]]])
+    assert.ok(Math.hypot(obj.position.x - at[0], obj.position.z - at[1]) < 1e-6, `${obj.name} on the road north`);
+  assert.ok(wukong.position.y > 1, 'Wukong rides his magic cloud');
+  for (const cue of ['munch', 'yawn', 'hooves', 'splash', 'heave', 'whoosh', 'cheer']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'bajie');
+  assert.equal(target.cinematic(), NAP_CINEMATIC);
+  target.onTap({});
+  run(scene, (NAP.nap[0] + NAP.nap[1]) / 2);
+  assert.ok(get('Bajie bun').visible === false);
+  run(scene, NAP.end + 1 - (NAP.nap[0] + NAP.nap[1]) / 2);
+  for (const id of ['wukong', 'tang', 'sha', 'white-horse', 'bun-seller', 'farmer', 'water-buffalo', 'kite-children', 'magic-cloud', 'ducks', 'lanterns'])
+    assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  scene.reset();
+  assert.ok(buns() > 5 && !sha.visible);
   loader.unload();
 });
 

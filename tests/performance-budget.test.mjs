@@ -22,6 +22,9 @@ export const OVER_BUDGET = Object.freeze({
   // Five Wukongs for a few seconds (four mirror clones, about 70 meshes each) beside the
   // Emperor, three soldiers and two fairies (all Universal Humanoids): about 830 at rest.
   'monkey-king/heaven': { meshes: 1100 },
+  // The four heroes, the bun seller, the farmer and two kite children are all Universal
+  // Humanoids (about 70 meshes each) in a busy village: about 740.
+  'monkey-king/west': { meshes: 800 },
 });
 
 for (const meta of Object.values(storyMetadata)) test(`${meta.id}: every scene stays within the performance budget`, async () => {
