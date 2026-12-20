@@ -87,6 +87,15 @@ dibuka lewat `?story=monkey-king`.
 - `heaven-scene.js` — scene 5 **Trouble in Heaven**: Wukong datang dengan awan, memetik dan makan persik (channel
   `munch` baru di characters.js), prajurit berlari datang, Wukong meniup bulu jadi lima (createMirrorClones), dua
   prajurit bertabrakan, Kaisar menepuk dahi. Ketuk Wukong = menggandakan diri; pohon persik = Wukong menangkap persik.
+- `fivepeaks.js` — lembah Gunung Lima Elemen (scene 6, dipakai lagi di scene 7): `FIVE_LAYOUT`, `fiveTerrain`,
+  `fiveGround`, `riverZ`, `createFiveElementsMountain` (telapak batu + lima puncak jari, segel emas, batu penindih,
+  sungai + jembatan kayu, pohon musiman, pinus, tangan cahaya keemasan `handAt`, `rise(k)`), `createPineShake`.
+  `setSeason(s)` (0–4: semi, panas, gugur, dingin, semi) memadukan empat palet warna tanah per segitiga di satu
+  permukaan, warna daun, topi salju, kelopak/daun/salju jatuh, kupu-kupu musim panas, es sungai, kabut.
+- `valley-animals.js` — `createPheasant` (burung emas pembawa persik: `bring()`), `createRabbits` (keluarga kelinci).
+- `mountain-scene.js` — scene 6 **Under the Mountain**: tangan cahaya keemasan turun dari awan (tanpa sosok), jadi lima
+  puncak; Wukong tertindih (`PINNED_DEPTH`), musim berganti sambil kamera berputar, burung membawa persik. Ketuk
+  gunung = musim berganti sekali lagi; Wukong (tertindih) menggoyangkan jari atau bersin.
 
 ## Tes
 

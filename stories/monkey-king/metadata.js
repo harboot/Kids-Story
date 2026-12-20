@@ -21,6 +21,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'heaven',
   title: 'Trouble in Heaven',
   text: 'In the palace above the clouds, Wukong ate the magic peaches and made a big mess. He turned into many monkeys, and nobody could catch him!',
+}), Object.freeze({
+  id: 'mountain',
+  title: 'Under the Mountain',
+  text: 'Wukong was too naughty, so he was trapped under the Five Elements Mountain. He waited there for five hundred years, through many springs and winters.',
 })]);
 
 export const metadata = Object.freeze({

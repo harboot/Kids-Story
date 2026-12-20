@@ -12,6 +12,7 @@ import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, cave
 import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround } from '../stories/monkey-king/temple-scene.js';
 import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
 import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
+import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround } from '../stories/monkey-king/mountain-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -19,14 +20,15 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
-checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace and heaven (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven and the five peaks (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
   for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
   for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale);
   for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale);
+  for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -381,6 +383,43 @@ test('Trouble in Heaven: Wukong eats the peaches, turns into five monkeys, and t
     assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
   scene.reset();
   assert.ok(hero.position.y > 2 && !mess.visible && copies() === 0);
+  loader.unload();
+});
+
+test('Under the Mountain: a golden hand of light becomes five peaks over Wukong, and the seasons go by', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('mountain'), { playCue: cue => { cues.push(cue); return true; } });
+  const hero = scene.scene.getObjectByName('Sun Wukong'), hand = scene.scene.getObjectByName('Golden hand');
+  const rise = scene.scene.getObjectByName('Mountain rise'), ground = scene.scene.getObjectByName('Valley ground');
+  const S = MOUNTAIN_STEPS, L = MOUNTAIN_SCENE_LAYOUT;
+  assert.equal(rise.visible, false, 'no mountain before the hand comes');
+  assert.ok(Math.abs(hero.position.y) < 1e-6, 'Wukong standing');
+  run(scene, (S.hand[0] + S.hand[1]) / 2);
+  assert.ok(hand.visible, 'the golden hand comes down from the clouds');
+  run(scene, S.seal + .2 - (S.hand[0] + S.hand[1]) / 2);
+  assert.ok(rise.visible && rise.scale.y > .99, 'five peaks stand');
+  assert.equal(hand.visible, false, 'the hand has become the mountain');
+  assert.ok(Math.abs(hero.position.y + PINNED_DEPTH) < 1e-6, 'pinned: only his head and arm stick out');
+  const spring = ground.geometry.attributes.color.array.slice(0, 600);
+  run(scene, S.seasons[0] + .75 * (S.seasons[1] - S.seasons[0]) + .1 - S.seal - .2);
+  const winter = ground.geometry.attributes.color.array;
+  assert.ok(spring.some((c, i) => Math.abs(c - winter[i]) > .2), 'the ground changes colour with the seasons');
+  assert.ok(scene.scene.getObjectByName('Snow cap').visible, 'snow in winter');
+  run(scene, S.settle + 1.5 - S.seasons[0] - .75 * (S.seasons[1] - S.seasons[0]) - .1);
+  assert.ok(scene.scene.getObjectByName('Gift peach').visible, 'the pheasant brought a peach');
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6);
+  for (const cue of ['hiya', 'shine', 'stone', 'sparkle', 'morning', 'crane', 'peach']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'five-elements-mountain');
+  assert.equal(target.cinematic(), SEASONS_CINEMATIC);
+  target.onTap({});
+  run(scene, SEASONS.turn[0] + .76 * (SEASONS.turn[1] - SEASONS.turn[0]));
+  assert.ok(scene.scene.getObjectByName('Snow cap').visible, 'winter again');
+  run(scene, SEASONS.end + 1);
+  assert.equal(scene.scene.getObjectByName('Snow cap').visible, false, 'back to spring');
+  for (const id of ['wukong', 'fruit-bird', 'deer', 'rabbits', 'river', 'old-pine']) assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  scene.reset();
+  assert.equal(rise.visible, false);
+  assert.ok(Math.abs(hero.position.y) < 1e-6);
   loader.unload();
 });
 
