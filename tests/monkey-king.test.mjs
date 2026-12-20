@@ -10,6 +10,7 @@ import { CAST, POSE_CHANNELS, createHero } from '../stories/monkey-king/characte
 import { SHINE, SHINE_CINEMATIC, STONE_INTRO, STONE_LAYOUT, STONE_STEPS, stoneGround } from '../stories/monkey-king/stone-scene.js';
 import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround } from '../stories/monkey-king/cave-scene.js';
 import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround } from '../stories/monkey-king/temple-scene.js';
+import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
@@ -17,12 +18,13 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
-checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school)$/ });
 checkMergeSafety(story);
-for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave and the temple (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple and the sea palace (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
   for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
+  for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -306,6 +308,39 @@ test('Learning Magic: Wukong climbs to the temple, bows, practises, turns into a
     assert.ok(scene.tapTargets.some(target => target.id === id), id);
   scene.reset();
   assert.ok(hero.position.z > 18.5);
+  loader.unload();
+});
+
+test('The Golden Staff: Wukong dives to the sea palace, refuses the guards\u2019 weapons, and the iron pillar shrinks into his staff', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('palace'), { playCue: cue => { cues.push(cue); return true; } });
+  const hero = scene.scene.getObjectByName('Sun Wukong'), pillar = scene.scene.getObjectByName('Iron pillar'), staff = hero.getObjectByName('Golden staff');
+  const L = PALACE_SCENE_LAYOUT, S = PALACE_STEPS;
+  assert.ok(hero.position.y > 5, 'he starts high in the water');
+  assert.ok(pillar.visible && pillar.getObjectByName('Staff shaft').scale.y > 5, 'the iron pillar stands tall in the hall');
+  assert.equal(staff.visible, false);
+  run(scene, (S.offer1[0] + S.offer1[1]) / 2);
+  assert.ok(Math.abs(hero.position.y) < 1e-6, 'down on the palace floor');
+  run(scene, S.shrink[1] + .2 - (S.offer1[0] + S.offer1[1]) / 2);
+  assert.equal(pillar.visible, false);
+  assert.equal(staff.visible, true, 'the pillar is now the staff in his hand');
+  run(scene, S.back - .3 - S.shrink[1] - .2);
+  assert.ok(staff.getObjectByName('Staff shaft').scale.y < .3, 'as tiny as a needle');
+  run(scene, S.settle + 1.5 - S.back + .3);
+  assert.ok(Math.abs(staff.getObjectByName('Staff shaft').scale.y - 1) < .05);
+  assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6);
+  for (const cue of ['bubble', 'splash', 'bow', 'shine', 'shrink', 'twirl', 'laugh']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'golden-staff');
+  assert.equal(target.cinematic(), GROW_CINEMATIC);
+  target.onTap({});
+  run(scene, (GROW.up + GROW.needle) / 2 + .6);
+  assert.ok(staff.getObjectByName('Staff shaft').scale.y > 4, 'tall as a tower');
+  run(scene, GROW.end + 1.5 - (GROW.up + GROW.needle) / 2 - .6);
+  assert.ok(Math.abs(staff.getObjectByName('Staff shaft').scale.y - 1) < .05);
+  for (const id of ['dragon-king', 'shrimp-guard-1', 'shrimp-guard-2', 'crab-guard-1', 'crab-guard-2', 'treasure-chest', 'giant-pearl', 'sea-turtle', 'fish-school'])
+    assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  scene.reset();
+  assert.ok(pillar.visible && hero.position.y > 5);
   loader.unload();
 });
 
