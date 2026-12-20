@@ -1,7 +1,7 @@
 # The Monkey King (Kera Sakti) — Rencana pengembangan (8 scene + halaman bacaan)
 
-Status: **Phase 1, Phase 2 (scene 1–2), scene 3 dan scene 4 selesai** (2026-12-20). Cerita sudah tampil di Choose Story.
-Scene 5 menunggu instruksi pengguna.
+Status: **Phase 1, Phase 2 (scene 1–2), scene 3, 4 dan 5 selesai** (2026-12-20). Cerita sudah tampil di Choose Story.
+Scene 6 menunggu instruksi pengguna.
 Sumber: legenda Tiongkok *Journey to the West* (Wu Cheng'en, abad ke-16, domain publik), bab 1–22
 yang diringkas dan dibuat ramah anak. Desain tokoh **asli**, bukan tampilan film, serial TV,
 anime atau gim tertentu.

@@ -19,6 +19,9 @@ export const OVER_BUDGET = Object.freeze({
   'pinocchio/show': { meshes: 900 },
   'pinocchio/playtime': { meshes: 1300 },
   'pinocchio/home': { meshes: 1100 },
+  // Five Wukongs for a few seconds (four mirror clones, about 70 meshes each) beside the
+  // Emperor, three soldiers and two fairies (all Universal Humanoids): about 830 at rest.
+  'monkey-king/heaven': { meshes: 1100 },
 });
 
 for (const meta of Object.values(storyMetadata)) test(`${meta.id}: every scene stays within the performance budget`, async () => {

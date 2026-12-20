@@ -83,7 +83,7 @@ function templeTint() {
 }
 
 /** A curved Chinese roof: a hipped frustum with turned-up corners and a ridge, `w`×`d` at the eaves. */
-function addRoof(THREE, kit, parent, { y, w, d, h, color, edge, gold }) {
+export function addRoof(THREE, kit, parent, { y, w, d, h, color, edge, gold }) {
   const { mesh, matte, box } = kit;
   const roofMat = matte(color), edgeMat = matte(edge), goldMat = matte(gold);
   const roof = mesh(new THREE.CylinderGeometry(.42, 1, 1, 4, 1).rotateY(Math.PI / 4), roofMat, 0, y + h / 2, 0, w * .72, h, d * .72, parent);
