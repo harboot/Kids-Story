@@ -27,7 +27,7 @@ const S = REFLECTION_STEPS;
 export const REFLECTION_LAYOUT = Object.freeze({
   glide: { from: [7.4, 3.4, -7.6], to: [3.4, 0, -3.6] },
   swim: [[3.4, 0, -3.6], [2.2, 0, -2.6], [.3, 0, -1.9]],
-  swans: { from: [[-4.4, -5.8], [5.4, -6.6], [.8, -8]], to: [[-1.5, -2.5], [2.1, -2.7], [.3, -4]] },
+  swans: { from: [[-4.4, -5.8], [5.4, -6.6], [2.6, -8.4]], to: [[-2.1, -2.5], [2.7, -3.1], [1.2, -4.7]] },
   girl: [-3, 0, 3.1], boy: [-1.5, 0, 3.4],
 });
 const L = REFLECTION_LAYOUT;
@@ -35,7 +35,8 @@ const swimPath = createPathMover(L.swim);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const M = L.swim.at(-1), WATER = .014;
 const POSE_SPOT = [1.8, 1.45, 1.5];
-const PROUD_YAW = yawTo(M, POSE_SPOT);
+const PROUD_YAW = yawTo(M, POSE_SPOT) + .45; // three-quarters to the camera
+const SHY_YAW = yawTo(L.swim[0], M); // his heading as he swims shyly up and looks down
 const swanYaw = i => (i < 2 ? yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], M) : yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], POSE_SPOT));
 
 export const REFLECTION_POSE = {
@@ -46,15 +47,15 @@ export const REFLECTION_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     // He glides down over the lake…
-    { t: 0, look: [5.8, 2.2, -6], angle: .95, distance: 6, height: -.3 },
+    { t: 0, look: [5.7, 1.9, -5.9], angle: .95, distance: 6.2, height: 0 },
     // …and lands on the water with a splash.
-    { t: 2.4, look: [3.4, .5, -3.4], angle: 1.1, distance: 3.6, height: .85 },
-    // He swims toward the swans, head bowed.
-    { t: 4.4, look: [1.4, .7, -2.4], angle: .4, distance: 3.2, height: .75 },
-    // He looks down: his reflection, a beautiful swan.
-    { t: 6.2, look: [M[0], -.5, M[2] + .3], angle: .3, distance: 1.9, height: 1.95 },
+    { t: 2.4, look: [3.2, .6, -3.4], angle: SHY_YAW + .7, distance: 3.6, height: .85 },
+    // He swims toward the swans, head bowed (from ahead, his face).
+    { t: 4.4, look: [1.3, .75, -2.4], angle: SHY_YAW + .85, distance: 3.6, height: .7 },
+    // He looks down: his reflection, a beautiful swan, under his bowed head.
+    { t: 6.2, look: [M[0] + Math.sin(SHY_YAW) * .6, .25, M[2] + Math.cos(SHY_YAW) * .6], angle: SHY_YAW + 1, distance: 3.4, height: 1.05 },
     // His face: surprised, then happy.
-    { t: 7.8, look: [M[0], 1.2, M[2]], angle: .5, distance: 2.2, height: .25 },
+    { t: 7.8, look: [M[0] + Math.sin(SHY_YAW) * .4, 1, M[2] + Math.cos(SHY_YAW) * .4], angle: SHY_YAW + .65, distance: 3.1, height: .3 },
     // The three swans swim up and bow to welcome him.
     { t: 9.6, look: [M[0], 1, M[2] - .6], angle: .3, distance: 4.4, height: .6 },
     // The children clap on the bank.
@@ -67,8 +68,8 @@ export const REFLECTION_INTRO = Object.freeze({
 export const MIRROR_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
   keys: [
-    { t: 1.2, look: [M[0], -.5, M[2] + .3], angle: .4, distance: 1.9, height: 1.95 },
-    { t: 3.6, look: [M[0], 1.2, M[2]], angle: .5, distance: 2.2, height: .25 },
+    { t: 1.2, look: [M[0] + Math.sin(PROUD_YAW) * .6, .25, M[2] + Math.cos(PROUD_YAW) * .6], angle: PROUD_YAW + .9, distance: 3.4, height: 1.05 },
+    { t: 3.6, look: [M[0], 1.1, M[2]], angle: PROUD_YAW + .4, distance: 3, height: .3 },
   ],
 });
 export const reflectionGround = parkGround;

@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
+import { aimKey } from './camera-track.js';
 import { createLake } from './lake.js';
 import { metadata } from './metadata.js';
 import { createPerson } from './people.js';
@@ -33,12 +34,19 @@ export const WINTER_LAYOUT = Object.freeze({
   childHome: [[-1.5, 0, 4.4], [1.2, 0, 4.9], [3.6, 0, 5.4], [5.6, 0, 6]],
 });
 const L = WINTER_LAYOUT;
+const WINTER_CHEAT = { farmer: -.45, duckling: .75 };
 const paths = Object.fromEntries(['farmerIn', 'childIn', 'farmerHome', 'childHome'].map(k => [k, createPathMover(L[k])]));
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const ICE = .014;
 const G = L.duckling, F = L.farmerIn.at(-1), C = L.childIn.at(-1), E = L.farmerHome.at(-1), E2 = L.childHome.at(-1);
-const KNEEL_YAW = yawTo(F, G);
+// He kneels turned a little toward the camera, and the duckling looks up at him turned a
+// little toward it too, so both faces show while the scarf goes round him.
+const KNEEL_YAW = yawTo(F, G) + WINTER_CHEAT.farmer;
 export const CAMERA_SPOT = [1.3, 1.6, 2.3];
+// The opening looks at him from the side away from the farmer, who walks in behind him.
+const OPEN_ANGLE = yawTo(L.farmerIn[0], G);
+const OPEN_EYE = [G[0] + Math.sin(OPEN_ANGLE) * 2.4, 0, G[2] + Math.cos(OPEN_ANGLE) * 2.4];
+const COLD_YAW = yawTo(G, OPEN_EYE);
 const FACE_YAW = yawTo(E, CAMERA_SPOT), CHILD_FACE = yawTo(E2, CAMERA_SPOT);
 
 export const WINTER_POSE = {
@@ -48,18 +56,21 @@ export const WINTER_POSE = {
 export const WINTER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // He huddles at the edge of the ice as snow falls.
-    { t: 0, look: [G[0], .55, G[2]], angle: 2.7, distance: 2.6, height: .9 },
+    // He huddles at the edge of the ice as snow falls, facing us; far behind him the
+    // farmer and his child come walking along the shore.
+    { t: 0, look: [G[0], .5, G[2]], angle: OPEN_ANGLE, distance: 2.4, height: .75 },
+    { t: 1.4, look: [G[0], .55, G[2]], angle: OPEN_ANGLE - .15, distance: 2.6, height: .8 },
     // The farmer and his child walk along the snowy shore with the sled.
-    { t: 2.2, look: [-4.4, 1.5, 5.6], angle: 2.6, distance: 5.6, height: .1 },
+    aimKey(3, [1.6, 1.7, -.6], [-3, 1.2, 4.6]),
     // The child sees him and points.
-    { t: 4.4, look: [-.3, 1.2, 3.4], angle: 3.5, distance: 4.2, height: .4 },
-    // The farmer kneels and wraps him in the red scarf (both faces).
-    { t: 6.4, look: [.8, .9, 2.35], angle: 1.95, distance: 3, height: .7 },
+    { t: 4.6, look: [-.3, 1.1, 3.4], angle: 3.3, distance: 4.2, height: .4 },
+    // The farmer kneels and wraps him in the red scarf (both faces, from the side).
+    { t: 6.6, look: [.8, .75, 2.35], angle: 1.1, distance: 2.9, height: .5 },
     // He lifts him up, warm in the scarf.
-    { t: 8.6, look: [F[0], 1.6, F[2]], angle: 2.2, distance: 3.6, height: .1 },
-    // They walk toward the cottage with the yellow window.
-    { t: 10.4, look: [3, 1.6, 5.6], angle: 2.8, distance: 6, height: .2 },
+    { t: 8.6, look: [F[0], 1.5, F[2]], angle: 2, distance: 3.4, height: .1 },
+    // They walk toward the cottage, seen from ahead and to the side.
+    { t: 10.4, look: [2.6, 1.5, 4.7], angle: -.1, distance: 4.4, height: .15 },
+    { t: 11.5, look: [E[0], 1.6, E[2]], angle: -1, distance: 3, height: .1 },
     // The farmer turns, smiling, with the cottage behind.
     { t: 12.2, look: [E[0], 1.75, E[2]], angle: -2.4, distance: 4.4, height: 0 },
   ],
@@ -82,7 +93,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
   setupSceneLighting(THREE, scene, {
     sky: 0xc8d4e4, fog: [20, 70], fogColor: 0xd4dce8,
     hemisphere: [0xe8f0ff, 0x9aa4b8, 1.9],
-    sun: { color: 0xf0f4ff, intensity: 1.1, position: [-6, 10, 4] },
+    sun: { color: 0xfff0e0, intensity: 1.3, position: [-8, 7, 6] },
   });
   addSkyDome(THREE, scene, { top: 0x9aaccc, horizon: 0xe0e6f0, below: 0xd4dce8 });
   const sound = createStorySound(audio);
@@ -90,7 +101,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
   const { puffs } = createWinterFarm(THREE, scene, kit);
   const snowman = createSnowman(THREE, scene, kit);
 
-  const grey = createBird(THREE, scene, kit, 'ugly', G[0], G[2], yawTo(G, [3.4, 0, -1.2]), sound, { tapSound: 'cheep' });
+  const grey = createBird(THREE, scene, kit, 'ugly', G[0], G[2], COLD_YAW, sound, { tapSound: 'cheep' });
   const farmer = createPerson(THREE, scene, kit, 'farmer', F[0], F[2], 0, sound);
   const child = createPerson(THREE, scene, kit, 'child', C[0], C[2], 0, sound, { tapSound: 'giggle' });
   // The farmer carries a bundle of firewood on his back.
@@ -227,7 +238,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     arms.getWorldPosition(world);
     const up = settled ? 1 : smooth(span(t, S.lift));
     grey.object.position.set(G[0] + (world.x - G[0]) * up, ICE + (world.y - .78 - ICE) * up, G[2] + (world.z - G[2]) * up);
-    const gYaw = up > .5 ? farmerYaw : at(S.kneel[0]) ? yawTo(G, F) : at(S.point[0] + .3) ? yawTo(G, C) : yawTo(G, [3.4, 0, -1.2]);
+    const gYaw = up > .5 ? farmerYaw : at(S.kneel[0]) ? yawTo(G, F) + WINTER_CHEAT.duckling : at(S.point[0] + .3) ? yawTo(G, C) : COLD_YAW;
     greyYaw = settled ? farmerYaw : t === 0 ? gYaw : up > .5 ? farmerYaw : turnToward(greyYaw, gYaw, dt, 2.4);
     grey.object.rotation.y = greyYaw;
     const cold = settled ? 0 : 1 - smooth(span(t, [S.wrap[0] + .6, S.lift[0]]));

@@ -52,14 +52,14 @@ export const COTTAGE_INTRO = Object.freeze({
   keys: [
     // The door creaks open on the rainy night; the wet duckling squeezes in, toward the camera.
     { t: 0, look: [-5.6, .75, 1.45], angle: 1.5, distance: 2.3, height: .65 },
-    { t: 2.2, look: [-1.6, .85, .45], angle: .9, distance: 2.6, height: .55 },
+    { t: 2.2, look: [-1.6, .85, .45], angle: 1.2, distance: 2.8, height: .55 },
     // The old woman peers at him from her rocking chair and beckons.
-    { t: 3.8, look: [-2.5, 2.2, -2.6], angle: .9, distance: 3, height: .05 },
+    { t: 3.8, look: [-2.5, 2.2, -2.6], angle: 1.35, distance: 3.2, height: .05 },
     // "Can you lay eggs?" asks the hen in her basket (from in front of her).
     { t: 5.6, look: [3.3, .9, 2.1], angle: -1.66, distance: 2.6, height: .6 },
     { t: 6.6, look: [1.2, .85, -.6], angle: .1, distance: 2.6, height: .6 },
     // "Can you purr?" asks the cat on the rug.
-    { t: 7.4, look: [-.3, .8, -2.2], angle: .4, distance: 2.8, height: .65 },
+    { t: 7.4, look: [-.3, .8, -2.2], angle: .7, distance: 3, height: .65 },
     // He shakes his head (facing the cat, seen from in front).
     { t: 8.7, look: [-.9, .9, .3], angle: 2.3, distance: 2, height: .45 },
     { t: 9.6, look: [2.6, 1, -1.4], angle: .5, distance: 2.4, height: .6 },

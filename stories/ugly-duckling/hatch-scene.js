@@ -55,6 +55,7 @@ export const HATCH_POSE = {
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
 const BIG = [L.bigEgg[0], 0, L.bigEgg[1]];
+const EGG_LIFT = .14, EGG_SHRINK = .22;
 const MOTHER_TO_EGG = yawTo(L.mother.knock, BIG);
 const MOTHER_TO_GREY = turnPart(yawTo(L.mother.welcome, L.grey.out), yawTo(L.mother.welcome, HATCH_POSE.position), .5);
 const GREY_FRONT = turnPart(yawTo(L.grey.out, HATCH_POSE.position), yawTo(L.grey.out, L.mother.welcome), .15);
@@ -280,7 +281,11 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     big.cracks.visible = at(S.knock[0] + .4);
     const g = settled ? 1 : smooth(span(t, S.step));
     const gp = greyPath.progress(g);
-    grey.object.position.set(gp.position[0], footY(gp.position[0], gp.position[2]), gp.position[2]);
+    // Curled up in the egg he sits a little smaller and higher, inside the shell's widest part,
+    // so no feather shows through the shell while it wobbles.
+    const curled = settled ? 0 : 1 - smooth(span(t, S.hatch));
+    grey.object.position.set(gp.position[0], footY(gp.position[0], gp.position[2]) + EGG_LIFT * curled, gp.position[2]);
+    grey.object.scale.setScalar(1 - EGG_SHRINK * curled);
     const gFacing = settled || t > S.step[1] ? GREY_FRONT : g > .02 ? gp.yaw : t > S.blink[0] ? .3 : 0;
     greyHeading = settled ? GREY_FRONT : turnToward(greyHeading, gFacing, dt, 2.5);
     grey.object.rotation.y = greyHeading;

@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
+import { aimKey, mix3 } from './camera-track.js';
 import { createLake, LAKE, lakeGround } from './lake.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
@@ -19,55 +20,63 @@ import { addSkyDome } from './sky.js';
 // flaps a little, wishing he could be like them. The camera stands on one spot and turns
 // in place.
 export const SWANS_STEPS = Object.freeze({
-  swim: [.3, 3.6], call: 3.4, hear: [3.4, 4.6], flight: [3.1, 9.7], watch: [4.4, 9.8],
+  swim: [.3, 3.6], call: 3.4, hear: [3.4, 4.6], flight: [3.2, 9.8], watch: [4.4, 9.8],
   reach: [8.6, 11], wish: [10.6, 12.6], settle: 12.6,
 });
 const S = SWANS_STEPS;
 export const SWANS_LAYOUT = Object.freeze({
   swim: [[5.2, 0, -1.2], [3.4, 0, -2], [1.4, 0, -2.4], [-.6, 0, -2.4]],
-  // The flock's way: in from behind the camera, low over him, on into the sunset.
-  sky: { from: [17, 2.8, .8], to: [-26, 6.6, -16] },
+  // The flock's way: in from the east behind the camera, low right over him, on into the sunset.
+  sky: { from: [14, 2.4, 5.4], to: [-26, 7.8, -16.4] },
   vee: [[0, 0], [-1.3, -1.1], [1.3, -1.1], [-2.6, -2.2], [2.6, -2.2]],
   fish: [1.8, -4.6],
   leaves: [.8, -1.4],
+  // Where the camera stands (south of him, low over the water) while it turns after the flock.
+  watch: [.9, 1.9, 3.4],
 });
 const L = SWANS_LAYOUT;
 const swimPath = createPathMover(L.swim);
 const SPOT = L.swim.at(-1);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const SKY_YAW = yawTo(L.sky.from, L.sky.to);
-const AFTER_YAW = yawTo(SPOT, L.sky.to);
 const WATER = .014;
 const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+/** The lead swan at flight progress k (0…1). */
+const leadAt = k => lerp3(L.sky.from, L.sky.to, Math.min(1, Math.max(0, k)));
 
 export const SWANS_POSE = {
   position: [2.3, 1.5, .5], target: [-1.3, 1.05, -2.8],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
+// When the swans have gone he turns three-quarters toward the camera and gazes up after them.
+const SETTLE_YAW = yawTo(SPOT, SWANS_POSE.position) - 1.05;
+const HEAD = [SPOT[0], .7, SPOT[2]];
+// The camera turns after the flock from one spot: it aims between his head and the lead swan.
+const flockKeys = (times, start) => times.map(([t, weight]) => aimKey(t, L.watch, mix3(HEAD, leadAt((t - start) / 6.6), weight), { reach: 2 }));
+const swimLook = t => { const [x, , z] = swimPath.progress(smooth(span(t, S.swim))).position; return [x, .5, z]; };
+const SWIM_YAW = yawTo(L.swim[0], SPOT);
 export const SWANS_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    // He swims alone on the lake; leaves fall round him.
-    { t: 0, look: [5, .45, -1.3], angle: .5, distance: 3.2, height: .95 },
-    { t: 2, look: [2.6, .45, -2.2], angle: .8, distance: 3, height: .95 },
-    // He stops and hears a call from the sky (from behind him).
-    { t: 3.6, look: [-.4, .6, -2.4], angle: 1.15, distance: 2.4, height: .8 },
-    // The swans fly low right over him (looking up past him).
-    { t: 6.8, look: [-2.6, 3.9, -4.4], angle: 1.15, distance: 3.6, height: -1.7 },
-    // On into the setting sun.
-    { t: 8.8, look: [-11, 5, -9.6], angle: 1.05, distance: 7, height: -2.6 },
-    // His face as he stretches after them and flaps.
-    { t: 10, look: [SPOT[0], .75, SPOT[2]], angle: -1.8, distance: 2, height: .55 },
-    { t: 11.8, look: [SPOT[0], .8, SPOT[2]], angle: -1.45, distance: 2.3, height: .55 },
+    // He swims alone toward the camera; leaves fall round him.
+    { t: 0, look: swimLook(0), angle: SWIM_YAW + .55, distance: 3.2, height: .95 },
+    { t: 1.8, look: swimLook(1.8), angle: SWIM_YAW + .55, distance: 3, height: .95 },
+    // He stops and hears a call from the sky: he turns toward it (his face).
+    { t: 3.5, look: HEAD, angle: yawTo(SPOT, L.sky.from) + .6, distance: 2.4, height: .6 },
+    // The swans fly in from the east, low right over him, and on into the sunset:
+    // the camera turns after them with his upturned head low in the frame.
+    ...flockKeys([[4.6, .8], [5.3, .7], [6, .62], [6.7, .62], [7.4, .6], [8.1, .58], [8.8, .55], [9.5, .55]], S.flight[0]),
+    // His face as he stretches after them and flaps, wishing.
+    { t: 10.6, look: [SPOT[0], .78, SPOT[2]], angle: SETTLE_YAW + .25, distance: 2.1, height: .55 },
+    { t: 11.8, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .5, distance: 2.4, height: .6 },
   ],
 });
-// The grey duckling's story tap: the swans fly over once more and he looks up after them.
+// The grey duckling's story tap: the swans fly over once more and the camera turns after them.
 export const WISH_REPLAY = Object.freeze({
-  duration: 6.8, fromPose: true, absolute: true,
+  duration: 7.4, fromPose: true, absolute: true,
   keys: [
-    { t: 2.8, look: [-2.6, 3.9, -4.4], angle: 1.15, distance: 3.6, height: -1.7 },
-    { t: 4.6, look: [-11, 5, -9.6], angle: 1.05, distance: 7, height: -2.6 },
-    { t: 6, look: [SPOT[0], .8, SPOT[2]], angle: -1.3, distance: 2.2, height: .55 },
+    ...flockKeys([[1.2, .55], [2, .6], [2.8, .62], [3.6, .6], [4.4, .58], [5.2, .55]], 0),
+    { t: 6.4, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .4, distance: 2.3, height: .55 },
   ],
 });
 export const swansGround = lakeGround;
@@ -165,7 +174,7 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
   const wishAgain = createActionClock(WISH_REPLAY.duration);
-  const pass = createActionClock(6.8);
+  const pass = createActionClock(WISH_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: WISH_REPLAY,
     ready: () => clock.settled && !wishAgain.active,
@@ -188,15 +197,21 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
       if (clock.passed(S.reach[0] + .2)) sound('cheep');
       if (clock.passed(S.wish[0])) sound('longing');
     }
-    // He swims across the lake, stops, then turns after the swans.
+    // The flock in a V: low over him and on into the sunset (once more on a tap).
+    // A steady speed: they fly in from out of sight and on out of sight.
+    const flying = Math.min(1, Math.max(0, p >= 0 ? span(p, [0, 6.6]) : settled ? 1 : span(t, S.flight)));
+    const lead = leadAt(flying);
+    // He swims across the lake toward the camera, stops, turns after the swans as they
+    // pass, then turns three-quarters to the camera, gazing up after them.
     let x, z, facing;
+    const following = p >= 0 ? p > .3 && p < 6.4 : !settled && t >= S.hear[0] && t < S.watch[1];
     if (!at(S.swim[1])) { const q = swimPath.progress(smooth(span(t, S.swim))); [x, , z] = q.position; facing = q.yaw; }
-    else { [x, , z] = SPOT; facing = at(S.watch[0] + 1.6) ? AFTER_YAW : yawTo(SPOT, [6, 0, 2]); }
+    else { [x, , z] = SPOT; facing = following ? yawTo(SPOT, lead) : SETTLE_YAW; }
     grey.object.position.set(x, WATER, z);
-    heading = settled && !wishAgain.active ? AFTER_YAW : turnToward(heading, facing, dt, 2.6);
+    heading = t === 0 && !settled ? facing : turnToward(heading, facing, dt, 2.6);
     grey.object.rotation.y = heading;
     const replay = again < 0 ? 0 : hold(again, [.6, 6.2], .6);
-    const watching = settled ? .35 : hold(t, S.watch, .5);
+    const watching = settled ? .35 : Math.max(hold(t, S.watch, .5), .35 * smooth(span(t, [S.watch[1], S.settle])));
     const reach = settled ? 0 : hold(t, S.reach, .5);
     grey.pose(dt, {
       swim: 1, lookUp: Math.max(watching, .9 * replay) * (1 - .4 * reach), stretch: .9 * reach + .4 * replay,
@@ -204,10 +219,7 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
       quack: .6 * reach, expression: at(S.hear[0]) && !at(S.watch[0] + .4) ? 'surprised' : at(S.watch[0]) ? 'happy' : 'sad',
     });
 
-    // The flock in a V: low over him and on into the sunset (once more on a tap).
-    // A steady speed: they fly in from out of sight and on out of sight.
-    const flying = Math.min(1, Math.max(0, p >= 0 ? span(p, [0, 6.6]) : settled ? 1 : span(t, S.flight)));
-    const lead = lerp3(L.sky.from, L.sky.to, flying);
+    flock.visible = settled || (flying > .001 && flying < .999);
     const across = [Math.cos(SKY_YAW), 0, -Math.sin(SKY_YAW)], along = [Math.sin(SKY_YAW), 0, Math.cos(SKY_YAW)];
     swans.forEach((swan, i) => {
       const [side, back] = L.vee[i];
