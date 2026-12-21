@@ -12,6 +12,7 @@ import { metadata as abcLand } from './abc-land/metadata.js';
 import { metadata as monkeyKing } from './monkey-king/metadata.js';
 
 import { metadata as dinosaurWorld } from './dinosaur-world/metadata.js';
+import { metadata as nezha } from './nezha/metadata.js';
 
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
@@ -27,4 +28,5 @@ export const storyMetadata = {
   [abcLand.id]: { ...abcLand, category: 'learning' },
   [dinosaurWorld.id]: { ...dinosaurWorld, category: 'education' },
   [monkeyKing.id]: { ...monkeyKing, category: 'legends' },
+  [nezha.id]: { ...nezha, category: 'legends' },
 };
