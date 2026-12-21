@@ -61,6 +61,11 @@ export const stories = {
     thumbnail: asset('./stories/monkey-king/thumbnail.webp'),
     loadModule: () => import('./stories/monkey-king/index.js'),
   },
+  nezha: {
+    ...storyMetadata.nezha,
+    thumbnail: asset('./assets/harboot-story-logo.webp'), // Temporary Phase 1 cover.
+    loadModule: () => import('./stories/nezha/index.js'),
+  },
 };
 
 export function startStory(root) {

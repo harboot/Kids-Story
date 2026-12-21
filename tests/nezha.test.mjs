@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import story from '../stories/nezha/index.js';
+import {plannedScenes} from '../stories/nezha/metadata.js';
+import {storyMetadata} from '../stories/catalog.js';
+import {BIRTH_INTRO,BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
+import {CHILD_INTRO,BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
+import {MASTER_INTRO,RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
+import {SEA_INTRO,WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
+import {buildScene,measureScene,checkMergeSafety,checkCameraClearance,checkScaleAndTempo} from './helpers/story-checks.mjs';
+test('Nezha registered in Legends; four completed scenes exposed',()=>{
+  assert.equal(storyMetadata.nezha.category,'legends');
+  assert.equal(plannedScenes.length,10);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
+});
+test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,0);
+  const baby=scene.scene.getObjectByName('Baby Nezha');
+  scene.reset();assert.equal(baby.visible,false);
+  for(let i=0;i<750;i++)scene.update(1/60);
+  assert.equal(baby.visible,true);
+  for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
+  scene.reset();assert.equal(baby.visible,false);
+  loader.unload();
+});
+test('Market cinematic scatters and restores baskets',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,1);
+  const b=scene.scene.getObjectByName('Woven basket 2');
+  assert.ok(b);
+  for(let i=0;i<340;i++)scene.update(1/60);
+  assert.ok(b.position.x>.5);
+  for(let i=0;i<460;i++)scene.update(1/60);
+  assert.ok(Math.abs(b.position.x)<.05);
+  scene.reset();assert.ok(Math.abs(b.position.x)<.05);
+  loader.unload();
+});
+test('All scenes respond to taps and remain within budget',()=>{
+  for(const [i,f] of story.load().sceneFactories.entries()){
+    const {loader,scene}=buildScene(story.load().sceneFactories,i);
+    for(let n=0;n<780;n++)scene.update(1/60);
+    for(const target of scene.tapTargets){target.onTap({});for(let n=0;n<120;n++)scene.update(1/60);target.onTap({});}
+    scene.reset();scene.update(1/60);
+    const b=measureScene(scene.scene);
+    assert.ok(b.meshes<=700&&b.triangles<=400000&&b.lights<=5,f.id+': '+JSON.stringify(b));
+    loader.unload();
+  }
+});
+test('Master training ring launches and returns',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,2);
+  const ring=scene.scene.getObjectByName('Flying Universe Ring');
+  assert.ok(ring);scene.reset();assert.equal(ring.visible,false);
+  for(let i=0;i<330;i++)scene.update(1/60);
+  assert.equal(ring.visible,true);
+  for(let i=0;i<480;i++)scene.update(1/60);
+  assert.equal(ring.visible,false);
+  const target=scene.tapTargets.find(t=>t.id==='training-target');
+  target.onTap({});for(let i=0;i<150;i++)scene.update(1/60);
+  assert.equal(ring.visible,true);
+  scene.reset();assert.equal(ring.visible,false);
+  loader.unload();
+});
+test('Sea magic sash creates a whirlpool and returns to calm',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,3);
+  const vortex=scene.scene.getObjectByName('Magic whirlpool'),sash=scene.scene.getObjectByName('Extended magical red sash');
+  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  for(let i=0;i<460;i++)scene.update(1/60);
+  assert.equal(vortex.visible,true);assert.equal(sash.visible,true);
+  for(let i=0;i<410;i++)scene.update(1/60);
+  assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  const ripple=scene.tapTargets.find(t=>t.id==='sea-ripple');ripple.onTap({});
+  for(let i=0;i<230;i++)scene.update(1/60);
+  assert.equal(vortex.visible,true);
+  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  loader.unload();
+});
+checkMergeSafety(story);
+checkCameraClearance('nezha',[
+  {name:'birth',plan:BIRTH_INTRO,ground:estateGround},{name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
+  {name:'child',plan:CHILD_INTRO,ground:townGround},{name:'basket replay',plan:BASKET_TAP,ground:townGround},
+  {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround},
+  {name:'sea',plan:SEA_INTRO,ground:coastGround},{name:'whirl replay',plan:WHIRL_TAP,ground:coastGround}
+]);
+checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall/,retap:true});

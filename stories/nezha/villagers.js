@@ -1,0 +1,67 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { createTapReaction,pulse } from '../../core/tap-reactions.js';
+import { createPathMover } from '../../core/path-mover.js';
+import { createWalkCycle,walkPose,wavePose,carryPose } from '../../core/story-travel.js';
+import { turnToward } from '../../core/story-timeline.js';
+
+// Townsfolk have distinct outfits, headwear, facial features and occupations.
+export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',variant=0,path=null,sound=()=>{}}){
+  const object=addGroup(THREE,parent,id,x,0,z,yaw);
+  const body=addGroup(THREE,object,'Villager body');
+  const colors=['#8a6349','#538783','#7b5462','#627e4d','#4d6785'];
+  const trim=['#f1d4a3','#d2c09f','#e7c582','#d6d0a2','#c8ac82'];
+  const color=colors[variant%5],accent=trim[variant%5];
+  const rig=createHumanoidCharacter({id,body:{height:1.72+.035*(variant%4),preset:variant%3===0?'heavy':variant%3===1?'female':'slim'},
+    face:{preset:variant%2?'round':'oval',expression:'smile',eyeSize:1.12,facialHair:variant%3===0?'mustache':'none'},
+    skin:{color:variant%2?'#e7b58c':'#c88f65'},hair:{style:variant%3===1?'bun':'short',color:'#392e2c'},
+    clothing:{top:{style:'long_sleeve_shirt',color,trimColor:accent},bottom:{style:'trousers',color:'#51483e'},footwear:{style:'sandals',color:'#6f4d38'}}});
+  body.add(rig.root);
+  const {mesh,box,round,matte}=kit,hat=addGroup(THREE,rig.joints.get('head'),'Headwear',0,.17,0);
+  if(role==='porter'||role==='gardener'){
+    mesh(new THREE.ConeGeometry(.255,.14,12),matte(0xc4975a),0,.105,0,1,1,1,hat);
+    mesh(new THREE.TorusGeometry(.23,.015,5,18),matte(0x906b40),0,.039,0,1,1,1,hat).rotation.x=Math.PI/2;
+  }else{
+    mesh(round,matte(variant%2?0x703f45:0x3f5655),0,.08,-.015,.128,.09,.117,hat);
+    mesh(new THREE.TorusGeometry(.115,.012,5,16),matte(0xc8ab72),0,.03,0,1,1,1,hat).rotation.x=Math.PI/2;
+  }
+  const chest=rig.joints.get('chest'),belt=matte(0xb49765),cloth=matte(color);
+  for(const s of [-1,1])mesh(box,belt,s*.047,.11,.14,.027,.23,.02,chest).rotation.z=s*.42;
+  mesh(box,belt,0,-.04,.127,.31,.055,.03,chest);
+  mesh(box,cloth,0,-.16,.11,.26,.26,.052,chest);
+  let prop;
+  if(role==='porter'||role==='gardener'){
+    prop=addGroup(THREE,rig.sockets.get('rightHand'),'Carrying basket',0,-.12,.01);
+    mesh(new THREE.CylinderGeometry(.21,.15,.25,10),matte(0xaf8453),0,-.10,0,1,1,1,prop);
+    mesh(new THREE.TorusGeometry(.15,.018,5,14,Math.PI),matte(0x775436),0,.02,0,1,1,1,prop);
+    for(let i=0;i<5;i++)mesh(round,matte(0x76a15c),Math.cos(i*1.26)*.10,.03,Math.sin(i*1.26)*.10,.075,.09,.075,prop);
+  }
+  const face=createNpcFace(rig,{initialPhase:variant*.6}),turn=createRigRotator(rig),walk=createWalkCycle();
+  const route=path?createPathMover(path,{closed:true}):null;
+  let time=0,distance=0,amount=0,target=0,heading=yaw;
+  const react=createTapReaction({duration:2.4,apply(t){target=pulse(t);},rest(){target=0;}});
+  function update(dt){
+    time+=dt;react.update(dt);amount+=(target-amount)*Math.min(1,dt*9);
+    rig.reset();
+    let speed=route?(1-amount)*.66:0;
+    if(route){
+      distance+=dt*speed;
+      const p=route.at(distance);object.position.set(...p.position);heading=turnToward(heading,p.yaw,dt,2.0);object.rotation.y=heading;
+      body.position.y=walkPose(turn,walk.update(dt,1),speed/.66,{armFree:prop?.15:1});
+    }else{
+      body.position.y=.014*Math.sin(time*2);
+      // Merchants gesture at their produce; this is independent of tapping.
+      turn('rightShoulder',-.40-.17*Math.sin(time*1.8+variant));turn('rightElbow',-.52+.18*Math.sin(time*1.6));
+    }
+    if(prop)carryPose(turn,.25*(1-amount),{shoulder:-.8,elbow:-.5});
+    wavePose(turn,amount,time*6,{side:'left',shoulder:-1.8});
+    turn('head',.035*Math.sin(time*1.5),.14*Math.sin(time*.9+variant));
+    face.update(dt,{expression:'smile'});
+  }
+  function reset(){time=distance=amount=target=0;heading=yaw;react.reset();face.reset();walk.reset();rig.reset();object.position.set(x,0,z);object.rotation.y=yaw;update(0);}
+  return {id,object,hit:createHitBox(THREE,object,{radius:.63,y:.92}),get busy(){return react.active||amount>.02;},
+    onTap(){react.trigger();sound('greet');},update,reset};
+}
