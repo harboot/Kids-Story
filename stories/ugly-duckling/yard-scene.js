@@ -49,7 +49,7 @@ const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.co
 const returning = createPathMover([L.mother.end, [.3, 0, .45], [-1.5, 0, 1.1], L.mother.comfort]);
 
 // The camera orbits round the duckling under Mother Duck's wing, all the way round.
-export const YARD_POSE = heroPose([G[0], .75, G[2]], [1.4, 1.55, 4.8]);
+export const YARD_POSE = heroPose([G[0], .75, G[2]], [1.4, 1.55, 4.8], { distance: 4.5, height: 1, turnRange: [-170, 84] });
 const GREY_TO_LAUGHERS = yawTo(G, [-2.4, 0, -.8]);
 const GREY_TO_CAMERA = turnPart(yawTo(G, YARD_POSE.position), yawTo(G, L.mother.comfort), .2);
 const MOTHER_TO_GREY = turnPart(yawTo(L.mother.comfort, G), yawTo(L.mother.comfort, YARD_POSE.position), .5);

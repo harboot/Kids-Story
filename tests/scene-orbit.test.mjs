@@ -106,3 +106,28 @@ test('rotating in place keeps the eye fixed and pitches between the look-down an
   orbit.drag(500, 1000); orbit.update(1 / 60);
   assert.deepEqual(orbit.pose().position, [0, 1.6, 0], 'turning moves only the look target');
 });
+
+test('an orbit with lookUpLimit keeps its height and tips the view up when dragged up', () => {
+  const pose = { position: [0, 2, 5], target: [0, 1, 0], lookUpLimit: 60 };
+  const orbit = createSceneOrbit(pose);
+  const start = orbit.pose();
+  orbit.drag(0, 100, -1000, 100);
+  orbit.update(1 / 60);
+  const up = orbit.pose();
+  assert.deepEqual(up.position, start.position);
+  const pitch = Math.atan2(up.target[1] - up.position[1], Math.hypot(up.target[0] - up.position[0], up.target[2] - up.position[2]));
+  assert.ok(Math.abs(pitch - Math.PI / 3) < 1e-9, `looks 60° up (${pitch})`);
+  // Without lookUpLimit an orbit still lowers itself and keeps looking at its target.
+  const plain = createSceneOrbit({ position: pose.position, target: pose.target });
+  plain.drag(0, 100, -1000, 100);
+  plain.update(1 / 60);
+  assert.ok(plain.pose().position[1] < 2);
+  assert.deepEqual(plain.pose().target, pose.target);
+});
+
+test('a drag straight up or down reports a change so the camera is posed again', () => {
+  const orbit = createSceneOrbit({ position: [0, 2, 5], target: [0, 1, 0] });
+  orbit.drag(0, 100, 20, 100);
+  assert.equal(orbit.update(1 / 60), true);
+  assert.equal(orbit.update(1 / 60), false);
+});

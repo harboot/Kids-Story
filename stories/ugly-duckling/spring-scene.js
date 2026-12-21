@@ -58,7 +58,7 @@ const LOOK_BACK = .6; // his head turn toward the end pose's camera
 
 // The camera orbits round him on the knoll, all the way round; the lake and the swans
 // lie behind him from the starting side.
-export const SPRING_POSE = heroPose([LAND[0], LAND[1] + 1, LAND[2]], POSE_EYE, { height: .65 });
+export const SPRING_POSE = heroPose([LAND[0], LAND[1] + 1, LAND[2]], POSE_EYE, { distance: 4.5, height: 1 });
 export const SPRING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
