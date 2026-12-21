@@ -1,6 +1,6 @@
 # Scene 1 — Triceratops
 Habitat: dataran banjir subtropis Hell Creek (Kapur Akhir, Amerika Utara barat), sungai berkelok, hutan campuran berkanopi tinggi, konifer, palem, pakis, sikas, lumut dan horsetail. Bukan padang rumput modern. Bukit rendah di kejauhan, matahari dan awan bergerak.
-Tujuh Triceratops satu spesies dengan variasi ukuran, bentuk tanduk/frill, warna dan phase idle. Semua individu bernapas, mengayun ekor, menoleh, berkedip dan sesekali menggeser berat badan dengan phase dan tempo berbeda. Tiga bergantian menunduk untuk makan, mengunyah dan mengangkat kepala secara otomatis. Kamera tetap mengorbit dewasa utama; setiap individu dapat diketuk untuk tiga aksi independen.
+Tujuh Triceratops satu spesies dengan variasi ukuran, bentuk tanduk/frill, warna dan phase idle. Semua individu bernapas, mengayun ekor, menoleh, berkedip dan sesekali menggeser berat badan dengan phase dan tempo berbeda. Tiga bergantian menunduk untuk makan, mengunyah dan mengangkat kepala secara otomatis. Kamera tetap mengorbit dewasa utama; setiap individu dapat diketuk untuk tiga aksi independen. Dinosaur View memakai tap-focus standar CORE, 30% untuk tap dan 50% untuk double tap, termasuk objek lingkungan; Human View tetap di posisi mata.
 Klik explorer: fade-out, pindah ke pandangan setinggi mata saat layar tertutup, fade-in. BACK kanan bawah menggunakan transisi yang sama untuk memulihkan orbit sebelum masuk.
 Model tanaman reusable dalam prehistoric-plants.js, pilih kombinasi sesuai periode dan habitat setiap spesies berikutnya. Tidak ada misi atau inventory.
 
