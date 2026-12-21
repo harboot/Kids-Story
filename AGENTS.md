@@ -9,7 +9,7 @@ objects to see them react.
 
 - Landscape and portrait are both supported. All story text and UI are in English.
   There is no voice narration.
-- The game starts with the Choose Story dialog (no scene picker; a story starts at its
+- The app opens with an intentional branded welcome screen: the update check finishes, then a reader taps Start Reading to open Choose Story. There is no automatic dismissal. A deep link still opens the requested story after Start Reading.\n- After the welcome screen, Choose Story appears (no scene picker; a story starts at its
   first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
 - Each scene is an independent small 3D diorama with its own environment. Only the
@@ -73,7 +73,7 @@ objects to see them react.
   plays a variation; it is never silently ignored. Give small objects a larger
   invisible hit box. Idle animation keeps the scene alive. There are no hand guides
   or tutorial hints.
-- Bottom left: a story card with the scene title and one to three short sentences
+- Keep the small branded watermark at bottom right of playable 3D scenes (not on the Choose Story dialog). It must not intercept taps or cover controls.\n- Bottom left: a story card with the scene title and one to three short sentences
   (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
 - Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
