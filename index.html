@@ -20,6 +20,7 @@
     <div class="startup-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
     <p role="status">Checking for updates…</p>
     <progress aria-label="Story download progress" max="100"></progress>
+    <button id="startup-enter" class="startup-enter" type="button" hidden>Start Reading <span aria-hidden="true">→</span></button>
   </section>
   <main id="story" data-state="choosing" inert>
     <canvas id="view" aria-label="3D story scene"></canvas>
@@ -64,14 +65,15 @@
     <dialog id="story-picker" aria-labelledby="story-picker-title">
       <header class="dialog-header">
         <div class="picker-brand">
-          <img src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story">
-          <h2 id="story-picker-title">Choose Story</h2>
+          <span class="picker-eyebrow">A world of stories awaits</span>
+          <h2 id="story-picker-title">Choose a Story</h2>
         </div>
         <button id="story-picker-close" class="hud-button" type="button" aria-label="Close story picker" hidden>×</button>
       </header>
       <div id="story-list" class="story-list"></div>
       <footer id="app-version" class="app-version"></footer>
     </dialog>
+    <img id="story-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false" aria-hidden="true">
     <div id="fps-meter" class="fps-meter" hidden></div>
   </main>
 </body>
