@@ -6,6 +6,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
 import { createMagicCloud, createMagicPuff, createShapeShift, leapArc } from './magic.js';
@@ -84,8 +85,12 @@ function climbAt(u) {
   return { x: pts.at(-1)[0], z: pts.at(-1)[1], yaw: 0 };
 }
 
+// The camera orbits round Wukong in the courtyard, almost all the way; the hillside stops
+// the turn on one side.
+export const TEMPLE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-100, 175] });
+
 export function createTempleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'temple'), renderScene: scene, intro: TEMPLE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'temple'), ...TEMPLE_POSE, renderScene: scene, intro: TEMPLE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xd6e8ee, fog: [26, 90], fogColor: 0xe2eef0,

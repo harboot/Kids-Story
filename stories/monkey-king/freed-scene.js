@@ -8,6 +8,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createDeer } from './critters.js';
 import { addButterflies } from './decor.js';
@@ -80,8 +81,12 @@ function pathAt(k) {
   return { x: pts[0][0], z: pts[0][1], yaw: 0 };
 }
 
+// The camera orbits round Wukong, set free, in front of the five peaks; the peaks and the
+// valley slopes stop the turn on either side.
+export const FREED_POSE = wukongPose([L.wukongEnd[0], 1, L.wukongEnd[1]], { turnRange: [-75, 85] });
+
 export function createFreedScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freed'), renderScene: scene, intro: FREED_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freed'), ...FREED_POSE, renderScene: scene, intro: FREED_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xcfe6f2, fog: [26, 80], fogColor: 0xf6eadc,
