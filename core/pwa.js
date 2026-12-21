@@ -59,7 +59,7 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
     showDownload();
     progress.max = total;
     progress.value = completed;
-    if (status) status.textContent = `Downloading story files… ${Math.floor(100 * completed / total)}%`;
+    if (status) status.textContent = `Downloading ${completed} of ${total} updated files… ${Math.floor(100 * completed / total)}%`;
   }, { signal: controller.signal });
 
   // A slow or offline connection must still let readers open the cached stories.

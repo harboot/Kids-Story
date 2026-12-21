@@ -82,3 +82,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   download cannot finish within the startup deadline.
 
 - The installed worker reports the public story-count release number when available.
+
+- Startup download progress counts only assets missing from the previous release cache
+  or whose fingerprints changed. The worker checks cached bytes when migrating from
+  releases without a fingerprint manifest.
