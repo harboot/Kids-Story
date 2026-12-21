@@ -30,7 +30,7 @@ fish, crabs, starfish, an octopus and her two older sisters.
 - Stage 7: phone performance (static scenery baked into instanced meshes, one
   instanced mesh for all kelp, hit boxes without draw calls: scene 1 went from 723 meshes
   to 462, of which 424 draw), app icons, an installable manifest and an
-  offline service worker with a "New version · Reload" button.
+  offline service worker with automatic startup checks and download progress.
 
 - Opening cinematic on every scene start that follows the story text (10 seconds),
   replayable from the round button at the start of the story card.

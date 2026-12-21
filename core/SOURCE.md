@@ -70,3 +70,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 `story-reading.js` provides metadata, a scene factory and a renderer for reusable reading pages. Danau Toba and Malin Kundang supply their own sections, facts and source links. The shell handles scrolling and scene navigation.
 
 `terrain.js` adds `createPatternGround` (one flat floor whose triangles each take a colour from a `tint`, with an optional oval `hole` and a `y` offset) and its helpers `hash2`, `waves`, `distanceToPath` and `pickTone`. It began in The Monkey King and moved here when The Ugly Duckling used it too.
+
+- `pwa.js` checks for updates at startup and reports asset download progress from
+  the installing worker. The story opens from the existing cache if the check or
+  download cannot finish within the startup deadline.

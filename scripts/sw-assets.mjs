@@ -35,11 +35,26 @@ const VERSION = '${version}';
 const CACHE = \`kids-story-\${VERSION}\`;
 const ASSETS = ${JSON.stringify(['./', ...assets], null, 2)};
 
-// A new version takes over as soon as it is cached, so a page never waits on a button it
-// might not be able to press; the page then reloads itself at a quiet moment (core/pwa.js).
+async function installRelease() {
+  const cache = await caches.open(CACHE);
+  try {
+    for (let offset = 0; offset < ASSETS.length; offset += 8) {
+      const batch = ASSETS.slice(offset, offset + 8);
+      await cache.addAll(batch.map(path => new Request(path, { cache: 'reload' })));
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clients) client.postMessage({
+        type: 'story-download', completed: offset + batch.length, total: ASSETS.length,
+      });
+    }
+  } catch (error) {
+    await caches.delete(CACHE);
+    throw error;
+  }
+  await self.skipWaiting();
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' }))))
-    .then(() => self.skipWaiting()));
+  event.waitUntil(installRelease());
 });
 
 self.addEventListener('activate', event => {
