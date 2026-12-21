@@ -22,7 +22,7 @@ async function stampRelease(site) {
   const previous = worker.match(/^const RELEASE = "(\d+\.\d+)";$/m)?.[1];
   const release = nextRelease(Object.keys(storyMetadata).length, previous);
   const assets = runtimeAssets(site);
-  await writeFile(join(site, 'sw.js'), renderServiceWorker(assets, releaseVersion(assets, site), release));
+  await writeFile(join(site, 'sw.js'), renderServiceWorker(assets, releaseVersion(assets, site), release, site));
   console.log(`Publishing Kids Story ${release}`);
 }
 
