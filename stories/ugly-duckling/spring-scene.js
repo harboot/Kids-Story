@@ -7,7 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
-import { aimKey, createSplinePath } from './camera-track.js';
+import { aimKey, createSplinePath, heroPose } from './camera-track.js';
 import { addAppleTree, addFlowers } from './flora.js';
 import { metadata } from './metadata.js';
 import { createOrchard, knollHeight, ORCHARD, orchardGround } from './orchard.js';
@@ -56,10 +56,9 @@ const POSE_EYE = [LAND[0] + Math.sin(LAKE_YAW + Math.PI - 1.25) * 3.3, 2.75, LAN
 const GROWTH = .55;
 const LOOK_BACK = .6; // his head turn toward the end pose's camera
 
-export const SPRING_POSE = {
-  position: POSE_EYE, target: [3.7, 1.7, -11.2],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round him on the knoll, all the way round; the lake and the swans
+// lie behind him from the starting side.
+export const SPRING_POSE = heroPose([LAND[0], LAND[1] + 1, LAND[2]], POSE_EYE, { height: .65 });
 export const SPRING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

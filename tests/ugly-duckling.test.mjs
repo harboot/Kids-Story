@@ -10,7 +10,10 @@ import { SWANS_INTRO, SWANS_LAYOUT, SWANS_POSE, SWANS_STEPS, WISH_REPLAY, swansG
 import { WARM_REPLAY, WINTER_INTRO, WINTER_LAYOUT, WINTER_POSE, WINTER_STEPS, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
 import { LOOP_REPLAY, SPRING_INTRO, SPRING_LAYOUT, SPRING_POSE, SPRING_STEPS, springGround } from '../stories/ugly-duckling/spring-scene.js';
 import { MIRROR_REPLAY, REFLECTION_INTRO, REFLECTION_LAYOUT, REFLECTION_POSE, REFLECTION_STEPS, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
-import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
+import * as THREE from '../vendor/three.module.min.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { adaptStoryFraming } from '../core/story-framing.js';
+import { assertCameraClear, buildScene, CAMERA_CLEARANCE, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -293,4 +296,37 @@ test('He lands on the park lake, sees he is a swan, and the swans and children w
   scene.reset();
   assert.ok(hero.position.y > 3);
   loader.unload();
+});
+
+// The duckling is the centre of the camera (user, 2026-12-21): after the opening the camera
+// orbits round where he ends up instead of turning in place, and over its whole turn it
+// clears the ground and props, lowered or not, in landscape and in portrait.
+const HERO_POSES = [
+  ['hatch', HATCH_POSE, hatchGround], ['yard', YARD_POSE, yardSceneGround], ['marsh', MARSH_POSE, marshSceneGround],
+  ['cottage', COTTAGE_POSE, cottageSceneGround], ['swans', SWANS_POSE, swansGround], ['winter', WINTER_POSE, winterSceneGround],
+  ['spring', SPRING_POSE, springGround], ['reflection', REFLECTION_POSE, reflectionGround],
+];
+for (const [id, pose, ground] of HERO_POSES) test(`${id}: the camera orbits round the duckling and clears the set all the way`, () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at(id));
+  assert.ok(!scene.config.rotateInPlace, 'the camera orbits instead of turning in place');
+  assert.deepEqual(scene.target, pose.target);
+  run(scene, scene.config.intro.duration + 1);
+  const hero = scene.scene.getObjectByName(id === 'reflection' ? 'New swan' : 'Grey duckling');
+  scene.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(hero), middle = box.getCenter(new THREE.Vector3());
+  assert.ok(Math.hypot(middle.x - pose.target[0], middle.z - pose.target[2]) < .3, `he is at the centre (${middle.x.toFixed(2)}, ${middle.z.toFixed(2)})`);
+  assert.ok(pose.target[1] > box.min.y && pose.target[1] < box.max.y, 'the camera looks at his height');
+  const portrait = adaptStoryFraming(scene.config.framing, 9 / 19.5).distanceScale;
+  loader.unload();
+  const [from, to] = pose.turnRange ?? [-Math.PI, Math.PI];
+  for (const scale of new Set([1, portrait])) for (const lower of [false, true]) {
+    const orbit = createSceneOrbit(pose);
+    orbit.setDistanceScale(scale);
+    if (lower) { orbit.drag(0, 1, -1e6, 1); orbit.update(1e-3); orbit.release(); }
+    for (let turn = from; turn <= to; turn += Math.PI / 90) {
+      orbit.nudge(turn - orbit.angle);
+      const [x, y, z] = orbit.pose().position;
+      assert.ok(y > ground(x, z) + CAMERA_CLEARANCE, `${id} at ${(turn * 180 / Math.PI).toFixed(0)}° (scale ${scale}, lower ${lower})`);
+    }
+  }
 });

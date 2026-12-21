@@ -109,3 +109,19 @@ snow drifts, mown stripes in the park). Patches and rims are colours of that sur
 pieces laid on it, so nothing z-fights. The floor sits at y -.015 (the park lawn at -.01,
 with an oval hole over the basin); the orchard's knoll is the floor raised by `knollHeight`.
 The cottage keeps its floorboards.
+
+## Si itik di pusat kamera (2026-12-21)
+
+Permintaan pengguna: "Ugly Duck menjadi pusat kamera". Setelah opening, kamera tidak lagi
+berputar di tempat (`rotateInPlace`), tetapi mengorbit di sekeliling si itik (scene 8: angsa
+baru) di titik tempat ia berakhir. `heroPose` di `camera-track.js` membuat pose ini dari sisi
+pose lama, jadi bingkai awal tetap sama arahnya, hanya si itik sekarang di tengah.
+- Putaran penuh 360°: scene 2 (halaman), 5 (danau angsa), 7 (bukit kecil), 8 (danau taman).
+- Putaran dibatasi (`turnRange`, derajat dari sisi awal), dengan alasan:
+  - scene 1 [-70, 55]: daun burdock di belakang sarang akan menutupinya dari utara;
+  - scene 3 [-48, 176]: rumpun alang-alang di barat daya batang kayu;
+  - scene 4 [-22, 100]: kamera tetap di dalam ruangan (ia berdiri di ambang pintu dinding barat);
+  - scene 6 [-130, 130]: dari belakang petani ia tertutup punggung petani.
+- Tes `<scene>: the camera orbits round the duckling …` memeriksa bahwa target pose ada di
+  tengah si itik setelah opening dan bahwa orbit (biasa dan direndahkan, landscape dan portrait)
+  tetap di atas tanah dan properti sepanjang putarannya.
