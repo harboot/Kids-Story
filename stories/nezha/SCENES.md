@@ -22,4 +22,12 @@
 - Model Taiyi dan animasi meditasi reusable untuk scene kelahiran kembali. Cincin terbang memakai model Universe Ring yang sama dengan cincin yang dipakai Nezha. Semua geometri dibuat saat build dan scene dibuang saat keluar.
 - Kamera orbit 360° berpusat pada Nezha, look-up 55°, opening dan ring tap cinematic.
 
-Thumbnail akhir, dragon dan scene 4–10 masih menunggu fase selanjutnya.
+## Scene 4 — Trouble at the Eastern Sea (`sea`)
+- Lokasi: garis pantai melengkung dengan pasir basah/kering, laut luas berombak, lapisan buih yang bergerak, enam rumah nelayan, pepohonan, pegunungan, dermaga kayu, jaring, keranjang dan meja ikan.
+- NPC: Nezha, nelayan, penjual ikan dan penduduk yang berjalan/beraktivitas otomatis; burung camar, kepiting, kura-kura dan sekolah ikan.
+- Opening 13.4 detik: kamera memperlihatkan pantai, Nezha mendekat ke garis pantai, selendang merah memanjang dari tangan ke laut, air berputar membentuk cekungan dengan spiral buih dan cahaya magis dari bawah. Ikan meloncat dan laut kembali tenang.
+- Tap: Nezha atau lingkaran air mengulang cinematic selendang/pusaran bergantian dengan reaksi biasa; kapal nelayan bergoyang dengan layar dan dayung, kepiting membuka capit, kura-kura menyembunyikan kepala, ikan meloncat, camar menukik, ikan di meja melompat, NPC menyapa, lentera menyala.
+- Model laut menggunakan satu mesh grid dengan vertex dinamis (koefisien gelombang dihitung saat build, update permukaan 30 Hz); pusaran mendepresikan tinggi air dan menggelapkan pusat. Efek spray dan sparkles memakai CORE pooled instances.
+- Kamera 360° berpusat pada Nezha, look-up 55°, opening dan whirl tap cinematic. Tidak ada kapal masuk ke pusaran; seluruh aksi dapat diulang/reset.
+
+Thumbnail akhir, dragon dan scene 5–10 masih menunggu fase selanjutnya.

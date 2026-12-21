@@ -21,3 +21,6 @@ Scene preview digantikan dua scene playable: `birth` dan `child`. Gunakan ulang 
 
 ## Phase 3A — Scene 3
 The Immortal Master sudah dibangun. `mountain-temple.js` memuat sanctuary, dua cascade dan alat latihan; `taiyi.js` model original master dengan kanal meditasi untuk reuse scene 8. `master-scene.js` mengatur ring flight, reaksi, cinematic, kamera dan scene lifecycle. Scene 4 pantai belum dikerjakan sesuai permintaan.
+
+## Phase 3B — Scene 4
+Trouble at the Eastern Sea sudah dibangun. `east-sea.js` memuat pesisir, permukaan laut dinamis, kapal, hewan dan meja ikan; `sea-scene.js` mengatur selendang memanjang, pusaran air, cinematic dan seluruh interaksi. Gunakan kembali model kapal/coast bila dibutuhkan pada scene festival atau badai; dragon dan istana bawah laut tetap Phase 4–5.

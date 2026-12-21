@@ -15,6 +15,13 @@ export const SOUNDS=Object.freeze({
   stone:bell([50,57,65,72],.03,{step:.16,duration:.4}),
   wood:bell([60,64,67,72],.025,{step:.14,duration:.18}),
   crane:bell([84,79,81],.023,{step:.22,duration:.24}),
+  sash:bell([69,74,79,84],.026,{step:.14,duration:.4}),
+  whirl:bell([58,64,70,76,82],.03,{step:.28,duration:.65}),
+  boat:bell([55,62,67],.025,{step:.24,duration:.4}),
+  crab:bell([76,72,76,81],.026,{step:.13,duration:.2}),
+  fish:bell([74,79,84,88],.024,{step:.12,duration:.25}),
+  turtle:bell([60,65,69],.025,{step:.25,duration:.44}),
+  gull:bell([83,87,84],.025,{step:.15,duration:.25}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
 export const music=Object.freeze({beat:.47,beatsPerBar:4,bars:[

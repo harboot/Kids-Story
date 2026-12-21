@@ -2,4 +2,5 @@ import { metadata } from './metadata.js';
 import { createBirthScene } from './birth-scene.js';
 import { createChildScene } from './child-scene.js';
 import { createMasterScene } from './master-scene.js';
-export default {...metadata,load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene}]};}};
+import { createSeaScene } from './sea-scene.js';
+export default {...metadata,load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene},{id:'sea',build:createSeaScene}]};}};

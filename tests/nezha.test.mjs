@@ -6,11 +6,12 @@ import {storyMetadata} from '../stories/catalog.js';
 import {BIRTH_INTRO,BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
 import {CHILD_INTRO,BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
 import {MASTER_INTRO,RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
+import {SEA_INTRO,WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
 import {buildScene,measureScene,checkMergeSafety,checkCameraClearance,checkScaleAndTempo} from './helpers/story-checks.mjs';
-test('Nezha registered in Legends; three completed scenes exposed',()=>{
+test('Nezha registered in Legends; four completed scenes exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
   assert.equal(plannedScenes.length,10);
-  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
 test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
@@ -59,10 +60,25 @@ test('Master training ring launches and returns',()=>{
   scene.reset();assert.equal(ring.visible,false);
   loader.unload();
 });
+test('Sea magic sash creates a whirlpool and returns to calm',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,3);
+  const vortex=scene.scene.getObjectByName('Magic whirlpool'),sash=scene.scene.getObjectByName('Extended magical red sash');
+  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  for(let i=0;i<460;i++)scene.update(1/60);
+  assert.equal(vortex.visible,true);assert.equal(sash.visible,true);
+  for(let i=0;i<410;i++)scene.update(1/60);
+  assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  const ripple=scene.tapTargets.find(t=>t.id==='sea-ripple');ripple.onTap({});
+  for(let i=0;i<230;i++)scene.update(1/60);
+  assert.equal(vortex.visible,true);
+  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
+  loader.unload();
+});
 checkMergeSafety(story);
 checkCameraClearance('nezha',[
   {name:'birth',plan:BIRTH_INTRO,ground:estateGround},{name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
   {name:'child',plan:CHILD_INTRO,ground:townGround},{name:'basket replay',plan:BASKET_TAP,ground:townGround},
-  {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround}
+  {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround},
+  {name:'sea',plan:SEA_INTRO,ground:coastGround},{name:'whirl replay',plan:WHIRL_TAP,ground:coastGround}
 ]);
-checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts/,retap:true});
+checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall/,retap:true});
