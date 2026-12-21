@@ -1,3 +1,4 @@
+import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
@@ -25,6 +26,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
+  const description = createStoryDescription({ text: cardText, controls: $('#story-description-pages'),
+    previous: $('#story-description-prev'), next: $('#story-description-next'), counter: $('#story-description-position') });
   const readingPanel = $('#story-reading'), readingContent = $('#reading-content');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic'), humanBack = $('#human-view-back');
@@ -156,7 +159,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
         playIntro();
       }
       cardTitle.textContent = scene.config.title;
-      cardText.textContent = scene.config.text;
+      // Description pages are opt-in scene data and do not navigate the scene.
+      description.setScene(scene.config.text, scene.descriptionPages);
       nav.hidden = count < 2;
       counter.value = counter.textContent = `${index + 1} / ${count}`;
       const sceneUrl = new URL(location.href);

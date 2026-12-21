@@ -9,3 +9,8 @@ Model tanaman reusable dalam prehistoric-plants.js, pilih kombinasi sesuai perio
 - North Dakota Geological Survey, Hell Creek Delta: https://www.dmr.nd.gov/dmr/sites/www/files/documents/paleontology/pdfs/prehistoric-life-map/Hell_Creek.pdf
 - TU Delft, rekonstruksi lingkungan Hell Creek berdasarkan sedimen dan pollen: https://repository.tudelft.nl/file/File_f728f0a7-1bcc-49c4-b4f3-67a61acaeb1d
 Komposisi kawanan, warna tubuh dan gerakan makan merupakan interpretasi artistik untuk eksplorasi edukatif, bukan observasi langsung.
+
+## Deskripsi edukasi
+Delapan halaman (Explore, Name, When & Where, Size, Food, Horns & Frill, Habitat, Life & Fossils), panah kiri/kanan tanpa berpindah scene.
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/triceratops.html
+- American Museum of Natural History: https://www.amnh.org/explore/ology/ology-cards/010-triceratops-horridus

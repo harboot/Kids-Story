@@ -89,3 +89,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   releases without a fingerprint manifest.
 
 - Dinosaur World Human View switches camera and explorer visibility at full opacity using the shared fade transition; optional per-switch timing preserves normal scene navigation timings.
+
+- Story shell supports opt-in paged descriptions via story-description.js; normal scene cards keep their original single paragraph.
