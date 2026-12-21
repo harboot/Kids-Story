@@ -40,8 +40,8 @@ const PROUD_YAW = yawTo(M, POSE_SPOT) + .45; // three-quarters to the camera
 const SHY_YAW = yawTo(L.swim[0], M); // his heading as he swims shyly up and looks down
 const swanYaw = i => (i < 2 ? yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], M) : yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], POSE_SPOT));
 
-// The camera orbits round the new swan among the three swans, all the way round.
-export const REFLECTION_POSE = heroPose([M[0], .8, M[2]], POSE_SPOT, { distance: 5.5, height: 1 });
+// The camera orbits freely through 360° around the main character.
+export const REFLECTION_POSE = heroPose([M[0], .8, M[2]], POSE_SPOT, { distance: 5.5, height: 1, orbitGround: parkGround });
 export const REFLECTION_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

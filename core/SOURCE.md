@@ -59,6 +59,8 @@ Scene 2 of Malin Kundang opts into `rotateInPlace` in `story-scene.js`. The shel
 The Ugly Duckling (2026-12-21) orbits round its duckling and passes `lookUpLimit` without `rotateInPlace`: `scene-orbit.js` then keeps the camera at its height while dragging up and tips the view up to that pitch instead of lowering the camera (local change).
 `scene-orbit.js` (local change, 2026-12-21): a drag straight up or down now makes `update()` report a change, so the shell re-poses the camera at once (before, a tilt showed only after the next turn), in every story.
 
+Monkey King and Ugly Duckling (2026-12-21): full yaw and 55° upward pitch. Their optional `orbitGround` maps pass through the shell to the orbit, which preserves the normal pose in clear space and adjusts the distance/height near scenery (local change). Other stories are unchanged.
+
 The scene camera also accepts a signed `turnRange` for asymmetric yaw. Scene 2 of Malin Kundang uses it to pan 35° left and 65° right.
 
 After a scene loads, `story-shell.js` replaces the current history entry with its story and scene parameters so the address can be shared or reloaded.

@@ -131,3 +131,23 @@ test('a drag straight up or down reports a change so the camera is posed again',
   assert.equal(orbit.update(1 / 60), true);
   assert.equal(orbit.update(1 / 60), false);
 });
+
+test('optional orbit clearance keeps clear poses and changes distance instead of limiting yaw', () => {
+  const pose = { position: [0, 4, 5], target: [0, 1, 0], lookUpLimit: 55 };
+  const ground = (x, z) => z < -3 ? 7 : 0;
+  const orbit = createSceneOrbit({ ...pose, orbitGround: ground });
+  const plain = createSceneOrbit(pose);
+  assert.deepEqual(orbit.pose(), plain.pose());
+  for (const camera of [orbit, plain]) {
+    camera.drag(0, 800, 1000, 600);
+    camera.update(1 / 60);
+  }
+  assert.deepEqual(orbit.pose(), plain.pose(), 'downward view unchanged in clear space');
+  orbit.reset();
+  orbit.nudge(Math.PI);
+  const back = orbit.pose();
+  assert.ok(back.position[2] < -1 && back.position[2] >= -3, 'moves inward on the obstructed side');
+  assert.deepEqual(back.target, pose.target);
+  orbit.nudge(Math.PI);
+  assert.equal(orbit.angle, 0, 'turns freely beyond the rear');
+});

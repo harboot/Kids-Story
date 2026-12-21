@@ -51,9 +51,8 @@ const FACE_YAW = yawTo(E, CAMERA_SPOT), CHILD_FACE = yawTo(E2, CAMERA_SPOT);
 // Where the duckling is at the end: in the farmer's arms, in front of him at about his chest.
 const HELD = [E[0] + Math.sin(FACE_YAW) * .7, 1.15, E[2] + Math.cos(FACE_YAW) * .7];
 
-// The camera orbits round the duckling in the farmer's arms; from behind the farmer he would
-// be hidden, so the turn stops on either side of the farmer's back.
-export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { distance: 4.5, height: 1.2, turnRange: [-82, 95] });
+// The camera orbits freely through 360° around the main character.
+export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { distance: 4.5, height: 1.2, orbitGround: winterGround });
 export const WINTER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

@@ -12,7 +12,7 @@
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
-export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, turnRange = null, rotateInPlace = false, lookUpLimit, lookDownLimit }) {
+export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, damping = 5, maxSpeed = 7, minSpeed = .02, tiltRange = .3, tiltUp = 20, turnLimit = null, turnRange = null, rotateInPlace = false, lookUpLimit, lookDownLimit, orbitGround }) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (!vector(position) || !vector(target)) throw new TypeError('Invalid orbit pose');
   if (![turnPerWidth, damping, maxSpeed, minSpeed].every(n => Number.isFinite(n) && n > 0)) throw new RangeError('Invalid orbit settings');
@@ -50,6 +50,31 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     velocity *= Math.exp(-damping * dt);
     if (Math.abs(velocity) < minSpeed) velocity = 0;
     return true;
+  }
+
+  // Optional per-scene clearance map: retain the requested view when open, and
+  // shorten the orbit where a prop or slope obstructs the camera. If no eye
+  // position clears the obstacle at this height, lift only as much as necessary.
+  function clearEye(a, across, rise) {
+    const x = Math.sin(a), z = Math.cos(a), y = target[1] + rise;
+    const eyeAt = r => [target[0] + x * r, y, target[2] + z * r];
+    if (!orbitGround) return eyeAt(across);
+    let best, bestCost = Infinity;
+    const min = Math.min(across, 1.25);
+    const steps = Math.max(1, Math.ceil((across - min) / .15));
+    for (let i = 0; i <= steps; i++) {
+      const r = across - (across - min) * i / steps;
+      const eye = eyeAt(r);
+      const lift = Math.max(0, orbitGround(eye[0], eye[2]) + 1.21 - y);
+      if (i === 0 && lift === 0) return eye;
+      const cost = across - r + lift * 4;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = [eye[0], y + lift, eye[2]];
+      }
+      if (lift === 0) break;
+    }
+    return best;
   }
 
   return {
@@ -106,17 +131,18 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
       // Local change (Kids-Story): an orbit with lookUpLimit keeps the camera's height while
       // dragging up and tips its view up instead, to lookUpLimit degrees above the horizon.
       if (!rotateInPlace && tilt < 0 && lookUpLimit !== undefined) {
-        const eye = target.map((coordinate, i) => coordinate + (i === 1 ? height : offset[i]));
+        const eye = clearEye(a, across, height);
+        const reach = Math.hypot(eye[0] - target[0], eye[2] - target[2]);
         const startPitch = Math.atan2(-height, across), limit = lookUpLimit * Math.PI / 180;
         const pitch = startPitch + (limit - startPitch) * -tilt;
-        return { position: eye, target: [target[0], eye[1] + across * Math.tan(pitch), target[2]] };
+        return { position: eye, target: [target[0], eye[1] + reach * Math.tan(pitch), target[2]] };
       }
       if (rotateInPlace) {
         const eye = [target[0] + dx * distanceScale, target[1] + height, target[2] + dz * distanceScale];
         return { position: eye, target: eye.map((coordinate, i) => coordinate - offset[i]) };
       }
       return {
-        position: target.map((coordinate, i) => coordinate + offset[i]),
+        position: clearEye(a, across, rise),
         target: [...target],
       };
     },

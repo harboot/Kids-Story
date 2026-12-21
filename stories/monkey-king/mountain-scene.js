@@ -65,9 +65,8 @@ export const SEASONS_CINEMATIC = Object.freeze({
   ],
 });
 
-// The camera orbits round Wukong pinned under the mountain, low, at his head. It stays in
-// front of him: from the sides and behind, the five peaks and the valley slopes rise too close.
-export const MOUNTAIN_POSE = wukongPose([L.wukong[0], .5, L.wukong[1]], { turnRange: [-60, 65] });
+// The camera orbits freely through 360° around the main character.
+export const MOUNTAIN_POSE = wukongPose([L.wukong[0], .5, L.wukong[1]], { orbitGround: mountainSceneGround });
 
 export function createMountainScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mountain'), ...MOUNTAIN_POSE, renderScene: scene, intro: MOUNTAIN_INTRO });

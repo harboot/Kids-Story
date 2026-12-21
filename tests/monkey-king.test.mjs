@@ -523,14 +523,19 @@ for (const [id, pose, ground] of WUKONG_POSES) test(`${id}: the camera orbits ro
   assert.ok(Math.hypot(at.x - pose.target[0], at.z - pose.target[2]) < .3, `he is at the centre (${at.x.toFixed(2)}, ${at.z.toFixed(2)})`);
   assert.ok(pose.target[1] > at.y && pose.target[1] < at.y + CAST.wukong.height, 'the camera looks at his height');
   loader.unload();
-  const [from, to] = pose.turnRange ?? [-Math.PI, Math.PI];
+  assert.equal(scene.config.turnRange, undefined, 'no horizontal limits');
+  assert.equal(scene.config.turnLimit, undefined, 'no horizontal limits');
+  assert.equal(scene.config.lookUpLimit, 55);
+  assert.equal(scene.config.orbitGround, ground);
+  const [from, to] = [-Math.PI, Math.PI];
   for (const scale of [1, PORTRAIT_SCALE]) for (const lower of [false, true]) {
     const orbit = createSceneOrbit(pose);
     orbit.setDistanceScale(scale);
     if (lower) { orbit.drag(0, 1, -1e6, 1); orbit.update(1e-3); orbit.release(); }
     for (let turn = from; turn <= to; turn += Math.PI / 90) {
       orbit.nudge(turn - orbit.angle);
-      const [x, y, z] = orbit.pose().position;
+      const { position: [x, y, z], target: [tx, ty, tz] } = orbit.pose();
+      if (lower) assert.ok(Math.abs(Math.atan2(ty - y, Math.hypot(tx - x, tz - z)) * 180 / Math.PI - 55) < 1e-6);
       assert.ok(y > ground(x, z) + CAMERA_CLEARANCE, `${id} at ${(turn * 180 / Math.PI).toFixed(0)}° (scale ${scale}, lower ${lower})`);
     }
   }
