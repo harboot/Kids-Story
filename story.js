@@ -77,11 +77,20 @@ export function startStory(root) {
   return createStoryShell({ root, loadThree, stories });
 }
 
+// Only actual story artwork belongs in the welcome slideshow. The shared
+// branding can be a temporary gallery cover, but must never become a slide.
+export function getOpeningStoryCovers(catalog = stories) {
+  return Object.entries(catalog)
+    .filter(([id, story]) => !story.hidden && story.thumbnail === asset(`./stories/${id}/thumbnail.webp`))
+    .map(([, story]) => story);
+}
+
 function startOpeningSlideshow(screen) {
   const preview = screen?.querySelector('.startup-preview');
   if (!preview) return () => {};
   const image = preview.querySelector('img');
-  const covers = Object.values(stories).filter(story => !story.hidden && story.thumbnail);
+  const covers = getOpeningStoryCovers();
+  if (!covers.length) return () => {};
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let next = 0, objectUrl, timer, stopped = false;
 
@@ -124,7 +133,7 @@ function startOpeningSlideshow(screen) {
   };
 }
 
-const root = document.querySelector('#story');
+const root = globalThis.document?.querySelector('#story');
 async function openStory() {
   const screen = document.querySelector('#startup-update');
   const stopSlideshow = startOpeningSlideshow(screen);
