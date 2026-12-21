@@ -15,3 +15,6 @@ Adaptasi ramah anak dari legenda Tiongkok klasik (Fengshen Yanyi), bukan desain 
 
 ## Phase 1
 Hanya scene preview yang didaftarkan agar menu tidak menampilkan scene kosong. Daftar sepuluh beat lengkap tersedia di `plannedScenes` pada metadata. Preview akan digantikan scene kelahiran di Phase 2. Logo Harboot dipakai sementara, bukan thumbnail final. Desain karakter memakai Universal Humanoid, kepala berproporsi anak, dua sanggul, motif lotus emas, armor lamellar Li Jing dan jubah berlapis Lady Yin. Cincin dan selendang adalah model story-local. Model bayi dan lingkungan kelahiran dibuat pada Phase 2. Taiyi, Ao Bing dan naga belum dibuat.
+
+## Phase 2 — selesai
+Scene preview digantikan dua scene playable: `birth` dan `child`. Gunakan ulang `chentang.js` untuk kota saat badai/festival (Phase 6–7); kumpulan NPC kota ada di `villagers.js`, model keluarga tetap di `characters.js`, dan bayi serta pearl ada di `birth.js`. Model bayi menggunakan kepala humanoid yang sama dengan model anak dan swaddle khusus; menjadi bagian dari tap target bola, bukan figur kecil terpisah. Detail rumah, pasar dan halaman dibangun dengan geometry 3D procedural, tanpa asset film. Thumbnail tetap sementara sampai Phase 9.

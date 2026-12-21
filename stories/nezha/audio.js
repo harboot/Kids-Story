@@ -3,6 +3,12 @@ import { createCueSound } from '../../core/story-sound.js';
 export const SOUNDS=Object.freeze({
   hero:bell([72,76,81,84],.028,{step:.16,duration:.35}),
   greet:bell([67,69,72],.025,{step:.23,duration:.45}),
+  birth:bell([60,67,72,76,79,84,88],.032,{step:.22,duration:.8}),
+  bell:bell([55,67,74],.045,{step:.08,duration:1.25}),
+  lantern:bell([76,81,84],.025,{step:.16,duration:.32}),
+  splash:bell([81,86,79,84],.023,{step:.13,duration:.23}),
+  goods:bell([67,71,76,72],.027,{step:.12,duration:.25}),
+  hen:bell([72,69,72,77],.027,{step:.12,duration:.17}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
 export const music=Object.freeze({beat:.47,beatsPerBar:4,bars:[

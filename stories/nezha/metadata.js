@@ -1,5 +1,4 @@
-// Phase 1 registers the playable model preview only. Phase 2 replaces it with
-// the actual birth scene and adds the city; no empty or broken scene factories.
+// The ten planned story beats; only completed scenes are registered.
 export const plannedScenes=Object.freeze([
   ['birth','The Magical Birth','A golden light fills the home of Li Jing and Lady Yin. Their magical child Nezha arrives!'],
   ['child','The Mischievous Child','Nezha grows into a playful child with enormous strength. He learns to help his neighbors.'],
@@ -15,5 +14,5 @@ export const plannedScenes=Object.freeze([
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
-  scenes:Object.freeze([Object.freeze({id:'birth',title:'Meet Nezha',text:'Meet Nezha and his family. Tap them or the magic pearl to see a little magic!'})]),
+  scenes:Object.freeze(plannedScenes.slice(0,2)),
 });
