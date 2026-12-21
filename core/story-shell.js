@@ -27,7 +27,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const readingPanel = $('#story-reading'), readingContent = $('#reading-content');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
-  const replayButton = $('#replay-cinematic');
+  const replayButton = $('#replay-cinematic'), humanBack = $('#human-view-back');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
   const url = new URL(location.href);
   const reducedMotion = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -55,6 +55,27 @@ export async function createStoryShell({ root, loadThree, stories }) {
   let focusSize = null; // { radius, distance } of what is in focus, for a double tap
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
+  let savedOrbit = null, humanObject = null;
+  function leaveHumanView(restore = true) {
+    if (humanObject) humanObject.visible = true;
+    humanObject = null;
+    if (savedOrbit && restore) orbit = savedOrbit;
+    savedOrbit = null;
+    if (humanBack) humanBack.hidden = true;
+  }
+  function enterHumanView() {
+    const human = active?.humanView;
+    if (!human || savedOrbit || drone) return;
+    intro.stop(); moment.stop(); focus.stop(); focusSize = null;
+    savedOrbit = orbit;
+    humanObject = human.object;
+    humanObject.visible = false; // The camera is inside the explorer's head.
+    orbit = createSceneOrbit({ position: human.position, target: human.target,
+      rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
+    if (humanBack) humanBack.hidden = false;
+    applyFraming();
+  }
+
   const fade = createFadeTransition({ setOpacity(value) {
     fadeLayer.style.opacity = String(value);
     fadeLayer.hidden = value <= 0;
@@ -74,7 +95,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
-    orbit?.setDistanceScale(drone ? 1 : distanceScale);
+    orbit?.setDistanceScale(drone || savedOrbit ? 1 : distanceScale);
+    savedOrbit?.setDistanceScale(distanceScale);
     drone?.resize();
     poseCamera();
   }
@@ -84,6 +106,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     fade,
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
+      leaveHumanView(false);
       if (scene.reading) { orbit = null; return; }
       orbit = createSceneOrbit({
         position: scene.position,
@@ -142,6 +165,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
+      if (!drone && target.id === active?.humanView?.targetId) { enterHumanView(); return; }
+      if (active?.directTap) { intro.hurry(); react(); return; }
       // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
       // plays it from the current camera pose and back, while the reaction starts at once.
       const plan = reducedMotion() ? null : target.cinematic?.();
@@ -159,7 +184,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onMiss(tap) {
       intro.hurry();
       audio.unlock();
-      if (!active || drone || intro.active || moment.active || reducedMotion()) return;
+      if (!active || active.directTap || savedOrbit || drone || intro.active || moment.active || reducedMotion()) return;
       const hit = pickHit(active.scene, tap.bounds, tap.x, tap.y);
       if (hit) focusOn(hit.point, sizeOf(hit.object, hit.point));
     },
@@ -167,7 +192,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     // tap focused, without a second reaction. During a tap cinematic it does nothing
     // (no replay); otherwise (the opening, reduced motion, nothing in focus) it is a tap.
     onDoubleTap() {
-      if (!active || drone || reducedMotion()) return false;
+      if (!active || active.directTap || savedOrbit || drone || reducedMotion()) return false;
       if (moment.active) return true;
       if (intro.active || !focus.active || !focusSize) return false;
       return focus.deepen(focusAmount({ ...focusSize, double: true }));
@@ -251,6 +276,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // The opening cinematic: on every scene start and from the button on the story card.
   function playIntro() {
+    leaveHumanView();
     focus.stop();
     focusSize = null;
     moment.stop();
@@ -320,6 +346,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     cardToggle.setAttribute('aria-label', label);
     cardToggle.title = label;
   });
+  humanBack?.addEventListener('click', () => { leaveHumanView(); applyFraming(); });
   replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));

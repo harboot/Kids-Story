@@ -56,6 +56,11 @@ export const stories = {
     thumbnail: asset('./stories/abc-land/thumbnail.webp'),
     loadModule: () => import('./stories/abc-land/index.js'),
   },
+  'dinosaur-world': {
+    ...storyMetadata['dinosaur-world'],
+    thumbnail: asset('./stories/dinosaur-world/thumbnail.webp'),
+    loadModule: () => import('./stories/dinosaur-world/index.js'),
+  },
   'monkey-king': {
     ...storyMetadata['monkey-king'],
     thumbnail: asset('./stories/monkey-king/thumbnail.webp'),
