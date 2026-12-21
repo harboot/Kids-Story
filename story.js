@@ -68,8 +68,18 @@ export function startStory(root) {
 }
 
 const root = document.querySelector('#story');
-if (root) registerServiceWorker({ root }).catch(error => console.warn('Offline mode is unavailable', error));
-if (root) startStory(root).then(shell => { globalThis.kidsStory = shell; }).catch(error => {
+async function openStory() {
+  try {
+    await registerServiceWorker({ root });
+  } catch (error) {
+    console.warn('Offline mode is unavailable', error);
+  }
+  document.querySelector('#startup-update')?.remove();
+  root.inert = false;
+  return startStory(root);
+}
+
+if (root) openStory().then(shell => { globalThis.kidsStory = shell; }).catch(error => {
   console.error(error);
   root.dataset.state = 'error';
   const notice = root.querySelector('#notice');

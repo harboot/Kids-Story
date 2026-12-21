@@ -50,29 +50,26 @@ test('the service worker registers only on https outside localhost', () => {
   assert.equal(shouldRegisterServiceWorker({ protocol: 'https:', hostname: 'harboot.github.io' }, {}), false);
 });
 
-test('the New version button goes into the topmost open modal dialog, so Choose Story never covers it', () => {
+test('a modal dialog is recognized as an idle moment for an update', () => {
   const dialog = (name, modal) => ({ name, matches: selector => selector === ':modal' && modal });
   const doc = list => ({ querySelectorAll: () => list });
   assert.equal(topModalDialog(doc([])), null, 'no dialog: stays on the page');
   assert.equal(topModalDialog(doc([dialog('info', false)])), null, 'a non-modal dialog does not cover the page');
   assert.equal(topModalDialog(doc([dialog('picker', true)])).name, 'picker');
   assert.equal(topModalDialog(doc([dialog('picker', true), dialog('other', true)])).name, 'other', 'the last opened is on top');
-  const css = readFileSync(join(root, 'style.css'), 'utf8');
-  const rule = css.slice(css.indexOf('.update-ready {'), css.indexOf('}', css.indexOf('.update-ready {')));
-  assert.match(rule, /position:\s*fixed/);
-  assert.match(rule, /z-index:\s*2147483647/);
+
 });
 
 test('a new version takes over by itself and the page reloads when no story is being watched', () => {
-  assert.match(renderServiceWorker(), /cache\.addAll[\s\S]*\.then\(\(\) => self\.skipWaiting\(\)\)/, 'the worker activates once cached');
+  assert.match(renderServiceWorker(), /await cache\.addAll[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
   const page = (visibilityState, dialogs) => ({ visibilityState, querySelectorAll: () => dialogs });
   const picker = { matches: selector => selector === ':modal' };
-  assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: offer the button');
+  assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: defer reload');
   assert.equal(shouldReloadNow(page('visible', [picker])), true, 'Choose Story open: reload now');
   assert.equal(shouldReloadNow(page('hidden', [])), true, 'tab hidden: reload now');
 });
 
-test('the page asks for a new version itself, at most once a minute unless asked by hand', async () => {
+test('the page asks for a new version itself, at most once a minute except at startup', async () => {
   let time = 0, updates = 0, installing = null;
   const registration = { update: async () => { updates++; }, get installing() { return installing; }, waiting: null };
   const checker = createUpdateChecker({ registration, now: () => time });
@@ -81,7 +78,7 @@ test('the page asks for a new version itself, at most once a minute unless asked
   assert.equal(await checker.check(), 'current');
   assert.equal(await checker.check(), 'skipped');
   installing = {};
-  assert.equal(await checker.check({ force: true }), 'found', 'the button always checks');
+  assert.equal(await checker.check({ force: true }), 'found', 'startup forces a fresh check');
   assert.equal(updates, 2);
   const offline = createUpdateChecker({ registration: { update: async () => { throw new Error('offline'); } }, now: () => 0, minGap: 0 });
   assert.equal(await offline.check(), 'failed');
@@ -106,14 +103,26 @@ test('an open or resumed app checks for updates when it is shown again and regul
   assert.equal(checks, 5, 'a hidden app does not check');
 });
 
-test('Choose Story shows the version and a Check for updates button, and the worker reports its version', async () => {
+test('startup shows the logo and progress while Choose Story shows the version', async () => {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   const picker = html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>'));
-  for (const id of ['app-update', 'app-version', 'update-status', 'check-update']) assert.match(picker, new RegExp(`id="${id}"`), id);
-  assert.match(picker, /id="app-update"[^>]*hidden/, 'hidden until the worker is registered');
-  assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(VERSION\)/);
+  assert.match(picker, /id="app-version"/);
+  assert.doesNotMatch(picker, /id="check-update"/);
+  assert.match(html, /id="startup-update"[\s\S]*harboot-story-logo\.webp[\s\S]*<progress/);
+  assert.match(renderServiceWorker(), /type: 'story-download', completed:/);
+  assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(RELEASE \?\? VERSION\)/);
   const worker = { postMessage: (message, [port]) => { assert.equal(message, 'version'); port.postMessage('47d5577cff2404dc'); } };
   assert.equal(await askVersion(worker), '47d5577cff2404dc');
   assert.equal(await askVersion({ postMessage() {} }, 10), null, 'an older worker does not answer');
   assert.equal(await askVersion(null), null);
+});
+
+test('published releases increment within a story count and reset when the count changes', async () => {
+  const { nextRelease } = await import('../scripts/stamp-release.mjs');
+  assert.equal(nextRelease(11), '11.01');
+  assert.equal(nextRelease(11, '11.03'), '11.04');
+  assert.equal(nextRelease(12, '11.03'), '12.01');
+  assert.equal(nextRelease(12, '12.99'), '12.100');
+  const worker = renderServiceWorker([], '0123456789abcdef', '12.01');
+  assert.match(worker, /const RELEASE = "12\.01";/);
 });
