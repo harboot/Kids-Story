@@ -91,7 +91,7 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
     }
     const version = doc.querySelector('#app-version');
     if (version) askVersion(serviceWorker.controller ?? registration?.active).then(value => {
-      if (value) version.textContent = `Version ${value.slice(0, 7)}`;
+      if (value) version.textContent = `Version ${(/^\d+\.\d+$/.test(value) ? value : value.slice(0, 7))}`;
     });
     return registration;
   } finally {

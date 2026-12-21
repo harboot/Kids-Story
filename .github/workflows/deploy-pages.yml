@@ -39,6 +39,7 @@ jobs:
           mkdir -p "$site"
           # Only files tracked on main are published; dev-only folders are left out.
           git archive HEAD | tar -x -C "$site"
+          node scripts/stamp-release.mjs "$site"
           rm -rf "$site/.github" "$site/tests" "$site/scripts" "$site/node_modules"
           echo "Published files:"
           (cd "$site" && find . -type f | sort | head -200)

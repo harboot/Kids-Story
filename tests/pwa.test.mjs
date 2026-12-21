@@ -110,9 +110,19 @@ test('startup shows the logo and progress while Choose Story shows the version',
   assert.doesNotMatch(picker, /id="check-update"/);
   assert.match(html, /id="startup-update"[\s\S]*harboot-story-logo\.webp[\s\S]*<progress/);
   assert.match(renderServiceWorker(), /type: 'story-download', completed:/);
-  assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(VERSION\)/);
+  assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(RELEASE \?\? VERSION\)/);
   const worker = { postMessage: (message, [port]) => { assert.equal(message, 'version'); port.postMessage('47d5577cff2404dc'); } };
   assert.equal(await askVersion(worker), '47d5577cff2404dc');
   assert.equal(await askVersion({ postMessage() {} }, 10), null, 'an older worker does not answer');
   assert.equal(await askVersion(null), null);
+});
+
+test('published releases increment within a story count and reset when the count changes', async () => {
+  const { nextRelease } = await import('../scripts/stamp-release.mjs');
+  assert.equal(nextRelease(11), '11.01');
+  assert.equal(nextRelease(11, '11.03'), '11.04');
+  assert.equal(nextRelease(12, '11.03'), '12.01');
+  assert.equal(nextRelease(12, '12.99'), '12.100');
+  const worker = renderServiceWorker([], '0123456789abcdef', '12.01');
+  assert.match(worker, /const RELEASE = "12\.01";/);
 });

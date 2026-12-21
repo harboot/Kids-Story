@@ -74,3 +74,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - `pwa.js` checks for updates at startup and reports asset download progress from
   the installing worker. The story opens from the existing cache if the check or
   download cannot finish within the startup deadline.
+
+- The installed worker reports the public story-count release number when available.
