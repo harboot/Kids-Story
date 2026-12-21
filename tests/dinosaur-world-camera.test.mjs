@@ -33,8 +33,8 @@ import {buildScene} from './helpers/story-checks.mjs';
 import story from '../stories/dinosaur-world/index.js';
 import {createTapFocus,focusAmount,TAP_FOCUS} from '../core/tap-focus.js';
 
-test('Dinosaur View uses shared single/double tap focus for dinosaurs and scenery; Human View stays fixed',()=>{
-  const {loader,scene}=buildScene(story.load().sceneFactories,0);
+for(const index of [0,1])test('Dinosaur View uses shared single/double tap focus for dinosaurs and scenery; Human View stays fixed in scene '+(index+1),()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,index);
   try{
     assert.notEqual(scene.directTap,true,'normal Dinosaur View must allow camera focus');
     const shell=readFileSync(new URL('../core/story-shell.js',import.meta.url),'utf8');
@@ -82,3 +82,6 @@ test('Dinosaur View uses shared single/double tap focus for dinosaurs and scener
     assert.equal(handlers.onDoubleTap(),false);
   }finally{loader.unload();}
 });
+
+import {STEGO_INTRO,STEGO_POSE,stegosaurusGround} from '../stories/dinosaur-world/stegosaurus-scene.js';
+for(const scale of [1,1.45])test('Stegosaurus camera reveal clears ground at scale '+scale,()=>assertCameraClear(STEGO_INTRO,stegosaurusGround,26,scale,STEGO_POSE));

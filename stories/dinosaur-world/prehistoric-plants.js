@@ -29,6 +29,18 @@ export function createPlantLibrary(THREE,scene,kit){
         }
       }
       make(crown,greens[2],0,h*.94,0,h*.065,h*.14,h*.065,g);
+    } else if(type==='ginkgo'){
+      // Ginkgo-like broad, spreading branches with flattened, fan-like
+      // foliage clusters in olive and yellow-green rather than palms.
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4+rnd()*.2,r=h*(.16+rnd()*.06),x=Math.sin(a)*r,z=Math.cos(a)*r,yy=h*(.64+rnd()*.2);
+        limb(g,[0,h*.48,0],[x,yy,z],base*.29);
+        for(let k=0;k<3;k++){
+          const b=a+(k-1)*.64,leaf=make(crown,greens[2+(j+k)%3],x+Math.sin(b)*r*.43,yy+h*.045,z+Math.cos(b)*r*.43,r*.59,h*.065,r*.49,g);
+          leaf.rotation.y=b;
+        }
+      }
+      make(crown,greens[3],0,h*.91,0,h*.14,h*.08,h*.14,g);
     } else if(type==='palm'){
       for(let j=0;j<9;j++){const a=j*Math.PI*2/9;
         const p=make(frond,greens[2+j%2],Math.sin(a)*h*.15,h*.92,Math.cos(a)*h*.15,h*.055,h*.058,h*.22,g);

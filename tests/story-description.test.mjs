@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createStoryDescription} from '../core/story-description.js';
-import {TRICERATOPS_FACTS} from '../stories/dinosaur-world/metadata.js';
+import {TRICERATOPS_FACTS,STEGOSAURUS_FACTS} from '../stories/dinosaur-world/metadata.js';
 
 function element() {
   const events={};
@@ -26,5 +26,6 @@ test('ordinary stories hide description arrows; dinosaur pages wrap both directi
 });
 test('every dinosaur fact page has a short title and child-friendly length',()=>{
   assert.equal(TRICERATOPS_FACTS.length,7);
-  for(const page of TRICERATOPS_FACTS){assert.ok(page.title.length>0&&page.text.length>0&&page.text.length<=180);}
+  assert.equal(STEGOSAURUS_FACTS.length,7);
+  for(const page of [...TRICERATOPS_FACTS,...STEGOSAURUS_FACTS]){assert.ok(page.title.length>0&&page.text.length>0&&page.text.length<=180);}
 });

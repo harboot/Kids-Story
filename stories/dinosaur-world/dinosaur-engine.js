@@ -14,11 +14,11 @@ export function createDinosaurActions(names, sound, duration = 2.4) {
     reset() { next = 0; current = -1; time = duration; phase = 0; weights.fill(0); },
   };
 }
-export function revealIntro(look, center, distance, height) {
+export function revealIntro(look, center, distance, height, endAngle = .78) {
   return { duration: 10, absolute: true, keys: [
     { t: 0, look, angle: .15, distance: 2.9, height: .8 },
     { t: 2, look, angle: .15, distance: 3.1, height: .95 },
     { t: 5, look: [center[0], center[1], center[2] + .8], angle: .65, distance: distance * .68, height: height * .72 },
-    { t: 8, look: center, angle: .78, distance, height },
+    { t: 8, look: center, angle: endAngle, distance, height },
   ] };
 }

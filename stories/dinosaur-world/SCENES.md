@@ -14,3 +14,15 @@ Komposisi kawanan, warna tubuh dan gerakan makan merupakan interpretasi artistik
 Delapan halaman (Explore, Name, When & Where, Size, Food, Horns & Frill, Habitat, Life & Fossils), panah kiri/kanan tanpa berpindah scene.
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/triceratops.html
 - American Museum of Natural History: https://www.amnh.org/explore/ology/ology-cards/010-triceratops-horridus
+
+# Scene 2 — Stegosaurus
+
+Morrison Formation, Late Jurassic (western North America): open river floodplain with ochre and olive soil, sandy banks, weathered sandstone, conifers, ginkgo-like foliage, ferns, cycads and horsetails. No modern grass or flowers. Reuses the prehistoric plant library and layered sky with elevated clouds, but a different river course, plant mixture and terrain colors.
+
+Seven original Stegosaurus models in different sizes, builds, plate profiles and colors. High arched hips, short forelegs, longer hind legs, small head, staggered thick back plates, and four tail spikes. Three automatically graze; all have independently timed breathing, head turns, hoof lifts, tail motions and blinking. Three tap reactions cycle: head lift, tail sweep, feeding. Standard 30/50% tap focus applies to dinosaurs and scenery, with fixed-eye Human View when the explorer is tapped. The camera opens on the explorer and reveals the main adult. Eight short educational description pages.
+
+The herd arrangement, exact colors and behavior are artistic interpretations. Plate functions remain uncertain.
+
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/Stegosaurus.html
+- National Park Service, Morrison Formation Geography: https://www.nps.gov/dino/learn/nature/morrisonformationutah.htm
+- National Park Service, Morrison Formation: https://www.nps.gov/dino/learn/nature/morrison-formation.htm
