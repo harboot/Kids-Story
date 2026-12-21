@@ -109,7 +109,7 @@ test('startup shows the logo and progress while Choose Story shows the version',
   assert.match(picker, /id="app-version"/);
   assert.doesNotMatch(picker, /id="check-update"/);
   assert.match(html, /id="startup-update"[\s\S]*harboot-story-logo\.webp[\s\S]*<progress/);
-  assert.match(renderServiceWorker(), /type: 'story-download', completed:/);
+  assert.match(renderServiceWorker(), /type: 'story-download', completed,/);
   assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(RELEASE \?\? VERSION\)/);
   const worker = { postMessage: (message, [port]) => { assert.equal(message, 'version'); port.postMessage('47d5577cff2404dc'); } };
   assert.equal(await askVersion(worker), '47d5577cff2404dc');
@@ -125,4 +125,58 @@ test('published releases increment within a story count and reset when the count
   assert.equal(nextRelease(12, '12.99'), '12.100');
   const worker = renderServiceWorker([], '0123456789abcdef', '12.01');
   assert.match(worker, /const RELEASE = "12\.01";/);
+});
+
+test('updates reuse matching assets from legacy and fingerprinted caches and roll back on failure', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const { webcrypto } = await import('node:crypto');
+  const assets = ['./story.js', './style.css'];
+  const original = new Map(assets.map(path => [path, new Response(readFileSync(join(root, path)))]));
+  const worker = renderServiceWorker(assets, '0123456789abcdef');
+  for (const previous of ['legacy', 'fingerprinted', 'none']) {
+    for (const fail of [false, true]) {
+      const previousFiles = new Map(original);
+      previousFiles.set('./style.css', new Response('old stylesheet'));
+      if (previous === 'fingerprinted') {
+        const fingerprints = JSON.parse(worker.match(/const ASSETS = (\{[\s\S]+?\});/)[1]);
+        delete fingerprints['./style.css'];
+        previousFiles.set('./__kids_story_cache_manifest__', new Response(JSON.stringify(fingerprints)));
+      }
+      const downloaded = [], cache = new Map(), listeners = {};
+      let activated = false, deleted;
+      const keys = previous === 'none' ? [] : ['kids-story-old'];
+      runInNewContext(worker, {
+        crypto: webcrypto, Response,
+        Request: class { constructor(path) { this.path = path; } },
+        self: {
+          addEventListener: (name, listener) => { listeners[name] = listener; },
+          clients: { matchAll: async () => [] },
+          skipWaiting: async () => { activated = true; },
+        },
+        caches: {
+          keys: async () => keys,
+          open: async name => name === 'kids-story-old'
+            ? { match: async path => previousFiles.get(path)?.clone() }
+            : {
+              put: async (path, response) => cache.set(path, response),
+              match: async path => cache.get(path),
+              addAll: async requests => {
+                for (const { path } of requests) {
+                  downloaded.push(path);
+                  cache.set(path, fail ? new Response('wrong release') : original.get(path).clone());
+                }
+              },
+            },
+          delete: async name => { deleted = name; },
+        },
+      });
+      let installation;
+      listeners.install({ waitUntil: promise => { installation = promise; } });
+      if (fail) await assert.rejects(installation, /Unexpected response/);
+      else await installation;
+      assert.deepEqual(downloaded.sort(), (previous === 'none' ? [...assets] : ['./style.css']).sort());
+      assert.equal(activated, !fail);
+      assert.equal(deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
+    }
+  }
 });

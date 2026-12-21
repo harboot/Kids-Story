@@ -67,15 +67,63 @@ export function startStory(root) {
   return createStoryShell({ root, loadThree, stories });
 }
 
+function startOpeningSlideshow(screen) {
+  const preview = screen?.querySelector('.startup-preview');
+  if (!preview) return () => {};
+  const image = preview.querySelector('img');
+  const covers = Object.values(stories).filter(story => !story.hidden && story.thumbnail);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let next = 0, objectUrl, timer, stopped = false;
+
+  async function showNext() {
+    try {
+      const cacheNames = (await globalThis.caches?.keys() ?? []).reverse()
+        .filter(name => name.startsWith('kids-story-'));
+      for (let offset = 0; offset < covers.length; offset++) {
+        const index = (next + offset) % covers.length;
+        const cover = covers[index];
+        let response;
+        for (const cacheName of cacheNames) {
+          response = await caches.match(cover.thumbnail, { cacheName });
+          if (response) break;
+        }
+        if (!response && cacheNames.length) continue;
+        if (!response && screen.querySelector('#startup-enter')?.hidden) continue;
+        const blob = response && await response.blob();
+        if (stopped) return;
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = blob ? URL.createObjectURL(blob) : undefined;
+        image.src = objectUrl ?? cover.thumbnail;
+        if (image.animate && !reducedMotion.matches) image.animate([{ opacity: .4 }, { opacity: 1 }], 350);
+        preview.hidden = false;
+        next = (index + 1) % covers.length;
+        if (reducedMotion.matches) return;
+        break;
+      }
+    } catch {
+      // Preview availability never blocks the opening screen.
+    }
+    if (!stopped) timer = setTimeout(showNext, preview.hidden ? 800 : 3200);
+  }
+
+  showNext();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  };
+}
+
 const root = document.querySelector('#story');
 async function openStory() {
+  const screen = document.querySelector('#startup-update');
+  const stopSlideshow = startOpeningSlideshow(screen);
   try {
     await registerServiceWorker({ root });
   } catch (error) {
     console.warn('Offline mode is unavailable', error);
   }
   // The update check finishes first; opening the library always requires a tap.
-  const screen = document.querySelector('#startup-update');
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
   const enter = screen?.querySelector('#startup-enter');
@@ -86,6 +134,7 @@ async function openStory() {
     enter.focus({ preventScroll: true });
     await new Promise(resolve => enter.addEventListener('click', resolve, { once: true }));
   }
+  stopSlideshow();
   screen?.remove();
   root.inert = false;
   return startStory(root);
