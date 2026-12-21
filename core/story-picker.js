@@ -1,9 +1,16 @@
 // "Choose Story" gallery: one card per story with its thumbnail. No scene picker:
 // a story always starts at its first scene. A story marked `hidden` (still being built)
 // gets no card; a link (?story=<id>) still opens it.
-export function renderStoryList(list, { stories, current, select }) {
+export const STORY_CATEGORIES = Object.freeze([
+  Object.freeze({ id: 'all', label: 'All Stories' }),
+  Object.freeze({ id: 'fairy-tales', label: 'Fairy Tales' }),
+  Object.freeze({ id: 'legends', label: 'Legends' }),
+  Object.freeze({ id: 'learning', label: 'Learning' }),
+]);
+
+export function renderStoryList(list, { stories, current, select, category = 'all' }) {
   const document = list.ownerDocument;
-  const cards = Object.entries(stories).filter(([, story]) => !story.hidden).map(([id, story]) => {
+  const cards = Object.entries(stories).filter(([, story]) => !story.hidden && (category === 'all' || story.category === category)).map(([id, story]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'story-option';
@@ -15,15 +22,54 @@ export function renderStoryList(list, { stories, current, select }) {
       image.width = 480;
       image.height = 270;
       image.decoding = 'async';
-      card.append(image);
+      const cover = document.createElement('div');
+      cover.className = 'story-cover';
+      cover.append(image);
+      const group = STORY_CATEGORIES.find(entry => entry.id !== 'all' && entry.id === story.category);
+      if (group) {
+        const badge = document.createElement('span');
+        badge.className = 'story-category-label';
+        badge.dataset.category = group.id;
+        badge.textContent = group.label;
+        cover.append(badge);
+      }
+      card.append(cover);
     }
     const label = document.createElement('span');
+    label.className = 'story-option-title';
     label.textContent = story.title;
     card.append(label);
     if (id === current) card.setAttribute('aria-current', 'true');
     card.addEventListener('click', () => select(id));
     return card;
   });
-  list.replaceChildren(...cards);
+  if (cards.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'story-empty';
+    empty.textContent = 'No stories in this category yet.';
+    list.replaceChildren(empty);
+  } else list.replaceChildren(...cards);
   return cards.find(card => card.dataset.story === current) ?? cards[0];
+}
+
+
+// One session-local category selection, starting at All Stories and wrapping
+// in both directions. No scene or story is loaded until its card is clicked.
+export function createStoryGallery({ list, previous, next, label, stories, current, select }) {
+  let index = 0;
+  function render() {
+    const category = STORY_CATEGORIES[index];
+    label.textContent = category.label;
+    label.dataset.category = category.id;
+    const focus = renderStoryList(list, { stories, current: current(), select, category: category.id });
+    list.scrollTop = 0;
+    return focus;
+  }
+  function advance(delta) {
+    index = (index + delta + STORY_CATEGORIES.length) % STORY_CATEGORIES.length;
+    render();
+  }
+  previous.addEventListener('click', () => advance(-1));
+  next.addEventListener('click', () => advance(1));
+  return { render };
 }

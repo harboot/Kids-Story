@@ -12,7 +12,7 @@ import { createSceneLoader } from './scene-loader.js';
 import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
-import { renderStoryList } from './story-picker.js';
+import { createStoryGallery } from './story-picker.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -262,13 +262,17 @@ export async function createStoryShell({ root, loadThree, stories }) {
     poseCamera();
   }
 
+  const gallery = createStoryGallery({
+    list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
+    stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
+  });
   function openPicker() {
     if (picker.open) return;
-    const focus = renderStoryList(pickerList, { stories, current: storyId, select: id => { audio.unlock(); openStory(id); } });
+    const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
     picker.showModal();
-    focus?.focus();
+    (focus ?? $('#category-next')).focus();
   }
   if (drone) {
     const selecting = () => Boolean(active && !active.reading && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');

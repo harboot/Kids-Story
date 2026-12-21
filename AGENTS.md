@@ -13,6 +13,7 @@ objects to see them react.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its
   first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
+- Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning). Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
 - Each scene is an independent small 3D diorama with its own environment. Only the
   active scene is built, rendered and animated; leaving a scene disposes it.
 - The scene rotates 360° around its center by dragging a finger (or the mouse)
