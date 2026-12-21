@@ -83,6 +83,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - The installed worker reports the public story-count release number when available.
 
+- Dinosaur World: story shell supports optional scene-local direct taps and Human View (fixed eye position, reusable orbit, BACK restores prior orbit); other stories retain normal camera focus. Education category registered in story picker.
 - Startup download progress counts only assets missing from the previous release cache
   or whose fingerprints changed. The worker checks cached bytes when migrating from
   releases without a fingerprint manifest.
