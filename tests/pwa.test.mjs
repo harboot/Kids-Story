@@ -117,6 +117,21 @@ test('startup shows the logo and progress while Choose Story shows the version',
   assert.equal(await askVersion(null), null);
 });
 
+test('the opening slideshow displays only visible story artwork, never a logo placeholder', async () => {
+  const { getOpeningStoryCovers, stories } = await import('../story.js');
+  const covers = getOpeningStoryCovers();
+  assert.ok(covers.length > 0);
+  for (const [id, story] of Object.entries(stories)) {
+    const artwork = new URL(`../stories/${id}/thumbnail.webp`, import.meta.url).href;
+    assert.equal(covers.includes(story), !story.hidden && story.thumbnail === artwork, id);
+  }
+  const logo = { thumbnail: new URL('../assets/harboot-story-logo.webp', import.meta.url).href };
+  const real = { thumbnail: new URL('../stories/example/thumbnail.webp', import.meta.url).href };
+  const hidden = { thumbnail: new URL('../stories/hidden/thumbnail.webp', import.meta.url).href, hidden: true };
+  assert.deepEqual(getOpeningStoryCovers({ placeholder: logo, example: real, hidden }), [real]);
+  assert.deepEqual(getOpeningStoryCovers({ placeholder: logo }), []);
+});
+
 test('published releases increment within a story count and reset when the count changes', async () => {
   const { nextRelease } = await import('../scripts/stamp-release.mjs');
   assert.equal(nextRelease(11), '11.01');
