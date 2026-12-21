@@ -1,3 +1,4 @@
+import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
@@ -25,6 +26,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
+  const description = createStoryDescription({ text: cardText, controls: $('#story-description-pages'),
+    previous: $('#story-description-prev'), next: $('#story-description-next'), counter: $('#story-description-position') });
   const readingPanel = $('#story-reading'), readingContent = $('#reading-content');
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic'), humanBack = $('#human-view-back');
@@ -63,17 +66,27 @@ export async function createStoryShell({ root, loadThree, stories }) {
     savedOrbit = null;
     if (humanBack) humanBack.hidden = true;
   }
+  const HUMAN_VIEW_FADE = { fadeOut: .48, fadeIn: .62 };
+  function switchHumanCamera(change) {
+    if (fade.active || picker.open) return false;
+    if (reducedMotion()) { change(); return true; }
+    return fade.start(change, HUMAN_VIEW_FADE);
+  }
   function enterHumanView() {
     const human = active?.humanView;
     if (!human || savedOrbit || drone) return;
-    intro.stop(); moment.stop(); focus.stop(); focusSize = null;
-    savedOrbit = orbit;
-    humanObject = human.object;
-    humanObject.visible = false; // The camera is inside the explorer's head.
-    orbit = createSceneOrbit({ position: human.position, target: human.target,
-      rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
-    if (humanBack) humanBack.hidden = false;
-    applyFraming();
+    switchHumanCamera(() => {
+      if (active?.humanView !== human) return;
+      intro.stop(); moment.stop(); focus.stop(); focusSize = null;
+      orbit?.nudge(0); // Keep the exact previous orbit instead of resuming inertia.
+      savedOrbit = orbit;
+      humanObject = human.object;
+      humanObject.visible = false; // The camera is inside the explorer's head.
+      orbit = createSceneOrbit({ position: human.position, target: human.target,
+        rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
+      if (humanBack) humanBack.hidden = false;
+      applyFraming();
+    });
   }
 
   const fade = createFadeTransition({ setOpacity(value) {
@@ -146,7 +159,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
         playIntro();
       }
       cardTitle.textContent = scene.config.title;
-      cardText.textContent = scene.config.text;
+      // Description pages are opt-in scene data and do not navigate the scene.
+      description.setScene(scene.config.text, scene.descriptionPages);
       nav.hidden = count < 2;
       counter.value = counter.textContent = `${index + 1} / ${count}`;
       const sceneUrl = new URL(location.href);
@@ -346,12 +360,14 @@ export async function createStoryShell({ root, loadThree, stories }) {
     cardToggle.setAttribute('aria-label', label);
     cardToggle.title = label;
   });
-  humanBack?.addEventListener('click', () => { leaveHumanView(); applyFraming(); });
-  replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
+  humanBack?.addEventListener('click', () => {
+    if (savedOrbit) switchHumanCamera(() => { leaveHumanView(); applyFraming(); });
+  });
+  replayButton.addEventListener('click', () => { audio.unlock(); if (active && !fade.active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
-    if (picker.open || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();

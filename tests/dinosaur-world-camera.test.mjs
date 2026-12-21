@@ -10,3 +10,17 @@ test('human view rotates from a fixed eye and looks almost straight up',()=>{
   assert.deepEqual(orbit.pose().position,position);
   assert.ok(orbit.pose().target[1]>position[1]+20);
 });
+
+import {createFadeTransition} from '../core/cinematic.js';
+test('human view switching uses a slow fade in both directions, switching only when fully covered',()=>{
+  let opacity=0,switches=0;
+  const fade=createFadeTransition({setOpacity:v=>{opacity=v;}});
+  for(let i=0;i<2;i++){
+    assert.equal(fade.start(()=>{assert.equal(opacity,1);switches++;},{fadeOut:.48,fadeIn:.62}),true);
+    fade.update(.24);assert.ok(opacity>0&&opacity<1);assert.equal(switches,i);
+    fade.update(.24);assert.equal(switches,i+1);assert.equal(opacity,1);
+    assert.equal(fade.start(()=>{}),false);
+    fade.update(.31);assert.ok(opacity>0&&opacity<1);
+    fade.update(.31);assert.equal(opacity,0);assert.equal(fade.active,false);
+  }
+});
