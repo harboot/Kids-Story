@@ -93,6 +93,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
         rotateInPlace: scene.config?.rotateInPlace,
         lookUpLimit: scene.config?.lookUpLimit,
         lookDownLimit: scene.config?.lookDownLimit,
+        orbitGround: scene.config?.orbitGround,
       });
     },
     onChange(scene, index, count) {

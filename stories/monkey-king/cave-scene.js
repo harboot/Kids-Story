@@ -71,9 +71,8 @@ export const CROWN_CINEMATIC = Object.freeze({
   ],
 });
 
-// The camera orbits round Wukong on his throne, close, so the hanging lanterns stay out of
-// the way; it never goes behind the throne, where the cave wall and the water curtain stand.
-export const CAVE_POSE = wukongPose([L.seat[0], L.seatHeight + 1, L.seat[1]], { distance: 5, height: 2.2, turnRange: [-120, 120] });
+// The camera orbits freely through 360° around the main character.
+export const CAVE_POSE = wukongPose([L.seat[0], L.seatHeight + 1, L.seat[1]], { distance: 5, height: 2.2, orbitGround: caveSceneGround });
 
 export function createCaveScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cave'), ...CAVE_POSE, renderScene: scene, intro: CAVE_INTRO });

@@ -29,7 +29,7 @@ export const COTTAGE_LAYOUT = Object.freeze({
   enter: [[-6.5, 0, 1.5], [-4.8, 0, 1.3], [-2.4, 0, .6], [-.9, 0, .3]],
   // He dreams beside the window, looking up at it, so the camera sees his face and the glass together.
   window: [4.5, 0, -3.9],
-  door: [-5.2, 0, 1.45],
+  door: [-3.7, 0, 1.45],
   cat: [-.4, -2.2],
 });
 const L = COTTAGE_LAYOUT;
@@ -41,9 +41,8 @@ const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 const C = ROOM.chair;
 
-// The camera orbits round the duckling at the threshold, staying inside the room: it turns
-// only across the room's side of the door, the old woman by the fire behind him.
-export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [-1, 1.8, 2.5], { distance: 3.6, height: 1.2, turnRange: [-22, 60], lookUp: 15 });
+// The camera orbits freely through 360° around the main character.
+export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [0, 1.8, 2], { distance: 3.6, height: 1.2, orbitGround: cottageGround });
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
 export const COTTAGE_INTRO = Object.freeze({

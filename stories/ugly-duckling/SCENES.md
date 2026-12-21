@@ -117,13 +117,7 @@ berputar di tempat (`rotateInPlace`), tetapi mengorbit di sekeliling si itik (sc
 baru) di titik tempat ia berakhir. `heroPose` di `camera-track.js` membuat pose ini dari sisi
 pose lama, jadi bingkai awal tetap sama arahnya, hanya si itik sekarang di tengah.
 - Lebih jauh (pengguna, 2026-12-21: "mundurkan lagi"): jarak orbit 4,5–5,5 (kamar pondok 3,6), kamera sedikit lebih tinggi.
-- Mendongak (pengguna, 2026-12-21): `lookUp` di `heroPose` (22°, pondok 15°: lebih tinggi hanya menampilkan langit atau langit-langit). Menggeser ke atas tidak lagi menurunkan kamera; kamera tetap di tingginya dan pandangannya mendongak sampai batas itu di atas cakrawala (perubahan lokal di `core/scene-orbit.js`, dicatat di `core/SOURCE.md`).
-- Putaran penuh 360°: scene 3 (rawa), 5 (danau angsa), 7 (bukit kecil), 8 (danau taman).
-- Putaran dibatasi (`turnRange`, derajat dari sisi awal), dengan alasan:
-  - scene 1 [-70, 30]: daun burdock di belakang sarang akan menutupinya;
-  - scene 2 [-170, 84]: alang-alang di tepi kolam bebek memotong lingkaran kamera (kamera rendah dipertahankan);
-  - scene 4 [-22, 60]: kamera tetap di dalam ruangan (ia berdiri di ambang pintu dinding barat);
-  - scene 6 [-82, 95]: dari belakang petani ia tertutup punggung petani, dan cemara di sisi lain.
+- Semua scene: orbit bebas 360° tanpa batas yaw, mendongak hingga 55° di atas cakrawala. Sudut ke bawah tetap sama; radius atau tinggi kamera menyesuaikan jika terhalang properti atau tanah.
 - Tes `<scene>: the camera orbits round the duckling …` memeriksa bahwa target pose ada di
   tengah si itik setelah opening dan bahwa orbit (biasa dan direndahkan, landscape dan portrait)
   tetap di atas tanah dan properti sepanjang putarannya.

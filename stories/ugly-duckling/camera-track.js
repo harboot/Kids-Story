@@ -52,10 +52,9 @@ export function createSplinePath(points, { samples = 16 } = {}) {
  * turning in place. It stands toward `from` (the side the shot is composed from), at
  * `distance` (default: from's own) and `height` above `look` (default: from's own height);
  * the user asked for it a little further back (2026-12-21), so most scenes pass a distance.
- * `turnRange` (degrees either way, [-, +]) limits the turn where scenery or walls stand
- * close behind him; without it he can be seen from every side.
+ * The unrestricted orbit can shorten its radius to clear nearby scenery.
  */
-export function heroPose(look, from, { distance, height, turnRange, lookUp = 22 } = {}) {
+export function heroPose(look, from, { distance, height, orbitGround, lookUp = 55 } = {}) {
   const dx = from[0] - look[0], dz = from[2] - look[2], d = Math.hypot(dx, dz);
   const reach = distance ?? d;
   return {
@@ -63,8 +62,8 @@ export function heroPose(look, from, { distance, height, turnRange, lookUp = 22 
     target: [...look],
     framing: { verticalFov: 55, maxDistanceScale: 1 },
     // Dragging up tips the view up to `lookUp` degrees above the horizon (the camera keeps its
-    // height): treetops and sky, not only sky (user, 2026-12-21: "bisa dongak lebih keatas").
+    // height): treetops and sky (user, 2026-12-21).
     lookUpLimit: lookUp,
-    ...(turnRange && { turnRange: turnRange.map(deg => deg * Math.PI / 180) }),
+    orbitGround,
   };
 }

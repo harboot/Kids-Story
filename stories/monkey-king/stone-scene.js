@@ -65,9 +65,8 @@ export const SHINE_CINEMATIC = Object.freeze({
   ],
 });
 
-// The camera orbits round Wukong where he lands in the meadow. On either side the mountain
-// slopes rise close behind him, so the turn stops there instead of going into the hill.
-export const STONE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-50, 80] });
+// The camera orbits freely through 360° around the main character.
+export const STONE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: stoneGround });
 
 export function createStoneScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), ...STONE_POSE, renderScene: scene, intro: STONE_INTRO });

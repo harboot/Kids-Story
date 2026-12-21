@@ -122,15 +122,6 @@ Setelah opening, kamera tidak lagi mengorbit di tengah set (0, 1, 0) tetapi di s
 tempat ia berada saat opening selesai. `wukongPose` di `camera.js` membuat pose ini dari sisi kamera biasa
 (selatan), jarak 7,5 dan tinggi 3 di atas Wukong (gua: 5 dan 2,2, agar lentera gantung tidak menghalangi).
 Opening dan close-up ketuk tidak berubah; keduanya hanya berawal/berakhir di pose baru.
-Putaran dibatasi (`turnRange`, derajat dari sisi awal) di semua scene, karena lereng, dinding atau tajuk
-pohon terlalu dekat di belakang Wukong:
-- scene 1 batu [-50, 80]: lereng gunung di kedua sisi;
-- scene 2 gua [-120, 120]: dinding gua dan tirai air di belakang singgasana;
-- scene 3 kuil [-100, 175]: lereng bukit di satu sisi;
-- scene 4 istana laut [-140, 175]: batu karang di satu sisi;
-- scene 5 kayangan [-50, 175]: tanah yang naik dan tajuk pohon persik;
-- scene 6 gunung [-60, 65]: kamera tetap di depan Wukong yang tertindih (lima puncak dan lereng lembah);
-- scene 7 bebas [-75, 85]: lima puncak dan lereng lembah;
-- scene 8 barat [-70, 150]: lereng di satu sisi, tajuk pohon willow di sisi lain.
+- Semua scene: orbit bebas 360° tanpa batas yaw, mendongak hingga 55° di atas cakrawala. Sudut ke bawah tetap sama; radius atau tinggi kamera menyesuaikan jika terhalang properti atau tanah.
 Tes `<scene>: the camera orbits round Wukong …` memeriksa bahwa target pose ada di Wukong setelah opening
 dan bahwa orbit (biasa dan direndahkan, landscape dan portrait) tetap di atas tanah sepanjang putarannya.

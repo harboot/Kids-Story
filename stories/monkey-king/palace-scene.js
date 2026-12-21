@@ -64,9 +64,8 @@ export const GROW_CINEMATIC = Object.freeze({
 // Wukong's tap: a calm baton twirl of the staff.
 export const TWIRL = Object.freeze({ spin: [.05, 1.8], end: 2.4 });
 
-// The camera orbits round Wukong in the throne hall, almost all the way; the rocks on one
-// side stop the turn there.
-export const PALACE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-140, 175] });
+// The camera orbits freely through 360° around the main character.
+export const PALACE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: palaceSceneGround });
 
 export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'palace'), ...PALACE_POSE, renderScene: scene, intro: PALACE_INTRO });

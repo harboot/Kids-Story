@@ -44,8 +44,8 @@ const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 /** The lead swan at flight progress k (0…1). */
 const leadAt = k => lerp3(L.sky.from, L.sky.to, Math.min(1, Math.max(0, k)));
 
-// The camera orbits round him on the lake, all the way round, a little above the water.
-export const SWANS_POSE = heroPose([SPOT[0], .45, SPOT[2]], [2.3, 1.5, .5], { distance: 5.5, height: 1.5 });
+// The camera orbits freely through 360° around the main character.
+export const SWANS_POSE = heroPose([SPOT[0], .45, SPOT[2]], [2.3, 1.5, .5], { distance: 5.5, height: 1.5, orbitGround: lakeGround });
 // When the swans have gone he turns three-quarters toward the camera and gazes up after them.
 const SETTLE_YAW = yawTo(SPOT, SWANS_POSE.position) - 1.05;
 const HEAD = [SPOT[0], .7, SPOT[2]];
