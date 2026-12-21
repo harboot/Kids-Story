@@ -11,6 +11,8 @@ import { metadata as danauToba } from './danau-toba/metadata.js';
 import { metadata as abcLand } from './abc-land/metadata.js';
 import { metadata as monkeyKing } from './monkey-king/metadata.js';
 
+import { metadata as nezha } from './nezha/metadata.js';
+
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
   [littleMermaid.id]: { ...littleMermaid, category: 'fairy-tales' },
@@ -24,4 +26,5 @@ export const storyMetadata = {
   [danauToba.id]: { ...danauToba, category: 'legends' },
   [abcLand.id]: { ...abcLand, category: 'learning' },
   [monkeyKing.id]: { ...monkeyKing, category: 'legends' },
+  [nezha.id]: { ...nezha, category: 'legends' },
 };

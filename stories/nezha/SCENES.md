@@ -1,0 +1,2 @@
+# Scene yang tersedia
+- **Meet Nezha** (`birth`, preview Phase 1): diorama panggung batu bundar, tiga NPC keluarga dengan animasi idle, kedipan mata, gestur tap bergantian dan properti magis. Bola melayang dan bercahaya secara visual melalui aksen emas, dengan animasi naik dan halo. Tap bola setelah opening memberi cinematic pendek bergantian dengan reaksi biasa. Semua asset di-build sekali dan animasi dapat di-reset. Kamera mengorbit 360° tanpa batas horizontal, look-up 55°. Opening 10 detik memperlihatkan keluarga. Tidak dimaksudkan sebagai environment Scene 1 final.
