@@ -38,6 +38,8 @@ export const HATCH_LAYOUT = Object.freeze({
 });
 const L = HATCH_LAYOUT;
 const NEST_FLOOR = .1;
+// The frog sits on top of its stone (stone top about .5; moat.js addStone size .6, y -.1), not sunk into it.
+const FROG_Y = .46;
 const WELCOME_WALK = .8;
 const walkOff = createPathMover([L.mother.nest, [-.9, 0, .35], L.mother.side]);
 const greyPath = createPathMover([[L.bigEgg[0], 0, L.bigEgg[1]], [.15, 0, -.4], L.grey.out]);
@@ -90,21 +92,27 @@ export const GREY_REPLAY = Object.freeze({
 });
 export const hatchGround = moatGround;
 
-/** An egg in the nest: a bottom half with a zigzag rim and a top that pops off. */
+/** An egg in the nest: a bottom half with a jagged rim and a top that pops off. */
 function makeEgg(THREE, kit, parent, name, x, z, rx, ry, color, spots) {
   const { mesh, matte, facet } = kit;
   const egg = addGroup(THREE, parent, name, x, NEST_FLOOR, z);
   const shell = matte(color);
+  // The inside of the shell, so a broken half reads as a cup and not a see-through ring.
+  const inside = new THREE.MeshLambertMaterial({ color: new THREE.Color(color).multiplyScalar(.82), side: THREE.BackSide, flatShading: true });
   const bottom = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
   const top = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+  // Shell shards: thin triangles standing on the rim, all pointing up (a zigzag edge).
+  const shard = new THREE.ConeGeometry(1, 1, 3).translate(0, .5, 0);
   const lower = addGroup(THREE, egg, 'Egg bottom', 0, ry, 0);
   mesh(bottom, shell, 0, 0, 0, rx, ry, rx, lower);
-  for (let i = 0; i < 10; i++) {
-    const a = i * Math.PI / 5;
-    mesh(facet, shell, Math.cos(a) * rx * .97, .02, Math.sin(a) * rx * .97, rx * .12, rx * .13, rx * .06, lower).rotation.y = -a;
+  mesh(bottom, inside, 0, 0, 0, rx * .99, ry * .99, rx * .99, lower);
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    mesh(shard, shell, Math.cos(a) * rx * .96, -.01, Math.sin(a) * rx * .96, rx * .15, rx * (i % 2 ? .2 : .32), rx * .05, lower).rotation.y = -a;
   }
   const cap = addGroup(THREE, egg, 'Egg top', 0, ry, 0);
   mesh(top, shell, 0, 0, 0, rx, ry, rx, cap);
+  mesh(top, inside, 0, 0, 0, rx * .99, ry * .99, rx * .99, cap);
   if (spots) for (let i = 0; i < 7; i++) {
     const a = i * 2.4, h = (i % 3) * .3 - .3, rr = Math.sqrt(1 - h * h);
     mesh(facet, matte(spots), Math.cos(a) * rx * rr * .98, h * ry, Math.sin(a) * rx * rr * .98, rx * .14, rx * .12, rx * .14, h > 0 ? cap : lower);
@@ -158,7 +166,7 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     mesh(box, film, side * .18, 0, -.12, .34, .01, .08, wing);
     return wing;
   });
-  const frog = addGroup(THREE, scene, 'Frog', MOAT.frogStone.x, .28, MOAT.frogStone.z, .9);
+  const frog = addGroup(THREE, scene, 'Frog', MOAT.frogStone.x, FROG_Y, MOAT.frogStone.z, .9);
   const green = matte(0x5fa84a);
   mesh(round, green, 0, .14, 0, .24, .15, .27, frog);
   mesh(round, matte(0xd8e8a0), 0, .1, .1, .18, .1, .18, frog);
@@ -328,7 +336,7 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     const b = bounce.update(dt), bK = b < 0 ? 0 : hold(b, [0, 1.9], .45);
     set.burdock.leaves.forEach((leaf, i) => { leaf.rotation.x = leaf.userData.lean + .03 * Math.sin(idle * .9 + i) + .25 * bK * Math.sin(b * 5 + i); });
     const f = leap.update(dt), fK = f < 0 ? 0 : hold(f, [0, 1.8], .35);
-    frog.position.y = .28 + .7 * fK * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
+    frog.position.y = FROG_Y + .7 * fK * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
     frog.rotation.y = .9 + (f < 0 ? 0 : Math.PI * 2 * smooth(f / 2.2)); // a full turn in the air
     const o = openUp.update(dt), oK = o < 0 ? 0 : hold(o, [0, 2], .5);
     bloom.children.forEach((petal, i) => { if (petal.name === 'Lily petal') petal.rotation.x = -.5 * oK - .05 * Math.sin(idle + i); });
