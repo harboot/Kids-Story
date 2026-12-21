@@ -79,17 +79,39 @@ export function createPrehistoricMeadow(THREE,scene,kit){
   plants.fern({x:0,z:4.05,y:0,size:1,leaves:6});
   for(let i=0;i<17;i++){const x=-26+i*3.2,z=riverCenter(x)+3.9;
     plants.horsetail({x,z,y:meadowHeight(x,z),size:.8+rnd()*.4});}
-  // Clouds use opaque, softly shaded lobes and slow motion. Sky objects do not
-  // cast shadows or receive fog, so they read clearly against the distant sky.
-  const clouds=[],cloudMat=new THREE.MeshLambertMaterial({color:0xf7fbfd,fog:false}),cloudGeo=new THREE.SphereGeometry(1,12,8);
-  for(let i=0;i<10;i++){
-    const a=i/10*Math.PI*2,cloud=new THREE.Group();cloud.name='Cloud';const x=Math.sin(a)*47,z=Math.cos(a)*47,y=11+rnd()*7;
-    cloud.position.set(x,y,z);cloud.rotation.y=a;scene.add(cloud);
-    for(let j=0;j<5;j++){const p=mesh(cloudGeo,cloudMat,(j-2)*2.5,.3+rnd()*.9,(rnd()-.5)*1.2,2.5+rnd()*1.2,1.0+rnd()*.95,1.85+rnd()*.65,cloud);p.castShadow=false;}
+  // A lightweight sky dome keeps the horizon pale and the zenith a deeper blue.
+  // It is visual only (no shadows, fog, or tap picking).
+  const skyGeometry=new THREE.SphereGeometry(90,32,16),skyColors=[];
+  const horizon=new THREE.Color(0x9ed9f0),zenith=new THREE.Color(0x438bc9);
+  const skyPos=skyGeometry.attributes.position;
+  for(let i=0;i<skyPos.count;i++){
+    const height=Math.max(0,skyPos.getY(i)/90);
+    const c=horizon.clone().lerp(zenith,height**.72);skyColors.push(c.r,c.g,c.b);
+  }
+  skyGeometry.setAttribute('color',new THREE.Float32BufferAttribute(skyColors,3));
+  const sky=mesh(skyGeometry,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}),0,0,0,1,1,1);
+  sky.name='Prehistoric sky gradient';sky.renderOrder=-100;sky.raycast=()=>{};
+  // Tall conifers reach about 20 units. Spread cloud banks well above their
+  // crowns at three elevations, including overhead for the human view.
+  const clouds=[],cloudMat=new THREE.MeshLambertMaterial({color:0xf7fbfd,emissive:0x9cadbc,emissiveIntensity:.22,fog:false}),cloudGeo=new THREE.SphereGeometry(1,12,8);
+  const layers=[
+    {count:12,radius:44,height:34,spread:6,phase:0,size:1.05},
+    {count:8,radius:25,height:54,spread:7,phase:.36,size:1.2},
+    {count:3,radius:9,height:66,spread:4,phase:.72,size:1.1},
+  ];
+  for(const layer of layers)for(let i=0;i<layer.count;i++){
+    const a=i/layer.count*Math.PI*2+layer.phase+(rnd()-.5)*.17,r=layer.radius+(rnd()-.5)*4;
+    const x=Math.sin(a)*r,z=Math.cos(a)*r,y=layer.height+rnd()*layer.spread;
+    const cloud=new THREE.Group();cloud.name='Cloud';cloud.position.set(x,y,z);cloud.rotation.y=a;scene.add(cloud);
+    const size=layer.size*(.82+rnd()*.38);
+    for(let j=0;j<5;j++){
+      const p=mesh(cloudGeo,cloudMat,(j-2)*2.5*size,(.3+rnd()*1.1)*size,(rnd()-.5)*1.2*size,(2.5+rnd()*1.2)*size,(1.15+rnd()*1.2)*size,(1.85+rnd()*.65)*size,cloud);
+      p.castShadow=false;
+    }
     clouds.push({cloud,x,z,phase:rnd()*6});
   }
-  const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false});
-  mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,16.5,-38,3.1,3.1,3.1).name='Sun';
+  const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false,toneMapped:false});
+  mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
   let t=0;
   return {update(dt){t+=dt;for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}},reset(){t=0;this.update(0);}};
 }
