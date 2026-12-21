@@ -74,7 +74,19 @@ async function openStory() {
   } catch (error) {
     console.warn('Offline mode is unavailable', error);
   }
-  document.querySelector('#startup-update')?.remove();
+  // The update check finishes first; opening the library always requires a tap.
+  const screen = document.querySelector('#startup-update');
+  const status = screen?.querySelector('[role="status"]');
+  const progress = screen?.querySelector('progress');
+  const enter = screen?.querySelector('#startup-enter');
+  if (status) status.textContent = 'Your storybook is ready!';
+  if (progress) progress.hidden = true;
+  if (enter) {
+    enter.hidden = false;
+    enter.focus({ preventScroll: true });
+    await new Promise(resolve => enter.addEventListener('click', resolve, { once: true }));
+  }
+  screen?.remove();
   root.inert = false;
   return startStory(root);
 }
