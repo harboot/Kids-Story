@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createGoldenStaff, createMagicPuff } from './magic.js';
 import { metadata } from './metadata.js';
@@ -63,8 +64,12 @@ export const GROW_CINEMATIC = Object.freeze({
 // Wukong's tap: a calm baton twirl of the staff.
 export const TWIRL = Object.freeze({ spin: [.05, 1.8], end: 2.4 });
 
+// The camera orbits round Wukong in the throne hall, almost all the way; the rocks on one
+// side stop the turn there.
+export const PALACE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-140, 175] });
+
 export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'palace'), renderScene: scene, intro: PALACE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'palace'), ...PALACE_POSE, renderScene: scene, intro: PALACE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0x2a6a8e, fog: [14, 52], fogColor: 0x2f7896,

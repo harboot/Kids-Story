@@ -8,6 +8,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { CAVE_LAYOUT, caveGround, createWaterCurtainCave } from './cave.js';
 import { createHero } from './characters.js';
 import { createMagicPuff, leapArc } from './magic.js';
@@ -70,8 +71,12 @@ export const CROWN_CINEMATIC = Object.freeze({
   ],
 });
 
+// The camera orbits round Wukong on his throne, close, so the hanging lanterns stay out of
+// the way; it never goes behind the throne, where the cave wall and the water curtain stand.
+export const CAVE_POSE = wukongPose([L.seat[0], L.seatHeight + 1, L.seat[1]], { distance: 5, height: 2.2, turnRange: [-120, 120] });
+
 export function createCaveScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cave'), renderScene: scene, intro: CAVE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cave'), ...CAVE_POSE, renderScene: scene, intro: CAVE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0x4a5a5a, fog: [16, 42], fogColor: 0x5a6a66,

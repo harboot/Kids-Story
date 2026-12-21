@@ -7,6 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createWhiteHorse, seatRider } from './horse.js';
 import { createMagicCloud, createMagicPuff, leapArc } from './magic.js';
@@ -97,8 +98,12 @@ function route(legs, windows, t) {
 }
 const lastOf = legs => legs[legs.length - 1][legs[legs.length - 1].length - 1];
 
+// The camera orbits round Wukong on his cloud at the end of the road; a slope on one side
+// and the willow crowns on the other stop the turn.
+export const WEST_POSE = wukongPose([L.cloud[2][0], L.cloudHeight + 1.2, L.cloud[2][1]], { turnRange: [-70, 150] });
+
 export function createWestScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west'), renderScene: scene, intro: WEST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west'), ...WEST_POSE, renderScene: scene, intro: WEST_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xf0d8b0, fog: [28, 85], fogColor: 0xf4dcb8,

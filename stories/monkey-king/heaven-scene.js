@@ -7,6 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
 import { HEAVEN_LAYOUT, createHeavenPalace, heavenGround } from './heaven.js';
@@ -74,8 +75,12 @@ export const CATCH = Object.freeze({ reach: [.1, 1], peach: .9, munch: [1, 2.2],
 
 const yawTo = ([ax, az], [bx, bz]) => Math.atan2(bx - ax, bz - az);
 
+// The camera orbits round Wukong in the peach garden, most of the way; the raised ground
+// and the peach crowns on one side stop the turn.
+export const HEAVEN_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-50, 175] });
+
 export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'heaven'), renderScene: scene, intro: HEAVEN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'heaven'), ...HEAVEN_POSE, renderScene: scene, intro: HEAVEN_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xbfe0f6, fog: [30, 90], fogColor: 0xf4ece6,

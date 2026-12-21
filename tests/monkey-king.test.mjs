@@ -7,17 +7,18 @@ import { renderStoryList } from '../core/story-picker.js';
 import story from '../stories/monkey-king/index.js';
 import { SOUNDS } from '../stories/monkey-king/audio.js';
 import { CAST, POSE_CHANNELS, createHero } from '../stories/monkey-king/characters.js';
-import { SHINE, SHINE_CINEMATIC, STONE_INTRO, STONE_LAYOUT, STONE_STEPS, stoneGround } from '../stories/monkey-king/stone-scene.js';
-import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround } from '../stories/monkey-king/cave-scene.js';
-import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround } from '../stories/monkey-king/temple-scene.js';
-import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
-import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
-import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround } from '../stories/monkey-king/mountain-scene.js';
-import { FREED_INTRO, FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround } from '../stories/monkey-king/freed-scene.js';
-import { NAP, NAP_CINEMATIC, WEST_INTRO, WEST_LAYOUT, WEST_STEPS, westGround } from '../stories/monkey-king/west-scene.js';
+import { SHINE, SHINE_CINEMATIC, STONE_INTRO, STONE_LAYOUT, STONE_STEPS, stoneGround, STONE_POSE } from '../stories/monkey-king/stone-scene.js';
+import { CAVE_INTRO, CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround, CAVE_POSE } from '../stories/monkey-king/cave-scene.js';
+import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround, TEMPLE_POSE } from '../stories/monkey-king/temple-scene.js';
+import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround, PALACE_POSE } from '../stories/monkey-king/palace-scene.js';
+import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround, HEAVEN_POSE } from '../stories/monkey-king/heaven-scene.js';
+import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround, MOUNTAIN_POSE } from '../stories/monkey-king/mountain-scene.js';
+import { FREED_INTRO, FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround, FREED_POSE } from '../stories/monkey-king/freed-scene.js';
+import { NAP, NAP_CINEMATIC, WEST_INTRO, WEST_LAYOUT, WEST_STEPS, westGround, WEST_POSE } from '../stories/monkey-king/west-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
-import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { CAMERA_CLEARANCE, MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
@@ -25,14 +26,14 @@ import { MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMer
 checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock|lanterns|ducks)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks, Wukong set free and the road west (scale ${scale})`, () => {
-  for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale);
-  for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale);
-  for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale);
-  for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale);
-  for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale);
-  for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale);
-  for (const plan of [FREED_INTRO, RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale);
-  for (const plan of [WEST_INTRO, NAP_CINEMATIC]) assertCameraClear(plan, westGround, 30, scale);
+  for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale, STONE_POSE);
+  for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale, CAVE_POSE);
+  for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale, TEMPLE_POSE);
+  for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale, PALACE_POSE);
+  for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale, HEAVEN_POSE);
+  for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale, MOUNTAIN_POSE);
+  for (const plan of [FREED_INTRO, RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale, FREED_POSE);
+  for (const plan of [WEST_INTRO, NAP_CINEMATIC]) assertCameraClear(plan, westGround, 30, scale, WEST_POSE);
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -502,4 +503,35 @@ test('Choose Story leaves out a hidden story (still being built); a link can sti
   renderStoryList(list, { current: 'a', select() {}, stories: {
     a: { title: 'A' }, b: { title: 'B', hidden: true }, c: { title: 'C' } } });
   assert.deepEqual(list.children.map(card => card.dataset.story), ['a', 'c']);
+});
+
+// Wukong is the centre of the camera (user, 2026-12-21): after the opening the camera orbits
+// round where he is instead of round the middle of the set, and over its whole turn it clears
+// the ground, lowered or not, in landscape and in portrait.
+const WUKONG_POSES = [
+  ['stone', STONE_POSE, stoneGround], ['cave', CAVE_POSE, caveSceneGround], ['temple', TEMPLE_POSE, templeSceneGround],
+  ['palace', PALACE_POSE, palaceSceneGround], ['heaven', HEAVEN_POSE, heavenSceneGround], ['mountain', MOUNTAIN_POSE, mountainSceneGround],
+  ['freed', FREED_POSE, freedGround], ['west', WEST_POSE, westGround],
+];
+for (const [id, pose, ground] of WUKONG_POSES) test(`${id}: the camera orbits round Wukong and clears the set all the way`, () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, story.load().sceneFactories.findIndex(entry => entry.id === id));
+  assert.ok(!scene.config.rotateInPlace, 'the camera orbits instead of turning in place');
+  assert.deepEqual(scene.target, pose.target);
+  for (let i = 0; i < Math.round((scene.config.intro.duration + 1) * 60); i++) scene.update(1 / 60);
+  scene.scene.updateMatrixWorld(true);
+  const at = scene.scene.getObjectByName('Sun Wukong').getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.hypot(at.x - pose.target[0], at.z - pose.target[2]) < .3, `he is at the centre (${at.x.toFixed(2)}, ${at.z.toFixed(2)})`);
+  assert.ok(pose.target[1] > at.y && pose.target[1] < at.y + CAST.wukong.height, 'the camera looks at his height');
+  loader.unload();
+  const [from, to] = pose.turnRange ?? [-Math.PI, Math.PI];
+  for (const scale of [1, PORTRAIT_SCALE]) for (const lower of [false, true]) {
+    const orbit = createSceneOrbit(pose);
+    orbit.setDistanceScale(scale);
+    if (lower) { orbit.drag(0, 1, -1e6, 1); orbit.update(1e-3); orbit.release(); }
+    for (let turn = from; turn <= to; turn += Math.PI / 90) {
+      orbit.nudge(turn - orbit.angle);
+      const [x, y, z] = orbit.pose().position;
+      assert.ok(y > ground(x, z) + CAMERA_CLEARANCE, `${id} at ${(turn * 180 / Math.PI).toFixed(0)}° (scale ${scale}, lower ${lower})`);
+    }
+  }
 });
