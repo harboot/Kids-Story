@@ -180,7 +180,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
       audio.unlock();
       const react = () => target.onTap(hit);
       if (!drone && target.id === active?.humanView?.targetId) { enterHumanView(); return; }
-      if (active?.directTap) { intro.hurry(); react(); return; }
+      // Human View keeps a fixed eye position, even when a dinosaur reacts.
+      if (active?.directTap || savedOrbit) { intro.hurry(); react(); return; }
       // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
       // plays it from the current camera pose and back, while the reaction starts at once.
       const plan = reducedMotion() ? null : target.cinematic?.();
