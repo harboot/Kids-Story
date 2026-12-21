@@ -53,7 +53,7 @@ const HELD = [E[0] + Math.sin(FACE_YAW) * .7, 1.15, E[2] + Math.cos(FACE_YAW) * 
 
 // The camera orbits round the duckling in the farmer's arms; from behind the farmer he would
 // be hidden, so the turn stops on either side of the farmer's back.
-export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { turnRange: [-130, 130] });
+export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { distance: 4.5, height: 1.2, turnRange: [-82, 95] });
 export const WINTER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
