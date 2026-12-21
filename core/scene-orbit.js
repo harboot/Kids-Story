@@ -7,7 +7,8 @@
 // side instead of a full 360°. An optional turnRange gives signed bounds.
 // With rotateInPlace, the camera pans and tilts
 // from the starting position and only its look target moves; `lookUpLimit` and
-// `lookDownLimit` (degrees above and below the horizon) then bound the pitch.
+// `lookDownLimit` (degrees above and below the horizon) then bound the pitch. An orbit
+// (not in place) with `lookUpLimit` looks up to that pitch instead of lowering itself.
 const TAU = Math.PI * 2;
 const wrap = angle => ((angle % TAU) + TAU) % TAU;
 
@@ -24,7 +25,7 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     throw new RangeError('Invalid orbit turn range');
   }
   const bounds = turnRange ?? (turnLimit === null ? null : [-turnLimit, turnLimit]);
-  let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1, tilt = 0;
+  let angle = 0, velocity = 0, pending = 0, holding = false, distanceScale = 1, tilt = 0, tilted = false;
   // Full turns wrap round; a limited turn stops softly at either end.
   const turn = to => {
     if (!bounds) return wrap(to);
@@ -32,6 +33,24 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     if (held !== to) velocity = 0;
     return held;
   };
+
+  // One frame of turning; true when the angle changed.
+  function step(dt) {
+    if (pending !== 0) {
+      angle = turn(angle + pending);
+      const speed = Math.max(-maxSpeed, Math.min(maxSpeed, pending / dt));
+      velocity = velocity * .35 + speed * .65;
+      if (bounds && ((angle <= bounds[0] && velocity < 0) || (angle >= bounds[1] && velocity > 0))) velocity = 0;
+      pending = 0;
+      return true;
+    }
+    if (holding) { velocity = 0; return false; }
+    if (velocity === 0) return false;
+    angle = turn(angle + velocity * dt);
+    velocity *= Math.exp(-damping * dt);
+    if (Math.abs(velocity) < minSpeed) velocity = 0;
+    return true;
+  }
 
   return {
     get angle() { return angle; },
@@ -47,7 +66,11 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
       pending -= dxPixels / width * turnPerWidth;
       // Dragging down raises the camera to look from a little higher; up lowers it.
       // A drag across half the screen's height covers the whole range.
-      if (Number.isFinite(dyPixels) && Number.isFinite(height) && height > 0) tilt = Math.max(-1, Math.min(1, tilt + dyPixels / height * 4));
+      if (Number.isFinite(dyPixels) && Number.isFinite(height) && height > 0) {
+        const next = Math.max(-1, Math.min(1, tilt + dyPixels / height * 4));
+        // Local change (Kids-Story): a drag straight up or down also reports a change from update().
+        if (next !== tilt) { tilt = next; tilted = true; }
+      }
       return true;
     },
     /** End of a drag: keep the last speed and let it coast. */
@@ -56,20 +79,9 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
     nudge(radians) { if (Number.isFinite(radians)) { angle = turn(angle + radians); velocity = 0; } },
     update(dt) {
       if (!Number.isFinite(dt) || dt <= 0) return false;
-      if (pending !== 0) {
-        angle = turn(angle + pending);
-        const speed = Math.max(-maxSpeed, Math.min(maxSpeed, pending / dt));
-        velocity = velocity * .35 + speed * .65;
-        if (bounds && ((angle <= bounds[0] && velocity < 0) || (angle >= bounds[1] && velocity > 0))) velocity = 0;
-        pending = 0;
-        return true;
-      }
-      if (holding) { velocity = 0; return false; }
-      if (velocity === 0) return false;
-      angle = turn(angle + velocity * dt);
-      velocity *= Math.exp(-damping * dt);
-      if (Math.abs(velocity) < minSpeed) velocity = 0;
-      return true;
+      const turned = step(dt), retilt = tilted;
+      tilted = false;
+      return turned || retilt;
     },
     /** Move the camera along its view line, away from (> 1) or toward (< 1) the target. */
     setDistanceScale(scale) { if (Number.isFinite(scale) && scale > 0) distanceScale = scale; },
@@ -91,6 +103,14 @@ export function createSceneOrbit({ position, target, turnPerWidth = Math.PI, dam
         rise = across * Math.tan(Math.min(1.4, from + (to - from) * tilt));
       }
       const offset = [Math.sin(a) * across, rise, Math.cos(a) * across];
+      // Local change (Kids-Story): an orbit with lookUpLimit keeps the camera's height while
+      // dragging up and tips its view up instead, to lookUpLimit degrees above the horizon.
+      if (!rotateInPlace && tilt < 0 && lookUpLimit !== undefined) {
+        const eye = target.map((coordinate, i) => coordinate + (i === 1 ? height : offset[i]));
+        const startPitch = Math.atan2(-height, across), limit = lookUpLimit * Math.PI / 180;
+        const pitch = startPitch + (limit - startPitch) * -tilt;
+        return { position: eye, target: [target[0], eye[1] + across * Math.tan(pitch), target[2]] };
+      }
       if (rotateInPlace) {
         const eye = [target[0] + dx * distanceScale, target[1] + height, target[2] + dz * distanceScale];
         return { position: eye, target: eye.map((coordinate, i) => coordinate - offset[i]) };

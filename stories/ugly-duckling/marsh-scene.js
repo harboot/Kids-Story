@@ -42,7 +42,7 @@ const STOP = L.run.at(-1);
 const SUNSET_YAW = yawTo(L.seat, [-30, 0, 2]);
 
 // The camera orbits round him on his log; reed clumps to the south-west limit the turn.
-export const MARSH_POSE = heroPose([L.seat[0], 1, L.seat[2]], [-1.35, 1.5, 1.55], { distance: 2.6, turnRange: [-48, 176] });
+export const MARSH_POSE = heroPose([L.seat[0], 1, L.seat[2]], [-1.35, 1.5, 1.55], { distance: 5.5, height: 1 });
 export const MARSH_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

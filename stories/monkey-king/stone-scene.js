@@ -7,6 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
+import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane, createDeer } from './critters.js';
 import { addMountainDecor } from './decor.js';
@@ -64,8 +65,12 @@ export const SHINE_CINEMATIC = Object.freeze({
   ],
 });
 
+// The camera orbits round Wukong where he lands in the meadow. On either side the mountain
+// slopes rise close behind him, so the turn stops there instead of going into the hill.
+export const STONE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { turnRange: [-50, 80] });
+
 export function createStoneScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), renderScene: scene, intro: STONE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), ...STONE_POSE, renderScene: scene, intro: STONE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xcfe8f0, fog: [24, 80], fogColor: 0xdcecee,
