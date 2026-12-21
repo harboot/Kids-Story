@@ -18,3 +18,6 @@ Hanya scene preview yang didaftarkan agar menu tidak menampilkan scene kosong. D
 
 ## Phase 2 — selesai
 Scene preview digantikan dua scene playable: `birth` dan `child`. Gunakan ulang `chentang.js` untuk kota saat badai/festival (Phase 6–7); kumpulan NPC kota ada di `villagers.js`, model keluarga tetap di `characters.js`, dan bayi serta pearl ada di `birth.js`. Model bayi menggunakan kepala humanoid yang sama dengan model anak dan swaddle khusus; menjadi bagian dari tap target bola, bukan figur kecil terpisah. Detail rumah, pasar dan halaman dibangun dengan geometry 3D procedural, tanpa asset film. Thumbnail tetap sementara sampai Phase 9.
+
+## Phase 3A — Scene 3
+The Immortal Master sudah dibangun. `mountain-temple.js` memuat sanctuary, dua cascade dan alat latihan; `taiyi.js` model original master dengan kanal meditasi untuk reuse scene 8. `master-scene.js` mengatur ring flight, reaksi, cinematic, kamera dan scene lifecycle. Scene 4 pantai belum dikerjakan sesuai permintaan.

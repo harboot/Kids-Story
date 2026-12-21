@@ -14,4 +14,12 @@
 - Tap: Nezha melompat atau menunjukkan cincin; keranjang mengulang cinematic; barang dagangan melompat, batu melayang, ayam mengepak, lentera menyala, dan NPC menyapa. Barang pulih otomatis.
 - Kamera berpusat pada Nezha, 360°, look-up 55°. Scene memakai kembali environment builder Chentang, model Phase 1 dan CORE; bagian statis dibatch tanpa menggabungkan bagian yang bergerak.
 
-Thumbnail akhir, Taiyi, dragon dan scene 3–10 masih menunggu fase selanjutnya.
+## Scene 3 — The Immortal Master (`master`)
+- Lokasi: tempat latihan di puncak gunung, kuil Taiyi beratap dua tingkat dengan tangga batu, dua paviliun, tebing, puncak karst, awan bergerak, dua air terjun, pohon persik, pinus, kolam lotus dan jalan batu.
+- NPC: Nezha, Taiyi Zhenren (jubah putih berlapis, ornamen giok, janggut putih panjang, fly-whisk), dua pelajar yang beraktivitas otomatis, dan burung bangau.
+- Opening 13 detik: kamera memperlihatkan kuil, Taiyi menyambut Nezha, Nezha mengarahkan dan melempar Universe Ring ke target, cincin memantul kembali, Nezha melompat ke tonggak latihan dan Taiyi bermeditasi melayang.
+- Tap: Taiyi melayang, Nezha bereaksi, target mengulang latihan lempar cincin atau bergoyang, batu terbelah dan menyatu kembali, tonggak kayu melompat, bangau mengepak, koi meloncat, lonceng berbunyi, lentera menyala, NPC menyapa. Semua aksi bisa diulang.
+- Model Taiyi dan animasi meditasi reusable untuk scene kelahiran kembali. Cincin terbang memakai model Universe Ring yang sama dengan cincin yang dipakai Nezha. Semua geometri dibuat saat build dan scene dibuang saat keluar.
+- Kamera orbit 360° berpusat pada Nezha, look-up 55°, opening dan ring tap cinematic.
+
+Thumbnail akhir, dragon dan scene 4–10 masih menunggu fase selanjutnya.

@@ -330,3 +330,6 @@ export function createChicken(THREE,kit,parent,{x,z,id,sound}){
     wings.forEach((w,i)=>{w.rotation.z=(i?1:-1)*a*.63*Math.sin(t*8);});
   }});
 }
+
+// Shared story-local architectural pieces for the mountain temple and later festival.
+export { roof as createCurvedRoof, house as createChineseHall };

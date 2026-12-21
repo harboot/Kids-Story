@@ -135,7 +135,7 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
   if(details.sash) details.sash.object.visible=equipment;
   const face=createNpcFace(rig,{initialPhase:look.height});
   const hit=createHitBox(THREE,object,{radius:.7,y:.95});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump']);
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw']);
   const mover=createTravelMover(object,{x,z,yaw}), walk=createWalkCycle(), turn=createRigRotator(rig);
   let time=0, amount=0, variation=0, target=0, targetVariation=0;
   const reaction=createTapReaction({duration:2.4,variations:2,apply(t,v){target=pulse(t);targetVariation=v;},rest(){target=0;}});
@@ -152,7 +152,7 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
     turn('chest',.04*Math.sin(time*1.5)+.18*Math.max(travel.bow,amount*variation));
     wavePose(turn,Math.max(travel.wave,amount*(1-variation)),time*6,{side:'left',shoulder:-1.7});
     if(child) {
-      turn('rightShoulder',-.65*amount); turn('rightElbow',-.65*amount);
+      turn('rightShoulder',-.65*amount-1.20*travel.throw); turn('rightElbow',-.65*amount-.45*travel.throw);
     } else {
       turn('rightShoulder',-.5*amount*variation); turn('rightElbow',-.85*amount*variation);
     }

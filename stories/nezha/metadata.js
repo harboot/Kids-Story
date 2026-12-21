@@ -14,5 +14,5 @@ export const plannedScenes=Object.freeze([
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
-  scenes:Object.freeze(plannedScenes.slice(0,2)),
+  scenes:Object.freeze(plannedScenes.slice(0,3)),
 });

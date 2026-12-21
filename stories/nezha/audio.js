@@ -9,6 +9,12 @@ export const SOUNDS=Object.freeze({
   splash:bell([81,86,79,84],.023,{step:.13,duration:.23}),
   goods:bell([67,71,76,72],.027,{step:.12,duration:.25}),
   hen:bell([72,69,72,77],.027,{step:.12,duration:.17}),
+  meditate:bell([55,60,67,72,79],.025,{step:.25,duration:1.0}),
+  ring:bell([72,79,84,91],.026,{step:.11,duration:.3}),
+  target:bell([67,72,79],.035,{step:.1,duration:.43}),
+  stone:bell([50,57,65,72],.03,{step:.16,duration:.4}),
+  wood:bell([60,64,67,72],.025,{step:.14,duration:.18}),
+  crane:bell([84,79,81],.023,{step:.22,duration:.24}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
 export const music=Object.freeze({beat:.47,beatsPerBar:4,bars:[

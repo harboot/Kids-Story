@@ -5,11 +5,12 @@ import {plannedScenes} from '../stories/nezha/metadata.js';
 import {storyMetadata} from '../stories/catalog.js';
 import {BIRTH_INTRO,BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
 import {CHILD_INTRO,BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
+import {MASTER_INTRO,RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
 import {buildScene,measureScene,checkMergeSafety,checkCameraClearance,checkScaleAndTempo} from './helpers/story-checks.mjs';
-test('Nezha registered in Legends; two completed scenes exposed',()=>{
+test('Nezha registered in Legends; three completed scenes exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
   assert.equal(plannedScenes.length,10);
-  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
 test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
@@ -33,7 +34,7 @@ test('Market cinematic scatters and restores baskets',()=>{
   scene.reset();assert.ok(Math.abs(b.position.x)<.05);
   loader.unload();
 });
-test('Both scenes respond to taps and remain within budget',()=>{
+test('All scenes respond to taps and remain within budget',()=>{
   for(const [i,f] of story.load().sceneFactories.entries()){
     const {loader,scene}=buildScene(story.load().sceneFactories,i);
     for(let n=0;n<780;n++)scene.update(1/60);
@@ -44,9 +45,24 @@ test('Both scenes respond to taps and remain within budget',()=>{
     loader.unload();
   }
 });
+test('Master training ring launches and returns',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,2);
+  const ring=scene.scene.getObjectByName('Flying Universe Ring');
+  assert.ok(ring);scene.reset();assert.equal(ring.visible,false);
+  for(let i=0;i<330;i++)scene.update(1/60);
+  assert.equal(ring.visible,true);
+  for(let i=0;i<480;i++)scene.update(1/60);
+  assert.equal(ring.visible,false);
+  const target=scene.tapTargets.find(t=>t.id==='training-target');
+  target.onTap({});for(let i=0;i<150;i++)scene.update(1/60);
+  assert.equal(ring.visible,true);
+  scene.reset();assert.equal(ring.visible,false);
+  loader.unload();
+});
 checkMergeSafety(story);
 checkCameraClearance('nezha',[
   {name:'birth',plan:BIRTH_INTRO,ground:estateGround},{name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
-  {name:'child',plan:CHILD_INTRO,ground:townGround},{name:'basket replay',plan:BASKET_TAP,ground:townGround}
+  {name:'child',plan:CHILD_INTRO,ground:townGround},{name:'basket replay',plan:BASKET_TAP,ground:townGround},
+  {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround}
 ]);
-checkScaleAndTempo(story,{main:{child:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone/,retap:true});
+checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts/,retap:true});
