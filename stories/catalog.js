@@ -13,15 +13,15 @@ import { metadata as monkeyKing } from './monkey-king/metadata.js';
 
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
-  [littleMermaid.id]: littleMermaid,
-  [threeLittlePigs.id]: threeLittlePigs,
-  [pinocchio.id]: pinocchio,
-  [jack.id]: jack,
-  [rapunzel.id]: rapunzel,
-  [uglyDuckling.id]: uglyDuckling,
-  [malin.id]: malin,
-  [prambanan.id]: prambanan,
-  [danauToba.id]: danauToba,
-  [abcLand.id]: abcLand,
-  [monkeyKing.id]: monkeyKing,
+  [littleMermaid.id]: { ...littleMermaid, category: 'fairy-tales' },
+  [threeLittlePigs.id]: { ...threeLittlePigs, category: 'fairy-tales' },
+  [pinocchio.id]: { ...pinocchio, category: 'fairy-tales' },
+  [jack.id]: { ...jack, category: 'fairy-tales' },
+  [rapunzel.id]: { ...rapunzel, category: 'fairy-tales' },
+  [uglyDuckling.id]: { ...uglyDuckling, category: 'fairy-tales' },
+  [malin.id]: { ...malin, category: 'legends' },
+  [prambanan.id]: { ...prambanan, category: 'legends' },
+  [danauToba.id]: { ...danauToba, category: 'legends' },
+  [abcLand.id]: { ...abcLand, category: 'learning' },
+  [monkeyKing.id]: { ...monkeyKing, category: 'legends' },
 };

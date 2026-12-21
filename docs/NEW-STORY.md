@@ -29,7 +29,7 @@ stories/<id>/
   thumbnail.webp   480 × 270
 ```
 
-Register the story in `stories/catalog.js` (metadata) and `story.js` (thumbnail and
+Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`, `legends`, or `learning`) and `story.js` (thumbnail and
 `loadModule`). `audio.js` ends with
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
 (`core/story-sound.js`).

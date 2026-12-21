@@ -243,7 +243,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-picker .dialog-header { flex: 0 0 auto; min-height: 0; padding: clamp(10px, 2vh, 18px) clamp(16px, 3vw, 34px);
   border-bottom: 1px solid #e0d7c4; background: linear-gradient(100deg, #fff0ce, #fffaf0 70%); }
 #story-picker .picker-brand { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 1px; }
-#story-picker .picker-eyebrow { color: #9c6f3d; font-size: clamp(10px, 1.2vw, 13px); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 #story-picker .dialog-header h2 { font-size: clamp(21px, 3.2vw, 35px); line-height: 1.1; color: #1b5e7a; }
 #story-picker .story-list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto;
   grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: clamp(10px, 1.6vw, 20px);
@@ -251,8 +250,25 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-picker .story-option { overflow: hidden; gap: 0; padding: 0; border: 2px solid #d7e7e9; border-radius: 18px;
   background: #fffefa; box-shadow: 0 4px 12px #1c536012; font-size: clamp(13px, 1.35vw, 19px); line-height: 1.2;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+#story-picker .story-categories { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 5px 12px; border-bottom: 1px solid #e0d7c4; background: #fffaf0; }
+.story-categories button { width: 42px; height: 42px; display: grid; place-items: center; padding: 0;
+  color: #225c71; background: #e5f1f1; border: 1px solid #c5dfe1; border-radius: 12px;
+  font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.story-categories button:hover { background: #d3e8e9; }
+.story-categories button:focus-visible { outline: 3px solid #b77e1d; outline-offset: 2px; }
+#story-category { min-width: 132px; padding: 7px 12px; border-radius: 999px; text-align: center;
+  color: #24556a; background: #e5f1f1; font-size: clamp(14px, 2vw, 17px); font-weight: 800; line-height: 1.2; }
+#story-picker .story-cover { position: relative; width: 100%; flex: 0 0 auto; }
+#story-picker .story-category-label { position: absolute; right: 7px; bottom: 7px; padding: 4px 8px;
+  border-radius: 7px; color: #fff; font-size: clamp(10px, 1.15vw, 13px); font-weight: 800;
+  line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 5px #0004; pointer-events: none; }
+#story-picker [data-category="fairy-tales"] { background: #7351a5; color: #fff; }
+#story-picker [data-category="legends"] { background: #a45024; color: #fff; }
+#story-picker [data-category="learning"] { background: #197260; color: #fff; }
+#story-picker .story-empty { grid-column: 1 / -1; text-align: center; padding: 12px; color: #24556a; }
 #story-picker .story-option img { display: block; width: 100%; aspect-ratio: 16/9; height: auto; border-radius: 0; object-fit: cover; }
-#story-picker .story-option span { display: flex; align-items: center; justify-content: center; flex: 1 0 auto;
+#story-picker .story-option-title { display: flex; align-items: center; justify-content: center; flex: 1 0 auto;
   min-height: 48px; padding: 9px 10px; text-align: center; overflow-wrap: anywhere; }
 #story-picker .story-option:hover, #story-picker .story-option:focus-visible { transform: translateY(-3px);
   border-color: #2d8f9a; box-shadow: 0 9px 22px #1c53602b; }
@@ -265,13 +281,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 @media (max-width: 720px) {
   #story-picker .story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #story-picker .story-option { font-size: clamp(13px, 2.8vw, 17px); }
-  #story-picker .story-option span { min-height: 44px; }
+  #story-picker .story-option-title { min-height: 44px; }
 }
 @media (max-width: 420px) {
   #story-picker { width: calc(100% - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   #story-picker .story-list { gap: 10px; padding: 10px; }
   #story-picker .story-option { border-radius: 12px; font-size: 12px; }
-  #story-picker .story-option span { min-height: 47px; padding: 6px; }
+  #story-picker .story-option-title { min-height: 47px; padding: 6px; }
   #story-watermark { width: 78px; max-height: 32px; }
 }
 @media (max-height: 510px) and (orientation: landscape) {
@@ -279,7 +295,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story-picker .dialog-header { padding-top: 7px; padding-bottom: 7px; }
   #story-picker .dialog-header h2 { font-size: 22px; }
   #story-picker .story-list { padding: 9px 14px; gap: 10px; }
-  #story-picker .story-option span { min-height: 34px; padding: 5px 8px; font-size: 13px; }
+  #story-picker .story-categories { padding-block: 3px; }
+  #story-picker .story-option-title { min-height: 34px; padding: 5px 8px; font-size: 13px; }
   #story-picker .app-version { padding: 3px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
