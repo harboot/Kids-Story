@@ -18,7 +18,7 @@ test('the scene-change callback shares the active story and scene without adding
     root: { toggleAttribute(_name, value) { readingMode = value; } },
     readingPanel: { hidden: true, focus: noop, scrollTop: 100 }, readingContent: { replaceChildren: noop },
     renderReading() { renderCount++; },
-    intro: { setIntro: noop, stop: noop }, playIntro: noop, cardTitle: {}, cardText: {}, nav: {}, counter: {},
+    intro: { setIntro: noop, stop: noop }, playIntro: noop, cardTitle: {}, description: { setScene: noop }, nav: {}, counter: {},
   };
   const updates = [];
   const state = { existing: true };

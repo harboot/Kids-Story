@@ -167,3 +167,6 @@ not run.
 ## Delivery
 
 Work on a branch, open a pull request to `main` and describe which checks ran.
+After the relevant checks pass, merge the pull request into `main` automatically
+unless the user requests otherwise (user, 2026-12-21). Do not bypass failed checks
+or merge conflicts.
