@@ -1,3 +1,4 @@
+import {createPlantLibrary} from './prehistoric-plants.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 
 // The river is cut into the single terrain mesh. The actual water surface sits
@@ -11,7 +12,7 @@ export function meadowHeight(x,z){
 }
 
 export function createPrehistoricMeadow(THREE,scene,kit){
-  const {sun}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[32,77],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
+  const {sun}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[25,69],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
   // Static shadow map: the renderer refreshes on scene load, not every frame.
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:65});
@@ -21,7 +22,7 @@ export function createPrehistoricMeadow(THREE,scene,kit){
   let seed=123;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const geometry=new THREE.PlaneGeometry(100,100,140,140);geometry.rotateX(-Math.PI/2);
   const pos=geometry.attributes.position,colors=[];
-  const green=new THREE.Color(0x83a350),deep=new THREE.Color(0x527e3c),dry=new THREE.Color(0xb6aa65),sand=new THREE.Color(0xa99372);
+  const green=new THREE.Color(0x77944f),deep=new THREE.Color(0x496f3e),dry=new THREE.Color(0x948a55),sand=new THREE.Color(0xa99372);
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i),d=Math.abs(z-riverCenter(x)),y=meadowHeight(x,z);pos.setY(i,y);
     const wave=.5+.23*Math.sin(x*.42+Math.cos(z*.25)*2.2)+.17*Math.cos(z*.56+x*.16)+.055*Math.sin(x*2.7+z*1.8);
@@ -45,47 +46,39 @@ export function createPrehistoricMeadow(THREE,scene,kit){
   // Short pale ripples above the channel, physically spaced from the water.
   const rippleMat=matte(0x99d4d7),rippleGeo=new THREE.SphereGeometry(1,9,5);
   for(let i=0;i<30;i++){const x=-28+rnd()*56,z=riverCenter(x)+(rnd()-.5)*3.1;mesh(rippleGeo,rippleMat,x,-.264,z,.23+rnd()*.45,.012,.025);}
-  // Layered forest with branches and irregular crowns.
-  const cone=new THREE.ConeGeometry(1,1,10),cylinder=new THREE.CylinderGeometry(.13,.23,1,9);
-  for(let i=0;i<36;i++){
-    const a=i/36*Math.PI*2+.13*rnd(),r=23+rnd()*8,x=Math.sin(a)*r,z=Math.cos(a)*r,h=4.2+rnd()*5;
-    if(Math.abs(z-riverCenter(x))<4.1)continue;
-    const y=meadowHeight(x,z);
-    mesh(cylinder,bark,x,y+h*.42,z,1.5,h*.84,1.5);
-    for(let k=0;k<4;k++){
-      const crown=mesh(cone,k%2?leaf:foliage,x+(rnd()-.5)*.33,y+h*(.46+k*.17),z+(rnd()-.5)*.3,h*(.27-k*.045),h*.57,h*(.27-k*.045));
-      crown.rotation.y=rnd()*Math.PI;
-    }
-    for(let j=0;j<3;j++){const a=rnd()*Math.PI*2,branch=mesh(cylinder,barkLight,x+Math.sin(a)*.36,y+1.3+j*.4,z+Math.cos(a)*.36,.4,1.4,.4);branch.rotation.set(Math.cos(a)*.95,0,-Math.sin(a)*.95);}
+  // Late Maastrichtian Hell Creek: low floodplain, mixed broadleaf woodland,
+  // taller scattered conifers, palms, and a fern/horsetail understory.
+  const plants=createPlantLibrary(THREE,scene,kit);
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2+.10*rnd(),r=23+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(Math.abs(z-riverCenter(x))<3.9)continue;
+    const type=i%7===0?'palm':i%4===0?'conifer':'broadleaf';
+    plants.tree({x,z,y:meadowHeight(x,z),height:type==='conifer'?15+rnd()*5:type==='palm'?9+rnd()*3:10+rnd()*7,type,seed:100+i});
   }
-  for(let i=0;i<21;i++){
-    const a=i/21*Math.PI*2,r=43+rnd()*6;
-    const m=mesh(facet,matte(i%3===0?0x8eaaa5:i%3===1?0x78968e:0x9aafa5),Math.sin(a)*r,-1,Math.cos(a)*r,5+rnd()*6,5+rnd()*7,5+rnd()*7);m.rotation.y=rnd()*6;
+  // Tall foreground-but-outside-camera-orbit trees frame the floodplain, with
+  // distant broad low hills instead of alpine mountain peaks.
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4+.3,r=34+rnd()*5;
+    plants.tree({x:Math.sin(a)*r,z:Math.cos(a)*r,y:0,height:15+rnd()*4,type:i%3===0?'conifer':'broadleaf',seed:330+i});
   }
-  // Grass blades use three batched vertex-color meshes, rooted in real terrain.
-  const blades=[],bladeCols=[];
-  const shades=[new THREE.Color(0x416d31),new THREE.Color(0x648e37),new THREE.Color(0x9fb453),new THREE.Color(0xb6bd66)];
-  const protectedSpot=(x,z)=>Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<.9;
-  for(let i=0;i<1400;i++){
-    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*24,x=Math.sin(a)*r,z=Math.cos(a)*r;
-    if(protectedSpot(x,z)||Math.abs(z-riverCenter(x))<3.7)continue;
-    const y=meadowHeight(x,z)-.03,angle=rnd()*Math.PI,h=.10+rnd()*.29,w=.035+rnd()*.045,dx=Math.cos(angle)*w,dz=Math.sin(angle)*w;
-    blades.push(x-dx,y,z-dz,x+dx,y,z+dz,x+dz*.7,y+h,z-dx*.7);
-    const color=shades[Math.floor(rnd()*shades.length)];for(let j=0;j<3;j++)bladeCols.push(color.r,color.g,color.b);
+  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=43+rnd()*6;
+    const hill=mesh(facet,matte(i%2?0x819e8c:0x96b19a),Math.sin(a)*r,-2,Math.cos(a)*r,9+rnd()*7,4+rnd()*4,8+rnd()*5);hill.rotation.y=rnd()*6;}
+  // Moss is part of the colored terrain, no grass carpet. Scattered low herbs,
+  // ferns and horsetails concentrate near moist ground and the riverbank.
+  const protectedSpot=(x,z)=>Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1;
+  for(let i=0;i<64;i++){
+    const a=rnd()*Math.PI*2,r=5+rnd()*17,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(Math.abs(z-riverCenter(x))<3.4||protectedSpot(x,z))continue;
+    const y=meadowHeight(x,z),size=.55+rnd()*.65;
+    if(i%7===0){mesh(facet,stone,x,y+.12,z,.33*size,.28*size,.5*size);continue;}
+    if(i%4===0)plants.cycad({x,z,y,size});
+    else if(i%3===0)plants.fern({x,z,y,size,leaves:5});
+    else plants.horsetail({x,z,y,size:size*.65});
   }
-  const grassGeo=new THREE.BufferGeometry();grassGeo.setAttribute('position',new THREE.Float32BufferAttribute(blades,3));grassGeo.setAttribute('color',new THREE.Float32BufferAttribute(bladeCols,3));grassGeo.computeVertexNormals();
-  mesh(grassGeo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true}),0,0,0,1,1,1);
-  for(let i=0;i<78;i++){
-    const a=rnd()*Math.PI*2,r=4.7+rnd()*14,x=Math.sin(a)*r,z=Math.cos(a)*r;
-    if(Math.abs(z-riverCenter(x))<3.9||protectedSpot(x,z))continue;
-    const y=meadowHeight(x,z), size=.7+rnd()*.7;
-    if(i%6===0){mesh(facet,stone,x,y+.12,z,.33*size,.28*size,.5*size);continue;}
-    for(let k=0;k<6;k++){
-      const angle=k*Math.PI/3;const f=mesh(round,k%2?moss:grass,x+Math.sin(angle)*.30*size,y+.24*size,z+Math.cos(angle)*.30*size,.09*size,.49*size,.16*size);
-      f.rotation.set(Math.cos(angle)*.92,angle,-Math.sin(angle)*.92);
-    }
-  }
-  for(let i=0;i<8;i++){const a=i*Math.PI/4,f=mesh(round,i%2?leaf:pale,Math.sin(a)*.25,.42,4.15+Math.cos(a)*.25,.10,.57,.16);f.rotation.z=Math.sin(a)*.65;f.rotation.x=Math.cos(a)*.65;}
+  // Main interactive adult's feeding patch and waterside vegetation.
+  plants.fern({x:0,z:4.05,y:0,size:1,leaves:6});
+  for(let i=0;i<17;i++){const x=-26+i*3.2,z=riverCenter(x)+3.9;
+    plants.horsetail({x,z,y:meadowHeight(x,z),size:.8+rnd()*.4});}
   // Clouds use opaque, softly shaded lobes and slow motion. Sky objects do not
   // cast shadows or receive fog, so they read clearly against the distant sky.
   const clouds=[],cloudMat=new THREE.MeshLambertMaterial({color:0xf7fbfd,fog:false}),cloudGeo=new THREE.SphereGeometry(1,12,8);

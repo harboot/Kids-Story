@@ -63,17 +63,27 @@ export async function createStoryShell({ root, loadThree, stories }) {
     savedOrbit = null;
     if (humanBack) humanBack.hidden = true;
   }
+  const HUMAN_VIEW_FADE = { fadeOut: .48, fadeIn: .62 };
+  function switchHumanCamera(change) {
+    if (fade.active || picker.open) return false;
+    if (reducedMotion()) { change(); return true; }
+    return fade.start(change, HUMAN_VIEW_FADE);
+  }
   function enterHumanView() {
     const human = active?.humanView;
     if (!human || savedOrbit || drone) return;
-    intro.stop(); moment.stop(); focus.stop(); focusSize = null;
-    savedOrbit = orbit;
-    humanObject = human.object;
-    humanObject.visible = false; // The camera is inside the explorer's head.
-    orbit = createSceneOrbit({ position: human.position, target: human.target,
-      rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
-    if (humanBack) humanBack.hidden = false;
-    applyFraming();
+    switchHumanCamera(() => {
+      if (active?.humanView !== human) return;
+      intro.stop(); moment.stop(); focus.stop(); focusSize = null;
+      orbit?.nudge(0); // Keep the exact previous orbit instead of resuming inertia.
+      savedOrbit = orbit;
+      humanObject = human.object;
+      humanObject.visible = false; // The camera is inside the explorer's head.
+      orbit = createSceneOrbit({ position: human.position, target: human.target,
+        rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
+      if (humanBack) humanBack.hidden = false;
+      applyFraming();
+    });
   }
 
   const fade = createFadeTransition({ setOpacity(value) {
@@ -346,12 +356,14 @@ export async function createStoryShell({ root, loadThree, stories }) {
     cardToggle.setAttribute('aria-label', label);
     cardToggle.title = label;
   });
-  humanBack?.addEventListener('click', () => { leaveHumanView(); applyFraming(); });
-  replayButton.addEventListener('click', () => { audio.unlock(); if (active) playIntro(); });
+  humanBack?.addEventListener('click', () => {
+    if (savedOrbit) switchHumanCamera(() => { leaveHumanView(); applyFraming(); });
+  });
+  replayButton.addEventListener('click', () => { audio.unlock(); if (active && !fade.active) playIntro(); });
   prev.addEventListener('click', () => manager.navigate(-1));
   next.addEventListener('click', () => manager.navigate(1));
   addEventListener('keydown', event => {
-    if (picker.open || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();

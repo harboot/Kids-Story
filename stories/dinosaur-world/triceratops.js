@@ -62,7 +62,7 @@ function frillGeometry(THREE,width,height,baseColor,edgeColor){
 export function createTriceratops(THREE, scene, kit, sound, options={}) {
   const {mesh,matte}=kit;
   const {id='triceratops',position=[0,0,0],yaw=0,scale=1,hornSize=1,frillWidth=1,build=1,
-    palette=[0x687b43,0xbdb17a,0x394b32,0xa35337,0xd6a65d],phase=0}=options;
+    palette=[0x687b43,0xbdb17a,0x394b32,0xa35337,0xd6a65d],phase=0,feeding=false,detail=1}=options;
   const group=(parent,name,x=0,y=0,z=0)=>{const g=new THREE.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g;};
   const root=group(scene,id,...position);root.rotation.y=yaw;root.scale.setScalar(scale);
   const torso=group(root,'Breathing torso',0,1.68,0);
@@ -74,7 +74,7 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
   const ivory=new THREE.Color(0xe8dbb6),rootHorn=new THREE.Color(0x887856);
   const hornColor=(t,j)=>rootHorn.clone().lerp(ivory,Math.min(1,t*2.7+.12)).multiplyScalar(.91+.06*Math.cos(t*70)+.035*Math.cos(j*1.7));
   const skin=matte(palette[0]),light=matte(palette[1]),dark=matte(palette[2]),beak=matte(0x514b36),toe=matte(0x71674c),black=matte(0x171e19),gold=matte(0xcda044),glint=matte(0xfff9e5);
-  const sphere=new THREE.SphereGeometry(1,18,12), pebble=new THREE.IcosahedronGeometry(1,0);
+  const sphere=new THREE.SphereGeometry(1,detail===1?18:12,detail===1?12:8), pebble=new THREE.IcosahedronGeometry(1,0);
   const ball=(p,m,x,y,z,sx,sy,sz)=>mesh(sphere,m,x,y,z,sx,sy,sz,p);
   const make=(p,g,m)=>mesh(g,m,0,0,0,1,1,1,p);
   const bodyRings=[[-2.05,.04,.22,.3],[-1.77,.1,.66,.66],[-1.37,.14,.98,.91],[-.9,.17,1.14,1.03],[-.35,.16,1.23,1.09],[.23,.13,1.18,1.08],[.8,.11,1.01,.96],[1.27,.14,.84,.8],[1.62,.18,.59,.6],[1.9,.2,.3,.37]];
@@ -82,8 +82,8 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
   // Raised scutes follow the body surface rather than floating as loose spheres.
   for(const sign of [-1,1])for(let r=1;r<bodyRings.length-1;r++){
     const [z,y,w,h]=bodyRings[r];
-    for(let j=0;j<5;j++){
-      const a=sign*(.46+j*.32),x=Math.sin(a)*w*build,py=y+Math.cos(a)*h;
+    for(let j=0;j<(detail===1?5:3);j++){
+      const a=sign*(.46+j*(detail===1?.32:.55)),x=Math.sin(a)*w*build,py=y+Math.cos(a)*h;
       const sc=mesh(pebble,(r+j)%4===0?dark:skin,x,py,z,.068,.06,.10,torso);
       sc.rotation.z=-a;
     }
@@ -138,17 +138,21 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
   const nosePts=[[0,.05,1.55],[0,.21,1.68],[0,.40,1.79],[0,.52,1.86],[0,.61,1.94]];
   make(neck,curved(THREE,nosePts.map(p=>[p[0],.05+(p[1]-.05)*hornSize,1.55+(p[2]-1.55)*hornSize]),[.18,.14,.09,.045,.004],hornColor),hornMat);
   const actions=createDinosaurActions(['nod','stomp','eat'],sound);
+  let feed=feeding?1:0;
   function update(dt){
     actions.update(dt);const [nod,stomp,eat]=actions.weights,t=actions.phase+phase;
+    const idleFeed=feeding*(1-Math.max(nod,stomp,eat))*(.74+.23*Math.sin(t*.52));
+    feed+=(idleFeed-feed)*(1-Math.exp(-3.5*dt));
+    const chew=Math.max(eat,feed);
     torso.scale.set(1+.012*Math.sin(t*1.8),1+.018*Math.sin(t*1.8),1);
     tail.rotation.y=.075*Math.sin(t*1.2)+.19*nod*Math.sin(t*4);
     neck.rotation.y=.05*Math.sin(t*.9)+.31*nod*Math.sin(t*4);
-    neck.rotation.x=.035*Math.sin(t*1.5)+.65*eat-.12*nod;
-    jaw.rotation.x=-.19*eat*(.5+.5*Math.sin(t*11));
+    neck.rotation.x=.035*Math.sin(t*1.5)+.74*chew-.12*nod;
+    jaw.rotation.x=-.19*chew*(.5+.5*Math.sin(t*7));
     legs[3].position.y=1.24+.24*stomp;legs[3].rotation.x=-.22*stomp;
     const blink=1-.9*Math.pow(Math.max(0,Math.cos(t*1.2)),100);
     for(const [eye,y] of eyes)eye.scale.y=y*blink;
   }
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  return {id,object:root,actions,onTap:()=>actions.tap(),update,reset(){actions.reset();update(0);}};
+  return {id,object:root,actions,onTap:()=>actions.tap(),update,reset(){actions.reset();feed=feeding?1:0;update(0);}};
 }

@@ -1,6 +1,11 @@
 # Scene 1 — Triceratops
-Lokasi: padang tanaman purba dengan relief dan warna tanah beragam, rumput, pakis, hutan konifer, sungai yang lebih rendah dari tanah, pegunungan, matahari dan awan bergerak.
-Tiga Triceratops: dewasa, subadult, dan juvenile; variasi anatomi, ukuran, warna, dan fase idle. Kamera tetap berpusat pada dewasa.
-Klik setiap dinosaurus: kepala bergerak, kaki menghentak, kepala menunduk dan rahang mengunyah (bergantian dan independen).
-Klik explorer: pandangan setinggi mata; BACK di kanan bawah kembali ke kamera sebelumnya.
-Tidak ada misi, hotspot, inventory, atau pergerakan manusia manual.
+Habitat: dataran banjir subtropis Hell Creek (Kapur Akhir, Amerika Utara barat), sungai berkelok, hutan campuran berkanopi tinggi, konifer, palem, pakis, sikas, lumut dan horsetail. Bukan padang rumput modern. Bukit rendah di kejauhan, matahari dan awan bergerak.
+Tujuh Triceratops satu spesies dengan variasi ukuran, bentuk tanduk/frill, warna dan phase idle. Tiga sedang makan tanaman secara otomatis. Kamera tetap mengorbit dewasa utama; setiap individu dapat diketuk untuk tiga aksi independen.
+Klik explorer: fade-out, pindah ke pandangan setinggi mata saat layar tertutup, fade-in. BACK kanan bawah menggunakan transisi yang sama untuk memulihkan orbit sebelum masuk.
+Model tanaman reusable dalam prehistoric-plants.js, pilih kombinasi sesuai periode dan habitat setiap spesies berikutnya. Tidak ada misi atau inventory.
+
+## Acuan lingkungan
+- Smithsonian National Museum of Natural History, Hell Creek ecosystem: https://qrius.si.edu/browse/object/11467720
+- North Dakota Geological Survey, Hell Creek Delta: https://www.dmr.nd.gov/dmr/sites/www/files/documents/paleontology/pdfs/prehistoric-life-map/Hell_Creek.pdf
+- TU Delft, rekonstruksi lingkungan Hell Creek berdasarkan sedimen dan pollen: https://repository.tudelft.nl/file/File_f728f0a7-1bcc-49c4-b4f3-67a61acaeb1d
+Komposisi kawanan, warna tubuh dan gerakan makan merupakan interpretasi artistik untuk eksplorasi edukatif, bukan observasi langsung.

@@ -162,9 +162,11 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
   }
   return {
     get active() { return run !== null; },
-    start(switchView) {
+    start(switchView, timing = {}) {
       if (run || typeof switchView !== 'function') return false;
-      run = { switchView, elapsed: 0, covered: false };
+      const out = positive(timing.fadeOut ?? fadeOut, 'Fade out');
+      const into = positive(timing.fadeIn ?? fadeIn, 'Fade in');
+      run = { switchView, elapsed: 0, covered: false, fadeOut: out, fadeIn: into };
       setOpacity(0);
       return true;
     },
@@ -173,7 +175,7 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
       const current = run;
       current.elapsed += dt;
       if (!current.covered) {
-        const t = clamp01(current.elapsed / fadeOut);
+        const t = clamp01(current.elapsed / current.fadeOut);
         setOpacity(cinematicEasing.smooth(t));
         if (t === 1) {
           current.covered = true;
@@ -184,7 +186,7 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
         // Render the changed viewpoint fully covered for at least one frame.
         return;
       }
-      const t = clamp01(current.elapsed / fadeIn);
+      const t = clamp01(current.elapsed / current.fadeIn);
       if (t === 1) cancel();
       else setOpacity(1 - cinematicEasing.smooth(t));
     },

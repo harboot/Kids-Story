@@ -10,7 +10,7 @@ import {meadowHeight} from '../stories/dinosaur-world/environment.js';
 test('the herd has independent actions, distinct size, palette and silhouette',()=>{
   const scene=new THREE.Scene(),kit=createSceneKit(THREE,scene,{flatShading:true});
   const herd=HERD.map(o=>createTriceratops(THREE,scene,kit,()=>{},o));
-  assert.equal(new Set(herd.map(o=>o.id)).size,3);
+  assert.equal(new Set(herd.map(o=>o.id)).size,7);
   assert.ok(herd[0].object.scale.x>herd[1].object.scale.x&&herd[1].object.scale.x>herd[2].object.scale.x);
   assert.notEqual(HERD[1].hornSize,HERD[2].hornSize);
   herd[1].onTap();herd[1].onTap();assert.equal(herd[1].actions.current,1);

@@ -87,3 +87,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - Startup download progress counts only assets missing from the previous release cache
   or whose fingerprints changed. The worker checks cached bytes when migrating from
   releases without a fingerprint manifest.
+
+- Dinosaur World Human View switches camera and explorer visibility at full opacity using the shared fade transition; optional per-switch timing preserves normal scene navigation timings.
