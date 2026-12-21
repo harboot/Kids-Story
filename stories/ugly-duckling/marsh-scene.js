@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
+import { heroPose } from './camera-track.js';
 import { addReeds } from './flora.js';
 import { createMarsh, MARSH, marshGround } from './marsh.js';
 import { metadata } from './metadata.js';
@@ -40,10 +41,8 @@ const STOP = L.run.at(-1);
 // shows three-quarters (from straight at the sun he would be seen side on).
 const SUNSET_YAW = yawTo(L.seat, [-30, 0, 2]);
 
-export const MARSH_POSE = {
-  position: [-1.35, 1.5, 1.55], target: [1.15, 1, -.45],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round him on his log; reed clumps to the south-west limit the turn.
+export const MARSH_POSE = heroPose([L.seat[0], 1, L.seat[2]], [-1.35, 1.5, 1.55], { distance: 2.6, turnRange: [-48, 176] });
 export const MARSH_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

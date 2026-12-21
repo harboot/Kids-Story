@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
+import { heroPose } from './camera-track.js';
 import { addLilyPad } from './flora.js';
 import { metadata } from './metadata.js';
 import { createMoatBank, MOAT, moatGround } from './moat.js';
@@ -50,10 +51,9 @@ const footY = (x, z) => {
   return 0;
 };
 
-export const HATCH_POSE = {
-  position: [2, 1.5, 2.75], target: [-.3, .7, -.05],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round the grey duckling where he stands at the end. The burdock leaves
+// behind the nest would hide him from the north, so the turn stays on the open south side.
+export const HATCH_POSE = heroPose([L.grey.out[0], .8, L.grey.out[2]], [2, 1.5, 2.75], { turnRange: [-70, 55] });
 const BIG = [L.bigEgg[0], 0, L.bigEgg[1]];
 const EGG_LIFT = .14, EGG_SHRINK = .22;
 const MOTHER_TO_EGG = yawTo(L.mother.knock, BIG);

@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
+import { heroPose } from './camera-track.js';
 import { metadata } from './metadata.js';
 import { createPark, PARK, parkGround } from './park.js';
 import { createPerson } from './people.js';
@@ -39,10 +40,8 @@ const PROUD_YAW = yawTo(M, POSE_SPOT) + .45; // three-quarters to the camera
 const SHY_YAW = yawTo(L.swim[0], M); // his heading as he swims shyly up and looks down
 const swanYaw = i => (i < 2 ? yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], M) : yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], POSE_SPOT));
 
-export const REFLECTION_POSE = {
-  position: POSE_SPOT, target: [.2, 1.05, -2.5],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round the new swan among the three swans, all the way round.
+export const REFLECTION_POSE = heroPose([M[0], .8, M[2]], POSE_SPOT);
 export const REFLECTION_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

@@ -7,7 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
-import { aimKey, mix3 } from './camera-track.js';
+import { aimKey, heroPose, mix3 } from './camera-track.js';
 import { createLake, LAKE, lakeGround } from './lake.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
@@ -44,10 +44,8 @@ const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 /** The lead swan at flight progress k (0…1). */
 const leadAt = k => lerp3(L.sky.from, L.sky.to, Math.min(1, Math.max(0, k)));
 
-export const SWANS_POSE = {
-  position: [2.3, 1.5, .5], target: [-1.3, 1.05, -2.8],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round him on the lake, all the way round, a little above the water.
+export const SWANS_POSE = heroPose([SPOT[0], .45, SPOT[2]], [2.3, 1.5, .5], { height: 1.2 });
 // When the swans have gone he turns three-quarters toward the camera and gazes up after them.
 const SETTLE_YAW = yawTo(SPOT, SWANS_POSE.position) - 1.05;
 const HEAD = [SPOT[0], .7, SPOT[2]];

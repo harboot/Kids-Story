@@ -7,7 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
-import { aimKey } from './camera-track.js';
+import { aimKey, heroPose } from './camera-track.js';
 import { createLake } from './lake.js';
 import { metadata } from './metadata.js';
 import { createPerson } from './people.js';
@@ -48,11 +48,12 @@ const OPEN_ANGLE = yawTo(L.farmerIn[0], G) - .35; // the farmer far off beside h
 const OPEN_EYE = [G[0] + Math.sin(OPEN_ANGLE) * 2.4, 0, G[2] + Math.cos(OPEN_ANGLE) * 2.4];
 const COLD_YAW = yawTo(G, OPEN_EYE);
 const FACE_YAW = yawTo(E, CAMERA_SPOT), CHILD_FACE = yawTo(E2, CAMERA_SPOT);
+// Where the duckling is at the end: in the farmer's arms, in front of him at about his chest.
+const HELD = [E[0] + Math.sin(FACE_YAW) * .7, 1.15, E[2] + Math.cos(FACE_YAW) * .7];
 
-export const WINTER_POSE = {
-  position: CAMERA_SPOT, target: [4.4, 1.6, 6.6],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round the duckling in the farmer's arms; from behind the farmer he would
+// be hidden, so the turn stops on either side of the farmer's back.
+export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { turnRange: [-130, 130] });
 export const WINTER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

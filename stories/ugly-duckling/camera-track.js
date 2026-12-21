@@ -45,3 +45,22 @@ export function createSplinePath(points, { samples = 16 } = {}) {
     },
   };
 }
+
+/**
+ * A scene's normal pose with the duckling at its centre (user, 2026-12-21: "Ugly Duck menjadi
+ * pusat kamera"): the camera orbits round `look` (where he ends the opening) instead of
+ * turning in place. It stands toward `from` (the side the shot is composed from), at
+ * `distance` (default: from's own) and `height` above `look` (default: from's own height).
+ * `turnRange` (degrees either way, [-, +]) limits the turn where scenery or walls stand
+ * close behind him; without it he can be seen from every side.
+ */
+export function heroPose(look, from, { distance, height, turnRange } = {}) {
+  const dx = from[0] - look[0], dz = from[2] - look[2], d = Math.hypot(dx, dz);
+  const reach = distance ?? d;
+  return {
+    position: [look[0] + dx / d * reach, look[1] + (height ?? from[1] - look[1]), look[2] + dz / d * reach],
+    target: [...look],
+    framing: { verticalFov: 55, maxDistanceScale: 1 },
+    ...(turnRange && { turnRange: turnRange.map(deg => deg * Math.PI / 180) }),
+  };
+}

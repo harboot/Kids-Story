@@ -6,7 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
-import { aimKey } from './camera-track.js';
+import { aimKey, heroPose } from './camera-track.js';
 import { createBird } from './birds.js';
 import { cottageGround, createCottageRoom, ROOM } from './cottage.js';
 import { createCat, createChicken } from './farm-animals.js';
@@ -41,11 +41,9 @@ const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 const C = ROOM.chair;
 
-export const COTTAGE_POSE = {
-  // Near the door: the duckling at the threshold and the old woman by the fire in one frame.
-  position: [-1, 1.8, 2.5], target: [-4.4, 1.1, -.7],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
-};
+// The camera orbits round the duckling at the threshold, staying inside the room: it turns
+// only across the room's side of the door, the old woman by the fire behind him.
+export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [-1, 1.8, 2.5], { distance: 3.4, turnRange: [-22, 100] });
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
 export const COTTAGE_INTRO = Object.freeze({
