@@ -54,7 +54,8 @@ async function installRelease() {
   const stored = await previous?.match(MANIFEST);
   const fingerprints = stored ? await stored.json() : null;
   const cache = await caches.open(CACHE);
-  const paths = Object.keys(ASSETS);
+  const isThumbnail = path => /\\/thumbnail\\.webp$/.test(path);
+  const paths = Object.keys(ASSETS).sort((a, b) => Number(isThumbnail(b)) - Number(isThumbnail(a)));
   const missing = [];
   try {
     for (let offset = 0; offset < paths.length; offset += 8) {
@@ -74,6 +75,8 @@ async function installRelease() {
         type: 'story-download', completed, total: missing.length,
       });
     };
+    // The opening slideshow can use these cached previews while the stories download.
+    missing.sort((a, b) => Number(isThumbnail(b)) - Number(isThumbnail(a)));
     if (missing.length) await report(0);
     for (let offset = 0; offset < missing.length; offset += 8) {
       const batch = missing.slice(offset, offset + 8);
