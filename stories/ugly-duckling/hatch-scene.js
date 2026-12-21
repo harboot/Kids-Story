@@ -53,7 +53,7 @@ const footY = (x, z) => {
 
 // The camera orbits round the grey duckling where he stands at the end. The burdock leaves
 // behind the nest would hide him from the north, so the turn stays on the open south side.
-export const HATCH_POSE = heroPose([L.grey.out[0], .8, L.grey.out[2]], [2, 1.5, 2.75], { turnRange: [-70, 55] });
+export const HATCH_POSE = heroPose([L.grey.out[0], .8, L.grey.out[2]], [2, 1.5, 2.75], { distance: 4.5, height: 1, turnRange: [-70, 30] });
 const BIG = [L.bigEgg[0], 0, L.bigEgg[1]];
 const EGG_LIFT = .14, EGG_SHRINK = .22;
 const MOTHER_TO_EGG = yawTo(L.mother.knock, BIG);

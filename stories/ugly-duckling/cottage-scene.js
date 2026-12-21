@@ -43,7 +43,7 @@ const C = ROOM.chair;
 
 // The camera orbits round the duckling at the threshold, staying inside the room: it turns
 // only across the room's side of the door, the old woman by the fire behind him.
-export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [-1, 1.8, 2.5], { distance: 3.4, turnRange: [-22, 100] });
+export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [-1, 1.8, 2.5], { distance: 3.6, height: 1.2, turnRange: [-22, 60], lookUp: 15 });
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
 export const COTTAGE_INTRO = Object.freeze({
