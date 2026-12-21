@@ -66,3 +66,35 @@ test('clouds clear the forest canopy and fill the high sky without exceeding cam
   assert.notEqual(clouds[0].position.x,before.x);
   assert.equal(clouds[0].position.y,before.y);
 });
+
+test('every dinosaur has visible independent idle movement without tapping or travelling',()=>{
+  const scene=new THREE.Scene(),kit=createSceneKit(THREE,scene,{flatShading:true});
+  const herd=HERD.map(o=>createTriceratops(THREE,scene,kit,()=>assert.fail('idle must not trigger tap sound'),o));
+  const originals=herd.map(d=>d.object.position.clone());
+  const samples=herd.map(()=>[]);
+  for(let frame=0;frame<=720;frame++){
+    for(const [i,d] of herd.entries()){
+      d.update(1/60);
+      if(frame%30===0){
+        const neck=d.object.getObjectByName('Neck and head');
+        const tail=d.object.getObjectByName('Tail');
+        const torso=d.object.getObjectByName('Breathing torso');
+        samples[i].push([neck.rotation.y,neck.rotation.x,tail.rotation.y,torso.scale.x]);
+      }
+    }
+  }
+  const range=(seq,index)=>Math.max(...seq.map(p=>p[index]))-Math.min(...seq.map(p=>p[index]));
+  for(const [i,d] of herd.entries()){
+    assert.ok(range(samples[i],0)>.16,d.id+' looks around');
+    assert.ok(range(samples[i],1)>(HERD[i].feeding?.35:.12),d.id+' raises and lowers its head');
+    assert.ok(range(samples[i],2)>.28,d.id+' tail sweeps');
+    assert.ok(range(samples[i],3)>.05,d.id+' breathes visibly');
+    assert.equal(d.actions.current,-1);
+    assert.ok(d.object.position.equals(originals[i]));
+  }
+  assert.equal(new Set(samples.map(s=>JSON.stringify(s))).size,herd.length,'no synchronized idle');
+  for(const d of herd){
+    d.reset();const head=d.object.getObjectByName('Neck and head'),reset=head.rotation.toArray();
+    d.update(3);d.reset();assert.deepEqual(head.rotation.toArray(),reset,'replay restores each idle pose');
+  }
+});
