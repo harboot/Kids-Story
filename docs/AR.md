@@ -44,7 +44,13 @@ to show status, hit count/age, stability, model readiness, placement method
 and errors. No debug data is uploaded. Reopen the app after the new service
 worker updates. Real Android validation is still required.
 
-Next phase: register other dinosaur species and test on Android.
+Phase 5, Scene 2: Stegosaurus now opts in using the same reusable dinosaur
+adapter and its existing detailed model, fitted to a one-meter length.
+It breathes, nods, sweeps its tail and eats automatically without taps
+or movement across the real surface. Triceratops is unchanged. Both use
+the shared placement, transform and branded screenshot controls.
+
+Next: register the remaining dinosaur species individually and test on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
 Android phone, tap AR, grant any camera permission, verify live passthrough,
