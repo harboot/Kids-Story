@@ -207,16 +207,17 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     flyers.push({g,wings,phase:i*TAU/4,r:30+i*2.5,y:26+i*1.6,speed:.08+i*.007});
   }
 
-  let time=0;
-  function update(dt){
-    time+=Math.max(0,dt);const t=time;
+  let time=0,windTime=0;
+  function update(dt,weather={}){
+    time+=Math.max(0,dt);const t=time,wind=weather.wind??0,rain=weather.rain??0,flyover=weather.flyover??0;
+    windTime+=Math.max(0,dt)*(1+.65*wind);
     for(const {m,points} of windPlants){
       for(let i=0;i<points.length;i++){
-        const p=points[i],sway=.10*Math.sin(t*1.15+p.phase)+.035*Math.sin(t*2.1+p.phase*.5);
+        const p=points[i],sway=(1+1.6*wind)*(.10*Math.sin(windTime*1.15+p.phase)+.035*Math.sin(windTime*2.1+p.phase*.5));
         matrix(m,i,p.x,p.y,p.z,p.size,p.size,p.size,sway,p.yaw,sway*.53);
       }m.instanceMatrix.needsUpdate=true;
     }
-    for(const {crown,phase} of canopies){crown.rotation.x=.016*Math.sin(t*.67+phase);crown.rotation.z=.021*Math.cos(t*.57+phase);}
+    for(const {crown,phase} of canopies){crown.rotation.x=(1+2.1*wind)*.016*Math.sin(windTime*.67+phase);crown.rotation.z=(1+2.1*wind)*.021*Math.cos(windTime*.57+phase);}
     for(let i=0;i<rippleData.length;i++){
       const p=rippleData[i],x=((p.x+45+t*p.speed)%90)-45,z=course(x)+p.offset;
       matrix(currents,i,x,-.255,z,p.size*(.85+.15*Math.sin(t*1.7+p.phase)),.006,.023,0,-Math.atan2(course(x+.1)-course(x-.1),.2),0);
@@ -233,15 +234,15 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     }
     for(const f of insects){
       const a=t*.70+f.phase,x=f.x+Math.cos(a)*.9,z=f.z+Math.sin(a)*.8;
-      f.g.position.set(x,ground(x,z)+1.0+.50*Math.sin(t*1.28+f.phase),z);f.g.rotation.y=-a;
+      f.g.position.set(x,ground(x,z)+1.0-.62*rain+(.50-.25*rain)*Math.sin(t*1.28+f.phase),z);f.g.rotation.y=-a;
       for(const {w,side,j} of f.wings)w.rotation.z=side*.45*Math.sin(t*17+f.phase+j*.5);
     }
     for(const f of flyers){
-      const a=t*f.speed+f.phase;f.g.position.set(Math.sin(a)*f.r,f.y+.75*Math.sin(a*2+f.phase),Math.cos(a)*f.r);f.g.rotation.y=Math.PI/2+a;
+      const a=t*f.speed+f.phase,r=f.r*(1-.47*flyover);f.g.position.set(Math.sin(a)*r,f.y-9*flyover+.75*Math.sin(a*2+f.phase),Math.cos(a)*r);f.g.rotation.y=Math.PI/2+a;
       const flap=.25*Math.sin(t*1.65+f.phase)+.09*Math.sin(t*.55+f.phase);
       for(const {w,side} of f.wings)w.rotation.z=side*flap;
     }
   }
   update(0);
-  return {update,reset(){time=0;update(0);},counts:{plants:windPlants.reduce((n,p)=>n+p.points.length,0),trees:forestCount,insects:insects.length,fish:fish.length,pterosaurs:flyers.length}};
+  return {update,reset(){time=windTime=0;update(0);},counts:{plants:windPlants.reduce((n,p)=>n+p.points.length,0),trees:forestCount,insects:insects.length,fish:fish.length,pterosaurs:flyers.length}};
 }

@@ -44,9 +44,9 @@ export function createTriceratopsScene({THREE,scene,audio}){
   batchStaticVegetation(THREE,scene);
   mergeRigidParts(THREE,scene);
   return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){behavior.update(dt);for(const dino of dinosaurs)dino.update(dt);human.update(dt);set.update(dt);},
+    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);human.update(dt);},
     reset(){for(const dino of dinosaurs)dino.reset();behavior.reset();for(const dino of dinosaurs)dino.update(0);human.reset();set.reset();}}),
-    behavior,descriptionPages:metadata.scenes[0].descriptionPages,
+    behavior,weather:set.weather,descriptionPages:metadata.scenes[0].descriptionPages,
     humanView:{targetId:human.id,object:human.object,
       position:[EXPLORER[0],1.59,EXPLORER[2]],target:[0,1.9,0]}};
 }

@@ -1,3 +1,4 @@
+import {createPrehistoricWeather} from './prehistoric-weather.js';
 import {createLivingEnvironment} from './living-environment.js';
 import {createPlantLibrary} from './prehistoric-plants.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
@@ -18,7 +19,7 @@ export const jurassicHeight=(x,z)=>floodplainHeight(x,z,jurassicRiverCenter);
 
 export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpots=[],movingShadows=false}={}){
   const course=jurassic?jurassicRiverCenter:riverCenter,ground=jurassic?jurassicHeight:meadowHeight;
-  const {sun}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[25,69],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
+  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[25,69],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
   // Refresh the shadow map at a capped interval when the herd moves; static
   // environments still refresh only on scene load.
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -123,10 +124,11 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false,toneMapped:false});
   mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
   const living=createLivingEnvironment(THREE,scene,kit,{jurassic,course,ground,clear:protectedSpot});
+  const weather=createPrehistoricWeather(THREE,scene,{jurassic,ground,course,sun,hemisphere,sky,cloudMat,sunMat,water});
   let t=0,shadowClock=.18;
-  return {counts:living.counts,update(dt){
-    living.update(dt);t+=dt;
+  return {counts:living.counts,weather:weather.state,update(dt){
+    weather.update(dt);living.update(dt,weather.state);t+=dt;
     if(movingShadows){shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;}
-    for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}
-  },reset(){t=0;shadowClock=.18;living.reset();this.update(0);}};
+    for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(weather.windPhase*1.28+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(weather.windPhase+c.phase);}
+  },reset(){t=0;shadowClock=.18;weather.reset();living.reset();this.update(0);}};
 }

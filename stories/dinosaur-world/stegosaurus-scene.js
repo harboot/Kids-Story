@@ -47,8 +47,8 @@ export function createStegosaurusScene({THREE,scene,audio}){
   const human=createExplorer(THREE,scene,kit,STEGO_EXPLORER);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){behavior.update(dt);for(const d of dinosaurs)d.update(dt);human.update(dt);set.update(dt);},
+    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);human.update(dt);},
     reset(){for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();set.reset();}}),
-    behavior,descriptionPages:meta.descriptionPages,
+    behavior,weather:set.weather,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[STEGO_EXPLORER[0],1.59,STEGO_EXPLORER[2]],target:[0,2.05,0]}};
 }

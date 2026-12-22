@@ -128,8 +128,9 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
     // Glance to either side, raise the muzzle, then lower it again. Grazing
     // animals alternate chewing and lifting their heads near their food.
     neck.rotation.y=idle*(1-.65*Math.max(chew,drink))*(1-.65*rest)*(.25*Math.sin(u*.66)+.12*Math.sin(u*1.15))+.31*nod*Math.sin(t*4);
-    neck.rotation.y+=idle*(behavior?.social??0);
+    neck.rotation.y+=idle*((behavior?.social??0)+.22*(behavior?.weather??0)*Math.sin(u*.9));
     neck.rotation.x=idle*(.085*Math.sin(u*1.13)-.16*alert)+Math.max(.83*chew,1.04*drink)+.18*rest-.12*nod+.045*walk*Math.sin(stride*2);
+    neck.rotation.x-=idle*.23*(behavior?.weather??0)*(1-.55*Math.max(chew,drink));
     neck.rotation.z=.045*idle*(1-chew)*Math.sin(u*.8+.4);
     jaw.rotation.x=-.24*chew*(.5+.5*Math.sin(t*7))-.075*drink*(.5+.5*Math.sin(t*5))-.035*idle*alert*(1-chew);
     // Alternate forefeet according to each individual's phase. No travelling
