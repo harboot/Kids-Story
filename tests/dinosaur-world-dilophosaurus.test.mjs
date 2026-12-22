@@ -74,3 +74,56 @@ test('Dilophosaurus ambient call and sound lifecycle are scene scoped',()=>{
   assert.ok(played.some(notes=>notes[0][0]===62&&notes.length===2));
   channel.stopped=false;loader.unload();assert.ok(channel.stopped);
 });
+
+import {createDilophosaurusAR} from '../stories/dinosaur-world/ar-adapter.js';
+import {disposeObjectTree} from '../core/scene-loader.js';
+
+// The shared joint centre must be inside both closed surfaces, not merely
+// inside their bounding boxes. An outward ray hit detects detached body parts.
+function inside(mesh,point){
+  const dir=new THREE.Vector3(.73,.42,.23).normalize(),ray=new THREE.Raycaster(point,dir);
+  const side=mesh.material.side;mesh.material.side=THREE.DoubleSide;
+  try{
+    const hit=ray.intersectObject(mesh)[0];
+    return !!hit&&hit.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0;
+  }finally{mesh.material.side=side;}
+}
+function checkDiloConnections(root){
+  const f=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
+  const torso=f('Torso surface'),neck=f('Neck'),neckSkin=f('Neck surface'),head=f('Head'),jaw=f('Lower jaw'),tail=f('Balancing tail');
+  assert.ok(inside(torso,point(neck))&&inside(neckSkin,point(neck)),'neck attached to chest');
+  assert.ok(inside(neckSkin,point(head))&&inside(f('Skull surface'),point(head)),'head attached to neck');
+  assert.ok(inside(f('Skull surface'),point(jaw))&&inside(f('Jaw surface'),point(jaw)),'jaw attached at hinge');
+  assert.ok(inside(torso,point(tail))&&inside(f('Tail surface'),point(tail)),'tail attached');
+  for(const arm of root.children.filter(n=>n.name==='Forelimb')){
+    const forearm=arm.getObjectByName('Forearm'),hand=arm.getObjectByName('Hand');
+    assert.ok(inside(torso,point(arm))&&inside(arm.getObjectByName('Shoulder joint'),point(arm)),'shoulder attached');
+    assert.ok(inside(arm.getObjectByName('Elbow joint'),point(forearm)),'elbow attached');
+    assert.ok(inside(arm.getObjectByName('Wrist and palm'),point(hand)),'wrist attached');
+    assert.equal(hand.getObjectByName('Batched dinosaur surfaces').userData.surfaceParts,8,'four fingers and four claws');
+  }
+  for(const name of ['Left cranial crest','Right cranial crest']){
+    const crest=f(name);
+    const anchor=crest.localToWorld(new THREE.Vector3(0,.135,.14));
+    assert.ok(inside(f('Skull surface'),anchor),'crest root overlaps skull');
+  }
+}
+test('seven Dilophosaurus retain connected head, jaw, crests, tail and arms throughout story animations',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,5);
+  try{
+    for(let f=0;f<60*28;f++){
+      if(f%240===0)for(const d of scene.tapTargets.slice(0,7))d.onTap({});
+      scene.update(1/60);
+      if(f%8===0){scene.scene.updateMatrixWorld(true);for(const d of scene.tapTargets.slice(0,7))checkDiloConnections(d.object);}
+    }
+  }finally{loader.unload();}
+});
+test('AR Dilophosaurus retains the same connected model through its automatic actions',()=>{
+  const {object,update}=createDilophosaurusAR({THREE});
+  try{
+    for(let f=0;f<60*20;f++){
+      update(1/60);
+      if(f%8===0){object.updateMatrixWorld(true);checkDiloConnections(object.getObjectByName('dilophosaurus'));}
+    }
+  }finally{disposeObjectTree(object);}
+});
