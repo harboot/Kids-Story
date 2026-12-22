@@ -11,13 +11,13 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
   const group=(p,name,x=0,y=0,z=0)=>{const g=new THREE.Group();g.name=name;g.position.set(x,y,z);p.add(g);return g;};
   const root=group(scene,id,...position);root.rotation.y=yaw;root.scale.setScalar(scale);
   const [base,belly,dark,accent]=palette.map(c=>new THREE.Color(c));
-  const skin=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+  const skin=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:false});
   const plumage=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true});
   const sphere=new THREE.SphereGeometry(1,12,8);
   const ball=(p,m,x,y,z,sx,sy,sz)=>mesh(sphere,m,x,y,z,sx,sy,sz,p);
   const make=(p,g,m=skin)=>mesh(g,m,0,0,0,1,1,1,p);
-  const tone=(t,c,i,r)=>base.clone().lerp(c<0?belly:dark,c<0?-c*.72:c*.40).multiplyScalar(.92+.11*Math.sin(i*3.7+r*2.1));
-  const tube=(p,points,radii,color=base,n=10)=>make(p,curved(THREE,points,radii,(t,j)=>color.clone().multiplyScalar(.9+.10*Math.sin(t*16+j*.8)),n));
+  const tone=(t,c,i,r)=>base.clone().lerp(c<0?belly:dark,c<0?-c*.43:c*.25).multiplyScalar(.97+.045*Math.sin(i*3.7+r*2.1));
+  const tube=(p,points,radii,color=base,n=10)=>make(p,curved(THREE,points,radii,(t,j)=>color.clone().multiplyScalar(.97+.045*Math.sin(t*16+j*.8)),n));
   // Individual folded vanes combine into one feather surface per animated limb.
   // A raised centre ridge and shaded shaft produce a readable layered silhouette.
   function feathers(p,name,specs){
@@ -36,25 +36,45 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
     const m=make(p,g,plumage);m.name=name;return m;
   }
   const torso=group(root,'Breathing torso',0,.58,0);
-  const torsoSurface=make(torso,sculpt(THREE,[[-.38,.01,.035,.045],[-.28,.025,.105,.11],[-.12,.02,.145*build,.155],[.07,.005,.137*build,.143],[.23,.025,.10,.105],[.34,.07,.065,.076]],tone,20));torsoSurface.name='Torso surface';
+  // A single indexed skin from the rump through the chest to the neck tip.
+  // Only the cervical rings deform; there is no forward torso cap to expose
+  // under the throat even when the head is lifted, twisted or lowered.
+  const bodyRings=[[-.38,.01,.035,.045],[-.28,.025,.105,.11],[-.16,.02,.145*build,.155],[-.04,.01,.148*build,.15],[.07,.016,.133*build,.138],[.135,.034,.110*build,.112]];
+  const neckRings=[[-.015,.008,.103,.107],[.045,.045,.093,.098],[.11,.105,.076,.084],[.19,.163,.066,.073],[.265,.18,.058,.061]];
+  const sides=28,bodyGeo=sculpt(THREE,[...bodyRings,...neckRings.map(([z,y,w,h])=>[z+.18,y+.04,w,h])],tone,sides);
+  const torsoSurface=make(torso,bodyGeo);torsoSurface.name='Torso surface';
+  const skinPos=bodyGeo.attributes.position,restSkin=skinPos.array.slice(),vertex=new THREE.Vector3(),restVertex=new THREE.Vector3();
+  skinPos.setUsage(THREE.DynamicDrawUsage);bodyGeo.attributes.normal.setUsage(THREE.DynamicDrawUsage);
+  torsoSurface.frustumCulled=false;
   const coat=[];
   for(let r=0;r<6;r++)for(let j=0;j<10;j++){
-    const a=j*Math.PI*2/10,z=.24-r*.097,radius=.105+.03*Math.sin(r*.65);
+    const a=j*Math.PI*2/10,z=.105-r*.075,radius=.108+.027*Math.sin(r*.65);
     const x=Math.sin(a)*radius*build,y=Math.cos(a)*radius+.012;
-    coat.push([[x,y,z],[x*1.10,y+.009,z-.15],.034,j+r*10]);
+    coat.push([[x,y,z],[x*1.035,y+.004,z-.12],.031,j+r*10]);
   }
   feathers(torso,'Layered body plumage',coat);
-  // Keep the pivot buried in the chest. The broad overlapping neck root
-  // rotates in place instead of sliding off the body during a feeding bow.
   const neck=group(root,'Neck',0,.62,.18);
-  const neckSurface=make(neck,sculpt(THREE,[[-.105,-.01,.073,.074],[-.045,0,.104,.102],[.035,.027,.094,.095],[.11,.105,.076,.084],[.19,.163,.066,.073],[.265,.18,.065,.07]],tone,20));
-  neckSurface.name='Neck surface';
+  function deformNeck(){
+    const start=bodyRings.length*sides;
+    for(let i=start;i<skinPos.count;i++){
+      vertex.fromArray(restSkin,i*3);vertex.y-=.04;vertex.z-=.18;
+      vertex.applyQuaternion(neck.quaternion).add(neck.position).sub(torso.position).divide(torso.scale);
+      // The first deforming ring follows the chest partly, keeping a round
+      // transition while the distal rings follow the animated cervical pivot.
+      if(i<start+sides){
+        const blend=.66;
+        vertex.lerp(restVertex.fromArray(restSkin,i*3),1-blend);
+      }
+      skinPos.setXYZ(i,vertex.x,vertex.y,vertex.z);
+    }
+    skinPos.needsUpdate=true;bodyGeo.computeVertexNormals();bodyGeo.computeBoundingBox();bodyGeo.computeBoundingSphere();
+  }
   const head=group(neck,'Head',0,.17,.225);
-  const skull=make(head,sculpt(THREE,[[-.075,0,.061,.078],[0,.012,.083,.091],[.08,.008,.073,.072],[.16,-.018,.044,.048],[.24,-.027,.035,.032],[.285,-.031,.021,.024]],tone,20));skull.name='Skull surface';
+  const skull=make(head,sculpt(THREE,[[-.075,0,.061,.078],[0,.012,.083,.091],[.08,.008,.073,.072],[.16,-.018,.044,.048],[.24,-.027,.035,.032],[.285,-.031,.021,.024]],tone,28));skull.name='Skull surface';
   featherHead(head);
   function featherHead(p){const crest=[];for(let i=0;i<7;i++)crest.push([[0,.073,.06-i*.02],[(i%2?1:-1)*.025,.108+.018*Math.sin(i*.8),-.075-i*.018],.022,i]);feathers(p,'Crown feathers',crest);}
   const jaw=group(head,'Lower jaw',0,-.052,.018);
-  ball(jaw,matte(palette[1]),0,-.012,.13,.052,.026,.145);
+  make(jaw,sculpt(THREE,[[-.035,.006,.044,.023],[.005,-.005,.054,.028],[.07,-.012,.050,.025],[.15,-.021,.043,.019],[.24,-.015,.032,.014],[.275,-.012,.012,.008]],(t,c)=>base.clone().lerp(belly,c<0?.56:.23),24)).name='Jaw surface';
   const teeth=matte(0xeee4cd),claw=matte(0x504034),gold=matte(0xe7ae40),black=matte(0x241d19),white=matte(0xffefcf),eyeRim=matte(0x704a33);
   const eyes=[];
   for(const side of [-1,1]){
@@ -84,13 +104,11 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
   for(const side of [-1,1]){
     // Shoulder, elbow and wrist overlap. Feathers are attached to the
     // forearm rather than floating from an isolated dark triangular limb.
-    const arm=group(root,'Feathered forelimb',side*.088*build,.612,.166);
-    ball(arm,jointMat,0,0,0,.066,.064,.067).name='Shoulder joint';
-    const upper=tube(arm,[[0,.012,0],[side*.027,-.056,-.036],[side*.048,-.112,-.06]],[.046,.041,.032],base,12);
+    const arm=group(root,'Feathered forelimb',side*.075*build,.612,.12);
+    const upper=tube(arm,[[-side*.033,.026,-.01],[0,.006,0],[side*.027,-.056,-.036],[side*.048,-.112,-.06],[side*.048,-.135,-.06]],[.027,.059,.042,.034,.024],base,20);
     upper.name='Upper arm surface';
     const forearm=group(arm,'Forearm',side*.048,-.112,-.06);
-    ball(forearm,jointMat,0,0,0,.034,.035,.035).name='Elbow joint';
-    const lower=tube(forearm,[[0,0,0],[side*.012,-.043,.06],[side*.018,-.071,.128]],[.031,.025,.019],base,12);
+    const lower=tube(forearm,[[0,.022,0],[0,0,0],[side*.012,-.043,.06],[side*.018,-.071,.128],[side*.018,-.077,.14]],[.024,.035,.027,.019,.013],base,18);
     lower.name='Forearm surface';
     const vanes=[];
     for(let i=0;i<8;i++){
@@ -111,11 +129,12 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
       tube(hand,[[x+side*(k-1)*.006,-.029,.019+len],[x+side*(k-1)*.006,-.041,.029+len],[x+side*(k-1)*.006,-.047,.027+len]],[.006,.004,.001],dark,8);
     }
     arms.push({arm,forearm,hand,side});
-    const leg=group(root,'Hind leg',side*.105,.56,-.115);
-    tube(leg,[[0,.02,0],[side*.018,-.16,.10],[side*.03,-.25,.06]],[.085,.064,.042],base);
+    const leg=group(root,'Hind leg',side*.087*build,.56,-.115);
+    tube(leg,[[-side*.055,-.025,0],[-side*.006,.014,0],[side*.011,-.087,.045],[side*.018,-.16,.10],[side*.03,-.25,.06],[side*.03,-.275,.05]],[.018,.090,.084,.065,.043,.030],base,22).name='Thigh surface';
     const shin=group(leg,'Lower leg',side*.03,-.25,.06);
-    tube(shin,[[0,0,0],[0,-.13,-.095],[0,-.22,-.11],[0,-.295,-.055]],[.041,.026,.022,.021],accent);
+    tube(shin,[[0,.030,.012],[0,0,0],[0,-.08,-.067],[0,-.16,-.105],[0,-.22,-.11],[0,-.295,-.055],[0,-.307,-.047]],[.030,.043,.033,.026,.023,.022,.013],base,20).name='Shin surface';
     const foot=group(shin,'Foot',0,-.295,-.055);
+    ball(foot,jointMat,0,-.002,.008,.027,.025,.034).name='Ankle and foot';
     for(const [k,s] of [[0,0],[1,1]]){
       const x=side*(s*.043-.008);
       tube(foot,[[0,0,0],[x,-.006,.08],[x+side*.012,-.009,.135]],[.022,.014,.003],accent,8);
@@ -136,6 +155,7 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
     neck.position.y=torso.position.y+.04;
     neck.rotation.x=1.04*food-.20*call+.07*Math.sin(u*1.55)*blend-.16*(behavior?.weather??0)*blend;
     neck.rotation.y=.25*Math.sin(u*.82)*blend+(behavior?.social??0)*blend+.20*call*Math.sin(t*3.2);
+    deformNeck();
     head.rotation.x=.10*Math.sin(u*1.6)*blend-.16*call+.12*food;
     jaw.rotation.x=.47*call*(.65+.35*Math.sin(t*9))+.25*food*(.5+.5*Math.sin(u*9));
     tail.rotation.y=.19*Math.sin(u*.95)*blend+.23*display*Math.sin(t*3)+.08*walk*Math.sin(stride);
