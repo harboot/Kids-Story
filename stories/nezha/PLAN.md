@@ -32,4 +32,7 @@ The Dragon Palace sudah dibangun. File baru: `shapes.js` (tabung meruncing, daun
 Battle of the Dragon Prince sudah dibangun. File baru: `storm-sea.js`, `battle-magic.js`, `battle-scene.js`. `createAoBing` kini menerima `acts` dan `onAct` untuk aksi khusus scene di antara dua transformasi. Untuk badai Chentang di scene 7, gunakan ulang `createStormSky`, `createThunderCloud` dan bila cocok `createStormSea`.
 
 ## Phase 6A — Scene 7
-The Dragon King's Wrath sudah dibangun. File baru: `ao-guang.js`, `flood-town.js`, `wrath-scene.js`. Di awal scene 8 Nezha sudah menyerahkan cincin dan selendangnya. Untuk scene 9 gunakan `createDragonKing` dengan `loop` baru, dan `createStormSky().setCalm(0..1)` untuk langit yang berubah cerah. Untuk festival scene 10 gunakan `createChentang` dengan opsi `clear`. Scene 8 belum dimulai.
+The Dragon King's Wrath sudah dibangun. File baru: `ao-guang.js`, `flood-town.js`, `wrath-scene.js`. Di awal scene 8 Nezha sudah menyerahkan cincin dan selendangnya. Untuk scene 9 gunakan `createDragonKing` dengan `loop` baru, dan `createStormSky().setCalm(0..1)` untuk langit yang berubah cerah. Untuk festival scene 10 gunakan `createChentang` dengan opsi `clear`.
+
+## Phase 6B — Scene 8
+Rebirth of the Lotus sudah dibangun. File baru: `hero-gear.js`, `lotus.js`, `lotus-lake.js`, `lotus-scene.js`, dan `lively.js` (siklus reaksi properti yang dipakai bersama oleh scene 6 sampai 8). Untuk scene 9 dan 10 gunakan karakter `nezha-hero` dengan `travel.ride`/`rush`, `spear.pose(putaran, arah)` dan jalur terbang dari `createDragonTrack`; untuk scene 9 `rock` dan air terjun di `lotus-lake.js` bisa dijadikan pegunungan melayang. Scene 9 belum dimulai.

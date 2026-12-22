@@ -65,4 +65,14 @@
 - File: `ao-guang.js` (`createDragonKing`, dipakai lagi di scene 9), `flood-town.js` (air, hujan, teras, panggung, gong, bebek), `wrath-scene.js` (layout, beat, opening, tap). Penduduk memakai `trail` dan `goTo(0..1)` di `villagers.js`.
 - Kamera orbit 360° dekat Nezha, look-up 60°, `floodGround` menjaga kamera dari bangunan.
 
-Thumbnail akhir dan scene 8–10 masih menunggu fase selanjutnya.
+## Scene 8 — Rebirth of the Lotus (`lotus`)
+- Lokasi: danau surgawi di atas lautan awan. Air danau tumpah di enam celah tepi, delapan pulau kecil berpohon bunga, sepuluh pulau melayang (delapan dengan air terjun, empat dengan paviliun), puncak gunung di kejauhan, daun teratai, bunga teratai kecil dan pelangi.
+- Karakter: Nezha dengan kostum teratai (`nezha-hero`), Taiyi Zhenren, tiga koi yang melompat, bangau dan kawanan kupu-kupu.
+- Perlengkapan baru: Fire-Tipped Spear dan Wind Fire Wheels. Cincin dan selendang juga kembali.
+- Opening 14 detik: Taiyi mengirim kelopak cahaya ke teratai raksasa yang tertutup, kelopaknya terbuka, Nezha bangkit dengan kostum baru, menerima tombak api, roda api menyala, lalu ia terbang satu putaran di atas danau dan kembali ke teratai. Reduced motion langsung ke posisi bermain.
+- Tap Nezha (bergantian): memutar dan mengarahkan tombak api → terbang satu putaran. Tap teratai raksasa: kelopak menutup dan mekar lagi (kelahiran kembali diulang). Ketiganya punya kamera sinematik.
+- Tap lain: Taiyi bermeditasi, dua kuncup teratai mekar, koi, kupu-kupu, bangau.
+- File: `hero-gear.js` (armor teratai, tombak, roda; dipakai lagi di scene 9 dan 10), `lotus.js` (bunga teratai berengsel), `lotus-lake.js` (danau, pulau, air terjun, hewan), `lotus-scene.js` (layout, beat, opening, tap). Kanal `ride` dan `rush` di `characters.js` mengatur roda api.
+- Kamera orbit 360° dekat Nezha, look-up 60°, `lakeGround` menjaga kamera dari teratai, pohon dan pulau.
+
+Thumbnail akhir dan scene 9–10 masih menunggu fase selanjutnya.
