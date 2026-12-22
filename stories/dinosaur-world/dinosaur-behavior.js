@@ -142,6 +142,6 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
     update(dt,weather){if(!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(dt/.08);for(let j=0;j<n;j++){advanceFamilies(dt/n);for(const a of agents)advance(a,dt/n,weather);}},
     tap(id){const a=byId.get(id);if(!a)return false;a.pause=3.0;a.speed=0;a.d.onTap();return true;},
     reset,
-    get states(){return agents.map(a=>({id:a.d.id,task:a.pause>0?'reaction':a.ready?'waiting':a.cycle[a.index].type,family:a.family,leader:a.leader,social:a.pose.social,weather:a.pose.weather,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
+    get states(){return agents.map(a=>({id:a.d.id,scale:a.scale,task:a.pause>0?'reaction':a.ready?'waiting':a.cycle[a.index].type,family:a.family,leader:a.leader,social:a.pose.social,weather:a.pose.weather,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
   };
 }

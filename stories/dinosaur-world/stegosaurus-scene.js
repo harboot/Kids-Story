@@ -44,11 +44,11 @@ export function createStegosaurusScene({THREE,scene,audio}){
   createBehaviorForage(THREE,scene,kit,STEGO_HERD,STEGOSAURUS_BEHAVIORS,jurassicHeight,3.25);
   const behavior=createDinosaurBehavior(dinosaurs,STEGOSAURUS_BEHAVIORS,{ground:jurassicHeight,explorer:STEGO_EXPLORER,riverCenter:jurassicRiverCenter});
   for(const d of dinosaurs)d.update(0);
-  const human=createExplorer(THREE,scene,kit,STEGO_EXPLORER);
+  const human=createExplorer(THREE,scene,kit,STEGO_EXPLORER,{flyer:scene.getObjectByName('Passing pterosaur'),mainHeight:3.6});
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);human.update(dt);},
+    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,set.weather);},
     reset(){for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();set.reset();}}),
-    behavior,weather:set.weather,descriptionPages:meta.descriptionPages,
+    behavior,weather:set.weather,explorer:human,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[STEGO_EXPLORER[0],1.59,STEGO_EXPLORER[2]],target:[0,2.05,0]}};
 }
