@@ -51,7 +51,7 @@ export function plantGeometry(THREE,kind){
   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();return geo;
 }
 
-export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,ground,clear=()=>false,coastal=false}){
+export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,ground,clear=()=>false,coastal=false,forestRadius=35}){
   const rnd=random(jurassic?1731:731),{mesh,matte,facet}=kit;
   const windPlants=[],canopies=[],fish=[],insects=[],flyers=[];
   const dummy=new THREE.Object3D(),matrix=(batch,i,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
@@ -101,7 +101,7 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
   const forestCount=coastal?25:jurassic?26:29,stems=batch('Distant forest trunks',new THREE.CylinderGeometry(.55,1,1,6),matte(0x75573d),forestCount);
   const crowns=batch('Distant forest crowns',new THREE.IcosahedronGeometry(1,0),matte(0x315e3c),forestCount*3);
   for(let i=0;i<forestCount;i++){
-    const base=i/forestCount*TAU,a=base+rnd()*.06+(jurassic?.19*Math.sin(base*4):0),r=35+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r,h=9+rnd()*10,y=ground(x,z);
+    const base=i/forestCount*TAU,a=base+rnd()*.06+(jurassic?.19*Math.sin(base*4):0),r=forestRadius+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r,h=9+rnd()*10,y=ground(x,z);
     if(coastal&&y<-.15){matrix(stems,i,x,-5,z,.001,.001,.001);for(let k=0;k<3;k++)matrix(crowns,i*3+k,x,-5,z,.001,.001,.001);continue;}
     matrix(stems,i,x,y+h*.38,z,h*.027,h*.76,h*.027);
     for(let k=0;k<3;k++){

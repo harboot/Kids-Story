@@ -81,6 +81,15 @@ export const TYRANNOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'Hell Creek was a warm lowland with winding rivers, ponds, woodlands and ferns, rather than the dry badlands we see there today.'}),
   Object.freeze({title:'Life & Fossils',text:'Young T. rex had more slender bodies than adults. Fossils reveal skin scales, but exact colours, sounds and social behaviour remain uncertain.'}),
 ]);
+export const ARGENTINOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Argentinosaurus means Argentina lizard. It was a titanosaur, a member of the long-necked sauropod family.'}),
+  Object.freeze({title:'When & Where',text:'It lived in the early Late Cretaceous, roughly 95 million years ago. Its bones were found in Patagonia, Argentina.'}),
+  Object.freeze({title:'Size',text:'Estimates suggest Argentinosaurus could reach about 35 metres long. Its exact size is uncertain because only part of its skeleton is known.'}),
+  Object.freeze({title:'Food',text:'This giant ate plants. Its long neck let it reach vegetation over a wide area without moving its enormous body very far.'}),
+  Object.freeze({title:'Titanosaur Body',text:'It had a huge torso, four thick legs, a long neck, a small head and a long balancing tail. Much of its shape is inferred from relatives.'}),
+  Object.freeze({title:'Habitat',text:'The Huincul Formation preserves ancient river deposits. Imagine wide sandy river channels, warm floodplains, conifers and patches of ferns.'}),
+  Object.freeze({title:'Life & Fossils',text:'Its huge fossil bones were described in 1993. Scientists still debate its weight, proportions and neck posture. Its colours and calls are unknown.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -117,6 +126,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'tyrannosaurus',title:'Tyrannosaurus rex',
   text:'Meet the mighty T. rex in a wooded Late Cretaceous floodplain. Look closely at its huge head, two-fingered arms and powerful legs.',
   descriptionPages:TYRANNOSAURUS_FACTS,
+}),Object.freeze({
+  id:'argentinosaurus',title:'Argentinosaurus',
+  text:'Meet one of the largest land animals ever in ancient Patagonia. Compare its colossal body with your explorer and watch it browse the trees.',
+  descriptionPages:ARGENTINOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
