@@ -347,7 +347,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* AR session overlay: only the exit control and current status are exposed. */
 #ar-overlay[hidden], #ar-status[hidden] { display: none; }
 #ar-overlay { position: fixed; inset: 0; z-index: 100; background: transparent; pointer-events: none; }
-#ar-overlay #ar-back { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); pointer-events: auto; }
+#ar-overlay #ar-back { position: absolute; top: max(32px, calc(12px + env(safe-area-inset-top))); right: calc(12px + env(safe-area-inset-right)); pointer-events: auto; }
 #ar-message, #ar-status { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(80vw, 480px); padding: 10px 14px; border-radius: 16px; background: rgba(10, 37, 49, .88); color: white; text-align: center; font-size: 14px; }
 #ar-message { bottom: calc(20px + env(safe-area-inset-bottom)); margin: 0; }
 #ar-status { top: calc(70px + env(safe-area-inset-top)); z-index: 20; pointer-events: none; }
@@ -356,8 +356,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 
 /* AR Phase 4: controls are independent of story navigation. */
 #ar-overlay [hidden] { display: none !important; }
-#ar-message { bottom: auto; top: calc(12px + env(safe-area-inset-top)); max-width: min(65vw, 420px); pointer-events: none; }
-.ar-tools, .ar-cancel { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; }
+#ar-message { bottom: auto; top: max(32px, calc(12px + env(safe-area-inset-top))); max-width: min(65vw, 420px); pointer-events: none; }
+.ar-tools, .ar-cancel { position: absolute; bottom: max(22px, calc(14px + env(safe-area-inset-bottom))); left: 50%; transform: translateX(-50%); pointer-events: auto; }
 .ar-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 94vw; }
 .ar-tools button, .ar-cancel, .ar-preview-actions button, .ar-preview-actions a {
   border: 1px solid #ffffff65; border-radius: 14px; background: rgba(10,37,49,.91); color: white;
@@ -370,3 +370,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #ar-photo-preview { position: absolute; inset: 0; padding: 12px; background: #102631ee; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: auto; }
 #ar-photo-image { max-width: 95%; max-height: calc(100% - 66px); object-fit: contain; min-height: 0; }
 .ar-preview-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+#ar-overlay[data-placement] { pointer-events: auto; touch-action: manipulation; }
+#ar-place:not(:disabled) { background: #176c58; }
+#ar-debug { position: absolute; margin: 0; top: max(104px, calc(84px + env(safe-area-inset-top))); left: 12px; max-width: calc(100% - 24px); background: #102631e8; color: #fff; font: 12px/1.4 monospace; padding: 6px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; }

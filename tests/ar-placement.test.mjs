@@ -72,7 +72,7 @@ test('tracking loss and stale frames prevent placement; rescan and reopen are cl
   const f = fixture(), session = new Session();
   await f.placement.start(session, f.space);
   f.placement.update(f.frame([horizontal()]));
-  f.setTime(301);
+  f.setTime(651);
   session.tap();
   assert.equal(f.scene.children.length, 1);
   f.placement.update(f.frame([horizontal()], false));
@@ -115,7 +115,8 @@ test('custom AR content is built once, animated on XR frames and disposed on exi
   const f = fixture(() => { builds++; return { object, update: dt => times.push(dt) }; });
   const session = new Session();
   await f.placement.start(session, f.space);
-  assert.equal(builds, 0);
+  assert.equal(builds, 1);
+  assert.equal(object.parent, null, 'prepared but not visible before placement');
   f.placement.update(f.frame([horizontal()]));
   session.tap();
   assert.equal(builds, 1);
@@ -167,4 +168,80 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   assert.deepEqual(object.position.toArray(), [4, 0, -8]);
   f.placement.stop();
   assert.equal(f.placement.scaleFactor, 1);
+});
+
+test('auto placement after 500 ms uses the latest reticle pose, not a touch event', async () => {
+  const object = new THREE.Group();
+  const f = fixture(() => ({ object })), s = new Session();
+  await f.placement.start(s, f.space);
+  for (const time of [0, 100, 200, 300, 400, 499]) {
+    f.setTime(time);
+    f.placement.update(f.frame([horizontal()]));
+    assert.equal(f.placement.status, 'ready');
+    assert.equal(object.parent, null);
+  }
+  f.setTime(500);
+  f.placement.update(f.frame([horizontal(1.05, 2, -3)]));
+  assert.equal(f.placement.status, 'placed');
+  assert.deepEqual(object.position.toArray(), [1.05, 2, -3]);
+  assert.equal(f.placement.debug.method, 'auto');
+  assert.equal(f.placement.place(), false);
+  assert.equal(s.cancels, 1);
+  await f.placement.move();
+  for (const time of [600, 700, 800, 900, 1000, 1100, 1200]) {
+    f.setTime(time);
+    f.placement.update(f.frame([horizontal(5, 0, -6)]));
+  }
+  assert.equal(f.placement.status, 'ready', 'Move is not automatic');
+  assert.equal(f.placement.place('button'), true);
+  assert.deepEqual(object.position.toArray(), [5, 0, -6]);
+  f.placement.stop();
+});
+
+test('brief tracking loss permits manual placement at the visible last valid pose', async () => {
+  const f = fixture(), s = new Session();
+  await f.placement.start(s, f.space);
+  f.placement.update(f.frame([horizontal()]));
+  f.setTime(400);
+  f.placement.update(f.frame([], false));
+  assert.equal(f.placement.status, 'ready');
+  assert.equal(f.placement.place('button'), true);
+  assert.equal(f.placement.debug.method, 'button');
+  assert.deepEqual(f.scene.getObjectByName('AR placement test cube').position.toArray(), [1,2,-3]);
+  f.placement.stop();
+});
+
+test('auto placement waits for stable fresh poses and rejects expired coordinates', async () => {
+  const f = fixture(), s = new Session();
+  await f.placement.start(s, f.space);
+  for (let t = 0; t <= 600; t += 100) {
+    f.setTime(t);
+    f.placement.update(f.frame([horizontal(t / 100)]));
+    assert.equal(f.placement.status, 'ready');
+  }
+  f.setTime(900);
+  f.placement.update(f.frame([], false));
+  f.setTime(1100);
+  f.placement.update(f.frame([horizontal(6)]));
+  assert.equal(f.placement.status, 'ready', 'gap resets timer');
+  f.setTime(1751);
+  assert.equal(f.placement.place(), false);
+  f.placement.update(f.frame([wall]));
+  assert.equal(f.placement.status, 'scanning');
+  assert.equal(f.scene.getObjectByName('AR placement test cube'), undefined);
+  f.placement.stop();
+});
+
+test('unplaced preloaded model is disposed when AR closes', async () => {
+  const object = new THREE.Group(), geometry = new THREE.BoxGeometry();
+  let disposed = 0;
+  geometry.addEventListener('dispose', () => disposed++);
+  object.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+  const f = fixture(() => ({object})), s = new Session();
+  await f.placement.start(s, f.space);
+  assert.equal(f.placement.debug.model, 'ready');
+  assert.equal(object.parent, null);
+  f.placement.stop();
+  assert.equal(disposed, 1);
+  assert.equal(f.scene.children.length, 0);
 });

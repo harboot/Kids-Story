@@ -101,3 +101,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - AR Phase 3: the CORE placement controller accepts a story-local content factory, updates the placed model in the existing XR loop and disposes its resources at session end. Story definitions opt in with `arModels`; Triceratops reuses its original story model and auto-cycles actions without taps.
 
 - AR Phase 4: shared placement supports repositioning, scale and rotation; `ar/ar-photo.js` captures on demand with optional raw camera access and a local JPEG preview/save; the shell provides a clean screenshot fallback.
+
+- AR placement reliability: prepare model before scanning, automatic first placement after a stable 500 ms hit, explicit DOM button/screen input and bounded recent-hit grace; optional local debug overlay.

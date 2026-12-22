@@ -31,6 +31,17 @@ view, wait for the hint to disappear, then use Android Power + Volume Down.
 Tap the clean view to return. Native screenshot behavior varies by device.
 The raw camera capture path must still be verified on actual Android hardware.
 
+Placement reliability update: the model is prepared before scanning. Once a
+horizontal hit stays within 20 cm for 500 ms, the initial dinosaur appears
+automatically at the latest reticle pose. Tap anywhere or use Place Dino to
+confirm sooner; a brief tracking gap keeps the visible last pose valid for
+manual placement for up to 650 ms. Auto placement only runs with a fresh hit.
+Move remains manual (Move here or tap anywhere), with Cancel move available.
+Add `?arDebug=1` (or `&arDebug=1` if a query already exists) to the page URL
+to show status, hit count/age, stability, model readiness, placement method
+and errors. No debug data is uploaded. Reopen the app after the new service
+worker updates. Real Android validation is still required.
+
 Next phase: register other dinosaur species and test on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
@@ -39,8 +50,8 @@ exit using X or Android back, and verify the same scene resumes. Repeat.
 On unsupported devices the button explains the prerequisites.
 
 Manual Phase 2 check: aim at a floor or table, move slowly until the green
-ring appears, tap once, and walk/view around the cube. A wall must not produce
-a placement reticle. A tap without tracking must not place a cube. Exit and
+ring appears, allow automatic placement or press Place Dino, and walk/view around the model. A wall must not produce
+a placement reticle. A tap without a recent valid hit must not place a model. Exit and
 reopen to verify a fresh scan. The probe was used in Phase 2; in Phase 3 verify the Triceratops appears instead.
 
 
