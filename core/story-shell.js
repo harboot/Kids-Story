@@ -1,3 +1,4 @@
+import { checkARSupport, createAREngine } from './ar/ar-engine.js';
 import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
@@ -58,6 +59,54 @@ export async function createStoryShell({ root, loadThree, stories }) {
   let focusSize = null; // { radius, distance } of what is in focus, for a double tap
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
+  const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
+  let arSupported = false, arStatusTimer;
+  function showARStatus(message) {
+    clearTimeout(arStatusTimer);
+    arStatus.textContent = message;
+    arStatus.hidden = false;
+    arStatusTimer = setTimeout(() => { arStatus.hidden = true; }, 6000);
+  }
+  const ar = createAREngine({
+    renderer: view.renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(),
+    overlay: arOverlay,
+    onState(state) {
+      const busy = state !== 'idle';
+      root.toggleAttribute('data-ar', busy);
+      arOverlay.hidden = !busy;
+      arMessage.textContent = state === 'active'
+        ? 'AR camera is ready. Dinosaur placement is coming next.'
+        : state === 'ending' ? 'Closing AR…' : 'Opening AR camera…';
+      audio.setPlaying(!busy && !document.hidden && root.dataset.state === 'playing');
+      if (busy) { taps.cancel(); if (active?.ambient) active.ambient.update(0, false); }
+      else { last = 0; view.resize(); applyFraming(); arButton.focus({ preventScroll: true }); }
+    },
+    onError(error) {
+      console.warn('AR is unavailable', error);
+      const message = 'Could not open AR. Check camera permission and Google Play Services for AR.';
+      if (ar.busy) arMessage.textContent = message;
+      else showARStatus(message);
+    },
+  });
+  function refreshARButton() {
+    arButton.hidden = !active || active.reading || Boolean(drone)
+      || !stories[storyId]?.arScenes?.includes(active.id);
+    arStatus.hidden = true;
+  }
+  checkARSupport().then(supported => { arSupported = supported; });
+  arButton.addEventListener('click', () => {
+    if (ar.busy || picker.open || fade.active || root.dataset.state !== 'playing' || arButton.hidden) return;
+    if (!arSupported) {
+      showARStatus('AR requires a compatible Android device, Chrome, HTTPS and Google Play Services for AR.');
+      return;
+    }
+    arStatus.hidden = true;
+    ar.start();
+  });
+  $('#ar-back').addEventListener('click', () => ar.stop());
+  addEventListener('pagehide', () => ar.stop());
+  $('#ar-back').addEventListener('beforexrselect', event => event.preventDefault());
+
   let savedOrbit = null, humanObject = null;
   function leaveHumanView(restore = true) {
     if (humanObject) humanObject.visible = true;
@@ -104,7 +153,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // Landscape keeps the scene's framing; portrait widens the view and steps back.
   function applyFraming() {
-    if (!active || active.reading) return;
+    if (!active || active.reading || ar.busy) return;
     const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
@@ -135,6 +184,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onChange(scene, index, count) {
       if (active?.ambient) audio.setListener(null);
       active = scene;
+      refreshARButton();
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
@@ -176,7 +226,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
@@ -224,6 +274,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function frame(stamp) {
     frameId = requestAnimationFrame(frame);
+    if (ar.busy) { last = 0; return; }
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);
@@ -244,7 +295,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   }
 
   async function openStory(id, sceneId = null) {
-    if (!stories[id]) return false;
+    if (ar.busy || !stories[id]) return false;
     picker.close();
     if (id === storyId) return true;
     const request = loading = {};
@@ -318,7 +369,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
   });
   function openPicker() {
-    if (picker.open) return;
+    if (ar.busy || picker.open) return;
     const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
@@ -356,7 +407,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     });
   }
   // Music and sounds pause while the page is hidden.
-  document.addEventListener('visibilitychange', () => audio.setPlaying(!document.hidden && root.dataset.state === 'playing'));
+  document.addEventListener('visibilitychange', () => audio.setPlaying(!ar.busy && !document.hidden && root.dataset.state === 'playing'));
 
   picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
   pickerClose.addEventListener('click', () => picker.close());
@@ -375,10 +426,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
     if (savedOrbit) switchHumanCamera(() => { leaveHumanView(); applyFraming(); });
   });
   replayButton.addEventListener('click', () => { audio.unlock(); if (active && !fade.active) playIntro(); });
-  prev.addEventListener('click', () => manager.navigate(-1));
-  next.addEventListener('click', () => manager.navigate(1));
+  prev.addEventListener('click', () => { if (!ar.busy) manager.navigate(-1); });
+  next.addEventListener('click', () => { if (!ar.busy) manager.navigate(1); });
   addEventListener('keydown', event => {
-    if (picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (ar.busy || picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       intro.hurry();

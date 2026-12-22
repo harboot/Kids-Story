@@ -95,3 +95,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - Dinosaur World uses the standard tap-focus camera (30% / 50% double tap); only Human View holds its fixed eye position while triggering reactions.
 
 - `audio.js` and `story-shell.js`: opt-in scene-scoped ambient cue channels, camera-relative positioning and pause while hidden/in Choose Story. Scene owners stop their own cues on reset/unload; the existing mute and volume controls continue to apply.
+
+- AR Phase 1: `ar/ar-engine.js` owns the immersive WebXR session and camera-only render loop; the shell pauses its story loop and audio, and the existing renderer is shared with AR. Triceratops is the first opt-in scene. No story models or tap behavior changed.

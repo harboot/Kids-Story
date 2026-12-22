@@ -58,6 +58,7 @@ export const stories = {
   },
   'dinosaur-world': {
     ...storyMetadata['dinosaur-world'],
+    arScenes: ['triceratops'], // Initial AR pilot; expand after placement is tested.
     thumbnail: asset('./stories/dinosaur-world/thumbnail.webp'),
     loadModule: () => import('./stories/dinosaur-world/index.js'),
   },

@@ -44,7 +44,7 @@ export function createObjectPreviewCamera(THREE, model, aspect) {
 }
 
 export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
   const viewer = new THREE.Vector3();
@@ -60,6 +60,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   const listeners = new AbortController();
   const { signal } = listeners;
 
+  renderer.setClearAlpha(1); // Preserve the opaque Story Mode drawing buffer.
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -96,7 +97,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   }
 
   function resize() {
-    if (lost || disposed) return;
+    if (lost || disposed || renderer.xr.isPresenting) return;
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchDevice ? 1.35 : 1.75));
@@ -146,6 +147,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
+    renderer, resize, // Shared WebXR renderer; the story loop pauses during AR.
     requestObjectPreview(object,target){previewRequest={object,target};invalidate();},
     cancelObjectPreview(){previewRequest=null;},
     setSceneFrame: sceneCamera.setFrame,
