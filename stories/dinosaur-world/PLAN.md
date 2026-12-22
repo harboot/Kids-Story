@@ -10,3 +10,13 @@ Rencana: 1 Triceratops; 2 Stegosaurus; 3 Velociraptor; 4 Ankylosaurus;
 9 Tyrannosaurus Rex; 10 Argentinosaurus. Scene 1 dan 2 aktif.
 
 Setiap spesies punya deskripsi edukasi dalam beberapa halaman pendek; panah kiri/kanan di story card.
+
+
+## Living Prehistoric World
+- Phase 1 — complete: shared living-environment module, denser habitat, wind, current, cascade, fish, insects and flying reptiles in both scenes.
+- Phase 2 — Dinosaur Behavior Engine: autonomous tasks and walking, with safe paths and interruptible tap interactions.
+- Phase 3 — family and herd movement.
+- Phase 4 — random events and weather.
+- Phase 5 — explorer activity.
+- Phase 6 — ambient sound.
+- Phase 7 — mobile optimization (keep performance checks active throughout).
