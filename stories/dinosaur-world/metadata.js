@@ -72,6 +72,15 @@ export const SPINOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'The Kem Kem rocks of Morocco preserve ancient river and delta deposits with abundant fish, turtles and other animals.'}),
   Object.freeze({title:'Life & Fossils',text:'Scientists debate how much time Spinosaurus spent swimming or hunting underwater. Its exact colours and social behaviour are unknown.'}),
 ]);
+export const TYRANNOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Tyrannosaurus rex means tyrant lizard king. It was one of the largest meat-eating dinosaurs.'}),
+  Object.freeze({title:'When & Where',text:'T. rex lived around 68–66 million years ago, at the end of the Cretaceous. Its fossils occur in western North America.'}),
+  Object.freeze({title:'Size',text:'A large adult could reach about 12 metres long. It had powerful hind legs and a long tail that helped it balance.'}),
+  Object.freeze({title:'Food',text:'T. rex ate other animals. Its enormous jaws and thick, serrated teeth could bite through bone. It probably hunted and scavenged.'}),
+  Object.freeze({title:'Arms & Senses',text:'Its short arms had two main fingers each. Its large skull housed powerful jaws, eyes facing partly forward, and a strong sense of smell.'}),
+  Object.freeze({title:'Habitat',text:'Hell Creek was a warm lowland with winding rivers, ponds, woodlands and ferns, rather than the dry badlands we see there today.'}),
+  Object.freeze({title:'Life & Fossils',text:'Young T. rex had more slender bodies than adults. Fossils reveal skin scales, but exact colours, sounds and social behaviour remain uncertain.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -104,6 +113,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'spinosaurus',title:'Spinosaurus',
   text:'Explore a Cretaceous river delta and meet Spinosaurus with its tall sail and paddle-like tail. Watch it search for fish along the bank.',
   descriptionPages:SPINOSAURUS_FACTS,
+}),Object.freeze({
+  id:'tyrannosaurus',title:'Tyrannosaurus rex',
+  text:'Meet the mighty T. rex in a wooded Late Cretaceous floodplain. Look closely at its huge head, two-fingered arms and powerful legs.',
+  descriptionPages:TYRANNOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });

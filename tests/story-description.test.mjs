@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createStoryDescription} from '../core/story-description.js';
-import {TRICERATOPS_FACTS,STEGOSAURUS_FACTS,VELOCIRAPTOR_FACTS,ANKYLOSAURUS_FACTS,PARASAUROLOPHUS_FACTS,DILOPHOSAURUS_FACTS,BRACHIOSAURUS_FACTS,SPINOSAURUS_FACTS} from '../stories/dinosaur-world/metadata.js';
+import {TRICERATOPS_FACTS,STEGOSAURUS_FACTS,VELOCIRAPTOR_FACTS,ANKYLOSAURUS_FACTS,PARASAUROLOPHUS_FACTS,DILOPHOSAURUS_FACTS,BRACHIOSAURUS_FACTS,SPINOSAURUS_FACTS,TYRANNOSAURUS_FACTS} from '../stories/dinosaur-world/metadata.js';
 
 function element() {
   const events={};
@@ -33,5 +33,6 @@ test('every dinosaur fact page has a short title and child-friendly length',()=>
   assert.equal(DILOPHOSAURUS_FACTS.length,7);
   assert.equal(BRACHIOSAURUS_FACTS.length,7);
   assert.equal(SPINOSAURUS_FACTS.length,7);
-  for(const page of [...TRICERATOPS_FACTS,...STEGOSAURUS_FACTS,...VELOCIRAPTOR_FACTS,...ANKYLOSAURUS_FACTS,...PARASAUROLOPHUS_FACTS,...DILOPHOSAURUS_FACTS,...BRACHIOSAURUS_FACTS,...SPINOSAURUS_FACTS]){assert.ok(page.title.length>0&&page.text.length>0&&page.text.length<=180);}
+  assert.equal(TYRANNOSAURUS_FACTS.length,7);
+  for(const page of [...TRICERATOPS_FACTS,...STEGOSAURUS_FACTS,...VELOCIRAPTOR_FACTS,...ANKYLOSAURUS_FACTS,...PARASAUROLOPHUS_FACTS,...DILOPHOSAURUS_FACTS,...BRACHIOSAURUS_FACTS,...SPINOSAURUS_FACTS,...TYRANNOSAURUS_FACTS]){assert.ok(page.title.length>0&&page.text.length>0&&page.text.length<=180);}
 });
