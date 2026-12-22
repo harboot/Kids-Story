@@ -5,6 +5,8 @@ import { batchDinosaurSurfaces } from './dinosaur-geometry.js';
 import { createTriceratops } from './triceratops.js';
 import { createStegosaurus } from './stegosaurus.js';
 import { createVelociraptor } from './velociraptor.js';
+import { createAnkylosaurus } from './ankylosaurus.js';
+import { createParasaurolophus } from './parasaurolophus.js';
 
 export const AR_DINOSAUR_LENGTH = 1; // meters
 export const AR_FIRST_ACTION = 3.5;
@@ -56,4 +58,11 @@ export function createStegosaurusAR(context) {
 
 export function createVelociraptorAR(context) {
   return createDinosaurAR(context, 'Velociraptor', createVelociraptor);
+}
+
+export function createAnkylosaurusAR(context) {
+  return createDinosaurAR(context, 'Ankylosaurus', createAnkylosaurus);
+}
+export function createParasaurolophusAR(context) {
+  return createDinosaurAR(context, 'Parasaurolophus', createParasaurolophus);
 }

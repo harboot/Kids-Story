@@ -55,6 +55,11 @@ idle breathing, silent chirp gesture, feathered forelimb display and feeding
 on the same automatic cycle. Invisible story tap geometry is removed before
 AR normalization, keeping the visible model grounded and one meter long.
 
+Phase 5, Scenes 4–5: Ankylosaurus uses its original armored model and
+auto-cycles tail club swing, stomp and feeding. Parasaurolophus uses its
+original crested model with silent trumpet gesture, nod and feeding.
+Both reuse the grounded one-meter AR adapter and all shared controls.
+
 Next: register the remaining dinosaur species individually and test on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
