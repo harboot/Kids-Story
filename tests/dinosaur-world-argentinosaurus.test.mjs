@@ -104,3 +104,64 @@ test('Argentinosaurus uses a distinct low ambient call and scoped sound cleanup'
   assert.ok(played.some(notes=>notes[0][0]===29&&notes.length===2));
   channel.stopped=false;loader.unload();assert.ok(channel.stopped);
 });
+
+import {createArgentinosaurusAR} from '../stories/dinosaur-world/ar-adapter.js';
+import {disposeObjectTree} from '../core/scene-loader.js';
+function inside(mesh,point){
+  const dir=new THREE.Vector3(.73,.42,.23).normalize(),ray=new THREE.Raycaster(point,dir);
+  const side=mesh.material.side;mesh.material.side=THREE.DoubleSide;
+  try{
+    const hit=ray.intersectObject(mesh)[0];
+    return !!hit&&hit.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0;
+  }finally{mesh.material.side=side;}
+}
+function checkArgentinoConnections(root){
+  const f=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
+  const torso=f('Torso surface'),neck=f('Continuous neck surface'),skull=f('Skull surface'),tail=f('Balancing tail'),jaw=f('Lower jaw');
+  const p=neck.geometry.attributes.position,v=new THREE.Vector3();
+  // Sample actual ring vertices: the open neck ends must be completely buried.
+  for(let j=0;j<32;j+=4){
+    assert.ok(inside(torso,v.fromBufferAttribute(p,j).applyMatrix4(neck.matrixWorld)),'neck root ring buried in chest');
+    assert.ok(inside(skull,v.fromBufferAttribute(p,p.count-32+j).applyMatrix4(neck.matrixWorld)),'neck tip ring buried in skull');
+  }
+  assert.ok(inside(torso,point(tail))&&inside(f('Tail surface'),point(tail)),'tail attached');
+  const capBuried=(mesh,count)=>{const pos=mesh.geometry.attributes.position;for(let j=0;j<count;j+=4)assert.ok(inside(torso,v.fromBufferAttribute(pos,j).applyMatrix4(mesh.matrixWorld)),mesh.name+' cap hidden inside torso');};
+  capBuried(f('Tail surface'),32);
+  assert.ok(inside(skull,point(jaw))&&inside(f('Jaw surface'),point(jaw)),'jaw attached');
+  for(const leg of root.children.filter(n=>/^(Foreleg|Hindleg)$/.test(n.name))){
+    const shin=leg.getObjectByName('Lower leg'),foot=leg.getObjectByName('Foot');
+    assert.ok(inside(torso,point(leg))&&inside(leg.getObjectByName('Upper leg surface'),point(leg)),'shoulder or hip inside torso');
+    capBuried(leg.getObjectByName('Upper leg surface'),28);
+    assert.ok(inside(leg.getObjectByName('Upper leg surface'),point(shin))&&inside(shin.getObjectByName('Lower leg surface'),point(shin)),'knee remains connected');
+    assert.ok(inside(shin.getObjectByName('Lower leg surface'),point(foot))&&inside(foot.getObjectByName('Foot surface'),point(foot)),'ankle remains connected');
+  }
+}
+test('Argentinosaurus neck, tail and joint surfaces remain connected through gait, call, stomp, browsing and drinking',()=>{
+  const world=new THREE.Scene(),kit=createSceneKit(THREE,world,{flatShading:true});
+  const herd=ARGENTINO_HERD.map(o=>createArgentinosaurus(THREE,world,kit,()=>{},o));
+  try{
+    for(const behavior of [{},{walk:1},{rest:1},{eat:1},{drink:1}]){
+      for(const d of herd)d.setBehavior(behavior);
+      for(let f=0;f<120;f++){
+        for(const d of herd){d.setBehavior({...behavior,stride:f*.07});d.update(1/60);}
+        if(f%8===0){world.updateMatrixWorld(true);for(const d of herd)checkArgentinoConnections(d.object);}
+      }
+    }
+    for(let action=0;action<3;action++){
+      for(const d of herd){d.setBehavior({});d.onTap();}
+      for(let f=0;f<200;f++){
+        for(const d of herd)d.update(1/60);
+        if(f%10===0){world.updateMatrixWorld(true);for(const d of herd)checkArgentinoConnections(d.object);}
+      }
+    }
+  }finally{disposeObjectTree(world);}
+});
+test('AR Argentinosaurus uses the revised fully connected anatomy through all automatic actions',()=>{
+  const {object,update}=createArgentinosaurusAR({THREE});
+  try{
+    for(let f=0;f<60*20;f++){
+      update(1/60);
+      if(f%8===0){object.updateMatrixWorld(true);checkArgentinoConnections(object.getObjectByName('argentinosaurus'));}
+    }
+  }finally{disposeObjectTree(object);}
+});
