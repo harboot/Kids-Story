@@ -44,7 +44,7 @@
 - Naga berbaring di sebuah *track* (`createDragonTrack`, terbuka atau tertutup): kepala di `distance`, tubuh mengikuti jalur yang sama di belakangnya. Track berlaku di air maupun udara, jadi terbang memakai cara yang sama.
 - Kulit adalah satu mesh; sisik, sirip, kepala, kaki dan ekor ditempatkan dari rangka tulang belakang yang sama pada setiap frame, dan panjang ruas selalu tetap, sehingga tidak ada bagian yang lepas (`tests/nezha-dragon.test.mjs` memeriksa kedua naga).
 - `motion`: `swim`, `roll`, `mouth`, `nod`, `look`. `setGrow(k, titik)` dipakai untuk transformasi. `createAoBing` (`ao-bing.js`) menggabungkan bentuk manusia dan naga.
-- Ao Guang memakai preset `ao-guang` lewat `createDragonKing` (`ao-guang.js`, scene 7).
+- Ao Guang memakai preset `ao-guang` lewat `createDragonKing` (`ao-guang.js`, scene 7 dan 9). Naga lain yang selalu berbentuk naga memakai `createFlyingDragon` dari file yang sama.
 
 ## Scene 6 — Battle of the Dragon Prince (`prince`)
 - Lokasi: laut terbuka saat badai. Pulau berbatu tempat Nezha berdiri, batu karang Ao Bing dengan kristal biru, 13 tiang batu dan pulau di sekeliling, mercusuar pagoda, puting beliung air, ombak bergulung, awan gelap berlapis, celah cahaya di cakrawala dan petir jauh yang menyala lembut (tidak berkedip).
@@ -75,4 +75,14 @@
 - File: `hero-gear.js` (armor teratai, tombak, roda; dipakai lagi di scene 9 dan 10), `lotus.js` (bunga teratai berengsel), `lotus-lake.js` (danau, pulau, air terjun, hewan), `lotus-scene.js` (layout, beat, opening, tap). Kanal `ride` dan `rush` di `characters.js` mengatur roda api.
 - Kamera orbit 360° dekat Nezha, look-up 60°, `lakeGround` menjaga kamera dari teratai, pohon dan pulau.
 
-Thumbnail akhir dan scene 9–10 masih menunggu fase selanjutnya.
+## Scene 9 — The Hero of Fire and Wind (`hero`)
+- Lokasi: di atas lautan awan yang bergulung. Lima belas gunung melayang dengan menara batu, pinus, pohon bunga, paviliun dan air terjun, batu pijakan kecil dan lentera sutra. Langit, warna awan dan kabut berubah dari badai gelap menjadi pagi cerah berpelangi.
+- Karakter: Nezha (`nezha-hero`) yang melayang di atas roda api, Raja Naga Ao Guang, Ao Bing dalam bentuk naga, lima bangau yang terbang berbaris.
+- Opening 14 detik: Nezha terbang datang, Raja Naga muncul dari badai dan menyemburkan air, Nezha hanya berlindung dengan selendang, lalu putaran tombak apinya mengembuskan awan badai. Langit cerah, Ao Bing terbang mengelilingi Nezha, dan Nezha serta Raja Naga saling menunduk tanda damai. Reduced motion langsung ke posisi bermain.
+- Tap Nezha (bergantian): terbang satu putaran → memutar tombak → perisai selendang menahan semburan Ao Bing. Saat badai sedang datang, tap Nezha atau awan gelap menghalau badai.
+- Tap Raja Naga (bergantian): mengaum dan memanggil badai → terbang satu putaran. Tap Ao Bing (bergantian): terbang mengelilingi Nezha → menyembur ke perisai. Semua aksi ini punya kamera sinematik.
+- Tap lain: bangau dan lentera. Nezha tidak pernah menyerang naga.
+- File: `cloud-realm.js` (lautan awan, gunung, awan badai, cincin angin, bangau), `peace-scene.js` (layout, beat, opening, tap). Batu, air terjun, paviliun dan pohon memakai bagian dari `lotus-lake.js`.
+- Kamera orbit 360° dekat Nezha, look-up 60°, `realmGround` menjaga kamera dari gunung.
+
+Thumbnail akhir dan scene 10 masih menunggu fase selanjutnya.

@@ -31,17 +31,30 @@ export function createSkyDome(THREE,scene){
     ink.lerp(mix.set(0xfff4cf),.75*smooth((-z*.9+x*.35-.55)/.45)*(1-smooth((y-.05)/.5)));paint.push(ink.r,ink.g,ink.b);
   }
   dome.setAttribute('color',new THREE.Float32BufferAttribute(paint,3));
-  const sky=new THREE.Mesh(dome,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.name='Dawn sky dome';sky.renderOrder=-2;scene.add(sky);
+  const sky=new THREE.Mesh(dome,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.name='Dawn sky dome';sky.renderOrder=-2;scene.add(sky);return sky;
 }
 
-function rock(THREE,kit,parent,x,y,z,r,deep,seed,{cap=0x86b96c,stone=[0x8d9aa0,0x7a8a92,0xa3aaa6]}={}){
+/** The coloured geometry of one floating rock with a grassy top; join them with `joinRocks`. */
+export function rockGeometry(THREE,x,y,z,r,deep,seed,{cap=0x86b96c,stone=[0x8d9aa0,0x7a8a92,0xa3aaa6]}={}){
   const n=14,levels=[[-deep,.08],[-deep*.72,.34],[-deep*.40,.66],[-deep*.14,.94],[0,1.0],[.10*r**.5,.90],[.14*r**.5,0]],parts=[],colors=[],ink=new THREE.Color();
   const at=(j,i)=>{const [yy,k]=levels[j],a=i*TAU/n,q=k&&j<5?1+.15*Math.sin(a*3+seed+j)+.08*Math.sin(a*5-seed*2+j*2):1+(k?.15*Math.sin(a*3+seed+4)+.08*Math.sin(a*5-seed*2+8):0);return [x+Math.sin(a)*r*k*q,y+yy+(j&&j<4?.10*deep*Math.sin(a*2+j*1.7+seed)*.5:0),z+Math.cos(a)*r*k*q];};
   for(let j=0;j<levels.length-1;j++)for(let i=0;i<n;i++){const a=at(j,i),b=at(j,(i+1)%n),c=at(j+1,i),d=at(j+1,(i+1)%n);ink.set(j>=4?cap:stone[(i*3+j)%3]).multiplyScalar(.92+.14*((i*5+j*3)%4)/3);for(const t of [[a,b,c],[b,d,c]]){parts.push(...t.flat());for(let m=0;m<3;m++)colors.push(ink.r,ink.g,ink.b);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(parts,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();
-  return [g,x,y,z];
+  return g;
 }
-function blossomTree(THREE,kit,parent,x,y,z,size,seed){
+/** One mesh for many rocks, each keeping its layered stone colours. */
+export function joinRocks(THREE,parent,rocks){
+  const position=[],color=[];
+  for(const g of rocks){position.push(...g.attributes.position.array);color.push(...g.attributes.color.array);g.dispose();}
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3));geometry.computeVertexNormals();
+  const stones=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));stones.name='Islet and island rocks';parent.add(stones);return stones;
+}
+export function createSkyPavilion(THREE,kit,parent,x,y,z,yaw,index=0){
+  const {mesh,box,matte}=kit,h=addGroup(THREE,parent,'Sky pavilion',x,y,z,yaw);mesh(box,matte(0xe6dcc6),0,.12,0,3.0,.30,2.6,h);
+  for(const a of [-1,1])for(const b of [-1,1])mesh(new THREE.CylinderGeometry(.11,.13,1.9,8),matte(0xb8463f),a*1.12,1.2,b*.92,1,1,1,h);
+  createCurvedRoof(THREE,kit,h,2.9,2.5,2.2,index%2?0x3e7f86:0x4a6fa0,.7);
+}
+export function blossomTree(THREE,kit,parent,x,y,z,size,seed){
   const {mesh,facet,matte}=kit,trunk=matte(0x7a5644),tones=[0xf6b5c2,0xef93a9,0xffd5d8].map(matte);
   const root=addGroup(THREE,parent,'Blossom tree',x,y,z,seed);root.scale.setScalar(size);
   mesh(new THREE.CylinderGeometry(.13,.26,1.5,7),trunk,0,.72,0,1,1,1,root).rotation.z=.10;
@@ -51,9 +64,9 @@ function blossomTree(THREE,kit,parent,x,y,z,size,seed){
 
 /** The still world: lake, rim, islets, clouds, floating islands and distant peaks. */
 export function createLotusLake(THREE,kit,scene){
-  const random=seededRandom(88),root=addGroup(THREE,scene,'Heavenly islands'),{mesh,box,round,facet,matte}=kit,leaf=leafGeometry(THREE,4),rocks=[];
+  const random=seededRandom(88),root=addGroup(THREE,scene,'Heavenly islands'),{mesh,facet,matte}=kit,leaf=leafGeometry(THREE,4),rocks=[];
   createSkyDome(THREE,scene);
-  const add=(...a)=>rocks.push(rock(THREE,kit,root,...a)[0]);
+  const add=(...a)=>rocks.push(rockGeometry(THREE,...a));
   // The bowl under the lake, its rim stones and flowering banks.
   const rimGaps=[.62,1.75,2.75,3.65,4.6,5.75],open=a=>rimGaps.some(g=>Math.abs(Math.atan2(Math.sin(a-g),Math.cos(a-g)))<.085);
   mesh(new THREE.CylinderGeometry(L.rim+.5,9,9,40,3,true),matte(0x8494a0),0,L.water-4.75,0,1,1,1,root);
@@ -69,15 +82,12 @@ export function createLotusLake(THREE,kit,scene){
   isles.forEach(([x,y,z,r,deep,hall,fall],i)=>{
     add(x,y,z,r,deep,i*2.3,{cap:i%2?0x8fbf74:0x7ab07c});
     const toward=Math.atan2(-x,-z);
-    if(hall){const h=addGroup(THREE,root,'Sky pavilion',x,y+.3,z,toward);mesh(box,matte(0xe6dcc6),0,.12,0,3.0,.30,2.6,h);for(const a of [-1,1])for(const b of [-1,1])mesh(new THREE.CylinderGeometry(.11,.13,1.9,8),matte(0xb8463f),a*1.12,1.2,b*.92,1,1,1,h);createCurvedRoof(THREE,kit,h,2.9,2.5,2.2,i%2?0x3e7f86:0x4a6fa0,.7);}
+    if(hall)createSkyPavilion(THREE,kit,root,x,y+.3,z,toward,i);
     for(let k=0;k<(hall?2:3);k++){const a=toward+(k-1)*2.0+(hall?1.1:.5);blossomTree(THREE,kit,root,x+Math.sin(a)*r*.60,y+.2,z+Math.cos(a)*r*.60,1.05+.2*(k%2),k+i);}
     if(fall)falls.push({x:x+Math.sin(toward)*r*.98,y:y+.12,z:z+Math.cos(toward)*r*.98,yaw:toward,wide:1.3+.2*(i%2),tall:deep+7});
   });
   for(const a of rimGaps)falls.push({x:Math.sin(a)*(L.rim+.55),y:L.water+.02,z:Math.cos(a)*(L.rim+.55),yaw:a,wide:3.1,tall:9});
-  const stones=new THREE.Mesh(joinColored(THREE,rocks.map(g=>[g,0xffffff])),new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
-  {// joinColored paints flat colours: put the layered stone colours back.
-    const color=stones.geometry.attributes.color;let n=0;for(const g of rocks){const from=g.attributes.color;for(let i=0;i<from.count;i++,n++)color.setXYZ(n,from.getX(i),from.getY(i),from.getZ(i));}}
-  stones.name='Islet and island rocks';scene.add(stones);
+  joinRocks(THREE,scene,rocks);
   // Distant peaks above a sea of clouds.
   for(let i=0;i<17;i++){const a=i*TAU/17+.2,r=62+9*Math.sin(i*2.3),h=26+12*Math.sin(i*1.7)**2;mesh(new THREE.ConeGeometry(6.5+2.5*Math.sin(i*1.1),h,7),matte([0xa9bfd6,0xbccbdd,0x97b1cc][i%3]),Math.sin(a)*r,h/2-15,Math.cos(a)*r,1,1,1,root).rotation.y=i;}
   flattenStatic(root);
@@ -85,6 +95,22 @@ export function createLotusLake(THREE,kit,scene){
   for(let i=0;i<190;i++){const a=random()*TAU,r=25+random()**.8*52,s=3.2+3.8*random();cloud.setMatrixAt(i,matrix.makeScale(s*1.35,s*.55,s).setPosition(Math.sin(a)*r,-9.5+2.6*random(),Math.cos(a)*r));cloud.setColorAt(i,tint.set([0xffffff,0xfde6e6,0xe9f0fb][i%3]));}
   const drift=addGroup(THREE,scene,'Drifting clouds');drift.add(cloud);
   return {falls,update(time){drift.rotation.y=time*.006;}};
+}
+
+/** Falling water: a curved sheet each, and bright streaks that run down all of them. Returns `flow(time)`. */
+export function createFalls(THREE,scene,falls){
+  const sheets=[],streaks=[];
+  for(const f of falls){
+    const s=Math.sin(f.yaw),c=Math.cos(f.yaw),out=u=>.75*Math.sqrt(u)*(1-.15*u),p=[],ix=[];
+    for(let j=0;j<=9;j++)for(let i=0;i<=4;i++){const u=j/9,w=(i/4-.5)*f.wide*(1-.12*u),o=out(u)+.05*Math.sin(i*2.1);p.push(f.x+s*o+c*w,f.y-u*f.tall,f.z+c*o-s*w);}
+    for(let j=0;j<9;j++)for(let i=0;i<4;i++){const a=j*5+i;ix.push(a,a+5,a+1,a+1,a+5,a+6);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();sheets.push([g,0x9fdfe6]);
+    for(let k=0;k<9;k++)streaks.push({f,s,c,out,w:((k*.37)%1-.5)*f.wide*.86,phase:(k*.618)%1});
+  }
+  const sheet=new THREE.Mesh(joinColored(THREE,sheets),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true}));sheet.name='Waterfall sheets';sheet.raycast=()=>{};scene.add(sheet);
+  const run=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xf2fdfc,emissive:0x9fd8dc,emissiveIntensity:.25}),streaks.length);run.name='Falling water streaks';run.frustumCulled=false;run.raycast=()=>{};scene.add(run);
+  const matrix=new THREE.Matrix4();
+  return time=>{streaks.forEach(({f,s,c,out,w,phase},i)=>{const u=(phase+time*3.4/f.tall)%1,o=out(u)+.07,long=.5+.9*u;run.setMatrixAt(i,matrix.makeScale(.07+.05*(i%2),long*Math.min(1,u*8,(1-u)*8)+.001,.05).setPosition(f.x+s*o+c*w,f.y-u*f.tall,f.z+c*o-s*w));});run.instanceMatrix.needsUpdate=true;};
 }
 
 /** Water that moves: the lake, the falls, lily pads and small open lotuses. */
@@ -97,17 +123,7 @@ export function createLakeWater(THREE,kit,scene,{falls}){
   const lake=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));lake.name='Heavenly lake';lake.raycast=()=>{};scene.add(lake);
   const deep=new THREE.Color(0x3f9fb8),bright=new THREE.Color(0x8fdcd8),rose=new THREE.Color(0xf9cdd0),ink=new THREE.Color();
   const height=(x,z,t)=>L.water+.030*Math.sin(x*.7+t*1.1)+.026*Math.sin(z*.9-t*1.3+x*.3);
-  // Falls: a curved sheet each, and bright streaks that keep running down all of them.
-  const sheets=[],streaks=[];
-  for(const f of falls){
-    const s=Math.sin(f.yaw),c=Math.cos(f.yaw),out=u=>.75*Math.sqrt(u)*(1-.15*u),p=[],ix=[];
-    for(let j=0;j<=9;j++)for(let i=0;i<=4;i++){const u=j/9,w=(i/4-.5)*f.wide*(1-.12*u),o=out(u)+.05*Math.sin(i*2.1);p.push(f.x+s*o+c*w,f.y-u*f.tall,f.z+c*o-s*w);}
-    for(let j=0;j<9;j++)for(let i=0;i<4;i++){const a=j*5+i;ix.push(a,a+5,a+1,a+1,a+5,a+6);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();sheets.push([g,0x9fdfe6]);
-    for(let k=0;k<9;k++)streaks.push({f,s,c,out,w:((k*.37)%1-.5)*f.wide*.86,phase:(k*.618)%1});
-  }
-  const sheet=new THREE.Mesh(joinColored(THREE,sheets),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true}));sheet.name='Waterfall sheets';sheet.raycast=()=>{};scene.add(sheet);
-  const run=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xf2fdfc,emissive:0x9fd8dc,emissiveIntensity:.25}),streaks.length);run.name='Falling water streaks';run.frustumCulled=false;run.raycast=()=>{};scene.add(run);
+  const flow=createFalls(THREE,scene,falls);
   // Pads and flowers, kept clear of the grand lotus, the figures and the leaping koi.
   const random=seededRandom(12),pads=[],flowers=[],busy=[[0,0,5.3],[...L.taiyi,2.0],[...L.crane,1.7],[...L.koi,2.5],...L.buds.map(b=>[...b,1.6]),...L.islets.map(([x,z,r])=>[x,z,r+.9])];
   for(let i=0;pads.length<58&&i<600;i++){const a=random()*TAU,r=5+17*Math.sqrt(random()),x=Math.sin(a)*r,z=Math.cos(a)*r,s=.42+.45*random();if(r>21.5||busy.some(([bx,bz,br])=>Math.hypot(x-bx,z-bz)<br+s)||pads.some(p=>Math.hypot(p.x-x,p.z-z)<p.s+s))continue;const pad={x,z,s,turn:random()*TAU};pads.push(pad);if(pads.length%4===0)flowers.push({...pad,size:.42+.22*random()});}
@@ -122,9 +138,8 @@ export function createLakeWater(THREE,kit,scene,{falls}){
     pads.forEach(({x,z,s,turn},i)=>padMesh.setMatrixAt(i,matrix.compose(p.set(x,height(x,z,time)+.05,z),q.setFromAxisAngle(up,turn+.08*Math.sin(time*.5+i)),size.set(s,1,s))));padMesh.instanceMatrix.needsUpdate=true;
     flowers.forEach(({x,z,size:s},f)=>{const h=height(x,z,time)+.10;for(let k=0;k<PETALS;k++){const inner=k>7,a=(inner?(k-8)*TAU/5+.4:k*TAU/8);q.setFromAxisAngle(up,a).multiply(tilt.setFromAxisAngle(right,(inner?.62:1.12)+.04*Math.sin(time*1.1+f+k)));bloom.setMatrixAt(f*PETALS+k,matrix.compose(p.set(x+Math.sin(a)*s*.16,h,z+Math.cos(a)*s*.16),q,size.set(s*.62,s*(inner?.85:1.1),s)));}});bloom.instanceMatrix.needsUpdate=true;
   }
-  function flow(){streaks.forEach(({f,s,c,out,w,phase},i)=>{const u=(phase+time*3.4/f.tall)%1,o=out(u)+.07,long=.5+.9*u;run.setMatrixAt(i,matrix.makeScale(.07+.05*(i%2),long*Math.min(1,u*8,(1-u)*8)+.001,.05).setPosition(f.x+s*o+c*w,f.y-u*f.tall,f.z+c*o-s*w));});run.instanceMatrix.needsUpdate=true;}
-  pose();flow();
-  return {height:(x,z)=>height(x,z,time),update(dt){time+=dt;wait+=dt;if(wait>=1/30){wait%=1/30;pose();flow();}},reset(){time=0;wait=1;pose();flow();}};
+  pose();flow(time);
+  return {height:(x,z)=>height(x,z,time),update(dt){time+=dt;wait+=dt;if(wait>=1/30){wait%=1/30;pose();flow(time);}},reset(){time=0;wait=1;pose();flow(time);}};
 }
 
 /** Three golden koi that leap over the lake in turn. */

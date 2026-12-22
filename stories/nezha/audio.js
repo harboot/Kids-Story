@@ -38,6 +38,8 @@ export const SOUNDS=Object.freeze({
   fire:bell([62,69,74,78,81],.027,{step:.10,duration:.35,wave:'triangle'}),
   butterfly:bell([88,91,95,93],.020,{step:.12,duration:.22}),
   rainbow:bell([67,71,74,79,83,86],.024,{step:.16,duration:.6}),
+  wind:bell([55,62,67,71,74,79,83],.028,{step:.13,duration:.6,wave:'triangle'}),
+  peace:bell([60,64,67,72,76,79,84],.030,{step:.26,duration:1.1}),
   guard:bell([84,79,88],.030,{step:.10,duration:.5}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
