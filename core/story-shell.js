@@ -1,4 +1,5 @@
 import { checkARSupport, createAREngine } from './ar/ar-engine.js';
+import { createARPlacement } from './ar/ar-placement.js';
 import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
@@ -67,15 +68,24 @@ export async function createStoryShell({ root, loadThree, stories }) {
     arStatus.hidden = false;
     arStatusTimer = setTimeout(() => { arStatus.hidden = true; }, 6000);
   }
+  const arScene = new THREE.Scene();
+  const placementMessages = {
+    scanning: 'Move your device slowly to find a flat surface.',
+    ready: 'Aim the circle at the surface and tap to place.',
+    placed: 'Test object placed! Move your device to look around.',
+  };
+  const placement = createARPlacement({ THREE, scene: arScene, onStatus(status) {
+    if (placementMessages[status]) arMessage.textContent = placementMessages[status];
+  } });
   const ar = createAREngine({
-    renderer: view.renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(),
+    renderer: view.renderer, scene: arScene, camera: new THREE.PerspectiveCamera(), placement,
     overlay: arOverlay,
     onState(state) {
       const busy = state !== 'idle';
       root.toggleAttribute('data-ar', busy);
       arOverlay.hidden = !busy;
       arMessage.textContent = state === 'active'
-        ? 'AR camera is ready. Dinosaur placement is coming next.'
+        ? placementMessages[placement.status]
         : state === 'ending' ? 'Closing AR…' : 'Opening AR camera…';
       audio.setPlaying(!busy && !document.hidden && root.dataset.state === 'playing');
       if (busy) { taps.cancel(); if (active?.ambient) active.ambient.update(0, false); }
