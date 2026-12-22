@@ -134,12 +134,13 @@ function tree(THREE,kit,parent,x,z,variant=0){
     mesh(round,matte(variant?i%2?0xeaa8a0:0xce777b:i%2?0x6c9e59:0x427b49),Math.cos(a)*r,2.35+(i%3)*.34,Math.sin(a)*r,1.0,.72,.95,root);
   }
 }
-function mountains(THREE,kit,scene){
+function mountains(THREE,kit,scene,storm){
   const root=addGroup(THREE,scene,'Distant mountains');
   for(let i=0;i<17;i++){
     const a=i*TAU/17, r=34+4*Math.sin(i*2.1), h=8+5*(.5+.5*Math.sin(i*4));
-    kit.mesh(new THREE.ConeGeometry(4.5+2*Math.cos(i),h,6),kit.matte(i%2?0x8aa8a6:0x9bb6b5),Math.cos(a)*r,h/2-.4,Math.sin(a)*r,1,1,1,root).rotation.y=i*.4;
+    kit.mesh(new THREE.ConeGeometry(4.5+2*Math.cos(i),h,6),kit.matte(storm?i%2?0x556b74:0x62787f:i%2?0x8aa8a6:0x9bb6b5),Math.cos(a)*r,h/2-.4,Math.sin(a)*r,1,1,1,root).rotation.y=i*.4;
   }
+  if(storm)return;
   const clouds=addGroup(THREE,scene,'Soft clouds');
   for(let i=0;i<8;i++){
     const a=i*TAU/8;
@@ -159,7 +160,8 @@ function streetLamps(THREE,kit,parent,points){
   }
 }
 
-export function createChentang(THREE,scene,kit,{estate=false}={}){
+/** `storm` darkens the mountains and leaves out the fair-weather clouds; `clear(x, z)` keeps a spot free of houses, trees and lamps. */
+export function createChentang(THREE,scene,kit,{estate=false,storm=false,clear=()=>false}={}){
   const {mesh,box,round,matte}=kit;
   const ground=addGroup(THREE,scene,estate?'Li Jing estate':'Chentang town');
   mesh(new THREE.CylinderGeometry(28,29,.5,64),matte(0x829e70),0,-.29,0,1,1,1,ground);
@@ -170,14 +172,14 @@ export function createChentang(THREE,scene,kit,{estate=false}={}){
     stone.rotation.y=(i+j)%2*.025;
   }
   if(estate)for(let i=-9;i<=9;i++)for(let j=-1;j<=1;j++)mesh(box,matte(0xd4c3a7),i*.78,.01,j*.70,.74,.022,.66,ground);
-  (estate?ESTATE_LAYOUT:TOWN_LAYOUT).forEach(([x,z,yaw,w,d],index)=>house(THREE,kit,ground,{x,z,yaw,w,d,index,grand:estate&&index===0}));
-  mountains(THREE,kit,scene);
+  (estate?ESTATE_LAYOUT:TOWN_LAYOUT).forEach(([x,z,yaw,w,d],index)=>{if(!clear(x,z))house(THREE,kit,ground,{x,z,yaw,w,d,index,grand:estate&&index===0});});
+  mountains(THREE,kit,scene,storm);
   for(let i=0;i<22;i++){
     const a=i*TAU/22+.13,r=(estate?20:23)+1.7*Math.sin(i*1.7);
     tree(THREE,kit,ground,Math.cos(a)*r,Math.sin(a)*r,i%4===0);
   }
-  for(const [i,[x,z]] of (estate?ESTATE_TREES:TOWN_TREES).entries())tree(THREE,kit,ground,x,z,i%3===0);
-  streetLamps(THREE,kit,ground,LAMPS);
+  for(const [i,[x,z]] of (estate?ESTATE_TREES:TOWN_TREES).entries())if(!clear(x,z))tree(THREE,kit,ground,x,z,i%3===0);
+  streetLamps(THREE,kit,ground,LAMPS.filter(([x,z])=>!clear(x,z)));
   if(estate){
     // Low garden enclosure, with an open central entry. All four sides have detail.
     for(const s of [-1,1])for(let i=-7;i<=7;i++){

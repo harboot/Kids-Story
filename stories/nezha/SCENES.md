@@ -44,7 +44,7 @@
 - Naga berbaring di sebuah *track* (`createDragonTrack`, terbuka atau tertutup): kepala di `distance`, tubuh mengikuti jalur yang sama di belakangnya. Track berlaku di air maupun udara, jadi terbang memakai cara yang sama.
 - Kulit adalah satu mesh; sisik, sirip, kepala, kaki dan ekor ditempatkan dari rangka tulang belakang yang sama pada setiap frame, dan panjang ruas selalu tetap, sehingga tidak ada bagian yang lepas (`tests/nezha-dragon.test.mjs` memeriksa kedua naga).
 - `motion`: `swim`, `roll`, `mouth`, `nod`, `look`. `setGrow(k, titik)` dipakai untuk transformasi. `createAoBing` (`ao-bing.js`) menggabungkan bentuk manusia dan naga.
-- Ao Guang baru berupa konfigurasi; ia belum tampil di scene mana pun.
+- Ao Guang memakai preset `ao-guang` lewat `createDragonKing` (`ao-guang.js`, scene 7).
 
 ## Scene 6 — Battle of the Dragon Prince (`prince`)
 - Lokasi: laut terbuka saat badai. Pulau berbatu tempat Nezha berdiri, batu karang Ao Bing dengan kristal biru, 13 tiang batu dan pulau di sekeliling, mercusuar pagoda, puting beliung air, ombak bergulung, awan gelap berlapis, celah cahaya di cakrawala dan petir jauh yang menyala lembut (tidak berkedip).
@@ -56,4 +56,13 @@
 - File: `storm-sea.js` (laut, langit, pulau, mercusuar, hewan; bisa dipakai lagi di scene 7), `battle-magic.js` (semburan, perisai air, perisai selendang, ombak besar), `battle-scene.js` (layout, beat, opening, tap). Opening dan tap memainkan fungsi beat yang sama.
 - Kamera orbit 360° dekat Nezha, look-up 60°, `stormGround` menjaga kamera dari batu dan mercusuar.
 
-Thumbnail akhir dan scene 7–10 masih menunggu fase selanjutnya.
+## Scene 7 — The Dragon King's Wrath (`storm`)
+- Lokasi: kota Chentang dari scene 2 dalam badai (`createChentang` dengan opsi `storm` dan `clear`). Hujan miring, awan gelap, petir lembut, air laut yang naik ke jalan, teras pengungsian berpaviliun dengan dua tangga, panggung marmer tempat Nezha berdiri, gong peringatan, perahu penolong, kios dan lentera.
+- Karakter: Nezha, Raja Naga Ao Guang (naga 30 unit), empat penduduk yang berjalan sendiri antara alun-alun dan teras, satu keluarga bebek.
+- Opening 14 detik: gong berbunyi, penduduk naik ke teras, Ao Guang menembus awan dan melayang di atas alun-alun, semburan airnya ditahan kubah selendang di atas teras, lalu Nezha menyerahkan cincin dan selendangnya; hujan berhenti, air surut dan langit menjadi cerah. Sesudahnya kekuatan Nezha kembali agar permainan bisa diulang. Reduced motion langsung ke posisi bermain.
+- Tap Nezha (bergantian): kubah selendang → menyerahkan kekuatan (badai berhenti sebentar). Tap Ao Guang (bergantian): mengaum dengan petir dan air naik → terbang satu putaran mengelilingi kota. Tap gong: semua penduduk naik ke teras. Empat aksi pertama punya kamera sinematik.
+- Tap lain: penduduk, perahu, bebek, kios, lentera, awan petir.
+- File: `ao-guang.js` (`createDragonKing`, dipakai lagi di scene 9), `flood-town.js` (air, hujan, teras, panggung, gong, bebek), `wrath-scene.js` (layout, beat, opening, tap). Penduduk memakai `trail` dan `goTo(0..1)` di `villagers.js`.
+- Kamera orbit 360° dekat Nezha, look-up 60°, `floodGround` menjaga kamera dari bangunan.
+
+Thumbnail akhir dan scene 8–10 masih menunggu fase selanjutnya.

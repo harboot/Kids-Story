@@ -31,6 +31,9 @@ export const SOUNDS=Object.freeze({
   thunder:bell([38,34,31],.030,{step:.26,duration:1.1,wave:'triangle'}),
   wave:bell([45,52,57,64,60,52],.028,{step:.20,duration:.6,wave:'triangle'}),
   spout:bell([64,69,73,76,81,85],.026,{step:.16,duration:.4}),
+  gong:bell([43,55,50,62],.040,{step:.07,duration:1.5}),
+  king:bell([31,38,43,41,36],.036,{step:.24,duration:1.0,wave:'triangle'}),
+  duck:bell([70,66,70,65],.024,{step:.15,duration:.16}),
   guard:bell([84,79,88],.030,{step:.10,duration:.5}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
