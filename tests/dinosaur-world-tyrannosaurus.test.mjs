@@ -92,3 +92,65 @@ test('T. rex deep ambient call is original and scene-scoped',()=>{
   assert.ok(played.some(notes=>notes[0][0]===34&&notes.length===3));
   channel.stopped=false;loader.unload();assert.ok(channel.stopped);
 });
+
+import {createTyrannosaurusAR} from '../stories/dinosaur-world/ar-adapter.js';
+import {disposeObjectTree} from '../core/scene-loader.js';
+function inside(mesh,point){
+  const dir=new THREE.Vector3(.73,.42,.23).normalize(),ray=new THREE.Raycaster(point,dir);
+  const side=mesh.material.side;mesh.material.side=THREE.DoubleSide;
+  try{
+    const hit=ray.intersectObject(mesh)[0];
+    return !!hit&&hit.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0;
+  }finally{mesh.material.side=side;}
+}
+
+
+function checkRexConnections(root){
+  const f=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
+  const torso=f('Torso surface'),neck=f('Neck surface'),skull=f('Skull surface'),tail=f('Tail surface'),jaw=f('Lower jaw');
+  const check=(a,b,joint)=>assert.ok(inside(a,point(joint))&&inside(b,point(joint)),a.name+' to '+b.name+' connected');
+  const cap=(a,b,count,last=false)=>{
+    const p=a.geometry.attributes.position,v=new THREE.Vector3(),start=last?p.count-count:0;
+    for(let j=0;j<count;j+=4)assert.ok(inside(b,v.fromBufferAttribute(p,start+j).applyMatrix4(a.matrixWorld)),a.name+' cap hidden in '+b.name);
+  };
+  cap(neck,torso,32);cap(neck,skull,32,true);cap(tail,torso,32,true);
+  check(torso,neck,f('Muscular neck'));check(torso,tail,f('Balancing tail'));check(skull,f('Jaw surface'),jaw);
+  for(const arm of root.children.filter(o=>o.name==='Two-finger forelimb')){
+    const upper=arm.getObjectByName('Upper arm surface');
+    cap(upper,torso,18);check(torso,upper,arm);
+    cap(arm.getObjectByName('Finger 1'),arm.getObjectByName('Palm'),12);
+    cap(arm.getObjectByName('Finger 2'),arm.getObjectByName('Palm'),12);
+  }
+  for(const leg of root.children.filter(o=>o.name==='Powerful hind leg')){
+    const thigh=leg.getObjectByName('Thigh surface'),shin=leg.getObjectByName('Lower leg'),lower=shin.getObjectByName('Shin surface'),foot=shin.getObjectByName('Foot');
+    cap(thigh,torso,28);check(torso,thigh,leg);check(thigh,lower,shin);check(lower,foot.getObjectByName('Ankle and foot'),foot);
+  }
+}
+test('T. rex head, jaw, tail and limbs stay connected through idle, walking, feeding, drinking and tap actions',()=>{
+  const world=new THREE.Scene(),kit=createSceneKit(THREE,world,{flatShading:true});
+  const herd=REX_HERD.map(o=>createTyrannosaurus(THREE,world,kit,()=>{},o));
+  try{
+    for(const behavior of [{},{walk:1},{rest:1},{eat:1},{drink:1}]){
+      for(let f=0;f<120;f++){
+        for(const d of herd){d.setBehavior({...behavior,stride:f*.07});d.update(1/60);}
+        if(f%8===0){world.updateMatrixWorld(true);for(const d of herd)checkRexConnections(d.object);}
+      }
+    }
+    for(let action=0;action<3;action++){
+      for(const d of herd){d.setBehavior({});d.onTap();}
+      for(let f=0;f<200;f++){
+        for(const d of herd)d.update(1/60);
+        if(f%10===0){world.updateMatrixWorld(true);for(const d of herd)checkRexConnections(d.object);}
+      }
+    }
+  }finally{disposeObjectTree(world);}
+});
+test('AR T. rex uses the revised connected anatomy through automatic actions',()=>{
+  const {object,update}=createTyrannosaurusAR({THREE});
+  try{
+    for(let f=0;f<60*20;f++){
+      update(1/60);
+      if(f%8===0){object.updateMatrixWorld(true);checkRexConnections(object.getObjectByName('tyrannosaurus'));}
+    }
+  }finally{disposeObjectTree(object);}
+});
