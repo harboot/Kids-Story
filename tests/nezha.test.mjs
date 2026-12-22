@@ -11,12 +11,13 @@ import {PALACE_INTRO,TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha
 import {BATTLE_INTRO,BATTLE_TAPS,stormGround} from '../stories/nezha/battle-scene.js';
 import {WRATH_INTRO,WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
 import {LOTUS_INTRO,LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js';
+import {FESTIVAL_INTRO,FESTIVAL_TAPS,festivalGround} from '../stories/nezha/festival-scene.js';
 import {PEACE_INTRO,PEACE_TAPS,realmGround} from '../stories/nezha/peace-scene.js';
 import {buildScene,measureScene,checkMergeSafety,checkCameraClearance,checkScaleAndTempo} from './helpers/story-checks.mjs';
-test('Nezha registered in Legends; nine completed scenes exposed',()=>{
+test('Nezha registered in Legends; ten completed scenes exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
   assert.equal(plannedScenes.length,10);
-  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus','hero']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus','hero','festival']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
 test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
@@ -89,6 +90,7 @@ checkCameraClearance('nezha',[
   {name:'battle',plan:BATTLE_INTRO,ground:stormGround},...Object.entries(BATTLE_TAPS).map(([name,plan])=>({name:'battle '+name,plan,ground:stormGround})),
   {name:'wrath',plan:WRATH_INTRO,ground:floodGround},...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
   {name:'lotus',plan:LOTUS_INTRO,ground:lakeGround},...Object.entries(LOTUS_TAPS).map(([name,plan])=>({name:'lotus '+name,plan,ground:lakeGround})),
-  {name:'hero',plan:PEACE_INTRO,ground:realmGround},...Object.entries(PEACE_TAPS).map(([name,plan])=>({name:'hero '+name,plan,ground:realmGround}))
+  {name:'hero',plan:PEACE_INTRO,ground:realmGround},...Object.entries(PEACE_TAPS).map(([name,plan])=>({name:'hero '+name,plan,ground:realmGround})),
+  {name:'festival',plan:FESTIVAL_INTRO,ground:festivalGround},...Object.entries(FESTIVAL_TAPS).map(([name,plan])=>({name:'festival '+name,plan,ground:festivalGround}))
 ]);
-checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha',palace:'nezha',prince:'nezha',storm:'nezha',lotus:'nezha',hero:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall|palace-gate|pearl-clam|golden-clam|coral-home|reef-fish|angel-fish|great-wave|thundercloud|waterspout|lighthouse|dolphins|dragon-king|warning-gong|rescue-boat|ducks|grand-lotus|pink-bud|golden-bud|koi|butterflies|storm-clouds|cranes|ao-bing-dragon/,retap:true});
+checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha',palace:'nezha',prince:'nezha',storm:'nezha',lotus:'nezha',hero:'nezha',festival:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall|palace-gate|pearl-clam|golden-clam|coral-home|reef-fish|angel-fish|great-wave|thundercloud|waterspout|lighthouse|dolphins|dragon-king|warning-gong|rescue-boat|ducks|grand-lotus|pink-bud|golden-bud|koi|butterflies|storm-clouds|cranes|ao-bing-dragon|festival-drum|dancing-lion|fireworks/,retap:true});

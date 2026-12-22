@@ -38,4 +38,7 @@ The Dragon King's Wrath sudah dibangun. File baru: `ao-guang.js`, `flood-town.js
 Rebirth of the Lotus sudah dibangun. File baru: `hero-gear.js`, `lotus.js`, `lotus-lake.js`, `lotus-scene.js`, dan `lively.js` (siklus reaksi properti yang dipakai bersama oleh scene 6 sampai 8). Untuk scene 9 dan 10 gunakan karakter `nezha-hero` dengan `travel.ride`/`rush`, `spear.pose(putaran, arah)` dan jalur terbang dari `createDragonTrack`; untuk scene 9 `rock` dan air terjun di `lotus-lake.js` bisa dijadikan pegunungan melayang.
 
 ## Phase 7A — Scene 9
-The Hero of Fire and Wind sudah dibangun. File baru: `cloud-realm.js`, `peace-scene.js`. `ao-guang.js` kini juga memuat `createFlyingDragon` (naga yang melayang dan terbang satu putaran, untuk preset apa pun). Untuk festival scene 10 gunakan itu untuk memanggil Ao Bing, `createChentang` dengan opsi `clear`, `nezha-hero` dengan jalur terbang, dan `createSkyDome` untuk matahari terbit. Scene 10 belum dimulai.
+The Hero of Fire and Wind sudah dibangun. File baru: `cloud-realm.js`, `peace-scene.js`. `ao-guang.js` kini juga memuat `createFlyingDragon` (naga yang melayang dan terbang satu putaran, untuk preset apa pun). Untuk festival scene 10 gunakan itu untuk memanggil Ao Bing, `createChentang` dengan opsi `clear`, `nezha-hero` dengan jalur terbang, dan `createSkyDome` untuk matahari terbit.
+
+## Phase 7B — Scene 10
+The Guardian of Chentang sudah dibangun, jadi kesepuluh scene sudah lengkap. File baru: `festival-town.js`, `festival-scene.js`. Yang tersisa: thumbnail akhir dan perbaikan dari pengujian manual.

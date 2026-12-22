@@ -85,4 +85,14 @@
 - File: `cloud-realm.js` (lautan awan, gunung, awan badai, cincin angin, bangau), `peace-scene.js` (layout, beat, opening, tap). Batu, air terjun, paviliun dan pohon memakai bagian dari `lotus-lake.js`.
 - Kamera orbit 360° dekat Nezha, look-up 60°, `realmGround` menjaga kamera dari gunung.
 
-Thumbnail akhir dan scene 10 masih menunggu fase selanjutnya.
+## Scene 10 — The Guardian of Chentang (`festival`)
+- Lokasi: kota Chentang dari scene 2 pada malam festival. Jendela rumah menyala, untaian lentera merah di antara delapan tiang berhias emas, panggung beratap dengan latar matahari emas, bintang, bulan dan lampion yang melayang di langit.
+- Karakter: Nezha (`nezha-hero`), empat penduduk yang menari dengan kipas sutra (dua di panggung), barongsai, dan Ao Bing dalam bentuk naga yang datang bila dipanggil.
+- Opening 14 detik: genderang berbunyi, Nezha terbang datang dan mendarat di tengah alun-alun, lampion naik ke langit, penduduk menari dan kembang api mekar di atas panggung. Reduced motion langsung ke posisi bermain.
+- Ending (sekitar 14 detik): Nezha dan Ao Bing terbang bersama menuju matahari terbit. Sesudahnya Nezha pulang dan malam festival berlanjut, sehingga ending bisa diulang.
+- Tap Nezha (bergantian): terbang mengelilingi kota → memanggil Ao Bing → ending. Tap Ao Bing: terbang mengelilingi Nezha → ending.
+- Tap lain: meja lampion menerbangkan lampion, rak kembang api, genderang membuat semua penduduk menari, tiap penduduk menari sendiri, barongsai, kios bakpao. Kembang api kecil muncul sendiri secara berkala.
+- File: `festival-town.js` (panggung, lentera, langit, lampion, kembang api, genderang, barongsai), `festival-scene.js` (layout, beat, opening, ending, tap). Tarian kipas adalah opsi `dancer` di `villagers.js`.
+- Kamera orbit 360° dekat Nezha, look-up 60°, `festivalGround` menjaga kamera dari bangunan, panggung dan tiang.
+
+Thumbnail akhir masih menunggu fase selanjutnya.
