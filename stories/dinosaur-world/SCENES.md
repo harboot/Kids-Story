@@ -96,3 +96,12 @@ References:
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/parasaurolophus.html
 - Philip J. Currie Dinosaur Museum, The Real Parasaurolophus: https://dinomuseum.ca/2021/01/the-real-parasaurolophus
 - Averianov, 2014, depositional environment of Dinosaur Park Formation: https://pmc.ncbi.nlm.nih.gov/articles/PMC4141157/
+
+# Scene 6 — Dilophosaurus
+Early Jurassic, Kayenta Formation, Arizona (southwestern North America). A seasonal river valley with multicoloured ochre sediment, eroded sandstone ledges, scattered conifers, moist fern/horsetail banks, high clouds and open sky. Water, weather, insects, fish and pterosaur-like flyers use the shared environment. No modern grassy lawn or dense Cretaceous broadleaf forest. The landscape and exact climate events are artistic interpretations.
+
+Seven original bipedal theropods with parallel cranial crests, elongated skull with a notch, small teeth, muscular hind legs, three weight-bearing toes, long balancing tails and varied colours, including two smaller juveniles. Skin texture, colour, calls and social behaviour are speculative. No neck frill or venom. Tap cycles through an imagined call, head/crest display and non-graphic feeding/foraging motion. Autonomous walking, breathing, blinking, looking, drinking and rest keep the scene active. The shared explorer cinematic, Human View fade, 30/50% focus and seven educational pages remain available.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/dilophosaurus.html
+- Marsh & Rowe (2020), redescription of Dilophosaurus wetherilli: https://doi.org/10.1017/jpa.2020.14
