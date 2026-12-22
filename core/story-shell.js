@@ -133,8 +133,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
       });
     },
     onChange(scene, index, count) {
+      if (active?.ambient) audio.setListener(null);
       active = scene;
-      audio.setListener(null);
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
