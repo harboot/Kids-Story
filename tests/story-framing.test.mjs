@@ -29,3 +29,12 @@ test('orbit distance scale moves the camera along its view line', () => {
   orbit.setDistanceScale(-1);
   assert.equal(orbit.distanceScale, 1.5);
 });
+
+test('long subject portrait framing widens the orbit only, not its distance or Human View',()=>{
+  const long={...frame,portraitFovScale:1.28},aspect=390/844;
+  const standard=adaptStoryFraming(frame,aspect),wider=adaptStoryFraming(long,aspect),human=adaptStoryFraming(long,aspect,{subjectFraming:false});
+  assert.equal(wider.distanceScale,standard.distanceScale);
+  assert.ok(wider.framing.verticalFov>standard.framing.verticalFov);
+  assert.equal(human.framing.verticalFov,standard.framing.verticalFov);
+  assert.equal(adaptStoryFraming(long,16/9).framing.verticalFov,frame.verticalFov);
+});

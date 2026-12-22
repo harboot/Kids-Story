@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createDilophosaurus} from './dilophosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createKayentaHabitat,kayentaHeight,kayentaRiverCenter} from './kayenta.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -14,8 +14,8 @@ import {batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
 export const DILO_EXPLORER=[4.5,kayentaHeight(4.5,-.6),-.6];
-export const DILO_POSE={position:[10.5,4.3,7.9],target:[0,1.8,0]};
-export const DILO_INTRO=revealIntro([DILO_EXPLORER[0],1.05,DILO_EXPLORER[2]],DILO_POSE.target,Math.hypot(10.5,7.9),2.5,Math.atan2(10.5,7.9));
+export const DILO_POSE=dinosaurCameraPose({position:[10.5,4.3,7.9],target:[0,1.8,0]});
+export const DILO_INTRO=revealIntro([DILO_EXPLORER[0],1.05,DILO_EXPLORER[2]],DILO_POSE);
 export const DILO_HERD=Object.freeze([
   {id:'dilophosaurus',yaw:.05},
   {id:'dilophosaurus-west',position:[-8.5,0,.9],yaw:.8,scale:.79,phase:1.5,feeding:true,crestSize:.92,build:1.03,detail:.65,palette:[0xab8058,0xe2c99b,0x694534,0xc2663b,0xe9b15e]},

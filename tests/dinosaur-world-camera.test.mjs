@@ -85,3 +85,35 @@ for(const index of [0,1,2,3,4,5,6,7,8,9])test('Dinosaur View uses shared single/
 
 import {STEGO_INTRO,STEGO_POSE,stegosaurusGround} from '../stories/dinosaur-world/stegosaurus-scene.js';
 for(const scale of [1,1.45])test('Stegosaurus camera reveal clears ground at scale '+scale,()=>assertCameraClear(STEGO_INTRO,stegosaurusGround,26,scale,STEGO_POSE));
+
+// Keep the authored target/direction and shorten the actual orbit by exactly
+// 30%; the last cinematic key must arrive at the same distance and elevation.
+import * as THREE from '../vendor/three.module.min.js';
+import {adaptStoryFraming} from '../core/story-framing.js';
+const previousPositions=[[10,4.8,10],[13.7,5.2,4.8],[4,1.85,3.1],[12.6,4.6,8.2],[13.5,5.3,8.2],[10.5,4.3,7.9],[25,9.6,16.2],[19.5,5.9,10.5],[17,5.85,8.8],[38,11.5,22]];
+for(const [i,previous] of previousPositions.entries())test('Scene '+(i+1)+' orbit is 30% closer, with matching cinematic and full hero framing',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,i);
+  try{
+    const target=new THREE.Vector3(...scene.target),offset=new THREE.Vector3(...previous).sub(target);
+    const expected=offset.multiplyScalar(.7).add(target);
+    assert.ok(expected.distanceTo(new THREE.Vector3(...scene.position))<1e-8);
+    const end=scene.config.intro.keys.at(-1);
+    assert.ok(new THREE.Vector3(end.look[0]+Math.sin(end.angle)*end.distance,end.look[1]+end.height,end.look[2]+Math.cos(end.angle)*end.distance).distanceTo(expected)<1e-8);
+    const hero=scene.tapTargets[0].object;hero.updateWorldMatrix(true,true);
+    for(const aspect of [16/9,9/16,390/844]){
+      const {framing,distanceScale}=adaptStoryFraming(scene.config.framing,aspect);
+      const c=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.07,115);
+      c.position.copy(expected).sub(target).multiplyScalar(distanceScale).add(target);
+      c.lookAt(target);c.updateMatrixWorld(true);
+      const v=new THREE.Vector3();
+      hero.traverse(node=>{
+        if(!node.isMesh||node.material.visible===false)return;
+        const pos=node.geometry.attributes.position;
+        for(let j=0;j<pos.count;j++){
+          v.fromBufferAttribute(pos,j).applyMatrix4(node.matrixWorld).project(c);
+          assert.ok(Math.abs(v.x)<.99&&Math.abs(v.y)<.99,scene.id+' full hero at aspect '+aspect);
+        }
+      });
+    }
+  }finally{loader.unload();}
+});

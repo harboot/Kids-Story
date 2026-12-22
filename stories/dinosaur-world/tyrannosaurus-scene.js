@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createTyrannosaurus} from './tyrannosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createRexHabitat,rexHeight,rexRiverCenter,rexRiverWidth} from './rex-habitat.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
@@ -13,8 +13,8 @@ import {batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
 export const REX_EXPLORER=[5.65,rexHeight(5.65,-2.4),-2.4];
-export const REX_POSE={position:[17.0,5.85,8.8],target:[0,2.75,0]};
-export const REX_INTRO=revealIntro([REX_EXPLORER[0],1.05,REX_EXPLORER[2]],REX_POSE.target,Math.hypot(17.0,8.8),3.10,Math.atan2(17.0,8.8));
+export const REX_POSE=dinosaurCameraPose({position:[17.0,5.85,8.8],target:[0,2.75,0]});
+export const REX_INTRO=revealIntro([REX_EXPLORER[0],1.05,REX_EXPLORER[2]],REX_POSE);
 export const REX_HERD=Object.freeze([
   {id:'tyrannosaurus',yaw:.12},
   {id:'tyrannosaurus-west',position:[-14,0,1],yaw:-.95,scale:.81,phase:1.6,build:1.04,headSize:.98,detail:.65,palette:[0xa18562,0xd3c29b,0x665541,0xb69d79]},

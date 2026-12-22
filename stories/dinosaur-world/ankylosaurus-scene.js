@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createAnkylosaurus} from './ankylosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createLanceHabitat,lanceHeight,lanceRiverCenter} from './lance.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -14,8 +14,8 @@ import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js'
 import {metadata} from './metadata.js';
 
 export const ANKY_EXPLORER=[4.5,lanceHeight(4.5,-.6),-.6];
-export const ANKY_POSE={position:[12.6,4.6,8.2],target:[0,1.30,0]};
-export const ANKY_INTRO=revealIntro([ANKY_EXPLORER[0],1.05,ANKY_EXPLORER[2]],ANKY_POSE.target,Math.hypot(12.6,8.2),3.3,Math.atan2(12.6,8.2));
+export const ANKY_POSE=dinosaurCameraPose({position:[12.6,4.6,8.2],target:[0,1.30,0]});
+export const ANKY_INTRO=revealIntro([ANKY_EXPLORER[0],1.05,ANKY_EXPLORER[2]],ANKY_POSE);
 export const ANKY_HERD=Object.freeze([
   {id:'ankylosaurus',yaw:.05},
   {id:'ankylosaurus-west',position:[-9.1,0,1.3],yaw:.8,scale:.80,phase:1.7,feeding:true,armour:.92,clubSize:.94,build:1.02,detail:.65,palette:[0x8d805a,0xb9a680,0x55553c,0xa49a70,0xd4bb87]},

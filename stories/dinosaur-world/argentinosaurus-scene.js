@@ -1,3 +1,4 @@
+import {dinosaurCameraPose} from './dinosaur-engine.js';
 import {createStoryScene,toTapTarget} from '../../core/story-scene.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 import {mergeRigidParts} from '../../core/merge-parts.js';
@@ -12,13 +13,14 @@ import {batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
 export const ARGENTINO_EXPLORER=[9,argentinaHeight(9,2.5),2.5];
-export const ARGENTINO_POSE={position:[38,11.5,22],target:[0,5.8,-.5]};
-const angle=Math.atan2(38,22.5),distance=Math.hypot(38,22.5);
+export const ARGENTINO_POSE=dinosaurCameraPose({position:[38,11.5,22],target:[0,5.8,-.5]});
+const dx=ARGENTINO_POSE.position[0]-ARGENTINO_POSE.target[0],dz=ARGENTINO_POSE.position[2]-ARGENTINO_POSE.target[2];
+const angle=Math.atan2(dx,dz),distance=Math.hypot(dx,dz),height=ARGENTINO_POSE.position[1]-ARGENTINO_POSE.target[1];
 export const ARGENTINO_INTRO={duration:14,absolute:true,keys:[
   {t:0,look:[9,1.05,2.5],angle:1.1,distance:2.9,height:.85},
   {t:2,look:[9,1.15,2.5],angle:1.1,distance:3.1,height:1.05},
-  {t:7,look:[2.2,4.3,0],angle:1.03,distance:distance*.67,height:3.15},
-  {t:12,look:ARGENTINO_POSE.target,angle,distance,height:5.7},
+  {t:7,look:[2.2,4.3,0],angle:1.03,distance:distance*.67,height:height*.72},
+  {t:12,look:ARGENTINO_POSE.target,angle,distance,height},
 ]};
 export const ARGENTINO_HERD=Object.freeze([
   {id:'argentinosaurus',yaw:.03},
@@ -55,7 +57,7 @@ export function argentinoBrowseTrees(){
 }
 export function createArgentinosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='argentinosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...ARGENTINO_POSE,intro:ARGENTINO_INTRO,lookUpLimit:85,orbitGround:argentinaHeight});
+  const template=createStoryScene({...meta,renderScene:scene,...ARGENTINO_POSE,intro:ARGENTINO_INTRO,framing:{portraitFovScale:1.28},lookUpLimit:85,orbitGround:argentinaHeight});
   const clearSpots=ARGENTINO_HERD.flatMap((o,i)=>{
     const [x,,z]=o.position??[0,0,0],p=ARGENTINO_PLANS[i].point??[x,z],s=o.scale??1;
     return Array.from({length:6},(_,j)=>[x+(p[0]-x)*j/5,z+(p[1]-z)*j/5,10.8*s]);

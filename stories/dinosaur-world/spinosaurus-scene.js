@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createSpinosaurus} from './spinosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createKemKemHabitat,kemKemHeight,kemKemRiverCenter,kemKemRiverWidth,kemKemWaterAt} from './kem-kem.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
@@ -14,8 +14,8 @@ import {metadata} from './metadata.js';
 
 const nearBank=x=>kemKemRiverCenter(x)+kemKemRiverWidth(x),farBank=x=>kemKemRiverCenter(x)-kemKemRiverWidth(x);
 export const SPINO_EXPLORER=[5.9,kemKemHeight(5.9,2.6),2.6];
-export const SPINO_POSE={position:[19.5,5.9,10.5],target:[0,2.8,.4]};
-export const SPINO_INTRO=revealIntro([SPINO_EXPLORER[0],1.05,SPINO_EXPLORER[2]],SPINO_POSE.target,Math.hypot(19.5,10.1),3.1,Math.atan2(19.5,10.1));
+export const SPINO_POSE=dinosaurCameraPose({position:[19.5,5.9,10.5],target:[0,2.8,.4]});
+export const SPINO_INTRO=revealIntro([SPINO_EXPLORER[0],1.05,SPINO_EXPLORER[2]],SPINO_POSE);
 export const SPINO_HERD=Object.freeze([
   {id:'spinosaurus',yaw:Math.PI},
   {id:'spinosaurus-west',position:[-13.5,0,3.2],yaw:Math.PI,scale:.79,phase:1.6,sailSize:.95,build:1.04,detail:.65,palette:[0x648e86,0xc5c39d,0x375f5b,0x99614d,0xd6a77c]},
@@ -36,7 +36,7 @@ export const SPINO_PLANS=Object.freeze([
 ]);
 export function createSpinosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='spinosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...SPINO_POSE,intro:SPINO_INTRO,orbitGround:kemKemHeight,lookUpLimit:82});
+  const template=createStoryScene({...meta,renderScene:scene,...SPINO_POSE,intro:SPINO_INTRO,framing:{portraitFovScale:1.08},orbitGround:kemKemHeight,lookUpLimit:82});
   const clearSpots=SPINO_HERD.flatMap((o,i)=>{
     const [x,,z]=o.position??[0,0,0],p=SPINO_PLANS[i].point??[x,z],s=o.scale??1;
     return Array.from({length:7},(_,j)=>[x+(p[0]-x)*j/6,z+(p[1]-z)*j/6,4.8*s]);

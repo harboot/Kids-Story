@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createTriceratops} from './triceratops.js';
 import {createExplorer} from './explorer.js';
 import {createPrehistoricMeadow,meadowHeight,riverCenter} from './environment.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {TRICERATOPS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -13,7 +13,7 @@ import {createDinosaurAmbient} from './ambient.js';
 import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 export const EXPLORER=[3.1,0,3.2];
-export const TRICERATOPS_POSE={position:[10,4.8,10],target:[0,1.75,0]};
+export const TRICERATOPS_POSE=dinosaurCameraPose({position:[10,4.8,10],target:[0,1.75,0]});
 export const triceratopsGround=meadowHeight;
 export const HERD=Object.freeze([
   {id:'triceratops'},
@@ -24,7 +24,7 @@ export const HERD=Object.freeze([
   {id:'triceratops-east',position:[8.8,0,1.3],yaw:1.53,scale:.78,hornSize:.67,frillWidth:.89,build:1.04,palette:[0x788d51,0xbbbd82,0x4c683b,0x9e673d,0xd5ab60],phase:6.7,feeding:true,detail:.65},
   {id:'triceratops-southwest',position:[-8.3,0,6.6],yaw:.66,scale:.53,hornSize:.58,frillWidth:.86,build:1.06,palette:[0x9a8c58,0xc4b47d,0x6d7042,0xc08449,0xe0bc74],phase:8.4,detail:.65},
 ]);
-export const TRICERATOPS_INTRO=revealIntro([EXPLORER[0],1.05,EXPLORER[2]],TRICERATOPS_POSE.target,Math.hypot(10,10),3.05);
+export const TRICERATOPS_INTRO=revealIntro([EXPLORER[0],1.05,EXPLORER[2]],TRICERATOPS_POSE);
 export function createTriceratopsScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,...TRICERATOPS_POSE,

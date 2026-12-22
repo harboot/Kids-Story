@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createParasaurolophus} from './parasaurolophus.js';
 import {createExplorer} from './explorer.js';
 import {createDinosaurParkHabitat,parkHeight,parkRiverCenter} from './dinosaur-park.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -14,8 +14,8 @@ import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js'
 import {metadata} from './metadata.js';
 
 export const PARA_EXPLORER=[4.8,parkHeight(4.8,-.7),-.7];
-export const PARA_POSE={position:[13.5,5.3,8.2],target:[0,2.15,0]};
-export const PARA_INTRO=revealIntro([PARA_EXPLORER[0],1.05,PARA_EXPLORER[2]],PARA_POSE.target,Math.hypot(13.5,8.2),3.15,Math.atan2(13.5,8.2));
+export const PARA_POSE=dinosaurCameraPose({position:[13.5,5.3,8.2],target:[0,2.15,0]});
+export const PARA_INTRO=revealIntro([PARA_EXPLORER[0],1.05,PARA_EXPLORER[2]],PARA_POSE);
 export const PARA_HERD=Object.freeze([
   {id:'parasaurolophus',yaw:.05},
   {id:'parasaurolophus-west',position:[-9.7,0,.9],yaw:.8,scale:.79,phase:1.5,feeding:true,crestSize:.92,build:1.03,detail:.65,palette:[0x8b9a70,0xd4c79a,0x4b6d59,0xb97d40,0xe0bc75]},

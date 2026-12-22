@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createVelociraptor} from './velociraptor.js';
 import {createExplorer} from './explorer.js';
 import {createDjadokhta,djadokhtaHeight} from './djadokhta.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -13,8 +13,8 @@ import {createDinosaurAmbient} from './ambient.js';
 import {metadata} from './metadata.js';
 
 export const RAPTOR_EXPLORER=[1.7,djadokhtaHeight(1.7,-.55),-.55];
-export const RAPTOR_POSE={position:[4.0,1.85,3.1],target:[0,.57,0]};
-export const RAPTOR_INTRO=revealIntro([RAPTOR_EXPLORER[0],1.05,RAPTOR_EXPLORER[2]],RAPTOR_POSE.target,Math.hypot(4,3.1),1.28,Math.atan2(4,3.1));
+export const RAPTOR_POSE=dinosaurCameraPose({position:[4.0,1.85,3.1],target:[0,.57,0]});
+export const RAPTOR_INTRO=revealIntro([RAPTOR_EXPLORER[0],1.05,RAPTOR_EXPLORER[2]],RAPTOR_POSE);
 export const RAPTOR_HERD=Object.freeze([
   {id:'velociraptor',yaw:.1},
   {id:'velociraptor-west',position:[-2.8,0,.35],yaw:.6,scale:.87,phase:1.7,build:1.06,feeding:true,palette:[0xa76c40,0xe6c49a,0x654d38,0xc49b5e]},
