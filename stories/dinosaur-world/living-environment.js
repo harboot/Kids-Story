@@ -98,10 +98,10 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     windPlants.push({m,points});
   }
   // A low-cost second forest layer adds visual depth behind the detailed trees.
-  const forestCount=jurassic?34:29,stems=batch('Distant forest trunks',new THREE.CylinderGeometry(.55,1,1,6),matte(0x75573d),forestCount);
+  const forestCount=jurassic?26:29,stems=batch('Distant forest trunks',new THREE.CylinderGeometry(.55,1,1,6),matte(0x75573d),forestCount);
   const crowns=batch('Distant forest crowns',new THREE.IcosahedronGeometry(1,0),matte(0x315e3c),forestCount*3);
   for(let i=0;i<forestCount;i++){
-    const a=i/forestCount*TAU+rnd()*.06,r=35+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r,h=9+rnd()*10,y=ground(x,z);
+    const base=i/forestCount*TAU,a=base+rnd()*.06+(jurassic?.19*Math.sin(base*4):0),r=35+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r,h=9+rnd()*10,y=ground(x,z);
     matrix(stems,i,x,y+h*.38,z,h*.027,h*.76,h*.027);
     for(let k=0;k<3;k++){
       const w=h*(.24-k*.053),yy=y+h*(.58+k*.17);
