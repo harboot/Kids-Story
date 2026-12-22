@@ -31,8 +31,11 @@ test('Brachiosaurus is a giant high-shouldered sauropod with a continuous moving
   d.onTap();d.onTap();assert.deepEqual(sounds,['brachioCall','nod','eat']);assert.equal(herd[1].actions.current,-1);
   d.setBehavior({drink:1});for(let i=0;i<240;i++)d.update(1/60);
   assert.ok(neck.position.y+head.position.y<1.0);
-  const ray=new THREE.Raycaster(new THREE.Vector3(10,7,4),new THREE.Vector3(-1,0,0));
-  d.reset();world.updateMatrixWorld(true);assert.ok(ray.intersectObject(d.object.getObjectByName('Continuous neck surface')).length>0,'neck exterior is raycastable');
+  d.reset();world.updateMatrixWorld(true);
+  const surface=d.object.getObjectByName('Continuous neck surface'),p=surface.geometry.attributes.position;
+  const centre=new THREE.Vector3().fromBufferAttribute(p,16*32).add(new THREE.Vector3().fromBufferAttribute(p,16*32+16)).multiplyScalar(.5).applyMatrix4(surface.matrixWorld);
+  const ray=new THREE.Raycaster(centre.clone().add(new THREE.Vector3(10,0,0)),new THREE.Vector3(-1,0,0));
+  assert.ok(ray.intersectObject(surface).length>0,'neck exterior is raycastable');
 });
 
 test('Morrison upper floodplain supports a large herd, tall browse trees, safe routes and full giant framing',()=>{
@@ -90,4 +93,65 @@ test('Brachiosaurus uses a distinct low ambient call and scoped sound cleanup',(
   for(let i=0;i<40*60;i++){scene.update(1/60);scene.ambient.update(1/60,true);}
   assert.ok(played.some(notes=>notes[0][0]===34&&notes.length===2));
   channel.stopped=false;loader.unload();assert.ok(channel.stopped);
+});
+
+import {createBrachiosaurusAR} from '../stories/dinosaur-world/ar-adapter.js';
+import {disposeObjectTree} from '../core/scene-loader.js';
+function inside(mesh,point){
+  const dir=new THREE.Vector3(.73,.42,.23).normalize(),ray=new THREE.Raycaster(point,dir);
+  const side=mesh.material.side;mesh.material.side=THREE.DoubleSide;
+  try{
+    const hit=ray.intersectObject(mesh)[0];
+    return !!hit&&hit.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0;
+  }finally{mesh.material.side=side;}
+}
+function checkBrachioConnections(root){
+  const f=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
+  const torso=f('Torso surface'),neck=f('Continuous neck surface'),skull=f('Skull surface'),tail=f('Balancing tail'),jaw=f('Lower jaw');
+  const p=neck.geometry.attributes.position,v=new THREE.Vector3();
+  // Sample actual ring vertices: the open neck ends must be completely buried.
+  for(let j=0;j<32;j+=4){
+    assert.ok(inside(torso,v.fromBufferAttribute(p,j).applyMatrix4(neck.matrixWorld)),'neck root ring buried in chest');
+    assert.ok(inside(skull,v.fromBufferAttribute(p,p.count-32+j).applyMatrix4(neck.matrixWorld)),'neck tip ring buried in skull');
+  }
+  assert.ok(inside(torso,point(tail))&&inside(f('Tail surface'),point(tail)),'tail attached');
+  const capBuried=(mesh,count)=>{const pos=mesh.geometry.attributes.position;for(let j=0;j<count;j+=4)assert.ok(inside(torso,v.fromBufferAttribute(pos,j).applyMatrix4(mesh.matrixWorld)),mesh.name+' cap hidden inside torso');};
+  capBuried(f('Tail surface'),32);
+  assert.ok(inside(skull,point(jaw))&&inside(f('Jaw surface'),point(jaw)),'jaw attached');
+  for(const leg of root.children.filter(n=>/^(Foreleg|Hindleg)$/.test(n.name))){
+    const shin=leg.getObjectByName('Lower leg'),foot=leg.getObjectByName('Foot');
+    assert.ok(inside(torso,point(leg))&&inside(leg.getObjectByName('Upper leg surface'),point(leg)),'shoulder or hip inside torso');
+    capBuried(leg.getObjectByName('Upper leg surface'),28);
+    assert.ok(inside(leg.getObjectByName('Upper leg surface'),point(shin))&&inside(shin.getObjectByName('Lower leg surface'),point(shin)),'knee remains connected');
+    assert.ok(inside(shin.getObjectByName('Lower leg surface'),point(foot))&&inside(foot.getObjectByName('Foot surface'),point(foot)),'ankle remains connected');
+  }
+}
+test('Brachiosaurus neck, tail and joint surfaces remain connected through gait, call, browsing and drinking',()=>{
+  const world=new THREE.Scene(),kit=createSceneKit(THREE,world,{flatShading:true});
+  const herd=BRACHIO_HERD.map(o=>createBrachiosaurus(THREE,world,kit,()=>{},o));
+  try{
+    for(const behavior of [{},{walk:1},{rest:1},{eat:1},{drink:1}]){
+      for(const d of herd)d.setBehavior(behavior);
+      for(let f=0;f<120;f++){
+        for(const d of herd){d.setBehavior({...behavior,stride:f*.07});d.update(1/60);}
+        if(f%8===0){world.updateMatrixWorld(true);for(const d of herd)checkBrachioConnections(d.object);}
+      }
+    }
+    for(let action=0;action<3;action++){
+      for(const d of herd){d.setBehavior({});d.onTap();}
+      for(let f=0;f<200;f++){
+        for(const d of herd)d.update(1/60);
+        if(f%10===0){world.updateMatrixWorld(true);for(const d of herd)checkBrachioConnections(d.object);}
+      }
+    }
+  }finally{disposeObjectTree(world);}
+});
+test('AR Brachiosaurus uses the revised fully connected anatomy through all automatic actions',()=>{
+  const {object,update}=createBrachiosaurusAR({THREE});
+  try{
+    for(let f=0;f<60*20;f++){
+      update(1/60);
+      if(f%8===0){object.updateMatrixWorld(true);checkBrachioConnections(object.getObjectByName('brachiosaurus'));}
+    }
+  }finally{disposeObjectTree(object);}
 });
