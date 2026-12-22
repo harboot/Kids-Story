@@ -15,7 +15,7 @@ export const STEGOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Size',text:'Large Stegosaurus could reach about 9 metres long. Its rear legs were longer than its front legs, giving it a high, rounded back.'}),
   Object.freeze({title:'Food',text:'Its small head and beak helped it eat low-growing plants. Ferns and cycads were common plants in its habitat.'}),
   Object.freeze({title:'Plates & Spikes',text:'Its back plates may have helped with display or other functions. Four long spikes on its tail could help it defend itself.'}),
-  Object.freeze({title:'Habitat',text:'The Morrison floodplains had rivers, conifers, ferns, cycads and ginkgo trees. There were no modern grassy lawns or flowering meadows.'}),
+  Object.freeze({title:'Habitat',text:'Stegosaurus lived on warm floodplains with rivers, seasonal dry spells, conifers, ferns, cycads and ginkgo trees. There were no modern grassy lawns.'}),
   Object.freeze({title:'Life & Fossils',text:'Fossils teach us how its bones, plates and spikes were arranged. Scientists do not know its exact colours or whether it regularly lived in groups.'}),
 ]);
 export const scenes = Object.freeze([Object.freeze({

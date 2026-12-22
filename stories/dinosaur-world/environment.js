@@ -1,3 +1,4 @@
+import {createMorrisonHabitat,morrisonChannel,morrisonChannelDepth,morrisonWetMargin} from './morrison.js';
 import {createHellCreekHabitat,backwaterDepth,poolDistance,wetPoolMargin,HELL_CREEK_POOLS} from './hell-creek.js';
 import {createPrehistoricWeather} from './prehistoric-weather.js';
 import {createLivingEnvironment} from './living-environment.js';
@@ -16,11 +17,11 @@ function floodplainHeight(x,z,course){
 }
 
 export const meadowHeight=(x,z)=>floodplainHeight(x,z,riverCenter)-backwaterDepth(x,z);
-export const jurassicHeight=(x,z)=>floodplainHeight(x,z,jurassicRiverCenter);
+export const jurassicHeight=(x,z)=>floodplainHeight(x,z,jurassicRiverCenter)-morrisonChannelDepth(x,z,jurassicRiverCenter);
 
 export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpots=[],movingShadows=false}={}){
   const course=jurassic?jurassicRiverCenter:riverCenter,ground=jurassic?jurassicHeight:meadowHeight;
-  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:jurassic?[25,69]:[19,61],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
+  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{sky:jurassic?0xb9dbe5:0x9ed9f0,fog:jurassic?[25,69]:[19,61],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
   // Refresh the shadow map at a capped interval when the herd moves; static
   // environments still refresh only on scene load.
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -31,13 +32,24 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   let seed=jurassic?846:123;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const geometry=new THREE.PlaneGeometry(100,100,140,140);geometry.rotateX(-Math.PI/2);
   const pos=geometry.attributes.position,colors=[];
-  const green=new THREE.Color(jurassic?0x9a915d:0x648747),deep=new THREE.Color(jurassic?0x667449:0x3f6437),dry=new THREE.Color(jurassic?0xc49c6b:0x85764b),sand=new THREE.Color(jurassic?0xc9ad83:0x80694c);
+  const green=new THREE.Color(jurassic?0xb9a075:0x648747),deep=new THREE.Color(jurassic?0x967c5e:0x3f6437),dry=new THREE.Color(jurassic?0xc48e69:0x85764b),sand=new THREE.Color(jurassic?0xd9c49b:0x80694c);
   const wetMud=new THREE.Color(0x66523d),litter=new THREE.Color(0x827151);
+  const clay=new THREE.Color(0xa96f55),fernSoil=new THREE.Color(0x89904e);
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i),d=Math.abs(z-course(x)),y=ground(x,z);pos.setY(i,y);
     const wave=.5+.23*Math.sin(x*.42+Math.cos(z*.25)*2.2)+.17*Math.cos(z*.56+x*.16)+.055*Math.sin(x*2.7+z*1.8);
     const c=green.clone().lerp(deep,Math.max(0,Math.min(1,wave))).lerp(dry,.5*Math.max(0,Math.sin(x*.23-z*.3)));
     if(d<4.5)c.lerp(sand,Math.max(0,Math.min(1,(4.5-d)/1.15)));
+    if(jurassic){
+      // Rust-red exposed mudstone patches with muted olive vegetation near water.
+      const channel=morrisonChannel(x,course);
+      const margin=channel.width>.1?Math.abs(z-channel.z):100;
+      const patch=Math.max(0,Math.sin(x*.19+Math.cos(z*.21)*2)*Math.cos(z*.27));
+      c.lerp(clay,patch*.7);
+      c.lerp(fernSoil,.64*Math.max(0,1-Math.abs(Math.min(d,margin)-5.5)/4));
+      if(margin<channel.width+1.5)c.lerp(sand,Math.max(0,Math.min(1,(channel.width+1.5-margin)/1.4)));
+      if(d<3.25)c.lerp(sand,.85);
+    }
     if(!jurassic){
       // Moist, irregular banks and fallen-leaf colors baked into the terrain.
       const margin=Math.min(...HELL_CREEK_POOLS.map(p=>poolDistance(p,x,z)));
@@ -63,23 +75,26 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   // Late Maastrichtian Hell Creek: low floodplain, mixed broadleaf woodland,
   // taller scattered conifers, palms, and a fern/horsetail understory.
   const plants=createPlantLibrary(THREE,scene,kit);
-  for(let i=0;i<32;i++){
-    const a=i/32*Math.PI*2+.10*rnd(),r=23+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r;
-    if(Math.abs(z-course(x))<3.9)continue;
+  const perimeterCount=jurassic?22:32;
+  for(let i=0;i<perimeterCount;i++){
+    const base=i/perimeterCount*Math.PI*2,a=base+.10*rnd()+(jurassic?.24*Math.sin(base*4):0),r=23+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(Math.abs(z-course(x))<3.9||(jurassic&&morrisonWetMargin(x,z,course)))continue;
     const type=jurassic?(i%5===0?'ginkgo':'conifer'):(i%7===0?'palm':i%4===0?'conifer':'broadleaf');
     plants.tree({x,z,y:ground(x,z),height:type==='conifer'?(jurassic?18:15)+rnd()*5:type==='palm'?9+rnd()*3:10+rnd()*7,type,seed:100+i});
   }
   // Tall foreground-but-outside-camera-orbit trees frame the floodplain, with
   // distant broad low hills instead of alpine mountain peaks.
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4+.3,r=34+rnd()*5;
-    plants.tree({x:Math.sin(a)*r,z:Math.cos(a)*r,y:0,height:15+rnd()*4,type:jurassic?'conifer':i%3===0?'conifer':'broadleaf',seed:330+i});
+  for(let i=0;i<(jurassic?5:8);i++){
+    const a=i*Math.PI/(jurassic?2.5:4)+.3,r=34+rnd()*5,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(jurassic&&morrisonWetMargin(x,z,course))continue;
+    plants.tree({x,z,y:jurassic?ground(x,z):0,height:15+rnd()*4,type:jurassic?'conifer':i%3===0?'conifer':'broadleaf',seed:330+i});
   }
-  for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=43+rnd()*6;
+  if(jurassic)createMorrisonHabitat(THREE,scene,kit,{course,ground,water});
+  else for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=43+rnd()*6;
     const hill=mesh(facet,matte(jurassic?(i%2?0xb7a181:0xb29c80):(i%2?0x819e8c:0x96b19a)),Math.sin(a)*r,-2,Math.cos(a)*r,9+rnd()*7,4+rnd()*4,8+rnd()*5);hill.rotation.y=rnd()*6;}
   // Moss is part of the colored terrain, no grass carpet. Scattered low herbs,
   // ferns and horsetails concentrate near moist ground and the riverbank.
-  const protectedSpot=(x,z)=>(!jurassic&&wetPoolMargin(x,z))||Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1||clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r);
+  const protectedSpot=(x,z)=>(jurassic?morrisonWetMargin(x,z,course):wetPoolMargin(x,z))||Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1||clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r);
   for(let i=0;i<48;i++){
     const a=rnd()*Math.PI*2,r=5+rnd()*17,x=Math.sin(a)*r,z=Math.cos(a)*r;
     if(Math.abs(z-course(x))<3.4||protectedSpot(x,z))continue;
@@ -93,6 +108,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   // clearing and orbit path free of tall obstructions.
   if(jurassic)for(let i=0;i<15;i++){
     const x=-32+i*4.5,z=course(x)-5.5-rnd()*2.2,y=ground(x,z);
+    if(morrisonWetMargin(x,z,course))continue;
     const b=mesh(facet,matte(i%2?0xc5a27d:0xb99671),x,y+.27,z,.8+rnd()*1.2,.5+rnd()*.55,.7+rnd()*.85);b.rotation.y=rnd()*6;
   }
   // Main interactive adult's feeding patch and waterside vegetation.
@@ -102,7 +118,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   // A lightweight sky dome keeps the horizon pale and the zenith a deeper blue.
   // It is visual only (no shadows, fog, or tap picking).
   const skyGeometry=new THREE.SphereGeometry(90,32,16),skyColors=[];
-  const horizon=new THREE.Color(0x9ed9f0),zenith=new THREE.Color(0x438bc9);
+  const horizon=new THREE.Color(jurassic?0xc8e1e5:0x9ed9f0),zenith=new THREE.Color(jurassic?0x5397ce:0x438bc9);
   const skyPos=skyGeometry.attributes.position;
   for(let i=0;i<skyPos.count;i++){
     const height=Math.max(0,skyPos.getY(i)/90);

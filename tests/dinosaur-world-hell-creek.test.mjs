@@ -6,7 +6,7 @@ import {buildScene,measureScene} from './helpers/story-checks.mjs';
 import {HELL_CREEK_POOLS,poolDistance} from '../stories/dinosaur-world/hell-creek.js';
 import {meadowHeight,jurassicHeight} from '../stories/dinosaur-world/environment.js';
 
-test('Hell Creek has carved backwaters, wet-bank plants and denser forest without affecting Jurassic scene',()=>{
+test('Hell Creek has carved backwaters, wet-bank plants and denser forest without leaking into Jurassic scene',()=>{
   const a=buildScene(story.load().sceneFactories,0),b=buildScene(story.load().sceneFactories,1);
   try{
     const world=a.scene.scene,find=name=>world.getObjectByName(name);
@@ -22,7 +22,9 @@ test('Hell Creek has carved backwaters, wet-bank plants and denser forest withou
     assert.ok(find('Hell Creek woodland infill trunks').count>=8);
     assert.ok(find('Hell Creek fallen deadwood').count>=2);
     assert.ok(!b.scene.scene.getObjectByName('Hell Creek backwater 1'));
-    assert.deepEqual(measureScene(b.scene.scene),{meshes:481,triangles:350932,lights:1});
+    assert.ok(b.scene.scene.getObjectByName('Morrison secondary channel'));
+    assert.ok(!world.getObjectByName('Morrison secondary channel'));
+    assert.deepEqual(measureScene(world),{meshes:504,triangles:334740,lights:1});
     assert.ok(world.fog.far<b.scene.scene.fog.far);
     const ripples=find('Hell Creek backwater ripples'),initial=Array.from(ripples.geometry.attributes.position.array);
     const pos=new THREE.Vector3(),m=new THREE.Matrix4();
