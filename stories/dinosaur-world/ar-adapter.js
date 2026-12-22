@@ -4,6 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { batchDinosaurSurfaces } from './dinosaur-geometry.js';
 import { createTriceratops } from './triceratops.js';
 import { createStegosaurus } from './stegosaurus.js';
+import { createVelociraptor } from './velociraptor.js';
 
 export const AR_DINOSAUR_LENGTH = 1; // meters
 export const AR_FIRST_ACTION = 3.5;
@@ -16,6 +17,12 @@ function createDinosaurAR({ THREE }, name, createDinosaur) {
   // Same geometry, palette and idle/action controller as the story.
   // AR is quiet; visual actions run automatically without a tap or audio cue.
   const dino = createDinosaur(THREE, object, kit, () => {});
+  // Invisible story tap targets must not affect AR size or ground alignment.
+  if (dino.hit) {
+    dino.hit.removeFromParent();
+    dino.hit.geometry.dispose();
+    dino.hit.material.dispose();
+  }
   const bounds = new THREE.Box3().setFromObject(dino.object, true);
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
@@ -45,4 +52,8 @@ export function createTriceratopsAR(context) {
 }
 export function createStegosaurusAR(context) {
   return createDinosaurAR(context, 'Stegosaurus', createStegosaurus);
+}
+
+export function createVelociraptorAR(context) {
+  return createDinosaurAR(context, 'Velociraptor', createVelociraptor);
 }
