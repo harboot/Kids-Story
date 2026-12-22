@@ -165,27 +165,29 @@ export function glide(u,ramp=.2){
 
 /**
  * Both forms of the prince. A tap in human form turns him into the dragon; the dragon's
- * first tap makes him swim round Nezha and home again, the next one turns him back. A tap
+ * next taps play the `acts` of the scene (by default 'swim', once round Nezha and home; any
+ * other name is the scene's own act, started through `onAct`), and one more turns him back. A tap
  * while he is busy adds a corkscrew (swimming) or a burst of bubbles (changing).
  * `loop` is a closed list of points through his resting coil, `home` the index of the
  * point where his head rests. `burst(point, strong)` shows bubbles and light.
  */
-export function createAoBing(THREE,parent,kit,{x,z,yaw,loop,home,sound=()=>{},burst=()=>{},onSwim=()=>{},dragon:look={}}){
+export function createAoBing(THREE,parent,kit,{x,z,yaw,loop,home,sound=()=>{},burst=()=>{},onSwim=()=>{},acts=['swim'],onAct=()=>{},dragon:look={}}){
   const object=addGroup(THREE,parent,'Ao Bing');
   const human=createAoBingHuman(THREE,object,kit,{x,z,yaw});
   const track=createDragonTrack(THREE,loop,{closed:true}),rest=track.distanceOf(home);
   const dragon=createDragon(THREE,object,kit,{kind:'ao-bing',...look,track});
   const swirl=createWaterSwirl(THREE,object,x,z);
   const heart=[x,1.25,z],hit=createHitBox(THREE,object,{radius:.86,y:1.2,name:'Ao Bing hit area'});
-  let morph=0,target=0,swim=-1,roll=-1,swum=false,cheer=0,cheerTo=0,stage=null;
+  let morph=0,target=0,swim=-1,roll=-1,played=0,presence=1,cheer=0,cheerTo=0,stage=null;
   const morphing=()=>Math.abs(target-morph)>1e-6;
   function show(){
-    const leaving=1-smooth(span(morph,[.12,.58]));
+    const leaving=(1-smooth(span(morph,[.12,.58])))*smooth(presence);
     human.object.visible=leaving>.02;human.object.scale.setScalar(human.scale*Math.max(.02,leaving));
     dragon.setGrow(smooth(span(morph,[.40,1])),heart);
   }
-  function turnInto(dragonForm){target=dragonForm?1:0;swum=false;sound('transform');burst(heart,true);}
+  function turnInto(dragonForm){target=dragonForm?1:0;played=0;sound('transform');burst(heart,true);}
   function update(dt){
+    if(!stage)presence=Math.min(1,presence+dt/1.5);
     if(morphing())morph=target>morph?Math.min(target,morph+dt/MORPH_TIME):Math.max(target,morph-dt/MORPH_TIME);
     if(!stage)human.travel.cast=morphing()?smooth(span(target?morph:1-morph,[0,.25])):Math.max(0,human.travel.cast-dt*1.6);
     cheer+=(cheerTo-cheer)*Math.min(1,dt*5);cheerTo=Math.max(0,cheerTo-dt*.8);
@@ -194,7 +196,7 @@ export function createAoBing(THREE,parent,kit,{x,z,yaw,loop,home,sound=()=>{},bu
     else{
       if(swim>=0){
         swim+=dt/SWIM_TIME;
-        if(swim>=1){swim=-1;swum=true;}
+        if(swim>=1)swim=-1;
         else swimming=smooth(swim/.12)*(1-smooth((swim-.86)/.14));
       }
       dragon.setTrack(track,rest+(swim>=0?track.length*glide(swim):0));
@@ -202,7 +204,7 @@ export function createAoBing(THREE,parent,kit,{x,z,yaw,loop,home,sound=()=>{},bu
     if(roll>=0){roll+=dt/ROLL_TIME;if(roll>=1)roll=-1;}
     Object.assign(dragon.motion,{swim:swimming,roll:roll>=0?TAU*glide(roll,.4):0,mouth:Math.min(1,cheer),nod:-.10*cheer,look:-.24*(1-swimming)});
     human.update(dt);show();dragon.update(dt);
-    swirl.update(dt,Math.sin(Math.PI*morph)**.8);
+    swirl.update(dt,Math.max(Math.sin(Math.PI*morph),Math.sin(Math.PI*presence),0)**.8);
     // The tap area sits on the prince's chest or follows the dragon's head.
     if(morph>.5)hit.position.copy(dragon.spine[0]).multiplyScalar(dragon.object.scale.x).add(dragon.object.position);
     else hit.position.set(heart[0],heart[1],heart[2]);
@@ -212,21 +214,30 @@ export function createAoBing(THREE,parent,kit,{x,z,yaw,loop,home,sound=()=>{},bu
     if(morphing()){sound('bubbles');burst(heart,false);return;}
     if(swim>=0){if(roll<0)roll=0;cheerTo=1;sound('dragon');burst(dragon.spine[0].toArray(),false);return;}
     if(!morph)turnInto(true);
-    else if(!swum){swim=0;cheerTo=1;sound('dragon');onSwim(SWIM_TIME);}
+    else if(played<acts.length){
+      const act=acts[played++];cheerTo=1;sound('dragon');
+      if(act==='swim'){swim=0;onSwim(SWIM_TIME);}else onAct(act);
+    }
     else turnInto(false);
   }
   function reset(){
-    morph=target=cheer=cheerTo=0;swim=roll=-1;swum=false;stage=null;
+    morph=target=cheer=cheerTo=0;swim=roll=-1;played=0;presence=1;stage=null;
     human.reset();dragon.reset();swirl.reset();update(0);
   }
   reset();
   return {id:'ao-bing',name:'Ao Bing',object,human,dragon,hit,track,rest,onTap,update,reset,
     get form(){return morph>.5?'dragon':'human';},
     get busy(){return morphing()||swim>=0||stage!==null;},
-    /** What the next tap will tell: 'transform', 'swim' or null while he is busy. */
-    get next(){return stage||morphing()||swim>=0?null:!morph||swum?'transform':'swim';},
+    /** What the next tap will tell: 'transform', the next act or null while he is busy. */
+    get next(){return stage||morphing()||swim>=0?null:!morph||played>=acts.length?'transform':acts[played];},
     /** The scene leads: `{ track, distance, swim }` for the dragon, or null to hand him back. */
     lead(value){stage=value;},
+    /** He comes out of the water again: a swirl rises and he stands on his spot. */
+    arrive(){presence=0;sound('transform');burst(heart,true);},
+    /** Shows that a tap was heard while the scene is busy with him. */
+    poke(){cheerTo=1;sound('dragon');burst(morph>.5?dragon.spine[0].toArray():heart,false);},
+    /** Opens his mouth and leans in (a water stream). */
+    set roar(value){cheer=Math.max(cheer,value);cheerTo=Math.max(cheerTo,value);},
     /** Sets the shape directly for an opening (0 human … 1 dragon). */
     setMorph(value){morph=target=Math.max(0,Math.min(1,value));},
   };

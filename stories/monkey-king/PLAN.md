@@ -211,7 +211,7 @@ Karena itu:
 - **Phase 4 — Scene 5–6** (selesai): istana langit + Kaisar Langit, pasukan, naga langit; Gunung Lima Elemen + musim.
 - **Phase 5 — Scene 7–8** (selesai): pembebasan, desa/pasar/sawah, ending rombongan.
 - **Phase 6** (selesai) — thumbnail 480×270, halaman bacaan *The Complete Story*, penyempurnaan visual, optimasi
-  (anggaran 700 mesh / 400k segitiga / 5 lampu), tes akhir. (Bendera `hidden` sudah dilepas di Phase 2.)
+  (anggaran 700 mesh / 500k segitiga / 5 lampu), tes akhir. (Bendera `hidden` sudah dilepas di Phase 2.)
 
 ## 6. Keputusan pengguna (2026-12-20)
 

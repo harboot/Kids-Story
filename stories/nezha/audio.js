@@ -28,6 +28,10 @@ export const SOUNDS=Object.freeze({
   gate:bell([43,50,55,62,67],.034,{step:.24,duration:.9}),
   dragon:bell([48,55,63,60,67],.034,{step:.19,duration:.6,wave:'triangle'}),
   transform:bell([60,64,67,72,76,79,84,91],.026,{step:.14,duration:.65}),
+  thunder:bell([38,34,31],.030,{step:.26,duration:1.1,wave:'triangle'}),
+  wave:bell([45,52,57,64,60,52],.028,{step:.20,duration:.6,wave:'triangle'}),
+  spout:bell([64,69,73,76,81,85],.026,{step:.16,duration:.4}),
+  guard:bell([84,79,88],.030,{step:.10,duration:.5}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
 export const music=Object.freeze({beat:.47,beatsPerBar:4,bars:[

@@ -135,7 +135,7 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
   if(details.sash) details.sash.object.visible=equipment;
   const face=createNpcFace(rig,{initialPhase:look.height});
   const hit=createHitBox(THREE,object,{radius:.7,y:.95});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw','swim','dive']);
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw','swim','dive','tuck']);
   const mover=createTravelMover(object,{x,z,yaw}), walk=createWalkCycle(), turn=createRigRotator(rig);
   let time=0, amount=0, variation=0, target=0, targetVariation=0, paddle=0;
   const reaction=createTapReaction({duration:2.4,variations:2,apply(t,v){target=pulse(t);targetVariation=v;},rest(){target=0;}});
@@ -168,6 +168,10 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
         turn(side+'Hip',.28*kick*swim); turn(side+'Knee',(.22+.20*Math.max(0,kick))*swim); turn(side+'Ankle',.5*swim);
         turn(side+'Shoulder',(-2.35+.95*pull)*swim,0,s*(.10+.75*pull)*swim); turn(side+'Elbow',-.35*pull*swim);
       }
+    }
+    // A high leap (the duel at sea): knees up, arms spread.
+    if(travel.tuck>.001) for(const [side,s] of [['left',1],['right',-1]]) {
+      turn(side+'Hip',-1.05*travel.tuck); turn(side+'Knee',1.35*travel.tuck); turn(side+'Shoulder',-.35*travel.tuck,0,s*.95*travel.tuck);
     }
     face.update(dt,{expression:amount>.65&&child?'surprised':'smile'});
     details.sash?.update(dt,amount);
