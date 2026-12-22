@@ -6,7 +6,7 @@ const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=(value,target,dt,rate=4)=>value+(target-value)*(1-Math.exp(-rate*dt));
 const task=(type,seconds,yaw)=>({type,seconds,yaw});
 
-export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCenter}){
+export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCenter,spacing=2.65,explorerGap=3.1,explorerBuffer=.95,speedScale=1,range=19,strideScale=1}){
   const agents=dinosaurs.map((d,i)=>{
     const root=d.object,home={x:root.position.x,z:root.position.z,yaw:root.rotation.y},scale=root.scale.x;
     const plan=plans[i]??{},alt=plan.point?{x:plan.point[0],z:plan.point[1],yaw:plan.yaw??home.yaw}:null;
@@ -31,10 +31,10 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
   // No root advances through the river channel, explorer, or another animal.
   // Territories are chosen per scene; this guard also handles simultaneous moves.
   function safe(a,x,z){
-    if(Math.hypot(x,z)>19||ground(x,z)<-.16)return false;
-    if(explorer&&Math.hypot(x-explorer[0],z-explorer[2])<3.1*a.scale+.95)return false;
+    if(Math.hypot(x,z)>range||ground(x,z)<-.16)return false;
+    if(explorer&&Math.hypot(x-explorer[0],z-explorer[2])<explorerGap*a.scale+explorerBuffer)return false;
     for(const other of agents)if(other!==a){
-      const gap=(a.scale+other.scale)*2.65;
+      const gap=(a.scale+other.scale)*spacing;
       const before=Math.hypot(a.root.position.x-other.root.position.x,a.root.position.z-other.root.position.z);
       const after=Math.hypot(x-other.root.position.x,z-other.root.position.z);
       // If authored starting positions are close, allow separation, not approach.
@@ -78,7 +78,7 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
       }else{
         const yaw=Math.atan2(dx,dz),turn=angleDelta(root.rotation.y,yaw);
         root.rotation.y+=clamp(turn,-.92*dt,.92*dt);
-        const maxSpeed=(.52+.30*a.scale)*(1-.16*(weather?.rain??0));
+        const maxSpeed=(.52+.30*a.scale)*speedScale*(1-.16*(weather?.rain??0));
         const targetSpeed=Math.abs(turn)<.22?Math.min(maxSpeed,d*1.6):0;
         a.speed=ease(a.speed,targetSpeed,dt,4.5);
         desiredWalk=Math.max(Math.min(.36,Math.abs(turn)*.65),a.speed/maxSpeed);
@@ -86,7 +86,7 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
         const x=root.position.x+dx/d*amount,z=root.position.z+dz/d*amount;
         if(amount>0&&safe(a,x,z)){
           root.position.x=x;root.position.z=z;root.position.y=ground(x,z);
-          pose.stride+=amount*4.6/Math.max(.42,a.scale);a.blocked=0;
+          pose.stride+=amount*4.6*strideScale/Math.max(.42,a.scale);a.blocked=0;
         }else if(targetSpeed>0){
           a.blocked+=dt;a.speed=0;desiredWalk=0;
           // A blocked path is skipped without teleporting or digging through

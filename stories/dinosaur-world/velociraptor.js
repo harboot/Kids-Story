@@ -1,0 +1,124 @@
+import {createDinosaurActions} from './dinosaur-engine.js';
+import {sculpt,curved} from './dinosaur-geometry.js';
+import {createHitBox} from '../../core/story-scene.js';
+
+// Original feathered dromaeosaur: horizontal torso, long balancing tail,
+// narrow toothed muzzle, feathered forelimbs and raised second-toe claws.
+export function createVelociraptor(THREE,scene,kit,sound,options={}){
+  const {id='velociraptor',position=[0,0,0],yaw=0,scale=1,phase=0,build=1,
+    palette=[0x98714c,0xd9bb85,0x55483d,0xba8050],feeding=false}=options;
+  const {mesh,matte}=kit;
+  const group=(p,name,x=0,y=0,z=0)=>{const g=new THREE.Group();g.name=name;g.position.set(x,y,z);p.add(g);return g;};
+  const root=group(scene,id,...position);root.rotation.y=yaw;root.scale.setScalar(scale);
+  const [base,belly,dark,accent]=palette.map(c=>new THREE.Color(c));
+  const skin=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+  const plumage=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true});
+  const sphere=new THREE.SphereGeometry(1,12,8);
+  const ball=(p,m,x,y,z,sx,sy,sz)=>mesh(sphere,m,x,y,z,sx,sy,sz,p);
+  const make=(p,g,m=skin)=>mesh(g,m,0,0,0,1,1,1,p);
+  const tone=(t,c,i,r)=>base.clone().lerp(c<0?belly:dark,c<0?-c*.72:c*.40).multiplyScalar(.92+.11*Math.sin(i*3.7+r*2.1));
+  const tube=(p,points,radii,color=base,n=10)=>make(p,curved(THREE,points,radii,(t,j)=>color.clone().multiplyScalar(.9+.10*Math.sin(t*16+j*.8)),n));
+  // Individual folded vanes combine into one feather surface per animated limb.
+  // A raised centre ridge and shaded shaft produce a readable layered silhouette.
+  function feathers(p,name,specs){
+    const points=[],colors=[];
+    const tri=(a,b,c,color)=>{points.push(...a.toArray(),...b.toArray(),...c.toArray());for(let j=0;j<3;j++)colors.push(color.r,color.g,color.b);};
+    for(const [start,end,width,index] of specs){
+      const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end),dir=b.clone().sub(a);
+      const lateral=new THREE.Vector3(0,1,0).cross(dir).normalize().multiplyScalar(width);
+      if(lateral.lengthSq()<1e-9)lateral.set(width,0,0);
+      const center=a.clone().lerp(b,.46).add(new THREE.Vector3(0,.014,0));
+      const left=a.clone().lerp(b,.40).add(lateral),right=a.clone().lerp(b,.52).sub(lateral);
+      const c=base.clone().lerp(accent,.4+.18*Math.sin(index*1.8)),tip=c.clone().lerp(dark,.6);
+      tri(a,left,center,c);tri(a,center,right,c.clone().multiplyScalar(.78));tri(left,b,center,tip);tri(center,b,right,tip.clone().multiplyScalar(.84));
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+    const m=make(p,g,plumage);m.name=name;return m;
+  }
+  const torso=group(root,'Breathing torso',0,.58,0);
+  make(torso,sculpt(THREE,[[-.38,.01,.035,.045],[-.28,.025,.105,.11],[-.12,.02,.145*build,.155],[.07,.005,.137*build,.143],[.23,.025,.10,.105],[.34,.07,.065,.076]],tone,20));
+  const coat=[];
+  for(let r=0;r<6;r++)for(let j=0;j<10;j++){
+    const a=j*Math.PI*2/10,z=.24-r*.097,radius=.105+.03*Math.sin(r*.65);
+    const x=Math.sin(a)*radius*build,y=Math.cos(a)*radius+.012;
+    coat.push([[x,y,z],[x*1.10,y+.009,z-.15],.034,j+r*10]);
+  }
+  feathers(torso,'Layered body plumage',coat);
+  const neck=group(root,'Neck',0,.65,.22);
+  make(neck,sculpt(THREE,[[0,-.01,.095,.085],[.08,.06,.076,.088],[.17,.15,.065,.075],[.25,.18,.064,.07]],tone,16));
+  const head=group(neck,'Head',0,.17,.225);
+  make(head,sculpt(THREE,[[-.075,0,.061,.078],[0,.012,.083,.091],[.08,.008,.073,.072],[.16,-.018,.044,.048],[.24,-.027,.035,.032],[.285,-.031,.021,.024]],tone,20));
+  featherHead(head);
+  function featherHead(p){const crest=[];for(let i=0;i<7;i++)crest.push([[0,.073,.06-i*.02],[(i%2?1:-1)*.025,.108+.018*Math.sin(i*.8),-.075-i*.018],.022,i]);feathers(p,'Crown feathers',crest);}
+  const jaw=group(head,'Lower jaw',0,-.052,.018);
+  ball(jaw,matte(palette[1]),0,-.012,.13,.052,.026,.145);
+  const teeth=matte(0xeee4cd),claw=matte(0x504034),gold=matte(0xe7ae40),black=matte(0x241d19),white=matte(0xffefcf),eyeRim=matte(0x704a33);
+  const eyes=[];
+  for(const side of [-1,1]){
+    ball(head,eyeRim,side*.072,.026,.065,.023,.033,.039);
+    const eye=ball(head,gold,side*.09,.026,.068,.012,.024,.025);eye.name='Eye';
+    const pupil=ball(head,black,side*.099,.026,.073,.007,.017,.012);pupil.name='Pupil';
+    const glint=ball(head,white,side*.106,.036,.079,.0035,.005,.004);glint.name='Eye glint';
+    eyes.push([eye,.024],[pupil,.017],[glint,.005]);
+    ball(head,black,side*.035,-.013,.24,.007,.006,.012);
+    for(let i=0;i<5;i++){
+      const t=mesh(new THREE.ConeGeometry(.007,.025-i*.002,5),teeth,side*(.046-i*.003),-.04,.105+i*.035,1,1,1,head);
+      t.rotation.x=Math.PI;
+    }
+  }
+  const tail=group(root,'Balancing tail',0,.59,-.28);
+  tube(tail,[[0,0,0],[0,-.015,-.18],[0,-.035,-.38],[0,-.035,-.63],[0,-.015,-.85],[0,.005,-1.01]],[.088,.069,.047,.03,.015,.003]);
+  const tailFeathers=[];for(let i=0;i<10;i++)for(const s of [-1,1])
+    tailFeathers.push([[s*.025,-.003,-.09-i*.083],[s*(.075-.003*i),.006,-.25-i*.085],.034-i*.0014,i]);
+  feathers(tail,'Long tail feathers',tailFeathers);
+  const arms=[],legs=[];
+  for(const side of [-1,1]){
+    const arm=group(root,'Feathered forelimb',side*.097,.61,.20);
+    tube(arm,[[0,0,0],[side*.055,-.11,-.04],[side*.075,-.17,.065],[side*.082,-.19,.17]],[.045,.036,.025,.012],dark);
+    const vanes=[];for(let i=0;i<8;i++)vanes.push([[side*(.03+.008*i),-.06-.014*i,-.025+i*.021],[side*(.13+.014*i),-.14-.018*i,-.18+i*.019],.047,i]);
+    feathers(arm,'Wing feathers',vanes);
+    for(let k=0;k<3;k++)tube(arm,[[side*(.074+k*.015),-.18,.145],[side*(.085+k*.015),-.207,.20],[side*(.085+k*.015),-.228,.219]],[.012,.008,.0015],dark,7);
+    arms.push({arm,side});
+    const leg=group(root,'Hind leg',side*.105,.56,-.115);
+    tube(leg,[[0,.02,0],[side*.018,-.16,.10],[side*.03,-.25,.06]],[.085,.064,.042],base);
+    const shin=group(leg,'Lower leg',side*.03,-.25,.06);
+    tube(shin,[[0,0,0],[0,-.13,-.095],[0,-.22,-.11],[0,-.295,-.055]],[.041,.026,.022,.021],accent);
+    const foot=group(shin,'Foot',0,-.295,-.055);
+    for(const [k,s] of [[0,0],[1,1]]){
+      const x=side*(s*.043-.008);
+      tube(foot,[[0,0,0],[x,-.006,.08],[x+side*.012,-.009,.135]],[.022,.014,.003],accent,8);
+    }
+    const sickle=tube(foot,[[side*-.044,.008,.025],[side*-.055,.055,.075],[side*-.055,.063,.12],[side*-.055,.025,.146]],[.023,.019,.010,.001],dark,10);
+    sickle.name='Raised sickle claw';
+    legs.push({leg,shin,foot,side});
+  }
+  const hit=createHitBox(THREE,root,{radius:.49,y:.57});
+  const actions=createDinosaurActions(['chirp','display','eat'],sound,2.5);
+  let behavior=null;
+  function update(dt){
+    actions.update(dt);const [call,display,eat]=actions.weights,t=actions.phase,u=t*(.89+.11*Math.sin(phase))+phase*1.7;
+    const blend=1-Math.max(call,display,eat),walk=(behavior?.walk??0)*blend,rest=(behavior?.rest??0)*blend,stride=behavior?.stride??0;
+    const food=Math.max(eat,(behavior?.eat??(feeding?.65*(.5+.5*Math.sin(u*.8)):0))*blend);
+    torso.scale.set(1+.035*Math.sin(u*2.3),1+.025*Math.sin(u*2.3),1);
+    torso.position.y=.58+.028*walk*Math.sin(stride*2)-.065*rest;
+    neck.position.y=.65-.055*rest-.24*food+.02*display;
+    neck.rotation.x=.86*food-.20*call+.07*Math.sin(u*1.55)*blend-.16*(behavior?.weather??0)*blend;
+    neck.rotation.y=.25*Math.sin(u*.82)*blend+(behavior?.social??0)*blend+.20*call*Math.sin(t*3.2);
+    head.rotation.x=.10*Math.sin(u*1.6)*blend-.16*call;
+    jaw.rotation.x=.47*call*(.65+.35*Math.sin(t*9))+.25*food*(.5+.5*Math.sin(u*9));
+    tail.rotation.y=.19*Math.sin(u*.95)*blend+.23*display*Math.sin(t*3)+.08*walk*Math.sin(stride);
+    tail.rotation.x=.055*Math.sin(u*.8)*blend+.12*display;
+    tail.position.y=.59-.065*rest;
+    for(const {arm,side} of arms){arm.rotation.z=side*(.10+.73*display+.04*Math.sin(u*1.7));arm.rotation.x=.15*call+.12*walk*Math.sin(stride+side);}
+    for(const {leg,shin,foot,side} of legs){
+      const swing=Math.sin(stride+(side>0?0:Math.PI)),lift=Math.max(0,swing)*walk;
+      leg.position.y=.56+.10*lift-.03*rest;leg.rotation.x=.39*walk*swing+.09*rest;
+      shin.rotation.x=-.43*lift;foot.rotation.x=.14*lift;
+    }
+    const blink=1-.94*Math.max(0,Math.cos(u*1.03))**100;
+    for(const [eye,y] of eyes)eye.scale.y=y*blink;
+  }
+  root.traverse(o=>{if(o.isMesh&&o!==hit){o.castShadow=true;o.receiveShadow=true;}});
+  update(0);
+  return {id,object:root,hit,actions,onTap:()=>actions.tap(),setBehavior(pose){behavior=pose;},update,reset(){actions.reset();behavior=null;update(0);}};
+}

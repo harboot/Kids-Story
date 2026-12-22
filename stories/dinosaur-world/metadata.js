@@ -18,6 +18,15 @@ export const STEGOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'Stegosaurus lived on warm floodplains with rivers, seasonal dry spells, conifers, ferns, cycads and ginkgo trees. There were no modern grassy lawns.'}),
   Object.freeze({title:'Life & Fossils',text:'Fossils teach us how its bones, plates and spikes were arranged. Scientists do not know its exact colours or whether it regularly lived in groups.'}),
 ]);
+export const VELOCIRAPTOR_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Velociraptor means quick plunderer. It was a small, agile dinosaur that balanced on two legs.'}),
+  Object.freeze({title:'When & Where',text:'It lived about 74–70 million years ago in the Late Cretaceous. Fossils of Velociraptor mongoliensis come from Mongolia.'}),
+  Object.freeze({title:'Size',text:'It was about 1.8 metres long, including its long tail, and much shorter than an adult human.'}),
+  Object.freeze({title:'Food',text:'Velociraptor ate other animals, probably including small reptiles and mammals. Its narrow jaws held sharp teeth.'}),
+  Object.freeze({title:'Feathers & Claws',text:'Fossils show that Velociraptor had feathers on its arms. Each hind foot carried a large curved claw on the second toe.'}),
+  Object.freeze({title:'Habitat',text:'It lived in dry landscapes with windblown dunes and patches of vegetation. Rare rain could bring temporary streams.'}),
+  Object.freeze({title:'Life & Fossils',text:'Scientists found a fossil of Velociraptor and Protoceratops together. Its feather colours and whether it hunted in groups remain uncertain.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -26,6 +35,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'stegosaurus',title:'Stegosaurus',
   text:'Explore a Jurassic river valley and meet Stegosaurus. Watch its tall plates, swaying spiked tail and small head as it feeds.',
   descriptionPages:STEGOSAURUS_FACTS,
+}),Object.freeze({
+  id:'velociraptor',title:'Velociraptor',
+  text:'Meet a small feathered hunter in the sandy dunes of ancient Mongolia. Tap to watch it call, spread its feathered arms or feed.',
+  descriptionPages:VELOCIRAPTOR_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
