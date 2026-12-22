@@ -1,3 +1,4 @@
+import { createShadowClock } from '../../core/shadow-clock.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createPlantLibrary} from './prehistoric-plants.js';
 import {createLivingEnvironment,plantGeometry} from './living-environment.js';
@@ -105,7 +106,7 @@ export function createDinosaurParkHabitat(THREE,scene,kit,{clearSpots=[]}={}){
   const ripples=new THREE.LineSegments(rippleGeo,new THREE.LineBasicMaterial({color:0xa5d4c9,transparent:true,opacity:.45,depthWrite:false}));
   ripples.name='Dinosaur Park backwater ripples';ripples.frustumCulled=false;ripples.raycast=()=>{};scene.add(ripples);
   const rippleSeeds=Array.from({length:rings},(_,i)=>{const p=PARK_POOLS[i%PARK_POOLS.length];return {x:p.x+(rnd()-.5)*p.rx*.95,z:p.z+(rnd()-.5)*p.rz*.95,phase:rnd()};});
-  let shadowClock=.18,clock=1,time=0;
+  const shadows=createShadowClock(scene,sun);let clock=1,time=0;
   function update(dt){
     time+=dt;clock+=dt;weather.update(dt);living.update(dt,weather.state);
     if(clock>=1/30-1e-8){clock=0;for(const {batch,spots} of bank){for(let i=0;i<spots.length;i++){const p=spots[i],sway=(.06+.12*weather.state.wind)*Math.sin(time*1.2+p.phase);dummy.position.set(p.x,p.y,p.z);dummy.scale.setScalar(p.s);dummy.rotation.set(sway,p.yaw,sway*.55);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);}batch.instanceMatrix.needsUpdate=true;}}
@@ -117,8 +118,8 @@ export function createDinosaurParkHabitat(THREE,scene,kit,{clearSpots=[]}={}){
       }
     }rippleGeo.attributes.position.needsUpdate=true;
     for(const c of clouds){c.cloud.position.x=c.x+1.7*Math.sin(weather.windPhase+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(weather.windPhase+c.phase);}
-    shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;
+    shadows.update(dt);
   }
-  function reset(){time=0;clock=1;shadowClock=.18;weather.reset();living.reset();update(0);}
+  function reset(){time=0;clock=1;shadows.reset();weather.reset();living.reset();update(0);}
   reset();return {weather:weather.state,update,reset,counts:living.counts};
 }

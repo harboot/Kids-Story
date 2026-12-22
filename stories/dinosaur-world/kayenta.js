@@ -1,3 +1,4 @@
+import { createShadowClock } from '../../core/shadow-clock.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createPlantLibrary} from './prehistoric-plants.js';
 import {createLivingEnvironment,plantGeometry} from './living-environment.js';
@@ -100,13 +101,13 @@ export function createKayentaHabitat(THREE,scene,kit,{clearSpots=[]}={}){
   mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
   const living=createLivingEnvironment(THREE,scene,kit,{course:kayentaRiverCenter,ground:kayentaHeight,clear,coastal:true,jurassic:true});
   const weather=createPrehistoricWeather(THREE,scene,{jurassic:true,ground:kayentaHeight,course:kayentaRiverCenter,sun,hemisphere,sky,cloudMat,sunMat,water});
-  let shadowClock=.18,clock=1,time=0;
+  const shadows=createShadowClock(scene,sun);let clock=1,time=0;
   function update(dt){
     time+=dt;clock+=dt;weather.update(dt);living.update(dt,weather.state);
     if(clock>=1/30-1e-8){clock=0;for(const {batch,spots} of bank){for(let i=0;i<spots.length;i++){const p=spots[i],sway=(.06+.12*weather.state.wind)*Math.sin(time*1.2+p.phase);dummy.position.set(p.x,p.y,p.z);dummy.scale.setScalar(p.s);dummy.rotation.set(sway,p.yaw,sway*.55);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);}batch.instanceMatrix.needsUpdate=true;}}
     for(const c of clouds){c.cloud.position.x=c.x+1.7*Math.sin(weather.windPhase+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(weather.windPhase+c.phase);}
-    shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;
+    shadows.update(dt);
   }
-  function reset(){time=0;clock=1;shadowClock=.18;weather.reset();living.reset();update(0);}
+  function reset(){time=0;clock=1;shadows.reset();weather.reset();living.reset();update(0);}
   reset();return {weather:weather.state,update,reset,counts:living.counts};
 }

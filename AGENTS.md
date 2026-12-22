@@ -123,7 +123,8 @@ Follow the Kids-World
 faceted low poly with flat shading by default, appealing silhouettes, readable
 details and convincing animation. Use `createSceneKit` and `setupSceneLighting`.
 Reuse geometry and materials, keep geometry and material creation out of the frame
-loop, limit transparency and real-time shadows, and use the existing Three.js
+loop, limit transparency and real-time shadows (moving ones go through
+`createShadowClock` in `core/shadow-clock.js`), and use the existing Three.js
 renderer without extra rendering libraries or post-processing. Humanoid characters
 use the Universal Humanoid builder and rig in `core/humanoid/`; a specialized part
 (such as a mermaid tail) is fine when documented in its story.

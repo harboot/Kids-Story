@@ -1,3 +1,4 @@
+import { createShadowClock } from '../../core/shadow-clock.js';
 import {createMorrisonHabitat,morrisonChannel,morrisonChannelDepth,morrisonWetMargin} from './morrison.js';
 import {createHellCreekHabitat,backwaterDepth,poolDistance,wetPoolMargin,HELL_CREEK_POOLS} from './hell-creek.js';
 import {createPrehistoricWeather} from './prehistoric-weather.js';
@@ -151,10 +152,10 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   const living=createLivingEnvironment(THREE,scene,kit,{jurassic,course,ground,clear:protectedSpot});
   const hell=jurassic?null:createHellCreekHabitat(THREE,scene,kit,{ground,course,clear:protectedSpot});
   const weather=createPrehistoricWeather(THREE,scene,{jurassic,ground,course,sun,hemisphere,sky,cloudMat,sunMat,water});
-  let t=0,shadowClock=.18;
+  const shadows=createShadowClock(scene,sun);let t=0;
   return {counts:living.counts,hellCreek:hell?.counts,weather:weather.state,update(dt){
     weather.update(dt);living.update(dt,weather.state);hell?.update(dt,weather.state);t+=dt;
-    if(movingShadows){shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;}
+    if(movingShadows){shadows.update(dt);}
     for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(weather.windPhase*1.28+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(weather.windPhase+c.phase);}
-  },reset(){t=0;shadowClock=.18;weather.reset();living.reset();hell?.reset();this.update(0);}};
+  },reset(){t=0;shadows.reset();weather.reset();living.reset();hell?.reset();this.update(0);}};
 }
