@@ -39,7 +39,7 @@ export const townGround=(x,z)=>Math.max(roofGround(TOWN_LAYOUT,x,z),near(TOWN_TR
 // Curved hipped roof: four sloping rings and raised corner tips, with tile
 // relief following the roof surface. Local geometry uses the same materials
 // on all four sides, not an image facade.
-function roof(THREE,kit,parent,w,d,y,color){
+function roof(THREE,kit,parent,w,d,y,color,tile=.47){
   const mat=kit.matte(color), trim=kit.matte(0x343f40), gold=kit.matte(0xd0a457);
   const rows=[[-.04,w/2+.52,d/2+.50],[.22,w/2+.30,d/2+.23],[.65,w/2-.08,d/2-.32],[1.05,w/2-.60,d/2-.88],[1.32,w/2-.95,.16]];
   const data=[],idx=[];
@@ -60,8 +60,8 @@ function roof(THREE,kit,parent,w,d,y,color){
   const line=(a,b,r,ink)=>{const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),p=new THREE.Vector3(...a).addScaledVector(v,.5);
     const m=kit.mesh(new THREE.CylinderGeometry(r,r,v.length(),5),ink,p.x,p.y,p.z,1,1,1,parent);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());};
   for(const s of [-1,1]){
-    for(let i=0;i<=Math.ceil(w/.47);i++){
-      const u=-1+2*i/Math.ceil(w/.47);
+    for(let i=0;i<=Math.ceil(w/tile);i++){
+      const u=-1+2*i/Math.ceil(w/tile);
       for(let r=0;r<rows.length-1;r++){
         const [h,a,b]=rows[r],[h2,a2,b2]=rows[r+1];
         line([u*a,y+h+.035,s*b],[u*a2,y+h2+.035,s*b2],.024,trim);
