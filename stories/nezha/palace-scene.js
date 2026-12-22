@@ -126,7 +126,7 @@ export function createPalaceScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(trail>.22){trail=0;bubbles.emit(at([here.x,here.y+1.5,here.z]),{amount:3,spread:.5,speed:1.1,size:.075});}
   }
   const vents=[[L.reef[0],.5,L.reef[1]],[6.6,.3,-3.4],[-5.4,.2,6.6],[4.2,.2,6.4],[-8.6,.3,-8.2],[8.8,.3,3.6]];
-  const template=createStoryScene({...metadata.scenes[4],renderScene:scene,position:[0,4.0,8.9],target:[.35,1.35,NZ-.2],intro:PALACE_INTRO,lookUpLimit:60,orbitGround:palaceGround});
+  const template=createStoryScene({...metadata.scenes[4],renderScene:scene,position:[0,2.95,5.65],target:[.2,1.35,NZ-.1],intro:PALACE_INTRO,lookUpLimit:60,orbitGround:palaceGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
     time+=dt;const t=clock.update(dt);

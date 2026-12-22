@@ -42,3 +42,6 @@ The Hero of Fire and Wind sudah dibangun. File baru: `cloud-realm.js`, `peace-sc
 
 ## Phase 7B — Scene 10
 The Guardian of Chentang sudah dibangun, jadi kesepuluh scene sudah lengkap. File baru: `festival-town.js`, `festival-scene.js`. Yang tersisa: thumbnail akhir dan perbaikan dari pengujian manual.
+
+## Kamera pemain
+Atas permintaan user, posisi kamera bermain di semua scene berjarak 5–6 unit dari titik pandang (40% lebih dekat dari versi awal); portrait tetap mundur sampai 1,45 kali. Opening dan kamera sinematik tidak berubah. Benda dan naga yang diam di sekitar Nezha harus memberi ruang untuk lingkaran kamera itu, atau didaftarkan di fungsi ground scene.

@@ -79,7 +79,7 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
     Object.assign(hero.travel,{weight:1,x:0,z:0,yaw:.1+1.92*facing,throw:hold(t,[release-.8,release+.35],.68)+.40*hold(t,[caught-.65,caught],.65)});
   }
   function impact(){target.onTap();sparks.emit(aim,{amount:14,spread:.28,sphere:.85,size:.11,life:.85,tint:0xffd477});sound('magic');}
-  const template=createStoryScene({...metadata.scenes[2],renderScene:scene,position:[0,3.9,8],target:[0,1.32,0],intro:MASTER_INTRO,
+  const template=createStoryScene({...metadata.scenes[2],renderScene:scene,position:[0,2.85,4.8],target:[0,1.32,0],intro:MASTER_INTRO,
     lookUpLimit:55,orbitGround:templeGround});
   mergeRigidParts(THREE,scene);
   return template.complete({music,tapTargets:[hero,master,{...target,cinematic:storyTap.cinematic,onTap:storyTap.onTap},stone,posts,crane,bell,lamp,pond,student,attendant].map(toTapTarget),

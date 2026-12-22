@@ -21,7 +21,7 @@ import { createVillager } from './villagers.js';
 // then he comes home, night falls again and the feast goes on.
 export {festivalGround};
 const DAIS=.55;
-export const FRIEND_LOOP=Object.freeze([[4.5,8.4,-10.5],[-2.8,7.4,-9.6],[-7.0,5.8,-6.0],[-5.9,4.5,-1.6],[-3.0,4.9,3.9],[3.4,6.0,5.4],[8.2,7.6,-1.4]]);
+export const FRIEND_LOOP=Object.freeze([[4.5,8.4,-10.5],[-2.2,7.4,-9.4],[-5.6,5.8,-6.0],[-4.7,4.4,-1.8],[-3.0,4.9,3.9],[3.4,6.0,5.4],[8.2,7.6,-1.4]]);
 export const FRIEND_HOME=3,FRIEND_FLIGHT=7;
 export const FRIEND_ARRIVAL=Object.freeze([[40,30,-48],[27,21,-32],[15,13,-20],...FRIEND_LOOP.slice(0,FRIEND_HOME+2)]);
 export const FRIEND_SUNRISE=Object.freeze([...FRIEND_LOOP.slice(0,FRIEND_HOME+1),[-3.0,4.9,3.9],[2.6,6.4,3.8],[5.6,8.6,-2.4],[7.0,11.5,-12],[13,16,-30],[24,20,-60],[36,22,-92]]);
@@ -127,7 +127,7 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
     for(const from of S.fireworks)if(clock.passed(from)){fireworks.volley(5);sound('firework');}
     if(clock.passed(11.0)){lion.onTap();}
   }
-  const template=createStoryScene({...metadata.scenes[9],renderScene:scene,position:[0,3.9,9.4],target:[0,2.5,-.5],intro:FESTIVAL_INTRO,lookUpLimit:60,orbitGround:festivalGround});
+  const template=createStoryScene({...metadata.scenes[9],renderScene:scene,position:[0,2.85,5.75],target:[0,2.0,-.2],intro:FESTIVAL_INTRO,lookUpLimit:60,orbitGround:festivalGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
     time+=dt;const t=clock.update(dt);Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,dawn:0,dance:.25,far:false});

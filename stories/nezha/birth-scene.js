@@ -47,7 +47,7 @@ export function createBirthScene({THREE,scene,audio,reducedMotion=()=>false}){
   const replay=createActionClock(4.6,{onEnd(){pearl.setOpening(1);}});
   const tap=createStoryTap({plan:BIRTH_TAP,ready:()=>clock.settled&&!pearl.busy&&!replay.active&&!reducedMotion(),playing:()=>replay.active,
     start(){replay.start();sound('magic');},react:()=>pearl.onTap()});
-  const template=createStoryScene({...metadata.scenes[0],renderScene:scene,position:[0,3.6,8.2],target:[0,1.45,0],intro:BIRTH_INTRO,lookUpLimit:55,orbitGround:estateGround});
+  const template=createStoryScene({...metadata.scenes[0],renderScene:scene,position:[0,2.65,5.0],target:[0,1.35,.1],intro:BIRTH_INTRO,lookUpLimit:55,orbitGround:estateGround});
   mergeRigidParts(THREE,scene);
   return template.complete({music,tapTargets:[{...pearl,cinematic:tap.cinematic,onTap:tap.onTap},father,mother,gardener,maid,pond,lantern,bell].map(toTapTarget),
     update(dt){

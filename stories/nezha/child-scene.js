@@ -60,7 +60,7 @@ export function createChildScene({THREE,scene,audio,reducedMotion=()=>false}){
   const action=createActionClock(5.4,{onEnd(){stack.setScatter(0);hero.travel.bow=hero.travel.jump=hero.travel.walk=hero.travel.weight=0;}});
   const storyTap=createStoryTap({plan:BASKET_TAP,ready:()=>clock.settled&&!hero.busy&&!action.active&&!reducedMotion(),playing:()=>action.active,
     start(){action.start();sound('goods');hero.onTap();},react:()=>stack.onTap()});
-  const template=createStoryScene({...metadata.scenes[1],renderScene:scene,position:[0,3.7,8.5],target:[0,1.3,0],intro:CHILD_INTRO,lookUpLimit:55,orbitGround:townGround});
+  const template=createStoryScene({...metadata.scenes[1],renderScene:scene,position:[0,2.75,5.1],target:[0,1.3,0],intro:CHILD_INTRO,lookUpLimit:55,orbitGround:townGround});
   mergeRigidParts(THREE,scene);
   return template.complete({music,tapTargets:[hero,{...stack,cinematic:storyTap.cinematic,onTap:storyTap.onTap},fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern].map(toTapTarget),
     update(dt){

@@ -17,7 +17,7 @@ export const refugeSpot=(x,z)=>inRefuge(x,z,.9)||(x===-13&&z===-8);
 export function floodGround(x,z){
   let h=Math.max(townGround(x,z),Math.hypot(x,z)<2?L.dais:0);
   if(inRefuge(x,z,1.6))h=Math.max(h,5.9);
-  if(Math.hypot(x-L.gong[0],z-L.gong[1])<1.1)h=Math.max(h,2.4);
+  if(Math.hypot(x-L.gong[0],z-L.gong[1])<1.6)h=Math.max(h,2.4);
   if(Math.hypot(x-L.boat[0],z-L.boat[1])<2.2)h=Math.max(h,3.1);
   return h;
 }
