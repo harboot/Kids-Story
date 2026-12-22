@@ -98,3 +98,4 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - AR Phase 1: `ar/ar-engine.js` owns the immersive WebXR session and camera-only render loop; the shell pauses its story loop and audio, and the existing renderer is shared with AR. Triceratops is the first opt-in scene. No story models or tap behavior changed.
 - AR Phase 2: `ar/ar-placement.js` handles plane hit tests, horizontal-surface filtering, reticle, one-time probe placement and per-session cleanup. It uses the shared XR loop without another renderer.
+- AR Phase 3: the CORE placement controller accepts a story-local content factory, updates the placed model in the existing XR loop and disposes its resources at session end. Story definitions opt in with `arModels`; Triceratops reuses its original story model and auto-cycles actions without taps.

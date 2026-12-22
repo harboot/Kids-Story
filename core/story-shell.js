@@ -61,7 +61,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
-  let arSupported = false, arStatusTimer;
+  let arSupported = false, arStatusTimer, arModels = {};
   function showARStatus(message) {
     clearTimeout(arStatusTimer);
     arStatus.textContent = message;
@@ -69,12 +69,19 @@ export async function createStoryShell({ root, loadThree, stories }) {
     arStatusTimer = setTimeout(() => { arStatus.hidden = true; }, 6000);
   }
   const arScene = new THREE.Scene();
+  // Keep the real-world camera background transparent; light the virtual model only.
+  arScene.add(new THREE.HemisphereLight(0xfff6df, 0x788b87, 2.1));
+  const arLight = new THREE.DirectionalLight(0xfff4e4, 2.0);
+  arLight.position.set(3, 5, 4);
+  arScene.add(arLight);
   const placementMessages = {
     scanning: 'Move your device slowly to find a flat surface.',
     ready: 'Aim the circle at the surface and tap to place.',
-    placed: 'Test object placed! Move your device to look around.',
+    placed: 'Move your device to look around.',
+    error: 'Could not load the character. Exit AR and try again.',
   };
-  const placement = createARPlacement({ THREE, scene: arScene, onStatus(status) {
+  const placement = createARPlacement({ THREE, scene: arScene,
+    createContent: () => arModels[active.id]({ THREE }), onStatus(status) {
     if (placementMessages[status]) arMessage.textContent = placementMessages[status];
   } });
   const ar = createAREngine({
@@ -100,7 +107,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   });
   function refreshARButton() {
     arButton.hidden = !active || active.reading || Boolean(drone)
-      || !stories[storyId]?.arScenes?.includes(active.id);
+      || typeof arModels[active.id] !== 'function';
     arStatus.hidden = true;
   }
   checkARSupport().then(supported => { arSupported = supported; });
@@ -319,6 +326,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)
         throw new TypeError(`Story ${id} scene factories must match its metadata`);
       storyId = id;
+      arModels = definition.arModels ?? {};
       document.title = `${definition.title} · Kids Story`;
       canvas.setAttribute('aria-label', definition.canvasLabel ?? definition.title);
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);

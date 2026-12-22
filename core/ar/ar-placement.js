@@ -1,3 +1,5 @@
+import { disposeObjectTree } from '../scene-loader.js';
+
 // A viewer-space ray finds horizontal real-world planes. The reticle is only
 // valid for the latest tracked frame; placement never follows the camera.
 const MIN_UP = Math.cos(Math.PI / 12); // within 15 degrees of horizontal
@@ -8,9 +10,9 @@ export function isHorizontalHit(matrix) {
     && matrix[5] >= MIN_UP;
 }
 
-export function createARPlacement({ THREE, scene, onStatus = () => {}, now = () => performance.now() }) {
-  let session, source, referenceSpace, reticle, object, status = 'idle', hitAt = -Infinity;
-  const pose = new THREE.Matrix4();
+export function createARPlacement({ THREE, scene, createContent, onStatus = () => {}, now = () => performance.now() }) {
+  let session, source, referenceSpace, reticle, content, status = 'idle', hitAt = -Infinity, animationAt = 0;
+  const pose = new THREE.Matrix4(), viewerPosition = new THREE.Vector3();
   const setStatus = next => {
     if (status !== next) { status = next; onStatus(next); }
   };
@@ -38,13 +40,12 @@ export function createARPlacement({ THREE, scene, onStatus = () => {}, now = () 
     cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry),
       new THREE.LineBasicMaterial({ color: 0x142d37 })));
     group.add(cube);
-    scene.add(group);
-    return group;
+    return { object: group };
   }
   function dispose(group) {
     if (!group) return;
     group.removeFromParent();
-    group.traverse(node => { node.geometry?.dispose(); node.material?.dispose(); });
+    disposeObjectTree(group);
   }
   function cancelSource() {
     const old = source;
@@ -58,8 +59,25 @@ export function createARPlacement({ THREE, scene, onStatus = () => {}, now = () 
   }
   function select() {
     if (status !== 'ready' || now() - hitAt > MAX_HIT_AGE) return;
-    object = addProbe();
-    object.position.setFromMatrixPosition(pose);
+    try {
+      content = createContent ? createContent() : addProbe();
+      if (!content?.object?.isObject3D) throw new TypeError('Missing AR object');
+      const object = content.object;
+      object.position.setFromMatrixPosition(pose);
+      // Look roughly toward the viewer, slightly angled so the silhouette is visible.
+      const dx = viewerPosition.x - object.position.x, dz = viewerPosition.z - object.position.z;
+      if (createContent && dx * dx + dz * dz > .0001) object.rotation.y = Math.atan2(dx, dz) + Math.PI / 4;
+      scene.add(object);
+      animationAt = now();
+    } catch (error) {
+      console.warn('AR content could not be created', error);
+      dispose(content?.object);
+      content = null;
+      clearHit();
+      cancelSource();
+      setStatus('error');
+      return;
+    }
     clearHit();
     cancelSource();
     setStatus('placed');
@@ -83,9 +101,19 @@ export function createARPlacement({ THREE, scene, onStatus = () => {}, now = () 
     nextSession.addEventListener('select', select);
   }
   function update(frame) {
-    if (!session || !source || !reticle || status === 'placed') return;
+    if (!session) return;
+    if (status === 'placed') {
+      const stamp = now(), dt = Math.min(.1, Math.max(0, (stamp - animationAt) / 1000));
+      animationAt = stamp;
+      content?.update?.(dt);
+      return;
+    }
+    if (!source || !reticle) return;
     try {
-      if (frame && frame.getViewerPose(referenceSpace)) {
+      const viewer = frame?.getViewerPose(referenceSpace);
+      if (viewer) {
+        const position = viewer.transform?.position;
+        if (position) viewerPosition.set(position.x, position.y, position.z);
         for (const result of frame.getHitTestResults(source)) {
           const matrix = result.getPose(referenceSpace)?.transform.matrix;
           if (!isHorizontalHit(matrix)) continue;
@@ -107,8 +135,9 @@ export function createARPlacement({ THREE, scene, onStatus = () => {}, now = () 
     referenceSpace = null;
     cancelSource();
     dispose(reticle);
-    dispose(object);
-    reticle = object = null;
+    dispose(content?.object);
+    reticle = content = null;
+    viewerPosition.set(0, 0, 0);
     hitAt = -Infinity;
     setStatus('idle');
   }
