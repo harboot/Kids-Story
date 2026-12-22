@@ -1,3 +1,4 @@
+import {createHellCreekHabitat,backwaterDepth,poolDistance,wetPoolMargin,HELL_CREEK_POOLS} from './hell-creek.js';
 import {createPrehistoricWeather} from './prehistoric-weather.js';
 import {createLivingEnvironment} from './living-environment.js';
 import {createPlantLibrary} from './prehistoric-plants.js';
@@ -14,12 +15,12 @@ function floodplainHeight(x,z,course){
   return hills-channel;
 }
 
-export const meadowHeight=(x,z)=>floodplainHeight(x,z,riverCenter);
+export const meadowHeight=(x,z)=>floodplainHeight(x,z,riverCenter)-backwaterDepth(x,z);
 export const jurassicHeight=(x,z)=>floodplainHeight(x,z,jurassicRiverCenter);
 
 export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpots=[],movingShadows=false}={}){
   const course=jurassic?jurassicRiverCenter:riverCenter,ground=jurassic?jurassicHeight:meadowHeight;
-  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[25,69],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
+  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:jurassic?[25,69]:[19,61],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
   // Refresh the shadow map at a capped interval when the herd moves; static
   // environments still refresh only on scene load.
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -30,12 +31,20 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   let seed=jurassic?846:123;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const geometry=new THREE.PlaneGeometry(100,100,140,140);geometry.rotateX(-Math.PI/2);
   const pos=geometry.attributes.position,colors=[];
-  const green=new THREE.Color(jurassic?0x9a915d:0x77944f),deep=new THREE.Color(jurassic?0x667449:0x496f3e),dry=new THREE.Color(jurassic?0xc49c6b:0x948a55),sand=new THREE.Color(jurassic?0xc9ad83:0xa99372);
+  const green=new THREE.Color(jurassic?0x9a915d:0x648747),deep=new THREE.Color(jurassic?0x667449:0x3f6437),dry=new THREE.Color(jurassic?0xc49c6b:0x85764b),sand=new THREE.Color(jurassic?0xc9ad83:0x80694c);
+  const wetMud=new THREE.Color(0x66523d),litter=new THREE.Color(0x827151);
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i),d=Math.abs(z-course(x)),y=ground(x,z);pos.setY(i,y);
     const wave=.5+.23*Math.sin(x*.42+Math.cos(z*.25)*2.2)+.17*Math.cos(z*.56+x*.16)+.055*Math.sin(x*2.7+z*1.8);
     const c=green.clone().lerp(deep,Math.max(0,Math.min(1,wave))).lerp(dry,.5*Math.max(0,Math.sin(x*.23-z*.3)));
     if(d<4.5)c.lerp(sand,Math.max(0,Math.min(1,(4.5-d)/1.15)));
+    if(!jurassic){
+      // Moist, irregular banks and fallen-leaf colors baked into the terrain.
+      const margin=Math.min(...HELL_CREEK_POOLS.map(p=>poolDistance(p,x,z)));
+      const wet=Math.max(0,Math.min(1,(1.45-margin)/.48));
+      c.lerp(wetMud,wet*.87);
+      c.lerp(litter,.36*Math.max(0,Math.sin(x*.92+Math.cos(z*.62)*2.3)*Math.sin(z*.88)));
+    }
     colors.push(c.r,c.g,c.b);
   }
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();
@@ -70,7 +79,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
     const hill=mesh(facet,matte(jurassic?(i%2?0xb7a181:0xb29c80):(i%2?0x819e8c:0x96b19a)),Math.sin(a)*r,-2,Math.cos(a)*r,9+rnd()*7,4+rnd()*4,8+rnd()*5);hill.rotation.y=rnd()*6;}
   // Moss is part of the colored terrain, no grass carpet. Scattered low herbs,
   // ferns and horsetails concentrate near moist ground and the riverbank.
-  const protectedSpot=(x,z)=>Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1||clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r);
+  const protectedSpot=(x,z)=>(!jurassic&&wetPoolMargin(x,z))||Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1||clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r);
   for(let i=0;i<48;i++){
     const a=rnd()*Math.PI*2,r=5+rnd()*17,x=Math.sin(a)*r,z=Math.cos(a)*r;
     if(Math.abs(z-course(x))<3.4||protectedSpot(x,z))continue;
@@ -124,11 +133,12 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false,toneMapped:false});
   mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
   const living=createLivingEnvironment(THREE,scene,kit,{jurassic,course,ground,clear:protectedSpot});
+  const hell=jurassic?null:createHellCreekHabitat(THREE,scene,kit,{ground,course,clear:protectedSpot});
   const weather=createPrehistoricWeather(THREE,scene,{jurassic,ground,course,sun,hemisphere,sky,cloudMat,sunMat,water});
   let t=0,shadowClock=.18;
-  return {counts:living.counts,weather:weather.state,update(dt){
-    weather.update(dt);living.update(dt,weather.state);t+=dt;
+  return {counts:living.counts,hellCreek:hell?.counts,weather:weather.state,update(dt){
+    weather.update(dt);living.update(dt,weather.state);hell?.update(dt,weather.state);t+=dt;
     if(movingShadows){shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;}
     for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(weather.windPhase*1.28+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(weather.windPhase+c.phase);}
-  },reset(){t=0;shadowClock=.18;weather.reset();living.reset();this.update(0);}};
+  },reset(){t=0;shadowClock=.18;weather.reset();living.reset();hell?.reset();this.update(0);}};
 }
