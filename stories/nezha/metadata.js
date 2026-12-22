@@ -8,11 +8,11 @@ export const plannedScenes=Object.freeze([
   ['prince','Battle of the Dragon Prince','A great storm rises, and Nezha and Ao Bing misunderstand each other. They test their magic on the waves, and both get home safely.'],
   ['storm','The Dragon King’s Wrath','The angry Dragon King sends a great storm, and the water rises. Nezha shields the townspeople, then gives up his magic to stop the rain.'],
   ['lotus','Rebirth of the Lotus','On a lake in the sky, Taiyi wakes Nezha inside a magical lotus. Nezha gets a fire spear and flying wheels!'],
-  ['hero','The Hero of Fire and Wind','Nezha learns to use his power wisely. He and Ao Bing make peace with the Dragon King.'],
+  ['hero','The Hero of Fire and Wind','Nezha meets the Dragon King high above the clouds. This time he only shields himself and blows the storm away, and they all become friends.'],
   ['festival','The Guardian of Chentang','The town celebrates with lanterns. Nezha and Ao Bing fly off on a new adventure!'],
 ].map(([id,title,text])=>Object.freeze({id,title,text})));
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
-  scenes:Object.freeze(plannedScenes.slice(0,8)),
+  scenes:Object.freeze(plannedScenes.slice(0,9)),
 });
