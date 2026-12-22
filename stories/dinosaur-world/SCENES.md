@@ -75,3 +75,14 @@ Sources:
 - American Museum of Natural History, fossil forearm feather evidence: https://www.amnh.org/explore/news-blogs/velociraptor-feather-evidence
 - Natural History Museum, anatomy and diet: https://www.nhm.ac.uk/discover/velociraptor-facts.html
 - Dingus et al., geology of Ukhaa Tolgod, Djadokhta Formation: https://doi.org/10.1206/442.1
+
+# Scene 4 — Ankylosaurus
+Late Maastrichtian, Lance Formation (Wyoming, western North America). Ankylosaurus fossils are also known from Hell Creek and Scollard. This reconstruction depicts a different part of a contemporaneous warm coastal floodplain: broad low-gradient river, exposed silt bar on the far bank, seasonal wetland, gray-yellow sediment ridges, separated lowland groves of tall conifers and broadleaf trees, dense fern and horsetail belts at the shore. No modern lawn or implausible waterfall. Land and silt bars are sculpted into one vertex-coloured terrain; water lies below the banks. Shared animated weather, fish, insects, pterosaurs, clouds, plants and ambient sound keep the scene alive. The specific arrangement and vegetation colours are artistic interpretations, not a mapped fossil site.
+
+Seven original squat, wide Ankylosaurus models with short limbs, low horned skull, bony neck half-rings, rows of raised keeled osteoderms, small intervening scutes and a broad bony tail club. Armour colours, proportions and exact arrangement are speculative; younger individuals have smaller armour and clubs. Tap cycles through sideways tail-club sweep, heavy stamping motion and feeding. Breathing, independent head/tail motions, blinking and grazing, dry-land walking routes, two coordinated pairs, drinking at the river bank and rest are shared with prior scenes. Social behaviour is interpretive, not evidence for Ankylosaurus herds. Explorer cinematic, fixed-eye Human View, fade, normal 30/50% tap focus and seven fact pages plus Explore. No extra dinosaurs or combat.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/ankylosaurus.html
+- Carpenter, redescription of Ankylosaurus magniventris: https://doi.org/10.1139/e04-043
+- USGS Lance and Hell Creek formations: https://pubs.usgs.gov/bul/1917t/report.pdf
+- Weeks, depositional model of the Lance Formation: https://scholarsrepository.llu.edu/etd/405/

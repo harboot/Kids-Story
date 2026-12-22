@@ -51,7 +51,7 @@ export function plantGeometry(THREE,kind){
   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();return geo;
 }
 
-export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,ground,clear=()=>false}){
+export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,ground,clear=()=>false,coastal=false}){
   const rnd=random(jurassic?1731:731),{mesh,matte,facet}=kit;
   const windPlants=[],canopies=[],fish=[],insects=[],flyers=[];
   const dummy=new THREE.Object3D(),matrix=(batch,i,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
@@ -98,10 +98,11 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     windPlants.push({m,points});
   }
   // A low-cost second forest layer adds visual depth behind the detailed trees.
-  const forestCount=jurassic?26:29,stems=batch('Distant forest trunks',new THREE.CylinderGeometry(.55,1,1,6),matte(0x75573d),forestCount);
+  const forestCount=coastal?25:jurassic?26:29,stems=batch('Distant forest trunks',new THREE.CylinderGeometry(.55,1,1,6),matte(0x75573d),forestCount);
   const crowns=batch('Distant forest crowns',new THREE.IcosahedronGeometry(1,0),matte(0x315e3c),forestCount*3);
   for(let i=0;i<forestCount;i++){
     const base=i/forestCount*TAU,a=base+rnd()*.06+(jurassic?.19*Math.sin(base*4):0),r=35+rnd()*9,x=Math.sin(a)*r,z=Math.cos(a)*r,h=9+rnd()*10,y=ground(x,z);
+    if(coastal&&y<-.15){matrix(stems,i,x,-5,z,.001,.001,.001);for(let k=0;k<3;k++)matrix(crowns,i*3+k,x,-5,z,.001,.001,.001);continue;}
     matrix(stems,i,x,y+h*.38,z,h*.027,h*.76,h*.027);
     for(let k=0;k<3;k++){
       const w=h*(.24-k*.053),yy=y+h*(.58+k*.17);
@@ -147,6 +148,8 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
   // Small tributary entering the far bank over a weathered rocky ledge.
   // Position differs by period, outside the established orbit.
   const fx=jurassic?-23:-20,fz=course(fx)-4.7,fallHeight=jurassic?6.1:4.2;
+  let droplets=null,splashData=[];
+  if(!coastal){
   const cliff=new THREE.Group();cliff.name='Riverbank cascade';cliff.position.set(fx,0,fz);scene.add(cliff);
   const cliffMat=matte(jurassic?0xa58a68:0x89947d);
   for(let i=0;i<9;i++){
@@ -162,9 +165,10 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
   }
   sheetGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));sheetGeo.setIndex(idx);sheetGeo.computeVertexNormals();
   const sheet=mesh(sheetGeo,new THREE.MeshPhongMaterial({color:0x9bd6de,emissive:0x284b53,shininess:60,side:THREE.DoubleSide}),0,0,0,1,1,1,cliff);sheet.name='Falling water sheet';
-  const droplets=batch('Waterfall streaks and splash',new THREE.SphereGeometry(1,7,4),new THREE.MeshBasicMaterial({color:0xe1f7f4}),48,true);
-  const splashData=Array.from({length:48},(_,i)=>({phase:rnd(),x:(rnd()-.5)*1.6,s:rnd()*.075+.04,splash:i>=30,yaw:rnd()*TAU}));
+  droplets=batch('Waterfall streaks and splash',new THREE.SphereGeometry(1,7,4),new THREE.MeshBasicMaterial({color:0xe1f7f4}),48,true);
+  splashData=Array.from({length:48},(_,i)=>({phase:rnd(),x:(rnd()-.5)*1.6,s:rnd()*.075+.04,splash:i>=30,yaw:rnd()*TAU}));
 
+  }
   // Small fish break the surface now and then. No permanent fish placed above
   // the waterline; jumps are smooth bounded cycles with the rest underwater.
   const fishGeo=new THREE.SphereGeometry(1,9,6),fishMat=matte(jurassic?0x849c94:0x7b9894),finMat=matte(0x536e6c);
@@ -232,7 +236,7 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
       const p=splashData[i],k=(p.phase+t*(p.splash?.88:.70))%1;
       if(p.splash){const spread=.22+k*1.4;matrix(droplets,i,fx+Math.cos(p.yaw)*spread,-.25+Math.sin(k*Math.PI)*.55,fz+2.25+Math.sin(p.yaw)*spread,p.s,p.s,p.s);}
       else matrix(droplets,i,fx+p.x*(.78+.42*k),fallHeight*(1-k)-.20*k,fz-.68+.95*k+2*k*k,p.s*.35,.14+p.s,p.s*.35);
-    }droplets.instanceMatrix.needsUpdate=true;
+    }if(droplets)droplets.instanceMatrix.needsUpdate=true;
     for(const f of fish){
       const a=t*.38+f.phase,x=f.x+Math.sin(a)*2.6,k=(t/f.period+f.phase/TAU)%1,jump=k>.82?Math.sin((k-.82)/.18*Math.PI)**2:0;
       f.g.position.set(x,-.38+jump*.78,course(x)+f.offset+.34*Math.cos(a));
