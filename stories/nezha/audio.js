@@ -22,6 +22,12 @@ export const SOUNDS=Object.freeze({
   fish:bell([74,79,84,88],.024,{step:.12,duration:.25}),
   turtle:bell([60,65,69],.025,{step:.25,duration:.44}),
   gull:bell([83,87,84],.025,{step:.15,duration:.25}),
+  bubbles:bell([79,83,86,91,88],.022,{step:.10,duration:.16}),
+  pearl:bell([76,83,88,95],.026,{step:.17,duration:.6}),
+  shrimp:bell([79,76,84,79],.024,{step:.13,duration:.18}),
+  gate:bell([43,50,55,62,67],.034,{step:.24,duration:.9}),
+  dragon:bell([48,55,63,60,67],.034,{step:.19,duration:.6,wave:'triangle'}),
+  transform:bell([60,64,67,72,76,79,84,91],.026,{step:.14,duration:.65}),
   magic:bell([72,76,79,84,88],.024,{step:.18,duration:.5}),
 });
 export const music=Object.freeze({beat:.47,beatsPerBar:4,bars:[

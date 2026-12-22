@@ -135,9 +135,9 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
   if(details.sash) details.sash.object.visible=equipment;
   const face=createNpcFace(rig,{initialPhase:look.height});
   const hit=createHitBox(THREE,object,{radius:.7,y:.95});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw']);
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw','swim','dive']);
   const mover=createTravelMover(object,{x,z,yaw}), walk=createWalkCycle(), turn=createRigRotator(rig);
-  let time=0, amount=0, variation=0, target=0, targetVariation=0;
+  let time=0, amount=0, variation=0, target=0, targetVariation=0, paddle=0;
   const reaction=createTapReaction({duration:2.4,variations:2,apply(t,v){target=pulse(t);targetVariation=v;},rest(){target=0;}});
   function update(dt){
     time+=dt; reaction.update(dt);
@@ -156,12 +156,25 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
     } else {
       turn('rightShoulder',-.5*amount*variation); turn('rightElbow',-.85*amount*variation);
     }
+    // Swimming (the Dragon Palace): the body lies along its path round the chest, legs
+    // flutter and the arms pull; `dive` tips it further down. At 0 nothing changes.
+    const swim=travel.swim, lean=swim*(1.22+.62*travel.dive), middle=look.height*.52;
+    body.rotation.x=lean; body.position.z=-middle*Math.sin(lean); body.position.y+=middle*(1-Math.cos(lean));
+    if(swim>.001) {
+      paddle+=dt*5.4;
+      turn('head',-.52*swim);
+      for(const [side,s] of [['left',1],['right',-1]]) {
+        const kick=Math.sin(paddle+(s>0?0:Math.PI)), pull=.5+.5*Math.sin(paddle*.5);
+        turn(side+'Hip',.28*kick*swim); turn(side+'Knee',(.22+.20*Math.max(0,kick))*swim); turn(side+'Ankle',.5*swim);
+        turn(side+'Shoulder',(-2.35+.95*pull)*swim,0,s*(.10+.75*pull)*swim); turn(side+'Elbow',-.35*pull*swim);
+      }
+    }
     face.update(dt,{expression:amount>.65&&child?'surprised':'smile'});
     details.sash?.update(dt,amount);
     details.ring?.update(dt,amount);
   }
   function reset(){
-    time=amount=variation=target=targetVariation=0; reaction.reset(); resetTravel(travel); mover.reset(); walk.reset();
+    time=amount=variation=target=targetVariation=paddle=0; reaction.reset(); resetTravel(travel); mover.reset(); walk.reset();
     rig.reset(); face.reset(); body.position.y=0; details.sash?.reset(); details.ring?.reset(); update(0);
   }
   return {id,name:look.name,object,body,rig,head:rig.joints.get('head'),grip:rig.sockets.get('rightHand'),

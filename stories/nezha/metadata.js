@@ -4,7 +4,7 @@ export const plannedScenes=Object.freeze([
   ['child','The Mischievous Child','Nezha grows into a playful child with enormous strength. He learns to help his neighbors.'],
   ['master','The Immortal Master','Taiyi Zhenren teaches Nezha how to control his magic.'],
   ['sea','Trouble at the Eastern Sea','Nezha plays with his red sash by the sea. Its magic stirs the waters of the Dragon Kingdom.'],
-  ['palace','The Dragon Palace','Nezha visits the beautiful underwater palace and meets Prince Ao Bing.'],
+  ['palace','The Dragon Palace','Nezha dives to the bottom of the sea and finds a shining palace. There he meets Ao Bing, the young Dragon Prince!'],
   ['prince','Battle of the Dragon Prince','The two children misunderstand each other and challenge each other. Both return safely.'],
   ['storm','The Dragon King’s Wrath','The Dragon King sends a great storm. Nezha gives up his magic to protect the town.'],
   ['lotus','Rebirth of the Lotus','Taiyi restores Nezha with a magical lotus and gives him a fire spear and flying wheels.'],
@@ -14,5 +14,5 @@ export const plannedScenes=Object.freeze([
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
-  scenes:Object.freeze(plannedScenes.slice(0,4)),
+  scenes:Object.freeze(plannedScenes.slice(0,5)),
 });
