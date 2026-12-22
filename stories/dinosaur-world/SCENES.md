@@ -125,3 +125,13 @@ References:
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/spinosaurus.html
 - Ibrahim et al. 2020, Kem Kem geology and palaeontology: https://doi.org/10.3897/zookeys.928.47517
 - Sereno et al. 2022, debate on aquatic lifestyles: https://doi.org/10.7554/eLife.80092
+
+# Scene 9 — Tyrannosaurus rex
+Latest Cretaceous, Hell Creek Formation of western North America. T. rex shares the broad floodplain habitat of Triceratops, but this scene represents a different wooded territory with a separate crescent-shaped oxbow lake, muddy banks, tall conifers and mixed broadleaf groves, scattered logs and stumps, ferns and horsetails. The river and oxbow are sculpted below one multicoloured terrain, with moving water, fish, clouds, sun and weather. The exact local layout is artistic, not a mapped fossil site.
+
+Seven original T. rex individuals, including two smaller slender juveniles. Deep skull, strong brow, thick teeth, muscular hindlimbs, two main fingers per forelimb and long horizontal counterbalancing tail. Three tap actions: speculative deep call, heavy step and feeding. Individuals occupy separated local territories and walk, rest, drink and feed on stylized non-graphic food portions; no visible prey animal, blood, combat or claim of pack hunting. Shared cinematic, Human View, 30/50% focus, seven educational pages, replay and scoped sound.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html
+- American Museum of Natural History: https://www.amnh.org/explore/ology/ology-cards/003-tyrannosaurus-rex
+- Dinosaur habitat associations in Hell Creek: https://pmc.ncbi.nlm.nih.gov/articles/PMC3049066/

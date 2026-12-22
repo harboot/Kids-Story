@@ -3,6 +3,7 @@ import { createCueSound } from '../../core/story-sound.js';
 export const SOUNDS = Object.freeze({
   // Speculative resonant call, not a fossil recording.
   trumpet: [tone(43, 39, 1.30, .048, 0, .18), tone(55, 51, 1.15, .027, .06, .16), tone(62, 58, .89, .014, .12, .13)],
+  rexCall: [tone(34,27,1.32,.067,0,.17),noise(49,32,1.05,.043,.1,1.1,.14),tone(46,38,.82,.019,.12,.10)],
   spinoCall: [tone(44,33,1.2,.047,0,.13),noise(54,39,.68,.035,.08,1.0,.12)],
   fish: [noise(88,59,.34,.055,.75,1.2,.04),tone(42,33,.3,.027,1.30,.06)],
   brachioCall: [tone(34, 30, 1.48, .05, 0, .23), tone(48, 44, 1.22, .02, .08, .18)],
