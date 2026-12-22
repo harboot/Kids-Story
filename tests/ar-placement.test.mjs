@@ -37,6 +37,8 @@ function fixture(createContent) {
 test('horizontal interpretation accepts upward surfaces and rejects walls, ceilings and invalid matrices', () => {
   assert.equal(isHorizontalHit(horizontal()), true);
   assert.equal(isHorizontalHit(wall), false);
+  assert.equal(isHorizontalHit(new THREE.Matrix4().makeRotationX(20 * Math.PI / 180).elements), true);
+  assert.equal(isHorizontalHit(new THREE.Matrix4().makeRotationX(35 * Math.PI / 180).elements), false);
   assert.equal(isHorizontalHit(ceiling), false);
   assert.equal(isHorizontalHit([1]), false);
   assert.equal(isHorizontalHit(null), false);
@@ -72,7 +74,7 @@ test('tracking loss and stale frames prevent placement; rescan and reopen are cl
   const f = fixture(), session = new Session();
   await f.placement.start(session, f.space);
   f.placement.update(f.frame([horizontal()]));
-  f.setTime(651);
+  f.setTime(1501);
   session.tap();
   assert.equal(f.scene.children.length, 1);
   f.placement.update(f.frame([horizontal()], false));
@@ -170,17 +172,17 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   assert.equal(f.placement.scaleFactor, 1);
 });
 
-test('auto placement after 500 ms uses the latest reticle pose, not a touch event', async () => {
+test('auto placement after 200 ms uses the latest reticle pose, not a touch event', async () => {
   const object = new THREE.Group();
   const f = fixture(() => ({ object })), s = new Session();
   await f.placement.start(s, f.space);
-  for (const time of [0, 100, 200, 300, 400, 499]) {
+  for (const time of [0, 100, 199]) {
     f.setTime(time);
     f.placement.update(f.frame([horizontal()]));
     assert.equal(f.placement.status, 'ready');
     assert.equal(object.parent, null);
   }
-  f.setTime(500);
+  f.setTime(200);
   f.placement.update(f.frame([horizontal(1.05, 2, -3)]));
   assert.equal(f.placement.status, 'placed');
   assert.deepEqual(object.position.toArray(), [1.05, 2, -3]);
@@ -202,7 +204,7 @@ test('brief tracking loss permits manual placement at the visible last valid pos
   const f = fixture(), s = new Session();
   await f.placement.start(s, f.space);
   f.placement.update(f.frame([horizontal()]));
-  f.setTime(400);
+  f.setTime(1200);
   f.placement.update(f.frame([], false));
   assert.equal(f.placement.status, 'ready');
   assert.equal(f.placement.place('button'), true);
@@ -224,7 +226,7 @@ test('auto placement waits for stable fresh poses and rejects expired coordinate
   f.setTime(1100);
   f.placement.update(f.frame([horizontal(6)]));
   assert.equal(f.placement.status, 'ready', 'gap resets timer');
-  f.setTime(1751);
+  f.setTime(2601);
   assert.equal(f.placement.place(), false);
   f.placement.update(f.frame([wall]));
   assert.equal(f.placement.status, 'scanning');
