@@ -1,3 +1,4 @@
+import {dinosaurCameraPose} from './dinosaur-engine.js';
 import {createStoryScene,toTapTarget} from '../../core/story-scene.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 import {mergeRigidParts} from '../../core/merge-parts.js';
@@ -12,13 +13,14 @@ import {batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
 export const BRACHIO_EXPLORER=[6.8,brachioHeight(6.8,1.9),1.9];
-export const BRACHIO_POSE={position:[25,9.6,16.2],target:[0,5.45,-1.2]};
-const angle=Math.atan2(25,17.4),distance=Math.hypot(25,17.4);
+export const BRACHIO_POSE=dinosaurCameraPose({position:[25,9.6,16.2],target:[0,5.45,-1.2]});
+const dx=BRACHIO_POSE.position[0]-BRACHIO_POSE.target[0],dz=BRACHIO_POSE.position[2]-BRACHIO_POSE.target[2];
+const angle=Math.atan2(dx,dz),distance=Math.hypot(dx,dz),height=BRACHIO_POSE.position[1]-BRACHIO_POSE.target[1];
 export const BRACHIO_INTRO={duration:12,absolute:true,keys:[
   {t:0,look:[6.8,1.05,1.9],angle:1.1,distance:2.9,height:.85},
   {t:2,look:[6.8,1.15,1.9],angle:1.1,distance:3.1,height:1.05},
-  {t:6,look:[1.8,4.15,0],angle:1.03,distance:distance*.67,height:3.15},
-  {t:10,look:BRACHIO_POSE.target,angle,distance,height:4.15},
+  {t:6,look:[1.8,4.15,0],angle:1.03,distance:distance*.67,height:height*.72},
+  {t:10,look:BRACHIO_POSE.target,angle,distance,height},
 ]};
 export const BRACHIO_HERD=Object.freeze([
   {id:'brachiosaurus',yaw:.03},

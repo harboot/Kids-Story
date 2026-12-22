@@ -5,7 +5,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createStegosaurus} from './stegosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createPrehistoricMeadow,jurassicHeight,jurassicRiverCenter} from './environment.js';
-import {revealIntro} from './dinosaur-engine.js';
+import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {STEGOSAURUS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -14,7 +14,7 @@ import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js'
 import {metadata} from './metadata.js';
 
 export const STEGO_EXPLORER=[4.1,0,3.5];
-export const STEGO_POSE={position:[13.7,5.2,4.8],target:[0,2.05,0]};
+export const STEGO_POSE=dinosaurCameraPose({position:[13.7,5.2,4.8],target:[0,2.05,0]});
 export const stegosaurusGround=jurassicHeight;
 export const STEGO_HERD=Object.freeze([
   {id:'stegosaurus'},
@@ -25,7 +25,7 @@ export const STEGO_HERD=Object.freeze([
   {id:'stegosaurus-east',position:[12.6,0,-3.9],yaw:1.1,scale:.8,plateSize:.95,build:.94,palette:[0x788665,0xc8bc91,0x486348,0x956548,0xddb577],phase:7.4,feeding:true,detail:.65},
   {id:'stegosaurus-southwest',position:[-8.9,0,6.8],yaw:1.1,scale:.53,plateSize:.86,build:.94,palette:[0x9c935f,0xd7c090,0x6c7046,0xa67b4b,0xe6c17a],phase:8.8,detail:.65},
 ]);
-export const STEGO_INTRO=revealIntro([STEGO_EXPLORER[0],1.05,STEGO_EXPLORER[2]],STEGO_POSE.target,Math.hypot(13.7,4.8),3.15,Math.atan2(13.7,4.8));
+export const STEGO_INTRO=revealIntro([STEGO_EXPLORER[0],1.05,STEGO_EXPLORER[2]],STEGO_POSE);
 export function createStegosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const meta=metadata.scenes.find(s=>s.id==='stegosaurus');

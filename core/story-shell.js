@@ -230,7 +230,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   // Landscape keeps the scene's framing; portrait widens the view and steps back.
   function applyFraming() {
     if (!active || active.reading || ar.busy) return;
-    const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight);
+    const { framing, distanceScale } = adaptStoryFraming(active.config.framing, canvas.clientWidth / canvas.clientHeight, { subjectFraming: !savedOrbit && !drone });
     root.dataset.orientation = canvas.clientWidth < canvas.clientHeight ? 'portrait' : 'landscape';
     view.setSceneFrame(framing);
     orbit?.setDistanceScale(drone || savedOrbit ? 1 : distanceScale);

@@ -14,7 +14,14 @@ export function createDinosaurActions(names, sound, duration = 2.4) {
     reset() { next = 0; current = -1; time = duration; phase = 0; weights.fill(0); },
   };
 }
-export function revealIntro(look, center, distance, height, endAngle = .78) {
+// All Dinosaur World cameras use 70% of their authored orbital distance.
+export const DINOSAUR_CAMERA_DISTANCE = .7;
+export function dinosaurCameraPose({position,target}){
+  return {position:position.map((value,i)=>target[i]+(value-target[i])*DINOSAUR_CAMERA_DISTANCE),target};
+}
+export function revealIntro(look, {position,target:center}) {
+  const dx=position[0]-center[0],dz=position[2]-center[2];
+  const distance=Math.hypot(dx,dz),height=position[1]-center[1],endAngle=Math.atan2(dx,dz);
   return { duration: 10, absolute: true, keys: [
     { t: 0, look, angle: .15, distance: 2.9, height: .8 },
     { t: 2, look, angle: .15, distance: 3.1, height: .95 },
