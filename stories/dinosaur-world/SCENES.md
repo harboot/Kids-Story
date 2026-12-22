@@ -105,3 +105,13 @@ Seven original bipedal theropods with parallel cranial crests, elongated skull w
 References:
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/dilophosaurus.html
 - Marsh & Rowe (2020), redescription of Dilophosaurus wetherilli: https://doi.org/10.1017/jpa.2020.14
+
+# Scene 7 — Brachiosaurus
+Late Jurassic, Morrison Formation, western North America. As with Stegosaurus, the period and broad environment overlap, but this scene represents a larger part of the floodplain with tall conifer and ginkgo groves, low fern fields, cycads, a meandering river and layered distant sediment terraces. Single vertex-coloured excavated terrain, water below the banks, high clouds, sun, wind, rain, fish, insects and passing pterosaur-like flyers. The precise site and vegetation layout are interpretive.
+
+Seven original Brachiosaurus models, including two juveniles, with taller forelimbs, high sloping shoulders, deep torso, columnar feet, long continuously deforming neck, small head and relatively short tapering tail. The adult is approximately 21–22 metres long; the explorer remains human-sized and the wider cinematic reveals the full animal. Tap cycles through an imagined deep call, a slow neck/head turn and high browsing; idle, coordinated movement, rest and an illustrative drinking pose continue automatically. Nearby vegetation is positioned for browsing. Exact neck pose, skin, sounds and group behaviour are uncertain. This is Brachiosaurus altithorax from North America, not African Giraffatitan. Shared human-view transition, 30/50% focus and seven educational fact pages.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/brachiosaurus.html
+- National Park Service: https://www.nps.gov/subjects/fossils/the-morrison-formation.htm
+- D'Emic & Carrano, 2019, Morrison brachiosaurid material: https://doi.org/10.1002/ar.24198

@@ -54,6 +54,15 @@ export const DILOPHOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'It lived in a warm landscape of rivers and sandy deposits. Conifers, cycads and ferns grew in the Jurassic, especially near water.'}),
   Object.freeze({title:'Life & Fossils',text:'Its fossils come from the Kayenta Formation. Its exact colours, skin covering, sounds and social behaviour remain unknown.'}),
 ]);
+export const BRACHIOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Brachiosaurus means arm lizard. Its front legs were longer than its back legs, giving it high shoulders.'}),
+  Object.freeze({title:'When & Where',text:'It lived in the Late Jurassic, about 152–145 million years ago. Brachiosaurus fossils are known from western North America.'}),
+  Object.freeze({title:'Size',text:'A large Brachiosaurus is estimated to have been about 22 metres long. It was much taller than a human and walked on four legs.'}),
+  Object.freeze({title:'Food',text:'Brachiosaurus ate plants, probably including conifer leaves and tree ferns. It swallowed vegetation rather than chewing it like humans.'}),
+  Object.freeze({title:'Long Neck',text:'Its long neck helped it reach tall trees. Scientists continue to study how sauropods held and moved their necks.'}),
+  Object.freeze({title:'Habitat',text:'The Morrison Formation records rivers, lakes and floodplains with conifers, ginkgoes, ferns, cycads and horsetails, rather than modern grass.'}),
+  Object.freeze({title:'Life & Fossils',text:'The first remains were found in Colorado in 1900. Its skeleton is incomplete; the related African Giraffatitan was a different dinosaur.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -78,6 +87,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'dilophosaurus',title:'Dilophosaurus',
   text:'Explore a Jurassic river valley and meet Dilophosaurus. Tap to watch its twin crests, listen to an imagined call or see it search for food.',
   descriptionPages:DILOPHOSAURUS_FACTS,
+}),Object.freeze({
+  id:'brachiosaurus',title:'Brachiosaurus',
+  text:'Look up at the towering Brachiosaurus in a Jurassic floodplain. Watch its long neck reach for leaves and compare its size with the explorer.',
+  descriptionPages:BRACHIOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
