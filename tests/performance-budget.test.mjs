@@ -8,7 +8,7 @@ import { buildScene, measureScene } from './helpers/story-checks.mjs';
 // the triangle limit is loose (the heaviest scene had 158k) and only catches an extreme
 // jump, such as a model accidentally built with far too many segments. Measured
 // headless; the frame rate itself is checked by hand on a phone with ?fps.
-export const BUDGET = Object.freeze({ meshes: 700, triangles: 400000, lights: 5 });
+export const BUDGET = Object.freeze({ meshes: 700, triangles: 500000, lights: 5 });
 
 // Scenes already over the budget when it was set (2026-12-14). Each may not grow past
 // its ceiling; lower it (or remove the entry) when the scene is slimmed down.

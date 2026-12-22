@@ -46,4 +46,14 @@
 - `motion`: `swim`, `roll`, `mouth`, `nod`, `look`. `setGrow(k, titik)` dipakai untuk transformasi. `createAoBing` (`ao-bing.js`) menggabungkan bentuk manusia dan naga.
 - Ao Guang baru berupa konfigurasi; ia belum tampil di scene mana pun.
 
-Thumbnail akhir dan scene 6–10 masih menunggu fase selanjutnya.
+## Scene 6 — Battle of the Dragon Prince (`prince`)
+- Lokasi: laut terbuka saat badai. Pulau berbatu tempat Nezha berdiri, batu karang Ao Bing dengan kristal biru, 13 tiang batu dan pulau di sekeliling, mercusuar pagoda, puting beliung air, ombak bergulung, awan gelap berlapis, celah cahaya di cakrawala dan petir jauh yang menyala lembut (tidak berkedip).
+- Karakter: Nezha (kanal `tuck` baru untuk lompatan tinggi), Ao Bing manusia dan naga, tiga lumba-lumba, kepiting dan camar. Semua bergerak otomatis.
+- Opening 14 detik: Nezha melempar Universe Ring dan perisai air memantulkannya, Ao Bing berubah menjadi naga dan menyemburkan air, selendang merah menjadi kubah pelindung, Nezha melompati ombak besar, lalu naga terbang di atas Nezha dan menyelam pulang dengan selamat sementara Nezha melambai. Sesudahnya Ao Bing muncul kembali di batunya agar bisa di-tap. Reduced motion langsung ke posisi bermain.
+- Tap Nezha (bergantian): lempar cincin → lompati ombak → perisai selendang. Tap Ao Bing (bergantian): menjadi naga → menyemburkan air ke perisai → terbang satu putaran mengelilingi Nezha → kembali menjadi manusia. Tap ombak besar: Nezha melompat. Semua aksi ini punya kamera sinematik.
+- Tap lain: awan petir, puting beliung, mercusuar (sinar berputar), lumba-lumba, kepiting, camar.
+- Tidak ada yang terluka: cincin selalu memantul di perisai air, semburan selalu berhenti di selendang.
+- File: `storm-sea.js` (laut, langit, pulau, mercusuar, hewan; bisa dipakai lagi di scene 7), `battle-magic.js` (semburan, perisai air, perisai selendang, ombak besar), `battle-scene.js` (layout, beat, opening, tap). Opening dan tap memainkan fungsi beat yang sama.
+- Kamera orbit 360° dekat Nezha, look-up 60°, `stormGround` menjaga kamera dari batu dan mercusuar.
+
+Thumbnail akhir dan scene 7–10 masih menunggu fase selanjutnya.

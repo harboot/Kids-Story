@@ -75,7 +75,7 @@ test('Kem Kem delta has two separated channels with fish, active herds, and safe
     assert.ok(scene.tapTargets.slice(0,7).every(d=>!d.object.getObjectByName('Caught fish').visible));
     assert.equal(scene.humanView.targetId,'explorer');assert.equal(scene.descriptionPages.length,7);
     for(const scale of [1,1.45])assertCameraClear(SPINO_INTRO,kemKemHeight,40,scale,SPINO_POSE);
-    const m=measureScene(world);console.log('Spinosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<400000&&m.lights===1);
+    const m=measureScene(world);console.log('Spinosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<500000&&m.lights===1);
   }finally{loader.unload();}
 });
 

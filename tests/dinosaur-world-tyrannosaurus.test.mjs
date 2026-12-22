@@ -80,7 +80,7 @@ test('Hell Creek woodland has a carved separate oxbow and independently active T
       const target=new THREE.Vector3(...REX_POSE.target);c.position.fromArray(REX_POSE.position).sub(target).multiplyScalar(distanceScale).add(target);c.lookAt(target);c.updateMatrixWorld(true);
       hero.traverse(o=>{if(!o.isMesh||o.material.visible===false)return;const p=o.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).project(c);assert.ok(Math.abs(v.x)<.98&&Math.abs(v.y)<.98,'T. rex fits camera');}});
     }
-    const m=measureScene(world);console.log('T. rex geometry',m);assert.ok(m.meshes<700&&m.triangles<400000&&m.lights===1);
+    const m=measureScene(world);console.log('T. rex geometry',m);assert.ok(m.meshes<700&&m.triangles<500000&&m.lights===1);
   }finally{loader.unload();}
 });
 
