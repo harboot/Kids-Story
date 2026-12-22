@@ -16,13 +16,14 @@ const cues={
   step:[tone(40,27,.21,.037,0,.012),noise(49,36,.26,.045,0,.8,.014)],
   eat:[noise(86,66,.31,.023,0,1.1,.035),noise(82,64,.28,.016,.36,.8,.035)],
   drink:[noise(79,62,.38,.027,0,.9,.055),noise(86,63,.28,.019,.48,.8,.04)],
+  callPara:[tone(43,39,1.2,.035,0,.20),tone(55,51,1.05,.018,.06,.18),tone(62,58,.88,.009,.12,.12)],
   callRaptor:[tone(78,68,.27,.032,0,.045),tone(75,62,.29,.025,.32,.04)],
   callTri:[tone(43,35,.92,.044,0,.15),noise(54,43,.74,.029,.04,.85,.16)],
   callStego:[tone(51,39,.74,.034,0,.12),noise(61,48,.72,.026,.06,.85,.15)],
   shutter:[noise(100,78,.09,.025,0,1.6,.005),noise(86,60,.07,.017,.10,1.3,.005)],
 };
 
-export function createDinosaurAmbient(audio,{behavior,weather,explorer,jurassic=false,arid=false,riverCenter,flyer}){
+export function createDinosaurAmbient(audio,{behavior,weather,explorer,jurassic=false,arid=false,callType=null,riverCenter,flyer}){
   const channel=audio?.createAmbientChannel?.();
   let time,random,next,previous,live=false,wasPhoto=false,lastStep,lastMouth;
   const play=(name,weight=1,at)=>channel?.play(noteLevel(cues[name],weight),at);
@@ -46,7 +47,7 @@ export function createDinosaurAmbient(audio,{behavior,weather,explorer,jurassic=
     const states=behavior.states;
     emit('call',()=>9+random()*8,()=>{
       const d=states[Math.floor(random()*states.length)];
-      if(d&&d.task!=='reaction')play(arid?'callRaptor':jurassic?'callStego':'callTri',.45+.5*d.scale,position(d.x,d.z,1.4*d.scale));
+      if(d&&d.task!=='reaction')play(callType??(arid?'callRaptor':jurassic?'callStego':'callTri'),.45+.5*d.scale,position(d.x,d.z,1.4*d.scale));
     });
     for(const d of states){
       const phase=Math.floor(d.stride/Math.PI),before=previous.get(d.id);

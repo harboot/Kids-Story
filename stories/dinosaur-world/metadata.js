@@ -36,6 +36,15 @@ export const ANKYLOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'Ankylosaurus fossils occur in places such as the Lance Formation, where rivers flowed across warm, wooded floodplains.'}),
   Object.freeze({title:'Life & Fossils',text:'Scientists have not found a complete Ankylosaurus skeleton. Its exact armour arrangement, colours and social behaviour remain uncertain.'}),
 ]);
+export const PARASAUROLOPHUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Parasaurolophus means like Saurolophus. It was a duck-billed dinosaur with a long crest sweeping back from its head.'}),
+  Object.freeze({title:'When & Where',text:'It lived about 77–73 million years ago in the Late Cretaceous. Fossils have been found in western North America.'}),
+  Object.freeze({title:'Size',text:'A large adult could reach about 9 metres long. It could walk on four legs or on its two strong hind legs.'}),
+  Object.freeze({title:'Food',text:'Its wide beak gathered plants, and many small teeth helped grind tough food such as leaves, ferns and conifer twigs.'}),
+  Object.freeze({title:'The Hollow Crest',text:'Air passages ran through its crest. Scientists think it may have helped make calls or display, but its exact sound is unknown.'}),
+  Object.freeze({title:'Habitat',text:'Fossils occur in the Dinosaur Park Formation in Alberta, a landscape of ancient rivers, wooded lowlands and wetlands.'}),
+  Object.freeze({title:'Life & Fossils',text:'Skin impressions show small scales. Younger animals had smaller crests. Exact colours and social behaviour remain uncertain.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -52,6 +61,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'ankylosaurus',title:'Ankylosaurus',
   text:'Meet the armoured Ankylosaurus on a quiet prehistoric floodplain. Tap to see its tail club swing, a heavy step or a feeding pose.',
   descriptionPages:ANKYLOSAURUS_FACTS,
+}),Object.freeze({
+  id:'parasaurolophus',title:'Parasaurolophus',
+  text:'Explore a wooded wetland with Parasaurolophus. Tap to hear an imagined resonant crest call, watch it look around or feed.',
+  descriptionPages:PARASAUROLOPHUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
