@@ -40,13 +40,13 @@ export function createTriceratopsScene({THREE,scene,audio}){
   createBehaviorForage(THREE,scene,kit,HERD,TRICERATOPS_BEHAVIORS,meadowHeight,3.6);
   const behavior=createDinosaurBehavior(dinosaurs,TRICERATOPS_BEHAVIORS,{ground:meadowHeight,explorer:EXPLORER,riverCenter:riverCenter});
   for(const d of dinosaurs)d.update(0);
-  const human=createExplorer(THREE,scene,kit,EXPLORER);
+  const human=createExplorer(THREE,scene,kit,EXPLORER,{flyer:scene.getObjectByName('Passing pterosaur')});
   batchStaticVegetation(THREE,scene);
   mergeRigidParts(THREE,scene);
   return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);human.update(dt);},
+    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);human.update(dt,behavior.states,set.weather);},
     reset(){for(const dino of dinosaurs)dino.reset();behavior.reset();for(const dino of dinosaurs)dino.update(0);human.reset();set.reset();}}),
-    behavior,weather:set.weather,descriptionPages:metadata.scenes[0].descriptionPages,
+    behavior,weather:set.weather,explorer:human,descriptionPages:metadata.scenes[0].descriptionPages,
     humanView:{targetId:human.id,object:human.object,
       position:[EXPLORER[0],1.59,EXPLORER[2]],target:[0,1.9,0]}};
 }
