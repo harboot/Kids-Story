@@ -134,6 +134,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     },
     onChange(scene, index, count) {
       active = scene;
+      audio.setListener(null);
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
@@ -229,6 +230,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     if (turned || flying || moving || focusing) poseCamera();
     active?.update?.(dt);
+    if (active?.ambient) {
+      const listening = !document.hidden && !picker.open && root.dataset.state === 'playing';
+      if (listening) {
+        const camera = drone?.mapping ? drone.camera : view.camera;
+        const elements = camera.matrixWorld.elements;
+        audio.setListener(camera.position, {x: elements[0], z: elements[2]});
+      }
+      active.ambient.update(dt, listening);
+    }
     if (active && !active.reading) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
     meter.sample(stamp, view.readMetrics, active?.scene);
   }

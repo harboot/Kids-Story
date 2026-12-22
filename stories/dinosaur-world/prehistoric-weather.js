@@ -15,6 +15,7 @@ export function createPrehistoricWeather(THREE,scene,{jurassic,ground,course,sun
     line.name=name;line.frustumCulled=false;line.visible=false;line.raycast=()=>{};scene.add(line);
     return {line,data,attr};
   };
+  const ring=Array.from({length:edges+1},(_,i)=>[Math.cos(i/edges*Math.PI*2),Math.sin(i/edges*Math.PI*2)]);
   const rain=segments('Prehistoric rain streaks',count,0xd6edf9);
   const splash=segments('Rain surface ripples',splashCount*edges,0xd4ebed);
   for(let i=0;i<count;i++){
@@ -84,9 +85,9 @@ export function createPrehistoricWeather(THREE,scene,{jurassic,ground,course,sun
       for(let i=0;i<splashCount;i++){
         const p=ripples[i],k=(p.phase+time*p.speed)%1,rad=.025+.22*k;
         for(let j=0;j<edges;j++){
-          const a=j/edges*Math.PI*2,b=(j+1)/edges*Math.PI*2,offset=(i*edges+j)*6;
-          splash.data[offset]=p.x+Math.cos(a)*rad;splash.data[offset+1]=p.y;splash.data[offset+2]=p.z+Math.sin(a)*rad;
-          splash.data[offset+3]=p.x+Math.cos(b)*rad;splash.data[offset+4]=p.y;splash.data[offset+5]=p.z+Math.sin(b)*rad;
+          const [ax,az]=ring[j],[bx,bz]=ring[j+1],offset=(i*edges+j)*6;
+          splash.data[offset]=p.x+ax*rad;splash.data[offset+1]=p.y;splash.data[offset+2]=p.z+az*rad;
+          splash.data[offset+3]=p.x+bx*rad;splash.data[offset+4]=p.y;splash.data[offset+5]=p.z+bz*rad;
         }
       }
       splash.attr.needsUpdate=true;

@@ -207,15 +207,21 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     flyers.push({g,wings,phase:i*TAU/4,r:30+i*2.5,y:26+i*1.6,speed:.08+i*.007});
   }
 
-  let time=0,windTime=0;
+  let time=0,windTime=0,plantClock=1;
   function update(dt,weather={}){
     time+=Math.max(0,dt);const t=time,wind=weather.wind??0,rain=weather.rain??0,flyover=weather.flyover??0;
     windTime+=Math.max(0,dt)*(1+.65*wind);
-    for(const {m,points} of windPlants){
+    plantClock+=Math.max(0,dt);
+    // Low foliage bends slowly; update its instance matrices at 30 Hz.
+    // Animals, water, weather and tap reactions retain their full frame rate.
+    if(plantClock>=1/30-1e-8){
+      plantClock=0;
+      for(const {m,points} of windPlants){
       for(let i=0;i<points.length;i++){
         const p=points[i],sway=(1+1.6*wind)*(.10*Math.sin(windTime*1.15+p.phase)+.035*Math.sin(windTime*2.1+p.phase*.5));
         matrix(m,i,p.x,p.y,p.z,p.size,p.size,p.size,sway,p.yaw,sway*.53);
       }m.instanceMatrix.needsUpdate=true;
+      }
     }
     for(const {crown,phase} of canopies){crown.rotation.x=(1+2.1*wind)*.016*Math.sin(windTime*.67+phase);crown.rotation.z=(1+2.1*wind)*.021*Math.cos(windTime*.57+phase);}
     for(let i=0;i<rippleData.length;i++){
@@ -244,5 +250,5 @@ export function createLivingEnvironment(THREE,scene,kit,{jurassic=false,course,g
     }
   }
   update(0);
-  return {update,reset(){time=windTime=0;update(0);},counts:{plants:windPlants.reduce((n,p)=>n+p.points.length,0),trees:forestCount,insects:insects.length,fish:fish.length,pterosaurs:flyers.length}};
+  return {update,reset(){time=windTime=0;plantClock=1;update(0);},counts:{plants:windPlants.reduce((n,p)=>n+p.points.length,0),trees:forestCount,insects:insects.length,fish:fish.length,pterosaurs:flyers.length}};
 }
