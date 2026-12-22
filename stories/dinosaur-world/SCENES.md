@@ -64,3 +64,14 @@ Carved backwaters and baked wet mud/leaf-litter colors avoid stacked terrain ove
 
 ## Morrison habitat enrichment — Scene 2 only
 A separate shallow watercourse on the far side of the existing river evokes the shifting channels of Morrison floodplains. It shares the primary water material so weather affects both. Warm sediment colors are baked into the terrain; low polygonal terraces use continuous geometry with colored strata, not overlapping surfaces. Scattered tree groves and wider gaps reveal the landscape. These are artistic reconstructions of plausible habitat features, not a precise fossil locality. The Hell Creek scene and all shared gameplay are unchanged.
+
+# Scene 3 — Velociraptor
+Late Cretaceous, Djadokhta Formation (ancient Mongolia). Windblown golden and reddish sand, rolling dunes, eroded layered sandstone outcrops and sparse low scrub, with high clouds and a warm sky. This dry-land reconstruction deliberately has no perennial river, cascade, fish, dense forest or modern lawn. Dust gusts and a passing pterosaur are deterministic events; ten small insect-like creatures animate the ground. The actual color of the land, exact plant distribution and ambient animal designs are artistic interpretations.
+
+Seven small feathered Velociraptor, with varied colours, proportions and sizes including two younger individuals. Roughly 1.8–2 metres long including the tail, much shorter than the human explorer. Original sculpted bipedal models include a narrow toothed muzzle, independently blinking eyes, long balancing tail, folded forelimb feathers, layered plumage and raised second-toe sickle claws. Taps cycle through a speculative chirp/head lift, feathered-arm display and non-graphic feeding/pecking pose. Independent breathing, steps, tail and head motion; six companions walk along short local routes, forage and rest, two pairs coordinate movement. This does not imply evidence of pack hunting or confirmed parental behaviour. The human observes, photographs, writes and responds to gusts and flyovers. Human View uses the shared fade and fixed-eye camera; default tap focus remains 30/50%. Seven fact pages plus Explore. Audio uses wind and small animal calls rather than river sounds.
+
+Sources:
+- Natural History Museum, Velociraptor: https://www.nhm.ac.uk/discover/dino-directory/velociraptor.html
+- American Museum of Natural History, fossil forearm feather evidence: https://www.amnh.org/explore/news-blogs/velociraptor-feather-evidence
+- Natural History Museum, anatomy and diet: https://www.nhm.ac.uk/discover/velociraptor-facts.html
+- Dingus et al., geology of Ukhaa Tolgod, Djadokhta Formation: https://doi.org/10.1206/442.1
