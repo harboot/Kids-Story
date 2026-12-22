@@ -2,7 +2,7 @@
 // Instanced scenery keeps the mobile draw/triangle budget under control.
 const TAU=Math.PI*2;
 const random=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-function plantGeometry(THREE,kind){
+export function plantGeometry(THREE,kind){
   const positions=[],colors=[];
   const palette=(kind==='flowers'?[0x527643,0x94a962,0xf4dfae,0xeabf74]:[0x426b36,0x6d9244,0x9daf5b,0x315b38]).map(c=>new THREE.Color(c));
   const tri=(a,b,c,color)=>{positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(color.r,color.g,color.b);};
