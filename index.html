@@ -89,6 +89,27 @@
     <div id="ar-status" role="status" hidden></div>
     <section id="ar-overlay" aria-label="Augmented reality" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>
+      <div id="ar-controls" class="ar-tools" hidden>
+        <button id="ar-move" type="button">↔ Move</button>
+        <button id="ar-smaller" type="button" aria-label="Make smaller">−</button>
+        <button id="ar-bigger" type="button" aria-label="Make bigger">+</button>
+        <button id="ar-rotate" type="button">↻ Rotate</button>
+        <button id="ar-photo-mode" type="button">📷 Photo</button>
+      </div>
+      <button id="ar-cancel-move" class="ar-cancel" type="button" hidden>Cancel move</button>
+      <div id="ar-photo-controls" class="ar-tools" hidden>
+        <button id="ar-photo-back" type="button">Back</button>
+        <button id="ar-shutter" type="button" aria-label="Take AR photo">📷 Capture</button>
+        <button id="ar-clean-view" type="button">Screenshot view</button>
+      </div>
+      <div id="ar-photo-preview" hidden>
+        <img id="ar-photo-image" alt="Your AR photo">
+        <div class="ar-preview-actions">
+          <button id="ar-retake" type="button">Retake</button>
+          <a id="ar-photo-save" download="kids-story-ar.jpg">Save photo</a>
+          <button id="ar-preview-close" type="button">Back</button>
+        </div>
+      </div>
       <button id="ar-back" class="hud-button" type="button" aria-label="Exit AR">×</button>
     </section>
     <div id="fps-meter" class="fps-meter" hidden></div>

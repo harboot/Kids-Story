@@ -6,13 +6,14 @@ export async function checkARSupport({ xr = globalThis.navigator?.xr, secure = g
   catch { return false; }
 }
 
-export function createAREngine({ renderer, scene, camera, overlay, placement, xr = globalThis.navigator?.xr,
+export function createAREngine({ renderer, scene, camera, overlay, placement, photo, xr = globalThis.navigator?.xr,
   onState = () => {}, onError = () => {} }) {
   let state = 'idle', session = null, cancelled = false, savedAlpha = 1;
   let savedEnabled = false, attempt = null;
   const change = next => { state = next; onState(next); };
 
   function restore() {
+    photo?.reset();
     placement?.stop();
     renderer.setAnimationLoop(null);
     renderer.xr.enabled = savedEnabled;
@@ -33,6 +34,7 @@ export function createAREngine({ renderer, scene, camera, overlay, placement, xr
       // No async work before requestSession: must retain the user's tap activation.
       const next = await xr.requestSession('immersive-ar', {
         requiredFeatures: ['local', 'hit-test', 'dom-overlay'],
+        ...(photo ? { optionalFeatures: ['camera-access'] } : {}),
         domOverlay: { root: overlay },
       });
       session = next;
@@ -55,6 +57,7 @@ export function createAREngine({ renderer, scene, camera, overlay, placement, xr
       if (session !== next || cancelled) return false;
       renderer.setAnimationLoop((_stamp, frame) => {
         placement?.update(frame);
+        photo?.capture(frame, renderer.xr.getReferenceSpace());
         renderer.render(scene, camera);
       });
       change('active');

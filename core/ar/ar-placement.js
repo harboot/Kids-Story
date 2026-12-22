@@ -11,7 +11,8 @@ export function isHorizontalHit(matrix) {
 }
 
 export function createARPlacement({ THREE, scene, createContent, onStatus = () => {}, now = () => performance.now() }) {
-  let session, source, referenceSpace, reticle, content, status = 'idle', hitAt = -Infinity, animationAt = 0;
+  let session, source, referenceSpace, viewerSpace, reticle, content, status = 'idle', hitAt = -Infinity, animationAt = 0;
+  let scaleFactor = 1, baseScale, scanRequest;
   const pose = new THREE.Matrix4(), viewerPosition = new THREE.Vector3();
   const setStatus = next => {
     if (status !== next) { status = next; onStatus(next); }
@@ -60,15 +61,20 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
   function select() {
     if (status !== 'ready' || now() - hitAt > MAX_HIT_AGE) return;
     try {
-      content = createContent ? createContent() : addProbe();
+      const firstPlacement = !content;
+      if (firstPlacement) content = createContent ? createContent() : addProbe();
       if (!content?.object?.isObject3D) throw new TypeError('Missing AR object');
       const object = content.object;
       object.position.setFromMatrixPosition(pose);
       // Look roughly toward the viewer, slightly angled so the silhouette is visible.
       const dx = viewerPosition.x - object.position.x, dz = viewerPosition.z - object.position.z;
-      if (createContent && dx * dx + dz * dz > .0001) object.rotation.y = Math.atan2(dx, dz) + Math.PI / 4;
-      scene.add(object);
-      animationAt = now();
+      if (firstPlacement && createContent && dx * dx + dz * dz > .0001) object.rotation.y = Math.atan2(dx, dz) + Math.PI / 4;
+      if (firstPlacement) {
+        scene.add(object);
+        baseScale = object.scale.clone();
+        scaleFactor = 1;
+        animationAt = now();
+      }
     } catch (error) {
       console.warn('AR content could not be created', error);
       dispose(content?.object);
@@ -92,21 +98,61 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     // after exit/reopen. Late sources must be cancelled, never reused.
     const viewer = await nextSession.requestReferenceSpace('viewer');
     if (session !== nextSession) return;
-    const nextSource = await nextSession.requestHitTestSource({ space: viewer, entityTypes: ['plane'] });
-    if (session !== nextSession) {
+    viewerSpace = viewer;
+    await requestSource(nextSession);
+    if (session === nextSession) nextSession.addEventListener('select', select);
+  }
+  async function requestSource(nextSession) {
+    const request = scanRequest = {};
+    let nextSource;
+    try { nextSource = await nextSession.requestHitTestSource({ space: viewerSpace, entityTypes: ['plane'] }); }
+    catch (error) {
+      if (session !== nextSession || scanRequest !== request) return false;
+      throw error;
+    }
+    if (session !== nextSession || scanRequest !== request) {
       try { nextSource.cancel(); } catch {}
-      return;
+      return false;
     }
     source = nextSource;
-    nextSession.addEventListener('select', select);
+    return true;
+  }
+  async function move() {
+    if (!session || status !== 'placed') return false;
+    const current = session;
+    clearHit();
+    setStatus('scanning');
+    try { return await requestSource(current); }
+    catch {
+      if (session === current) setStatus('placed');
+      return false;
+    }
+  }
+  function cancelMove() {
+    if (!content || (status !== 'scanning' && status !== 'ready')) return false;
+    scanRequest = null;
+    clearHit();
+    cancelSource();
+    setStatus('placed');
+    return true;
+  }
+  function scaleBy(factor) {
+    if (status !== 'placed' || !Number.isFinite(factor) || factor <= 0) return false;
+    scaleFactor = Math.min(3, Math.max(.25, scaleFactor * factor));
+    content.object.scale.copy(baseScale).multiplyScalar(scaleFactor);
+    return true;
+  }
+  function rotate() {
+    if (status !== 'placed') return false;
+    content.object.rotation.y += Math.PI / 4;
+    return true;
   }
   function update(frame) {
     if (!session) return;
-    if (status === 'placed') {
+    if (content) {
       const stamp = now(), dt = Math.min(.1, Math.max(0, (stamp - animationAt) / 1000));
       animationAt = stamp;
-      content?.update?.(dt);
-      return;
+      content.update?.(dt);
     }
     if (!source || !reticle) return;
     try {
@@ -132,14 +178,17 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
   function stop() {
     session?.removeEventListener('select', select);
     session = null;
-    referenceSpace = null;
+    referenceSpace = viewerSpace = scanRequest = null;
     cancelSource();
     dispose(reticle);
     dispose(content?.object);
-    reticle = content = null;
+    reticle = content = baseScale = null;
+    scaleFactor = 1;
     viewerPosition.set(0, 0, 0);
     hitAt = -Infinity;
     setStatus('idle');
   }
-  return { start, update, stop, get status() { return status; } };
+  return { start, update, stop, move, cancelMove, scaleBy, rotate,
+    get status() { return status; }, get moving() { return Boolean(content) && (status === 'scanning' || status === 'ready'); },
+    get scaleFactor() { return scaleFactor; } };
 }

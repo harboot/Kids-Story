@@ -20,14 +20,18 @@ The model has basic lighting, but no real-world light estimation or occlusion.
 Story definitions register scene factories via `arModels`, and the CORE owns
 placement, per-frame updates and cleanup. Normal Story Mode taps are unchanged.
 
-Next phases:
-1. Phase 4: reposition, scale and rotation, then Photo Mode. Photo Mode should
-   hide unnecessary controls and capture the real-world camera plus dinosaur
-   only when a supported camera-compositing path is available. Ordinary WebGL
-   canvas capture alone does not include the XR camera background. If capture is
-   unsupported, clearly offer system screenshot instructions instead; never
-   silently save a transparent/model-only image as an AR photo. No upload.
-2. Phase 5: register other dinosaur species. Test on actual Android hardware.
+Phase 4 adds Move (scan a new surface, then tap to reposition or cancel),
+smaller/bigger (25–300% of original size), and 45-degree rotation. Moving
+preserves the same character, animation and transform settings. Photo Mode
+hides the editing controls. On explicit Capture, optional WebXR raw camera
+access composites the current camera frame and dinosaur into a local JPEG
+(up to 1280 pixels on the longer side). Preview, retake or save; nothing is
+uploaded. Camera access is optional: on unsupported devices use Screenshot
+view, wait for the hint to disappear, then use Android Power + Volume Down.
+Tap the clean view to return. Native screenshot behavior varies by device.
+The raw camera capture path must still be verified on actual Android hardware.
+
+Next phase: register other dinosaur species and test on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
 Android phone, tap AR, grant any camera permission, verify live passthrough,
@@ -37,4 +41,11 @@ On unsupported devices the button explains the prerequisites.
 Manual Phase 2 check: aim at a floor or table, move slowly until the green
 ring appears, tap once, and walk/view around the cube. A wall must not produce
 a placement reticle. A tap without tracking must not place a cube. Exit and
-reopen to verify a fresh scan. The probe was used in Phase 2; in Phase 3 verify the Triceratops appears instead. Photo Mode is still pending.
+reopen to verify a fresh scan. The probe was used in Phase 2; in Phase 3 verify the Triceratops appears instead.
+
+
+Manual Phase 4 check: place Triceratops, change its scale and orientation,
+move to another flat surface and confirm those settings persist. Cancel a
+second move. Open Photo, capture and confirm the preview includes both the
+room and the dinosaur, then save or retake. If unavailable, verify Screenshot
+view hides all controls and tapping returns. Exit/reopen to verify cleanup.
