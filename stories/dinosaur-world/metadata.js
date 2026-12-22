@@ -27,6 +27,15 @@ export const VELOCIRAPTOR_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'It lived in dry landscapes with windblown dunes and patches of vegetation. Rare rain could bring temporary streams.'}),
   Object.freeze({title:'Life & Fossils',text:'Scientists found a fossil of Velociraptor and Protoceratops together. Its feather colours and whether it hunted in groups remain uncertain.'}),
 ]);
+export const ANKYLOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Ankylosaurus means fused lizard. Its wide body was covered in bony armour, like a walking shield.'}),
+  Object.freeze({title:'When & Where',text:'It lived about 68–66 million years ago, at the end of the Cretaceous. Its fossils are known from western North America.'}),
+  Object.freeze({title:'Size',text:'Large Ankylosaurus may have reached 6–8 metres in length. It walked on four short, strong legs.'}),
+  Object.freeze({title:'Food',text:'It ate plants. A wide beak and small teeth helped it gather low-growing plants such as ferns and shrubs.'}),
+  Object.freeze({title:'Armour & Club',text:'Bony plates were embedded in its skin. Its heavy tail club could swing sideways and may have helped protect it from predators.'}),
+  Object.freeze({title:'Habitat',text:'Ankylosaurus fossils occur in places such as the Lance Formation, where rivers flowed across warm, wooded floodplains.'}),
+  Object.freeze({title:'Life & Fossils',text:'Scientists have not found a complete Ankylosaurus skeleton. Its exact armour arrangement, colours and social behaviour remain uncertain.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -39,6 +48,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'velociraptor',title:'Velociraptor',
   text:'Meet a small feathered hunter in the sandy dunes of ancient Mongolia. Tap to watch it call, spread its feathered arms or feed.',
   descriptionPages:VELOCIRAPTOR_FACTS,
+}),Object.freeze({
+  id:'ankylosaurus',title:'Ankylosaurus',
+  text:'Meet the armoured Ankylosaurus on a quiet prehistoric floodplain. Tap to see its tail club swing, a heavy step or a feeding pose.',
+  descriptionPages:ANKYLOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });

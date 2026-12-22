@@ -7,7 +7,7 @@ Riset periode/geografi/habitat masing-masing spesies sebelum membuat scene; guna
 
 Rencana: 1 Triceratops; 2 Stegosaurus; 3 Velociraptor; 4 Ankylosaurus;
 5 Parasaurolophus; 6 Dilophosaurus; 7 Brachiosaurus; 8 Spinosaurus;
-9 Tyrannosaurus Rex; 10 Argentinosaurus. Scene 1–3 aktif.
+9 Tyrannosaurus Rex; 10 Argentinosaurus. Scene 1–4 aktif.
 
 Setiap spesies punya deskripsi edukasi dalam beberapa halaman pendek; panah kiri/kanan di story card.
 
