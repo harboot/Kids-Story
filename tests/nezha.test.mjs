@@ -10,11 +10,12 @@ import {SEA_INTRO,WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
 import {PALACE_INTRO,TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha/palace-scene.js';
 import {BATTLE_INTRO,BATTLE_TAPS,stormGround} from '../stories/nezha/battle-scene.js';
 import {WRATH_INTRO,WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
+import {LOTUS_INTRO,LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js';
 import {buildScene,measureScene,checkMergeSafety,checkCameraClearance,checkScaleAndTempo} from './helpers/story-checks.mjs';
-test('Nezha registered in Legends; seven completed scenes exposed',()=>{
+test('Nezha registered in Legends; eight completed scenes exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
   assert.equal(plannedScenes.length,10);
-  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
 test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
@@ -85,6 +86,7 @@ checkCameraClearance('nezha',[
   {name:'sea',plan:SEA_INTRO,ground:coastGround},{name:'whirl replay',plan:WHIRL_TAP,ground:coastGround},
   {name:'palace',plan:PALACE_INTRO,ground:palaceGround},{name:'prince transforms',plan:TRANSFORM_TAP,ground:palaceGround},{name:'dragon swims',plan:SWIM_TAP,ground:palaceGround},
   {name:'battle',plan:BATTLE_INTRO,ground:stormGround},...Object.entries(BATTLE_TAPS).map(([name,plan])=>({name:'battle '+name,plan,ground:stormGround})),
-  {name:'wrath',plan:WRATH_INTRO,ground:floodGround},...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround}))
+  {name:'wrath',plan:WRATH_INTRO,ground:floodGround},...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
+  {name:'lotus',plan:LOTUS_INTRO,ground:lakeGround},...Object.entries(LOTUS_TAPS).map(([name,plan])=>({name:'lotus '+name,plan,ground:lakeGround}))
 ]);
-checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha',palace:'nezha',prince:'nezha',storm:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall|palace-gate|pearl-clam|golden-clam|coral-home|reef-fish|angel-fish|great-wave|thundercloud|waterspout|lighthouse|dolphins|dragon-king|warning-gong|rescue-boat|ducks/,retap:true});
+checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha',palace:'nezha',prince:'nezha',storm:'nezha',lotus:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall|palace-gate|pearl-clam|golden-clam|coral-home|reef-fish|angel-fish|great-wave|thundercloud|waterspout|lighthouse|dolphins|dragon-king|warning-gong|rescue-boat|ducks|grand-lotus|pink-bud|golden-bud|koi|butterflies/,retap:true});

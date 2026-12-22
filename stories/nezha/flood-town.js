@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
-import { createTapReaction,pulse } from '../../core/tap-reactions.js';
+import { lively } from './lively.js';
 import { createCurvedRoof,townGround } from './chentang.js';
 import { flattenStatic } from './shapes.js';
 
@@ -100,13 +100,6 @@ export function createDais(THREE,kit,parent){
   mesh(new THREE.TorusGeometry(1.60,.035,6,36),gold,0,.545,0,1,1,1,object).rotation.x=Math.PI/2;
   for(let i=0;i<16;i++){const a=i*TAU/16;mesh(round,i%2?pale:gold,Math.sin(a)*1.80,.31,Math.cos(a)*1.80,.13,.06,.17,object).rotation.y=a;}
   flattenStatic(object);return object;
-}
-
-function lively({id,object,hit,sound,cue,duration=2.4,onStart=()=>{},pose}){
-  let time=0,amount=0,target=0;
-  const reaction=createTapReaction({duration,apply(t){target=pulse(t)**.7;},rest(){target=0;}});
-  return {id,object,hit,onTap(){reaction.trigger();sound(cue);onStart();},update(dt){time+=dt;reaction.update(dt);amount+=(target-amount)*Math.min(1,dt*7);pose(time,amount,dt);},
-    reset(){time=amount=target=0;reaction.reset();pose(0,0,0);}};
 }
 
 export function createWarningGong(THREE,kit,parent,{sound,onRing}){

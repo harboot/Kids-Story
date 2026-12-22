@@ -7,11 +7,15 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createUniverseRing, createRedSash } from './magic.js';
+import { addLotusArmor, createFireSpear, createWindFireWheels } from './hero-gear.js';
 
 // Original, story-local costumes for the Universal Humanoid. +Z is forward.
 export const CAST = Object.freeze({
   nezha: Object.freeze({ name: 'Nezha', height: 1.56, scale: 1.52, skin: '#efb58e', hair: '#29232c',
     top: '#c52e36', bottom: '#922c32', trim: '#f8c457', face: 'round' }),
+  // Reborn from the lotus (scenes 8 to 10): the same child in lotus armour, with spear and wheels.
+  'nezha-hero': Object.freeze({ name: 'Nezha', height: 1.56, scale: 1.52, skin: '#efb58e', hair: '#29232c',
+    top: '#fbe6dc', bottom: '#2f7d70', trim: '#f0b444', face: 'round' }),
   'li-jing': Object.freeze({ name: 'Li Jing', height: 1.92, scale: 1, skin: '#d49b70', hair: '#30262a',
     top: '#334b61', bottom: '#2a3546', trim: '#dba44c', face: 'square' }),
   'lady-yin': Object.freeze({ name: 'Lady Yin', height: 1.79, scale: 1, skin: '#efbe9e', hair: '#34272d',
@@ -119,7 +123,7 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
   const object=addGroup(THREE,parent,look.name,x,y,z,yaw);
   object.scale.setScalar(scale);
   const body=addGroup(THREE,object,'Character motion');
-  const child=id==='nezha', mother=id==='lady-yin';
+  const child=id.startsWith('nezha'), reborn=id==='nezha-hero', mother=id==='lady-yin';
   const rig=createHumanoidCharacter({
     id, body:{height:look.height,preset:child?'slim':mother?'female':'muscular',
       ...(child?{headSize:1.45,legLength:.83,armLength:.88,handSize:1.08}: {})},
@@ -130,12 +134,18 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
       bottom:{style:'trousers',color:look.bottom},footwear:{style:child?'sandals':'boots',color:'#352a32'}},
   });
   body.add(rig.root);
-  const details=addCostume(THREE,kit,rig,id,look);
+  const details=addCostume(THREE,kit,rig,child?'nezha':id,look);
+  if(reborn) {
+    addLotusArmor(THREE,kit,rig,look.height/1.82);
+    rig.joints.get('leftWrist').add(details.ring.object); // the right hand holds the spear
+    details.spear=createFireSpear(THREE,kit,rig.sockets.get('rightHand'));
+    details.wheels=createWindFireWheels(THREE,kit,object);
+  }
   if(details.ring) details.ring.object.visible=equipment;
   if(details.sash) details.sash.object.visible=equipment;
   const face=createNpcFace(rig,{initialPhase:look.height});
   const hit=createHitBox(THREE,object,{radius:.7,y:.95});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw','swim','dive','tuck']);
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','jump','throw','swim','dive','tuck','ride','rush']);
   const mover=createTravelMover(object,{x,z,yaw}), walk=createWalkCycle(), turn=createRigRotator(rig);
   let time=0, amount=0, variation=0, target=0, targetVariation=0, paddle=0;
   const reaction=createTapReaction({duration:2.4,variations:2,apply(t,v){target=pulse(t);targetVariation=v;},rest(){target=0;}});
@@ -173,14 +183,22 @@ export function createCharacter(THREE, parent, kit, id, {x=0,z=0,y=0,yaw=0,scale
     if(travel.tuck>.001) for(const [side,s] of [['left',1],['right',-1]]) {
       turn(side+'Hip',-1.05*travel.tuck); turn(side+'Knee',1.35*travel.tuck); turn(side+'Shoulder',-.35*travel.tuck,0,s*.95*travel.tuck);
     }
+    // On the Wind Fire Wheels: he stands on them, knees soft, and leans into a fast flight.
+    if(details.wheels) {
+      const {ride,rush}=travel;
+      body.position.y+=details.wheels.top*ride; body.rotation.x+=.30*rush*ride;
+      for(const [side,s] of [['left',1],['right',-1]]) { turn(side+'Hip',-.16*ride,0,s*.07*ride); turn(side+'Knee',.26*ride); turn(side+'Ankle',-.10*ride); }
+      turn('leftShoulder',.25*rush,0,.42*ride*(1-travel.wave)); turn('leftElbow',-.35*ride*(1-travel.wave));
+      details.wheels.update(dt,ride,rush); details.spear.update(dt,1.20*travel.throw+.65*amount,.45*travel.throw+.65*amount);
+    }
     face.update(dt,{expression:amount>.65&&child?'surprised':'smile'});
     details.sash?.update(dt,amount);
     details.ring?.update(dt,amount);
   }
   function reset(){
     time=amount=variation=target=targetVariation=paddle=0; reaction.reset(); resetTravel(travel); mover.reset(); walk.reset();
-    rig.reset(); face.reset(); body.position.y=0; details.sash?.reset(); details.ring?.reset(); update(0);
+    rig.reset(); face.reset(); body.position.y=0; details.sash?.reset(); details.ring?.reset(); details.spear?.reset(); details.wheels?.reset(); update(0);
   }
-  return {id,name:look.name,object,body,rig,head:rig.joints.get('head'),grip:rig.sockets.get('rightHand'),
+  return {id:child?'nezha':id,name:look.name,object,body,rig,head:rig.joints.get('head'),grip:rig.sockets.get('rightHand'),
     height:look.height*scale,hit,travel,...details,get busy(){return reaction.active||amount>.02;},onTap(){reaction.trigger();sound(child?'hero':'greet');},update,reset};
 }

@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSplash } from '../../core/effects/splash.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
-import { createTapReaction,pulse } from '../../core/tap-reactions.js';
+import { lively } from './lively.js';
 import { createCurvedRoof } from './chentang.js';
 import { aimUp,flattenStatic,leafGeometry,loftZ,taperTube } from './shapes.js';
 
@@ -165,14 +165,6 @@ export function createStormIslands(THREE,kit,scene){
   // Dragon-palace corals and crystals mark the prince's rock.
   for(let i=0;i<7;i++){const a=2.2+i*.55,r=rr*.80,tall=.42+.22*(i%3);aimUp(THREE,mesh(new THREE.ConeGeometry(.13,tall,5),matte(i%2?0x7fd3e0:0x4fa6c8),rx+Math.sin(a)*r,tall*.40,rz+Math.cos(a)*r,1,1,1,root),[Math.sin(a)*.4,1,Math.cos(a)*.4]);}
   flattenStatic(root);
-}
-
-// Reaction weight that eases in and out; `pose(time, amount, dt)` drives everything.
-function lively({id,object,hit,sound,cue,duration=2.4,onStart=()=>{},pose}){
-  let time=0,amount=0,target=0;
-  const reaction=createTapReaction({duration,apply(t){target=pulse(t)**.7;},rest(){target=0;}});
-  return {id,object,hit,onTap(){reaction.trigger();sound(cue);onStart();},update(dt){time+=dt;reaction.update(dt);amount+=(target-amount)*Math.min(1,dt*7);pose(time,amount,dt);},
-    reset(){time=amount=target=0;reaction.reset();pose(0,0,0);}};
 }
 
 /** A low thundercloud over the sea: tapped, it swells and sends one soft bolt down. */

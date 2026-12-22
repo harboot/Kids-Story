@@ -6,4 +6,5 @@ import { createSeaScene } from './sea-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createBattleScene } from './battle-scene.js';
 import { createWrathScene } from './wrath-scene.js';
-export default {...metadata,load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene},{id:'sea',build:createSeaScene},{id:'palace',build:createPalaceScene},{id:'prince',build:createBattleScene},{id:'storm',build:createWrathScene}]};}};
+import { createLotusScene } from './lotus-scene.js';
+export default {...metadata,load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene},{id:'sea',build:createSeaScene},{id:'palace',build:createPalaceScene},{id:'prince',build:createBattleScene},{id:'storm',build:createWrathScene},{id:'lotus',build:createLotusScene}]};}};
