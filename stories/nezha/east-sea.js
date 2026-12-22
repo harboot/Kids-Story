@@ -18,7 +18,7 @@ export function coastGround(x,z){
     if(Math.abs(c*dx-s*dz)<w/2+.7&&Math.abs(s*dx+c*dz)<d/2+.7)h=Math.max(h,4.7);
   }
   if(Math.hypot(x+7.4,z+7.5)<2.8||Math.hypot(x-8.5,z+12.2)<3.0)h=Math.max(h,2.6);
-  if(Math.hypot(x-5.8,z-4.8)<1.0||Math.hypot(x+6.0,z-4.6)<1.0)h=Math.max(h,3.2);
+  if(Math.hypot(x-5.8,z-4.8)<1.7||Math.hypot(x+6.0,z-4.6)<1.7)h=Math.max(h,3.2);
   return h;
 }
 

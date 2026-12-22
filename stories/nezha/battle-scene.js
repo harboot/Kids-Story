@@ -149,7 +149,7 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(clock.passed(S.salute[0]))sound('greet');
     if(t>S.farewell[0]+1.5)sea.setLevel(.82);
   }
-  const template=createStoryScene({...metadata.scenes[5],renderScene:scene,position:[.2,3.9,9.7],target:[.2,1.45,.7],intro:BATTLE_INTRO,lookUpLimit:60,orbitGround:stormGround});
+  const template=createStoryScene({...metadata.scenes[5],renderScene:scene,position:[-.28,2.9,6.2],target:[-.28,1.45,.8],intro:BATTLE_INTRO,lookUpLimit:60,orbitGround:stormGround});
   mergeRigidParts(THREE,scene);
   let regrow=1;
   function update(dt){

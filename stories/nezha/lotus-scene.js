@@ -106,7 +106,7 @@ export function createLotusScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(clock.passed(S.fly[0]+.4))sound('hero');
     if(clock.passed(11.4))sound('greet');
   }
-  const template=createStoryScene({...metadata.scenes[7],renderScene:scene,position:[0,4.5,8.9],target:[0,2.5,0],intro:LOTUS_INTRO,lookUpLimit:60,orbitGround:lakeGround});
+  const template=createStoryScene({...metadata.scenes[7],renderScene:scene,position:[0,3.7,5.35],target:[0,2.5,0],intro:LOTUS_INTRO,lookUpLimit:60,orbitGround:lakeGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
     time+=dt;const t=clock.update(dt);home();

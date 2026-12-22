@@ -31,10 +31,12 @@ const ESTATE_TREES=[[-7,-4],[7,-4],[-8,6],[8,6],[-4,-8],[4,-8]];
 const TOWN_TREES=[[-9,-9],[9,-9],[-11,6],[11,6],[-4,11],[4,11]];
 const LAMPS=[[-5,-7],[5,-7],[-6,7],[6,7]];
 const near=(points,x,z,r)=>points.some(([px,pz])=>Math.hypot(x-px,z-pz)<r);
-export const estateGround=(x,z)=>Math.max(roofGround(ESTATE_LAYOUT,x,z),near(ESTATE_TREES,x,z,1.35)?3.8:0,near(LAMPS,x,z,.7)?3.1:0,
+// The lantern hangs out over the street on the +x side of its post.
+const lampGround=(x,z)=>near(LAMPS,x-.4,z,1.1)?3.1:0;
+export const estateGround=(x,z)=>Math.max(roofGround(ESTATE_LAYOUT,x,z),near(ESTATE_TREES,x,z,2.0)?3.8:0,lampGround(x,z),near([[4.7,-2]],x,z,1.3)?3.0:0,
   Math.abs(Math.abs(z)-10.5)<.3&&Math.abs(x)>2.5&&Math.abs(x)<10.5?1.1:0);
-export const townGround=(x,z)=>Math.max(roofGround(TOWN_LAYOUT,x,z),near(TOWN_TREES,x,z,1.35)?3.8:0,near(LAMPS,x,z,.7)?3.1:0,
-  near([[-5.7,-2.4],[5.8,-2.7],[0,-6.3]],x,z,1.6)?3.1:0);
+export const townGround=(x,z)=>Math.max(roofGround(TOWN_LAYOUT,x,z),near(TOWN_TREES,x,z,2.0)?3.8:0,lampGround(x,z),
+  near([[-5.7,-2.4],[5.8,-2.7],[0,-6.3]],x,z,2.2)?3.1:0,near([[3.5,-4]],x,z,1.1)?3.0:0);
 
 // Curved hipped roof: four sloping rings and raised corner tips, with tile
 // relief following the roof surface. Local geometry uses the same materials

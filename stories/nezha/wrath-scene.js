@@ -143,7 +143,7 @@ export function createWrathScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(clock.passed(1.2)){sky.strike();sound('thunder');}
     if(clock.passed(S.king[0]+1.5))sound('king');
   }
-  const template=createStoryScene({...metadata.scenes[6],renderScene:scene,position:[0,4.3,9.3],target:[0,3.3,-.5],intro:WRATH_INTRO,lookUpLimit:60,orbitGround:floodGround});
+  const template=createStoryScene({...metadata.scenes[6],renderScene:scene,position:[0,2.5,5.7],target:[0,2.6,-.2],intro:WRATH_INTRO,lookUpLimit:60,orbitGround:floodGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
     time+=dt;const t=clock.update(dt);Object.assign(ask,{weave:0,reach:0,power:0,gift:-1,calm:0,tide:IDLE_TIDE,rain:.55});

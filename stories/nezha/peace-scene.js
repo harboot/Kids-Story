@@ -22,11 +22,12 @@ import { KING_ENTRANCE,KING_HOME,KING_LOOP } from './wrath-scene.js';
 // only shields himself, blows the storm away with his fire wind, and they make peace while
 // Ao Bing circles him. In play the storm is a game: the king calls it, Nezha clears it.
 export {realmGround};
-const LOWER=4.2,TAU=Math.PI*2,lower=points=>Object.freeze(points.map(([x,y,z])=>[x,y-LOWER,z]));
-/** The king's flight of scene 7, brought down to Nezha's height. */
+const LOWER=4.2,TAU=Math.PI*2,SWERVE=[6.4,9.8,-4.6];
+const lower=points=>Object.freeze(points.map(point=>{const [x,y,z]=point===KING_LOOP[KING_HOME+1]?SWERVE:point;return [x,y-LOWER,z];}));
+/** The king's flight of scene 7, brought down to Nezha's height; it swerves wide of Ao Bing. */
 export const REALM_KING_LOOP=lower(KING_LOOP);
-export const FRIEND_LOOP=Object.freeze([[3.6,2.7,-6.1],[0,3.4,-6.9],[-3.7,3.5,-6.0],[-5.9,2.9,-3.3],[-5.4,2.3,-.3],[-4.3,1.7,3.1],[-1.0,1.3,5.1],[3.0,1.3,4.7],[5.8,1.8,1.6],[6.0,2.3,-2.6]]);
-export const FRIEND_HOME=4,FRIEND_FLIGHT=5.6;
+export const FRIEND_LOOP=Object.freeze([[1.1,6.4,-6.6],[-1.0,5.8,-6.2],[-3.6,4.7,-4.4],[-4.5,3.4,-1.4],[-4.1,2.6,1.6],[-2.2,2.1,3.9],[1.2,2.1,4.4],[4.2,2.6,2.6],[5.0,4.0,-1.2]]);
+export const FRIEND_HOME=3,FRIEND_FLIGHT=5.6;
 export const HERO_ENTRANCE=Object.freeze([[17,10,13],[10.5,6.6,9.5],[5.6,3.6,6.4],[1.9,1.0,3.0],[0,0,0]]);
 export const HERO_FLIGHT=Object.freeze([[0,0,0],[.9,1.8,2.6],[5.8,3.0,6.0],[9.6,4.2,.6],[7.4,7.2,-5.4],[.5,9.0,-6.4],[-7.4,7.6,-5.2],[-9.8,4.8,.6],[-6.2,2.9,6.0],[-1.3,1.7,3.6],[0,0,0]]);
 export const FLY_BEAT=Object.freeze({go:[.3,8.2],end:8.9});
@@ -69,9 +70,9 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
   const clouds=createStormClouds(THREE,kit,scene,{sound,onTap(){if(free()&&stormy)clocks.wind.start();}});
   const lantern=createLantern(THREE,kit,scene,{id:'sky-lantern',x:L.lantern[0],z:L.lantern[1],sound}),cranes=createFlyingCranes(THREE,kit,scene,{sound});
   const things=[realm,sky,rainbow,lantern,cranes];
-  const kingWay=createDragonTrack(THREE,KING_ENTRANCE.map(([x,y,z])=>[x,y-LOWER,z])),kingEnd=kingWay.distanceOf(KING_ENTRANCE.length-2),lead={track:kingWay,distance:-8,swim:1};
+  const kingWay=createDragonTrack(THREE,lower(KING_ENTRANCE)),kingEnd=kingWay.distanceOf(KING_ENTRANCE.length-2),lead={track:kingWay,distance:-8,swim:1};
   const arrival=createDragonTrack(THREE,HERO_ENTRANCE.map(p=>[...p])),flight=createDragonTrack(THREE,HERO_FLIGHT.map(p=>[...p]));
-  const YAW=.15,TO_KING=2.5,TO_FRIEND=-1.35;
+  const YAW=.15,TO_KING=2.5,TO_FRIEND=-1.85;
   const point=new THREE.Vector3(),ahead=new THREE.Vector3(),tip=new THREE.Vector3(),mouth=new THREE.Vector3(),wall=new THREE.Vector3(),facing=new THREE.Vector3(0,0,1),chest=new THREE.Vector3();
   let time=0,heading=YAW,turn=0,mood=0,game=0,trail=0,calm=0,blow=0,stormy=true;
   // What this frame's beat asks for; the hero, the magic and the weather follow.
@@ -134,7 +135,7 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(clock.passed(S.bow[0]+.7)){king.pearlAt(point);glint(point,0xaef3ff,20,2.4);}
     if(clock.passed(12.7))sound('greet');
   }
-  const template=createStoryScene({...metadata.scenes[8],renderScene:scene,position:[0,3.7,9.4],target:[.2,2.2,-.4],intro:PEACE_INTRO,lookUpLimit:60,orbitGround:realmGround});
+  const template=createStoryScene({...metadata.scenes[8],renderScene:scene,position:[0,2.7,5.7],target:[.1,1.8,-.2],intro:PEACE_INTRO,lookUpLimit:60,orbitGround:realmGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
     time+=dt;const t=clock.update(dt);Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,weave:0,reach:0,power:0,from:null,gust:-1});

@@ -94,3 +94,9 @@ checkCameraClearance('nezha',[
   {name:'festival',plan:FESTIVAL_INTRO,ground:festivalGround},...Object.entries(FESTIVAL_TAPS).map(([name,plan])=>({name:'festival '+name,plan,ground:festivalGround}))
 ]);
 checkScaleAndTempo(story,{main:{child:'nezha',master:'nezha',sea:'nezha',palace:'nezha',prince:'nezha',storm:'nezha',lotus:'nezha',hero:'nezha',festival:'nezha'},scenery:/birth-orb|koi-pond|lantern|bell|stall|basket-stack|heavy-stone|training-target|training-stone|practice-posts|boat-|sea-ripple|fish-stall|palace-gate|pearl-clam|golden-clam|coral-home|reef-fish|angel-fish|great-wave|thundercloud|waterspout|lighthouse|dolphins|dragon-king|warning-gong|rescue-boat|ducks|grand-lotus|pink-bud|golden-bud|koi|butterflies|storm-clouds|cranes|ao-bing-dragon|festival-drum|dancing-lion|fireworks/,retap:true});
+test('The play camera stays close to Nezha in all scenes',()=>{
+  for(let i=0;i<plannedScenes.length;i++){
+    const {loader,scene}=buildScene(story.load().sceneFactories,i),{position,target,id}=scene.config,distance=Math.hypot(...position.map((n,k)=>n-target[k]));
+    assert.ok(distance>4.8&&distance<6.1,`${id}: ${distance.toFixed(2)}`);loader.unload();
+  }
+});

@@ -100,7 +100,7 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
     Object.assign(hero.travel,{weight:1,x:0,z:.8-1.35*near,yaw:.05+(Math.PI-.05)*turn,walk:Math.max(hold(t,[approach[0],approach[1]-.65],.6),hold(t,[finish[0],finish[1]-.55],.55)),throw:m*.85});
     requested=m;sea.setIntensity(smooth(span(t,whirl))*(1-smooth(span(t,calm))));
   }
-  const template=createStoryScene({...metadata.scenes[3],renderScene:scene,position:[0,4.1,8.8],target:[0,1.15,.8],intro:SEA_INTRO,lookUpLimit:55,orbitGround:coastGround});
+  const template=createStoryScene({...metadata.scenes[3],renderScene:scene,position:[0,3.0,5.6],target:[0,1.25,.8],intro:SEA_INTRO,lookUpLimit:55,orbitGround:coastGround});
   mergeRigidParts(THREE,scene);
   return template.complete({music,tapTargets:[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},{id:'sea-ripple',object:focus,hit,cinematic:storyTap.cinematic,onTap:storyTap.onTap},
     fisher,seller,walker,west,east,crab,turtle,fish,stall,gull,lantern].map(toTapTarget),
