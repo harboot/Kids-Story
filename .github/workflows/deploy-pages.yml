@@ -11,7 +11,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The full suite, split by test file over parallel machines. Every shard must pass before deploy.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The commit the run started on, so all shards and the build use the same code.
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install dev dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Full regression audit (part ${{ matrix.shard }} of ${{ strategy.job-total }})
+        run: node --test --test-shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -19,15 +43,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Install dev dependencies
-        if: hashFiles('package-lock.json') != ''
-        run: npm ci
-      - name: Full regression audit
-        run: node --test
       - name: Package the site
         shell: bash
         run: |
@@ -48,7 +67,7 @@ jobs:
           path: ${{ runner.temp }}/kids-story-pages
 
   deploy:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
