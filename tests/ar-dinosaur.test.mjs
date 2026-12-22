@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createTriceratopsAR, createStegosaurusAR, createVelociraptorAR, createAnkylosaurusAR, createParasaurolophusAR, AR_DINOSAUR_LENGTH } from '../stories/dinosaur-world/ar-adapter.js';
+import { createTriceratopsAR, createStegosaurusAR, createVelociraptorAR, createAnkylosaurusAR, createParasaurolophusAR, createDilophosaurusAR, createBrachiosaurusAR, createSpinosaurusAR, createTyrannosaurusAR, createArgentinosaurusAR, AR_DINOSAUR_LENGTH } from '../stories/dinosaur-world/ar-adapter.js';
 import story from '../stories/dinosaur-world/index.js';
 import { disposeObjectTree } from '../core/scene-loader.js';
 
-test('Dinosaur World registers the first five species for AR', () => {
-  assert.deepEqual(Object.keys(story.arModels), ['triceratops', 'stegosaurus', 'velociraptor', 'ankylosaurus', 'parasaurolophus']);
+test('Dinosaur World registers every dinosaur scene for AR', () => {
+  assert.deepEqual(Object.keys(story.arModels), story.load().sceneFactories.map(scene => scene.id));
   assert.equal(story.arModels.triceratops, createTriceratopsAR);
   assert.equal(story.arModels.stegosaurus, createStegosaurusAR);
   assert.equal(story.arModels.velociraptor, createVelociraptorAR);
   assert.equal(story.arModels.ankylosaurus, createAnkylosaurusAR);
   assert.equal(story.arModels.parasaurolophus, createParasaurolophusAR);
+  assert.equal(story.arModels.dilophosaurus, createDilophosaurusAR);
+  assert.equal(story.arModels.brachiosaurus, createBrachiosaurusAR);
+  assert.equal(story.arModels.spinosaurus, createSpinosaurusAR);
+  assert.equal(story.arModels.tyrannosaurus, createTyrannosaurusAR);
+  assert.equal(story.arModels.argentinosaurus, createArgentinosaurusAR);
 });
 test('AR Triceratops uses the existing detailed model, fitted to one meter with its base grounded', () => {
   const { object } = createTriceratopsAR({ THREE });
@@ -55,7 +60,9 @@ test('AR Stegosaurus reuses the original grounded model and automatically nods, 
   const content = createStegosaurusAR({ THREE });
   const { object } = content;
   assert.equal(object.name, 'AR Stegosaurus');
-  const bounds = new THREE.Box3().setFromObject(object, true);
+  object.updateWorldMatrix(true, true);
+  const bounds = new THREE.Box3();
+  object.traverseVisible(node => { if (node.isMesh) bounds.expandByObject(node, true); });
   const size = bounds.getSize(new THREE.Vector3());
   assert.ok(Math.abs(Math.max(size.x, size.z) - AR_DINOSAUR_LENGTH) < .0001);
   assert.ok(Math.abs(bounds.min.y) < .0001);
@@ -88,7 +95,9 @@ test('AR Velociraptor is grounded, feathered, and automatically calls, displays 
   const content = createVelociraptorAR({ THREE });
   const { object } = content;
   assert.equal(object.name, 'AR Velociraptor');
-  const bounds = new THREE.Box3().setFromObject(object, true);
+  object.updateWorldMatrix(true, true);
+  const bounds = new THREE.Box3();
+  object.traverseVisible(node => { if (node.isMesh) bounds.expandByObject(node, true); });
   const size = bounds.getSize(new THREE.Vector3());
   assert.ok(Math.abs(Math.max(size.x, size.z) - AR_DINOSAUR_LENGTH) < .0001);
   assert.ok(Math.abs(bounds.min.y) < .0001);
@@ -123,7 +132,9 @@ function checkNewARModel(factory, species, measure, verify) {
   const content = factory({ THREE });
   const { object } = content;
   assert.equal(object.name, 'AR ' + species);
-  const bounds = new THREE.Box3().setFromObject(object, true);
+  object.updateWorldMatrix(true, true);
+  const bounds = new THREE.Box3();
+  object.traverseVisible(node => { if (node.isMesh) bounds.expandByObject(node, true); });
   const size = bounds.getSize(new THREE.Vector3());
   assert.ok(Math.abs(Math.max(size.x, size.z) - AR_DINOSAUR_LENGTH) < .0001);
   assert.ok(Math.abs(bounds.min.y) < .0001);
@@ -135,7 +146,7 @@ function checkNewARModel(factory, species, measure, verify) {
   for (let i = 0; i < 400; i++) {
     content.update(.05);
     breath = Math.max(breath, Math.abs(torso.scale.x - 1));
-    measure(object, metrics);
+    measure(object, metrics, (i + 1) * .05);
   }
   assert.ok(breath > .01, 'idle breathing');
   verify(metrics);
@@ -168,5 +179,76 @@ test('AR Parasaurolophus is grounded and automatically calls, nods and feeds', (
     assert.ok(m.call < -.18, 'automatic trumpet gesture');
     assert.ok(m.nod > .1, 'automatic head movement');
     assert.ok(m.eat > .6, 'automatic feeding');
+  });
+});
+
+test('AR Dilophosaurus calls, displays and feeds automatically', () => {
+  checkNewARModel(createDilophosaurusAR, 'Dilophosaurus', (o, m, t) => {
+    const neck = o.getObjectByName('Neck'), jaw = o.getObjectByName('Lower jaw');
+    if (t >= 3.5 && t < 7) m.call = Math.max(m.call ?? 0, jaw.rotation.x);
+    if (t >= 9 && t < 13) m.display = Math.max(m.display ?? 0, Math.abs(neck.rotation.y));
+    if (t >= 14.5 && t < 18) m.eat = Math.max(m.eat ?? 0, neck.rotation.x);
+  }, m => {
+    assert.ok(m.call > .35); assert.ok(m.display > .3); assert.ok(m.eat > .6);
+  });
+});
+
+test('AR Brachiosaurus preserves its animated continuous neck, calls, nods and browses', () => {
+  checkNewARModel(createBrachiosaurusAR, 'Brachiosaurus', (o, m, t) => {
+    const neck = o.getObjectByName('Continuous neck surface'), head = o.getObjectByName('Head');
+    assert.ok(neck && head);
+    assert.equal(neck.geometry.attributes.position.usage, THREE.DynamicDrawUsage);
+    m.initial ??= neck.geometry.attributes.position.array.slice();
+    m.changed ||= neck.geometry.attributes.position.array.some((v, i) => Math.abs(v - m.initial[i]) > .1);
+    if (t >= 3.5 && t < 7) m.call = Math.max(m.call ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    if (t >= 9 && t < 13) m.nod = Math.max(m.nod ?? 0, Math.abs(head.position.x));
+    if (t >= 14.5 && t < 18) m.browse = Math.max(m.browse ?? 0, head.rotation.x);
+  }, m => {
+    assert.ok(m.changed); assert.ok(m.call > .15); assert.ok(m.nod > .3); assert.ok(m.browse > .12);
+  });
+});
+
+test('AR Spinosaurus calls, sweeps paddle tail and performs dry-land hunting without virtual water', () => {
+  checkNewARModel(createSpinosaurusAR, 'Spinosaurus', (o, m, t) => {
+    assert.equal(o.children[0].rotation.y, 0, 'faces forward before AR placement rotates root');
+    assert.equal(o.getObjectByName('Caught fish').visible, false, 'no invented water or fish');
+    if (t >= 3.5 && t < 7) m.call = Math.max(m.call ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    if (t >= 9 && t < 13) m.tail = Math.max(m.tail ?? 0, Math.abs(o.getObjectByName('Paddle tail').rotation.y));
+    if (t >= 14.5 && t < 18) {
+      m.hunt = Math.max(m.hunt ?? 0, o.getObjectByName('Neck').rotation.x);
+      m.chew = Math.max(m.chew ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    }
+  }, m => {
+    assert.ok(m.call > .25); assert.ok(m.tail > .25); assert.ok(m.hunt > .18); assert.ok(m.chew > .18);
+  });
+});
+
+test('AR Tyrannosaurus calls, stomps and eats automatically', () => {
+  checkNewARModel(createTyrannosaurusAR, 'Tyrannosaurus', (o, m, t) => {
+    if (t >= 3.5 && t < 7) m.call = Math.max(m.call ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    if (t >= 9 && t < 13) m.stomp = Math.max(m.stomp ?? 0, ...o.children[0].children.filter(n =>
+      n.name === 'Powerful hind leg').map(n => n.position.y));
+    if (t >= 14.5 && t < 18) {
+      m.eat = Math.max(m.eat ?? 0, o.getObjectByName('Muscular neck').rotation.x);
+      m.chew = Math.max(m.chew ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    }
+  }, m => {
+    assert.ok(m.call > .4); assert.ok(m.stomp > 3.55); assert.ok(m.eat > .23); assert.ok(m.chew > .18);
+  });
+});
+
+test('AR Argentinosaurus preserves its animated neck, calls, stomps and browses', () => {
+  checkNewARModel(createArgentinosaurusAR, 'Argentinosaurus', (o, m, t) => {
+    const neck = o.getObjectByName('Continuous neck surface');
+    assert.ok(neck);
+    m.initial ??= neck.geometry.attributes.position.array.slice();
+    m.changed ||= neck.geometry.attributes.position.array.some((v, i) => Math.abs(v - m.initial[i]) > .1);
+    if (t >= 3.5 && t < 7) m.call = Math.max(m.call ?? 0, o.getObjectByName('Lower jaw').rotation.x);
+    const leg = o.children[0].children.filter(n => n.name === 'Foreleg');
+    m.base ??= Math.max(...leg.map(n => n.position.y));
+    if (t >= 9 && t < 13) m.stomp = Math.max(m.stomp ?? 0, ...leg.map(n => n.position.y - m.base));
+    if (t >= 14.5 && t < 18) m.browse = Math.max(m.browse ?? 0, o.getObjectByName('Head').rotation.x);
+  }, m => {
+    assert.ok(m.changed); assert.ok(m.call > .15); assert.ok(m.stomp > .4); assert.ok(m.browse > .12);
   });
 });

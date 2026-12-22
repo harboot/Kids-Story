@@ -60,7 +60,17 @@ auto-cycles tail club swing, stomp and feeding. Parasaurolophus uses its
 original crested model with silent trumpet gesture, nod and feeding.
 Both reuse the grounded one-meter AR adapter and all shared controls.
 
-Next: register the remaining dinosaur species individually and test on Android.
+Phase 5 complete (Scenes 6–10): Dilophosaurus (call gesture, display, feeding),
+Brachiosaurus (call gesture, nod, browsing), Spinosaurus (call gesture, tail
+sweep, dry-land hunting), Tyrannosaurus (call gesture, stomp, feeding), and
+Argentinosaurus (call gesture, stomp, browsing). All ten scenes now opt in.
+Long-neck geometry remains dynamic; the AR adapter excludes invisible habitat
+props from initial sizing and uses a consistent forward orientation. The
+Spinosaurus does not invent real-world water or show a caught fish on dry land.
+All actions are silent, independent of user taps, and use one-meter initial
+length with existing resizing and screenshot controls.
+
+Next: validate all ten scenes on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
 Android phone, tap AR, grant any camera permission, verify live passthrough,
