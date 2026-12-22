@@ -10,9 +10,11 @@ test('the scene-change callback shares the active story and scene without adding
   const [, callback] = shell.slice(start, end).match(/onChange\(scene, index, count\) \{([\s\S]*)\},/);
   const noop = () => {};
   let readingMode = false, renderCount = 0;
+  const arSceneChanges = [];
   const context = {
     URL, location: { href: 'https://story.harboot.com/?fps=1#view' },
     active: null, drone: null, storyId: 'prambanan', index: 0, count: 4, scene: null,
+    refreshARButton() { arSceneChanges.push(context.active?.id ?? null); },
     taps: { setScene: noop }, badge: { hide: noop }, applyFraming: noop, view: { sceneChanged: noop },
     audio: { setScore: noop }, focus: { stop: noop }, moment: { stop: noop },
     root: { toggleAttribute(_name, value) { readingMode = value; } },
@@ -51,6 +53,7 @@ test('the scene-change callback shares the active story and scene without adding
   changeScene('lake');
   assert.equal(readingMode, false);
   assert.equal(context.readingPanel.hidden, true);
+  assert.deepEqual(arSceneChanges, [null, 'thousand-temples', 'false-dawn', 'false-dawn', 'farewell', 'full-story', 'lake']);
   assert.deepEqual(updates, [
     'https://story.harboot.com/?fps=1&story=prambanan&scene=thousand-temples#view',
     'https://story.harboot.com/?fps=1&story=prambanan&scene=false-dawn#view',
