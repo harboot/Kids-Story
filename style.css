@@ -343,3 +343,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story-card:has(#story-description-pages:not([hidden])):not([data-collapsed="true"]) { width: auto; }
   #story-description-position { font-size: 14px; }
 }
+
+/* AR session overlay: only the exit control and current status are exposed. */
+#ar-overlay[hidden], #ar-status[hidden] { display: none; }
+#ar-overlay { position: fixed; inset: 0; z-index: 100; background: transparent; pointer-events: none; }
+#ar-overlay #ar-back { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); pointer-events: auto; }
+#ar-message, #ar-status { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(80vw, 480px); padding: 10px 14px; border-radius: 16px; background: rgba(10, 37, 49, .88); color: white; text-align: center; font-size: 14px; }
+#ar-message { bottom: calc(20px + env(safe-area-inset-bottom)); margin: 0; }
+#ar-status { top: calc(70px + env(safe-area-inset-top)); z-index: 20; pointer-events: none; }
+#story[data-ar] > :not(#ar-overlay):not(#view) { visibility: hidden; pointer-events: none; }
