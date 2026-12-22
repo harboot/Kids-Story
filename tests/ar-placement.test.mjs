@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { createARPlacement, isHorizontalHit } from '../core/ar/ar-placement.js';
+
+class Session extends EventTarget {
+  constructor() {
+    super();
+    this.viewer = {};
+    this.cancels = 0;
+    this.source = { cancel: () => this.cancels++ };
+  }
+  async requestReferenceSpace(type) { assert.equal(type, 'viewer'); return this.viewer; }
+  async requestHitTestSource(options) {
+    assert.equal(options.space, this.viewer);
+    assert.deepEqual(options.entityTypes, ['plane']);
+    return this.source;
+  }
+  tap() { this.dispatchEvent(new Event('select')); }
+}
+const horizontal = (x = 1, y = 2, z = -3) => new THREE.Matrix4().makeTranslation(x, y, z).elements;
+const wall = new THREE.Matrix4().makeRotationX(Math.PI / 2).elements;
+const ceiling = new THREE.Matrix4().makeRotationX(Math.PI).elements;
+function fixture() {
+  let time = 0;
+  const scene = new THREE.Scene(), space = {}, statuses = [];
+  const placement = createARPlacement({ THREE, scene, onStatus: s => statuses.push(s), now: () => time });
+  const frame = (hits, tracking = true) => ({
+    getViewerPose: s => { assert.equal(s, space); return tracking ? {} : null; },
+    getHitTestResults: () => hits.map(matrix => ({
+      getPose: s => { assert.equal(s, space); return matrix ? { transform: { matrix } } : null; },
+    })),
+  });
+  return { scene, space, placement, statuses, frame, setTime: t => { time = t; } };
+}
+
+test('horizontal interpretation accepts upward surfaces and rejects walls, ceilings and invalid matrices', () => {
+  assert.equal(isHorizontalHit(horizontal()), true);
+  assert.equal(isHorizontalHit(wall), false);
+  assert.equal(isHorizontalHit(ceiling), false);
+  assert.equal(isHorizontalHit([1]), false);
+  assert.equal(isHorizontalHit(null), false);
+  assert.equal(isHorizontalHit(horizontal(NaN)), false);
+});
+test('reticle tracks nearest valid plane and one tap places a fixed probe', async () => {
+  const f = fixture(), session = new Session();
+  await f.placement.start(session, f.space);
+  const reticle = f.scene.getObjectByName('AR surface reticle');
+  assert.equal(reticle.visible, false);
+  session.tap();
+  assert.equal(f.scene.children.length, 1);
+  f.placement.update(f.frame([wall, null, horizontal()]));
+  assert.equal(reticle.visible, true);
+  assert.equal(f.placement.status, 'ready');
+  assert.deepEqual(reticle.matrix.elements, horizontal());
+  session.tap();
+  assert.equal(f.placement.status, 'placed');
+  const cube = f.scene.getObjectByName('AR placement test cube');
+  assert.deepEqual(cube.position.toArray(), [1, 2, -3]);
+  assert.equal(reticle.visible, false);
+  assert.equal(session.cancels, 1);
+  f.placement.update(f.frame([horizontal(99, 99, 99)]));
+  session.tap();
+  assert.equal(f.scene.children.length, 2);
+  assert.deepEqual(cube.position.toArray(), [1, 2, -3]);
+  f.placement.stop();
+  assert.equal(f.scene.children.length, 0);
+  assert.equal(session.cancels, 1);
+  assert.equal(f.placement.status, 'idle');
+});
+test('tracking loss and stale frames prevent placement; rescan and reopen are clean', async () => {
+  const f = fixture(), session = new Session();
+  await f.placement.start(session, f.space);
+  f.placement.update(f.frame([horizontal()]));
+  f.setTime(301);
+  session.tap();
+  assert.equal(f.scene.children.length, 1);
+  f.placement.update(f.frame([horizontal()], false));
+  assert.equal(f.placement.status, 'scanning');
+  f.placement.update(f.frame([wall]));
+  session.tap();
+  assert.equal(f.scene.children.length, 1);
+  f.placement.update(f.frame([horizontal()]));
+  session.tap();
+  assert.equal(f.placement.status, 'placed');
+  f.placement.stop();
+  const next = new Session();
+  await f.placement.start(next, f.space);
+  session.tap();
+  assert.equal(f.placement.status, 'scanning');
+  assert.equal(f.scene.children.length, 1);
+  f.placement.stop();
+  assert.equal(next.cancels, 1);
+});
+test('late hit source is cancelled when the session exits during initialization', async () => {
+  const f = fixture(), session = new Session();
+  let resolve;
+  session.requestHitTestSource = () => new Promise(r => { resolve = r; });
+  const starting = f.placement.start(session, f.space);
+  await Promise.resolve();
+  f.placement.stop();
+  resolve(session.source);
+  await starting;
+  assert.equal(session.cancels, 1);
+  assert.equal(f.scene.children.length, 0);
+  assert.equal(f.placement.status, 'idle');
+});
