@@ -5,7 +5,8 @@ import story from '../stories/dinosaur-world/index.js';
 import {buildScene,measureScene,visibleSize,assertCameraClear} from './helpers/story-checks.mjs';
 import {RAPTOR_EXPLORER,RAPTOR_HERD,RAPTOR_INTRO,RAPTOR_POSE} from '../stories/dinosaur-world/velociraptor-scene.js';
 import {djadokhtaHeight} from '../stories/dinosaur-world/djadokhta.js';
-import {createSceneLoader} from '../core/scene-loader.js';
+import {createVelociraptorAR} from '../stories/dinosaur-world/ar-adapter.js';
+import {createSceneLoader,disposeObjectTree} from '../core/scene-loader.js';
 
 test('Velociraptor is small, feathered, bipedal, and has two raised sickle claws; camera reveals the adult from the explorer',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,2);
@@ -77,4 +78,61 @@ test('desert ambient sound does not play river, rain or splashes, and stops on u
   assert.ok(pitches.includes(48)&&pitches.includes(78)&&pitches.includes(40));
   assert.ok(!pitches.includes(64)&&!pitches.includes(91)&&!pitches.includes(93));
   channel.stopped=false;loader.unload();assert.ok(channel.stopped);
+});
+
+// Test actual closed surfaces, not just bounding boxes: the first ray hit from
+// a joint must be an outward-facing exit. This catches a translated neck even
+// if its bounding box still overlaps the body.
+function inside(mesh,point){
+  const dir=new THREE.Vector3(.73,.42,.23).normalize(),ray=new THREE.Raycaster(point,dir);
+  const side=mesh.material.side;mesh.material.side=THREE.DoubleSide;
+  try{
+    const hit=ray.intersectObject(mesh)[0];
+    return !!hit&&hit.face.normal.clone().transformDirection(mesh.matrixWorld).dot(dir)>0;
+  }finally{mesh.material.side=side;}
+}
+function checkConnections(root){
+  const find=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
+  const torso=find('Torso surface'),neck=find('Neck'),neckSkin=find('Neck surface'),head=find('Head'),tail=find('Balancing tail');
+  assert.ok(inside(torso,point(neck))&&inside(neckSkin,point(neck)),'neck stays buried in chest');
+  assert.ok(inside(neckSkin,point(head))&&inside(find('Skull surface'),point(head)),'head stays inside neck end');
+  assert.ok(inside(torso,point(tail))&&inside(find('Single tail surface'),point(tail)),'tail stays attached');
+  for(const arm of root.children.filter(n=>n.name==='Feathered forelimb')){
+    const forearm=arm.getObjectByName('Forearm'),hand=arm.getObjectByName('Hand');
+    assert.ok(inside(torso,point(arm))&&inside(arm.getObjectByName('Shoulder joint'),point(arm)),'shoulder stays inside torso');
+    assert.ok(inside(arm.getObjectByName('Elbow joint'),point(forearm)),'elbow remains connected');
+    assert.ok(inside(arm.getObjectByName('Wrist and palm'),point(hand)),'wrist remains connected');
+    assert.equal(hand.getObjectByName('Batched dinosaur surfaces').userData.surfaceParts,6,'three fingers and three claws, batched');
+  }
+}
+test('all seven Velociraptor retain connected neck, head, tail and three-fingered hands while idle, walking, feeding and reacting',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,2);
+  try{
+    const dinos=scene.tapTargets.slice(0,7),tail=dinos[0].object.getObjectByName('Long tail feathers');
+    tail.geometry.computeBoundingBox();
+    const tailTip=dinos[0].object.getObjectByName('Single tail surface');
+    tailTip.geometry.computeBoundingBox();
+    assert.ok(tail.geometry.boundingBox.min.z>tailTip.geometry.boundingBox.min.z+.1,'no paired feather tips extend to the single tail end');
+    for(let f=0;f<60*27;f++){
+      if(f%240===0)for(const d of dinos)d.onTap({});
+      scene.update(1/60);
+      if(f%8===0){
+        scene.scene.updateMatrixWorld(true);
+        for(const d of dinos)checkConnections(d.object);
+      }
+    }
+    scene.reset();scene.scene.updateMatrixWorld(true);
+    for(const d of dinos)checkConnections(d.object);
+  }finally{loader.unload();}
+});
+
+test('AR Velociraptor keeps the same connected anatomy through automatic action cycling',()=>{
+  const {object,update}=createVelociraptorAR({THREE});
+  try{
+    const root=object.getObjectByName('velociraptor');
+    for(let f=0;f<60*20;f++){
+      update(1/60);
+      if(f%8===0){object.updateMatrixWorld(true);checkConnections(root);}
+    }
+  }finally{disposeObjectTree(object);}
 });
