@@ -8,7 +8,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createCharacter } from './characters.js';
 import { createVillager } from './villagers.js';
 import { createLantern } from './chentang.js';
-import { createEasternSea,createCoast,createFishingBoat,createBeachCrab,createFlyingFish,createTurtle,createFishStall,createSeagull,coastGround,sandHeight,VORTEX,WATER_LEVEL } from './east-sea.js';
+import { createEasternSea,createCoast,createFishingBoat,createBeachCrab,createFlyingFish,createTurtle,createFishStall,createSeagull,coastGround,sandHeight,BOATS,VORTEX,WATER_LEVEL } from './east-sea.js';
 import { createStorySound,music } from './audio.js';
 import { metadata } from './metadata.js';
 
@@ -71,8 +71,7 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
   const seller=createVillager(THREE,kit,scene,{id:'fish-seller',x:4.2,z:2.9,yaw:-.4,role:'merchant',variant:1,sound});
   const walker=createVillager(THREE,kit,scene,{id:'coast-villager',x:6.7,z:5.1,role:'porter',variant:4,sound,
     path:[[6.7,0,5.1],[5.1,0,6.4],[3.8,0,5.0],[5.3,0,4.2]]});
-  const west=createFishingBoat(THREE,kit,scene,{id:'boat-west',x:-7.4,z:-7.5,yaw:.36,sea,sound});
-  const east=createFishingBoat(THREE,kit,scene,{id:'boat-east',x:8.5,z:-12.2,yaw:-.48,sea,sound});
+  const [west,east]=BOATS.map(boat=>createFishingBoat(THREE,kit,scene,{...boat,sea,sound}));
   const crab=createBeachCrab(THREE,kit,scene,{x:-2.75,z:.0,sound});
   const turtle=createTurtle(THREE,kit,scene,{x:3.0,z:.25,sound});
   const fish=createFlyingFish(THREE,kit,scene,{x:4.3,z:-4.5,sea,sound});
