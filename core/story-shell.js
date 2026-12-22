@@ -77,17 +77,31 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arScene.add(arLight);
   const placementMessages = {
     scanning: 'Move your device slowly to find a flat surface.',
-    ready: 'Aim the circle at the surface and tap to place.',
+    ready: 'Hold still — your dinosaur will appear automatically.',
     placed: 'Move your device to look around.',
     error: 'Could not load the character. Exit AR and try again.',
   };
   const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), photoControls = $('#ar-photo-controls'),
     preview = $('#ar-photo-preview'), shutter = $('#ar-shutter'), arBack = $('#ar-back');
+  const placementControls = $('#ar-placement-controls'), placeButton = $('#ar-place'), debugPanel = $('#ar-debug');
+  const debugAR = url.searchParams.get('arDebug') === '1';
+  let debugTimer;
+  function refreshARDebug() {
+    const d = placement.debug;
+    debugPanel.hidden = !debugAR || ar.state !== 'active' || photoMode;
+    if (!debugPanel.hidden) debugPanel.textContent =
+      `AR: ${d.status} | hits: ${d.hits} | age: ${d.age ?? '-'} ms | stable: ${d.stable} ms | model: ${d.model} | method: ${d.method || '-'}${d.error ? ' | error: ' + d.error : ''}`;
+  }
   let photoMode = false, photoPending = false, photoURL = null, cleanView = false, cleanTimer;
   function syncARControls() {
     const placed = placement.status === 'placed' && ar.state === 'active';
     controls.hidden = !placed || photoMode;
-    cancelMove.hidden = !placement.moving || ar.state !== 'active';
+    const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
+    placementControls.hidden = !scanning;
+    placeButton.disabled = placement.status !== 'ready';
+    placeButton.textContent = placement.moving ? 'Move here' : 'Place Dino';
+    cancelMove.hidden = !placement.moving || !scanning;
+    arOverlay.toggleAttribute('data-placement', scanning);
     photoControls.hidden = !placed || !photoMode || Boolean(photoURL) || cleanView;
     preview.hidden = !photoURL;
     shutter.disabled = photoPending;
@@ -95,6 +109,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     $('#ar-bigger').disabled = placement.scaleFactor >= 3;
     arBack.hidden = cleanView || Boolean(photoURL);
     arOverlay.toggleAttribute('data-clean', cleanView);
+    if (debugAR) refreshARDebug();
   }
   function clearPhoto() {
     if (photoURL) URL.revokeObjectURL(photoURL);
@@ -116,7 +131,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const placement = createARPlacement({ THREE, scene: arScene,
     createContent: () => arModels[active.id]({ THREE }), onStatus(status) {
     if (placementMessages[status]) arMessage.textContent = placement.moving
-      ? status === 'ready' ? 'Tap the new surface to move your dinosaur.' : 'Find a new flat surface.'
+      ? status === 'ready' ? 'Tap anywhere or Move here.' : 'Find a new flat surface.'
       : placementMessages[status];
     syncARControls();
   } });
@@ -144,7 +159,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
     overlay: arOverlay,
     onState(state) {
       const busy = state !== 'idle';
+      clearInterval(debugTimer);
       if (state !== 'active') resetPhotoMode();
+      else if (debugAR) debugTimer = setInterval(refreshARDebug, 250);
       arMessage.hidden = false;
       root.toggleAttribute('data-ar', busy);
       arOverlay.hidden = !busy;
@@ -180,9 +197,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
   });
   $('#ar-back').addEventListener('click', () => ar.stop());
   addEventListener('pagehide', () => ar.stop());
-  for (const element of [arBack, controls, cancelMove, photoControls, preview]) {
+  for (const element of [arBack, controls, placementControls, photoControls, preview]) {
     element.addEventListener('beforexrselect', event => event.preventDefault());
   }
+  placeButton.addEventListener('click', () => placement.place('button'));
   $('#ar-move').addEventListener('click', () => placement.move());
   cancelMove.addEventListener('click', () => placement.cancelMove());
   $('#ar-smaller').addEventListener('click', () => { placement.scaleBy(.8); syncARControls(); });
@@ -222,9 +240,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
     clearTimeout(cleanTimer);
     cleanTimer = setTimeout(() => { if (cleanView) arMessage.hidden = true; }, 3500);
   });
-  arOverlay.addEventListener('beforexrselect', event => { if (cleanView) event.preventDefault(); });
+  arOverlay.addEventListener('beforexrselect', event => {
+    if (cleanView || (event.target === arOverlay && arOverlay.hasAttribute('data-placement'))) event.preventDefault();
+  });
   arOverlay.addEventListener('click', event => {
-    if (cleanView && event.target === arOverlay) showPhotoControls();
+    if (event.target !== arOverlay) return;
+    if (cleanView) showPhotoControls();
+    else if (ar.state === 'active' && arOverlay.hasAttribute('data-placement')) placement.place('screen-tap');
   });
 
   let savedOrbit = null, humanObject = null;

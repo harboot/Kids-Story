@@ -1,9 +1,12 @@
 import { disposeObjectTree } from '../scene-loader.js';
 
-// A viewer-space ray finds horizontal real-world planes. The reticle is only
-// valid for the latest tracked frame; placement never follows the camera.
+// A viewer-space ray finds horizontal real-world planes. Keep the recent
+// reticle pose briefly for manual input; automatic placement needs a fresh hit.
 const MIN_UP = Math.cos(Math.PI / 12); // within 15 degrees of horizontal
-const MAX_HIT_AGE = 300; // ms
+const MAX_HIT_AGE = 650; // short grace period for manual input
+const AUTO_PLACE_MS = 500;
+const MAX_FRAME_GAP = 250;
+const STABLE_RADIUS = .20; // meters from the beginning of a stable scan
 
 export function isHorizontalHit(matrix) {
   return matrix?.length === 16 && matrix.every(Number.isFinite)
@@ -12,7 +15,9 @@ export function isHorizontalHit(matrix) {
 
 export function createARPlacement({ THREE, scene, createContent, onStatus = () => {}, now = () => performance.now() }) {
   let session, source, referenceSpace, viewerSpace, reticle, content, status = 'idle', hitAt = -Infinity, animationAt = 0;
-  let scaleFactor = 1, baseScale, scanRequest;
+  let scaleFactor = 1, baseScale, scanRequest, prepared;
+  let stableSince = -Infinity, lastError = '', hitCount = 0, placementMethod = '';
+  const stablePosition = new THREE.Vector3(), hitPosition = new THREE.Vector3();
   const pose = new THREE.Matrix4(), viewerPosition = new THREE.Vector3();
   const setStatus = next => {
     if (status !== next) { status = next; onStatus(next); }
@@ -44,7 +49,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     return { object: group };
   }
   function dispose(group) {
-    if (!group) return;
+    if (!group?.isObject3D) return;
     group.removeFromParent();
     disposeObjectTree(group);
   }
@@ -53,16 +58,34 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     source = null;
     try { old?.cancel(); } catch { /* already ended by the XR runtime */ }
   }
-  function clearHit() {
-    hitAt = -Infinity;
+  function clearHit(resetStatus = true) {
+    hitAt = stableSince = -Infinity;
     if (reticle) reticle.visible = false;
-    if (status === 'ready') setStatus('scanning');
+    if (resetStatus && status === 'ready') setStatus('scanning');
   }
-  function select() {
-    if (status !== 'ready' || now() - hitAt > MAX_HIT_AGE) return;
+  function preload() {
+    if (!createContent || prepared || content) return;
+    prepared = createContent();
+    if (!prepared?.object?.isObject3D) throw new TypeError('Missing AR object');
+  }
+  function fail(error) {
+    lastError = error?.message || String(error);
+    console.warn('AR content could not be created', error);
+    dispose(content?.object);
+    dispose(prepared?.object);
+    content = prepared = null;
+    clearHit(false);
+    cancelSource();
+    setStatus('error');
+  }
+  function place(method = 'manual') {
+    if (status !== 'ready' || now() - hitAt > MAX_HIT_AGE) return false;
     try {
       const firstPlacement = !content;
-      if (firstPlacement) content = createContent ? createContent() : addProbe();
+      if (firstPlacement) {
+        content = prepared || (createContent ? createContent() : addProbe());
+        prepared = null;
+      }
       if (!content?.object?.isObject3D) throw new TypeError('Missing AR object');
       const object = content.object;
       object.position.setFromMatrixPosition(pose);
@@ -76,18 +99,16 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
         animationAt = now();
       }
     } catch (error) {
-      console.warn('AR content could not be created', error);
-      dispose(content?.object);
-      content = null;
-      clearHit();
-      cancelSource();
-      setStatus('error');
-      return;
+      fail(error);
+      return false;
     }
-    clearHit();
+    placementMethod = method;
+    clearHit(false);
     cancelSource();
     setStatus('placed');
+    return true;
   }
+  const select = () => place('xr-select');
   async function start(nextSession, space) {
     stop();
     session = nextSession;
@@ -100,7 +121,10 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     if (session !== nextSession) return;
     viewerSpace = viewer;
     await requestSource(nextSession);
-    if (session === nextSession) nextSession.addEventListener('select', select);
+    if (session !== nextSession) return;
+    try { preload(); }
+    catch (error) { fail(error); return; }
+    nextSession.addEventListener('select', select);
   }
   async function requestSource(nextSession) {
     const request = scanRequest = {};
@@ -131,7 +155,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
   function cancelMove() {
     if (!content || (status !== 'scanning' && status !== 'ready')) return false;
     scanRequest = null;
-    clearHit();
+    clearHit(false);
     cancelSource();
     setStatus('placed');
     return true;
@@ -160,20 +184,35 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
       if (viewer) {
         const position = viewer.transform?.position;
         if (position) viewerPosition.set(position.x, position.y, position.z);
-        for (const result of frame.getHitTestResults(source)) {
+        const hits = frame.getHitTestResults(source);
+        hitCount = hits.length;
+        for (const result of hits) {
           const matrix = result.getPose(referenceSpace)?.transform.matrix;
           if (!isHorizontalHit(matrix)) continue;
+          const stamp = now();
           pose.fromArray(matrix);
+          hitPosition.setFromMatrixPosition(pose);
+          if (!Number.isFinite(stableSince) || stamp - hitAt > MAX_FRAME_GAP
+            || stablePosition.distanceTo(hitPosition) > STABLE_RADIUS) {
+            stableSince = stamp;
+            stablePosition.copy(hitPosition);
+          }
           reticle.matrix.copy(pose);
           reticle.matrixWorldNeedsUpdate = true;
           reticle.visible = true;
-          hitAt = now();
+          hitAt = stamp;
           setStatus('ready');
+          // Only initial placement is automatic. Move requires confirmation.
+          if (!content && stamp - stableSince >= AUTO_PLACE_MS) place('auto');
           return;
         }
       }
-    } catch { /* tracking temporarily unavailable */ }
-    clearHit();
+    } catch (error) { lastError = error?.message || 'Tracking temporarily unavailable'; }
+    hitCount = 0;
+    // A brief missing frame does not invalidate a visible recent reticle for
+    // manual placement, but auto-placement only runs inside a valid-hit frame.
+    if (now() - hitAt > MAX_FRAME_GAP) stableSince = -Infinity;
+    if (now() - hitAt > MAX_HIT_AGE) clearHit();
   }
   function stop() {
     session?.removeEventListener('select', select);
@@ -182,13 +221,21 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     cancelSource();
     dispose(reticle);
     dispose(content?.object);
-    reticle = content = baseScale = null;
+    dispose(prepared?.object);
+    reticle = content = prepared = baseScale = null;
     scaleFactor = 1;
     viewerPosition.set(0, 0, 0);
-    hitAt = -Infinity;
+    hitAt = stableSince = -Infinity;
+    lastError = placementMethod = '';
+    hitCount = 0;
     setStatus('idle');
   }
-  return { start, update, stop, move, cancelMove, scaleBy, rotate,
+  return { start, update, stop, move, cancelMove, scaleBy, rotate, place,
+    get debug() {
+      return { status, hits: hitCount, age: Number.isFinite(hitAt) ? Math.round(now() - hitAt) : null,
+        stable: Number.isFinite(stableSince) ? Math.round(hitAt - stableSince) : 0,
+        model: content ? 'placed' : prepared ? 'ready' : 'none', method: placementMethod, error: lastError };
+    },
     get status() { return status; }, get moving() { return Boolean(content) && (status === 'scanning' || status === 'ready'); },
     get scaleFactor() { return scaleFactor; } };
 }

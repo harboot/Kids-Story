@@ -89,6 +89,11 @@
     <div id="ar-status" role="status" hidden></div>
     <section id="ar-overlay" aria-label="Augmented reality" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>
+      <div id="ar-placement-controls" class="ar-tools" hidden>
+        <button id="ar-place" type="button" disabled>Place Dino</button>
+        <button id="ar-cancel-move" type="button" hidden>Cancel move</button>
+      </div>
+      <p id="ar-debug" hidden></p>
       <div id="ar-controls" class="ar-tools" hidden>
         <button id="ar-move" type="button">↔ Move</button>
         <button id="ar-smaller" type="button" aria-label="Make smaller">−</button>
@@ -96,7 +101,6 @@
         <button id="ar-rotate" type="button">↻ Rotate</button>
         <button id="ar-photo-mode" type="button">📷 Photo</button>
       </div>
-      <button id="ar-cancel-move" class="ar-cancel" type="button" hidden>Cancel move</button>
       <div id="ar-photo-controls" class="ar-tools" hidden>
         <button id="ar-photo-back" type="button">Back</button>
         <button id="ar-shutter" type="button" aria-label="Take AR photo">📷 Capture</button>
