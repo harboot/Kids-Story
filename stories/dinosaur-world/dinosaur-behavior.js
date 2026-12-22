@@ -18,7 +18,7 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
     ]:[task('look',3.5,home.yaw),task('eat',6.2,home.yaw),task('look',4.1,home.yaw),task('rest',5.6,home.yaw)];
     return {d,root,home,scale,cycle,index:0,elapsed:0,pause:0,speed:0,blocked:0,
       family:plan.family??null,leader:!!plan.leader,ready:false,group:null,
-      pose:{walk:0,eat:0,drink:0,rest:0,look:1,social:0,stride:i*1.3},initialStride:i*1.3};
+      pose:{walk:0,eat:0,drink:0,rest:0,look:1,social:0,weather:0,stride:i*1.3},initialStride:i*1.3};
   });
   const byId=new Map(agents.map(a=>[a.d.id,a]));
   // Family pairs share phase boundaries, but retain independent gait and
@@ -57,7 +57,7 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
       }
     }
   }
-  function advance(a,dt){
+  function advance(a,dt,weather){
     const {root,pose,cycle}=a,step=cycle[a.index];
     let desiredWalk=0,eat=0,drink=0,rest=0,look=0,social=0;
     if(a.pause>0){
@@ -78,7 +78,7 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
       }else{
         const yaw=Math.atan2(dx,dz),turn=angleDelta(root.rotation.y,yaw);
         root.rotation.y+=clamp(turn,-.92*dt,.92*dt);
-        const maxSpeed=.52+.30*a.scale;
+        const maxSpeed=(.52+.30*a.scale)*(1-.16*(weather?.rain??0));
         const targetSpeed=Math.abs(turn)<.22?Math.min(maxSpeed,d*1.6):0;
         a.speed=ease(a.speed,targetSpeed,dt,4.5);
         desiredWalk=Math.max(Math.min(.36,Math.abs(turn)*.65),a.speed/maxSpeed);
@@ -116,6 +116,8 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
         social=clamp(angleDelta(root.rotation.y,yaw),-.65,.65)*(.72+.28*Math.sin((a.group.elapsed+.5)*1.2));
       }
     }
+    // A passing gust or shower prompts a gentle alert pose without overriding tap reactions.
+    pose.weather=ease(pose.weather,a.pause>0?0:(weather?.alert??0)*(1-.18*Math.sin(a.initialStride)),dt,2.5);
     pose.social=ease(pose.social,social,dt,2.5);
     pose.walk=ease(pose.walk,desiredWalk,dt,5);
     pose.eat=ease(pose.eat,eat,dt);
@@ -131,15 +133,15 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
     for(const a of agents){
       a.root.position.set(a.home.x,ground(a.home.x,a.home.z),a.home.z);a.root.rotation.y=a.home.yaw;
       a.index=0;a.elapsed=0;a.pause=0;a.speed=0;a.blocked=0;a.ready=false;
-      Object.assign(a.pose,{walk:0,eat:+(a.cycle[0].type==='eat'),drink:0,rest:0,social:0,look:+(a.cycle[0].type==='look'),stride:a.initialStride});
+      Object.assign(a.pose,{walk:0,eat:+(a.cycle[0].type==='eat'),drink:0,rest:0,social:0,weather:0,look:+(a.cycle[0].type==='look'),stride:a.initialStride});
       a.d.setBehavior(a.pose);
     }
   }
   reset();
   return {
-    update(dt){if(!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(dt/.08);for(let j=0;j<n;j++){advanceFamilies(dt/n);for(const a of agents)advance(a,dt/n);}},
+    update(dt,weather){if(!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(dt/.08);for(let j=0;j<n;j++){advanceFamilies(dt/n);for(const a of agents)advance(a,dt/n,weather);}},
     tap(id){const a=byId.get(id);if(!a)return false;a.pause=3.0;a.speed=0;a.d.onTap();return true;},
     reset,
-    get states(){return agents.map(a=>({id:a.d.id,task:a.pause>0?'reaction':a.ready?'waiting':a.cycle[a.index].type,family:a.family,leader:a.leader,social:a.pose.social,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
+    get states(){return agents.map(a=>({id:a.d.id,task:a.pause>0?'reaction':a.ready?'waiting':a.cycle[a.index].type,family:a.family,leader:a.leader,social:a.pose.social,weather:a.pose.weather,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
   };
 }
