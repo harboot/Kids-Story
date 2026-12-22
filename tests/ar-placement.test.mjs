@@ -21,10 +21,10 @@ class Session extends EventTarget {
 const horizontal = (x = 1, y = 2, z = -3) => new THREE.Matrix4().makeTranslation(x, y, z).elements;
 const wall = new THREE.Matrix4().makeRotationX(Math.PI / 2).elements;
 const ceiling = new THREE.Matrix4().makeRotationX(Math.PI).elements;
-function fixture() {
+function fixture(createContent) {
   let time = 0;
   const scene = new THREE.Scene(), space = {}, statuses = [];
-  const placement = createARPlacement({ THREE, scene, onStatus: s => statuses.push(s), now: () => time });
+  const placement = createARPlacement({ THREE, scene, createContent, onStatus: s => statuses.push(s), now: () => time });
   const frame = (hits, tracking = true) => ({
     getViewerPose: s => { assert.equal(s, space); return tracking ? {} : null; },
     getHitTestResults: () => hits.map(matrix => ({
@@ -104,4 +104,30 @@ test('late hit source is cancelled when the session exits during initialization'
   assert.equal(session.cancels, 1);
   assert.equal(f.scene.children.length, 0);
   assert.equal(f.placement.status, 'idle');
+});
+
+test('custom AR content is built once, animated on XR frames and disposed on exit', async () => {
+  let builds = 0, disposals = 0;
+  const times = [], object = new THREE.Group();
+  const geometry = new THREE.BoxGeometry();
+  geometry.addEventListener('dispose', () => disposals++);
+  object.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+  const f = fixture(() => { builds++; return { object, update: dt => times.push(dt) }; });
+  const session = new Session();
+  await f.placement.start(session, f.space);
+  assert.equal(builds, 0);
+  f.placement.update(f.frame([horizontal()]));
+  session.tap();
+  assert.equal(builds, 1);
+  assert.deepEqual(object.position.toArray(), [1, 2, -3]);
+  session.tap();
+  assert.equal(builds, 1);
+  f.setTime(50);
+  f.placement.update(f.frame([]));
+  f.setTime(5000);
+  f.placement.update(f.frame([]));
+  assert.deepEqual(times, [.05, .1], 'animation delta capped after tracking pause');
+  f.placement.stop();
+  assert.equal(disposals, 1);
+  assert.equal(f.scene.children.length, 0);
 });
