@@ -135,3 +135,13 @@ References:
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html
 - American Museum of Natural History: https://www.amnh.org/explore/ology/ology-cards/003-tyrannosaurus-rex
 - Dinosaur habitat associations in Hell Creek: https://pmc.ncbi.nlm.nih.gov/articles/PMC3049066/
+
+# Scene 10 — Argentinosaurus
+Early Late Cretaceous, Huincul Formation, northern Patagonia, Argentina. Broad warm river plain with ochre and pale sandstone sediments, meandering excavated river, gravel bars, scattered towering conifers and broadleaf groves, ferns and cycads, layered distant terraces, high clouds and shared living weather. The specific vegetation, climate events and layout are interpretive.
+
+Seven original titanosaurs, including two juveniles, with a very wide torso, stout columnar limbs, long tapering tail and low, continuously deforming long neck. Approximately 35 metres long at the largest model, with a human-sized explorer. Three tap actions: imagined deep call, heavy foreleg step, leaf browsing. Autonomous walking, feeding, drinking, looking, rest and coordinated pairs. Cinematic reveals the whole giant from the human observation point; Human View, shared 30/50% focus, seven fact pages and scoped ambient audio. Fossils are incomplete; exact size, mass, proportions, colour, posture, vocalisation and social behaviour are uncertain. AR remains the existing Triceratops pilot.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/argentinosaurus.html
+- Geological survey of Neuquén: https://api.naturalis.fcnym.unlp.edu.ar/server/api/core/bitstreams/bd4aacb4-080c-4c13-b3a7-21556dbd10f7/content
+- Cenomanian paleosols, Candeleros and Huincul formations: https://www.sciencedirect.com/science/article/abs/pii/S0031018221003345
