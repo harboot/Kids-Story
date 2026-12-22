@@ -119,17 +119,20 @@ export function createStormSky(THREE,scene,lights,{sound=()=>{}}={}){
     lightning(THREE,bolt,light,tall,n+1);bolt.visible=false;return {bolt,light};
   });
   const {hemisphere,sun}=lights,calm={sky:hemisphere.intensity,sun:sun.intensity};
+  // Calm weather (scene 7): the same sky, brighter and warmer.
+  const dark=tones.map(tone=>tone.color.clone()),light=new THREE.Color(0xcfd6da),fair=new THREE.Color(1.85,1.75,1.55);let calmness=0;
   let time=0,next=3.2,flash=-1,turn=0;
   const strike=()=>{flash=0;turn=(turn+1)%bolts.length;sound('thunder');};
   function pose(){
     const glow=flash<0?0:smooth(flash/.16)*(1-smooth((flash-.16)/.75));
     for(const tone of tones)tone.emissiveIntensity=.30*glow;
-    hemisphere.intensity=calm.sky*(1+.22*glow);sun.intensity=calm.sun*(1+.12*glow);
+    hemisphere.intensity=calm.sky*(1+.22*glow+.18*calmness);sun.intensity=calm.sun*(1+.12*glow+.45*calmness);
+    sky.material.color.setScalar(1).lerp(fair,calmness);tones.forEach((tone,i)=>tone.color.copy(dark[i]).lerp(light,.62*calmness));
     bolts.forEach(({bolt,light},i)=>{bolt.visible=i===turn&&glow>.02;light.opacity=glow;});
     banks[0].rotation.y=time*.010;banks[1].rotation.y=-time*.006;
   }
-  return {strike,update(dt){time+=dt;next-=dt;if(next<=0){strike();next=8.5+3*Math.abs(Math.sin(time));}if(flash>=0){flash+=dt;if(flash>.95)flash=-1;}pose();},
-    reset(){time=turn=0;next=3.2;flash=-1;pose();}};
+  return {strike,/** 0 storm .. 1 fair; no lightning strikes by itself above one half. */ setCalm(value){calmness=value;},update(dt){time+=dt;next-=dt;if(next<=0&&calmness>.5)next=2;if(next<=0){strike();next=8.5+3*Math.abs(Math.sin(time));}if(flash>=0){flash+=dt;if(flash>.95)flash=-1;}pose();},
+    reset(){time=turn=calmness=0;next=3.2;flash=-1;pose();}};
 }
 /** A jagged bolt from `tall` down to 0, with two side branches. */
 function lightning(THREE,parent,material,tall,seed,thick=.16){
@@ -173,8 +176,8 @@ function lively({id,object,hit,sound,cue,duration=2.4,onStart=()=>{},pose}){
 }
 
 /** A low thundercloud over the sea: tapped, it swells and sends one soft bolt down. */
-export function createThunderCloud(THREE,kit,parent,{sound,onStrike=()=>{}}){
-  const [x,y,z]=L.cloud,object=addGroup(THREE,parent,'Thundercloud',x,y,z),body=addGroup(THREE,object,'Thundercloud body');
+export function createThunderCloud(THREE,kit,parent,{sound,onStrike=()=>{},at=L.cloud}){
+  const [x,y,z]=at,object=addGroup(THREE,parent,'Thundercloud',x,y,z),body=addGroup(THREE,object,'Thundercloud body');
   const tones=[0x7c8aa0,0x5b687c,0x45516a].map(color=>new THREE.MeshLambertMaterial({color,emissive:0xb9c8ee,emissiveIntensity:0,flatShading:true}));
   const lobes=[[0,.30,0,1.45,.95,1.1,0],[-1.25,.05,.1,1.05,.75,.9,0],[1.30,.10,-.1,1.10,.80,.95,0],[-.55,-.30,.35,1.15,.60,.85,1],[.70,-.28,.30,1.20,.62,.85,1],[-1.75,-.30,-.1,.85,.50,.75,1],[1.85,-.25,0,.85,.50,.75,1],[0,-.55,-.1,1.50,.45,.95,2]]
     .map(([a,b,c,d,e,f,tone],i)=>{const lobe=addGroup(THREE,body,'Cloud lobe',a,b,c);kit.mesh(new THREE.IcosahedronGeometry(1,2),tones[tone],0,0,0,d,e,f,lobe);return {lobe,i};});

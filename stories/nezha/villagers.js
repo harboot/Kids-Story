@@ -9,7 +9,8 @@ import { createWalkCycle,walkPose,wavePose,carryPose } from '../../core/story-tr
 import { turnToward } from '../../core/story-timeline.js';
 
 // Townsfolk have distinct outfits, headwear, facial features and occupations.
-export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',variant=0,path=null,sound=()=>{}}){
+// `trail` is an open way ([x, y, z] points, stairs included) walked by `goTo(0..1)`: 0 is its start, 1 its end.
+export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',variant=0,path=null,trail=null,sound=()=>{}}){
   const object=addGroup(THREE,parent,id,x,0,z,yaw);
   const body=addGroup(THREE,object,'Villager body');
   const colors=['#8a6349','#538783','#7b5462','#627e4d','#4d6785'];
@@ -40,8 +41,8 @@ export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',va
     for(let i=0;i<5;i++)mesh(round,matte(0x76a15c),Math.cos(i*1.26)*.10,.03,Math.sin(i*1.26)*.10,.075,.09,.075,prop);
   }
   const face=createNpcFace(rig,{initialPhase:variant*.6}),turn=createRigRotator(rig),walk=createWalkCycle();
-  const route=path?createPathMover(path,{closed:true}):null;
-  let time=0,distance=0,amount=0,target=0,heading=yaw;
+  const route=path?createPathMover(path,{closed:true}):null,way=trail?createPathMover(trail):null;
+  let time=0,distance=0,amount=0,target=0,heading=yaw,goal=0,pace=0;
   const react=createTapReaction({duration:2.4,apply(t){target=pulse(t);},rest(){target=0;}});
   function update(dt){
     time+=dt;react.update(dt);amount+=(target-amount)*Math.min(1,dt*9);
@@ -51,6 +52,13 @@ export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',va
       distance+=dt*speed;
       const p=route.at(distance);object.position.set(...p.position);heading=turnToward(heading,p.yaw,dt,2.0);object.rotation.y=heading;
       body.position.y=walkPose(turn,walk.update(dt,1),speed/.66,{armFree:prop?.15:1});
+    }else if(way){
+      // Off to the goal at a brisk walk, easing in and out; then he looks round from there.
+      const left=goal*way.length-distance,want=Math.max(-1.3,Math.min(1.3,left*2))*(1-amount);
+      pace+=(want-pace)*Math.min(1,dt*5);distance=Math.max(0,Math.min(way.length,distance+pace*dt));
+      const p=way.at(distance),going=Math.min(1,Math.abs(pace)/1.1);object.position.set(...p.position);
+      heading=turnToward(heading,going>.12?p.yaw+(pace<0?Math.PI:0):yaw,dt,3.0);object.rotation.y=heading;
+      body.position.y=walkPose(turn,walk.update(dt,going),going,{armFree:prop?.15:1});
     }else{
       body.position.y=.014*Math.sin(time*2);
       // Merchants gesture at their produce; this is independent of tapping.
@@ -61,7 +69,8 @@ export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',va
     turn('head',.035*Math.sin(time*1.5),.14*Math.sin(time*.9+variant));
     face.update(dt,{expression:'smile'});
   }
-  function reset(){time=distance=amount=target=0;heading=yaw;react.reset();face.reset();walk.reset();rig.reset();object.position.set(x,0,z);object.rotation.y=yaw;update(0);}
+  function reset(){time=distance=amount=target=goal=pace=0;heading=yaw;react.reset();face.reset();walk.reset();rig.reset();object.position.set(x,0,z);object.rotation.y=yaw;update(0);}
+  const goTo=value=>{goal=value;};
   return {id,object,hit:createHitBox(THREE,object,{radius:.63,y:.92}),get busy(){return react.active||amount>.02;},
-    onTap(){react.trigger();sound('greet');},update,reset};
+    onTap(){react.trigger();sound('greet');},goTo,get arrived(){return !!way&&Math.abs(goal*way.length-distance)<.15;},update,reset};
 }

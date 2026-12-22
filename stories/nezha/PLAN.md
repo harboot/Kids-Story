@@ -29,4 +29,7 @@ Trouble at the Eastern Sea sudah dibangun. `east-sea.js` memuat pesisir, permuka
 The Dragon Palace sudah dibangun. File baru: `shapes.js` (tabung meruncing, daun, cangkang), `dragon.js` (Dragon Engine), `ao-bing.js` (pangeran dan transformasi), `sea-life.js` (penjaga, ikan, kura-kura, kerang, karang), `dragon-palace.js` (istana, gerbang, cahaya air), `palace-scene.js` (layout, opening, tap). Dragon Engine tetap story-local karena baru dipakai satu cerita. Untuk scene 6, 7, 9 dan 10 gunakan `createDragon` dengan track baru dan preset `ao-bing` atau `ao-guang`; jangan menyalin engine.
 
 ## Phase 5B — Scene 6
-Battle of the Dragon Prince sudah dibangun. File baru: `storm-sea.js`, `battle-magic.js`, `battle-scene.js`. `createAoBing` kini menerima `acts` dan `onAct` untuk aksi khusus scene di antara dua transformasi. Untuk badai Chentang di scene 7, gunakan ulang `createStormSky`, `createThunderCloud` dan bila cocok `createStormSea`. Scene 7 belum dimulai.
+Battle of the Dragon Prince sudah dibangun. File baru: `storm-sea.js`, `battle-magic.js`, `battle-scene.js`. `createAoBing` kini menerima `acts` dan `onAct` untuk aksi khusus scene di antara dua transformasi. Untuk badai Chentang di scene 7, gunakan ulang `createStormSky`, `createThunderCloud` dan bila cocok `createStormSea`.
+
+## Phase 6A — Scene 7
+The Dragon King's Wrath sudah dibangun. File baru: `ao-guang.js`, `flood-town.js`, `wrath-scene.js`. Di awal scene 8 Nezha sudah menyerahkan cincin dan selendangnya. Untuk scene 9 gunakan `createDragonKing` dengan `loop` baru, dan `createStormSky().setCalm(0..1)` untuk langit yang berubah cerah. Untuk festival scene 10 gunakan `createChentang` dengan opsi `clear`. Scene 8 belum dimulai.
