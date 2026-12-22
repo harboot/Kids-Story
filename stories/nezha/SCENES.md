@@ -29,6 +29,7 @@
 - Tap: Nezha atau lingkaran air mengulang cinematic selendang/pusaran bergantian dengan reaksi biasa; kapal nelayan bergoyang dengan layar dan dayung, kepiting membuka capit, kura-kura menyembunyikan kepala, ikan meloncat, camar menukik, ikan di meja melompat, NPC menyapa, lentera menyala.
 - Model laut menggunakan satu mesh grid dengan vertex dinamis (koefisien gelombang dihitung saat build, update permukaan 30 Hz); pusaran mendepresikan tinggi air dan menggelapkan pusat. Efek spray dan sparkles memakai CORE pooled instances.
 - Kamera 360° berpusat pada Nezha, look-up 55°, opening dan whirl tap cinematic. Tidak ada kapal masuk ke pusaran; seluruh aksi dapat diulang/reset.
+- Dua kapal nelayan di laut (`BOATS`) berskala 3,2 (panjang sekitar 13 unit, tiang 9 unit) agar tampak sebagai kapal sungguhan di samping Nezha.
 
 ## Scene 5 — The Dragon Palace (`palace`)
 - Lokasi: dasar Laut Timur. Plaza mosaik teratai mutiara, gerbang kerajaan (empat pilar emas berlilit naga, tiga atap, dua daun pintu bertabur paku emas), balairung naga tiga tingkat di atas tiga teras marmer, dua pagoda, empat paviliun mutiara, enam pilar naga emas, tembok istana, lampu mutiara, taman terumbu karang (lima jenis), hutan kelp, lengkung karang di belakang plaza, menara karang di kejauhan.
