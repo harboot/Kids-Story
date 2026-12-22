@@ -4,8 +4,8 @@ import {setupSceneLighting} from '../../core/scene-lighting.js';
 
 // The river is cut into the single terrain mesh. The actual water surface sits
 // above the channel floor but below the banks, rather than on top of the grass.
-const riverCenter=x=>-17+2.7*Math.sin(x*.13)+1.1*Math.sin(x*.28);
-const jurassicRiverCenter=x=>-19+3.6*Math.sin(x*.09+.8)+1.3*Math.sin(x*.24);
+export const riverCenter=x=>-17+2.7*Math.sin(x*.13)+1.1*Math.sin(x*.28);
+export const jurassicRiverCenter=x=>-19+3.6*Math.sin(x*.09+.8)+1.3*Math.sin(x*.24);
 function floodplainHeight(x,z,course){
   const r=Math.hypot(x,z),d=Math.abs(z-course(x));
   const hills=Math.max(0,Math.min(1,(r-11)/12))*(.36*Math.sin(x*.29)*Math.cos(z*.21)+.25*Math.sin(z*.35)+.16);
@@ -16,10 +16,11 @@ function floodplainHeight(x,z,course){
 export const meadowHeight=(x,z)=>floodplainHeight(x,z,riverCenter);
 export const jurassicHeight=(x,z)=>floodplainHeight(x,z,jurassicRiverCenter);
 
-export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpots=[]}={}){
+export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpots=[],movingShadows=false}={}){
   const course=jurassic?jurassicRiverCenter:riverCenter,ground=jurassic?jurassicHeight:meadowHeight;
   const {sun}=setupSceneLighting(THREE,scene,{sky:0x9ed9f0,fog:[25,69],hemisphere:[0xe5f5ff,0x756b48,2.0],sun:{color:0xffdfaa,intensity:2.45,position:[-15,24,11]}});
-  // Static shadow map: the renderer refreshes on scene load, not every frame.
+  // Refresh the shadow map at a capped interval when the herd moves; static
+  // environments still refresh only on scene load.
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:65});
   sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00015;sun.shadow.normalBias=.025;
@@ -122,6 +123,10 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false,toneMapped:false});
   mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
   const living=createLivingEnvironment(THREE,scene,kit,{jurassic,course,ground,clear:protectedSpot});
-  let t=0;
-  return {counts:living.counts,update(dt){living.update(dt);t+=dt;for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}},reset(){t=0;living.reset();this.update(0);}};
+  let t=0,shadowClock=.18;
+  return {counts:living.counts,update(dt){
+    living.update(dt);t+=dt;
+    if(movingShadows){shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;}
+    for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}
+  },reset(){t=0;shadowClock=.18;living.reset();this.update(0);}};
 }

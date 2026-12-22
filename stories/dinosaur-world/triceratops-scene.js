@@ -3,8 +3,10 @@ import {createSceneKit} from '../../core/scene-kit.js';
 import {mergeRigidParts} from '../../core/merge-parts.js';
 import {createTriceratops} from './triceratops.js';
 import {createExplorer} from './explorer.js';
-import {createPrehistoricMeadow,meadowHeight} from './environment.js';
+import {createPrehistoricMeadow,meadowHeight,riverCenter} from './environment.js';
 import {revealIntro} from './dinosaur-engine.js';
+import {createDinosaurBehavior} from './dinosaur-behavior.js';
+import {TRICERATOPS_BEHAVIORS,createBehaviorForage} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
 import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
@@ -26,7 +28,8 @@ export function createTriceratopsScene({THREE,scene,audio}){
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,...TRICERATOPS_POSE,
     intro:TRICERATOPS_INTRO,orbitGround:triceratopsGround,lookUpLimit:75});
   const clearSpots=HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.5*(o.scale??1)]);
-  const set=createPrehistoricMeadow(THREE,scene,kit,{clearSpots});
+  for(const [i,p] of TRICERATOPS_BEHAVIORS.entries())if(p.point)clearSpots.push([p.point[0],p.point[1],1.5*(HERD[i].scale??1)]);
+  const set=createPrehistoricMeadow(THREE,scene,kit,{clearSpots,movingShadows:true});
   const sound=createStorySound(audio);
   const dinosaurs=HERD.map(options=>{
     const [x,,z]=options.position??[0,0,0];
@@ -34,13 +37,16 @@ export function createTriceratopsScene({THREE,scene,audio}){
       const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;createFeedingPatch(THREE,scene,kit,{x:px,z:pz,y:meadowHeight(px,pz),size:options.scale??1});}
     return createTriceratops(THREE,scene,kit,sound,{...options,position:[x,meadowHeight(x,z),z]});
   });
+  createBehaviorForage(THREE,scene,kit,HERD,TRICERATOPS_BEHAVIORS,meadowHeight,3.6);
+  const behavior=createDinosaurBehavior(dinosaurs,TRICERATOPS_BEHAVIORS,{ground:meadowHeight,explorer:EXPLORER,riverCenter:riverCenter});
+  for(const d of dinosaurs)d.update(0);
   const human=createExplorer(THREE,scene,kit,EXPLORER);
   batchStaticVegetation(THREE,scene);
   mergeRigidParts(THREE,scene);
-  return {...template.complete({tapTargets:[...dinosaurs,human].map(toTapTarget),
-    update(dt){for(const dino of dinosaurs)dino.update(dt);human.update(dt);set.update(dt);},
-    reset(){for(const dino of dinosaurs)dino.reset();human.reset();set.reset();}}),
-    descriptionPages:metadata.scenes[0].descriptionPages,
+  return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
+    update(dt){behavior.update(dt);for(const dino of dinosaurs)dino.update(dt);human.update(dt);set.update(dt);},
+    reset(){for(const dino of dinosaurs)dino.reset();behavior.reset();for(const dino of dinosaurs)dino.update(0);human.reset();set.reset();}}),
+    behavior,descriptionPages:metadata.scenes[0].descriptionPages,
     humanView:{targetId:human.id,object:human.object,
       position:[EXPLORER[0],1.59,EXPLORER[2]],target:[0,1.9,0]}};
 }

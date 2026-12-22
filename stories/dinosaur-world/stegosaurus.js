@@ -95,25 +95,32 @@ export function createStegosaurus(THREE,scene,kit,sound,options={}){
   const actions=createDinosaurActions(['nod','tail','eat'],sound);
   const pace=.83+.20*(.5+.5*Math.sin(phase*1.45)),idleTime=()=>actions.phase*pace+phase*1.59;
   const graze=t=>feeding?.18+.79*(.5+.5*Math.cos(t*.55+.5)):0;
-  let feed=graze(idleTime());
+  let feed=graze(idleTime()),behavior=null;
   const foot=phase%2>1?1:3;
   function update(dt){
     actions.update(dt);
     const [nod,sweep,eat]=actions.weights,t=actions.phase+phase,u=idleTime(),idle=1-Math.max(nod,sweep,eat);
-    feed+=(graze(u)*idle-feed)*(1-Math.exp(-3.5*dt));
+    const walk=(behavior?.walk??0)*idle,drink=(behavior?.drink??0)*idle,rest=(behavior?.rest??0)*idle,stride=behavior?.stride??0;
+    const forage=behavior?behavior.eat*(.78+.20*Math.sin(u*.52)):graze(u);
+    feed+=(forage*idle-feed)*(1-Math.exp(-3.5*dt));
     const chew=Math.max(eat,feed),breath=Math.sin(u*1.55),alert=(.5+.5*Math.sin(u*.47+1.2))**3;
-    torso.scale.set(1+.031*breath,1+.026*breath,1+.012*breath);torso.rotation.z=.02*idle*Math.sin(u*.8);
-    tail.rotation.y=idle*(.21*Math.sin(u*.92)+.07*Math.sin(u*1.6))+.62*sweep*Math.sin(t*4.4);
+    torso.scale.set(1+.031*breath,1+.026*breath,1+.012*breath);torso.rotation.z=.02*idle*Math.sin(u*.8)+.025*walk*Math.sin(stride);
+    torso.position.y=2+.055*walk*Math.sin(stride*2)-.15*rest;neck.position.y=1.52-.30*drink-.075*rest;tail.position.y=2.18-.075*rest;
+    tail.rotation.y=idle*(1-rest*.65)*(.21*Math.sin(u*.92)+.07*Math.sin(u*1.6))+.62*sweep*Math.sin(t*4.4)+.10*walk*Math.sin(stride);
     tail.rotation.x=.065*idle*Math.sin(u*.8+.7)-.13*sweep;
-    neck.rotation.y=idle*(1-.65*chew)*(.24*Math.sin(u*.68)+.09*Math.sin(u*1.14))+.25*nod*Math.sin(t*3.2);
-    neck.rotation.x=.49*chew+idle*(.08*Math.sin(u*1.1)-.13*alert)-.24*nod;
-    neck.rotation.z=.04*idle*Math.sin(u*.8);jaw.rotation.x=-.22*chew*(.5+.5*Math.sin(t*7));
+    neck.rotation.y=idle*(1-.65*Math.max(chew,drink))*(1-.65*rest)*(.24*Math.sin(u*.68)+.09*Math.sin(u*1.14))+.25*nod*Math.sin(t*3.2);
+    neck.rotation.x=Math.max(.49*chew,.91*drink)+.15*rest+idle*(.08*Math.sin(u*1.1)-.13*alert)-.24*nod+.045*walk*Math.sin(stride*2);
+    neck.rotation.z=.04*idle*Math.sin(u*.8);jaw.rotation.x=-.22*chew*(.5+.5*Math.sin(t*7))-.07*drink*(.5+.5*Math.sin(t*5));
     const step=(.5+.5*Math.cos(u*.72+1.1))**8;
-    for(let i=0;i<legs.length;i++){const {leg,y}=legs[i],lift=i===foot?idle*.13*step*(1-chew):0;leg.position.y=y+lift;leg.rotation.x=-.9*lift;}
+    for(let i=0;i<legs.length;i++){
+      const {leg,y}=legs[i],swing=Math.sin(stride+((i===0||i===3)?0:Math.PI));
+      const lift=i===foot?idle*(1-walk)*(1-rest)*.13*step*(1-chew):0;
+      leg.position.y=y+lift+.16*walk*Math.max(0,swing);leg.rotation.x=-.9*lift+.23*walk*swing;
+    }
     const blink=1-.9*Math.pow(Math.max(0,Math.cos(u*1.2)),100);
     for(const [eye,y] of eyes)eye.scale.y=y*blink;
   }
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   update(0);
-  return {id,object:root,actions,onTap:()=>actions.tap(),update,reset(){actions.reset();feed=graze(idleTime());update(0);}};
+  return {id,object:root,actions,onTap:()=>actions.tap(),setBehavior(pose){behavior=pose;},update,reset(){actions.reset();behavior=null;feed=graze(idleTime());update(0);}};
 }

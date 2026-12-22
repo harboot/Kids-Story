@@ -104,7 +104,7 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
   // small occasional weight shift, and blend the idle out under tap reactions.
   const pace=.85+.18*(.5+.5*Math.sin(phase*1.53)),idleTime=()=>actions.phase*pace+phase*1.65;
   const graze=t=>feeding? .22+.74*(.5+.5*Math.cos(t*.55+.4)):0;
-  let feed=graze(idleTime());
+  let feed=graze(idleTime()),behavior=null;
   const restingFoot=phase%2>1?1:3;
   function update(dt){
     actions.update(dt);
@@ -112,33 +112,37 @@ export function createTriceratops(THREE, scene, kit, sound, options={}) {
     const idle=1-Math.max(nod,stomp,eat);
     const alert=(.5+.5*Math.sin(u*.47+1.2))**3;
     const step=(.5+.5*Math.cos(u*.72+1.1))**8;
-    const idleFeed=graze(u)*idle;
+    const walk=(behavior?.walk??0)*idle,drink=(behavior?.drink??0)*idle,rest=(behavior?.rest??0)*idle,stride=behavior?.stride??0;
+    const idleFeed=(behavior?behavior.eat*(.78+.20*Math.sin(u*.52)):graze(u))*idle;
     feed+=(idleFeed-feed)*(1-Math.exp(-3.5*dt));
     const chew=Math.max(eat,feed);
     const breath=Math.sin(u*1.65);
     // Visible breathing, gentle weight sway, and broad tail sweeps.
     torso.scale.set(1+.035*breath,1+.035*breath,1+.012*breath);
-    torso.position.x=.035*idle*Math.sin(u*.85);
+    torso.position.x=.035*idle*Math.sin(u*.85)+.045*walk*Math.sin(stride);
+    torso.position.y=1.68+.055*walk*Math.sin(stride*2)-.15*rest;
+    neck.position.y=1.95-.30*drink-.075*rest;tail.position.y=1.72-.075*rest;
     torso.rotation.z=.025*idle*Math.sin(u*.85);
-    tail.rotation.y=idle*(.23*Math.sin(u*.98)+.07*Math.sin(u*1.65))+.19*nod*Math.sin(t*4);
+    tail.rotation.y=idle*(1-rest*.65)*(.23*Math.sin(u*.98)+.07*Math.sin(u*1.65))+.19*nod*Math.sin(t*4)+.12*walk*Math.sin(stride);
     tail.rotation.x=.065*idle*Math.sin(u*.8+.9);
     // Glance to either side, raise the muzzle, then lower it again. Grazing
     // animals alternate chewing and lifting their heads near their food.
-    neck.rotation.y=idle*(1-.65*chew)*(.25*Math.sin(u*.66)+.12*Math.sin(u*1.15))+.31*nod*Math.sin(t*4);
-    neck.rotation.x=idle*(.085*Math.sin(u*1.13)-.16*alert)+.83*chew-.12*nod;
+    neck.rotation.y=idle*(1-.65*Math.max(chew,drink))*(1-.65*rest)*(.25*Math.sin(u*.66)+.12*Math.sin(u*1.15))+.31*nod*Math.sin(t*4);
+    neck.rotation.x=idle*(.085*Math.sin(u*1.13)-.16*alert)+Math.max(.83*chew,1.04*drink)+.18*rest-.12*nod+.045*walk*Math.sin(stride*2);
     neck.rotation.z=.045*idle*(1-chew)*Math.sin(u*.8+.4);
-    jaw.rotation.x=-.24*chew*(.5+.5*Math.sin(t*7))-.035*idle*alert*(1-chew);
+    jaw.rotation.x=-.24*chew*(.5+.5*Math.sin(t*7))-.075*drink*(.5+.5*Math.sin(t*5))-.035*idle*alert*(1-chew);
     // Alternate forefeet according to each individual's phase. No travelling
     // root motion, so the herd and the established camera framing stay intact.
     for(let i=0;i<legs.length;i++){
-      const lift=i===restingFoot?idle*(feeding?.07:.17)*step*(1-chew):0;
-      legs[i].position.y=1.24+lift+(i===3?.24*stomp:0);
-      legs[i].rotation.x=-.9*lift-(i===3?.22*stomp:0);
+      const swing=Math.sin(stride+((i===0||i===3)?0:Math.PI));
+      const lift=i===restingFoot?idle*(1-walk)*(1-rest)*(feeding?.07:.17)*step*(1-chew):0;
+      legs[i].position.y=1.24+lift+.16*walk*Math.max(0,swing)+(i===3?.24*stomp:0);
+      legs[i].rotation.x=-.9*lift+.25*walk*swing-(i===3?.22*stomp:0);
     }
     const blink=1-.9*Math.pow(Math.max(0,Math.cos(u*1.2)),100);
     for(const [eye,y] of eyes)eye.scale.y=y*blink;
   }
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   update(0);
-  return {id,object:root,actions,onTap:()=>actions.tap(),update,reset(){actions.reset();feed=graze(idleTime());update(0);}};
+  return {id,object:root,actions,onTap:()=>actions.tap(),setBehavior(pose){behavior=pose;},update,reset(){actions.reset();behavior=null;feed=graze(idleTime());update(0);}};
 }
