@@ -93,22 +93,41 @@ function inside(mesh,point){
 }
 function checkConnections(root){
   const find=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
-  const torso=find('Torso surface'),neck=find('Neck'),neckSkin=find('Neck surface'),head=find('Head'),tail=find('Balancing tail');
-  assert.ok(inside(torso,point(neck))&&inside(neckSkin,point(neck)),'neck stays buried in chest');
-  assert.ok(inside(neckSkin,point(head))&&inside(find('Skull surface'),point(head)),'head stays inside neck end');
-  assert.ok(inside(torso,point(tail))&&inside(find('Single tail surface'),point(tail)),'tail stays attached');
+  const torso=find('Torso surface'),neck=find('Neck'),head=find('Head'),tail=find('Balancing tail'),skull=find('Skull surface');
+  const cap=(mesh,other,count,last=false)=>{
+    const p=mesh.geometry.attributes.position,v=new THREE.Vector3(),start=last?p.count-count:0;
+    for(let j=0;j<count;j+=4)assert.ok(inside(other,v.fromBufferAttribute(p,start+j).applyMatrix4(mesh.matrixWorld)),mesh.name+' cap buried in '+other.name);
+  };
+  const join=(a,b,node)=>assert.ok(inside(a,point(node))&&inside(b,point(node)),a.name+' and '+b.name+' remain attached');
+  assert.equal(torso.geometry.attributes.position.count,11*28,'one indexed surface spans torso and neck');
+  assert.ok(inside(torso,point(neck)),'neck pivot inside continuous torso');
+  join(torso,skull,head);
+  cap(torso,skull,28,true);
+  join(skull,find('Jaw surface'),find('Lower jaw'));
+  join(torso,find('Single tail surface'),tail);cap(find('Single tail surface'),torso,16);
   for(const arm of root.children.filter(n=>n.name==='Feathered forelimb')){
-    const forearm=arm.getObjectByName('Forearm'),hand=arm.getObjectByName('Hand');
-    assert.ok(inside(torso,point(arm))&&inside(arm.getObjectByName('Shoulder joint'),point(arm)),'shoulder stays inside torso');
-    assert.ok(inside(arm.getObjectByName('Elbow joint'),point(forearm)),'elbow remains connected');
-    assert.ok(inside(arm.getObjectByName('Wrist and palm'),point(hand)),'wrist remains connected');
+    const forearm=arm.getObjectByName('Forearm'),hand=arm.getObjectByName('Hand'),upper=arm.getObjectByName('Upper arm surface'),lower=forearm.getObjectByName('Forearm surface');
+    cap(upper,torso,20);join(torso,upper,arm);join(upper,lower,forearm);join(lower,hand.getObjectByName('Wrist and palm'),hand);
     assert.equal(hand.getObjectByName('Batched dinosaur surfaces').userData.surfaceParts,6,'three fingers and three claws, batched');
   }
+  for(const leg of root.children.filter(n=>n.name==='Hind leg')){
+    const thigh=leg.getObjectByName('Thigh surface'),shin=leg.getObjectByName('Lower leg'),lower=shin.getObjectByName('Shin surface'),foot=shin.getObjectByName('Foot');
+    cap(thigh,torso,22);join(torso,thigh,leg);join(thigh,lower,shin);join(lower,foot.getObjectByName('Ankle and foot'),foot);
+  }
+
 }
 test('all seven Velociraptor retain connected neck, head, tail and three-fingered hands while idle, walking, feeding and reacting',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,2);
   try{
     const dinos=scene.tapTargets.slice(0,7),tail=dinos[0].object.getObjectByName('Long tail feathers');
+    const body=dinos[0].object.getObjectByName('Torso surface').geometry;
+    // Only the two extreme ends have caps: there is no internal front disk
+    // between the ribcage and the deforming cervical rings.
+    assert.equal(body.index.count,10*28*6+2*(28-2)*3);
+    const rest=body.attributes.position.array.slice();
+    scene.update(.2);
+    assert.notDeepEqual(body.attributes.position.array,rest,'continuous skin deforms with animated neck');
+
     tail.geometry.computeBoundingBox();
     const tailTip=dinos[0].object.getObjectByName('Single tail surface');
     tailTip.geometry.computeBoundingBox();
