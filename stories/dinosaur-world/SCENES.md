@@ -1,10 +1,11 @@
 # Scene 1 — Triceratops
-Habitat: dataran banjir subtropis Hell Creek (Kapur Akhir, Amerika Utara barat), sungai berkelok, hutan campuran berkanopi tinggi, konifer, palem, pakis, sikas, lumut dan horsetail. Bukan padang rumput modern. Bukit rendah di kejauhan, matahari dan awan bergerak.
+Habitat: dataran banjir subtropis Hell Creek (Kapur Akhir, Amerika Utara barat), sungai berkelok, hutan campuran berkanopi tinggi, konifer, palem, pakis, sikas, lumut dan horsetail. Bukan padang rumput modern. Bukit rendah di kejauhan, matahari dan awan bergerak. Dua cekungan rawa dangkal terukir dalam terrain dengan riak air, tepian berlumpur, pakis tepi air, semak berkelompok, tambahan hutan berdaun lebar dan kayu tumbang. Kabut jarak lebih lembut memberi kesan lembap; jalur kawanan dan titik pengamatan tetap kering. Tata letak rawa merupakan interpretasi lingkungan, bukan peta fosil.
 Tujuh Triceratops satu spesies dengan variasi ukuran, bentuk tanduk/frill, warna dan phase idle. Semua individu bernapas, mengayun ekor, menoleh, berkedip dan sesekali menggeser berat badan dengan phase dan tempo berbeda. Beberapa bergantian menunduk untuk makan, mengunyah dan mengangkat kepala secara otomatis. Kamera tetap mengorbit dewasa utama; setiap individu dapat diketuk untuk tiga aksi independen. Dinosaur View memakai tap-focus standar CORE, 30% untuk tap dan 50% untuk double tap, termasuk objek lingkungan; Human View tetap di posisi mata.
 Klik explorer: fade-out, pindah ke pandangan setinggi mata saat layar tertutup, fade-in. BACK kanan bawah menggunakan transisi yang sama untuk memulihkan orbit sebelum masuk.
 Model tanaman reusable dalam prehistoric-plants.js, pilih kombinasi sesuai periode dan habitat setiap spesies berikutnya. Tidak ada misi atau inventory.
 
 ## Acuan lingkungan
+- Smithsonian National Museum of Natural History, plants of Hell Creek: https://naturalhistory.si.edu/education/teaching-resources/paleontology/make-dinosaur-ecosystem-mural/plants
 - Smithsonian National Museum of Natural History, Hell Creek ecosystem: https://qrius.si.edu/browse/object/11467720
 - North Dakota Geological Survey, Hell Creek Delta: https://www.dmr.nd.gov/dmr/sites/www/files/documents/paleontology/pdfs/prehistoric-life-map/Hell_Creek.pdf
 - TU Delft, rekonstruksi lingkungan Hell Creek berdasarkan sedimen dan pollen: https://repository.tudelft.nl/file/File_f728f0a7-1bcc-49c4-b4f3-67a61acaeb1d
@@ -57,3 +58,6 @@ Headless geometry measurements at initial scene pose (Phase 5 to Phase 7):
 | Stegosaurus | 593 → 481 | 382,492 → 350,932 | 375 → 263 |
 
 These are geometry counts, not measured device FPS. Physical-device audio, visual quality and frame-rate checks remain manual.
+
+## Hell Creek habitat enrichment — Scene 1 only
+Carved backwaters and baked wet mud/leaf-litter colors avoid stacked terrain overlays. Instanced low-poly shrubs, ferns, broadleaf woodland infill and deadwood add density while preserving the authored dry routes and the camera. Clear-weather distance fog is slightly closer. The Jurassic scene keeps its previous arrangement and measurements. Updated Triceratops geometry: 504 visible meshes and 334,740 triangles (headless); the phone budget remains unchanged.
