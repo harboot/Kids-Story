@@ -45,6 +45,15 @@ export const PARASAUROLOPHUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'Fossils occur in the Dinosaur Park Formation in Alberta, a landscape of ancient rivers, wooded lowlands and wetlands.'}),
   Object.freeze({title:'Life & Fossils',text:'Skin impressions show small scales. Younger animals had smaller crests. Exact colours and social behaviour remain uncertain.'}),
 ]);
+export const DILOPHOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Dilophosaurus means two-crested lizard. Two thin bony crests rose above its long skull.'}),
+  Object.freeze({title:'When & Where',text:'It lived about 184 million years ago, in the Early Jurassic. Fossils have been found in Arizona, USA.'}),
+  Object.freeze({title:'Size',text:'A large adult could reach about 7 metres in length. It walked on two strong hind legs and balanced with a long tail.'}),
+  Object.freeze({title:'Food',text:'It was a meat eater with sharp teeth. It may have eaten smaller animals and fish. Its exact diet is still uncertain.'}),
+  Object.freeze({title:'Two Crests',text:'Its two crests may have helped with display. There is no fossil evidence that it had a spreading neck frill or spat venom.'}),
+  Object.freeze({title:'Habitat',text:'It lived in a warm landscape of rivers and sandy deposits. Conifers, cycads and ferns grew in the Jurassic, especially near water.'}),
+  Object.freeze({title:'Life & Fossils',text:'Its fossils come from the Kayenta Formation. Its exact colours, skin covering, sounds and social behaviour remain unknown.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -65,6 +74,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'parasaurolophus',title:'Parasaurolophus',
   text:'Explore a wooded wetland with Parasaurolophus. Tap to hear an imagined resonant crest call, watch it look around or feed.',
   descriptionPages:PARASAUROLOPHUS_FACTS,
+}),Object.freeze({
+  id:'dilophosaurus',title:'Dilophosaurus',
+  text:'Explore a Jurassic river valley and meet Dilophosaurus. Tap to watch its twin crests, listen to an imagined call or see it search for food.',
+  descriptionPages:DILOPHOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
