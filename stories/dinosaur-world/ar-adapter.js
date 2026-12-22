@@ -3,18 +3,19 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { batchDinosaurSurfaces } from './dinosaur-geometry.js';
 import { createTriceratops } from './triceratops.js';
+import { createStegosaurus } from './stegosaurus.js';
 
 export const AR_DINOSAUR_LENGTH = 1; // meters
 export const AR_FIRST_ACTION = 3.5;
 export const AR_ACTION_INTERVAL = 5.5;
 
-export function createTriceratopsAR({ THREE }) {
+function createDinosaurAR({ THREE }, name, createDinosaur) {
   const object = new THREE.Group();
-  object.name = 'AR Triceratops';
+  object.name = 'AR ' + name;
   const kit = createSceneKit(THREE, object, { flatShading: true });
   // Same geometry, palette and idle/action controller as the story.
   // AR is quiet; visual actions run automatically without a tap or audio cue.
-  const dino = createTriceratops(THREE, object, kit, () => {});
+  const dino = createDinosaur(THREE, object, kit, () => {});
   const bounds = new THREE.Box3().setFromObject(dino.object, true);
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
@@ -36,4 +37,12 @@ export function createTriceratopsAR({ THREE }) {
       dino.update(dt);
     },
   };
+}
+
+
+export function createTriceratopsAR(context) {
+  return createDinosaurAR(context, 'Triceratops', createTriceratops);
+}
+export function createStegosaurusAR(context) {
+  return createDinosaurAR(context, 'Stegosaurus', createStegosaurus);
 }
