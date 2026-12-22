@@ -1,3 +1,4 @@
+import { createShadowClock } from '../../core/shadow-clock.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {plantGeometry} from './living-environment.js';
 const TAU=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v));
@@ -101,7 +102,7 @@ export function createDjadokhta(THREE,scene,kit,{clear=()=>false}={}){
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf2ca91,size:.075,transparent:true,opacity:0,depthWrite:false}));
   dust.name='Windblown dust';dust.frustumCulled=false;dust.raycast=()=>{};scene.add(dust);
   const particles=Array.from({length:220},()=>[rnd()*24,rnd()*20-10,rnd()*.65,rnd()]);
-  let time=0,shadowClock=.18;
+  const shadows=createShadowClock(scene,sun);let time=0;
   const weather={event:'clear',rain:0,cloud:0,wind:0,flyover:0,alert:0};
   const pulse=(t,a,b)=>smooth((t-a)/2)*smooth((b-t)/2);
   function update(dt){
@@ -114,8 +115,8 @@ export function createDjadokhta(THREE,scene,kit,{clear=()=>false}={}){
     for(const {g,x,z,phase} of insects){g.position.x=x+.51*Math.sin(time*.7+phase);g.position.z=z+.51*Math.cos(time*.7+phase);g.position.y=djadokhtaHeight(g.position.x,g.position.z)+.03;g.rotation.y=-time*.7-phase;}
     const a=time*.16,rad=20-10*fly;flyer.position.set(Math.sin(a)*rad,8+6*(1-fly),Math.cos(a)*rad);flyer.rotation.y=a+Math.PI/2;
     for(const {wing,side} of wings)wing.rotation.z=side*.37*Math.sin(time*4.2);
-    shadowClock+=dt;scene.userData.liveShadows=shadowClock>=.18;if(scene.userData.liveShadows)shadowClock=0;
+    shadows.update(dt);
   }
-  function reset(){time=0;shadowClock=.18;coords.fill(0);attr.needsUpdate=true;update(0);}
+  function reset(){time=0;shadows.reset();coords.fill(0);attr.needsUpdate=true;update(0);}
   reset();return {weather,update,reset,counts:{plants:plants.length,insects:insects.length,pterosaurs:1}};
 }

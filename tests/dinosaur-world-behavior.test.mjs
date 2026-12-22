@@ -45,7 +45,7 @@ for(const [index,herd,ground,course,explorer] of [[0,HERD,meadowHeight,riverCent
       }
       assert.ok(visited[0].eat>.8&&visited[0].rest>.8);
       assert.ok(visited.some(v=>v.drink>.9),'one animal actually reaches the riverbank');
-      assert.ok(shadowFrames>350&&shadowFrames<700,'moving shadows refresh at a limited rate');
+      assert.ok(shadowFrames>=60*90/2-2&&shadowFrames<=60*90/2+2,'moving shadows refresh every second frame');
       scene.reset();
       assert.deepEqual(roots.map(r=>[...r.position.toArray(),r.rotation.y]),initial);
       assert.deepEqual(b.states,home,'behavior replay restores initial activity and location');
