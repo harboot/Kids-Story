@@ -104,7 +104,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   sky.name='Prehistoric sky gradient';sky.renderOrder=-100;sky.raycast=()=>{};
   // Tall conifers reach about 20 units. Spread cloud banks well above their
   // crowns at three elevations, including overhead for the human view.
-  const clouds=[],cloudMat=new THREE.MeshLambertMaterial({color:0xf7fbfd,emissive:0x9cadbc,emissiveIntensity:.22,fog:false}),cloudGeo=new THREE.SphereGeometry(1,12,8);
+  const clouds=[],cloudMat=new THREE.MeshLambertMaterial({color:0xf7fbfd,emissive:0x9cadbc,emissiveIntensity:.22,fog:false}),cloudGeo=new THREE.SphereGeometry(1,10,7);
   const layers=[
     {count:12,radius:44,height:34,spread:6,phase:0,size:1.05},
     {count:8,radius:25,height:54,spread:7,phase:.36,size:1.2},

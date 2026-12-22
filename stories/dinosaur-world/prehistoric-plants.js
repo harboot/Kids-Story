@@ -3,7 +3,7 @@
 export function createPlantLibrary(THREE,scene,kit){
   const {mesh,matte,round,facet}=kit;
   const trunk=new THREE.CylinderGeometry(.58,1,1,9),branch=new THREE.CylinderGeometry(.36,1,1,7);
-  const crown=new THREE.IcosahedronGeometry(1,1),frond=new THREE.SphereGeometry(1,8,5);
+  const crown=new THREE.IcosahedronGeometry(1,1),distantCrown=new THREE.IcosahedronGeometry(1,0),frond=new THREE.SphereGeometry(1,8,5);
   const bark=matte(0x6f5139),barkDark=matte(0x503c2c),barkLight=matte(0x9b7751);
   const greens=[matte(0x2b573b),matte(0x3c7044),matte(0x54804a),matte(0x759650),matte(0x9bad60)];
   const make=(geo,mat,x,y,z,sx,sy,sz,p=scene)=>mesh(geo,mat,x,y,z,sx,sy,sz,p);
@@ -14,7 +14,7 @@ export function createPlantLibrary(THREE,scene,kit){
   function tree({x,z,y=0,height=13,type='broadleaf',seed=1}){
     let state=seed>>>0;const rnd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
     const g=new THREE.Group();g.name=type+' tree';g.position.set(x,y,z);scene.add(g);
-    const h=height,base=h*.035;
+    const h=height,base=h*.035,crownShape=Math.hypot(x,z)>=29?distantCrown:crown;
     make(trunk,bark,0,h*.31,0,base,h*.68,base,g);
     make(trunk,barkLight,.06,h*.66,0,base*.58,h*.48,base*.58,g);
     // Buttressed roots, irregular branch forks and a crown shape unique to each tree.
@@ -25,10 +25,10 @@ export function createPlantLibrary(THREE,scene,kit){
         for(let j=0;j<5;j++){const a=j*Math.PI*2/5+level*.55;
           const x=Math.sin(a)*radius*.69,z=Math.cos(a)*radius*.69;
           limb(g,[0,yy,0],[x,yy+.14,z],base*.21);
-          const c=make(crown,greens[(j+level)%3],x,yy+.35,z,radius*.64,h*.085,radius*.64,g);c.rotation.y=a+rnd()*.5;
+          const c=make(crownShape,greens[(j+level)%3],x,yy+.35,z,radius*.64,h*.085,radius*.64,g);c.rotation.y=a+rnd()*.5;
         }
       }
-      make(crown,greens[2],0,h*.94,0,h*.065,h*.14,h*.065,g);
+      make(crownShape,greens[2],0,h*.94,0,h*.065,h*.14,h*.065,g);
     } else if(type==='ginkgo'){
       // Ginkgo-like broad, spreading branches with flattened, fan-like
       // foliage clusters in olive and yellow-green rather than palms.
@@ -36,11 +36,11 @@ export function createPlantLibrary(THREE,scene,kit){
         const a=j*Math.PI/4+rnd()*.2,r=h*(.16+rnd()*.06),x=Math.sin(a)*r,z=Math.cos(a)*r,yy=h*(.64+rnd()*.2);
         limb(g,[0,h*.48,0],[x,yy,z],base*.29);
         for(let k=0;k<3;k++){
-          const b=a+(k-1)*.64,leaf=make(crown,greens[2+(j+k)%3],x+Math.sin(b)*r*.43,yy+h*.045,z+Math.cos(b)*r*.43,r*.59,h*.065,r*.49,g);
+          const b=a+(k-1)*.64,leaf=make(crownShape,greens[2+(j+k)%3],x+Math.sin(b)*r*.43,yy+h*.045,z+Math.cos(b)*r*.43,r*.59,h*.065,r*.49,g);
           leaf.rotation.y=b;
         }
       }
-      make(crown,greens[3],0,h*.91,0,h*.14,h*.08,h*.14,g);
+      make(crownShape,greens[3],0,h*.91,0,h*.14,h*.08,h*.14,g);
     } else if(type==='palm'){
       for(let j=0;j<9;j++){const a=j*Math.PI*2/9;
         const p=make(frond,greens[2+j%2],Math.sin(a)*h*.15,h*.92,Math.cos(a)*h*.15,h*.055,h*.058,h*.22,g);
@@ -52,9 +52,9 @@ export function createPlantLibrary(THREE,scene,kit){
       for(let j=0;j<7;j++){
         const a=j*Math.PI*2/7+rnd()*.32,rx=Math.sin(a)*radius*(.63+rnd()*.28),rz=Math.cos(a)*radius*(.63+rnd()*.28),yy=h*(.68+rnd()*.19);
         limb(g,[0,h*.53,0],[rx,yy,rz],base*.40);
-        make(crown,greens[j%4],rx,yy,rz,radius*(.70+rnd()*.25),h*(.13+rnd()*.05),radius*(.68+rnd()*.25),g).rotation.y=rnd()*6;
+        make(crownShape,greens[j%4],rx,yy,rz,radius*(.70+rnd()*.25),h*(.13+rnd()*.05),radius*(.68+rnd()*.25),g).rotation.y=rnd()*6;
       }
-      make(crown,greens[2],0,h*.91,0,radius*.88,h*.16,radius*.82,g);
+      make(crownShape,greens[2],0,h*.91,0,radius*.88,h*.16,radius*.82,g);
     }
     return g;
   }

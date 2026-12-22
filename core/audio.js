@@ -274,7 +274,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     group.pan?.disconnect();
   }
 
-  function playCue(notes, source) {
+  function playCue(notes, source, scope = null) {
     if (muted || !master || context.state !== 'running') return false;
     const now = context.currentTime + 0.004;
     let group, destination=master;
@@ -294,6 +294,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
       if (!cue) continue;
       played = true;
       if(group){group.remaining++;cue.group=group;}
+      cue.scope = scope;
       cues.add(cue);
       cue.oscillator.onended = () => releaseCue(cue);
     }
@@ -310,8 +311,9 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     if(cue.group){cue.group.remaining--;releaseSpatial(cue.group);}
   }
 
-  function stopCues() {
+  function stopCues(scope) {
     for (const cue of cues) {
+      if (scope !== undefined && cue.scope !== scope) continue;
       try {
         cue.oscillator.stop(context.currentTime);
       } catch {
@@ -319,6 +321,18 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
       }
       releaseCue(cue);
     }
+  }
+
+  // Ambient emitters use the same master, mute and pause rules as the
+  // rest of the story. Each scene owns a scope it can silence on replay/leave
+  // without interrupting unrelated tap reactions.
+  function createAmbientChannel() {
+    const scope = {};
+    return {
+      get active() { return playing && !muted && context?.state === 'running'; },
+      play(notes, source) { return playing ? playCue(notes, source, scope) : false; },
+      stop() { stopCues(scope); },
+    };
   }
 
   function effect(name) {
@@ -367,6 +381,6 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     return true;
   }
 
-  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak };
+  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel };
 }
 

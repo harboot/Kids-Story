@@ -18,5 +18,5 @@ Setiap spesies punya deskripsi edukasi dalam beberapa halaman pendek; panah kiri
 - Phase 3 — complete: two coordinated family pairs per scene, delayed following, mutual glances, shared grazing/rest and waiting during tap reactions; independent animals retain their own activities.
 - Phase 4 — complete: seeded gusts, overcast sky, short rain showers, surface ripples and recovery to sunshine, occasional closer pterosaur flyovers, wind and herd reactions.
 - Phase 5 — complete: reusable explorer routines, tracking the herd, taking illustrative photos, field notes, pointing, watching flyovers and holding the hat in wind/rain; fixed observation station preserves Human View.
-- Phase 6 — ambient sound.
-- Phase 7 — mobile optimization (keep performance checks active throughout).
+- Phase 6 — complete: procedural river, wind, rain, insects, splashes, speculative dinosaur calls, footsteps, feeding/drinking and camera shutter; existing Sound control, camera-relative cues and scoped cleanup.
+- Phase 7 — complete: static distant-canopy simplification, lighter cloud meshes, indexed vertex-color surface batching, 30 Hz understory uploads and precomputed rain-ring vectors. Both scenes remain inside mobile geometry budgets; physical device FPS/visual/audio review remains manual.

@@ -93,3 +93,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - Story shell supports opt-in paged descriptions via story-description.js; normal scene cards keep their original single paragraph.
 
 - Dinosaur World uses the standard tap-focus camera (30% / 50% double tap); only Human View holds its fixed eye position while triggering reactions.
+
+- `audio.js` and `story-shell.js`: opt-in scene-scoped ambient cue channels, camera-relative positioning and pause while hidden/in Choose Story. Scene owners stop their own cues on reset/unload; the existing mute and volume controls continue to apply.
