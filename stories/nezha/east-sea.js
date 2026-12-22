@@ -7,6 +7,8 @@ import { createSplash } from '../../core/effects/splash.js';
 const TAU=Math.PI*2;
 export const VORTEX=Object.freeze({x:.2,z:-6.8,r:3.9});
 export const COAST_HOUSES=Object.freeze([[-8,8,2.7,4.7,3.6],[-13,5,2.2,5,4],[-13,12,2.9,5,4],[8,8,-2.7,5,4],[13,5,-2.2,5,4],[13,12,-2.9,5,4]]);
+/** The two fishing junks out on the water, about thirteen units long. */
+export const BOATS=Object.freeze([{id:'boat-west',x:-6.8,z:-17,yaw:.85,size:3.2},{id:'boat-east',x:8.6,z:-20.5,yaw:-.75,size:3.2}]);
 export const shoreZ=x=>-1.8+.45*Math.sin(x*.19)+.25*Math.sin(x*.42);
 export const WATER_LEVEL=-.32;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -17,7 +19,7 @@ export function coastGround(x,z){
     const dx=x-hx,dz=z-hz,c=Math.cos(yaw),s=Math.sin(yaw);
     if(Math.abs(c*dx-s*dz)<w/2+.7&&Math.abs(s*dx+c*dz)<d/2+.7)h=Math.max(h,4.7);
   }
-  if(Math.hypot(x+7.4,z+7.5)<2.8||Math.hypot(x-8.5,z+12.2)<3.0)h=Math.max(h,2.6);
+  if(BOATS.some(b=>Math.hypot(x-b.x,z-b.z)<b.size*2.1))h=Math.max(h,9);
   if(Math.hypot(x-5.8,z-4.8)<1.7||Math.hypot(x+6.0,z-4.6)<1.7)h=Math.max(h,3.2);
   return h;
 }
@@ -196,8 +198,10 @@ function animated({id,object,hit,sound,cue,pose,duration=2.3}){
     update(dt){t+=dt;reaction.update(dt);a+=(target-a)*Math.min(1,dt*8);pose(t,a);},reset(){t=a=target=0;reaction.reset();pose(0,0);}};
 }
 
-export function createFishingBoat(THREE,kit,parent,{id,x,z,yaw=0,sea,sound}){
-  const object=addGroup(THREE,parent,'Chinese fishing boat '+id,x,WATER_LEVEL,z,yaw),hull=addGroup(THREE,object,'Wooden hull');
+export function createFishingBoat(THREE,kit,parent,{id,x,z,yaw=0,size=1,sea,sound}){
+  // `size` 1 is a rowing boat (4 units); the junks at sea are three times as long and rock more slowly.
+  const calm=1/Math.sqrt(size),object=addGroup(THREE,parent,'Chinese fishing boat '+id,x,WATER_LEVEL,z,yaw),hull=addGroup(THREE,object,'Wooden hull');
+  object.scale.setScalar(size);
   const {mesh,box,round,matte}=kit,wood=matte(0x95633a),dark=matte(0x62432e),trim=matte(0xd3a977);
   // Seven transverse ribs give the hull a curved keel, raised bow and stern.
   const rings=[[-2.0,.12,.49],[-1.6,.44,.25],[-.9,.68,.07],[0,.76,.0],[.9,.67,.08],[1.5,.40,.27],[2.0,.11,.52]],pts=[],ix=[];
@@ -205,6 +209,8 @@ export function createFishingBoat(THREE,kit,parent,{id,x,z,yaw=0,sea,sound}){
   for(let j=0;j<rings.length-1;j++)for(let i=0;i<4;i++){const a=j*5+i,b=a+1,c=a+5,d=c+1;ix.push(a,c,b,b,c,d);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));geo.setIndex(ix);geo.computeVertexNormals();wood.side=THREE.DoubleSide;
   mesh(geo,wood,0,0,0,1,1,1,hull);
+  // Deck planks above the waterline, as wide as the hull is there.
+  for(let i=-6;i<=6;i++){const zz=i*.235,at=rings.findIndex(r=>r[0]>zz),[z1,w1,y1]=rings[at-1],[z2,w2,y2]=rings[at],u=(zz-z1)/(z2-z1);mesh(box,i%2?trim:matte(0xb98a58),0,y1+(y2-y1)*u+.22,zz,(w1+(w2-w1)*u)*1.55,.045,.225,hull);}
   for(const [zz,w,y] of rings)mesh(box,dark,0,y+.43,zz,w*1.92,.065,.32,hull);
   for(const s of [-1,1]){
     for(let j=0;j<rings.length-1;j++){
@@ -230,7 +236,7 @@ export function createFishingBoat(THREE,kit,parent,{id,x,z,yaw=0,sea,sound}){
   const oar=addGroup(THREE,hull,'Wooden oar',-.70,.48,0);
   mesh(box,dark,-.38,0,0,.83,.05,.07,oar);mesh(box,trim,-.84,0,0,.28,.065,.18,oar);
   return animated({id,object,hit:createHitBox(THREE,object,{radius:1.65,y:1.05}),sound,cue:'boat',pose(t,a){
-    object.position.y=sea.height(x,z)+.045*Math.sin(t*1.5);object.rotation.set(.045*Math.sin(t*1.8),yaw+.12*a*Math.sin(t*2),.05*Math.sin(t*1.3)+.17*a*Math.sin(t*4.1));
+    object.position.y=sea.height(x,z)-.10*(size-1)*.5+.045*size*calm*Math.sin(t*1.5*calm);object.rotation.set(.045*calm*Math.sin(t*1.8*calm),yaw+.12*calm*a*Math.sin(t*2),.05*Math.sin(t*1.3*calm)+.17*calm*a*Math.sin(t*(size>1?2.6:4.1)));
     sail.rotation.y=.07*Math.sin(t*1.7)+.32*a*Math.sin(t*3);oar.rotation.z=.20*Math.sin(t*2)+.25*a*Math.sin(t*5);
   }});
 }

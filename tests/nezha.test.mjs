@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/nezha/index.js';
 import {plannedScenes} from '../stories/nezha/metadata.js';
 import {storyMetadata} from '../stories/catalog.js';
@@ -99,4 +100,13 @@ test('The play camera stays close to Nezha in all scenes',()=>{
     const {loader,scene}=buildScene(story.load().sceneFactories,i),{position,target,id}=scene.config,distance=Math.hypot(...position.map((n,k)=>n-target[k]));
     assert.ok(distance>4.8&&distance<6.1,`${id}: ${distance.toFixed(2)}`);loader.unload();
   }
+});
+test('Master courtyard: the paved floor, the grass and the cliff top are clearly apart',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,2),ground=scene.scene.getObjectByName('Mountain sanctuary terrain'),ray=new THREE.Raycaster();
+  scene.scene.updateMatrixWorld(true);ground.traverse(o=>{if(o.isMesh)o.material.side=THREE.DoubleSide;});
+  for(const [x,z] of [[1.3,1.1],[-2.1,1.7],[1.9,-2.3],[-5.9,.7],[.9,6.3]]){
+    ray.set(new THREE.Vector3(x,3,z),new THREE.Vector3(0,-1,0));const tops=ray.intersectObject(ground,true).filter(h=>h.face.normal.y>.5||h.face.normal.y<-.5).slice(0,3).map(h=>h.point.y);
+    for(let i=1;i<tops.length;i++)assert.ok(tops[i-1]-tops[i]>.015,`${x},${z}: ${tops.map(y=>y.toFixed(3))}`);
+  }
+  loader.unload();
 });

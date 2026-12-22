@@ -122,8 +122,9 @@ function waterfall(THREE,kit,parent,x,z,side){
 
 export function createMountainTemple(THREE,scene,kit){
   const {mesh,box,round,matte}=kit,ground=addGroup(THREE,scene,'Mountain sanctuary terrain');
-  rockIsland(THREE,kit,ground,0,0,16,8);
-  mesh(new THREE.CylinderGeometry(15.1,15.4,.30,56),matte(0x83a17c),0,-.17,0,1,1,1,ground);
+  // The cliff top stays well below the grass, and the grass below the paved court: level tops would flicker.
+  rockIsland(THREE,kit,ground,0,0,16,8,-.26);
+  mesh(new THREE.CylinderGeometry(15.1,15.4,.30,56),matte(0x83a17c),0,-.19,0,1,1,1,ground);
   mesh(new THREE.CylinderGeometry(8.3,8.3,.08,48),matte(0xc5c2a8),0,-.04,0,1,1,1,ground);
   // Yin/yang-inspired circular practice mosaic (traditional symbol, no text).
   mesh(new THREE.TorusGeometry(3.15,.048,6,48),matte(0x67897d),0,.023,0,1,1,1,ground).rotation.x=Math.PI/2;

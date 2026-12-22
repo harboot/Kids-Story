@@ -173,7 +173,7 @@ export function createChentang(THREE,scene,kit,{estate=false,storm=false,clear=(
     const stone=mesh(box,matte((i+j)%3===0?0xc1aa85:0xd6c4a2),j*.73+(i%2)*.18,.008,i*.73,.69,.018,.69,ground);
     stone.rotation.y=(i+j)%2*.025;
   }
-  if(estate)for(let i=-9;i<=9;i++)for(let j=-1;j<=1;j++)mesh(box,matte(0xd4c3a7),i*.78,.01,j*.70,.74,.022,.66,ground);
+  if(estate)for(let i=-9;i<=9;i++)for(let j=-1;j<=1;j++)mesh(box,matte(0xd4c3a7),i*.78,.024,j*.70,.74,.022,.66,ground);
   (estate?ESTATE_LAYOUT:TOWN_LAYOUT).forEach(([x,z,yaw,w,d],index)=>{if(!clear(x,z))house(THREE,kit,ground,{x,z,yaw,w,d,index,grand:estate&&index===0});});
   mountains(THREE,kit,scene,storm);
   for(let i=0;i<22;i++){
