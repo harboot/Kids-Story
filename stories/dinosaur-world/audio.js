@@ -1,6 +1,8 @@
 import { noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 export const SOUNDS = Object.freeze({
+  // Speculative resonant call, not a fossil recording.
+  trumpet: [tone(43, 39, 1.30, .048, 0, .18), tone(55, 51, 1.15, .027, .06, .16), tone(62, 58, .89, .014, .12, .13)],
   chirp: [tone(82, 72, .25, .045, 0, .035), tone(79, 66, .37, .035, .26, .04)],
   display: [noise(94, 68, .55, .04, 0, 1.2, .06)],
   nod: [tone(44, 39, .8, .025, .3, .12)],

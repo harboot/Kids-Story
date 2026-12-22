@@ -86,3 +86,13 @@ References:
 - Carpenter, redescription of Ankylosaurus magniventris: https://doi.org/10.1139/e04-043
 - USGS Lance and Hell Creek formations: https://pubs.usgs.gov/bul/1917t/report.pdf
 - Weeks, depositional model of the Lance Formation: https://scholarsrepository.llu.edu/etd/405/
+
+# Scene 5 — Parasaurolophus
+Late Campanian, Dinosaur Park Formation, Alberta (western North America), a wooded alluvial/coastal plain with winding rivers and wetlands. This reconstruction uses three carved backwater ponds, damp mud/silt, high conifers and broadleaf groves, fern/horsetail shore belts, hazier distant wooded rises, a pale sky and moving ripples. No modern grass or alpine mountains. The ponds' exact locations and colours are artistic rather than a map of a fossil locality. Water meshes are separated from the main channel and lie below the surrounding terrain. Shared wind, weather, insects, river fish and pterosaur-like flyers continue to animate the scene.
+
+Seven original duck-billed hadrosaurs with robust hind legs, slender forelimbs, deep necks, long tapered tails, small pebbled scales and backward-sweeping crests. Two younger individuals have shorter crests and smaller bodies. Modelled in a four-legged walking pose; capable of bipedal locomotion according to palaeontological interpretation. Three tap actions: head lift and a speculative layered resonant call, looking around and feeding. Each individual breathes, blinks, moves its head and tail, walks, rests and grazes; one drinks at the bank. Two pairs coordinate local journeys. Arrangement, social behaviour, exact colours and audio are artistic interpretations, not evidence of confirmed Parasaurolophus groups or reconstructed exact calls. The regular camera remains centred on the main adult; the cinematic starts on the explorer, then reveals the dinosaur. Human View, fade, 30/50% tap focus, ambient audio and seven fact pages plus Explore.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/parasaurolophus.html
+- Philip J. Currie Dinosaur Museum, The Real Parasaurolophus: https://dinomuseum.ca/2021/01/the-real-parasaurolophus
+- Averianov, 2014, depositional environment of Dinosaur Park Formation: https://pmc.ncbi.nlm.nih.gov/articles/PMC4141157/

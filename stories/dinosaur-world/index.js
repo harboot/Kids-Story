@@ -3,4 +3,5 @@ import { createTriceratopsScene } from './triceratops-scene.js';
 import { createStegosaurusScene } from './stegosaurus-scene.js';
 import { createVelociraptorScene } from './velociraptor-scene.js';
 import { createAnkylosaurusScene } from './ankylosaurus-scene.js';
-export default { ...metadata, load: () => ({ sceneFactories: [{ id: 'triceratops', build: createTriceratopsScene }, { id: 'stegosaurus', build: createStegosaurusScene }, { id: 'velociraptor', build: createVelociraptorScene }, { id: 'ankylosaurus', build: createAnkylosaurusScene }] }) };
+import { createParasaurolophusScene } from './parasaurolophus-scene.js';
+export default { ...metadata, load: () => ({ sceneFactories: [{ id: 'triceratops', build: createTriceratopsScene }, { id: 'stegosaurus', build: createStegosaurusScene }, { id: 'velociraptor', build: createVelociraptorScene }, { id: 'ankylosaurus', build: createAnkylosaurusScene }, { id: 'parasaurolophus', build: createParasaurolophusScene }] }) };
