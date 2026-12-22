@@ -50,6 +50,11 @@ It breathes, nods, sweeps its tail and eats automatically without taps
 or movement across the real surface. Triceratops is unchanged. Both use
 the shared placement, transform and branded screenshot controls.
 
+Phase 5, Scene 3: Velociraptor uses the original feathered model, with
+idle breathing, silent chirp gesture, feathered forelimb display and feeding
+on the same automatic cycle. Invisible story tap geometry is removed before
+AR normalization, keeping the visible model grounded and one meter long.
+
 Next: register the remaining dinosaur species individually and test on Android.
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
