@@ -5,7 +5,7 @@ import { checkARSupport, createAREngine } from '../core/ar/ar-engine.js';
 class Session extends EventTarget {
   async end() { this.dispatchEvent(new Event('end')); }
 }
-function fixture(requestSession = async () => new Session(), placement = undefined, photo = undefined) {
+function fixture(requestSession = async () => new Session(), placement = undefined) {
   let alpha = 1, loop = null, renders = 0;
   const states = [], errors = [], overlay = {}, scene = {}, camera = {};
   const renderer = {
@@ -14,7 +14,7 @@ function fixture(requestSession = async () => new Session(), placement = undefin
     setAnimationLoop: value => { loop = value; },
     render(s, c) { assert.equal(s, scene); assert.equal(c, camera); renders++; },
   };
-  const engine = createAREngine({ renderer, overlay, scene, camera, placement, photo, xr: { requestSession },
+  const engine = createAREngine({ renderer, overlay, scene, camera, placement, xr: { requestSession },
     onState: state => states.push(state), onError: error => errors.push(error) });
   return { engine, renderer, states, errors, overlay, get alpha() { return alpha; },
     get loop() { return loop; }, get renders() { return renders; } };
@@ -115,19 +115,12 @@ test('a late placement failure after native exit cannot end a new session', asyn
   await f.engine.stop();
 });
 
-test('photo camera permission is optional and capture receives each XR frame', async () => {
-  const calls = [], frame = {};
-  const photo = { capture(f, space) { assert.equal(f, frame); assert.equal(space, 'local-space'); calls.push('capture'); },
-    reset() { calls.push('reset'); } };
+test('AR session does not request raw camera access', async () => {
   const f = fixture(async (_mode, options) => {
-    assert.deepEqual(options.optionalFeatures, ['camera-access']);
+    assert.equal(options.optionalFeatures, undefined);
     assert.ok(!options.requiredFeatures.includes('camera-access'));
     return new Session();
-  }, undefined, photo);
-  await f.engine.start();
-  f.loop(0, frame);
-  assert.deepEqual(calls, ['capture']);
-  assert.equal(f.renders, 1);
+  });
+  assert.equal(await f.engine.start(), true);
   await f.engine.stop();
-  assert.deepEqual(calls, ['capture', 'reset']);
 });

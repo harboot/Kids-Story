@@ -2,11 +2,11 @@ import { disposeObjectTree } from '../scene-loader.js';
 
 // A viewer-space ray finds horizontal real-world planes. Keep the recent
 // reticle pose briefly for manual input; automatic placement needs a fresh hit.
-const MIN_UP = Math.cos(Math.PI / 12); // within 15 degrees of horizontal
-const MAX_HIT_AGE = 650; // short grace period for manual input
-const AUTO_PLACE_MS = 500;
-const MAX_FRAME_GAP = 250;
-const STABLE_RADIUS = .20; // meters from the beginning of a stable scan
+const MIN_UP = Math.cos(25 * Math.PI / 180); // tolerate noisy nearly horizontal planes
+const MAX_HIT_AGE = 1500; // short grace period for manual input
+const AUTO_PLACE_MS = 200;
+const MAX_FRAME_GAP = 300;
+const STABLE_RADIUS = .30; // meters from the beginning of a stable scan
 
 export function isHorizontalHit(matrix) {
   return matrix?.length === 16 && matrix.every(Number.isFinite)

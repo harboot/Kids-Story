@@ -22,21 +22,23 @@ placement, per-frame updates and cleanup. Normal Story Mode taps are unchanged.
 
 Phase 4 adds Move (scan a new surface, then tap to reposition or cancel),
 smaller/bigger (25–300% of original size), and 45-degree rotation. Moving
-preserves the same character, animation and transform settings. Photo Mode
-hides the editing controls. On explicit Capture, optional WebXR raw camera
-access composites the current camera frame and dinosaur into a local JPEG
-(up to 1280 pixels on the longer side). Preview, retake or save; nothing is
-uploaded. Camera access is optional: on unsupported devices use Screenshot
-view, wait for the hint to disappear, then use Android Power + Volume Down.
-Tap the clean view to return. Native screenshot behavior varies by device.
-The raw camera capture path must still be verified on actual Android hardware.
+preserves the same character, animation and transform settings.
 
-Placement reliability update: the model is prepared before scanning. Once a
-horizontal hit stays within 20 cm for 500 ms, the initial dinosaur appears
-automatically at the latest reticle pose. Tap anywhere or use Place Dino to
-confirm sooner; a brief tracking gap keeps the visible last pose valid for
-manual placement for up to 650 ms. Auto placement only runs with a fresh hit.
-Move remains manual (Move here or tap anywhere), with Cancel move available.
+Android follow-up: the native camera screenshot is preferred. In-app photo
+capture, preview, download and raw camera-access requests have been removed.
+Choose Hide UI to show only the dinosaur, real environment and Harboot logo
+at the bottom right. Take a native Android screenshot (usually Power + Volume
+Down). Tap anywhere to restore the controls; the logo is always visible in AR.
+
+Placement reliability update: the model is prepared before scanning. An
+upward-facing plane within 25 degrees of horizontal is accepted, allowing for
+noisy estimates. Once valid hits remain within 30 cm for 200 ms, the dinosaur
+appears automatically at the latest reticle pose. Tap anywhere or use Place
+Dino to confirm sooner; brief tracking gaps keep the last pose available for
+manual placement for up to 1500 ms. Auto placement requires a fresh hit and
+never invents a plane. Actual plane detection is controlled by ARCore; aiming
+at textured floor or table edges can help. Move remains manual (Move here or
+tap anywhere), with Cancel move available.
 Add `?arDebug=1` (or `&arDebug=1` if a query already exists) to the page URL
 to show status, hit count/age, stability, model readiness, placement method
 and errors. No debug data is uploaded. Reopen the app after the new service
@@ -57,6 +59,6 @@ reopen to verify a fresh scan. The probe was used in Phase 2; in Phase 3 verify 
 
 Manual Phase 4 check: place Triceratops, change its scale and orientation,
 move to another flat surface and confirm those settings persist. Cancel a
-second move. Open Photo, capture and confirm the preview includes both the
-room and the dinosaur, then save or retake. If unavailable, verify Screenshot
-view hides all controls and tapping returns. Exit/reopen to verify cleanup.
+second move. Confirm the Harboot logo is visible in AR, tap Hide UI, take a
+native screenshot, then tap anywhere to restore controls. Exit/reopen to
+verify cleanup.

@@ -1,6 +1,5 @@
 import { checkARSupport, createAREngine } from './ar/ar-engine.js';
 import { createARPlacement } from './ar/ar-placement.js';
-import { createARPhotoCapture } from './ar/ar-photo.js';
 import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
@@ -76,57 +75,42 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arLight.position.set(3, 5, 4);
   arScene.add(arLight);
   const placementMessages = {
-    scanning: 'Move your device slowly to find a flat surface.',
+    scanning: 'Aim at the floor or table. Move slowly across its edges or texture.',
     ready: 'Hold still — your dinosaur will appear automatically.',
-    placed: 'Move your device to look around.',
+    placed: 'Look around, or Hide UI for a screenshot.',
     error: 'Could not load the character. Exit AR and try again.',
   };
-  const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), photoControls = $('#ar-photo-controls'),
-    preview = $('#ar-photo-preview'), shutter = $('#ar-shutter'), arBack = $('#ar-back');
+  const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), arBack = $('#ar-back');
   const placementControls = $('#ar-placement-controls'), placeButton = $('#ar-place'), debugPanel = $('#ar-debug');
   const debugAR = url.searchParams.get('arDebug') === '1';
   let debugTimer;
   function refreshARDebug() {
     const d = placement.debug;
-    debugPanel.hidden = !debugAR || ar.state !== 'active' || photoMode;
+    debugPanel.hidden = !debugAR || ar.state !== 'active' || cleanView;
     if (!debugPanel.hidden) debugPanel.textContent =
       `AR: ${d.status} | hits: ${d.hits} | age: ${d.age ?? '-'} ms | stable: ${d.stable} ms | model: ${d.model} | method: ${d.method || '-'}${d.error ? ' | error: ' + d.error : ''}`;
   }
-  let photoMode = false, photoPending = false, photoURL = null, cleanView = false, cleanTimer;
+  let cleanView = false;
   function syncARControls() {
     const placed = placement.status === 'placed' && ar.state === 'active';
-    controls.hidden = !placed || photoMode;
+    controls.hidden = !placed || cleanView;
     const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
     placementControls.hidden = !scanning;
     placeButton.disabled = placement.status !== 'ready';
     placeButton.textContent = placement.moving ? 'Move here' : 'Place Dino';
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
-    photoControls.hidden = !placed || !photoMode || Boolean(photoURL) || cleanView;
-    preview.hidden = !photoURL;
-    shutter.disabled = photoPending;
     $('#ar-smaller').disabled = placement.scaleFactor <= .25;
     $('#ar-bigger').disabled = placement.scaleFactor >= 3;
-    arBack.hidden = cleanView || Boolean(photoURL);
+    arBack.hidden = cleanView;
     arOverlay.toggleAttribute('data-clean', cleanView);
     if (debugAR) refreshARDebug();
   }
-  function clearPhoto() {
-    if (photoURL) URL.revokeObjectURL(photoURL);
-    photoURL = null;
-    $('#ar-photo-image').removeAttribute('src');
-    $('#ar-photo-save').removeAttribute('href');
-  }
-  function leaveCleanView() {
-    clearTimeout(cleanTimer);
-    cleanView = false;
-    arMessage.hidden = false;
-  }
-  function resetPhotoMode() {
-    photo.reset();
-    clearPhoto();
-    leaveCleanView();
-    photoMode = photoPending = false;
+  function setCleanView(value) {
+    cleanView = value;
+    arMessage.hidden = value;
+    if (!value) arMessage.textContent = placementMessages.placed;
+    syncARControls();
   }
   const placement = createARPlacement({ THREE, scene: arScene,
     createContent: () => arModels[active.id]({ THREE }), onStatus(status) {
@@ -135,32 +119,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
       : placementMessages[status];
     syncARControls();
   } });
-  const photo = createARPhotoCapture({ THREE, renderer: view.renderer, scene: arScene,
-    onResult(blob) {
-      if (!photoMode || ar.state !== 'active') return;
-      photoPending = false;
-      clearPhoto();
-      photoURL = URL.createObjectURL(blob);
-      $('#ar-photo-image').src = photoURL;
-      $('#ar-photo-save').href = photoURL;
-      arMessage.hidden = true;
-      syncARControls();
-    },
-    onError(reason) {
-      console.warn('AR photo unavailable', reason);
-      photoPending = false;
-      arMessage.hidden = false;
-      arMessage.textContent = 'Photo unavailable. Try Screenshot view instead.';
-      syncARControls();
-    },
-  });
   const ar = createAREngine({
-    renderer: view.renderer, scene: arScene, camera: new THREE.PerspectiveCamera(), placement, photo,
+    renderer: view.renderer, scene: arScene, camera: new THREE.PerspectiveCamera(), placement,
     overlay: arOverlay,
     onState(state) {
       const busy = state !== 'idle';
       clearInterval(debugTimer);
-      if (state !== 'active') resetPhotoMode();
+      if (state !== 'active') cleanView = false;
       else if (debugAR) debugTimer = setInterval(refreshARDebug, 250);
       arMessage.hidden = false;
       root.toggleAttribute('data-ar', busy);
@@ -197,7 +162,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   });
   $('#ar-back').addEventListener('click', () => ar.stop());
   addEventListener('pagehide', () => ar.stop());
-  for (const element of [arBack, controls, placementControls, photoControls, preview]) {
+  for (const element of [arBack, controls, placementControls]) {
     element.addEventListener('beforexrselect', event => event.preventDefault());
   }
   placeButton.addEventListener('click', () => placement.place('button'));
@@ -206,46 +171,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
   $('#ar-smaller').addEventListener('click', () => { placement.scaleBy(.8); syncARControls(); });
   $('#ar-bigger').addEventListener('click', () => { placement.scaleBy(1.25); syncARControls(); });
   $('#ar-rotate').addEventListener('click', () => placement.rotate());
-  function showPhotoControls() {
-    clearPhoto();
-    leaveCleanView();
-    photoMode = true;
-    arMessage.textContent = 'Frame your dinosaur and take a photo.';
-    syncARControls();
-  }
-  function closePhotoMode() {
-    resetPhotoMode();
-    arMessage.textContent = placementMessages.placed;
-    syncARControls();
-  }
-  $('#ar-photo-mode').addEventListener('click', showPhotoControls);
-  $('#ar-photo-back').addEventListener('click', closePhotoMode);
-  $('#ar-preview-close').addEventListener('click', closePhotoMode);
-  $('#ar-retake').addEventListener('click', showPhotoControls);
-  shutter.addEventListener('click', () => {
-    if (photoPending || !photoMode || placement.status !== 'placed') return;
-    if (photo.request()) {
-      photoPending = true;
-      arMessage.textContent = 'Taking photo…';
-      syncARControls();
-    }
-  });
   $('#ar-clean-view').addEventListener('click', () => {
-    photo.reset();
-    photoPending = false;
-    cleanView = true;
-    arMessage.hidden = false;
-    arMessage.textContent = 'Use Power + Volume Down to take an Android screenshot. Tap the screen to return.';
-    syncARControls();
-    clearTimeout(cleanTimer);
-    cleanTimer = setTimeout(() => { if (cleanView) arMessage.hidden = true; }, 3500);
+    if (ar.state === 'active' && placement.status === 'placed') setCleanView(true);
   });
   arOverlay.addEventListener('beforexrselect', event => {
     if (cleanView || (event.target === arOverlay && arOverlay.hasAttribute('data-placement'))) event.preventDefault();
   });
   arOverlay.addEventListener('click', event => {
     if (event.target !== arOverlay) return;
-    if (cleanView) showPhotoControls();
+    if (cleanView) setCleanView(false);
     else if (ar.state === 'active' && arOverlay.hasAttribute('data-placement')) placement.place('screen-tap');
   });
 

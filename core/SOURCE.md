@@ -103,3 +103,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - AR Phase 4: shared placement supports repositioning, scale and rotation; `ar/ar-photo.js` captures on demand with optional raw camera access and a local JPEG preview/save; the shell provides a clean screenshot fallback.
 
 - AR placement reliability: prepare model before scanning, automatic first placement after a stable 500 ms hit, explicit DOM button/screen input and bounded recent-hit grace; optional local debug overlay.
+
+- AR Android follow-up: relax plane acceptance and initial stability, extend manual hit grace, remove raw camera photo capture entirely, retain native screenshot clean view with Harboot watermark inside the XR overlay.
