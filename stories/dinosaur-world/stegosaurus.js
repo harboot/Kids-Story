@@ -109,6 +109,7 @@ export function createStegosaurus(THREE,scene,kit,sound,options={}){
     tail.rotation.y=idle*(1-rest*.65)*(.21*Math.sin(u*.92)+.07*Math.sin(u*1.6))+.62*sweep*Math.sin(t*4.4)+.10*walk*Math.sin(stride);
     tail.rotation.x=.065*idle*Math.sin(u*.8+.7)-.13*sweep;
     neck.rotation.y=idle*(1-.65*Math.max(chew,drink))*(1-.65*rest)*(.24*Math.sin(u*.68)+.09*Math.sin(u*1.14))+.25*nod*Math.sin(t*3.2);
+    neck.rotation.y+=idle*(behavior?.social??0);
     neck.rotation.x=Math.max(.49*chew,.91*drink)+.15*rest+idle*(.08*Math.sin(u*1.1)-.13*alert)-.24*nod+.045*walk*Math.sin(stride*2);
     neck.rotation.z=.04*idle*Math.sin(u*.8);jaw.rotation.x=-.22*chew*(.5+.5*Math.sin(t*7))-.07*drink*(.5+.5*Math.sin(t*5));
     const step=(.5+.5*Math.cos(u*.72+1.1))**8;

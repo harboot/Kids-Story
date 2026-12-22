@@ -15,7 +15,7 @@ Setiap spesies punya deskripsi edukasi dalam beberapa halaman pendek; panah kiri
 ## Living Prehistoric World
 - Phase 1 — complete: shared living-environment module, denser habitat, wind, current, cascade, fish, insects and flying reptiles in both scenes.
 - Phase 2 — complete: shared Dinosaur Behavior Engine, autonomous walking, grazing, drinking, looking around and standing rest; authored dry-land routes, independent timing, smooth movement and interruptible tap interactions.
-- Phase 3 — family and herd movement.
+- Phase 3 — complete: two coordinated family pairs per scene, delayed following, mutual glances, shared grazing/rest and waiting during tap reactions; independent animals retain their own activities.
 - Phase 4 — random events and weather.
 - Phase 5 — explorer activity.
 - Phase 6 — ambient sound.
