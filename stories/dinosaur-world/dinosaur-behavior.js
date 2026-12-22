@@ -17,9 +17,17 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
       task('rest',3.5+i*.2,home.yaw)
     ]:[task('look',3.5,home.yaw),task('eat',6.2,home.yaw),task('look',4.1,home.yaw),task('rest',5.6,home.yaw)];
     return {d,root,home,scale,cycle,index:0,elapsed:0,pause:0,speed:0,blocked:0,
-      pose:{walk:0,eat:0,drink:0,rest:0,look:1,stride:i*1.3},initialStride:i*1.3};
+      family:plan.family??null,leader:!!plan.leader,ready:false,group:null,
+      pose:{walk:0,eat:0,drink:0,rest:0,look:1,social:0,stride:i*1.3},initialStride:i*1.3};
   });
   const byId=new Map(agents.map(a=>[a.d.id,a]));
+  // Family pairs share phase boundaries, but retain independent gait and
+  // reaction clocks. An adult waits for the younger companion to catch up.
+  const families=new Map();
+  for(const a of agents)if(a.family){
+    if(!families.has(a.family))families.set(a.family,{members:[],elapsed:0});
+    a.group=families.get(a.family);a.group.members.push(a);
+  }
   // No root advances through the river channel, explorer, or another animal.
   // Territories are chosen per scene; this guard also handles simultaneous moves.
   function safe(a,x,z){
@@ -34,12 +42,30 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
     }
     return true;
   }
-  function next(a){a.index=(a.index+1)%a.cycle.length;a.elapsed=0;a.blocked=0;}
+  function next(a){
+    if(a.group){a.ready=true;a.speed=0;return;}
+    a.index=(a.index+1)%a.cycle.length;a.elapsed=0;a.blocked=0;
+  }
+  function advanceFamilies(dt){
+    for(const g of families.values()){
+      g.elapsed+=dt;
+      if(g.members.every(a=>a.ready&&a.pause<=0)){
+        for(const a of g.members){
+          a.index=(a.index+1)%a.cycle.length;a.elapsed=0;a.blocked=0;a.ready=false;
+        }
+        g.elapsed=0;
+      }
+    }
+  }
   function advance(a,dt){
     const {root,pose,cycle}=a,step=cycle[a.index];
-    let desiredWalk=0,eat=0,drink=0,rest=0,look=0;
+    let desiredWalk=0,eat=0,drink=0,rest=0,look=0,social=0;
     if(a.pause>0){
       a.pause=Math.max(0,a.pause-dt);a.speed=ease(a.speed,0,dt,8);
+    }else if(a.ready||(a.group&&step.type==='walk'&&!a.leader&&a.group.elapsed<.9)){
+      // The younger animal starts a little later; whichever arrives first
+      // stays nearby until the other finishes walking or reacting to a tap.
+      a.speed=0;look=1;eat=+(a.ready&&step.type==='eat');rest=+(a.ready&&step.type==='rest');
     }else if(step.type==='walk'){
       const dest=step.point,dx=dest.x-root.position.x,dz=dest.z-root.position.z,d=Math.hypot(dx,dz);
       if(d<.055){
@@ -83,6 +109,14 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
         if(a.elapsed>=step.seconds)next(a);
       }
     }
+    if(a.group&&a.pause<=0&&look){
+      const partner=a.group.members.find(b=>b!==a);
+      if(partner){
+        const yaw=Math.atan2(partner.root.position.x-root.position.x,partner.root.position.z-root.position.z);
+        social=clamp(angleDelta(root.rotation.y,yaw),-.65,.65)*(.72+.28*Math.sin((a.group.elapsed+.5)*1.2));
+      }
+    }
+    pose.social=ease(pose.social,social,dt,2.5);
     pose.walk=ease(pose.walk,desiredWalk,dt,5);
     pose.eat=ease(pose.eat,eat,dt);
     pose.drink=ease(pose.drink,drink,dt);
@@ -93,18 +127,19 @@ export function createDinosaurBehavior(dinosaurs,plans,{ground,explorer,riverCen
     a.d.setBehavior(pose);
   }
   function reset(){
+    for(const g of families.values())g.elapsed=0;
     for(const a of agents){
       a.root.position.set(a.home.x,ground(a.home.x,a.home.z),a.home.z);a.root.rotation.y=a.home.yaw;
-      a.index=0;a.elapsed=0;a.pause=0;a.speed=0;a.blocked=0;
-      Object.assign(a.pose,{walk:0,eat:+(a.cycle[0].type==='eat'),drink:0,rest:0,look:+(a.cycle[0].type==='look'),stride:a.initialStride});
+      a.index=0;a.elapsed=0;a.pause=0;a.speed=0;a.blocked=0;a.ready=false;
+      Object.assign(a.pose,{walk:0,eat:+(a.cycle[0].type==='eat'),drink:0,rest:0,social:0,look:+(a.cycle[0].type==='look'),stride:a.initialStride});
       a.d.setBehavior(a.pose);
     }
   }
   reset();
   return {
-    update(dt){if(!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(dt/.08);for(let j=0;j<n;j++)for(const a of agents)advance(a,dt/n);},
+    update(dt){if(!Number.isFinite(dt)||dt<=0)return;const n=Math.ceil(dt/.08);for(let j=0;j<n;j++){advanceFamilies(dt/n);for(const a of agents)advance(a,dt/n);}},
     tap(id){const a=byId.get(id);if(!a)return false;a.pause=3.0;a.speed=0;a.d.onTap();return true;},
     reset,
-    get states(){return agents.map(a=>({id:a.d.id,task:a.pause>0?'reaction':a.cycle[a.index].type,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
+    get states(){return agents.map(a=>({id:a.d.id,task:a.pause>0?'reaction':a.ready?'waiting':a.cycle[a.index].type,family:a.family,leader:a.leader,social:a.pose.social,walk:a.pose.walk,eat:a.pose.eat,drink:a.pose.drink,rest:a.pose.rest,x:a.root.position.x,z:a.root.position.z}));}
   };
 }

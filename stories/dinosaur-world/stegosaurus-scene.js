@@ -6,7 +6,7 @@ import {createExplorer} from './explorer.js';
 import {createPrehistoricMeadow,jurassicHeight,jurassicRiverCenter} from './environment.js';
 import {revealIntro} from './dinosaur-engine.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
-import {STEGOSAURUS_BEHAVIORS,createBehaviorForage} from './behavior-plans.js';
+import {STEGOSAURUS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
 import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
@@ -17,11 +17,11 @@ export const stegosaurusGround=jurassicHeight;
 export const STEGO_HERD=Object.freeze([
   {id:'stegosaurus'},
   {id:'stegosaurus-west',position:[-10,0,1.5],yaw:1.1,scale:.78,plateSize:.94,build:.96,palette:[0x8a8758,0xd0ba82,0x5b6444,0xa36441,0xe1bb77],phase:1.9,feeding:true,detail:.65},
-  {id:'stegosaurus-juvenile',position:[6.9,0,-6.1],yaw:-1.2,scale:.47,plateSize:.82,build:.91,palette:[0x82965d,0xc8bd87,0x526840,0xb8864f,0xe6be74],phase:3.5,detail:.65},
+  {id:'stegosaurus-juvenile',position:[8,0,-4.7],yaw:1.1,scale:.47,plateSize:.82,build:.91,palette:[0x82965d,0xc8bd87,0x526840,0xb8864f,0xe6be74],phase:3.5,detail:.65},
   {id:'stegosaurus-northwest',position:[-7.9,0,-10.1],yaw:-2.3,scale:.82,plateSize:1.05,build:1.02,palette:[0x677a55,0xb2ac7d,0x405740,0x885d4b,0xd6a46c],phase:4.9,feeding:true,detail:.65},
   {id:'stegosaurus-north',position:[3.2,0,-10.8],yaw:2.8,scale:.66,plateSize:.91,build:1.02,palette:[0x8b8e65,0xd2bd91,0x5a6647,0x9f6447,0xe3ab6b],phase:6.1,detail:.65},
-  {id:'stegosaurus-east',position:[12.6,0,-3.9],yaw:1.1,scale:.65,plateSize:.95,build:.94,palette:[0x788665,0xc8bc91,0x486348,0x956548,0xddb577],phase:7.4,feeding:true,detail:.65},
-  {id:'stegosaurus-southwest',position:[-6.2,0,9.9],yaw:-.7,scale:.53,plateSize:.86,build:.94,palette:[0x9c935f,0xd7c090,0x6c7046,0xa67b4b,0xe6c17a],phase:8.8,detail:.65},
+  {id:'stegosaurus-east',position:[12.6,0,-3.9],yaw:1.1,scale:.8,plateSize:.95,build:.94,palette:[0x788665,0xc8bc91,0x486348,0x956548,0xddb577],phase:7.4,feeding:true,detail:.65},
+  {id:'stegosaurus-southwest',position:[-8.9,0,6.8],yaw:1.1,scale:.53,plateSize:.86,build:.94,palette:[0x9c935f,0xd7c090,0x6c7046,0xa67b4b,0xe6c17a],phase:8.8,detail:.65},
 ]);
 export const STEGO_INTRO=revealIntro([STEGO_EXPLORER[0],1.05,STEGO_EXPLORER[2]],STEGO_POSE.target,Math.hypot(13.7,4.8),3.15,Math.atan2(13.7,4.8));
 export function createStegosaurusScene({THREE,scene,audio}){
@@ -30,7 +30,7 @@ export function createStegosaurusScene({THREE,scene,audio}){
   const template=createStoryScene({...meta,renderScene:scene,...STEGO_POSE,intro:STEGO_INTRO,orbitGround:stegosaurusGround,lookUpLimit:75});
   const clearSpots=STEGO_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.2*(o.scale??1)]);
   clearSpots.push([STEGO_EXPLORER[0],STEGO_EXPLORER[2],1.4]);
-  for(const [i,p] of STEGOSAURUS_BEHAVIORS.entries())if(p.point)clearSpots.push([p.point[0],p.point[1],1.5*(STEGO_HERD[i].scale??1)]);
+  clearSpots.push(...behaviorClearSpots(STEGO_HERD,STEGOSAURUS_BEHAVIORS));
   const set=createPrehistoricMeadow(THREE,scene,kit,{jurassic:true,clearSpots,movingShadows:true});
   const sound=createStorySound(audio);
   const dinosaurs=STEGO_HERD.map(o=>{
