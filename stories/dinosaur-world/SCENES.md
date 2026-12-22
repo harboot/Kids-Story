@@ -26,3 +26,7 @@ The herd arrangement, exact colors and behavior are artistic interpretations. Pl
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/Stegosaurus.html
 - National Park Service, Morrison Formation Geography: https://www.nps.gov/dino/learn/nature/morrisonformationutah.htm
 - National Park Service, Morrison Formation: https://www.nps.gov/dino/learn/nature/morrison-formation.htm
+
+
+## Living Environment — Phase 1 (both scenes)
+A shared scene-level environment adds clustered instanced ferns, cycads and horsetails; small flowering plants only in the Cretaceous scene. Distant forest layers, rocks, fallen trunks and low foreground foliage enrich the terrain. Selected tree canopies and the low understory sway in the wind. The river has drifting ripples and a rocky tributary cascade with moving streaks and splash particles. Six fish, nine small insects and four pterosaur-like silhouettes move independently. These ambient animals are generic period-inspired designs, not claims of species co-occurrence. The cascade and individual arrangements are artistic habitat details. All ambient motion has deterministic reset and preserves normal tap-focus and Human View. Dinosaur locomotion, social behavior, weather and ambient audio are planned separately.

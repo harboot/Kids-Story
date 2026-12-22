@@ -1,3 +1,4 @@
+import {createLivingEnvironment} from './living-environment.js';
 import {createPlantLibrary} from './prehistoric-plants.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 
@@ -48,9 +49,6 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   const river=new THREE.BufferGeometry();
   river.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));river.setIndex(indices);river.computeVertexNormals();
   const water=mesh(river,new THREE.MeshPhongMaterial({color:0x4ea9bd,specular:0x9fe4ff,shininess:35,side:THREE.DoubleSide}),0,0,0,1,1,1);water.name='River water';
-  // Short pale ripples above the channel, physically spaced from the water.
-  const rippleMat=matte(0x99d4d7),rippleGeo=new THREE.SphereGeometry(1,9,5);
-  for(let i=0;i<30;i++){const x=-28+rnd()*56,z=course(x)+(rnd()-.5)*3.1;mesh(rippleGeo,rippleMat,x,-.264,z,.23+rnd()*.45,.012,.025);}
   // Late Maastrichtian Hell Creek: low floodplain, mixed broadleaf woodland,
   // taller scattered conifers, palms, and a fern/horsetail understory.
   const plants=createPlantLibrary(THREE,scene,kit);
@@ -71,7 +69,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   // Moss is part of the colored terrain, no grass carpet. Scattered low herbs,
   // ferns and horsetails concentrate near moist ground and the riverbank.
   const protectedSpot=(x,z)=>Math.hypot(x,z)<2.5||Math.hypot(x-3.1,z-3.2)<1.1||clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r);
-  for(let i=0;i<64;i++){
+  for(let i=0;i<48;i++){
     const a=rnd()*Math.PI*2,r=5+rnd()*17,x=Math.sin(a)*r,z=Math.cos(a)*r;
     if(Math.abs(z-course(x))<3.4||protectedSpot(x,z))continue;
     const y=ground(x,z),size=.55+rnd()*.65;
@@ -123,6 +121,7 @@ export function createPrehistoricMeadow(THREE,scene,kit,{jurassic=false,clearSpo
   }
   const sunMat=new THREE.MeshBasicMaterial({color:0xffedb1,fog:false,toneMapped:false});
   mesh(new THREE.SphereGeometry(1,24,16),sunMat,-34,48,-38,3.1,3.1,3.1).name='Sun';
+  const living=createLivingEnvironment(THREE,scene,kit,{jurassic,course,ground,clear:protectedSpot});
   let t=0;
-  return {update(dt){t+=dt;for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}},reset(){t=0;this.update(0);}};
+  return {counts:living.counts,update(dt){living.update(dt);t+=dt;for(const c of clouds){c.cloud.position.x=c.x+2*Math.sin(t*.045+c.phase);c.cloud.position.z=c.z+1.5*Math.cos(t*.035+c.phase);}},reset(){t=0;living.reset();this.update(0);}};
 }

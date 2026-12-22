@@ -25,7 +25,8 @@ export function createTriceratopsScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,...TRICERATOPS_POSE,
     intro:TRICERATOPS_INTRO,orbitGround:triceratopsGround,lookUpLimit:75});
-  const set=createPrehistoricMeadow(THREE,scene,kit);
+  const clearSpots=HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.5*(o.scale??1)]);
+  const set=createPrehistoricMeadow(THREE,scene,kit,{clearSpots});
   const sound=createStorySound(audio);
   const dinosaurs=HERD.map(options=>{
     const [x,,z]=options.position??[0,0,0];

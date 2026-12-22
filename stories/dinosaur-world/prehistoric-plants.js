@@ -100,7 +100,7 @@ export function createFeedingPatch(THREE,scene,kit,{x,z,y=0,size=1}){
 // Plants are static in this scene. Keep four spatial batches so distant
 // quadrants can be culled, while sharing material draw calls inside each batch.
 export function batchStaticVegetation(THREE,scene){
-  const plants=scene.children.filter(o=>o.isGroup&&(/ tree$/.test(o.name)||o.name==='Fern'||o.name==='Cycad'));
+  const plants=scene.children.filter(o=>o.isGroup&&!o.userData.liveVegetation&&(/ tree$/.test(o.name)||o.name==='Fern'||o.name==='Cycad'));
   const batches=new Map();
   for(const plant of plants){
     const k=(plant.position.x<0?'W':'E')+(plant.position.z<0?'N':'S');
