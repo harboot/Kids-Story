@@ -9,9 +9,10 @@ import { createWalkCycle,walkPose,wavePose,carryPose } from '../../core/story-tr
 import { turnToward } from '../../core/story-timeline.js';
 
 // Townsfolk have distinct outfits, headwear, facial features and occupations.
+// `y` is the floor they stand on. `dancer` gives them silk fans: `dance(0..1)` sets how lively they dance, a tap makes them dance fully.
 // `trail` is an open way ([x, y, z] points, stairs included) walked by `goTo(0..1)`: 0 is its start, 1 its end.
-export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',variant=0,path=null,trail=null,sound=()=>{}}){
-  const object=addGroup(THREE,parent,id,x,0,z,yaw);
+export function createVillager(THREE,kit,parent,{id,x,y=0,z,yaw=0,dancer=false,role='merchant',variant=0,path=null,trail=null,sound=()=>{}}){
+  const object=addGroup(THREE,parent,id,x,y,z,yaw);
   const body=addGroup(THREE,object,'Villager body');
   const colors=['#8a6349','#538783','#7b5462','#627e4d','#4d6785'];
   const trim=['#f1d4a3','#d2c09f','#e7c582','#d6d0a2','#c8ac82'];
@@ -40,9 +41,14 @@ export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',va
     mesh(new THREE.TorusGeometry(.15,.018,5,14,Math.PI),matte(0x775436),0,.02,0,1,1,1,prop);
     for(let i=0;i<5;i++)mesh(round,matte(0x76a15c),Math.cos(i*1.26)*.10,.03,Math.sin(i*1.26)*.10,.075,.09,.075,prop);
   }
+  if(dancer)for(const side of ['left','right']){
+    const fan=addGroup(THREE,rig.sockets.get(side+'Hand'),'Silk fan',0,-.10,.03);
+    mesh(new THREE.CylinderGeometry(.30,.30,.018,12,1,false,-1.15,2.3).rotateX(Math.PI/2),matte(0xd8453c),0,-.02,0,1,1,1,fan);
+    mesh(new THREE.TorusGeometry(.30,.022,5,14,2.3).rotateZ(-Math.PI/2-1.15),matte(0xf2c45a),0,-.02,0,1,1,1,fan);
+  }
   const face=createNpcFace(rig,{initialPhase:variant*.6}),turn=createRigRotator(rig),walk=createWalkCycle();
   const route=path?createPathMover(path,{closed:true}):null,way=trail?createPathMover(trail):null;
-  let time=0,distance=0,amount=0,target=0,heading=yaw,goal=0,pace=0;
+  let time=0,distance=0,amount=0,target=0,heading=yaw,goal=0,pace=0,groove=0,mood=0;
   const react=createTapReaction({duration:2.4,apply(t){target=pulse(t);},rest(){target=0;}});
   function update(dt){
     time+=dt;react.update(dt);amount+=(target-amount)*Math.min(1,dt*9);
@@ -59,18 +65,28 @@ export function createVillager(THREE,kit,parent,{id,x,z,yaw=0,role='merchant',va
       const p=way.at(distance),going=Math.min(1,Math.abs(pace)/1.1);object.position.set(...p.position);
       heading=turnToward(heading,going>.12?p.yaw+(pace<0?Math.PI:0):yaw,dt,3.0);object.rotation.y=heading;
       body.position.y=walkPose(turn,walk.update(dt,going),going,{armFree:prop?.15:1});
+    }else if(dancer){
+      // A fan dance: arms sweep in turn, the hips sway, the feet step and he turns to and fro.
+      groove+=(Math.max(mood,amount)-groove)*Math.min(1,dt*3);const beat=time*3.6+variant*.35,k=.35+.65*groove;
+      for(const [side,s,lag] of [['left',1,0],['right',-1,Math.PI]]){
+        const wave=Math.sin(beat+lag),step=Math.max(0,wave);
+        turn(side+'Shoulder',-1.15*k-.62*k*wave,0,s*(.42+.22*wave)*k);turn(side+'Elbow',-.45*k-.25*k*wave);
+        turn(side+'Hip',-.42*k*step);turn(side+'Knee',.72*k*step);
+      }
+      turn('chest',0,.16*k*Math.sin(beat*.5),.09*k*Math.sin(beat));
+      body.position.y=.05*k*Math.sin(beat)**2;object.rotation.y=yaw+.75*k*Math.sin(time*.9+variant);
     }else{
       body.position.y=.014*Math.sin(time*2);
       // Merchants gesture at their produce; this is independent of tapping.
       turn('rightShoulder',-.40-.17*Math.sin(time*1.8+variant));turn('rightElbow',-.52+.18*Math.sin(time*1.6));
     }
     if(prop)carryPose(turn,.25*(1-amount),{shoulder:-.8,elbow:-.5});
-    wavePose(turn,amount,time*6,{side:'left',shoulder:-1.8});
+    if(!dancer)wavePose(turn,amount,time*6,{side:'left',shoulder:-1.8});
     turn('head',.035*Math.sin(time*1.5),.14*Math.sin(time*.9+variant));
     face.update(dt,{expression:'smile'});
   }
-  function reset(){time=distance=amount=target=goal=pace=0;heading=yaw;react.reset();face.reset();walk.reset();rig.reset();object.position.set(x,0,z);object.rotation.y=yaw;update(0);}
+  function reset(){time=distance=amount=target=goal=pace=groove=mood=0;heading=yaw;react.reset();face.reset();walk.reset();rig.reset();object.position.set(x,y,z);object.rotation.y=yaw;update(0);}
   const goTo=value=>{goal=value;};
   return {id,object,hit:createHitBox(THREE,object,{radius:.63,y:.92}),get busy(){return react.active||amount>.02;},
-    onTap(){react.trigger();sound('greet');},goTo,get arrived(){return !!way&&Math.abs(goal*way.length-distance)<.15;},update,reset};
+    onTap(){react.trigger();sound('greet');},goTo,get arrived(){return !!way&&Math.abs(goal*way.length-distance)<.15;},dance(value){mood=value;},update,reset};
 }
