@@ -115,3 +115,13 @@ References:
 - Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/brachiosaurus.html
 - National Park Service: https://www.nps.gov/subjects/fossils/the-morrison-formation.htm
 - D'Emic & Carrano, 2019, Morrison brachiosaurid material: https://doi.org/10.1002/ar.24198
+
+# Scene 8 — Spinosaurus
+Late Cretaceous, northern Africa, inspired by the Cenomanian Kem Kem Group of Morocco. The delta landscape features two separate meandering distributaries cut into one multicoloured sandy terrain, open shorelines, a dry island between the channels, distant sandstone terraces, riparian vegetation, fish schools and currents in both channels, passing pterosaurs, high clouds, sunshine, wind and rain. Exact vegetation and local weather are interpretive.
+
+Seven original Spinosaurus models (including two juveniles), with long narrow jaws, conical teeth, expanded snout, short hindlegs, tall dorsal sail and deep paddle-like tail. Tap cycles through an imagined low call, tail sweep and fish-catching pose. Animals walk, look, rest and seek food or drink on authored dry-bank routes. A fish is briefly lifted in the mouth when a fishing pose reaches water, without graphic predation. No deep-water swimming simulation: the extent of swimming and underwater hunting is debated. Exact colour, calls and social behaviour are speculative. The human-scale explorer, 30/50% shared tap focus, Human View and seven fact pages are retained.
+
+References:
+- Natural History Museum: https://www.nhm.ac.uk/discover/dino-directory/spinosaurus.html
+- Ibrahim et al. 2020, Kem Kem geology and palaeontology: https://doi.org/10.3897/zookeys.928.47517
+- Sereno et al. 2022, debate on aquatic lifestyles: https://doi.org/10.7554/eLife.80092

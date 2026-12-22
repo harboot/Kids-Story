@@ -63,6 +63,15 @@ export const BRACHIOSAURUS_FACTS=Object.freeze([
   Object.freeze({title:'Habitat',text:'The Morrison Formation records rivers, lakes and floodplains with conifers, ginkgoes, ferns, cycads and horsetails, rather than modern grass.'}),
   Object.freeze({title:'Life & Fossils',text:'The first remains were found in Colorado in 1900. Its skeleton is incomplete; the related African Giraffatitan was a different dinosaur.'}),
 ]);
+export const SPINOSAURUS_FACTS=Object.freeze([
+  Object.freeze({title:'Name',text:'Spinosaurus means spine lizard. Long bones extending above its backbone formed a tall sail.'}),
+  Object.freeze({title:'When & Where',text:'It lived about 99–94 million years ago, in the Late Cretaceous. Fossils are known from northern Africa.'}),
+  Object.freeze({title:'Size',text:'Some estimates put a large adult at around 14 metres long. It had relatively short hind legs and a long, deep tail.'}),
+  Object.freeze({title:'Food',text:'Its long jaws and cone-shaped teeth suggest it ate fish. It may also have eaten other animals.'}),
+  Object.freeze({title:'Sail & Tail',text:'Its tall sail may have helped with display. Fossils reveal a deep, paddle-like tail, but how it used its tail is still being studied.'}),
+  Object.freeze({title:'Habitat',text:'The Kem Kem rocks of Morocco preserve ancient river and delta deposits with abundant fish, turtles and other animals.'}),
+  Object.freeze({title:'Life & Fossils',text:'Scientists debate how much time Spinosaurus spent swimming or hunting underwater. Its exact colours and social behaviour are unknown.'}),
+]);
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
@@ -91,6 +100,10 @@ export const scenes = Object.freeze([Object.freeze({
   id:'brachiosaurus',title:'Brachiosaurus',
   text:'Look up at the towering Brachiosaurus in a Jurassic floodplain. Watch its long neck reach for leaves and compare its size with the explorer.',
   descriptionPages:BRACHIOSAURUS_FACTS,
+}),Object.freeze({
+  id:'spinosaurus',title:'Spinosaurus',
+  text:'Explore a Cretaceous river delta and meet Spinosaurus with its tall sail and paddle-like tail. Watch it search for fish along the bank.',
+  descriptionPages:SPINOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
   canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
