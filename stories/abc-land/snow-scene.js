@@ -3,7 +3,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, snowMusic } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createAlien, createKid, createRobot } from './characters.js';
 import { EYE, around, place, LOOK_UP_LIMIT } from './layout.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
@@ -147,7 +148,7 @@ export function createSnowScene({ THREE, scene, audio, badge, reducedMotion = ()
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[3], ...SNOW_POSE, renderScene: scene, intro: SNOW_INTRO }).complete({
-    update, reset, music: snowMusic,
+    update, reset, music: MUSIC.snow,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

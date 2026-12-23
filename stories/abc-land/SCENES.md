@@ -73,7 +73,7 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
 - Cinematic (12 dtk): kamera turun dari atas pepohonan ke lapangan, penjelajah berjalan masuk
   lewat jalan setapak membawa lentera, robot menyusul, penjelajah melambai di sebelah kamera, alien
   menyembul dari tunggulnya; berakhir di titik putar menghadap 0°.
-- Musik: lagu nina bobo hutan 3/4 dalam F mayor (`forestMusic`).
+- Musik: lagu nina bobo hutan 3/4 dalam F mayor (`MUSIC.forest` di `music.js`).
 
 ## Scene 3: Letters on the Farm (`farm-scene.js`)
 
@@ -103,7 +103,7 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
 - Cinematic (12 dtk): ayam jago berkokok di atap lumbung, kamera turun ke halaman, pintu lumbung
   terbuka, petani cilik keluar membawa keranjang telur, robot menyusul, petani melambai di sebelah
   kamera, alien menyembul dari jerami; berakhir di titik putar menghadap 0°.
-- Musik: lagu pagi yang ceria dalam G mayor (`farmMusic`).
+- Musik: lagu pagi yang ceria dalam G mayor (`MUSIC.farm` di `music.js`).
 
 ## Scene 4: Letters in the Snow (`snow-scene.js`)
 
@@ -133,7 +133,7 @@ penyimpanan (keputusan pengguna, 16 Des 2026). Rencana lengkap: file proyek
 - Cinematic (12 dtk): dari pegunungan saat salju turun, kamera turun ke lapangan, anak berlari
   dari kaki bukit luncur, robot menyusul dan sedikit tergelincir, anak melambai di sebelah
   kamera, alien menyembul dari gundukan salju; berakhir di titik putar menghadap 0°.
-- Musik: waltz musim dingin dalam D mayor (`snowMusic`).
+- Musik: waltz musim dingin dalam D mayor (`MUSIC.snow` di `music.js`).
 
 ## Scene 5: Letters on the Alien Planet (`planet-scene.js`)
 
@@ -165,7 +165,7 @@ alien", 18 Des 2026): si alien mengajak teman-temannya ke planet rumahnya.
 - Cinematic (12 dtk): piring terbang turun dari langit merah muda dengan sinar lembut,
   mendarat, pintunya turun, anak keluar dan berjalan ke sebelah kamera, robot menyusul,
   alien melompat menyambut di depan rumahnya.
-- Musik: lagu ceria bergelembung (`planetMusic`).
+- Musik: lagu ceria bergelembung (`MUSIC.planet` di `music.js`).
 
 ## Scene 6: Letters in Candy Land (`candy-scene.js`)
 
@@ -197,7 +197,7 @@ Tema dari pengguna ("candy land, sungai coklat, jelly, cake", 18 Des 2026).
 - Cinematic (12 dtk): kamera mengikuti perahu biskuit yang hanyut di sungai coklat membawa
   anak dan robot, perahu merapat di dermaga, anak turun dan berjalan ke sebelah kamera lalu
   melambai, robot menyusul, alien melompat menyapa.
-- Musik: lagu manis yang melompat-lompat (`candyMusic`).
+- Musik: lagu manis yang melompat-lompat (`MUSIC.candy` di `music.js`).
 
 ## Scene 7: Numbers on the Pirate Sea (`pirate-scene.js`)
 
@@ -241,7 +241,7 @@ Tema dari pengguna: perang bajak laut di tengah laut, kamera di dek kapal besar.
   lewat atas pagar kanan (di atas beo) ke dek; anak berayun dengan tali dari pagar kiri dan
   mendarat di sebelah kamera lalu melambai, robot meluncur dari haluan, alien menyembul dari
   tong.
-- Musik: lagu pelaut yang riang (`pirateMusic`).
+- Musik: lagu pelaut yang riang (`MUSIC.pirate` di `music.js`).
 
 ## Scene 8: Numbers on the Giant Cake Table (`bakery-scene.js`)
 
@@ -282,4 +282,4 @@ di tengah meja kue; semua benda raksasa.
   meja sampai semuanya raksasa; anak meluncur di sendok besar yang bersandar ke mangkuk adonan,
   berjalan ke samping gelas lalu melambai, robot menggelinding keluar dari cangkir terguling,
   alien membuka tutup toples. Berhenti menghadap 0°.
-- Musik: waltz dapur yang ringan (`bakeryMusic`).
+- Musik: waltz dapur yang ringan (`MUSIC.bakery` di `music.js`).
