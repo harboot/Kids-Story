@@ -10,6 +10,7 @@ import { createPlaytimeScene } from './playtime-scene.js';
 import { createShoreScene } from './shore-scene.js';
 import { createBellyScene } from './belly-scene.js';
 import { createHomeScene } from './home-scene.js';
+import { createPinocchioAR } from './ar-adapter.js';
 
 const builders = {
   workshop: createWorkshopScene,
@@ -25,6 +26,8 @@ const builders = {
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createPinocchioAR },
+  arText: { character: 'Pinocchio', place: 'Place Pinocchio' },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },
