@@ -1,9 +1,13 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
 const scenes = Object.freeze([Object.freeze({
+  id: 'garden',
+  title: 'Rara’s Garden',
+  text: 'Long ago in Java, there lived a kind and clever princess named Rara Jonggrang. She loved her garden and her home.',
+}), Object.freeze({
   id: 'proposal',
   title: 'The Prince’s Proposal',
-  text: 'Long ago in Java, a mighty prince named Bandung Bondowoso asked Princess Rara Jonggrang to marry him. But Rara did not want to.',
+  text: 'One day, a mighty prince named Bandung Bondowoso came to the palace. He asked Rara to marry him. But Rara did not want to.',
 }), Object.freeze({
   id: 'condition',
   title: 'A Thousand Temples',
@@ -31,7 +35,11 @@ const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'statue',
   title: 'The Thousandth Temple',
-  text: 'Bandung counted only 999 temples. In the legend, Rara became a stone statue, the thousandth one. People still tell this story at Prambanan.',
+  text: 'Bandung counted only 999 temples. In the legend, Rara became a stone statue, the thousandth one.',
+}), Object.freeze({
+  id: 'today',
+  title: 'Prambanan Today',
+  text: 'Today, people from all over the world visit Prambanan. They look up at the temples and remember the clever princess.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

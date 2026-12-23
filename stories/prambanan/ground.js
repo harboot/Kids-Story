@@ -36,14 +36,28 @@ function grass(tones, flowers = []) {
 /** Earth of `tones`, with darker scuffs and light stone chips. */
 const earth = (tones, scuff, chip) => (x, z, h) => h < .05 ? chip : h < .14 ? scuff : pick(tones, waves(x * 1.4, z * 1.4) + (h - .5) * .4);
 
-/** Scene 1, the palace courtyard on a warm day: the gravel court before the pendopo. */
+/** Scene 1, the palace garden in the morning: fresh grass, the round dance floor, the path to the gate. */
+export function morningTint(G) {
+  const lawn = grass([0x7ba25a, 0x83aa61, 0x8bb268, 0x94ba70], [0xfbf4e2, 0xf2cf5e, 0xeaa2b4]);
+  const sand = earth([0xd2bd92, 0xd9c59b, 0xe0cda5], 0xc3ac82, 0xeee0c2);
+  const P = G.pool, F = G.floor;
+  return (x, z, h) => {
+    if (Math.hypot(x - F.x, z - F.z) < F.radius + .15 * wobble(x, z)) return sand(x, z, h);
+    if (z < F.z && Math.abs(x - G.gate.x) < 1.35 + .1 * wobble(x, z)) return sand(x, z, h);
+    if (inRect(x, z, P.x, P.z, P.width + 1.6, P.depth + 1.6, .2 * wobble(x, z))) return h < .5 ? 0x719750 : 0x7a9f57;
+    if (G.trees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 1.9) && h < .22) return h < .12 ? 0xfbf4e2 : 0xf2ccd2;
+    return lawn(x, z, h);
+  };
+}
+
+/** Scene 2, the palace courtyard on a warm day: the gravel court before the pendopo. */
 export function proposalTint() {
   const lawn = grass([0x748c5a, 0x7b9360, 0x839a66, 0x8ba26c], [0xf3e9c8, 0xe9c84e]);
   const gravel = earth([0xbea47c, 0xc8ae86, 0xd0b690], 0xb0966f, 0xe0cca8);
   return (x, z, h) => inRect(x, z, 0, .2, 9.4, 12.4) ? gravel(x, z, h) : lawn(x, z, h);
 }
 
-/** Scene 2, the palace garden at dusk: sand paths, damp grass by the pool, fallen frangipani. */
+/** Scene 3, the palace garden at dusk: sand paths, damp grass by the pool, fallen frangipani. */
 export function gardenTint(G) {
   const lawn = grass([0x789256, 0x7f9a5d, 0x87a262, 0x8fa868], [0xf6efe0, 0xe8d070]);
   const sand = earth([0xc2aa82, 0xc9b28b, 0xd0ba94], 0xb49c76, 0xe2d2b0);
@@ -56,7 +70,7 @@ export function gardenTint(G) {
   };
 }
 
-/** Scene 3, the rocky hill at night: dark grass, moss and grey grit round the rocks. */
+/** Scene 4, the rocky hill at night: dark grass, moss and grey grit round the rocks. */
 export function summonTint() {
   const lawn = grass([0x485846, 0x4f5f4c, 0x566650, 0x5c6c55], [0x8a9478]);
   return (x, z, h) => {
@@ -67,7 +81,7 @@ export function summonTint() {
   };
 }
 
-/** Scene 4, the midnight work site: trodden earth with stone chips in the wooded field. */
+/** Scene 5, the midnight work site: trodden earth with stone chips in the wooded field. */
 export function buildersTint() {
   const lawn = grass([0x63735a, 0x6b7b61, 0x738366, 0x7a8a6b], [0x9aa48a]);
   const site = earth([0x948a72, 0x9c927a, 0xa49a82], 0x857c66, 0xb4b0a8);
@@ -86,7 +100,7 @@ function riceFields(x0, count, width, z0, z1, tones, dike) {
   };
 }
 
-/** Scene 5, the village at night: packed earth before the porch, rice fields to the east. */
+/** Scene 6, the village at night: packed earth before the porch, rice fields to the east. */
 export function worryTint(L) {
   const lawn = grass([0x475742, 0x4d5d48, 0x536350], [0x7a8670]);
   const fields = riceFields(8.8, 8, 2.6, -20, 20, [[0x56684c, 0x5a6c50], [0x4a5b43, 0x4e5f46]], 0x5e5a44);
@@ -98,7 +112,7 @@ export function worryTint(L) {
   };
 }
 
-/** Scene 6, the village before dawn: the rice yard, the fields, scorched ground by the fires. */
+/** Scene 7, the village before dawn: the rice yard, the fields, scorched ground by the fires. */
 export function dawnTint(L, yard) {
   const lawn = grass([0x58674c, 0x5f6e52, 0x667558], [0x8e9478]);
   const fields = riceFields(yard.x + 5, 6, 2.2, yard.z - 12, yard.z + 6, [[0x6a7a55, 0x6e7e58], [0x5d6d4c, 0x61714f]], 0x6e6650);
@@ -112,7 +126,7 @@ export function dawnTint(L, yard) {
   };
 }
 
-/** Scene 7, the temple field by the river: the work site and the river's grassy banks. */
+/** Scene 8, the temple field by the river: the work site and the river's grassy banks. */
 export function fleeTint(L) {
   const lawn = grass([0x667254, 0x6d795c, 0x748062, 0x7a8668], [0xe8dcb8, 0xd8b84a]);
   const site = earth([0x928270, 0x9a8a74, 0xa2927c], 0x847462, 0xb6b0a8);
@@ -125,7 +139,7 @@ export function fleeTint(L) {
   };
 }
 
-/** Scene 8, the Prambanan field at sunrise: dusty plazas before the temples, flowery grass. */
+/** Scene 9, the Prambanan field at sunrise: dusty plazas before the temples, flowery grass. */
 export function finaleTint() {
   const lawn = grass([0x7c885c, 0x849064, 0x8c986a, 0x94a070], [0xf4ecd0, 0xeac04a, 0xe8a0a8]);
   const dust = earth([0xa69379, 0xae9b81, 0xb6a389], 0x9a8870, 0xcabca4);
@@ -133,6 +147,19 @@ export function finaleTint() {
   return (x, z, h) => {
     if (inRect(x, z, 1.7, .9, 13.4, 10.2)) return dust(x, z, h);
     if (inRect(x, z, 4.42, -4.02, 17.8, 9.1)) return stone(x, z, h);
+    return lawn(x, z, h);
+  };
+}
+
+/** Scene 10, Prambanan today: tidy lawns, a pale stone path to the main temple and its plaza. */
+export function todayTint(L) {
+  const lawn = grass([0x86a05a, 0x8ea861, 0x97b069, 0xa0b871], [0xf6ecc8, 0xf0c54e]);
+  const path = earth([0xc4b69a, 0xccbea2, 0xd4c6aa], 0xb4a68a, 0xe4dac4);
+  const plaza = earth([0xa89c88, 0xb0a490, 0xb8ac98], 0x9a8e7c, 0xcac0ae);
+  return (x, z, h) => {
+    if (inRect(x, z, 0, L.main.z + .6, 25, 11.5)) return plaza(x, z, h);
+    if (Math.hypot((x - .4) / 1.25, z + .3) < 3 + .12 * wobble(x, z)) return path(x, z, h);
+    if (Math.abs(x) < 1.5 && z > L.main.z && z < 40) return path(x, z, h);
     return lawn(x, z, h);
   };
 }

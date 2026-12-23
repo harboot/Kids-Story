@@ -7,11 +7,11 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createPalacePerson } from './characters.js';
-import { createGarden, GARDEN, gardenGround } from './garden.js';
+import { createGarden, gardenAir, gardenGround, moveGarden } from './garden.js';
 import { addMountainFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
 
-// Scene 2: the palace garden at golden dusk. Rara walks by the lotus pool thinking,
+// Scene 3: the palace garden at golden dusk. Rara walks by the lotus pool thinking,
 // gets an idea, turns to Bandung and opens her arms wide: "a thousand temples!".
 // Bandung nods, sure of himself. The camera stands on one spot and turns in place.
 export const CONDITION_STEPS = Object.freeze({ walk: [0, 3], idea: [3.2, 4.7], ask: [4.9, 7.7], nod: [7.9, 9.8], settle: 10.8 });
@@ -49,7 +49,7 @@ export const THOUSAND_REPLAY = Object.freeze({
     { t: 3.6, look: [.1, 1.3, 1.15], angle: .12, distance: 4.1, height: .3 },
   ],
 });
-export const conditionGround = gardenGround;
+export const conditionGround = (x, z) => gardenGround(x, z);
 
 export function createConditionScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'condition'),
@@ -77,11 +77,10 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     start() { askAgain.start(); sound('condition'); },
     react() { rara.onTap(); },
   });
-  let heading = start.yaw, idle = 0, wings = 0, circle = 0;
+  const air = gardenAir();
+  let heading = start.yaw;
 
   function update(dt) {
-    idle += dt;
-    wings += dt * 10;
     const t = clock.update(dt), again = askAgain.update(dt);
     if (!reducedMotion()) {
       if (clock.passed(S.idea[0])) sound('greet');
@@ -107,43 +106,12 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     bandung.pose(dt, { bow: .35 * nodding * Math.max(0, Math.sin((t - S.nod[0]) * 6)), gesture: .5 * nodding,
       talking: nodding > .5 && t < S.nod[1] - .6, expression: 'smile', look: 0 });
 
-    // The koi leaps from the pool and lands with a ripple.
-    const jump = leap.update(dt);
-    garden.koi.visible = jump >= 0 && jump < 1.2;
-    if (garden.koi.visible) {
-      const k = jump / 1.2;
-      garden.koi.position.set(GARDEN.pool.x + .8 - .6 * k, .05 + .9 * Math.sin(Math.PI * k), GARDEN.pool.z + .2);
-      garden.koi.rotation.x = -1.2 + 2.4 * k;
-    }
-    const wave = jump < 0 ? -1 : (jump - 1.1) / 1.1;
-    garden.ripple.visible = wave > 0 && wave < 1;
-    if (garden.ripple.visible) {
-      garden.ripple.scale.setScalar(.5 + 2 * wave);
-      garden.ripple.material.opacity = .8 * (1 - wave);
-    }
-    garden.lotus.forEach((flower, i) => { flower.rotation.y = .1 * Math.sin(idle * .6 + i); });
-    // Butterflies circle the bush, and fly wide on a tap.
-    const burst = flutter.update(dt);
-    const wide = burst < 0 ? 0 : hold(burst, [0, 1.8], .5);
-    circle += dt * (.8 + .5 * wide);
-    garden.butterflies.forEach(({ fly, wings: pair, phase }) => {
-      const a = circle + phase;
-      fly.position.set(Math.cos(a) * (.6 + .9 * wide), 1 + .2 * Math.sin(a * 2) + .6 * wide, Math.sin(a) * (.5 + .9 * wide));
-      fly.rotation.y = -a;
-      pair.forEach((wing, j) => { wing.rotation.z = (j ? 1 : -1) * .7 * Math.sin(wings + phase); });
-    });
-    // The peacock fans its tail into a wheel.
-    const show = fan.update(dt);
-    const open = show < 0 ? 0 : hold(show, [.1, 2], .5);
-    garden.peacock.tail.rotation.x = -1.35 * open;
-    garden.peacock.feathers.forEach(feather => { feather.rotation.y = feather.userData.spread * (.25 + .75 * open); });
-    garden.peacock.body.rotation.y = .25 * open * Math.sin(Math.max(0, show) * 3);
+    // The koi, the butterflies and the peacock (moveGarden in garden.js).
+    moveGarden(garden, air, dt, { jump: leap.update(dt), burst: flutter.update(dt), show: fan.update(dt) });
   }
 
   function reset() {
-    idle = 0;
-    wings = 0;
-    circle = 0;
+    Object.assign(air, gardenAir());
     heading = start.yaw;
     for (const action of [clock, askAgain, leap, flutter, fan, storyTap]) action.reset();
     rara.reset();

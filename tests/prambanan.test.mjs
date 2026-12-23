@@ -10,6 +10,8 @@ import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } fr
 import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
 import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
+import { DANCE_REPLAY, MORNING_INTRO, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
+import { GLOW_AGAIN, TODAY_INTRO, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -21,7 +23,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Proposal cameras clear the palace
 test('Bandung bows and asks, Rara looks down, and her story tap replays the doubt', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('proposal'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('proposal'), 0);
+  assert.equal(at('proposal'), 1);
   const rara = scene.scene.getObjectByName('Rara Jonggrang');
   assert.ok(scene.scene.getObjectByName('Timber pendopo'));
   assert.equal(scene.scene.getObjectByName('Wooden lesung'), undefined);
@@ -42,7 +44,7 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   loader.unload();
 });
 
-checkScaleAndTempo(story, { scenery: /^(river-frog|site-torches|oil-lamp|porch-cat|kentongan|night-bats|fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
+checkScaleAndTempo(story, { scenery: /^(palace-gamelan|royal-procession|main-temple|evening-lanterns|river-frog|site-torches|oil-lamp|porch-cat|kentongan|night-bats|fireflies|full-moon|lotus-pool|garden-butterflies|palace-gong|bamboo-music|rice-mouse|proud-rooster|stone-pile|lesung|dawn-rooster|unfinished-stone|courtyard-doves)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
@@ -52,7 +54,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and
 test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temples; the koi and peacock replay', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('condition'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('condition'), 1);
+  assert.equal(at('condition'), 2);
   assert.ok(scene.scene.getObjectByName('Lotus pool'));
   assert.equal(scene.scene.getObjectsByProperty('name', 'Split gate tower').length, 2);
   assert.equal(scene.scene.getObjectByName('Wooden village house'), undefined);
@@ -88,7 +90,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Summon cameras clear the hill and
 
 test('Bandung sits still with closed eyes and the spirits rise one by one, then bow', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('summon'));
-  assert.equal(at('summon'), 2);
+  assert.equal(at('summon'), 3);
   const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
   const moon = scene.scene.getObjectByName('Rising full moon');
   assert.equal(spirits.length, 6);
@@ -145,7 +147,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Porch cameras clear the house and
 
 test('Rara steps onto the porch, the far temples appear one by one, and she worries, then has an idea', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('worry'));
-  assert.equal(at('worry'), 4);
+  assert.equal(at('worry'), 5);
   const rara = scene.scene.getObjectByName('Rara Jonggrang');
   const batch = scene.scene.getObjectByName('Temple bases');
   const all = batch.instanceMatrix.count;
@@ -176,7 +178,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the vill
 test('the women pound rice, the straw fires make the sky glow, and the rooster crows on his basket', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('false-dawn'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('false-dawn'), 5);
+  assert.equal(at('false-dawn'), 6);
   assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
   assert.equal(scene.scene.getObjectByName('Night builder'), undefined);
   const sky = scene.scene.background.getHex();
@@ -213,7 +215,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Flee cameras clear the half-built
 test('the spirits look up at the glow, drop the last stone and fly away from the unfinished temple', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('flee'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('flee'), 6);
+  assert.equal(at('flee'), 7);
   const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
   const stone = scene.scene.getObjectByName('Unfinished temple stone');
   const half = scene.scene.getObjectByName('Unfinished last temple');
@@ -243,7 +245,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears th
 
 test('Bandung counts the temples, turns to Rara, she gently turns to stone and the sun rises', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.at(-2).id, 'statue');
+  assert.equal(at('statue'), 8);
   assert.equal(factories.at(-1).id, 'full-story');
   const cues = [];
   const { loader, scene } = buildScene(factories, at('statue'), { playCue: cue => cues.push(cue) });
@@ -351,3 +353,80 @@ test('night builders face the main temple and move beside the tropical river', (
   loader.unload();
 });
 
+const runner = scene => seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+
+test('Prambanan has ten scenes and a reading page, from her garden to today', () => {
+  assert.deepEqual(story.load().sceneFactories.map(entry => entry.id),
+    ['garden', 'proposal', 'condition', 'summon', 'builders', 'worry', 'false-dawn', 'flee', 'statue', 'today', 'full-story']);
+  assert.deepEqual(story.scenes.map(entry => entry.id), story.load().sceneFactories.map(entry => entry.id));
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Morning garden cameras clear the gate, trees and gamelan at scale ${scale}`, () => {
+  for (const plan of [MORNING_INTRO, DANCE_REPLAY]) assertCameraClear(plan, morningGround, 36, scale, MORNING_POSE);
+});
+
+test('Rara feeds the stag from her hand, dances, and the procession comes to the gate', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('garden'), { playCue: cue => cues.push(cue) });
+  const advance = runner(scene), named = name => scene.scene.getObjectByName(name);
+  const rara = named('Rara Jonggrang'), procession = named('Royal procession'), treat = named('Leaves in her hand');
+  const start = rara.position.clone();
+  advance(1);
+  scene.scene.updateMatrixWorld(true);
+  const hand = treat.getWorldPosition(start.clone()), muzzle = named('Garden stag').getObjectByName('Deer head').localToWorld(start.clone().set(0, -.02, .27));
+  assert.ok(hand.distanceTo(muzzle) < .2, `the stag reaches her hand (${hand.distanceTo(muzzle).toFixed(2)} away)`);
+  advance(MORNING_STEPS.dance[0] + 1 - 1);
+  assert.ok(Math.abs(rara.position.x - MORNING_LAYOUT.rara.dance[0]) < .01, 'she is on the dance floor');
+  assert.ok(cues.includes(SOUNDS.gamelan));
+  assert.ok(procession.position.z < -18, 'the procession is still far away');
+  advance(MORNING_STEPS.settle + 2 - MORNING_STEPS.dance[0] - 1);
+  assert.equal(procession.position.z, MORNING_LAYOUT.procession.to);
+  assert.ok(cues.includes(SOUNDS.procession));
+  const target = scene.tapTargets.find(entry => entry.id === 'rara');
+  assert.ok(target.cinematic());
+  target.onTap();
+  const yaw = rara.rotation.y;
+  advance(2.6);
+  assert.ok(Math.abs(rara.rotation.y - yaw) > 1, 'she turns as she dances again');
+  assert.equal(target.cinematic(), null);
+  scene.reset();
+  assert.deepEqual(rara.position.toArray(), start.toArray());
+  assert.equal(procession.position.z, MORNING_LAYOUT.procession.from);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`Today cameras clear the statue, lanterns and temples at scale ${scale}`, () => {
+  for (const plan of [TODAY_INTRO, GLOW_AGAIN]) assertCameraClear(plan, todayGround, 36, scale, TODAY_POSE);
+});
+
+test('the children run to the guide, the statue shines softly and the lanterns light', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('today'), { playCue: cue => cues.push(cue) });
+  const advance = runner(scene), named = name => scene.scene.getObjectByName(name);
+  const girl = named('Visiting girl'), start = girl.position.clone();
+  let stone, glass;
+  named('Stone Rara').traverse(node => { if (node.isMesh && node.material.emissive?.getHex()) stone = node.material; });
+  named('Evening lanterns').traverse(node => { if (node.isMesh && node.material.emissive?.getHex()) glass = node.material; });
+  assert.equal(stone.emissiveIntensity, 0);
+  assert.equal(glass.emissiveIntensity, 0);
+  advance(TODAY_STEPS.tell[0] + .5);
+  const [x, , z] = TODAY_LAYOUT.girl.path.at(-1);
+  assert.ok(Math.hypot(girl.position.x - x, girl.position.z - z) < .01, 'she has reached the guide');
+  advance(TODAY_STEPS.glow[0] + 1.4 - TODAY_STEPS.tell[0] - .5);
+  assert.ok(stone.emissiveIntensity > .4);
+  assert.ok(cues.includes(SOUNDS.statueGlow));
+  advance(TODAY_STEPS.settle + 2 - TODAY_STEPS.glow[0] - 1.4);
+  assert.equal(stone.emissiveIntensity, 0);
+  assert.ok(glass.emissiveIntensity > .6);
+  assert.equal(named('Doves over the temples').visible, false);
+  const target = scene.tapTargets.find(entry => entry.id === 'rara-statue');
+  assert.ok(target.cinematic());
+  target.onTap();
+  advance(2.2);
+  assert.ok(stone.emissiveIntensity > .4);
+  scene.reset();
+  assert.equal(stone.emissiveIntensity, 0);
+  assert.equal(glass.emissiveIntensity, 0);
+  assert.deepEqual(girl.position.toArray(), start.toArray());
+  loader.unload();
+});

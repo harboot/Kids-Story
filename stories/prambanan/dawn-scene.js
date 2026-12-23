@@ -12,7 +12,7 @@ import { addMountainFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
 import { addForest, createRiceYard, createWoodenHouse, riceYard, riceYardHouse } from './village.js';
 
-// Scene 6: the village rice yard before dawn. The women pound rice in the lesung,
+// Scene 7: the village rice yard before dawn. The women pound rice in the lesung,
 // straw fires blaze at the eastern edge of the fields so the sky glows orange, and
 // the rooster hops onto his basket and crows. No temples here.
 export const DAWN_STEPS = Object.freeze({ pound: [.5, 4.4], fire: [3.6, 7.4], crow: [7.6, 9.8], settle: 10.8 });

@@ -12,7 +12,7 @@ import { metadata } from './metadata.js';
 import { createBuilders } from './midnight-scene.js';
 import { addForest } from './village.js';
 
-// Scene 3: a rocky hill at the edge of the forest under a rising full moon. Bandung
+// Scene 4: a rocky hill at the edge of the forest under a rising full moon. Bandung
 // sits very still on a flat rock with his eyes closed; blue light glows from the
 // ground and the spirits rise one by one, then line up and bow to him.
 export const SUMMON_STEPS = Object.freeze({ still: [.4, 3.6], glow: [3.4, 4.6], rise: [4.2, 7.8], bow: [8.2, 9.9], settle: 10.8 });
