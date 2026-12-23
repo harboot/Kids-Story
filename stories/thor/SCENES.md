@@ -5,9 +5,14 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 ## Modul bersama
 
 - `thor.js` — `createThor(THREE, scene, kit, { x, z, yaw, hammer, sound })`. Kanal pose `THOR_POSES`: walk, wave,
-  windup, cast, reach, raise, laugh, lookUp. Tangan kiri otomatis di pinggang kalau bebas. `onTap()` memutar reaksi
+  windup, cast, reach, raise, laugh, lookUp, stretch, pat, scratch, beard, shrug, kneel, lie, sit, knees. `reactions`
+  memilih reaksi ketuk per scene. `seat` = tinggi pinggul saat berbaring/duduk, `gaze` = arah kepala,
+  `expression: 'sleepy'` = mata tertutup. Tangan kiri otomatis di pinggang kalau bebas. `onTap()` memutar reaksi
   berikutnya (raise, laugh) dan mengembalikan namanya, jadi scene bisa menambah petir. `hammer: false` untuk scene
   saat palunya hilang (`thor.hammer` = null). Kepang janggut dan rambut ada di `sway`.
+- `camera.js` — `thorPose([x, z], options)`: pose kamera bermain untuk semua scene, berpusat pada Thor dan 40% lebih
+  dekat dari versi pertama. Pakai ini di setiap scene baru.
+- `chamber.js` — `createChamber` (kamar Thor dan benda-bendanya), `chamberGround`, `createBeardFinds`.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -23,5 +28,13 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   8,7 → petir di 10,2 → sorakan. Kamera mengitari Thor (`TRAINING_POSE`).
 - Ketuk Thor: bergantian antara lemparan (`THROW_CINEMATIC`) dan reaksinya sendiri (petir, lalu tertawa). Ketukan
   saat palu masih terbang dijawab anak-anak.
+- `chase()` membuat kamera mengikuti jalur palu (`FLIGHT_PATH`), di opening dan di story tap.
 - Tes: `tests/thor.test.mjs`.
 - Thumbnail belum ada: `story.js` memakai logo bersama, yang tidak ikut slideshow pembuka.
+
+## Scene 2: The Missing Hammer (`missing-scene.js`)
+
+- Opening 13,8 dtk (`MISSING_STEPS`): tidur → bangun → duduk di tepi ranjang, meregang → meraba dudukan palu → berjalan
+  ke ujung ranjang, berlutut → ke tengah kamar, berteriak. Kamera selalu dekat Thor; putaran dibatasi (`turnLimit`).
+- Ketuk Thor: bergantian antara janggut (`BEARD_CINEMATIC`) dan reaksinya (menggaruk kepala, mengangkat bahu).
+- Sinar matahari ada di akar scene, bukan di jendela, supaya ketukan pada Thor tidak mengenai jendela.

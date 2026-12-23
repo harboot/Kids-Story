@@ -16,11 +16,17 @@ import { createMjolnir } from './hammer.js';
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave (left hand), windup (the hammer far back), cast (the throwing arm out),
 //   reach (the right hand out for the hammer), raise (the hammer high over his head),
-//   laugh (head back, beard shaking), lookUp
+//   laugh (head back, beard shaking), lookUp, stretch (both arms up), pat (the right hand
+//   feels for something in front of him), scratch (his head), beard (both hands in it),
+//   shrug (both arms out), kneel (on his knees, head low, to look under something),
+//   lie (on his back), sit (hips bent), knees (bent over an edge)
+// `lie` and `sit` rest his hips at `thor.seat` above the floor; going from lie 1, sit 0 to
+// lie 0, sit 1 he sits up while his legs stay flat. `thor.gaze` ({ yaw, pitch }) turns his head.
 // Whenever his left hand is free it rests on his hip.
-export const THOR_POSES = Object.freeze(['walk', 'wave', 'windup', 'cast', 'reach', 'raise', 'laugh', 'lookUp']);
+export const THOR_POSES = Object.freeze(['walk', 'wave', 'windup', 'cast', 'reach', 'raise', 'laugh', 'lookUp',
+  'stretch', 'pat', 'scratch', 'beard', 'shrug', 'kneel', 'lie', 'sit', 'knees']);
 export const THOR_HEIGHT = 2.05;
-/** What his taps show, in turn. A scene may answer the raised hammer with thunder. */
+/** What his taps show, in turn (a scene may pass its own list). A scene may answer the raised hammer with thunder. */
 export const THOR_REACTIONS = Object.freeze(['raise', 'laugh']);
 const REACTION = 2.5, SPEED = 2.2, TAU = Math.PI * 2;
 const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
@@ -140,8 +146,11 @@ function dressBody(THREE, kit, joint, { gold }) {
   }
 }
 
+/** The sound of each reaction (audio.js). */
+const VOICE = Object.freeze({ laugh: 'laugh', scratch: 'hmm', shrug: 'huh' });
+
 /** Thor at (x, z) facing `yaw`. `hammer: false` for the scenes in which it is gone. */
-export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = true, sound = () => {} } = {}) {
+export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = true, reactions = THOR_REACTIONS, sound = () => {} } = {}) {
   const rig = createHumanoidCharacter(LOOK);
   const object = addGroup(THREE, scene, 'Thor', x, 0, z, yaw), body = addGroup(THREE, object, 'Thor body');
   body.add(rig.root);
@@ -157,31 +166,42 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
 
   const travel = createTravel({ x, z, yaw }, THOR_POSES), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 6.8 });
   const wanted = Object.fromEntries(THOR_POSES.map(name => [name, 0])), shown = { ...wanted };
-  const tap = createTapReaction({ duration: REACTION, variations: THOR_REACTIONS.length,
-    apply(t, v) { for (const name of THOR_REACTIONS) wanted[name] = name === THOR_REACTIONS[v] ? hold(t * REACTION, [.05, 1.7], .7) : 0; },
-    rest() { for (const name of THOR_REACTIONS) wanted[name] = 0; } });
+  const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
+    apply(t, v) { for (const name of reactions) wanted[name] = name === reactions[v] ? hold(t * REACTION, [.05, 1.7], .7) : 0; },
+    rest() { for (const name of reactions) wanted[name] = 0; } });
   let time = 0, swing = 0, chuckle = 0;
 
   const thor = {
     id: 'thor', name: 'Thor', object, body, rig, joint, travel, hammer: mjolnir, height: THOR_HEIGHT, expression: 'smile',
+    /** How high his hips rest when he lies or sits, and where his head turns (radians). */
+    seat: .9, gaze: { yaw: 0, pitch: 0 },
     hit: createHitBox(THREE, object, { y: THOR_HEIGHT * .55, radius: THOR_HEIGHT * .36, name: 'Thor hit area' }),
     get busy() { return tap.active || THOR_POSES.some(name => shown[name] > .03); },
     /** How strongly a pose shows now, from the scene or a reaction. */
     pose: name => Math.max(travel[name], shown[name]),
     /** Plays the next reaction and returns its name. */
-    onTap() { const name = THOR_REACTIONS[tap.trigger()]; sound(name === 'laugh' ? 'laugh' : 'hello'); return name; },
+    onTap() { const name = reactions[tap.trigger()]; sound(VOICE[name] ?? 'hello'); return name; },
     update(dt) {
       const step = dt > 0 ? dt : 0;
       time += step; swing += step * 5.6; chuckle += step * 11;
       tap.update(step);
       // A second tap mid-reaction blends over instead of jumping.
-      for (const name of THOR_REACTIONS) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
+      for (const name of reactions) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
       const p = thor.pose, walk = p('walk'), wave = p('wave'), windup = p('windup'), cast = p('cast'), reach = p('reach'), raise = p('raise'), laugh = p('laugh');
-      const right = Math.min(1, windup + cast + reach + raise), hip = (1 - walk) * (1 - Math.min(1, wave + windup + cast + reach * .6));
+      const stretch = p('stretch'), pat = p('pat'), scratch = p('scratch'), beard = p('beard'), shrug = p('shrug'), kneel = p('kneel'), lie = p('lie'), sit = p('sit'), knees = p('knees');
+      const both = stretch + beard + shrug + kneel + lie + sit;
+      const right = Math.min(1, windup + cast + reach + raise + pat + scratch + both), hip = (1 - walk) * (1 - Math.min(1, wave + windup + cast + reach * .6 + both));
       rig.reset();
       mover.update(travel);
       const breath = Math.sin(time * 1.7), shake = Math.sin(chuckle) * laugh;
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { hip: .5, knee: .55, arm: .34, bob: .035, armFree: 1 - Math.max(right, wave) }) + .006 * breath * (1 - walk) + .008 * shake;
+      // His body leans round his hips, so that they stay on the bed (or over his knees).
+      const hipY = rig.joints.get('hips').position.y, rest = Math.min(1, lie + sit), lean = -Math.PI / 2 * lie + 1.1 * kneel;
+      body.position.y += hipY + (thor.seat - hipY) * rest - .42 * kneel - hipY * Math.cos(lean);
+      body.position.z = -hipY * Math.sin(lean); body.rotation.x = lean;
+      turn('spine', .25 * kneel + .12 * pat - .1 * stretch); turn('chest', .3 * kneel + .2 * pat - .12 * stretch + .03 * breath * lie);
+      turn('head', -.5 * kneel + .12 * beard + .1 * scratch - .15 * stretch + thor.gaze.pitch, thor.gaze.yaw, .16 * scratch - .12 * shrug);
+      for (const side of ['left', 'right']) { turn(`${side}Hip`, -Math.PI / 2 * sit - 1.1 * kneel); turn(`${side}Knee`, 1.4 * knees + 1.5 * kneel); turn(`${side}Ankle`, .6 * kneel); }
       turn('chest', .02 * breath - .1 * raise - .1 * laugh + .02 * shake, -.38 * windup + .34 * cast + .12 * reach);
       turn('spine', -.05 * laugh, -.2 * windup + .16 * cast);
       turn('head', .02 * breath - .3 * p('lookUp') - .12 * raise - .28 * laugh + .03 * shake, .12 * Math.sin(time * .55) * (1 - right) * (1 - laugh) + .4 * windup - .35 * cast);
@@ -192,6 +212,11 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       wavePose(turn, wave, swing);
       turn('rightShoulder', -2.3 * windup - 1.5 * cast - 1.45 * reach - 2.6 * raise, 0, -.3 * windup + .04 * cast - .02 * raise);
       turn('rightElbow', -1.15 * windup - .08 * cast - .16 * reach - .1 * raise);
+      turn('rightShoulder', -1.2 * pat - 2.4 * scratch, -.6 * pat, .3 * scratch); turn('rightElbow', -.8 * pat - .12 * pat * Math.sin(swing * 1.3) - 1.2 * scratch - .14 * scratch * Math.sin(swing * 1.5));
+      for (const [side, s] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -2.5 * stretch - .15 * beard - .25 * shrug - 1.45 * kneel - .2 * sit * (1 - Math.min(1, stretch + (s < 0 ? pat : 0))), -s * beard, s * (.3 * stretch + 1.35 * beard + .65 * shrug));
+        turn(`${side}Elbow`, -.35 * stretch - 2 * beard + .12 * beard * Math.sin(swing * 1.2 + s) - 1.25 * shrug - .75 * kneel - .5 * sit * (1 - Math.min(1, stretch + (s < 0 ? pat : 0))));
+      }
       // The free arm balances the throw.
       turn('leftShoulder', -1.1 * windup + .5 * cast - .35 * reach, 0, .35 * windup + .3 * cast + .2 * reach); turn('leftElbow', -.25 * windup - .3 * cast);
       // A wide stance: weight on the back foot, then on the front one.
@@ -199,16 +224,17 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       turn('leftHip', -.34 * wide, 0, .1 * wide); turn('leftKnee', .3 * wide);
       turn('rightHip', .22 * wide, 0, -.1 * wide); turn('rightKnee', .2 * windup);
       body.position.y -= .045 * wide;
-      for (const { link, x: rest, z: side, phase, beard } of sway) {
-        link.rotation.x = rest + .05 * Math.sin(time * 1.5 + phase) + (.1 * Math.sin(gait.phase * 2 + phase)) * walk + .1 * shake * beard;
+      for (const { link, x: hang, z: side, phase, beard: loose } of sway) {
+        link.rotation.x = hang + .05 * Math.sin(time * 1.5 + phase) + (.1 * Math.sin(gait.phase * 2 + phase)) * walk + .1 * shake * loose + .16 * beard * loose * Math.sin(swing * 1.2 + phase);
         link.rotation.z = side + .04 * Math.sin(time * 1.1 + phase) + .09 * Math.sin(gait.phase + phase) * walk;
       }
-      face.update(step, { expression: laugh > .4 || raise > .6 ? 'surprised' : thor.expression, talking: laugh > .4 });
+      const sleepy = thor.expression === 'sleepy';
+      face.update(step, { expression: laugh > .4 || raise > .6 || stretch > .6 ? 'surprised' : sleepy ? 'neutral' : thor.expression, closed: sleepy, talking: laugh > .4 });
     },
     reset() {
       tap.reset(); resetTravel(travel); mover.reset(); gait.reset(); face.reset(); mjolnir?.glow(0);
       for (const name of THOR_POSES) shown[name] = 0;
-      time = swing = chuckle = 0; thor.expression = 'smile'; object.position.y = 0;
+      time = swing = chuckle = 0; thor.expression = 'smile'; thor.gaze.yaw = thor.gaze.pitch = 0; object.position.y = 0;
       thor.update(0);
     },
   };

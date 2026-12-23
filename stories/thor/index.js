@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createMissingScene } from './missing-scene.js';
 import { createTrainingScene } from './training-scene.js';
 
 export default {
@@ -6,6 +7,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'training', build: createTrainingScene },
+      { id: 'missing', build: createMissingScene },
     ] };
   },
 };

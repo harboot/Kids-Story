@@ -1,5 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
+import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
@@ -8,6 +9,7 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createEagles, createGoat, createRavens } from './animals.js';
 import { asgardGround, createAsgard, createStoneStack } from './asgard.js';
 import { createStorySound, music } from './audio.js';
+import { thorPose } from './camera.js';
 import { HAMMER_TIP, createHammerFlight } from './hammer.js';
 import { metadata } from './metadata.js';
 import { createFolk } from './people.js';
@@ -21,7 +23,7 @@ import { createThor } from './thor.js';
 export const TRAINING_LAYOUT = Object.freeze({
   thor: Object.freeze({ x: 0, z: .8, yaw: .15 }), from: Object.freeze([0, -4.6]),
   thrud: Object.freeze({ x: 4.7, z: 2.6, yaw: -1.35 }), magni: Object.freeze({ x: 5.7, z: 1.3, yaw: -1.5 }),
-  goats: Object.freeze([Object.freeze({ id: 'tanngrisnir', x: -3.9, z: 4.7, yaw: 1.5 }), Object.freeze({ id: 'tanngnjostr', x: -5.6, z: 3.9, yaw: 1.15 })]),
+  goats: Object.freeze([Object.freeze({ id: 'tanngrisnir', x: -4.6, z: 5.6, yaw: 1.9 }), Object.freeze({ id: 'tanngnjostr', x: -6.1, z: 4.3, yaw: 1.5 })]),
   stacks: Object.freeze([Object.freeze([5.2, -2.6]), Object.freeze([0, -6.4]), Object.freeze([-5.2, -2.6])]),
 });
 const L = TRAINING_LAYOUT;
@@ -38,18 +40,29 @@ export const trainingGround = (x, z) => {
   if ([L.thrud, L.magni, ...L.goats].some(one => near(one.x, one.z, 1.1))) return 1.9;
   return asgardGround(x, z);
 };
-// The camera turns round Thor (he is the centre of every scene; user, 2026-12-23).
-export const TRAINING_POSE = Object.freeze({ position: [1.1, 3.6, 8.2], target: [0, 1.35, .8], lookUpLimit: 55, orbitGround: trainingGround });
+export const TRAINING_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: trainingGround });
+/**
+ * While the hammer flies the camera flies with it (user, 2026-12-23): behind it and a
+ * little to the inside of the ring, so that the stones fall beside the camera, until it
+ * comes back to Thor's hand. `release` is when it leaves his hand.
+ */
+const way = createPathMover(FLIGHT_PATH.map(point => [...point]));
+const chase = release => [.24, .33, .42, .51, .6, .69, .78, .87, .97].map(u => {
+  const { position: [x, y, z], yaw } = way.progress(u), inward = Math.hypot(x, z + 2.2);
+  const dx = -Math.sin(yaw) * .7 - x / inward * .75, dz = -Math.cos(yaw) * .7 - (z + 2.2) / inward * .75;
+  return { t: release + u * FLIGHT_TIME, look: [x, y, z], angle: Math.atan2(dx, dz), distance: 2.9, height: .85 };
+});
 export const TRAINING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 4.6, -18], angle: .42, distance: 17, height: 3.2 }, // the hall with its golden shields
-    { t: 2.7, look: [0, 1.4, 0], angle: .22, distance: 5.2, height: .7 }, // here he comes
-    { t: 4.7, look: [.2, 1.5, .6], angle: .75, distance: 4.8, height: .9 }, // the throw
-    { t: 6.8, look: [0, 1.3, -2.2], angle: .3, distance: 9.4, height: 3.2 }, // round the ring it flies
-    { t: 8.8, look: [-.1, 1.6, .8], angle: -.45, distance: 4.9, height: .8 }, // back in his hand
-    { t: 10.6, look: [0, 2.25, .8], angle: -.12, distance: 6.2, height: -.5 }, // thunder
-    { t: 12.2, look: [0, 1.6, .8], angle: .1, distance: 6.6, height: 1.3 },
+    { t: 0, look: [0, 1.9, -4.6], angle: .5, distance: 7, height: 1.2 }, // he comes out of his golden hall
+    { t: 1.6, look: [0, 1.6, -1.9], angle: .35, distance: 4.4, height: .6 },
+    { t: 3, look: [0, 1.5, .8], angle: .3, distance: 3.2, height: .55 },
+    { t: 4.8, look: [.2, 1.55, .7], angle: .8, distance: 3.2, height: .75 }, // the throw
+    ...chase(S.release), // with the hammer round the ring
+    { t: 9.3, look: [0, 1.6, .8], angle: -.6, distance: 3.3, height: .6 }, // back in his hand
+    { t: 10.7, look: [0, 2, .8], angle: -.15, distance: 4.2, height: -.2 }, // thunder
+    { t: 12.2, look: [0, 1.5, .8], angle: .1, distance: 4, height: .9 },
   ],
 });
 // His story tap: the hammer flies round the ring once more.
@@ -57,9 +70,9 @@ export const THROW = Object.freeze({ release: 1.6, end: 1.6 + FLIGHT_TIME + 1.7 
 export const THROW_CINEMATIC = Object.freeze({
   duration: THROW.end, fromPose: true, absolute: true,
   keys: [
-    { t: 1.4, look: [.2, 1.5, .6], angle: .55, distance: 5.6, height: 1.1 },
-    { t: 3.6, look: [0, 1.3, -2], angle: .25, distance: 9.4, height: 3 },
-    { t: 5.4, look: [-.1, 1.6, .8], angle: -.35, distance: 5.4, height: 1 },
+    { t: 1.3, look: [.2, 1.55, .7], angle: .7, distance: 3.4, height: .8 },
+    ...chase(THROW.release),
+    { t: 5.9, look: [0, 1.6, .8], angle: -.5, distance: 3.4, height: .7 },
   ],
 });
 // The other tap: he lifts the hammer and a bolt answers.
