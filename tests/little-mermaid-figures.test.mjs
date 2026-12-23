@@ -47,9 +47,9 @@ for (const [name, build] of Object.entries(PEOPLE)) test(`${name}: a sound, ligh
     if (ray.intersectObject(root, true)[0]?.object === eyes) seen++;
   }
   assert.ok(seen >= 8, `eyes seen on ${seen} of 24 rays`);
-  const open = eyes.scale.y;
-  let least = open;
-  for (let i = 0; i < 300; i++) { character.life(1 / 60); least = Math.min(least, eyes.scale.y); }
+  // (Each figure starts at a random moment, perhaps in the middle of a blink.)
+  let open = eyes.scale.y, least = open;
+  for (let i = 0; i < 300; i++) { character.life(1 / 60); open = Math.max(open, eyes.scale.y); least = Math.min(least, eyes.scale.y); }
   assert.ok(least < open * .3, 'blinks');
   for (let i = 0; i < 120; i++) character.life(1 / 60, true);
   assert.ok(eyes.scale.y < open * .2, 'closed when asleep');
