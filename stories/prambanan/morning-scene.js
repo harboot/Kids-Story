@@ -7,6 +7,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createDeer } from './deer.js';
 import { createGamelan } from './gamelan.js';
@@ -215,7 +216,7 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
   mergeRigidParts(THREE, scene);
   const play = () => { if (!playing.active) playing.start(); sound('gamelan'); };
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.garden,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       attendant, dancer, stag, doe,

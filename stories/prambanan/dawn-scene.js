@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSetGround, dawnTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addMountainFlanks } from './landscape.js';
@@ -204,7 +205,7 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.falseDawn,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap }, ...pounders,
       { id: 'lesung', object: trough, hit: createHitBox(THREE, trough, { y: .61, radius: .87 }),

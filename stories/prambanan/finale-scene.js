@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSetGround, finaleTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
@@ -261,7 +262,7 @@ export function createFinaleScene({ THREE, scene, audio, reducedMotion = () => f
   scene.userData.liveShadows = true;
   mergeRigidParts(THREE,scene);
   return createStoryScene({...metadata.scenes.find(entry => entry.id === 'statue'),...FINALE_POSE,renderScene:scene,intro:FINALE_INTRO}).complete({
-    update,reset,
+    update, reset, music: MUSIC.statue,
     tapTargets:[
       { ...rara, onTap() { sound('statueRise'); } },
       { ...bandung, cinematic: storyTap.cinematic, onTap: storyTap.onTap },

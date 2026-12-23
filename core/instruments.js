@@ -15,7 +15,7 @@ export function createNoise(seed = 1) {
   };
 }
 
-// Struck and plucked instruments. `gain` evens them out with the flute and strings. `ring`: the note rings on past its written length;
+// Struck and plucked instruments. `gain` evens them out with the flute and strings. `ring`: how far the note rings on past its written length;
 // `lowRing`: how much longer low notes ring than high ones.
 const STRUCK = {
   guitar: { gain: 1.3, attack: .003, ring: 0, lowRing: .4, partials: [[1, 1, 1.1], [2, .7, .8], [3, .45, .55], [4, .3, .4], [5, .16, .3], [6, .1, .2], [7, .07, .15]] },
@@ -23,6 +23,11 @@ const STRUCK = {
   pizzicato: { gain: 1.5, attack: .004, ring: 1, lowRing: .4, partials: [[1, 1, .42], [2, .5, .28], [3, .28, .18], [4, .14, .12], [5, .08, .08]] },
   talempong: { gain: 1.25, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, 1], [2.02, .4, .55], [2.74, .26, .35], [4.2, .14, .16], [5.6, .07, .09]] }, // small bossed gongs
   gong: { gain: 1, attack: .012, ring: 1, lowRing: 0, partials: [[1, 1, 3.6], [1.008, .5, 3.6], [2, .55, 2.6], [2.76, .24, 1.6], [3.7, .14, 1], [5.2, .08, .5]] },
+  gongAgeng: { gain: 1, attack: .012, ring: 2.4, lowRing: 0, partials: [[1, 1, 3.6], [1.008, .5, 3.6], [2, .55, 2.6], [2.76, .24, 1.6], [3.7, .14, 1], [5.2, .08, .5]] }, // the big gong, which rings on
+  kenong: { gain: 1.2, attack: .004, ring: 1.4, lowRing: 0, partials: [[1, 1, 2], [1.52, .3, 1], [2.72, .22, .6], [4.1, .1, .25]] },
+  kethuk: { gain: 1.8, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .17], [1.52, .5, .12], [2.7, .2, .06]] },
+  saron: { gain: 1.5, attack: .002, ring: .3, lowRing: .3, partials: [[1, 1, 1.2], [2.76, .34, .4], [5.4, .16, .14]] }, // bronze bars, damped after the note
+  gender: { gain: 1.35, attack: .008, ring: 1, lowRing: .3, partials: [[1, 1, 2.2], [2.02, .1, .9], [4.1, .05, .3]] }, // soft bronze bars over tubes
   hasapi: { gain: 1.35, attack: .002, ring: 0, lowRing: .35, partials: [[1, 1, .8], [2.003, .8, .55], [3.01, .6, .4], [4.02, .3, .28], [5.03, .24, .2], [6.05, .12, .14]] }, // a small two-stringed lute
   garantung: { gain: 1.9, attack: .002, ring: 1, lowRing: .35, partials: [[1, 1, .38], [2.7, .32, .13], [5.3, .12, .05]] }, // a wooden xylophone
   taganing: { gain: 2.2, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, .34], [1.59, .5, .2], [2.14, .3, .13], [2.9, .16, .08]] }, // tuned drums
@@ -38,7 +43,7 @@ const STRUCK = {
 function struck({ gain, attack, ring, lowRing, partials }, pitch, seconds, rate) {
   const frequency = pitchToFrequency(pitch), stretch = (440 / frequency) ** lowRing;
   const longest = Math.max(...partials.map(([, , fade]) => fade)) * stretch;
-  const release = .08, end = ring ? Math.min(longest, seconds + 1.6) : Math.min(longest, seconds + release);
+  const release = .08, end = ring ? Math.min(longest, seconds + 1.6 * ring) : Math.min(longest, seconds + release);
   const out = new Float32Array(Math.ceil(end * rate));
   for (const [ratio, strength, fade] of partials) {
     const step = TAU * frequency * ratio / rate;

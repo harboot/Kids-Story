@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { buildersTint, createSetGround } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addTropicalFlanks } from './landscape.js';
@@ -239,7 +240,7 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   reset();
   mergeRigidParts(THREE,scene);
   return createStoryScene({...metadata.scenes.find(entry => entry.id === 'builders'), ...MIDNIGHT_POSE, renderScene:scene, intro:MIDNIGHT_INTRO}).complete({
-    update,reset,
+    update, reset, music: MUSIC.builders,
     tapTargets: [{ ...bandung, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       {id:'night-builder',object:builders[0].actor,hit:createHitBox(THREE,builders[0].actor,{y:.78,radius:.56}),
         onTap(){ if (!joke.active) { joke.start(); sound('builderOops'); } }},
