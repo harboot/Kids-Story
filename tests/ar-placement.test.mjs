@@ -247,3 +247,13 @@ test('unplaced preloaded model is disposed when AR closes', async () => {
   assert.equal(disposed, 1);
   assert.equal(f.scene.children.length, 0);
 });
+test('a model faces the viewer at 45 degrees, or at the angle it gives itself', async () => {
+  for (const [yaw, expected] of [[undefined, Math.PI / 4], [0, 0]]) {
+    const object = new THREE.Group(), f = fixture(() => ({ object, yaw })), session = new Session();
+    await f.placement.start(session, f.space);
+    f.placement.update(f.frame([horizontal()]));
+    session.tap();
+    assert.ok(Math.abs(object.rotation.y - Math.atan2(-1, 3) - expected) < 1e-9);
+    f.placement.stop();
+  }
+});

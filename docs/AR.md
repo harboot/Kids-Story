@@ -80,6 +80,14 @@ or cheers by herself (first after 3.5s, then every 7s); the fish give way just b
 that, up to about 57 cm, and come back. Silent, no taps, same shared controls
 (`stories/little-mermaid/ar-adapter.js`). Not yet validated on a real Android phone.
 
+The Three Little Pigs, last scene (10, The Complete Story): Pip, Pod and Penny stand
+close together, one meter across in all. Pip holds a sheaf of straw, Pod a bundle of
+sticks, Penny a stack of three bricks. Each has its own program of gestures over 16 s
+(Pip dances, waves, giggles; Pod shows his sticks, marches, hops his hat; Penny tosses
+a brick, shows her bricks, sways), ending with one cheer all together
+(`stories/three-little-pigs/ar-adapter.js`). The row faces the viewer: a factory may
+return its own `yaw` instead of the usual 45 degrees. Not yet validated on Android.
+
 A story's `arText` (`{ character, place }`) gives the wording of the scanning hint
 and of the place button; without it they stay neutral.
 

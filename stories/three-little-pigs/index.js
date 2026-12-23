@@ -10,6 +10,7 @@ import { createPuffScene } from './puff-scene.js';
 import { createStrongScene } from './strong-scene.js';
 import { createChimneyScene } from './chimney-scene.js';
 import { createDinnerScene } from './dinner-scene.js';
+import { createThreePigsAR } from './ar-adapter.js';
 
 const builders = {
   farm: createFarmScene,
@@ -25,6 +26,8 @@ const builders = {
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createThreePigsAR },
+  arText: { character: 'the three little pigs', place: 'Place Pigs' },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },
