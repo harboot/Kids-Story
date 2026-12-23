@@ -68,7 +68,7 @@ export const stories = {
   },
   nezha: {
     ...storyMetadata.nezha,
-    thumbnail: asset('./assets/harboot-story-logo.webp'), // Temporary Phase 1 cover.
+    thumbnail: asset('./stories/nezha/thumbnail.webp'),
     loadModule: () => import('./stories/nezha/index.js'),
   },
 };
