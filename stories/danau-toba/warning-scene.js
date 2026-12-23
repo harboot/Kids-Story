@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
@@ -232,7 +233,7 @@ export function createWarningScene({ THREE, scene, audio, reducedMotion = () => 
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    music, update, reset,
+    music: MUSIC.warning, update, reset,
     tapTargets: [
       { ...mother, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...samosir, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },

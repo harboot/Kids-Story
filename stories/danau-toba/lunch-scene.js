@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel, createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
@@ -223,7 +224,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lunch'), ...LUNCH_POSE, intro: LUNCH_INTRO, renderScene: scene }).complete({
-    music, update, reset,
+    music: MUSIC.lunch, update, reset,
     tapTargets: [
       { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },
       { id: 'yard-hen', object: hen.object, hit: henHit, onTap() { if (!cluck.active) { cluck.start(); sound('cluck'); } } },

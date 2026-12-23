@@ -4,7 +4,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createDragonfly } from './dragonfly.js';
 import { createRiceParcel } from './lunch-props.js';
@@ -148,7 +149,7 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    music, update, reset,
+    music: MUSIC.nibble, update, reset,
     tapTargets: [
       { id: 'nibble-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
       { id: 'dragonfly', object: dragonfly.object, hit: createHitBox(THREE, dragonfly.object, { radius: .37 }), onTap() { if (!flight.active) { flight.start(); sound('dragonfly'); } } },

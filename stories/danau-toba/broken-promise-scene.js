@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createRiceParcel } from './lunch-props.js';
 import { metadata } from './metadata.js';
@@ -163,7 +164,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'broken-promise'), ...BROKEN_POSE, renderScene: scene, intro: BROKEN_INTRO }).complete({
-    music, update, reset,
+    music: MUSIC.brokenPromise, update, reset,
     tapTargets: [
       { id: 'field-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
       ...fieldLife.targets,
