@@ -12,7 +12,7 @@ import { addRabbit } from './critters.js';
 import { metadata } from './metadata.js';
 import { addSparrow } from './room.js';
 import { addSkyDome, addStars } from './sky.js';
-import { createValley, VALLEY, valleyGround } from './valley.js';
+import { createValley, VALLEY, valleyGround, WILD_PROPS } from './valley.js';
 
 // Scene 7: the quiet valley of scene 9, long before the prince finds it. In the late
 // afternoon Rapunzel walks in alone with her bundle, sad, her short hair in the wind.
@@ -72,13 +72,19 @@ export const EVENING_SONG_REPLAY = Object.freeze({
     { t: 3.8, look: [-.65, 1.5, -.85], angle: .45, distance: 1.9, height: .05 },
   ],
 });
-export const awayGround = valleyGround;
+// Her building material, between the well and the place where she sings: [x, z].
+const TIMBER = [.1, -3.5], STONES = [1.3, -3.3];
+export function awayGround(x, z) {
+  for (const [px, pz, r, h] of WILD_PROPS) if (Math.hypot(x - px, z - pz) < r) return h;
+  if (Math.hypot(x - TIMBER[0], z - TIMBER[1]) < .9 || Math.hypot(x - STONES[0], z - STONES[1]) < .6) return .7;
+  return valleyGround(x, z);
+}
 
 export function createAwayScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'away'),
     renderScene: scene, ...AWAY_POSE, intro: AWAY_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round, box } = kit;
+  const { mesh, matte, round, box, facet } = kit;
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xdce4e4, fog: [24, 80], fogColor: 0xe2dccc,
     hemisphere: [0xf4ecdc, 0x74805c, 1.95],
@@ -90,7 +96,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
   const stars = addStars(THREE, scene);
   const sunHeight = sky.sun.position.y;
   const fogDay = new THREE.Color(0xe2dccc), fogDusk = new THREE.Color(0xa88a9c);
-  const domeDay = new THREE.Color(0xffffff), domeDusk = new THREE.Color(0xb08cae);
+  const domeDay = new THREE.Color(0xffffff), domeDusk = new THREE.Color(0xb08cae), cloudDusk = new THREE.Color(0xf2a88e);
   const sound = createStorySound(audio);
   const set = createValley(THREE, scene, kit, { quiet: true });
 
@@ -108,6 +114,20 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
   const mallet = addGroup(THREE, rapunzel.grip, 'Mallet', 0, 0, .04);
   mesh(box, matte(0x8a6544), 0, 0, .1, .035, .035, .34, mallet);
   mesh(box, matte(0x6a4a34), 0, 0, .28, .1, .18, .1, mallet);
+  // Logs and field stones she has gathered: they go into the house as it goes up.
+  const logs = Array.from({ length: 9 }, (_, i) => {
+    const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i < 4 ? i : i < 7 ? i - 4 : i - 7;
+    const log = addGroup(THREE, scene, 'Building log', TIMBER[0], .11 + row * .18, TIMBER[1] + (k + row * .5 - 1.5) * .22);
+    log.rotation.y = .06 * Math.sin(i * 2);
+    mesh(new THREE.CylinderGeometry(.1, .11, 1.5, 8), matte(i % 2 ? 0x8a6a4a : 0x7a5c40), 0, 0, 0, 1, 1, 1, log).rotation.z = Math.PI / 2;
+    for (const end of [-1, 1]) mesh(new THREE.CylinderGeometry(.085, .085, .01, 8), matte(0xd9bd90), end * .755, 0, 0, 1, 1, 1, log).rotation.z = Math.PI / 2;
+    return log;
+  });
+  const stones = Array.from({ length: 9 }, (_, i) => {
+    const stone = addGroup(THREE, scene, 'Building stone', STONES[0] + Math.cos(i * 2.4) * (i < 6 ? .32 : .12), i < 6 ? .1 : .27, STONES[1] + Math.sin(i * 2.4) * (i < 6 ? .28 : .1), i);
+    mesh(facet, matte([0xb3a78f, 0xa3977f, 0xc2b69e][i % 3]), 0, 0, 0, .19, .14, .16, stone);
+    return stone;
+  });
   const dust = createSparkles(THREE, scene, { count: 40, name: 'Building dust' });
 
   // A sparrow (wings open only in flight) and a rabbit.
@@ -219,6 +239,8 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     parts.roof.position.y = 1.3 * (1 - roof);
     parts.roof.scale.setScalar(.6 + .4 * roof);
     for (const part of [parts.trim, set.door]) { part.visible = trim > 0; part.scale.setScalar(Math.max(.01, trim)); }
+    stones.forEach((stone, i) => { stone.visible = walls < 1 - i / stones.length; });
+    logs.forEach((log, i) => { log.visible = i < 3 || roof < 1 - (i - 3) / 6; }); // three stay as firewood
     if (!reducedMotion()) for (const step of [b0 + .2, b0 + third, b0 + third * 2, b1]) if (clock.passed(step)) {
       dust.emit({ x: VALLEY.cottage.x + .8, y: .5, z: VALLEY.cottage.z + 1.4 }, { amount: 9, spread: 2.6, speed: .5, size: .07, life: 1, tint: 0xf2dfb0 });
     }
@@ -277,6 +299,8 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     lights.hemisphere.intensity = 1.95 - .45 * evening;
     lights.sun.intensity = 1.7 - .5 * evening;
     lights.sun.color.setRGB(1, .84 - .2 * evening, .6 - .22 * evening);
+    set.clouds.position.x = idle * .12;
+    set.clouds.material.color.lerpColors(domeDay, cloudDusk, evening);
     windowLight.intensity = 8 * evening * trim;
 
     const d = draw.update(dt);

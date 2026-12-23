@@ -129,3 +129,9 @@ the tower and off scene 4's stream, and the tall ones sit where no opening flies
 - Ketuk cerita: pangeran menari sekali putaran dengan Rapunzel (`DANCE_REPLAY`).
 - Klik lain: Rapunzel (bernyanyi), Ibu, Ayah, kuda, lentera (terangkat, lebih terang, berkilau), sumur.
 - `createRiders` (horse.js) menaikkan dan menurunkan penunggang; dipakai scene 9 dan 10. `moveGardenAir` (garden.js) menggerakkan asap, burung, dan kunang-kunang; dipakai scene 1 dan 10.
+
+## Lembah scene 7 dan 9 diperbarui (pengguna, 2026-12-23)
+- `valley-land.js` (`createValleyLand`): tanah satu mesh bermotif (`createPatternGround`, warna per segitiga: beberapa hijau, semanggi, daisy, pasir danau, jalan setapak), tepinya naik menjadi bukit (`valleyHeight`), hutan di bukit, gunung bersalju dua lapis, awan yang bergerak, rumpun rumput dan bunga liar (semua instanced). Tidak ada lagi bercak datar di atas tanah.
+- Pohon khusus lembah (`addValleyTree`): ek lebar, birch, poplar, dan apel liar berbunga. Celah matahari (`SUN_GAPS`) tetap bebas pohon.
+- Pondok (`valley.js`): dinding batu kali dan kayu, atap rumput bertekstur, jendela berdaun, kotak bunga, mawar rambat, pintu lengkung yang benar. Pagar terbuka di jalan masuk. Danau punya batu tepi, alang-alang, dan teratai.
+- Scene 7 saja (`addWildLife`, `WILD_PROPS`): batang tumbang berjamur, batu berlumut, semak, pakis, rusa dan anaknya, landak, katak. Tumpukan kayu dan batu bangunan berkurang saat pondok dibangun.

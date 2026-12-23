@@ -1,5 +1,6 @@
-// Rapunzel in AR, opened from the last scene (The Complete Story): Rapunzel up close on
-// a round patch of grass, with her very long braid lying round her, flowers woven in.
+// Rapunzel in AR, opened from the last scene (The Complete Story): Rapunzel up close,
+// standing on the real floor (no patch of grass: user, 2026-12-23) with a soft shadow, her
+// very long braid lying round her, flowers woven in.
 // She sings, spins so that the braid flies out round her, waves, and a songbird lands
 // on her hand. Silent and automatic (no taps).
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
@@ -8,7 +9,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { smooth } from '../../core/story-timeline.js';
 import { braidMaterials, createPerson } from './characters.js';
-import { addFlowerClump, addSongbird } from './critters.js';
+import { addSongbird } from './critters.js';
 
 export const AR_RAPUNZEL_HEIGHT = 1; // meters, from her feet to the top of her head
 export const AR_RAPUNZEL_CYCLE = 31; // seconds until the program starts again
@@ -21,26 +22,14 @@ const during = (t, [a, b], edge = .8) => smooth((t - a) / edge) * smooth((b - t)
 const mix = (a, b, k) => a + (b - a) * k;
 
 // Story units (one is about 57 cm).
-const GRASS = { radius: 1.3, height: .08 };
+const REST = .07; // how high the braid's middle lies above the floor
 const LINKS = 84, STEP = .084; // the braid: how many plaits, and how far apart
 const SAMPLES = 180;
 const TURNS = 2;
 
-function buildGrass(THREE, kit, parent) {
-  const { mesh, matte } = kit, grass = addGroup(THREE, parent, 'AR grass', 0, 0, 0), { radius, height } = GRASS;
-  mesh(new THREE.CylinderGeometry(radius * .97, radius, height * .6, 32), matte(0x8a6a48), 0, height * .3, 0, 1, 1, 1, grass);
-  mesh(new THREE.CylinderGeometry(radius * .95, radius * .985, height * .5, 32), matte(0x7fae5a), 0, height * .75, 0, 1, 1, 1, grass);
-  const rim = addGroup(THREE, grass, 'AR flowers', 0, height, 0);
-  const colors = [[0xf28ab2, 0xffffff], [0xffd75e, 0xffffff], [0xb58ae0, 0xf28ab2]];
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * TAU + .35;
-    addFlowerClump(kit, rim, Math.cos(a) * radius * .87, Math.sin(a) * radius * .87, colors[i % 3], { count: 4, spread: .09, h: .13 + .04 * (i % 2) });
-  }
-}
-
 /**
  * The braid: a chain of plaits laid along a path each frame (instanced: a few draws).
- * At rest it falls down her back and lies in a spiral round her on the grass; `fly`
+ * At rest it falls down her back and lies in a spiral round her on the floor; `fly`
  * (0..1) lifts it into a wide spiral in the air. `angleAt(s)` is how far the braid has
  * turned round her at s (0 at her neck, 1 at the tip), so that the tip trails behind.
  */
@@ -74,8 +63,8 @@ function createLongBraid(THREE, kit, parent) {
     for (let i = 0; i <= SAMPLES; i++) {
       const s = i / SAMPLES;
       const drop = Math.min(1, s / .2), round = Math.max(0, (s - .15) / .85);
-      // On the grass: down her back, clear of her skirt, then round her in a spiral.
-      const restY = GRASS.height + .07 + 1.3 * (1 - drop) ** 1.35, restR = .16 + .3 * smooth(drop) + .5 * round, restA = 2.6 * Math.PI * round;
+      // On the floor: down her back, clear of her skirt, then round her in a spiral.
+      const restY = REST + 1.3 * (1 - drop) ** 1.35, restR = .16 + .3 * smooth(drop) + .5 * round, restA = 2.6 * Math.PI * round;
       // In the air: out from her neck in a wide, gently waving spiral.
       const airY = 1.42 - .62 * s ** 1.1 + .07 * Math.sin(s * 9 - time * 5) * s, airR = .16 + 1.02 * s ** .62, airA = 1.5 * Math.PI * s;
       const r = mix(restR, airR, fly), a = Math.PI + angleAt(s) - mix(restA, airA, fly);
@@ -153,9 +142,7 @@ export function createRapunzelAR({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group();
   object.name = 'AR Rapunzel';
   const kit = createSceneKit(THREE, object, { flatShading: true });
-  buildGrass(THREE, kit, object);
   const rapunzel = createPerson(THREE, object, kit, 'rapunzel', 0, 0, 0, () => {});
-  rapunzel.object.position.y = GRASS.height;
   // The invisible story tap target must not affect the AR size.
   rapunzel.hit.removeFromParent();
   rapunzel.hit.geometry.dispose();
@@ -214,11 +201,10 @@ export function createRapunzelAR({ THREE, reducedMotion = () => false }) {
   object.updateMatrixWorld(true);
   const bounds = new THREE.Box3();
   rapunzel.object.traverseVisible(node => { if (node.isMesh) bounds.expandByObject(node, true); });
-  const scale = AR_RAPUNZEL_HEIGHT / (bounds.max.y - GRASS.height);
+  const scale = AR_RAPUNZEL_HEIGHT / bounds.max.y;
   object.scale.setScalar(scale);
-  createSoftShadow(THREE, object, { radius: 1.95, opacity: .6, y: .004 / scale });
-  // Her own shadow on the grass.
-  createSoftShadow(THREE, object, { radius: .55, opacity: .4, y: GRASS.height + .012, name: 'Rapunzel’s shadow' });
+  // One soft shadow under her, wide enough for the braid lying round her.
+  createSoftShadow(THREE, object, { radius: 1.3, opacity: .6, y: .004 / scale });
   object.traverse(node => { if (node.isMesh) { node.castShadow = false; node.receiveShadow = false; } });
   return { object, yaw: Math.PI / 12, update };
 }
