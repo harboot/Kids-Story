@@ -5,8 +5,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 ## Modul bersama
 
 - `people.js` — `createPerson`: tubuh dan pose (`POSES`: walk, wave, cheer, clap, sit, carry, nod, scoop, palm, pouch, brim).
-- `cast.js` — `createCharacter(THREE, parent, kit, 'pak-tani' | 'sari' | 'adi' | 'shopkeeper' | 'grandpa', { x, z, yaw, sound })`,
-  `childrenView`. Caping Pak Tani adalah grup sendiri: `hero.gear.toss(tinggi, putaran)`.
+- `cast.js` — `createCharacter(THREE, parent, kit, 'pak-tani' | 'shania' | 'shopkeeper' | 'grandpa', { x, z, yaw, sound })`,
+  `childView`. Caping Pak Tani adalah grup sendiri: `hero.gear.toss(tinggi, putaran)`.
 - `camera.js` — `farmerPose([x, z])`: pose kamera bermain, berpusat pada Pak Tani. Pakai di setiap scene.
 - `village.js` — `createVillage` (jalan, sawah, bukit, gunung, rumah, pohon), `createEgrets`, `createButterflies`. Letaknya di
   `ROAD`, `HOUSES`, `PALMS`, `BANANAS`, `FIELDS`; halaman scene bebas dalam radius sekitar 9 dari (0, -2).
