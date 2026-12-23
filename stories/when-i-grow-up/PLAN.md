@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, dan scene 7 The Chef selesai** (2026-12-23). Berikutnya scene 8 The Farmer.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, dan scene 8 The Farmer selesai** (2026-12-23). Berikutnya scene 9 The Teacher.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -122,14 +122,14 @@ scene7: The Chef (`chef`) — selesai
   meja tamu, dua anak (sudut pandang anak).
 - Teks: "Spin, toss, catch! The chef makes a big round pizza with tomatoes, cheese and vegetables. Dinner is ready!"
 
-scene8: The Farmer (`farmer`)
-- Lokasi: ladang, lumbung merah, kincir angin, kandang ayam, sapi, traktor, saluran air. Tata letak dan bentuk berbeda dari
-  pertanian ABC Land.
-- Cinematic: ayam berkokok saat fajar → petani menanam benih → disiram, hujan singkat → **tanaman tumbuh dalam time-lapse**
-  (tunas, daun, jagung, labu, wortel) → traktor membawa hasil panen, petani menggigit wortel.
-- Kamera: serendah tanah saat tunas muncul, naik bersama tanaman, berakhir pada petani dan gerobak penuh.
-- Klik: petani (story tap: menyiram, sebaris tanaman tumbuh lagi), traktor, ayam (bertelur), sapi, kincir, labu raksasa,
-  orang-orangan sawah, anjing gembala, dua anak.
+scene8: The Farmer (`farmer`) — selesai
+- Lokasi: pertanian di pagi cerah: ladang empat baris (wortel, kubis, labu, jagung), jalan tanah untuk traktor, lumbung merah, silo,
+  rumah petani, kandang ayam, menara angin, ladang gandum, bukit, dan kota di kejauhan.
+- Cinematic (13,9 dtk): ayam jago berkokok → petani berjalan menabur benih → menyiram, awan kecil menurunkan hujan → matahari
+  melintas dua kali dan tanaman tumbuh → traktor datang membawa hasil panen, petani menggigit wortel.
+- Klik: petani (bergantian: menyiram sampai ladang tumbuh lagi, panen yang melompat ke peti, memberi makan ayam), traktor, sopirnya,
+  ayam betina (bertelur), ayam jago, sapi, anjing gembala, orang-orangan sawah, labu raksasa (ada tikus di dalamnya), menara angin,
+  dua anak (sudut pandang anak).
 - Teks: "Good morning, farm! The farmer plants tiny seeds and gives them water. Day by day, they grow into food for everyone."
 
 scene9: The Teacher (`teacher`)

@@ -46,8 +46,8 @@ export function createSkyline(THREE, parent, kit, towers = TOWERS) {
   return city;
 }
 
-/** Meadows on the four corners outside `half`, round paved corners with lawns if `paved`; `blocked(x, z)` keeps plants off the buildings. */
-export function createMeadow(THREE, parent, kit, { half, blocked, paved = true }) {
+/** Meadows on the four corners outside `half`, round paved corners with lawns if `paved`; `blocked(x, z)` keeps plants off the buildings, `level(x, z)` 0..1 flattens the far slopes (for a road). */
+export function createMeadow(THREE, parent, kit, { half, blocked, paved = true, level = () => 1 }) {
   const greens = [0x6fb656, 0x82c462, 0x98d06c, 0xb2d876, 0x5ca650].map(color => new THREE.Color(color)), hay = new THREE.Color(0xd8d880), color = new THREE.Color();
   /** Soft patches of light and dark, mown stripes on the lawns by the pavement, dry yellow spots in the meadows. */
   const paint = (x, z, lawn, n) => {
@@ -56,7 +56,7 @@ export function createMeadow(THREE, parent, kit, { half, blocked, paved = true }
     color.copy(greens[i]).lerp(greens[i + 1], at - i); if (!lawn) color.lerp(hay, .5 * Math.max(0, Math.sin(x * .21 + z * .17) - .5));
     return color;
   };
-  const rise = (x, z) => { const out = Math.max(0, Math.min(1, (Math.min(Math.abs(x), Math.abs(z)) - half - 2) / 5)) * Math.max(0, Math.min(1, (Math.max(Math.abs(x), Math.abs(z)) - 25) / 8)); return out * (.35 + .35 * Math.sin(x * .4) * Math.sin(z * .37)); };
+  const rise = (x, z) => level(x, z) * hill(x, z), hill = (x, z) => { const out = Math.max(0, Math.min(1, (Math.min(Math.abs(x), Math.abs(z)) - half - 2) / 5)) * Math.max(0, Math.min(1, (Math.max(Math.abs(x), Math.abs(z)) - 25) / 8)); return out * (.35 + .35 * Math.sin(x * .4) * Math.sin(z * .37)); };
   const positions = [], colors = [];
   const sheet = (sx, sz, from, to, cells, y, lawn) => {
     const size = (to - from) / cells, corner = (i, j) => { const x = sx * (from + i * size), z = sz * (from + j * size); return [x, y + (lawn ? 0 : rise(x, z)), z]; };

@@ -3,6 +3,7 @@ import { createFirefighterScene } from './firefighter-scene.js';
 import { createBuilderScene } from './builder-scene.js';
 import { createChefScene } from './chef-scene.js';
 import { createDoctorScene } from './doctor-scene.js';
+import { createFarmerScene } from './farmer-scene.js';
 import { createItScene } from './it-scene.js';
 import { createPilotScene } from './pilot-scene.js';
 import { createPoliceScene } from './police-scene.js';
@@ -18,6 +19,7 @@ export default {
       { id: 'builder', build: createBuilderScene },
       { id: 'it-engineer', build: createItScene },
       { id: 'chef', build: createChefScene },
+      { id: 'farmer', build: createFarmerScene },
     ] };
   },
 };

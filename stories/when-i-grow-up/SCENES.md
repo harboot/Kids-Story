@@ -87,3 +87,12 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `pizza.js` — pizza (`spread`, `fall`, `baked`, `size`, `layout`), susunan topping di `TOPPINGS` (24 buah tiap gambar), adonan, tomat juggling.
 - `chef-scene.js` — tiap ketukan chef menjalankan trik berikutnya (`TRICKS.order`): toss, picture, juggle.
 - Pose baru `raise` (people.js): kedua tangan tinggi di depan untuk mengangkat sesuatu.
+
+## Scene 8 — The Farmer (`farmer`)
+
+- `farm.js` — tanah, bangunan, awan hujan, peti panen, dan properti. `rain`, `crow`, `days` (matahari melintas sekali per hari) digerakkan
+  oleh scene. Jalan traktor harus bebas (tesnya memeriksa).
+- `crops.js` — empat baris tanaman (`grow[baris]` 0..1, `pick` menerbangkan wortel dan labu ke peti), percikan air dan benih.
+- `farm-life.js` — traktor dengan gerobak (`x`, `run`), sapi, lima ayam (`feed` membawa mereka ke makanan).
+- `farmer-scene.js` — tiap ketukan petani menjalankan pekerjaan berikutnya (`CHORES.order`): water, harvest, feed.
+- `createMeadow` punya pilihan `level(x, z)` untuk meratakan lereng jauh di jalur jalan.

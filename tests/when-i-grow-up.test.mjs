@@ -18,13 +18,15 @@ import { LAB, PICTURES } from '../stories/when-i-grow-up/lab.js';
 import { CHEF_INTRO, CHEF_LAYOUT, CHEF_POSE, CHEF_STEPS, TRICKS, TRICK_CINEMATICS, chefGround } from '../stories/when-i-grow-up/chef-scene.js';
 import { KITCHEN } from '../stories/when-i-grow-up/kitchen.js';
 import { TOPPINGS } from '../stories/when-i-grow-up/pizza.js';
+import { CHORES, CHORE_CINEMATICS, FARMER_INTRO, FARMER_LAYOUT, FARMER_POSE, FARMER_STEPS, farmerGround } from '../stories/when-i-grow-up/farmer-scene.js';
+import { FARM, FARM_HOUSES, FARM_TREES } from '../stories/when-i-grow-up/farm.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|cloud-[a-z]+)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -34,6 +36,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the 
   for (const plan of [BUILDER_INTRO, ...Object.values(JOB_CINEMATICS)]) assertCameraClear(plan, builderGround, 30, scale, BUILDER_POSE);
   for (const plan of [IT_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, itGround, 30, scale, IT_POSE);
   for (const plan of [CHEF_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, chefGround, 30, scale, CHEF_POSE);
+  for (const plan of [FARMER_INTRO, ...Object.values(CHORE_CINEMATICS)]) assertCameraClear(plan, farmerGround, 30, scale, FARMER_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -355,6 +358,35 @@ test('chef: the dough flies, the pizza bakes in the oven and comes back golden, 
     for (let i = 0; i < TRICKS[trick].end * 60 + 12; i++) { scene.update(1 / 60); if (dough.visible) highest = Math.max(highest, dough.position.y); juggled ||= tomatoes.visible; gone ||= !pizza.visible; }
     assert.deepEqual([highest > 4.8 && highest < KITCHEN.height - .6, juggled, gone], [trick === 'toss', trick === 'juggle', trick === 'picture'], trick);
     assert.ok(!dough.visible && !tomatoes.visible && pizza.visible && pizza.scale.x > .99);
+  }
+  loader.unload();
+});
+
+test('farmer: the farm track is clear of buildings and trees all the way', () => {
+  const [z0, half] = FARM.track, clear = (z, r, what) => assert.ok(Math.abs(z - z0) - r > half, `${what} at z ${z} stands on the track`);
+  for (const [, z, , w, d] of FARM_HOUSES) clear(z, Math.hypot(w + .5, d + 1.4) / 2, 'a house');
+  for (const [, z] of FARM_TREES) clear(z, 1.7, 'a tree');
+  clear(FARM.barn[1], 4.2, 'the barn'); clear(FARM.silo[1], 1.4, 'the silo'); clear(FARM.pump[1], 1.6, 'the wind pump'); clear(FARM.field[2], 0, 'the field'); clear(FARM.rooster[1], .8, 'the rooster');
+});
+
+test('farmer: seeds, water and sun make the field grow, the harvest comes home, and three chores take turns', () => {
+  const { loader, scene } = buildScene(FACTORIES, 7), S = FARMER_STEPS, L = FARMER_LAYOUT, maize = named(scene, 'Maize stalks'), carrots = named(scene, 'Carrots'), matrix = new THREE.Matrix4(), place = new THREE.Vector3();
+  const height = (mesh, i = 0) => { mesh.getMatrixAt(i, matrix); return matrix.elements[5]; }, spot = (mesh, i) => { mesh.getMatrixAt(i, matrix); return place.setFromMatrixPosition(matrix).clone(); };
+  const ids = ['farmer', 'tractor', 'girl', 'boy'], last = Object.fromEntries(ids.map(id => [id, at(scene, id)])); let t = 0;
+  const watch = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.update(1 / 60); t += 1 / 60; for (const id of ids) { const now = at(scene, id); assert.ok(now.distanceTo(last[id]) < .22, `${id} jumps at ${t.toFixed(2)} s`); last[id] = now; } } }, to = time => watch(time - t);
+  to(3); assert.ok(named(scene, 'Seeds').visible && height(maize) < .05, 'she sows bare earth'); assert.ok(at(scene, 'farmer').z > FARM.field[3], 'and walks beside the field, not on it');
+  to(6.4); assert.ok(named(scene, 'Watering can').visible && named(scene, 'Can water').visible && named(scene, 'Rain cloud').visible, 'water from the can and the cloud');
+  to(S.grow[1] + .1); assert.ok(height(maize, 9) > .95 && height(carrots, 9) > .9, 'everything is ripe');
+  to(S.bite[0] + .6); assert.ok(named(scene, 'Carrot in hand').visible, 'she eats a carrot');
+  to(S.settle + .5); near(at(scene, 'farmer'), L.hero.x, L.hero.z, .02, 'in her yard'); near(at(scene, 'tractor'), L.tractor[1], FARM.track[0], .02, 'the tractor on the track'); assert.ok(!named(scene, 'Rain cloud').visible);
+  const target = scene.tapTargets.find(entry => entry.id === 'farmer');
+  for (const chore of [...CHORES.order, CHORES.order[0]]) {
+    assert.equal(target.cinematic(), CHORE_CINEMATICS[chore]);
+    target.onTap({});
+    if (chore === 'water') { watch(CHORES.water.grow[0]); assert.ok(height(maize) < .2, 'little shoots'); watch(CHORES.water.end - CHORES.water.grow[0] + .2); }
+    if (chore === 'harvest') { watch(CHORES.harvest.pick[1]); near(spot(carrots, 0), FARM.crate[0], FARM.crate[1], .6, 'a carrot in the crate'); watch(CHORES.harvest.end - CHORES.harvest.pick[1] + .2); }
+    if (chore === 'feed') { watch(3.4); scene.scene.updateMatrixWorld(true); near(named(scene, 'Hen').getWorldPosition(new THREE.Vector3()), L.food[0], L.food[1], 1.2, 'a hen at the grain'); watch(CHORES.feed.end - 3.4 + .2); }
+    assert.ok(height(maize) > .95 && height(carrots) > .95 && Math.abs(spot(carrots, 0).z - FARM.rows[0]) < .05);
   }
   loader.unload();
 });

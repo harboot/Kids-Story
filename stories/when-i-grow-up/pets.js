@@ -8,6 +8,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 const PETS = Object.freeze({
   cat: { name: 'Cat', coat: 0xf0a04a, light: 0xfff0dc, mark: 0xd07a2a, legs: .26, body: [.2, .19, .36], tailLinks: 6, link: .19, tailUp: .75, sounds: ['meow', 'purr'] },
   dog: { name: 'Station dog', coat: 0xf8f6f0, light: 0xffffff, mark: 0x33323a, legs: .46, body: [.24, .25, .46], tailLinks: 4, link: .17, tailUp: .5, sounds: ['bark', 'bark'] },
+  sheepdog: { name: 'Sheepdog', coat: 0x3a3844, light: 0xffffff, mark: 0xffffff, legs: .46, body: [.27, .27, .48], tailLinks: 4, link: .17, tailUp: .5, sounds: ['bark', 'bark'] },
 });
 
 const BARK = 1.35; // seconds from one pair of woofs to the next
