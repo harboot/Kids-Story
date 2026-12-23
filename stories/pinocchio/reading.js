@@ -14,7 +14,8 @@ export const reading = {
       'Later, Chirp told him that Geppetto had sailed out to look for him. A huge whale named Big Blue had swallowed Geppetto’s boat. Pinocchio spotted the whale in the moonlight, jumped into the sea, and swam toward it.',
     ] },
     { heading: 'A great big sneeze', paragraphs: [
-      'Inside Big Blue, Pinocchio found Geppetto beside a little candle. They hugged, glad to be together. Then Pinocchio tickled the whale with a feather. Big Blue sneezed so hard that he blew them both back to shore.',
+      'Inside Big Blue, Pinocchio found Geppetto beside a little candle. They hugged, glad to be together. Then Pinocchio tickled the whale with a feather. Big Blue sneezed so hard that he blew them both out into the sea.',
+      'The waves were big, and Geppetto could not swim. Pinocchio told his father to hold on tight. Because he was made of wood, he floated well, and he carried Geppetto on his back all the way to shore.',
       'The next morning, Pinocchio spent his gold coins on a warm coat for Geppetto. Stella saw how brave, kind, and truthful he had become. With a sparkle of starlight, the wooden puppet became a real boy. Geppetto held him close.',
     ] },
   ],

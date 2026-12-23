@@ -92,7 +92,7 @@ export const CHANGE_CINEMATIC = Object.freeze({
   ]),
 });
 
-// Scene 9: in the morning Pinocchio gives Geppetto a warm new coat, Stella comes, and
+// Scene 10: in the morning Pinocchio gives Geppetto a warm new coat, Stella comes, and
 // (tap him!) Pinocchio becomes a real boy; the friends come to celebrate.
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: HOME_INTRO, target: HOME_VIEW.target, position: HOME_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });

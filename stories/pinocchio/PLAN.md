@@ -35,7 +35,7 @@ Yang sudah ada dan bisa dipakai ulang:
 3. **Akhir pembukaan = keadaan awal bermain.** Tokoh kembali ke tempat bermainnya, lalu variasi reaksi di-`reset()`.
 4. Aturan yang tetap berlaku:
    - Hidung memanjang hanya di scene 5 (di pembukaan dan lewat klik Pinocchio).
-   - Pinocchio berubah jadi anak manusia hanya lewat klik di scene 9 (tidak di pembukaan).
+   - Pinocchio berubah jadi anak manusia hanya lewat klik di scene 10 (tidak di pembukaan).
    - Gerakan tenang tanpa gemetar (sendi < 0,13 rad per frame), reduced motion langsung ke akhir pembukaan.
    - Tokoh utama tetap yang terbesar per scene (MAIN di `pinocchio-scale-tempo`).
    - Interior (scene 1, 2, 8, 9) tetap rumah boneka dengan `turnLimit`; kamera tidak menembus dinding, tanah, atau paus (`story-intro.test.mjs`, `pinocchio-belly`).
@@ -136,7 +136,11 @@ Yang sudah ada dan bisa dipakai ulang:
   - 12: kembali di dalam (keadaan bermain).
 - Klik cerita: bulu Pinocchio = "bersin besar" 8 dtk. Gelitik, bersin, kamera mengikuti perahu ke mulut paus lalu kembali. Klik gelitik biasa tetap ada.
 
-**scene9: A Real Boy** (SELESAI, 12 dtk; Pinocchio datang dari depan bengkel yang terbuka, bukan pintu; Geppetto tidak memakai mantel, mantel digantung di gantungannya)
+**scene9: The Brave Swim** (SELESAI, 13,5 dtk; ditambahkan 2026-12-23, scene "A Real Boy" menjadi scene 10)
+- Beat: perahu pecah, Geppetto tidak bisa berenang, Pinocchio menggendongnya, warga menyalakan lentera di pantai.
+- Klik cerita: Pinocchio = "mengayuh sekuat tenaga" 8,4 dtk, kamera ke warga yang bersorak lalu kembali.
+
+**scene10: A Real Boy** (SELESAI, 12 dtk; Pinocchio datang dari depan bengkel yang terbuka, bukan pintu; Geppetto tidak memakai mantel, mantel digantung di gantungannya)
 - Beat: Pinocchio membelikan Geppetto mantel baru, Stella memujinya, (perubahan lewat klik), pelukan.
 - Pembukaan:
   - 0 sampai 2,5: Pinocchio masuk dari pintu membawa mantel baru terlipat.
