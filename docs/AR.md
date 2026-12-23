@@ -103,6 +103,12 @@ vines on a side branch; over 24 s he swings, pedals, lets go with one hand to wa
 pulls himself up (`stories/jack-and-the-beanstalk/ar-adapter.js`). Not yet validated
 on Android.
 
+Rapunzel opts in on her last scene (9, The Complete Story) with
+`stories/rapunzel/ar-adapter.js`: Rapunzel up close, one meter tall, on a round patch of
+grass. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
+instanced and laid along a path each frame. A 31 second program has her sing (notes rise),
+spin while the braid flies out round her, wave, and hold out her hand for a songbird.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
