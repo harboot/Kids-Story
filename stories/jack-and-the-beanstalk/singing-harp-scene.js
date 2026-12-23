@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
@@ -165,6 +166,6 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   return template.complete({
     tapTargets: [jack, { ...giant, onTap() { stir.start(); sound('giantStir'); } }, treasures.props[0], eggTap,
       { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, door, ...gags.props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.singingHarp,
   });
 }

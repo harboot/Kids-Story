@@ -5,7 +5,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { cloudGround } from './above-clouds-scene.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBouncyClouds } from './bouncy-clouds.js';
 import { createPerson } from './characters.js';
 import { BRIDGE_HEIGHT, createCloudCastle, createSkyBird } from './cloud-castle.js';
@@ -293,6 +294,6 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
   return template.complete({
     tapTargets: [{ ...jack, onTap: jackTap.onTap }, { ...giant, onTap: giantTap.onTap, cinematic: giantTap.cinematic },
       henTarget, birdTap, rainbowTap, ...cloudTaps, vine.leafTap, door].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.cloudRun,
   });
 }

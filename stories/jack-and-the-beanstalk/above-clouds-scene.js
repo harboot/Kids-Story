@@ -6,7 +6,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { BRIDGE_HEIGHT, CLOUD_GATE_Z, createCloudCastle, SKY_VINE } from './cloud-castle.js';
 import { createCloudGags } from './cloud-gags.js';
@@ -140,6 +141,6 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
   mergeRigidParts(THREE, scene);
   return template.complete({
     tapTargets: [{ ...jack, onTap: sceneTap.onTap, cinematic: sceneTap.cinematic }, ...props, ...gags.props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.aboveClouds,
   });
 }

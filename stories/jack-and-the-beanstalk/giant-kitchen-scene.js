@@ -7,7 +7,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { pulse } from '../../core/tap-reactions.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from './giant-kitchen-set.js';
@@ -229,6 +230,6 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
       nod.start();
       sound('giantSnore');
     } }, layingHen, egg, { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, kettleTap, ...gags.props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.giantKitchen,
   });
 }
