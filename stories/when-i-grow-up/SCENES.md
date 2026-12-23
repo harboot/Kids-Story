@@ -31,11 +31,14 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 
 ## Scene 2 — The Doctor (`doctor`)
 
-- `clinic.js` — klinik anak seperti rumah boneka (depan terbuka, `turnLimit` 0,8), pintu di dinding kiri, taman di luar. Benda
-  yang bereaksi: jerapah pengukur tinggi, akuarium, kerangka, timbangan. `clinicGround` untuk tes kamera.
+- `clinic.js` — ruangan rumah sakit (tinggi 6,6, langit-langit tertutup, dinding sampai `front`, lantai sampai `floor`) dan
+  `createBuilding` untuk bagian luar gedung. Benda yang bereaksi memakai `react`. `clinicGround` untuk tes kamera.
 - `teddy.js` — Teddy si pasien (`poorly`, `glad`, `bandage`), gerobak merah, bentuk bintang dan hati.
 - `doctor-scene.js` — opening 13,4 dtk: Teddy datang di gerobak, dokter membungkuk menyapa, menggendongnya ke ranjang,
-  mendengar jantungnya (hati besar berdenyut), menempel plester bintang. Story tap (dokter): mendengar jantung Teddy lagi.
+  mendengar jantungnya (hati besar berdenyut), menempel plester bintang. Tiap ketukan dokter
+  menjalankan pemeriksaan berikutnya (`EXAM.order`): senter, palu, suntik, stetoskop. Tidak berselang-seling dengan reaksi biasa.
+- Pose `reach` (people.js) mengulurkan alat di tangan kanan; sudut `aim` dicocokkan supaya ujung alat tepat di mulut, lutut,
+  atau lengan Teddy. Kalau posisi Teddy atau `EXAM.stand` berubah, sudutnya perlu dicocokkan lagi (tesnya memeriksa jaraknya).
 - Selang stetoskop adalah manik-manik instanced dari leher dokter ke tangannya, dihitung tiap frame saat pose `listen`.
 
 ## Scene 3 — The Police Officer (`police`)

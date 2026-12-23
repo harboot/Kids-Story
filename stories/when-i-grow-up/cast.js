@@ -93,7 +93,28 @@ export const LOOKS = Object.freeze({
       const drum = addGroup(THREE, joint('leftWrist'), 'Stethoscope drum', 0, -.14 * k, .03 * k);
       mesh(new THREE.CylinderGeometry(.055 * k, .055 * k, .035 * k, 12), silver, 0, 0, 0, 1, 1, 1, drum);
       drum.visible = false;
-      return { drum, update(_, person) { drum.visible = person.pose('listen') > .2; } };
+      // What he takes in his right hand for a check-up; they point along the fingers (-y), `tip` is the working end.
+      const tool = (label, tip, build) => { const g = addGroup(THREE, joint('rightWrist'), label, 0, -.1 * k, .02 * k), end = addGroup(THREE, g, `${label} tip`, 0, -tip, 0); g.visible = false; build(g); return { object: g, tip: end }; };
+      const rod = (parent, material, y, top, bottom, h) => mesh(new THREE.CylinderGeometry(top, bottom, h, 10), material, 0, -y, 0, 1, 1, 1, parent);
+      const coral = matte(0xf0604a), blue = matte(0x3f8ae0), gold = matte(0xffd24a);
+      const beamMaterial = new THREE.MeshBasicMaterial({ color: 0xfff2a0, transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide });
+      const pinkMaterial = matte(0xff8ab8), clear = new THREE.MeshLambertMaterial({ color: 0xe4f6ff, transparent: true, opacity: .45, depthWrite: false });
+      const tools = {
+        torch: tool('Torch', .24, g => {
+          rod(g, blue, .07, .035, .035, .22); rod(g, gold, .205, .04, .06, .07); mesh(new THREE.CylinderGeometry(.05, .05, .012, 12), new THREE.MeshBasicMaterial({ color: 0xfffbe0 }), 0, -.245, 0, 1, 1, 1, g).name = 'Torch light';
+          const beam = mesh(new THREE.CylinderGeometry(.045, .13, .3, 14, 1, true), beamMaterial, 0, -.4, 0, 1, 1, 1, g); beam.name = 'Torch beam';
+        }),
+        hammer: tool('Reflex hammer', .3, g => { rod(g, silver, .13, .014, .018, .34); mesh(new THREE.CylinderGeometry(.05, .05, .2, 10).rotateX(Math.PI / 2), coral, 0, -.3, 0, 1, 1, 1, g); mesh(new THREE.CylinderGeometry(.053, .053, .03, 10).rotateX(Math.PI / 2), gold, 0, -.3, 0, 1, 1, 1, g); }),
+        syringe: tool('Toy syringe', .36, g => {
+          const glass = rod(g, clear, .13, .055, .055, .24); glass.name = 'Syringe glass'; rod(g, silver, .005, .075, .075, .02); rod(g, blue, .26, .055, .03, .04); rod(g, silver, .315, .009, .007, .09);
+          const medicine = addGroup(THREE, g, 'Syringe medicine', 0, -.24, 0); mesh(new THREE.CylinderGeometry(.045, .045, .2, 10).translate(0, .1, 0), pinkMaterial, 0, 0, 0, 1, 1, 1, medicine);
+          const plunger = addGroup(THREE, g, 'Syringe plunger'); rod(plunger, blue, -.02, .018, .018, .16); rod(plunger, blue, -.1, .06, .06, .025);
+          g.userData.press = amount => { medicine.scale.y = 1 - .92 * amount; plunger.position.y = -.1 * amount; };
+        }),
+      };
+      return { drum, tools, /** The tool in his hand while he reaches out: a key of `tools`. */ holding: null,
+        update(_, person) { drum.visible = person.pose('listen') > .2; for (const key in tools) tools[key].object.visible = person.gear.holding === key && person.pose('reach') > .2; },
+        reset() { this.holding = null; tools.syringe.object.userData.press(0); } };
     } },
   nurse: { id: 'nurse', name: 'Nurse', height: 1.74, preset: 'female', skin: '#8a5638', hair: { style: 'bun', color: '#1e1614' },
     clothing: { top: { style: 't_shirt', color: '#f08aa0' }, bottom: { style: 'trousers', color: '#f08aa0' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'clap'],

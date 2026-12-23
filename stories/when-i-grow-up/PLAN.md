@@ -57,13 +57,14 @@ scene1: The Firefighter (`firefighter`)
   (percikan), kucing (mengeong, menggesek kaki), lonceng, anjing stasiun, dua anak.
 - Teks: "Ding, ding, ding! The firefighter races to put out the fire. Then she helps a little cat down from the tree."
 
-scene2: The Doctor (`doctor`) — dibangun
-- Lokasi: klinik anak, interior rumah boneka terbuka, taman di luar: ranjang periksa, meja resepsionis, akuarium, jerapah pengukur tinggi,
-  kerangka ramah bertopi pesta, timbangan.
-- Cinematic (13,4 dtk): anak laki-laki mendorong Teddy yang "sakit" di gerobak merah, anak perempuan menyusul → dokter membungkuk
-  menyapa → menggendong Teddy ke ranjang → stetoskop, hati besar berdenyut → plester bintang di perut → semua bersorak.
-- Kamera: masuk lewat pintu, mendekat ke stetoskop dan plester, berakhir pada dokter dan Teddy. `turnLimit` 0,8.
-- Klik: dokter (story tap: mendengar detak jantung lagi), Teddy, dua anak, perawat, jerapah, akuarium, kerangka, timbangan.
+scene2: The Doctor (`doctor`) — selesai, diperluas atas masukan pengguna
+- Lokasi: rumah sakit anak: ruangan tinggi dengan langit-langit tertutup, terbuka ke depan, lantai memanjang ke arah kamera.
+  Bagian luar gedung: papan nama HOSPITAL, palang merah besar di atap, jendela lantai dua dengan pot bunga, pilar, bendera.
+- Cinematic (13,4 dtk): gedung dari luar → anak laki-laki mendorong Teddy yang "sakit" di gerobak merah, anak perempuan
+  menyusul → dokter menyapa → menggendong Teddy ke ranjang → stetoskop, hati besar berdenyut → plester bintang → bersorak.
+- Klik: dokter (tiap ketukan satu pemeriksaan bergantian: senter ke mulut, palu kecil di lutut, suntik mainan lalu plester,
+  stetoskop), Teddy, dua anak, perawat, jerapah, akuarium, kerangka, timbangan, papan tes mata, kuda goyang, boneka
+  kelinci dan gajah, kursi roda dengan balon, hiasan gantung, ambulans.
 - Teks: "Teddy does not feel well today. The doctor listens to his heart, thump, thump, and puts on a star bandage."
 
 scene3: The Police Officer (`police`) — selesai
