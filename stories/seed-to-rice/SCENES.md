@@ -4,8 +4,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 
 ## Modul bersama
 
-- `people.js` — `createPerson`: tubuh dan pose (`POSES`: walk, wave, cheer, clap, sit, carry, nod, scoop, palm, pouch, brim).
-- `cast.js` — `createCharacter(THREE, parent, kit, 'pak-tani' | 'shania' | 'shopkeeper' | 'grandpa', { x, z, yaw, sound })`,
+- `people.js` — `createPerson`: tubuh dan pose (`POSES`: walk, wave, cheer, clap, sit, carry, nod, scoop, palm, pouch, brim, straps, plant).
+- `cast.js` — `createCharacter(THREE, parent, kit, 'pak-tani' | 'shania' | 'shopkeeper' | 'grandpa' | 'neighbour', { x, z, yaw, sound })`,
   `childView`. Caping Pak Tani adalah grup sendiri: `hero.gear.toss(tinggi, putaran)`.
 - `shania.js` — tampilan Shania: mata besar berkedip, rambut bob dan gantungan padi yang berayun, baju, ransel. Pose diam
   `straps` (memegang tali ransel) muncul sendiri saat tangannya bebas.
@@ -16,6 +16,7 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - `seeds.js` — `createSeeds` (`pour`, `swirl`, `fly`), `createCoins`.
 - `vehicles.js` — `createTraffic` (mobil bak dan angkot di jalan desa).
 - `props.js` — `createPropSet` (cara singkat menambah benda yang bisa diketuk), `createInstances`, `addLetters` (tambah huruf ke `FONT`).
+- `crowd.js` — `createCrowd` (`ask`, `join`): reaksi bersama orang di sekitar. `cart.js` — `buildCart`, gerobak Pak Tani.
 - `sky.js`, `hens.js`, `audio.js`.
 
 ## Scene 1 — The Seed Shop (`shop-scene.js`, `seedshop.js`)
@@ -25,3 +26,13 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - Nampan (`shop.tray`) milik scene: di meja, di tangan, lalu di gerobak, dan ikut melompat saat gerobak diketuk (`shop.bounce`).
 - `TRICKS`: `ribbon`, `grow`, `hat`, bergantian tiap ketukan pada Pak Tani. Orang lain ikut lewat `ask`/`join`, yang menahan diri
   saat mereka sendiri sedang diketuk.
+
+## Scene 2 — Planting the Rice (`planting-scene.js`)
+
+- `paddy.js` — `PADDY` (letak dan ukuran sawah), air, pematang, rumpun padi, riak air, dan benda ketuk. Orang berdiri di y 0,
+  air di y `PADDY.water`, jadi kaki mereka terbenam; Shania berdiri di atas pematang (`PADDY.bank`).
+- `rice.main` (blok 7 baris) dan `rice.extra` (3 baris yang dilempar): tiap rumpun punya `grow` dan `fly` (terbang dari `from`).
+  `rice.tall` meninggikan semua padi setelah hujan, `rice.wave` membuatnya bergelombang.
+- `buffalo.js` — kerbau di jalur tertutup `TRACK` (`lap` 0..1); garu mengikuti di belakangnya. `DUCK_LANE` adalah jalur bebek.
+- `weather.js` — `createShower` (`cloud`, `rain`, `bow`).
+- `TRICKS`: `toss`, `buffalo`, `rain`. Setelah tiga baris lemparan penuh, lemparan berikutnya mulai dari petak kosong lagi.

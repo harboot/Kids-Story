@@ -1,6 +1,6 @@
 # From Seed to Rice — Rencana cerita (10 scene)
 
-Status: **tokoh dan scene 1 selesai dibuat** (2026-12-23). Scene 2–10 belum.
+Status: **tokoh, scene 1, dan scene 2 selesai dibuat** (2026-12-23). Scene 3–10 belum.
 Id cerita: `seed-to-rice`. Judul tampil: **From Seed to Rice**. Kategori: **Learning**.
 Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya perjalanan beras sampai ke kota dan meja makan.
 
@@ -21,7 +21,7 @@ Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya
 - **Shania**, satu-satunya anak (keputusan pengguna, 2026-12-23): rambut bob hitam berponi, anting emas kecil, baju penjelajah
   (kaus merah muda berbunga, celana pendek oranye, kaus kaki kuning), jepit bunga, mata besar yang berkedip, dan ransel ungu
   dengan tikar gulung, botol minum, dan gantungan padi. Saat diam ia memegang tali ranselnya.
-- **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
+- **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), tetangga (scene 2), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
 
 ## 3. Scene
 
@@ -34,10 +34,13 @@ scene1: The Seed Shop (`seed-shop`) — selesai
   penjaga toko, Kakek, mobil bak, angkot.
 - Teks: "Good morning! Pak Tani the farmer and Shania are at the seed shop. He checks the golden seeds and buys a tray of young green rice plants."
 
-scene2: Planting the Rice (`planting`)
-- Lokasi: petak sawah berair yang memantulkan langit pagi. Gerobak bibit di pematang.
-- Cinematic: Shania menurunkan nampan → Pak Tani menanam bibit satu per satu → barisan hijau terbentuk → bebek berenang lewat.
-- Klik Pak Tani: menanam satu baris, kerbau meratakan lumpur, hujan pendek.
+scene2: Planting the Rice (`planting`) — selesai
+- Lokasi: petak sawah berair yang memantulkan langit pagi dan awan, dengan pematang, kincir air, gubuk, dan desa di kejauhan.
+- Cinematic (13,9 detik): Shania berlari di pematang membawa nampan → Pak Tani mengambil seikat bibit dan turun ke sawah →
+  menanam baris pertama dengan tangan → baris lain tumbuh satu per satu → bersorak, bebek berenang lewat.
+- Klik Pak Tani, bergantian: seikat bibit dilempar dan tertanam sendiri jadi satu baris, kerbau meratakan lumpur mengelilinginya,
+  hujan pendek yang membuat padi meninggi lalu muncul pelangi.
+- Klik lain: kerbau, bebek, katak, burung kuntul, tetangga yang ikut menanam, kincir air, gubuk, layang-layang, gerobak, mobil bak, angkot.
 - Teks: "Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water."
 
 scene3: Harvest Time (`harvest`)

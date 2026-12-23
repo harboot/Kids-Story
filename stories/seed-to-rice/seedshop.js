@@ -1,3 +1,4 @@
+import { buildCart } from './cart.js';
 import { addGroup } from '../../core/geometry.js';
 import { smooth } from '../../core/story-timeline.js';
 import { buildPalm, createRicePot, createTrays } from './plants.js';
@@ -90,11 +91,7 @@ export function createSeedShop(THREE, scene, kit, { sound = () => {} } = {}) {
   });
   let bounce = 0;
   prop('cart', 'Hand cart', S.cart, 0, { y: .7, radius: 1.3 }, 'creak', object => { // wheels at the sides, handles towards the front
-    const [part] = own(object), frame = addGroup(THREE, object, 'Cart frame'), put = (tint, ...rest) => block(tint, ...rest, frame);
-    put(wood, 0, S.bed - .05, 0, 1.24, .1, 2); for (let i = 0; i < 5; i++) put(0xc08850, -.48 + i * .24, S.bed, 0, .2, .02, 1.96); for (const s of [-1, 1]) { put(red, s * .62, S.bed + .1, 0, .06, .2, 2); put(sun, s * .655, S.bed + .1, 0, .012, .06, 1.8); put(dark, s * .42, S.bed - .02, 1.45, .07, .07, 1.1); put(dark, s * .5, .4, .85, .07, .75, .07); } put(red, 0, S.bed + .1, -1, 1.24, .2, .06); put(dark, 0, .5, -.2, 1.3, .08, .08); put(dark, 0, S.bed - .02, 1.95, .9, .06, .06);
-    ball(0xd8b078, .25, S.bed + .26, -.62, .32, .27, .27, frame); ball(red, .25, S.bed + .5, -.62, .11, .05, .11, frame); put(0x8a9aa8, .46, S.bed + .06, .72, .24, .03, .22); put(wood, .46, S.bed + .06, .2, .05, .05, 1.1);
-    const wheels = [-1, 1].map(s => { const wheel = addGroup(THREE, object, 'Cart wheel', s * .76, .5, -.2); mesh(new THREE.TorusGeometry(.46, .05, 6, 20).rotateY(Math.PI / 2), matte(dark), 0, 0, 0, 1, 1, 1, wheel); for (let i = 0; i < 4; i++) block(sun, 0, 0, 0, .05, .9, .05, wheel).rotation.x = i * Math.PI / 4; ball(red, 0, 0, 0, .08, .1, .1, wheel); return wheel; });
-    part(wood, 0, .06, -.66, .9, .12, .16);
+    const { frame, wheels } = buildCart(THREE, kit, object, S.bed);
     return (k, t, phase) => { bounce = .1 * k * Math.sin(phase * .9) ** 2; frame.position.y = bounce; for (const wheel of wheels) wheel.rotation.x = .5 * k * Math.sin(phase * .5); };
   });
   prop('bicycle', 'Bicycle', S.bicycle, .9, { y: .7, radius: 1.1 }, 'bike', object => {

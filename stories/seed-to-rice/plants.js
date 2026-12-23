@@ -5,7 +5,7 @@ import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 // The green things of "From Seed to Rice": rice from seedling to golden ear, palms, bananas.
 
 /** A bundle of thin blades of grass: [x, z] spots, each with a few leaves that bend outward. */
-function bladesOf(THREE, spots, { height, width, leaves = 4, bend = .35 }) {
+export function bladesOf(THREE, spots, { height, width, leaves = 4, bend = .35 }) {
   const corners = [];
   spots.forEach(([x, z], n) => {
     for (let i = 0; i < leaves; i++) {

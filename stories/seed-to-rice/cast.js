@@ -61,6 +61,13 @@ export const LOOKS = Object.freeze({
       for (let i = 0; i < 5; i++) mesh(round, matte(0xffffff), (.15 + .035 * Math.cos(i * 1.257)) * head, (.17 + .035 * Math.sin(i * 1.257)) * head, .03 * head, .024 * head, .024 * head, .014 * head, joint('head'));
       mesh(round, matte(0xffd24a), .15 * head, .17 * head, .045 * head, .018 * head, .018 * head, .014 * head, joint('head'));
     } },
+  neighbour: { id: 'neighbour', name: 'Neighbour', height: 1.7, preset: 'female', skin: '#b87c54', hair: { style: 'bun', color: '#2a1c1a' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#8a5ad0' }, bottom: { style: 'trousers', color: '#3f6a5a' }, footwear: { style: 'sandals', color: '#6a4630' } },
+    reactions: ['wave', 'cheer'],
+    dress(tools) { // a caping with a green band and a yellow scarf
+      const { THREE, kit, joint, k } = tools; caping(tools, { band: 0x3f9a5c, wide: .33 });
+      kit.mesh(new THREE.TorusGeometry(.085 * k, .024 * k, 6, 16).rotateX(Math.PI / 2), kit.matte(0xffd24a), 0, .222 * k, 0, 1, 1, .9, joint('chest'));
+    } },
   grandpa: { id: 'grandpa', name: 'Grandpa', height: 1.8, preset: 'slim', skin: '#b07a54', hair: { style: 'buzz_cut', color: '#d8d8dc' },
     face: { facialHair: 'goatee', facialHairColor: '#e4e4e8' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f4ecd8' }, bottom: { style: 'trousers', color: '#5a7a4a' }, footwear: { style: 'sandals', color: '#6a4630' } },
