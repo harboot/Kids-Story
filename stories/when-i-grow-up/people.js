@@ -17,8 +17,9 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //   hose (aiming a hose, leaning back), carry (something in both arms),
 //   lean (bending down to somebody small), listen (a stethoscope held out in the left hand),
 //   whistle (right hand at the mouth), stop (both arms straight out to the sides),
+//   raise (both hands high in front, to hold something up),
 //   reach (the right hand holds a tool out to something: `person.aim` gives the angles)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen', 'whistle', 'stop', 'reach']);
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen', 'whistle', 'stop', 'reach', 'raise']);
 const REACTION = 2.4, SPEED = 2.4;
 
 /**
@@ -78,7 +79,7 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       tap.update(step);
       // A second tap mid-reaction blends over instead of jumping.
       for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
-      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry') + p('listen') + p('whistle') + p('stop') + p('reach'));
+      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry') + p('listen') + p('whistle') + p('stop') + p('reach') + p('raise'));
       rig.reset();
       mover.update(travel);
       const still = 1 - Math.min(1, travel.walk + travel.slide);
@@ -107,6 +108,7 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       turn('chest', -.08 * hose);
       turn('leftHip', -.28 * hose); turn('leftKnee', .3 * hose); turn('rightHip', .16 * hose);
       carryPose(turn, p('carry'), { shoulder: -.8, elbow: -1.2, spread: .1 });
+      carryPose(turn, p('raise'), { shoulder: -2.15, elbow: -.35, spread: .12 });
       const lean = p('lean'), listen = p('listen');
       turn('spine', .22 * lean + .05 * listen); turn('chest', .3 * lean + .08 * listen); turn('head', -.18 * lean + .06 * listen, 0, .14 * listen);
       turn('leftShoulder', -1.35 * listen, 0, -.08 * listen); turn('leftElbow', -.2 * listen);

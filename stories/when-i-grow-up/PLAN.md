@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, dan scene 6 The IT Engineer selesai** (2026-12-23). Berikutnya scene 7 The Chef.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, dan scene 7 The Chef selesai** (2026-12-23). Berikutnya scene 8 The Farmer.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -112,13 +112,14 @@ scene6: The IT Engineer (`it-engineer`) — selesai
   drone, robot penyedot debu, kucing, coder di beanbag, dua anak (sudut pandang anak).
 - Teks: "Oh no, the robot is all mixed up! The IT engineer finds a tiny bug in the code and fixes it. Beep, boop, hooray!"
 
-scene7: The Chef (`chef`)
-- Lokasi: dapur restoran terbuka dengan oven bata, meja adonan, rak bumbu, panci tembaga, jendela ke ruang makan.
-- Cinematic: pesanan datang, bel berbunyi → adonan diputar dan dilempar tinggi (gerak lambat) → tomat, keju, dan sayur
-  menari turun ke atasnya → masuk oven bata yang menyala hangat → pizza keluar mengepul, tamu bersorak.
-- Kamera: rendah mendongak saat adonan melayang, dekat pada topping, berakhir pada chef dan pizza. `turnLimit` interior.
-- Klik: chef (story tap: melempar adonan), oven (nyala hangat), panci (tutup menari), keranjang sayur (melompat),
-  penggiling lada, bel pesanan, asisten chef, tamu, dua anak bertopi koki.
+scene7: The Chef (`chef`) — selesai
+- Lokasi: restoran pizza di sore keemasan, dapur tinggi dengan atap tertutup: meja adonan, oven bata, kompor dengan tiga panci
+  tembaga, meja tamu, jendela ke jalan dengan mobil lewat. Gedungnya bertanda PIZZA dengan kerai dan potongan pizza raksasa di atap.
+- Cinematic (14 dtk): bel pesanan berbunyi → adonan diputar dan dilempar tinggi → saus, keju, dan sayur menari turun → pizza
+  dibawa ke oven bata yang menyala → keluar keemasan dan mengepul, kembali ke meja, semua bersorak.
+- Klik: chef (bergantian: melempar adonan dua kali, pizza baru dengan gambar senyum/hati/klasik, juggling tiga tomat), oven,
+  panci (tutup menari), wajan gantung, keranjang sayur, penggiling lada, bel pesanan, asisten yang mengaduk sup, ibu dan nenek di
+  meja tamu, dua anak (sudut pandang anak).
 - Teks: "Spin, toss, catch! The chef makes a big round pizza with tomatoes, cheese and vegetables. Dinner is ready!"
 
 scene8: The Farmer (`farmer`)
