@@ -3,7 +3,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, farmMusic } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createAlien, createKid, createRobot } from './characters.js';
 import { FARM_BUILDERS, FARM_LETTERS } from './farm-letters.js';
 import { createFarmLife } from './farm-life.js';
@@ -140,7 +141,7 @@ export function createFarmScene({ THREE, scene, audio, badge, reducedMotion = ()
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[2], ...FARM_POSE, renderScene: scene, intro: FARM_INTRO }).complete({
-    update, reset, music: farmMusic,
+    update, reset, music: MUSIC.farm,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

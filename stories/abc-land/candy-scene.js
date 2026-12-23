@@ -3,7 +3,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { candyMusic, createStorySound } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { CANDY_BUILDERS, CANDY_LETTERS } from './candy-letters.js';
 import { createCandyLife } from './candy-life.js';
 import { CANDY_SPOTS, RIVER, candyGround, createCandySet } from './candy-set.js';
@@ -139,7 +140,7 @@ export function createCandyScene({ THREE, scene, audio, badge, reducedMotion = (
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[5], ...CANDY_POSE, renderScene: scene, intro: CANDY_INTRO }).complete({
-    update, reset, music: candyMusic,
+    update, reset, music: MUSIC.candy,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

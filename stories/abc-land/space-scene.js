@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { EYE, around, place, LOOK_UP_LIMIT } from './layout.js';
 import { metadata } from './metadata.js';
 import { createMoonBase } from './base-buildings.js';
@@ -192,7 +193,7 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[0], ...SPACE_POSE, renderScene: scene, intro: SPACE_INTRO }).complete({
-    update, reset, music,
+    update, reset, music: MUSIC.space,
     tapTargets: [
       ...reveal.targets, ...cast, ...gags.targets,
       { id: 'rocket', object: rocket.rocket, hit: createHitBox(THREE, rocket.rocket, { y: 2.2, radius: 1.6 }),

@@ -5,7 +5,8 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { bakeryMusic, createStorySound } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBakeryLife } from './bakery-life.js';
 import { BAKERY_BUILDERS, BAKERY_NUMBERS } from './bakery-numbers.js';
 import { BAKERY_SPOTS, SLIDE, bakeryGround, createBakerySet } from './bakery-set.js';
@@ -174,7 +175,7 @@ export function createBakeryScene({ THREE, scene, audio, badge, reducedMotion = 
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[7], ...BAKERY_POSE, renderScene: scene, intro: BAKERY_INTRO }).complete({
-    update, reset, music: bakeryMusic,
+    update, reset, music: MUSIC.bakery,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

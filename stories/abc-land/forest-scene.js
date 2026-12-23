@@ -3,7 +3,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, forestMusic } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createAlien, createKid, createRobot } from './characters.js';
 import { FOREST_BUILDERS, FOREST_LETTERS } from './forest-letters.js';
 import { createForestLife } from './forest-life.js';
@@ -146,7 +147,7 @@ export function createForestScene({ THREE, scene, audio, badge, reducedMotion = 
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[1], ...FOREST_POSE, renderScene: scene, intro: FOREST_INTRO }).complete({
-    update, reset, music: forestMusic,
+    update, reset, music: MUSIC.forest,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

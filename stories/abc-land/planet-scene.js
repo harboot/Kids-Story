@@ -3,7 +3,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, planetMusic } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createAlien, createKid, createRobot } from './characters.js';
 import { EYE, around, LOOK_UP_LIMIT } from './layout.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
@@ -150,7 +151,7 @@ export function createPlanetScene({ THREE, scene, audio, badge, reducedMotion = 
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes[4], ...PLANET_POSE, renderScene: scene, intro: PLANET_INTRO }).complete({
-    update, reset, music: planetMusic,
+    update, reset, music: MUSIC.planet,
     tapTargets: [...reveal.targets, ...cast, ...life.targets].map(toTapTarget),
   });
 }

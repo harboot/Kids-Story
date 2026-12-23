@@ -8,3 +8,12 @@ export const second = (instrument, level = .3, more) => ({ instrument, tune: 'se
 export const play = (theme, ...parts) => ({ ...theme, parts });
 /** One quick bar of a tune in four: six short notes and a longer seventh. */
 export const run = (...pitches) => pitches.map((pitch, i) => [i / 2, pitch, i === 6 ? 1 : .5]);
+/** Bars written as text: '72 74:.5 76:.5 -:2 | 77:4', each pitch with its beats (1 if left out), '-' a rest. */
+export const bars = text => text.split('|').map(bar => {
+  let at = 0;
+  return bar.trim().split(/\s+/).flatMap(token => {
+    const [pitch, beats = 1] = token.split(':'), start = at;
+    at += Number(beats);
+    return pitch === '-' ? [] : [[start, Number(pitch), Number(beats)]];
+  });
+});
