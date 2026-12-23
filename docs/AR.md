@@ -123,6 +123,12 @@ Ao Bing circles him as a small dragon (about 1.4 m across, low in front and high
 turn above his hand, spins up into the air and bows. Five small shadows follow the dragon's
 body. Not yet validated on Android.
 
+Monkey King opts in on his last scene (11, The Complete Story) with
+`stories/monkey-king/ar-adapter.js`: Sun Wukong alone, one meter tall, with his golden
+staff. A 27 second program: he waves, shades his eyes and looks far away, twirls the staff,
+takes a kung fu stance and thrusts the staff, and bows. He never flies, jumps or
+somersaults: both feet are set on the floor every frame. Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.

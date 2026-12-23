@@ -11,8 +11,12 @@ dibuka lewat `?story=monkey-king`.
   `rig`, `head`, `grip` (tangan kanan), `props` (staff, rake, luggage), `travel` (kanal pose `POSE_CHANNELS`:
   walk, wave, bow, point, cheer, kungfu, kick, crouch, ride, surf, hold, lookUp, look, carry, palms, yawn, leap),
   `expression` ('smile' | 'surprised' | 'sad' | 'angry' | 'sleepy'), `busy`, `onTap()`, `update(dt)`, `reset()`.
-  - Wukong: kepala kera sendiri (wajah hati krem, mata emas, telinga bulat), ekor 7 ruas, tunik kuning,
-    selempang dan syal merah, ikat kepala emas, tongkat emas di `props.staff`. `look: 'wild'` (scene 1–2):
+  - Wukong: kepala kera sendiri (wajah hati krem, mata emas, telinga bulat), ekor 7 ruas. Baju pahlawan di
+    `dressWukong` (2026-12-23): kerah awan merah bertepi emas, baju bersilang, mantel pendek kuning, rok kulit
+    harimau, selempang merah bergesper emas, pelindung lengan dan kaki emas, sepatu bot, syal panjang yang
+    berkibar (`sway`), ikat kepala emas dua lingkar dengan dua ikal dan batu merah. Tongkat emas di `props.staff`
+    digenggam (`Staff fist`) di depan telapak: tegak dan menapak di tanah saat lengan santai, mengikuti lengan saat
+    kung fu, menunjuk, bersorak, atau salto. Kanal `scout`: tangan kiri menaungi mata. `look: 'wild'` (scene 1–2):
     tanpa baju, ikat kepala dan tongkat, rok daun.
   - Tang: wajah humanoid (`createNpcFace`), jubah merah, selempang kasaya emas, mahkota lima kelopak,
     tongkat bercincin.
@@ -23,7 +27,7 @@ dibuka lewat `?story=monkey-king`.
     lalu mengelus janggut. Ketukan saat reaksi berjalan disimpan dan variasi berikutnya menyusul
     (tidak pernah memotong salto di tengah jalan).
 - `magic.js` — `createGoldenStaff` (`grow(size)`: 3,2 = setinggi tiang, .08 = jarum; `twirl(0..1)`, berhenti di
-  setengah putaran), `createMagicCloud` (`rider`, `spin()`, `pose({ fly })`), `createMagicPuff` (asap emas,
+  setengah putaran; `carry(tinggiTangan, tegak)` menjaga ujung bawah tidak menembus tanah), `createMagicCloud` (`rider`, `spin()`, `pose({ fly })`), `createMagicPuff` (asap emas,
   satu InstancedMesh), `createShapeShift` (`shift('bird' | 'rabbit' | 'pine' | null)`; setiap wujud memakai
   ikat kepala emas kecil), `createMirrorClones` (salinan Wukong berbagi geometri/material dan meniru
   posenya tiap frame; buat sebelum `mergeRigidParts`), `leapArc(t, h)`.
@@ -120,6 +124,9 @@ dibuka lewat `?story=monkey-king`.
 - `golden-temple.js` — `createGoldenTemple`, `GOLDEN_LAYOUT`, `goldenGround`, `createKeeper` (biksu tua penjaga kitab, bukan
   sosok suci), `createScrolls`, `createScrollChest`, `createFerryCloud`.
 - `reading.js` — halaman *The Complete Story* (`createReadingScene` dari CORE): 5 bagian, 4 fakta, 3 sumber.
+- `ar-adapter.js` — AR di halaman terakhir (`arModels['full-story']`): Wukong sendirian setinggi 1 m dengan tongkat,
+  program 27 dtk (melambai, menaungi mata, memutar tongkat, kung fu, membungkuk). Tanpa terbang, lompat, atau salto;
+  `stand()` menapakkan kaki di lantai tiap frame. Tes: `tests/ar-monkey-king.test.mjs`.
 - `thumbnail.webp` — 480×270, keempat tokoh di jembatan desa scene 8.
 
 ## Tes

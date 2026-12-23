@@ -165,7 +165,7 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
     // The pillar stands on the floor while tall and floats up to his hand as it shrinks.
     pillar.update(step);
     pillar.object.position.y = Math.max(pillar.reach / 2, 1.05);
-    // The staff's story tap: tall as a tower (its foot stays in his hand), a needle, back.
+    // The staff's story tap: tall as a tower (it stands on the floor), a needle, back.
     const g = grow.update(dt);
     if (g >= 0) {
       wukong.travel.hold = hold(g, GROW.hold, .5);
@@ -180,8 +180,6 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
     if (w >= 0 && g < 0) wukong.travel.hold = hold(w, TWIRL.spin, .4);
     if (twirl.passed(TWIRL.spin[1])) staff.twirl(0);
     if (settled && g < 0 && w < 0) { wukong.travel.hold = 0; wukong.travel.lookUp = 0; }
-    // Keep a tall staff's foot in his hand.
-    staff.object.position.y = Math.max(0, staff.reach - staff.length) / 2;
     wukong.update(dt);
     king.update(dt);
     for (const guard of [...shrimps, ...crabs]) guard.update(dt);

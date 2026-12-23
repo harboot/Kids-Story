@@ -11,9 +11,12 @@ import { createFreedScene } from './freed-scene.js';
 import { createWestScene } from './west-scene.js';
 import { createTricksterScene } from './trickster-scene.js';
 import { createScrollsScene } from './scrolls-scene.js';
+import { createMonkeyKingAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createMonkeyKingAR },
+  arText: { character: 'the Monkey King', place: 'Place the Monkey King' },
   load() {
     return { sceneFactories: [
       { id: 'stone', build: createStoneScene },
