@@ -139,6 +139,13 @@ Malin Kundang opts in on his last scene (11, The Complete Story) with
 low slab (80 cm tall), with nine shore rocks round him, the front ones low. No animation
 (user, 2026-12-23). Each rock has its own small shadow. Not yet validated on Android.
 
+Danau Toba opts in on its last scene (11, The Complete Story) with
+`stories/danau-toba/ar-adapter.js`: the golden fish (46 cm) swims a round of about 1.1 m in
+the real floor as if it were water, dives, leaps half a meter out of it and slips back in,
+then takes two small hops. No water and no splash, only rings of ripples (user, 2026-12-23).
+An invisible sheet at floor height (`colorWrite: false`, drawn first) hides everything below
+the floor. The body bends along its path (`ar-fish.js`). Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
