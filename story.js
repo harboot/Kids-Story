@@ -71,6 +71,12 @@ export const stories = {
     thumbnail: asset('./stories/nezha/thumbnail.webp'),
     loadModule: () => import('./stories/nezha/index.js'),
   },
+  thor: {
+    ...storyMetadata.thor,
+    // The shared cover until Thor has a thumbnail of his own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/thor/index.js'),
+  },
   'when-i-grow-up': {
     ...storyMetadata['when-i-grow-up'],
     thumbnail: asset('./stories/when-i-grow-up/thumbnail.webp'),

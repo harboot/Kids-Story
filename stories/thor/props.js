@@ -1,0 +1,41 @@
+import { hold, smooth } from '../../core/story-timeline.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+
+// Small helpers shared by Thor's props and animals.
+export const TAU = Math.PI * 2;
+export const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+
+/**
+ * A prop's tap reaction: `step(dt)` returns an amount 0..1 that swells and fades. A tap
+ * during a reaction starts the next variation; the amount eases, so nothing jumps.
+ */
+export function createReaction(onStart, { duration = 2.4, variations = 1 } = {}) {
+  let amount = 0, wanted = 0;
+  const tap = createTapReaction({ duration, variations, apply(t) { wanted = hold(t * duration, [.02, duration - .8], .6); }, rest() { wanted = 0; } });
+  return {
+    get active() { return tap.active || amount > .01; },
+    get variation() { return tap.variation; },
+    onTap() { onStart(tap.trigger()); },
+    step(dt) { tap.update(dt); amount += Math.max(-dt * 2.4, Math.min(dt * 2.4, wanted - amount)); return amount; },
+    reset() { tap.reset(); amount = wanted = 0; },
+  };
+}
+
+/** One instanced mesh; `put(i, position, scale, rotation)` places an instance. */
+export function createInstances(THREE, parent, name, geometry, material, count) {
+  const mesh = new THREE.InstancedMesh(geometry, material, count), dummy = new THREE.Object3D(), tint = new THREE.Color();
+  mesh.name = name; mesh.frustumCulled = false; parent.add(mesh);
+  return {
+    mesh,
+    put(i, [x, y, z], scale = 1, [rx, ry, rz] = [0, 0, 0]) {
+      dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz, 'YXZ');
+      if (typeof scale === 'number') dummy.scale.setScalar(scale); else dummy.scale.set(...scale);
+      dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); mesh.instanceMatrix.needsUpdate = true;
+    },
+    color(i, hex) { mesh.setColorAt(i, tint.set(hex)); },
+  };
+}
+
+/** Height of a hop at progress t (0..1). */
+export const arc = (t, height) => (t <= 0 || t >= 1 ? 0 : 4 * height * t * (1 - t));
+export const ease = smooth;
