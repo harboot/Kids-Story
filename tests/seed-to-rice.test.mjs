@@ -25,12 +25,14 @@ import { MACHINE as POPPER_WORK, MACHINE_CINEMATIC as POPPER_CINEMATIC, MARKET_I
 import { MARKET } from '../stories/seed-to-rice/city.js';
 import { KITCHEN_INTRO, KITCHEN_LAYOUT as TL, KITCHEN_POSE, KITCHEN_STEPS as TS, MACHINE as POT_WORK, MACHINE_CINEMATIC as POT_CINEMATIC, TRICKS as KITCHEN_TRICKS, TRICK_CINEMATICS as KITCHEN_CINEMATICS, kitchenGround } from '../stories/seed-to-rice/kitchen-scene.js';
 import { KITCHEN } from '../stories/seed-to-rice/kitchen.js';
+import { DINNER_INTRO, DINNER_LAYOUT as NL, DINNER_POSE, DINNER_STEPS as NS, MACHINE as STALL_WORK, MACHINE_CINEMATIC as STALL_CINEMATIC, TRICKS as DINNER_TRICKS, TRICK_CINEMATICS as DINNER_CINEMATICS, dinnerGround } from '../stories/seed-to-rice/dinner-scene.js';
+import { BOWLS, PLATES, TERRACE } from '../stories/seed-to-rice/terrace.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 9.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets|popper|rice-stall|fruit-stall|flower-cart|balloon-cart|pigeons|becak|metro|cooker|wash-basin|fridge|kettle|pans|jars|veggies|cuckoo|gecko|drinks)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and all ten scenes.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets|popper|rice-stall|fruit-stall|flower-cart|balloon-cart|pigeons|becak|metro|cooker|wash-basin|fridge|kettle|pans|jars|veggies|cuckoo|gecko|drinks|feast|grill|angklung|drum|owl)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -192,7 +194,7 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']], [6, 'harbour', PS.settle, HARBOUR_TRICKS, ['Rice ship']], [7, 'market', CS.settle, MARKET_TRICKS, ['Mum', 'Shopping trolley']], [8, 'kitchen', TS.settle, KITCHEN_TRICKS, ['Rice basket', 'Pot lid']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']], [6, 'harbour', PS.settle, HARBOUR_TRICKS, ['Rice ship']], [7, 'market', CS.settle, MARKET_TRICKS, ['Mum', 'Shopping trolley']], [8, 'kitchen', TS.settle, KITCHEN_TRICKS, ['Rice basket', 'Pot lid']], [9, 'dinner', NS.settle, DINNER_TRICKS, ['Miller', 'Sailor', 'Big rice bowl']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.find(name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -535,4 +537,46 @@ test('kitchen: a tap on the pot cooks once more, and the tricks go on where they
 test('kitchen: with reduced motion the rice is ready', () => {
   const scene = FACTORIES[8].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Cooked rice').position.y > .9 && !scene.scene.getObjectByName('Water jug').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`dinner: the cameras clear the table and the guests (scale ${scale})`, () => {
+  for (const plan of [DINNER_INTRO, ...Object.values(DINNER_CINEMATICS), STALL_CINEMATIC]) assertCameraClear(plan, dinnerGround, 30, scale, DINNER_POSE);
+});
+
+const onTable = (b, name, n, [x, z], local = false) => { const { at, size } = hill(b, n, name), dz = local ? at.z + TERRACE.table[1] : at.z; return size > .5 && Math.hypot(at.x - x, dz - z) < .03 && at.y > TERRACE.top && at.y < TERRACE.top + .3; };
+test('dinner: the lanterns light up, the guests sit down, and rice reaches every plate; twice', () => {
+  const b = open(9), color = new THREE.Color(), light = () => { b.find('Lanterns').getColorAt(0, color); return color.r; };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); const dark = light(); assert.ok(b.at('Miller').x < -7 && b.at('Sailor').x > 7); to(NS.light[1] + .1); assert.ok(light() > dark + .3, 'lit');
+    to(NS.put[0]); const bowl = b.find('Big rice bowl'), hero = b.at('Pak Tani'); assert.ok(Math.hypot(bowl.position.x - hero.x, bowl.position.z - hero.z) < .7 && bowl.position.y > .95, 'the bowl is in his arms');
+    for (const [name, seat] of [['Miller', NL.miller], ['Sailor', NL.sailor]]) { const at = b.at(name); assert.ok(Math.hypot(at.x - seat.x, at.z - seat.z) < .03 && Math.abs(at.y - NL.sit) < .01, `${name} sits`); }
+    to(NS.serve[0] - .05); assert.ok(Math.hypot(bowl.position.x, bowl.position.z - TERRACE.table[1]) < .02); assert.ok(!PLATES.some((spot, i) => onTable(b, 'Served rice', i, spot, true)), 'empty plates');
+    to(NS.settle + .2); PLATES.forEach((spot, i) => assert.ok(onTable(b, 'Served rice', i, spot, true), `plate ${i}`)); BOWLS.forEach((spot, i) => assert.ok(onTable(b, 'Stall bowls', i, spot), `bowl ${i}`)); const at = b.at('Pak Tani'); assert.ok(Math.hypot(at.x, at.z) < .02);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('dinner: the fireworks, the mountain of rice and the shadow play take turns', () => {
+  const b = open(9), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(NS.settle + 1);
+  for (const name of [...DINNER_TRICKS.order, ...DINNER_TRICKS.order]) {
+    assert.equal(hero.cinematic(), DINNER_CINEMATICS[name]); hero.onTap({}); const I = DINNER_TRICKS[name];
+    if (name === 'fireworks') { b.run(I.first + 1.6); assert.ok(b.find('Fireworks').visible && hill(b, 10, 'Fireworks').size > .5 && hill(b, 10, 'Fireworks').at.y > 4); b.run(I.end - I.first - 1.5); assert.ok(!b.find('Fireworks').visible); }
+    else if (name === 'tumpeng') { b.run(I.grow[1] + .1); assert.ok(b.find('Tumpeng').visible && b.find('Tumpeng').scale.y > .98); b.run(I.end - I.grow[1]); assert.ok(!b.find('Tumpeng').visible); }
+    else { const seen = new Set(), figures = b.find('Shadow screen').children.filter(node => node.name === 'Shadow figure'); assert.equal(figures.length, 6); for (let i = 0; i < I.gone[0] * 60; i++) { b.scene.update(1 / 60); figures.forEach((one, n) => { if (one.visible && Math.abs(one.position.x) < 1 && one.scale.x > 1.3) seen.add(n); }); } assert.equal(seen.size, 6, 'the whole journey walks by'); b.run(I.end - I.gone[0] + .1); assert.ok(!b.find('Shadow screen').visible); }
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('dinner: a tap on the rice stall sends three bowls, and the tricks go on where they were', () => {
+  const b = open(9), stall = b.target('rice-stall'); assert.equal(stall.cinematic(), null, 'not during the opening'); b.run(NS.settle + 1);
+  for (let round = 0; round < 2; round++) { assert.equal(stall.cinematic(), STALL_CINEMATIC); stall.onTap({}); b.run(STALL_WORK.out + 1.2); assert.ok(b.find('Steamer lid').rotation.x < -1 && !onTable(b, 'Stall bowls', 0, BOWLS[0])); b.run(STALL_WORK.end - STALL_WORK.out - 1.1); BOWLS.forEach((spot, i) => assert.ok(onTable(b, 'Stall bowls', i, spot))); b.run(.8); }
+  assert.equal(b.target('pak-tani').cinematic(), DINNER_CINEMATICS.fireworks); b.loader.unload();
+});
+
+test('dinner: with reduced motion everybody has rice', () => {
+  const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), b = { find: name => scene.scene.getObjectByName(name) };
+  scene.update(1 / 60); PLATES.forEach((spot, i) => assert.ok(onTable(b, 'Served rice', i, spot, true)));
 });

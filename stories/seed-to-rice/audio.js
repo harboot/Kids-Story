@@ -81,6 +81,12 @@ export const SOUNDS = Object.freeze({
   bubbles: Array.from({ length: 12 }, (_, i) => tone(67 + i * 5 % 17, 74 + i * 5 % 17, .12, .02, i * .16, .02)),
   cuckoo: [0, .7, 1.4].flatMap(at => [tone(79, 79, .22, .03, at), tone(75, 75, .3, .03, at + .27)]),
   gecko: Array.from({ length: 7 }, (_, i) => tone(88, 82, .05, .02, i * .13, .005)),
+  crickets: Array.from({ length: 14 }, (_, i) => tone(98 + i % 2, 98, .05, .01, i * .16 + (i >> 2) * .2, .01)),
+  firework: [tone(60, 88, .8, .022, 0, .1), noise(52, 36, .5, .045, .85, .8, .01), ...Array.from({ length: 9 }, (_, i) => noise(86 + i % 3 * 3, 80, .06, .014, 1 + i * .08, .5, .005))],
+  gamelan: bell([62, 65, 69, 65, 72, 69, 65, 62, 69, 72, 74, 72], .026, { step: .3, duration: .9 }),
+  angklung: bell([67, 67, 72, 72, 76, 76, 79, 79], .024, { step: .14, duration: .35 }),
+  drum: Array.from({ length: 9 }, (_, i) => tone(i % 3 ? 52 : 43, i % 3 ? 48 : 34, .16, .045, i * .19, .005)),
+  hoot: [tone(62, 60, .3, .03, 0, .05), tone(62, 57, .6, .03, .45, .06)],
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 

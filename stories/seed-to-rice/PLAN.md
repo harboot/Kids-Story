@@ -99,6 +99,8 @@ scene10: Rice for Everyone (`dinner`)
 - Lokasi: teras dengan meja panjang di malam berlampion.
 - Cinematic: nasi dibagi ke piring, juga dari warung nasi → tetangga datang → semua orang dari perjalanan makan bersama.
 - Teks: "Thank you, Pak Tani! From one tiny seed came dinner for everyone."
+- Klik Pak Tani, bergantian: kembang api (bulir padi, hati, bola); tumpeng raksasa tumbuh dari meja; wayang bayangan yang menceritakan seluruh perjalanan padi.
+- Klik warung nasi: cinematic pendek, pengukus terbuka dan tiga mangkuk nasi terbang ke meja.
 
 AR (scene terakhir): truk kecil penuh goni beras, dengan bayangan lembut di bawahnya.
 
