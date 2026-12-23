@@ -59,7 +59,7 @@ export const TRICK_CINEMATICS = Object.freeze({
   hat: view(5.8, { t: 1.2, look: [0, 2.1, .9], angle: -.15, distance: 5, height: .1 }, { t: 3.2, look: [0, 1.9, .9], angle: .15, distance: 4.8, height: .3 }),
 });
 export const TOSS = 1.7; // how high the hat flies
-const POT = Object.freeze([SHOP.pot[0], .62, SHOP.pot[1]]), AT_POT = Math.atan2(SHOP.pot[0] - L.hero.x, SHOP.pot[1] - L.hero.z), lerp = (a, b, k) => a + (b - a) * k;
+const POT = Object.freeze([SHOP.pot[0], .54, SHOP.pot[1]]), AT_POT = Math.atan2(SHOP.pot[0] - L.hero.x, SHOP.pot[1] - L.hero.z), lerp = (a, b, k) => a + (b - a) * k;
 /** How far `t` is through a window, 0..1. */
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const SEAT = -.36; // Grandpa's hips come down onto the bench

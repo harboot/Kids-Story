@@ -19,7 +19,8 @@ Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya
 
 - **Pak Tani**: caping anyaman, kemeja biru, sarung kotak merah di bahu, kantong benih di pinggang, kumis.
 - **Shania**, satu-satunya anak (keputusan pengguna, 2026-12-23): rambut bob hitam berponi, anting emas kecil, baju penjelajah
-  (kaus merah muda, celana pendek oranye, kaus kaki kuning), dan ransel ungu dengan tikar gulung dan botol minum.
+  (kaus merah muda berbunga, celana pendek oranye, kaus kaki kuning), jepit bunga, mata besar yang berkedip, dan ransel ungu
+  dengan tikar gulung, botol minum, dan gantungan padi. Saat diam ia memegang tali ranselnya.
 - **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
 
 ## 3. Scene

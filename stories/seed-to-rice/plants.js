@@ -39,10 +39,14 @@ export function createTrays(THREE, kit) {
  * to a full green plant, `ripe` 0..1 brings out the ears and turns them golden.
  */
 export function createRicePot(THREE, scene, kit, { x, z }) {
-  const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Rice pot', x, 0, z), clay = matte(0xc8693f);
-  mesh(new THREE.CylinderGeometry(.42, .3, .56, 14), clay, 0, .28, 0, 1, 1, 1, object); mesh(new THREE.TorusGeometry(.42, .055, 6, 18).rotateX(Math.PI / 2), matte(0xd87c50), 0, .55, 0, 1, 1, 1, object); mesh(new THREE.CylinderGeometry(.385, .385, .03, 14), matte(0x5a3e2e), 0, .545, 0, 1, 1, 1, object);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; mesh(box, matte(0xffe0a8), Math.sin(a) * .365, .3, Math.cos(a) * .365, .07, .07, .03, object).rotation.set(0, a, Math.PI / 4, 'YXZ'); }
-  const plant = addGroup(THREE, object, 'Rice plant', 0, .56, 0), leaf = lambert(THREE, 0x66b83c, { side: THREE.DoubleSide, emissive: 0x142c08 });
+  const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Rice pot', x, 0, z), SOIL = .5;
+  // One turned shape with a real inside; the soil lies below the rim, so no two faces share a height.
+  const side = new THREE.MeshLambertMaterial({ color: 0xc8693f, flatShading: true, side: THREE.DoubleSide }), turned = (points, material) => mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 22), material, 0, 0, 0, 1, 1, 1, object);
+  turned([[0, .01], [.29, .01], [.3, .03], [.41, .47]], side); turned([[.405, .46], [.47, .475], [.48, .53], [.47, .59], [.44, .605], [.4, .59], [.385, .44]], new THREE.MeshLambertMaterial({ color: 0xd87c50, flatShading: true, side: THREE.DoubleSide }));
+  mesh(new THREE.CylinderGeometry(.39, .34, .16, 22), matte(0x5a3e2e), 0, SOIL - .08, 0, 1, 1, 1, object);
+  for (let i = 0; i < 22; i++) { const a = i * 2.39996, r = .33 * Math.sqrt((i + .5) / 22), size = .022 + .024 * chance(i + 9); mesh(round, matte([0x6e4c38, 0x4c3426, 0x7a5640][i % 3]), Math.sin(a) * r, SOIL + size * .15, Math.cos(a) * r, size * 1.3, size * .75, size, object); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; mesh(box, matte(0xffe0a8), Math.sin(a) * .362, .27, Math.cos(a) * .362, .075, .075, .03, object).rotation.set(.24, a, Math.PI / 4, 'YXZ'); }
+  const plant = addGroup(THREE, object, 'Rice plant', 0, SOIL, 0), leaf = lambert(THREE, 0x66b83c, { side: THREE.DoubleSide, emissive: 0x142c08 });
   mesh(bladesOf(THREE, [[0, 0], [.05, .03], [-.05, .02], [.01, -.05]], { height: 1.05, width: .05, leaves: 6, bend: .42 }), leaf, 0, 0, 0, 1, 1, 1, plant).name = 'Rice leaves';
   const grain = lambert(THREE, 0xffc83a, { emissive: 0x4a3000 }), ears = Array.from({ length: 6 }, (_, i) => {
     const a = i / 6 * TAU + .3, ear = addGroup(THREE, plant, 'Rice ear', Math.sin(a) * .1, .92, Math.cos(a) * .1, a), bow = addGroup(THREE, ear, 'Rice ear bow');

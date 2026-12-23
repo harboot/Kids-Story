@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPerson } from './people.js';
+import { SHANIA } from './shania.js';
 
 // Who is who in "From Seed to Rice": looks for createPerson (people.js). All original designs.
 
@@ -30,40 +31,6 @@ function shoulderCloth({ kit, joint, k }) {
   mesh(box, red, .115 * k, .232 * k, 0, .13 * k, .03 * k, .31 * k, chest);
 }
 
-/** Shania's hair: a black bob that curls in under her chin, with a full fringe; small gold earrings. */
-function bobHair({ THREE, kit, joint, head: s }) {
-  const { mesh, round, matte } = kit, black = matte(0x1f1a1e), shine = matte(0x353038), hair = addGroup(THREE, joint('head'), 'Bob hair', 0, 0, -.008 * s);
-  hair.scale.setScalar(s);
-  mesh(new THREE.SphereGeometry(.16, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), black, 0, .152, 0, 1, .84, .98, hair);
-  // The sides and back, open round the face: rings from the crown down to the curled-in tips.
-  const sheet = new THREE.MeshLambertMaterial({ color: 0x1f1a1e, flatShading: true, side: THREE.DoubleSide }), open = .92, rings = [[.155, .16], [.09, .17], [.03, .176], [-.015, .168], [-.045, .142]];
-  for (let i = 1; i < rings.length; i++) {
-    const [high, wide] = rings[i - 1], [low, narrow] = rings[i];
-    mesh(new THREE.CylinderGeometry(wide, narrow, high - low, 18, 1, true, open, Math.PI * 2 - open * 2), sheet, 0, (high + low) / 2, 0, 1, 1, .98, hair);
-  }
-  for (const side of [-1, 1]) { // full locks beside the cheeks
-    mesh(round, black, side * .143, .075, .07, .026, .085, .036, hair); mesh(round, black, side * .137, .0, .066, .034, .05, .042, hair).rotation.z = side * -.3;
-    mesh(round, matte(0xffd24a), side * .139, .052, .098, .009, .009, .009, hair);
-  }
-  for (let i = 0; i < 9; i++) { // the fringe
-    const a = (i - 4) * .215, lock = mesh(round, i % 3 === 1 ? shine : black, Math.sin(a) * .143, .176 - (i % 2) * .004, Math.cos(a) * .14, .024, .037, .016, hair); lock.rotation.set(.12, a, (i - 4) * .03, 'YXZ');
-  }
-}
-
-/** Her explorer's outfit: yellow socks, a bracelet and a purple backpack with a rolled mat and a flask. */
-function explorerKit({ THREE, kit, joint, k }) {
-  const { mesh, box, round, matte } = kit, chest = joint('chest'), purple = matte(0x8a5ad0), violet = matte(0x7044b4), sun = matte(0xffd23a);
-  const tube = (parent, material, x, y, z, r, h) => mesh(new THREE.CylinderGeometry(r * k, r * k, h * k, 12), material, x * k, y * k, z * k, 1, 1, 1, parent);
-  for (const side of ['left', 'right']) { tube(joint(`${side}Knee`), sun, 0, -.29, 0, .066, .13); tube(joint(`${side}Knee`), matte(0xffe890), 0, -.225, 0, .071, .03); }
-  tube(joint('leftElbow'), matte(0x4ab8f0), 0, -.2, 0, .052, .03);
-  mesh(box, purple, 0, .06 * k, -.19 * k, .3 * k, .34 * k, .16 * k, chest); mesh(round, purple, 0, .23 * k, -.19 * k, .15 * k, .06 * k, .08 * k, chest);
-  mesh(box, violet, 0, .17 * k, -.275 * k, .27 * k, .13 * k, .025 * k, chest); mesh(box, violet, 0, -.03 * k, -.285 * k, .21 * k, .13 * k, .045 * k, chest); // flap and pocket
-  mesh(box, sun, 0, .1 * k, -.29 * k, .05 * k, .05 * k, .02 * k, chest); mesh(box, sun, 0, .02 * k, -.312 * k, .21 * k, .014 * k, .006 * k, chest);
-  mesh(new THREE.CylinderGeometry(.045 * k, .045 * k, .36 * k, 12).rotateZ(Math.PI / 2), matte(0x5ac07a), 0, .315 * k, -.2 * k, 1, 1, 1, chest); for (const x of [-.1, .1]) mesh(new THREE.CylinderGeometry(.049 * k, .049 * k, .02 * k, 12).rotateZ(Math.PI / 2), sun, x * k, .315 * k, -.2 * k, 1, 1, 1, chest);
-  tube(chest, matte(0x4ab8f0), .185, .0, -.19, .036, .16); tube(chest, matte(0xffffff), .185, .095, -.19, .026, .035);
-  for (const x of [-.105, .105]) { mesh(box, purple, x * k, .09 * k, .118 * k, .036 * k, .26 * k, .022 * k, chest); mesh(box, purple, x * k, .225 * k, -.02 * k, .036 * k, .022 * k, .28 * k, chest); mesh(box, sun, x * k, .05 * k, .132 * k, .042 * k, .03 * k, .01 * k, chest); }
-}
-
 export const LOOKS = Object.freeze({
   'pak-tani': { id: 'pak-tani', name: 'Pak Tani', height: 2.16, preset: 'normal', skin: '#a86c44', hair: { style: 'short', color: '#33292a' },
     face: { facialHair: 'mustache', facialHairColor: '#4a4040' },
@@ -82,10 +49,7 @@ export const LOOKS = Object.freeze({
         toss(lift, spin) { hat.position.y = home + lift; hat.rotation.y = spin; },
         reset() { hat.position.y = home; hat.rotation.y = 0; } };
     } },
-  shania: { id: 'shania', name: 'Shania', child: true, height: 1.5, headSize: 1.34, skin: '#dba77e', hair: { style: 'bald', color: '#1f1a1e' }, face: { eyeSize: 1.35, eyeColor: '#241c1e', noseSize: .9 },
-    clothing: { top: { style: 't_shirt', color: '#ff7fb0' }, bottom: { style: 'shorts', color: '#ff9a3c' }, footwear: { style: 'shoes', color: '#ffffff' } },
-    reactions: ['cheer', 'wave'], sounds: ['giggle', 'hello'],
-    dress(tools) { bobHair(tools); explorerKit(tools); } },
+  shania: SHANIA,
   shopkeeper: { id: 'shopkeeper', name: 'Shopkeeper', height: 1.78, preset: 'female', skin: '#c48a60', hair: { style: 'bun', color: '#2a1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#d8578a' }, bottom: { style: 'trousers', color: '#7a4a68' }, footwear: { style: 'sandals', color: '#6a4630' } },
     reactions: ['wave', 'clap'],
