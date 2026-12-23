@@ -7,7 +7,8 @@ import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } fr
 import { createCharacter } from './characters.js';
 import { createChentang,createMarketStall,createBasketStack,createChicken,createRock,createLantern,townGround } from './chentang.js';
 import { createVillager } from './villagers.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
 
 export {townGround};
@@ -62,7 +63,7 @@ export function createChildScene({THREE,scene,audio,reducedMotion=()=>false}){
     start(){action.start();sound('goods');hero.onTap();},react:()=>stack.onTap()});
   const template=createStoryScene({...metadata.scenes[1],renderScene:scene,position:[0,2.75,5.1],target:[0,1.3,0],intro:CHILD_INTRO,lookUpLimit:55,orbitGround:townGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music,tapTargets:[hero,{...stack,cinematic:storyTap.cinematic,onTap:storyTap.onTap},fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern].map(toTapTarget),
+  return template.complete({music: MUSIC.child,tapTargets:[hero,{...stack,cinematic:storyTap.cinematic,onTap:storyTap.onTap},fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern].map(toTapTarget),
     update(dt){
       const t=clock.update(dt);
       if(!clock.settled){

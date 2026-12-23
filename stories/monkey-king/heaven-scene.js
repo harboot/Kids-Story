@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
@@ -245,7 +246,7 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
 
   const cloudHit = cloud.hit;
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.heaven,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'peach-tree', object: set.peachTree.object, hit: set.peachTree.hit, onTap() {

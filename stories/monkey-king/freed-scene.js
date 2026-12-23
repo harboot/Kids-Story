@@ -7,7 +7,8 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createDeer } from './critters.js';
@@ -259,7 +260,7 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
   mergeRigidParts(THREE, scene);
 
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.freed,
     tapTargets: [
       { ...tang, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       wukong, horse, pheasant, deer, rabbits,

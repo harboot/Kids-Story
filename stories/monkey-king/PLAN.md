@@ -203,7 +203,7 @@ Karena itu:
   berbagi geometri dan material dengan Wukong dan meniru posenya, jadi murah), dan lompatan tinggi (`leapArc`).
   Semuanya digerakkan jam fase/jam aksi, tanpa alokasi per frame, sesuai aturan tempo.
 - **Kuda putih** = `horse.js` (milik cerita ini; tidak meminjam kuda Rapunzel).
-- **Suara** = `audio.js` (SOUNDS + satu musik pentatonik bergaya Tiongkok, `createCueSound`).
+- **Suara** = `audio.js` (SOUNDS, `createCueSound`) dan `music.js` (satu musik pentatonik bergaya Tiongkok per adegan).
 - **Set** per scene ditambahkan di phase-nya dan dipakai ulang lewat opsi: `mountain.js` (scene 1–2),
   `temple.js` (3), `sea-palace.js` (4), `heaven.js` (5), `five-elements.js` (6–7, dengan `createSeasons`
   untuk musim), `village.js` (8), `sky.js` (langit kubah).

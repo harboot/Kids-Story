@@ -5,7 +5,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
@@ -233,7 +234,7 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
 
   const D = set.dummies;
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.temple,
     tapTargets: [
       { ...wukong, onTap() {
         if (!clock.settled || ride.active) { wukong.onTap(); return; }

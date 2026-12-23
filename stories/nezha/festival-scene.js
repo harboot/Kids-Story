@@ -7,7 +7,8 @@ import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
 import { createFlyingDragon } from './ao-guang.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createCharacter } from './characters.js';
 import { createCheeringCrowd,createCrowdSpot } from './crowd.js';
 import { createChentang,createMarketStall } from './chentang.js';
@@ -166,7 +167,7 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
   const friendTap={id:friend.id,object:friend.object,hit:friend.hit,cinematic:()=>plan(!here?'call':circled?'sunrise':'fly'),
     onTap(){if(!free()){sound('dragon');return;}if(!here)start('call');else if(circled)start('sunrise');else{circled=true;friend.fly();sound('dragon');}}};
   const show=(thing,name)=>({...thing,cinematic:()=>plan(name)});
-  return template.complete({music,update,tapTargets:[nezhaTap,friendTap,show(lanterns,'lanterns'),show(fireworks,'fireworks'),drum,lion,...dancers,...spots,stall].map(toTapTarget),
+  return template.complete({music: MUSIC.festival,update,tapTargets:[nezhaTap,friendTap,show(lanterns,'lanterns'),show(fireworks,'fireworks'),drum,lion,...dancers,...spots,stall].map(toTapTarget),
     reset(){
       time=turn=trail=party=round=0;quiet=4;here=circled=false;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
       for(const thing of things)thing.reset();

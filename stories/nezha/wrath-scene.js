@@ -7,7 +7,8 @@ import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '
 import { resetTravel } from '../../core/story-travel.js';
 import { createDragonKing } from './ao-guang.js';
 import { glide } from './ao-bing.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSashShield,createWaterStream } from './battle-magic.js';
 import { createCharacter } from './characters.js';
 import { createChentang,createLantern,createMarketStall } from './chentang.js';
@@ -179,7 +180,7 @@ export function createWrathScene({THREE,scene,audio,reducedMotion=()=>false}){
     onTap(){if(!free()){hero.onTap();return;}clocks[skills[turn]].start();turn=(turn+1)%skills.length;}};
   const kingTap={id:king.id,object:king.object,hit:king.hit,cinematic:()=>free()&&!reducedMotion()?WRATH_TAPS[moods[kingTurn]]:null,
     onTap(){if(!free()){sound('king');return;}const mood=moods[kingTurn];kingTurn=(kingTurn+1)%moods.length;if(mood==='fly'){king.fly();sound('king');}else clocks.roar.start();}};
-  return template.complete({music,update,tapTargets:[nezhaTap,kingTap,...people,gong,boat,ducks,stall,lantern,cloud].map(toTapTarget),
+  return template.complete({music: MUSIC.storm,update,tapTargets:[nezhaTap,kingTap,...people,gong,boat,ducks,stall,lantern,cloud].map(toTapTarget),
     reset(){
       time=turn=kingTurn=calm=tide=alarm=0;force=.55;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
       for(const thing of [...things,rain,dome,stream,ring,sash])thing.reset();
