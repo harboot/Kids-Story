@@ -11,6 +11,7 @@ import { createWitchScene } from './witch-scene.js';
 import { createGardenScene } from './garden-scene.js';
 import { createPartyScene } from './party-scene.js';
 import { createAirScene } from './air-scene.js';
+import { createLittleMermaidAR } from './ar-adapter.js';
 
 const builders = {
   'under-the-sea': createUnderTheSeaScene,
@@ -27,6 +28,8 @@ const builders = {
 
 export default {
   ...metadata,
+  arModels: { 'under-the-sea': createLittleMermaidAR },
+  arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },

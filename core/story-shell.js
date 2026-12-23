@@ -61,7 +61,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
-  let arSupported = false, arStatusTimer, arModels = {};
+  let arSupported = false, arStatusTimer, arModels = {}, arText = {};
   function showARStatus(message) {
     clearTimeout(arStatusTimer);
     arStatus.textContent = message;
@@ -76,7 +76,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arScene.add(arLight);
   const placementMessages = {
     scanning: 'Aim at the floor or table. Move slowly across its edges or texture.',
-    ready: 'Hold still — your dinosaur will appear automatically.',
+    get ready() { return `Hold still — ${arText.character ?? 'your character'} will appear automatically.`; },
     placed: 'Look around, or Hide UI for a screenshot.',
     error: 'Could not load the character. Exit AR and try again.',
   };
@@ -97,7 +97,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
     placementControls.hidden = !scanning;
     placeButton.disabled = placement.status !== 'ready';
-    placeButton.textContent = placement.moving ? 'Move here' : 'Place Dino';
+    placeButton.textContent = placement.moving ? 'Move here' : arText.place ?? 'Place here';
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
     $('#ar-smaller').disabled = placement.scaleFactor <= .25;
@@ -113,7 +113,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     syncARControls();
   }
   const placement = createARPlacement({ THREE, scene: arScene,
-    createContent: () => arModels[active.id]({ THREE }), onStatus(status) {
+    createContent: () => arModels[active.id]({ THREE, reducedMotion }), onStatus(status) {
     if (placementMessages[status]) arMessage.textContent = placement.moving
       ? status === 'ready' ? 'Tap anywhere or Move here.' : 'Find a new flat surface.'
       : placementMessages[status];
@@ -388,6 +388,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
         throw new TypeError(`Story ${id} scene factories must match its metadata`);
       storyId = id;
       arModels = definition.arModels ?? {};
+      arText = definition.arText ?? {};
       document.title = `${definition.title} · Kids Story`;
       canvas.setAttribute('aria-label', definition.canvasLabel ?? definition.title);
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
