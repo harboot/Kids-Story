@@ -8,7 +8,8 @@ import { TAU, ease, lambert } from './props.js';
  *   worn 0..1    the dress and the necklace
  *   veil 0..1    the crown and veil; `drop` is how high it still floats above his head
  *   lift 0..1    the front of the veil flips up from his face
- *   swirl 0..1   the skirt flares (a twirl, a storm)
+ *   swirl 0..1   the skirt flares (a twirl)
+ *   wind 0..1    the back of the veil streams out behind him (the chariot)
  */
 export function createBride(THREE, thor, kit) {
   const { mesh, round } = kit, { joint } = thor;
@@ -37,7 +38,7 @@ export function createBride(THREE, thor, kit) {
   let at = crown; const train = [0, 1, 2].map(i => { at = addGroup(THREE, at, 'Veil train', 0, i ? -.3 : 0, i ? 0 : -.03); const cloth = mesh(new THREE.CylinderGeometry(.215 + i * .05, .265 + i * .05, .31, 12, 1, true, Math.PI - 1.35, 2.7), gauze, 0, -.15, 0, 1, 1, .95, at); cloth.renderOrder = 3; cloth.name = 'Veil cloth'; return at; });
   let time = 0, shownLift = 0;
   const bride = {
-    worn: 0, veil: 0, drop: 0, lift: 0, swirl: 0, crown,
+    worn: 0, veil: 0, drop: 0, lift: 0, swirl: 0, wind: 0, crown,
     update(dt) {
       const step = dt > 0 ? dt : 0; time += step;
       const size = ease(bride.worn); for (const group of pieces) { group.visible = size > .02; group.scale.setScalar(Math.max(.02, size)); }
@@ -49,9 +50,9 @@ export function createBride(THREE, thor, kit) {
       crown.visible = bride.veil > .02; crown.scale.setScalar(Math.max(.02, ease(bride.veil))); crown.position.y = .262 + bride.drop; crown.rotation.z = .12 * Math.min(1, bride.drop) * Math.sin(time * 3);
       shownLift += Math.max(-1.8 * step, Math.min(1.8 * step, bride.lift - shownLift));
       flap.rotation.x = -2.15 * ease(shownLift) - .035 * (1 + Math.sin(time * 1.7)) - .25 * swirl;
-      train.forEach((link, i) => { link.rotation.x = (i ? .03 : .1) + .035 * Math.sin(time * 1.5 - i * .8) + .22 * swirl + .08 * walk; });
+      train.forEach((link, i) => { link.rotation.x = (i ? .03 : .1) + .035 * Math.sin(time * 1.5 - i * .8) + .22 * swirl + .08 * walk + bride.wind * ((i ? .2 : .75) + .13 * Math.sin(time * 5 - i * 1.1)); });
     },
-    reset() { bride.worn = bride.veil = bride.drop = bride.lift = bride.swirl = 0; time = shownLift = 0; bride.update(0); },
+    reset() { bride.worn = bride.veil = bride.drop = bride.lift = bride.swirl = bride.wind = 0; time = shownLift = 0; bride.update(0); },
   };
   bride.update(0);
   return bride;
