@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createGadang } from './village.js';
 
-// The rocky headland at the end of the village (scenes 4 and 7): a grassy point with
+// The rocky headland at the end of the village (scenes 5 and 9): a grassy point with
 // cliffs, the open sea on three sides and the village far behind. `mood` 'dusk' is the
 // orange evening of Mother Waits; 'storm' is the dark evening of Mother's Tears.
 export const SEA_LEVEL = -2.6;
