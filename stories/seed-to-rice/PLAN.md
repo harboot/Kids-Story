@@ -1,6 +1,6 @@
 # From Seed to Rice — Rencana cerita (10 scene)
 
-Status: **tokoh, scene 1, dan scene 2 selesai dibuat** (2026-12-23). Scene 3–10 belum.
+Status: **tokoh dan scene 1–3 selesai dibuat** (2026-12-23). Scene 4–10 belum.
 Id cerita: `seed-to-rice`. Judul tampil: **From Seed to Rice**. Kategori: **Learning**.
 Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya perjalanan beras sampai ke kota dan meja makan.
 
@@ -43,9 +43,14 @@ scene2: Planting the Rice (`planting`) — selesai
 - Klik lain: kerbau, bebek, katak, burung kuntul, tetangga yang ikut menanam, kincir air, gubuk, layang-layang, gerobak, mobil bak, angkot.
 - Teks: "Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water."
 
-scene3: Harvest Time (`harvest`)
-- Lokasi: sawah yang sama, kini kuning keemasan di sore hari.
-- Cinematic: matahari melintas, padi menguning dan merunduk → Pak Tani memotong padi → ikatan padi ditumpuk → mesin perontok mengisi goni.
+scene3: Harvest Time (`harvest`) — selesai
+- Lokasi: sawah yang sama, kini kering dan kuning keemasan di sore hari, dengan mesin perontok dan tumpukan jerami.
+- Cinematic (13,9 detik): matahari melintas dan padi menguning → Pak Tani memotong baris depan dengan sabit → Shania dan Pak Tani
+  membawa ikatan padi → mesin perontok mengisi goni → bersorak.
+- Klik Pak Tani, bergantian: menampi gabah di tampah, satu ayunan sabit memotong satu baris yang lalu bertumpuk sendiri,
+  melempar ikatan padi ke mesin sampai goni penuh, terikat, dan melompat ke barisan goni.
+- Klik lain: mesin perontok, tumpukan jerami (ada tikus sawah), burung pipit, kerbau, tetangga, Kakek, kincir air, gubuk,
+  layang-layang, gerobak, mobil bak, angkot.
 - Teks: "Weeks go by, and the green field turns to gold. Time to cut the rice and fill the sacks!"
 
 scene4: The Rice Mill (`mill`)

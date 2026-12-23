@@ -14,11 +14,12 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //   walk, wave, cheer (both arms up), clap, sit, carry (a tray in both arms), nod,
 //   scoop (bending down, the right hand in a sack), palm (the right hand held out in front),
 //   pouch (the right hand at the pouch on the belt), brim (both hands at the hat),
-//   straps (both hands on the straps of a backpack), plant (bent low, the right hand at the water)
+//   straps (both hands on the straps of a backpack), plant (bent low, the right hand at the water),
+//   reap (added to plant: the right arm sweeps across with the sickle)
 // A look with `idle: 'straps'` holds that pose now and then while its arms are free, rocking a little.
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'scoop', 'palm', 'pouch', 'brim', 'straps', 'plant']);
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'scoop', 'palm', 'pouch', 'brim', 'straps', 'plant', 'reap']);
 const REACTION = 2.4, SPEED = 2.4;
-const ARMS = ['wave', 'cheer', 'clap', 'carry', 'scoop', 'palm', 'pouch', 'brim', 'straps', 'plant'];
+const ARMS = ['wave', 'cheer', 'clap', 'carry', 'scoop', 'palm', 'pouch', 'brim', 'straps', 'plant', 'reap'];
 
 export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const { id, height } = look, k = height / 1.82, headSize = look.headSize ?? 1.15;
@@ -88,6 +89,7 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
         turn('rightShoulder', -.95 * plant, 0, .1 * plant); turn('rightElbow', -.1 * plant); turn('leftShoulder', -.75 * plant); turn('leftElbow', -1.3 * plant);
         for (const side of ['left', 'right']) { turn(`${side}Hip`, -.5 * plant); turn(`${side}Knee`, .9 * plant); }
       }
+      const reap = p('reap'); turn('rightShoulder', -.35 * reap, 0, .55 * reap); turn('chest', 0, .3 * reap);
       const straps = p('straps');
       if (straps > .001) {
         for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, 0, -s * .5 * straps, s * .33 * straps); turn(`${side}Elbow`, -2.2 * straps); }

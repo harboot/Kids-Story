@@ -33,6 +33,14 @@ export const SOUNDS = Object.freeze({
   knock: [tone(67, 66, .1, .04), tone(67, 66, .1, .036, .2), tone(72, 71, .12, .036, .5), tone(67, 66, .14, .032, .8)],
   rain: [noise(80, 78, 3.6, .026, 0, .7, .8), ...Array.from({ length: 10 }, (_, i) => tone(84 + i * 5 % 9, 80, .06, .012, .4 + i * .3))],
   rainbow: bell([60, 64, 67, 72, 76, 79, 84], .024, { step: .14, duration: .6 }),
+  reap: [noise(70, 88, .26, .034, 0, 1.4, .06), noise(84, 72, .2, .02, .2, 1.4)],
+  engine: Array.from({ length: 16 }, (_, i) => tone(40 + i % 2 * 3, 38, .09, .03, i * .13, .01)),
+  grain: Array.from({ length: 20 }, (_, i) => noise(90 - i % 5, 82, .08, .018, i * .1, 2.6)),
+  sieve: [noise(80, 86, .3, .026, 0, 1.6, .06), noise(86, 78, .3, .024, .5, 1.6, .06)],
+  chirp: Array.from({ length: 7 }, (_, i) => tone(92 + i * 5 % 7, 97 + i * 3 % 5, .07, .02, i * .13)),
+  squeak: [tone(88, 95, .1, .026), tone(90, 98, .12, .024, .18)],
+  gold: bell([64, 67, 71, 74, 76, 79, 83, 86], .02, { step: .22, duration: .8 }),
+  thump: [tone(50, 40, .16, .044), noise(62, 54, .16, .024)],
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 

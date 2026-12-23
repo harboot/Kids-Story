@@ -4,7 +4,7 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 
 ## Modul bersama
 
-- `people.js` — `createPerson`: tubuh dan pose (`POSES`: walk, wave, cheer, clap, sit, carry, nod, scoop, palm, pouch, brim, straps, plant).
+- `people.js` — `createPerson`: tubuh dan pose (`POSES`: walk, wave, cheer, clap, sit, carry, nod, scoop, palm, pouch, brim, straps, plant, reap).
 - `cast.js` — `createCharacter(THREE, parent, kit, 'pak-tani' | 'shania' | 'shopkeeper' | 'grandpa' | 'neighbour', { x, z, yaw, sound })`,
   `childView`. Caping Pak Tani adalah grup sendiri: `hero.gear.toss(tinggi, putaran)`.
 - `shania.js` — tampilan Shania: mata besar berkedip, rambut bob dan gantungan padi yang berayun, baju, ransel. Pose diam
@@ -36,3 +36,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - `buffalo.js` — kerbau di jalur tertutup `TRACK` (`lap` 0..1); garu mengikuti di belakangnya. `DUCK_LANE` adalah jalur bebek.
 - `weather.js` — `createShower` (`cloud`, `rain`, `bow`).
 - `TRICKS`: `toss`, `buffalo`, `rain`. Setelah tiga baris lemparan penuh, lemparan berikutnya mulai dari petak kosong lagi.
+
+## Scene 3 — Harvest Time (`harvest-scene.js`)
+
+- `harvest.js` — `FIELD` (letak semua benda), tanah kering, padi emas (`rice.ripe`, `cut` per rumpun), mesin perontok (`power`),
+  goni (`fill`, `closed`, `slot`), jerami, burung pipit. Pematang dan benda tetap (`buildBanks`, `addLandmarks`) dari `paddy.js`.
+- `createSheaves` menggambar semua ikatan padi; scene menyimpan posenya di `lay` (`standing`, `leaning`, `carried`, `hopping`).
+- `daylight(0..1)`: pagi ke sore, menggerakkan matahari dan warna cahaya.
+- `TRICKS`: `winnow`, `row`, `thresh`. Setelah tiga baris terpotong padi tumbuh lagi; setelah tiga goni penuh tempatnya dikosongkan.
