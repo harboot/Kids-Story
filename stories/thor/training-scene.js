@@ -8,7 +8,8 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { createEagles, createGoat, createRavens } from './animals.js';
 import { asgardGround, createAsgard, createStoneStack } from './asgard.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { HAMMER_TIP, createHammerFlight } from './hammer.js';
 import { metadata } from './metadata.js';
@@ -184,7 +185,7 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.training, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[...children, ...goats, ...stacks, ravens, ...asgard.targets].map(targetOf),
   ].map(toTapTarget) });

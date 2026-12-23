@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { createCrops, createSpray } from './crops.js';
 import { FARM, createFarm, crowing, farmGround } from './farm.js';
@@ -136,7 +137,7 @@ export function createFarmerScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.farmer, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, hand, tractor, dog, cow, hens, ...farm.targets].map(targetOf),
   ].map(toTapTarget) }) };

@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { LAB, codeSpot, createLab, labGround } from './lab.js';
 import { metadata } from './metadata.js';
@@ -152,7 +153,7 @@ export function createItScene({ THREE, scene, audio, reducedMotion = () => false
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.itEngineer, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, coder, robot, bug, cat, ...lab.targets].map(targetOf),
   ].map(toTapTarget) }) };

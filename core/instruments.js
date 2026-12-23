@@ -32,6 +32,7 @@ const STRUCK = {
   garantung: { gain: 1.9, attack: .002, ring: 1, lowRing: .35, partials: [[1, 1, .38], [2.7, .32, .13], [5.3, .12, .05]] }, // a wooden xylophone
   taganing: { gain: 2.2, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, .34], [1.59, .5, .2], [2.14, .3, .13], [2.9, .16, .08]] }, // tuned drums
   hesek: { gain: 1.4, attack: .001, ring: 1, lowRing: 0, partials: [[1, 1, .13], [2.32, .5, .08], [3.9, .2, .05]] }, // a tapped bottle or iron
+  angklung: { gain: 1.7, attack: .003, ring: 0, lowRing: .3, partials: [[1, 1, .34], [2, .6, .26], [3.02, .1, .1], [5.1, .06, .05]] }, // bamboo tubes in octaves, shaken
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   guzheng: { gain: 1.2, attack: .002, ring: 1, lowRing: .45, partials: [[1, 1, 1.5], [2.002, .75, 1.1], [3.006, .5, .8], [4.012, .3, .5], [5.02, .2, .36], [6.03, .14, .26], [7.04, .1, .18]] }, // a long zither
   yangqin: { gain: 1.15, attack: .002, ring: .6, lowRing: .35, partials: [[1, 1, 1.1], [1.004, .6, 1.1], [2.005, .6, .7], [3.01, .3, .45], [4.02, .26, .32], [6.04, .12, .18]] }, // strings struck with bamboo
@@ -121,17 +122,17 @@ function strings(pitch, seconds, rate) {
   return out;
 }
 
-// A long mandolin note is many quick strokes on the same string.
-const STROKE = .095;
-function mandolin(pitch, seconds, rate) {
-  const strokes = seconds < .4 ? 1 : Math.floor(seconds / STROKE), out = new Float32Array(Math.ceil((seconds + .5) * rate));
-  const stroke = struck(STRUCK.mandolin, pitch, strokes > 1 ? .2 : seconds, rate);
+// A long note of a mandolin or a shaken angklung is many quick strokes, `gap` seconds apart.
+const tremolo = (table, gap) => (pitch, seconds, rate) => {
+  const strokes = seconds < .4 ? 1 : Math.floor(seconds / gap), out = new Float32Array(Math.ceil((seconds + .5) * rate));
+  const stroke = struck(table, pitch, strokes > 1 ? .2 : seconds, rate);
   for (let s = 0; s < strokes; s++) {
-    const start = Math.round(s * STROKE * rate), level = strokes === 1 || !s ? 1 : s % 2 ? .42 : .55;
+    const start = Math.round(s * gap * rate), level = strokes === 1 || !s ? 1 : s % 2 ? .42 : .55;
     for (let i = 0; i < Math.min(stroke.length, out.length - start); i++) out[start + i] += stroke[i] * level;
   }
   return out;
-}
+};
+const mandolin = tremolo(STRUCK.mandolin, .095), angklung = tremolo(STRUCK.angklung, .08);
 
 // One bowed or blown instrument: its strongest overtones, a vibrato that comes in on
 // long notes, a soft start and a little bow or breath noise. `twin`: a second reed
@@ -248,5 +249,5 @@ function wave(pitch, seconds, rate, noise) {
 export const INSTRUMENTS = Object.freeze({
   ...Object.fromEntries(Object.entries(STRUCK).map(([name, table]) => [name, (pitch, seconds, rate) => struck(table, pitch, seconds, rate)])),
   ...Object.fromEntries(Object.entries(SUNG).map(([name, voice]) => [name, (pitch, seconds, rate, noise) => sung(voice, pitch, seconds, rate, noise)])),
-  mandolin, flute, saluang, strings, drum, gandang, shaker, tambourine, wave,
+  mandolin, angklung, flute, saluang, strings, drum, gandang, shaker, tambourine, wave,
 });

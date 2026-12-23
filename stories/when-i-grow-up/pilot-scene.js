@@ -7,7 +7,8 @@ import { createActionClock, createStoryClock, hold, smooth, span, turnToward } f
 import { resetTravel } from '../../core/story-travel.js';
 import { HEAVEN, HEAVEN_SPOTS, createHeaven } from './above-clouds.js';
 import { createAirport } from './airport.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
@@ -167,7 +168,7 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.pilot, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, marshaller, ...friends, plane.propeller, ...heaven.targets].map(targetOf),
   ].map(toTapTarget) }) };

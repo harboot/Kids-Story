@@ -7,7 +7,8 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createGoat } from './animals.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { createFields, fieldGround } from './fields.js';
 import { createFreya } from './freya.js';
@@ -136,7 +137,7 @@ export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => 
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.rainbow, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[...children, loki, freya, ...goats, ...fields.targets].map(targetOf),
   ].map(toTapTarget) });

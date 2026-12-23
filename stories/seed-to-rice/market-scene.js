@@ -7,7 +7,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { farmerPose } from './camera.js';
 import { childView, createCharacter } from './cast.js';
 import { MARKET, createDishes, createMarket, createRiceArcs, marketGround as cityGround } from './city.js';
@@ -165,7 +166,7 @@ export function createMarketScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.market, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { id: 'popper', object: popper.object, hit: popperHit, ...machine }, ...[...crowd, truck, ...market.targets, ...traffic.targets].map(targetOf),
   ].map(toTapTarget) }) };
 }

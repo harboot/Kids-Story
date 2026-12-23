@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { CROSSROADS, createCrossroads, createDucks, createTraffic, crossGround } from './crossroads.js';
 import { metadata } from './metadata.js';
@@ -126,7 +127,7 @@ export function createPoliceScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.police, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, mum, lost, taxi, lorry, van, car, ...parked, ...town.targets].map(targetOf),
     { ...targetOf(ducks), onTap() { ducks.onTap(); } },

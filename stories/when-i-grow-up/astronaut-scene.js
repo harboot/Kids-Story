@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { TOY_HATS, childrenView, createChild, createWorker } from './cast.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
@@ -131,7 +132,7 @@ export function createAstronautScene({ THREE, scene, audio, reducedMotion = () =
   reset();
   mergeRigidParts(THREE, scene);
   const [earth, ...things] = space.targets;
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.astronaut, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, crew, ...things, ...station.targets].map(targetOf), { ...targetOf(earth), cinematic: () => EARTH_CINEMATIC },
   ].map(toTapTarget) }) };
