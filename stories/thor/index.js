@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createGiantScene } from './giant-scene.js';
 import { createMissingScene } from './missing-scene.js';
 import { createSearchScene } from './search-scene.js';
 import { createTrainingScene } from './training-scene.js';
@@ -10,6 +11,7 @@ export default {
       { id: 'training', build: createTrainingScene },
       { id: 'missing', build: createMissingScene },
       { id: 'search', build: createSearchScene },
+      { id: 'giant', build: createGiantScene },
     ] };
   },
 };

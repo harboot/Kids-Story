@@ -12,6 +12,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'search',
   title: 'Searching with Loki',
   text: 'Thor and his clever friend Loki searched everywhere: in the barrel, in the hay, and behind the shields. No hammer! So Loki put on his cloak of feathers and flew up to look from the sky.',
+}), Object.freeze({
+  id: 'giant',
+  title: 'The Giant’s Wish',
+  text: 'In the snowy land of giants, King Thrym laughed so hard that the ground shook. “I hid your hammer deep under the ground! You can have it back if beautiful Freya marries me.”',
 })]);
 
 export const metadata = Object.freeze({

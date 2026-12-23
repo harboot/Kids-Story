@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, dan scene 1–3 selesai dibuat** (2026-12-23). Scene 4 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, dan scene 1–4 selesai dibuat** (2026-12-23). Scene 5 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -28,7 +28,9 @@ Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cer
 - **Thrud dan Magni**, anak-anak Thor: menonton, bersorak, dan meniru ayahnya. Dipakai lagi di scene 10.
 - **Loki**, sahabat Thor yang cerdik: ramping, rambut pirang pasir dengan satu ikal, tunik ungu, syal kuning, dan
   **jubah bulu elang** yang terbuka menjadi sayap. Tanpa helm bertanduk atau baju hijau emas.
-- Menyusul: **Thrym** (scene 4), **Freya** (scene 5).
+- **Thrym**, raja raksasa es: sangat besar, konyol, dan tidak menakutkan. Kulit biru pucat, hidung merah karena pilek,
+  janggut putih berisi es, mantel bulu bertambalan, dan mahkota es kecil.
+- Menyusul: **Freya** (scene 5). Di balon pikiran scene 4 ia berambut emas, bermahkota bunga, dan berkalung emas.
 
 ## 3. Scene
 
@@ -58,8 +60,14 @@ scene3: Searching with Loki (`search`)
   jemuran, orang-orangan sawah, sarang lebah, ayam.
 - Teks: "Thor and his clever friend Loki searched everywhere: in the barrel, in the hay, and behind the shields. No hammer! So Loki put on his cloak of feathers and flew up to look from the sky."
 
-scene4: The Giant's Wish
-- Di negeri raksasa yang bersalju, Thor mendengar syarat Thrym: palu ditukar dengan Freya sebagai pengantin.
+scene4: The Giant's Wish (`giant`)
+- Lokasi: Jotunheim, negeri raksasa bersalju saat senja, dengan aurora, danau beku, dan rumah batu raksasa.
+- Cinematic: Thor dan Loki berjalan di salju → Thrym tertawa → ia menunjuk tanah, balon pikirannya bergambar palu →
+  ia melamun, balonnya bergambar Freya dan hati bermunculan → Thor berbalik kaget dan memegang janggutnya.
+- Klik: Thor (story tap: melempar bola salju ke hidung Thrym, Thrym bersin, Thor jadi manusia salju sebentar;
+  bergantian dengan menggaruk kepala dan mengangkat bahu), Loki, Thrym (tertawa, melamun), anjing es, kristal es,
+  lubang pancing, kuali sup, manusia salju, pohon cemara, cangkir raksasa, rubah salju.
+- Teks: "In the snowy land of giants, King Thrym laughed so hard that the ground shook. “I hid your hammer deep under the ground! You can have it back if beautiful Freya marries me.”"
 
 scene5: Asking Freya
 - Thor memohon di kebun Freya. Freya mendengus sampai kalungnya berayun: tidak mau!
