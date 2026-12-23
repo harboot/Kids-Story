@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/when-i-grow-up/index.js';
 import { AR_TRUCK_CYCLE, AR_TRUCK_LENGTH, AR_TRUCK_STEPS as S, createFireTruckAR } from '../stories/when-i-grow-up/ar-fire-truck.js';
 import { AR_SYRINGE_CYCLE, AR_SYRINGE_HEIGHT, AR_SYRINGE_STEPS as D, SYRINGE, createSyringeAR } from '../stories/when-i-grow-up/ar-syringe.js';
+import { AR_POLICE_CYCLE, AR_POLICE_HEIGHT, AR_POLICE_STEPS as P, createPoliceAR } from '../stories/when-i-grow-up/ar-police.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -175,4 +176,37 @@ test('syringe: the doctor holds it without his arms or head going through', () =
 test('syringe: with reduced motion it does not hop', () => {
   const { find, to } = setup({ create: createSyringeAR, reducedMotion: () => true });
   to(AR_SYRINGE_CYCLE, () => assert.equal(find('AR friendly syringe').position.y, 0));
+});
+
+test('police: one meter tall, all alone on the floor', () => {
+  const { content, object, box } = setup({ create: createPoliceAR });
+  const size = box(object, node => /shadow$/.test(node.name));
+  assert.ok(Math.abs(size.max.y - AR_POLICE_HEIGHT) < .03 && Math.abs(size.min.y) < .01, `${size.min.y} to ${size.max.y} m`);
+  assert.ok(size.max.x - size.min.x < .6, 'nothing beside him');
+  assert.equal(content.onTap, undefined);
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+});
+
+test('police: his signals can be read, smooth and clear of his face, with his feet in place', () => {
+  const { at, box, find, to } = setup({ create: createPoliceAR });
+  const joints = ['leftElbow', 'rightElbow', 'leftWrist', 'rightWrist', 'head'], feet = ['leftAnkle', 'rightAnkle'];
+  const frameIn = ([a, b]) => Math.round((a + b) / 2 / STEP) * STEP; // on a frame
+  const home = feet.map(at), shoulder = at('leftShoulder').y, reach = { right: [9, -9], left: [9, -9] };
+  let last = joints.map(at);
+  to(AR_POLICE_CYCLE + 1, clock => {
+    joints.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .035, `${name} at ${clock.toFixed(2)}`); last[i] = now; });
+    feet.forEach((name, i) => assert.ok(at(name).distanceTo(home[i]) < .012, `${name} at ${clock.toFixed(2)}`));
+    const [left, right, head] = [at('leftWrist'), at('rightWrist'), at('head')];
+    const middle = head.clone().setY(head.y + .05); // the middle of his face
+    if (clock < P.salute[0]) for (const hand of [left, right]) assert.ok(hand.distanceTo(middle) > .1, `hand on his face at ${clock.toFixed(2)}`);
+    if (Math.abs(clock - frameIn(P.halt)) < STEP / 2) assert.ok(right.z > .2 && right.y > shoulder - .02 && find('Whistle').visible === false, 'a hand held up in front');
+    if (Math.abs(clock - frameIn(P.wide)) < STEP / 2) assert.ok(left.x > .3 && right.x < -.3, 'both arms out');
+    for (const [step, name, pointing, beckoning] of [[P.fromRight, 'right', left.x, -right.x], [P.fromLeft, 'left', -right.x, left.x]]) {
+      if (clock < step[0] + 1 || clock > step[1] - 1) continue;
+      assert.ok(pointing > .3, 'one arm shows the way');
+      reach[name] = [Math.min(reach[name][0], beckoning), Math.max(reach[name][1], beckoning)];
+    }
+  });
+  for (const [near, far] of Object.values(reach)) assert.ok(far - near > .15, `the other waves them on: ${near} to ${far}`);
+  assert.ok(box(find('Police cap')).max.y > .95);
 });
