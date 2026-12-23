@@ -1,0 +1,30 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+import { CHORDS, bass3, oomPah3, pad, tambourine3, twinkle } from '../../core/band.js';
+
+// The background music of "The Journey of a Water Drop" (core/score.js), one piece per
+// scene. Water sounds like harp, marimba and glockenspiel; Plip's own tune travels along
+// through every scene and comes home to the sea at the end. All tunes are new.
+const { C, Dm, Em, F, G, Am } = CHORDS;
+
+// Plip's tune: it rolls like a small wave.
+const PLIP = theme(3, [C, Am, F, G, C, Em, G, C], '72 76 79 | 81:2 79 | 77 76 77 | 74:3 | 76 79 84 | 83:2 79 | 77 74 71 | 72:3');
+// Good morning, Sun!
+const SUNRISE = theme(3, [F, C, Dm, Am, F, G, G, C], '69 72 77 | 76:2 72 | 74 77 81 | 76:3 | 84 81 77 | 79:2 74 | 77:1.5 76:.5 74 | 72:3');
+
+const up = { transpose: 12 }, right = { pan: .35 };
+/** Broken chords in three: up and down again, like the water. */
+const roll = (instrument = 'harp', level = .32) => ({ instrument, level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1, .8], [1, 2, 1, .9], [1.5, 3, 1, .8], [2, 2, 1, .85], [2.5, 1, .5, .7]] });
+const surf = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 2, hits: [[0, 60, 5.6]] });
+
+const piece = score => Object.freeze({ beatsPerBar: 3, room: .15, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  sea: piece({ beat: .42, sections: [
+    play(PLIP, lead('glockenspiel', .3), roll(), pad(.16), bass3(.4), surf(.6)),
+    play(PLIP, lead('flute', .5), roll(), second('clarinet', .18), bass3(), surf()),
+    play(SUNRISE, lead('horn', .46), pad(.22), roll('harp', .28), bass3(), surf(.4)),
+    play(PLIP, lead('marimba', .9), oomPah3('pizzicato', .36), bass3(), tambourine3(.07), twinkle(.09)),
+    play(SUNRISE, lead('flute', .42), lead('glockenspiel', .16, { ...up, ...right }), pad(.2), roll(), bass3(), tambourine3(.08), surf(.4)),
+  ] }),
+});

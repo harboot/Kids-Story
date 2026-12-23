@@ -1,0 +1,96 @@
+# The Journey of a Water Drop — Rencana cerita (10 scene)
+
+Status: **persiapan dan scene 1 selesai dibuat** (2026-12-24 WIB). Scene 2–10 dan penutup belum.
+Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
+Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
+
+## 1. Prinsip
+
+- Satu langkah siklus air per scene, dilihat dari dunia setetes air: ombak setinggi bukit kecil, akar sebesar terowongan.
+- **Plip menjadi pusat kamera** di setiap scene (`dropPose` di `camera.js`), juga saat ia menjadi uap, awan, atau hujan.
+- Pembuka paling lama 14 detik, satu teks pendek per scene. Ketukan pada Plip bergantian memutar tiga aksi, dan
+  sebisa mungkin tiap aksi memperlihatkan sifat air yang benar (terapung, membiaskan cahaya, menyatu kembali).
+- Ketuk Plop: sudut pandang setetes air, tombol BACK untuk kembali.
+- Tiap scene punya tempat, cuaca, dan waktu sendiri. Langit berawan, permukaan tidak satu warna, banyak benda kecil yang bergerak sendiri.
+- Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit.
+
+## 2. Tokoh (desain asli)
+
+- **Plip**: tetes air biru bening dengan ujung melengkung, mata besar, pipi merah muda, tangan dan kaki kecil. Di ujungnya ada
+  jepit kerang merah muda dari laut. Kerang itu ikut sepanjang perjalanan dan pulang ke laut di scene 10.
+- **Plop**, sahabatnya: lebih kecil, lebih bulat, dan berwarna toska. Ada di setiap scene.
+- **Matahari** dengan wajah ramah. Ia muncul lagi setiap kali air dihangatkan.
+- Tetes-tetes kecil lain tanpa nama; di scene 3 mereka berkumpul menjadi awan.
+- Tamu per scene: hewan laut (1), angin (4), pohon dan cacing (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
+
+## 3. Scene
+
+scene1: The Big Blue Sea (`sea`) — selesai
+- Lokasi: permukaan laut saat matahari terbit, dengan pulau kelapa, mercusuar, perahu layar, dan hewan laut.
+- Cinematic (13,9 detik): fajar merah muda, Plip tidur di atas ombak → matahari naik dan sinarnya menyentuh Plip → Plip bangun,
+  meregangkan badan, dan melambai → satu ombak besar mengangkat Plip dan Plop → matahari menghangatkan Plip sampai ia berkilau → bersorak.
+- Klik Plip, bergantian: berselancar di ombak besar; menjadi bening dan membuat pelangi dari sinar matahari; pecah menjadi
+  delapan tetes kecil yang menari lalu menyatu lagi.
+- Klik lain: Plop (sudut pandang tetes air), matahari, lumba-lumba, penyu, paus, perahu layar, pelampung dan camar, ikan terbang,
+  kepiting, gurita, pulau kelapa, mercusuar.
+- Teks: "Plip is a tiny drop of water in the big blue sea. Good morning, Sun! The warm light tickles, and Plip feels lighter and lighter."
+
+scene2: Up, Up and Away (`rising`)
+- Lokasi: dari permukaan laut naik ke langit siang, laut makin jauh di bawah.
+- Cinematic: Plip makin ringan dan bening → berubah menjadi uap yang berputar → melayang melewati camar dan layang-layang → makin tinggi, udara makin sejuk.
+- Teks: "Whoosh! The Sun turns Plip into vapour, light as air. Up, up and away!"
+
+scene3: A Cloud of Friends (`cloud`)
+- Lokasi: tinggi di langit yang dingin, di antara awan putih seperti kapas.
+- Cinematic: udara dingin membuat Plip menjadi tetes lagi → bertemu Plop → ratusan tetes berpegangan tangan → jadilah sebuah awan.
+- Teks: "Brr, it is cold up here! Plip becomes a drop again and holds hands with many friends. Together they are a cloud."
+
+scene4: The Wind Takes Us (`wind`)
+- Lokasi: perjalanan di atas pantai, ladang, dan kota menuju pegunungan. Awan di tengah, dunia yang bergerak.
+- Cinematic: angin meniup → awan melaju di atas pantai dan kota → balon udara lewat → pegunungan muncul di depan.
+- Teks: "Hold on tight! The wind blows the cloud over beaches and towns, all the way to the mountains."
+
+scene5: Rain, Rain! (`rain`)
+- Lokasi: pegunungan di bawah awan gelap.
+- Cinematic: awan makin penuh dan abu-abu → kilat dan guruh yang lembut → Plip dan Plop melompat → hujan turun → pelangi.
+- Teks: "The cloud is full. Rumble, flash, jump! Down come the raindrops, and a rainbow says hello."
+
+scene6: Under the Forest (`roots`)
+- Lokasi: potongan tanah hutan, dari lantai hutan sampai akar dan batu di bawahnya.
+- Cinematic: Plip jatuh di daun → meresap ke tanah → bertemu cacing → akar pohon minum dan daun baru tumbuh → terus turun ke air tanah.
+- Teks: "Plop! Plip sinks into the soft ground. The thirsty tree roots take a big drink."
+
+scene7: The River Slide (`river`)
+- Lokasi: mata air di antara batu, sungai pegunungan, dan air terjun.
+- Cinematic: Plip muncul di mata air → meluncur di sungai → melewati berang-berang → air terjun!
+- Teks: "Bubble, bubble, here is the spring! Plip slides down the river and over the waterfall. Wheee!"
+
+scene8: Water for the Village (`village`)
+- Lokasi: sawah dan desa di siang yang cerah.
+- Cinematic: Plip masuk ke saluran sawah → padi menghijau → kincir air berputar → warga menyiram kebun dan mencuci.
+- Teks: "The river brings water to the rice fields. The plants grow, and the whole village says thank you."
+
+scene9: Clean and Clear (`waterworks`)
+- Lokasi: instalasi air, dengan kolam, saringan pasir, pipa, dan keran rumah.
+- Cinematic: air keruh masuk → lumpur mengendap → saringan pasir → Plip bersih dan berkilau → meluncur lewat pipa → keran terbuka.
+- Teks: "The waterworks makes the water clean. Through the filter, into the pipe, and out of the tap!"
+
+scene10: Home to the Sea (`home`)
+- Lokasi: dapur, lalu saluran bawah tanah dan instalasi pengolahan, sampai laut di sore jingga.
+- Cinematic: seorang anak minum segelas air → mencuci tangan, Plip ikut mengalir → airnya dibersihkan → sungai → laut, dan matahari tersenyum.
+- Teks: "A child drinks a glass of water and washes both hands. Plip flows home to the sea, ready to go again!"
+
+scene11: halaman penutup: ringkasan, "Did You Know?" tentang siklus air dengan sumber, ajakan menghemat air, dan AR awan kecil yang
+menurunkan hujan, dengan bayangan lembut di bawahnya.
+
+## 4. Catatan ilmiah
+
+- Hanya air yang menguap, garamnya tertinggal di laut: bahan untuk "Did You Know?".
+- Uap air sendiri tidak terlihat. Wujud Plip sebagai uap adalah gambaran cerita; jelaskan di halaman penutup.
+- Di scene 10 Plip ikut air cuci tangan, bukan air yang diminum. Air bekas dibersihkan dulu sebelum kembali ke sungai dan laut.
+- Sumber untuk diperiksa saat menulis penutup: USGS Water Science School, NASA Climate Kids.
+
+## 5. Yang masih bisa diganti
+
+- Nama Plip dan Plop, serta jepit kerangnya, dipilih Claude.
+- Thumbnail belum ada; untuk sementara memakai sampul bersama.
