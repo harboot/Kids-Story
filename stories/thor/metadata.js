@@ -28,6 +28,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'chariot',
   title: 'The Goat Chariot',
   text: 'Thor jumped into his chariot with Loki, and his two strong goats galloped across the sky. Thunder rolled, lightning flashed, and the bride’s veil flew in the wind. “Faster!” roared Thor.',
+}), Object.freeze({
+  id: 'feast',
+  title: 'The Giant Feast',
+  text: 'At the wedding feast, the bride gobbled up all the fish, the bread and the cakes, and drank a whole barrel of juice! “What a hungry bride!” gasped Thrym. “She was too excited to eat for eight days,” said Loki quickly.',
 })]);
 
 export const metadata = Object.freeze({

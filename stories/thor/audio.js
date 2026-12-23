@@ -78,6 +78,12 @@ export const SOUNDS = Object.freeze({
   wind: [noise(56, 74, 1.5, .03, 0, .8, .4)],
   drizzle: Array.from({ length: 8 }, (_, i) => noise(84 + i % 3 * 3, 78, .06, .018, i * .13, 3)),
   serpent: [tone(43, 55, .8, .034), tone(55, 48, .7, .03, .75), noise(66, 52, .6, .026, .3, .9)],
+  munch: [noise(62, 52, .1, .034, 0, 2.2), noise(66, 54, .08, .028, .16, 2.2)],
+  gulp: [0, .32, .64, .96].map((at, i) => tone(48 + i, 41 + i, .16, .036, at)),
+  burp: [tone(45, 38, .55, .044), noise(50, 40, .6, .036, 0, 1.2), ...bell([79, 84], .014, { step: .16, duration: .4 }).map(([p, o, at]) => [p, o, at + .6])],
+  drum: [0, .4, .6, 1].map((at, i) => noise(44 + i % 2 * 3, 34, .28, .044, at, 1.4)),
+  hoot: [tone(62, 60, .25, .03), tone(62, 58, .5, .03, .36)],
+  plates: bell([84, 86, 83, 88, 85], .018, { step: .11, duration: .2 }),
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 

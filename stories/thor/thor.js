@@ -19,12 +19,13 @@ import { createMjolnir } from './hammer.js';
 //   laugh (head back, beard shaking), lookUp, stretch (both arms up), pat (the right hand
 //   feels for something in front of him), scratch (his head), beard (both hands in it),
 //   shrug (both arms out), kneel (on his knees, head low, to look under something),
-//   lie (on his back), sit (hips bent), knees (bent over an edge), curtsy (both hands hold out a skirt), drive (both hands hold the reins)
+//   lie (on his back), sit (hips bent), knees (bent over an edge), curtsy (both hands hold out a skirt), drive (both hands hold the reins),
+//   eat (one hand and then the other goes to his mouth, by `thor.munch` in radians), drink (a barrel at his mouth)
 // `lie` and `sit` rest his hips at `thor.seat` above the floor; going from lie 1, sit 0 to
 // lie 0, sit 1 he sits up while his legs stay flat. `thor.gaze` ({ yaw, pitch }) turns his head.
 // Whenever his left hand is free it rests on his hip.
 export const THOR_POSES = Object.freeze(['walk', 'wave', 'windup', 'cast', 'reach', 'raise', 'laugh', 'lookUp',
-  'stretch', 'pat', 'scratch', 'beard', 'shrug', 'kneel', 'lie', 'sit', 'knees', 'curtsy', 'drive']);
+  'stretch', 'pat', 'scratch', 'beard', 'shrug', 'kneel', 'lie', 'sit', 'knees', 'curtsy', 'drive', 'eat', 'drink']);
 export const THOR_HEIGHT = 2.05;
 /** What his taps show, in turn (a scene may pass its own list). A scene may answer the raised hammer with thunder. */
 export const THOR_REACTIONS = Object.freeze(['raise', 'laugh']);
@@ -175,6 +176,8 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
     id: 'thor', name: 'Thor', object, body, rig, joint, travel, hammer: mjolnir, height: THOR_HEIGHT, expression: 'smile',
     /** How high his hips rest when he lies or sits, and where his head turns (radians). */
     seat: .9, gaze: { yaw: 0, pitch: 0 },
+    /** Where his hands are while he eats: left at his mouth at 0, right at pi. */
+    munch: 0,
     /** A strong wind in his braids, 0..1. */
     wind: 0,
     hit: createHitBox(THREE, object, { y: THOR_HEIGHT * .55, radius: THOR_HEIGHT * .36, name: 'Thor hit area' }),
@@ -190,8 +193,8 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       // A second tap mid-reaction blends over instead of jumping.
       for (const name of reactions) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
       const p = thor.pose, walk = p('walk'), wave = p('wave'), windup = p('windup'), cast = p('cast'), reach = p('reach'), raise = p('raise'), laugh = p('laugh');
-      const stretch = p('stretch'), pat = p('pat'), scratch = p('scratch'), beard = p('beard'), shrug = p('shrug'), kneel = p('kneel'), lie = p('lie'), sit = p('sit'), knees = p('knees'), curtsy = p('curtsy'), drive = p('drive') * (1 - Math.min(1, raise + shrug + stretch + beard));
-      const both = stretch + beard + shrug + kneel + lie + sit + curtsy + drive;
+      const stretch = p('stretch'), pat = p('pat'), scratch = p('scratch'), beard = p('beard'), shrug = p('shrug'), kneel = p('kneel'), lie = p('lie'), sit = p('sit'), knees = p('knees'), curtsy = p('curtsy'), drive = p('drive') * (1 - Math.min(1, raise + shrug + stretch + beard)), eat = p('eat'), drink = p('drink');
+      const both = stretch + beard + shrug + kneel + lie + sit + curtsy + drive + eat + drink;
       const right = Math.min(1, windup + cast + reach + raise + pat + scratch + both), hip = (1 - walk) * (1 - Math.min(1, wave + windup + cast + reach * .6 + both));
       rig.reset();
       mover.update(travel);
@@ -206,6 +209,8 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       for (const side of ['left', 'right']) { turn(`${side}Hip`, -Math.PI / 2 * sit - 1.1 * kneel); turn(`${side}Knee`, 1.4 * knees + 1.5 * kneel); turn(`${side}Ankle`, .6 * kneel); }
       for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.3 * curtsy, 0, s * .72 * curtsy); turn(`${side}Elbow`, -.3 * curtsy); turn(`${side}Hip`, -.45 * curtsy); turn(`${side}Knee`, .8 * curtsy); turn(`${side}Ankle`, -.35 * curtsy); }
       for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, (-.85 + .07 * Math.sin(swing + s * .6)) * drive, 0, s * .1 * drive); turn(`${side}Elbow`, (-.55 + .08 * Math.sin(swing + s * .6)) * drive); }
+      for (const [side, s] of [['left', 1], ['right', -1]]) { const up = .5 + .5 * s * Math.cos(thor.munch); turn(`${side}Shoulder`, (-.62 - .5 * up) * eat - 1.62 * drink, -s * (.5 * up * eat + .38 * drink), s * (.12 * eat + .1 * drink)); turn(`${side}Elbow`, (-.55 - 1.35 * up) * eat - .95 * drink); }
+      turn('head', .07 * eat * (1 + Math.sin(thor.munch * 2)) - .3 * drink); turn('chest', .1 * eat - .12 * drink);
       turn('chest', .14 * curtsy); turn('head', .16 * curtsy, 0, .1 * curtsy); body.position.y -= .07 * curtsy;
       turn('chest', .02 * breath - .1 * raise - .1 * laugh + .02 * shake, -.38 * windup + .34 * cast + .12 * reach);
       turn('spine', -.05 * laugh, -.2 * windup + .16 * cast);
@@ -234,12 +239,12 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
         link.rotation.z = side + .04 * Math.sin(time * 1.1 + phase) + .09 * Math.sin(gait.phase + phase) * walk + thor.wind * (.75 + .16 * Math.sin(swing * 1.6 + phase));
       }
       const sleepy = thor.expression === 'sleepy';
-      face.update(step, { expression: laugh > .4 || raise > .6 || stretch > .6 ? 'surprised' : sleepy ? 'neutral' : thor.expression, closed: sleepy, talking: laugh > .4 });
+      face.update(step, { expression: laugh > .4 || raise > .6 || stretch > .6 ? 'surprised' : sleepy ? 'neutral' : thor.expression, closed: sleepy, talking: laugh > .4 || eat > .4 });
     },
     reset() {
       tap.reset(); resetTravel(travel); mover.reset(); gait.reset(); face.reset(); mjolnir?.glow(0);
       for (const name of THOR_POSES) shown[name] = 0;
-      time = swing = chuckle = 0; thor.expression = 'smile'; thor.gaze.yaw = thor.gaze.pitch = thor.wind = 0; object.position.y = 0;
+      time = swing = chuckle = 0; thor.expression = 'smile'; thor.gaze.yaw = thor.gaze.pitch = thor.wind = thor.munch = 0; object.position.y = 0;
       thor.update(0);
     },
   };

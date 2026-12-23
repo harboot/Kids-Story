@@ -1,6 +1,7 @@
 import { metadata } from './metadata.js';
 import { createBrideScene } from './bride-scene.js';
 import { createChariotScene } from './chariot-scene.js';
+import { createFeastScene } from './feast-scene.js';
 import { createFreyaScene } from './freya-scene.js';
 import { createGiantScene } from './giant-scene.js';
 import { createMissingScene } from './missing-scene.js';
@@ -18,6 +19,7 @@ export default {
       { id: 'freya', build: createFreyaScene },
       { id: 'bride', build: createBrideScene },
       { id: 'chariot', build: createChariotScene },
+      { id: 'feast', build: createFeastScene },
     ] };
   },
 };
