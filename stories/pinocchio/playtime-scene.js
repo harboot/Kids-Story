@@ -11,6 +11,7 @@ import { metadata } from './metadata.js';
 import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { clearRound, pinocchioPose } from './camera.js';
 import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
 import { createMoon, createStarrySky } from './workshop.js';
@@ -26,7 +27,8 @@ const polar = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
 export const NIGHT_FAIR = Object.freeze({ grass: 0x4a7a62, plaza: 0xb8a8c8, sand: 0xd0c090, sea: 0x2a4a8a, sky: 0x2a3a7a, horizon: 0x5a5aa0, fog: 0x2e3e72 });
 
 // Where things stand (world space). The island's fair fills the middle; everything
-// tall stays inside r 8.8 or beyond r 13, clear of the camera ring (r 10.5 to 15).
+// tall stays inside r 8.8 or beyond r 13; the camera turns round Pinocchio inside the light
+// poles (r 8.4) and glides closer in front of the rides (camera.js).
 const DOCK = 2.5; // the dock's direction (toward the moon)
 export const PLAYTIME_LAYOUT = Object.freeze({
   island: 17,
@@ -73,7 +75,7 @@ export const PLAYTIME_INTRO = Object.freeze({
     { t: 7.4, look: [1.6, 1.6, 1.4], angle: .15, distance: 3.6, height: 1.6 },
     { t: 9, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.15, distance: 2.2, height: .3 },
     { t: 10.4, look: [L.pinocchio.x, 2, L.pinocchio.z], angle: .3, distance: 3, height: .6 },
-    { t: 11.6, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 2.4 },
+    { t: 11.6, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 3.2 },
   ]),
 });
 // A camera moment on a tap on the Ferris wheel: out along the bridge, once round the
@@ -105,13 +107,19 @@ export const HOME_CINEMATIC = Object.freeze({
     { t: 1.2, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.2, distance: 3, height: 2.2 }, // (high over the light strings)
     { t: 2.6, look: [-2, 1.8, 2.4], angle: 1.3, distance: 4, height: .8 },
     { t: 4.8, look: [-14, 2, 1.4], angle: 1.55, distance: 12, height: 2.2 },
+    { t: 6, look: [-3, 1.8, 2], angle: 1, distance: 6, height: 3 },
   ]),
+});
+
+export const PLAYTIME_POSE = Object.freeze({
+  ...pinocchioPose({ ...L.pinocchio, y: .5 }),
+  orbitGround: clearRound(L.pinocchio, [{ ...L.carousel, r: 3.1 }, { ...L.maypole, r: 1.7 }, { ...L.lollipops, r: 1.7 }, { ...L.castle, r: 2.4 }, { ...L.balloons, r: 1.4 }], 7.4), // in front of the rides, inside the ring of light poles
 });
 
 // Scene 6: Wick takes Pinocchio by party boat to Playtime Island. They play under the
 // lights until donkey ears pop out; Pinocchio laughs "hee-haw" and wants to go home.
 export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PLAYTIME_INTRO, target: [0, 1.6, 0], position: [0, 4.4, 10.5] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PLAYTIME_INTRO, ...PLAYTIME_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
