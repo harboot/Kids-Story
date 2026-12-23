@@ -1,4 +1,4 @@
-# The Monkey King (Kera Sakti) — Rencana pengembangan (8 scene + halaman bacaan)
+# The Monkey King (Kera Sakti) — Rencana pengembangan (10 scene + halaman bacaan)
 
 Status: **Semua phase selesai (scene 1–8 + The Complete Story, thumbnail final)** (2026-12-20). Cerita sudah tampil di Choose Story.
 Scene 8 menunggu instruksi pengguna.
@@ -16,7 +16,8 @@ Id cerita: `monkey-king`. Judul tampil: **The Monkey King**.
 - Nada: **ajaib, lucu, penuh rasa ingin tahu**. Wukong nakal tapi tidak jahat. Tidak ada perkelahian
   yang menyakiti: pasukan langit dikejar-kejar dan terjatuh lucu, senjata hanya diputar, dipamerkan,
   atau dipakai untuk gerak akrobat. Tidak ada darah, monster menakutkan, atau setan.
-- Akhir cerita: **keempat tokoh memulai perjalanan ke Barat** (bukan menyelesaikannya).
+- Akhir cerita: keempat tokoh **sampai di Barat, menerima gulungan kitab dan terbang pulang** (scene 10; sejak
+  2026-12-23. Sebelumnya cerita berhenti saat perjalanan dimulai).
 - Aturan tetap Kids Story: teks bahasa Inggris sederhana (1–3 kalimat), tanpa narasi suara, tanpa
   petunjuk tangan, benda yang bisa diketuk ≥ 1,4 unit, reaksi tenang 1,6–2,6 detik tanpa getar,
   putar 360° dengan jari, satu story tap per scene. Aset khusus di `stories/monkey-king/`; hanya
@@ -166,6 +167,20 @@ scene8: Journey to the West (`west`)
   Sha (mengangkat barang tinggi), kuda putih, pedagang bakpao, petani di sawah, kerbau, bebek di sungai,
   lentera, anak-anak bermain layang-layang.
 - Teks: "On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!"
+
+scene9: The White Bone Trickster (`trickster`) — disetujui pengguna 2026-12-23
+- Lokasi: jalan gunung musim gugur: maple merah, batu pucat, kebun labu, kuil kecil, kabut ungu.
+- Opening: nenek menawarkan persik → Wukong melompat ke depan teman-temannya, mata emasnya bersinar → nenek ternyata
+  siluman putih kecil, persiknya katak → Wukong memutar tongkat, siluman kabur ke balik batu → semua bersorak.
+- Klik: Wukong (story tap: samaran terbongkar lagi), siluman (berubah wujud), Tang, Bajie, Sha, kuda, keranjang, maple, rusa.
+- Teks: "A sly trickster came in disguise. But Wukong's golden eyes saw the truth, and he chased it away to keep his friends safe."
+
+scene10: The Sacred Scrolls (`scrolls`) — disetujui pengguna 2026-12-23
+- Lokasi: kuil emas di Barat: pelataran marmer berteratai emas, menara putih, lonceng emas, kolam teratai, awan.
+- Opening: rombongan datang dan membungkuk pada biksu penjaga → peti terbuka, tiga gulungan bercahaya melayang → awan emas
+  mengangkat semuanya, terbang satu putaran, melayang menghadap pulang.
+- Klik: Wukong (story tap: terbang lagi), gulungan (terbuka), biksu, Tang, Bajie, Sha, kuda, lonceng, kolam teratai, bangau.
+- Teks: "After a long, long journey, the four friends reached the West. Wukong had learned to be brave and kind."
 
 halaman bacaan (`full-story`, `reading.js`): ringkasan cerita lengkap 4 bagian + fakta (Journey to the West, Gunung
 Bunga Buah, tongkat Ruyi Jingu Bang) + sumber. Memakai `core/story-reading.js` (Phase 6).

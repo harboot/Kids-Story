@@ -9,6 +9,8 @@ import { createHeavenScene } from './heaven-scene.js';
 import { createMountainScene } from './mountain-scene.js';
 import { createFreedScene } from './freed-scene.js';
 import { createWestScene } from './west-scene.js';
+import { createTricksterScene } from './trickster-scene.js';
+import { createScrollsScene } from './scrolls-scene.js';
 
 export default {
   ...metadata,
@@ -22,6 +24,8 @@ export default {
       { id: 'mountain', build: createMountainScene },
       { id: 'freed', build: createFreedScene },
       { id: 'west', build: createWestScene },
+      { id: 'trickster', build: createTricksterScene },
+      { id: 'scrolls', build: createScrollsScene },
       createReadingScene(reading),
     ] };
   },
