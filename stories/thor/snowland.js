@@ -145,9 +145,9 @@ export function createSnowCoat(THREE, parent, kit) {
   return { coat, cover(amount) { coat.visible = amount > .02; coat.scale.setScalar(Math.max(.02, amount)); } };
 }
 
-/** The sneeze: a gust of snow from `from` to `to` ([x, y, z]); `play(k)` with k 0..1. */
-export function createGust(THREE, scene) {
-  const gust = createInstances(THREE, scene, 'Snow gust', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), 70);
+/** A gust (snow from a sneeze, petals) from `from` to `to` ([x, y, z]); `play(k)` with k 0..1. */
+export function createGust(THREE, scene, { color = 0xffffff } = {}) {
+  const gust = createInstances(THREE, scene, 'Gust', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color }), 70);
   return { play(k, from, to) {
     for (let i = 0; i < 70; i++) { const u = k * 1.7 - .7 * hash2(i, 1), live = k > 0 && k < 1 && u > 0 && u < 1, wide = .3 + 1.5 * u, a = i * 2.39996; const at = live ? [0, 1, 2].map(c => from[c] + (to[c] - from[c]) * u) : [0, -5, 0]; gust.put(i, [at[0] + Math.sin(a + u * 4) * wide * hash2(i, 2), at[1] + Math.cos(a + u * 4) * wide * .6 * hash2(i, 2), at[2]], live ? (.05 + .13 * hash2(i, 3)) * Math.sin(Math.PI * u) : .0001, [i, u * 5, 0]); }
   } };

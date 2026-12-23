@@ -60,6 +60,15 @@ export const SOUNDS = Object.freeze({
   bubbles: [0, .22, .4, .68, .86].map((at, i) => tone(56 + i * 2, 66 + i * 2, .1, .026, at)),
   yip: [tone(79, 88, .1, .024), tone(81, 90, .1, .024, .22)],
   woof: [tone(50, 43, .16, .04), noise(56, 46, .12, .026, 0, 1.6), tone(51, 43, .2, .038, .38)],
+  hmph: [tone(62, 55, .2, .04), tone(64, 50, .5, .042, .26), noise(70, 56, .3, .03, .26, 1)],
+  petalStorm: [noise(60, 78, 1.8, .034, 0, .7, .3), ...bell([90, 86, 81, 78], .016, { step: .2, duration: .5 }).map(([p, o, at]) => [p, o, at + .4])],
+  meow: [tone(70, 79, .22, .03), tone(79, 68, .42, .03, .22)],
+  purr: Array.from({ length: 9 }, (_, i) => noise(40 + i % 2 * 2, 38, .11, .026, i * .15, 1.6)),
+  harp: bell([62, 66, 69, 74, 78, 81, 86, 90], .022, { step: .1, duration: .9 }),
+  bellRing: bell([83, 88, 83, 90], .02, { step: .2, duration: .5 }),
+  bloom: bell([74, 78, 83, 86], .02, { step: .18, duration: .6 }),
+  dance: bell([69, 74, 72, 76, 74, 81], .022, { step: .22, duration: .35, wave: 'triangle' }),
+  swan: [tone(58, 63, .2, .03), tone(60, 65, .3, .03, .3), noise(62, 54, .5, .02, .1, .9)],
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 

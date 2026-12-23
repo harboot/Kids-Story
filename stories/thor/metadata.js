@@ -16,6 +16,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'giant',
   title: 'The Giant’s Wish',
   text: 'In the snowy land of giants, King Thrym laughed so hard that the ground shook. “I hid your hammer deep under the ground! You can have it back if beautiful Freya marries me.”',
+}), Object.freeze({
+  id: 'freya',
+  title: 'Asking Freya',
+  text: 'Thor brought Freya his prettiest flowers. “Please, will you marry the giant?” he begged. “NO!” Freya snorted, so hard that her golden necklace swung and all the petals flew away.',
 })]);
 
 export const metadata = Object.freeze({
