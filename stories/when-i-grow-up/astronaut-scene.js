@@ -20,7 +20,7 @@ import { createSpace } from './space.js';
 // all ten jobs: what will you be when you grow up? Every tap on the astronaut is the next thing:
 // a slow somersault under shooting stars, the wing once more, a video call with all the hats.
 export const ASTRONAUT_LAYOUT = Object.freeze({
-  eyes: Object.freeze({ eye: Object.freeze([-3.9, 1.42, 1.7]), look: Object.freeze([1.2, 1.6, -.9]) }), // what the children see
+  eyes: Object.freeze({ eye: Object.freeze([-4.4, 1.9, -4.35]), look: Object.freeze([.75, 1.85, 1]) }), // what the children see from their roof, out of the box
   hero: Object.freeze([.75, 1.75, 1]), waist: 1.1, // where the astronaut's middle floats, and how high that is above the feet
   start: Object.freeze([.2, 1.85, -5]), clear: Object.freeze([.2, 1.85, -1.6]),
   girl: Object.freeze({ x: -4.95, z: -4.55, yaw: .4 }), boy: Object.freeze({ x: -3.95, z: -4.45, yaw: .3 }), crew: Object.freeze({ x: 3.85, z: -4.55, yaw: -.15 }),

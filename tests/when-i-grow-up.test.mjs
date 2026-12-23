@@ -246,7 +246,7 @@ test('either child opens the same view through the children\'s eyes', () => {
     run(scene, 16);
     assert.deepEqual(view.targetIds, ['girl', 'boy']);
     assert.deepEqual(view.objects, view.targetIds.map(id => scene.tapTargets.find(target => target.id === id).object));
-    const seat = entry.id === 'pilot' ? PLANE.seats[0].y : 0; // in the plane they sit
+    const seat = { pilot: PLANE.seats[0].y, astronaut: STATION.roof }[entry.id] ?? 0; // in the plane they sit, in space they stand on their roof
     assert.ok(view.position[1] - seat > 1.2 && view.position[1] - seat < 1.5, 'at a child\'s eye height');
     // Nothing solid right in front of the eyes, and the main character is in plain sight.
     for (const object of view.objects) object.visible = false;
@@ -441,4 +441,14 @@ test('astronaut: out of the hatch on the cord, the wing unfolds, and the childre
     watch(WALKS[walk].end - 2.6); assert.equal(worn.size, walk === 'call' ? 10 : 1); assert.ok(spread() > 4.7 && hats[9].visible);
   }
   loader.unload();
+});
+
+test('astronaut: the children look out from inside their box, at head height, straight at the astronaut', () => {
+  const { eye, look } = ASTRONAUT_LAYOUT.eyes, [x, y, front, width, height] = STATION.screen, { girl, boy, hero } = ASTRONAUT_LAYOUT;
+  assert.ok(eye[0] > girl.x && eye[0] < boy.x && Math.abs(eye[2] - girl.z) < .3, 'between the two children');
+  assert.ok(eye[1] > STATION.roof + 1.2 && eye[1] < STATION.roof + 1.7, 'at the height of their eyes');
+  assert.ok(eye[2] < front - .3, 'behind the front of the box');
+  const k = (front - eye[2]) / (hero[2] - eye[2]), through = eye.map((n, i) => n + (hero[i] - n) * k);
+  assert.ok(Math.abs(through[0] - x) < width / 2 - .3 && Math.abs(through[1] - y) < height / 2 - .3, 'the astronaut is seen through the opening');
+  assert.ok(Math.hypot(look[0] - hero[0], look[2] - hero[2]) < .1);
 });
