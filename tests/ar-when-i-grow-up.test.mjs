@@ -11,6 +11,7 @@ import { AR_ENGINEER_HEIGHT, AR_ROBOT_CYCLE, AR_ROBOT_STEPS as R, createRobotAR 
 import { AR_CHEF_CYCLE, AR_CHEF_HEIGHT, AR_CHEF_STEPS as C, createChefAR } from '../stories/when-i-grow-up/ar-chef.js';
 import { AR_BED, AR_FARMER_CYCLE, AR_FARMER_HEIGHT, AR_FARMER_STEPS as G, createFarmerAR } from '../stories/when-i-grow-up/ar-farmer.js';
 import { AR_BOARD, AR_TEACHER_CYCLE, AR_TEACHER_HEIGHT, AR_TEACHER_STEPS as L, createTeacherAR } from '../stories/when-i-grow-up/ar-teacher.js';
+import { AR_ASTRONAUT_CYCLE, AR_ASTRONAUT_HEIGHT, AR_ASTRONAUT_STEPS as A, AR_FLAG, createAstronautAR } from '../stories/when-i-grow-up/ar-astronaut.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -489,4 +490,62 @@ test('teacher: he points at the board', () => {
     const way = at('leftWrist').sub(at('leftShoulder'));
     assert.ok(way.x > .1, way.toArray().join());
   }
+});
+
+test('astronaut: 75 cm tall, all alone, floating a little above the floor', () => {
+  const { content, object, find, box } = setup({ create: createAstronautAR });
+  const size = box(find('Astronaut'));
+  assert.ok(Math.abs(size.max.y - size.min.y - AR_ASTRONAUT_HEIGHT) < .03, `${size.max.y - size.min.y} m`);
+  assert.ok(size.min.y > .08 && size.min.y < .2, `${size.min.y} m above the floor`);
+  assert.equal(find('AR flag').visible, false);
+  for (const name of ['Earth', 'Moon', 'Rocket']) assert.equal(object.getObjectByName(name), undefined, name);
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 200, `${meshes} meshes`);
+});
+
+test('astronaut: jetpack, one whole somersault, then the flag stands on the floor; smooth and never under it', () => {
+  const { find, at, box, to } = setup({ create: createAstronautAR });
+  const float = find('AR floating astronaut'), flag = find('AR flag'), scale = find('AR space walk').scale.x, jet = find('AR jet left'), puffs = find('AR jet puffs');
+  const names = ['leftWrist', 'rightWrist', 'head', 'leftAnkle', 'rightAnkle'];
+  let last = names.map(at), highest = 0, puffed = 0, upsideDown = 0, stood = 0, pole = null;
+  to(AR_ASTRONAUT_CYCLE + 1, clock => {
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .045, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+    const body = box(find('Astronaut'));
+    assert.ok(body.min.y > -.006, `${body.min.y} m at ${clock.toFixed(2)}`);
+    if (clock > A.jet[0] && clock < A.jet[1]) { highest = Math.max(highest, body.min.y); if (jet.visible) puffed = Math.max(puffed, floating(puffs)); }
+    if (at('head').y < at('leftAnkle').y) { upsideDown += STEP; assert.ok(clock > A.turn[0] && clock < A.turn[1]); }
+    if (!flag.visible) { pole = null; return; }
+    assert.ok(clock > A.fetch[0] && clock < A.stow[1], `flag at ${clock}`);
+    assert.ok(box(flag).min.y > -.002, `flag ${box(flag).min.y} m at ${clock.toFixed(2)}`);
+    const p = at('AR flag');
+    if (pole) assert.ok(p.distanceTo(pole) < .06, `flag moved ${p.distanceTo(pole)} at ${clock.toFixed(2)}`);
+    pole = p;
+    if (clock > A.plant[1] && clock < A.furl[1]) { stood += STEP; assert.ok(Math.abs(p.y) < .002 && Math.abs(p.x - AR_FLAG.x * scale) < .002 && body.min.y < .01, 'both stand on the floor'); }
+  });
+  assert.ok(highest > .35 && highest < .55, `up to ${highest} m`);
+  assert.ok(puffed > 3, `${puffed} puffs`);
+  assert.ok(upsideDown > .8 && upsideDown < 3, `upside down for ${upsideDown} s`);
+  assert.ok(stood > 7, `the flag stands for ${stood} s`);
+  assert.ok(Math.abs(Math.sin(float.rotation.y)) < .01 && Math.cos(float.rotation.y) > .99 && Math.cos(float.rotation.x) > .99, 'facing the viewer again');
+});
+
+test('astronaut: the left hand holds the pole, clear of the helmet, while the right one salutes', () => {
+  const { find, at, box, to } = setup({ create: createAstronautAR });
+  const scale = find('AR space walk').scale.x;
+  to(A.fetch[1]);
+  to(A.stow[0], clock => {
+    const pole = at('AR flag'), hand = at('leftWrist'), helmet = box(find('Space helmet'));
+    assert.ok(Math.hypot(hand.x - pole.x, hand.z - pole.z) < .13 * scale, `${Math.hypot(hand.x - pole.x, hand.z - pole.z) / scale} from the pole at ${clock.toFixed(2)}`);
+    assert.ok(pole.x - helmet.max.x > .03, `helmet ${pole.x - helmet.max.x} m from the pole`);
+    assert.ok(box(find('AR flag cloth')).min.x > helmet.max.x, 'the cloth flies away from the face');
+    if (Math.abs(clock - middle(A.salute)) < STEP) assert.ok(at('rightWrist').y > at('rightShoulder').y, 'a salute');
+    if (Math.abs(clock - middle(A.wave)) < STEP) assert.ok(at('rightWrist').y > at('head').y && at('leftWrist').y < at('leftShoulder').y, 'a wave with the free hand');
+  });
+});
+
+test('astronaut: with reduced motion there is no somersault and no flight round', () => {
+  const { find, to } = setup({ create: createAstronautAR, reducedMotion: () => true }), float = find('AR floating astronaut');
+  to(AR_ASTRONAUT_CYCLE, () => assert.ok(Math.abs(float.rotation.x) < .1 && float.rotation.y === 0 && float.position.x === 0));
 });

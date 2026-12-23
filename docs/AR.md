@@ -185,6 +185,10 @@ again. Not yet validated on Android.
 Scene 9 (`stories/when-i-grow-up/ar-teacher.js`): the teacher (90 cm) with an open book beside a small
 blackboard. In a 42 second program A, B, C and then 1, 2, 3 leap out of the book, dance above him and
 settle on the board; he points at them, and they hop back into the book. Not yet validated on Android.
+Scene 10 (`stories/when-i-grow-up/ar-astronaut.js`): only the astronaut (75 cm), floating a little
+above the floor, without Earth, Moon or other things (user, 2026-12-23). In a 38 second program the
+jetpack flies the astronaut up and round, a slow somersault follows, then a landing: a flag from the
+pack is planted, saluted and taken along again. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

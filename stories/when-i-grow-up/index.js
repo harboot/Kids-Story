@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createAstronautAR } from './ar-astronaut.js';
 import { createChefAR } from './ar-chef.js';
 import { createDiggerAR } from './ar-digger.js';
 import { createFarmerAR } from './ar-farmer.js';
@@ -25,6 +26,7 @@ export default {
   arModels: {
     firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR, builder: createDiggerAR,
     'it-engineer': createRobotAR, chef: createChefAR, farmer: createFarmerAR, teacher: createTeacherAR,
+    astronaut: createAstronautAR,
   },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
@@ -36,6 +38,7 @@ export default {
     chef: { character: 'the chef', place: 'Place Chef' },
     farmer: { character: 'the farmer', place: 'Place Farmer' },
     teacher: { character: 'the teacher', place: 'Place Teacher' },
+    astronaut: { character: 'the astronaut', place: 'Place Astronaut' },
   },
   load() {
     return { sceneFactories: [
