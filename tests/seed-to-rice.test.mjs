@@ -9,7 +9,7 @@ import { BANANAS, FIELDS, HOUSES, PALMS, ROAD } from '../stories/seed-to-rice/vi
 import { PLANTING_INTRO, PLANTING_LAYOUT as FL, PLANTING_POSE, PLANTING_STEPS as FS, TRICKS as FIELD_TRICKS, TRICK_CINEMATICS as FIELD_CINEMATICS, plantingGround } from '../stories/seed-to-rice/planting-scene.js';
 import { DUCK_LANE, PADDY, extraAt, hillAt } from '../stories/seed-to-rice/paddy.js';
 import { TRACK } from '../stories/seed-to-rice/buffalo.js';
-import { HARVEST_INTRO, HARVEST_LAYOUT as HL, HARVEST_POSE, HARVEST_STEPS as HS, TRICKS as HARVEST_TRICKS, TRICK_CINEMATICS as HARVEST_CINEMATICS, harvestGround } from '../stories/seed-to-rice/harvest-scene.js';
+import { HARVEST_INTRO, HARVEST_LAYOUT as HL, MACHINE, MACHINE_CINEMATIC, HARVEST_POSE, HARVEST_STEPS as HS, TRICKS as HARVEST_TRICKS, TRICK_CINEMATICS as HARVEST_CINEMATICS, harvestGround } from '../stories/seed-to-rice/harvest-scene.js';
 import { FIELD } from '../stories/seed-to-rice/harvest.js';
 import { MILL_INTRO, MILL_LAYOUT as ML, MILL_POSE, MILL_STEPS as MS, TRICKS as MILL_TRICKS, TRICK_CINEMATICS as MILL_CINEMATICS, millGround } from '../stories/seed-to-rice/mill-scene.js';
 import { MILL } from '../stories/seed-to-rice/mill.js';
@@ -208,7 +208,7 @@ test('planting: with reduced motion the scene opens with the field planted', () 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`harvest: the cameras clear the field (scale ${scale})`, () => {
-  for (const plan of [HARVEST_INTRO, ...Object.values(HARVEST_CINEMATICS)]) assertCameraClear(plan, harvestGround, 30, scale, HARVEST_POSE);
+  for (const plan of [HARVEST_INTRO, ...Object.values(HARVEST_CINEMATICS), MACHINE_CINEMATIC]) assertCameraClear(plan, harvestGround, 30, scale, HARVEST_POSE);
 });
 
 const goldHill = (b, n) => hill(b, n, 'Golden rice'), sheaf = (b, n) => hill(b, n, 'Sheaf stalks'), CORN = FIELD.columns;
@@ -243,6 +243,20 @@ test('harvest: winnowing, cutting a row and filling a sack take turns, and start
     b.run(1);
   }
   b.loader.unload();
+});
+
+test('harvest: a tap on the thresher shows it at work, and the tricks go on where they were', () => {
+  const b = open(2), machine = b.target('thresher'), hero = b.target('pak-tani'), held = FIELD.sheaves * 4, spin = () => b.find('Thresher drum').quaternion.clone(); assert.equal(machine.cinematic(), null, 'not during the opening'); b.run(HS.settle + 1);
+  for (let round = 0; round < 3; round++) {
+    assert.equal(machine.cinematic(), MACHINE_CINEMATIC); machine.onTap({}); assert.equal(hero.cinematic(), null); let last = null, flights = 0, turned = 0, before = spin();
+    for (let i = 0; i < MACHINE.end * 60 + 6; i++) {
+      b.scene.update(1 / 60); const { at, size } = sheaf(b, held), now = spin(); turned += now.angleTo(before); before = now;
+      if (size > .02) { if (last) assert.ok(at.distanceTo(last) < .12, `the sheaf jumps at ${(i / 60).toFixed(2)} s`); else flights++; last = at; } else last = null;
+      if (i === 180) assert.ok(b.find('Golden seeds').visible, 'grain pours');
+    }
+    assert.equal(flights, MACHINE.sheaves.length); assert.ok(turned > 20, `the drum turns (${turned.toFixed(1)})`); assert.ok(!b.find('Golden seeds').visible && sheaf(b, held).size < .03);
+  }
+  assert.equal(hero.cinematic(), HARVEST_CINEMATICS.winnow); b.loader.unload();
 });
 
 test('harvest: with reduced motion the scene opens on the golden field', () => {
