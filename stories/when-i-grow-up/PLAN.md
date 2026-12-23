@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, dan scene 8 The Farmer selesai** (2026-12-23). Berikutnya scene 9 The Teacher.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, scene 8 The Farmer, dan scene 9 The Teacher selesai** (2026-12-23). Berikutnya scene 10 The Astronaut.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -132,13 +132,14 @@ scene8: The Farmer (`farmer`) — selesai
   dua anak (sudut pandang anak).
 - Teks: "Good morning, farm! The farmer plants tiny seeds and gives them water. Day by day, they grow into food for everyone."
 
-scene9: The Teacher (`teacher`)
-- Lokasi: kelas ceria interior terbuka: papan tulis, globe besar, rak buku, tata surya gantung, meja percobaan, murid-murid.
-- Cinematic: guru menyambut murid di pintu → menggambar di papan, **gambarnya keluar dari papan** (burung kapur terbang) →
-  murid menuang cuka ke gunung api mainan → busa merah muda meluap → semua tertawa, satu murid pemalu mengangkat tangan.
-- Kamera: masuk bersama murid, mengikuti burung kapur, dekat gunung api, berakhir pada guru dan murid. `turnLimit` interior.
-- Klik: guru (story tap: menggambar, kapur menjadi hidup), gunung api (busa), globe (berputar), tata surya, rak buku (buku
-  terbuka, istana pop-up), lonceng, hamster kelas, murid, dua anak.
+scene9: The Teacher (`teacher`) — selesai
+- Lokasi: ruang kelas tinggi beratap di pagi cerah, pintu di kiri, jendela ke taman bermain dan jalan bus sekolah. Gedungnya punya papan
+  nama SCHOOL, pilar pensil raksasa, dan menara lonceng berjam.
+- Cinematic (13,9 detik): lonceng menara berbunyi → dua anak masuk, guru melambai → guru menggambar burung di papan tulis →
+  **burung kapur keluar dari papan** dan terbang mengelilingi kelas → murid menuang cairan ke gunung api, busa merah muda meluap →
+  semua tertawa, murid pemalu mengangkat tangan.
+- Klik guru, bergantian: gambar baru yang hidup (kupu-kupu, ikan, burung), gunung api, buku raksasa dengan istana pop-up.
+- Klik lain: gunung api, buku raksasa, globe, tata surya, hamster, lonceng, balok huruf, dua murid. Dua anak: sudut pandang anak.
 - Teks: "What will we learn today? The teacher draws, reads and makes a volcano go whoosh! Every question is a good question."
 
 scene10: The Astronaut (`astronaut`)

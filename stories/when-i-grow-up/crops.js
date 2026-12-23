@@ -43,6 +43,7 @@ export function createCrops(THREE, scene, kit) {
 export function createSpray(THREE, scene, name, color, size, count = 18) {
   const mesh = createInstances(THREE, scene, name, new THREE.IcosahedronGeometry(size, 0), new THREE.MeshBasicMaterial({ color }), count), matrix = new THREE.Matrix4(); let time = 0;
   return {
+    object: mesh,
     update(dt, amount, from, reach, spread, high) {
       time += dt; mesh.visible = amount > .02;
       for (let i = 0; i < count; i++) { const u = (time * 1.4 + i / count) % 1, side = Math.sin(i * 2.4) * spread * u, s = Math.max(.001, amount * Math.min(1, (1 - u) * 5)); mesh.setMatrixAt(i, matrix.makeScale(s, s, s).setPosition(from.x + reach[0] * u - reach[1] * side, from.y * (1 - u * u) + high * 4 * u * (1 - u), from.z + reach[1] * u + reach[0] * side)); }

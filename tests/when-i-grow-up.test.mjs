@@ -20,13 +20,16 @@ import { KITCHEN } from '../stories/when-i-grow-up/kitchen.js';
 import { TOPPINGS } from '../stories/when-i-grow-up/pizza.js';
 import { CHORES, CHORE_CINEMATICS, FARMER_INTRO, FARMER_LAYOUT, FARMER_POSE, FARMER_STEPS, farmerGround } from '../stories/when-i-grow-up/farmer-scene.js';
 import { FARM, FARM_HOUSES, FARM_TREES } from '../stories/when-i-grow-up/farm.js';
+import { LESSONS, LESSON_CINEMATICS, TEACHER_INTRO, TEACHER_LAYOUT, TEACHER_POSE, TEACHER_STEPS, teacherGround } from '../stories/when-i-grow-up/teacher-scene.js';
+import { CLASSROOM } from '../stories/when-i-grow-up/classroom.js';
+import { DRAWINGS, chalkPoints } from '../stories/when-i-grow-up/chalk.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|cloud-[a-z]+)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer', teacher: 'teacher' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|volcano|book|globe|planets|hamster|blocks|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -37,6 +40,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the 
   for (const plan of [IT_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, itGround, 30, scale, IT_POSE);
   for (const plan of [CHEF_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, chefGround, 30, scale, CHEF_POSE);
   for (const plan of [FARMER_INTRO, ...Object.values(CHORE_CINEMATICS)]) assertCameraClear(plan, farmerGround, 30, scale, FARMER_POSE);
+  for (const plan of [TEACHER_INTRO, ...Object.values(LESSON_CINEMATICS)]) assertCameraClear(plan, teacherGround, 30, scale, TEACHER_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -388,5 +392,29 @@ test('farmer: seeds, water and sun make the field grow, the harvest comes home, 
     if (chore === 'feed') { watch(3.4); scene.scene.updateMatrixWorld(true); near(named(scene, 'Hen').getWorldPosition(new THREE.Vector3()), L.food[0], L.food[1], 1.2, 'a hen at the grain'); watch(CHORES.feed.end - 3.4 + .2); }
     assert.ok(height(maize) > .95 && height(carrots) > .95 && Math.abs(spot(carrots, 0).z - FARM.rows[0]) < .05);
   }
+  loader.unload();
+});
+
+test('teacher: the drawing leaves the board and comes back, the volcano foams, and three lessons take turns', () => {
+  const [, , , width, height] = CLASSROOM.board, L = TEACHER_LAYOUT, S = TEACHER_STEPS;
+  for (const [name, lines] of Object.entries(DRAWINGS)) for (const [x, y] of chalkPoints(lines)) assert.ok(Math.abs(x + L.drawing.x - CLASSROOM.board[0]) < width / 2 - .1 && Math.abs(y + L.drawing.y - CLASSROOM.board[1]) < height / 2 - .1, `${name} stays on the board`);
+  const { loader, scene } = buildScene(FACTORIES, 8), beads = named(scene, 'Chalk drawing'), foam = named(scene, 'Volcano foam'), matrix = new THREE.Matrix4(), size = (mesh, i) => { mesh.getMatrixAt(i, matrix); return matrix.elements[0]; };
+  const ids = ['teacher', 'girl', 'boy'], creatures = ['bird', 'butterfly', 'fish'].map(name => named(scene, `Chalk ${name}`)), last = Object.fromEntries(ids.map(id => [id, at(scene, id)])), flown = new Set(); let t = 0, before = null;
+  const watch = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.update(1 / 60); t += 1 / 60; for (const id of ids) { const now = at(scene, id); assert.ok(now.distanceTo(last[id]) < .22, `${id} jumps at ${t.toFixed(2)} s`); last[id] = now; }
+    const out = creatures.find(one => one.visible); if (out) { flown.add(out.name); if (before) assert.ok(out.position.distanceTo(before) < .22, `${out.name} jumps`); before = out.position.clone(); } else before = null; } }, to = time => watch(time - t);
+  to(1); assert.ok(at(scene, 'girl').x < -CLASSROOM.half, 'the children are still outside');
+  to(S.draw[1] - .1); assert.ok(named(scene, 'Chalk').visible && size(beads, 20) > .9, 'he draws');
+  scene.scene.updateMatrixWorld(true); const tip = named(scene, 'Chalk').getWorldPosition(new THREE.Vector3()); assert.ok(Math.abs(tip.z - L.drawing.z) < .3 && Math.abs(tip.x - L.drawing.x) < 1.6, `the chalk is at the board: ${tip.toArray().map(v => v.toFixed(2))}`);
+  to((S.fly[0] + S.fly[1]) / 2); assert.ok(creatures[0].visible && size(beads, 20) < .01, 'the bird is out of the board');
+  to(S.foam[1] + .3); assert.ok(size(foam, 50) > .05, 'whoosh');
+  to(S.settle + .5); assert.ok(size(beads, 20) > .9 && !creatures[0].visible && size(foam, 50) < .01); near(at(scene, 'teacher'), L.hero.x, L.hero.z, .02, 'the teacher'); near(at(scene, 'girl'), L.girl.x, L.girl.z, .02, 'the girl');
+  const target = scene.tapTargets.find(entry => entry.id === 'teacher');
+  for (const lesson of [...LESSONS.order, ...LESSONS.order]) {
+    assert.equal(target.cinematic(), LESSON_CINEMATICS[lesson]);
+    target.onTap({}); watch(3.6);
+    assert.deepEqual([creatures.some(one => one.visible), size(foam, 50) > .05, named(scene, 'Pop-up castle').visible], [lesson === 'draw', lesson === 'volcano', lesson === 'read'], lesson);
+    watch(LESSONS[lesson].end - 3.4); assert.ok(size(beads, 20) > .9 && size(foam, 50) < .01 && !named(scene, 'Pop-up castle').visible && !named(scene, 'Story book').visible);
+  }
+  assert.deepEqual([...flown].sort(), ['Chalk bird', 'Chalk butterfly', 'Chalk fish']);
   loader.unload();
 });
