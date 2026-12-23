@@ -1,0 +1,86 @@
+# From Seed to Rice — Rencana cerita (10 scene)
+
+Status: **tokoh dan scene 1 selesai dibuat** (2026-12-23). Scene 2–10 belum.
+Id cerita: `seed-to-rice`. Judul tampil: **From Seed to Rice**. Kategori: **Learning**.
+Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya perjalanan beras sampai ke kota dan meja makan.
+
+## 1. Prinsip
+
+- Satu langkah perjalanan beras per scene. **Pak Tani dan dua anak ada di setiap scene**, dan Pak Tani menjadi pusat kamera
+  yang dekat (`farmerPose` di `camera.js`).
+- Tiap scene punya tempat, waktu, dan warna sendiri. Benda yang dibawa ke scene berikutnya selalu terlihat: bibit, padi,
+  goni, lalu nasi.
+- Pembuka paling lama 14 detik. Satu teks pendek per scene, tanpa halaman. Ketukan pada Pak Tani bergantian memutar tiga aksi.
+- Ketuk anak mana pun: sudut pandang anak, tombol BACK untuk kembali.
+- Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit,
+  reaksi 1,6–2,6 detik, langit berawan, tanah tidak satu warna, banyak benda kecil yang bergerak sendiri.
+
+## 2. Tokoh (desain asli)
+
+- **Pak Tani**: caping anyaman, kemeja biru, sarung kotak merah di bahu, kantong benih di pinggang, kumis.
+- **Sari** (kepang dua berpita merah, kaus kuning, rok bunga) dan **Adi** (caping kecil, kaus hijau). Nama usulan Claude.
+- **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
+
+## 3. Scene
+
+scene1: The Seed Shop (`seed-shop`) — selesai
+- Lokasi: toko benih desa di pagi cerah, dengan sawah, bukit terasering, dan gunung di kejauhan.
+- Cinematic (13,9 detik): Pak Tani datang bersama anak-anak → meraup benih emas dan menuangkannya kembali → memilih nampan bibit
+  dan membayar → menaruh nampan di gerobak → semua bersorak.
+- Klik Pak Tani, bergantian: benih melingkar seperti pita emas, satu benih tumbuh jadi padi matang di pot, caping dilempar tinggi.
+- Klik lain: karung benih, rak bibit, timbangan, gerobak, pot, sepeda, orang-orangan sawah, kincir kertas, pohon kelapa, ayam,
+  penjaga toko, Kakek, mobil bak, angkot.
+- Teks: "Good morning! Pak Tani the farmer is at the seed shop. He checks the golden seeds and buys a tray of young green rice plants."
+
+scene2: Planting the Rice (`planting`)
+- Lokasi: petak sawah berair yang memantulkan langit pagi. Gerobak bibit di pematang.
+- Cinematic: anak-anak menurunkan nampan → Pak Tani menanam bibit satu per satu → barisan hijau terbentuk → bebek berenang lewat.
+- Klik Pak Tani: menanam satu baris, kerbau meratakan lumpur, hujan pendek.
+- Teks: "Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water."
+
+scene3: Harvest Time (`harvest`)
+- Lokasi: sawah yang sama, kini kuning keemasan di sore hari.
+- Cinematic: matahari melintas, padi menguning dan merunduk → Pak Tani memotong padi → ikatan padi ditumpuk → mesin perontok mengisi goni.
+- Teks: "Weeks go by, and the green field turns to gold. Time to cut the rice and fill the sacks!"
+
+scene4: The Rice Mill (`mill`)
+- Lokasi: dalam pabrik penggilingan, ruangan tinggi beratap tertutup.
+- Cinematic: gabah dituang → roda dan sabuk berputar → kulit padi beterbangan keluar → beras putih mengalir.
+- Teks: "Rumble, rumble! The mill takes off the brown husks. Out comes shiny white rice."
+
+scene5: Into the Sacks (`warehouse`)
+- Lokasi: gudang dengan cahaya dari jendela atas.
+- Cinematic: beras mengisi goni → ditimbang → dijahit → goni disusun jadi menara oleh forklift.
+- Teks: "Fill it, weigh it, sew it shut! The sacks of rice are ready to travel."
+
+scene6: On the Road (`road`)
+- Lokasi: jalan desa, jembatan, dan bukit. Kendaraan di tengah, dunia yang bergerak.
+- Cinematic: goni dinaikkan ke mobil bak → dipindah ke truk → melewati jembatan dan rombongan bebek.
+- Teks: "Beep, beep! The truck carries the rice past villages, over hills and across the big bridge."
+
+scene7: The Harbour (`harbour`)
+- Lokasi: pelabuhan di sore jingga.
+- Cinematic: crane mengangkat jaring berisi goni → goni masuk ke kapal → kapal membunyikan klakson dan berlayar.
+- Teks: "Up go the sacks, high in the air! The big ship takes the rice across the sea."
+
+scene8: The City Market (`market`)
+- Lokasi: pasar dan supermarket di kota dengan gedung tinggi.
+- Cinematic: truk tiba → beras dituang ke kotak kayu → pembeli memilih → Ibu membeli satu kantong.
+- Teks: "The rice is in the city now. People choose their favourite, and Mum takes a bag home."
+
+scene9: Cooking the Rice (`kitchen`)
+- Lokasi: dapur rumah yang hangat, ruangan tinggi beratap tertutup.
+- Cinematic: Ibu dan anak mencuci beras → menanak → tutup panci menari → nasi mengepul.
+- Teks: "Wash the rice, add water and wait. Bubble, bubble, puff! It smells so good."
+
+scene10: Rice for Everyone (`dinner`)
+- Lokasi: teras dengan meja panjang di malam berlampion.
+- Cinematic: nasi dibagi ke piring, juga dari warung nasi → tetangga datang → semua orang dari perjalanan makan bersama.
+- Teks: "Thank you, Pak Tani! From one tiny seed came dinner for everyone."
+
+AR (scene terakhir): truk kecil penuh goni beras, dengan bayangan lembut di bawahnya.
+
+## 4. Yang masih bisa diganti
+
+- Nama Sari dan Adi. Pak Tani ikut di semua scene, juga di kapal, kota, dan dapur, supaya pusat cerita tetap satu.
+- Thumbnail belum ada; untuk sementara memakai sampul bersama.
