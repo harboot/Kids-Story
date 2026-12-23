@@ -5,7 +5,7 @@ import { buildCart } from './cart.js';
 import { bladesOf, createTrays } from './plants.js';
 import { TAU, arc, chance, createInstances, createPropSet, lambert, shapeOf } from './props.js';
 
-// Pak Tani's flooded field (scene 2; scene 3 can show the same place in gold): two sheets
+// Pak Tani's flooded field (scene 2; harvest.js shows the same place in gold for scene 3): two sheets
 // of water behind low mud banks, rows of rice, and the things that live and stand there.
 export const PADDY = Object.freeze({
   left: -7, right: 7, back: -7.3, front: 4.6, water: .26, bank: .36, path: -2.8, // the bank between the two fields runs along x = path
@@ -87,7 +87,7 @@ function createWater(THREE, scene) {
   return water;
 }
 
-function buildBanks(THREE, scene, kit) {
+export function buildBanks(THREE, scene, kit) {
   const { mesh, box, matte } = kit, banks = addGroup(THREE, scene, 'Mud banks'), midX = (P.left + P.right) / 2, midZ = (P.back + P.front) / 2, wide = P.right - P.left + 1.2, deep = P.front - P.back + 1.2;
   // [x, z, width, depth, top]: crossing banks differ a little in height, so their tops never share a level.
   for (const [x, z, w, d, top] of [[midX, P.back - .2, wide, .8, P.bank + .03], [midX, P.front + .25, wide, .9, P.bank + .03], [P.left - .2, midZ, .8, deep, P.bank + .015], [P.right + .2, midZ, .8, deep, P.bank + .015], [P.path, midZ, 1, deep - .4, P.bank]]) {
@@ -98,12 +98,12 @@ function buildBanks(THREE, scene, kit) {
   edge.forEach(([x, z], i) => { const s = .7 + .7 * chance(i + 30), dx = (chance(i + 8) - .5) * .2; tufts.put(i, [x + dx, P.bank - .02, z + dx], s); tufts.color(i, [0x4f9c48, 0x68b24c, 0xb8d874][i % 3]); if (i < 40) { flowers.put(i, [x - dx, P.bank + .14, z + .12], 1); flowers.color(i, [0xffffff, 0xffd84a, 0xff8ab0][i % 3]); } });
 }
 
-export function createPaddy(THREE, scene, kit, { sound = () => {} } = {}) {
-  const { mesh, box, round, matte } = kit, wood = 0xa8703c, dark = 0x7a4c2a, bamboo = 0xd8b45a, red = 0xd8553c, sun = 0xffd24a, straw = 0xe4c070;
-  buildBanks(THREE, scene, kit);
-  const water = createWater(THREE, scene), rice = createRice(THREE, scene), ripples = createRipples(THREE, scene), { targets, prop, update, reset } = createPropSet(THREE, scene, sound), trays = createTrays(THREE, kit);
-  const own = object => [(tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, object), (tint, x, y, z, a, b = a, c = a) => mesh(round, matte(tint), x, y, z, a, b, c, object), (tint, x, y, z, t, b, h, sides = 8) => mesh(new THREE.CylinderGeometry(t, b, h, sides), matte(tint), x, y, z, 1, 1, 1, object)];
+/** Short ways to add a box, a ball and a pipe to an object. */
+export const shapesOf = (THREE, { mesh, box, round, matte }) => object => [(tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, object), (tint, x, y, z, a, b = a, c = a) => mesh(round, matte(tint), x, y, z, a, b, c, object), (tint, x, y, z, t, b, h, sides = 8) => mesh(new THREE.CylinderGeometry(t, b, h, sides), matte(tint), x, y, z, 1, 1, 1, object)];
 
+/** What stands round the field in every season: water wheel, hut, kite and hand cart (`load` fills the cart). */
+export function addLandmarks(THREE, kit, prop, load = () => {}) {
+  const { mesh, box, matte } = kit, own = shapesOf(THREE, kit), wood = 0xa8703c, dark = 0x7a4c2a, bamboo = 0xd8b45a, red = 0xd8553c, sun = 0xffd24a, straw = 0xe4c070;
   prop('water-wheel', 'Water wheel', P.wheel, 0, { y: 1.9, radius: 1.9 }, 'wheel', object => { // lifts water into a bamboo pipe
     const [part, , pipe] = own(object), wheel = addGroup(THREE, object, 'Bamboo wheel', 0, 1.95, 0), H = 1.95;
     for (const z of [-.5, .5]) for (const s of [-1, 1]) { const leg = pipe(dark, s * .5, H / 2, z, .07, .09, H + .3); leg.rotation.z = s * .26; }
@@ -139,9 +139,17 @@ export function createPaddy(THREE, scene, kit, { sound = () => {} } = {}) {
     };
   });
   prop('cart', 'Hand cart', P.cart, -1.5, { y: .7, radius: 1.3 }, 'creak', object => {
-    const { frame, wheels } = buildCart(THREE, kit, object, P.bed); for (const z of [-.1, .5]) trays.add(frame, -.12, P.bed + .012, z);
+    const { frame, wheels } = buildCart(THREE, kit, object, P.bed); load(frame);
     return (k, t, phase) => { frame.position.y = .1 * k * Math.sin(phase * .9) ** 2; for (const wheel of wheels) wheel.rotation.x = .5 * k * Math.sin(phase * .5); };
   });
+}
+
+export function createPaddy(THREE, scene, kit, { sound = () => {} } = {}) {
+  const { mesh, round, matte } = kit, own = shapesOf(THREE, kit);
+  buildBanks(THREE, scene, kit);
+  const water = createWater(THREE, scene), rice = createRice(THREE, scene), ripples = createRipples(THREE, scene), { targets, prop, update, reset } = createPropSet(THREE, scene, sound), trays = createTrays(THREE, kit);
+
+  addLandmarks(THREE, kit, prop, frame => { for (const z of [-.1, .5]) trays.add(frame, -.12, P.bed + .012, z); });
   prop('frogs', 'Frogs', P.frogs, 0, { y: .5, radius: 1.1 }, 'croak', object => { // three on their lily pads, hopping one after another
     const [, ball] = own(object), W = P.water, frogs = [[-.65, .1, 1.1, 0x6cc83c], [.1, -.35, 1.3, 0x4fae44], [.72, .3, 1, 0x9ad848]].map(([x, z, s, tint], i) => {
       mesh(new THREE.CylinderGeometry(.44, .4, .04, 14, 1, false, .3, TAU - .5), matte(i % 2 ? 0x4a9a50 : 0x5cb058), x, W + .05, z, 1, 1, 1, object);

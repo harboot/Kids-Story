@@ -9,6 +9,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'planting',
   title: 'Planting the Rice',
   text: 'Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water.',
+}), Object.freeze({
+  id: 'harvest',
+  title: 'Harvest Time',
+  text: 'Weeks go by, and the green field turns to gold. Time to cut the rice and fill the sacks!',
 })]);
 export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Seed to Rice',
   canvasLabel: 'From Seed to Rice interactive 3D story', scenes });

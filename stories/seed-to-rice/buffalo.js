@@ -8,7 +8,8 @@ import { createReaction } from './props.js';
 export const TRACK = Object.freeze([[3.9, 0, -1.6], [2, 0, -1.75], [.5, 0, -1.85], [-.75, 0, -1.3], [-1.2, 0, -.1], [-.95, 0, 1.2], [0, 0, 2], [1.2, 0, 1.9], [2, 0, 1.1], [2.35, 0, .1], [3.1, 0, -.5], [4.5, 0, -.5], [5.4, 0, -.95], [5.4, 0, -1.55], [4.8, 0, -1.75]]);
 const TRAIL = 1.75; // the leveller follows this far behind
 
-export function createBuffalo(THREE, scene, kit, { sound = () => {}, ripples }) {
+/** With `at` [x, z, yaw] it stands there without the leveller, chewing. */
+export function createBuffalo(THREE, scene, kit, { sound = () => {}, ripples = null, at = null }) {
   const { mesh, box, round, matte } = kit, track = createPathMover(TRACK, { closed: true, smoothing: .75 });
   const object = addGroup(THREE, scene, 'Buffalo'), body = addGroup(THREE, object, 'Buffalo body', 0, .92, 0), harrow = addGroup(THREE, scene, 'Leveller'), hide = 0x6c6470, light = 0x8c828c, horn = matte(0xd8ccb8), dark = matte(0x3a343e);
   const ball = (parent, tint, x, y, z, a, b = a, c = a) => mesh(round, typeof tint === 'number' ? matte(tint) : tint, x, y, z, a, b, c, parent);
@@ -29,7 +30,8 @@ export function createBuffalo(THREE, scene, kit, { sound = () => {}, ripples }) 
   object.scale.setScalar(.92); // Pak Tani stays the largest figure
   const hit = createHitBox(THREE, object, { radius: 1.05, y: .95, name: 'Buffalo hit area' }), tap = createReaction(() => { sound('moo'); });
   let time = 0, phase = 0, stride = 0, last = 0, wake = 0, moved = 0;
-  const place = () => { const s = buffalo.lap * track.length, front = track.at(s), behind = track.at(s - TRAIL); object.position.set(front.position[0], 0, front.position[2]); object.rotation.y = front.yaw; harrow.position.set(behind.position[0], 0, behind.position[2]); harrow.rotation.y = Math.atan2(front.position[0] - behind.position[0], front.position[2] - behind.position[2]); };
+  if (at) { harrow.visible = false; object.position.set(at[0], 0, at[1]); object.rotation.y = at[2]; }
+  const place = () => { if (at) return; const s = buffalo.lap * track.length, front = track.at(s), behind = track.at(s - TRAIL); object.position.set(front.position[0], 0, front.position[2]); object.rotation.y = front.yaw; harrow.position.set(behind.position[0], 0, behind.position[2]); harrow.rotation.y = Math.atan2(front.position[0] - behind.position[0], front.position[2] - behind.position[2]); };
   const buffalo = {
     id: 'buffalo', object, harrow, hit, onTap: tap.onTap, lap: 0,
     update(dt) {
@@ -39,7 +41,7 @@ export function createBuffalo(THREE, scene, kit, { sound = () => {}, ripples }) 
       for (const { leg, swing } of legs) leg.rotation.x = .42 * moved * swing * Math.sin(stride);
       neck.rotation.set(.1 + .06 * Math.sin(time * .8) - .42 * k + .06 * moved * Math.sin(stride * 2), .16 * Math.sin(time * .5) * (1 - moved), .12 * k * Math.sin(phase * .8));
       for (const { ear, s } of ears) ear.rotation.z = s * (-.15 + .16 * Math.sin(time * 2.1 + s) + .3 * k * Math.sin(phase)); tail.rotation.set(.25 + .1 * Math.sin(time), 0, .4 * Math.sin(time * 1.7) + .3 * k * Math.sin(phase));
-      wake += dt * moved; if (wake > .16) { wake = 0; ripples.emit(harrow.position.x + .35 * Math.sin(time * 7), harrow.position.z, .7); }
+      wake += dt * moved; if (ripples && wake > .16) { wake = 0; ripples.emit(harrow.position.x + .35 * Math.sin(time * 7), harrow.position.z, .7); }
     },
     reset() { tap.reset(); time = phase = stride = wake = moved = last = buffalo.lap = 0; buffalo.update(0); },
   };
