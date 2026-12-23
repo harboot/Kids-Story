@@ -7,7 +7,8 @@ import { CREATURE_LAYOUT } from './sea-creatures.js';
 import { createSeaCreatures } from './sea-creatures.js';
 import { createMermaids, MERMAIDS } from './mermaids.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 const TAU = Math.PI * 2;
@@ -145,7 +146,7 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
       ...creatures.tapTargets,
       ...sea.tapTargets,
     ],
-    music,
+    music: MUSIC.underTheSea,
     update(dt) {
       opening.update(dt);
       playing.update(dt);

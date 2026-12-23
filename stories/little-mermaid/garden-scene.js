@@ -6,7 +6,8 @@ import { createPalace } from './palace.js';
 import { GARDEN, createPartyDecor, createVisitor, createDancer, createDoves, createFlowerBed, createFountain, createGarden, createGardenPrince, createHarpist } from './garden.js';
 import { createVoiceNotes } from './cave.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'garden');
 
@@ -227,7 +228,7 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
 
   return template.complete({
     tapTargets: [heroTarget, ...things.slice(1), palace.palace].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.garden,
     update(dt) {
       garden.update(dt);
       opening.update(dt);

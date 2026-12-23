@@ -1,10 +1,12 @@
 import { spatialMix } from './spatial-audio.js';
+import { isBandScore, renderScoreAside, SCORE_RATE } from './score.js';
 const muteKey = 'kids-story-muted';
 const minVolume = 0.0001;
 const volumeKey = 'kids-story-volume';
 const defaultVolume = 96; // 50% above previous .64 gain.
 const musicDuckRatio = .22;
 const musicVolume = 0.55;
+const maxBandLoops = 3;
 const sampleRate = 24000;
 const frequency = pitch => 440 * 2 ** ((pitch - 69) / 12);
 
@@ -97,6 +99,15 @@ function renderLoop(OfflineContext, { beat, beatsPerBar = 4, bars, accompaniment
   return context.startRendering();
 }
 
+// A score for several instruments (core/score.js) as a stereo loop.
+async function renderBand(context, score) {
+  const { left, right } = await renderScoreAside(score);
+  const buffer = context.createBuffer(2, left.length, SCORE_RATE);
+  buffer.getChannelData(0).set(left);
+  buffer.getChannelData(1).set(right);
+  return buffer;
+}
+
 export function createAudio(button, volumeSlider, volumeDisplay) {
   const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
   const OfflineContext = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
@@ -114,6 +125,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   let context;
   let master;
   const buffers = new WeakMap();
+  const bandScores = []; // a band's loop takes several MB: only the latest few stay
   const cues = new Set();
   const spatialGroups = new Set();
   let listener = null;
@@ -183,6 +195,16 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     }
   }
 
+  async function renderMusic(requested) {
+    if (!isBandScore(requested)) {
+      buffers.set(requested, await renderLoop(OfflineContext, requested));
+      return;
+    }
+    buffers.set(requested, await renderBand(context, requested));
+    bandScores.push(requested);
+    if (bandScores.length > maxBandLoops) buffers.delete(bandScores.shift());
+  }
+
   function startMusic(buffer) {
     const gain = context.createGain();
     const source = context.createBufferSource();
@@ -209,7 +231,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
       stopMusic();
       return;
     }
-    if (!canPlayMusic() || !OfflineContext || track) return;
+    if (!canPlayMusic() || track || (!OfflineContext && !isBandScore(score))) return;
 
     const buffer = buffers.get(score);
     if (buffer) {
@@ -224,7 +246,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     setTimeout(async () => {
       try {
         if (canPlayMusic() && score === requested) {
-          buffers.set(requested, await renderLoop(OfflineContext, requested));
+          await renderMusic(requested);
         }
       } catch {
         // Background music is optional when offline audio rendering fails.

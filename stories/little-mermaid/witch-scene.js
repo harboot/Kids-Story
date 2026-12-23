@@ -5,7 +5,8 @@ import { addGroup } from '../../core/geometry.js';
 import { metadata } from './metadata.js';
 import { CAVE, createAnemone, createCauldron, createCave, createCrocodile, createPotion, createPufferfish, createShark, createVoiceNotes } from './cave.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'cave');
@@ -175,7 +176,7 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
   return template.complete({
     tapTargets: [heroTarget, witch, cauldron, potion, ...anemones, ...puffers, shark, crocodile, cave.whirlpool]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.cave,
     update(dt) {
       time += dt;
       cave.update(dt);
