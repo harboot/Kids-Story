@@ -1,7 +1,7 @@
 // Scene 10 in AR: the astronaut all alone, floating a little above the real floor (user,
 // 2026-12-23: no Earth, Moon or other things around). The jetpack carries the astronaut up
 // and round, then comes a slow somersault, and at last a landing: a flag from the pack is
-// planted on the floor, saluted, and taken along again. Silent and automatic (no taps).
+// with the game's logo (user, 2026-12-23) is planted, saluted, and taken along again. Silent and automatic (no taps).
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
@@ -28,18 +28,27 @@ const PACK = [.46, 1.02, -.22]; // the left hand at the pack
 const during = (t, [a, b], edge = .8) => hold(t, [a, b - edge], edge);
 const ease = (t, window) => smooth(span(t, window)), lerp = (a, b, k) => a + (b - a) * k;
 
-/** A telescopic pole with a rolled-up flag of its own: a yellow star on orange. */
+/** The game's logo on both sides of the white cloth, readable from both (the picture is 1260 x 373). */
+export const AR_LOGO = Object.freeze({ width: 1.3, height: 1.3 * 373 / 1260 });
+const CLOTH = [1.42, .56], LOGO = '../../assets/harboot-story-logo.webp';
+
+/** A telescopic pole with a rolled-up flag: the game's logo on white. */
 function createFlag(THREE, parent, { mesh, round, matte }) {
   const { length } = AR_FLAG, object = addGroup(THREE, parent, 'AR flag'), silver = matte(0xc8d2de);
   mesh(new THREE.CylinderGeometry(.024, .024, length, 8).translate(0, length / 2, 0), silver, 0, 0, 0, 1, 1, 1, object);
   mesh(round, matte(0xffd24a), 0, length, 0, .05, .05, .05, object);
-  const cloth = addGroup(THREE, object, 'AR flag cloth', .02, length - .39, 0);
-  const star = new THREE.Shape();
-  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .09 : .21; star[i ? 'lineTo' : 'moveTo'](.48 + Math.sin(a) * r, Math.cos(a) * r); }
-  const orange = new THREE.MeshLambertMaterial({ color: 0xff7a3a, side: THREE.DoubleSide, flatShading: true }), yellow = orange.clone();
-  yellow.color.set(0xffe04a);
-  const sheets = [[new THREE.PlaneGeometry(.95, .62, 16, 1).translate(.475, 0, 0), orange, 0, 'field'],
-    [new THREE.ShapeGeometry(star), yellow, .026, 'star in front'], [new THREE.ShapeGeometry(star), yellow, -.026, 'star behind']]
+  const cloth = addGroup(THREE, object, 'AR flag cloth', .02, length - .36, 0), middle = CLOTH[0] / 2;
+  const white = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x303030, side: THREE.DoubleSide });
+  const logo = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .02, depthWrite: false });
+  logo.visible = false; // until the picture is in (and in tests, which have no document)
+  if (typeof document !== 'undefined') {
+    logo.map = new THREE.TextureLoader().load(new URL(LOGO, import.meta.url).href, () => { logo.visible = true; });
+    logo.map.colorSpace = THREE.SRGBColorSpace;
+    logo.map.anisotropy = 4;
+  }
+  const picture = turn => new THREE.PlaneGeometry(AR_LOGO.width, AR_LOGO.height, 20, 1).rotateY(turn).translate(middle, 0, 0);
+  const sheets = [[new THREE.PlaneGeometry(...CLOTH, 20, 1).translate(middle, 0, 0), white, 0, 'field'],
+    [picture(0), logo, .012, 'logo in front'], [picture(Math.PI), logo, -.012, 'logo behind']]
     .map(([geometry, material, z, name]) => {
       const part = mesh(geometry, material, 0, 0, z, 1, 1, 1, cloth);
       part.name = `AR flag ${name}`; // waves, so it is never merged
@@ -135,8 +144,8 @@ export function createAstronautAR({ THREE, reducedMotion = () => false }) {
     shadow.mesh.position.x = x;
     shadow.mesh.position.z = z;
     shadow.setHeight(feet / (HOVER + JET_UP));
-    flagShadow.mesh.scale.set(Math.max(.001, .3 * planted * (.4 + .6 * open)), 1, Math.max(.001, .13 * planted));
-    flagShadow.mesh.position.x = AR_FLAG.x + .16 * open;
+    flagShadow.mesh.scale.set(Math.max(.001, .5 * planted * (.25 + .75 * open)), 1, Math.max(.001, .13 * planted));
+    flagShadow.mesh.position.x = AR_FLAG.x + .3 * open;
   }
   update(0);
   mergeRigidParts(THREE, figure);
