@@ -14,9 +14,12 @@ import { createDawnScene } from './dawn-scene.js';
 import { createFleeScene } from './flee-scene.js';
 import { createFinaleScene } from './finale-scene.js';
 import { createTodayScene } from './today-scene.js';
+import { createPrambananAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createPrambananAR },
+  arText: { character: 'Prambanan', place: 'Place Prambanan' },
   load() {
     return { sceneFactories: [
       { id: 'garden', build: createMorningScene },

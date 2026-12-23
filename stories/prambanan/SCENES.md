@@ -75,6 +75,9 @@ Rencana v2 (disetujui 2026-12-18): delapan scene pendek, satu momen per scene, l
 ## Halaman bacaan (`full-story`, reading.js)
 - Disesuaikan dengan urutan baru: pendopo, taman teratai, bukit batu, beranda desa, api jerami, candi tepi sungai. Perang dan kekalahan ayah Rara dihapus (keputusan pengguna); perubahan menjadi arca diceritakan dengan lembut. Fakta Durga dan sumber tetap.
 
+## AR (`full-story`, ar-adapter.js)
+- Hanya candi utama (1 m) dan arca Rara (45 cm) di samping tangganya, diam tanpa animasi (keputusan pengguna 2026-12-23), masing-masing dengan bayangan lembut.
+
 ## Patterned ground (2026-12-20)
 
 Every scene's floor is one mesh from `createSetGround` in `ground.js` (CORE
