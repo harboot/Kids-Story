@@ -12,7 +12,7 @@ Rencana v2 (pengguna, 2026-12-18), sejak 2026-12-23 **10 scene pendek** + halama
 8. **The Mother He Denied** (`denial`, selesai) — Dermaga yang sama dengan cahaya sore sejak awal. Ibu datang dan merentangkan tangan, Malin menggeleng dan berpaling selama 3 detik (sebelumnya 1,6 detik), lalu kembali naik titian bersama istrinya. Kapal tetap berlabuh; keberangkatannya pindah ke scene 9. Opening 12,4 dtk.
 9. **Mother’s Tears** (`tears`, selesai) — Tanjung yang sama dengan scene 5 (`mood: storm`), petang kelabu. Kapal Malin menjauh di laut; Ibu menunduk, berlutut, dan berdoa (tanpa kata kutukan). Awan badai mendekat, langit menggelap, kilat dua kali, hujan turun, kapal terombang-ambing. Ketuk Ibu untuk mengulang doa (close-up), awan (kilat), kapal, atau pohon kelapa. Hujan dipindah ke `storm.js` (dipakai juga scene 10). Opening 11,4 dtk.
 10. **Stone by the Sea** (`stone`, selesai) — Pantai Air Manis: pantai berkarang tanpa rumah gadang dan dermaga (`createCoast` opsi `village: false`), dengan pulau kecil di lepas pantai. Kapal kandas, Malin turun dan berlutut, lalu berubah menjadi batu lebih perlahan (±3,8 dtk, sebelumnya ±2,5 dtk). Badai reda dan pelangi muncul. Teks bacaan disesuaikan (Ibu menangis dan berdoa).
-11. **The Complete Story** — halaman bacaan.
+11. **The Complete Story** — halaman bacaan. Tombol AR: Malin batu yang berlutut dengan batu-batu pantai di sekitarnya, tanpa animasi (`ar-adapter.js`).
 
 ## Catatan versi lama (4 scene)
 

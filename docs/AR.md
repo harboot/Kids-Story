@@ -128,6 +128,11 @@ Prambanan opts in on its last scene (11, The Complete Story) with
 in its niche (45 cm, larger than true scale) beside the steps. Both stand still, with no
 animation (user, 2026-12-23). Not yet validated on Android.
 
+Malin Kundang opts in on his last scene (11, The Complete Story) with
+`stories/malin-kundang/ar-adapter.js`: Malin as the gray stone of scene 10, kneeling on a
+low slab (80 cm tall), with nine shore rocks round him, the front ones low. No animation
+(user, 2026-12-23). Each rock has its own small shadow. Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
