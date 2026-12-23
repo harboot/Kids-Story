@@ -11,7 +11,7 @@ import { metadata } from './metadata.js';
 import { createRantauSet, rantauGround, SHIP_BERTH } from './rantau.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
-// Scene 3: years later, in a faraway port. Malin, now a rich trader, walks down from
+// Scene 4: years later, in a faraway port. Malin, now a rich trader, walks down from
 // his own ship; the lady he married meets him on the quay and they look up at the
 // ship together.
 export const RANTAU_STEPS = Object.freeze({

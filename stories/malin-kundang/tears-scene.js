@@ -11,7 +11,7 @@ import { metadata } from './metadata.js';
 import { createRain } from './storm.js';
 import { createTradingShip } from './trading-ship.js';
 
-// Scene 7: on the same headland as scene 4, now on a dark evening. Malin's ship sails
+// Scene 9: on the same headland as scene 5, now on a dark evening. Malin's ship sails
 // away; Ibu kneels, cries and prays. Clouds roll in, lightning flashes and a storm
 // catches the ship far out at sea. (Gentle telling: no words of a curse.)
 export const TEARS_STEPS = Object.freeze({
