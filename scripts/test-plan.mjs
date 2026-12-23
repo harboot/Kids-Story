@@ -68,7 +68,7 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
 export function testCommands(plan, shard, stories = readStories()) {
   const part = shard ? [`--test-shard=${shard}`] : [];
   if (plan.mode === 'none') return [];
-  if (plan.mode === 'full') return [['--test', ...part]];
+  if (plan.mode === 'full') return [['--test', ...part, 'tests/*.test.mjs']]; // a bare --test also takes this script for a test
   const commands = [['--test', ...part, ...plan.files]];
   const others = stories.filter(id => !plan.stories.includes(id));
   if (plan.catalog.length) commands.push(['--test', ...part, ...(others.length ? [`--test-skip-pattern=/^(${others.join('|')}): /`] : []), ...plan.catalog]);

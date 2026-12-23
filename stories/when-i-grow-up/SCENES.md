@@ -107,8 +107,14 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 
 ## Scene 10 — The Astronaut (`astronaut`)
 
-- `space.js` — bintang, Bulan, Bumi (`isLand` menentukan daratan dan letak lampu kota), bintang jatuh (`shower`), roket kargo, satelit,
-  dan robot kecil (`joy`).
+- Kamera berputar bebas ke segala arah (`freeOrbit` di `ASTRONAUT_POSE`, `core/free-orbit.js`), berpusat di stasiun. Jalurnya lebih lebar
+  ke samping karena stasiunnya lebar; benda baru di dekat stasiun harus tetap di dalam jalur itu (`tests/free-orbit.test.mjs`).
+- `earth.js` — Bumi: `earth-day.webp` (warna) dan `earth-info.webp` (merah lampu kota, hijau laut, biru awan), sisi siang dan malam menurut
+  arah matahari (`SUN`). Kedua gambar dibuat dari Natural Earth (domain publik, npm `world-atlas`) dengan skrip `bake.py` di file project
+  `kids-story/when-i-grow-up/earth-source/`.
+- `solar-system.js` — langit: Bima Sakti, bintang, matahari, Bulan, Mars, Jupiter, Saturnus, Neptunus (`PLANETS`), komet, dan batu-batu.
+- `space.js` — benda di dekat stasiun: bintang jatuh (`shower`), roket kargo, satelit, dan robot kecil (`joy`).
+- `station-back.js` — sisi belakang, atas, dan bawah stasiun: modul panjang, kapal yang merapat, radiator, tangki.
 - `space-station.js` — stasiun di belakang z = -3 dan panel surya di depan. `hatch`, `wing`, dan `power` (0..1) digerakkan oleh scene;
   `tie` menggambar tali pengaman ke punggung astronaut.
 - `astronaut-scene.js` — astronaut berada di dalam grup `Floating astronaut` (titik putar di pinggang), jadi salto memutar grup itu.

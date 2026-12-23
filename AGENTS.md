@@ -74,7 +74,7 @@ objects to see them react.
   (animation, effect and sound). A tap during a reaction restarts it smoothly or
   plays a variation; it is never silently ignored. Give small objects a larger
   invisible hit box. Idle animation keeps the scene alive. There are no hand guides
-  or tutorial hints.
+  or tutorial hints, except while AR looks for a surface (`core/ar/ar-guide.js`; user, 2026-12-23).
 - Keep the small branded watermark at bottom right of playable 3D scenes (not on the Choose Story dialog). It must not intercept taps or cover controls.
 - Bottom left: a story card with the scene title and one to three short sentences
   (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
@@ -109,6 +109,11 @@ objects to see them react.
   in `core/ar/ar-shadow.js`, under each figure that stands apart, shrinking
   (`setHeight`) while a figure jumps or floats (user, 2026-12-23).
   `tests/ar-shadow.test.mjs` checks every story.
+- Scene 10 of "When I Grow Up" (open space) turns freely in every direction, also over the
+  top and under the bottom (`freeOrbit` in `createStoryScene`, `core/free-orbit.js`), round
+  the middle of the space station and always near it; `framing.far` lets it see farther
+  (user, 2026-12-23). Such a scene needs a set that is finished on every side, and
+  `tests/free-orbit.test.mjs` checks that the camera's path clears it.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 

@@ -32,7 +32,7 @@ Down). Tap anywhere to restore the controls; the logo is always visible in AR.
 
 Placement reliability update: the model is prepared before scanning. An
 upward-facing plane within 25 degrees of horizontal is accepted, allowing for
-noisy estimates. Once valid hits remain within 30 cm for 200 ms, the dinosaur
+noisy estimates. Once valid hits remain within 30 cm for 3 seconds, the dinosaur
 appears automatically at the latest reticle pose. Tap anywhere or use Place
 Dino to confirm sooner; brief tracking gaps keep the last pose available for
 manual placement for up to 1500 ms. Auto placement requires a fresh hit and
@@ -151,6 +151,13 @@ the floor. The body bends along its path (`ar-fish.js`). Not yet validated on An
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
+
+While AR looks for a surface, a picture shows a phone over a floor moving left and right
+("Point your phone at the floor and move it slowly from side to side."). Once a surface is
+found it becomes a tapping finger ("Tap to place …"); without a tap the model still appears
+after 3 seconds held steady. After 10 seconds without a surface the text suggests a brighter
+spot or a patterned floor. Shared by every story and by Move (`core/ar/ar-guide.js`, drawn
+in the DOM overlay; user, 2026-12-23). Not yet validated on Android.
 
 A story's `arText` (`{ character, place }`) gives the wording of the scanning hint
 and of the place button; without it they stay neutral.
