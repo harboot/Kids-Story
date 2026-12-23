@@ -105,7 +105,9 @@ on Android.
 
 Rapunzel opts in on her last scene (11, The Complete Story) with
 `stories/rapunzel/ar-adapter.js`: Rapunzel up close, one meter tall,
-standing on the real floor. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
+standing on the real floor. She has a model of her own for AR (`stories/rapunzel/ar-model.js`:
+smooth, sculpted, about 185,000 triangles in some 40 draw calls) on the joints of the
+story's figure; the scenes keep the simpler one. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
 instanced and laid along a path each frame. A 31 second program has her sing (notes rise),
 spin while the braid flies out round her, wave, and hold out her hand for a songbird.
 

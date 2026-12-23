@@ -8,7 +8,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { smooth } from '../../core/story-timeline.js';
-import { braidMaterials, createPerson } from './characters.js';
+import { dressRapunzel, hairMaterials, petalGeometry, plaitGeometry } from './ar-model.js';
+import { createPerson } from './characters.js';
 import { addSongbird } from './critters.js';
 
 export const AR_RAPUNZEL_HEIGHT = 1; // meters, from her feet to the top of her head
@@ -33,26 +34,26 @@ const TURNS = 2;
  * (0..1) lifts it into a wide spiral in the air. `angleAt(s)` is how far the braid has
  * turned round her at s (0 at her neck, 1 at the tip), so that the tip trails behind.
  */
-function createLongBraid(THREE, kit, parent) {
+function createLongBraid(THREE, kit, parent, { gold, light }) {
   const braid = addGroup(THREE, parent, 'AR long braid', 0, 0, 0);
-  const { gold, light } = braidMaterials(THREE), ball = new THREE.IcosahedronGeometry(1, 1);
-  const instanced = (material, count, name) => {
-    const mesh = new THREE.InstancedMesh(ball, material, count);
+  const plait = plaitGeometry(THREE), petal = petalGeometry(THREE);
+  const instanced = (geometry, material, count, name) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
     mesh.name = name;
     mesh.frustumCulled = false;
     braid.add(mesh);
     return mesh;
   };
-  const strands = [instanced(gold, LINKS, 'Braid gold'), instanced(light, LINKS, 'Braid light')];
+  const strands = [instanced(plait, gold, LINKS, 'Braid gold'), instanced(plait, light, LINKS, 'Braid light')];
   const blooms = [];
   for (let i = 7; i < LINKS - 3; i += 7) blooms.push(i);
-  const petals = instanced(new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), blooms.length * 5, 'Braid petals');
-  const hearts = instanced(kit.matte(0xffd75e), blooms.length, 'Braid flower hearts');
+  const petals = instanced(petal, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7 }), blooms.length * 5, 'Braid petals');
+  const hearts = instanced(petal, kit.matte(0xffd75e), blooms.length, 'Braid flower hearts');
   const pinks = [0xffffff, 0xf59ac0, 0xc79af0].map(c => new THREE.Color(c));
   blooms.forEach((_, b) => { for (let p = 0; p < 5; p++) petals.setColorAt(b * 5 + p, pinks[b % 3]); });
   const tip = addGroup(THREE, braid, 'AR braid tip', 0, 0, 0);
-  kit.mesh(kit.round, kit.matte(0x6f9a58), 0, 0, 0, .1, .045, .1, tip);
-  kit.mesh(kit.round, light, 0, .12, 0, .075, .12, .075, tip);
+  kit.mesh(petal, kit.matte(0x6f9a58), 0, 0, 0, .085, .035, .085, tip); // the ribbon round its end
+  kit.mesh(plait, light, 0, .1, 0, .066, .12, .066, tip).name = 'Braid brush';
 
   const path = Array.from({ length: SAMPLES + 1 }, () => new THREE.Vector3()), far = new Float32Array(SAMPLES + 1);
   const at = Array.from({ length: LINKS }, () => new THREE.Vector3());
@@ -141,13 +142,15 @@ function createNotes(THREE, kit, parent) {
 export function createRapunzelAR({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group();
   object.name = 'AR Rapunzel';
-  const kit = createSceneKit(THREE, object, { flatShading: true });
+  // Smooth surfaces and rounder balls than the scenes', since the model is seen up close.
+  const kit = Object.create(createSceneKit(THREE, object), { round: { value: new THREE.SphereGeometry(1, 20, 14) } });
   const rapunzel = createPerson(THREE, object, kit, 'rapunzel', 0, 0, 0, () => {});
   // The invisible story tap target must not affect the AR size.
   rapunzel.hit.removeFromParent();
   rapunzel.hit.geometry.dispose();
   rapunzel.hit.material.dispose();
-  const braid = createLongBraid(THREE, kit, object), notes = createNotes(THREE, kit, object);
+  const hair = hairMaterials(THREE), { face } = dressRapunzel(THREE, rapunzel, hair);
+  const braid = createLongBraid(THREE, kit, object, hair), notes = createNotes(THREE, kit, object);
   const { bird, wings } = createBird(THREE, kit, object);
   const anchor = new THREE.Vector3(), perch = new THREE.Vector3(), round = new THREE.Vector3();
 
@@ -162,10 +165,11 @@ export function createRapunzelAR({ THREE, reducedMotion = () => false }) {
     const sing = during(clock, S.sing), spin = during(clock, S.spin), wave = during(clock, S.wave), friend = during(clock, S.bird, 1.4);
     const perched = smooth((friend - .8) / .2);
     rapunzel.object.rotation.y = spunAt(clock);
+    const talking = sing > .5 || (perched > .5 && Math.sin(time * 1.4) > 0);
+    face.move(dt, { singing: sing, talking, look: -.8 * friend + .5 * Math.sin(time * .6) * calm * (1 - friend) });
     rapunzel.pose(dt, {
       open: .62 * spin + sing * (.34 + .12 * Math.sin(time * 1.3)), wave, hold: friend,
       look: (.16 * Math.sin(time * .6) * calm) * (1 - friend) - .3 * friend, lookUp: .3 * sing + .12 * spin,
-      cheek: 0, expression: 'smile', talking: sing > .5 || (perched > .5 && Math.sin(time * 1.4) > 0),
     });
     object.updateWorldMatrix(true, true);
 
