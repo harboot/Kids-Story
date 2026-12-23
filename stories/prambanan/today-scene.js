@@ -9,6 +9,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createBird } from './finale-scene.js';
 import { createSetGround, todayTint } from './ground.js';
@@ -239,7 +240,7 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.today,
     tapTargets: [
       { ...statue, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       guide, ...kids.map(({ person, onTap }) => ({ ...person, onTap })), ...visitors,

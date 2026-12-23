@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSetGround, proposalTint } from './ground.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
@@ -174,7 +175,7 @@ export function createProposalScene({ THREE, scene, audio, reducedMotion = () =>
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.proposal,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       bandung, guard, attendant, ...villagers, ...courtyard.targets,

@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPalacePerson } from './characters.js';
 import { createGarden, gardenAir, gardenGround, moveGarden } from './garden.js';
 import { addMountainFlanks } from './landscape.js';
@@ -121,7 +122,7 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.condition,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       bandung,
