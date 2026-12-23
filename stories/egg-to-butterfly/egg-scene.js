@@ -12,7 +12,7 @@ import { addCritters, addDew, addOtto } from './critters.js';
 import { EGG, createEgg } from './egg.js';
 import { PERCH, createGarden, gardenGround } from './garden.js';
 import { metadata } from './metadata.js';
-import { EGG_LEAF, PLANT, createMilkweed, leafRise } from './milkweed.js';
+import { EGG_LEAF, PLANT, createMilkweed, leafRise, onStep, underLeaf as under } from './milkweed.js';
 import { MUSIC } from './music.js';
 import { TAU, chance, createInstances, createPropSet, createReaction } from './props.js';
 import { addSky } from './sky.js';
@@ -22,15 +22,11 @@ import { addSky } from './sky.js';
 // sun finds the egg, and for a moment baby Mila can be seen asleep inside. Every tap on the
 // egg is the next wonder: the shell turns clear, a dewdrop makes rainbow rings, and the
 // breeze swings the egg like a bell among petals.
-const under = (u, v = 0) => PLANT.leafY + leafRise(u, v, EGG_LEAF) - .05;
 const HANG = Object.freeze([0, under(.5), 0]), MIDDLE = Object.freeze([0, HANG[1] - EGG.height * .52, 0]);
-/** Where Otto sits on his leaf, `u` of the way along it. */
-const onStep = u => { const { y, yaw, size } = PLANT.step, r = u * EGG_LEAF.length * size; return [PLANT.x + Math.cos(yaw) * r, y + (leafRise(u, 0, EGG_LEAF) + .05) * size, PLANT.z - Math.sin(yaw) * r]; };
 const OTTO = Object.freeze(onStep(.52));
 export const EGG_LAYOUT = Object.freeze({
   hang: HANG, middle: MIDDLE, otto: OTTO, perch: PERCH,
   cling: Object.freeze([0, HANG[1] - 1.12, .5]), // where the mother holds on under the leaf
-  eyes: Object.freeze({ eye: Object.freeze([OTTO[0], OTTO[1] + 1.15, OTTO[2]]), look: Object.freeze([MIDDLE[0], MIDDLE[1], MIDDLE[2]]) }), // what Otto sees
 });
 const L = EGG_LAYOUT;
 export const EGG_STEPS = Object.freeze({ fly: [.1, 4.5], curl: [4.5, 5.6], lay: [5.7, 6.5], uncurl: [6.7, 7.6], leave: [7.5, 11.9], beam: [8.6, 9.8], swell: [8.8, 10.4], peek: [10, 12.4], cheer: [11.8, 13], settle: 13.9 });
@@ -76,7 +72,7 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
 
   // Everybody who can be tapped. Dew and egg ride on the leaf, so they sway with it.
   const set = createPropSet(THREE, scene, sound), leafSet = createPropSet(THREE, plant.leaf, sound);
-  addOtto(THREE, set, kit, OTTO, Math.atan2(MIDDLE[0] - OTTO[0], MIDDLE[2] - OTTO[2]) + .5); addCritters(THREE, scene, set, kit);
+  addOtto(THREE, set, kit, OTTO, Math.atan2(MIDDLE[0] - OTTO[0], MIDDLE[2] - OTTO[2]) + .5); addCritters(THREE, set, kit);
   const onLeaf = (u, v, r) => [u * EGG_LEAF.length, leafRise(u, v, EGG_LEAF) + .02, v * EGG_LEAF.width / 2 * .93, r];
   addDew(THREE, leafSet, kit, [onLeaf(.64, .86, .2), onLeaf(.7, .72, .13), onLeaf(.58, .7, .11), onLeaf(.76, .5, .16), onLeaf(.36, .84, .15), onLeaf(.3, -.8, .17), onLeaf(.66, -.84, .19), onLeaf(.84, -.4, .12), onLeaf(.5, -.86, .12)], onLeaf(.7, .5, 0).slice(0, 3));
 
@@ -174,10 +170,9 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: { targetIds: ['otto'], objects: [set.targets.find(target => target.id === 'otto').object], position: [...L.eyes.eye], target: [...L.eyes.look] },
-    ...template.complete({ update, reset, music: MUSIC.egg, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.egg, tapTargets: [
       { id: 'mila', object: egg.object, hit: egg.hit, cinematic: story.cinematic, onTap: story.onTap },
       { id: 'mother', object: mother.object, hit: motherHit, onTap: motherTap.onTap },
       ...set.targets, ...leafSet.targets,
-    ].map(toTapTarget) }) };
+    ].map(toTapTarget) });
 }

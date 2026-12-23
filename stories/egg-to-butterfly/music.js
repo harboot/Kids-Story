@@ -9,12 +9,16 @@ export const MILA = theme(3, [D, Bm, G, A, D, G, A, D],
   '74:1.5 76:.5 78 | 81:2 78 | 79 78 76 | 76:3 | 74:1.5 76:.5 78 | 83:2 81 | 79 76 73 | 74:3');
 export const GARDEN = theme(3, [G, D, A, D, G, D, Em, A],
   '83 81 79 | 78:2 74 | 76 78 79 | 78:3 | 83 81 79 | 81:2 78 | 79 78 76 | 76:2 -');
+/** Little bites, for a caterpillar with a big appetite. */
+export const NIBBLE = theme(3, [D, D, G, A, Bm, G, A, D],
+  '74:.5 74:.5 78 76 | 74:.5 74:.5 81:2 | 79:.5 79:.5 83 81 | 76:2 - | 78:.5 78:.5 83 81 | 79:.5 79:.5 78 76 | 73 76 79 | 74:2 -');
 
 const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
 const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
 const harp = (level = .28) => ({ instrument: 'harp', level, pan: .35, pattern: [0, 1, 2, 3, 2, 1].map((voice, i) => [i / 2, voice, 1.5, i ? .75 : 1]) });
 const pad = (level = .12) => ({ instrument: 'strings', level, pan: -.3, pattern: [[0, 1, 3], [0, 2, 3]] });
 const dew = (level = .12) => ({ instrument: 'glockenspiel', level, pan: .6, every: 2, transpose: 24, pattern: [[1, 1, 1], [1.5, 2, 1, .8], [2, 3, 1, .6]] });
+const taps = (level = .2) => ({ instrument: 'woodblock', level, pan: .5, hits: [[0, 77], [1.5, 82, .5, .6], [2, 82, .5, .7]] });
 const shaker = (level = .08) => ({ instrument: 'shaker', level, pan: .5, hits: [[0, 60, .5, .7], [1, 60, .5, .5], [2, 60, .5, .5]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 3, ...score });
@@ -25,5 +29,12 @@ export const MUSIC = Object.freeze({
     play(GARDEN, lead('flute', .48), second('clarinet', .24), picks(), bass(), dew()),
     play(MILA, lead('clarinet', .5), lead('musicBox', .3, { transpose: 12, pan: .4 }), harp(), pad(.1), bass()),
     play(GARDEN, lead('marimba', .8), second('flute', .24), picks(), bass(), shaker(), dew(.1)),
+  ] }),
+  // Crack, crack: small wooden sounds, and Mila's tune wakes up on the clarinet.
+  hatch: piece({ beat: .38, transpose: 2, sections: [
+    play(NIBBLE, lead('pizzicato', .9), picks(.3), taps(), bass(.35)),
+    play(MILA, lead('clarinet', .52), second('strings', .2), harp(), bass(), shaker()),
+    play(NIBBLE, lead('marimba', .85), second('clarinet', .22), picks(), taps(.16), bass()),
+    play(GARDEN, lead('flute', .48), lead('musicBox', .28, { transpose: 12, pan: .4 }), harp(), bass(), shaker(), dew(.1)),
   ] }),
 });

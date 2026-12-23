@@ -27,7 +27,8 @@ export const gardenGround = (x, z) => {
 };
 const inWay = (x, z, gap = 0) => FLOWERS.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < .5 + gap) || MILKWEEDS.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < .6 + gap) || Math.hypot(x - CAN[0], z - CAN[1]) < 4.6 + gap;
 
-export function createGarden(THREE, scene, kit) {
+/** `keep` lists more spots [x, z, radius] where a scene puts its own things: no grass there. */
+export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
   const { mesh, box, matte } = kit, land = addGroup(THREE, scene, 'Garden'), color = new THREE.Color();
 
   // The lawn: patches of many greens, brown earth round the milkweed, never one flat colour.
@@ -50,7 +51,7 @@ export function createGarden(THREE, scene, kit) {
   const grassGreens = [0x6cba4a, 0x86cc58, 0x58a644, 0xa2d868, 0x4c9a48], grass = [], add = (r0, r1, count, h0, h1, thick, seed) => {
     for (let i = 0; i < count; i++) {
       const r = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * chance(seed + i)), a = i * 2.39996 + chance(seed + i * 3), x = Math.sin(a) * r, z = Math.cos(a) * r;
-      if (!inWay(x, z) && Math.hypot(x - PLANT.x, z - PLANT.z) > .8) grass.push([x, z, h0 + (h1 - h0) * chance(seed + i * 7), thick * (.8 + .5 * chance(seed + i * 11)), chance(seed + i * 13) * TAU]);
+      if (!inWay(x, z) && !keep.some(([kx, kz, near]) => Math.hypot(x - kx, z - kz) < near) && Math.hypot(x - PLANT.x, z - PLANT.z) > .8) grass.push([x, z, h0 + (h1 - h0) * chance(seed + i * 7), thick * (.8 + .5 * chance(seed + i * 11)), chance(seed + i * 13) * TAU]);
     }
   };
   add(2, CLEAR, 420, .25, .9, .7, 1); add(CLEAR + .5, 15, 460, 1.6, 5, 1.9, 5001); add(15, 34, 900, 3, 7, 3, 9001);

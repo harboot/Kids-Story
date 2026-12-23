@@ -5,8 +5,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 ## Modul bersama
 
 - `camera.js` — `milaPose([x, y, z])`: kamera bermain, dekat dan berpusat pada Mila. Pakai di setiap scene.
-- `egg.js` — `createEgg` (`grown`, `clear`, `glow`, `swing`) dan `createBaby`, bayi Mila yang pucat berkepala hitam (`wake`).
+- `egg.js` — `createEgg` (`grown`, `clear`, `glow`, `swing`) dan `createEatenShell` (`eat(0..1)`), `createBaby`, bayi Mila yang pucat berkepala hitam (`wake`).
 - `butterfly.js` — `createButterfly`: kupu-kupu raja (`flap`, `spread`, `curl`, `pitch`, `roll`). Ibu di scene 1, nanti Mila dewasa.
+- `caterpillar.js` — `createCaterpillar`: badan Mila mengikuti lintasan (`track`); `head`, `long`, `rear`, `chew`, `bulge`, `bounce`,
+  `hang`. Dipakai lagi di scene 3 sampai 6.
 - `milkweed.js` — `createMilkweed` (daun telur bergoyang lewat `sway`), `leafShapes`, `leafRise` (tinggi permukaan daun).
 - `garden.js` — `createGarden`: rumput, bunga (`FLOWERS`), pagar, pohon, rumah. `CLEAR` adalah lingkaran kamera; semua yang tinggi
   berada di luarnya. `groundAt` tinggi tanah, `gardenGround` tinggi yang harus dilewati kamera.
@@ -20,4 +22,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `EGG_STEPS`: terbang → perut melengkung → bertelur → pergi → sinar matahari → telur membesar → bayi terlihat (13,9 detik).
 - Ibu terbang keluar di depan lalu melewati atas daun. Tes menjaga agar ia tidak menembus daun dan tidak menabrak kamera.
 - `WONDERS`: `peek`, `rainbow`, `bell`, bergantian tiap ketukan pada telur. Ketukan di tengah aksi hanya menggoyang telur.
-- Ketuk Otto membuka sudut pandangnya (`humanView`).
+- Ketuk Otto hanya memainkan animasinya. Jangan pakai `humanView` di cerita ini (keputusan pengguna, 2026-12-24).
+
+## Scene 2 — Hello, World! (`hatch-scene.js`, `picnic.js`)
+
+- Taman scene 1 diputar (`TURN`) dan ditambah piknik; `KEEP` menahan rumput dari tempat benda baru. `hatchGround` ikut berputar.
+- `TRACK`: dari dalam cangkang, lewat lubang (`HOLE`), naik ke daun, lalu di balik daun. Mila disembunyikan utuh sampai ia mulai menggigit.
+- `HATCH_STEPS`: bergoyang → menggigit → melongok → menyapa → makan cangkang → merayap → menjulur (13,9 detik).
+- `WONDERS`: `snack`, `thread`, `song`, bergantian tiap ketukan pada Mila.

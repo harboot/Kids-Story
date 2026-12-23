@@ -45,6 +45,12 @@ export function addLeaf(THREE, parent, kit, name, shapes, looks, [x, y, z], yaw 
 const headSpots = ([x, y, z], r, count) => Array.from({ length: count }, (_, i) => { const up = 1 - (i + .5) / count * 1.7, a = i * 2.39996, k = Math.sqrt(1 - up * up); return [x + Math.sin(a) * k * r, y + up * r, z + Math.cos(a) * k * r]; });
 
 export const PLANT = Object.freeze({ x: -3.5, z: 0, leafY: 4.93, step: Object.freeze({ y: 1.7, yaw: .9, size: .72 }), top: 12 });
+/** Height of the under side of the egg's leaf. */
+export const underLeaf = (u, v = 0) => PLANT.leafY + leafRise(u, v, EGG_LEAF) - .05;
+/** The same under a world spot (x, z). */
+export const underAt = (x, z) => { const u = (x - PLANT.x) / EGG_LEAF.length; return underLeaf(u, z / leafHalf(u, EGG_LEAF.width)); };
+/** Where Otto sits on his leaf, `u` of the way along it. */
+export const onStep = u => { const { y, yaw, size } = PLANT.step, r = u * EGG_LEAF.length * size; return [PLANT.x + Math.cos(yaw) * r, y + (leafRise(u, 0, EGG_LEAF) + .05) * size, PLANT.z - Math.sin(yaw) * r]; };
 /** Other milkweeds round the garden: x, z, height, yaw. */
 export const MILKWEEDS = Object.freeze([[-10.5, -9.5, 8, .4], [11.5, -10, 9, 2.2], [13, 7.5, 7.6, 3.5], [-12.6, 9.5, 8.6, 1.2]]);
 

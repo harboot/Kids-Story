@@ -19,6 +19,29 @@ function shellShape(THREE, ribs = 18, around = 108, down = 26) {
   return shell;
 }
 
+/**
+ * An empty shell that can be eaten: `eat(amount)` 0..1 takes ragged bites out of it, from a
+ * hole in the front (toward +z) until only the part near the leaf is left. The triangles are
+ * sorted by when they are eaten, so a bite only shortens the draw range.
+ */
+export const HOLE = Object.freeze([0, -EGG.height * .66, .62]);
+export function createEatenShell(THREE, parent, kit, [x, y, z]) {
+  const object = addGroup(THREE, parent, 'Eggshell', x, y, z), whole = shellShape(THREE, 18, 72, 30).toNonIndexed(), { position, normal } = whole.attributes, faces = [];
+  for (let i = 0; i < position.count; i += 3) {
+    let cx = 0, cy = 0, cz = 0;
+    for (let n = 0; n < 3; n++) { cx += position.getX(i + n) / 3; cy += position.getY(i + n) / 3; cz += position.getZ(i + n) / 3; }
+    const ragged = .09 * Math.sin(Math.atan2(cx, cz) * 9) + .06 * Math.sin(cy * 17 + cx * 8);
+    faces.push([i, Math.hypot(cx - HOLE[0], (cy - HOLE[1]) * .9, cz - HOLE[2]) + ragged + Math.max(0, cy + .62) * 6]);
+  }
+  faces.sort((a, b) => b[1] - a[1]); // eaten last comes first
+  const sorted = new THREE.BufferGeometry(), pick = from => new THREE.Float32BufferAttribute(faces.flatMap(([i]) => Array.from({ length: 9 }, (_, n) => from.array[i * 3 + n])), 3);
+  sorted.setAttribute('position', pick(position)); sorted.setAttribute('normal', pick(normal));
+  const mesh = kit.mesh(sorted, new THREE.MeshLambertMaterial({ color: 0xfff3d0, emissive: 0x4a3c1c, side: THREE.DoubleSide }), 0, 0, 0, 1, 1, 1, object); mesh.name = 'Shell left';
+  kit.mesh(new THREE.CylinderGeometry(.62, .54, .09, 20), kit.matte(0xf4e4b4), 0, 0, 0, 1, 1, 1, object);
+  const far = faces.map(face => face[1]).reverse(); // the distances, nearest first
+  return { object, eat(amount) { const reach = amount * 1.75; let n = 0; while (n < far.length && far[n] < reach) n++; sorted.setDrawRange(0, (faces.length - n) * 3); } };
+}
+
 /** The sleeping baby: a pale curl with a black head; `wake` 0..1 opens its eyes and lets it stretch. */
 export function createBaby(THREE, parent, kit) {
   const { mesh, round, matte } = kit, object = addGroup(THREE, parent, 'Baby Mila', 0, -.86, 0), R = .3;
