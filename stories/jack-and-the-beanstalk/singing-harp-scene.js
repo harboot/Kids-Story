@@ -50,8 +50,8 @@ export function singingGround(x, z) {
   return kitchenGround(x, z);
 }
 
-function createEscapeDoor(THREE, scene, kit, sound) {
-  const root = addGroup(THREE, scene, 'Kitchen escape door', 9.21, 0, -1.75, -Math.PI / 2);
+export function createEscapeDoor(THREE, scene, kit, sound, { x = 9.21, y = 0, z = -1.75, yaw = -Math.PI / 2 } = {}) {
+  const root = addGroup(THREE, scene, 'Kitchen escape door', x, y, z, yaw);
   const wood = kit.matte(0x745343), light = kit.matte(0xa17a55), iron = kit.matte(0x5d5e68);
   const arch = new THREE.Shape().moveTo(-.97, 0).lineTo(.97, 0).lineTo(.97, 2.47)
     .quadraticCurveTo(.97, 3.38, 0, 3.43).quadraticCurveTo(-.97, 3.38, -.97, 2.47).closePath();

@@ -25,6 +25,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Singing Harp',
   text: 'Jack caught the hen just before she slipped. His elbow brushed the harp, and its song woke the giant!',
 }), Object.freeze({
+  id: 'cloud-run',
+  title: 'Run Across the Clouds',
+  text: 'Thump, thump! Jack ran across the bouncy clouds. “Wait for me!” roared the giant, but his big boots sank into every puff.',
+}), Object.freeze({
   id: 'down-beanstalk',
   title: 'Down the Beanstalk',
   text: 'Jack tucked the hen into his bag and climbed down as fast as he could. Mother was waiting for him in the yard.',
@@ -32,6 +36,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'falling-beanstalk',
   title: 'The Falling Beanstalk',
   text: 'Mother took her axe and chopped down the beanstalk. It fell into the empty field in a shower of leaves.',
+}), Object.freeze({
+  id: 'happy-home',
+  title: 'A Happy Home',
+  text: 'With one golden egg, Jack brought their cow back home. Her pail was full again, and Jack and his mother were very happy.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

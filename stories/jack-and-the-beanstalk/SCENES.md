@@ -1,6 +1,6 @@
 # Jack and the Beanstalk
 
-Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrumental. [PLAN.md](PLAN.md) memuat alur delapan scene. Scene yang sudah dapat dimainkan tercantum di bawah.
+Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrumental. [PLAN.md](PLAN.md) memuat alur sepuluh scene cerita. Setelah Scene 10 ada halaman penutup "The Complete Story" dengan tombol AR.
 
 ## Scene 1 · Off to Market
 
@@ -56,21 +56,37 @@ Cerita 4 Kids Story, dengan teks layar dalam bahasa Inggris dan musik instrument
 - Ketuk harpa untuk mengulang melodinya, atau ketuk ayam, Jack, raksasa, telur, dan kait pintu. Mode reduced motion mulai setelah Jack menangkap ayam.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=singing-harp`.
 
-## Scene 7 · Down the Beanstalk
+## Scene 7 · Run Across the Clouds
+
+- Lokasi: tempat yang sama dengan Scene 4, dilihat dari sisi lain jembatan. Jack keluar lewat pintu dapur di dinding samping kastel, lalu memutar ke batang kacang melewati enam awan empuk (`cloud-run-scene.js`, awan di `bouncy-clouds.js`, batang di `sky-vine.js`). Kastel, jembatan, pelangi, dan kawanan burung memakai `cloud-castle.js`.
+- Pembukaan (13,4 detik): Jack lari dan melompat dari awan ke awan sambil memeluk ayam. Raksasa mengejar sambil memanggil. Setiap injakan membuat awan melesak lebih dalam, sampai sepatu botnya terjebak di awan ketiga. Jack tiba di samping batang kacang dan menoleh.
+- Klik: Jack melompat ke awan sebelumnya lalu kembali, bergantian dengan tiga pantulan di tempat. Raksasa tersandung lalu bersin (klik cerita dengan kamera, bergantian dengan reaksi biasa). Ayam bertelur emas di atas awan. Burung putih terbang memutar lalu hinggap lagi. Pelangi beriak warna demi warna. Tiga awan memantul dengan nada berbeda. Daun lebar dan pintu dapur juga bereaksi.
+- Mode reduced motion dimulai saat raksasa sudah terjebak dan Jack berada di samping batang kacang.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=cloud-run`.
+
+## Scene 8 · Down the Beanstalk
 
 - Lokasi: batang kacang, awan, dan halaman pondok dari Scene 3.
 - Pembukaan (13,6 detik): kamera mengikuti Jack turun dengan ayam di tas selempangnya. Tangan raksasa meraih batang dari bawah awan, dengan lengan baju tersambung sampai ke bahu. Dedaunan bergoyang. Tangan mundur saat Jack mendekati tanah. Jack melompat ke halaman lalu mendekati Ibu yang menunggunya.
 - Ketuk batang untuk membuat daun bergoyang, ketuk ayam agar berkotek, atau ketuk Jack dan Ibu. Mode reduced motion dimulai setelah Jack tiba di halaman.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=down-beanstalk`.
 
-### Lelucon tambahan di Scene 6 dan 7
+### Lelucon tambahan di Scene 6 dan 8
 
 - Scene 6: ketuk karung tepung untuk memergoki kentang berbedak, laci untuk melihat alat makan memberi hormat, atau tumpukan piring untuk melihatnya hampir jatuh lalu kembali seimbang.
-- Scene 7: ketuk daun untuk menerbangkan biji berparasut, biji ek untuk menaikkan kumbang penasaran, atau batu untuk membuatnya melompat bergantian.
+- Scene 8: ketuk daun untuk menerbangkan biji berparasut, biji ek untuk menaikkan kumbang penasaran, atau batu untuk membuatnya melompat bergantian.
 
-## Scene 8 · The Falling Beanstalk
+## Scene 9 · The Falling Beanstalk
 
 - Lokasi: halaman pondok dan padang di sebelahnya, dengan cahaya sore. Tokohnya Jack, Ibu, dan ayam emas.
 - Pembukaan (13,6 detik): Ibu membawa kapak ke batang kacang dan menebangnya. Kamera melebar saat batang jatuh ke padang, daun beterbangan dan debu mengepul, lalu kembali ke Jack dan Ibu di halaman.
 - Ketuk batang rebah untuk mendirikannya kembali, lalu ketuk Ibu untuk mengulang cinematic penebangan. Ketuk tunggul untuk membuat daun berdesir. Jack, Ibu, ayam, dan benda di halaman juga dapat diketuk. Tombol kamera mengulang pembukaan. Mode reduced motion langsung menampilkan keadaan setelah batang rebah.
 - Buka langsung dengan `?story=jack-and-the-beanstalk&scene=falling-beanstalk`.
+
+## Scene 10 · A Happy Home
+
+- Lokasi: halaman Scene 9 pada pagi baru yang cerah (`happy-home-scene.js`). Tunggul batang kacang masih ada, dengan satu tunas kecil di sampingnya. Untaian bendera dan meja berisi pai menghias halaman.
+- Pembukaan (13,5 detik): ayam bertelur emas di sarang jerami. Jack menuntun sapi pulang lewat gerbang sementara Ibu melambai. Tali dilepas, sapi berdiri di dekat ember, dan ember terisi susu. Ibu memeluk Jack, lalu keduanya melambai di tengah taburan konfeti.
+- Klik: Jack menari bersama Ibu dan sapi mengangguk (klik cerita dengan kamera, bergantian dengan reaksi biasa). Sapi melenguh dan susu di ember memercik. Ayam bertelur sampai tiga butir lalu mulai lagi. Tunas meninggi, bergoyang, lalu mengecil lagi. Ibu, ember, bendera, meja pesta, pondok, pohon, dan benda halaman lain juga bereaksi.
+- Mode reduced motion langsung menampilkan sapi di rumah, ember penuh, dan satu telur di sarang.
+- Buka langsung dengan `?story=jack-and-the-beanstalk&scene=happy-home`.

@@ -11,13 +11,12 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`finale camera is clear at scale $
   assertCameraClear(RECHOP_INTRO, fallGround, 34, scale, FALL_POSE);
 });
 
-test('the eighth and final scene cuts the beanstalk down and can replay', () => {
+test('scene 9 of ten cuts the beanstalk down and can replay', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 9);
-  assert.equal(factories[7].id, 'falling-beanstalk');
-  assert.equal(factories[8].id, 'full-story');
+  assert.equal(factories.length, 11);
+  assert.deepEqual(factories.slice(6).map(({ id }) => id), ['cloud-run', 'down-beanstalk', 'falling-beanstalk', 'happy-home', 'full-story']);
   const scene = new THREE.Scene(), cues = [];
-  const finale = factories[7].build({ THREE, scene, audio: { playCue: cue => cues.push(cue) } });
+  const finale = factories[8].build({ THREE, scene, audio: { playCue: cue => cues.push(cue) } });
   const pivot = scene.getObjectByName('Beanstalk fall pivot'), cut = scene.getObjectByName('Fresh cut');
   assert.equal(scene.getObjectByName('Giant'), undefined);
   assert.equal(cut.visible, false);

@@ -82,7 +82,7 @@ function createGiantGrip(THREE, scene, kit, clouds) {
 }
 
 export function createDownBeanstalkScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[6], ...DESCENT_POSE, renderScene: scene, intro: DESCENT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(scene => scene.id === 'down-beanstalk'), ...DESCENT_POSE, renderScene: scene, intro: DESCENT_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xd4e3ef, fog: [23, 61], fogColor: 0xe2e9e0,

@@ -90,9 +90,10 @@ fish, crabs, starfish, an octopus and her two older sisters.
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow). Choose the mode when you run it:
 
-- **Run Test** (default): a quick test of only the stories and files changed since the
-  last release; a change to CORE or the app shell makes it a full test by itself.
-- **Deploy Only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
+- **quick** (default): tests only the stories and files changed since the last release;
+  a change to CORE or the shell makes it a full test by itself.
+- **full**: tests every story.
+- **deploy-only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
 
 ## Structure
 
@@ -295,8 +296,11 @@ the cow for three glowing beans on the road to market. Open it with
 `?story=jack-and-the-beanstalk&scene=beanstalk`. In **Above the Clouds**, Jack climbs to a castle beyond a stone bridge. Open it with
 `?story=jack-and-the-beanstalk&scene=above-clouds`. In **The Giant’s Kitchen**, Jack watches the golden hen and harp. Open it with
 `?story=jack-and-the-beanstalk&scene=giant-kitchen`. In **The Singing Harp**, Jack catches the hen and accidentally wakes the giant. Open it with
-`?story=jack-and-the-beanstalk&scene=singing-harp`. In **Down the Beanstalk**, Jack returns to the farm with the hen. Open it with
-`?story=jack-and-the-beanstalk&scene=down-beanstalk`. Scene 8 is outlined in
+`?story=jack-and-the-beanstalk&scene=singing-harp`. In **Run Across the Clouds**, the giant chases Jack over bouncy clouds and gets stuck. Open it with
+`?story=jack-and-the-beanstalk&scene=cloud-run`. In **Down the Beanstalk**, Jack returns to the farm with the hen. Open it with
+`?story=jack-and-the-beanstalk&scene=down-beanstalk`. In **The Falling Beanstalk**, Mother chops it down. Open it with
+`?story=jack-and-the-beanstalk&scene=falling-beanstalk`. In **A Happy Home**, the cow comes back and the family has a little party. Open it with
+`?story=jack-and-the-beanstalk&scene=happy-home`. The ten scenes are outlined in
 [the story plan](stories/jack-and-the-beanstalk/PLAN.md).
 
 Open a story scene with `&view=drone` for a top-down map. Tap a surface to read its
