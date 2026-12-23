@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'thunder',
   title: 'Thunder Returns',
   text: 'Proud Thrym brought out the magic hammer as a gift for his bride. Mjolnir flew straight into Thor’s hand! Off flew the veil, down came the lightning, and all the giants tumbled away.',
+}), Object.freeze({
+  id: 'rainbow',
+  title: 'Rain and Rainbow',
+  text: 'Home at last! Thor lifted his hammer, and warm rain fell on the thirsty fields. Flowers bloomed, a bright rainbow filled the sky, and everyone cheered, “Hooray for Thor!”',
 })]);
 
 export const metadata = Object.freeze({
