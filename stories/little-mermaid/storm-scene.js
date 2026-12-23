@@ -9,6 +9,7 @@ import { createDebris, createFloatingPrince, createPlank } from './storm-props.j
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { playPose, stayBefore } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'storm');
 const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
@@ -53,6 +54,8 @@ export const STORM_STEPS = Object.freeze({
 // The story tap on her: a big wave washes the prince away from his spot; she darts
 // after him, catches him and carries him back, the camera beside them.
 export const RESCUE_MOMENT = Object.freeze({ slip: [.5, 2], dart: [1.4, 3.2], hug: [3.2, 3.9], carry: [3.9, 6.2], home: [6.2, 7.4] });
+
+export const STORM_POSE = playPose();
 
 /**
  * The 12-second opening cinematic follows the story text: among the storm clouds
@@ -133,7 +136,8 @@ function createRescue(steps, carryPoints) {
 // Scene 4: the storm. Reuses scene 3's sea (storm mode), ship (heeling, empty
 // deck), prince and Little Mermaid (who now carries him).
 export function createStormScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STORM_INTRO });
+  // The camera stays in front of the ship as it turns.
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STORM_INTRO, ...STORM_POSE, orbitGround: stayBefore(L.ship.yaw + Math.PI, 6.6) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: STORM.zenith, fog: [16, 55], fogColor: STORM.fog,

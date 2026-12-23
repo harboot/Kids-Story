@@ -8,6 +8,7 @@ import { createVoiceNotes } from './cave.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'garden');
 
@@ -65,7 +66,7 @@ export const GARDEN_LAYOUT = Object.freeze({
         clothing: { top: { style: 'long_sleeve_shirt', color: '#9be564' }, bottom: { style: 'trousers', color: '#2f6a5a' }, footwear: { style: 'shoes' } } } },
   ],
   // Party decorations: flag poles round the garden (open toward the palace), tables and balloons.
-  poles: [[-6.2, -7.6], [-9, -2.4], [-8.6, 3.6], [-5, 7.8], [0, 9.4], [5, 7.8], [8.6, 3.6], [9, -2.4], [6.2, -7.6]],
+  poles: [[-9.2, -10.6], [-13.4, -3.6], [-12.8, 5.4], [-7.6, 11.7], [0, 14], [7.6, 11.7], [12.8, 5.4], [13.4, -3.6], [9.2, -10.6]],
   tables: [{ x: -8, z: -4.6, yaw: 1.2 }, { x: 7.8, z: 4.6, yaw: -2.1 }, { x: -3.6, z: 7.4, yaw: .4 }],
   balloons: [{ id: 'balloons-1', x: -2.4, z: -5.6 }, { id: 'balloons-2', x: 2.4, z: -5.6 }, { id: 'balloons-3', x: -7.2, z: 1.2 }, { id: 'balloons-4', x: 3.2, z: 7.6 }],
 });
@@ -94,6 +95,8 @@ export const DANCE_CINEMATIC = Object.freeze({
   keys: Object.freeze(danceAround.map((angle, i) => ({ t: 1 + i * 1.3, look: [L.hero.x, 1.1, L.hero.z], angle: L.hero.yaw + angle, distance: 3.4, height: i % 2 ? 1.2 : .8 }))),
 });
 
+export const GARDEN_POSE = playPose({ target: [0, 1.6, 0] });
+
 /**
  * The 12-second opening cinematic follows the story text: the great palace far
  * back, low beside her as she wakes on the path ("she woke on the palace steps with
@@ -116,7 +119,7 @@ export const GARDEN_INTRO = Object.freeze({
 // Scene 8: dancing at the palace. Reuses the palace from scene 6 (in morning
 // light, steps down to the lawn), the prince and the voice notes from scene 7.
 export function createGardenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: GARDEN_INTRO, target: [0, 1.6, 0] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: GARDEN_INTRO, ...GARDEN_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: GARDEN.sky, fog: [30, 105], fogColor: GARDEN.fog,
