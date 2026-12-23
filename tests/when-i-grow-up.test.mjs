@@ -8,18 +8,22 @@ import { CHECKUP, DOCTOR_INTRO, EXAM, EXAM_CINEMATICS, DOCTOR_LAYOUT, DOCTOR_POS
 import { CROSSING, CROSSING_CINEMATIC, POLICE_INTRO, POLICE_LAYOUT, POLICE_POSE, POLICE_STEPS, policeGround } from '../stories/when-i-grow-up/police-scene.js';
 import { CROSSROADS, CROSS_HILLS, CROSS_HOUSES, CROSS_TREES } from '../stories/when-i-grow-up/crossroads.js';
 import { TOWERS } from '../stories/when-i-grow-up/skyline.js';
+import { FLIGHTS, FLIGHT_CINEMATICS, PILOT_INTRO, PILOT_POSE, PILOT_STEPS, pilotGround } from '../stories/when-i-grow-up/pilot-scene.js';
+import { AIRPORT, AIRPORT_BUILDINGS, AIRPORT_TREES } from '../stories/when-i-grow-up/airport.js';
+import { PLANE } from '../stories/when-i-grow-up/plane.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
   for (const plan of [DOCTOR_INTRO, ...Object.values(EXAM_CINEMATICS)]) assertCameraClear(plan, doctorGround, 30, scale, DOCTOR_POSE);
   for (const plan of [POLICE_INTRO, CROSSING_CINEMATIC]) assertCameraClear(plan, policeGround, 30, scale, POLICE_POSE);
+  for (const plan of [PILOT_INTRO, ...Object.values(FLIGHT_CINEMATICS)]) assertCameraClear(plan, pilotGround, 30, scale, PILOT_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -221,7 +225,8 @@ test('either child opens the same view through the children\'s eyes', () => {
     run(scene, 16);
     assert.deepEqual(view.targetIds, ['girl', 'boy']);
     assert.deepEqual(view.objects, view.targetIds.map(id => scene.tapTargets.find(target => target.id === id).object));
-    assert.ok(view.position[1] > 1.2 && view.position[1] < 1.5, 'at a child\'s eye height');
+    const seat = entry.id === 'pilot' ? PLANE.seats[0].y : 0; // in the plane they sit
+    assert.ok(view.position[1] - seat > 1.2 && view.position[1] - seat < 1.5, 'at a child\'s eye height');
     // Nothing solid right in front of the eyes, and the main character is in plain sight.
     for (const object of view.objects) object.visible = false;
     scene.scene.updateMatrixWorld(true);
@@ -231,4 +236,35 @@ test('either child opens the same view through the children\'s eyes', () => {
     assert.ok(!first || first.distance > reach * .6, `${entry.id}: ${first?.object.name || first?.object.parent?.name} blocks the view at ${first?.distance.toFixed(2)} m`);
     loader.unload();
   });
+});
+
+test('pilot: the runway is clear all the way, wider than the wings', () => {
+  assert.ok(AIRPORT.clear > PLANE.span + .5);
+  for (const [x, z, , d] of Object.values(AIRPORT_BUILDINGS)) assert.ok(Math.abs(z) - d / 2 > AIRPORT.clear, `a building at ${x}, ${z}`);
+  for (const [x, z] of AIRPORT_TREES) assert.ok(Math.abs(z) - 1.7 > AIRPORT.clear, `a tree at ${x}, ${z}`);
+});
+
+test('pilot: she checks the plane, boards, takes off and comes out above the clouds; three flights take turns', () => {
+  const { loader, scene } = buildScene(FACTORIES, 3), S = PILOT_STEPS, airport = named(scene, 'Airport'), clouds = named(scene, 'Above the clouds');
+  let t = 0, last = at(scene, 'pilot');
+  const to = time => { for (; t < time; t += 1 / 60) { scene.update(1 / 60); const now = at(scene, 'pilot'); assert.ok(now.distanceTo(last) < .22, `the pilot jumps at ${t.toFixed(2)} s`); last = now; } };
+  assert.ok(airport.visible && !clouds.visible);
+  to(2); assert.ok(at(scene, 'pilot').y < .01 && Math.abs(at(scene, 'pilot').z) > 1.5, 'on the ground beside the plane');
+  to(S.board[1] + .1); near(at(scene, 'pilot'), PLANE.pilot.z, 0, .05, 'in her seat');
+  to(S.headset + .1); assert.ok(named(scene, 'Headset').visible);
+  to(S.climb[0]); assert.ok(airport.position.x < -10 && airport.position.y > -.1, 'rolling along the runway');
+  to(S.settle + .5);
+  assert.ok(!airport.visible && clouds.visible && Math.abs(clouds.position.y) < .01, 'above the clouds');
+  const target = scene.tapTargets.find(entry => entry.id === 'pilot');
+  const spin = [], ring = [], heart = [];
+  for (const flight of [...FLIGHTS.order, FLIGHTS.order[0]]) {
+    assert.equal(target.cinematic(), FLIGHT_CINEMATICS[flight]);
+    target.onTap({});
+    let turned = 0, rings = false, hearts = false;
+    for (let i = 0; i < 60 * (FLIGHTS[flight].end + .2); i++) { scene.update(1 / 60); turned = Math.min(turned, clouds.rotation.y); rings ||= named(scene, 'Sky ring').visible; hearts ||= named(scene, 'Smoke heart').visible; }
+    spin.push(turned < -6); ring.push(rings); heart.push(hearts);
+    assert.ok(Math.abs(clouds.position.y) < .01 && Math.abs(clouds.rotation.y) < .01, `level again after ${flight}`);
+  }
+  assert.deepEqual([spin, ring, heart], [[true, false, false, true], [false, true, false, false], [false, false, true, false]]);
+  loader.unload();
 });

@@ -14,7 +14,7 @@ export const TOWERS = Object.freeze([[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap
     return Object.freeze([sx * x, sz * z, 4 + chance(n) * 1.8, 13 + chance(n + 50) * 14, PAINT[(n * 3 + q) % PAINT.length], (n + q) % 4]);
   })));
 
-export function createSkyline(THREE, parent, kit) {
+export function createSkyline(THREE, parent, kit, towers = TOWERS) {
   const { mesh, box, matte } = kit, city = addGroup(THREE, parent, 'Skyline'), glass = [], warm = [];
   const block = (color, x, y, z, w, h, d) => mesh(box, matte(color), x, y, z, w, h, d, city), dark = 0x5a6880, white = 0xf6f4ee;
   /** Rows of windows on the two sides that face the crossroads. */
@@ -25,7 +25,7 @@ export function createSkyline(THREE, parent, kit) {
       lit.push([x + along, y, z - Math.sign(z) * (w / 2 + .03), 0, gap]); lit.push([x - Math.sign(x) * (w / 2 + .03), y, z + along, Math.PI / 2, gap]);
     }
   };
-  TOWERS.forEach(([x, z, w, h, paint, kind], n) => {
+  towers.forEach(([x, z, w, h, paint, kind], n) => {
     if (kind === 2) { // round, with glass rings
       mesh(new THREE.CylinderGeometry(w / 2, w / 2, h, 16), matte(paint), x, h / 2, z, 1, 1, 1, city);
       for (let y = 1.6; y < h - .6; y += 1.7) mesh(new THREE.CylinderGeometry(w / 2 + .05, w / 2 + .05, .8, 16, 1, true), matte(0xbfe4f6), x, y, z, 1, 1, 1, city);
@@ -46,8 +46,8 @@ export function createSkyline(THREE, parent, kit) {
   return city;
 }
 
-/** Lawns on the four corners and meadows beyond them; `blocked(x, z)` keeps plants off the buildings. */
-export function createMeadow(THREE, parent, kit, { half, blocked }) {
+/** Meadows on the four corners outside `half`, round paved corners with lawns if `paved`; `blocked(x, z)` keeps plants off the buildings. */
+export function createMeadow(THREE, parent, kit, { half, blocked, paved = true }) {
   const greens = [0x6fb656, 0x82c462, 0x98d06c, 0xb2d876, 0x5ca650].map(color => new THREE.Color(color)), hay = new THREE.Color(0xd8d880), color = new THREE.Color();
   /** Soft patches of light and dark, mown stripes on the lawns by the pavement, dry yellow spots in the meadows. */
   const paint = (x, z, lawn, n) => {
@@ -63,11 +63,11 @@ export function createMeadow(THREE, parent, kit, { half, blocked }) {
     for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) {
       const [a, b, c, d] = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)];
       if (Math.hypot(c[0], c[2]) > 59.5) continue;
-      if (!lawn && Math.max(i, j) * size + from + size < half + 14) continue; // under the pavement
+      if (paved && !lawn && Math.max(i, j) * size + from + size < half + 14) continue; // under the pavement
       (sx * sz > 0 ? [[a, d, c], [a, c, b]] : [[a, c, d], [a, b, c]]).forEach((face, k) => { const tint = paint((face[0][0] + face[1][0] + face[2][0]) / 3, (face[0][2] + face[1][2] + face[2][2]) / 3, lawn, positions.length + k); for (const point of face) { positions.push(...point); colors.push(tint.r, tint.g, tint.b); } });
     }
   };
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { sheet(sx, sz, half + .25, 59, 34, -.07, false); sheet(sx, sz, half + 6.5, half + 13.9, 14, .05, true); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { sheet(sx, sz, half + .25, 59, 34, -.07, false); if (paved) sheet(sx, sz, half + 6.5, half + 13.9, 14, .05, true); }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geometry.computeVertexNormals();
   const ground = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); ground.name = 'Meadow'; parent.add(ground);
 
@@ -75,9 +75,9 @@ export function createMeadow(THREE, parent, kit, { half, blocked }) {
   const spots = (count, seed, inner) => {
     const list = [];
     for (let n = 0; list.length < count && n < count * 12; n++) {
-      const a = chance(seed + n * 2.3), b = chance(seed + n * 3.7 + 9), near = chance(seed + n * 5.1) < inner;
+      const a = chance(seed + n * 2.3), b = chance(seed + n * 3.7 + 9), near = paved && chance(seed + n * 5.1) < inner;
       const x = (near ? half + 6.8 + a * 6.8 : half + 1.4 + a * 34) * (chance(seed + n * 7.9) < .5 ? -1 : 1), z = (near ? half + 6.8 + b * 6.8 : half + 1.4 + b * 34) * (chance(seed + n * 9.7) < .5 ? -1 : 1);
-      if (!near && Math.max(Math.abs(x), Math.abs(z)) < half + 14.6 || blocked(x, z)) continue;
+      if ((paved && !near && Math.max(Math.abs(x), Math.abs(z)) < half + 14.6) || blocked(x, z)) continue;
       list.push([x, near ? .04 : -.07 + rise(x, z), z, .7 + chance(n + seed) * .7]);
     }
     return list;

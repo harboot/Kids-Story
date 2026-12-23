@@ -13,6 +13,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'police',
   title: 'The Police Officer',
   text: 'Stop, cars! The police officer raises his arms so everyone can cross safely. He helps a lost child find Mum, too.',
+}), Object.freeze({
+  id: 'pilot',
+  title: 'The Pilot',
+  text: 'Seat belts on! The pilot checks every button, and the plane zooms up, up, up above the fluffy clouds.',
 })]);
 export const metadata = Object.freeze({ id: 'when-i-grow-up', title: 'When I Grow Up',
   canvasLabel: 'When I Grow Up interactive 3D story', scenes });

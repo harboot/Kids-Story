@@ -53,3 +53,12 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - Tidak ada rumah, pohon, atau bukit di kedua jalan, dan tidak ada yang menyeberang di depan mobil berjalan; tesnya memeriksa ini.
 - `skyline.js` — gedung tinggi di kejauhan (`TOWERS`) dan rumput berwarna (`createMeadow`: warna per segi, rumpun, bunga, semak).
 - `police-scene.js` — opening 13 dtk (`POLICE_STEPS`). Story tap (polisi, 9 dtk): mobil berhenti, bebek menyeberang balik.
+
+## Scene 4 — The Pilot (`pilot`)
+
+- Pesawat selalu diam di titik asal (hanya miring); dunianya yang bergerak. Saat lepas landas grup bandara bergeser ke belakang dan
+  turun, lautan awan turun melewati pesawat, celahnya menutup, lalu bandara disembunyikan.
+- `plane.js` — pesawat dan kursinya; koordinat di `cabin`: x kiri pesawat, z depan. Pilot dan dua anak ada di dalam `cabin`.
+- `airport.js` — bandara. Landasan harus bebas di sepanjang x (`AIRPORT.clear`, tesnya memeriksa). Memakai `skyline.js`.
+- `above-clouds.js` — laut awan, awan berbentuk hewan, balon, angsa, pesawat kertas; `rise`, `near`, `closed`, `turn`, `flow`.
+- `pilot-scene.js` — tiap ketukan pilot menjalankan penerbangan berikutnya (`FLIGHTS.order`): turn, rings, heart.
