@@ -41,21 +41,4 @@ export const SOUNDS = Object.freeze({
   joy: bell([67, 71, 74, 79, 83], .026, { step: .18, duration: .5 }),
 });
 
-// A gentle waltz for the story.
-export const music = Object.freeze({
-  beat: .5,
-  beatsPerBar: 3,
-  bars: [
-    { chord: [50, 53, 57], melody: [[0, 69], [1, 72], [2, 74]] },
-    { chord: [46, 50, 53], melody: [[0, 74], [1.5, 72]] },
-    { chord: [48, 52, 55], melody: [[0, 72], [1, 76], [2, 74]] },
-    { chord: [45, 49, 52], melody: [[0, 73], [1, 69], [2, 64]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .46, level: .03, wave: 'triangle' },
-    { voices: [1, 2], offset: 1, spread: .5, duration: .36, level: .02, wave: 'sine' },
-  ],
-  melody: [{ duration: .42, level: .033, wave: 'sine', attack: .04 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

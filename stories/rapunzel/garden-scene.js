@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
 import { metadata } from './metadata.js';
@@ -265,7 +266,7 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.garden,
     tapTargets: [
       { ...gothel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       father, mother,
