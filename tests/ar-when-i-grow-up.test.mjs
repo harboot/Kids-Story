@@ -8,6 +8,7 @@ import { AR_POLICE_CYCLE, AR_POLICE_HEIGHT, AR_POLICE_STEPS as P, createPoliceAR
 import { AR_PILOT_CYCLE, AR_PILOT_HEIGHT, AR_PILOT_STEPS as F, AR_PLANE_SPAN, createPilotAR } from '../stories/when-i-grow-up/ar-pilot.js';
 import { AR_BUILDER_HEIGHT, AR_DIGGER_CYCLE, AR_DIGGER_LENGTH, AR_DIGGER_STEPS as B, AR_HEAPS, createDiggerAR } from '../stories/when-i-grow-up/ar-digger.js';
 import { AR_ENGINEER_HEIGHT, AR_ROBOT_CYCLE, AR_ROBOT_STEPS as R, createRobotAR } from '../stories/when-i-grow-up/ar-robot.js';
+import { AR_CHEF_CYCLE, AR_CHEF_HEIGHT, AR_CHEF_STEPS as C, createChefAR } from '../stories/when-i-grow-up/ar-chef.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -327,4 +328,50 @@ test('robot: with reduced motion it does not twirl or sway', () => {
   const { find, to } = setup({ create: createRobotAR, reducedMotion: () => true });
   const yaw = find('Robot').rotation.y;
   to(AR_ROBOT_CYCLE, () => assert.ok(find('Robot').rotation.y === yaw && find('Robot').position.x === 0));
+});
+
+test('chef: one meter tall on the floor', () => {
+  const { content, object, find, box } = setup({ create: createChefAR });
+  const size = box(find('Chef'));
+  assert.ok(Math.abs(size.max.y - AR_CHEF_HEIGHT) < .03 && Math.abs(size.min.y) < .01, `${size.min.y} to ${size.max.y} m`);
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 200, `${meshes} meshes`);
+});
+
+test('chef: dough and pizza fly up and come back to his hands, never through his hat or tummy', () => {
+  const { object, find, at, to } = setup({ create: createChefAR });
+  const scale = find('AR kitchen magic').scale.x, dough = find('Dough'), pizza = find('Pizza'), highest = [0, 0, 0];
+  const joints = ['leftWrist', 'rightWrist', 'head'];
+  let last = joints.map(at), before = null, turned = 0;
+  to(AR_CHEF_CYCLE + 1, clock => {
+    joints.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .035, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+    const disc = dough.visible ? dough : pizza.visible ? pizza : null;
+    if (!disc) { before = null; return; }
+    assert.ok(!(dough.visible && pizza.visible), 'one or the other');
+    const p = disc.getWorldPosition(new THREE.Vector3()), radius = (disc === dough ? disc.scale.x : disc.scale.x * .675) * scale;
+    assert.ok(p.z - radius > .06, `${disc.name} ${p.z - radius} m from his middle at ${clock.toFixed(2)}`);
+    if (before) assert.ok(p.distanceTo(before) < .09, `${disc.name} moved ${p.distanceTo(before)} at ${clock.toFixed(2)}`);
+    before = p;
+    const hands = at('leftWrist').add(at('rightWrist')).multiplyScalar(.5), above = p.y - hands.y, flying = C.toss.findIndex(([a, b]) => clock > a && clock < b);
+    if (flying < 0) assert.ok(above > .02 && above < .07, `${above} m above his hands at ${clock.toFixed(2)}`);
+    else highest[flying] = Math.max(highest[flying], above);
+    if (disc === pizza) turned = pizza.rotation.y;
+  });
+  highest.forEach((height, i) => assert.ok(height > .45, `throw ${i}: ${height} m`));
+  assert.ok(Math.abs(turned / (Math.PI * 2) - Math.round(turned / (Math.PI * 2))) < 1e-6, 'the picture faces the viewer again');
+  assert.ok(object.visible);
+});
+
+test('chef: he juggles tomatoes, and the next pizza wears another picture', () => {
+  const { find, to } = setup({ create: createChefAR });
+  const picture = () => { const m = new THREE.Matrix4(); find('Toppings').getMatrixAt(0, m); return [m.elements[12], m.elements[14]].map(v => v.toFixed(2)).join(); };
+  to(C.show[1]);
+  const first = picture();
+  assert.equal(find('Juggled tomatoes').visible, false);
+  to(middle(C.juggle));
+  assert.ok(find('Juggled tomatoes').visible && !find('Pizza').visible);
+  to(AR_CHEF_CYCLE + C.show[1]);
+  assert.notEqual(picture(), first);
 });
