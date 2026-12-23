@@ -188,7 +188,7 @@ export function createClinic(THREE, scene, kit, { sound = () => {} } = {}) {
 }
 
 // Block letters, three by five cells each.
-const FONT = Object.freeze({ Z: '111001010100111', R: '110101110101101', B: '110101110101110', H: '101101111101101', O: '111101101101111', S: '111100111001111', P: '111101111100100', I: '111010010010111', T: '111010010010010', A: '010101111101101', L: '100100100100111' });
+const FONT = Object.freeze({ C: '111100100100111', Z: '111001010100111', R: '110101110101101', B: '110101110101110', H: '101101111101101', O: '111101101101111', S: '111100111001111', P: '111101111100100', I: '111010010010111', T: '111010010010010', A: '010101111101101', L: '100100100100111' });
 /** A word in block letters, `cell` metres per cell, centred on (x, y) and facing +z. */
 export function addLetters(THREE, kit, parent, word, color, x, y, z, cell, material = kit.matte(color)) {
   const left = x - (word.length * 4 - 1) * cell / 2;
