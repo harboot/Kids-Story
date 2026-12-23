@@ -9,6 +9,7 @@ import {createArgentinaHabitat,argentinaHeight,argentinaRiverCenter} from './arg
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
+import {MUSIC} from './music.js';
 import {batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
@@ -74,7 +75,7 @@ export function createArgentinosaurusScene({THREE,scene,audio}){
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:argentinaRiverCenter,jurassic:false,flyer,callType:'callArgentino'});
   for(const d of dinosaurs)batchDinosaurSurfaces(THREE,d.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
-  return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
+  return {...template.complete({music:MUSIC.argentinosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
     update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
     unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
     behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,

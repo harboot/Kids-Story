@@ -10,6 +10,7 @@ import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {TRICERATOPS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
+import {MUSIC} from './music.js';
 import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 export const EXPLORER=[3.1,0,3.2];
@@ -47,7 +48,7 @@ export function createTriceratopsScene({THREE,scene,audio}){
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);
   mergeRigidParts(THREE,scene);
-  return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
+  return {...template.complete({music:MUSIC.triceratops,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
     update(dt){set.update(dt);behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);human.update(dt,behavior.states,set.weather);},
     unload(){ambient.stop();},
     reset(){ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();for(const dino of dinosaurs)dino.update(0);human.reset();set.reset();}}),

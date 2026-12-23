@@ -1,6 +1,6 @@
 import {noise,tone} from '../../core/audio-cues.js';
 
-// Procedural, scene-scoped soundscape. No external audio assets or music;
+// Procedural, scene-scoped soundscape. No external audio assets; the music is in music.js;
 // dinosaur calls are imaginative, not reconstructions of their real voices.
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
