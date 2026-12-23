@@ -10,7 +10,8 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createCandle } from './workshop.js';
 import { buildBoat } from './shore.js';
@@ -283,7 +284,7 @@ export function createBellyScene({ THREE, scene, audio, reducedMotion = () => fa
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.belly,
     update(dt) {
       for (const thing of things) thing.update(dt);
       story8.pose();

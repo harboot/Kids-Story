@@ -11,7 +11,8 @@ import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createWorkshopRoom } from './rooms.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createGeppetto, createMusicNotes, createPinocchio, starGeometry } from './characters.js';
 import { createMoon, createStarrySky, createCoatPeg, createCuckooClock, createFireplace, createMarionettes, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor, createWorkshopDetails } from './workshop.js';
 
@@ -341,7 +342,7 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.workshop,
     update(dt) {
       for (const thing of things) thing.update?.(dt);
       sparkles.update(dt);

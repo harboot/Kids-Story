@@ -1,7 +1,7 @@
 import { note, noise, tone, bell } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
-// Procedural sounds and the background music of "Pinocchio".
+// Procedural sounds of "Pinocchio" (its background music is in music.js).
 // Cues use the core/audio.js note format; levels stay low so taps never startle.
 export const SOUNDS = Object.freeze({
   // Wood shavings curling off the bench: a soft scrape, then a light wooden knock.
@@ -103,24 +103,6 @@ export const SOUNDS = Object.freeze({
   swirl: [noise(66, 82, 1, .03, 0, 1, .3)],
   swish: [noise(70, 62, .5, .025, 0, 1, .1), note(88, .2, .02, .45, { wave: 'sine' })],
   knock: [tone(67, 64, .1, .04), tone(67, 64, .1, .04, .22), tone(79, 84, .25, .025, .5), tone(84, 79, .25, .025, .8)],
-});
-
-// A gentle Italian waltz (tarantella-like lilt, slowed down) in D major.
-export const music = Object.freeze({
-  beat: .4,
-  beatsPerBar: 3,
-  bars: [
-    { chord: [50, 54, 57], melody: [[0, 74], [1, 76], [2, 78]] },
-    { chord: [55, 59, 62], melody: [[0, 79], [2, 76]] },
-    { chord: [57, 61, 64], melody: [[0, 76], [1, 73], [2, 69]] },
-    { chord: [50, 54, 57], melody: [[0, 74]] },
-  ],
-  accompaniment: [
-    { voices: [0], transpose: -12, duration: .5, level: .045, wave: 'triangle', attack: .01 },
-    { voices: [1, 2], offset: 1, spread: .4, duration: .25, level: .02, wave: 'triangle', attack: .01 },
-  ],
-  melody: [{ duration: .38, level: .045, wave: 'triangle', attack: .01 }],
-  rhythm: [{ notes: [[1, 96], [2, 96]], duration: .04, level: .004, attack: .003 }],
 });
 
 /** play(key): plays a cue through the shell's audio, if there is one (core/story-sound.js). */

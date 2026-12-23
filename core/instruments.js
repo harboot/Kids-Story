@@ -19,6 +19,7 @@ export function createNoise(seed = 1) {
 // `lowRing`: how much longer low notes ring than high ones.
 const STRUCK = {
   guitar: { gain: 1.3, attack: .003, ring: 0, lowRing: .4, partials: [[1, 1, 1.1], [2, .7, .8], [3, .45, .55], [4, .3, .4], [5, .16, .3], [6, .1, .2], [7, .07, .15]] },
+  mandolin: { gain: 1.1, attack: .002, ring: 0, lowRing: .3, partials: [[1, 1, .7], [2.004, .8, .5], [3, .5, .4], [4.01, .35, .3], [5, .22, .22], [6, .14, .15], [8, .08, .1]] },
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },
@@ -86,28 +87,44 @@ function strings(pitch, seconds, rate) {
   return out;
 }
 
+// A long mandolin note is many quick strokes on the same string.
+const STROKE = .095;
+function mandolin(pitch, seconds, rate) {
+  const strokes = seconds < .4 ? 1 : Math.floor(seconds / STROKE), out = new Float32Array(Math.ceil((seconds + .5) * rate));
+  const stroke = struck(STRUCK.mandolin, pitch, strokes > 1 ? .2 : seconds, rate);
+  for (let s = 0; s < strokes; s++) {
+    const start = Math.round(s * STROKE * rate), level = strokes === 1 || !s ? 1 : s % 2 ? .42 : .55;
+    for (let i = 0; i < Math.min(stroke.length, out.length - start); i++) out[start + i] += stroke[i] * level;
+  }
+  return out;
+}
+
 // One bowed or blown instrument: its strongest overtones, a vibrato that comes in on
-// long notes, a soft start and a little bow or breath noise.
+// long notes, a soft start and a little bow or breath noise. `twin`: a second reed
+// slightly apart in pitch.
 const SUNG = {
   fiddle: { gain: .62, attack: .05, release: .1, vibrato: .006, hiss: .05, overtones: [1, .62, .5, .3, .26, .15, .1, .06] },
   clarinet: { gain: .9, attack: .035, release: .09, vibrato: .0015, hiss: .02, overtones: [1, .04, .42, .04, .2, .03, .09] },
+  accordion: { gain: .42, attack: .03, release: .07, vibrato: 0, hiss: .01, twin: .006, overtones: [1, .7, .6, .45, .3, .25, .16, .1, .07] },
+  trumpet: { gain: .6, attack: .03, release: .08, vibrato: .003, hiss: .015, overtones: [.75, .9, .8, .55, .4, .26, .16, .09] },
   bassoon: { gain: .52, attack: .03, release: .08, vibrato: .002, hiss: .02, overtones: [.7, 1, .75, .5, .28, .2, .12, .08, .05] },
 };
-function sung({ gain, attack, release, vibrato, hiss, overtones }, pitch, seconds, rate, noise) {
+function sung({ gain, attack, release, vibrato, hiss, twin = 0, overtones }, pitch, seconds, rate, noise) {
   const frequency = pitchToFrequency(pitch), size = 1024, wave = new Float32Array(size + 1);
   overtones.forEach((strength, h) => {
     if (frequency * (h + 1) > rate * .42) return;
     for (let i = 0; i <= size; i++) wave[i] += strength * Math.sin(TAU * (h + 1) * i / size);
   });
   const out = new Float32Array(Math.ceil((seconds + release) * rate));
-  let at = 0, air = 0;
+  const read = place => wave[place | 0] + (wave[(place | 0) + 1] - wave[place | 0]) * (place % 1);
+  let at = 0, other = size * .4, air = 0;
   for (let i = 0; i < out.length; i++) {
     const t = i / rate, sway = Math.min(1, Math.max(0, (t - .15) / .3)) * Math.sin(TAU * 5.4 * t);
     air += (noise() - air) * .4;
-    const k = at | 0;
-    out[i] = gain * (wave[k] + (wave[k + 1] - wave[k]) * (at - k)) * (.85 + .15 * Math.exp(-t * 6)) + air * hiss;
-    at += size * frequency * (1 + vibrato * sway) / rate;
-    if (at >= size) at -= size;
+    out[i] = gain * (read(at) + (twin ? read(other) : 0)) * (.85 + .15 * Math.exp(-t * 6)) + air * hiss;
+    const step = size * frequency * (1 + vibrato * sway) / rate;
+    at = (at + step) % size;
+    other = (other + step * (1 + twin)) % size;
   }
   shape(out, attack, release, rate);
   return out;
@@ -139,6 +156,20 @@ function shaker(pitch, seconds, rate, noise) {
   return out;
 }
 
+// A tambourine: a short shake with small ringing jingles.
+function tambourine(pitch, seconds, rate, noise) {
+  const out = new Float32Array(Math.ceil(.2 * rate));
+  let last = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, value = noise();
+    const jingles = Math.sin(TAU * 6130 * t) + Math.sin(TAU * 7420 * t) + Math.sin(TAU * 8870 * t);
+    out[i] = (value - last) * 1.2 * Math.exp(-t * 36) + jingles * .22 * Math.exp(-t * 20);
+    last = value;
+  }
+  shape(out, .004, .03, rate);
+  return out;
+}
+
 // A wave that rolls in and out over the note's whole length.
 function wave(pitch, seconds, rate, noise) {
   const out = new Float32Array(Math.ceil(seconds * rate));
@@ -155,5 +186,5 @@ function wave(pitch, seconds, rate, noise) {
 export const INSTRUMENTS = Object.freeze({
   ...Object.fromEntries(Object.entries(STRUCK).map(([name, table]) => [name, (pitch, seconds, rate) => struck(table, pitch, seconds, rate)])),
   ...Object.fromEntries(Object.entries(SUNG).map(([name, voice]) => [name, (pitch, seconds, rate, noise) => sung(voice, pitch, seconds, rate, noise)])),
-  flute, strings, drum, shaker, wave,
+  mandolin, flute, strings, drum, shaker, tambourine, wave,
 });

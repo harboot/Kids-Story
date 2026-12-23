@@ -8,7 +8,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createChirp, createMusicNotes, createPinocchio, createStella } from './characters.js';
 import { cypressGeometry } from './workshop-scene.js';
 import { createDeer, createForest, createMushrooms, createOakWithSquirrel, createStream, createTreeHouse } from './woods.js';
@@ -253,7 +254,7 @@ export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () =
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.treehouse,
     update(dt) {
       for (const thing of things) thing.update(dt);
       notes.update(dt);
