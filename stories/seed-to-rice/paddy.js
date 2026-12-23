@@ -178,17 +178,21 @@ export function createPaddy(THREE, scene, kit, { sound = () => {} } = {}) {
   };
 }
 
+/** One duck (i 0: the white mother; others: yellow ducklings) with the parts that move. */
+export function buildDuck(THREE, kit, object, size, i) {
+  const { mesh, round, matte } = kit;
+  const duck = addGroup(THREE, object, 'Duck'), body = addGroup(THREE, duck, 'Duck body'), tint = i ? 0xffe05a : 0xfffdf4, put = (parent, color, x, y, z, a, b = a, c = a) => mesh(round, matte(color), x, y, z, a, b, c, parent); duck.scale.setScalar(size);
+  put(body, tint, 0, .12, 0, .2, .17, .3); put(body, tint, 0, .22, -.28, .1, .08, .12); const head = addGroup(THREE, body, 'Duck head', 0, .24, .2); put(head, tint, 0, .06, 0, .08, .14, .08); put(head, tint, 0, .2, .02, .13, .125, .14); put(head, 0xff9a2e, 0, .17, .17, .075, .03, .1); for (const s of [-1, 1]) put(head, 0x1a1a20, s * .1, .235, .09, .02);
+  const wings = [-1, 1].map(s => { const wing = addGroup(THREE, body, 'Duck wing', s * .17, .19, .04); put(wing, i ? 0xf4c840 : 0xe8ecec, s * .02, -.05, -.06, .045, .11, .2); return { wing, s }; });
+  return { duck, body, head, wings, i };
+}
+
 /** The ducks' lane goes all the way round Pak Tani, clear of the rice, the egret and the buffalo's track. */
 export const DUCK_LANE = Object.freeze([[-1.95, 0, 2.6], [-1.95, 0, -2], [-1.3, 0, -2.75], [5.6, 0, -2.75], [6.4, 0, -2.1], [6.4, 0, 2.8], [5.7, 0, 3.5], [-1.2, 0, 3.5]]);
 function createDucks(prop, { THREE, kit, ripples }) {
   const { mesh, round, matte } = kit, lane = createPathMover(DUCK_LANE, { closed: true });
   prop('ducks', 'Ducks', [0, 0], 0, { y: P.water + .3, radius: 1.1 }, 'quack', object => {
-    const ducks = [1.25, .62, .58, .64, .6].map((size, i) => {
-      const duck = addGroup(THREE, object, 'Duck'), body = addGroup(THREE, duck, 'Duck body'), tint = i ? 0xffe05a : 0xfffdf4, put = (parent, color, x, y, z, a, b = a, c = a) => mesh(round, matte(color), x, y, z, a, b, c, parent); duck.scale.setScalar(size);
-      put(body, tint, 0, .12, 0, .2, .17, .3); put(body, tint, 0, .22, -.28, .1, .08, .12); const head = addGroup(THREE, body, 'Duck head', 0, .24, .2); put(head, tint, 0, .06, 0, .08, .14, .08); put(head, tint, 0, .2, .02, .13, .125, .14); put(head, 0xff9a2e, 0, .17, .17, .075, .03, .1); for (const s of [-1, 1]) put(head, 0x1a1a20, s * .1, .235, .09, .02);
-      const wings = [-1, 1].map(s => { const wing = addGroup(THREE, body, 'Duck wing', s * .17, .19, .04); put(wing, i ? 0xf4c840 : 0xe8ecec, s * .02, -.05, -.06, .045, .11, .2); return { wing, s }; });
-      return { duck, body, head, wings, i };
-    });
+    const ducks = [1.25, .62, .58, .64, .6].map((size, i) => buildDuck(THREE, kit, object, size, i));
     let gone = 0, wake = 0;
     return (k, t, phase, dt) => {
       gone = dt ? gone + dt * (.8 + .5 * k) : 0; wake += dt; const lead = lane.at(gone - 3.9).position; object.position.set(lead[0], 0, lead[2]);

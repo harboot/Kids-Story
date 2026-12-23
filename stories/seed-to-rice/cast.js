@@ -85,6 +85,14 @@ export const LOOKS = Object.freeze({
       for (const z of [-.13, .13]) { for (const s of [-1, 1]) mesh(box, vest, s * .085 * k, .03 * k, z * k, .12 * k, .34 * k, .025 * k, chest); mesh(box, shine, 0, -.03 * k, (z + Math.sign(z) * .014) * k, .29 * k, .04 * k, .012 * k, chest); }
       mesh(new THREE.SphereGeometry(.172 * head, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), sun, 0, .15 * head, -.01 * head, 1, .9, 1.06, joint('head')); mesh(new THREE.CylinderGeometry(.2 * head, .2 * head, .02 * head, 18), sun, 0, .152 * head, .012 * head, 1, 1, 1, joint('head')); mesh(box, sun, 0, .3 * head, -.01 * head, .05 * head, .03 * head, .3 * head, joint('head'));
     } },
+  trucker: { id: 'trucker', name: 'Truck driver', height: 1.86, preset: 'normal', skin: '#9a6440', hair: { style: 'short', color: '#241c1c' },
+    face: { facialHair: 'mustache', facialHairColor: '#241c1c' },
+    clothing: { top: { style: 't_shirt', color: '#f0564a' }, bottom: { style: 'trousers', color: '#3a4a68' }, footwear: { style: 'shoes', color: '#5a4030' } },
+    reactions: ['wave', 'cheer'],
+    dress({ THREE, kit, joint, head }) { // a yellow cap
+      const { mesh, box, matte } = kit, sun = matte(0xffd24a);
+      mesh(new THREE.SphereGeometry(.166 * head, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), sun, 0, .15 * head, -.012 * head, 1, .8, 1, joint('head')); mesh(box, matte(0xe0a828), 0, .16 * head, .19 * head, .2 * head, .02 * head, .13 * head, joint('head'));
+    } },
   packer: { id: 'packer', name: 'Packer', height: 1.7, preset: 'female', skin: '#c08a62', hair: { style: 'bun', color: '#2a1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#5ac0a8' }, bottom: { style: 'trousers', color: '#7a5a88' }, footwear: { style: 'shoes', color: '#5a4030' } },
     reactions: ['wave', 'clap'],

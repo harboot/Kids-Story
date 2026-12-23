@@ -70,8 +70,9 @@ scene5: Into the Sacks (`warehouse`)
 
 scene6: On the Road (`road`)
 - Lokasi: jalan desa, jembatan, dan bukit. Kendaraan di tengah, dunia yang bergerak.
-- Cinematic: goni dinaikkan ke mobil bak → dipindah ke truk → melewati jembatan dan rombongan bebek.
+- Cinematic: goni terakhir melompat ke truk → Pak Tani dan Shania duduk di atas muatan → bukit → jembatan merah → truk berhenti untuk keluarga bebek.
 - Teks: "Beep, beep! The truck carries the rice past villages, over hills and across the big bridge."
+- Klik Pak Tani, bergantian: balon mengangkat truk terbang; benih yang ia lempar menjadi bunga di tepi jalan; semua goni dan kendaraan menari.
 
 scene7: The Harbour (`harbour`)
 - Lokasi: pelabuhan di sore jingga.
