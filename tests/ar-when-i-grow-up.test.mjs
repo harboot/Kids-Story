@@ -7,6 +7,7 @@ import { AR_SYRINGE_CYCLE, AR_SYRINGE_HEIGHT, AR_SYRINGE_STEPS as D, SYRINGE, cr
 import { AR_POLICE_CYCLE, AR_POLICE_HEIGHT, AR_POLICE_STEPS as P, createPoliceAR } from '../stories/when-i-grow-up/ar-police.js';
 import { AR_PILOT_CYCLE, AR_PILOT_HEIGHT, AR_PILOT_STEPS as F, AR_PLANE_SPAN, createPilotAR } from '../stories/when-i-grow-up/ar-pilot.js';
 import { AR_BUILDER_HEIGHT, AR_DIGGER_CYCLE, AR_DIGGER_LENGTH, AR_DIGGER_STEPS as B, AR_HEAPS, createDiggerAR } from '../stories/when-i-grow-up/ar-digger.js';
+import { AR_ENGINEER_HEIGHT, AR_ROBOT_CYCLE, AR_ROBOT_STEPS as R, createRobotAR } from '../stories/when-i-grow-up/ar-robot.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -288,4 +289,42 @@ test('digger: the builder points at the heap while it digs', () => {
   to(middle(B.point));
   const arm = part => find('Builder').getObjectByName(part).getWorldPosition(new THREE.Vector3()), way = arm('leftWrist').sub(arm('leftShoulder'));
   assert.ok(way.x > .06 && way.z > .03, way.toArray().join());
+});
+
+test('robot: smaller than the engineer, both on the floor, with a laptop in her hands', () => {
+  const { content, object, find, at, box } = setup({ create: createRobotAR });
+  const engineer = box(find('IT engineer')), robot = box(find('Robot')), laptop = box(find('AR laptop'));
+  assert.ok(Math.abs(engineer.max.y - AR_ENGINEER_HEIGHT) < .06 && Math.abs(engineer.min.y) < .01, `${engineer.min.y} to ${engineer.max.y} m`);
+  assert.ok(robot.max.y < .75 * engineer.max.y && Math.abs(robot.min.y) < .01, `robot ${robot.min.y} to ${robot.max.y} m`);
+  assert.ok(robot.min.x > engineer.max.x, 'beside each other');
+  assert.ok(laptop.max.y < at('head').y + .02, `her face stays free: ${laptop.max.y} and ${at('head').y}`);
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 200, `${meshes} meshes`);
+});
+
+test('robot: she types, the code flies over, and then it dances; all smooth', () => {
+  const { find, at, box, to } = setup({ create: createRobotAR });
+  const names = ['Robot head', 'Robot arm', 'AR laptop', 'leftWrist', 'rightWrist', 'head'], bits = find('AR code bits'), body = find('Robot body');
+  const chest = at('chest').z;
+  let last = names.map(at), sent = 0, danced = 0, turned = 0;
+  to(AR_ROBOT_CYCLE + 1, clock => {
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .035, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+    const near = at('leftWrist').distanceTo(at('AR laptop'));
+    assert.ok(near < .13, `the laptop stays in her hand: ${near}`);
+    assert.ok(box(find('AR laptop')).min.z > chest + .06, 'and in front of her');
+    if (!sent && floating(bits) > 5) sent = clock;
+    if (!danced && body.position.y > .05) danced = clock;
+    turned = Math.max(turned, find('Robot').rotation.y);
+    if (body.position.y > .02) assert.ok(clock > R.dance[0] && clock < R.dance[1] || clock > R.danceAgain[0] && clock < R.danceAgain[1], `still at ${clock}`);
+  });
+  assert.ok(sent > R.type[0] && danced > sent, `code at ${sent}, dance at ${danced}`);
+  assert.ok(turned > 6, 'a whole twirl');
+});
+
+test('robot: with reduced motion it does not twirl or sway', () => {
+  const { find, to } = setup({ create: createRobotAR, reducedMotion: () => true });
+  const yaw = find('Robot').rotation.y;
+  to(AR_ROBOT_CYCLE, () => assert.ok(find('Robot').rotation.y === yaw && find('Robot').position.x === 0));
 });
