@@ -10,6 +10,8 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `cast.js` — `LOOKS` (pekerja dan warga, lengkap dengan seragam) dan `createChild` (anak perempuan berkuncir, anak laki-laki
   berambut keriting). Dua anak hadir di setiap scene: `hat` memberi topi mainan profesi itu, `copies` pose yang mereka tiru.
 - `vehicles.js` — `createVehicle`: car, taxi, van, lorry, bus, police. `ambient.js` — burung, kupu-kupu, dan pembantu reaksi ketukan.
+- `childrenView` (cast.js) — `humanView` untuk story shell: ketuk salah satu anak membuka satu sudut pandang bersama (`eyes` di
+  LAYOUT tiap scene) dan kedua anak disembunyikan. Scene baru wajib memberi `eyes`.
 - `pets.js` — kucing dan anjing stasiun. `sky.js` — langit gradasi, matahari, awan. `audio.js` — suara dan musik.
 
 ## Scene 1 — The Firefighter (`firefighter`)
@@ -29,6 +31,8 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
   sirene), tangga (keranjang naik turun), lonceng, pohon, tempat sampah, hidran.
 - Kamera setelah opening berputar mengelilingi pemadam (`FIRE_POSE`).
 
+- Selama api menyala, anjing menghadap tong dan menggonggong (`watchFire`, `pet.bark`).
+
 ## Scene 2 — The Doctor (`doctor`)
 
 - `clinic.js` — ruangan rumah sakit (tinggi 6,6, langit-langit tertutup, dinding sampai `front`, lantai sampai `floor`) dan
@@ -47,4 +51,5 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
   (`createTraffic`: mobil menjaga jarak dan berhenti di garis selama `hold`; yang terlalu dekat untuk mengerem lewat dulu)
   dan keluarga bebek di jalur melingkar (`createDucks`). Kendaraan berjalan di lajur kiri.
 - Tidak ada rumah, pohon, atau bukit di kedua jalan, dan tidak ada yang menyeberang di depan mobil berjalan; tesnya memeriksa ini.
+- `skyline.js` — gedung tinggi di kejauhan (`TOWERS`) dan rumput berwarna (`createMeadow`: warna per segi, rumpun, bunga, semak).
 - `police-scene.js` — opening 13 dtk (`POLICE_STEPS`). Story tap (polisi, 9 dtk): mobil berhenti, bebek menyeberang balik.

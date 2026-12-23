@@ -12,6 +12,9 @@ Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka *
 3. **Bermain bebas**: putar scene dan ketuk benda. Satu **story tap** per scene mengulang momen utama profesi itu
    (ketukan pada tokoh utama atau alatnya).
 
+Ketuk anak perempuan atau anak laki-laki: kamera pindah ke sudut pandang anak (sama untuk keduanya), kedua anak
+menghilang, dan tombol BACK mengembalikan kamera, seperti di Dinosaur World (keputusan pengguna, 2026-12-23). Berlaku di semua scene.
+
 Tidak ada tugas wajib, skor, lencana, atau menyeret benda (aturan Kids Story). Ide "membantu satu tugas" dari
 obrolan awal menjadi story tap: anak mengetuk, lalu tugasnya terjadi.
 
@@ -70,6 +73,7 @@ scene2: The Doctor (`doctor`) — selesai, diperluas atas masukan pengguna
 scene3: The Police Officer (`police`) — selesai
 - Lokasi: perempatan kota siang hari: zebra cross di empat sisi, lampu lalu lintas, sekolah, pos polisi, taman dengan air
   mancur. Jalan bebas dari rumah dan pohon sampai ke kejauhan.
+  Di kejauhan berdiri gedung-gedung tinggi kota; rumputnya bermacam hijau dengan garis pangkas, bunga, dan semak.
 - Cinematic (13 dtk): lalu lintas ramai → polisi meniup peluit dan merentangkan tangan → mobil berhenti di garis → dua anak
   menyeberang di satu sisi, keluarga bebek di sisi lain → ibu menyeberang dan memeluk anaknya yang tersesat → polisi hormat.
 - Kamera: dari atas perempatan turun ke peluit, melihat anak-anak, bebek, lalu pelukan ibu dan anak.

@@ -72,6 +72,11 @@ for(const index of [0,1,2,3,4,5,6,7,8,9])test('Dinosaur View uses shared single/
     focus.stop();
     handlers.runAction(scene.tapTargets.find(t=>t.id===scene.humanView.targetId),{});
     assert.equal(entered,1,'the explorer still opens Human View');
+    const single=scene.humanView;
+    scene.humanView={...single,targetIds:['girl',single.targetId]};
+    handlers.runAction(scene.tapTargets.find(t=>t.id===single.targetId),{});
+    assert.equal(entered,2,'several figures can share one Human View');
+    scene.humanView=single;
     assert.equal(focus.active,false);
     context.savedOrbit={};
     handlers.runAction(dino,{});

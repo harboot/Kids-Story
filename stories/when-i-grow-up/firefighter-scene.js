@@ -7,7 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { createChild, createWorker } from './cast.js';
+import { childrenView, createChild, createWorker } from './cast.js';
 import { createFlames, createPuffs, createRainbow, createWaterJet } from './fire-effects.js';
 import { STOWED, TRUCK, aimLadder, createFireTruck } from './fire-truck.js';
 import { metadata } from './metadata.js';
@@ -22,6 +22,7 @@ import { FLOWER_TUBS, TOWN, createTown, townGround } from './town.js';
 // cat down in her arms. Story tap (the firefighter): the bin smoulders again, she sprays
 // it and a rainbow stands in the water. The children wear toy helmets and copy her.
 export const FIRE_LAYOUT = Object.freeze({
+  eyes: Object.freeze({ eye: Object.freeze([3.1, 1.35, 2.6]), look: Object.freeze([-.4, 1.4, 1.9]) }), // what the children see
   hero: Object.freeze({ x: .3, z: 2.2, yaw: .1 }), aim: -Math.PI / 2, // facing the bin
   truck: Object.freeze([[3.2, -8.4], [3.2, -5.6], [3.2, -1.7], [.6, -1.6]]), // in the bay, out in the drive, the corner, on the street
   basket: Object.freeze([1.95, .06, 1.5]), rescue: Object.freeze([-2.35, 3.4, -4.15]),
@@ -106,7 +107,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
   const hose = createActionClock(HOSE.end, { onEnd() { jet.flow = 0; flames.level = 0; rainbow.level = 0; hero.travel.hose = 0; hero.travel.weight = 0; } });
   const story = createStoryTap({ plan: HOSE_CINEMATIC, ready: () => clock.settled && !hose.active && !hero.busy, playing: () => hose.active,
     start() { hose.start(); sound('hello'); }, react() { if (!hose.active) hero.onTap(); else sound('hello'); } });
-  let heading = 0, lastX = 0, lastZ = 0, puffing = 0, steaming = 0, rest = 1, lift = 0, lifting = -1;
+  let heading = 0, lastX = 0, lastZ = 0, puffing = 0, steaming = 0, rest = 1, lift = 0, lifting = -1, dogYaw = L.dog.yaw;
 
   /** The cat's place: on its branch, hopping into her arms, in her arms, hopping down to its spot. */
   function placeCat(t) {
@@ -187,7 +188,14 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     placeCat(t);
     const glad = Math.max(hold(t, [S.out[1], S.out[1] + .9], .7), hold(t, [S.down[0] + .4, S.settle - .8], .7));
     girl.travel.cheer = boy.travel.cheer = glad; baker.travel.clap = grandma.travel.clap = glad;
-    dog.happy = glad;
+    dog.happy = glad; watchFire(step);
+  }
+  /** While the bin burns the dog turns to it and barks; afterwards he turns back. */
+  function watchFire(step) {
+    const burning = flames.level > .12, [dogX, dogZ] = [L.dog.x, L.dog.z];
+    dogYaw = turnToward(dogYaw, burning ? Math.atan2(binX - dogX, binZ - dogZ) : L.dog.yaw, step, 3);
+    dog.object.rotation.y = dogYaw;
+    dog.bark += Math.max(-step * 4, Math.min(step * 4, (burning ? 1 : 0) - dog.bark));
   }
   function cheerAt(x, y, z, tint = 0xffe07a) { curl.x = x; curl.y = y; curl.z = z; sparkles.emit(curl, { amount: 10, spread: .9, tint }); }
 
@@ -204,7 +212,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
       ladderPose(ladderAt.ground, STOWED, smooth(rest), .3);
       truck.ladder.pitch += .62 * lift; truck.ladder.length += 1.5 * lift;
       cat.object.position.set(L.cat.x, 0, L.cat.z); cat.object.rotation.y = L.cat.yaw;
-      cat.cuddle = cat.leap = 0; cat.happy = 0; dog.happy = 0;
+      cat.cuddle = cat.leap = 0; cat.happy = 0; dog.happy = 0; watchFire(step);
       const n = hose.update(step);
       if (n >= 0 && hose.active) {
         const turnIn = smooth(span(n, [.1, .8])) * (1 - smooth(span(n, [4.6, 5.5])));
@@ -231,20 +239,20 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     for (const thing of [clock, hose, story, truck, hero, driver, ...crowd, cat, dog, sky, life, ...Object.values(town), jet, flames, rainbow]) thing.reset();
     driver.travel.sit = 1; driver.object.position.y = TRUCK.driver[1] - .1; driver.update(0);
     for (const effect of [smoke, steam, splash, sparkles]) effect.clear();
-    heading = puffing = steaming = lift = 0; lifting = -1; rest = 1; [lastX, lastZ] = L.truck[0];
+    heading = puffing = steaming = lift = 0; lifting = -1; rest = 1; dogYaw = Math.atan2(binX - L.dog.x, binZ - L.dog.z); [lastX, lastZ] = L.truck[0];
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
 
   const spill = () => { const [x, z] = TOWN.hydrant; curl.x = x; curl.y = .75; curl.z = z + .3; splash.emit(curl, { amount: 22, speed: 3, spread: .8, size: .08 }); };
-  return template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     targetOf(driver), targetOf(girl), targetOf(boy), targetOf(baker), targetOf(grandma), targetOf(cat), targetOf(dog), targetOf(truck),
     { id: 'ladder', object: truck.boom, hit: truck.ladderHit, onTap() { sound('ladder'); if (clock.settled && lifting < 0) lifting = 0; } },
     targetOf(town.bell), targetOf(town.tree), { ...targetOf(town.bin), onTap() { town.bin.onTap(); steam.emit(binX, 1.2, binZ, { size: .34 }); } },
     { ...targetOf(town.hydrant), onTap() { town.hydrant.onTap(); spill(); } },
     ...life.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }) };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

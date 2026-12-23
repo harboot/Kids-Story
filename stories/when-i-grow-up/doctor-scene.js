@@ -7,7 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { createChild, createWorker } from './cast.js';
+import { childrenView, createChild, createWorker } from './cast.js';
 import { CLINIC, clinicGround, createClinic } from './clinic.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
@@ -22,6 +22,7 @@ import { createVehicle } from './vehicles.js';
 // tap on the doctor is the next check-up: a torch to look into Teddy's mouth, a little
 // hammer for his knee, a toy syringe (and a plaster), and the stethoscope again.
 export const DOCTOR_LAYOUT = Object.freeze({
+  eyes: Object.freeze({ eye: Object.freeze([-1.2, 1.35, 2.4]), look: Object.freeze([1.2, 1.5, .1]) }), // what the children see
   hero: Object.freeze({ x: .45, z: -.35, yaw: .6 }), listen: 1.05, // beside the bed; the heading toward Teddy
   greet: Object.freeze([.1, 1.1]), start: Object.freeze([4, 1.7]),
   teddy: Object.freeze({ x: 1.5, y: CLINIC.bed.height + .01, z: .05, yaw: -.1 }),
@@ -203,9 +204,9 @@ export function createDoctorScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[teddy, girl, boy, nurse, ambulance, ...Object.values(clinic)].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }) };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

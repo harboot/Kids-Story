@@ -7,8 +7,10 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 // head, four legs, a tail in links), each its own shape. +Z is forward.
 const PETS = Object.freeze({
   cat: { name: 'Cat', coat: 0xf0a04a, light: 0xfff0dc, mark: 0xd07a2a, legs: .26, body: [.2, .19, .36], tailLinks: 6, link: .19, tailUp: .75, sounds: ['meow', 'purr'] },
-  dog: { name: 'Station dog', coat: 0xf8f6f0, light: 0xffffff, mark: 0x33323a, legs: .46, body: [.24, .25, .46], tailLinks: 4, link: .14, tailUp: .5, sounds: ['bark', 'bark'] },
+  dog: { name: 'Station dog', coat: 0xf8f6f0, light: 0xffffff, mark: 0x33323a, legs: .46, body: [.24, .25, .46], tailLinks: 4, link: .17, tailUp: .5, sounds: ['bark', 'bark'] },
 });
+
+const BARK = 1.35; // seconds from one pair of woofs to the next
 
 export function createPet(THREE, scene, kit, kind, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const P = PETS[kind], { mesh, round, box, matte } = kit, cat = kind === 'cat';
@@ -45,6 +47,9 @@ export function createPet(THREE, scene, kit, kind, { x = 0, z = 0, yaw = 0, soun
     mesh(new THREE.CylinderGeometry(.045, .045, .02, 8).rotateX(Math.PI / 2), matte(0xffd23a), 0, -.25, .08, 1, 1, 1, head);
   }
   for (const s of [-1, 1]) { mesh(round, black, s * .085, .085, cat ? .205 : .2, .035, .045, .025, head); mesh(round, light, s * .08, .103, cat ? .226 : .222, .012, .014, .01, head); }
+  // The dog's lower jaw opens when he barks.
+  const jaw = addGroup(THREE, head, `${P.name} jaw`, 0, -.07, .14);
+  if (!cat) { mesh(round, light, 0, -.03, .12, .085, .035, .13, jaw); mesh(round, pink, 0, -.005, .14, .05, .015, .1, jaw); }
   const tail = [];
   for (let i = 0, parent = body; i < P.tailLinks; i++) {
     const link = addGroup(THREE, parent, `${P.name} tail`, 0, i ? 0 : bh, i ? -P.link : -bl * .9);
@@ -52,12 +57,12 @@ export function createPet(THREE, scene, kit, kind, { x = 0, z = 0, yaw = 0, soun
     tail.push(link); parent = link;
   }
   const hit = createHitBox(THREE, object, { radius: .75, y: .5, name: `${P.name} hit area` });
-  let time = x, wag = 0, amount = 0, wanted = 0, hop = 0;
+  let time = x, wag = 0, amount = 0, wanted = 0, hop = 0, barking = 0;
   const tap = createTapReaction({ duration: 2.2, variations: 2, apply(t) { wanted = hold(t * 2.2, [.05, 1.4], .5); }, rest() { wanted = 0; } });
   const pet = {
     id: kind, object, body, hit,
-    /** Scene-driven: `cuddle` 0..1 tucks the legs (in somebody's arms), `leap` 0..1 stretches them, `happy` wags. */
-    cuddle: 0, leap: 0, happy: 0,
+    /** Scene-driven: `cuddle` 0..1 tucks the legs (in somebody's arms), `leap` 0..1 stretches them, `happy` wags, `bark` 0..1 (the dog) barks: two woofs and a breath. */
+    cuddle: 0, leap: 0, happy: 0, bark: 0,
     get busy() { return tap.active || amount > .03; },
     onTap() { sound(P.sounds[tap.trigger()]); },
     update(dt) {
@@ -66,13 +71,18 @@ export function createPet(THREE, scene, kit, kind, { x = 0, z = 0, yaw = 0, soun
       const glad = Math.max(amount, pet.happy);
       wag += dt * (cat ? 1.8 + 2 * glad : 4 + 5 * glad); hop += dt * 6 * amount;
       body.position.y = P.legs * (1 - .6 * pet.cuddle) + .1 * amount * Math.sin(hop) ** 2 + .008 * Math.sin(time * 2.4);
-      body.rotation.x = -.14 * amount;
-      head.rotation.set(-.12 * glad + .05 * Math.sin(time * 1.1), .22 * Math.sin(time * .6), (.22 * amount) * Math.sin(time * .9));
+      // Woof, woof: the jaw opens, the chest lifts and the front legs give a little hop.
+      const before = barking; barking = pet.bark > .3 ? barking + dt : 0;
+      if (barking > 0 && Math.floor(barking / BARK) > Math.floor(before / BARK) || (barking > 0 && before === 0)) sound('bark');
+      const u = barking % BARK, woof = pet.bark * [.08, .4].reduce((sum, start) => sum + (u > start && u < start + .3 ? Math.sin((u - start) / .3 * Math.PI) ** 2 : 0), 0);
+      jaw.rotation.x = .5 * woof; body.position.y += .05 * woof;
+      body.rotation.x = -.14 * amount - .12 * woof;
+      head.rotation.set(-.2 * woof - .12 * glad + .05 * Math.sin(time * 1.1), .22 * Math.sin(time * .6) * (1 - pet.bark), (.22 * amount) * Math.sin(time * .9));
       legs.forEach(({ leg, f }) => { leg.rotation.x = -f * (.9 * pet.leap - 1.3 * pet.cuddle) + .14 * amount * f; });
       tail.forEach((link, i) => { link.rotation.set(i ? (cat ? .2 : .12) : P.tailUp, (cat ? .12 : .26) * Math.sin(wag - i * .5), 0); });
     },
     reset() {
-      tap.reset(); time = x; wag = amount = wanted = hop = 0; Object.assign(pet, { cuddle: 0, leap: 0, happy: 0 });
+      tap.reset(); time = x; wag = amount = wanted = hop = barking = 0; Object.assign(pet, { cuddle: 0, leap: 0, happy: 0, bark: 0 });
       object.position.set(x, 0, z); object.rotation.set(0, yaw, 0); pet.update(0);
     },
   };

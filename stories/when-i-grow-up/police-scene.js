@@ -7,7 +7,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
-import { createChild, createWorker } from './cast.js';
+import { childrenView, createChild, createWorker } from './cast.js';
 import { CROSSROADS, createCrossroads, createDucks, createTraffic, crossGround } from './crossroads.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
@@ -19,6 +19,7 @@ import { createVehicle } from './vehicles.js';
 // he has shown the way to her lost little girl. Story tap (the officer): he stops the
 // traffic again and the ducks cross back.
 export const POLICE_LAYOUT = Object.freeze({
+  eyes: Object.freeze({ eye: Object.freeze([-3.6, 1.35, 5]), look: Object.freeze([.2, 1.6, 0]) }), // what the children see
   hero: Object.freeze({ x: 0, z: 0, yaw: .12 }), west: -CROSSROADS.zebra, east: CROSSROADS.zebra,
   girl: Object.freeze({ x: -3.95, z: 4.5, yaw: .35 }), boy: Object.freeze({ x: -4.95, z: 5.1, yaw: .4 }),
   lost: Object.freeze({ x: -7.1, z: 4.1, yaw: Math.PI / 2 }), mum: Object.freeze({ x: -6.35, z: 4.1, yaw: -Math.PI / 2 }),
@@ -125,10 +126,10 @@ export function createPoliceScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, mum, lost, taxi, lorry, van, car, ...parked, ...town.targets].map(targetOf),
     { ...targetOf(ducks), onTap() { ducks.onTap(); } },
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }) };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

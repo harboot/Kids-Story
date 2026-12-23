@@ -183,10 +183,12 @@ export async function createStoryShell({ root, loadThree, stories }) {
     else if (ar.state === 'active' && arOverlay.hasAttribute('data-placement')) placement.place('screen-tap');
   });
 
-  let savedOrbit = null, humanObject = null;
+  // A scene's `humanView`: { targetId, object, position, target }, or `targetIds` and `objects`
+  // when several figures share one view (all of them are hidden while it is open).
+  let savedOrbit = null, humanObjects = [];
   function leaveHumanView(restore = true) {
-    if (humanObject) humanObject.visible = true;
-    humanObject = null;
+    for (const object of humanObjects) object.visible = true;
+    humanObjects = [];
     if (savedOrbit && restore) orbit = savedOrbit;
     savedOrbit = null;
     if (humanBack) humanBack.hidden = true;
@@ -205,8 +207,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
       intro.stop(); moment.stop(); focus.stop(); focusSize = null;
       orbit?.nudge(0); // Keep the exact previous orbit instead of resuming inertia.
       savedOrbit = orbit;
-      humanObject = human.object;
-      humanObject.visible = false; // The camera is inside the explorer's head.
+      humanObjects = human.objects ?? [human.object];
+      for (const object of humanObjects) object.visible = false; // The camera is inside their head.
       orbit = createSceneOrbit({ position: human.position, target: human.target,
         rotateInPlace: true, lookUpLimit: 87, lookDownLimit: 75, turnPerWidth: Math.PI * 2 });
       if (humanBack) humanBack.hidden = false;
@@ -306,7 +308,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     runAction(target, hit) {
       audio.unlock();
       const react = () => target.onTap(hit);
-      if (!drone && target.id === active?.humanView?.targetId) { enterHumanView(); return; }
+      if (!drone && (active?.humanView?.targetIds ?? [active?.humanView?.targetId]).includes(target.id)) { enterHumanView(); return; }
       // Human View keeps a fixed eye position, even when a dinosaur reacts.
       if (active?.directTap || savedOrbit) { intro.hurry(); react(); return; }
       // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
