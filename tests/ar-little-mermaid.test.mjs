@@ -14,10 +14,11 @@ const place = content => { // as the AR placement does
 const mermaid = object => object.getObjectByName('Little Mermaid');
 const fishOf = object => AR_FISH.map((_, i) => object.getObjectByName(`AR fish ${i + 1}`));
 
-test('only scene 1 of The Little Mermaid opts in to AR, with its own wording', () => {
-  assert.deepEqual(Object.keys(story.arModels), ['under-the-sea']);
-  assert.equal(story.scenes[0].id, 'under-the-sea');
-  assert.equal(story.arModels['under-the-sea'], createLittleMermaidAR);
+test('only the last scene of The Little Mermaid (The Complete Story) opts in to AR, with its own wording', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.scenes.at(-1).id, 'full-story');
+  assert.equal(story.scenes.length, 11);
+  assert.equal(story.arModels['full-story'], createLittleMermaidAR);
   assert.match(story.arText.character, /Little Mermaid/);
 });
 
