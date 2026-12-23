@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { pulse } from '../../core/tap-reactions.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { BEAN_PATCH, createBeanstalk, createStalkCloudBank, STALK_HEIGHT } from './beanstalk.js';
 import { createPerson } from './characters.js';
 import { createBirdhouse, createWateringBed } from './farm-activities.js';
@@ -146,6 +147,6 @@ export function createBeanstalkScene({ THREE, scene, audio, reducedMotion = () =
   mergeRigidParts(THREE, scene);
   return template.complete({
     tapTargets: [jack, mother, { ...beanstalk, onTap: look.onTap, cinematic: look.cinematic }, ...props, ...magic.props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.beanstalk,
   });
 }

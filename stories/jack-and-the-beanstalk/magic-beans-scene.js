@@ -4,7 +4,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createCow, createPerson } from './characters.js';
 import { createMarketBeans } from './magic-beans.js';
 import { createMarketFair, marketFairGround } from './market-fair.js';
@@ -192,5 +193,5 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
   reset();
   mergeRigidParts(THREE, scene);
   const targets = [jack, trader, cow, { ...beans, onTap: beanTap.onTap, cinematic: beanTap.cinematic }, cart, ...fair.people];
-  return template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music });
+  return template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music: MUSIC.magicBeans });
 }

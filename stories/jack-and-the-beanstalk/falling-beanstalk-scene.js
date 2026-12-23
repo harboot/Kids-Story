@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { BEAN_PATCH, createBeanstalk, createBeanStump, createStalkCloudBank } from './beanstalk.js';
 import { BEAN_FARM_LAYOUT } from './beanstalk-scene.js';
 import { createPerson } from './characters.js';
@@ -214,6 +215,6 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
         vineTap.onTap();
       },
     }, ...props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.fallingBeanstalk,
   });
 }

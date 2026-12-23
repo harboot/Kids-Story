@@ -1,4 +1,4 @@
-import { lead, second, play } from '../../core/score-parts.js';
+import { lead, second, play, run } from '../../core/score-parts.js';
 
 // The background music of "The Three Little Pigs" (core/score.js), a country band with
 // one piece per scene. Everybody has an instrument: Pip the flute and Pod the fiddle, as
@@ -71,7 +71,6 @@ const WOLF_FRIEND = {
 };
 
 // Little trotters running up the hill.
-const run = (...pitches) => pitches.map((pitch, i) => [i / 2, pitch, i === 6 ? 1 : .5]);
 const RUN = {
   chords: [Em, D, C, B7, Em, Am, D7, G],
   tunes: {

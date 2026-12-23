@@ -6,3 +6,5 @@ export const lead = (instrument, level = 1, more) => ({ instrument, tune: 'song'
 export const second = (instrument, level = .3, more) => ({ instrument, tune: 'second', level, pan: .3, ...more });
 /** A theme ({ chords, tunes }) played by these parts: one section of a score. */
 export const play = (theme, ...parts) => ({ ...theme, parts });
+/** One quick bar of a tune in four: six short notes and a longer seventh. */
+export const run = (...pitches) => pitches.map((pitch, i) => [i / 2, pitch, i === 6 ? 1 : .5]);
