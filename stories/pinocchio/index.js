@@ -9,6 +9,7 @@ import { createTreehouseScene } from './treehouse-scene.js';
 import { createPlaytimeScene } from './playtime-scene.js';
 import { createShoreScene } from './shore-scene.js';
 import { createBellyScene } from './belly-scene.js';
+import { createSwimScene } from './swim-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createPinocchioAR } from './ar-adapter.js';
 
@@ -21,6 +22,7 @@ const builders = {
   playtime: createPlaytimeScene,
   shore: createShoreScene,
   belly: createBellyScene,
+  swim: createSwimScene,
   home: createHomeScene,
 };
 

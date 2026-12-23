@@ -33,7 +33,7 @@ const circle = (cx, cy, r, z, steps = 20) => Array.from({ length: steps }, (_, i
 export function createWorkshopRoom({ THREE, scene, kit }, {
   x = 0, z = 0, width = 7, depth = 5, height = 3, rise = 1.5, thick = .2,
   plaster = 0xf0cd8c, trim = 0x7a4e2e, tile = 0xc8643c, floor = 0xb98a58, name = 'Geppetto workshop',
-  openSides = false, // the side walls taken away too, drawn as lines (scene 9: friends outside)
+  openSides = false, // the side walls taken away too, drawn as lines (scene 10: friends outside)
 } = {}) {
   const { mesh, matte } = kit;
   const W = width / 2, D = depth / 2, H = height, T = thick;

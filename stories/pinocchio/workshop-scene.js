@@ -18,7 +18,7 @@ import { createMoon, createStarrySky, createCoatPeg, createCuckooClock, createFi
 const SCENE = metadata.scenes.find(scene => scene.id === 'workshop');
 const TAU = Math.PI * 2;
 export const GOLDEN = Object.freeze({ grass: 0xa8b860, dry: 0xc8b26a, cobble: 0xb8a48a, sky: 0x8fb4dc, horizon: 0xffd49a, fog: 0xf6dcb0 });
-// A fresh, bright morning (scene 9).
+// A fresh, bright morning (scene 10).
 export const MORNING = Object.freeze({ grass: 0x9ac868, dry: 0xc0c47a, cobble: 0xc4b6a0, sky: 0x8ec6f0, horizon: 0xfff2d6, fog: 0xeef2e6 });
 // A bright moonlit night (kept light enough to see everything).
 export const NIGHT = Object.freeze({ grass: 0x5a7a62, dry: 0x6a7a6a, cobble: 0x7a7a8a, sky: 0x24305a, horizon: 0x4a5a8a, fog: 0x2a3660 });

@@ -169,8 +169,9 @@ that may only go down. Choose relevant test files while developing. Before mergi
 `git fetch origin main` and `node scripts/test-plan.mjs quick`: it runs only the tests of the stories and files
 changed since `origin/main`, and the whole suite when `core/`, the shell or shared test
 helpers changed (user, 2026-12-23). For only thumbnails, CSS or notes,
-`node --test tests/pwa.test.mjs` is enough. The deploy workflow offers the same choice
-(`quick`, `full`, `deploy-only`). Never claim checks passed that did
+`node --test tests/pwa.test.mjs` is enough. The deploy workflow has no
+options: it makes the same choice by itself since the last release, and runs no tests
+when only pictures, CSS or notes changed (user, 2026-12-23). Never claim checks passed that did
 not run.
 
 ## Delivery

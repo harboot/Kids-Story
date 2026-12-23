@@ -11,9 +11,12 @@ import { createAwayScene } from './away-scene.js';
 import { createFallScene } from './fall-scene.js';
 import { createFoundScene } from './found-scene.js';
 import { createHomeScene } from './home-scene.js';
+import { createRapunzelAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createRapunzelAR },
+  arText: { character: 'Rapunzel', place: 'Place Rapunzel' },
   load() {
     return { sceneFactories: [
       { id: 'garden', build: createGardenScene },

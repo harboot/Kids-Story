@@ -6,6 +6,7 @@ import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehous
 import { HOME_CINEMATIC, PLAYTIME_INTRO, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SWIM_CINEMATIC } from '../stories/pinocchio/shore-scene.js';
 import { BELLY_INTRO, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
+import { PADDLE_CINEMATIC, SWIM_INTRO, swimGround } from '../stories/pinocchio/swim-scene.js';
 import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
 import { checkCameraClearance } from './helpers/story-checks.mjs';
 
@@ -36,6 +37,8 @@ const shore = { plan: SHORE_INTRO, reach: 30, ground: (x, z) => (near(x, z, S.li
 const swimMoment = { ...shore, plan: SWIM_CINEMATIC }; // scene 7's story tap on Pinocchio
 const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
 const sneezeMoment = { ...belly, plan: SNEEZE_CINEMATIC }; // scene 8's story tap on Pinocchio
+const swim = { plan: SWIM_INTRO, reach: 30, ground: swimGround }; // the swells, the broken boat, Chirp's crate, the dolphins, Big Blue and the village shore
+const paddleMoment = { ...swim, plan: PADDLE_CINEMATIC }; // scene 9's story tap on Pinocchio
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('pinocchio', [...named({ workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, sneezeMoment, home })]);
+checkCameraClearance('pinocchio', [...named({ workshop, geppettoWish, alive, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, sneezeMoment, swim, paddleMoment, home })]);
