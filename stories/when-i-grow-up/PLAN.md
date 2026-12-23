@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **tahap 1 selesai: kerangka cerita dan scene 1 The Firefighter** (2026-12-23). Berikutnya scene 2–3.
+Status: **scene 1 The Firefighter dan scene 2 The Doctor selesai** (2026-12-23). Berikutnya scene 3 The Police Officer.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -57,13 +57,13 @@ scene1: The Firefighter (`firefighter`)
   (percikan), kucing (mengeong, menggesek kaki), lonceng, anjing stasiun, dua anak.
 - Teks: "Ding, ding, ding! The firefighter races to put out the fire. Then she helps a little cat down from the tree."
 
-scene2: The Doctor (`doctor`)
-- Lokasi: klinik anak, interior rumah boneka terbuka: ranjang periksa, timbangan, poster tubuh, rak boneka, akuarium.
-- Cinematic: anak masuk memeluk boneka beruang yang "sakit" → dokter berlutut menyapa → stetoskop di dada beruang,
-  lalu dada anak, hati kecil berdenyut muncul → plester bintang ditempel di beruang → anak tertawa dan tos.
-- Kamera: mulai dari pintu setinggi anak, mendekat ke stetoskop, berakhir pada senyum dokter. `turnLimit` interior.
-- Klik: dokter (story tap: memeriksa detak jantung, hati berdenyut), beruang (duduk, melambai), timbangan (jarum
-  berputar), pengukur tinggi, akuarium, poster tubuh (tulang menyala), perawat, dua anak.
+scene2: The Doctor (`doctor`) — dibangun
+- Lokasi: klinik anak, interior rumah boneka terbuka, taman di luar: ranjang periksa, meja resepsionis, akuarium, jerapah pengukur tinggi,
+  kerangka ramah bertopi pesta, timbangan.
+- Cinematic (13,4 dtk): anak laki-laki mendorong Teddy yang "sakit" di gerobak merah, anak perempuan menyusul → dokter membungkuk
+  menyapa → menggendong Teddy ke ranjang → stetoskop, hati besar berdenyut → plester bintang di perut → semua bersorak.
+- Kamera: masuk lewat pintu, mendekat ke stetoskop dan plester, berakhir pada dokter dan Teddy. `turnLimit` 0,8.
+- Klik: dokter (story tap: mendengar detak jantung lagi), Teddy, dua anak, perawat, jerapah, akuarium, kerangka, timbangan.
 - Teks: "Teddy does not feel well today. The doctor listens to his heart, thump, thump, and puts on a star bandage."
 
 scene3: The Police Officer (`police`)

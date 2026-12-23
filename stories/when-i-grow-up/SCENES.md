@@ -23,3 +23,12 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - Klik lain: sopir truk, dua anak (meniru menyemprot / memberi hormat), tukang roti, nenek, kucing, anjing, truk (lampu dan
   sirene), tangga (keranjang naik turun), lonceng, pohon, tempat sampah, hidran.
 - Kamera setelah opening berputar mengelilingi pemadam (`FIRE_POSE`).
+
+## Scene 2 — The Doctor (`doctor`)
+
+- `clinic.js` — klinik anak seperti rumah boneka (depan terbuka, `turnLimit` 0,8), pintu di dinding kiri, taman di luar. Benda
+  yang bereaksi: jerapah pengukur tinggi, akuarium, kerangka, timbangan. `clinicGround` untuk tes kamera.
+- `teddy.js` — Teddy si pasien (`poorly`, `glad`, `bandage`), gerobak merah, bentuk bintang dan hati.
+- `doctor-scene.js` — opening 13,4 dtk: Teddy datang di gerobak, dokter membungkuk menyapa, menggendongnya ke ranjang,
+  mendengar jantungnya (hati besar berdenyut), menempel plester bintang. Story tap (dokter): mendengar jantung Teddy lagi.
+- Selang stetoskop adalah manik-manik instanced dari leher dokter ke tangannya, dihitung tiap frame saat pose `listen`.
