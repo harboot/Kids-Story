@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import story from '../stories/thor/index.js';
+import { storyMetadata } from '../stories/catalog.js';
+import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_INTRO, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
+import { STACK_TIME } from '../stories/thor/asgard.js';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
+
+// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scene 1.
+checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens)$/ });
+checkMergeSafety(story);
+for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
+  for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
+});
+
+const FACTORIES = story.load().sceneFactories;
+function open() {
+  const { loader, scene } = buildScene(FACTORIES, 0), find = name => scene.scene.getObjectByName(name);
+  const target = id => scene.tapTargets.find(entry => entry.id === id);
+  return { loader, scene, find, target, run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); },
+    at(name) { scene.scene.updateMatrixWorld(true); return find(name).getWorldPosition(new THREE.Vector3()); },
+    fallen: id => target(id).object.children.filter(node => node.name === 'Practice stone').some(stone => Math.hypot(stone.position.x, stone.position.z) > .5) };
+}
+const STACKS = ['stones-1', 'stones-2', 'stones-3'];
+
+test('Thor is a legend, and the center of the camera in every scene', () => {
+  assert.equal(storyMetadata.thor.category, 'legends');
+  FACTORIES.forEach((entry, index) => {
+    const { loader, scene } = buildScene(FACTORIES, index), thor = scene.tapTargets.find(target => target.id === 'thor');
+    assert.ok(thor, `${entry.id}: Thor is there`);
+    for (let i = 0; i < 60 * 16; i++) scene.update(1 / 60);
+    assert.ok(Math.hypot(thor.object.position.x - scene.target[0], thor.object.position.z - scene.target[2]) < .1, `${entry.id}: the camera turns round him`);
+    loader.unload();
+  });
+});
+
+test('training: he walks in, throws, the stones fall, the hammer comes back, one bolt answers; twice', () => {
+  const b = open();
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(b.at('Thor').z < -4, 'he comes from the hall');
+    to(S.release - .1); assert.ok(b.at('Thor').distanceTo(new THREE.Vector3(L.thor.x, 0, L.thor.z)) < .05);
+    assert.ok(b.find('Mjolnir').visible && !b.find('Flying Mjolnir').visible);
+    to(S.release + FLIGHT_TIME / 2); assert.ok(!b.find('Mjolnir').visible && b.find('Flying Mjolnir').visible, 'it flies');
+    assert.ok(b.at('Flying Mjolnir').distanceTo(b.at('Thor')) > 4, 'far round the ring');
+    to(S.caught - .1); assert.ok(STACKS.slice(1).every(b.fallen), 'it knocked the stones down');
+    to(S.caught + .1); assert.ok(b.find('Mjolnir').visible && !b.find('Flying Mjolnir').visible, 'back in his hand');
+    to((S.strike[0] + S.strike[1]) / 2); const bolt = b.at('Lightning bolt');
+    assert.ok(b.find('Lightning bolt').visible && bolt.y > 2.4 && Math.hypot(bolt.x - L.thor.x, bolt.z - L.thor.z) < 1, `the bolt meets the raised hammer (${bolt.toArray().map(n => n.toFixed(2))})`);
+    to(S.settle + .1); assert.ok(!b.find('Lightning bolt').visible && !STACKS.some(b.fallen), 'calm again');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('training: nothing jumps between frames, from the opening through the story tap and the thunder', () => {
+  const b = open(), hammer = () => b.at(b.find('Flying Mjolnir').visible ? 'Flying Mjolnir' : 'Mjolnir');
+  const nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const thor = b.target('thor'); let last = b.at('Thor'), lastHammer = hammer(), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => {
+    for (let frame = 0; frame < seconds * 60; frame++) {
+      b.scene.update(1 / 60);
+      const now = b.at('Thor'), swung = hammer(), when = `${label} ${(frame / 60).toFixed(2)} s`;
+      assert.ok(now.distanceTo(last) < .08, `Thor moves ${now.distanceTo(last).toFixed(2)} at ${when}`);
+      assert.ok(swung.distanceTo(lastHammer) < .3, `the hammer moves ${swung.distanceTo(lastHammer).toFixed(2)} at ${when}`);
+      nodes.forEach((node, i) => { if (node.name !== 'Flying Mjolnir') { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); } turns[i].copy(node.quaternion); });
+      last = now; lastHammer = swung;
+    }
+  };
+  watch(S.settle + 2, 'opening');
+  thor.onTap({}); watch(THROW.end + 1, 'throw');
+  thor.onTap({}); watch(4, 'thunder');
+  b.loader.unload();
+});
+
+test('training: taps alternate between the throw, the thunder and a laugh', () => {
+  const b = open(), thor = b.target('thor');
+  assert.equal(thor.cinematic(), null, 'not during the opening');
+  b.run(S.settle + 1);
+  for (const reaction of ['thunder', 'laugh']) {
+    assert.equal(thor.cinematic(), THROW_CINEMATIC);
+    thor.onTap({}); b.run(THROW.release + 1); assert.ok(b.find('Flying Mjolnir').visible);
+    thor.onTap({}); b.run(.5); assert.ok(b.find('Flying Mjolnir').visible, 'a tap meanwhile does not stop it');
+    b.run(THROW.end + 1.5); assert.ok(b.find('Mjolnir').visible);
+    assert.equal(thor.cinematic(), null, 'next comes his own reaction');
+    thor.onTap({}); b.run((THUNDER.bolt[0] + THUNDER.bolt[1]) / 2 + .1);
+    assert.equal(b.find('Lightning bolt').visible, reaction === 'thunder', reaction);
+    b.run(4);
+  }
+  b.loader.unload();
+});
+
+test('training: the practice stones always climb back, and reduced motion opens on the settled pose', () => {
+  const b = open(); b.run(S.settle + 1);
+  for (const id of STACKS) { b.target(id).onTap({}); b.run(1.6); assert.ok(b.fallen(id)); b.target(id).onTap({}); b.run(STACK_TIME); assert.ok(!b.fallen(id)); }
+  b.loader.unload();
+  const scene = FACTORIES[0].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  assert.ok(Math.abs(scene.scene.getObjectByName('Thor').position.z - L.thor.z) < .01 && !scene.scene.getObjectByName('Lightning bolt').visible);
+});
