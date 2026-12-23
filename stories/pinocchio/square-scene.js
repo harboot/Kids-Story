@@ -11,6 +11,7 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { pinocchioPose } from './camera.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createCoatPeg } from './workshop.js';
 import { cypressGeometry } from './workshop-scene.js';
@@ -24,7 +25,7 @@ export const MORNING = Object.freeze({ grass: 0x9cc06a, dry: 0xc8c27a, cobble: 0
 const facing = (x, z) => Math.atan2(-x, -z); // the yaw that looks at the square's centre
 
 // Where things stand (world space). The square is round (cobbles out to r 16), with
-// the town houses from r 18 so even the portrait camera (r ~15) never meets a wall.
+// the town houses from r 18; the camera turns round Pinocchio on his step (camera.js).
 export const SQUARE_LAYOUT = Object.freeze({
   square: 16.5,
   houses: { inner: 18, count: 26, gaps: [[2.85, Math.PI], [-Math.PI, -2.85], [-2.25, -1.75], [2.42, 2.78]] },
@@ -76,7 +77,7 @@ export const SKIP = Object.freeze({ skip: [.3, 5.7], wave: [2.2, 4], end: 6.4 })
  * with Geppetto behind.
  */
 export const SQUARE_INTRO = Object.freeze({
-  duration: 13,
+  duration: 13, absolute: true,
   keys: Object.freeze([
     { t: 0, look: [-4, 1.7, 5.5], angle: -.8, distance: 3.6, height: .5 },
     { t: 2.6, look: [-2.2, 1.6, 4.4], angle: .55, distance: 4.4, height: .6 },
@@ -166,10 +167,12 @@ export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = 
   return { fountain, school, tent, laundry, targets: things, update(dt) { for (const thing of things) thing.update(dt); }, reset() { for (const thing of things) thing.reset(); } };
 }
 
+export const SQUARE_POSE = pinocchioPose({ ...L.pinocchio, y: L.pinocchio.pedestal, angle: -.25 });
+
 // Scene 3: in the morning Geppetto (who sold his only coat for an ABC book) waves
 // Pinocchio off to school across the busy village square.
 export function createSquareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO, ...SQUARE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: MORNING.sky, fog: [34, 95], fogColor: MORNING.fog,

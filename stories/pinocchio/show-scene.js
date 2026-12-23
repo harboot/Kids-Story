@@ -8,6 +8,7 @@ import { metadata } from './metadata.js';
 import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { pinocchioPose } from './camera.js';
 import { createBruno, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { buildSquareSet } from './square-scene.js';
 import { createBunting, createCaravan, createGoldCoins, createParasols, createPuppetStage, createStagePuppet } from './stage.js';
@@ -36,8 +37,6 @@ export const SHOW_LAYOUT = Object.freeze({
   coins: { x: 1.2, y: FLOOR, z: -1.95 },
   chirp: { x: -1.05, y: FLOOR, z: -1.95, yaw: .2 }, // on Pinocchio's school books, left on the stage
   // The audience: people and animals in an arc in front of the stage.
-  // The camera sits close to the theatre (orbit r about 7.4 round the stage front).
-  view: { target: [0, 1.9, -2.2], position: [0, 3.6, 5.2] },
   audience: [
     { kind: 'hen', x: -5.4, z: -.4 }, { kind: 'lady', x: -4.2, z: 1.7 }, { kind: 'dog', x: -2.4, z: 2.5 },
     { kind: 'badger', x: 2.5, z: 2.5 }, { kind: 'farmer', x: 4.3, z: 1.7 }, { kind: 'grandpa', x: 5.4, z: -.3 },
@@ -92,10 +91,13 @@ export const GIFT_CINEMATIC = Object.freeze({
   ]),
 });
 
+const REACH = 5.3; // a little wider: Bruno and the puppets dance beside him
+export const SHOW_POSE = pinocchioPose({ ...L.pinocchio, reach: REACH });
+
 // Scene 4: on the way to school Pinocchio joins Bruno's puppet show, dances with the
 // puppets, and Bruno (sneezing and crying with joy) gives him five gold coins.
 export function createShowScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHOW_INTRO, target: L.view.target, position: L.view.position });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHOW_INTRO, ...SHOW_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const light = setupSceneLighting(THREE, scene, {
     sky: NOON.sky, fog: [34, 96], fogColor: NOON.fog,
@@ -109,10 +111,10 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
 
   // The square from scene 3 at noon (no small tent: Bruno's big theatre stands here now).
   const audienceBenches = [-1, 1].map(s => ({ x: s * 2.7, z: .5, yaw: toward(s * 2.7, .5, CENTER) }));
-  const ring = Math.hypot(L.view.position[0] - L.view.target[0], L.view.position[2] - L.view.target[2]);
+  const ring = REACH * 1.45; // the camera's portrait distance from Pinocchio
   const set = buildSquareSet(ctx, {
     palette: NOON, fountain: L.fountain, tent: false,
-    clear: (x, z) => Math.abs(Math.hypot(x - L.view.target[0], z - L.view.target[2]) - ring) < 1.4, // nothing tall on the camera's path
+    clear: (x, z) => Math.abs(Math.hypot(x - L.pinocchio.x, z - L.pinocchio.z) - ring) < 1.4, // nothing tall on the camera's path
     benches: [{ x: -7.8, z: 4.2, yaw: toward(-7.8, 4.2, [0, 0]) }, { x: 8, z: 3.2, yaw: toward(8, 3.2, [0, 0]) }, ...audienceBenches],
     crates: [{ x: -7.2, z: -3.4, yaw: .6 }, { x: 5.4, z: -7.6, yaw: -.4 }],
   });

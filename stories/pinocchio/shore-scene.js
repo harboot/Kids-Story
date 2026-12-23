@@ -11,6 +11,7 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { pinocchioPose } from './camera.js';
 import { createBigBlue, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createMoon, createStarrySky, createVillage } from './workshop.js';
 import { createCrab, createFishermanBoat, createLighthouse, createMooredBoats, createShoreDecor, createWaves } from './shore.js';
@@ -26,7 +27,7 @@ export const MOONLIT = Object.freeze({ sand: 0xc8b890, wet: 0x8a8070, grass: 0x5
 
 // Where things stand (world space). The beach runs along x; the sea lies toward -z
 // (the shore line is at about z -1.4), the village is on the land behind (+z).
-// Everything tall stays inside r 9 or beyond r 16, clear of the camera ring.
+// The camera turns round Pinocchio on his rock (camera.js): keep tall things 8.5 away from him.
 export const SHORE_LAYOUT = Object.freeze({
   shore: -1.4,
   pinocchio: { x: 1.2, z: -1.8, rock: .58, yaw: .5 }, // on a big rock in the shallows
@@ -51,7 +52,7 @@ const W = L.whale;
  * water after him as he swims far out toward the whale (cut: back on his rock).
  */
 export const SHORE_INTRO = Object.freeze({
-  duration: 13,
+  duration: 13, absolute: true,
   keys: Object.freeze([
     { t: 0, look: [P.x, 1.4, P.z], angle: .6, distance: 4, height: 1.6 },
     { t: 2.2, look: [2.8, .8, 0], angle: .3, distance: 5, height: 1.6 },
@@ -82,10 +83,12 @@ export const SWIM_CINEMATIC = Object.freeze({
   ]),
 });
 
+export const SHORE_POSE = pinocchioPose({ ...P, y: P.rock, angle: .25 });
+
 // Scene 7: late at night Chirp brings the news that Geppetto's boat was swallowed by
 // a giant whale. Pinocchio sees Big Blue in the moonlit sea and jumps in.
 export function createShoreScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHORE_INTRO, target: [0, 1.4, -1], position: [0, 4.6, 10.5] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHORE_INTRO, ...SHORE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {

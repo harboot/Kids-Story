@@ -10,6 +10,7 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { clearRound, pinocchioPose } from './camera.js';
 import { createChirp, createMusicNotes, createPinocchio, createStella } from './characters.js';
 import { cypressGeometry } from './workshop-scene.js';
 import { createDeer, createForest, createMushrooms, createOakWithSquirrel, createStream, createTreeHouse } from './woods.js';
@@ -23,16 +24,16 @@ export const AFTERNOON = Object.freeze({ moss: 0x7a9a44, earth: 0x9a8050, path: 
 const toward = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
 
 // Where things stand (world space). Stella's giant tree stands just behind the
-// middle; everything tall stays inside r 9 or beyond r 17, clear of the camera ring.
+// middle. The camera turns round Pinocchio (camera.js) and glides closer in front of the trees.
 export const TREEHOUSE_LAYOUT = Object.freeze({
-  tree: { x: 0, z: -2.6, deck: 4.2, second: { x: 3.7, z: -6.2 } },
+  tree: { x: 0, z: -3.9, deck: 4.2, second: { x: 3.7, z: -7.5 } },
   pinocchio: { x: 1.1, z: 1.7, yaw: -.95 },
   stella: { x: -1.5, z: 1.25, yaw: .7, float: 1, wings: 3.1 },
   chirp: { x: 2.6, z: .5, yaw: -1.2 }, // on a big mushroom
   oak: { x: -5.3, z: -3.2, yaw: toward(-5.3, -3.2, [0, 0]) },
   mushrooms: { x: 3.6, z: 3.4 },
-  deer: { x: 5.6, z: 4.4, yaw: -2.2 },
-  woodcutter: { x: 5.4, z: -1.2, yaw: toward(5.4, -1.2, [0, 0]) },
+  deer: { x: 6.7, z: 4.9, yaw: -2.2 },
+  woodcutter: { x: 6.4, z: -2.2, yaw: toward(6.4, -2.2, [0, 0]) },
   badger: { x: -3.9, z: 4.4, yaw: toward(-3.9, 4.4, [0, 0]) },
   // The stream winds across the left side; the light path leads off to the village (+x).
   stream: t => [-6.8 + Math.sin(t * 5) * 1.1, -14 + t * 28],
@@ -75,7 +76,7 @@ export const NOSE_CINEMATIC = Object.freeze({
  * grows (leaves, birds), and wide again as he says sorry and Stella lights the way.
  */
 export const TREEHOUSE_INTRO = Object.freeze({
-  duration: 14,
+  duration: 14, absolute: true,
   keys: Object.freeze([
     { t: 0, look: [-2.8, 1.2, .6], angle: -.6, distance: 5.5, height: 1.4 },
     { t: 2.6, look: [-.8, 1.3, 2.4], angle: .1, distance: 5, height: 1 },
@@ -90,10 +91,15 @@ export const TREEHOUSE_INTRO = Object.freeze({
   ]),
 });
 
+export const TREEHOUSE_POSE = Object.freeze({
+  ...pinocchioPose({ ...L.pinocchio, angle: -.3 }),
+  orbitGround: clearRound(L.pinocchio, [{ ...TREE, r: 3.6, half: .62 }, { ...TREE.second, r: 2.2 }, { ...L.oak, r: 2.3 }]), // in front of the giant tree, the small tree and the oak
+});
+
 // Scene 5: Pinocchio played in the woods all afternoon. Stella asks if he went to
 // school; he says yes, and his nose grows and grows (leaves, birds). He says sorry.
 export function createTreehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: TREEHOUSE_INTRO, target: [0, 1.8, 0], position: [0, 4.6, 10.5] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: TREEHOUSE_INTRO, ...TREEHOUSE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
