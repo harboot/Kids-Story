@@ -7,7 +7,8 @@ import { createShip } from './ship.js';
 import { createDistantDolphins, createDolphin } from './dolphins.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { cloudMaterial, createCloud, createCloudRing, createFoam, createGulls, createRainbow, createSkyMermaid, createSpiritPair, SPIRIT_LOOKS } from './sky-spirits.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'air');
 
@@ -170,7 +171,7 @@ export function createAirScene({ THREE, scene, audio, reducedMotion = () => fals
     tapTargets: [hero, ...pairs, ...sisters, ...dolphins, foamTarget, rainbow, ...clouds, ship.ship]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
-    music,
+    music: MUSIC.air,
     update(dt) {
       time += dt;
       sea.update(dt);

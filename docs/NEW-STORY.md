@@ -121,6 +121,7 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
 - [ ] `mergeRigidParts` at the end of the build; animated parts have names. A scene with many
       characters can call `mergeColoredParts` instead with `checkColorMerge(story, sceneId)` in
       its merge test: about half the meshes, same picture.
-- [ ] Sounds named in `SOUNDS`; one music score per story.
+- [ ] Sounds named in `SOUNDS`; one music score per story, or one per scene for a band
+  (`core/score.js`, instruments in `core/instruments.js`; see `stories/little-mermaid/music.js`).
 - [ ] `node scripts/generate-sw.mjs`, then the test files of this story (the whole suite runs on GitHub at the deploy).
 - [ ] SCENES.md and the project plan file updated; the user tests by hand in the browser.

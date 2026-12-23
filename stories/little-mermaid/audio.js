@@ -1,7 +1,7 @@
 import { note, noise, tone, bell } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
-// Procedural sounds and the background music of "The Little Mermaid".
+// Procedural sounds of "The Little Mermaid" (its background music is in music.js).
 // Cues use the core/audio.js note format; levels stay low so taps never startle.
 const SOUNDS_BUBBLE_TRAIL = [tone(74, 86, .09, .04, .7), tone(79, 91, .08, .035, .8), tone(72, 84, .09, .03, .9)];
 
@@ -119,33 +119,6 @@ export const SOUNDS = Object.freeze({
   rainbow: bell([72, 74, 76, 79, 81, 84], .03, { step: .1, duration: .6, wave: 'sine' }),
   rainbowBack: bell([84, 81, 79, 76, 74, 72], .03, { step: .1, duration: .6, wave: 'sine' }),
   firework: [tone(60, 84, .35, .03), noise(70, 52, .5, .055, .35, .8, .005), ...[.5, .58, .66, .74, .82].map(t => noise(96, 92, .04, .025, t, 6, .003))],
-});
-
-// A slow, gentle underwater waltz in F major: soft bass, warm harmony, a bell melody.
-export const music = Object.freeze({
-  beat: .5,
-  beatsPerBar: 3,
-  bars: [
-    { chord: [53, 57, 60], melody: [[0, 72], [1, 69], [2, 72]] },
-    { chord: [50, 53, 57], melody: [[0, 74], [1.5, 72], [2, 69]] },
-    { chord: [46, 50, 53], melody: [[0, 70], [1, 74], [2, 77]] },
-    { chord: [48, 52, 55], melody: [[0, 76], [1.5, 74], [2, 72]] },
-    { chord: [53, 57, 60], melody: [[0, 72], [1, 77], [2, 81]] },
-    { chord: [50, 53, 57], melody: [[0, 79], [1, 77], [2, 74]] },
-    { chord: [46, 50, 53], melody: [[0, 74], [1.5, 72], [2, 70]] },
-    { chord: [48, 52, 55], melody: [[0, 72], [2, 67]] },
-  ],
-  accompaniment: [
-    { voices: [0], transpose: -12, duration: 1.4, level: .06, wave: 'sine', attack: .03 },
-    { voices: [1, 2], offset: 1, spread: .5, duration: .7, level: .028, wave: 'triangle', attack: .03 },
-  ],
-  melody: [
-    { duration: .9, level: .06, wave: 'sine', attack: .02 },
-    { transpose: 12, duration: .25, level: .012, attack: .01 },
-  ],
-  rhythm: [
-    { notes: [[0, 96], [1.5, 93]], duration: .08, level: .006, attack: .004 },
-  ],
 });
 
 /** play(key): plays a cue through the shell's audio, if there is one (core/story-sound.js). */

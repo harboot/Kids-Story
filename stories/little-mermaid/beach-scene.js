@@ -7,7 +7,8 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createGirl, createLyingPrince } from './shore-people.js';
 import { createClam, createCrab } from './seabed-creatures.js';
 import { createShipwreck } from './treasures.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'beach');
@@ -182,7 +183,7 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
 
   return template.complete({
     tapTargets: [heroTarget, prince, girl, ...props].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.beach,
     update(dt) {
       time += dt;
       beach.update(dt);

@@ -8,7 +8,8 @@ import { createDistantDolphins } from './dolphins.js';
 import { DECK, SEA_LEVEL, DECK_SIZE, createDancingCouple, createDistantIslands, createPartyShip, createRailMermaid, createShipDetails } from './party.js';
 import { createHarpist, createPartyDecor, createVisitor } from './garden.js';
 import { createVoiceNotes } from './cave.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'party');
 
@@ -210,7 +211,7 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
   return template.complete({
     tapTargets: [heroTarget, ...figures.slice(1), party.lanterns, party.flag, waves].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
-    music,
+    music: MUSIC.party,
     update(dt) {
       time += dt;
       sea.update(dt);

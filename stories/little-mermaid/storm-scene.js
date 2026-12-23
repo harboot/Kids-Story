@@ -6,7 +6,8 @@ import { createNightSea, STORM } from './night-sea.js';
 import { createShip } from './ship.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createDebris, createFloatingPrince, createPlank } from './storm-props.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'storm');
@@ -216,7 +217,7 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
     tapTargets: [heroTarget, prince, ship.ship, ...planks]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
-    music,
+    music: MUSIC.storm,
     update(dt) {
       time += dt;
       sea.update(dt);

@@ -8,7 +8,8 @@ import { createFishSchool } from './swimmers.js';
 import { createCrab, createStarfish } from './seabed-creatures.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createChest, createMirror, createMusicBox, createShipwreck, createSpoon } from './treasures.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'treasures');
 const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
@@ -182,7 +183,7 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
-    music,
+    music: MUSIC.treasures,
     update(dt) {
       time += dt;
       opening.update(dt);

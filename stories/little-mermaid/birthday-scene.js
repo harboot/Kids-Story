@@ -6,7 +6,8 @@ import { createNightSea, NIGHT } from './night-sea.js';
 import { createShip } from './ship.js';
 import { createDistantDolphins, createDolphin } from './dolphins.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'birthday');
 
@@ -143,7 +144,7 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
     tapTargets: [hero, princeTarget, ...sisters, ...dolphins, ship.ship]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
-    music,
+    music: MUSIC.birthday,
     update(dt) {
       time += dt;
       opening.update(dt);

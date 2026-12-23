@@ -36,7 +36,7 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
 
   function complete({ tapTargets = [], update, reset, unload, music, reading } = {}) {
     if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');
-    if (music !== undefined && (!Number.isFinite(music?.beat) || !Array.isArray(music?.bars) || !music.bars.length))
+    if (music !== undefined && (!Number.isFinite(music?.beat) || !(music.bars ?? music.sections)?.length))
       throw new TypeError('Invalid story scene music');
     const targets = tapTargets.map(target => ({ ...target, sceneId: target.sceneId ?? id }));
     validateTapTargets(targets, [{ id }]);
