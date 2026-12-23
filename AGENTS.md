@@ -170,12 +170,13 @@ adds its cinematics to its story's camera file; a new story copies these two fil
 In a new scene, export the camera's ground function next to the layout so the test does
 not copy it by hand. `tests/performance-budget.test.mjs` holds every scene to a phone
 budget (visible meshes and triangles; lights are not limited); scenes already over it
-have a ceiling there that may only go down. Choose relevant test files while developing. Before merging, run
-`git fetch origin main` and `node scripts/test-plan.mjs quick`: it runs only the tests of the stories and files
-changed since `origin/main`, and the whole suite when `core/`, the shell or shared test
-helpers changed (user, 2026-12-23). For only thumbnails, CSS or notes,
-`node --test tests/pwa.test.mjs` is enough. The deploy workflow has no
-options: it makes the same choice by itself since the last release, and runs no tests
+have a ceiling there that may only go down. While developing and
+before merging, run only the test files that cover what you changed (`node --test tests/<file>`);
+never the whole suite, also not for a change in `core/` (user, 2026-12-23): GitHub runs that at
+the deploy. `node scripts/test-plan.mjs quick --print` lists the tests of the changed stories
+and files. For only thumbnails, CSS or notes, `node --test tests/pwa.test.mjs` is enough. The deploy workflow has no
+options: it chooses by itself from the changes since the last release (the whole suite when
+`core/`, the shell or shared test helpers changed), and runs no tests
 when only pictures, CSS or notes changed (user, 2026-12-23). Never claim checks passed that did
 not run.
 

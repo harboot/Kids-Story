@@ -68,3 +68,98 @@ export function mergeRigidParts(THREE, root) {
   }
   return { before, after };
 }
+
+// Stronger merge: parts on the same parent node whose materials differ only in colour
+// become one mesh with the colours in its vertices, the humanoid body parts included
+// (a hand is one mesh instead of six). A scene opts in by calling mergeColoredParts
+// instead of mergeRigidParts. Glowing parts only join parts with the very same material,
+// so lights may still twinkle. On top of the rules above, no other part may change its
+// colour, and nothing may use a character's `meshes` or `contacts` after the build.
+const FACE = new Set(['mouth', 'mouth corner', 'eye', 'iris', 'cream', 'eyebrow']); // what core/humanoid/animation-face.js moves
+const TEXTURES = ['map', 'alphaMap', 'aoMap', 'bumpMap', 'emissiveMap', 'envMap', 'lightMap', 'normalMap', 'specularMap', 'roughnessMap', 'metalnessMap'];
+
+function colorMergeable(mesh, faces) {
+  if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isSkinnedMesh || mesh.children.length || mesh.raycast !== mesh.constructor.prototype.raycast) return false;
+  const { material, geometry } = mesh, data = Object.keys(mesh.userData), body = mesh.userData.humanoidPart;
+  if (data.length > (body ? 1 : 0) || (body ? body === 'head' && !faces && FACE.has(mesh.name) : mesh.name)) return false;
+  if (!(material.isMeshLambertMaterial || material.isMeshStandardMaterial) || material.transparent || material.vertexColors || TEXTURES.some(key => material[key])) return false;
+  return geometry.drawRange.count === Infinity && mesh.matrixAutoUpdate && mesh.scale.x * mesh.scale.y * mesh.scale.z > 0;
+}
+
+/** The candidates (for the test): every mesh under `root` the colour merge may bake. */
+export function coloredMergeCandidates(root, { faces = false } = {}) {
+  const list = [];
+  root.traverse(node => { if (colorMergeable(node, faces)) list.push(node); });
+  return list;
+}
+
+// Everything but the colour that must be equal for two parts to become one mesh.
+function lookKey(mesh) {
+  const { parent, material: m } = mesh;
+  return [parent.uuid, m.emissive.getHex() ? m.uuid : '', m.type, m.side, m.flatShading, m.roughness, m.metalness, m.opacity, m.alphaTest, m.fog,
+    m.depthTest, m.depthWrite, m.toneMapped, m.wireframe, m.visible, mesh.castShadow, mesh.receiveShadow, mesh.renderOrder, mesh.frustumCulled, mesh.layers.mask].join('/');
+}
+
+function bakeColored(THREE, meshes, colored) {
+  const parts = meshes.map(mesh => {
+    mesh.updateMatrix();
+    const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrix);
+    if (!geometry.attributes.normal) geometry.computeVertexNormals();
+    return { geometry, color: mesh.material.color };
+  });
+  const vertices = parts.reduce((n, { geometry }) => n + geometry.attributes.position.count, 0);
+  const position = new Float32Array(vertices * 3), normal = new Float32Array(vertices * 3), colors = new Float32Array(vertices * 3), index = [];
+  let at = 0;
+  for (const { geometry, color } of parts) {
+    const { position: p, normal: n } = geometry.attributes;
+    for (let i = 0; i < p.count; i++) {
+      position.set([p.getX(i), p.getY(i), p.getZ(i)], (at + i) * 3);
+      normal.set([n.getX(i), n.getY(i), n.getZ(i)], (at + i) * 3);
+      colors.set([color.r, color.g, color.b], (at + i) * 3);
+    }
+    const count = geometry.index?.count ?? p.count;
+    for (let i = 0; i < count; i++) index.push(at + (geometry.index ? geometry.index.getX(i) : i));
+    at += p.count;
+    geometry.dispose();
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  if (colored) merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  merged.setIndex(index);
+  merged.computeBoundingSphere();
+  merged.computeBoundingBox();
+  return merged;
+}
+
+/**
+ * Merges the parts under `root` that share a parent, whatever their colour. `faces: true`
+ * also merges eyes, brows and mouths: only where no face moves by itself.
+ */
+export function mergeColoredParts(THREE, root, { faces = false } = {}) {
+  if (!mergeParts.enabled) return;
+  const groups = new Map(), materials = new Map();
+  for (const mesh of coloredMergeCandidates(root, { faces })) {
+    if (!mesh.visible) continue; // hidden parts stay as they are
+    const key = lookKey(mesh);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(mesh);
+  }
+  for (const [key, meshes] of groups) {
+    if (meshes.length < 2) continue;
+    const [first] = meshes, { parent } = first, look = key.slice(parent.uuid.length);
+    const colored = meshes.some(mesh => mesh.material !== first.material); // else the material stays as it is
+    if (colored && !materials.has(look)) {
+      const material = first.material.clone();
+      material.color.set(0xffffff);
+      material.vertexColors = true;
+      materials.set(look, material);
+    }
+    const merged = new THREE.Mesh(bakeColored(THREE, meshes, colored), colored ? materials.get(look) : first.material);
+    for (const name of ['castShadow', 'receiveShadow', 'renderOrder', 'frustumCulled']) merged[name] = first[name];
+    merged.layers.mask = first.layers.mask;
+    merged.userData.merged = meshes.length;
+    for (const mesh of meshes) mesh.removeFromParent();
+    parent.add(merged);
+  }
+}
