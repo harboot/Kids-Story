@@ -24,7 +24,8 @@ import { createButterflies, createEgrets, createVillage } from './village.js';
 // Tani cuts the front row with his sickle, Shania helps to stack the sheaves, and the
 // thresher fills a sack with grain. Every tap on him is the next job: he winnows golden
 // grain on a round tray, one swing of the sickle cuts a whole row, and a sheaf thrown into
-// the thresher fills the sack, which hops to the others.
+// the thresher fills the sack, which hops to the others. A tap on the thresher itself shows
+// it at work from close by: sheaves in, straw out, grain into the sack.
 export const HARVEST_LAYOUT = Object.freeze({
   hero: Object.freeze({ x: 0, z: 0, yaw: .12 }), stand: FIELD.first + .55, shania: Object.freeze({ x: -1.6, z: 1.1, yaw: .5 }),
   neighbour: Object.freeze({ x: 4, z: -1.75, yaw: -.35 }), grandpa: Object.freeze({ x: FIELD.bale[0], z: FIELD.bale[1], yaw: .6 }),
@@ -52,12 +53,15 @@ export const TRICKS = Object.freeze({ order: Object.freeze(['winnow', 'row', 'th
   winnow: Object.freeze({ end: 7, tray: [.1, 5.7], first: 1.1, toss: 1.1, times: 4, cheer: [5.9, 6.4] }),
   row: Object.freeze({ end: 6.8, regrow: [0, 1], bend: [.5, 2.3], sweep: [1.3, 1.9], first: 1.4, gap: .09, hop: 2.9, clap: [4.6, 5.6] }),
   thresh: Object.freeze({ end: 8, clear: [0, .7], show: [.1, 1.2], up: [1.1, 1.7], fly: [1.5, 2.5], run: [1.6, 5.4], pour: [2.7, 5.2], tie: 5.4, hop: [5.6, 6.5], next: [6.6, 7.2], clap: [6.4, 7.2] }) });
+/** A tap on the thresher: two sheaves hop in, one after the other. */
+export const MACHINE = Object.freeze({ end: 6.4, run: [.1, 5.8], sheaves: [.3, 1.9], grow: .4, fly: 1, pour: [1.7, 5.2], clap: [4.6, 5.8] });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
   winnow: view(7.2, { t: 1.4, look: [.05, 1.6, .3], angle: -.35, distance: 4.4, height: .7 }, { t: 4.8, look: [.05, 1.7, .3], angle: .35, distance: 4.4, height: .5 }),
   row: view(7, { t: 1.2, look: [.1, 1.1, -1.7], angle: .5, distance: 5.4, height: 1.8 }, { t: 4.4, look: [.1, .9, -2.2], angle: .15, distance: 5.4, height: 1.7 }),
   thresh: view(8.2, { t: 1.4, look: [1.2, 1.4, -.1], angle: -.3, distance: 5.4, height: 1.2 }, { t: 3.8, look: [3.3, .95, .1], angle: -.1, distance: 4.4, height: 1.5 }, { t: 6.4, look: [3.8, .9, .3], angle: -.2, distance: 5.2, height: 1.8 }),
 });
+export const MACHINE_CINEMATIC = view(6.6, { t: 1.2, look: [3.5, 1.3, -.4], angle: -.45, distance: 3.7, height: 1.2 }, { t: 2.6, look: [3.6, 1.2, -.3], angle: -.25, distance: 3.4, height: 1.1 }, { t: 4, look: [3.95, .85, .4], angle: .05, distance: 3.3, height: 1.1 }, { t: 5.3, look: [4, 1, .1], angle: .25, distance: 4.2, height: 1.4 });
 const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window))), TO_THRESHER = Math.atan2(FIELD.thresher[0], FIELD.thresher[1]);
 const INTAKE = Object.freeze({ at: [FIELD.thresher[0] - .25, 1.32, FIELD.thresher[1]], turn: [0, Math.PI / 2, 1.4], size: .02 }), HIDDEN = Object.freeze({ at: [0, -2, 0], turn: [0, 0, 0], size: 0 }), HELD = CUTS * 4;
 
@@ -87,11 +91,11 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
 
   const walk = createPathMover([[L.hero.x, 0, L.hero.z], [-.9, 0, -1.2], [standAt(0), 0, L.stand]]), go = createPathMover([[standAt(CUTS - 1), 0, L.stand], [2.25, 0, -1.7], [FIELD.feed[0], 0, FIELD.feed[1]]]), homeward = createPathMover([[FIELD.feed[0], 0, FIELD.feed[1]], [L.hero.x, 0, L.hero.z]]);
   const fetch = createPathMover([[L.shania.x, 0, L.shania.z], [-1, 0, -.5], [-1.15, 0, -1.8]]), bring = createPathMover([[-1.15, 0, -1.8], [.35, 0, -1.5]]), back = createPathMover([[.35, 0, -1.5], [-.95, 0, -.4], [L.shania.x, 0, L.shania.z]]);
-  const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
+  const thresher = field.targets.find(target => target.id === 'thresher'), spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
   const lay = Array.from({ length: HELD + 1 }, () => HIDDEN), place = () => lay.forEach((pose, i) => sheaves.put(i, pose));
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
-  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rice.wave = power = sharp = pouring = 0; winnowing.show(0, 0, 0); lay[HELD] = HIDDEN; } });
+  const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rice.wave = power = sharp = pouring = 0; winnowing.show(0, 0, 0); lay[HELD] = HIDDEN; } });
   const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { ask(shania, 'cheer', amount); ask(neighbour, 'cheer', amount); ask(grandpa, 'clap', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, power = 0, sharp = 0, pouring = 0, cutRows = 0, row = 0, regrow = false, clearing = false, active = sacks[0], before = 0;
   const story = {
@@ -103,6 +107,7 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
       if (now === 'thresh') { clearing = sacks.filter(sack => sack.slot >= 0).length === FIELD.slots.length; before = active.fill; }
     },
   };
+  const machine = { cinematic: () => (ready() ? MACHINE_CINEMATIC : null), onTap(event) { if (!ready()) { thresher.onTap(event); return; } now = 'machine'; before = active.fill; heading = L.hero.yaw; trick.start(); } };
   /** The day: 0 a fresh morning, 1 golden afternoon. */
   const morning = { sun: new THREE.Color(0xfff4dc), sky: new THREE.Color(0xf4faff) }, evening = { sun: lights.sun.color.clone(), sky: lights.hemisphere.color.clone() };
   function daylight(u) {
@@ -148,9 +153,20 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function work(n, dt) {
-    if (n >= TRICKS[now].end) { trick.stop(); return; }
-    const T = hero.travel, I = TRICKS[now], home = L.hero; let want = home.yaw;
-    if (now === 'winnow') {
+    const T = hero.travel, I = now === 'machine' ? MACHINE : TRICKS[now], home = L.hero; let want = home.yaw;
+    if (n >= I.end) { trick.stop(); return; }
+    if (now === 'machine') {
+      if (n < I.end - 1) want = TO_THRESHER;
+      power = hold(n, I.run, .5); pouring = hold(n, I.pour, .3); active.fill = lerp(before, Math.min(1, before + .2), part(n, I.pour)); lay[HELD] = HIDDEN;
+      for (const start of I.sheaves) {
+        const from = { ...leaning(FIELD.stook, CUTS - 1), size: smooth(part(n, [start, start + I.grow])) }, up = start + I.grow; if (n >= start && n < up + I.fly) lay[HELD] = n < up ? from : hopping(from, INTAKE, part(n, [up, up + I.fly]), .9);
+        if (trick.passed(up)) sound('whoosh');
+        if (trick.passed(up + I.fly)) sparkle(INTAKE.at[0], 1.5, INTAKE.at[2], 0xffe07a, 8);
+      }
+      T.clap = hold(n, I.clap, .6); ask(neighbour, 'wave', hold(n, [2, 3.6], .7)); ask(shania, 'clap', hold(n, I.clap, .6));
+      if (trick.passed(I.run[0]) || trick.passed(2.6)) sound('engine');
+      if (trick.passed(I.pour[0]) || trick.passed(I.pour[0] + 1.6)) sound('grain');
+    } else if (now === 'winnow') {
       T.carry = hold(n, I.tray, .6); T.cheer = hold(n, I.cheer, .55); T.nod = .5 * hold(n, [I.first, I.first + I.toss * I.times], .4);
       ask(shania, 'clap', hold(n, [2, 5], .6)); ask(grandpa, 'clap', hold(n, [3, 5], .6)); everybody(hold(n, I.cheer, .6));
       for (let i = 0; i < I.times; i++) if (trick.passed(I.first + i * I.toss)) sound('sieve');
@@ -199,7 +215,7 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music, tapTargets: [
-    { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[...crowd, buffalo, ...field.targets, ...traffic.targets].map(targetOf),
+    { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { ...targetOf(thresher), ...machine }, ...[...crowd, buffalo, ...field.targets.filter(target => target !== thresher), ...traffic.targets].map(targetOf),
   ].map(toTapTarget) }) };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

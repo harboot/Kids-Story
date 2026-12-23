@@ -44,6 +44,7 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - `createSheaves` menggambar semua ikatan padi; scene menyimpan posenya di `lay` (`standing`, `leaning`, `carried`, `hopping`).
 - `daylight(0..1)`: pagi ke sore, menggerakkan matahari dan warna cahaya.
 - `TRICKS`: `winnow`, `row`, `thresh`. Setelah tiga baris terpotong padi tumbuh lagi; setelah tiga goni penuh tempatnya dikosongkan.
+- Ketuk mesin perontok: `MACHINE` dan `MACHINE_CINEMATIC` (6,6 detik) memperlihatkan mesin bekerja; urutan aksi Pak Tani tidak berubah.
 
 ## Scene 4 — The Rice Mill (`mill-scene.js`)
 
