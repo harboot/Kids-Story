@@ -11,8 +11,8 @@ export const reading = {
     {
       heading: 'The ship returns',
       paragraphs: [
-        'Malin worked far from home and became a wealthy merchant. One day, a great wooden ship entered the bay. Malin stepped ashore with his wife, wearing fine clothes. A fisherman recognized him and hurried to tell his mother.',
-        'She ran down to the beach and reached out to embrace her son. Malin was ashamed of how poor she looked. In front of his wife and the people on the shore, he said he did not know her.',
+        'Malin found work on a trading ship. He washed the deck, carried crates and pulled the sails, and little by little he saved his coins. After many years he became a wealthy merchant with a ship of his own. One day, a great wooden ship entered the bay. Malin stepped ashore with his wife, wearing fine clothes. A fisherman recognized him and hurried to tell his mother.',
+        'She was overjoyed. She cooked his favorite food, wrapped it in a banana leaf and hurried down to the beach, where she reached out to embrace her son. Malin was ashamed of how poor she looked. In front of his wife and the people on the shore, he said he did not know her.',
       ],
     },
     {

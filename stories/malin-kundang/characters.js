@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
+import { carryPose, createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 const people = {
@@ -12,6 +12,7 @@ const people = {
   mother: ['Ibu', 1.67, '#a97150', '#8f4b65', '#533c58', 'bun'],
   fisher: ['Fisher', 1.83, '#9f694b', '#52727b', '#44464f', 'short'],
   vendor: ['Fish seller', 1.70, '#b67b56', '#3d8276', '#554645', 'bun'],
+  captain: ['Captain', 1.9, '#a56d4b', '#2f5d73', '#3d3a44', 'short'],
   sailor: ['Boat crew', 1.79, '#ab7350', '#8d6746', '#4b5358', 'short'],
 };
 
@@ -21,7 +22,7 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset: 'slim', height, headSize: id === 'malin' ? 1.36 : 1.09 },
-    face: { preset: 'round', expression: 'smile', noseShape: 'button', facialHair: id === 'fisher' ? 'mustache' : 'none',
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', facialHair: id === 'fisher' ? 'mustache' : id === 'captain' ? 'beard' : 'none',
       ...(elder ? { eyeSize: .9, eyebrowColor: '#c4beb4', noseShape: 'straight' } : {}) },
     skin: { color: skin }, hair: { style: hair, color: elder ? '#f2f0e8' : '#302529' },
     clothing: { top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#564334' } },
@@ -52,6 +53,16 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
     mesh(facet, cloth, -.061, .263, .042, .107, .083, .086, head).rotation.z = -.28;
     mesh(box, matte(0xc59054), 0, .203, .131, .197, .024, .028, head);
   }
+  if (id === 'captain') {
+    // A wrapped red headcloth, a gold sash and a broad belt.
+    const cloth = matte(0xa63f36), gold = matte(0xe0b04f);
+    mesh(round, cloth, 0, .2, -.006, .155, .082, .15, head);
+    mesh(facet, cloth, .09, .255, .03, .09, .07, .08, head);
+    mesh(box, gold, 0, .195, .137, .21, .026, .026, head);
+    mesh(box, gold, 0, -.045, .125, .07, .36, .027, chest).rotation.z = .61;
+    mesh(box, matte(0x5a3b2c), 0, .03, .1, .3, .06, .03, hips);
+    mesh(box, gold, 0, .03, .12, .07, .07, .02, hips);
+  }
   if (id === 'malin') {
     mesh(box, matte(0xc59a63), .019, -.054, .108, .03, .35, .022, chest).rotation.z = -.61;
     mesh(round, matte(0xa97a49), -.127, -.168, -.115, .12, .135, .059, chest);
@@ -67,11 +78,12 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
     id, object: root, hit: createHitBox(THREE, root, { radius: .46, y: .77 }),
     onTap() { reaction.trigger(); sound('greet'); },
     reset() { time = 0; gait.reset(); reaction.reset(); },
-    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0, kneel = 0, shade = 0, pray = 0 } = {}) {
+    pose(dt, { walk = 0, wave = 0, farewell = 0, reach = 0, refuse = 0, lowered = 0, kneel = 0, shade = 0, pray = 0,
+      carry = 0, mop = 0, haul = 0, climb = 0, stir = 0, stroke = 0 } = {}) {
       time += dt;
       reaction.update(dt);
       rig.reset();
-      rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk);
+      rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(carry, mop, haul, climb) });
       turn('chest', .29 * farewell + (elder ? .085 : 0) + .018 * Math.sin(time * 2.15));
       rig.root.position.y -= .47 * kneel;
       for (const side of ['left', 'right']) {
@@ -98,6 +110,25 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
         turn(`${side}Elbow`, -1.45 * pray);
       }
       turn('head', .3 * pray);
+      // Work (scenes 3 and 7). `stroke` is the scene's own phase clock (radians); a waving
+      // left arm lets go of what both hands were doing.
+      const beat = Math.sin(stroke), free = 1 - Math.max(wave, tapWave);
+      if (carry > 0) {
+        carryPose(turn, carry * free);
+        turn('rightShoulder', -carry * (1 - free), 0, .15 * carry * (1 - free));
+        turn('rightElbow', -.9 * carry * (1 - free));
+      }
+      turn('chest', .26 * mop + .1 * haul, .16 * mop * beat);
+      turn('head', .16 * mop - .32 * haul - .2 * climb + .22 * stir);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        const arm = side === 'left' ? free : 1;
+        turn(`${side}Shoulder`, ((-.78 + .16 * beat) * mop + (-1.95 + sign * .4 * beat) * haul + (-2.15 + sign * .3 * beat) * climb) * arm, 0, -sign * (.32 * mop + .34 * haul + .24 * climb) * arm);
+        turn(`${side}Elbow`, (-.62 * mop - (.75 + sign * .35 * beat) * haul - .6 * climb) * arm);
+        turn(`${side}Hip`, (-.95 - sign * .3 * beat) * climb);
+        turn(`${side}Knee`, (1.45 + sign * .3 * beat) * climb);
+      }
+      turn('rightShoulder', (-.95 + .1 * Math.cos(stroke)) * stir, .16 * beat * stir);
+      turn('rightElbow', -.6 * stir);
       wavePose(turn, Math.max(wave, tapWave), time * 5.3, { side: 'left' });
     },
   };

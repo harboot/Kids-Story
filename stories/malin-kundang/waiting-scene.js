@@ -7,11 +7,12 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
+import { createGulls } from './gulls.js';
 import { createHeadland, headlandGround, SEA_LEVEL, WATCH_SPOT } from './headland.js';
 import { metadata } from './metadata.js';
 import { createBoat } from './village.js';
 
-// Scene 4: back home, Ibu walks out to the headland at sunset, shades her eyes and
+// Scene 5: back home, Ibu walks out to the headland at sunset, shades her eyes and
 // watches a sail go by. She waves, hoping, but it is not Malin, and she lowers her head.
 export const WAITING_STEPS = Object.freeze({
   walk: [.6, 3.8], look: [4.2, 6.6], wave: [6.8, 8], sad: [8.4, 11.6], settle: 11.8,
@@ -41,40 +42,6 @@ export const LOOK_CINEMATIC = Object.freeze({
   keys: [{ t: 1.2, look: [.3, 1.45, 3.3], angle: .35, distance: 3.4, height: .35 }, { t: 3.6, look: [.3, 1.45, 3.3], angle: .15, distance: 3.6, height: .4 }],
 });
 export const waitingGround = headlandGround;
-
-function createGulls(THREE, scene, kit, sound) {
-  const { mesh, matte, round, box } = kit;
-  const flock = addGroup(THREE, scene, 'Sea gulls', 1.2, 3.6, 6);
-  const white = matte(0xf2efe8), grey = matte(0x9aa0a6);
-  const birds = [0, 1, 2].map(i => {
-    const bird = addGroup(THREE, flock, 'Gull', 0, 0, 0);
-    mesh(round, white, 0, 0, 0, .18, .09, .09, bird);
-    const wings = [-1, 1].map(side => {
-      const wing = addGroup(THREE, bird, 'Gull wing', 0, .03, side * .05);
-      mesh(box, grey, 0, 0, side * .24, .16, .02, .46, wing);
-      return wing;
-    });
-    bird.userData = { i, wings };
-    return bird;
-  });
-  const action = createActionClock(2.4);
-  let time = 0;
-  return {
-    id: 'sea-gulls', object: flock, hit: createHitBox(THREE, flock, { radius: 1.4, y: 0 }),
-    onTap() { action.start(); sound('gullHat'); },
-    update(dt) {
-      time += dt;
-      const t = action.update(dt), swoop = t < 0 ? 0 : Math.sin(Math.PI * t / 2.4);
-      birds.forEach(bird => {
-        const { i, wings } = bird.userData, a = time * .5 + i * 2.1;
-        bird.position.set(1.6 * Math.cos(a), .3 * Math.sin(a * 2) - 1.2 * swoop, 1.2 * Math.sin(a));
-        bird.rotation.y = -a;
-        wings.forEach((wing, k) => { wing.rotation.x = (k ? 1 : -1) * (.3 + .35 * Math.sin(time * 5 + i)); });
-      });
-    },
-    reset() { action.reset(); time = 0; this.update(0); },
-  };
-}
 
 function createRockCrab(THREE, scene, kit, sound) {
   const { mesh, matte, round, box } = kit;

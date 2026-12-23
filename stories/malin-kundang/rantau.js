@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
-// The faraway port town (scene 3): a stone quay in golden afternoon light, plastered
+// The faraway port town (scene 4): a stone quay in golden afternoon light, plastered
 // warehouses with red tiled roofs, market stalls and strings of lanterns. Nothing here
 // looks like Malin's village (no gonjong roofs, no palms by the houses).
 export const QUAY_EDGE = 2.1;
