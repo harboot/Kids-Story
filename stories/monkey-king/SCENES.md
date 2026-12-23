@@ -29,7 +29,7 @@ dibuka lewat `?story=monkey-king`.
 - `magic.js` — `createGoldenStaff` (`grow(size)`: 3,2 = setinggi tiang, .08 = jarum; `twirl(0..1)`, berhenti di
   setengah putaran; `carry(tinggiTangan, tegak)` menjaga ujung bawah tidak menembus tanah), `createMagicCloud` (`rider`, `spin()`, `pose({ fly })`), `createMagicPuff` (asap emas,
   satu InstancedMesh), `createShapeShift` (`shift('bird' | 'rabbit' | 'pine' | null)`; setiap wujud memakai
-  ikat kepala emas kecil), `createMirrorClones` (salinan Wukong berbagi geometri/material dan meniru
+  ikat kepala emas kecil), `createMirrorClones` (salinan Wukong, bagian tiap sendi dicat jadi satu mesh, dan meniru
   posenya tiap frame; buat sebelum `mergeRigidParts`), `leapArc(t, h)`.
 - `horse.js` — `createWhiteHorse` (kuda putih, pelana merah-emas, `saddle`, `pose(dt, { walk, graze })`) dan
   `seatRider(THREE, horse, hero)` (pinggul di pelana, kanal `ride` = 1).

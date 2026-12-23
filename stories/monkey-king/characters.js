@@ -179,12 +179,22 @@ function dressWukong(THREE, kit, { cast, r, head, joint, hips, chest, neck, sway
     end.rotation.set(-.28, 0, s * .1);
     sway.push({ link: end, x: -.28, z: s * .1, phase: s, front: true });
   }
+  // Parts that never move on their own go straight onto the chest, so that they merge.
+  const settle = group => {
+    for (const part of [...group.children]) {
+      part.position.applyQuaternion(group.quaternion).add(group.position);
+      part.quaternion.premultiply(group.quaternion);
+      group.parent.add(part);
+    }
+    group.removeFromParent();
+  };
   // The crossed front of his shirt: two red bands with golden edges, meeting at the sash.
   for (const s of [-1, 1]) {
     const band = addGroup(THREE, chest, 'Shirt front', s * .055, .045, .112 + (s > 0 ? .008 : 0));
     band.rotation.z = -s * .3;
     mesh(box, red, 0, 0, 0, .05, .32, .014, band);
     mesh(box, gold, -s * .029, 0, .002, .01, .32, .016, band);
+    settle(band);
   }
   // The cloud collar: eight red petals with golden edges lying round his shoulders.
   for (let i = 0; i < 8; i++) {
@@ -194,6 +204,7 @@ function dressWukong(THREE, kit, { cast, r, head, joint, hips, chest, neck, sway
     mesh(round, gold, 0, -.004, 0, .078, .013, .078, petal);
     mesh(round, i % 2 ? red : dark, 0, .003, -.004, .062, .016, .062, petal);
     mesh(round, gold, 0, .014, .02, .014, .01, .014, petal);
+    settle(petal);
   }
   // Golden bracers and shin guards with red bands.
   for (const side of ['left', 'right']) {

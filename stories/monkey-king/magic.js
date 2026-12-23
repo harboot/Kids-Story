@@ -305,18 +305,68 @@ export function createShapeShift(THREE, kit, hero, puff, { forms = SHAPES, sound
 }
 
 /**
+ * Fewer draw calls for copies: the solid parts on the same joint become one mesh with
+ * their colours painted on. Parts that change on their own (the monkey's own mouth and
+ * smile, which have names) and hidden ones stay as they are.
+ */
+function paintTogether(THREE, root) {
+  const groups = new Map(), painted = new Map();
+  root.traverse(node => {
+    if (!node.isMesh || !node.visible || node.children.length || /^Monkey|hit area/.test(node.name)) return;
+    const { type, flatShading, transparent, map } = node.material;
+    if (!/Lambert|Standard/.test(type) || transparent || map) return;
+    const kind = `${type} ${flatShading}`, key = `${node.parent.uuid} ${kind}`;
+    if (!groups.has(key)) groups.set(key, { joint: node.parent, kind, parts: [] });
+    groups.get(key).parts.push(node);
+  });
+  for (const { joint, kind, parts } of groups.values()) {
+    if (parts.length < 2) continue;
+    if (!painted.has(kind)) {
+      const material = parts[0].material.clone();
+      material.color.set(0xffffff); material.emissive.set(0x000000);
+      material.vertexColors = true; material.side = THREE.DoubleSide;
+      painted.set(kind, material);
+    }
+    const positions = [], normals = [], colors = [], tint = new THREE.Color();
+    for (const part of parts) {
+      part.updateMatrix();
+      const baked = part.geometry.clone().applyMatrix4(part.matrix), flat = baked.index ? baked.toNonIndexed() : baked;
+      tint.copy(part.material.color).add(part.material.emissive);
+      for (const value of flat.attributes.position.array) positions.push(value);
+      for (const value of flat.attributes.normal.array) normals.push(value);
+      for (let i = 0; i < flat.attributes.position.count; i++) colors.push(tint.r, tint.g, tint.b);
+      baked.dispose();
+      part.removeFromParent();
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const mesh = new THREE.Mesh(geometry, painted.get(kind));
+    mesh.castShadow = parts.some(part => part.castShadow);
+    joint.add(mesh);
+  }
+}
+
+/**
  * Copies of a hero ("he plucked a hair, blew on it, and there were five of him!"): each
- * copy is a deep clone of the hero's object (shared geometry and materials) whose parts
- * follow the hero's pose every frame. Place them with `spots` ([x, z, yaw] around the
+ * copy is a deep clone of the hero's object (shared geometry and materials, the parts of
+ * a joint painted together) whose joints follow the hero's pose every frame. Place them with `spots` ([x, z, yaw] around the
  * hero, in its parent's space); `show(on)` brings them in (or away) with a puff, and
  * each copy hops on its own phase while shown. Build before mergeRigidParts.
  */
 export function createMirrorClones(THREE, parent, hero, { spots, puff = null, name = 'Wukong copy', sound = () => {} } = {}) {
   if (!Array.isArray(spots) || !spots.length) throw new TypeError('Mirror clones need spots');
-  const sourceNodes = [];
-  hero.object.traverse(node => sourceNodes.push(node));
+  // One model for all the copies: `sources` pairs each of its nodes with the hero's.
+  const heroNodes = [], pairs = new Map(), model = hero.object.clone(true);
+  hero.object.traverse(node => heroNodes.push(node));
+  let index = 0;
+  model.traverse(node => pairs.set(node, heroNodes[index++]));
+  paintTogether(THREE, model);
+  const sources = [];
+  model.traverse(node => sources.push(pairs.get(node)));
   const copies = spots.map(([x, z, yaw], i) => {
-    const object = hero.object.clone(true);
+    const object = model.clone(true);
     object.name = `${name} ${i + 1}`;
     // The copy's own hit areas and shape forms are not needed.
     object.traverse(node => { if (/hit area|shapes$/.test(node.name)) node.visible = false; });
@@ -349,8 +399,8 @@ export function createMirrorClones(THREE, parent, hero, { spots, puff = null, na
         if (!copy.object.visible) return;
         // Follow the hero's pose: every part below the root copies its source.
         for (let i = 1; i < copy.nodes.length; i++) {
-          const from = sourceNodes[i], to = copy.nodes[i];
-          if (!from || from.name !== to.name) continue;
+          const from = sources[i], to = copy.nodes[i];
+          if (!from) continue; // painted together: it moves with its joint
           to.position.copy(from.position); to.quaternion.copy(from.quaternion); to.scale.copy(from.scale);
           if (!/hit area|shapes$/.test(to.name)) to.visible = from.visible;
         }
