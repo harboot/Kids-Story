@@ -7,6 +7,7 @@ import { createFarmerScene } from './farmer-scene.js';
 import { createItScene } from './it-scene.js';
 import { createPilotScene } from './pilot-scene.js';
 import { createPoliceScene } from './police-scene.js';
+import { createTeacherScene } from './teacher-scene.js';
 
 export default {
   ...metadata,
@@ -20,6 +21,7 @@ export default {
       { id: 'it-engineer', build: createItScene },
       { id: 'chef', build: createChefScene },
       { id: 'farmer', build: createFarmerScene },
+      { id: 'teacher', build: createTeacherScene },
     ] };
   },
 };

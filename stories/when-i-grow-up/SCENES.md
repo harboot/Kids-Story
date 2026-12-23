@@ -96,3 +96,11 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `farm-life.js` — traktor dengan gerobak (`x`, `run`), sapi, lima ayam (`feed` membawa mereka ke makanan).
 - `farmer-scene.js` — tiap ketukan petani menjalankan pekerjaan berikutnya (`CHORES.order`): water, harvest, feed.
 - `createMeadow` punya pilihan `level(x, z)` untuk meratakan lereng jauh di jalur jalan.
+
+## Scene 9 — The Teacher (`teacher`)
+
+- `classroom.js` — gedung sekolah, kelas, dan properti yang bisa diketuk. `foam`, `whoosh`, `open` (buku), dan `ring` (lonceng) digerakkan
+  oleh scene. Pesawat kertas dan bus sekolah bergerak terus.
+- `chalk.js` — `DRAWINGS` adalah garis gambar kapur; `drawn` dan `there` mengatur titik kapur di papan, `fly` menampilkan makhluknya.
+  Gambar baru perlu garis di `DRAWINGS` dan makhluk dengan nama yang sama.
+- `teacher-scene.js` — tiap ketukan guru menjalankan pelajaran berikutnya (`LESSONS.order`): draw, volcano, read.
