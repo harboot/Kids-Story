@@ -5,7 +5,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
-import { mergeRigidParts } from './merge-parts.js';
+import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createBruno, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { buildSquareSet } from './square-scene.js';
@@ -274,7 +274,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const targets = [brunoTarget, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
   const things = [opening, giving, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
-  mergeRigidParts(THREE, scene); // fewer draw calls on phones
+  mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (many characters; no face here blinks or talks)
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,

@@ -72,8 +72,9 @@ export function mergeRigidParts(THREE, root) {
 // Stronger merge: parts on the same parent node whose materials differ only in colour
 // become one mesh with the colours in its vertices, the humanoid body parts included
 // (a hand is one mesh instead of six). A scene opts in by calling mergeColoredParts
-// instead of mergeRigidParts. Glowing parts only join parts with the very same material,
-// so lights may still twinkle. On top of the rules above, no other part may change its
+// instead of mergeRigidParts. Glowing parts, and parts whose material says
+// `userData.recolors` (its colour changes in play), only join parts with the very same
+// material, so lights may still twinkle. On top of the rules above, no other part may change its
 // colour, and nothing may use a character's `meshes` or `contacts` after the build.
 const FACE = new Set(['mouth', 'mouth corner', 'eye', 'iris', 'cream', 'eyebrow']); // what core/humanoid/animation-face.js moves
 const TEXTURES = ['map', 'alphaMap', 'aoMap', 'bumpMap', 'emissiveMap', 'envMap', 'lightMap', 'normalMap', 'specularMap', 'roughnessMap', 'metalnessMap'];
@@ -93,10 +94,13 @@ export function coloredMergeCandidates(root, { faces = false } = {}) {
   return list;
 }
 
+/** Whether a part keeps its own material in the merge, because that may change in play. */
+export const keepsMaterial = material => Boolean(material.emissive.getHex() || material.userData.recolors);
+
 // Everything but the colour that must be equal for two parts to become one mesh.
 function lookKey(mesh) {
   const { parent, material: m } = mesh;
-  return [parent.uuid, m.emissive.getHex() ? m.uuid : '', m.type, m.side, m.flatShading, m.roughness, m.metalness, m.opacity, m.alphaTest, m.fog,
+  return [parent.uuid, keepsMaterial(m) ? m.uuid : '', m.type, m.side, m.flatShading, m.roughness, m.metalness, m.opacity, m.alphaTest, m.fog,
     m.depthTest, m.depthWrite, m.toneMapped, m.wireframe, m.visible, mesh.castShadow, mesh.receiveShadow, mesh.renderOrder, mesh.frustumCulled, mesh.layers.mask].join('/');
 }
 

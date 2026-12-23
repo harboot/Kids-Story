@@ -1,5 +1,5 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { addGroup } from '../../core/geometry.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -252,7 +252,7 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
     update(0);
   }
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene); // many characters: fewer draw calls on phones
 
   return template.complete({
     update, reset, music,

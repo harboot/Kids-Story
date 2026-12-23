@@ -11,18 +11,10 @@ import { buildScene, measureScene } from './helpers/story-checks.mjs';
 // is checked by hand on a phone with ?fps.
 export const BUDGET = Object.freeze({ meshes: 700, triangles: 500000 });
 
-// Scenes already over the budget when it was set (2026-12-14). Each may not grow past
-// its ceiling; lower it (or remove the entry) when the scene is slimmed down.
-export const OVER_BUDGET = Object.freeze({
-  'pinocchio/show': { meshes: 900 },
-  'pinocchio/home': { meshes: 1100 },
-  // Five Wukongs for a few seconds (four mirror clones, about 70 meshes each) beside the
-  // Emperor, three soldiers and two fairies (all Universal Humanoids): about 830 at rest.
-  'monkey-king/heaven': { meshes: 1100 },
-  // The four heroes, the bun seller, the farmer and two kite children are all Universal
-  // Humanoids (about 70 meshes each) in a busy village: about 740.
-  'monkey-king/west': { meshes: 800 },
-});
+// Scenes allowed over the budget, as 'story/scene': { meshes: ceiling }. None now: the
+// crowded ones merge their characters (mergeColoredParts in core/merge-parts.js). Try that
+// before adding a scene here.
+export const OVER_BUDGET = Object.freeze({});
 
 for (const meta of Object.values(storyMetadata)) test(`${meta.id}: every scene stays within the performance budget`, async () => {
   const story = (await import(`../stories/${meta.id}/index.js`)).default;

@@ -145,6 +145,7 @@ function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps =
 export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, alive = true, human = false, pedestal = 0, book = false, show = false, lie = false, lively = false, parent = scene } = {}) {
   const look = LOOKS.pinocchio;
   const skin = lambert(THREE, human ? look.skin : look.wood);
+  skin.userData.recolors = true; // wood becomes skin (becomeBoy), also after core/merge-parts.js
   const character = createHumanoidCharacter({
     version: 1, id: 'pinocchio',
     body: { preset: 'slim', height: look.height, headSize: 1, armThickness: .78, legThickness: .8, handSize: 1.15 },
