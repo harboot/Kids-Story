@@ -3,6 +3,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { turnToward } from '../../core/story-timeline.js';
 import { createBirds, createButterflies, createReaction } from './ambient.js';
+import { TOWERS, createMeadow, createSkyline } from './skyline.js';
 import { addHouse } from './town.js';
 
 // The crossroads of scene 3: two wide streets that run on to the horizon, zebra crossings
@@ -52,6 +53,13 @@ export function createCrossroads(THREE, scene, kit, { sound = () => {} } = {}) {
   for (const s of [-1, 1]) { block(white, s * 6.1, .002, -s * C.lane, .2, .016, 2.3); block(white, s * C.lane, .002, -s * 6.1, 2.3, .016, .2); }
   for (let d = 8; d < 57; d += 3) for (const s of [-1, 1]) { block(white, s * d, .002, 0, 1.3, .016, .14); block(white, 0, .002, s * d, .14, .016, 1.3); }
   tube(0xe8503c, 0, .1, 0, .78, .84, .2, 18); tube(white, 0, .205, 0, .64, .64, .02, 18);
+
+  // Grass in many greens with flowers and bushes, and the tall city far away.
+  createMeadow(THREE, town, kit, { half: H, blocked: (x, z) => {
+    for (const [bx, bz, w, d] of [C.school, C.station]) if (Math.abs(x - bx) < w / 2 + .7 && Math.abs(z - bz) < d / 2 + .7) return true;
+    return CROSS_HOUSES.some(([hx, hz, , w, d]) => Math.hypot(x - hx, z - hz) < Math.hypot(w, d) / 2 + .4) || TOWERS.some(([tx, tz, w]) => Math.hypot(x - tx, z - tz) < w) || CROSS_TREES.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < .6) || Math.hypot(x - C.fountain[0], z - C.fountain[1]) < 2.4;
+  } });
+  createSkyline(THREE, town, kit);
 
   // School: long, two rows of windows, a clock gable, a flag; station: blue door, lamp, star badge.
   const [sx, sz, sw, sd, sh] = C.school, front = sz + sd / 2;

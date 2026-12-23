@@ -105,3 +105,4 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - AR placement reliability: prepare model before scanning, automatic first placement after a stable 500 ms hit, explicit DOM button/screen input and bounded recent-hit grace; optional local debug overlay.
 
 - AR Android follow-up: relax plane acceptance and initial stability, extend manual hit grace, remove raw camera photo capture entirely, retain native screenshot clean view with Harboot watermark inside the XR overlay.
+- When I Grow Up: a scene's `humanView` may name several figures (`targetIds`, `objects`) that share one view and are all hidden while it is open.

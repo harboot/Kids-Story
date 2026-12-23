@@ -200,5 +200,8 @@ export function childLook(which, { hat, copies }) {
 }
 
 export const createWorker = (THREE, parent, kit, who, options) => createPerson(THREE, parent, kit, LOOKS[who], options);
+/** Tapping either child shows the scene through their eyes: one shared view, both children hidden (story shell, `humanView`). */
+export const childrenView = (children, { eye, look }) => ({ targetIds: children.map(child => child.id), objects: children.map(child => child.object), position: [...eye], target: [...look] });
+
 export const createChild = (THREE, parent, kit, which, { hat, copies = 'cheer', ...options }) =>
   createPerson(THREE, parent, kit, childLook(which, { hat, copies }), options);

@@ -7,6 +7,7 @@ import { FIRE_INTRO, FIRE_LAYOUT, FIRE_POSE, FIRE_STEPS, HOSE, HOSE_CINEMATIC, f
 import { CHECKUP, DOCTOR_INTRO, EXAM, EXAM_CINEMATICS, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
 import { CROSSING, CROSSING_CINEMATIC, POLICE_INTRO, POLICE_LAYOUT, POLICE_POSE, POLICE_STEPS, policeGround } from '../stories/when-i-grow-up/police-scene.js';
 import { CROSSROADS, CROSS_HILLS, CROSS_HOUSES, CROSS_TREES } from '../stories/when-i-grow-up/crossroads.js';
+import { TOWERS } from '../stories/when-i-grow-up/skyline.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
@@ -167,6 +168,8 @@ test('police: both streets are clear of houses, trees and hills all the way', ()
   for (const [x, z, w, d] of [CROSSROADS.school, CROSSROADS.station]) { assert.ok(Math.abs(x) - w / 2 > CROSSROADS.half + 1 && Math.abs(z) - d / 2 > CROSSROADS.half + 1); }
   for (const [x, z] of CROSS_TREES) clear(x, z, 1.4, 'a tree');
   for (const [x, , z, r] of CROSS_HILLS) clear(x, z, r, 'a hill');
+  assert.equal(TOWERS.length, 36);
+  for (const [x, z, w] of TOWERS) { clear(x, z, w / 2 + .4, 'a tower'); for (const [hx, hz, , hw, hd] of CROSS_HOUSES) assert.ok(Math.hypot(x - hx, z - hz) > Math.hypot(hw, hd) / 2 + w * .72, 'a tower stands in a house'); }
 });
 
 test('police: nobody crosses in front of a moving car, in the opening and at every story tap', () => {
@@ -196,4 +199,36 @@ test('police: nobody crosses in front of a moving car, in the opening and at eve
     assert.ok(parts[0].getWorldPosition(point).z * before < 0, 'the ducks are on the other side');
   }
   loader.unload();
+});
+
+test('firefighter: the dog faces the burning bin and barks, in the opening and at the story tap', () => {
+  const { loader, scene } = buildScene(FACTORIES, 0), S = FIRE_STEPS;
+  const dog = scene.tapTargets.find(entry => entry.id === 'dog').object, bin = at(scene, 'litter-bin');
+  const facing = () => { const p = at(scene, 'dog'), d = Math.atan2(bin.x - p.x, bin.z - p.z) - dog.rotation.y; return Math.cos(d); };
+  const jaw = named(scene, 'Station dog jaw');
+  const wide = seconds => { let most = 0; for (let i = 0; i < seconds * 60; i++) { scene.update(1 / 60); most = Math.max(most, jaw.rotation.x); } return most; };
+  assert.ok(wide(S.out[0]) > .4 && facing() > .98, 'he barks at the fire');
+  run(scene, S.settle + 1 - S.out[0]);
+  assert.ok(wide(2) < .01 && facing() < .5, 'the fire is out: quiet, looking round again');
+  scene.tapTargets.find(entry => entry.id === 'firefighter').onTap({});
+  assert.ok(wide(1.6) > .4 && facing() > .9, 'he barks when it smoulders again');
+  loader.unload();
+});
+
+test('either child opens the same view through the children\'s eyes', () => {
+  FACTORIES.forEach((entry, index) => {
+    const { loader, scene } = buildScene(FACTORIES, index), view = scene.humanView;
+    run(scene, 16);
+    assert.deepEqual(view.targetIds, ['girl', 'boy']);
+    assert.deepEqual(view.objects, view.targetIds.map(id => scene.tapTargets.find(target => target.id === id).object));
+    assert.ok(view.position[1] > 1.2 && view.position[1] < 1.5, 'at a child\'s eye height');
+    // Nothing solid right in front of the eyes, and the main character is in plain sight.
+    for (const object of view.objects) object.visible = false;
+    scene.scene.updateMatrixWorld(true);
+    const eye = new THREE.Vector3(...view.position), direction = new THREE.Vector3(...view.target).sub(eye), reach = direction.length();
+    const solid = []; scene.scene.traverseVisible(node => { if (node.isMesh && node.material.visible !== false && !node.isInstancedMesh) solid.push(node); });
+    const first = new THREE.Raycaster(eye, direction.normalize(), .05, reach + 1).intersectObjects(solid, false)[0];
+    assert.ok(!first || first.distance > reach * .6, `${entry.id}: ${first?.object.name || first?.object.parent?.name} blocks the view at ${first?.distance.toFixed(2)} m`);
+    loader.unload();
+  });
 });
