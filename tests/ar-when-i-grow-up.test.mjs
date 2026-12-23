@@ -6,6 +6,7 @@ import { AR_TRUCK_CYCLE, AR_TRUCK_LENGTH, AR_TRUCK_STEPS as S, createFireTruckAR
 import { AR_SYRINGE_CYCLE, AR_SYRINGE_HEIGHT, AR_SYRINGE_STEPS as D, SYRINGE, createSyringeAR } from '../stories/when-i-grow-up/ar-syringe.js';
 import { AR_POLICE_CYCLE, AR_POLICE_HEIGHT, AR_POLICE_STEPS as P, createPoliceAR } from '../stories/when-i-grow-up/ar-police.js';
 import { AR_PILOT_CYCLE, AR_PILOT_HEIGHT, AR_PILOT_STEPS as F, AR_PLANE_SPAN, createPilotAR } from '../stories/when-i-grow-up/ar-pilot.js';
+import { AR_BUILDER_HEIGHT, AR_DIGGER_CYCLE, AR_DIGGER_LENGTH, AR_DIGGER_STEPS as B, AR_HEAPS, createDiggerAR } from '../stories/when-i-grow-up/ar-digger.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -246,4 +247,45 @@ test('pilot: an open arm shows the plane', () => {
   const { at, to } = setup({ create: createPilotAR });
   to(middle(F.show));
   assert.ok(at('rightShoulder').x - at('rightWrist').x > .07, 'toward the plane');
+});
+
+test('digger: small on the floor with the builder beside it, as tall as the digger', () => {
+  const { content, object, find, at, box } = setup({ create: createDiggerAR });
+  const scale = AR_DIGGER_LENGTH / 5, digger = box(find('Digger')), builder = box(find('Builder'));
+  const length = box(find('Digger cab')).max.z - digger.min.z;
+  assert.ok(Math.abs(length - AR_DIGGER_LENGTH) < .04, `${length} m long`);
+  assert.ok(Math.abs(at('Digger driver').y - .51 * scale) < .002, 'the driver sits as in the scene');
+  assert.ok(digger.min.y > -.003 && digger.min.y < .01, `on the floor: ${digger.min.y}`);
+  assert.ok(Math.abs(builder.max.y - AR_BUILDER_HEIGHT) < .05 && Math.abs(at('Builder').y) < .002, `${builder.max.y} m`);
+  assert.ok(builder.max.x < -1.7 * scale, 'clear of the turning cab');
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 300, `${meshes} meshes`);
+});
+
+test('digger: it scoops from one heap and tips the soil onto the other, smoothly and above the floor', () => {
+  const { find, at, box, to } = setup({ create: createDiggerAR });
+  const scale = AR_DIGGER_LENGTH / 5, figure = find('AR building site'), bucket = find('Digger bucket'), soil = find('Soil');
+  const local = name => figure.worldToLocal(at(name)), names = ['Digger bucket', 'Digger stick', 'leftWrist', 'rightWrist'];
+  names.forEach(name => assert.ok(find(name), name));
+  let last = names.map(at), full = 0, dumped = null, lowest = 9;
+  to(AR_DIGGER_CYCLE + 1, clock => {
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .02, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+    const low = box(bucket).min.y;
+    lowest = Math.min(lowest, low);
+    assert.ok(low > -.002, `bucket at ${low} m, ${clock.toFixed(2)}`);
+    if (soil.scale.x > .26 && !full) { full = clock; const p = local('Digger bucket'); assert.ok(Math.hypot(p.x - AR_HEAPS.front[0], p.z + .3 - AR_HEAPS.front[1]) < .5, 'full at the heap in front'); }
+    if (full && dumped === null && soil.scale.x < .05) dumped = figure.worldToLocal(soil.getWorldPosition(new THREE.Vector3()));
+  });
+  assert.ok(lowest < .3 * scale, `it reaches down to ${lowest / scale}`);
+  assert.ok(full && dumped && Math.hypot(dumped.x - AR_HEAPS.side[0], dumped.z - AR_HEAPS.side[1]) < .6, `emptied at ${dumped?.toArray()}`);
+  assert.ok(dumped.y > .8, 'above the heap');
+});
+
+test('digger: the builder points at the heap while it digs', () => {
+  const { find, to } = setup({ create: createDiggerAR });
+  to(middle(B.point));
+  const arm = part => find('Builder').getObjectByName(part).getWorldPosition(new THREE.Vector3()), way = arm('leftWrist').sub(arm('leftShoulder'));
+  assert.ok(way.x > .06 && way.z > .03, way.toArray().join());
 });
