@@ -105,6 +105,10 @@ objects to see them react.
   name with the browser's English voice (`audio.speak`, the only spoken words). Nothing
   is counted, required or saved, and there are no hints (user, 2026-12-16). See
   `stories/abc-land/SCENES.md`.
+- Every AR model (`arModels`) has a soft shadow on the real surface: `createSoftShadow`
+  in `core/ar/ar-shadow.js`, under each figure that stands apart, shrinking
+  (`setHeight`) while a figure jumps or floats (user, 2026-12-23).
+  `tests/ar-shadow.test.mjs` checks every story.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 
