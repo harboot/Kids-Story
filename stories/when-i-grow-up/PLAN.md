@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, dan scene 3 The Police Officer selesai** (2026-12-23). Berikutnya scene 4 The Pilot.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, dan scene 4 The Pilot selesai** (2026-12-23). Berikutnya scene 5 The Builder.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -81,13 +81,14 @@ scene3: The Police Officer (`police`) — selesai
   sekolah, mobil polisi, helikopter, air mancur, bebek, ibu, anak kecil, dua anak.
 - Teks: "Stop, cars! The police officer raises his arms so everyone can cross safely. He helps a lost child find Mum, too."
 
-scene4: The Pilot (`pilot`)
-- Lokasi: bandara saat matahari terbit; setelah lepas landas scene berada di atas lautan awan dengan pesawat di tengah.
-- Cinematic: pilot memeriksa roda dan sayap → naik, memakai headset, menyalakan tombol → petugas memberi tanda dengan
-  tongkat menyala → pesawat melaju dan naik → menembus awan, matahari emas, kawanan burung jauh di samping.
-- Kamera: rendah di landasan, sejajar pesawat saat naik, berakhir di samping kokpit terbuka seperti rumah boneka.
-- Klik: pilot (story tap: pesawat miring pelan dan berputar mengelilingi awan), baling-baling, awan (berbentuk hewan),
-  balon udara, burung, pulau di bawah, jendela penumpang (dua anak melambai), pesawat kertas.
+scene4: The Pilot (`pilot`) — selesai
+- Lokasi: bandara kecil saat matahari terbit (terminal, menara, hanggar, landasan bebas, kota di kejauhan); setelah lepas
+  landas scene berada di atas lautan awan dengan pesawat baling-baling terbuka di tengah.
+- Cinematic (13,4 dtk): pilot memeriksa roda, memberi hormat, naik, memakai headset dan menyalakan panel → petugas mengayunkan
+  tongkat menyala → pesawat melaju dan naik → keluar lewat celah awan ke cahaya emas.
+- Klik: pilot (bergantian: berputar mengelilingi awan, terbang menembus tiga cincin, menggambar hati dari asap), baling-baling,
+  awan berbentuk domba, paus, kelinci, dan siput, balon udara, tukang roti dan nenek di balon, angsa, pesawat kertas,
+  dua anak (sudut pandang dari kursi belakang).
 - Teks: "Seat belts on! The pilot checks every button, and the plane zooms up, up, up above the fluffy clouds."
 
 scene5: The Builder (`builder`)
