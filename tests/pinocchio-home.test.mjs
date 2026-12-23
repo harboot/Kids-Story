@@ -21,7 +21,7 @@ const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); 
 
 test('home: the last scene of the ten, turning only round the workshop front', () => {
   assert.equal(FACTORIES.length, 11);
-  assert.equal(FACTORIES[8].id, 'home');
+  assert.equal(FACTORIES[9].id, 'home');
   const { loader, scene } = build();
   assert.ok(scene.config.turnLimit > 0 && scene.config.turnLimit < Math.PI / 2);
   loader.unload();
