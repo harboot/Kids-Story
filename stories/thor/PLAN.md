@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–6 selesai dibuat** (2026-12-23). Scene 7 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–7 selesai dibuat** (2026-12-23). Scene 8 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -89,8 +89,13 @@ scene6: The Funny Bride (`bride`)
   jendela, gaun, sepatu, meja jahit, kotak topi, kotak perhiasan, pita, lampu gantung bunga.
 - Teks: "Loki had a clever plan: Thor would dress up as the bride! Freya lent him a long white dress and her golden necklace. But the veil was much too short to hide his big red beard."
 
-scene7: The Goat Chariot
-- Thor yang berkerudung naik kereta dua kambing menembus awan badai, Loki duduk di sampingnya.
+scene7: The Goat Chariot (`chariot`)
+- Lokasi: tinggi di langit saat badai senja; awan, puncak gunung, dan hujan melintas di bawah dan di belakang kereta.
+- Cinematic: kereta datang dari balik awan → Thor berseru "Faster!" → petir menyambar di kejauhan → dua kambing melompati
+  awan badai, kerudung Thor terangkat, dan Loki membungkuk ketakutan → Thor tertawa.
+- Klik: Thor (story tap: "Faster!", lompat melewati awan badai; bergantian dengan tertawa dan mengangkat tangan), Loki,
+  dua kambing, kereta, awan hujan kecil, Angin Utara, dua gagak, ular laut raksasa, pulau terbang, bulan.
+- Teks: "Thor jumped into his chariot with Loki, and his two strong goats galloped across the sky. Thunder rolled, lightning flashed, and the bride’s veil flew in the wind. “Faster!” roared Thor."
 
 scene8: The Giant Feast
 - Thor makan ikan, roti, dan kue sampai tumpukan piring menjulang. Thrym heran melihat pengantinnya.

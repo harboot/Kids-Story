@@ -53,7 +53,7 @@ export function createGoat(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
   const react = createReaction(v => sound(v ? 'bleat' : 'goatBell'), { variations: 2 });
   let time = x * 1.3 + z, hop = 0, chew = 0, look2 = 0;
   const goat = {
-    id, name: look.name, object, look: 0,
+    id, name: look.name, object, look: 0, /** 0..1: he gallops (Thor's chariot). */ run: 0,
     hit: createHitBox(THREE, object, { y: .95, radius: .85, name: `${look.name} hit area` }),
     onTap: react.onTap,
     update(dt) {
@@ -62,19 +62,20 @@ export function createGoat(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       time += step; hop += step * 6.2; chew += step * 5.5;
       look2 += Math.max(-1.5 * step, Math.min(1.5 * step, goat.look - look2));
       const bounce = Math.sin(hop);
-      body.position.y = .82 + .3 * jumping * bounce * bounce + .008 * Math.sin(time * 1.8);
-      body.rotation.x = -.16 * jumping * bounce;
-      for (const { leg, f } of legs) leg.rotation.x = f * .42 * jumping * bounce;
+      const run = goat.run, stride = hop + (id === 'tanngrisnir' ? 0 : 1.3);
+      body.position.y = .82 + .3 * jumping * bounce * bounce + .008 * Math.sin(time * 1.8) + .07 * run * Math.sin(stride);
+      body.rotation.x = -.16 * jumping * bounce + .07 * run * Math.cos(stride);
+      for (const { leg, s, f } of legs) leg.rotation.x = f * .42 * jumping * bounce + .62 * run * (1 - .6 * jumping) * Math.sin(stride + (f > 0 ? 0 : 2.2) + s * .3);
       // Now and then he lowers his head to the grass.
-      const graze = ease((Math.sin(time * .42) - .35) / .4) * (1 - amount);
-      neck.rotation.x = .75 * graze - .22 * calling + .03 * Math.sin(time * 1.1);
+      const graze = ease((Math.sin(time * .42) - .35) / .4) * (1 - amount) * (1 - run);
+      neck.rotation.x = .75 * graze - .22 * calling + .03 * Math.sin(time * 1.1) + run * (.22 + .08 * Math.sin(stride + .8));
       neck.rotation.y = .3 * look2 * (1 - graze);
       head.rotation.x = -.25 * calling + .1 * graze; head.rotation.z = .08 * Math.sin(time * .7) * (1 - calling);
       jaw.rotation.x = .1 + .08 * Math.sin(chew) * (1 - calling) + .3 * calling * (.6 + .4 * Math.sin(chew * .8));
       tail.rotation.z = .3 * Math.sin(time * 3.1) * (.35 + amount * .6);
       ears.forEach((ear, i) => { ear.rotation.z = (i ? 1 : -1) * (.1 * Math.sin(time * 1.4 + i) - .25); });
     },
-    reset() { react.reset(); time = x * 1.3 + z; hop = chew = look2 = 0; goat.look = 0; goat.update(0); },
+    reset() { react.reset(); time = x * 1.3 + z; hop = chew = look2 = 0; goat.look = goat.run = 0; goat.update(0); },
   };
   goat.update(0);
   return goat;

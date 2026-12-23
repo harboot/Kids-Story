@@ -73,6 +73,11 @@ export const SOUNDS = Object.freeze({
   wedding: bell([69, 74, 74, 74, 69, 76, 73, 74], .022, { step: .27, duration: .5, wave: 'triangle' }),
   puff: [noise(60, 80, .45, .04, 0, .8, .1), noise(76, 66, .4, .022, .35, .8)],
   coo: [tone(62, 65, .22, .026), tone(65, 61, .4, .026, .26), noise(64, 54, .5, .022, .2, 1, .1)],
+  gallop: Array.from({ length: 9 }, (_, i) => noise(i % 3 ? 56 : 51, 44, .09, .03, i * .17 + (i % 3 ? 0 : .04), 2)),
+  hyah: [tone(52, 62, .2, .04), tone(62, 57, .34, .036, .22)],
+  wind: [noise(56, 74, 1.5, .03, 0, .8, .4)],
+  drizzle: Array.from({ length: 8 }, (_, i) => noise(84 + i % 3 * 3, 78, .06, .018, i * .13, 3)),
+  serpent: [tone(43, 55, .8, .034), tone(55, 48, .7, .03, .75), noise(66, 52, .6, .026, .3, .9)],
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 

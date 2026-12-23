@@ -25,6 +25,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `bride.js` — `createBride(THREE, thor, kit)`: baju pengantin di atas baju Thor (`worn`, `veil`, `drop`, `lift`, `swirl`);
   panggil `update` sesudah `thor.update`. Untuk scene 6–9.
 - `wardrobe.js` — `createWardrobe` (`toss(t)`, `screen.shake`, `mirror.shine`), `createDoves` (`carry`), `wardrobeGround`.
+- `chariot.js` — `createChariot` (lantai y = 0, roda di bawahnya; `spin`, `ropes(tangan, kerah)`).
+- `stormsky.js` — `createStormSky` (`speed`, `rain`): kereta diam, langit yang bergerak melawan `STORM.heading`.
+- `goat.run` (0..1) membuat kambing berlari; pose `drive` membuat Thor memegang tali; `bride.wind` mengibarkan kerudung.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -74,3 +77,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - Opening 13,6 dtk (`BRIDE_STEPS`): Thor berganti baju saat dadanya tertutup sekat (4,4–5,0), jadi pergantiannya tidak terlihat.
 - Kepang janggut Thor harus tetap menggantung di bawah kerudung; tes memeriksanya.
 - Ketuk Thor: bergantian antara berputar (`TWIRL_CINEMATIC`) dan reaksinya. Pose baru di `thor.js`: `curtsy`.
+
+## Scene 7: The Goat Chariot (`chariot-scene.js`)
+
+- Kereta, Thor, Loki, dan kambing ada dalam satu grup `Ride` di tempat Thor; lompatan mengangkat seluruh grup.
+- Opening 13,2 dtk (`CHARIOT_STEPS`), story tap `GALLOP_CINEMATIC`. Petir memakai `createThunder` di kejauhan.
+- Sisi kiri Thor adalah +x lokal, jadi tangan kanannya memegang tali kambing pertama (−x).
