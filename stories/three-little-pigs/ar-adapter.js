@@ -2,6 +2,7 @@
 // story's own pigs close together, each with a building material: Pip a sheaf of
 // straw, Pod a bundle of sticks, Penny a stack of bricks. Each has a program of
 // gestures, and now and then all three cheer together. Silent and automatic (no taps).
+import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
@@ -13,6 +14,7 @@ export const AR_PIGS_CYCLE = 16; // seconds until the program starts again
 
 const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const HOP = .16; // how high a cheering pig jumps (story units)
 const EDGE = .5; // seconds to ease into and out of a gesture
 
 export const AR_PIG_SPOTS = Object.freeze({
@@ -91,7 +93,7 @@ const GESTURES = {
       turn('leftShoulder', -2.2 * k, 0, .6 * k);
     } else both(turn, LIFT.x * k, 0, LIFT.elbow * k);
     turn('head', -.15 * k);
-    pose.hop += Math.sin(t * TAU / 1.3) ** 2 * .16 * k;
+    pose.hop += Math.sin(t * TAU / 1.3) ** 2 * HOP * k;
     pose.shed = k > .8;
   },
 };
@@ -170,6 +172,9 @@ function createHolder({ THREE, figure, reducedMotion, straw }, kind) {
   const turn = createRigRotator(pig.character), spec = HOLD[kind], held = spec.build(THREE, pig.root);
   const hat = kind === 'pod' ? pig.root.getObjectByName('Straw hat') : null;
   const gloves = spec.hands.map(side => pig.character.joints.get(`${side}Wrist`).getObjectByName('Glove'));
+  // Under the feet, on the surface: it shrinks and fades as the pig jumps.
+  const { x: homeX, z: homeZ } = AR_PIG_SPOTS[kind];
+  const shadow = createSoftShadow(THREE, figure, { radius: .5, opacity: .6, x: homeX, y: .01, z: homeZ, name: `AR ${kind} shadow` });
   const point = new THREE.Vector3(), sum = new THREE.Vector3();
   let shedWait = 0;
   mergeRigidParts(THREE, pig.root);
@@ -186,6 +191,7 @@ function createHolder({ THREE, figure, reducedMotion, straw }, kind) {
         GESTURES[gesture](turn, smooth(t / EDGE) * smooth((seconds - t) / EDGE), t, t / seconds, pose, kind);
       }
       pig.character.root.position.y += pose.hop * calm;
+      shadow.setHeight(pig.character.root.position.y / HOP);
       if (hat) { hat.position.y += pose.hat * .45 * calm; hat.rotation.y = pose.hatTurn; }
       // What the pig carries follows the hands, and stays upright.
       sum.set(0, 0, 0);

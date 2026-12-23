@@ -3,6 +3,7 @@
 // close by. Silent and automatic (no taps), like the dinosaurs' AR models.
 import { createSceneKit } from '../../core/scene-kit.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
+import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { buildFish } from './swimmers.js';
@@ -49,17 +50,6 @@ function createFishRing(context, parent) {
   };
 }
 
-// A faint shadow on the real surface, so the gap below her tail can be seen.
-function addFloorShadow(THREE, parent) {
-  for (const [radius, y] of [[.2, .003], [.13, .005]]) {
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(radius, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x0b2530, transparent: true, opacity: .16, depthWrite: false }));
-    shadow.name = 'AR floor shadow';
-    shadow.position.y = y;
-    parent.add(shadow);
-  }
-}
-
 export function createLittleMermaidAR({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group();
   object.name = 'AR Little Mermaid';
@@ -85,7 +75,8 @@ export function createLittleMermaidAR({ THREE, reducedMotion = () => false }) {
   const kit = createSceneKit(THREE, figure, { flatShading: true });
   const ring = createFishRing({ THREE, kit }, figure);
   for (const f of ring.fish) mergeRigidParts(THREE, f.root);
-  addFloorShadow(THREE, object);
+  // A soft shadow on the real surface, so the gap below her tail can be seen.
+  const shadow = createSoftShadow(THREE, object, { radius: .3, opacity: .45 });
   object.traverse(node => { if (node.isMesh) { node.castShadow = false; node.receiveShadow = false; } });
 
   let time = 0, untilAction = AR_FIRST_ACTION, acting = 0, room = 0, untilBubble = 0;
@@ -112,6 +103,7 @@ export function createLittleMermaidAR({ THREE, reducedMotion = () => false }) {
     const wide = acting > 0 || untilAction < ROOM_LEAD;
     room = Math.max(0, Math.min(1, room + (wide ? 1 : -.6) * dt / ROOM_LEAD));
     hero.update(dt, time);
+    shadow.setHeight((hero.root.position.y + .12) / .7); // from the bottom of her bobbing to the top of a cheer
     ring.update(dt, time, room * room * (3 - 2 * room));
     updateBubbles(dt);
   }

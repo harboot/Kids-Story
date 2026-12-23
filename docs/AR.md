@@ -74,7 +74,7 @@ Next: validate all ten scenes on Android.
 
 The Little Mermaid, last scene (11, The Complete Story): the AR button is only on this
 reading page. It shows the Little Mermaid model of scene 1, one meter from
-fin to head, floats 15 cm above the surface with a faint shadow below. Bubbles rise
+fin to head, floats 15 cm above the surface with a soft shadow below. Bubbles rise
 within about 30 cm of her body and six small fish circle her at 17–37 cm. She spins
 or cheers by herself (first after 3.5s, then every 7s); the fish give way just before
 that, up to about 57 cm, and come back. Silent, no taps, same shared controls
@@ -84,7 +84,9 @@ The Three Little Pigs, last scene (11, The Complete Story): Pip, Pod and Penny s
 close together, one meter across in all. Pip holds a sheaf of straw, Pod a bundle of
 sticks, Penny a stack of three bricks. Each has its own program of gestures over 16 s
 (Pip dances, waves, giggles; Pod shows his sticks, marches, hops his hat; Penny tosses
-a brick, shows her bricks, sways), ending with one cheer all together
+a brick, shows her bricks, sways), ending with one cheer all together. Each has a soft
+shadow under the feet that shrinks and fades while the pig is in the air
+(`core/ar/ar-shadow.js`, also under the Little Mermaid)
 (`stories/three-little-pigs/ar-adapter.js`). The row faces the viewer: a factory may
 return its own `yaw` instead of the usual 45 degrees. Not yet validated on Android.
 
