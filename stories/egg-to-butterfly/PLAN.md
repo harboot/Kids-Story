@@ -1,0 +1,93 @@
+# From Egg to Butterfly — Rencana cerita (10 scene)
+
+Status: **persiapan dan scene 1 selesai dibuat** (2026-12-24 WIB). Scene 2–10 dan penutup belum.
+Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
+Garis besar 10 scene disetujui pengguna (2026-12-23).
+
+## 1. Prinsip
+
+- Seluruh cerita dilihat dari dunia serangga: daun sebesar atap, rumput setinggi pohon, tetes embun sebesar bola.
+- **Mila menjadi pusat kamera** di setiap scene (`milaPose` di `camera.js`), dari telur sampai kupu-kupu.
+- Jenisnya kupu-kupu raja (monarch), jadi faktanya bisa diperiksa: telur di balik daun milkweed, menggantung membentuk J,
+  kepompong hijau dengan titik emas. Ukuran benda dibuat ramah anak, tidak sesuai skala.
+- Pembuka paling lama 14 detik, satu teks pendek per scene. Ketukan pada Mila bergantian memutar tiga aksi.
+- Ketuk Otto: sudut pandang siput, tombol BACK untuk kembali.
+- Tiap scene punya tempat, cuaca, dan waktu sendiri. Langit berawan, tanah tidak satu warna, banyak benda kecil yang bergerak sendiri.
+- Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit.
+
+## 2. Tokoh (desain asli)
+
+- **Mila**: telur krem bergaris → ulat mungil pucat berkepala hitam → ulat belang kuning, hitam, putih → kepompong → kupu-kupu raja.
+- **Otto**, siput kecil yang ramah. Ia ada di setiap scene dan melihat Mila tumbuh.
+- **Ibu Mila**, kupu-kupu raja di scene 1. Di scene 10 Mila mengulang yang dilakukan ibunya.
+- Tamu per scene: lebah, belalang, kutu kayu, cacing, semut (scene 1), burung lapar (scene 5).
+
+## 3. Scene
+
+scene1: The Tiny Egg (`egg`) — selesai
+- Lokasi: balik daun milkweed di taman pagi, dengan embun, bunga raksasa, pagar, dan rumah di kejauhan.
+- Cinematic (13,9 detik): Ibu Mila terbang melewati bunga → hinggap di bawah daun dan melengkungkan perutnya → satu telur
+  menempel → ia terbang pergi → cahaya pagi menyinari telur, bayi Mila terlihat tidur di dalamnya.
+- Klik telur, bergantian: kulit telur menjadi bening dan bayi Mila menggeliat; tetes embun besar membuat gelang pelangi;
+  angin mengayun telur seperti lonceng di tengah kelopak bunga.
+- Klik lain: Otto (sudut pandang siput), Ibu Mila, embun, lebah, belalang, kutu kayu, cacing, barisan semut, jamur, dandelion,
+  bunga lonceng, kaleng penyiram.
+- Teks: "Under a green leaf, a butterfly leaves one tiny egg. Shh! Somebody very small is growing inside."
+
+scene2: Hello, World! (`hatch`)
+- Lokasi: daun yang sama dari dekat, siang yang cerah, beberapa hari kemudian.
+- Cinematic: telur bergoyang dan menggelap di ujungnya → Mila menggigit lubang kecil → kepalanya keluar → ia memakan kulit telurnya.
+- Teks: "Crack, crack, pop! A tiny caterpillar climbs out. Her name is Mila, and she is hungry."
+
+scene3: Munch, Munch, Munch (`feast`)
+- Lokasi: di atas pucuk milkweed yang tinggi, dengan pemandangan seluruh taman.
+- Cinematic: gigitan pertama → tepi daun habis berbaris → daun demi daun berlubang → perut Mila membulat.
+- Teks: "Munch, munch, munch! Mila eats milkweed leaves all day long. It is the only food she likes."
+
+scene4: A Bigger Coat (`growing`)
+- Lokasi: kebun sayur di sore keemasan, di batang yang tenang.
+- Cinematic: kulit Mila terasa sempit → ia diam → kulit lama terbuka dan ia merangkak keluar, lebih besar dan lebih belang.
+- Teks: "Oh no, her skin is too small! Mila wriggles out of it, and now she is big and stripy."
+
+scene5: Hide from the Bird (`rain`)
+- Lokasi: taman saat hujan, genangan dan daun yang menjadi payung.
+- Cinematic: awan gelap → tetes hujan besar → bayangan burung lewat → Mila bersembunyi di balik daun → burung pergi, pelangi muncul.
+- Teks: "Drip, drop! A hungry bird is looking for lunch. Quick, Mila, hide under the leaf!"
+
+scene6: Hanging Upside Down (`hanging`)
+- Lokasi: ranting pohon apel yang tinggi saat matahari terbenam.
+- Cinematic: Mila memanjat → memilih ranting → memintal bantalan sutra → menggantung membentuk huruf J.
+- Teks: "Mila is full. She climbs up high, spins a little silk and hangs upside down like the letter J."
+
+scene7: The Green Sleeping Bag (`chrysalis`)
+- Lokasi: ranting yang sama. Hari dan malam bergantian, bunga musim semi menjadi buah musim panas.
+- Cinematic: kulit terakhir terlepas → kepompong hijau dengan titik emas → bulan dan matahari melintas → kepompong menjadi bening.
+- Teks: "Mila makes a green chrysalis with golden dots. Days and nights go by, and inside she is changing."
+
+scene8: Crumpled Wings (`emerge`)
+- Lokasi: ranting yang sama di pagi berkabut tipis.
+- Cinematic: kepompong terbuka → Mila keluar dengan sayap kusut → sayapnya perlahan mengembang → ia mengeringkannya di bawah matahari.
+- Teks: "Pop! Out comes a butterfly. Her wings are wet and crumpled, so she waits for the sun to dry them."
+
+scene9: The First Flight (`flight`)
+- Lokasi: padang bunga yang luas dan sungai.
+- Cinematic: Mila melompat dari ranting → jatuh sedikit lalu terbang → berputar di atas bunga → mengisap nektar dengan belalainya.
+- Teks: "One, two, three, fly! Mila dances over the meadow and drinks sweet nectar from a flower."
+
+scene10: A New Tiny Egg (`circle`)
+- Lokasi: taman scene 1 di sore hangat, milkweed kini penuh bunga.
+- Cinematic: Mila menemukan daun tempat ia lahir → bertelur satu → telur bercahaya → Otto dan teman-teman melambai, banyak kupu-kupu terbang.
+- Teks: "Mila finds a fresh green leaf and leaves one tiny egg. And the story begins again."
+
+scene11: halaman penutup: ringkasan, "Did You Know?" dengan sumber, dan AR Mila yang hinggap di bunga dengan bayangan lembut di bawahnya.
+
+## 4. Fakta untuk teks dan "Did You Know?"
+
+- Monarch bertelur di milkweed, biasanya satu telur per daun dan di sisi bawah. Telur menetas setelah sekitar empat hari.
+- Ulatnya hanya makan milkweed. Sumber untuk diperiksa lagi saat menulis penutup: https://monarchjointventure.org/monarch-biology/life-cycle
+
+## 5. Yang masih bisa diganti
+
+- Nama Mila dan Otto, serta jenis kupu-kupunya, dipilih Claude.
+- Kepompong monarch hanya sekitar dua minggu. Perubahan musim di scene 7 karena itu dibuat dari akhir musim semi ke musim panas.
+- Thumbnail belum ada; untuk sementara memakai sampul bersama.

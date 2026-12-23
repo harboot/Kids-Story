@@ -1,0 +1,29 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+
+// The background music of "From Egg to Butterfly" (core/score.js), one piece per scene, all in
+// three. MILA is her own tune: a music box while she sleeps in the egg, and fuller as she
+// grows. GARDEN is the tune of the garden round her.
+const D = [50, 57, 66], Bm = [47, 54, 62], G = [43, 50, 59], A = [45, 52, 61], Em = [40, 52, 55];
+
+export const MILA = theme(3, [D, Bm, G, A, D, G, A, D],
+  '74:1.5 76:.5 78 | 81:2 78 | 79 78 76 | 76:3 | 74:1.5 76:.5 78 | 83:2 81 | 79 76 73 | 74:3');
+export const GARDEN = theme(3, [G, D, A, D, G, D, Em, A],
+  '83 81 79 | 78:2 74 | 76 78 79 | 78:3 | 83 81 79 | 81:2 78 | 79 78 76 | 76:2 -');
+
+const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
+const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
+const harp = (level = .28) => ({ instrument: 'harp', level, pan: .35, pattern: [0, 1, 2, 3, 2, 1].map((voice, i) => [i / 2, voice, 1.5, i ? .75 : 1]) });
+const pad = (level = .12) => ({ instrument: 'strings', level, pan: -.3, pattern: [[0, 1, 3], [0, 2, 3]] });
+const dew = (level = .12) => ({ instrument: 'glockenspiel', level, pan: .6, every: 2, transpose: 24, pattern: [[1, 1, 1], [1.5, 2, 1, .8], [2, 3, 1, .6]] });
+const shaker = (level = .08) => ({ instrument: 'shaker', level, pan: .5, hits: [[0, 60, .5, .7], [1, 60, .5, .5], [2, 60, .5, .5]] });
+
+const piece = score => Object.freeze({ beatsPerBar: 3, ...score });
+export const MUSIC = Object.freeze({
+  // Morning dew, a butterfly mother, and a small tune asleep in an egg.
+  egg: piece({ beat: .42, room: .14, sections: [
+    play(MILA, lead('musicBox', .7), pad(), harp(), bass(.35)),
+    play(GARDEN, lead('flute', .48), second('clarinet', .24), picks(), bass(), dew()),
+    play(MILA, lead('clarinet', .5), lead('musicBox', .3, { transpose: 12, pan: .4 }), harp(), pad(.1), bass()),
+    play(GARDEN, lead('marimba', .8), second('flute', .24), picks(), bass(), shaker(), dew(.1)),
+  ] }),
+});
