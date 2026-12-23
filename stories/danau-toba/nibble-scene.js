@@ -11,7 +11,7 @@ import { createRiceParcel } from './lunch-props.js';
 import { BANYAN, createBanyanBird, createMeadow, MEADOW_PATH, meadowGround, SEAT } from './meadow.js';
 import { metadata } from './metadata.js';
 
-// Scene 4: on the way to the field Samosir sits down in the banyan's shade. He sniffs
+// Scene 5: on the way to the field Samosir sits down in the banyan's shade. He sniffs
 // the parcel, glances left and right to see that nobody is watching, opens it "just for
 // one bite", eats three, and only one grain is left. He wraps it up with a guilty face.
 export const NIBBLE_STEPS = Object.freeze({

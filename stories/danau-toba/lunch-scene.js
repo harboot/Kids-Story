@@ -19,7 +19,7 @@ const tableX = homeX + .92;
 const tableZ = yardZ - .47;
 const childX = homeX + 2.75;
 const childZ = yardZ - .38;
-// Scene 3: on the porch of the family's Bolon house Ibu wraps rice in a banana leaf.
+// Scene 4: on the porch of the family's Bolon house Ibu wraps rice in a banana leaf.
 // Samosir gets up from the mat beside her, sniffs the steam with a big smile (facing
 // the camera), Ibu turns to hand him the parcel and points the way to his father's field.
 export const LUNCH_STEPS = Object.freeze({

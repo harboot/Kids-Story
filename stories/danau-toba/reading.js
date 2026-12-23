@@ -9,9 +9,15 @@ export const reading = {
       ],
     },
     {
+      heading: 'A happy home',
+      paragraphs: [
+        'Before long they had a son and named him Samosir. Toba built him a cradle, and his mother sang to him every evening. Samosir grew into a cheerful boy who laughed, ran after the hens, and played in the garden all day. He was also always, always hungry.',
+      ],
+    },
+    {
       heading: 'Lunch for Father',
       paragraphs: [
-        'Toba and his wife had a son named Samosir. He loved to eat and often put off his chores. One day, while Toba was working in the rice field, his mother wrapped rice and side dishes in a banana leaf. She asked Samosir to take the lunch to his father.',
+        'Samosir loved to eat and often put off his chores. One day, while Toba was working in the rice field, his mother wrapped rice and side dishes in a banana leaf. She asked Samosir to take the lunch to his father.',
         'The food smelled so good that Samosir stopped under a big banyan tree on the way. He told himself he would take just one bite. One bite became two, and then he ate nearly everything. By the time he reached his father, there was only one grain of rice left.',
       ],
     },
@@ -27,6 +33,12 @@ export const reading = {
       paragraphs: [
         'Samosir and his mother crossed the bamboo bridge and climbed the hill together. Heavy rain began to fall. The river spilled over its banks, and water spread across the rice fields and through the valley.',
         'When the water surrounded the hill, his mother waved goodbye to Samosir. Then she leaped into the lake and became a golden fish again. Samosir watched her swim away. In the legend, the water became Lake Toba, and the hill where he sheltered became Samosir Island.',
+      ],
+    },
+    {
+      heading: 'Samosir’s island',
+      paragraphs: [
+        'In our telling, Samosir was not left alone. Neighbours came across the water in their boats, and every morning a golden fish leaped near the shore to say hello. Samosir always waved back. He never forgot what he had learned: a promise is precious.',
       ],
     },
   ],
