@@ -85,6 +85,8 @@ scene8: The City Market (`market`)
 - Lokasi: pasar dan supermarket di kota dengan gedung tinggi.
 - Cinematic: truk tiba → beras dituang ke kotak kayu → pembeli memilih → Ibu membeli satu kantong.
 - Teks: "The rice is in the city now. People choose their favourite, and Mum takes a bag home."
+- Klik Pak Tani, bergantian: lengkungan beras merah, putih, dan hitam di atas kepalanya; enam makanan dari beras melayang mengelilinginya; ia melempar kantong beras ke semua orang.
+- Klik mesin beras mekar: cinematic pendek, tabungnya berputar lalu meletup dan butiran beras mekar beterbangan.
 
 scene9: Cooking the Rice (`kitchen`)
 - Lokasi: dapur rumah yang hangat, ruangan tinggi beratap tertutup.

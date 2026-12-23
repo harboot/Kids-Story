@@ -67,6 +67,10 @@ export const SOUNDS = Object.freeze({
   gull: [tone(84, 78, .2, .026, 0, .03), tone(85, 78, .2, .026, .3, .03), tone(86, 77, .34, .024, .6, .03)],
   bellbuoy: bell([72, 79, 72], .03, { step: .42, duration: .8 }),
   lanterns: bell([60, 64, 67, 71, 74, 79, 83, 86], .02, { step: .3, duration: 1 }),
+  crank: Array.from({ length: 16 }, (_, i) => tone(55 + i % 2 * 4, 53, .07, .022, i * .15, .01)),
+  boom: [noise(40, 28, .5, .06, 0, .8, .01), tone(44, 30, .4, .05, 0, .01), ...Array.from({ length: 10 }, (_, i) => tone(78 + i * 5 % 11, 84 + i * 3 % 7, .05, .022, .2 + i * .09, .01))],
+  metro: [noise(58, 70, 1.4, .024, 0, .8, .4), tone(74, 74, .18, .022, 1.2), tone(79, 79, .3, .022, 1.42)],
+  dishes: bell([67, 71, 74, 76, 79, 83], .026, { step: .32, duration: .6 }),
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 

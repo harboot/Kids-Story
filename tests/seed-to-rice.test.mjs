@@ -21,12 +21,14 @@ import { JOURNEY, heightAt, slopeAt } from '../stories/seed-to-rice/countryside.
 import { DECK, LOAD, LOADED } from '../stories/seed-to-rice/ricetruck.js';
 import { HARBOUR_INTRO, HARBOUR_LAYOUT as PL, HARBOUR_POSE, HARBOUR_STEPS as PS, MACHINE as CRANE_WORK, MACHINE_CINEMATIC as CRANE_CINEMATIC, TRICKS as HARBOUR_TRICKS, TRICK_CINEMATICS as HARBOUR_CINEMATICS, harbourGround } from '../stories/seed-to-rice/harbour-scene.js';
 import { QUAY } from '../stories/seed-to-rice/harbour.js';
+import { MACHINE as POPPER_WORK, MACHINE_CINEMATIC as POPPER_CINEMATIC, MARKET_INTRO, MARKET_LAYOUT as CL, MARKET_POSE, MARKET_STEPS as CS, TRICKS as MARKET_TRICKS, TRICK_CINEMATICS as MARKET_CINEMATICS, marketGround } from '../stories/seed-to-rice/market-scene.js';
+import { MARKET } from '../stories/seed-to-rice/city.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 7.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 8.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets|popper|rice-stall|fruit-stall|flower-cart|balloon-cart|pigeons|becak|metro)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -188,7 +190,7 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']], [6, 'harbour', PS.settle, HARBOUR_TRICKS, ['Rice ship']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']], [6, 'harbour', PS.settle, HARBOUR_TRICKS, ['Rice ship']], [7, 'market', CS.settle, MARKET_TRICKS, ['Mum', 'Shopping trolley']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.find(name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -445,4 +447,45 @@ test('harbour: a tap on the crane shows it at work: a net to the quay, and back 
 test('harbour: with reduced motion the ship is already at sea', () => {
   const scene = FACTORIES[6].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Rice ship').position.z < -16 && !scene.scene.getObjectByName('Rice net').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`market: the cameras clear the stalls (scale ${scale})`, () => {
+  for (const plan of [MARKET_INTRO, ...Object.values(MARKET_CINEMATICS), POPPER_CINEMATIC]) assertCameraClear(plan, marketGround, 30, scale, MARKET_POSE);
+});
+
+test('market: the sack flies from the truck to him, he fills the box, and Mum gets her bag; twice', () => {
+  const b = open(7), sack = b.scene.scene.children.find(node => node.name === 'Rice sack'), bag = b.scene.scene.children.filter(node => node.name === 'Rice sack')[1], heap = () => b.find('White rice').position.y;
+  for (let play = 0; play < 2; play++) {
+    let t = 0, last = null; const to = time => { while (t < time - 1e-6) { b.scene.update(1 / 60); t += 1 / 60; for (const one of [sack]) if (one.visible) { if (last) assert.ok(one.position.distanceTo(last) < .25, `the sack moves ${one.position.distanceTo(last).toFixed(2)} at ${t.toFixed(2)} s`); last = one.position.clone(); } } };
+    const low = (to(.1), heap()); assert.ok(b.at('Truck').x > 15); to(CS.arrive[1] + .05); assert.ok(Math.abs(b.at('Truck').x - MARKET.truck[0]) < .05); to(CS.walk[0]); assert.ok(sack.visible && Math.hypot(sack.position.x - b.at('Pak Tani').x, sack.position.z - b.at('Pak Tani').z) < .7, 'in his arms');
+    to(CS.pour[0] + .6); assert.ok(b.find('Golden seeds').visible); b.scene.scene.updateMatrixWorld(true); const mouth = new THREE.Vector3(0, .72, 0).applyMatrix4(sack.matrixWorld); assert.ok(Math.abs(mouth.x - MARKET.boxes[1][0]) < .4 && Math.abs(mouth.z - MARKET.boxes[1][1]) < .4 && mouth.y > MARKET.rim, `over the box (${mouth.toArray().map(n => n.toFixed(2))})`);
+    to(CS.away[1] + .1); assert.ok(!sack.visible && heap() > low + .2, 'the box is full'); assert.ok(Math.hypot(b.at('Mum').x - CL.choose[0], b.at('Mum').z - CL.choose[1]) < .1, 'Mum is at the stall');
+    to(CS.settle + .3); const cart = b.at('Shopping trolley'); assert.ok(bag.visible && Math.hypot(bag.position.x - cart.x, bag.position.z - cart.z) < .01, 'her bag is in the trolley'); assert.ok(Math.hypot(b.at('Pak Tani').x, b.at('Pak Tani').z) < .02); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('market: the arcs of rice, the dishes and the thrown bags take turns', () => {
+  const b = open(7), hero = b.target('pak-tani'), bags = () => b.scene.scene.children.filter(node => node.name === 'Rice sack' && node.visible); assert.equal(hero.cinematic(), null); b.run(CS.settle + 1);
+  for (const name of [...MARKET_TRICKS.order, ...MARKET_TRICKS.order]) {
+    assert.equal(hero.cinematic(), MARKET_CINEMATICS[name]); hero.onTap({}); const I = MARKET_TRICKS[name];
+    if (name === 'arcs') { b.run(3); let high = 0; for (let i = 0; i < 270; i++) { const { at, size } = hill(b, i, 'Rice arcs'); if (size > .5) high = Math.max(high, at.y); } assert.ok(b.find('Rice arcs').visible && high > 3.5); b.run(I.end - 2.9); assert.ok(!b.find('Rice arcs').visible); }
+    else if (name === 'dishes') { b.run(3.5); b.scene.scene.updateMatrixWorld(true); assert.equal(b.find('Rice dishes').children.length, 6); for (const dish of b.find('Rice dishes').children) assert.ok(dish.scale.x > 1 && Math.hypot(dish.position.x, dish.position.z) > 1.4); b.run(I.end - 3.4); assert.ok(!b.find('Rice dishes').visible); }
+    else { b.run(I.first + 2 * I.gap + I.fly + .1); assert.equal(bags().length, 4, 'three thrown and the one of Mum'); assert.equal(bags().filter(node => node.position.y < .05).length, 3); b.run(I.end - (I.first + 2 * I.gap + I.fly)); assert.equal(bags().length, 1); }
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('market: a tap on the puffed-rice machine shows it at work, and the tricks go on where they were', () => {
+  const b = open(7), machine = b.target('popper'); assert.equal(machine.cinematic(), null, 'not during the opening'); b.run(CS.settle + 1);
+  for (let round = 0; round < 2; round++) {
+    assert.equal(machine.cinematic(), POPPER_CINEMATIC); machine.onTap({}); const start = b.find('Popper drum').rotation.x; b.run(POPPER_WORK.bang - .2); assert.ok(b.find('Popper drum').rotation.x > start + 8, 'the drum turns'); b.run(.9); let flying = 0; for (let i = 0; i < 110; i++) { const { at, size } = hill(b, i, 'Puffed rice'); if (size > .5 && at.y > 1.2) flying++; } assert.ok(flying > 25, `${flying} puffs fly`); b.run(POPPER_WORK.end - POPPER_WORK.bang); b.run(.6);
+  }
+  assert.equal(b.target('pak-tani').cinematic(), MARKET_CINEMATICS.arcs); b.loader.unload();
+});
+
+test('market: with reduced motion the box is full and Mum has her bag', () => {
+  const scene = FACTORIES[7].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('White rice').position.y > .7 && scene.scene.children.filter(node => node.name === 'Rice sack' && node.visible).length === 1);
 });

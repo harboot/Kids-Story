@@ -77,3 +77,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - Crane memakai pose `{ yaw, reach, hook }`: `crane.over([x, z], y, turns)` membuatnya, `haul(a, b, u, high)` satu angkatan penuh,
   `crane.at` letak kaitnya. `turns: -1` untuk truk berarti lewat atas laut, bukan di atas anak-anak.
 - `TRICKS`: `dolphins`, `ride`, `lanterns`. Ketuk crane: `MACHINE` dan `MACHINE_CINEMATIC`; jaring kedua berganti tempat (`onTruck`).
+
+## Scene 8 — The City Market (`market-scene.js`)
+
+- `city.js` — `MARKET` (letak), kota (`buildCity`: menara, supermarket, jalur metro), kios beras (`stall.fill` adalah kotak beras putih),
+  mesin beras mekar (`popper`: `heat`, `spin`, `burst` dalam detik sejak letupan), dan benda ketuk.
+- Troli belanja selalu mengikuti Mum; kantong yang dibeli berada di dalamnya setelah `inTrolley`.
+- `TRICKS`: `arcs` (`createRiceArcs`), `dishes` (`createDishes`), `bags`. Ketuk mesin: `MACHINE` dan `MACHINE_CINEMATIC`.
+- `mum` di `cast.js` dipakai lagi di scene 9 dan 10.
