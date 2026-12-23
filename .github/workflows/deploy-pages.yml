@@ -1,14 +1,14 @@
 name: Deploy to GitHub Pages
 
-# Run by hand from the Actions tab ("Run workflow") and choose which tests run first.
+# Run by hand from the Actions tab ("Run workflow") and choose "Run Test" or "Deploy Only".
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Tests before the deploy: quick = changed stories, full = everything, deploy-only = none (pictures and CSS only)'
+        description: 'Run Test: quick test, or full test by itself when CORE or the app shell changed. Deploy Only: no tests, for pictures and CSS.'
         type: choice
-        options: [quick, full, deploy-only]
-        default: quick
+        options: [Run Test, Deploy Only]
+        default: Run Test
 
 permissions: {}
 
@@ -43,7 +43,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode == 'Deploy Only' && 'deploy-only' || 'quick' }}
         run: |
           base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
           plan=$(node scripts/test-plan.mjs "$MODE" --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
