@@ -80,3 +80,10 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `it-scene.js` — tiap ketukan engineer menjalankan ide berikutnya (`IDEAS.order`): dance, rocket, print. Mainan hasil cetak tetap ada
   sampai pencetakan berikutnya.
 - `addSky` punya pilihan `clouds` (warna awan malam); `addLetters` di clinic.js dipakai juga untuk papan nama lab.
+
+## Scene 7 — The Chef (`chef`)
+
+- `kitchen.js` — ruangan, fasad, jalan di balik jendela, dan properti. `fire`, `ring`, `steam` + `hot` digerakkan oleh scene.
+- `pizza.js` — pizza (`spread`, `fall`, `baked`, `size`, `layout`), susunan topping di `TOPPINGS` (24 buah tiap gambar), adonan, tomat juggling.
+- `chef-scene.js` — tiap ketukan chef menjalankan trik berikutnya (`TRICKS.order`): toss, picture, juggle.
+- Pose baru `raise` (people.js): kedua tangan tinggi di depan untuk mengangkat sesuatu.

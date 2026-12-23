@@ -15,13 +15,16 @@ import { BUILDER_INTRO, BUILDER_LAYOUT, BUILDER_POSE, BUILDER_STEPS, JOBS, JOB_C
 import { SITE, SITE_TREES, VILLAGE_HOUSES, bridgeHeight } from '../stories/when-i-grow-up/building-site.js';
 import { IDEAS, IDEA_CINEMATICS, IT_INTRO, IT_LAYOUT, IT_POSE, IT_STEPS, itGround } from '../stories/when-i-grow-up/it-scene.js';
 import { LAB, PICTURES } from '../stories/when-i-grow-up/lab.js';
+import { CHEF_INTRO, CHEF_LAYOUT, CHEF_POSE, CHEF_STEPS, TRICKS, TRICK_CINEMATICS, chefGround } from '../stories/when-i-grow-up/chef-scene.js';
+import { KITCHEN } from '../stories/when-i-grow-up/kitchen.js';
+import { TOPPINGS } from '../stories/when-i-grow-up/pizza.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|cloud-[a-z]+)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -30,6 +33,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the 
   for (const plan of [PILOT_INTRO, ...Object.values(FLIGHT_CINEMATICS)]) assertCameraClear(plan, pilotGround, 30, scale, PILOT_POSE);
   for (const plan of [BUILDER_INTRO, ...Object.values(JOB_CINEMATICS)]) assertCameraClear(plan, builderGround, 30, scale, BUILDER_POSE);
   for (const plan of [IT_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, itGround, 30, scale, IT_POSE);
+  for (const plan of [CHEF_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, chefGround, 30, scale, CHEF_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -329,6 +333,28 @@ test('it engineer: the bug leaves the code, the robot turns from muddled to happ
     if (idea === 'rocket') assert.ok(lowest < 9 && lowest > 3.2, 'the rocket flies over everybody');
     if (idea === 'print') assert.ok(toy.visible && toy.scale.y > .99, 'the toy is printed');
     assert.ok(!rocket.visible);
+  }
+  loader.unload();
+});
+
+test('chef: the dough flies, the pizza bakes in the oven and comes back golden, and three tricks take turns', () => {
+  for (const [name, list] of Object.entries(TOPPINGS)) { assert.equal(list.length, 24, name); for (const [x, z] of list) assert.ok(Math.hypot(x, z) < .57, `${name}: a topping falls off the pizza`); }
+  const { loader, scene } = buildScene(FACTORIES, 6), S = CHEF_STEPS, L = CHEF_LAYOUT, pizza = named(scene, 'Pizza'), dough = named(scene, 'Dough'), base = named(scene, 'Pizza base').material.color;
+  let last = [at(scene, 'chef'), dough.position.clone(), pizza.position.clone()], t = 0;
+  const watch = () => { const now = [at(scene, 'chef'), dough.position.clone(), pizza.position.clone()]; now.forEach((p, i) => { if (i === 1 && !dough.visible) return; assert.ok(p.distanceTo(last[i]) < .22, `${['chef', 'dough', 'pizza'][i]} jumps at ${t.toFixed(2)} s`); }); last = now; };
+  const to = time => { for (; t < time; t += 1 / 60) { scene.update(1 / 60); watch(); } };
+  to((S.toss[0] + S.toss[1]) / 2); assert.ok(dough.visible && dough.position.y > 4.3 && dough.position.y < KITCHEN.height - 1 && !pizza.visible, 'the dough is in the air');
+  to(S.lift[0]); assert.ok(pizza.visible && !dough.visible && pizza.position.distanceTo(new THREE.Vector3(L.pizza.x, L.pizza.y, L.pizza.z)) < .01, 'on the table'); const pale = base.b;
+  to((S.push[1] + S.pull[0]) / 2); assert.ok(pizza.position.z < KITCHEN.mouth[2] - .5 && Math.abs(pizza.position.x - KITCHEN.mouth[0]) < .1, `inside the oven: ${pizza.position.toArray().map(v => v.toFixed(2))}`);
+  to(S.settle + .5); assert.ok(base.b < pale - .1, 'baked golden'); assert.ok(pizza.position.distanceTo(new THREE.Vector3(L.pizza.x, L.pizza.y, L.pizza.z)) < .01, 'back on the table'); near(at(scene, 'chef'), L.hero.x, L.hero.z, .02, 'the chef behind it');
+  const target = scene.tapTargets.find(entry => entry.id === 'chef'), tomatoes = named(scene, 'Juggled tomatoes');
+  for (const trick of [...TRICKS.order, TRICKS.order[0]]) {
+    assert.equal(target.cinematic(), TRICK_CINEMATICS[trick]);
+    target.onTap({});
+    let highest = 0, juggled = false, gone = false;
+    for (let i = 0; i < TRICKS[trick].end * 60 + 12; i++) { scene.update(1 / 60); if (dough.visible) highest = Math.max(highest, dough.position.y); juggled ||= tomatoes.visible; gone ||= !pizza.visible; }
+    assert.deepEqual([highest > 4.8 && highest < KITCHEN.height - .6, juggled, gone], [trick === 'toss', trick === 'juggle', trick === 'picture'], trick);
+    assert.ok(!dough.visible && !tomatoes.visible && pizza.visible && pizza.scale.x > .99);
   }
   loader.unload();
 });
