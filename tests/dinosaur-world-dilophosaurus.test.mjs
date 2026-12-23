@@ -20,7 +20,11 @@ test('Dilophosaurus has two parallel crests, two hind legs and an independent ja
     assert.equal(d.object.children.filter(o=>o.name==='Hind leg').length,2);
     assert.equal(d.object.children.filter(o=>o.name==='Forelimb').length,2);
   }
-  assert.ok(herd[2].object.getObjectByName('Left cranial crest').scale.y<.7);
+  const crestHeight=d=>{
+    const {geometry}=d.object.getObjectByName('Left cranial crest');geometry.computeBoundingBox();
+    return geometry.boundingBox.max.y-geometry.boundingBox.min.y;
+  };
+  assert.ok(crestHeight(herd[2])<crestHeight(herd[0])*.85,'a juvenile has a lower crest');
   const ranges=herd.map(()=>[]);
   for(let t=0;t<600;t++)for(const [i,d] of herd.entries()){
     d.update(1/60);if(t%30===0)ranges[i].push(d.object.getObjectByName('Balancing tail').rotation.y);
@@ -90,17 +94,24 @@ function inside(mesh,point){
 }
 function checkDiloConnections(root){
   const f=name=>root.getObjectByName(name),point=node=>node.getWorldPosition(new THREE.Vector3());
-  const torso=f('Torso surface'),neck=f('Neck'),neckSkin=f('Neck surface'),head=f('Head'),jaw=f('Lower jaw'),tail=f('Balancing tail');
-  assert.ok(inside(torso,point(neck))&&inside(neckSkin,point(neck)),'neck attached to chest');
-  assert.ok(inside(neckSkin,point(head))&&inside(f('Skull surface'),point(head)),'head attached to neck');
+  const body=f('Body surface'),neck=f('Neck'),head=f('Head'),jaw=f('Lower jaw'),tail=f('Balancing tail');
+  assert.ok(inside(body,point(neck)),'neck and chest are one skin');
+  assert.ok(inside(body,point(head))&&inside(f('Skull surface'),point(head)),'head attached to neck');
   assert.ok(inside(f('Skull surface'),point(jaw))&&inside(f('Jaw surface'),point(jaw)),'jaw attached at hinge');
-  assert.ok(inside(torso,point(tail))&&inside(f('Tail surface'),point(tail)),'tail attached');
+  assert.ok(inside(body,point(tail)),'tail and hips are one skin');
   for(const arm of root.children.filter(n=>n.name==='Forelimb')){
     const forearm=arm.getObjectByName('Forearm'),hand=arm.getObjectByName('Hand');
-    assert.ok(inside(torso,point(arm))&&inside(arm.getObjectByName('Shoulder joint'),point(arm)),'shoulder attached');
-    assert.ok(inside(arm.getObjectByName('Elbow joint'),point(forearm)),'elbow attached');
+    assert.ok(inside(body,point(arm))&&inside(arm.getObjectByName('Upper arm surface'),point(arm)),'shoulder attached');
+    assert.ok(inside(arm.getObjectByName('Upper arm surface'),point(forearm))&&inside(arm.getObjectByName('Forearm surface'),point(forearm)),'elbow attached');
     assert.ok(inside(arm.getObjectByName('Wrist and palm'),point(hand)),'wrist attached');
     assert.equal(hand.getObjectByName('Batched dinosaur surfaces').userData.surfaceParts,8,'four fingers and four claws');
+  }
+  for(const leg of root.children.filter(n=>n.name==='Hind leg')){
+    const shin=leg.getObjectByName('Lower leg'),foot=leg.getObjectByName('Foot');
+    const thigh=leg.getObjectByName('Thigh surface'),calf=leg.getObjectByName('Shin surface');
+    assert.ok(inside(body,point(leg))&&inside(thigh,point(leg)),'hip attached');
+    assert.ok(inside(thigh,point(shin))&&inside(calf,point(shin)),'knee attached');
+    assert.ok(inside(calf,point(foot)),'ankle attached');
   }
   for(const name of ['Left cranial crest','Right cranial crest']){
     const crest=f(name);
