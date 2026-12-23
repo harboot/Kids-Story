@@ -60,3 +60,12 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - `sacks.js` — goni beras putih untuk scene 5 sampai 8: `createRiceSack` (berdiri, bisa diisi dan dijahit) dan `createSackPile` (berbaring).
 - `forklift.js` — scene mengatur `pose` [x, z, yaw] dan `fork`; muatan berada `REACH` di depannya.
 - `TRICKS`: `tower` (goni mengangkat Pak Tani), `juggle`, `line` (tiga goni; tumpukan penuh dikurangi tiga dulu).
+
+## Scene 6 — On the Road (`road-scene.js`)
+
+- Truk tetap di titik nol dan melaju ke arah -x; negeri di sekitarnya yang bergerak. `country.driven` adalah jarak yang sudah ditempuh.
+- `countryside.js` — tujuh potong jalan (`JOURNEY`, 24 m per potong) yang berputar: desa, bukit, jembatan, bebek, terasering, palem, desa.
+  `heightAt(s)` membuat bukitnya; benda tinggi hanya boleh di belakang jalan atau lebih jauh dari `clearNear`.
+- `ricetruck.js` — truk, sopir, `LOAD` (letak goni), anjing, anak ayam, layang-layang. `deck` ikut miring dengan jalan.
+- `roadlife.js` — skuter, minibus, kereta, balon udara; juga `createBloom` dan `createBunch` untuk aksi Pak Tani.
+- `TRICKS`: `fly` (`country.lift` menurunkan negerinya), `bloom`, `dance`. `drivenAt(t)` adalah perjalanan dalam pembuka.

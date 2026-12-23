@@ -57,6 +57,9 @@ export const SOUNDS = Object.freeze({
   hops: Array.from({ length: 5 }, (_, i) => tone(55 + i * 4, 67 + i * 4, .12, .034, i * .5, .01)),
   juggle: Array.from({ length: 12 }, (_, i) => tone([72, 76, 79][i % 3], [76, 79, 84][i % 3], .1, .026, i * .27, .01)),
   woof: [tone(52, 44, .12, .044, 0, .01), noise(60, 50, .1, .02), tone(54, 45, .14, .044, .28, .01), noise(60, 50, .1, .02, .28)],
+  drive: Array.from({ length: 20 }, (_, i) => tone(38 + i % 2 * 3, 36, .12, .026, i * .16, .02)),
+  chuff: Array.from({ length: 8 }, (_, i) => noise(66 - i % 2 * 5, 58, .16, .026, i * .24, 1)),
+  burner: [noise(50, 62, 1.1, .034, 0, .8, .2)],
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 
