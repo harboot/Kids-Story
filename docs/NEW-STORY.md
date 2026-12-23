@@ -120,5 +120,5 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
       (`turnLimit` for doll's-house interiors).
 - [ ] `mergeRigidParts` at the end of the build; animated parts have names.
 - [ ] Sounds named in `SOUNDS`; one music score per story.
-- [ ] `node scripts/generate-sw.mjs`, then `node --test`.
+- [ ] `node scripts/generate-sw.mjs`, then `node scripts/test-plan.mjs quick`.
 - [ ] SCENES.md and the project plan file updated; the user tests by hand in the browser.
