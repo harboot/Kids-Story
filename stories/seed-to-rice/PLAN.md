@@ -1,6 +1,6 @@
 # From Seed to Rice — Rencana cerita (10 scene)
 
-Status: **tokoh dan scene 1–3 selesai dibuat** (2026-12-23). Scene 4–10 belum.
+Status: **tokoh dan scene 1–4 selesai dibuat** (2026-12-23). Scene 5–10 belum.
 Id cerita: `seed-to-rice`. Judul tampil: **From Seed to Rice**. Kategori: **Learning**.
 Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya perjalanan beras sampai ke kota dan meja makan.
 
@@ -21,7 +21,7 @@ Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya
 - **Shania**, satu-satunya anak (keputusan pengguna, 2026-12-23): rambut bob hitam berponi, anting emas kecil, baju penjelajah
   (kaus merah muda berbunga, celana pendek oranye, kaus kaki kuning), jepit bunga, mata besar yang berkedip, dan ransel ungu
   dengan tikar gulung, botol minum, dan gantungan padi. Saat diam ia memegang tali ranselnya.
-- **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), tetangga (scene 2), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
+- **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), tetangga (scene 2), pekerja pabrik dan pengepak (scene 4), sopir, awak kapal, pedagang, Ibu.
 
 ## 3. Scene
 
@@ -53,9 +53,13 @@ scene3: Harvest Time (`harvest`) — selesai
   layang-layang, gerobak, mobil bak, angkot.
 - Teks: "Weeks go by, and the green field turns to gold. Time to cut the rice and fill the sacks!"
 
-scene4: The Rice Mill (`mill`)
-- Lokasi: dalam pabrik penggilingan, ruangan tinggi beratap tertutup.
-- Cinematic: gabah dituang → roda dan sabuk berputar → kulit padi beterbangan keluar → beras putih mengalir.
+scene4: The Rice Mill (`mill`) — selesai
+- Lokasi: dalam pabrik penggilingan di tepi jalan desa, ruangan tinggi beratap tertutup, dengan papan nama RICE MILL di depannya.
+- Cinematic (13,9 detik): Pak Tani membawa goni masuk dan menuangkan gabah → roda dan sabuk berputar, gabah naik lewat elevator →
+  kulit padi beterbangan keluar jendela → beras putih mengalir ke bak kayu → bersorak.
+- Klik Pak Tani, bergantian: butir gabah raksasa membuka kulitnya, badai kulit padi berputar mengelilinginya, seluruh pabrik menari.
+- Klik lain: pekerja pabrik, pengepak, tumpukan goni, kucing pabrik, panel dengan peluit uap, tumpukan kulit padi, troli, kipas
+  dinding, burung merpati, mobil bak, angkot.
 - Teks: "Rumble, rumble! The mill takes off the brown husks. Out comes shiny white rice."
 
 scene5: Into the Sacks (`warehouse`)

@@ -99,7 +99,7 @@ function buildThresher(THREE, kit, object) {
 }
 
 /** A burlap sack that can be filled (`fill` 0..1) and tied up. */
-function createSack(THREE, scene, kit) {
+export function createSack(THREE, scene, kit) {
   const { mesh, round, matte } = kit, object = addGroup(THREE, scene, 'Grain sack'), body = addGroup(THREE, object, 'Sack body'), open = addGroup(THREE, object, 'Sack mouth'), tied = addGroup(THREE, object, 'Sack knot'), burlap = matte(0xd8b078);
   mesh(round, burlap, 0, .36, 0, .33, .4, .31, body); mesh(new THREE.CylinderGeometry(.27, .3, .5, 12), burlap, 0, .42, 0, 1, 1, .95, body); mesh(new THREE.CylinderGeometry(.334, .334, .05, 14, 1, true), matte(0xd8553c), 0, .34, 0, 1, 1, .95, body);
   mesh(new THREE.TorusGeometry(.27, .045, 6, 18).rotateX(Math.PI / 2), matte(0xe8c890), 0, .68, 0, 1, 1, .95, open); const heap = mesh(round, matte(0xffc83a), 0, .6, 0, .25, .12, .24, open); heap.name = 'Grain heap'; mesh(new THREE.CylinderGeometry(.24, .24, .02, 14), matte(0x9a7448), 0, .6, 0, 1, 1, .95, open);

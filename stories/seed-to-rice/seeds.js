@@ -9,8 +9,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
  *   swirl(out, hand, centre, time) out of the hand (0) into a ribbon that winds round him (1)
  *   fly(k, from, to, high)         a few seeds in one arc
  */
-export function createSeeds(THREE, scene, { count = 90 } = {}) {
-  const seeds = createInstances(THREE, scene, 'Golden seeds', new THREE.IcosahedronGeometry(1, 0).scale(.55, .55, 1), lambert(THREE, 0xffd04a, { emissive: 0x6a4400 }), count);
+export function createSeeds(THREE, scene, { count = 90, color = 0xffd04a, emissive = 0x6a4400 } = {}) {
+  const seeds = createInstances(THREE, scene, 'Golden seeds', new THREE.IcosahedronGeometry(1, 0).scale(.55, .55, 1), lambert(THREE, color, { emissive }), count);
   const put = (i, position, size) => seeds.put(i, position, Math.max(.0001, size), [i * 1.3, i * 2.1, 0]);
   const api = {
     mesh: seeds.mesh,

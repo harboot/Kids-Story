@@ -11,10 +11,14 @@ import { DUCK_LANE, PADDY, extraAt, hillAt } from '../stories/seed-to-rice/paddy
 import { TRACK } from '../stories/seed-to-rice/buffalo.js';
 import { HARVEST_INTRO, HARVEST_LAYOUT as HL, HARVEST_POSE, HARVEST_STEPS as HS, TRICKS as HARVEST_TRICKS, TRICK_CINEMATICS as HARVEST_CINEMATICS, harvestGround } from '../stories/seed-to-rice/harvest-scene.js';
 import { FIELD } from '../stories/seed-to-rice/harvest.js';
+import { MILL_INTRO, MILL_LAYOUT as ML, MILL_POSE, MILL_STEPS as MS, TRICKS as MILL_TRICKS, TRICK_CINEMATICS as MILL_CINEMATICS, millGround } from '../stories/seed-to-rice/mill-scene.js';
+import { MILL } from '../stories/seed-to-rice/mill.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 3.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 4.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -176,13 +180,13 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.scene.scene.children.find(node => node.name === name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
-  const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${part} ${(frame / 60).toFixed(2)} s`;
     things.forEach((node, i) => { const step = node.position.distanceTo(last[i]); assert.ok(step < .1, `${node.name} moves ${step.toFixed(2)} at ${when}`); last[i].copy(node.position); });
-    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]), seen = shown(node), was = visible[i]; visible[i] = seen; assert.ok(turn < .14 || !seen || !was, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
   } };
   watch(settle + 2, 'opening');
   for (const name of tricks.order) { b.target('pak-tani').onTap({}); watch(tricks[name].end + 1, name); }
@@ -244,4 +248,43 @@ test('harvest: winnowing, cutting a row and filling a sack take turns, and start
 test('harvest: with reduced motion the scene opens on the golden field', () => {
   const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), b = { find: name => scene.scene.getObjectByName(name) };
   scene.update(1 / 60); assert.ok(goldHill(b, 0).tall < .01 && goldHill(b, CORN).tall > .7 && sheaf(b, 0).size > .9);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`mill: the cameras come in below the sign and stay between the walls (scale ${scale})`, () => {
+  for (const plan of [MILL_INTRO, ...Object.values(MILL_CINEMATICS)]) {
+    assertCameraClear(plan, millGround, 30, scale, MILL_POSE);
+    const orbit = createSceneOrbit(MILL_POSE), intro = createStoryIntro(plan); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame <= plan.duration * 60; frame++) { const [, y, z] = intro.apply(orbit.pose(), scale).position; if (z < MILL.front + 1) assert.ok(y < MILL.lintel - .5, `under the lintel at frame ${frame} (${y.toFixed(2)}, ${z.toFixed(2)})`); intro.update(1 / 60); }
+  }
+});
+
+test('mill: he empties the sack into the hopper, the machine starts, husks fly and white rice fills the tub; twice', () => {
+  const b = open(3), sack = b.scene.scene.children.find(node => node.name === 'Grain sack'), spin = () => b.find('Mill wheel').rotation.z;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1.5); assert.ok(sack.visible && Math.hypot(sack.position.x - b.at('Pak Tani').x, sack.position.z - b.at('Pak Tani').z) < .7, 'the sack is in his arms');
+    const still = spin(); to(MS.pour[0] + .6); assert.equal(spin(), still, 'the wheels wait'); assert.ok(b.find('Golden seeds').visible);
+    b.scene.scene.updateMatrixWorld(true); const mouth = new THREE.Vector3(0, .62, 0).applyMatrix4(sack.matrixWorld); assert.ok(Math.hypot(mouth.x - MILL.hopper[0], mouth.z - MILL.hopper[1]) < .3 && mouth.y > MILL.top, `the sack's mouth is over the hopper (${mouth.toArray().map(n => n.toFixed(2))})`);
+    to(MS.husk - .5); assert.ok(spin() < still - 1, 'the wheels turn'); assert.ok(!sack.visible && !b.find('White rice heap').visible);
+    to(MS.settle + .2); assert.ok(b.find('White rice heap').visible && b.find('White rice heap').position.y > .4); const hero = b.at('Pak Tani'); assert.ok(Math.hypot(hero.x - ML.hero.x, hero.z - ML.hero.z) < .02);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('mill: the giant grain, the storm of husks and the dancing mill take turns', () => {
+  const b = open(3), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(MS.settle + 1);
+  for (const name of [...MILL_TRICKS.order, MILL_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), MILL_CINEMATICS[name]); hero.onTap({}); const I = MILL_TRICKS[name];
+    if (name === 'peel') { b.run(I.grow[1] + .2); assert.ok(b.find('Giant grain').visible && b.find('Husk half').visible); b.run(I.drop[1] - I.grow[1] + .2); assert.ok(b.find('White grain').visible && !b.find('Husk half').visible, 'the husk is off'); b.run(I.end - I.drop[1]); assert.ok(!b.find('Giant grain').visible); }
+    if (name === 'storm') { b.run(I.out[1] + .8); assert.ok(b.find('Husk storm').visible); for (const n of [5, 120, 225]) { const { at } = hill(b, n, 'Husk storm'); assert.ok(Math.hypot(at.x - ML.hero.x, at.z - ML.hero.z) < 2, 'round him'); } b.run(I.end - I.out[1]); assert.ok(!b.find('Husk storm').visible); }
+    if (name === 'dance') { let low = 1; for (let i = 0; i < I.end * 60 + 6; i++) { b.scene.update(1 / 60); low = Math.min(low, b.find('Huller').scale.y); } assert.ok(low < .95); assert.ok(Math.abs(b.find('Huller').scale.y - 1) < 1e-6); }
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('mill: with reduced motion the scene opens on the running mill', () => {
+  const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('White rice heap').visible);
 });
