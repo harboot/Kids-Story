@@ -10,7 +10,8 @@ import { createFireflies } from './forest.js';
 import { createBrickHouse, createOwl, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, NIGHT, NIGHT_LAND, buildBrickHill } from './bricks-scene.js';
 import { createBrickInterior, createCat, createSoapTub, createSoupPot, createWashing } from './interior.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'chimney');
 const L = BRICKS_LAYOUT; // Penny's hill from scene 4, at night again
@@ -196,7 +197,7 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
 
   return template.complete({
     tapTargets: things.map(thing => (thing === wolfTarget ? wolfStoryTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.chimney,
     update(dt) {
       opening.update(dt);
       for (const thing of things) thing.update(dt);

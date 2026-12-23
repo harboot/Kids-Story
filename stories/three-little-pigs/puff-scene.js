@@ -9,7 +9,8 @@ import { createFlowersAndButterflies } from './farm.js';
 import { createHuffBlast, createRabbits, createStrawBits, createWindStreaks } from './meadow.js';
 import { createDeer, createFireflies, createLongShadows, createMushrooms, createOakTree, createSquirrels, createStickHouse, createStickPile } from './forest.js';
 import { EVENING, STICKS_LAYOUT, buildWoodsLand, setupEveningLight } from './sticks-scene.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'puff');
 const L = STICKS_LAYOUT; // the same edge of the woods as scene 3, the same evening
@@ -188,7 +189,7 @@ export function createPuffScene({ THREE, scene, audio, reducedMotion = () => fal
 
   return template.complete({
     tapTargets: things.map(thing => (thing === wolfie ? wolfTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.puff,
     update(dt) {
       opening.update(dt);
       blowing.update(dt);

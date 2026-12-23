@@ -10,7 +10,8 @@ import { createDucks, createHuffBlast, createRabbits, createStrawBits, createWin
 import { createLongShadows } from './forest.js';
 import { createBrickHouse, createBrickPile, createBuilderProps, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, buildBrickHill } from './bricks-scene.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'strong');
 const L = BRICKS_LAYOUT; // Penny's hill from scene 4, the house now finished
@@ -194,7 +195,7 @@ export function createStrongScene({ THREE, scene, audio, reducedMotion = () => f
 
   return template.complete({
     tapTargets: things.map(thing => (thing === house ? houseTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.strong,
     update(dt) {
       opening.update(dt);
       standing.update(dt);

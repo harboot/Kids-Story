@@ -1,3 +1,5 @@
+import { lead, second, play } from '../../core/score-parts.js';
+
 // The background music of "The Little Mermaid" (core/score.js): one waltz melody, her
 // song, returns in every scene with other instruments, another tempo and another mood.
 // Tunes list one bar per line as [beat, pitch, beats]; 60 is middle C.
@@ -84,8 +86,6 @@ const DANCE = {
 };
 
 // What the instruments play under the tunes. Voice 0 is the chord's lowest pitch.
-const lead = (instrument, level = 1, more) => ({ instrument, tune: 'song', level, pan: -.15, ...more });
-const second = (instrument, level = .3, more) => ({ instrument, tune: 'second', level, pan: .3, ...more });
 const harpRun = (level = .4) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1], [1, 2, 1], [1.5, 3, 1, 1.1], [2, 4, 1], [2.5, 2, .5, .8]] });
 const harpSlow = (level = .45) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2], [1, 2, 1.5, .8], [2, 4, 1, .9]] });
 const harpRoll = (level = .4) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 1, 3], [.12, 2, 3], [.24, 3, 3], [.36, 4, 3]] });
@@ -98,7 +98,6 @@ const shaker = (level = .1) => ({ instrument: 'shaker', level, pan: .5, hits: [[
 const waves = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 4, hits: [[0, 60, 11]] });
 const twinkle = (level = .15) => ({ instrument: 'glockenspiel', level, pan: .6, every: 2, transpose: 24, pattern: [[1.5, 1, 1], [2, 2, 1, .8], [2.5, 3, 1, .6]] });
 
-const play = (theme, ...parts) => ({ ...theme, parts });
 const piece = score => Object.freeze({ beatsPerBar: 3, ...score });
 
 /** One score per scene, in the order of the story. */

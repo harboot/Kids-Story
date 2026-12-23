@@ -10,7 +10,8 @@ import { createFireflies } from './forest.js';
 import { createBrickHouse, createOwl, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, NIGHT, NIGHT_LAND, buildBrickHill } from './bricks-scene.js';
 import { createBrickInterior, createCat, createSoupPot, createWashing } from './interior.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'dinner');
 const L = BRICKS_LAYOUT; // the same hill and the same open-front brick house as scene 9
@@ -205,7 +206,7 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
 
   return template.complete({
     tapTargets: things.map(thing => (thing === pot ? potTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.dinner,
     update(dt) {
       opening.update(dt);
       sharing.update(dt);

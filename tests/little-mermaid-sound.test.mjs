@@ -5,7 +5,7 @@ import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/little-mermaid/index.js';
 import { SOUNDS } from '../stories/little-mermaid/audio.js';
 import { MUSIC } from '../stories/little-mermaid/music.js';
-import { scoreNotes, scoreSeconds } from '../core/score.js';
+import { checkBandMusic } from './helpers/story-checks.mjs';
 
 function build() {
   const played = [];
@@ -27,29 +27,7 @@ test('every cue is a list of valid notes', () => {
 });
 
 test('every scene has its own music for several instruments, with changing sections', () => {
-  const loader = createSceneLoader(THREE, { services: { audio: { playCue: () => true } } });
-  const scenes = story.load().sceneFactories.slice(0, 10).map((factory, i) => {
-    const { music } = loader.load(factory, i);
-    loader.unload();
-    return music;
-  });
-  assert.deepEqual(scenes, Object.values(MUSIC), 'in story order');
-  for (const [name, score] of Object.entries(MUSIC)) {
-    const seconds = scoreSeconds(score), notes = scoreNotes(score);
-    assert.equal(score.beatsPerBar, 3, `${name} is a waltz`);
-    assert.ok(seconds > 35 && seconds < 60, `${name} lasts ${seconds} s before it repeats`);
-    assert.ok(new Set(notes.map(note => note.instrument)).size >= 5, `${name} has at least five instruments`);
-    assert.ok(new Set(score.sections.map(section => section.parts[0].instrument)).size >= 2, `${name} changes who leads`);
-    assert.ok(new Set(score.sections.map(section => section.tunes.song)).size >= 2, `${name} has an A and a B part`);
-    for (const { chords, tunes } of score.sections) for (const [tune, bars] of Object.entries(tunes)) {
-      assert.equal(bars.length, chords.length, `${name} ${tune} has a line for every bar`);
-      for (const bar of bars) for (const [at, , beats] of bar) assert.ok(at + beats <= 3, `${name} ${tune} stays in its bar`);
-    }
-    for (const { at, pitch, seconds: length } of notes) {
-      assert.ok(at >= 0 && at < seconds && length > 0, `${name} note time`);
-      assert.ok(pitch >= 36 && pitch <= 108, `${name} pitch ${pitch}`);
-    }
-  }
+  checkBandMusic(story, MUSIC, { beatsPerBar: 3 });
 });
 
 test('the scene carries its music and every tap plays a sound', () => {

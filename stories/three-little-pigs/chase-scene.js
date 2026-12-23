@@ -12,7 +12,8 @@ import { createLongShadows } from './forest.js';
 import { createBrickHouse, createBrickPile, createBuilderProps, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, buildBrickHill, hillPathX } from './bricks-scene.js';
 import { setupDuskLight, STRONG_LAYOUT, WINDY, WINDY_LAND } from './strong-scene.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'chase');
 const HOUSE = BRICKS_LAYOUT.house, FRONT = HOUSE.z + 2.8; // the front wall of Penny's house
@@ -315,7 +316,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
 
   return template.complete({
     tapTargets: targets.map(toTapTarget),
-    music,
+    music: MUSIC.chase,
     update(dt) {
       clock.update(dt);
       const acting = actions.slam.active || actions.slip.active;
