@@ -133,3 +133,7 @@ pose lama, jadi bingkai awal tetap sama arahnya, hanya si itik sekarang di tenga
 - Tes `<scene>: the camera orbits round the duckling …` memeriksa bahwa target pose ada di
   tengah si itik setelah opening dan bahwa orbit (biasa dan direndahkan, landscape dan portrait)
   tetap di atas tanah dan properti sepanjang putarannya.
+
+## AR (2026-12-23, `ar-adapter.js`)
+- Tombol AR hanya di halaman terakhir (`full-story`). Program 45 detik: anak itik (0–18: berjalan memutar, melompat, mematuk, sedih, menatap ke atas) → berubah (18–22,5) → angsa (22,5–40,5: membuka sayap, menunduk, terbang satu putaran, mengepak) → berubah kembali (40,5–45).
+- Perubahan: bulu berputar naik dan menutup menjadi telur bercahaya (abu-abu ke putih, atau sebaliknya); pertukaran model terjadi di dalam telur yang tidak tembus pandang (`AR_CHANGE_SWAP`), lalu telur pecah dan bulu beterbangan.

@@ -1,4 +1,6 @@
-// The ten planned story beats; only completed scenes are registered.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+// The ten 3D scenes of the story; the reading page (The Complete Story) closes it.
 export const plannedScenes=Object.freeze([
   ['birth','The Magical Birth','A golden light fills the home of Li Jing and Lady Yin. Their magical child Nezha arrives!'],
   ['child','The Mischievous Child','Nezha grows into a playful child with enormous strength. He learns to help his neighbors.'],
@@ -14,5 +16,5 @@ export const plannedScenes=Object.freeze([
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
-  scenes:Object.freeze(plannedScenes),
+  scenes:Object.freeze([...plannedScenes,completeStoryMetadata]),
 });

@@ -216,12 +216,12 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
         wings.forEach((wing, j) => { wing.rotation.z = (j ? 1 : -1) * .55 * Math.sin(t * 8 + root.position.x); });
       }
     }
-    const flight = takeoff.update(dt);
+    const flight = takeoff.update(dt), pecking = flight < 0 ? 1 : 1 - hold(flight, [0, 2.8], .5);
     flock.forEach(({ root, wings, x, z }, i) => {
       const progress = smooth(span(flight, [i * .14, 3 + i * .13])), lift = Math.sin(Math.PI * progress), angle = progress * Math.PI * 2;
       root.position.set(x + 2.2 * Math.sin(angle) * lift, 2.3 * lift, z + 2.6 * (Math.cos(angle) - 1) * lift);
       root.rotation.y = -2.1 * lift * Math.sin(angle);
-      root.rotation.x = flight < 0 ? .25 * Math.max(0, Math.sin(idle * 1.6 + i * 2)) : 0;
+      root.rotation.x = .25 * pecking * Math.max(0, Math.sin(idle * 1.6 + i * 2));
       wings.forEach((wing, j) => { wing.rotation.z = (j ? 1 : -1) * lift * .66 * Math.sin(flight * 10); });
     });
   }

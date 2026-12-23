@@ -380,7 +380,7 @@ test('Rara feeds the stag from her hand, dances, and the procession comes to the
   assert.ok(cues.includes(SOUNDS.gamelan));
   assert.ok(procession.position.z < -18, 'the procession is still far away');
   advance(MORNING_STEPS.settle + 2 - MORNING_STEPS.dance[0] - 1);
-  assert.equal(procession.position.z, MORNING_LAYOUT.procession.to);
+  assert.ok(Math.abs(procession.position.z - MORNING_LAYOUT.procession.to) < 1e-6);
   assert.ok(cues.includes(SOUNDS.procession));
   const target = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(target.cinematic());

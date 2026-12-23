@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { reading } from './reading.js';
 import { metadata } from './metadata.js';
 import { createBirthScene } from './birth-scene.js';
 import { createChildScene } from './child-scene.js';
@@ -9,4 +11,5 @@ import { createWrathScene } from './wrath-scene.js';
 import { createLotusScene } from './lotus-scene.js';
 import { createPeaceScene } from './peace-scene.js';
 import { createFestivalScene } from './festival-scene.js';
-export default {...metadata,load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene},{id:'sea',build:createSeaScene},{id:'palace',build:createPalaceScene},{id:'prince',build:createBattleScene},{id:'storm',build:createWrathScene},{id:'lotus',build:createLotusScene},{id:'hero',build:createPeaceScene},{id:'festival',build:createFestivalScene}]};}};
+import { createNezhaAR } from './ar-adapter.js';
+export default {...metadata,arModels:{'full-story':createNezhaAR},arText:{character:'Nezha',place:'Place Nezha'},load(){return {sceneFactories:[{id:'birth',build:createBirthScene},{id:'child',build:createChildScene},{id:'master',build:createMasterScene},{id:'sea',build:createSeaScene},{id:'palace',build:createPalaceScene},{id:'prince',build:createBattleScene},{id:'storm',build:createWrathScene},{id:'lotus',build:createLotusScene},{id:'hero',build:createPeaceScene},{id:'festival',build:createFestivalScene},createReadingScene(reading)]};}};
