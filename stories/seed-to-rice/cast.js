@@ -68,6 +68,23 @@ export const LOOKS = Object.freeze({
       const { THREE, kit, joint, k } = tools; caping(tools, { band: 0x3f9a5c, wide: .33 });
       kit.mesh(new THREE.TorusGeometry(.085 * k, .024 * k, 6, 16).rotateX(Math.PI / 2), kit.matte(0xffd24a), 0, .222 * k, 0, 1, 1, .9, joint('chest'));
     } },
+  miller: { id: 'miller', name: 'Miller', height: 1.86, preset: 'normal', skin: '#a06a46', hair: { style: 'short', color: '#241c1c' },
+    clothing: { top: { style: 't_shirt', color: '#ffd24a' }, bottom: { style: 'trousers', color: '#3f78b8' }, footwear: { style: 'shoes', color: '#5a4030' } },
+    reactions: ['wave', 'cheer'],
+    dress({ THREE, kit, joint, k, head }) { // blue dungarees and a cap
+      const { mesh, box, round, matte } = kit, blue = matte(0x3f78b8), chest = joint('chest');
+      mesh(box, blue, 0, .0, .128 * k, .24 * k, .26 * k, .03 * k, chest); mesh(box, matte(0x2f5f98), 0, -.02 * k, .148 * k, .12 * k, .1 * k, .012 * k, chest);
+      for (const s of [-1, 1]) { mesh(box, blue, s * .09 * k, .17 * k, .118 * k, .035 * k, .14 * k, .02 * k, chest); mesh(round, matte(0xffe9a0), s * .09 * k, .11 * k, .15 * k, .016 * k, .016 * k, .01 * k, chest); mesh(box, blue, s * .09 * k, .05 * k, -.13 * k, .035 * k, .36 * k, .02 * k, chest); }
+      mesh(new THREE.CylinderGeometry(.13 * head, .155 * head, .1 * head, 14), blue, 0, .22 * head, -.01 * head, 1, 1, 1, joint('head')); mesh(box, matte(0x2f5f98), 0, .185 * head, .15 * head, .2 * head, .02 * head, .14 * head, joint('head'));
+    } },
+  packer: { id: 'packer', name: 'Packer', height: 1.7, preset: 'female', skin: '#c08a62', hair: { style: 'bun', color: '#2a1c1a' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#5ac0a8' }, bottom: { style: 'trousers', color: '#7a5a88' }, footwear: { style: 'shoes', color: '#5a4030' } },
+    reactions: ['wave', 'clap'],
+    dress({ THREE, kit, joint, k, head }) { // a white headscarf and an apron
+      const { mesh, box, matte } = kit, white = matte(0xfffaf0);
+      mesh(new THREE.SphereGeometry(.168 * head, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), white, 0, .135 * head, -.012 * head, 1, .95, 1, joint('head')); mesh(new THREE.CylinderGeometry(.171 * head, .171 * head, .035 * head, 18, 1, true), matte(0xf58a78), 0, .145 * head, -.012 * head, 1, 1, 1, joint('head'));
+      mesh(box, white, 0, .02 * k, .132 * k, .2 * k, .26 * k, .02 * k, joint('chest')); mesh(new THREE.CylinderGeometry(.19 * k, .24 * k, .34 * k, 14, 1, true, -1.1, 2.2), new THREE.MeshLambertMaterial({ color: 0xfffaf0, flatShading: true, side: THREE.DoubleSide }), 0, -.1 * k, .012 * k, 1, 1, .84, joint('hips'));
+    } },
   grandpa: { id: 'grandpa', name: 'Grandpa', height: 1.8, preset: 'slim', skin: '#b07a54', hair: { style: 'buzz_cut', color: '#d8d8dc' },
     face: { facialHair: 'goatee', facialHairColor: '#e4e4e8' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f4ecd8' }, bottom: { style: 'trousers', color: '#5a7a4a' }, footwear: { style: 'sandals', color: '#6a4630' } },
