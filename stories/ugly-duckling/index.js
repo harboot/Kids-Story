@@ -11,9 +11,12 @@ import { createWinterScene } from './winter-scene.js';
 import { createSpringScene } from './spring-scene.js';
 import { createReflectionScene } from './reflection-scene.js';
 import { createHomeScene } from './home-scene.js';
+import { createUglyDucklingAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createUglyDucklingAR },
+  arText: { character: 'the Ugly Duckling', place: 'Place Duckling' },
   load() {
     return { sceneFactories: [
       { id: 'hatch', build: createHatchScene },
