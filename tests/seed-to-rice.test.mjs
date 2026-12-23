@@ -13,12 +13,15 @@ import { HARVEST_INTRO, HARVEST_LAYOUT as HL, MACHINE, MACHINE_CINEMATIC, HARVES
 import { FIELD } from '../stories/seed-to-rice/harvest.js';
 import { MILL_INTRO, MILL_LAYOUT as ML, MILL_POSE, MILL_STEPS as MS, TRICKS as MILL_TRICKS, TRICK_CINEMATICS as MILL_CINEMATICS, millGround } from '../stories/seed-to-rice/mill-scene.js';
 import { MILL } from '../stories/seed-to-rice/mill.js';
+import { WAREHOUSE_INTRO, WAREHOUSE_LAYOUT as WL, WAREHOUSE_POSE, WAREHOUSE_STEPS as WS, TRICKS as STORE_TRICKS, TRICK_CINEMATICS as STORE_CINEMATICS, warehouseGround } from '../stories/seed-to-rice/warehouse-scene.js';
+import { STORE } from '../stories/seed-to-rice/warehouse.js';
+import { LYING, stackSpot } from '../stories/seed-to-rice/sacks.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 4.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 5.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -180,7 +183,7 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.scene.scene.children.find(node => node.name === name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -301,4 +304,46 @@ test('mill: the giant grain, the storm of husks and the dancing mill take turns'
 test('mill: with reduced motion the scene opens on the running mill', () => {
   const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('White rice heap').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`warehouse: the cameras come in below the sign and stay between the walls (scale ${scale})`, () => {
+  for (const plan of [WAREHOUSE_INTRO, ...Object.values(STORE_CINEMATICS)]) {
+    assertCameraClear(plan, warehouseGround, 30, scale, WAREHOUSE_POSE);
+    const orbit = createSceneOrbit(WAREHOUSE_POSE), intro = createStoryIntro(plan); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame <= plan.duration * 60; frame++) { const [, y, z] = intro.apply(orbit.pose(), scale).position; if (z < STORE.front + 1) assert.ok(y < STORE.lintel - .5, `under the lintel at frame ${frame} (${y.toFixed(2)}, ${z.toFixed(2)})`); intro.update(1 / 60); }
+  }
+});
+
+const inStack = b => { let n = 0; for (let i = 0; i < STORE.room; i++) if (hill(b, i, 'Stacked sacks').size > .9) n++; return n; };
+test('warehouse: the sack is filled, weighed, sewn shut and laid on the stack by the forklift; twice', () => {
+  const b = open(4), sack = b.scene.scene.children.find(node => node.name === 'Rice sack'), part = name => sack.getObjectByName(name), hand = () => b.find('Dial hand').rotation.z;
+  for (let play = 0; play < 2; play++) {
+    let t = 0, last = null; const to = time => { while (t < time - 1e-6) { b.scene.update(1 / 60); t += 1 / 60; if (sack.visible) { if (last) assert.ok(sack.position.distanceTo(last) < .13, `the sack moves ${sack.position.distanceTo(last).toFixed(2)} at ${t.toFixed(2)} s`); last = sack.position.clone(); } } };
+    to(1); assert.ok(sack.visible && !part('Rice in the sack').visible, 'empty'); const empty = hand(); assert.equal(inStack(b), STORE.stacked);
+    b.scene.scene.updateMatrixWorld(true); for (const wrist of ['leftWrist', 'rightWrist']) { const p = b.target('pak-tani').object.getObjectByName(wrist).getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(p.x - STORE.fill[0], p.z - STORE.fill[2]) < .75, `his hands hold it (${p.toArray().map(n => n.toFixed(2))})`); }
+    to(3); assert.ok(b.find('Golden seeds').visible, 'rice pours'); to(WS.ding + .1); assert.ok(hand() < empty - 3, 'the dial has turned');
+    to(WS.sew[0] + .1); assert.ok(!part('Rice sack seam').visible && Math.abs(sack.position.x - STORE.sew) < .05); to(WS.sew[1] - .1); assert.ok(part('Rice sack seam').visible, 'sewn');
+    to(WS.carry[1] - .4); assert.ok(sack.position.distanceTo(b.at('Forklift')) < 2.2 && sack.position.y > 1, 'the forklift has it');
+    to(WS.settle + .2); assert.ok(!sack.visible); assert.equal(inStack(b), STORE.stacked + 1); const hero = b.at('Pak Tani'), lift = b.at('Forklift'); assert.ok(Math.hypot(hero.x - WL.hero.x, hero.z - WL.hero.z) < .02 && Math.hypot(lift.x - WL.park[0], lift.z - WL.park[1]) < .02);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('warehouse: the sack tower, the juggling and the busy line take turns, and the stack starts afresh when it is full', () => {
+  const b = open(4), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(WS.settle + 1); let stacked = STORE.stacked + 1;
+  for (let round = 0; round < 3; round++) for (const name of STORE_TRICKS.order) {
+    assert.equal(hero.cinematic(), STORE_CINEMATICS[name], `${name}, round ${round}`); hero.onTap({}); const I = STORE_TRICKS[name];
+    if (name === 'tower') { b.run(4.2); assert.ok(Math.abs(b.at('Pak Tani').y - I.sacks * LYING.height) < .02, 'he stands on the tower'); for (let i = 0; i < I.sacks; i++) { const { at, size } = hill(b, i, 'Lifting sacks'); assert.ok(size > .9 && Math.hypot(at.x - WL.hero.x, at.z - WL.hero.z) < .15); } b.run(I.end - 4.1); assert.ok(Math.abs(b.at('Pak Tani').y) < .001 && hill(b, 0, 'Lifting sacks').size < .01); }
+    else if (name === 'juggle') { b.run(2.5); assert.equal(b.scene.scene.children.filter(node => node.name === 'Rice sack' && node.visible && node.position.y > 1.2).length, 3); b.run(I.end - 2.4); }
+    else { b.run(I.end + .1); stacked = stacked === STORE.room ? STORE.room : stacked + 3; assert.equal(inStack(b), stacked, `round ${round}`); }
+    b.run(1); assert.equal(b.scene.scene.children.filter(node => node.name === 'Rice sack' && node.visible).length, 0); assert.ok(!b.find('Golden seeds').visible);
+  }
+  b.loader.unload();
+});
+
+test('warehouse: sacks in the stack lie on the pallet and on each other, and reduced motion opens on the finished stack', () => {
+  for (let n = 4; n < STORE.room; n++) assert.ok(Math.abs(stackSpot(STORE.stack, n)[1] - stackSpot(STORE.stack, n - 4)[1] - LYING.height) < 1e-9);
+  const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.equal(inStack({ find: name => scene.scene.getObjectByName(name) }), STORE.stacked + 1);
 });

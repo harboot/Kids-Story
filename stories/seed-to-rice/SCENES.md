@@ -52,3 +52,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
   harus lewat di bawah `MILL.lintel`.
 - Keadaan mesin 0..1: `power`, `gold` (gabah naik), `husk`, `white`, `fill` (bak), `beat` dan `lit` (menari). `IDLE` dipakai saat bermain.
 - `TRICKS`: `peel` (`createGiantGrain`), `storm` (`createStorm`), `dance`.
+
+## Scene 5 — Into the Sacks (`warehouse-scene.js`)
+
+- `warehouse.js` — `STORE` (letak), gudang (`buildHall`), jalur pengisian (`line`: `pour`, `weight`, `sew`, `speed`) dan benda ketuk.
+  `sizes[n]` adalah ukuran goni ke-n di tumpukan (`STORE.room` tempat). Kamera seperti scene 4: sisi depan saja, di bawah `STORE.lintel`.
+- `sacks.js` — goni beras putih untuk scene 5 sampai 8: `createRiceSack` (berdiri, bisa diisi dan dijahit) dan `createSackPile` (berbaring).
+- `forklift.js` — scene mengatur `pose` [x, z, yaw] dan `fork`; muatan berada `REACH` di depannya.
+- `TRICKS`: `tower` (goni mengangkat Pak Tani), `juggle`, `line` (tiga goni; tumpukan penuh dikurangi tiga dulu).
