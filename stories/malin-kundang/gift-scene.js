@@ -5,6 +5,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createChickens } from './chickens.js';
 import { createHands } from './held-props.js';
@@ -171,7 +172,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.gift,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap }, fisher, stove, cat, hens,
       { id: 'food-parcel', object: parcel, hit: createHitBox(THREE, parcel, { radius: .19 }), onTap() { if (!sniff.active) sniff.start(); sound('leafWrap'); } },

@@ -9,6 +9,7 @@ import { createStoneColors } from './stone-colors.js';
 import { createStoneGags } from './stone-gags.js';
 import { createRain } from './storm.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { coastGround, createCoast } from './coast.js';
 import { metadata } from './metadata.js';
@@ -192,7 +193,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), renderScene: scene, ...STONE_POSE, intro: STONE_INTRO }).complete({
-    update, reset,
+    update, reset, music: MUSIC.stone,
     tapTargets: [
       { ...malin, onTap() { if (clock.settled) { ripple.start(); sound('surf'); } } },
       mother, ...gags.targets,

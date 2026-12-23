@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createDenialGags } from './denial-gags.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createCoast } from './coast.js';
 import { arrival, createGangplank, mooring } from './jetty.js';
@@ -142,7 +143,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'denial'), ...DENIAL_POSE, renderScene: scene, intro: DENIAL_INTRO }).complete({
-    update, reset,
+    update, reset, music: MUSIC.denial,
     tapTargets: [
       { ...mother, onTap() { wave.start(); sound('parting'); } }, malin, wife, crew, fisher, ...gags.targets,
       { id: 'jetty-lantern', object: lamp, hit: createHitBox(THREE, lamp, { y: 1.53, radius: .56 }), onTap() { lit = !lit; sound('lantern'); } },

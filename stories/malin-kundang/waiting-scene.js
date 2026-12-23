@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createGulls } from './gulls.js';
 import { createHeadland, headlandGround, SEA_LEVEL, WATCH_SPOT } from './headland.js';
@@ -125,7 +126,7 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.waiting,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap }, gulls, crab,
       { id: 'passing-boat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
