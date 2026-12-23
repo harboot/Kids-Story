@@ -21,6 +21,8 @@ const STRUCK = {
   guitar: { gain: 1.3, attack: .003, ring: 0, lowRing: .4, partials: [[1, 1, 1.1], [2, .7, .8], [3, .45, .55], [4, .3, .4], [5, .16, .3], [6, .1, .2], [7, .07, .15]] },
   mandolin: { gain: 1.1, attack: .002, ring: 0, lowRing: .3, partials: [[1, 1, .7], [2.004, .8, .5], [3, .5, .4], [4.01, .35, .3], [5, .22, .22], [6, .14, .15], [8, .08, .1]] },
   pizzicato: { gain: 1.5, attack: .004, ring: 1, lowRing: .4, partials: [[1, 1, .42], [2, .5, .28], [3, .28, .18], [4, .14, .12], [5, .08, .08]] },
+  talempong: { gain: 1.25, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, 1], [2.02, .4, .55], [2.74, .26, .35], [4.2, .14, .16], [5.6, .07, .09]] }, // small bossed gongs
+  gong: { gain: 1, attack: .012, ring: 1, lowRing: 0, partials: [[1, 1, 3.6], [1.008, .5, 3.6], [2, .55, 2.6], [2.76, .24, 1.6], [3.7, .14, 1], [5.2, .08, .5]] },
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },
@@ -64,6 +66,24 @@ function flute(pitch, seconds, rate, noise) {
       + breath * (.04 + .13 * Math.exp(-t * 28));
   }
   shape(out, .055, release, rate);
+  return out;
+}
+
+// A breathy bamboo flute, for the saluang and other end-blown flutes: longer notes
+// slide up into their pitch.
+function saluang(pitch, seconds, rate, noise) {
+  const frequency = pitchToFrequency(pitch), release = .13, slide = seconds > .4 ? .055 : .015;
+  const out = new Float32Array(Math.ceil((seconds + release) * rate));
+  let phase = 0, breath = 0, low = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, sway = Math.min(1, Math.max(0, (t - .3) / .5)) * Math.sin(TAU * 5.3 * t);
+    phase += TAU * frequency * (1 - slide * Math.exp(-t * 26) + .008 * sway) / rate;
+    breath += (noise() - breath) * .5;
+    low += (breath - low) * .12;
+    out[i] = (.74 + .07 * sway) * (Math.sin(phase) + .16 * Math.sin(2 * phase) + .16 * Math.sin(3 * phase))
+      + (breath - low) * (.14 + .2 * Math.exp(-t * 22));
+  }
+  shape(out, .06, release, rate);
   return out;
 }
 
@@ -112,6 +132,7 @@ const SUNG = {
   voice: { gain: .82, attack: .09, release: .16, vibrato: .008, hiss: .035, overtones: [1, .42, .16, .05, .03] }, // hums, without words
   horn: { gain: .8, attack: .05, release: .12, vibrato: .001, hiss: .015, overtones: [1, .72, .42, .2, .1, .05] },
   cello: { gain: .56, attack: .06, release: .13, vibrato: .005, hiss: .03, overtones: [1, .8, .55, .4, .22, .18, .1, .07, .05] },
+  rabab: { gain: .56, attack: .06, release: .12, vibrato: .008, hiss: .06, overtones: [.7, 1, .72, .6, .36, .3, .16, .1] },
   accordion: { gain: .42, attack: .03, release: .07, vibrato: 0, hiss: .01, twin: .006, overtones: [1, .7, .6, .45, .3, .25, .16, .1, .07] },
   trumpet: { gain: .6, attack: .03, release: .08, vibrato: .003, hiss: .015, overtones: [.75, .9, .8, .55, .4, .26, .16, .09] },
   bassoon: { gain: .52, attack: .03, release: .08, vibrato: .002, hiss: .02, overtones: [.7, 1, .75, .5, .28, .2, .12, .08, .05] },
@@ -146,6 +167,23 @@ function drum(pitch, seconds, rate, noise) {
     phase += TAU * frequency * (1 + .7 * Math.exp(-t * 38)) / rate;
     skin += (noise() - skin) * .3;
     out[i] = Math.exp(-t * 14) * (2 * Math.sin(phase) + .6 * Math.sin(phase * 1.6)) + .7 * skin * Math.exp(-t * 70);
+  }
+  shape(out, .003, .04, rate);
+  return out;
+}
+
+// A two-headed hand drum (gandang, kendang): low pitches are the deep head, pitches from
+// 50 the small sharp one.
+function gandang(pitch, seconds, rate, noise) {
+  const deep = pitch < 50, frequency = pitchToFrequency(pitch), out = new Float32Array(Math.ceil((deep ? .42 : .16) * rate));
+  let phase = 0, skin = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate;
+    phase += TAU * frequency * (1 + (deep ? .5 : .15) * Math.exp(-t * 30)) / rate;
+    skin += (noise() - skin) * (deep ? .25 : .7);
+    out[i] = deep
+      ? Math.exp(-t * 11) * (1.8 * Math.sin(phase) + .7 * Math.sin(phase * 1.59)) + .7 * skin * Math.exp(-t * 60)
+      : Math.exp(-t * 38) * (1.1 * Math.sin(phase) + .6 * Math.sin(phase * 2.14)) + 1.1 * skin * Math.exp(-t * 85);
   }
   shape(out, .003, .04, rate);
   return out;
@@ -193,5 +231,5 @@ function wave(pitch, seconds, rate, noise) {
 export const INSTRUMENTS = Object.freeze({
   ...Object.fromEntries(Object.entries(STRUCK).map(([name, table]) => [name, (pitch, seconds, rate) => struck(table, pitch, seconds, rate)])),
   ...Object.fromEntries(Object.entries(SUNG).map(([name, voice]) => [name, (pitch, seconds, rate, noise) => sung(voice, pitch, seconds, rate, noise)])),
-  mandolin, flute, strings, drum, shaker, tambourine, wave,
+  mandolin, flute, saluang, strings, drum, gandang, shaker, tambourine, wave,
 });

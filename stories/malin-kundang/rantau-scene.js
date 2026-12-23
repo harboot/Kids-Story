@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { metadata } from './metadata.js';
 import { createRantauSet, rantauGround, SHIP_BERTH } from './rantau.js';
@@ -189,7 +190,7 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.rantau,
     tapTargets: [
       malin, { ...wife, cinematic: story.cinematic, onTap: story.onTap }, crew, vendor, crates, lanterns,
       { id: 'cloth-stall', object: stalls[1].stall, hit: createHitBox(THREE, stalls[1].stall, { radius: 1.2, y: 1.3 }), onTap() { clothTap.start(); sound('shellSong'); } },

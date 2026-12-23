@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createParcel } from './parcel.js';
 import { createHomeSet, DOOR, homeGround, HOUSE, PORCH } from './home.js';
@@ -163,7 +164,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.promise,
     tapTargets: [
       malin, { ...mother, cinematic: story.cinematic, onTap: story.onTap }, hen, rack,
       { id: 'banana-plant', object: bananas[0].plant, hit: createHitBox(THREE, bananas[0].plant, { radius: .9, y: 1.6 }), onTap() { bananaTap.start(); sound('fish'); } },
