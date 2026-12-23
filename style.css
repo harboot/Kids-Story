@@ -69,8 +69,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   border-radius: 18px; background: var(--surface); font-size: 20px; font-weight: 700; box-shadow: 0 6px 22px #06263d66; }
 #notice[hidden] { display: none; }
 
-.fps-meter { position: absolute; right: 12px; bottom: 12px; padding: 4px 8px; border-radius: 8px; background: #000a; color: #fff;
-  font: 12px/1.2 ui-monospace, monospace; pointer-events: none; }
+/* Above the logo, clear of the buttons on the left. */
+.fps-meter { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); padding: 4px 10px;
+  border-radius: 10px; background: #000c; color: #fff; font: 12px/1.45 system-ui, sans-serif; pointer-events: none; }
+.fps-group { padding: 4px 0; }
+.fps-group + .fps-group { border-top: 1px solid #ffffff59; }
+.fps-row { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; }
+.fps-name { color: #cfd8dc; }
+.fps-value { font-weight: 700; font-variant-numeric: tabular-nums; }
 .fps-meter[hidden] { display: none; }
 
 /* Choose Story: shown first, and from the top-right button. */

@@ -5,6 +5,19 @@ export function isFpsView(url) {
   return url.searchParams.get('view') === 'fps';
 }
 
+// Rows of a name and its value, in groups that style.css separates with a line.
+function show(label, groups) {
+  const make = (tag, className, children) => {
+    const node = label.ownerDocument.createElement(tag);
+    node.className = className;
+    if (typeof children === 'string') node.textContent = children; else node.append(...children);
+    return node;
+  };
+  label.replaceChildren(...groups.map(rows => make('div', 'fps-group',
+    rows.map(([name, value]) => make('div', 'fps-row', [make('span', 'fps-name', name), make('span', 'fps-value', value)])))));
+}
+const WAITING = [[['FPS', '…']]];
+
 export function createFrameMeter(label) {
   let sceneStats = null;
   let lastScene = null;
@@ -22,7 +35,7 @@ export function createFrameMeter(label) {
       previous = null;
       sceneStats = null;
       lastScene = null;
-      if (active) label.textContent = 'P95 …';
+      if (active) show(label, WAITING);
     },
     sample(stamp, readMetrics, scene) {
       if (!active) return;
@@ -31,7 +44,7 @@ export function createFrameMeter(label) {
         sceneStats = null;
         samples.length = 0;
         previous = null;
-        label.textContent = 'P95 …';
+        show(label, WAITING);
       }
       if (previous === null) {
         previous = stamp;
@@ -47,7 +60,11 @@ export function createFrameMeter(label) {
       samples.splice(0, first);
       const durations = samples.map(sample => sample.duration).sort((a, b) => a - b);
       const p95 = durations[Math.ceil(.95 * durations.length) - 1];
-      label.textContent = `P95 ${p95.toFixed(1)} ms · ~${(1_000 / p95).toFixed(1)} FPS`;
+      const average = durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
+      const groups = [[
+        ['FPS', (1_000 / average).toFixed(1)],
+        ['Slowest 5%', `${(1_000 / p95).toFixed(1)} (${p95.toFixed(1)} ms)`],
+      ]];
       if (readMetrics) {
         const metrics = readMetrics();
         if (!sceneStats && scene) {
@@ -61,17 +78,21 @@ export function createFrameMeter(label) {
           });
           sceneStats = { meshes, triangles };
         }
-        const average = durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
         const fmt = value => Number.isFinite(value) ? value.toLocaleString('en-US') : '—';
-        label.textContent += [
-          `Avg ${(1000 / average).toFixed(1)} FPS`,
-          `Triangles ${fmt(metrics.triangles)} · Calls ${fmt(metrics.calls)}`,
-          `Scene snapshot: ${fmt(sceneStats?.triangles)} tris · ${fmt(sceneStats?.meshes)} meshes`,
-          `Geo ${fmt(metrics.geometries)} · Tex ${fmt(metrics.textures)}`,
-          `Camera far ${fmt(metrics.far)}`,
-          `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`,
-        ].map(line => '\n' + line).join('');
+        groups.push([
+          ['Drawn triangles', fmt(metrics.triangles)],
+          ['Draw calls', fmt(metrics.calls)],
+        ], [
+          ['Scene triangles', fmt(sceneStats?.triangles)],
+          ['Scene meshes', fmt(sceneStats?.meshes)],
+        ], [
+          ['Geometries', fmt(metrics.geometries)],
+          ['Textures', fmt(metrics.textures)],
+          ['Camera far', fmt(metrics.far)],
+          ['Far batches hidden', `${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)}`],
+        ]);
       }
+      show(label, groups);
       refreshAt = stamp + refreshMs;
     },
   };

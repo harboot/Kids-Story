@@ -8,7 +8,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
-import { mergeRigidParts } from './merge-parts.js';
+import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound, music } from './audio.js';
 import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
@@ -389,7 +389,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const ferrisTarget = { ...ferris, cinematic: () => FERRIS_CINEMATIC };
   const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
   const things = [opening, homeLook, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
-  mergeRigidParts(THREE, scene); // fewer draw calls on phones
+  mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (about 18 characters; no face here blinks or talks)
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music,
