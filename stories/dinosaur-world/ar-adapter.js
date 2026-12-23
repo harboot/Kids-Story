@@ -1,5 +1,6 @@
 // Reuse the original story dinosaur, without its habitat, herd or tap targets.
 import { createSceneKit } from '../../core/scene-kit.js';
+import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { batchDinosaurSurfaces } from './dinosaur-geometry.js';
 import { createTriceratops } from './triceratops.js';
@@ -40,11 +41,13 @@ function createDinosaurAR({ THREE }, name, createDinosaur) {
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
   dino.object.position.set(-center.x, -bounds.min.y, -center.z);
-  object.scale.setScalar(AR_DINOSAUR_LENGTH / Math.max(size.x, size.z));
+  const scale = AR_DINOSAUR_LENGTH / Math.max(size.x, size.z);
+  object.scale.setScalar(scale);
   batchDinosaurSurfaces(THREE, dino.object);
   mergeRigidParts(THREE, dino.object);
-  // Basic AR illumination is cheap; virtual/contact shadows come later.
   object.traverse(node => { if (node.isMesh) { node.castShadow = false; node.receiveShadow = false; } });
+  // A soft oval shadow under the whole body, a little wider than its narrow silhouette.
+  createSoftShadow(THREE, object, { radius: [Math.min(size.x * .75, size.z * .5), size.z * .5], opacity: .6, y: .004 / scale });
   let untilAction = AR_FIRST_ACTION;
   return {
     object,
