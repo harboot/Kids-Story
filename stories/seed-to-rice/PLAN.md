@@ -109,4 +109,4 @@ scene11: The Complete Story (`full-story`), halaman penutup
 ## 4. Yang masih bisa diganti
 
 - Pak Tani ikut di semua scene, juga di kapal, kota, dan dapur, supaya pusat cerita tetap satu.
-- Thumbnail belum ada; untuk sementara memakai sampul bersama.
+- Thumbnail sudah ada: `thumbnail.webp` (render 3D low poly).

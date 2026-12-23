@@ -83,8 +83,7 @@ export const stories = {
   },
   'seed-to-rice': {
     ...storyMetadata['seed-to-rice'],
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/seed-to-rice/thumbnail.webp'),
     loadModule: () => import('./stories/seed-to-rice/index.js'),
   },
 };
