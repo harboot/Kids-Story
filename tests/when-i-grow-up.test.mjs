@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/when-i-grow-up/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FIRE_INTRO, FIRE_LAYOUT, FIRE_POSE, FIRE_STEPS, HOSE, HOSE_CINEMATIC, fireGround } from '../stories/when-i-grow-up/firefighter-scene.js';
-import { CHECKUP, CHECKUP_CINEMATIC, DOCTOR_INTRO, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
+import { CHECKUP, DOCTOR_INTRO, EXAM, EXAM_CINEMATICS, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
 import { CROSSING, CROSSING_CINEMATIC, POLICE_INTRO, POLICE_LAYOUT, POLICE_POSE, POLICE_STEPS, policeGround } from '../stories/when-i-grow-up/police-scene.js';
 import { CROSSROADS, CROSS_HILLS, CROSS_HOUSES, CROSS_TREES } from '../stories/when-i-grow-up/crossroads.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
@@ -13,11 +13,11 @@ import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
-  for (const plan of [DOCTOR_INTRO, CHECKUP_CINEMATIC]) assertCameraClear(plan, doctorGround, 30, scale, DOCTOR_POSE);
+  for (const plan of [DOCTOR_INTRO, ...Object.values(EXAM_CINEMATICS)]) assertCameraClear(plan, doctorGround, 30, scale, DOCTOR_POSE);
   for (const plan of [POLICE_INTRO, CROSSING_CINEMATIC]) assertCameraClear(plan, policeGround, 30, scale, POLICE_POSE);
 });
 
@@ -136,7 +136,23 @@ test('doctor: Teddy comes in on the wagon, is carried to the bed, listened to an
   assert.ok(named(scene, 'Star bandage').visible && !named(scene, 'Beating heart').visible);
   near(at(scene, 'doctor'), DOCTOR_LAYOUT.hero.x, DOCTOR_LAYOUT.hero.z, .02, 'beside the bed');
   const target = scene.tapTargets.find(entry => entry.id === 'doctor');
-  assert.equal(target.cinematic(), CHECKUP_CINEMATIC);
+  // Four check-ups take turns; each tool really meets its spot on Teddy.
+  const tip = new THREE.Vector3(), spot = new THREE.Vector3();
+  for (const [tool, label, node, reach] of [['torch', 'Torch', 'Teddy mouth', .4], ['hammer', 'Reflex hammer', 'Teddy knee', .42], ['syringe', 'Toy syringe', 'Arm bandage', .15]]) {
+    assert.equal(target.cinematic(), EXAM_CINEMATICS[tool]);
+    target.onTap({});
+    run(scene, tool === 'hammer' ? 2.1 : 2.8);
+    assert.ok(named(scene, label).visible, `${label} in his hand`);
+    scene.scene.updateMatrixWorld(true);
+    const gap = named(scene, `${label} tip`).getWorldPosition(tip).distanceTo(named(scene, node).getWorldPosition(spot));
+    assert.ok(gap < reach, `${label} is ${gap.toFixed(2)} m from ${node}`);
+    if (tool === 'torch') assert.ok(named(scene, 'Teddy mouth').visible);
+    run(scene, EXAM.end);
+    assert.ok(!named(scene, label).visible && !named(scene, 'Teddy mouth').visible);
+    near(at(scene, 'doctor'), DOCTOR_LAYOUT.hero.x, DOCTOR_LAYOUT.hero.z, .02, 'back beside the bed');
+  }
+  assert.ok(named(scene, 'Arm bandage').visible);
+  assert.equal(target.cinematic(), EXAM_CINEMATICS.listen);
   target.onTap({});
   run(scene, 2);
   assert.ok(named(scene, 'Beating heart').visible);

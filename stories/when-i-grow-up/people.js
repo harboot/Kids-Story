@@ -16,8 +16,9 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //   walk, wave, cheer (both arms up), clap, salute, sit, slide (down a pole),
 //   hose (aiming a hose, leaning back), carry (something in both arms),
 //   lean (bending down to somebody small), listen (a stethoscope held out in the left hand),
-//   whistle (right hand at the mouth), stop (both arms straight out to the sides)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen', 'whistle', 'stop']);
+//   whistle (right hand at the mouth), stop (both arms straight out to the sides),
+//   reach (the right hand holds a tool out to something: `person.aim` gives the angles)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen', 'whistle', 'stop', 'reach']);
 const REACTION = 2.4, SPEED = 2.4;
 
 export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -47,6 +48,8 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
 
   const person = {
     id, name: look.name, object, body, rig, joint, hit, travel, gear, height,
+    /** The `reach` pose: right shoulder x and z, elbow x, wrist x. */
+    aim: [-1, 0, -.5, 0],
     get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
     set expression(value) { expression = value; },
     /** How strongly a pose shows now, from the scene or a reaction. */
@@ -58,7 +61,7 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       tap.update(step);
       // A second tap mid-reaction blends over instead of jumping.
       for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
-      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry') + p('listen') + p('whistle') + p('stop'));
+      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry') + p('listen') + p('whistle') + p('stop') + p('reach'));
       rig.reset();
       mover.update(travel);
       const still = 1 - Math.min(1, travel.walk + travel.slide);
@@ -94,6 +97,8 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       const whistle = p('whistle'), stop = p('stop');
       turn('rightShoulder', -1.05 * whistle, 0, .35 * whistle); turn('rightElbow', -2.05 * whistle);
       for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, 0, 0, s * 1.4 * stop); turn(`${side}Wrist`, -.7 * stop); }
+      const reach = p('reach'), [shoulderX, shoulderZ, elbowX, wristX] = person.aim;
+      turn('rightShoulder', shoulderX * reach, 0, shoulderZ * reach); turn('rightElbow', elbowX * reach); turn('rightWrist', wristX * reach);
       face.update(step, { expression: cheer > .5 && look.child ? 'surprised' : expression, closed: false, talking: false });
       gear.update?.(step, person);
     },
