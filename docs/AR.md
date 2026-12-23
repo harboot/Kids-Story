@@ -153,6 +153,10 @@ When I Grow Up gets AR scene by scene, each scene its own model (user, 2026-12-2
 firefighters on the roof and one in the rescue basket. In a 36 second program she sprays an arc of
 water onto the floor, the ladder rises and slides out with the basket (about 1.1 m up) and comes
 down, and she sprays again. Not yet validated on Android.
+Scene 2 (`stories/when-i-grow-up/ar-syringe.js`): a friendly giant syringe, 1.2 m tall, so that
+children need not fear one (user, 2026-12-23): a smiling face, little arms and a bubble wand
+instead of a needle. The doctor keeps an arm round it. In a 30 second program they wave, it
+bobs on its plunger and blows bubbles, they hug, it blows stars and hops. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/when-i-grow-up/index.js';
 import { AR_TRUCK_CYCLE, AR_TRUCK_LENGTH, AR_TRUCK_STEPS as S, createFireTruckAR } from '../stories/when-i-grow-up/ar-fire-truck.js';
+import { AR_SYRINGE_CYCLE, AR_SYRINGE_HEIGHT, AR_SYRINGE_STEPS as D, SYRINGE, createSyringeAR } from '../stories/when-i-grow-up/ar-syringe.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
-function setup(options = {}) {
-  const content = createFireTruckAR({ THREE, ...options }), { object } = content;
+function setup({ create = createFireTruckAR, ...options } = {}) {
+  const content = create({ THREE, ...options }), { object } = content;
   const find = name => object.getObjectByName(name), at = name => find(name).getWorldPosition(new THREE.Vector3());
   const box = (node, skip = () => false) => {
     const bounds = new THREE.Box3();
@@ -118,4 +119,60 @@ test('with reduced motion the beacons rest and the ladder does not turn', () => 
     assert.equal(find('Ladder turntable').rotation.y, yaw);
     assert.equal(find('Beacon mirror').rotation.y, 0);
   });
+});
+
+const floating = mesh => { const m = new THREE.Matrix4(); let n = 0; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); if (m.elements[0] || m.elements[5]) n++; } return n; };
+
+test('syringe: 1.2 m tall on the floor, smiling, without a needle', () => {
+  const { content, object, find, box } = setup({ create: createSyringeAR });
+  const size = box(find('AR friendly syringe'));
+  assert.ok(Math.abs(size.max.y - AR_SYRINGE_HEIGHT) < .03 && size.min.y > -.005 && size.min.y < .02, `${size.min.y} to ${size.max.y} m`);
+  const wand = box(find('AR bubble wand'));
+  assert.ok(wand.max.x - wand.min.x > .15 && wand.max.y > size.max.y - .01, 'a round wand is its highest point');
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name)); } });
+  assert.ok(meshes < 200, `${meshes} meshes`);
+});
+
+test('syringe: bubbles, then a hug with hearts, then stars, and all is smooth', () => {
+  const { find, at, to } = setup({ create: createSyringeAR });
+  const [bubbles, hearts, stars] = ['AR bubbles', 'AR hearts', 'AR stars'].map(find), seen = { bubbles: 0, hearts: 0, stars: 0 };
+  const names = ['AR syringe barrel', 'leftWrist', 'rightWrist', 'head'];
+  let last = names.map(at);
+  to(AR_SYRINGE_CYCLE + 1, clock => {
+    if (clock < D.bubbles[0]) assert.equal(floating(bubbles) + floating(hearts) + floating(stars), 0);
+    if (clock < D.hug[0]) seen.bubbles = Math.max(seen.bubbles, floating(bubbles));
+    if (clock > D.hug[0] && clock < D.hug[1]) seen.hearts = Math.max(seen.hearts, floating(hearts));
+    if (clock > D.stars[0]) seen.stars = Math.max(seen.stars, floating(stars));
+    if (clock < D.stars[0]) assert.equal(floating(stars), 0);
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .05, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+  });
+  assert.ok(seen.bubbles > 10 && seen.hearts > 1 && seen.stars > 10, JSON.stringify(seen));
+});
+
+test('syringe: the doctor holds it without his arms or head going through', () => {
+  const { find, at, to } = setup({ create: createSyringeAR });
+  const scale = AR_SYRINGE_HEIGHT / SYRINGE.top, axis = SYRINGE.x * scale, radius = SYRINGE.radius * scale;
+  let hugging = 0;
+  to(AR_SYRINGE_CYCLE, clock => {
+    for (const side of ['left', 'right']) {
+      const joints = ['Shoulder', 'Elbow', 'Wrist'].map(part => at(side + part));
+      for (let i = 0; i < 2; i++) for (let k = 0; k <= 1; k += .1) {
+        const p = joints[i].clone().lerp(joints[i + 1], k), gap = Math.hypot(p.x - axis, p.z) - radius;
+        assert.ok(gap > .012, `${side} arm ${i} ${gap.toFixed(3)} at ${clock.toFixed(1)}`);
+      }
+    }
+    const head = at('head');
+    assert.ok(Math.hypot(head.x - axis, head.z) > radius + .07, `head at ${clock.toFixed(1)}`);
+    assert.ok(at('leftWrist').z < 0, 'one arm behind it all the time');
+    if (clock > D.hug[0] + 1.2 && clock < D.hug[1] - 1.2) { hugging++; assert.ok(at('rightWrist').z > .1 && Math.hypot(at('rightWrist').x - axis, at('rightWrist').z) < radius + .08, 'the other in front'); }
+  });
+  assert.ok(hugging > 50);
+  assert.ok(find('AR syringe glass').material.transparent);
+});
+
+test('syringe: with reduced motion it does not hop', () => {
+  const { find, to } = setup({ create: createSyringeAR, reducedMotion: () => true });
+  to(AR_SYRINGE_CYCLE, () => assert.equal(find('AR friendly syringe').position.y, 0));
 });
