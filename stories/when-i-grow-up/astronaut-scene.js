@@ -11,6 +11,7 @@ import { TOY_HATS, childrenView, createChild, createWorker } from './cast.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { STATION, createStation, stationGround } from './space-station.js';
+import { SKY } from './solar-system.js';
 import { createSpace } from './space.js';
 
 // Scene 10, "The Astronaut", the last one: high above the Earth the hatch opens, the astronaut
@@ -28,11 +29,13 @@ const L = ASTRONAUT_LAYOUT, LAST = TOY_HATS.length - 1;
 export const ASTRONAUT_STEPS = Object.freeze({ hatch: [.3, 1.5], out: [1, 2.6], over: [2.4, 3.8], mend: [4, 5.6], unfold: [5.9, 7.7], cheer: [6.9, 7.8], hats: [8.7, 12.1], wave: [11.6, 13], settle: 13.8 });
 const S = ASTRONAUT_STEPS;
 export const astronautGround = stationGround;
-export const ASTRONAUT_POSE = Object.freeze({ position: [.9, 3.5, 10.4], target: [0, 1.75, -.6], turnLimit: .75 });
+// The camera turns freely every way, over the top too, round the middle of the station. The
+// station is wide, so the path is wider sideways (`freeOrbit`): always near, never inside.
+export const ASTRONAUT_POSE = Object.freeze({ position: [.9, 3.9, 9.8], target: [0, 2, -2.4], freeOrbit: Object.freeze([17, 12, 12]) });
 export const ASTRONAUT_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 1.2, -4], angle: -.35, distance: 18, height: 4 }, // the station above the Earth
+    { t: 0, look: [0, 1.2, -4], angle: 1, distance: 17, height: -.6 }, // the station above the Earth, the sun far behind it
     { t: 1.8, look: [.2, 1.9, -3.2], angle: -.2, distance: 7.4, height: .7 }, // the hatch opens
     { t: 3.7, look: [.8, 1.9, .5], angle: -.3, distance: 6.4, height: .8 },
     { t: 5.2, look: [1.2, 1.9, 1], angle: .05, distance: 5.4, height: .5 }, // mending
@@ -51,13 +54,13 @@ export const WALK_CINEMATICS = Object.freeze({
   call: view(7.6, { t: 1.7, look: [-4.3, 1.75, -4.4], angle: .16, distance: 5.6, height: .5 }, { t: 5.6, look: [-4.3, 1.75, -4.4], angle: .1, distance: 5.4, height: .5 }),
 });
 /** The whole Earth below the station, while its cities light up. */
-export const EARTH_CINEMATIC = view(6.4, { t: 1.5, look: [0, -1.5, -8], angle: -.25, distance: 20, height: 7 }, { t: 4.8, look: [0, -1.5, -8], angle: -.12, distance: 20, height: 7 });
+export const EARTH_CINEMATIC = view(6.4, { t: 1.7, look: [3, -4, -9], angle: -.22, distance: 19, height: 13 }, { t: 4.6, look: [3, -4, -9], angle: -.1, distance: 19, height: 13 });
 const lerp = (a, b, k) => a + (b - a) * k, mix = (a, b, k) => a.map((n, i) => lerp(n, b[i], k)), MEND_YAW = Math.PI / 2, REST_YAW = .1;
 
 export function createAstronautScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'astronaut'), ...ASTRONAUT_POSE, renderScene: scene, intro: ASTRONAUT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'astronaut'), ...ASTRONAUT_POSE, framing: { far: SKY.view }, renderScene: scene, intro: ASTRONAUT_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0x0e1644, hemisphere: [0xe8f0ff, 0x5a78b8, 1.9], sun: { color: 0xfff4dc, intensity: 2.3, position: [-6, 9, 10] } });
+  setupSceneLighting(THREE, scene, { sky: 0x0e1644, hemisphere: [0xe8f0ff, 0x5a78b8, 1.9], sun: { color: 0xfff4dc, intensity: 2.3, position: [-9, 8, 8] } });
   const sound = createStorySound(audio), space = createSpace(THREE, scene, kit, { sound }), station = createStation(THREE, scene, kit, { sound });
   const float = addGroup(THREE, scene, 'Floating astronaut'), hero = createWorker(THREE, float, kit, 'astronaut', { sound }), crew = createWorker(THREE, scene, kit, 'crew', { ...L.crew, sound });
   const girl = createChild(THREE, scene, kit, 'girl', { ...L.girl, hat: 'all', copies: 'cheer', sound }), boy = createChild(THREE, scene, kit, 'boy', { ...L.boy, hat: 'all', copies: 'clap', sound }), crowd = [girl, boy, crew];

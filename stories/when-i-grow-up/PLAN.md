@@ -143,12 +143,13 @@ scene9: The Teacher (`teacher`) — selesai
 - Teks: "What will we learn today? The teacher draws, reads and makes a volcano go whoosh! Every question is a good question."
 
 scene10: The Astronaut (`astronaut`) — selesai
-- Lokasi: di luar stasiun luar angkasa. Bumi besar berputar di bawah, dengan bintang, Bulan, bintang jatuh, dan roket kargo.
+- Lokasi: di luar stasiun luar angkasa. Bumi besar berputar di bawah, dengan bintang, matahari, Bulan, empat planet, komet, bintang jatuh,
+  dan roket kargo. Kamera berputar bebas 360° ke samping dan ke atas/bawah, berpusat di stasiun (user, 2026-12-23).
 - Cinematic (13,8 detik): pintu bundar terbuka → astronaut melayang keluar dengan tali pengaman → memperbaiki kotak panel surya →
   panel terbuka seperti lipatan kertas dan lampu stasiun menyala → kamera mendekat ke layar video besar: **dua anak di atap rumah
   mencoba topi sepuluh profesi** secara bergantian → kembali ke astronaut yang melambai.
 - Klik astronaut, bergantian: salto pelan di bawah hujan bintang jatuh, memperbaiki panel lagi, panggilan video dengan sepuluh topi.
-- Klik lain: Bumi (lampu kota menyala), panel surya, lengan robot, satelit, robot kecil, tanaman, kawan di jendela.
+- Klik lain: Bumi (lampu kota menyala), matahari, Bulan, planet, badan stasiun, panel surya, lengan robot, satelit, robot kecil, tanaman, kawan di jendela.
   Dua anak: sudut pandang anak.
 - Teks: "Floating high above Earth, the astronaut fixes the space station. What will you be when you grow up?"
 

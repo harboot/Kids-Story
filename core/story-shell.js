@@ -10,6 +10,7 @@ import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createSceneOrbit } from './scene-orbit.js';
+import { createCinematicGuide, createFreeOrbit, nearFocus } from './free-orbit.js';
 import { createStoryIntro } from './story-intro.js';
 import { createTapFocus, focusAmount } from './tap-focus.js';
 import { createSceneLoader } from './scene-loader.js';
@@ -57,6 +58,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const intro = createStoryIntro();
   const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
+  const guide = createCinematicGuide(THREE); // only for a scene with a free orbit
   const focusPoint = new THREE.Vector3(), focusBox = new THREE.Box3(), focusSphere = new THREE.Sphere();
   let focusSize = null; // { radius, distance } of what is in focus, for a double tap
   let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
@@ -80,7 +82,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     error: 'Could not load the character. Exit AR and try again.',
   };
   const arGuide = $('#ar-guide');
-  const guide = createARGuide({ onStep(step) {
+  const arHint = createARGuide({ onStep(step) {
     arGuide.hidden = !step;
     if (!step) return;
     arGuide.dataset.step = step;
@@ -106,7 +108,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     placeButton.textContent = placement.moving ? 'Move here' : arText.place ?? 'Place here';
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
-    guide.sync(ar.state === 'active' ? placement.status : null);
+    arHint.sync(ar.state === 'active' ? placement.status : null);
     $('#ar-smaller').disabled = placement.scaleFactor <= .25;
     $('#ar-bigger').disabled = placement.scaleFactor >= 3;
     arBack.hidden = cleanView;
@@ -209,7 +211,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     if (!human || savedOrbit || drone) return;
     switchHumanCamera(() => {
       if (active?.humanView !== human) return;
-      intro.stop(); moment.stop(); focus.stop(); focusSize = null;
+      intro.stop(); moment.stop(); focus.stop(); guide.snap(0); focusSize = null;
       orbit?.nudge(0); // Keep the exact previous orbit instead of resuming inertia.
       savedOrbit = orbit;
       humanObjects = human.objects ?? [human.object];
@@ -228,7 +230,10 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function poseCamera() {
     if (!orbit) return;
-    const { position, target } = focus.apply(moment.apply(intro.apply(orbit.pose(), orbit.distanceScale), orbit.distanceScale));
+    const planned = moment.apply(intro.apply(orbit.home?.() ?? orbit.pose(), orbit.distanceScale), orbit.distanceScale);
+    const pose = orbit.home ? guide.apply(orbit, planned) : planned;
+    const { position, target } = focus.apply(pose);
+    view.camera.up.set(...(pose.up ?? [0, 1, 0]));
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
     view.camera.updateMatrixWorld();
@@ -252,7 +257,12 @@ export async function createStoryShell({ root, loadThree, stories }) {
     resolveScene: (entry, index) => loader.load(entry, index),
     applyCamera(scene) {
       leaveHumanView(false);
+      guide.snap(0);
       if (scene.reading) { orbit = null; return; }
+      if (scene.config?.freeOrbit) {
+        orbit = createFreeOrbit({ position: scene.position, target: scene.target, freeOrbit: scene.config.freeOrbit });
+        return;
+      }
       orbit = createSceneOrbit({
         position: scene.position,
         target: scene.target,
@@ -362,7 +372,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
     last = stamp;
     fade.update(dt);
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
-    if (turned || flying || moving || focusing) poseCamera();
+    const guided = Boolean(orbit?.home) && guide.update(dt, intro.active || moment.active, orbit.atHome);
+    if (turned || flying || moving || focusing || guided) poseCamera();
     active?.update?.(dt);
     if (active?.ambient) {
       const listening = !document.hidden && !picker.open && root.dataset.state === 'playing';
@@ -412,6 +423,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   }
 
   function focusOn(point, size, action) {
+    if (point && orbit?.home) ({ point, size } = nearFocus(view.camera.position.toArray(), point, size));
     focusSize = point ? size : null;
     focus.focus(point, action, { amount: focusAmount(size ?? {}) });
   }
@@ -427,6 +439,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // The center of what was tapped (its hit area or mesh), else the hit point.
   function tapPoint(hit) {
+    if (orbit?.home && hit?.point) return hit.point.toArray(); // a free orbit stays outside what it turns round
     const object = hit?.object;
     const sphere = object?.geometry && (object.geometry.boundingSphere ?? (object.geometry.computeBoundingSphere(), object.geometry.boundingSphere));
     if (sphere) focusPoint.copy(sphere.center).applyMatrix4(object.matrixWorld);
@@ -441,11 +454,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
     focus.stop();
     focusSize = null;
     moment.stop();
+    guide.snap(0);
     if (active?.reading) return;
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();
+    guide.snap(1);
     poseCamera();
   }
 
@@ -520,6 +535,11 @@ export async function createStoryShell({ root, loadThree, stories }) {
       intro.hurry();
       focus.release();
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
+      poseCamera();
+    } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && orbit?.home) {
+      intro.hurry();
+      focus.release();
+      orbit.nudge(0, event.key === 'ArrowUp' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
   });
