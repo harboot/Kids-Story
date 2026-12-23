@@ -60,6 +60,13 @@ export const SOUNDS = Object.freeze({
   drive: Array.from({ length: 20 }, (_, i) => tone(38 + i % 2 * 3, 36, .12, .026, i * .16, .02)),
   chuff: Array.from({ length: 8 }, (_, i) => noise(66 - i % 2 * 5, 58, .16, .026, i * .24, 1)),
   burner: [noise(50, 62, 1.1, .034, 0, .8, .2)],
+  shiphorn: [tone(41, 41, 1.3, .05, 0, .08), tone(48, 48, 1.3, .034, 0, .08), tone(41, 41, .8, .044, 1.6, .08), tone(48, 48, .8, .03, 1.6, .08)],
+  winch: Array.from({ length: 14 }, (_, i) => tone(50 + i, 51 + i, .08, .022, i * .11, .01)),
+  waves: [noise(56, 66, 1.4, .024, 0, .7, .5), noise(64, 52, 1.6, .022, 1.2, .7, .4)],
+  dolphin: Array.from({ length: 6 }, (_, i) => tone(88 + i % 3 * 3, 96 + i % 2 * 4, .09, .024, i * .14, .01)),
+  gull: [tone(84, 78, .2, .026, 0, .03), tone(85, 78, .2, .026, .3, .03), tone(86, 77, .34, .024, .6, .03)],
+  bellbuoy: bell([72, 79, 72], .03, { step: .42, duration: .8 }),
+  lanterns: bell([60, 64, 67, 71, 74, 79, 83, 86], .02, { step: .3, duration: 1 }),
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 

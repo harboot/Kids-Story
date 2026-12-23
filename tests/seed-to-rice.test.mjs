@@ -19,12 +19,14 @@ import { LYING, stackSpot } from '../stories/seed-to-rice/sacks.js';
 import { DRIVE, ROAD_INTRO, ROAD_LAYOUT as RL, ROAD_POSE, ROAD_STEPS as RS, TRICKS as ROAD_TRICKS, TRICK_CINEMATICS as ROAD_CINEMATICS, drivenAt, roadGround } from '../stories/seed-to-rice/road-scene.js';
 import { JOURNEY, heightAt, slopeAt } from '../stories/seed-to-rice/countryside.js';
 import { DECK, LOAD, LOADED } from '../stories/seed-to-rice/ricetruck.js';
+import { HARBOUR_INTRO, HARBOUR_LAYOUT as PL, HARBOUR_POSE, HARBOUR_STEPS as PS, MACHINE as CRANE_WORK, MACHINE_CINEMATIC as CRANE_CINEMATIC, TRICKS as HARBOUR_TRICKS, TRICK_CINEMATICS as HARBOUR_CINEMATICS, harbourGround } from '../stories/seed-to-rice/harbour-scene.js';
+import { QUAY } from '../stories/seed-to-rice/harbour.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 6.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 7.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -186,7 +188,7 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']], [6, 'harbour', PS.settle, HARBOUR_TRICKS, ['Rice ship']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.find(name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -397,4 +399,50 @@ test('road: the balloons lift the truck, flowers spring up and the load dances, 
 test('road: with reduced motion they sit on the full truck at once', () => {
   const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), b = { find: name => scene.scene.getObjectByName(name) };
   scene.update(1 / 60); assert.ok(LOADED < LOAD.length && hill(b, LOAD.length - 1, 'Truck load').at.z < 0); assert.ok(Math.abs(b.find('Pak Tani').position.z - RL.hero.z) < .01);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the quay (scale ${scale})`, () => {
+  for (const plan of [HARBOUR_INTRO, ...Object.values(HARBOUR_CINEMATICS), CRANE_CINEMATIC]) assertCameraClear(plan, harbourGround, 30, scale, HARBOUR_POSE);
+});
+
+/** Runs the harbour and checks that nothing on the crane's hook ever jumps. */
+function watchCrane(b, seconds, each = () => {}) {
+  const things = ['Rice net', 'Second net', 'Crane swing'].map(b.find), last = things.map(() => null);
+  for (let i = 0; i < Math.round(seconds * 60); i++) { b.scene.update(1 / 60); things.forEach((thing, n) => { if (thing.visible && last[n]) assert.ok(thing.position.distanceTo(last[n]) < .3, `${thing.name} moves ${thing.position.distanceTo(last[n]).toFixed(2)} at ${(i / 60).toFixed(2)} s`); last[n] = thing.visible ? thing.position.clone() : null; }); each(i / 60); }
+}
+
+test('harbour: the net goes up from the quay into the ship, and the ship sails out to sea; twice', () => {
+  const b = open(6), net = b.find('Rice net');
+  for (let play = 0; play < 2; play++) {
+    let high = 0; watchCrane(b, 1); assert.ok(Math.hypot(net.position.x - QUAY.pickup[0], net.position.z - QUAY.pickup[1]) < .02 && net.position.y < .05); assert.ok(b.at('Rice ship').z > -8, 'the ship waits at the quay');
+    watchCrane(b, PS.lift[1] - 1 + .05, () => { high = Math.max(high, net.position.y); }); assert.ok(high > 5, `high in the air (${high.toFixed(1)})`); assert.ok(Math.hypot(net.position.x - PL.hold[0], net.position.z - PL.hold[1]) < .1, 'over the hold');
+    watchCrane(b, PS.settle - PS.lift[1] + .2); assert.ok(!net.visible); const ship = b.at('Rice ship'), hero = b.at('Pak Tani'); assert.ok(Math.hypot(ship.x - PL.sailed[0], ship.z - PL.sailed[1]) < .05, 'the ship is out at sea'); assert.ok(Math.hypot(hero.x, hero.z) < .02);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('harbour: the dolphins, the ride on the crane and the lanterns take turns', () => {
+  const b = open(6), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(PS.settle + 1);
+  for (const name of [...HARBOUR_TRICKS.order, ...HARBOUR_TRICKS.order]) {
+    assert.equal(hero.cinematic(), HARBOUR_CINEMATICS[name]); hero.onTap({}); const I = HARBOUR_TRICKS[name]; let high = 0, far = 0;
+    watchCrane(b, I.end + .1, n => { const at = b.at('Pak Tani'); high = Math.max(high, name === 'dolphins' ? b.find('Dolphin').position.y : at.y); if (name === 'ride' && at.y > .05) { far = Math.min(far, at.z); const seat = b.find('Crane swing').position, hips = b.find('Pak Tani').getObjectByName('hips').getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(hips.x - seat.x, hips.z - seat.z) < .1 && seat.y - hips.y > 1 && seat.y - hips.y < 2.5, `he sits on the swing at ${n.toFixed(2)} s`); } if (name === 'lanterns' && Math.abs(n - 4) < .009) assert.ok(b.find('Paper lanterns').visible && hill(b, 0, 'Paper lanterns').at.y > 2); });
+    if (name === 'dolphins') assert.ok(high > 1.2 && !b.find('Dolphin').visible); if (name === 'ride') assert.ok(high > 2.4 && far < -4.5 && !b.find('Crane swing').visible, `${high.toFixed(1)} high, ${far.toFixed(1)} out`); if (name === 'lanterns') assert.ok(!b.find('Paper lanterns').visible);
+    b.run(1); assert.ok(b.at('Pak Tani').length() < .01);
+  }
+  b.loader.unload();
+});
+
+test('harbour: a tap on the crane shows it at work: a net to the quay, and back to the truck', () => {
+  const b = open(6), crane = b.target('crane'), net = b.find('Second net'); assert.equal(crane.cinematic(), null, 'not during the opening'); b.run(PS.settle + 1);
+  for (let round = 0; round < 4; round++) {
+    assert.equal(crane.cinematic(), CRANE_CINEMATIC); crane.onTap({}); let high = 0; watchCrane(b, CRANE_WORK.end + .1, () => { high = Math.max(high, net.position.y); assert.ok(net.visible); }); assert.ok(high > 3.5);
+    assert.equal(Math.hypot(net.position.x - QUAY.pickup[0], net.position.z - QUAY.pickup[1]) < .02, round % 2 === 0, `round ${round}`); assert.ok(Math.abs(net.position.y - (round % 2 ? .72 : 0)) < .01);
+  }
+  assert.equal(b.target('pak-tani').cinematic(), HARBOUR_CINEMATICS.dolphins); b.loader.unload();
+});
+
+test('harbour: with reduced motion the ship is already at sea', () => {
+  const scene = FACTORIES[6].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Rice ship').position.z < -16 && !scene.scene.getObjectByName('Rice net').visible);
 });
