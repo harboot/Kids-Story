@@ -5,6 +5,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createHeadland, headlandGround, SEA_LEVEL, WATCH_SPOT } from './headland.js';
 import { metadata } from './metadata.js';
@@ -114,7 +115,7 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.tears,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap },
       { id: 'storm-clouds', object: clouds, onTap() { flashTap.start(); sound('thunder'); } },

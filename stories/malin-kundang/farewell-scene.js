@@ -1,5 +1,6 @@
 import { createBeachGags } from './beach-gags.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -178,6 +179,6 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
       { id: 'fish-basket', object: basket, hit: createHitBox(THREE, basket, { radius: .42, y: .23 }), onTap() { fishTap.start(); sound('fish'); } },
       { id: 'sailboat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
     ].map(toTapTarget),
-    update, reset,
+    update, reset, music: MUSIC.farewell,
   });
 }

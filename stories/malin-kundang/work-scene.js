@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { createGulls } from './gulls.js';
 import { createHands, createLean } from './held-props.js';
@@ -242,7 +243,7 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.work,
     tapTargets: [
       { ...malin, cinematic: story.cinematic, onTap: story.onTap },
       { ...captain, onTap() { if (!toss.active) toss.start(); sound('coins'); } },

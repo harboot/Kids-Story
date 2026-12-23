@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createReturnGags } from './return-gags.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
 import { coastGround, createCoast } from './coast.js';
 import { arrival, createGangplank, mooring } from './jetty.js';
@@ -138,7 +139,7 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'return'), ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
-    update, reset,
+    update, reset, music: MUSIC.return,
     tapTargets: [malin, wife, fisher, vendor, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
       { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
