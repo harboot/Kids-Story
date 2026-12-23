@@ -72,6 +72,16 @@ length with existing resizing and screenshot controls.
 
 Next: validate all ten scenes on Android.
 
+The Little Mermaid, Scene 1: the story's own Little Mermaid model, one meter from
+fin to head, floats 15 cm above the surface with a faint shadow below. Bubbles rise
+within about 30 cm of her body and six small fish circle her at 17–37 cm. She spins
+or cheers by herself (first after 3.5s, then every 7s); the fish give way just before
+that, up to about 57 cm, and come back. Silent, no taps, same shared controls
+(`stories/little-mermaid/ar-adapter.js`). Not yet validated on a real Android phone.
+
+A story's `arText` (`{ character, place }`) gives the wording of the scanning hint
+and of the place button; without it they stay neutral.
+
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
 Android phone, tap AR, grant any camera permission, verify live passthrough,
 exit using X or Android back, and verify the same scene resumes. Repeat.
