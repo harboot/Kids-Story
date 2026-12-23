@@ -15,6 +15,7 @@ import { metadata as dinosaurWorld } from './dinosaur-world/metadata.js';
 import { metadata as nezha } from './nezha/metadata.js';
 import { metadata as thor } from './thor/metadata.js';
 import { metadata as seedToRice } from './seed-to-rice/metadata.js';
+import { metadata as eggToButterfly } from './egg-to-butterfly/metadata.js';
 import { metadata as whenIGrowUp } from './when-i-grow-up/metadata.js';
 
 // Static story metadata, readable without building any scene.
@@ -35,4 +36,5 @@ export const storyMetadata = {
   [thor.id]: { ...thor, category: 'legends' },
   [whenIGrowUp.id]: { ...whenIGrowUp, category: 'learning' },
   [seedToRice.id]: { ...seedToRice, category: 'learning' },
+  [eggToButterfly.id]: { ...eggToButterfly, category: 'learning' },
 };
