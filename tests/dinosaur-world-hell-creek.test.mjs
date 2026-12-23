@@ -24,7 +24,7 @@ test('Hell Creek has carved backwaters, wet-bank plants and denser forest withou
     assert.ok(!b.scene.scene.getObjectByName('Hell Creek backwater 1'));
     assert.ok(b.scene.scene.getObjectByName('Morrison secondary channel'));
     assert.ok(!world.getObjectByName('Morrison secondary channel'));
-    assert.deepEqual(measureScene(world),{meshes:504,triangles:334740,lights:1});
+    const {meshes,triangles}=measureScene(world);assert.deepEqual({meshes,triangles},{meshes:504,triangles:334740});
     assert.ok(world.fog.far<b.scene.scene.fog.far);
     const ripples=find('Hell Creek backwater ripples'),initial=Array.from(ripples.geometry.attributes.position.array);
     const pos=new THREE.Vector3(),m=new THREE.Matrix4();

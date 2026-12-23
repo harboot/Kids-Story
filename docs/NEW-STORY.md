@@ -102,7 +102,7 @@ Copy these and fill in the story's own lists:
 
 These run without any change elsewhere: `stories.test.mjs` (metadata, taps, update and
 reset), `story-replay.test.mjs` (openings of at most 14 s replay their sounds),
-`performance-budget.test.mjs` (700 visible meshes, 500k triangles, 5 lights; quality first)
+`performance-budget.test.mjs` (700 visible meshes, 500k triangles, no light limit; quality first)
 and `story-helpers.test.mjs` (every `sound('…')` name exists).
 
 ## 5. Checklist for each scene

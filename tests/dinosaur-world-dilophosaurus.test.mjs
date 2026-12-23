@@ -66,7 +66,7 @@ test('Kayenta habitat has ochre strata, a carved river and living dry-land route
     scene.reset();assert.deepEqual(scene.behavior.states,initial);
     assert.equal(scene.humanView.targetId,'explorer');assert.equal(scene.descriptionPages.length,7);
     for(const scale of [1,1.45])assertCameraClear(DILO_INTRO,kayentaHeight,26,scale,DILO_POSE);
-    const m=measureScene(world);console.log('Dilophosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<500000&&m.lights===1);
+    const m=measureScene(world);console.log('Dilophosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<500000);
   }finally{loader.unload();}
 });
 

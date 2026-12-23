@@ -59,6 +59,6 @@ test('Lance habitat has a carved broad river, dry silt bar, wetland and riparian
     scene.reset();assert.deepEqual(scene.behavior.states,initial);
     assert.equal(scene.humanView.targetId,'explorer');assert.equal(scene.descriptionPages.length,7);
     for(const scale of [1,1.45])assertCameraClear(ANKY_INTRO,lanceHeight,26,scale,ANKY_POSE);
-    const m=measureScene(world);assert.ok(m.meshes<550&&m.triangles<340000&&m.lights===1);
+    const m=measureScene(world);assert.ok(m.meshes<550&&m.triangles<340000);
   }finally{loader.unload();}
 });

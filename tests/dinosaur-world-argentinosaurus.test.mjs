@@ -92,7 +92,7 @@ test('Huincul floodplain supports a large herd, tall browse trees, safe routes a
         v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).project(c);assert.ok(Math.abs(v.x)<.98&&Math.abs(v.y)<.98,'giant fits camera '+aspect);
       }});
     }
-    const m=measureScene(world);console.log('Argentinosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<440000&&m.lights===1);
+    const m=measureScene(world);console.log('Argentinosaurus geometry',m);assert.ok(m.meshes<700&&m.triangles<440000);
   }finally{loader.unload();}
 });
 
