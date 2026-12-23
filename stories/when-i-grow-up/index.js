@@ -1,5 +1,6 @@
 import { metadata } from './metadata.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
+import { createPilotAR } from './ar-pilot.js';
 import { createPoliceAR } from './ar-police.js';
 import { createSyringeAR } from './ar-syringe.js';
 import { createFirefighterScene } from './firefighter-scene.js';
@@ -16,11 +17,12 @@ import { createTeacherScene } from './teacher-scene.js';
 export default {
   ...metadata,
   // AR grows scene by scene: a model and its wording under the scene's id.
-  arModels: { firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR },
+  arModels: { firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
     doctor: { character: 'the friendly syringe', place: 'Place Syringe' },
     police: { character: 'the police officer', place: 'Place Officer' },
+    pilot: { character: 'the pilot and the plane', place: 'Place Plane' },
   },
   load() {
     return { sceneFactories: [
