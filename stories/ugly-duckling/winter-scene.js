@@ -14,7 +14,7 @@ import { createPerson } from './people.js';
 import { addSkyDome } from './sky.js';
 import { createSnowman, createWinterFarm, WINTER, winterGround } from './winter.js';
 
-// Scene 6: the same lake, frozen, on a grey-blue winter day with snow falling softly.
+// Scene 7: the same lake, frozen, on a grey-blue winter day with snow falling softly.
 // The grey duckling huddles at the edge of the ice, shivering a little (the camera
 // never shakes). The farmer and his child walk along the snowy shore, the child pulling
 // a sled of firewood; the child sees him and points. The farmer kneels, wraps him in a

@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, marshTint } from './ground.js';
 import { addAlder, addFence, addFlowers, addHills, addLilyPad, addReeds, addStone, addWillow } from './flora.js';
 
-// Scene 3's set: a wide reed marsh in the golden late afternoon. Pools of still water
+// Scene 4's set: a wide reed marsh in the golden late afternoon. Pools of still water
 // spread to the west, where the sun sets; tall reeds and cattails stand in clumps on
 // soft green ground; a fallen log lies by the water's edge (the duckling sits on it).
 // To the south-west the farm's old fence ends, with a gap he slips through.

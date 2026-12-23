@@ -1,6 +1,6 @@
 import { createPathMover } from '../../core/path-mover.js';
 
-// Camera keys that keep a moving figure in frame (scenes 5 and 7: flying birds). The
+// Camera keys that keep a moving figure in frame (scenes 6 and 8: flying birds). The
 // keys are plain data for core/story-intro.js (absolute angles), computed from the same
 // path the figure follows, so the camera never lags behind it.
 

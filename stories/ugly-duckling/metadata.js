@@ -6,6 +6,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Big Egg',
   text: 'Mother Duck’s eggs hatched one by one. The last egg was big. Out came a duckling who was grey and different.',
 }), Object.freeze({
+  id: 'swim',
+  title: 'The Best Swimmer',
+  text: 'Mother Duck took her ducklings to the water. Splash! The grey one swam better than them all.',
+}), Object.freeze({
   id: 'yard',
   title: 'The Farmyard',
   text: 'In the farmyard, everyone laughed at the grey duckling. “He is so big and ugly!” they said. The duckling felt very sad.',
@@ -33,6 +37,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'reflection',
   title: 'A Beautiful Swan',
   text: 'He saw himself in the water. He was not an ugly duckling at all. He was a beautiful swan, and he was happy at last!',
+}), Object.freeze({
+  id: 'home',
+  title: 'Home with the Swans',
+  text: 'The swans swam around him. “Come with us,” they said. At last, he had found his family.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

@@ -13,7 +13,7 @@ import { metadata } from './metadata.js';
 import { createOrchard, knollHeight, ORCHARD, orchardGround } from './orchard.js';
 import { addSkyDome } from './sky.js';
 
-// Scene 7: a fresh spring morning. The duckling, bigger now, with white feathers coming
+// Scene 8: a fresh spring morning. The duckling, bigger now, with white feathers coming
 // through the grey, walks out of the farmer's barn into the sunshine and spreads his
 // wings: they are big and strong. He runs, flaps hard and flies for the first time, up
 // over the blossoming apple trees (the main moment, about 3 s, the camera beside him,

@@ -6,6 +6,7 @@ export const reading = {
       paragraphs: [
         'One summer, beside an old farmhouse with a moat, a mother duck sat on her nest under the big burdock leaves. One by one her eggs cracked, and out came little yellow ducklings: “Peep, peep!”',
         'But the biggest egg was still there. At last it cracked too, and out tumbled a duckling who was large, grey and not like the others at all.',
+        'Mother Duck led them all to the water. Splash! In they went, and the grey duckling glided faster and further than any of them. “How well he swims!” she said proudly.',
       ],
     },
     {
@@ -26,7 +27,8 @@ export const reading = {
       heading: 'A beautiful swan',
       paragraphs: [
         'At last spring came. The duckling spread his wings, and they were big and strong. He flew over the blossoming apple trees to a lovely lake where three swans were swimming.',
-        'He bowed his head shyly and saw himself in the water. He was not an ugly duckling any more. He was a swan! The other swans welcomed him, the children cheered, and he was happier than he had ever dreamed.',
+        'He bowed his head shyly and saw himself in the water. He was not an ugly duckling any more. He was a swan! The other swans bent their long necks to welcome him, and the children cheered.',
+        'That evening the swans swam in a circle around him. “Come with us,” they said, and together they flew over the lake. At last he had found his family, and he was happier than he had ever dreamed.',
       ],
     },
   ],

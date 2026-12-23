@@ -1,4 +1,9 @@
-# The Ugly Duckling — Rencana cerita (8 scene pendek + halaman bacaan)
+# The Ugly Duckling — Rencana cerita (10 scene pendek + halaman bacaan)
+
+**Tambahan 2026-12-23 (disetujui pengguna): sekarang 10 scene cerita + halaman bacaan.** Nomor scene di bawah memakai urutan lama; scene 2–8 lama sekarang scene 3–9.
+- Scene 2 baru, The Best Swimmer (`swim`): Induk mengajak anak-anaknya ke air dan si abu-abu meluncur paling jauh. Teks: "Mother Duck took her ducklings to the water. Splash! The grey one swam better than them all."
+- Scene 10 baru, Home with the Swans (`home`): kawanan angsa melingkarinya, mengajaknya, dan mereka terbang bersama. Teks: "The swans swam around him. 'Come with us,' they said. At last, he had found his family."
+- Model anak itik dan angsa dibuat ulang (rincian di SCENES.md). Belum dilihat di browser; pengguna mengecek visual sendiri.
 
 Status: SELESAI (2026-12-20), review v2 scene 1–4 dikerjakan. Semua 8 scene + halaman bacaan sudah merge ke main (PR 272, 274–280), belum di-deploy. Disetujui pengguna 2026-12-20 (semua usulan "ya"). Rincian kode per scene ada di repo, stories/ugly-duckling/SCENES.md.
 Sumber: dongeng Hans Christian Andersen "Den grimme ælling" (1843, domain publik). Desain tokoh asli, **bukan tampilan film atau kartun tertentu**.

@@ -12,7 +12,7 @@ import { createLake, LAKE, lakeGround } from './lake.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 
-// Scene 5: a quiet lake at the forest's edge, one late-autumn evening under a pink and
+// Scene 6: a quiet lake at the forest's edge, one late-autumn evening under a pink and
 // violet sky. The grey duckling swims alone while gold and red leaves fall round him.
 // A call and the sound of wings come from the sky: a flock of white swans flies low over
 // the lake, right over him, and on into the setting sun (the main moment, about 3.5 s,
@@ -28,7 +28,7 @@ export const SWANS_LAYOUT = Object.freeze({
   swim: [[5.2, 0, -1.2], [3.4, 0, -2], [1.4, 0, -2.4], [-.6, 0, -2.4]],
   // The flock's way: in from the east behind the camera, low right over him, on into the sunset.
   sky: { from: [14, 2.4, 5.4], to: [-26, 7.8, -16.4] },
-  vee: [[0, 0], [-1.3, -1.1], [1.3, -1.1], [-2.6, -2.2], [2.6, -2.2]],
+  vee: [[0, 0], [-2.4, -1.9], [2.4, -1.9], [-4.8, -3.8], [4.8, -3.8]], // room for their wide wings
   fish: [1.8, -4.6],
   leaves: [.8, -1.4],
   // Where the camera stands (south of him, low over the water) while it turns after the flock.

@@ -13,7 +13,7 @@ import { createCat, createChicken } from './farm-animals.js';
 import { metadata } from './metadata.js';
 import { createPerson } from './people.js';
 
-// Scene 4: inside the old woman's cottage on a rainy autumn night. The grey duckling,
+// Scene 5: inside the old woman's cottage on a rainy autumn night. The grey duckling,
 // wet through, squeezes in at the door and shakes himself. The old woman peers at him
 // over her spectacles from her rocking chair and beckons him in. The hen puffs up her
 // chest ("Can you lay eggs?") and lays one; the cat arches her back ("Can you purr?").

@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, parkTint } from './ground.js';
 import { addFlowers, addHills, addLilyPad, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
-// Scene 8's set: the park lake on a bright golden spring day. The lake lies in a basin
+// The set of scenes 9 and 10: the park lake on a bright golden spring day. The lake lies in a basin
 // cut into the lawn (so a reflection can show beneath its clear water), weeping willows
 // hang over it, lily pads float near the banks, a little arched wooden bridge crosses
 // the brook at the east end, and a park bench and flower beds stand on the south bank

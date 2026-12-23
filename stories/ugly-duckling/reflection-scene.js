@@ -10,10 +10,10 @@ import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
 import { metadata } from './metadata.js';
 import { createPark, PARK, parkGround } from './park.js';
-import { createPerson } from './people.js';
+import { createCrumbs, createPerson } from './people.js';
 import { addSkyDome } from './sky.js';
 
-// Scene 8: the park lake on a bright golden spring day. He glides down and lands on the
+// Scene 9: the park lake on a bright golden spring day. He glides down and lands on the
 // water, then swims slowly toward the three swans with his head bowed shyly. He looks
 // down and sees himself in the clear water: a beautiful white swan (the main moment,
 // about 3.5 s: the reflection wobbling, then his surprised, happy face). The three swans
@@ -28,7 +28,7 @@ const S = REFLECTION_STEPS;
 export const REFLECTION_LAYOUT = Object.freeze({
   glide: { from: [7.4, 3.4, -7.6], to: [3.4, 0, -3.6] },
   swim: [[3.4, 0, -3.6], [2.2, 0, -2.6], [.3, 0, -1.9]],
-  swans: { from: [[-4.4, -5.8], [5.4, -6.6], [2.6, -8.4]], to: [[-2.1, -2.5], [2.7, -3.1], [1.2, -4.7]] },
+  swans: { from: [[-4.4, -5.8], [4.6, -8.2], [1.8, -7.6]], to: [[-2.35, -2.6], [2.7, -3.1], [1.2, -4.7]] },
   girl: [-3, 0, 3.1], boy: [-1.5, 0, 3.4],
 });
 const L = REFLECTION_LAYOUT;
@@ -114,13 +114,7 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
   const splash = mesh(new THREE.TorusGeometry(1, .04, 4, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), L.glide.to[0], .03, L.glide.to[2], 1, 1, 1, scene);
   splash.rotation.x = Math.PI / 2;
   splash.name = 'Splash ring';
-  // Bread crumbs the children toss to the swans.
-  const crumbs = addGroup(THREE, scene, 'Crumbs');
-  const crumbBits = Array.from({ length: 8 }, (_, i) => {
-    const bit = mesh(round, matte(0xe8c88a), 0, 0, 0, .05, .04, .05, crumbs);
-    bit.name = 'Crumb';
-    return { bit, spread: (i - 3.5) * .22, far: 2.4 + (i % 3) * .6 };
-  });
+  const crumbs = createCrumbs(THREE, kit, scene, L.boy); // bread the children toss to the swans
   // A frog on a lily pad.
   const frog = addGroup(THREE, scene, 'Frog', PARK.frog[0], .05, PARK.frog[1], .6);
   const green = matte(0x6aa84a);
@@ -180,8 +174,8 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
     const proud = settled ? 1 : smooth(span(t, S.proud));
     const wow = settled ? 0 : hold(t, [S.wow[0], S.wow[0] + 1], .3);
     const pose = {
-      swim: 1 - flying, fly: flying * .35, spread: Math.max(.9 * flying, .35 * proud * (1 - looking)),
-      bow: .5 * shy + .75 * looking, stretch: .4 * wow, proud: .8 * proud * (1 - looking), lookUp: .15 * proud * (1 - looking),
+      swim: 1 - flying, fly: flying * .35, spread: Math.max(.9 * flying, .2 * proud * (1 - looking)),
+      bow: .45 * shy + .75 * looking, stretch: .4 * wow, proud: .8 * proud * (1 - looking), lookUp: .15 * proud * (1 - looking),
       expression: at(S.wow[0]) ? (wow > .4 ? 'surprised' : 'happy') : 'sad', quack: .5 * wow,
     };
     hero.pose(dt, pose);
@@ -209,12 +203,7 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
     const clapping = settled ? 0 : hold(t, S.clap, .4);
     const tt = toss.update(dt), tK = tt < 0 ? 0 : hold(tt, [0, 1.4], .3);
     for (const [kid, i] of [[girl, 0], [boy, 1]]) kid.pose(dt, { clap: clapping, throw: tK * (i ? 1 : 0), lookUp: .1, expression: clapping > .3 ? 'surprised' : 'smile', talking: clapping > .3 });
-    const fling = tt < 0 ? -1 : span(tt, [.5, 1.6]);
-    crumbs.visible = fling >= 0 && fling <= 1;
-    for (const { bit, spread, far } of crumbBits) {
-      const k = Math.max(0, Math.min(1, fling));
-      bit.position.set(L.boy[0] + spread * k, 1.3 + 1.2 * Math.sin(Math.PI * k) * (1 - k * .2) - 1.25 * k * k, L.boy[2] - far * k);
-    }
+    crumbs.show(tt < 0 ? -1 : span(tt, [.5, 1.6]));
 
     // Ripples spread round the reflection; the landing splash spreads and fades.
     const r = ripple.update(dt), rK = r < 0 ? 0 : hold(r, [0, 1.8], .4);
