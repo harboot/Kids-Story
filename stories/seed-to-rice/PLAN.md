@@ -102,7 +102,9 @@ scene10: Rice for Everyone (`dinner`)
 - Klik Pak Tani, bergantian: kembang api (bulir padi, hati, bola); tumpeng raksasa tumbuh dari meja; wayang bayangan yang menceritakan seluruh perjalanan padi.
 - Klik warung nasi: cinematic pendek, pengukus terbuka dan tiga mangkuk nasi terbang ke meja.
 
-AR (scene terakhir): truk kecil penuh goni beras, dengan bayangan lembut di bawahnya.
+scene11: The Complete Story (`full-story`), halaman penutup
+- Isi (`reading.js`): ringkasan cerita, "Did You Know?" dengan sumbernya, dan pesan untuk berterima kasih kepada petani.
+- AR (`ar-adapter.js`): truk kecil penuh goni beras (80 cm), dengan bayangan lembut di bawahnya. Sopir melambai, goni melompat, truk maju dan mundur.
 
 ## 4. Yang masih bisa diganti
 

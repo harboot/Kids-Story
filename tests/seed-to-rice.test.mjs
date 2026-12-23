@@ -48,6 +48,7 @@ function open(index = 0) {
 test('a Learning story: Pak Tani and Shania are in every scene, and the camera turns round him', () => {
   assert.equal(storyMetadata['seed-to-rice'].category, 'learning');
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const b = open(index), ids = b.scene.tapTargets.map(target => target.id);
     for (const id of ['pak-tani', 'shania']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
     b.run(16); const hero = b.at('Pak Tani');
