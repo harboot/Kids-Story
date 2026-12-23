@@ -11,7 +11,7 @@ export const reading = {
     {
       heading: 'A happy home',
       paragraphs: [
-        'Before long they had a son and named him Samosir. Toba built him a cradle, and his mother sang to him every evening. Samosir grew into a cheerful boy who laughed, ran after the hens, and played in the garden all day. He was also always, always hungry.',
+        'Before long they had a son and named him Samosir. As soon as he could run, he ran everywhere, and always into his mother’s arms. Samosir grew into a cheerful boy who laughed, ran after the hens, and played in the garden all day. He was also always, always hungry.',
       ],
     },
     {
