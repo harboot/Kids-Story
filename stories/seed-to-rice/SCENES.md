@@ -92,3 +92,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
   `puff` dalam detik sejak tutupnya melompat), baskom (`wash`), dan benda ketuk.
 - `boil(t, I)` memainkan bagian tutup melompat, dipakai di pembuka dan saat panci diketuk (`MACHINE`, `MACHINE_CINEMATIC`).
 - `TRICKS`: `steam` (`createSteamPictures`), `toss` (`createFriedRice`), `bubble` (`createBubbles`; `lift` mengangkat Pak Tani).
+
+## Scene 10 — Rice for Everyone (`dinner-scene.js`)
+
+- `terrace.js` — `TERRACE`, `PLATES`, `BOWLS` (letak), teras, lampion dan bintang (`night.lit`, `night.sway`), meja (`served.serve`,
+  `eaten`, `hop`), warung (`warung.lid`, `warung.out` dalam detik sejak mangkuknya keluar), dan benda ketuk.
+- `TRICKS`: `fireworks` (`createFireworks`), `tumpeng` (`createTumpeng`), `shadows` (`createShadowPlay`, enam bayangan).
+- Ketuk warung: `MACHINE` dan `MACHINE_CINEMATIC`. Scene ini memakai 698 dari batas 700 mesh: gabungkan benda sebelum menambah yang baru.
