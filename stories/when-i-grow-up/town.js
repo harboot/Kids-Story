@@ -94,19 +94,7 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
   [[0, .5, 0, 1.5], [-1.3, .1, .3, 1.2], [1.05, .45, -.55, 1.1], [.2, .3, -1.3, 1.15], [-.5, .35, 1.15, 1], [-.7, 1.4, -.3, 1], [.6, 1.45, .2, .95], [-2.1, -.4, -.4, .7]].forEach(([x, y, z, s], i) => mesh(round, matte(golds[i % 3]), x, y, z, s, s * .82, s, crown));
 
   // Houses and shops: gabled roofs, lit windows, doors, chimneys; a striped awning on the first two.
-  const gable = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, .5, 0); // one edge up
-  HOUSES.forEach(([x, z, yaw, w, d, h, wall, roof], i) => {
-    const house = addGroup(THREE, town, 'House', x, 0, z, yaw);
-    block(wall, 0, h / 2, 0, w, h, d, house); block(0xf8f2e4, 0, h + .02, 0, w + .2, .14, d + .2, house);
-    mesh(gable, matte(roof), 0, h + .07, 0, w + .5, 1.35, d * .66, house);
-    block(0x9a5a48, w * .28, h + 1.5, -.3, .5, 1.1, .5, house);
-    block(0x7a4a34, 0, .95, d / 2 + .02, .95, 1.9, .1, house); mesh(round, matte(0xffd23a), .3, .95, d / 2 + .1, .06, .06, .06, house);
-    for (const s of [-1, 1]) for (const y of [1.45, h - .95]) { block(0xf8f2e4, s * w * .3, y, d / 2 + .02, 1.05, 1.15, .08, house); block(0xffe7a0, s * w * .3, y, d / 2 + .05, .82, .92, .08, house); block(0xf8f2e4, s * w * .3, y, d / 2 + .1, .06, .92, .04, house); }
-    if (i < 2) for (let k = 0; k < 6; k++) block(k % 2 ? 0xffffff : i ? 0x4a90d8 : 0xe8604a, -w / 2 + (k + .5) * w / 6, 2.42, d / 2 + .55, w / 6, .08, 1.15, house).rotation.x = .32;
-    else for (const s of [-1, 1]) { block(0xa8683e, s * w * .3, .78, d / 2 + .2, 1.1, .2, .26, house); for (let k = -1; k < 2; k++) mesh(round, matte(k ? 0xf27a9a : 0xffd84a), s * w * .3 + k * .32, .98, d / 2 + .22, .14, .13, .13, house); }
-    // Bake the house into the town, so all houses share their draw calls.
-    house.updateMatrix(); for (const part of [...house.children]) { part.applyMatrix4(house.matrix); town.add(part); } house.removeFromParent();
-  });
+  HOUSES.forEach((spec, i) => addHouse(THREE, kit, town, spec, [0xe8604a, 0x4a90d8][i]));
 
   // Street furniture: lamps, benches, flower tubs, cones round the fire.
   for (const [x, z] of [[-7.2, 1.5], [8.4, 1.5], [-12, -4.9], [10.8, -4.9], [15, 1.5], [-15, 1.5]]) {
@@ -156,4 +144,20 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
     hydrant: react('hydrant', plug, createHitBox(THREE, plug, { radius: .75, y: .7, name: 'Hydrant hit area' }), 'splash', (k, t) => { plug.scale.set(1 + .05 * k * Math.sin(t * 8), 1 - .06 * k * Math.sin(t * 8), 1 + .05 * k * Math.sin(t * 8)); }),
   };
   return things;
+}
+
+/** A gabled house [x, z, yaw, width, depth, height, wall, roof] with flower boxes, or a shop with a striped `awning` (a colour). */
+export function addHouse(THREE, kit, town, [x, z, yaw, w, d, h, wall, roof], awning = 0) {
+  const { mesh, box, round, matte } = kit, block = (color, bx, by, bz, bw, bh, bd, parent) => mesh(box, matte(color), bx, by, bz, bw, bh, bd, parent);
+  const gable = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, .5, 0); // one edge up
+  const house = addGroup(THREE, town, 'House', x, 0, z, yaw);
+  block(wall, 0, h / 2, 0, w, h, d, house); block(0xf8f2e4, 0, h + .02, 0, w + .2, .14, d + .2, house);
+  mesh(gable, matte(roof), 0, h + .07, 0, w + .5, 1.35, d * .66, house);
+  block(0x9a5a48, w * .28, h + 1.5, -.3, .5, 1.1, .5, house);
+  block(0x7a4a34, 0, .95, d / 2 + .02, .95, 1.9, .1, house); mesh(round, matte(0xffd23a), .3, .95, d / 2 + .1, .06, .06, .06, house);
+  for (const s of [-1, 1]) for (const y of [1.45, h - .95]) { block(0xf8f2e4, s * w * .3, y, d / 2 + .02, 1.05, 1.15, .08, house); block(0xffe7a0, s * w * .3, y, d / 2 + .05, .82, .92, .08, house); block(0xf8f2e4, s * w * .3, y, d / 2 + .1, .06, .92, .04, house); }
+  if (awning) for (let k = 0; k < 6; k++) block(k % 2 ? 0xffffff : awning, -w / 2 + (k + .5) * w / 6, 2.42, d / 2 + .55, w / 6, .08, 1.15, house).rotation.x = .32;
+  else for (const s of [-1, 1]) { block(0xa8683e, s * w * .3, .78, d / 2 + .2, 1.1, .2, .26, house); for (let k = -1; k < 2; k++) mesh(round, matte(k ? 0xf27a9a : 0xffd84a), s * w * .3 + k * .32, .98, d / 2 + .22, .14, .13, .13, house); }
+  // Bake the house into the town, so all houses share their draw calls.
+  house.updateMatrix(); for (const part of [...house.children]) { part.applyMatrix4(house.matrix); town.add(part); } house.removeFromParent();
 }

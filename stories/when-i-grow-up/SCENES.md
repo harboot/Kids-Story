@@ -6,9 +6,10 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 ## Modul bersama
 
 - `people.js` — `createPerson`: satu pembuat tokoh (Universal Humanoid) untuk semua orang. Pose dicampur 0..1 lewat `travel`
-  atau reaksi ketukan: walk, wave, cheer, clap, salute, sit, slide, hose, carry. Profesi baru menambah pose di sini bila perlu.
+  atau reaksi ketukan: walk, wave, cheer, clap, salute, sit, slide, hose, carry, lean, listen, whistle, stop. Profesi baru menambah pose di sini bila perlu.
 - `cast.js` — `LOOKS` (pekerja dan warga, lengkap dengan seragam) dan `createChild` (anak perempuan berkuncir, anak laki-laki
   berambut keriting). Dua anak hadir di setiap scene: `hat` memberi topi mainan profesi itu, `copies` pose yang mereka tiru.
+- `vehicles.js` — `createVehicle`: car, taxi, van, lorry, bus, police. `ambient.js` — burung, kupu-kupu, dan pembantu reaksi ketukan.
 - `pets.js` — kucing dan anjing stasiun. `sky.js` — langit gradasi, matahari, awan. `audio.js` — suara dan musik.
 
 ## Scene 1 — The Firefighter (`firefighter`)
@@ -36,3 +37,11 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `doctor-scene.js` — opening 13,4 dtk: Teddy datang di gerobak, dokter membungkuk menyapa, menggendongnya ke ranjang,
   mendengar jantungnya (hati besar berdenyut), menempel plester bintang. Story tap (dokter): mendengar jantung Teddy lagi.
 - Selang stetoskop adalah manik-manik instanced dari leher dokter ke tangannya, dihitung tiap frame saat pose `listen`.
+
+## Scene 3 — The Police Officer (`police`)
+
+- `crossroads.js` — perempatan (`createCrossroads`: gedung, lampu lalu lintas, air mancur, helikopter), lalu lintas
+  (`createTraffic`: mobil menjaga jarak dan berhenti di garis selama `hold`; yang terlalu dekat untuk mengerem lewat dulu)
+  dan keluarga bebek di jalur melingkar (`createDucks`). Kendaraan berjalan di lajur kiri.
+- Tidak ada rumah, pohon, atau bukit di kedua jalan, dan tidak ada yang menyeberang di depan mobil berjalan; tesnya memeriksa ini.
+- `police-scene.js` — opening 13 dtk (`POLICE_STEPS`). Story tap (polisi, 9 dtk): mobil berhenti, bebek menyeberang balik.

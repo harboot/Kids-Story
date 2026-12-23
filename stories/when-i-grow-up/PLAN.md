@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter dan scene 2 The Doctor selesai** (2026-12-23). Berikutnya scene 3 The Police Officer.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, dan scene 3 The Police Officer selesai** (2026-12-23). Berikutnya scene 4 The Pilot.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -66,14 +66,15 @@ scene2: The Doctor (`doctor`) — dibangun
 - Klik: dokter (story tap: mendengar detak jantung lagi), Teddy, dua anak, perawat, jerapah, akuarium, kerangka, timbangan.
 - Teks: "Teddy does not feel well today. The doctor listens to his heart, thump, thump, and puts on a star bandage."
 
-scene3: The Police Officer (`police`)
-- Lokasi: perempatan kota: lampu lalu lintas, zebra cross, bus sekolah, taman, pos polisi, mobil dan sepeda bergerak.
-- Cinematic: lalu lintas ramai, anak-anak menunggu di trotoar → polisi meniup peluit dan mengangkat tangan → mobil
-  berhenti rapi → anak-anak dan sekeluarga bebek menyeberang → polisi mengantar anak yang tersesat ke ibunya.
-- Kamera: dari atas perempatan turun ke tangan yang terangkat, berakhir pada pelukan ibu dan anak.
-- Klik: polisi (story tap: menghentikan mobil, rombongan menyeberang), lampu lalu lintas (berganti warna), mobil
-  polisi (lampu berputar), bus, sepeda, keluarga bebek, ibu dan anak, dua anak.
-- Teks: "Stop, cars! The police officer raises a hand so everyone can cross safely. He helps a lost child find Mum, too."
+scene3: The Police Officer (`police`) — selesai
+- Lokasi: perempatan kota siang hari: zebra cross di empat sisi, lampu lalu lintas, sekolah, pos polisi, taman dengan air
+  mancur. Jalan bebas dari rumah dan pohon sampai ke kejauhan.
+- Cinematic (13 dtk): lalu lintas ramai → polisi meniup peluit dan merentangkan tangan → mobil berhenti di garis → dua anak
+  menyeberang di satu sisi, keluarga bebek di sisi lain → ibu menyeberang dan memeluk anaknya yang tersesat → polisi hormat.
+- Kamera: dari atas perempatan turun ke peluit, melihat anak-anak, bebek, lalu pelukan ibu dan anak.
+- Klik: polisi (story tap: mobil berhenti, bebek menyeberang balik), lampu lalu lintas, taksi, truk, van, mobil, bus
+  sekolah, mobil polisi, helikopter, air mancur, bebek, ibu, anak kecil, dua anak.
+- Teks: "Stop, cars! The police officer raises his arms so everyone can cross safely. He helps a lost child find Mum, too."
 
 scene4: The Pilot (`pilot`)
 - Lokasi: bandara saat matahari terbit; setelah lepas landas scene berada di atas lautan awan dengan pesawat di tengah.
