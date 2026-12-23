@@ -15,6 +15,8 @@ test('every AR model of every story has a soft shadow flat on the real surface, 
     for (const [scene, create] of Object.entries(story.arModels ?? {})) {
       const content = create({ THREE }), { object } = content, name = `${id}/${scene}`;
       const shadows = [], isShadow = node => /^AR .*shadow$/.test(node.name);
+      // Rings on the floor and a sheet that only fills the depth buffer are not the model.
+      const isFloor = node => isShadow(node) || node.name === 'AR ripple' || node.material.colorWrite === false;
       object.traverse(node => { if (isShadow(node)) shadows.push(node); });
       assert.ok(shadows.length, `${name}: use createSoftShadow (core/ar/ar-shadow.js)`);
       for (let i = 0; i < 100; i++) {
@@ -22,7 +24,7 @@ test('every AR model of every story has a soft shadow flat on the real surface, 
         if (i % 10) continue;
         object.updateMatrixWorld(true);
         const model = new THREE.Box3(), shade = new THREE.Box3();
-        object.traverseVisible(node => { if (node.isMesh && !node.isInstancedMesh && !isShadow(node)) model.expandByObject(node, true); });
+        object.traverseVisible(node => { if (node.isMesh && !node.isInstancedMesh && !isFloor(node)) model.expandByObject(node, true); });
         for (const shadow of shadows) {
           const box = new THREE.Box3().setFromObject(shadow, true);
           assert.ok(box.min.y > .001 && box.max.y < .01, `${name}: on the surface`);
