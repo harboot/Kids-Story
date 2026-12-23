@@ -71,3 +71,12 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `builder-scene.js` — tiap ketukan builder menjalankan pekerjaan berikutnya (`JOBS.order`): gate, birdhouse, bricks. Gerbang bendera
   berpindah antara jembatan dan tumpukan di tepi kanan. Palu memakai pose `reach` dengan sudut yang sama seperti palu dokter.
 - `createJoinIn` (people.js) — orang di sekitar ikut bersorak tanpa gerakan menumpuk dengan reaksi ketukannya sendiri (scene 4 dan 5).
+
+## Scene 6 — The IT Engineer (`it-engineer`)
+
+- `lab.js` — ruangan, fasad, kota malam, dan semua properti. `code` = balok kode (`out`, `bad`, `order` → `next` lewat `swap`);
+  `picture(nama)` membalik piksel layar dinding (`PICTURES`, 14 x 9 huruf warna); `flow` = cahaya dari kode ke robot.
+- `robot.js` — robot (`mood` 0 merah..1 hijau, `dance`, `twirl`, tiga tarian di `DANCES`), kutu (`at`, `size`), roket.
+- `it-scene.js` — tiap ketukan engineer menjalankan ide berikutnya (`IDEAS.order`): dance, rocket, print. Mainan hasil cetak tetap ada
+  sampai pencetakan berikutnya.
+- `addSky` punya pilihan `clouds` (warna awan malam); `addLetters` di clinic.js dipakai juga untuk papan nama lab.

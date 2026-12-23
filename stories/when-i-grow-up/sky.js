@@ -5,7 +5,7 @@ import { addGroup } from '../../core/geometry.js';
  * `top`), a sun, and three rings of puffy clouds, from small ones low over the hills to
  * big ones high up, each ring drifting at its own pace. One instanced mesh per ring.
  */
-export function addSky(THREE, scene, { top, mid = horizonMix(THREE, top), horizon, sun, radius = 95 }) {
+export function addSky(THREE, scene, { top, mid = horizonMix(THREE, top), horizon, sun, clouds = { color: 0xffffff, emissive: 0x8a9098 }, radius = 95 }) {
   const geometry = new THREE.SphereGeometry(radius, 24, 20), at = geometry.attributes.position;
   const low = new THREE.Color(horizon), middle = new THREE.Color(mid), high = new THREE.Color(top), c = new THREE.Color(), colors = [];
   for (let i = 0; i < at.count; i++) {
@@ -21,7 +21,7 @@ export function addSky(THREE, scene, { top, mid = horizonMix(THREE, top), horizo
     disc.name = 'Sun'; disc.renderOrder = -1;
     disc.position.set(...sun.direction).normalize().multiplyScalar(radius * .9); disc.lookAt(0, 0, 0); scene.add(disc);
   }
-  const white = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a9098, flatShading: true, fog: false });
+  const white = new THREE.MeshLambertMaterial({ ...clouds, flatShading: true, fog: false });
   const puff = new THREE.IcosahedronGeometry(1, 1), matrix = new THREE.Matrix4();
   // [clouds, distance, lowest, height range, size, drift (radians a second)]
   const rings = [[14, 80, 13, 7, .8, .006], [11, 72, 25, 11, 1.15, .010], [8, 58, 40, 12, 1.4, .015]].map(([count, r, base, range, size, drift], ring) => {

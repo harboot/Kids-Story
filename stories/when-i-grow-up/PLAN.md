@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, dan scene 5 The Builder selesai** (2026-12-23). Berikutnya scene 6 The IT Engineer.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, dan scene 6 The IT Engineer selesai** (2026-12-23). Berikutnya scene 7 The Chef.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -101,15 +101,15 @@ scene5: The Builder (`builder`) — selesai
   muncul), perahu, kincir angin, tukang roti, nenek, dua anak (sudut pandang anak).
 - Teks: "Dig, lift, build! The builder follows the plan, piece by piece. Now the new bridge brings two villages together."
 
-scene6: The IT Engineer (`it-engineer`)
-- Lokasi: studio komputer malam hari, interior terbuka: meja dengan tiga layar, rak server berlampu, papan ide, tanaman,
-  robot pengantar kecil. Potongan kode tampil sebagai **balok cahaya berwarna** yang melayang dari layar (tanpa teks kecil).
-- Cinematic: robot berputar-putar salah arah dan lampunya merah → engineer mengetik, balok kode melayang keluar dan
-  berbaris → satu balok berkedip: ada **kutu cahaya kecil yang lucu** (bug) → ditangkap dan balok dipasang benar → garis cahaya mengalir ke
-  server lalu robot → robot hijau, mengantar minuman, dan menari.
-- Kamera: mengikuti robot, melewati layar ke barisan balok kode, berakhir pada engineer dan robot. `turnLimit` interior.
-- Klik: engineer (story tap: menyusun balok kode, robot melakukan tarian baru), robot, bug (kabur lalu bersembunyi),
-  layar (gambar berubah), rak server (lampu beriak), lampu meja, kucing di keyboard, dua anak.
+scene6: The IT Engineer (`it-engineer`) — selesai
+- Lokasi: lab robot di malam berbintang, ruangan tinggi dengan atap tertutup dan jendela besar ke kota: meja tiga layar, layar
+  dinding piksel, rak server, printer 3D, papan ide, tanaman, kucing. Gedungnya bertanda ROBOT LAB dengan kepala robot di atap.
+- Cinematic (13,8 dtk): robot berputar-putar dengan lampu merah → engineer mengetik, balok kode melayang keluar → satu balok
+  berkedip dan muncul kutu kecil yang lucu → kutu hinggap di tangannya lalu pindah ke tanaman → balok terpasang, cahaya mengalir
+  lewat server ke robot → robot hijau dan menari.
+- Klik: engineer (bergantian: balok kode bertukar tempat dan robot menari tarian baru, roket terbang keluar dari layar besar,
+  printer 3D mencetak robot mainan), robot, kutu (bersembunyi), layar dinding (gambar berganti), server, papan ide, lampu, printer,
+  drone, robot penyedot debu, kucing, coder di beanbag, dua anak (sudut pandang anak).
 - Teks: "Oh no, the robot is all mixed up! The IT engineer finds a tiny bug in the code and fixes it. Beep, boop, hooray!"
 
 scene7: The Chef (`chef`)

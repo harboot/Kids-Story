@@ -187,6 +187,17 @@ export const LOOKS = Object.freeze({
   'digger-driver': { id: 'digger-driver', name: 'Digger driver', height: 1.74, preset: 'female', skin: '#6a4028', hair: { style: 'bun', color: '#161012' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#4ab0a8' }, bottom: { style: 'trousers', color: '#3a4a66' }, footwear: { style: 'boots', color: '#6a4a34' } }, reactions: ['wave', 'cheer'],
     dress(tools) { const { THREE, kit, joint, k } = tools; kit.mesh(new THREE.CylinderGeometry(.208 * k, .198 * k, .28 * k, 14, 1, true), kit.matte(0xff8a2a), 0, .05 * k, 0, 1, 1, .7, joint('chest')); kit.mesh(new THREE.CylinderGeometry(.21 * k, .208 * k, .04 * k, 14, 1, true), kit.matte(0xf0f4f4), 0, .01 * k, 0, 1, 1, .72, joint('chest')); hardHat(tools, 0xffffff); } },
+  'it-engineer': { id: 'it-engineer', name: 'IT engineer', height: 2.1, preset: 'female', skin: '#e0ac80', hair: { style: 'ponytail', color: '#3a2030' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#6a5ad0' }, bottom: { style: 'trousers', color: '#2f3a68' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'cheer'],
+    dress({ THREE, kit, joint, k, head: s }) { // round glasses, headphones, a hoodie with a pocket and bright code lines
+      const { mesh, box, round, matte } = kit, sun = matte(0xffd24a), teal = matte(0x4ae0d0), dark = matte(0x2a2348), white = matte(0xffffff);
+      for (const side of [-1, 1]) { mesh(new THREE.TorusGeometry(.046, .008, 5, 16), dark, side * .058 * s, .045 * s, .158 * s, s, s, s, joint('head')); mesh(new THREE.CylinderGeometry(.055, .055, .05, 12).rotateZ(Math.PI / 2), sun, side * .17 * s, .04 * s, 0, s, s, s, joint('head')); mesh(box, dark, side * .015 * k, .17 * k, .15 * k, .012 * k, .1 * k, .012 * k, joint('chest')); } mesh(box, dark, 0, .05 * s, .162 * s, .03 * s, .01 * s, .01 * s, joint('head'));
+      mesh(new THREE.TorusGeometry(.175, .016, 6, 18, Math.PI), sun, 0, .05 * s, 0, s, s, s, joint('head')); mesh(new THREE.TorusGeometry(.12, .05, 6, 14).rotateX(Math.PI / 2), matte(0x5a4abc), 0, .2 * k, -.02 * k, k, k, k * .9, joint('chest'));
+      [[-.05, .1, .12, teal], [.02, .05, .16, sun], [-.03, 0, .1, white]].forEach(([x, y, w, m]) => mesh(box, m, x * k, y * k, .15 * k, w * k, .022 * k, .012 * k, joint('chest'))); mesh(box, matte(0x5a4abc), 0, .01 * k, .135 * k, .2 * k, .11 * k, .03 * k, joint('spine')); mesh(round, teal, .16 * k, .02 * k, .06 * k, .03 * k, .05 * k, .03 * k, joint('hips'));
+    } },
+  coder: { id: 'coder', name: 'Coder', height: 1.74, preset: 'normal', skin: '#6a4430', hair: { style: 'short', color: '#17110f' }, face: { facialHair: 'beard' },
+    clothing: { top: { style: 't_shirt', color: '#4ab88a' }, bottom: { style: 'trousers', color: '#5a6288' }, footwear: { style: 'shoes', color: '#f58a78' } }, reactions: ['wave', 'cheer'],
+    dress({ kit, joint, k }) { kit.mesh(kit.box, kit.matte(0xffd24a), 0, .06 * k, .14 * k, .12 * k, .1 * k, .015 * k, joint('chest')); } },
   mum: { id: 'mum', name: 'Mum', height: 1.74, preset: 'female', skin: '#e6b48e', hair: { style: 'long', color: '#5a3420' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f7c04a' }, bottom: { style: 'trousers', color: '#d8604a' }, footwear: { style: 'shoes', color: '#7a3a30' } }, reactions: ['wave', 'clap'],
     dress({ THREE, kit, joint, k }) { const { mesh, box, matte } = kit; mesh(new THREE.CylinderGeometry(.15 * k, .28 * k, .5 * k, 12), matte(0xd8604a), 0, -.17 * k, 0, 1, 1, .85, joint('hips')); mesh(box, matte(0x8a5a3a), .22 * k, -.1 * k, 0, .08 * k, .2 * k, .24 * k, joint('hips')); } },
@@ -216,6 +227,10 @@ const HATS = Object.freeze({
   police: tools => policeCap(tools, 0x5a9af0),
   pilot: tools => policeCap(tools, 0xffe07a),
   builder: tools => hardHat(tools, 0x5ac0f0),
+  robot({ THREE, kit, joint, head: s }) { // a headband with two bouncy robot feelers
+    const { mesh, round, matte } = kit; mesh(new THREE.TorusGeometry(.168, .014, 5, 18, Math.PI), matte(0x7a68d0), 0, .06 * s, -.01 * s, s, s, s, joint('head'));
+    for (const side of [-1, 1]) { mesh(new THREE.CylinderGeometry(.009, .009, .12, 5), matte(0xb4bcd4), side * .1 * s, .26 * s, -.01 * s, s, s, s, joint('head')).rotation.z = -side * .35; mesh(round, matte(side > 0 ? 0xffd24a : 0x4ae0d0), side * .125 * s, .325 * s, -.01 * s, .036 * s, .036 * s, .036 * s, joint('head')); }
+  },
   fire: tools => fireHelmet(tools, 0xef5a4a, 0xffe07a),
   doctor({ THREE, kit, joint, head: s }) { // a toy doctor's headband with a round mirror
     const { mesh, matte } = kit;

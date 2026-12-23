@@ -13,13 +13,15 @@ import { AIRPORT, AIRPORT_BUILDINGS, AIRPORT_TREES } from '../stories/when-i-gro
 import { PLANE } from '../stories/when-i-grow-up/plane.js';
 import { BUILDER_INTRO, BUILDER_LAYOUT, BUILDER_POSE, BUILDER_STEPS, JOBS, JOB_CINEMATICS, builderGround } from '../stories/when-i-grow-up/builder-scene.js';
 import { SITE, SITE_TREES, VILLAGE_HOUSES, bridgeHeight } from '../stories/when-i-grow-up/building-site.js';
+import { IDEAS, IDEA_CINEMATICS, IT_INTRO, IT_LAYOUT, IT_POSE, IT_STEPS, itGround } from '../stories/when-i-grow-up/it-scene.js';
+import { LAB, PICTURES } from '../stories/when-i-grow-up/lab.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|cloud-[a-z]+)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -27,6 +29,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the 
   for (const plan of [POLICE_INTRO, CROSSING_CINEMATIC]) assertCameraClear(plan, policeGround, 30, scale, POLICE_POSE);
   for (const plan of [PILOT_INTRO, ...Object.values(FLIGHT_CINEMATICS)]) assertCameraClear(plan, pilotGround, 30, scale, PILOT_POSE);
   for (const plan of [BUILDER_INTRO, ...Object.values(JOB_CINEMATICS)]) assertCameraClear(plan, builderGround, 30, scale, BUILDER_POSE);
+  for (const plan of [IT_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, itGround, 30, scale, IT_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -299,6 +302,33 @@ test('builder: the crane closes the gap, the neighbours meet on the bridge, and 
     run(scene, JOBS[job].end + .2);
     assert.ok(!named(scene, 'Hammer').visible && !named(scene, 'Little bird').visible && lastBrick() > .99);
     if (job === 'gate') assert.ok(Math.abs(gate.position.x - before) > 9, 'the gate went to the other place'); else assert.equal(gate.position.x, before);
+  }
+  loader.unload();
+});
+
+test('it engineer: the bug leaves the code, the robot turns from muddled to happy, and three ideas take turns', () => {
+  for (const [name, rows] of Object.entries(PICTURES)) assert.ok(rows.length === 9 && rows.every(row => row.length === 14), `${name} is 14 x 9 pixels`);
+  const { loader, scene } = buildScene(FACTORIES, 5), S = IT_STEPS, L = IT_LAYOUT, bug = named(scene, 'Code bug'), lamp = named(scene, 'Robot lamp').material;
+  const ids = ['it-engineer', 'robot', 'girl', 'boy'], last = Object.fromEntries(ids.map(id => [id, at(scene, id)]));
+  let t = 0;
+  const to = time => { for (; t < time; t += 1 / 60) { scene.update(1 / 60); for (const id of ids) { const now = at(scene, id); assert.ok(now.distanceTo(last[id]) < .22, `${id} jumps at ${t.toFixed(2)} s`); last[id] = now; } } };
+  to(2); assert.ok(lamp.color.r > lamp.color.g && !bug.visible, 'the robot is red, nobody has seen the bug');
+  to(S.bug[1] + .5); const hand = named(scene, 'IT engineer').getWorldPosition(new THREE.Vector3()); near(bug.position, hand.x, hand.z, 1.1, 'the bug sits on her hand'); assert.ok(bug.position.y > 1.6);
+  to(S.settle + .5); assert.ok(lamp.color.g > lamp.color.r, 'the robot is green'); near(at(scene, 'robot'), L.robot.x, L.robot.z, .02, 'on its spot'); near(bug.position, LAB.plant[0], LAB.plant[1], .1, 'the bug lives on the plant');
+  const target = scene.tapTargets.find(entry => entry.id === 'it-engineer'), rocket = named(scene, 'Hologram rocket'), toy = named(scene, 'Toy robot'), before = rocket.position.clone();
+  assert.ok(!toy.visible);
+  for (const idea of [...IDEAS.order, IDEAS.order[0]]) {
+    assert.equal(target.cinematic(), IDEA_CINEMATICS[idea]);
+    target.onTap({});
+    let lowest = 9, turned = 0;
+    for (let i = 0; i < IDEAS[idea].end * 60 + 12; i++) {
+      scene.update(1 / 60); turned = Math.max(turned, Math.abs(at(scene, 'robot').y) + Math.abs(named(scene, 'Robot body').rotation.z));
+      if (!rocket.visible) before.copy(rocket.position); else { assert.ok(rocket.position.distanceTo(before) < .22 || before.lengthSq() === 0); before.copy(rocket.position); lowest = Math.min(lowest, rocket.position.y); }
+    }
+    if (idea === 'dance') assert.ok(turned > .1, 'the robot dances');
+    if (idea === 'rocket') assert.ok(lowest < 9 && lowest > 3.2, 'the rocket flies over everybody');
+    if (idea === 'print') assert.ok(toy.visible && toy.scale.y > .99, 'the toy is printed');
+    assert.ok(!rocket.visible);
   }
   loader.unload();
 });
