@@ -90,6 +90,10 @@ shadow under the feet that shrinks and fades while the pig is in the air
 (`stories/three-little-pigs/ar-adapter.js`). The row faces the viewer: a factory may
 return its own `yaw` instead of the usual 45 degrees. Not yet validated on Android.
 
+Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
+ten dinosaurs have an oval one under the whole body. A new model needs one too:
+`tests/ar-shadow.test.mjs` checks every story's `arModels`.
+
 A story's `arText` (`{ character, place }`) gives the wording of the scanning hint
 and of the place button; without it they stay neutral.
 
