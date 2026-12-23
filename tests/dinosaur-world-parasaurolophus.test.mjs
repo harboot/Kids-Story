@@ -69,7 +69,7 @@ test('Dinosaur Park backwaters are carved and separated; herd walks, feeds, drin
     assert.deepEqual(Array.from(ripple.geometry.attributes.position.array),initialRipples);
     assert.equal(scene.humanView.targetId,'explorer');assert.equal(scene.descriptionPages.length,7);
     for(const scale of [1,1.45])assertCameraClear(PARA_INTRO,parkHeight,26,scale,PARA_POSE);
-    const m=measureScene(world);assert.ok(m.meshes<550&&m.triangles<340000&&m.lights===1);
+    const m=measureScene(world);assert.ok(m.meshes<550&&m.triangles<340000);
   }finally{loader.unload();}
 });
 

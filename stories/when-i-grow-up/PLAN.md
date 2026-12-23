@@ -158,7 +158,7 @@ scene10: The Astronaut (`astronaut`) — selesai
 - Story card, `turnLimit` untuk interior, timeline, dan `mergeRigidParts` sudah ada di repo.
 - Perlu dibuat: `workers.js` (tokoh dan seragam), `kids.js` (dua anak), `vehicles.js` (truk pemadam, mobil, pesawat, crane,
   traktor), `town.js` (jalan dan rumah untuk scene 1 dan 3), lalu satu set per scene.
-- Anggaran per scene: 700 mesh, 500 ribu segitiga, 5 lampu.
+- Anggaran per scene: 700 mesh dan 500 ribu segitiga; lampu tidak dibatasi.
 
 ## 7. Tahapan (satu PR per tahap)
 

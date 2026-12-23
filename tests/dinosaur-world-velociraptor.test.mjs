@@ -31,7 +31,7 @@ test('Velociraptor is small, feathered, bipedal, and has two raised sickle claws
     assert.equal(scene.descriptionPages.length,7);assert.match(scene.descriptionPages[4].text,/feathers/);
     assert.deepEqual(scene.config.intro.keys.at(-1).look,scene.target);
     for(const scale of [1,1.45])assertCameraClear(RAPTOR_INTRO,djadokhtaHeight,16,scale,RAPTOR_POSE);
-    const m=measureScene(scene.scene);assert.ok(m.meshes<400&&m.triangles<150000&&m.lights===1);
+    const m=measureScene(scene.scene);assert.ok(m.meshes<400&&m.triangles<150000);
   }finally{loader.unload();}
 });
 

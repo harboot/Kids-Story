@@ -6,14 +6,14 @@ import { buildScene, measureScene } from './helpers/story-checks.mjs';
 // A guard rail for phones (docs/CORE-REVIEW.md): what one scene may ask of the GPU, at
 // its worst moment during the opening and play. Quality comes first (user, 2026-12-14):
 // the triangle limit is loose (the heaviest scene had 158k) and only catches an extreme
-// jump, such as a model accidentally built with far too many segments. Measured
-// headless; the frame rate itself is checked by hand on a phone with ?fps.
-export const BUDGET = Object.freeze({ meshes: 700, triangles: 500000, lights: 5 });
+// jump, such as a model accidentally built with far too many segments. The number of
+// lights is not limited (user, 2026-12-23). Measured headless; the frame rate itself
+// is checked by hand on a phone with ?fps.
+export const BUDGET = Object.freeze({ meshes: 700, triangles: 500000 });
 
 // Scenes already over the budget when it was set (2026-12-14). Each may not grow past
 // its ceiling; lower it (or remove the entry) when the scene is slimmed down.
 export const OVER_BUDGET = Object.freeze({
-  'three-little-pigs/bricks': { lights: 7 },
   'pinocchio/show': { meshes: 900 },
   'pinocchio/playtime': { meshes: 1300 },
   'pinocchio/home': { meshes: 1100 },
