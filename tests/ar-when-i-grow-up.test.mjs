@@ -5,6 +5,7 @@ import story from '../stories/when-i-grow-up/index.js';
 import { AR_TRUCK_CYCLE, AR_TRUCK_LENGTH, AR_TRUCK_STEPS as S, createFireTruckAR } from '../stories/when-i-grow-up/ar-fire-truck.js';
 import { AR_SYRINGE_CYCLE, AR_SYRINGE_HEIGHT, AR_SYRINGE_STEPS as D, SYRINGE, createSyringeAR } from '../stories/when-i-grow-up/ar-syringe.js';
 import { AR_POLICE_CYCLE, AR_POLICE_HEIGHT, AR_POLICE_STEPS as P, createPoliceAR } from '../stories/when-i-grow-up/ar-police.js';
+import { AR_PILOT_CYCLE, AR_PILOT_SPOT, AR_PILOT_STEPS as F, AR_PLANE_SPAN, createPilotAR } from '../stories/when-i-grow-up/ar-pilot.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -209,4 +210,36 @@ test('police: his signals can be read, smooth and clear of his face, with his fe
   });
   for (const [near, far] of Object.values(reach)) assert.ok(far - near > .15, `the other waves them on: ${near} to ${far}`);
   assert.ok(box(find('Police cap')).max.y > .95);
+});
+
+test('pilot: the plane stands parked on its wheels, the pilot beside it and clear of it', () => {
+  const { content, object, find, at, box, to } = setup({ create: createPilotAR });
+  const plane = box(find('Plane')), scale = AR_PLANE_SPAN / 12.7;
+  assert.ok(Math.abs(plane.max.x - plane.min.x - AR_PLANE_SPAN) < .05, `${plane.max.x - plane.min.x} m wide`);
+  assert.ok(Math.abs(plane.min.y) < .01 && Math.abs(plane.max.z + plane.min.z) < .06, 'on the floor, in the middle');
+  const block = box(find('AR wheel block'));
+  assert.ok(Math.abs(block.min.y) < .001 && block.max.y > .03, 'the blocks lie flat');
+  assert.ok(Math.abs(at('Pilot').y) < .002, 'the pilot stands on the floor');
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 260, `${meshes} meshes`);
+  const parts = ['Plane', 'Propeller', 'Plane tilt'].map(find), before = parts.map(part => part.matrixWorld.toArray().join());
+  const blade = () => { const m = new THREE.Matrix4(); find('Propeller').getMatrixAt(0, m); return m.elements.join(); }, still = blade();
+  const names = ['leftWrist', 'rightWrist', 'head'];
+  let last = names.map(at);
+  to(AR_PILOT_CYCLE + 1, clock => {
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .012, `${name} at ${clock.toFixed(2)}`); last[i] = now; });
+    // The hull is 1 wide on either side, the propeller 1.3, the wing begins at z 1.75.
+    const { x } = at('rightWrist');
+    assert.ok(x / scale > 1.5 && AR_PILOT_SPOT.z > 2.4, `hand at ${x / scale}`);
+  });
+  assert.equal(blade(), still, 'the propeller rests');
+  parts.forEach((part, i) => assert.equal(part.matrixWorld.toArray().join(), before[i], part.name));
+});
+
+test('pilot: an open arm shows the plane', () => {
+  const { at, to } = setup({ create: createPilotAR });
+  to(middle(F.show));
+  assert.ok(at('rightShoulder').x - at('rightWrist').x > .07, 'toward the plane');
 });
