@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, scene 8 The Farmer, scene 9 The Teacher, dan scene 10 The Astronaut selesai** (2026-12-23). Semua scene selesai; sisanya thumbnail akhir.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, scene 8 The Farmer, scene 9 The Teacher, dan scene 10 The Astronaut selesai** (2026-12-23). Semua scene dan thumbnail selesai.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
