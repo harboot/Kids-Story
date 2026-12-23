@@ -178,6 +178,10 @@ she nods along and cheers. Not yet validated on Android.
 Scene 7 (`stories/when-i-grow-up/ar-chef.js`): the chef, one meter to the top of his hat. In a 37
 second program he throws the dough twice, the toppings dance down onto it, he tosses the pizza into
 the air, catches and shows it, and juggles three tomatoes. Not yet validated on Android.
+Scene 8 (`stories/when-i-grow-up/ar-farmer.js`): the farmer (75 cm) behind a vegetable bed, without
+a tractor (user, 2026-12-23). In a 54 second program she plants three seeds, waters them, waits while
+carrot, cabbage and pumpkin grow, lifts each one high and throws it into the crate; then it starts
+again. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

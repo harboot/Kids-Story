@@ -1,6 +1,7 @@
 import { metadata } from './metadata.js';
 import { createChefAR } from './ar-chef.js';
 import { createDiggerAR } from './ar-digger.js';
+import { createFarmerAR } from './ar-farmer.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
 import { createPilotAR } from './ar-pilot.js';
 import { createPoliceAR } from './ar-police.js';
@@ -22,7 +23,7 @@ export default {
   // AR grows scene by scene: a model and its wording under the scene's id.
   arModels: {
     firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR, builder: createDiggerAR,
-    'it-engineer': createRobotAR, chef: createChefAR,
+    'it-engineer': createRobotAR, chef: createChefAR, farmer: createFarmerAR,
   },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
@@ -32,6 +33,7 @@ export default {
     builder: { character: 'the builder and the digger', place: 'Place Digger' },
     'it-engineer': { character: 'the engineer and the robot', place: 'Place Robot' },
     chef: { character: 'the chef', place: 'Place Chef' },
+    farmer: { character: 'the farmer', place: 'Place Farmer' },
   },
   load() {
     return { sceneFactories: [
