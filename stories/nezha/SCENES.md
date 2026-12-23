@@ -88,7 +88,7 @@
 
 ## Scene 10 — The Guardian of Chentang (`festival`)
 - Lokasi: kota Chentang dari scene 2 pada malam festival. Jendela rumah menyala, untaian lentera merah di antara delapan tiang berhias emas, panggung beratap dengan latar matahari emas, bintang, bulan dan lampion yang melayang di langit.
-- Karakter: Nezha (`nezha-hero`), empat penduduk yang menari dengan kipas sutra (dua di panggung), barongsai, dan Ao Bing dalam bentuk naga yang datang bila dipanggil.
+- Karakter: Nezha (`nezha-hero`), empat penduduk yang menari dengan kipas sutra (dua di panggung), barongsai, dan Ao Bing dalam bentuk naga yang datang bila dipanggil. 64 penonton (`crowd.js`) bersorak, bertepuk tangan, melompat dan melambaikan bendera atau lampion di depan panggung dan di sekeliling alun-alun; tiap bagian tubuh adalah satu instanced mesh, sehingga semuanya hanya 13 draw call. Tap penonton: semua bersorak.
 - Opening 14 detik: genderang berbunyi, Nezha terbang datang dan mendarat di tengah alun-alun, lampion naik ke langit, penduduk menari dan kembang api mekar di atas panggung. Reduced motion langsung ke posisi bermain.
 - Ending (sekitar 14 detik): Nezha dan Ao Bing terbang bersama menuju matahari terbit. Sesudahnya Nezha pulang dan malam festival berlanjut, sehingga ending bisa diulang.
 - Tap Nezha (bergantian): terbang mengelilingi kota → memanggil Ao Bing → ending. Tap Ao Bing: terbang mengelilingi Nezha → ending.

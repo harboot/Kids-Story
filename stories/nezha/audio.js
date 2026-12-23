@@ -39,6 +39,7 @@ export const SOUNDS=Object.freeze({
   butterfly:bell([88,91,95,93],.020,{step:.12,duration:.22}),
   rainbow:bell([67,71,74,79,83,86],.024,{step:.16,duration:.6}),
   wind:bell([55,62,67,71,74,79,83],.028,{step:.13,duration:.6,wave:'triangle'}),
+  cheer:bell([67,72,76,72,79,76,84],.028,{step:.09,duration:.34}),
   drum:bell([43,43,50,43,50,55],.040,{step:.17,duration:.26,wave:'triangle'}),
   firework:bell([55,67,79,91,86,83,79],.026,{step:.10,duration:.55}),
   lion:bell([50,57,50,62,57,64],.030,{step:.14,duration:.24,wave:'triangle'}),

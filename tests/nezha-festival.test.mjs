@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/nezha/index.js';
 import {FESTIVAL_STEPS as S,FLY_BEAT,CALL_BEAT,SUNRISE_BEAT,FRIEND_FLIGHT} from '../stories/nezha/festival-scene.js';
+import {CROWD_SPOTS} from '../stories/nezha/festival-town.js';
 import {buildScene} from './helpers/story-checks.mjs';
 
 const open=()=>{
@@ -34,4 +36,17 @@ test('Festival taps repeat: flight, calling Ao Bing, and the ending at sunrise',
   const calm=swing(b);b.tap('festival-drum');b.run(1);assert.ok(swing(b)>calm*1.5,'the drum makes them dance');
   b.run(6);b.tap('fireworks');b.run(1.9);assert.ok(lit(b)>60);
   b.loader.unload();
+});
+test('The festival crowd is large, cheers when tapped and keeps every person in one piece',()=>{
+  const b=open(),crowd=b.scene.scene.getObjectByName('Cheering crowd'),part=name=>crowd.getObjectByName('Crowd '+name),m=new THREE.Matrix4();
+  assert.ok(CROWD_SPOTS.length>=55);assert.ok(crowd.children.length<=14,'few draw calls');
+  const at=(mesh,i,x=0,y=0,z=0)=>{mesh.getMatrixAt(i,m);return new THREE.Vector3(x,y,z).applyMatrix4(m);};
+  const together=()=>{for(let i=0;i<CROWD_SPOTS.length;i++){
+    const neck=at(part('sashes'),i,0,.61,0);assert.ok(neck.distanceTo(at(part('heads'),i))<.01,'head on the neck');
+    for(const k of [0,1]){const n=i*2+k;assert.ok(at(part('sashes'),i,k?-.205:.205,.5,0).distanceTo(at(part('sleeves'),n))<.01,'arm at the shoulder');assert.ok(at(part('sleeves'),n,0,-.27,0).distanceTo(at(part('hands'),n))<.01,'forearm at the elbow');}
+  }};
+  /** How high the feet jump, on average, in two seconds. */
+  const jump=()=>{let sum=0;for(let f=0;f<120;f++){b.scene.update(1/60);if(f%6===0){together();for(let i=0;i<CROWD_SPOTS.length;i++)sum+=at(part('heads'),i).y;}}return sum/20/CROWD_SPOTS.length;};
+  b.run(S.settle+3);const calm=jump();b.tap('crowd-stage');b.run(.3);assert.ok(jump()>calm+.015,'they jump higher');
+  b.scene.reset();together();b.loader.unload();
 });

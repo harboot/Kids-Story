@@ -22,8 +22,22 @@ export function festivalGround(x,z){
   const near=([px,pz],r,top)=>{if(Math.hypot(x-px,z-pz)<r)h=Math.max(h,top);};
   if(Math.abs(x-SX)<HW+.5&&Math.abs(z-SZ)<HD+.45)h=Math.max(h,5.9);
   near(L.drum,1.5,3.1);near(L.rack,1.1,1.7);near(L.stand,1.2,1.9);near(L.lion,2.1,2.0);for(const degrees of L.poles)near(pole(degrees),.7,6.1);
+  // Heads and waving hands of the crowd.
+  const r=Math.hypot(x,z);if(r<12&&(r>8.6||(z<-4.6&&r>5.2)))h=Math.max(h,2.0);
   return h;
 }
+
+/** Places for the crowd: close rows before the stage, and a ring round the square behind the play camera. */
+export const CROWD_SPOTS=Object.freeze((()=>{
+  const random=seededRandom(53),spots=[],clear=([px,pz],x,z,r)=>Math.hypot(x-px,z-pz)>r;
+  const free=(x,z)=>{const r=Math.hypot(x,z);return r<11.3&&(r>8.7||(z<-4.9&&r>5.6))&&Math.abs(x)>.75&&!(Math.abs(x-SX)<HW+.6&&z<SZ+HD+1.5)&&
+    clear(L.drum,x,z,1.7)&&clear(L.stall,x,z,2.0)&&clear(L.rack,x,z,1.5)&&L.poles.every(degrees=>clear(pole(degrees),x,z,.8))&&
+    [[-5,-7],[5,-7],[-6,7],[6,7]].every(lamp=>clear(lamp,x-.3,z,.95))&&[[-9,-9],[9,-9],[-11,6],[11,6],[-4,11],[4,11]].every(tree=>clear(tree,x,z,.95))&&spots.every(spot=>clear(spot,x,z,.92));};
+  const fill=(count,place)=>{for(let tries=0,n=0;n<count&&tries<900;tries++){const [x,z]=place();if(free(x,z)){spots.push(Object.freeze([x,z]));n++;}}};
+  fill(26,()=>[-8+16*random(),-10+5.2*random()]);
+  fill(38,()=>{const a=TAU*random(),r=8.7+2.6*random();return [Math.sin(a)*r,Math.cos(a)*r];});
+  return spots;
+})());
 
 /** The stage with its gate roof, the lantern poles and golden pennants: one static piece. */
 export function createFestivalDecor(THREE,kit,scene){
