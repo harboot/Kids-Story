@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
 import { metadata } from './metadata.js';
@@ -232,7 +233,7 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue, also = () => {}) => ({ id, object, hit, onTap() { action.start(); sound(cue); also(); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.reflection,
     tapTargets: [
       { ...hero, id: 'new-swan', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       prop('swans', flock, swans[2].hit, nod, 'trumpet', () => swans.forEach(swan => swan.react())),

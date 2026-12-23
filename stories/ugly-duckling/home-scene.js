@@ -4,7 +4,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { aimKey, createSplinePath, heroPose } from './camera-track.js';
 import { addAppleTree } from './flora.js';
@@ -252,7 +253,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.home,
     tapTargets: [
       { ...hero, id: 'new-swan', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'swans', object: flock, hit: swans[0].hit, onTap() { if (clock.settled && !again.active && !wingsWide.active) again.start(); else swans.forEach(swan => swan.react()); sound('trumpet'); } },
