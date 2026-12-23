@@ -27,12 +27,14 @@ test('only the closing page of Rapunzel offers AR', () => {
   assert.equal(story.arText.character, 'Rapunzel');
 });
 
-test('Rapunzel is one meter tall, on grass that rests on the real surface', () => {
+test('Rapunzel is one meter tall, standing alone on the real surface', () => {
   const { content, object, find } = setup();
-  const her = new THREE.Box3().setFromObject(find('Rapunzel'), true), grass = new THREE.Box3().setFromObject(find('AR grass'), true);
+  const her = new THREE.Box3().setFromObject(find('Rapunzel'), true);
   const top = her.max.y - find('Rapunzel').getWorldPosition(new THREE.Vector3()).y;
   assert.ok(Math.abs(top - AR_RAPUNZEL_HEIGHT) < .03, `${top} m`);
-  assert.ok(Math.abs(grass.min.y) < .002);
+  assert.ok(Math.abs(her.min.y) < .02, `her feet at ${her.min.y} m`);
+  assert.equal(find('AR grass'), undefined);
+  assert.ok(find('AR floor shadow') && !find('Rapunzel’s shadow'), 'one soft shadow, on the floor');
   assert.equal(content.onTap, undefined);
   let meshes = 0;
   object.traverseVisible(node => { if (node.isMesh) meshes++; });
@@ -49,7 +51,7 @@ test('the long braid lies round her, flies out in the spin and moves smoothly', 
   run(AR_RAPUNZEL_CYCLE + 2, () => {
     clock += STEP;
     const now = plaits();
-    assert.ok(lowest(now) > .1, 'above the grass');
+    assert.ok(lowest(now) > .03, 'above the floor');
     assert.ok(now.every((p, i) => p.distanceTo(before[i]) < .3), `smooth at ${clock.toFixed(2)}`);
     assert.ok(now.every((p, i) => !i || p.distanceTo(now[i - 1]) < .13), 'no gaps between the plaits');
     if (clock > S.turn[0] + 1 && clock < S.turn[1] - 1) flying = Math.max(flying, lowest(now));

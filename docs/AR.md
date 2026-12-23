@@ -104,8 +104,8 @@ pulls himself up (`stories/jack-and-the-beanstalk/ar-adapter.js`). Not yet valid
 on Android.
 
 Rapunzel opts in on her last scene (11, The Complete Story) with
-`stories/rapunzel/ar-adapter.js`: Rapunzel up close, one meter tall, on a round patch of
-grass. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
+`stories/rapunzel/ar-adapter.js`: Rapunzel up close, one meter tall,
+standing on the real floor. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
 instanced and laid along a path each frame. A 31 second program has her sing (notes rise),
 spin while the braid flies out round her, wave, and hold out her hand for a songbird.
 

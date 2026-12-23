@@ -226,6 +226,7 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
     set.flutter.position.y = .12 * Math.sin(idle * 2.6);
     set.mist.position.x = .8 * Math.sin(idle * .15);
     set.sails.rotation.z = idle * .6;
+    set.clouds.position.x = idle * .12;
     set.birds.position.x = -14 + ((idle * 1.2) % 28);
     set.birds.children.forEach((bird, i) => { bird.rotation.z = .25 * Math.sin(idle * 6 + i); });
 
