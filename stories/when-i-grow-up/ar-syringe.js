@@ -8,6 +8,7 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { hold } from '../../core/story-timeline.js';
+import { createBonePointer } from './ar-bones.js';
 import { LOOKS } from './cast.js';
 import { createPerson } from './people.js';
 import { heartGeometry, starGeometry } from './teddy.js';
@@ -142,14 +143,7 @@ export function createSyringeAR({ THREE, reducedMotion = () => false }) {
 
   // His arms lie along the round barrel: each upper arm points along the line that just
   // touches it, and the forearm bends on round it, so no arm ever goes through.
-  const down = new THREE.Vector3(0, -1, 0), aim = new THREE.Vector3(), from = new THREE.Vector3(), wanted = new THREE.Quaternion(), above = new THREE.Quaternion();
-  function point(joint, amount) { // turns a bone toward `aim`, given in the figure's space
-    joint.parent.getWorldQuaternion(above).invert();
-    figure.getWorldQuaternion(wanted);
-    aim.applyQuaternion(wanted).applyQuaternion(above).normalize();
-    joint.quaternion.slerp(wanted.setFromUnitVectors(down, aim), amount);
-    joint.updateWorldMatrix(false, true);
-  }
+  const from = new THREE.Vector3(), point = createBonePointer(THREE, figure);
   function embrace(side, sign, amount) { // sign: 1 behind the barrel, -1 in front of it
     if (amount < .001) return;
     const shoulder = doctor.joint(`${side}Shoulder`), elbow = doctor.joint(`${side}Elbow`), wrist = doctor.joint(`${side}Wrist`);
@@ -158,12 +152,9 @@ export function createSyringeAR({ THREE, reducedMotion = () => false }) {
     const touch = Math.sqrt(Math.max(0, far * far - ROUND * ROUND));
     const heading = Math.atan2(dx, dz) + sign * Math.asin(Math.min(1, ROUND / far)), slope = -.45;
     const bend = -sign * .7 * Math.max(0, Math.min(1, (2 * UPPER_ARM - touch) / UPPER_ARM));
-    aim.set(Math.sin(heading), slope, Math.cos(heading));
-    point(shoulder, amount);
-    aim.set(Math.sin(heading + bend * .5), slope, Math.cos(heading + bend * .5));
-    point(elbow, amount);
-    aim.set(Math.sin(heading + bend), slope, Math.cos(heading + bend));
-    point(wrist, amount);
+    point(shoulder, [Math.sin(heading), slope, Math.cos(heading)], amount);
+    point(elbow, [Math.sin(heading + bend * .5), slope, Math.cos(heading + bend * .5)], amount);
+    point(wrist, [Math.sin(heading + bend), slope, Math.cos(heading + bend)], amount);
   }
 
   // Bobbing: `n` presses inside a window, still at both ends.

@@ -157,6 +157,9 @@ Scene 2 (`stories/when-i-grow-up/ar-syringe.js`): a friendly giant syringe, 1.2 
 children need not fear one (user, 2026-12-23): a smiling face, little arms and a bubble wand
 instead of a needle. The doctor keeps an arm round it. In a 30 second program they wave, it
 bobs on its plunger and blows bubbles, they hug, it blows stars and hops. Not yet validated on Android.
+Scene 3 (`stories/when-i-grow-up/ar-police.js`): only the police officer, one meter tall, without
+car, lights or crossing (user, 2026-12-23). In a 31 second program he directs the traffic: whistle,
+a raised hand, both arms out, waving the cars on from either side, a salute. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
