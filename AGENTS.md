@@ -153,7 +153,7 @@ shared helpers, the story's test files and a checklist per scene.
 
 ## Testing
 
-Run `node --test` (Node.js 22). After changing any runtime file, run
+Tests use `node --test` (Node.js 22). After changing any runtime file, run
 `node scripts/generate-sw.mjs` so the offline service worker (`sw.js`) lists and
 versions the current files; `tests/pwa.test.mjs` fails otherwise.
 
@@ -165,8 +165,12 @@ adds its cinematics to its story's camera file; a new story copies these two fil
 In a new scene, export the camera's ground function next to the layout so the test does
 not copy it by hand. `tests/performance-budget.test.mjs` holds every scene to a phone
 budget (visible meshes, triangles, lights); scenes already over it have a ceiling there
-that may only go down. Choose relevant test files while developing; run the
-whole suite for changes to `core/` or the shell. Never claim checks passed that did
+that may only go down. Choose relevant test files while developing. Before merging, run
+`git fetch origin main` and `node scripts/test-plan.mjs quick`: it runs only the tests of the stories and files
+changed since `origin/main`, and the whole suite when `core/`, the shell or shared test
+helpers changed (user, 2026-12-23). For only thumbnails, CSS or notes,
+`node --test tests/pwa.test.mjs` is enough. The deploy workflow offers the same choice
+(`quick`, `full`, `deploy-only`). Never claim checks passed that did
 not run.
 
 ## Delivery

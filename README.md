@@ -88,7 +88,12 @@ fish, crabs, starfish, an octopus and her two older sisters.
   air (tap: she spins, leaving a sparkle trail; then sends a breeze of kind wishes).
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
-"Deploy to GitHub Pages" workflow).
+"Deploy to GitHub Pages" workflow). Choose the mode when you run it:
+
+- **quick** (default): tests only the stories and files changed since the last release;
+  a change to CORE or the shell makes it a full test by itself.
+- **full**: tests every story.
+- **deploy-only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
 
 ## Structure
 
@@ -268,7 +273,8 @@ The project uses native JavaScript modules and vendored Three.js and needs WebGL
 There is no build step. Tests need Node.js 22.
 
 ```sh
-node --test
+node scripts/test-plan.mjs quick   # only what changed since origin/main
+node --test                        # everything
 python3 -m http.server 8080
 ```
 

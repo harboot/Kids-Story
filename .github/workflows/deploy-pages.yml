@@ -1,8 +1,14 @@
 name: Deploy to GitHub Pages
 
-# Run by hand from the Actions tab ("Run workflow").
+# Run by hand from the Actions tab ("Run workflow") and choose which tests run first.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Tests before the deploy: quick = changed stories, full = everything, deploy-only = none (pictures and CSS only)'
+        type: choice
+        options: [quick, full, deploy-only]
+        default: quick
 
 permissions: {}
 
@@ -11,15 +17,58 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The full suite, split by test file over parallel machines. Every shard must pass before deploy.
+  # Compares with the last successful release and decides which tests this one needs
+  # (scripts/test-plan.mjs). A quick test becomes a full one when CORE changed.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Choose the tests
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+          plan=$(node scripts/test-plan.mjs "$MODE" --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
+            echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
+            exit 1
+          }
+          count=$(jq .shards <<<"$plan")
+          {
+            echo "plan=$plan"
+            echo "count=$count"
+            echo "shards=$(jq -c '[range(1; .shards + 1)]' <<<"$plan")"
+          } >>"$GITHUB_OUTPUT"
+          jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last release: `\($base)`\n\n" + ((.files + .catalog) | map("- `\(.)`") | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
+
+  # The planned tests, split by test file over parallel machines. Every shard must pass before deploy.
   test:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     strategy:
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,8 +80,10 @@ jobs:
       - name: Install dev dependencies
         if: hashFiles('package-lock.json') != ''
         run: npm ci
-      - name: Full regression audit (part ${{ matrix.shard }} of ${{ strategy.job-total }})
-        run: node --test --test-shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Run the tests (part ${{ matrix.shard }} of ${{ strategy.job-total }})
+        env:
+          TEST_PLAN: ${{ needs.plan.outputs.plan }}
+        run: node scripts/test-plan.mjs --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
   build:
     if: github.ref == 'refs/heads/main'
@@ -67,7 +118,11 @@ jobs:
           path: ${{ runner.temp }}/kids-story-pages
 
   deploy:
-    needs: [test, build]
+    needs: [plan, test, build]
+    # Tests may only be skipped when the plan has none (deploy-only).
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.build.result == 'success' &&
+      (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.plan.outputs.count == '0'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
