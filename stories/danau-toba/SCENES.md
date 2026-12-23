@@ -210,6 +210,10 @@ berpola. Kamera: titik tetap + putar di tempat. Opening 12,8 detik (`ISLAND_STEP
 
 ## Scene 11 — The Complete Story
 
+Tombol AR ada di halaman ini (`ar-adapter.js`, `ar-fish.js`): ikan mas berenang di lantai
+sungguhan seolah-olah air, menyelam, melompat setengah meter, lalu masuk lagi. Hanya ada
+lingkaran riak, tanpa air dan tanpa percikan (pengguna, 2026-12-23).
+
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
 fakta tentang Danau Toba dan tautan sumber.
