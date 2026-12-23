@@ -97,6 +97,12 @@ the side, says sorry and it pops back), flops down in a heap and gets up, dances
 kicks and hops for joy (`stories/pinocchio/ar-adapter.js`). The nose has its own long
 shadow. Not yet validated on Android.
 
+Jack and the Beanstalk, last scene (9, The Complete Story): a beanstalk 1.6 m tall out
+of a round patch of soil, its top hidden in a cloud. Halfway up Jack hangs from two
+vines on a side branch; over 24 s he swings, pedals, lets go with one hand to wave and
+pulls himself up (`stories/jack-and-the-beanstalk/ar-adapter.js`). Not yet validated
+on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.

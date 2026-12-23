@@ -148,7 +148,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   });
 
   return {
-    id, object, hit, travel, hand, palm, pocket, get busy() { return reaction.active; },
+    id, object, hit, rig, travel, hand, palm, pocket, get busy() { return reaction.active; },
     onTap() { reaction.trigger(); sound('wave'); },
     update(dt) {
       time += dt;
