@@ -7,7 +7,8 @@ import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
 import { createDragonKing,createFlyingDragon } from './ao-guang.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSashShield,createWaterStream } from './battle-magic.js';
 import { createCharacter } from './characters.js';
 import { createLantern } from './chentang.js';
@@ -167,7 +168,7 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
   const friendTap={id:friend.id,object:friend.object,hit:friend.hit,cinematic:()=>plan(game?'shield':'round'),
     onTap(){if(!free()){sound('dragon');return;}if(game)clocks.shield.start();else{friend.fly();sound('dragon');}game=1-game;}};
   const cloudTap={...clouds,cinematic:()=>stormy?plan('wind'):null};
-  return template.complete({music,update,tapTargets:[nezhaTap,friendTap,kingTap,cloudTap,cranes,lantern].map(toTapTarget),
+  return template.complete({music: MUSIC.hero,update,tapTargets:[nezhaTap,friendTap,kingTap,cloudTap,cranes,lantern].map(toTapTarget),
     reset(){
       time=turn=mood=game=trail=calm=blow=0;stormy=true;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
       for(const thing of [...things,clouds,rings,shield,stream,king,friend])thing.reset();

@@ -7,7 +7,8 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { CAVE_LAYOUT, caveGround, createWaterCurtainCave } from './cave.js';
 import { createHero } from './characters.js';
@@ -214,7 +215,7 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
   const curtainHit = createHitBox(THREE, set.curtain.object, { y: C.curtain.top * .45, radius: 2.4, name: 'Curtain hit area' });
   curtainHit.position.z = .5;
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.cave,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       ...groups, vineTarget,

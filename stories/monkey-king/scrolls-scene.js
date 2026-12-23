@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
@@ -232,7 +233,7 @@ export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => 
   mergeRigidParts(THREE, scene);
 
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.scrolls,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       tang, bajie, sha, horse, scrolls, keeper, crane,

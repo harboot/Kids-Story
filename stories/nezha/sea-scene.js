@@ -9,7 +9,8 @@ import { createCharacter } from './characters.js';
 import { createVillager } from './villagers.js';
 import { createLantern } from './chentang.js';
 import { createEasternSea,createCoast,createFishingBoat,createBeachCrab,createFlyingFish,createTurtle,createFishStall,createSeagull,coastGround,sandHeight,BOATS,VORTEX,WATER_LEVEL } from './east-sea.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
 
 export {coastGround};
@@ -101,7 +102,7 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   const template=createStoryScene({...metadata.scenes[3],renderScene:scene,position:[0,3.0,5.6],target:[0,1.25,.8],intro:SEA_INTRO,lookUpLimit:55,orbitGround:coastGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music,tapTargets:[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},{id:'sea-ripple',object:focus,hit,cinematic:storyTap.cinematic,onTap:storyTap.onTap},
+  return template.complete({music: MUSIC.sea,tapTargets:[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},{id:'sea-ripple',object:focus,hit,cinematic:storyTap.cinematic,onTap:storyTap.onTap},
     fisher,seller,walker,west,east,crab,turtle,fish,stall,gull,lantern].map(toTapTarget),
     update(dt){
       time+=dt;const t=clock.update(dt);

@@ -10,7 +10,8 @@ import { createUniverseRing } from './magic.js';
 import { createMountainTemple,createTrainingTarget,createTrainingStone,createPracticePosts,createCrane,templeGround } from './mountain-temple.js';
 import { createBell,createLantern,createKoiPond } from './chentang.js';
 import { createVillager } from './villagers.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
 
 export {templeGround};
@@ -82,7 +83,7 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes[2],renderScene:scene,position:[0,2.85,4.8],target:[0,1.32,0],intro:MASTER_INTRO,
     lookUpLimit:55,orbitGround:templeGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music,tapTargets:[hero,master,{...target,cinematic:storyTap.cinematic,onTap:storyTap.onTap},stone,posts,crane,bell,lamp,pond,student,attendant].map(toTapTarget),
+  return template.complete({music: MUSIC.master,tapTargets:[hero,master,{...target,cinematic:storyTap.cinematic,onTap:storyTap.onTap},stone,posts,crane,bell,lamp,pond,student,attendant].map(toTapTarget),
     update(dt){
       const t=clock.update(dt);let flight=null;
       if(!clock.settled){

@@ -56,21 +56,4 @@ export const SOUNDS = Object.freeze({
   wood: [noise(72, 64, .08, .036, 0, 3), noise(74, 66, .08, .03, .3, 3), noise(76, 68, .08, .024, .6, 3)],
 });
 
-// A bright pentatonic tune (C D E G A) with a plucked, zither-like accompaniment.
-export const music = Object.freeze({
-  beat: .42,
-  beatsPerBar: 4,
-  bars: [
-    { chord: [48, 55, 60], melody: [[0, 76], [1, 79], [2, 81], [3, 79]] },
-    { chord: [45, 52, 57], melody: [[0, 76], [1, 74], [2, 72]] },
-    { chord: [43, 50, 55], melody: [[0, 74], [1, 76], [2, 79], [3, 74]] },
-    { chord: [48, 55, 60], melody: [[0, 72], [2, 69], [3, 72]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .4, level: .028, wave: 'triangle' },
-    { voices: [1, 2], offset: 1, spread: .5, duration: .3, level: .018, wave: 'sine' },
-  ],
-  melody: [{ duration: .36, level: .03, wave: 'triangle', attack: .02 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

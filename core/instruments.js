@@ -33,6 +33,10 @@ const STRUCK = {
   taganing: { gain: 2.2, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, .34], [1.59, .5, .2], [2.14, .3, .13], [2.9, .16, .08]] }, // tuned drums
   hesek: { gain: 1.4, attack: .001, ring: 1, lowRing: 0, partials: [[1, 1, .13], [2.32, .5, .08], [3.9, .2, .05]] }, // a tapped bottle or iron
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
+  guzheng: { gain: 1.2, attack: .002, ring: 1, lowRing: .45, partials: [[1, 1, 1.5], [2.002, .75, 1.1], [3.006, .5, .8], [4.012, .3, .5], [5.02, .2, .36], [6.03, .14, .26], [7.04, .1, .18]] }, // a long zither
+  yangqin: { gain: 1.15, attack: .002, ring: .6, lowRing: .35, partials: [[1, 1, 1.1], [1.004, .6, 1.1], [2.005, .6, .7], [3.01, .3, .45], [4.02, .26, .32], [6.04, .12, .18]] }, // strings struck with bamboo
+  luo: { gain: 1.3, attack: .003, ring: 1, lowRing: 0, partials: [[1, 1, .9], [1.51, .55, .6], [2.3, .4, .5], [3.1, .25, .35], [4.3, .14, .2]] }, // the small gong of the opera
+  cymbals: { gain: .9, attack: .002, ring: 1, lowRing: 0, partials: [[1, .3, .5], [1.47, .5, .6], [2.09, .6, .7], [2.56, .6, .6], [3.17, .5, .5], [3.93, .4, .4], [4.71, .3, .3]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },
   musicBox: { gain: 1.5, attack: .002, ring: 1, lowRing: .3, partials: [[1, 1, 1.5], [2, .12, .8], [3, .2, .5], [5.4, .12, .2]] },
@@ -143,6 +147,8 @@ const SUNG = {
   cello: { gain: .56, attack: .06, release: .13, vibrato: .005, hiss: .03, overtones: [1, .8, .55, .4, .22, .18, .1, .07, .05] },
   rabab: { gain: .56, attack: .06, release: .12, vibrato: .008, hiss: .06, overtones: [.7, 1, .72, .6, .36, .3, .16, .1] },
   sulim: { gain: .74, attack: .045, release: .1, vibrato: .009, hiss: .06, overtones: [1, .26, .3, .1, .08] },
+  erhu: { gain: .6, attack: .07, release: .13, vibrato: .009, hiss: .035, overtones: [1, .75, .9, .4, .42, .2, .16, .08] }, // two strings, bowed
+  dizi: { gain: .66, attack: .03, release: .08, vibrato: .006, hiss: .05, overtones: [1, .5, .3, .24, .2, .16, .1, .05] }, // a bamboo flute with a buzzing skin
   sarune: { gain: .46, attack: .03, release: .07, vibrato: .007, hiss: .02, overtones: [.55, .8, 1, .85, .62, .46, .3, .2, .12] },
   accordion: { gain: .42, attack: .03, release: .07, vibrato: 0, hiss: .01, twin: .006, overtones: [1, .7, .6, .45, .3, .25, .16, .1, .07] },
   trumpet: { gain: .6, attack: .03, release: .08, vibrato: .003, hiss: .015, overtones: [.75, .9, .8, .55, .4, .26, .16, .09] },
