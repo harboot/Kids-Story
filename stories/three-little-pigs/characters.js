@@ -187,8 +187,10 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
  * pip: plays his flute (notes float up), then waves; pod: throws his straw hat up
  * and catches it, then waves; penny: raises her shovel high, then salutes;
  * mother: waves her handkerchief, then hugs (arms open and close).
+ * `freeHands`: Pip without his flute and Penny without her shovel (in AR they hold
+ * their building materials, see ar-adapter.js).
  */
-export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0, panic = false, peek = false, ladle = false, party = null }) {
+export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, kind, { x, z, yaw = 0, y = 0, scale = 1, dance = false, fiddle = false, laugh = false, build = false, run = false, pedestal = 0, panic = false, peek = false, ladle = false, party = null, freeHands = false }) {
   const look = PIGS[kind];
   const character = buildBody(THREE, look, look.skin);
   y += pedestal * scale; // standing on a little stack of bricks
@@ -224,11 +226,12 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     end.position.set(look.height * .05, -look.height * .07, look.height * .08);
     end.rotation.z = .3;
     character.joints.get('neck').add(end);
-    // The flute in his right hand.
-    prop.flute = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .42, 6), lambert(THREE, 0xc89a5a));
-    prop.flute.rotation.x = Math.PI / 2;
-    prop.flute.position.set(0, -.06, .12);
-    character.joints.get('rightWrist').add(prop.flute);
+    if (!freeHands) { // the flute in his right hand
+      prop.flute = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .42, 6), lambert(THREE, 0xc89a5a));
+      prop.flute.rotation.x = Math.PI / 2;
+      prop.flute.position.set(0, -.06, .12);
+      character.joints.get('rightWrist').add(prop.flute);
+    }
   }
   if (look.hat) { // Pod's straw hat, which he throws up and catches
     prop.hat = addGroup(THREE, head, 'Straw hat', 0, r * .78, 0);
@@ -268,20 +271,22 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     const bib = new THREE.Mesh(new THREE.BoxGeometry(look.height * .18, look.height * .14, look.height * .02), lambert(THREE, look.apron));
     bib.position.set(0, look.height * .05, look.height * .13);
     character.joints.get('chest').add(bib);
-    prop.shovel = addGroup(THREE, character.joints.get('rightWrist'), 'Shovel', 0, -.05, .02);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .6, 6), lambert(THREE, 0xa77a4c));
-    handle.position.y = -.12;
-    prop.shovel.add(handle);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(.2, .24, .03), lambert(THREE, 0x9aa4b0));
-    blade.position.y = -.5;
-    prop.shovel.add(blade);
-    prop.shovel.rotation.x = .2;
-    if (ladle) { // at dinner (scene 9) she holds a soup ladle instead, and offers soup
-      blade.visible = false;
-      const scoop = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 4, 0, TAU, Math.PI / 2, Math.PI / 2), lambert(THREE, 0xc8ccd4, { side: THREE.DoubleSide }));
-      scoop.position.y = -.44;
-      scoop.rotation.x = Math.PI;
-      prop.shovel.add(scoop);
+    if (!freeHands) {
+      prop.shovel = addGroup(THREE, character.joints.get('rightWrist'), 'Shovel', 0, -.05, .02);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .6, 6), lambert(THREE, 0xa77a4c));
+      handle.position.y = -.12;
+      prop.shovel.add(handle);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(.2, .24, .03), lambert(THREE, 0x9aa4b0));
+      blade.position.y = -.5;
+      prop.shovel.add(blade);
+      prop.shovel.rotation.x = .2;
+      if (ladle) { // at dinner (scene 9) she holds a soup ladle instead, and offers soup
+        blade.visible = false;
+        const scoop = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 4, 0, TAU, Math.PI / 2, Math.PI / 2), lambert(THREE, 0xc8ccd4, { side: THREE.DoubleSide }));
+        scoop.position.y = -.44;
+        scoop.rotation.x = Math.PI;
+        prop.shovel.add(scoop);
+      }
     }
   }
   if (kind === 'mother') { // a long dress, a white apron, a red kerchief and a handkerchief

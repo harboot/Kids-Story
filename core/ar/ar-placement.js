@@ -89,9 +89,10 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
       if (!content?.object?.isObject3D) throw new TypeError('Missing AR object');
       const object = content.object;
       object.position.setFromMatrixPosition(pose);
-      // Look roughly toward the viewer, slightly angled so the silhouette is visible.
+      // Look roughly toward the viewer, slightly angled so the silhouette is visible
+      // (a group gives its own `yaw`, so that nobody hides behind another).
       const dx = viewerPosition.x - object.position.x, dz = viewerPosition.z - object.position.z;
-      if (firstPlacement && createContent && dx * dx + dz * dz > .0001) object.rotation.y = Math.atan2(dx, dz) + Math.PI / 4;
+      if (firstPlacement && createContent && dx * dx + dz * dz > .0001) object.rotation.y = Math.atan2(dx, dz) + (content.yaw ?? Math.PI / 4);
       if (firstPlacement) {
         scene.add(object);
         baseScale = object.scale.clone();
