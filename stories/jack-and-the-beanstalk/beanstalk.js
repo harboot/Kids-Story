@@ -25,7 +25,8 @@ export function createStalkCloudBank(THREE, scene, kit) {
   return clouds;
 }
 
-export function createBeanstalk(THREE, scene, kit, x, z) {
+/** `height`, `leafCount` and `leafGap` give a shorter stalk (in AR); the story uses the defaults. */
+export function createBeanstalk(THREE, scene, kit, x, z, { height: stalkHeight = STALK_HEIGHT, leafCount = 11, leafGap = 1.24 } = {}) {
   const object = addGroup(THREE, scene, 'Beanstalk roots', x, 0, z);
   const { mesh, matte, round, box } = kit;
   const stalk = addGroup(THREE, object, 'Growing beanstalk');
@@ -34,7 +35,7 @@ export function createBeanstalk(THREE, scene, kit, x, z) {
   soil.name = 'Bean patch';
   const point = (y, offset) => beanstalkPoint(THREE, y, offset);
   for (const [offset, thickness, material] of [[0, .32, stem], [Math.PI, .135, vine]]) {
-    const path = new THREE.CatmullRomCurve3(Array.from({ length: 42 }, (_, i) => point(STALK_HEIGHT * i / 41, offset)));
+    const path = new THREE.CatmullRomCurve3(Array.from({ length: 42 }, (_, i) => point(stalkHeight * i / 41, offset)));
     mesh(new THREE.TubeGeometry(path, 72, thickness, 8, false), material, 0, 0, 0, 1, 1, 1, stalk);
   }
 
@@ -44,8 +45,8 @@ export function createBeanstalk(THREE, scene, kit, x, z) {
   const leafGeometry = new THREE.ShapeGeometry(blade, 9).rotateX(-Math.PI / 2);
   const greens = [0x77a846, 0x8eb746, 0x679c50, 0xa4bf53].map(color =>
     new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, flatShading: true }));
-  const leaves = Array.from({ length: 11 }, (_, i) => {
-    const height = .62 + i * 1.24;
+  const leaves = Array.from({ length: leafCount }, (_, i) => {
+    const height = .62 + i * leafGap;
     const p = point(height);
     const anchor = addGroup(THREE, stalk, 'Beanstalk leaf anchor', p.x, p.y, p.z, .45 + i * 2.4);
     const leaf = addGroup(THREE, anchor, 'Beanstalk leaf');
@@ -80,7 +81,7 @@ export function createBeanstalk(THREE, scene, kit, x, z) {
       stalk.visible = growth > .001;
       stalk.scale.set(.32 + .68 * growth, Math.max(.001, growth), .32 + .68 * growth);
       leaves.forEach(({ leaf, height, size }, i) => {
-        const unfold = smooth(span(growth, [height / STALK_HEIGHT * .78 - .04, height / STALK_HEIGHT * .78 + .14]));
+        const unfold = smooth(span(growth, [height / stalkHeight * .78 - .04, height / stalkHeight * .78 + .14]));
         leaf.visible = unfold > .01;
         leaf.scale.setScalar(Math.max(.001, unfold * size));
         leaf.rotation.x = i % 2 ? -.36 : .39;

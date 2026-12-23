@@ -15,9 +15,12 @@ import { createSingingHarpScene } from './singing-harp-scene.js';
 import { createDownBeanstalkScene } from './down-beanstalk-scene.js';
 
 import { createFallingBeanstalkScene } from './falling-beanstalk-scene.js';
+import { createBeanstalkAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createBeanstalkAR },
+  arText: { character: 'the beanstalk', place: 'Place Beanstalk' },
   load() {
     return {
       sceneFactories: [
