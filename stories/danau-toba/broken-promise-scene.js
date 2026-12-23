@@ -17,7 +17,7 @@ const [treeX, treeZ] = valley.restTree;
 const stoneX = treeX - .69, stoneZ = treeZ + .19;
 const father = [-4.25, 0, 4.86], meet = [-3.09, 0, 4.68];
 const toFather = createPathMover([[-2.55, 0, 2.6], [-2.6, 0, 3.9], meet]);
-// Scene 5: Samosir hands the parcel to Toba in the rice terraces. Toba opens it and sees
+// Scene 6: Samosir hands the parcel to Toba in the rice terraces. Toba opens it and sees
 // one grain of rice. Angry, he points and shouts "You child of a fish!" (held for ±3 s),
 // and Samosir startles, then hangs his head. He runs home in the next scene.
 export const BROKEN_STEPS = Object.freeze({

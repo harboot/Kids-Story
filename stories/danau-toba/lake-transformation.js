@@ -2,7 +2,7 @@ import { hold, smooth, span } from '../../core/story-timeline.js';
 import { createGoldenFish } from './golden-fish.js';
 import { lakeLevel } from './lake-weather.js';
 
-// Scene 8: Ibu leaps from the hillside at DIVE_START and enters the water at WATER_ENTRY.
+// Scene 9: Ibu leaps from the hillside at DIVE_START and enters the water at WATER_ENTRY.
 export const DIVE_START = 6.2;
 export const WATER_ENTRY = 7.05;
 // The golden fish leaps once more near Samosir's hill, as if to say goodbye.
