@@ -39,7 +39,7 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   saat palu masih terbang dijawab anak-anak.
 - `chase()` membuat kamera mengikuti jalur palu (`FLIGHT_PATH`), di opening dan di story tap.
 - Tes: `tests/thor.test.mjs`.
-- Thumbnail belum ada: `story.js` memakai logo bersama, yang tidak ikut slideshow pembuka.
+- Thumbnail: `thumbnail.webp`, render Blender. Sumbernya di berkas proyek `kids-story/thor/thumbnail-source/`.
 
 ## Scene 2: The Missing Hammer (`missing-scene.js`)
 
