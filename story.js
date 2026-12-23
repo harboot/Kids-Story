@@ -92,6 +92,12 @@ export const stories = {
     thumbnail: asset('./assets/harboot-story-logo.webp'),
     loadModule: () => import('./stories/egg-to-butterfly/index.js'),
   },
+  'water-drop': {
+    ...storyMetadata['water-drop'],
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/water-drop/index.js'),
+  },
 };
 
 export function startStory(root) {
