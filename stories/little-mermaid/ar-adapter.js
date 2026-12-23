@@ -1,4 +1,4 @@
-// The Little Mermaid of scene 1 in AR: the story's own model, floating a little above
+// The Little Mermaid in AR, opened from the last scene (The Complete Story): her scene 1 model, floating a little above
 // the real floor or table, with bubbles rising round her and small fish circling
 // close by. Silent and automatic (no taps), like the dinosaurs' AR models.
 import { createSceneKit } from '../../core/scene-kit.js';
