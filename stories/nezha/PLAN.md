@@ -17,7 +17,7 @@ Adaptasi ramah anak dari legenda Tiongkok klasik (Fengshen Yanyi), bukan desain 
 Hanya scene preview yang didaftarkan agar menu tidak menampilkan scene kosong. Daftar sepuluh beat lengkap tersedia di `plannedScenes` pada metadata. Preview akan digantikan scene kelahiran di Phase 2. Logo Harboot dipakai sementara, bukan thumbnail final. Desain karakter memakai Universal Humanoid, kepala berproporsi anak, dua sanggul, motif lotus emas, armor lamellar Li Jing dan jubah berlapis Lady Yin. Cincin dan selendang adalah model story-local. Model bayi dan lingkungan kelahiran dibuat pada Phase 2. Taiyi, Ao Bing dan naga belum dibuat.
 
 ## Phase 2 — selesai
-Scene preview digantikan dua scene playable: `birth` dan `child`. Gunakan ulang `chentang.js` untuk kota saat badai/festival (Phase 6–7); kumpulan NPC kota ada di `villagers.js`, model keluarga tetap di `characters.js`, dan bayi serta pearl ada di `birth.js`. Model bayi menggunakan kepala humanoid yang sama dengan model anak dan swaddle khusus; menjadi bagian dari tap target bola, bukan figur kecil terpisah. Detail rumah, pasar dan halaman dibangun dengan geometry 3D procedural, tanpa asset film. Thumbnail tetap sementara sampai Phase 9.
+Scene preview digantikan dua scene playable: `birth` dan `child`. Gunakan ulang `chentang.js` untuk kota saat badai/festival (Phase 6–7); kumpulan NPC kota ada di `villagers.js`, model keluarga tetap di `characters.js`, dan bayi serta pearl ada di `birth.js`. Model bayi menggunakan kepala humanoid yang sama dengan model anak dan swaddle khusus; menjadi bagian dari tap target bola, bukan figur kecil terpisah. Detail rumah, pasar dan halaman dibangun dengan geometry 3D procedural, tanpa asset film. Thumbnail saat itu masih sementara.
 
 ## Phase 3A — Scene 3
 The Immortal Master sudah dibangun. `mountain-temple.js` memuat sanctuary, dua cascade dan alat latihan; `taiyi.js` model original master dengan kanal meditasi untuk reuse scene 8. `master-scene.js` mengatur ring flight, reaksi, cinematic, kamera dan scene lifecycle. Scene 4 pantai belum dikerjakan sesuai permintaan.
@@ -41,7 +41,7 @@ Rebirth of the Lotus sudah dibangun. File baru: `hero-gear.js`, `lotus.js`, `lot
 The Hero of Fire and Wind sudah dibangun. File baru: `cloud-realm.js`, `peace-scene.js`. `ao-guang.js` kini juga memuat `createFlyingDragon` (naga yang melayang dan terbang satu putaran, untuk preset apa pun). Untuk festival scene 10 gunakan itu untuk memanggil Ao Bing, `createChentang` dengan opsi `clear`, `nezha-hero` dengan jalur terbang, dan `createSkyDome` untuk matahari terbit.
 
 ## Phase 7B — Scene 10
-The Guardian of Chentang sudah dibangun, jadi kesepuluh scene sudah lengkap. File baru: `festival-town.js`, `festival-scene.js`. Yang tersisa: thumbnail akhir dan perbaikan dari pengujian manual.
+The Guardian of Chentang sudah dibangun, jadi kesepuluh scene sudah lengkap. File baru: `festival-town.js`, `festival-scene.js`. Thumbnail akhir (`thumbnail.webp`) sudah dipasang. Yang tersisa: perbaikan dari pengujian manual.
 
 ## Kamera pemain
 Atas permintaan user, posisi kamera bermain di semua scene berjarak 5–6 unit dari titik pandang (40% lebih dekat dari versi awal); portrait tetap mundur sampai 1,45 kali. Opening dan kamera sinematik tidak berubah. Benda dan naga yang diam di sekitar Nezha harus memberi ruang untuk lingkaran kamera itu, atau didaftarkan di fungsi ground scene.
