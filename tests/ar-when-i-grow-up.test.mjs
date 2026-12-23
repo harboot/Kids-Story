@@ -10,6 +10,7 @@ import { AR_BUILDER_HEIGHT, AR_DIGGER_CYCLE, AR_DIGGER_LENGTH, AR_DIGGER_STEPS a
 import { AR_ENGINEER_HEIGHT, AR_ROBOT_CYCLE, AR_ROBOT_STEPS as R, createRobotAR } from '../stories/when-i-grow-up/ar-robot.js';
 import { AR_CHEF_CYCLE, AR_CHEF_HEIGHT, AR_CHEF_STEPS as C, createChefAR } from '../stories/when-i-grow-up/ar-chef.js';
 import { AR_BED, AR_FARMER_CYCLE, AR_FARMER_HEIGHT, AR_FARMER_STEPS as G, createFarmerAR } from '../stories/when-i-grow-up/ar-farmer.js';
+import { AR_BOARD, AR_TEACHER_CYCLE, AR_TEACHER_HEIGHT, AR_TEACHER_STEPS as L, createTeacherAR } from '../stories/when-i-grow-up/ar-teacher.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -437,4 +438,55 @@ test('farmer: her hands are on each vegetable while she lifts it', () => {
       assert.ok(middle.distanceTo(plant) < .5 && at('leftWrist').y > .4, `${VEGETABLES[i]} at ${u}: ${middle.distanceTo(plant)}`);
     }
   });
+});
+
+const SIGNS = ['A', 'B', 'C', '1', '2', '3'].map(name => `AR ${name}`);
+
+test('teacher: he stands with his book beside the blackboard', () => {
+  const { content, object, find, box } = setup({ create: createTeacherAR });
+  const teacher = box(find('Teacher')), board = box(find('AR blackboard'));
+  assert.ok(Math.abs(teacher.max.y - AR_TEACHER_HEIGHT) < .06 && Math.abs(teacher.min.y) < .01, `${teacher.min.y} to ${teacher.max.y} m`);
+  assert.ok(board.min.y > -.001 && board.min.y < .005 && board.max.y < teacher.max.y + .05, `board ${board.min.y} to ${board.max.y} m`);
+  assert.ok(find('Story book').visible);
+  for (const name of SIGNS) assert.equal(find(name).visible, false, name);
+  assert.equal(content.onTap, undefined);
+  let meshes = 0;
+  object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
+  assert.ok(meshes < 200, `${meshes} meshes`);
+});
+
+test('teacher: letters and numbers leap from the book, land on the board and go home, smoothly', () => {
+  const { find, at, box, to } = setup({ create: createTeacherAR });
+  const lesson = find('AR lesson'), local = name => lesson.worldToLocal(at(name)), names = ['leftWrist', 'rightWrist', 'head'], started = {};
+  let last = names.map(at);
+  const before = {};
+  const onBoard = name => {
+    const p = local(name), size = box(find(name));
+    assert.ok(Math.abs(p.x - AR_BOARD.x) < AR_BOARD.width / 2 - .2 && Math.abs(p.y - AR_BOARD.y) < AR_BOARD.height / 2 - .15, `${name} at ${p.toArray()}`);
+    assert.ok(size.min.z > lesson.localToWorld(new THREE.Vector3(0, 0, AR_BOARD.z + .02)).z, `${name} in front of the board`);
+  };
+  to(AR_TEACHER_CYCLE + 1, clock => {
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .04, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
+    for (const name of SIGNS) {
+      if (!find(name).visible) { before[name] = null; continue; }
+      const p = local(name);
+      if (!started[name]) { started[name] = clock; assert.ok(p.distanceTo(local('Story book')) < .7, `${name} comes out of the book`); }
+      if (before[name]) assert.ok(p.distanceTo(before[name]) < .15, `${name} moved ${p.distanceTo(before[name])} at ${clock.toFixed(2)}`);
+      before[name] = p;
+    }
+    if (Math.abs(clock - L.cheer[0]) < STEP / 2) SIGNS.forEach(onBoard);
+    if (Math.abs(clock - Math.round(L.show[0][0] / STEP) * STEP) < STEP / 2) { SIGNS.slice(0, 3).forEach(onBoard); assert.ok(!find(SIGNS[3]).visible, 'numbers come later'); }
+  });
+  const order = SIGNS.map(name => started[name]);
+  assert.ok(order.every((clock, i) => clock > (order[i - 1] ?? 0)), `one after the other: ${order}`);
+  for (const name of SIGNS) assert.equal(find(name).visible, false, `${name} is home again`);
+});
+
+test('teacher: he points at the board', () => {
+  const { at, to } = setup({ create: createTeacherAR });
+  for (const window of L.show) {
+    to(middle(window));
+    const way = at('leftWrist').sub(at('leftShoulder'));
+    assert.ok(way.x > .1, way.toArray().join());
+  }
 });
