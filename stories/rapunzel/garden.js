@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBush, addButterfly, addChick, addDuck, addFern, addFlowerClump, addFrog, addHedgehog, addHen, addRabbit, addRock, addSheep, addSnail, addSongbird } from './critters.js';
 
-// Scene 1's set: the parents' thatched cottage beside the witch's walled garden at dusk.
+// The set of scenes 1 and 10: the parents' thatched cottage beside the witch's walled garden at dusk.
 // The garden lies behind a low stone wall (front at z = WALL.front) with beds of bright
 // rapunzel leaves, a tall hedge, a scarecrow and a wooden gate; the witch's tall stone
 // house stands beyond the back wall. A dirt lane, a well, a haystack, oaks and birches
@@ -289,13 +289,14 @@ export function createCottageGarden(THREE, scene, kit) {
   for (let i = 0; i < 5; i++) mesh(box, matte(i % 2 ? 0x8a6544 : 0x7a5a3e), .13 + i * .26, .5, 0, .2, 1 - (i % 2) * .08, .05, door);
   for (const y of [.25, .75]) mesh(box, plank, .65, y, .04, 1.3, .08, .04, door);
 
-  // The lane side: a haystack, a wooden fence, a cart and flowers.
+  // The lane side: a haystack, a wooden fence (open where the lane goes through), a
+  // cart and flowers.
   const lane2 = addGroup(THREE, scene, 'Lane things');
   mesh(round, straw, 3.6, .8, 5.2, 1.4, 1.1, 1.3, lane2);
   mesh(round, matte(0xcaa152), 4.6, .5, 5.8, .9, .7, .9, lane2);
   for (let i = 0; i < 10; i++) {
     mesh(box, plank, -6.5 + i * 1.1, .5, 4.4, .08, 1, .08, lane2);
-    if (i < 9) for (const y of [.35, .75]) mesh(box, plank, -5.95 + i * 1.1, y, 4.4, 1.1, .06, .05, lane2);
+    if (i < 9 && i !== 5) for (const y of [.35, .75]) mesh(box, plank, -5.95 + i * 1.1, y, 4.4, 1.1, .06, .05, lane2);
   }
   mesh(box, matte(0x8a6544), -4.2, .7, 6.6, 1.6, .4, 1, lane2);
   for (const side of [-1, 1]) mesh(new THREE.CylinderGeometry(.42, .42, .08, 10), timber, -4.2, .42, 6.6 + side * .55, 1, 1, 1, lane2).rotation.x = Math.PI / 2;
@@ -343,6 +344,28 @@ export function createCottageGarden(THREE, scene, kit) {
   });
   addGardenLife(THREE, scene, kit);
   return { puffs, birds, fireflies, rapunzel, rosettes, scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
+}
+
+/**
+ * One frame of the garden's air: smoke curls from the chimneys, birds fly home and
+ * fireflies wake by the hedge (`glow` 0..1). `idle` is the scene's running time.
+ */
+export function moveGardenAir(set, idle, glow) {
+  for (const { puff, origin, phase } of set.puffs) {
+    const k = (idle * .18 + phase) % 1;
+    puff.position.set(origin.x + .5 * k + .1 * Math.sin(k * 9), origin.y + 2.2 * k, origin.z - .3 * k);
+    puff.scale.setScalar(.18 + .4 * k);
+  }
+  set.birds.forEach(({ bird, wings, phase }) => {
+    const a = idle * .07 + phase * .3;
+    bird.position.set(-14 + ((idle * 1.1 + phase * 6) % 30), 7.5 + phase + .4 * Math.sin(a * 5), -10 - phase * 2);
+    bird.rotation.y = Math.PI / 2;
+    wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * .45 * Math.sin(idle * 6 + phase); });
+  });
+  set.fireflies.forEach(({ fly, phase, x, z }) => {
+    fly.visible = glow > .05;
+    fly.position.set(x + .3 * Math.sin(idle * .7 + phase), .5 + .6 * glow + .25 * Math.sin(idle * 1.1 + phase * 2), z + .3 * Math.cos(idle * .6 + phase));
+  });
 }
 
 // The busier garden (user, 2026-12-19): sunflowers over the back wall, pumpkins, a

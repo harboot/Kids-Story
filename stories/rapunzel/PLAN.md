@@ -1,5 +1,7 @@
 # Rapunzel — Rencana cerita (8 scene pendek + halaman bacaan)
 
+> Catatan (2026-12-23, disetujui pengguna): cerita kini 10 scene. "Far, Far Away" (`away`) disisipkan sebagai scene 7 dan "Home at Last" (`home`) menjadi scene 10; scene 7 dan 8 di rencana ini sekarang scene 8 dan 9. Rinciannya di repo, stories/rapunzel/SCENES.md.
+
 Status: DISETUJUI pengguna (2026-12-19, "Lanjut": semua usulan dipakai). Dikerjakan satu scene per PR; rincian kode per scene ada di SCENES.md.
 Sumber: dongeng Grimm "Rapunzel" (domain publik). Desain tokoh asli, **bukan tampilan film** (tanpa wajan, bunglon, lentera terbang, gaun ungu, atau kepang berhias bunga).
 Pola mengikuti `stories/prambanan.md`, `stories/danau-toba.md`, `stories/malin-kundang.md`, dan `docs/NEW-STORY.md` di repo.

@@ -1,14 +1,9 @@
 name: Deploy to GitHub Pages
 
-# Run by hand from the Actions tab ("Run workflow") and choose which tests run first.
+# Run by hand from the Actions tab ("Run workflow"). There is nothing to choose: the plan
+# job picks the tests from what changed since the last release.
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: 'Tests before the deploy: quick = changed stories, full = everything, deploy-only = none (pictures and CSS only)'
-        type: choice
-        options: [quick, full, deploy-only]
-        default: quick
 
 permissions: {}
 
@@ -18,7 +13,8 @@ concurrency:
 
 jobs:
   # Compares with the last successful release and decides which tests this one needs
-  # (scripts/test-plan.mjs). A quick test becomes a full one when CORE changed.
+  # (scripts/test-plan.mjs): none for only pictures, CSS or notes, the changed stories, or
+  # everything when CORE or the app shell changed.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -43,10 +39,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ inputs.mode }}
         run: |
           base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
-          plan=$(node scripts/test-plan.mjs "$MODE" --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
+          plan=$(node scripts/test-plan.mjs auto --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
             echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
             exit 1
           }
@@ -119,7 +114,7 @@ jobs:
 
   deploy:
     needs: [plan, test, build]
-    # Tests may only be skipped when the plan has none (deploy-only).
+    # Tests may only be skipped when the plan has none (only pictures, CSS or notes changed).
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.build.result == 'success' &&
       (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.plan.outputs.count == '0'))

@@ -90,7 +90,7 @@ shadow under the feet that shrinks and fades while the pig is in the air
 (`stories/three-little-pigs/ar-adapter.js`). The row faces the viewer: a factory may
 return its own `yaw` instead of the usual 45 degrees. Not yet validated on Android.
 
-Pinocchio, last scene (10, The Complete Story): the wooden puppet, one meter to the top
+Pinocchio, last scene (11, The Complete Story): the wooden puppet, one meter to the top
 of his hat. Over 29 s he waves, dances with high knees, tells a fib (his nose grows in
 three steps to about half a meter, leaves sprout, a sparrow lands; he turns aside so it is seen from
 the side, says sorry and it pops back), flops down in a heap and gets up, dances with
@@ -102,6 +102,12 @@ of a round patch of soil, its top hidden in a cloud. Halfway up Jack hangs from 
 vines on a side branch; over 24 s he swings, pedals, lets go with one hand to wave and
 pulls himself up (`stories/jack-and-the-beanstalk/ar-adapter.js`). Not yet validated
 on Android.
+
+Rapunzel opts in on her last scene (11, The Complete Story) with
+`stories/rapunzel/ar-adapter.js`: Rapunzel up close, one meter tall, on a round patch of
+grass. Her very long braid, with flowers in it, lies in a spiral round her; its plaits are
+instanced and laid along a path each frame. A 31 second program has her sing (notes rise),
+spin while the braid flies out round her, wave, and hold out her hand for a songbird.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

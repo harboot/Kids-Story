@@ -38,12 +38,14 @@ test('looks, tooling and a single test file need only the fast checks and the te
   assert.ok(quick('stories/nezha/dragon.js', 'tests/stories.test.mjs').files.includes('tests/stories.test.mjs'), 'a changed catalog test runs whole');
 });
 
-test('deploy only accepts pictures, CSS and notes, and refuses code or a deleted picture', () => {
-  const plan = changes => planTests({ mode: 'deploy-only', ...changes });
-  assert.equal(plan({ changed: ['stories/nezha/thumbnail.webp', 'style.css', 'README.md', 'sw.js'] }).shards, 0);
-  assert.throws(() => plan({ changed: ['style.css', 'stories/nezha/dragon.js'] }), /stories\/nezha\/dragon\.js/);
-  assert.throws(() => plan({ changed: ['thumbnail.jpg'], deleted: ['thumbnail.jpg'] }), /thumbnail\.jpg/);
-  assert.throws(() => plan({}), /earlier release/);
+test('the deploy runs no tests for only pictures, CSS and notes, and picks quick or full for the rest', () => {
+  const auto = (changed, deleted) => planTests({ mode: 'auto', changed, deleted });
+  const none = auto(['stories/nezha/thumbnail.webp', 'style.css', 'README.md', 'sw.js']);
+  assert.deepEqual([none.mode, none.shards, testCommands(none).length], ['none', 0, 0]);
+  assert.deepEqual(auto(['style.css', 'stories/nezha/dragon.js']), quick('style.css', 'stories/nezha/dragon.js'));
+  assert.equal(auto(['style.css', 'core/audio.js']).mode, 'full');
+  assert.ok(auto(['thumbnail.jpg'], ['thumbnail.jpg']).shards > 0, 'a deleted picture may still be in use');
+  assert.equal(auto(undefined).mode, 'full', 'nothing to compare with');
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
 });
 

@@ -13,7 +13,7 @@ import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 import { createBraid, createTowerClearing, TOWER, towerGround } from './tower.js';
 
-// Scene 7: the tower at night in the wind (leaves fly, clouds drift across the moon, no
+// Scene 8: the tower at night in the wind (leaves fly, clouds drift across the moon, no
 // lightning). The prince calls (his face), the braid comes down, and he climbs, but at
 // the top Dame Gothel leans out of the window and points: "Rapunzel is gone!" (her stern
 // face, not a scary one). He slides down the braid, lets go and drops softly back into
@@ -82,7 +82,7 @@ export const FEEL_REPLAY = Object.freeze({
     { t: 3.4, look: [2.75, 1.55, 4.35], angle: .85, distance: 2.6, height: .2 },
   ],
 });
-// Scene 7's own windy-night props (the shared clearing's are in tower.js), [x, z,
+// Scene 8's own windy-night props (the shared clearing's are in tower.js), [x, z,
 // radius, height]: the prince's lantern on a pole by his horse and a signpost at the
 // forest path. Both stand off his path and outside the camera's swings.
 export const FALL_PROPS = Object.freeze([

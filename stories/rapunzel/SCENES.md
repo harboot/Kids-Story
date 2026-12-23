@@ -1,6 +1,6 @@
 # Rapunzel — scene
 
-Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah halaman bacaan, satu momen utama per scene, latar berbeda-beda, opening ±10–11 detik. Scene ditambahkan satu per satu.
+Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah halaman bacaan (sejak 2026-12-23 sepuluh: scene 7 "Far, Far Away" dan scene 10 "Home at Last" ditambahkan), satu momen utama per scene, latar berbeda-beda, opening ±10–11 detik. Scene ditambahkan satu per satu.
 
 ## Tokoh (characters.js)
 - `createPerson(THREE, scene, kit, id, x, z, yaw, sound)` untuk Rapunzel, Dame Gothel, Pangeran, Ayah, dan Ibu. Semua memakai Universal Humanoid dengan wajah `createNpcFace` (berkedip, bicara, senyum, sedih, kaget, marah).
@@ -17,7 +17,7 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 
 ## Scene 2 — The Tall Tower (`tower`, tower-scene.js, tower.js)
 - Latar: lapangan hutan pinus di pagi berkabut tipis dengan langit biru muda ke krem, matahari rendah di timur, dan berkas sinar (`Sunbeam`) menembus kabut. Menara batu bundar tanpa pintu dan tangga (lebih banyak balok batu, lumut dan batu di kaki, tanaman rambat di dua sisi, burung di atap), satu jendela di puncak menghadap +z dengan kamar hangat terlihat di dalam (`Tower room glow`, tirai, rak buku). Di sekelilingnya ada batu berlumut, pakis, kelompok bunga liar, semak beri, batang kayu tumbang dengan jamur, pohon mati dengan sarang anak burung, tunggul dengan tupai, lingkaran jamur, pinus muda (`YOUNG_PINES`, radius 17–20) dan pinus besar di luar orbit kamera.
-- `createTowerClearing` dan `createBraid` dipakai lagi di scene 4 dan 7 (detail lapangan ikut; cahaya tetap per scene). Kepang: rantai mata kepang tiga untai berwarna emas terang (sedikit emissive) dipasang di root Rapunzel: `setLength(meter)` menurunkannya dengan ujung berpita (`Braid tip`) yang memimpin dan sedikit berayun selama jatuh, `sway()` mengayunkannya.
+- `createTowerClearing` dan `createBraid` dipakai lagi di scene 4 dan 8 (detail lapangan ikut; cahaya tetap per scene). Kepang: rantai mata kepang tiga untai berwarna emas terang (sedikit emissive) dipasang di root Rapunzel: `setLength(meter)` menurunkannya dengan ujung berpita (`Braid tip`) yang memimpin dan sedikit berayun selama jatuh, `sway()` mengayunkannya.
 - Kamera: orbit biasa mengelilingi menara, dengan keyframe ringan di opening. Pose akhir lebih dekat (radius ±7,6) dan rendah menengadah, sehingga Dame Gothel yang memanjat dan Rapunzel di jendela sama-sama di bingkai.
 - Opening (`TOWER_STEPS`, 12 dtk): close-up Rapunzel bernyanyi di jendela sambil memegang gulungan rambut, not musik melayang (0–3,2) → kamera turun ke Dame Gothel yang berjalan masuk lapangan membawa keranjang, wajahnya ke kamera (1,2–4,4) → wajahnya saat memanggil ke atas, dilihat dari dekat kaki menara (4,2–5,6) → kepang emas jatuh, kamera mengikuti ujungnya turun lalu melihat seluruh menara (5,6–8,4) → Dame Gothel meletakkan keranjang dan berjalan ke kepang (8–9,3) → memegang dan memanjat sampai `CLIMBED` (1,6 m), wajahnya dari samping (9,4–11,6).
 - Ketuk cerita: Rapunzel bernyanyi lagi, not musik melayang, kepang berayun, dan ia melambai (`SING_REPLAY`).
@@ -52,7 +52,14 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 - Ketuk cerita: Dame Gothel mengatupkan gunting lagi dengan close-up (`SCISSORS_REPLAY`).
 - Klik lain: Rapunzel, kepang di lantai (berkilau), tangga sutra (berayun), burung pipit, kursi pintal, rak buku.
 
-## Scene 7 — The Prince Falls (`fall`, fall-scene.js)
+## Scene 7 — Far, Far Away (`away`, away-scene.js)
+- Latar: lembah yang sama dengan scene 9, tetapi masih sunyi (`createValley(..., { quiet: true })`: tanpa domba, ternak, dan perabot kebun), dari sore pucat sampai senja. Pondok belum ada; bagian-bagiannya (`cottageParts`: walls, roof, trim) muncul saat dibangun. Sumur tua di samping pondok ada di kedua scene.
+- Kamera: satu titik tetap dan berputar di tempat, menghadap pondok (arah lain dari scene 9).
+- Opening (`AWAY_STEPS`, 13,6 dtk): Rapunzel berjalan sedih membawa buntelan, rambut pendeknya tertiup angin (0,2–3) → berhenti, melihat sekeliling, lalu tersenyum tegar, wajahnya dekat (2,9–4,2) → membangun pondok dengan palu kayu: dinding naik, atap turun, lalu pintu, jendela, dan kebun (5,5–8,3) → burung pipit hinggap di tangannya, kelinci melompat mendekat (9–10,7) → malam turun dan ia bernyanyi: bunga di dekatnya mekar, jendela menyala, not lagu melayang ke balik bukit (9,4–13,3).
+- Ketuk cerita: Rapunzel bernyanyi lagi dengan close-up (`EVENING_SONG_REPLAY`); ketukan berikutnya ia melambai dan rambut pendeknya (`addShortHair`, characters.js) tertiup angin.
+- Klik lain: burung pipit (terbang memutar lalu kembali ke tangan), kelinci, sumur (ember turun), bunga (mekar), pondok (pintu terbuka).
+
+## Scene 8 — The Prince Falls (`fall`, fall-scene.js)
 - Latar: menara dan lapangan yang sama pada malam berangin (`createTowerClearing` warna malam): daun beterbangan, awan melintas di depan bulan, tanpa petir. Semak berduri berbunga mawar merah muda di bawah jendela, burung hantu di cabang mati, kuda pangeran menunggu. Kamera melihat dari timur.
 - Kepang yang sudah digunting diikat Dame Gothel pada kait di jendela (`createBraid` dipasang di `Window hook`). Topi pangeran dibuat terpisah (`addPrinceHat`, `createPerson(..., { hat: false })`) supaya bisa terbang.
 - Kamera: orbit biasa mengelilingi menara, dengan keyframe ringan di opening.
@@ -62,7 +69,7 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 
 - Pembaruan (review v2): langit malam `addSkyDome` dengan bintang, bulan ber-halo di `FALL_LAYOUT.moon` dengan awan yang melintas, cahaya bulan, 30 daun beterbangan, mawar dan duri semak lebih besar. Opening 13 dtk (`FALL_STEPS`): pangeran memanggil dilihat dari samping kirinya (wajah) → kepang turun dengan bulan di bingkai → memanjat dari samping → Dame Gothel menunjuk → ia meluncur turun di kepang sampai `LET_GO` (8,4–9,3) → melepas dan jatuh pelan ke belakang, terduduk di semak (9,3–10,7), topi terbang ke rumput → keluar dari semak dengan mata terpejam, memegang ranting (`Walking branch`), lalu berjalan pelan menjauh ke `prince.wander` (11,6–12,8). Pose akhir: pangeran, menara dengan kepang, dan bulan.
 
-## Scene 8 — Found by a Song (`found`, found-scene.js)
+## Scene 9 — Found by a Song (`found`, found-scene.js)
 - Latar (`valley.js`, `createValley`): padang rumput di lembah jauh saat matahari terbit keemasan, tanpa menara. Ada pondok kecil Rapunzel (dinding batu, atap rumput berbunga, pintu bundar, asap cerobong), danau dengan tiga bebek, tiga domba, bunga liar, jalan setapak, bukit dan gunung jauh, serta matahari pagi. Kamera berdiri di satu titik dan berputar di tempat (`rotateInPlace`).
 - Rapunzel tidak memakai `addLongBraid` karena rambutnya sudah pendek. Pangeran memegang tongkat (`Walking stick` di `grip`), yang diarahkan lurus ke bawah setiap frame.
 - Opening (`FOUND_STEPS`, 11,6 dtk): pangeran berjalan pelan dengan tongkat, mata terpejam (0,2–3,6) → berhenti dan mendengar lagu (3,7–5) → Rapunzel berlari dari pintu pondok (4,6–6,4) → memeluknya (6,4 dst.) → air mata bahagia jatuh ke matanya dan berkilau (7,4–9) → pada 9 dtk matanya terbuka, ada kilau emas, dan keduanya tersenyum → kuda datang (9,2–11,2).
@@ -76,7 +83,7 @@ Rencana disetujui pengguna 2026-12-19 (PLAN.md): delapan scene pendek ditambah h
 hedgehog, frog, snail, songbird, butterfly, flower clumps, ferns, bushes, rocks).
 Each set lists its taller props in `GARDEN_PROPS`, `TOWER_PROPS` and `WOODS_PROPS`
 ([x, z, radius, height]); the set's ground function keeps the camera above them.
-The clearing's props (shared by scenes 2, 4 and 7) stay off the stage in front of
+The clearing's props (shared by scenes 2, 4 and 8) stay off the stage in front of
 the tower and off scene 4's stream, and the tall ones sit where no opening flies low
 (the openings dip low to the south of the tower).
 
@@ -98,18 +105,27 @@ the tower and off scene 4's stream, and the tall ones sit where no opening flies
   candle. Scene 6 only: a jug of flowers, Dame Gothel's food basket by the window, two
   butterflies.
 
-## Busier sets for scenes 7-8 (2026-12-19)
+## Busier sets for scenes 8-9 (2026-12-19)
 
-- Scene 7 (`fall-scene.js`): windy-night life on top of the shared clearing props: grass
+- Scene 8 (`fall-scene.js`): windy-night life on top of the shared clearing props: grass
   tufts bending in the wind, the prince's lantern swinging on a pole by his horse, his
   bedroll and saddlebag, a signpost at the forest path, piles of blown leaves, rose
   petals swirling off the thorn bush, puddles with the moon in them, glow-worms at the
   tower's foot, a badger, moths round the lit window and a shooting star every 7 s.
   Taller ones are in `FALL_PROPS`; `fallGround` adds them.
-- Scene 8 (`valley.js`, `addValleyLife`): hens and chicks, a washing line with flapping
+- Scene 9 (`valley.js`, `addValleyLife`): hens and chicks, a washing line with flapping
   clothes, beehives with bees, a vegetable patch and scarecrow, a cat asleep on the
-  bench, a well, a fence and gate behind the camera, a haystack, a hay cart, a goat,
+  bench, a well beside the cottage (also in scene 7), a fence and gate behind the camera, a haystack, a hay cart, a goat,
   a doe and fawn, rabbits, a rowboat at a pier with lily pads, flower clumps, butterflies,
   low morning mist and a windmill on a far hill. Taller ones are in `VALLEY_PROPS` (in
   `valleyGround`); all stand round the edge, never between the camera (near
   (-1.5, 4.2)) and the middle where the characters walk, run and ride.
+
+## Scene 10 — Home at Last (`home`, home-scene.js, lanterns.js)
+- Latar: pondok dan kebun scene 1 (`createCottageGarden`) bertahun-tahun kemudian, dari matahari terbenam sampai malam berbintang. Gerbang kebun kini terbuka. Tiga tiang dan empat tali lentera di halaman, lentera di atas tembok kebun, dan meja kue.
+- Lentera (`lanterns.js`): satu InstancedMesh untuk kertas, tutup, dan cahaya. Lentera **tetap di talinya** (saat diketuk hanya terangkat sedikit), bukan lentera terbang ke langit, karena itu milik film (PLAN.md, desain asli).
+- Kamera: satu titik tetap di halaman, menghadap ke barat (arah lain dari scene 1).
+- Opening (`HOME_STEPS`, 13,5 dtk): Rapunzel dan pangeran berkuda di jalan, Rapunzel melambai (0,1–2,9) → Ibu dan Ayah kaget lalu berlari (1,3–5) → Rapunzel turun dan berlari; ketiganya berpelukan, dari dekat (5,1–7,6) → pangeran turun, membungkuk, dan disambut (5–9,1) → malam turun, lentera menyala satu per satu (8,7–11,2) → Rapunzel dan pangeran menari berputar (10,4–13,2). Posisi akhir: `HOME_REST`.
+- Ketuk cerita: pangeran menari sekali putaran dengan Rapunzel (`DANCE_REPLAY`).
+- Klik lain: Rapunzel (bernyanyi), Ibu, Ayah, kuda, lentera (terangkat, lebih terang, berkilau), sumur.
+- `createRiders` (horse.js) menaikkan dan menurunkan penunggang; dipakai scene 9 dan 10. `moveGardenAir` (garden.js) menggerakkan asap, burung, dan kunang-kunang; dipakai scene 1 dan 10.

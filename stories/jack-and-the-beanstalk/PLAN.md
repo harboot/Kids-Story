@@ -1,6 +1,6 @@
 # Jack and the Beanstalk
 
-Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada delapan scene. Scene 1–7 tersedia di game. Scene 8 menjadi rencana produksi dan baru masuk navigasi setelah masing-masing selesai.
+Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada sepuluh scene cerita dan satu halaman penutup. Semuanya tersedia di game.
 
 **scene1: Off to Market** - Kamera turun dari atas pondok ke halaman. Ibu menunjukkan ember susu kosong, menyerahkan tali sapi kepada Jack, lalu Jack mengelus sapi dan menuntunnya menuju pasar sambil melambai.
 - Lokasi: halaman pondok, kebun, pagar, dan jalan tanah ke pasar.
@@ -32,12 +32,22 @@ Cerita keempat Kids Story, adaptasi dongeng rakyat dengan desain tokoh asli. Ada
 - Klik: Jack, ayam, harpa, raksasa yang baru bangun.
 - Teks: “Jack caught the hen just before she slipped. His elbow brushed the harp, and its song woke the giant!”
 
-**scene7: Down the Beanstalk** - Jack turun dengan ayam meringkuk di tas selempangnya. Daun bergoyang saat tangan raksasa menggenggam bagian atas batang. Kamera mengikuti Jack sampai ia melompat ke halaman.
+**scene7: Run Across the Clouds** - Jack lari dan melompat di atas awan sambil memeluk ayam. Raksasa mengejar, langkahnya membuat awan memantul, sampai sepatu botnya terjebak.
+- Lokasi: awan di samping kastel, sampai ke puncak batang kacang.
+- Klik: Jack, raksasa, ayam, burung, pelangi, awan.
+- Teks: “Thump, thump! Jack ran across the bouncy clouds. “Wait for me!” roared the giant, but his big boots sank into every puff.”
+
+**scene8: Down the Beanstalk** - Jack turun dengan ayam meringkuk di tas selempangnya. Daun bergoyang saat tangan raksasa menggenggam bagian atas batang. Kamera mengikuti Jack sampai ia melompat ke halaman.
 - Lokasi: batang kacang dan halaman pondok.
 - Klik: Jack, ayam, daun, Ibu.
 - Teks: “Jack tucked the hen into his bag and climbed down as fast as he could. Mother was waiting for him in the yard.”
 
-**scene8: The Falling Beanstalk** - Ibu membawa kapak ke pangkal batang dan menebangnya. Kamera melebar, batang rebah di padang kosong, daun beterbangan, lalu kamera kembali ke Jack dan Ibu di halaman sebagai penutup.
+**scene9: The Falling Beanstalk** - Ibu membawa kapak ke pangkal batang dan menebangnya. Kamera melebar, batang rebah di padang kosong, daun beterbangan, lalu kamera kembali ke Jack dan Ibu di halaman.
 - Lokasi: halaman pondok dan padang kosong. Tokoh yang tampil adalah Jack dan Ibu, bersama ayam.
 - Klik: Jack, Ibu, ayam, daun dan tunggul batang kacang.
 - Teks: “Mother took her axe and chopped down the beanstalk. It fell into the empty field in a shower of leaves.”
+
+**scene10: A Happy Home** - Ayam bertelur emas. Jack menuntun sapi mereka pulang, ember terisi penuh, Ibu memeluk Jack, lalu ada pesta kecil di halaman.
+- Lokasi: halaman pondok pada pagi yang cerah.
+- Klik: Jack, Ibu, sapi, ayam, ember, tunas kacang, bendera, meja pesta.
+- Teks: “With one golden egg, Jack brought their cow back home. Her pail was full again, and Jack and his mother were very happy.”

@@ -88,12 +88,12 @@ fish, crabs, starfish, an octopus and her two older sisters.
   air (tap: she spins, leaving a sparkle trail; then sends a breeze of kind wishes).
 
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
-"Deploy to GitHub Pages" workflow). Choose the mode when you run it:
+"Deploy to GitHub Pages" workflow). The workflow picks the tests by itself from what
+changed since the last release:
 
-- **quick** (default): tests only the stories and files changed since the last release;
-  a change to CORE or the shell makes it a full test by itself.
-- **full**: tests every story.
-- **deploy-only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
+- only pictures, CSS or notes: no tests, it deploys at once;
+- one or more stories: a quick test of those stories;
+- CORE or the app shell: the full test.
 
 ## Structure
 
@@ -230,7 +230,7 @@ Without parameters the page opens Choose Story. Open a scene directly with `?sto
 
 ### Pinocchio
 
-The third story (`stories/pinocchio/`, plan: nine scenes after Collodi's novel, with
+The third story (`stories/pinocchio/`, ten scenes after Collodi's novel, with
 Pinocchio, Geppetto, Chirp the cricket, Stella the star fairy, Bruno the bear, Wick
 the rabbit and Big Blue the whale; see `stories/pinocchio/SCENES.md`). Stage 1 is the
 foundation: the story is listed in Choose Story, and scene 1
@@ -243,7 +243,7 @@ tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
 bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
 turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
-(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime`, `&scene=shore`, `&scene=belly` or `&scene=home`). Scene 2 reuses the workshop at night
+(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime`, `&scene=shore`, `&scene=belly`, `&scene=swim` or `&scene=home`). Scene 2 reuses the workshop at night
 (`buildWorkshopSet(ctx, { night: true })`): Stella flies in as a falling star and
 brings Pinocchio to life; Chirp sits on the bench, Geppetto wakes in his nightcap.
 Scene 3 is the busy village square on a sunny morning (`square-scene.js`, `village.js`,
@@ -261,10 +261,13 @@ Scene 7 is the rocky shore on a full-moon night (`shore-scene.js`, `shore.js`): 
 Blue surfaces and spouts, the lighthouse beam turns, and Pinocchio dives in to swim.
 Scene 8 is inside the whale (`belly-scene.js`, `belly.js`), a doll's-house cutaway of
 a pink arched belly with ribs (turn limited like the workshop): Geppetto hugs
-Pinocchio, and three feather tickles make Big Blue sneeze. Scene 9 is the workshop on
+Pinocchio, and three feather tickles make Big Blue sneeze. Scene 9 is the brave swim at
+dawn (`swim-scene.js`, `swim.js`): the boat breaks on the big waves and Pinocchio
+carries Geppetto on his back while the villagers light lanterns on the shore.
+Scene 10 is the workshop on
 the last morning (`home-scene.js`): the first tap on Pinocchio wraps him in Stella's
 starlight and he becomes a real boy (`becomeBoy()`, same rig), while the friends
-cheer at the door. All nine scenes are done.
+cheer at the door. All ten scenes are done.
 
 ## Development
 
@@ -296,8 +299,11 @@ the cow for three glowing beans on the road to market. Open it with
 `?story=jack-and-the-beanstalk&scene=beanstalk`. In **Above the Clouds**, Jack climbs to a castle beyond a stone bridge. Open it with
 `?story=jack-and-the-beanstalk&scene=above-clouds`. In **The Giant’s Kitchen**, Jack watches the golden hen and harp. Open it with
 `?story=jack-and-the-beanstalk&scene=giant-kitchen`. In **The Singing Harp**, Jack catches the hen and accidentally wakes the giant. Open it with
-`?story=jack-and-the-beanstalk&scene=singing-harp`. In **Down the Beanstalk**, Jack returns to the farm with the hen. Open it with
-`?story=jack-and-the-beanstalk&scene=down-beanstalk`. Scene 8 is outlined in
+`?story=jack-and-the-beanstalk&scene=singing-harp`. In **Run Across the Clouds**, the giant chases Jack over bouncy clouds and gets stuck. Open it with
+`?story=jack-and-the-beanstalk&scene=cloud-run`. In **Down the Beanstalk**, Jack returns to the farm with the hen. Open it with
+`?story=jack-and-the-beanstalk&scene=down-beanstalk`. In **The Falling Beanstalk**, Mother chops it down. Open it with
+`?story=jack-and-the-beanstalk&scene=falling-beanstalk`. In **A Happy Home**, the cow comes back and the family has a little party. Open it with
+`?story=jack-and-the-beanstalk&scene=happy-home`. The ten scenes are outlined in
 [the story plan](stories/jack-and-the-beanstalk/PLAN.md).
 
 Open a story scene with `&view=drone` for a top-down map. Tap a surface to read its

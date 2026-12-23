@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
-// The prince's horse (scenes 3, 4, 7 and 8): white with brown patches, a dark mane,
+// The prince's horse (scenes 3, 4, 8, 9 and 10): white with brown patches, a dark mane,
 // a red saddle cloth. Faces +z. `saddle` is where a rider sits (put the rider's root
 // in it). `pose(dt, { walk, graze })` moves the legs from a phase clock, lowers the
 // head to graze, and blends the tap reaction (a head toss and a tail swish) on top.
@@ -84,5 +84,38 @@ export function createHorse(THREE, scene, kit, x, z, yaw, sound, { name = 'Princ
       tail.rotation.x = .35 + .25 * toss;
       tail.rotation.y = .25 * Math.sin(swish) + .5 * toss * Math.sin(swish * 4);
     },
+  };
+}
+
+// Where each rider sits (hips on the seat): the prince in front, Rapunzel behind him.
+const SEATS = Object.freeze({ prince: [0, .06, .02], rapunzel: [0, .08, -.4] });
+
+/**
+ * Puts riders on `horse` and takes them off again. Call it while they stand on the grass
+ * (their hips are measured then). Returns place(person, ground, groundYaw, k, horseYaw):
+ * k = 0 stands on `ground` facing `groundYaw`, k = 1 sits in the saddle (as its child),
+ * and between them the rider swings up or down. Place the horse and update its matrix first.
+ */
+export function createRiders(THREE, scene, horse, people) {
+  scene.updateMatrixWorld(true);
+  const seats = new Map(people.map(person => {
+    const [x, y, z] = SEATS[person.id];
+    const hips = person.rig.joints.get('hips').getWorldPosition(new THREE.Vector3()).y - person.object.position.y;
+    return [person, [x, y - hips, z]];
+  }));
+  const seat = new THREE.Vector3();
+  return (person, ground, groundYaw, k, horseYaw) => {
+    const { object } = person;
+    if (k >= 1) {
+      if (object.parent !== horse.saddle) horse.saddle.add(object);
+      object.position.set(...seats.get(person));
+      object.rotation.set(0, 0, 0);
+      return;
+    }
+    if (object.parent !== scene) scene.add(object);
+    if (k <= 0) { object.position.set(ground[0], 0, ground[2]); object.rotation.set(0, groundYaw, 0); return; }
+    horse.saddle.localToWorld(seat.set(...seats.get(person)));
+    object.position.set(ground[0] + (seat.x - ground[0]) * k, seat.y * k + .35 * Math.sin(Math.PI * k), ground[2] + (seat.z - ground[2]) * k);
+    object.rotation.set(0, groundYaw + Math.atan2(Math.sin(horseYaw - groundYaw), Math.cos(horseYaw - groundYaw)) * k, 0);
   };
 }

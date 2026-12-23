@@ -289,7 +289,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     get alive() { return alive; },
     get human() { return boy; },
     setAlive(on) { alive = on; },
-    /** The real-boy change (scene 9): same rig and clothes, new materials and details. */
+    /** The real-boy change (scene 10): same rig and clothes, new materials and details. */
     becomeBoy() { setLook(true); },
     becomePuppet() { setLook(false); },
     /** Not alive (scene 1): a tap and the puppet flops down in a heap; another tap and he stands up again. */

@@ -25,8 +25,16 @@ export const reading = {
     {
       heading: 'Lost and found',
       paragraphs: [
-        'The witch found out. She cut off Rapunzel’s long hair and sent her far away. When the prince climbed up, the witch was waiting at the window. He fell into the thorny bushes and could not see, and he wandered sadly through the land.',
-        'At last he heard a song he knew. Rapunzel ran to him, and her happy tears fell on his eyes. Then he could see again! Together they rode home and lived happily.',
+        'The witch found out. She cut off Rapunzel’s long hair and sent her far away. In a quiet valley Rapunzel made a little home of her own. She missed the prince, but she was brave, and every evening she sang.',
+        'When the prince climbed up, the witch was waiting at the window. He fell into the thorny bushes and could not see, and he wandered sadly through the land.',
+        'At last he heard a song he knew. Rapunzel ran to him, and her happy tears fell on his eyes. Then he could see again! Then they rode away together.',
+      ],
+    },
+    {
+      heading: 'Home at last',
+      paragraphs: [
+        'They rode until they came to a little cottage beside a high-walled garden. Rapunzel’s mother and father had never stopped hoping. They hugged her tight and welcomed the prince.',
+        'That night the whole garden shone with lanterns. Rapunzel and the prince danced, and they all lived happily.',
       ],
     },
   ],

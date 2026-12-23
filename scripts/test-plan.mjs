@@ -1,7 +1,7 @@
 // Chooses which tests a change needs, for the deploy workflow and for local work.
 //   node scripts/test-plan.mjs quick [--base <commit>]   run only what the change touches (default base: origin/main)
 //   node scripts/test-plan.mjs full                      run everything
-//   node scripts/test-plan.mjs deploy-only --base <commit>  no tests; fails unless only looks and notes changed
+//   node scripts/test-plan.mjs auto --base <commit>     as quick, but no tests when only looks and notes changed (deploy)
 // Add --print to see the plan as JSON without running it, and --shard 1/3 to run one part.
 // The workflow makes the plan once and hands it to its test machines in TEST_PLAN.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export const MODES = ['quick', 'full', 'deploy-only'];
+export const MODES = ['quick', 'full', 'auto'];
 // Fast checks of the site as a whole; every quick test includes them.
 const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
 const FULL_SHARDS = 5, FILES_PER_SHARD = 8;
@@ -34,15 +34,9 @@ const fullPlan = reason => ({ mode: 'full', reason, stories: [], files: [], cata
 export function planTests({ mode, changed, deleted = [], tests = readTests(), stories = readStories() }) {
   if (!MODES.includes(mode)) throw new Error(`Unknown mode "${mode}": use ${MODES.join(', ')}`);
   if (mode === 'full') return fullPlan('Full test was chosen');
-  if (!changed) {
-    if (mode === 'quick') return fullPlan('No earlier release to compare with');
-    throw new Error('Deploy only needs an earlier release to compare with. Choose "quick" or "full".');
-  }
-  if (mode === 'deploy-only') {
-    const blocked = [...new Set([...changed.filter(file => !isLooksOnly(file)), ...deleted])];
-    if (blocked.length) throw new Error(`Deploy only is for pictures, CSS and notes. Choose "quick"; these files need tests: ${blocked.join(', ')}`);
-    return { mode, reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], shards: 0 };
-  }
+  if (!changed) return fullPlan('No earlier release to compare with');
+  if (mode === 'auto' && !deleted.length && changed.every(isLooksOnly))
+    return { mode: 'none', reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], shards: 0 };
 
   const touched = new Set(), files = new Set(ALWAYS.filter(file => file in tests));
   for (const file of changed) {
@@ -65,7 +59,7 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
     } else if ([...touched].some(id => source.includes(`stories/${id}/`))) files.add(name);
   }
   const count = files.size + catalog.length;
-  return { mode, reason: touched.size ? `Changed stories: ${[...touched].sort().join(', ')}` : 'No story code changed',
+  return { mode: 'quick', reason: touched.size ? `Changed stories: ${[...touched].sort().join(', ')}` : 'No story code changed',
     stories: [...touched].sort(), files: [...files].sort(), catalog, shards: Math.min(FULL_SHARDS, Math.ceil(count / FILES_PER_SHARD)) };
 }
 
@@ -73,7 +67,7 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
 // other stories are skipped by name; their general tests still run.
 export function testCommands(plan, shard, stories = readStories()) {
   const part = shard ? [`--test-shard=${shard}`] : [];
-  if (plan.mode === 'deploy-only') return [];
+  if (plan.mode === 'none') return [];
   if (plan.mode === 'full') return [['--test', ...part]];
   const commands = [['--test', ...part, ...plan.files]];
   const others = stories.filter(id => !plan.stories.includes(id));

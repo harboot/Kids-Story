@@ -6,7 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
-import { BEAN_PATCH, createBeanstalk, createStalkCloudBank } from './beanstalk.js';
+import { BEAN_PATCH, createBeanstalk, createBeanStump, createStalkCloudBank } from './beanstalk.js';
 import { BEAN_FARM_LAYOUT } from './beanstalk-scene.js';
 import { createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
@@ -18,10 +18,11 @@ import { metadata } from './metadata.js';
 import { createCastShadows } from './outdoor-cast.js';
 
 const patch = BEAN_PATCH;
-const layout = {
+export const FIELD_LAYOUT = {
   ...BEAN_FARM_LAYOUT, tree: { x: 6.3, z: 2.7 }, windmill: { x: 7.3, z: -7.6 },
   garden: { x: 5, z: -5.55 }, birdhouse: { x: 3, z: -5.3 },
 };
+const layout = FIELD_LAYOUT;
 const jackHome = { x: .14, z: 1.65, yaw: .56 };
 const motherHome = { x: 1.41, z: .42, yaw: -.93 };
 const motherPath = createPathMover([[motherHome.x, 0, motherHome.z], [1.72, 0, -.11], [1.86, 0, -.86]]);
@@ -47,7 +48,7 @@ export const RECHOP_INTRO = { ...FALL_INTRO, fromPose: true, keys: FALL_INTRO.ke
 export const fallGround = (x, z) => Math.hypot(x - patch.x, z - patch.z) < 1 ? 14 : farmGround(x, z, layout);
 
 export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[7], ...FALL_POSE, renderScene: scene, intro: FALL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(scene => scene.id === 'falling-beanstalk'), ...FALL_POSE, renderScene: scene, intro: FALL_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xeacdbb, fog: [27, 66], fogColor: 0xe9dbc4,
@@ -70,16 +71,7 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   bean.stalk.position.set(0, 0, -.19);
 
   const { mesh, matte, box, facet, round } = kit;
-  const stump = addGroup(THREE, bean.object, 'Cut beanstalk stump', 0, 0, .19);
-  const cut = mesh(new THREE.CylinderGeometry(.33, .415, .53, 10), matte(0x62853e), 0, .265, 0, 1, 1, 1, stump);
-  cut.name = 'Stump base';
-  const top = addGroup(THREE, stump, 'Fresh cut', 0, .532, 0);
-  const grain = new THREE.CircleGeometry(.26, 10).rotateX(-Math.PI / 2);
-  mesh(grain, matte(0xe7c785), 0, 0, 0, 1, 1, 1, top);
-  for (const r of [.088, .175]) {
-    mesh(new THREE.RingGeometry(r, r + .014, 10).rotateX(-Math.PI / 2),
-      matte(0xc09965), .012, .002, 0, 1, 1, 1, top);
-  }
+  const { stump, top } = createBeanStump(THREE, bean.object, kit);
   const axe = addGroup(THREE, mother.palm, 'Mother’s woodcutting axe', 0, -.055, .01);
   mesh(box, matte(0x8b5d3d), 0, .25, 0, .06, .71, .062, axe);
   mesh(box, matte(0x6d7581), .102, .567, 0, .275, .176, .094, axe);

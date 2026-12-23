@@ -12,9 +12,12 @@ import { createGiantKitchenScene } from './giant-kitchen-scene.js';
 
 import { createSingingHarpScene } from './singing-harp-scene.js';
 
+import { createCloudRunScene } from './cloud-run-scene.js';
+
 import { createDownBeanstalkScene } from './down-beanstalk-scene.js';
 
 import { createFallingBeanstalkScene } from './falling-beanstalk-scene.js';
+import { createHappyHomeScene } from './happy-home-scene.js';
 import { createBeanstalkAR } from './ar-adapter.js';
 
 export default {
@@ -30,8 +33,10 @@ export default {
         { id: 'above-clouds', build: createAboveCloudsScene },
         { id: 'giant-kitchen', build: createGiantKitchenScene },
         { id: 'singing-harp', build: createSingingHarpScene },
+        { id: 'cloud-run', build: createCloudRunScene },
         { id: 'down-beanstalk', build: createDownBeanstalkScene },
         { id: 'falling-beanstalk', build: createFallingBeanstalkScene },
+        { id: 'happy-home', build: createHappyHomeScene },
         createReadingScene(reading),
       ],
     };
