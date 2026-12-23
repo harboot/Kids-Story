@@ -21,24 +21,48 @@ export const leapArc = (t, height = 1) => (t <= 0 || t >= 1 ? 0 : 4 * height * t
 /** Eases `value` toward `target` at `rate` (per second), the same at any frame rate. */
 const approach = (value, target, rate, dt) => target + (value - target) * Math.exp(-rate * dt);
 
+/** A golden thread wound round the staff from `from` to `to` (fractions of its length). */
+function staffThread(THREE, length, from, to, turns) {
+  class Thread extends THREE.Curve {
+    getPoint(k, target = new THREE.Vector3()) {
+      const a = k * turns * TAU;
+      return target.set(Math.sin(a) * .033, (from + (to - from) * k) * length, Math.cos(a) * .033);
+    }
+  }
+  return new THREE.TubeGeometry(new Thread(), turns * 9, .0065, 4);
+}
+
 /**
- * The golden staff: red with golden ends and bands, along its local +y with its grip at
- * the origin (so a hand holds it in the middle). `grow(size)` eases its length to `size`
- * times normal (6: as tall as a palace pillar; .08: a needle); `twirl(amount)` eases a
- * baton twirl in or out (0..1). `update(dt)` moves it.
+ * The golden staff (Ruyi Jingu Bang): a deep red shaft with golden threads wound round it,
+ * and long golden ends with raised rings and a ruby band. It lies along its local +y with
+ * its grip at the origin. `grow(size)` eases its length to `size` times normal (6: as tall
+ * as a palace pillar; .08: a needle); `twirl(amount)` eases a baton twirl in or out (0..1),
+ * always round its middle. `carry(hand, upright)`: for a staff in a hero's hand, how high
+ * the hand is above the ground and how upright the staff is (0..1), so that an upright staff
+ * stands on the ground and never goes through it. `update(dt)` moves it.
  */
 export function createGoldenStaff(THREE, parent, { length = 1.7, name = 'Golden staff' } = {}) {
   const object = addGroup(THREE, parent, name);
   const spinner = addGroup(THREE, object, 'Staff twirl');
   const shaft = addGroup(THREE, spinner, 'Staff shaft');
-  const red = lambert(THREE, 0xc0332b), gold = lambert(THREE, 0xf0c03c, { emissive: 0x4a3000 });
-  const tube = new THREE.CylinderGeometry(.03, .03, 1, 8), cap = new THREE.CylinderGeometry(.042, .042, 1, 8);
-  const part = (geometry, material, y, h) => { const m = new THREE.Mesh(geometry, material); m.position.y = y; m.scale.y = h; shaft.add(m); return m; };
-  part(tube, red, 0, length * .78);
-  part(cap, gold, length * .44, length * .12);
-  part(cap, gold, -length * .44, length * .12);
-  for (const y of [-.3, .3]) part(cap, gold, y * length, length * .025);
-  let size = 1, target = 1, spin = 0, twirlTarget = 0, twirlAmount = 0;
+  const red = lambert(THREE, 0x9e1f24, { emissive: 0x240404 }), gold = lambert(THREE, 0xf6c544, { emissive: 0x5a3a00 });
+  const bronze = lambert(THREE, 0xc88a24, { emissive: 0x2c1800 }), ruby = lambert(THREE, 0xd8283a, { emissive: 0x4a0610 });
+  const part = (geometry, material, y) => { const m = new THREE.Mesh(geometry, material); m.position.y = y * length; shaft.add(m); return m; };
+  const drum = (top, bottom, h) => new THREE.CylinderGeometry(top, bottom, h * length, 12);
+  part(drum(.03, .03, .72), red, 0);
+  part(staffThread(THREE, length, .09, .34, 5), gold, 0);
+  part(staffThread(THREE, length, -.34, -.09, 5), gold, 0);
+  for (const y of [-.075, .075]) part(drum(.037, .037, .014), gold, y);
+  // The ends, from the shaft outward: a flared collar, a ruby band, a carved sleeve, a cap.
+  for (const s of [-1, 1]) {
+    part(s > 0 ? drum(.046, .034, .025) : drum(.034, .046, .025), gold, s * .3525);
+    part(drum(.043, .043, .012), ruby, s * .371);
+    part(drum(.042, .042, .1), gold, s * .427);
+    for (const y of [.392, .414, .436, .458]) part(drum(.047, .047, .007), bronze, s * y);
+    part(s > 0 ? drum(.038, .054, .024) : drum(.054, .038, .024), gold, s * .488);
+  }
+  let size = 1, target = 1, spin = 0, twirlTarget = 0, twirlAmount = 0, foot = null;
+  const place = () => { spinner.position.y = foot === null ? 0 : (length * size / 2 - foot) * (1 - twirlAmount); };
   return {
     object, shaft, length,
     get size() { return size; },
@@ -47,6 +71,11 @@ export function createGoldenStaff(THREE, parent, { length = 1.7, name = 'Golden 
     get reach() { return length * size; },
     grow(next = 1) { target = Math.max(.05, Math.min(8, next)); },
     twirl(amount = 1) { twirlTarget = Math.max(0, Math.min(1, amount)); },
+    carry(hand, upright = 1) {
+      const reach = length * size;
+      foot = Math.min(hand, reach * .7) * upright + reach * .55 * (1 - upright); // how much of it is below the hand
+      place();
+    },
     update(dt) {
       if (!(dt > 0)) return;
       size = approach(size, target, 3.2, dt);
@@ -58,8 +87,9 @@ export function createGoldenStaff(THREE, parent, { length = 1.7, name = 'Golden 
       const thick = Math.sqrt(size);
       shaft.scale.set(thick, size, thick);
       spinner.rotation.z = spin;
+      place();
     },
-    reset() { size = target = 1; spin = 0; twirlTarget = twirlAmount = 0; shaft.scale.set(1, 1, 1); spinner.rotation.z = 0; },
+    reset() { size = target = 1; spin = 0; twirlTarget = twirlAmount = 0; shaft.scale.set(1, 1, 1); spinner.rotation.z = 0; place(); },
   };
 }
 
@@ -275,18 +305,68 @@ export function createShapeShift(THREE, kit, hero, puff, { forms = SHAPES, sound
 }
 
 /**
+ * Fewer draw calls for copies: the solid parts on the same joint become one mesh with
+ * their colours painted on. Parts that change on their own (the monkey's own mouth and
+ * smile, which have names) and hidden ones stay as they are.
+ */
+function paintTogether(THREE, root) {
+  const groups = new Map(), painted = new Map();
+  root.traverse(node => {
+    if (!node.isMesh || !node.visible || node.children.length || /^Monkey|hit area/.test(node.name)) return;
+    const { type, flatShading, transparent, map } = node.material;
+    if (!/Lambert|Standard/.test(type) || transparent || map) return;
+    const kind = `${type} ${flatShading}`, key = `${node.parent.uuid} ${kind}`;
+    if (!groups.has(key)) groups.set(key, { joint: node.parent, kind, parts: [] });
+    groups.get(key).parts.push(node);
+  });
+  for (const { joint, kind, parts } of groups.values()) {
+    if (parts.length < 2) continue;
+    if (!painted.has(kind)) {
+      const material = parts[0].material.clone();
+      material.color.set(0xffffff); material.emissive.set(0x000000);
+      material.vertexColors = true; material.side = THREE.DoubleSide;
+      painted.set(kind, material);
+    }
+    const positions = [], normals = [], colors = [], tint = new THREE.Color();
+    for (const part of parts) {
+      part.updateMatrix();
+      const baked = part.geometry.clone().applyMatrix4(part.matrix), flat = baked.index ? baked.toNonIndexed() : baked;
+      tint.copy(part.material.color).add(part.material.emissive);
+      for (const value of flat.attributes.position.array) positions.push(value);
+      for (const value of flat.attributes.normal.array) normals.push(value);
+      for (let i = 0; i < flat.attributes.position.count; i++) colors.push(tint.r, tint.g, tint.b);
+      baked.dispose();
+      part.removeFromParent();
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const mesh = new THREE.Mesh(geometry, painted.get(kind));
+    mesh.castShadow = parts.some(part => part.castShadow);
+    joint.add(mesh);
+  }
+}
+
+/**
  * Copies of a hero ("he plucked a hair, blew on it, and there were five of him!"): each
- * copy is a deep clone of the hero's object (shared geometry and materials) whose parts
- * follow the hero's pose every frame. Place them with `spots` ([x, z, yaw] around the
+ * copy is a deep clone of the hero's object (shared geometry and materials, the parts of
+ * a joint painted together) whose joints follow the hero's pose every frame. Place them with `spots` ([x, z, yaw] around the
  * hero, in its parent's space); `show(on)` brings them in (or away) with a puff, and
  * each copy hops on its own phase while shown. Build before mergeRigidParts.
  */
 export function createMirrorClones(THREE, parent, hero, { spots, puff = null, name = 'Wukong copy', sound = () => {} } = {}) {
   if (!Array.isArray(spots) || !spots.length) throw new TypeError('Mirror clones need spots');
-  const sourceNodes = [];
-  hero.object.traverse(node => sourceNodes.push(node));
+  // One model for all the copies: `sources` pairs each of its nodes with the hero's.
+  const heroNodes = [], pairs = new Map(), model = hero.object.clone(true);
+  hero.object.traverse(node => heroNodes.push(node));
+  let index = 0;
+  model.traverse(node => pairs.set(node, heroNodes[index++]));
+  paintTogether(THREE, model);
+  const sources = [];
+  model.traverse(node => sources.push(pairs.get(node)));
   const copies = spots.map(([x, z, yaw], i) => {
-    const object = hero.object.clone(true);
+    const object = model.clone(true);
     object.name = `${name} ${i + 1}`;
     // The copy's own hit areas and shape forms are not needed.
     object.traverse(node => { if (/hit area|shapes$/.test(node.name)) node.visible = false; });
@@ -319,8 +399,8 @@ export function createMirrorClones(THREE, parent, hero, { spots, puff = null, na
         if (!copy.object.visible) return;
         // Follow the hero's pose: every part below the root copies its source.
         for (let i = 1; i < copy.nodes.length; i++) {
-          const from = sourceNodes[i], to = copy.nodes[i];
-          if (!from || from.name !== to.name) continue;
+          const from = sources[i], to = copy.nodes[i];
+          if (!from) continue; // painted together: it moves with its joint
           to.position.copy(from.position); to.quaternion.copy(from.quaternion); to.scale.copy(from.scale);
           if (!/hit area|shapes$/.test(to.name)) to.visible = from.visible;
         }

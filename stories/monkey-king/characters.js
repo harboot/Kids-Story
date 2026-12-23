@@ -26,7 +26,7 @@ import { createGoldenStaff } from './magic.js';
 //             heads blink and open their mouths for 'surprised')
 const TAU = Math.PI * 2;
 export const POSE_CHANNELS = Object.freeze(['walk', 'wave', 'bow', 'point', 'cheer', 'kungfu', 'kick', 'crouch',
-  'ride', 'surf', 'hold', 'lookUp', 'look', 'carry', 'palms', 'yawn', 'leap', 'munch']);
+  'ride', 'surf', 'hold', 'lookUp', 'look', 'carry', 'palms', 'yawn', 'leap', 'munch', 'scout']);
 
 // name, height, body preset, colours. Wukong is as tall as the others (user, 2026-12-20).
 export const CAST = Object.freeze({
@@ -138,6 +138,118 @@ function buildTail(THREE, kit, parent, color, length, links = 7) {
 }
 
 /**
+ * Wukong's clothes as the hero (from scene 3 on), over his plain yellow shirt and red
+ * trousers: a red cloud collar with golden edges, a crossed front, a short golden-yellow
+ * coat over a tiger-skin skirt (the novel's), a red sash with a golden buckle, golden
+ * bracers and shin guards, a red scarf that streams behind him, and the golden headband
+ * with its two curls and a ruby. Cloth that hangs free goes into `sway`.
+ */
+function dressWukong(THREE, kit, { cast, r, head, joint, hips, chest, neck, sway }) {
+  const { mesh, round, box } = kit;
+  const red = lambert(THREE, cast.trim), dark = lambert(THREE, 0x8e1f22);
+  const gold = lambert(THREE, 0xf2bd3e, { emissive: 0x3a2400 }), ruby = lambert(THREE, 0xd8283a, { emissive: 0x4a0610 });
+  const tiger = lambert(THREE, 0xe8902e), stripe = lambert(THREE, 0x3a2418), cream = lambert(THREE, 0xfbe9c0);
+  const barrel = (top, bottom, h, n = 14) => new THREE.CylinderGeometry(top, bottom, h, n);
+
+  // The tiger-skin skirt: a flared cone with dark stripes pointing down and a cream hem.
+  const flat = .86, slope = (.252 - .165) / .34, radius = y => .165 + (.02 - y) * slope;
+  mesh(barrel(.165, .252, .34), tiger, 0, -.15, 0, 1, 1, flat, hips);
+  mesh(barrel(.252, .256, .025), cream, 0, -.322, 0, 1, 1, flat, hips);
+  const wedge = new THREE.ConeGeometry(.02, .1, 3).rotateX(Math.PI);
+  for (let i = 0; i < 20; i++) {
+    const a = (i + .5) / 20 * TAU, y = i % 2 ? -.265 : -.215, out = radius(y) + .002;
+    const mark = mesh(wedge, stripe, Math.sin(a) * out, y, Math.cos(a) * out * flat, 1, i % 2 ? .8 : 1, .35, hips);
+    mark.rotation.set(-Math.atan(slope), a, 0, 'YXZ');
+  }
+  // The short coat over it, open at the front, edged with red and gold.
+  const open = .5, coat = (top, bottom, h) => new THREE.CylinderGeometry(top, bottom, h, 16, 1, true, open, TAU - open * 2);
+  const cloth = lambert(THREE, cast.tunic, { side: THREE.DoubleSide }), trim = lambert(THREE, cast.trim, { side: THREE.DoubleSide }), edge = lambert(THREE, 0xf2bd3e, { emissive: 0x3a2400, side: THREE.DoubleSide });
+  mesh(coat(.178, .232, .19), cloth, 0, -.07, 0, 1, 1, flat, hips);
+  mesh(coat(.234, .243, .03), trim, 0, -.175, 0, 1, 1, flat, hips);
+  mesh(coat(.245, .247, .01), edge, 0, -.193, 0, 1, 1, flat, hips);
+  // The sash, its golden buckle, and two loose ends that swing.
+  mesh(barrel(.18, .182, .075), red, 0, .035, 0, 1, 1, .84, hips);
+  for (const y of [-.003, .073]) mesh(barrel(.184, .184, .01), gold, 0, y, 0, 1, 1, .84, hips);
+  mesh(barrel(.05, .05, .025, 8).rotateX(Math.PI / 2), gold, 0, .035, .158, 1, 1, 1, hips);
+  mesh(round, ruby, 0, .035, .172, .024, .024, .012, hips);
+  for (const s of [-1, 1]) {
+    const end = addGroup(THREE, hips, 'Sash end', s * .045, .01, .165);
+    mesh(box, s > 0 ? red : dark, 0, -.115, .02, .055, .23, .014, end);
+    mesh(box, gold, 0, -.235, .02, .057, .018, .018, end);
+    end.rotation.set(-.28, 0, s * .1);
+    sway.push({ link: end, x: -.28, z: s * .1, phase: s, front: true });
+  }
+  // Parts that never move on their own go straight onto the chest, so that they merge.
+  const settle = group => {
+    for (const part of [...group.children]) {
+      part.position.applyQuaternion(group.quaternion).add(group.position);
+      part.quaternion.premultiply(group.quaternion);
+      group.parent.add(part);
+    }
+    group.removeFromParent();
+  };
+  // The crossed front of his shirt: two red bands with golden edges, meeting at the sash.
+  for (const s of [-1, 1]) {
+    const band = addGroup(THREE, chest, 'Shirt front', s * .055, .045, .112 + (s > 0 ? .008 : 0));
+    band.rotation.z = -s * .3;
+    mesh(box, red, 0, 0, 0, .05, .32, .014, band);
+    mesh(box, gold, -s * .029, 0, .002, .01, .32, .016, band);
+    settle(band);
+  }
+  // The cloud collar: eight red petals with golden edges lying round his shoulders.
+  for (let i = 0; i < 8; i++) {
+    const a = (i + .5) / 8 * TAU, wide = 1 + .32 * Math.abs(Math.sin(a));
+    const petal = addGroup(THREE, chest, 'Collar petal', Math.sin(a) * .135 * wide, .232, Math.cos(a) * .105, a);
+    petal.rotation.set(.42, a, 0, 'YXZ');
+    mesh(round, gold, 0, -.004, 0, .078, .013, .078, petal);
+    mesh(round, i % 2 ? red : dark, 0, .003, -.004, .062, .016, .062, petal);
+    mesh(round, gold, 0, .014, .02, .014, .01, .014, petal);
+    settle(petal);
+  }
+  // Golden bracers and shin guards with red bands.
+  for (const side of ['left', 'right']) {
+    mesh(barrel(.063, .052, .15, 10), gold, 0, -.145, 0, 1, 1, .92, joint(`${side}Elbow`));
+    for (const y of [-.075, -.215]) mesh(barrel(.066, .066, .02, 10), red, 0, y, 0, 1, 1, .92, joint(`${side}Elbow`));
+    mesh(round, ruby, 0, -.145, .055, .02, .028, .012, joint(`${side}Elbow`));
+    mesh(barrel(.072, .066, .13, 10), gold, 0, -.14, 0, 1, 1, 1, joint(`${side}Knee`));
+    for (const y of [-.07, -.21]) mesh(barrel(.076, .076, .018, 10), red, 0, y, 0, 1, 1, 1, joint(`${side}Knee`));
+  }
+  // The scarf round his neck, and two long tails down his back in named links.
+  mesh(new THREE.TorusGeometry(.105, .038, 6, 16).rotateX(Math.PI / 2), red, 0, .045, 0, 1.05, 1.1, 1, neck);
+  mesh(round, dark, 0, .035, -.13, .05, .045, .04, neck);
+  for (const s of [-1, 1]) {
+    let at = addGroup(THREE, chest, 'Scarf tail', s * .035, .21, -.16);
+    for (let i = 0; i < 4; i++) {
+      const link = i ? addGroup(THREE, at, 'Scarf link', 0, -.135, 0) : at;
+      mesh(box, i % 2 ? dark : red, 0, -.07, 0, .075 + .008 * i, .145, .012, link);
+      if (i === 3) mesh(box, gold, 0, -.145, 0, .101, .016, .016, link);
+      sway.push({ link, x: i ? .04 : .3, z: i ? 0 : s * .12, phase: i * .8 + s * .5 });
+      at = link;
+    }
+  }
+  // The golden headband sits above his eyes: a rope of two rings, two curls and a ruby.
+  const band = addGroup(THREE, head, 'Golden headband', 0, r * .56, 0);
+  band.rotation.x = -.06;
+  for (const y of [-.05, .05]) mesh(new THREE.TorusGeometry(1, .055, 6, 28).rotateX(Math.PI / 2), gold, 0, r * y, 0, r * .845, r, r * .815, band);
+  for (const s of [-1, 1]) {
+    const curl = mesh(new THREE.TorusGeometry(r * .13, r * .045, 6, 14, Math.PI * 1.55), gold, s * r * .15, r * .15, r * .82, 1, 1, 1, band);
+    curl.rotation.set(-.2, 0, s > 0 ? -Math.PI * .5 : -Math.PI * .05);
+  }
+  mesh(round, gold, 0, 0, r * .84, r * .13, r * .16, r * .06, band);
+  mesh(round, ruby, 0, 0, r * .885, r * .08, r * .105, r * .045, band);
+  // Friendly brows, rosy cheeks and tufts of fur along his cheeks.
+  const fur = lambert(THREE, cast.fur), deep = lambert(THREE, 0x8a5524), blush = lambert(THREE, 0xf0aa8c);
+  for (const s of [-1, 1]) {
+    mesh(round, deep, s * r * .3, r * .435, r * .85, r * .15, r * .03, r * .04, head).rotation.z = s * -.18;
+    mesh(round, blush, s * r * .46, -r * .1, r * .85, r * .09, r * .055, r * .03, head).rotation.y = s * .5;
+    for (let i = 0; i < 3; i++) {
+      const tuft = mesh(new THREE.ConeGeometry(r * .13, r * .4, 5), i === 1 ? deep : fur, s * r * (.86 - i * .1), -r * (.22 + i * .2), r * (.3 + i * .06), 1, 1, .6, head);
+      tuft.rotation.z = -s * (1.95 + i * .3);
+    }
+  }
+}
+
+/**
  * One hero at (x, z) facing `yaw`. Options:
  *   wukong: { look: 'hero' | 'wild' (scenes 1–2: no clothes, headband or staff), staff: true }
  *   tang:   { staff: true }   bajie: { rake: true }   sha: { staff: true, luggage: true }
@@ -156,7 +268,7 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
     clothing: wild
       ? { top: { style: 'bare' }, bottom: { style: 'shorts', color: '#9a6428' }, footwear: { style: 'barefoot', color: hex(cast.fur) } }
       : { top: { style: 'long_sleeve_shirt', color: hex(cast.tunic) }, bottom: { style: 'trousers', color: cast.trousers },
-        footwear: { style: 'barefoot', color: hex(cast.fur) } },
+        footwear: { style: 'boots', color: '#2e2630' } },
   }, true);
   else if (id === 'bajie') rig = buildRig(cast, {
     body: { preset: cast.preset, height, headSize: 1 }, skin: { color: hex(cast.skin) }, hair: { style: 'bald', color: '#000000' },
@@ -187,7 +299,8 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
   const headJoint = joint('head'), hips = joint('hips'), chest = joint('chest'), neck = joint('neck');
   const grip = addGroup(THREE, joint('rightWrist'), `${cast.name}’s hand`, 0, -.08 * k, .03);
   const props = {};
-  let animal = null, tail = [], face = null, belly = null;
+  let animal = null, tail = [], face = null, belly = null, fist = null;
+  const sway = []; // cloth that swings behind his moves: { link, x, z, phase }
 
   if (id === 'wukong') {
     const r = height * .21;
@@ -201,23 +314,15 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
         mesh(round, i % 2 ? leaf : leaf2, Math.sin(a) * .17, -.12, Math.cos(a) * .13, .07, .15, .025, hips).rotation.set(.25 * Math.cos(a), a, 0);
       }
     } else {
-      // A yellow tunic over the trousers with a red hem, a red sash, a short red scarf
-      // and the golden headband with a red jewel.
-      const tunic = lambert(THREE, cast.tunic), red = lambert(THREE, cast.trim), gold = lambert(THREE, 0xe7b53a);
-      mesh(new THREE.CylinderGeometry(.16, .24, .34, 10), tunic, 0, -.12, 0, 1, 1, .85, hips);
-      mesh(new THREE.CylinderGeometry(.245, .25, .045, 10), red, 0, -.29, 0, 1, 1, .85, hips);
-      mesh(new THREE.CylinderGeometry(.17, .17, .07, 10), red, 0, .02, 0, 1, 1, .85, hips);
-      mesh(box, red, .1, -.1, .13, .06, .2, .02, hips).rotation.z = .2;
-      mesh(new THREE.TorusGeometry(.1, .035, 5, 12).rotateX(Math.PI / 2), red, 0, .05, 0, 1, 1, 1, neck);
-      mesh(box, red, -.06, -.12, -.1, .08, .22, .02, chest).rotation.z = -.15;
-      for (const s of [-1, 1]) mesh(box, gold, s * .11, -.2, .11, .04, .04, .02, chest);
-      const band = addGroup(THREE, animal.head, 'Golden headband', 0, r * .3, 0);
-      mesh(new THREE.TorusGeometry(r * .97, r * .07, 5, 18).rotateX(Math.PI / 2), gold, 0, 0, 0, 1, 1, 1, band);
-      mesh(round, gold, 0, r * .02, r * .97, r * .13, r * .13, r * .06, band);
-      mesh(round, lambert(THREE, 0xd8283a), 0, r * .02, r * 1.02, r * .07, r * .08, r * .04, band);
+      dressWukong(THREE, kit, { cast, r, head: animal.head, joint, hips, chest, neck, sway });
       if (staff) {
         props.staff = createGoldenStaff(THREE, grip, { length: 1.7 });
-        // Along his forearm, held in the middle: upright when his arm hangs down.
+        // In front of his palm, clear of his arm and tunic, with his fingers closed round it.
+        props.staff.object.position.set(-.02, 0, .085);
+        fist = addGroup(THREE, grip, 'Staff fist', -.02, 0, .085);
+        const fur = lambert(THREE, cast.fur);
+        for (let i = 0; i < 4; i++) mesh(round, fur, 0, .036 - i * .024, .012, .058, .017, .052, fist);
+        mesh(round, fur, .03, .02, -.02, .03, .045, .05, fist);
       }
     }
   } else if (id === 'bajie') {
@@ -289,6 +394,7 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       wobble = id === 'bajie' && variation === 0 ? out : 0;
     },
     rest() { flip = 0; hop = 0; extra = 0; wobble = 0; } });
+  const handAt = new THREE.Vector3(), handTurn = new THREE.Quaternion(), staffTurn = new THREE.Quaternion(), staffWant = new THREE.Quaternion(), lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), .04);
   let pending = false;
   const play = variation => sound({ wukong: variation ? 'giggle' : 'flip', tang: variation ? 'ring' : 'bow',
     bajie: variation ? 'yawn' : 'oink', sha: variation ? 'hum' : 'heave' }[id]);
@@ -310,6 +416,7 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       hero.expression = 'smile';
       body.position.set(0, 0, 0); body.rotation.set(0, 0, 0);
       props.staff?.reset?.();
+      staffTurn.identity();
       hero.update(0);
     },
     update(dt) {
@@ -321,7 +428,7 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       rig.reset();
       const tw = mover.update(travel), c = travel;
       const walk = c.walk;
-      const busyArms = Math.max(c.carry, c.hold, c.palms, c.ride, c.surf, c.kungfu, c.cheer, c.munch);
+      const busyArms = Math.max(c.carry, c.hold, c.palms, c.ride, c.surf, c.kungfu, c.cheer, c.munch, c.scout);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { armFree: 1 - busyArms, hip: id === 'wukong' ? .5 : .4 });
       // Hops and the somersault (Wukong), a leap (any hero the scene lifts), and the ride seat.
       // The somersault turns round his middle (half his height), not round his feet.
@@ -354,6 +461,9 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       turn('leftShoulder', -1.25 * c.munch, .35 * c.munch, .15 * c.munch);
       turn('leftElbow', -2.2 * c.munch);
       turn('head', .06 * c.munch * Math.sin(waving * 1.4), 0, 0);
+      // Scouting: the left hand shades his eyes while he looks far away.
+      turn('leftShoulder', -1.75 * c.scout, .55 * c.scout, .2 * c.scout);
+      turn('leftElbow', -1.95 * c.scout);
       wavePose(turn, c.wave, waving, { side: 'left' });
       // A yawn (Bajie): arms stretch up and the head tips back.
       const yawn = Math.max(c.yawn, v === 1 && id === 'bajie' ? act : 0);
@@ -399,6 +509,33 @@ export function createHero(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       }
       if (belly) belly.scale.set(1 + .06 * Math.sin(waving * 2.2) * wobble, 1 + .04 * Math.sin(waving * 2.2 + 1) * wobble, 1);
       if (props.luggage) props.luggage.rotation.z = -.1 * (v === 0 ? act : 0);
+      for (const { link, x: rest, z: side, phase, front } of sway) {
+        const flow = front ? .12 * walk : .35 * walk + .55 * c.surf + .5 * Math.abs(Math.sin(angle));
+        link.rotation.x = rest + (front ? -flow : flow * (link.name === 'Scarf tail' ? 1 : .15)) + (.04 + .05 * walk + .06 * c.surf) * Math.sin(swish * 1.6 - phase);
+        link.rotation.z = side + .05 * Math.sin(swish * 1.1 - phase);
+      }
+      if (fist) {
+        // He holds the staff upright, its foot on the ground, unless an arm pose uses it
+        // (kung fu, pointing, cheering, the somersault): then it lies along his forearm.
+        const flipping = v === 0 ? act : 0, twirling = props.staff.twirling;
+        const upright = Math.max(twirling, 1 - Math.max(c.kungfu, c.cheer, c.point, c.palms, c.ride, yawn, flipping));
+        handTurn.identity(); handAt.set(0, 0, 0);
+        for (let node = grip; node !== body; node = node.parent) {
+          handAt.multiply(node.scale).applyQuaternion(node.quaternion).add(node.position);
+          handTurn.premultiply(node.quaternion);
+        }
+        const staffObject = props.staff.object;
+        // Blended by hand: slerp takes the shortest way round and would flip when his arm
+        // is turned about half a turn. The sign stays the one nearest to the last frame's.
+        handTurn.invert().multiply(lean);
+        const sign = handTurn.dot(staffTurn) < 0 ? -1 : 1;
+        staffTurn.set(handTurn.x * sign, handTurn.y * sign, handTurn.z * sign, handTurn.w * sign);
+        staffWant.set(staffTurn.x * upright, staffTurn.y * upright, staffTurn.z * upright, staffTurn.w * upright + 1 - upright).normalize();
+        // Never a jerk, also when two reactions move his arm at once.
+        if (step) staffObject.quaternion.rotateTowards(staffWant, 6.5 * step); else staffObject.quaternion.copy(staffWant);
+        props.staff.carry(Math.max(.05, handAt.y + Math.min(0, body.position.y) - .02 - .1 * walk), upright);
+        fist.visible = staffObject.visible;
+      }
       props.staff?.update?.(step);
       face?.update(step, { expression: hero.expression === 'sleepy' ? 'neutral' : hero.expression, closed: hero.expression === 'sleepy', talking: false });
       return tw;

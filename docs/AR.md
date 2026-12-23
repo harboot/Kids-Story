@@ -123,6 +123,12 @@ Ao Bing circles him as a small dragon (about 1.4 m across, low in front and high
 turn above his hand, spins up into the air and bows. Five small shadows follow the dragon's
 body. Not yet validated on Android.
 
+Monkey King opts in on his last scene (11, The Complete Story) with
+`stories/monkey-king/ar-adapter.js`: Sun Wukong alone, one meter tall, with his golden
+staff. A 27 second program: he waves, shades his eyes and looks far away, twirls the staff,
+takes a kung fu stance and thrusts the staff, and bows. He never flies, jumps or
+somersaults: both feet are set on the floor every frame. Not yet validated on Android.
+
 Prambanan opts in on its last scene (11, The Complete Story) with
 `stories/prambanan/ar-adapter.js`: only the main temple, one meter tall, and Rara's statue
 in its niche (45 cm, larger than true scale) beside the steps. Both stand still, with no
