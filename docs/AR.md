@@ -148,6 +148,12 @@ then takes two small hops. No water and no splash, only rings of ripples (user, 
 An invisible sheet at floor height (`colorWrite: false`, drawn first) hides everything below
 the floor. The body bends along its path (`ar-fish.js`). Not yet validated on Android.
 
+When I Grow Up gets AR scene by scene, each scene its own model (user, 2026-12-23). Scene 1
+(`stories/when-i-grow-up/ar-fire-truck.js`): the fire truck, one meter long, with its driver, two
+firefighters on the roof and one in the rescue basket. In a 36 second program she sprays an arc of
+water onto the floor, the ladder rises and slides out with the basket (about 1.1 m up) and comes
+down, and she sprays again. Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
@@ -161,6 +167,7 @@ in the DOM overlay; user, 2026-12-23). Not yet validated on Android.
 
 A story's `arText` (`{ character, place }`) gives the wording of the scanning hint
 and of the place button; without it they stay neutral.
+A story with a model per scene gives them under each scene's id (`{ firefighter: { character, place } }`).
 
 Manual Phase 1 check: open Dinosaur World/Triceratops over HTTPS on a supported
 Android phone, tap AR, grant any camera permission, verify live passthrough,

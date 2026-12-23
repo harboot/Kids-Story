@@ -65,6 +65,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
   let arSupported = false, arStatusTimer, arModels = {}, arText = {};
+  // A story with a model per scene words each one by its scene id.
+  const arWords = () => arText[active?.id] ?? arText;
   function showARStatus(message) {
     clearTimeout(arStatusTimer);
     arStatus.textContent = message;
@@ -86,7 +88,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     arGuide.hidden = !step;
     if (!step) return;
     arGuide.dataset.step = step;
-    arMessage.textContent = guideText(step, { character: arText.character, moving: placement.moving });
+    arMessage.textContent = guideText(step, { character: arWords().character, moving: placement.moving });
   } });
   const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), arBack = $('#ar-back');
   const placementControls = $('#ar-placement-controls'), placeButton = $('#ar-place'), debugPanel = $('#ar-debug');
@@ -105,7 +107,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
     placementControls.hidden = !scanning;
     placeButton.disabled = placement.status !== 'ready';
-    placeButton.textContent = placement.moving ? 'Move here' : arText.place ?? 'Place here';
+    placeButton.textContent = placement.moving ? 'Move here' : arWords().place ?? 'Place here';
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
     arHint.sync(ar.state === 'active' ? placement.status : null);
