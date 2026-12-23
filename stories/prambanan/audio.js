@@ -23,5 +23,12 @@ export const SOUNDS = Object.freeze({
   owl: [tone(64, 61, .32, .034), tone(64, 60, .5, .03, .46)],
   fireflies: bell([84, 88, 91, 88], .018, { step: .11, duration: .2 }),
   moonGlow: bell([60, 67, 72], .022, { step: .3, duration: 1.1 }),
+  gamelan: bell([62, 65, 67, 72, 70, 67, 65, 62], .03, { step: .3, duration: .8 }),
+  deer: bell([79, 84, 81], .024, { step: .16, duration: .26 }),
+  procession: [...Array.from({ length: 6 }, (_, i) => noise(i % 3 ? 56 : 48, 40, .16, .036, i * .3)), ...bell([50, 57], .034, { step: .9, duration: 1.1 })],
+  children: bell([76, 81, 79, 84], .026, { step: .13, duration: .22 }),
+  statueGlow: bell([67, 71, 74, 79, 83], .026, { step: .2, duration: .9 }),
+  lanternGlow: bell([72, 76, 79], .022, { step: .22, duration: .8 }),
+  templeBells: bell([50, 57, 62, 69], .034, { step: .3, duration: 1.2 }),
   dusk: [noise(68, 43, .86, .029), ...bell([74, 69, 66], .026, { step: .34, duration: .68 })],
 });

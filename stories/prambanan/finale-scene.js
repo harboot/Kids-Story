@@ -13,7 +13,7 @@ import { createDistantTemples, TEMPLE_SITES } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
 import { addFinaleAtmosphere, addTropicalForestRing } from './landscape.js';
 
-// Scene 8: the main courtyard at the true sunrise. Bandung points and counts the
+// Scene 9: the main courtyard at the true sunrise. Bandung points and counts the
 // temples ("998, 999…", his face), turns to Rara, cross but not scary, and Rara
 // gently turns to stone with her eyes closed. Then the sun rises.
 export const STATUE_STEPS = Object.freeze({ count: [.5, 3.8], cross: [3.9, 5.3], stone: [5.4, 8.4], morning: [7.4, 10.4], settle: 10.8 });
@@ -87,7 +87,7 @@ function stoneFinish(THREE, actor) {
   };
 }
 
-function createBird(THREE, parent, kit, x, z) {
+export function createBird(THREE, parent, kit, x, z) {
   const root = addGroup(THREE,parent,'Courtyard dove',x,0,z);
   const { mesh, round, facet, matte } = kit;
   const white = matte(0xd9cfc0), wingTone = matte(0xb6acac), dark = matte(0x584848);

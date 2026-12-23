@@ -15,23 +15,36 @@ const people = {
   seller: ['Market seller', 1.75, '#af7655', '#ba7842', '#69494d', 'bun'],
   porter: ['Village porter', 1.84, '#ae7252', '#737b49', '#694c3d', 'short'],
   attendant: ['Palace attendant', 1.74, '#b9815a', '#547e68', '#645047', 'bun'],
+  dancer: ['Palace dancer', 1.72, '#b27b56', '#c98a3c', '#6a4a55', 'bun'],
+  musician: ['Gamelan player', 1.8, '#a97450', '#4c5f86', '#5f4839', 'short'],
+  // Scene 10, today: the guide wears Javanese dress, the visitors a rented batik sarong.
+  guide: ['Temple guide', 1.84, '#a9734f', '#7a5a3c', '#4f4238', 'short'],
+  girl: ['Visiting girl', 1.42, '#b97d57', '#e8b23f', '#4f7fa6', 'ponytail'],
+  boy: ['Visiting boy', 1.44, '#8a5a3e', '#4a9a86', '#8a6a48', 'short'],
+  'visitor-one': ['Visitor in blue', 1.76, '#edc4a2', '#5b86b4', '#8a5a48', 'bun'],
+  'visitor-two': ['Visitor in green', 1.86, '#7a4d38', '#6d9a5c', '#6a5148', 'short'],
+  'visitor-three': ['Visitor in coral', 1.72, '#d9a67e', '#d97862', '#5d5a78', 'bun'],
+  'visitor-four': ['Visitor in cream', 1.82, '#c08a62', '#e4d3a8', '#7a5a3c', 'short'],
 };
+// Today's children wear a t-shirt, shorts, sandals and a backpack instead of court dress.
+const children = new Set(['girl', 'boy']);
 
 // `animateFace` adds blinking, talking and expressions (smile, sad, surprised, angry);
-// the extra pose channels (sit, crouch, cheek, think, open, point, look, lookUp) are used
-// by the reworked scenes and stay 0 for the older ones.
+// the extra pose channels (sit, crouch, cheek, think, open, point, look, lookUp,
+// feed, dance, play) are used by the reworked scenes and stay 0 for the older ones.
 export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { animateFace = false } = {}) {
   const [name, height, skin, top, bottom, hair] = people[id];
-  const kebaya = id === 'rara' || id === 'attendant' || id === 'weaver' || id === 'seller';
+  const kebaya = id === 'rara' || id === 'attendant' || id === 'weaver' || id === 'seller' || id === 'dancer';
+  const child = children.has(id);
   const rig = createHumanoidCharacter({
     version: 1, id,
-    body: { preset: 'slim', height, headSize: 1.12 },
+    body: { preset: 'slim', height, headSize: child ? 1.3 : 1.12 },
     face: { preset: 'round', expression: 'smile', noseShape: 'button' },
     skin: { color: skin }, hair: { style: hair, color: '#302529' },
     clothing: {
-      top: { style: 'long_sleeve_shirt', color: top },
-      bottom: { style: 'trousers', color: bottom },
-      footwear: { style: 'shoes', color: '#634439' },
+      top: { style: child ? 't_shirt' : 'long_sleeve_shirt', color: top },
+      bottom: { style: child ? 'shorts' : 'trousers', color: bottom },
+      footwear: { style: child ? 'sandals' : 'shoes', color: '#634439' },
     },
   });
   const root = addGroup(THREE, scene, name, x, 0, z, yaw);
@@ -39,46 +52,51 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { an
   const { mesh, matte, box, round, facet } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const fabric = matte(top), gold = matte(0xddae67), browns = [matte(0x77503e), matte(0x965e43), matte(0xead0a1)];
-  const skirt = new THREE.CylinderGeometry(.18, kebaya ? .205 : .194, kebaya ? .71 : .48, 12);
-  skirt.rotateZ(.025);
-  mesh(skirt, browns[0], 0, kebaya ? -.267 : -.153, 0, 1, 1, .77, hips);
-  for (let i = 0; i < 6; i++) for (let j = -2; j <= 2; j++) {
-    const angle = j * .42 + (i % 2 ? .12 : -.12);
-    const pattern = mesh(box, browns[(i + j + 3) % 2 + 1], .189 * Math.sin(angle),
-      (kebaya ? -.53 : -.321) + i * (kebaya ? .092 : .066), .15 * Math.cos(angle), .037, .037, .012, hips);
-    pattern.rotation.set(0, angle, Math.PI / 4);
-  }
-  if (kebaya) {
-    mesh(new THREE.CylinderGeometry(.174, .218, .21, 12), fabric, 0, -.04, 0, 1, 1, .7, hips);
-    for (const side of [-1, 1]) {
-      mesh(box, gold, side * .048, -.064, .111, .014, .246, .017, chest).rotation.z = side * .25;
-      mesh(round, gold, side * .135, .061, .021, .029, .04, .02, head);
+  const dressForCourt = () => {
+    const skirt = new THREE.CylinderGeometry(.18, kebaya ? .205 : .194, kebaya ? .71 : .48, 12);
+    skirt.rotateZ(.025);
+    mesh(skirt, browns[0], 0, kebaya ? -.267 : -.153, 0, 1, 1, .77, hips);
+    for (let i = 0; i < 6; i++) for (let j = -2; j <= 2; j++) {
+      const angle = j * .42 + (i % 2 ? .12 : -.12);
+      const pattern = mesh(box, browns[(i + j + 3) % 2 + 1], .189 * Math.sin(angle),
+        (kebaya ? -.53 : -.321) + i * (kebaya ? .092 : .066), .15 * Math.cos(angle), .037, .037, .012, hips);
+      pattern.rotation.set(0, angle, Math.PI / 4);
     }
-    for (let i = 0; i < 3; i++) mesh(facet, gold, 0, .018 - i * .058, .135, .028, .028, .018, chest);
-    if (id === 'rara') for (let i = 0; i < 5; i++) {
-      mesh(round, matte(0xffe7bd), -.104 - .006 * i, .213 - .015 * i, -.088 - .013 * i, .021, .019, .022, head);
+    if (kebaya) {
+      mesh(new THREE.CylinderGeometry(.174, .218, .21, 12), fabric, 0, -.04, 0, 1, 1, .7, hips);
+      for (const side of [-1, 1]) {
+        mesh(box, gold, side * .048, -.064, .111, .014, .246, .017, chest).rotation.z = side * .25;
+        mesh(round, gold, side * .135, .061, .021, .029, .04, .02, head);
+      }
+      for (let i = 0; i < 3; i++) mesh(facet, gold, 0, .018 - i * .058, .135, .028, .028, .018, chest);
+      if (id === 'rara') for (let i = 0; i < 5; i++) {
+        mesh(round, matte(0xffe7bd), -.104 - .006 * i, .213 - .015 * i, -.088 - .013 * i, .021, .019, .022, head);
+      }
+    } else {
+      const cap = matte(id === 'bandung' ? 0x644735 : 0x714338);
+      mesh(round, cap, 0, .205, -.024, .145, .092, .145, head);
+      mesh(round, cap, 0, .152, -.14, .074, .055, .047, head);
+      for (let i = -3; i <= 3; i++) {
+        mesh(box, gold, i * .033, .194, .109 - i * i * .0028, .02, .02, .017, head).rotation.z = Math.PI / 4;
+      }
+      mesh(box, gold, .028, -.032, .117, .014, .264, .022, chest).rotation.z = -.19;
+      for (let i = 0; i < 4; i++) mesh(round, gold, -.009 + i * .014, .059 - i * .05, .133, .012, .013, .012, chest);
     }
-  } else {
-    const cap = matte(id === 'bandung' ? 0x644735 : 0x714338);
-    mesh(round, cap, 0, .205, -.024, .145, .092, .145, head);
-    mesh(round, cap, 0, .152, -.14, .074, .055, .047, head);
-    for (let i = -3; i <= 3; i++) {
-      mesh(box, gold, i * .033, .194, .109 - i * i * .0028, .02, .02, .017, head).rotation.z = Math.PI / 4;
-    }
-    mesh(box, gold, .028, -.032, .117, .014, .264, .022, chest).rotation.z = -.19;
-    for (let i = 0; i < 4; i++) mesh(round, gold, -.009 + i * .014, .059 - i * .05, .133, .012, .013, .012, chest);
-  }
+  };
+  if (child) addBackpack(kit, chest, id === 'girl' ? 0xd8694f : 0x3f6b9a);
+  else dressForCourt();
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.7 });
   const face = animateFace ? createNpcFace(rig) : null;
   let time = 0, reaction = 0;
   const tap = createTapReaction({ duration: 2.4,
     apply(progress) { reaction = pulse(progress) ** 2; }, rest() { reaction = 0; } });
   return {
-    id, object: root, hit: createHitBox(THREE, root, { y: .94, radius: .51 }),
+    id, object: root, joints: rig.joints, hit: createHitBox(THREE, root, { y: .94, radius: .51 }),
     onTap() { tap.trigger(); sound(id === 'guard' ? 'guardCount' : 'greet'); },
     reset() { time = 0; gait.reset(); tap.reset(); face?.reset(); },
     pose(dt, { walk = 0, gesture = 0, bow = 0, field = 0, sit = 0, crouch = 0, cheek = 0, think = 0, open = 0,
-      point = 0, look = 0, lookUp = 0, expression, talking = false, closed = false } = {}) {
+      point = 0, look = 0, lookUp = 0,
+      feed = 0, dance = 0, play = 0, expression, talking = false, closed = false } = {}) {
       time += dt;
       tap.update(dt);
       rig.reset();
@@ -110,9 +128,40 @@ export function createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { an
       turn('rightShoulder', -1.05 * think - 1.15 * open - 1.4 * point, 0, .38 * think - .75 * open);
       turn('rightElbow', -1.95 * think - .25 * open - .12 * point);
       turn('head', -.32 * lookUp + .1 * cheek, .7 * look, .14 * cheek);
+      // The right hand held out low (feeding a deer).
+      turn('rightShoulder', -.95 * feed, 0, .1 * feed);
+      turn('rightElbow', -.3 * feed);
+      // A slow Javanese dance: arms out, hands bending, the body swaying from side to side.
+      const sway = Math.sin(time * 2.2) * dance;
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.6 * dance - .35 * sign * sway, 0, sign * .8 * dance);
+        turn(`${side}Elbow`, -.95 * dance + .3 * sign * sway);
+        turn(`${side}Wrist`, -.6 * dance + .35 * sign * sway, 0, sign * .3 * dance);
+        turn(`${side}Hip`, -.2 * dance);
+        turn(`${side}Knee`, .35 * dance);
+        turn(`${side}Ankle`, -.15 * dance);
+      }
+      rig.root.position.y -= .013 * dance;
+      turn('chest', 0, .16 * sway, .06 * sway);
+      turn('head', 0, -.2 * sway, .13 * sway);
+      // Both hands beating the gamelan's bars in turn.
+      const beat = Math.sin(time * 6.5) * play;
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.35 * play + .16 * sign * beat);
+        turn(`${side}Elbow`, -.35 * play + .3 * sign * beat);
+      }
+      if (child) rig.root.position.y += .2 * reaction; // a happy hop
       face?.update(dt, { expression, talking, closed });
     },
   };
+}
+
+/** A visiting child's backpack, with its straps. */
+function addBackpack({ mesh, matte, box }, chest, color) {
+  const pack = matte(color), dark = matte(0x4a4148);
+  mesh(box, pack, 0, -.02, -.19, .25, .31, .13, chest);
+  mesh(box, dark, 0, -.08, -.265, .17, .13, .03, chest);
+  for (const side of [-1, 1]) mesh(box, dark, side * .1, .01, .115, .035, .25, .02, chest);
 }
 
 export function createBackgroundVillager(THREE, scene, kit, id, x, z, yaw, sound) {

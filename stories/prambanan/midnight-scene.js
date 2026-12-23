@@ -13,7 +13,7 @@ import { metadata } from './metadata.js';
 import { createTemple } from './temple.js';
 import { addForest } from './village.js';
 
-// Scene 4: the building field under the full moon. The spirits are already at work:
+// Scene 5: the building field under the full moon. The spirits are already at work:
 // stones fly through the air and stack, and the main temple rises (about 4 s). The
 // side temples and the far rows only rise faintly behind; the camera stays low.
 export const MIDNIGHT_STEPS = Object.freeze({ fly: [.6, 7.5], grow: [3.4, 7.3], rows: [7.2, 10], settle: 10.6 });

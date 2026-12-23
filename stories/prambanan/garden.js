@@ -1,18 +1,20 @@
 import { addGroup } from '../../core/geometry.js';
+import { hold } from '../../core/story-timeline.js';
 import { createSetGround, gardenTint } from './ground.js';
 
-// The palace garden of scene 2: a lotus pool with a stone rim, a split brick gate
-// (candi bentar) behind it, frangipani trees, a peacock and butterflies.
+// The palace garden of scenes 1 and 3: a lotus pool with a stone rim, a split brick gate
+// (candi bentar) behind it, frangipani trees, a peacock and butterflies. GARDEN is the
+// quiet corner of scene 3 at dusk; scene 1 gives its own layout (MORNING_GARDEN).
 export const GARDEN = Object.freeze({
   pool: { x: 0, z: -1.7, width: 5.6, depth: 3 },
   gate: { x: 0, z: -6.2, gap: 1.5 },
   peacock: { x: -4.4, z: -.7, yaw: 1.1 },
   bush: { x: 3.7, z: -.9 },
   trees: [[-4.6, -5.2, 3.3], [4.5, -5.4, 3.5], [-5.6, 1.8, 3.1], [5.4, 2.6, 3.2], [-5.2, 7.6, 3.4], [5.6, 8.2, 3.1]],
+  lamps: [[-3.8, 3.4], [3.8, 3.4], [-2.4, -4.4], [2.4, -4.4]],
 });
-const G = GARDEN;
 
-export function gardenGround(x, z) {
+export function gardenGround(x, z, G = GARDEN) {
   for (const side of [-1, 1]) {
     if (Math.abs(x - side * (G.gate.gap / 2 + 1.05)) < 1.3 && Math.abs(z - G.gate.z) < 1.2) return 4.6;
   }
@@ -21,11 +23,11 @@ export function gardenGround(x, z) {
   return .1;
 }
 
-export function createGarden(THREE, scene, kit) {
+export function createGarden(THREE, scene, kit, { layout: G = GARDEN, tint = gardenTint(G) } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Palace garden');
   // One patterned floor: grass, sand paths, damp grass round the pool and fallen frangipani.
-  createSetGround(THREE, land, { size: 80, tint: gardenTint(G) });
+  createSetGround(THREE, land, { size: 80, tint });
   // The pool: a stone rim round still water with lotus pads.
   const { x: px, z: pz, width, depth } = G.pool;
   const stone = matte(0x9c8f80), light = matte(0xb6a894);
@@ -41,7 +43,7 @@ export function createGarden(THREE, scene, kit) {
   const pad = matte(0x5d8f4a), petal = matte(0xf2b5c4), heart = matte(0xf4d27a);
   const lotus = [];
   for (let i = 0; i < 9; i++) {
-    const x = px - 2.2 + (i * 1.73) % 4.4, z = pz - 1 + (i * .87) % 2;
+    const x = px + (width - 1.2) * ((i * 1.73) % 4.4 / 4.4 - .5), z = pz + (depth - 1) * ((i * .87) % 2 / 2 - .5);
     mesh(new THREE.CylinderGeometry(.26, .26, .02, 9), pad, x, .1, z, 1, 1, 1, land);
     if (i % 2) continue;
     const flower = addGroup(THREE, scene, 'Lotus flower', x + .06, .12, z + .04);
@@ -107,21 +109,21 @@ export function createGarden(THREE, scene, kit) {
     });
     return { fly, wings, phase: i * 2.1 };
   });
-  // Lanterns along the path for the golden evening.
+  // Lanterns along the path (golden at dusk).
   const lamp = matte(0xf6c36a), post = matte(0x6c4b3a);
-  for (const [x, z] of [[-3.8, 3.4], [3.8, 3.4], [-2.4, -4.4], [2.4, -4.4]]) {
+  for (const [x, z] of G.lamps) {
     mesh(box, post, x, .55, z, .1, 1.1, .1, land);
     mesh(box, lamp, x, 1.18, z, .24, .26, .24, land);
     mesh(new THREE.ConeGeometry(.21, .16, 4), matte(0xb0563c), x, 1.39, z, 1, 1, 1, land).rotation.y = Math.PI / 4;
   }
   // A peacock that fans its tail on a tap.
-  const peacock = createPeacock(THREE, scene, kit);
+  const peacock = createPeacock(THREE, scene, kit, G.peacock);
   return { pool, surface, lotus, koi, ripple, bush, butterflies, peacock };
 }
 
-function createPeacock(THREE, scene, kit) {
+function createPeacock(THREE, scene, kit, spot) {
   const { mesh, matte, round, facet } = kit;
-  const root = addGroup(THREE, scene, 'Garden peacock', G.peacock.x, 0, G.peacock.z, G.peacock.yaw);
+  const root = addGroup(THREE, scene, 'Garden peacock', spot.x, 0, spot.z, spot.yaw);
   const blue = matte(0x2f6fa8), teal = matte(0x2f8c7c), beak = matte(0xd8b06a), dark = matte(0x2b2a33);
   const body = addGroup(THREE, root, 'Peacock body');
   mesh(round, blue, 0, .62, 0, .22, .26, .34, body);
@@ -145,3 +147,39 @@ function createPeacock(THREE, scene, kit) {
   });
   return { root, body, tail, feathers };
 }
+
+/**
+ * The garden's own life, the same in every scene that uses it: the koi leaps (`jump`, the
+ * seconds into a 2.2 s action or -1), butterflies circle their bush and fly wide (`burst`),
+ * and the peacock fans its tail (`show`, 2.6 s). `air` keeps the phases; reset it with the scene.
+ */
+export function moveGarden(garden, air, dt, { jump = -1, burst = -1, show = -1 } = {}, { pool } = GARDEN) {
+  air.idle += dt;
+  air.wings += dt * 10;
+  garden.koi.visible = jump >= 0 && jump < 1.2;
+  if (garden.koi.visible) {
+    const k = jump / 1.2;
+    garden.koi.position.set(pool.x + .8 - .6 * k, .05 + .9 * Math.sin(Math.PI * k), pool.z + .2);
+    garden.koi.rotation.x = -1.2 + 2.4 * k;
+  }
+  const wave = jump < 0 ? -1 : (jump - 1.1) / 1.1;
+  garden.ripple.visible = wave > 0 && wave < 1;
+  if (garden.ripple.visible) {
+    garden.ripple.scale.setScalar(.5 + 2 * wave);
+    garden.ripple.material.opacity = .8 * (1 - wave);
+  }
+  garden.lotus.forEach((flower, i) => { flower.rotation.y = .1 * Math.sin(air.idle * .6 + i); });
+  const wide = burst < 0 ? 0 : hold(burst, [0, 1.8], .5);
+  air.circle += dt * (.8 + .5 * wide);
+  garden.butterflies.forEach(({ fly, wings: pair, phase }) => {
+    const a = air.circle + phase;
+    fly.position.set(Math.cos(a) * (.6 + .9 * wide), 1 + .2 * Math.sin(a * 2) + .6 * wide, Math.sin(a) * (.5 + .9 * wide));
+    fly.rotation.y = -a;
+    pair.forEach((wing, j) => { wing.rotation.z = (j ? 1 : -1) * .7 * Math.sin(air.wings + phase); });
+  });
+  const open = show < 0 ? 0 : hold(show, [.1, 2], .5);
+  garden.peacock.tail.rotation.x = -1.35 * open;
+  garden.peacock.feathers.forEach(feather => { feather.rotation.y = feather.userData.spread * (.25 + .75 * open); });
+  garden.peacock.body.rotation.y = .25 * open * Math.sin(Math.max(0, show) * 3);
+}
+export const gardenAir = () => ({ idle: 0, wings: 0, circle: 0 });

@@ -2,9 +2,15 @@ export const reading = {
   title: 'Prambanan: The Legend of Rara Jonggrang',
   sections: [
     {
+      heading: 'Rara’s garden',
+      paragraphs: [
+        'Long ago in Java, there lived a kind and clever princess named Rara Jonggrang. She loved her home, a palace with a pendopo hall and a lotus garden. In the mornings she fed the deer and danced with her friends while the gamelan played.',
+      ],
+    },
+    {
       heading: 'A princess sets a condition',
       paragraphs: [
-        'Long ago in Java, a princess named Rara Jonggrang lived in a palace with a pendopo hall and a lotus garden. One day a mighty prince named Bandung Bondowoso came to the palace, bowed, and asked Rara to marry him.',
+        'One day a mighty prince named Bandung Bondowoso came to the palace, bowed, and asked Rara to marry him.',
         'Rara did not want to marry Bandung. Walking by the lotus pool, she thought of a clever plan: a condition she thought he could never meet. He had to build a thousand temples in one night and finish them before sunrise. Bandung said, “I will!”',
       ],
     },
@@ -27,6 +33,12 @@ export const reading = {
       paragraphs: [
         'At daybreak, Bandung counted the temples. There were only 999. When he found out how Rara had fooled the spirits, he was very cross. In the legend, Rara became a stone statue, and she was counted as the last of the thousand temples.',
         'People tell this story about the statue of a woman at Prambanan. In the real temple, the statue depicts Durga, a Hindu goddess. The princess and the midnight builders belong to the folktale.',
+      ],
+    },
+    {
+      heading: 'Prambanan today',
+      paragraphs: [
+        'Today, people from all over the world visit Prambanan. Guides tell the old story, and children look up at the tall temples and remember the clever princess.',
       ],
     },
   ],

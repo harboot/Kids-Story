@@ -14,7 +14,7 @@ import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
 import { addForest, addVillageGarden, createWoodenHouse } from './village.js';
 
-// Scene 1: the palace courtyard at midday. Bandung bows and asks Rara to marry him
+// Scene 2: the palace courtyard at midday. Bandung bows and asks Rara to marry him
 // (his face), then the camera turns to Rara: her smile fades and she looks down.
 // The camera stands on one spot and turns in place.
 export const PROPOSAL_STEPS = Object.freeze({ bow: [.9, 2.7], ask: [2.9, 5.5], doubt: [6, 9.2], settle: 10.6 });

@@ -13,7 +13,7 @@ import { metadata } from './metadata.js';
 import { createDistantTemples } from './midnight-scene.js';
 import { addForest, createWoodenHouse } from './village.js';
 
-// Scene 5: the porch of a village house late at night. Rara steps out with the lamp
+// Scene 6: the porch of a village house late at night. Rara steps out with the lamp
 // light behind her and looks across the fields: far away, temple after temple appears.
 // Her hand goes to her cheek, worried; then her eyes light up: she has an idea.
 export const WORRY_STEPS = Object.freeze({ out: [.2, 2.2], watch: [2.4, 5.4], worry: [5.6, 8], idea: [8.2, 9.9], settle: 10.8 });

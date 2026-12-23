@@ -12,7 +12,7 @@ import { metadata } from './metadata.js';
 import { createBuilders, createDistantTemples } from './midnight-scene.js';
 import { createTemple, createUnfinishedStone } from './temple.js';
 
-// Scene 7: the last, half-built temple by the river under the false orange glow.
+// Scene 8: the last, half-built temple by the river under the false orange glow.
 // The spirits look up at the sky in surprise, drop their stones and fly away; the
 // camera comes down to the unfinished temple and the stone left on the ground.
 export const FLEE_STEPS = Object.freeze({ look: [.4, 2.6], drop: [2.6, 3.6], flee: [3.8, 7.4], settle: 10.6 });

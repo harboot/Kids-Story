@@ -1,6 +1,7 @@
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
 import { metadata } from './metadata.js';
+import { createMorningScene } from './morning-scene.js';
 import { createProposalScene } from './proposal-scene.js';
 import { createConditionScene } from './condition-scene.js';
 
@@ -12,11 +13,13 @@ import { createDawnScene } from './dawn-scene.js';
 
 import { createFleeScene } from './flee-scene.js';
 import { createFinaleScene } from './finale-scene.js';
+import { createTodayScene } from './today-scene.js';
 
 export default {
   ...metadata,
   load() {
     return { sceneFactories: [
+      { id: 'garden', build: createMorningScene },
       { id: 'proposal', build: createProposalScene },
       { id: 'condition', build: createConditionScene },
       { id: 'summon', build: createSummonScene },
@@ -25,6 +28,7 @@ export default {
       { id: 'false-dawn', build: createDawnScene },
       { id: 'flee', build: createFleeScene },
       { id: 'statue', build: createFinaleScene },
+      { id: 'today', build: createTodayScene },
       createReadingScene(reading),
     ] };
   },
