@@ -51,7 +51,8 @@ export function createMjolnir(THREE, hand, scene) {
  * The magic flight. `points` ([x, y, z]…) run from about where he lets go to about where he
  * catches; both ends bend to where his hand really is. `start()` takes the hammer out of
  * his hand, `update(dt)` flies it, `onCatch` runs when it is back. `passed(i)` is true on
- * the one frame it reaches point `i`.
+ * the one frame it reaches point `i`. The points are in the space of the hammer's parent
+ * (the scene, or a scaled AR model).
  */
 export function createHammerFlight(THREE, hammer, points, { duration = 3.7, turns = 3, onCatch = () => {} } = {}) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'centripetal');
@@ -60,6 +61,9 @@ export function createHammerFlight(THREE, hammer, points, { duration = 3.7, turn
   const shares = points.map((_, i) => lengths[Math.round(i / (points.length - 1) * 400)] / total);
   const { held, flying } = hammer;
   const from = new THREE.Vector3(), hand = new THREE.Vector3(), at = new THREE.Vector3(), ahead = new THREE.Vector3();
+  const parentTurn = new THREE.Quaternion(), space = flying.parent;
+  const handAt = point => space.worldToLocal(held.getWorldPosition(point));
+  const handTurn = turn => { held.getWorldQuaternion(turn); return turn.premultiply(space.getWorldQuaternion(parentTurn).invert()); };
   const want = new THREE.Quaternion(), roll = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
   const first = new THREE.Vector3(...points[0]), last = new THREE.Vector3(...points[points.length - 1]);
   let t = -1, before = 0, now = 0;
@@ -71,7 +75,7 @@ export function createHammerFlight(THREE, hammer, points, { duration = 3.7, turn
     passed: i => t >= 0 && before < shares[i] && now >= shares[i],
     start() {
       t = before = now = 0;
-      held.getWorldPosition(from); held.getWorldQuaternion(flying.quaternion);
+      handAt(from); handTurn(flying.quaternion);
       flying.position.copy(from);
       put(true);
     },
@@ -79,7 +83,7 @@ export function createHammerFlight(THREE, hammer, points, { duration = 3.7, turn
       if (t < 0 || !(dt > 0)) return;
       t = Math.min(duration, t + dt);
       before = now; now = t / duration;
-      held.getWorldPosition(hand);
+      handAt(hand);
       curve.getPointAt(now, at); curve.getPointAt(Math.min(1, now + .01), ahead);
       const heading = now < .985 ? Math.atan2(ahead.x - at.x, ahead.z - at.z) : flight.heading ?? 0;
       flight.heading = heading;
@@ -88,7 +92,7 @@ export function createHammerFlight(THREE, hammer, points, { duration = 3.7, turn
       flying.position.copy(at);
       // It tumbles head over handle, and turns the way his hand holds it before he catches it.
       if (duration - t > .75) want.setFromAxisAngle(Y, heading).multiply(roll.setFromAxisAngle(X, now * turns * Math.PI * 2));
-      else held.getWorldQuaternion(want);
+      else handTurn(want);
       flying.quaternion.rotateTowards(want, 6.6 * dt);
       if (t >= duration) { t = -1; put(false); onCatch(); }
     },

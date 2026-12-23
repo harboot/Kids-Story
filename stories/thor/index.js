@@ -1,4 +1,7 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { createThorAR } from './ar-adapter.js';
 import { metadata } from './metadata.js';
+import { reading } from './reading.js';
 import { createBrideScene } from './bride-scene.js';
 import { createChariotScene } from './chariot-scene.js';
 import { createFeastScene } from './feast-scene.js';
@@ -12,6 +15,8 @@ import { createTrainingScene } from './training-scene.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createThorAR },
+  arText: { character: 'Thor', place: 'Place Thor' },
   load() {
     return { sceneFactories: [
       { id: 'training', build: createTrainingScene },
@@ -24,6 +29,7 @@ export default {
       { id: 'feast', build: createFeastScene },
       { id: 'thunder', build: createThunderScene },
       { id: 'rainbow', build: createRainbowScene },
+      createReadingScene(reading),
     ] };
   },
 };

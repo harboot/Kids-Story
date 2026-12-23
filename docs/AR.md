@@ -125,6 +125,12 @@ Ao Bing circles him as a small dragon (about 1.4 m across, low in front and high
 turn above his hand, spins up into the air and bows. Five small shadows follow the dragon's
 body. Not yet validated on Android.
 
+Thor opts in on his last scene (11, The Complete Story) with `stories/thor/ar-adapter.js`:
+Thor alone, one meter tall, standing on the floor. A 29 second program: he waves, lifts Mjolnir
+to a small cloud that answers with a small lightning flash (user, 2026-12-23), laughs, throws the
+hammer once round himself (about 80 cm out), catches it and calls the lightning again. With
+reduced motion the hammer stays in his hand. Not yet validated on Android.
+
 Monkey King opts in on his last scene (11, The Complete Story) with
 `stories/monkey-king/ar-adapter.js`: Sun Wukong alone, one meter tall, with his golden
 staff. A 27 second program: he waves, shades his eyes and looks far away, twirls the staff,

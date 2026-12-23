@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–10 selesai dibuat** (2026-12-23). Halaman bacaan dan AR menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, scene 1–10, halaman bacaan, dan AR selesai dibuat** (2026-12-23).
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -126,8 +126,11 @@ scene10: Rain and Rainbow
 - Teks: "Home at last! Thor lifted his hammer, and warm rain fell on the thirsty fields. Flowers bloomed, a bright rainbow filled the sky, and everyone cheered, “Hooray for Thor!”"
 
 scene11: The Complete Story (halaman bacaan)
-- **AR**: Thor mengangkat palu dengan kilatan petir kecil, dengan bayangan lembut di bawahnya.
+- Halaman bacaan: cerita lengkap dalam lima bagian dan lima fakta tentang legendanya (`reading.js`).
+- **AR**: Thor sendirian, tinggi 1 meter, berdiri di lantai dengan bayangan lembut. Program 29 detik: melambai → mengangkat
+  palu ke awan kecil dan kilat kecil menyambar → tertawa → melempar palu satu putaran mengelilingi dirinya dan
+  menangkapnya → mengangkat palu lagi dengan kilat kedua.
 
 ## 4. Sisa pekerjaan
 
-- Halaman bacaan (scene 11) dan AR.
+- Uji AR di ponsel Android sungguhan, lalu perbaikan dari hasil uji manual.
