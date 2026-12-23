@@ -35,6 +35,9 @@ export const SOUNDS = Object.freeze({
   baa: [tone(67, 64, .5, .034), tone(69, 65, .6, .03, .6)],
   tears: bell([84, 88, 91, 96], .022, { step: .22, duration: .7 }),
   cradle: bell([79, 76, 72, 76, 79], .02, { step: .3, duration: .6 }),
+  hammer: Array.from({ length: 6 }, (_, i) => noise(70, 58, .08, .034, i * .42, 3)),
+  breeze: [noise(74, 82, 1.1, .024, 0, .8, .3), noise(82, 70, .9, .02, .7, .8, .2)],
+  lanterns: bell([72, 76, 79, 84, 88], .02, { step: .22, duration: .8 }),
   joy: bell([67, 71, 74, 79, 83], .026, { step: .18, duration: .5 }),
 });
 

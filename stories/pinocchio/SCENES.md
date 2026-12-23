@@ -1,8 +1,8 @@
 # Pinocchio: scenes
 
-Cerita interaktif 9 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
+Cerita interaktif 10 adegan berdasarkan novel Carlo Collodi "Le avventure di Pinocchio" (1883, domain publik), dengan nada ceria untuk anak. Boneka kayu yang nakal tapi baik hati belajar jujur dan berani, menyelamatkan ayahnya dari perut paus yang ramah, lalu menjadi anak manusia sungguhan. Tanpa bagian yang menakutkan. Teks cerita dan UI berbahasa Inggris, tanpa narasi suara. Dokumen ini mengikuti hasil akhir di kode (`metadata.js` dan file scene di folder ini); rencana lengkap ada di file rencana cerita proyek.
 
-Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pengguna).
+Status: kesepuluh scene selesai. Thumbnail tetap gambar sementara (keputusan pengguna).
 
 ## Tokoh (`characters.js`)
 
@@ -30,7 +30,7 @@ Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pe
 - Scene interior membatasi putaran kamera (tidak 360°) supaya kamera tidak menabrak dinding; scene luar tetap 360°.
 - Interior (bengkel Geppetto, perut paus) memakai potongan tetap seperti rumah boneka: hanya dinding depan yang dihilangkan dan tampil sebagai garis kerangka, bersama pintu dan jendelanya. Dinding lain solid. Tanpa dinding memudar menurut arah kamera (`createWorkshopRoom` dan `createOutline` di `rooms.js`).
 - Klik hidung memanjang BUKAN standar semua scene: hanya scene 5 (di pembukaan, dan lewat klik Pinocchio dan cinematic tap, `cinematic()` pada target, lihat `core/story-shell.js`).
-- Lokasi dipakai ulang: bengkel (scene 1, 2, 9; scene 9 dengan palet `MORNING`), alun-alun desa (scene 3, 4). Big Blue dari luar di scene 7, perut paus (`belly.js`) di scene 8.
+- Lokasi dipakai ulang: bengkel (scene 1, 2, 10; scene 10 dengan palet `MORNING`), alun-alun desa (scene 3, 4). Big Blue dari luar di scene 7, perut paus (`belly.js`) di scene 8.
 - Tokoh utama (terbesar) per scene: Geppetto (1), Stella (2), Pinocchio (3), Bruno (4), Stella (5), Pinocchio di trampolin (6), Big Blue (7), Geppetto (8), Stella (9).
 - Performa HP: bagian model polos yang menempel pada simpul yang sama dengan material yang sama digabung menjadi satu mesh saat scene dibangun (`merge-parts.js`), sehingga jumlah draw call turun sekitar 20 sampai 60% per scene. Mesh yang dianimasikan sendiri harus diberi nama; `tests/pinocchio-merge.test.mjs` memeriksa tidak ada bagian gabungan yang berubah sendiri.
 - Aset cerita ini hanya ada di folder ini, dengan pohon sendiri (cemara Italia, zaitun, lemon), dan tidak mengimpor dari `stories/little-mermaid/` atau `stories/three-little-pigs/`.
@@ -111,10 +111,22 @@ Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pe
   - Kolam (gelembung dan cipratan).
   - Ikan kecil (berenang melingkar lebih cepat lalu melompat bergantian).
   - Rusuk (bergetar saat paus bergumam "mmm").
-- Teks: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!"
+- Teks: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them out into the sea!"
 - Cinematic: kamera masuk lewat mulut paus mengikuti Pinocchio, di antara rusuk menuju cahaya lilin, Geppetto di dekat lilinnya, close-up pelukan, bulu menggelitik, lalu bersin besar dan perahu terlempar ke arah mulut.
 
-**scene9: A Real Boy** (`home`, `home-scene.js`): pagi hari di bengkel, Pinocchio membelikan Geppetto mantel baru dengan koin emas, Stella datang, dan saat Pinocchio diklik ia menjadi anak manusia sungguhan; para sahabat di luar bersorak.
+**scene9: The Brave Swim** (`swim`, `swim-scene.js`, `swim.js`; ditambahkan 2026-12-23 atas persetujuan pengguna): perahu pecah di ombak besar, dan Pinocchio yang mengapung karena terbuat dari kayu menggendong ayahnya berenang ke pantai.
+
+- Lokasi: laut lepas berombak saat fajar, luar ruangan dengan kamera 360°. Laut bergelombang (`createRoughSea`: semua benda ikut naik turun, buih hanyut berlawanan arah renang), langit biru dengan cahaya emas di sekitar matahari terbit, awan merah muda, batu karang dan gunung jauh. Pantai desa (`createHomeShore`): pasir, rumah berjendela menyala, mercusuar, empat tiang lentera dan enam warga (guru, petani, ibu bertopi lebar, nenek luak, anak laki-laki, anak perempuan). Perahu biru Geppetto patah dua dengan papan hanyut, Chirp di peti terapung, Big Blue di laut lepas.
+- Saat scene dibuka (bersama cinematic, 13,5 detik, `SWIM_STEPS`): perahu oleng dengan Pinocchio dan Geppetto di atasnya, lalu patah dua (1,9); Pinocchio melompat ke laut dan Geppetto tercebur; Pinocchio berenang menjemputnya (2,8 sampai 4,4); Geppetto naik dan memeluk punggungnya (4,5 sampai 5,5); mereka berenang pergi (5,8); Chirp menghadap ke pantai dan mengerik (7,4); lumba-lumba melompat (8,6); warga menyalakan lentera satu per satu (9,4 sampai 11,4) lalu bersorak (11).
+- Klik:
+  - Pinocchio: setiap klik kedua (yang pertama setelah pembukaan) adalah klik cerita `PADDLE_CINEMATIC` 8,4 detik: mengayuh sekuat tenaga, kamera terbang ke pantai saat warga bersorak, lalu kembali. Klik lainnya: mengayuh kencang, atau melambai dari air. Tidak ada klik hidung (hanya scene 5).
+  - Geppetto: memeluk anaknya erat dengan hati dan kilau, atau melambai ke pantai.
+  - Chirp (menghadap ke pantai dan mengerik), dua lumba-lumba (melompat bergantian), camar (berseru dan menukik), warga (bersorak dan mengangkat lentera), mercusuar (sinarnya menyorot mereka), perahu patah (bergoyang, papan berputar).
+  - Big Blue, tokoh terbesar: menyembur, menguap, atau menepuk air dengan ekor.
+- Teks: "The waves were big, and Geppetto could not swim. 'Hold on to me, Father!' said Pinocchio. Wooden boys float very well, and he swam all the way to shore."
+- Cinematic: perahu di ombak, Geppetto di air, close-up saat ia memeluk punggung Pinocchio, berenang di samping mereka, lewat Chirp ke arah pantai, terbang ke warga dan lentera, lalu kembali.
+
+**scene10: A Real Boy** (`home`, `home-scene.js`): pagi hari di bengkel, Pinocchio membelikan Geppetto mantel baru dengan koin emas, Stella datang, dan saat Pinocchio diklik ia menjadi anak manusia sungguhan; para sahabat di luar bersorak.
 
 - Lokasi: bengkel scene 1 di pagi cerah (`buildWorkshopSet` dengan palet `MORNING`), potongan rumah boneka dan putaran kamera dibatasi seperti scene 1 dan 2, tetapi kamera lebih dekat (`HOME_VIEW`, jarak 5,8) dan dinding kiri serta kanan juga dibuang dan digambar sebagai garis (`openSides`, termasuk jendela samping kanan). Sinar pagi masuk lewat jendela bulat. Mantel baru biru berkancing emas tergantung di gantungan, bunga dalam stoples di meja kerja, panci sup di perapian dengan uap berbentuk hati, dan debu bintang Stella berputar pelan di ruangan. Di luar, di sisi kiri dan kanan rumah (terlihat lewat dinding garis), sebelas sahabat: di kanan Wick, anak perempuan, anak laki-laki, induk ayam, nyonya bertopi lebar, dan anak anjing; di kiri Bruno (sedikit membungkuk), nenek luak, anjing bertopi, bu guru, dan anak ayam.
 - Saat scene dibuka (bersama cinematic, 12 detik, `HOME_STEPS`): Pinocchio berjalan masuk dari luar membawa mantel baru terlipat (0,3 sampai 2,6 detik, `COAT_WALK`), berbalik ke Geppetto dan memberikannya (3,2), mantel naik ke gantungan dan berputar berkilau (3,9), Geppetto memeluk dan mengangkatnya (4,8), Stella muncul berkilau (6,2) lalu melambai (7), dan para sahabat bertepuk tangan (8,4). Perubahan menjadi anak manusia tidak terjadi di cinematic, tetapi menunggu klik anak.
@@ -126,5 +138,5 @@ Status: kesembilan scene selesai. Thumbnail tetap gambar sementara (keputusan pe
   - Sup di perapian: uap hati.
   - Sebelas sahabat di sisi kiri dan kanan: reaksi masing-masing (bertepuk tangan atau melempar topi), confetti, dan "ta-da".
   - Semua benda bengkel dari scene 1, termasuk mantel baru yang berputar di gantungan dan jam kukuk.
-- Teks: "In the morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart."
+- Teks: "Safe at home the next morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart."
 - Cinematic: Pinocchio datang dari luar membawa mantel, memberikannya kepada Geppetto, pelukan, Stella muncul dan melambai, lalu kamera keluar ke para sahabat di sisi kiri dan menyapu ke sisi kanan.

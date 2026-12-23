@@ -43,12 +43,17 @@ export const metadata = Object.freeze({
     Object.freeze({
       id: 'belly',
       title: 'Inside the Whale',
-      text: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them all the way back to shore!",
+      text: "Inside the whale, Pinocchio found Geppetto sitting by a little candle. 'My boy!' they cried, and hugged each other tight. Then Pinocchio tickled the whale with a feather, and with one huge sneeze, Big Blue blew them out into the sea!",
+    }),
+    Object.freeze({
+      id: 'swim',
+      title: 'The Brave Swim',
+      text: "The waves were big, and Geppetto could not swim. 'Hold on to me, Father!' said Pinocchio. Wooden boys float very well, and he swam all the way to shore.",
     }),
     Object.freeze({
       id: 'home',
       title: 'A Real Boy',
-      text: "In the morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart.",
+      text: "Safe at home the next morning, Pinocchio used his gold coins to buy Geppetto a warm new coat. Stella smiled and said, 'You have been brave, kind and truthful.' With a sparkle of starlight, Pinocchio became a real boy, and Geppetto hugged him with all his heart.",
     }),
     completeStoryMetadata,
   ]),

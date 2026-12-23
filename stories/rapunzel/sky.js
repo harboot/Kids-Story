@@ -40,3 +40,18 @@ export function addSkyDome(THREE, scene, { top, horizon, below = horizon, sun = 
   }
   return { dome, sun: disc };
 }
+
+/** Stars over the upper half of the sky, hidden until a scene raises `material.opacity`. */
+export function addStars(THREE, scene, { count = 110, radius = 84 } = {}) {
+  const points = [];
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.39996, up = .16 + .8 * ((i * .618) % 1), flat = Math.sqrt(1 - up * up);
+    points.push(Math.cos(a) * flat * radius, up * radius, Math.sin(a) * flat * radius);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  const stars = new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xfff8e8, size: 1.1, fog: false, transparent: true, opacity: 0, depthWrite: false }));
+  stars.name = 'Stars';
+  scene.add(stars);
+  return stars;
+}
