@@ -9,6 +9,7 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { cloudMaterial, createCloud, createCloudRing, createFoam, createGulls, createRainbow, createSkyMermaid, createSpiritPair, SPIRIT_LOOKS } from './sky-spirits.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'air');
 
@@ -19,12 +20,12 @@ export const AIR_LAYOUT = Object.freeze({
   hero: { x: 0, y: 3.35, z: -1.8, yaw: 0 },
   clouds: [
     { id: 'cloud-1', x: 0, y: 3.1, z: -1.8, size: 1.5, seed: 3 }, // her cloud
-    { id: 'cloud-2', x: -4.8, y: 2.5, z: -3, size: 1.2, seed: 5 },
-    { id: 'cloud-3', x: 5, y: 2.9, z: -2.6, size: 1.2, seed: 8 },
-    { id: 'cloud-4', x: -2.8, y: 5.8, z: -5.5, size: 1, seed: 11 },
-    { id: 'cloud-5', x: 3.4, y: 6.3, z: -6.5, size: .9, seed: 13 },
-    { id: 'cloud-6', x: -6.5, y: 4.6, z: 3.5, size: 1, seed: 17 },
-    { id: 'cloud-7', x: 6.2, y: 5, z: 4, size: 1, seed: 19 },
+    { id: 'cloud-2', x: -4.4, y: 2.5, z: -2.6, size: 1.1, seed: 5 },
+    { id: 'cloud-3', x: 4.2, y: 2.9, z: -2.2, size: 1.1, seed: 8 },
+    { id: 'cloud-4', x: -6.2, y: 9.5, z: -12, size: 1.8, seed: 11 },
+    { id: 'cloud-5', x: 6.6, y: 10.5, z: -12.5, size: 1.7, seed: 13 },
+    { id: 'cloud-6', x: -14.6, y: 8, z: 8, size: 1.8, seed: 17 },
+    { id: 'cloud-7', x: 14.2, y: 8.6, z: 9, size: 1.8, seed: 19 },
   ],
   pairs: [{ id: 'air-spirits-1', cloud: 1, looks: [0, 1], phase: 0 }, { id: 'air-spirits-2', cloud: 2, looks: [2, 3], phase: 2 }],
   sisters: [{ x: -3.6, y: .2, z: 3.3, yaw: .5, height: 1.42 }, { x: 3.4, y: .2, z: 3.7, yaw: -.5, height: 1.45 }], // a little smaller: she is the largest
@@ -63,6 +64,8 @@ export const FOAM_CINEMATIC = Object.freeze({
   ]),
 });
 
+export const AIR_POSE = playPose({ position: [0, 4.8, 10.5], target: [0, 1.8, 0] });
+
 /**
  * The 14-second opening cinematic follows the story text: the sun rising over the
  * sea, her sisters come up from the waves to say goodbye, the foam where she dived
@@ -85,7 +88,7 @@ export const AIR_INTRO = Object.freeze({
 // Scene 10: the end of the story. Reuses scene 3's sea (in its dawn colours, with
 // the sun in place of the moon), the sisters, the ship and the dolphins.
 export function createAirScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: AIR_INTRO, position: [0, 4.8, 10.5], target: [0, 1.8, 0] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: AIR_INTRO, ...AIR_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: DAWN.sky, fog: [28, 85], fogColor: DAWN.fog,

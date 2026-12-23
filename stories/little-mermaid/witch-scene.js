@@ -8,6 +8,7 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { playPose, stayBefore } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'cave');
 
@@ -33,7 +34,7 @@ export const WITCH_LAYOUT = Object.freeze({
     { id: 'pufferfish-2', x: -4.4, y: 2.2, z: -3.4, yaw: .8, color: 0xffb36b },
     { id: 'pufferfish-3', x: 1.8, y: 3.2, z: -4.6, yaw: 2.6, color: 0xc9e86b },
   ],
-  shark: { radius: 6.8, y: 3.8, speed: .3 }, // circling high round the cave
+  shark: { radius: 5, y: 4.2, speed: .3 }, // circling high round the cave
   crocodile: { x: 1.9, z: 4.9, yaw: -1.1 }, // resting on the sea floor
 });
 const L = WITCH_LAYOUT;
@@ -62,6 +63,8 @@ export const VOICE_CINEMATIC = Object.freeze({
     { t: 5.6, look: [L.hero.x, 2.6, L.hero.z], angle: L.hero.yaw - .2, distance: 2.4, height: .3 },
   ]),
 });
+
+export const WITCH_POSE = playPose();
 
 /**
  * The 12-second opening cinematic follows the story text: down to the glowing
@@ -98,7 +101,8 @@ function addShellStaff(THREE, kit, hand) {
 // Scene 7: the sea witch's cave. Reuses the sea floor shape, the mermaid builder
 // (the witch is a mermaid too) and the fish ideas from scene 1.
 export function createWitchScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WITCH_INTRO });
+  // The camera stays in front of the entrance arch as it turns.
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WITCH_INTRO, ...WITCH_POSE, orbitGround: stayBefore(Math.atan2(GATE.x, GATE.z), 6.2) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: CAVE.fog, fog: [13, 40], fogColor: CAVE.fog,

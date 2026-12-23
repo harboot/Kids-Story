@@ -10,6 +10,7 @@ import { createHarpist, createPartyDecor, createVisitor } from './garden.js';
 import { createVoiceNotes } from './cave.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'party');
 
@@ -59,7 +60,7 @@ export const PARTY_LAYOUT = Object.freeze({
   ],
   // Party accessories on the deck: a buffet table under the tent, balloons at the corners.
   tables: [{ x: -5.8, z: -1.5, yaw: 0 }],
-  balloons: [{ id: 'balloons-1', x: -7, z: -2.6 }, { id: 'balloons-2', x: -7, z: 2.6 }, { id: 'balloons-3', x: 7.1, z: 2.3 }, { id: 'balloons-4', x: 2.6, z: -2.7 }],
+  balloons: [{ id: 'balloons-1', x: -5.2, z: -2.8 }, { id: 'balloons-2', x: -5.2, z: 2.8 }, { id: 'balloons-3', x: 4, z: 2.7 }, { id: 'balloons-4', x: 2.6, z: -2.7 }],
   islands: [{ x: -32, z: -6, size: 1.2, lighthouse: true }, { x: 34, z: -18, size: .9 }, { x: 30, z: 26, size: 1.1 }, { x: -34, z: 20, size: .8 }, { x: 6, z: 40, size: 1, lighthouse: true }],
   distantDolphins: [{ x: 14, z: -16, heading: -2, delay: 1 }, { x: 16, z: -14.5, heading: -2, delay: 1.5 }, { x: -17, z: 12, heading: .8, delay: 3.2 }],
 });
@@ -93,6 +94,8 @@ export const WISH_CINEMATIC = Object.freeze({
   ]),
 });
 
+export const PARTY_POSE = playPose();
+
 /**
  * The 12-second opening cinematic follows the story text: down from the starry sky
  * to the ship full of lanterns, the girl from the beach coming up on deck, the
@@ -115,7 +118,7 @@ export const PARTY_INTRO = Object.freeze({
 // sea, fireworks), the prince and the girl, the dressed Little Mermaid, the harp
 // player and garden visitors from scene 8, and the distant dolphins.
 export function createPartyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PARTY_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PARTY_INTRO, ...PARTY_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: NIGHT.sky, fog: [24, 75], fogColor: NIGHT.fog,

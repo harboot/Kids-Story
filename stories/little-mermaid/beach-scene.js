@@ -10,6 +10,7 @@ import { createShipwreck } from './treasures.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'beach');
 
@@ -24,7 +25,7 @@ export const BEACH_LAYOUT = Object.freeze({
   chapel: { x: -18.5, z: -6.5, yaw: 1.4 }, // far inland, with the village
   // Big rocks along the shore and boulders on the sand (scenery).
   rocks: [{ x: 2.6, z: -3.4, s: 1.3 }, { x: 4.6, z: -5.6, s: 1.6 }, { x: 4.6, z: 6.6, s: 1.4 }, { x: 5.4, z: -.6, s: .9 },
-    { x: -3.6, z: -3, s: .8 }, { x: -6.2, z: 3.6, s: .9 }, { x: .2, z: 7.2, s: .8 }, { x: -2.6, z: 6.2, s: .6 }],
+    { x: -3.6, z: -3, s: .8 }, { x: -12.6, z: 7, s: 1.4 }, { x: .2, z: 7.2, s: .8 }, { x: -2.6, z: 6.2, s: .6 }],
   pelican: { x: 2.6, z: -3.4, yaw: -1.2 }, // standing on the first big rock
   crabs: [{ id: 'crab-1', x: -2.6, z: 3.4, yaw: .6 }, { id: 'crab-2', x: 1.6, z: -1.8, yaw: -2.2, color: 0xf06a3a }],
   wreck: { x: 6.8, z: -2.6, yaw: -1.2 }, // half sunk in the sea
@@ -60,6 +61,8 @@ export const SHORE_CINEMATIC = Object.freeze({
   ]),
 });
 
+export const BEACH_POSE = playPose();
+
 /**
  * The 12-second opening cinematic follows the story text: high over the morning
  * sea, low in the water beside the Little Mermaid as she brings the prince ashore
@@ -82,7 +85,7 @@ export const BEACH_INTRO = Object.freeze({
 // Scene 5: saved on the shore. Reuses the Little Mermaid (who now peeks from
 // behind a rock), the prince and the clam; adds the beach, chapel and girl.
 export function createBeachScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BEACH_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BEACH_INTRO, ...BEACH_POSE, orbitGround: (x, z) => beachHeight(x, z) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: BEACH.sky, fog: [20, 60], fogColor: BEACH.fog,

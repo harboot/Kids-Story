@@ -40,11 +40,11 @@ export function createPartyShip({ THREE, scene, kit, sparkles, sound = () => {},
   batchStaticMeshes(THREE, hull);
 
   // The striped tent over the stern.
-  const tent = addGroup(THREE, ship, 'Party tent', -5, DECK, 0);
-  for (const [px, pz] of [[-1.6, -2.2], [1.6, -2.2], [-1.6, 2.2], [1.6, 2.2]]) mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 6).translate(0, 1.3, 0), dark, px, 0, pz, 1, 1, 1, tent);
+  const tent = addGroup(THREE, ship, 'Party tent', -4.5, DECK, 0);
+  for (const [px, pz] of [[-1.3, -1.8], [1.3, -1.8], [-1.3, 1.8], [1.3, 1.8]]) mesh(new THREE.CylinderGeometry(.06, .06, 2.6, 6).translate(0, 1.3, 0), dark, px, 0, pz, 1, 1, 1, tent);
   const stripes = [matte(0xe5484d), matte(0xfff4e0)];
   for (let k = 0; k < 8; k++) {
-    const roof = mesh(new THREE.CylinderGeometry(0, 2.75, 1.4, 4, 1, true, k * TAU / 8 + Math.PI / 4, TAU / 8), stripes[k % 2], 0, 3.3, 0, 1.15, 1, 1.55, tent);
+    const roof = mesh(new THREE.CylinderGeometry(0, 2.75, 1.4, 4, 1, true, k * TAU / 8 + Math.PI / 4, TAU / 8), stripes[k % 2], 0, 3.3, 0, .72, 1, 1, tent);
     roof.material = stripes[k % 2];
   }
   mesh(kit.round, gold, 0, 4.05, 0, .12, .12, .12, tent);
@@ -67,7 +67,7 @@ export function createPartyShip({ THREE, scene, kit, sparkles, sound = () => {},
   // Lantern strings from the mast top to the bow, the stern and the tent.
   const lanternsGroup = addGroup(THREE, ship, 'Lanterns');
   const top = [mastX, DECK + mastH - .3, 0];
-  const ends = [[L / 2 + 2.8, DECK + 1.2, 0], [-L / 2 + .2, DECK + 2.6, -2.9], [-L / 2 + .2, DECK + 2.6, 2.9], [-3.4, DECK + 3.6, 0], [mastX, DECK + 1.6, -3.1], [mastX, DECK + 1.6, 3.1]];
+  const ends = [[L / 2 - 1.3, DECK + 1.2, 0], [-L / 2 + 1.8, DECK + 2.6, -2.4], [-L / 2 + 1.8, DECK + 2.6, 2.4], [-3.4, DECK + 3.6, 0], [mastX, DECK + 1.6, -3.1], [mastX, DECK + 1.6, 3.1]];
   const lanterns = [], rope = [];
   for (const end of ends) {
     for (let k = 0; k < 8; k++) {

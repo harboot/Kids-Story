@@ -104,15 +104,16 @@ export function checkScaleAndTempo(story, { main, scenery = /^$/, wholeHidden = 
 
 /**
  * Camera clearance for cinematics, in landscape and portrait. Each entry is
- * { name, plan, ground(x, z), reach }: the camera stays within `reach` of the centre,
+ * { name, plan, ground(x, z), reach, pose }: from the scene's `pose` (the standard story
+ * pose when left out) the camera stays within `reach` of the centre,
  * CAMERA_CLEARANCE above `ground` (the floor, water, roofs and props it may pass),
  * and moves less than MAX_CAMERA_STEP per frame. Export the ground function from the
  * scene (next to its layout) so the test never copies the layout by hand.
  */
 export function checkCameraClearance(label, entries) {
-  for (const { name, plan, ground, reach = 30 } of entries) for (const scale of [1, PORTRAIT_SCALE]) {
+  for (const { name, plan, ground, reach = 30, pose } of entries) for (const scale of [1, PORTRAIT_SCALE]) {
     test(`${label}: ${name} keeps the camera clear and smooth (${scale === 1 ? 'landscape' : 'portrait'})`, () => {
-      assertCameraClear(plan, ground, reach, scale);
+      assertCameraClear(plan, ground, reach, scale, pose);
     });
   }
 }

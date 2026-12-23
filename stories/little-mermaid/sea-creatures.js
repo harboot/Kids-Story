@@ -20,7 +20,7 @@ export const CREATURE_LAYOUT = Object.freeze({
   jellyfish: [{ id: 'jellyfish-1', r: 5.5, a: 1.8, y: 4 }, { id: 'jellyfish-2', r: 5, a: 4.2, y: 3.6, color: 0xb9a4ff }],
   fish: [
     { id: 'clownfish', kind: 'clown', count: 3, radius: 3.8, height: 1.6, speed: .9, phase: 0, scale: 1.35 },
-    { id: 'blue-tang', kind: 'tang', count: 3, radius: 6.3, height: 2, speed: .8, phase: 3, scale: 1.2 },
+    { id: 'blue-tang', kind: 'tang', count: 3, radius: 5.8, height: 2, speed: .8, phase: 3, scale: 1.2 },
     { id: 'yellow-tang', kind: 'yellow', count: 1, radius: 5.2, height: 2.8, speed: -1.1, phase: 1.5, scale: 1.2 },
     { id: 'pufferfish', kind: 'puffer', count: 1, radius: 2.9, height: 3.2, speed: .6, phase: 2.2, scale: 1.6 },
   ],

@@ -10,6 +10,7 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createChest, createMirror, createMusicBox, createShipwreck, createSpoon } from './treasures.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'treasures');
 const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
@@ -32,6 +33,8 @@ export const TREASURE_LAYOUT = Object.freeze({
 const L = TREASURE_LAYOUT;
 const at = name => polar(L[name].r, L[name].a);
 const lookAt = (name, y) => { const { x, z } = at(name); return [x, y, z]; };
+
+export const TREASURE_POSE = playPose();
 
 /**
  * The 10-second opening cinematic follows the story text: down from the world
@@ -81,7 +84,7 @@ export const MUSIC_CINEMATIC = Object.freeze({
 // treasures), the Little Mermaid wondering at the things from above, and a few of
 // scene 1's creatures for life.
 export function createTreasureScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: TREASURE_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: TREASURE_INTRO, ...TREASURE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: SEA.water, fog: [14, 44], fogColor: SEA.water,
@@ -106,7 +109,7 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
     createCrab(context, { id: 'crab-1', ...at('crab'), yaw: L.crab.a }),
     createStarfish(context, { id: 'starfish-1', ...at('starfish'), color: 0xff4f6b }),
     createFishSchool(context, { id: 'clownfish', kind: 'clown', count: 3, radius: 4, height: 1.8, speed: .8, phase: 1, scale: 1.35 }),
-    createFishSchool(context, { id: 'blue-tang', kind: 'tang', count: 3, radius: 6.6, height: 2.6, speed: -.7, phase: 2, scale: 1.3 }),
+    createFishSchool(context, { id: 'blue-tang', kind: 'tang', count: 3, radius: 5.6, height: 2.6, speed: -.7, phase: 2, scale: 1.3 }),
   ];
   const thing = id => things.find(t => t.id === id);
   const treasure = { spoon: thing('spoon'), mirror: thing('mirror'), musicBox: thing('music-box') };
