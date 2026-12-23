@@ -6,7 +6,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { addShortHair, createPerson } from './characters.js';
 import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
 import { createHorse, createRiders } from './horse.js';
@@ -296,7 +297,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.home,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       rapunzel, mother, father, horse,

@@ -6,7 +6,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { addShortHair, createPerson } from './characters.js';
 import { addRabbit } from './critters.js';
 import { metadata } from './metadata.js';
@@ -329,7 +330,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.away,
     tapTargets: [
       { ...rapunzel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       prop('sparrow', sparrow, .28, .12, flight, 'chirp'),
