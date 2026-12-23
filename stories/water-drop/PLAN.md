@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1 selesai dibuat** (2026-12-24 WIB). Scene 2–10 dan penutup belum.
+Status: **persiapan dan scene 1–2 selesai dibuat** (2026-12-24 WIB). Scene 3–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -10,7 +10,7 @@ Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per 
 - **Plip menjadi pusat kamera** di setiap scene (`dropPose` di `camera.js`), juga saat ia menjadi uap, awan, atau hujan.
 - Pembuka paling lama 14 detik, satu teks pendek per scene. Ketukan pada Plip bergantian memutar tiga aksi, dan
   sebisa mungkin tiap aksi memperlihatkan sifat air yang benar (terapung, membiaskan cahaya, menyatu kembali).
-- Ketuk Plop: sudut pandang setetes air, tombol BACK untuk kembali.
+- Ketuk Plop: animasi saja (dua lompatan, berputar, salto, bergantian), tanpa pindah sudut pandang kamera (keputusan pengguna, 2026-12-24 WIB).
 - Tiap scene punya tempat, cuaca, dan waktu sendiri. Langit berawan, permukaan tidak satu warna, banyak benda kecil yang bergerak sendiri.
 - Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit.
 
@@ -31,13 +31,18 @@ scene1: The Big Blue Sea (`sea`) — selesai
   meregangkan badan, dan melambai → satu ombak besar mengangkat Plip dan Plop → matahari menghangatkan Plip sampai ia berkilau → bersorak.
 - Klik Plip, bergantian: berselancar di ombak besar; menjadi bening dan membuat pelangi dari sinar matahari; pecah menjadi
   delapan tetes kecil yang menari lalu menyatu lagi.
-- Klik lain: Plop (sudut pandang tetes air), matahari, lumba-lumba, penyu, paus, perahu layar, pelampung dan camar, ikan terbang,
+- Klik lain: Plop, matahari, lumba-lumba, penyu, paus, perahu layar, pelampung dan camar, ikan terbang,
   kepiting, gurita, pulau kelapa, mercusuar.
 - Teks: "Plip is a tiny drop of water in the big blue sea. Good morning, Sun! The warm light tickles, and Plip feels lighter and lighter."
 
-scene2: Up, Up and Away (`rising`)
+scene2: Up, Up and Away (`rising`) — selesai
 - Lokasi: dari permukaan laut naik ke langit siang, laut makin jauh di bawah.
-- Cinematic: Plip makin ringan dan bening → berubah menjadi uap yang berputar → melayang melewati camar dan layang-layang → makin tinggi, udara makin sejuk.
+- Cinematic (13,9 detik): sinar matahari menghangatkan Plip → Plip, lalu Plop, berubah menjadi uap yang berputar → melayang melewati
+  awan, camar, dan layang-layang, laut makin kecil → udara makin sejuk → bersorak.
+- Klik Plip, bergantian: berputar seperti pusaran kecil; angin sejuk membuatnya menjadi tetes lagi sampai matahari menguapkannya
+  kembali; uapnya menggambar hati, ikan, dan bintang.
+- Klik lain: Plop, matahari, balon udara berisi kelinci, layang-layang, awan kecil, camar, pesawat merah, dan jauh di bawah
+  pulau kelapa, mercusuar, perahu layar, paus.
 - Teks: "Whoosh! The Sun turns Plip into vapour, light as air. Up, up and away!"
 
 scene3: A Cloud of Friends (`cloud`)

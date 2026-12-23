@@ -41,14 +41,14 @@ export const REST = Object.freeze({
   x: 0, y: 0, z: 0, yaw: 0, lean: 0, roll: 0, // where it is; lean forward, roll to its side
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, // arms up, 0..1; wave of the right arm
-  sleep: 0, open: 0, warm: 0, clear: 0, // eyes shut, mouth open, glowing in the sun, see-through
+  sleep: 0, open: 0, warm: 0, clear: 0, vapour: 0, // eyes shut, mouth open, glowing in the sun, see-through, pale and footless like mist
 });
 
 export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
   const look = LOOKS[who], { mesh, round, matte } = kit, object = addGroup(THREE, scene, look.name), body = addGroup(THREE, object, `${look.name} body`);
   object.rotation.order = body.rotation.order = 'YXZ';
   const wet = extra => new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0xa8dcf4, shininess: 70, transparent: true, opacity: .93, ...extra });
-  const water = wet({ vertexColors: true }), limb = wet({ color: look.limb }), glow = new THREE.Color(0xffa040), wide = look.round;
+  const water = wet({ vertexColors: true }), limb = wet({ color: look.limb }), glow = new THREE.Color(0xffa040), pale = new THREE.Color(0xd8f0ff), wide = look.round;
   mesh(dropGeometry(THREE, look), water, 0, 0, 0, 1, 1, 1, body).name = `${look.name} water`;
   const onSkin = (x, y, out = 0) => { const r = radiusAt(y) * wide; return [x, y, Math.sqrt(Math.max(0, r * r - x * x)) + out]; };
   const put = (parent, tint, [x, y, z], a, b, c) => mesh(round, matte(tint), x, y, z, a, b, c, parent);
@@ -71,7 +71,7 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
   // Arms and feet.
   const bone = new THREE.CylinderGeometry(.1, .075, .42, 10).translate(0, -.2, 0);
   const arms = [-1, 1].map(s => { const arm = addGroup(THREE, body, s < 0 ? 'Left arm' : 'Right arm', s * .72 * wide, .8, .14); mesh(bone, limb, 0, 0, 0, 1, 1, 1, arm).name = 'Arm'; mesh(smooth, limb, 0, -.46, 0, .125, .125, .125, arm).name = 'Hand'; return arm; });
-  for (const s of [-1, 1]) mesh(smooth, limb, s * .3, .05, .22, .17, .1, .23, body).name = 'Foot';
+  const feet = [-1, 1].map(s => { const foot = mesh(smooth, limb, s * .3, .05, .22, .17, .1, .23, body); foot.name = 'Foot'; return foot; });
   if (look.shell) { // the pink shell that travels all the way round and home again
     const y = 1.62, shell = addGroup(THREE, body, 'Shell clip', curlAt(y) + .02, y, radiusAt(y) + .02); shell.rotation.set(-.5, 0, -.35);
     for (let i = 0; i < 5; i++) { const a = (i - 2) * .42, rib = put(shell, i % 2 ? 0xffc4dc : look.shell, [Math.sin(a) * .12, Math.cos(a) * .12, 0], .055, .13, .045); rib.rotation.z = -a; }
@@ -94,7 +94,8 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
       const shut = Math.max(p.sleep, blink > 4.12 ? 1 - Math.abs(blink - 4.21) / .09 : 0);
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = shut < .9; lid.visible = !eye.visible; }
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
-      for (const skin of [water, limb]) { skin.opacity = lerp(.93, .5, p.clear); skin.emissive.copy(glow).multiplyScalar(.34 * p.warm); }
+      for (const skin of [water, limb]) { skin.opacity = lerp(.93, .5, Math.max(p.clear, .8 * p.vapour)); skin.emissive.copy(glow).multiplyScalar(.34 * p.warm); skin.emissive.r += pale.r * .4 * p.vapour; skin.emissive.g += pale.g * .4 * p.vapour; skin.emissive.b += pale.b * .4 * p.vapour; }
+      for (const foot of feet) foot.visible = p.vapour < .5;
     },
     reset() { time = blink = 0; Object.assign(pose, REST); },
   };
@@ -102,9 +103,9 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
 }
 
 /** Eight tiny drops with faces that dance in a ring: `show(place)` with place(i) = [position, size, yaw]. */
-export function createLittleDrops(THREE, scene, count = 8) {
+export function createLittleDrops(THREE, scene, { count = 8, misty = false } = {}) {
   const { size, ...look } = LOOKS.plip, tiny = dropGeometry(THREE, { ...look, sides: 14 }), smooth = new THREE.SphereGeometry(1, 10, 8);
-  const bodies = createInstances(THREE, scene, 'Little drops', tiny, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xa8dcf4, shininess: 70 }), count);
+  const bodies = createInstances(THREE, scene, 'Little drops', tiny, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xa8dcf4, shininess: 70, ...(misty ? { transparent: true, opacity: .6, emissive: 0x4a5c66 } : {}) }), count);
   const eyes = createInstances(THREE, scene, 'Little eyes', smooth, new THREE.MeshLambertMaterial({ color: 0x17284a }), count * 2);
   const smiles = createInstances(THREE, scene, 'Little smiles', new THREE.TorusGeometry(.12, .03, 5, 10, Math.PI).rotateZ(Math.PI), new THREE.MeshLambertMaterial({ color: 0x17284a }), count);
   const eyeZ = Math.sqrt(radiusAt(.96) ** 2 - .27 ** 2), all = [bodies, eyes, smiles];
