@@ -132,7 +132,7 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
   stars.name = 'Stars';
   scene.add(stars);
   const sound = createStorySound(audio);
-  const set = createTowerClearing(THREE, scene, kit, { grass: 0x627a5e, moss: 0x56704e, windowLight: 0xffe09a, roomGlow: 0xffd28c });
+  const set = createTowerClearing(THREE, scene, kit, { grass: 0x627a5e, moss: 0x56704e, windowLight: 0xffe09a, roomGlow: 0xffd28c, stream: L.stream });
 
   // The stream: flat water following its bends, pebbles and reeds on the banks.
   const brook = addGroup(THREE, scene, 'Little stream');

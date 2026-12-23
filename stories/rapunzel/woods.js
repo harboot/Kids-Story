@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBirch, addOak } from './garden.js';
 import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addFrog, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
+import { addWoodsGround } from './ground.js';
 
 // Scene 3's set: a forest road crossing a clear stream on a humped stone bridge, at
 // midday with light through the leaves. The stream runs along x; the bridge spans it
@@ -56,7 +57,9 @@ export function createWoods(THREE, scene, kit) {
   const S = W.stream, B = W.bridge;
   // The forest floor, and the stream winding over it: water on a darker bed that shows
   // as a muddy edge, laid in short pieces that follow its bends.
-  mesh(box, matte(0x7a9a5c), 0, -.19, 0, 100, .35, 100, land);
+  // The dirt road, which runs to the bridge from both sides, is part of the floor's pattern.
+  const road = [[[0, 9.6], [0, B.to - .4]], [[0, B.from + .4], [0, B.from - 9]], [[.4, B.to + 1.2], [6.4, B.to + 1.2]]];
+  addWoodsGround(THREE, land, { road, streamZ, width: S.width });
   const water = new THREE.MeshLambertMaterial({ color: 0x6fb4c8 });
   const stream = addGroup(THREE, scene, 'Stream');
   const bed = matte(0x5e7a5a), step = 1.4;
@@ -87,12 +90,6 @@ export function createWoods(THREE, scene, kit) {
     if (i % 3 === 0) mesh(box, matte(0x6a8a44), x + .3, .35, z + side * (S.width / 2 + .3), .04, .7, .04, land);
     if (i % 5 === 1) mesh(round, matte(0x4f7a42), x - .2, .22, z + side * (S.width / 2 + .55), .45, .3, .4, land);
   }
-  // The dirt road runs to the bridge from both sides.
-  const road = matte(0xbba27a);
-  mesh(box, road, 0, -.005, B.to + 4.5, 1.6, .02, 9, land);
-  mesh(box, road, 0, -.005, B.from - 4.5, 1.6, .02, 9, land);
-  mesh(box, road, 3.5, -.004, B.to + 1.2, 6, .02, 1.3, land);
-
   // The humped stone bridge: a deck of slabs following the arch, parapets, and the arch below.
   const bridge = addGroup(THREE, scene, 'Stone bridge');
   const stone = matte(0xa49e90), stoneDark = matte(0x8d877b), moss = matte(0x6d8d50);
@@ -119,15 +116,10 @@ export function createWoods(THREE, scene, kit) {
   }
 
   // Trees: oaks and birches, a denser ring behind them so no bare grass shows to the
-  // horizon, and sun patches on the ground.
+  // horizon.
   const trees = addGroup(THREE, scene, 'Forest trees');
   W.trees.forEach(([x, z, h], i) => (i % 4 === 3 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
   W.backTrees.forEach(([x, z, h], i) => (i % 5 === 2 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i + 1)));
-  const sun = matte(0xb4cc7e);
-  for (let i = 0; i < 16; i++) {
-    const a = i * 2.3, r = 2.6 + (i % 6) * 1.2;
-    mesh(round, sun, Math.sin(a) * r, .005, Math.cos(a) * r + 1.5, .8, .02, .6, land);
-  }
   // Undergrowth: ferns, bushes, mossy rocks, mushrooms and a fallen log.
   const greens = [matte(0x4f7a42), matte(0x5d8a4a), matte(0x46703c)];
   for (let i = 0; i < 26; i++) {
