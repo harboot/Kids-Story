@@ -13,16 +13,18 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave, cheer (both arms up), clap, sit, carry (a tray in both arms), nod,
 //   scoop (bending down, the right hand in a sack), palm (the right hand held out in front),
-//   pouch (the right hand at the pouch on the belt), brim (both hands at the hat)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'scoop', 'palm', 'pouch', 'brim']);
+//   pouch (the right hand at the pouch on the belt), brim (both hands at the hat),
+//   straps (both hands on the straps of a backpack)
+// A look with `idle: 'straps'` holds that pose now and then while its arms are free, rocking a little.
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'scoop', 'palm', 'pouch', 'brim', 'straps']);
 const REACTION = 2.4, SPEED = 2.4;
-const ARMS = ['wave', 'cheer', 'clap', 'carry', 'scoop', 'palm', 'pouch', 'brim'];
+const ARMS = ['wave', 'cheer', 'clap', 'carry', 'scoop', 'palm', 'pouch', 'brim', 'straps'];
 
 export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const { id, height } = look, k = height / 1.82, headSize = look.headSize ?? 1.15;
   const rig = createHumanoidCharacter({
     version: 1, id,
-    body: { height, preset: look.preset ?? 'normal', headSize },
+    body: { height, preset: look.preset ?? 'normal', headSize, armThickness: look.armThickness ?? 1 },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.15, ...look.face },
     skin: { color: look.skin }, hair: look.hair, clothing: look.clothing,
   });
@@ -40,11 +42,11 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
   const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
     apply(t, v) { for (const name of POSES) wanted[name] = name === reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
     rest() { for (const name of POSES) wanted[name] = 0; } });
-  let time = x + z, swing = 0;
+  let time = x + z, swing = 0, resting = 0;
 
   const person = {
     id, name: look.name, object, body, rig, joint, hit, travel, gear, height,
-    get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
+    get busy() { return tap.active || POSES.some(name => name !== look.idle && shown[name] > .03); },
     /** How strongly a pose shows now, from the scene or a reaction. */
     pose: name => Math.max(travel[name], shown[name]),
     onTap() { const v = tap.trigger(); sound(look.sounds?.[v] ?? (v ? 'cheer' : 'hello')); },
@@ -54,6 +56,10 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       tap.update(step);
       // A second tap mid-reaction blends over instead of jumping.
       for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
+      if (look.idle) {
+        const free = POSES.every(name => travel[name] < .02 && wanted[name] === 0), want = free ? hold((time - x - z) % 9, [.6, 6.4], .8) : 0;
+        resting += Math.max(-SPEED * step, Math.min(1.4 * step, want - resting)); shown[look.idle] = Math.max(shown[look.idle], resting);
+      }
       const p = person.pose, busyArms = Math.min(1, ARMS.reduce((sum, name) => sum + p(name), 0)), still = 1 - Math.min(1, travel.walk);
       const cheer = p('cheer'), clap = p('clap'), sit = p('sit'), scoop = p('scoop'), palm = p('palm'), pouch = p('pouch'), brim = p('brim'), nod = p('nod');
       rig.reset();
@@ -76,13 +82,18 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       turn('rightShoulder', -1.02 * scoop, 0, .08 * scoop); turn('rightElbow', -.12 * scoop);
       turn('rightShoulder', -.85 * palm, 0, .1 * palm); turn('rightElbow', -.95 * palm);
       turn('rightShoulder', 0, 0, .12 * pouch); turn('rightElbow', -.75 * pouch, 0, .2 * pouch);
+      const straps = p('straps');
+      if (straps > .001) {
+        for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, 0, -s * .5 * straps, s * .33 * straps); turn(`${side}Elbow`, -2.2 * straps); }
+        turn('spine', 0, 0, .05 * straps * Math.sin(time * 1.7)); turn('head', 0, 0, .07 * straps * Math.sin(time * 1.7 + .8));
+      }
       face.update(step, { expression: cheer > .5 && look.child ? 'surprised' : 'smile', closed: false, talking: false });
       gear.update?.(step, person);
     },
     reset() {
       tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset();
       for (const name of POSES) shown[name] = 0;
-      time = x + z; swing = 0; object.visible = true;
+      time = x + z; swing = resting = 0; object.visible = true;
       gear.reset?.();
       person.update(0);
     },

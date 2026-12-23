@@ -95,3 +95,30 @@ test('seed shop: with reduced motion the scene opens on its settled pose', () =>
   const hero = scene.scene.getObjectByName('Pak Tani').position;
   assert.ok(Math.hypot(hero.x - L.hero.x, hero.z - L.hero.z) < .01);
 });
+
+test('the rice pot: no two level faces share a height, so the soil never flickers', () => {
+  const b = open(); b.scene.scene.updateMatrixWorld(true);
+  const levels = []; // [height, colour, area] of every upward face near the middle of the pot
+  const pot = b.find('Rice pot'), p = new THREE.Vector3(), q = new THREE.Vector3(), r = new THREE.Vector3();
+  pot.traverse(mesh => {
+    if (!mesh.isMesh || mesh.material.visible === false || mesh.parent !== pot) return;
+    const at = mesh.geometry.attributes.position, index = mesh.geometry.index;
+    for (let i = 0; i < (index ?? at).count; i += 3) {
+      const corners = [p, q, r].map((v, n) => v.fromBufferAttribute(at, index ? index.getX(i + n) : i + n).applyMatrix4(mesh.matrixWorld));
+      if (Math.max(...corners.map(c => c.y)) - Math.min(...corners.map(c => c.y)) > 1e-4) continue;
+      const area = q.clone().sub(p).cross(r.clone().sub(p)).length() / 2; if (area > .005) levels.push([p.y, mesh.material.color.getHex()]);
+    }
+  });
+  assert.ok(levels.length > 0);
+  for (const [y, color] of levels) assert.ok(!levels.some(([other, tint]) => tint !== color && Math.abs(other - y) < .008), `two faces at height ${y.toFixed(3)}`);
+  b.loader.unload();
+});
+
+test('Shania blinks, holds the straps of her backpack while she waits, and lets go to cheer', () => {
+  const b = open(), eye = b.find('Shania eye'), hand = () => { b.scene.scene.updateMatrixWorld(true); const wrist = b.find('Shania').getObjectByName('leftWrist'), chest = b.find('Shania').getObjectByName('chest'); return chest.worldToLocal(wrist.getWorldPosition(new THREE.Vector3())); };
+  b.run(S.settle + .5); let blinks = false, held = false;
+  for (let i = 0; i < 60 * 10; i++) { b.scene.update(1 / 60); if (eye.scale.y < .3) blinks = true; const h = hand(); if (Math.abs(h.x) < .19 && h.z > .12 && Math.abs(h.y) < .12) held = true; }
+  assert.ok(blinks && held, `blinks ${blinks}, holds ${held}`);
+  b.target('shania').onTap({}); b.run(1.2); assert.ok(hand().y > .3, 'arms up');
+  b.loader.unload();
+});
