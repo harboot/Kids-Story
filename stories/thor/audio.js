@@ -69,6 +69,10 @@ export const SOUNDS = Object.freeze({
   bloom: bell([74, 78, 83, 86], .02, { step: .18, duration: .6 }),
   dance: bell([69, 74, 72, 76, 74, 81], .022, { step: .22, duration: .35, wave: 'triangle' }),
   swan: [tone(58, 63, .2, .03), tone(60, 65, .3, .03, .3), noise(62, 54, .5, .02, .1, .9)],
+  curtsy: [tone(57, 62, .2, .03), tone(62, 66, .3, .03, .24), ...bell([81, 86], .016, { step: .14, duration: .4 }).map(([p, o, at]) => [p, o, at + .4])],
+  wedding: bell([69, 74, 74, 74, 69, 76, 73, 74], .022, { step: .27, duration: .5, wave: 'triangle' }),
+  puff: [noise(60, 80, .45, .04, 0, .8, .1), noise(76, 66, .4, .022, .35, .8)],
+  coo: [tone(62, 65, .22, .026), tone(65, 61, .4, .026, .26), noise(64, 54, .5, .022, .2, 1, .1)],
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 

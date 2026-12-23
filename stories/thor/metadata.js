@@ -20,6 +20,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'freya',
   title: 'Asking Freya',
   text: 'Thor brought Freya his prettiest flowers. “Please, will you marry the giant?” he begged. “NO!” Freya snorted, so hard that her golden necklace swung and all the petals flew away.',
+}), Object.freeze({
+  id: 'bride',
+  title: 'The Funny Bride',
+  text: 'Loki had a clever plan: Thor would dress up as the bride! Freya lent him a long white dress and her golden necklace. But the veil was much too short to hide his big red beard.',
 })]);
 
 export const metadata = Object.freeze({

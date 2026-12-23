@@ -19,7 +19,7 @@ export const FREYA_POSES = Object.freeze(['walk', 'wave', 'sniff', 'refuse', 'sh
 export const FREYA_HEIGHT = 1.66;
 const REACTION = 2.6, SPEED = 1.5, REACTIONS = Object.freeze(['giggle', 'proud']);
 
-export function createFreya(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
+export function createFreya(THREE, scene, kit, { x = 0, z = 0, yaw = 0, necklace = true, sound = () => {} } = {}) {
   const { mesh, round } = kit;
   const rig = createHumanoidCharacter({
     version: 1, id: 'freya',
@@ -44,10 +44,11 @@ export function createFreya(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = 
   const braids = [-1, 1].map(s => { const braid = addGroup(THREE, head, 'Freya braid', s * .135, -.03, .06); for (let i = 0; i < 7; i++) for (const w of [-1, 1]) mesh(round, (i + (w > 0 ? 1 : 0)) % 2 ? hair : light, w * .016, -i * .055, 0, .036 - i * .0018, .036, .036, braid).rotation.z = w * .5; mesh(new THREE.CylinderGeometry(.032, .032, .03, 10), gold, 0, -.385, 0, 1, 1, 1, braid); mesh(new THREE.ConeGeometry(.032, .09, 6).rotateX(Math.PI), light, 0, -.44, 0, 1, 1, 1, braid); return { braid, s }; });
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, petal = lambert(THREE, [0xf27a9a, 0xffffff, 0xf8cc58, 0xb49af0][i % 4]); mesh(round, petal, Math.sin(a) * .148, .19 + .012 * Math.cos(a), Math.cos(a) * .138, .042, .036, .042, head); mesh(round, i % 4 === 2 ? cream : gold, Math.sin(a) * .178, .2, Math.cos(a) * .168, .014, .014, .014, head); mesh(round, leaf, Math.sin(a + .26) * .15, .175, Math.cos(a + .26) * .14, .034, .012, .02, head).rotation.y = a; }
 
-  // The necklace: a golden band with five drops of amber that swing.
+  // The necklace: a golden band with five drops of amber that swing (hidden while Thor borrows it).
+  const jewel = addGroup(THREE, chest, 'Freya necklace'); jewel.visible = necklace;
   const amber = lambert(THREE, 0xffb030, { emissive: 0x000000 }), shine = new THREE.Color(0xff9a20);
-  mesh(new THREE.TorusGeometry(.098, .014, 5, 18).rotateX(Math.PI / 2 - .5), gold, 0, .165, .055, 1, 1, 1, chest);
-  const drops = [-2, -1, 0, 1, 2].map(i => { const drop = addGroup(THREE, chest, 'Amber drop', i * .042, .118 + Math.abs(i) * .014, .148 - Math.abs(i) * .011), big = i ? .021 : .03; mesh(round, gold, 0, -.008, 0, .011, .011, .011, drop); mesh(round, amber, 0, -.02 - big, 0, big, big * 1.3, big * .8, drop); return { drop, i }; });
+  mesh(new THREE.TorusGeometry(.098, .014, 5, 18).rotateX(Math.PI / 2 - .5), gold, 0, .165, .055, 1, 1, 1, jewel);
+  const drops = [-2, -1, 0, 1, 2].map(i => { const drop = addGroup(THREE, jewel, 'Amber drop', i * .042, .118 + Math.abs(i) * .014, .148 - Math.abs(i) * .011), big = i ? .021 : .03; mesh(round, gold, 0, -.008, 0, .011, .011, .011, drop); mesh(round, amber, 0, -.02 - big, 0, big, big * 1.3, big * .8, drop); return { drop, i }; });
   // The flower she smells.
   const flower = addGroup(THREE, joint('rightWrist'), 'Freya flower', 0, -.08, .02); flower.rotation.x = 2.4; mesh(new THREE.CylinderGeometry(.008, .01, .26, 5), leaf, 0, .06, 0, 1, 1, 1, flower); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(round, cream, Math.sin(a) * .04, .2, Math.cos(a) * .04, .032, .016, .032, flower); } mesh(round, gold, 0, .21, 0, .026, .02, .026, flower);
 
