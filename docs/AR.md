@@ -147,6 +147,12 @@ Malin Kundang opts in on his last scene (11, The Complete Story) with
 low slab (80 cm tall), with nine shore rocks round him, the front ones low. No animation
 (user, 2026-12-23). Each rock has its own small shadow. Not yet validated on Android.
 
+From Seed to Rice opts in on its last scene (11, The Complete Story) with
+`stories/seed-to-rice/ar-adapter.js`: the truck of scene 6, 80 cm long and full of rice sacks,
+with its driver and the dog. A 26 second program: he honks and waves, a wave runs through the
+sacks, the top sacks leap up, turn and land again, and the truck drives half a metre forward and
+back. With reduced motion it stands still and only the driver waves. Not yet validated on Android.
+
 Danau Toba opts in on its last scene (11, The Complete Story) with
 `stories/danau-toba/ar-adapter.js`: the golden fish (46 cm) swims a round of about 1.1 m in
 the real floor as if it were water, dives, leaps half a meter out of it and slips back in,

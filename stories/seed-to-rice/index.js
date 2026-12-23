@@ -1,4 +1,7 @@
-import { metadata } from './metadata.js';
+import { createReadingScene } from '../../core/story-reading.js';
+import { createRiceTruckAR } from './ar-adapter.js';
+import { closing, metadata } from './metadata.js';
+import { reading } from './reading.js';
 import { createDinnerScene } from './dinner-scene.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { createHarvestScene } from './harvest-scene.js';
@@ -12,6 +15,8 @@ import { createWarehouseScene } from './warehouse-scene.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createRiceTruckAR },
+  arText: { character: 'the rice truck', place: 'Place Truck' },
   load() {
     return { sceneFactories: [
       { id: 'seed-shop', build: createShopScene },
@@ -24,6 +29,7 @@ export default {
       { id: 'market', build: createMarketScene },
       { id: 'kitchen', build: createKitchenScene },
       { id: 'dinner', build: createDinnerScene },
+      createReadingScene(reading, closing),
     ] };
   },
 };

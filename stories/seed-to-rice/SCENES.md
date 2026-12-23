@@ -99,3 +99,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
   `eaten`, `hop`), warung (`warung.lid`, `warung.out` dalam detik sejak mangkuknya keluar), dan benda ketuk.
 - `TRICKS`: `fireworks` (`createFireworks`), `tumpeng` (`createTumpeng`), `shadows` (`createShadowPlay`, enam bayangan).
 - Ketuk warung: `MACHINE` dan `MACHINE_CINEMATIC`. Scene ini memakai 698 dari batas 700 mesh: gabungkan benda sebelum menambah yang baru.
+
+## Scene 11 — The Complete Story (`reading.js`, `ar-adapter.js`)
+
+- Halaman bacaan bersama dari `core/story-reading.js`; teks kartunya sendiri ada di `closing` (`metadata.js`).
+- AR memakai truk scene 6 (`createRiceTruck`) tanpa anak ayam dan layang-layang, ditambah goni di sisi depan (`FRONT`). Tes: `tests/ar-rice-truck.test.mjs`.
