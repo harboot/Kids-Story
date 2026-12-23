@@ -93,6 +93,16 @@ export const LOOKS = Object.freeze({
       const { mesh, box, matte } = kit, sun = matte(0xffd24a);
       mesh(new THREE.SphereGeometry(.166 * head, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), sun, 0, .15 * head, -.012 * head, 1, .8, 1, joint('head')); mesh(box, matte(0xe0a828), 0, .16 * head, .19 * head, .2 * head, .02 * head, .13 * head, joint('head'));
     } },
+  sailor: { id: 'sailor', name: 'Sailor', height: 1.84, preset: 'normal', skin: '#b87a50', hair: { style: 'short', color: '#4a2c1c' },
+    face: { facialHair: 'goatee', facialHairColor: '#4a2c1c' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#fffaf0' }, bottom: { style: 'trousers', color: '#2f4a7a' }, footwear: { style: 'shoes', color: '#2a2e38' } },
+    reactions: ['wave', 'cheer'],
+    dress({ THREE, kit, joint, k, head }) { // blue stripes, a red scarf and a round white cap
+      const { mesh, matte } = kit, chest = joint('chest'), white = matte(0xffffff);
+      for (const y of [-.1, -.02, .06, .14]) mesh(new THREE.CylinderGeometry(.172 * k, .172 * k, .03 * k, 14, 1, true), matte(0x3f78c8), 0, y * k, 0, 1, 1, .8, chest);
+      mesh(new THREE.TorusGeometry(.085 * k, .024 * k, 6, 16).rotateX(Math.PI / 2), matte(0xe8503c), 0, .222 * k, 0, 1, 1, .9, chest);
+      mesh(new THREE.CylinderGeometry(.19 * head, .17 * head, .09 * head, 16), white, 0, .25 * head, -.012 * head, 1, 1, 1, joint('head')); mesh(new THREE.CylinderGeometry(.163 * head, .163 * head, .06 * head, 16), matte(0x2f4a7a), 0, .19 * head, -.012 * head, 1, 1, 1, joint('head'));
+    } },
   packer: { id: 'packer', name: 'Packer', height: 1.7, preset: 'female', skin: '#c08a62', hair: { style: 'bun', color: '#2a1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#5ac0a8' }, bottom: { style: 'trousers', color: '#7a5a88' }, footwear: { style: 'shoes', color: '#5a4030' } },
     reactions: ['wave', 'clap'],

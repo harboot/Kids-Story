@@ -25,6 +25,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'road',
   title: 'On the Road',
   text: 'Beep, beep! The truck carries the rice past villages, over hills and across the big bridge.',
+}), Object.freeze({
+  id: 'harbour',
+  title: 'The Harbour',
+  text: 'Up go the sacks, high in the air! The big ship takes the rice across the sea.',
 })]);
 export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Seed to Rice',
   canvasLabel: 'From Seed to Rice interactive 3D story', scenes });

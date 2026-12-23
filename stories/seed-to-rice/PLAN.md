@@ -78,6 +78,8 @@ scene7: The Harbour (`harbour`)
 - Lokasi: pelabuhan di sore jingga.
 - Cinematic: crane mengangkat jaring berisi goni → goni masuk ke kapal → kapal membunyikan klakson dan berlayar.
 - Teks: "Up go the sacks, high in the air! The big ship takes the rice across the sea."
+- Klik Pak Tani, bergantian: lumba-lumba melompat; ia naik ayunan crane di atas laut; lampion terbang ke langit sore.
+- Klik crane: cinematic pendek, crane memindahkan jaring goni dari truk ke dermaga, lalu kembali lagi.
 
 scene8: The City Market (`market`)
 - Lokasi: pasar dan supermarket di kota dengan gedung tinggi.

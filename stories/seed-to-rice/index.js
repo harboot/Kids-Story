@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createHarbourScene } from './harbour-scene.js';
 import { createHarvestScene } from './harvest-scene.js';
 import { createMillScene } from './mill-scene.js';
 import { createPlantingScene } from './planting-scene.js';
@@ -16,6 +17,7 @@ export default {
       { id: 'mill', build: createMillScene },
       { id: 'warehouse', build: createWarehouseScene },
       { id: 'road', build: createRoadScene },
+      { id: 'harbour', build: createHarbourScene },
     ] };
   },
 };

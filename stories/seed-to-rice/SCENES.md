@@ -69,3 +69,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - `ricetruck.js` — truk, sopir, `LOAD` (letak goni), anjing, anak ayam, layang-layang. `deck` ikut miring dengan jalan.
 - `roadlife.js` — skuter, minibus, kereta, balon udara; juga `createBloom` dan `createBunch` untuk aksi Pak Tani.
 - `TRICKS`: `fly` (`country.lift` menurunkan negerinya), `bloom`, `dance`. `drivenAt(t)` adalah perjalanan dalam pembuka.
+
+## Scene 7 — The Harbour (`harbour-scene.js`)
+
+- `harbour.js` — `QUAY` (letak), dermaga, laut (`createSea`), kapal (`ship`: `x`, `z`, `yaw`, `stowed`, `steam`, `moving`), benda ketuk,
+  lumba-lumba dan lampion.
+- Crane memakai pose `{ yaw, reach, hook }`: `crane.over([x, z], y, turns)` membuatnya, `haul(a, b, u, high)` satu angkatan penuh,
+  `crane.at` letak kaitnya. `turns: -1` untuk truk berarti lewat atas laut, bukan di atas anak-anak.
+- `TRICKS`: `dolphins`, `ride`, `lanterns`. Ketuk crane: `MACHINE` dan `MACHINE_CINEMATIC`; jaring kedua berganti tempat (`onTruck`).
