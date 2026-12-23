@@ -7,6 +7,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSetGround, worryTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { metadata } from './metadata.js';
@@ -243,7 +244,7 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.worry,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'oil-lamp', object: lamp, hit: createHitBox(THREE, lamp, { y: 1.4, radius: .45 }), onTap() { if (!flare.active) flare.start(); sound('fireflies'); } },

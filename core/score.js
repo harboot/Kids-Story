@@ -18,7 +18,7 @@ import { INSTRUMENTS, createNoise } from './instruments.js';
 // The sections play in order and then loop; the last notes and the room's echo ring on
 // over the start, so the loop has no seam. Rendering needs no browser.
 export const SCORE_RATE = 24000;
-const TAIL = 2.6; // seconds that may ring past the loop's end
+const TAIL = 4; // seconds that may ring past the loop's end
 const defaultLoudness = .022, peakLimit = .5;
 
 export const isBandScore = score => Array.isArray(score?.sections);

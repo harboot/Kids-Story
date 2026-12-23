@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
+import { MUSIC } from './music.js';
 import { createSetGround, fleeTint } from './ground.js';
 import { addTropicalFlanks } from './landscape.js';
 import { metadata } from './metadata.js';
@@ -199,7 +200,7 @@ export function createFleeScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    update, reset,
+    update, reset, music: MUSIC.flee,
     tapTargets: [
       { id: 'unfinished-stone', object: stone, hit: createHitBox(THREE, stone, { radius: .6 }), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'river-frog', object: frog, hit: createHitBox(THREE, frog, { y: .15, radius: .45 }), onTap() { if (!hop.active) hop.start(); sound('mouseNibble'); } },
