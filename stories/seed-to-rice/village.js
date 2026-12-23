@@ -19,6 +19,18 @@ export const FIELDS = Object.freeze([-1, 1].flatMap(side => [18.6, 26.4, 34.2, 4
 /** True where the country is taken (road, houses, fields), for the scattered plants. */
 const taken = (x, z, yard) => Math.abs(z - ROAD.z) < ROAD.half + 1 || Math.hypot(x, z + 2) < yard || HOUSES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 4) || FIELDS.some(([fx, fz, w, d]) => Math.abs(x - fx) < w / 2 + .3 && Math.abs(z - fz) < d / 2 + .3);
 
+/** A house on a raised floor: [x, z, yaw, width, depth, wall, roof]. */
+export function buildHouse(THREE, kit, parent, [x, z, yaw, w, d, wall, roof]) {
+  const { mesh, box, matte } = kit;
+  const house = addGroup(THREE, parent, 'Village house', x, 0, z, yaw), put = (tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, house);
+  put(0xc8b8a0, 0, .12, .3, w + .8, .3, d + 1.6); put(wall, 0, 1.45, 0, w, 2.5, d); put(0xfffaf0, 0, .4, 0, w + .06, .3, d + .06);
+  put(0x8a5a34, 0, 1.2, d / 2 + .02, 1, 1.9, .08); put(0x6a4228, .3, 1.2, d / 2 + .07, .1, .1, .06);
+  for (const s of [-1, 1]) { put(0xfffaf0, s * w * .32, 1.6, d / 2 + .02, 1, 1, .08); put(0x9adcf0, s * w * .32, 1.6, d / 2 + .05, .8, .8, .08); put(0x8a5a34, s * w * .32, 1.6, d / 2 + .1, .06, .8, .04); put(0x8a5a34, s * (w / 2 + .2), 1.3, d / 2 + .85, .14, 2.4, .14); }
+  const tile = matte(roof), prism = (radius, top, h) => new THREE.CylinderGeometry(top, radius, h, 4).rotateY(Math.PI / 4);
+  mesh(prism(.76, .5, .7), tile, 0, 2.9, .3, w + .9, 1, d + 1.9, house); mesh(prism(.5, .12, 1.5), matte(new THREE.Color(roof).multiplyScalar(1.12).getHex()), 0, 3.95, .1, w, 1, d, house);
+  return house;
+}
+
 /** `yard` is the radius round (0, -2) that a scene keeps for itself. */
 export function createVillage(THREE, scene, kit, { yard = 9.4 } = {}) {
   const { mesh, box, matte } = kit, land = addGroup(THREE, scene, 'Village'), color = new THREE.Color();
@@ -66,14 +78,7 @@ export function createVillage(THREE, scene, kit, { yard = 9.4 } = {}) {
   for (const [x, z, r, h] of [[-30, -78, 34, 27], [24, -82, 28, 21], [70, 44, 30, 20]]) { mesh(new THREE.CylinderGeometry(r * .12, r, h, 18), far, x, h / 2 - 1, z, 1, 1, .5, land); mesh(new THREE.CylinderGeometry(r * .118, r * .3, h * .2, 18), snow, x, h * .9 - .95, z, 1.02, 1, .52, land); }
 
   // Houses: raised floor, walls, a steep tiled roof with a flat skirt, a small porch.
-  for (const [x, z, yaw, w, d, wall, roof] of HOUSES) {
-    const house = addGroup(THREE, land, 'Village house', x, 0, z, yaw), put = (tint, ...rest) => block(tint, ...rest, house);
-    put(0xc8b8a0, 0, .12, .3, w + .8, .3, d + 1.6); put(wall, 0, 1.45, 0, w, 2.5, d); put(0xfffaf0, 0, .4, 0, w + .06, .3, d + .06);
-    put(0x8a5a34, 0, 1.2, d / 2 + .02, 1, 1.9, .08); put(0x6a4228, .3, 1.2, d / 2 + .07, .1, .1, .06);
-    for (const s of [-1, 1]) { put(0xfffaf0, s * w * .32, 1.6, d / 2 + .02, 1, 1, .08); put(0x9adcf0, s * w * .32, 1.6, d / 2 + .05, .8, .8, .08); put(0x8a5a34, s * w * .32, 1.6, d / 2 + .1, .06, .8, .04); put(0x8a5a34, s * (w / 2 + .2), 1.3, d / 2 + .85, .14, 2.4, .14); }
-    const tile = matte(roof), prism = (radius, top, h) => new THREE.CylinderGeometry(top, radius, h, 4).rotateY(Math.PI / 4);
-    mesh(prism(.76, .5, .7), tile, 0, 2.9, .3, w + .9, 1, d + 1.9, house); mesh(prism(.5, .12, 1.5), matte(new THREE.Color(roof).multiplyScalar(1.12).getHex()), 0, 3.95, .1, w, 1, d, house);
-  }
+  for (const house of HOUSES) buildHouse(THREE, kit, land, house);
   const palms = createPalms(THREE, land, kit, PALMS); createBananas(THREE, land, kit, BANANAS);
 
   // Tufts, flowers and round bushes wherever nothing else stands.

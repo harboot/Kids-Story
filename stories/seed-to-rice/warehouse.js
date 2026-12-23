@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
+import { buildDog } from './dog.js';
 import { shapesOf } from './paddy.js';
 import { TAU, addLetters, chance, createInstances, createPropSet, createReaction, lambert, shapeOf } from './props.js';
 import { LYING, createRiceSack, createSackPile, stackSpot } from './sacks.js';
@@ -100,13 +101,7 @@ export function createStore(THREE, scene, kit, { sound = () => {} } = {}) {
     const sack = createRiceSack(THREE, load, kit); Object.assign(sack, { fill: 1, closed: true, size: 1 }); sack.show(); mesh(new THREE.TorusGeometry(.1, .025, 6, 14), matte(dark), 0, 1.07, 0, 1, 1, 1, load);
     return (k, t) => { const y = .75 + 2.6 * smooth(k), swing = .05 * Math.sin(t * 1.1); load.position.set(Math.sin(swing) * 2, y, 0); load.rotation.z = -swing; rope.rotation.z = swing; rope.scale.y = W.height - 1.05 - y - 1.15; };
   }, { duration: 3.4 });
-  prop('dog', 'Warehouse dog', W.dog, -.5, { y: .5, radius: .75 }, 'woof', object => { // guards the rice, mostly asleep on its feet
-    const put = (parent, tint, x, y, z, a, b = a, c = a) => mesh(round, matte(tint), x, y, z, a, b, c, parent), tan = 0xc88a4a, cream = 0xfff0d8, dog = addGroup(THREE, object, 'Dog'); dog.scale.setScalar(1.25);
-    put(dog, tan, 0, .34, -.06, .19, .28, .2); put(dog, tan, 0, .16, -.16, .22, .17, .22); put(dog, cream, 0, .36, .08, .12, .2, .1); for (const s of [-1, 1]) { put(dog, tan, s * .1, .17, .14, .055, .18, .06); put(dog, cream, s * .1, .03, .19, .065, .04, .09); put(dog, tan, s * .2, .06, .02, .07, .06, .16); } mesh(new THREE.TorusGeometry(.13, .025, 6, 16).rotateX(Math.PI / 2), matte(red), 0, .56, .02, 1, 1, 1, dog); put(dog, sun, 0, .52, .16, .035);
-    const head = addGroup(THREE, dog, 'Dog head', 0, .66, .06); put(head, tan, 0, .06, 0, .17, .16, .16); put(head, cream, 0, .01, .15, .085, .07, .1); put(head, 0x2a2228, 0, .045, .245, .032, .026, .02); for (const s of [-1, 1]) { put(head, 0x2a2228, s * .07, .1, .14, .022, .028, .014); put(head, 0xffffff, s * .064, .11, .152, .007); } const tongue = put(head, 0xff8a9a, 0, -.05, .2, .035, .05, .015); tongue.name = 'Dog tongue';
-    const ears = [-1, 1].map(s => { const ear = addGroup(THREE, head, 'Dog ear', s * .13, .16, -.01); put(ear, 0x9a6230, s * .02, -.07, 0, .05, .11, .07); return { ear, s }; }), tail = addGroup(THREE, dog, 'Dog tail', 0, .16, -.34); put(tail, tan, 0, .1, -.05, .045, .15, .045); put(tail, cream, 0, .23, -.07, .04, .06, .04);
-    return (k, t, phase) => { const up = smooth(k); dog.position.y = .22 * up * Math.max(0, Math.sin(phase * .9)) ** 2; head.rotation.set(.1 * Math.sin(t * .9) - .25 * up, .25 * Math.sin(t * .5) * (1 - up), .22 * up * Math.sin(phase * .5)); tail.rotation.z = .35 * Math.sin(t * 2.4) * (1 - up) + .5 * up * Math.sin(phase); for (const { ear, s } of ears) ear.rotation.z = s * (.1 + .5 * up * Math.max(0, Math.sin(phase * .9))); };
-  });
+  prop('dog', 'Warehouse dog', W.dog, -.5, { y: .5, radius: .75 }, 'woof', buildDog(THREE, kit));
   prop('clock', 'Wall clock', [W.clock[0], W.back + .28], 0, { y: W.clock[1], radius: .85 }, 'ding', object => {
     const [part, dot, pipe] = own(object), y = W.clock[1]; pipe(navy, 0, y, .02, .8, .8, .12, 28).rotation.x = Math.PI / 2; pipe(0xfffdf4, 0, y, .08, .7, .7, .06, 28).rotation.x = Math.PI / 2; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; part(i % 3 ? navy : red, Math.sin(a) * .58, y + Math.cos(a) * .58, .12, i % 3 ? .04 : .07, i % 3 ? .08 : .13, .02).rotation.z = -a; } dot(red, 0, y, .17, .06, .06, .03);
     const hands = [[.4, .055, .13], [.54, .035, .15]].map(([long, w, z]) => { const one = addGroup(THREE, object, 'Clock hand', 0, y, z); mesh(box, matte(navy), 0, long / 2, 0, w, long, .015, one); return one; }); let turn = 0;

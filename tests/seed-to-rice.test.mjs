@@ -16,12 +16,15 @@ import { MILL } from '../stories/seed-to-rice/mill.js';
 import { WAREHOUSE_INTRO, WAREHOUSE_LAYOUT as WL, WAREHOUSE_POSE, WAREHOUSE_STEPS as WS, TRICKS as STORE_TRICKS, TRICK_CINEMATICS as STORE_CINEMATICS, warehouseGround } from '../stories/seed-to-rice/warehouse-scene.js';
 import { STORE } from '../stories/seed-to-rice/warehouse.js';
 import { LYING, stackSpot } from '../stories/seed-to-rice/sacks.js';
+import { DRIVE, ROAD_INTRO, ROAD_LAYOUT as RL, ROAD_POSE, ROAD_STEPS as RS, TRICKS as ROAD_TRICKS, TRICK_CINEMATICS as ROAD_CINEMATICS, drivenAt, roadGround } from '../stories/seed-to-rice/road-scene.js';
+import { JOURNEY, heightAt, slopeAt } from '../stories/seed-to-rice/countryside.js';
+import { DECK, LOAD, LOADED } from '../stories/seed-to-rice/ricetruck.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 5.
-checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck)$/ });
+// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and scenes 1 to 6.
+checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [SHOP_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, shopGround, 30, scale, SHOP_POSE);
@@ -183,8 +186,8 @@ test('planting: the thrown bundle plants a row, the buffalo goes round him, the 
   b.loader.unload();
 });
 
-for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
-  const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.scene.scene.children.find(node => node.name === name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+for (const [index, label, settle, tricks, names] of [[1, 'planting', FS.settle, FIELD_TRICKS, ['Buffalo', 'Leveller', 'Ducks', 'Rice tray']], [2, 'harvest', HS.settle, HARVEST_TRICKS, []], [3, 'mill', MS.settle, MILL_TRICKS, []], [4, 'warehouse', WS.settle, STORE_TRICKS, ['Forklift']], [5, 'road', RS.settle, ROAD_TRICKS, ['Rice truck']]]) test(`${label}: nothing jumps between frames, from the opening through the three tricks`, () => {
+  const b = open(index), things = ['Pak Tani', 'Shania', ...names].map(name => b.find(name)), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, visible = nodes.map(shown); // a hidden part may go back to its start
   const watch = (seconds, part) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${part} ${(frame / 60).toFixed(2)} s`;
@@ -346,4 +349,52 @@ test('warehouse: sacks in the stack lie on the pallet and on each other, and red
   for (let n = 4; n < STORE.room; n++) assert.ok(Math.abs(stackSpot(STORE.stack, n)[1] - stackSpot(STORE.stack, n - 4)[1] - LYING.height) < 1e-9);
   const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.equal(inStack({ find: name => scene.scene.getObjectByName(name) }), STORE.stacked + 1);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`road: the cameras clear the truck and the hill, and nothing tall ever comes near them (scale ${scale})`, () => {
+  for (const plan of [ROAD_INTRO, ...Object.values(ROAD_CINEMATICS)]) {
+    assertCameraClear(plan, roadGround, 30, scale, ROAD_POSE);
+    const orbit = createSceneOrbit(ROAD_POSE), intro = createStoryIntro(plan); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame <= plan.duration * 60; frame++) { const [, , z] = intro.apply(orbit.pose(), scale).position; assert.ok(z > JOURNEY.road.near && z < JOURNEY.clearNear + 6, `z ${z.toFixed(2)} at frame ${frame}`); intro.update(1 / 60); }
+  }
+});
+
+test('road: the last sacks hop on, they sit down, and the truck drives over the hill and the bridge and waits for the ducks; twice', () => {
+  const b = open(5), load = n => hill(b, n, 'Truck load'), ducks = () => { b.scene.scene.updateMatrixWorld(true); const list = []; b.find('Duck crossing').traverse(node => { if (node.name === 'Duck') list.push(node.getWorldPosition(new THREE.Vector3())); }); return list; };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.3); assert.ok(load(0).at.y < 1 && load(LOAD.length - 1).at.z > 2, 'the last sacks wait beside the truck');
+    to(RS.sit[1] + .1); LOAD.forEach(([x, y, z], n) => { const { at } = load(n); assert.ok(Math.hypot(at.x - x, at.y - y, at.z - z) < .01, `sack ${n}`); });
+    for (const name of ['Pak Tani', 'Shania']) { b.scene.scene.updateMatrixWorld(true); const hips = b.find(name).getObjectByName('hips').getWorldPosition(new THREE.Vector3()); assert.ok(hips.y > DECK.seat - .02 && hips.y < DECK.seat + .25, `${name} sits on the sacks (${hips.y.toFixed(2)})`); }
+    let high = 0, fast = 0, last = drivenAt(t), river = 9; while (t < RS.ducks[1]) { b.scene.update(1 / 60); t += 1 / 60; const now = drivenAt(t); fast = Math.max(fast, now - last); last = now; high = Math.max(high, -b.find('Countryside').position.y); river = Math.min(river, Math.abs(b.find('River').getWorldPosition(new THREE.Vector3()).x)); if (Math.abs(t - 10.95) < .009) for (const p of ducks()) assert.ok(p.x < DECK.bumper - .8, `a duck in front of the truck (${p.x.toFixed(2)})`); }
+    assert.ok(Math.abs(high - JOURNEY.hill.high) < .02, 'over the hill'); assert.ok(river < .2, 'across the river'); assert.ok(fast < .2, 'never too fast');
+    for (const p of ducks()) assert.ok(p.z < JOURNEY.road.far + .2, `the ducks are across (${p.z.toFixed(2)})`);
+    to(RS.settle + .5); assert.ok(b.find('Rolling meadow')); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('road: the way is smooth and closed: the drive and the hill have no steps, and the loop has no gap in sight', () => {
+  for (let t = .02; t < RS.settle; t += .02) assert.ok(drivenAt(t) >= drivenAt(t - .02) - 1e-9 && drivenAt(t) - drivenAt(t - .02) < .3); assert.ok(Math.abs((drivenAt(RS.settle) - drivenAt(RS.settle - .01)) / .01 - DRIVE.cruise) < .1);
+  for (let s = -200; s < 400; s += .5) { assert.ok(Math.abs(heightAt(s) - heightAt(s + JOURNEY.loop)) < 1e-9); assert.ok(Math.abs(slopeAt(s)) < .2); }
+  const b = open(5); b.run(RS.settle);
+  for (let i = 0; i < 12; i++) { b.run(4); const at = b.find('Countryside').children.filter(node => node.name === 'Road piece').map(node => node.position.x).sort((p, q) => p - q); assert.ok(at[0] - JOURNEY.piece / 2 < -58 && at.at(-1) + JOURNEY.piece / 2 > 58); for (let n = 1; n < at.length; n++) assert.ok(Math.abs(at[n] - at[n - 1] - JOURNEY.piece) < 1e-6); }
+  b.loader.unload();
+});
+
+test('road: the balloons lift the truck, flowers spring up and the load dances, in turn', () => {
+  const b = open(5), hero = b.target('pak-tani'), land = () => b.find('Countryside').position.y; assert.equal(hero.cinematic(), null); b.run(RS.settle + 1);
+  for (const name of [...ROAD_TRICKS.order, ...ROAD_TRICKS.order]) {
+    assert.equal(hero.cinematic(), ROAD_CINEMATICS[name]); hero.onTap({}); const I = ROAD_TRICKS[name];
+    if (name === 'fly') { b.run(5); assert.ok(b.find('Balloon bunch').visible && land() < -I.high + .5, 'up in the air'); b.run(I.end - 4.9); assert.ok(!b.find('Balloon bunch').visible && land() > -JOURNEY.hill.high - .01); }
+    else if (name === 'bloom') { b.run(5.6); assert.ok(b.find('Road flowers').visible); let tall = 0; for (let i = 0; i < 84; i++) { const { at, size } = hill(b, i, 'Road flowers'); if (size > .8) tall++; assert.ok(at.z > JOURNEY.road.near + 1 || at.z < JOURNEY.road.far - 1, 'beside the road'); } assert.ok(tall > 50, `${tall} flowers`); b.run(I.end - 5.5); assert.ok(!b.find('Road flowers').visible && !b.find('Golden seeds').visible); }
+    else { let high = 0; for (let i = 0; i < I.end * 60 + 6; i++) { b.scene.update(1 / 60); high = Math.max(high, hill(b, 0, 'Truck load').at.y - LOAD[0][1]); } assert.ok(high > .25, 'the sacks hop'); assert.ok(Math.abs(hill(b, 0, 'Truck load').at.y - LOAD[0][1]) < .01); }
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('road: with reduced motion they sit on the full truck at once', () => {
+  const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), b = { find: name => scene.scene.getObjectByName(name) };
+  scene.update(1 / 60); assert.ok(LOADED < LOAD.length && hill(b, LOAD.length - 1, 'Truck load').at.z < 0); assert.ok(Math.abs(b.find('Pak Tani').position.z - RL.hero.z) < .01);
 });
