@@ -1,0 +1,165 @@
+# When I Grow Up — Rencana cerita 10 profesi (Learning)
+
+Status: **tahap 1 selesai: kerangka cerita dan scene 1 The Firefighter** (2026-12-23). Berikutnya scene 2–3.
+Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
+Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
+
+## 1. Alur tiap scene
+
+1. **Cinematic profesi** (±12 detik, maks. 14): tokoh terlihat bekerja dari awal sampai tugasnya berhasil.
+   Berakhir dekat, wajah tokoh terlihat tiga perempat.
+2. **Deskripsi**: satu teks pendek di story card, tanpa navigasi, seperti Little Mermaid (keputusan pengguna, 2026-12-23).
+3. **Bermain bebas**: putar scene dan ketuk benda. Satu **story tap** per scene mengulang momen utama profesi itu
+   (ketukan pada tokoh utama atau alatnya).
+
+Tidak ada tugas wajib, skor, lencana, atau menyeret benda (aturan Kids Story). Ide "membantu satu tugas" dari
+obrolan awal menjadi story tap: anak mengetuk, lalu tugasnya terjadi.
+
+## 2. Prinsip
+
+- Teks dan UI bahasa Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan. Reaksi tenang 1,6–2,6 detik,
+  benda yang bisa diketuk ≥ 1,4 unit, tokoh utama paling besar.
+- Nada hangat dan aman: api kecil tanpa orang terjebak, dokter tanpa jarum suntik, polisi tanpa senjata.
+- Tiap profesi punya tempat, waktu, dan warna sendiri supaya sepuluh scene tidak terasa sama.
+- Tokoh profesi beragam: perempuan dan laki-laki, warna kulit dan usia berbeda. Desain asli, seragam tanpa logo nyata.
+- Aset di `stories/when-i-grow-up/`; hanya `core/` yang dipakai bersama. Tubuh tokoh: Universal Humanoid.
+
+## 3. Tokoh
+
+- **Tokoh profesi** (utama, satu per scene, tanpa nama): disebut dengan profesinya, misalnya "the firefighter".
+- **Dua anak** (perempuan berkuncir dan laki-laki berambut keriting): muncul di semua scene sebagai pengunjung yang
+  menonton dan meniru gerakan. Diketuk: melambai atau meniru alat profesi itu. Mereka pengikat sepuluh scene.
+- **NPC** per scene: rekan kerja dan warga, bergerak sendiri, tidak semua bisa diketuk.
+
+## 4. Ringkasan
+
+| # | Profesi | Id | Tempat | Suasana | Momen utama |
+|---|---|---|---|---|---|
+| 1 | Firefighter | `firefighter` | Jalan kota kecil | Sore jingga | Memadamkan api, menurunkan kucing |
+| 2 | Doctor | `doctor` | Klinik anak (interior) | Pagi lembut | Memeriksa anak dan bonekanya |
+| 3 | Police Officer | `police` | Perempatan kota | Siang cerah | Menyeberangkan anak-anak |
+| 4 | Pilot | `pilot` | Bandara lalu langit | Matahari terbit | Lepas landas menembus awan |
+| 5 | Builder | `builder` | Proyek jembatan | Pagi biru | Crane memasang bagian terakhir |
+| 6 | IT Engineer | `it-engineer` | Studio komputer (interior) | Malam neon lembut | Menemukan bug, robot hidup lagi |
+| 7 | Chef | `chef` | Dapur restoran (interior) | Hangat | Melempar dan memanggang pizza |
+| 8 | Farmer | `farmer` | Ladang dan lumbung | Fajar ke siang | Benih tumbuh sampai panen |
+| 9 | Teacher | `teacher` | Kelas (interior) | Pagi terang | Gunung api percobaan meletus busa |
+| 10 | Astronaut | `astronaut` | Stasiun luar angkasa | Bintang dan Bumi | Memperbaiki panel surya |
+
+## 5. Scene
+
+scene1: The Firefighter (`firefighter`)
+- Lokasi: jalan kota kecil dengan stasiun pemadam, truk merah bertangga, toko roti, pohon besar, hidran.
+- Cinematic: lonceng berbunyi → pemadam meluncur di tiang dan memakai helm → truk melaju dengan lampu berputar →
+  selang menyemprot api kecil di tong sampah sampai tinggal uap → tangga naik ke pohon, kucing dipeluk turun.
+- Kamera: ikut turun di tiang, samping truk, rendah saat menyemprot, berakhir dekat pemadam dan kucing.
+- Klik: pemadam (story tap: menyemprot, muncul pelangi), truk (lampu, sirene pelan), tangga (naik turun), hidran
+  (percikan), kucing (mengeong, menggesek kaki), lonceng, anjing stasiun, dua anak.
+- Teks: "Ding, ding, ding! The firefighter races to put out the fire. Then she helps a little cat down from the tree."
+
+scene2: The Doctor (`doctor`)
+- Lokasi: klinik anak, interior rumah boneka terbuka: ranjang periksa, timbangan, poster tubuh, rak boneka, akuarium.
+- Cinematic: anak masuk memeluk boneka beruang yang "sakit" → dokter berlutut menyapa → stetoskop di dada beruang,
+  lalu dada anak, hati kecil berdenyut muncul → plester bintang ditempel di beruang → anak tertawa dan tos.
+- Kamera: mulai dari pintu setinggi anak, mendekat ke stetoskop, berakhir pada senyum dokter. `turnLimit` interior.
+- Klik: dokter (story tap: memeriksa detak jantung, hati berdenyut), beruang (duduk, melambai), timbangan (jarum
+  berputar), pengukur tinggi, akuarium, poster tubuh (tulang menyala), perawat, dua anak.
+- Teks: "Teddy does not feel well today. The doctor listens to his heart, thump, thump, and puts on a star bandage."
+
+scene3: The Police Officer (`police`)
+- Lokasi: perempatan kota: lampu lalu lintas, zebra cross, bus sekolah, taman, pos polisi, mobil dan sepeda bergerak.
+- Cinematic: lalu lintas ramai, anak-anak menunggu di trotoar → polisi meniup peluit dan mengangkat tangan → mobil
+  berhenti rapi → anak-anak dan sekeluarga bebek menyeberang → polisi mengantar anak yang tersesat ke ibunya.
+- Kamera: dari atas perempatan turun ke tangan yang terangkat, berakhir pada pelukan ibu dan anak.
+- Klik: polisi (story tap: menghentikan mobil, rombongan menyeberang), lampu lalu lintas (berganti warna), mobil
+  polisi (lampu berputar), bus, sepeda, keluarga bebek, ibu dan anak, dua anak.
+- Teks: "Stop, cars! The police officer raises a hand so everyone can cross safely. He helps a lost child find Mum, too."
+
+scene4: The Pilot (`pilot`)
+- Lokasi: bandara saat matahari terbit; setelah lepas landas scene berada di atas lautan awan dengan pesawat di tengah.
+- Cinematic: pilot memeriksa roda dan sayap → naik, memakai headset, menyalakan tombol → petugas memberi tanda dengan
+  tongkat menyala → pesawat melaju dan naik → menembus awan, matahari emas, kawanan burung jauh di samping.
+- Kamera: rendah di landasan, sejajar pesawat saat naik, berakhir di samping kokpit terbuka seperti rumah boneka.
+- Klik: pilot (story tap: pesawat miring pelan dan berputar mengelilingi awan), baling-baling, awan (berbentuk hewan),
+  balon udara, burung, pulau di bawah, jendela penumpang (dua anak melambai), pesawat kertas.
+- Teks: "Seat belts on! The pilot checks every button, and the plane zooms up, up, up above the fluffy clouds."
+
+scene5: The Builder (`builder`)
+- Lokasi: proyek jembatan kecil di atas sungai: crane kuning, ekskavator, truk molen, perancah, tumpukan bata dan kayu.
+  Dua sisi desa terpisah sungai, jadi pekerjaannya punya tujuan yang jelas.
+- Cinematic: builder membuka gambar rencana → ekskavator menggali, molen berputar → bata tersusun cepat (time-lapse) →
+  crane mengangkat bagian tengah jembatan → terpasang pas, "klik" → warga dari dua sisi bertemu di tengah.
+- Kamera: dekat gambar rencana, naik mengikuti kait crane, berakhir pada builder dengan jembatan di belakangnya.
+- Klik: builder (story tap: memberi tanda, crane mengangkat dan memasang balok), crane, ekskavator (mengeruk), truk
+  molen (berputar), gambar rencana (jembatan mini muncul), tumpukan bata (menyusun diri), helm, perahu, dua anak.
+- Teks: "Dig, lift, build! The builder follows the plan, piece by piece. Now the new bridge brings two villages together."
+
+scene6: The IT Engineer (`it-engineer`)
+- Lokasi: studio komputer malam hari, interior terbuka: meja dengan tiga layar, rak server berlampu, papan ide, tanaman,
+  robot pengantar kecil. Potongan kode tampil sebagai **balok cahaya berwarna** yang melayang dari layar (tanpa teks kecil).
+- Cinematic: robot berputar-putar salah arah dan lampunya merah → engineer mengetik, balok kode melayang keluar dan
+  berbaris → satu balok berkedip: ada **kutu cahaya kecil yang lucu** (bug) → ditangkap dan balok dipasang benar → garis cahaya mengalir ke
+  server lalu robot → robot hijau, mengantar minuman, dan menari.
+- Kamera: mengikuti robot, melewati layar ke barisan balok kode, berakhir pada engineer dan robot. `turnLimit` interior.
+- Klik: engineer (story tap: menyusun balok kode, robot melakukan tarian baru), robot, bug (kabur lalu bersembunyi),
+  layar (gambar berubah), rak server (lampu beriak), lampu meja, kucing di keyboard, dua anak.
+- Teks: "Oh no, the robot is all mixed up! The IT engineer finds a tiny bug in the code and fixes it. Beep, boop, hooray!"
+
+scene7: The Chef (`chef`)
+- Lokasi: dapur restoran terbuka dengan oven bata, meja adonan, rak bumbu, panci tembaga, jendela ke ruang makan.
+- Cinematic: pesanan datang, bel berbunyi → adonan diputar dan dilempar tinggi (gerak lambat) → tomat, keju, dan sayur
+  menari turun ke atasnya → masuk oven bata yang menyala hangat → pizza keluar mengepul, tamu bersorak.
+- Kamera: rendah mendongak saat adonan melayang, dekat pada topping, berakhir pada chef dan pizza. `turnLimit` interior.
+- Klik: chef (story tap: melempar adonan), oven (nyala hangat), panci (tutup menari), keranjang sayur (melompat),
+  penggiling lada, bel pesanan, asisten chef, tamu, dua anak bertopi koki.
+- Teks: "Spin, toss, catch! The chef makes a big round pizza with tomatoes, cheese and vegetables. Dinner is ready!"
+
+scene8: The Farmer (`farmer`)
+- Lokasi: ladang, lumbung merah, kincir angin, kandang ayam, sapi, traktor, saluran air. Tata letak dan bentuk berbeda dari
+  pertanian ABC Land.
+- Cinematic: ayam berkokok saat fajar → petani menanam benih → disiram, hujan singkat → **tanaman tumbuh dalam time-lapse**
+  (tunas, daun, jagung, labu, wortel) → traktor membawa hasil panen, petani menggigit wortel.
+- Kamera: serendah tanah saat tunas muncul, naik bersama tanaman, berakhir pada petani dan gerobak penuh.
+- Klik: petani (story tap: menyiram, sebaris tanaman tumbuh lagi), traktor, ayam (bertelur), sapi, kincir, labu raksasa,
+  orang-orangan sawah, anjing gembala, dua anak.
+- Teks: "Good morning, farm! The farmer plants tiny seeds and gives them water. Day by day, they grow into food for everyone."
+
+scene9: The Teacher (`teacher`)
+- Lokasi: kelas ceria interior terbuka: papan tulis, globe besar, rak buku, tata surya gantung, meja percobaan, murid-murid.
+- Cinematic: guru menyambut murid di pintu → menggambar di papan, **gambarnya keluar dari papan** (burung kapur terbang) →
+  murid menuang cuka ke gunung api mainan → busa merah muda meluap → semua tertawa, satu murid pemalu mengangkat tangan.
+- Kamera: masuk bersama murid, mengikuti burung kapur, dekat gunung api, berakhir pada guru dan murid. `turnLimit` interior.
+- Klik: guru (story tap: menggambar, kapur menjadi hidup), gunung api (busa), globe (berputar), tata surya, rak buku (buku
+  terbuka, istana pop-up), lonceng, hamster kelas, murid, dua anak.
+- Teks: "What will we learn today? The teacher draws, reads and makes a volcano go whoosh! Every question is a good question."
+
+scene10: The Astronaut (`astronaut`)
+- Lokasi: di luar stasiun luar angkasa, Bumi besar berputar di bawah, bintang, panel surya. Bukan bulan (sudah di ABC Land).
+- Cinematic: pintu stasiun terbuka, Bumi berkilau → astronaut melayang keluar dengan tali pengaman → memperbaiki panel surya →
+  panel terbuka dan lampu stasiun menyala → **penutup cerita**: ia melambai ke Bumi, kamera turun ke kota kecil tempat dua
+  anak menatap bintang dari atap memakai topi sepuluh profesi secara bergantian (cepat), lalu kembali ke astronaut.
+- Kamera: dari pintu stasiun, memutari astronaut, turun ke Bumi lewat fade, kembali ke pose akhir. Total maks. 14 detik.
+- Klik: astronaut (story tap: salto pelan lalu memperbaiki panel), panel surya, robot lengan, Bumi (lampu kota menyala),
+  satelit, tanaman di jendela stasiun, kawan di jendela, bintang jatuh. Dua anak ada di layar video stasiun.
+- Teks: "Floating high above Earth, the astronaut fixes the space station. What will you be when you grow up?"
+
+## 6. Teknis
+
+- Story card, `turnLimit` untuk interior, timeline, dan `mergeRigidParts` sudah ada di repo.
+- Perlu dibuat: `workers.js` (tokoh dan seragam), `kids.js` (dua anak), `vehicles.js` (truk pemadam, mobil, pesawat, crane,
+  traktor), `town.js` (jalan dan rumah untuk scene 1 dan 3), lalu satu set per scene.
+- Anggaran per scene: 700 mesh, 500 ribu segitiga, 5 lampu.
+
+## 7. Tahapan (satu PR per tahap)
+
+1. Kerangka cerita, tokoh, dua anak, scene 1 Firefighter sebagai contoh gaya untuk ditinjau.
+2. Scene 2–3 (Doctor, Police Officer).
+3. Scene 4–5 (Pilot, Builder).
+4. Scene 6–7 (IT Engineer, Chef).
+5. Scene 8–9 (Farmer, Teacher).
+6. Scene 10 (Astronaut, penutup) dan thumbnail.
+
+## 8. Keputusan
+
+- 2026-12-23 (pengguna): deskripsi cukup satu per scene, tanpa navigasi. Mulai tahap 1 dan scene 1.
+- Judul **When I Grow Up** dan daftar 10 profesi dipakai seperti di atas; masih mudah diganti sebelum scene-nya dibangun.

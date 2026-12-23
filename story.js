@@ -71,6 +71,11 @@ export const stories = {
     thumbnail: asset('./stories/nezha/thumbnail.webp'),
     loadModule: () => import('./stories/nezha/index.js'),
   },
+  'when-i-grow-up': {
+    ...storyMetadata['when-i-grow-up'],
+    thumbnail: asset('./stories/when-i-grow-up/thumbnail.webp'),
+    loadModule: () => import('./stories/when-i-grow-up/index.js'),
+  },
 };
 
 export function startStory(root) {

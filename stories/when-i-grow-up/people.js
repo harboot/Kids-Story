@@ -1,0 +1,101 @@
+import { addGroup } from '../../core/geometry.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold } from '../../core/story-timeline.js';
+import { carryPose, createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+
+// Everybody in "When I Grow Up": the ten workers, the two visiting children and the
+// townsfolk. One builder (Universal Humanoid), so every scene moves people the same way;
+// a look gives the body, clothes, a `dress` hook for uniform and tools, and the
+// reactions its taps cycle through. All original designs, uniforms without real badges.
+//
+// Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
+//   walk, wave, cheer (both arms up), clap, salute, sit, slide (down a pole),
+//   hose (aiming a hose, leaning back), carry (something in both arms)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry']);
+const REACTION = 2.4, SPEED = 2.4;
+
+export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
+  const { height } = look, k = height / 1.82;
+  const rig = createHumanoidCharacter({
+    version: 1, id,
+    body: { height, preset: look.preset ?? 'normal', headSize: look.headSize ?? 1.15 },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.15, ...look.face },
+    skin: { color: look.skin }, hair: look.hair, clothing: look.clothing,
+  });
+  const object = addGroup(THREE, parent, look.name, x, 0, z, yaw);
+  const body = addGroup(THREE, object, `${look.name} body`);
+  body.add(rig.root);
+  const joint = name => rig.joints.get(name);
+  const gear = look.dress?.({ THREE, kit, joint, k, head: k * (look.headSize ?? 1.15) }) ?? {};
+  const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
+  const travel = createTravel({ x, z, yaw }, POSES);
+  const mover = createTravelMover(object, { x, z, yaw }), walk = createWalkCycle({ rate: look.child ? 8.5 : 7 });
+  const hit = createHitBox(THREE, object, { radius: height * .36, y: height * .55, name: `${id} hit area` });
+
+  const reactions = look.reactions ?? ['wave', 'cheer'];
+  const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted };
+  const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
+    apply(t, v) { for (const name of POSES) wanted[name] = name === reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
+    rest() { for (const name of POSES) wanted[name] = 0; } });
+  let time = x + z, swing = 0, expression = 'smile';
+
+  const person = {
+    id, name: look.name, object, body, rig, joint, hit, travel, gear, height,
+    get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
+    set expression(value) { expression = value; },
+    /** How strongly a pose shows now, from the scene or a reaction. */
+    pose: name => Math.max(travel[name], shown[name]),
+    onTap() { const v = tap.trigger(); sound(look.sounds?.[v] ?? (v ? 'cheer' : 'hello')); },
+    update(dt) {
+      const step = dt > 0 ? dt : 0;
+      time += step; swing += step * 6;
+      tap.update(step);
+      // A second tap mid-reaction blends over instead of jumping.
+      for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
+      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry'));
+      rig.reset();
+      mover.update(travel);
+      const still = 1 - Math.min(1, travel.walk + travel.slide);
+      body.position.y = walkPose(turn, walk.update(step, travel.walk), travel.walk, { hip: .55, knee: .6, armFree: 1 - busyArms })
+        + .012 * Math.sin(time * 2.1) * still + (look.child ? .1 * p('cheer') * Math.sin(swing) ** 2 : 0);
+      turn('chest', .025 * Math.sin(time * 2.1));
+      turn('head', .03 * Math.sin(time * 1.3), .14 * Math.sin(time * .7) * still * (1 - p('hose')));
+      turn('leftShoulder', 0, 0, .06); turn('rightShoulder', 0, 0, -.06);
+      wavePose(turn, p('wave'), swing);
+      const cheer = p('cheer'), clap = p('clap'), salute = p('salute'), sit = p('sit'), slide = p('slide'), hose = p('hose');
+      for (const [side, s] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -2.5 * cheer, 0, s * (.35 + .12 * Math.sin(swing)) * cheer);
+        turn(`${side}Elbow`, -.3 * cheer);
+        turn(`${side}Shoulder`, -1.05 * clap, 0, -s * (.12 + .14 * Math.sin(swing * 1.2)) * clap);
+        turn(`${side}Elbow`, -.85 * clap);
+        turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.45 * sit);
+        turn(`${side}Shoulder`, -.75 * sit * (1 - busyArms)); turn(`${side}Elbow`, -.5 * sit * (1 - busyArms));
+        turn(`${side}Shoulder`, (s > 0 ? -2.3 : -1.7) * slide, 0, -s * .28 * slide);
+        turn(`${side}Elbow`, -.7 * slide);
+        turn(`${side}Hip`, -.65 * slide); turn(`${side}Knee`, 1.05 * slide);
+      }
+      turn('rightShoulder', -1.5 * salute, 0, -.75 * salute); turn('rightElbow', -2 * salute);
+      // The hose: right hand at the hip, left hand forward under the nozzle, weight back.
+      turn('rightShoulder', -.75 * hose, 0, .1 * hose); turn('rightElbow', -.75 * hose);
+      turn('leftShoulder', -1.15 * hose, 0, -.35 * hose); turn('leftElbow', -.35 * hose);
+      turn('chest', -.08 * hose);
+      turn('leftHip', -.28 * hose); turn('leftKnee', .3 * hose); turn('rightHip', .16 * hose);
+      carryPose(turn, p('carry'), { shoulder: -.8, elbow: -1.2, spread: .1 });
+      face.update(step, { expression: cheer > .5 && look.child ? 'surprised' : expression, closed: false, talking: false });
+      gear.update?.(step, person);
+    },
+    reset() {
+      tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset();
+      for (const name of POSES) shown[name] = 0;
+      time = x + z; swing = 0; expression = 'smile'; object.position.y = 0; object.visible = true;
+      gear.reset?.();
+      person.update(0);
+    },
+  };
+  person.update(0);
+  return person;
+}
