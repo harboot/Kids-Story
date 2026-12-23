@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
 import { addReeds } from './flora.js';
@@ -228,7 +229,7 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.marsh,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'wild-ducks', object: flight, hit: wild[0].hit, onTap() { paddle.start(); sound('quack'); wild.forEach(duck => duck.react()); } },

@@ -20,6 +20,7 @@ export function createNoise(seed = 1) {
 const STRUCK = {
   guitar: { gain: 1.3, attack: .003, ring: 0, lowRing: .4, partials: [[1, 1, 1.1], [2, .7, .8], [3, .45, .55], [4, .3, .4], [5, .16, .3], [6, .1, .2], [7, .07, .15]] },
   mandolin: { gain: 1.1, attack: .002, ring: 0, lowRing: .3, partials: [[1, 1, .7], [2.004, .8, .5], [3, .5, .4], [4.01, .35, .3], [5, .22, .22], [6, .14, .15], [8, .08, .1]] },
+  pizzicato: { gain: 1.5, attack: .004, ring: 1, lowRing: .4, partials: [[1, 1, .42], [2, .5, .28], [3, .28, .18], [4, .14, .12], [5, .08, .08]] },
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },

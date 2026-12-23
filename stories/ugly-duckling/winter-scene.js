@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { aimKey, heroPose } from './camera-track.js';
 import { createLake } from './lake.js';
@@ -290,7 +291,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.winter,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...farmer, id: 'farmer' },
