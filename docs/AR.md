@@ -109,6 +109,13 @@ standing on the real floor. Her very long braid, with flowers in it, lies in a s
 instanced and laid along a path each frame. A 31 second program has her sing (notes rise),
 spin while the braid flies out round her, wave, and hold out her hand for a songbird.
 
+The Ugly Duckling opts in on its last scene (11, The Complete Story) with
+`stories/ugly-duckling/ar-adapter.js`: a 45 second program. The grey duckling waddles in a
+circle, hops, pecks, is sad and looks up; a swirl of feathers closes round him into a
+glowing egg, turning from grey to white, and it bursts: he is a swan, 90 cm tall, who bows,
+flies a round and beats his wings. Then the feathers close again and the duckling hops out.
+The two swap while the egg is opaque. Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
