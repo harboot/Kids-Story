@@ -568,9 +568,9 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
   // Story travel (the cinematic openings), as for the pigs: `weight` blends him from
   // his spot to the scene's (x, z, yaw); `walk` swings his legs; `knock` (0..1) raises
   // his right fist and raps on a door. For scene 7: `run` turns the walk into a chase,
-  // `flail` throws both arms up in surprise, `rub` rubs his bumped nose and `shake`
-  // shakes the water out of his fur.
-  const travel = { weight: 0, x, z, yaw, walk: 0, knock: 0, run: 0, flail: 0, rub: 0, shake: 0 };
+  // `flail` throws both arms up in surprise, `rub` rubs his bumped nose, `sit`
+  // stretches his legs out in front (on his bottom) and `shake` shakes the dust off.
+  const travel = { weight: 0, x, z, yaw, walk: 0, knock: 0, run: 0, flail: 0, rub: 0, shake: 0, sit: 0 };
   let walkClock = 0, flailClock = 0, shakeClock = 0, knockClock = 0, travelled = false;
   let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false, tired = 0, pant = 0, blown = 0, sorry = 0, eat = 0, chew = 0, dinnerW = 1, dinnerClock = x;
   // At dinner (scene 10) he holds a spoon: a tap and his tummy rumbles, he bows his head,
@@ -690,7 +690,11 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
         turn('rightShoulder', -1.35 * travel.rub, 0, .25 * travel.rub); turn('rightElbow', (-1.35 + Math.sin(flailClock) * .15 * calm) * travel.rub);
         turn('head', .15 * travel.rub);
       }
-      if (travel.shake) { // shaking himself dry, from the head down to the tail
+      if (travel.sit) for (const [side, sign] of [['left', 1], ['right', -1]]) { // plop, legs out in front
+        turn(`${side}Hip`, -1.55 * travel.sit, 0, sign * .2 * travel.sit);
+        turn(`${side}Knee`, .05 * travel.sit);
+      }
+      if (travel.shake) { // shaking the dust off, from the head down to the tail
         shakeClock += dt * 10;
         const roll = travel.shake * calm;
         turn('head', 0, Math.sin(shakeClock) * .4 * roll, 0);
@@ -721,6 +725,6 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       nose.scale.setScalar(1 + sneeze * .25);
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (1.1 - .5 * sneeze + Math.sin(breathe * .7 + s) * .05 * calm); });
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.knock = 0; travel.run = 0; travel.flail = 0; travel.rub = 0; travel.shake = 0; if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; } },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.knock = 0; travel.run = 0; travel.flail = 0; travel.rub = 0; travel.shake = 0; travel.sit = 0; if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; } },
   };
 }

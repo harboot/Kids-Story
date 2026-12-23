@@ -7,57 +7,49 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { metadata } from './metadata.js';
 import { createPig, createWolf } from './characters.js';
-import { createDucks, createRabbits, createStream, createWindStreaks } from './meadow.js';
+import { createDucks, createRabbits, createWindStreaks } from './meadow.js';
 import { createLongShadows } from './forest.js';
 import { createBrickHouse, createBrickPile, createBuilderProps, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, buildBrickHill, hillPathX } from './bricks-scene.js';
-import { setupDuskLight, WINDY, WINDY_LAND } from './strong-scene.js';
+import { setupDuskLight, STRONG_LAYOUT, WINDY, WINDY_LAND } from './strong-scene.js';
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'chase');
 const HOUSE = BRICKS_LAYOUT.house, FRONT = HOUSE.z + 2.8; // the front wall of Penny's house
-const STREAM_WIDTH = 1.8;
-export const streamZ = x => 4.5 + Math.sin(x * .35) * .5;
-const BRIDGE = { x: hillPathX(4.5), z: streamZ(hillPathX(4.5)) };
 
-// Penny's hill at a cloudy dusk, with the stream and the little bridge at its foot.
-// Pip and Pod run up the path into the house; Wolfie waits by the stream in play.
+// Exactly the place of scene 8 (user): Penny's hill at a cloudy dusk, with the same
+// props and animals. Pip and Pod run up the path into the house; in play Wolfie waits
+// where he stands in scene 8.
+const WOLF = STRONG_LAYOUT.wolfie;
 export const CHASE_LAYOUT = Object.freeze({
-  wolfie: { x: 1.8, z: 2.2, yaw: Math.atan2(HOUSE.x - 1.8, FRONT - 2.2), scale: 1.25 },
+  wolfie: { ...WOLF, yaw: Math.atan2(HOUSE.x - WOLF.x, FRONT - WOLF.z) },
   door: { x: HOUSE.x, z: FRONT + .95 }, // where Wolfie's nose meets the door
-  pip: { x: HOUSE.x - 2.1, z: FRONT - .5 }, pod: { x: HOUSE.x + 2.1, z: FRONT - .5 }, // at the front windows
-  props: { barrow: { x: -4.6, z: 1.2, yaw: .7 }, tub: { x: -3.3, z: -1.2, yaw: .3 }, sand: { x: 5.4, z: -.3 } },
-  pile: { x: 3.4, z: -.9, yaw: -.3 }, sheep: { x: -6.4, z: -.8, yaw: .9 },
-  rabbits: { x: 4.2, z: 1.8, yaw: -.6 }, ducks: { x: -3.4, z: streamZ(-3.4), radius: .3 },
-  bridge: BRIDGE,
+  pip: STRONG_LAYOUT.pip, pod: STRONG_LAYOUT.pod, // at the front windows
+  props: BRICKS_LAYOUT.props, pile: STRONG_LAYOUT.pile, sheep: STRONG_LAYOUT.sheep, rabbits: STRONG_LAYOUT.rabbits, ducks: STRONG_LAYOUT.ducks,
 });
 const L = CHASE_LAYOUT;
-const nearStream = (x, z, gap) => Math.abs(z - streamZ(x)) < gap;
-const LAND = Object.freeze({
-  ...WINDY_LAND,
-  keepOut: (x, z) => nearStream(x, z, 1.7) || (z > 0 && Math.abs(x - hillPathX(z)) < 1.5),
-  keepClear: [L.rabbits, L.sheep, L.props.barrow, L.props.tub, L.props.sand].map(({ x, z }) => ({ x, z, r: 1.2 })),
-});
 
-// The way up: along the path, over the bridge and in at the door, then aside.
-const PATH = [10.6, 9, 7.5, 6, 4.5, 3, 1.5, 0, -1.2].map(z => [hillPathX(z), 0, z]);
+// The way up: along the path and in at the door, then aside.
+const PATH = [9, 7.5, 6, 4.5, 3, 1.5, 0, -1.2].map(z => [hillPathX(z), 0, z]);
 const intoHouse = side => createPathMover([...PATH, [HOUSE.x, 0, FRONT + .2], [HOUSE.x, 0, FRONT - 1.4], [HOUSE.x + side, 0, FRONT - 2.1]]);
 const RUNS = { pip: intoHouse(-.9), pod: intoHouse(.9) };
-const CHASE = createPathMover([[hillPathX(12), 0, 12], ...PATH, [L.door.x, 0, L.door.z]]);
+const CHASE = createPathMover([[hillPathX(9.8), 0, 9.8], ...PATH, [L.door.x, 0, L.door.z]]);
 const PENNY_OUT = createPathMover([[HOUSE.x + .2, 0, FRONT - 1.7], [HOUSE.x + .1, 0, FRONT - .2], [HOUSE.x + .95, 0, FRONT + .75]]);
 const PENNY_IN = createPathMover([[HOUSE.x + .95, 0, FRONT + .75], [HOUSE.x + .1, 0, FRONT + .1], [HOUSE.x + .2, 0, FRONT - 1.7]]);
-const TRUDGE = createPathMover([[L.door.x, 0, L.door.z], [.6, 0, .6], [L.wolfie.x, 0, L.wolfie.z]]);
-const POUNCE = createPathMover([[L.wolfie.x, 0, L.wolfie.z], [.4, 0, .4], [L.door.x, 0, L.door.z]]);
-const SCURRY = createPathMover([[HOUSE.x, 0, FRONT - 1.7], [HOUSE.x, 0, FRONT + .2], [.5, 0, -1.1], [.3, 0, -.1], [-.9, 0, -.1], [-1.2, 0, -1.1], [HOUSE.x, 0, FRONT + .2], [HOUSE.x, 0, FRONT - 1.7]]);
-const BANK = [2, 0, 3.5], WATER = [2.2, 0, streamZ(2.2)], DRY = [1.7, 0, 3];
+const TRUDGE = createPathMover([[L.door.x, 0, L.door.z], [.4, 0, -.2], [L.wolfie.x, 0, L.wolfie.z]]);
+const POUNCE = createPathMover([[L.wolfie.x, 0, L.wolfie.z], [.4, 0, -.2], [L.door.x, 0, L.door.z]]);
+const SCURRY = createPathMover([[HOUSE.x, 0, FRONT - 1.7], [HOUSE.x, 0, FRONT + .2], [.4, 0, -1.2], [.1, 0, -.5], [-.8, 0, -.6], [-1.1, 0, -1.3], [HOUSE.x, 0, FRONT + .2], [HOUSE.x, 0, FRONT - 1.7]]);
+const TRIP = [1.2, 0, 2.2], PLOP = [1, 0, 3.4], UP = [1, 0, 3.1]; // where he slips, sits down with a bump and gets up again
 
-// The opening's story actions, in step with the camera (seconds): Pip and Pod run over
-// the bridge and up the hill, Wolfie after them; Penny opens the door, comes out and
+const SIT_DROP = .78; // how far he sinks to sit on the grass
+
+// The opening's story actions, in step with the camera (seconds): Pip and Pod run
+// up the hill, Wolfie after them; Penny opens the door, comes out and
 // calls; they all tumble in and SLAM, the door shuts right before Wolfie's nose. He
-// rubs it and trudges back to the stream while the pigs giggle at the windows.
+// rubs it and trudges back to his spot while the pigs giggle at the windows.
 export const CHASE_STEPS = Object.freeze({
-  bridge: 2, open: 2.2, out: [2.6, 3.6], call: 3.7, wave: [3.6, 4.9], pip: [.5, 5.8], pod: [1, 6.3], in: [5.9, 6.8],
-  chase: [1.4, 7.3], shut: 6.9, slam: 7.15, startle: [7.3, 8.1], rub: [8.3, 9.5], peek: 8.5, giggle: 9.3, back: [9.8, 12.4], settle: 13.2,
+  open: 2.2, out: [2.6, 3.6], call: 3.7, wave: [3.6, 4.9], pip: [.5, 5.8], pod: [1, 6.3], in: [5.9, 6.8],
+  chase: [1.9, 7.3], shut: 6.9, slam: 7.15, startle: [7.3, 8.1], rub: [8.3, 9.5], peek: 8.5, giggle: 9.3, back: [9.8, 12.4], settle: 13.2,
 });
 // The story tap on the door (every other tap): Penny teases, Wolfie pounces, SLAM again.
 export const SLAM_STEPS = Object.freeze({ open: .1, wave: [.5, 1.6], shut: 2.75, slam: 3, pounce: [1.1, 3.05], startle: [3.05, 3.8], rub: [4, 4.7], back: [4.9, 6.9], end: 7.6 });
@@ -65,19 +57,20 @@ export const SLAM_STEPS = Object.freeze({ open: .1, wave: [.5, 1.6], shut: 2.75,
 const GREET = Object.freeze({ open: .1, wave: [.5, 1.6], shut: 2.4, end: 3 });
 // A tap on a pig at the window (every other tap): he scurries out, round the yard and back in.
 export const SCURRY_STEPS = Object.freeze({ duck: .05, open: .3, run: [.6, 4.8], shut: 4.75, peek: 5.1, end: 5.8 });
-// The story tap on Wolfie (every other tap): he slips into the stream and shakes himself dry.
-export const SLIP_STEPS = Object.freeze({ run: [0, .9], fall: [.9, 1.6], splash: 1.45, climb: [2.6, 3.4], shake: [3.4, 4.7], home: [4.9, 5.7], end: 6.4 });
+// The story tap on Wolfie (every other tap): he slips on the grass, plop,
+// lands on his bottom and shakes the dust off.
+export const SLIP_STEPS = Object.freeze({ run: [0, .9], fall: [.9, 1.6], bump: 1.45, rise: [2.6, 3.4], shake: [3.4, 4.7], home: [4.9, 5.7], end: 6.4 });
 
 /**
- * The 14-second opening cinematic follows the story text: down to the little bridge as
- * the pigs clatter over it, beside them up the hill to Penny calling at the door, close
+ * The 14-second opening cinematic follows the story text: down to the path as the
+ * pigs come running, beside them up the hill to Penny calling at the door, close
  * on the door as it slams, round to Wolfie rubbing his nose, then back over the yard.
  */
 export const CHASE_INTRO = Object.freeze({
   duration: 14,
   keys: Object.freeze([
     { t: 0, look: [0, 1, 6.4], angle: -.5, distance: 8.5, height: 9 },
-    { t: 2.6, look: [BRIDGE.x, 1, BRIDGE.z], angle: 1.15, distance: 5.6, height: 2 },
+    { t: 2.6, look: [hillPathX(4.5), 1, 4.5], angle: 1.15, distance: 5.6, height: 2 },
     { t: 4.8, look: [-.2, 1.3, -.6], angle: .75, distance: 5.8, height: 2.1 },
     { t: 7, look: [HOUSE.x, 1.4, FRONT + .4], angle: .75, distance: 4.3, height: 1.1 },
     { t: 9, look: [L.door.x, 1.6, L.door.z], angle: -.8, distance: 3.8, height: .7 },
@@ -95,37 +88,17 @@ export const SLAM_CINEMATIC = Object.freeze({
 export const SLIP_CINEMATIC = Object.freeze({
   duration: 6.2, fromPose: true, absolute: true,
   keys: Object.freeze([
-    { t: 1.2, look: [WATER[0], .9, WATER[2]], angle: .8, distance: 4.8, height: 1.8 },
-    { t: 2.6, look: [WATER[0], 1, WATER[2] - .3], angle: .5, distance: 4.4, height: 1.4 },
-    { t: 4.2, look: [DRY[0], 1.4, DRY[2]], angle: .2, distance: 4.4, height: 1 },
+    { t: 1.2, look: [PLOP[0], .9, PLOP[2] - .4], angle: .5, distance: 4.8, height: 1.8 },
+    { t: 2.6, look: [PLOP[0], .9, PLOP[2]], angle: .3, distance: 4.4, height: 1.4 },
+    { t: 4.2, look: [UP[0], 1.4, UP[2]], angle: -.1, distance: 4.4, height: 1 },
   ]),
 });
 
-/** How high the feet are at (x, z): on the bridge planks, on the floor inside the house, or on the grass. */
-export function footing(x, z) {
-  if (z < FRONT + .4) return .2 * smooth((FRONT + .4 - z) / .35);
-  return Math.abs(x - BRIDGE.x) < .8 ? .47 * smooth((1.95 - Math.abs(z - BRIDGE.z)) / .5) : 0;
-}
+/** How high the feet are at z: on the floor inside the house, or on the grass. */
+const footing = z => .2 * smooth((FRONT + .4 - z) / .35);
 
 /** What the camera must clear at (x, z): the house with its roof and chimney (see the camera test). */
 export const chaseGround = (x, z) => (Math.abs(x - HOUSE.x) < 5.4 && Math.abs(z - HOUSE.z) < 2.9 ? 7.4 : 0);
-
-/** The footbridge as a tap target: its planks hop one after another, clip-clop. */
-function createBridgeTarget({ THREE, scene, sound, reducedMotion }, bridge) {
-  const planks = bridge.children.slice(0, 7), rest = planks.map(plank => plank.position.y);
-  const hit = createHitBox(THREE, bridge, { radius: 1, y: .4, name: 'bridge hit area' });
-  let hop = 0;
-  const reaction = createTapReaction({ duration: 1.8, apply(t) { hop = t; }, rest() { hop = 0; } });
-  return {
-    id: 'bridge', object: bridge, hit,
-    onTap() { reaction.trigger(); sound('bridge'); },
-    update(dt) {
-      reaction.update(dt);
-      planks.forEach((plank, k) => { plank.position.y = rest[k] + (hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (hop - k * .1) / .35))) * .22 : 0) * (reducedMotion() ? .4 : 1); });
-    },
-    reset() { reaction.reset(); planks.forEach((plank, k) => { plank.position.y = rest[k]; }); },
-  };
-}
 
 /** Penny's lantern on a bracket by the door. Tap: it swings and glows up, with a sprinkle of light. */
 function createDoorLantern({ THREE, scene, kit, sound, sparkles, reducedMotion }, { x, y, z }) {
@@ -168,9 +141,8 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
   const sound = createStorySound(audio);
   const sparkles = createSparkles(THREE, scene, { count: 60 });
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  const { clouds, woods } = buildBrickHill(ctx, LAND);
+  const { clouds, woods } = buildBrickHill(ctx, WINDY_LAND);
   createBuilderProps(ctx, L.props);
-  const stream = createStream(ctx, { path: streamZ, width: STREAM_WIDTH, bridgeX: BRIDGE.x, water: 0x7296b4, bank: 0x7a6a50, ripple: 0xf2e4e4 });
   const wind = createWindStreaks(ctx, { count: 40, strength: .35 });
   createLongShadows(ctx, { sun: WINDY.sun, opacity: .12, maxLength: 4, spots: [...woods.spots, { x: HOUSE.x, z: HOUSE.z, h: 6, w: 7 }] });
   const at = new THREE.Vector3();
@@ -180,9 +152,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
   const doorHit = createHitBox(THREE, house.door, { radius: .6, y: 1.1, name: 'door hit area' });
   doorHit.position.x = .55;
   const lantern = createDoorLantern(ctx, { x: HOUSE.x + 1.15, y: 2.15, z: FRONT + .4 });
-  const bridge = createBridgeTarget(ctx, stream.bridge);
   const pile = createBrickPile(ctx, L.pile), sheep = createSheep(ctx, L.sheep), rabbits = createRabbits(ctx, L.rabbits), ducks = createDucks(ctx, L.ducks);
-  ducks.object.position.y = -.12; // paddling: their feet are under the water
 
   // Who runs (hidden while they are inside with the door shut), and who peeks at the windows afterwards.
   const pipRun = createPig(ctx, 'pip', { x: PATH[0][0], z: PATH[0][2] }), podRun = createPig(ctx, 'pod', { x: PATH[0][0], z: PATH[0][2] });
@@ -195,7 +165,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
   let gust = 0;
   const wolfie = createWolf({ ...ctx, onBlow() { gust = 1; sound('gust'); } }, L.wolfie);
   let wolfHeading = L.wolfie.yaw;
-  const things = [wolfie, pip, pod, house, lantern, bridge, pile, sheep, rabbits, ducks];
+  const things = [wolfie, pip, pod, house, lantern, pile, sheep, rabbits, ducks];
 
   /** Puts a runner on his path for this frame; `spot` null hides him (safe inside). */
   function run(pig, dt, spot, { walk = 0, fast = 0, wave = 0 } = {}) {
@@ -207,7 +177,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     const [x, , z] = spot.position;
     Object.assign(pig.travel, { weight: 1, x, z, yaw: heading, walk, run: fast, wave });
     pig.update(dt);
-    pig.root.position.y += footing(x, z);
+    pig.root.position.y += footing(z);
   }
   const along = (path, t, when) => path.progress(Math.max(0, Math.min(1, span(t, when))));
   /** Open and shut the door: a creak open, and a quick swing shut over the last quarter second. */
@@ -222,16 +192,15 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
 
   // Wolfie's place, heading, pose and height, set by whichever story action moves him.
   const wolfHome = () => ({ position: [L.wolfie.x, 0, L.wolfie.z], yaw: L.wolfie.yaw });
-  function placeWolf(dt, spot, pose = {}, { sink = 0, tilt = 0 } = {}) {
+  function placeWolf(dt, spot, pose = {}, { sink = 0 } = {}) {
     wolfHeading = turnToward(wolfHeading, spot.yaw, dt, 4);
     const [x, , z] = spot.position;
     Object.assign(wolfie.travel, { weight: 1, x, z, yaw: wolfHeading, walk: 0, run: 0, flail: 0, rub: 0, shake: 0, ...pose });
     wolfie.update(dt);
-    wolfie.root.position.y = footing(x, z) - sink;
-    wolfie.root.rotation.x = tilt;
+    wolfie.root.position.y = footing(z) - sink;
   }
   const facingDoor = { position: [L.door.x, 0, L.door.z], yaw: Math.PI };
-  /** SLAM: the door shuts on his nose; arms up in surprise, a sore nose, and back down to the stream. */
+  /** SLAM: the door shuts on his nose; arms up in surprise, a sore nose, and back to his spot. */
   function bumped(dt, t, S) {
     const spot = t < S.back[0] ? facingDoor : t < S.back[1] ? along(TRUDGE, t, S.back) : wolfHome();
     placeWolf(dt, spot, { flail: hold(t, S.startle, .6), rub: hold(t, S.rub, .5), walk: hold(t, [S.back[0], S.back[1] - .3], .3) });
@@ -257,7 +226,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     }
     if (t < S.chase[1]) placeWolf(dt, along(CHASE, t, S.chase), { walk: hold(t, [S.chase[0], S.chase[1] - .3], .3), run: 1 });
     else bumped(dt, t, S);
-    cue(S.pip[0] + .1, 'pigRun'); cue(S.bridge, 'bridge'); cue(S.open, 'doorCreak'); cue(S.call, 'pigCall'); cue(S.pod[0] + 2.6, 'pigScared'); cue(S.giggle, 'giggle');
+    cue(S.pip[0] + .1, 'pigRun'); cue(S.open, 'doorCreak'); cue(S.call, 'pigCall'); cue(S.pod[0] + 2.6, 'pigScared'); cue(S.giggle, 'giggle');
     if (!reducedMotion() && clock.passed(S.slam)) slam();
     return doorAt(t, S);
   }
@@ -293,20 +262,21 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     return open;
   }
 
-  // Wolfie runs down to the stream, slips on the bank (splash!), climbs out and shakes himself dry.
+  // Wolfie sets off, slips on the grass (plop, on his bottom), gets up and shakes the dust off.
   const mix = (a, b, u) => a.map((v, k) => v + (b[k] - v) * u);
   function playSlip(dt, t, slip) {
-    const T = SLIP_STEPS, home = [L.wolfie.x, 0, L.wolfie.z], down = Math.atan2(BANK[0] - home[0], BANK[2] - home[2]);
-    const fall = smooth(span(t, T.fall)), climb = smooth(span(t, T.climb));
-    const position = t < T.fall[0] ? mix(home, BANK, smooth(span(t, T.run))) : t < T.climb[0] ? mix(BANK, WATER, fall) : t < T.home[0] ? mix(WATER, DRY, climb) : mix(DRY, home, smooth(span(t, T.home)));
-    placeWolf(dt, { position, yaw: t < T.climb[0] - .9 ? down : L.wolfie.yaw }, {
-      walk: Math.max(hold(t, [T.run[0], T.run[1] - .2], .25), hold(t, [T.climb[0], T.climb[1] - .2], .25), hold(t, [T.home[0], T.home[1] - .2], .25)),
-      run: t < T.fall[0] ? 1 : 0, flail: hold(t, [T.fall[0] - .1, T.climb[0] - .7], .6), shake: hold(t, T.shake, .3),
-    }, { sink: .62 * fall * (1 - climb), tilt: -.35 * smooth(span(t, T.fall)) * (1 - smooth((t - T.splash) / .6)) });
+    const T = SLIP_STEPS, home = [L.wolfie.x, 0, L.wolfie.z], ahead = Math.atan2(PLOP[0] - home[0], PLOP[2] - home[2]);
+    const fall = smooth(span(t, T.fall)), rise = smooth(span(t, T.rise)), sit = fall * (1 - rise);
+    const position = t < T.fall[0] ? mix(home, TRIP, smooth(span(t, T.run))) : t < T.rise[0] ? mix(TRIP, PLOP, fall) : t < T.home[0] ? mix(PLOP, UP, rise) : mix(UP, home, smooth(span(t, T.home)));
+    placeWolf(dt, { position, yaw: t < T.home[0] - .6 ? ahead : L.wolfie.yaw }, {
+      walk: Math.max(hold(t, [T.run[0], T.run[1] - .2], .25), hold(t, [T.home[0], T.home[1] - .2], .25)),
+      run: t < T.fall[0] ? 1 : 0, flail: hold(t, [T.fall[0] - .1, T.rise[0] - .7], .6), sit, shake: hold(t, T.shake, .3),
+    }, { sink: SIT_DROP * sit });
     if (slip.passed(T.run[0] + .05)) sound('pigRun');
-    if (slip.passed(T.splash)) { sound('splash'); sparkles.emit(at.set(WATER[0], .3, WATER[2]), { amount: 24, spread: .7, speed: 2, size: .12, life: 1.2, tint: 0xb8dcf0 }); }
-    if (slip.passed(T.shake[0])) sound('shakeDry');
-    for (const step of [.2, .5, .8, 1.1]) if (slip.passed(T.shake[0] + step)) sparkles.emit(at.set(DRY[0], 1.3, DRY[2]), { amount: 7, spread: .5, speed: 1.6, size: .07, life: .8, tint: 0xb8dcf0 });
+    if (slip.passed(T.fall[0])) sound('skid');
+    if (slip.passed(T.bump)) sparkles.emit(at.set(PLOP[0], .2, PLOP[2]), { amount: 18, spread: .7, speed: 1.1, size: .12, life: 1.2, tint: 0xc8b49a });
+    if (slip.passed(T.shake[0])) sound('shakeOff');
+    for (const step of [.2, .5, .8, 1.1]) if (slip.passed(T.shake[0] + step)) sparkles.emit(at.set(UP[0], 1.3, UP[2]), { amount: 7, spread: .5, speed: 1.2, size: .07, life: .8, tint: 0xc8b49a });
   }
 
   const ready = () => clock.settled && !busy();
@@ -321,7 +291,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     { ...wolfie, cinematic: slipTap.cinematic, onTap: slipTap.onTap },
     ...watchers.map((pig, k) => ({ ...pig, onTap: pigTaps[k].onTap })),
     { id: 'door', object: house.door, hit: doorHit, cinematic: doorTap.cinematic, onTap: doorTap.onTap },
-    house, lantern, bridge, pile, sheep, rabbits, ducks,
+    house, lantern, pile, sheep, rabbits, ducks,
   ];
 
   // At the windows once the door has slammed; down out of sight at a slam, or while he is out in the yard.
@@ -357,7 +327,6 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
       gust = Math.max(0, gust - dt * .7);
       wind.gust(gust * .6);
       wind.update(dt);
-      stream.update(dt);
       clouds.update(dt);
       sparkles.update(dt);
     },
@@ -368,7 +337,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
       for (const action of Object.values(actions)) action.reset();
       for (const tap of [doorTap, slipTap, ...pigTaps]) tap.reset();
       for (const thing of [...things, ...runners]) thing.reset();
-      wolfie.root.position.y = 0; wolfie.root.rotation.x = 0;
+      wolfie.root.position.y = 0;
       start();
     },
   });

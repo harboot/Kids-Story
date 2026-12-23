@@ -84,14 +84,14 @@ Semua berjalan tegak dengan tubuh Universal Humanoid, kepala hewan, sarung tanga
 
 **scene7: Run to Penny's House** (`chase`, `chase-scene.js`): Pip dan Pod lari ke rumah bata, Wolfie mengejar, dan pintu tertutup tepat di depan hidungnya.
 
-- Lokasi: bukit scene 4 saat senja yang mendung (cahaya dipakai bersama scene 8), dengan sungai kecil dan jembatan kayu di kaki bukit. Rumah bata sudah jadi, pintunya bisa dibuka (`createBrickHouse` dengan `openingDoor`), dan lentera Penny menggantung di samping pintu.
+- Lokasi: tempat yang sama persis dengan scene 8 (keputusan pengguna): bukit Penny saat senja yang mendung, tanpa sungai dan jembatan. Rumah bata sudah jadi, pintunya bisa dibuka (`createBrickHouse` dengan `openingDoor`), dan lentera Penny menggantung di samping pintu.
 - Klik:
-  - Wolfie, tokoh utama: klik pertama terpeleset ke sungai lalu mengibaskan badan sampai kering; klik di antaranya meniup atau bersin.
+  - Wolfie, tokoh utama: klik pertama terpeleset di rumput, jatuh terduduk, lalu bangun dan mengibaskan debu dari badannya; klik di antaranya meniup atau bersin.
   - Pip dan Pod: mengintip dari jendela. Klik pertama membuatnya lari terbirit keluar, memutari halaman, lalu masuk lagi dan pintu dibanting; klik berikutnya cekikikan atau melambai.
   - Pintu: "BLAM!" sekali lagi (klik cerita), atau Penny membuka pintu, melambai, lalu menutupnya.
-  - Rumah bata (bergetar sedikit); lentera (berayun dan bersinar lebih terang); jembatan (papan melompat bergantian); bebek di sungai; kelinci; domba; tumpukan bata.
-- Teks: "Pip and Pod ran and ran, over the little bridge and up the hill. 'Quick, come in!' called Penny. SLAM went the door, right before Wolfie's nose!"
-- Pembukaan (14 detik, `CHASE_STEPS`, diulang lewat tombol replay): Pip dan Pod berlari menyeberangi jembatan dan naik bukit, Wolfie di belakang mereka (mulai 1,4). Penny membuka pintu (2,2), keluar, dan memanggil (3,7). Ketiganya masuk, lalu pintu dibanting (7,15) tepat di depan hidung Wolfie. Ia kaget, menggosok hidungnya (8,3), dan berjalan lesu kembali ke dekat sungai (9,8 sampai 12,4), sementara Pip dan Pod muncul di jendela sambil cekikikan. Kamera dari atas jembatan, ke samping jalur lari, dekat ke pintu, ke wajah Wolfie, lalu mundur ke halaman.
+  - Rumah bata (bergetar sedikit); lentera (berayun dan bersinar lebih terang); bebek; kelinci; domba; tumpukan bata.
+- Teks: "Pip and Pod ran and ran, all the way up the hill. 'Quick, come in!' called Penny. SLAM went the door, right before Wolfie's nose!"
+- Pembukaan (14 detik, `CHASE_STEPS`, diulang lewat tombol replay): Pip dan Pod berlari naik bukit, Wolfie di belakang mereka (mulai 1,9). Penny membuka pintu (2,2), keluar, dan memanggil (3,7). Ketiganya masuk, lalu pintu dibanting (7,15) tepat di depan hidung Wolfie. Ia kaget, menggosok hidungnya (8,3), dan berjalan lesu kembali ke tempatnya (9,8 sampai 12,4), sementara Pip dan Pod muncul di jendela sambil cekikikan. Kamera dari atas jalan setapak, ke samping jalur lari, dekat ke pintu, ke wajah Wolfie, lalu mundur ke halaman.
 - Klik cerita: setiap klik kedua pada pintu (`SLAM_CINEMATIC` 7,4 detik: Penny melambai menggoda, Wolfie menerjang, pintu dibanting lagi) dan setiap klik kedua pada Wolfie (`SLIP_CINEMATIC` 6,2 detik).
 
 **scene8: The Strong Brick House** (`strong`, `strong-scene.js`): rumah bata tidak bisa ditiup roboh.

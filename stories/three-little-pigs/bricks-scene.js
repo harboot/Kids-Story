@@ -85,7 +85,7 @@ export const NIGHT_LAND = Object.freeze({
 
 /**
  * Penny's hill (scene 4, shared with scenes 7 and 8): ground with the path to the door and
- * trodden earth round the site (`land.keepOut(x, z)` keeps trees, tufts and rocks away), sky (stars and the moon at night), hills, mountains,
+ * trodden earth round the site, sky (stars and the moon at night), hills, mountains,
  * clouds, birch and poplar woods, grass tufts and rocks.
  */
 export function buildBrickHill(ctx, land) {
@@ -106,9 +106,9 @@ export function buildBrickHill(ctx, land) {
   createHills(ctx, { seed: 15, colors: land.hills });
   createMountains(ctx, { seed: 47, colors: land.mountains, snowColor: land.snow });
   const clouds = createClouds(ctx, land.clouds);
-  const woods = createNightWoods(ctx, { count: 70, keepOut: land.keepOut });
+  const woods = createNightWoods(ctx, { count: 70 });
   const busy = [{ x: L.house.x, z: L.house.z, r: 5.6 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }, ...(land.keepClear ?? [])];
-  const blocked = (x, z) => onPath(x, z) || land.keepOut?.(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
   createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: land.tufts });
   const rocks = [];
   for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }
