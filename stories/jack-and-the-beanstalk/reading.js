@@ -19,7 +19,8 @@ export const reading = {
       heading: 'The harp wakes the giant',
       paragraphs: [
         'The hen slipped, and Jack reached out to catch her. As he did, his elbow brushed the harp. Its song rang through the kitchen, and the giant woke up.',
-        'Jack tucked the hen into his bag and hurried back to the beanstalk. He climbed down as fast as he could. Below, Mother was waiting for him in the yard.',
+        'Jack ran out over the bouncy clouds with the hen in his arms. The giant stomped after him, but his big boots sank into every puff.',
+        'At the beanstalk, Jack tucked the hen into his bag. He climbed down as fast as he could. Below, Mother was waiting for him in the yard.',
       ],
     },
     {
@@ -27,6 +28,13 @@ export const reading = {
       paragraphs: [
         'Once Jack reached the ground, Mother took her axe and chopped at the foot of the beanstalk. The stalk swayed, then fell into an empty field in a shower of leaves.',
         'Jack and the hen were safe. The extraordinary path to the castle above the clouds was gone.',
+      ],
+    },
+    {
+      heading: 'A happy home',
+      paragraphs: [
+        'The hen laid a golden egg, and with it Jack bought back their cow. He led her home along the same dirt road. Soon the milk pail was full to the brim.',
+        'Mother hugged Jack, and they had a little party in the yard. By the old stump, one tiny green sprout peeked out of the ground.',
       ],
     },
   ],

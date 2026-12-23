@@ -36,6 +36,12 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
   return { hen, henBody, henTap };
 }
 
+/** The golden egg itself; its centre is .242 above whatever it lies on. */
+export function addGoldenEggShape({ mesh, matte, round }, parent) {
+  mesh(round, matte(0xffdc75), 0, 0, 0, .18, .242, .179, parent);
+  mesh(round, matte(0xffedaa), -.082, .065, .123, .057, .105, .034, parent);
+}
+
 export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   const { mesh, matte, round, box } = kit;
   const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
@@ -43,8 +49,7 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   const { hen, henBody, henTap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
   const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
   const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
-  mesh(round, bright, 0, 0, 0, .18, .242, .179, eggBody);
-  mesh(round, matte(0xffedaa), -.082, .065, .123, .057, .105, .034, eggBody);
+  addGoldenEggShape(kit, eggBody);
   const eggTap = reactiveProp('golden-egg', egg, createHitBox(THREE, egg, { radius: .29 }),
     () => sound('goldEgg'), (weight, t) => { eggBody.rotation.z = .41 * weight * Math.sin(t * 12); eggBody.position.y = .24 * weight; },
     () => { eggBody.rotation.z = eggBody.position.y = 0; });

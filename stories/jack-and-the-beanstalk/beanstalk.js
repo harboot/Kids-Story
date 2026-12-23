@@ -90,3 +90,18 @@ export function createBeanstalk(THREE, scene, kit, x, z, { height: stalkHeight =
     },
   };
 }
+
+/** What is left of the beanstalk after Mother chops it (scenes 9 and 10). `top` is the fresh cut. */
+export function createBeanStump(THREE, parent, { mesh, matte }) {
+  const stump = addGroup(THREE, parent, 'Cut beanstalk stump', 0, 0, .19);
+  const cut = mesh(new THREE.CylinderGeometry(.33, .415, .53, 10), matte(0x62853e), 0, .265, 0, 1, 1, 1, stump);
+  cut.name = 'Stump base';
+  const top = addGroup(THREE, stump, 'Fresh cut', 0, .532, 0);
+  const grain = new THREE.CircleGeometry(.26, 10).rotateX(-Math.PI / 2);
+  mesh(grain, matte(0xe7c785), 0, 0, 0, 1, 1, 1, top);
+  for (const r of [.088, .175]) {
+    mesh(new THREE.RingGeometry(r, r + .014, 10).rotateX(-Math.PI / 2),
+      matte(0xc09965), .012, .002, 0, 1, 1, 1, top);
+  }
+  return { stump, top };
+}

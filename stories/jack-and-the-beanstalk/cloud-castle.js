@@ -7,6 +7,22 @@ export const BRIDGE_HEIGHT = 3.2;
 export const CLOUD_GATE_Z = -5.77;
 export const SKY_VINE = { x: -2.35, z: 2.58 };
 
+export function createSkyBird(THREE, parent, { mesh, matte, round, facet }, name) {
+  const feather = matte(0xf8f1df), tips = matte(0xa6adba), beak = matte(0xd39850);
+  const bird = addGroup(THREE, parent, name);
+  mesh(round, feather, 0, 0, 0, .156, .118, .287, bird);
+  mesh(round, feather, 0, .067, .229, .108, .108, .115, bird);
+  mesh(facet, beak, 0, .045, .344, .056, .044, .077, bird);
+  mesh(facet, tips, 0, -.014, -.27, .124, .049, .17, bird);
+  const wings = [-1, 1].map(side => {
+    const wing = addGroup(THREE, bird, 'Flying bird wing', .116 * side, .019, 0);
+    mesh(facet, feather, .161 * side, 0, -.023, .214, .038, .145, wing);
+    mesh(facet, tips, .316 * side, -.014, -.085, .142, .031, .091, wing);
+    return wing;
+  });
+  return { bird, wings };
+}
+
 export function createCloudCastle(THREE, scene, kit, sound) {
   const { mesh, matte, box, round, facet } = kit;
   const set = addGroup(THREE, scene, 'Above the clouds scenery');
@@ -33,21 +49,9 @@ export function createCloudCastle(THREE, scene, kit, sound) {
   });
 
   const flock = [];
-  const feather = matte(0xf8f1df), tips = matte(0xa6adba), beak = matte(0xd39850);
   for (let i = 0; i < 8; i++) {
-    const bird = addGroup(THREE, scene, 'Flying castle bird');
-    const size = .82 + i % 3 * .13;
-    bird.scale.setScalar(size);
-    mesh(round, feather, 0, 0, 0, .156, .118, .287, bird);
-    mesh(round, feather, 0, .067, .229, .108, .108, .115, bird);
-    mesh(facet, beak, 0, .045, .344, .056, .044, .077, bird);
-    mesh(facet, tips, 0, -.014, -.27, .124, .049, .17, bird);
-    const wings = [-1, 1].map(side => {
-      const wing = addGroup(THREE, bird, 'Flying bird wing', .116 * side, .019, 0);
-      mesh(facet, feather, .161 * side, 0, -.023, .214, .038, .145, wing);
-      mesh(facet, tips, .316 * side, -.014, -.085, .142, .031, .091, wing);
-      return wing;
-    });
+    const { bird, wings } = createSkyBird(THREE, scene, kit, 'Flying castle bird');
+    bird.scale.setScalar(.82 + i % 3 * .13);
     flock.push({ bird, wings });
   }
 
@@ -124,7 +128,7 @@ export function createCloudCastle(THREE, scene, kit, sound) {
     banners.push(flag);
   }
   return {
-    doorTap,
+    doorTap, rainbow,
     update(time) {
       banners.forEach((flag, i) => { flag.rotation.x = .08 * Math.sin(time * 1.7 + i); });
       flock.forEach(({ bird, wings }, i) => {
