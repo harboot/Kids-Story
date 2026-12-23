@@ -12,7 +12,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createAppleTree, createChickens, createClothesline, createClouds, createCountryside, createFlowersAndButterflies, createMountains, createRoofBirds, createVegetablePatch, createWell, createWindmill, createWoodCottage } from './farm.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'farm');
 const TAU = Math.PI * 2;
@@ -224,7 +225,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
 
   return template.complete({
     tapTargets: [motherTarget, ...things.filter(t => t !== mother), cottageTarget].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.farm,
     update(dt) {
       opening.update(dt);
       goodbye.update(dt);

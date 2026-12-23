@@ -13,7 +13,8 @@ import { createMusicNotes, createPig } from './characters.js';
 import { createClouds, createFlowersAndButterflies, createHills, createMountains, createSkyDome } from './farm.js';
 import { createGrassTufts, createRabbits, createRocks, createStrawBits, createStream } from './meadow.js';
 import { createDeer, createFireflies, createLongShadows, createMushrooms, createOakTree, createSquirrels, createStickHouse, createStickPile, createSunDisc, createWoods } from './forest.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'sticks');
 const TAU = Math.PI * 2;
@@ -270,7 +271,7 @@ export function createSticksScene({ THREE, scene, audio, reducedMotion = () => f
 
   return template.complete({
     tapTargets: things.map(thing => (thing === pod ? podTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.sticks,
     update(dt) {
       opening.update(dt);
       dancing.update(dt);
