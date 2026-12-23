@@ -22,14 +22,14 @@ function open(index = 0) {
     at(name) { scene.scene.updateMatrixWorld(true); return find(name).getWorldPosition(new THREE.Vector3()); } };
 }
 
-test('a Learning story: Pak Tani and both children are in every scene, and the camera turns round him', () => {
+test('a Learning story: Pak Tani and Shania are in every scene, and the camera turns round him', () => {
   assert.equal(storyMetadata['seed-to-rice'].category, 'learning');
   FACTORIES.forEach((entry, index) => {
     const b = open(index), ids = b.scene.tapTargets.map(target => target.id);
-    for (const id of ['pak-tani', 'sari', 'adi']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
+    for (const id of ['pak-tani', 'shania']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
     b.run(16); const hero = b.at('Pak Tani');
     assert.ok(Math.hypot(hero.x - b.scene.target[0], hero.z - b.scene.target[2]) < .1);
-    assert.deepEqual(b.scene.humanView.targetIds, ['sari', 'adi']);
+    assert.deepEqual(b.scene.humanView.targetIds, ['shania']);
     b.loader.unload();
   });
 });
@@ -60,7 +60,7 @@ test('seed shop: he scoops seeds, buys the tray, carries it to the cart; twice',
 });
 
 test('seed shop: nothing jumps between frames, from the opening through the three tricks', () => {
-  const b = open(), tray = b.scene.scene.children.find(node => node.name === 'Rice tray'), people = ['Pak Tani', 'Sari', 'Adi'].map(name => b.find(name));
+  const b = open(), tray = b.scene.scene.children.find(node => node.name === 'Rice tray'), people = ['Pak Tani', 'Shania'].map(name => b.find(name));
   const nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const thing = [...people, tray]; let last = thing.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => {

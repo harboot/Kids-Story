@@ -1,10 +1,10 @@
 // "From Seed to Rice": how rice reaches the table, ten scenes (plan in stories/seed-to-rice/PLAN.md).
-// Pak Tani the farmer and two children, Sari and Adi, are in every scene. Scenes are added
+// Pak Tani the farmer and Shania, a little girl, are in every scene. Scenes are added
 // here as they are built.
 export const scenes = Object.freeze([Object.freeze({
   id: 'seed-shop',
   title: 'The Seed Shop',
-  text: 'Good morning! Pak Tani the farmer is at the seed shop. He checks the golden seeds and buys a tray of young green rice plants.',
+  text: 'Good morning! Pak Tani the farmer and Shania are at the seed shop. He checks the golden seeds and buys a tray of young green rice plants.',
 })]);
 export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Seed to Rice',
   canvasLabel: 'From Seed to Rice interactive 3D story', scenes });

@@ -8,7 +8,7 @@ import { createActionClock, createStoryClock, hold, smooth, span, turnToward } f
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { farmerPose } from './camera.js';
-import { childrenView, createCharacter } from './cast.js';
+import { childView, createCharacter } from './cast.js';
 import { createHens } from './hens.js';
 import { metadata } from './metadata.js';
 import { arc, createReaction } from './props.js';
@@ -18,21 +18,21 @@ import { addSky } from './sky.js';
 import { createTraffic } from './vehicles.js';
 import { createButterflies, createEgrets, createVillage } from './village.js';
 
-// Scene 1, "The Seed Shop": Pak Tani walks up with Sari and Adi, scoops golden seeds out of
+// Scene 1, "The Seed Shop": Pak Tani walks up with Shania, scoops golden seeds out of
 // a sack and lets them trickle back. He chooses a tray of young rice, pays, carries it to his
 // cart, and everybody cheers. Every tap on him is the next trick: the seeds wind round him
 // in a golden ribbon, one seed grows into ripe rice in the pot, and he tosses his hat.
 const [CX, CZ] = SHOP.cart;
 export const SHOP_LAYOUT = Object.freeze({
   hero: Object.freeze({ x: 0, z: .9, yaw: .12 }), visit: Object.freeze([-.5, -3.85]), load: Object.freeze([CX - 1.4, CZ]),
-  sari: Object.freeze({ x: -1.75, z: 1.5, yaw: .35 }), adi: Object.freeze({ x: -2.65, z: .55, yaw: .7 }),
+  shania: Object.freeze({ x: -1.65, z: 1.45, yaw: .35 }),
   shopkeeper: Object.freeze({ x: SHOP.counter[0], z: -5.85, yaw: 0 }), grandpa: Object.freeze({ x: SHOP.bench[0], z: SHOP.bench[1], yaw: -1.33 }), hens: Object.freeze([-4.6, 5.3]),
-  eyes: Object.freeze({ eye: Object.freeze([-2.2, 1.42, 2.5]), look: Object.freeze([0, 1.55, .5]) }), // what the children see
+  eyes: Object.freeze({ eye: Object.freeze([-1.9, 1.36, 2.6]), look: Object.freeze([0, 1.55, .5]) }), // what Shania sees
 });
 const L = SHOP_LAYOUT;
 export const SHOP_STEPS = Object.freeze({ walk: [.1, 3.1], greet: [2, 3.2], scoop: [3.2, 4], show: [4.3, 5.8], pour: [4.7, 5.5], turn: 5.9, give: [6.7, 7.6], pay: [7.7, 8.7], go: [8.8, 11], put: [11, 11.7], home: [11.8, 12.6], cheer: [12.5, 13.1], settle: 13.9 });
 const S = SHOP_STEPS;
-export const shopGround = (x, z) => ([L.sari, L.adi].some(one => Math.hypot(x - one.x, z - one.z) < .8) ? 1.6 : yardGround(x, z));
+export const shopGround = (x, z) => (Math.hypot(x - L.shania.x, z - L.shania.z) < .8 ? 1.6 : yardGround(x, z));
 export const SHOP_POSE = farmerPose([L.hero.x, L.hero.z], { orbitGround: shopGround });
 export const SHOP_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
@@ -70,15 +70,16 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f6, fog: [38, 112], fogColor: 0xe4f0ee, hemisphere: [0xfff8e8, 0x8a9c64, 2.15], sun: { color: 0xfff0c4, intensity: 2.1, position: [6, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3f96e0, mid: 0x9ed6f4, horizon: 0xfff0cc, sun: { direction: [.55, .34, -.75], color: 0xfff2b8, size: 4.6 } });
   const sound = createStorySound(audio), village = createVillage(THREE, scene, kit), shop = createSeedShop(THREE, scene, kit, { sound }), traffic = createTraffic(THREE, scene, kit, sound);
-  const person = (who, at = L[who]) => createCharacter(THREE, scene, kit, who, { ...at, sound }), hero = person('pak-tani', L.hero), sari = person('sari'), adi = person('adi'), shopkeeper = person('shopkeeper'), grandpa = person('grandpa');
-  const crowd = [sari, adi, shopkeeper, grandpa], hens = createHens(THREE, scene, kit, { x: L.hens[0], z: L.hens[1], sound }), egrets = createEgrets(THREE, scene), butterflies = createButterflies(THREE, scene, [[-7.4, 3.2], [7.2, 4.2], [-8.4, -2.6], [4.4, 6.2]]);
+  const person = (who, at = L[who]) => createCharacter(THREE, scene, kit, who, { ...at, sound }), hero = person('pak-tani', L.hero), shania = person('shania'), shopkeeper = person('shopkeeper'), grandpa = person('grandpa');
+  const crowd = [shania, shopkeeper, grandpa], hens = createHens(THREE, scene, kit, { x: L.hens[0], z: L.hens[1], sound }), egrets = createEgrets(THREE, scene), butterflies = createButterflies(THREE, scene, [[-7.4, 3.2], [7.2, 4.2], [-8.4, -2.6], [4.4, 6.2]]);
   const seeds = createSeeds(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 48 });
   const coins = createCoins(THREE, scene, [L.visit[0] + .3, 1.3, L.visit[1] - .4], SHOP.bowl), potHit = createHitBox(THREE, shop.pot.object, { radius: .8, y: .6, name: 'Rice pot hit area' }), potTap = createReaction(() => sound('sprout'), { duration: 3 });
 
   const [vx, vz] = L.visit, [px, pz] = L.load;
   const arrive = createPathMover([[-5, 0, 1.8], [-2.6, 0, -1.7], [vx, 0, vz]]), leave = createPathMover([[vx, 0, vz], [-.45, 0, -2.4], [.5, 0, -1], [px, 0, pz]]);
-  const strolls = [[sari, L.sari, [-1.75, -3.1], .35], [adi, L.adi, [-2.3, -2.2], .6]].map(([child, home, stop, late]) => ({ child, home, late,
-    there: createPathMover([[-6.2, 0, 2.4], [-3.4, 0, -1.2], [stop[0], 0, stop[1]]]), back: createPathMover([[stop[0], 0, stop[1]], [home.x, 0, home.z]]), watch: Math.atan2(vx - stop[0], vz - stop[1]), heading: 0 }));
+  // Shania's own way: she trots after him, watches from beside him, and runs along to the cart.
+  const HALT = [-1.75, -3.1], LATE = .35, follow = createPathMover([[-6.2, 0, 2.4], [-3.4, 0, -1.2], [HALT[0], 0, HALT[1]]]), runBack = createPathMover([[HALT[0], 0, HALT[1]], [L.shania.x, 0, L.shania.z]]), watch = Math.atan2(vx - HALT[0], vz - HALT[1]);
+  let girlHeading = 0;
   const point = new THREE.Vector3(), spot = { x: 0, y: 0, z: 0 };
   const hand = () => { hero.joint('rightWrist').getWorldPosition(point); return [point.x + Math.sin(hero.object.rotation.y) * .1, point.y - .02, point.z + Math.cos(hero.object.rotation.y) * .1]; };
   const sparkle = (x, y, z, tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1, tint }); };
@@ -94,7 +95,7 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   // What the bystanders do: eased, and held back while somebody answers a tap of their own.
   const joined = new Map(crowd.map(one => [one, { cheer: 0, clap: 0, wave: 0 }])), wish = new Map(crowd.map(one => [one, { cheer: 0, clap: 0, wave: 0 }]));
   const ask = (one, pose, amount) => { wish.get(one)[pose] = Math.max(wish.get(one)[pose], amount); };
-  const everybody = amount => { ask(sari, 'cheer', amount); ask(adi, 'cheer', amount); ask(shopkeeper, 'clap', amount); ask(grandpa, 'clap', amount); };
+  const everybody = amount => { ask(shania, 'cheer', amount); ask(shopkeeper, 'clap', amount); ask(grandpa, 'clap', amount); };
   function join(dt) {
     for (const one of crowd) for (const pose of ['cheer', 'clap', 'wave']) { const state = joined.get(one), wanted = one.busy ? 0 : wish.get(one)[pose]; state[pose] += Math.max(-2.2 * dt, Math.min(2.2 * dt, wanted - state[pose])); one.travel[pose] = state[pose]; wish.get(one)[pose] = 0; }
   }
@@ -117,12 +118,10 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
       tray.rotation.y = held > 0 ? heading - Math.PI : 0; // long side across his chest
     }
     coins.show(span(t, S.pay));
-    for (const stroll of strolls) { // the children trot along and run ahead to the cart
-      const { child, home, late, there, back, watch } = stroll, way = there.progress(smooth(span(t, [S.walk[0] + late, S.walk[1] + late]))), run = back.progress(smooth(span(t, [S.go[0] + late, S.go[1] + late - .4]))), gone = t >= S.go[0] + late, [sx, , sz] = (gone ? run : way).position;
-      stroll.heading = t < .05 ? way.yaw : turnToward(stroll.heading, gone ? (t < S.go[1] + late - .9 ? run.yaw : home.yaw) : t < S.walk[1] + late - .4 ? way.yaw : watch, dt, 4);
-      Object.assign(child.travel, { weight: 1, x: sx, z: sz, yaw: stroll.heading, walk: Math.max(hold(t, [S.walk[0] + late, S.walk[1] + late - .4], .3), hold(t, [S.go[0] + late, S.go[1] + late - .8], .3)) });
-    }
-    ask(shopkeeper, 'wave', hold(t, S.greet, .7)); ask(sari, 'clap', hold(t, [S.pour[0], S.pour[1] + .5], .6)); ask(grandpa, 'wave', hold(t, [9, 10.4], .7)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
+    const way = follow.progress(smooth(span(t, [S.walk[0] + LATE, S.walk[1] + LATE]))), run = runBack.progress(smooth(span(t, [S.go[0] + LATE, S.go[1] + LATE - .4]))), gone = t >= S.go[0] + LATE, [sx, , sz] = (gone ? run : way).position;
+    girlHeading = t < .05 ? way.yaw : turnToward(girlHeading, gone ? (t < S.go[1] + LATE - .9 ? run.yaw : L.shania.yaw) : t < S.walk[1] + LATE - .4 ? way.yaw : watch, dt, 4);
+    Object.assign(shania.travel, { weight: 1, x: sx, z: sz, yaw: girlHeading, walk: Math.max(hold(t, [S.walk[0] + LATE, S.walk[1] + LATE - .4], .3), hold(t, [S.go[0] + LATE, S.go[1] + LATE - .8], .3)) });
+    ask(shopkeeper, 'wave', hold(t, S.greet, .7)); ask(shania, 'clap', hold(t, [S.pour[0], S.pour[1] + .5], .6)); ask(grandpa, 'wave', hold(t, [9, 10.4], .7)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
     if (clock.passed(.1)) sound('morning');
     if (clock.passed(S.walk[0] + .1) || clock.passed(S.go[0] + .1)) sound('steps');
     if (clock.passed(S.greet[0] + .3)) sound('hello');
@@ -178,12 +177,12 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   function reset() {
     for (const thing of [clock, trick, hero, ...crowd, shop, potTap, traffic, hens, village, egrets, butterflies, sky]) thing.reset();
     for (const one of crowd) for (const pose of ['cheer', 'clap', 'wave']) joined.get(one)[pose] = wish.get(one)[pose] = 0;
-    grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = time = 0; now = TRICKS.order[0]; for (const stroll of strolls) stroll.heading = 0;
+    grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = time = 0; now = TRICKS.order[0]; girlHeading = 0;
     seeds.hide(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([sari, adi], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     { id: 'rice-pot', object: shop.pot.object, hit: potHit, onTap: potTap.onTap },
     ...[...crowd, ...shop.targets, hens, ...traffic.targets].map(targetOf),

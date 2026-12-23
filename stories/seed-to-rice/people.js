@@ -7,7 +7,7 @@ import { hold } from '../../core/story-timeline.js';
 import { carryPose, createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 
-// Everybody in "From Seed to Rice": Pak Tani, the two children and the people they meet.
+// Everybody in "From Seed to Rice": Pak Tani, Shania and the people they meet.
 // One builder (Universal Humanoid); the looks are in cast.js.
 //
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:

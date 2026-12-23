@@ -6,35 +6,36 @@ Keputusan pengguna (2026-12-23): ladang hanya 2 scene (tanam dan panen), sisanya
 
 ## 1. Prinsip
 
-- Satu langkah perjalanan beras per scene. **Pak Tani dan dua anak ada di setiap scene**, dan Pak Tani menjadi pusat kamera
+- Satu langkah perjalanan beras per scene. **Pak Tani dan Shania ada di setiap scene**, dan Pak Tani menjadi pusat kamera
   yang dekat (`farmerPose` di `camera.js`).
 - Tiap scene punya tempat, waktu, dan warna sendiri. Benda yang dibawa ke scene berikutnya selalu terlihat: bibit, padi,
   goni, lalu nasi.
 - Pembuka paling lama 14 detik. Satu teks pendek per scene, tanpa halaman. Ketukan pada Pak Tani bergantian memutar tiga aksi.
-- Ketuk anak mana pun: sudut pandang anak, tombol BACK untuk kembali.
+- Ketuk Shania: sudut pandang anak, tombol BACK untuk kembali.
 - Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit,
   reaksi 1,6–2,6 detik, langit berawan, tanah tidak satu warna, banyak benda kecil yang bergerak sendiri.
 
 ## 2. Tokoh (desain asli)
 
 - **Pak Tani**: caping anyaman, kemeja biru, sarung kotak merah di bahu, kantong benih di pinggang, kumis.
-- **Sari** (kepang dua berpita merah, kaus kuning, rok bunga) dan **Adi** (caping kecil, kaus hijau). Nama usulan Claude.
+- **Shania**, satu-satunya anak (keputusan pengguna, 2026-12-23): rambut bob hitam berponi, anting emas kecil, baju penjelajah
+  (kaus merah muda, celana pendek oranye, kaus kaki kuning), dan ransel ungu dengan tikar gulung dan botol minum.
 - **Tamu per scene**: penjaga toko benih dan Kakek (scene 1), pekerja pabrik, sopir, awak kapal, pedagang, Ibu.
 
 ## 3. Scene
 
 scene1: The Seed Shop (`seed-shop`) — selesai
 - Lokasi: toko benih desa di pagi cerah, dengan sawah, bukit terasering, dan gunung di kejauhan.
-- Cinematic (13,9 detik): Pak Tani datang bersama anak-anak → meraup benih emas dan menuangkannya kembali → memilih nampan bibit
+- Cinematic (13,9 detik): Pak Tani datang bersama Shania → meraup benih emas dan menuangkannya kembali → memilih nampan bibit
   dan membayar → menaruh nampan di gerobak → semua bersorak.
 - Klik Pak Tani, bergantian: benih melingkar seperti pita emas, satu benih tumbuh jadi padi matang di pot, caping dilempar tinggi.
 - Klik lain: karung benih, rak bibit, timbangan, gerobak, pot, sepeda, orang-orangan sawah, kincir kertas, pohon kelapa, ayam,
   penjaga toko, Kakek, mobil bak, angkot.
-- Teks: "Good morning! Pak Tani the farmer is at the seed shop. He checks the golden seeds and buys a tray of young green rice plants."
+- Teks: "Good morning! Pak Tani the farmer and Shania are at the seed shop. He checks the golden seeds and buys a tray of young green rice plants."
 
 scene2: Planting the Rice (`planting`)
 - Lokasi: petak sawah berair yang memantulkan langit pagi. Gerobak bibit di pematang.
-- Cinematic: anak-anak menurunkan nampan → Pak Tani menanam bibit satu per satu → barisan hijau terbentuk → bebek berenang lewat.
+- Cinematic: Shania menurunkan nampan → Pak Tani menanam bibit satu per satu → barisan hijau terbentuk → bebek berenang lewat.
 - Klik Pak Tani: menanam satu baris, kerbau meratakan lumpur, hujan pendek.
 - Teks: "Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water."
 
@@ -70,7 +71,7 @@ scene8: The City Market (`market`)
 
 scene9: Cooking the Rice (`kitchen`)
 - Lokasi: dapur rumah yang hangat, ruangan tinggi beratap tertutup.
-- Cinematic: Ibu dan anak mencuci beras → menanak → tutup panci menari → nasi mengepul.
+- Cinematic: Ibu dan Shania mencuci beras → menanak → tutup panci menari → nasi mengepul.
 - Teks: "Wash the rice, add water and wait. Bubble, bubble, puff! It smells so good."
 
 scene10: Rice for Everyone (`dinner`)
@@ -82,5 +83,5 @@ AR (scene terakhir): truk kecil penuh goni beras, dengan bayangan lembut di bawa
 
 ## 4. Yang masih bisa diganti
 
-- Nama Sari dan Adi. Pak Tani ikut di semua scene, juga di kapal, kota, dan dapur, supaya pusat cerita tetap satu.
+- Pak Tani ikut di semua scene, juga di kapal, kota, dan dapur, supaya pusat cerita tetap satu.
 - Thumbnail belum ada; untuk sementara memakai sampul bersama.
