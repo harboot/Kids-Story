@@ -12,7 +12,7 @@ import { createLakeWeather, floodHeight } from './lake-weather.js';
 import { metadata } from './metadata.js';
 import { createValley, hillHeight, riverLevel, valleyGround } from './valley.js';
 
-// Scene 7: heavy rain. Ibu and Samosir hurry across the bamboo bridge (the camera ahead
+// Scene 8: heavy rain. Ibu and Samosir hurry across the bamboo bridge (the camera ahead
 // of them, so their faces show), Ibu glances over her shoulder and waves him on, and they
 // climb the first slope of the hill, seen from the side with the flooding river behind them.
 export const FLOOD_TIMELINE = Object.freeze({ storm: [-1, 0], calm: [99, 100], flood: [4.6, 9.9], clear: [99, 100], from: riverLevel, to: .78 });

@@ -70,10 +70,10 @@ const riverVillage = [
 const FOREST_BANDS = [[-17, -20, 5, 4], [-14, -6, 4, 4], [6, -4, 4, 4], [7, 4, 4, 4], [-12, 6, 3, 3]];
 const nearHouse = (x, z, houses) => houses.some(([cx, cz, scale]) => Math.hypot(x - cx, z - cz) < 3.1 * scale);
 export const villageGround = (x, z) => groundWithHouses(x, z, riverVillage);
-/** The village ground without some houses (Scene 6 leaves out the two behind Ibu's backyard). */
+/** The village ground without some houses (Scene 7 leaves out the two behind Ibu's backyard). */
 export const villageGroundWithout = omit => (x, z) => groundWithHouses(x, z, riverVillage.filter((_, i) => !omit.includes(i)));
 
-function createBolon(THREE, scene, kit, x, z, scale, yaw = 0) {
+export function createBolon(THREE, scene, kit, x, z, scale, yaw = 0) {
   const { mesh, box, matte } = kit;
   const home = addGroup(THREE, scene, 'Ruma Bolon', x, hillHeight(x, z), z, yaw);
   home.scale.setScalar(scale);

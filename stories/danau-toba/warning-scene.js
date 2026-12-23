@@ -11,7 +11,7 @@ import { createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
 import { createValley, valley, villageGroundWithout } from './valley.js';
 
-// Scene 6: behind the same Bolon house on a cloudy, windy afternoon. Samosir runs in
+// Scene 7: behind the same Bolon house on a cloudy, windy afternoon. Samosir runs in
 // crying; Ibu kneels and hugs him, sad, then stands and points to the tallest hill
 // while dark clouds gather.
 const [homeX, homeZ] = valley.houses[0];

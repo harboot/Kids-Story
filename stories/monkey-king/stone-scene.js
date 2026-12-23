@@ -1,5 +1,4 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -11,7 +10,7 @@ import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane, createDeer } from './critters.js';
 import { addMountainDecor } from './decor.js';
-import { createMagicPuff, leapArc } from './magic.js';
+import { createEyeBeams, createMagicPuff, leapArc } from './magic.js';
 import { createMonkeyGroup } from './monkeys.js';
 import { createFlowerFruitMountain, createRainbow, MOUNTAIN_LAYOUT, mountainGround, waterfallTarget } from './mountain.js';
 import { metadata } from './metadata.js';
@@ -84,16 +83,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const stone = createMagicStone(THREE, scene, kit, { x: L.stone[0], z: L.stone[1], ledge: L.ledge, sound });
   const wukong = createHero(THREE, scene, kit, 'wukong', { x: L.wukong[0], z: L.wukong[1], yaw: L.wukong[2], look: 'wild', sound });
   // Golden light from his eyes (the legend: it shone up to the sky).
-  const beams = addGroup(THREE, wukong.head, 'Golden eye beams', 0, .06, .3);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffd23a, fog: false });
-  for (const s of [-1, 1]) {
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.03, .16, 6, 6).translate(0, 3, 0), beamMat);
-    beam.name = 'Eye beam';
-    beam.position.x = s * .11;
-    beam.rotation.x = 1.05;
-    beams.add(beam);
-  }
-  beams.visible = false;
+  const beams = createEyeBeams(THREE, wukong);
   const crane = createCrane(THREE, scene, kit, { x: L.crane[0], z: L.crane[1], yaw: L.crane[2], sound });
   const deer = createDeer(THREE, scene, kit, { x: L.deer[0], z: L.deer[1], yaw: L.deer[2], sound });
   const groups = L.monkeys.map(g => createMonkeyGroup(THREE, scene, kit, { ...g, sound, name: 'Monkeys' }));
@@ -144,8 +134,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     }
     // The golden eye beams (opening, and his story tap).
     const beam = Math.max(settled ? 0 : hold(t, S.shine, .35), e < 0 ? 0 : hold(e, SHINE.shine, .35));
-    beams.visible = beam > .02;
-    beams.scale.set(1, Math.max(.01, beam), 1);
+    beams.shine(beam);
     if (shine.passed(SHINE.shine[0])) burst(L.wukong[0], 2, L.wukong[1], { amount: 12, spread: 1, tint: 0xffd23a });
     wukong.travel.lookUp = settled ? .6 * (e < 0 ? 0 : hold(e, SHINE.shine, .5)) : wukong.travel.lookUp;
     wukong.update(dt);

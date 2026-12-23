@@ -1,7 +1,7 @@
 
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// "The Monkey King" (Kera Sakti): plan in stories/monkey-king/PLAN.md. Eight scenes and a reading page.
+// "The Monkey King" (Kera Sakti): plan in stories/monkey-king/PLAN.md. Ten scenes and a reading page.
 const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Born from a Stone',
@@ -34,6 +34,14 @@ const scenes = Object.freeze([Object.freeze({
   id: 'west',
   title: 'Journey to the West',
   text: 'On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!',
+}), Object.freeze({
+  id: 'trickster',
+  title: 'The White Bone Trickster',
+  text: 'A sly trickster came in disguise. But Wukong\u2019s golden eyes saw the truth, and he chased it away to keep his friends safe.',
+}), Object.freeze({
+  id: 'scrolls',
+  title: 'The Sacred Scrolls',
+  text: 'After a long, long journey, the four friends reached the West. Wukong had learned to be brave and kind.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

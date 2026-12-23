@@ -7,8 +7,10 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { createVillager } from './characters.js';
+import { createParcel } from './parcel.js';
 import { createHomeSet, DOOR, homeGround, HOUSE, PORCH } from './home.js';
 import { metadata } from './metadata.js';
+import { createChickens } from './chickens.js';
 
 // Scene 1: Malin opens the door of Ibu's little house and comes down the stairs. She
 // watches him come; he kisses her hand and takes the rice parcel she wrapped, then walks
@@ -51,50 +53,6 @@ export const GOODBYE_CINEMATIC = Object.freeze({
 });
 export const promiseGround = homeGround;
 
-function createChickens(THREE, scene, kit, sound) {
-  const { mesh, matte, round, facet, box } = kit;
-  const [x, , z] = PROMISE_LAYOUT.hen;
-  const flock = addGroup(THREE, scene, 'Yard chickens', x, 0, z);
-  const hen = addGroup(THREE, flock, 'Hen', 0, 0, 0, -.8);
-  const feather = matte(0xa8643e), comb = matte(0xc8423a), beak = matte(0xe2a743);
-  mesh(round, feather, 0, .3, 0, .2, .19, .26, hen);
-  mesh(round, matte(0x8a4c30), 0, .4, -.22, .09, .16, .07, hen).rotation.x = -.5;
-  const head = addGroup(THREE, hen, 'Hen head', 0, .52, .2);
-  mesh(round, feather, 0, 0, 0, .1, .11, .1, head);
-  mesh(facet, comb, 0, .1, 0, .03, .06, .07, head);
-  mesh(facet, beak, 0, -.01, .11, .03, .025, .05, head);
-  for (const side of [-1, 1]) {
-    mesh(round, matte(0x2c2522), side * .07, .03, .07, .018, .018, .018, head);
-    mesh(box, beak, side * .07, .07, 0, .03, .15, .03, hen);
-  }
-  const chicks = [[.45, .3], [-.38, .42], [.15, -.45]].map(([cx, cz], i) => {
-    const chick = addGroup(THREE, flock, 'Chick', cx, 0, cz, i * 2);
-    mesh(round, matte(0xf0cf62), 0, .1, 0, .09, .085, .1, chick);
-    mesh(round, matte(0xf0cf62), 0, .2, .06, .06, .06, .06, chick);
-    mesh(facet, beak, 0, .2, .12, .02, .015, .03, chick);
-    return chick;
-  });
-  const action = createActionClock(2.3);
-  let phase = 0;
-  return {
-    id: 'yard-hen', object: flock, hit: createHitBox(THREE, flock, { radius: .75, y: .3 }),
-    onTap() { action.start(); sound('hen'); },
-    update(dt) {
-      const t = action.update(dt);
-      phase += dt * (t >= 0 ? 7 : 2.2);
-      const run = t < 0 ? 0 : Math.sin(Math.PI * t / 2.3);
-      hen.position.set(.55 * Math.sin(Math.PI * 2 * Math.max(0, t) / 2.3), .08 * run * Math.abs(Math.sin(phase)), .3 * run);
-      hen.rotation.y = -.8 + 2.2 * run;
-      head.rotation.x = .25 * Math.max(0, Math.sin(phase)) * (1 - run) + .3 * run;
-      chicks.forEach((chick, i) => {
-        chick.position.y = .05 * run * Math.abs(Math.sin(phase + i));
-        chick.rotation.y = i * 2 + .8 * run;
-      });
-    },
-    reset() { action.reset(); phase = 0; this.update(0); },
-  };
-}
-
 function createFishRack(THREE, scene, kit, sound) {
   const { mesh, matte, box, facet } = kit;
   const [x, , z] = PROMISE_LAYOUT.rack;
@@ -125,14 +83,6 @@ function createFishRack(THREE, scene, kit, sound) {
   };
 }
 
-function createParcel(THREE, scene, kit) {
-  const { mesh, matte, round, box } = kit;
-  const parcel = addGroup(THREE, scene, 'Rice parcel in a banana leaf');
-  mesh(round, matte(0x5f9a45), 0, 0, 0, .13, .08, .1, parcel);
-  mesh(box, matte(0xc9a66b), 0, .02, 0, .27, .02, .025, parcel);
-  return parcel;
-}
-
 export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE, intro: PROMISE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -140,7 +90,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const { bananas, door } = createHomeSet(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'malin', PROMISE_LAYOUT.malin[0], PROMISE_LAYOUT.malin[2], Math.PI, sound);
   const mother = createVillager(THREE, scene, kit, 'mother', PROMISE_LAYOUT.mother[0], PROMISE_LAYOUT.mother[2], Math.PI, sound);
-  const hen = createChickens(THREE, scene, kit, sound);
+  const hen = createChickens(THREE, scene, kit, sound, PROMISE_LAYOUT.hen);
   const rack = createFishRack(THREE, scene, kit, sound);
   const parcel = createParcel(THREE, scene, kit);
   const motherHand = mother.object.getObjectByName('rightWrist'), malinHand = malin.object.getObjectByName('rightWrist');

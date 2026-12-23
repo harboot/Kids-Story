@@ -13,12 +13,13 @@ const TAU = Math.PI * 2;
 const lambert = (THREE, color) => new THREE.MeshLambertMaterial({ color, flatShading: true });
 const clamp01 = v => Math.max(0, Math.min(1, v));
 
-function villager(THREE, scene, { id, x, z, yaw, ground = 0, height, preset = 'normal', skin, top, bottom, name }) {
+/** A Universal Humanoid villager on its own spot: { rig, object, joint(name), turn, face }. */
+export function villager(THREE, scene, { id, x, z, yaw, ground = 0, height, preset = 'normal', skin, hair = { style: 'short', color: '#2a1a14' }, top, bottom, name }) {
   const rig = createHumanoidCharacter({
     version: 1, id,
     body: { preset, height, headSize: 1.12 },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', eyebrowShape: 'natural', eyeSize: 1.05 },
-    skin: { color: skin }, hair: { style: 'short', color: '#2a1a14' },
+    skin: { color: skin }, hair,
     clothing: { top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#2a2a32' } },
   });
   const object = addGroup(THREE, scene, name, x, ground, z, yaw);

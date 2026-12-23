@@ -13,7 +13,7 @@ import { coastGround, createCoast } from './coast.js';
 import { metadata } from './metadata.js';
 import { createTradingShip } from './trading-ship.js';
 
-// Scene 8: Pantai Air Manis, a rocky beach away from the village (no houses, no
+// Scene 10: Pantai Air Manis, a rocky beach away from the village (no houses, no
 // jetty) with a small island offshore. The storm drives the ship aground, Malin kneels
 // and slowly turns to stone, and the sky clears with a rainbow.
 const settle = 13.85, grounding = 3.24;

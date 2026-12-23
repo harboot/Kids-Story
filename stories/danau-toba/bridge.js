@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { riverCenter } from './valley.js';
 
-// The bamboo footbridge over the valley river (Scenes 7 and 8).
+// The bamboo footbridge over the valley river (Scenes 8 and 9).
 const bridgeZ = -3.59, bridgeX = riverCenter(bridgeZ);
 export const BRIDGE = Object.freeze({ x: bridgeX, z: bridgeZ });
 

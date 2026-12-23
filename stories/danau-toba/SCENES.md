@@ -45,7 +45,26 @@ Opening 11,8 detik (`PROMISE_STEPS`), lanjutan langsung dari Scene 1:
   memunculkan riak serta kilau air.
 - Pelita menyala lebih besar, kunang-kunang berputar naik, Toba dan perempuan melambai.
 
-## Scene 3 — A Lunch for Father
+## Scene 3 — A Happy Home
+
+Taman bunga di depan rumah Bolon baru keluarga (`home-yard.js`): lantai berpola dengan jalan
+setapak, pohon kamboja berbunga, ayunan bambu buatan Toba, kubangan kerbau, pagar bambu
+dengan kembang sepatu, dan bukit sawah bertingkat di sekelilingnya. Bukit tertinggi di kanan
+belakang adalah bukit yang nanti didaki Samosir. Kamera: titik tetap + putar di tempat.
+Opening 13,4 detik (`HOME_STEPS`), tiga gambar pendek tentang Samosir yang tumbuh besar:
+- 0–3,6: Toba mengayun bayi Samosir, Ibu bernyanyi (not lagu melayang); close-up bayi.
+- 3,7–5,3: cahaya menjadi keemasan lalu kembali terang (waktu berlalu). Bayi hilang
+  (`BABY_GONE`) dan Samosir kecil muncul (`TODDLER_THERE`) saat keduanya di luar gambar.
+- 4,7–8,1: Samosir kecil (skala 0,62) berjalan goyah dengan tangan terulur ke pelukan Ibu.
+- 8,1–11,2: cahaya keemasan sekali lagi; Samosir tumbuh besar sambil mengejar ayam.
+- 11,3–13,2: Samosir menggigit pisang (selalu lapar).
+
+- Ketuk ayam bergantian untuk memutar ulang kejar-kejaran dengan kamera (`CHASE_REPLAY`) atau
+  mengepak melompat. Ayunan bergoyang dan kucing yang tidur di dalamnya mengintip.
+- Ibu bernyanyi, Toba melambai, Samosir menggigit pisangnya, kerbau (`buffalo.js`) melenguh dan
+  bangau di punggungnya terbang sebentar, pohon kamboja menjatuhkan kelopak bunga.
+
+## Scene 4 — A Lunch for Father
 
 Beranda rumah Bolon keluarga, pagi cerah (satu-satunya scene desa 13 rumah). Kamera: titik
 tetap di depan halaman + putar di tempat (`rotateInPlace`). Opening 10,6 detik
@@ -74,7 +93,7 @@ tetap di depan halaman + putar di tempat (`rotateInPlace`). Opening 10,6 detik
   memakai tinggi air sungai Scene 1. Pohon dan hutan membingkai desa di luar jalur
   Samosir.
 
-## Scene 4 — Just One Bite
+## Scene 5 — Just One Bite
 
 Jalan setapak di padang alang-alang yang cerah dengan satu pohon beringin besar
 (`meadow.js`): batang tebal berbanir, akar gantung, tajuk lebar; terasering dan bukit
@@ -91,10 +110,10 @@ hanya terlihat jauh. Kamera: titik tetap + putar di tempat. Opening 11,1 detik
 
 - Bungkusan bergantian memutar ulang ketiga suapan dengan kamera (`BITE_CINEMATIC`)
   dan membuka sedikit untuk mengintip.
-- Capung (`dragonfly.js`, juga dipakai scene 5) terbang ke ikat kepala Samosir.
+- Capung (`dragonfly.js`, juga dipakai scene 6) terbang ke ikat kepala Samosir.
 - Burung kecil melompat di akar beringin; Samosir melambai.
 
-## Scene 5 — The Broken Promise
+## Scene 6 — The Broken Promise
 
 Sawah bertingkat tempat Toba bekerja, siang. Kamera: titik tetap di depan keduanya + putar
 di tempat. Opening 10,8 detik (`BROKEN_STEPS`), satu momen: Samosir datang dan
@@ -116,9 +135,9 @@ lalu wajah Samosir saat sedih. Tidak ada lagi ayunan kamera besar di tengah teri
 - Pohon di tepi pematang memiliki akar, cabang, dan tajuk berlapis.
   Bunga liar, kilau sungai yang bergerak, dan awan rendah mengisi lembah.
 
-## Scene 6 — Mother’s Sadness
+## Scene 7 — Mother’s Sadness
 
-Halaman belakang rumah Bolon yang sama dengan scene 3, sore mendung berangin. Langit
+Halaman belakang rumah Bolon yang sama dengan scene 4, sore mendung berangin. Langit
 kelabu, kabut, matahari redup; tungku batu dengan periuk dan asap, jemuran kain yang
 berkibar, lumbung sopo kecil, pohon pisang bergoyang, daun beterbangan. Dua rumah tepat
 di belakang halaman dihilangkan di scene ini (`omitHouses`) agar kamera leluasa.
@@ -135,9 +154,9 @@ Samosir, Ibu, dan bukit dalam satu bingkai (8,4–10,2), tanpa ayunan kamera ke 
 - Jemuran (angin kencang), tungku (asap mengepul), ayam (berlari ke bawah lumbung),
   Samosir melambai.
 
-## Scene 7 — The Great Rain
+## Scene 8 — The Great Rain
 
-Jembatan bambu (`bridge.js`, juga dipakai scene 8) dan lereng bawah bukit, hujan deras
+Jembatan bambu (`bridge.js`, juga dipakai scene 9) dan lereng bawah bukit, hujan deras
 sejak awal (`createLakeWeather` dengan `FLOOD_TIMELINE`). Kamera: keyframe ringan (orbit
 biasa). Opening 10,6 detik (`FLOOD_STEPS`): Ibu dan Samosir berlari melintasi jembatan
 dengan kamera di depan mereka sehingga wajah terlihat; di tengah jembatan Ibu menoleh lewat bahu kanan
@@ -149,10 +168,10 @@ meluap di belakang terlihat dalam satu shot, lalu berbalik menatap lembah (7,8�
 - Ketuk Ibu bergantian untuk melihat ke belakang dari dekat (`LOOK_BACK`) atau melambai.
 - Langit (petir), jembatan (bergoyang), katak di batu tepi sungai, Samosir melambai.
 
-## Scene 8 — A Lake and an Island
+## Scene 9 — A Lake and an Island
 
 Puncak bukit dikelilingi air. Kamera: keyframe ringan, pose akhir lebih dekat ke Samosir
-(sebelumnya sangat jauh). Opening 10,8 detik (`LAKE_STEPS`, cuaca `LAKE_TIMELINE_8`):
+(sebelumnya sangat jauh). Opening 10,8 detik (`LAKE_STEPS`, cuaca `LAKE_SCENE_TIMELINE`):
 air naik dari 3,4 sampai tinggi akhir danau (0–2,6) sementara gerimis terakhir turun;
 Ibu memandang Samosir dan melambai perpisahan selama ±2,8 detik (2,6–5,4): shot dua orang,
 lalu close-up wajah Ibu; Ibu berjalan ke tepi, melompat (6,2), masuk air (7,05),
@@ -173,12 +192,28 @@ shot lebar (7,4–9,8). Jembatan tidak lagi dibuat di scene ini.
   agar burung terbang lebih tinggi, atau ketuk riak di tepi pulau agar
   ikan melompat dua kali. Batu dan rumpun rumput membingkai garis pantai.
 
-## Scene 9 — The Complete Story
+## Scene 10 — Samosir’s Island
+
+Pantai tenang Pulau Samosir pada pagi cerah (`island-shore.js`): teluk kecil di kanan tempat ikan
+mas berenang, dermaga bambu di kiri, teratai di antaranya, danau luas dengan punggung kaldera di
+depan, serta bukit hijau, pohon pinang, dan rumah baru di belakang kamera. Lantai pulau dan danau
+berpola. Kamera: titik tetap + putar di tempat. Opening 12,8 detik (`ISLAND_STEPS`):
+- 0–3,4: dari atas danau ke wajah Samosir yang memandang air; langit fajar menjadi terang.
+- 5,3–6,6: ikan mas melompat menyapanya; Samosir kaget gembira lalu melambai (6–9).
+- 7,8–9,1: ikan mas melompat sekali lagi.
+- 4,6–11: dua solu berisi warga datang mendayung (`island-boats.js`); mereka dan Samosir saling
+  melambai (9,8–12).
+
+- Ketuk ikan mas bergantian untuk dua lompatan dengan kamera (`FISH_LEAPS`) atau satu lompatan.
+- Kedua perahu bergoyang dan warganya melambai, teratai mekar lebar, tiga burung di tiang dermaga
+  terbang memutar lalu hinggap lagi, kerbau yang berendam melenguh, Samosir melambai.
+
+## Scene 11 — The Complete Story
 
 Halaman bacaan berbahasa Inggris memuat legenda dari pertemuan Toba dengan
 ikan mas hingga terbentuknya Pulau Samosir. Bagian terakhir menyajikan lima
 fakta tentang Danau Toba dan tautan sumber.
 
 Puncak Pulau Samosir melandai ke bahu bukit dan lereng yang lebih halus.
-Empat punggung pegunungan berlapis membingkai danau di latar Scene 4.
+Empat punggung pegunungan berlapis membingkai danau di latar scene puncak bukit.
 Thumbnail menu menampilkan Samosir, ikan emas, dan danau selepas hujan.

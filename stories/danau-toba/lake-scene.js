@@ -16,14 +16,14 @@ import { createValley, hillContourPoint, hillHeight, valley, valleyGround } from
 
 const [hx, hz] = valley.hill;
 const safeX = hx - 1.14, safeZ = hz + .69, safeY = hillHeight(safeX, safeZ);
-// Scene 8: on the hilltop, as the water fills the valley and the rain eases, Ibu looks
+// Scene 9: on the hilltop, as the water fills the valley and the rain eases, Ibu looks
 // at Samosir and waves goodbye (±2.8 s, both faces toward the camera), walks to the edge,
 // leaps, and becomes a golden fish again. The sky clears, the fish leaps once more, and
 // Samosir smiles and waves at it.
 export const LAKE_STEPS = Object.freeze({ rise: [0, 2.6], wave: [2.6, 5.4], approach: [5.4, DIVE_START], clear: [7.4, 9.8], settle: 10.8 });
 const S = LAKE_STEPS;
 const settle = S.settle;
-export const LAKE_TIMELINE_8 = Object.freeze({ storm: [-1, 0], calm: [5.6, 8.6], flood: S.rise, clear: S.clear, from: 3.4, to: lakeLevel });
+export const LAKE_SCENE_TIMELINE = Object.freeze({ storm: [-1, 0], calm: [5.6, 8.6], flood: S.rise, clear: S.clear, from: 3.4, to: lakeLevel });
 const motherSummit = [hx - .72, 0, hz + 1.40];
 const CHILD_WAVE_YAW = -.2, MOTHER_WAVE_YAW = -1.9, CHILD_WATCH_YAW = -1.0, CHILD_END_YAW = -.45;
 const launchX = hx - 3.49, launchZ = hz + 2.12;
@@ -138,7 +138,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   const lights = createValley(THREE, scene, kit, { lakeLandscape: true });
-  const weather = createLakeWeather(THREE, scene, kit, lights, LAKE_TIMELINE_8);
+  const weather = createLakeWeather(THREE, scene, kit, lights, LAKE_SCENE_TIMELINE);
   const transformation = createLakeTransformation(THREE, scene, kit, [entryX, entryZ]);
   const summit = buildSummit(THREE, scene, kit);
   const wildlife = createLakeWildlife(THREE, scene, kit, sound, reducedMotion);

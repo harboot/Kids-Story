@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createGadang } from './village.js';
 
-// Ibu's yard on the hill above the village (scene 1): a small stilt house with a
+// Ibu's yard on the hill above the village (scenes 1 and 7): a small stilt house with a
 // thatched roof, a dirt yard, banana plants and a fence. The village and the sea lie
 // below the edge of the hill, toward +z.
 export const HOUSE = Object.freeze({ x: 0, z: -2.6, width: 3.3, depth: 2.6, floor: 1.08, wall: 1.62 });
@@ -94,9 +94,14 @@ function createBanana(THREE, parent, kit, x, z, turn) {
   return { plant, bunch };
 }
 
-export function createHomeSet(THREE, scene, kit) {
+export function createHomeSet(THREE, scene, kit, { mood = 'morning' } = {}) {
   const { mesh, matte, box, round, facet } = kit;
-  setupSceneLighting(THREE, scene, {
+  // 'morning' is Malin's goodbye (scene 1); 'noon' the bright day he comes back (scene 7).
+  setupSceneLighting(THREE, scene, mood === 'noon' ? {
+    sky: 0x9fd6ee, fog: [26, 95], fogColor: 0xc9e6ea,
+    hemisphere: [0xffffff, 0x9fb27c, 1.85],
+    sun: { color: 0xfff0cc, intensity: 2, position: [5, 12, 6] },
+  } : {
     sky: 0xcbe3ea, fog: [20, 70], fogColor: 0xdbe8e4,
     hemisphere: [0xfff3dc, 0x93a57a, 1.8],
     sun: { color: 0xffe0b0, intensity: 1.85, position: [-6, 9, 7] },

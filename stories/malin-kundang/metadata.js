@@ -9,6 +9,10 @@ const scenes = Object.freeze([Object.freeze({
   title: 'Sailing Away',
   text: 'Malin climbed into a little boat and sailed away to find work. Mother waved until he was gone.',
 }), Object.freeze({
+  id: 'work',
+  title: 'A Hard Worker',
+  text: 'Malin worked hard on a trading ship. He washed the deck and pulled the sails. Little by little, he saved his coins.',
+}), Object.freeze({
   id: 'rantau',
   title: 'A Rich Trader',
   text: 'Years passed. Malin became a rich trader with his own ship, and he married a lady from a faraway town.',
@@ -20,6 +24,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'return',
   title: 'The Great Ship Returns',
   text: 'One day a great ship sailed into the bay. Malin stepped ashore with his wife. A fisherman recognized him and ran to tell his mother.',
+}), Object.freeze({
+  id: 'gift',
+  title: 'Mother’s Gift',
+  text: 'Mother was so happy! She cooked Malin’s favorite food, wrapped it in a banana leaf, and hurried to the shore.',
 }), Object.freeze({
   id: 'denial',
   title: 'The Mother He Denied',

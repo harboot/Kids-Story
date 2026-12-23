@@ -53,7 +53,7 @@ export function createGoldenStaff(THREE, parent, { length = 1.7, name = 'Golden 
       twirlAmount = approach(twirlAmount, twirlTarget, 3, dt);
       spin += dt * 6 * twirlAmount; // at most about one turn a second: calm
       // Twirling stops on the nearest half turn (the staff looks the same both ways up).
-      if (twirlTarget === 0) spin = approach(spin, Math.round(spin / Math.PI) * Math.PI, 3, dt);
+      if (twirlTarget === 0) spin = approach(spin, Math.round(spin / Math.PI) * Math.PI, 3 * (1 - twirlAmount), dt);
       // The thickness grows more slowly than the length, so a tall staff stays slender.
       const thick = Math.sqrt(size);
       shaft.scale.set(thick, size, thick);
@@ -329,5 +329,26 @@ export function createMirrorClones(THREE, parent, hero, { spots, puff = null, na
       });
     },
     reset() { on = false; amount = 0; clock = 0; for (const copy of copies) copy.object.visible = false; },
+  };
+}
+
+/**
+ * The golden light from Wukong's fiery eyes: two beams from his head, `length` long, leaning
+ * `pitch` radians from straight up (π/2: level). `shine(amount)` grows them out (0..1).
+ */
+export function createEyeBeams(THREE, hero, { length = 6, pitch = 1.05, width = .16 } = {}) {
+  const beams = addGroup(THREE, hero.head, 'Golden eye beams', 0, .06, .3);
+  const material = new THREE.MeshBasicMaterial({ color: 0xffd23a, fog: false });
+  for (const s of [-1, 1]) {
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.03, width, length, 6).translate(0, length / 2, 0), material);
+    beam.name = 'Eye beam';
+    beam.position.x = s * .11;
+    beam.rotation.x = pitch;
+    beams.add(beam);
+  }
+  beams.visible = false;
+  return {
+    object: beams,
+    shine(amount) { beams.visible = amount > .02; beams.scale.set(1, Math.max(.01, amount), Math.max(.01, pitch > 1.3 ? amount : 1)); },
   };
 }

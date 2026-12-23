@@ -9,9 +9,13 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Promise',
   text: 'The golden fish turned into a kind woman. She agreed to marry Toba if he promised never to say she had been a fish. Toba gave his word.',
 }), Object.freeze({
+  id: 'home',
+  title: 'A Happy Home',
+  text: 'Soon they had a son named Samosir. He laughed, he played, and he was always, always hungry.',
+}), Object.freeze({
   id: 'lunch',
   title: 'A Lunch for Father',
-  text: 'Toba and his wife had a son named Samosir. One morning his mother wrapped some rice for him to take to his father in the fields.',
+  text: 'One morning Mother wrapped some rice in a banana leaf. She asked Samosir to take it to his father in the fields.',
 }), Object.freeze({
   id: 'nibble',
   title: 'Just One Bite',
@@ -32,6 +36,10 @@ const scenes = Object.freeze([Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
   text: 'Mother waved goodbye and leaped into the water, a golden fish once more. The valley became Lake Toba, and the hill became Samosir Island.',
+}), Object.freeze({
+  id: 'island',
+  title: 'Samosir’s Island',
+  text: 'Every morning, a golden fish leaped to say hello. And Samosir learned that a promise is precious.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

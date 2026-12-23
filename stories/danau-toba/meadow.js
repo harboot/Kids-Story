@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { grassBlade } from './river-terrain.js';
 
-// Scene 4: a sunny path through tall alang-alang grass with one big banyan tree
+// Scene 5: a sunny path through tall alang-alang grass with one big banyan tree
 // (thick trunk, hanging aerial roots, a wide canopy). Rice terraces and the hills
 // show only far away.
 export const BANYAN = Object.freeze({ x: -.3, z: -1.9, trunk: .62, canopy: 3.4 });
