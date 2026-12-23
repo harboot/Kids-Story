@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createBrideScene } from './bride-scene.js';
 import { createFreyaScene } from './freya-scene.js';
 import { createGiantScene } from './giant-scene.js';
 import { createMissingScene } from './missing-scene.js';
@@ -14,6 +15,7 @@ export default {
       { id: 'search', build: createSearchScene },
       { id: 'giant', build: createGiantScene },
       { id: 'freya', build: createFreyaScene },
+      { id: 'bride', build: createBrideScene },
     ] };
   },
 };

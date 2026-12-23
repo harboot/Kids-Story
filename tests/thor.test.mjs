@@ -9,12 +9,13 @@ import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_
 import { GIANT_INTRO, GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
 import { snowGround } from '../stories/thor/snowland.js';
 import { CAT_CINEMATIC, CAT_LIFT, FREYA_INTRO, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
+import { BRIDE_INTRO, BRIDE_LAYOUT, BRIDE_POSE, BRIDE_STEPS as D, TWIRL, TWIRL_CINEMATIC, brideGround } from '../stories/thor/bride-scene.js';
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 5.
+// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 6.
 // Thrym is a giant, so he is measured as scenery: Thor is the largest of the others.
-checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes|fountain|harp|wagon|rose-arch|sunflowers|swing|mushrooms|swans)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes|fountain|harp|wagon|rose-arch|sunflowers|swing|mushrooms|swans|screen|mirror|dress-dolls|shoes|sewing-table|hat-boxes|jewel-box|ribbons|chandelier|doves)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
   for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
@@ -22,6 +23,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale 
   for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
   for (const plan of [GIANT_INTRO, SNOWBALL_CINEMATIC]) assertCameraClear(plan, snowGround, 30, scale, GIANT_POSE);
   for (const plan of [FREYA_INTRO, CAT_CINEMATIC]) assertCameraClear(plan, freyaGround, 30, scale, FREYA_POSE);
+  for (const plan of [BRIDE_INTRO, TWIRL_CINEMATIC]) assertCameraClear(plan, brideGround, 30, scale, BRIDE_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -319,4 +321,57 @@ test('freya: nothing jumps between frames, and reduced motion opens on the settl
   scene.update(1 / 60);
   const { x, z } = scene.scene.getObjectByName('Thor').position;
   assert.ok(Math.hypot(x - FREYA_LAYOUT.thor.x, z - FREYA_LAYOUT.thor.z) < .01 && !scene.scene.getObjectByName('Bouquet').visible);
+});
+
+test('bride: he changes behind the screen, comes out in a dress, and the veil lands on his head; twice', () => {
+  const b = open(5), seen = name => b.find(name).visible;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(!seen('Bride skirt') && !seen('Bride crown'), 'in his own clothes');
+    to(D.dress[0] - .1); assert.ok(b.at('Thor').z < b.at('Folding screen').z - .6 && b.at('head').y > 1.5, 'behind the screen, with his head above it'); assert.ok(!seen('Bride skirt') && seen('Thrown cloth'), 'clothes fly');
+    to(D.leave[1] + .1); assert.ok(seen('Bride skirt') && b.at('Bride crown').y > b.at('head').y + 1, 'the veil floats above him');
+    const dove = b.at('Dove'); assert.ok(dove.distanceTo(b.at('Bride crown')) < .6, 'the doves carry it');
+    to(D.settle + .1); assert.ok(b.at('Bride crown').y < b.at('head').y + .35); assert.ok(b.at('Beard braid').y < b.at('Veil front').y - .3, 'his beard hangs out below the veil');
+    for (const [name, id] of [['Thor', 'thor'], ['Loki', 'loki'], ['Freya', 'freya']]) assert.ok(b.at(name).distanceTo(new THREE.Vector3(BRIDE_LAYOUT[id].x, 0, BRIDE_LAYOUT[id].z)) < .05, `${name} is in place`);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('bride: his story tap turns him round and flips the veil up, and it always falls back', () => {
+  const b = open(5), thor = b.target('thor'), lift = () => -b.find('Veil front').rotation.x;
+  assert.equal(thor.cinematic(), null, 'not during the opening');
+  b.run(D.settle + 1);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(thor.cinematic(), TWIRL_CINEMATIC);
+    thor.onTap({}); b.run(TWIRL.spin[0] + 1.05); assert.ok(Math.cos(b.find('Thor').rotation.y - BRIDE_LAYOUT.thor.yaw) < .7, 'he turns');
+    b.run(TWIRL.spin[1] - TWIRL.spin[0] - .95); assert.ok(lift() > 1.8, 'his whole face shows');
+    b.run(TWIRL.end - TWIRL.spin[1] + .9); assert.ok(lift() < .3 && b.find('Bride skirt').visible);
+    assert.equal(thor.cinematic(), null); thor.onTap({}); b.run(4);
+  }
+  b.loader.unload();
+});
+
+test('bride: nothing jumps between frames, and reduced motion opens on the settled pose', () => {
+  const b = open(5), thor = b.target('thor'), nodes = [];
+  b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, joints = ['Thor', 'Freya', 'head', 'Bride crown'];
+  let last = joints.map(b.at), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown);
+  const watch = (seconds, label) => {
+    for (let frame = 0; frame < seconds * 60; frame++) {
+      b.scene.update(1 / 60);
+      const when = `${label} ${(frame / 60).toFixed(2)} s`, now = joints.map(b.at);
+      now.forEach((at, i) => assert.ok(at.distanceTo(last[i]) < .1, `${joints[i]} moves ${at.distanceTo(last[i]).toFixed(2)} at ${when}`));
+      nodes.forEach((node, i) => { const visible = shown(node), turn = visible && seen[i] ? node.quaternion.angleTo(turns[i]) : 0; assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); seen[i] = visible; });
+      last = now;
+    }
+  };
+  watch(D.settle + 2, 'opening');
+  b.target('doves').onTap({}); thor.onTap({}); watch(TWIRL.end + 1, 'twirl');
+  thor.onTap({}); b.target('freya').onTap({}); watch(4, 'curtsy');
+  b.loader.unload();
+  const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  const { x, z } = scene.scene.getObjectByName('Thor').position;
+  assert.ok(Math.hypot(x - BRIDE_LAYOUT.thor.x, z - BRIDE_LAYOUT.thor.z) < .01 && scene.scene.getObjectByName('Bride skirt').visible && scene.scene.getObjectByName('Bride crown').visible);
 });

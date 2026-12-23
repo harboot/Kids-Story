@@ -22,6 +22,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   bagian tengah yang terangkat; kakinya tetap di tanah).
 - `garden.js` — `createGarden` (`storm` 0..1), `gardenGround`, `createBouquet` (bunga di tangan Thor).
 - `thor.wind` (0..1) mengibarkan kepang janggut dan rambut Thor.
+- `bride.js` — `createBride(THREE, thor, kit)`: baju pengantin di atas baju Thor (`worn`, `veil`, `drop`, `lift`, `swirl`);
+  panggil `update` sesudah `thor.update`. Untuk scene 6–9.
+- `wardrobe.js` — `createWardrobe` (`toss(t)`, `screen.shake`, `mirror.shine`), `createDoves` (`carry`), `wardrobeGround`.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -65,3 +68,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 
 - Opening 13,4 dtk (`FREYA_STEPS`): memohon → badai kelopak di 6,2 → Thor terdorong mundur → hanya tersisa tangkai.
 - Ketuk Thor: bergantian antara kucing yang memanjang (`CAT_CINEMATIC`) dan reaksinya. Punggung kucing mengikuti tangan Thor.
+
+## Scene 6: The Funny Bride (`bride-scene.js`)
+
+- Opening 13,6 dtk (`BRIDE_STEPS`): Thor berganti baju saat dadanya tertutup sekat (4,4–5,0), jadi pergantiannya tidak terlihat.
+- Kepang janggut Thor harus tetap menggantung di bawah kerudung; tes memeriksanya.
+- Ketuk Thor: bergantian antara berputar (`TWIRL_CINEMATIC`) dan reaksinya. Pose baru di `thor.js`: `curtsy`.

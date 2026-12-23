@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–5 selesai dibuat** (2026-12-23). Scene 6 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–6 selesai dibuat** (2026-12-23). Scene 7 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -79,8 +79,15 @@ scene5: Asking Freya (`freya`)
   mancur, harpa emas, kereta bunga, gerbang mawar, bunga matahari, ayunan, jamur, angsa.
 - Teks: "Thor brought Freya his prettiest flowers. “Please, will you marry the giant?” he begged. “NO!” Freya snorted, so hard that her golden necklace swung and all the petals flew away."
 
-scene6: The Funny Bride
-- Thor didandani jadi pengantin: gaun, kalung, dan kerudung yang tidak bisa menutupi janggutnya.
+scene6: The Funny Bride (`bride`)
+- Lokasi: ruang rias Freya yang tinggi, merah muda dan emas, dengan langit-langit tertutup dan fasad berbunga.
+- Cinematic: Loki menunjuk Thor ("Me?") → Thor masuk ke balik sekat lipat → baju beterbangan di atas sekat → Thor keluar
+  sebagai pengantin → dua merpati menurunkan kerudung → kerudung terlalu pendek, janggutnya kelihatan, dan Thor meniupnya.
+- Baju pengantin (`bride.js`) dipakai lagi di scene 7–9.
+- Klik: Thor (story tap: membungkuk ala putri lalu berputar dua kali sampai kerudungnya terangkat dan ia menutupi
+  janggutnya; bergantian dengan membungkuk dan mengangkat bahu), Loki, Freya, kucing emas, merpati, sekat, cermin,
+  jendela, gaun, sepatu, meja jahit, kotak topi, kotak perhiasan, pita, lampu gantung bunga.
+- Teks: "Loki had a clever plan: Thor would dress up as the bride! Freya lent him a long white dress and her golden necklace. But the veil was much too short to hide his big red beard."
 
 scene7: The Goat Chariot
 - Thor yang berkerudung naik kereta dua kambing menembus awan badai, Loki duduk di sampingnya.
