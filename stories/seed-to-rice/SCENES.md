@@ -85,3 +85,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 - Troli belanja selalu mengikuti Mum; kantong yang dibeli berada di dalamnya setelah `inTrolley`.
 - `TRICKS`: `arcs` (`createRiceArcs`), `dishes` (`createDishes`), `bags`. Ketuk mesin: `MACHINE` dan `MACHINE_CINEMATIC`.
 - `mum` di `cast.js` dipakai lagi di scene 9 dan 10.
+
+## Scene 9 — Cooking the Rice (`kitchen-scene.js`)
+
+- `kitchen.js` — `KITCHEN` (letak), ruangan (`buildRoom`), panci (`cooker`: `rice`, `water`, `cooked`, `fire`, `dance`, `steam`, `lid`,
+  `puff` dalam detik sejak tutupnya melompat), baskom (`wash`), dan benda ketuk.
+- `boil(t, I)` memainkan bagian tutup melompat, dipakai di pembuka dan saat panci diketuk (`MACHINE`, `MACHINE_CINEMATIC`).
+- `TRICKS`: `steam` (`createSteamPictures`), `toss` (`createFriedRice`), `bubble` (`createBubbles`; `lift` mengangkat Pak Tani).

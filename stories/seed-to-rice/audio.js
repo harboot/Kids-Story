@@ -71,6 +71,16 @@ export const SOUNDS = Object.freeze({
   boom: [noise(40, 28, .5, .06, 0, .8, .01), tone(44, 30, .4, .05, 0, .01), ...Array.from({ length: 10 }, (_, i) => tone(78 + i * 5 % 11, 84 + i * 3 % 7, .05, .022, .2 + i * .09, .01))],
   metro: [noise(58, 70, 1.4, .024, 0, .8, .4), tone(74, 74, .18, .022, 1.2), tone(79, 79, .3, .022, 1.42)],
   dishes: bell([67, 71, 74, 76, 79, 83], .026, { step: .32, duration: .6 }),
+  wash: Array.from({ length: 9 }, (_, i) => noise(66 + i * 5 % 9, 74 + i * 3 % 7, .16, .016, i * .3, .5, .04)),
+  water: [noise(62, 76, 1, .026, 0, .7, .1), ...Array.from({ length: 8 }, (_, i) => tone(70 + i * 4 % 9, 78 + i * 3 % 8, .06, .016, .1 + i * .11, .01))],
+  bubbling: Array.from({ length: 18 }, (_, i) => tone(52 + i * 7 % 13, 60 + i * 5 % 12, .08, .022, i * .15, .01)),
+  lid: Array.from({ length: 8 }, (_, i) => tone(84 + i % 2 * 3, 83, .07, .014, i * .19, .005)),
+  puff: [noise(50, 78, .8, .05, 0, .8, .03), tone(60, 79, .4, .03, 0, .01), ...[72, 76, 79, 84].map((note, i) => tone(note, note, .3, .024, .35 + i * .11))],
+  kettle: [tone(80, 91, .5, .02, 0, .1), tone(91, 92, 1.1, .02, .45, .05), noise(80, 86, 1.4, .012, .2, .6, .2)],
+  sizzle: [noise(82, 88, 1, .018, 0, .7, .03), noise(70, 60, .12, .02, 0, .5, .01)],
+  bubbles: Array.from({ length: 12 }, (_, i) => tone(67 + i * 5 % 17, 74 + i * 5 % 17, .12, .02, i * .16, .02)),
+  cuckoo: [0, .7, 1.4].flatMap(at => [tone(79, 79, .22, .03, at), tone(75, 75, .3, .03, at + .27)]),
+  gecko: Array.from({ length: 7 }, (_, i) => tone(88, 82, .05, .02, i * .13, .005)),
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 

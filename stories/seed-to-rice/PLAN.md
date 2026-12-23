@@ -92,6 +92,8 @@ scene9: Cooking the Rice (`kitchen`)
 - Lokasi: dapur rumah yang hangat, ruangan tinggi beratap tertutup.
 - Cinematic: Ibu dan Shania mencuci beras → menanak → tutup panci menari → nasi mengepul.
 - Teks: "Wash the rice, add water and wait. Bubble, bubble, puff! It smells so good."
+- Klik Pak Tani, bergantian: uap panci membentuk gambar (semangkuk nasi, ikan, hati); ia melempar nasi goreng makin tinggi; gelembung besar mengangkatnya.
+- Klik panci: cinematic pendek, tutup panci menari lalu melompat di tengah uap dan nasi putih mengembang.
 
 scene10: Rice for Everyone (`dinner`)
 - Lokasi: teras dengan meja panjang di malam berlampion.
