@@ -9,9 +9,12 @@ import { createFriendScene } from './friend-scene.js';
 import { createSnipScene } from './snip-scene.js';
 import { createFallScene } from './fall-scene.js';
 import { createFoundScene } from './found-scene.js';
+import { createRapunzelAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createRapunzelAR },
+  arText: { character: 'Rapunzel', place: 'Place Rapunzel' },
   load() {
     return { sceneFactories: [
       { id: 'garden', build: createGardenScene },
