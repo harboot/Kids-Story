@@ -23,13 +23,16 @@ import { FARM, FARM_HOUSES, FARM_TREES } from '../stories/when-i-grow-up/farm.js
 import { LESSONS, LESSON_CINEMATICS, TEACHER_INTRO, TEACHER_LAYOUT, TEACHER_POSE, TEACHER_STEPS, teacherGround } from '../stories/when-i-grow-up/teacher-scene.js';
 import { CLASSROOM } from '../stories/when-i-grow-up/classroom.js';
 import { DRAWINGS, chalkPoints } from '../stories/when-i-grow-up/chalk.js';
+import { ASTRONAUT_INTRO, ASTRONAUT_LAYOUT, ASTRONAUT_POSE, ASTRONAUT_STEPS, EARTH_CINEMATIC, WALKS, WALK_CINEMATICS, astronautGround } from '../stories/when-i-grow-up/astronaut-scene.js';
+import { STATION } from '../stories/when-i-grow-up/space-station.js';
+import { TOY_HATS } from '../stories/when-i-grow-up/cast.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer', teacher: 'teacher' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|volcano|book|globe|planets|hamster|blocks|cloud-[a-z]+)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer', teacher: 'teacher', astronaut: 'astronaut' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|volcano|book|globe|planets|hamster|blocks|earth|satellite|helper-bot|solar-wing|robot-arm|space-plant|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -41,6 +44,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the 
   for (const plan of [CHEF_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, chefGround, 30, scale, CHEF_POSE);
   for (const plan of [FARMER_INTRO, ...Object.values(CHORE_CINEMATICS)]) assertCameraClear(plan, farmerGround, 30, scale, FARMER_POSE);
   for (const plan of [TEACHER_INTRO, ...Object.values(LESSON_CINEMATICS)]) assertCameraClear(plan, teacherGround, 30, scale, TEACHER_POSE);
+  for (const plan of [ASTRONAUT_INTRO, EARTH_CINEMATIC, ...Object.values(WALK_CINEMATICS)]) assertCameraClear(plan, astronautGround, 30, scale, ASTRONAUT_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -416,5 +420,25 @@ test('teacher: the drawing leaves the board and comes back, the volcano foams, a
     watch(LESSONS[lesson].end - 3.4); assert.ok(size(beads, 20) > .9 && size(foam, 50) < .01 && !named(scene, 'Pop-up castle').visible && !named(scene, 'Story book').visible);
   }
   assert.deepEqual([...flown].sort(), ['Chalk bird', 'Chalk butterfly', 'Chalk fish']);
+  loader.unload();
+});
+
+test('astronaut: out of the hatch on the cord, the wing unfolds, and the children try on all ten hats', () => {
+  assert.equal(TOY_HATS.length, 10); assert.equal(story.scenes.length, 10);
+  const { loader, scene } = buildScene(FACTORIES, 9), S = ASTRONAUT_STEPS, float = named(scene, 'Floating astronaut'), wing = named(scene, 'Solar wing'), hats = TOY_HATS.map(name => named(scene, `Toy hat ${name}`)), worn = new Set(); let t = 0, last = float.position.clone();
+  const leaves = []; wing.traverse(node => { if (node.name === 'Wing leaf') leaves.push(node); }); const spread = () => { scene.scene.updateMatrixWorld(true); return leaves.at(-1).localToWorld(new THREE.Vector3(STATION.wing.width, 0, 0)).x - STATION.wing.x; };
+  const watch = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.update(1 / 60); t += 1 / 60; assert.ok(float.position.distanceTo(last) < .22, `jumps at ${t.toFixed(2)} s`); last.copy(float.position); const on = hats.filter(hat => hat.visible); assert.equal(on.length, 1, 'one hat at a time'); worn.add(on[0].name); } }, to = time => watch(time - t);
+  to(.3); assert.ok(float.position.z < STATION.hatch[2] - 1 && Math.abs(named(scene, 'Hatch door').rotation.y) < .1 && spread() < 1, 'inside, the hatch shut, the wing folded');
+  to(S.mend[1]); const tip = new THREE.Vector3(0, -.3, 0); scene.scene.updateMatrixWorld(true); named(scene, 'Spanner').localToWorld(tip);
+  assert.ok(named(scene, 'Spanner').visible && tip.distanceTo(new THREE.Vector3(...STATION.box)) < .5, `the spanner is at the box: ${tip.toArray().map(v => v.toFixed(2))}`);
+  to(S.unfold[1] + .2); assert.ok(spread() > 4.7, 'the wing is spread');
+  worn.clear(); to(S.hats[1] + .1); assert.equal(worn.size, 10, 'every job once');
+  to(S.settle + .5); assert.ok(float.position.distanceTo(new THREE.Vector3(...ASTRONAUT_LAYOUT.hero)) < .2 && hats[9].visible);
+  const target = scene.tapTargets.find(entry => entry.id === 'astronaut');
+  for (const walk of [...WALKS.order, ...WALKS.order]) {
+    assert.equal(target.cinematic(), WALK_CINEMATICS[walk]); worn.clear(); target.onTap({}); watch(2.8);
+    assert.deepEqual([Math.abs(float.rotation.x) > .5, spread() < 1], [walk === 'flip', walk === 'mend'], walk);
+    watch(WALKS[walk].end - 2.6); assert.equal(worn.size, walk === 'call' ? 10 : 1); assert.ok(spread() > 4.7 && hats[9].visible);
+  }
   loader.unload();
 });

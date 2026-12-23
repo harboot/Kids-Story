@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, scene 8 The Farmer, dan scene 9 The Teacher selesai** (2026-12-23). Berikutnya scene 10 The Astronaut.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, scene 5 The Builder, scene 6 The IT Engineer, scene 7 The Chef, scene 8 The Farmer, scene 9 The Teacher, dan scene 10 The Astronaut selesai** (2026-12-23). Semua scene selesai; sisanya thumbnail akhir.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -142,14 +142,14 @@ scene9: The Teacher (`teacher`) — selesai
 - Klik lain: gunung api, buku raksasa, globe, tata surya, hamster, lonceng, balok huruf, dua murid. Dua anak: sudut pandang anak.
 - Teks: "What will we learn today? The teacher draws, reads and makes a volcano go whoosh! Every question is a good question."
 
-scene10: The Astronaut (`astronaut`)
-- Lokasi: di luar stasiun luar angkasa, Bumi besar berputar di bawah, bintang, panel surya. Bukan bulan (sudah di ABC Land).
-- Cinematic: pintu stasiun terbuka, Bumi berkilau → astronaut melayang keluar dengan tali pengaman → memperbaiki panel surya →
-  panel terbuka dan lampu stasiun menyala → **penutup cerita**: ia melambai ke Bumi, kamera turun ke kota kecil tempat dua
-  anak menatap bintang dari atap memakai topi sepuluh profesi secara bergantian (cepat), lalu kembali ke astronaut.
-- Kamera: dari pintu stasiun, memutari astronaut, turun ke Bumi lewat fade, kembali ke pose akhir. Total maks. 14 detik.
-- Klik: astronaut (story tap: salto pelan lalu memperbaiki panel), panel surya, robot lengan, Bumi (lampu kota menyala),
-  satelit, tanaman di jendela stasiun, kawan di jendela, bintang jatuh. Dua anak ada di layar video stasiun.
+scene10: The Astronaut (`astronaut`) — selesai
+- Lokasi: di luar stasiun luar angkasa. Bumi besar berputar di bawah, dengan bintang, Bulan, bintang jatuh, dan roket kargo.
+- Cinematic (13,8 detik): pintu bundar terbuka → astronaut melayang keluar dengan tali pengaman → memperbaiki kotak panel surya →
+  panel terbuka seperti lipatan kertas dan lampu stasiun menyala → kamera mendekat ke layar video besar: **dua anak di atap rumah
+  mencoba topi sepuluh profesi** secara bergantian → kembali ke astronaut yang melambai.
+- Klik astronaut, bergantian: salto pelan di bawah hujan bintang jatuh, memperbaiki panel lagi, panggilan video dengan sepuluh topi.
+- Klik lain: Bumi (lampu kota menyala), panel surya, lengan robot, satelit, robot kecil, tanaman, kawan di jendela.
+  Dua anak: sudut pandang anak.
 - Teks: "Floating high above Earth, the astronaut fixes the space station. What will you be when you grow up?"
 
 ## 6. Teknis

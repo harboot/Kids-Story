@@ -104,3 +104,13 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `chalk.js` — `DRAWINGS` adalah garis gambar kapur; `drawn` dan `there` mengatur titik kapur di papan, `fly` menampilkan makhluknya.
   Gambar baru perlu garis di `DRAWINGS` dan makhluk dengan nama yang sama.
 - `teacher-scene.js` — tiap ketukan guru menjalankan pelajaran berikutnya (`LESSONS.order`): draw, volcano, read.
+
+## Scene 10 — The Astronaut (`astronaut`)
+
+- `space.js` — bintang, Bulan, Bumi (`isLand` menentukan daratan dan letak lampu kota), bintang jatuh (`shower`), roket kargo, satelit,
+  dan robot kecil (`joy`).
+- `space-station.js` — stasiun di belakang z = -3 dan panel surya di depan. `hatch`, `wing`, dan `power` (0..1) digerakkan oleh scene;
+  `tie` menggambar tali pengaman ke punggung astronaut.
+- `astronaut-scene.js` — astronaut berada di dalam grup `Floating astronaut` (titik putar di pinggang), jadi salto memutar grup itu.
+  Tiap ketukan menjalankan kegiatan berikutnya (`WALKS.order`): flip, mend, call.
+- `cast.js` — anak dengan `hat: 'all'` punya sepuluh topi (`TOY_HATS`); `gear.wear(index)` memilih satu.

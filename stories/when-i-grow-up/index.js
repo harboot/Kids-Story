@@ -1,5 +1,6 @@
 import { metadata } from './metadata.js';
 import { createFirefighterScene } from './firefighter-scene.js';
+import { createAstronautScene } from './astronaut-scene.js';
 import { createBuilderScene } from './builder-scene.js';
 import { createChefScene } from './chef-scene.js';
 import { createDoctorScene } from './doctor-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'chef', build: createChefScene },
       { id: 'farmer', build: createFarmerScene },
       { id: 'teacher', build: createTeacherScene },
+      { id: 'astronaut', build: createAstronautScene },
     ] };
   },
 };
