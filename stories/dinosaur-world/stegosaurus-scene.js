@@ -10,6 +10,7 @@ import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {STEGOSAURUS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
+import {MUSIC} from './music.js';
 import {createFeedingPatch,batchStaticVegetation} from './prehistoric-plants.js';
 import {metadata} from './metadata.js';
 
@@ -50,7 +51,7 @@ export function createStegosaurusScene({THREE,scene,audio}){
   const ambient=createDinosaurAmbient(audio,{behavior,weather:set.weather,explorer:human,riverCenter:jurassicRiverCenter,jurassic:true,flyer:scene.getObjectByName('Passing pterosaur')});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
-  return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
+  return {...template.complete({music:MUSIC.stegosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
     update(dt){set.update(dt);behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,set.weather);},
     unload(){ambient.stop();},
     reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();set.reset();}}),

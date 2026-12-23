@@ -17,3 +17,12 @@ export const bars = text => text.split('|').map(bar => {
     return pitch === '-' ? [] : [[start, Number(pitch), Number(beats)]];
   });
 });
+/** Chords and a song; the soft second voice holds the top note of each chord. */
+export const theme = (beatsPerBar, chords, song) => ({
+  chords, tunes: { song: bars(song), second: chords.map(chord => [[0, chord[2] + (chord[2] < 60 ? 12 : 0), beatsPerBar]]) },
+});
+/** The same theme some half steps higher (or lower). */
+export const shift = (steps, { chords, tunes }) => ({
+  chords: chords.map(chord => chord.map(pitch => pitch + steps)),
+  tunes: Object.fromEntries(Object.entries(tunes).map(([name, tune]) => [name, tune.map(bar => bar.map(([at, pitch, beats]) => [at, pitch + steps, beats]))])),
+});

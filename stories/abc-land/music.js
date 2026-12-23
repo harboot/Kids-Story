@@ -1,18 +1,10 @@
-import { bars, lead, second, play } from '../../core/score-parts.js';
+import { lead, second, play, shift, theme } from '../../core/score-parts.js';
 
 // The background music of "ABC Land" (core/score.js), one piece per scene. Every letter
 // scene has its own tune, and in between the band plays the alphabet song (an 18th
 // century folk melody, free to use) in the scene's own style. The two number scenes have
 // a counting song instead: five notes that climb one step at a time.
 
-/** Chords and a song; the soft second voice holds the top note of each chord. */
-const theme = (beatsPerBar, chords, song) => ({
-  chords, tunes: { song: bars(song), second: chords.map(chord => [[0, chord[2] + (chord[2] < 60 ? 12 : 0), beatsPerBar]]) },
-});
-const shift = (steps, { chords, tunes }) => ({
-  chords: chords.map(chord => chord.map(pitch => pitch + steps)),
-  tunes: Object.fromEntries(Object.entries(tunes).map(([name, tune]) => [name, tune.map(bar => bar.map(([at, pitch, beats]) => [at, pitch + steps, beats]))])),
-});
 const C = [48, 55, 64], D = [50, 57, 66], Dm = [50, 57, 65], Em = [40, 55, 59], F = [53, 60, 69], G = [43, 55, 59], Gm = [43, 58, 62];
 const A = [45, 57, 61], Am = [45, 60, 64], Bb = [46, 58, 65], Bm = [47, 59, 66];
 

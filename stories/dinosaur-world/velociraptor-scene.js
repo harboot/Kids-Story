@@ -10,6 +10,7 @@ import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
+import {MUSIC} from './music.js';
 import {metadata} from './metadata.js';
 
 export const RAPTOR_EXPLORER=[1.7,djadokhtaHeight(1.7,-.55),-.55];
@@ -49,7 +50,7 @@ export function createVelociraptorScene({THREE,scene,audio}){
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,arid:true,flyer});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   mergeRigidParts(THREE,scene);
-  return {...template.complete({tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
+  return {...template.complete({music:MUSIC.velociraptor,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
     update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
     unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
     behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,

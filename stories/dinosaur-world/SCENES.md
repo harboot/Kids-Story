@@ -44,6 +44,9 @@ A shared seeded event director starts in sunshine, then schedules a short gust, 
 ## Explorer Activity — Phase 5 (both scenes)
 The explorer now alternates observing animals, raising a compact field camera, writing in a notebook and pointing toward a nearby dinosaur. The gaze follows live herd positions; a tapped dinosaur can become the current point of interest. During gusts and showers the explorer raises a hand near the hat, and during a pterosaur flyover looks up and points. Props are original scene-local meshes, with smooth pose transitions, blinking and deterministic reset. Photographs and notes are visual animations only (nothing is saved). The explorer remains at the original safe observation station, so the Human View eye position, opening, collision clearance, and 30/50% normal tap focus remain unchanged.
 
+## Music
+One band score per scene (`music.js`, played by `core/score.js`): each dinosaur has its own tune, and the explorer's tune returns in every scene. The music is softer than in other stories, so the animals, river and rain stay audible.
+
 ## Ambient Sound — Phase 6 (both scenes)
 A scene-scoped procedural soundscape layers river flow, rustling wind, rain, insect-like calls, occasional water splashes and passing pterosaur-like calls. Footfalls are triggered by actual travelling stride crossings, and eating, drinking and the explorer camera have short cues. Ambient dinosaur calls are original speculative sounds, not claims about known fossil-era voices. Positional cues use camera-relative distance and stereo pan in Dinosaur View and Human View. Sound uses the existing master mute and volume, no external downloads, and scene-scoped audio is stopped on Choose Story, hidden tabs, replay and unload.
 
