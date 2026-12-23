@@ -170,6 +170,21 @@ export function addLongBraid(THREE, kit, person) {
   return { top, cut };
 }
 
+/**
+ * The ends of Rapunzel's hair after the witch has cut it: loose locks at her neck.
+ * Turn a lock's group to blow it in the wind (+x lifts it behind her).
+ */
+export function addShortHair(THREE, kit, person) {
+  const { gold, light } = braidMaterials(THREE);
+  return [-.1, -.035, .035, .1].map((x, i) => {
+    const lock = addGroup(THREE, person.head, 'Short lock', x, 0, -.09);
+    kit.mesh(kit.round, i % 2 ? light : gold, 0, -.08, 0, .042, .1, .04, lock);
+    kit.mesh(kit.round, i % 2 ? gold : light, 0, -.18, -.015, .028, .06, .028, lock);
+    lock.rotation.x = .12;
+    return lock;
+  });
+}
+
 /** Braid gold with a little glow of its own, so it reads as golden hair in any light. */
 export function braidMaterials(THREE) {
   const make = (color, emissive) => new THREE.MeshLambertMaterial({ color, emissive, flatShading: true });

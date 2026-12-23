@@ -26,13 +26,21 @@ const scenes = Object.freeze([Object.freeze({
   title: 'The Witch Finds Out',
   text: '“The prince climbs faster than you,” Rapunzel said by mistake. The witch frowned and cut off her long hair. Then she sent Rapunzel far away.',
 }), Object.freeze({
+  id: 'away',
+  title: 'Far, Far Away',
+  text: 'Far away, Rapunzel made a little home. She missed the prince, but she was brave, and every evening she sang.',
+}), Object.freeze({
   id: 'fall',
   title: 'The Prince Falls',
   text: 'The prince climbed up, but the witch was waiting. “Rapunzel is gone!” He fell into the thorny bushes and could not see, and he wandered sadly away.',
 }), Object.freeze({
   id: 'found',
   title: 'Found by a Song',
-  text: 'At last he heard the song again. Rapunzel’s happy tears fell on his eyes, and he could see! Together they rode home and lived happily.',
+  text: 'At last he heard the song again. Rapunzel’s happy tears fell on his eyes, and he could see! Then they rode away together.',
+}), Object.freeze({
+  id: 'home',
+  title: 'Home at Last',
+  text: 'Rapunzel found her mother and father again. They hugged her tight, and that night the whole garden shone with lanterns.',
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
