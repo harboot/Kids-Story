@@ -1,4 +1,5 @@
 import { createBeachGags } from './beach-gags.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { addGroup } from '../../core/geometry.js';
@@ -14,7 +15,8 @@ import { coastGround, createCoast } from './coast.js';
 import { createBoat } from './village.js';
 
 // Scene 2: on the beach (no jetty), Malin wades to the little boat, climbs in and
-// sails away while Ibu follows him to the water's edge and waves. The goodbye at
+// sails out from the beach while Ibu follows him to the water's edge and waves; the boat
+// stays near enough to see them both. The goodbye at
 // the house is scene 1.
 export const FAREWELL_STEPS = Object.freeze({
   walk: [.6, 3.6], hop: [3.6, 4.3], sail: [4.4, 5.8], depart: [5.8, 11], motherWalk: [3.8, 6.2],
@@ -24,14 +26,8 @@ const S = FAREWELL_STEPS;
 const BOAT = [2.4, -.1, 2.75];
 const path = createPathMover([[-.05, 0, .48], [.6, 0, 1.15], [1.55, 0, 1.75], [1.75, -.05, 2.05]]);
 const motherPath = createPathMover([[-.78, 0, .52], [-.2, 0, 1.05], [.35, 0, 1.4]]);
-const shoreSurface = [-3.5, -.13, 2.89];
-export const FAREWELL_POSE = {
-  position: [shoreSurface[0], shoreSurface[1] + 1.7, shoreSurface[2]],
-  target: [1.6, 1.2, 2.6],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+// Where Malin ends up in the boat, just off the beach: the play camera turns round him there.
+export const FAREWELL_POSE = heroPose({ hero: [6.3, .1, 6.2], angle: -2.4, ground: coastGround });
 export const FAREWELL_INTRO = {
   duration: S.settle, absolute: true,
   keys: [
@@ -129,7 +125,7 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     fish.rotation.z = .62 * leap * Math.sin(fishTime * 6);
     shoreWaves(reducedMotion() ? 1.12 : time);
     gags.update(dt);
-    boat.position.set(BOAT[0] + 9.5 * departure, BOAT[1] + .028 * Math.sin(time * 1.9) + .034 * sailPulse, BOAT[2] + 6.5 * departure);
+    boat.position.set(BOAT[0] + 5.2 * departure, BOAT[1] + .028 * Math.sin(time * 1.9) + .034 * sailPulse, BOAT[2] + 4.2 * departure);
     boat.rotation.x = (.026 + .047 * sailPulse) * Math.sin(time * 2.7);
     boat.rotation.y = -.54 * departure;
     sail.scale.y = .23 + .77 * Math.max(smooth(span(t, S.sail)), sailPulse);

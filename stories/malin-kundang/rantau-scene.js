@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -24,13 +25,7 @@ export const RANTAU_LAYOUT = Object.freeze({ meet: [-1.25, 0, -.35], wifeFrom: [
 const down = createPathMover([[plankX, DECK, 3.6], plankTop, plankFoot, RANTAU_LAYOUT.meet]);
 const meetWalk = createPathMover([RANTAU_LAYOUT.wifeFrom, [-3, 0, -1.55], RANTAU_LAYOUT.wifeAt]);
 
-export const RANTAU_POSE = {
-  position: [2.6, 1.7, -1.4],
-  target: [-.7, 1.6, 1.4],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const RANTAU_POSE = heroPose({ hero: RANTAU_LAYOUT.meet, angle: 1.55, ground: rantauGround });
 export const RANTAU_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
