@@ -31,6 +31,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `feast.js` — `createFeast`: meja, makanan (`progress[i]` <0 di piring, 0..1 terbang, ≥1 habis), tong (`held`, `tip`), menara `plates`.
 - `icehall.js` — `createIceHall` (`gust` mengecilkan semua api), `icehallGround`. Bisa dipakai lagi untuk scene 9.
 - Pose `eat` (dengan `thor.munch`), `drink`; pose Thrym `amazed`.
+- `terrace.js` — `createTerrace` (`shock` = detik sejak palu memukul tanah), `createGuests` (`flee`), `createSledThrone`, `terraceGround`.
+- Pose `slam` Thor: palu dipukulkan ke tanah.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -91,3 +93,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 
 - Opening 13,2 dtk (`FEAST_STEPS`); `gobble()` mengatur urutan makan untuk opening dan story tap (`SECOND_CINEMATIC`).
 - Thor dibuat sebelum Thrym, supaya pencarian sendi `head` di tes menemukan Thor.
+
+## Scene 9: Thunder Returns (`thunder-scene.js`)
+
+- Opening 13,2 dtk (`THUNDER_STEPS`). `called` 0..1 = jalan palu dari bantal ke tangan; `fled` 0..1 = raksasa kabur.
+- Selama palu di bantal atau terbang, yang terlihat adalah kembarannya (`Flying Mjolnir`), bukan yang di tangan.
+- Gaun hilang saat kilat (6,8–7,3). Sesudah scene ini Thor memakai bajunya sendiri lagi.
