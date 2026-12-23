@@ -14,9 +14,12 @@ import { createDenialScene } from './denial-scene.js';
 
 import { createTearsScene } from './tears-scene.js';
 import { createStoneScene } from './stone-scene.js';
+import { createStoneMalinAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createStoneMalinAR },
+  arText: { character: 'Malin Kundang', place: 'Place Malin' },
   load() {
     return { sceneFactories: [
       { id: 'promise', build: createPromiseScene },

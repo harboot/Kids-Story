@@ -8,65 +8,62 @@ import { createWalkCycle } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { createBuffalo } from './buffalo.js';
 import { createValleyCharacter } from './characters.js';
-import { BLOOM_TREE, CRADLE, createCradle, createHomeYard, homeGround, POOL } from './home-yard.js';
+import { BLOOM_TREE, createHomeYard, homeGround, PLAY, POOL } from './home-yard.js';
 import { createYardHen } from './lunch-props.js';
 import { metadata } from './metadata.js';
 
-// Scene 3: Samosir grows up in three short pictures. Toba rocks the cradle he built
-// while Ibu sings to the baby; the light turns golden and back, and a wobbly toddler
-// walks into Ibu's arms; it turns once more, and a laughing boy chases the hen round the
-// garden, then bites into a banana: he is always hungry.
+// Scene 3: little Samosir runs laughing down the garden path into Ibu's arms while
+// Toba waves; the light turns golden and back as the years go by, and a bigger boy chases
+// the hen round the garden, then bites into a banana: he is always hungry. The play camera
+// circles Samosir, as it circles the river bank in Scene 1.
 export const HOME_STEPS = Object.freeze({
-  lullaby: [.2, 3.6], evening: [3.7, 5.3], toddle: [4.7, 7.0], cuddle: [6.9, 8.1], morning: [8.1, 9.9], chase: [8.2, 11.2], snack: [11.3, 13.2], settle: 13.4,
+  toddle: [.1, 3.3], cuddle: [3.2, 4.5], evening: [4.5, 6.3], chase: [4.7, 7.8], snack: [7.9, 9.9], settle: 10.6,
 });
 const S = HOME_STEPS;
 const TODDLER_SIZE = .62;
-// The camera leaves the cradle before the baby goes, and reaches the toddler after he appears.
-export const BABY_GONE = 5.3, TODDLER_THERE = 3.2;
 export const HOME_LAYOUT = Object.freeze({
-  mother: { x: -.2, z: -1.35, sing: .85, cuddle: -1.25, rest: .1 },
-  toba: { x: 2.3, z: -1.4, rock: -.85, rest: -.35 },
-  child: { from: [-3.9, 0, -.15], hug: [-.98, 0, -.98], rest: [-1.45, 0, 0], yaw: .46 },
-  hen: { x: -2.35, z: .8 },
+  mother: { x: .75, z: -.45, cuddle: -1.15, rest: -.4 },
+  toba: { x: 1.95, z: -.35, watch: -1.1, rest: -.55 },
+  child: { from: [-3.2, 0, -4.2], hug: [-.03, 0, -.08], rest: [PLAY.x, 0, PLAY.z], yaw: .3 },
+  hen: { x: -1.4, z: 1.7 },
   buffalo: { x: POOL.x, z: POOL.z, yaw: -.75 },
 });
 const L = HOME_LAYOUT;
-const toddle = createPathMover([L.child.from, [-2.6, 0, -.45], [-1.7, 0, -.7], L.child.hug]);
-const LOOP = [[-2.0, 0, .45], [-2.75, 0, .0], [-2.5, 0, -.75], [-1.8, 0, -.6], L.child.rest];
-const chasePath = createPathMover([L.child.hug, [-1.2, 0, .05], ...LOOP]);
+const toddle = createPathMover([L.child.from, [-2.6, 0, -2.5], [-1.4, 0, -.9], L.child.hug]);
+const LOOP = [[-1.05, 0, 1.35], [-1.8, 0, .9], [-1.55, 0, .15], [-.85, 0, .3], L.child.rest];
+const chasePath = createPathMover([L.child.hug, [-.25, 0, .95], ...LOOP]);
 const chaseAgain = createPathMover([L.child.rest, ...LOOP]);
-const henPath = createPathMover([[-3.3, 0, .4], [-3.45, 0, -.8], [-2.5, 0, -1.55], [-1.35, 0, -1.2], [-.65, 0, -.25], [-1.15, 0, .85], [L.hen.x, 0, L.hen.z]], { closed: true });
-const HEN_START = henPath.length - Math.hypot(-3.3 - L.hen.x, .4 - L.hen.z);
+const henPath = createPathMover([[-2.35, 0, 1.3], [-2.5, 0, .1], [-1.55, 0, -.65], [-.4, 0, -.3], [.3, 0, .65], [-.2, 0, 1.75], [L.hen.x, 0, L.hen.z]], { closed: true });
+const HEN_START = henPath.length - Math.hypot(-2.35 - L.hen.x, 1.3 - L.hen.z);
 
 export const HOME_POSE = {
-  position: [.3, 1.75, 3.7], target: [.3, 1.0, -1.1],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 65,
+  position: [PLAY.x + 1.5, 2.7, PLAY.z + 5.1], target: [PLAY.x, .9, PLAY.z], orbitGround: homeGround,
 };
 export const HOME_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [.9, 1.3, -1.4], angle: -.2, distance: 5.2, height: .9 },
-    // Close on the baby, between Ibu and Toba.
-    { t: 2.2, look: [.93, .9, -1.2], angle: .02, distance: 1.95, height: .65 },
-    { t: 3.5, look: [.9, .92, -1.2], angle: .1, distance: 2.1, height: .62 },
-    // Down the garden path to the toddler, then into Ibu's arms.
-    { t: 5.3, look: [-2.5, .65, -.5], angle: .55, distance: 2.7, height: .65 },
-    { t: 7.3, look: [-.75, .75, -1.05], angle: .12, distance: 2.4, height: .6 },
-    { t: 9.7, look: [-1.8, .75, -.2], angle: .1, distance: 3.9, height: 1.0 },
-    // The boy and his banana.
-    { t: 11.8, look: [-1.4, 1.0, 0], angle: .3, distance: 2.2, height: .35 },
+    // Little Samosir runs down the garden path toward the camera, then into Ibu's arms.
+    { t: 0, look: [-2.8, .7, -3.4], angle: .5, distance: 4.4, height: 1.1 },
+    { t: 1.7, look: [-2.0, .65, -1.7], angle: .4, distance: 3.2, height: .7 },
+    { t: 3.4, look: [.3, .8, -.25], angle: .1, distance: 2.6, height: .6 },
+    { t: 4.4, look: [.25, .8, -.2], angle: -.05, distance: 2.8, height: .65 },
+    { t: 6.3, look: [-.9, .75, .7], angle: -.15, distance: 4.0, height: 1.1 },
+    // Close on the boy and his banana, then out to the orbit round him.
+    { t: 8.6, look: [PLAY.x, 1.0, PLAY.z], angle: .1, distance: 2.4, height: .4 },
   ],
 });
 // The hen's story tap: Samosir chases it round the garden again.
 export const CHASE_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
   keys: [
-    { t: 1.1, look: [-1.8, .75, -.2], angle: .1, distance: 3.9, height: 1.0 },
-    { t: 3.7, look: [-1.6, .8, -.05], angle: .15, distance: 3.3, height: .8 },
+    { t: 1.1, look: [-.9, .75, .7], angle: .1, distance: 4.0, height: 1.0 },
+    { t: 3.7, look: [-.7, .8, .85], angle: .15, distance: 3.4, height: .8 },
   ],
 });
 const REPLAY_RUN = [.6, 3.8];
 export { homeGround };
+// A run that eases in and out only a little.
+const TROT = k => { const u = Math.max(0, Math.min(1, k)); return .75 * u + .25 * smooth(u); };
 
 function createBanana(THREE, kit, hand) {
   const banana = addGroup(THREE, hand, 'Samosir’s banana', 0, -.07, .05);
@@ -83,9 +80,8 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const { mesh, round, box, matte } = kit;
   const sound = createStorySound(audio);
   const yard = createHomeYard(THREE, scene, kit);
-  const cradle = createCradle(THREE, scene, kit);
-  const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: L.mother.x, z: L.mother.z, yaw: L.mother.sing, animateFace: true });
-  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: L.toba.x, z: L.toba.z, yaw: L.toba.rock, animateFace: true });
+  const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: L.mother.x, z: L.mother.z, yaw: L.mother.cuddle, animateFace: true });
+  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: L.toba.x, z: L.toba.z, yaw: L.toba.watch, animateFace: true });
   const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: L.child.from[0], z: L.child.from[2], yaw: toddle.progress(0).yaw, animateFace: true });
   const banana = createBanana(THREE, kit, samosir.hand);
   const hen = createYardHen(THREE, scene, kit, L.hen.x, L.hen.z);
@@ -109,7 +105,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const again = createActionClock(CHASE_REPLAY.duration);
-  const cluck = createActionClock(1.8), rocking = createActionClock(3.2), sing = createActionClock(3.4);
+  const cluck = createActionClock(1.8), sing = createActionClock(3.4);
   const munch = createActionClock(2.4), greet = createActionClock(2.2), shake = createActionClock(2.6);
   const gait = createWalkCycle({ rate: 9 }), henGait = createWalkCycle({ rate: 15 });
   const storyTap = createStoryTap({
@@ -129,47 +125,46 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     idle += dt;
     const time = clock.update(dt), t = Math.min(time, S.settle), replay = again.update(dt);
     if (!reducedMotion()) {
-      for (const [step, cue] of [[S.lullaby[0], 'lullaby'], [1.4, 'cradle'], [S.toddle[0], 'giggle'], [S.cuddle[0] + .2, 'greet'], [S.chase[0], 'cluck'], [S.chase[0] + 1.2, 'giggle'], [S.snack[0] + .5, 'bite']]) {
+      for (const [step, cue] of [[S.toddle[0] + .2, 'giggle'], [S.toddle[0] + 1.9, 'giggle'], [S.cuddle[0] + .2, 'greet'], [S.chase[0], 'cluck'], [S.chase[0] + 1.2, 'giggle'], [S.snack[0] + .5, 'bite']]) {
         if (clock.passed(step)) sound(cue);
       }
     }
 
-    // Two golden evenings: the days and the years go by.
-    const golden = reducedMotion() ? 0 : Math.max(hold(t, S.evening, .7), hold(t, S.morning, .7));
+    // A golden evening: the days and the years go by.
+    const golden = reducedMotion() ? 0 : hold(t, S.evening, .8);
     scene.background.copy(daySky).lerp(goldSky, golden);
     scene.fog.color.copy(dayFog).lerp(goldFog, golden);
     yard.sun.color.copy(daySun).lerp(goldSun, golden);
     yard.sun.position.set(6 - 15 * golden, 12 - 7 * golden, 9);
     yard.clouds.position.x = 1.6 * Math.sin(idle * .04);
 
-    // Samosir: a toddler with his arms out, then a boy who runs.
+    // Samosir: a toddler running with his arms out, then a bigger boy.
     const replaying = replay >= 0;
     const run = replaying ? span(replay, REPLAY_RUN) : span(t, S.chase);
     const going = Math.max(0, Math.min(1, .8 * run + .2 * smooth(run)));
-    const place = replaying ? chaseAgain.progress(going) : t < S.chase[0] ? toddle.progress(smooth(span(t, S.toddle))) : chasePath.progress(going);
+    const place = replaying ? chaseAgain.progress(going) : t < S.chase[0] ? toddle.progress(TROT(span(t, S.toddle))) : chasePath.progress(going);
     samosir.object.position.set(...place.position);
     const moving = replaying ? hold(replay, [REPLAY_RUN[0], REPLAY_RUN[1] - .25], .25)
       : Math.max(hold(t, [S.toddle[0], S.toddle[1] - .3], .3), hold(t, [S.chase[0], S.chase[1] - .25], .25));
     const resting = run >= .97 || run <= 0 && replaying;
     childHeading = turnToward(childHeading, resting ? L.child.yaw : place.yaw, dt, 5.2);
     samosir.object.rotation.y = childHeading;
-    const small = 1 - smooth(span(t, [S.morning[0] + .1, S.morning[1] + .3]));
+    const small = 1 - smooth(span(t, [S.evening[0] + .2, S.evening[1] + .2]));
     samosir.object.scale.setScalar(1 - (1 - TODDLER_SIZE) * small);
-    samosir.object.visible = t > TODDLER_THERE;
     const stride = gait.update(dt, moving, 3 * (1 - small));
     samosir.object.rotation.z = .09 * small * moving * Math.sin(stride);
     const munching = munch.update(dt);
     const bite = Math.max(hold(t, [S.snack[0], S.snack[1] - .6], .55), munching < 0 ? 0 : hold(munching, [0, 1.8], .55));
     const laugh = Math.max(replaying ? hold(replay, [REPLAY_RUN[1], 4.5], .4) : 0, hold(t, S.cuddle, .4));
-    samosir.pose(idle, { dt, walk: moving, stride, carry: .95 * small * hold(t, [S.toddle[0] - .8, S.cuddle[1]], .4),
+    samosir.pose(idle, { dt, walk: moving, stride, carry: .95 * small * hold(t, [S.toddle[1] - 1.5, S.cuddle[1]], .5),
       eat: bite * (.9 + .1 * Math.sin(idle * 6)), surprise: .3 * laugh, expression: 'smile', talking: bite > .8 });
     banana.scale.setScalar(Math.max(.001, smooth(span(t, [S.chase[1] - .5, S.chase[1]]))));
 
-    // Ibu sings by the cradle, kneels to catch the toddler, then watches her family.
+    // Ibu kneels to catch the toddler, then watches her boy; a tap makes her sing.
     const singing = sing.update(dt);
-    const song01 = Math.max(hold(t, S.lullaby, .5), singing < 0 ? 0 : hold(singing, [0, 2.8], .5));
-    const cuddling = hold(t, [S.toddle[0] + .3, S.cuddle[1]], .6);
-    motherHeading = turnToward(motherHeading, t < S.evening[0] + .2 ? L.mother.sing : t < S.chase[0] + .3 ? L.mother.cuddle : L.mother.rest, dt, 3);
+    const song01 = singing < 0 ? 0 : hold(singing, [0, 2.8], .5);
+    const cuddling = hold(t, [S.toddle[0] + .9, S.cuddle[1]], .6);
+    motherHeading = turnToward(motherHeading, t < S.chase[0] + .3 ? L.mother.cuddle : L.mother.rest, dt, 3);
     mother.object.rotation.y = motherHeading;
     mother.pose(idle, { dt, crouch: .85 * cuddling, pack: .85 * cuddling, promise: .35 * song01, expression: 'smile', talking: song01 > .6 });
     song += dt * song01;
@@ -181,14 +176,10 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
       note.scale.setScalar(Math.max(.001, 1.15 * song01 * Math.sin(Math.PI * k)));
     });
 
-    // Toba rocks the cradle, then turns to his running boy.
-    const push = rocking.update(dt);
-    const rock = Math.max(hold(t, [-1, S.lullaby[1]], .9), push < 0 ? 0 : hold(push, [.1, 2.2], .7));
-    tobaHeading = turnToward(tobaHeading, t < S.toddle[1] || push >= 0 ? L.toba.rock : L.toba.rest, dt, 2.6);
+    // Toba waves to his running boy.
+    tobaHeading = turnToward(tobaHeading, t < S.chase[0] ? L.toba.watch : L.toba.rest, dt, 2.6);
     toba.object.rotation.y = tobaHeading;
-    toba.pose(idle, { dt, pack: rock * (.55 + .2 * Math.sin(idle * 2.1)), wave: pulse(greet.update(dt), 2.2), expression: 'smile' });
-    const purr = push < 0 ? 0 : hold(push, [.3, 2.4], .5);
-    cradle.update(dt, { rock, infant: t < BABY_GONE, peek: purr });
+    toba.pose(idle, { dt, wave: Math.max(.85 * hold(t, [.5, 2.6], .8), pulse(greet.update(dt), 2.2)), expression: 'smile' });
 
     // The hen runs one full round ahead of him.
     const flutter = cluck.update(dt);
@@ -220,10 +211,10 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     idle = 0;
     song = 0;
     childHeading = toddle.progress(0).yaw;
-    motherHeading = L.mother.sing;
-    tobaHeading = L.toba.rock;
+    motherHeading = L.mother.cuddle;
+    tobaHeading = L.toba.watch;
     henHeading = -.5;
-    for (const action of [clock, again, cluck, rocking, sing, munch, greet, shake, gait, henGait, storyTap, cradle, buffalo]) action.reset();
+    for (const action of [clock, again, cluck, sing, munch, greet, shake, gait, henGait, storyTap, buffalo]) action.reset();
     for (const figure of [mother, toba, samosir]) figure.resetFace();
     update(0);
   }
@@ -234,7 +225,6 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     music, update, reset,
     tapTargets: [
       { id: 'home-hen', object: hen.object, hit: createHitBox(THREE, hen.object, { radius: .48, y: .3 }), ...storyTap },
-      { id: 'cradle', object: cradle.object, hit: createHitBox(THREE, cradle.object, { radius: .55, y: .85 }), onTap: once(rocking, 'cradle') },
       { ...mother, onTap: once(sing, 'lullaby') },
       { ...toba, onTap: once(greet, 'greet') },
       { ...samosir, onTap() { if (clock.settled && !again.active && !munch.active) { munch.start(); sound('bite'); } } },

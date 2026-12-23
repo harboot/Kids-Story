@@ -48,19 +48,19 @@ Opening 11,8 detik (`PROMISE_STEPS`), lanjutan langsung dari Scene 1:
 ## Scene 3 — A Happy Home
 
 Taman bunga di depan rumah Bolon baru keluarga (`home-yard.js`): lantai berpola dengan jalan
-setapak, pohon kamboja berbunga, ayunan bambu buatan Toba, kubangan kerbau, pagar bambu
+setapak, pohon kamboja berbunga, kubangan kerbau, pagar bambu
 dengan kembang sepatu, dan bukit sawah bertingkat di sekelilingnya. Bukit tertinggi di kanan
-belakang adalah bukit yang nanti didaki Samosir. Kamera: titik tetap + putar di tempat.
-Opening 13,4 detik (`HOME_STEPS`), tiga gambar pendek tentang Samosir yang tumbuh besar:
-- 0–3,6: Toba mengayun bayi Samosir, Ibu bernyanyi (not lagu melayang); close-up bayi.
-- 3,7–5,3: cahaya menjadi keemasan lalu kembali terang (waktu berlalu). Bayi hilang
-  (`BABY_GONE`) dan Samosir kecil muncul (`TODDLER_THERE`) saat keduanya di luar gambar.
-- 4,7–8,1: Samosir kecil (skala 0,62) berjalan goyah dengan tangan terulur ke pelukan Ibu.
-- 8,1–11,2: cahaya keemasan sekali lagi; Samosir tumbuh besar sambil mengejar ayam.
-- 11,3–13,2: Samosir menggigit pisang (selalu lapar).
+belakang adalah bukit yang nanti didaki Samosir. Kamera utama mengitari Samosir 360° seperti
+scene 1 (orbit biasa, `orbitGround`), berpusat di tempat bermainnya (`PLAY`).
+Opening 10,6 detik (`HOME_STEPS`):
+- 0,1–4,5: Samosir kecil (skala 0,62) berlari di jalan setapak dari rumah ke pelukan Ibu
+  sementara Toba melambai.
+- 4,5–6,3: cahaya menjadi keemasan lalu terang lagi (waktu berlalu) dan Samosir tumbuh besar.
+- 4,7–7,8: Samosir mengejar ayam mengelilingi taman.
+- 7,9–9,9: Samosir menggigit pisang (selalu lapar).
 
 - Ketuk ayam bergantian untuk memutar ulang kejar-kejaran dengan kamera (`CHASE_REPLAY`) atau
-  mengepak melompat. Ayunan bergoyang dan kucing yang tidur di dalamnya mengintip.
+  mengepak melompat.
 - Ibu bernyanyi, Toba melambai, Samosir menggigit pisangnya, kerbau (`buffalo.js`) melenguh dan
   bangau di punggungnya terbang sebentar, pohon kamboja menjatuhkan kelopak bunga.
 

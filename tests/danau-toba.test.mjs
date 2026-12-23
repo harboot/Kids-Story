@@ -15,7 +15,7 @@ import { FISHING_INTRO, FISHING_POSE, CATCH_REPLAY, fishingGround } from '../sto
 import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_INTRO, WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { FLOOD_INTRO, FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
-import { BABY_GONE, CHASE_REPLAY, HOME_INTRO, HOME_POSE, HOME_STEPS, TODDLER_THERE, homeGround } from '../stories/danau-toba/home-scene.js';
+import { CHASE_REPLAY, HOME_INTRO, HOME_POSE, HOME_STEPS, homeGround } from '../stories/danau-toba/home-scene.js';
 import { FISH_LEAPS, ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS, islandGround } from '../stories/danau-toba/island-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
@@ -45,7 +45,7 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     }
   });
 }
-checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(home-hen|cradle|frangipani|water-lilies|jetty-birds|storm-sky|bamboo-bridge|rain-frog|clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
+checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(home-hen|frangipani|water-lilies|jetty-birds|storm-sky|bamboo-bridge|rain-frog|clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
 
 test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
@@ -548,19 +548,7 @@ test('the story has ten scenes and a reading page, in order', () => {
   assert.deepEqual(story.scenes.map(entry => entry.id), story.load().sceneFactories.map(entry => entry.id));
 });
 
-/** Whether `point` lies inside the opening's picture at time `t` (a wide phone, 2.2 : 1). */
-function inPicture(plan, pose, t, [x, y, z], aspect = 2.2) {
-  const intro = createStoryIntro(plan);
-  intro.play();
-  if (t > 0) intro.update(t);
-  const { position, target } = intro.apply(createSceneOrbit(pose).pose(), 1);
-  const f = target.map((v, i) => v - position[i]), length = Math.hypot(...f), [fx, fy, fz] = f.map(v => v / length);
-  const flat = Math.hypot(fx, fz), d = [x - position[0], y - position[1], z - position[2]];
-  const depth = d[0] * fx + d[1] * fy + d[2] * fz, right = (-d[0] * fz + d[2] * fx) / flat;
-  return depth > 0 && Math.abs(right) < depth * Math.tan(pose.framing.verticalFov * Math.PI / 360) * aspect;
-}
-
-test('Scene 3: the baby becomes a toddler out of the picture, then a boy who chases the hen', () => {
+test('Scene 3: little Samosir runs to Ibu, grows into a boy who chases the hen, and the camera circles him', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('home'), { playCue(cue) { cues.push(cue); return true; } });
   let now = 0;
@@ -568,17 +556,12 @@ test('Scene 3: the baby becomes a toddler out of the picture, then a boy who cha
   assert.equal(at('home'), 2);
   assert.ok(HOME_INTRO.duration <= 14);
   const named = name => scene.scene.getObjectByName(name);
-  const baby = named('Baby Samosir'), child = named('Samosir'), cat = named('Sleeping cat'), hen = named('Yard hen');
-  assert.ok(baby.visible && !child.visible && !cat.visible);
-  to(2);
-  assert.ok(cues.includes(SOUNDS.lullaby));
-  assert.ok(inPicture(HOME_INTRO, HOME_POSE, 2.5, [.75, .85, -1.2]), 'the baby is seen');
-  // Nobody appears or vanishes in the picture.
-  assert.ok(!inPicture(HOME_INTRO, HOME_POSE, TODDLER_THERE, [child.position.x + .35, .5, child.position.z]));
-  for (const x of [.4, .95, 1.5]) assert.ok(!inPicture(HOME_INTRO, HOME_POSE, BABY_GONE, [x, .85, -1.2]), `the cradle (${x}) is out of the picture`);
-  to(5.5);
-  assert.ok(child.visible && !baby.visible && cat.visible);
-  assert.ok(child.scale.x < .7, 'a toddler');
+  const child = named('Samosir'), hen = named('Yard hen'), start = child.position.clone();
+  assert.equal(named('Bamboo cradle'), undefined);
+  assert.ok(child.visible && child.scale.x < .7, 'the scene starts with little Samosir');
+  to(1.2);
+  assert.ok(child.position.distanceTo(start) > .8, 'already running');
+  assert.ok(cues.includes(SOUNDS.giggle));
   to(HOME_STEPS.cuddle[0] + .5);
   assert.ok(child.position.distanceTo(named('The woman from the golden fish').position) < 1, 'in his mother’s arms');
   let nearest = Infinity;
@@ -586,6 +569,14 @@ test('Scene 3: the baby becomes a toddler out of the picture, then a boy who cha
   assert.ok(nearest > .5, `the hen keeps ahead (${nearest.toFixed(2)})`);
   to(HOME_STEPS.settle + .5);
   assert.equal(child.scale.x, 1);
+  const orbit = createSceneOrbit(HOME_POSE), reach = [];
+  for (let i = 0; i < 24; i++) {
+    const { position, target } = orbit.pose();
+    assert.ok(Math.hypot(target[0] - child.position.x, target[2] - child.position.z) < .01, 'the camera circles Samosir');
+    reach.push(Math.hypot(position[0] - target[0], position[2] - target[2]));
+    orbit.nudge(Math.PI / 12);
+  }
+  assert.ok(Math.max(...reach) - Math.min(...reach) < .01, 'a full, even circle');
   assert.ok(cues.includes(SOUNDS.bite), 'always hungry');
   const rest = child.position.clone(), henRest = hen.position.clone();
   const target = scene.tapTargets.find(entry => entry.id === 'home-hen');
@@ -597,7 +588,7 @@ test('Scene 3: the baby becomes a toddler out of the picture, then a boy who cha
   assert.ok(child.position.distanceTo(rest) < .001 && hen.position.distanceTo(henRest) < .001);
   assert.equal(target.cinematic(), null);
   scene.reset();
-  assert.ok(baby.visible && !child.visible);
+  assert.ok(child.position.distanceTo(start) < .01 && child.scale.x < .7);
   loader.unload();
 });
 
