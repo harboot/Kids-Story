@@ -86,6 +86,7 @@ export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => 
       body.position.set(0, .05 * lie, .8 * lie);
       const flail = travel.flail * w;
       prince.reset();
+      prince.life(dt, lie > .5); // eyes closed while he floats
       turn('head', .25 * lie + Math.sin(time * .8) * .03, 0, 0);
       turn('spine', -.1 * lie);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {

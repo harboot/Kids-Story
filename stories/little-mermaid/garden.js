@@ -1,6 +1,5 @@
 import { createGroundMesh } from '../../core/terrain.js';
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
@@ -10,6 +9,7 @@ import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { createPrinceCharacter } from './ship.js';
 import { MERMAIDS } from './mermaids.js';
+import { createFigure, dressSkirt } from './figure.js';
 
 // Scene 8: the palace garden on a sunny morning. A flat lawn with marble paths,
 // a ring of hedges, trees beyond, and the people and things of the garden.
@@ -75,30 +75,21 @@ export function createGarden({ THREE, scene, kit }) {
 /** The Little Mermaid with legs: the Universal Humanoid in her colours, with a flowing dress (scenes 8 and 9). */
 export function createDressedMermaid(THREE) {
   const look = MERMAIDS[0];
-  const character = createHumanoidCharacter({
+  const character = createFigure({
     version: 1, id: 'little-mermaid',
     body: { preset: 'female', height: look.height, headSize: look.headSize },
-    face: { preset: 'round', expression: 'smile', eyeSize: 1.25 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.25, eyeColor: look.eyes },
     skin: { color: look.skin },
     hair: look.hair,
     clothing: { top: { style: 'sleeveless_vest', color: look.top }, bottom: { style: 'shorts', color: '#7fe3e0' }, footwear: { style: 'barefoot' } },
-  });
-  // The dress: a soft bell-shaped skirt in the colours of her old tail. It starts at
-  // her waist, just over the hem of her top, and is closed at the top (the cap sits
-  // inside her body), so no gap shows round the waist from any side or from above.
-  const skirtMaterial = new THREE.MeshLambertMaterial({ color: 0x5fd6d2, side: THREE.DoubleSide, flatShading: true });
-  const profile = [[0, .16], [.16, .16], [.19, .12], [.215, .03], [.26, -.1], [.33, -.27], [.42, -.47], [.5, -.66], [.55, -.8]]
-    .map(([r, y]) => new THREE.Vector2(r, y));
-  const skirt = new THREE.Mesh(new THREE.LatheGeometry(profile, 18), skirtMaterial);
+  }, { skirt: true, lowNeck: true, trim: 0xffc2d4, collar: 0xffc2d4, necklace: 0xfff6ea, bangles: 0xfff6ea, starfish: 0xff8a5c, pearls: 0xfff6ea });
+  // The dress: a soft, pleated bell of a skirt in the colours of her old tail. It starts
+  // at her waist, over the hem of her top, so no gap shows round the waist from any side.
+  const skirt = new THREE.Mesh(dressSkirt([[-.82, .55, .52], [-.66, .5, .47], [-.47, .42, .39], [-.27, .33, .3], [-.1, .26, .23], [.03, .205, .17], [.12, .165, .13], [.2, .145, .115]],
+    { color: look.scale, low: look.tail, trim: look.fin }), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, roughness: .7 }));
   skirt.name = 'Dress skirt';
+  skirt.castShadow = true;
   character.joints.get('hips').add(skirt);
-  const trim = new THREE.MeshLambertMaterial({ color: 0xff9ec4, flatShading: true });
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 4, 18).rotateX(Math.PI / 2), trim);
-  hem.position.y = -.82;
-  skirt.add(hem);
-  const sash = new THREE.Mesh(new THREE.TorusGeometry(.175, .035, 4, 18).rotateX(Math.PI / 2), trim); // a sash at the waist
-  sash.position.y = .14;
-  skirt.add(sash);
   return { character, skirt };
 }
 
@@ -145,6 +136,7 @@ export function createDancer({ THREE, scene, sound = () => {}, reducedMotion = (
         root.position.y += .14 * travel.lie * w;
       }
       character.reset();
+      character.life(dt);
       turn('spine', Math.sin(sway * .5) * .03 * calm, 0, Math.sin(sway) * .04 * calm);
       turn('head', -.05, Math.sin(sway * .4) * .15 * calm, Math.sin(sway) * .06 * calm);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
@@ -197,6 +189,7 @@ export function createGardenPrince({ THREE, scene, sound = () => {}, reducedMoti
       clapClock += dt * 8 * clap; // a phase clock: steady claps, never a jitter
       const calm = reducedMotion() ? .4 : 1;
       prince.reset();
+      prince.life(dt);
       turn('head', -.04 + Math.sin(sway * .6) * .04 * calm, Math.sin(sway * .4) * .12 * calm, 0);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         const together = clap * (.55 + .2 * Math.sin(clapClock)); // hands meet in front of his chest
@@ -387,14 +380,14 @@ export function createDoves({ THREE, scene, kit, sound = () => {}, reducedMotion
 /** A harp player. Taps: she plays, and little notes float up from the harp. */
 export function createHarpist({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, notes }) {
   const { mesh, matte } = kit;
-  const character = createHumanoidCharacter({
+  const character = createFigure({
     version: 1, id: 'harpist',
     body: { preset: 'normal', height: 1.55, headSize: 1.1 },
     face: { preset: 'round', expression: 'smile', eyeSize: 1.1 },
     skin: { color: '#b07a55' },
     hair: { style: 'bun', color: '#2a1f1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#6a8fd0' }, bottom: { style: 'trousers', color: '#3d4a6a' }, footwear: { style: 'shoes' } },
-  });
+  }, { coat: 0xfff4e0, buttons: 0xffd873, bow: 0xe8b84a, trim: 0x3f5f9c, lace: 0xffffff, flower: 0xffe08a });
   const root = addGroup(THREE, scene, 'Harpist', x, 0, z, yaw);
   root.add(character.root);
   const gold = matte(0xe0b04a);
@@ -423,6 +416,7 @@ export function createHarpist({ THREE, scene, kit, sound = () => {}, reducedMoti
       strum += dt * (1.5 + play * 5);
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
+      character.life(dt);
       turn('head', .12, Math.sin(sway * .5) * .1 * calm, Math.sin(sway * .8) * .05 * calm);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.85 + Math.sin(strum + sign) * (.05 + .12 * play), 0, sign * .1);
@@ -438,8 +432,8 @@ export function createHarpist({ THREE, scene, kit, sound = () => {}, reducedMoti
  * A garden visitor (guard, gardener, children). Idle: a gentle sway. Taps: their
  * own action (salute, water the flowers, jump for joy), then a wave.
  */
-export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { id, look, action, x, z, yaw = 0 }) {
-  const character = createHumanoidCharacter({ version: 1, id, face: { preset: 'round', expression: 'smile', eyeSize: 1.15 }, ...look });
+export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, reducedMotion = () => false }, { id, look, costume, action, x, z, yaw = 0 }) {
+  const character = createFigure({ version: 1, id, face: { preset: 'round', expression: 'smile', eyeSize: 1.15 }, ...look }, costume);
   const root = addGroup(THREE, scene, `Visitor ${id}`, x, 0, z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character);
@@ -464,6 +458,7 @@ export function createVisitor({ THREE, scene, kit, sparkles, sound = () => {}, r
       clock += dt * (action === 'jump' ? 5.2 : 6) * Math.max(act, wave);
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
+      character.life(dt);
       root.position.y = 0;
       turn('head', -.03, Math.sin(sway * .5) * .15 * calm, Math.sin(sway) * .04 * calm);
       turn('spine', 0, 0, Math.sin(sway) * .03 * calm);

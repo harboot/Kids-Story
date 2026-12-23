@@ -1,3 +1,5 @@
+import { blade, creatureMesh, sideEye, taperedBody } from './creature-shapes.js';
+import { blend, darker, ellipsoid, rgb, rounded, sweep } from './sculpt.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
@@ -325,27 +327,26 @@ export function createVoiceNotes({ THREE, scene, kit }) {
  * A friendly little shark circling the cave above everyone's heads: rounded nose,
  * big eyes, a smile. Taps: a swift barrel roll, then a happy tail-flick dash.
  */
-export function createShark({ THREE, scene, kit, bubbles, sound = () => {}, reducedMotion = () => false }, { radius = 6.8, y = 3.6, speed = .32, phase = 0 }) {
-  const { mesh, matte } = kit;
+export function createShark({ THREE, scene, bubbles, sound = () => {}, reducedMotion = () => false }, { radius = 6.8, y = 3.6, speed = .32, phase = 0 }) {
   const holder = addGroup(THREE, scene, 'Shark');
   const root = addGroup(THREE, holder, 'Shark model');
   root.rotation.order = 'YXZ';
   const body = addGroup(THREE, root, 'Shark body');
-  const skin = matte(0x7f9bb8), belly = matte(0xeef3f6);
-  mesh(kit.round, skin, 0, 0, 0, .36, .38, 1.05, body);
-  mesh(kit.round, belly, 0, -.14, .1, .28, .22, .85, body);
-  mesh(kit.round, skin, 0, -.02, .95, .26, .24, .28, body); // rounded nose
-  for (const side of [-1, 1]) {
-    mesh(kit.round, matte(0xffffff), side * .2, .1, .82, .08, .09, .06, body);
-    mesh(kit.round, matte(0x1b2333), side * .21, .1, .86, .045, .055, .03, body);
-    mesh(new THREE.ConeGeometry(.16, .55, 4).rotateZ(side * Math.PI / 2), skin, side * .42, -.18, .25, 1, 1, .35, body).rotation.y = side * .6; // pectoral fins
-  }
-  mesh(kit.box, matte(0x3a4a5a), 0, -.13, 1.1, .16, .02, .02, body); // a little smile
-  mesh(new THREE.ConeGeometry(.22, .6, 4), skin, 0, .5, -.05, .3, 1, 1, body).rotation.x = -.45; // dorsal fin
+  const skin = rgb(0x7f9bb8), back = darker(skin, .2), belly = rgb(0xf2f6f8);
+  // A chubby, friendly shark: painted belly, a round nose, soft fins, gills and a wide smile.
+  creatureMesh(body, [
+    taperedBody([[-1.1, .1, .11, 0], [-.8, .18, .2, 0], [-.3, .33, .36, 0], [.15, .375, .4, 0], [.6, .34, .355, 0], [.95, .25, .24, -.01], [1.15, .15, .13, -.02], [1.24, .04, .04, -.025]],
+      (a, z, up) => blend(blend(skin, belly, Math.max(0, Math.min(1, (-up - .1) * 3.5))), back, Math.max(0, up - .35))),
+    blade([0, .33, .1], [0, .8, -.24], .42, .04, back),
+    ...[-1, 1].flatMap(s => [blade([s * .28, -.16, .32], [s * .74, -.34, -.06], .32, .035, back),
+      ...sideEye([s * .235, .1, .86], .088, s, { iris: 0x4a7fa8 }),
+      ellipsoid([s * .235, -.03, .94], [.045, .03, .04], blend(skin, rgb(0xff8fa8), .55), { nu: 7, nv: 4 }),
+      ...[0, 1, 2].map(k => sweep([[s * (.345 - k * .004), .1, .5 - k * .085], [s * (.372 - k * .002), .01, .47 - k * .085], [s * (.35 - k * .002), -.08, .5 - k * .085]], rounded(.011, .3, .3), rounded(.011, .3, .3), darker(skin, .4), { nu: 4, nv: 4 }))]),
+    sweep([-1, -.6, 0, .6, 1].map(k => [k * .185, -.125 + .055 * k * k, 1.1 - .17 * k * k]), rounded(.016, .2, .2), rounded(.014, .2, .2), rgb(0x3a4a5a), { nu: 5, nv: 10 }),
+  ], 'Shark skin');
   const tail = addGroup(THREE, body, 'Shark tail', 0, 0, -1);
-  mesh(kit.round, skin, 0, 0, -.15, .14, .14, .3, tail);
-  mesh(new THREE.ConeGeometry(.16, .6, 4), skin, 0, .25, -.42, .3, 1, 1, tail).rotation.x = -.8;
-  mesh(new THREE.ConeGeometry(.14, .45, 4), skin, 0, -.18, -.38, .3, 1, 1, tail).rotation.x = -2.3;
+  creatureMesh(tail, [taperedBody([[-.42, .05, .07, 0], [-.2, .09, .1, 0], [.02, .135, .145, 0]], (a, z, up) => up > 0 ? back : skin),
+    blade([0, .02, -.36], [0, .56, -.66], .3, .03, back), blade([0, -.02, -.34], [0, -.36, -.56], .24, .03, back)], 'Shark tail fin');
   root.scale.setScalar(.72); // about 2.2 long: smaller than the Little Mermaid
   const hit = createHitBox(THREE, root, { radius: 1.1, name: 'shark hit area' });
   let angle = phase, swim = 0, roll = 0, rollRate = 0, dash = 0;

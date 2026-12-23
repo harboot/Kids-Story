@@ -1,8 +1,7 @@
-// The Little Mermaid in AR, opened from the last scene (The Complete Story): her scene 1 model, floating a little above
-// the real floor or table, with bubbles rising round her and small fish circling
+// The Little Mermaid in AR, opened from the last scene (The Complete Story): the story's
+// model built fine and smooth (figure.js and tail.js with `fine`; user, 2026-12-23),
+// floating a little above the real floor or table, with bubbles rising round her and small fish circling
 // close by. Silent and automatic (no taps), like the dinosaurs' AR models.
-import { createSceneKit } from '../../core/scene-kit.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
@@ -32,7 +31,7 @@ const BUBBLES = Object.freeze({ every: .16, bottom: -1.75, top: 1.75, near: .35,
 
 function createFishRing(context, parent) {
   const fish = AR_FISH.map((spot, i) => {
-    const model = buildFish(context, parent, spot.kind, `AR fish ${i + 1}`);
+    const model = buildFish(context, parent, spot.kind, `AR fish ${i + 1}`, { fine: true });
     model.root.scale.setScalar(spot.scale);
     return { ...model, ...spot, angle: spot.phase };
   });
@@ -60,7 +59,7 @@ export function createLittleMermaidAR({ THREE, reducedMotion = () => false }) {
   const point = new THREE.Vector3();
   // Story models emit at world points; here the bubbles live inside the placed figure.
   const bubbles = { emit: (at, options) => pool.emit(figure.worldToLocal(point.copy(at)), { ...options, speed: .8 }) };
-  const hero = createMermaid({ THREE, scene: figure, bubbles, reducedMotion }, { ...HERO, x: 0, y: 0, z: 0 });
+  const hero = createMermaid({ THREE, scene: figure, bubbles, reducedMotion }, { ...HERO, x: 0, y: 0, z: 0 }, { fine: true });
   // The invisible story tap target must not affect the AR size.
   hero.hit.removeFromParent();
   hero.hit.geometry.dispose();
@@ -72,9 +71,7 @@ export function createLittleMermaidAR({ THREE, reducedMotion = () => false }) {
   figure.scale.setScalar(scale);
   figure.position.y = AR_FLOAT_GAP - bounds.min.y * scale;
 
-  const kit = createSceneKit(THREE, figure, { flatShading: true });
-  const ring = createFishRing({ THREE, kit }, figure);
-  for (const f of ring.fish) mergeRigidParts(THREE, f.root);
+  const ring = createFishRing({ THREE }, figure);
   // A soft shadow on the real surface, so the gap below her tail can be seen.
   const shadow = createSoftShadow(THREE, object, { radius: .3, opacity: .45 });
   object.traverse(node => { if (node.isMesh) { node.castShadow = false; node.receiveShadow = false; } });

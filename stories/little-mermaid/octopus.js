@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { ellipsoid, join, surface } from './sculpt.js';
 
 // The octopus: a round head and eight jointed tentacles that curl at the tips.
 // Idle: a slow wave. Tap: every tentacle waves in a travelling ripple, the head
@@ -11,24 +12,37 @@ const SEGMENTS = 5;
 
 export function createOctopus({ THREE, scene, kit, sea, bubbles, sound = () => {}, reducedMotion = () => false }, { id = 'octopus', x, z, yaw = 0 }) {
   const skin = new THREE.Color(0xb05ad6), flushes = [new THREE.Color(0xff6fb0), new THREE.Color(0x6fd6ff)];
-  const material = new THREE.MeshLambertMaterial({ color: skin, flatShading: true });
+  const material = new THREE.MeshLambertMaterial({ color: skin, vertexColors: true, flatShading: true });
   const spotMaterial = new THREE.MeshLambertMaterial({ color: 0xe3a6f2, flatShading: true });
   const root = addGroup(THREE, scene, `Octopus`, x, sea.height(x, z), z, yaw);
   const body = addGroup(THREE, root, 'Octopus body', 0, .95, 0);
-  const head = new THREE.Mesh(kit.round, material);
+  const head = new THREE.Mesh(surface(18, 11, (u, v) => { // a tall, soft dome that narrows above the tentacles
+    const a = u * TAU, f = (v * .98 + .01 - .5) * Math.PI, neck = 1 - .24 * Math.exp(-(((f + .85) / .4) ** 2));
+    return [Math.cos(f) * Math.sin(a) * neck, Math.sin(f), Math.cos(f) * Math.cos(a) * neck - .12 * Math.max(0, Math.sin(f)) ** 2];
+  }, [1, 1, 1], { caps: true }), material);
   head.name = 'Octopus head';
   head.scale.set(.55, .62, .52);
   head.position.y = .2;
   body.add(head);
-  for (const [sx, sy, sz] of [[.25, .55, .3], [-.3, .45, .28], [.05, .7, -.35], [-.15, .3, -.45]])
-    kit.mesh(kit.round, spotMaterial, sx, sy, sz, .08, .06, .08, body);
+  for (const [sx, sy, sz, r] of [[.27, .55, .24, .09], [-.3, .48, .22, .075], [.06, .74, -.2, .1], [-.18, .35, -.5, .09], [.33, .3, -.38, .07], [-.1, .74, .16, .055]])
+    kit.mesh(kit.round, spotMaterial, sx, sy, sz, r, r * .8, r, body);
+  // A sweet face: big shining eyes, rosy cheeks and a smile.
+  const ball = (color, x, y, z, w, h, d) => kit.mesh(kit.round, kit.matte(color), x, y, z, w, h, d, body);
   for (const side of [-1, 1]) {
-    kit.mesh(kit.round, kit.matte(0xffffff), side * .2, .12, .42, .12, .14, .1, body);
-    kit.mesh(kit.round, kit.matte(0x1b1b2a), side * .2, .12, .5, .06, .08, .05, body);
+    ball(0xffffff, side * .2, .14, .41, .135, .16, .09);
+    ball(0x5a2f8a, side * .19, .13, .47, .09, .115, .05);
+    ball(0x17121f, side * .188, .13, .5, .06, .082, .035);
+    ball(0xffffff, side * .188 - .03, .175, .53, .024, .028, .012);
+    ball(0xff8fc0, side * .32, -.03, .37, .065, .04, .035);
   }
-  kit.mesh(kit.round, kit.matte(0x7a2f9a), 0, -.08, .5, .06, .04, .04, body);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(.075, .017, 5, 10, Math.PI), kit.matte(0x6a2787));
+  lip.position.set(0, -.03, .465);
+  lip.rotation.set(.2, 0, Math.PI);
+  body.add(lip);
 
-  const segment = new THREE.CylinderGeometry(.075, .1, .34, 6).rotateX(Math.PI / 2).translate(0, 0, .17);
+  // One piece of a tentacle with two pale suckers underneath (colours multiply the skin's).
+  const segment = join([surface(8, 1, (u, v) => { const a = u * TAU, r = .1 - .022 * v; return [r * Math.sin(a), r * Math.cos(a), .35 * v - .005]; }, [1, 1, 1], { caps: true }),
+    ...[.08, .23].map(z => ellipsoid([0, -.082, z], [.042, .022, .042], [1.7, 2.6, 1.25], { nu: 6, nv: 4 }))]);
   const tentacles = Array.from({ length: 8 }, (_, i) => {
     const a = i / 8 * TAU + TAU / 16;
     const base = addGroup(THREE, body, 'Octopus tentacle', Math.sin(a) * .3, -.25, Math.cos(a) * .3);

@@ -1,11 +1,10 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { createPrinceCharacter } from './ship.js';
-import { KIND_GIRL } from './shore-people.js';
+import { createKindGirl } from './shore-people.js';
 import { createDressedMermaid } from './garden.js';
 
 // Scene 9: a big party ship at night on a calm sea. The deck is the diorama's
@@ -139,7 +138,7 @@ export function createPartyShip({ THREE, scene, kit, sparkles, sound = () => {},
  */
 export function createDancingCouple({ THREE, kit, sound = () => {}, reducedMotion = () => false }, parent, { x, z }) {
   const root = addGroup(THREE, parent, 'Dancing couple', x, 0, z);
-  const prince = createPrinceCharacter({ expression: 'smile' }), girl = createHumanoidCharacter(KIND_GIRL);
+  const prince = createPrinceCharacter({ expression: 'smile' }), girl = createKindGirl();
   const he = addGroup(THREE, root, 'Prince dancing', -.42, 0, 0, Math.PI / 2);
   const she = addGroup(THREE, root, 'Girl dancing', .42, 0, 0, -Math.PI / 2);
   he.add(prince.root); she.add(girl.root);
@@ -173,6 +172,7 @@ export function createDancingCouple({ THREE, kit, sound = () => {}, reducedMotio
       she.rotation.y = -Math.PI / 2 + spin + Math.atan2(Math.sin(travel.yaw + Math.PI / 2), Math.cos(travel.yaw + Math.PI / 2)) * apart;
       const sway = Math.sin(step) * .05 * calm;
       prince.reset(); girl.reset();
+      prince.life(dt); girl.life(dt);
       for (const [turn, lead] of [[turnHim, 1], [turnHer, -1]]) {
         turn('spine', .02 + .45 * bow, 0, sway * lead);
         turn('head', -.05 + .15 * bow, 0, 0);
@@ -232,6 +232,7 @@ export function createRailMermaid({ THREE, sparkles, sound = () => {}, reducedMo
       breathe += dt * 1.1;
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
+      character.life(dt);
       // Leaning on the rail: forearms resting on it, a little bent forward.
       turn('spine', .22 - .1 * wish + Math.sin(breathe) * .02 * calm);
       turn('chest', .03 * Math.sin(breathe) - .08 * gaze * Math.max(0, Math.sin(breathe * 1.5)));

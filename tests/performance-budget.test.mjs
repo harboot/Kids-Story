@@ -13,8 +13,6 @@ export const BUDGET = Object.freeze({ meshes: 700, triangles: 500000, lights: 5 
 // Scenes already over the budget when it was set (2026-12-14). Each may not grow past
 // its ceiling; lower it (or remove the entry) when the scene is slimmed down.
 export const OVER_BUDGET = Object.freeze({
-  'little-mermaid/garden': { meshes: 1150 },
-  'little-mermaid/party': { meshes: 1100 },
   'three-little-pigs/bricks': { lights: 7 },
   'pinocchio/show': { meshes: 900 },
   'pinocchio/playtime': { meshes: 1300 },
