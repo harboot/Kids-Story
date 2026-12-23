@@ -182,6 +182,9 @@ Scene 8 (`stories/when-i-grow-up/ar-farmer.js`): the farmer (75 cm) behind a veg
 a tractor (user, 2026-12-23). In a 54 second program she plants three seeds, waters them, waits while
 carrot, cabbage and pumpkin grow, lifts each one high and throws it into the crate; then it starts
 again. Not yet validated on Android.
+Scene 9 (`stories/when-i-grow-up/ar-teacher.js`): the teacher (90 cm) with an open book beside a small
+blackboard. In a 42 second program A, B, C and then 1, 2, 3 leap out of the book, dance above him and
+settle on the board; he points at them, and they hop back into the book. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
