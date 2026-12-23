@@ -21,6 +21,15 @@ export const SOUNDS = Object.freeze({
   march: Array.from({ length: 10 }, (_, i) => tone(i % 2 ? 84 : 79, i % 2 ? 82 : 77, .05, .02, i * .16, .004)),
   boing: [tone(48, 64, .3, .045), tone(64, 57, .4, .025, .24)],
   puff: [noise(80, 92, 1, .022, 0, .8, .15), ...bell([90, 88, 93], .012, { step: .24, duration: .6 })],
+  crack: [noise(94, 80, .07, .034, 0, 2.4, .004), noise(90, 78, .06, .026, .22, 2.4, .004), noise(97, 84, .08, .03, .5, 2.4, .004)],
+  munch: Array.from({ length: 5 }, (_, i) => noise(82 - i % 2 * 5, 68, .09, .026, i * .26, 1.8, .006)),
+  pop: [tone(62, 82, .12, .045, 0, .005), ...bell([81, 86, 90], .02, { step: .1, duration: .4 })],
+  crawl: Array.from({ length: 12 }, (_, i) => tone(76 + i % 4 * 2, 78 + i % 4 * 2, .06, .013, i * .2, .006)),
+  silk: [tone(90, 69, 1, .022, 0, .08), tone(69, 86, 1.1, .02, 2.6, .08)],
+  scale: bell([62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86], .026, { step: .24, duration: .6 }),
+  whirr: [noise(60, 66, .6, .02, 0, 3, .08), noise(66, 58, .8, .02, .5, 3, .08)],
+  sprinkle: Array.from({ length: 14 }, (_, i) => noise(90 - i % 2 * 6, 82, .07, .014, i * .12, 1.2)),
+  picnic: [...bell([79, 83, 86, 91], .022, { step: .13, duration: .5 }), noise(72, 66, .2, .014, .6, 1)],
   pour: Array.from({ length: 12 }, (_, i) => noise(88 - i % 3 * 4, 78, .1, .014, .2 + i * .13, .9)),
 });
 

@@ -41,8 +41,9 @@ export function addDew(THREE, set, kit, spots, middle) {
   });
 }
 
-/** Everybody else round the plant. */
-export function addCritters(THREE, scene, set, kit) {
+/** Everybody else round the plant; `only` picks some of them by id. */
+export function addCritters(THREE, all, kit, only) {
+  const set = { prop: (id, ...rest) => (!only || only.includes(id) ? all.prop(id, ...rest) : null) };
   const { mesh, round, box, matte } = kit, on = (x, z, up = 0) => [x, groundAt(x, z) + up, z], tube = (points, r, tint, parent) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 12, r, 6), matte(tint), 0, 0, 0, 1, 1, 1, parent);
 
   set.prop('bee', 'Bee', [8, 4.4, -5.6], -.9, { y: 0, radius: 1.1 }, 'buzz', object => {

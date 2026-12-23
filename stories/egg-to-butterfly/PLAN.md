@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1 selesai dibuat** (2026-12-24 WIB). Scene 2–10 dan penutup belum.
+Status: **persiapan, scene 1, dan scene 2 selesai dibuat** (2026-12-24 WIB). Scene 3–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -11,7 +11,7 @@ Garis besar 10 scene disetujui pengguna (2026-12-23).
 - Jenisnya kupu-kupu raja (monarch), jadi faktanya bisa diperiksa: telur di balik daun milkweed, menggantung membentuk J,
   kepompong hijau dengan titik emas. Ukuran benda dibuat ramah anak, tidak sesuai skala.
 - Pembuka paling lama 14 detik, satu teks pendek per scene. Ketukan pada Mila bergantian memutar tiga aksi.
-- Ketuk Otto: sudut pandang siput, tombol BACK untuk kembali.
+- Ketuk Otto: hanya animasinya, kamera tidak berpindah sudut pandang (keputusan pengguna, 2026-12-24).
 - Tiap scene punya tempat, cuaca, dan waktu sendiri. Langit berawan, tanah tidak satu warna, banyak benda kecil yang bergerak sendiri.
 - Aturan tetap Kids Story: teks Inggris sederhana, tanpa narasi suara, tanpa petunjuk tangan, benda ketuk ≥ 1,4 unit.
 
@@ -30,13 +30,18 @@ scene1: The Tiny Egg (`egg`) — selesai
   menempel → ia terbang pergi → cahaya pagi menyinari telur, bayi Mila terlihat tidur di dalamnya.
 - Klik telur, bergantian: kulit telur menjadi bening dan bayi Mila menggeliat; tetes embun besar membuat gelang pelangi;
   angin mengayun telur seperti lonceng di tengah kelopak bunga.
-- Klik lain: Otto (sudut pandang siput), Ibu Mila, embun, lebah, belalang, kutu kayu, cacing, barisan semut, jamur, dandelion,
+- Klik lain: Otto, Ibu Mila, embun, lebah, belalang, kutu kayu, cacing, barisan semut, jamur, dandelion,
   bunga lonceng, kaleng penyiram.
 - Teks: "Under a green leaf, a butterfly leaves one tiny egg. Shh! Somebody very small is growing inside."
 
-scene2: Hello, World! (`hatch`)
-- Lokasi: daun yang sama dari dekat, siang yang cerah, beberapa hari kemudian.
-- Cinematic: telur bergoyang dan menggelap di ujungnya → Mila menggigit lubang kecil → kepalanya keluar → ia memakan kulit telurnya.
+scene2: Hello, World! (`hatch`) — selesai
+- Lokasi: daun yang sama dari dekat pada siang yang cerah, beberapa hari kemudian. Taman terlihat dari sisi lain, dengan piknik
+  berisi makanan raksasa, bola pantai, penyiram berputar, capung, dan burung kolibri.
+- Cinematic (13,9 detik): telur bergoyang → kulitnya digigit dari dalam sampai berlubang → Mila melongok keluar dan menoleh →
+  ia memakan sebagian besar cangkangnya → merayap ke balik daun → menjulurkan badan untuk menyapa.
+- Klik Mila, bergantian: ia melahap sepotong daun dan suapannya terlihat bergerak di badannya; ia berayun di benang sutra;
+  badannya menjadi tuts musik dengan not pelangi.
+- Klik lain: Otto, piknik, bola, penyiram, capung, kolibri, kutu kayu, semut, jamur, bunga lonceng.
 - Teks: "Crack, crack, pop! A tiny caterpillar climbs out. Her name is Mila, and she is hungry."
 
 scene3: Munch, Munch, Munch (`feast`)
