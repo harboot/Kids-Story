@@ -12,7 +12,8 @@ import { createClouds, createHills, createMountains, createSkyDome } from './far
 import { createGrassTufts, createRocks } from './meadow.js';
 import { createFireflies, createLongShadows, createSunDisc } from './forest.js';
 import { createBrickHouse, createBrickPile, createBuilderProps, createNightWoods, createOwl, createSheep, createStars, createTorch } from './bricks.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'bricks');
 // Night on the hill: moonlight, stars, and warm torches round the building site.
@@ -200,7 +201,7 @@ export function createBricksScene({ THREE, scene, audio, reducedMotion = () => f
 
   return template.complete({
     tapTargets: things.map(thing => (thing === penny ? pennyTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.bricks,
     update(dt) {
       opening.update(dt);
       laying.update(dt);

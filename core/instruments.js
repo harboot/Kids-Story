@@ -18,6 +18,8 @@ export function createNoise(seed = 1) {
 // Struck and plucked instruments. `gain` evens them out with the flute and strings. `ring`: the note rings on past its written length;
 // `lowRing`: how much longer low notes ring than high ones.
 const STRUCK = {
+  guitar: { gain: 1.3, attack: .003, ring: 0, lowRing: .4, partials: [[1, 1, 1.1], [2, .7, .8], [3, .45, .55], [4, .3, .4], [5, .16, .3], [6, .1, .2], [7, .07, .15]] },
+  woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },
   musicBox: { gain: 1.5, attack: .002, ring: 1, lowRing: .3, partials: [[1, 1, 1.5], [2, .12, .8], [3, .2, .5], [5.4, .12, .2]] },
@@ -84,6 +86,33 @@ function strings(pitch, seconds, rate) {
   return out;
 }
 
+// One bowed or blown instrument: its strongest overtones, a vibrato that comes in on
+// long notes, a soft start and a little bow or breath noise.
+const SUNG = {
+  fiddle: { gain: .62, attack: .05, release: .1, vibrato: .006, hiss: .05, overtones: [1, .62, .5, .3, .26, .15, .1, .06] },
+  clarinet: { gain: .9, attack: .035, release: .09, vibrato: .0015, hiss: .02, overtones: [1, .04, .42, .04, .2, .03, .09] },
+  bassoon: { gain: .52, attack: .03, release: .08, vibrato: .002, hiss: .02, overtones: [.7, 1, .75, .5, .28, .2, .12, .08, .05] },
+};
+function sung({ gain, attack, release, vibrato, hiss, overtones }, pitch, seconds, rate, noise) {
+  const frequency = pitchToFrequency(pitch), size = 1024, wave = new Float32Array(size + 1);
+  overtones.forEach((strength, h) => {
+    if (frequency * (h + 1) > rate * .42) return;
+    for (let i = 0; i <= size; i++) wave[i] += strength * Math.sin(TAU * (h + 1) * i / size);
+  });
+  const out = new Float32Array(Math.ceil((seconds + release) * rate));
+  let at = 0, air = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, sway = Math.min(1, Math.max(0, (t - .15) / .3)) * Math.sin(TAU * 5.4 * t);
+    air += (noise() - air) * .4;
+    const k = at | 0;
+    out[i] = gain * (wave[k] + (wave[k + 1] - wave[k]) * (at - k)) * (.85 + .15 * Math.exp(-t * 6)) + air * hiss;
+    at += size * frequency * (1 + vibrato * sway) / rate;
+    if (at >= size) at -= size;
+  }
+  shape(out, attack, release, rate);
+  return out;
+}
+
 // A soft hand drum: a tone that drops a little, with a light touch of the skin.
 function drum(pitch, seconds, rate, noise) {
   const frequency = pitchToFrequency(pitch), out = new Float32Array(Math.ceil(.34 * rate));
@@ -125,5 +154,6 @@ function wave(pitch, seconds, rate, noise) {
 
 export const INSTRUMENTS = Object.freeze({
   ...Object.fromEntries(Object.entries(STRUCK).map(([name, table]) => [name, (pitch, seconds, rate) => struck(table, pitch, seconds, rate)])),
+  ...Object.fromEntries(Object.entries(SUNG).map(([name, voice]) => [name, (pitch, seconds, rate, noise) => sung(voice, pitch, seconds, rate, noise)])),
   flute, strings, drum, shaker, wave,
 });

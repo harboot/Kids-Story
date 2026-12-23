@@ -11,7 +11,8 @@ import { seededRandom } from '../../core/random.js';
 import { smooth } from '../../core/math.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { FARM } from './farm-scene.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'straw');
 export const MEADOW = Object.freeze({ grass: 0xc4d36a, dark: 0xa9c25e, road: 0xd8b98a, mud: 0xa8906a });
@@ -237,7 +238,7 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
 
   return template.complete({
     tapTargets: [...things.map(thing => (thing === house ? houseTarget : thing))].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.straw,
     update(dt) {
       opening.update(dt);
       building.update(dt);
