@@ -110,3 +110,5 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - AR placement: a model factory may return `yaw`, its angle to the viewer on first placement (default 45 degrees); The Three Little Pigs' row faces the viewer.
 - AR shadow: `ar/ar-shadow.js` draws a soft round gradient shadow on the real surface, smaller and fainter as its model rises (The Three Little Pigs, The Little Mermaid).
 - AR shadow: `radius` may be `[x, z]`, an oval for long models (the dinosaurs).
+
+`free-orbit.js` (new, 2026-12-23): a camera that turns freely every way round its target, also over the top (`freeOrbit` in `story-scene.js`). `story-shell.js` uses it instead of `scene-orbit.js` for such a scene, leads the camera round the target into and out of a cinematic, and focuses far things near the camera. `scene-camera.js` (local change): `framing.far` sets how far a scene sees; other scenes keep 115.

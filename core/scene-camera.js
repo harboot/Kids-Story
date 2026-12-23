@@ -4,6 +4,7 @@ import { sceneVerticalFov } from './scene-framing.js';
 export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()=>{},zoomFactor=.58}){
   if(!Number.isFinite(zoomFactor)||zoomFactor<=0||zoomFactor>=1)throw new RangeError('Invalid zoom factor');
   let focus=null,frame=null,factor=1;
+  const defaultFar=camera.far;
   const crop=()=>frame?.photoMagnification?1/frame.photoMagnification:zoomFactor;
   const clamp=value=>Math.max(factor/2,Math.min(1-factor/2,value));
   function applyZoom(width,height){
@@ -17,6 +18,7 @@ export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()
     const aspect=width/height;
     camera.aspect=aspect;
     camera.fov=frame?sceneVerticalFov(aspect,frame):aspect<1?68:62;
+    camera.far=frame?.far??defaultFar; // Local change (Kids-Story): a scene may look farther (open space).
     applyZoom(width,height);
     camera.updateProjectionMatrix();
   }
