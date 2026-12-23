@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–8 selesai dibuat** (2026-12-23). Scene 9 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–9 selesai dibuat** (2026-12-23). Scene 10 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -106,8 +106,15 @@ scene8: The Giant Feast (`feast`)
   salju, sepatu raksasa, kado, dua tamu raksasa, perisai, lampu gantung es.
 - Teks: "At the wedding feast, the bride gobbled up all the fish, the bread and the cakes, and drank a whole barrel of juice! “What a hungry bride!” gasped Thrym. “She was too excited to eat for eight days,” said Loki quickly."
 
-scene9: Thunder Returns
-- Mjolnir diletakkan di pangkuan Thor. Kerudung terbang, petir menyambar, raksasa lari terguling-guling.
+scene9: Thunder Returns (`thunder`)
+- Lokasi: teras pernikahan para raksasa di puncak gunung es, terbuka ke langit, supaya petir bisa menyambar.
+- Cinematic: Thrym memamerkan palu di atas bantal → palu bergetar, terbang mengitari Thor, dan mendarat di tangannya →
+  kerudung terbang, petir menyambar, gaunnya lenyap → dua raksasa terguling dan Thrym meluncur dengan takhtanya, lalu
+  mereka mengintip dari balik gundukan salju → Thor tertawa.
+- Klik: Thor (story tap: memukul tanah sampai es bermunculan dan raksasa terlonjak; bergantian dengan memanggil petir dan
+  tertawa), Loki, Thrym, dua raksasa yang bersembunyi, gerbang mawar, lonceng, hati es, mangkuk api, kereta salju berisi
+  kado, puffin, terompet raksasa, bantal.
+- Teks: "Proud Thrym brought out the magic hammer as a gift for his bride. Mjolnir flew straight into Thor’s hand! Off flew the veil, down came the lightning, and all the giants tumbled away."
 
 scene10: Rain and Rainbow
 - Thor pulang. Hujan hangat turun, ladang menghijau, dan pelangi membentang. Anak-anak dan kambing menyambutnya.

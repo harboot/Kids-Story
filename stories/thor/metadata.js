@@ -32,6 +32,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'feast',
   title: 'The Giant Feast',
   text: 'At the wedding feast, the bride gobbled up all the fish, the bread and the cakes, and drank a whole barrel of juice! “What a hungry bride!” gasped Thrym. “She was too excited to eat for eight days,” said Loki quickly.',
+}), Object.freeze({
+  id: 'thunder',
+  title: 'Thunder Returns',
+  text: 'Proud Thrym brought out the magic hammer as a gift for his bride. Mjolnir flew straight into Thor’s hand! Off flew the veil, down came the lightning, and all the giants tumbled away.',
 })]);
 
 export const metadata = Object.freeze({

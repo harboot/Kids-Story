@@ -6,6 +6,7 @@ import { createFreyaScene } from './freya-scene.js';
 import { createGiantScene } from './giant-scene.js';
 import { createMissingScene } from './missing-scene.js';
 import { createSearchScene } from './search-scene.js';
+import { createThunderScene } from './thunder-scene.js';
 import { createTrainingScene } from './training-scene.js';
 
 export default {
@@ -20,6 +21,7 @@ export default {
       { id: 'bride', build: createBrideScene },
       { id: 'chariot', build: createChariotScene },
       { id: 'feast', build: createFeastScene },
+      { id: 'thunder', build: createThunderScene },
     ] };
   },
 };

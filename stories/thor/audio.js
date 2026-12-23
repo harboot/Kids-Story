@@ -84,6 +84,12 @@ export const SOUNDS = Object.freeze({
   drum: [0, .4, .6, 1].map((at, i) => noise(44 + i % 2 * 3, 34, .28, .044, at, 1.4)),
   hoot: [tone(62, 60, .25, .03), tone(62, 58, .5, .03, .36)],
   plates: bell([84, 86, 83, 88, 85], .018, { step: .11, duration: .2 }),
+  hum: [...bell([62, 69, 74, 81], .022, { step: .22, duration: .9 }), tone(38, 50, 1.6, .03)],
+  roar: [tone(46, 58, .5, .046), tone(58, 50, .9, .042, .45), noise(42, 34, 1.2, .034, .3, .8, .1)],
+  slam: [noise(48, 30, .8, .05, 0, .8), tone(36, 28, .7, .044), ...bell([86, 90, 95], .018, { step: .08, duration: .5 }).map(([p, o, at]) => [p, o, at + .15])],
+  tumble: [0, .28, .56, .84, 1.12].map((at, i) => noise(48 - i, 38, .2, .038 - i * .005, at, 1.6)),
+  bigBell: bell([57, 62, 57, 65], .03, { step: .45, duration: 1.1, wave: 'triangle' }),
+  puffins: [0, .2, .45, .62].map((at, i) => tone(64 + i % 2 * 5, 60 + i % 2 * 5, .13, .026, at)),
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 
