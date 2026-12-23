@@ -259,6 +259,22 @@ export const LOOKS = Object.freeze({
   'shy-pupil': { id: 'shy-pupil', name: 'Shy pupil', child: true, height: 1.44, preset: 'normal', headSize: 1.32, skin: '#c89068', hair: { style: 'short', color: '#1c1618' }, face: { eyeSize: 1.35 },
     clothing: { top: { style: 't_shirt', color: '#5a9ae0' }, bottom: { style: 'shorts', color: '#c87a4a' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'clap'], sounds: ['hello', 'giggle'],
     dress({ THREE, kit, joint, k, head: s }) { const { mesh, box, matte } = kit; for (const side of [-1, 1]) mesh(new THREE.TorusGeometry(.05, .009, 5, 14), matte(0xe8503c), side * .06 * s, .045 * s, .16 * s, s, s, s, joint('head')); mesh(box, matte(0xffd24a), 0, .05 * k, .15 * k, .3 * k, .05 * k, .012 * k, joint('chest')); } },
+  astronaut: { id: 'astronaut', name: 'Astronaut', height: 2.1, preset: 'normal', skin: '#e0ac80', hair: { style: 'short', color: '#4a2c1c' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f6fa' }, bottom: { style: 'trousers', color: '#f4f6fa' }, footwear: { style: 'shoes', color: '#8a96aa' } }, reactions: ['wave', 'cheer'], sounds: ['radio', 'cheer'],
+    dress({ THREE, kit, joint, k, head: s }) { // a round helmet with a clear visor, a pack with jets, a panel of buttons, orange bands; a spanner to mend with
+      const { mesh, box, round, matte } = kit, white = matte(0xf4f6fa), orange = matte(0xff8a4a), grey = matte(0x9aa6b8), dark = matte(0x33405c), sun = matte(0xffd24a), ring = (name, material, y, top, bottom, h, sz = 1) => mesh(new THREE.CylinderGeometry(top * k, bottom * k, h * k, 14), material, 0, y * k, 0, 1, 1, sz, joint(name));
+      const helmet = addGroup(THREE, joint('head'), 'Space helmet', 0, .09 * s, -.005 * s); helmet.scale.setScalar(s); mesh(helmetShell(THREE, .285), new THREE.MeshLambertMaterial({ color: 0xf4f6fa, side: THREE.DoubleSide, flatShading: true }), 0, 0, 0, 1, 1, 1, helmet); const visor = mesh(new THREE.SphereGeometry(.272, 20, 14), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: .16, depthWrite: false }), 0, 0, 0, 1, 1, 1, helmet); visor.name = 'Visor';
+      for (const x of [-1, 1]) { mesh(round, orange, x * .285, -.01, -.03, .04, .09, .09, helmet); mesh(box, sun, x * .2, .2, .09, .06, .045, .1, helmet); }
+      mesh(new THREE.TorusGeometry(.17 * k, .035 * k, 6, 20).rotateX(Math.PI / 2), grey, 0, .235 * k, 0, 1, 1, 1, joint('chest')); ring('chest', white, .05, .22, .22, .3, .78); ring('hips', white, .04, .215, .2, .18, .85); ring('hips', orange, .13, .22, .22, .04, .85);
+      for (const side of ['left', 'right']) { ring(`${side}Elbow`, white, -.12, .07, .075, .22); ring(`${side}Elbow`, orange, -.03, .08, .08, .045); ring(`${side}Knee`, white, -.17, .095, .1, .3); ring(`${side}Knee`, orange, -.03, .105, .105, .05); mesh(round, white, 0, -.05 * k, .01 * k, .065 * k, .08 * k, .06 * k, joint(`${side}Wrist`)); }
+      mesh(box, white, 0, .06 * k, -.27 * k, .42 * k, .5 * k, .2 * k, joint('chest')); mesh(box, grey, 0, .2 * k, -.38 * k, .3 * k, .1 * k, .03 * k, joint('chest')); for (const x of [-.13, .13]) { mesh(new THREE.CylinderGeometry(.05 * k, .075 * k, .1 * k, 10), dark, x * k, -.23 * k, -.27 * k, 1, 1, 1, joint('chest')); mesh(box, orange, x * k, .06 * k, -.38 * k, .05 * k, .3 * k, .02 * k, joint('chest')); }
+      mesh(box, grey, 0, .04 * k, .19 * k, .22 * k, .16 * k, .05 * k, joint('chest')); [0xe8584a, 0xffd24a, 0x3ac0b4].forEach((color, i) => mesh(round, matte(color), (i - 1) * .06 * k, .07 * k, .22 * k, .02 * k, .02 * k, .012 * k, joint('chest'))); mesh(box, dark, 0, .005 * k, .22 * k, .15 * k, .035 * k, .01 * k, joint('chest'));
+      const spanner = addGroup(THREE, joint('rightWrist'), 'Spanner', 0, -.12 * k, .02 * k); spanner.visible = false; mesh(box, sun, 0, -.1, 0, .05, .26, .03, spanner); for (const x of [-1, 1]) mesh(box, sun, x * .045, -.26, 0, .035, .1, .03, spanner); mesh(box, sun, 0, -.22, 0, .12, .04, .03, spanner);
+      return { update(_, person) { spanner.visible = person.pose('reach') > .15; } };
+    } },
+  crew: { id: 'crew', name: 'Crew mate', height: 1.74, preset: 'slim', skin: '#7a4c32', hair: { style: 'bun', color: '#1c1416' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#4a7ad8' }, bottom: { style: 'trousers', color: '#3f66b8' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'clap'],
+    dress({ THREE, kit, joint, k }) { const { mesh, box, round, matte } = kit; mesh(box, matte(0xffd24a), .09 * k, .1 * k, .14 * k, .08 * k, .05 * k, .012 * k, joint('chest')); mesh(round, matte(0xff8a4a), -.09 * k, .1 * k, .14 * k, .04 * k, .04 * k, .012 * k, joint('chest')); mesh(new THREE.CylinderGeometry(.2 * k, .2 * k, .035 * k, 12), matte(0xffffff), 0, .1 * k, 0, 1, 1, .82, joint('hips')); } },
   mum: { id: 'mum', name: 'Mum', height: 1.74, preset: 'female', skin: '#e6b48e', hair: { style: 'long', color: '#5a3420' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f7c04a' }, bottom: { style: 'trousers', color: '#d8604a' }, footwear: { style: 'shoes', color: '#7a3a30' } }, reactions: ['wave', 'clap'],
     dress({ THREE, kit, joint, k }) { const { mesh, box, matte } = kit; mesh(new THREE.CylinderGeometry(.15 * k, .28 * k, .5 * k, 12), matte(0xd8604a), 0, -.17 * k, 0, 1, 1, .85, joint('hips')); mesh(box, matte(0x8a5a3a), .22 * k, -.1 * k, 0, .08 * k, .2 * k, .24 * k, joint('hips')); } },
@@ -284,6 +300,10 @@ export const LOOKS = Object.freeze({
 
 // The two children who visit every job. `hat` puts on a toy version of the job's hat;
 // `copies` is the pose they copy when tapped.
+/** A ball with a wide opening for the face (towards +z) and for the neck. */
+const helmetShell = (THREE, radius) => new THREE.SphereGeometry(radius, 16, 10, Math.PI / 2 + .95, Math.PI * 2 - 1.9, 0, 2.3);
+/** The ten toy hats of a child with `hat: 'all'`, in the order of the scenes; `gear.wear(index)` picks one. */
+export const TOY_HATS = Object.freeze(['fire', 'doctor', 'police', 'pilot', 'builder', 'robot', 'chef', 'farmer', 'teacher', 'space']);
 const HATS = Object.freeze({
   police: tools => policeCap(tools, 0x5a9af0),
   pilot: tools => policeCap(tools, 0xffe07a),
@@ -291,6 +311,11 @@ const HATS = Object.freeze({
   chef: tools => chefHat(tools),
   farmer: tools => strawHat(tools, 0x5ab0e8),
   teacher: tools => squareCap(tools, 0x4a6ad0),
+  space({ THREE, kit, joint, head: s }) { // an open toy space helmet with a little aerial
+    const { mesh, round, matte } = kit, hat = addGroup(THREE, joint('head'), 'Toy space helmet', 0, .09 * s, -.01 * s); hat.scale.setScalar(s);
+    mesh(helmetShell(THREE, .245), new THREE.MeshLambertMaterial({ color: 0xf4f7fc, side: THREE.DoubleSide, flatShading: true }), 0, 0, 0, 1, 1, 1, hat); for (const x of [-.24, .24]) mesh(round, matte(0xff8a4a), x, -.02, -.02, .04, .075, .075, hat);
+    mesh(new THREE.CylinderGeometry(.01, .01, .13, 5), matte(0x9aa6b8), .12, .27, -.05, 1, 1, 1, hat); mesh(round, matte(0xffd24a), .12, .345, -.05, .03, .03, .03, hat);
+  },
   robot({ THREE, kit, joint, head: s }) { // a headband with two bouncy robot feelers
     const { mesh, round, matte } = kit; mesh(new THREE.TorusGeometry(.168, .014, 5, 18, Math.PI), matte(0x7a68d0), 0, .06 * s, -.01 * s, s, s, s, joint('head'));
     for (const side of [-1, 1]) { mesh(new THREE.CylinderGeometry(.009, .009, .12, 5), matte(0xb4bcd4), side * .1 * s, .26 * s, -.01 * s, s, s, s, joint('head')).rotation.z = -side * .35; mesh(round, matte(side > 0 ? 0xffd24a : 0x4ae0d0), side * .125 * s, .325 * s, -.01 * s, .036 * s, .036 * s, .036 * s, joint('head')); }
@@ -320,12 +345,15 @@ export function childLook(which, { hat, copies }) {
           mesh(round, hair, s * .22 * head, .1 * head, -.055 * head, .085 * head, .1 * head, .085 * head, joint('head'));
         }
         mesh(new THREE.CylinderGeometry(.15 * k, .25 * k, .22 * k, 12), matte(0x3f78b8), 0, -.05 * k, 0, 1, 1, .85, joint('hips'));
-      } else for (const [x, y, z] of curls) if (!['fire', 'police', 'pilot', 'builder', 'chef', 'farmer', 'teacher'].includes(hat) || (y < .22 && z < .03)) mesh(round, matte(0x7a4524), x * head, y * head, z * head, .062 * head, .06 * head, .062 * head, joint('head'));
+      } else for (const [x, y, z] of curls) if (!['fire', 'police', 'pilot', 'builder', 'chef', 'farmer', 'teacher', 'all'].includes(hat) || (y < .22 && z < .03)) mesh(round, matte(0x7a4524), x * head, y * head, z * head, .062 * head, .06 * head, .062 * head, joint('head'));
       const pack = matte(girl ? 0xffd24a : 0x4a90d8);
       mesh(box, pack, 0, .07 * k, -.17 * k, .26 * k, .3 * k, .13 * k, joint('chest'));
       mesh(box, matte(girl ? 0xe8a830 : 0x2f6cae), 0, .01 * k, -.245 * k, .18 * k, .12 * k, .04 * k, joint('chest'));
       for (const x of [-.11, .11]) mesh(box, pack, x * k, .1 * k, .115 * k, .035 * k, .24 * k, .02 * k, joint('chest'));
-      HATS[hat]?.(tools);
+      if (hat !== 'all') { HATS[hat]?.(tools); return undefined; }
+      const hats = TOY_HATS.map(name => { const one = addGroup(THREE, joint('head'), `Toy hat ${name}`); HATS[name]({ ...tools, joint: () => one }); return one; });
+      const gear = { wear(index) { hats.forEach((one, i) => { one.visible = i === index; }); }, reset() { gear.wear(hats.length - 1); } };
+      return gear;
     },
   };
 }
