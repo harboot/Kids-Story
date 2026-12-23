@@ -1,9 +1,10 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor dan scene 1 selesai dibuat** (2026-12-23), belum dilihat pengguna. Scene 2 menunggu instruksi.
+Status: **tokoh Thor, scene 1, dan scene 2 selesai dibuat** (2026-12-23). Tampilan scene 2 belum dilihat pengguna. Scene 3 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
-Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**.
+Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
+40% lebih dekat** (`thorPose` di `camera.js`). Di scene 1 **kamera mengikuti palu** saat terbang.
 
 ## 1. Prinsip
 
@@ -37,8 +38,14 @@ scene1: Thor and His Hammer (`training`)
   kambing, tiga tumpukan batu, pohon apel emas, batu rune, terompet, dua gagak, Bifrost.
 - Teks: "High in golden Asgard lived Thor, the god of thunder. Every morning he threw his magic hammer, Mjolnir, and it always flew back to his hand!"
 
-scene2: The Missing Hammer
-- Thor bangun di kamarnya. Tangannya meraba tempat palu, kosong! Ia mencari di bawah ranjang, janggutnya berantakan.
+scene2: The Missing Hammer (`missing`)
+- Lokasi: kamar Thor di balai emas, pagi hari. Ruangan tinggi beratap tertutup, terbuka di depan seperti rumah boneka.
+- Cinematic: Thor mendengkur → bangun dan meregang → meraba dudukan palu tiga kali, kosong! → mengintip ke bawah
+  ranjang, dua mata berkedip → berjalan ke tengah kamar dan berteriak sampai perisai di dinding bergoyang.
+- Klik: Thor (story tap: mengguncang janggut, keluar apel, sendok, dan burung kecil; bergantian dengan menggaruk
+  kepala dan mengangkat bahu), Tanngrisnir, dua gagak, ranjang, dudukan palu, jendela, peti, perapian, perisai,
+  tong apel, meja sarapan, roda lilin.
+- Teks: "One morning Thor woke up and reached for his hammer. It was gone! He looked under the bed, and even in his big red beard."
 
 scene3: Searching with Loki
 - Thor dan Loki mencari ke seluruh Asgard: di kandang, di dalam tong, di balik perisai. Loki terbang dengan jubah bulu.
