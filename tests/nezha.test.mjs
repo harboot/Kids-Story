@@ -15,10 +15,10 @@ import {LOTUS_INTRO,LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js
 import {FESTIVAL_INTRO,FESTIVAL_TAPS,festivalGround} from '../stories/nezha/festival-scene.js';
 import {PEACE_INTRO,PEACE_TAPS,realmGround} from '../stories/nezha/peace-scene.js';
 import {buildScene,measureScene,checkCameraClearance} from './helpers/story-checks.mjs';
-test('Nezha registered in Legends; ten completed scenes exposed',()=>{
+test('Nezha registered in Legends; ten scenes and the closing page exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
   assert.equal(plannedScenes.length,10);
-  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus','hero','festival']);
+  assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus','hero','festival','full-story']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
 test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
@@ -43,7 +43,7 @@ test('Market cinematic scatters and restores baskets',()=>{
   loader.unload();
 });
 test('All scenes respond to taps and remain within budget',()=>{
-  for(const [i,f] of story.load().sceneFactories.entries()){
+  for(const [i,f] of plannedScenes.entries()){ // the reading page has no 3D scene
     const {loader,scene}=buildScene(story.load().sceneFactories,i);
     for(let n=0;n<780;n++)scene.update(1/60);
     for(const target of scene.tapTargets){target.onTap({});for(let n=0;n<120;n++)scene.update(1/60);target.onTap({});}

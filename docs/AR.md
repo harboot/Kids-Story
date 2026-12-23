@@ -116,6 +116,13 @@ glowing egg, turning from grey to white, and it bursts: he is a swan, 90 cm tall
 flies a round and beats his wings. Then the feathers close again and the duckling hops out.
 The two swap while the egg is opaque. Not yet validated on Android.
 
+Nezha opts in on his last scene (11, The Complete Story) with `stories/nezha/ar-adapter.js`:
+the reborn hero, one meter tall on his burning Wind Fire Wheels, just above the floor, while
+Ao Bing circles him as a small dragon (about 1.4 m across, low in front and high behind). A
+32 second program: he waves, twirls and points the Fire-Tipped Spear, lets the Universe Ring
+turn above his hand, spins up into the air and bows. Five small shadows follow the dragon's
+body. Not yet validated on Android.
+
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
 `tests/ar-shadow.test.mjs` checks every story's `arModels`.
