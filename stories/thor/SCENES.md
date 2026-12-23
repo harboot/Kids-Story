@@ -106,3 +106,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   kering ke hijau; `rain`, `rainbow`, dan `twin` (pelangi kedua) juga 0..1.
 - Tanah kering adalah lapisan kedua di atas tanah hijau yang memudar (`polygonOffset`, tanpa z-fighting).
 - Story tap `OVER_CINEMATIC`: kamera mengikuti palu seperti di scene 1; `fields.bloom` membesarkan bunga di dekat palu.
+
+## Scene 11: The Complete Story dan AR (`reading.js`, `ar-adapter.js`)
+
+- Program AR ada di `AR_THOR_STEPS`. Awan dan kilat memakai `createThunder` dari scene, diperkecil lewat grup `AR small sky`.
+- `createHammerFlight` bekerja di ruang induk palu, jadi jalurnya tetap benar walau model AR diperkecil dan diputar.

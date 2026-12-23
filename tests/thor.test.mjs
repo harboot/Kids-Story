@@ -50,6 +50,7 @@ const STACKS = ['stones-1', 'stones-2', 'stones-3'];
 test('Thor is a legend, and the center of the camera in every scene', () => {
   assert.equal(storyMetadata.thor.category, 'legends');
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const { loader, scene } = buildScene(FACTORIES, index), thor = scene.tapTargets.find(target => target.id === 'thor');
     assert.ok(thor, `${entry.id}: Thor is there`);
     for (let i = 0; i < 60 * 16; i++) scene.update(1 / 60);
