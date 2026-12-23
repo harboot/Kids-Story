@@ -31,7 +31,6 @@ export const SOUNDS = Object.freeze({
   lakeFish: [noise(81, 61, .21, .033, .48), noise(83, 60, .26, .032, 1.42)],
   lullaby: bell([69, 72, 76, 74, 72, 69, 67, 69], .024, { step: .40, duration: .62 }),
   giggle: bell([79, 83, 81, 86], .023, { step: .13, duration: .16 }),
-  cradle: [tone(52, 55, .34, .016), tone(55, 51, .38, .016, .62), ...bell([76, 79], .015, { step: .5, duration: .5 })],
   moo: [tone(45, 50, .55, .040), tone(50, 41, .95, .042, .5)],
   petals: [noise(82, 74, .8, .018), ...bell([81, 86, 90], .019, { step: .22, duration: .4 })],
   lotus: bell([74, 78, 81, 86], .026, { step: .18, duration: .55 }),
