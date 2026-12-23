@@ -1,4 +1,4 @@
-# Dinosaur World — Education
+# Dinosaur World — Learning
 Satu spesies dinosaurus per scene, beberapa individu dengan variasi ukuran, warna dan anatomi, serta satu penjelajah manusia; skala manusia tetap konsisten.
 Cinematic mulai dari manusia lalu zoom out sampai dinosaurus terlihat. Tap dinosaurus
 di bagian mana pun menjalankan tiga aksi bergantian. Tap manusia masuk ke Human View,

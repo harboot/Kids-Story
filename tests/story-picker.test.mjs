@@ -52,9 +52,7 @@ test('category arrows filter, wrap both ways, retain selection, and never open a
   next.click(); check('legends', 'Legends');
   next.click(); check('learning', 'Learning');
   gallery.render(); check('learning', 'Learning');
-  next.click(); check('education', 'Education');
   next.click(); check('all', 'All Stories');
-  previous.click(); check('education', 'Education');
   previous.click(); check('learning', 'Learning');
   previous.click(); check('legends', 'Legends');
   assert.deepEqual(selected, []);

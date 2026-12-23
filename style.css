@@ -312,7 +312,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 @media (orientation: portrait) {
   #story:has(#human-view-back:not([hidden])) #story-card { bottom: calc(66px + env(safe-area-inset-bottom)); }
 }
-#story-picker [data-category="education"] { background: #6b4d88; color: #fff; }
 #startup-update { overflow-y: auto; align-content: safe center; }
 .startup-preview {
   position: relative;
