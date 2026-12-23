@@ -110,3 +110,4 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - AR placement: a model factory may return `yaw`, its angle to the viewer on first placement (default 45 degrees); The Three Little Pigs' row faces the viewer.
 - AR shadow: `ar/ar-shadow.js` draws a soft round gradient shadow on the real surface, smaller and fainter as its model rises (The Three Little Pigs, The Little Mermaid).
 - AR shadow: `radius` may be `[x, z]`, an oval for long models (the dinosaurs).
+- AR search hint: `ar/ar-guide.js` picks the step (search, slow after 10 s, tap) and its words; the picture is inline SVG in the AR overlay. Automatic placement now waits 3 s so the tap hint can be read.

@@ -4,7 +4,7 @@ import { disposeObjectTree } from '../scene-loader.js';
 // reticle pose briefly for manual input; automatic placement needs a fresh hit.
 const MIN_UP = Math.cos(25 * Math.PI / 180); // tolerate noisy nearly horizontal planes
 const MAX_HIT_AGE = 1500; // short grace period for manual input
-const AUTO_PLACE_MS = 200;
+const AUTO_PLACE_MS = 3000; // leaves time to read "Tap to place"; without a tap it still appears
 const MAX_FRAME_GAP = 300;
 const STABLE_RADIUS = .30; // meters from the beginning of a stable scan
 

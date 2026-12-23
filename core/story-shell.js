@@ -1,5 +1,6 @@
 import { checkARSupport, createAREngine } from './ar/ar-engine.js';
 import { createARPlacement } from './ar/ar-placement.js';
+import { createARGuide, guideText } from './ar/ar-guide.js';
 import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
@@ -75,11 +76,16 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arLight.position.set(3, 5, 4);
   arScene.add(arLight);
   const placementMessages = {
-    scanning: 'Aim at the floor or table. Move slowly across its edges or texture.',
-    get ready() { return `Hold still — ${arText.character ?? 'your character'} will appear automatically.`; },
     placed: 'Look around, or Hide UI for a screenshot.',
     error: 'Could not load the character. Exit AR and try again.',
   };
+  const arGuide = $('#ar-guide');
+  const guide = createARGuide({ onStep(step) {
+    arGuide.hidden = !step;
+    if (!step) return;
+    arGuide.dataset.step = step;
+    arMessage.textContent = guideText(step, { character: arText.character, moving: placement.moving });
+  } });
   const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), arBack = $('#ar-back');
   const placementControls = $('#ar-placement-controls'), placeButton = $('#ar-place'), debugPanel = $('#ar-debug');
   const debugAR = url.searchParams.get('arDebug') === '1';
@@ -100,6 +106,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     placeButton.textContent = placement.moving ? 'Move here' : arText.place ?? 'Place here';
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
+    guide.sync(ar.state === 'active' ? placement.status : null);
     $('#ar-smaller').disabled = placement.scaleFactor <= .25;
     $('#ar-bigger').disabled = placement.scaleFactor >= 3;
     arBack.hidden = cleanView;
@@ -114,9 +121,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   }
   const placement = createARPlacement({ THREE, scene: arScene,
     createContent: () => arModels[active.id]({ THREE, reducedMotion }), onStatus(status) {
-    if (placementMessages[status]) arMessage.textContent = placement.moving
-      ? status === 'ready' ? 'Tap anywhere or Move here.' : 'Find a new flat surface.'
-      : placementMessages[status];
+    if (placementMessages[status]) arMessage.textContent = placementMessages[status];
     syncARControls();
   } });
   const ar = createAREngine({
@@ -130,9 +135,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
       arMessage.hidden = false;
       root.toggleAttribute('data-ar', busy);
       arOverlay.hidden = !busy;
-      arMessage.textContent = state === 'active'
-        ? placementMessages[placement.status]
-        : state === 'ending' ? 'Closing AR…' : 'Opening AR camera…';
+      // While AR searches, the guide writes the message (syncARControls).
+      if (state !== 'active') arMessage.textContent = state === 'ending' ? 'Closing AR…' : 'Opening AR camera…';
+      else if (placementMessages[placement.status]) arMessage.textContent = placementMessages[placement.status];
       syncARControls();
       audio.setPlaying(!busy && !document.hidden && root.dataset.state === 'playing');
       if (busy) { taps.cancel(); if (active?.ambient) active.ambient.update(0, false); }
