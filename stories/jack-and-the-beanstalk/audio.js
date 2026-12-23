@@ -77,20 +77,4 @@ export const SOUNDS = Object.freeze({
   leaves: [noise(77, 62, 1.1, .025, .2, 1.3, .2)],
 });
 
-export const music = Object.freeze({
-  beat: .53,
-  beatsPerBar: 3,
-  bars: [
-    { chord: [48, 52, 55], melody: [[0, 67], [1, 72], [2, 74]] },
-    { chord: [45, 48, 52], melody: [[0, 76], [1.5, 72]] },
-    { chord: [41, 45, 48], melody: [[0, 69], [1, 72], [2, 69]] },
-    { chord: [43, 47, 50], melody: [[0, 67], [1, 65], [2, 62]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .49, level: .033, wave: 'triangle' },
-    { voices: [1, 2], offset: 1, spread: .55, duration: .38, level: .022, wave: 'sine' },
-  ],
-  melody: [{ duration: .42, level: .036, wave: 'sine', attack: .04 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

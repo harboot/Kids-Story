@@ -6,7 +6,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { BEAN_PATCH, createBeanStump } from './beanstalk.js';
 import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
@@ -311,6 +312,6 @@ export function createHappyHomeScene({ THREE, scene, audio, reducedMotion = () =
   mergeRigidParts(THREE, scene);
   return template.complete({
     tapTargets: [{ ...jack, onTap: danceTap.onTap, cinematic: danceTap.cinematic }, mother, cowTarget, henTarget, ...props].map(toTapTarget),
-    update, reset, music,
+    update, reset, music: MUSIC.happyHome,
   });
 }

@@ -105,6 +105,9 @@ function mandolin(pitch, seconds, rate) {
 const SUNG = {
   fiddle: { gain: .62, attack: .05, release: .1, vibrato: .006, hiss: .05, overtones: [1, .62, .5, .3, .26, .15, .1, .06] },
   clarinet: { gain: .9, attack: .035, release: .09, vibrato: .0015, hiss: .02, overtones: [1, .04, .42, .04, .2, .03, .09] },
+  whistle: { gain: .8, attack: .03, release: .08, vibrato: .005, hiss: .05, overtones: [1, .14, .07, .02] },
+  oboe: { gain: .56, attack: .04, release: .09, vibrato: .004, hiss: .01, overtones: [.6, .95, 1, .5, .36, .26, .16, .1, .06] },
+  tuba: { gain: .75, attack: .05, release: .1, vibrato: .001, hiss: .02, overtones: [1, .75, .5, .3, .18, .1, .06] },
   accordion: { gain: .42, attack: .03, release: .07, vibrato: 0, hiss: .01, twin: .006, overtones: [1, .7, .6, .45, .3, .25, .16, .1, .07] },
   trumpet: { gain: .6, attack: .03, release: .08, vibrato: .003, hiss: .015, overtones: [.75, .9, .8, .55, .4, .26, .16, .09] },
   bassoon: { gain: .52, attack: .03, release: .08, vibrato: .002, hiss: .02, overtones: [.7, 1, .75, .5, .28, .2, .12, .08, .05] },
