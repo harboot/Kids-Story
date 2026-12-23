@@ -1,11 +1,13 @@
 import { metadata } from './metadata.js';
 import { createFirefighterScene } from './firefighter-scene.js';
+import { createDoctorScene } from './doctor-scene.js';
 
 export default {
   ...metadata,
   load() {
     return { sceneFactories: [
       { id: 'firefighter', build: createFirefighterScene },
+      { id: 'doctor', build: createDoctorScene },
     ] };
   },
 };

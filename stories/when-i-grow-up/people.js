@@ -14,8 +14,9 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave, cheer (both arms up), clap, salute, sit, slide (down a pole),
-//   hose (aiming a hose, leaning back), carry (something in both arms)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry']);
+//   hose (aiming a hose, leaning back), carry (something in both arms),
+//   lean (bending down to somebody small), listen (a stethoscope held out in the left hand)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen']);
 const REACTION = 2.4, SPEED = 2.4;
 
 export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -56,7 +57,7 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       tap.update(step);
       // A second tap mid-reaction blends over instead of jumping.
       for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
-      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry'));
+      const p = person.pose, busyArms = Math.min(1, p('wave') + p('cheer') + p('clap') + p('salute') + p('slide') + p('hose') + p('carry') + p('listen'));
       rig.reset();
       mover.update(travel);
       const still = 1 - Math.min(1, travel.walk + travel.slide);
@@ -85,6 +86,10 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       turn('chest', -.08 * hose);
       turn('leftHip', -.28 * hose); turn('leftKnee', .3 * hose); turn('rightHip', .16 * hose);
       carryPose(turn, p('carry'), { shoulder: -.8, elbow: -1.2, spread: .1 });
+      const lean = p('lean'), listen = p('listen');
+      turn('spine', .22 * lean + .05 * listen); turn('chest', .3 * lean + .08 * listen); turn('head', -.18 * lean + .06 * listen, 0, .14 * listen);
+      turn('leftShoulder', -1.35 * listen, 0, -.08 * listen); turn('leftElbow', -.2 * listen);
+      turn('rightShoulder', -.35 * listen, 0, -.1 * listen); turn('rightElbow', -1.5 * listen);
       face.update(step, { expression: cheer > .5 && look.child ? 'surprised' : expression, closed: false, talking: false });
       gear.update?.(step, person);
     },

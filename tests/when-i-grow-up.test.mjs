@@ -4,15 +4,17 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/when-i-grow-up/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FIRE_INTRO, FIRE_LAYOUT, FIRE_POSE, FIRE_STEPS, HOSE, HOSE_CINEMATIC, fireGround } from '../stories/when-i-grow-up/firefighter-scene.js';
+import { CHECKUP, CHECKUP_CINEMATIC, DOCTOR_INTRO, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { TOWN } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and scene 1.
-checkScaleAndTempo(story, { retap: true, main: 'firefighter', scenery: /^(fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant)$/ });
+// "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
+  for (const plan of [DOCTOR_INTRO, CHECKUP_CINEMATIC]) assertCameraClear(plan, doctorGround, 30, scale, DOCTOR_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -92,4 +94,34 @@ test('firefighter: with reduced motion the scene opens on its settled pose', () 
   near(at(scene, 'firefighter'), FIRE_LAYOUT.hero.x, FIRE_LAYOUT.hero.z, .05, 'on her spot');
   assert.ok(at(scene, 'cat').y < .05 && !named(scene, 'Flames').visible);
   assert.ok(TOWN.branch[1] > 4);
+});
+
+test('doctor: Teddy comes in on the wagon, is carried to the bed, listened to and gets his star', () => {
+  const { loader, scene } = buildScene(FACTORIES, 1), S = DOCTOR_STEPS, bed = DOCTOR_LAYOUT.teddy;
+  const ids = ['doctor', 'teddy', 'girl', 'boy'], last = Object.fromEntries(ids.map(id => [id, at(scene, id)]));
+  let t = 0;
+  const to = time => { for (; t < time; t += 1 / 60) { scene.update(1 / 60); for (const id of ids) { const now = at(scene, id); assert.ok(now.distanceTo(last[id]) < .22, `${id} jumps at ${t.toFixed(2)} s`); last[id] = now; } } };
+  to(2);
+  const wagon = named(scene, 'Red wagon').getWorldPosition(new THREE.Vector3());
+  near(at(scene, 'teddy'), wagon.x, wagon.z, .1, 'Teddy rides in the wagon');
+  assert.ok(!named(scene, 'Star bandage').visible);
+  to((S.carry[0] + S.carry[1]) / 2);
+  const doctor = at(scene, 'doctor');
+  near(at(scene, 'teddy'), doctor.x, doctor.z, .7, 'Teddy is in his arms');
+  to(8.6);
+  near(at(scene, 'teddy'), bed.x, bed.z, .02, 'on the bed');
+  assert.ok(named(scene, 'Beating heart').visible);
+  const drum = named(scene, 'Stethoscope drum').getWorldPosition(new THREE.Vector3());
+  assert.ok(drum.distanceTo(new THREE.Vector3(bed.x, bed.y + .5, bed.z)) < .62, `the stethoscope is at Teddy's side: ${drum.toArray().map(n => n.toFixed(2))}`);
+  to(S.settle + 2);
+  assert.ok(named(scene, 'Star bandage').visible && !named(scene, 'Beating heart').visible);
+  near(at(scene, 'doctor'), DOCTOR_LAYOUT.hero.x, DOCTOR_LAYOUT.hero.z, .02, 'beside the bed');
+  const target = scene.tapTargets.find(entry => entry.id === 'doctor');
+  assert.equal(target.cinematic(), CHECKUP_CINEMATIC);
+  target.onTap({});
+  run(scene, 2);
+  assert.ok(named(scene, 'Beating heart').visible);
+  run(scene, CHECKUP.end);
+  assert.ok(!named(scene, 'Beating heart').visible);
+  loader.unload();
 });

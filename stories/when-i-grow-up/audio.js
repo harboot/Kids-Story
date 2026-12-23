@@ -20,6 +20,15 @@ export const SOUNDS = Object.freeze({
   splash: [noise(84, 62, .5, .032, 0, 1.4), ...bell([84, 88, 91], .02, { step: .1 })],
   rainbow: bell([72, 76, 79, 84, 88, 91], .022, { step: .11, duration: .6 }),
   clang: bell([64, 71], .03, { step: .02, duration: .5, wave: 'triangle' }),
+  doorbell: bell([79, 75], .03, { step: .32, duration: .7 }),
+  wheels: [noise(66, 68, 1.6, .014, 0, 3, .3), tone(84, 86, .1, .012, .3), tone(84, 86, .1, .012, .9)],
+  heartbeat: [0, .9].flatMap(at => [tone(43, 38, .16, .05, at, .02), tone(40, 35, .2, .04, at + .24, .02)]),
+  sticker: [noise(76, 84, .16, .03, 0, 1.4), ...bell([84, 88, 91], .024, { step: .09, duration: .4 })],
+  teddy: [tone(55, 62, .25, .034), tone(62, 57, .35, .03, .26)],
+  bubbles: [tone(72, 84, .12, .026), tone(76, 88, .1, .022, .16), tone(79, 91, .1, .02, .3)],
+  bones: [noise(84, 78, .06, .034, 0, 4), noise(86, 80, .06, .034, .16, 4), noise(82, 76, .06, .034, .32, 4), noise(88, 82, .06, .03, .48, 4)],
+  ding: bell([84, 91], .03, { step: .1, duration: .6 }),
+  boing: [tone(55, 74, .3, .03), tone(74, 60, .35, .024, .3)],
   rustle: [noise(78, 84, .3, .028, 0, 1.2, .08), noise(82, 74, .4, .024, .35, 1.2, .08)],
 });
 
