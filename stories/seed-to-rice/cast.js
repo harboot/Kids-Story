@@ -103,6 +103,15 @@ export const LOOKS = Object.freeze({
       mesh(new THREE.TorusGeometry(.085 * k, .024 * k, 6, 16).rotateX(Math.PI / 2), matte(0xe8503c), 0, .222 * k, 0, 1, 1, .9, chest);
       mesh(new THREE.CylinderGeometry(.19 * head, .17 * head, .09 * head, 16), white, 0, .25 * head, -.012 * head, 1, 1, 1, joint('head')); mesh(new THREE.CylinderGeometry(.163 * head, .163 * head, .06 * head, 16), matte(0x2f4a7a), 0, .19 * head, -.012 * head, 1, 1, 1, joint('head'));
     } },
+  mum: { id: 'mum', name: 'Mum', height: 1.8, preset: 'female', skin: '#d8a27a', hair: { style: 'bun', color: '#1c1618' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#f2a03c' }, bottom: { style: 'trousers', color: '#2f7a78' }, footwear: { style: 'shoes', color: '#c8504a' } },
+    reactions: ['wave', 'clap'],
+    dress({ THREE, kit, joint, k, head }) { // a teal skirt with a golden hem, dots on her blouse, gold earrings and a red bow
+      const { mesh, round, matte } = kit, gold = matte(0xffd24a), teal = new THREE.MeshLambertMaterial({ color: 0x2f8a86, flatShading: true, side: THREE.DoubleSide }), hips = joint('hips'), chest = joint('chest'), top = joint('head');
+      mesh(new THREE.CylinderGeometry(.165 * k, .27 * k, .4 * k, 16, 1, true), teal, 0, -.12 * k, 0, 1, 1, .86, hips); mesh(new THREE.CylinderGeometry(.262 * k, .276 * k, .035 * k, 16, 1, true), gold, 0, -.3 * k, 0, 1, 1, .86, hips);
+      for (const [x, y] of [[-.07, .12], [.06, .07], [-.04, .0], [.08, -.05], [0, .17], [-.08, -.08]]) mesh(round, matte(0xfff2dc), x * k, y * k, .135 * k, .016 * k, .016 * k, .008 * k, chest);
+      for (const s of [-1, 1]) { mesh(round, gold, s * .165 * head, .03 * head, .02 * head, .022 * head, .028 * head, .022 * head, top); mesh(round, matte(0xe8504a), s * .05 * head, .3 * head, -.06 * head, .06 * head, .04 * head, .03 * head, top); }
+    } },
   packer: { id: 'packer', name: 'Packer', height: 1.7, preset: 'female', skin: '#c08a62', hair: { style: 'bun', color: '#2a1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#5ac0a8' }, bottom: { style: 'trousers', color: '#7a5a88' }, footwear: { style: 'shoes', color: '#5a4030' } },
     reactions: ['wave', 'clap'],

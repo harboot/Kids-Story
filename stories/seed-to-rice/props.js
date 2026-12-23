@@ -53,7 +53,7 @@ export function shapeOf(THREE, corners) {
 }
 
 // Block letters, three by five cells each: only the letters the signs need.
-const FONT = Object.freeze({ C: '111100100100111', D: '110101101101110', E: '111100110100111', I: '111010010010111', L: '100100100100111', M: '101111111101101', O: '111101101101111', R: '110101110101101', S: '111100111001111', T: '111010010010010' });
+const FONT = Object.freeze({ A: '111101111101101', C: '111100100100111', D: '110101101101110', E: '111100110100111', I: '111010010010111', K: '101101110101101', L: '100100100100111', M: '101111111101101', O: '111101101101111', R: '110101110101101', S: '111100111001111', T: '111010010010010' });
 /** A word in block letters, `cell` metres per cell, centred on (x, y) and facing +z. */
 export function addLetters(kit, parent, word, color, x, y, z, cell) {
   const left = x - (word.length * 4 - 1) * cell / 2, material = kit.matte(color);
