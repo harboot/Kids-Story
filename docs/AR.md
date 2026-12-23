@@ -90,7 +90,7 @@ shadow under the feet that shrinks and fades while the pig is in the air
 (`stories/three-little-pigs/ar-adapter.js`). The row faces the viewer: a factory may
 return its own `yaw` instead of the usual 45 degrees. Not yet validated on Android.
 
-Pinocchio, last scene (10, The Complete Story): the wooden puppet, one meter to the top
+Pinocchio, last scene (11, The Complete Story): the wooden puppet, one meter to the top
 of his hat. Over 29 s he waves, dances with high knees, tells a fib (his nose grows in
 three steps to about half a meter, leaves sprout, a sparrow lands; he turns aside so it is seen from
 the side, says sorry and it pops back), flops down in a heap and gets up, dances with

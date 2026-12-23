@@ -6,7 +6,7 @@ import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { BACK, CHANGE, CHANGE_CINEMATIC, HOME_INTRO, HOME_LAYOUT, HOME_STEPS } from '../stories/pinocchio/home-scene.js';
 
-// Scene 9, the last morning: Pinocchio becomes a real boy only when the child taps
+// Scene 10, the last morning: Pinocchio becomes a real boy only when the child taps
 // him (never in the cinematic), with the same rig; the friends cheer.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'home');
@@ -19,9 +19,9 @@ const build = () => {
 const isBoy = scene => { let gloves = 0, shown = 0; scene.scene.traverse(n => { if (n.name === 'Glove') { gloves++; let v = true; for (let m = n; m; m = m.parent) if (!m.visible) v = false; if (v) shown++; } }); assert.ok(gloves > 0); return shown === 0; };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
 
-test('home: the last scene of the nine, turning only round the workshop front', () => {
-  assert.equal(FACTORIES.length, 10);
-  assert.equal(FACTORIES[8].id, 'home');
+test('home: the last scene of the ten, turning only round the workshop front', () => {
+  assert.equal(FACTORIES.length, 11);
+  assert.equal(FACTORIES[9].id, 'home');
   const { loader, scene } = build();
   assert.ok(scene.config.turnLimit > 0 && scene.config.turnLimit < Math.PI / 2);
   loader.unload();

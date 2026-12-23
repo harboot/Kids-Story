@@ -229,7 +229,7 @@ Without parameters the page opens Choose Story. Open a scene directly with `?sto
 
 ### Pinocchio
 
-The third story (`stories/pinocchio/`, plan: nine scenes after Collodi's novel, with
+The third story (`stories/pinocchio/`, ten scenes after Collodi's novel, with
 Pinocchio, Geppetto, Chirp the cricket, Stella the star fairy, Bruno the bear, Wick
 the rabbit and Big Blue the whale; see `stories/pinocchio/SCENES.md`). Stage 1 is the
 foundation: the story is listed in Choose Story, and scene 1
@@ -242,7 +242,7 @@ tap; Geppetto; Chirp; Stella; Bruno; Big Blue) and fills scene 1 (`workshop.js`:
 workbench, shavings, fireplace, cuckoo clock, toy shelf and ship, rocking horse,
 bed, the village with lemon and olive trees). Scene 1 sits close to the workshop and
 turns only round its open front (`turnLimit`, about ±46°), never behind a wall. Open it with `?story=pinocchio`
-(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime`, `&scene=shore`, `&scene=belly` or `&scene=home`). Scene 2 reuses the workshop at night
+(`&scene=workshop`, `&scene=alive`, `&scene=square`, `&scene=show`, `&scene=treehouse`, `&scene=playtime`, `&scene=shore`, `&scene=belly`, `&scene=swim` or `&scene=home`). Scene 2 reuses the workshop at night
 (`buildWorkshopSet(ctx, { night: true })`): Stella flies in as a falling star and
 brings Pinocchio to life; Chirp sits on the bench, Geppetto wakes in his nightcap.
 Scene 3 is the busy village square on a sunny morning (`square-scene.js`, `village.js`,
@@ -260,10 +260,13 @@ Scene 7 is the rocky shore on a full-moon night (`shore-scene.js`, `shore.js`): 
 Blue surfaces and spouts, the lighthouse beam turns, and Pinocchio dives in to swim.
 Scene 8 is inside the whale (`belly-scene.js`, `belly.js`), a doll's-house cutaway of
 a pink arched belly with ribs (turn limited like the workshop): Geppetto hugs
-Pinocchio, and three feather tickles make Big Blue sneeze. Scene 9 is the workshop on
+Pinocchio, and three feather tickles make Big Blue sneeze. Scene 9 is the brave swim at
+dawn (`swim-scene.js`, `swim.js`): the boat breaks on the big waves and Pinocchio
+carries Geppetto on his back while the villagers light lanterns on the shore.
+Scene 10 is the workshop on
 the last morning (`home-scene.js`): the first tap on Pinocchio wraps him in Stella's
 starlight and he becomes a real boy (`becomeBoy()`, same rig), while the friends
-cheer at the door. All nine scenes are done.
+cheer at the door. All ten scenes are done.
 
 ## Development
 
