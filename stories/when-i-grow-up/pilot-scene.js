@@ -10,6 +10,7 @@ import { createAirport } from './airport.js';
 import { createStorySound, music } from './audio.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { metadata } from './metadata.js';
+import { createJoinIn } from './people.js';
 import { PLANE, createPlane, planeGround } from './plane.js';
 import { addSky } from './sky.js';
 
@@ -67,8 +68,7 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
   for (const one of [girl, boy]) one.object.scale.setScalar(1.06); // sitting down they would be too small to tap
   const marshaller = createWorker(THREE, airport.object, kit, 'marshaller', { ...L.marshaller, sound });
   const friends = ['baker', 'grandma'].map((who, i) => createWorker(THREE, heaven.balloon, kit, who, { x: i ? .46 : -.46, z: .05, yaw: .1, sound })), crowd = [girl, boy, marshaller, ...friends];
-  // Somebody who was tapped finishes that first: `free` 0..1 lets them join in with the flight.
-  const cheering = [girl, boy, ...friends], free = new Map(cheering.map(one => [one, 1]));
+  const joining = createJoinIn([girl, boy, ...friends]);
   const sparkles = createSparkles(THREE, scene, { count: 40 }), spot = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount: 12, spread: 1.1, tint }); };
   // Three rings of light to fly through, wider than the wings, and the heart of smoke.
@@ -85,7 +85,7 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
     cinematic: () => (ready() ? FLIGHT_CINEMATICS[FLIGHTS.order[next]] : null),
     onTap() { sound(ready() ? 'radio' : 'hello'); if (!ready()) return; now = FLIGHTS.order[next]; next = (next + 1) % FLIGHTS.order.length; flight.start(); },
   };
-  function endFlight() { plane.pitch = plane.roll = heaven.turn = heaven.rise = 0; heaven.flow = 3; amount = 0; for (const one of [girl, boy, ...friends]) resetTravel(one.travel); sitDown(); }
+  function endFlight() { plane.pitch = plane.roll = heaven.turn = heaven.rise = 0; heaven.flow = 3; amount = 0; joining.rest(); sitDown(); }
   const seated = (one, { x, y, z }) => { one.object.position.y = y; Object.assign(one.travel, { weight: 1, x, z, yaw: 0, sit: 1 }); };
   const sitDown = () => { seated(hero, L.seat); hero.travel.carry = .5; hero.travel.walk = 0; hero.gear.headset.visible = true; [girl, boy].forEach((one, i) => seated(one, PLANE.seats[i])); };
 
@@ -149,8 +149,8 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
       airport.object.visible = false; Object.assign(heaven, { near: 1, closed: 1 }); if (!flight.active) heaven.rise = 0;
       sitDown(); plane.power = plane.lamps = 1; hero.travel.wave = 0;
       n = flight.update(step);
-      for (const one of cheering) free.set(one, Math.max(0, Math.min(1, free.get(one) + (one.busy ? -2.5 : 2.5) * step)));
-      if (flight.active) { fly(n); for (const one of cheering) for (const pose of ['cheer', 'wave', 'clap']) one.travel[pose] *= smooth(free.get(one)); }
+      joining.update(step);
+      if (flight.active) { fly(n); if (flight.active) joining.soften(); }
       if (!flight.active) { n = -1; plane.roll = .025 * Math.sin(time * .9) * smooth((time - calm) / 1.5); plane.pitch = .015 * Math.sin(time * .7) * smooth((time - calm) / 1.5); } else calm = time;
     }
     rings.forEach((ring, i) => { const at = n >= 0 && now === 'rings' ? (n - FLIGHTS.rings.first - .9 - i * FLIGHTS.rings.apart) : 9, size = 1 - smooth((Math.abs(at) - .9) / .8); ring.visible = size > .02; ring.position.x = -17 * at; ring.scale.setScalar(Math.max(.01, size)); });
@@ -162,7 +162,7 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
   function reset() {
     for (const thing of [clock, flight, plane, airport, heaven, hero, ...crowd, sky]) thing.reset();
     for (const one of friends) one.object.position.y = .1;
-    hero.aim = [-.9, 0, -.5, 0]; sparkles.clear(); next = 0; now = 'turn'; heading = time = calm = amount = 0; for (const one of cheering) free.set(one, 1);
+    hero.aim = [-.9, 0, -.5, 0]; sparkles.clear(); next = 0; now = 'turn'; heading = time = calm = amount = 0; joining.reset();
     update(0);
   }
   reset();

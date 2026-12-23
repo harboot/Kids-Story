@@ -1,5 +1,6 @@
 import { metadata } from './metadata.js';
 import { createFirefighterScene } from './firefighter-scene.js';
+import { createBuilderScene } from './builder-scene.js';
 import { createDoctorScene } from './doctor-scene.js';
 import { createPilotScene } from './pilot-scene.js';
 import { createPoliceScene } from './police-scene.js';
@@ -12,6 +13,7 @@ export default {
       { id: 'doctor', build: createDoctorScene },
       { id: 'police', build: createPoliceScene },
       { id: 'pilot', build: createPilotScene },
+      { id: 'builder', build: createBuilderScene },
     ] };
   },
 };
