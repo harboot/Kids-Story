@@ -1,29 +1,31 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { blade, creatureMesh, sideEye, taperedBody } from './creature-shapes.js';
+import { blend, darker, ellipsoid, rgb, rounded, sweep } from './sculpt.js';
 
 // Scene 3's dolphins: they circle the scene, rolling over the waves now and then.
 // Taps alternate: a high leaping arc with a splash at each end, then a leap with a
 // full roll. Models face +Z.
 const TAU = Math.PI * 2;
 
-function buildDolphin({ THREE, kit }, parent, name, color) {
-  const { mesh, matte } = kit;
+function buildDolphin({ THREE }, parent, name, color) {
   const root = addGroup(THREE, parent, name);
   const body = addGroup(THREE, root, `${name} body`);
-  const skin = matte(color), belly = matte(0xdde8ef);
-  mesh(kit.round, skin, 0, 0, 0, .34, .36, 1.05, body);
-  mesh(kit.round, belly, 0, -.12, .15, .27, .22, .8, body);
-  mesh(kit.round, skin, 0, .02, .95, .16, .14, .3, body); // melon
-  mesh(new THREE.ConeGeometry(.08, .36, 5).rotateX(Math.PI / 2), skin, 0, -.04, 1.28, 1, 1, 1, body); // beak
-  for (const side of [-1, 1]) {
-    mesh(kit.round, matte(0x14202b), side * .17, .1, .88, .04, .04, .04, body); // eyes
-    mesh(new THREE.ConeGeometry(.12, .45, 4).rotateZ(side * Math.PI / 2), skin, side * .38, -.18, .25, 1, 1, .4, body).rotation.y = side * .5; // flippers
-  }
-  mesh(new THREE.ConeGeometry(.16, .5, 4), skin, 0, .45, -.05, .35, 1, 1, body).rotation.x = -.5; // dorsal fin
+  const skin = rgb(color), back = darker(skin, .22), belly = rgb(0xe8f1f6);
+  // One sleek body: dark back, a pale belly with a soft edge, a round melon and a smiling beak.
+  creatureMesh(body, [
+    taperedBody([[-1.08, .09, .1, 0], [-.8, .17, .19, 0], [-.35, .3, .34, 0], [.1, .345, .37, 0], [.55, .29, .32, 0], [.85, .21, .235, .01], [1.05, .13, .14, -.015], [1.13, .085, .075, -.05], [1.3, .07, .055, -.06], [1.45, .03, .025, -.055]],
+      (a, z, up) => blend(blend(skin, belly, Math.max(0, Math.min(1, (-up - .12 + (z > .9 ? .35 : 0)) * 3))), back, Math.max(0, up - .3) * 1.1)),
+    blade([0, .3, .06], [0, .68, -.24], .34, .035, back),
+    ...[-1, 1].flatMap(s => [blade([s * .25, -.16, .34], [s * .62, -.36, .02], .24, .03, back),
+      ...sideEye([s * .185, .075, .86], .052, s, { iris: 0x3f6f8f }),
+      sweep([[s * .15, -.075, 1], [s * .1, -.09, 1.16], [s * .045, -.075, 1.36]], rounded(.011, .3, .3), rounded(.011, .3, .3), darker(skin, .55), { nu: 5, nv: 6 }),
+      ellipsoid([s * .185, -.005, .93], [.03, .022, .03], blend(skin, rgb(0xff8fa8), .5), { nu: 6, nv: 4 })]),
+  ], `${name} skin`);
   const tail = addGroup(THREE, body, `${name} tail`, 0, 0, -.95);
-  mesh(kit.round, skin, 0, 0, -.12, .12, .12, .3, tail);
-  for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.14, .5, 4).rotateZ(side * Math.PI / 2), skin, side * .26, 0, -.32, 1, .3, 1, tail).rotation.y = side * -.4; // flukes
+  creatureMesh(tail, [taperedBody([[-.4, .05, .045, 0], [-.2, .085, .08, 0], [.02, .13, .135, 0]], (a, z, up) => up > 0 ? back : skin),
+    ...[-1, 1].map(s => blade([s * .02, 0, -.32], [s * .46, 0, -.5], .26, .025, back))], `${name} flukes`);
   return { root, body, tail };
 }
 

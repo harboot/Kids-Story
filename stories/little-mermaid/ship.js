@@ -1,8 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createFigure } from './figure.js';
 
 // Scene 3's sailing ship, strung with lanterns, and the young prince on its deck.
 // Original designs: a navy hull with a gold rail, cream sails and red pennants.
@@ -23,16 +23,16 @@ function hullGeometry(THREE) {
   return geometry;
 }
 
-/** The prince's look (Universal Humanoid), shared by every scene he appears in. */
+/** The prince's look, shared by every scene he appears in: a blue coat with gold cords and a red sash. */
 export function createPrinceCharacter({ expression = 'smile' } = {}) {
-  return createHumanoidCharacter({
+  return createFigure({
     version: 1, id: 'prince',
     body: { preset: 'slim', height: 1.75, headSize: 1.1 },
-    face: { preset: 'round', expression, eyeSize: 1.15 },
+    face: { preset: 'round', expression, eyeSize: 1.15, eyeColor: '#4a7a4a' },
     skin: { color: '#e3b08c' },
     hair: { style: 'side_parted', color: '#3b2a1f' },
-    clothing: { top: { style: 'jacket', color: '#2f5fb3' }, bottom: { style: 'trousers', color: '#f1ead8' }, footwear: { style: 'boots' } },
-  });
+    clothing: { top: { style: 'jacket', color: '#2f5fb3', trimColor: '#e8b84a' }, bottom: { style: 'trousers', color: '#f1ead8' }, footwear: { style: 'boots', color: '#4a3024' } },
+  }, { buttons: 0xffd873, braidRows: true, epaulettes: 0xe8b84a, ribbonSash: 0xc93a45, belt: 0x5a3a28, stripe: 0xe8b84a, cuffs: 0x7a5238 });
 }
 
 /**
@@ -160,6 +160,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
       laughClock += dt * 8;
       waveClock += dt * 6;
       prince.reset();
+      prince.life(dt);
       turn('spine', .02 + Math.sin(time * .9) * .02 - laugh * .15);
       turn('head', -.05 - laugh * .35 - cheer * .3, Math.sin(time * .4) * .15 * calm, 0);
       turn('chest', Math.sin(laughClock) * .05 * laugh);

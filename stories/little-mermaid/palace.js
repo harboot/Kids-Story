@@ -109,6 +109,7 @@ export function createPalace({ THREE, scene, kit, sparkles, sound = () => {}, re
       prince.visible = out > .01;
       prince.position.z = -.4 + .55 * out;
       princeRig.reset();
+      princeRig.life(dt);
       turn('head', -.05 + Math.sin(breathe) * .03, .55 * gaze, 0);
       turn('leftShoulder', -.35 * Math.abs(gaze), 0, .15); turn('rightShoulder', -.35 * Math.abs(gaze), 0, -.15);
       turn('leftElbow', -.9 * Math.abs(gaze)); turn('rightElbow', -.9 * Math.abs(gaze)); // hands on the rail

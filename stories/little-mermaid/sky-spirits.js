@@ -1,10 +1,10 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
+import { createFigure, dressSkirt } from './figure.js';
 import { MERMAIDS } from './mermaids.js';
 
 // Scene 10, the upper layer: soft low poly clouds, a rainbow, the daughters of the
@@ -206,48 +206,47 @@ export function createFoam({ THREE, scene, sea, sound = () => {}, reducedMotion 
   };
 }
 
-// A daughter of the air: the Universal Humanoid in a long flowing dress, made light
-// and see-through, glowing softly, with gauzy wings on her back.
-function buildSpirit(THREE, { id, height, headSize, skin, hair, dress, hem, wing }) {
-  const character = createHumanoidCharacter({
+// A daughter of the air: a person of figure.js in a long flowing dress, made light and
+// see-through, glowing softly, with gauzy wings on her back.
+function buildSpirit(THREE, { id, height, headSize, skin, eyes = '#6a8fc0', hair, dress, hem, wing }) {
+  const character = createFigure({
     version: 1, id,
     body: { preset: 'female', height, headSize },
-    face: { preset: 'round', expression: 'smile', eyeSize: 1.25 },
+    face: { preset: 'round', expression: 'smile', eyeSize: 1.25, eyeColor: eyes },
     skin: { color: skin },
     hair,
     clothing: { top: { style: 'sleeveless_vest', color: dress }, bottom: { style: 'shorts', color: dress }, footwear: { style: 'barefoot' } },
-  });
-  const k = height / 2;
-  const dressMaterial = new THREE.MeshLambertMaterial({ color: dress, side: THREE.DoubleSide, flatShading: true });
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.27 * k, .6 * k, 1.05 * k, 12, 1, true).translate(0, -.55 * k, 0), dressMaterial);
+  }, { skirt: true, lowNeck: true, trim: hem, collar: hem, necklace: 0xffffff, bangles: 0xffffff, pearls: 0xffffff, flower: hem });
+  const k = height / 2, scaled = rows => rows.map(row => row.map(v => v * k));
+  const skirt = new THREE.Mesh(dressSkirt(scaled([[-1.08, .6, .56], [-.8, .52, .48], [-.5, .41, .37], [-.2, .29, .26], [0, .225, .19], [.12, .17, .135], [.2, .145, .115]]), { color: dress, low: wing, trim: hem }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, roughness: .8 }));
   skirt.name = 'Spirit dress';
   character.joints.get('hips').add(skirt);
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(.6 * k, .035 * k, 4, 16).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: hem, flatShading: true }));
-  trim.position.y = -1.08 * k;
-  skirt.add(trim);
-  // Wings: two gauzy pairs, flat facets on her back.
+  // Wings: two gauzy pairs on her back, pointed and gently scalloped like a dragonfly's.
   const wingMaterial = new THREE.MeshBasicMaterial({ color: wing, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false });
   const wings = [];
-  const shape = new THREE.CircleGeometry(1, 5);
+  const outlinePoints = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * TAU, r = 1 + .035 * Math.cos(a * 11); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r * (.62 + .38 * Math.cos(a / 2) ** 2) * (1 - .25 * Math.max(0, -Math.cos(a)))); });
+  const shape = new THREE.ShapeGeometry(new THREE.Shape(outlinePoints));
   for (const side of [-1, 1]) {
-    const pivot = addGroup(THREE, character.joints.get('chest'), 'Spirit wing', side * .05 * k, .05 * k, -.14 * k);
-    for (const [y, sx, sy, tilt] of [[.12, .34, .2, .5], [-.12, .24, .15, -.45]]) {
+    const pivot = addGroup(THREE, character.joints.get('chest'), 'Spirit wing', side * .05 * k, .05 * k, -.17 * k);
+    for (const [y, sx, sy, tilt] of [[.14, .38, .2, .55], [-.13, .27, .15, -.45]]) for (const [size, off] of [[1, 0], [.62, .006]]) { // a paler inner panel in each
       const leaf = new THREE.Mesh(shape, wingMaterial);
-      leaf.scale.set(sx * k, sy * k, 1);
-      leaf.position.set(side * sx * k * .92, y * k, 0);
+      leaf.scale.set(side * sx * k * size, sy * k * size, 1);
+      leaf.position.set(side * sx * k * .92, y * k, off * k);
       leaf.rotation.z = side * tilt;
       pivot.add(leaf);
     }
     wings.push({ pivot, side });
   }
-  // Light and see-through: every part glows softly in its own colour.
-  character.root.traverse(node => {
-    if (!node.isMesh || node.material === wingMaterial) return;
-    node.material = node.material.clone();
-    node.material.transparent = true;
-    node.material.opacity = .82;
-    node.material.emissive?.copy(node.material.color).multiplyScalar(.45);
-  });
+  // Light and see-through, with a soft glow of its own.
+  const airy = new Set();
+  character.root.traverse(node => { if (node.isMesh && node.material !== wingMaterial) airy.add(node.material); });
+  for (const material of airy) {
+    material.transparent = true;
+    material.opacity = .86;
+    if (material !== skirt.material) material.side = THREE.FrontSide;
+    material.emissive.set(dress).multiplyScalar(.2);
+  }
   return { character, skirt, wings };
 }
 
@@ -259,7 +258,7 @@ const flutter = (wings, phase, amount) => { for (const { pivot, side } of wings)
  */
 export function createSkyMermaid({ THREE, scene, sparkles, sound = () => {}, reducedMotion = () => false }, { x, y, z, yaw = 0 }) {
   const look = MERMAIDS[0];
-  const { character, skirt, wings } = buildSpirit(THREE, { id: 'little-mermaid', height: 2.2, headSize: look.headSize, skin: look.skin, hair: look.hair,
+  const { character, skirt, wings } = buildSpirit(THREE, { id: 'little-mermaid', height: 2.2, headSize: look.headSize, skin: look.skin, eyes: look.eyes, hair: look.hair,
     dress: '#bff3ef', hem: 0xff9ec4, wing: 0xc8f4ff });
   const root = addGroup(THREE, scene, 'Little Mermaid, daughter of the air', x, y, z, yaw);
   root.add(character.root);
@@ -294,6 +293,7 @@ export function createSkyMermaid({ THREE, scene, sparkles, sound = () => {}, red
       root.rotation.y = yaw + spin;
       root.position.y = y + .12 + Math.sin(float) * .1 * calm + twirl * .25;
       character.reset();
+      character.life(dt);
       turn('spine', -.04 + Math.sin(float * .5) * .03 * calm);
       turn('head', -.08, Math.sin(float * .4) * .15 * calm, Math.sin(float) * .05 * calm);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
@@ -375,6 +375,7 @@ export function createSpiritPair({ THREE, scene, sound = () => {}, reducedMotion
       root.position.y = y + .1 + Math.sin(float) * .08 * calm + lift * .3;
       for (const { character, turn, sign, wings, skirt } of spirits) {
         character.reset();
+        character.life(dt);
         const hand = sign < 0 ? 'left' : 'right', free = sign < 0 ? 'right' : 'left', out = -sign; // left uses +z for "out"
         const sway = Math.sin(swingPhase) * swing;
         turn(`${hand}Shoulder`, -.35 - .55 * sway - .6 * lift, 0, out * -(.9 - .15 * lift)); // reaching to her friend

@@ -1,39 +1,21 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { creatureMesh, fishParts } from './creature-shapes.js';
+import { surface } from './sculpt.js';
 
 // Fish and jellyfish of "Life Under the Sea". Models face +Z. Each factory
 // returns { id, root, hit, onTap, update(dt, time), reset() }.
 const TAU = Math.PI * 2;
 
-const FISH = {
-  clown: { body: 0xff8a2a, fin: 0xff6a1a, stripe: 0xffffff, size: [.22, .26, .42] },
-  tang: { body: 0x2f6fe0, fin: 0xffd23f, stripe: 0x1d3f8f, size: [.12, .34, .46] },
-  yellow: { body: 0xffd23f, fin: 0xffe680, stripe: 0xf2a93b, size: [.12, .34, .46] },
-  puffer: { body: 0xffd84a, fin: 0xf2b134, stripe: 0xc98a2a, size: [.3, .3, .34] },
-};
-
-export function buildFish({ THREE, kit }, parent, kind, name) {
-  const { matte, mesh } = kit, look = FISH[kind], [w, h, len] = look.size;
+/** One fish: the painted body, the tail fin on its own pivot and the point of its mouth. `fine` is for AR. */
+export function buildFish({ THREE }, parent, kind, name, { fine = false } = {}) {
+  const { parts, tail: tailParts, size: [, h, len] } = fishParts(kind, { fine });
   const root = addGroup(THREE, parent, name);
   const body = addGroup(THREE, root, `${name} body`);
-  mesh(kit.round, matte(look.body), 0, 0, 0, w, h, len, body);
-  if (kind === 'clown') for (const z of [.18, -.12]) mesh(kit.round, matte(look.stripe), 0, 0, z, w * 1.06, h * (1.04 - Math.abs(z)), .05, body);
-  if (kind === 'tang' || kind === 'yellow') mesh(kit.round, matte(look.stripe), 0, h * .1, .05, w * 1.05, h * .55, len * .6, body);
-  if (kind === 'puffer') for (let i = 0; i < 6; i++) {
-    const a = i / 6 * TAU;
-    mesh(kit.facet, matte(look.stripe), Math.cos(a) * w * .95, Math.sin(a) * h * .5 + h * .2, -.02, .035, .035, .035, body);
-  }
-  const fin = new THREE.ConeGeometry(1, 1, 4).rotateX(Math.PI / 2).translate(0, 0, -.5);
+  creatureMesh(body, parts, `${name} skin`, { fine });
   const tail = addGroup(THREE, body, `${name} tail`, 0, 0, -len * .92);
-  mesh(fin, matte(look.fin), 0, 0, 0, .025, h * .85, len * .65, tail);
-  mesh(fin, matte(look.fin), 0, h * .9, -.02, .02, h * .45, len * .5, body).rotation.x = -.5;
-  for (const side of [-1, 1]) {
-    mesh(kit.round, matte(0xffffff), side * w * .72, h * .25, len * .58, .07, .07, .07, body);
-    mesh(kit.round, matte(0x1b1b2a), side * w * .78, h * .26, len * .63, .038, .038, .038, body);
-    const pectoral = mesh(fin, matte(look.fin), side * w * .9, -h * .2, len * .1, .015, h * .3, len * .3, body);
-    pectoral.rotation.y = side * .5;
-  }
+  creatureMesh(tail, tailParts, `${name} tail fin`, { fine });
   const mouth = addGroup(THREE, body, `${name} mouth`, 0, -h * .05, len * 1.02);
   return { root, body, tail, mouth };
 }
@@ -98,7 +80,10 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
 export function createJellyfish({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { id, x, z, y, color = 0xff9ad5 }) {
   const root = addGroup(THREE, scene, `Jellyfish ${id}`, x, y, z);
   const material = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: .72, flatShading: true, emissive: color, emissiveIntensity: .15 });
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(.42, 9, 5, 0, TAU, 0, Math.PI / 2), material);
+  const bell = new THREE.Mesh(surface(24, 8, (u, v) => { // a scalloped bell that curls in at its rim
+    const a = u * TAU, f = v * 1.75, r = .42 * Math.sin(f) * (1 + .05 * v * v * Math.cos(a * 8));
+    return [r * Math.sin(a), .42 * Math.cos(f) + .025 * v ** 4 * Math.cos(a * 8), r * Math.cos(a)];
+  }, [1, 1, 1]), material);
   bell.name = 'Jellyfish bell';
   root.add(bell);
   addJellyCore(THREE, kit, root, color);

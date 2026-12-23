@@ -1,8 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createFigure } from './figure.js';
 import { createPrinceCharacter } from './ship.js';
 import { beachHeight } from './beach.js';
 
@@ -56,6 +56,7 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
       } else { root.position.set(x, beachHeight(x, z) + .14, z); root.rotation.x = slope(x); }
       breath += dt * 1.4; // a phase clock: slow, even breathing
       prince.reset();
+      prince.life(dt, lift < .15 && !hand); // asleep until he lifts his head
       const b = Math.sin(breath) * (reducedMotion() ? .4 : 1);
       turn('chest', -.03 + b * .03);
       turn('spine', .12 * lift);
@@ -77,20 +78,23 @@ export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotio
 export const KIND_GIRL = Object.freeze({
   version: 1, id: 'kind-girl',
   body: { preset: 'female', height: 1.65, headSize: 1.12 },
-  face: { preset: 'round', expression: 'smile', eyeSize: 1.2 },
+  face: { preset: 'round', expression: 'smile', eyeSize: 1.2, eyeColor: '#6a4a2a' },
   skin: { color: '#d9a07a' },
   hair: { style: 'ponytail', color: '#8a3b22' },
-  clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f1e6' }, bottom: { style: 'trousers', color: '#7fb3d9' }, footwear: { style: 'sandals' } },
+  clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f1e6', trimColor: '#7fb3d9' }, bottom: { style: 'trousers', color: '#7fb3d9' }, footwear: { style: 'sandals' } },
 });
 
+/** The kind girl as a figure: a blue tunic skirt with an apron, a ribbon and a flower in her hair. */
+export const createKindGirl = () => createFigure(KIND_GIRL, { tunic: 0x7fb3d9, trim: 0x4f83b9, apron: 0xfff6e2, sash: 0xe8846a, collar: 0xffffff, lace: 0xffffff, ribbon: 0xe8846a, flower: 0xffd6e4 });
+
 /**
- * The kind girl from the chapel: a cream shirt, sky-blue trousers and an auburn
- * ponytail. Idle: she stands near the prince's head, looking down at
+ * The kind girl from the chapel: a cream blouse, a sky-blue skirt over trousers, an
+ * apron and an auburn ponytail with a ribbon. Idle: she stands near the prince's head, looking down at
  * him with a gentle sway. Taps alternate: she hurries a step closer and kneels to
  * help him up, then she waves and calls for help.
  */
 export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, toward = 0 }) {
-  const character = createHumanoidCharacter(KIND_GIRL);
+  const character = createKindGirl();
   const root = addGroup(THREE, scene, 'Kind girl', x, beachHeight(x, z), z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character);
@@ -141,6 +145,7 @@ export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () 
       root.position.set(sx, beachHeight(sx, sz) - kneelDrop * kneel, sz);
       root.rotation.y = yaw + Math.atan2(Math.sin(travel.yaw - yaw), Math.cos(travel.yaw - yaw)) * w;
       character.reset();
+      character.life(dt);
       turn('spine', .12 + Math.sin(sway) * .03 * calm); // looking down at him
       turn('head', .28 + Math.sin(sway * .7) * .05 * calm, Math.sin(sway * .5) * .12 * calm, 0);
       turn('leftShoulder', -.15, 0, .12); turn('rightShoulder', -.15, 0, -.12);

@@ -102,3 +102,10 @@ Cerita interaktif 10 adegan berdasarkan dongeng Hans Christian Andersen (1837, d
 - Klik: matahari (naik sedikit, sinarnya memancar); kakak-kakak (melambai, lalu meniup cium); busa berkilau (pecah menjadi cahaya yang naik ke awan); awan (memantul lembut); pelangi (warnanya menyala bergantian); peri-peri udara bergandengan (berputar, lalu berayun); putri duyung sebagai peri udara (berputar meninggalkan jejak kilau, lalu mengirim angin harapan baik).
 - Teks: "At sunrise, her sisters rose from the waves to say goodbye. The little mermaid jumped into the sea and turned into sparkling foam that floated up to the sky. There she became a daughter of the air, bringing cool breezes and kind wishes to children everywhere."
 - Cinematic: matahari terbit di atas laut, kakak-kakak muncul untuk berpamitan, busa tempat ia menyelam, lalu naik bersama cahayanya ke awan tempat ia menjadi peri udara.
+
+## Tokoh dan hewan (sejak 2026-12-23)
+
+- Semua tokoh dibangun oleh `figure.js` (tubuh dan pakaian) dan `figure-head.js` (wajah, rambut, topi) di atas rig Universal Humanoid, jadi semua pose lama tetap berlaku. Satu mesh per sendi dengan warna per titik: sekitar 20 mesh per tokoh, dulu sekitar 70.
+- Tambahan pakaian ditulis di `costume` (daftarnya di `createFigure`), di samping config humanoid biasa. Panggil `character.life(dt)` setelah `character.reset()` supaya tokoh berkedip dan rambutnya berayun; `life(dt, true)` menutup matanya.
+- Ekor putri duyung ada di `tail.js`; ikan, lumba-lumba, dan hiu memakai `creature-shapes.js`; alat bentuknya di `sculpt.js`.
+- `fine: true` membangun bentuk yang sama jauh lebih halus untuk AR; scene memakai versi bersegi yang ringan.

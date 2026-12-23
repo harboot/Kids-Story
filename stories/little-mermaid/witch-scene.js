@@ -12,11 +12,12 @@ const SCENE = metadata.scenes.find(scene => scene.id === 'cave');
 
 /**
  * The sea witch: an original, gentle design. An old mermaid with a silver bun,
- * a lavender top and a deep teal tail with lilac fins, who carries a staff topped
- * with a spiral shell. She is smaller than the Little Mermaid.
+ * a lavender top, a soft shawl, round glasses and a crown of coral, and a deep teal
+ * tail with lilac fins, who carries a staff topped with a spiral shell. She is smaller than the Little Mermaid.
  */
 export const SEA_WITCH = Object.freeze({ id: 'sea-witch', name: 'Sea witch', height: 1.62, headSize: 1.15,
-  skin: '#d9b49c', hair: { style: 'bun', color: '#d8d4e4' }, top: '#8a6cc0', tail: 0x2f6f6a, fin: 0xb9a0e6, scale: 0x4f9a8a });
+  skin: '#d9b49c', hair: { style: 'bun', color: '#d8d4e4' }, top: '#8a6cc0', tail: 0x2f6f6a, fin: 0xb9a0e6, scale: 0x4f9a8a, eyes: '#5d4a9a',
+  costume: Object.freeze({ mermaid: true, trim: 0xd9c8ff, shawl: 0x5a3f94, crown: 0xe0708f, glasses: 0xe0b04a, earrings: 0xe0b04a, necklace: 0x9fe6d8, bangles: 0x9fe6d8 }) });
 
 // Where things are in scene 7 (the cave). The Little Mermaid and the witch face
 // each other across the cauldron; the potion bottle stands between them in front.
