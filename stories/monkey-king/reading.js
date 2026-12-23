@@ -29,6 +29,13 @@ export const reading = {
         'On the way they met Zhu Bajie, a pig-man who loved eating and sleeping, and Sha Wujing, a tall, strong man from the river who carried their bags. The four friends set off together toward the far mountains, and their great adventure began.',
       ],
     },
+    {
+      heading: 'The trickster and the scrolls',
+      paragraphs: [
+        'One autumn day a kind old granny offered them a basket of peaches. But Wukong\u2019s golden eyes could see through any disguise. She was the White Bone Trickster, and her peaches were really frogs! Wukong twirled his staff and chased her away to keep his friends safe.',
+        'After many years and many adventures, the four friends reached the golden temple in the West. The keeper of the temple gave them the sacred scrolls, and they flew home on a big golden cloud. The naughty stone monkey had learned to be brave and kind.',
+      ],
+    },
   ],
   factsHeading: 'Fun facts about the legend',
   facts: [

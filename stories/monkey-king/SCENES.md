@@ -106,7 +106,20 @@ dibuka lewat `?story=monkey-king`.
 - `west-scene.js` — scene 8 **Journey to the West**: Bajie makan bakpao lalu menguap, ikut rombongan; Sha muncul
   dari sungai mengangkat barang; ending keempatnya berjalan ke pegunungan (Tang berkuda, Wukong di awan).
   Ketuk Bajie = makan, menguap, tidur sebentar (sinematik `NAP_CINEMATIC`); Wukong berputar di awan.
-- `reading.js` — halaman *The Complete Story* (`createReadingScene` dari CORE): 4 bagian, 4 fakta, 3 sumber.
+- `trickster-scene.js` — scene 9 **The White Bone Trickster** (2026-12-23): jalan gunung musim gugur. Nenek penjual
+  persik menawari rombongan, Bajie bersorak, Wukong melompat ke tengah dan mata emasnya bersinar (`createEyeBeams` di
+  `magic.js`, dipakai juga scene 1): nenek itu siluman putih kecil dan persiknya katak. Wukong memutar tongkat (tidak ada
+  yang dipukul), siluman melayang ke balik batu dan mengintip di sana. Story tap Wukong `SEE` + `SEE_CINEMATIC`: siluman
+  menyamar lagi dan ketahuan lagi. Ketuk siluman = jadi labu / nenek bergantian; keranjang = katak melompat; maple = daun gugur.
+- `trickster.js` — `createTrickster` (tiga wujud `LOOKS`: spirit, granny, pumpkin; `show(look)`, kanal `act`).
+- `autumn-pass.js` — `createAutumnPass`, `PASS_LAYOUT`, `passGround`, `createTrickBasket` (persik atau katak).
+- `scrolls-scene.js` — scene 10 **The Sacred Scrolls** (2026-12-23), penutup: rombongan berjalan ke kuil emas, membungkuk,
+  peti terbuka, tiga gulungan melayang ke mereka, awan emas mengembang di bawah kaki mereka dan semua terbang satu putaran
+  lalu melayang menghadap kamera. Semua yang terbang ada di grup `Ferry` (tengahnya tempat Wukong); `ferryLoop` memberi
+  lintasannya. Story tap Wukong `FLIGHT` + `FLIGHT_CINEMATIC` = terbang lagi; gulungan terbuka lebar saat diketuk.
+- `golden-temple.js` — `createGoldenTemple`, `GOLDEN_LAYOUT`, `goldenGround`, `createKeeper` (biksu tua penjaga kitab, bukan
+  sosok suci), `createScrolls`, `createScrollChest`, `createFerryCloud`.
+- `reading.js` — halaman *The Complete Story* (`createReadingScene` dari CORE): 5 bagian, 4 fakta, 3 sumber.
 - `thumbnail.webp` — 480×270, keempat tokoh di jembatan desa scene 8.
 
 ## Tes
