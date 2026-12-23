@@ -59,8 +59,8 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
   }
   const catalog = [];
   for (const [name, source] of Object.entries(tests)) {
-    // Tests that go through the whole catalog run for the changed stories only.
-    if (/stories\/\$\{/.test(source) && !ALWAYS.includes(name)) {
+    // Tests that go through every story (`../stories/${id}/…` or the '../stories/' folder) run for the changed stories only.
+    if (/stories\/(\$\{|['"`])/.test(source) && !ALWAYS.includes(name)) {
       if (touched.size && !files.has(name)) catalog.push(name); // already in files: the test itself changed, run it whole
     } else if ([...touched].some(id => source.includes(`stories/${id}/`))) files.add(name);
   }

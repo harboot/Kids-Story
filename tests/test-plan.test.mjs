@@ -11,7 +11,7 @@ test('a quick test of one story runs its tests and leaves the other stories out'
   assert.deepEqual(plan.stories, ['nezha']);
   for (const name of Object.keys(readTests()).filter(file => file.startsWith('tests/nezha'))) assert.ok(plan.files.includes(name), name);
   assert.ok(!plan.files.some(file => /pinocchio|rapunzel|dinosaur/.test(file)));
-  assert.deepEqual(plan.catalog, ['performance-budget', 'stories', 'story-helpers', 'story-replay'].map(name => `tests/${name}.test.mjs`));
+  assert.deepEqual(plan.catalog, ['ar-shadow', 'performance-budget', 'stories', 'story-helpers', 'story-replay'].map(name => `tests/${name}.test.mjs`));
   const skip = testCommands(plan, '1/2')[1].find(arg => arg.startsWith('--test-skip-pattern='));
   assert.match(skip, /pinocchio/);
   assert.doesNotMatch(skip, /nezha/);
