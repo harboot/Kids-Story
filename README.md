@@ -186,14 +186,13 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   seen panicking in the sticks. Also the stick pile, squirrels, rabbits, mushrooms,
   deer and oaks.
 
-- Scene 7 "Run to Penny's House" (`chase-scene.js`): Penny's hill at a cloudy dusk,
-  with a stream and a little bridge at its foot. The opening is the chase: Pip and Pod
-  run over the bridge and up the hill, Penny calls from the open door (`createBrickHouse`
-  option `openingDoor`) and it slams right before Wolfie's nose. Tap Wolfie (slips into
-  the stream and shakes himself dry; then huffs or sneezes), Pip and Pod at the windows
-  (scurry out round the yard and back in; then giggle or wave), the door (SLAM again;
-  then Penny opens and waves), her lantern, the bridge, the ducks on the stream, the
-  rabbits, the sheep, the brick pile and the house.
+- Scene 7 "Run to Penny's House" (`chase-scene.js`): the very place of scene 8, Penny's
+  hill at a cloudy dusk. The opening is the chase: Pip and Pod run up the hill, Penny
+  calls from the open door (`createBrickHouse` option `openingDoor`) and it slams right
+  before Wolfie's nose. Tap Wolfie (slips, sits down with a bump and shakes the dust
+  off; then huffs or sneezes), Pip and Pod at the windows (scurry out round the yard and
+  back in; then giggle or wave), the door (SLAM again; then Penny opens and waves), her
+  lantern, the ducks, the rabbits, the sheep, the brick pile and the house.
 
 - Scene 8 "The Strong Brick House" (`strong-scene.js`): Penny's hill from scene 4
   (shared `buildBrickHill`) at the same cloudy, windy dusk, the brick house now finished

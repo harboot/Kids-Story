@@ -38,7 +38,7 @@ export const metadata = Object.freeze({
     Object.freeze({
       id: 'chase',
       title: "Run to Penny's House",
-      text: "Pip and Pod ran and ran, over the little bridge and up the hill. 'Quick, come in!' called Penny. SLAM went the door, right before Wolfie's nose!",
+      text: "Pip and Pod ran and ran, all the way up the hill. 'Quick, come in!' called Penny. SLAM went the door, right before Wolfie's nose!",
     }),
     Object.freeze({
       id: 'strong',

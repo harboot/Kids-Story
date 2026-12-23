@@ -3,13 +3,13 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
-import { CHASE_INTRO, CHASE_LAYOUT as L, CHASE_STEPS as S, SCURRY_STEPS, SLAM_CINEMATIC, SLAM_STEPS, SLIP_CINEMATIC, SLIP_STEPS, streamZ } from '../stories/three-little-pigs/chase-scene.js';
+import { CHASE_INTRO, CHASE_LAYOUT as L, CHASE_STEPS as S, SCURRY_STEPS, SLAM_CINEMATIC, SLAM_STEPS, SLIP_CINEMATIC, SLIP_STEPS } from '../stories/three-little-pigs/chase-scene.js';
 import { buildScene, MAX_JOINT_STEP } from './helpers/story-checks.mjs';
 import { createTapPicker } from '../core/tap-interactions.js';
 
-// Scene 7 (user, 2026-12-23): Pip and Pod run over the bridge and up the hill to Penny's
-// house, Wolfie after them, and the door slams right before his nose. In play the
-// brothers peek out of the windows and Wolfie waits by the stream.
+// Scene 7 (user, 2026-12-23): Pip and Pod run up the hill to Penny's
+// house, the very place of scene 8 (no stream or bridge), Wolfie after them, and the door slams right before his nose. In play the
+// brothers peek out of the windows and Wolfie waits on his spot of scene 8.
 const FACTORIES = story.load().sceneFactories, INDEX = FACTORIES.findIndex(entry => entry.id === 'chase');
 const build = () => {
   let cues = [];
@@ -29,32 +29,30 @@ test('the story has ten scenes and the closing page; the chase comes between the
   assert.equal(story.scenes[10].kind, 'reading');
 });
 
-test('scene 7 opening: over the bridge, up the hill, Penny calls, and the door slams before Wolfie', () => {
+test('scene 7 opening: up the hill, Penny calls, and the door slams before Wolfie', () => {
   const { loader, scene, target, run, runner, door, cues, clear } = build();
   const wolfie = target('wolfie').object, pip = runner('Pip'), pod = runner('Pod'), penny = runner('Penny');
   assert.ok(CHASE_INTRO.duration <= 14 && S.settle <= CHASE_INTRO.duration);
-  let bridged = 0, closest = Infinity, called = false;
+  let closest = Infinity, called = false;
   for (let i = 0; i < S.shut * 60; i++) {
     scene.update(1 / 60);
-    if (Math.abs(pip.position.z - L.bridge.z) < .3) bridged = Math.max(bridged, pip.position.y);
     if (i > 60) closest = Math.min(closest, wolfie.position.z - pod.position.z);
     if (penny.visible && penny.position.z > -2 && door() > 1.2) called = true;
   }
-  assert.ok(bridged > .4, 'Pip runs over the planks, not through them');
   assert.ok(called, 'Penny comes out to the open door');
   assert.ok(closest > .8, `Wolfie never catches Pod (${closest.toFixed(2)})`);
   for (const pig of [pip, pod, penny]) assert.ok(pig.position.z < L.door.z - 1.5, `${pig.name} is inside`);
   assert.ok(wolfie.position.z > L.door.z, 'Wolfie is still outside');
   run(S.slam + .2 - S.shut);
   assert.equal(door(), 0, 'the door is shut');
-  for (const cue of ['bridge', 'pigCall', 'doorCreak', 'slam']) assert.ok(cues().includes(SOUNDS[cue]), cue);
+  for (const cue of ['pigCall', 'doorCreak', 'slam']) assert.ok(cues().includes(SOUNDS[cue]), cue);
   assert.ok(wolfie.position.z - L.door.z < .2, 'with his nose at the door');
   run(S.settle + 1 - S.slam);
-  assert.ok(Math.hypot(wolfie.position.x - L.wolfie.x, wolfie.position.z - L.wolfie.z) < .01, 'he trudges back down');
+  assert.ok(Math.hypot(wolfie.position.x - L.wolfie.x, wolfie.position.z - L.wolfie.z) < .01, 'he trudges back to his spot');
   assert.ok(target('pip').object.visible && target('pod').object.visible && !pip.visible, 'the brothers are at the windows');
   const first = new Set(cues());
   scene.reset(); clear(); run(.2);
-  assert.ok(wolfie.position.z > 10 && !target('pip').object.visible, 'the replay starts the chase again');
+  assert.ok(wolfie.position.z > 9 && !target('pip').object.visible, 'the replay starts the chase again');
   run(S.settle);
   for (const cue of first) assert.ok(cues().includes(cue), 'with the same sounds');
   loader.unload();
@@ -84,7 +82,7 @@ test('scene 7 is calm: nobody turns or jumps more than allowed in a frame, in th
   loader.unload();
 });
 
-test('scene 7 story taps: the door slams again, Wolfie slips into the stream, and a pig scurries round the yard', () => {
+test('scene 7 story taps: the door slams again, Wolfie slips and sits down with a bump, and a pig scurries round the yard', () => {
   const { loader, target, run, runner, door, cues, clear } = build();
   const wolfie = target('wolfie').object;
   assert.equal(target('door').cinematic(), null, 'not during the opening');
@@ -99,17 +97,32 @@ test('scene 7 story taps: the door slams again, Wolfie slips into the stream, an
   assert.equal(target('door').cinematic(), null, 'the next tap only opens, waves and shuts');
 
   assert.equal(target('wolfie').cinematic(), SLIP_CINEMATIC);
-  clear(); target('wolfie').onTap({}); run(SLIP_STEPS.climb[0] - .4);
-  assert.ok(Math.abs(wolfie.position.z - streamZ(wolfie.position.x)) < .5 && wolfie.position.y < -.4, 'he sits in the stream');
-  assert.ok(cues().includes(SOUNDS.splash));
+  clear(); target('wolfie').onTap({}); run(SLIP_STEPS.rise[0] - .1);
+  const hips = wolfie.getObjectByName('hips').getWorldPosition(new THREE.Vector3()).y, foot = wolfie.getObjectByName('leftAnkle').getWorldPosition(new THREE.Vector3()).y;
+  assert.ok(hips > .1 && hips < .45, `he sits on the grass (${hips.toFixed(2)})`);
+  assert.ok(foot > 0 && foot < .6, `his legs out in front (${foot.toFixed(2)})`);
+  assert.ok(cues().includes(SOUNDS.skid));
   run(SLIP_STEPS.end);
-  assert.ok(wolfie.position.y === 0 && cues().includes(SOUNDS.shakeDry), 'and shakes himself dry on the grass');
+  assert.ok(wolfie.position.y === 0 && cues().includes(SOUNDS.shakeOff), 'and shakes the dust off');
 
   clear(); target('pip').onTap({}); run(2.5);
   assert.ok(runner('Pip').visible && runner('Pip').position.z > L.door.z - .6, 'Pip is out in the yard');
   run(SCURRY_STEPS.end);
   assert.ok(!runner('Pip').visible && door() === 0 && cues().includes(SOUNDS.slam), 'and safe inside again');
   loader.unload();
+});
+
+test('scene 7 is the same place as scene 8: the same land, props and animals, no stream', () => {
+  const places = id => {
+    const { loader, scene } = buildScene(FACTORIES, FACTORIES.findIndex(entry => entry.id === id)), found = {};
+    for (const child of scene.scene.children) if (/^(Windy|Brick house$|Sheep$|Ducks$|Rabbits$|Birch|Rocks$|Grass tufts$)/.test(child.name)) found[child.name] = [child.position.toArray(), child.count ?? 0];
+    assert.equal(scene.scene.getObjectByName('Stream'), undefined);
+    loader.unload();
+    return found;
+  };
+  const chase = places('chase');
+  assert.ok(Object.keys(chase).length >= 7);
+  assert.deepEqual(chase, places('strong'));
 });
 
 test('scenes 7 and 8: a tap at a window picks the pig there, not the house in front', () => {
