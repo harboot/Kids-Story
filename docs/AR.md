@@ -169,6 +169,9 @@ round and tips the soil onto the other; the builder waves, points and cheers. No
 Scene 6 (`stories/when-i-grow-up/ar-robot.js`): the IT engineer (80 cm) with a laptop and a little
 robot (50 cm). In a 29 second program she types, bits of code fly to the robot and it dances, twice;
 she nods along and cheers. Not yet validated on Android.
+Scene 7 (`stories/when-i-grow-up/ar-chef.js`): the chef, one meter to the top of his hat. In a 37
+second program he throws the dough twice, the toppings dance down onto it, he tosses the pizza into
+the air, catches and shows it, and juggles three tomatoes. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
