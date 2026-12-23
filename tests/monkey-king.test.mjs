@@ -20,13 +20,14 @@ import { FLIGHT, FLIGHT_CINEMATIC, SCROLLS_INTRO, SCROLLS_LAYOUT, SCROLLS_POSE, 
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
-import { CAMERA_CLEARANCE, MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
+import { CAMERA_CLEARANCE, MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkColorMerge, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
 // "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
 checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock|lanterns|ducks|fruit-basket|old-maple|sacred-scrolls|golden-bell|lotus-pond)$/ });
 checkMergeSafety(story);
+for (const id of ['heaven', 'west']) checkColorMerge(story, id); // many characters: also merged across colours
 for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks, Wukong set free, the road west, the autumn pass and the golden temple (scale ${scale})`, () => {
   for (const plan of [STONE_INTRO, SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale, STONE_POSE);
   for (const plan of [CAVE_INTRO, CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale, CAVE_POSE);

@@ -119,8 +119,8 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
       .45 per frame (allow ≥ 2.4 s for a far jump), and never enter an interior's walls
       (`turnLimit` for doll's-house interiors).
 - [ ] `mergeRigidParts` at the end of the build; animated parts have names. A scene with many
-      characters can call `mergeColoredParts` instead (see Pinocchio's playtime scene and its
-      tests in `tests/pinocchio-merge.test.mjs`): about half the meshes, same picture.
+      characters can call `mergeColoredParts` instead with `checkColorMerge(story, sceneId)` in
+      its merge test: about half the meshes, same picture.
 - [ ] Sounds named in `SOUNDS`; one music score per story.
 - [ ] `node scripts/generate-sw.mjs`, then the test files of this story (the whole suite runs on GitHub at the deploy).
 - [ ] SCENES.md and the project plan file updated; the user tests by hand in the browser.
