@@ -188,11 +188,11 @@ export function createClinic(THREE, scene, kit, { sound = () => {} } = {}) {
 }
 
 // Block letters, three by five cells each.
-const FONT = Object.freeze({ H: '101101111101101', O: '111101101101111', S: '111100111001111', P: '111101111100100', I: '111010010010111', T: '111010010010010', A: '010101111101101', L: '100100100100111' });
+const FONT = Object.freeze({ R: '110101110101101', B: '110101110101110', H: '101101111101101', O: '111101101101111', S: '111100111001111', P: '111101111100100', I: '111010010010111', T: '111010010010010', A: '010101111101101', L: '100100100100111' });
 /** A word in block letters, `cell` metres per cell, centred on (x, y) and facing +z. */
-function addLetters(THREE, kit, parent, word, color, x, y, z, cell) {
+export function addLetters(THREE, kit, parent, word, color, x, y, z, cell, material = kit.matte(color)) {
   const left = x - (word.length * 4 - 1) * cell / 2;
-  [...word].forEach((letter, n) => [...FONT[letter]].forEach((on, i) => { if (on === '1') kit.mesh(kit.box, kit.matte(color), left + (n * 4 + i % 3 + .5) * cell, y + (2 - Math.floor(i / 3)) * cell, z, cell, cell, cell * .7, parent); }));
+  [...word].forEach((letter, n) => [...(FONT[letter] ?? '')].forEach((on, i) => { if (on === '1') kit.mesh(kit.box, material, left + (n * 4 + i % 3 + .5) * cell, y + (2 - Math.floor(i / 3)) * cell, z, cell, cell, cell * .7, parent); }));
 }
 
 /** The building round the room: ceiling with lamps, upper storey, facade with its sign, and what hangs on the walls. */
