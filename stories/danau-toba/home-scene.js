@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBuffalo } from './buffalo.js';
 import { createValleyCharacter } from './characters.js';
 import { BLOOM_TREE, createHomeYard, homeGround, PLAY, POOL } from './home-yard.js';
@@ -222,7 +223,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   mergeRigidParts(THREE, scene);
   const once = (action, cue) => () => { if (!action.active) { action.start(); sound(cue); } };
   return template.complete({
-    music, update, reset,
+    music: MUSIC.home, update, reset,
     tapTargets: [
       { id: 'home-hen', object: hen.object, hit: createHitBox(THREE, hen.object, { radius: .48, y: .3 }), ...storyTap },
       { ...mother, onTap: once(sing, 'lullaby') },

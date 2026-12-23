@@ -5,7 +5,8 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createPathMover } from '../../core/path-mover.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createGoldenFish } from './golden-fish.js';
 import { createHutYard, hutGround, JAR, LAMP } from './hut.js';
@@ -234,7 +235,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
       { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
       { ...woman, onTap() { if (!reply.active) reply.start(); sound('greet'); } },
     ].map(toTapTarget),
-    music, update, reset,
+    music: MUSIC.promise, update, reset,
   });
 }
 

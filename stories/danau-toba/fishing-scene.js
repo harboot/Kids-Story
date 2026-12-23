@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { metadata } from './metadata.js';
 import { createGoldenFish } from './golden-fish.js';
@@ -288,7 +289,7 @@ export function createFishingScene({ THREE, scene, audio, reducedMotion = () => 
       { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
       ...garden.targets,
     ].map(toTapTarget),
-    music, update, reset,
+    music: MUSIC.fishing, update, reset,
   });
 }
 

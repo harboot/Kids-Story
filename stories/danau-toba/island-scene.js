@@ -4,7 +4,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBuffalo } from './buffalo.js';
 import { createValleyCharacter } from './characters.js';
 import { createGoldenFish } from './golden-fish.js';
@@ -263,7 +264,7 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
   birdHit.position.x = birdX;
   birdHit.position.z = birdZ;
   return template.complete({
-    music, update, reset,
+    music: MUSIC.island, update, reset,
     tapTargets: [
       { id: 'golden-fish', object: fish.object, hit: createHitBox(THREE, fish.object, { radius: .55 }), ...storyTap },
       { ...samosir, onTap() { if (clock.settled && !leaps.active && !greet.active) { greet.start(); sound('greet'); } } },

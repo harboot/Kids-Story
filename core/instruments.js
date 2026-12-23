@@ -23,6 +23,10 @@ const STRUCK = {
   pizzicato: { gain: 1.5, attack: .004, ring: 1, lowRing: .4, partials: [[1, 1, .42], [2, .5, .28], [3, .28, .18], [4, .14, .12], [5, .08, .08]] },
   talempong: { gain: 1.25, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, 1], [2.02, .4, .55], [2.74, .26, .35], [4.2, .14, .16], [5.6, .07, .09]] }, // small bossed gongs
   gong: { gain: 1, attack: .012, ring: 1, lowRing: 0, partials: [[1, 1, 3.6], [1.008, .5, 3.6], [2, .55, 2.6], [2.76, .24, 1.6], [3.7, .14, 1], [5.2, .08, .5]] },
+  hasapi: { gain: 1.35, attack: .002, ring: 0, lowRing: .35, partials: [[1, 1, .8], [2.003, .8, .55], [3.01, .6, .4], [4.02, .3, .28], [5.03, .24, .2], [6.05, .12, .14]] }, // a small two-stringed lute
+  garantung: { gain: 1.9, attack: .002, ring: 1, lowRing: .35, partials: [[1, 1, .38], [2.7, .32, .13], [5.3, .12, .05]] }, // a wooden xylophone
+  taganing: { gain: 2.2, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, .34], [1.59, .5, .2], [2.14, .3, .13], [2.9, .16, .08]] }, // tuned drums
+  hesek: { gain: 1.4, attack: .001, ring: 1, lowRing: 0, partials: [[1, 1, .13], [2.32, .5, .08], [3.9, .2, .05]] }, // a tapped bottle or iron
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   harp: { gain: 1.25, attack: .004, ring: 1, lowRing: .5, partials: [[1, 1, 1.7], [2, .55, 1.2], [3, .3, .8], [4, .16, .55], [5, .1, .4], [6, .05, .3], [7, .03, .2]] },
   marimba: { gain: 1.7, attack: .003, ring: 1, lowRing: .4, partials: [[1, 1, .65], [3.93, .22, .16], [9.2, .06, .05]] },
@@ -133,6 +137,8 @@ const SUNG = {
   horn: { gain: .8, attack: .05, release: .12, vibrato: .001, hiss: .015, overtones: [1, .72, .42, .2, .1, .05] },
   cello: { gain: .56, attack: .06, release: .13, vibrato: .005, hiss: .03, overtones: [1, .8, .55, .4, .22, .18, .1, .07, .05] },
   rabab: { gain: .56, attack: .06, release: .12, vibrato: .008, hiss: .06, overtones: [.7, 1, .72, .6, .36, .3, .16, .1] },
+  sulim: { gain: .74, attack: .045, release: .1, vibrato: .009, hiss: .06, overtones: [1, .26, .3, .1, .08] },
+  sarune: { gain: .46, attack: .03, release: .07, vibrato: .007, hiss: .02, overtones: [.55, .8, 1, .85, .62, .46, .3, .2, .12] },
   accordion: { gain: .42, attack: .03, release: .07, vibrato: 0, hiss: .01, twin: .006, overtones: [1, .7, .6, .45, .3, .25, .16, .1, .07] },
   trumpet: { gain: .6, attack: .03, release: .08, vibrato: .003, hiss: .015, overtones: [.75, .9, .8, .55, .4, .26, .16, .09] },
   bassoon: { gain: .52, attack: .03, release: .08, vibrato: .002, hiss: .02, overtones: [.7, 1, .75, .5, .28, .2, .12, .08, .05] },

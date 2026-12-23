@@ -4,7 +4,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createValleyCharacter } from './characters.js';
 import { createLakeWildlife } from './lake-wildlife.js';
 import { createLakeTransformation, DIVE_START, FAREWELL_LEAP, WATER_ENTRY } from './lake-transformation.js';
@@ -215,7 +216,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
   reset();
   mergeRigidParts(THREE, scene);
   return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lake'), ...LAKE_POSE, intro: LAKE_INTRO, renderScene: scene }).complete({
-    music, update, reset,
+    music: MUSIC.lake, update, reset,
     tapTargets: [
       { id: 'rain-cloud', object: weather.cloud, hit: createHitBox(THREE, weather.cloud, { radius: 2.45, y: .41 }),
         onTap() {

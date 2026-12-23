@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { BRIDGE, bridgeDeck, buildBridge } from './bridge.js';
 import { createValleyCharacter } from './characters.js';
 import { createLakeWeather, floodHeight } from './lake-weather.js';
@@ -138,7 +139,7 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({
-    music, update, reset,
+    music: MUSIC.flood, update, reset,
     tapTargets: [
       { ...mother, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
