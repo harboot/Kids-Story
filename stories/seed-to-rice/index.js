@@ -1,4 +1,5 @@
 import { metadata } from './metadata.js';
+import { createDinnerScene } from './dinner-scene.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { createHarvestScene } from './harvest-scene.js';
 import { createKitchenScene } from './kitchen-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'harbour', build: createHarbourScene },
       { id: 'market', build: createMarketScene },
       { id: 'kitchen', build: createKitchenScene },
+      { id: 'dinner', build: createDinnerScene },
     ] };
   },
 };
