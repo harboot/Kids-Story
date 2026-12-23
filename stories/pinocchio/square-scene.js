@@ -9,7 +9,8 @@ import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createCoatPeg } from './workshop.js';
 import { cypressGeometry } from './workshop-scene.js';
@@ -292,7 +293,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.square,
     update(dt) {
       for (const thing of things) thing.update(dt);
       notes.update(dt);

@@ -5,7 +5,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
 import { createCandle } from './workshop.js';
 import { NIGHT, WORKSHOP_LAYOUT, WORKSHOP_VIEW, buildWorkshopSet } from './workshop-scene.js';
@@ -225,7 +226,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.alive,
     update(dt) {
       for (const thing of things) thing.update(dt);
       notes.update(dt);

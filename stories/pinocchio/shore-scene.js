@@ -9,7 +9,8 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBigBlue, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createMoon, createStarrySky, createVillage } from './workshop.js';
 import { createCrab, createFishermanBoat, createLighthouse, createMooredBoats, createShoreDecor, createWaves } from './shore.js';
@@ -305,7 +306,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.shore,
     update(dt) {
       for (const thing of things) thing.update(dt);
       diving.pose();

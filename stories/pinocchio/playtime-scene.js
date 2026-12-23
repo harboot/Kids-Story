@@ -9,7 +9,8 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { mergeColoredParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
 import { createMoon, createStarrySky } from './workshop.js';
@@ -392,7 +393,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (about 18 characters; no face here blinks or talks)
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.playtime,
     update(dt) {
       for (const thing of things) thing.update(dt);
       notes.update(dt);

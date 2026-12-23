@@ -11,7 +11,8 @@ import { createSplash } from '../../core/effects/splash.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBigBlue, createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createBreakingBoat, createDolphins, createGulls, createHomeShore, createRoughSea } from './swim.js';
 
@@ -303,7 +304,7 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
   const things = [sea, swimmers, pinocchio, geppetto, chirpTarget, boat, dolphins, gulls, whale, shore];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
   return template.complete({
-    tapTargets: targets.map(toTapTarget), music,
+    tapTargets: targets.map(toTapTarget), music: MUSIC.swim,
     update(dt) {
       for (const thing of things) thing.update(dt);
       swimmers.pose();

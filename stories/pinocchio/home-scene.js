@@ -7,7 +7,8 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeColoredParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBruno, createChirp, createGeppetto, createMusicNotes, createPinocchio, createStardust, createStella, starGeometry } from './characters.js';
 import { createVillager } from './folk.js';
 import { createWick } from './playtime.js';
@@ -353,7 +354,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (many characters; no face here blinks or talks)
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.home,
     update(dt) {
       for (const thing of things) thing.update(dt);
       story9.pose();

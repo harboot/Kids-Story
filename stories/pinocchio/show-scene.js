@@ -6,7 +6,8 @@ import { addGroup } from '../../core/geometry.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { mergeColoredParts } from './merge-parts.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBruno, createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { buildSquareSet } from './square-scene.js';
 import { createBunting, createCaravan, createGoldCoins, createParasols, createPuppetStage, createStagePuppet } from './stage.js';
@@ -277,7 +278,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (many characters; no face here blinks or talks)
   return template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
-    music,
+    music: MUSIC.show,
     update(dt) {
       for (const thing of things) thing.update(dt);
       notes.update(dt);
