@@ -5,17 +5,20 @@ import story from '../stories/when-i-grow-up/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FIRE_INTRO, FIRE_LAYOUT, FIRE_POSE, FIRE_STEPS, HOSE, HOSE_CINEMATIC, fireGround } from '../stories/when-i-grow-up/firefighter-scene.js';
 import { CHECKUP, CHECKUP_CINEMATIC, DOCTOR_INTRO, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
+import { CROSSING, CROSSING_CINEMATIC, POLICE_INTRO, POLICE_LAYOUT, POLICE_POSE, POLICE_STEPS, policeGround } from '../stories/when-i-grow-up/police-scene.js';
+import { CROSSROADS, CROSS_HILLS, CROSS_HOUSES, CROSS_TREES } from '../stories/when-i-grow-up/crossroads.js';
 import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
   for (const plan of [DOCTOR_INTRO, CHECKUP_CINEMATIC]) assertCameraClear(plan, doctorGround, 30, scale, DOCTOR_POSE);
+  for (const plan of [POLICE_INTRO, CROSSING_CINEMATIC]) assertCameraClear(plan, policeGround, 30, scale, POLICE_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -139,5 +142,42 @@ test('doctor: Teddy comes in on the wagon, is carried to the bed, listened to an
   assert.ok(named(scene, 'Beating heart').visible);
   run(scene, CHECKUP.end);
   assert.ok(!named(scene, 'Beating heart').visible);
+  loader.unload();
+});
+
+test('police: both streets are clear of houses, trees and hills all the way', () => {
+  const clear = (x, z, r, what) => assert.ok(Math.min(Math.abs(x), Math.abs(z)) - r > CROSSROADS.half, `${what} at ${x.toFixed(1)}, ${z.toFixed(1)} stands in a street`);
+  for (const [x, z, , w, d] of CROSS_HOUSES) clear(x, z, Math.hypot(w + .5, d + 1.4) / 2, 'a house');
+  for (const [x, z, w, d] of [CROSSROADS.school, CROSSROADS.station]) { assert.ok(Math.abs(x) - w / 2 > CROSSROADS.half + 1 && Math.abs(z) - d / 2 > CROSSROADS.half + 1); }
+  for (const [x, z] of CROSS_TREES) clear(x, z, 1.4, 'a tree');
+  for (const [x, , z, r] of CROSS_HILLS) clear(x, z, r, 'a hill');
+});
+
+test('police: nobody crosses in front of a moving car, in the opening and at every story tap', () => {
+  const { loader, scene } = buildScene(FACTORIES, 2), S = POLICE_STEPS, half = CROSSROADS.half;
+  const walkers = ['girl', 'boy', 'mum'], cars = ['taxi', 'van', 'car', 'lorry'], ids = ['police-officer', 'girl', 'boy', 'mum', 'little-girl'];
+  const last = Object.fromEntries(ids.map(id => [id, at(scene, id)]));
+  const parts = [];
+  scene.scene.traverse(node => { if (/^(Mother duck|Duckling)$/.test(node.name)) parts.push(node); });
+  assert.equal(parts.length, 5);
+  const point = new THREE.Vector3();
+  const step = () => {
+    scene.update(1 / 60);
+    for (const id of ids) { const now = at(scene, id); assert.ok(now.distanceTo(last[id]) < .2, `${id} jumps`); last[id] = now; }
+    const onRoad = [...walkers.map(id => last[id]), ...parts.map(part => part.getWorldPosition(point).clone())].filter(p => Math.abs(p.z) < half);
+    for (const p of onRoad) for (const id of cars) { const car = at(scene, id); assert.ok(Math.abs(car.x - p.x) > 2.1 || Math.abs(car.z - p.z) > 1.1, `${id} at ${car.x.toFixed(1)} is too close to somebody at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }
+  };
+  for (let i = 0; i < 60 * (S.settle + .2); i++) step();
+  near(at(scene, 'mum'), POLICE_LAYOUT.mum.x, POLICE_LAYOUT.mum.z, .02, 'Mum is with her little girl');
+  const target = scene.tapTargets.find(entry => entry.id === 'police-officer');
+  for (const wait of [.5, 1.7, 2.6, 3.9]) { // whatever the traffic is doing
+    for (let i = 0; i < 60 * wait; i++) step();
+    if (!target.cinematic()) { target.onTap({}); for (let i = 0; i < 60 * 3; i++) step(); }
+    assert.equal(target.cinematic(), CROSSING_CINEMATIC);
+    const before = parts[0].getWorldPosition(new THREE.Vector3()).z;
+    target.onTap({});
+    for (let i = 0; i < 60 * (CROSSING.end + .1); i++) step();
+    assert.ok(parts[0].getWorldPosition(point).z * before < 0, 'the ducks are on the other side');
+  }
   loader.unload();
 });
