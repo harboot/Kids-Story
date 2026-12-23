@@ -11,7 +11,8 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `sky.js` — `createSky` (`tint` mewarnai seluruh langit, untuk fajar), `createSun` (matahari berwajah: `height`, `beam`, `lit`), `createRainbow`.
 - `props.js` — pembantu kecil: reaksi ketuk, instans, `createPropSet`. `audio.js` — semua suara. `music.js` — satu lagu per scene;
   nada Plip (`PLIP`) ikut di setiap scene.
-- Ketuk Plop: `humanView`, sudut pandang tetes air dengan tombol BACK.
+- `friend.js` — `createFriend(plop, sound)`: tiga animasi Plop bergantian saat diketuk. Panggil `step(dt)`, lalu `apply()` setelah pose scene
+  diatur. Kamera tidak berpindah; jangan tambahkan `humanView`.
 
 ## Scene 1 — The Big Blue Sea (`sea-scene.js`)
 
@@ -21,3 +22,12 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
   di 5,4 m (7,9 m di portrait); hanya penyu dan ikan yang boleh lebih dekat. Jangan menutupi arah matahari.
 - `daylight(0..1)`: fajar ke pagi (matahari naik, langit, kabut, cahaya).
 - `TRICKS`: `surf` (Plip berputar di atas `sea.swell`), `rainbow` (`clear`, `sun.beam`, lalu pelangi), `split` (delapan tetes menari dan menyatu).
+
+## Scene 2 — Up, Up and Away (`rising-scene.js`)
+
+- Plip tetap di tengah; grup `World below` (laut, pulau, dan semua yang terbang) turun sejauh `ALTITUDE`.
+- Saluran `vapour` pada pose Plip: pucat, tembus pandang, tanpa kaki. `vapour.js` — `createVapour` (pusaran uap: `amount`, `whirl`, dan
+  gambar `PICTURES` lewat `picture` dan `draw`) dan `createBreeze` (angin sejuk).
+- `sky-life.js` — `SKY_PLACES`, `FLIGHTS`: balon, layang-layang, awan kecil, camar, pesawat; semua lebih dari 10 m dari Plip.
+- `createSeaLife` menerima `places` untuk memakai sebagian benda laut di tempat lain (`RISING_LAYOUT.below`).
+- `TRICKS`: `whirl`, `breeze` (mengembun lalu menguap lagi), `pictures`.

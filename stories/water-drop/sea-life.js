@@ -11,8 +11,8 @@ export const PLACES = Object.freeze({
 const BULK = [['turtle', 1.1, .8], ['fish', 1.4, .6], ['dolphins', 3, 1.4], ['octopus', 1.5, 2.2], ['crab', 1.7, 2.6], ['buoy', 1.1, 3.4], ['sailboat', 3, 7], ['whale', 5, 3.4], ['palms', 5.5, 7.5], ['lighthouse', 3, 11]];
 export const lifeGround = (x, z) => BULK.reduce((top, [name, r, height]) => (Math.hypot(x - PLACES[name][0], z - PLACES[name][1]) < r ? Math.max(top, height) : top), .45);
 
-export function createSeaLife(THREE, scene, kit, sea, { sound = () => {} } = {}) {
-  const { mesh, matte } = kit, own = shapesOf(THREE, kit), set = createPropSet(THREE, scene, sound), P = PLACES;
+export function createSeaLife(THREE, scene, kit, sea, { sound = () => {}, places: P = PLACES } = {}) {
+  const { mesh, matte } = kit, own = shapesOf(THREE, kit), all = createPropSet(THREE, scene, sound), set = { ...all, prop: (id, ...rest) => { if (P[id]) all.prop(id, ...rest); } }; // a later scene takes some of them, at its own places
   const WHITE = 0xffffff, INK = 0x1c2333, RED = 0xe8503c, SUN = 0xffc93c, SAND = 0xf4dca4, WOOD = 0xb87a44;
   /** Two round eyes looking to +z. */
   const eyes = (ball, x, y, z, r) => { for (const s of [-1, 1]) { ball(WHITE, s * x, y, z, r); ball(INK, s * x * 1.02, y, z + r * .62, r * .58); ball(WHITE, s * x * 1.02 - r * .2, y + r * .25, z + r * 1.12, r * .16); } };

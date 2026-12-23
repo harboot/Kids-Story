@@ -11,6 +11,9 @@ const PLIP = theme(3, [C, Am, F, G, C, Em, G, C], '72 76 79 | 81:2 79 | 77 76 77
 // Good morning, Sun!
 const SUNRISE = theme(3, [F, C, Dm, Am, F, G, G, C], '69 72 77 | 76:2 72 | 74 77 81 | 76:3 | 84 81 77 | 79:2 74 | 77:1.5 76:.5 74 | 72:3');
 
+// Up, up and away: long steps into the air.
+const FLY = theme(3, [C, G, Am, Em, F, C, G, C], '67 72 76 | 79:2 74 | 76 81 84 | 83:3 | 81 84 86 | 84:2 79 | 77 79 83 | 84:3');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 /** Broken chords in three: up and down again, like the water. */
 const roll = (instrument = 'harp', level = .32) => ({ instrument, level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1, .8], [1, 2, 1, .9], [1.5, 3, 1, .8], [2, 2, 1, .85], [2.5, 1, .5, .7]] });
@@ -26,5 +29,12 @@ export const MUSIC = Object.freeze({
     play(SUNRISE, lead('horn', .46), pad(.22), roll('harp', .28), bass3(), surf(.4)),
     play(PLIP, lead('marimba', .9), oomPah3('pizzicato', .36), bass3(), tambourine3(.07), twinkle(.09)),
     play(SUNRISE, lead('flute', .42), lead('glockenspiel', .16, { ...up, ...right }), pad(.2), roll(), bass3(), tambourine3(.08), surf(.4)),
+  ] }),
+  rising: piece({ beat: .4, room: .2, sections: [
+    play(FLY, lead('harp', .8), pad(.2), bass3(.35), surf(.55)),
+    play(FLY, lead('flute', .5), roll('harp', .3), pad(.14), bass3(.4), twinkle(.08)),
+    play(PLIP, lead('clarinet', .46), second('voice', .2), roll('marimba', .3), bass3(), surf(.4)),
+    play(SUNRISE, lead('fiddle', .42), oomPah3('pizzicato', .34), bass3(), tambourine3(.07)),
+    play(FLY, lead('flute', .42), lead('glockenspiel', .15, { ...up, ...right }), pad(.22), roll(), bass3(), tambourine3(.08), surf(.35)),
   ] }),
 });

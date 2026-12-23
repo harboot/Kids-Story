@@ -7,9 +7,10 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { createStorySound } from './audio.js';
 import { dropPose } from './camera.js';
 import { createDrop, createLittleDrops } from './drop.js';
+import { createFriend } from './friend.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { TAU, arc, createReaction, lerp } from './props.js';
+import { TAU, arc, lerp } from './props.js';
 import { createSeaLife, lifeGround, PLACES } from './sea-life.js';
 import { addFarIslands, createSea } from './sea.js';
 import { createRainbow, createSky, createSun } from './sky.js';
@@ -21,7 +22,6 @@ import { createRainbow, createSky, createSun } from './sky.js';
 // into eight little drops that dance and flow together again.
 export const SEA_LAYOUT = Object.freeze({
   plip: Object.freeze({ x: 0, z: 0, yaw: .1 }), plop: Object.freeze({ x: -2.1, z: .5, yaw: .5 }), sun: Object.freeze([-15.5, -62]), sunHeight: 11.5,
-  eyes: Object.freeze({ eye: Object.freeze([-2.2, 1.3, 1.7]), look: Object.freeze([-.3, 1.55, 0]) }), // what Plop sees
 });
 const L = SEA_LAYOUT, FLOAT = .2; // how deep they sit in the water
 export const SEA_STEPS = Object.freeze({ rise: [0, 5.4], beam: [3, 11.6], wake: [3.7, 4.4], stretch: [4.6, 5.6], greet: [6, 6.9], lift: [7, 8.5], down: [9, 10.4], warm: [9.9, 11.2], hop: [11.3, 12.3], cheer: [11.5, 12.8], settle: 13.9 });
@@ -61,7 +61,7 @@ export function createSeaScene({ THREE, scene, audio, reducedMotion = () => fals
   const sea = createSea(THREE, scene, { sunAt: L.sun, shallows: [[...PLACES.palms, 13], [...PLACES.lighthouse, 8], [...PLACES.crab, 4.5]] }), life = createSeaLife(THREE, scene, kit, sea, { sound });
   addFarIslands(THREE, scene);
   const plip = createDrop(THREE, scene, kit, 'plip', { sound }), plop = createDrop(THREE, scene, kit, 'plop', { sound }), little = createLittleDrops(THREE, scene);
-  const rainbow = createRainbow(THREE, scene, { from: [.35, .5, -1.1], radius: 2.7 }), sparkles = createSparkles(THREE, scene, { count: 60 }), giggle = createReaction(() => sound('giggle'));
+  const rainbow = createRainbow(THREE, scene, { from: [.35, .5, -1.1], radius: 2.7 }), sparkles = createSparkles(THREE, scene, { count: 60 }), friend = createFriend(plop, sound);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
@@ -107,12 +107,12 @@ export function createSeaScene({ THREE, scene, audio, reducedMotion = () => fals
 
   function work(n) {
     if (n >= TRICKS[now].end) { trick.stop(); return false; }
-    const I = TRICKS[now], home = L.plip, cheer = hold(n, I.cheer, .7), friend = { left: 0, right: 0, open: 0, hop: 0 };
+    const I = TRICKS[now], home = L.plip, cheer = hold(n, I.cheer, .7), pal = { left: 0, right: 0, open: 0, hop: 0 };
     if (now === 'surf') { // round and round on top of a wave that travels with Plip
       const a = TAU * I.turns * smooth(part(n, I.ride)), up = smooth(part(n, I.rise)) * (1 - smooth(part(n, I.fall))), riding = hold(n, I.ride, .7), x = home.x + I.radius * (1 - Math.cos(a)), z = home.z + I.radius * Math.sin(a), arms = .55 * hold(n, I.arms, .7);
       Object.assign(sea.swell, { x, z, width: 1.7, height: I.height * up });
       floating(plip, { x, z, yaw: home.yaw + a }, { left: Math.max(arms, cheer), right: Math.max(arms, cheer), open: hold(n, [1.4, 7.4], .4), lean: .16 * riding, roll: -.22 * riding, squash: .06 * riding });
-      Object.assign(friend, { left: hold(n, [2, 5.6], .7), right: hold(n, [2, 5.6], .7), open: hold(n, [2, 5.6], .4) });
+      Object.assign(pal, { left: hold(n, [2, 5.6], .7), right: hold(n, [2, 5.6], .7), open: hold(n, [2, 5.6], .4) });
       if (trick.passed(I.rise[0])) sound('swell');
       if (trick.passed(2) || trick.passed(4.4)) sound('giggle');
       for (const at of [2.4, 3.4, 4.4, 5.2]) if (trick.passed(at)) sparkle(x, sea.wave(x, z) + .1, z, 0xffffff, 8);
@@ -121,7 +121,7 @@ export function createSeaScene({ THREE, scene, audio, reducedMotion = () => fals
       const clear = hold(n, I.clear, .9), arms = .6 * hold(n, I.arms, .7);
       sun.beam = hold(n, I.beam, .7); rainbow.show(smooth(part(n, I.grow)), smooth(part(n, I.fade)));
       floating(plip, home, { clear, warm: .35 * sun.beam, left: Math.max(arms, cheer), right: Math.max(arms, cheer), open: Math.max(hold(n, I.arms, .4), cheer), squash: -.05 * clear });
-      Object.assign(friend, { left: hold(n, [3.6, 5.6], .7), right: hold(n, [3.6, 5.6], .7), open: hold(n, [3.4, 5.6], .4), hop: arc(part(n, [4.2, 5]), .4) });
+      Object.assign(pal, { left: hold(n, [3.6, 5.6], .7), right: hold(n, [3.6, 5.6], .7), open: hold(n, [3.4, 5.6], .4), hop: arc(part(n, [4.2, 5]), .4) });
       if (trick.passed(I.beam[0])) sound('shine');
       if (trick.passed(I.grow[0])) sound('rainbow');
       if (trick.passed(I.grow[1])) { sound('cheer'); sparkle(5.7, 1, -1.1, 0xfff0a0); }
@@ -131,34 +131,34 @@ export function createSeaScene({ THREE, scene, audio, reducedMotion = () => fals
       if (shown) { const turn = TAU * I.laps * smooth(part(n, I.dance)), low = sea.wave(0, 0) - .06, small = .4 * smooth(part(n, I.out) * 1.6) * (1 - back);
         little.show(i => { const a = i / little.count * TAU + turn, r = I.ring * out, beat = hold(n, I.dance, .5) * Math.abs(Math.sin(n * 3.4 + i % 2 * Math.PI / 2)); return [[Math.sin(a) * r, low + .55 * beat + .5 * arc(part(n, I.out), 1) + .5 * arc(part(n, I.back), 1), Math.cos(a) * r], Math.max(.0001, small), a]; });
       } else little.hide();
-      Object.assign(friend, { left: hold(n, [2, 5.6], .7), right: hold(n, [2, 5.6], .7), open: hold(n, [1.2, 5.6], .4), hop: .25 * hold(n, I.dance, .5) * Math.abs(Math.sin(n * 3.4)) });
+      Object.assign(pal, { left: hold(n, [2, 5.6], .7), right: hold(n, [2, 5.6], .7), open: hold(n, [1.2, 5.6], .4), hop: .25 * hold(n, I.dance, .5) * Math.abs(Math.sin(n * 3.4)) });
       if (trick.passed(I.out[0])) { sound('split'); sparkle(0, 1.2, 0, 0xc8f2ff); }
       if (trick.passed(I.dance[0] + .3)) sound('dance');
       if (trick.passed(I.back[0])) sound('join');
       if (trick.passed(I.pop[1])) { sound('cheer'); sparkle(0, 1.6, .2, 0xffe07a); }
     }
-    floating(plop, L.plop, friend);
+    floating(plop, L.plop, pal);
     return true;
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), k = giggle.step(step);
+    const step = dt > 0 ? dt : 0, t = clock.update(step); friend.step(step);
     if (!clock.settled) opening(t);
     else { daylight(1); sea.mist = .5; if (!(trick.update(step) >= 0 && trick.active && work(trick.t))) { floating(plip, L.plip); floating(plop, L.plop); } }
-    if (k > 0) { const p = plop.pose; p.y += .45 * k * Math.abs(Math.sin(t * 5)); p.left = Math.max(p.left, k); p.right = Math.max(p.right, k); p.open = Math.max(p.open, k); p.sleep *= 1 - k; }
+    friend.apply();
     sun.lit[1] = plip.pose.y + 1;
     for (const thing of [plip, plop, sun, sky, sea, life, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, trick, giggle, plip, plop, sun, sky, sea, life]) thing.reset();
+    for (const thing of [clock, trick, friend, plip, plop, sun, sky, sea, life]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: { targetIds: [plop.id], objects: [plop.object], position: [...L.eyes.eye], target: [...L.eyes.look] }, ...template.complete({ update, reset, music: MUSIC.sea, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.sea, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
-    { ...targetOf(plop), onTap: giggle.onTap },
+    { ...targetOf(plop), onTap: friend.onTap },
     ...[sun, ...life.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
