@@ -135,3 +135,7 @@ the tower and off scene 4's stream, and the tall ones sit where no opening flies
 - Pohon khusus lembah (`addValleyTree`): ek lebar, birch, poplar, dan apel liar berbunga. Celah matahari (`SUN_GAPS`) tetap bebas pohon.
 - Pondok (`valley.js`): dinding batu kali dan kayu, atap rumput bertekstur, jendela berdaun, kotak bunga, mawar rambat, pintu lengkung yang benar. Pagar terbuka di jalan masuk. Danau punya batu tepi, alang-alang, dan teratai.
 - Scene 7 saja (`addWildLife`, `WILD_PROPS`): batang tumbang berjamur, batu berlumut, semak, pakis, rusa dan anaknya, landak, katak. Tumpukan kayu dan batu bangunan berkurang saat pondok dibangun.
+
+## Tanah bermotif di semua scene luar (pengguna, 2026-12-23)
+- `ground.js`: tanah satu mesh dengan warna per segitiga untuk kebun (scene 1 dan 10: rumput, tanah kebun, jalan, bukit), lapangan menara (scene 2, 4, 8: `addClearingGround`, warnanya mengikuti `grass` dan `moss` tiap waktu) dan hutan (scene 3: jalan, tepi sungai, lumut, cahaya matahari). Jalan, tanah, lumut, dan cahaya adalah bagian dari motif, bukan bercak datar di atas rumput.
+- Bukit kebun memakai bentuk dan tinggi yang sama seperti sebelumnya, jadi matahari rendah tetap terlihat.
