@@ -7,8 +7,8 @@ import { createWalkCycle, walkPose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 // The people of The Ugly Duckling (original designs): the old woman of the cottage
-// (scene 4), the farmer and his child (scene 6) and two children at the park lake
-// (scene 8). Each is a Universal Humanoid scaled up (`PERSON_SCALE`) so the birds keep
+// (scene 5), the farmer and his child (scene 7) and two children at the park lake
+// (scene 9). Each is a Universal Humanoid scaled up (`PERSON_SCALE`) so the birds keep
 // the size of a child's toy beside them, with clothes of their own on the rig's joints.
 export const PERSON_SCALE = 1.45;
 //   name, height, skin, top, bottom, hair style, hair colour, dress colour (null: trousers)
@@ -115,4 +115,20 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       face.update(dt, { expression, talking });
     },
   };
+}
+
+/** Bread crumbs tossed from a child's hand over the water (toward -z): show(k), k from 0 to 1 (hidden outside). */
+export function createCrumbs(THREE, kit, scene, from) {
+  const group = addGroup(THREE, scene, 'Crumbs');
+  const bits = Array.from({ length: 8 }, (_, i) => {
+    const bit = kit.mesh(kit.round, kit.matte(0xe8c88a), 0, 0, 0, .05, .04, .05, group);
+    bit.name = 'Crumb';
+    return { bit, spread: (i - 3.5) * .22, far: 2.4 + (i % 3) * .6 };
+  });
+  return { group,
+    show(at) {
+      group.visible = at >= 0 && at <= 1;
+      const k = Math.max(0, Math.min(1, at));
+      for (const { bit, spread, far } of bits) bit.position.set(from[0] + spread * k, 1.3 + 1.2 * Math.sin(Math.PI * k) * (1 - k * .2) - 1.25 * k * k, from[2] - far * k);
+    } };
 }

@@ -13,7 +13,7 @@ import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 import { createFarmyard, YARD, yardGround } from './yard.js';
 
-// Scene 2: the farmyard at hot midday. Mother Duck leads her ducklings in through the
+// Scene 3: the farmyard at hot midday. Mother Duck leads her ducklings in through the
 // gate in a line; the big grey one waddles last and stumbles. The farm ducks, the
 // rooster and the turkey turn and laugh at him ("Look at that big ugly one!"); the
 // yellow ducklings giggle too and run off to the pond. He stops and hangs his head,

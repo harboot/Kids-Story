@@ -20,6 +20,11 @@ export const SOUNDS = Object.freeze({
   rustle: [noise(80, 66, .5, .03, 0, 1.2, .08), ...bell([79, 84], .02, { step: .15 })],
   splash: [noise(84, 60, .5, .032, 0, 1.4), ...bell([84, 88], .02, { step: .1 })],
   bloom: bell([84, 88, 91, 96], .02, { step: .12, duration: .3 }),
+  // The first swim: little ones plopping in, the big splash, a smooth glide and a dive.
+  plop: [noise(80, 60, .16, .03, 0, 2), tone(70, 84, .12, .026, .05)],
+  bigSplash: [noise(82, 52, .8, .042, 0, .9), noise(90, 66, .5, .028, .12, 1.3), tone(58, 76, .25, .026, .04)],
+  glide: [noise(76, 82, 1.3, .016, 0, 1.2, .3), ...bell([72, 76, 79, 84, 88], .022, { step: .22, duration: .45 })],
+  bubbles: Array.from({ length: 7 }, (_, i) => tone(74 + (i % 3) * 5, 84 + (i % 3) * 5, .07, .022, .1 + i * .12)),
   // The farmyard.
   laugh: Array.from({ length: 6 }, (_, i) => noise(66 - (i % 2) * 3, 60, .1, .03, i * .16, 3)),
   giggle: Array.from({ length: 5 }, (_, i) => tone(92 - i, 96 - i, .07, .022, i * .12)),
@@ -44,6 +49,9 @@ export const SOUNDS = Object.freeze({
   yip: [tone(84, 90, .08, .026), tone(86, 92, .08, .024, .16)],
   // Spring: a lamb's bleat.
   baa: [noise(66, 62, .35, .026, 0, 2.5, .12), noise(68, 62, .3, .022, .4, 2.5, .12)],
+  // Home: the flock lifting off together, and a paper boat bobbing.
+  takeoff: [...Array.from({ length: 7 }, (_, i) => noise(78, 64, .16, .03, i * .17, 1.4)), ...bell([67, 72, 76, 79, 84], .022, { step: .2, duration: .5 })],
+  bob: [tone(72, 78, .14, .024), tone(76, 82, .14, .022, .22), noise(80, 70, .3, .016, .1, 1.4)],
   // The park: children clapping and cheering.
   clap: [...Array.from({ length: 8 }, (_, i) => noise(90, 80, .05, .03, i * .2 + (i % 2) * .06, 6)), ...bell([79, 84, 88], .02, { step: .16, duration: .4 })],
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],

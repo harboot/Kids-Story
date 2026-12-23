@@ -8,8 +8,8 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound, music } from './audio.js';
 import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
-import { addLilyPad } from './flora.js';
 import { metadata } from './metadata.js';
+import { createDragonfly, createFrog, createLilies } from './moat-life.js';
 import { createMoatBank, MOAT, moatGround } from './moat.js';
 import { addSkyDome } from './sky.js';
 
@@ -38,8 +38,6 @@ export const HATCH_LAYOUT = Object.freeze({
 });
 const L = HATCH_LAYOUT;
 const NEST_FLOOR = .1;
-// The frog sits on top of its stone (stone top about .5; moat.js addStone size .6, y -.1), not sunk into it.
-const FROG_Y = .46;
 const WELCOME_WALK = .8;
 const walkOff = createPathMover([L.mother.nest, [-.9, 0, .35], L.mother.side]);
 const greyPath = createPathMover([[L.bigEgg[0], 0, L.bigEgg[1]], [.15, 0, -.4], L.grey.out]);
@@ -130,7 +128,7 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hatch'),
     renderScene: scene, ...HATCH_POSE, intro: HATCH_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round, box } = kit;
+  const { mesh, matte, round } = kit;
   setupSceneLighting(THREE, scene, {
     sky: 0xd8ecf4, fog: [26, 80], fogColor: 0xe4f0ee,
     hemisphere: [0xfff6e0, 0x7a9a5a, 1.9],
@@ -154,39 +152,9 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
   const chicks = L.eggs.map(([x, z]) => createBird(THREE, scene, kit, 'chick', x, z, 0, sound, { tapSound: 'peep', parent: brood }));
   const grey = createBird(THREE, scene, kit, 'ugly', L.bigEgg[0], L.bigEgg[1], 0, sound, { tapSound: 'cheep', parent: greyHome });
 
-  // A dragonfly that darts over the water, and a frog on its stone.
-  const dragonfly = addGroup(THREE, scene, 'Dragonfly', MOAT.dragonfly.x, 1.2, MOAT.dragonfly.z);
-  mesh(box, matte(0x2f7ab8), 0, 0, 0, .05, .05, .42, dragonfly);
-  mesh(round, matte(0x3a9ad0), 0, .01, .22, .06, .06, .06, dragonfly);
-  const dragonWings = [-1, 1].map(side => {
-    const wing = addGroup(THREE, dragonfly, 'Dragonfly wing', side * .03, .03, .05);
-    const film = new THREE.MeshLambertMaterial({ color: 0xdff4ff, transparent: true, opacity: .6 });
-    mesh(box, film, side * .2, 0, 0, .4, .01, .09, wing);
-    mesh(box, film, side * .18, 0, -.12, .34, .01, .08, wing);
-    return wing;
-  });
-  const frog = addGroup(THREE, scene, 'Frog', MOAT.frogStone.x, FROG_Y, MOAT.frogStone.z, .9);
-  const green = matte(0x5fa84a);
-  mesh(round, green, 0, .14, 0, .24, .15, .27, frog);
-  mesh(round, matte(0xd8e8a0), 0, .1, .1, .18, .1, .18, frog);
-  for (const side of [-1, 1]) {
-    mesh(round, green, side * .13, .27, .14, .09, .09, .09, frog);
-    mesh(round, matte(0x1f2a1a), side * .15, .3, .2, .04, .04, .04, frog);
-    mesh(round, green, side * .22, .06, -.1, .14, .06, .12, frog);
-  }
-  // A lily pad flower that opens, and a fish that leaps beside it.
-  const lilies = addGroup(THREE, scene, 'Water lilies', MOAT.lilies.x, 0, MOAT.lilies.z);
-  addLilyPad(THREE, kit, lilies, 0, .03, 0, .6);
-  addLilyPad(THREE, kit, lilies, .9, .03, .5, .45);
-  const bloom = addGroup(THREE, lilies, 'Lily flower', 0, .05, 0);
-  for (let k = 0; k < 6; k++) {
-    const petal = addGroup(THREE, bloom, 'Lily petal', 0, 0, 0, k * 1.047);
-    mesh(round, matte(0xfbe4ee), 0, .06, .12, .07, .04, .13, petal);
-  }
-  mesh(round, matte(0xf6d24a), 0, .07, 0, .06, .04, .06, bloom);
-  const fish = addGroup(THREE, scene, 'Leaping fish', MOAT.lilies.x + .5, 0, MOAT.lilies.z + 1.1, 1.2);
-  mesh(round, matte(0xf29a3a), 0, 0, 0, .09, .14, .28, fish);
-  mesh(kit.facet, matte(0xf2b45a), 0, 0, -.3, .02, .12, .1, fish);
+  // A dragonfly that darts over the water, a frog on its stone, and a lily pad flower that
+  // opens while a fish leaps beside it (moat-life.js).
+  const dragonfly = createDragonfly(THREE, scene, kit), frog = createFrog(THREE, scene, kit), lilies = createLilies(THREE, scene, kit, MOAT.lilies);
   // Soft down floating up as the shells break.
   const down = Array.from({ length: 6 }, () => {
     const fluff = mesh(round, matte(0xfffaf0), 0, 0, 0, .05, .04, .05, scene);
@@ -203,15 +171,13 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     start() { flapAgain.start(); sound('cheep'); },
     react() { grey.onTap(); },
   });
-  const hopAll = createActionClock(2.2), bounce = createActionClock(2.3), leap = createActionClock(2.2);
-  const dart = createActionClock(2.6), openUp = createActionClock(2.4);
-  let motherHeading = 0, greyHeading = 0, idle = 0, rock = 0, buzz = 0;
+  const hopAll = createActionClock(2.2), bounce = createActionClock(2.3);
+  let motherHeading = 0, greyHeading = 0, idle = 0, rock = 0;
   const chickHeadings = chicks.map(() => 0);
 
   function update(dt) {
     idle += dt;
     rock += dt * 12;
-    buzz += dt * 22;
     const t = clock.update(dt), again = flapAgain.update(dt), settled = clock.settled;
     const at = step => settled || t >= step;
     if (!reducedMotion()) {
@@ -321,27 +287,13 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
       fluff.scale.setScalar(.05 * (1 - k) + .01);
     });
 
-    // The dragonfly patrols over the water; a tap sends it on a wide loop.
-    const d = dart.update(dt), dK = d < 0 ? 0 : hold(d, [0, 1.9], .5);
-    const a = idle * .6 + (d < 0 ? 0 : Math.PI * 2 * smooth(d / 2.4)); // one full loop: no jump when it ends
-    dragonfly.position.set(MOAT.dragonfly.x + Math.cos(a) * (.8 + 1.4 * dK), 1.1 + .2 * Math.sin(idle * 1.7) + .6 * dK, MOAT.dragonfly.z + Math.sin(a) * (.8 + 1.4 * dK));
-    dragonfly.rotation.y = -a;
-    dragonWings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * .22 * Math.sin(buzz); });
-
-    // Props: the yellow ducklings hop and peep, the burdock leaves bounce, the frog
-    // leaps, the lily opens while a fish jumps.
+    // Props: the yellow ducklings hop and peep, the burdock leaves bounce; the
+    // dragonfly, the frog and the lilies look after themselves.
     const h = hopAll.update(dt);
     if (h >= 0) chicks.forEach((chick, i) => { chick.model.position.y += chick.scale * .25 * hold(h, [0, 1.8], .3) * Math.abs(Math.sin(h * 5 + i)); });
     const b = bounce.update(dt), bK = b < 0 ? 0 : hold(b, [0, 1.9], .45);
     set.burdock.leaves.forEach((leaf, i) => { leaf.rotation.x = leaf.userData.lean + .03 * Math.sin(idle * .9 + i) + .25 * bK * Math.sin(b * 5 + i); });
-    const f = leap.update(dt), fK = f < 0 ? 0 : hold(f, [0, 1.8], .35);
-    frog.position.y = FROG_Y + .7 * fK * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
-    frog.rotation.y = .9 + (f < 0 ? 0 : Math.PI * 2 * smooth(f / 2.2)); // a full turn in the air
-    const o = openUp.update(dt), oK = o < 0 ? 0 : hold(o, [0, 2], .5);
-    bloom.children.forEach((petal, i) => { if (petal.name === 'Lily petal') petal.rotation.x = -.5 * oK - .05 * Math.sin(idle + i); });
-    bloom.scale.setScalar(1 + .4 * oK);
-    fish.visible = o >= 0 && o < 1.4;
-    if (fish.visible) { const k = o / 1.4; fish.position.y = -.1 + .9 * Math.sin(Math.PI * k); fish.rotation.x = -1.2 + 2.4 * k; }
+    for (const life of [dragonfly, frog, lilies]) life.update(dt);
   }
   // The egg rocks (a phase clock), then its top pops off and lands upside down beside it.
   function animateEgg(egg, t, settled, crackAt, wobbleFor, dt) {
@@ -353,11 +305,11 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function reset() {
-    idle = rock = buzz = 0;
+    idle = rock = 0;
     motherHeading = 0;
     greyHeading = 0;
     chickHeadings.fill(0);
-    for (const action of [clock, flapAgain, storyTap, hopAll, bounce, leap, dart, openUp]) action.reset();
+    for (const action of [clock, flapAgain, storyTap, hopAll, bounce, dragonfly, frog, lilies]) action.reset();
     for (const bird of [mother, grey, ...chicks]) bird.reset();
     update(0);
   }
@@ -372,9 +324,9 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
       { ...mother, id: 'mother-duck' },
       { id: 'yellow-ducklings', object: brood, hit: chicks[0].hit, onTap() { hopAll.start(); sound('peeps'); chicks.forEach(chick => chick.react()); } },
       prop('burdock', set.burdock.plant, 1.4, 1.4, bounce, 'rustle'),
-      prop('frog', frog, .7, .2, leap, 'croak'),
-      prop('dragonfly', dragonfly, .7, 0, dart, 'buzz'),
-      prop('water-lilies', lilies, 1, .1, openUp, 'bloom'),
+      prop('frog', frog.object, .7, .2, frog, 'croak'),
+      prop('dragonfly', dragonfly.object, .7, 0, dragonfly, 'buzz'),
+      prop('water-lilies', lilies.object, 1, .1, lilies, 'bloom'),
     ].map(toTapTarget),
   });
 }

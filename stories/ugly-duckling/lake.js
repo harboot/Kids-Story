@@ -2,9 +2,9 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, lakeTint } from './ground.js';
 import { addAlder, addHills, addReeds, addStone, addWillow } from './flora.js';
 
-// Scenes 5 and 6 share this set: a quiet lake at the edge of a forest. In late autumn
-// (scene 5) the willows and alders are gold and red, leaves float on the water and thin
-// mist lies over it; in winter (scene 6) the same lake is frozen, the ground is under
+// Scenes 6 and 7 share this set: a quiet lake at the edge of a forest. In late autumn
+// (scene 6) the willows and alders are gold and red, leaves float on the water and thin
+// mist lies over it; in winter (scene 7) the same lake is frozen, the ground is under
 // snow and the trees are bare. The lake opens to the west-north-west, where the sun sets.
 export const LAKE = Object.freeze({
   center: [-2, -5], radius: [11, 8],

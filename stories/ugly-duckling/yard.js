@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, yardTint } from './ground.js';
 import { addAlder, addFence, addFlowers, addHills, addReeds, addShrub, addStone } from './flora.js';
 
-// Scene 2's set: the farmyard at hot midday. A worn dirt yard in the middle, a red
+// Scene 3's set: the farmyard at hot midday. A worn dirt yard in the middle, a red
 // barn to the north, a duck pond to the east, the well, the hen house, hay bales, a
 // water trough and the pig pen round the edge, all inside a rail fence whose gate
 // (south-west) lets the duck family in.

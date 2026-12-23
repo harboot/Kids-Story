@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, orchardTint } from './ground.js';
 import { addAppleTree, addFence, addFlowers, addHills, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
-// Scene 7's set: a fresh spring morning on the farm. The farmer's little barn stands on
+// Scene 8's set: a fresh spring morning on the farm. The farmer's little barn stands on
 // the meadow with its doors open to the east; blossoming apple trees grow between it and
 // a grassy knoll to the north, and beyond the knoll, lower down, lies the park lake
 // where three swans swim. A brook runs from the orchard to the lake.

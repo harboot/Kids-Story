@@ -3,7 +3,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 // Farm animals of The Ugly Duckling that act in a scene: the rooster and the hen
-// (one rig, scene 2 and scene 4), the turkey whose tail fans out, and the cat (scene 4).
+// (one rig, scene 3 and scene 5), the turkey whose tail fans out, and the cat (scene 5).
 // Like the birds (birds.js) they face +z, stand on y = 0 and blend a tap reaction
 // (eased, so a tap mid-reaction never jumps) on top of the pose a scene sets.
 

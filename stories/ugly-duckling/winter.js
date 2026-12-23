@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { addFence, addReeds, addShrub } from './flora.js';
 import { lakeGround } from './lake.js';
 
-// Scene 6's extras on the frozen lake set (lake.js with `winter`): the farmer's
+// Scene 7's extras on the frozen lake set (lake.js with `winter`): the farmer's
 // cottage on the south-east shore with a glowing yellow window and a smoking chimney,
 // its snowy fence and woodpile, a snowman and a snowy bush where a fox hides.
 export const WINTER = Object.freeze({

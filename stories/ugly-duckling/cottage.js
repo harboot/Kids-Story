@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 
-// Scene 4's set: inside the old woman's cottage on a rainy autumn night. One warm room
+// Scene 5's set: inside the old woman's cottage on a rainy autumn night. One warm room
 // (x ±6, z ±5): the fireplace with its fire in the north wall, the rain-streaked window
 // beside it, the door (ajar) in the west wall, a rocking chair by the fire, a rag rug,
 // the hen's basket, a table with a teapot and a lamp, a dresser with plates, hanging

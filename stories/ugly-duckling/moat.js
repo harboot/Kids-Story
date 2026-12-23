@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSetGround, moatTint } from './ground.js';
 import { addAlder, addBurdock, addFence, addFlowers, addHills, addLilyPad, addReeds, addShrub, addStone, addWillow } from './flora.js';
 
-// Scene 1's set: the grassy bank of an old farmhouse's moat on an early summer
+// The set of scenes 1 and 2: the grassy bank of an old farmhouse's moat on an early summer
 // morning. Mother Duck's nest sits at the centre under big burdock leaves; the moat
 // runs north–south to the west (x < -3.4) with lily pads, reeds and a willow leaning
 // over the water; across it stand the old farmhouse and its stone wall. Meadow,
@@ -22,6 +22,9 @@ export const MOAT = Object.freeze({
 });
 const M = MOAT;
 
+const PADS = [[-5.2, -.2, .5, 0xf6c6dc], [-5.9, -1.3, .42, 0], [-6.6, .4, .55, 0xffffff], [-4.8, 2.6, .4, 0], [-7.2, -2.6, .5, 0xf6c6dc],
+  [-5.4, 4.4, .45, 0], [-6.8, 3.2, .38, 0xffffff], [-4.9, -3.6, .44, 0], [-7.6, 6, .5, 0], [-6.2, -5.6, .46, 0xf6c6dc]];
+
 /** The moat's west bank line at z (it bends a little). */
 export const moatEdge = z => M.water.x + M.water.width / 2 + .5 * Math.sin(z * .22);
 
@@ -37,7 +40,8 @@ export function moatGround(x, z) {
   return 0;
 }
 
-export function createMoatBank(THREE, scene, kit) {
+/** The set. `pads` replaces the lily pads on the water ([x, z, size, flower] each) where a scene needs room to swim. */
+export function createMoatBank(THREE, scene, kit, { pads = PADS } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Moat bank');
   // One patterned floor: greens, clover, daisies, a worn path to the water and the moat's bed.
@@ -57,8 +61,7 @@ export function createMoatBank(THREE, scene, kit) {
     const z = -18 + i * 1.4, x = moatEdge(z) - M.water.width / 2 - 2 + (i * .73) % 4;
     mesh(box, sparkle, x, .03, z, .04, .01, .5, moat);
   }
-  for (const [x, z, s, f] of [[-5.2, -.2, .5, 0xf6c6dc], [-5.9, -1.3, .42, 0], [-6.6, .4, .55, 0xffffff], [-4.8, 2.6, .4, 0], [-7.2, -2.6, .5, 0xf6c6dc],
-    [-5.4, 4.4, .45, 0], [-6.8, 3.2, .38, 0xffffff], [-4.9, -3.6, .44, 0], [-7.6, 6, .5, 0], [-6.2, -5.6, .46, 0xf6c6dc]]) addLilyPad(THREE, kit, moat, x, .03, z, s, f);
+  for (const [x, z, s, f] of pads) addLilyPad(THREE, kit, moat, x, .03, z, s, f);
   // Reeds and cattails along both banks, and stones at the water's edge.
   for (let i = 0; i < 20; i++) {
     const z = -14 + i * 1.5 + (i % 3) * .3;

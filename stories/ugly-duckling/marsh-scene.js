@@ -13,7 +13,7 @@ import { createMarsh, MARSH, marshGround } from './marsh.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 
-// Scene 3: a wide reed marsh in the golden late afternoon. The grey duckling slips
+// Scene 4: a wide reed marsh in the golden late afternoon. The grey duckling slips
 // under the farm's old fence and runs through the tall reeds to the water. Three wild
 // ducks swim past; he steps toward them, flapping hopefully, but they glance at him,
 // take off and fly away without him, over the reeds to the far pool. He hops onto a fallen log, sits, hangs his head,

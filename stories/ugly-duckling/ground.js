@@ -22,7 +22,7 @@ export function createSetGround(THREE, parent, { size, tint, height, hole, y = G
 /** A soft, wavy edge in [-1, 1] so patch borders are not perfect circles. */
 const wobble = (x, z) => Math.sin(x * 1.3 + z * .7) * .5 + Math.sin(z * 1.9 - x * .4) * .5;
 
-/** Scene 1, the moat bank on an early summer morning. */
+/** Scenes 1 and 2, the moat bank on an early summer morning. */
 export function moatTint(M, moatEdge) {
   const greens = [0x7aa452, 0x83ac58, 0x8cb45e, 0x96bc64];
   return (x, z, h) => {
@@ -41,7 +41,7 @@ export function moatTint(M, moatEdge) {
   };
 }
 
-/** Scene 2, the farmyard at hot midday: trodden dirt in the middle, grass round it. */
+/** Scene 3, the farmyard at hot midday: trodden dirt in the middle, grass round it. */
 export function yardTint(Y) {
   const grass = [0x86a852, 0x8fb058, 0x98b862, 0xa2c06a];
   const dirt = [0xbe9f6e, 0xc6aa78, 0xceb482, 0xd6be8c];
@@ -67,7 +67,7 @@ export function yardTint(Y) {
   };
 }
 
-/** Scene 3, the reed marsh in golden late afternoon. */
+/** Scene 4, the reed marsh in golden late afternoon. */
 export function marshTint(M) {
   const greens = [0x84a056, 0x8ca85c, 0x96ae62, 0xa0b468];
   return (x, z, h) => {
@@ -84,7 +84,7 @@ export function marshTint(M) {
   };
 }
 
-/** Scenes 5 and 6, the lake shore: autumn leaves, or winter snow. */
+/** Scenes 6 and 7, the lake shore: autumn leaves, or winter snow. */
 export function lakeTint(L, winter) {
   const [cx, cz] = L.center, [rx, rz] = L.radius;
   const trees = [...L.willows, ...L.alders];
@@ -112,7 +112,7 @@ export function lakeTint(L, winter) {
   };
 }
 
-/** Scene 7, the spring meadow: fresh greens, flowers, petals under the apple trees. */
+/** Scene 8, the spring meadow: fresh greens, flowers, petals under the apple trees. */
 export function orchardTint(O, brook) {
   const greens = [0x84bc56, 0x8cc45c, 0x96cc62, 0x9fd068];
   const P = O.lake, K = O.knoll, B = O.barn;
@@ -131,7 +131,7 @@ export function orchardTint(O, brook) {
   };
 }
 
-/** Scene 8, the park lawn: mown stripes, clover, a damp edge round the lake. */
+/** Scenes 9 and 10, the park lawn: mown stripes, clover, a damp edge round the lake. */
 export function parkTint(PK, brook) {
   const [cx, cz] = PK.center, [rx, rz] = PK.radius;
   return (x, z, h) => {

@@ -1,27 +1,79 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createNeckTube, featherGeometry, loftGeometry, mixTable, scaleTable, sectionAt, skinPoint, webGeometry } from './bird-shapes.js';
 
-// The birds of The Ugly Duckling: one small rig for every duck, duckling and swan
-// (original designs, faceted low poly). A bird faces +z with its feet at y = 0 and is
-// built from joint groups that `pose()` turns each frame:
-//   object › model › body › (tail, wings, neck › … › head › beak, eyes, brows), legs
-// KINDS sets the proportions and colours; `growth` (0…1) blends the grey duckling
-// toward a young swan (scene 7) and `kind: 'swan'` is the grown swan.
-const KINDS = {
-  //        name               scale body [rx, ry, rz]   neck [segments, length, base]  head  beak  feather   belly     beak      feet      brow
-  mother: ['Mother Duck', 1, [.42, .34, .62], [2, .42, .19], .25, .2, 0xf6f2ea, 0xfffaf0, 0xf2a13a, 0xf0983a, 0xc9c2b4],
-  chick: ['Yellow duckling', .62, [.36, .33, .44], [2, .36, .22], .27, .13, 0xf7d64a, 0xfbe67e, 0xef9a3a, 0xef9a3a, 0xc8a02a],
-  ugly: ['Grey duckling', 1.12, [.36, .32, .46], [2, .34, .21], .25, .15, 0x8f8a86, 0xb3aea6, 0x55504c, 0x6e6660, 0x4a4542],
-  swan: ['Swan', 1.3, [.46, .36, .78], [3, 1.05, .14], .2, .2, 0xfbfbf6, 0xffffff, 0xf08a3a, 0x3d3a3a, 0x2c2a2a],
-  wild: ['Wild duck', .95, [.4, .32, .6], [2, .45, .19], .23, .19, 0x9a7a58, 0xc8ae8a, 0xd8a640, 0xe8963a, 0x5a4636],
-  farm: ['Farm duck', .95, [.42, .33, .6], [2, .45, .19], .24, .19, 0xefe8dc, 0xfaf4ea, 0xe8a03a, 0xe8963a, 0xb8b0a2],
+// The birds of The Ugly Duckling: one rig for every duck, duckling and swan (original
+// designs, faceted low poly; shapes in bird-shapes.js). A bird faces +z with its feet at
+// y = 0 and is built from joint groups that `pose()` turns each frame:
+//   object › model › body › (tail, shoulders › wings, neck › … › head › beak, eyes), legs
+// The body and head are painted skins, the neck one tube that bends through its joints,
+// and the wings real ones: folded along the body, or opened wide with a row of feathers.
+// KINDS sets the proportions and colours; `growth` (0…1) blends the grey duckling (a
+// plump, downy cygnet with a big head and stubby wings) toward a young swan (the Spring
+// Wings scene) and the grown swan he becomes, who keeps the little curl on his crown.
+//
+// Tables are [z, half width, half height, centre height] rows, tail to breast and back of
+// the head to the beak, in units of the bird's own radii.
+const DOWNY = [[-1.02, .08, .08, .5], [-.88, .4, .38, .3], [-.58, .8, .78, .08], [-.18, 1, 1, 0], [.24, 1, 1.02, .02], [.6, .84, .9, .1], [.86, .52, .6, .2], [1, .14, .18, .28]];
+const BOAT = [[-1.24, .05, .05, .72], [-1.02, .3, .18, .5], [-.76, .62, .5, .2], [-.32, .93, .9, .03], [.12, 1, 1, 0], [.54, .88, .98, .06], [.84, .56, .7, .2], [1, .16, .24, .34]];
+const DUCK = mixTable(DOWNY, BOAT, .6);
+const ROUND_HEAD = [[-1, .2, .2, .02], [-.82, .64, .62, .02], [-.4, .96, .95, .04], [.05, 1.02, 1, .03], [.45, .9, .86, 0], [.76, .62, .56, -.06], [.98, .32, .24, -.12]];
+const SWAN_HEAD = [[-1.08, .2, .2, -.04], [-.84, .6, .6, 0], [-.36, .9, .9, .05], [.1, .94, .92, .05], [.5, .78, .74, 0], [.9, .52, .46, -.08], [1.16, .34, .3, -.12]];
+const BILL = [[-.12, .4, .22, .03], [.25, .4, .15, 0], [.65, .45, .1, -.03], [.92, .38, .07, -.02], [1.06, .12, .04, .01]];
+const SWAN_BEAK = [[-.12, .4, .3, .05], [.25, .31, .23, .04], [.7, .27, .14, -.02], [.95, .21, .09, -.05], [1.08, .07, .05, -.07]];
+// How the neck carries itself: the angle from upright (forward is positive) at its base,
+// middle and top; `head` is the angle of the head itself (0 = level, positive = down).
+const DUCK_NECK = {
+  rest: [.32, .02, .08, 0], bow: [.6, .85, 1.25, .75], stretch: [.22, .08, .06, -.12], peck: [1.05, 1.5, 1.9, 1.05],
+  huddle: [.5, -.35, .4, .2], proud: [.12, -.14, 0, -.05], curl: [-.1, -.8, -.5, .45], fly: [1.05, 1.12, 1.15, .05],
 };
+const SWAN_NECK = {
+  rest: [.72, -.42, .5, .02], bow: [.62, .62, 1.95, .95], stretch: [.4, .1, .14, -.1], peck: [1.15, 1.6, 2.2, 1.2],
+  huddle: [.7, -1, .9, .3], proud: [.5, -.6, .42, -.03], curl: [1.1, 1.7, 2.3, 1.3], fly: [1.22, 1.3, 1.34, .08],
+};
+const KINDS = {
+  mother: { name: 'Mother Duck', scale: 1, body: [.42, .34, .62], neck: [.44, .17], head: .24, beak: .22, wing: [.82, .4], shape: DUCK,
+    back: 0xf6f1e6, belly: 0xfffdf6, face: 0xfffdf6, feather: 0xf0eadc, tip: 0xd9cfbb, bill: 0xf2a13a, feet: 0xf0983a, lid: 0xe6ddcb },
+  chick: { name: 'Yellow duckling', scale: .62, body: [.38, .34, .45], neck: [.34, .19], head: .29, beak: .15, wing: [.36, .24], shape: DOWNY,
+    back: 0xf2c63a, belly: 0xfcec9c, face: 0xfae06a, feather: 0xeebb34, tip: 0xdda22a, bill: 0xef9a3a, feet: 0xef9a3a, lid: 0xe0ac2e, blush: 0xf4a65a },
+  ugly: { name: 'Grey duckling', scale: 1.12, body: [.39, .35, .48], neck: [.35, .19], head: .28, beak: .17, wing: [.4, .27], shape: DOWNY,
+    back: 0x86807d, belly: 0xd8d1c5, face: 0xb4ada5, feather: 0x77716f, tip: 0x5e5957, bill: 0x4b474a, feet: 0x5b5452, lid: 0x716b69, blush: 0xc99a94 },
+  swan: { name: 'Swan', scale: 1.3, body: [.46, .37, .78], neck: [1.2, .105], head: .2, beak: .22, wing: [1, .47], shape: BOAT,
+    back: 0xffffff, belly: 0xdde6f0, face: 0xffffff, feather: 0xf7f9fc, tip: 0xd9e2ec, bill: 0xf08a3a, feet: 0x3d3a3a, lid: 0xe9eef4, blush: 0xf8d4d2 },
+  wild: { name: 'Wild duck', scale: .95, body: [.4, .32, .6], neck: [.45, .155], head: .23, beak: .21, wing: [.82, .38], shape: DUCK,
+    back: 0x8a6a4a, belly: 0xcdb592, face: 0x2f6a46, feather: 0x7c5e42, tip: 0x3a5a9a, bill: 0xd8a640, feet: 0xe8963a, lid: 0x24563a, hood: true },
+  farm: { name: 'Farm duck', scale: .95, body: [.42, .33, .6], neck: [.45, .16], head: .235, beak: .21, wing: [.8, .38], shape: DUCK,
+    back: 0xe9e0d0, belly: 0xfaf5ea, face: 0xf4ecde, feather: 0xdccfb8, tip: 0xc0b198, bill: 0xe8a03a, feet: 0xe8963a, lid: 0xcfc2ab },
+};
+const LORE = 0x2b2829; // the black mask between a swan's beak and eyes
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp01 = v => Math.max(0, Math.min(1, v));
 const mix = (a, b, k) => {
   const ca = [a >> 16, (a >> 8) & 255, a & 255], cb = [b >> 16, (b >> 8) & 255, b & 255];
-  return ca.reduce((sum, c, i) => sum * 256 + Math.round(c + (cb[i] - c) * k), 0);
+  return ca.reduce((sum, c, i) => sum * 256 + Math.max(0, Math.min(255, Math.round(c + (cb[i] - c) * k))), 0);
 };
-const lerp = (a, b, k) => a + (b - a) * k;
+/** A little darker or lighter, face by face, for down and feathers. */
+const mottle = (color, speck, amount) => mix(color, speck < .5 ? 0x000000 : 0xffffff, Math.abs(speck - .5) * amount);
+/** base, middle and top values read at u along the neck. */
+const along = ([a, b, c], u) => (u < .5 ? lerp(a, b, u * 2) : lerp(b, c, u * 2 - 1));
+
+/** The proportions and colours of a kind; the grey duckling's lean toward the swan's as he grows. */
+function design(kind, growth) {
+  const base = KINDS[kind];
+  if (!base) throw new TypeError(`Unknown bird: ${kind}`);
+  const swan = KINDS.swan, isSwan = kind === 'swan', g = isSwan ? 1 : kind === 'ugly' ? clamp01(growth) : 0;
+  if (kind !== 'ugly' || !g) return { ...base, g, headShape: isSwan ? SWAN_HEAD : ROUND_HEAD, beakShape: isSwan ? SWAN_BEAK : BILL, postures: isSwan ? SWAN_NECK : DUCK_NECK, joints: isSwan ? 5 : 3 };
+  const list = key => base[key].map((v, i) => lerp(v, swan[key][i], g));
+  const color = (key, k = g) => mix(base[key], swan[key], k);
+  return { ...base, g, scale: lerp(base.scale, swan.scale, g), body: list('body'), neck: list('neck'), head: lerp(base.head, swan.head, g), beak: lerp(base.beak, swan.beak, g),
+    // His wings are ahead of the rest of him: big and strong by spring.
+    wing: base.wing.map((v, i) => lerp(v, swan.wing[i], Math.pow(g, .5))),
+    shape: mixTable(DOWNY, BOAT, g), headShape: mixTable(ROUND_HEAD, SWAN_HEAD, g), beakShape: mixTable(BILL, SWAN_BEAK, g),
+    postures: Object.fromEntries(Object.keys(DUCK_NECK).map(key => [key, DUCK_NECK[key].map((v, i) => lerp(v, SWAN_NECK[key][i], g))])),
+    joints: Math.round(3 + 2 * g),
+    back: color('back'), belly: color('belly'), face: color('face'), feather: color('feather'), tip: color('tip'), bill: color('bill', g * g), feet: color('feet'), lid: color('lid'), blush: color('blush') };
+}
 
 /**
  * A bird at (x, z) facing `yaw`. `pose(dt, channels)` sets the pose for one frame;
@@ -35,109 +87,166 @@ const lerp = (a, b, k) => a + (b - a) * k;
  *   closed (eyes shut).
  * The tap reaction (a bob, a flutter of the wings and a call) blends on top of any pose.
  * Options: `growth` (the grey duckling growing into a swan), `ribbon` (Mother Duck's
- * blue neck ribbon), `name`, `tapSound`, `tapCall` (beak opens on a tap).
+ * blue neck ribbon), `name`, `tapSound`.
  */
 export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth = 0, name, tapSound = 'quack', ribbon = kind === 'mother', parent = scene } = {}) {
-  const base = KINDS[kind];
-  if (!base) throw new TypeError(`Unknown bird: ${kind}`);
-  const swan = KINDS.swan, g = kind === 'ugly' ? growth : 0;
-  const [label, scale0, body0, neck0, head0, beak0, feather0, belly0, beakColor0, feet0, brow0] = base;
-  const scale = lerp(scale0, swan[1], g), bodyR = body0.map((v, i) => lerp(v, swan[2][i], g * .85));
-  const segments = g > .5 ? 3 : neck0[0], neckLength = lerp(neck0[1], swan[3][1], g), neckBase = lerp(neck0[2], swan[3][2], g);
-  const headR = lerp(head0, swan[4], g), beakLength = lerp(beak0, swan[5], g);
-  const feather = mix(feather0, swan[6], g), belly = mix(belly0, swan[7], g), beakColor = mix(beakColor0, swan[8], g * g);
-  const feet = mix(feet0, swan[9], g), brow = mix(brow0, swan[10], g);
-  const { mesh, matte, round, facet, box } = kit;
-  const object = addGroup(THREE, parent, name ?? label, x, 0, z, yaw);
-  const model = addGroup(THREE, object, `${name ?? label} model`);
-  model.scale.setScalar(scale);
-  const legHeight = .22;
-  const [rx, ry, rz] = bodyR;
-  const bodyY = legHeight + ry * .8;
-  const body = addGroup(THREE, model, 'Bird body', 0, bodyY, 0);
-  const plume = matte(feather);
-  mesh(round, plume, 0, 0, 0, rx, ry, rz, body);
-  mesh(round, matte(belly), 0, -ry * .3, rz * .2, rx * .85, ry * .7, rz * .75, body);
-  // Chest and a tail that tips up at the back.
-  mesh(round, plume, 0, ry * .25, rz * .55, rx * .78, ry * .78, rz * .5, body);
-  const tail = addGroup(THREE, body, 'Bird tail', 0, ry * .35, -rz * .85);
-  mesh(facet, plume, 0, .04, -.06, rx * .45, ry * .35, rz * .35, tail).rotation.x = -.6;
-  if (kind === 'wild') mesh(round, matte(0x6a5038), 0, ry * .2, -rz * .1, rx * .9, ry * .7, rz * .8, body);
+  const D = design(kind, growth), { g, scale, head: headR } = D;
+  const { mesh, matte, round } = kit;
+  const downy = kind === 'chick' || kind === 'ugly' ? 1 - g : 0; // how much soft down he still has
+  const [rx, ry, rz] = D.body, [neckLength, neckR] = D.neck, [span, chord] = D.wing;
+  const label = name ?? D.name;
+  // Shapes are shared by birds of the same kind; painted skins use one vertex-coloured material.
+  const shapes = kit.birdShapes ??= {};
+  const shape = (key, make) => (shapes[`${kind}/${g}/${key}`] ??= make());
+  const skin = kit.birdSkin ??= new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const feather = kit.feather ??= featherGeometry(THREE), plume = matte(D.feather), tip = matte(D.tip);
 
-  // Wings: folded against the sides at 0, held out with `spread`, beating with `flap`.
+  const object = addGroup(THREE, parent, label, x, 0, z, yaw);
+  const model = addGroup(THREE, object, `${label} model`);
+  model.scale.setScalar(scale);
+  const legHeight = .22, bodyY = legHeight + ry * .8;
+  const body = addGroup(THREE, model, 'Bird body', 0, bodyY, 0);
+
+  // The body: back, sides and a pale belly in one skin, mottled where he is downy.
+  const torso = scaleTable(D.shape, rx, ry, rz);
+  const speckle = .1 + .22 * downy;
+  mesh(shape('body', () => loftGeometry(THREE, torso, 12, (k, up, speck) =>
+    mottle(mix(D.belly, D.back, clamp01((up + .55 - .35 * k * downy) / .95)), speck, speckle))), skin, 0, 0, 0, 1, 1, 1, body);
+  /** A feather or tuft on the skin at z, angle a: it points back and lifts off by `lift`. */
+  const tuft = (table, at, a, length, width, lift, material, parentGroup, turn = 0) => {
+    const [px, py, pz] = skinPoint(table, at, a, .96);
+    const piece = mesh(feather, material, px, py, pz, width, length * .7, length, parentGroup);
+    piece.rotation.set(lift, turn, -(Math.PI / 2 - a), 'ZYX');
+    return piece;
+  };
+  // Scruffy down sticking out of the grey duckling (and a little from the yellow ones).
+  if (downy > .3) for (let i = 0; i < 8; i++) {
+    const side = i % 2 ? -1 : 1, row = i >> 1;
+    tuft(torso, rz * [.35, -.02, -.35, -.62][row], Math.PI / 2 - side * [.95, .5, 1.05, .55][row], .2 * downy, .12, .42, row % 2 ? plume : matte(mix(D.back, D.belly, .35)), body, side * .3);
+  }
+
+  // The tail: a downy tuft, or a fan of feathers tipped up behind.
+  const [, , , tailY] = sectionAt(torso, torso[0][0]);
+  const tail = addGroup(THREE, body, 'Bird tail', 0, tailY * .8, torso[1][0] + .05 * rz);
+  const fan = downy > .3 ? 3 : 5, tailLength = lerp(rz * .62, rz * .4, downy);
+  for (let i = 0; i < fan; i++) {
+    const a = (i - (fan - 1) / 2) / fan;
+    mesh(feather, i % 2 ? tip : plume, a * rx * .3, -.01 * Math.abs(a), 0, rx * lerp(.42, .5, downy), .5 * tailLength, tailLength * (1 - .3 * Math.abs(a)), tail).rotation.set(lerp(.32, .75, downy), -a * .9, 0, 'YXZ');
+  }
+
+  // The wings. Each shoulder is a mirrored holder, so both wings are the same right-hand
+  // shape: span along +x, trailing feathers toward -z. `wing` turns it from folded (along
+  // the body, feathers over the back) to open; `blade` beats.
+  const lean = lerp(.2, .12, g), upright = lerp(.8, .92, downy), shoulderZ = rz * lerp(.42, .22, downy);
+  const outward = new THREE.Vector3(upright, Math.sqrt(1 - upright * upright), 0);
+  const back = new THREE.Vector3(-lean, .02, -1).normalize();
+  back.addScaledVector(outward, -back.dot(outward)).normalize();
+  const FOLDED = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(back, outward, new THREE.Vector3().crossVectors(back, outward)));
+  const OPEN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.1, .12, .16));
+  const [, sw, sh, sy] = sectionAt(torso, shoulderZ), reach = Math.hypot(sw * outward.x, sh * outward.y);
+  const shoulder = [sw * sw * outward.x / reach + outward.x * .035, sy + sh * sh * outward.y / reach + outward.y * .035, shoulderZ];
   const wings = [-1, 1].map(side => {
-    const wing = addGroup(THREE, body, side < 0 ? 'Left wing' : 'Right wing', side * rx * .82, ry * .3, -rz * .05);
+    const holder = addGroup(THREE, body, side < 0 ? 'Left shoulder' : 'Right shoulder', side * shoulder[0], shoulder[1], shoulder[2]);
+    holder.scale.x = side;
+    const wing = addGroup(THREE, holder, side < 0 ? 'Left wing' : 'Right wing');
     const blade = addGroup(THREE, wing, 'Wing blade');
-    mesh(round, plume, side * rx * .35, 0, -rz * .1, rx * .42, ry * .2, rz * .72, blade);
-    // Feather tips along the trailing edge.
-    for (let i = 0; i < 3; i++) mesh(facet, matte(mix(feather, 0x000000, .08)), side * rx * (.45 + i * .18), -ry * .08, -rz * (.55 + i * .05), rx * .2, ry * .08, rz * .28, blade);
-    if (kind === 'wild') mesh(box, matte(0x3a5a9a), side * rx * .5, .02, -rz * .2, rx * .25, ry * .05, rz * .18, blade);
+    // The arm along the leading edge: two smooth lumps, the hand slimmer than the forearm.
+    mesh(round, plume, span * .24, 0, -chord * .08, span * .32, chord * .13, chord * .3, blade);
+    mesh(round, plume, span * .58, 0, -chord * .05, span * .26, chord * .09, chord * .19, blade);
+    // Flight feathers fanning from the elbow (straight back) to the wing tip (outward), and
+    // a shorter row of coverts over their roots.
+    const flight = downy > .3 ? 5 : 9;
+    for (let i = 0; i < flight; i++) {
+      const k = i / (flight - 1), length = lerp(chord * .95, span * .42, k);
+      const long = mesh(feather, i % 2 ? tip : plume, span * (.05 + .64 * k), -.004 * i - .01, -chord * .04, span * .2, chord * .5, length, blade);
+      long.rotation.y = -1.18 * Math.pow(k, 1.4);
+      if (i < flight - 2) mesh(feather, matte(mix(D.feather, D.back, .6)), span * (.06 + .62 * k), chord * .06, 0, span * .2, chord * .5, length * .5, blade).rotation.y = -.8 * Math.pow(k, 1.4);
+    }
     return { wing, blade, side };
   });
 
-  // The neck: a short chain of segments; a swan's has three and curves.
-  const neck = [];
-  let link = addGroup(THREE, body, 'Bird neck', 0, ry * .55, rz * .62);
-  const segment = neckLength / segments;
-  const neckShape = kit.neckShape ??= new THREE.CylinderGeometry(.88, 1, 1, 7);
-  for (let i = 0; i < segments; i++) {
-    // Each segment is a tapered column with a round joint at its base, so the neck
-    // reads as one smooth curve rather than a stack of balls.
-    const r = neckBase * (1 - i * .1);
-    mesh(neckShape, plume, 0, segment * .55, 0, r, segment * 1.15, r, link);
-    mesh(round, plume, 0, 0, 0, r * 1.02, r * .9, r * 1.02, link);
+  // The neck: a chain of joints inside one smooth tube, thicker where it leaves the breast.
+  const neck = [], segment = neckLength / D.joints, base = [0, ry * lerp(.55, .42, g), rz * lerp(.6, .66, g)];
+  let link = addGroup(THREE, body, 'Bird neck', ...base);
+  for (let i = 0; i < D.joints; i++) {
     neck.push(link);
-    if (i < segments - 1) link = addGroup(THREE, link, 'Bird neck', 0, segment, 0);
+    if (i < D.joints - 1) link = addGroup(THREE, link, 'Bird neck', 0, segment, 0);
   }
+  const head = addGroup(THREE, link, 'Bird head', 0, segment + headR * lerp(.45, .3, g), 0);
+  const radius = u => neckR * (1 + lerp(.5, .95, g) * Math.pow(1 - u, 3)) * (1 - .12 * u);
+  const tube = createNeckTube(THREE, body, neck, head, skin, { radius, rows: 8 + 2 * (D.joints - 2),
+    paint: (u, throat, speck) => mottle(D.hood && u > .5 ? D.face : D.hood && u > .4 ? 0xf4efe2 : mix(D.back, u > .6 ? D.face : D.belly, clamp01(.45 + .55 * throat)), speck, speckle) });
   if (ribbon) {
     // Mother Duck's blue ribbon tied round her neck, with a small bow at the front.
-    const blue = matte(0x3d7ad6);
-    mesh(new THREE.TorusGeometry(neckBase * 1.05, .035, 5, 12), blue, 0, segment * .35, 0, 1, 1, 1, neck[0]).rotation.x = Math.PI / 2;
-    for (const side of [-1, 1]) mesh(facet, blue, side * .06, segment * .35, neckBase + .02, .06, .045, .025, neck[0]).rotation.z = side * .5;
+    const blue = matte(0x3d7ad6), r = radius(.5) + .012;
+    mesh(new THREE.TorusGeometry(r, .034, 6, 14), blue, 0, .02, 0, 1, 1, 1, neck[1]).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) mesh(round, blue, side * .075, .02, r + .03, .075, .05, .028, neck[1]).rotation.z = side * .45;
+    mesh(round, matte(0x2f62b4), 0, .02, r + .045, .028, .03, .025, neck[1]);
   }
-  const head = addGroup(THREE, link, 'Bird head', 0, segment + headR * .4, 0);
-  mesh(round, plume, 0, 0, 0, headR, headR * .95, headR * 1.05, head);
-  if (kind === 'chick' || (kind === 'ugly' && g < .5)) mesh(facet, plume, 0, headR * .95, -headR * .1, headR * .3, headR * .35, headR * .3, head);
-  if (kind === 'wild') mesh(round, matte(0x2f6a46), 0, headR * .05, 0, headR * 1.02, headR * .9, headR * 1.02, head);
+
+  // The head: a round downy one, or a swan's slim one with a black mask at the beak.
+  const skull = scaleTable(D.headShape, headR, headR, headR * 1.05);
+  const mask = g > .3 ? mix(D.face, LORE, g) : null;
+  mesh(shape('head', () => loftGeometry(THREE, skull, 12, (k, up, speck) =>
+    mask !== null && k > .76 && Math.abs(up) < .75 ? mask : mottle(mix(D.face, D.hood ? D.face : D.back, clamp01((up - .1) * 1.2) * (1 - k * .6)), speck, speckle))), skin, 0, 0, 0, 1, 1, 1, head);
+  // The curl on his crown: scruffy as a duckling, one neat little plume as a swan.
+  if (kind === 'chick' || kind === 'ugly') for (let i = 0; i < 3; i++) {
+    const size = headR * lerp(.72, .5, g) * (i ? .8 : 1);
+    mesh(feather, i ? plume : matte(mix(D.back, D.belly, .3)), (i - 1) * headR * .16 * (i ? 1 : 0), headR * .86, -headR * (.1 + .12 * i), headR * .34, size * .6, size, head).rotation.set(lerp(1.25, .85, g) - i * .22, [0, .5, -.5][i], 0, 'YXZ');
+  }
   // The beak: an upper and a lower half that opens to call.
-  const beakMat = matte(beakColor);
-  const upper = addGroup(THREE, head, 'Beak', 0, -headR * .12, headR * .82);
-  mesh(round, beakMat, 0, .02, beakLength * .5, headR * .42, headR * .14, beakLength * .55, upper);
-  if (kind === 'swan' || g > .5) mesh(facet, matte(0x2c2a2a), 0, .04, .02, headR * .32, headR * .26, headR * .22, upper);
-  const lower = addGroup(THREE, head, 'Lower beak', 0, -headR * .22, headR * .8);
-  mesh(round, beakMat, 0, 0, beakLength * .42, headR * .36, headR * .09, beakLength * .45, lower);
-  // Eyes: a white with a dark pupil and a highlight; the pupil squints and blinks.
-  const white = matte(0xffffff), ink = matte(0x1d1b22), shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const beakLength = D.beak, beakZ = skull.at(-1)[0] - headR * .16, wide = headR * lerp(1, 1.05, g);
+  const paintBeak = (k, up, speck) => (g > .5 && (k > .84 || k < .12) ? LORE : mottle(D.bill, speck, .12));
+  const upper = addGroup(THREE, head, 'Beak', 0, -headR * .12, beakZ);
+  mesh(shape('beak', () => loftGeometry(THREE, scaleTable(D.beakShape, wide, wide, beakLength), 8, paintBeak)), skin, 0, 0, 0, 1, 1, 1, upper);
+  const lower = addGroup(THREE, head, 'Lower beak', 0, -headR * .22, beakZ);
+  mesh(shape('jaw', () => loftGeometry(THREE, scaleTable(D.beakShape, wide * .84, wide * .5, beakLength * .88), 8, (k, up, speck) => mottle(mix(D.bill, 0x000000, .12), speck, .1))), skin, 0, 0, 0, 1, 1, 1, lower);
+  // Eyes: big, dark and shiny, set into the skin, each under a feathered lid that droops
+  // when he is sad and closes in a blink (no loose brows, so he never looks cross).
+  const ink = matte(0x1f1b20), shine = kit.birdShine ??= new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const lidShape = kit.birdLid ??= new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+  const lidSkin = matte(D.lid).clone();
+  lidSkin.side = THREE.DoubleSide;
+  const eyeR = headR * lerp(.29, .27, g), eyeZ = headR * .42, eyeTurn = lerp(.82, .95, g);
   const eyes = [-1, 1].map(side => {
-    const eye = addGroup(THREE, head, 'Bird eye', side * headR * .62, headR * .22, headR * .55);
-    eye.rotation.y = side * .55;
-    mesh(round, white, 0, 0, 0, headR * .3, headR * .34, headR * .16, eye);
-    const pupil = addGroup(THREE, eye, 'Pupil', 0, 0, headR * .12);
-    mesh(round, ink, 0, 0, 0, headR * .19, headR * .22, headR * .08, pupil);
-    mesh(round, shine, side * -headR * .05, headR * .08, headR * .06, headR * .06, headR * .06, headR * .03, pupil);
-    const lid = addGroup(THREE, eye, 'Eyebrow', 0, headR * .38, headR * .06);
-    mesh(box, matte(brow), 0, 0, 0, headR * .42, headR * .09, headR * .08, lid);
-    return { eye, pupil, lid, side };
+    const [ex, ey, ez] = skinPoint(skull, eyeZ, .3, .93);
+    const eye = addGroup(THREE, head, 'Bird eye', side * ex, ey, ez);
+    eye.rotation.y = side * eyeTurn;
+    const ball = addGroup(THREE, eye, 'Eyeball');
+    mesh(round, ink, 0, 0, 0, eyeR, eyeR * 1.08, eyeR * .62, ball);
+    mesh(round, shine, -side * eyeR * .28, eyeR * .42, eyeR * .5, eyeR * .27, eyeR * .27, eyeR * .12, ball);
+    mesh(round, shine, side * eyeR * .3, -eyeR * .3, eyeR * .52, eyeR * .12, eyeR * .12, eyeR * .07, ball);
+    const lid = mesh(lidShape, lidSkin, 0, 0, 0, eyeR * 1.13, eyeR * 1.2, eyeR * .82, eye);
+    lid.name = 'Eyelid';
+    lid.rotation.order = 'ZXY';
+    if (D.blush) {
+      const [cx, cy, cz] = skinPoint(skull, headR * .46, -.42, .985);
+      mesh(round, matte(D.blush), side * cx, cy, cz, headR * .2, headR * .13, headR * .05, head).rotation.y = side * .95;
+    }
+    return { ball, lid, side };
   });
 
   // Legs with webbed feet; they swing for a waddle and paddle when swimming.
+  const web = kit.birdWeb ??= webGeometry(THREE);
   const legs = [-1, 1].map(side => {
     const leg = addGroup(THREE, model, side < 0 ? 'Left leg' : 'Right leg', side * rx * .42, legHeight + .02, -rz * .05);
-    const foot = matte(feet);
-    mesh(box, foot, 0, -legHeight * .5, 0, .05, legHeight, .05, leg);
-    const web = mesh(new THREE.ConeGeometry(.13, .26, 3), foot, 0, -legHeight - .005, .09, 1, .1, 1, leg);
-    web.rotation.x = Math.PI / 2;
+    const foot = matte(D.feet);
+    mesh(kit.birdShank ??= new THREE.CylinderGeometry(.75, 1, 1, 6), foot, 0, -legHeight * .45, 0, .034, legHeight * 1.05, .034, leg);
+    mesh(round, plume, 0, .01, 0, .085, .075, .095, leg);
+    mesh(web, foot, 0, -legHeight - .015, -.02, .24, .2, .24, leg);
     return leg;
   });
 
   const size = (kind === 'swan' ? 2.6 : 1.3) * scale;
+  const { rest: REST, ...POSTURES } = D.postures;
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), turn = new THREE.Quaternion();
   let time = 0, waddle = 0, beat = 0, paddle = 0, call = 0, blink = 0, bob = 0, flutter = 0;
+  let open = 0, sad = 0, glad = 0, wow = 0, shut = 0;
   // The tap reaction's targets; `bob` and `flutter` ease toward them, so a tap during a
   // reaction restarts it without a jump.
   let bobTo = 0, flutterTo = 0;
   const tap = createTapReaction({ duration: 2.2,
     apply(progress) { bobTo = pulse(progress); flutterTo = pulse(Math.min(1, progress * 1.6)); }, rest() { bobTo = 0; flutterTo = 0; } });
-  const neckTurn = (x, y = 0, z = 0) => neck.forEach((n, i) => { n.rotation.x += x * (i ? .8 : 1); n.rotation.y += y / neck.length; n.rotation.z += z / neck.length; });
 
   return {
     id: kind, object, model, body, head, neck, wings, legs, scale, size,
@@ -148,7 +257,7 @@ export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth =
     onTap() { tap.trigger(); sound(tapSound); },
     /** The tap reaction without its call (when a group of birds answers one tap). */
     react() { tap.trigger(); },
-    reset() { time = waddle = beat = paddle = call = blink = bob = flutter = 0; tap.reset(); },
+    reset() { time = waddle = beat = paddle = call = blink = bob = flutter = open = sad = glad = wow = shut = 0; tap.reset(); },
     pose(dt, { walk = 0, swim = 0, sit = 0, flap = 0, spread = 0, fly = 0, bow = 0, stretch = 0, look = 0, lookUp = 0,
       tilt = 0, peck = 0, huddle = 0, proud = 0, hop = 0, curl = 0, quack = 0, expression, closed = false } = {}) {
       time += dt;
@@ -158,32 +267,47 @@ export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth =
       flutter += (flutterTo - flutter) * ease;
       // Phase clocks advance by speed × dt, so a changing speed never jitters.
       waddle += dt * 9 * Math.min(1, walk + swim * .6);
-      beat += dt * 9;
+      beat += dt * lerp(9, 7.4, g);
       paddle += dt * 6;
       call += dt * 16;
       blink += dt;
-      const wing = Math.max(flap, flutter * .7), open = Math.max(spread, fly, wing * .5);
       // The body: a waddle rolls it side to side; sitting and swimming lower it.
       model.position.y = scale * (-swim * (legHeight + ry * .35) - sit * legHeight
         + .12 * hop + .05 * bob * Math.abs(Math.sin(time * 5)) + .02 * walk * Math.abs(Math.sin(waddle)));
       model.scale.setScalar(scale * (1 - .42 * curl) * (1 + .06 * huddle));
-      body.rotation.set(-.12 * proud + .15 * peck + .08 * bow - .2 * fly + .35 * curl, 0, .1 * walk * Math.sin(waddle) + .04 * swim * Math.sin(waddle));
+      const pitch = -.12 * proud + .15 * peck + .08 * bow - .2 * fly + .35 * curl;
+      body.rotation.set(pitch, 0, .1 * walk * Math.sin(waddle) + .04 * swim * Math.sin(waddle));
       body.position.y = bodyY * (1 - .1 * huddle);
       tail.rotation.set(.25 * Math.sin(time * 3) * (walk + bob) + .2 * proud, .25 * walk * Math.sin(waddle), 0);
-      // Neck and head.
-      for (const n of neck) n.rotation.set(0, 0, 0);
-      const k = neck.length === 3;
-      if (k) { neck[0].rotation.x = -.18; neck[1].rotation.x = .3; neck[2].rotation.x = -.1; } // a swan's gentle S
-      else { neck[0].rotation.x = .32; neck[1].rotation.x = -.22; } // a duck's neck leans forward, head upright
-      neckTurn(.55 * bow + 1.1 * peck - .35 * stretch + 1.2 * huddle - .25 * proud + .8 * curl + (k ? .62 : .5) * fly - .25 * lookUp,
-        .9 * look, .45 * tilt);
-      head.rotation.set(.35 * bow - .45 * lookUp - .3 * stretch + .25 * fly - .55 * peck * .2 + .3 * curl - .15 * bob * Math.sin(time * 7),
-        .25 * look, .3 * tilt);
-      // Wings.
-      for (const { wing: w, blade, side } of wings) {
-        const beatAngle = Math.min(.7, wing * .55 + fly * .7) * Math.sin(beat);
-        w.rotation.set(0, 0, side * -(1.25 * open + beatAngle + .15 * huddle));
-        blade.rotation.set(-.15 * open, side * .25 * open, 0);
+      // The neck blends between its postures; together they never pull it past any one of them.
+      const weights = { bow, stretch, peck, huddle, proud, curl, fly };
+      let total = 0;
+      for (const key in POSTURES) total += Math.max(0, weights[key]);
+      const share = 1 / Math.max(1, total);
+      const carried = [0, 1, 2, 3].map(i => {
+        let value = REST[i];
+        for (const key in POSTURES) value += (POSTURES[key][i] - REST[i]) * Math.max(0, weights[key]) * share;
+        return value;
+      });
+      let before = 0;
+      neck.forEach((joint, i) => {
+        const angle = along(carried, i / (neck.length - 1)) - .16 * lookUp + .025 * Math.sin(time * 1.3 + i * .6) - (i ? 0 : pitch * .5);
+        joint.rotation.set(angle - before, 0, 0);
+        before = angle;
+      });
+      // The head keeps its own level whatever the neck does; it turns and tilts from there.
+      head.quaternion.setFromAxisAngle(X, -before)
+        .multiply(turn.setFromAxisAngle(Y, 1.1 * look))
+        .multiply(turn.setFromAxisAngle(X, carried[3] - .6 * lookUp - .5 * pitch - .12 * bob * Math.sin(time * 7)))
+        .multiply(turn.setFromAxisAngle(Z, .7 * tilt));
+      tube.bend();
+      // The wings unfold at a calm pace, then beat (the tap's flutter lifts them half open).
+      const beating = Math.max(flap, flutter * .7), to = clamp01(Math.max(spread, fly, beating * .75));
+      open = dt > 0 ? open + Math.max(-dt * 2, Math.min(dt * 2, to - open)) : to;
+      const opened = open * open * (3 - 2 * open), swing = Math.min(.62, beating * .45 + fly * .62) * Math.sin(beat) * opened;
+      for (const { wing, blade } of wings) {
+        wing.quaternion.slerpQuaternions(FOLDED, OPEN, opened);
+        blade.rotation.set(-.14 * swing, 0, swing);
       }
       // Legs: a waddle, a paddle in the water, tucked back in flight or on the nest.
       legs.forEach((leg, i) => {
@@ -193,14 +317,18 @@ export function createBird(THREE, scene, kit, kind, x, z, yaw, sound, { growth =
       });
       // Beak: opens to call or quack (and on a tap).
       lower.rotation.x = .35 * Math.max(quack, bob * .8) * (.5 + .5 * Math.sin(call));
-      // Eyes and brows by expression; a blink every few seconds.
-      const sad = expression === 'sad' ? 1 : 0, glad = expression === 'happy' ? 1 : 0, wow = expression === 'surprised' ? 1 : 0;
-      const blinking = (blink % 3.4) < .12;
-      const lidded = closed || blinking ? .12 : 1 - .45 * glad;
-      for (const { pupil, lid, side } of eyes) {
-        pupil.scale.set(1 + .2 * wow, lidded * (1 + .2 * wow), 1);
-        lid.position.y = headR * (.38 + .12 * wow + .04 * glad - .05 * sad);
-        lid.rotation.z = side * (-.12 - .35 * sad - .06 * glad); // a resting brow tips up a little inside: never cross
+      // Eyes by expression (easing from one to the next); a blink every few seconds.
+      const k = dt > 0 ? Math.min(1, dt * 7) : 1;
+      sad += ((expression === 'sad' ? 1 : 0) - sad) * k;
+      glad += ((expression === 'happy' ? 1 : 0) - glad) * k;
+      wow += ((expression === 'surprised' ? 1 : 0) - wow) * k;
+      shut += ((closed || (blink % 3.4) < .14 ? 1 : 0) - shut) * (dt > 0 ? Math.min(1, dt * 26) : 1);
+      for (const { ball, lid, side } of eyes) {
+        ball.scale.setScalar(1 + .14 * wow - .04 * sad);
+        ball.scale.y *= 1 - .45 * shut; // tucks in behind the closed lid
+        lid.scale.set(eyeR * 1.13 * (1 + .14 * wow), eyeR * 1.2 * (1 + .14 * wow), eyeR * .82 * (1 + .1 * wow));
+        // The lid's edge: high when glad or surprised, low and drooping outward when sad.
+        lid.rotation.set(lerp(-.62 + .34 * sad - .1 * glad - .3 * wow, 1.05, shut), 0, -side * (.08 + .42 * sad) * (1 - shut));
       }
     },
   };
