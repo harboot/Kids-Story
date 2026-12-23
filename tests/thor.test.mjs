@@ -5,15 +5,17 @@ import story from '../stories/thor/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_INTRO, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
 import { BEARD, BEARD_CINEMATIC, MISSING_INTRO, MISSING_LAYOUT, MISSING_POSE, MISSING_STEPS as M, missingGround } from '../stories/thor/missing-scene.js';
+import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 and 2.
-checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles)$/ });
+// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 3.
+checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
   for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
   for (const plan of [MISSING_INTRO, BEARD_CINEMATIC]) assertCameraClear(plan, missingGround, 30, scale, MISSING_POSE);
+  for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -153,4 +155,58 @@ test('missing: nothing jumps between frames, and reduced motion opens on the set
   scene.update(1 / 60);
   const { x, z } = scene.scene.getObjectByName('Thor').position;
   assert.ok(Math.hypot(x - MISSING_LAYOUT.thor.x, z - MISSING_LAYOUT.thor.z) < .01);
+});
+
+test('search: a hen in the barrel, nothing in the hay, then Loki flies a round over Thor; twice', () => {
+  const b = open(2);
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to((Q.hen[0] + Q.hen[1]) / 2); assert.ok(b.at('Hen').y > 1.2, 'the hen pops out'); assert.ok(b.at('Thor').distanceTo(b.at('Big barrel')) < 1.1);
+    to((Q.dig[0] + Q.dig[1]) / 2); assert.ok(b.at('Thor').distanceTo(b.at('Hay pile')) < 1.3 && b.at('head').y < 1.6, 'he bends over the hay');
+    to((Q.round[0] + Q.round[1]) / 2); assert.ok(b.at('Loki').y > 1.8 && b.at('Loki').z < b.at('Thor').z, 'Loki flies behind him');
+    to(Q.settle + .1); for (const [name, id] of [['Thor', 'thor'], ['Loki', 'loki']]) assert.ok(b.at(name).distanceTo(new THREE.Vector3(SEARCH_LAYOUT[id].x, 0, SEARCH_LAYOUT[id].z)) < .05, `${name} is in his place`);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('search: his story tap lifts the boat, with his hands on its keel, and the hens come out', () => {
+  const b = open(2), thor = b.target('thor'), chicks = () => b.find('Chick').visible;
+  assert.equal(thor.cinematic(), null, 'not during the opening');
+  b.run(Q.settle + 1);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(thor.cinematic(), LIFT_CINEMATIC); assert.ok(!chicks());
+    thor.onTap({}); b.run((LIFT.stroll[0] + LIFT.stroll[1]) / 2);
+    assert.ok(chicks() && b.find('Boat hull').rotation.z > .28, 'it is up');
+    b.scene.scene.updateMatrixWorld(true);
+    const keel = b.find('Boat hull').localToWorld(new THREE.Vector3(2.8, .86, 0)), hands = b.at('leftWrist').lerp(b.at('rightWrist'), .5);
+    assert.ok(hands.distanceTo(keel) < .3, `hands ${hands.toArray().map(n => n.toFixed(2))}, keel ${keel.toArray().map(n => n.toFixed(2))}`);
+    b.run(LIFT.end - (LIFT.stroll[0] + LIFT.stroll[1]) / 2 + 1); assert.ok(!chicks() && b.find('Boat hull').rotation.z < .01);
+    assert.equal(thor.cinematic(), null); thor.onTap({}); b.run(4);
+  }
+  b.loader.unload();
+});
+
+test('search: nothing jumps between frames, and reduced motion opens on the settled pose', () => {
+  const b = open(2), thor = b.target('thor'), nodes = [];
+  b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, joints = ['Thor', 'Loki', 'head', 'Hen'];
+  let last = joints.map(b.at), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown);
+  const watch = (seconds, label) => {
+    for (let frame = 0; frame < seconds * 60; frame++) {
+      b.scene.update(1 / 60);
+      const when = `${label} ${(frame / 60).toFixed(2)} s`, now = joints.map(b.at);
+      now.forEach((at, i) => assert.ok(at.distanceTo(last[i]) < .1, `${joints[i]} moves ${at.distanceTo(last[i]).toFixed(2)} at ${when}`));
+      nodes.forEach((node, i) => { const visible = shown(node), turn = visible && seen[i] ? node.quaternion.angleTo(turns[i]) : 0; assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); seen[i] = visible; });
+      last = now;
+    }
+  };
+  watch(Q.settle + 2, 'opening');
+  thor.onTap({}); watch(LIFT.end + 1, 'boat');
+  thor.onTap({}); b.target('loki').onTap({}); watch(4, 'shrug');
+  b.loader.unload();
+  const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  const { x, z } = scene.scene.getObjectByName('Thor').position;
+  assert.ok(Math.hypot(x - SEARCH_LAYOUT.thor.x, z - SEARCH_LAYOUT.thor.z) < .01);
 });

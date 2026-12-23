@@ -13,6 +13,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `camera.js` — `thorPose([x, z], options)`: pose kamera bermain untuk semua scene, berpusat pada Thor dan 40% lebih
   dekat dari versi pertama. Pakai ini di setiap scene baru.
 - `chamber.js` — `createChamber` (kamar Thor dan benda-bendanya), `chamberGround`, `createBeardFinds`.
+- `loki.js` — `createLoki` (kanal walk, wave, shrug, point, peek, spread, fly; `travel.y` = tinggi terbang).
+- `yard.js` — `createYard` (halaman kandang; `barrel.pop`, `hay.dig`, `shields.swing`, `boat.lift`/`stroll`), `yardGround`.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -38,3 +40,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   ke ujung ranjang, berlutut → ke tengah kamar, berteriak. Kamera selalu dekat Thor; putaran dibatasi (`turnLimit`).
 - Ketuk Thor: bergantian antara janggut (`BEARD_CINEMATIC`) dan reaksinya (menggaruk kepala, mengangkat bahu).
 - Sinar matahari ada di akar scene, bukan di jendela, supaya ketukan pada Thor tidak mengenai jendela.
+
+## Scene 3: Searching with Loki (`search-scene.js`)
+
+- Opening 13,8 dtk (`SEARCH_STEPS`): tong → jerami → Loki terbang (`roundAt`, selalu di belakang Thor supaya tidak
+  menutupi kamera).
+- Ketuk Thor: bergantian antara mengangkat perahu (`LIFT_CINEMATIC`) dan reaksinya. Tangan mengikuti lunas perahu;
+  tes memeriksa jaraknya.
