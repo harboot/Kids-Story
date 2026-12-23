@@ -90,10 +90,9 @@ fish, crabs, starfish, an octopus and her two older sisters.
 Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 "Deploy to GitHub Pages" workflow). Choose the mode when you run it:
 
-- **quick** (default): tests only the stories and files changed since the last release;
-  a change to CORE or the shell makes it a full test by itself.
-- **full**: tests every story.
-- **deploy-only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
+- **Run Test** (default): a quick test of only the stories and files changed since the
+  last release; a change to CORE or the app shell makes it a full test by itself.
+- **Deploy Only**: no tests, for thumbnails, CSS and notes; it stops if code changed too.
 
 ## Structure
 

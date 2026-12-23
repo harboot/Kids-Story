@@ -36,11 +36,11 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
   if (mode === 'full') return fullPlan('Full test was chosen');
   if (!changed) {
     if (mode === 'quick') return fullPlan('No earlier release to compare with');
-    throw new Error('Deploy only needs an earlier release to compare with. Choose "quick" or "full".');
+    throw new Error('Deploy only needs an earlier release to compare with. Choose "Run Test".');
   }
   if (mode === 'deploy-only') {
     const blocked = [...new Set([...changed.filter(file => !isLooksOnly(file)), ...deleted])];
-    if (blocked.length) throw new Error(`Deploy only is for pictures, CSS and notes. Choose "quick"; these files need tests: ${blocked.join(', ')}`);
+    if (blocked.length) throw new Error(`Deploy only is for pictures, CSS and notes. Choose "Run Test"; these files need tests: ${blocked.join(', ')}`);
     return { mode, reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], shards: 0 };
   }
 
