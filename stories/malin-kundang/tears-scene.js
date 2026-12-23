@@ -4,6 +4,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -19,13 +20,7 @@ export const TEARS_STEPS = Object.freeze({
   sad: [.4, 3], kneel: [3, 4.6], pray: [4.2, 30], clouds: [4.5, 9], rain: [6.5, 9], flashes: [7.4, 9.6], settle: 11.4,
 });
 const S = TEARS_STEPS;
-export const TEARS_POSE = {
-  position: [-2.7, 1.7, 1.2],
-  target: [.45, 1.1, 5.1],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const TEARS_POSE = heroPose({ hero: WATCH_SPOT, angle: -2.3, chest: .75 });
 export const TEARS_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

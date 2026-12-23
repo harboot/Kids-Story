@@ -34,7 +34,7 @@ dibuka lewat `?story=monkey-king`.
 - `horse.js` — `createWhiteHorse` (kuda putih, pelana merah-emas, `saddle`, `pose(dt, { walk, graze })`) dan
   `seatRider(THREE, horse, hero)` (pinggul di pelana, kanal `ride` = 1).
 - `audio.js` — `SOUNDS` (hello, flip, giggle, puff, whoosh, grow, shrink, twirl, clones, gong, ring, bow, oink,
-  yawn, munch, heave, hum, neigh, hooves, sparkle, cheer) dan satu musik pentatonik.
+  yawn, munch, heave, hum, neigh, hooves, sparkle, cheer); musik per adegan di `music.js`.
 
 ## Set dan figuran bersama (Phase 2)
 

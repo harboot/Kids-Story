@@ -7,7 +7,8 @@ import { createCharacter } from './characters.js';
 import { createBirthPearl } from './birth.js';
 import { createChentang,createKoiPond,createLantern,createBell,estateGround } from './chentang.js';
 import { createVillager } from './villagers.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
 
 export {estateGround};
@@ -49,7 +50,7 @@ export function createBirthScene({THREE,scene,audio,reducedMotion=()=>false}){
     start(){replay.start();sound('magic');},react:()=>pearl.onTap()});
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,position:[0,2.65,5.0],target:[0,1.35,.1],intro:BIRTH_INTRO,lookUpLimit:55,orbitGround:estateGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music,tapTargets:[{...pearl,cinematic:tap.cinematic,onTap:tap.onTap},father,mother,gardener,maid,pond,lantern,bell].map(toTapTarget),
+  return template.complete({music: MUSIC.birth,tapTargets:[{...pearl,cinematic:tap.cinematic,onTap:tap.onTap},father,mother,gardener,maid,pond,lantern,bell].map(toTapTarget),
     update(dt){
       const t=clock.update(dt);
       if(!clock.settled){

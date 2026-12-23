@@ -7,7 +7,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createAoBing,glide } from './ao-bing.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createGreatWave,createSashShield,createWaterGuard,createWaterStream } from './battle-magic.js';
 import { createCharacter } from './characters.js';
 import { createDragonTrack } from './dragon.js';
@@ -182,7 +183,7 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
   const princeTap={id:prince.id,object:prince.object,hit:prince.hit,
     cinematic:()=>free()&&!reducedMotion()?BATTLE_TAPS[prince.next]??null:null,
     onTap(){if(clock.settled&&running())prince.poke();else prince.onTap();}};
-  return template.complete({music,update,tapTargets:[nezhaTap,princeTap,waveTap,cloud,spout,lighthouse,dolphins,crab,gull].map(toTapTarget),
+  return template.complete({music: MUSIC.prince,update,tapTargets:[nezhaTap,princeTap,waveTap,cloud,spout,lighthouse,dolphins,crab,gull].map(toTapTarget),
     reset(){
       time=turn=rise=0;regrow=1;heading=NYAW;clock.reset();for(const action of Object.values(clocks))action.reset();
       for(const thing of [...things,stream,shield,guard,wave])thing.reset();

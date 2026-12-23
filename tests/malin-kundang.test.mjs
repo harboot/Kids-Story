@@ -173,31 +173,36 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
   loader.unload();
 });
 
-const fixedCameraPositions = [['farewell', [-3.5, 1.57, 2.89]], ['return', [3.19, 1.7, -3.21]], ['denial', [3.98, 1.7, -6.57]]];
-for (const [index, [id, position]] of fixedCameraPositions.entries()) test(`${id} turns fully and looks up from the selected spot`, () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, at(id));
-  const orbit = createSceneOrbit(scene.config);
-  assert.equal(orbit.turnLimit, null);
-  for (const aspect of [16 / 9, 9 / 16, 9 / 20]) {
-    const { distanceScale } = adaptStoryFraming(scene.config.framing, aspect);
-    assert.equal(distanceScale, 1);
-    orbit.setDistanceScale(distanceScale);
-    orbit.reset();
-    const start = orbit.pose();
-    assert.ok(new THREE.Vector3(...start.position).distanceTo(new THREE.Vector3(...position)) < 1e-8);
-    if (index === 0) assert.ok(start.target[2] < start.position[2], 'starts facing the beach');
-    for (let i = 0; i < 4; i++) {
-      orbit.nudge(Math.PI / 2);
-      assert.deepEqual(orbit.pose().position, start.position);
+test('the play camera turns round Malin from close by, with nothing between them', () => {
+  const heroes = { waiting: 'Ibu', gift: 'Ibu', tears: 'Ibu' }; // Malin is away from home in these
+  for (const [index, { id }] of story.load().sceneFactories.entries()) {
+    if (['stone', 'full-story'].includes(id)) continue; // the stone finale has its own test below
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    for (let frame = 0; frame < 60 * 16; frame++) scene.update(1 / 60);
+    scene.scene.updateMatrixWorld(true);
+    const hero = scene.scene.getObjectByName(heroes[id] ?? 'Malin'), feet = hero.getWorldPosition(new THREE.Vector3());
+    const [x, y, z] = scene.config.target;
+    assert.ok(Math.hypot(x - feet.x, z - feet.z) < .15, `${id} looks at the hero`);
+    assert.ok(y > feet.y + .6 && y < feet.y + 1.4, `${id} looks at the hero's chest`);
+    assert.equal(scene.config.rotateInPlace, false);
+    for (const aspect of [16 / 9, 9 / 16, 9 / 20]) assert.equal(adaptStoryFraming(scene.config.framing, aspect).distanceScale, 1);
+    const orbit = createSceneOrbit(scene.config);
+    assert.equal(orbit.turnLimit, null);
+    const isHero = node => { for (let n = node; n; n = n.parent) if (n === hero) return true; return false; };
+    const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return node.material.visible !== false; };
+    for (let step = 0; step < 24; step++) {
+      const { position, target } = orbit.pose(), eye = new THREE.Vector3(...position), chest = new THREE.Vector3(...target);
+      assert.ok(eye.distanceTo(chest) < 3.6, `${id} stays close at ${step * 15} degrees`);
+      if (step === 0) {
+        assert.ok(eye.distanceTo(new THREE.Vector3(...scene.config.position)) < 1e-8, `${id} opens on its own pose`);
+        const ray = new THREE.Raycaster(eye, chest.clone().sub(eye).normalize(), 0, eye.distanceTo(chest));
+        const blocked = ray.intersectObject(scene.scene, true).filter(hit => shown(hit.object) && !isHero(hit.object) && hit.object.name !== 'Storm rain');
+        assert.equal(blocked.length, 0, `${id}: ${blocked[0]?.object.name} hides the hero`);
+      }
+      orbit.nudge(Math.PI / 12);
     }
-    assert.deepEqual(orbit.pose().target, start.target);
-    orbit.drag(0, 100, 25, 100);
-    const raised = orbit.pose();
-    assert.deepEqual(raised.position, start.position);
-    const direction = new THREE.Vector3(...raised.target).sub(new THREE.Vector3(...raised.position)).normalize();
-    assert.ok(direction.y > .95, 'looks up at 75 degrees');
+    loader.unload();
   }
-  loader.unload();
 });
 
 test('Ibu has white hair in every scene she is in', () => {

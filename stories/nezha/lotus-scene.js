@@ -6,7 +6,8 @@ import { createHitBox,createStoryScene,toTapTarget } from '../../core/story-scen
 import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createCharacter } from './characters.js';
 import { createDragonTrack } from './dragon.js';
 import { createLotus,petalGeometry } from './lotus.js';
@@ -140,7 +141,7 @@ export function createLotusScene({THREE,scene,audio,reducedMotion=()=>false}){
     onTap(){if(!free()){hero.onTap();return;}clocks[skills[turn]].start();turn=(turn+1)%skills.length;}};
   const lotusTap={id:'grand-lotus',object:lotus.object,hit:lotusHit,cinematic:()=>free()&&!reducedMotion()?LOTUS_TAPS.bloom:null,
     onTap(){if(free())clocks.bloom.start();else{sound('bloom');glint(point.set(0,2.4,0),0xffc6d4);}}};
-  return template.complete({music,update,tapTargets:[nezhaTap,lotusTap,taiyi,pink,gold,koi,butterflies,crane].map(toTapTarget),
+  return template.complete({music: MUSIC.lotus,update,tapTargets:[nezhaTap,lotusTap,taiyi,pink,gold,koi,butterflies,crane].map(toTapTarget),
     reset(){
       time=turn=trail=0;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
       for(const thing of [...things,lotus])thing.reset();
