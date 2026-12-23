@@ -29,6 +29,9 @@ export const SOUNDS = Object.freeze({
   bones: [noise(84, 78, .06, .034, 0, 4), noise(86, 80, .06, .034, .16, 4), noise(82, 76, .06, .034, .32, 4), noise(88, 82, .06, .03, .48, 4)],
   ding: bell([84, 91], .03, { step: .1, duration: .6 }),
   boing: [tone(55, 74, .3, .03), tone(74, 60, .35, .024, .3)],
+  honk: [tone(65, 65, .16, .034), tone(69, 69, .28, .034, .24)],
+  burner: [noise(70, 78, 1.3, .034, 0, .8, .2)],
+  flutter: Array.from({ length: 9 }, (_, i) => noise(78, 70, .07, .026, i * .13, 1.6)),
   rustle: [noise(78, 84, .3, .028, 0, 1.2, .08), noise(82, 74, .4, .024, .35, 1.2, .08)],
 });
 

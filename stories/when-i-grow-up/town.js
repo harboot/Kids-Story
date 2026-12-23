@@ -11,16 +11,21 @@ export const TOWN = Object.freeze({
   bay: Object.freeze({ x: 3.2, width: 3.3, height: 3.45, front: -5.4, back: -11.6 }),
   tower: Object.freeze({ x: 6.9, front: -5.4, back: -8.2, width: 2.6, height: 6.4, floor: 3 }),
   pole: Object.freeze([6.9, -6.25]), bell: Object.freeze([6.9, 7.55, -6.8]),
-  tree: Object.freeze([-5.2, -5.7]), branch: Object.freeze([-3.05, 4.4, -4.9]),
+  tree: Object.freeze([-5.2, -6.7]), branch: Object.freeze([-3.05, 4.4, -4.9]),
   bin: Object.freeze([-3.1, 2.2]), hydrant: Object.freeze([5.4, 1.7]),
 });
 
-const HOUSES = Object.freeze([ // x, z, yaw, width, depth, height, wall, roof
+// Houses, trees and hills keep clear of the street, which runs on to the horizon.
+export const HOUSES = Object.freeze([ // x, z, yaw, width, depth, height, wall, roof
   [-9.6, -10.4, .3, 5, 4.4, 4, 0xf6d9a8, 0xc8553c], [-2.6, -11.6, 0, 4.6, 4.2, 4.6, 0xa9d3c8, 0x4a6a8a], [13, -11, -.5, 5.4, 4.6, 4.8, 0xf2b8a0, 0x8a4a3a],
-  [-17, -5, 1.2, 5.6, 4.8, 4.4, 0xc4d8f0, 0x3f5f86], [-19, 3.5, 1.6, 5, 4.6, 5.2, 0xf4e6c4, 0xb8583c], [-16.4, 11.4, 2.2, 5.6, 4.8, 4.2, 0xf0b4b8, 0x7a4a6a],
+  [-17, -9.8, .65, 5.6, 4.8, 4.4, 0xc4d8f0, 0x3f5f86], [-19.4, 7, 1.8, 5, 4.6, 5.2, 0xf4e6c4, 0xb8583c], [-14.6, 13.4, 2.3, 5.6, 4.8, 4.2, 0xf0b4b8, 0x7a4a6a],
   [-8.4, 18, 2.75, 5.4, 4.8, 4.8, 0xd8e4b0, 0x5a7a4a], [.6, 19.6, 3.14, 5.6, 4.8, 4.3, 0xf6d9a8, 0xc8553c], [9.6, 17.6, -2.65, 5.2, 4.8, 5.1, 0xb8cdec, 0x46618a],
-  [17, 10.6, -2.1, 5.6, 4.8, 4.4, 0xf2c79a, 0x9a4a34], [19.4, 2.4, -1.6, 5, 4.6, 5, 0xbfe0c4, 0x4a7a6a], [18.6, -6, -1.15, 5.4, 4.6, 4.5, 0xf4e6c4, 0xb8583c],
+  [15.4, 13.2, -2.25, 5.6, 4.8, 4.4, 0xf2c79a, 0x9a4a34], [19.6, 7, -1.8, 5, 4.6, 5, 0xbfe0c4, 0x4a7a6a], [19.4, -10, -.75, 5.4, 4.6, 4.5, 0xf4e6c4, 0xb8583c],
 ]);
+export const TOWN_TREES = Object.freeze([[-13.4, -11.6], [-6, -13], [8.8, -13.4], [16.2, -12.8], [-22, -9], [-22.8, 10], [-11.2, 14.6], [-3.8, 20], [5.2, 19.8], [12.2, 14.9], [23, 10], [23.6, -9]]);
+export const TOWN_HILLS = Object.freeze(Array.from({ length: 18 }, (_, i) => { const a = (i + .5) / 18 * Math.PI * 2; return [Math.sin(a) * 47, -2, Math.cos(a) * 47, 11 + i % 3 * 2, 6 + i % 4 * 1.6]; })
+  .filter(([, , z, r]) => Math.abs(z + 1.6) > r + 3.2));
+export const FLOWER_TUBS = Object.freeze([[-4.9, 6.6], [0, 7.6], [4.9, 6.8], [-1.2, -5], [9.4, -4.9]]);
 
 /** The height the camera must clear at (x, z). */
 export function townGround(x, z) {
@@ -40,11 +45,11 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
   const { road, bay, tower, pole, bell, tree, branch, bin, hydrant } = TOWN;
 
   // Ground: lawn, paving, the street with its kerbs, lane marks and a zebra crossing.
-  tube(0x8cc06a, 0, -.16, 0, 44, 44, .2, 40);
+  tube(0x8cc06a, 0, -.16, 0, 60, 60, .2, 44);
   block(0xe6d8c0, 0, -.045, .4, 42, .09, 17.4);
-  block(0x6a707c, 0, -.03, (road[0] + road[1]) / 2, 60, .09, road[1] - road[0]);
-  for (const z of road) block(0xcfc6b8, 0, .02, z, 60, .12, .22);
-  for (let x = -27; x <= 27; x += 3) if (Math.abs(x + 9) > 2) block(0xf4f0e2, x, .02, -1.6, 1.3, .012, .16);
+  block(0x6a707c, 0, -.03, (road[0] + road[1]) / 2, 118, .09, road[1] - road[0]);
+  for (const z of road) block(0xcfc6b8, 0, .02, z, 118, .12, .22);
+  for (let x = -57; x <= 57; x += 3) if (Math.abs(x + 9) > 2) block(0xf4f0e2, x, .02, -1.6, 1.3, .012, .16);
   for (let i = 0; i < 5; i++) block(0xf4f0e2, -9, .021, -3.4 + i * .92, 2.2, .012, .48);
   block(0x8a8f98, bay.x, .012, -4.8, 3.6, .1, 1.7); // the station's drive
   for (let i = -5; i <= 5; i++) block(0xd2c2a6, i * 2.6, .004, 3.3, .04, .012, 4.6);
@@ -99,6 +104,8 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
     for (const s of [-1, 1]) for (const y of [1.45, h - .95]) { block(0xf8f2e4, s * w * .3, y, d / 2 + .02, 1.05, 1.15, .08, house); block(0xffe7a0, s * w * .3, y, d / 2 + .05, .82, .92, .08, house); block(0xf8f2e4, s * w * .3, y, d / 2 + .1, .06, .92, .04, house); }
     if (i < 2) for (let k = 0; k < 6; k++) block(k % 2 ? 0xffffff : i ? 0x4a90d8 : 0xe8604a, -w / 2 + (k + .5) * w / 6, 2.42, d / 2 + .55, w / 6, .08, 1.15, house).rotation.x = .32;
     else for (const s of [-1, 1]) { block(0xa8683e, s * w * .3, .78, d / 2 + .2, 1.1, .2, .26, house); for (let k = -1; k < 2; k++) mesh(round, matte(k ? 0xf27a9a : 0xffd84a), s * w * .3 + k * .32, .98, d / 2 + .22, .14, .13, .13, house); }
+    // Bake the house into the town, so all houses share their draw calls.
+    house.updateMatrix(); for (const part of [...house.children]) { part.applyMatrix4(house.matrix); town.add(part); } house.removeFromParent();
   });
 
   // Street furniture: lamps, benches, flower tubs, cones round the fire.
@@ -111,7 +118,7 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
     for (const y of [.8, 1]) block(0xb87a4a, 0, y, -.3, 1.9, .14, .06, bench);
     for (const s of [-.75, .75]) { block(0x34506a, s, .26, 0, .1, .52, .5, bench); block(0x34506a, s, .8, -.34, .08, .7, .06, bench); }
   }
-  for (const [x, z] of [[-4.9, 6.6], [0, 7.6], [4.9, 6.8], [-1.2, -5], [9.4, -4.9]]) {
+  for (const [x, z] of FLOWER_TUBS) {
     tube(0xc87a52, x, .24, z, .5, .38, .48, 8); mesh(round, matte(0x5a9a4e), x, .55, z, .46, .24, .46, town);
     for (let k = 0; k < 6; k++) mesh(round, matte([0xf2667e, 0xffd84a, 0xffffff][k % 3]), x + Math.cos(k * 1.05) * .3, .74 + (k % 2) * .06, z + Math.sin(k * 1.05) * .3, .12, .1, .12, town);
   }
@@ -121,10 +128,10 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
     const m = new THREE.InstancedMesh(geometry, material, list.length); m.name = name; m.frustumCulled = false;
     list.forEach(([x, y, z, sx, sy = sx], i) => m.setMatrixAt(i, matrix.makeScale(sx, sy, sx).setPosition(x, y, z))); town.add(m);
   };
-  const spots = [[-13.6, -9.4], [-6, -13], [8.8, -13.4], [16.6, -9.4], [-19.6, -.8], [-18.6, 7.6], [-13, 15.4], [-3.8, 20], [5.2, 19.8], [13.6, 14.6], [19.4, 6.6], [20, -2]];
+  const spots = TOWN_TREES;
   scatter('Town tree trunks', new THREE.CylinderGeometry(.16, .24, 1.8, 6), matte(bark), spots.map(([x, z]) => [x, .9, z, 1]));
   scatter('Town tree tops', new THREE.IcosahedronGeometry(1, 1), matte(0x6aa856), spots.flatMap(([x, z], i) => [[x, 2.6, z, 1.25 + i % 3 * .15], [x + .4, 3.5, z - .2, .85]]));
-  scatter('Hills', new THREE.IcosahedronGeometry(1, 2), matte(0x9cc47e), Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return [Math.sin(a) * 44, -2, Math.cos(a) * 44, 11 + i % 3 * 2, 6 + i % 4 * 1.6]; }));
+  scatter('Hills', new THREE.IcosahedronGeometry(1, 2), matte(0x9cc47e), TOWN_HILLS);
 
   // Things to tap: the bin that burns, the hydrant.
   const can = addGroup(THREE, scene, 'Litter bin', bin[0], 0, bin[1]);

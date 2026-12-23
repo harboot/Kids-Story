@@ -13,7 +13,8 @@ import { STOWED, TRUCK, aimLadder, createFireTruck } from './fire-truck.js';
 import { metadata } from './metadata.js';
 import { createPet } from './pets.js';
 import { addSky } from './sky.js';
-import { TOWN, createTown, townGround } from './town.js';
+import { createStreetLife } from './street-life.js';
+import { FLOWER_TUBS, TOWN, createTown, townGround } from './town.js';
 
 // Scene 1, "The Firefighter": late afternoon in a little town. The alarm bell rings; she
 // slides down the pole, jumps into the truck and off it rolls. She puts out a small fire
@@ -65,8 +66,8 @@ const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 export function createFirefighterScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'firefighter'), ...FIRE_POSE, renderScene: scene, intro: FIRE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xffd2a0, fog: [34, 95], fogColor: 0xffdcb4, hemisphere: [0xffeedd, 0x9a9078, 2.1], sun: { color: 0xffdca8, intensity: 2.3, position: [-7, 9, 9] } });
-  const sky = addSky(THREE, scene, { top: 0x6fb4e8, horizon: 0xffd3a0, cloud: 0xfff1e2, sun: { direction: [-.75, .28, -.6], color: 0xffeab0, size: 5 } });
+  setupSceneLighting(THREE, scene, { sky: 0xffd2a0, fog: [34, 95], fogColor: 0xffe6c8, hemisphere: [0xffeedd, 0x9a9078, 2.1], sun: { color: 0xffdca8, intensity: 2.3, position: [-7, 9, 9] } });
+  const sky = addSky(THREE, scene, { top: 0x3f9ae8, mid: 0xa8dcf8, horizon: 0xffe2bc, sun: { direction: [-.75, .28, -.6], color: 0xffeab0, size: 5 } });
   const sound = createStorySound(audio);
   const town = createTown(THREE, scene, kit, { sound }), truck = createFireTruck(THREE, scene, kit, { sound });
   const hero = createWorker(THREE, scene, kit, 'firefighter', { ...L.hero, sound });
@@ -75,6 +76,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
   const boy = createChild(THREE, scene, kit, 'boy', { ...L.boy, hat: 'fire', copies: 'salute', sound });
   const baker = createWorker(THREE, scene, kit, 'baker', { ...L.baker, sound }), grandma = createWorker(THREE, scene, kit, 'grandma', { ...L.grandma, sound });
   const cat = createPet(THREE, scene, kit, 'cat', { ...L.cat, sound }), dog = createPet(THREE, scene, kit, 'dog', { ...L.dog, sound });
+  const life = createStreetLife(THREE, scene, kit, { tree: TOWN.tree, flowers: FLOWER_TUBS, sound });
   const crowd = [girl, boy, baker, grandma], [binX, binZ] = TOWN.bin;
   const flames = createFlames(THREE, scene, { x: binX, y: .92, z: binZ });
   const smoke = createPuffs(THREE, scene, { count: 14, color: 0x8a8690, name: 'Smoke' }), steam = createPuffs(THREE, scene, { count: 18, color: 0xffffff, name: 'Steam' });
@@ -193,6 +195,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
     else {
+      life.go = true;
       truck.speed = truck.alarm = truck.door = 0; placeTruck(parked.x, parked.z, parked.yaw);
       // The ladder folds away; a tap lifts the basket high and brings it back.
       rest = Math.min(1, rest + step / 2.6);
@@ -214,7 +217,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
         const glad = hold(n, [2.8, 4.4], .7); girl.travel.cheer = boy.travel.cheer = glad; grandma.travel.clap = baker.travel.clap = glad;
       }
     }
-    for (const thing of [truck, hero, driver, ...crowd, cat, dog, sky, ...Object.values(town)]) thing.update(step);
+    for (const thing of [truck, hero, driver, ...crowd, cat, dog, sky, life, ...Object.values(town)]) thing.update(step);
     // Water leaves the nozzle, splashes and turns to steam in the bin.
     hero.gear.tip.getWorldPosition(jet.from);
     jet.update(step); flames.update(step); rainbow.update();
@@ -225,7 +228,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
   }
 
   function reset() {
-    for (const thing of [clock, hose, story, truck, hero, driver, ...crowd, cat, dog, sky, ...Object.values(town), jet, flames, rainbow]) thing.reset();
+    for (const thing of [clock, hose, story, truck, hero, driver, ...crowd, cat, dog, sky, life, ...Object.values(town), jet, flames, rainbow]) thing.reset();
     driver.travel.sit = 1; driver.object.position.y = TRUCK.driver[1] - .1; driver.update(0);
     for (const effect of [smoke, steam, splash, sparkles]) effect.clear();
     heading = puffing = steaming = lift = 0; lifting = -1; rest = 1; [lastX, lastZ] = L.truck[0];
@@ -241,6 +244,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     { id: 'ladder', object: truck.boom, hit: truck.ladderHit, onTap() { sound('ladder'); if (clock.settled && lifting < 0) lifting = 0; } },
     targetOf(town.bell), targetOf(town.tree), { ...targetOf(town.bin), onTap() { town.bin.onTap(); steam.emit(binX, 1.2, binZ, { size: .34 }); } },
     { ...targetOf(town.hydrant), onTap() { town.hydrant.onTap(); spill(); } },
+    ...life.targets,
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
