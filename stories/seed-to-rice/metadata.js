@@ -5,6 +5,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'seed-shop',
   title: 'The Seed Shop',
   text: 'Good morning! Pak Tani the farmer and Shania are at the seed shop. He checks the golden seeds and buys a tray of young green rice plants.',
+}), Object.freeze({
+  id: 'planting',
+  title: 'Planting the Rice',
+  text: 'Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water.',
 })]);
 export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Seed to Rice',
   canvasLabel: 'From Seed to Rice interactive 3D story', scenes });

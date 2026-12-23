@@ -9,6 +9,7 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound, music } from './audio.js';
 import { farmerPose } from './camera.js';
 import { childView, createCharacter } from './cast.js';
+import { createCrowd } from './crowd.js';
 import { createHens } from './hens.js';
 import { metadata } from './metadata.js';
 import { arc, createReaction } from './props.js';
@@ -92,13 +93,8 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.hero.yaw; trick.start(); },
   };
-  // What the bystanders do: eased, and held back while somebody answers a tap of their own.
-  const joined = new Map(crowd.map(one => [one, { cheer: 0, clap: 0, wave: 0 }])), wish = new Map(crowd.map(one => [one, { cheer: 0, clap: 0, wave: 0 }]));
-  const ask = (one, pose, amount) => { wish.get(one)[pose] = Math.max(wish.get(one)[pose], amount); };
+  const together = createCrowd(crowd), { ask, join } = together;
   const everybody = amount => { ask(shania, 'cheer', amount); ask(shopkeeper, 'clap', amount); ask(grandpa, 'clap', amount); };
-  function join(dt) {
-    for (const one of crowd) for (const pose of ['cheer', 'clap', 'wave']) { const state = joined.get(one), wanted = one.busy ? 0 : wish.get(one)[pose]; state[pose] += Math.max(-2.2 * dt, Math.min(2.2 * dt, wanted - state[pose])); one.travel[pose] = state[pose]; wish.get(one)[pose] = 0; }
-  }
   const layTray = () => { shop.tray.object.position.set(CX - .2, SHOP.bed + .01 + shop.bounce, CZ); shop.tray.object.rotation.y = -Math.PI / 2; };
   function settled() { layTray(); seeds.hide(); coins.show(1); }
 
@@ -176,7 +172,7 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   function reset() {
     for (const thing of [clock, trick, hero, ...crowd, shop, potTap, traffic, hens, village, egrets, butterflies, sky]) thing.reset();
-    for (const one of crowd) for (const pose of ['cheer', 'clap', 'wave']) joined.get(one)[pose] = wish.get(one)[pose] = 0;
+    together.reset();
     grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = time = 0; now = TRICKS.order[0]; girlHeading = 0;
     seeds.hide(); update(0);
   }

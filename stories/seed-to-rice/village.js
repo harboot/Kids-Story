@@ -17,9 +17,10 @@ export const FIELDS = Object.freeze([-1, 1].flatMap(side => [18.6, 26.4, 34.2, 4
   Object.freeze([side * (z > 12 ? x + 7 : x), z, 7, 5.4, chance(i * 9 + j + (side + 1) * 40)])))).concat([-13.6, -4.6, 4.4, 13.4].flatMap((x, i) => [-23.6, -29.8].map((z, j) => Object.freeze([x, z, 8, 5.4, chance(i * 2 + j + 200)])))).filter(([x, z]) => Math.hypot(x, z) < 52));
 
 /** True where the country is taken (road, houses, fields), for the scattered plants. */
-const taken = (x, z) => Math.abs(z - ROAD.z) < ROAD.half + 1 || Math.hypot(x, z + 2) < 9.4 || HOUSES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 4) || FIELDS.some(([fx, fz, w, d]) => Math.abs(x - fx) < w / 2 + .3 && Math.abs(z - fz) < d / 2 + .3);
+const taken = (x, z, yard) => Math.abs(z - ROAD.z) < ROAD.half + 1 || Math.hypot(x, z + 2) < yard || HOUSES.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 4) || FIELDS.some(([fx, fz, w, d]) => Math.abs(x - fx) < w / 2 + .3 && Math.abs(z - fz) < d / 2 + .3);
 
-export function createVillage(THREE, scene, kit) {
+/** `yard` is the radius round (0, -2) that a scene keeps for itself. */
+export function createVillage(THREE, scene, kit, { yard = 9.4 } = {}) {
   const { mesh, box, matte } = kit, land = addGroup(THREE, scene, 'Village'), color = new THREE.Color();
   const block = (tint, x, y, z, w, h, d, parent = land) => mesh(box, matte(tint), x, y, z, w, h, d, parent);
 
@@ -76,7 +77,7 @@ export function createVillage(THREE, scene, kit) {
   const palms = createPalms(THREE, land, kit, PALMS); createBananas(THREE, land, kit, BANANAS);
 
   // Tufts, flowers and round bushes wherever nothing else stands.
-  const spots = (count, seed, near = 9.8, wide = 34) => { const list = []; for (let n = 0; list.length < count && n < count * 14; n++) { const a = chance(seed + n * 2.3) * TAU, r = near + wide * chance(seed + n * 3.7 + 9), x = Math.sin(a) * r, z = Math.cos(a) * r; if (!taken(x, z)) list.push([x, z, .7 + .7 * chance(n + seed)]); } return list; };
+  const spots = (count, seed, near = 9.8, wide = 34) => { const list = []; for (let n = 0; list.length < count && n < count * 14; n++) { const a = chance(seed + n * 2.3) * TAU, r = near + wide * chance(seed + n * 3.7 + 9), x = Math.sin(a) * r, z = Math.cos(a) * r; if (!taken(x, z, yard)) list.push([x, z, .7 + .7 * chance(n + seed)]); } return list; };
   const scatter = (name, geometry, tint, list) => { const plants = createInstances(THREE, land, name, geometry, matte(tint), list.length); list.forEach(([x, z, s], i) => plants.put(i, [x, -.07, z], s)); };
   const blade = new THREE.ConeGeometry(.13, .46, 4).translate(0, .22, 0); scatter('Grass tufts', blade, 0x4f9c48, spots(220, 3)); scatter('Light grass tufts', blade, 0xc4e078, spots(180, 71));
   [0xffffff, 0xffd84a, 0xff7a9a, 0xb48af0].forEach((tint, i) => scatter('Field flowers', new THREE.IcosahedronGeometry(.12, 0).translate(0, .24, 0), tint, spots(60, 140 + i * 60, 9.6, 16)));
