@@ -8,18 +8,20 @@ import { BEARD, BEARD_CINEMATIC, MISSING_INTRO, MISSING_LAYOUT, MISSING_POSE, MI
 import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
 import { GIANT_INTRO, GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
 import { snowGround } from '../stories/thor/snowland.js';
+import { CAT_CINEMATIC, CAT_LIFT, FREYA_INTRO, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 4.
+// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 5.
 // Thrym is a giant, so he is measured as scenery: Thor is the largest of the others.
-checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes|fountain|harp|wagon|rose-arch|sunflowers|swing|mushrooms|swans)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
   for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
   for (const plan of [MISSING_INTRO, BEARD_CINEMATIC]) assertCameraClear(plan, missingGround, 30, scale, MISSING_POSE);
   for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
   for (const plan of [GIANT_INTRO, SNOWBALL_CINEMATIC]) assertCameraClear(plan, snowGround, 30, scale, GIANT_POSE);
+  for (const plan of [FREYA_INTRO, CAT_CINEMATIC]) assertCameraClear(plan, freyaGround, 30, scale, FREYA_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -265,4 +267,56 @@ test('giant: nothing jumps between frames, and reduced motion opens on the settl
   scene.update(1 / 60);
   const { x, z } = scene.scene.getObjectByName('Thor').position;
   assert.ok(Math.hypot(x - GIANT_LAYOUT.thor.x, z - GIANT_LAYOUT.thor.z) < .01);
+});
+
+test('freya: he begs with flowers, she says no, and the storm leaves him only stems; twice', () => {
+  const b = open(4), bloom = () => b.find('Bouquet').visible && b.find('Bouquet bloom').visible;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(F.listen); assert.ok(bloom() && b.at('Thor').distanceTo(b.at('Freya')) < 2.1, 'he offers her the flowers');
+    const asked = b.at('Thor');
+    to(F.storm[1] + .4); assert.ok(!bloom() && b.find('Bouquet').visible, 'only stems'); assert.ok(b.at('Thor').distanceTo(b.at('Freya')) > asked.distanceTo(b.at('Freya')) + .6, 'the storm pushed him back');
+    to(F.settle + .1); assert.ok(!b.find('Bouquet').visible); for (const [name, id] of [['Thor', 'thor'], ['Freya', 'freya']]) assert.ok(b.at(name).distanceTo(new THREE.Vector3(FREYA_LAYOUT[id].x, 0, FREYA_LAYOUT[id].z)) < .05, `${name} is in place`);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('freya: in his story tap the cat grows long in his hands, and her paws stay on the ground', () => {
+  const b = open(4), thor = b.target('thor'), cat = b.target('silver-cat').object, back = () => Math.max(...cat.children.filter(node => node.name === 'Cat cushion').map(node => node.getWorldPosition(new THREE.Vector3()).y));
+  assert.equal(thor.cinematic(), null, 'not during the opening');
+  b.run(F.settle + 1); const rest = back();
+  for (let i = 0; i < 2; i++) {
+    assert.equal(thor.cinematic(), CAT_CINEMATIC);
+    thor.onTap({}); b.run((CAT_LIFT.up[1] + CAT_LIFT.down[0]) / 2);
+    const hands = b.at('leftWrist').lerp(b.at('rightWrist'), .5);
+    assert.ok(back() > rest + .7, `the middle is up (${back().toFixed(2)})`); assert.ok(Math.hypot(hands.x - cat.position.x, hands.z - cat.position.z) < .5 && Math.abs(hands.y - back()) < .35, `in his hands (${hands.toArray().map(n => n.toFixed(2))})`);
+    b.run(CAT_LIFT.end - (CAT_LIFT.up[1] + CAT_LIFT.down[0]) / 2 + 1); assert.ok(back() < rest + .05);
+    assert.equal(thor.cinematic(), null); thor.onTap({}); b.run(4);
+  }
+  b.loader.unload();
+});
+
+test('freya: nothing jumps between frames, and reduced motion opens on the settled pose', () => {
+  const b = open(4), thor = b.target('thor'), nodes = [];
+  b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, joints = ['Thor', 'Freya', 'head', 'Cat head'];
+  let last = joints.map(b.at), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown);
+  const watch = (seconds, label) => {
+    for (let frame = 0; frame < seconds * 60; frame++) {
+      b.scene.update(1 / 60);
+      const when = `${label} ${(frame / 60).toFixed(2)} s`, now = joints.map(b.at);
+      now.forEach((at, i) => assert.ok(at.distanceTo(last[i]) < .1, `${joints[i]} moves ${at.distanceTo(last[i]).toFixed(2)} at ${when}`));
+      nodes.forEach((node, i) => { const visible = shown(node), turn = visible && seen[i] ? node.quaternion.angleTo(turns[i]) : 0; assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); seen[i] = visible; });
+      last = now;
+    }
+  };
+  watch(F.settle + 2, 'opening');
+  thor.onTap({}); watch(CAT_LIFT.end + 1, 'cat');
+  thor.onTap({}); b.target('freya').onTap({}); watch(4, 'scratch');
+  b.loader.unload();
+  const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  const { x, z } = scene.scene.getObjectByName('Thor').position;
+  assert.ok(Math.hypot(x - FREYA_LAYOUT.thor.x, z - FREYA_LAYOUT.thor.z) < .01 && !scene.scene.getObjectByName('Bouquet').visible);
 });

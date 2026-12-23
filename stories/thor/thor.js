@@ -175,6 +175,8 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
     id: 'thor', name: 'Thor', object, body, rig, joint, travel, hammer: mjolnir, height: THOR_HEIGHT, expression: 'smile',
     /** How high his hips rest when he lies or sits, and where his head turns (radians). */
     seat: .9, gaze: { yaw: 0, pitch: 0 },
+    /** A strong wind in his braids, 0..1. */
+    wind: 0,
     hit: createHitBox(THREE, object, { y: THOR_HEIGHT * .55, radius: THOR_HEIGHT * .36, name: 'Thor hit area' }),
     get busy() { return tap.active || THOR_POSES.some(name => shown[name] > .03); },
     /** How strongly a pose shows now, from the scene or a reaction. */
@@ -226,7 +228,7 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       body.position.y -= .045 * wide;
       for (const { link, x: hang, z: side, phase, beard: loose } of sway) {
         link.rotation.x = hang + .05 * Math.sin(time * 1.5 + phase) + (.1 * Math.sin(gait.phase * 2 + phase)) * walk + .1 * shake * loose + .16 * beard * loose * Math.sin(swing * 1.2 + phase);
-        link.rotation.z = side + .04 * Math.sin(time * 1.1 + phase) + .09 * Math.sin(gait.phase + phase) * walk;
+        link.rotation.z = side + .04 * Math.sin(time * 1.1 + phase) + .09 * Math.sin(gait.phase + phase) * walk + thor.wind * (.75 + .16 * Math.sin(swing * 1.6 + phase));
       }
       const sleepy = thor.expression === 'sleepy';
       face.update(step, { expression: laugh > .4 || raise > .6 || stretch > .6 ? 'surprised' : sleepy ? 'neutral' : thor.expression, closed: sleepy, talking: laugh > .4 });
@@ -234,7 +236,7 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
     reset() {
       tap.reset(); resetTravel(travel); mover.reset(); gait.reset(); face.reset(); mjolnir?.glow(0);
       for (const name of THOR_POSES) shown[name] = 0;
-      time = swing = chuckle = 0; thor.expression = 'smile'; thor.gaze.yaw = thor.gaze.pitch = 0; object.position.y = 0;
+      time = swing = chuckle = 0; thor.expression = 'smile'; thor.gaze.yaw = thor.gaze.pitch = thor.wind = 0; object.position.y = 0;
       thor.update(0);
     },
   };

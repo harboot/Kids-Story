@@ -18,6 +18,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `thrym.js` — `createThrym` (kanal laugh, point, dream, tickle, sneeze; `nose`), `createThought` (`show('hammer' | 'freya' | null)`).
 - `snowland.js` — `createSnowland`, `snowGround`, `createSnowCoat` (Thor jadi manusia salju), `createGust`.
 - `props.js` — `createPropSet`: cara singkat menambah benda yang bisa diketuk. Pakai ini di tempat baru.
+- `freya.js` — `createFreya` (kanal walk, wave, sniff, refuse, shake, proud, giggle) dan `createCat` (`held` = tinggi
+  bagian tengah yang terangkat; kakinya tetap di tanah).
+- `garden.js` — `createGarden` (`storm` 0..1), `gardenGround`, `createBouquet` (bunga di tangan Thor).
+- `thor.wind` (0..1) mengibarkan kepang janggut dan rambut Thor.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -56,3 +60,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - Opening 13,4 dtk (`GIANT_STEPS`). Thrym duduk di belakang Thor (z -9,4) supaya terlihat utuh dari kamera dekat.
 - Ketuk Thor: bergantian antara bola salju (`SNOWBALL_CINEMATIC`) dan reaksinya. Bola selalu menuju posisi hidung saat itu.
 - Thrym dikecualikan dari aturan "tokoh utama paling besar" karena ia raksasa.
+
+## Scene 5: Asking Freya (`freya-scene.js`)
+
+- Opening 13,4 dtk (`FREYA_STEPS`): memohon → badai kelopak di 6,2 → Thor terdorong mundur → hanya tersisa tangkai.
+- Ketuk Thor: bergantian antara kucing yang memanjang (`CAT_CINEMATIC`) dan reaksinya. Punggung kucing mengikuti tangan Thor.

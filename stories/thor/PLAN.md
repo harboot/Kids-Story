@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, dan scene 1–4 selesai dibuat** (2026-12-23). Scene 5 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–5 selesai dibuat** (2026-12-23). Scene 6 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -30,7 +30,8 @@ Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cer
   **jubah bulu elang** yang terbuka menjadi sayap. Tanpa helm bertanduk atau baju hijau emas.
 - **Thrym**, raja raksasa es: sangat besar, konyol, dan tidak menakutkan. Kulit biru pucat, hidung merah karena pilek,
   janggut putih berisi es, mantel bulu bertambalan, dan mahkota es kecil.
-- Menyusul: **Freya** (scene 5). Di balon pikiran scene 4 ia berambut emas, bermahkota bunga, dan berkalung emas.
+- **Freya**: rambut emas panjang dengan dua kepang, mahkota bunga, gaun merah muda bertepi emas, dan kalung batu ambar
+  yang berayun dan bersinar saat ia marah. Ia ditemani **dua kucing besar** penarik keretanya (perak dan emas).
 
 ## 3. Scene
 
@@ -69,8 +70,14 @@ scene4: The Giant's Wish (`giant`)
   lubang pancing, kuali sup, manusia salju, pohon cemara, cangkir raksasa, rubah salju.
 - Teks: "In the snowy land of giants, King Thrym laughed so hard that the ground shook. “I hid your hammer deep under the ground! You can have it back if beautiful Freya marries me.”"
 
-scene5: Asking Freya
-- Thor memohon di kebun Freya. Freya mendengus sampai kalungnya berayun: tidak mau!
+scene5: Asking Freya (`freya`)
+- Lokasi: taman bunga Freya di Folkvang, pagi musim semi.
+- Cinematic: Thor datang membawa bunga → membungkuk memohon → Freya berteriak "NO!", kalungnya berayun, dan badai kelopak
+  mendorong Thor mundur → Freya bersedekap dan membuang muka → di tangan Thor hanya tersisa tangkai.
+- Klik: Thor (story tap: mencoba mengangkat kucing perak, tetapi kucing itu hanya memanjang, dari legenda aslinya;
+  bergantian dengan menggaruk kepala dan mengangkat bahu), Freya (tertawa kecil, membuang muka), dua kucing, air
+  mancur, harpa emas, kereta bunga, gerbang mawar, bunga matahari, ayunan, jamur, angsa.
+- Teks: "Thor brought Freya his prettiest flowers. “Please, will you marry the giant?” he begged. “NO!” Freya snorted, so hard that her golden necklace swung and all the petals flew away."
 
 scene6: The Funny Bride
 - Thor didandani jadi pengantin: gaun, kalung, dan kerudung yang tidak bisa menutupi janggutnya.
