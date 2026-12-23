@@ -6,7 +6,6 @@ export const STORY_CATEGORIES = Object.freeze([
   Object.freeze({ id: 'fairy-tales', label: 'Fairy Tales' }),
   Object.freeze({ id: 'legends', label: 'Legends' }),
   Object.freeze({ id: 'learning', label: 'Learning' }),
-  Object.freeze({ id: 'education', label: 'Education' }),
 ]);
 
 export function renderStoryList(list, { stories, current, select, category = 'all' }) {

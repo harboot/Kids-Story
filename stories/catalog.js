@@ -26,7 +26,7 @@ export const storyMetadata = {
   [prambanan.id]: { ...prambanan, category: 'legends' },
   [danauToba.id]: { ...danauToba, category: 'legends' },
   [abcLand.id]: { ...abcLand, category: 'learning' },
-  [dinosaurWorld.id]: { ...dinosaurWorld, category: 'education' },
+  [dinosaurWorld.id]: { ...dinosaurWorld, category: 'learning' },
   [monkeyKing.id]: { ...monkeyKing, category: 'legends' },
   [nezha.id]: { ...nezha, category: 'legends' },
 };
