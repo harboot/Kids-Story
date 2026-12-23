@@ -90,6 +90,11 @@ export const SOUNDS = Object.freeze({
   tumble: [0, .28, .56, .84, 1.12].map((at, i) => noise(48 - i, 38, .2, .038 - i * .005, at, 1.6)),
   bigBell: bell([57, 62, 57, 65], .03, { step: .45, duration: 1.1, wave: 'triangle' }),
   puffins: [0, .2, .45, .62].map((at, i) => tone(64 + i % 2 * 5, 60 + i % 2 * 5, .13, .026, at)),
+  rainfall: Array.from({ length: 14 }, (_, i) => noise(82 + i % 4 * 3, 76, .08, .02, i * .14, 2.4)),
+  sprout: bell([62, 65, 69, 72, 74, 77, 81, 86], .02, { step: .16, duration: .6 }),
+  sheep: [tone(60, 57, .16, .03), tone(59, 57, .14, .03, .17), tone(60, 55, .4, .028, .32)],
+  frogs: [0, .24, .6, .84].map((at, i) => tone(i % 2 ? 57 : 50, i % 2 ? 52 : 45, .14, .03, at)),
+  mill: [noise(66, 58, 1.2, .026, 0, .9, .3), tone(43, 45, .3, .024), tone(43, 45, .3, .024, .6)],
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 

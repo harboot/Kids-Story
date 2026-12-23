@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–9 selesai dibuat** (2026-12-23). Scene 10 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–10 selesai dibuat** (2026-12-23). Halaman bacaan dan AR menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -117,11 +117,17 @@ scene9: Thunder Returns (`thunder`)
 - Teks: "Proud Thrym brought out the magic hammer as a gift for his bride. Mjolnir flew straight into Thor’s hand! Off flew the veil, down came the lightning, and all the giants tumbled away."
 
 scene10: Rain and Rainbow
-- Thor pulang. Hujan hangat turun, ladang menghijau, dan pelangi membentang. Anak-anak dan kambing menyambutnya.
+- Lokasi: ladang di tepi fjord, dengan rumah panjang beratap rumput dan kincir air. Awalnya kering dan kuning.
+- Cinematic: Thor berjalan pulang, Thrud dan Magni melambai → ia mengangkat palu dan kilat lembut menjawab → hujan hangat
+  turun, ladang menghijau, jagung tumbuh, bunga bermekaran → pelangi membentang → semua bersorak.
+- Klik: Thor (story tap: melempar palu mengelilingi ladang dengan jejak warna pelangi, bunga di bawahnya membesar dan
+  pelangi kedua muncul; bergantian dengan hujan singkat dan tertawa), Thrud, Magni, Loki, Freya, dua kambing, rumah
+  panjang, kincir air, domba, katak, labu raksasa, kapal naga, burung layang-layang, pelangi.
+- Teks: "Home at last! Thor lifted his hammer, and warm rain fell on the thirsty fields. Flowers bloomed, a bright rainbow filled the sky, and everyone cheered, “Hooray for Thor!”"
 
 scene11: The Complete Story (halaman bacaan)
 - **AR**: Thor mengangkat palu dengan kilatan petir kecil, dengan bayangan lembut di bawahnya.
 
 ## 4. Sisa pekerjaan
 
-- Thumbnail Thor belum dibuat; Choose Story memakai gambar sampul bersama untuk sementara.
+- Halaman bacaan (scene 11) dan AR.

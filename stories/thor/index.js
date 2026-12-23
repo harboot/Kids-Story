@@ -5,6 +5,7 @@ import { createFeastScene } from './feast-scene.js';
 import { createFreyaScene } from './freya-scene.js';
 import { createGiantScene } from './giant-scene.js';
 import { createMissingScene } from './missing-scene.js';
+import { createRainbowScene } from './rainbow-scene.js';
 import { createSearchScene } from './search-scene.js';
 import { createThunderScene } from './thunder-scene.js';
 import { createTrainingScene } from './training-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'chariot', build: createChariotScene },
       { id: 'feast', build: createFeastScene },
       { id: 'thunder', build: createThunderScene },
+      { id: 'rainbow', build: createRainbowScene },
     ] };
   },
 };

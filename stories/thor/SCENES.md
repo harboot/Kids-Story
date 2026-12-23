@@ -99,3 +99,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - Opening 13,2 dtk (`THUNDER_STEPS`). `called` 0..1 = jalan palu dari bantal ke tangan; `fled` 0..1 = raksasa kabur.
 - Selama palu di bantal atau terbang, yang terlihat adalah kembarannya (`Flying Mjolnir`), bukan yang di tangan.
 - Gaun hilang saat kilat (6,8–7,3). Sesudah scene ini Thor memakai bajunya sendiri lagi.
+
+## Scene 10: Rain and Rainbow (`rainbow-scene.js`)
+
+- Opening 13,4 dtk (`RAINBOW_STEPS`). Ladang ada di `fields.js`: `green` 0..1 mengubah tanah, jagung, pohon, dan bunga dari
+  kering ke hijau; `rain`, `rainbow`, dan `twin` (pelangi kedua) juga 0..1.
+- Tanah kering adalah lapisan kedua di atas tanah hijau yang memudar (`polygonOffset`, tanpa z-fighting).
+- Story tap `OVER_CINEMATIC`: kamera mengikuti palu seperti di scene 1; `fields.bloom` membesarkan bunga di dekat palu.
