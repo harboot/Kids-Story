@@ -59,7 +59,7 @@ test('puff: Wolfie blows the stick house down, and Pod and Pip show in the heap'
   loader.unload();
 });
 
-// Scene 7 (user): the pigs hide in the brick house and peek from its windows; one tap
+// Scene 8 (user): the pigs hide in the brick house and peek from its windows; one tap
 // on Wolfie is three huffs that do not move the house, then he is out of breath.
 test('strong: three huffs leave the brick house standing and Wolfie out of breath', () => {
   const factories = story.load().sceneFactories;
@@ -83,7 +83,7 @@ test('strong: three huffs leave the brick house standing and Wolfie out of breat
   loader.unload();
 });
 
-// Scene 8 (user): the brick house's front wall is taken away and only drawn as lines;
+// Scene 9 (user): the brick house's front wall is taken away and only drawn as lines;
 // Wolfie slides from the roof down the chimney into the soap tub, and climbs back up.
 test('chimney: an open-front house, and Wolfie goes down the chimney into the tub and back', () => {
   const factories = story.load().sceneFactories;
@@ -107,12 +107,12 @@ test('chimney: an open-front house, and Wolfie goes down the chimney into the tu
   loader.unload();
 });
 
-// Scene 9 (user): everyone at dinner in the open-front brick house, Mother Pig too.
+// Scene 10 (user): everyone at dinner in the open-front brick house, Mother Pig too.
 test('dinner: Mother Pig, the three pigs and Wolfie at the table in the open-front house', () => {
   const factories = story.load().sceneFactories;
-  assert.equal(factories.length, 10, 'nine 3D scenes and a reading finale');
+  assert.equal(factories.length, 11, 'ten 3D scenes and a reading finale');
   const index = factories.findIndex(entry => entry.id === 'dinner');
-  assert.equal(index, 8, 'dinner is the last scene');
+  assert.equal(index, 9, 'dinner is the last scene');
   const loader = createSceneLoader(THREE, { services: { audio: { playCue() { return true; } } } });
   const scene = loader.load(factories[index], index);
   for (const id of ['wolfie', 'mother-pig', 'pip', 'pod', 'penny', 'soup-pot']) assert.ok(scene.tapTargets.some(t => t.id === id), id);

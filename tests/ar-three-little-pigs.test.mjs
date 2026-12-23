@@ -21,10 +21,10 @@ function points(root, visit) {
   });
 }
 
-test('only the last scene of The Three Little Pigs (scene 10, The Complete Story) opts in to AR', () => {
+test('only the last scene of The Three Little Pigs (scene 11, The Complete Story) opts in to AR', () => {
   assert.deepEqual(Object.keys(story.arModels), ['full-story']);
   assert.equal(story.arModels['full-story'], createThreePigsAR);
-  assert.equal(story.scenes.length, 10);
+  assert.equal(story.scenes.length, 11);
   assert.equal(story.scenes.at(-1).id, 'full-story');
   assert.match(story.arText.character, /three little pigs/);
 });

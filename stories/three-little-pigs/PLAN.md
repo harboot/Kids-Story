@@ -1,5 +1,7 @@
 # The Three Little Pigs: cinematic plan (v2)
 
+> Catatan (2026-12-23): scene baru "Run to Penny's House" disisipkan sebagai scene 7. Nomor scene 7 sampai 9 di rencana ini sekarang menjadi scene 8 sampai 10; lihat SCENES.md.
+
 Salinan rencana dari file rencana proyek (kids-story/stories/three-little-pigs.md, bagian "Rencana v2"). SCENES.md tetap mengikuti kode; dokumen ini rencana yang belum dikerjakan.
 
 Tujuan: pola yang sama dengan Little Mermaid v2 (`stories/little-mermaid/PLAN.md`). Setiap scene benar-benar *memperlihatkan* kejadian utamanya: tokoh bergerak dan beraksi, kamera mengikuti aksi. Zoom atau kamera berkeliling saja tidak cukup. Teks cerita (bahasa Inggris) tetap seperti di SCENES.md.

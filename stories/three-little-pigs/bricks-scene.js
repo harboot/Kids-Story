@@ -32,7 +32,9 @@ export const BRICKS_LAYOUT = Object.freeze({
   sheep: { x: 5, z: 3.4, yaw: -.7 },
 });
 const L = BRICKS_LAYOUT;
-const onPath = (x, z) => z > L.house.z + 3 && Math.abs(x - L.house.x - Math.sin(z * .4) * .5) < .55;
+/** The centre of the path up the hill to the door, at a given z. */
+export const hillPathX = z => L.house.x + Math.sin(z * .4) * .5;
+const onPath = (x, z) => z > L.house.z + 3 && Math.abs(x - hillPathX(z)) < .55;
 
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 const WORK = [L.house.x - 2.3, 2.2, L.house.z + 2.8]; // where Penny lays her bricks (the low front wall at her end)
@@ -74,7 +76,7 @@ export const BRICKS_INTRO = Object.freeze({
   ]),
 });
 
-/** The night colours of the hill (scene 4); scene 7 passes its own (a grey, windy day). */
+/** The night colours of the hill (scene 4); scene 8 passes its own (a windy dusk). */
 export const NIGHT_LAND = Object.freeze({
   palette: NIGHT, name: 'Night', stars: true, moon: NIGHT.moon,
   hills: [0x46664e, 0x52705a, 0x405e48], mountains: [0x46527a, 0x525e88, 0x404c72], snow: 0xdce4f6,
@@ -82,8 +84,8 @@ export const NIGHT_LAND = Object.freeze({
 });
 
 /**
- * Penny's hill (scene 4, shared with scene 7): ground with the path to the door and
- * trodden earth round the site, sky (stars and the moon at night), hills, mountains,
+ * Penny's hill (scene 4, shared with scenes 7 and 8): ground with the path to the door and
+ * trodden earth round the site (`land.keepOut(x, z)` keeps trees, tufts and rocks away), sky (stars and the moon at night), hills, mountains,
  * clouds, birch and poplar woods, grass tufts and rocks.
  */
 export function buildBrickHill(ctx, land) {
@@ -104,9 +106,9 @@ export function buildBrickHill(ctx, land) {
   createHills(ctx, { seed: 15, colors: land.hills });
   createMountains(ctx, { seed: 47, colors: land.mountains, snowColor: land.snow });
   const clouds = createClouds(ctx, land.clouds);
-  const woods = createNightWoods(ctx, { count: 70 });
+  const woods = createNightWoods(ctx, { count: 70, keepOut: land.keepOut });
   const busy = [{ x: L.house.x, z: L.house.z, r: 5.6 }, { ...L.pile, r: 1.6 }, { ...L.props.barrow, r: 1 }, { ...L.props.tub, r: .9 }, { ...L.props.sand, r: 1 }, ...(land.keepClear ?? [])];
-  const blocked = (x, z) => onPath(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
+  const blocked = (x, z) => onPath(x, z) || land.keepOut?.(x, z) || busy.some(c => Math.hypot(x - c.x, z - c.z) < c.r);
   createGrassTufts(ctx, { count: 800, size: 40, seed: 61, keepOut: blocked, colors: land.tufts });
   const rocks = [];
   for (let i = 0; i < 60; i++) { const x = (random() - .5) * 34, z = (random() - .5) * 34; if (!blocked(x, z) && Math.hypot(x, z) > 3) rocks.push({ x, z, s: .12 + random() * .32 }); }

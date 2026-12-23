@@ -280,7 +280,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       blade.position.y = -.5;
       prop.shovel.add(blade);
       prop.shovel.rotation.x = .2;
-      if (ladle) { // at dinner (scene 9) she holds a soup ladle instead, and offers soup
+      if (ladle) { // at dinner (scene 10) she holds a soup ladle instead, and offers soup
         blade.visible = false;
         const scoop = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 4, 0, TAU, Math.PI / 2, Math.PI / 2), lambert(THREE, 0xc8ccd4, { side: THREE.DoubleSide }));
         scoop.position.y = -.44;
@@ -313,8 +313,9 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
   // the legs and arms in a calm walk; `wave` (0..1, whatever the weight) waves the
   // right hand high, goodbye; `fiddle` (0..1, Pod) plays his fiddle; `carry` (0..1)
-  // holds both hands out in front (a pie); `hush` (0..1) stops the party idle.
-  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0, fiddle: 0, carry: 0, hush: 0 };
+  // holds both hands out in front (a pie); `run` (0..1, with `walk`) turns the walk
+  // into a scurry (scene 7); `hush` (0..1) stops the party idle.
+  const travel = { weight: 0, x, z, yaw, walk: 0, wave: 0, fiddle: 0, carry: 0, hush: 0, run: 0 };
   const reaction = createTapReaction({ duration, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
@@ -349,7 +350,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     dashTo(tx, tz, toYaw = yaw, panicky = false, time = 1.6) { dash = { t: 0, time, fx: root.position.x, fz: root.position.z, fyaw: root.rotation.y, tx, tz, tyaw: toYaw, panic: panicky }; },
     get panicking() { return panicking; },
     /** Put him straight at a spot (no run). */
-    /** Peeking from a window (scene 7): duck down out of sight while `on`. */
+    /** Peeking from a window (scene 8): duck down out of sight while `on`. */
     duck(on) { duckWant = on; },
     place(tx, tz, toYaw = yaw, panicky = panicking) { dash = null; x = tx; z = tz; yaw = toYaw; panicking = panicky; panicW = panicky ? 1 : 0; },
     onTap() { const variation = reaction.trigger(); sound(panicW > .5 ? 'pigScared' : run && !variation ? 'pigRun' : laugh && (run ? variation : !variation) ? 'giggle' : fiddle && !variation ? 'fiddle' : build && !variation ? 'brickLay' : sounds[variation]); },
@@ -410,12 +411,14 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       root.rotation.y = heading;
       const strolling = travel.walk * tw;
       if (strolling > .001) { // a calm walk: legs and arms swing from a phase clock
-        walkClock += dt * 6.5;
+        const scurry = travel.run;
+        walkClock += dt * (6.5 + 3.5 * scurry);
         const swing = Math.sin(walkClock) * strolling * calm;
-        turn('leftHip', -.4 * swing); turn('rightHip', .4 * swing);
-        turn('leftKnee', .35 * Math.max(0, swing)); turn('rightKnee', .35 * Math.max(0, -swing));
-        turn('leftShoulder', .3 * swing); turn('rightShoulder', -.3 * swing);
-        character.root.position.y += Math.abs(Math.sin(walkClock)) * .025 * strolling;
+        turn('leftHip', -(.4 + .2 * scurry) * swing); turn('rightHip', (.4 + .2 * scurry) * swing);
+        turn('leftKnee', (.35 + .25 * scurry) * Math.max(0, swing)); turn('rightKnee', (.35 + .25 * scurry) * Math.max(0, -swing));
+        turn('leftShoulder', (.3 + .2 * scurry) * swing); turn('rightShoulder', -(.3 + .2 * scurry) * swing);
+        turn('spine', .16 * scurry * strolling); turn('head', -.1 * scurry * strolling);
+        character.root.position.y += Math.abs(Math.sin(walkClock)) * (.025 + .045 * scurry) * strolling;
       }
       if (panicW > .01) { // hands on his head, looking this way and that
         turn('leftShoulder', -2.6 * panicW, 0, .35 * panicW); turn('rightShoulder', -2.6 * panicW, 0, -.35 * panicW);
@@ -452,7 +455,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         turn('leftShoulder', -1.15 * lay, 0, .1 * lay); turn('leftElbow', -.4 * lay); turn('rightShoulder', -.9 * lay); turn('rightElbow', -.6 * lay);
         prop.brick.visible = lay > .05;
       }
-      if (party) { // at the dinner party (scene 9) everyone is busy, each in a different way, without a tap
+      if (party) { // at the dinner party (scene 10) everyone is busy, each in a different way, without a tap
         partyW += Math.max(-dt * 2, Math.min(dt * 2, (reaction.active || travel.hush > .5 ? 0 : 1) - partyW)); // a tap's reaction (or the story) takes over smoothly
         partyClock += dt;
         const k = partyW * calm, beat = partyClock * 2.4;
@@ -522,7 +525,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; travel.carry = 0; travel.hush = 0; },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; travel.carry = 0; travel.hush = 0; travel.run = 0; },
   };
 }
 
@@ -564,11 +567,13 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: 'wolfie hit area' });
   // Story travel (the cinematic openings), as for the pigs: `weight` blends him from
   // his spot to the scene's (x, z, yaw); `walk` swings his legs; `knock` (0..1) raises
-  // his right fist and raps on a door.
-  const travel = { weight: 0, x, z, yaw, walk: 0, knock: 0 };
-  let walkClock = 0, knockClock = 0, travelled = false;
+  // his right fist and raps on a door. For scene 7: `run` turns the walk into a chase,
+  // `flail` throws both arms up in surprise, `rub` rubs his bumped nose and `shake`
+  // shakes the water out of his fur.
+  const travel = { weight: 0, x, z, yaw, walk: 0, knock: 0, run: 0, flail: 0, rub: 0, shake: 0 };
+  let walkClock = 0, flailClock = 0, shakeClock = 0, knockClock = 0, travelled = false;
   let inhale = 0, blow = 0, sneeze = 0, breathe = x, wag = 0, blew = false, tired = 0, pant = 0, blown = 0, sorry = 0, eat = 0, chew = 0, dinnerW = 1, dinnerClock = x;
-  // At dinner (scene 9) he holds a spoon: a tap and his tummy rumbles, he bows his head,
+  // At dinner (scene 10) he holds a spoon: a tap and his tummy rumbles, he bows his head,
   // sorry; then he eats his soup happily, his tail wagging.
   const spoon = dinner ? addGroup(THREE, character.joints.get('rightWrist'), 'Spoon', 0, -.06, .04) : null;
   if (spoon) {
@@ -579,7 +584,7 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
     bowl.scale.set(1, .4, 1.3);
     spoon.add(bowl);
   }
-  // With huffs: 3 (scene 7) one tap is three big huffs and puffs in a row, and then he
+  // With huffs: 3 (scene 8) one tap is three big huffs and puffs in a row, and then he
   // is all out of breath: bent over, hands on knees, tongue out, panting.
   const HUFF = 1.4, huffing = huffs * HUFF, tiredTime = 3.2;
   const reaction = dinner ? createTapReaction({ duration: 2.6, variations: 2,
@@ -666,12 +671,32 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       }
       const strolling = travel.walk * tw;
       if (strolling > .001) { // a calm, loose-limbed walk from a phase clock
-        walkClock += dt * 5.5;
-        const swing = Math.sin(walkClock) * strolling * calm;
-        turn('leftHip', -.42 * swing); turn('rightHip', .42 * swing);
+        walkClock += dt * (5.5 + 3.5 * travel.run);
+        const swing = Math.sin(walkClock) * strolling * calm, chase = travel.run * strolling;
+        turn('spine', .2 * chase); turn('head', -.15 * chase);
+        turn('leftShoulder', -.7 * chase); turn('rightShoulder', -.7 * chase); // arms out, nearly got them
+        turn('leftHip', -(.42 + .2 * travel.run) * swing); turn('rightHip', (.42 + .2 * travel.run) * swing);
         turn('leftKnee', .4 * Math.max(0, swing)); turn('rightKnee', .4 * Math.max(0, -swing));
         turn('leftShoulder', .3 * swing); turn('rightShoulder', -.3 * swing);
         character.root.position.y += Math.abs(Math.sin(walkClock)) * .03 * strolling;
+      }
+      if (travel.flail) { // both arms up and circling, head back
+        flailClock += dt * 8;
+        for (const [side, sign] of [['left', 1], ['right', -1]]) turn(`${side}Shoulder`, (-1.7 + Math.sin(flailClock + sign) * .3 * calm) * travel.flail, 0, sign * .5 * travel.flail);
+        turn('head', -.3 * travel.flail); turn('spine', -.15 * travel.flail);
+      }
+      if (travel.rub) { // a hand on his sore nose
+        flailClock += dt * 5;
+        turn('rightShoulder', -1.35 * travel.rub, 0, .25 * travel.rub); turn('rightElbow', (-1.35 + Math.sin(flailClock) * .15 * calm) * travel.rub);
+        turn('head', .15 * travel.rub);
+      }
+      if (travel.shake) { // shaking himself dry, from the head down to the tail
+        shakeClock += dt * 10;
+        const roll = travel.shake * calm;
+        turn('head', 0, Math.sin(shakeClock) * .4 * roll, 0);
+        turn('chest', 0, Math.sin(shakeClock - .7) * .25 * roll, 0);
+        turn('hips', 0, Math.sin(shakeClock - 1.4) * .2 * roll, 0);
+        turn('spine', .2 * travel.shake);
       }
       const knock = travel.knock * tw;
       if (knock > .001) { // fist up at the door, rapping: the forearm swings from a phase clock
@@ -696,6 +721,6 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
       nose.scale.setScalar(1 + sneeze * .25);
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (1.1 - .5 * sneeze + Math.sin(breathe * .7 + s) * .05 * calm); });
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.knock = 0; if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; } },
+    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.knock = 0; travel.run = 0; travel.flail = 0; travel.rub = 0; travel.shake = 0; if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; } },
   };
 }

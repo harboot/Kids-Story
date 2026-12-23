@@ -523,7 +523,7 @@ export function createStream({ THREE, scene, kit, reducedMotion = () => false },
   const flecks = Array.from({ length: count }, () => ({ x: from + random() * (to - from), side: (random() - .5) * width * .7, speed: .5 + random() * .5 }));
   const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   return {
-    group,
+    group, bridge,
     update(dt) {
       const flow = reducedMotion() ? .3 : 1;
       flecks.forEach((f, i) => {

@@ -59,15 +59,17 @@ export function createTorch(THREE, parent, { x, z, height = 1.7 }) {
  * and windows set in, a tall chimney, the roof frame with only part of the tiles on,
  * scaffolding with a ladder, and torches round it. Decoration only (no fading walls).
  * Taps: the top bricks hop and settle as if laid again; then the torches flare up.
- * With `finished` (scene 7) it is the same house done: full walls and brick gables,
+ * With `finished` (scene 8) it is the same house done: full walls and brick gables,
  * a whole tiled roof, open windows (the pigs can peek out), no scaffold; a tap or
  * `withstand()` (Wolfie's huff) only makes it shiver a tiny bit, dust at its feet.
- * With `cutaway` too (scene 8), the front wall is taken away like a doll's house and
+ * With `cutaway` too (scene 9), the front wall is taken away like a doll's house and
  * only drawn as thin lines (its outline, bricks, door and windows), and the fireplace
  * opens into the chimney, so the rooms can be seen and furnished.
+ * With `finished` and `openingDoor` (scene 7) the plank door is a part of its own on a
+ * hinge: `door` is its group and `setDoor(0..1)` swings it open into the house.
  * Returns the tap target, plus `chimneyTop` (world point) and `windows` (local spots).
  */
-export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 7, depth = 5.6, courses = 26, torches: torchSpots = [], finished = false, cutaway = false }) {
+export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false, sparkles }, { x, z, yaw = 0, width = 7, depth = 5.6, courses = 26, torches: torchSpots = [], finished = false, cutaway = false, openingDoor = false }) {
   const root = addGroup(THREE, scene, 'Brick house', x, 0, z, yaw);
   const random = seededRandom(29);
   const W = width / 2, D = depth / 2, { length: BL, height: BH, thick: BT } = BRICK, full = courses * BH;
@@ -126,6 +128,7 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const topCells = cells.map((c, i) => (c.top ? i : -1)).filter(i => i >= 0).filter((_, k) => k % 3 === 0);
   const topSet = new Set(topCells);
   const body = addGroup(THREE, root, 'Brick house body');
+  let door = null;
   // Stone footing and a dark inside floor.
   kit.mesh(kit.box, stone, 0, .1, 0, width + BT + .16, .2, depth + .16, body);
   kit.mesh(kit.box, lambert(THREE, 0x4a3a30), 0, .205, 0, width - BT, .01, depth - BT, body);
@@ -133,8 +136,10 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   if (!cutaway) {
     for (const s of [-1, 1]) kit.mesh(kit.box, darkWood, s * .62, 1.15, D, .12, 1.95, BT + .04, body);
     kit.mesh(kit.box, darkWood, 0, 2.15, D, 1.45, .16, BT + .06, body);
-    for (let k = 0; k < 5; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, -.44 + k * .22, 1.12, D + .03, .21, 1.82, .05, body);
-    kit.mesh(kit.round, lambert(THREE, 0xe8b84a), .36, 1.1, D + .08, .05, .05, .05, body);
+    const leaf = openingDoor ? (door = addGroup(THREE, body, 'House door', -.55, 0, D + .03)) : body, lx = openingDoor ? .55 : 0, lz = openingDoor ? 0 : D + .03;
+    if (door) door.userData.dynamic = true; // it swings on its hinge: not baked into the walls
+    for (let k = 0; k < 5; k++) kit.mesh(kit.box, k % 2 ? wood : darkWood, lx - .44 + k * .22, 1.12, lz, .21, 1.82, .05, leaf);
+    kit.mesh(kit.round, lambert(THREE, 0xe8b84a), lx + .36, 1.1, lz + .05, .05, .05, .05, leaf);
   }
   const windows = [];
   const windowFrame = (wx, wy, wz, ry, w, h) => {
@@ -245,7 +250,7 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   batchStaticMeshes(THREE, body);
   // Torches round the house (they flare on a tap).
   const torches = torchSpots.map(spot => createTorch(THREE, root, spot));
-  const hit = createHitBox(THREE, root, { radius: width * .55, y: 2, name: 'brick-house hit area' });
+  const hit = createHitBox(THREE, root, { radius: finished ? depth * .45 : width * .55, y: finished ? 2.6 : 2, name: 'brick-house hit area' }); // finished: inside the walls, so it never covers the pigs at the windows
   let pop = 0, flare = 0, flared = false, shiver = 0, shiverPhase = 0, dusted = false;
   const sturdy = createTapReaction({ duration: 1.8, variations: 1, apply(t) { shiver = smooth(t / .1) * (1 - smooth(t)); }, rest() { shiver = 0; } });
   const base = root.rotation.clone(), dustAt = new THREE.Vector3();
@@ -258,6 +263,8 @@ export function createBrickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   const flueBottom = root.localToWorld(new THREE.Vector3(W + .5, .4, -D * .45)), hearth = root.localToWorld(new THREE.Vector3(W - .9, .25, -D * .45));
   if (finished) return {
     id: 'brick-house', object: root, hit, root, torches, chimneyTop, windows, wallTop, flueBottom, hearth,
+    door,
+    setDoor(open) { if (door) door.rotation.y = 1.5 * Math.max(0, Math.min(1, open)); },
     /** Wolfie's huff (or a tap): the house hardly moves, a puff of dust at its feet. */
     withstand() { dusted = false; sturdy.trigger(); },
     onTap() { dusted = false; sturdy.trigger(); sound('bricksStack'); },

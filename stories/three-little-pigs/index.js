@@ -7,6 +7,7 @@ import { createSticksScene } from './sticks-scene.js';
 import { createBricksScene } from './bricks-scene.js';
 import { createHuffScene } from './huff-scene.js';
 import { createPuffScene } from './puff-scene.js';
+import { createChaseScene } from './chase-scene.js';
 import { createStrongScene } from './strong-scene.js';
 import { createChimneyScene } from './chimney-scene.js';
 import { createDinnerScene } from './dinner-scene.js';
@@ -19,6 +20,7 @@ const builders = {
   bricks: createBricksScene,
   huff: createHuffScene,
   puff: createPuffScene,
+  chase: createChaseScene,
   strong: createStrongScene,
   chimney: createChimneyScene,
   dinner: createDinnerScene,

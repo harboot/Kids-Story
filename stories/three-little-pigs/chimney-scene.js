@@ -79,7 +79,7 @@ const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 -
 const lerp = (a, b, t) => a + (b - a) * t;
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 
-// Scene 8: Wolfie slides down the chimney and lands, plop, in the tub of soap foam.
+// Scene 9: Wolfie slides down the chimney and lands, plop, in the tub of soap foam.
 export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const target = [H.x, 1.8, H.z + .6];
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: CHIMNEY_INTRO, target, position: [H.x, 5.2, H.z + .6 + 10.5] });

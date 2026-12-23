@@ -13,7 +13,7 @@ import { createBrickInterior, createCat, createSoupPot, createWashing } from './
 import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'dinner');
-const L = BRICKS_LAYOUT; // the same hill and the same open-front brick house as scene 8
+const L = BRICKS_LAYOUT; // the same hill and the same open-front brick house as scene 9
 const H = L.house, W = 3.5, D = 2.8, CHIMNEY_Z = -D * .45;
 // Two torches by the front corners, out to the sides so they never block the view inside (house space).
 const SIDE_TORCHES = [{ x: -W - 1.1, z: D - .4 }, { x: W + 1.1, z: D - .4 }];
@@ -82,7 +82,7 @@ export const DINNER_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 9: Wolfie was only hungry and lonely; everyone shares warm soup as friends.
+// Scene 10: Wolfie was only hungry and lonely; everyone shares warm soup as friends.
 export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: DINNER_INTRO, target: [H.x, 1.8, H.z + .6], position: [H.x, 5.2, H.z + .6 + 10.5] });
   const kit = createSceneKit(THREE, scene, { flatShading: true });

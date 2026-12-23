@@ -7,7 +7,7 @@ export const reading = {
     ] },
     { heading: 'Huff and puff', paragraphs: [
       'Wolfie came to Pip’s door and asked to be let in. Pip refused. Wolfie took a deep breath and blew the straw house down. Pip scrambled out of the pile and ran to Pod’s house.',
-      'Wolfie followed him to the woods. He huffed and puffed again, and the sticks tumbled down. The two brothers ran to Penny’s brick house, where she let them inside.',
+      'Wolfie followed him to the woods. He huffed and puffed again, and the sticks tumbled down. The two brothers ran over the little bridge and up the hill to Penny’s brick house. She let them in and slammed the door right before Wolfie’s nose!',
     ] },
     { heading: 'A surprise in the chimney', paragraphs: [
       'Wolfie blew as hard as he could, but the brick house stood firm. Out of breath, he climbed onto the roof and slid down the chimney. He landed with a splash in a tub full of soap bubbles!',
