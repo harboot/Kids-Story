@@ -80,7 +80,7 @@ or cheers by herself (first after 3.5s, then every 7s); the fish give way just b
 that, up to about 57 cm, and come back. Silent, no taps, same shared controls
 (`stories/little-mermaid/ar-adapter.js`). Not yet validated on a real Android phone.
 
-The Three Little Pigs, last scene (10, The Complete Story): Pip, Pod and Penny stand
+The Three Little Pigs, last scene (11, The Complete Story): Pip, Pod and Penny stand
 close together, one meter across in all. Pip holds a sheaf of straw, Pod a bundle of
 sticks, Penny a stack of three bricks. Each has its own program of gestures over 16 s
 (Pip dances, waves, giggles; Pod shows his sticks, marches, hops his hat; Penny tosses

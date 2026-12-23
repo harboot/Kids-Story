@@ -6,7 +6,7 @@ import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
 import { DINNER_INTRO, DINNER_LAYOUT as P, DINNER_STEPS as S, MOTHER_FROM, SHARE, SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
 
-// Scene 9 tells its story (cinematic plan v2, user decision: Mother Pig comes in
+// Scene 10 tells its story (cinematic plan v2, user decision: Mother Pig comes in
 // carrying a pie): Wolfie's tummy rumbles, he is sorry, Penny offers soup, Mother Pig
 // walks in with the apple pie and sets it down, Wolfie eats and the party starts.
 // Every other tap on the soup pot (in play) Penny shares the soup round to Wolfie.
@@ -26,7 +26,7 @@ const parts = scene => {
   return { mother: find('mother-pig').object, penny: find('penny').object, pot: find('soup-pot'), pieAt };
 };
 
-test('scene 9 opening: a rumble and sorry, a ladle of soup, Mother Pig brings the pie in, then everyone eats together', () => {
+test('scene 10 opening: a rumble and sorry, a ladle of soup, Mother Pig brings the pie in, then everyone eats together', () => {
   const { loader, scene, cues, clear } = build();
   const { mother, pieAt } = parts(scene);
   assert.ok(DINNER_INTRO.duration <= 14 && S.settle <= DINNER_INTRO.duration);
@@ -54,7 +54,7 @@ test('scene 9 opening: a rumble and sorry, a ladle of soup, Mother Pig brings th
   loader.unload();
 });
 
-test('scene 9 opening is calm: no joint of Mother Pig or Wolfie turns more than 0.13 rad a frame', () => {
+test('scene 10 opening is calm: no joint of Mother Pig or Wolfie turns more than 0.13 rad a frame', () => {
   const { loader, scene } = build();
   const { mother } = parts(scene);
   const joints = [mother];
@@ -67,7 +67,7 @@ test('scene 9 opening is calm: no joint of Mother Pig or Wolfie turns more than 
   loader.unload();
 });
 
-test('scene 9 story tap: every other tap on the soup pot Penny takes soup round to Wolfie, with a camera moment', () => {
+test('scene 10 story tap: every other tap on the soup pot Penny takes soup round to Wolfie, with a camera moment', () => {
   const { loader, scene, cues, clear } = build();
   const { penny, pot } = parts(scene);
   assert.equal(pot.cinematic(), null, 'not during the opening');

@@ -105,13 +105,13 @@ Live site: https://harboot.github.io/Kids-Story/ (deployed by hand with the
 
 ### The Three Little Pigs (in progress)
 
-The second story (`stories/three-little-pigs/`, plan: nine scenes with upright pigs
+The second story (`stories/three-little-pigs/`, ten scenes and a closing page, with upright pigs
 Pip, Pod and Penny, Mother Pig and a friendly wolf, Wolfie). Stage 1 is the
 foundation: the story is listed in Choose Story, and the
 fading wall panels (`fading-walls.js`, `houses.js`: box and round houses) are ready
 for the houses the pigs build (Mother Pig's wooden cottage in scene 1 is decoration
 only). Open it with
-`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff`, `&scene=strong`, `&scene=chimney` or `&scene=dinner`).
+`?story=three-little-pigs` (`&scene=farm`, `&scene=straw`, `&scene=sticks`, `&scene=bricks`, `&scene=huff`, `&scene=puff`, `&scene=chase`, `&scene=strong`, `&scene=chimney` or `&scene=dinner`).
 
 Characters (`characters.js`) walk upright: the Universal Humanoid body with a pig or
 wolf head, white gloves and a tail. Pip (yellow scarf, flute), Pod (straw hat),
@@ -181,8 +181,17 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   seen panicking in the sticks. Also the stick pile, squirrels, rabbits, mushrooms,
   deer and oaks.
 
-- Scene 7 "The Strong Brick House" (`strong-scene.js`): Penny's hill from scene 4
-  (shared `buildBrickHill`) on a grey, windy day, the brick house now finished
+- Scene 7 "Run to Penny's House" (`chase-scene.js`): Penny's hill at a cloudy dusk,
+  with a stream and a little bridge at its foot. The opening is the chase: Pip and Pod
+  run over the bridge and up the hill, Penny calls from the open door (`createBrickHouse`
+  option `openingDoor`) and it slams right before Wolfie's nose. Tap Wolfie (slips into
+  the stream and shakes himself dry; then huffs or sneezes), Pip and Pod at the windows
+  (scurry out round the yard and back in; then giggle or wave), the door (SLAM again;
+  then Penny opens and waves), her lantern, the bridge, the ducks on the stream, the
+  rabbits, the sheep, the brick pile and the house.
+
+- Scene 8 "The Strong Brick House" (`strong-scene.js`): Penny's hill from scene 4
+  (shared `buildBrickHill`) at the same cloudy, windy dusk, the brick house now finished
   (`createBrickHouse` option `finished`: full walls and brick gables, a whole tiled
   roof, open windows with shutters; solid, no interior shown). The three pigs hide
   inside and peek out of the windows, ducking now and then (`createPig` option
@@ -191,7 +200,7 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   (bent over, hands on knees, tongue out, panting) and the pigs peek out giggling.
   Also the brick pile, sheep, rabbits and ducks.
 
-- Scene 8 "Down the Chimney" (`chimney-scene.js`): the same hill at night, the brick
+- Scene 9 "Down the Chimney" (`chimney-scene.js`): the same hill at night, the brick
   house with its front wall taken away like a doll's house (`cutaway`: the wall, its
   door and windows drawn only as thin lines) and furnished inside (`interior.js`:
   plank floor, rug, three little beds, table and stools, shelf, clock, lantern, stove
@@ -201,7 +210,7 @@ and Wolfie (patched red scarf, bushy tail; huffs and puffs, sneezes).
   blow or sneeze foam, and every third tap he climbs back up. Also the pigs, tub,
   soup pot, washing, cat, owl and sheep.
 
-- Scene 9 "Friends for Dinner" (`dinner-scene.js`): the same open-front brick house
+- Scene 10 "Friends for Dinner" (`dinner-scene.js`): the same open-front brick house
   at night, now a dining room (`createBrickInterior` option `dining`: a long table
   with a checked cloth, bowls of soup, bread, cups of milk, flowers and the apple
   pie) and the soup pot on a little fire in the hearth. Tap Wolfie (`dinner`: his

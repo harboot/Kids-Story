@@ -6,7 +6,7 @@ import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
 import { CHIMNEY_INTRO, CHIMNEY_LAYOUT as C, CHIMNEY_STEPS as S, CLIMB, CLIMB_CINEMATIC, SNEAK_FROM } from '../stories/three-little-pigs/chimney-scene.js';
 
-// Scene 8 tells its story (cinematic plan v2, user decision: no ladder, Wolfie is
+// Scene 9 tells its story (cinematic plan v2, user decision: no ladder, Wolfie is
 // already on the roof): he tiptoes to the chimney, peeks, slides down, Wheee, plop
 // into the soap tub; the pigs laugh. Every other tap on him in the tub (in play) he
 // climbs back up and slides down again, with a camera moment.
@@ -26,7 +26,7 @@ const parts = scene => {
 };
 const at = (object, spot, limit) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z) < limit;
 
-test('scene 8 opening: Wolfie tiptoes along the roof, slides down the chimney into the tub, and play starts with him there', () => {
+test('scene 9 opening: Wolfie tiptoes along the roof, slides down the chimney into the tub, and play starts with him there', () => {
   const { loader, scene, cues, clear } = build();
   const { wolfie, inTub } = parts(scene);
   assert.ok(CHIMNEY_INTRO.duration <= 14 && S.settle <= CHIMNEY_INTRO.duration);
@@ -51,7 +51,7 @@ test('scene 8 opening: Wolfie tiptoes along the roof, slides down the chimney in
   loader.unload();
 });
 
-test('scene 8 opening is calm: no joint, and Wolfie himself on the roof, turns more than 0.13 rad a frame', () => {
+test('scene 9 opening is calm: no joint, and Wolfie himself on the roof, turns more than 0.13 rad a frame', () => {
   const { loader, scene } = build();
   const { wolfie } = parts(scene);
   const joints = [];
@@ -64,7 +64,7 @@ test('scene 8 opening is calm: no joint, and Wolfie himself on the roof, turns m
   loader.unload();
 });
 
-test('scene 8 story tap: every other tap on Wolfie in the tub he climbs up and slides down again, with a camera moment', () => {
+test('scene 9 story tap: every other tap on Wolfie in the tub he climbs up and slides down again, with a camera moment', () => {
   const { loader, scene, cues, clear } = build();
   const { wolfie, inTub } = parts(scene);
   assert.equal(wolfie.cinematic(), null, 'not during the opening');

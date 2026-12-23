@@ -6,7 +6,7 @@ import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
 import { DOOR, STAND, STAND_CINEMATIC, STRONG_INTRO, STRONG_LAYOUT as L, STRONG_STEPS as S } from '../stories/three-little-pigs/strong-scene.js';
 
-// Scene 7 tells its story (cinematic plan v2, user decision: the pigs are already
+// Scene 8 tells its story (cinematic plan v2, user decision: the pigs are already
 // inside, only seen at the windows): Wolfie walks up and knocks, steps back and huffs
 // three times; the house does not move and he ends up out of breath. Every other tap
 // on the house (once play starts) is the "it does not move" story moment.
@@ -26,7 +26,7 @@ const parts = scene => {
   return { wolfie: find('wolfie'), house: find('brick-house'), headY };
 };
 
-test('scene 7 opening: pigs at the windows, Wolfie knocks, huffs three times, the house stands and he is out of breath', () => {
+test('scene 8 opening: pigs at the windows, Wolfie knocks, huffs three times, the house stands and he is out of breath', () => {
   const { loader, scene, cues, clear } = build();
   const { wolfie, house, headY } = parts(scene);
   assert.ok(STRONG_INTRO.duration <= 14 && S.settle <= STRONG_INTRO.duration);
@@ -57,7 +57,7 @@ test('scene 7 opening: pigs at the windows, Wolfie knocks, huffs three times, th
   loader.unload();
 });
 
-test('scene 7 opening is calm: no joint, and Wolfie himself, turns more than 0.13 rad a frame', () => {
+test('scene 8 opening is calm: no joint, and Wolfie himself, turns more than 0.13 rad a frame', () => {
   const { loader, scene } = build();
   const { wolfie } = parts(scene);
   const joints = [wolfie.object];
@@ -70,7 +70,7 @@ test('scene 7 opening is calm: no joint, and Wolfie himself, turns more than 0.1
   loader.unload();
 });
 
-test('scene 7 story tap: every other tap on the house (in play) is Wolfie huffing at it, and it does not move', () => {
+test('scene 8 story tap: every other tap on the house (in play) is Wolfie huffing at it, and it does not move', () => {
   const { loader, scene, cues, clear } = build();
   const { house } = parts(scene);
   assert.equal(house.cinematic(), null, 'not during the opening');

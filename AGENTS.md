@@ -84,7 +84,7 @@ objects to see them react.
   only when more than one story uses it.
 - Houses in "The Three Little Pigs" stay solid from outside (no fading walls; the
   user dropped the camera-facing fade). To show an inside (the brick house in scene
-  8 on), take the front wall away like a doll's house and draw it, its door and its
+  9 on), take the front wall away like a doll's house and draw it, its door and its
   windows only as thin lines (`createBrickHouse` options `finished` and `cutaway`).
   `fading-walls.js` remains for reference but is not used by the scenes.
 - Interiors in "Pinocchio" (Geppetto's workshop, inside the whale) follow the same

@@ -4,7 +4,7 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 
-// Inside Penny's brick house (scene 8, and the dinner of scene 9): a plank floor and
+// Inside Penny's brick house (scene 9, and the dinner of scene 10): a plank floor and
 // rug, three little beds, a table with stools, a shelf of jars, a picture, a hanging
 // lantern, a little iron stove with the soup pot, the wash tub full of soap foam in
 // the fireplace, a clothesline of washing and a cat asleep in an armchair.
@@ -16,7 +16,7 @@ const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ co
 /**
  * The furniture and decoration (scenery, batched), in the house's own space: the
  * house sits at (x, z) and its inside spans ±innerW across and ±innerD deep.
- * With `dining` (scene 9) the round table gives way to a long dinner table laid with
+ * With `dining` (scene 10) the round table gives way to a long dinner table laid with
  * bowls of soup, bread, cups of milk, flowers and Mother Pig's apple pie.
  * Returns the lantern's world position (for a warm light).
  */
@@ -56,7 +56,7 @@ export function createBrickInterior({ THREE, scene, kit }, { x, z, innerW = 3.35
     mesh(box, wood, -1.6, 1.01, tz + .2, .5, .03, .28, group);
     mesh(kit.round, lambert(THREE, 0xc8843a), -1.65, 1.1, tz + .2, .2, .1, .12, group);
     for (let k = 0; k < 3; k++) mesh(box, lambert(THREE, 0xf0d8a0), -1.4 + k * .05, 1.06, tz + .2, .03, .1, .12, group);
-    pie = addGroup(THREE, root, 'Apple pie', -.55, 1.04, tz + .2); // its own group (not batched): Mother Pig carries it in (scene 9)
+    pie = addGroup(THREE, root, 'Apple pie', -.55, 1.04, tz + .2); // its own group (not batched): Mother Pig carries it in (scene 10)
     mesh(new THREE.CylinderGeometry(.26, .22, .08, 14), lambert(THREE, 0xd8a050), 0, 0, 0, 1, 1, 1, pie);
     for (let k = -2; k <= 2; k++) { mesh(box, lambert(THREE, 0xb87830), k * .09, .05, 0, .03, .02, .44, pie); mesh(box, lambert(THREE, 0xb87830), 0, .05, k * .09, .44, .02, .03, pie); }
     mesh(new THREE.CylinderGeometry(.09, .12, .26, 8), lambert(THREE, 0x5a8ab8), .4, 1.13, tz + .2, 1, 1, 1, group);

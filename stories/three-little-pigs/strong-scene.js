@@ -14,12 +14,13 @@ import { createStorySound, music } from './audio.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'strong');
 const L = BRICKS_LAYOUT; // Penny's hill from scene 4, the house now finished
-// A grey, windy day: low clouds racing over the hill, soft light, no shadows to speak of.
-export const WINDY = Object.freeze({ sky: 0xb4bcc6, horizon: 0xd0d6dc, top: 0x8a96a6, fog: 0xbcc4cc, grass: 0x7a9a5a, dark: 0x5a7a46, path: 0xa89a7a, sun: [-6, 14, 9] });
-const WINDY_LAND = Object.freeze({
+// A grey, windy dusk (shared with scene 7): low clouds racing over the hill, the last
+// warm light on the horizon, bright enough to see everything; the night of scene 9 is near.
+export const WINDY = Object.freeze({ sky: 0x9a98b0, horizon: 0xe6bfa4, top: 0x646c8c, fog: 0xaea6b4, grass: 0x728e58, dark: 0x547046, path: 0xa8947a, sun: [-9, 9, 9] });
+export const WINDY_LAND = Object.freeze({
   palette: WINDY, name: 'Windy', site: 0x8a7e64,
-  hills: [0x6a8a5a, 0x7a9662, 0x5e7e52], mountains: [0x8a94a6, 0x9aa2b2, 0x7a8496], snow: 0xf0f2f6,
-  clouds: { count: 18, seed: 41, color: 0xc4cad2, emissive: 0x3a4048 }, tufts: [0x6a8a4a, 0x5a7a40, 0x7a9a56],
+  hills: [0x66805a, 0x748c60, 0x5a7452], mountains: [0x80829e, 0x9090aa, 0x70748e], snow: 0xf0e2e0,
+  clouds: { count: 18, seed: 41, color: 0xc8b8c0, emissive: 0x483c48 }, tufts: [0x6a8a4a, 0x5a7a40, 0x7a9a56],
   keepClear: [{ x: -4.2, z: 2.4, r: 1.6 }, { x: -6, z: -.6, r: 1.2 }],
 });
 
@@ -84,16 +85,21 @@ export const STRONG_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 7: the pigs hide in the brick house; Wolfie huffs and puffs three times, the
+/** The cloudy dusk light on the hill (shared with scene 7). */
+export function setupDuskLight(THREE, scene) {
+  setupSceneLighting(THREE, scene, {
+    sky: WINDY.sky, fog: [26, 100], fogColor: WINDY.fog,
+    hemisphere: [0xece6f0, 0x7a7a6a, 1.75],
+    sun: { color: 0xffd2a0, intensity: 1.35, position: WINDY.sun },
+  });
+}
+
+// Scene 8: the pigs hide in the brick house; Wolfie huffs and puffs three times, the
 // house does not move, and Wolfie ends up all out of breath.
 export function createStrongScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STRONG_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, {
-    sky: WINDY.sky, fog: [26, 100], fogColor: WINDY.fog,
-    hemisphere: [0xf0f2f4, 0x7a8a6a, 1.85],
-    sun: { color: 0xfff4e0, intensity: 1.1, position: WINDY.sun },
-  });
+  setupDuskLight(THREE, scene);
   const sound = createStorySound(audio);
   const sparkles = createSparkles(THREE, scene, { count: 48 });
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
@@ -101,7 +107,7 @@ export function createStrongScene({ THREE, scene, audio, reducedMotion = () => f
   createBuilderProps(ctx, L.props);
   const at = new THREE.Vector3();
 
-  // A windy day: streaks of wind, leaves and dust blowing across the hill.
+  // A windy dusk: streaks of wind, leaves and dust blowing across the hill.
   const wind = createWindStreaks(ctx, { direction: WIND, strength: .5, count: 60 });
   const leaves = createStrawBits(THREE, scene, { count: 70, color: 0x8aa04a, size: .18 });
   const dust = createStrawBits(THREE, scene, { count: 80, color: 0xc8b49a, size: .1 });
