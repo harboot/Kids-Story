@@ -8,6 +8,7 @@ import { createDistantDolphins, createDolphin } from './dolphins.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose, stayBefore } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'birthday');
 
@@ -20,7 +21,7 @@ export const BIRTHDAY_LAYOUT = Object.freeze({
     { id: 'dolphin-1', radius: 5.2, speed: .5, phase: 0 },
     { id: 'dolphin-2', radius: 2, speed: -.5, phase: 2.6, color: 0x6f93b5, center: { x: 4.6, z: 3.6 } },
     { id: 'dolphin-3', radius: 2, speed: .55, phase: 1, color: 0x7a9cc0, center: { x: -4.2, z: 3.6 } },
-    { id: 'dolphin-4', radius: 1.6, speed: -.6, phase: 4, color: 0x58789a, center: { x: 3.6, z: -4.8 } },
+    { id: 'dolphin-4', radius: 1.6, speed: -.6, phase: 4, color: 0x58789a, center: { x: 3.6, z: -2.4 } },
   ],
   // Far out beyond the camera, leaping on their own.
   distantDolphins: [
@@ -52,6 +53,8 @@ export const PRINCE_CINEMATIC = Object.freeze({
 });
 export const PRINCE_MOMENT = Object.freeze({ wave: .9, fireworks: [1.6, 2.5, 3.4], wonder: 5 });
 
+export const BIRTHDAY_POSE = playPose();
+
 /**
  * The 10-second opening cinematic follows the story text: from high in the starry
  * sky down to the water as the Little Mermaid surfaces for the first time, a
@@ -72,7 +75,8 @@ export const BIRTHDAY_INTRO = Object.freeze({
 // Scene 3: the Little Mermaid's fifteenth birthday, at the surface for the first
 // time. Reuses the mermaids (new surface and dive reactions) and core effects.
 export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BIRTHDAY_INTRO });
+  // The camera stays in front of the ship as it turns.
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BIRTHDAY_INTRO, ...BIRTHDAY_POSE, orbitGround: stayBefore(Math.PI, 4.4) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: NIGHT.sky, fog: [22, 70], fogColor: NIGHT.fog,

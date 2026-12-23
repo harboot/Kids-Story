@@ -9,6 +9,7 @@ import { createMermaids, MERMAIDS } from './mermaids.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 const TAU = Math.PI * 2;
@@ -40,6 +41,8 @@ export const PLAY_CINEMATIC = Object.freeze({
   })),
 });
 
+export const UNDER_THE_SEA_POSE = playPose();
+
 /**
  * The 10-second opening cinematic follows the story text:
  * "Deep in the blue sea": high above, looking down on the Little Mermaid, then
@@ -62,7 +65,7 @@ export const UNDER_THE_SEA_INTRO = Object.freeze({
 // (sea-creatures.js), with the Little Mermaid and her two sisters in the middle
 // (mermaids.js).
 export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: UNDER_THE_SEA_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: UNDER_THE_SEA_INTRO, ...UNDER_THE_SEA_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
 
   setupSceneLighting(THREE, scene, {

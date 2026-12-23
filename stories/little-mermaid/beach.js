@@ -225,7 +225,7 @@ export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9
     spots.push([Math.cos(a) * r, Math.sin(a) * r]);
   }
   spots.forEach(([x, z], i) => (i % 3 ? roundTree : palm)(x, z, 2.6 + random() * 2.2));
-  for (const [x, z] of [[-6.5, 5.5], [-7, -6.2], [-3.8, -7.4], [1.5, -7.8], [-8, 1.5]]) palm(x + shift, z, 3 + random());
+  for (const [x, z] of [[-10.4, 8.8], [-10.6, -9.4], [-6.5, -12.6], [.5, -13.4], [-13, 2.4]]) palm(x + shift, z, 3 + random());
   // The village far away.
   if (village) {
   const walls = [0xf4ead8, 0xf2d6b8, 0xe8eef2, 0xf6e3c4].map(matte), roofs = [0xc8644a, 0x4f7fa8, 0xd08a4a].map(matte), door = matte(0x8a5a3c), glass = matte(0x8fc8e8);

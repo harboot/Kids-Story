@@ -153,7 +153,10 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const kelpSegment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
   const kelpParts = [], kelpTufts = [], kelpSways = [];
   for (let i = 0; i < 16; i++) {
-    const a = (i + .5) / 16 * TAU, r = freeRadius(a, between(3.6, 8.6), .5);
+    // Never in the ring where the camera turns (camera.js): beside a blocked spot, not behind it.
+    const r = between(3.6, 6), way = i % 2 ? 1 : -1;
+    let a = (i + .5) / 16 * TAU;
+    for (let k = 0; k < 40 && blocked(Math.sin(a) * r, Math.cos(a) * r, .5); k++) a += way * .08;
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
     kelpTufts.push(tuft);

@@ -8,6 +8,7 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'palace');
 
@@ -57,6 +58,8 @@ export const PALACE_CINEMATIC = Object.freeze({
   ]),
 });
 
+export const PALACE_POSE = playPose();
+
 /**
  * The 12-second opening cinematic follows the story text: down from the dusk sky
  * behind the three sisters as they swim in, low over the water, past them toward
@@ -78,7 +81,7 @@ export const PALACE_INTRO = Object.freeze({
 // Scene 6: watching the palace. Reuses the coast from scene 5 (at dusk), the
 // Little Mermaid and her sisters and the prince; adds the palace, boat and swans.
 export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PALACE_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PALACE_INTRO, ...PALACE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: DUSK.sky, fog: [26, 95], fogColor: DUSK.fog, // far enough to see the palace
