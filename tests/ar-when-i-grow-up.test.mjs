@@ -9,9 +9,12 @@ import { AR_PILOT_CYCLE, AR_PILOT_HEIGHT, AR_PILOT_STEPS as F, AR_PLANE_SPAN, cr
 import { AR_BUILDER_HEIGHT, AR_DIGGER_CYCLE, AR_DIGGER_LENGTH, AR_DIGGER_STEPS as B, AR_HEAPS, createDiggerAR } from '../stories/when-i-grow-up/ar-digger.js';
 import { AR_ENGINEER_HEIGHT, AR_ROBOT_CYCLE, AR_ROBOT_STEPS as R, createRobotAR } from '../stories/when-i-grow-up/ar-robot.js';
 import { AR_CHEF_CYCLE, AR_CHEF_HEIGHT, AR_CHEF_STEPS as C, createChefAR } from '../stories/when-i-grow-up/ar-chef.js';
-import { AR_BED, AR_FARMER_CYCLE, AR_FARMER_HEIGHT, AR_FARMER_STEPS as G, createFarmerAR } from '../stories/when-i-grow-up/ar-farmer.js';
+import { AR_PATCH, AR_FARMER_CYCLE, AR_FARMER_HEIGHT, AR_FARMER_STEPS as G, createFarmerAR } from '../stories/when-i-grow-up/ar-farmer.js';
 import { AR_BOARD, AR_TEACHER_CYCLE, AR_TEACHER_HEIGHT, AR_TEACHER_STEPS as L, createTeacherAR } from '../stories/when-i-grow-up/ar-teacher.js';
-import { AR_ASTRONAUT_CYCLE, AR_ASTRONAUT_HEIGHT, AR_ASTRONAUT_STEPS as A, AR_FLAG, createAstronautAR } from '../stories/when-i-grow-up/ar-astronaut.js';
+import { AR_ASTRONAUT_CYCLE, AR_ASTRONAUT_HEIGHT, AR_ASTRONAUT_STEPS as A, AR_FLAG, AR_LOGO, createAstronautAR } from '../stories/when-i-grow-up/ar-astronaut.js';
+import { createPerson } from '../stories/when-i-grow-up/people.js';
+import { LOOKS } from '../stories/when-i-grow-up/cast.js';
+import { createSceneKit } from '../core/scene-kit.js';
 
 const STEP = 1 / 30, middle = ([a, b]) => (a + b) / 2;
 const CREW = ['Fire truck driver', 'AR firefighter with the hose', 'AR firefighter on the roof', 'AR firefighter in the basket'];
@@ -381,64 +384,79 @@ test('chef: he juggles tomatoes, and the next pizza wears another picture', () =
 
 const VEGETABLES = ['AR carrot', 'AR cabbage', 'AR pumpkin'];
 
-test('farmer: she stands behind an empty bed, without a tractor', () => {
+test('farmer: she stands behind one round patch of soil, without a tractor or a crate', () => {
   const { content, object, find, box } = setup({ create: createFarmerAR });
-  const size = box(find('Farmer'));
+  const size = box(find('Farmer')), soil = box(find('AR soil'));
   assert.ok(Math.abs(size.max.y - AR_FARMER_HEIGHT) < .07 && Math.abs(size.min.y) < .01, `${size.min.y} to ${size.max.y} m`);
-  assert.ok(size.max.z < box(find('AR bed')).max.z && box(find('AR bed')).min.y > -.001, 'behind the bed');
+  assert.ok(size.max.z < soil.max.z && soil.min.y > -.001, 'behind the patch');
+  assert.ok(Math.abs((soil.max.x - soil.min.x) / (soil.max.z - soil.min.z) - 1) < .05, 'round');
   for (const name of VEGETABLES) assert.equal(find(name).visible, false, name);
-  assert.equal(object.getObjectByName('Tractor'), undefined);
+  for (const name of ['Tractor', 'AR crate']) assert.equal(object.getObjectByName(name), undefined);
   assert.equal(content.onTap, undefined);
   let meshes = 0;
   object.traverseVisible(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/.test(node.name), node.name); } });
   assert.ok(meshes < 200, `${meshes} meshes`);
 });
 
-test('farmer: she plants, waters and waits, then lifts each vegetable into the crate, and it starts again', () => {
+test('farmer: each round one other vegetable is planted, grows, is lifted and eaten, and her belly gets rounder', () => {
   const { find, at, box, to } = setup({ create: createFarmerAR });
-  const garden = find('AR vegetable garden'), local = name => garden.worldToLocal(at(name)), seed = find('AR seed');
-  const names = ['leftWrist', 'rightWrist', 'head'], feet = ['leftAnkle', 'rightAnkle'], floor = at('leftAnkle').y, seeds = [0, 0, 0], highest = [0, 0, 0];
-  let last = names.map(at), before = VEGETABLES.map(() => null);
-  to(AR_FARMER_CYCLE - 2.2, clock => {
-    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .05, `${name} moved ${now.distanceTo(last[i])} at ${clock.toFixed(2)}`); last[i] = now; });
-    // Crouching bends her knees, not the floor.
-    for (const name of feet) assert.ok(at(name).y > floor - .012 && at(name).y < floor + .07, `${name} at ${at(name).y} m, ${clock.toFixed(2)}`);
-    G.sow.forEach((start, i) => {
-      if (!seed.visible || clock < start || clock > start + 2.3) return;
-      const p = local('AR seed');
-      if (p.y < AR_BED.top + .1 && Math.abs(p.x - AR_BED.plants[i]) < .2 && Math.abs(p.z - AR_BED.z) < .36) seeds[i] = clock;
-    });
-    VEGETABLES.forEach((name, i) => {
-      const plant = find(name);
-      if (clock < G.water[0]) assert.equal(plant.visible, false, `${name} before the water`);
-      if (!plant.visible) return;
-      const p = local(name);
-      if (before[i]) assert.ok(p.distanceTo(before[i]) < (clock > G.harvest[i] + 3.5 ? .22 : .08), `${name} moved ${p.distanceTo(before[i])} at ${clock.toFixed(2)}`);
-      before[i] = p;
-      highest[i] = Math.max(highest[i], p.y);
-      if (clock < G.harvest[i]) assert.ok(Math.abs(p.x - AR_BED.plants[i]) < .01 && Math.abs(p.y - AR_BED.top) < .01, `${name} grows in the bed`);
-      assert.ok(box(plant).min.y > -.002, `${name} under the floor at ${clock.toFixed(2)}`);
-    });
-    if (clock > G.grow[1] && clock < G.harvest[0]) VEGETABLES.forEach(name => assert.ok(find(name).scale.x > .99, `${name} is ripe`));
-  });
-  assert.ok(seeds.every(Boolean), `three seeds in the soil: ${seeds}`);
-  highest.forEach((y, i) => assert.ok(y > 1.6, `${VEGETABLES[i]} lifted to ${y}`));
-  VEGETABLES.forEach(name => { const p = local(name); assert.ok(Math.abs(p.x - AR_BED.crate[0]) < .3 && Math.abs(p.z - AR_BED.crate[1]) < .3, `${name} in the crate`); });
-  to(AR_FARMER_CYCLE + 1);
-  VEGETABLES.forEach(name => assert.equal(find(name).visible, false, `${name}: a new round`));
-  assert.ok(Math.abs(local('Farmer').x - AR_BED.plants[0]) < .01, 'back at the first plant');
-});
-
-test('farmer: her hands are on each vegetable while she lifts it', () => {
-  const { find, at, to } = setup({ create: createFarmerAR });
-  const garden = find('AR vegetable garden');
-  G.harvest.forEach((start, i) => {
-    for (const u of [2.7, 3.1, 3.4]) {
-      to(start + u);
-      const middle = garden.worldToLocal(at('leftWrist').add(at('rightWrist')).multiplyScalar(.5)), plant = garden.worldToLocal(at(VEGETABLES[i]));
-      assert.ok(middle.distanceTo(plant) < .5 && at('leftWrist').y > .4, `${VEGETABLES[i]} at ${u}: ${middle.distanceTo(plant)}`);
+  const garden = find('AR vegetable garden'), local = name => garden.worldToLocal(at(name)), seed = find('AR seed'), belly = find('AR belly');
+  const names = ['leftWrist', 'rightWrist', 'head'], floor = at('leftAnkle').y, seeds = [0, 0, 0], highest = [0, 0, 0], ripe = [0, 0, 0], fat = [0, 0, 0], mouth = new THREE.Vector3();
+  let last = names.map(at), before = null;
+  to(AR_FARMER_CYCLE * 3 - .1, total => {
+    const turn = Math.floor(total / AR_FARMER_CYCLE), clock = total - turn * AR_FARMER_CYCLE, plant = find(VEGETABLES[turn]);
+    names.forEach((name, i) => { const now = at(name); assert.ok(now.distanceTo(last[i]) < .05, `${name} moved ${now.distanceTo(last[i])} at ${total.toFixed(2)}`); last[i] = now; });
+    for (const name of ['leftAnkle', 'rightAnkle']) assert.ok(Math.abs(at(name).y - floor) < .012, `${name} at ${at(name).y} m, ${total.toFixed(2)}`);
+    if (seed.visible) { const p = local('AR seed'); if (p.y < AR_PATCH.top + .1 && Math.hypot(p.x, p.z - AR_PATCH.z) < AR_PATCH.radius * .8) seeds[turn] = total; }
+    VEGETABLES.forEach((name, i) => { if (i !== turn) assert.equal(find(name).visible, false, `only ${VEGETABLES[turn]} at ${total.toFixed(2)}`); });
+    if (clock < G.water[0] || clock > G.full[0]) assert.equal(plant.visible, false, `${plant.name} at ${total.toFixed(2)}`);
+    fat[turn] = Math.max(fat[turn], belly.scale.z);
+    if (!plant.visible) { before = null; return; }
+    const p = local(plant.name);
+    if (before) assert.ok(p.distanceTo(before) < .12, `${plant.name} moved ${p.distanceTo(before)} at ${total.toFixed(2)}`);
+    before = p;
+    highest[turn] = Math.max(highest[turn], p.y);
+    ripe[turn] = Math.max(ripe[turn], plant.scale.x);
+    assert.ok(box(plant).min.y > -.002, `${plant.name} under the floor at ${total.toFixed(2)}`);
+    if (clock < G.harvest) assert.ok(Math.hypot(p.x, p.z - AR_PATCH.z) < .01 && Math.abs(p.y - AR_PATCH.top) < .01, `${plant.name} grows in the patch`);
+    if (clock > G.eat[1] && clock < G.bites[3]) {
+      const near = box(plant).distanceToPoint(find('head').localToWorld(mouth.set(0, .05, .15)));
+      assert.ok(near < .03, `${plant.name} ${near} m from her mouth at ${total.toFixed(2)}`);
+      const hands = garden.worldToLocal(at('leftWrist').add(at('rightWrist')).multiplyScalar(.5));
+      assert.ok(hands.distanceTo(p) < .45, `hands ${hands.distanceTo(p)} from ${plant.name} at ${total.toFixed(2)}`);
     }
   });
+  assert.ok(seeds.every(Boolean), `a seed each round: ${seeds}`);
+  highest.forEach((y, i) => assert.ok(y > 1.6 && ripe[i] > .99, `${VEGETABLES[i]} ripe ${ripe[i]}, lifted to ${y}`));
+  fat.forEach(size => assert.ok(size > belly.scale.z * 2, `belly ${size}, slim ${belly.scale.z}`));
+});
+
+test('farmer: the belly is hidden inside her at first and only a little round after the meal', () => {
+  const { find, at, box, to } = setup({ create: createFarmerAR });
+  const out = () => { const spine = at('spine').z, scale = find('AR vegetable garden').scale.x; return (box(find('AR belly')).max.z - spine) / scale; };
+  const slim = out();
+  to(G.full[0] + 1.5);
+  const round = out();
+  assert.ok(slim < .14 && round > .24 && round < .36, `${slim} to ${round}`);
+});
+
+test('glasses sit before the eyes and headphones on the ears, also in the story', () => {
+  for (const id of ['it-engineer', 'teacher', 'shy-pupil']) {
+    const parent = new THREE.Group(), person = createPerson(THREE, parent, createSceneKit(THREE, parent, { flatShading: true }), LOOKS[id]), head = person.joint('head');
+    parent.updateMatrixWorld(true);
+    const all = [], size = object => new THREE.Box3().setFromObject(object, true), centre = object => size(object).getCenter(new THREE.Vector3());
+    head.traverse(node => all.push(node));
+    const named = name => all.filter(node => node.name === name), glasses = named('Round glasses')[0], rings = glasses.children.filter(node => node.geometry?.type === 'TorusGeometry');
+    for (const eye of named('eye')) {
+      const ring = rings.map(size).find(one => one.min.x < size(eye).min.x + .02 && one.max.x > size(eye).max.x - .02);
+      assert.ok(ring && ring.min.y < size(eye).min.y && ring.max.y > size(eye).max.y && Math.abs(ring.getCenter(new THREE.Vector3()).y - centre(eye).y) < .01, `${id}: a ring round each eye`);
+      assert.ok(ring.max.z > size(eye).max.z && ring.min.z - size(eye).max.z < .01, `${id}: close before the eye`);
+    }
+    if (id !== 'it-engineer') continue;
+    const phones = named('Headphones')[0], cups = phones.children.filter(node => node.geometry?.type === 'CylinderGeometry'), hair = Math.max(...named('hair').map(node => size(node).max.y));
+    named('ear').forEach(ear => assert.ok(cups.some(cup => centre(cup).distanceTo(centre(ear)) < .07), 'a cup on each ear'));
+    assert.ok(size(phones).max.y > hair && size(phones).max.y < hair + .07, 'the band lies on the hair');
+  }
 });
 
 const SIGNS = ['A', 'B', 'C', '1', '2', '3'].map(name => `AR ${name}`);
@@ -548,4 +566,16 @@ test('astronaut: the left hand holds the pole, clear of the helmet, while the ri
 test('astronaut: with reduced motion there is no somersault and no flight round', () => {
   const { find, to } = setup({ create: createAstronautAR, reducedMotion: () => true }), float = find('AR floating astronaut');
   to(AR_ASTRONAUT_CYCLE, () => assert.ok(Math.abs(float.rotation.x) < .1 && float.rotation.y === 0 && float.position.x === 0));
+});
+
+test('astronaut: the flag shows the logo on both sides, inside the cloth', () => {
+  const { object, find } = setup({ create: createAstronautAR }), field = find('AR flag field').geometry.parameters;
+  assert.ok(AR_LOGO.width < field.width && AR_LOGO.height < field.height);
+  for (const [name, way] of [['AR flag logo in front', 1], ['AR flag logo behind', -1]]) {
+    const { position, uv, normal } = find(name).geometry.attributes;
+    let left = 0, right = 0;
+    for (let i = 0; i < uv.count; i++) { if (uv.getX(i) === 0) left = position.getX(i); if (uv.getX(i) === 1) right = position.getX(i); }
+    assert.ok((right - left) * way > 0 && normal.getZ(0) * way > 0, `${name} reads from its own side`);
+  }
+  assert.equal(object.getObjectByName('AR flag star in front'), undefined);
 });

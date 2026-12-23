@@ -178,17 +178,17 @@ she nods along and cheers. Not yet validated on Android.
 Scene 7 (`stories/when-i-grow-up/ar-chef.js`): the chef, one meter to the top of his hat. In a 37
 second program he throws the dough twice, the toppings dance down onto it, he tosses the pizza into
 the air, catches and shows it, and juggles three tomatoes. Not yet validated on Android.
-Scene 8 (`stories/when-i-grow-up/ar-farmer.js`): the farmer (75 cm) behind a vegetable bed, without
-a tractor (user, 2026-12-23). In a 54 second program she plants three seeds, waters them, waits while
-carrot, cabbage and pumpkin grow, lifts each one high and throws it into the crate; then it starts
-again. Not yet validated on Android.
+Scene 8 (`stories/when-i-grow-up/ar-farmer.js`): the farmer (75 cm) behind one round patch of soil,
+without a tractor (user, 2026-12-23). In a 37 second program she plants a seed, waters it, waits while
+one vegetable grows, lifts it high and eats it, and rubs her rounder belly. Each round grows another
+vegetable: carrot, cabbage, pumpkin. Not yet validated on Android.
 Scene 9 (`stories/when-i-grow-up/ar-teacher.js`): the teacher (90 cm) with an open book beside a small
 blackboard. In a 42 second program A, B, C and then 1, 2, 3 leap out of the book, dance above him and
 settle on the board; he points at them, and they hop back into the book. Not yet validated on Android.
 Scene 10 (`stories/when-i-grow-up/ar-astronaut.js`): only the astronaut (75 cm), floating a little
 above the floor, without Earth, Moon or other things (user, 2026-12-23). In a 38 second program the
-jetpack flies the astronaut up and round, a slow somersault follows, then a landing: a flag from the
-pack is planted, saluted and taken along again. Not yet validated on Android.
+jetpack flies the astronaut up and round, a slow somersault follows, then a landing: a flag with
+the game's logo is planted, saluted and taken along again. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

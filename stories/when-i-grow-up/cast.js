@@ -25,6 +25,25 @@ function squareCap({ THREE, kit, joint, head: s }, color) {
   mesh(new THREE.CylinderGeometry(.168, .176, .1, 14), cloth, 0, .03, 0, 1, 1, 1.03, cap); mesh(box, cloth, 0, .095, 0, .4, .025, .4, cap).rotation.y = .5; mesh(round, sun, 0, .115, 0, .025, .015, .025, cap); mesh(box, sun, .1, .112, .05, .22, .008, .014, cap).rotation.y = -.45; mesh(box, sun, .2, .04, .1, .016, .15, .016, cap); mesh(new THREE.ConeGeometry(.026, .07, 6), sun, .2, -.04, .1, 1, 1, 1, cap);
 }
 
+/** Round glasses before the eyes, resting on the nose, their arms on the ears (`s` is the head's scale). */
+function roundGlasses({ THREE, kit, joint, head: s }, color, { radius = .041, wire = .007 } = {}) {
+  const { mesh, box, matte } = kit, frame = matte(color), glasses = addGroup(THREE, joint('head'), 'Round glasses', 0, .115 * s, .124 * s); glasses.scale.setScalar(s);
+  mesh(box, frame, 0, .006, .006, .03, .009, .009, glasses);
+  for (const side of [-1, 1]) {
+    mesh(new THREE.TorusGeometry(radius, wire, 5, 18), frame, side * .053, 0, 0, 1, 1, 1, glasses);
+    mesh(box, frame, side * .119, .006, -.062, .009, .009, .135, glasses).rotation.y = -side * .36;
+  }
+  return glasses;
+}
+
+/** Headphones: a cup on each ear and a band over the hair. */
+function headphones({ THREE, kit, joint, head: s }, color) {
+  const { mesh, matte } = kit, shell = matte(color), phones = addGroup(THREE, joint('head'), 'Headphones', 0, .088 * s, -.002 * s); phones.scale.setScalar(s);
+  for (const side of [-1, 1]) mesh(new THREE.CylinderGeometry(.055, .055, .05, 12).rotateZ(Math.PI / 2), shell, side * .168, 0, 0, 1, 1, 1, phones);
+  mesh(new THREE.TorusGeometry(.176, .016, 6, 20, Math.PI), shell, 0, 0, 0, 1, 1.19, 1, phones);
+  return phones;
+}
+
 /** A straw hat with a ribbon (`s` is the head's scale). */
 function strawHat({ THREE, kit, joint, head: s }, ribbon) {
   const { mesh, matte } = kit, straw = matte(0xf0cc70), hat = addGroup(THREE, joint('head'), 'Straw hat', 0, .17 * s, -.01 * s); hat.scale.setScalar(s); hat.rotation.x = -.06;
@@ -212,10 +231,10 @@ export const LOOKS = Object.freeze({
     dress(tools) { const { THREE, kit, joint, k } = tools; kit.mesh(new THREE.CylinderGeometry(.208 * k, .198 * k, .28 * k, 14, 1, true), kit.matte(0xff8a2a), 0, .05 * k, 0, 1, 1, .7, joint('chest')); kit.mesh(new THREE.CylinderGeometry(.21 * k, .208 * k, .04 * k, 14, 1, true), kit.matte(0xf0f4f4), 0, .01 * k, 0, 1, 1, .72, joint('chest')); hardHat(tools, 0xffffff); } },
   'it-engineer': { id: 'it-engineer', name: 'IT engineer', height: 2.1, preset: 'female', skin: '#e0ac80', hair: { style: 'ponytail', color: '#3a2030' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#6a5ad0' }, bottom: { style: 'trousers', color: '#2f3a68' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'cheer'],
-    dress({ THREE, kit, joint, k, head: s }) { // round glasses, headphones, a hoodie with a pocket and bright code lines
-      const { mesh, box, round, matte } = kit, sun = matte(0xffd24a), teal = matte(0x4ae0d0), dark = matte(0x2a2348), white = matte(0xffffff);
-      for (const side of [-1, 1]) { mesh(new THREE.TorusGeometry(.046, .008, 5, 16), dark, side * .058 * s, .045 * s, .158 * s, s, s, s, joint('head')); mesh(new THREE.CylinderGeometry(.055, .055, .05, 12).rotateZ(Math.PI / 2), sun, side * .17 * s, .04 * s, 0, s, s, s, joint('head')); mesh(box, dark, side * .015 * k, .17 * k, .15 * k, .012 * k, .1 * k, .012 * k, joint('chest')); } mesh(box, dark, 0, .05 * s, .162 * s, .03 * s, .01 * s, .01 * s, joint('head'));
-      mesh(new THREE.TorusGeometry(.175, .016, 6, 18, Math.PI), sun, 0, .05 * s, 0, s, s, s, joint('head')); mesh(new THREE.TorusGeometry(.12, .05, 6, 14).rotateX(Math.PI / 2), matte(0x5a4abc), 0, .2 * k, -.02 * k, k, k, k * .9, joint('chest'));
+    dress(tools) { // round glasses, headphones, a hoodie with a pocket and bright code lines
+      const { THREE, kit, joint, k } = tools, { mesh, box, round, matte } = kit, sun = matte(0xffd24a), teal = matte(0x4ae0d0), dark = matte(0x2a2348), white = matte(0xffffff);
+      roundGlasses(tools, 0x2a2348); headphones(tools, 0xffd24a); for (const side of [-1, 1]) mesh(box, dark, side * .015 * k, .17 * k, .15 * k, .012 * k, .1 * k, .012 * k, joint('chest'));
+      mesh(new THREE.TorusGeometry(.12, .05, 6, 14).rotateX(Math.PI / 2), matte(0x5a4abc), 0, .2 * k, -.02 * k, k, k, k * .9, joint('chest'));
       [[-.05, .1, .12, teal], [.02, .05, .16, sun], [-.03, 0, .1, white]].forEach(([x, y, w, m]) => mesh(box, m, x * k, y * k, .15 * k, w * k, .022 * k, .012 * k, joint('chest'))); mesh(box, matte(0x5a4abc), 0, .01 * k, .135 * k, .2 * k, .11 * k, .03 * k, joint('spine')); mesh(round, teal, .16 * k, .02 * k, .06 * k, .03 * k, .05 * k, .03 * k, joint('hips'));
     } },
   coder: { id: 'coder', name: 'Coder', height: 1.74, preset: 'normal', skin: '#6a4430', hair: { style: 'short', color: '#17110f' }, face: { facialHair: 'beard' },
@@ -248,9 +267,9 @@ export const LOOKS = Object.freeze({
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f4d870' }, bottom: { style: 'trousers', color: '#6a5a48' }, footwear: { style: 'boots', color: '#4a3a30' } }, reactions: ['wave', 'cheer'], dress(tools) { strawHat(tools, 0x3f9a4a); dungarees(tools, 0x6a5a48, 0xe8604a); } },
   teacher: { id: 'teacher', name: 'Teacher', height: 2.1, preset: 'slim', skin: '#8a5a3c', hair: { style: 'short', color: '#2a2024' }, face: { facialHair: 'goatee' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f0e4' }, bottom: { style: 'trousers', color: '#8a6a4a' }, footwear: { style: 'shoes', color: '#5a3a2a' } }, reactions: ['wave', 'cheer'],
-    dress({ THREE, kit, joint, k, head: s }) { // round glasses, a green knitted vest, a red bow tie; chalk or an open book in his hands
-      const { mesh, box, round, matte } = kit, green = matte(0x3f9a7a), light = matte(0x6ac4a0), red = matte(0xe8503c), dark = matte(0x33262a), white = matte(0xffffff);
-      for (const side of [-1, 1]) { mesh(new THREE.TorusGeometry(.044, .008, 5, 16), dark, side * .058 * s, .045 * s, .158 * s, s, s, s, joint('head')); mesh(new THREE.ConeGeometry(.04, .08, 4).rotateZ(side * Math.PI / 2), red, side * .035 * k, .205 * k, .13 * k, k, k, k * .5, joint('chest')); } mesh(box, dark, 0, .05 * s, .162 * s, .03 * s, .01 * s, .01 * s, joint('head')); mesh(round, red, 0, .205 * k, .135 * k, .016 * k, .02 * k, .014 * k, joint('chest'));
+    dress(tools) { // round glasses, a green knitted vest, a red bow tie; chalk or an open book in his hands
+      const { THREE, kit, joint, k } = tools, { mesh, box, round, matte } = kit, green = matte(0x3f9a7a), light = matte(0x6ac4a0), red = matte(0xe8503c), white = matte(0xffffff);
+      roundGlasses(tools, 0x33262a); for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.04, .08, 4).rotateZ(side * Math.PI / 2), red, side * .035 * k, .205 * k, .13 * k, k, k, k * .5, joint('chest')); mesh(round, red, 0, .205 * k, .135 * k, .016 * k, .02 * k, .014 * k, joint('chest'));
       const ring = (name, material, y, top, bottom, h, sz) => mesh(new THREE.CylinderGeometry(top * k, bottom * k, h * k, 14, 1, true), material, 0, y * k, 0, 1, 1, sz, joint(name)); ring('chest', green, .03, .213, .2, .28, .7); ring('chest', light, .04, .214, .21, .04, .715); ring('spine', green, .02, .197, .194, .15, .73); ring('spine', light, -.04, .198, .197, .03, .74); mesh(box, matte(0xffd24a), .1 * k, .11 * k, .148 * k, .02 * k, .09 * k, .012 * k, joint('chest'));
       const chalk = mesh(new THREE.CylinderGeometry(.018, .018, .13, 7), white, 0, -.16 * k, .02 * k, 1, 1, 1, joint('rightWrist')); chalk.name = 'Chalk'; chalk.visible = false;
       const book = addGroup(THREE, joint('chest'), 'Story book', 0, .02 * k, .5 * k); book.rotation.x = -.95; book.visible = false; for (const side of [-1, 1]) { const half = addGroup(THREE, book, 'Book half'); half.rotation.y = -side * .3; mesh(box, red, side * .16, 0, -.015, .32, .42, .02, half); mesh(box, white, side * .155, 0, .008, .29, .38, .03, half); for (let i = 0; i < 4; i++) mesh(box, light, side * .155, .12 - i * .08, .026, .2, .02, .004, half); }
@@ -258,7 +277,7 @@ export const LOOKS = Object.freeze({
     } },
   'shy-pupil': { id: 'shy-pupil', name: 'Shy pupil', child: true, height: 1.44, preset: 'normal', headSize: 1.32, skin: '#c89068', hair: { style: 'short', color: '#1c1618' }, face: { eyeSize: 1.35 },
     clothing: { top: { style: 't_shirt', color: '#5a9ae0' }, bottom: { style: 'shorts', color: '#c87a4a' }, footwear: { style: 'shoes', color: '#ffffff' } }, reactions: ['wave', 'clap'], sounds: ['hello', 'giggle'],
-    dress({ THREE, kit, joint, k, head: s }) { const { mesh, box, matte } = kit; for (const side of [-1, 1]) mesh(new THREE.TorusGeometry(.05, .009, 5, 14), matte(0xe8503c), side * .06 * s, .045 * s, .16 * s, s, s, s, joint('head')); mesh(box, matte(0xffd24a), 0, .05 * k, .15 * k, .3 * k, .05 * k, .012 * k, joint('chest')); } },
+    dress(tools) { const { kit, joint, k } = tools, { mesh, box, matte } = kit; roundGlasses(tools, 0xe8503c, { radius: .044, wire: .008 }); mesh(box, matte(0xffd24a), 0, .05 * k, .15 * k, .3 * k, .05 * k, .012 * k, joint('chest')); } },
   astronaut: { id: 'astronaut', name: 'Astronaut', height: 2.1, preset: 'normal', skin: '#e0ac80', hair: { style: 'short', color: '#4a2c1c' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f4f6fa' }, bottom: { style: 'trousers', color: '#f4f6fa' }, footwear: { style: 'shoes', color: '#8a96aa' } }, reactions: ['wave', 'cheer'], sounds: ['radio', 'cheer'],
     dress({ THREE, kit, joint, k, head: s }) { // a round helmet with a clear visor, a pack with jets, a panel of buttons, orange bands; a spanner to mend with
