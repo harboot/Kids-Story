@@ -15,6 +15,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `chamber.js` — `createChamber` (kamar Thor dan benda-bendanya), `chamberGround`, `createBeardFinds`.
 - `loki.js` — `createLoki` (kanal walk, wave, shrug, point, peek, spread, fly; `travel.y` = tinggi terbang).
 - `yard.js` — `createYard` (halaman kandang; `barrel.pop`, `hay.dig`, `shields.swing`, `boat.lift`/`stroll`), `yardGround`.
+- `thrym.js` — `createThrym` (kanal laugh, point, dream, tickle, sneeze; `nose`), `createThought` (`show('hammer' | 'freya' | null)`).
+- `snowland.js` — `createSnowland`, `snowGround`, `createSnowCoat` (Thor jadi manusia salju), `createGust`.
+- `props.js` — `createPropSet`: cara singkat menambah benda yang bisa diketuk. Pakai ini di tempat baru.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -47,3 +50,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
   menutupi kamera).
 - Ketuk Thor: bergantian antara mengangkat perahu (`LIFT_CINEMATIC`) dan reaksinya. Tangan mengikuti lunas perahu;
   tes memeriksa jaraknya.
+
+## Scene 4: The Giant's Wish (`giant-scene.js`)
+
+- Opening 13,4 dtk (`GIANT_STEPS`). Thrym duduk di belakang Thor (z -9,4) supaya terlihat utuh dari kamera dekat.
+- Ketuk Thor: bergantian antara bola salju (`SNOWBALL_CINEMATIC`) dan reaksinya. Bola selalu menuju posisi hidung saat itu.
+- Thrym dikecualikan dari aturan "tokoh utama paling besar" karena ia raksasa.

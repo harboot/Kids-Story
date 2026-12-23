@@ -6,16 +6,20 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_INTRO, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
 import { BEARD, BEARD_CINEMATIC, MISSING_INTRO, MISSING_LAYOUT, MISSING_POSE, MISSING_STEPS as M, missingGround } from '../stories/thor/missing-scene.js';
 import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
+import { GIANT_INTRO, GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
+import { snowGround } from '../stories/thor/snowland.js';
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 3.
-checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens)$/ });
+// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 4.
+// Thrym is a giant, so he is measured as scenery: Thor is the largest of the others.
+checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
   for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
   for (const plan of [MISSING_INTRO, BEARD_CINEMATIC]) assertCameraClear(plan, missingGround, 30, scale, MISSING_POSE);
   for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
+  for (const plan of [GIANT_INTRO, SNOWBALL_CINEMATIC]) assertCameraClear(plan, snowGround, 30, scale, GIANT_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -209,4 +213,56 @@ test('search: nothing jumps between frames, and reduced motion opens on the sett
   scene.update(1 / 60);
   const { x, z } = scene.scene.getObjectByName('Thor').position;
   assert.ok(Math.hypot(x - SEARCH_LAYOUT.thor.x, z - SEARCH_LAYOUT.thor.z) < .01);
+});
+
+test('giant: Thrym towers over Thor, thinks of the hammer, then of Freya; twice', () => {
+  const b = open(3), shown = name => b.find('Thought cloud').visible && b.find(name).visible;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(b.at('Thor').z > 5 && !b.find('Thought cloud').visible);
+    to((G.hammer[0] + G.hammer[1]) / 2); assert.ok(shown('Thought of the hammer') && !shown('Thought of Freya')); assert.ok(b.at('Giant nose').y > 3.3);
+    to((G.freya[0] + G.freya[1]) / 2 + .3); assert.ok(!shown('Thought of the hammer') && shown('Thought of Freya'));
+    to(G.settle + .1); for (const [name, id] of [['Thor', 'thor'], ['Loki', 'loki']]) assert.ok(b.at(name).distanceTo(new THREE.Vector3(GIANT_LAYOUT[id].x, 0, GIANT_LAYOUT[id].z)) < .05, `${name} is in his place`);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('giant: his story tap throws a snowball at the giant’s nose; the sneeze makes Thor a snowman for a moment', () => {
+  const b = open(3), thor = b.target('thor'), seen = name => b.find(name).visible;
+  assert.equal(thor.cinematic(), null, 'not during the opening');
+  b.run(G.settle + 1);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(thor.cinematic(), SNOWBALL_CINEMATIC); assert.ok(!seen('Snowball') && !seen('Coat of snow'));
+    thor.onTap({}); b.run(SNOWBALL.hit - .03); assert.ok(seen('Snowball'));
+    const miss = b.at('Snowball').distanceTo(b.at('Giant nose')); assert.ok(miss < .6, `it hits his nose (${miss.toFixed(2)})`);
+    b.run(SNOWBALL.coat + .5 - SNOWBALL.hit); assert.ok(!seen('Snowball') && seen('Coat of snow'));
+    b.run(SNOWBALL.end - SNOWBALL.coat + .8); assert.ok(!seen('Coat of snow'));
+    assert.equal(thor.cinematic(), null); thor.onTap({}); b.run(4);
+  }
+  b.loader.unload();
+});
+
+test('giant: nothing jumps between frames, and reduced motion opens on the settled pose', () => {
+  const b = open(3), thor = b.target('thor'), nodes = [];
+  b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; }, joints = ['Thor', 'Loki', 'Giant nose', 'head'];
+  let last = joints.map(b.at), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown);
+  const watch = (seconds, label) => {
+    for (let frame = 0; frame < seconds * 60; frame++) {
+      b.scene.update(1 / 60);
+      const when = `${label} ${(frame / 60).toFixed(2)} s`, now = joints.map(b.at);
+      now.forEach((at, i) => assert.ok(at.distanceTo(last[i]) < (i === 2 ? .2 : .1), `${joints[i]} moves ${at.distanceTo(last[i]).toFixed(2)} at ${when}`));
+      nodes.forEach((node, i) => { const visible = shown(node), turn = visible && seen[i] ? node.quaternion.angleTo(turns[i]) : 0; assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); seen[i] = visible; });
+      last = now;
+    }
+  };
+  watch(G.settle + 2, 'opening');
+  thor.onTap({}); watch(SNOWBALL.end + 1, 'snowball');
+  thor.onTap({}); b.target('thrym').onTap({}); watch(4, 'shrug');
+  b.loader.unload();
+  const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  const { x, z } = scene.scene.getObjectByName('Thor').position;
+  assert.ok(Math.hypot(x - GIANT_LAYOUT.thor.x, z - GIANT_LAYOUT.thor.z) < .01);
 });

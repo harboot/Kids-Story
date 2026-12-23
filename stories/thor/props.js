@@ -1,3 +1,5 @@
+import { addGroup } from '../../core/geometry.js';
+import { createHitBox } from '../../core/story-scene.js';
 import { hold, smooth } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 
@@ -39,3 +41,23 @@ export function createInstances(THREE, parent, name, geometry, material, count) 
 /** Height of a hop at progress t (0..1). */
 export const arc = (t, height) => (t <= 0 || t >= 1 ? 0 : 4 * height * t * (1 - t));
 export const ease = smooth;
+
+/**
+ * The tappable things of a place. `prop(id, name, [x, z], yaw, hit, cue, build, options)` adds
+ * one: `build(object)` models it and returns `draw(amount, time, phase, dt)`, called every
+ * frame with its tap reaction (0..1), its own time and a phase clock (6 radians a second).
+ */
+export function createPropSet(THREE, scene, sound) {
+  const targets = [], moving = [];
+  return {
+    targets,
+    prop(id, name, [x, z], yaw, { y, radius }, cue, build, options) {
+      const object = addGroup(THREE, scene, name, x, 0, z, yaw), react = createReaction(v => sound(cue, v), options), draw = build(object);
+      targets.push({ id, object, hit: createHitBox(THREE, object, { y, radius, name: `${name} hit area` }), onTap: react.onTap });
+      let time = 0, phase = 0;
+      moving.push({ update(dt) { const amount = react.step(dt); time += dt; phase += dt * 6; draw(amount, time, phase, dt); }, reset() { react.reset(); time = phase = 0; draw(0, 0, 0, 0); } });
+    },
+    update(dt) { for (const thing of moving) thing.update(dt); },
+    reset() { for (const thing of moving) thing.reset(); },
+  };
+}
