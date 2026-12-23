@@ -166,6 +166,9 @@ waves, shows the plane and salutes. Not yet validated on Android.
 Scene 5 (`stories/when-i-grow-up/ar-digger.js`): a small digger (70 cm) with its driver, the builder
 (42 cm) beside it and two heaps of soil. In a 29 second program the arm scoops from one heap, swings
 round and tips the soil onto the other; the builder waves, points and cheers. Not yet validated on Android.
+Scene 6 (`stories/when-i-grow-up/ar-robot.js`): the IT engineer (80 cm) with a laptop and a little
+robot (50 cm). In a 29 second program she types, bits of code fly to the robot and it dances, twice;
+she nods along and cheers. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:

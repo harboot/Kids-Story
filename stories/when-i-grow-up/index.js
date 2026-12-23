@@ -3,6 +3,7 @@ import { createDiggerAR } from './ar-digger.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
 import { createPilotAR } from './ar-pilot.js';
 import { createPoliceAR } from './ar-police.js';
+import { createRobotAR } from './ar-robot.js';
 import { createSyringeAR } from './ar-syringe.js';
 import { createFirefighterScene } from './firefighter-scene.js';
 import { createAstronautScene } from './astronaut-scene.js';
@@ -18,13 +19,14 @@ import { createTeacherScene } from './teacher-scene.js';
 export default {
   ...metadata,
   // AR grows scene by scene: a model and its wording under the scene's id.
-  arModels: { firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR, builder: createDiggerAR },
+  arModels: { firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR, builder: createDiggerAR, 'it-engineer': createRobotAR },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
     doctor: { character: 'the friendly syringe', place: 'Place Syringe' },
     police: { character: 'the police officer', place: 'Place Officer' },
     pilot: { character: 'the pilot and the plane', place: 'Place Plane' },
     builder: { character: 'the builder and the digger', place: 'Place Digger' },
+    'it-engineer': { character: 'the engineer and the robot', place: 'Place Robot' },
   },
   load() {
     return { sceneFactories: [

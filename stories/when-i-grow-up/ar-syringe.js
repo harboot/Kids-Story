@@ -9,6 +9,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { hold } from '../../core/story-timeline.js';
 import { createBonePointer } from './ar-bones.js';
+import { createFloaters } from './ar-floaters.js';
 import { LOOKS } from './cast.js';
 import { createPerson } from './people.js';
 import { heartGeometry, starGeometry } from './teddy.js';
@@ -24,37 +25,6 @@ export const SYRINGE = Object.freeze({ x: .36, radius: .36, rest: .55, press: .4
 const DOCTOR = Object.freeze({ x: -.38, yaw: .25, hugYaw: 1.3 });
 const ROUND = SYRINGE.radius + .075; // how near the middle of his arm comes to the barrel's axis
 const UPPER_ARM = .3;
-
-/** Balloons of one shape that float out of the wand, sway, and shrink away: bubbles, stars, hearts. */
-function createFloaters(THREE, parent, { geometry, material, colors, count, name }) {
-  const mesh = new THREE.InstancedMesh(geometry, material, count);
-  mesh.name = name;
-  mesh.frustumCulled = false;
-  parent.add(mesh);
-  const pool = Array.from({ length: count }, () => ({ age: 9, life: 1, x: 0, y: 0, z: 0, vx: 0, vz: 0, rise: 0, size: 0, phase: 0 }));
-  const tint = new THREE.Color(), piece = new THREE.Object3D();
-  for (let i = 0; i < count; i++) mesh.setColorAt(i, tint.set(colors[i % colors.length]));
-  let next = 0;
-  return {
-    emit(at, { size, life, rise, out }) {
-      const p = pool[next], a = next * 2.4, k = .55 + .45 * ((next * 7 % 5) / 4); // golden-angle spread
-      next = (next + 1) % count;
-      Object.assign(p, { age: 0, life: life * (.8 + .3 * k), x: at.x, y: at.y, z: at.z, vx: Math.cos(a) * out * k, vz: Math.sin(a) * out * k, rise: rise * k, size: size * k, phase: a });
-    },
-    update(dt) {
-      pool.forEach((p, i) => {
-        p.age += dt;
-        const u = p.age / p.life, s = u < 1 ? p.size * Math.min(1, u * 6, (1 - u) * 8) : 0;
-        piece.position.set(p.x + p.vx * p.age + .05 * Math.sin(p.age * 2 + p.phase), p.y + p.rise * p.age, p.z + p.vz * p.age);
-        piece.rotation.set(0, .5 * Math.sin(p.age * 1.5 + p.phase), .3 * Math.sin(p.age * 1.2 + p.phase));
-        piece.scale.setScalar(s);
-        piece.updateMatrix();
-        mesh.setMatrixAt(i, piece.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    },
-  };
-}
 
 function createFriendlySyringe(THREE, parent, kit) {
   const { mesh, box, round, matte } = kit, { radius, barrel: tall } = SYRINGE;
