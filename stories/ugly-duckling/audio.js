@@ -57,21 +57,4 @@ export const SOUNDS = Object.freeze({
   purr: [noise(50, 48, .9, .02, 0, 2, .15), noise(50, 48, .9, .018, .95, 2, .15)],
 });
 
-// A light, rocking tune in F major (6/8 feel), different from the other stories' scores.
-export const music = Object.freeze({
-  beat: .42,
-  beatsPerBar: 6,
-  bars: [
-    { chord: [53, 57, 60], melody: [[0, 72], [2, 69], [3, 70], [5, 72]] },
-    { chord: [50, 53, 57], melody: [[0, 74], [2, 72], [3, 69]] },
-    { chord: [46, 50, 53], melody: [[0, 70], [2, 69], [3, 67], [5, 65]] },
-    { chord: [48, 52, 55], melody: [[0, 67], [3, 64]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .4, level: .028, wave: 'triangle' },
-    { voices: [1, 2], offset: 1.5, spread: .5, duration: .3, level: .018, wave: 'sine' },
-  ],
-  melody: [{ duration: .36, level: .03, wave: 'sine', attack: .03 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

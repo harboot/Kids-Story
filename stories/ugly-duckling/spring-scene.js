@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { aimKey, createSplinePath, heroPose } from './camera-track.js';
 import { addAppleTree, addFlowers } from './flora.js';
@@ -275,7 +276,7 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.spring,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'swans', object: swanGroup, hit: swans[1].hit, onTap() { call.start(); sound('trumpet'); swans.forEach(swan => swan.react()); } },

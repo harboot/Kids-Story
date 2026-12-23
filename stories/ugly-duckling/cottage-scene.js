@@ -5,7 +5,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { aimKey, heroPose } from './camera-track.js';
 import { createBird } from './birds.js';
 import { cottageGround, createCottageRoom, ROOM } from './cottage.js';
@@ -280,7 +281,7 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.cottage,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...woman, id: 'old-woman', object: chair, onTap() { woman.onTap(); rock.start(); } },
