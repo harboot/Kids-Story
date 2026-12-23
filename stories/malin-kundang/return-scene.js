@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createReturnGags } from './return-gags.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -19,13 +20,7 @@ import { createTradingShip, DECK } from './trading-ship.js';
 const settle = 11.8;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
-export const RETURN_POSE = {
-  position: [3.19, 1.7, -3.21],
-  target: [2.4, 1.45, 2.8],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  lookUpLimit: 75,
-  rotateInPlace: true,
-};
+export const RETURN_POSE = heroPose({ hero: [1.08, 0, -.35], angle: 2.5, ground: returnGround });
 export const RETURN_INTRO = {
   duration: settle, absolute: true,
   keys: [
@@ -34,7 +29,7 @@ export const RETURN_INTRO = {
     { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
     { t: 7.7, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
     { t: 9.1, look: [-1.89, 1.45, .35], angle: 2.2, distance: 3.1, height: .25 },
-    { t: 10.65, look: [-1.14, 1.25, -.87], angle: -.45, distance: 8.13, height: 2.67 },
+    { t: 10.65, look: [-1.6, 1.25, -1], angle: 1.9, distance: 4.4, height: .8 },
   ],
 };
 

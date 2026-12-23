@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -20,13 +21,7 @@ export const WAITING_STEPS = Object.freeze({
 });
 const S = WAITING_STEPS;
 const walk = createPathMover([[-2.7, 0, -4.2], [-2.5, 0, -1.2], [-1.2, 0, 1.6], WATCH_SPOT]);
-export const WAITING_POSE = {
-  position: [-2.3, 1.7, -.6],
-  target: [.4, 1.2, 3.4],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const WAITING_POSE = heroPose({ hero: WATCH_SPOT, angle: -2.1 });
 export const WAITING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

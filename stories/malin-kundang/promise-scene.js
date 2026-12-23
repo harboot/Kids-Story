@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -30,13 +31,7 @@ const stairs = createPathMover([
 ]);
 const leave = createPathMover([PROMISE_LAYOUT.malin, [-.1, 0, 1.9], [.35, 0, 2.7], PROMISE_LAYOUT.leave]);
 
-export const PROMISE_POSE = {
-  position: [3.4, 1.7, 4.6],
-  target: [-.3, 1.25, 2.3],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const PROMISE_POSE = heroPose({ hero: [.55, 0, 3.45], angle: 2.2, ground: homeGround });
 export const PROMISE_INTRO = Object.freeze({
   duration: PROMISE_STEPS.settle, absolute: true,
   keys: [
@@ -44,7 +39,7 @@ export const PROMISE_INTRO = Object.freeze({
     { t: 2.4, look: [-.5, 1.8, -.8], angle: .45, distance: 5.8, height: .6 },
     { t: 4.8, look: [-.68, 1.25, 1.4], angle: 1.25, distance: 3.4, height: .35 },
     { t: 7.1, look: [-.68, 1.15, 1.4], angle: .6, distance: 3.3, height: .3 },
-    { t: 9.6, look: [-.2, 1.2, 2.5], angle: 1.45, distance: 5, height: .6 },
+    { t: 9.6, look: [-.2, 1.2, 2.5], angle: 1.45, distance: 4.2, height: .6 },
   ],
 });
 export const GOODBYE = Object.freeze({ end: 3.8 });

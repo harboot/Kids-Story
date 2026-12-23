@@ -6,6 +6,7 @@ import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createDenialGags } from './denial-gags.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -23,13 +24,7 @@ const settle = 12.4;
 const board = 11.4;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
 const retreat = createPathMover([[1.08, 0, -.35], [1.34, 0, -.08], [.47, 0, .36]]);
-export const DENIAL_POSE = {
-  position: [3.98, 1.7, -6.57],
-  target: [.25, 1.35, -.25],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  lookUpLimit: 75,
-  rotateInPlace: true,
-};
+export const DENIAL_POSE = heroPose({ hero: [4.55, DECK, 4.42], angle: 1.9 });
 export const DENIAL_INTRO = {
   duration: settle, absolute: true,
   keys: [

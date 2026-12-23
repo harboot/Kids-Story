@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -42,13 +43,7 @@ const captainWalk = createPathMover([L.captainFrom, [-1.1, 0, .4], L.captain]);
 const toMast = createPathMover([L.rest, [-.9, 0, -.85], L.mast]);
 const REST_YAW = 1.05, CAPTAIN_REST = 2.1;
 
-export const WORK_POSE = {
-  position: [3.1, 3.05, -.65],
-  target: [-.3, 2.4, -.5],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const WORK_POSE = heroPose({ hero: [-.1, DECK, -1.03], angle: 1.6 });
 export const WORK_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [

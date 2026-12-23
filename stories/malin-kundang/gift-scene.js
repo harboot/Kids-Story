@@ -4,6 +4,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createVillager } from './characters.js';
@@ -31,13 +32,7 @@ const news = createPathMover([[.9, 0, 14.5], [1.1, 0, 9], [-.1, 0, 4.8], L.fishe
 const hurry = createPathMover([L.table, [.28, 0, .35], [.3, 0, 1.45], [.6, 0, 2.4], L.shore]);
 const SHORE_YAW = .4, FISHER_YAW = Math.atan2(L.first[0] - L.fisher[0], L.first[2] - L.fisher[2]);
 
-export const GIFT_POSE = {
-  position: [3.2, 1.7, 6],
-  target: [.6, 1.15, 2.2],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 75,
-};
+export const GIFT_POSE = heroPose({ hero: [1, 0, 3.2], angle: .95, ground: homeGround });
 export const GIFT_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
