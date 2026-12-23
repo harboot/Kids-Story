@@ -28,6 +28,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - `chariot.js` — `createChariot` (lantai y = 0, roda di bawahnya; `spin`, `ropes(tangan, kerah)`).
 - `stormsky.js` — `createStormSky` (`speed`, `rain`): kereta diam, langit yang bergerak melawan `STORM.heading`.
 - `goat.run` (0..1) membuat kambing berlari; pose `drive` membuat Thor memegang tali; `bride.wind` mengibarkan kerudung.
+- `feast.js` — `createFeast`: meja, makanan (`progress[i]` <0 di piring, 0..1 terbang, ≥1 habis), tong (`held`, `tip`), menara `plates`.
+- `icehall.js` — `createIceHall` (`gust` mengecilkan semua api), `icehallGround`. Bisa dipakai lagi untuk scene 9.
+- Pose `eat` (dengan `thor.munch`), `drink`; pose Thrym `amazed`.
 - `hammer.js` — `createMjolnir` (`held` di tangan, `flying` di udara, `glow(0..1)`) dan `createHammerFlight`
   (terbang mengikuti titik-titik lalu kembali tepat ke tangan; `passed(i)` saat melewati titik ke-i).
 - `people.js` — `createFolk` untuk `thrud` dan `magni` (kanal walk, wave, cheer, lift).
@@ -83,3 +86,8 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 - Kereta, Thor, Loki, dan kambing ada dalam satu grup `Ride` di tempat Thor; lompatan mengangkat seluruh grup.
 - Opening 13,2 dtk (`CHARIOT_STEPS`), story tap `GALLOP_CINEMATIC`. Petir memakai `createThunder` di kejauhan.
 - Sisi kiri Thor adalah +x lokal, jadi tangan kanannya memegang tali kambing pertama (−x).
+
+## Scene 8: The Giant Feast (`feast-scene.js`)
+
+- Opening 13,2 dtk (`FEAST_STEPS`); `gobble()` mengatur urutan makan untuk opening dan story tap (`SECOND_CINEMATIC`).
+- Thor dibuat sebelum Thrym, supaya pencarian sendi `head` di tes menemukan Thor.

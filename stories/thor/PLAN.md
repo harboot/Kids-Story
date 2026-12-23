@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–7 selesai dibuat** (2026-12-23). Scene 8 menunggu instruksi.
+Status: **tokoh Thor, Loki, Thrym, Freya, dan scene 1–8 selesai dibuat** (2026-12-23). Scene 9 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -97,8 +97,14 @@ scene7: The Goat Chariot (`chariot`)
   dua kambing, kereta, awan hujan kecil, Angin Utara, dua gagak, ular laut raksasa, pulau terbang, bulan.
 - Teks: "Thor jumped into his chariot with Loki, and his two strong goats galloped across the sky. Thunder rolled, lightning flashed, and the bride’s veil flew in the wind. “Faster!” roared Thor."
 
-scene8: The Giant Feast
-- Thor makan ikan, roti, dan kue sampai tumpukan piring menjulang. Thrym heran melihat pengantinnya.
+scene8: The Giant Feast (`feast`)
+- Lokasi: aula Thrym yang tinggi dari kayu gelap dan es biru, dengan atap tertutup dan hiasan pernikahan.
+- Cinematic: Thrym tertawa menyambut → Thor membuka kerudung dan melahap semua ikan, roti, dan kue → ia minum satu tong
+  jus → Thrym tercengang, piring menumpuk jadi menara → kerudung turun lagi dan Thor membungkuk pura-pura malu.
+- Klik: Thor (story tap: tambah lagi lebih cepat, menara piring bergoyang, lalu bersendawa sampai api lilin mengecil;
+  bergantian dengan membungkuk dan tertawa), Loki, Thrym, perapian, kue pengantin, genderang, tong jus, burung hantu
+  salju, sepatu raksasa, kado, dua tamu raksasa, perisai, lampu gantung es.
+- Teks: "At the wedding feast, the bride gobbled up all the fish, the bread and the cakes, and drank a whole barrel of juice! “What a hungry bride!” gasped Thrym. “She was too excited to eat for eight days,” said Loki quickly."
 
 scene9: Thunder Returns
 - Mjolnir diletakkan di pangkuan Thor. Kerudung terbang, petir menyambar, raksasa lari terguling-guling.

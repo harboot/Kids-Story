@@ -13,8 +13,8 @@ import { TAU, createInstances, ease, lambert } from './props.js';
 //
 // Pose channels, blended 0..1 through `travel` or a tap reaction: laugh (his belly shakes),
 // point (down at the ground, where he hid the hammer), dream (hands at his cheek, hearts rise),
-// tickle (head back before a sneeze), sneeze (head forward).
-export const THRYM_POSES = Object.freeze(['laugh', 'point', 'dream', 'tickle', 'sneeze']);
+// tickle (head back before a sneeze), sneeze (head forward), amazed (leans forward, hands up).
+export const THRYM_POSES = Object.freeze(['laugh', 'point', 'dream', 'tickle', 'sneeze', 'amazed']);
 export const THRYM_SCALE = 3;
 const SEAT = 1.42, REACTION = 2.8, SPEED = 1.4, REACTIONS = Object.freeze(['laugh', 'dream']);
 
@@ -65,7 +65,7 @@ export function createThrym(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = 
       const step = dt > 0 ? dt : 0; time += step; shake += step * 9; love += step * .42;
       tap.update(step);
       for (const name of REACTIONS) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
-      const p = name => Math.max(travel[name], shown[name]), dream = p('dream') * (1 - travel.tickle), laugh = p('laugh') * (1 - dream), point = p('point'), tickle = p('tickle'), sneeze = p('sneeze');
+      const p = name => Math.max(travel[name], shown[name]), dream = p('dream') * (1 - travel.tickle), laugh = p('laugh') * (1 - dream), point = p('point'), tickle = p('tickle'), sneeze = p('sneeze'), amazed = p('amazed') * (1 - laugh) * (1 - dream);
       rig.reset();
       const breath = Math.sin(time * 1.3), jolly = Math.sin(shake) * laugh;
       body.position.y = SEAT / THRYM_SCALE - hips.position.y + .012 * jolly;
@@ -75,12 +75,14 @@ export function createThrym(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = 
         turn(`${side}Shoulder`, -.62 * rest - 1.75 * dream - .85 * pointing, -s * .55 * dream, s * (.24 * rest + .1 * dream + .2 * pointing));
         turn(`${side}Elbow`, -.75 * rest - 1.75 * dream - .15 * pointing);
       }
+      for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.75 * amazed, 0, s * .45 * amazed); turn(`${side}Elbow`, -.95 * amazed); }
+      turn('head', .12 * amazed); turn('spine', .1 * amazed);
       turn('chest', .04 + .02 * breath - .12 * laugh + .03 * jolly - .14 * tickle + .2 * sneeze); turn('spine', .05 * sneeze - .06 * tickle);
       turn('head', .16 + .02 * breath - .3 * laugh + .04 * jolly - .4 * tickle + .3 * sneeze + .14 * point - .22 * dream + thrym.gaze.pitch, .1 * Math.sin(time * .5) * (1 - laugh) + thrym.gaze.yaw, .2 * dream + .04 * Math.sin(time * 1.6) * dream);
       belly.scale.setScalar(1 + .015 * breath + .05 * jolly);
       nose.scale.setScalar(1 + .4 * tickle);
       for (let i = 0; i < 8; i++) { const k = (love + i / 8) % 1; hearts.put(i, [.5 * Math.sin(i * 2.4) + .06 * Math.sin(time * 2 + i), 1.35 + .85 * k, .3 + .12 * Math.cos(i * 1.7)], Math.max(.0001, .11 * dream * Math.sin(Math.PI * k)), [0, .4 * Math.sin(time * 1.5 + i), 0]); }
-      face.update(step, { expression: laugh > .4 || tickle > .4 ? 'surprised' : 'smile', closed: dream > .5 || sneeze > .4, talking: thrym.talking || laugh > .4 });
+      face.update(step, { expression: laugh > .4 || tickle > .4 || amazed > .4 ? 'surprised' : 'smile', closed: dream > .5 || sneeze > .4, talking: thrym.talking || laugh > .4 });
     },
     reset() { tap.reset(); face.reset(); for (const name of THRYM_POSES) travel[name] = shown[name] = wanted[name] = 0; time = shake = love = 0; thrym.talking = false; thrym.gaze.yaw = thrym.gaze.pitch = 0; thrym.update(0); },
   };
