@@ -1,6 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
@@ -241,7 +241,7 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
     update(0);
   }
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene); // many characters: fewer draw calls on phones
 
   const cloudHit = cloud.hit;
   return template.complete({
