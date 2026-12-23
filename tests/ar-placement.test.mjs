@@ -172,17 +172,17 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   assert.equal(f.placement.scaleFactor, 1);
 });
 
-test('auto placement after 200 ms uses the latest reticle pose, not a touch event', async () => {
+test('auto placement after 3 seconds uses the latest reticle pose, not a touch event', async () => {
   const object = new THREE.Group();
   const f = fixture(() => ({ object })), s = new Session();
   await f.placement.start(s, f.space);
-  for (const time of [0, 100, 199]) {
+  for (const time of [...Array.from({ length: 30 }, (_, i) => i * 100), 2999]) {
     f.setTime(time);
     f.placement.update(f.frame([horizontal()]));
     assert.equal(f.placement.status, 'ready');
     assert.equal(object.parent, null);
   }
-  f.setTime(200);
+  f.setTime(3000);
   f.placement.update(f.frame([horizontal(1.05, 2, -3)]));
   assert.equal(f.placement.status, 'placed');
   assert.deepEqual(object.position.toArray(), [1.05, 2, -3]);
@@ -190,7 +190,7 @@ test('auto placement after 200 ms uses the latest reticle pose, not a touch even
   assert.equal(f.placement.place(), false);
   assert.equal(s.cancels, 1);
   await f.placement.move();
-  for (const time of [600, 700, 800, 900, 1000, 1100, 1200]) {
+  for (let time = 3100; time <= 7000; time += 100) {
     f.setTime(time);
     f.placement.update(f.frame([horizontal(5, 0, -6)]));
   }

@@ -89,6 +89,25 @@
     <div id="ar-status" role="status" hidden></div>
     <section id="ar-overlay" aria-label="Augmented reality" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>
+      <div id="ar-guide" aria-hidden="true" hidden>
+        <svg class="ar-guide-search" viewBox="0 0 240 190">
+          <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M58 112H182L230 182H10Z" fill="#0a2531" fill-opacity=".45"/>
+            <path d="M41 136H199M99 112L83 182M141 112L157 182" stroke-opacity=".6" stroke-width="2"/>
+            <path d="M34 52H12M22 42L12 52L22 62M206 52H228M218 42L228 52L218 62" stroke="#44ff94" stroke-width="5"/>
+          </g>
+          <g class="ar-guide-phone">
+            <path d="M94 84H146L166 156H74Z" fill="#44ff94" fill-opacity=".35"/>
+            <path d="M92 14H148Q155 14 156 21L163 81Q164 90 155 90H85Q76 90 77 81L84 21Q85 14 92 14Z" fill="#17343f" stroke="#fff" stroke-width="4"/>
+            <rect x="94" y="22" width="22" height="22" rx="6" fill="#0a2531" stroke="#fff" stroke-width="2"/>
+            <circle cx="105" cy="33" r="5" fill="#44ff94"/>
+          </g>
+        </svg>
+        <svg class="ar-guide-tap" viewBox="0 0 100 100">
+          <circle cx="30" cy="24" r="18" fill="none" stroke="#44ff94" stroke-width="5"/>
+          <path d="M23 26a7 7 0 0 1 14 0V50l27 6q11 3 10 14l-3 24H39L19 67q-4-7 3-9l1 0Z" fill="#fff" stroke="#17343f" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div id="ar-placement-controls" class="ar-tools" hidden>
         <button id="ar-place" type="button" disabled>Place here</button>
         <button id="ar-cancel-move" type="button" hidden>Cancel move</button>
