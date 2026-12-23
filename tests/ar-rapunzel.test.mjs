@@ -79,3 +79,33 @@ test('with reduced motion she does not spin', () => {
   const { find, run } = setup({ reducedMotion: () => true });
   run(AR_RAPUNZEL_CYCLE, () => assert.equal(find('Rapunzel').rotation.y, 0));
 });
+
+test('her detailed AR model keeps the joints, faces outward and fits a phone', () => {
+  const { object, find } = setup();
+  let triangles = 0;
+  object.traverse(node => {
+    if (!node.isMesh) return;
+    const { index, attributes } = node.geometry;
+    triangles += (index?.count ?? attributes.position.count) / 3 * (node.count ?? 1);
+    for (const name of ['position', 'normal']) assert.ok(attributes[name].array.every(Number.isFinite), `${node.name} ${name}`);
+  });
+  assert.ok(triangles > 100000 && triangles < 200000, `${triangles} triangles`);
+  for (const joint of ['head', 'neck', 'chest', 'spine', 'hips', 'leftWrist', 'rightWrist', 'leftAnkle']) assert.ok(find(`AR ${joint} surface`), joint);
+  // Seen from the front, the first thing a ray meets faces the viewer.
+  const ray = new THREE.Raycaster(), head = find('AR head surface'), normal = new THREE.Vector3();
+  const middle = head.getWorldPosition(new THREE.Vector3());
+  ray.set(new THREE.Vector3(middle.x, middle.y + .06, 2), new THREE.Vector3(0, 0, -1));
+  const [hit] = ray.intersectObject(head);
+  assert.ok(normal.fromBufferAttribute(head.geometry.attributes.normal, hit.face.a).z > .3);
+});
+
+test('she blinks, and opens her mouth only while she sings or talks', () => {
+  const { find, run } = setup();
+  const eye = find('AR eye'), mouth = find('AR open mouth');
+  assert.equal(mouth.visible, false);
+  let lowest = 1, widest = 0;
+  run(S.sing[1] - 1, () => { lowest = Math.min(lowest, eye.scale.y); if (mouth.visible) widest = Math.max(widest, mouth.scale.y); });
+  assert.ok(lowest < .4 && widest > .8, `${lowest} ${widest}`);
+  run(3);
+  assert.equal(mouth.visible, false);
+});

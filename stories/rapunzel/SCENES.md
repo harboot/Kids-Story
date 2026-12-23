@@ -139,3 +139,7 @@ the tower and off scene 4's stream, and the tall ones sit where no opening flies
 ## Tanah bermotif di semua scene luar (pengguna, 2026-12-23)
 - `ground.js`: tanah satu mesh dengan warna per segitiga untuk kebun (scene 1 dan 10: rumput, tanah kebun, jalan, bukit), lapangan menara (scene 2, 4, 8: `addClearingGround`, warnanya mengikuti `grass` dan `moss` tiap waktu) dan hutan (scene 3: jalan, tepi sungai, lumut, cahaya matahari). Jalan, tanah, lumut, dan cahaya adalah bagian dari motif, bukan bercak datar di atas rumput.
 - Bukit kebun memakai bentuk dan tinggi yang sama seperti sebelumnya, jadi matahari rendah tetap terlihat.
+
+## Model AR sendiri (pengguna, 2026-12-23: "gunakan poly lebih banyak")
+- `ar-model.js` (`dressRapunzel`): mengganti bagian yang terlihat dari Rapunzel cerita dengan permukaan halus (sekitar 185 ribu segitiga) di sendi yang sama, jadi semua pose `characters.js` tetap berlaku. Scene cerita tetap memakai model sederhana.
+- Satu mesh per sendi, warna per titik. Mata, alis, dan mulut punya grup sendiri; `face.move` membuatnya berkedip, melirik, dan bernyanyi.
