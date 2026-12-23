@@ -5,12 +5,13 @@ import story from '../stories/when-i-grow-up/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FIRE_INTRO, FIRE_LAYOUT, FIRE_POSE, FIRE_STEPS, HOSE, HOSE_CINEMATIC, fireGround } from '../stories/when-i-grow-up/firefighter-scene.js';
 import { CHECKUP, CHECKUP_CINEMATIC, DOCTOR_INTRO, DOCTOR_LAYOUT, DOCTOR_POSE, DOCTOR_STEPS, doctorGround } from '../stories/when-i-grow-up/doctor-scene.js';
+import { TRAFFIC } from '../stories/when-i-grow-up/street-life.js';
 import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
-import { TOWN } from '../stories/when-i-grow-up/town.js';
+import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
-checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant)$/ });
+checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {
   for (const plan of [FIRE_INTRO, HOSE_CINEMATIC]) assertCameraClear(plan, fireGround, 30, scale, FIRE_POSE);
@@ -56,6 +57,21 @@ test('firefighter: she slides down, rides the truck, puts out the fire and bring
   assert.ok(cat.y < .05);
   run(scene, 3);
   assert.ok(Math.abs(named(scene, 'Ladder turntable').rotation.y - STOWED.yaw) < .01, 'the ladder is folded away');
+  loader.unload();
+});
+
+test('firefighter: the street is clear of houses, trees and hills all the way, and traffic keeps off the fire truck', () => {
+  const [far, near] = TOWN.road, clear = (z, r, what) => assert.ok(z + r < far || z - r > near, `${what} at z ${z} stands in the street`);
+  for (const [x, z, yaw, w, d] of HOUSES) clear(z, (Math.abs(Math.sin(yaw)) * (w + .5) + Math.abs(Math.cos(yaw)) * (d + 1.8)) / 2, `the house at x ${x}`);
+  for (const [x, z] of TOWN_TREES) clear(z, 1.6, `the tree at x ${x}`);
+  for (const [x, , z, r] of TOWN_HILLS) clear(z, r, `the hill at x ${x.toFixed(0)}`);
+  clear(TOWN.tree[1], 2.2, 'the plane tree');
+  assert.ok(TRAFFIC.lane + TRAFFIC.half < FIRE_LAYOUT.truck[3][1] - 1.03 && TRAFFIC.lane - TRAFFIC.half > far, 'the far lane fits a car beside the parked truck');
+  const { loader, scene } = buildScene(FACTORIES, 0);
+  run(scene, 10);
+  assert.ok(Math.abs(at(scene, 'car').x - TRAFFIC.wait[0]) < .01, 'the traffic waits for the fire truck');
+  run(scene, 10);
+  assert.ok(at(scene, 'car').x > TRAFFIC.wait[0] + 10, 'and then drives on');
   loader.unload();
 });
 

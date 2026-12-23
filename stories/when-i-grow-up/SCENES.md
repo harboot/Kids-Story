@@ -15,6 +15,10 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 
 - `town.js` — jalan kota kecil saat sore: stasiun pemadam dengan menara tiang dan lonceng, pohon platan emas, toko, rumah,
   lampu, bangku. `townGround` adalah tinggi yang harus dihindari kamera.
+  Rumah, pohon, dan bukit (`HOUSES`, `TOWN_TREES`, `TOWN_HILLS`) tidak boleh menyentuh jalan; tesnya memeriksa ini.
+- `street-life.js` — yang bergerak sendiri: mobil kuning dan van bunga di lajur jauh (menunggu di zebra cross sampai opening
+  selesai), balon udara, kawanan burung, merpati, kupu-kupu, daun gugur. Mobil, van, balon, dan merpati bisa diketuk.
+- `sky.js` — tiga lapis awan (33 awan) yang bergerak dengan kecepatan berbeda, dipakai scene 1 dan 2.
 - `fire-truck.js` — truk dengan kabin terbuka, pintu, lampu putar, tangga dua bagian dan keranjang yang selalu datar
   (`aimLadder` menghitung arah tangga untuk sebuah titik).
 - `fire-effects.js` — api, asap/uap, semburan air, pelangi.
