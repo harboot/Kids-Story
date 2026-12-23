@@ -62,3 +62,12 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `airport.js` — bandara. Landasan harus bebas di sepanjang x (`AIRPORT.clear`, tesnya memeriksa). Memakai `skyline.js`.
 - `above-clouds.js` — laut awan, awan berbentuk hewan, balon, angsa, pesawat kertas; `rise`, `near`, `closed`, `turn`, `flow`.
 - `pilot-scene.js` — tiap ketukan pilot menjalankan penerbangan berikutnya (`FLIGHTS.order`): turn, rings, heart.
+
+## Scene 5 — The Builder (`builder`)
+
+- `building-site.js` — lembah, sungai (sepanjang z), jembatan (sepanjang x, `bridgeHeight` = tinggi dek), dinding bata (`built` 0..1),
+  bagian tengah (`middle`), dermaga, gambar rencana, perahu, kincir. Sungai dan jalan harus bebas (tesnya memeriksa).
+- `machines.js` — crane (`aim(x, y, z)` membawa kait ke titik itu; `load` menggambar tali), ekskavator (`dig`), molen (`mix`).
+- `builder-scene.js` — tiap ketukan builder menjalankan pekerjaan berikutnya (`JOBS.order`): gate, birdhouse, bricks. Gerbang bendera
+  berpindah antara jembatan dan tumpukan di tepi kanan. Palu memakai pose `reach` dengan sudut yang sama seperti palu dokter.
+- `createJoinIn` (people.js) — orang di sekitar ikut bersorak tanpa gerakan menumpuk dengan reaksi ketukannya sendiri (scene 4 dan 5).

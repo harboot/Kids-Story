@@ -21,6 +21,23 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'salute', 'sit', 'slide', 'hose', 'carry', 'lean', 'listen', 'whistle', 'stop', 'reach']);
 const REACTION = 2.4, SPEED = 2.4;
 
+/**
+ * Lets bystanders join in with a story action without two moves adding up: whoever was
+ * just tapped finishes that first. `update(dt)` once a frame; `soften()` after the scene has
+ * set their cheer, wave and clap: it holds them back (never raises them) while they are busy.
+ */
+export function createJoinIn(people) {
+  const poses = ['cheer', 'wave', 'clap'], state = new Map(people.map(one => [one, { free: 1, shown: { cheer: 0, wave: 0, clap: 0 } }]));
+  let most = 0; // how far a pose may move this frame
+  return {
+    update(dt) { most = 2.3 * dt; for (const [one, s] of state) s.free = Math.max(0, Math.min(1, s.free + (one.busy ? -2.5 : 1.5) * dt)); },
+    soften() { for (const [one, { free, shown }] of state) for (const pose of poses) { const wanted = one.travel[pose] * free, target = one.busy ? Math.min(wanted, shown[pose]) : wanted; shown[pose] = one.travel[pose] = shown[pose] + Math.max(-most, Math.min(most, target - shown[pose])); } },
+    /** Everybody back to their own spot, nothing held back. */
+    rest() { for (const [one, { shown }] of state) { resetTravel(one.travel); for (const pose of poses) shown[pose] = 0; } },
+    reset() { for (const s of state.values()) { s.free = 1; for (const pose of poses) s.shown[pose] = 0; } },
+  };
+}
+
 export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const { height } = look, k = height / 1.82;
   const rig = createHumanoidCharacter({

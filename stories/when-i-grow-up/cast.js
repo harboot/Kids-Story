@@ -19,6 +19,13 @@ function fireHelmet({ THREE, kit, joint, head: s }, color, trim = 0xffd84a) {
   return hat;
 }
 
+/** A builder's hard hat with a peak and a ridge (`s` is the head's scale). */
+function hardHat({ THREE, kit, joint, head: s }, color) {
+  const { mesh, box, matte } = kit, shell = matte(color), hat = addGroup(THREE, joint('head'), 'Hard hat', 0, .165 * s, -.005 * s); hat.scale.setScalar(s);
+  mesh(new THREE.SphereGeometry(.176, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), shell, 0, 0, 0, 1, .86, 1.06, hat); mesh(new THREE.CylinderGeometry(.186, .192, .022, 14), shell, 0, 0, 0, 1, 1, 1.06, hat);
+  mesh(new THREE.CylinderGeometry(.13, .15, .02, 12, 1, false, -Math.PI / 2, Math.PI), shell, 0, 0, .13, 1.05, 1, 1, hat).rotation.x = .14; mesh(box, shell, 0, .14, -.01, .05, .05, .26, hat); mesh(box, matte(0xffffff), 0, .07, .176, .07, .05, .012, hat);
+}
+
 /** A peaked cap with a gold badge, for the police and the pilots (`s` is the head's scale). */
 function policeCap({ THREE, kit, joint, head: s }, color) {
   const { mesh, matte } = kit, blue = matte(color), dark = matte(0x1c2a44), gold = matte(0xffd23a);
@@ -163,6 +170,23 @@ export const LOOKS = Object.freeze({
       for (const s of [-1, 1]) mesh(round, yellow, s * .165 * head, .1 * head, 0, .04 * head, .06 * head, .055 * head, joint('head')); mesh(new THREE.TorusGeometry(.165 * head, .014 * head, 5, 14, Math.PI), yellow, 0, .13 * head, 0, 1, 1.25, 1, joint('head'));
       for (const side of ['left', 'right']) { mesh(new THREE.CylinderGeometry(.03 * k, .04 * k, .42 * k, 8), glow, 0, -.32 * k, .02 * k, 1, 1, 1, joint(`${side}Wrist`)); }
     } },
+  builder: { id: 'builder', name: 'Builder', height: 2.1, preset: 'normal', skin: '#e0a880', hair: { style: 'short', color: '#8a4a24' }, face: { facialHair: 'mustache' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#d8524a' }, bottom: { style: 'trousers', color: '#3f6aa0' }, footwear: { style: 'boots', color: '#8a5a34' } }, reactions: ['wave', 'cheer'],
+    dress(tools) { // hard hat, orange vest with silver bands, tool belt, gloves; a hammer for his hand
+      const { THREE, kit, joint, k } = tools, { mesh, box, round, matte } = kit, orange = matte(0xff8a2a), silver = matte(0xf0f4f4), leather = matte(0x9a6438), grey = matte(0xa8b2ba), wood = matte(0xd8a060);
+      const ring = (name, material, y, top, bottom, h, sz) => mesh(new THREE.CylinderGeometry(top * k, bottom * k, h * k, 14, 1, true), material, 0, y * k, 0, 1, 1, sz, joint(name));
+      ring('chest', orange, .05, .213, .2, .3, .7); ring('chest', silver, .01, .207, .206, .045, .72); ring('spine', orange, .02, .195, .19, .14, .72); for (const s of [-1, 1]) mesh(box, silver, s * .095 * k, .11 * k, .147 * k, .035 * k, .19 * k, .012 * k, joint('chest'));
+      ring('hips', leather, .06, .188, .188, .06, .8); mesh(box, matte(0xffd23a), 0, .06 * k, .15 * k, .07 * k, .055 * k, .02 * k, joint('hips'));
+      for (const s of [-1, 1]) mesh(box, leather, s * .17 * k, -.02 * k, .06 * k, .06 * k, .14 * k, .13 * k, joint('hips')); mesh(box, matte(0xe8503c), .17 * k, .08 * k, .09 * k, .025 * k, .1 * k, .025 * k, joint('hips')); mesh(box, matte(0xffd23a), .17 * k, .08 * k, .04 * k, .025 * k, .12 * k, .025 * k, joint('hips'));
+      for (const side of ['left', 'right']) mesh(round, matte(0xffd884), 0, -.06 * k, 0, .055 * k, .075 * k, .05 * k, joint(`${side}Wrist`));
+      hardHat(tools, 0xffd23a);
+      const hammer = addGroup(THREE, joint('rightWrist'), 'Hammer', 0, -.1 * k, .02 * k); hammer.visible = false; mesh(new THREE.CylinderGeometry(.02, .024, .36, 8), wood, 0, -.13, 0, 1, 1, 1, hammer); mesh(box, grey, 0, -.3, .02, .09, .09, .26, hammer);
+      const tip = addGroup(THREE, hammer, 'Hammer tip', 0, -.3, 0);
+      return { tip, /** The hammer is in his hand while he reaches out. */ holding: false, update(_, person) { hammer.visible = Boolean(person.gear.holding) && person.pose('reach') > .2; }, reset() { this.holding = false; } };
+    } },
+  'digger-driver': { id: 'digger-driver', name: 'Digger driver', height: 1.74, preset: 'female', skin: '#6a4028', hair: { style: 'bun', color: '#161012' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#4ab0a8' }, bottom: { style: 'trousers', color: '#3a4a66' }, footwear: { style: 'boots', color: '#6a4a34' } }, reactions: ['wave', 'cheer'],
+    dress(tools) { const { THREE, kit, joint, k } = tools; kit.mesh(new THREE.CylinderGeometry(.208 * k, .198 * k, .28 * k, 14, 1, true), kit.matte(0xff8a2a), 0, .05 * k, 0, 1, 1, .7, joint('chest')); kit.mesh(new THREE.CylinderGeometry(.21 * k, .208 * k, .04 * k, 14, 1, true), kit.matte(0xf0f4f4), 0, .01 * k, 0, 1, 1, .72, joint('chest')); hardHat(tools, 0xffffff); } },
   mum: { id: 'mum', name: 'Mum', height: 1.74, preset: 'female', skin: '#e6b48e', hair: { style: 'long', color: '#5a3420' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f7c04a' }, bottom: { style: 'trousers', color: '#d8604a' }, footwear: { style: 'shoes', color: '#7a3a30' } }, reactions: ['wave', 'clap'],
     dress({ THREE, kit, joint, k }) { const { mesh, box, matte } = kit; mesh(new THREE.CylinderGeometry(.15 * k, .28 * k, .5 * k, 12), matte(0xd8604a), 0, -.17 * k, 0, 1, 1, .85, joint('hips')); mesh(box, matte(0x8a5a3a), .22 * k, -.1 * k, 0, .08 * k, .2 * k, .24 * k, joint('hips')); } },
@@ -191,6 +215,7 @@ export const LOOKS = Object.freeze({
 const HATS = Object.freeze({
   police: tools => policeCap(tools, 0x5a9af0),
   pilot: tools => policeCap(tools, 0xffe07a),
+  builder: tools => hardHat(tools, 0x5ac0f0),
   fire: tools => fireHelmet(tools, 0xef5a4a, 0xffe07a),
   doctor({ THREE, kit, joint, head: s }) { // a toy doctor's headband with a round mirror
     const { mesh, matte } = kit;
@@ -216,7 +241,7 @@ export function childLook(which, { hat, copies }) {
           mesh(round, hair, s * .22 * head, .1 * head, -.055 * head, .085 * head, .1 * head, .085 * head, joint('head'));
         }
         mesh(new THREE.CylinderGeometry(.15 * k, .25 * k, .22 * k, 12), matte(0x3f78b8), 0, -.05 * k, 0, 1, 1, .85, joint('hips'));
-      } else for (const [x, y, z] of curls) if (!['fire', 'police', 'pilot'].includes(hat) || (y < .22 && z < .03)) mesh(round, matte(0x7a4524), x * head, y * head, z * head, .062 * head, .06 * head, .062 * head, joint('head'));
+      } else for (const [x, y, z] of curls) if (!['fire', 'police', 'pilot', 'builder'].includes(hat) || (y < .22 && z < .03)) mesh(round, matte(0x7a4524), x * head, y * head, z * head, .062 * head, .06 * head, .062 * head, joint('head'));
       const pack = matte(girl ? 0xffd24a : 0x4a90d8);
       mesh(box, pack, 0, .07 * k, -.17 * k, .26 * k, .3 * k, .13 * k, joint('chest'));
       mesh(box, matte(girl ? 0xe8a830 : 0x2f6cae), 0, .01 * k, -.245 * k, .18 * k, .12 * k, .04 * k, joint('chest'));

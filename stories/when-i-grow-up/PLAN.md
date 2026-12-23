@@ -1,6 +1,6 @@
 # When I Grow Up — Rencana cerita 10 profesi (Learning)
 
-Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, dan scene 4 The Pilot selesai** (2026-12-23). Berikutnya scene 5 The Builder.
+Status: **scene 1 The Firefighter, scene 2 The Doctor, scene 3 The Police Officer, scene 4 The Pilot, dan scene 5 The Builder selesai** (2026-12-23). Berikutnya scene 6 The IT Engineer.
 Id cerita: `when-i-grow-up`. Judul tampil: **When I Grow Up** (usulan). Kategori: **Learning**.
 Permintaan pengguna: 10 profesi (termasuk Builder dan IT), tiap profesi dibuka **cinematic dulu**, lalu **deskripsi**.
 
@@ -91,14 +91,14 @@ scene4: The Pilot (`pilot`) — selesai
   dua anak (sudut pandang dari kursi belakang).
 - Teks: "Seat belts on! The pilot checks every button, and the plane zooms up, up, up above the fluffy clouds."
 
-scene5: The Builder (`builder`)
-- Lokasi: proyek jembatan kecil di atas sungai: crane kuning, ekskavator, truk molen, perancah, tumpukan bata dan kayu.
-  Dua sisi desa terpisah sungai, jadi pekerjaannya punya tujuan yang jelas.
-- Cinematic: builder membuka gambar rencana → ekskavator menggali, molen berputar → bata tersusun cepat (time-lapse) →
-  crane mengangkat bagian tengah jembatan → terpasang pas, "klik" → warga dari dua sisi bertemu di tengah.
-- Kamera: dekat gambar rencana, naik mengikuti kait crane, berakhir pada builder dengan jembatan di belakangnya.
-- Klik: builder (story tap: memberi tanda, crane mengangkat dan memasang balok), crane, ekskavator (mengeruk), truk
-  molen (berputar), gambar rencana (jembatan mini muncul), tumpukan bata (menyusun diri), helm, perahu, dua anak.
+scene5: The Builder (`builder`) — selesai
+- Lokasi: lembah dengan sungai di antara dua desa, siang cerah: jembatan bata yang bagian tengahnya belum ada, crane menara,
+  ekskavator, truk molen, dermaga kayu tempat builder bekerja, kincir angin, gedung kota di kejauhan.
+- Cinematic (13,6 dtk): builder menunjuk gambar rencana → ekskavator menggali, molen berputar → dinding bata tersusun sendiri →
+  crane mengangkat bagian tengah dan memasangnya, "klik" → tukang roti dan nenek dari dua desa bertemu di tengah.
+- Klik: builder (bergantian: crane memasang gerbang bendera atau mengembalikannya, memalu rumah burung sampai burungnya
+  muncul, dinding bata membongkar dan menyusun diri), crane, ekskavator, sopirnya, truk molen, gambar rencana (jembatan mini
+  muncul), perahu, kincir angin, tukang roti, nenek, dua anak (sudut pandang anak).
 - Teks: "Dig, lift, build! The builder follows the plan, piece by piece. Now the new bridge brings two villages together."
 
 scene6: The IT Engineer (`it-engineer`)
