@@ -5,7 +5,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { createLoki } from './loki.js';
 import { metadata } from './metadata.js';
@@ -130,7 +131,7 @@ export function createGiantScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.giant, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[loki, thrym, ...land.targets].map(targetOf),
   ].map(toTapTarget) });

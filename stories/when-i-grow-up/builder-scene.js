@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { bridgeHeight, createSite, siteGround } from './building-site.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { DIGGER_SEAT, createCrane, createDigger, createMixer } from './machines.js';
@@ -173,7 +174,7 @@ export function createBuilderScene({ THREE, scene, audio, reducedMotion = () => 
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.builder, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, driver, baker, grandma, crane, digger, mixer, ...site.targets].map(targetOf),
   ].map(toTapTarget) }) };

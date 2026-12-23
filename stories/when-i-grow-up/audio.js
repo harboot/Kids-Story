@@ -87,21 +87,4 @@ export const SOUNDS = Object.freeze({
   rustle: [noise(78, 84, .3, .028, 0, 1.2, .08), noise(82, 74, .4, .024, .35, 1.2, .08)],
 });
 
-// A bright, marching tune.
-export const music = Object.freeze({
-  beat: .4,
-  beatsPerBar: 4,
-  bars: [
-    { chord: [48, 55, 64], melody: [[0, 72], [1, 76], [2, 79], [3, 76]] },
-    { chord: [53, 57, 60], melody: [[0, 77], [1, 76], [2, 72]] },
-    { chord: [55, 59, 62], melody: [[0, 74], [1, 79], [2, 77], [3, 74]] },
-    { chord: [48, 55, 64], melody: [[0, 76], [2, 72], [3, 67]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .3, level: .026, wave: 'triangle' },
-    { voices: [1, 2], offset: 1, spread: .04, duration: .22, level: .016, wave: 'sine' },
-  ],
-  melody: [{ duration: .32, level: .026, wave: 'triangle', attack: .02 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

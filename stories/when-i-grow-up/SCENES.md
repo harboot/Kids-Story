@@ -12,7 +12,7 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `vehicles.js` — `createVehicle`: car, taxi, van, lorry, bus, police. `ambient.js` — burung, kupu-kupu, dan pembantu reaksi ketukan.
 - `childrenView` (cast.js) — `humanView` untuk story shell: ketuk salah satu anak membuka satu sudut pandang bersama (`eyes` di
   LAYOUT tiap scene) dan kedua anak disembunyikan. Scene baru wajib memberi `eyes`.
-- `pets.js` — kucing dan anjing stasiun. `sky.js` — langit gradasi, matahari, awan. `audio.js` — suara dan musik.
+- `pets.js` — kucing dan anjing stasiun. `sky.js` — langit gradasi, matahari, awan. `audio.js` — suara; `music.js` — musik per adegan.
 
 ## Scene 1 — The Firefighter (`firefighter`)
 

@@ -98,21 +98,4 @@ export const SOUNDS = Object.freeze({
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 
-// A steady, brave tune in D dorian over an open fifth, like a lyre by the fire.
-export const music = Object.freeze({
-  beat: .46,
-  beatsPerBar: 4,
-  bars: [
-    { chord: [50, 57, 62], melody: [[0, 74], [1, 77], [2, 76], [3, 74]] },
-    { chord: [48, 55, 60], melody: [[0, 72], [1, 76], [2, 79]] },
-    { chord: [53, 57, 60], melody: [[0, 77], [1, 76], [2, 74], [3, 72]] },
-    { chord: [50, 57, 62], melody: [[0, 74], [2, 69], [3, 74]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .5, level: .03, wave: 'triangle' },
-    { voices: [1, 2], offset: 2, spread: .46, duration: .34, level: .018, wave: 'sine' },
-  ],
-  melody: [{ duration: .4, level: .028, wave: 'triangle', attack: .02 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

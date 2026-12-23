@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { farmerPose } from './camera.js';
 import { childView, createCharacter } from './cast.js';
 import { createCrowd } from './crowd.js';
@@ -175,7 +176,7 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.warehouse, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[...crowd, forklift, ...store.targets, ...traffic.targets].map(targetOf),
   ].map(toTapTarget) }) };
 }

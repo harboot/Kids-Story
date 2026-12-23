@@ -90,21 +90,4 @@ export const SOUNDS = Object.freeze({
   breeze: [noise(72, 82, 1.4, .02, 0, .8, .5)],
 });
 
-// A calm village tune on five notes.
-export const music = Object.freeze({
-  beat: .46,
-  beatsPerBar: 4,
-  bars: [
-    { chord: [48, 55, 60], melody: [[0, 76], [1, 79], [2, 81], [3, 79]] },
-    { chord: [45, 52, 60], melody: [[0, 76], [2, 74], [3, 72]] },
-    { chord: [43, 50, 59], melody: [[0, 74], [1, 76], [2, 79]] },
-    { chord: [48, 55, 60], melody: [[0, 76], [1, 74], [2, 72]] },
-  ],
-  accompaniment: [
-    { voices: [0], duration: .6, level: .026, wave: 'sine' },
-    { voices: [1, 2], offset: 1, spread: .12, duration: .3, level: .015, wave: 'triangle' },
-  ],
-  melody: [{ duration: .5, level: .026, wave: 'sine', attack: .015 }],
-});
-
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

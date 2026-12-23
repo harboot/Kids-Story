@@ -5,7 +5,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createBride } from './bride.js';
 import { thorPose } from './camera.js';
 import { HAMMER_TIP } from './hammer.js';
@@ -155,7 +156,7 @@ export function createThunderScene({ THREE, scene, audio, reducedMotion = () => 
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music, tapTargets: [
+  return template.complete({ update, reset, music: MUSIC.thunder, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[loki, thrym, guests, ...terrace.targets].map(targetOf),
   ].map(toTapTarget) });

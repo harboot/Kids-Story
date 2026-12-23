@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { createFlames, createPuffs, createRainbow, createWaterJet } from './fire-effects.js';
 import { STOWED, TRUCK, aimLadder, createFireTruck } from './fire-truck.js';
@@ -246,7 +247,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
   mergeRigidParts(THREE, scene);
 
   const spill = () => { const [x, z] = TOWN.hydrant; curl.x = x; curl.y = .75; curl.z = z + .3; splash.emit(curl, { amount: 22, speed: 3, spread: .8, size: .08 }); };
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music, tapTargets: [
+  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.firefighter, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     targetOf(driver), targetOf(girl), targetOf(boy), targetOf(baker), targetOf(grandma), targetOf(cat), targetOf(dog), targetOf(truck),
     { id: 'ladder', object: truck.boom, hit: truck.ladderHit, onTap() { sound('ladder'); if (clock.settled && lifting < 0) lifting = 0; } },
