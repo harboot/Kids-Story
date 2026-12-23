@@ -28,7 +28,7 @@ const builders = {
 
 export default {
   ...metadata,
-  arModels: { 'under-the-sea': createLittleMermaidAR },
+  arModels: { 'full-story': createLittleMermaidAR },
   arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };

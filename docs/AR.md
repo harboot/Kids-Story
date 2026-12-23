@@ -72,7 +72,8 @@ length with existing resizing and screenshot controls.
 
 Next: validate all ten scenes on Android.
 
-The Little Mermaid, Scene 1: the story's own Little Mermaid model, one meter from
+The Little Mermaid, last scene (11, The Complete Story): the AR button is only on this
+reading page. It shows the Little Mermaid model of scene 1, one meter from
 fin to head, floats 15 cm above the surface with a faint shadow below. Bubbles rise
 within about 30 cm of her body and six small fish circle her at 17–37 cm. She spins
 or cheers by herself (first after 3.5s, then every 7s); the fish give way just before

@@ -146,7 +146,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     },
   });
   function refreshARButton() {
-    arButton.hidden = !active || active.reading || Boolean(drone)
+    arButton.hidden = !active || Boolean(drone)
       || typeof arModels[active.id] !== 'function';
     arStatus.hidden = true;
   }
