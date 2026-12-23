@@ -8,6 +8,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'missing',
   title: 'The Missing Hammer',
   text: 'One morning Thor woke up and reached for his hammer. It was gone! He looked under the bed, and even in his big red beard.',
+}), Object.freeze({
+  id: 'search',
+  title: 'Searching with Loki',
+  text: 'Thor and his clever friend Loki searched everywhere: in the barrel, in the hay, and behind the shields. No hammer! So Loki put on his cloak of feathers and flew up to look from the sky.',
 })]);
 
 export const metadata = Object.freeze({

@@ -1,6 +1,6 @@
 # Thor and the Missing Hammer — Rencana cerita (10 scene + halaman bacaan)
 
-Status: **tokoh Thor, scene 1, dan scene 2 selesai dibuat** (2026-12-23). Tampilan scene 2 belum dilihat pengguna. Scene 3 menunggu instruksi.
+Status: **tokoh Thor, Loki, dan scene 1–3 selesai dibuat** (2026-12-23). Scene 4 menunggu instruksi.
 Id cerita: `thor`. Judul tampil: **Thor and the Missing Hammer**. Kategori: **Legends**.
 Sumber: legenda Nordik *Þrymskviða* (Edda Puisi, domain publik), diringkas dan dibuat ramah anak.
 Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cerita**. **Thor selalu menjadi pusat kamera, dan kamera
@@ -26,7 +26,9 @@ Keputusan pengguna (2026-12-23): **Thor ada di semua scene dan menjadi pusat cer
 - **Mjolnir**: palu bergagang pendek dengan kepala melebar dan berujung runcing, seperti liontin zaman Viking.
 - **Dua kambing** penarik kereta: Tanngrisnir (krem) dan Tanngnjostr (abu-abu). Dipakai lagi di scene 7 dan 10.
 - **Thrud dan Magni**, anak-anak Thor: menonton, bersorak, dan meniru ayahnya. Dipakai lagi di scene 10.
-- Menyusul: **Loki** (scene 3), **Thrym** (scene 4), **Freya** (scene 5).
+- **Loki**, sahabat Thor yang cerdik: ramping, rambut pirang pasir dengan satu ikal, tunik ungu, syal kuning, dan
+  **jubah bulu elang** yang terbuka menjadi sayap. Tanpa helm bertanduk atau baju hijau emas.
+- Menyusul: **Thrym** (scene 4), **Freya** (scene 5).
 
 ## 3. Scene
 
@@ -47,8 +49,14 @@ scene2: The Missing Hammer (`missing`)
   tong apel, meja sarapan, roda lilin.
 - Teks: "One morning Thor woke up and reached for his hammer. It was gone! He looked under the bed, and even in his big red beard."
 
-scene3: Searching with Loki
-- Thor dan Loki mencari ke seluruh Asgard: di kandang, di dalam tong, di balik perisai. Loki terbang dengan jubah bulu.
+scene3: Searching with Loki (`search`)
+- Lokasi: halaman kandang di belakang balai Thor, siang yang hangat.
+- Cinematic: Thor mengintip ke tong, seekor ayam melompat keluar → Loki melihat ke balik perisai → Thor menggali
+  tumpukan jerami, hanya ada kambing → Loki membuka jubah bulu dan terbang mengitari Thor → Thor melambai.
+- Klik: Thor (story tap: mengangkat ujung perahu besar, keluar induk ayam dan tiga anaknya; bergantian dengan
+  mengangkat bahu dan tertawa), Loki (terbang sebentar, melambai), dua kambing, tong, jerami, perisai, perahu, sumur,
+  jemuran, orang-orangan sawah, sarang lebah, ayam.
+- Teks: "Thor and his clever friend Loki searched everywhere: in the barrel, in the hay, and behind the shields. No hammer! So Loki put on his cloak of feathers and flew up to look from the sky."
 
 scene4: The Giant's Wish
 - Di negeri raksasa yang bersalju, Thor mendengar syarat Thrym: palu ditukar dengan Freya sebagai pengantin.

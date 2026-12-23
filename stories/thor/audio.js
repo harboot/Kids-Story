@@ -42,6 +42,12 @@ export const SOUNDS = Object.freeze({
   shield: bell([64, 69, 74], .026, { step: .16, duration: .8, wave: 'triangle' }),
   mug: [noise(66, 60, .08, .034, 0, 3), noise(68, 60, .08, .03, .26, 3), ...bell([84], .016, { duration: .4 })],
   candles: bell([74, 78, 81, 86], .018, { step: .14, duration: .6 }),
+  hen: [0, .16, .32, .5].map((at, i) => tone(i === 3 ? 79 : 72, i === 3 ? 86 : 75, i === 3 ? .26 : .08, .026, at)),
+  wings: [0, .34, .68, 1.02].map(at => noise(60, 50, .24, .032, at, 1, .08)),
+  soar: [noise(58, 74, 1.4, .026, 0, .8, .4), ...bell([74, 78, 81, 86], .02, { step: .2, duration: .6 }).map(([p, o, at]) => [p, o, at + .3])],
+  hey: [tone(60, 67, .16, .032), tone(67, 64, .3, .03, .18)],
+  well: [tone(45, 49, .5, .026), noise(74, 60, .3, .026, .9, 1.4)],
+  bees: [tone(58, 60, .9, .018), tone(60, 57, .9, .016, .5)],
   rainbow: bell([62, 66, 69, 74, 78, 81, 86], .022, { step: .13, duration: .7 }),
 });
 
