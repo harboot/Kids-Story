@@ -73,8 +73,7 @@ export const stories = {
   },
   thor: {
     ...storyMetadata.thor,
-    // The shared cover until Thor has a thumbnail of his own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/thor/thumbnail.webp'),
     loadModule: () => import('./stories/thor/index.js'),
   },
   'when-i-grow-up': {
