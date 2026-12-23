@@ -29,6 +29,14 @@ export const SOUNDS = Object.freeze({
   snail: bell([67, 71, 76, 74], .024, { step: .26, duration: .37 }),
   songbirds: bell([79, 84, 88, 86, 81], .028, { step: .15, duration: .22 }),
   lakeFish: [noise(81, 61, .21, .033, .48), noise(83, 60, .26, .032, 1.42)],
+  lullaby: bell([69, 72, 76, 74, 72, 69, 67, 69], .024, { step: .40, duration: .62 }),
+  giggle: bell([79, 83, 81, 86], .023, { step: .13, duration: .16 }),
+  cradle: [tone(52, 55, .34, .016), tone(55, 51, .38, .016, .62), ...bell([76, 79], .015, { step: .5, duration: .5 })],
+  moo: [tone(45, 50, .55, .040), tone(50, 41, .95, .042, .5)],
+  petals: [noise(82, 74, .8, .018), ...bell([81, 86, 90], .019, { step: .22, duration: .4 })],
+  lotus: bell([74, 78, 81, 86], .026, { step: .18, duration: .55 }),
+  paddle: [noise(72, 58, .42, .030), noise(74, 58, .42, .026, .8)],
+  wings: [noise(70, 78, .24, .024), noise(70, 78, .24, .022, .32), ...bell([83, 88, 86], .022, { step: .24, duration: .2 })],
   greet: bell([67, 71, 74], .024, { step: .21 }),
 });
 
