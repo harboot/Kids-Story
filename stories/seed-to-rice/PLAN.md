@@ -66,6 +66,7 @@ scene5: Into the Sacks (`warehouse`)
 - Lokasi: gudang dengan cahaya dari jendela atas.
 - Cinematic: beras mengisi goni → ditimbang → dijahit → goni disusun jadi menara oleh forklift.
 - Teks: "Fill it, weigh it, sew it shut! The sacks of rice are ready to travel."
+- Klik Pak Tani, bergantian: goni terbang ke bawah kakinya dan mengangkatnya tinggi; ia melempar-tangkap tiga goni kecil; seluruh jalur mengisi tiga goni yang melompat ke tumpukan.
 
 scene6: On the Road (`road`)
 - Lokasi: jalan desa, jembatan, dan bukit. Kendaraan di tengah, dunia yang bergerak.

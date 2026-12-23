@@ -77,6 +77,14 @@ export const LOOKS = Object.freeze({
       for (const s of [-1, 1]) { mesh(box, blue, s * .09 * k, .17 * k, .118 * k, .035 * k, .14 * k, .02 * k, chest); mesh(round, matte(0xffe9a0), s * .09 * k, .11 * k, .15 * k, .016 * k, .016 * k, .01 * k, chest); mesh(box, blue, s * .09 * k, .05 * k, -.13 * k, .035 * k, .36 * k, .02 * k, chest); }
       mesh(new THREE.CylinderGeometry(.13 * head, .155 * head, .1 * head, 14), blue, 0, .22 * head, -.01 * head, 1, 1, 1, joint('head')); mesh(box, matte(0x2f5f98), 0, .185 * head, .15 * head, .2 * head, .02 * head, .14 * head, joint('head'));
     } },
+  driver: { id: 'driver', name: 'Forklift driver', height: 1.74, preset: 'slim', skin: '#a8704a', hair: { style: 'short', color: '#241c1c' },
+    clothing: { top: { style: 't_shirt', color: '#4a9ae0' }, bottom: { style: 'trousers', color: '#3a4a68' }, footwear: { style: 'shoes', color: '#5a4030' } },
+    reactions: ['wave', 'cheer'],
+    dress({ THREE, kit, joint, k, head }) { // an orange safety vest and a yellow helmet
+      const { mesh, box, matte } = kit, vest = matte(0xff8a3a), shine = matte(0xfff6b0), sun = matte(0xffd24a), chest = joint('chest');
+      for (const z of [-.13, .13]) { for (const s of [-1, 1]) mesh(box, vest, s * .085 * k, .03 * k, z * k, .12 * k, .34 * k, .025 * k, chest); mesh(box, shine, 0, -.03 * k, (z + Math.sign(z) * .014) * k, .29 * k, .04 * k, .012 * k, chest); }
+      mesh(new THREE.SphereGeometry(.172 * head, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), sun, 0, .15 * head, -.01 * head, 1, .9, 1.06, joint('head')); mesh(new THREE.CylinderGeometry(.2 * head, .2 * head, .02 * head, 18), sun, 0, .152 * head, .012 * head, 1, 1, 1, joint('head')); mesh(box, sun, 0, .3 * head, -.01 * head, .05 * head, .03 * head, .3 * head, joint('head'));
+    } },
   packer: { id: 'packer', name: 'Packer', height: 1.7, preset: 'female', skin: '#c08a62', hair: { style: 'bun', color: '#2a1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#5ac0a8' }, bottom: { style: 'trousers', color: '#7a5a88' }, footwear: { style: 'shoes', color: '#5a4030' } },
     reactions: ['wave', 'clap'],
