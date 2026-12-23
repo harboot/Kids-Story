@@ -10,12 +10,13 @@ export const STORY_SCENE = Object.freeze({
 });
 
 export function createStoryScene({ id, title, text, renderScene, position = STORY_SCENE.position,
-  target = STORY_SCENE.target, framing = {}, intro, turnLimit, turnRange, lookUpLimit, lookDownLimit, orbitGround, rotateInPlace = false } = {}) {
+  target = STORY_SCENE.target, framing = {}, intro, turnLimit, turnRange, lookUpLimit, lookDownLimit, orbitGround, rotateInPlace = false, freeOrbit } = {}) {
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   const words = v => typeof v === 'string' && v.trim().length > 0;
   if (!words(id) || !words(title) || !words(text) || !renderScene?.isScene || !vector(position) || !vector(target) ||
       Math.hypot(position[0] - target[0], position[2] - target[2]) < 1e-6) throw new TypeError('Invalid story scene');
   const frame = { ...STORY_SCENE.framing, ...framing };
+  if (frame.far !== undefined && !(Number.isFinite(frame.far) && frame.far > 0)) throw new RangeError('Invalid story scene view distance');
   if (![frame.referenceAspect, frame.verticalFov, frame.minVerticalFov].every(Number.isFinite) ||
       frame.referenceAspect <= 0 || frame.minVerticalFov <= 0 || frame.verticalFov >= 180 || frame.minVerticalFov > frame.verticalFov)
     throw new RangeError('Invalid story scene framing');
@@ -26,10 +27,12 @@ export function createStoryScene({ id, title, text, renderScene, position = STOR
   if (lookUpLimit !== undefined && !(Number.isFinite(lookUpLimit) && lookUpLimit > 0 && lookUpLimit < 90)) throw new RangeError('Invalid camera look-up limit');
   if (lookDownLimit !== undefined && !(Number.isFinite(lookDownLimit) && lookDownLimit > 0 && lookDownLimit < 90)) throw new RangeError('Invalid camera look-down limit');
   if (orbitGround !== undefined && typeof orbitGround !== 'function') throw new TypeError('Invalid orbit ground');
+  if (freeOrbit !== undefined && !(vector(freeOrbit) && freeOrbit.every(n => n > 0))) throw new RangeError('Invalid free orbit shape');
   if (typeof rotateInPlace !== 'boolean') throw new TypeError('Invalid camera rotation mode');
   if (intro !== undefined) validateIntro(intro); // The opening cinematic (core/story-intro.js); a default one otherwise.
   // `turnLimit` (radians): the child may turn only this far either way from the start (an interior seen through its open front).
-  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro, turnLimit, turnRange: turnRange && Object.freeze([...turnRange]), rotateInPlace, lookUpLimit, lookDownLimit, orbitGround });
+  // `freeOrbit` ([x, y, z], the shape of the path): the camera turns freely every way, also over the top (core/free-orbit.js).
+  const config = Object.freeze({ id, title, text, position: [...position], target: [...target], framing: frame, renderScene, intro, turnLimit, turnRange: turnRange && Object.freeze([...turnRange]), rotateInPlace, lookUpLimit, lookDownLimit, orbitGround, freeOrbit: freeOrbit && Object.freeze([...freeOrbit]) });
 
   function complete({ tapTargets = [], update, reset, unload, music, reading } = {}) {
     if ([update, reset, unload].some(fn => fn !== undefined && typeof fn !== 'function')) throw new TypeError('Invalid story scene lifecycle');
