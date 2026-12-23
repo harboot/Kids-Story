@@ -163,6 +163,9 @@ a raised hand, both arms out, waving the cars on from either side, a salute. Not
 Scene 4 (`stories/when-i-grow-up/ar-pilot.js`): the pilot (40 cm) standing beside the parked plane
 (1 m from tip to tip, on purpose smaller than true to scale), its propeller still and blocks at its wheels (user, 2026-12-23). The pilot
 waves, shows the plane and salutes. Not yet validated on Android.
+Scene 5 (`stories/when-i-grow-up/ar-digger.js`): a small digger (70 cm) with its driver, the builder
+(42 cm) beside it and two heaps of soil. In a 29 second program the arm scoops from one heap, swings
+round and tips the soil onto the other; the builder waves, points and cheers. Not yet validated on Android.
 
 Every AR model has a soft gradient shadow on the surface (`core/ar/ar-shadow.js`); the
 ten dinosaurs have an oval one under the whole body. A new model needs one too:
