@@ -7,13 +7,13 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
-import { addPrinceHat, createPerson } from './characters.js';
-import { createHorse } from './horse.js';
+import { addPrinceHat, addShortHair, createPerson } from './characters.js';
+import { createHorse, createRiders } from './horse.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 import { createValley, VALLEY, valleyGround } from './valley.js';
 
-// Scene 8: a faraway valley at golden sunrise. The prince walks slowly with a stick,
+// Scene 9: a faraway valley at golden sunrise. The prince walks slowly with a stick,
 // his eyes shut, and stops: he hears the song. Rapunzel (her hair now short) runs out
 // of her little cottage and hugs him (both faces). Two happy tears fall from her eyes
 // on to his; they sparkle, he opens his eyes and sees her, and his stick drops. His
@@ -41,9 +41,6 @@ const walkPath = createPathMover([L.prince.start, [2.2, 0, .9], L.prince.met]);
 const runPath = createPathMover([L.rapunzel.door, [-2, 0, -.6], L.rapunzel.met]);
 const horsePath = createPathMover([L.horse.start, [4.6, 0, -1.8], L.horse.met]);
 const ridePath = createPathMover([L.horse.met, L.horse.home]);
-// Where each rider sits in the saddle (hips on the seat): the prince in front,
-// Rapunzel behind him.
-const SEATS = Object.freeze({ prince: [0, .06, .02], rapunzel: [0, .08, -.4] });
 
 export const FOUND_POSE = {
   position: [-1.5, 1.9, 4.2], target: [.1, 1.55, 0],
@@ -100,6 +97,7 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
 
   // Rapunzel, her hair short now (no long braid), and the prince with a walking stick.
   const rapunzel = createPerson(THREE, scene, kit, 'rapunzel', L.rapunzel.door[0], L.rapunzel.door[2], RUN_YAW, sound, { tapSound: 'sing' });
+  addShortHair(THREE, kit, rapunzel);
   const prince = createPerson(THREE, scene, kit, 'prince', L.prince.start[0], L.prince.start[2], WALK_YAW, sound, { hat: false });
   addPrinceHat(THREE, kit, prince.head);
   const stick = addGroup(THREE, prince.grip, 'Walking stick');
@@ -116,14 +114,8 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
     return drop;
   });
   const tears = createSparkles(THREE, scene, { count: 24, name: 'Happy tears' });
-  const herEyes = new THREE.Vector3(), seat = new THREE.Vector3();
-  // Seat each rider by the hips (as scene 3 does), measured standing on the grass.
-  scene.updateMatrixWorld(true);
-  const hipsOf = person => person.rig.joints.get('hips').getWorldPosition(new THREE.Vector3()).y - person.object.position.y;
-  const seats = {
-    prince: [SEATS.prince[0], SEATS.prince[1] - hipsOf(prince), SEATS.prince[2]],
-    rapunzel: [SEATS.rapunzel[0], SEATS.rapunzel[1] - hipsOf(rapunzel), SEATS.rapunzel[2]],
-  };
+  const herEyes = new THREE.Vector3();
+  const place = createRiders(THREE, scene, horse, [prince, rapunzel]);
   const eyes = new THREE.Vector3(), sideAxis = new THREE.Vector3();
   const gripTurn = new THREE.Quaternion(), tipTurn = new THREE.Quaternion();
 
@@ -166,29 +158,13 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
 
     // Climbing into the saddle: each rider rises from the grass to a seat, then rides.
     const mounting = settled ? 1 : smooth(span(t, S.mount));
-    const seated = mounting >= 1;
-    const place = (person, ground, seatAt, groundYaw) => {
-      if (seated) {
-        if (person.object.parent !== horse.saddle) horse.saddle.add(person.object);
-        person.object.position.set(...seatAt);
-        person.object.rotation.set(0, 0, 0);
-        return;
-      }
-      if (person.object.parent !== scene) scene.add(person.object);
-      if (mounting <= 0) { person.object.position.set(ground[0], 0, ground[2]); person.object.rotation.set(0, groundYaw, 0); return; }
-      seat.set(...seatAt);
-      horse.saddle.localToWorld(seat);
-      const k = mounting;
-      person.object.position.set(ground[0] + (seat.x - ground[0]) * k, seat.y * k + .35 * Math.sin(Math.PI * k), ground[2] + (seat.z - ground[2]) * k);
-      person.object.rotation.set(0, groundYaw + Math.atan2(Math.sin(horseYaw - groundYaw), Math.cos(horseYaw - groundYaw)) * k, 0);
-    };
 
     // The prince walks slowly in, eyes shut, feeling ahead with his stick, and stops.
     let p, facing;
     if (t >= S.walk[1] || settled) { p = L.prince.met; facing = MEET_YAW.prince; }
     else { const m = walkPath.progress(smooth(span(t, S.walk))); p = m.position; facing = m.yaw; }
     princeYaw = settled ? MEET_YAW.prince : turnToward(princeYaw, facing, dt, 2.4);
-    place(prince, p, seats.prince, princeYaw);
+    place(prince, p, princeYaw, mounting, horseYaw);
     const seeing = settled || t >= S.see;
     const listening = settled ? 0 : hold(t, [S.hear[0], S.run[1]], .4);
     const hugging = settled ? 0 : hold(t, S.hug, .5);
@@ -211,7 +187,7 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
     else if (t >= S.run[0]) { const m = runPath.progress(smooth(span(t, S.run))); r = m.position; facing = m.yaw; }
     else { r = L.rapunzel.door; facing = RUN_YAW; }
     rapunzelYaw = settled ? MEET_YAW.rapunzel : turnToward(rapunzelYaw, facing, dt, 3.2);
-    place(rapunzel, r, seats.rapunzel, rapunzelYaw);
+    place(rapunzel, r, rapunzelYaw, mounting, horseYaw);
     rapunzel.object.visible = settled || t >= S.run[0] - .3;
     const crying = Math.max(settled ? 0 : hold(t, [S.tears[0] - .3, S.see], .4), again < 0 ? 0 : hold(again, [.6, 3.6], .5));
     rapunzel.pose(dt, {

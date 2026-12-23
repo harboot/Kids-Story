@@ -7,8 +7,10 @@ import { createSongScene } from './song-scene.js';
 import { createClimbScene } from './climb-scene.js';
 import { createFriendScene } from './friend-scene.js';
 import { createSnipScene } from './snip-scene.js';
+import { createAwayScene } from './away-scene.js';
 import { createFallScene } from './fall-scene.js';
 import { createFoundScene } from './found-scene.js';
+import { createHomeScene } from './home-scene.js';
 
 export default {
   ...metadata,
@@ -20,8 +22,10 @@ export default {
       { id: 'climb', build: createClimbScene },
       { id: 'friend', build: createFriendScene },
       { id: 'snip', build: createSnipScene },
+      { id: 'away', build: createAwayScene },
       { id: 'fall', build: createFallScene },
       { id: 'found', build: createFoundScene },
+      { id: 'home', build: createHomeScene },
       createReadingScene(reading),
     ] };
   },

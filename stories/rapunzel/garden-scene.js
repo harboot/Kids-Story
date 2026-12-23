@@ -7,7 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound, music } from './audio.js';
 import { createPerson } from './characters.js';
-import { createCottageGarden, GARDEN, gardenGround } from './garden.js';
+import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 
@@ -226,23 +226,8 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
     halo.visible = shine > 0;
     halo.scale.setScalar(.2 + .015 * Math.sin(idle * 5));
 
-    // Smoke curls from the chimneys, birds fly home, fireflies wake by the hedge.
-    for (const { puff, origin, phase } of set.puffs) {
-      const k = (idle * .18 + phase) % 1;
-      puff.position.set(origin.x + .5 * k + .1 * Math.sin(k * 9), origin.y + 2.2 * k, origin.z - .3 * k);
-      puff.scale.setScalar(.18 + .4 * k);
-    }
-    set.birds.forEach(({ bird, wings, phase }) => {
-      const a = idle * .07 + phase * .3;
-      bird.position.set(-14 + ((idle * 1.1 + phase * 6) % 30), 7.5 + phase + .4 * Math.sin(a * 5), -10 - phase * 2);
-      bird.rotation.y = Math.PI / 2;
-      wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * .45 * Math.sin(idle * 6 + phase); });
-    });
-    const glow = settled ? 1 : smooth(span(t, [S.appear[0], S.stern[0]]));
-    set.fireflies.forEach(({ fly, phase, x, z }) => {
-      fly.visible = glow > .05;
-      fly.position.set(x + .3 * Math.sin(idle * .7 + phase), .5 + .6 * glow + .25 * Math.sin(idle * 1.1 + phase * 2), z + .3 * Math.cos(idle * .6 + phase));
-    });
+    // Smoke, birds flying home, and fireflies that wake when the witch comes.
+    moveGardenAir(set, idle, settled ? 1 : smooth(span(t, [S.appear[0], S.stern[0]])));
 
     // Props: leaves wiggle, the scarecrow swings, the cat stretches, the bucket, the gate.
     const w = wiggle.update(dt);
