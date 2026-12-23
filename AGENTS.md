@@ -62,7 +62,7 @@ objects to see them react.
   from the current camera and ends back there, and the reaction starts at once
   (Pinocchio scene 5: a close-up while his nose grows). Use it sparingly.
 - Size: no tappable character or animal is smaller than 1.4 units in its largest
-  dimension (the camera orbits at about 10.5 units; 7.35 in "The Little Mermaid" and 3.4 round the hero in "Malin Kundang", see their `camera.js`). The main character of a scene
+  dimension (the camera orbits at about 10.5 units; 7.35 in "The Little Mermaid", 4.9 round Pinocchio in his scenes 3 to 7 and 3.4 round the hero in "Malin Kundang", see their `camera.js`). The main character of a scene
   (for example the Little Mermaid) is clearly the largest tappable figure.
 - Tempo: reactions last about 1.6 to 2.6 seconds and move calmly, never shaking.
   Drive oscillations from phase clocks that advance by `speed × dt`; never write

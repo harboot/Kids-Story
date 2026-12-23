@@ -5,7 +5,7 @@ import { createSceneLoader } from '../core/scene-loader.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
-import { NOSE_CINEMATIC, GROW_AT, TREEHOUSE_LAYOUT, OPEN_GROW, TREEHOUSE_STEPS } from '../stories/pinocchio/treehouse-scene.js';
+import { NOSE_CINEMATIC, GROW_AT, TREEHOUSE_LAYOUT, OPEN_GROW, TREEHOUSE_POSE, TREEHOUSE_STEPS } from '../stories/pinocchio/treehouse-scene.js';
 import { DANCE_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
 
 // The growing nose belongs to scene 5 only: a tap on Pinocchio there plays a camera
@@ -56,8 +56,9 @@ test('scene 5: a tap plays the nose cinematic and grows the nose four times; the
 test('the nose cinematic starts and ends at the camera, closes in on the face, then steps back, never through the ground or the tree', () => {
   const T = TREEHOUSE_LAYOUT, P = T.pinocchio;
   for (const angle of [0, 1.5, -2.5]) for (const scale of [1, 1.45]) {
-    const orbit = createSceneOrbit({ position: [Math.sin(angle) * 10.5, 4.6, Math.cos(angle) * 10.5], target: [0, 1.8, 0] });
+    const orbit = createSceneOrbit(TREEHOUSE_POSE);
     orbit.setDistanceScale(scale);
+    orbit.nudge(angle);
     const moment = createStoryIntro(NOSE_CINEMATIC);
     const start = orbit.pose();
     moment.play();
