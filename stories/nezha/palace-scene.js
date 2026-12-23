@@ -7,7 +7,8 @@ import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { SWIM_TIME,createAoBing,glide } from './ao-bing.js';
-import { createStorySound,music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { createCharacter } from './characters.js';
 import { createDragonTrack } from './dragon.js';
 import { PALACE_LAYOUT,createDragonPalace,createPalaceGate,palaceGround } from './dragon-palace.js';
@@ -144,7 +145,7 @@ export function createPalaceScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   const princeTap={id:prince.id,object:prince.object,hit:prince.hit,onTap:prince.onTap,
     cinematic:()=>!clock.settled||reducedMotion()?null:{transform:TRANSFORM_TAP,swim:SWIM_TAP}[prince.next]??null};
-  return template.complete({music,update,
+  return template.complete({music: MUSIC.palace,update,
     tapTargets:[hero,princeTap,gate,shrimpWest,shrimpEast,crabWest,crabEast,turtle,clamPink,clamGold,coral,reefFish,angelFish].map(toTapTarget),
     reset(){
       time=vent=trail=0;heading=Math.PI;clock.reset();cheer.reset();

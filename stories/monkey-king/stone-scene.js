@@ -5,7 +5,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane, createDeer } from './critters.js';
@@ -169,7 +170,7 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
 
   const fall = set.waterfall;
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.stone,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...stone, onTap() { stone.onTap(); burst(L.stone[0], L.ledge + 1.4, L.stone[1], { amount: 10, spread: 1.4, tint: 0xffd23a }); } },

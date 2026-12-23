@@ -6,7 +6,8 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
-import { createStorySound, music } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createGoldenStaff, createMagicPuff } from './magic.js';
@@ -202,7 +203,7 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   mergeRigidParts(THREE, scene);
 
   return template.complete({
-    update, reset, music,
+    update, reset, music: MUSIC.palace,
     tapTargets: [
       { ...wukong, onTap() {
         if (!clock.settled || grow.active || twirl.active) { wukong.onTap(); return; }
