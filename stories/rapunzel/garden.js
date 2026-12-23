@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBush, addButterfly, addChick, addDuck, addFern, addFlowerClump, addFrog, addHedgehog, addHen, addRabbit, addRock, addSheep, addSnail, addSongbird } from './critters.js';
+import { addGardenGround } from './ground.js';
 
 // The set of scenes 1 and 10: the parents' thatched cottage beside the witch's walled garden at dusk.
 // The garden lies behind a low stone wall (front at z = WALL.front) with beds of bright
@@ -20,6 +21,8 @@ export const GARDEN = Object.freeze({
     [5.6, 7.4, 4.5], [-5.2, 8.2, 4.1], [1.2, 10.6, 4.8], [-11.6, -1.2, 4.6], [12.6, -9.4, 5.2], [-1.2, -13.2, 5]],
 });
 const G = GARDEN;
+// The lane comes up from the south, past the well, to the garden wall.
+const LANE = [[-3.4, 16], [-2.2, 9], [-1.2, 3.4], [-.2, -2.2]];
 
 // A spot beside the cottage, given in the cottage's own frame (its door faces local +z).
 const byCottage = (lx, lz) => {
@@ -107,16 +110,9 @@ export function createCottageGarden(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const W = G.wall;
   const land = addGroup(THREE, scene, 'Cottage and garden land');
-  mesh(box, matte(0x77905a), 0, -.19, 0, 96, .35, 84, land);
-  // The garden's dark soil inside the walls, and the dirt lane past the cottage.
-  mesh(box, matte(0x6a5a44), (W.left + W.right) / 2, -.005, (W.front + W.back) / 2, W.right - W.left - .4, .02, W.front - W.back - .4, land);
-  const lane = matte(0xb39a72);
-  for (let i = 0; i < 9; i++) mesh(box, lane, -2.2 + i * .25, -.002, 9 - i * 1.4, 1.5, .02, 1.6, land).rotation.y = .18;
-  // Rolling hills on every side, beyond the fog's edge.
-  for (const [x, z, w, h, d, c] of [[-24, -22, 16, 6, 10, 0x7f9668], [2, -30, 22, 8, 12, 0x738c62], [26, -18, 14, 6.5, 10, 0x86986a],
-    [30, 10, 14, 5, 12, 0x7b9265], [6, 30, 20, 6, 10, 0x87996b], [-26, 18, 16, 6, 12, 0x7c9366]]) {
-    mesh(round, matte(c), x, -1.2, z, w, h, d, land);
-  }
+  // One patterned floor: grass, the garden's dark soil inside the walls, the dirt lane past
+  // the cottage, and rolling hills on every side, beyond the fog's edge.
+  addGardenGround(THREE, land, { wall: W, cottage: G.cottage, lane: LANE });
 
   // The parents' cottage: plaster walls, timber beams, a thick thatch and a lit window.
   const c = G.cottage;

@@ -11,12 +11,13 @@ import { createVillager } from './characters.js';
 import { createCoast } from './coast.js';
 import { arrival, createGangplank, mooring } from './jetty.js';
 import { metadata } from './metadata.js';
+import { createParcel } from './parcel.js';
 import { returnGround } from './return-scene.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
-// Scene 6: in the evening light at the jetty Ibu reaches out to Malin; he shakes his
+// Scene 8: in the evening light at the jetty Ibu reaches out to Malin; he shakes his
 // head for a long moment, turns away and walks back up to his ship. The ship sails
-// in scene 7.
+// in scene 9.
 const settle = 12.4;
 const board = 11.4;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
@@ -50,6 +51,9 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   const plank = createGangplank(THREE, scene, kit);
   const mother = createVillager(THREE, scene, kit, 'mother', -3.3, -5, .7, sound);
+  // The food she made in scene 7 is still in her hand.
+  const gift = createParcel(THREE, mother.object.getObjectByName('leftWrist'), kit);
+  gift.position.set(0, -.13, .05);
   const malin = createVillager(THREE, scene, kit, 'adult', 1.08, -.35, -1.66, sound);
   const wife = createVillager(THREE, scene, kit, 'wife', 1.72, -.03, -.96, sound);
   const crew = createVillager(THREE, ship, kit, 'sailor', 1.05, -.96, -2.6, sound);

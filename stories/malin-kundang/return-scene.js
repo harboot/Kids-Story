@@ -13,7 +13,7 @@ import { arrival, createGangplank, mooring } from './jetty.js';
 import { metadata } from './metadata.js';
 import { createTradingShip, DECK } from './trading-ship.js';
 
-// Scene 5: the great ship moors at the jetty, Malin and his wife come ashore, and a
+// Scene 6: the great ship moors at the jetty, Malin and his wife come ashore, and a
 // fisherman recognizes Malin and hurries off to tell Ibu (the camera stays at the jetty).
 const settle = 11.8;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);

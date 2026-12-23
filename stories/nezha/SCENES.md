@@ -96,4 +96,9 @@
 - File: `festival-town.js` (panggung, lentera, langit, lampion, kembang api, genderang, barongsai), `festival-scene.js` (layout, beat, opening, ending, tap). Tarian kipas adalah opsi `dancer` di `villagers.js`.
 - Kamera orbit 360° dekat Nezha, look-up 60°, `festivalGround` menjaga kamera dari bangunan, panggung dan tiang.
 
-Thumbnail akhir masih menunggu fase selanjutnya.
+## Scene 11 — The Complete Story (`full-story`)
+- Halaman penutup (`reading.js`, `createReadingScene` dari CORE): 5 bagian cerita lengkap, 4 fakta, 2 sumber. Versi lembut: tidak ada yang terluka.
+- Tombol AR hanya di halaman ini (`ar-adapter.js`). Nezha teratai setinggi 1 m di atas roda api, dan Ao Bing (naga kecil, Dragon Engine) mengitarinya: rendah di depan, tinggi di belakang.
+- Program 32 detik (`AR_NEZHA_STEPS`): melambai → memutar dan mengarahkan tombak → Universe Ring lepas dari pergelangan dan berputar di atas tangan → terbang berputar sementara naga ikut lebih cepat → membungkuk. Reduced motion tanpa putaran.
+- Jarak naga (`LOOP`) menjaga tubuhnya bebas dari putaran tombak; tesnya di `tests/ar-nezha.test.mjs`.
+

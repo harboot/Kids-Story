@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
+import { addClearingGround } from './ground.js';
 
 // The tall tower in the forest clearing (scenes 2, 4 and 7): a round stone tower with
 // no door and no stairs, one window at the top facing +z, and a steep slate roof. The
@@ -65,9 +66,9 @@ function addPine(kit, shapes, parent, x, z, h, shade) {
 
 /**
  * Builds the clearing and the tower. `palette` sets the grass and stone tints of the
- * time of day; `windowLight` and `roomGlow` tint the warm room seen through the window.
+ * time of day, `stream` its damp banks (scene 4); `windowLight` and `roomGlow` tint the warm room seen through the window.
  */
-export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68 } = {}) {
+export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68, stream = null } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const cylinders = new Map();
   const shapes = {
@@ -79,11 +80,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
     },
   };
   const land = addGroup(THREE, scene, 'Forest clearing');
-  mesh(box, matte(grass), 0, -.19, 0, 100, .35, 100, land);
-  for (let i = 0; i < 18; i++) {
-    const a = i * 1.9, r = 4 + (i % 6) * 1.6;
-    mesh(round, matte(i % 2 ? moss : 0x8aa86c), Math.sin(a) * r, -.02, Math.cos(a) * r - 1, .9, .06, .7, land);
-  }
+  addClearingGround(THREE, land, { grass, moss, tower: T, stream });
   // Mossy boulders, ferns and flowers round the clearing.
   for (let i = 0; i < 9; i++) {
     const a = i * .7 + .4, r = 9 + (i % 3) * 1.2;

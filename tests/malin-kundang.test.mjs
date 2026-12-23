@@ -13,6 +13,8 @@ import { FAREWELL_INTRO, FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '.
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
+import { WORK_INTRO, WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
+import { GIFT_INTRO, GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -20,7 +22,7 @@ const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id)
 for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
   assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
 });
-checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant|spice-crates|lantern-string|cloth-stall|sea-gulls|rock-crab|passing-boat|storm-clouds|far-ship|storm-palm)$/ });
+checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant|spice-crates|lantern-string|cloth-stall|sea-gulls|rock-crab|passing-boat|storm-clouds|far-ship|storm-palm|dolphins|spice-crate|ship-sails|stove|kitchen-cat|food-parcel)$/ });
 checkMergeSafety(story);
 
 test('Malin boards and sails away, and replay returns him to shore', () => {
@@ -201,7 +203,7 @@ for (const [index, [id, position]] of fixedCameraPositions.entries()) test(`${id
 test('Ibu has white hair in every scene she is in', () => {
   for (const [index] of story.load().sceneFactories.entries()) {
     if (story.scenes[index].kind === 'reading') continue;
-    if (['rantau', 'return'].includes(story.scenes[index].id)) continue; // Ibu is not there when Malin lands
+    if (['work', 'rantau', 'return'].includes(story.scenes[index].id)) continue; // Ibu is not there while Malin is away or when he lands
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const mother = scene.scene.getObjectByName('Ibu');
     assert.ok(mother, `Ibu is present in Scene ${index + 1}`);
@@ -381,5 +383,82 @@ test('tapping Ibu on the beach replays the wave with a close-up, every other tap
   for (let frame = 0; frame < 5 * 60; frame++) scene.update(1 / 60);
   assert.equal(ibu.onTap(), 'reaction');
   assert.equal(ibu.onTap(), 'story');
+  loader.unload();
+});
+
+test('the story has ten scenes and a reading page, with the two new ones in place', () => {
+  assert.deepEqual(story.load().sceneFactories.map(entry => entry.id),
+    ['promise', 'farewell', 'work', 'rantau', 'waiting', 'return', 'gift', 'denial', 'tears', 'stone', 'full-story']);
+  assert.deepEqual(story.scenes.map(entry => entry.id).slice(0, 10), story.load().sceneFactories.map(entry => entry.id).slice(0, 10));
+});
+
+for (const aspect of [16 / 9, 9 / 16]) test(`work and gift cameras stay clear at aspect ratio ${aspect}`, () => {
+  for (const [pose, ground, plans] of [[WORK_POSE, workGround, [WORK_INTRO, CLIMB_CINEMATIC]], [GIFT_POSE, giftGround, [GIFT_INTRO, HUG_CINEMATIC]]]) {
+    const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...pose.framing }, aspect);
+    for (const plan of plans) assertCameraClear(plan, ground, 30, distanceScale, pose);
+  }
+});
+
+test('Malin washes the deck, stows the crate, opens the sail and earns his coins', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('work'));
+  const find = name => scene.scene.getObjectByName(name);
+  const malin = find('Malin'), mop = find('Deck mop'), crate = find('Carried spice crate'), pouch = find('Bag of coins');
+  const [, mainSail] = scene.scene.getObjectsByProperty('name', 'Gaff sail');
+  const ship = find('Wooden trading ship');
+  let now = 0;
+  const until = seconds => { for (; now < seconds - 1e-6; now += 1 / 60) scene.update(1 / 60); };
+  const hand = (figure, side) => ship.worldToLocal(figure.getObjectByName(`${side}Wrist`).getWorldPosition(new THREE.Vector3()));
+  const crateStart = crate.position.clone();
+  until(1.5);
+  const tip = new THREE.Vector3(0, 1, 0).applyQuaternion(mop.quaternion).multiplyScalar(hand(malin, 'right').distanceTo(mop.position)).add(mop.position);
+  assert.ok(tip.distanceTo(hand(malin, 'right')) < .3, 'the mop is in his hands');
+  until(WORK_STEPS.carry[0] + .5);
+  assert.ok(crate.position.distanceTo(hand(malin, 'right')) < .5, 'he carries the crate');
+  assert.ok(mainSail.scale.y < .3, 'the big sail is still furled');
+  until(WORK_STEPS.haul[1] + .1);
+  assert.ok(crate.position.distanceTo(crateStart) > 2, 'the crate is stowed');
+  assert.ok(mainSail.scale.y > .99, 'the big sail is open');
+  assert.ok(pouch.position.distanceTo(hand(find('Captain'), 'right')) < .2, 'the captain brings the coins');
+  until(WORK_STEPS.settle + .5);
+  assert.ok(pouch.position.distanceTo(hand(malin, 'right')) < .2, 'Malin has the coins');
+  assert.ok(Math.hypot(malin.position.x - WORK_LAYOUT.rest[0], malin.position.z - WORK_LAYOUT.rest[2]) < .01);
+  const deck = malin.position.y, target = scene.tapTargets.find(each => each.id === 'malin');
+  assert.ok(target.cinematic());
+  assert.equal(target.onTap(), 'story');
+  until(now + CLIMB.wave[0] + .5);
+  assert.ok(malin.position.y > deck + 1.6, 'he climbs the mast');
+  until(now + CLIMB.end);
+  assert.ok(Math.abs(malin.position.y - deck) < 1e-6, 'and comes down again');
+  assert.equal(target.onTap(), 'reaction');
+  scene.reset();
+  assert.ok(crate.position.distanceTo(crateStart) < 1e-6);
+  loader.unload();
+});
+
+test('Ibu hears the news, cooks, wraps the food in a leaf and hurries toward the shore', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('gift'));
+  const find = name => scene.scene.getObjectByName(name);
+  const mother = find('Ibu'), fisher = find('Fisher'), parcel = find('Rice parcel in a banana leaf'), leaf = find('Open banana leaf');
+  const spoon = find('Stirring spoon');
+  let now = 0;
+  const until = seconds => { for (; now < seconds - 1e-6; now += 1 / 60) scene.update(1 / 60); };
+  const hand = side => mother.getObjectByName(`${side}Wrist`).getWorldPosition(new THREE.Vector3());
+  assert.ok(fisher.position.z > 10, 'the fisherman is still on the path');
+  assert.equal(parcel.visible, false);
+  until(GIFT_STEPS.stir[0] + .9);
+  assert.ok(fisher.position.z < 3.1, 'he has brought the news');
+  const reach = new THREE.Vector3(0, 1, 0).applyQuaternion(spoon.quaternion).multiplyScalar(hand('right').distanceTo(spoon.position)).add(spoon.position);
+  assert.ok(reach.distanceTo(hand('right')) < .05 && hand('right').distanceTo(spoon.position) < .85, 'she stirs the pot');
+  until(GIFT_STEPS.fold[1] + .05);
+  assert.ok(parcel.visible && !leaf.visible, 'the food is wrapped');
+  until(GIFT_STEPS.settle + .3);
+  assert.ok(mother.position.z > 3, 'she is on her way to the shore');
+  assert.ok(parcel.position.distanceTo(hand('right')) < .35, 'with the parcel in her hands');
+  const ibu = scene.tapTargets.find(target => target.id === 'mother');
+  assert.ok(ibu.cinematic());
+  assert.equal(ibu.onTap(), 'story');
+  scene.reset();
+  assert.equal(parcel.visible, false);
+  assert.ok(fisher.position.z > 10);
   loader.unload();
 });
