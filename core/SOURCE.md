@@ -108,3 +108,4 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - When I Grow Up: a scene's `humanView` may name several figures (`targetIds`, `objects`) that share one view and are all hidden while it is open.
 - AR wording per story: the shell reads an optional `arText` (`character`, `place`) and passes `reducedMotion` to `arModels` factories. A reading page (The Complete Story) may opt in too. The Little Mermaid's last scene is the first AR model outside Dinosaur World.
 - AR placement: a model factory may return `yaw`, its angle to the viewer on first placement (default 45 degrees); The Three Little Pigs' row faces the viewer.
+- AR shadow: `ar/ar-shadow.js` draws a soft round gradient shadow on the real surface, smaller and fainter as its model rises (The Three Little Pigs, The Little Mermaid).

@@ -94,6 +94,30 @@ test('the pigs play varied gestures: hardly a quiet moment, and one cheer all to
   disposeObjectTree(object);
 });
 
+test('each pig has a soft shadow on the surface that shrinks and fades in a jump, then comes back', () => {
+  const content = createThreePigsAR({ THREE }), { object } = content;
+  for (const [name] of PIGS) {
+    const shadow = object.getObjectByName(`AR ${name.toLowerCase()} shadow`), pig = object.getObjectByName(name);
+    const at = shadow.geometry.attributes.position, color = shadow.geometry.attributes.color;
+    for (let i = 0; i < at.count; i++) { // a gradient: full in the middle, nothing at the edge, black all over
+      const r = Math.hypot(at.getX(i), at.getZ(i)), alpha = color.getW(i);
+      if (r < .01) assert.ok(alpha > .99); else if (r > .99) assert.ok(alpha < .01); else assert.ok(alpha > 0 && alpha < 1);
+      assert.equal(color.getX(i) + color.getY(i) + color.getZ(i), 0);
+    }
+    assert.deepEqual([shadow.position.x, shadow.position.z], [pig.position.x, pig.position.z]);
+  }
+  const pip = object.getObjectByName('AR pip shadow'), rest = { size: pip.scale.x, opacity: pip.material.opacity };
+  let small = 9, faint = 9;
+  for (let i = 0; i < AR_PIGS_CYCLE * 20; i++) {
+    content.update(.05);
+    small = Math.min(small, pip.scale.x); faint = Math.min(faint, pip.material.opacity);
+    assert.ok(new THREE.Box3().setFromObject(pip).min.y > -.001, 'it stays on the surface');
+  }
+  assert.ok(small < rest.size * .65 && faint < rest.opacity * .65, 'small and faint at the top of the jump');
+  assert.ok(Math.abs(pip.scale.x - rest.size) < .02, 'back to full size on the ground');
+  disposeObjectTree(object);
+});
+
 test('the AR pigs stay within a phone budget and move no merged part on its own', () => {
   const { object } = createThreePigsAR({ THREE });
   let meshes = 0, triangles = 0;
