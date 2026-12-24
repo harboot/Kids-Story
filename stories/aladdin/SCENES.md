@@ -36,6 +36,8 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   cincin kristal, dan sinar lampu.
 - `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
 - `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
+- `garden.js` — `createGarden` (pelataran, kolam panjang, istana, hewan; `bloom` membuka bunga). `jewel-magic.js` — permata hadiah, bunga raksasa,
+  kelopak, dan pelangi.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -67,6 +69,12 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Teras atap rumah mereka; benda tinggi hanya di atap tetangga (jarak 9,5 atau lebih). Atap tetangga setinggi y = -0,06, jadi benda di sana berdiri di y = 0.
 - Hidangan (`Dish 1` sampai `Dish 10`) dan mangkuk kosong diatur satu angka, `feast.show(arrive, from)`; `roof.evening` menyalakan lentera dan bintang.
 
+### Scene 6: Princess Badra (`princess`)
+
+- Permata hadiah adalah satu objek (`Gift jewel`, `place()`): di atas tangan Aladdin, menjadi liontin di dada Badra, lalu pelukis pelangi.
+- Saat menari keduanya berputar mengelilingi `dance.centre`; Aladdin mulai dan berakhir tepat di (0, 0).
+- Rumput lebih gelap daripada daun, dengan bercak tanah (keputusan pengguna untuk semua cerita).
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

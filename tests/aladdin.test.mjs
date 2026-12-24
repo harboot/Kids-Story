@@ -12,13 +12,15 @@ import { GARDEN_INTRO, GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, 
 import { GENIE_INTRO, GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
 import { FEAST_INTRO, FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRICK_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/aladdin/big-feast-scene.js';
 import { ROOFTOP } from '../stories/aladdin/rooftop.js';
+import { COURT_INTRO, COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
+import { GARDEN } from '../stories/aladdin/garden.js';
 import { CAVERN } from '../stories/aladdin/cavern.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
-checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -39,6 +41,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`hello-genie: the cameras clear th
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`big-feast: the cameras clear the table, the people and the roofs (scale ${scale})`, () => {
   for (const plan of [FEAST_INTRO, ...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`princess: the cameras clear the princess, the animals and the palace (scale ${scale})`, () => {
+  for (const plan of [COURT_INTRO, ...Object.values(COURT_CINEMATICS)]) assertCameraClear(plan, courtGround, 30, scale, COURT_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -89,7 +95,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -247,4 +253,36 @@ test('big-feast: tall things stand on the neighbours\u2019 roofs, and reduced mo
   for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 9.5, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
   const scene = new THREE.Scene(), built = FACTORIES[4].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
   assert.ok(scene.getObjectByName('Dish 10').visible && scene.getObjectByName('Genie').visible);
+});
+
+test('princess: the jewel goes from his hand to her necklace, and the garden blooms; twice', () => {
+  const b = open(5), jewel = b.find('Gift jewel'), place = new THREE.Vector3(), reach = (who, joint) => { b.find(who).updateWorldMatrix(true, true); return jewel.position.distanceTo(b.find(who).getObjectByName(joint).getWorldPosition(place)); };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(!jewel.visible);
+    to(K.fly[0] - .1); assert.ok(jewel.visible && reach('Aladdin', 'rightWrist') < .5, 'over his hand');
+    to(K.settle + .3); assert.ok(reach('Princess Badra', 'chest') < .4, 'on her necklace');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('princess: the flower, the dance and the rainbow take turns, and both end in their places', () => {
+  const b = open(5), hero = b.target('aladdin'), her = b.target('badra').object, shown = { flower: 'Giant flower', dance: 'Petal swirl', rainbow: 'Rainbow' };
+  b.run(K.settle + 1); const home = her.position.clone();
+  for (const name of [...COURT_TRICKS.order, COURT_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), COURT_CINEMATICS[name]); hero.onTap({}); b.run(3.4);
+    for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    assert.equal(hero.object.position.y > 1, name === 'flower'); assert.ok(Math.hypot(hero.object.position.x - her.position.x, hero.object.position.z - her.position.z) > 1, 'they do not touch');
+    b.run(COURT_TRICKS[name].end - 3.4 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
+    assert.ok(Math.hypot(...hero.object.position.toArray()) < .02 && her.position.distanceTo(home) < .02, name); b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('princess: the animals stay off the ring where the camera turns, and reduced motion shows her necklace', () => {
+  const all = Object.entries(GARDEN);
+  for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 9.5, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
+  const scene = new THREE.Scene(), built = FACTORIES[5].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
+  assert.ok(scene.getObjectByName('Gift jewel').visible);
 });

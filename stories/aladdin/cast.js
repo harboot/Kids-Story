@@ -138,6 +138,24 @@ function dressMagician(tools) {
   return living(brightFace(tools, { iris: 0x4f8a3a }));
 }
 
+/** Princess Badra: a ruby gown with golden stars, a thick braid over her shoulder, and a crown with a moonstone. */
+function dressBadra(tools) {
+  const { THREE, kit, joint, k, head } = tools, { mesh, matte } = kit, ruby = cloth(THREE, 0xe0305a), deep = cloth(THREE, 0xb81e4c), gold = matte(0xffc93c), pearl = matte(0xfff6ea), hair = matte(0x3a1e28), lightHair = matte(0x5a3040), hips = brushes(tools, joint('hips'), k), chest = brushes(tools, joint('chest'), k), top = brushes(tools, joint('head'), head);
+  hips.tube(ruby, -.33, .165, .37, .82, .92); hips.tube(gold, -.715, .362, .37, .035, .92); hips.tube(deep, -.65, .342, .358, .07, .92); hips.tube(gold, .06, .172, .172, .055, .8); hips.ball(matte(0x3ac8c0), 0, .06, .145, .035, .035, .014);
+  for (let i = 0; i < 18; i++) { const row = i % 3, a = (i + row * .33) / 18 * TAU, y = -.2 - row * .16, r = .165 + (.075 - y) * .25 + .008; hips.ball(gold, Math.sin(a) * r, y, Math.cos(a) * r * .92, .013); }
+  for (const s of [-1, 1]) { const flap = hips.slab(pearl, s * .03, -.33, .27, .05, .74, .01); flap.rotation.set(-.245, 0, s * .06); }
+  chest.ring(gold, .2, .1, .018, .9); for (let i = 0; i < 9; i++) { const a = (i - 4) * .3; chest.ball(i % 2 ? pearl : gold, Math.sin(a) * .125, .19 - .055 * Math.cos(a), .02 + Math.cos(a) * .125, .014); }
+  for (const side of ['left', 'right']) { const arm = brushes(tools, joint(`${side}Elbow`), k); arm.tube(deep, -.12, .06, .115, .2); arm.tube(gold, -.216, .114, .118, .016); }
+  // Her hair: a smooth cap open at the face, a parting, and the braid with golden beads.
+  const open = 1.02; mesh(new THREE.SphereGeometry(1, 22, 12, Math.PI / 2 + open, TAU - open * 2, 0, Math.PI * .74), cloth(THREE, 0x3a1e28), 0, .125 * head, -.016 * head, .152 * head, .164 * head, .15 * head, joint('head')); mesh(new THREE.SphereGeometry(1, 22, 5, 0, TAU, 0, Math.PI * .25), hair, 0, .125 * head, -.014 * head, .154 * head, .166 * head, .152 * head, joint('head'));
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) top.ball(i % 2 ? lightHair : hair, s * (.03 + .03 * i), .228 - .02 * i * i * .55, .112 - .012 * i, .03, .024, .02);
+  const braid = addGroup(THREE, joint('head'), 'Braid', .105 * head, .03 * head, -.05 * head), b = brushes(tools, braid, head); braid.rotation.set(-.3, 0, .16);
+  for (let i = 0; i < 11; i++) { const r = .046 - .0016 * i; b.ball(i % 2 ? lightHair : hair, (i % 2 ? .012 : -.012), -.02 - i * .046, .035 + .012 * Math.min(i, 5), r, r * .8, r); if (i % 4 === 3) b.ball(gold, 0, -.04 - i * .046, .075 + .012 * Math.min(i, 5), .02); } b.ball(gold, 0, -.52, .095, .034, .028, .034); b.ball(hair, 0, -.565, .095, .026, .045, .026);
+  // The crown: a golden band with five points, and a moonstone in front.
+  const crown = addGroup(THREE, joint('head'), 'Crown', 0, .225 * head, 0), c = brushes(tools, crown, head); crown.rotation.x = -.16; c.tube(cloth(THREE, 0xffc93c), .01, .142, .138, .035); for (let i = 0; i < 5; i++) { const a = (i - 2) * .42, high = .085 - .014 * Math.abs(i - 2), spike = mesh(new THREE.ConeGeometry(.02 * head, high * head, 5), gold, Math.sin(a) * .138 * head, (.025 + high / 2) * head, Math.cos(a) * .138 * head, 1, 1, 1, crown); spike.rotation.y = a; c.ball(i % 2 ? matte(0x3ac8c0) : pearl, Math.sin(a) * .138, .03 + high, Math.cos(a) * .138, .013); } c.ball(matte(0xd8f4ff), 0, .014, .148, .024, .026, .012);
+  return living(brightFace(tools, { iris: 0x2f8a78, lashes: true }), (walk, phase) => { braid.rotation.z = .16 + (.03 + .08 * walk) * Math.sin(phase * .7); });
+}
+
 export const LOOKS = Object.freeze({
   aladdin: { id: 'aladdin', name: 'Aladdin', young: true, height: 2.02, headSize: 1.32, preset: 'slim', skin: '#d29a6c', hair: { style: 'short', color: '#2c1c1a' }, face: { noseSize: .85, eyebrowShape: 'arched', eyebrowColor: '#2c1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f08a2c' }, bottom: { style: 'trousers', color: '#fff0d0' }, footwear: { style: 'shoes', color: '#8a3f8f' } },
@@ -148,6 +166,9 @@ export const LOOKS = Object.freeze({
   magician: { id: 'magician', name: 'Magician', height: 2.12, headSize: 1.12, preset: 'slim', skin: '#c49a78', hair: { style: 'short', color: '#2a2632' }, face: { noseSize: 1.35, eyebrowShape: 'angled', eyebrowColor: '#2a2632' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#6d6a86' }, bottom: { style: 'trousers', color: '#3c3850' }, footwear: { style: 'shoes', color: '#f2c230' } },
     reactions: ['spell', 'laugh'], sounds: ['magic', 'chuckle'], dress: dressMagician },
+  badra: { id: 'badra', name: 'Princess Badra', young: true, height: 1.74, headSize: 1.28, preset: 'female', skin: '#c98a60', hair: { style: 'bald', color: '#3a1e28' }, face: { noseSize: .8, eyebrowShape: 'arched', eyebrowColor: '#3a1e28' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#e0305a' }, bottom: { style: 'trousers', color: '#b81e4c' }, footwear: { style: 'shoes', color: '#ffc93c' } },
+    reactions: ['wave', 'cheer'], dress: dressBadra },
   customer: { id: 'customer', name: 'Customer', height: 1.76, preset: 'normal', skin: '#a86c46', hair: { style: 'short', color: '#2a1e1c' }, face: { facialHair: 'mustache', facialHairColor: '#2a1e1c' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#3f74c8' }, bottom: { style: 'trousers', color: '#2f4f8a' }, footwear: { style: 'shoes', color: '#6a4630' } },
     reactions: ['nod', 'cheer'],
