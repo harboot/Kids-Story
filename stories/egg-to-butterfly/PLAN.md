@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–6 selesai dibuat** (2026-12-24 WIB). Scene 7–10 dan penutup belum.
+Status: **persiapan, dan scene 1–7 selesai dibuat** (2026-12-24 WIB). Scene 8–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -81,9 +81,14 @@ scene6: Hanging Upside Down (`hanging`) — selesai
 - Klik lain: Otto, burung hantu, tupai, ayunan beruang, lonceng angin, bunga apel besar, kepik.
 - Teks: "Mila is full. She climbs up high, spins a little silk and hangs upside down like the letter J."
 
-scene7: The Green Sleeping Bag (`chrysalis`)
-- Lokasi: ranting yang sama. Hari dan malam bergantian, bunga musim semi menjadi buah musim panas.
-- Cinematic: kulit terakhir terlepas → kepompong hijau dengan titik emas → bulan dan matahari melintas → kepompong menjadi bening.
+scene7: The Green Sleeping Bag (`chrysalis`) — selesai
+- Lokasi: ranting yang sama, dari pagi musim semi ke siang awal musim panas.
+- Cinematic (13,9 detik): Mila menggantung seperti J → kulit terakhirnya terbuka, naik ke sutra, lalu jatuh → kepompong hijau lunak menggeliat dan
+  mengeras → titik emas menyala satu per satu → tiga hari tiga malam melintas, bunga apel menjadi buah merah → kepompong mulai bening,
+  terlihat kupu-kupu di dalamnya.
+- Klik Mila, bergantian: ia terbangun sebentar dan menyapa dari dalam; malam tiba dan ia berputar seperti lampu disko;
+  ia bermimpi, seekor kupu-kupu kecil terbang mengelilinginya di atas cincin awan.
+- Klik lain: Otto, burung hantu, lebah, sarang dengan tiga anak burung, keranjang apel, layang-layang tersangkut, lampion, jangkrik pemain biola.
 - Teks: "Mila makes a green chrysalis with golden dots. Days and nights go by, and inside she is changing."
 
 scene8: Crumpled Wings (`emerge`)

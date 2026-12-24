@@ -66,3 +66,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `[PAD_X, UNDER, 0]` adalah tempat kaki belakangnya memegang sutra (`Silk pad`). Kepompong di scene 7 menggantung di titik yang sama.
 - Huruf digambar di `LETTERS` dari bantalan ke bawah, titik terakhir adalah kepala. `sway` ayunan ke samping, `turn` putaran mengelilingi ranting.
 - `light(k)`: matahari terbenam (0) ke senja (1). `WONDERS`: `letters`, `fireflies`, `trapeze`.
+
+## Scene 7 — The Green Sleeping Bag (`chrysalis-scene.js`, `chrysalis.js`, `days.js`, `summer.js`)
+
+- `chrysalis.js`: `createChrysalis` (`form`, `dots`, `clear`, `awake`, `stir`, `swing`, `spin`, `gold`). Titik asalnya ujung atas tangkai. Pakai lagi di awal scene 8.
+- `Last skin` adalah ulat dari scene 6 (`J`, `addSilkPad` dari `hanging-scene.js`) dengan kit sendiri, supaya warnanya bisa memudar.
+- `days.js`: `days.set(sudut)` meletakkan matahari, bulan, dan bintang, lalu mengembalikan seberapa malam (0..1). `light(k)` mewarnai langit.
+- `tree.season` (0 semi .. 1 panas) di `orchard.js`: bunga hilang, apel tumbuh dan memerah. `addTreeLife` punya pilihan `only`.
+- `CLEAR`: seberapa bening kepompong saat bermain. `WONDERS`: `peek`, `disco`, `dream`.

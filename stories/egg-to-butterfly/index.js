@@ -1,3 +1,4 @@
+import { createChrysalisScene } from './chrysalis-scene.js';
 import { createEggScene } from './egg-scene.js';
 import { createFeastScene } from './feast-scene.js';
 import { createGrowingScene } from './growing-scene.js';
@@ -16,6 +17,7 @@ export default {
       { id: 'growing', build: createGrowingScene },
       { id: 'rain', build: createRainScene },
       { id: 'hanging', build: createHangingScene },
+      { id: 'chrysalis', build: createChrysalisScene },
     ] };
   },
 };
