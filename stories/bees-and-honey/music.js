@@ -1,5 +1,5 @@
 import { lead, play, second, theme } from '../../core/score-parts.js';
-import { CHORDS, bass, pad, plucks, ripple, shaker, twinkle } from '../../core/band.js';
+import { CHORDS, bass, pad, plucks, blocks as tap, ripple, shaker, strum, twinkle } from '../../core/band.js';
 
 // The background music of "Bees and Honey" (core/score.js), one piece per scene, in four.
 // BIBI is her own tune, a busy little hum that comes back in every scene. All tunes are new.
@@ -10,6 +10,9 @@ export const BIBI = theme(4, [C, F, G, C, Am, Dm, G, C],
 /** The hive hums together: long, warm notes. */
 export const HIVE = theme(4, [F, C, Dm, Am, F, Em, G, C],
   '69:2 72:2 | 76:3 72 | 74:2 77:2 | 76:4 | 81:2 77:2 | 79:2 76:2 | 74 77 79 74 | 76:4');
+/** The sky: long leaps up, and a glide down. */
+export const SKY = theme(4, [C, G, Am, F, C, Em, G, C],
+  '72 76 79:2 | 83:2 79 74 | 76 81 84:2 | 81:3 77 | 79 84 88:2 | 83:2 79 76 | 77 74 79 83 | 84:4');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -19,5 +22,12 @@ export const MUSIC = Object.freeze({
     play(BIBI, lead('clarinet', .46), ripple('harp', .24), second('strings', .14), bass(.42), shaker(.05)),
     play(BIBI, lead('marimba', .85), plucks(.38), bass(.46), shaker(.08), twinkle(.08)),
     play(HIVE, lead('horn', .42), second('voice', .18), ripple('harp', .22), bass(.42)),
+  ] }),
+  // Tiptoe on the board, and then the wide sky.
+  flight: piece({ beat: .4, room: .18, sections: [
+    play(BIBI, lead('pizzicato', .7), bass(.36), pad(.12), twinkle(.08)),
+    play(SKY, lead('flute', .5), ripple('harp', .3), second('strings', .2), bass(.44), shaker(.07)),
+    play(BIBI, lead('fiddle', .42), strum(.24), bass(.46), tap(.12), shaker(.08)),
+    play(SKY, lead('horn', .42), ripple('guitar', .24), pad(.18), bass(.46), twinkle(.09)),
   ] }),
 });
