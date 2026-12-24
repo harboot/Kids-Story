@@ -88,8 +88,7 @@ export const stories = {
   },
   'egg-to-butterfly': {
     ...storyMetadata['egg-to-butterfly'],
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/egg-to-butterfly/thumbnail.webp'),
     loadModule: () => import('./stories/egg-to-butterfly/index.js'),
   },
   'water-drop': {

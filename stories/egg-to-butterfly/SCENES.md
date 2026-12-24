@@ -124,7 +124,3 @@ Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
   Perubahan musim di scene 7 adalah gambaran cerita.
 - AR: Mila (`createButterfly` dengan `straw`) di atas `createConeflower` dari `meadow.js`. Rutenya `createPath`; ia harus mulai dan berakhir di bunga. Dua bayangan lembut:
   satu di bawah bunga, satu mengikuti Mila. Tes: `tests/ar-mila.test.mjs`.
-
-## Belum dikerjakan
-
-- Thumbnail (masih memakai sampul bersama).
