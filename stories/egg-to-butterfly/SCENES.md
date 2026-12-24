@@ -47,3 +47,13 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
   Pakai `grown` untuk Mila di scene 5 dan 6.
 - `patch.js`: kebun sayur; `CANE` batang bambu, `SPOTS` letak benda, `patchGround` untuk kamera. Pagar, pohon, dan rumah dari `createFar` di `garden.js`.
 - `WONDERS`: `colours`, `hat`, `wheel`.
+
+## Scene 5 — Hide from the Bird (`rain-scene.js`, `puddle.js`, `bird.js`)
+
+- `puddle.js`: `place.rain`, `weather`, `dip`, `rainbow` (semuanya 0..1). `LEAF` daun payung: hujan tidak jatuh di bawahnya. `branchAt(x)` tinggi dahan,
+  `wetAt` tinggi tanah, `rainGround` untuk kamera. Bagian yang tinggi berada di luar `CLEAR`.
+- `light(k)` di `rain-scene.js` mengubah warna langit, awan, kabut, dan cahaya dari mendung ke cerah.
+- `bird.js`: `createBird` (`wings`, `lean`, `look`, `tilt`, `shake`, `open`). `beakAt(tempat)` memberi letak ujung paruh; tetes besar jatuh ke sana.
+- Dalam cerita burung hanya mencari dan pergi. Ia tidak pernah menyentuh Mila.
+- `WONDERS`: `boat`, `flower`, `slide`. Perahu dan pelangi memakai `mila.curl.at`.
+- `hold(t, [a, b], tepi)` baru kembali ke 0 pada `b + tepi`; akhir aksi harus sesudah itu, supaya tidak ada lompatan.

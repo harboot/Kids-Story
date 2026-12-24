@@ -15,6 +15,9 @@ export const NIBBLE = theme(3, [D, D, G, A, Bm, G, A, D],
 /** Her coat: it pinches in short steps, then lets go in long ones. */
 export const COAT = theme(3, [Bm, G, D, A, Em, G, A, D],
   '78:.5 79:.5 78 74 | 79:.5 81:.5 79 74 | 78:2 81 | 76:2 - | 79 78 76 | 83:2 81 | 79 78 76 | 74:3');
+/** Rain on tiptoe: light drops, with small silences to listen for the bird. */
+export const DRIP = theme(3, [Bm, Bm, G, A, Bm, Em, A, Bm],
+  '78:.5 -:.5 74:.5 -:.5 78 | 81:.5 78:.5 74:2 | 79:.5 -:.5 74:.5 -:.5 79 | 76:2 - | 78:.5 -:.5 83:.5 -:.5 81 | 79 76:2 | 73:.5 76:.5 79 76 | 74:2 -');
 
 const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
 const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
@@ -55,5 +58,12 @@ export const MUSIC = Object.freeze({
     play(COAT, lead('clarinet', .48), second('cello', .28, { transpose: -12 }), guitar(), bass()),
     play(MILA, lead('horn', .42), second('flute', .22), harp(), pad(.1), bass()),
     play(COAT, lead('fiddle', .42), second('horn', .22), guitar(), bass(), shaker(), dew(.1)),
+  ] }),
+  // Raindrops on tiptoe, a hungry bird on the bassoon, and then the sun.
+  rain: piece({ beat: .4, transpose: 1, sections: [
+    play(DRIP, lead('pizzicato', .85), taps(.16), bass(.36), dew(.14)),
+    play(DRIP, lead('bassoon', .5, { transpose: -12 }), lead('pizzicato', .4, { pan: .35 }), taps(.18), bass(), shaker(.1)),
+    play(DRIP, lead('marimba', .8), second('clarinet', .24), picks(.3), bass(), dew(.12)),
+    play(MILA, lead('flute', .48), second('strings', .22), harp(), bass(), shaker(), dew(.12)),
   ] }),
 });
