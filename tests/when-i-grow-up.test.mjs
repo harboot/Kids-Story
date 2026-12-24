@@ -31,7 +31,7 @@ import { STOWED } from '../stories/when-i-grow-up/fire-truck.js';
 import { HOUSES, TOWN, TOWN_HILLS, TOWN_TREES } from '../stories/when-i-grow-up/town.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "When I Grow Up" (stories/when-i-grow-up/PLAN.md): the shared people and the scenes built so far.
+// "When I Grow Up" (stories/when-i-grow-up/SCENES.md): the shared people and the scenes built so far.
 checkScaleAndTempo(story, { retap: true, main: { firefighter: 'firefighter', doctor: 'doctor', police: 'police-officer', pilot: 'pilot', builder: 'builder', 'it-engineer': 'it-engineer', chef: 'chef', farmer: 'farmer', teacher: 'teacher', astronaut: 'astronaut' }, scenery: /^(giraffe|aquarium|skeleton|scale|fire-truck|ladder|alarm-bell|plane-tree|litter-bin|hydrant|car|van|balloon|pigeons|taxi|lorry|bus|police|traffic-lights|fountain|helicopter|ducks|ambulance|eye-chart|rocking-horse|toy-friends|balloons|mobile|propeller|geese|paper-plane|crane|digger|mixer|plan|boat|windmill|bug|screen|servers|ideas|lamp|printer|drone|vacuum|oven|pots|pans|basket|mill|bell|tractor|hens|rooster|scarecrow|giant-pumpkin|wind-pump|volcano|book|globe|planets|hamster|blocks|earth|sun|moon|mars|jupiter|saturn|neptune|station|satellite|helper-bot|solar-wing|robot-arm|space-plant|cloud-[a-z]+)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`When I Grow Up cameras clear the town and the truck (scale ${scale})`, () => {

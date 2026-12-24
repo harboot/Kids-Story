@@ -1,7 +1,7 @@
 
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// "The Monkey King" (Kera Sakti): plan in stories/monkey-king/PLAN.md. Ten scenes and a reading page.
+// "The Monkey King" (Kera Sakti): notes in stories/monkey-king/SCENES.md. Ten scenes and a reading page.
 const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Born from a Stone',

@@ -1,4 +1,4 @@
-// "When I Grow Up": ten jobs, one scene each (plan in stories/when-i-grow-up/PLAN.md).
+// "When I Grow Up": ten jobs, one scene each (notes in stories/when-i-grow-up/SCENES.md).
 // Every scene opens with the job at work; the story card holds one short description
 // without pages (user, 2026-12-23). Scenes are added here as they are built.
 export const scenes = Object.freeze([Object.freeze({

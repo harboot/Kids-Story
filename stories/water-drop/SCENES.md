@@ -1,6 +1,18 @@
-# The Journey of a Water Drop — catatan kode
+# The Journey of a Water Drop: catatan kode
 
-Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`dropPose` di `camera.js`).
+Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Satu langkah siklus air per scene, dilihat dari dunia setetes air; tiap scene punya tempat, cuaca, dan waktu sendiri.
+- Plip menjadi pusat kamera di setiap scene (`dropPose` di `camera.js`), juga sebagai uap, awan, atau hujan. Ketukan padanya bergantian memutar tiga aksi (`TRICKS`) yang sebisa mungkin memperlihatkan sifat air yang benar.
+- Ketuk Plop: animasi saja, tanpa pindah sudut pandang (keputusan pengguna, 2026-12-24).
+- Plip memakai jepit kerang merah muda di scene 1–9; kerang itu pulang ke laut di scene 10. Plop ada di setiap scene.
+
+## Belum dikerjakan
+
+- Scene 11, halaman penutup: ringkasan, "Did You Know?" dengan sumber, ajakan menghemat air, dan AR awan kecil yang menurunkan hujan dengan bayangan lembut. Thumbnail juga belum ada (memakai sampul bersama).
+- Fakta untuk "Did You Know?": garam tertinggal saat air menguap; uap air tidak terlihat (wujud Plip sebagai uap hanya gambaran cerita); tetes awan terbentuk di sekitar debu kecil dan menyatu; pelangi selalu di seberang matahari; kilat terlihat sebelum guruh terdengar; air bekas cuci tangan dibersihkan sebelum kembali ke sungai dan laut. Periksa di USGS Water Science School dan NASA Climate Kids.
 
 ## Dipakai semua scene
 

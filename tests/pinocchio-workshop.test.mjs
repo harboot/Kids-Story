@@ -93,7 +93,7 @@ test('scene 1 is close to the workshop and only turns round its open front, neve
   }
 });
 
-// v2 storytelling opening and story tap (stories/pinocchio/PLAN.md, scene 1).
+// v2 storytelling opening and story tap (stories/pinocchio/SCENES.md, scene 1).
 test('scene 1 opening tells the story: the puppet sits in a heap, Geppetto stands him up, walks to the window and wishes on the star, then carves again', async () => {
   const { createSceneLoader } = await import('../core/scene-loader.js');
   const { default: story } = await import('../stories/pinocchio/index.js');

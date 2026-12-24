@@ -1,5 +1,5 @@
 // "From Egg to Butterfly": how a monarch butterfly grows up, in ten scenes and a closing page
-// (plan in stories/egg-to-butterfly/PLAN.md). Mila, who starts as an egg, and Otto the snail
+// (notes in stories/egg-to-butterfly/SCENES.md). Mila, who starts as an egg, and Otto the snail
 // are in every scene. Scenes are added here as they are built.
 export const scenes = Object.freeze([Object.freeze({
   id: 'egg',

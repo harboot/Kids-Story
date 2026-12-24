@@ -6,7 +6,7 @@ import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { SKIP, SKIP_CINEMATIC, SQUARE_INTRO, SQUARE_LAYOUT as L, SQUARE_STEPS as S, WAIT_SPOT } from '../stories/pinocchio/square-scene.js';
 
-// Scene 3, v2 storytelling (stories/pinocchio/PLAN.md): Geppetto hangs up his coat at
+// Scene 3, v2 storytelling (stories/pinocchio/SCENES.md): Geppetto hangs up his coat at
 // the stall, gives Pinocchio the ABC book, and Pinocchio skips round the fountain.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'square');

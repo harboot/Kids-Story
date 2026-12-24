@@ -1,7 +1,14 @@
-# When I Grow Up — isi kode
+# When I Grow Up: catatan kode
 
-Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu deskripsi pendek di story card
-(tanpa halaman/navigasi), lalu bermain bebas dengan satu story tap.
+Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Setiap scene: cinematic profesi dulu, lalu satu deskripsi pendek di story card tanpa navigasi, lalu bermain bebas (keputusan pengguna).
+- Ketuk salah satu dari dua anak: kamera pindah ke sudut pandang anak, kedua anak menghilang, dan BACK mengembalikan kamera. Berlaku di semua scene (keputusan pengguna).
+- Nada hangat dan aman: api kecil tanpa orang terjebak, suntik hanya mainan, polisi tanpa senjata.
+- Tokoh profesi beragam dan tanpa nama; seragam tanpa logo nyata.
+- Setiap scene punya model AR sendiri (`ar-*.js`, lihat `docs/AR.md`).
 
 ## Modul bersama
 
@@ -25,10 +32,6 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `fire-truck.js` — truk dengan kabin terbuka, pintu, lampu putar, tangga dua bagian dan keranjang yang selalu datar
   (`aimLadder` menghitung arah tangga untuk sebuah titik).
 - `fire-effects.js` — api, asap/uap, semburan air, pelangi.
-- `firefighter-scene.js` — opening 14 dtk: lonceng, meluncur di tiang, naik truk, memadamkan api di tempat sampah, naik
-  keranjang ke pohon, membawa kucing turun. Story tap (pemadam): tempat sampah berasap lagi, ia menyemprot, muncul pelangi.
-- Klik lain: sopir truk, dua anak (meniru menyemprot / memberi hormat), tukang roti, nenek, kucing, anjing, truk (lampu dan
-  sirene), tangga (keranjang naik turun), lonceng, pohon, tempat sampah, hidran.
 - Kamera setelah opening berputar mengelilingi pemadam (`FIRE_POSE`).
 
 - Selama api menyala, anjing menghadap tong dan menggonggong (`watchFire`, `pet.bark`).
@@ -38,8 +41,7 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
 - `clinic.js` — ruangan rumah sakit (tinggi 6,6, langit-langit tertutup, dinding sampai `front`, lantai sampai `floor`) dan
   `createBuilding` untuk bagian luar gedung. Benda yang bereaksi memakai `react`. `clinicGround` untuk tes kamera.
 - `teddy.js` — Teddy si pasien (`poorly`, `glad`, `bandage`), gerobak merah, bentuk bintang dan hati.
-- `doctor-scene.js` — opening 13,4 dtk: Teddy datang di gerobak, dokter membungkuk menyapa, menggendongnya ke ranjang,
-  mendengar jantungnya (hati besar berdenyut), menempel plester bintang. Tiap ketukan dokter
+- `doctor-scene.js` — tiap ketukan dokter
   menjalankan pemeriksaan berikutnya (`EXAM.order`): senter, palu, suntik, stetoskop. Tidak berselang-seling dengan reaksi biasa.
 - Pose `reach` (people.js) mengulurkan alat di tangan kanan; sudut `aim` dicocokkan supaya ujung alat tepat di mulut, lutut,
   atau lengan Teddy. Kalau posisi Teddy atau `EXAM.stand` berubah, sudutnya perlu dicocokkan lagi (tesnya memeriksa jaraknya).
@@ -52,7 +54,7 @@ Rencana sepuluh scene ada di `PLAN.md`. Tiap scene: cinematic profesi, satu desk
   dan keluarga bebek di jalur melingkar (`createDucks`). Kendaraan berjalan di lajur kiri.
 - Tidak ada rumah, pohon, atau bukit di kedua jalan, dan tidak ada yang menyeberang di depan mobil berjalan; tesnya memeriksa ini.
 - `skyline.js` — gedung tinggi di kejauhan (`TOWERS`) dan rumput berwarna (`createMeadow`: warna per segi, rumpun, bunga, semak).
-- `police-scene.js` — opening 13 dtk (`POLICE_STEPS`). Story tap (polisi, 9 dtk): mobil berhenti, bebek menyeberang balik.
+- `police-scene.js` — story tap (polisi, 9 dtk): mobil berhenti, bebek menyeberang balik.
 
 ## Scene 4 — The Pilot (`pilot`)
 

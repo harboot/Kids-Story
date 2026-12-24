@@ -1,6 +1,6 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// Scenes are added one by one as they are built (plan: stories/rapunzel/PLAN.md).
+// Scenes are added one by one as they are built (notes: stories/rapunzel/SCENES.md).
 const scenes = Object.freeze([Object.freeze({
   id: 'garden',
   title: 'The Witch’s Garden',

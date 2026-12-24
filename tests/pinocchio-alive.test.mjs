@@ -6,7 +6,7 @@ import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { ALIVE_INTRO, ALIVE_LAYOUT as A, ALIVE_STEPS as S, DANCE_CINEMATIC, MAGIC, MAGIC_CINEMATIC, MEET_SPOT } from '../stories/pinocchio/alive-scene.js';
 
-// Scene 2, v2 storytelling (stories/pinocchio/PLAN.md): Stella brings Pinocchio to life,
+// Scene 2, v2 storytelling (stories/pinocchio/SCENES.md): Stella brings Pinocchio to life,
 // Geppetto wakes, comes over to his dancing boy and wipes happy tears; Stella's story tap.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'alive');

@@ -20,15 +20,13 @@ objects to see them react.
   across the screen. There are no rotate buttons. A short press without movement is
   a tap. Compose every scene as a round diorama that looks good from every side, with
   interactive objects spread around it and the edges hidden by fog or scenery.
-- Each scene opens with a 10-second cinematic (unhurried) that follows its story
+- Each scene opens with an unhurried cinematic of at most 14 seconds that shows its story
   text, defined as camera keys in the scene (`intro` in `createStoryScene`, see
-  `core/story-intro.js`; scene 1: from above down to the deep floor, a close-up of
-  the Little Mermaid, then a turn round the sea life). It ends on the normal pose. A
-  tap or drag hurries it to a quick finish; reduced motion skips it. The round camera
-  button at the top left of the story card replays it; the book button at its bottom
-  left hides or shows the story text.
+  `core/story-intro.js`). It ends on the normal pose. A tap or drag hurries it to a quick
+  finish; reduced motion skips it. The round camera button at the top left of the story
+  card replays it; the book button at its bottom left hides or shows the story text.
 - A scene's opening may also play story actions (characters acting the beat, timed
-  from the scene's own clock in step with the camera keys; up to 14 seconds). The
+  from the scene's own clock in step with the camera keys). The
   shell resets the scene whenever the opening plays, so the replay button plays the
   actions again: keep `reset()` complete. `core/path-mover.js` moves a character
   evenly along a path with smooth headings.
@@ -62,8 +60,9 @@ objects to see them react.
   from the current camera and ends back there, and the reaction starts at once
   (Pinocchio scene 5: a close-up while his nose grows). Use it sparingly.
 - Size: no tappable character or animal is smaller than 1.4 units in its largest
-  dimension (the camera orbits at about 10.5 units; 7.35 in "The Little Mermaid", 4.9 round Pinocchio in his scenes 3 to 7 and 3.4 round the hero in "Malin Kundang", see their `camera.js`). The main character of a scene
-  (for example the Little Mermaid) is clearly the largest tappable figure.
+  dimension (the camera orbits at about 10.5 units; stories with a closer camera set it in
+  their `camera.js`). The main character of a scene is clearly the largest tappable figure,
+  unless the story's SCENES.md records an exception.
 - Tempo: reactions last about 1.6 to 2.6 seconds and move calmly, never shaking.
   Drive oscillations from phase clocks that advance by `speed × dt`; never write
   `sin(time × speed)` with a speed that changes during a reaction (it jitters), and
@@ -82,38 +81,22 @@ objects to see them react.
 - Story models and behavior stay in `stories/<story-id>/`. Later scenes of a story reuse its earlier models (the Little Mermaid's
   `createSeaFloor` takes a `seed` and `clear` zones for a new layout). Move code into `core/`
   only when more than one story uses it.
-- Houses in "The Three Little Pigs" stay solid from outside (no fading walls; the
-  user dropped the camera-facing fade). To show an inside (the brick house in scene
-  9 on), take the front wall away like a doll's house and draw it, its door and its
-  windows only as thin lines (`createBrickHouse` options `finished` and `cutaway`).
-  `fading-walls.js` remains for reference but is not used by the scenes.
-- Interiors in "Pinocchio" (Geppetto's workshop, inside the whale) follow the same
-  fixed doll's-house cutaway: only the front wall is taken away and drawn as lines
-  with its door and windows (`stories/pinocchio/rooms.js`; the whale's belly in
-  `belly.js`, its open front drawn as rib and arch lines); no wall ever fades. Such
-  an interior scene sits closer and turns only round its open front (`turnLimit` in
-  `createStoryScene`, radians either way), so the camera never passes a wall; other
-  scenes keep the full 360° turn.
-- The Three Little Pigs' characters use the Universal Humanoid body and rig with an
-  animal head, gloves and a tail of their own (`characters.js`): a documented exception.
+- Interiors are a fixed doll's-house cutaway: only the front wall is taken away and drawn
+  as thin lines with its door and windows; no wall ever fades. The camera sits closer and
+  turns only round the open front (`turnLimit` in `createStoryScene`, radians either way),
+  or stands inside and turns in place (`rotateInPlace`).
+- A story's own rules, user decisions and exceptions are in its `SCENES.md`: read it before
+  changing that story.
 - Each story builds its own assets in `stories/<story-id>/` (its own trees, props
   and characters); stories share only `core/`.
-- "ABC Land" is a letter hunt, a documented exception: the camera stays on one spot at
-  a child's eye height and turns 360° in place (`rotateInPlace`, `lookUpLimit`,
-  `lookDownLimit`). Some things are shaped like capital letters (from scene 7 on, numbers);
-  a tap shows the letter badge ("A found!", `core/scene-badge.js`, the `badge` service) and says the letter's
-  name with the browser's English voice (`audio.speak`, the only spoken words). Nothing
-  is counted, required or saved, and there are no hints (user, 2026-12-16). See
-  `stories/abc-land/SCENES.md`.
+- Camera variants a scene may opt into: `rotateInPlace` with `lookUpLimit` and
+  `lookDownLimit` (turn on one spot, ABC Land), `freeOrbit` (turn over the top as well,
+  When I Grow Up scene 10; `tests/free-orbit.test.mjs`), `humanView` (a figure's own view,
+  with BACK).
 - Every AR model (`arModels`) has a soft shadow on the real surface: `createSoftShadow`
   in `core/ar/ar-shadow.js`, under each figure that stands apart, shrinking
   (`setHeight`) while a figure jumps or floats (user, 2026-12-23).
   `tests/ar-shadow.test.mjs` checks every story.
-- Scene 10 of "When I Grow Up" (open space) turns freely in every direction, also over the
-  top and under the bottom (`freeOrbit` in `createStoryScene`, `core/free-orbit.js`), round
-  the middle of the space station and always near it; `framing.far` lets it see farther
-  (user, 2026-12-23). Such a scene needs a set that is finished on every side, and
-  `tests/free-orbit.test.mjs` checks that the camera's path clears it.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 
@@ -136,9 +119,10 @@ loop, limit transparency and real-time shadows (moving ones go through
 `createShadowClock` in `core/shadow-clock.js`), and use the existing Three.js
 renderer without extra rendering libraries or post-processing. Humanoid characters
 use the Universal Humanoid builder and rig in `core/humanoid/`; a specialized part
-(such as a mermaid tail) is fine when documented in its story.
+(a mermaid tail, the animal heads of the pigs, the wolf and the monkeys) is fine when
+documented in its story.
 
-In "Pinocchio", and in every new scene, the scene merges plain model parts that share
+Every new scene merges plain model parts that share
 a parent and a material before it starts (`mergeRigidParts` in `core/merge-parts.js`,
 called once at the end of the build): give any mesh that is animated or changed on its
 own a name (or put it in its own group), and keep `tests/pinocchio-merge.test.mjs`
@@ -156,6 +140,15 @@ Kids-World
 Follow [docs/NEW-STORY.md](docs/NEW-STORY.md): files, registration, a scene built on the
 shared helpers, the story's test files and a checklist per scene.
 
+## Notes (.md files)
+
+The `.md` files are for AI agents only (user, 2026-12-24). Write what the code does not
+show: rules, user decisions with their date, pitfalls, where things are. Leave out story
+text, scene narration, click lists, cinematic timings, status and history: these live in the
+code and in git. Each story has one `SCENES.md` and no plan file; a plan is kept in the
+project's files while the story is being built. Update a note in the same pull request as
+the code it describes.
+
 ## Testing
 
 Tests use `node --test` (Node.js 22). After changing any runtime file, run
@@ -169,7 +162,7 @@ cinematic clears the ground, roofs and props, in landscape and portrait). A new 
 adds its cinematics to its story's camera file; a new story copies these two files.
 In a new scene, export the camera's ground function next to the layout so the test does
 not copy it by hand. `tests/performance-budget.test.mjs` holds every scene to a phone
-budget (visible meshes and triangles; lights are not limited); scenes already over it
+budget (700 visible meshes, 500k triangles, lights not limited; quality comes first, so do not slim a scene only for the number); scenes already over it
 have a ceiling there that may only go down. While developing and
 before merging, run only the test files that cover what you changed (`node --test tests/<file>`);
 never the whole suite, also not for a change in `core/` (user, 2026-12-23): GitHub runs that at

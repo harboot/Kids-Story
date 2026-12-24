@@ -20,7 +20,7 @@ import { OVER, OVER_CINEMATIC, RAINBOW_INTRO, RAINBOW_LAYOUT, RAINBOW_POSE, RAIN
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "Thor and the Missing Hammer" (stories/thor/PLAN.md): Thor and scenes 1 to 10.
+// "Thor and the Missing Hammer" (stories/thor/SCENES.md): Thor and scenes 1 to 10.
 // Thrym is a giant, so he is measured as scenery: Thor is the largest of the others.
 checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes|fountain|harp|wagon|rose-arch|sunflowers|swing|mushrooms|swans|screen|mirror|dress-dolls|shoes|sewing-table|hat-boxes|jewel-box|ribbons|chandelier|doves|chariot|storm-cloud|wind-cloud|sky-ravens|serpent|sky-island|moon|great-hearth|wedding-cake|great-drum|juice-barrels|snow-owl|giant-boots|gifts|giant-guests|shield-wall|ice-chandelier|runaway-giants|rose-gate|wedding-bell|ice-heart|fire-bowl|gift-sled|puffins|giant-horn|cushion|longhouse|water-mill|sheep|frogs|pumpkins|longship|swallows|rainbow)$/ });
 checkMergeSafety(story);

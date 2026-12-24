@@ -25,7 +25,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Egg to Butterfly" (stories/egg-to-butterfly/PLAN.md). Mila's mother is a grown
+// "From Egg to Butterfly" (stories/egg-to-butterfly/SCENES.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
 checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms|nest|basket|lantern|web|dewleaf|apples|friends|otter|poppies|rabbit|windmill|garland)$/ });
 checkMergeSafety(story);

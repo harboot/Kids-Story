@@ -1,6 +1,6 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// "Thor and the Missing Hammer": plan in stories/thor/PLAN.md. Thor is in every scene
+// "Thor and the Missing Hammer": notes in stories/thor/SCENES.md. Thor is in every scene
 // (user, 2026-12-23). The reading page (The Complete Story) closes it.
 export const scenes = Object.freeze([Object.freeze({
   id: 'training',

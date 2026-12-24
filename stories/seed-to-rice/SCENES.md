@@ -1,6 +1,12 @@
-# From Seed to Rice — catatan kode
+# From Seed to Rice: catatan kode
 
-Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-rice.md`).
+Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Pak Tani dan Shania ada di setiap scene, juga di kapal, kota, dan dapur. Pak Tani menjadi pusat kamera, dan ketukan padanya bergantian memutar tiga aksi (`TRICKS`).
+- Ladang hanya dua scene; sisanya perjalanan beras sampai ke meja makan (keputusan pengguna). Benda yang dibawa ke scene berikutnya selalu terlihat: bibit, padi, goni, nasi.
+- Shania satu-satunya anak (keputusan pengguna). Ketuk Shania: sudut pandang anak, dengan BACK untuk kembali.
 
 ## Modul bersama
 
@@ -22,7 +28,6 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/seed-to-
 ## Scene 1 — The Seed Shop (`shop-scene.js`, `seedshop.js`)
 
 - `SHOP` menyimpan letak semua benda, `shopGround(x, z)` tinggi yang harus dilewati kamera.
-- `SHOP_STEPS`: jalan → meraup → menuang → menerima nampan → membayar → ke gerobak → bersorak (13,9 detik).
 - Nampan (`shop.tray`) milik scene: di meja, di tangan, lalu di gerobak, dan ikut melompat saat gerobak diketuk (`shop.bounce`).
 - `TRICKS`: `ribbon`, `grow`, `hat`, bergantian tiap ketukan pada Pak Tani. Orang lain ikut lewat `ask`/`join`, yang menahan diri
   saat mereka sendiri sedang diketuk.
