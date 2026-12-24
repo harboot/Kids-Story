@@ -19,7 +19,7 @@ const S = AR_CLOUD_STEPS, CLOUD = 5.4, INSIDE = 3.9, PLIP = Object.freeze({ x: .
 
 export function createRainCloudAR({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group(); object.name = 'AR rain cloud';
-  const kit = createSceneKit(THREE, object, { flatShading: true }), cloud = createLittleCloud(THREE, object, kit), plip = createDrop(THREE, object, kit, 'plip'), plop = createDrop(THREE, object, kit, 'plop'), rainbow = createRainbow(THREE, object, { from: [-3.1, .05, -1.3], radius: 3.1, fog: false });
+  const kit = createSceneKit(THREE, object, { flatShading: true }), cloud = createLittleCloud(THREE, object, kit), plip = createDrop(THREE, object, kit, 'plip'), plop = createDrop(THREE, object, kit, 'plop'), rainbow = createRainbow(THREE, object, { from: [-2.2, 5.8, 0], radius: 2.2, fog: false }) /* over the cloud (user, 2026-12-24) */;
   const rings = createInstances(THREE, object, 'AR ripple', new THREE.RingGeometry(.82, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: .7, depthWrite: false }), RINGS);
   for (const { hit } of [plip, plop]) { hit.removeFromParent(); hit.geometry?.dispose(); hit.material?.dispose?.(); } // no taps in AR, and they must not affect its size
   cloud.y = CLOUD; cloud.grow = 1;

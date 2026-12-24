@@ -61,6 +61,7 @@ Sepuluh scene dan halaman penutup (Learning). Judul dan teks kartu ada di `metad
 ### Scene 4: The Wind Takes Us (`wind`)
 
 - File: `wind-scene.js`.
+- Pengecualian kamera: di scene ini kamera memutari seluruh awan (`WIND_POSE`, lebih jauh, `look` selalu di tengah awan).
 - Awan dan semua penumpangnya ada di grup `craft` dan tetap di tengah; daratan yang bergerak. `land.gone` = jarak tempuh dalam meter
   (`WIND_LAYOUT.start` sampai `end` di pembuka, lalu terus melayang pelan).
 - `land.js` — tujuh potong daratan (`STRIPS`, masing-masing `WIDTH`) yang berputar tanpa ujung, dan `createMountains` (`near` 0..1).
@@ -137,7 +138,7 @@ Sepuluh scene dan halaman penutup (Learning). Judul dan teks kartu ada di `metad
 ## Penutup dan AR
 
 - `reading.js` — ringkasan, ajakan menghemat air, dan fakta yang sudah diperiksa di sumber yang tertera (USGS, NOAA, NASA, EPA).
-- `ar-adapter.js` — awan kecil (80 cm dari lantai sampai puncak) menghujani Plip dan Plop; lalu pelangi, dan Plip naik sebagai uap dan jatuh
+- `ar-adapter.js` — awan kecil (80 cm dari lantai sampai puncak) menghujani Plip dan Plop; lalu pelangi di atas awan, dan Plip naik sebagai uap dan jatuh
   lagi. Program 30 detik (`AR_CLOUD_STEPS`). Awan dari `createLittleCloud` (`gloom` = kelabu). Tiga bayangan: awan, Plip, Plop.
 - Dengan gerak dikurangi, Plip dan Plop tetap di lantai; hujan tetap turun.
 
