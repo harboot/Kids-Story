@@ -26,15 +26,6 @@ export function t(key, values = {}) {
   return text.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
 }
 
-/** A language the device prefers that the app has, else English. */
-export function deviceLanguage(languages = globalThis.navigator?.languages ?? []) {
-  for (const tag of languages) {
-    const code = String(tag).toLowerCase().split(/[-_]/)[0];
-    if (isLanguage(code === 'in' ? 'id' : code)) return code === 'in' ? 'id' : code; // old Android says "in"
-  }
-  return DEFAULT_LANGUAGE;
-}
-
 export function setLanguage(code, { storage } = {}) {
   if (!isLanguage(code)) return false;
   try { (storage ?? globalThis.localStorage)?.setItem(LANGUAGE_KEY, code); } catch {}
@@ -54,16 +45,14 @@ export function onLanguageChange(listener) {
 }
 
 /**
- * Picks the language at start: ?lang=, else (when readers may choose) the saved
- * choice, else the device's. Returns whether the language button is shown.
+ * Picks the language at start: ?lang=, else (when readers may choose) the saved choice,
+ * else English. Returns whether the language button is shown.
  */
-export function initLanguage({ search = globalThis.location?.search ?? '', storage, languages, enabled = LANGUAGE_CHOICE } = {}) {
+export function initLanguage({ search = globalThis.location?.search ?? '', storage, enabled = LANGUAGE_CHOICE } = {}) {
   const linked = new URLSearchParams(search).get('lang');
   let saved = null;
   try { saved = (storage ?? globalThis.localStorage)?.getItem(LANGUAGE_KEY); } catch {}
-  apply(isLanguage(linked) ? linked
-    : !enabled ? DEFAULT_LANGUAGE
-      : isLanguage(saved) ? saved : deviceLanguage(languages));
+  apply(isLanguage(linked) ? linked : enabled && isLanguage(saved) ? saved : DEFAULT_LANGUAGE);
   return enabled || isLanguage(linked);
 }
 

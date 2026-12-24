@@ -1,5 +1,6 @@
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
+import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
 import { initLanguage, t, translatePage } from './core/i18n.js';
 
@@ -110,6 +111,8 @@ export const stories = {
     loadModule: () => import('./stories/cinderella/index.js'),
   },
 };
+
+for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
 
 export function startStory(root) {
   return createStoryShell({ root, loadThree, stories });

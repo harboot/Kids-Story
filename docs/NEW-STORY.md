@@ -19,6 +19,7 @@ the shared helpers existed and still copy some of them: follow this page where t
 ```
 stories/<id>/
   metadata.js      id, title, canvasLabel, scenes [{ id, title, text }] (frozen)
+  lang/id.js       the same text in Indonesian (see stories/malin-kundang/lang/id.js)
   index.js         default { ...metadata, load() { return { sceneFactories } } }
   audio.js         SOUNDS (core/audio-cues.js format), music, createStorySound
   characters.js    the cast (Universal Humanoid rig from core/humanoid/)

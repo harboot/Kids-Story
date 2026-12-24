@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LANGUAGES, WORDS, LANGUAGE_KEY, deviceLanguage, getLanguage, initLanguage, onLanguageChange, setLanguage, t } from '../core/i18n.js';
+import { LANGUAGES, WORDS, LANGUAGE_KEY, getLanguage, initLanguage, onLanguageChange, setLanguage, t } from '../core/i18n.js';
 import { createLanguageMenu } from '../core/language-menu.js';
 
 const storage = (saved = null) => {
@@ -31,22 +31,16 @@ test('every data-i18n key in the page is a known word, and its English matches t
   }
 });
 
-test('while the choice is off readers get English, unless a link names a language', () => {
-  assert.equal(initLanguage({ search: '', storage: storage('id'), languages: ['id-ID'], enabled: false }), false);
+test('readers start in English; a link or a saved choice changes it', () => {
+  assert.equal(initLanguage({ search: '', storage: storage('id'), enabled: false }), false);
   assert.equal(getLanguage(), 'en');
   assert.equal(initLanguage({ search: '?lang=id', storage: storage(), enabled: false }), true);
   assert.equal(getLanguage(), 'id');
   assert.equal(t('ar.tapPlace', { character: 'Malin' }), 'Ketuk untuk menaruh Malin.');
-  reset();
-});
-
-test('with the choice on, the saved language wins over the device', () => {
-  initLanguage({ search: '', storage: storage(), languages: ['id-ID', 'en-US'], enabled: true });
-  assert.equal(getLanguage(), 'id');
-  initLanguage({ search: '', storage: storage('en'), languages: ['id-ID'], enabled: true });
+  initLanguage({ search: '', storage: storage(), enabled: true });
   assert.equal(getLanguage(), 'en');
-  assert.equal(deviceLanguage(['fr-FR', 'in-ID']), 'id');
-  assert.equal(deviceLanguage(['fr-FR']), 'en');
+  initLanguage({ search: '', storage: storage('id'), enabled: true });
+  assert.equal(getLanguage(), 'id');
   reset();
 });
 

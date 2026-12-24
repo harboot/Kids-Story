@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { getLanguage, t } from './i18n.js';
 
 // "Choose Story" gallery: one card per story with its thumbnail. No scene picker:
 // a story always starts at its first scene. A story marked `hidden` (still being built)
@@ -39,7 +39,7 @@ export function renderStoryList(list, { stories, current, select, category = 'al
     }
     const label = document.createElement('span');
     label.className = 'story-option-title';
-    label.textContent = story.title;
+    label.textContent = story.titles?.[getLanguage()] ?? story.title;
     card.append(label);
     if (id === current) card.setAttribute('aria-current', 'true');
     card.addEventListener('click', () => select(id));
