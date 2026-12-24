@@ -124,6 +124,7 @@ for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', R
 
 test('a tap on Plop plays hops, a pirouette and a somersault by turns, and Plop is home again', () => {
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const b = open(index), plop = b.target('plop'), body = b.find('Plop'), inner = b.find('Plop body'); b.run(16); const home = body.position.clone();
     for (const name of FRIEND.order) {
       assert.equal(plop.cinematic, undefined); plop.onTap({}); let high = -9, lean = 0;

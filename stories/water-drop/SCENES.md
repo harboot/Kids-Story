@@ -1,6 +1,6 @@
 # The Journey of a Water Drop: catatan kode
 
-Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
+Sepuluh scene dan halaman penutup (Learning). Judul dan teks kartu ada di `metadata.js`.
 
 ## Aturan
 
@@ -134,7 +134,13 @@ Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
 - `drop.js` punya kanal `shell` (jepit kerang); setelah pulang nilainya 0. Hewan laut dari `sea-life.js` dengan `HOME_LAYOUT.life`.
 - `TRICKS`: `cycle`, `ride`, `fireworks`.
 
+## Penutup dan AR
+
+- `reading.js` — ringkasan, ajakan menghemat air, dan fakta yang sudah diperiksa di sumber yang tertera (USGS, NOAA, NASA, EPA).
+- `ar-adapter.js` — awan kecil (80 cm dari lantai sampai puncak) menghujani Plip dan Plop; lalu pelangi, dan Plip naik sebagai uap dan jatuh
+  lagi. Program 30 detik (`AR_CLOUD_STEPS`). Awan dari `createLittleCloud` (`gloom` = kelabu). Tiga bayangan: awan, Plip, Plop.
+- Dengan gerak dikurangi, Plip dan Plop tetap di lantai; hujan tetap turun.
+
 ## Belum dikerjakan
 
-- Scene 11, halaman penutup: ringkasan, "Did You Know?" dengan sumber, ajakan menghemat air, dan AR awan kecil yang menurunkan hujan dengan bayangan lembut. Thumbnail juga belum ada (memakai sampul bersama).
-- Fakta untuk "Did You Know?": garam tertinggal saat air menguap; uap air tidak terlihat (wujud Plip sebagai uap hanya gambaran cerita); tetes awan terbentuk di sekitar debu kecil dan menyatu; pelangi selalu di seberang matahari; kilat terlihat sebelum guruh terdengar; air bekas cuci tangan dibersihkan sebelum kembali ke sungai dan laut. Periksa di USGS Water Science School dan NASA Climate Kids.
+- Thumbnail (memakai sampul bersama). AR belum dicoba di ponsel Android.
