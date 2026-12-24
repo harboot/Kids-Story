@@ -7,6 +7,7 @@ import { createInvitationScene } from './invitation-scene.js';
 import { createMidnightScene } from './midnight-scene.js';
 import { metadata } from './metadata.js';
 import { createPumpkinScene } from './pumpkin-scene.js';
+import { createSlipperScene } from './slipper-scene.js';
 
 export default {
   ...metadata,
@@ -20,6 +21,7 @@ export default {
       { id: 'ball', build: createBallScene },
       { id: 'midnight', build: createMidnightScene },
       { id: 'pumpkin', build: createPumpkinScene },
+      { id: 'slipper', build: createSlipperScene },
     ] };
   },
 };

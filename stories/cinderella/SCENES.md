@@ -40,6 +40,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `ballroom.js` — aula bundar istana (`BALLROOM`, `stairY`, tamu yang berdansa dengan `guests.dance`, `createFireworks`).
 - `stairs.js` — tangga dan halaman istana, menara jam (`STAIRS`, `stairsY`, `stepSpot`, `tower.ring`, `tower.strike()`, `fountain.dance`, `NUMERALS`).
 - `forest.js` — jalan hutan saat fajar (`FOREST`, `createForest` dengan `rabbits.gather`, `createFawn`).
+- `parlour.js` — ruang tamu bersisi delapan (`PARLOUR`, `PARLOUR.chair`), jadi kamera bisa berputar penuh di dalam ruangan.
 - `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
 - `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
@@ -107,6 +108,13 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
   (pose `hug`).
 - `WONDERS`: `rainbow` (cahaya fajar lewat sepatu menjadi pelangi), `roll` (labu menggelinding dengan tikus di atasnya, `coach.roll`), `friends` (anak rusa dan kelinci).
 
+### Scene 9: The Slipper Fits (`slipper`)
+
+- File: `slipper-scene.js`. Duduk di kursi memakai pose `ride` dan menurunkan `object.position.y` (`seatAt`).
+- Pangeran membawa sepatu kiri, Cinderella menyimpan yang kanan. Letak sepatu pangeran di opening dihitung di `carry` setelah semua tokoh
+  diperbarui. Sesudah opening Cinderella memakai keduanya (`Worn slipper`).
+- `WONDERS`: `tap` (sepatu menari sendiri), `sleigh` (tikus menarik sepatu sebagai kereta luncur), `memory` (gaun pesta kembali untuk satu waltz).
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).

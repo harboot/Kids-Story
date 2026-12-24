@@ -122,6 +122,17 @@ export const SOUNDS = Object.freeze({
   fawn: [tone(74, 79, .16, .024), tone(79, 72, .34, .022, .17), noise(66, 60, .06, .018, .7, 2), noise(66, 60, .06, .018, .9, 2)],
   squirrel: Array.from({ length: 7 }, (_, i) => tone(88 + i % 2 * 3, 82, .05, .017, i * .1 + (i > 3 ? .25 : 0))),
   signpost: [tone(52, 58, .3, .02, 0, .1), tone(58, 51, .36, .018, .34), noise(62, 58, .07, .024, .8, 2)],
+  // The slipper in the parlour.
+  squeeze: [tone(62, 70, .4, .02, 0, .2), tone(64, 73, .4, .022, .5, .2), tone(66, 76, .5, .024, 1, .2)],
+  pop: [tone(60, 84, .09, .036), noise(78, 70, .06, .022), tone(88, 72, .5, .018, .1)],
+  fits: [...bell([72, 76, 79, 84, 88, 91, 96], .022, { step: .09, duration: 1 }), ...bell([60, 67], .02, { step: .02, duration: 1.4, wave: 'triangle' })],
+  cushion: [noise(56, 50, .2, .026), tone(52, 64, .16, .02, .24), tone(54, 66, .16, .018, .6)],
+  harpsichord: bell([60, 67, 72, 76, 74, 71, 72, 79], .02, { step: .15, duration: .35 }),
+  cuckoo: [tone(79, 79, .2, .03), tone(75, 75, .34, .03, .28), tone(79, 79, .2, .026, .95), tone(75, 75, .34, .026, 1.23)],
+  canary: Array.from({ length: 11 }, (_, i) => tone(92 + i % 4 * 2, 96 - i % 3 * 2, .08, .016, i * .1 + (i > 5 ? .2 : 0))),
+  tea: [noise(72, 82, .8, .014, 0, 1.2, .2), ...bell([88, 91, 86], .014, { step: .22, duration: .3 }).map(([p, o, at]) => [p, o, at + .7])],
+  tapping: [...bell([91, 96], .014, { step: .14, duration: .3 }), noise(82, 78, .03, .022, 0, 3), noise(84, 78, .03, .02, .14, 3)],
+  sleigh: Array.from({ length: 12 }, (_, i) => bell([93 + i % 2 * 3], .011, { duration: .2 }).map(([p, o, at]) => [p, o, at + i * .2])).flat(),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
