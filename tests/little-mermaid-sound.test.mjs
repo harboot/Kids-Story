@@ -27,7 +27,7 @@ test('every cue is a list of valid notes', () => {
 });
 
 test('every scene has its own music for several instruments, with changing sections', () => {
-  checkBandMusic(story, MUSIC, { beatsPerBar: 3 });
+  checkBandMusic(story, MUSIC, { beatsPerBar: 3, instruments: 3 });
 });
 
 test('the scene carries its music and every tap plays a sound', () => {

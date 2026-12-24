@@ -3,7 +3,8 @@
 //   checkScaleAndTempo(story, { main, scenery })   size and tempo rules per scene
 //   checkCameraClearance(label, entries)           opening and tap cinematics stay clear
 //   checkMergeSafety(story)                        merged parts (core/merge-parts.js) never change by themselves
-//   checkBandMusic(story, MUSIC, { beatsPerBar })  one varied score per scene (core/score.js); a list allows several metres
+//   checkBandMusic(story, MUSIC, { beatsPerBar })  one varied score per scene (core/score.js); a list allows several metres;
+//                                       `instruments`: fewer for a story with a small band
 // Helpers live in tests/helpers/, which `node --test` does not run on its own.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -252,7 +253,7 @@ export function checkColorMerge(story, id, { faces = false } = {}) {
  * Every scene of a story (its reading page aside) plays its own score of MUSIC, in story
  * order: at least five instruments, an A and a B part, changing leads, whole bars.
  */
-export function checkBandMusic(story, MUSIC, { beatsPerBar }) {
+export function checkBandMusic(story, MUSIC, { beatsPerBar, instruments = 5 }) {
   const loader = createSceneLoader(THREE, { services: { audio: { playCue: () => true } } });
   const factories = story.load().sceneFactories.filter((_, i) => story.scenes[i].kind !== 'reading');
   const scenes = factories.map((factory, i) => {
@@ -267,10 +268,10 @@ export function checkBandMusic(story, MUSIC, { beatsPerBar }) {
     const seconds = scoreSeconds(score), notes = scoreNotes(score);
     assert.ok([beatsPerBar].flat().includes(score.beatsPerBar), `${name} beats per bar`);
     assert.ok(seconds > 35 && seconds < 62, `${name} lasts ${seconds} s before it repeats`);
-    assert.ok(new Set(notes.map(note => note.instrument)).size >= 5, `${name} has at least five instruments`);
+    assert.ok(new Set(notes.map(note => note.instrument)).size >= instruments, `${name} has at least ${instruments} instruments`);
     assert.ok(new Set(score.sections.map(section => section.parts[0].instrument)).size >= 2, `${name} changes who leads`);
-    assert.ok(new Set(score.sections.map(section => section.tunes.song)).size >= 2, `${name} has an A and a B part`);
-    for (const { chords, tunes } of score.sections) for (const [tune, bars] of Object.entries(tunes)) {
+    assert.ok(new Set(score.sections.map(section => section.tunes?.song)).size >= 2, `${name} has an A and a B part`);
+    for (const { chords, tunes = {} } of score.sections) for (const [tune, bars] of Object.entries(tunes)) {
       assert.equal(bars.length, chords.length, `${name} ${tune} has a line for every bar`);
       for (const bar of bars) for (const [at, , beats] of bar) assert.ok(at + beats <= score.beatsPerBar, `${name} ${tune} stays in its bar`);
     }

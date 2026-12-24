@@ -1,7 +1,9 @@
 import { lead, second, play } from '../../core/score-parts.js';
 
-// The background music of "The Little Mermaid" (core/score.js): one waltz melody, her
-// song, returns in every scene with other instruments, another tempo and another mood.
+// The background music of "The Little Mermaid" (core/score.js): only a harp, her humming
+// voice, a soft choir, a music box and the sea. No bass, no drums, and room for silence.
+// One melody, her song, runs through the story. When the witch takes her voice, the voice
+// is gone from the music too: the music box remembers the song, until the last scene.
 // Tunes list one bar per line as [beat, pitch, beats]; 60 is middle C.
 const F = [53, 57, 60], Dm = [50, 57, 62], Bb = [46, 53, 58], C = [48, 55, 60], C7 = [48, 58, 64], Am = [45, 52, 60], Gm = [43, 55, 58];
 const A7 = [45, 55, 61], Eb = [51, 58, 63];
@@ -85,92 +87,89 @@ const DANCE = {
   },
 };
 
-// What the instruments play under the tunes. Voice 0 is the chord's lowest pitch.
-const harpRun = (level = .4) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1], [1, 2, 1], [1.5, 3, 1, 1.1], [2, 4, 1], [2.5, 2, .5, .8]] });
-const harpSlow = (level = .45) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2], [1, 2, 1.5, .8], [2, 4, 1, .9]] });
-const harpRoll = (level = .4) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 1, 3], [.12, 2, 3], [.24, 3, 3], [.36, 4, 3]] });
-const waltz = (instrument, level = .3, more) => ({ instrument, level, pan: .3, pattern: [[1, 1, .6], [1, 2, .6], [2, 1, .5, .8], [2, 2, .5, .8]], ...more });
-const bass = (level = .6) => ({ instrument: 'bass', level, pattern: [[0, 0, 1.8]] });
-const bassWalk = (level = .6) => ({ instrument: 'bass', level, pattern: [[0, 0, .9], [2, 1, .7, .6]] });
-const pad = (level = .16) => ({ instrument: 'strings', level, pan: -.3, pattern: [[0, 1, 3], [0, 2, 3], [0, 3, 3, .7]] });
-const drum = (level = .3) => ({ instrument: 'drum', level, hits: [[0, 43], [2, 50, .5, .45]] });
-const shaker = (level = .1) => ({ instrument: 'shaker', level, pan: .5, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .4]] });
-const waves = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 4, hits: [[0, 60, 11]] });
-const twinkle = (level = .15) => ({ instrument: 'glockenspiel', level, pan: .6, every: 2, transpose: 24, pattern: [[1.5, 1, 1], [2, 2, 1, .8], [2.5, 3, 1, .6]] });
+// The open sea: four wide chords without a tune.
+const SEA = { chords: [[41, 57, 60, 64], [46, 57, 62, 65], [50, 57, 60, 65], [48, 55, 62, 64]] };
+const DEEP = { chords: [[38, 57, 62, 65], [46, 58, 62, 65], [43, 58, 62, 67], [45, 57, 61, 64]] };
 
-const piece = score => Object.freeze({ beatsPerBar: 3, ...score });
+const up = { transpose: 12 }, down = { transpose: -12 };
+/** The harpist's hand sweeps over all the strings. */
+const sweep = (level = .4, every = 1) => ({ instrument: 'harp', level, pan: .3, every, pattern: Array.from({ length: 11 }, (_, i) => [i * .16, i, 1.5, .55 + i * .04]) });
+const harpSlow = (level = .45) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2.5], [1, 2, 1.5, .7], [2, 4, 1, .8]] });
+const harpRoll = (level = .4) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 3], [.1, 1, 3], [.2, 2, 3], [.3, 3, 3], [.4, 4, 3]] });
+const harpStorm = (level = .5) => ({ instrument: 'harp', level, pan: .35, pattern: Array.from({ length: 12 }, (_, i) => [i / 4, [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1][i], .5, i % 3 ? .7 : 1]) });
+const waltz = (instrument, level = .3, more) => ({ instrument, level, pan: .3, pattern: [[0, 0, 1], [1, 1, .6, .8], [1, 2, .6, .8], [2, 1, .5, .6], [2, 2, .5, .6]], ...more });
+const choir = (level = .3) => ({ instrument: 'choir', level, pan: -.2, pattern: [[0, 1, 2.9], [0, 2, 2.9], [0, 3, 2.9, .7]] });
+const deepChoir = (level = .4) => ({ instrument: 'choir', level, pattern: [[0, 1, 2.9], [0, 2, 2.9]], ...down });
+const waves = (level = .9) => ({ instrument: 'wave', level, pan: -.4, every: 2, hits: [[0, 60, 6]] });
+const drops = (level = .16) => ({ instrument: 'glockenspiel', level, pan: .6, every: 2, transpose: 24, pattern: [[1.5, 2, 1], [2.2, 1, 1, .7], [3.4, 3, 1, .5]] });
+
+const piece = score => Object.freeze({ beatsPerBar: 3, room: .24, loudness: .018, ...score });
 
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
-  // Calm blue water: the flute sings, then the marimba plays like bubbles.
-  underTheSea: piece({ beat: .5, sections: [
-    play(SONG_ASK, lead('flute', .75), harpRun(), bass()),
-    play(SONG_ANSWER, lead('marimba', 1), second('flute', .3), harpSlow(), bass(), shaker()),
-    play(LONGING, lead('flute', .75), pad(), harpRun(.45), bass(), twinkle()),
-    play(SONG_ANSWER, lead('musicBox', .7, { transpose: 12 }), second('strings', .3), waltz('marimba', .35), bassWalk(), shaker(), drum(.2)),
+  // Deep blue water, then she begins to hum.
+  underTheSea: piece({ beat: .88, sections: [
+    play(SEA, sweep(.5), choir(.34), waves(.7)),
+    play(SONG_ASK, lead('voice', .9), harpSlow(.4)),
+    play(LONGING, lead('voice', .9), second('voice', .35), sweep(.3, 2), choir(.14)),
   ] }),
-  // The old music box plays her song, and curious marimbas answer.
-  treasures: piece({ beat: .48, transpose: 2, sections: [
-    play(SONG_ASK, lead('musicBox', .9), harpSlow(.35), bass(.45)),
-    play(SONG_ANSWER, lead('musicBox', .9), second('flute', .35), waltz('marimba', .4), bass(), shaker(.08)),
-    play(LONGING, lead('marimba', 1), second('strings', .3), harpRun(.4), bassWalk(), twinkle()),
-    play(SONG_ASK, lead('flute', .7), waltz('musicBox', .22, { transpose: 12 }), harpSlow(.4), bass(), shaker()),
+  // An old music box, all alone at first.
+  treasures: piece({ beat: .78, transpose: 2, loudness: .015, sections: [
+    play(SONG_ASK, lead('musicBox', 1, up)),
+    play(SEA, sweep(.45), choir(.3), drops()),
+    play(SONG_ANSWER, lead('voice', .7), lead('musicBox', .5, { ...up, pan: .4 }), harpRoll(.3)),
   ] }),
-  // A birthday under the stars: lanterns, dancing sailors and bells.
-  birthday: piece({ beat: .42, transpose: 2, sections: [
-    play(SONG_ANSWER, lead('flute', .75), waltz('harp', .4), bassWalk(), shaker(), twinkle()),
-    play(DANCE, lead('marimba', 1), second('strings', .3), waltz('harp', .4), bassWalk(), drum(), shaker(.13)),
-    play(LONGING, lead('flute', .75), pad(.18), harpRun(.45), bass(), twinkle(.15)),
-    play(DANCE, lead('glockenspiel', .5), second('flute', .4), waltz('marimba', .4), bassWalk(), drum(), shaker(.13)),
+  // The birthday on the ship: a bright little dance.
+  birthday: piece({ beat: .46, transpose: 2, loudness: .022, sections: [
+    play(DANCE, lead('harp', 1), waltz('musicBox', .22, up)),
+    play(DANCE, lead('musicBox', .9, up), waltz('harp', .45), drops()),
+    play(LONGING, lead('voice', .85), harpRoll(.4), choir(.16)),
+    play(DANCE, lead('harp', .9, up), second('musicBox', .4), waltz('harp', .4)),
   ] }),
-  // Rolling waves in minor; when she holds him, her own song comes back.
-  storm: piece({ beat: .4, room: .13, sections: [
-    play(STORM, lead('strings', .7), harpRun(.45), bassWalk(.8), drum(.55), waves(.8)),
-    play(STORM, lead('flute', .75), second('strings', .4), harpRun(.45), bassWalk(.8), drum(.55), shaker(.1), waves(.8)),
-    play(LONGING, lead('strings', .7), second('flute', .3), harpRun(.45), bass(.7), drum(.3), waves(.7)),
-    play(STORM, lead('marimba', .9), second('strings', .4), pad(.14), bassWalk(.8), drum(.5), waves(.8)),
+  // The sea roars; the choir is low and the harp tumbles.
+  storm: piece({ beat: .55, loudness: .026, sections: [
+    play(DEEP, sweep(.6), deepChoir(.8), waves(2.4)),
+    play(STORM, lead('voice', .85), harpStorm(), deepChoir(.55), waves(2)),
+    play(LONGING, lead('voice', .95), harpSlow(.4), waves(1.2)),
+    play(STORM, lead('harp', .8, up), harpStorm(.5), deepChoir(.8), waves(2.4)),
   ] }),
-  // A quiet morning on the sand.
-  beach: piece({ beat: .56, transpose: -2, sections: [
-    play(SONG_ASK, lead('harp', .9), pad(.12), bass(.45), waves()),
-    play(SONG_ANSWER, lead('flute', .75), harpSlow(), bass(.5), waves()),
-    play(LONGING, lead('strings', .55), second('harp', .5), harpRun(.35), bass(.5), waves()),
-    play(SONG_ANSWER, lead('flute', .7), second('marimba', .5), harpSlow(), pad(.1), bass(.5), waves()),
+  // Morning on the sand: her voice and the waves, nothing else.
+  beach: piece({ beat: .96, transpose: -2, loudness: .015, sections: [
+    play(SONG_ASK, lead('voice', .9), waves(1.1)),
+    play(SONG_ANSWER, lead('harp', .9), waves(.8), choir(.12)),
+    play(SEA, sweep(.35), waves(1), choir(.22)),
   ] }),
-  // Evening lights over the water: she dreams of the palace.
-  palace: piece({ beat: .56, room: .13, sections: [
-    play(LONGING, lead('flute', .7), harpRoll(), pad(.12), bass(.5)),
-    play(SONG_ASK, lead('musicBox', .8), second('strings', .35), harpSlow(.4), bass(.5), twinkle(.09)),
-    play(LONGING, lead('strings', .6), second('flute', .35), harpRun(.4), bass(.55), twinkle(.1)),
-    play(SONG_ANSWER, lead('harp', .9), second('strings', .3), pad(.1), bass(.5)),
+  // Evening lights over the water.
+  palace: piece({ beat: .9, loudness: .016, sections: [
+    play(LONGING, lead('voice', .85), harpRoll(.45)),
+    play(SEA, sweep(.4), choir(.32), drops()),
+    play(SONG_ANSWER, lead('harp', .9), second('choir', .4), drops(.12)),
   ] }),
-  // The witch tiptoes on low marimbas; then the voice leaves on a music box.
-  cave: piece({ beat: .46, room: .15, sections: [
-    play(WITCH, lead('marimba', 1), { instrument: 'bass', level: .6, pattern: [[0, 0, .6], [2, 1, .5, .6]] }, shaker(.07)),
-    play(WITCH, lead('marimba', .9), lead('musicBox', .35, { transpose: 12, pan: .4 }), pad(.14), bassWalk(), drum(.3), shaker(.08)),
-    play(LONGING, lead('flute', .75), harpRun(.4), pad(.12), bass(.5)),
-    play(SONG_ASK, lead('musicBox', .8, { transpose: 12 }), second('strings', .28), harpRoll(.3), bass(.4)),
+  // The witch plucks low strings. Then the voice sings once more, and is gone.
+  cave: piece({ beat: .58, room: .32, loudness: .017, sections: [
+    play(WITCH, lead('harp', 1.1), drops(.2)),
+    play(WITCH, lead('musicBox', .7), lead('harp', .6, down), deepChoir(.4)),
+    play(SONG_ASK, lead('voice', .95), harpSlow(.25)),
+    play(SONG_ASK, lead('musicBox', .8, up)),
   ] }),
-  // The palace orchestra: she dances and everyone smiles.
-  garden: piece({ beat: .37, transpose: 2, sections: [
-    play(DANCE, lead('flute', .75), waltz('harp', .45), bassWalk(), shaker()),
-    play(DANCE, lead('strings', .6), second('flute', .4), waltz('marimba', .4), bassWalk(.7), drum(), shaker(.12)),
-    play(SONG_ANSWER, lead('marimba', 1), second('strings', .35), waltz('harp', .45), bassWalk(), drum(.25), twinkle()),
-    play(LONGING, lead('flute', .7), pad(.16), harpRun(.45), bass(), twinkle(.1)),
-    play(DANCE, lead('flute', .6), lead('glockenspiel', .3, { pan: .4 }), second('strings', .35), waltz('harp', .45), bassWalk(.7), drum(), shaker(.12)),
+  // The palace dances. She has no voice: only harp and music box from here on.
+  garden: piece({ beat: .4, transpose: 2, loudness: .023, sections: [
+    play(DANCE, lead('harp', 1, up), waltz('harp', .5)),
+    play(DANCE, lead('musicBox', .9, up), waltz('harp', .5), drops()),
+    play(SONG_ANSWER, lead('musicBox', .8, up), harpRoll(.35)),
+    play(DANCE, lead('harp', .9), lead('musicBox', .5, { ...up, pan: .4 }), waltz('harp', .45), drops()),
   ] }),
-  // A party for everyone else: a dance, then her own quiet song in between.
-  party: piece({ beat: .44, sections: [
-    play(DANCE, lead('marimba', 1), waltz('harp', .4), bassWalk(), drum(.25), shaker()),
-    play(SONG_ASK, lead('flute', .75), pad(.15), harpSlow(.4), bass(.5)),
-    play(LONGING, lead('strings', .6), second('harp', .5), harpRun(.35), bass(.55)),
-    play(DANCE, lead('flute', .65), second('strings', .35), waltz('marimba', .35), bassWalk(), drum(.22), shaker()),
+  // Everybody dances, and in between there is her own quiet song.
+  party: piece({ beat: .45, loudness: .02, sections: [
+    play(DANCE, lead('musicBox', .9, up), waltz('harp', .5)),
+    play(SONG_ASK, lead('musicBox', .8, up)),
+    play(LONGING, lead('harp', .9), choir(.22), waves(.7)),
+    play(DANCE, lead('harp', 1, up), waltz('musicBox', .2, up), waltz('harp', .35)),
   ] }),
-  // Sunrise: light as air, and higher than before.
-  air: piece({ beat: .54, transpose: 4, room: .16, sections: [
-    play(SONG_ASK, lead('harp', .9), pad(.14), bass(.4), twinkle(.09)),
-    play(LONGING, lead('flute', .7), pad(.16), harpRun(.42), bass(.5), twinkle(.12)),
-    play(SONG_ANSWER, lead('strings', .55), lead('musicBox', .4, { transpose: 12, pan: .4 }), harpRun(.42), bass(.5)),
-    play(SONG_ANSWER, lead('flute', .7), second('strings', .35), harpRoll(.42), bass(.5), twinkle(.12)),
+  // Light as air: her voice is back, and it is not alone.
+  air: piece({ beat: .88, transpose: 4, room: .3, sections: [
+    play(SEA, sweep(.45), choir(.5), drops()),
+    play(SONG_ANSWER, lead('voice', .9), second('voice', .45), harpRoll(.4), choir(.18)),
+    play(LONGING, lead('voice', .7), lead('choir', .3, up), sweep(.35), drops(.18)),
   ] }),
 });
