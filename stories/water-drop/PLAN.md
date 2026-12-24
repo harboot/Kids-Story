@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–6 selesai dibuat** (2026-12-24 WIB). Scene 7–10 dan penutup belum.
+Status: **persiapan dan scene 1–7 selesai dibuat** (2026-12-24 WIB). Scene 8–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -21,7 +21,7 @@ Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per 
 - **Plop**, sahabatnya: lebih kecil, lebih bulat, dan berwarna toska. Ada di setiap scene.
 - **Matahari** dengan wajah ramah. Ia muncul lagi setiap kali air dihangatkan.
 - Tetes-tetes kecil lain tanpa nama; di scene 3 mereka berkumpul menjadi awan.
-- Tamu per scene: hewan laut (1), angin (4), awan guruh Rumble dan hewan gunung (5), pohon, cacing, dan penghuni tanah lain (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
+- Tamu per scene: hewan laut (1), angin (4), awan guruh Rumble dan hewan gunung (5), pohon, cacing, dan penghuni tanah lain (6), hewan sungai (7), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
 
 ## 3. Scene
 
@@ -85,9 +85,13 @@ scene6: Under the Forest (`roots`) — selesai
   kristal, tikus di gudang makanan, amonit.
 - Teks: "Plop! Plip sinks into the soft ground. The thirsty tree roots take a big drink."
 
-scene7: The River Slide (`river`)
+scene7: The River Slide (`river`) — selesai
 - Lokasi: mata air di antara batu, sungai pegunungan, dan air terjun.
-- Cinematic: Plip muncul di mata air → meluncur di sungai → melewati berang-berang → air terjun!
+- Cinematic (13,9 detik): Plip dan Plop muncul di mata air → meluncur di sungai yang berkelok → melompati batang kayu → berhenti sebentar
+  di tepi → terjun bersama air terjun ke kolam → bersorak.
+- Klik Plip, bergantian: naik perahu daun dua putaran; memantul di atas air mancur; menyelam lalu melompat sambil salto dua kali.
+- Klik lain: Plop, tetes-tetes kecil, air terjun, matahari, ikan salmon, berang-berang air yang bermain kerikil, berang-berang di
+  sarangnya, beruang, burung raja udang, bangau abu-abu, rusa dan anaknya, rakun, capung.
 - Teks: "Bubble, bubble, here is the spring! Plip slides down the river and over the waterfall. Wheee!"
 
 scene8: Water for the Village (`village`)

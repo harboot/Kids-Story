@@ -20,11 +20,16 @@ import { RAIN_PLACES, RUMBLE, SWALLOWS, flashAt } from '../stories/water-drop/ra
 import { ROOTS_INTRO, ROOTS_POSE, ROOTS_STEPS as TS, TRICKS as ROOTS_TRICKS, TRICK_CINEMATICS as ROOTS_CINEMATICS, rootsGround } from '../stories/water-drop/roots-scene.js';
 import { SOIL_PLACES } from '../stories/water-drop/soil-friends.js';
 import { DEPTH, WALL } from '../stories/water-drop/soil.js';
+import { RIVER_INTRO, RIVER_POSE, RIVER_STEPS as VS, TRICKS as RIVER_TRICKS, TRICK_CINEMATICS as RIVER_CINEMATICS, courseAt, riverGround } from '../stories/water-drop/river-scene.js';
+import { DRAGONFLIES, RIVER_PLACES } from '../stories/water-drop/river-friends.js';
+import { EDGE, SPRING, TOP, lowAt, riverX, valleyAt } from '../stories/water-drop/river.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { createStoryIntro } from '../core/story-intro.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -92,7 +97,7 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS], [6, 'river', VS, RIVER_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
   const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks', 'Swallows'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -374,4 +379,52 @@ test('roots: the sip, the soaking and the glow take turns', () => {
 test('roots: with reduced motion the scene opens in the hollow', () => {
   const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('Soil and forest').position.y, 0); assert.ok(!scene.scene.getObjectByName('Forest').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`river: the cameras clear the pool, and the animals keep off the ring (scale ${scale})`, () => {
+  for (const plan of [RIVER_INTRO, ...Object.values(RIVER_CINEMATICS)]) assertCameraClear(plan, riverGround, 30, scale, RIVER_POSE);
+  for (const [name, [x, z]] of Object.entries(RIVER_PLACES)) assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name);
+  assert.ok(DRAGONFLIES.radius > 7.9 + 4);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`river: the camera that travels down the valley stays above the land (scale ${scale})`, () => {
+  const orbit = createSceneOrbit(RIVER_POSE), intro = createStoryIntro(RIVER_INTRO); orbit.setDistanceScale(scale); intro.play();
+  for (let frame = 0; frame < VS.settle * 60; frame++) {
+    const { position } = intro.apply(orbit.pose(), scale), [x, y, z] = courseAt(frame / 60).map((v, i) => v + position[i]), land = z < EDGE ? valleyAt(x - riverX(z), z) : lowAt(x, z);
+    assert.ok(y > land + .9, `${(frame / 60).toFixed(2)} s: camera ${y.toFixed(1)}, land ${land.toFixed(1)}`); if (z < EDGE) assert.ok(Math.abs(x - riverX(z)) < 7.2, `${(frame / 60).toFixed(2)} s: between the trees`); intro.update(1 / 60);
+  }
+});
+
+test('river: from the spring down the river and over the waterfall into the pool; twice', () => {
+  assert.equal(courseAt(0)[2], SPRING); assert.deepEqual(courseAt(VS.settle).map(v => Math.abs(v)), [0, 0, 0]);
+  let last = courseAt(0); for (let t = 0; t < VS.settle; t += 1 / 60) { const at = courseAt(t); assert.ok(at[2] >= last[2] - 1e-9 && at[1] <= last[1] + 1e-9, 'always down'); assert.ok(Math.hypot(...at.map((v, i) => v - last[i])) < .5, `no jump at ${t.toFixed(2)}`); last = at; }
+  const b = open(6), world = b.find('River valley'), plip = b.find('Plip'), friends = b.find('Little drops');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.3); assert.ok(plip.position.y < -2 && !friends.visible, 'still in the spring'); to(VS.rise[1] + .1); assert.ok(plip.position.y > -.1);
+    to(VS.teeter[0] + .4); assert.ok(Math.abs(world.position.y + TOP) < .1, 'at the edge'); to(VS.settle + .2); assert.ok(world.position.length() < 1e-9 && friends.visible && plip.position.y > -.1);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('river: land and water face up, the cliff and the waterfall face the pool', () => {
+  const b = open(6), check = (name, keep) => { const { geometry: g } = b.find(name), at = g.attributes.position, n = g.index ? g.index.count : at.count, [p, q, r] = [0, 1, 2].map(() => new THREE.Vector3()); for (let i = 0; i < n; i += 3) { [p, q, r].forEach((v, k) => v.fromBufferAttribute(at, g.index ? g.index.getX(i + k) : i + k)); const face = q.sub(p).cross(r.sub(p)); if (face.length() > 1e-5) assert.ok(keep(face.normalize()), `${name} triangle ${i / 3}`); } };
+  for (const name of ['High valley', 'Low ground', 'River', 'Pool', 'Leaving river']) check(name, n => n.y > 0); check('Cliff', n => n.z > 0); check('Falling water', n => n.z > 0 || n.y > 0); b.loader.unload();
+});
+
+test('river: the boat, the fountain and the leaps take turns', () => {
+  const b = open(6), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(VS.settle + 1);
+  for (const name of [...RIVER_TRICKS.order, 'boat']) {
+    const I = RIVER_TRICKS[name]; assert.equal(plip.cinematic(), RIVER_CINEMATICS[name]); plip.onTap({}); let high = 0, low = 0, boat = false, jet = false;
+    for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); low = Math.min(low, body.position.y); boat ||= b.find('Leaf boat').visible; jet ||= b.find('Fountain').visible; }
+    assert.equal(boat, name === 'boat'); assert.equal(jet, name === 'fountain'); if (name === 'fountain') assert.ok(high > 4.4); if (name === 'leaps') assert.ok(high > 2.5 && low < -2.1, `${high} ${low}`);
+    assert.ok(Math.hypot(body.position.x, body.position.z) < 1e-6 && Math.abs(body.position.y) < .1 && !b.find('Leaf boat').visible && !b.find('Fountain').visible, `${name}: home again`);
+  }
+  b.loader.unload();
+});
+
+test('river: with reduced motion the scene opens in the pool below the waterfall', () => {
+  const scene = FACTORIES[6].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('River valley').position.length() < 1e-9);
 });
