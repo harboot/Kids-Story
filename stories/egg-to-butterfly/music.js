@@ -24,6 +24,9 @@ export const DUSK = theme(3, [D, G, D, A, Bm, G, A, D],
 /** A lullaby that rocks between two notes. */
 export const LULLABY = theme(3, [D, G, D, A, Bm, G, A, D],
   '78:2 74 | 79:2 74 | 78 81 78 | 76:3 | 78:2 74 | 83:2 79 | 76 78 73 | 74:3');
+/** Her wings unfold: every bar reaches a little higher. */
+export const UNFOLD = theme(3, [D, Em, G, A, Bm, G, A, D],
+  '69:2 74 | 71:2 76 | 74:2 79 | 76:3 | 78:2 83 | 81 79 78 | 76:2 73 | 74:3');
 
 const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
 const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
@@ -85,5 +88,12 @@ export const MUSIC = Object.freeze({
     play(LULLABY, lead('flute', .42), second('clarinet', .22), harp(), bass(.36), dew(.12)),
     play(MILA, lead('cello', .44, { transpose: -12 }), lead('musicBox', .3, { transpose: 12, pan: .4 }), harp(), pad(.12), bass(.36)),
     play(LULLABY, lead('oboe', .44), second('strings', .2), guitar(.24), bass(.36), dew(.1)),
+  ] }),
+  // Mist, then light: the tune opens slowly, like her wings.
+  emerge: piece({ beat: .43, room: .15, sections: [
+    play(UNFOLD, lead('clarinet', .42), harp(.24), pad(.12), dew(.12)),
+    play(UNFOLD, lead('fiddle', .38), second('cello', .26, { transpose: -12 }), harp(), bass(.36)),
+    play(MILA, lead('flute', .48), second('horn', .22), harp(), pad(.12), bass(), dew()),
+    play(UNFOLD, lead('oboe', .44), second('strings', .24), guitar(), bass(), shaker()),
   ] }),
 });

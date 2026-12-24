@@ -74,3 +74,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `days.js`: `days.set(sudut)` meletakkan matahari, bulan, dan bintang, lalu mengembalikan seberapa malam (0..1). `light(k)` mewarnai langit.
 - `tree.season` (0 semi .. 1 panas) di `orchard.js`: bunga hilang, apel tumbuh dan memerah. `addTreeLife` punya pilihan `only`.
 - `CLEAR`: seberapa bening kepompong saat bermain. `WONDERS`: `peek`, `disco`, `dream`.
+
+## Scene 8 — Crumpled Wings (`emerge-scene.js`, `morning.js`)
+
+- `butterfly.js`: `wrinkle` (1 kecil dan kusut .. 0 lebar) menggambar ulang bentuk sayap; `fold` + `folding` memegang sayap pada satu sudut (negatif = di depan badan); `sweep` ke belakang; `gaze`, `look`, `face` untuk kepala. Pakai lagi di scene 9 dan 10.
+- `chrysalis.js` dengan `door: true` punya pintu depan (`open`); `empty` menyembunyikan kupu-kupu di dalamnya.
+- `UPRIGHT`: kemiringan saat ia berpegangan dengan kepala di atas. `resting()`: sayap membuka dan menutup pelan saat bermain.
+- `morning.js`: `createMist` dan benda pagi. `light(k)`: kabut (0) ke matahari (1). `WONDERS`: `fan`, `shine`, `peekaboo`.
