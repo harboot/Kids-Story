@@ -1,5 +1,5 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
@@ -10,6 +10,7 @@ import { createStorySound } from './audio.js';
 import { BALLROOM, ballroomGround, createBallroom, createFireworks, stairY } from './ballroom.js';
 import { cinderellaPose } from './camera.js';
 import { mount } from './horse.js';
+import { createGuests } from './guests.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { HOLD, createPerson } from './people.js';
@@ -29,7 +30,7 @@ export const BALL_LAYOUT = Object.freeze({
 const L = BALL_LAYOUT, FAMILY = ['stepmother', 'prunella', 'marigold'];
 export const BALL_STEPS = Object.freeze({ down: [.2, 4], hush: [.2, 6.6], meet: [2.4, 4.3], bow: [4.2, 5.5], curtsy: [5, 6], take: [6, 6.7], dance: [6.6, 12.3], thanks: [12.4, 13.3], settle: 13.8 });
 const S = BALL_STEPS, FOOT = Object.freeze([0, -5.7]);
-export const ballGround = (x, z) => (FAMILY.some(who => Math.hypot(x - L[who].x, z - L[who].z) < .8) || Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2.1 : ballroomGround(x, z));
+export const ballGround = (x, z) => (FAMILY.some(who => Math.hypot(x - L[who].x, z - L[who].z) < .8) ? 2.1 : Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2.35 : ballroomGround(x, z));
 export const BALL_POSE = cinderellaPose(HOME, { orbitGround: ballGround });
 export const BALL_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
@@ -65,6 +66,7 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   const person = (who, home = L[who]) => createPerson(THREE, scene, kit, who, { ...home, sound });
   const heroine = person('ball', L.cinderella), prince = person('prince'), king = person('king', { x: 0, z: 0, yaw: 0 }), family = FAMILY.map(who => person(who)), [stepmother, prunella, marigold] = family;
   const seat = new THREE.Group(); seat.name = 'King seat'; seat.position.set(BALLROOM.throne.x, 1, BALLROOM.throne.z); seat.rotation.y = BALLROOM.throne.yaw; scene.add(seat); mount(THREE, seat, king);
+  const company = createGuests(THREE, scene, kit, { spots: BALLROOM.company, sound });
   const mice = createMice(THREE, scene, kit, { sound }), sparkles = createSparkles(THREE, scene, { count: 100, fog: false }), petals = createInstances(THREE, scene, 'Falling petals', new THREE.IcosahedronGeometry(.075, 0).scale(1, .3, 1.4), kit.matte(0xf8a8c0), PETALS);
 
   const home = L.cinderella, [bx, bz] = BALLROOM.buffet;
@@ -92,7 +94,7 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
 
   /** Everybody as they are during play. */
   function rest() {
-    for (const one of [heroine, prince, king, ...family]) resetTravel(one.travel); king.travel.ride = 1; prunella.travel.fan = .7; heroine.object.position.y = 0;
+    for (const one of [heroine, prince, king, ...family]) resetTravel(one.travel); king.travel.ride = 1; prunella.travel.fan = .7; heroine.object.position.y = 0; company.clap = company.wave = company.gaze = company.hop = 0;
     hall.guests.dance = .55; hall.guests.hush = 0; mice.eat = mice.dance = mice.cheer = 0; mice.speed = 4.4; mice.go(hiding); fireworks.show(-1); rain(0);
   }
   function rain(amount) {
@@ -111,7 +113,7 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     heroine.object.position.y = stairY(H.z);
     const held = hold(t, [S.take[0], S.dance[1] - .1], .6); H.waltz = P.lead = held; P.bow = Math.max(hold(t, S.bow, .5), hold(t, S.thanks, .4)); H.curtsy = Math.max(hold(t, S.curtsy, .45), hold(t, S.thanks, .4));
     hall.guests.hush = hold(t, S.hush, .4); hall.guests.dance = .55 + .45 * hold(t, [S.dance[0] + .8, S.dance[1]], .8) - .55 * hold(t, [-1, S.dance[0]], .8);
-    king.travel.clap = hold(t, [S.dance[0] + .6, 13], .7); marigold.travel.gasp = hold(t, [.6, 5], .7); prunella.travel.gasp = hold(t, [1, 4.6], .7); prunella.travel.fan = .7 * hold(t, [5.4, 20], .6); stepmother.travel.gasp = hold(t, [1.4, 5.4], .7); stepmother.travel.hips = hold(t, [7.4, 12], .7);
+    company.clap = Math.max(.8 * hold(t, [S.dance[0] + .6, 8.6], .7), hold(t, S.thanks, .5)); company.hop = .6 * hold(t, [S.dance[0] + .8, S.dance[1]], .8); company.wave = hold(t, S.thanks, .5); king.travel.clap = hold(t, [S.dance[0] + .6, 13], .7); marigold.travel.gasp = hold(t, [.6, 5], .7); prunella.travel.gasp = hold(t, [1, 4.6], .7); prunella.travel.fan = .7 * hold(t, [5.4, 20], .6); stepmother.travel.gasp = hold(t, [1.4, 5.4], .7); stepmother.travel.hips = hold(t, [7.4, 12], .7);
     if (t > .3 && t < S.down[1] && Math.floor(t * 5) !== Math.floor((t - dt) * 5)) sparkle(H.x, heroine.object.position.y + .3, H.z, { amount: 3, spread: .9, speed: .3, size: .11, tint: 0xfff0b0 });
     if (clock.passed(.05)) sound('sparkle');
     if (clock.passed(.6)) sound('crowd');
@@ -129,18 +131,18 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     if (now === 'petals') { // the whole hall waltzes, and petals fall from the dome
       const turned = smooth(span(n, W.dance)), base = L.prince.yaw, held = hold(n, [W.take[0], W.dance[1]], .6), way = turned * TAU; place(middle[0] - W.radius * Math.sin(way) * .8, middle[1] - W.radius * (1 - Math.cos(way)) * .8, base + W.turns * TAU * turned);
       if (n < W.dance[0]) face(turnToward(couple.heading, base + Math.PI, dt, 4), base); else if (n < W.dance[1]) face(base + Math.PI + W.turns * TAU * turned, base + W.turns * TAU * turned); else face(turnToward(couple.heading, n > W.thanks[1] - .3 ? home.yaw : base + Math.PI, dt, 3), base);
-      H.waltz = P.lead = held; H.curtsy = P.bow = hold(n, W.thanks, .4); hall.guests.dance = .55 + .45 * hold(n, W.dance, .8); rain(hold(n, [.8, 8], 1)); king.travel.clap = hold(n, [1.4, 7.6], .7); marigold.travel.hop = hold(n, [2, 6.6], .5); prunella.travel.fan = .7;
+      H.waltz = P.lead = held; H.curtsy = P.bow = hold(n, W.thanks, .4); hall.guests.dance = .55 + .45 * hold(n, W.dance, .8); rain(hold(n, [.8, 8], 1)); company.hop = hold(n, W.dance, .8); company.clap = hold(n, [7.8, 9], .5); king.travel.clap = hold(n, [1.4, 7.6], .7); marigold.travel.hop = hold(n, [2, 6.6], .5); prunella.travel.fan = .7;
       if (wonder.passed(.7) || wonder.passed(4.2)) sound('waltz');
       if (wonder.passed(1)) sound('petals');
       if (wonder.passed(W.thanks[0])) sound('applause');
     } else { // for the other two they stand side by side
       let want = home.yaw; place(middle[0], middle[1], L.prince.yaw); let his = L.prince.yaw;
       if (now === 'fireworks') { // everybody looks up through the dome
-        const up = hold(n, W.gaze, .7); want = up > .1 ? Math.PI - .5 : home.yaw; his = up > .1 ? Math.PI + .3 : L.prince.yaw; H.gaze = P.gaze = up; for (const one of family) one.travel.gaze = up; H.gasp = hold(n, [1.6, 3.4], .7); P.point = hold(n, [1.4, 3.2], .7); king.travel.gaze = up; king.travel.clap = hold(n, [3.6, 7.4], .7); hall.guests.dance = .55 * (1 - up); hall.guests.hush = up; fireworks.show(n - W.show);
+        const up = hold(n, W.gaze, .7); want = up > .1 ? Math.PI - .5 : home.yaw; his = up > .1 ? Math.PI + .3 : L.prince.yaw; H.gaze = P.gaze = up; for (const one of family) one.travel.gaze = up; H.gasp = hold(n, [1.6, 3.4], .7); P.point = hold(n, [1.4, 3.2], .7); king.travel.gaze = up; king.travel.clap = hold(n, [3.6, 7.4], .7); hall.guests.dance = .55 * (1 - up); hall.guests.hush = up; company.gaze = up; company.wave = hold(n, [3.6, 7.4], .7); fireworks.show(n - W.show);
         for (let i = 0; i < 5; i++) if (wonder.passed(W.show + i * .9)) sound('firework'); if (wonder.passed(7.2)) sound('applause');
       } else { // the mice slip out from under the buffet and dance round the pair
         want = hold(n, [.6, 7.6], .2) > .5 ? -.35 : home.yaw; if (n > W.out && n < W.ring[0]) mice.go(inRing(-1.6)); else if (n >= W.ring[0] && n < W.ring[1]) { mice.speed = 3.4; mice.go(inRing(-1.6 - 1.1 * (n - W.ring[0]))); } else if (n >= W.back) { mice.speed = 5; mice.go(hiding); }
-        mice.dance = hold(n, W.ring, .4); H.laugh = hold(n, [2.4, 4.4], .7); H.curtsy = hold(n, [6.6, 7.5], .45); P.clap = hold(n, [2.6, 6.6], .7); marigold.travel.hop = hold(n, [1.4, 4.6], .4); marigold.travel.gasp = hold(n, [1.4, 4.6], .7); stepmother.travel.wag = hold(n, [2, 4.6], .7); king.travel.laugh = hold(n, [2.4, 6.6], .7);
+        mice.dance = hold(n, W.ring, .4); H.laugh = hold(n, [2.4, 4.4], .7); H.curtsy = hold(n, [6.6, 7.5], .45); P.clap = company.clap = hold(n, [2.6, 6.6], .7); marigold.travel.hop = hold(n, [1.4, 4.6], .4); marigold.travel.gasp = hold(n, [1.4, 4.6], .7); stepmother.travel.wag = hold(n, [2, 4.6], .7); king.travel.laugh = hold(n, [2.4, 6.6], .7);
         if (wonder.passed(W.out) || wonder.passed(W.back)) sound('scurry');
         if (wonder.passed(1.6)) sound('squeak');
         if (wonder.passed(W.ring[0])) { sound('tower'); sparkle(middle[0], .4, middle[1], { amount: 18, ring: 1.5, tint: 0xffe08a }); }
@@ -154,17 +156,17 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
     if (!clock.settled) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
-    for (const thing of [heroine, prince, king, ...family, mice, hall, sky, sparkles]) thing.update(step);
+    for (const thing of [heroine, prince, king, ...family, mice, company, hall, sky, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, wonder, heroine, prince, king, ...family, hall, sky]) thing.reset();
+    for (const thing of [clock, wonder, heroine, prince, king, ...family, hall, company, sky]) thing.reset();
     sparkles.clear(); next = time = 0; now = WONDERS.order[0]; couple.heading = home.yaw; couple.his = L.prince.yaw; rest(); mice.reset(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i < 4; }); update(0);
   }
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene); // many guests: fewer draw calls on phones
   return template.complete({ update, reset, music: MUSIC.ball, tapTargets: [
     { ...targetOf(heroine), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
-    ...[prince, king, ...family, mice, ...hall.targets].map(targetOf),
+    ...[prince, king, ...family, mice, company, ...hall.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
