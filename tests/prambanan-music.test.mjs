@@ -6,7 +6,7 @@ import { gending, slendro, pelog } from '../core/gamelan.js';
 import { checkBandMusic } from './helpers/story-checks.mjs';
 
 test('every scene has its own music for several instruments, with changing sections', () => {
-  checkBandMusic(story, MUSIC, { beatsPerBar: 4 });
+  checkBandMusic(story, MUSIC, { beatsPerBar: 4, instruments: 3 });
 });
 
 test('number notation becomes gamelan parts that lean on the last beat', () => {

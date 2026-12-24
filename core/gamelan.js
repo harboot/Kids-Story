@@ -46,6 +46,9 @@ export function gending(tuning, { balungan, song }, base = 60) {
       peking: skeleton.map(bar => bar.flatMap((step, i) => [[i, pitch(step), .5], [i + .5, pitch(step), .5, .8]])),
       bonang: skeleton.map(([a, b, c, d]) => [a, b, a, b, c, d, c, d].map((step, i) => [i / 2, pitch(step), .5, i % 2 ? .8 : 1])),
       gambang: skeleton.map(bar => bar.flatMap((step, i) => [step, step + 1, step, step - 1].map((s, k) => [i + k / 4, pitch(s), .25, k ? .7 : 1]))),
+      // Two players share one quick line: each fills the other's gaps (imbal).
+      imbalOne: goals.map(goal => Array.from({ length: 8 }, (_, i) => [i / 2, pitch(goal + (i % 2 ? 2 : 0)), .25, i % 4 ? .8 : 1])),
+      imbalTwo: goals.map(goal => Array.from({ length: 8 }, (_, i) => [i / 2 + .25, pitch(goal + (i % 2 ? 3 : 1)), .25, .8])),
       kenong: goals.map((goal, i) => (i % 2 ? [[3, pitch(goal), 1]] : [])),
       kempul: goals.map((goal, i) => (i % 2 || !i ? [] : [[3, below(pitch(goal), 60), 1]])),
       gong: goals.map((goal, i) => (i === last ? [[3, below(pitch(goal), 48), 1]] : [])),
@@ -59,6 +62,7 @@ export const saron = (level = .4) => part('saron', 'balungan', level, { pan: -.2
 export const slenthem = (level = .3) => part('gender', 'balungan', level, { transpose: -12 });
 export const peking = (level = .16) => part('saron', 'peking', level, { pan: .4, transpose: 12 });
 export const bonang = (level = .3) => part('talempong', 'bonang', level, { pan: .45 });
+export const imbal = (level = .4) => [part('saron', 'imbalOne', level, { pan: -.7 }), part('saron', 'imbalTwo', level, { pan: .7 })];
 export const gambang = (level = .22) => part('garantung', 'gambang', level, { pan: -.45 });
 export const gongs = (level = .6) => [part('gongAgeng', 'gong', level * 1.5), part('gong', 'kempul', level * .8, { pan: .2 }), part('kenong', 'kenong', level * .8, { pan: -.3 })];
 export const kethuk = (level = .2) => ({ instrument: 'kethuk', level, pan: .3, hits: [[0, 58], [2, 58]] });

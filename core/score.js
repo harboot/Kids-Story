@@ -110,7 +110,7 @@ export function* renderSteps(score, rate = SCORE_RATE) {
 
 /** The opening bars of a score, about `seconds` long, as a small score of its own. */
 export function excerpt(score, seconds = 5) {
-  const [{ chords, tunes, parts }] = score.sections, bars = Math.max(1, Math.round(seconds / (score.beat * score.beatsPerBar)));
+  const [{ chords, tunes = {}, parts }] = score.sections, bars = Math.max(1, Math.round(seconds / (score.beat * score.beatsPerBar)));
   const cut = Object.fromEntries(Object.entries(tunes).map(([name, tune]) => [name, tune.slice(0, bars)]));
   return { ...score, sections: [{ chords: chords.slice(0, bars), tunes: cut, parts }] };
 }

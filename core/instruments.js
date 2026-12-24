@@ -26,13 +26,14 @@ const STRUCK = {
   gongAgeng: { gain: 1, attack: .012, ring: 2.4, lowRing: 0, partials: [[1, 1, 3.6], [1.008, .5, 3.6], [2, .55, 2.6], [2.76, .24, 1.6], [3.7, .14, 1], [5.2, .08, .5]] }, // the big gong, which rings on
   kenong: { gain: 1.2, attack: .004, ring: 1.4, lowRing: 0, partials: [[1, 1, 2], [1.52, .3, 1], [2.72, .22, .6], [4.1, .1, .25]] },
   kethuk: { gain: 1.8, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .17], [1.52, .5, .12], [2.7, .2, .06]] },
-  saron: { gain: 1.5, attack: .002, ring: .3, lowRing: .3, partials: [[1, 1, 1.2], [2.76, .34, .4], [5.4, .16, .14]] }, // bronze bars, damped after the note
+  saron: { gain: 1.3, attack: .002, ring: .3, lowRing: .3, partials: [[1, 1, 1.2], [1.004, .5, 1.2], [2.76, .34, .4], [2.78, .2, .4], [5.4, .16, .14]] }, // bronze bars, damped after the note
   gender: { gain: 1.35, attack: .008, ring: 1, lowRing: .3, partials: [[1, 1, 2.2], [2.02, .1, .9], [4.1, .05, .3]] }, // soft bronze bars over tubes
   hasapi: { gain: 1.35, attack: .002, ring: 0, lowRing: .35, partials: [[1, 1, .8], [2.003, .8, .55], [3.01, .6, .4], [4.02, .3, .28], [5.03, .24, .2], [6.05, .12, .14]] }, // a small two-stringed lute
   garantung: { gain: 1.9, attack: .002, ring: 1, lowRing: .35, partials: [[1, 1, .38], [2.7, .32, .13], [5.3, .12, .05]] }, // a wooden xylophone
   taganing: { gain: 2.2, attack: .003, ring: 1, lowRing: .3, partials: [[1, 1, .34], [1.59, .5, .2], [2.14, .3, .13], [2.9, .16, .08]] }, // tuned drums
   hesek: { gain: 1.4, attack: .001, ring: 1, lowRing: 0, partials: [[1, 1, .13], [2.32, .5, .08], [3.9, .2, .05]] }, // a tapped bottle or iron
   angklung: { gain: 1.7, attack: .003, ring: 0, lowRing: .3, partials: [[1, 1, .34], [2, .6, .26], [3.02, .1, .1], [5.1, .06, .05]] }, // bamboo tubes in octaves, shaken
+  anvil: { gain: 1.1, attack: .001, ring: 1, lowRing: 0, partials: [[1, 1, .8], [1.58, .7, .55], [2.9, .5, .35], [4.2, .3, .2]] },
   woodblock: { gain: 2.2, attack: .002, ring: 1, lowRing: 0, partials: [[1, 1, .09], [2.42, .5, .06], [4.1, .2, .03]] },
   guzheng: { gain: 1.2, attack: .002, ring: 1, lowRing: .45, partials: [[1, 1, 1.5], [2.002, .75, 1.1], [3.006, .5, .8], [4.012, .3, .5], [5.02, .2, .36], [6.03, .14, .26], [7.04, .1, .18]] }, // a long zither
   yangqin: { gain: 1.15, attack: .002, ring: .6, lowRing: .35, partials: [[1, 1, 1.1], [1.004, .6, 1.1], [2.005, .6, .7], [3.01, .3, .45], [4.02, .26, .32], [6.04, .12, .18]] }, // strings struck with bamboo
@@ -144,6 +145,8 @@ const SUNG = {
   oboe: { gain: .56, attack: .04, release: .09, vibrato: .004, hiss: .01, overtones: [.6, .95, 1, .5, .36, .26, .16, .1, .06] },
   tuba: { gain: .75, attack: .05, release: .1, vibrato: .001, hiss: .02, overtones: [1, .75, .5, .3, .18, .1, .06] },
   voice: { gain: .82, attack: .09, release: .16, vibrato: .008, hiss: .035, overtones: [1, .42, .16, .05, .03] }, // hums, without words
+  choir: { gain: .5, attack: .5, release: .9, vibrato: .006, hiss: .05, twin: .005, overtones: [1, .42, .2, .07, .03] }, // many soft voices, swelling slowly
+  men: { gain: .5, attack: .04, release: .2, vibrato: .002, hiss: .1, twin: .008, overtones: [.7, 1, .8, .4, .22, .12, .06] }, // deep voices: ho!
   horn: { gain: .8, attack: .05, release: .12, vibrato: .001, hiss: .015, overtones: [1, .72, .42, .2, .1, .05] },
   cello: { gain: .56, attack: .06, release: .13, vibrato: .005, hiss: .03, overtones: [1, .8, .55, .4, .22, .18, .1, .07, .05] },
   rabab: { gain: .56, attack: .06, release: .12, vibrato: .008, hiss: .06, overtones: [.7, 1, .72, .6, .36, .3, .16, .1] },
@@ -207,6 +210,34 @@ function gandang(pitch, seconds, rate, noise) {
   return out;
 }
 
+// A drum as big as a barrel: it booms and rings on.
+function bigDrum(pitch, seconds, rate, noise) {
+  const frequency = pitchToFrequency(pitch), out = new Float32Array(Math.ceil(1.1 * rate));
+  let phase = 0, skin = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate;
+    phase += TAU * frequency * (1 + 1.1 * Math.exp(-t * 26)) / rate;
+    skin += (noise() - skin) * .22;
+    out[i] = Math.exp(-t * 4.5) * (1.7 * Math.sin(phase) + .8 * Math.sin(phase * 1.59) * Math.exp(-t * 4) + .5 * Math.sin(phase * 2.3) * Math.exp(-t * 9)) + 1.6 * skin * Math.exp(-t * 40);
+  }
+  shape(out, .002, .1, rate);
+  return out;
+}
+
+// Several people clap, never quite together.
+function clap(pitch, seconds, rate, noise) {
+  const out = new Float32Array(Math.ceil(.16 * rate)), hands = [0, .008, .019, .027];
+  let low = 0, high = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, value = noise();
+    low += (value - low) * .5;
+    high += (low - high) * .12;
+    out[i] = (low - high) * 1.6 * hands.reduce((sum, start) => sum + (t < start ? 0 : Math.exp(-(t - start) * 55)), 0);
+  }
+  shape(out, .001, .03, rate);
+  return out;
+}
+
 function shaker(pitch, seconds, rate, noise) {
   const out = new Float32Array(Math.ceil(.11 * rate));
   let last = 0;
@@ -249,5 +280,5 @@ function wave(pitch, seconds, rate, noise) {
 export const INSTRUMENTS = Object.freeze({
   ...Object.fromEntries(Object.entries(STRUCK).map(([name, table]) => [name, (pitch, seconds, rate) => struck(table, pitch, seconds, rate)])),
   ...Object.fromEntries(Object.entries(SUNG).map(([name, voice]) => [name, (pitch, seconds, rate, noise) => sung(voice, pitch, seconds, rate, noise)])),
-  mandolin, angklung, flute, saluang, strings, drum, gandang, shaker, tambourine, wave,
+  mandolin, angklung, flute, saluang, strings, drum, bigDrum, gandang, clap, shaker, tambourine, wave,
 });
