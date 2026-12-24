@@ -15,11 +15,13 @@ import { HIGH_FLIGHTS, HIGH_PLACES } from '../stories/water-drop/cloud-land.js';
 import { WIND_INTRO, WIND_LAYOUT as WL, WIND_POSE, WIND_STEPS as WS, TRICKS as WIND_TRICKS, TRICK_CINEMATICS as WIND_CINEMATICS, windGround } from '../stories/water-drop/wind-scene.js';
 import { LAND, ROUND, STRIPS, WIDTH, stripAt, stripBelow } from '../stories/water-drop/land.js';
 import { STORKS, WIND_PLACES } from '../stories/water-drop/wind-friends.js';
+import { RAIN_INTRO, RAIN_LAYOUT as NL, RAIN_POSE, RAIN_STEPS as NS, TRICKS as RAIN_TRICKS, TRICK_CINEMATICS as RAIN_CINEMATICS, rainGround } from '../stories/water-drop/rain-scene.js';
+import { RAIN_PLACES, RUMBLE, SWALLOWS, flashAt } from '../stories/water-drop/rain-friends.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -87,8 +89,8 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
-  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks', 'Swallows'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
@@ -281,4 +283,53 @@ test('wind: the race, the leaf and the whale take turns', () => {
 test('wind: with reduced motion the scene opens with the mountains ahead', () => {
   const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Mountains').visible && scene.scene.getObjectByName('Cloud floor').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`rain: the cameras clear the cloud and the puddle, and the animals keep off the ring (scale ${scale})`, () => {
+  for (const plan of [RAIN_INTRO, ...Object.values(RAIN_CINEMATICS)]) assertCameraClear(plan, rainGround, 30, scale, RAIN_POSE);
+  for (const [name, [x, z]] of Object.entries({ ...RAIN_PLACES, rumble: [RUMBLE[0], RUMBLE[2]] })) assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name);
+  assert.ok(SWALLOWS.radius > 7.9 + 4);
+});
+
+test('rain: a dark cloud, a jump, a splash in the meadow and a rainbow opposite the Sun; twice', () => {
+  const b = open(4), world = b.find('Mountain meadow'), cloud = b.find('Rain cloud'), plip = b.find('Plip'), bow = b.find('Big rainbow').children[0], sun = b.find('Sun'), friends = b.find('Puddle friends').getObjectByName('Little drops');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1.5); assert.ok(world.position.y === -NL.depth && cloud.position.y === 0 && !bow.visible && !friends.visible && !b.find('Lightning').visible, 'on the cloud'); assert.ok(sun.position.y < 0);
+    to(NS.flash + .3); assert.ok(b.find('Lightning').visible, 'a flash');
+    to(NS.jump[1]); assert.ok(plip.position.y > 1.2, 'Plip is over the cloud before it leaves');
+    to(NS.fall[0] + .7); assert.ok(cloud.position.z < -7, 'the cloud goes back first'); assert.ok(b.find('Rain').visible);
+    to(NS.fall[1] + .2); assert.ok(world.position.y === 0 && cloud.position.y === NL.away[1] && plip.position.y < .2, 'down in the puddle');
+    to(NS.settle + .2); assert.ok(bow.visible && friends.visible && Math.abs(sun.position.y - NL.sunHeight) < .01); assert.ok(sun.position.z * b.find('Big rainbow').position.z < 0, 'a rainbow stands opposite the Sun');
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('rain: the cloud never passes through Plip or Plop', () => {
+  const b = open(4), cloud = b.find('Rain cloud'), drops = ['Plip', 'Plop'].map(b.find);
+  for (let frame = 0; frame < NS.settle * 60; frame++) { b.scene.update(1 / 60); for (const { position: p, name } of drops) if (Math.hypot(p.x - cloud.position.x, p.z - cloud.position.z) < CLOUD.radius + .6) assert.ok(cloud.position.y < p.y + .02 || cloud.position.y > p.y + 6, `${name} at ${(frame / 60).toFixed(2)} s: cloud ${cloud.position.y.toFixed(2)}, drop ${p.y.toFixed(2)}`); }
+  b.loader.unload();
+});
+
+test('rain: a flash is soft: it rises once and fades slowly', () => {
+  let last = 0, peaks = 0, rising = false; for (let s = 0; s < 2; s += 1 / 60) { const v = flashAt(s); assert.ok(Math.abs(v - last) < .2); if (v > last + 1e-9) rising = true; else if (rising && v < last) { peaks++; rising = false; } last = v; }
+  assert.equal(peaks, 1); assert.equal(flashAt(3), 0); const [one, two] = RAIN_TRICKS.thunder.flashes; assert.ok(two - one > 2, 'far apart');
+  RAIN_TRICKS.thunder.flashes.forEach((at, i) => assert.ok(RAIN_TRICKS.thunder.claps[i] > at + .5, 'the light comes before the sound'));
+});
+
+test('rain: the splash, the rainbow slide and the thunder game take turns', () => {
+  const b = open(4), plip = b.target('plip'), body = b.find('Plip'), slide = b.find('Rainbow slide').children[0]; assert.equal(plip.cinematic(), null); b.run(NS.settle + 1.5);
+  for (const name of [...RAIN_TRICKS.order, 'splash']) {
+    const I = RAIN_TRICKS[name]; assert.equal(plip.cinematic(), RAIN_CINEMATICS[name]); plip.onTap({}); let high = 0, right = 0, flashes = 0, lit = false;
+    for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); right = Math.max(right, body.position.x); const on = b.find('Lightning').visible; if (on && !lit) flashes++; lit = on; if (name === 'slide' && f === 240) assert.ok(slide.visible); }
+    if (name === 'splash') assert.ok(high > 3); if (name === 'slide') assert.ok(high > 3.3 && right > 3.4, `${high} ${right}`); assert.equal(flashes, name === 'thunder' ? 2 : 0);
+    assert.ok(Math.hypot(body.position.x, body.position.z) < 1e-6 && body.position.y < .1 && !slide.visible, `${name}: home again`);
+  }
+  b.loader.unload();
+});
+
+test('rain: with reduced motion the scene opens on the meadow with the rainbow', () => {
+  const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('Mountain meadow').position.y, 0); assert.ok(scene.scene.getObjectByName('Big rainbow').children[0].visible);
 });

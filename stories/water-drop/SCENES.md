@@ -49,3 +49,13 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
   layar dan parasut daun (`createLeafSail`), awan paus (`createCloudWhale`).
 - `createSkyLife` menerima `places` (hanya benda yang disebut yang dibuat) dan `clouds: false`.
 - `TRICKS`: `race`, `leaf` (jumlah putaran harus bulat), `whale`.
+
+## Scene 5 — Rain, Rain! (`rain-scene.js`)
+
+- Plip tetap di tengah. Grup `craft` (awan) mundur dulu, baru naik, supaya tidak menembus Plip; padang rumput (`world`) naik dari bawah.
+- `rain-land.js` — `createMeadow` (genangan, bunga, cemara, gunung; `meadowAt` tinggi tanah) dan `createRain` (`amount`, `pace` kecil saat
+  jatuh bersama hujan, `wet` lingkaran di genangan, `burst` tiga lingkaran besar).
+- `rain-friends.js` — `RAIN_PLACES`, `createRumble` (`strike()` satu kilat; `light` ikut menerangi langit). Kilat harus lembut: satu kali naik,
+  lalu memudar pelan (`flashAt`), tidak pernah berkedip cepat.
+- Matahari ada di belakang kamera dan pelangi di seberangnya (`RAIN_LAYOUT.sun`, `bow`). `createRainbow` menerima `fog: false` untuk yang jauh.
+- `TRICKS`: `splash`, `slide` (pelangi kecil, `SLIDE`), `thunder`.

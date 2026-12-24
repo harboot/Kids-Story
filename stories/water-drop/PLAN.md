@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–4 selesai dibuat** (2026-12-24 WIB). Scene 5–10 dan penutup belum.
+Status: **persiapan dan scene 1–5 selesai dibuat** (2026-12-24 WIB). Scene 6–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -21,7 +21,7 @@ Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per 
 - **Plop**, sahabatnya: lebih kecil, lebih bulat, dan berwarna toska. Ada di setiap scene.
 - **Matahari** dengan wajah ramah. Ia muncul lagi setiap kali air dihangatkan.
 - Tetes-tetes kecil lain tanpa nama; di scene 3 mereka berkumpul menjadi awan.
-- Tamu per scene: hewan laut (1), angin (4), pohon dan cacing (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
+- Tamu per scene: hewan laut (1), angin (4), awan guruh Rumble dan hewan gunung (5), pohon dan cacing (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
 
 ## 3. Scene
 
@@ -65,9 +65,14 @@ scene4: The Wind Takes Us (`wind`) — selesai
   berpayung, balon udara, dan jauh di bawah payung pantai, menara jam, kincir angin.
 - Teks: "Hold on tight! The wind blows the cloud over beaches and towns, all the way to the mountains."
 
-scene5: Rain, Rain! (`rain`)
-- Lokasi: pegunungan di bawah awan gelap.
-- Cinematic: awan makin penuh dan abu-abu → kilat dan guruh yang lembut → Plip dan Plop melompat → hujan turun → pelangi.
+scene5: Rain, Rain! (`rain`) — selesai
+- Lokasi: dari awan gelap turun ke padang rumput di pegunungan.
+- Cinematic (13,9 detik): awan makin penuh dan gelap → Rumble si awan guruh berkilat lembut, lalu bergemuruh → Plip dan Plop melompat
+  dan jatuh bersama hujan → mendarat di genangan air, tetes-tetes kecil menyusul → matahari muncul, pelangi tumbuh → bersorak.
+- Klik Plip, bergantian: lompatan tinggi ke genangan dengan cipratan besar; meluncur di pelangi kecil; permainan guruh bersama
+  Rumble (cahaya dulu, suara kemudian).
+- Klik lain: Plop, tetes-tetes kecil, pelangi, matahari, Rumble, marmut berpayung daun, jamur gendang, bunga lonceng, kambing
+  gunung, landak, keluarga bebek, kabin dengan kelinci, burung layang-layang.
 - Teks: "The cloud is full. Rumble, flash, jump! Down come the raindrops, and a rainbow says hello."
 
 scene6: Under the Forest (`roots`)
@@ -103,6 +108,7 @@ menurunkan hujan, dengan bayangan lembut di bawahnya.
 - Hanya air yang menguap, garamnya tertinggal di laut: bahan untuk "Did You Know?".
 - Uap air sendiri tidak terlihat. Wujud Plip sebagai uap adalah gambaran cerita; jelaskan di halaman penutup.
 - Tetes awan terbentuk di sekitar debu yang sangat kecil, dan tetes yang bertemu menyatu menjadi lebih besar (aksi `grow` scene 3): bahan untuk "Did You Know?".
+- Pelangi selalu berada di seberang matahari, dan kilat terlihat sebelum guruh terdengar (scene 5): bahan untuk "Did You Know?".
 - Di scene 10 Plip ikut air cuci tangan, bukan air yang diminum. Air bekas dibersihkan dulu sebelum kembali ke sungai dan laut.
 - Sumber untuk diperiksa saat menulis penutup: USGS Water Science School, NASA Climate Kids.
 
