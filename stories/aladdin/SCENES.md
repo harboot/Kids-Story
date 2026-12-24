@@ -70,6 +70,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`.
 
 - Gua yang sama diputar (`turnCavern`), sehingga tangga dan pintu ada di belakang Aladdin; pohon yang menghalangi kamera ditiadakan (`without`).
 - Titik pandang lebih jauh dan lebih tinggi dari scene lain supaya kepala jin selalu terlihat.
+- Kemunculan jin harus heboh (pengguna, 2026-12-24): `eruption.js` memakai satu angka, detik sejak lampu meledak. Sinar cahaya tembus pandang
+  dan awan asap condong ke belakang (`z` ke depan dikali 0,45) supaya Aladdin tidak tertutup.
 - Aladdin naik awan: scene mengatur `hero.object.position.y` sendiri, karena `travel` tidak punya sumbu y.
 
 ### Scene 5: The Big Feast (`big-feast`)
@@ -92,7 +94,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`.
 
 ### Scene 8: The Lamp Is Gone! (`lamp-gone`)
 
-- Aladdin duduk di dipan setinggi 0,42: scene menurunkan `hero.object.position.y` sebesar 0,43 selama `sit`, lalu ia berjalan ke (0, 0).
+- Aladdin tidak boleh tidur di scene ini; ia sibuk melukis, dan ruangan harus penuh isi (pengguna, 2026-12-24).
+- `studio.js`: `studio.painted` (0..1) menambah goresan lukisan satu per satu; `studio.hold` menaruh kuas dan palet di tangan atau di meja (`thrown`).
+- `addHallDecor` berisi hiasan diam (bangku, spanduk, palem, lampu gantung). Benda tinggi berdiri di jarak 14 atau lebih.
 - Rumah Penyihir (`L.magician`) adalah tempat sembunyinya di depan tirai; setelah pembukaan `palm` selalu 1 dan lampu mengikuti pergelangannya.
 - Jejak kaki memakai jalur yang sama dengan jalan Penyihir (`ROUTE`).
 
@@ -107,6 +111,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`.
 
 - Penyihir tidur di perahu dan tidak bangun (reaksi `stir`, sama seperti scene 9); perahu, tokoh, dan selimut naik turun bersama (`bob`).
 - Istana dari `new-palace.js` dipindahkan dan dibesarkan sebagai latar; ia bukan target ketuk di sini.
+- Pesta harus ramai (pengguna, 2026-12-24): `party-boats.js` berisi `FLEET`, perahu dengan 2 sampai 5 orang, dan orang di tepi pantai.
+  Semuanya instanced; `boats.cheer` membuat semua orang bersorak. Perahu baru harus lulus tes jarak di `tests/aladdin.test.mjs`.
 - Permukaan air ada di `WATER` (-0,5); semua benda yang bisa diketuk mengapung di sana.
 
 ## Penutup dan AR
