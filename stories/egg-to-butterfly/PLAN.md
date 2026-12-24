@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–7 selesai dibuat** (2026-12-24 WIB). Scene 8–10 dan penutup belum.
+Status: **persiapan, dan scene 1–8 selesai dibuat** (2026-12-24 WIB). Scene 9–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -91,9 +91,11 @@ scene7: The Green Sleeping Bag (`chrysalis`) — selesai
 - Klik lain: Otto, burung hantu, lebah, sarang dengan tiga anak burung, keranjang apel, layang-layang tersangkut, lampion, jangkrik pemain biola.
 - Teks: "Mila makes a green chrysalis with golden dots. Days and nights go by, and inside she is changing."
 
-scene8: Crumpled Wings (`emerge`)
-- Lokasi: ranting yang sama di pagi berkabut tipis.
-- Cinematic: kepompong terbuka → Mila keluar dengan sayap kusut → sayapnya perlahan mengembang → ia mengeringkannya di bawah matahari.
+scene8: Crumpled Wings (`emerge`) — selesai
+- Lokasi: ranting yang sama di pagi berkabut; apel sudah merah, dan matahari terbit saat kabutnya terangkat.
+- Cinematic: pintu kepompong terbuka → Mila keluar dengan sayap kecil dan kusut → sayapnya perlahan mengembang → matahari muncul dan ia mengipaskan sayapnya.
+- Klik Mila bergantian: mengipas pusaran daun; sayap berganti warna pelangi; cilukba di balik sayap dengan mahkota bunga, kacamata, lalu topi pesta.
+- Klik lain: Otto, tupai, lonceng angin, sarang laba-laba berembun, daun embun, apel merah, ulat kilan.
 - Teks: "Pop! Out comes a butterfly. Her wings are wet and crumpled, so she waits for the sun to dry them."
 
 scene9: The First Flight (`flight`)
