@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { createGenieAR } from './ar-adapter.js';
 import { createBazaarScene } from './bazaar-scene.js';
 import { createBigFeastScene } from './big-feast-scene.js';
 import { createHelloGenieScene } from './hello-genie-scene.js';
@@ -7,11 +9,14 @@ import { createLampGoneScene } from './lamp-gone-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createPartyScene } from './party-scene.js';
 import { createPrincessScene } from './princess-scene.js';
+import { reading } from './reading.js';
 import { createSleepyScene } from './sleepy-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
 
 export default {
   ...metadata,
+  arModels: { 'full-story': createGenieAR },
+  arText: { character: 'the Genie', place: 'Place the lamp' },
   load() {
     return { sceneFactories: [
       { id: 'bazaar', build: createBazaarScene },
@@ -24,6 +29,7 @@ export default {
       { id: 'lamp-gone', build: createLampGoneScene },
       { id: 'sleepy-magician', build: createSleepyScene },
       { id: 'lantern-party', build: createPartyScene },
+      createReadingScene(reading),
     ] };
   },
 };
