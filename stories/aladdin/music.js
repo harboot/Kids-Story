@@ -18,6 +18,10 @@ const CALL = calling([D5, D5, G5, D5, D5, C5, C5, D5], '74:1.5 75:.5 78 79 | -:4
 const RUN = theme(4, [D5, G5, D5, C5, G5, D5, C5, D5], '74:.5 75:.5 78:.5 79:.5 81 78 | 82:.5 81:.5 79:.5 78:.5 79:2 | 81:.5 79:.5 78:.5 75:.5 78 74 | 72:.5 74:.5 75:.5 72:.5 74:2 | 79:.5 81:.5 82:.5 81:.5 79 86 | 81:.5 79:.5 78 81:2 | 79:.5 78:.5 75:.5 78:.5 75 72 | 74:3 -');
 // The silk unrolls: long, slow notes.
 const SILK = theme(4, [D5, D5, G5, G5, A5, D5], '81:3 79:.5 78:.5 | 79:2 78 75 | 82:3 81:.5 79:.5 | 81:2 79:2 | 76 79:.5 78:.5 75 73 | 74:4');
+// The magician: a tune that creeps up by half steps, with a gap where he looks over his shoulder.
+const CREEP = calling([D5, D5, D5, A5, G5, D5], '62 - 63 62 | -:4 | 66:.5 67:.5 66 63 - | -:4 | 70 69:.5 67:.5 66 63 | 62:2 -:2', '- - 74:.5 75:.5 73');
+// The door opens: wide steps upward into the light.
+const DOOR = theme(4, [D5, G5, C5, D5], '62:1.5 69:.5 74:2 | 74:1.5 79:.5 82:2 | 84:1.5 82:.5 79 78 | 81:4');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -26,6 +30,8 @@ const busy = (level = .5) => ({ instrument: 'taganing', level, pan: -.3, hits: [
 const jingle = (level = .16) => ({ instrument: 'tambourine', level, pan: .5, hits: [[1.5, 60], [3, 60, .5, .8]] });
 const zither = (level = .3) => ({ instrument: 'guzheng', level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1, .6], [1.5, 2, 1, .8], [2.5, 1, 1, .6], [3, 2, 1, .8]] });
 const shimmer = (level = .28) => ({ instrument: 'guzheng', level, pan: .35, pattern: Array.from({ length: 8 }, (_, i) => [i / 2, i % 6, 1.5, .5 + .08 * i]) });
+
+const breeze = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 2, hits: [[0, 60, 7]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .13, loudness: .019, ...score });
 
@@ -36,5 +42,12 @@ export const MUSIC = Object.freeze({
     play(RUN, lead('mandolin', .6), zither(), drums(), busy(), jingle()),
     play(SILK, lead('sulim', .75), shimmer(), { ...drums(.4), every: 2 }),
     play(RUN, lead('hasapi', 1), lead('sulim', .4, { pan: .4 }), { ...lead('mandolin', .3), ...down }, drums(.9), busy(.6), jingle(.2)),
+  ] }),
+  // Empty desert, a sly man, and a door as big as a house.
+  'stone-door': piece({ beat: .48, loudness: .016, room: .24, sections: [
+    play(CREEP, lead('hasapi', .9), { instrument: 'sulim', tune: 'answer', level: .45, pan: .4 }, breeze()),
+    play(SILK, lead('sulim', .7), { ...drums(.35), every: 2 }, breeze()),
+    play(CREEP, lead('hasapi', 1), { ...lead('bassoon', .35), ...down }, { instrument: 'mandolin', tune: 'answer', level: .45, pan: .4 }, drums(.45)),
+    play(DOOR, lead('sulim', .8), { ...lead('men', .4), ...down }, { instrument: 'gong', level: .5, every: 2, hits: [[0, 50, 6]] }, shimmer(.35), { instrument: 'bigDrum', level: .7, hits: [[0, 43], [2.5, 43, .5, .6]] }),
   ] }),
 });

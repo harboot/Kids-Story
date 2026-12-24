@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bazaar',
   title: 'The Busy Bazaar',
   text: 'Long ago, in a golden city by the desert, lived a cheerful boy named Aladdin. Every day he helped his mother sell colorful cloth at the busy bazaar.',
+}), Object.freeze({
+  id: 'stone-door',
+  title: 'The Stone Door',
+  text: 'One day a magician took Aladdin far into the desert. He said some magic words, and a great stone door rumbled open! “Go inside,” he said, “and bring me the old lamp.”',
 })]);
 
 export const metadata = Object.freeze({
