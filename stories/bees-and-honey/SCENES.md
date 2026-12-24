@@ -1,0 +1,41 @@
+# Bees and Honey: catatan kode
+
+Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Semua dilihat dari dunia lebah: ruang sarang sebesar istana. Ukuran benda ramah anak, tidak sesuai skala.
+- Faktanya harus benar: lebah pekerja betina, ratu bertelur, lebah tidur di dalam sel, nektar menjadi madu karena dioper dan dikipasi. Bibi tidak menyengat.
+- Bibi dan Titi ada di setiap scene. Ketuk teman hanya memainkan animasinya; jangan pakai `humanView`.
+- Bibi berwarna kuning terang, jadi lantai dan dinding di belakangnya harus lebih gelap (cokelat lilin).
+- Nama Titi dan judul bahasa Inggris dipilih Claude, belum dikonfirmasi pengguna.
+
+## Kamera
+
+- `camera.js`: `bibiPose([x, y, z])`, dekat dan berpusat pada Bibi. Pakai di setiap scene. Ketukan padanya bergantian memutar tiga aksi (`WONDERS`).
+
+## Tokoh
+
+- `bee.js`: `createBee` untuk semua lebah (`BIBI`, `TITI`, ratu dengan `crown` dan `parts: 5`). Kanal: `rear` (merangkak .. tegak), `flap`, `walk`, `sleep`,
+  `open`, `wave`, `cheer`, `bow`, `pitch`, `roll`, `look`, `nod`. Titik asalnya tengah badan; `footing(size, rear)` memberi tingginya di atas pijakan.
+- `crowdBeeShape`: lebah kecil satu geometri untuk kerumunan (instanced); atas = +z, depan = +y.
+
+## Modul bersama
+
+- `hive.js`: `createHive` (`dawn`, `glow`, `light(rig)`), kubah sel (`domePoint`), `DOOR`, `DAIS`, `COMBS`, `BED`, `PLACES`, `floorAt`, dan `hiveGround` untuk kamera.
+  `CLEAR` adalah lingkaran kamera: benda yang tinggi berada di luarnya. `hexRing` dan `hexLid` menghadap +z.
+- `hive-life.js`: `addHiveLife`, semua benda dan lebah lain yang bisa diketuk. `props.js`: `createPropSet`; `update(dt, joy)` membuat semua ikut bergembira.
+- `music.js`: `BIBI` adalah lagu Bibi dan kembali di setiap scene; birama 4.
+
+## Scene
+
+### Scene 1: Good Morning, Hive! (`morning`)
+
+- File: `morning-scene.js`.
+- Bibi bermain di atas sisir lilin tempat tidurnya (`BED.top`), jadi ia terlihat dari semua sisi. Ratu naik ke bukit lilin (`DAIS`) di sampingnya.
+- Memakai `mergeColoredParts`: warna bagian lebah tidak boleh diubah sesudah dibuat. Debu warna saat bersin adalah `Pollen dots`, bukan perubahan warna.
+- `WONDERS`: `organ`, `sneeze`, `whirl`.
+
+## Belum dikerjakan
+
+- Scene 2 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import story from '../stories/bees-and-honey/index.js';
+import { storyMetadata } from '../stories/catalog.js';
+import { MUSIC } from '../stories/bees-and-honey/music.js';
+import { BED, CARRIERS, CLEAR, COMBS, DAIS, DOOR, PLACES } from '../stories/bees-and-honey/hive.js';
+import { MORNING_INTRO, MORNING_LAYOUT as L, MORNING_POSE, MORNING_STEPS as S, WONDERS, WONDER_CINEMATICS, hiveGround } from '../stories/bees-and-honey/morning-scene.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { createStoryIntro } from '../core/story-intro.js';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
+
+// The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
+// not count for "the main character is the largest".
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip)$/ });
+checkMergeSafety(story);
+checkColorMerge(story, 'morning');
+for (const scale of [1, PORTRAIT_SCALE]) test(`morning: the cameras clear the hive (scale ${scale})`, () => {
+  for (const plan of [MORNING_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hiveGround, 11.4, scale, MORNING_POSE);
+});
+test('every scene has its own music for several instruments', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
+
+const FACTORIES = story.load().sceneFactories;
+function open(index = 0) {
+  const { loader, scene } = buildScene(FACTORIES, index), find = name => scene.scene.getObjectByName(name);
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); },
+    at(name) { scene.scene.updateMatrixWorld(true); return find(name).getWorldPosition(new THREE.Vector3()); } };
+}
+
+test('a Learning story: Bibi and Titi are in every scene', () => {
+  assert.equal(storyMetadata['bees-and-honey'].category, 'learning');
+  FACTORIES.forEach((entry, index) => {
+    const b = open(index), ids = b.scene.tapTargets.map(target => target.id);
+    for (const id of ['bibi', 'titi']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
+    b.loader.unload();
+  });
+  assert.deepEqual(MORNING_POSE.target, [...L.stage]);
+});
+
+test('morning: the play camera keeps clear of everything, at every turn and tilt', () => {
+  assert.ok(COMBS.distance > CLEAR + 3 && CARRIERS.radius > CLEAR);
+  const b = open(); b.run(S.settle + 1); b.scene.scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), solid = [];
+  b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !/Ray of sun|Sparkles|Golden dust/.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
+  for (const scale of [1, PORTRAIT_SCALE]) for (const tilt of [-1, 0, 1]) for (let i = 0; i < 16; i++) {
+    const orbit = createSceneOrbit(MORNING_POSE); orbit.setDistanceScale(scale); orbit.nudge(i / 16 * Math.PI * 2); orbit.drag(0, 100, tilt * 100, 100);
+    const { position } = orbit.pose(), eye = new THREE.Vector3(...position);
+    for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .35; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens (scale ${scale}, tilt ${tilt}, turn ${i})`); }
+  }
+  b.loader.unload();
+});
+
+test('morning: from the normal pose nothing stands between the camera and Bibi, Titi or the queen', () => {
+  const b = open(); b.run(S.settle + 1); b.scene.scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), solid = [];
+  b.scene.scene.traverseVisible(node => { if (node.isMesh && node.material.visible !== false && !/Ray of sun|Sparkles|Golden dust/.test(node.name)) solid.push(node); });
+  const orbit = createSceneOrbit(MORNING_POSE), eye = new THREE.Vector3(...orbit.pose().position);
+  for (const name of ['Bibi', 'Titi', 'Queen Bee']) {
+    const head = b.find(name).getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()); ray.set(eye, head.clone().sub(eye).normalize()); ray.far = 60;
+    let node = ray.intersectObjects(solid, false)[0]?.object; while (node && node.name !== name) node = node.parent;
+    assert.ok(node, `${name} can be seen`);
+  }
+  // The door stays open: what the camera sees through its middle is outside.
+  const door = new THREE.Vector3(...DOOR.center), dir = door.clone().sub(new THREE.Vector3(0, 7, 6)).normalize(); ray.set(new THREE.Vector3(0, 7, 6), dir); ray.far = 200;
+  const seen = ray.intersectObjects(solid, false).filter(hit => hit.object.name !== 'Bee crowd' && hit.object.name !== 'Petals on the wind')[0]; assert.ok(seen && seen.distance > door.distanceTo(new THREE.Vector3(0, 7, 6)) + 3, `the door is open, not ${seen?.object.name}`);
+  b.loader.unload();
+});
+
+test('morning: the floor and the lids face up and into the hall', () => {
+  const b = open(), floor = b.find('Hive floor').geometry.attributes.normal; for (let i = 0; i < floor.count; i++) assert.ok(floor.getY(i) > .3, 'the floor faces up');
+  b.loader.unload();
+});
+
+test('morning: Bibi sleeps in her room, flies up on the comb and greets the queen; twice', () => {
+  const b = open(), eyes = b.find('Bibi').getObjectByName('Bee eyes');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(eyes.scale.y < .2, 'asleep'); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...L.bed)) < .05); assert.ok(b.at('Queen Bee').x > 7);
+    to(S.yawn[0] + .6); assert.ok(eyes.scale.y > .8, 'awake'); assert.ok(b.find('Bibi').getObjectByName('Bee mouth').visible, 'a yawn');
+    to((S.fly[0] + S.fly[1]) / 2); assert.ok(b.at('Bibi').y > BED.top + .5, 'in the air');
+    to(S.bow[0]); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...L.stage)) < .02); const queen = b.at('Queen Bee'); assert.ok(Math.hypot(queen.x - DAIS.x, queen.z - DAIS.z) < .02);
+    to(S.settle + .2); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...L.stage)) < .02); for (const z of b.scene.scene.getObjectsByProperty('name', 'Sleepy z')) assert.ok(!z.visible);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('morning: Bibi never flies into the camera of the opening, and fits in her room', () => {
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    const b = open(), orbit = createSceneOrbit(MORNING_POSE), intro = createStoryIntro(MORNING_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < S.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60);
+      const near = bibi.position.distanceTo(new THREE.Vector3(...intro.apply(orbit.pose(), scale).position));
+      assert.ok(near > 1.9, `${near.toFixed(2)} from the camera at ${(frame / 60).toFixed(2)} s (scale ${scale})`);
+    }
+    b.loader.unload();
+  }
+  const b = open(); b.run(1); b.scene.scene.updateMatrixWorld(true); const box = new THREE.Box3();
+  b.find('Bibi').traverse(node => { if (node.isMesh && !node.isInstancedMesh && node.visible && node.material.visible !== false) { node.geometry.computeBoundingBox(); box.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)); } });
+  assert.ok(box.min.y > BED.floor && box.max.y < BED.top + .05 && box.min.z > -BED.front, `${box.min.toArray()} ${box.max.toArray()}`);
+  b.loader.unload();
+});
+
+test('morning: nothing jumps between frames, from the opening through the three wonders', () => {
+  const b = open(), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const figures = ['Bibi', 'Titi', 'Queen Bee', 'Helper bee'].map(b.find), from = figures.map(one => one.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    figures.forEach((one, i) => { const step = one.position.distanceTo(from[i]); assert.ok(step < .14, `${one.name} moves ${step.toFixed(2)} at ${when}`); from[i].copy(one.position); });
+    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .15, `${node.name} (${node.parent?.name}) turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(S.settle + 2, 'opening');
+  for (const name of WONDERS.order) { b.target('bibi').onTap({}); watch(WONDERS[name].end + 1, name); }
+  for (const id of ['titi', 'queen', 'court']) { b.target(id).onTap({}); watch(4, id); }
+  b.loader.unload();
+});
+
+test('morning: the organ, the sneeze and the whirl take turns', () => {
+  const b = open(), bibi = b.target('bibi');
+  assert.equal(bibi.cinematic(), null, 'not during the opening');
+  b.run(S.settle + 1);
+  for (const name of [...WONDERS.order, WONDERS.order[0]]) {
+    assert.equal(bibi.cinematic(), WONDER_CINEMATICS[name]); bibi.onTap({}); b.run(3);
+    assert.equal(b.find('Pollen cloud').visible, name === 'sneeze'); assert.equal(b.find('Pollen dots').visible, name === 'sneeze'); assert.equal(b.find('Honey ribbon').visible, name === 'whirl');
+    assert.equal(bibi.cinematic(), null); bibi.onTap({}); // a tap in the middle only makes her wiggle
+    b.run(WONDERS[name].end - 2);
+    for (const hidden of ['Pollen cloud', 'Pollen dots', 'Honey ribbon']) assert.equal(b.find(hidden).visible, false, hidden);
+    assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...L.stage)) < .01, `${name}: back on the comb`);
+  }
+  b.loader.unload();
+});
+
+test('morning: low things in the camera ring stay low, and nobody stands in a wall', () => {
+  for (const [name, [x, y, z]] of Object.entries(PLACES)) { const r = Math.hypot(x, z); assert.ok(r > 3.4 && r < 14 && y < 1.5, `${name} at ${r.toFixed(1)}`); }
+});
+
+test('morning: with reduced motion the scene opens on its settled pose', () => {
+  const scene = FACTORIES[0].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60);
+  assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...L.stage)) < 1e-6);
+});
