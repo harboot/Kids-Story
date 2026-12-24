@@ -117,7 +117,14 @@ Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
 - `evening.js`: `createSwarm` (`shown`, `dance`), `createCircle` (`show`, `turn`; empat tahap hidup), `addEveningLife` (memakai teman dan kelinci dari `meadow.js`).
 - Jarak kamera di taman ini paling jauh 5,7: dengan skala potret, lebih jauh berarti masuk ke rumput tinggi. `WONDERS`: `lullaby`, `dance`, `circle`.
 
+## Penutup dan AR
+
+- File: `reading.js`, `ar-adapter.js`. Halaman bacaan bersama dari `core/story-reading.js`; teks kartunya sendiri ada di `closing` (`metadata.js`).
+- Fakta diperiksa di sumber yang tercantum di `reading.js`. Lama kepompong berbeda antar sumber (sekitar satu sampai dua minggu), jadi tidak disebut angkanya.
+  Perubahan musim di scene 7 adalah gambaran cerita.
+- AR: Mila (`createButterfly` dengan `straw`) di atas `createConeflower` dari `meadow.js`. Rutenya `createPath`; ia harus mulai dan berakhir di bunga. Dua bayangan lembut:
+  satu di bawah bunga, satu mengikuti Mila. Tes: `tests/ar-mila.test.mjs`.
+
 ## Belum dikerjakan
 
-- Scene 11, halaman penutup: ringkasan, "Did You Know?" dengan sumber, dan AR Mila yang hinggap di bunga dengan bayangan lembut. Thumbnail juga belum ada (memakai sampul bersama).
-- Fakta: biasanya satu telur per daun, di sisi bawah; menetas setelah sekitar empat hari; ulatnya hanya makan milkweed; kepompong hanya sekitar dua minggu (perubahan musim di scene 7 adalah gambaran cerita). Periksa di https://monarchjointventure.org/monarch-biology/life-cycle
+- Thumbnail (masih memakai sampul bersama).

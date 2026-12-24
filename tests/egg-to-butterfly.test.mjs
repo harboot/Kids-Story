@@ -53,6 +53,7 @@ function open(index = 0) {
 test('a Learning story: Mila and Otto are in every scene, and the camera turns round her', () => {
   assert.equal(storyMetadata['egg-to-butterfly'].category, 'learning');
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const b = open(index), ids = b.scene.tapTargets.map(target => target.id);
     for (const id of ['mila', 'otto']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
     assert.equal(b.scene.humanView, undefined, 'a tap on Otto only plays his animation (user, 2026-12-24)');
