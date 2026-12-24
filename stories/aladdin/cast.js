@@ -117,6 +117,27 @@ function turban(tools, color, light, jewel) {
   if (jewel) { b.ball(kit.matte(0xffc93c), 0, .05, .158, .03, .034, .014); b.ball(kit.matte(jewel), 0, .05, .17, .018, .022, .012); }
 }
 
+/** The magician: a thin man in a long striped robe, with a curled beard and a tall crooked hat. Sly, but silly. */
+function dressMagician(tools) {
+  const { THREE, kit, joint, k, head } = tools, { matte } = kit, grey = cloth(THREE, 0x6d6a86), yellow = matte(0xf2c230), dark = matte(0x3c3850), hairs = matte(0x2a2632), hips = brushes(tools, joint('hips'), k), chest = brushes(tools, joint('chest'), k), top = brushes(tools, joint('head'), head);
+  hips.tube(grey, -.33, .16, .3, .84, .84); hips.tube(dark, -.725, .296, .302, .05, .84);
+  for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * TAU, stripe = hips.slab(yellow, Math.sin(a) * .238, -.33, Math.cos(a) * .238 * .84, .034, .76, .014); stripe.rotation.set(-.16, a, 0, 'YXZ'); }
+  for (const x of [-.09, -.03, .03, .09]) chest.slab(yellow, x, .05, .132 - Math.abs(x) * .12, .018, .3, .012); // the stripes go on over his chest
+  hips.tube(dark, .06, .182, .182, .07, .78); hips.ball(yellow, 0, .06, .148, .042, .042, .014); hips.ball(matte(0x9a4a3c), -.17, -.03, .07, .055, .075, .05); // belt and pouch
+  chest.tube(dark, .205, .1, .19, .1, .86); chest.tube(yellow, .157, .189, .194, .014, .86); // a short collar
+  for (const side of ['left', 'right']) { const arm = brushes(tools, joint(`${side}Elbow`), k); arm.tube(grey, -.13, .062, .125, .2); arm.tube(yellow, -.226, .124, .128, .016); }
+  // The beard grows down from his chin and curls up at its end; the moustache curls too.
+  const curl = (points, r0, r1) => points.forEach(([x, y, z], i) => { const r = r0 + (r1 - r0) * i / (points.length - 1); top.ball(hairs, x, y, z, r); });
+  curl(Array.from({ length: 9 }, (_, i) => [0, .005 - i * .026, .088 + i * .004]), .036, .02);
+  curl(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * TAU * .9; return [0, -.215 - .036 * Math.sin(a), .165 - .042 * Math.cos(a)]; }), .02, .011);
+  for (const s of [-1, 1]) curl(Array.from({ length: 11 }, (_, i) => { const u = i / 10; return [s * (.018 + .1 * u), .064 - .03 * Math.sin(u * 3) + .05 * u * u, .112 - .03 * u * u]; }), .013, .008);
+  // The hat: wound cloth that gets thinner and leans over, with a golden star at the tip.
+  const hat = addGroup(THREE, joint('head'), 'Crooked hat', 0, .2 * head, -.012 * head), h = brushes(tools, hat, head);
+  for (let i = 0; i < 9; i++) { const u = i / 8, lean = .11 * u * u, one = kit.mesh(new THREE.TorusGeometry((.128 - .088 * u) * head, .032 * head, 6, 18).rotateX(Math.PI / 2), i % 2 ? yellow : i % 4 ? dark : matte(0x6d6a86), lean * head, (.012 + i * .043) * head, 0, 1, 1, 1, hat); one.rotation.z = -.5 * u; h.ball(matte(0x6d6a86), lean, .012 + i * .043, 0, .128 - .088 * u, .04, .128 - .088 * u); }
+  for (const turn of [0, Math.PI / 4]) h.slab(yellow, .15, .4, 0, .062, .062, .03).rotation.z = turn;
+  return living(brightFace(tools, { iris: 0x4f8a3a }));
+}
+
 export const LOOKS = Object.freeze({
   aladdin: { id: 'aladdin', name: 'Aladdin', young: true, height: 2.02, headSize: 1.32, preset: 'slim', skin: '#d29a6c', hair: { style: 'short', color: '#2c1c1a' }, face: { noseSize: .85, eyebrowShape: 'arched', eyebrowColor: '#2c1c1a' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#f08a2c' }, bottom: { style: 'trousers', color: '#fff0d0' }, footwear: { style: 'shoes', color: '#8a3f8f' } },
@@ -124,6 +145,9 @@ export const LOOKS = Object.freeze({
   mother: { id: 'mother', name: 'Mother', height: 1.7, headSize: 1.22, preset: 'female', skin: '#d8a276', hair: { style: 'bald', color: '#2c1c1a' }, face: { noseSize: .85, eyebrowShape: 'arched', eyebrowColor: '#3a2622' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#b8406a' }, bottom: { style: 'trousers', color: '#8a2f50' }, footwear: { style: 'shoes', color: '#6a3a5a' } },
     reactions: ['wave', 'clap'], dress: dressMother },
+  magician: { id: 'magician', name: 'Magician', height: 2.12, headSize: 1.12, preset: 'slim', skin: '#c49a78', hair: { style: 'short', color: '#2a2632' }, face: { noseSize: 1.35, eyebrowShape: 'angled', eyebrowColor: '#2a2632' },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#6d6a86' }, bottom: { style: 'trousers', color: '#3c3850' }, footwear: { style: 'shoes', color: '#f2c230' } },
+    reactions: ['spell', 'laugh'], sounds: ['magic', 'chuckle'], dress: dressMagician },
   customer: { id: 'customer', name: 'Customer', height: 1.76, preset: 'normal', skin: '#a86c46', hair: { style: 'short', color: '#2a1e1c' }, face: { facialHair: 'mustache', facialHairColor: '#2a1e1c' },
     clothing: { top: { style: 'long_sleeve_shirt', color: '#3f74c8' }, bottom: { style: 'trousers', color: '#2f4f8a' }, footwear: { style: 'shoes', color: '#6a4630' } },
     reactions: ['nod', 'cheer'],

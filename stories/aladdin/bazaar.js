@@ -17,7 +17,7 @@ export const bazaarGround = (x, z) => (Math.abs(x) < 2.6 && z < -.95 && z > -3.6
 
 const SILK = [0xf0406a, 0x22a8b8, 0xffb52e, 0x7a5ac8, 0x5ab868, 0xf07a3c, 0x3f7ac8];
 /** Tools for a prop: boxes, balls and tubes on `object`. */
-const shapesOf = (THREE, kit) => object => {
+export const shapesOf = (THREE, kit) => object => {
   const { mesh, box, round, matte } = kit;
   return [(color, x, y, z, w, h, d) => mesh(box, matte(color), x, y, z, w, h, d, object), (color, x, y, z, a, b = a, c = a) => mesh(round, matte(color), x, y, z, a, b, c, object),
     (color, x, y, z, top, low, h, sides = 12) => mesh(new THREE.CylinderGeometry(top, low, h, sides), matte(color), x, y, z, 1, 1, 1, object)];
@@ -110,7 +110,7 @@ function addProps(THREE, scene, kit, own, { prop }) {
 }
 
 /** A friendly camel with a woven saddle and golden bells. Returns its `draw`. */
-function buildCamel(THREE, kit, own, object) {
+export function buildCamel(THREE, kit, own, object) {
   const { matte } = kit, body = addGroup(THREE, object, 'Camel body', 0, 1.5, 0), [part, ball] = own(body), coat = 0xe0a868, light = 0xf0c88c, brown = 0x9a6238, limb = (parent, tint, a, b, r0, r1) => { const from = new THREE.Vector3(...a), way = new THREE.Vector3(...b).sub(from), one = kit.mesh(new THREE.CylinderGeometry(r1, r0, way.length(), 9), matte(tint), ...from.clone().addScaledVector(way, .5).toArray(), 1, 1, 1, parent); one.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize()); };
   ball(coat, 0, 0, 0, .52, .5, .92); ball(coat, 0, .5, -.05, .34, .42, .44); ball(brown, 0, .84, -.05, .17, .14, .2); ball(light, 0, -.22, .1, .42, .34, .72);
   part(0xc8304a, 0, .34, .02, 1.06, .1, .78); for (const s of [-1, 1]) { part(0xc8304a, s * .53, .06, .02, .06, .56, .78); part(0xffc93c, s * .565, .06, .02, .02, .1, .78); part(0x2a9a9c, s * .565, -.1, .02, .02, .08, .78); for (let i = 0; i < 4; i++) ball(0xffc93c, s * .54, -.27, -.27 + i * .19, .05); }
