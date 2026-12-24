@@ -23,6 +23,9 @@ const WIND = theme(3, [G, C, D, G, Em, C, D, G], '74:.5 76:.5 79 83 | 84:2 79 | 
 // Pitter, patter: short drops, then a long rainbow.
 const RAIN = theme(3, [Am, F, C, G, Am, F, G, C], '76:.5 76:.5 72 69 | 77:.5 77:.5 72 69 | 76:.5 79:.5 76 72 | 74:3 | 81:.5 81:.5 76 72 | 77:2 81 | 79:.5 77:.5 74 71 | 72:3');
 
+// Down in the soft dark: slow steps, warm and a little sly.
+const ROOTS = theme(3, [Am, Dm, G, C, F, Dm, Em, Am], '69 72 76 | 74:2 69 | 71 74 79 | 76:3 | 77 76 72 | 74:2 77 | 76 74 71 | 69:3');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 /** Broken chords in three: up and down again, like the water. */
 const roll = (instrument = 'harp', level = .32) => ({ instrument, level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1, .8], [1, 2, 1, .9], [1.5, 3, 1, .8], [2, 2, 1, .85], [2.5, 1, .5, .7]] });
@@ -66,5 +69,12 @@ export const MUSIC = Object.freeze({
     play(PLIP, lead('flute', .48), roll('marimba', .3), bass3(), twinkle(.08)),
     play(SUNRISE, lead('horn', .44), second('voice', .18), roll('harp', .3), pad(.18), bass3()),
     play(RAIN, lead('fiddle', .4), lead('glockenspiel', .15, { ...up, ...right }), oomPah3('pizzicato', .34), bass3(), tambourine3(.1)),
+  ] }),
+  roots: piece({ beat: .44, room: .24, sections: [
+    play(ROOTS, lead('clarinet', .48), roll('marimba', .28), pad(.16), bass3(.42)),
+    play(ROOTS, lead('marimba', .85), oomPah3('pizzicato', .34), bass3(), twinkle(.09)),
+    play(PLIP, lead('horn', .42), second('clarinet', .18), roll('harp', .3), bass3()),
+    play(CLOUDS, lead('voice', .4), roll('harp', .3), pad(.2), bass3(.4), twinkle(.08)),
+    play(ROOTS, lead('clarinet', .4), lead('flute', .26, { ...up, ...right }), roll('marimba', .28), bass3(), tambourine3(.06)),
   ] }),
 });
