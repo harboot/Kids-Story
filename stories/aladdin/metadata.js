@@ -33,7 +33,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'lamp-gone',
   title: 'The Lamp Is Gone!',
-  text: 'One night, while Aladdin was fast asleep, the magician tiptoed into the palace. He grabbed the magic lamp and crept away. When Aladdin woke up, the lamp was gone!',
+  text: 'One night, Aladdin was busy painting a big picture of the genie. Behind his back, the magician tiptoed in and grabbed the magic lamp. When Aladdin turned around, the lamp was gone!',
 }), Object.freeze({
   id: 'sleepy-magician',
   title: 'The Sleepy Magician',

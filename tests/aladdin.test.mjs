@@ -20,6 +20,7 @@ import { GONE_INTRO, GONE_LAYOUT, GONE_POSE, GONE_STEPS as Q, TRICKS as GONE_TRI
 import { HALL, STAND } from '../stories/aladdin/moon-hall.js';
 import { SLEEPY_INTRO, SLEEPY_POSE, SLEEPY_STEPS as W, TRICKS as SLEEPY_TRICKS, TRICK_CINEMATICS as SLEEPY_CINEMATICS, sleepyGround } from '../stories/aladdin/sleepy-scene.js';
 import { HIDEOUT } from '../stories/aladdin/hideout.js';
+import { FLEET } from '../stories/aladdin/party-boats.js';
 import { PARTY_INTRO, PARTY_POSE, PARTY_STEPS as Y, TRICKS as PARTY_TRICKS, TRICK_CINEMATICS as PARTY_CINEMATICS, partyGround } from '../stories/aladdin/party-scene.js';
 import { BAY } from '../stories/aladdin/lantern-bay.js';
 import { CAVERN } from '../stories/aladdin/cavern.js';
@@ -28,7 +29,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 // "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
-checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep|moon-clock|harp|armour|mice|candles|vases|hourglass|fishbowl|cauldron|owl|spell-books|potions|crystal-ball|snake-basket|cactus-choir|jerboas|sleeping-camel|guests|party-cake|lantern-boat|swan-boat|frog-band|lotus-light|dolphins|party-camel)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep|moon-clock|harp|armour|mice|candles|vases|hourglass|fishbowl|cauldron|owl|spell-books|potions|crystal-ball|snake-basket|cactus-choir|jerboas|sleeping-camel|guests|party-cake|lantern-boat|swan-boat|frog-band|lotus-light|dolphins|party-camel|party-boat-\d+|easel|paint-table|library|parrot|treasure)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -119,7 +120,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -345,13 +346,13 @@ test('new-palace: the things on the hill stay off the ring where the camera turn
   assert.ok(scene.getObjectByName('Main dome').visible && !scene.getObjectByName('Stars').visible);
 });
 
-test('lamp-gone: he sleeps, the magician takes the lamp and hides with it; twice', () => {
-  const b = open(7), lamp = b.find('Old lamp'), thief = b.find('Magician'), hero = b.find('Aladdin'), eye = hero.getObjectByName('Bright eye'), place = new THREE.Vector3(), reach = () => { thief.updateWorldMatrix(true, true); return lamp.position.distanceTo(thief.getObjectByName('rightWrist').getWorldPosition(place)); };
+test('lamp-gone: he paints, the magician takes the lamp and hides with it; twice', () => {
+  const b = open(7), lamp = b.find('Old lamp'), thief = b.find('Magician'), hero = b.find('Aladdin'), matrix = new THREE.Matrix4(), strokes = b.find('Painted genie'), brush = b.find('Paint brush'), wrist = () => { hero.updateWorldMatrix(true, true); return brush.position.distanceTo(hero.getObjectByName('rightWrist').getWorldPosition(new THREE.Vector3())); }, place = new THREE.Vector3(), reach = () => { thief.updateWorldMatrix(true, true); return lamp.position.distanceTo(thief.getObjectByName('rightWrist').getWorldPosition(place)); };
   for (let play = 0; play < 2; play++) {
     let t = 0; const to = time => { b.run(time - t); t = time; };
-    to(4); assert.ok(eye.scale.y < .2 && b.find('Sleepy letters').visible, 'asleep'); assert.ok(Math.abs(lamp.position.x - STAND.x) < .01 && Math.abs(lamp.position.y - STAND.top) < .01);
+    to(4); assert.ok(wrist() < .15 && Math.sin(hero.rotation.y) < -.8, 'busy, with his back to the lamp'); strokes.getMatrixAt(strokes.count - 1, matrix); assert.ok(matrix.elements[0] < .001, 'the picture is not ready'); assert.ok(Math.abs(lamp.position.x - STAND.x) < .01 && Math.abs(lamp.position.y - STAND.top) < .01);
     to(Q.flee[0]); assert.ok(reach() < .3, 'in his hand');
-    to(Q.settle + .5); assert.ok(reach() < .3 && Math.hypot(thief.position.x - GONE_LAYOUT.magician.x, thief.position.z - GONE_LAYOUT.magician.z) < .02); assert.ok(eye.scale.y > .05 && Math.abs(hero.position.y) < 1e-6 && Math.abs(hero.position.z) < 1e-6 && !b.find('Sleepy letters').visible, 'awake and on his feet');
+    to(Q.settle + .5); assert.ok(reach() < .3 && Math.hypot(thief.position.x - GONE_LAYOUT.magician.x, thief.position.z - GONE_LAYOUT.magician.z) < .02); assert.ok(wrist() > 1, 'the brush lies on the table'); strokes.getMatrixAt(strokes.count - 1, matrix); assert.ok(matrix.elements[0] > .02, 'the picture is ready');
     b.scene.reset();
   }
   b.loader.unload();
@@ -427,6 +428,16 @@ test('lantern-party: the whale, the pictures and the ribbons take turns and are 
     b.run(PARTY_TRICKS[name].end - 4 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`); b.run(1);
   }
   b.loader.unload();
+});
+
+test('lantern-party: many boats with two to five people, clear of each other, the bridge and everything else', () => {
+  assert.ok(FLEET.length >= 30);
+  for (const [i, [x, z, people]] of FLEET.entries()) {
+    assert.ok(people >= 2 && people <= 5 && Math.hypot(x, z) > 12 && Math.hypot(x, z) < 28.5, `boat ${i}`);
+    assert.ok(z > -7 || Math.abs(x) > 3.4, `boat ${i} and the bridge`); assert.ok(Math.hypot(x - 8.8, z - 5.4) > 3.4, `boat ${i} and the magician`);
+    for (const [name, p] of Object.entries(BAY)) assert.ok(Math.hypot(x - p[0], z - p[1]) > 3.2, `boat ${i} and ${name}`);
+    for (const [k, [u, v]] of FLEET.slice(i + 1).entries()) assert.ok(Math.hypot(x - u, z - v) > 4.4, `boats ${i} and ${i + 1 + k}`);
+  }
 });
 
 test('lantern-party: the boats stay off the ring where the camera turns, and reduced motion shows the lanterns', () => {

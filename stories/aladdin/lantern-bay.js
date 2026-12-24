@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
+import { fleetGround } from './party-boats.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
 
 // The bay below the palace (scene 10): a round stone quay in the water, a bridge full of guests
@@ -12,7 +13,7 @@ export const BAY = Object.freeze({
 });
 const HEIGHTS = Object.freeze({ guests: [2.2, 2.4], cake: [1.6, 2.9], junk: [1.7, 3.6], swan: [1.8, 2.6], frogs: [1.6, 1.5], lotus: [1.6, 1.3], dolphins: [1.7, 1], camel: [1.9, 2.6] });
 /** The height the camera must clear. */
-export const bayGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - BAY[id][0], z - BAY[id][1]) < r) return high; return Math.abs(x) < 1.8 && z < -7 ? 2.4 : Math.hypot(x, z) > 29 ? 12 : .7; };
+export const bayGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - BAY[id][0], z - BAY[id][1]) < r) return high; return Math.abs(x) < 1.8 && z < -7 ? 2.4 : Math.hypot(x, z) > 29 ? 12 : Math.max(.7, fleetGround(x, z)); };
 
 function buildShore(THREE, bay, kit) {
   const { mesh, matte } = kit, white = matte(0xffffff), gold = lambert(THREE, 0xffc93c, { emissive: 0x6a4000, emissiveIntensity: .5 });
@@ -31,7 +32,7 @@ function buildShore(THREE, bay, kit) {
 
 /** Lights that float on the water, glints, the ropes of light round the quay, and the stars. */
 function addLights(THREE, bay, scene, kit) {
-  const paper = lambert(THREE, 0xffffff, { emissive: 0xff9a30, emissiveIntensity: .75 }), tints = [0xffd070, 0xff8a6a, 0xffb0c8, 0xffe8a0, 0x9ae0e8], many = 54, cups = createInstances(THREE, bay, 'Water lanterns', new THREE.CylinderGeometry(.2, .15, .3, 8), paper, many), leaves = createInstances(THREE, bay, 'Lantern leaves', new THREE.CylinderGeometry(.34, .3, .05, 9), kit.matte(0x4aa07a), many), glow = createInstances(THREE, bay, 'Glints', new THREE.CylinderGeometry(.5, .5, .012, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), many * 2), spots = Array.from({ length: many }, (_, i) => { const a = i * 2.4, r = 12.6 + 16 * Math.sqrt(chance(i)); return [Math.sin(a) * r, Math.cos(a) * r]; }).map(([x, z]) => [Math.abs(x) < 2.4 && z < 0 ? x + 4.8 * (x < 0 ? -1 : 1) : x, z]);
+  const paper = lambert(THREE, 0xffffff, { emissive: 0xff9a30, emissiveIntensity: .75 }), tints = [0xffd070, 0xff8a6a, 0xffb0c8, 0xffe8a0, 0x9ae0e8], many = 54, cups = createInstances(THREE, bay, 'Water lanterns', new THREE.CylinderGeometry(.2, .15, .3, 8), paper, many), leaves = createInstances(THREE, bay, 'Lantern leaves', new THREE.CylinderGeometry(.34, .3, .05, 9), kit.matte(0x4aa07a), many), glow = createInstances(THREE, bay, 'Glints', new THREE.CylinderGeometry(.5, .5, .012, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), many * 2), spots = Array.from({ length: many * 3 }, (_, i) => { const a = i * 2.4, r = 12.6 + 16 * Math.sqrt(chance(i)); return [Math.sin(a) * r, Math.cos(a) * r]; }).filter(([x, z]) => !fleetGround(x, z)).slice(0, many).map(([x, z]) => [Math.abs(x) < 2.4 && z < 0 ? x + 4.8 * (x < 0 ? -1 : 1) : x, z]);
   for (let i = 0; i < many; i++) { cups.color(i, tints[i % 5]); glow.color(i * 2, 0xc88a78); glow.color(i * 2 + 1, 0x4a7ab4); }
   const poles = 10, each = 7, posts = createInstances(THREE, bay, 'Quay posts', new THREE.CylinderGeometry(.05, .07, .62, 7).translate(0, .3, 0), kit.matte(0xffc93c), poles), beads = createInstances(THREE, bay, 'Rope lights', new THREE.OctahedronGeometry(.085, 1), paper, poles * each); for (let i = 0; i < poles; i++) { const a = (i + .5) / poles * TAU + Math.PI, b = (i + 1.5) / poles * TAU + Math.PI, p = q => [Math.sin(q) * 7.1, Math.cos(q) * 7.1], [x, z] = p(a), [u, v] = p(b); posts.put(i, [x, 0, z]); for (let m = 0; m < each; m++) { const s = (m + .5) / each; beads.put(i * each + m, [x + (u - x) * s, .6 - 1.1 * s * (1 - s), z + (v - z) * s], i === poles - 1 ? .0001 : 1); beads.color(i * each + m, tints[(i + m) % 5]); } }
   const twinkle = 130, stars = createInstances(THREE, scene, 'Stars', new THREE.OctahedronGeometry(.3, 0), new THREE.MeshBasicMaterial({ color: 0xfffbe8, fog: false }), twinkle), sky = Array.from({ length: twinkle }, (_, i) => { const a = i * 2.4, y = .2 + .76 * chance(i), r = Math.sqrt(1 - y * y); return [Math.sin(a) * r * 88, y * 88, Math.cos(a) * r * 88]; });
