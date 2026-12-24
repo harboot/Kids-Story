@@ -11,7 +11,8 @@ export const HARNESS = Object.freeze([Object.freeze([-.66, 3.9]), Object.freeze(
 
 /**
  * The pumpkin that becomes Cinderella's golden coach. `grow` 0 is a big pumpkin on the
- * ground, 1 the coach; `awake` 0..1 lets the two horses grow out of mice at `HARNESS`.
+ * ground, 1 the coach; `awake` 0..1 lets the two horses grow out of mice at `HARNESS`,
+ * and `roll` turns the pumpkin over (radians).
  */
 export function createGoldenCoach(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Golden coach', x, 0, z, yaw), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), ring = (r, tube, n = 22) => new THREE.TorusGeometry(r, tube, 6, n);
@@ -34,16 +35,16 @@ export function createGoldenCoach(THREE, scene, kit, { x = 0, z = 0, yaw = 0, so
   let phase = 0, time = 0;
   const horses = { id: 'horses', object: pair[0].object, hit: createHitBox(THREE, object, { y: 1, radius: 1.5, name: 'Mouse horses hit area' }), onTap: neigh.onTap }; horses.hit.position.z = HARNESS[0][1];
   const coach = {
-    id: 'coach', object, horses, pair, wheels, grow: 0, awake: 0, hit: createHitBox(THREE, object, { y: 1.6, radius: 1.6, name: 'Golden coach hit area' }), onTap: react.onTap,
+    id: 'coach', object, horses, pair, wheels, grow: 0, awake: 0, roll: 0, hit: createHitBox(THREE, object, { y: 1.6, radius: 1.6, name: 'Golden coach hit area' }), onTap: react.onTap,
     update(dt) {
       const amount = react.step(dt), k = smooth(coach.grow), size = lerp(.42, 1, k), parts = smooth((coach.grow - .45) / .5), up = coach.awake; neigh.step(dt); phase += dt * 6; time += dt;
       const wobble = Math.sin(Math.PI * Math.min(1, coach.grow)) * .08 * Math.sin(time * 9) * (coach.grow < 1 ? 1 : 0);
-      body.scale.set(size * (1 + wobble), size * (1 - wobble) * (1 + .05 * amount * Math.sin(phase)), size * (1 + wobble)); body.position.y = lerp(.42, 1.86, k) + .06 * amount * Math.sin(phase * .8) ** 2; body.rotation.z = .035 * amount * Math.sin(phase);
+      body.scale.set(size * (1 + wobble), size * (1 - wobble) * (1 + .05 * amount * Math.sin(phase)), size * (1 + wobble)); body.position.y = lerp(.42, 1.86, k) + .06 * amount * Math.sin(phase * .8) ** 2; body.rotation.z = .035 * amount * Math.sin(phase); body.rotation.x = coach.roll;
       trim.visible = parts > .01; trim.scale.setScalar(Math.max(.01, parts)); trim.position.y = .05 * amount * Math.sin(phase * .8) ** 2;
       skins[0].color.copy(orange).lerp(golden, k); skins[1].color.copy(rust).lerp(deep, k); for (const skin of skins) skin.emissive.copy(ember).multiplyScalar(k + .8 * amount);
       pair.forEach((horse, i) => { const own = smooth(up * 1.25 - i * .25); horse.object.visible = own > .01; horse.object.scale.setScalar(Math.max(.01, own * (1 + .12 * Math.sin(Math.PI * own)))); horse.look = .45 * Math.sin(time * .5 + i * 2.2); horse.update(dt); });
     },
-    reset() { react.reset(); neigh.reset(); phase = time = 0; coach.grow = coach.awake = 0; for (const horse of pair) horse.reset(); coach.update(0); },
+    reset() { react.reset(); neigh.reset(); phase = time = 0; coach.grow = coach.awake = coach.roll = 0; for (const horse of pair) horse.reset(); coach.update(0); },
   };
   coach.update(0);
   return coach;
