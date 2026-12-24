@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–7 selesai dibuat** (2026-12-24 WIB). Scene 8–10 dan penutup belum.
+Status: **persiapan dan scene 1–8 selesai dibuat** (2026-12-24 WIB). Scene 9–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -94,9 +94,14 @@ scene7: The River Slide (`river`) — selesai
   sarangnya, beruang, burung raja udang, bangau abu-abu, rusa dan anaknya, rakun, capung.
 - Teks: "Bubble, bubble, here is the spring! Plip slides down the river and over the waterfall. Wheee!"
 
-scene8: Water for the Village (`village`)
+scene8: Water for the Village (`village`) — selesai
 - Lokasi: sawah dan desa di siang yang cerah.
-- Cinematic: Plip masuk ke saluran sawah → padi menghijau → kincir air berputar → warga menyiram kebun dan mencuci.
+- Cinematic (13,9 detik): Plip dan Plop hanyut di saluran ke kolam di tengah sawah yang kering → air menyebar, padi menghijau dan
+  meninggi → kincir air berputar → warga menyiram kebun dan mencuci → bersorak.
+- Klik Plip, bergantian: masuk ke ember yang ditarik naik lalu dituang; menjadi delapan tetes yang menyiram bunga di sekeliling kolam;
+  naik di dalam gelembung sabun besar sampai pecah.
+- Klik lain: Plop, tetes-tetes kecil, matahari, kincir air, petani, anak dengan layang-layang, kerbau dan burung kuntul, tukang
+  kebun, cucian, orang-orangan sawah, ayam.
 - Teks: "The river brings water to the rice fields. The plants grow, and the whole village says thank you."
 
 scene9: Clean and Clear (`waterworks`)

@@ -97,6 +97,16 @@ export const SOUNDS = Object.freeze({
   deer: bell([67, 71, 74, 79], .022, { step: .22, duration: .6 }),
   raccoon: Array.from({ length: 6 }, (_, i) => tone(70 + i % 2 * 5, 74 + i % 2 * 5, .08, .026, i * .15, .01)),
   dragonflies: Array.from({ length: 10 }, (_, i) => tone(81 + i % 2 * 2, 82 + i % 2 * 2, .1, .016, i * .11, .02)),
+  waterwheel: [...[0, .5, 1, 1.5].map(at => tone(43, 48, .3, .03, at, .05)), noise(66, 58, 2, .024, .1, .7, .3)],
+  greet: bell([67, 71, 74, 79, 74, 79], .024, { step: .15, duration: .4 }),
+  buffalo: [tone(41, 46, .5, .04, 0, .1), tone(46, 38, .8, .038, .5, .05)],
+  watering: [noise(84, 78, 1.8, .024, 0, .9, .2), ...Array.from({ length: 8 }, (_, i) => tone(76 + i * 5 % 11, 72 + i * 5 % 11, .06, .014, .2 + i * .18, .005))],
+  laundry: Array.from({ length: 8 }, (_, i) => noise(70 + i % 2 * 8, 62, .16, .026, i * .2, .9, .04)),
+  scarecrow: [noise(78, 84, .5, .024, 0, 1.4, .1), tone(60, 67, .2, .028, .4, .03), tone(67, 60, .3, .028, .65, .03)],
+  chickens: [...Array.from({ length: 4 }, (_, i) => tone(67, 64, .08, .03, i * .16, .01)), tone(72, 79, .25, .03, .75, .02), tone(79, 76, .5, .03, 1, .02)],
+  rope: Array.from({ length: 7 }, (_, i) => tone(52 + i, 55 + i, .1, .024, i * .2, .02)),
+  bubbles: Array.from({ length: 14 }, (_, i) => tone(74 + i * 5 % 13, 84 + i * 5 % 13, .07, .018, i * .13, .01)),
+  pop: [tone(64, 96, .06, .04, 0, .003), noise(92, 84, .12, .022, .03, 1)],
   lighthouse: [tone(48, 48, .7, .034, 0, .08), tone(55, 55, .7, .024, 0, .08), ...bell([79, 86, 91], .018, { step: .2, duration: .6 })],
 });
 
