@@ -5,6 +5,7 @@ import { createJewelGardenScene } from './jewel-garden-scene.js';
 import { metadata } from './metadata.js';
 import { createLampGoneScene } from './lamp-gone-scene.js';
 import { createPalaceScene } from './palace-scene.js';
+import { createPartyScene } from './party-scene.js';
 import { createPrincessScene } from './princess-scene.js';
 import { createSleepyScene } from './sleepy-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'new-palace', build: createPalaceScene },
       { id: 'lamp-gone', build: createLampGoneScene },
       { id: 'sleepy-magician', build: createSleepyScene },
+      { id: 'lantern-party', build: createPartyScene },
     ] };
   },
 };

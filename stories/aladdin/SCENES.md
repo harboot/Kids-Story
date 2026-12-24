@@ -1,6 +1,6 @@
 # Aladdin and the Magic Lamp: catatan kode
 
-Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
+Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`.
 
 ## Aturan
 
@@ -44,6 +44,8 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   `clues.js` — huruf Z, jejak kaki, badai bantal, dan gambar bayangan.
 - Pose `sleep` (mata tertutup) dan `sneak` ada di `people.js` untuk semua tokoh.
 - `hideout.js` — `createHideout` (reruntuhan kuil di gurun, kursi besar, benda sihir). `night-tricks.js` — gelembung, kawanan buku, topi sulap, selimut.
+- `lantern-bay.js` — `createLanternBay` (dermaga, jembatan, kota, lampu di air) dan `addHull` (lambung perahu). `lantern-magic.js` — lentera
+  Aladdin, lentera langit (`show(rise, time)`), paus cahaya, gambar kembang api, dan pita cahaya.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -101,6 +103,12 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   yang memakai kedua tangan harus menurunkan `palm`. Asap jin selalu mulai dari corong lampu.
 - Sisi depan (z > 6,2) tetap terbuka; tiang kuil hanya di samping dan belakang.
 
+### Scene 10: The Lantern Party (`lantern-party`)
+
+- Penyihir tidur di perahu dan tidak bangun (reaksi `stir`, sama seperti scene 9); perahu, tokoh, dan selimut naik turun bersama (`bob`).
+- Istana dari `new-palace.js` dipindahkan dan dibesarkan sebagai latar; ia bukan target ketuk di sini.
+- Permukaan air ada di `WATER` (-0,5); semua benda yang bisa diketuk mengapung di sana.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
