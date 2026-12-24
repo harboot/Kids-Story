@@ -109,4 +109,31 @@ export const LOOKS = Object.freeze({
       const fan = handFan(tools, 0x6cc0a8, 0xe6fbf2), locks = ringlets(tools, hair, { rows: 5, out: .135 });
       return { ...worn, fan, update: bounce(locks) };
     } },
+  // Tall and stiff, in bottle green, with a wide feathered hat.
+  stepmother: { name: 'Stepmother', height: 1.8, headSize: 1.12, skin: '#ecc4a8', hair: { style: 'bun', color: '#8a4a34' }, expression: 'angry',
+    face: { preset: 'oval', expression: 'neutral', noseShape: 'straight', noseSize: 1.1, eyebrowShape: 'arched', eyeColor: '#4a5a4a' }, clothing: sleeves('#2f6a52', '#26483c', '#3a2a24'),
+    reactions: ['wag', 'hips'], sounds: ['no', 'hmph'],
+    dress(tools) {
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = joint('head'), copper = matte(0xd88a4a), black = matte(0x26302c), green = matte(0x2f6a52);
+      const worn = skirt(tools, { color: 0x2f6a52, hem: 0xd88a4a, wide: .47, pleats: 10, layers: [[0x3f8468, 0, .3, .04], [0xd88a4a, .29, .315, .045]] });
+      const collar = mesh(new THREE.CylinderGeometry(.19 * k, .1 * k, .17 * k, 14, 1, true, Math.PI * .6, Math.PI * .8), lambert(THREE, 0xd88a4a, { side: THREE.DoubleSide }), 0, .25 * k, -.01 * k, 1, 1, .85, chest); collar.rotation.x = -.1;
+      for (const y of [.12, .05, -.02, -.09]) mesh(round, copper, 0, y * k, .14 * k, .015 * k, .015 * k, .01 * k, chest);
+      mesh(new THREE.CylinderGeometry(.26 * s, .26 * s, .02 * s, 20), black, 0, .155 * s, -.01 * s, 1, 1, .85, head).rotation.x = -.1; mesh(new THREE.CylinderGeometry(.11 * s, .13 * s, .1 * s, 14), green, 0, .205 * s, -.02 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.133 * s, .134 * s, .025 * s, 14), copper, 0, .175 * s, -.02 * s, 1, 1, 1, head);
+      const plume = addGroup(THREE, head, 'Plume', .11 * s, .2 * s, -.04 * s); for (let i = 0; i < 5; i++) mesh(round, i % 2 ? matte(0xf0e4c8) : copper, (.01 + i * .012) * s, (.012 + i * .012) * s, -i * .042 * s, .026 * s, .03 * s, .04 * s, plume);
+      return { ...worn, update(time) { plume.rotation.z = .1 * Math.sin(time * 1.3); } };
+    } },
+  // The royal messenger, in the palace's blue and gold.
+  herald: { name: 'Royal herald', height: 1.7, preset: 'slim', skin: '#a86c48', hair: { style: 'short', color: '#2e2220' },
+    face: { facialHair: 'mustache', facialHairColor: '#2e2220' }, clothing: { ...sleeves('#4f74c4', '#f4ead4', '#3f3230'), footwear: { style: 'boots', color: '#4a3028' } },
+    reactions: ['trumpet', 'wave'], sounds: ['fanfare', 'hear'],
+    dress({ THREE, kit, joint, k, head: s }) {
+      const { mesh, box, round, matte } = kit, chest = joint('chest'), head = joint('head'), gold = lambert(THREE, 0xf0c444, { emissive: 0x2a1a00 }), blue = matte(0x4f74c4), cream = matte(0xfaf0dc);
+      mesh(box, gold, 0, -.02 * k, .128 * k, .03 * k, .34 * k, .02 * k, chest); for (const side of [-1, 1]) { mesh(round, gold, side * .2 * k, .17 * k, 0, .07 * k, .035 * k, .07 * k, chest); for (const y of [.1, .02, -.06]) mesh(box, gold, side * .05 * k, y * k, .13 * k, .06 * k, .014 * k, .014 * k, chest); }
+      mesh(new THREE.CylinderGeometry(.185 * k, .25 * k, .2 * k, 14, 1, true), lambert(THREE, 0x4f74c4, { side: THREE.DoubleSide }), 0, -.02 * k, 0, 1, 1, .85, joint('hips')); mesh(new THREE.CylinderGeometry(.19 * k, .19 * k, .05 * k, 14), gold, 0, .09 * k, 0, 1, 1, .8, joint('hips'));
+      mesh(new THREE.CylinderGeometry(.15 * s, .13 * s, .09 * s, 14), blue, 0, .19 * s, -.01 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.155 * s, .155 * s, .025 * s, 14), gold, 0, .16 * s, -.01 * s, 1, 1, 1, head); mesh(round, cream, -.13 * s, .29 * s, -.05 * s, .03 * s, .1 * s, .045 * s, head).rotation.z = .4;
+      // The trumpet with the royal banner, at his lips while he plays.
+      const horn = addGroup(THREE, head, 'Trumpet', 0, -.065 * s, .13 * s), tube = new THREE.CylinderGeometry(.013, .016, .62, 8).rotateX(Math.PI / 2); mesh(tube, gold, 0, 0, .33, 1, 1, 1, horn); mesh(new THREE.CylinderGeometry(.09, .016, .16, 14).rotateX(Math.PI / 2), gold, 0, 0, .7, 1, 1, 1, horn);
+      const banner = addGroup(THREE, horn, 'Trumpet banner', 0, -.01, .4); mesh(box, blue, 0, -.14, 0, .012, .26, .3, banner); mesh(box, gold, 0, -.28, 0, .016, .03, .3, banner); mesh(round, gold, 0, -.13, 0, .02, .06, .06, banner); horn.visible = false;
+      return { horn, update(time, lively, swing, trumpet) { horn.visible = trumpet > .03; horn.scale.setScalar(Math.max(.03, trumpet)); banner.rotation.z = .14 * Math.sin(time * 2.4); } };
+    } },
 });

@@ -1,7 +1,7 @@
 import { bell, noise, tone } from '../../core/audio-cues.js';
 import { createCueSound } from '../../core/story-sound.js';
 
-// Sounds of "Cinderella": the kitchen, the mice and her two noisy stepsisters.
+// Sounds of "Cinderella": the kitchen, the yard, the animals and her noisy stepfamily.
 export const SOUNDS = Object.freeze({
   morning: bell([64, 69, 72, 76], .02, { step: .32, duration: .9 }),
   hello: [tone(69, 74, .18, .03), tone(74, 78, .28, .028, .2)],
@@ -36,6 +36,25 @@ export const SOUNDS = Object.freeze({
   laundry: [noise(64, 72, .3, .024, 0, .9, .08), ...[.2, .4, .6].map((at, i) => tone(64 + i * 4, 71 + i * 4, .12, .022, at))],
   meow: [tone(70, 79, .22, .028), tone(79, 68, .42, .028, .22)],
   purr: Array.from({ length: 9 }, (_, i) => noise(40 + i % 2 * 2, 38, .11, .026, i * .15, 1.6)),
+  // The yard and the royal messenger.
+  fanfare: [[72, 0, .16], [72, .2, .1], [72, .33, .1], [76, .46, .2], [79, .7, .24], [84, 1, .7]].map(([pitch, at, long]) => tone(pitch, pitch, long, .032, at, .02)),
+  hear: [tone(60, 66, .2, .032), tone(66, 62, .34, .032, .24), tone(62, 67, .4, .03, .66)],
+  no: [tone(67, 62, .22, .034), tone(66, 60, .22, .034, .34), tone(65, 56, .44, .032, .68)],
+  plead: [tone(70, 76, .2, .028), tone(74, 72, .16, .026, .26), tone(72, 81, .44, .028, .46)],
+  joy: [0, .18, .36, .7, .9].map((at, i) => tone(80 + i % 3 * 2, 90 + i % 3, .14, .026, at)),
+  neigh: [tone(76, 86, .16, .024), ...Array.from({ length: 6 }, (_, i) => tone(86 - i * 2, 83 - i * 2, .09, .024, .16 + i * .1))],
+  snort: [noise(56, 48, .3, .03, 0, .8), noise(54, 46, .24, .024, .4, .8), noise(50, 42, .1, .03, .9, 2)],
+  trot: Array.from({ length: 13 }, (_, i) => noise(i % 2 ? 58 : 54, 46, .07, .03, i * .22, 2.2)),
+  door: [noise(48, 42, .1, .03, 0, 2), tone(44, 52, .5, .018, .1), noise(46, 40, .14, .03, .7, 1.6)],
+  shutters: [0, .32, .64, .96].map((at, i) => noise(60 + i % 2 * 4, 52, .09, .03, at, 2.4)),
+  well: [tone(48, 54, .5, .02), noise(62, 50, .3, .03, .7, .9), tone(74, 82, .12, .02, .95), tone(78, 86, .1, .018, 1.12)],
+  petals: bell([88, 86, 83, 81, 76], .016, { step: .18, duration: .7 }),
+  doves: [...[0, .5].map(at => tone(62, 66, .36, .022, at)), ...Array.from({ length: 6 }, (_, i) => noise(74, 66, .1, .016, .3 + i * .16, .9))],
+  hedge: [noise(72, 78, .3, .024, 0, .8), noise(76, 70, .3, .022, .4, .8), tone(84, 91, .14, .018, .3)],
+  geese: [0, .28, .7].map((at, i) => tone(63 + i, 57 + i, .18, .032, at)),
+  bloom: bell([72, 76, 81, 84, 88], .02, { step: .14, duration: .6 }),
+  paper: [noise(80, 86, .16, .022, 0, 1), noise(84, 78, .18, .02, .2, 1), ...bell([88, 93], .014, { step: .14, duration: .5 }).map(([p, o, at]) => [p, o, at + .3])],
+  flutter: Array.from({ length: 9 }, (_, i) => noise(76 + i % 2 * 3, 70, .09, .016, i * .17, .9)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
