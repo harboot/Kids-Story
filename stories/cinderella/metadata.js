@@ -24,6 +24,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'ball',
   title: 'The Royal Ball',
   text: 'Everyone at the palace fell silent when Cinderella came down the stairs. “May I have this dance?” asked the prince, and he danced with nobody else all evening. Not even her stepsisters knew who she was!',
+}), Object.freeze({
+  id: 'midnight',
+  title: 'Midnight!',
+  text: '“It is midnight, the magic is ending!” cried Cinderella, and she ran out of the palace. One glass slipper slipped off on the stairs, but there was no time to go back. The prince found only the little shoe, shining on a step.',
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes });
