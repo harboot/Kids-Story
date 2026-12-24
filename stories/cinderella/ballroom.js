@@ -6,7 +6,7 @@ import { TAU, createInstances, createPropSet, lambert } from './props.js';
 // The round ballroom of the palace: a marble floor with a star, twelve golden columns, tall
 // windows on the night, a grand staircase at the back and a dome of glass. The middle of the
 // dome stays empty, so that the sky can be seen. Tall things stand outside 7.4 from the middle.
-export const BALLROOM = Object.freeze({ radius: 14, height: 9, stairs: Object.freeze({ foot: -7.8, top: -12.6, height: 2.4, half: 2.2 }), throne: Object.freeze({ x: 5.4, z: -8.2, yaw: -.6 }), guests: Object.freeze([[8.7, -2.4], [9, 2.6], [5.4, 7.7], [-1.2, 9.2], [-6.6, 6.6], [-9.1, -2.2]].map(spot => Object.freeze(spot))), buffet: Object.freeze([-9.6, 2.4]), band: Object.freeze([10.9, .1]), armour: Object.freeze([2.6, 11]), clock: Object.freeze([0, 6.9, -13.4]) });
+export const BALLROOM = Object.freeze({ radius: 14, height: 9, stairs: Object.freeze({ foot: -7.8, top: -12.6, height: 2.4, half: 2.2 }), throne: Object.freeze({ x: 5.4, z: -8.2, yaw: -.6 }), guests: Object.freeze([[8.7, -2.4], [9, 2.6], [5.4, 7.7], [-1.2, 9.2], [-6.6, 6.6], [-9.1, -2.2]].map(spot => Object.freeze(spot))), company: Object.freeze([[-3.7, -9.8], [-4.9, -9.1], [-6, -8.4], [-7.1, -7.5], [-8, -6.4], [-8.7, -5], [3, -10.1], [7.9, -7.1], [8.8, -6], [9.5, -4.7], [-9.3, -.2], [7.4, 6.3], [8.4, 5], [-3.4, 9.4], [-4.7, 8.6], [-8.4, 5], [1, 9.9], [3.1, 8.9]]), buffet: Object.freeze([-9.6, 2.4]), band: Object.freeze([10.9, .1]), armour: Object.freeze([2.6, 11]), clock: Object.freeze([0, 6.9, -13.4]) });
 const B = BALLROOM, ST = B.stairs;
 /** Height of the staircase at z (0 on the floor). */
 export const stairY = z => ST.height * Math.max(0, Math.min(1, (ST.foot - z) / (ST.foot - ST.top)));
@@ -15,7 +15,7 @@ export const stairY = z => ST.height * Math.max(0, Math.min(1, (ST.foot - z) / (
 export function ballroomGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
   if (Math.hypot(x, z) > B.radius - 2.6) return 10; if (Math.abs(x) < ST.half + .5 && z < ST.foot + .3) return stairY(z) + 1.2;
-  if (near([B.throne.x, B.throne.z], 1.6)) return 3.4; if (B.guests.some(spot => near(spot, 1.2))) return 2; if (near(B.buffet, 1.9)) return 2.2; if (near(B.band, 1.9)) return 2.2; if (near(B.armour, 1.2)) return 2.6;
+  if (near([B.throne.x, B.throne.z], 1.6)) return 3.4; if (B.guests.some(spot => near(spot, 1.2)) || B.company.some(spot => near(spot, .6))) return 2; if (near(B.buffet, 1.9)) return 2.2; if (near(B.band, 1.9)) return 2.2; if (near(B.armour, 1.2)) return 2.6;
   return 0;
 }
 

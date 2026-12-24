@@ -17,7 +17,12 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 ## Tokoh
 
 - `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald' | 'coachman' | 'godmother' | 'ball' | 'prince' | 'king')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
-  `Skirt` yang memendek saat berlutut. Tinggi Cinderella 2,12 supaya tetap paling besar di antara tokoh.
+  `Skirt` yang memendek saat berlutut. Tinggi Cinderella 2,12 supaya tetap paling besar di antara tokoh, selain pangeran.
+- Sendi `head` ada di leher. Kacamata, topi, mahkota, dan hiasan rambut dipasang di grup `headdress` (tengah kepala, di antara telinga), bukan
+  langsung di sendi itu.
+- Pangeran setinggi Cinderella (keputusan pengguna, 2026-12-24), jadi di tes ia dihitung `scenery`.
+- `guests.js` — `createGuests`: tamu pesta di scene 6 dan 10 (`clap`, `wave`, `gaze`, `hop`), satu bidang ketuk. Tempat mereka ada di
+  `BALLROOM.company` dan `BOWER.company`; tiap tamu hanya menggerakkan lengan, kepala, dan seluruh badannya supaya hemat mesh.
 - Sapu Cinderella selalu melewati tangan kanannya, jadi ia melambai dan memberi roti dengan tangan kiri. Kalau pose lengan kanan diubah,
   periksa jarak tangan kiri ke gagang (`sweep`, `waltz`).
 - Dansa berpasangan: Cinderella memakai `waltz`, pangeran `lead`, berhadapan sejauh `HOLD`. Sudut `LEAD` dihitung untuk tinggi dan jarak itu;

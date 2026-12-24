@@ -12,6 +12,8 @@ import * as GW from '../stories/cinderella/gown-scene.js';
 import * as BL from '../stories/cinderella/ball-scene.js';
 import * as PK from '../stories/cinderella/pumpkin-scene.js';
 import * as SL from '../stories/cinderella/slipper-scene.js';
+import { createSceneKit } from '../core/scene-kit.js';
+import { createPerson } from '../stories/cinderella/people.js';
 import * as WD from '../stories/cinderella/wedding-scene.js';
 import { SOUNDS } from '../stories/cinderella/audio.js';
 import * as MN from '../stories/cinderella/midnight-scene.js';
@@ -21,7 +23,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits|fireplace|harpsichord|case|canary|tea|vase|arch|cake|dovecote|gifts|maypole|peacock)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits|fireplace|harpsichord|case|canary|tea|vase|arch|cake|dovecote|gifts|maypole|peacock|company|prince)$/ }); // the prince is as tall as Cinderella (user, 2026-12-24)
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
@@ -440,4 +442,26 @@ test('wedding: reduced motion starts with everybody in place', () => {
   const scene = new THREE.Scene(), built = WD.createWeddingScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
   for (let i = 0; i < 3; i++) built.update(1 / 60);
   assert.ok(scene.getObjectByName('Cinderella at the ball').position.distanceTo(new THREE.Vector3(0, 0, .3)) < .01);
+});
+
+test('the godmother looks through her glasses, and the prince is as tall as Cinderella', () => {
+  const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true }), make = who => createPerson(THREE, scene, kit, who), godmother = make('godmother');
+  assert.equal(make('prince').height, make('ball').height);
+  scene.updateMatrixWorld(true);
+  const head = godmother.joint('head'), spot = node => head.worldToLocal(node.getWorldPosition(new THREE.Vector3())), rings = [], irises = [];
+  head.traverse(node => { if (node.geometry?.type === 'TorusGeometry') rings.push(spot(node)); if (node.name === 'iris') irises.push(spot(node)); });
+  assert.equal(rings.length, 2);
+  for (const ring of rings) { const eye = irises.find(({ x }) => x * ring.x > 0); assert.ok(Math.hypot(eye.x - ring.x, eye.y - ring.y) < .015 && ring.z > eye.z, 'round the eye, in front of it'); }
+});
+
+test('ball and wedding: eighteen guests stand clear of everything and cheer when tapped', () => {
+  for (const index of [5, 9]) {
+    const b = open(index); b.run(16); const company = b.target('company'), spots = [];
+    company.object.traverse(node => { if (node.name === 'Guest spot') spots.push(node); });
+    assert.equal(spots.length, 18);
+    spots.forEach((one, i) => spots.slice(i + 1).forEach(two => assert.ok(one.position.distanceTo(two.position) > 1.15, `guest ${i}`)));
+    for (const who of ['cinderella', 'prince', 'king', 'stepmother', 'prunella', 'marigold']) { const at = b.target(who).object.getWorldPosition(new THREE.Vector3()).setY(0); spots.forEach((one, i) => assert.ok(one.position.distanceTo(at) > 1.2, `${who} and guest ${i}`)); }
+    const arms = () => spots.map(spot => spot.getObjectByName('rightShoulder').rotation.x), still = arms(); company.onTap({}); b.run(1.2);
+    assert.ok(arms().every((x, i) => x < still[i] - .4), 'every guest lifts an arm'); b.loader.unload();
+  }
 });

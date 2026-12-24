@@ -33,7 +33,7 @@ export function createPretendGown(THREE, scene, kit, person, from) {
   const train = addGroup(THREE, person.joint('hips'), 'Pretend gown', 0, .06 * k, 0), cloth = new THREE.CylinderGeometry(.2 * k, .62 * k, .78 * k, 40, 4, true, .85, TAU - 1.7), at = cloth.attributes.position;
   for (let i = 0; i < at.count; i++) { const x = at.getX(i), z = at.getZ(i), fold = 1 + .07 * Math.cos(Math.atan2(x, z) * 11) * (.6 - at.getY(i) / (.78 * k)); at.setXYZ(i, x * fold, at.getY(i) - .39 * k, z * fold); } cloth.computeVertexNormals();
   mesh(cloth, lambert(THREE, 0xfaf0dc, { side: THREE.DoubleSide, emissive: 0x2a2418 }), 0, 0, 0, 1, 1, 1, train); for (let i = 0; i < 14; i++) { const a = .95 + i / 13 * (TAU - 1.9); mesh(round, blooms[i % 3], Math.sin(a) * .6 * k, -.74 * k, Math.cos(a) * .6 * k, .05, .045, .05, train); }
-  const crown = addGroup(THREE, person.joint('head'), 'Flower crown', 0, .13 * k, -.01); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, blooms[i % 3], Math.sin(a) * .165 * k, 0, Math.cos(a) * .16 * k, .045, .045, .045, crown); }
+  const crown = addGroup(THREE, person.joint('head'), 'Flower crown', 0, .24 * k, -.01); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, blooms[i % 3], Math.sin(a) * .15 * k, 0, Math.cos(a) * .14 * k, .045, .045, .045, crown); }
   let phase = 0;
   const gown = {
     show(fly, wear, home) {

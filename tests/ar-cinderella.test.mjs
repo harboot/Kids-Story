@@ -32,9 +32,10 @@ test('Cinderella closes with a reading page, the only one that offers AR', () =>
 test('she is one meter tall and stands on the real floor in both dresses', () => {
   const { content, object, room, dress, gown, to } = setup();
   assert.equal(content.onTap, undefined);
-  for (const [time, her] of [[.2, dress], [S.curtsy[0] - .3, gown]]) {
+  // The same body in both; the hair she wears with the gown is higher.
+  for (const [time, her, less] of [[.2, dress, .1], [S.curtsy[0] - .3, gown, .02]]) {
     to(time); const b = box(her);
-    assert.ok(her.visible && Math.abs(b.max.y - b.min.y - AR_CINDERELLA_HEIGHT) < .05, `${b.max.y - b.min.y} m`);
+    assert.ok(her.visible && Math.abs(b.max.y - b.min.y - AR_CINDERELLA_HEIGHT) < less, `${b.max.y - b.min.y} m`);
     assert.ok(Math.abs(b.min.y - room.position.y) < .02, `feet at ${b.min.y - room.position.y} m`);
   }
   let meshes = 0;

@@ -27,7 +27,7 @@ export const MIDNIGHT_LAYOUT = Object.freeze({ cinderella: Object.freeze({ x: 0,
 const L = MIDNIGHT_LAYOUT;
 export const MIDNIGHT_STEPS = Object.freeze({ first: 1, every: .95, out: [1.7, 2.7], down: [2.6, 4.7], lose: 4.5, back: [4.8, 6.1], flee: [6.4, 9.9], prince: [5.2, 6.2], follow: [6.8, 9.6], lift: [9.9, 11.2], pick: [10.4, 10.9], turn: [10, 12], settle: 13.8 });
 const S = MIDNIGHT_STEPS;
-export const midnightGround = (x, z) => (Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? stairsY(z) + 2 : stairsGround(x, z));
+export const midnightGround = (x, z) => (Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? stairsY(z) + 2.35 : stairsGround(x, z));
 export const MIDNIGHT_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: midnightGround });
 export const MIDNIGHT_INTRO = Object.freeze({
   duration: S.settle, absolute: true,

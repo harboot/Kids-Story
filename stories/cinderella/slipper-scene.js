@@ -31,7 +31,7 @@ export const SLIPPER_LAYOUT = Object.freeze({
 const L = SLIPPER_LAYOUT, FAMILY = ['stepmother', 'prunella', 'marigold'];
 export const SLIPPER_STEPS = Object.freeze({ fanfare: [.05, 1.3], first: [1.3, 3.4], leave: [3.6, 4.2], away: [4.1, 6.8], come: [2.9, 4.5], sit: [4.5, 5], second: [5.1, 7], rise: [7.1, 7.7], back: [7.7, 10], no: [7.4, 8.8], walk: [7.5, 9], seat: [9, 9.5], fit: [9.5, 10.2], pocket: [10.7, 12], stand: [11.7, 12.2], home: [12.1, 13.2], settle: 13.8 });
 const S = SLIPPER_STEPS;
-export const slipperGround = (x, z) => ([...FAMILY, 'herald'].some(who => Math.hypot(x - L[who].x, z - L[who].z) < .75) || Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2 : parlourGround(x, z));
+export const slipperGround = (x, z) => ([...FAMILY, 'herald'].some(who => Math.hypot(x - L[who].x, z - L[who].z) < .75) ? 2 : Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2.35 : parlourGround(x, z));
 export const SLIPPER_POSE = cinderellaPose(HOME, { orbitGround: slipperGround });
 export const SLIPPER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,

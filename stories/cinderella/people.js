@@ -27,7 +27,7 @@ export const POSES = Object.freeze(['walk', 'wave', 'sweep', 'kneel', 'offer', '
 export const HOLD = .9;
 const LEFT = ['wave', 'sweep', 'offer', 'reach', 'hips', 'point', 'clap', 'gasp', 'waltz', 'curtsy', 'plead', 'wag', 'ride', 'lead', 'hug'], REACTION = 2.4, SPEED = 2.4;
 /** The angles of `lead`: left shoulder x, y, z and elbow (to her hand), then the right arm (to her waist). */
-const LEAD = [-1.1, 0, 1, -.75, -1.3, 0, 0, -.05];
+const LEAD = [-.3, .2, .76, -1.3, -1, 0, .34, -.1];
 const SHIN = .388, FOOT = .1;
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sound = () => {}, broom: sweeps = true } = {}) {
@@ -95,7 +95,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       } else {
         turn('rightShoulder', -.75 * fan - 1.05 * clap, 0, .05 * fan + .2 * clap); turn('rightElbow', -1.75 * fan + .16 * fan * sin(swing * 1.3) - .85 * clap);
         turn('rightShoulder', -0.65 * show, -0.2 * show, 0 * show); turn('rightElbow', -1.8 * show);
-        turn('rightShoulder', -0.95 * trumpet, 0.2 * trumpet, 0.45 * trumpet); turn('rightElbow', -1.4 * trumpet);
+        turn('rightShoulder', -1.3 * trumpet, .2 * trumpet, .44 * trumpet); turn('rightElbow', -1.2 * trumpet);
         turn('rightShoulder', (-1.75 + .16 * cos(swing * .8)) * cast, 0, (.1 + .26 * sin(swing * .8)) * cast); turn('rightElbow', -.3 * min(1, cast * 3));
         turn('rightShoulder', -1.05 * waltz, 0, -.42 * waltz); turn('rightElbow', -.4 * waltz); turn('leftShoulder', -1.15 * waltz, 0, -.14 * waltz); turn('leftElbow', -.35 * waltz);
         turn('rightShoulder', -.5 * bow, 0, .35 * bow); turn('rightElbow', -1.5 * bow);

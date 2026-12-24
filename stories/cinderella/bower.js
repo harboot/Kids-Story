@@ -7,13 +7,13 @@ import { TAU, createInstances, createPropSet, lambert, lerp } from './props.js';
 // The palace garden on the wedding afternoon: a rose arch at the back, an aisle of petals to
 // the middle, and tables, bells and a maypole round the lawn. Tall things stand more than 7.4
 // from the middle.
-export const BOWER = Object.freeze({ arch: Object.freeze([0, -8.4]), cake: Object.freeze([7.8, 1.6]), dovecote: Object.freeze([-9, 1.2]), bells: Object.freeze([6.2, -6.6]), gifts: Object.freeze([-6.2, 6.4]), maypole: Object.freeze([-7.6, -6.6]), peacock: Object.freeze([6, 6.6]), roses: Object.freeze([-.4, 9.2]) });
+export const BOWER = Object.freeze({ arch: Object.freeze([0, -8.4]), company: Object.freeze([[-3, -5.7], [3, -5.7], [-3.1, -7], [3.1, -7], [-3.4, -8.4], [3.4, -8.5], [-4.4, -6.4], [4.3, -7.7], [-4.8, -7.8], [7.6, -3], [8.2, -1.6], [-8.3, -3.5], [-8.4, -2], [8.2, 4.3], [-8.3, 3.8], [3.2, 8.3], [-3.3, 8.6], [4.5, 8]]), cake: Object.freeze([7.8, 1.6]), dovecote: Object.freeze([-9, 1.2]), bells: Object.freeze([6.2, -6.6]), gifts: Object.freeze([-6.2, 6.4]), maypole: Object.freeze([-7.6, -6.6]), peacock: Object.freeze([6, 6.6]), roses: Object.freeze([-.4, 9.2]) });
 const W = BOWER;
 
 /** What the camera must clear at (x, z). */
 export function bowerGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
-  if (near(W.arch, 2.4)) return 4.2; if (near(W.dovecote, 1.1)) return 4.4; if (near(W.maypole, 2)) return 4.6; if (near(W.bells, 1.7)) return 3.8;
+  if (W.company.some(spot => near(spot, .6))) return 2; if (near(W.arch, 2.4)) return 4.2; if (near(W.dovecote, 1.1)) return 4.4; if (near(W.maypole, 2)) return 4.6; if (near(W.bells, 1.7)) return 3.8;
   return near(W.cake, 1.6) ? 2.6 : near(W.gifts, 1.4) || near(W.peacock, 1.5) ? 1.7 : near(W.roses, 1.7) ? .9 : 0;
 }
 
