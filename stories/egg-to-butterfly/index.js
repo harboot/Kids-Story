@@ -2,6 +2,7 @@ import { createChrysalisScene } from './chrysalis-scene.js';
 import { createEggScene } from './egg-scene.js';
 import { createEmergeScene } from './emerge-scene.js';
 import { createFeastScene } from './feast-scene.js';
+import { createFlightScene } from './flight-scene.js';
 import { createGrowingScene } from './growing-scene.js';
 import { createHangingScene } from './hanging-scene.js';
 import { createHatchScene } from './hatch-scene.js';
@@ -20,6 +21,7 @@ export default {
       { id: 'hanging', build: createHangingScene },
       { id: 'chrysalis', build: createChrysalisScene },
       { id: 'emerge', build: createEmergeScene },
+      { id: 'flight', build: createFlightScene },
     ] };
   },
 };

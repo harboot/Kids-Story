@@ -5,6 +5,7 @@ import { TAU, lambert, shapeOf } from './props.js';
 // The monarch butterfly: Mila's mother in scene 1, and later Mila herself. An original
 // chibi design: big shining eyes, a round black body with white dots, and orange wings
 // with black veins and a dotted black edge.
+const lerp = (a, b, k) => a + (b - a) * k;
 const FORE = [-.08, 1.02], HIND = [-1.36, -.12]; // each wing's angles, from straight out (0) toward the head (+)
 const foreReach = a => { const u = (a - FORE[0]) / (FORE[1] - FORE[0]); return 1.2 + .95 * Math.sin(Math.PI * .62 * u); };
 const hindReach = a => { const v = (HIND[1] - a) / (HIND[1] - HIND[0]); return 1.22 + .26 * Math.sin(Math.PI * v) - .32 * v * v; };
@@ -42,9 +43,9 @@ export const ABDOMEN = Object.freeze({ parts: 5, length: .25 });
  * swing while flying, 1 = full), `curl` (0..1, the abdomen bends up under a leaf), `pitch`
  * (head down) and `roll`; `wrinkle` 0..1 makes the wings small, wet and crumpled, `sweep`
  * lets them hang back along her body, `folding` 0..1 moves them to the angle `fold` (negative
- * = in front of her), `gaze` is how much her head makes up for `pitch`, `face` its size; `update(dt)` draws it. `tail(target)` gives its abdomen's tip.
+ * = in front of her), `gaze` is how much her head makes up for `pitch`, `face` its size; with the option `straw` she has a tongue (`straw` 0 rolled up .. 1 a long straw); `update(dt)` draws it. `tail(target)` gives its abdomen's tip.
  */
-export function createButterfly(THREE, parent, kit, { name = 'Butterfly', size = 1, face = 1 } = {}) {
+export function createButterfly(THREE, parent, kit, { name = 'Butterfly', size = 1, face = 1, straw = false } = {}) {
   const { mesh, round, matte } = kit, object = addGroup(THREE, parent, name), tilt = addGroup(THREE, object, 'Butterfly tilt');
   object.scale.setScalar(size); tilt.rotation.order = 'YXZ';
   const dark = matte(0x2a2430), white = matte(0xffffff), blush = matte(0xffa08a);
@@ -60,6 +61,7 @@ export function createButterfly(THREE, parent, kit, { name = 'Butterfly', size =
     mesh(new THREE.CylinderGeometry(.012, .016, .56, 5).translate(0, .28, 0), dark, 0, 0, 0, 1, 1, 1, stem); mesh(round, matte(0xff9a3a), 0, .57, 0, .04, .06, .04, stem);
   }
   mesh(new THREE.TorusGeometry(.05, .011, 4, 10, Math.PI).rotateZ(Math.PI), matte(0xffd8c8), 0, -.09, .215, 1, 1, 1, head);
+  const tongue = []; if (straw) { let link = addGroup(THREE, head, 'Butterfly tongue', 0, -.13, .2); for (let i = 0; i < 9; i++) { mesh(new THREE.CylinderGeometry(.02, .02, .1, 5).translate(0, -.045, 0), matte(0x8a4a5a), 0, 0, 0, 1, 1, 1, link); tongue.push(link); link = addGroup(THREE, link, 'Butterfly tongue', 0, -.085, 0); } }
   for (const s of [-1, 1]) for (const z of [.14, .02, -.1]) { const leg = mesh(new THREE.CylinderGeometry(.012, .012, .3, 4).translate(0, -.15, 0), dark, s * .1, -.13, z, 1, 1, 1, tilt); leg.rotation.set(z * -1.4, 0, s * .5); }
   // The abdomen: a chain of rounded parts, each turning a little more.
   const chain = []; let joint = addGroup(THREE, tilt, 'Butterfly abdomen', 0, -.02, -.24);
@@ -88,7 +90,7 @@ export function createButterfly(THREE, parent, kit, { name = 'Butterfly', size =
   }
   let time = 0, beat = 0;
   const fly = {
-    object, head, orange, flap: 0, spread: 1, curl: 0, pitch: 0, roll: 0, wrinkle: 0, sweep: 0, fold: 0, folding: 0, gaze: .6, look: 0,
+    object, head, orange, flap: 0, spread: 1, curl: 0, pitch: 0, roll: 0, wrinkle: 0, sweep: 0, fold: 0, folding: 0, gaze: .6, look: 0, straw: 0,
     tail: target => tip.getWorldPosition(target),
     update(dt) {
       time += dt; beat += dt * 7;
@@ -97,9 +99,10 @@ export function createButterfly(THREE, parent, kit, { name = 'Butterfly', size =
       chain.forEach((part, i) => { part.rotation.x = (.05 * Math.sin(time * 1.6 - i * .5) - .08) * (1 - fly.curl) + .33 * fly.curl; });
       tilt.rotation.set(fly.pitch, 0, fly.roll); tilt.position.y = .07 * fly.flap * fly.spread * Math.sin(beat - 1.2);
       head.rotation.set(-fly.gaze * fly.pitch, fly.look + .1 * Math.sin(time * .7), 0); feelers.rotation.x = .1 * Math.sin(time * 1.9);
+      tongue.forEach((link, i) => { link.rotation.x = i ? lerp(-.78, .05, fly.straw) : lerp(-.2, -.62, fly.straw); });
       eyes.scale.y = 1 - .9 * smooth(1 - Math.abs((time % 3.7) - 3.5) / .12);
     },
-    reset() { time = beat = 0; Object.assign(fly, { flap: 0, spread: 1, curl: 0, pitch: 0, roll: 0, wrinkle: 0, sweep: 0, fold: 0, folding: 0, look: 0 }); fly.update(0); },
+    reset() { time = beat = 0; Object.assign(fly, { flap: 0, spread: 1, curl: 0, pitch: 0, roll: 0, wrinkle: 0, sweep: 0, fold: 0, folding: 0, look: 0, straw: 0 }); fly.update(0); },
   };
   fly.reset();
   return fly;
