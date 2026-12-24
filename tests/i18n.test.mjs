@@ -8,7 +8,7 @@ const storage = (saved = null) => {
   const items = new Map(saved ? [[LANGUAGE_KEY, saved]] : []);
   return { getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value) };
 };
-const reset = () => initLanguage({ search: '', storage: storage(), enabled: false });
+const reset = () => initLanguage({ search: '', storage: storage() });
 const names = text => (text.match(/\{\w+\}/g) ?? []).sort();
 
 test('every language has the same words with the same placeholders', () => {
@@ -31,16 +31,15 @@ test('every data-i18n key in the page is a known word, and its English matches t
   }
 });
 
-test('readers start in English; a link or a saved choice changes it', () => {
-  assert.equal(initLanguage({ search: '', storage: storage('id'), enabled: false }), false);
+test('readers start in English; a saved choice changes it, and a link wins over both', () => {
+  initLanguage({ search: '', storage: storage() });
   assert.equal(getLanguage(), 'en');
-  assert.equal(initLanguage({ search: '?lang=id', storage: storage(), enabled: false }), true);
+  initLanguage({ search: '', storage: storage('id') });
   assert.equal(getLanguage(), 'id');
+  initLanguage({ search: '?lang=en', storage: storage('id') });
+  assert.equal(getLanguage(), 'en');
+  initLanguage({ search: '?lang=id', storage: storage() });
   assert.equal(t('ar.tapPlace', { character: 'Malin' }), 'Ketuk untuk menaruh Malin.');
-  initLanguage({ search: '', storage: storage(), enabled: true });
-  assert.equal(getLanguage(), 'en');
-  initLanguage({ search: '', storage: storage('id'), enabled: true });
-  assert.equal(getLanguage(), 'id');
   reset();
 });
 
@@ -52,7 +51,9 @@ test('choosing a language saves it, tells listeners and marks it in the menu', (
     ownerDocument: { createElement: element } });
   const saved = storage(), seen = [];
   const stop = onLanguageChange(code => seen.push(code));
+  button.hidden = true;
   createLanguageMenu({ button, list, select: code => setLanguage(code, { storage: saved }) });
+  assert.equal(button.hidden, false);
   assert.equal(list.hidden, true);
   button.listeners.click();
   assert.equal(list.hidden, false);

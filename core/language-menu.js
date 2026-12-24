@@ -1,7 +1,7 @@
 import { LANGUAGES, getLanguage, onLanguageChange, setLanguage } from './i18n.js';
 
 /** The language button on Choose Story and its list of languages. */
-export function createLanguageMenu({ button, list, shown = true, select = setLanguage }) {
+export function createLanguageMenu({ button, list, select = setLanguage }) {
   if (!button || !list) return null;
   const document = list.ownerDocument;
   function open(value) {
@@ -22,7 +22,7 @@ export function createLanguageMenu({ button, list, shown = true, select = setLan
   list.replaceChildren(...options);
   mark();
   onLanguageChange(mark);
-  button.hidden = !shown;
+  button.hidden = false;
   open(false);
   button.addEventListener('click', () => open(list.hidden));
   // Escape closes the list, not Choose Story.

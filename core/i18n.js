@@ -10,9 +10,6 @@ export const LANGUAGES = Object.freeze([
 export const WORDS = Object.freeze({ en, id });
 export const DEFAULT_LANGUAGE = 'en';
 export const LANGUAGE_KEY = 'kids-story-language';
-// Off until every story is translated: readers get English and no language button.
-// A link with ?lang=<code> still opens that language (to try a translation).
-export const LANGUAGE_CHOICE = false;
 
 let current = DEFAULT_LANGUAGE;
 const listeners = new Set();
@@ -44,16 +41,13 @@ export function onLanguageChange(listener) {
   return () => listeners.delete(listener);
 }
 
-/**
- * Picks the language at start: ?lang=, else (when readers may choose) the saved choice,
- * else English. Returns whether the language button is shown.
- */
-export function initLanguage({ search = globalThis.location?.search ?? '', storage, enabled = LANGUAGE_CHOICE } = {}) {
+/** Picks the language at start: ?lang=, else the reader's saved choice, else English. */
+export function initLanguage({ search = globalThis.location?.search ?? '', storage } = {}) {
   const linked = new URLSearchParams(search).get('lang');
   let saved = null;
   try { saved = (storage ?? globalThis.localStorage)?.getItem(LANGUAGE_KEY); } catch {}
-  apply(isLanguage(linked) ? linked : enabled && isLanguage(saved) ? saved : DEFAULT_LANGUAGE);
-  return enabled || isLanguage(linked);
+  apply(isLanguage(linked) ? linked : isLanguage(saved) ? saved : DEFAULT_LANGUAGE);
+  return current;
 }
 
 /**
