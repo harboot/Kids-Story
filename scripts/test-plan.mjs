@@ -12,12 +12,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto'];
 // Fast checks of the site as a whole; every quick test includes them.
-const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
+const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
 const FULL_SHARDS = 5, FILES_PER_SHARD = 8;
 
 // Pictures, styles, notes and the generated sw.js cannot change how a scene behaves.
 export const isLooksOnly = file => file === 'sw.js' || /\.(css|webp|png|jpe?g|svg|md)$/.test(file);
-const isTooling = file => /^(scripts\/|\.github\/)/.test(file) || ['.gitignore', 'LICENSE'].includes(file);
+const isTooling = file => /^(scripts\/|\.github\/)/.test(file) || ['.gitignore', 'LICENSE', 'status.html'].includes(file);
 const storyOf = file => /^stories\/([^/]+)\//.exec(file)?.[1];
 const isTest = file => /^tests\/[^/]+\.test\.mjs$/.test(file);
 
