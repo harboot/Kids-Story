@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–5 selesai dibuat** (2026-12-24 WIB). Scene 6–10 dan penutup belum.
+Status: **persiapan dan scene 1–6 selesai dibuat** (2026-12-24 WIB). Scene 7–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -21,7 +21,7 @@ Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per 
 - **Plop**, sahabatnya: lebih kecil, lebih bulat, dan berwarna toska. Ada di setiap scene.
 - **Matahari** dengan wajah ramah. Ia muncul lagi setiap kali air dihangatkan.
 - Tetes-tetes kecil lain tanpa nama; di scene 3 mereka berkumpul menjadi awan.
-- Tamu per scene: hewan laut (1), angin (4), awan guruh Rumble dan hewan gunung (5), pohon dan cacing (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
+- Tamu per scene: hewan laut (1), angin (4), awan guruh Rumble dan hewan gunung (5), pohon, cacing, dan penghuni tanah lain (6), petani dan warga (8), petugas instalasi air (9), seorang anak (10).
 
 ## 3. Scene
 
@@ -75,9 +75,14 @@ scene5: Rain, Rain! (`rain`) — selesai
   gunung, landak, keluarga bebek, kabin dengan kelinci, burung layang-layang.
 - Teks: "The cloud is full. Rumble, flash, jump! Down come the raindrops, and a rainbow says hello."
 
-scene6: Under the Forest (`roots`)
+scene6: Under the Forest (`roots`) — selesai
 - Lokasi: potongan tanah hutan, dari lantai hutan sampai akar dan batu di bawahnya.
-- Cinematic: Plip jatuh di daun → meresap ke tanah → bertemu cacing → akar pohon minum dan daun baru tumbuh → terus turun ke air tanah.
+- Cinematic (13,9 detik): Plip jatuh di daun dan melompat ke tanah → meresap turun bersama Plop sampai air tanah → cacing menyapa →
+  akar pohon besar minum, air naik di dalamnya → biji ek bertunas → bersorak.
+- Klik Plip, bergantian: akar kecil menyedot Plip naik lalu melepaskannya lagi; meresap ke tanah dan muncul di tempat lain; lampu
+  meredup, Plip dan semua yang bercahaya menyala.
+- Klik lain: Plop, tetes-tetes kecil, akar pohon, biji ek, cacing, tikus tanah berlampu, cacing cahaya, semut pembawa daun,
+  kristal, tikus di gudang makanan, amonit.
 - Teks: "Plop! Plip sinks into the soft ground. The thirsty tree roots take a big drink."
 
 scene7: The River Slide (`river`)

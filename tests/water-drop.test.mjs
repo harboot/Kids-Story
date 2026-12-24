@@ -17,11 +17,14 @@ import { LAND, ROUND, STRIPS, WIDTH, stripAt, stripBelow } from '../stories/wate
 import { STORKS, WIND_PLACES } from '../stories/water-drop/wind-friends.js';
 import { RAIN_INTRO, RAIN_LAYOUT as NL, RAIN_POSE, RAIN_STEPS as NS, TRICKS as RAIN_TRICKS, TRICK_CINEMATICS as RAIN_CINEMATICS, rainGround } from '../stories/water-drop/rain-scene.js';
 import { RAIN_PLACES, RUMBLE, SWALLOWS, flashAt } from '../stories/water-drop/rain-friends.js';
+import { ROOTS_INTRO, ROOTS_POSE, ROOTS_STEPS as TS, TRICKS as ROOTS_TRICKS, TRICK_CINEMATICS as ROOTS_CINEMATICS, rootsGround } from '../stories/water-drop/roots-scene.js';
+import { SOIL_PLACES } from '../stories/water-drop/soil-friends.js';
+import { DEPTH, WALL } from '../stories/water-drop/soil.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -89,7 +92,7 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
   const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks', 'Swallows'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -332,4 +335,43 @@ test('rain: the splash, the rainbow slide and the thunder game take turns', () =
 test('rain: with reduced motion the scene opens on the meadow with the rainbow', () => {
   const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('Mountain meadow').position.y, 0); assert.ok(scene.scene.getObjectByName('Big rainbow').children[0].visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`roots: the cameras clear the ground water and stay inside the hollow, and the animals keep off the ring (scale ${scale})`, () => {
+  for (const plan of [ROOTS_INTRO, ...Object.values(ROOTS_CINEMATICS)]) assertCameraClear(plan, rootsGround, WALL - 6, scale, ROOTS_POSE);
+  for (const [name, [x, z]] of Object.entries(SOIL_PLACES)) assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name);
+});
+
+test('roots: Plip lands on a leaf, soaks into the forest floor, and the tree and the acorn drink; twice', () => {
+  const b = open(5), world = b.find('Soil and forest'), forest = b.find('Forest'), plip = b.find('Plip'), water = b.find('Plip water').material, beads = b.find('Climbing water'), shoot = b.find('Shoot'), friends = b.find('Little drops');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(TS.drop[1] + .3); assert.ok(plip.position.y > 1.2 && plip.position.x > 1.8 && forest.visible && world.position.y === -DEPTH, 'on the leaf');
+    to(TS.hop[1] + .1); assert.ok(plip.position.y < .2 && Math.abs(plip.position.x) < 1e-6, 'on the ground');
+    to(4.6); assert.ok(water.opacity < .65 && world.position.y > -DEPTH && !friends.visible, 'soaking in');
+    to(TS.sink[1] + .1); assert.ok(world.position.y === 0 && !forest.visible && !beads.visible); const small = shoot.scale.x;
+    to(TS.drink[0] + 1.2); assert.ok(beads.visible, 'the roots drink'); to(TS.sprout[1] + .1); assert.ok(shoot.scale.x > small * 2, 'the acorn sprouts');
+    to(TS.settle + .2); assert.ok(friends.visible && !beads.visible && water.opacity > .9 && plip.position.y < .1); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('roots: the walls and the floor are seen from inside, the ceiling from below', () => {
+  const b = open(5), normalOf = (name, keep) => { const { geometry } = b.find(name), at = geometry.attributes.position, [p, q, r] = [0, 1, 2].map(() => new THREE.Vector3()); let count = 0; for (let i = 0; i < at.count; i += 3) { [p, q, r].forEach((v, k) => v.fromBufferAttribute(at, i + k)); const middle = p.clone().add(q).add(r).divideScalar(3), n = q.sub(p).cross(r.sub(p)); if (n.length() < 1e-6) continue; assert.ok(keep(n, middle), `${name} triangle ${i / 3}`); count++; } assert.ok(count > 30); };
+  normalOf('Soil layers', (n, m) => n.x * m.x + n.z * m.z < 0); normalOf('Hollow floor', n => n.y > 0); normalOf('Hollow ceiling', n => n.y < 0); normalOf('Forest floor', n => n.y > 0); b.loader.unload();
+});
+
+test('roots: the sip, the soaking and the glow take turns', () => {
+  const b = open(5), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(TS.settle + 1);
+  for (const name of [...ROOTS_TRICKS.order, 'sip']) {
+    const I = ROOTS_TRICKS[name]; assert.equal(plip.cinematic(), ROOTS_CINEMATICS[name]); plip.onTap({}); b.run(3.9 + (name === 'soak' ? .7 : 0));
+    if (name === 'sip') assert.ok(!body.visible && b.find('Lump').visible && b.find('Sip root').visible, 'inside the root'); if (name === 'soak') assert.ok(body.position.y < -2.3, 'under the ground'); if (name === 'glow') assert.ok(b.find('Glow stars').visible && b.find('Plip water').material.emissive.r > .05);
+    b.run(I.end - 3.4); assert.ok(body.visible && Math.hypot(body.position.x, body.position.z) < 1e-6 && Math.abs(body.position.y - .03) < .02 && Math.abs(body.scale.x - 1) < 1e-6, `${name}: home again`); for (const hidden of ['Lump', 'Sip root', 'Moving bump', 'Glow stars']) assert.ok(!b.find(hidden).visible, `${name}: ${hidden}`);
+  }
+  b.loader.unload();
+});
+
+test('roots: with reduced motion the scene opens in the hollow', () => {
+  const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('Soil and forest').position.y, 0); assert.ok(!scene.scene.getObjectByName('Forest').visible);
 });

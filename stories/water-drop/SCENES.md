@@ -59,3 +59,12 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
   lalu memudar pelan (`flashAt`), tidak pernah berkedip cepat.
 - Matahari ada di belakang kamera dan pelangi di seberangnya (`RAIN_LAYOUT.sun`, `bow`). `createRainbow` menerima `fog: false` untuk yang jauh.
 - `TRICKS`: `splash`, `slide` (pelangi kecil, `SLIDE`), `thunder`.
+
+## Scene 6 — Under the Forest (`roots-scene.js`)
+
+- Plip tetap di tengah; `world` (hutan di atas, rongga tanah di bawah) naik sejauh `DEPTH`. Kamera ikut menembus lantai hutan, jadi sisi +z
+  hutan dibiarkan kosong. Hutan disembunyikan setelah semua tiba di bawah.
+- `soil.js` — `createSoil` (dinding berlapis di `WALL`, lantai, air tanah; `glow` = titik cahaya), `createForest` (`bend` = daun pendaratan),
+  `createSipRoot` (`reach`, `lump`, `full`), `rootGeometry` untuk semua akar yang meruncing.
+- `soil-friends.js` — `SOIL_PLACES`; `state.drink`, `sprout`, `wake`, `dark` digerakkan scene.
+- `TRICKS`: `sip`, `soak` (perhentian di `stops`), `glow`.
