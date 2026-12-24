@@ -80,6 +80,7 @@ export const SOUNDS = Object.freeze({
   friends: bell([81, 83, 86, 83, 88], .018, { step: .13, duration: .4 }),
   poppies: Array.from({ length: 5 }, (_, i) => tone(60 + i * 4, 66 + i * 4, .22, .02, i * .14, .03)),
   rabbit: [0, .5, 1].flatMap(at => [tone(56, 70, .16, .026, at, .01), tone(50, 46, .1, .03, at + .3, .005)]),
+  lullaby: [74, 78, 81, 78, 76, 73, 74].map((p, i) => tone(p, p, .55, .02, i * .42, .06)),
   crawl: Array.from({ length: 12 }, (_, i) => tone(76 + i % 4 * 2, 78 + i % 4 * 2, .06, .013, i * .2, .006)),
   silk: [tone(90, 69, 1, .022, 0, .08), tone(69, 86, 1.1, .02, 2.6, .08)],
   scale: bell([62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86], .026, { step: .24, duration: .6 }),

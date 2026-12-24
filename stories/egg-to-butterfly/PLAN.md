@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–9 selesai dibuat** (2026-12-24 WIB). Scene 10 dan penutup belum.
+Status: **persiapan, dan semua 10 scene selesai dibuat** (2026-12-24 WIB). Penutup, AR, dan thumbnail belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -105,9 +105,11 @@ scene9: The First Flight (`flight`) — selesai
 - Klik lain: Otto, lebah, tiga teman kupu-kupu, berang-berang di sungai, bunga poppy, kelinci, kincir angin.
 - Teks: "One, two, three, fly! Mila dances over the meadow and drinks sweet nectar from a flower."
 
-scene10: A New Tiny Egg (`circle`)
-- Lokasi: taman scene 1 di sore hangat, milkweed kini penuh bunga.
-- Cinematic: Mila menemukan daun tempat ia lahir → bertelur satu → telur bercahaya → Otto dan teman-teman melambai, banyak kupu-kupu terbang.
+scene10: A New Tiny Egg (`circle`) — selesai
+- Lokasi: taman scene 1 di sore keemasan, daun yang sama, dengan lampion dan puluhan kupu-kupu monarch.
+- Cinematic: Mila terbang masuk seperti induknya dulu → berpegangan di balik daun → meninggalkan satu telur kecil → telurnya bercahaya → kupu-kupu beterbangan dan semua teman ikut gembira.
+- Klik Mila bergantian: bernyanyi sampai bayi di dalam telur melambai; menari di tengah lingkaran kupu-kupu; empat gambar hidupnya (telur, ulat, kepompong, kupu-kupu) berputar mengelilinginya.
+- Klik lain: Otto, lebah, belalang, kutu bola, cacing, semut, jamur, dandelion, bluebell, teman kupu-kupu, kelinci, lampion.
 - Teks: "Mila finds a fresh green leaf and leaves one tiny egg. And the story begins again."
 
 scene11: halaman penutup: ringkasan, "Did You Know?" dengan sumber, dan AR Mila yang hinggap di bunga dengan bayangan lembut di bawahnya.
