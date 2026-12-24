@@ -29,6 +29,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'chrysalis',
   title: 'The Green Sleeping Bag',
   text: 'Mila makes a green chrysalis with golden dots. Days and nights go by, and inside she is changing.',
+}), Object.freeze({
+  id: 'emerge',
+  title: 'Crumpled Wings',
+  text: 'Pop! Out comes a butterfly. Her wings are wet and crumpled, so she waits for the sun to dry them.',
 })]);
 export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'From Egg to Butterfly',
   canvasLabel: 'From Egg to Butterfly interactive 3D story', scenes });
