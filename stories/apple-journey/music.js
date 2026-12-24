@@ -12,6 +12,10 @@ const PIPO = theme(4, [G, C, G, D, Em, C, D, G],
 const ORCHARD = theme(4, [C, G, Am, F, C, Em, Dm, G],
   '76:2 79:2 | 83:1.5 81:.5 79:2 | 76 72 76 81 | 77:3 76 | 72:2 76:2 | 79:1.5 76:.5 71:2 | 74 77 81 77 | 74:3 -:1');
 
+// Munching in time: short bites, then a slippery run.
+const MUNCH = theme(4, [G, Em, Am, D, G, Em, C, D],
+  '67 71 74:.5 71:.5 67 | 64 67 71:.5 67:.5 64 | 69:.5 71:.5 72:.5 74:.5 76 72 | 74:2 -:2 | 79 74 71:.5 74:.5 79 | 76 71 67:.5 71:.5 76 | 72:.5 74:.5 76:.5 79:.5 84 79 | 78:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -23,5 +27,12 @@ export const MUSIC = Object.freeze({
     play(PIPO, lead('clarinet', .44), second('flute', .18), strum(.28), bass(), blocks(.1), shaker(.08)),
     play(ORCHARD, lead('fiddle', .4), ripple('guitar', .26), pad(.16), bass(), twinkle(.08)),
     play(PIPO, lead('flute', .42), lead('glockenspiel', .15, { ...up, ...right }), plucks(.34), pad(.14), bass(), shaker(.09)),
+  ] }),
+  mouth: piece({ beat: .32, sections: [
+    play(MUNCH, lead('marimba', .85), plucks(.36), blocks(.14), bass()),
+    play(MUNCH, lead('clarinet', .44), ripple('harp', .26), blocks(.12), bass(), shaker(.08)),
+    play(PIPO, lead('flute', .46), second('clarinet', .18), plucks(.34), bass(), blocks(.12)),
+    play(ORCHARD, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45)),
+    play(MUNCH, lead('fiddle', .38), lead('marimba', .5, right), plucks(.32), blocks(.14), bass(), shaker(.09)),
   ] }),
 });

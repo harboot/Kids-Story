@@ -36,13 +36,14 @@ export const REST = Object.freeze({
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, step: 0, // arms up, 0..1; wave of the right arm; feet that skip
   open: 0, glow: 0, // mouth open, shining with energy
+  soft: 0, // chewed: he wobbles like jelly, his peel is paler and his leaves hang down
 });
 
 export function createPipo(THREE, scene, kit, { sound = () => {} } = {}) {
   const { mesh, round, matte } = kit, object = addGroup(THREE, scene, 'Pipo'), body = addGroup(THREE, object, 'Pipo body');
   object.rotation.order = body.rotation.order = 'YXZ';
   const shiny = (color, shininess = 60) => new THREE.MeshPhongMaterial({ color, specular: 0x6a5048, shininess });
-  const peel = shiny(0xe5322d), flesh = shiny(0xfff0c4, 20), limb = shiny(0xc9302c), warm = new THREE.Color(0xffa826);
+  const peel = shiny(0xe5322d), flesh = shiny(0xfff0c4, 20), limb = shiny(0xc9302c), warm = new THREE.Color(0xffa826), fresh = peel.color.clone(), chewed = new THREE.Color(0xf0705a);
   mesh(appleGeometry(THREE, { front: PEEL }), peel, 0, 0, 0, 1, 1, 1, body).name = 'Pipo peel';
   mesh(appleGeometry(THREE, { front: FLESH, back: .8, size: INNER }), flesh, 0, 0, 0, 1, 1, 1, body).name = 'Pipo flesh';
   // Light on his peel, yellow freckles on his back.
@@ -84,15 +85,16 @@ export function createPipo(THREE, scene, kit, { sound = () => {} } = {}) {
     set(channels) { Object.assign(pose, REST, channels); },
     update(dt) {
       time += dt; blink = (blink + dt) % 4.1;
-      const p = pose, flat = p.squash + .014 * Math.sin(time * 2.2), sway = Math.sin(time * 1.7);
+      const p = pose, flat = p.squash + .014 * Math.sin(time * 2.2) + .035 * p.soft * Math.sin(time * 4.6), sway = Math.sin(time * 1.7);
       object.visible = p.size > .02; object.position.set(p.x, p.y, p.z); object.rotation.y = p.yaw; object.scale.setScalar(object.visible ? p.size : 1);
       body.rotation.set(p.lean, 0, p.roll + .025 * Math.sin(time * 1.3)); body.scale.set(1 + flat * .5, 1 - flat, 1 + flat * .5);
       arms[0].rotation.set(-.25, 0, -swing(p.left) - .06 * sway); arms[1].rotation.set(-.25, 0, swing(Math.max(p.right, p.wave * .85)) + .06 * sway + p.wave * .3 * Math.sin(time * 7));
       feet.forEach((foot, i) => { foot.position.y = .06 + .14 * p.step * Math.max(0, Math.sin(time * 9 + i * Math.PI)); });
-      tuft.rotation.set(-.6 * p.lean / (1 + Math.abs(p.lean)), 0, .05 * sway); for (const { leaf, s } of leaves) leaf.rotation.z = s * (.22 + .08 * Math.sin(time * 2.3 + s) + .5 * Math.max(-.4, Math.min(.6, -flat * 2)));
+      tuft.rotation.set(-.45 * Math.sin(p.lean), 0, .05 * sway); for (const { leaf, s } of leaves) leaf.rotation.z = s * (.22 - .5 * p.soft + .08 * Math.sin(time * 2.3 + s) + .5 * Math.max(-.4, Math.min(.6, -flat * 2)));
       const shut = blink > 3.92 ? 1 - Math.abs(blink - 4.01) / .09 : 0;
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = shut < .9; lid.visible = !eye.visible; }
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
+      peel.color.copy(fresh).lerp(chewed, p.soft);
       for (const skin of [peel, flesh, limb]) skin.emissive.copy(warm).multiplyScalar(.42 * p.glow);
     },
     reset() { time = blink = 0; Object.assign(pose, REST); },

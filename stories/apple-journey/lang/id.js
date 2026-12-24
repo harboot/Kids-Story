@@ -5,5 +5,7 @@ export default Object.freeze({
   scenes: {
     bite: { title: 'Gigitan Pertama',
       text: 'Raka memetik apel merah yang mengilap, lalu mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria, siap berpetualang jauh.' },
+    mouth: { title: 'Kunyah, Kunyah!',
+      text: 'Kres, kres! Gigi mengunyah, dan lidah menggulung Pipo berputar-putar. Sekarang ia lembut dan mudah ditelan.' },
   },
 });

@@ -1,6 +1,7 @@
 import { createBiteScene } from './bite-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
+import { createMouthScene } from './mouth-scene.js';
 
 export default {
   ...metadata,
@@ -8,6 +9,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'bite', build: createBiteScene },
+      { id: 'mouth', build: createMouthScene },
     ] };
   },
 };
