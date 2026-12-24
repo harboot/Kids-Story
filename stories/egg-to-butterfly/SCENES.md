@@ -81,3 +81,10 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `chrysalis.js` dengan `door: true` punya pintu depan (`open`); `empty` menyembunyikan kupu-kupu di dalamnya.
 - `UPRIGHT`: kemiringan saat ia berpegangan dengan kepala di atas. `resting()`: sayap membuka dan menutup pelan saat bermain.
 - `morning.js`: `createMist` dan benda pagi. `light(k)`: kabut (0) ke matahari (1). `WONDERS`: `fan`, `shine`, `peekaboo`.
+
+## Scene 9 — The First Flight (`flight-scene.js`, `meadow.js`, `path.js`)
+
+- `path.js`: `createPath(titik)` (`at(u)`, `yaw(u)`) dan `glide(u)` tanpa three.js, jadi kamera pembuka memakai rute terbang yang sama (`near(t)`).
+- `butterfly.js` dengan `straw: true` punya belalai: `straw` 0 tergulung .. 1 lurus.
+- `meadow.js`: `landAt`, `riverAt`, `createMeadow` (`wave` = seberapa jauh gelombang bunga berjalan, `late` = bunga tambahan yang hanya muncul saat itu), `addMeadowLife`.
+- `heartAt(u)`: bentuk hati, 0 dan 1 titik terbawahnya. `WONDERS`: `heart`, `bubble`, `bloom`.
