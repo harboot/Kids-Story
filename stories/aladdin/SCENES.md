@@ -30,6 +30,8 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - `silks.js` — pita sutra, kain bintang, bola benang, dan koin; semuanya digambar dari rumus.
 - `desert.js` — `createDesert` (pasir, batu merah, kemah penyihir) dan pintu batu: `door.open`, `door.glow`, `door.shake` (0..1).
   `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
+- `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4. `jewels.js` — kupu-kupu permata,
+  cincin kristal, dan sinar lampu.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -44,6 +46,12 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Pintu dan batu merah berada di z < -7,4, di luar putaran kamera. Setelah pembukaan pintu tetap terbuka; ketukan menutupnya sebentar.
 - Pasir datar sampai jarak 13,5, lalu bergelombang: benda yang lebih jauh harus mengikuti tingginya.
 
+### Scene 3: The Jewel Garden (`jewel-garden`)
+
+- Lampu tua adalah satu objek yang berpindah dari `Lamp stand` ke tangan kanan (`carry()`), setelah semua sendi digerakkan. Setelah pembukaan
+  Aladdin selalu memegangnya (`palm` = 1), jadi aksi baru tidak boleh memakai tangan kanan tanpa mengatur `over`.
+- Kristal cincin yang terlalu dekat dengan tempat lampu dilewati otomatis.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
