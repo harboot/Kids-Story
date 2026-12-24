@@ -20,7 +20,7 @@ the shared helpers existed and still copy some of them: follow this page where t
 stories/<id>/
   metadata.js      id, title, canvasLabel, scenes [{ id, title, text }] (frozen)
   lang/id.js       the same text in Indonesian (see stories/malin-kundang/lang/id.js)
-  index.js         default { ...metadata, load() { return { sceneFactories } } }
+  index.js         default { ...metadata, translations: { id }, load() { return { sceneFactories } } }
   audio.js         SOUNDS (core/audio-cues.js format), music, createStorySound
   characters.js    the cast (Universal Humanoid rig from core/humanoid/)
   <set>.js         sets and props, reused by later scenes with a seed or options
@@ -31,7 +31,8 @@ stories/<id>/
 ```
 
 Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`, `legends`, or `learning`) and `story.js` (thumbnail and
-`loadModule`). `audio.js` ends with
+`loadModule`). A story ships in every language: add its `lang/id.js` and its title in `stories/titles.js`
+(`tests/story-text.test.mjs` fails otherwise). `audio.js` ends with
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
 (`core/story-sound.js`).
 

@@ -1,21 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
-import { initLanguage } from '../core/i18n.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, initLanguage } from '../core/i18n.js';
 import { sceneText } from '../core/story-text.js';
 import { completeStoryMetadata } from '../core/story-reading.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { storyTitles } from '../stories/titles.js';
 
-const stories = new URL('../stories/', import.meta.url);
-const translated = readdirSync(stories, { withFileTypes: true })
-  .filter(entry => entry.isDirectory() && existsSync(new URL(`${entry.name}/lang/`, stories))).map(entry => entry.name);
 const filled = value => typeof value === 'string' && value.trim().length > 0;
 
-for (const storyId of translated) {
+// Every story, new ones included, reads in every language (English is its own text).
+for (const storyId of Object.keys(storyMetadata)) {
   const story = (await import(`../stories/${storyId}/index.js`)).default;
-  for (const [code, words] of Object.entries(story.translations ?? {})) {
+  for (const { code } of LANGUAGES.filter(language => language.code !== DEFAULT_LANGUAGE)) {
     test(`${storyId}: the ${code} text covers every scene and the reading page`, async () => {
+      const words = story.translations?.[code];
+      assert.ok(words, `stories/${storyId}/lang/${code}.js, listed in its index.js`);
       const meta = storyMetadata[storyId];
       const ids = meta.scenes.filter(scene => scene.id !== completeStoryMetadata.id).map(scene => scene.id);
       assert.deepEqual(Object.keys(words.scenes), ids);
@@ -44,8 +43,6 @@ for (const storyId of translated) {
     });
   }
 }
-
-test('at least one story is translated', () => assert.ok(translated.includes('malin-kundang')));
 
 test('a scene reads in the current language and falls back to English', () => {
   const story = { translations: { id: { scenes: { a: { title: 'Judul', text: 'Teks.' } }, reading: { title: 'Legenda' } } } };

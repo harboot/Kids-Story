@@ -31,7 +31,7 @@ const KEY_TURN = Math.PI / 8;
  */
 export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
-  const languageChoice = initLanguage();
+  initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const description = createStoryDescription({ text: cardText, controls: $('#story-description-pages'),
@@ -487,9 +487,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
   });
-  const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list'), shown: languageChoice });
+  const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
   onLanguageChange(() => {
+    // The reader's choice replaces the language a link asked for, also after a reload.
+    const chosen = new URL(location.href);
+    if (chosen.searchParams.has('lang')) {
+      chosen.searchParams.delete('lang');
+      history.replaceState(history.state, '', chosen);
+    }
     translatePage(root);
     labelCardToggle();
     if (picker.open) gallery.render();
