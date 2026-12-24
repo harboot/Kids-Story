@@ -1,3 +1,4 @@
+import { createGodmotherScene } from './godmother-scene.js';
 import { createGoodbyeScene } from './goodbye-scene.js';
 import { createHearthScene } from './hearth-scene.js';
 import { createInvitationScene } from './invitation-scene.js';
@@ -10,6 +11,7 @@ export default {
       { id: 'hearth', build: createHearthScene },
       { id: 'invitation', build: createInvitationScene },
       { id: 'goodbye', build: createGoodbyeScene },
+      { id: 'godmother', build: createGodmotherScene },
     ] };
   },
 };

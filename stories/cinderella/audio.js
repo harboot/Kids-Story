@@ -69,6 +69,20 @@ export const SOUNDS = Object.freeze({
   lantern: bell([72, 79], .02, { step: .2, duration: .7 }),
   swallows: [0, .14, .3, .6, .72].map((at, i) => tone(94 + i % 3, 99 - i % 2 * 4, .08, .018, at)),
   star: bell([84, 88, 91, 96, 100], .015, { step: .15, duration: 1 }),
+  // The garden at night, and magic.
+  night: [...bell([64, 67, 71], .014, { step: .4, duration: 1.2 }), ...[0, .2, .4, 1.4, 1.6].map(at => tone(97, 98, .07, .01, at))],
+  weep: [tone(74, 69, .3, .024), tone(72, 67, .36, .022, .45), noise(70, 64, .3, .012, .9, .8)],
+  appear: [...bell([76, 81, 83, 88, 93, 95, 100], .018, { step: .09, duration: .8 }), noise(70, 92, .9, .016, 0, .7, .3)],
+  merry: [tone(72, 77, .14, .028), tone(76, 81, .14, .028, .18), tone(74, 79, .16, .028, .38), tone(79, 74, .34, .026, .6)],
+  wand: [noise(80, 96, .5, .016, 0, .8, .15), ...bell([88, 91, 95, 100], .018, { step: .1, duration: .7 })],
+  grow: [tone(40, 64, 1.5, .03, 0, .2), ...bell([64, 69, 72, 76, 81, 84, 88], .02, { step: .2, duration: .7 })],
+  poof: [noise(50, 76, .3, .036, 0, .7), ...bell([91, 96, 100], .018, { step: .08, duration: .6 })],
+  owl: [tone(55, 57, .34, .032), tone(57, 53, .5, .032, .5), tone(56, 53, .4, .026, 1.15)],
+  straw: [noise(72, 78, .16, .024, 0, 1), noise(76, 70, .16, .024, .22, 1), tone(50, 57, .22, .026, .1), tone(54, 60, .24, .026, .5)],
+  bees: Array.from({ length: 7 }, (_, i) => tone(57 + i % 2 * 2, 58 - i % 2, .2, .016, i * .18)),
+  gate: [tone(66, 72, .5, .014), tone(72, 65, .5, .014, .6), noise(48, 42, .1, .024, 1.15, 2)],
+  wheelbarrow: [noise(52, 48, .2, .026, 0, 1.4), noise(56, 50, .2, .024, .4, 1.4), noise(52, 46, .24, .024, .8, 1.4)],
+  cabbage: [noise(66, 74, .22, .024, 0, .9), tone(60, 67, .18, .022, .2), tone(62, 70, .18, .022, .5)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

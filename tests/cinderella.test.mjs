@@ -7,13 +7,14 @@ import { MUSIC } from '../stories/cinderella/music.js';
 import { HEARTH_INTRO, HEARTH_LAYOUT as L, HEARTH_POSE, HEARTH_STEPS as S, TOWER, WONDERS, WONDER_CINEMATICS, createHearthScene, hearthGround } from '../stories/cinderella/hearth-scene.js';
 import * as INV from '../stories/cinderella/invitation-scene.js';
 import * as BYE from '../stories/cinderella/goodbye-scene.js';
+import * as GM from '../stories/cinderella/godmother-scene.js';
 import { roofAt } from '../stories/cinderella/attic.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
@@ -28,6 +29,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the fu
     const orbit = createSceneOrbit(BYE.GOODBYE_POSE); orbit.setDistanceScale(scale); const intro = createStoryIntro(plan); intro.play();
     for (let frame = 0; frame <= plan.duration * 60; frame++) { const [x, y] = intro.apply(orbit.pose(), scale).position; assert.ok(y < roofAt(x) - .4, `under the roof at frame ${frame}`); intro.update(1 / 60); }
   }
+});
+for (const scale of [1, PORTRAIT_SCALE]) test(`godmother: the cameras clear the garden (scale ${scale})`, () => {
+  for (const plan of [GM.GODMOTHER_INTRO, ...Object.values(GM.WONDER_CINEMATICS)]) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -176,4 +180,38 @@ test('goodbye: reduced motion starts with everybody in place', () => {
   const scene = new THREE.Scene(), built = BYE.createGoodbyeScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
   built.update(1 / 60); built.update(1 / 60);
   const { x, z } = scene.getObjectByName('Cinderella').position; assert.ok(Math.hypot(x, z + 1.9) < .01 && scene.getObjectByName('First star').visible && scene.getObjectByName('Ribbon').visible);
+});
+
+test('godmother: she appears, a pumpkin becomes a coach and two mice become horses; twice', () => {
+  const b = open(3), { GODMOTHER_STEPS: T } = GM, horses = () => b.target('coach').object.children.filter(node => node.name === 'Mouse horse'), shown = () => b.mice().filter(mouse => mouse.visible).length;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(!b.find('Fairy godmother').visible && !b.find('Coach trimmings').visible && horses().every(horse => !horse.visible)); assert.equal(shown(), 6); assert.ok(b.find('Skirt').scale.y < .7, 'she kneels');
+    to(T.appear[1] + .1); assert.ok(b.find('Fairy godmother').visible && Math.abs(b.at('Fairy godmother').y) < .02, 'the godmother has landed');
+    to(T.cast[0] + 1); assert.ok(b.at('Wand star').y > 1.6, 'the wand is up');
+    to(T.grow[1] + .1); assert.ok(b.find('Coach trimmings').scale.x > .99, 'a coach');
+    to(T.horses[0]); b.mice().slice(0, 2).forEach((mouse, i) => { const at = horses()[i].getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(mouse.position.x - at.x, mouse.position.z - at.z) < .1, `mouse ${i} is in the harness`); });
+    to(T.settle + .3); assert.ok(horses().every(horse => horse.visible && horse.scale.x > .99)); assert.equal(shown(), 4);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('godmother: her taps play lanterns, a float and a dance with the scarecrow in turn', () => {
+  const b = open(3); b.run(16);
+  const her = b.target('cinderella'), spot = b.at('Cinderella'), post = b.at('Scarecrow'), { WONDERS: W, WONDER_CINEMATICS: C } = GM;
+  for (const name of [...W.order, W.order[0]]) {
+    assert.equal(her.cinematic(), C[name]); her.onTap({}); b.run(.2); assert.equal(her.cinematic(), null); b.run(4.2);
+    if (name === 'lanterns') { const at = b.at('Small pumpkin'); assert.ok(at.y > 1.2 && Math.abs(Math.hypot(at.x - spot.x, at.z - spot.z) - 2.1) < .1, 'round her'); }
+    else if (name === 'float') assert.ok(b.at('Cinderella').y > .85, 'in the air');
+    else assert.ok(b.at('Scarecrow').distanceTo(spot) < 1.6, 'they dance');
+    b.run(6.5); assert.ok(b.at('Cinderella').distanceTo(spot) < .02 && b.at('Scarecrow').distanceTo(post) < .02 && b.at('Small pumpkin').y < .05, `${name}: over`);
+  }
+  b.loader.unload();
+});
+
+test('godmother: reduced motion starts with the coach and its horses', () => {
+  const scene = new THREE.Scene(), built = GM.createGodmotherScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
+  built.update(1 / 60); built.update(1 / 60);
+  assert.ok(scene.getObjectByName('Fairy godmother').visible && scene.getObjectByName('Coach trimmings').scale.x > .99 && scene.getObjectByName('Mouse horse').visible);
 });
