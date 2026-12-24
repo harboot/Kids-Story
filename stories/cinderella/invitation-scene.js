@@ -71,7 +71,7 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
   const sound = createStorySound(audio), yard = createYard(THREE, scene, kit, { sound });
   const person = (who, home = L[who]) => createPerson(THREE, scene, kit, who, { ...home, sound });
   const heroine = person('cinderella'), family = FAMILY.map(who => person(who)), [stepmother, prunella, marigold] = family, herald = person('herald', { x: 0, z: 0, yaw: 0 });
-  const horse = createHorse(THREE, scene, kit, { ...L.horse, sound }); mount(THREE, horse, herald);
+  const horse = createHorse(THREE, scene, kit, { ...L.horse, sound }); mount(THREE, horse.saddle, herald);
   const mice = createMice(THREE, scene, kit, { sound }), cat = createCat(THREE, scene, kit, { ...L.cat, sound });
   const letter = createInvitation(THREE, scene, kit), home = L.cinderella, spot = [home.x, home.z], gown = createPretendGown(THREE, scene, kit, heroine, [YARD.washing[0] + .6, 1.9, YARD.washing[1] - .6]), sparkles = createSparkles(THREE, scene, { count: 60 });
 
@@ -102,7 +102,7 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
 
   /** Everybody as they are during play: the stepmother keeps the invitation in her hand. */
   function rest() {
-    for (const one of [...family, herald]) resetTravel(one.travel); stepmother.travel.show = 1;
+    for (const one of [...family, herald]) resetTravel(one.travel); stepmother.travel.show = herald.travel.ride = 1;
     mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet); cat.awake = 0;
     horse.walk = horse.bow = horse.low = 0; horse.look = .3; letter.bird = 0; gown.show(0, 0, spot);
   }
