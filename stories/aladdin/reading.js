@@ -25,7 +25,7 @@ export const reading = {
     {
       heading: 'The lamp is gone!',
       paragraphs: [
-        'But the magician had not forgotten the lamp. While Aladdin was fast asleep, he tiptoed into the palace and took it away.',
+        'But the magician had not forgotten the lamp. One night, while Aladdin was busy painting a picture of the genie, he tiptoed into the palace and took it away.',
         'Aladdin and Princess Badra followed him to his hideout. The magician was snoring in his big chair! Very, very quietly they crept up and took back the lamp. “Thank you, my friends!” whispered the genie.',
       ],
     },

@@ -1,20 +1,22 @@
 import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
 import { archShape } from './new-palace.js';
+import { addHallDecor } from './studio.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
 
-// The round hall inside the palace at night (scenes 8 and 9): moonlight through tall windows,
+// The round hall inside the palace at night (scene 8): moonlight through tall windows,
 // golden lanterns, a carpet with a divan, and the stand of the lamp. What can be tapped stands
 // near the columns, outside the ring where the camera turns.
 export const HALL = Object.freeze({
   clock: Object.freeze([0, -10.8]), harp: Object.freeze([-6, -8.3]), curtain: Object.freeze([6, -8.3]), armour: Object.freeze([9.7, -3.4]), mice: Object.freeze([10, 1.2]),
   candles: Object.freeze([8.6, 5.4]), vases: Object.freeze([-8.6, 5.2]), hourglass: Object.freeze([-10, 1.2]), fishbowl: Object.freeze([-9.7, -3.4]),
+  library: Object.freeze([-3.7, -12.8]), parrot: Object.freeze([3.6, -12.6]), chest: Object.freeze([10.2, -8.6]), elephant: Object.freeze([-10.2, -8.6]),
 });
 /** The stand of the lamp, and the divan: its seat is .42 high. */
 export const STAND = Object.freeze({ x: 1.8, z: -.45, top: 1.02 }), DIVAN = Object.freeze({ x: 0, z: -1.2, wide: 3.1, seat: .42 });
-const HEIGHTS = Object.freeze({ clock: [1.5, 4.6], harp: [1.5, 3], curtain: [1.9, 5], armour: [1.3, 3.2], mice: [1.5, 1.5], candles: [1.3, 3], vases: [1.7, 2], hourglass: [1.4, 3], fishbowl: [1.4, 2.7] }), COLUMNS = 14, RADIUS = 17.6;
+const HEIGHTS = Object.freeze({ clock: [1.5, 4.6], harp: [1.5, 3], curtain: [1.9, 5], armour: [1.3, 3.2], mice: [1.5, 1.5], candles: [1.3, 3], vases: [1.7, 2], hourglass: [1.4, 3], fishbowl: [1.4, 2.7], library: [1.7, 4.4], parrot: [1.3, 3.4], chest: [1.6, 2.2], elephant: [1.8, 3.4] }), COLUMNS = 14, RADIUS = 17.6;
 /** The height the camera must clear. */
-export const hallGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - HALL[id][0], z - HALL[id][1]) < r) return high; return Math.hypot(x - STAND.x, z - STAND.z) < .5 ? 1.7 : Math.abs(x - DIVAN.x) < 1.7 && Math.abs(z - DIVAN.z) < .8 ? 1.6 : Math.hypot(x, z) > 16.4 ? 14 : .3; };
+export const hallGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - HALL[id][0], z - HALL[id][1]) < r) return high; return Math.hypot(x - STAND.x, z - STAND.z) < .5 ? 1.7 : Math.abs(x - DIVAN.x) < 1.7 && Math.abs(z - DIVAN.z) < .8 ? 1.6 : Math.hypot(x + 2.55, z + 1.75) < .6 ? 1.2 : Math.hypot(x - 2.75, z + 2.35) < .4 ? 2.6 : Math.hypot(x, z) < 2.8 ? .35 : Math.hypot(x, z) > 14 ? (Math.hypot(x, z) > 16 ? 14 : 3.2) : .4; };
 
 function buildRoom(THREE, room, kit) {
   const { mesh, box, matte } = kit, white = matte(0xffffff), gold = lambert(THREE, 0xffc93c, { emissive: 0x6a4000, emissiveIntensity: .6 }), inside = (color, extra) => lambert(THREE, color, { side: THREE.BackSide, ...extra });
@@ -73,6 +75,25 @@ function addThings(THREE, kit, own, prop) {
     const fish = [[0xffa83c, 0], [0xff7ab0, Math.PI]].map(([tint, a0]) => { const one = addGroup(THREE, object, 'Moon fish body'), skin = lambert(THREE, tint, { emissive: tint, emissiveIntensity: .35 }); mesh(kit.round, skin, 0, 0, 0, .1, .15, .23, one); const [, dot] = own(one); eyesOn(dot, .08, .04, .14, .035); const tail = addGroup(THREE, one, 'Moon fish tail', 0, 0, -.2); mesh(new THREE.ConeGeometry(.15, .24, 4).rotateX(Math.PI / 2).scale(.25, 1, 1), skin, 0, 0, -.1, 1, 1, 1, tail); return { one, tail, a0 }; }), n = 14, bubbles = createInstances(THREE, object, 'Bowl bubbles', new THREE.IcosahedronGeometry(.05, 1), matte(0xe8faff), n); let round = 0, last = 0;
     return (k, t, phase, dt) => { if (t < last) round = 0; last = t; round += dt * (.7 + 1.6 * k); for (const { one, tail, a0 } of fish) { const a = round + a0; one.position.set(Math.sin(a) * .5, 1.7 + .2 * Math.sin(a * 1.5 + a0) + .15 * k * Math.sin(phase * .5 + a0), Math.cos(a) * .5); one.rotation.set(0, a + Math.PI / 2, 0); tail.rotation.y = .4 * Math.sin(phase + a0); } for (let i = 0; i < n; i++) { const u = (t * .3 + phase * .02 + i / n) % 1; bubbles.put(i, [.4 * (chance(i) - .5) * 2, 1.1 + (1.35 + .9 * k) * u, .4 * (chance(i + 9) - .5) * 2], Math.max(.0001, Math.min(1, 6 * (1 - u)) * (.35 + 1.1 * k * chance(i + 3)))); } };
   });
+  prop('library', 'Book shelf', HALL.library, facing(HALL.library), { y: 2, radius: 1.7 }, 'books', object => { // the books slide out and dance
+    const [part, ball] = own(object); part(0x7a4a34, 0, 2, -.3, 2.8, 4, .12); for (const s of [-1, 1]) part(0x9a6238, s * 1.42, 2, 0, .14, 4.05, .72); for (let i = 0; i < 5; i++) part(0x9a6238, 0, .1 + i * .96, 0, 2.8, .12, .7); part(0xffc93c, 0, 4.1, 0, 3.1, .16, .82); ball(0xe0486e, 0, 4.36, 0, .2);
+    const n = 44, books = createInstances(THREE, object, 'Shelf books', new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), matte(0xffffff), n); for (let i = 0; i < n; i++) books.color(i, [0xe0486e, 0x2aa8a8, 0xffb03c, 0x8a5ad8, 0x4a90e0, 0x5cb870, 0xfff0d8][i * 3 % 7]);
+    return (k, t, phase) => { for (let i = 0; i < n; i++) { const row = Math.floor(i / 11), x = -1.22 + (i % 11) * .245, out = k * Math.max(0, Math.sin(phase * .6 + i * .9)); books.put(i, [x, .17 + row * .96 + .1 * out, .02 + .42 * out], [.2, .55 + .24 * chance(i), .5], [0, 0, (i % 5 === 4 ? .12 : 0) + .1 * out]); } };
+  }, { duration: 3 });
+  prop('parrot', 'Parrot', HALL.parrot, facing(HALL.parrot), { y: 1.9, radius: 1.3 }, 'wings', object => { // a big parrot swings in a golden ring
+    const [, ball, pipe] = own(object); pipe(0x6a3ab0, 0, .1, 0, .7, .8, .2, 14); pipe(0xffc93c, 0, 1.7, -.75, .06, .08, 3.2, 8); ball(0xffc93c, 0, 3.32, -.75, .14); mesh(kit.box, gold, 0, 3.25, -.35, .07, .07, .9, object); const ring = addGroup(THREE, object, 'Parrot ring', 0, 3.22, .05); mesh(new THREE.TorusGeometry(.78, .045, 6, 26), gold, 0, -.84, 0, 1, 1, 1, ring); const bird = addGroup(THREE, ring, 'Parrot bird', 0, -1.16, 0), [, dot] = own(bird); dot(0x3cc878, 0, 0, 0, .3, .42, .28); dot(0xffd84a, 0, -.02, .12, .22, .32, .2); dot(0x3cc878, 0, .44, .04, .24, .23, .23); eyesOn(dot, .12, .5, .2, .055); mesh(new THREE.ConeGeometry(.09, .22, 7).rotateX(2.2), matte(0xffa03c), 0, .4, .29, 1, 1, 1, bird); for (let i = 0; i < 3; i++) dot([0xe0486e, 0xffc93c, 0x4a90e0][i], (i - 1) * .08, .7, -.02, .045, .14, .045); for (let i = 0; i < 3; i++) { const f = dot([0x4a90e0, 0xe0486e, 0xffc93c][i], (i - 1) * .11, -.62, -.16, .07, .4, .04); f.rotation.z = (i - 1) * .16; }
+    const wings = [-1, 1].map(s => { const wing = addGroup(THREE, bird, 'Parrot wing', s * .26, .18, 0), [, bit] = own(wing); bit(0x4a90e0, s * .07, -.24, 0, .1, .34, .2); bit(0xe0486e, s * .09, -.42, -.03, .08, .22, .14); return { wing, s }; });
+    return (k, t, phase) => { ring.rotation.x = .06 * Math.sin(t * 1.3) + .3 * k * Math.sin(phase * .45); bird.rotation.y = .3 * Math.sin(t * .7) * (1 - k); for (const { wing, s } of wings) wing.rotation.z = s * (.08 + k * (1.1 + .7 * Math.sin(phase * 1.2))); };
+  }, { duration: 3 });
+  prop('treasure', 'Treasure chest', HALL.chest, facing(HALL.chest), { y: .9, radius: 1.5 }, 'chest', object => { // the lid opens and coins jump out
+    const [part, ball, pipe] = own(object); part(0x8a4a34, 0, .45, 0, 1.9, .9, 1.1); for (const x of [-.8, 0, .8]) part(0xffc93c, x, .45, 0, .14, .94, 1.16); const lid = addGroup(THREE, object, 'Treasure lid', 0, .9, -.55); mesh(new THREE.CylinderGeometry(.55, .55, 1.9, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), lambert(THREE, 0xa05a3c, { side: THREE.DoubleSide }), 0, 0, .55, 1, 1, 1, lid); mesh(kit.box, gold, 0, .02, 1.12, .3, .34, .08, lid); for (const [x, z, h] of [[-1.35, .3, .5], [1.4, .1, .7]]) { pipe(0xffc93c, x, h / 2, z, .24, .16, h, 12); ball(0xe0486e, x, h + .1, z, .13); }
+    const n = 34, coins = createInstances(THREE, object, 'Chest coins', new THREE.CylinderGeometry(.11, .11, .03, 10), gold, n); return (k, t, phase) => { lid.rotation.x = -.3 - .9 * k; for (let i = 0; i < n; i++) { const x = (chance(i) - .5) * 1.6, z = (chance(i + 9) - .5) * .8, u = (phase * .07 + chance(i + 4)) % 1; coins.put(i, [x * (1 + .5 * k * u), .92 + .08 * chance(i + 2) + 5.2 * k * u * (1 - u) * chance(i + 6), z], 1, [i + phase * .3 * k, i * 2, .3]); } };
+  }, { duration: 3 });
+  prop('elephant', 'Golden elephant', HALL.elephant, facing(HALL.elephant) + .5, { y: 1.4, radius: 1.7 }, 'elephant', object => { // a statue that blows stars out of its trunk
+    const [part, ball, pipe] = own(object), hide = 0xe8b84a; part(0x6a3ab0, 0, .14, 0, 2, .28, 2.6); part(0xffc93c, 0, .31, 0, 1.8, .08, 2.4); for (const x of [-.42, .42]) for (const z of [-.6, .55]) pipe(hide, x, .78, z, .22, .25, .9, 10); ball(hide, 0, 1.55, -.05, .72, .66, 1); ball(0xe0486e, 0, 1.86, -.1, .62, .4, .62); for (let i = 0; i < 6; i++) ball(0x2aa8a8, Math.sin((i - 2.5) * .5) * .68, 1.62, -.1 + .56 * Math.cos((i - 2.5) * .5), .08);
+    const head = addGroup(THREE, object, 'Elephant head', 0, 1.95, .95), [, dot] = own(head); dot(hide, 0, 0, 0, .5, .5, .46); eyesOn(dot, .24, .1, .38, .07); dot(0xe0486e, 0, .4, .2, .14); for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(.07, .5, 7).rotateX(1.9), matte(0xfff6e4), s * .24, -.28, .5, 1, 1, 1, head); const ears = [-1, 1].map(s => { const ear = addGroup(THREE, head, 'Elephant ear', s * .42, .08, -.05), [, bit] = own(ear); bit(hide, s * .26, -.04, 0, .34, .42, .07); bit(0xffc8b0, s * .26, -.04, .05, .24, .3, .04); return { ear, s }; }); const trunk = addGroup(THREE, head, 'Elephant trunk', 0, -.12, .42), [, roll] = own(trunk); for (let i = 0; i < 6; i++) roll(hide, 0, -.13 * i, .1 + .03 * i * i * .5, .16 - .013 * i);
+    const n = 20, stars = createInstances(THREE, object, 'Elephant stars', new THREE.OctahedronGeometry(.12, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), n); for (let i = 0; i < n; i++) stars.color(i, [0xffe07a, 0xff9ac8, 0x8ae0ff][i % 3]); return (k, t, phase) => { trunk.rotation.x = .06 * Math.sin(t) - 1.7 * k; for (const { ear, s } of ears) ear.rotation.y = -s * (.35 + .1 * Math.sin(t * 1.2) + .4 * k * Math.sin(phase * .7)); stars.mesh.visible = k > .02; if (k > .02) for (let i = 0; i < n; i++) { const u = (phase * .08 + i / n) % 1, a = i * 2.4; stars.put(i, [Math.sin(a) * .9 * u, 2.5 + 3.4 * u * (1 - .6 * u), 1.9 + .8 * u + .5 * Math.cos(a) * u], Math.max(.0001, k * Math.min(1, 7 * u, 3 * (1 - u))), [0, phase * .3, 0]); } };
+  }, { duration: 3 });
 }
 
 /** Lanterns on long chains that sway a little, and a curtain that moves with `curtain` (0..1). */
@@ -83,7 +104,7 @@ function addMoving(THREE, room, kit) {
 }
 
 export function createMoonHall(THREE, scene, kit, { sound = () => {} } = {}) {
-  const room = addGroup(THREE, scene, 'Moon hall'), set = createPropSet(THREE, scene, sound), move = addMoving(THREE, room, kit); buildRoom(THREE, room, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
+  const room = addGroup(THREE, scene, 'Moon hall'), set = createPropSet(THREE, scene, sound), move = addMoving(THREE, room, kit); buildRoom(THREE, room, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); addHallDecor(THREE, room, kit, { columns: COLUMNS }); let time = 0;
   const hall = { targets: set.targets, curtain: 0, update(dt) { time += dt; move(time, hall.curtain); set.update(dt); }, reset() { time = hall.curtain = 0; move(0, 0); set.reset(); } };
   return hall;
 }
