@@ -42,6 +42,8 @@ export default Object.freeze({
   'human.back': 'KEMBALI',
   'human.backLabel': 'Kembali ke adegan',
   'reading.sources': 'Sumber',
+  'reading.cardTitle': 'Cerita Lengkap',
+  'reading.cardText': 'Baca legenda selengkapnya dan temukan fakta tentang tempatnya.',
   'ar.view': 'Lihat dalam AR',
   'ar.overlay': 'Realitas tertambah',
   'ar.opening': 'Membuka kamera AR…',

@@ -20,6 +20,7 @@ import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { createLanguageMenu } from './language-menu.js';
+import { sceneText, storyText } from './story-text.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -64,12 +65,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const guide = createCinematicGuide(THREE); // only for a scene with a free orbit
   const focusPoint = new THREE.Vector3(), focusBox = new THREE.Box3(), focusSphere = new THREE.Sphere();
   let focusSize = null; // { radius, distance } of what is in focus, for a double tap
-  let orbit = null, active = null, storyId = null, frameId = 0, last = 0, loading = null;
+  let orbit = null, active = null, story = null, storyId = null, frameId = 0, last = 0, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
   let arSupported = false, arStatusTimer, arModels = {}, arText = {};
   // A story with a model per scene words each one by its scene id.
-  const arWords = () => arText[active?.id] ?? arText;
+  const arWords = () => {
+    const words = storyText(story)?.ar ?? arText;
+    return words[active?.id] ?? words;
+  };
   function showARStatus(message) {
     clearTimeout(arStatusTimer);
     arStatus.textContent = message;
@@ -294,7 +298,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
       intro.setIntro(scene.config.intro);
       if (scene.reading) {
         intro.stop();
-        renderReading(readingContent, scene.reading);
         readingPanel.scrollTop = 0;
         readingPanel.focus({ preventScroll: true });
       } else {
@@ -307,9 +310,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
         }
         playIntro();
       }
-      cardTitle.textContent = scene.config.title;
-      // Description pages are opt-in scene data and do not navigate the scene.
-      description.setScene(scene.config.text, scene.descriptionPages);
+      showWords();
       nav.hidden = count < 2;
       counter.value = counter.textContent = `${index + 1} / ${count}`;
       const sceneUrl = new URL(location.href);
@@ -319,6 +320,20 @@ export async function createStoryShell({ root, loadThree, stories }) {
     },
     onError(error) { console.error(error); fail(t('scene.failed')); },
   });
+
+  // The story's own words, in the current language.
+  function showWords() {
+    if (story) {
+      document.title = `${storyText(story)?.title ?? story.title} · Kids Story`;
+      canvas.setAttribute('aria-label', storyText(story)?.canvasLabel ?? story.canvasLabel ?? story.title);
+    }
+    if (!active) return;
+    const words = sceneText(story, active);
+    cardTitle.textContent = words.title;
+    // Description pages are opt-in scene data and do not navigate the scene.
+    description.setScene(words.text, words.descriptionPages);
+    if (words.reading) renderReading(readingContent, words.reading);
+  }
 
   const pickHit = createSceneHitPicker(THREE, view.camera);
   const taps = createTapInteractions(THREE, {
@@ -408,10 +423,9 @@ export async function createStoryShell({ root, loadThree, stories }) {
       if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)
         throw new TypeError(`Story ${id} scene factories must match its metadata`);
       storyId = id;
+      story = definition;
       arModels = definition.arModels ?? {};
       arText = definition.arText ?? {};
-      document.title = `${definition.title} · Kids Story`;
-      canvas.setAttribute('aria-label', definition.canvasLabel ?? definition.title);
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
       manager.mount(sceneFactories, Math.max(0, requested));
       if (!active) return false;
@@ -479,8 +493,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     translatePage(root);
     labelCardToggle();
     if (picker.open) gallery.render();
-    if (active) description.setScene(active.config.text, active.descriptionPages);
-    if (active?.reading) renderReading(readingContent, active.reading);
+    showWords();
   });
   translatePage(root);
   labelCardToggle();

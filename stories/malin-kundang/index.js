@@ -1,6 +1,7 @@
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
 import { metadata } from './metadata.js';
+import id from './lang/id.js';
 import { createPromiseScene } from './promise-scene.js';
 import { createFarewellScene } from './farewell-scene.js';
 
@@ -18,6 +19,7 @@ import { createStoneMalinAR } from './ar-adapter.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createStoneMalinAR },
   arText: { character: 'Malin Kundang', place: 'Place Malin' },
   load() {
