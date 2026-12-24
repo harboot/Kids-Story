@@ -128,15 +128,16 @@
 
     function showSummary() {
       const { stories, site, offline, core, three } = status;
-      const updated = new Date(status.updatedAt), sum = key => stories.reduce((total, story) => total + story[key], 0);
+      const updated = new Date(status.updatedAt), sum = value => stories.reduce((total, story) => total + value(story), 0);
       const perCategory = STORY_CATEGORIES.map(({ id, label }) => [label, stories.filter(story => story.category === id).length])
         .filter(([, amount]) => amount).map(([label, amount]) => `${label} ${amount}`).join(' · ');
       const cards = [
         ['Last update', day.format(updated), `${time.format(updated)} WIB${status.release ? ` · version ${status.release}` : ''}`],
         ['Stories', count.format(stories.length), perCategory],
-        ['Scenes', count.format(sum('scenes')), `${count.format(sum('arScenes'))} with AR`],
+        ['Scenes', count.format(sum(story => story.scenes)), `${count.format(sum(story => story.arScenes))} with AR`],
         ['Total files', count.format(site.files), `${count.format(offline.files)} downloaded for offline`],
         ['Total size', size(site.bytes), `${size(offline.bytes)} downloaded for offline`],
+        ['Story files', size(sum(story => story.total.bytes)), `${files(sum(story => story.total.files))}, mostly JS`],
         ['CORE', size(core.bytes), files(core.files)],
         ['three.js', size(three.bytes), files(three.files)],
       ];
