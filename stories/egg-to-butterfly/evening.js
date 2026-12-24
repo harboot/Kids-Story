@@ -6,7 +6,7 @@ import { groundAt } from './garden.js';
 import { addMeadowLife } from './meadow.js';
 import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 
-// The garden on the last evening (scene 10): a cloud of monarchs, a garland of paper
+// The last evening (scene 10, by the lake): a cloud of monarchs, a garland of paper
 // lanterns, old friends, and the four pictures of Mila's circle.
 export const EVENING = Object.freeze({ rabbit: Object.freeze([3.4, -12.2]), friends: Object.freeze([6.2, 8.6, -9.6]) });
 export const EVENING_KEEP = Object.freeze([[...EVENING.rabbit, 3.4], [2.6, -8.6, 1.6]]);

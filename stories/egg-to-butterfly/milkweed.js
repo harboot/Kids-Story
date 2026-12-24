@@ -33,7 +33,7 @@ export function leafShapes(THREE, leaf) {
   const rib = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => new THREE.Vector3(i / 8 * leaf.length * .98 - (i ? 0 : .35), leafRise(i / 8, 0, leaf) - .02, 0))), 20, .085, 6);
   return { top: side(1), under: side(-1), veins: shapeOf(THREE, veins), rib };
 }
-export function leafMaterials(THREE, { top = 0x5fae48, under = 0xa4d47c } = {}) {
+export function leafMaterials(THREE, { top = 0x86d445, under = 0xc4e884 } = {}) {
   return { top: lambert(THREE, top, { emissive: 0x10240a }), under: lambert(THREE, under, { emissive: 0x3c5e20 }), veins: lambert(THREE, 0xd8eeb0, { side: THREE.DoubleSide, emissive: 0x3a4a20 }) };
 }
 export function addLeaf(THREE, parent, kit, name, shapes, looks, [x, y, z], yaw = 0, size = 1) {

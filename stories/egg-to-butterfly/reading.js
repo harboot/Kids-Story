@@ -26,7 +26,7 @@ export const reading = {
       heading: 'Time to fly',
       paragraphs: [
         'Pop! Out came a butterfly with wet, crumpled wings. She waited for the sun to dry them. One, two, three, fly!',
-        'Mila danced over the meadow and drank sweet nectar. Then she flew home to the garden and left one tiny egg under a green leaf. And the story began again.',
+        'Mila danced over the meadow and drank sweet nectar. Then she flew on to a quiet lake and, as the moon came up, left one tiny egg under a green leaf. And the story began again.',
       ],
     },
     {

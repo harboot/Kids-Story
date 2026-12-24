@@ -11,15 +11,16 @@ import { milaPose } from './camera.js';
 import { addCritters, addOtto } from './critters.js';
 import { createEgg } from './egg.js';
 import { EVENING_KEEP, addEveningLife, createCircle, createSwarm } from './evening.js';
-import { createGarden, gardenGround } from './garden.js';
+import { gardenGround } from './garden.js';
+import { addLakeLife, createLakeside } from './lakeside.js';
 import { metadata } from './metadata.js';
 import { PLANT, createMilkweed, onStep, underAt } from './milkweed.js';
 import { MUSIC } from './music.js';
 import { chance, createInstances, createPropSet, createReaction, shapeOf } from './props.js';
 import { addSky } from './sky.js';
 
-// Scene 10, "A New Tiny Egg": a golden evening in the garden of scene 1. Mila flies in as her
-// mother once did, holds on under the very same leaf and leaves one tiny egg. It begins to
+// Scene 10, "A New Tiny Egg": twilight by a quiet lake, a new place. Mila flies in as her
+// mother once did, holds on under a leaf like the one she was born on and leaves one tiny egg. It begins to
 // glow, the garden waves and a cloud of monarchs goes up: the circle is closed. Every tap on
 // her is the next wonder: the baby in the egg waves while she sings, she dances in a ring of
 // butterflies, and the four pictures of her life turn round her.
@@ -35,10 +36,10 @@ export const CIRCLE_POSE = milaPose(MIDDLE, { position: Object.freeze([MIDDLE[0]
 export const CIRCLE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [.4, 5, -3], angle: .5, distance: 8.6, height: 5 }, // the garden again, now golden
+    { t: 0, look: [.4, 5, -3], angle: .5, distance: 8.6, height: 5 }, // a quiet lake at twilight
     { t: 2.4, look: [1.6, 4.6, -1.4], angle: .25, distance: 5.4, height: 1.6 }, // here she comes
     { t: 4.4, look: [EGG_X + .2, 4.2, .4], angle: .5, distance: 4.4, height: -.3 },
-    { t: 5.7, look: [EGG_X, 4.5, .3], angle: 1.05, distance: 3.6, height: -.7 }, // under the same leaf
+    { t: 5.7, look: [EGG_X, 4.5, .3], angle: 1.05, distance: 3.6, height: -.7 }, // under a leaf
     { t: 7.2, look: [EGG_X, 4.8, .2], angle: .7, distance: 3, height: -.7 }, // one tiny egg
     { t: 9.4, look: [-.7, 4.4, .2], angle: .05, distance: 3.9, height: -.3 }, // mother and egg
     { t: 11.8, look: [.1, 4.6, 0], angle: -.12, distance: 5.7, height: .2 }, // everybody is here
@@ -59,16 +60,16 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), HEARTS = 
 export function createCircleScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'circle'), ...CIRCLE_POSE, renderScene: scene, intro: CIRCLE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xffd4a8, fog: [32, 108], fogColor: 0xffdcb4, hemisphere: [0xfff0dc, 0xa89868, 2.15], sun: { color: 0xffc488, intensity: 2.3, position: [-7, 7, 8] } });
-  const sky = addSky(THREE, scene, { top: 0x6a86d4, mid: 0xffc8a8, horizon: 0xffa468, sun: { direction: [.42, .3, -.86], color: 0xfff0b8, size: 7 }, clouds: { color: 0xfff0e4, emissive: 0xa8685c } });
-  const sound = createStorySound(audio), garden = createGarden(THREE, scene, kit, { keep: EVENING_KEEP }), plant = createMilkweed(THREE, scene, kit), swarm = createSwarm(THREE, scene, MIDDLE);
+  setupSceneLighting(THREE, scene, { sky: 0x8a74b8, fog: [38, 124], fogColor: 0x8e7ab4, hemisphere: [0xe4dcff, 0x6a5270, 2.1], sun: { color: 0xffb4a0, intensity: 1.9, position: [-7, 7, 8] } });
+  const sky = addSky(THREE, scene, { top: 0x232a66, mid: 0x7a5aa6, horizon: 0xf49c84, clouds: { color: 0xcab0e0, emissive: 0x4a3468 } });
+  const sound = createStorySound(audio), lake = createLakeside(THREE, scene, kit, { keep: EVENING_KEEP }), plant = createMilkweed(THREE, scene, kit), swarm = createSwarm(THREE, scene, MIDDLE);
   const egg = createEgg(THREE, plant.leaf, kit, [HANG[0] - PLANT.x, HANG[1] - PLANT.leafY, HANG[2] - PLANT.z]); egg.object.name = 'New egg';
   const group = addGroup(THREE, scene, 'Mila'), mila = createButterfly(THREE, group, kit, { name: 'Mila butterfly', size: FULL, face: 1.35 }), hit = createHitBox(THREE, mila.object, { y: .1, radius: 1.5, name: 'Mila hit area' });
   mila.gaze = 1;
   const ring = addGroup(THREE, scene, 'Circle place', ...RING), circle = createCircle(THREE, ring, kit, WIDE);
 
   const set = createPropSet(THREE, scene, sound), nudge = createReaction(() => sound('hello'), { duration: 1.8 }), otto = onStep(.52);
-  addOtto(THREE, set, kit, otto, Math.atan2(MIDDLE[0] - otto[0], MIDDLE[2] - otto[2]) + .5); addCritters(THREE, set, kit, ['bee', 'grasshopper', 'pillbug', 'worm', 'ants', 'mushrooms', 'dandelion', 'bluebells']); addEveningLife(THREE, set, kit);
+  addOtto(THREE, set, kit, otto, Math.atan2(MIDDLE[0] - otto[0], MIDDLE[2] - otto[2]) + .5); addCritters(THREE, set, kit, ['pillbug', 'worm', 'mushrooms', 'bluebells']); addEveningLife(THREE, set, kit); addLakeLife(THREE, set, kit);
 
   // Little hearts that float up from the egg while Mila sings to it.
   const shape = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2; return [.0095 * 16 * Math.sin(a) ** 3, .0095 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)), 0]; });
@@ -137,11 +138,11 @@ export function createCircleScene({ THREE, scene, audio, reducedMotion = () => f
     if (!clock.settled) opening(t, step); else { const n = wonder.update(step); if (wonder.active) work(n); else { if (n >= 0) calm(); mila.fold = resting(); } }
     const { look, roll } = mila; mila.look += .3 * touched * Math.sin(t * 2.5); mila.roll += .12 * touched * Math.sin(t * 3);
     for (let i = 0; i < HEARTS; i++) { const u = (time * .22 + i / HEARTS) % 1; hearts.put(i, [HANG[0] + (chance(i) - .5) * 1.5 + .15 * Math.sin(time * 2 + i), HANG[1] - 1.9 + 1.5 * u, .9 + .9 * chance(i + 9)], Math.max(.001, song * Math.sin(Math.PI * u)), [0, .4 * Math.sin(time + i), .3 * Math.sin(time * 1.6 + i)]); }
-    for (const thing of [plant, egg, mila, garden, swarm, circle, sky, sparkles]) thing.update(step);
+    for (const thing of [plant, egg, mila, lake, swarm, circle, sky, sparkles]) thing.update(step);
     Object.assign(mila, { look, roll }); set.update(step, joy);
   }
   function reset() {
-    time = 0; for (const thing of [clock, wonder, plant, egg, mila, garden, swarm, circle, sky, nudge, set]) thing.reset();
+    time = 0; for (const thing of [clock, wonder, plant, egg, mila, lake, swarm, circle, sky, nudge, set]) thing.reset();
     sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (!clock.settled) opening(0, 0); update(0);
   }
   reset();

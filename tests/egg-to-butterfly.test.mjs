@@ -27,7 +27,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "From Egg to Butterfly" (stories/egg-to-butterfly/SCENES.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms|nest|basket|lantern|web|dewleaf|apples|friends|otter|poppies|rabbit|windmill|garland)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms|nest|basket|lantern|web|dewleaf|apples|friends|otter|poppies|rabbit|windmill|garland|frog|duck)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of [EGG_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, eggGround, 30, scale, EGG_POSE);

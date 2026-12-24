@@ -45,7 +45,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'circle',
   title: 'A New Tiny Egg',
-  text: 'Mila finds a fresh green leaf and leaves one tiny egg. And the story begins again.',
+  text: 'By a quiet lake, as the moon comes up, Mila leaves one tiny egg under a green leaf. And the story begins again.',
 }), closing]);
 export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'From Egg to Butterfly',
   canvasLabel: 'From Egg to Butterfly interactive 3D story', scenes });

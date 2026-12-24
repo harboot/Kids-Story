@@ -16,7 +16,7 @@ import { reading } from './reading.js';
 export default {
   ...metadata,
   arModels: { 'full-story': createMilaAR },
-  arText: { character: 'Mila the butterfly', place: 'Place Mila' },
+  arText: { character: 'Mila the caterpillar', place: 'Place Mila' },
   load() {
     return { sceneFactories: [
       { id: 'egg', build: createEggScene },

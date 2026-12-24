@@ -32,9 +32,9 @@ export function createConeflower(THREE, parent, kit, { name, at: [x, y, z], size
 
 export function createMeadow(THREE, scene, kit) {
   const { mesh, round, matte } = kit;
-  const ground = new THREE.PlaneGeometry(200, 200, 72, 72).rotateX(-Math.PI / 2).toNonIndexed(), at = ground.attributes.position, tint = new THREE.Color(), colors = [], greens = [0x86c850, 0x9ad45c, 0xaedc68, 0x78bc4c];
+  const ground = new THREE.PlaneGeometry(200, 200, 72, 72).rotateX(-Math.PI / 2).toNonIndexed(), at = ground.attributes.position, tint = new THREE.Color(), colors = [], greens = [0x549836, 0x62a63e, 0x74b244, 0x468a32];
   for (let i = 0; i < at.count; i++) at.setY(i, landAt(at.getX(i), at.getZ(i)));
-  for (let i = 0; i < at.count; i += 3) { const x = at.getX(i), z = at.getZ(i), wet = Math.abs(z - riverAt(x)) < 5; tint.set(wet ? 0xdcc88c : greens[Math.floor(2 + 1.99 * Math.sin(x * .11 + 1.3 * Math.sin(z * .09)))]).multiplyScalar(.95 + .09 * chance(i)); for (let k = 0; k < 3; k++) colors.push(tint.r, tint.g, tint.b); }
+  for (let i = 0; i < at.count; i += 3) { const x = at.getX(i), z = at.getZ(i), wet = Math.abs(z - riverAt(x)) < 5; tint.set(wet ? 0xdcc88c : Math.sin(x * .2 + 2 * Math.sin(z * .11)) * Math.cos(z * .17 - x * .07) > .3 ? 0x946c46 : greens[Math.floor(2 + 1.99 * Math.sin(x * .11 + 1.3 * Math.sin(z * .09)))]).multiplyScalar(.95 + .09 * chance(i)); for (let k = 0; k < 3; k++) colors.push(tint.r, tint.g, tint.b); }
   ground.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); ground.computeVertexNormals();
   mesh(ground, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0, 0, 0, 1, 1, 1, scene).name = 'Meadow ground';
   const water = []; for (let x = -100; x < 100; x += 2.5) { const a = riverAt(x), b = riverAt(x + 2.5); water.push([x, -.75, a - 5.5], [x, -.75, a + 5.5], [x + 2.5, -.75, b + 5.5], [x, -.75, a - 5.5], [x + 2.5, -.75, b + 5.5], [x + 2.5, -.75, b - 5.5]); }
