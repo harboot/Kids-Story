@@ -143,4 +143,4 @@ Sepuluh scene dan halaman penutup (Learning). Judul dan teks kartu ada di `metad
 
 ## Belum dikerjakan
 
-- Thumbnail (memakai sampul bersama). AR belum dicoba di ponsel Android.
+- AR belum dicoba di ponsel Android.
