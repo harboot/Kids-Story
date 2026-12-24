@@ -17,6 +17,9 @@ const FANFARE = theme(4, [C, C, F, G, C, F, G, C], '72 72:.5 72:.5 76 79 | 84:3 
 // The godmother's magic: quick little runs up to the stars.
 const MAGIC = theme(4, [C, Am, F, G, C, Am, G, C], '79 84 88:2 | 84 81 76:2 | 77:.5 81:.5 84:.5 89:.5 88 84 | 86:3 - | 79 84 88 91 | 88 84 81:2 | 89:.5 88:.5 86:.5 83:.5 79 83 | 84:3 -');
 
+// The gown: a slow, wide tune that opens like a door.
+const GLOW = theme(4, [C, F, C, G, Am, F, G, C], '67 72 76:2 | 77 76 72:2 | 79:2 76 72 | 74:3 - | 76 81 84:2 | 84 81 77:2 | 79 83 86 83 | 84:3 -');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
@@ -52,5 +55,11 @@ export const MUSIC = Object.freeze({
     play(MAGIC, lead('musicBox', .8), lead('glockenspiel', .25, right), tiptoe(.45), second('choir', .2)),
     play(CINDERS, lead('clarinet', .5), tiptoe(.4), second('cello', .24)),
     play(MAGIC, lead('whistle', .4), harp(.32), lead('musicBox', .4, right), second('horn', .22)),
+  ] }),
+  gown: piece({ beat: .48, sections: [
+    play(MAGIC, lead('glockenspiel', .4), harp(.32), second('choir', .22)),
+    play(GLOW, lead('voice', .5), harp(.32), second('cello', .26), second('choir', .18)),
+    play(CINDERS, lead('oboe', .5), tiptoe(.35), lead('musicBox', .3, { transpose: 12, ...right })),
+    play(GLOW, lead('fiddle', .45), lead('musicBox', .35, { transpose: 12, ...right }), harp(.3), second('horn', .22)),
   ] }),
 });

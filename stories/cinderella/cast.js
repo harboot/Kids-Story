@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { TAU, lambert } from './props.js';
+import { createSlipper } from './slipper.js';
 
 // Who is who in "Cinderella": looks for createPerson (people.js). Original designs, not a
 // film's look: Cinderella has a long chestnut plait and a patched russet skirt.
@@ -78,6 +79,24 @@ export const LOOKS = Object.freeze({
       mesh(round, matte(0xd8964a), 0, 0, 0, .06 * k, .045 * k, .1 * k, loaf); for (const z of [-.04, .02]) mesh(box, matte(0xf6dca4), 0, .042 * k, z * k, .06 * k, .01 * k, .016 * k, loaf);
       loaf.visible = false;
       return { ...worn, loaf, update(time, lively, swing) { plait.rotation.z = .05 * Math.sin(time * 1.4) + .14 * lively * Math.sin(swing * .5); plait.rotation.x = .04 * Math.sin(time * 1.1) - .1 * lively; } };
+    } },
+  // Cinderella in her ball gown, silver with gold, with glass slippers and her hair up.
+  ball: { name: 'Cinderella at the ball', height: 2.12, skin: '#efc3a0', hair: { style: 'bun', color: '#7a4526' },
+    face: { eyeColor: '#4f7a3a' }, clothing: sleeves('#f6f2ea', '#e8e4ec', '#d8f0fa'),
+    reactions: ['curtsy', 'wave'], sounds: ['curtsy', 'hello'],
+    dress(tools) {
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = joint('head'), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), silver = matte(0xe6e4f2), white = matte(0xfcfaff), shine = lambert(THREE, 0xffffff, { emissive: 0xb0a878 }), hair = matte(0x7a4526), light = matte(0x91562f);
+      const worn = skirt(tools, { color: 0xe6e4f2, hem: 0xf6cc58, top: .17, wide: .58, pleats: 12, depth: .05, layers: [[0xfcfaff, 0, .5, .04], [0xf6cc58, .48, .51, .045], [0xf8dc88, 0, .22, .06]] });
+      for (let i = 0; i < 26; i++) { const a = i * 2.39996, d = .2 + .54 * ((i * 7 % 26) / 26), r = (.17 + (.58 - .17) * d / .77 + .055) * k; mesh(new THREE.OctahedronGeometry(.02, 0), i % 3 ? shine : gold, Math.sin(a) * r, -d * k, Math.cos(a) * r * .86, 1, 1.5, .7, worn.skirt); }
+      // A golden bodice laced with pearls, puffed sleeves and long gloves.
+      mesh(new THREE.CylinderGeometry(.178 * k, .165 * k, .27 * k, 16), gold, 0, -.065 * k, 0, 1, 1, .8, chest); for (let i = 0; i < 4; i++) mesh(round, white, 0, (.045 - i * .065) * k, .146 * k, .015 * k, .015 * k, .012 * k, chest);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, white, Math.sin(a) * .15 * k, (.115 + .02 * (i % 2)) * k, Math.cos(a) * .112 * k, .045 * k, .032 * k, .045 * k, chest); } mesh(new THREE.OctahedronGeometry(.032 * k, 0), shine, 0, .12 * k, .165 * k, 1, 1.3, .7, chest);
+      for (const side of ['left', 'right']) { const arm = joint(`${side}Shoulder`); mesh(round, silver, 0, -.03 * k, 0, .085 * k, .085 * k, .085 * k, arm); mesh(round, gold, 0, -.095 * k, 0, .066 * k, .018 * k, .066 * k, arm); mesh(new THREE.CylinderGeometry(.043 * k, .036 * k, .2 * k, 10), white, 0, -.12 * k, 0, 1, 1, 1, joint(`${side}Elbow`)); const slipper = createSlipper(THREE, kit, joint(`${side}Ankle`), k * .98); slipper.position.set(0, -.085 * k, .045 * k); }
+      // Hair up with a curl on each side, a star tiara and drops at her ears.
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, i % 2 ? hair : light, Math.sin(a) * .062 * s, .165 * s, (-.05 + Math.cos(a) * .062) * s, .042 * s, .045 * s, .042 * s, head); } mesh(round, light, 0, .2 * s, -.05 * s, .055 * s, .045 * s, .055 * s, head);
+      for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; mesh(new THREE.OctahedronGeometry(.02 * s, 0), i === 3 ? shine : gold, Math.sin(a) * .112 * s, (.135 + .012 * (3 - Math.abs(i - 3))) * s, Math.cos(a) * .1 * s, .8, 1.3 + .3 * (3 - Math.abs(i - 3)), .6, head); }
+      for (const side of [-1, 1]) mesh(round, shine, side * .113 * s, -.055 * s, .01 * s, .012 * s, .02 * s, .012 * s, head);
+      const locks = ringlets(tools, hair, { rows: 3, out: .112 }); return { ...worn, update: bounce(locks) };
     } },
   // The tall one, in plum, with her hair piled high.
   prunella: { name: 'Prunella', height: 1.68, skin: '#f2cdb4', hair: { style: 'short', color: '#3f2a34' }, expression: 'angry',
