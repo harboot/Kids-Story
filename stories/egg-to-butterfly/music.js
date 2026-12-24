@@ -106,4 +106,11 @@ export const MUSIC = Object.freeze({
     play(MILA, lead('horn', .42), lead('musicBox', .3, { transpose: 12, pan: .4 }), harp(), pad(.12), bass()),
     play(SOAR, lead('oboe', .46), second('strings', .28), harp(), guitar(.2), bass(), shaker()),
   ] }),
+  // The circle closes: the garden's song, Mila's tune, and everybody together.
+  circle: piece({ beat: .44, room: .14, sections: [
+    play(GARDEN, lead('clarinet', .44), harp(), pad(.12), bass(.34)),
+    play(MILA, lead('flute', .46), second('cello', .26, { transpose: -12 }), harp(), bass(), dew(.1)),
+    play(SOAR, lead('fiddle', .4), second('horn', .24), guitar(.24), bass(), shaker(.12)),
+    play(MILA, lead('oboe', .44), lead('musicBox', .3, { transpose: 12, pan: .4 }), second('strings', .24), harp(), bass()),
+  ] }),
 });
