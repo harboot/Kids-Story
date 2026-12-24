@@ -7,14 +7,20 @@ import { MUSIC } from '../stories/apple-journey/music.js';
 import { ORCHARD_PLACES, RIPE, TUB_WATER } from '../stories/apple-journey/orchard-friends.js';
 import { STUMP } from '../stories/apple-journey/orchard.js';
 import { BITE_INTRO, BITE_LAYOUT as L, BITE_POSE, BITE_STEPS as S, TRICKS, TRICK_CINEMATICS, biteGround } from '../stories/apple-journey/bite-scene.js';
+import { MOUTH_INTRO, MOUTH_POSE, MOUTH_STEPS as MS, TRICKS as MOUTH_TRICKS, TRICK_CINEMATICS as MOUTH_CINEMATICS } from '../stories/apple-journey/mouth-scene.js';
+import { mouthGround } from '../stories/apple-journey/mouth-friends.js';
+import { TEETH, tongueRest } from '../stories/apple-journey/mouth.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "An Apple's Journey Through the Body" (stories/apple-journey/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun|molar|front-tooth|milk-tooth|sugar-bug|uvula|gland|toothbrush|apple)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bite: the cameras clear the tree, the tub and everybody else (scale ${scale})`, () => {
   for (const plan of [BITE_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, biteGround, 30, scale, BITE_POSE);
+});
+for (const scale of [1, PORTRAIT_SCALE]) test(`mouth: the cameras clear the tongue and the teeth (scale ${scale})`, () => {
+  for (const plan of [MOUTH_INTRO, ...Object.values(MOUTH_CINEMATICS)]) assertCameraClear(plan, mouthGround, 9.2, scale, MOUTH_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -66,8 +72,8 @@ test('bite: juggling, the blossom and the energy take turns, and all are put awa
   b.loader.unload();
 });
 
-test('bite: nothing jumps between frames, from the opening through the three tricks', () => {
-  const b = open(), things = ['Pipo', 'Raka'].map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+  const b = open(index), things = ['Pipo', 'Raka'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown), thingSeen = things.map(shown);
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -75,8 +81,8 @@ test('bite: nothing jumps between frames, from the opening through the three tri
     things.forEach((node, i) => { const step = node.position.distanceTo(last[i]), is = shown(node); if (is && thingSeen[i]) assert.ok(step < .14, `${node.name} moves ${step.toFixed(2)} at ${when}`); last[i].copy(node.position); thingSeen[i] = is; });
     nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]), is = shown(node); if (is && seen[i]) assert.ok(turn < .16, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); seen[i] = is; });
   } };
-  watch(S.settle + 2, 'opening');
-  for (const name of TRICKS.order) { b.target('pipo').onTap({}); watch(TRICKS[name].end + 1, name); }
+  watch(settle + 2, 'opening');
+  for (const name of tricks.order) { b.target('pipo').onTap({}); watch(tricks[name].end + 1, name); }
   b.loader.unload();
 });
 
@@ -94,4 +100,38 @@ test('bite: with reduced motion the scene opens on the settled pose', () => {
   const pipo = scene.getObjectByName('Pipo'), raka = scene.getObjectByName('Raka');
   assert.ok(pipo.visible && Math.abs(pipo.position.y - STUMP.height) < .02);
   assert.ok(Math.hypot(raka.position.x - L.raka.x, raka.position.z - L.raka.z) < .02 && scene.getObjectByName('Bitten apple').visible && !scene.getObjectByName('Ripe apple').visible);
+});
+
+test('mouth: the lips open, Pipo slides in, three crunches make crumbs, saliva rains, and he ends up soft; twice', () => {
+  const b = open(1), pipo = b.find('Pipo'), jaw = b.find('Upper jaw');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(jaw.position.y < -TEETH.gap * .95 && !pipo.visible, 'the mouth is shut');
+    to(1.9); assert.ok(jaw.position.y > -.1 && pipo.visible && pipo.position.z > 4, 'Pipo comes in from the lips');
+    for (const at of MS.chomps) { to(at + .05); assert.ok(jaw.position.y < -TEETH.gap * .9, 'the teeth meet'); to(at + .3); assert.ok(b.find('Apple crumbs').visible); }
+    to(9); assert.ok(b.find('Saliva drops').visible && !b.find('Apple crumbs').visible);
+    to(MS.settle + .2); assert.ok(!b.find('Saliva drops').visible && jaw.position.y === 0);
+    assert.ok(Math.abs(pipo.position.y - tongueRest(0, 0)) < .06 && Math.hypot(pipo.position.x, pipo.position.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('mouth: Pipo stays clear of the teeth on his way in, and stands on the tongue', () => {
+  const b = open(1), pipo = b.find('Pipo'), jaw = b.find('Upper jaw');
+  for (let frame = 0; frame < MS.settle * 60; frame++) {
+    b.scene.update(1 / 60); if (!pipo.visible) continue;
+    const { x, y, z } = pipo.position;
+    if (Math.abs(z - TEETH.z) < 1.2) assert.ok(y > TEETH.top - .1 && y + 1.9 < 5.75 + jaw.position.y, `over the front teeth at frame ${frame}: ${y.toFixed(2)}`);
+    assert.ok(y > tongueRest(x, z) - .1, `above the tongue at frame ${frame}`);
+  }
+  b.loader.unload();
+});
+
+test('mouth: the tongue faces up, and the three tricks take turns', () => {
+  const b = open(1), at = b.find('Tongue').geometry.attributes.position, p = [0, 1, 2].map(() => new THREE.Vector3());
+  for (let i = 0; i < at.count; i += 3) { p.forEach((v, n) => v.fromBufferAttribute(at, i + n)); assert.ok(p[1].sub(p[0]).cross(p[2].sub(p[0])).y > 0, `tongue face ${i / 3}`); }
+  b.run(MS.settle + 1); const hero = b.target('pipo');
+  for (const name of MOUTH_TRICKS.order) { assert.equal(hero.cinematic(), MOUTH_CINEMATICS[name]); hero.onTap({}); b.run(MOUTH_TRICKS[name].end + .5); assert.ok(!b.find('Saliva drops').visible && !b.find('Apple crumbs').visible && b.find('Upper jaw').position.y === 0, name); }
+  b.loader.unload();
 });

@@ -33,6 +33,14 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 
 - `RIPE` dan `BITE_LAYOUT.mouth` harus cocok dengan letak tangan Raka pada pose `pick` dan `bite` (dicek di tes): ubah bersama-sama.
 
+### Scene 2: Chomp, Chomp! (`mouth`)
+
+- `mouth.js` — `createMouth`: bibir di +z, kerongkongan di -z, gigi di `toothAt(i)`. Scene mengatur `mouth.bite` (0 terbuka, 1 gigi bertemu)
+  dan `mouth.swell` (satu bukit atau lekuk lidah). Letak apa pun di lidah harus memakai `mouth.at(x, z)`, karena lidahnya bergerak.
+- `mouth.at` dihitung dari ayunan lidah frame sebelumnya; panggil `mouth.update` sebelum menaruh Pipo.
+- `mouth-friends.js` — gigi berwajah menempati celah `OWN_TEETH`; gigi instans di tempat itu tidak dibuat.
+- Mulai scene ini Pipo lembut (saluran `soft`), sampai ia menjadi Pipo emas di scene 5.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
