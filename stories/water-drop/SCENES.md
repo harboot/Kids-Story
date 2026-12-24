@@ -68,3 +68,11 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
   `createSipRoot` (`reach`, `lump`, `full`), `rootGeometry` untuk semua akar yang meruncing.
 - `soil-friends.js` — `SOIL_PLACES`; `state.drink`, `sprout`, `wake`, `dark` digerakkan scene.
 - `TRICKS`: `sip`, `soak` (perhentian di `stops`), `glow`.
+
+## Scene 7 — The River Slide (`river-scene.js`)
+
+- Kolam di bawah air terjun adalah titik nol daratan. `courseAt(t)` = letak Plip di daratan selama pembuka; `world` digeser sebaliknya, jadi
+  Plip tetap di tengah. Kamera berjalan mundur di atas sungai: jangan menaruh benda tinggi kurang dari 8,5 m dari tengah sungai.
+- `river.js` — `riverX`, `riverY`, `valleyAt`, `lowAt` (bentuk daratan), `createRiverLand`, `createFlow` (buih, kabut, lingkaran; `roar`).
+- `river-friends.js` — `RIVER_PLACES`, dan `createToys` (perahu daun: `sail`; air mancur: `lift`).
+- `TRICKS`: `boat`, `fountain`, `leaps` (dua kali menyelam dan salto di antara `spots`).
