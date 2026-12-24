@@ -8,11 +8,13 @@ import { BAZAAR } from '../stories/aladdin/bazaar.js';
 import { BAZAAR_INTRO, BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
 import { DOOR_INTRO, DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
 import { DESERT } from '../stories/aladdin/desert.js';
+import { GARDEN_INTRO, GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
+import { CAVERN } from '../stories/aladdin/cavern.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
 // The magician is taller than Aladdin because of his hat, so he is measured as scenery.
-checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -21,6 +23,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the sta
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the rocks, the magician and his camp (scale ${scale})`, () => {
   for (const plan of [DOOR_INTRO, ...Object.values(DOOR_CINEMATICS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`jewel-garden: the cameras clear the trees and the cave (scale ${scale})`, () => {
+  for (const plan of [GARDEN_INTRO, ...Object.values(GARDEN_CINEMATICS)]) assertCameraClear(plan, gardenGround, 30, scale, GARDEN_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -71,7 +77,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -132,4 +138,35 @@ test('stone-door: the camp stays off the ring where the camera turns, and reduce
   for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 8.4, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
   const scene = new THREE.Scene(), built = FACTORIES[1].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
   assert.ok(Math.abs(scene.getObjectByName('Door half').position.x) > 2);
+});
+
+test('jewel-garden: he finds the lamp on its stand, and it stays in his hand; twice', () => {
+  const b = open(2), lamp = b.find('Old lamp'), hand = new THREE.Vector3(), near = () => { b.find('Aladdin').updateWorldMatrix(true, true); return lamp.position.distanceTo(b.find('rightWrist').getWorldPosition(hand)); };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(G.reach[0]); assert.ok(lamp.position.distanceTo(new THREE.Vector3(CAVERN.stand[0], CAVERN.standTop, CAVERN.stand[1])) < .01, 'on the stand');
+    to((G.lift[0] + G.lift[1]) / 2); assert.ok(lamp.position.y > 2.1 && b.find('Lamp rays').visible, 'over his head');
+    to(G.settle + .5); assert.ok(near() < .2 && !b.find('Lamp rays').visible, 'on his hand');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('jewel-garden: the butterfly, the crystals and the light take turns, and he keeps the lamp', () => {
+  const b = open(2), hero = b.target('aladdin'), shown = { butterfly: 'Jewel butterfly', crystals: 'Crystal ring', rays: 'Lamp rays' };
+  b.run(G.settle + 1);
+  for (const name of [...GARDEN_TRICKS.order, GARDEN_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), GARDEN_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    b.run(GARDEN_TRICKS[name].end - 3 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
+    b.run(1); assert.ok(b.find('Old lamp').position.y > 1, 'still in his hand');
+  }
+  b.loader.unload();
+});
+
+test('jewel-garden: the wonders stay off the ring where the camera turns, and reduced motion shows him with the lamp', () => {
+  const { stand, standTop, wall, high, ...places } = CAVERN, all = Object.entries(places);
+  for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 8.4, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
+  const scene = new THREE.Scene(), built = FACTORIES[2].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
+  assert.ok(scene.getObjectByName('Old lamp').position.distanceTo(new THREE.Vector3(CAVERN.stand[0], CAVERN.standTop, CAVERN.stand[1])) > .5);
 });

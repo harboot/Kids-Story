@@ -22,6 +22,10 @@ const SILK = theme(4, [D5, D5, G5, G5, A5, D5], '81:3 79:.5 78:.5 | 79:2 78 75 |
 const CREEP = calling([D5, D5, D5, A5, G5, D5], '62 - 63 62 | -:4 | 66:.5 67:.5 66 63 - | -:4 | 70 69:.5 67:.5 66 63 | 62:2 -:2', '- - 74:.5 75:.5 73');
 // The door opens: wide steps upward into the light.
 const DOOR = theme(4, [D5, G5, C5, D5], '62:1.5 69:.5 74:2 | 74:1.5 79:.5 82:2 | 84:1.5 82:.5 79 78 | 81:4');
+// The jewel garden: drops that fall far apart, and an echo that answers from the walls.
+const DROPS = calling([D5, D5, G5, D5, C5, D5], '86:1.5 81:.5 78:2 | -:4 | 82:1.5 79:.5 74:2 | -:4 | 84 82:.5 79:.5 78:2 | 74:4', '- 78:.5 75:.5 74:2');
+// Every tree lights up: little runs that climb a step higher each time.
+const GLITTER = theme(4, [D5, G5, C5, D5, G5, D5], '74:.5 78:.5 81:.5 78:.5 86:2 | 74:.5 79:.5 82:.5 79:.5 87:2 | 72:.5 75:.5 79:.5 84:.5 82 79 | 81:.5 78:.5 75:.5 78:.5 74:2 | 79:.5 82:.5 86:.5 87:.5 86 82 | 81:1.5 78:.5 74:2');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -32,6 +36,9 @@ const zither = (level = .3) => ({ instrument: 'guzheng', level, pan: .35, patter
 const shimmer = (level = .28) => ({ instrument: 'guzheng', level, pan: .35, pattern: Array.from({ length: 8 }, (_, i) => [i / 2, i % 6, 1.5, .5 + .08 * i]) });
 
 const breeze = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 2, hits: [[0, 60, 7]] });
+
+/** Drops of water in the dark. */
+const drops = (level = .5) => ({ instrument: 'woodblock', level, pan: .4, every: 2, hits: [[1.5, 91], [1.75, 86, .5, .5], [6.25, 88, .5, .7]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .13, loudness: .019, ...score });
 
@@ -49,5 +56,12 @@ export const MUSIC = Object.freeze({
     play(SILK, lead('sulim', .7), { ...drums(.35), every: 2 }, breeze()),
     play(CREEP, lead('hasapi', 1), { ...lead('bassoon', .35), ...down }, { instrument: 'mandolin', tune: 'answer', level: .45, pan: .4 }, drums(.45)),
     play(DOOR, lead('sulim', .8), { ...lead('men', .4), ...down }, { instrument: 'gong', level: .5, every: 2, hits: [[0, 50, 6]] }, shimmer(.35), { instrument: 'bigDrum', level: .7, hits: [[0, 43], [2.5, 43, .5, .6]] }),
+  ] }),
+  // A cave full of light: bowls and bells, drops of water, and hardly any beat.
+  'jewel-garden': piece({ beat: .5, loudness: .015, room: .38, sections: [
+    play(DROPS, lead('gender', .9), { instrument: 'glockenspiel', tune: 'answer', level: .35, pan: .5 }, drops()),
+    play(GLITTER, lead('yangqin', .7), { ...lead('gender', .4), ...down }, drops(.35)),
+    play(DROPS, { ...lead('sulim', .75), ...down }, { instrument: 'yangqin', tune: 'answer', level: .4, pan: .5 }, shimmer(.24), drops(.35)),
+    play(GLITTER, lead('glockenspiel', .4), lead('hasapi', .7, { pan: .2, transpose: -12 }), shimmer(.3), { instrument: 'gong', level: .35, every: 3, hits: [[0, 50, 6]] }),
   ] }),
 });
