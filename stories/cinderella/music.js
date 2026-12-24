@@ -11,10 +11,15 @@ const WISH = theme(4, [C, G, Am, F, C, F, G, C], '76:2 79 84 | 83:1.5 81:.5 79:2
 const SISTERS = { ...theme(4, [Am, E, Am, E], '57:.5 -:.5 57:.5 59:.5 60:.5 -:.5 64 | 63:.5 64:.5 62:.5 -:.5 59 - | 57:.5 -:.5 57:.5 59:.5 60:.5 -:.5 69 | 68:.5 69:.5 67:.5 -:.5 64 -') };
 SISTERS.tunes = { ...SISTERS.tunes, reply: [[], [[3, 83, .4], [3.5, 80, .4]], [], [[3, 88, .4], [3.5, 83, .4]]] };
 
+// The royal messenger: a trumpet call that the palace scenes can use again.
+const FANFARE = theme(4, [C, C, F, G, C, F, G, C], '72 72:.5 72:.5 76 79 | 84:3 - | 81 81:.5 81:.5 84 81 | 79:3 - | 72 72:.5 76:.5 79 84 | 86 84 81:2 | 79 83 86 83 | 84:3 -');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
 const harp = (level = .3) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2], [.5, 1, 1, .7], [1, 2, 1, .8], [2, 3, 1.5, .8], [3, 2, 1, .6]] });
+const march = (level = .3) => ({ instrument: 'cello', level, pan: .2, pattern: [[0, 0, .8], [2, 1, .8, .7]] });
+const trot = (level = .12) => ({ instrument: 'woodblock', level, pan: -.4, hits: [[0, 72, 1], [.5, 76, 1, .5], [1, 72, 1, .7], [2, 72, 1], [2.5, 76, 1, .5], [3, 72, 1, .7]] });
 const tick = (level = .1) => ({ instrument: 'woodblock', level, pan: .5, hits: [[1, 79], [3, 76, .5, .8]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, loudness: .02, ...score });
@@ -26,5 +31,11 @@ export const MUSIC = Object.freeze({
     play(SISTERS, lead('bassoon', .7), { instrument: 'clarinet', tune: 'reply', level: .5, ...right }, tiptoe(.4), tick()),
     play(WISH, lead('musicBox', .8), harp(), second('cello', .26)),
     play(CINDERS, lead('oboe', .5), lead('musicBox', .35, { transpose: 12, ...right }), tiptoe(.4), second('cello', .24), broom(.08)),
+  ] }),
+  invitation: piece({ beat: .42, sections: [
+    play(FANFARE, lead('trumpet', .6), second('horn', .3), march(), trot()),
+    play(SISTERS, lead('bassoon', .65), { instrument: 'clarinet', tune: 'reply', level: .5, ...right }, tiptoe(.45), trot(.08)),
+    play(WISH, lead('musicBox', .7), lead('oboe', .3, right), harp(), second('cello', .24)),
+    play(CINDERS, lead('oboe', .55), tiptoe(.4), second('horn', .2), march(.2)),
   ] }),
 });

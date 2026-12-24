@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createFarPalace } from './palace.js';
 import { TAU, arc, createInstances, createPropSet, lambert } from './props.js';
 
 // The old kitchen where Cinderella works: a high room of plaster, stone and dark beams with
@@ -202,10 +203,7 @@ export function createWindowView(THREE, scene, kit) {
   const { mesh, round, box, matte } = kit, view = addGroup(THREE, scene, 'Window view'), green = [matte(0x6fa552), matte(0x5a9150), matte(0x86b85e)];
   for (let i = 0; i < 9; i++) mesh(round, green[i % 3], -11.5 - (i % 3), .7, -10 + i * 2.2, 1.6, 1.3, 1.6, view);
   for (const [x, z, h] of [[-15, -9, 3.4], [-17, -2.5, 4], [-14.5, 3.5, 3.2]]) { mesh(new THREE.CylinderGeometry(.25, .35, h, 7), matte(0x7a5232), x, h / 2, z, 1, 1, 1, view); for (const [dx, dy, r] of [[0, 0, 1.6], [1, -.4, 1.1], [-.9, -.3, 1.2]]) mesh(round, green[(h * 10 | 0) % 3], x + dx * .5, h + dy, z + dx, r, r, r, view); }
-  const hill = [-52, -40]; mesh(round, matte(0x9ccb8a), hill[0], -4, hill[1], 24, 9, 20, view);
-  const palace = addGroup(THREE, view, 'Far palace', hill[0], 4.2, hill[1], .9), wall = matte(0xf6ead8), roof = matte(0x7a8fc8), gold = matte(0xf0c850);
-  mesh(box, wall, 0, 2.6, 0, 11, 5.4, 5, palace);
-  for (const [x, z, r, h] of [[-5.5, 1.5, 1.4, 9], [5.5, 1.5, 1.4, 9], [-2.4, 0, 1.2, 11.5], [2.4, 0, 1.2, 11.5], [0, .5, 1.7, 14]]) { mesh(new THREE.CylinderGeometry(r, r, h, 10), wall, x, h / 2, z, 1, 1, 1, palace); mesh(new THREE.ConeGeometry(r * 1.35, r * 3, 10), roof, x, h + r * 1.5, z, 1, 1, 1, palace); mesh(round, gold, x, h + r * 3.1, z, .28, .4, .28, palace); mesh(box, matte(0x9a8aa8), x, h * .72, z + r, .5, 1.1, .1, palace); }
+  createFarPalace(THREE, view, kit, { x: -52, z: -40, yaw: .9 });
 }
 
 const line = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]);

@@ -16,16 +16,22 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 
 ## Tokoh
 
-- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
+- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
   `Skirt` yang memendek saat berlutut. Tinggi Cinderella 2,12 supaya tetap paling besar di antara tokoh.
 - Sapu Cinderella selalu melewati tangan kanannya, jadi ia melambai dan memberi roti dengan tangan kiri. Kalau pose lengan kanan diubah,
   periksa jarak tangan kiri ke gagang (`sweep`, `waltz`).
+- `horse.js` — kuda istana (`walk`, `bow`, `low`, `look`). `mount(THREE, horse, rider)` mendudukkan tokoh di `saddle`; pakai pose `ride`.
+  Kuda boleh lebih besar dari Cinderella, jadi di tes ia dihitung `scenery`.
 - `animals.js` — `createMice`: enam tikus, satu bidang ketuk. Scene memberi tujuan dengan `mice.go(i => ({ x, y, z, yaw }))` dan mereka
   berlari sendiri; `place()` langsung menempatkan. `createCat`.
 
 ## Modul bersama
 
 - `cookroom.js` — dapur (`ROOM`, `roomGround`), pemandangan jendela dengan istana jauh, dan `createFireDream` (percikan api yang menggambar).
+- `yard.js` — halaman depan rumah (`YARD`, `yardGround`, `createYard`); `yard.house.door` 0..1 membuka pintu. Jendela bundar di atap adalah kamar
+  Cinderella (untuk scene 3). Rumah itu padat: orang di balik pintu tersembunyi oleh dindingnya. Rumput harus lebih gelap daripada daun.
+- `palace.js` — istana jauh, dipakai dapur dan halaman.
+- `invitation.js` — undangan yang bisa menjadi burung kertas (`bird`), dan gaun pura-pura dari seprai (`createPretendGown`).
 - `props.js`, `sky.js`, `audio.js` (semua suara), `music.js` (satu lagu per scene; nada `CINDERS` ikut di setiap scene).
 
 ## Scene
@@ -36,6 +42,14 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `WONDERS`: `waltz` (berdansa dengan sapu), `dream` (istana lalu kereta dari percikan api), `tower` (menara tikus, `TOWER`).
 - Jam, labu, dan istana di jendela sengaja mendahului scene berikutnya.
 
+### Scene 2: The Royal Invitation (`invitation`)
+
+- File: `invitation-scene.js`. Kamera berputar penuh; benda tinggi harus di luar jari-jari 7,6 dari Cinderella (layar tegak memakai 6,5).
+- `WONDERS`: `gown` (seprai dibawa merpati menjadi gaun), `letter` (undangan menjadi burung kertas), `bow` (kuda memberi hormat).
+- Undangan mengikuti pergelangan tangan yang memegangnya, jadi `carry` dipanggil setelah semua tokoh diperbarui. Setelah opening, ibu tiri tetap
+  memegangnya (`show`).
+- Saat terompet dibunyikan, `horse.low` menurunkan leher kuda supaya kepalanya tidak menembus terompet.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
