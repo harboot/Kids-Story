@@ -19,6 +19,17 @@ function headShape(THREE, n, wide, cup) {
   return shapeOf(THREE, corners);
 }
 
+/** A coneflower with its stem: the middle of the flower is `at`, the stem starts at height `foot`. Turn its `petals` round x to let them hang (about .3). */
+export function createConeflower(THREE, parent, kit, { name, at: [x, y, z], size = 1, tints = [0xff8cc4, 0xf678b4, 0xffc0e0], foot = -.6 }) {
+  const { mesh, round, matte } = kit, pink = tints.map(tint => matte(tint)), top = y - .1;
+  mesh(new THREE.CylinderGeometry(.2, .3, top - foot, 8), matte(0x64ae48), x, (top + foot) / 2, z, 1, 1, 1, parent);
+  const flower = addGroup(THREE, parent, name, x, y, z); flower.scale.setScalar(size);
+  const petals = Array.from({ length: 13 }, (_, i) => { const petal = addGroup(THREE, flower, 'Big petal', 0, -.3, 0, i / 13 * TAU), blade = addGroup(THREE, petal, 'Petal blade', 0, 0, 1); mesh(round, i % 2 ? pink[0] : pink[1], 0, 0, 1.15, .46, .07, 1.3, blade); mesh(round, pink[2], 0, .06, .9, .07, .03, .95, blade); return blade; });
+  mesh(round, matte(0xe88428), 0, -.35, 0, 1.35, .62, 1.35, flower);
+  for (let i = 0; i < 40; i++) { const r = 1.25 * Math.sqrt((i + .5) / 40), a = i * 2.39996; mesh(new THREE.ConeGeometry(.085, .22, 5), i % 3 ? matte(0xffb42e) : matte(0xff8a3a), Math.sin(a) * r, -.3 + .62 * Math.sqrt(Math.max(0, 1 - (r / 1.35) ** 2)), Math.cos(a) * r, 1, 1, 1, flower); }
+  return { flower, petals };
+}
+
 export function createMeadow(THREE, scene, kit) {
   const { mesh, round, matte } = kit;
   const ground = new THREE.PlaneGeometry(200, 200, 72, 72).rotateX(-Math.PI / 2).toNonIndexed(), at = ground.attributes.position, tint = new THREE.Color(), colors = [], greens = [0x86c850, 0x9ad45c, 0xaedc68, 0x78bc4c];
@@ -43,15 +54,7 @@ export function createMeadow(THREE, scene, kit) {
   const GRASS = 520, grass = createInstances(THREE, scene, 'Grass', new THREE.ConeGeometry(.16, 1, 4).translate(0, .5, 0), lambert(THREE, 0xffffff), GRASS); for (let i = 0; i < GRASS; i++) { const a = i * 2.39996, r = 3 + 50 * Math.sqrt(i / GRASS), x = Math.sin(a) * r, z = Math.cos(a) * r, dry = Math.abs(z - riverAt(x)) > 5.5; grass.color(i, greens[i % 4]); grass.put(i, [x, landAt(x, z) - .1, z], dry ? [1.4, 1.4 + 2 * chance(i), 1.4] : .001, [.25 * Math.sin(i), a, .25 * Math.cos(i * 1.7)]); }
 
   // Mila's flower: a big pink coneflower with a golden middle, and a lower one beside it.
-  const cone = (name, x, y, z, size, pink, gold) => {
-    mesh(new THREE.CylinderGeometry(.2, .3, y, 8), matte(0x64ae48), x, y / 2 - .35, z, 1, 1, 1, scene);
-    const flower = addGroup(THREE, scene, name, x, y, z); flower.scale.setScalar(size);
-    const petals = Array.from({ length: 13 }, (_, i) => { const petal = addGroup(THREE, flower, 'Big petal', 0, -.3, 0, i / 13 * TAU), blade = addGroup(THREE, petal, 'Petal blade', 0, 0, 1); mesh(round, i % 2 ? pink[0] : pink[1], 0, 0, 1.15, .46, .07, 1.3, blade); mesh(round, pink[2], 0, .06, .9, .07, .03, .95, blade); return blade; });
-    mesh(round, gold, 0, -.35, 0, 1.35, .62, 1.35, flower);
-    for (let i = 0; i < 40; i++) { const r = 1.25 * Math.sqrt((i + .5) / 40), a = i * 2.39996; mesh(new THREE.ConeGeometry(.085, .22, 5), i % 3 ? matte(0xffb42e) : matte(0xff8a3a), Math.sin(a) * r, -.3 + .62 * Math.sqrt(Math.max(0, 1 - (r / 1.35) ** 2)), Math.cos(a) * r, 1, 1, 1, flower); }
-    return { flower, petals };
-  };
-  const main = cone('Big flower', 0, FLOWER.top, 0, 1, [matte(0xff8cc4), matte(0xf678b4), matte(0xffc0e0)], matte(0xe88428)), low = cone('Otto flower', ...FLOWER.otto, .62, [matte(0xb89cf8), matte(0xa688ee), matte(0xdccfff)], matte(0xe88428));
+  const main = createConeflower(THREE, scene, kit, { name: 'Big flower', at: [0, FLOWER.top, 0] }), low = createConeflower(THREE, scene, kit, { name: 'Otto flower', at: FLOWER.otto, size: .62, tints: [0xb89cf8, 0xa688ee, 0xdccfff] });
   for (const [y, yaw] of [[3.4, .7], [4.8, 3.6]]) { const leaf = addGroup(THREE, scene, 'Stem leaf', 0, y, 0, yaw); mesh(round, matte(0x6cb84c), 0, .3, 1.5, .55, .08, 1.5, leaf).rotation.x = -.3; }
 
   // The apple twig she starts from, on a tree at the edge of the meadow.
