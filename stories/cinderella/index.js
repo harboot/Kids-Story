@@ -4,6 +4,7 @@ import { createGoodbyeScene } from './goodbye-scene.js';
 import { createGownScene } from './gown-scene.js';
 import { createHearthScene } from './hearth-scene.js';
 import { createInvitationScene } from './invitation-scene.js';
+import { createMidnightScene } from './midnight-scene.js';
 import { metadata } from './metadata.js';
 
 export default {
@@ -16,6 +17,7 @@ export default {
       { id: 'godmother', build: createGodmotherScene },
       { id: 'gown', build: createGownScene },
       { id: 'ball', build: createBallScene },
+      { id: 'midnight', build: createMidnightScene },
     ] };
   },
 };

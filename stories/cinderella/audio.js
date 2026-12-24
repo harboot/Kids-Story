@@ -105,6 +105,15 @@ export const SOUNDS = Object.freeze({
   band: [...bell([60, 64, 67], .026, { step: .3, duration: .5, wave: 'triangle' }), ...bell([79, 84, 88], .018, { step: .2, duration: .4 }).map(([p, o, at]) => [p, o, at + .9])],
   firework: [tone(60, 92, .55, .018, 0, .1), noise(56, 44, .5, .036, .55, .6), ...bell([91, 96, 88, 100], .013, { step: .07, duration: .6 }).map(([p, o, at]) => [p, o, at + .65])],
   cake: [tone(60, 66, .16, .026), tone(64, 71, .16, .026, .2), tone(67, 76, .24, .024, .4)],
+  // Midnight on the palace stairs.
+  strike: [...bell([57], .036, { duration: 2, wave: 'triangle' }), ...bell([64], .016, { duration: 1.6 }), ...bell([73], .008, { duration: .9 }), noise(64, 58, .08, .018, 0, 2)],
+  hour: bell([81, 88], .016, { step: .08, duration: .7 }),
+  hurry: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 72 : 68, 60, .05, .024, i * .19, 2.4)),
+  oh: [tone(72, 79, .16, .028), tone(78, 71, .36, .026, .18)],
+  call: [tone(57, 62, .26, .03), tone(62, 58, .46, .028, .3)],
+  sentries: [tone(45, 42, .7, .022, 0, .2), tone(60, 67, .16, .028, .8), noise(74, 66, .08, .026, 1, 3), noise(74, 66, .08, .022, 1.2, 3)],
+  lions: [tone(48, 41, 1, .03, 0, .25), noise(52, 46, .9, .02, .05, 1, .3)],
+  splash: Array.from({ length: 12 }, (_, i) => tone(80 + i * 5 % 9, 88 + i * 5 % 9, .07, .013, i * .11)).concat(noise(76, 82, 1.3, .016, 0, .7, .3)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

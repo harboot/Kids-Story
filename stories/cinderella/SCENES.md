@@ -38,6 +38,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `attic.js` — kamar loteng Cinderella (`ATTIC`, `atticGround`, `createAttic`); lantainya di y = 0 dan halaman di luar jendela di `ATTIC.outside`.
 - `coach.js` — kereta terbuka keluarga tiri dengan dua kuda dan kursi (`seats`).
 - `ballroom.js` — aula bundar istana (`BALLROOM`, `stairY`, tamu yang berdansa dengan `guests.dance`, `createFireworks`).
+- `stairs.js` — tangga dan halaman istana, menara jam (`STAIRS`, `stairsY`, `stepSpot`, `tower.ring`, `tower.strike()`, `fountain.dance`, `NUMERALS`).
 - `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
 - `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
@@ -88,6 +89,15 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - Musiknya bertempo tiga (`beatsPerBar: 3`), satu-satunya di cerita ini.
 - `WONDERS`: `petals` (seluruh aula berdansa dalam hujan kelopak), `fireworks`, `mice` (tikus ikut berdansa).
 
+### Scene 7: Midnight! (`midnight`)
+
+- File: `midnight-scene.js`. Tinggi tokoh mengikuti `stairsY`, yang tepat setinggi anak tangga di tengah tiap anak tangga. Pintu istana adalah
+  lubang sungguhan; tokoh menunggu di balik dinding di sampingnya.
+- Yang tertinggal adalah sepatu kaca kaki kiri: grup `Glass slipper` di `leftAnkle` disembunyikan dan `Lost slipper` yang tampil. Sesudah
+  opening pangeran memegangnya; Cinderella masih memakai sepatu kanan.
+- Sihir belum hilang di sini: kereta dan gaun tetap utuh sampai scene berikutnya.
+- `WONDERS`: `numbers` (angka jam mengelilinginya), `rose` (tikus membawa sepatu dari mawar), `fountain` (air mancur ikut menari).
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
