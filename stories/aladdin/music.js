@@ -38,6 +38,8 @@ const BUILD = theme(4, [D5, G5, D5, C5, G5, D5, C5, D5], '62:.5 66:.5 69 69:.5 6
 const LULL = theme(4, [D5, C5, G5, D5, G5, C5, A5, D5], '81:2 78 74 | 79:2 75 72 | 74:1.5 75:.5 79:2 | 78:4 | 79:2 74 70 | 75:2 72:2 | 69:1.5 70:.5 73:2 | 74:4');
 // On tiptoe: three short steps, a held breath, and three more.
 const HUSH = theme(4, [D5, D5, G5, D5, C5, D5], '62:.5 -:.5 66:.5 -:.5 69:.5 -:1.5 | 70:.5 -:.5 69:.5 -:.5 66:.5 -:1.5 | 67:.5 -:.5 70:.5 -:.5 74:2 | 73:.5 74:.5 69 66:2 | 72:.5 -:.5 70:.5 -:.5 67:.5 -:.5 63 | 62:2 -:2');
+// The lantern party: the seller's call from the first scene comes back as a dance.
+const PARTY = theme(4, [D5, G5, C5, D5, G5, D5, C5, D5], '74:.5 74:.5 78 81:.5 79:.5 78 | 79:.5 79:.5 82 86:2 | 84:.5 82:.5 79 82:.5 79:.5 75 | 78:1.5 75:.5 74:2 | 86:.5 86:.5 82 87:.5 86:.5 82 | 81:.5 82:.5 81 78 74 | 72:.5 75:.5 79:.5 82:.5 84 82 | 81:.5 78:.5 75:.5 78:.5 74:2');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -126,5 +128,12 @@ export const MUSIC = Object.freeze({
     play(GENIE, { ...lead('gender', .55) }, { ...lead('sulim', .35, { pan: .3 }) }, breeze(.3)),
     play(HUSH, lead('hasapi', .8), { ...lead('glockenspiel', .16, { pan: .5 }) }, snoring(.35), tiptoe(.35)),
     play(BADRA, lead('sulim', .6), { ...lead('harp', .5, { pan: .3 }), ...down }, shimmer(.18)),
+  ] }),
+  // Everybody plays: the dance, the tunes of the city and the princess, and the whole band at the end.
+  'lantern-party': piece({ beat: .42, loudness: .019, sections: [
+    play(PARTY, lead('hasapi', 1), drums(.8), claps(.45), jingle(.2)),
+    play(BADRA, lead('sulim', .75), { ...lead('harp', .5, { pan: .3 }), ...down }, drums(.5), shimmer(.22)),
+    play(RUN, lead('mandolin', .65), { ...lead('bassoon', .4), ...down }, drums(.9), busy(.55), jingle()),
+    play(PARTY, lead('sulim', .7), lead('hasapi', .75, { pan: .3 }), { ...lead('men', .3), ...down }, lead('glockenspiel', .15), drums(1), busy(.6), claps(.5), jingle(.22)),
   ] }),
 });
