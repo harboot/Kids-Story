@@ -11,7 +11,7 @@ import { TAU, chance, createInstances, createReaction, lambert } from './props.j
 // `spout` [x, y, z] (where the smoke starts), `smoke` (0..1, the tail) and `pose` (0..1 each):
 //   wave, bow, laugh, cheer (both arms up), blow (cheeks round, hands at the mouth), offer (both hands in front)
 export const GENIE_POSES = Object.freeze(['wave', 'bow', 'laugh', 'cheer', 'blow', 'offer']);
-const RATE = 2.2;
+const RATE = 1.65;
 
 export function createGenie(THREE, scene, kit, { sound = () => {} } = {}) {
   const object = addGroup(THREE, scene, 'Genie'), body = addGroup(THREE, object, 'Genie body'), { matte } = kit, sphere = new THREE.SphereGeometry(1, 16, 11);

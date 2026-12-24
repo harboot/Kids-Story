@@ -36,6 +36,8 @@ const BADRA = theme(4, [D5, G5, D5, C5, G5, D5], '78:1.5 79:.5 81 86 | 87:.5 86:
 const BUILD = theme(4, [D5, G5, D5, C5, G5, D5, C5, D5], '62:.5 66:.5 69 69:.5 66:.5 69 | 67:.5 70:.5 74 74:2 | 69:.5 74:.5 78 78:.5 74:.5 78 | 72:.5 75:.5 79 79:2 | 74:.5 79:.5 82 82:.5 79:.5 82 | 81:.5 78:.5 81:.5 86:.5 86:2 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
 // Sleep well: a rocking tune that sinks a little lower with every line.
 const LULL = theme(4, [D5, C5, G5, D5, G5, C5, A5, D5], '81:2 78 74 | 79:2 75 72 | 74:1.5 75:.5 79:2 | 78:4 | 79:2 74 70 | 75:2 72:2 | 69:1.5 70:.5 73:2 | 74:4');
+// On tiptoe: three short steps, a held breath, and three more.
+const HUSH = theme(4, [D5, D5, G5, D5, C5, D5], '62:.5 -:.5 66:.5 -:.5 69:.5 -:1.5 | 70:.5 -:.5 69:.5 -:.5 66:.5 -:1.5 | 67:.5 -:.5 70:.5 -:.5 74:2 | 73:.5 74:.5 69 66:2 | 72:.5 -:.5 70:.5 -:.5 67:.5 -:.5 63 | 62:2 -:2');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -55,6 +57,9 @@ const claps = (level = .4) => ({ instrument: 'hesek', level, pan: -.4, hits: [[1
 
 /** Somebody on tiptoe: tock, tock, and a wait. */
 const tiptoe = (level = .4) => ({ instrument: 'woodblock', level, pan: -.3, hits: [[0, 67], [1, 72, .5, .7], [2, 67, .5, .8], [2.5, 72, .5, .5]] });
+
+/** The sleeper: in, and out. */
+const snoring = (level = .45) => ({ instrument: 'bassoon', level, pan: .4, every: 2, hits: [[0, 38, 2.5], [4, 45, 3, .6]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .13, loudness: .019, ...score });
 
@@ -114,5 +119,12 @@ export const MUSIC = Object.freeze({
     play(CREEP, lead('bassoon', .6), { instrument: 'harp', tune: 'answer', level: .5, pan: .4 }, tiptoe()),
     play(LULL, lead('sulim', .6), shimmer(.18), breeze(.3)),
     play(CREEP, lead('hasapi', .85), { ...lead('bassoon', .35), ...down }, { instrument: 'harp', tune: 'answer', level: .5, pan: .4 }, tiptoe(.5), drums(.3)),
+  ] }),
+  // A bear of a bassoon snores while plucked notes creep past it; then the genie's tune, very softly.
+  'sleepy-magician': piece({ beat: .47, loudness: .016, room: .22, sections: [
+    play(HUSH, lead('harp', .85), snoring(), tiptoe(.25)),
+    play(GENIE, { ...lead('gender', .55) }, { ...lead('sulim', .35, { pan: .3 }) }, breeze(.3)),
+    play(HUSH, lead('hasapi', .8), { ...lead('glockenspiel', .16, { pan: .5 }) }, snoring(.35), tiptoe(.35)),
+    play(BADRA, lead('sulim', .6), { ...lead('harp', .5, { pan: .3 }), ...down }, shimmer(.18)),
   ] }),
 });
