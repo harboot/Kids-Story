@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–8 selesai dibuat** (2026-12-24 WIB). Scene 9–10 dan penutup belum.
+Status: **persiapan, dan scene 1–9 selesai dibuat** (2026-12-24 WIB). Scene 10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -98,9 +98,11 @@ scene8: Crumpled Wings (`emerge`) — selesai
 - Klik lain: Otto, tupai, lonceng angin, sarang laba-laba berembun, daun embun, apel merah, ulat kilan.
 - Teks: "Pop! Out comes a butterfly. Her wings are wet and crumpled, so she waits for the sun to dry them."
 
-scene9: The First Flight (`flight`)
-- Lokasi: padang bunga yang luas dan sungai.
-- Cinematic: Mila melompat dari ranting → jatuh sedikit lalu terbang → berputar di atas bunga → mengisap nektar dengan belalainya.
+scene9: The First Flight (`flight`) — selesai
+- Lokasi: padang bunga luas dengan sungai, dilihat dari ketinggian terbang; pohon apel di tepinya.
+- Cinematic: Mila menghitung satu, dua, tiga di ujung ranting → melompat dan turun sedikit → terbang berkeliling di atas bunga → hinggap di bunga terbesar dan mengisap nektar dengan belalainya.
+- Klik Mila bergantian: menggambar hati di langit; meniup gelembung nektar lalu melayang di dalamnya; serbuk emasnya membuat gelombang bunga mekar.
+- Klik lain: Otto, lebah, tiga teman kupu-kupu, berang-berang di sungai, bunga poppy, kelinci, kincir angin.
 - Teks: "One, two, three, fly! Mila dances over the meadow and drinks sweet nectar from a flower."
 
 scene10: A New Tiny Egg (`circle`)
