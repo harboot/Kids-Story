@@ -21,6 +21,8 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Tokoh dengan `idle: 'strum'` selalu memegang alat musiknya; jangan memberinya pose tangan lain.
 
 - Penyihir lebih tinggi dari Aladdin karena topinya (pengecualian ukuran); di tes ia dihitung sebagai `scenery`.
+- Jin Lampu (`genie.js`, `createGenie`): asap ungu dan emas, janggut awan, tutup lampu sebagai topi. Jauh lebih besar dari Aladdin
+  (pengecualian ukuran, `scenery` di tes). Scene mengatur `grow`, `hips`, `yaw`, `size`, `spout`, `smoke`, dan `pose`.
 - Topi Aladdin (`Stitched cap`) boleh melompat; scene yang memakainya harus mengembalikan `position.y`.
 
 ## Modul bersama
@@ -32,6 +34,7 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
 - `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4. `jewels.js` — kupu-kupu permata,
   cincin kristal, dan sinar lampu.
+- `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -52,6 +55,12 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   Aladdin selalu memegangnya (`palm` = 1), jadi aksi baru tidak boleh memakai tangan kanan tanpa mengatur `over`.
 - Kristal cincin yang terlalu dekat dengan tempat lampu dilewati otomatis.
 
+### Scene 4: Hello, Genie! (`hello-genie`)
+
+- Gua yang sama diputar (`turnCavern`), sehingga tangga dan pintu ada di belakang Aladdin; pohon yang menghalangi kamera ditiadakan (`without`).
+- Titik pandang lebih jauh dan lebih tinggi dari scene lain supaya kepala jin selalu terlihat.
+- Aladdin naik awan: scene mengatur `hero.object.position.y` sendiri, karena `travel` tidak punya sumbu y.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

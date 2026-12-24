@@ -26,6 +26,8 @@ const DOOR = theme(4, [D5, G5, C5, D5], '62:1.5 69:.5 74:2 | 74:1.5 79:.5 82:2 |
 const DROPS = calling([D5, D5, G5, D5, C5, D5], '86:1.5 81:.5 78:2 | -:4 | 82:1.5 79:.5 74:2 | -:4 | 84 82:.5 79:.5 78:2 | 74:4', '- 78:.5 75:.5 74:2');
 // Every tree lights up: little runs that climb a step higher each time.
 const GLITTER = theme(4, [D5, G5, C5, D5, G5, D5], '74:.5 78:.5 81:.5 78:.5 86:2 | 74:.5 79:.5 82:.5 79:.5 87:2 | 72:.5 75:.5 79:.5 84:.5 82 79 | 81:.5 78:.5 75:.5 78:.5 74:2 | 79:.5 82:.5 86:.5 87:.5 86 82 | 81:1.5 78:.5 74:2');
+// The genie: big, round and jolly, with steps so wide that the whole cave hums.
+const GENIE = theme(4, [D5, D5, G5, D5, G5, D5, A5, D5], '62 62:.5 66:.5 69 66 | 74:1.5 72:.5 69:2 | 67 67:.5 70:.5 74 70 | 69:3 - | 79:1.5 78:.5 75 74 | 78:1.5 75:.5 74 69 | 70:.5 69:.5 67:.5 66:.5 67 64 | 62:3 -');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -63,5 +65,12 @@ export const MUSIC = Object.freeze({
     play(GLITTER, lead('yangqin', .7), { ...lead('gender', .4), ...down }, drops(.35)),
     play(DROPS, { ...lead('sulim', .75), ...down }, { instrument: 'yangqin', tune: 'answer', level: .4, pan: .5 }, shimmer(.24), drops(.35)),
     play(GLITTER, lead('glockenspiel', .4), lead('hasapi', .7, { pan: .2, transpose: -12 }), shimmer(.3), { instrument: 'gong', level: .35, every: 3, hits: [[0, 50, 6]] }),
+  ] }),
+  // Dark and careful at first; then the genie struts in.
+  'hello-genie': piece({ beat: .42, loudness: .017, room: .26, sections: [
+    play(DROPS, { ...lead('sulim', .7), ...down }, { instrument: 'gender', tune: 'answer', level: .5, pan: .5 }, drops(.5), { ...drums(.3), every: 2 }),
+    play(GENIE, lead('bassoon', .8), { instrument: 'bigDrum', level: .6, hits: [[0, 43], [2, 43, .5, .6]] }, jingle(.18), drums(.5)),
+    play(GENIE, lead('sarune', .5), { ...lead('men', .5), ...down }, zither(.3), { instrument: 'bigDrum', level: .7, hits: [[0, 43], [2, 43, .5, .7]] }, drums(.8), jingle(.2)),
+    play(RUN, lead('hasapi', .9), lead('sulim', .4, { pan: .4 }), busy(.5), jingle(.2), { instrument: 'gong', level: .4, every: 4, hits: [[0, 50, 6]] }),
   ] }),
 });

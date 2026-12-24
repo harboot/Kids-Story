@@ -61,6 +61,15 @@ export const SOUNDS = Object.freeze({
   organ: [62, 66, 69, 74, 78, 81, 86, 90, 86, 81, 78, 74].map((pitch, i) => tone(pitch, pitch, .5, .024, i * .17, .006)),
   bats: [...Array.from({ length: 5 }, (_, i) => tone(92 + i % 3, 97 + i % 3, .07, .014, i * .24, .005)), ...Array.from({ length: 8 }, (_, i) => noise(56, 62, .12, .018, i * .2, .9))],
   stand: bell([81, 86, 90, 93], .022, { step: .12, duration: .7 }),
+  slam: [tone(47, 33, .6, .05, 0, .01), noise(48, 34, .7, .05, 0, .8, .02), ...Array.from({ length: 5 }, (_, i) => noise(60, 50, .1, .02, .5 + i * .16, 1.6))],
+  rub: Array.from({ length: 9 }, (_, i) => noise(i % 2 ? 78 : 84, i % 2 ? 84 : 78, .16, .02, i * .25, 1.4, .05)),
+  genie: [noise(44, 84, 1.7, .036, 0, .7, .6), ...bell([50, 57, 62, 66, 69, 74, 78, 81, 86], .022, { step: .14, duration: .9 }), tone(38, 50, 1.4, .034, .2, .4)],
+  hoho: [0, .3, .6, .9, 1.3].flatMap((at, i) => [tone(50 - i % 2 * 2, 45, .2, .042, at, .03), tone(57 - i % 2 * 2, 52, .2, .02, at, .03)]),
+  fanfare: [...[50, 57, 62, 66, 69].map((pitch, i) => tone(pitch, pitch, .3, .03, i * .14, .02)), ...bell([74, 78, 81, 86], .02, { step: .16, duration: .7 })],
+  ride: [noise(56, 74, 1.4, .026, 0, .7, .5), ...[69, 74, 78, 81, 86, 81, 78, 74].map((pitch, i) => tone(pitch, pitch + 1, .4, .018, .6 + i * .4, .08)), noise(72, 56, 1.4, .02, 3.6, .7, .4)],
+  puff: [noise(66, 82, .5, .03, 0, .9, .1), ...bell([74, 79, 83], .02, { step: .1, duration: .5 })],
+  shrink: [tone(74, 98, .6, .024, 0, .02), ...bell([98, 101, 105], .014, { step: .1, duration: .3 })],
+  swell: [tone(74, 45, .8, .034, 0, .02), noise(60, 44, .7, .03, .1, .8, .1)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
