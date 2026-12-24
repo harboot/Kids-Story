@@ -6,10 +6,14 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/cinderella/music.js';
 import { HEARTH_INTRO, HEARTH_LAYOUT as L, HEARTH_POSE, HEARTH_STEPS as S, TOWER, WONDERS, WONDER_CINEMATICS, createHearthScene, hearthGround } from '../stories/cinderella/hearth-scene.js';
 import * as INV from '../stories/cinderella/invitation-scene.js';
+import * as BYE from '../stories/cinderella/goodbye-scene.js';
+import { roofAt } from '../stories/cinderella/attic.js';
+import { createSceneOrbit } from '../core/scene-orbit.js';
+import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
@@ -17,6 +21,13 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kit
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`invitation: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [INV.INVITATION_INTRO, ...Object.values(INV.WONDER_CINEMATICS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
+});
+for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the furniture and the roof (scale ${scale})`, () => {
+  for (const plan of [BYE.GOODBYE_INTRO, ...Object.values(BYE.WONDER_CINEMATICS)]) {
+    assertCameraClear(plan, BYE.goodbyeGround, 30, scale, BYE.GOODBYE_POSE);
+    const orbit = createSceneOrbit(BYE.GOODBYE_POSE); orbit.setDistanceScale(scale); const intro = createStoryIntro(plan); intro.play();
+    for (let frame = 0; frame <= plan.duration * 60; frame++) { const [x, y] = intro.apply(orbit.pose(), scale).position; assert.ok(y < roofAt(x) - .4, `under the roof at frame ${frame}`); intro.update(1 / 60); }
+  }
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -89,7 +100,7 @@ test('hearth: reduced motion starts with everybody in place', () => {
   assert.ok(Math.hypot(scene.getObjectByName('Prunella').position.x - L.prunella.x, scene.getObjectByName('Prunella').position.z - L.prunella.z) < .01);
 });
 
-const wrist = (b, id, side) => { let found; b.target(id).object.traverse(node => { if (node.name.startsWith(`${side}Wrist`)) found ??= node; }); b.scene.scene.updateMatrixWorld(true); return found.getWorldPosition(new THREE.Vector3()); };
+const wrist = (b, id, side, part = 'Wrist') => { let found; b.target(id).object.traverse(node => { if (node.name.startsWith(`${side}${part}`)) found ??= node; }); b.scene.scene.updateMatrixWorld(true); return found.getWorldPosition(new THREE.Vector3()); };
 
 test('invitation: the messenger rides in, the stepmother gets the letter and says no; twice', () => {
   const b = open(1), { INVITATION_LAYOUT: P, INVITATION_STEPS: T } = INV, off = id => { const { x, z } = b.target(id).object.position; return Math.hypot(x - P[id].x, z - P[id].z); };
@@ -110,6 +121,7 @@ test('invitation: the messenger rides in, the stepmother gets the letter and say
 test('invitation: the messenger sits in the saddle, at a trot and in a bow', () => {
   const b = open(1), gap = () => { let hips; b.target('herald').object.traverse(node => { if (/^hips/i.test(node.name)) hips ??= node; }); b.scene.scene.updateMatrixWorld(true); return hips.getWorldPosition(new THREE.Vector3()).distanceTo(b.at('Saddle')); };
   b.run(1.5); assert.ok(gap() < .12); b.run(14.5);
+  const foot = wrist(b, 'herald', 'left', 'Ankle'), other = wrist(b, 'herald', 'right', 'Ankle'); assert.ok(foot.distanceTo(other) > .5 && foot.y > .6, 'astride');
   for (let i = 0; i < 2; i++) { b.target('cinderella').onTap({}); b.run(10); }
   b.target('cinderella').onTap({}); b.run(2); assert.ok(gap() < .12); b.loader.unload();
 });
@@ -131,4 +143,37 @@ test('invitation: reduced motion starts with everybody in place', () => {
   const scene = new THREE.Scene(), built = INV.createInvitationScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
   built.update(1 / 60); built.update(1 / 60);
   for (const [id, name] of [['stepmother', 'Stepmother'], ['horse', 'Palace horse'], ['prunella', 'Prunella']]) { const { x, z } = scene.getObjectByName(name).position; assert.ok(Math.hypot(x - INV.INVITATION_LAYOUT[id].x, z - INV.INVITATION_LAYOUT[id].z) < .01, name); }
+});
+
+test('goodbye: the coach stands ready, she waves, and the mice give her a ribbon; twice', () => {
+  const b = open(2), { GOODBYE_LAYOUT: P, GOODBYE_STEPS: T } = BYE, coach = b.at('Family coach');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(Math.hypot(b.at('Cinderella').x - P.lookout[0], b.at('Cinderella').z - P.lookout[1]) < .05, 'at the window'); assert.ok(!b.find('First star').visible && !b.find('Ribbon').visible);
+    for (const [id, seat] of [['prunella', 'left'], ['marigold', 'right'], ['stepmother', 'front'], ['coachman', 'box']]) assert.ok(wrist(b, id, 'left', 'Hip').distanceTo(b.at(`Coach seat ${seat}`)) < .35, `${id} sits`);
+    to(T.wave[0] + 1.2); assert.ok(wrist(b, 'cinderella', 'left').y > 1.7, 'she waves');
+    to(T.give[1] + .1); assert.ok(b.at('Ribbon').distanceTo(wrist(b, 'cinderella', 'left')) < .15 && b.find('Skirt'), 'the ribbon is hers');
+    to(T.settle + .3); assert.ok(b.find('First star').visible); assert.ok(b.at('Family coach').distanceTo(coach) < 1e-6, 'the coach has not left');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('goodbye: her taps play shadows, a slipper of stars and a mouse trampoline in turn', () => {
+  const b = open(2); b.run(16);
+  const her = b.target('cinderella'), spot = b.at('Cinderella'), { WONDERS: W, WONDER_CINEMATICS: C } = BYE;
+  for (const name of [...W.order, W.order[0]]) {
+    assert.equal(her.cinematic(), C[name]); her.onTap({}); b.run(.2); assert.equal(her.cinematic(), null);
+    if (name === 'shadows') { b.run(2); assert.ok(b.find('Shadow bird').visible && !b.find('Shadow rabbit').visible); b.run(3.3); assert.ok(!b.find('Shadow bird').visible && b.find('Shadow rabbit').visible); }
+    else if (name === 'star') { b.run(5); assert.ok(b.find('Wish stars').visible); }
+    else { b.run(4); assert.ok(b.mice().every(mouse => mouse.position.y > .7 && mouse.position.x < -3.6), 'on the bed'); }
+    b.run(9.8); assert.ok(b.at('Cinderella').distanceTo(spot) < .02 && !b.find('Wish stars').visible && !b.find('Shadow rabbit').visible, `${name}: over`); assert.ok(b.mice().every(mouse => mouse.position.y < .05));
+  }
+  b.loader.unload();
+});
+
+test('goodbye: reduced motion starts with everybody in place', () => {
+  const scene = new THREE.Scene(), built = BYE.createGoodbyeScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
+  built.update(1 / 60); built.update(1 / 60);
+  const { x, z } = scene.getObjectByName('Cinderella').position; assert.ok(Math.hypot(x, z + 1.9) < .01 && scene.getObjectByName('First star').visible && scene.getObjectByName('Ribbon').visible);
 });

@@ -38,4 +38,10 @@ export const MUSIC = Object.freeze({
     play(WISH, lead('musicBox', .7), lead('oboe', .3, right), harp(), second('cello', .24)),
     play(CINDERS, lead('oboe', .55), tiptoe(.4), second('horn', .2), march(.2)),
   ] }),
+  goodbye: piece({ beat: .54, loudness: .018, sections: [
+    play(CINDERS, lead('cello', .7, { transpose: -12 }), harp(.3)),
+    play(SISTERS, { instrument: 'clarinet', tune: 'reply', level: .35, ...right }, lead('bassoon', .35), trot(.06)),
+    play(WISH, lead('musicBox', .75), lead('glockenspiel', .2, right), second('cello', .24)),
+    play(CINDERS, lead('oboe', .55), harp(.26), second('horn', .18)),
+  ] }),
 });
