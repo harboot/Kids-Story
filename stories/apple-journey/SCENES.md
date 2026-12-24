@@ -1,0 +1,38 @@
+# An Apple's Journey Through the Body: catatan kode
+
+Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
+
+## Aturan
+
+- Satu bagian tubuh per scene, dilihat dari dunia sepotong apel. Bagian dalam tubuh dibuat ramah dan cerah, tidak seram dan tidak jorok.
+- Isi harus benar secara ilmiah: zat gizi diserap terutama di usus halus, dan serat meneruskan jalan ke usus besar.
+
+## Kamera
+
+- Pipo menjadi pusat kamera di setiap scene (`pipoPose` di `camera.js`). Ketukan padanya bergantian memutar tiga aksi (`TRICKS`),
+  masing-masing dengan kamera sendiri.
+- Benda tinggi tetap di luar jarak putar kamera (7,9 di potret) atau tercatat di fungsi `…Ground`.
+
+## Tokoh
+
+- `pipo.js` — `createPipo`. Scene mengatur pose lewat `pipo.set({...})` setiap frame; saluran yang tidak disebut kembali diam (`REST`).
+  Kulitnya licin, tidak bersegi. `appleGeometry` dipakai untuk semua apel; `onFlesh` menaruh benda di permukaan daging buah.
+- `people.js` — `createRaka`, saluran pose di `POSES`. Ia memegang benda di tangan kiri (`holding`: nothing, whole, bitten); apelnya selalu
+  tegak, jadi jangan memutar `Held apple` dari scene. Raka lebih tinggi dari Pipo (pengecualian ukuran, `scenery` di tes).
+
+## Modul bersama
+
+- `orchard.js` — `createOrchard` (`keep`: tempat tanpa rumput dan pohon), `createSky`, `createApples` (apel instans), `lawnAt` tinggi tanah.
+- `orchard-friends.js` — `ORCHARD_PLACES` dan benda ketuk; scene mengatur `state.shake`, `state.wash`, `state.picked`.
+- `pipo-magic.js` — bunga apel, butir tenaga, dan jalur lempar-tangkap; semuanya digambar dari waktu saja.
+- `music.js` — nada Pipo (`PIPO`) ikut di setiap scene.
+
+## Scene
+
+### Scene 1: The First Bite (`bite`)
+
+- `RIPE` dan `BITE_LAYOUT.mouth` harus cocok dengan letak tangan Raka pada pose `pick` dan `bite` (dicek di tes): ubah bersama-sama.
+
+## Belum dikerjakan
+
+- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

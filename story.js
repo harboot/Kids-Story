@@ -98,6 +98,12 @@ export const stories = {
     thumbnail: asset('./stories/water-drop/thumbnail.webp'),
     loadModule: () => import('./stories/water-drop/index.js'),
   },
+  'apple-journey': {
+    ...storyMetadata['apple-journey'],
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/apple-journey/index.js'),
+  },
   'bees-and-honey': {
     ...storyMetadata['bees-and-honey'],
     // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
