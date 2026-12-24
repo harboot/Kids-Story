@@ -10,7 +10,8 @@ export const PALACE = Object.freeze({ x: 0, z: -17, wide: 10, front: 5 });
 export const DOME_COLORS = Object.freeze([Object.freeze([0x7a4ad8, 0x2ab4b0]), Object.freeze([0xf0486a, 0xffb0c0]), Object.freeze([0x28b068, 0xc4e85a]), Object.freeze([0xff5a6a, 0xffa83c, 0xffe04a, 0x4ac870, 0x4a9af0])]);
 const LENGTH = .2, spring = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2);
 
-function archShape(THREE) { const s = new THREE.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(.5, .9); s.quadraticCurveTo(.46, 1.25, 0, 1.55); s.quadraticCurveTo(-.46, 1.25, -.5, .9); s.lineTo(-.5, 0); return s; }
+/** A pointed arch one wide and 1.55 high, standing on y = 0. */
+export function archShape(THREE) { const s = new THREE.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(.5, .9); s.quadraticCurveTo(.46, 1.25, 0, 1.55); s.quadraticCurveTo(-.46, 1.25, -.5, .9); s.lineTo(-.5, 0); return s; }
 
 export function createNewPalace(THREE, scene, kit, { sound = () => {} } = {}) {
   const object = addGroup(THREE, scene, 'New palace', PALACE.x, 0, PALACE.z), { mesh, box, matte } = kit, pearl = matte(0xfff4ea), blush = matte(0xf8d0d8), lilac = matte(0xd8c4f4), gold = lambert(THREE, 0xffc93c, { emissive: 0x6a4000, emissiveIntensity: .5 });

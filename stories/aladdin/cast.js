@@ -40,11 +40,11 @@ function brightFace(tools, { iris = 0x5a3420, lashes = false } = {}) {
 
 /** Blinking, and whatever else swings after the steps (`swing(walk, phase)`). */
 function living(eyes, swing = () => {}) {
-  let time = 1, phase = 0;
-  const show = walk => { const u = time % 3.7, blink = u < .18 ? Math.sin(u / .18 * Math.PI) : 0; for (const eye of eyes) eye.scale.y = 1 - .92 * blink; swing(walk, phase); };
+  let time = 1, phase = 0, asleep = 0;
+  const show = walk => { const u = time % 3.7, blink = u < .18 ? Math.sin(u / .18 * Math.PI) : 0; for (const eye of eyes) eye.scale.y = 1 - .92 * Math.max(blink, asleep); swing(walk, phase); };
   return {
-    update(dt, person) { const walk = Math.max(person.pose('walk'), person.pose('cheer')); time += dt; phase += dt * (2 + 5 * walk); show(walk); },
-    reset() { time = 1; phase = 0; show(0); },
+    update(dt, person) { const walk = Math.max(person.pose('walk'), person.pose('cheer')); asleep = person.pose('sleep'); time += dt; phase += dt * (2 + 5 * walk); show(walk); },
+    reset() { time = 1; phase = asleep = 0; show(0); },
   };
 }
 

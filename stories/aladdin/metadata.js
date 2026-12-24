@@ -28,6 +28,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'new-palace',
   title: 'A Palace in One Night',
   text: 'One starry night, Aladdin wished for a new home for his mother. The genie waved his arms, and a palace flew together piece by piece. When the sun came up, it sparkled like a crown on the hill!',
+}), Object.freeze({
+  id: 'lamp-gone',
+  title: 'The Lamp Is Gone!',
+  text: 'One night, while Aladdin was fast asleep, the magician tiptoed into the palace. He grabbed the magic lamp and crept away. When Aladdin woke up, the lamp was gone!',
 })]);
 
 export const metadata = Object.freeze({

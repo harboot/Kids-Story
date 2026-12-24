@@ -34,6 +34,8 @@ const FEAST = theme(4, [D5, D5, C5, D5, G5, G5, C5, D5], '74 78:.5 79:.5 81:2 | 
 const BADRA = theme(4, [D5, G5, D5, C5, G5, D5], '78:1.5 79:.5 81 86 | 87:.5 86:.5 82 79:2 | 81:1.5 78:.5 75 74 | 72:.5 75:.5 79 84:2 | 82:.5 79:.5 82 86 82 | 81:3 -');
 // The palace grows: every bar starts one step higher than the last.
 const BUILD = theme(4, [D5, G5, D5, C5, G5, D5, C5, D5], '62:.5 66:.5 69 69:.5 66:.5 69 | 67:.5 70:.5 74 74:2 | 69:.5 74:.5 78 78:.5 74:.5 78 | 72:.5 75:.5 79 79:2 | 74:.5 79:.5 82 82:.5 79:.5 82 | 81:.5 78:.5 81:.5 86:.5 86:2 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
+// Sleep well: a rocking tune that sinks a little lower with every line.
+const LULL = theme(4, [D5, C5, G5, D5, G5, C5, A5, D5], '81:2 78 74 | 79:2 75 72 | 74:1.5 75:.5 79:2 | 78:4 | 79:2 74 70 | 75:2 72:2 | 69:1.5 70:.5 73:2 | 74:4');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -50,6 +52,9 @@ const drops = (level = .5) => ({ instrument: 'woodblock', level, pan: .4, every:
 
 /** Hands that clap after the beat. */
 const claps = (level = .4) => ({ instrument: 'hesek', level, pan: -.4, hits: [[1, 72], [2.5, 72, .5, .7], [3, 72]] });
+
+/** Somebody on tiptoe: tock, tock, and a wait. */
+const tiptoe = (level = .4) => ({ instrument: 'woodblock', level, pan: -.3, hits: [[0, 67], [1, 72, .5, .7], [2, 67, .5, .8], [2.5, 72, .5, .5]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .13, loudness: .019, ...score });
 
@@ -102,5 +107,12 @@ export const MUSIC = Object.freeze({
     play(BUILD, lead('hasapi', .9), { ...lead('gender', .35), ...down }, { instrument: 'woodblock', level: .35, pan: -.4, hits: [[0, 74], [1, 79, .5, .6], [2, 74], [2.5, 79, .5, .5], [3, 79, .5, .7]] }),
     play(GENIE, lead('bassoon', .6), { ...lead('hasapi', .5, { pan: .3 }) }, drums(.6)),
     play(BUILD, lead('sulim', .75), lead('hasapi', .6, { pan: .3 }), lead('glockenspiel', .2), drums(.8), jingle(.2), { instrument: 'gong', level: .35, every: 4, hits: [[0, 50, 6]] }),
+  ] }),
+  // Deep night: a lullaby on small bells, and between its lines somebody on tiptoe.
+  'lamp-gone': piece({ beat: .46, loudness: .015, room: .3, sections: [
+    play(LULL, lead('glockenspiel', .5), { ...lead('gender', .35), ...down }, breeze(.35)),
+    play(CREEP, lead('bassoon', .6), { instrument: 'harp', tune: 'answer', level: .5, pan: .4 }, tiptoe()),
+    play(LULL, lead('sulim', .6), shimmer(.18), breeze(.3)),
+    play(CREEP, lead('hasapi', .85), { ...lead('bassoon', .35), ...down }, { instrument: 'harp', tune: 'answer', level: .5, pan: .4 }, tiptoe(.5), drums(.3)),
   ] }),
 });
