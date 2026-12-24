@@ -32,6 +32,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'pumpkin',
   title: 'Only a Pumpkin',
   text: 'On the forest road, the golden coach turned back into a pumpkin, the horses into mice, and the gown into her old dress. Only the little glass slipper still shone. Cinderella held it close and walked home with a smile, for it had been the loveliest night of her life.',
+}), Object.freeze({
+  id: 'slipper',
+  title: 'The Slipper Fits',
+  text: 'The prince went from house to house with the glass slipper. It was too short for Prunella and too tight for Marigold, but it fitted Cinderella perfectly! Then she smiled and took the other slipper out of her pocket.',
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes });

@@ -94,4 +94,10 @@ export const MUSIC = Object.freeze({
     play(WISH, lead('musicBox', .7), second('choir', .18), harp(.26)),
     play(DAWN, lead('oboe', .5), lead('glockenspiel', .2, { transpose: 12, ...right }), tiptoe(.4), second('horn', .22)),
   ] }),
+  slipper: piece({ beat: .44, sections: [
+    play(FANFARE, lead('trumpet', .5), second('horn', .28), march(.3), tiptoe(.35)),
+    play(SISTERS, lead('bassoon', .7), { instrument: 'clarinet', tune: 'reply', level: .5, ...right }, tiptoe(.45), tick()),
+    play(CINDERS, lead('oboe', .5), harp(.28), second('cello', .24)),
+    play(GLOW, lead('fiddle', .45), lead('glockenspiel', .22, { transpose: 12, ...right }), harp(.3), second('horn', .22)),
+  ] }),
 });
