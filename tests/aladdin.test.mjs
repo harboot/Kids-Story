@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import story from '../stories/aladdin/index.js';
+import { storyMetadata } from '../stories/catalog.js';
+import { MUSIC } from '../stories/aladdin/music.js';
+import { BAZAAR } from '../stories/aladdin/bazaar.js';
+import { BAZAAR_INTRO, BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
+
+// "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel)$/ });
+checkMergeSafety(story);
+test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
+for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
+  for (const plan of [BAZAAR_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, bazaarGround, 30, scale, BAZAAR_POSE);
+});
+
+const FACTORIES = story.load().sceneFactories;
+function open(index = 0) {
+  const { loader, scene } = buildScene(FACTORIES, index), find = name => scene.scene.getObjectByName(name);
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+}
+
+test('a fairy tale: Aladdin is in every scene, and the camera turns round him', () => {
+  assert.equal(storyMetadata.aladdin.category, 'fairy-tales');
+  FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
+    const b = open(index); b.run(16);
+    const hero = b.target('aladdin').object.position;
+    assert.ok(Math.hypot(hero.x - b.scene.target[0], hero.z - b.scene.target[2]) < .1, entry.id);
+    b.loader.unload();
+  });
+});
+
+test('bazaar: he runs in with the cloth, throws it on the stall, and the silk lands in the basket; twice', () => {
+  const b = open(), hero = b.find('Aladdin'), roll = b.find('Carried roll 1');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(roll.position.distanceTo(hero.position) < 1.5, 'the cloth is in his arms');
+    to(S.run[1]); assert.ok(Math.hypot(hero.position.x - L.counter[0], hero.position.z - L.counter[1]) < .1, 'at the stall');
+    to(S.fly[1] + .2); assert.ok(roll.position.distanceTo(new THREE.Vector3(...BAZAAR.rolls[0])) < .02, 'on the counter');
+    assert.ok(!b.find('Folded silk').visible);
+    to((S.silk[0] + S.silk[1]) / 2); assert.ok(b.find('Silk ribbon 1').visible && !b.find('Silk ribbon 2').visible);
+    to(S.fold[1] + .1); assert.ok(b.find('Folded silk').visible && !b.find('Silk ribbon 1').visible);
+    to((S.pay[0] + S.pay[1]) / 2); assert.ok(b.find('Coins').visible);
+    to(S.settle + .2); assert.ok(!b.find('Coins').visible && Math.hypot(hero.position.x, hero.position.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put away', () => {
+  const b = open(), hero = b.target('aladdin'), shown = { ribbons: 'Silk ribbon 3', canopy: 'Star cloth', yarn: 'Yarn balls' };
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(S.settle + 1);
+  for (const name of [...TRICKS.order, TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    assert.equal(hero.cinematic(), null, 'a tap meanwhile does not start the next one');
+    b.run(TRICKS[name].end - 3 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('bazaar: nothing jumps between frames, from the opening through the three tricks', () => {
+  const b = open(), things = ['Aladdin', 'Carried roll 1', 'Carried roll 3'].map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
+  const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    things.forEach((node, i) => { const step = node.position.distanceTo(last[i]); assert.ok(step < .14, `${node.name} moves ${step.toFixed(2)} at ${when}`); last[i].copy(node.position); });
+    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .16, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(S.settle + 2, 'opening');
+  for (const name of TRICKS.order) { b.target('aladdin').onTap({}); watch(TRICKS[name].end + 1, name); }
+  b.loader.unload();
+});
+
+test('bazaar: the silk and the star cloth stay clear of his body, and nobody stands in anything', () => {
+  const b = open(); b.run(S.settle + 1); b.target('aladdin').onTap({}); b.run(3.2);
+  const at = b.find('Silk ribbon 1').geometry.attributes.position;
+  for (let i = 0; i < at.count; i++) if (at.getY(i) < 1.9) assert.ok(Math.hypot(at.getX(i), at.getZ(i)) > .45, `ribbon point ${i}`);
+  const people = [L.aladdin, L.mother, L.customer, L.musician, L['spice-seller']].map(p => [p.x, p.z]), props = [BAZAAR.spices, BAZAAR.lanterns, BAZAAR.fruit, BAZAAR.fountain, BAZAAR.doves, BAZAAR.dyes, BAZAAR.oven, BAZAAR.jars, BAZAAR.camel];
+  for (const [i, p] of props.entries()) for (const q of props.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${p} and ${q}`);
+  for (const [i, p] of people.entries()) for (const q of people.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5);
+  b.loader.unload();
+});
+
+test('bazaar: with reduced motion the scene opens on the settled pose', () => {
+  const scene = new THREE.Scene(), built = FACTORIES[0].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
+  built.update(1 / 60);
+  assert.ok(Math.hypot(scene.getObjectByName('Aladdin').position.x, scene.getObjectByName('Aladdin').position.z) < .02);
+  assert.ok(scene.getObjectByName('Folded silk').visible && !scene.getObjectByName('Silk ribbon 1').visible);
+});

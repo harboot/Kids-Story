@@ -1,0 +1,14 @@
+// "Aladdin and the Magic Lamp": notes in stories/aladdin/SCENES.md. One event per scene
+// (user, 2026-12-24). More scenes follow.
+export const scenes = Object.freeze([Object.freeze({
+  id: 'bazaar',
+  title: 'The Busy Bazaar',
+  text: 'Long ago, in a golden city by the desert, lived a cheerful boy named Aladdin. Every day he helped his mother sell colorful cloth at the busy bazaar.',
+})]);
+
+export const metadata = Object.freeze({
+  id: 'aladdin',
+  title: 'Aladdin and the Magic Lamp',
+  canvasLabel: 'Aladdin and the Magic Lamp interactive 3D fairy tale',
+  scenes,
+});
