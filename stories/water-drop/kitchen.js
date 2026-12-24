@@ -1,0 +1,65 @@
+import { addGroup } from '../../core/geometry.js';
+import { smooth } from '../../core/story-timeline.js';
+import { TAU, chance, createInstances, lambert, lerp, shapesOf } from './props.js';
+import { painted } from './river.js';
+
+// The kitchen of scene 10, a giant's room for a water drop: y = 0 is the water in the sink,
+// where Plip floats, and the child stands behind it, looking at us. The room is cut open at
+// z = CUT, so the camera can sink past the shelf and the floor, down along the glass pipe.
+export const CUT = 7.4, SHELF = .8, FLOOR = -7;
+const SIDE = 17, BACK = -19, TOP = 17, SINK = Object.freeze([2.4, -2.6]), SPOUT = 6.2, INK = 0x1c2333, WHITE = 0xffffff, pick = (list, n) => list[Math.floor(chance(n) * list.length)];
+
+export function createKitchen(THREE, world, kit, [x, y, z]) {
+  const room = addGroup(THREE, world, 'Kitchen', x, y, z), { mesh, matte } = kit, { box, ball, pipe } = shapesOf(THREE, kit)(room), paint = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const add = (geometry, material, name, [px, py, pz] = [0, 0, 0], yaw = 0) => { const one = new THREE.Mesh(geometry, material); one.name = name; one.position.set(px, py, pz); one.rotation.y = yaw; room.add(one); return one; };
+  const wall = (w, h, tints, seed) => painted(THREE, new THREE.PlaneGeometry(w, h, Math.round(w / 2.2), Math.round(h / 2.2)), (a, b, c, i) => pick(tints, Math.floor(i / 6) + seed)), high = TOP - FLOOR, midY = (TOP + FLOOR) / 2, deep = CUT - BACK + 12;
+  add(wall(SIDE * 2, high, [0xffe8b8, 0xffeec8, 0xffe2a8], 3), paint, 'Kitchen back wall', [0, midY, BACK]); for (const s of [-1, 1]) add(wall(deep, high, [0xfff0d4, 0xffe8c0], s + 40), paint, 'Kitchen side wall', [s * SIDE, midY, BACK + deep / 2], -s * Math.PI / 2);
+  add(new THREE.PlaneGeometry(SIDE * 2, deep).rotateX(Math.PI / 2), lambert(THREE, 0xfffaf0), 'Kitchen ceiling', [0, TOP, BACK + deep / 2]);
+  // The floor and the earth under it, seen from the side when the drops go down.
+  const slab = (tint, from, to) => { for (const s of [-1, 1]) box(tint, s * (SIDE + 1.9) / 2, (from + to) / 2, (CUT + BACK) / 2, SIDE - 1.9, from - to, CUT - BACK); box(tint, 0, (from + to) / 2, (BACK - 1.9) / 2, 3.8, from - to, -1.9 - BACK); }; // open round the pipe
+  slab(0xd89860, FLOOR, FLOOR - .6); slab(0x9c6c48, FLOOR - .6, FLOOR - 1.1); for (let i = 0; i < 14; i++) ball(pick([0xc8b8a0, 0x806050, 0xb09880], i), (i % 2 ? 1 : -1) * (2.6 + 12 * chance(i)), FLOOR - .8, CUT, .3 + .2 * chance(i + 4), .2, .1);
+  // The shelf with the sink in it, and the cupboard under it without its doors.
+  const top = new THREE.Shape(); top.moveTo(-SIDE, -CUT); top.lineTo(SIDE, -CUT); top.lineTo(SIDE, 6.9); top.lineTo(-SIDE, 6.9); top.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, 6.3, 0, TAU, true); top.holes.push(hole); add(new THREE.ExtrudeGeometry(top, { depth: .5, bevelEnabled: false, curveSegments: 36 }).rotateX(-Math.PI / 2), lambert(THREE, 0x7cc8c0), 'Kitchen shelf', [0, SHELF - .5, 0]);
+  const steel = new THREE.MeshPhongMaterial({ color: 0xe0e8f0, specular: WHITE, shininess: 90, emissive: 0x202428, side: THREE.DoubleSide }); add(new THREE.LatheGeometry([[1.7, -2.1], [4.4, -1.8], [5.7, -.8], [6.1, .7], [6.4, .98], [6.65, .8]].map(([r, h]) => new THREE.Vector2(r, h)), 48), steel, 'Sink');
+  const water = add(new THREE.CircleGeometry(5.85, 40).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x74d0f4, emissive: 0x0c3044, specular: WHITE, shininess: 100, transparent: true, opacity: .8 }), 'Sink water', [0, .02, 0]);
+  const glass = add(new THREE.CylinderGeometry(1.7, 1.7, 10.6, 24, 1, true), new THREE.MeshPhongMaterial({ color: 0x9cdcff, specular: WHITE, shininess: 120, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false }), 'Drain pipe', [0, -7.4, 0]); glass.renderOrder = 1; for (const h of [-2.3, -5, -8.6]) mesh(new THREE.TorusGeometry(1.75, .14, 8, 26).rotateX(Math.PI / 2), matte(0x4a9cd8), 0, h, 0, 1, 1, 1, room);
+  box(0xf4d8a8, 0, (SHELF + FLOOR) / 2 - .3, -6.6, SIDE * 2, SHELF - FLOOR - .6, .3); for (const s of [-1, 1]) box(0xe8b878, s * 9.5, (SHELF + FLOOR) / 2 - .3, .2, .4, SHELF - FLOOR - .6, 13.6);
+  for (const [px, tint, h] of [[-6.6, 0xf07890, 3.2], [-4.6, 0x58b4e8, 2.4], [5, 0x6cc870, 2.8], [6.8, 0xffb84c, 3.6]]) { pipe(tint, px, FLOOR + h / 2, 2, .8, .9, h, 14); pipe(WHITE, px, FLOOR + h + .3, 2, .35, .4, .6, 10); ball(WHITE, px, FLOOR + h * .5, 2.7, .5, .6, .25); }
+  // Along the wall: a window on the evening, plates, pans and a clock; fruit and a plant on the shelf.
+  add(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ color: 0xffc890 }), 'Kitchen window', [10, 9, BACK + .08]); for (const [px, py, w, h] of [[10, 5.4, 7.8, .5], [10, 12.6, 7.8, .5], [6.4, 9, .5, 7.6], [13.6, 9, .5, 7.6], [10, 9, .3, 7], [10, 9, 7, .3]]) box(WHITE, px, py, BACK + .2, w, h, .4); for (const s of [-1, 1]) box(0xff8c78, 10 + s * 3.6, 9.4, BACK + .5, 1.8, 7.8, .2);
+  box(0xc88850, -10.5, 6, BACK + 1, 9, .4, 2); box(0xc88850, -10.5, 10.4, BACK + 1, 9, .4, 2); for (let i = 0; i < 5; i++) { const px = -13.8 + i * 1.65; ball([0xf07870, 0x58b4e8, 0xffd050][i % 3], px, 7.1, BACK + .8, .72, .9, .18); pipe([0xffa8b8, 0x8cd8b8, 0xffe08c][i % 3], px, 11.3, BACK + 1, .55, .45, 1.3, 12); }
+  for (const [i, tint] of [0xff6050, 0xffb030, 0x9cd048].entries()) ball(tint, -10.6 + i * 1.3, SHELF + 1.1 + .3 * (i % 2), -2.6, .8); pipe(0xf4f0ff, -9.3, SHELF + .4, -2.6, 2.3, 1.2, .8, 20);
+  pipe(0xe08058, 11.4, SHELF + .9, -3.6, 1.2, .9, 1.8, 14); for (let i = 0; i < 9; i++) { const a = i * 2.4, leaf = ball(i % 2 ? 0x58b060 : 0x74c86c, 11.4 + Math.sin(a) * .9, SHELF + 2.6 + .25 * i, -3.6 + Math.cos(a) * .8, .8, .16, .4); leaf.rotation.set(0, -a, .4); }
+  // The tap: it bends over from the right, so that the child's face stays free.
+  const chrome = new THREE.MeshPhongMaterial({ color: 0xc8d8e8, specular: WHITE, shininess: 110, emissive: 0x202830 }), [sx, sz] = SINK; add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[8, SHELF, sz], [8, 5.6, sz], [7.2, 8, sz], [5, 8.8, sz], [3, 8.1, sz], [sx, SPOUT, sz]].map(p => new THREE.Vector3(...p))), 36, .62, 14), chrome, 'Kitchen tap'); add(new THREE.CylinderGeometry(1.1, 1.3, .5, 18), chrome, 'Tap foot', [8, SHELF + .2, sz]);
+  const stream = add(new THREE.CylinderGeometry(.42, .55, SPOUT, 14).translate(0, -SPOUT / 2, 0), new THREE.MeshPhongMaterial({ color: 0x8cdcfa, emissive: 0x103850, specular: WHITE, shininess: 100, transparent: true, opacity: .8 }), 'Kitchen stream', [sx, SPOUT, sz]);
+  const child = createKitchenChild(THREE, room, kit), foam = createInstances(THREE, room, 'Soap bubbles', new THREE.IcosahedronGeometry(.3, 1), new THREE.MeshPhongMaterial({ color: 0xf4fcff, emissive: 0x404850, specular: WHITE, shininess: 80, transparent: true, opacity: .85 }), 34); let time = 0;
+  return { object: room, child,
+    /** `drink` 0..1 lifts the glass, `sip` 0..1 empties it, `wash` 0..1 brings the hands under the tap, `flow` 0..1 opens it, `smile` 0..1. */
+    pose({ drink = 0, sip = 0, wash = 0, flow = 0, smile = 0 }) { stream.visible = flow > .02; stream.scale.set(.6 + .4 * flow, Math.max(.001, flow), .6 + .4 * flow); child.pose({ drink, sip, wash, smile }, time); foam.mesh.visible = wash > .4; if (foam.mesh.visible) for (let i = 0; i < 34; i++) { const u = (time * .5 + chance(i)) % 1, a = i * 2.39996; foam.put(i, [sx + Math.sin(a) * (.5 + 1.5 * chance(i + 3)), 3.7 + .7 * Math.cos(a * 1.7) - 3.4 * Math.max(0, u - .4), sz + .3 + Math.cos(a) * 1.1], Math.max(.0001, smooth((wash - .4) * 1.8) * Math.min(1, 5 * Math.sin(Math.PI * u)) * (.6 + chance(i + 6)))); } },
+    update(dt) { time += dt; water.position.y = .02 + .03 * Math.sin(time * 2); }, reset() { time = 0; } };
+}
+
+/** The colours of the child, who comes back on the jetty at the sea. */
+export const CHILD = Object.freeze({ skin: 0xc68a5c, shirt: 0xffc83c, legs: 0x4c7cc8, hair: 0x30222c, trim: 0xff7088 });
+
+/** A big child from the waist up, with bending arms, a glass and blinking eyes. */
+function createKitchenChild(THREE, room, { mesh }) {
+  const body = addGroup(THREE, room, 'Kitchen child', -1, 0, -9.3), round = new THREE.SphereGeometry(1, 24, 18), skins = new Map(), skin = tint => { if (!skins.has(tint)) skins.set(tint, new THREE.MeshLambertMaterial({ color: tint })); return skins.get(tint); }, put = (parent, tint, x, y, z, a, b = a, c = a, name) => { const one = mesh(round, skin(tint), x, y, z, a, b, c, parent); if (name) one.name = name; return one; };
+  put(body, CHILD.shirt, 0, 1.3, 0, 3, 3.5, 2); put(body, CHILD.trim, 0, 1.2, 1.62, 1, 1, .5); put(body, 0xfff0d0, 0, 1.2, 2.02, .45, .45, .2); put(body, CHILD.skin, 0, 4.9, 0, .95, 1.1, .9);
+  const head = addGroup(THREE, body, 'Kitchen child head', 0, 7.9, 0); put(head, CHILD.skin, 0, 0, 0, 2.5, 2.45, 2.3); put(head, CHILD.hair, 0, .6, -.45, 2.72, 2.4, 2.35);
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * .3, lock = put(head, CHILD.hair, Math.sin(a) * 2.1, 1.5 - .1 * Math.abs(i - 3), Math.cos(a) * 1.75, .5, .75, .4); lock.rotation.set(-.35, a, 0, 'YXZ'); }
+  for (const s of [-1, 1]) { put(head, CHILD.hair, s * 2.3, 1.9, -.4, 1.05); put(head, CHILD.trim, s * 1.85, 1.45, -.3, .5, .5, .5); put(head, CHILD.skin, s * 2.45, -.2, 0, .4, .6, .35); put(head, 0xff9484, s * 1.35, -.7, 1.8, .42, .28, .2); const brow = put(head, CHILD.hair, s * .92, .95, 2.08, .42, .08, .1); brow.rotation.z = -s * .12; }
+  const eyes = [-1, 1].map(s => { const eye = addGroup(THREE, head, 'Kitchen child eye', s * .9, .15, 2.02, s * .25); put(eye, 0xffffff, 0, 0, 0, .46, .58, .2); put(eye, 0x4c2c20, -s * .05, -.03, .13, .31, .4, .12); put(eye, 0xffffff, -.1, .14, .24, .11, .13, .05); return eye; }); put(head, 0xb87850, 0, -.45, 2.34, .24, .19, .2);
+  const grin = addGroup(THREE, head, 'Kitchen child smile', 0, -.95, 2.12); mesh(new THREE.TorusGeometry(.5, .08, 7, 20, Math.PI).rotateZ(Math.PI), skin(0x8c3434), 0, 0, 0, 1, 1, 1, grin);
+  // Arms: a sleeve and a forearm between shoulder, elbow and hand.
+  const up = new THREE.Vector3(0, 1, 0), from = new THREE.Vector3(), to = new THREE.Vector3(), way = new THREE.Vector3(), link = (one, a, b) => { from.set(...a); to.set(...b); way.copy(to).sub(from); one.position.copy(from).addScaledVector(way, .5); one.scale.set(1, way.length(), 1); one.quaternion.setFromUnitVectors(up, way.normalize()); };
+  const arms = [-1, 1].map(s => { const sleeve = mesh(new THREE.CylinderGeometry(.72, .85, 1, 14), skin(CHILD.shirt), 0, 0, 0, 1, 1, 1, body), fore = mesh(new THREE.CylinderGeometry(.45, .62, 1, 14), skin(CHILD.skin), 0, 0, 0, 1, 1, 1, body), elbow = put(body, CHILD.shirt, 0, 0, 0, .74, .74, .74, 'Kitchen child elbow'), hand = addGroup(THREE, body, 'Kitchen child hand'); sleeve.name = 'Kitchen child sleeve'; fore.name = 'Kitchen child forearm'; put(body, CHILD.shirt, s * 2.35, 3.2, 0, 1.05); put(hand, CHILD.skin, 0, 0, 0, .72, .5, .72); for (let i = 0; i < 4; i++) put(hand, CHILD.skin, (i - 1.5) * .34, -.05, .78, .17, .17, .46); put(hand, CHILD.skin, -s * .72, .1, .25, .2, .2, .4); return { sleeve, fore, elbow, hand, s }; });
+  const cup = addGroup(THREE, body, 'Glass of water'), clear = new THREE.MeshPhongMaterial({ color: 0xdcf4ff, specular: 0xffffff, shininess: 120, transparent: true, opacity: .4, side: THREE.DoubleSide, depthWrite: false }); mesh(new THREE.CylinderGeometry(1, .8, 2.6, 20, 1, true).translate(0, 1.3, 0), clear, 0, 0, 0, 1, 1, 1, cup).name = 'Glass'; const drink = mesh(new THREE.CylinderGeometry(.9, .76, 2, 20).translate(0, 1.06, 0), new THREE.MeshPhongMaterial({ color: 0x64c8f4, emissive: 0x0c3044 }), 0, 0, 0, 1, 1, 1, cup); drink.name = 'Water in the glass';
+  const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), rest = { cup: [2.7, .85, 3.4] };
+  return { pose(p, time) {
+    const base = mix(rest.cup, [.1, 5.5, 4.9], p.drink); cup.position.set(...base); cup.rotation.x = -1 * smooth((p.drink - .35) / .65); drink.scale.y = Math.max(.02, 1 - .97 * p.sip); // the rim comes to the mouth
+    head.rotation.set(-.16 * p.drink + .26 * p.wash, .05 * Math.sin(time * .9) * (1 - p.drink), .05 * Math.sin(time * 1.3) * (.3 + p.smile)); const shut = time % 3.7 > 3.55 ? .12 : 1; for (const eye of eyes) eye.scale.y = Math.min(shut, 1 - .75 * p.drink * smooth(p.sip * 6)); grin.visible = p.drink < .8; grin.scale.set(1 + .25 * p.smile, 1 + .5 * p.smile, 1);
+    for (const { sleeve, fore, elbow, hand, s } of arms) { const rub = p.wash * .45 * Math.sin(time * 9), grip = [base[0] + 1.35 * (s > 0 ? 1 : 0), base[1] + 1.1 + .5 * p.drink, base[2] - .1 - .8 * p.drink], idle = s > 0 ? grip : [-3.1, 1.5, 3.3], at = mix(idle, [3.4 + s * .55, 3.75 - .16 * s, 6.7 + s * rub], p.wash), shoulder = [s * 2.4, 3.2, .2], bend = [(shoulder[0] + at[0]) / 2 + s * 1.1 * (1 - p.wash) + s * .5, (shoulder[1] + at[1]) / 2 - 1.1, (shoulder[2] + at[2]) / 2 - .3]; hand.position.set(...at); hand.rotation.set(.2 * p.wash, s > 0 ? -.9 * (1 - p.wash) : .2, -s * .5 * p.wash); elbow.position.set(...bend); link(sleeve, shoulder, bend); link(fore, bend, at); }
+  } };
+}

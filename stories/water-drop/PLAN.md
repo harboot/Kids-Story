@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–9 selesai dibuat** (2026-12-24 WIB). Scene 10 dan penutup belum.
+Status: **persiapan dan semua 10 scene selesai dibuat** (2026-12-24 WIB). Halaman penutup dan AR belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -109,9 +109,11 @@ scene9: Clean and Clear (`waterworks`)
 - Cinematic: air keruh masuk → lumpur mengendap → saringan pasir → Plip bersih dan berkilau → meluncur lewat pipa → keran terbuka.
 - Teks: "The waterworks makes the water clean. Through the filter, into the pipe, and out of the tap!"
 
-scene10: Home to the Sea (`home`)
+scene10: Home to the Sea (`home`) — selesai
 - Lokasi: dapur, lalu saluran bawah tanah dan instalasi pengolahan, sampai laut di sore jingga.
-- Cinematic: seorang anak minum segelas air → mencuci tangan, Plip ikut mengalir → airnya dibersihkan → sungai → laut, dan matahari tersenyum.
+- Cinematic (13,9 detik): seorang anak minum segelas air → mencuci tangan, Plip berputar dan masuk ke pipa → pembersih kecil memakan
+  kotoran di instalasi pengolahan → sungai → laut sore; jepit kerang Plip melompat pulang ke keluarganya.
+- Klik Plip, bergantian: seluruh perjalanan sekali lagi (uap, awan kecil, hujan); menunggang lumba-lumba; kembang api air.
 - Teks: "A child drinks a glass of water and washes both hands. Plip flows home to the sea, ready to go again!"
 
 scene11: halaman penutup: ringkasan, "Did You Know?" tentang siklus air dengan sumber, ajakan menghemat air, dan AR awan kecil yang

@@ -41,7 +41,7 @@ export const REST = Object.freeze({
   x: 0, y: 0, z: 0, yaw: 0, lean: 0, roll: 0, // where it is; lean forward, roll to its side
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, // arms up, 0..1; wave of the right arm
-  sleep: 0, open: 0, warm: 0, clear: 0, vapour: 0, mud: 0, // eyes shut, mouth open, glowing in the sun, see-through, pale and footless like mist, brown with mud
+  sleep: 0, open: 0, warm: 0, clear: 0, vapour: 0, mud: 0, shell: 1, // eyes shut, mouth open, glowing in the sun, see-through, pale and footless like mist, brown with mud; Plip's shell clip
 });
 
 export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
@@ -72,8 +72,9 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
   const bone = new THREE.CylinderGeometry(.1, .075, .42, 10).translate(0, -.2, 0);
   const arms = [-1, 1].map(s => { const arm = addGroup(THREE, body, s < 0 ? 'Left arm' : 'Right arm', s * .72 * wide, .8, .14); mesh(bone, limb, 0, 0, 0, 1, 1, 1, arm).name = 'Arm'; mesh(smooth, limb, 0, -.46, 0, .125, .125, .125, arm).name = 'Hand'; return arm; });
   const feet = [-1, 1].map(s => { const foot = mesh(smooth, limb, s * .3, .05, .22, .17, .1, .23, body); foot.name = 'Foot'; return foot; });
+  let clip = null;
   if (look.shell) { // the pink shell that travels all the way round and home again
-    const y = 1.62, shell = addGroup(THREE, body, 'Shell clip', curlAt(y) + .02, y, radiusAt(y) + .02); shell.rotation.set(-.5, 0, -.35);
+    const y = 1.62, shell = addGroup(THREE, body, 'Shell clip', curlAt(y) + .02, y, radiusAt(y) + .02); shell.rotation.set(-.5, 0, -.35); clip = shell;
     for (let i = 0; i < 5; i++) { const a = (i - 2) * .42, rib = put(shell, i % 2 ? 0xffc4dc : look.shell, [Math.sin(a) * .12, Math.cos(a) * .12, 0], .055, .13, .045); rib.rotation.z = -a; }
     put(shell, 0xfff0d8, [0, 0, .03], .05, .05, .04);
   }
@@ -95,6 +96,7 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = shut < .9; lid.visible = !eye.visible; }
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
       for (const [i, skin] of [water, limb].entries()) { skin.color.copy(own[i]).lerp(mud, p.mud); skin.opacity = lerp(.93, .5, Math.max(p.clear, .8 * p.vapour)); skin.emissive.copy(glow).multiplyScalar(.34 * p.warm); skin.emissive.r += pale.r * .4 * p.vapour; skin.emissive.g += pale.g * .4 * p.vapour; skin.emissive.b += pale.b * .4 * p.vapour; }
+      if (clip) clip.visible = p.shell > .5;
       for (const foot of feet) foot.visible = p.vapour < .5;
     },
     reset() { time = blink = 0; Object.assign(pose, REST); },
