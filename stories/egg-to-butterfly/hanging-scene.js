@@ -51,10 +51,21 @@ export const WONDER_CINEMATICS = Object.freeze({
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a, b, k) => a + (b - a) * k;
 const FLIES = 26;
+const draw = (THREE, points) => new THREE.CatmullRomCurve3(points.map(([x, y, z = 0]) => new THREE.Vector3(x, y, z)), false, 'centripetal');
+/** Her body as the letter J, from the pad (0, 0) down to her head. */
+export const J = THREE => draw(THREE, [[0, 0], [.02, -.6], [.02, -1.2], [0, -1.7], [-.16, -2.1, .04], [-.52, -2.3, .1], [-.88, -2.12, .18], [-1, -1.74, .24]]);
+
+/** The pad of silk she holds: a soft knot and threads that spread over the twig; `spun(0..1)`. */
+export function addSilkPad(THREE, parent, { mesh, round }) {
+  const pad = addGroup(THREE, parent, 'Silk pad', PAD_X, TWIG, 0), silk = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x5a5a5a, flatShading: true }), knot = addGroup(THREE, pad, 'Silk knot', 0, -.23, 0), threads = [];
+  mesh(round, silk, 0, 0, 0, .2, .1, .17, knot); mesh(round, silk, .06, -.05, .03, .11, .08, .1, knot);
+  for (let i = 0; i < 9; i++) { const thread = addGroup(THREE, pad, 'Silk thread', (i - 4) * .1, 0, 0); mesh(new THREE.TorusGeometry(.225, .014, 4, 16).rotateY(Math.PI / 2), silk, 0, 0, 0, 1, 1, 1, thread); thread.rotation.y = .28 * (chance(i) - .5); threads.push(thread); }
+  return { object: pad, spun(k) { knot.scale.setScalar(Math.max(.001, smooth(k))); threads.forEach((thread, i) => thread.scale.setScalar(Math.max(.001, smooth(k * 3 - ((i * 4) % 9) / 9 * 2)))); pad.visible = k > 0; } };
+}
 
 export function createHangingScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hanging'), ...HANGING_POSE, renderScene: scene, intro: HANGING_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, round, matte } = kit;
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xf8b890, fog: [38, 125], fogColor: 0xffc8a0, hemisphere: [0xffe4d8, 0xa87a78, 2.1], sun: { color: 0xffb070, intensity: 2.4, position: [6, 6, 9] } });
   const sky = addSky(THREE, scene, { top: 0x6a6cc4, mid: 0xf49aa8, horizon: 0xffd08a, sun: { direction: [.34, .1, -1], color: 0xfff0b8, size: 10 }, clouds: { color: 0xffc4b8, emissive: 0x8a4a5c } });
   const dome = scene.getObjectByName('Sky dome').material, clouds = scene.getObjectByName('Cloud puffs').material, sound = createStorySound(audio), tree = createOrchard(THREE, scene, kit), limb = createLimb(THREE);
@@ -69,17 +80,12 @@ export function createHangingScene({ THREE, scene, audio, reducedMotion = () => 
   const set = createPropSet(THREE, scene, sound), nudge = createReaction(() => sound('hello'), { duration: 1.8 });
   addOtto(THREE, set, kit, [3, TWIG + .2, 0], -.35); addTreeLife(THREE, set, kit);
 
-  // The pad of silk: a soft knot and threads that spread over the twig.
-  const pad = addGroup(THREE, scene, 'Silk pad', PAD_X, TWIG, 0), silk = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x5a5a5a, flatShading: true }), knot = addGroup(THREE, pad, 'Silk knot', 0, -.23, 0), threads = [];
-  mesh(round, silk, 0, 0, 0, .2, .1, .17, knot); mesh(round, silk, .06, -.05, .03, .11, .08, .1, knot);
-  for (let i = 0; i < 9; i++) { const thread = addGroup(THREE, pad, 'Silk thread', (i - 4) * .1, 0, 0); mesh(new THREE.TorusGeometry(.225, .014, 4, 16).rotateY(Math.PI / 2), silk, 0, 0, 0, 1, 1, 1, thread); thread.rotation.y = .28 * (chance(i) - .5); threads.push(thread); }
-  const spun = k => { knot.scale.setScalar(Math.max(.001, smooth(k))); threads.forEach((thread, i) => thread.scale.setScalar(Math.max(.001, smooth(k * 3 - ((i * 4) % 9) / 9 * 2)))); pad.visible = k > 0; };
+  const { object: pad, spun } = addSilkPad(THREE, scene, kit);
   const flies = createInstances(THREE, scene, 'Fireflies', new THREE.IcosahedronGeometry(.085, 1), new THREE.MeshBasicMaterial({ color: 0xfff27a }), FLIES);
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.2, tint }); };
 
   // Letters, drawn from the pad (0, 0) downward; the last point is her head.
-  const draw = points => new THREE.CatmullRomCurve3(points.map(([x, y, z = 0]) => new THREE.Vector3(x, y, z)), false, 'centripetal');
-  const LETTERS = { j: draw([[0, 0], [.02, -.6], [.02, -1.2], [0, -1.7], [-.16, -2.1, .04], [-.52, -2.3, .1], [-.88, -2.12, .18], [-1, -1.74, .24]]), s: draw([[0, 0], [-.5, -.14], [-.74, -.55], [-.45, -.98], [.08, -1.26], [.42, -1.66], [.24, -2.14, .06], [-.28, -2.34, .14], [-.74, -2.12, .22]]), o: draw([[0, 0], [-.66, -.24], [-1.02, -.86], [-.84, -1.56], [-.2, -1.96], [.5, -1.72], [.84, -1.02, .06], [.58, -.36, .2]]) };
+  const LETTERS = { j: J(THREE), s: draw(THREE, [[0, 0], [-.5, -.14], [-.74, -.55], [-.45, -.98], [.08, -1.26], [.42, -1.66], [.24, -2.14, .06], [-.28, -2.34, .14], [-.74, -2.12, .22]]), o: draw(THREE, [[0, 0], [-.66, -.24], [-1.02, -.86], [-.84, -1.56], [-.2, -1.96], [.5, -1.72], [.84, -1.02, .06], [.58, -.36, .2]]) };
   let next = 0, now = WONDERS.order[0], joy = 0, dusk = 0, sway = 0, turn = 0, glow = 0; const shape = { s: 0, o: 0 }, a = new THREE.Vector3(), b = new THREE.Vector3();
   mila.curl.at = (u, target) => {
     LETTERS.j.getPointAt(u, a); for (const key of ['s', 'o']) if (shape[key] > 0) a.lerp(LETTERS[key].getPointAt(u, b), shape[key]);

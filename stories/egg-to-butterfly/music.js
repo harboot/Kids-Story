@@ -21,6 +21,9 @@ export const DRIP = theme(3, [Bm, Bm, G, A, Bm, Em, A, Bm],
 /** The evening song: long notes that sink with the sun. */
 export const DUSK = theme(3, [D, G, D, A, Bm, G, A, D],
   '81:2 78 | 79:2 74 | 78:1.5 76:.5 74 | 76:3 | 78:2 74 | 79 78 76 | 73:2 76 | 74:3');
+/** A lullaby that rocks between two notes. */
+export const LULLABY = theme(3, [D, G, D, A, Bm, G, A, D],
+  '78:2 74 | 79:2 74 | 78 81 78 | 76:3 | 78:2 74 | 83:2 79 | 76 78 73 | 74:3');
 
 const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
 const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
@@ -75,5 +78,12 @@ export const MUSIC = Object.freeze({
     play(MILA, lead('oboe', .46), second('strings', .2), guitar(.26), bass()),
     play(DUSK, lead('flute', .46), second('cello', .26, { transpose: -12 }), harp(), bass(), dew(.1)),
     play(MILA, lead('musicBox', .6), second('clarinet', .22), harp(), pad(.1), bass(.36)),
+  ] }),
+  // A lullaby for a long sleep; each round is another day.
+  chrysalis: piece({ beat: .48, transpose: 2, room: .16, sections: [
+    play(LULLABY, lead('musicBox', .66), harp(), pad(.1), bass(.32)),
+    play(LULLABY, lead('flute', .42), second('clarinet', .22), harp(), bass(.36), dew(.12)),
+    play(MILA, lead('cello', .44, { transpose: -12 }), lead('musicBox', .3, { transpose: 12, pan: .4 }), harp(), pad(.12), bass(.36)),
+    play(LULLABY, lead('oboe', .44), second('strings', .2), guitar(.24), bass(.36), dew(.1)),
   ] }),
 });

@@ -10,6 +10,7 @@ import { FEAST_INTRO, FEAST_LAYOUT as FL, FEAST_POSE, FEAST_STEPS as FS, ROUND, 
 import { GROWING_INTRO, GROWING_LAYOUT as GL, GROWING_POSE, GROWING_STEPS as GS, SIZE, WONDERS as GROWING_WONDERS, WONDER_CINEMATICS as GROWING_CINEMATICS, growingGround } from '../stories/egg-to-butterfly/growing-scene.js';
 import { RAIN_INTRO, RAIN_LAYOUT as RL, RAIN_POSE, RAIN_STEPS as RS, WONDERS as RAIN_WONDERS, WONDER_CINEMATICS as RAIN_CINEMATICS, rainGround } from '../stories/egg-to-butterfly/rain-scene.js';
 import { HANGING_INTRO, HANGING_LAYOUT as JL, HANGING_POSE, HANGING_STEPS as JS, PAD_X, UNDER, WONDERS as HANGING_WONDERS, WONDER_CINEMATICS as HANGING_CINEMATICS, orchardGround } from '../stories/egg-to-butterfly/hanging-scene.js';
+import { CHRYSALIS_INTRO, CHRYSALIS_LAYOUT as CL, CHRYSALIS_POSE, CHRYSALIS_STEPS as CS, WONDERS as CHRYSALIS_WONDERS, WONDER_CINEMATICS as CHRYSALIS_CINEMATICS } from '../stories/egg-to-butterfly/chrysalis-scene.js';
 import { beakAt } from '../stories/egg-to-butterfly/bird.js';
 import { LEAF } from '../stories/egg-to-butterfly/puddle.js';
 import { VIEW_KEEP } from '../stories/egg-to-butterfly/overlook.js';
@@ -23,7 +24,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "From Egg to Butterfly" (stories/egg-to-butterfly/PLAN.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms|nest|basket|lantern)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of [EGG_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, eggGround, 30, scale, EGG_POSE);
@@ -32,6 +33,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden
   for (const plan of [GROWING_INTRO, ...Object.values(GROWING_CINEMATICS)]) assertCameraClear(plan, growingGround, 30, scale, GROWING_POSE);
   for (const plan of [RAIN_INTRO, ...Object.values(RAIN_CINEMATICS)]) assertCameraClear(plan, rainGround, 30, scale, RAIN_POSE);
   for (const plan of [HANGING_INTRO, ...Object.values(HANGING_CINEMATICS)]) assertCameraClear(plan, orchardGround, 30, scale, HANGING_POSE);
+  for (const plan of [CHRYSALIS_INTRO, ...Object.values(CHRYSALIS_CINEMATICS)]) assertCameraClear(plan, orchardGround, 30, scale, CHRYSALIS_POSE);
 });
 test('every scene has its own music for several instruments', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 
@@ -50,10 +52,10 @@ test('a Learning story: Mila and Otto are in every scene, and the camera turns r
     assert.equal(b.scene.humanView, undefined, 'a tap on Otto only plays his animation (user, 2026-12-24)');
     b.loader.unload();
   });
-  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]); assert.deepEqual(RAIN_POSE.target, [...RL.middle]); assert.deepEqual(HANGING_POSE.target, [...JL.middle]);
+  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]); assert.deepEqual(RAIN_POSE.target, [...RL.middle]); assert.deepEqual(HANGING_POSE.target, [...JL.middle]); assert.deepEqual(CHRYSALIS_POSE.target, [...CL.middle]);
 });
 
-for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle], [4, RAIN_POSE, RS.settle], [5, HANGING_POSE, JS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
+for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle], [4, RAIN_POSE, RS.settle], [5, HANGING_POSE, JS.settle], [6, CHRYSALIS_POSE, CS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
   for (const [x, z, , size] of FLOWERS) assert.ok(Math.hypot(x, z) - size * 1.1 > PORTRAIT_SCALE * 5.04 + .4, `flower at ${x}, ${z}`);
   for (const [x, z] of MILKWEEDS) assert.ok(Math.hypot(x, z) > CLEAR + 3);
   const b = open(index); b.run(settle + 1); b.scene.scene.updateMatrixWorld(true);
@@ -230,7 +232,7 @@ test('feast: her mouth is where the leaf disappears', () => {
   b.loader.unload();
 });
 
-for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS], ['rain', 4, RS, RAIN_WONDERS], ['hanging', 5, JS, HANGING_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
+for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS], ['rain', 4, RS, RAIN_WONDERS], ['hanging', 5, JS, HANGING_WONDERS], ['chrysalis', 6, CS, CHRYSALIS_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
   const b = open(index), nodes = [], mila = b.find('Mila'), p = new THREE.Vector3(); b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const parts = mila.children.filter(node => /^Mila (part|head)$/.test(node.name)), place = node => { mila.updateWorldMatrix(true, true); return node.getWorldPosition(new THREE.Vector3()); };
   let last = parts.map(place), turns = nodes.map(node => node.quaternion.clone()), was = nodes.map(() => false), shown = false;
@@ -364,4 +366,35 @@ test('hanging: the letters, the fireflies and the trapeze take turns', () => {
 test('hanging: with reduced motion she already hangs from her silk', () => {
   const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Silk pad').visible && scene.scene.getObjectByName('Mila head').position.y < 4.6);
+});
+
+test('chrysalis: her last skin slides off, golden dots appear, days go by and apples grow; twice', () => {
+  const b = open(6), size = new THREE.Matrix4(), grown = name => { b.find(name).getMatrixAt(0, size); return Math.hypot(size.elements[0], size.elements[1], size.elements[2]); }, dot = () => b.find('Golden dot').scale.x;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.5); assert.ok(b.find('Last skin').visible && !b.find('Mila').visible && grown('Apple blossoms') > .2 && grown('Growing apples') < .01);
+    to(CS.slide[1]); assert.ok(b.find('Mila').visible); assert.ok(b.find('Last skin').getObjectByName('Mila head').position.y > CL.hang[1] - .9, 'the skin is pushed up to the silk'); assert.ok(dot() < .01);
+    to(CS.dots[1] + .1); assert.ok(dot() > .7 && !b.find('Last skin').visible);
+    let nights = 0, dark = false; while (t < CS.days[1]) { to(t + 1 / 30); const moon = b.find('Moon'), up = moon.position.y > 40; if (up && !dark) nights++; dark = up; } assert.equal(nights, 3, 'three nights');
+    to(CS.settle + .5); assert.ok(b.find('Butterfly inside').visible && grown('Growing apples') > .8 && grown('Apple blossoms') < .02);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('chrysalis: waking up, the disco and the dream take turns', () => {
+  const b = open(6), mila = b.target('mila'), eyes = () => b.find('Inside eyes').scale.y;
+  assert.equal(mila.cinematic(), null, 'not during the opening');
+  b.run(CS.settle + 1);
+  for (const name of [...CHRYSALIS_WONDERS.order, CHRYSALIS_WONDERS.order[0]]) {
+    assert.equal(mila.cinematic(), CHRYSALIS_CINEMATICS[name]); mila.onTap({}); let open = 0; for (let i = 0; i < 30; i++) { b.run(.1); open = Math.max(open, eyes()); }
+    assert.equal(open > .8, name === 'peek'); assert.equal(b.find('Dream butterfly').visible, name === 'dream'); assert.equal(Math.abs(b.find('Chrysalis body').rotation.y) > 1, name === 'disco');
+    b.run(CHRYSALIS_WONDERS[name].end - 2); assert.ok(eyes() < .2); assert.equal(b.find('Dream butterfly').visible, false); assert.equal(b.find('Chrysalis body').rotation.y, 0);
+  }
+  b.loader.unload();
+});
+
+test('chrysalis: with reduced motion it is summer and she sleeps in her case', () => {
+  const scene = FACTORIES[6].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Mila').visible && !scene.scene.getObjectByName('Last skin').visible);
 });

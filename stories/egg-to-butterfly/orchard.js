@@ -52,20 +52,29 @@ export function createOrchard(THREE, scene, kit) {
   flowerSpots.forEach(([p, seed], i) => { for (let n = 0; n < 5; n++) petals.put(i * 5 + n, p, 1.4, [-.3, n / 5 * TAU + seed, 0]); });
   const drift = createInstances(THREE, object, 'Falling petals', new THREE.IcosahedronGeometry(1, 0).scale(.13, .025, .17), lambert(THREE, 0xffd8e2, { emissive: 0x4a2a34 }), 34);
 
+  // Spring becomes summer (`season` 0..1): petals go, apples grow and turn red.
+  const apples = createInstances(THREE, object, 'Growing apples', new THREE.IcosahedronGeometry(.5, 1), lambert(THREE, 0xffffff), flowerSpots.length), young = new THREE.Color(0xa4d45a), ripe = new THREE.Color(0xf0483c), pinks = rows.flatMap((_, i) => [0, 1, 2].map(n => new THREE.Color([0xffd4dc, 0xffe8e4, 0xb8cc74, 0xf8bccc][(i + n) % 4]))), deep = [0x7cb050, 0x90c05c, 0x6ca048].map(hex => new THREE.Color(hex)); let shown = -1;
+  function dress(k) {
+    if (k === shown) return; shown = k;
+    flowerSpots.forEach(([p, seed], i) => { const left = Math.max(.001, 1 - smooth(k * 2.4 - .7 * chance(seed + 21))), grown = smooth(k * 1.9 - .5 - .4 * chance(seed + 23)); hearts.put(i, p, 1.3 * left); for (let n = 0; n < 5; n++) petals.put(i * 5 + n, p, 1.4 * left, [-.3, n / 5 * TAU + seed, 0]); apples.put(i, [p[0], p[1] - .5 * grown, p[2]], Math.max(.001, grown)); apples.color(i, color.copy(young).lerp(ripe, smooth(k * 2 - 1) * (seed % 4 ? 1 : .35))); });
+    pinks.forEach((pink, i) => crowns.color(i, color.copy(pink).lerp(deep[i % 3], smooth(k * 1.5)))); if (apples.mesh.instanceColor) apples.mesh.instanceColor.needsUpdate = true; crowns.mesh.instanceColor.needsUpdate = true;
+  }
+
   let time = 0;
-  const tree = { object, limb,
+  const tree = { object, limb, season: 0,
     update(dt) {
-      time += dt;
+      time += dt; dress(tree.season);
       leafSpots.forEach(([p, seed], i) => leaves.put(i, p, seed > 9000 ? .62 : 1 + .5 * chance(seed + 11), [.35 + .12 * Math.sin(time * 1.1 + seed), TAU * chance(seed + 13), .3 * chance(seed + 17)]));
       for (let i = 0; i < 34; i++) { const u = (time * (.045 + .02 * chance(i)) + chance(i + 20)) % 1, a = i * 2.39996, r = 9.4 + 9 * chance(i + 30); drift.put(i, [Math.sin(a) * r + 1.2 * Math.sin(time * .7 + i), 13 - 32 * u, Math.cos(a) * r + .8 * Math.cos(time * .6 + i)], smooth(u * 12) * smooth((1 - u) * 12) + .001, [time * .8 + i, i, time * .6]); }
     },
-    reset() { time = 0; tree.update(0); } };
+    reset() { time = tree.season = 0; tree.update(0); } };
   tree.reset();
   return tree;
 }
 
-/** Everybody who lives in the tree, each a tappable prop. */
-export function addTreeLife(THREE, set, kit) {
+/** Everybody who lives in the tree, each a tappable prop; `only` picks some of them by id. */
+export function addTreeLife(THREE, all, kit, only) {
+  const set = { prop: (id, ...rest) => (!only || only.includes(id) ? all.prop(id, ...rest) : null) };
   const { mesh, box, round, matte } = kit, eye = (parent, x, y, z, r) => { mesh(round, matte(0xffffff), x, y, z, r, r * 1.1, r * .6, parent); mesh(round, matte(0x241c28), x * .95, y, z + r * .42, r * .6, r * .78, r * .36, parent); mesh(round, matte(0xffffff), x * .8, y + r * .35, z + r * .72, r * .2, r * .22, r * .12, parent); };
 
   set.prop('owl', 'Owl', SPOTS.owl, 1.137, { y: .8, radius: 2 }, 'hoot', object => {
