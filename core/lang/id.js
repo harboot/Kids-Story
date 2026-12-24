@@ -44,6 +44,7 @@ export default Object.freeze({
   'reading.sources': 'Sumber',
   'reading.cardTitle': 'Cerita Lengkap',
   'reading.cardText': 'Baca legenda selengkapnya dan temukan fakta tentang tempatnya.',
+  'letters.found': '{mark} ketemu!',
   'ar.view': 'Lihat dalam AR',
   'ar.overlay': 'Realitas tertambah',
   'ar.opening': 'Membuka kamera AR…',

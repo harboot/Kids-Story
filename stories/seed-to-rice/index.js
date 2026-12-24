@@ -12,9 +12,11 @@ import { createPlantingScene } from './planting-scene.js';
 import { createRoadScene } from './road-scene.js';
 import { createShopScene } from './shop-scene.js';
 import { createWarehouseScene } from './warehouse-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createRiceTruckAR },
   arText: { character: 'the rice truck', place: 'Place Truck' },
   load() {

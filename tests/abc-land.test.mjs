@@ -1,3 +1,5 @@
+import { initLanguage } from '../core/i18n.js';
+import { createAudio } from '../core/audio.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/abc-land/index.js';
@@ -7,7 +9,7 @@ import { adaptStoryFraming } from '../core/story-framing.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import { createSceneBadge } from '../core/scene-badge.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { LETTER_LAYOUT, LETTER_NAMES, markId } from '../stories/abc-land/letter-objects.js';
+import { LETTER_LAYOUT, LETTER_NAMES, LETTER_NAMES_ID, markId } from '../stories/abc-land/letter-objects.js';
 import { REVEAL } from '../stories/abc-land/letter-reveal.js';
 import { CAST_LAYOUT } from '../stories/abc-land/characters.js';
 import { FOREST_CAST, FOREST_INTRO, FOREST_POSE, FOREST_STEPS, forestGround } from '../stories/abc-land/forest-scene.js';
@@ -440,4 +442,38 @@ test('the bakery opening slides the kid down the spoon, rolls the robot out of t
     scene.reset();
   }
   loader.unload();
+});
+
+test('in Indonesian the badge and the voice speak Indonesian, with English words as the voice fallback', () => {
+  initLanguage({ search: '?lang=id' });
+  try {
+    assert.deepEqual(Object.keys(LETTER_NAMES_ID), Object.keys(LETTER_NAMES));
+    const said = [], badge = createSceneBadge(null);
+    const loader = createSceneLoader(THREE, { services: { badge, audio: { playCue: () => true, speak: (...args) => said.push(args) } } });
+    loader.load(story.load().sceneFactories[0], 0).tapTargets.find(t => t.id === markId('B')).onTap({});
+    assert.equal(badge.last.text, 'B ketemu!');
+    assert.deepEqual(said[0], ['bé', { lang: 'id', fallback: 'bee', delay: REVEAL.speakAt }]);
+    loader.unload();
+  } finally {
+    initLanguage({ search: '' });
+  }
+});
+
+test('the voice for a language falls back to the English voice and words', () => {
+  const spoken = [], voices = [{ lang: 'en-US' }];
+  const before = [globalThis.speechSynthesis, globalThis.SpeechSynthesisUtterance];
+  globalThis.speechSynthesis = { getVoices: () => voices, cancel() {}, speak: words => spoken.push([words.text, words.lang]) };
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  try {
+    const audio = createAudio();
+    audio.setPlaying(true);
+    audio.speak('bé', { lang: 'id', fallback: 'bee' });
+    voices.push({ lang: 'id_ID' });
+    audio.speak('bé', { lang: 'id', fallback: 'bee' });
+    voices[1] = { lang: 'in_ID' };
+    audio.speak('bé', { lang: 'id', fallback: 'bee' });
+    assert.deepEqual(spoken, [['bee', 'en-US'], ['bé', 'id_ID'], ['bé', 'in_ID']]);
+  } finally {
+    [globalThis.speechSynthesis, globalThis.SpeechSynthesisUtterance] = before;
+  }
 });

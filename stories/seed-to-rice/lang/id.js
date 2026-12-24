@@ -1,0 +1,61 @@
+// Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
+// page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
+export default Object.freeze({
+  title: 'Dari Benih Menjadi Nasi',
+  canvasLabel: 'Cerita interaktif 3D Dari Benih Menjadi Nasi',
+  ar: { character: 'truk beras', place: 'Taruh Truk' },
+  scenes: {
+    'seed-shop': { title: 'Toko Benih',
+      text: 'Selamat pagi! Pak Tani dan Shania ada di toko benih. Pak Tani memeriksa benih keemasan dan membeli senampan bibit padi yang hijau.' },
+    planting: { title: 'Menanam Padi',
+      text: 'Cipak! Pak Tani menanam bibit hijau berbaris-baris. Padi senang berdiri di air berlumpur yang hangat.' },
+    harvest: { title: 'Waktu Panen',
+      text: 'Minggu demi minggu berlalu, dan sawah hijau menjadi keemasan. Saatnya memotong padi dan mengisi karung!' },
+    mill: { title: 'Penggilingan Padi',
+      text: 'Gruduk, gruduk! Mesin giling mengupas sekam yang cokelat. Keluarlah beras putih yang berkilau.' },
+    warehouse: { title: 'Masuk Karung',
+      text: 'Isi, timbang, jahit rapat! Karung-karung beras siap berangkat.' },
+    road: { title: 'Di Jalan',
+      text: 'Tin, tin! Truk membawa beras melewati desa, naik turun bukit, dan menyeberangi jembatan besar.' },
+    harbour: { title: 'Pelabuhan',
+      text: 'Naiklah karung-karung itu tinggi ke udara! Kapal besar membawa beras menyeberangi lautan.' },
+    market: { title: 'Pasar Kota',
+      text: 'Beras sudah sampai di kota. Orang-orang memilih yang mereka suka, dan Ibu membawa pulang sekarung.' },
+    kitchen: { title: 'Memasak Nasi',
+      text: 'Cuci berasnya, tambah air, lalu tunggu. Blubuk, blubuk, puff! Harumnya enak sekali.' },
+    dinner: { title: 'Nasi untuk Semua',
+      text: 'Terima kasih, Pak Tani! Dari satu benih kecil jadilah makan malam untuk semua.' },
+  },
+  reading: {
+    title: 'Dari Benih Menjadi Nasi',
+    sections: [
+      { heading: 'Benih kecil', paragraphs: [
+        'Suatu pagi yang cerah, Pak Tani dan Shania pergi ke toko benih. Mereka melihat-lihat benih keemasan dan membeli senampan bibit padi yang hijau.',
+        'Cipak! Mereka turun ke air berlumpur yang hangat dan menanam bibit-bibit kecil itu berbaris-baris. Matahari dan hujan membantunya tumbuh.',
+      ] },
+      { heading: 'Sawah keemasan', paragraphs: [
+        'Minggu demi minggu berlalu, dan sawah hijau menjadi keemasan. Pak Tani memotong padi, dan Shania ikut membantu membawanya.',
+        'Di penggilingan, roda-roda besar bergemuruh dan berputar. Sekam cokelat beterbangan, dan keluarlah beras putih yang berkilau.',
+      ] },
+      { heading: 'Perjalanan jauh', paragraphs: [
+        'Beras dituang ke dalam karung. Sebuah truk membawanya melewati desa, naik turun bukit, dan menyeberangi jembatan besar.',
+        'Di pelabuhan, derek mengangkat karung-karung itu tinggi ke udara, dan kapal besar membawanya menyeberangi lautan. Di pasar kota, Ibu memilih sekarung untuk dibawa pulang.',
+      ] },
+      { heading: 'Nasi untuk semua', paragraphs: [
+        'Ibu dan Shania mencuci beras, dan Pak Tani menambahkan air. Blubuk, blubuk, puff! Dapur jadi harum sekali.',
+        'Malam itu lampion bersinar di atas meja panjang. Semua yang membantu perjalanan beras itu duduk dan makan bersama.',
+      ] },
+      { heading: 'Terima kasih, petani!', paragraphs: [
+        'Banyak tangan yang membawa nasi ke piringmu. Ambil secukupnya, habiskan, dan berterima kasihlah kepada petani.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Satu benih kecil bisa tumbuh menjadi tanaman dengan ratusan butir padi.',
+      'Padi perlu sekitar 3 sampai 6 bulan untuk tumbuh, dari benih sampai panen.',
+      'Nasi adalah makanan pokok bagi lebih dari separuh penduduk dunia.',
+      'Beras cokelat dan beras putih bisa berasal dari tanaman yang sama. Beras cokelat masih memakai kulit tipisnya yang cokelat, namanya bekatul.',
+      'Sisanya juga berguna. Sekam bisa dijadikan energi, dan jerami bisa untuk pakan sapi atau tempat tumbuh jamur.',
+    ],
+  },
+});

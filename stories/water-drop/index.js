@@ -12,9 +12,11 @@ import { createSeaScene } from './sea-scene.js';
 import { createVillageScene } from './village-scene.js';
 import { createWaterworksScene } from './waterworks-scene.js';
 import { createWindScene } from './wind-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createRainCloudAR },
   arText: { character: 'the rain cloud', place: 'Place Cloud' },
   load() {
