@@ -31,3 +31,11 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `sky-life.js` — `SKY_PLACES`, `FLIGHTS`: balon, layang-layang, awan kecil, camar, pesawat; semua lebih dari 10 m dari Plip.
 - `createSeaLife` menerima `places` untuk memakai sebagian benda laut di tempat lain (`RISING_LAYOUT.below`).
 - `TRICKS`: `whirl`, `breeze` (mengembun lalu menguap lagi), `pictures`.
+
+## Scene 3 — A Cloud of Friends (`cloud-scene.js`)
+
+- `cloud-friends.js` — `CLOUD` (ukuran), lantai awan (`floor.grow`, `floor.dip` untuk trampolin), dua lingkaran tetes berpegangan tangan
+  (`rings.arrive`, `join`, `turn`, `jump`, `beat`), titik air (`many.gather`), dan kristal es (`crystals.whirl`). Semuanya instans.
+- `cloud-land.js` — lautan awan di bawah, menara awan, dan benda ketuk (`HIGH_PLACES`, `HIGH_FLIGHTS`), lebih dari 10 m dari Plip.
+- `friends` adalah satu bidang ketuk rendah untuk semua tetes kecil: gelombang lompatan di kedua lingkaran.
+- `TRICKS`: `bounce`, `grow` (tamu dari `createLittleDrops`), `dance`. Setiap tarian memutar lingkaran setengah putaran dan tetap di sana (`turned`).

@@ -103,9 +103,10 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
 }
 
 /** Eight tiny drops with faces that dance in a ring: `show(place)` with place(i) = [position, size, yaw]. */
-export function createLittleDrops(THREE, scene, { count = 8, misty = false } = {}) {
+export function createLittleDrops(THREE, scene, { count = 8, misty = false, tints = null } = {}) {
   const { size, ...look } = LOOKS.plip, tiny = dropGeometry(THREE, { ...look, sides: 14 }), smooth = new THREE.SphereGeometry(1, 10, 8);
   const bodies = createInstances(THREE, scene, 'Little drops', tiny, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xa8dcf4, shininess: 70, ...(misty ? { transparent: true, opacity: .6, emissive: 0x4a5c66 } : {}) }), count);
+  if (tints) for (let i = 0; i < count; i++) bodies.color(i, tints[i % tints.length]);
   const eyes = createInstances(THREE, scene, 'Little eyes', smooth, new THREE.MeshLambertMaterial({ color: 0x17284a }), count * 2);
   const smiles = createInstances(THREE, scene, 'Little smiles', new THREE.TorusGeometry(.12, .03, 5, 10, Math.PI).rotateZ(Math.PI), new THREE.MeshLambertMaterial({ color: 0x17284a }), count);
   const eyeZ = Math.sqrt(radiusAt(.96) ** 2 - .27 ** 2), all = [bodies, eyes, smiles];

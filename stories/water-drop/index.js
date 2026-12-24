@@ -1,3 +1,4 @@
+import { createCloudScene } from './cloud-scene.js';
 import { metadata } from './metadata.js';
 import { createRisingScene } from './rising-scene.js';
 import { createSeaScene } from './sea-scene.js';
@@ -8,6 +9,7 @@ export default {
     return { sceneFactories: [
       { id: 'sea', build: createSeaScene },
       { id: 'rising', build: createRisingScene },
+      { id: 'cloud', build: createCloudScene },
     ] };
   },
 };

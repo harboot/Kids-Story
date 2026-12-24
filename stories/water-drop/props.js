@@ -65,3 +65,11 @@ export function createPropSet(THREE, scene, sound) {
     reset() { for (const thing of moving) thing.reset(); },
   };
 }
+
+/** Adds a prop that flies round the middle: `flight` is { radius, height, speed (radians a second) }, `start` where it begins. */
+export function flyRound(set, id, name, { radius, height, speed }, hit, cue, start, build, options) {
+  set.prop(id, name, [0, 0], 0, hit, cue, object => {
+    const draw = build(object); let turn = start;
+    return (k, t, phase, dt) => { turn = dt ? turn + dt * speed : start; object.position.set(Math.sin(turn) * radius, height + .4 * Math.sin(t * .5), Math.cos(turn) * radius); object.rotation.y = turn + Math.sign(speed) * Math.PI / 2; draw(k, t, phase, dt); };
+  }, options);
+}
