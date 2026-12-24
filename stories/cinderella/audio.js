@@ -95,6 +95,16 @@ export const SOUNDS = Object.freeze({
   hedgehog: [0, .13, .26, .6, .73].map((at, i) => noise(84 + i % 2 * 4, 78, .06, .024, at, 2.4)),
   mushrooms: bell([67, 72, 76, 79, 84], .018, { step: .13, duration: .35, wave: 'triangle' }),
   moths: Array.from({ length: 8 }, (_, i) => noise(86 + i % 3 * 2, 82, .12, .01, i * .15, .9)),
+  // The ballroom.
+  gentle: [tone(58, 62, .22, .032), tone(62, 59, .3, .032, .26), tone(60, 65, .34, .03, .6)],
+  crowd: [noise(62, 70, .9, .02, 0, .6, .3), ...[0, .12, .3].map((at, i) => tone(66 + i * 5, 72 + i * 5, .5, .014, at, .12))],
+  applause: Array.from({ length: 22 }, (_, i) => noise(76 + i * 5 % 7, 70, .05, .018, i * .075 + .02 * (i % 3), 1.6)),
+  sparkle: bell([88, 93, 91, 96, 100], .015, { step: .11, duration: .6 }),
+  armour: [noise(84, 78, .06, .03, 0, 4), ...bell([81, 77, 84], .016, { step: .2, duration: .3, wave: 'triangle' }), noise(82, 76, .06, .028, .5, 4), noise(84, 78, .06, .026, .9, 4)],
+  portrait: [tone(62, 58, .24, .026), tone(64, 59, .3, .026, .34)],
+  band: [...bell([60, 64, 67], .026, { step: .3, duration: .5, wave: 'triangle' }), ...bell([79, 84, 88], .018, { step: .2, duration: .4 }).map(([p, o, at]) => [p, o, at + .9])],
+  firework: [tone(60, 92, .55, .018, 0, .1), noise(56, 44, .5, .036, .55, .6), ...bell([91, 96, 88, 100], .013, { step: .07, duration: .6 }).map(([p, o, at]) => [p, o, at + .65])],
+  cake: [tone(60, 66, .16, .026), tone(64, 71, .16, .026, .2), tone(67, 76, .24, .024, .4)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

@@ -19,9 +19,14 @@ import { approach } from './props.js';
 //   open for a dance), gaze (looking up), plead (left hand on the heart),
 //   wag (a raised left finger, the head shaking no), show (the right hand holds something up),
 //   droop (head down, sad), hop (little jumps), ride (astride a horse), trumpet (right hand),
-//   cast (the right hand swings a wand; about .3 holds it ready)
-export const POSES = Object.freeze(['walk', 'wave', 'sweep', 'kneel', 'offer', 'reach', 'curtsy', 'hips', 'point', 'fan', 'laugh', 'clap', 'gasp', 'waltz', 'gaze', 'plead', 'wag', 'show', 'droop', 'hop', 'ride', 'trumpet', 'cast']);
-const LEFT = ['wave', 'sweep', 'offer', 'reach', 'hips', 'point', 'clap', 'gasp', 'waltz', 'curtsy', 'plead', 'wag', 'ride'], REACTION = 2.4, SPEED = 2.4;
+//   cast (the right hand swings a wand; about .3 holds it ready), bow (from the waist),
+//   lead (a man's hold in a waltz: his partner has `waltz` and stands HOLD metres in front)
+export const POSES = Object.freeze(['walk', 'wave', 'sweep', 'kneel', 'offer', 'reach', 'curtsy', 'hips', 'point', 'fan', 'laugh', 'clap', 'gasp', 'waltz', 'gaze', 'plead', 'wag', 'show', 'droop', 'hop', 'ride', 'trumpet', 'cast', 'bow', 'lead']);
+/** Distance between two people who dance together. */
+export const HOLD = .9;
+const LEFT = ['wave', 'sweep', 'offer', 'reach', 'hips', 'point', 'clap', 'gasp', 'waltz', 'curtsy', 'plead', 'wag', 'ride', 'lead'], REACTION = 2.4, SPEED = 2.4;
+/** The angles of `lead`: left shoulder x, y, z and elbow (to her hand), then the right arm (to her waist). */
+const LEAD = [-1.1, 0, 1, -.75, -1.3, 0, 0, -.05];
 const SHIN = .388, FOOT = .1;
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -63,8 +68,8 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       const p = name => Math.max(travel[name], shown[name]);
       const { sin, cos, min, max } = Math, left = min(1, LEFT.reduce((sum, name) => sum + p(name), 0)), still = 1 - min(1, travel.walk);
       const sweep = p('sweep'), kneel = p('kneel'), offer = p('offer'), reach = p('reach'), curtsy = p('curtsy'), point = p('point'), fan = p('fan'), laugh = p('laugh'), clap = p('clap'), gasp = p('gasp'), waltz = p('waltz'), gaze = p('gaze'), hips = p('hips');
-      const plead = p('plead'), wag = p('wag'), show = p('show'), droop = p('droop'), hop = p('hop'), ride = p('ride'), trumpet = p('trumpet'), cast = p('cast'), rein = ride * (1 - min(1, p('wave')));
-      const stroke = sin(swing * .55), free = 1 - (broom ? 1 : max(fan, clap, show, ride, trumpet, waltz, min(1, cast * 3)));
+      const plead = p('plead'), wag = p('wag'), show = p('show'), droop = p('droop'), hop = p('hop'), ride = p('ride'), trumpet = p('trumpet'), cast = p('cast'), bow = p('bow'), lead = p('lead'), rein = ride * (1 - min(1, p('wave')));
+      const stroke = sin(swing * .55), free = 1 - (broom ? 1 : max(fan, clap, show, ride, trumpet, waltz, bow, lead, min(1, cast * 3)));
       rig.reset(); mover.update(travel);
       // On her knees the shins fold back under the skirt; a curtsy bends them a little.
       const bend = 1.5 * kneel + .55 * curtsy, thigh = -.3 * curtsy;
@@ -73,7 +78,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       for (const side of ['left', 'right']) { turn(`${side}Hip`, thigh); turn(`${side}Knee`, bend); turn(`${side}Ankle`, .5 * kneel); turn(`${side}Hip`, -1.25 * ride, 0, (side === 'left' ? 1 : -1) * .42 * ride); turn(`${side}Knee`, 1.2 * ride); }
       const gaitSwing = .28 * sin(gait.phase) * travel.walk;
       turn('leftShoulder', gaitSwing * (1 - left), 0, .1); turn('rightShoulder', -gaitSwing * free, 0, -.1);
-      turn('chest', .02 * sin(time * 2.1) + .1 * sweep + .12 * offer * kneel + .12 * curtsy - .1 * laugh, .22 * sweep * stroke, .05 * laugh * sin(swing));
+      turn('chest', .02 * sin(time * 2.1) + .1 * sweep + .12 * offer * kneel + .12 * curtsy - .1 * laugh + .62 * bow, .22 * sweep * stroke, .05 * laugh * sin(swing));
       turn('head', .03 * sin(time * 1.3) + .16 * sweep + .2 * offer + .16 * curtsy - .2 * laugh - .34 * gaze - .12 * reach + .42 * droop, .12 * sin(time * .7) * still * (1 - sweep) * (1 - offer) * (1 - wag) * (1 - trumpet) + .34 * wag * sin(swing * .9), .06 * sin(time * .9) + .12 * gasp);
       wavePose(turn, p('wave'), swing);
       turn('leftShoulder', -.75 * offer - 2.1 * reach - 1.4 * point - 1.05 * clap, 0, .04 * offer + .1 * reach + .3 * point - .2 * clap);
@@ -91,7 +96,9 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
         turn('rightShoulder', -0.65 * show, -0.2 * show, 0 * show); turn('rightElbow', -1.8 * show);
         turn('rightShoulder', -0.95 * trumpet, 0.2 * trumpet, 0.45 * trumpet); turn('rightElbow', -1.4 * trumpet);
         turn('rightShoulder', (-1.75 + .16 * cos(swing * .8)) * cast, 0, (.1 + .26 * sin(swing * .8)) * cast); turn('rightElbow', -.3 * min(1, cast * 3));
-        turn('rightShoulder', -.75 * waltz, 0, -.7 * waltz); turn('rightElbow', -.4 * waltz); turn('leftShoulder', -.9 * waltz, 0, .5 * waltz); turn('leftElbow', -.6 * waltz);
+        turn('rightShoulder', -1.05 * waltz, 0, -.42 * waltz); turn('rightElbow', -.4 * waltz); turn('leftShoulder', -1.15 * waltz, 0, -.14 * waltz); turn('leftElbow', -.35 * waltz);
+        turn('rightShoulder', -.5 * bow, 0, .35 * bow); turn('rightElbow', -1.5 * bow);
+        turn('leftShoulder', LEAD[0] * lead, LEAD[1] * lead, LEAD[2] * lead); turn('leftElbow', LEAD[3] * lead); turn('rightShoulder', LEAD[4] * lead, LEAD[5] * lead, LEAD[6] * lead); turn('rightElbow', LEAD[7] * lead);
         const beat = .12 * clap * sin(swing * 1.2); turn('leftShoulder', 0, 0, -beat); turn('rightShoulder', 0, 0, beat);
       }
       gear.skirt?.scale.set(1 + .18 * kneel + .14 * curtsy + .3 * waltz, max(.35, 1 - drop / gear.length) * (1 - .6 * ride), 1 + .22 * kneel + .14 * curtsy + .3 * waltz);

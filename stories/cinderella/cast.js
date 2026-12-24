@@ -159,6 +159,30 @@ export const LOOKS = Object.freeze({
       const wand = addGroup(THREE, joint('rightWrist'), 'Magic wand', 0, -.09 * k, .02 * k); mesh(new THREE.CylinderGeometry(.012, .018, .5, 7), matte(0xf8f2ff), 0, -.22, 0, 1, 1, 1, wand); const tip = addGroup(THREE, wand, 'Wand star', 0, -.52, 0); for (let i = 0; i < 3; i++) mesh(new THREE.OctahedronGeometry(.1, 0), shine, 0, 0, 0, .32, 1, .32, tip).rotation.z = i * Math.PI / 3;
       return { ...worn, tip, update(time, lively, swing) { tip.rotation.z = time * .9; tip.scale.setScalar(1 + .14 * Math.sin(time * 4)); cloak.rotation.x = .05 + .03 * Math.sin(time * 1.2) + .05 * lively * Math.sin(swing); } };
     } },
+  // The prince: a friendly young man in cream and garnet, with a small gold crown.
+  prince: { name: 'Prince', height: 1.82, preset: 'slim', skin: '#b87c54', hair: { style: 'side_parted', color: '#2a1c1a' },
+    face: { eyeColor: '#5a3a24', eyebrowShape: 'arched' }, clothing: { ...sleeves('#fbf3e0', '#8a2f46', '#3a2a28'), footwear: { style: 'boots', color: '#3a2a28' } },
+    reactions: ['bow', 'wave'], sounds: ['gentle', 'hear'],
+    dress({ THREE, kit, joint, k, head: s }) {
+      const { mesh, box, round, matte } = kit, chest = joint('chest'), head = joint('head'), hips = joint('hips'), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), garnet = matte(0xa83a54), cream = matte(0xfbf3e0);
+      mesh(box, garnet, 0, .01 * k, .127 * k, .075 * k, .36 * k, .02 * k, chest).rotation.z = .72; mesh(round, gold, -.1 * k, -.1 * k, .135 * k, .035 * k, .035 * k, .02 * k, chest); for (const side of [-1, 1]) { mesh(round, gold, side * .2 * k, .17 * k, 0, .075 * k, .035 * k, .075 * k, chest); for (let i = 0; i < 5; i++) mesh(box, gold, side * (.235 + .008 * Math.sin(i)) * k, .125 * k, (i - 2) * .028 * k, .012 * k, .06 * k, .014 * k, chest); }
+      mesh(new THREE.CylinderGeometry(.18 * k, .235 * k, .19 * k, 14, 1, true), lambert(THREE, 0xfbf3e0, { side: THREE.DoubleSide }), 0, -.02 * k, 0, 1, 1, .85, hips); mesh(new THREE.CylinderGeometry(.188 * k, .188 * k, .05 * k, 14), garnet, 0, .09 * k, 0, 1, 1, .8, hips); mesh(round, cream, 0, .19 * k, .1 * k, .07 * k, .05 * k, .04 * k, chest);
+      const cape = addGroup(THREE, chest, 'Prince cape', 0, .18 * k, -.08 * k); mesh(new THREE.CylinderGeometry(.17 * k, .34 * k, .86 * k, 16, 1, true, Math.PI * .62, Math.PI * .76), lambert(THREE, 0xa83a54, { side: THREE.DoubleSide }), 0, -.43 * k, .03 * k, 1, 1, .8, cape);
+      mesh(new THREE.CylinderGeometry(.092 * s, .085 * s, .035 * s, 14, 1, true), lambert(THREE, 0xf6cc58, { side: THREE.DoubleSide, emissive: 0x4a3204 }), 0, .17 * s, -.01 * s, 1, 1, 1, head); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; mesh(new THREE.ConeGeometry(.018 * s, .05 * s, 4), gold, Math.sin(a) * .088 * s, .205 * s, (-.01 + Math.cos(a) * .088) * s, 1, 1, 1, head); }
+      return { update(time, lively, swing) { cape.rotation.x = .06 + .03 * Math.sin(time * 1.3) + .06 * lively * Math.sin(swing); } };
+    } },
+  // The king: round, merry and soon moved to tears.
+  king: { name: 'King', height: 1.68, headSize: 1.26, preset: 'normal', skin: '#a86c48', hair: { style: 'short', color: '#e8e2dc' },
+    face: { cheekShape: 'full', facialHair: 'beard', facialHairColor: '#e8e2dc' }, clothing: { ...sleeves('#4f74c4', '#33508c', '#5a3a2c'), footwear: { style: 'boots', color: '#5a3a2c' } },
+    reactions: ['clap', 'laugh'], sounds: ['applause', 'chuckle'],
+    dress({ THREE, kit, joint, k, head: s }) {
+      const { mesh, round, matte } = kit, chest = joint('chest'), head = joint('head'), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), fur = matte(0xfaf6ee), spot = matte(0x3a3436), red = matte(0xb8405a);
+      mesh(round, matte(0x4f74c4), 0, -.09 * k, .03 * k, .21 * k, .2 * k, .18 * k, chest); for (const y of [.08, -.01, -.1]) mesh(round, gold, 0, y * k, (y < .05 ? .205 : .16) * k, .02 * k, .02 * k, .014 * k, chest);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, fur, Math.sin(a) * .17 * k, .18 * k, Math.cos(a) * .125 * k, .07 * k, .05 * k, .065 * k, chest); if (i % 2) mesh(round, spot, Math.sin(a) * .215 * k, .2 * k, Math.cos(a) * .17 * k, .014 * k, .02 * k, .014 * k, chest); }
+      mesh(new THREE.CylinderGeometry(.18 * k, .36 * k, .8 * k, 16, 1, true, Math.PI * .6, Math.PI * .8), lambert(THREE, 0xb8405a, { side: THREE.DoubleSide }), 0, -.24 * k, -.02 * k, 1, 1, .85, chest);
+      mesh(new THREE.CylinderGeometry(.11 * s, .1 * s, .05 * s, 14), gold, 0, .175 * s, -.01 * s, 1, 1, 1, head); mesh(round, red, 0, .205 * s, -.01 * s, .095 * s, .06 * s, .095 * s, head); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(new THREE.ConeGeometry(.026 * s, .075 * s, 4), gold, Math.sin(a) * .105 * s, .225 * s, (-.01 + Math.cos(a) * .105) * s, 1, 1, 1, head); } mesh(round, gold, 0, .275 * s, -.01 * s, .025 * s, .028 * s, .025 * s, head);
+      return {};
+    } },
   // The family's coachman, in brown with a tall hat.
   coachman: { name: 'Coachman', height: 1.62, preset: 'slim', skin: '#d8a27c', hair: { style: 'short', color: '#8a8078' },
     face: { facialHair: 'mustache', facialHairColor: '#8a8078' }, clothing: { ...sleeves('#7a4a34', '#4a3a34', '#2e2420'), footwear: { style: 'boots', color: '#2e2420' } },

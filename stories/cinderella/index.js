@@ -1,3 +1,4 @@
+import { createBallScene } from './ball-scene.js';
 import { createGodmotherScene } from './godmother-scene.js';
 import { createGoodbyeScene } from './goodbye-scene.js';
 import { createGownScene } from './gown-scene.js';
@@ -14,6 +15,7 @@ export default {
       { id: 'goodbye', build: createGoodbyeScene },
       { id: 'godmother', build: createGodmotherScene },
       { id: 'gown', build: createGownScene },
+      { id: 'ball', build: createBallScene },
     ] };
   },
 };
