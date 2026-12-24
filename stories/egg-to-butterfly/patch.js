@@ -5,7 +5,7 @@ import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 
 // The vegetable patch in the evening, as an insect sees it: cabbages like houses, corn like
 // a forest, a scarecrow like a giant. Mila rests on the bamboo cane of a tomato trellis.
-export const CANE = Object.freeze({ y: 4.4, r: .16, half: 3.5 });
+export const CANE = Object.freeze({ y: 4.4, r: .16, half: 3.9 });
 export const PATCH_CLEAR = 8.7; // everything higher than the cane stays outside this ring
 /** x, z of what stands in the patch. */
 export const SPOTS = Object.freeze({ pumpkin: [-11.6, -8.4], scarecrow: [6.4, -18.5], gnome: [11.4, 4.6], barrow: [-14.5, 8.4], sunflowers: [-2.5, 14.5], mole: [-3.4, -6.2], carrots: [2.6, -5.6], squash: [-1.7, -2.5] });
@@ -16,7 +16,7 @@ export const patchGround = (x, z) => (Math.hypot(x, z) > PATCH_CLEAR ? Object.va
 export function createPatch(THREE, scene, kit) {
   const { mesh, round, matte } = kit, land = addGroup(THREE, scene, 'Vegetable garden'), color = new THREE.Color();
   // The ground: warm earth in rows, with straw and grass between them.
-  const earth = [0x8a5c3c, 0x9c6c46, 0x7a5036].map(hex => new THREE.Color(hex)), straw = [0xd8b86a, 0xc8aa5c, 0xa8b456].map(hex => new THREE.Color(hex)), grass = [0x7ca84c, 0x94b856, 0x6a9a48].map(hex => new THREE.Color(hex)), corners = [], colors = [];
+  const earth = [0x8a5c3c, 0x9c6c46, 0x7a5036].map(hex => new THREE.Color(hex)), straw = [0xa8854a, 0x967440, 0x7c8438].map(hex => new THREE.Color(hex)), grass = [0x54823a, 0x668e3e, 0x46723a].map(hex => new THREE.Color(hex)), corners = [], colors = [];
   const tile = (x, z, cell) => [[[x, z], [x, z + cell], [x + cell, z + cell]], [[x, z], [x + cell, z + cell], [x + cell, z]]].forEach((face, n) => {
     const seed = Math.abs(Math.round((x + 80) * 91 + (z + 80) * 7)) + n, row = Math.cos((x + z * .16) * TAU / 5.6) + .5 * (chance(seed) - .5), out = Math.max(0, Math.min(1, (Math.hypot(x, z) - 26) / 5));
     color.copy(row > -.2 ? earth[seed % 3] : straw[seed % 3]).lerp(grass[seed % 3], out);

@@ -24,7 +24,7 @@ import { addSky } from './sky.js';
 // the other, a blossom falls on her head as a hat, and she rolls along the cane as a wheel.
 export const SIZE = 1.22, LONG = 3.3;
 const RIDE = CANE.y + CANE.r + .29, trackAt = x => [x, RIDE, .05 * Math.sin(x * 1.3)];
-const FROM = -3.3, TO = 2.6, HOME_X = 1.85, OLD_X = -.35, MIDDLE = Object.freeze([.75, CANE.y + .85, .1]);
+const FROM = -3.3, TO = 3.6, HOME_X = 2.75, OLD_X = -.35, MIDDLE = Object.freeze([1.5, CANE.y + .85, .1]);
 export const GROWING_LAYOUT = Object.freeze({ middle: MIDDLE, oldX: OLD_X, homeX: HOME_X });
 const L = GROWING_LAYOUT;
 export const GROWING_STEPS = Object.freeze({ come: [.1, 1.9], tight: [2, 3.6], still: [3.7, 5.3], split: 5.3, head: [5.4, 6.6], out: [6.5, 9.2], shake: [9.3, 10.9], proud: [10.9, 12], cheer: [12, 13.1], settle: 13.9 });
@@ -35,12 +35,12 @@ const Y = MIDDLE[1];
 export const GROWING_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, Y + .6, -3], angle: .55, distance: 8.4, height: 2.4 }, // the patch in the evening sun
+    { t: 0, look: [.6, Y + .6, -3], angle: .55, distance: 8.4, height: 2.4 }, // the patch in the evening sun
     { t: 2.2, look: [-.9, Y - .2, .1], angle: .15, distance: 3.8, height: .5 }, // her skin is too small
     { t: 4.6, look: [-.8, Y - .2, .1], angle: -.15, distance: 3.1, height: .25 }, // very still
     { t: 6.4, look: [-.1, Y - .1, .2], angle: .1, distance: 3.2, height: .3 }, // crack!
-    { t: 8.8, look: [.7, Y - .1, .1], angle: .45, distance: 4.3, height: .8 },
-    { t: 11.4, look: [.9, Y + .05, .1], angle: -.05, distance: 4.1, height: .1 }, // look at me
+    { t: 8.8, look: [1.3, Y - .1, .1], angle: .45, distance: 4.3, height: .8 },
+    { t: 11.4, look: [1.6, Y + .05, .1], angle: -.05, distance: 4.1, height: .1 }, // look at me
   ],
 });
 export const WONDERS = Object.freeze({ order: Object.freeze(['colours', 'hat', 'wheel']),
@@ -49,12 +49,12 @@ export const WONDERS = Object.freeze({ order: Object.freeze(['colours', 'hat', '
   wheel: Object.freeze({ end: 7.6, curl: [.2, 6.2], roll: [1.4, 6] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const WONDER_CINEMATICS = Object.freeze({
-  colours: view(6.8, { t: 1.6, look: [.7, Y, .1], angle: -.4, distance: 4, height: .5 }, { t: 4.8, look: [.7, Y, .1], angle: .45, distance: 4, height: .6 }),
-  hat: view(7.2, { t: 1.6, look: [1.2, Y + .5, .2], angle: .1, distance: 3.8, height: .3 }, { t: 5, look: [1.1, Y + .4, .2], angle: -.25, distance: 3.9, height: .2 }),
-  wheel: view(7.8, { t: 1.4, look: [.7, Y, .1], angle: 0, distance: 4.6, height: .4 }, { t: 5.8, look: [.6, Y, .1], angle: .2, distance: 4.7, height: .5 }),
+  colours: view(6.8, { t: 1.6, look: [1.45, Y, .1], angle: -.4, distance: 4, height: .5 }, { t: 4.8, look: [1.45, Y, .1], angle: .45, distance: 4, height: .6 }),
+  hat: view(7.2, { t: 1.6, look: [2.1, Y + .5, .2], angle: .1, distance: 3.8, height: .3 }, { t: 5, look: [2, Y + .4, .2], angle: -.25, distance: 3.9, height: .2 }),
+  wheel: view(7.8, { t: 1.4, look: [1.45, Y, .1], angle: 0, distance: 4.6, height: .4 }, { t: 5.8, look: [1.35, Y, .1], angle: .2, distance: 4.7, height: .5 }),
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a, b, k) => a + (b - a) * k;
-const WHEEL = .62; // radius of the wheel she makes
+const WHEEL = .62, WHEEL_X = 1.45; // radius of the wheel she makes, and where it rolls to and fro
 
 export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'growing'), ...GROWING_POSE, renderScene: scene, intro: GROWING_INTRO });
@@ -77,11 +77,11 @@ export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => 
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.2, tint }); };
 
   let next = 0, now = WONDERS.order[0], joy = 0, wheelX = 0;
-  mila.curl.at = (u, target) => { const a = (1 - u) * 5.5 + .6 - (wheelX - .7) / (WHEEL + .33); target.set(wheelX + Math.cos(a) * WHEEL, CANE.y + CANE.r + .36 + WHEEL + Math.sin(a) * WHEEL, .1); };
+  mila.curl.at = (u, target) => { const a = (1 - u) * 5.5 + .6 - (wheelX - WHEEL_X) / (WHEEL + .33); target.set(wheelX + Math.cos(a) * WHEEL, CANE.y + CANE.r + .36 + WHEEL + Math.sin(a) * WHEEL, .1); };
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
-  function calm() { joy = 0; wheelX = .7; Object.assign(mila, { head: home, long: LONG, chew: 0, bounce: null, look: 0, rear: 1, fat: 1, paint: null, sleep: 0 }); Object.assign(mila.curl, { weight: 0, turn: 0 }); hat.visible = false; }
+  function calm() { joy = 0; wheelX = WHEEL_X; Object.assign(mila, { head: home, long: LONG, chew: 0, bounce: null, look: 0, rear: 1, fat: 1, paint: null, sleep: 0 }); Object.assign(mila.curl, { weight: 0, turn: 0 }); hat.visible = false; }
   /** The empty skin: small, pale and wrinkled at the end of the cane. */
-  function skin(k) { Object.assign(young, { head: lerp(old, lengthAt(-1.75), k), long: lerp(MILA.length, 1.25, k), fat: lerp(ROUND, .62, k), rear: 0, look: 0, chew: 0, bounce: null, sleep: 1 }); young.hollow(k); }
+  function skin(k) { Object.assign(young, { head: lerp(old, lengthAt(-2), k), long: lerp(MILA.length, 1.25, k), fat: lerp(ROUND, .62, k), rear: 0, look: 0, chew: 0, bounce: null, sleep: 1 }); young.hollow(k); }
   function settled() { calm(); mila.object.visible = true; skin(1); }
   const ready = () => clock.settled && !wonder.active;
   const story = {
@@ -126,12 +126,12 @@ export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => 
       hat.visible = n > I.fall[0] && fly < 1; // it follows her head in update()
       hat.userData.up = 4.2 * (1 - smooth(fall)) + 3.4 * fly * fly; hat.userData.side = .5 * Math.sin(fall * 7) * (1 - fall) + 1.8 * fly * Math.sin(fly * 3); hat.userData.size = Math.min(1, fall * 5) * (1 - smooth((fly - .6) / .4));
       if (wonder.passed(I.fall[0])) sound('breeze');
-      if (wonder.passed(I.fall[1])) { sound('pop'); sparkle([1.5, Y + .9, .5], 0xffd84a, 10); }
+      if (wonder.passed(I.fall[1])) { sound('pop'); sparkle([2.4, Y + .9, .5], 0xffd84a, 10); }
       if (wonder.passed(I.dance[0] + .3)) sound('giggle');
       if (wonder.passed(I.fly[0])) sound('flutter');
     } else {
-      const u = part(n, I.roll); wheelX = .7 + 1.35 * Math.sin(smooth(u) * Math.PI * 2);
-      mila.curl.weight = hold(n, I.curl, 1.2); mila.curl.turn = -(wheelX - .7) / (WHEEL + .33) * smooth(mila.curl.weight); mila.rear = 1 - smooth(mila.curl.weight); joy = hold(n, [1.6, 5.6], .7);
+      const u = part(n, I.roll); wheelX = WHEEL_X + 1.3 * Math.sin(smooth(u) * Math.PI * 2);
+      mila.curl.weight = hold(n, I.curl, 1.2); mila.curl.turn = -(wheelX - WHEEL_X) / (WHEEL + .33) * smooth(mila.curl.weight); mila.rear = 1 - smooth(mila.curl.weight); joy = hold(n, [1.6, 5.6], .7);
       if (wonder.passed(I.curl[0])) sound('inflate');
       if (wonder.passed(I.roll[0])) sound('tumble');
       if (wonder.passed(I.roll[1])) sound('giggle');

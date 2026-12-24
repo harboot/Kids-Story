@@ -46,12 +46,14 @@ export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
   const { mesh, box, matte } = kit, land = addGroup(THREE, scene, 'Garden'), color = new THREE.Color();
 
   // The lawn: patches of many greens, brown earth round the milkweed, never one flat colour.
-  const greens = [0x5fa04a, 0x74b454, 0x8cc65e, 0xa8d46c, 0x549a4c].map(hex => new THREE.Color(hex)), earth = [0x8a6a48, 0x9c7a54, 0x7a5c40].map(hex => new THREE.Color(hex)), corners = [], colors = [];
+  const greens = [0x3c7434, 0x47863a, 0x54963e, 0x629e44, 0x35682f].map(hex => new THREE.Color(hex)), earth = [0x80573a, 0x946a44, 0x6a4830].map(hex => new THREE.Color(hex)), corners = [], colors = [];
   const tile = (x, z, cell) => [[[x, z], [x, z + cell], [x + cell, z + cell]], [[x, z], [x + cell, z + cell], [x + cell, z]]].forEach((face, n) => {
     const seed = Math.round((x + 80) * 91 + (z + 80) * 7) + n, patch = .5 + .25 * Math.sin(x * .33 + 1.6 * Math.sin(z * .24)) + .25 * Math.sin(z * .41 - x * .17), at = Math.max(0, Math.min(3.99, patch * 3.2 + chance(seed) * .9)), low = Math.floor(at);
     color.copy(greens[low]).lerp(greens[low + 1], at - low);
     const bare = Math.max(0, Math.min(1, 1.5 - Math.hypot(x + 1.4, z) / 4.6 + .5 * Math.sin(x * 1.3) * Math.cos(z * 1.1)));
-    color.lerp(earth[seed % 3], bare * .85);
+    // Patches of bare soil all over, so that leaves and grass stand out against them.
+    const dirt = Math.max(0, Math.min(1, (Math.sin(x * .55 + 2 * Math.sin(z * .21)) * Math.cos(z * .47 - x * .13) - .25) * 3));
+    color.lerp(earth[seed % 3], Math.max(bare, dirt) * .9);
     for (const [px, pz] of face) { corners.push([px, groundAt(px, pz), pz]); colors.push(color.r, color.g, color.b); }
   });
   for (let x = -12; x < 12; x += 1.2) for (let z = -12; z < 12; z += 1.2) tile(+x.toFixed(1), +z.toFixed(1), 1.2);
@@ -62,7 +64,7 @@ export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
   // Grass: short tufts inside the ring, a tall forest of blades outside it.
   const blade = [], width = n => .09 * (1 - n ** 2) + .004, lean = n => .32 * n * n;
   for (let i = 0; i < 4; i++) { const a = i / 4, b = (i + 1) / 4, p = [[-width(a), a, lean(a)], [width(a), a, lean(a)], [width(b), b, lean(b)], [-width(b), b, lean(b)]]; blade.push(p[0], p[1], p[2], p[0], p[2], p[3]); }
-  const grassGreens = [0x6cba4a, 0x86cc58, 0x58a644, 0xa2d868, 0x4c9a48], grass = [], add = (r0, r1, count, h0, h1, thick, seed) => {
+  const grassGreens = [0x3f8a30, 0x4f9a36, 0x2f7028, 0x62a63c, 0x35752f], grass = [], add = (r0, r1, count, h0, h1, thick, seed) => {
     for (let i = 0; i < count; i++) {
       const r = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * chance(seed + i)), a = i * 2.39996 + chance(seed + i * 3), x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (!inWay(x, z) && !keep.some(([kx, kz, near]) => Math.hypot(x - kx, z - kz) < near) && Math.hypot(x - PLANT.x, z - PLANT.z) > .8) grass.push([x, z, h0 + (h1 - h0) * chance(seed + i * 7), thick * (.8 + .5 * chance(seed + i * 11)), chance(seed + i * 13) * TAU]);
@@ -74,7 +76,7 @@ export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
 
   // Clover, pebbles and fallen petals on the ground.
   const clovers = Array.from({ length: 60 }, (_, i) => { const r = 3.2 + 8 * chance(i + 300), a = i * 2.39996; return [Math.sin(a) * r, Math.cos(a) * r, .35 + .5 * chance(i + 340)]; }).filter(([x, z]) => Math.hypot(x - PLANT.x, z) > 1.2);
-  const leaflets = createInstances(THREE, land, 'Clover', new THREE.IcosahedronGeometry(1, 1), matte(0x52a850), clovers.length * 3), stems = createInstances(THREE, land, 'Clover stems', new THREE.CylinderGeometry(.03, .04, 1, 5).translate(0, .5, 0), matte(0x8cc868), clovers.length);
+  const leaflets = createInstances(THREE, land, 'Clover', new THREE.IcosahedronGeometry(1, 1), matte(0x3f8c42), clovers.length * 3), stems = createInstances(THREE, land, 'Clover stems', new THREE.CylinderGeometry(.03, .04, 1, 5).translate(0, .5, 0), matte(0x8cc868), clovers.length);
   clovers.forEach(([x, z, h], i) => { const y = groundAt(x, z); stems.put(i, [x, y, z], [1, h, 1]); for (let n = 0; n < 3; n++) { const a = n / 3 * TAU + i; leaflets.put(i * 3 + n, [x + Math.sin(a) * .2, y + h, z + Math.cos(a) * .2], [.17, .035, .19], [.18, a, 0]); } });
   const pebbles = createInstances(THREE, land, 'Pebbles', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), 70), stone = [0xb8b4ac, 0xd4ccc0, 0x9a94a0, 0xc8b090];
   for (let i = 0; i < 70; i++) { const r = 1.6 + 10 * chance(i + 500), a = i * 2.39996 + 1, x = Math.sin(a) * r, z = Math.cos(a) * r, s = .1 + .3 * chance(i + 540) ** 2; pebbles.put(i, [x, groundAt(x, z) + s * .2, z], [s * 1.3, s * .8, s], [0, i, 0]); pebbles.color(i, stone[i % 4]); }

@@ -17,7 +17,7 @@ export function createEaten(THREE, triangles, { color = null } = {}) {
  * A milkweed leaf along +x, as long and wide as the egg's leaf. `bites` are [x, z, radius] in
  * the order they are taken; the middle rib always stays, as caterpillars leave it.
  */
-export function createEatenLeaf(THREE, bites, { along = 60, across = 30, under = 0xa4d47c, tint = 0x5fae48 } = {}) {
+export function createEatenLeaf(THREE, bites, { along = 60, across = 30, under = 0xc4e884, tint = 0x86d445 } = {}) {
   const top = new THREE.Color(tint), low = new THREE.Color(under), vein = new THREE.Color(0xc4e494), faces = [];
   const at = (i, j, s) => { const u = i / along, v = j / across * 2 - 1; return [u * EGG_LEAF.length, leafRise(u, v, EGG_LEAF) + s * .05 * (1 - v ** 4), v * leafSpan(u)]; };
   for (let i = 0; i < along; i++) for (let j = 0; j < across; j++) for (const s of [1, -1]) {

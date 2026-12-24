@@ -38,10 +38,11 @@ function roundLeaf(THREE) {
  */
 export function createPuddle(THREE, scene, kit) {
   const { mesh, round, matte } = kit, land = addGroup(THREE, scene, 'Rainy garden'), color = new THREE.Color();
-  const greens = [0x4c8c48, 0x5c9e50, 0x6cb05a, 0x458452].map(hex => new THREE.Color(hex)), mud = [0x7a5a42, 0x8a6a4c, 0x6a4e3a].map(hex => new THREE.Color(hex)), corners = [], colors = [];
+  const greens = [0x35703a, 0x418040, 0x4c8c46, 0x2f663c].map(hex => new THREE.Color(hex)), mud = [0x7a5a42, 0x8a6a4c, 0x6a4e3a].map(hex => new THREE.Color(hex)), corners = [], colors = [];
   const tile = (x, z, cell) => [[[x, z], [x, z + cell], [x + cell, z + cell]], [[x, z], [x + cell, z + cell], [x + cell, z]]].forEach((face, n) => {
     const seed = Math.abs(Math.round((x + 80) * 91 + (z + 80) * 7)) + n, patch = .5 + .5 * Math.sin(x * .31 + 1.4 * Math.sin(z * .27)), wet = 1 - smooth((Math.hypot(x, z) - shore(x, z) - .6) / 2.6);
-    color.copy(greens[Math.min(3, Math.floor(patch * 2.6 + chance(seed) * 1.4))]).lerp(mud[seed % 3], wet);
+    const soil = Math.max(0, Math.min(1, (Math.sin(x * .5 + 2 * Math.sin(z * .23)) * Math.cos(z * .45 - x * .15) - .25) * 3));
+    color.copy(greens[Math.min(3, Math.floor(patch * 2.6 + chance(seed) * 1.4))]).lerp(mud[seed % 3], Math.max(wet, soil * .9));
     for (const [px, pz] of face) { corners.push([px, wetAt(px, pz), pz]); colors.push(color.r, color.g, color.b); }
   });
   for (let x = -12; x < 12; x += 1) for (let z = -12; z < 12; z += 1) tile(x, z, 1);
@@ -65,7 +66,7 @@ export function createPuddle(THREE, scene, kit) {
     if (!busy.some(([bx, bz, near]) => Math.hypot(x - bx, z - bz) < near)) grass.push([x, z, h0 + (h1 - h0) * chance(seed + i * 7), thick * (.8 + .5 * chance(seed + i * 11)), chance(seed + i * 13) * TAU]);
   }
   const blades = createInstances(THREE, land, 'Wet grass', shapeOf(THREE, blade), new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), grass.length);
-  grass.forEach(([x, z, h, thick, yaw], i) => { blades.put(i, [x, wetAt(x, z) - .05, z], [thick, h, h * .8], [0, yaw, 0]); blades.color(i, [0x58a848, 0x70bc54, 0x4a9848, 0x86cc62][i % 4]); });
+  grass.forEach(([x, z, h, thick, yaw], i) => { blades.put(i, [x, wetAt(x, z) - .05, z], [thick, h, h * .8], [0, yaw, 0]); blades.color(i, [0x3c8434, 0x4c943c, 0x307030, 0x5ca046][i % 4]); });
   const stalks = createInstances(THREE, land, 'Tulip stalks', new THREE.CylinderGeometry(.12, .17, 1, 7).translate(0, .5, 0), matte(0x5aa04c), TULIPS.length), cups = createInstances(THREE, land, 'Tulip petals', new THREE.SphereGeometry(1, 7, 6).scale(.5, 1, .3).translate(0, .75, .32), lambert(THREE, 0xffffff), TULIPS.length * 6), fans = createInstances(THREE, land, 'Tulip leaves', new THREE.IcosahedronGeometry(1, 1).translate(0, .9, 0), matte(0x4e9850), TULIPS.length * 2);
   TULIPS.forEach(([x, z], i) => { const base = wetAt(x, z), tints = [0xff6a7a, 0xffd04a, 0xc88cf4, 0xff9a4e][i % 4]; for (let n = 0; n < 6; n++) { color.set(tints).lerp(ringLight, n % 2 * .2); cups.color(i * 6 + n, color); } for (const s of [0, 1]) fans.put(i * 2 + s, [x, base, z], [.34, 1.5 + .4 * s, .08], [.22, i + s * 2.6, .1]); });
   const nod = time => TULIPS.forEach(([x, z], i) => { const base = wetAt(x, z), h = 4.6 + 2.6 * chance(i + 21), tilt = .05 * Math.sin(time * 1.1 + i * 1.7), size = 1 + .3 * chance(i + 5), top = [x - Math.sin(tilt) * h, base + h * Math.cos(tilt), z]; stalks.put(i, [x, base, z], [1, h, 1], [0, 0, tilt]); for (let n = 0; n < 6; n++) cups.put(i * 6 + n, top, size, [0, n / 6 * TAU, tilt]); });

@@ -112,8 +112,8 @@ Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
 
 ### Scene 10: A New Tiny Egg (`circle`)
 
-- File: `circle-scene.js`, `evening.js`.
-- Taman, milkweed, dan telur dari scene 1. `HANG`: tempat telur, `CLING`: Mila saat bertelur, `REST`: tempat ia bermain. Sayapnya datar di sana, karena ruang di bawah daun sempit (ada tesnya).
+- File: `circle-scene.js`, `evening.js`, `lakeside.js`.
+- Tempat baru, bukan taman scene 1: tepi danau saat senja (`lakeside.js`: tanah, pasir, danau, bulan, bintang, kunang-kunang, `frog` dan `duck`); tanaman milkweed dan telur sama. `lakeGround` turun di bawah air. `HANG`: tempat telur, `CLING`: Mila saat bertelur, `REST`: tempat ia bermain. Sayapnya datar di sana, karena ruang di bawah daun sempit (ada tesnya).
 - `evening.js`: `createSwarm` (`shown`, `dance`), `createCircle` (`show`, `turn`; empat tahap hidup), `addEveningLife` (memakai teman dan kelinci dari `meadow.js`).
 - Jarak kamera di taman ini paling jauh 5,7: dengan skala potret, lebih jauh berarti masuk ke rumput tinggi. `WONDERS`: `lullaby`, `dance`, `circle`.
 
@@ -122,5 +122,5 @@ Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
 - File: `reading.js`, `ar-adapter.js`. Halaman bacaan bersama dari `core/story-reading.js`; teks kartunya sendiri ada di `closing` (`metadata.js`).
 - Fakta diperiksa di sumber yang tercantum di `reading.js`. Lama kepompong berbeda antar sumber (sekitar satu sampai dua minggu), jadi tidak disebut angkanya.
   Perubahan musim di scene 7 adalah gambaran cerita.
-- AR: Mila (`createButterfly` dengan `straw`) di atas `createConeflower` dari `meadow.js`. Rutenya `createPath`; ia harus mulai dan berakhir di bunga. Dua bayangan lembut:
-  satu di bawah bunga, satu mengikuti Mila. Tes: `tests/ar-mila.test.mjs`.
+- AR: ulat besar scene 4 (`createCaterpillar` dengan `grown`) di atas bambu melengkung. Program: belang pelangi, topi bunga, merayap, jadi roda (`AR_MILA_STEPS`). Dua bayangan lembut:
+  satu di bawah bambu, satu mengikuti Mila. Tes: `tests/ar-mila.test.mjs`.
