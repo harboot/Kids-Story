@@ -35,6 +35,7 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4. `jewels.js` — kupu-kupu permata,
   cincin kristal, dan sinar lampu.
 - `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
+- `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -61,6 +62,11 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Titik pandang lebih jauh dan lebih tinggi dari scene lain supaya kepala jin selalu terlihat.
 - Aladdin naik awan: scene mengatur `hero.object.position.y` sendiri, karena `travel` tidak punya sumbu y.
 
+### Scene 5: The Big Feast (`big-feast`)
+
+- Teras atap rumah mereka; benda tinggi hanya di atap tetangga (jarak 9,5 atau lebih). Atap tetangga setinggi y = -0,06, jadi benda di sana berdiri di y = 0.
+- Hidangan (`Dish 1` sampai `Dish 10`) dan mangkuk kosong diatur satu angka, `feast.show(arrive, from)`; `roof.evening` menyalakan lentera dan bintang.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

@@ -28,6 +28,8 @@ const DROPS = calling([D5, D5, G5, D5, C5, D5], '86:1.5 81:.5 78:2 | -:4 | 82:1.
 const GLITTER = theme(4, [D5, G5, C5, D5, G5, D5], '74:.5 78:.5 81:.5 78:.5 86:2 | 74:.5 79:.5 82:.5 79:.5 87:2 | 72:.5 75:.5 79:.5 84:.5 82 79 | 81:.5 78:.5 75:.5 78:.5 74:2 | 79:.5 82:.5 86:.5 87:.5 86 82 | 81:1.5 78:.5 74:2');
 // The genie: big, round and jolly, with steps so wide that the whole cave hums.
 const GENIE = theme(4, [D5, D5, G5, D5, G5, D5, A5, D5], '62 62:.5 66:.5 69 66 | 74:1.5 72:.5 69:2 | 67 67:.5 70:.5 74 70 | 69:3 - | 79:1.5 78:.5 75 74 | 78:1.5 75:.5 74 69 | 70:.5 69:.5 67:.5 66:.5 67 64 | 62:3 -');
+// The feast: a round dance that everybody can clap to.
+const FEAST = theme(4, [D5, D5, C5, D5, G5, G5, C5, D5], '74 78:.5 79:.5 81:2 | 81:.5 82:.5 81:.5 79:.5 78 74 | 72 75:.5 79:.5 84 82 | 81:.5 79:.5 78:.5 75:.5 74:2 | 79 82:.5 86:.5 86:2 | 87:.5 86:.5 82:.5 79:.5 82 79 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -41,6 +43,9 @@ const breeze = (level = .5) => ({ instrument: 'wave', level, pan: -.4, every: 2,
 
 /** Drops of water in the dark. */
 const drops = (level = .5) => ({ instrument: 'woodblock', level, pan: .4, every: 2, hits: [[1.5, 91], [1.75, 86, .5, .5], [6.25, 88, .5, .7]] });
+
+/** Hands that clap after the beat. */
+const claps = (level = .4) => ({ instrument: 'hesek', level, pan: -.4, hits: [[1, 72], [2.5, 72, .5, .7], [3, 72]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .13, loudness: .019, ...score });
 
@@ -72,5 +77,12 @@ export const MUSIC = Object.freeze({
     play(GENIE, lead('bassoon', .8), { instrument: 'bigDrum', level: .6, hits: [[0, 43], [2, 43, .5, .6]] }, jingle(.18), drums(.5)),
     play(GENIE, lead('sarune', .5), { ...lead('men', .5), ...down }, zither(.3), { instrument: 'bigDrum', level: .7, hits: [[0, 43], [2, 43, .5, .7]] }, drums(.8), jingle(.2)),
     play(RUN, lead('hasapi', .9), lead('sulim', .4, { pan: .4 }), busy(.5), jingle(.2), { instrument: 'gong', level: .4, every: 4, hits: [[0, 50, 6]] }),
+  ] }),
+  // Quiet for one round, because the bowl is empty; then a dance that gets fuller, like the table.
+  'big-feast': piece({ beat: .4, loudness: .018, sections: [
+    play(SILK, lead('sulim', .75), { ...drums(.3), every: 2 }),
+    play(FEAST, lead('accordion', .55), { instrument: 'bassoon', level: .45, pan: .3, pattern: [[0, 0, 1], [2, 1, 1, .8]] }, claps(), jingle(.16)),
+    play(FEAST, lead('hasapi', 1), { ...lead('accordion', .3, { pan: .4 }), ...down }, drums(.8), claps(.5), jingle(.2)),
+    play(GENIE, lead('sarune', .45), { ...lead('bassoon', .5), ...down }, zither(.3), drums(.9), busy(.5), claps(.5)),
   ] }),
 });
