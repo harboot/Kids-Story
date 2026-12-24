@@ -6,14 +6,21 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/aladdin/music.js';
 import { BAZAAR } from '../stories/aladdin/bazaar.js';
 import { BAZAAR_INTRO, BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
+import { DOOR_INTRO, DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
+import { DESERT } from '../stories/aladdin/desert.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel)$/ });
+// The magician is taller than Aladdin because of his hat, so he is measured as scenery.
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
   for (const plan of [BAZAAR_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, bazaarGround, 30, scale, BAZAAR_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the rocks, the magician and his camp (scale ${scale})`, () => {
+  for (const plan of [DOOR_INTRO, ...Object.values(DOOR_CINEMATICS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -64,16 +71,16 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-test('bazaar: nothing jumps between frames, from the opening through the three tricks', () => {
-  const b = open(), things = ['Aladdin', 'Carried roll 1', 'Carried roll 3'].map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+  const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
     things.forEach((node, i) => { const step = node.position.distanceTo(last[i]); assert.ok(step < .14, `${node.name} moves ${step.toFixed(2)} at ${when}`); last[i].copy(node.position); });
     nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .16, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
   } };
-  watch(S.settle + 2, 'opening');
-  for (const name of TRICKS.order) { b.target('aladdin').onTap({}); watch(TRICKS[name].end + 1, name); }
+  watch(settle + 2, 'opening');
+  for (const name of tricks.order) { b.target('aladdin').onTap({}); watch(tricks[name].end + 1, name); }
   b.loader.unload();
 });
 
@@ -92,4 +99,37 @@ test('bazaar: with reduced motion the scene opens on the settled pose', () => {
   built.update(1 / 60);
   assert.ok(Math.hypot(scene.getObjectByName('Aladdin').position.x, scene.getObjectByName('Aladdin').position.z) < .02);
   assert.ok(scene.getObjectByName('Folded silk').visible && !scene.getObjectByName('Silk ribbon 1').visible);
+});
+
+test('stone-door: the magic words open the door, and he thinks of the lamp; twice', () => {
+  const b = open(1), leaf = b.find('Door half'), magician = b.find('Magician');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(S.run[1] + .4); assert.ok(Math.abs(leaf.position.x) < .9, 'closed'); assert.ok(Math.hypot(magician.position.x - DOOR_LAYOUT.magician.x, magician.position.z - DOOR_LAYOUT.magician.z) < .05);
+    to((D.spell[0] + D.spell[1]) / 2); assert.ok(b.find('Magic sparks').visible && !b.find('Thought of the lamp').visible);
+    to(D.open[1] + .1); assert.ok(Math.abs(leaf.position.x) > DESERT.door.half + DESERT.door.half / 2 - .2, 'open');
+    to((D.thought[0] + D.thought[1]) / 2); assert.ok(b.find('Thought of the lamp').visible);
+    to(D.settle + .3); assert.ok(!b.find('Thought of the lamp').visible && !b.find('Magic sparks').visible && Math.abs(leaf.position.x) > 2, 'the door stays open');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('stone-door: the echo, the sand palace and the beetles take turns, and all are put away', () => {
+  const b = open(1), hero = b.target('aladdin'), shown = { echo: 'Echo rings', palace: 'Sand palace walls', beetles: 'Golden beetles' }, cap = b.find('Stitched cap'), home = cap.position.y;
+  b.run(D.settle + 1);
+  for (const name of [...DOOR_TRICKS.order, DOOR_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), DOOR_CINEMATICS[name]); hero.onTap({}); b.run(2.4);
+    for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    b.run(DOOR_TRICKS[name].end - 2.4 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
+    assert.equal(cap.position.y, home); b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('stone-door: the camp stays off the ring where the camera turns, and reduced motion shows the open door', () => {
+  const { door, ...places } = DESERT, all = Object.entries(places);
+  for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 8.4, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
+  const scene = new THREE.Scene(), built = FACTORIES[1].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
+  assert.ok(Math.abs(scene.getObjectByName('Door half').position.x) > 2);
 });

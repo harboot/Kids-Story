@@ -20,11 +20,16 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   berkedip; `headscarf` dan `turban` bisa dipakai tokoh lain. `people.js` — pembangun tokoh dan saluran pose (`POSES`).
 - Tokoh dengan `idle: 'strum'` selalu memegang alat musiknya; jangan memberinya pose tangan lain.
 
+- Penyihir lebih tinggi dari Aladdin karena topinya (pengecualian ukuran); di tes ia dihitung sebagai `scenery`.
+- Topi Aladdin (`Stitched cap`) boleh melompat; scene yang memakainya harus mengembalikan `position.y`.
+
 ## Modul bersama
 
 - `city.js` — `buildCity` (lapangan, rumah, istana jauh, bukit pasir), `createStrollers` (24 pejalan, instans). `bazaar.js` — kios dan benda
   yang bisa diketuk. `sky.js`, `props.js`, `crowd.js` — pembantu kecil.
 - `silks.js` — pita sutra, kain bintang, bola benang, dan koin; semuanya digambar dari rumus.
+- `desert.js` — `createDesert` (pasir, batu merah, kemah penyihir) dan pintu batu: `door.open`, `door.glow`, `door.shake` (0..1).
+  `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -34,6 +39,11 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Lapisan bintang di tengah lapangan masing-masing berbeda tinggi; jangan menyamakannya (z-fighting).
 - Tiga gulungan kain (`Carried roll`) tetap di atas kios setelah pembukaan; tengah meja dibiarkan kosong untuk itu.
 
+### Scene 2: The Stone Door (`stone-door`)
+
+- Pintu dan batu merah berada di z < -7,4, di luar putaran kamera. Setelah pembukaan pintu tetap terbuka; ketukan menutupnya sebentar.
+- Pasir datar sampai jarak 13,5, lalu bergelombang: benda yang lebih jauh harus mengikuti tingginya.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

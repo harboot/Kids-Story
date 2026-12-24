@@ -14,10 +14,12 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //   walk, wave, cheer (both arms up), clap, sit (on a stool), carry (a load in
 //   both arms), nod, palm (the right hand held out in front), toss (both arms swing up
 //   overhead), swirl (the right arm high, drawing circles), juggle (the hands take turns in
-//   front of him), strum (the lute in both arms), lookUp
+//   front of him), strum (the lute in both arms), lookUp, call (both hands at the mouth, to shout or
+//   to gasp), spell (both arms out in front, the fingers waving), point (the right arm straight
+//   ahead), laugh (hands on the belly, head back)
 // A look with `idle: 'strum'` always holds that pose and plays louder on a tap.
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'lookUp']);
-const ARMS = ['wave', 'cheer', 'clap', 'carry', 'palm', 'toss', 'swirl', 'juggle', 'strum'];
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'lookUp', 'call', 'spell', 'point', 'laugh']);
+const ARMS = ['wave', 'cheer', 'clap', 'carry', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'call', 'spell', 'point', 'laugh'];
 const REACTION = 2.4, SPEED = 2.4;
 
 export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -58,7 +60,7 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       for (const name of POSES) shown[name] += Math.max(-SPEED * step, Math.min(SPEED * step, wanted[name] - shown[name]));
       const held = look.idle ? 1 : 0;
       const p = person.pose, busyArms = Math.min(1, held + ARMS.reduce((sum, name) => sum + p(name), 0)), still = 1 - Math.min(1, travel.walk);
-      const cheer = p('cheer'), clap = p('clap'), sit = p('sit'), palm = p('palm'), nod = p('nod'), toss = p('toss'), swirl = p('swirl'), juggle = p('juggle'), strum = p('strum');
+      const cheer = p('cheer'), clap = p('clap'), sit = p('sit'), palm = p('palm'), nod = p('nod'), toss = p('toss'), swirl = p('swirl'), juggle = p('juggle'), strum = p('strum'), call = p('call'), spell = p('spell'), point = p('point'), laugh = p('laugh');
       rig.reset();
       mover.update(travel);
       body.position.y = walkPose(turn, walk.update(step, travel.walk), travel.walk, { hip: .55, knee: .6, armFree: 1 - busyArms })
@@ -74,7 +76,12 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
         turn(`${side}Shoulder`, -.4 * sit * (1 - busyArms)); turn(`${side}Elbow`, -.7 * sit * (1 - busyArms));
         turn(`${side}Shoulder`, -2.75 * toss, 0, s * .3 * toss); turn(`${side}Elbow`, -.15 * toss);
         turn(`${side}Shoulder`, (-.55 + .14 * s * Math.sin(swing)) * juggle, 0, s * .06 * juggle); turn(`${side}Elbow`, (-1.15 + .22 * s * Math.sin(swing)) * juggle);
+        turn(`${side}Shoulder`, -1.12 * call, 0, -s * .1 * call); turn(`${side}Elbow`, -1.95 * call);
+        turn(`${side}Shoulder`, (-1.7 + .14 * Math.sin(swing + s)) * spell, 0, s * (.2 + .12 * Math.cos(swing)) * spell); turn(`${side}Elbow`, -.25 * spell);
+        turn(`${side}Shoulder`, -.5 * laugh, 0, -s * .12 * laugh); turn(`${side}Elbow`, -1.35 * laugh);
       }
+      turn('rightShoulder', -1.5 * point, 0, .06 * point);
+      turn('chest', -.12 * laugh + .05 * laugh * Math.sin(swing * 1.5)); turn('head', (-.2 + .07 * Math.sin(swing * 1.5)) * laugh);
       carryPose(turn, p('carry'), { shoulder: -.62, elbow: -1.05, spread: .06 });
       turn('rightShoulder', -.85 * palm, 0, .1 * palm); turn('rightElbow', -.95 * palm); turn('head', .14 * palm);
       turn('rightShoulder', (-2.7 + .16 * Math.sin(swing)) * swirl, 0, (-.2 + .16 * Math.cos(swing)) * swirl); turn('rightElbow', -.2 * swirl); turn('leftShoulder', 0, 0, .5 * swirl);
