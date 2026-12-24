@@ -83,6 +83,18 @@ export const SOUNDS = Object.freeze({
   gate: [tone(66, 72, .5, .014), tone(72, 65, .5, .014, .6), noise(48, 42, .1, .024, 1.15, 2)],
   wheelbarrow: [noise(52, 48, .2, .026, 0, 1.4), noise(56, 50, .2, .024, .4, 1.4), noise(52, 46, .24, .024, .8, 1.4)],
   cabbage: [noise(66, 74, .22, .024, 0, .9), tone(60, 67, .18, .022, .2), tone(62, 70, .18, .022, .5)],
+  // The pond in the moonlight.
+  spin: [...bell([72, 76, 79, 84, 88, 91, 96, 100], .018, { step: .17, duration: .7 }), noise(64, 88, 1.5, .014, 0, .7, .4)],
+  gown: [...bell([60, 67, 72, 76, 79, 84], .024, { step: .05, duration: 1.4 }), ...bell([91, 96, 100, 103], .014, { step: .16, duration: .9 }).map(([p, o, at]) => [p, o, at + .4])],
+  glass: bell([96, 103, 100, 108], .017, { step: .16, duration: 1.1 }),
+  twelve: Array.from({ length: 4 }, (_, i) => bell([57], .032, { duration: 1.2, wave: 'triangle' }).map(([p, o, at]) => [p, o, at + i * .55])).flat(),
+  swans: [tone(60, 64, .3, .02), tone(64, 59, .36, .02, .35), noise(70, 62, .5, .014, .1, .8)],
+  frogs: [0, .3, .5, .95].map((at, i) => tone(43 + i % 2 * 5, 50 + i % 2 * 5, .16, .03, at)),
+  boat: [tone(47, 43, .4, .02), noise(64, 56, .4, .02, .1, .8), noise(66, 56, .4, .018, .7, .8)],
+  willow: [noise(74, 80, .7, .018, 0, .7, .2), noise(78, 70, .8, .016, .6, .7, .2)],
+  hedgehog: [0, .13, .26, .6, .73].map((at, i) => noise(84 + i % 2 * 4, 78, .06, .024, at, 2.4)),
+  mushrooms: bell([67, 72, 76, 79, 84], .018, { step: .13, duration: .35, wave: 'triangle' }),
+  moths: Array.from({ length: 8 }, (_, i) => noise(86 + i % 3 * 2, 82, .12, .01, i * .15, .9)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

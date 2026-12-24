@@ -16,7 +16,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 
 ## Tokoh
 
-- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald' | 'coachman' | 'godmother')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
+- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald' | 'coachman' | 'godmother' | 'ball')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
   `Skirt` yang memendek saat berlutut. Tinggi Cinderella 2,12 supaya tetap paling besar di antara tokoh.
 - Sapu Cinderella selalu melewati tangan kanannya, jadi ia melambai dan memberi roti dengan tangan kiri. Kalau pose lengan kanan diubah,
   periksa jarak tangan kiri ke gagang (`sweep`, `waltz`).
@@ -35,6 +35,8 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `invitation.js` — undangan yang bisa menjadi burung kertas (`bird`), dan gaun pura-pura dari seprai (`createPretendGown`).
 - `attic.js` — kamar loteng Cinderella (`ATTIC`, `atticGround`, `createAttic`); lantainya di y = 0 dan halaman di luar jendela di `ATTIC.outside`.
 - `coach.js` — kereta terbuka keluarga tiri dengan dua kuda dan kursi (`seats`).
+- `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
+- `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
 - `garden.js` — kebun labu malam hari dan orang-orangan sawah.
 - `wishes.js` — bayangan di dinding dan sepatu dari bintang.
@@ -69,6 +71,13 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - Tongkat ibu peri ada di tangan kanannya; `cast` sekitar .3 berarti siap, 1 berarti mengayun.
 - `WONDERS`: `lanterns` (labu kecil melayang), `float` (Cinderella terangkat bintang), `scarecrow` (orang-orangan sawah menari).
 
+### Scene 5: The Glass Slippers (`gown`)
+
+- File: `gown-scene.js`. Ada dua tokoh di tempat yang sama: `cinderella` (baju lama) dan `ball` (gaun pesta); saat berputar, keduanya
+  bertukar tampil. Sesudah opening hanya `ball` yang tampil, dan dialah sasaran ketuk `cinderella`. Scene berikutnya cukup memakai `ball`.
+- `ball` tidak memegang sapu, jadi `waltz` membuka kedua lengannya.
+- `WONDERS`: `steps` (jejak kaca bercahaya), `moths` (sayap dari ngengat perak), `swans` (dua angsa membentuk hati).
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
