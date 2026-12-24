@@ -12,11 +12,14 @@ import { FLIGHTS, SKY_PLACES } from '../stories/water-drop/sky-life.js';
 import { CLOUD_INTRO, CLOUD_LAYOUT as CL, CLOUD_POSE, CLOUD_STEPS as CS, TRICKS as CLOUD_TRICKS, TRICK_CINEMATICS as CLOUD_CINEMATICS, cloudGround } from '../stories/water-drop/cloud-scene.js';
 import { CLOUD } from '../stories/water-drop/cloud-friends.js';
 import { HIGH_FLIGHTS, HIGH_PLACES } from '../stories/water-drop/cloud-land.js';
+import { WIND_INTRO, WIND_LAYOUT as WL, WIND_POSE, WIND_STEPS as WS, TRICKS as WIND_TRICKS, TRICK_CINEMATICS as WIND_CINEMATICS, windGround } from '../stories/water-drop/wind-scene.js';
+import { LAND, ROUND, STRIPS, WIDTH, stripAt, stripBelow } from '../stories/water-drop/land.js';
+import { STORKS, WIND_PLACES } from '../stories/water-drop/wind-friends.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -84,8 +87,8 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
-  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
@@ -235,4 +238,47 @@ test('cloud: bouncing, growing and the round dance take turns; the little drops 
 test('cloud: with reduced motion the scene opens on the finished cloud', () => {
   const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); for (const name of ['Cloud floor', 'Little drops', 'Many drops']) assert.ok(scene.scene.getObjectByName(name).visible, name);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`wind: the cameras clear the cloud, and its friends keep off the ring (scale ${scale})`, () => {
+  for (const plan of [WIND_INTRO, ...Object.values(WIND_CINEMATICS)]) assertCameraClear(plan, windGround, 30, scale, WIND_POSE);
+  for (const [name, [x, , z]] of Object.entries({ ...WIND_PLACES, balloon: WL.balloon })) assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name);
+  assert.ok(STORKS.radius > 7.9 + 4);
+});
+
+test('wind: the strips always cover the land without a gap, and only change ends far out in the haze', () => {
+  for (let gone = -30; gone < ROUND * 2; gone += 3.7) { const xs = STRIPS.map((_, i) => stripAt(i, gone)).sort((a, b) => a - b); xs.slice(1).forEach((x, i) => assert.ok(Math.abs(x - xs[i] - WIDTH) < 1e-6)); assert.ok(xs[0] >= -ROUND / 2 && xs[0] - WIDTH / 2 < -84 && xs.at(-1) + WIDTH / 2 > 84); }
+  for (let i = 0; i < STRIPS.length; i++) for (let gone = 0; gone < ROUND * 2; gone += .5) { const a = stripAt(i, gone), c = stripAt(i, gone + .5); if (Math.abs(a - c) > 1) assert.ok(Math.abs(a) > 84 && Math.abs(c) > 84, 'it wraps out of sight'); }
+});
+
+test('wind: the Wind blows the cloud from the sea over beach, fields and town towards the mountains; twice', () => {
+  const b = open(3), town = b.find('Strip town'), wind = b.find('Wind body'), hills = b.find('Mountains');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; }, seen = new Set();
+    to(.1); assert.ok(wind.position.z < -10 && !hills.visible, 'before the Wind comes'); const start = town.position.x;
+    to(WS.travel[0]); assert.ok(Math.abs(wind.position.z) < .01 && Math.abs(town.position.x - start) < 1e-6, 'the cloud waits');
+    while (t < WS.travel[1]) { to(t + .1); seen.add(['beach', 'fields', 'town', 'windmills'].find(kind => Math.abs(b.find(`Strip ${kind}`).position.x) <= WIDTH / 2)); }
+    for (const kind of ['beach', 'fields', 'town', 'windmills']) assert.ok(seen.has(kind), `over the ${kind}`);
+    to(WS.settle + .2); assert.ok(hills.visible && hills.position.y === 0); assert.equal(stripBelow(WL.end), 'windmills'); assert.ok(town.position.y === LAND);
+    const x = town.position.x; b.run(1); assert.ok(town.position.x < x - 1, 'it drifts on'); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('wind: the race, the leaf and the whale take turns', () => {
+  const b = open(3), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(WS.settle + 1);
+  assert.ok(!b.find('Leaf sail').visible && !b.find('Leaf parachute').visible && !b.find('Cloud whale').visible);
+  for (const name of [...WIND_TRICKS.order, 'race']) {
+    const I = WIND_TRICKS[name]; assert.equal(plip.cinematic(), WIND_CINEMATICS[name]); plip.onTap({}); b.run(4);
+    if (name === 'race') { const town = b.find('Strip town'), x = town.position.x; b.run(.1); const step = Math.abs(town.position.x - x); assert.ok(b.find('Leaf sail').visible && (step > 1.2), `fast: ${step}`); b.run(I.end - 4.1); }
+    if (name === 'leaf') { assert.ok(b.find('Leaf parachute').visible && body.position.y > 2.8); b.run(I.end - 4); }
+    if (name === 'whale') { assert.ok(b.find('Cloud whale').visible); b.run(I.end - 4); }
+    b.run(.5); assert.ok(Math.hypot(body.position.x, body.position.z) < 1e-6 && Math.abs(body.position.y - CLOUD.floor) < .02, `${name}: home again`); assert.ok(!b.find('Leaf sail').visible && !b.find('Leaf parachute').visible && !b.find('Cloud whale').visible);
+  }
+  b.loader.unload();
+});
+
+test('wind: with reduced motion the scene opens with the mountains ahead', () => {
+  const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Mountains').visible && scene.scene.getObjectByName('Cloud floor').visible);
 });

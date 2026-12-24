@@ -2,6 +2,7 @@ import { createCloudScene } from './cloud-scene.js';
 import { metadata } from './metadata.js';
 import { createRisingScene } from './rising-scene.js';
 import { createSeaScene } from './sea-scene.js';
+import { createWindScene } from './wind-scene.js';
 
 export default {
   ...metadata,
@@ -10,6 +11,7 @@ export default {
       { id: 'sea', build: createSeaScene },
       { id: 'rising', build: createRisingScene },
       { id: 'cloud', build: createCloudScene },
+      { id: 'wind', build: createWindScene },
     ] };
   },
 };
