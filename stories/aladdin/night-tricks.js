@@ -33,9 +33,9 @@ export function createHatTrick(THREE, scene, kit) {
   } };
 }
 
-/** A patchwork blanket on his knees and a small toy lamb: `show(k)`. In the space of the chair. */
+/** A patchwork blanket on his knees and a small toy lamb: `show(k)`; `place(y)` lifts it. In the space of the chair. */
 export function createBlanket(THREE, scene, kit, { x, z, yaw }) {
   const object = addGroup(THREE, scene, 'Blanket', x, 0, z, yaw), cloth = addGroup(THREE, object, 'Patches', 0, .82, .2), { mesh, matte } = kit, tints = [0xff8ab0, 0xffd070, 0x8ad8e8, 0xb8e08a, 0xc8a0f0]; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const v = j * .2, drop = j > 2 ? (j - 2) * .2 : 0; const patch = mesh(kit.box, matte(tints[(i * 2 + j) % 5]), (i - 2) * .2, -drop + (j > 2 ? .1 : 0), Math.min(v, .46) - .1 + (j > 2 ? .02 : 0), .2, j > 2 ? .2 : .06, j > 2 ? .06 : .2, cloth); patch.position.y += .012 * (i % 2); }
   const lamb = addGroup(THREE, object, 'Toy lamb', .3, .98, .22), dot = (tint, a, b, c, r, s = r, t = r) => mesh(kit.round, matte(tint), a, b, c, r, s, t, lamb); dot(0xfffaf0, 0, 0, 0, .15, .13, .13); dot(0xfffaf0, 0, .18, .04, .11, .1, .1); dot(0x6a5060, 0, .16, .12, .065, .07, .05); for (const s of [-1, 1]) dot(0x6a5060, s * .12, .2, .05, .05, .025, .03);
-  return { show(k) { object.visible = k > .004; if (!object.visible) return; const s = smooth(k); cloth.position.y = .82 + .9 * (1 - s); cloth.scale.set(Math.max(.001, Math.min(1, s * 1.8)), 1, Math.max(.001, Math.min(1, s * 1.4))); lamb.position.y = .98 + 1.6 * (1 - s); lamb.scale.setScalar(Math.max(.001, s)); } };
+  return { place(y) { object.position.y = y; }, show(k) { object.visible = k > .004; if (!object.visible) return; const s = smooth(k); cloth.position.y = .82 + .9 * (1 - s); cloth.scale.set(Math.max(.001, Math.min(1, s * 1.8)), 1, Math.max(.001, Math.min(1, s * 1.4))); lamb.position.y = .98 + 1.6 * (1 - s); lamb.scale.setScalar(Math.max(.001, s)); } };
 }

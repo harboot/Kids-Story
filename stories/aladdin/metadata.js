@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sleepy-magician',
   title: 'The Sleepy Magician',
   text: 'The magician sat in his big chair, snoring like a bear. On tiptoe, Aladdin and Princess Badra crept up and took back the lamp. “Thank you, my friends!” whispered the genie.',
+}), Object.freeze({
+  id: 'lantern-party',
+  title: 'The Lantern Party',
+  text: 'That evening, the whole city came to a party. Aladdin let his lantern go, and hundreds more floated up to the stars. And from that day on, Aladdin, his mother, the princess and the genie were the happiest of friends.',
 })]);
 
 export const metadata = Object.freeze({

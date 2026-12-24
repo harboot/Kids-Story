@@ -126,6 +126,14 @@ export const SOUNDS = Object.freeze({
   potions: [81, 88, 84, 91, 86, 93, 79, 90].map((pitch, i) => tone(pitch, pitch, .3, .018, i * .16, .003)),
   snake: [74, 75, 78, 79, 78, 75, 74, 72, 74].map((pitch, i) => tone(pitch, pitch + (i % 3 === 1 ? 1 : 0), .3, .022, i * .28, .04)),
   cactus: [[62, 66, 69], [67, 70, 74], [62, 69, 78]].flatMap((chord, i) => chord.map(pitch => tone(pitch, pitch, .75, .013, i * .8, .1))),
+  lanterns: [62, 66, 69, 74, 78, 81, 86, 90, 93, 98].map((pitch, i) => tone(pitch, pitch, 1.6, .015, i * .28, .15)),
+  crowd: [noise(64, 72, 1.8, .024, 0, .7, .4), ...[[69, 76], [72, 79], [66, 74], [74, 81]].map(([a, b], i) => tone(a, b, .4, .018, .1 + i * .22, .05)), ...Array.from({ length: 9 }, (_, i) => noise(78 + i % 3 * 3, 74, .05, .018, .5 + i * .14, 1))],
+  whale: [tone(50, 62, 1.1, .03, 0, .3), tone(62, 57, 1, .026, 1, .2), tone(69, 74, .8, .014, .6, .3)],
+  rocket: [tone(66, 92, .65, .016, 0, .05), noise(60, 42, .9, .036, .68, .8, .01), noise(94, 86, 1.2, .012, .8, 2, .1), ...bell([81, 86, 90], .014, { step: .12, duration: .9 }).map(cue => ({ ...cue, delay: (cue.delay ?? 0) + .8 }))],
+  ribbons: [74, 75, 78, 79, 81, 82, 85, 86, 85, 82, 81, 79, 78, 81, 86].map((pitch, i) => tone(pitch, pitch, .35, .018, i * .16, .01)),
+  cake: [...[62, 66, 69].map((pitch, i) => tone(pitch - 5, pitch + 3, .2, .028, i * .3, .02)), ...bell([86, 90, 93], .015, { step: .2, duration: .7 })],
+  swan: [noise(60, 76, .35, .022, 0, .8, .1), noise(60, 76, .35, .022, .5, .8, .1), tone(70, 72, .4, .022, .3, .06), tone(74, 70, .6, .022, .85, .06)],
+  dolphins: [tone(86, 98, .2, .016, 0, .01), tone(98, 88, .25, .016, .25, .01), noise(70, 50, .6, .03, .7, .8, .02), tone(88, 100, .2, .016, 1.1, .01), noise(72, 50, .6, .028, 1.7, .8, .02)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
