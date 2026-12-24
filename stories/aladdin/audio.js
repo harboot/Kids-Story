@@ -107,6 +107,17 @@ export const SOUNDS = Object.freeze({
   well: [...Array.from({ length: 6 }, (_, i) => noise(66 + i % 2 * 4, 62, .1, .022, i * .2, 1.6)), noise(74, 84, .4, .022, 1.2, .9, .05), ...bell([81, 86, 90], .014, { step: .16, duration: .8 })],
   hedgehogs: Array.from({ length: 9 }, (_, i) => noise(84 + i % 3 * 3, 78, .07, .022, i * .19, 1.6)),
   sheep: [[64, 0], [69, .7], [66, 1.4]].flatMap(([pitch, at]) => Array.from({ length: 4 }, (_, i) => tone(pitch + i % 2, pitch - i % 2, .1, .024, at + i * .09, .01))),
+  snore: [noise(46, 54, 1, .024, 0, 1, .5), tone(43, 46, .9, .016, .05, .4), noise(66, 58, .9, .014, 1.25, .9, .3)],
+  tiptoe: Array.from({ length: 11 }, (_, i) => tone(50 + [0, 1, 4, 5][i % 4], 50 + [0, 1, 4, 5][i % 4], .09, .028, i * .27, .004)),
+  grab: [tone(62, 74, .4, .024, 0, .08), ...bell([75, 78, 82], .018, { step: .1, duration: .6 }).map(cue => ({ ...cue, delay: (cue.delay ?? 0) + .5 }))],
+  gone: [tone(70, 69, .35, .028, 0, .02), tone(66, 65, .35, .028, .4, .02), tone(63, 57, .9, .028, .8, .03)],
+  prints: Array.from({ length: 12 }, (_, i) => tone(74 + [0, 1, 4, 5, 7, 8][i % 6] + 12 * Math.floor(i / 6) - 5, 74 + i, .12, .02, i * .2, .004)),
+  hop: [0, .3, .6].map(at => tone(66, 80, .16, .026, at, .01)),
+  clock: [...Array.from({ length: 6 }, (_, i) => noise(i % 2 ? 80 : 86, 78, .04, .024, i * .4, 2)), ...bell([74, 70, 72, 65], .024, { step: .5, duration: 1.2 })],
+  harp: [62, 66, 69, 74, 78, 81, 86, 90, 86, 81, 78, 74].map((pitch, i) => tone(pitch, pitch, 1, .019, i * .19, .004)),
+  armour: [noise(82, 76, .2, .02, 0, 3, .01), tone(58, 64, .4, .022, .08, .06), ...[.7, .95, 1.3, 1.5].map((at, i) => tone(93 + i % 2 * 3, 98, .1, .02, at, .01))],
+  mice: Array.from({ length: 9 }, (_, i) => tone(92 + i * 5 % 7, 96 + i * 3 % 5, .07, .017, i * .2, .006)),
+  candles: [noise(70, 86, 1, .016, 0, .8, .3), ...bell([78, 82, 86, 90, 94], .015, { step: .2, duration: .7 })],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

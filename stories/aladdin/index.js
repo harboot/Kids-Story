@@ -3,6 +3,7 @@ import { createBigFeastScene } from './big-feast-scene.js';
 import { createHelloGenieScene } from './hello-genie-scene.js';
 import { createJewelGardenScene } from './jewel-garden-scene.js';
 import { metadata } from './metadata.js';
+import { createLampGoneScene } from './lamp-gone-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createPrincessScene } from './princess-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
@@ -18,6 +19,7 @@ export default {
       { id: 'big-feast', build: createBigFeastScene },
       { id: 'princess', build: createPrincessScene },
       { id: 'new-palace', build: createPalaceScene },
+      { id: 'lamp-gone', build: createLampGoneScene },
     ] };
   },
 };

@@ -40,6 +40,9 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
   kelopak, dan pelangi.
 - `new-palace.js` — `createNewPalace`, istana mini, bola cat, dan takhta. `night-hill.js` — `createNightHill` (bukit di atas kota, malam ke pagi,
   benda yang bisa diketuk). `addLawn` ada di `garden.js`.
+- `moon-hall.js` — `createMoonHall` (aula istana di malam hari, dipan, tempat lampu, tirai lewat `curtain`), bisa dipakai lagi untuk scene 9.
+  `clues.js` — huruf Z, jejak kaki, badai bantal, dan gambar bayangan.
+- Pose `sleep` (mata tertutup) dan `sneak` ada di `people.js` untuk semua tokoh.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -84,6 +87,12 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Sisi depan bukit (z > 5,5) harus tetap terbuka: kamera pembukaan mundur sampai ke sana.
 - Pinggul Aladdin saat duduk tetap di ketinggian berdiri, jadi takhta setinggi itu dan punya pijakan kaki.
 
+### Scene 8: The Lamp Is Gone! (`lamp-gone`)
+
+- Aladdin duduk di dipan setinggi 0,42: scene menurunkan `hero.object.position.y` sebesar 0,43 selama `sit`, lalu ia berjalan ke (0, 0).
+- Rumah Penyihir (`L.magician`) adalah tempat sembunyinya di depan tirai; setelah pembukaan `palm` selalu 1 dan lampu mengikuti pergelangannya.
+- Jejak kaki memakai jalur yang sama dengan jalan Penyihir (`ROUTE`).
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

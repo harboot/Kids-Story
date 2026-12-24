@@ -17,10 +17,11 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 //   front of him), strum (the lute in both arms), lookUp, call (both hands at the mouth, to shout or
 //   to gasp), spell (both arms out in front, the fingers waving), point (the right arm straight
 //   ahead), laugh (hands on the belly, head back),
-//   rub (the right hand holds a thing in front, the left hand polishes it)
+//   rub (the right hand holds a thing in front, the left hand polishes it), sleep (the head
+//   sinks and the eyes close), sneak (bent forward on tiptoe, both hands up like paws)
 // A look with `idle: 'strum'` always holds that pose and plays louder on a tap.
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'lookUp', 'call', 'spell', 'point', 'laugh', 'rub']);
-const ARMS = ['wave', 'cheer', 'clap', 'carry', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'call', 'spell', 'point', 'laugh', 'rub'];
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'clap', 'sit', 'carry', 'nod', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'lookUp', 'call', 'spell', 'point', 'laugh', 'rub', 'sleep', 'sneak']);
+const ARMS = ['wave', 'cheer', 'clap', 'carry', 'palm', 'toss', 'swirl', 'juggle', 'strum', 'call', 'spell', 'point', 'laugh', 'rub', 'sneak'];
 const REACTION = 2.4, SPEED = 2.4;
 
 export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -88,6 +89,8 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       turn('rightShoulder', -.85 * palm, 0, .1 * palm); turn('rightElbow', -.95 * palm); turn('head', .14 * palm);
       turn('rightShoulder', (-2.7 + .16 * Math.sin(swing)) * swirl, 0, (-.2 + .16 * Math.cos(swing)) * swirl); turn('rightElbow', -.2 * swirl); turn('leftShoulder', 0, 0, .5 * swirl);
       turn('head', -.42 * p('lookUp'));
+      const sleep = p('sleep'), sneak = p('sneak'); turn('head', (.3 + .06 * Math.sin(time * 1.6)) * sleep, 0, .16 * sleep); turn('chest', (.06 + .04 * Math.sin(time * 1.6)) * sleep + .22 * sneak); turn('head', -.16 * sneak);
+      for (const [side, s] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, (-.95 + .1 * s * Math.sin(swing)) * sneak, 0, s * .12 * sneak); turn(`${side}Elbow`, -1.35 * sneak); }
       if (held) { // the lute lies in his arms: one hand on the neck, the other plays
         turn('leftShoulder', -.75, 0, .42); turn('leftElbow', -1.25 + .1 * Math.sin(time * 1.4));
         turn('rightShoulder', -.42 , 0, -.3); turn('rightElbow', -1.35 + (.08 * Math.sin(time * 5) + .2 * strum * Math.sin(swing)), .45);
