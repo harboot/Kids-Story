@@ -60,7 +60,7 @@ function buildHouses(THREE, city, kit) {
 }
 
 /** The palace far away over the roofs: its great dome is the first thing one sees of it. */
-function buildPalace(THREE, city, kit) {
+export function buildPalace(THREE, city, kit) {
   const { mesh, box, matte } = kit, palace = addGroup(THREE, city, 'Far palace', -13, 0, -50, .25), cream = matte(0xfff0d4), gold = matte(0xffc23a), blue = matte(0x2f9ab8), dome = new THREE.SphereGeometry(1, 20, 12);
   mesh(box, cream, 0, 6, 0, 30, 12, 12, palace); mesh(box, gold, 0, 12.2, 0, 31, .7, 13, palace); mesh(box, cream, 0, 15, 0, 13, 6, 10, palace);
   mesh(dome, blue, 0, 20.5, 0, 6, 6.6, 6, palace); mesh(new THREE.ConeGeometry(.7, 4, 8), gold, 0, 28.6, 0, 1, 1, 1, palace); mesh(new THREE.TorusGeometry(6, .4, 6, 26).rotateX(Math.PI / 2), gold, 0, 18.4, 0, 1, 1, 1, palace);

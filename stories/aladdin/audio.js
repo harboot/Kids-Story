@@ -70,6 +70,19 @@ export const SOUNDS = Object.freeze({
   puff: [noise(66, 82, .5, .03, 0, .9, .1), ...bell([74, 79, 83], .02, { step: .1, duration: .5 })],
   shrink: [tone(74, 98, .6, .024, 0, .02), ...bell([98, 101, 105], .014, { step: .1, duration: .3 })],
   swell: [tone(74, 45, .8, .034, 0, .02), noise(60, 44, .7, .03, .1, .8, .1)],
+  hungry: [tone(45, 40, .5, .034, 0, .08), tone(41, 46, .3, .03, .55, .06), tone(46, 38, .6, .032, .9, .08)],
+  dishes: [noise(58, 76, 1.2, .022, 0, .7, .4), ...[74, 78, 81, 86, 81, 84, 87, 90].map((pitch, i) => tone(pitch, pitch, .3, .02, .2 + i * .26, .004))],
+  plates: Array.from({ length: 9 }, (_, i) => tone(86 + i * 5 % 9, 85 + i * 5 % 9, .13, .022, i * .15, .002)),
+  evening: bell([69, 74, 78, 81, 86, 90, 93], .018, { step: .28, duration: 1.2 }),
+  fruits: Array.from({ length: 15 }, (_, i) => tone(60 + i * 2 % 17, 70 + i * 2 % 17, .12, .024, i * .28, .01)),
+  bowls: Array.from({ length: 9 }, (_, i) => tone(69 + i * 2, 69 + i * 2, .35, .026, i * .33, .003)),
+  throw: [noise(56, 78, .5, .03, 0, .9, .12), tone(57, 74, .35, .024, 0, .03)],
+  cookies: [noise(62, 84, .4, .032, 0, .8, .02), ...bell([81, 86, 90, 93, 98, 93, 90], .02, { step: .13, duration: .5 })],
+  stork: Array.from({ length: 14 }, (_, i) => noise(80, 72, .05, .03, i * .12, 2.4)),
+  cats: [[69, 74], [73, 78], [66, 70], [74, 69]].map(([from, to], i) => tone(from, to, .45, .022, i * .45, .08)),
+  drums: Array.from({ length: 14 }, (_, i) => tone([45, 57, 52][i * 2 % 3], [40, 52, 47][i * 2 % 3], .16, .036, i * .16, .004)),
+  kite: [noise(66, 82, .9, .024, 0, .8, .3), noise(80, 64, .9, .02, .9, .8, .3), tone(81, 86, .3, .014, .4, .08)],
+  pillows: Array.from({ length: 6 }, (_, i) => noise(48 + i * 2, 42 + i * 2, .18, .034, i * .3, .8, .03)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
