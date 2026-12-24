@@ -36,7 +36,7 @@ const themes = tuning => Object.fromEntries(Object.entries({ GARDEN, PRINCE, NIG
 const DAY = themes(slendro), DARK = themes(pelog);
 
 const up = { transpose: 12 };
-const deepGong = (level = 1.2) => ({ instrument: 'gongAgeng', level, every: 2, pattern: [[0, 0, 3]], transpose: -12 });
+const deepGong = (level = 1.2) => ({ instrument: 'gongAgeng', level, every: 2, pattern: [[0, 0, 3]] });
 /** The village pounds rice in a long wooden trough: beats that fit into each other. */
 const lesung = (level = .9) => [
   { instrument: 'woodblock', level, pan: -.5, hits: [[0, 60], [1, 60, .5, .8], [1.5, 60, .5, .6], [2, 60], [3, 60, .5, .8]] },
