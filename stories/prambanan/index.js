@@ -15,9 +15,11 @@ import { createFleeScene } from './flee-scene.js';
 import { createFinaleScene } from './finale-scene.js';
 import { createTodayScene } from './today-scene.js';
 import { createPrambananAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createPrambananAR },
   arText: { character: 'Prambanan', place: 'Place Prambanan' },
   load() {

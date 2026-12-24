@@ -1,0 +1,77 @@
+// Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
+// page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
+export default Object.freeze({
+  title: 'Nezha: Pahlawan Api Kecil',
+  canvasLabel: 'Legenda interaktif 3D Nezha',
+  ar: { character: 'Nezha', place: 'Taruh Nezha' },
+  scenes: {
+    birth: { title: 'Kelahiran Ajaib',
+      text: 'Cahaya keemasan memenuhi rumah Li Jing dan Nyonya Yin. Anak ajaib mereka, Nezha, telah lahir!' },
+    child: { title: 'Si Kecil yang Usil',
+      text: 'Nezha tumbuh menjadi anak yang suka bermain dan luar biasa kuat. Ia belajar menolong tetangganya.' },
+    master: { title: 'Guru Abadi',
+      text: 'Taiyi Zhenren mengajari Nezha cara mengendalikan kesaktiannya.' },
+    sea: { title: 'Gaduh di Laut Timur',
+      text: 'Nezha bermain dengan selendang merahnya di tepi laut. Kesaktian selendang itu mengguncang perairan Kerajaan Naga.' },
+    palace: { title: 'Istana Naga',
+      text: 'Nezha menyelam ke dasar laut dan menemukan istana yang berkilau. Di sana ia bertemu Ao Bing, sang Pangeran Naga muda!' },
+    prince: { title: 'Adu Sakti Pangeran Naga',
+      text: 'Badai besar datang, dan Nezha serta Ao Bing salah paham. Mereka mengadu kesaktian di atas ombak, lalu keduanya pulang dengan selamat.' },
+    storm: { title: 'Murka Raja Naga',
+      text: 'Raja Naga yang marah mengirim badai besar, dan air pun naik. Nezha melindungi warga kota, lalu merelakan kesaktiannya agar hujan berhenti.' },
+    lotus: { title: 'Lahir Kembali dari Teratai',
+      text: 'Di sebuah danau di langit, Taiyi membangunkan Nezha di dalam teratai ajaib. Nezha mendapat tombak api dan roda terbang!' },
+    hero: { title: 'Pahlawan Api dan Angin',
+      text: 'Nezha menemui Raja Naga tinggi di atas awan. Kali ini ia hanya menangkis dan meniup badai menjauh, dan mereka semua pun berteman.' },
+    festival: { title: 'Penjaga Chentang',
+      text: 'Kota Chentang berterima kasih kepada penjaga mudanya dengan lampion, tarian, dan kembang api. Lalu Nezha dan Ao Bing terbang menuju matahari terbit, siap untuk petualangan baru!' },
+  },
+  reading: {
+    title: 'Nezha: Pahlawan Api Kecil',
+    sections: [
+      {
+        heading: 'Anak yang ajaib',
+        paragraphs: [
+          'Dahulu kala, di kota Chentang, cahaya keemasan memenuhi rumah Li Jing dan Nyonya Yin. Sebutir mutiara berkilau mekar seperti bunga, dan di dalamnya ada bayi laki-laki. Mereka menamainya Nezha.',
+          'Nezha tumbuh menjadi anak yang suka bermain dan lebih kuat daripada sepuluh orang dewasa! Kadang ia menjatuhkan barang, tetapi ia selalu kembali untuk membantu. Seorang guru bijak, Taiyi Zhenren, mengajarinya menggunakan gelang saktinya, Gelang Semesta, dengan hati-hati.',
+        ],
+      },
+      {
+        heading: 'Gaduh di Laut Timur',
+        paragraphs: [
+          'Suatu hari Nezha bermain di tepi laut dengan selendang merahnya yang panjang. Selendang itu juga sakti, dan memutar-mutar air sampai ke Kerajaan Naga di bawah sana.',
+          'Nezha menyelam ke dasar laut dan menemukan istana yang berkilau. Di sana ia bertemu Ao Bing, Pangeran Naga muda yang bisa berubah menjadi naga biru.',
+          'Lalu badai datang, dan keduanya salah paham. Mereka mengadu kesaktian di atas ombak besar, sampai keduanya pulang dengan selamat.',
+        ],
+      },
+      {
+        heading: 'Badai Raja Naga',
+        paragraphs: [
+          'Ayah Ao Bing, sang Raja Naga, sangat marah. Ia mengirim awan gelap dan hujan lebat, dan air naik di jalan-jalan Chentang. Nezha membentangkan selendang merahnya seperti payung besar di atas warga kota.',
+          'Lalu ia melakukan sesuatu yang sangat berani. Ia merelakan gelangnya, selendangnya, dan semua kesaktiannya agar hujan berhenti. Awan pun terbuka, dan kota itu selamat.',
+        ],
+      },
+      {
+        heading: 'Pahlawan teratai',
+        paragraphs: [
+          'Taiyi tidak melupakan muridnya yang pemberani. Di sebuah danau di langit, ia mengirim kelopak-kelopak cahaya ke dalam teratai raksasa. Teratai itu mekar, dan berdirilah Nezha, dengan baju zirah baru dari kelopak bunga, tombak api, dan dua roda menyala untuk terbang!',
+          'Nezha terbang tinggi di atas awan untuk menemui Raja Naga lagi. Kali ini ia tidak bertarung. Ia hanya menangkis dan meniup badai menjauh. Raja Naga menundukkan kepala, Nezha pun menunduk, dan mereka semua berteman.',
+        ],
+      },
+      {
+        heading: 'Penjaga Chentang',
+        paragraphs: [
+          'Malam itu Chentang mengadakan pesta besar dengan genderang, tarian, lampion, dan kembang api untuk penjaga mudanya.',
+          'Ketika langit merona merah muda, Ao Bing datang terbang di atas atap-atap rumah. Berdampingan, anak di atas roda api dan naga biru itu terbang menuju matahari terbit, siap untuk petualangan baru.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta seru tentang legenda ini',
+    facts: [
+      'Nezha adalah salah satu pahlawan dalam “Penobatan Para Dewa” (Fengshen Yanyi), novel Tiongkok terkenal dari masa Dinasti Ming, sekitar 400 tahun lalu. Cerita kami adalah versi lembutnya.',
+      'Dalam novel itu ia membawa empat pusaka yang sama seperti di sini: Gelang Semesta, selendang merah, Tombak Ujung Api, dan Roda Api Angin.',
+      'Nezha juga muncul dalam “Perjalanan ke Barat”, tempat ia bertemu Raja Kera.',
+      'Karena ia melaju sangat cepat dengan rodanya, sebagian sopir taksi, truk, dan bus menaruh patung kecil Nezha di kendaraan mereka.',
+    ],
+  },
+});
