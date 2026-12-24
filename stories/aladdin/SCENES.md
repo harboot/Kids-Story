@@ -43,6 +43,7 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - `moon-hall.js` — `createMoonHall` (aula istana di malam hari, dipan, tempat lampu, tirai lewat `curtain`), bisa dipakai lagi untuk scene 9.
   `clues.js` — huruf Z, jejak kaki, badai bantal, dan gambar bayangan.
 - Pose `sleep` (mata tertutup) dan `sneak` ada di `people.js` untuk semua tokoh.
+- `hideout.js` — `createHideout` (reruntuhan kuil di gurun, kursi besar, benda sihir). `night-tricks.js` — gelembung, kawanan buku, topi sulap, selimut.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -93,6 +94,13 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Rumah Penyihir (`L.magician`) adalah tempat sembunyinya di depan tirai; setelah pembukaan `palm` selalu 1 dan lampu mengikuti pergelangannya.
 - Jejak kaki memakai jalur yang sama dengan jalan Penyihir (`ROUTE`).
 
+### Scene 9: The Sleepy Magician (`sleepy-magician`)
+
+- Penyihir tidak pernah bangun: `sit` dan `sleep` diisi tiap frame, dan ketukan memakai reaksi sendiri (`stir`), bukan reaksi tokohnya.
+- Lampu adalah satu objek yang berpindah dari pangkuan Penyihir ke tangan kanan Aladdin (`holdLamp()`); setelah pembukaan `palm` = 1, jadi aksi
+  yang memakai kedua tangan harus menurunkan `palm`. Asap jin selalu mulai dari corong lampu.
+- Sisi depan (z > 6,2) tetap terbuka; tiang kuil hanya di samping dan belakang.
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

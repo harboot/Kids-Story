@@ -118,6 +118,14 @@ export const SOUNDS = Object.freeze({
   armour: [noise(82, 76, .2, .02, 0, 3, .01), tone(58, 64, .4, .022, .08, .06), ...[.7, .95, 1.3, 1.5].map((at, i) => tone(93 + i % 2 * 3, 98, .1, .02, at, .01))],
   mice: Array.from({ length: 9 }, (_, i) => tone(92 + i * 5 % 7, 96 + i * 3 % 5, .07, .017, i * .2, .006)),
   candles: [noise(70, 86, 1, .016, 0, .8, .3), ...bell([78, 82, 86, 90, 94], .015, { step: .2, duration: .7 })],
+  snort: [noise(50, 66, .3, .034, 0, 1.4, .02), noise(64, 48, .5, .028, .35, 1.2, .05), tone(48, 43, .6, .024, .4, .05)],
+  pop: [tone(70, 94, .08, .034, 0, .004), noise(90, 70, .15, .024, .02, 1, .004), ...bell([86, 93, 98], .015, { step: .09, duration: .6 })],
+  books: [...Array.from({ length: 10 }, (_, i) => noise(72 + i % 3 * 5, 62, .12, .024, i * .17, .9, .02)), ...bell([74, 78, 81, 86], .014, { step: .4, duration: .7 })],
+  hat: [...[74, 78, 81].map((pitch, i) => tone(pitch, pitch, .14, .024, i * .12, .005)), tone(86, 86, .7, .024, .38, .01), ...bell([90, 93, 98, 93, 90, 98], .014, { step: .26, duration: .6 })],
+  owl: [tone(62, 60, .3, .036, 0, .06), tone(62, 59, .6, .036, .45, .06), ...[1.2, 1.45, 1.7].map(at => noise(60, 74, .16, .022, at, .8, .03))],
+  potions: [81, 88, 84, 91, 86, 93, 79, 90].map((pitch, i) => tone(pitch, pitch, .3, .018, i * .16, .003)),
+  snake: [74, 75, 78, 79, 78, 75, 74, 72, 74].map((pitch, i) => tone(pitch, pitch + (i % 3 === 1 ? 1 : 0), .3, .022, i * .28, .04)),
+  cactus: [[62, 66, 69], [67, 70, 74], [62, 69, 78]].flatMap((chord, i) => chord.map(pitch => tone(pitch, pitch, .75, .013, i * .8, .1))),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

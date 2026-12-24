@@ -6,6 +6,7 @@ import { metadata } from './metadata.js';
 import { createLampGoneScene } from './lamp-gone-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createPrincessScene } from './princess-scene.js';
+import { createSleepyScene } from './sleepy-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
 
 export default {
@@ -20,6 +21,7 @@ export default {
       { id: 'princess', build: createPrincessScene },
       { id: 'new-palace', build: createPalaceScene },
       { id: 'lamp-gone', build: createLampGoneScene },
+      { id: 'sleepy-magician', build: createSleepyScene },
     ] };
   },
 };
