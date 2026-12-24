@@ -4,20 +4,36 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 
 ## Aturan
 
-- Desain sendiri, bukan tampilan film: putri duyung berambut emas dengan ekor aqua, kakak Coral dan Pearl, pangeran, dan penyihir laut yang lembut (putri duyung tua dengan tongkat kerang, bukan wanita gurita).
 - Di akhir cerita putri duyung menjadi peri udara. Tanpa pertarungan, tanpa pernikahannya dengan pangeran, tanpa bagian keras dari versi Andersen.
-- Scene 2: putri duyung tidak mengangkat benda; benda bereaksi saat ia tiba.
-- Gerak cerita memakai kontrak `{ weight, swim, position, yaw }`, bukan `core/story-travel.js`.
+
+## Kamera
+
 - Kamera bermain: `camera.js`. Benda baru tidak boleh berada di jalur putarannya.
 
-## Set yang dipakai ulang
+## Tokoh
 
-- Scene 2 memakai dasar laut scene 1 (`createSeaFloor` dengan `seed` dan `clear`). Scene 6 memakai pantai scene 5.
-- Scene 10 terdiri dari dua lapis: laut di bawah, awan di atas.
-
-## Tokoh dan hewan
-
+- Desain sendiri, bukan tampilan film: putri duyung berambut emas dengan ekor aqua, kakak Coral dan Pearl, pangeran, dan penyihir laut yang lembut (putri duyung tua dengan tongkat kerang, bukan wanita gurita).
+- Gerak cerita memakai kontrak `{ weight, swim, position, yaw }`, bukan `core/story-travel.js`.
 - Semua tokoh dibangun oleh `figure.js` (tubuh dan pakaian) dan `figure-head.js` (wajah, rambut, topi) di atas rig Universal Humanoid. Satu mesh per sendi dengan warna per titik: sekitar 20 mesh per tokoh.
 - Tambahan pakaian ditulis di `costume` (daftarnya di `createFigure`), di samping config humanoid biasa. Panggil `character.life(dt)` setelah `character.reset()` supaya tokoh berkedip dan rambutnya berayun; `life(dt, true)` menutup matanya.
 - Ekor putri duyung ada di `tail.js`; ikan, lumba-lumba, dan hiu memakai `creature-shapes.js`; alat bentuknya di `sculpt.js`.
 - `fine: true` membangun bentuk yang sama jauh lebih halus untuk AR; scene memakai versi bersegi yang ringan.
+
+## Scene
+
+### Scene 2: Treasures from Above (`treasures`)
+
+- Putri duyung tidak mengangkat benda; benda bereaksi saat ia tiba.
+- Memakai dasar laut scene 1 (`createSeaFloor` dengan `seed` dan `clear`).
+
+### Scene 6: The Palace by the Sea (`palace`)
+
+- Memakai pantai scene 5.
+
+### Scene 10: Daughter of the Air (`air`)
+
+- Dua lapis: laut di bawah, awan di atas.
+
+## Penutup dan AR
+
+- `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.

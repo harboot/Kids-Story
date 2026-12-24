@@ -13,17 +13,49 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - Titik tetap dan putar di tempat (`rotateInPlace`): scene 2, 4, 5, 6, 7, 10.
 - Orbit biasa: scene 1; scene 3 mengitari Samosir di tempat bermainnya (`PLAY`, `orbitGround`); scene 8 dan 9 dengan keyframe ringan.
 
-## Set
+## Modul bersama
 
-- Scene 1: `createValley({ lowerRiver: true, forest: true })`, tanpa desa (`FOREST_BANDS`); tepiannya `river-garden.js`.
-- Scene 2: `hut.js`. Scene 3: `home-yard.js` dan `buffalo.js`; bukit tertinggi di kanan belakang adalah bukit yang nanti didaki.
-- Scene 4: satu-satunya scene desa dengan 13 rumah Bolon. Scene 7 memakai halaman yang sama; dua rumah di belakangnya dihilangkan (`omitHouses`) untuk kamera.
-- Scene 5: `meadow.js`. `dragonfly.js` dipakai scene 5 dan 6.
-- Scene 8: `bridge.js` dan `createLakeWeather` dengan `FLOOD_TIMELINE`; air naik sampai 0,78 dan selalu di bawah Ibu dan Samosir.
-- Scene 9: cuaca `LAKE_SCENE_TIMELINE`. Selama bermain permukaan danau tetap pada tinggi akhir cerita, juga saat hujan dipanggil lagi.
-- Scene 10: `island-shore.js` dan `island-boats.js`.
+- `dragonfly.js`: scene 5 dan 6. Halaman desa scene 4 dipakai lagi di scene 7.
 
-## Halaman bacaan dan AR
+## Scene
+
+### Scene 1: The Golden Fish (`fishing`)
+
+- `createValley({ lowerRiver: true, forest: true })`, tanpa desa (`FOREST_BANDS`); tepiannya `river-garden.js`.
+
+### Scene 2: The Promise (`promise`)
+
+- `hut.js`.
+
+### Scene 3: A Happy Home (`home`)
+
+- `home-yard.js` dan `buffalo.js`; bukit tertinggi di kanan belakang adalah bukit yang nanti didaki.
+
+### Scene 4: A Lunch for Father (`lunch`)
+
+- Satu-satunya scene desa dengan 13 rumah Bolon.
+
+### Scene 5: Just One Bite (`nibble`)
+
+- `meadow.js`.
+
+### Scene 7: Mother’s Sadness (`warning`)
+
+- Dua rumah di belakang halaman dihilangkan (`omitHouses`) untuk kamera.
+
+### Scene 8: The Great Rain (`flood`)
+
+- `bridge.js` dan `createLakeWeather` dengan `FLOOD_TIMELINE`; air naik sampai 0,78 dan selalu di bawah Ibu dan Samosir.
+
+### Scene 9: A Lake and an Island (`lake`)
+
+- Cuaca `LAKE_SCENE_TIMELINE`. Selama bermain permukaan danau tetap pada tinggi akhir cerita, juga saat hujan dipanggil lagi.
+
+### Scene 10: Samosir’s Island (`island`)
+
+- `island-shore.js` dan `island-boats.js`.
+
+## Penutup dan AR
 
 - `reading.js`. Latar di teksnya harus cocok dengan scene (sungai hutan, gubuk, beringin, pelukan Ibu).
 - AR (`ar-adapter.js`, `ar-fish.js`): ikan mas berenang di lantai seolah-olah air dan melompat. Hanya lingkaran riak, tanpa air dan percikan (pengguna, 2026-12-23).
