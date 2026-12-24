@@ -24,6 +24,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'princess',
   title: 'Princess Badra',
   text: 'In the palace garden, Aladdin met Princess Badra. He gave her a jewel from the secret cave, and it sparkled like a star. They laughed and played all day, and soon they were best friends.',
+}), Object.freeze({
+  id: 'new-palace',
+  title: 'A Palace in One Night',
+  text: 'One starry night, Aladdin wished for a new home for his mother. The genie waved his arms, and a palace flew together piece by piece. When the sun came up, it sparkled like a crown on the hill!',
 })]);
 
 export const metadata = Object.freeze({

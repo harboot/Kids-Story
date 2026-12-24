@@ -38,6 +38,8 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
 - `garden.js` — `createGarden` (pelataran, kolam panjang, istana, hewan; `bloom` membuka bunga). `jewel-magic.js` — permata hadiah, bunga raksasa,
   kelopak, dan pelangi.
+- `new-palace.js` — `createNewPalace`, istana mini, bola cat, dan takhta. `night-hill.js` — `createNightHill` (bukit di atas kota, malam ke pagi,
+  benda yang bisa diketuk). `addLawn` ada di `garden.js`.
 - `music.js` — band gurun kecil (kecapi, seruling, siter, gendang tangan) dalam tangga nada hijaz, tanpa bas, dawai, atau akor lembut.
 
 ## Scene
@@ -75,6 +77,13 @@ Kategori Fairy Tales. Sepuluh scene direncanakan; yang sudah dibuat ada di `meta
 - Saat menari keduanya berputar mengelilingi `dance.centre`; Aladdin mulai dan berakhir tepat di (0, 0).
 - Rumput lebih gelap daripada daun, dengan bercak tanah (keputusan pengguna untuk semua cerita).
 
+### Scene 7: A Palace in One Night (`new-palace`)
+
+- Istana terdiri dari 14 potong yang diatur satu angka, `palace.built`; `hill.day` mengubah malam menjadi pagi (langit, lampu, kabut, kota).
+- Warna kubah diatur `palace.scheme`; tiap kubah diberi nama supaya tidak digabung dan warnanya boleh berubah.
+- Sisi depan bukit (z > 5,5) harus tetap terbuka: kamera pembukaan mundur sampai ke sana.
+- Pinggul Aladdin saat duduk tetap di ketinggian berdiri, jadi takhta setinggi itu dan punya pijakan kaki.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

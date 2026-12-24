@@ -93,6 +93,20 @@ export const SOUNDS = Object.freeze({
   gazelles: Array.from({ length: 6 }, (_, i) => noise(54 + i % 2 * 5, 48, .1, .03, i * .36, 1.2)),
   lotus: [tone(62, 74, .6, .02, 0, .1), ...bell([74, 81, 86, 88], .018, { step: .24, duration: .9 })],
   turtles: Array.from({ length: 10 }, (_, i) => tone(52 + i % 4 * 3, 50 + i % 4 * 3, .09, .03, i * .2, .006)),
+  build: [noise(48, 38, .3, .03, 0, .9, .01), ...bell([62, 69, 74], .016, { step: .07, duration: .5 })],
+  place: [noise(52, 42, .25, .026, 0, .9, .01), ...bell([67, 72, 79], .016, { step: .07, duration: .5 })],
+  sunrise: [62, 66, 69, 74, 78, 81, 86].map((pitch, i) => tone(pitch, pitch, 2.4 - i * .2, .017, i * .26, .3)),
+  windows: bell([74, 78, 81, 86, 81, 90, 86, 93, 90, 98], .017, { step: .17, duration: .7 }),
+  fireworks: [0, .55, 1.05, 1.6].flatMap((at, i) => [tone(70 + i * 2, 94, .4, .014, at, .03), noise(62, 46, .7, .034, at + .4, .8, .01), noise(94, 88, .8, .012, at + .5, 2, .1)]),
+  paint: [noise(70, 50, .35, .034, 0, .9, .01), ...bell([79, 83, 86, 91], .016, { step: .08, duration: .5 })],
+  throne: [...Array.from({ length: 9 }, (_, i) => tone(55 + i * 2, 53 + i * 2, .09, .03, i * .22, .004)), ...bell([74, 78, 81], .014, { step: .7, duration: .6 })],
+  donkey: [0, .75].flatMap(at => [tone(77, 82, .3, .026, at, .03), tone(62, 58, .38, .032, at + .3, .03)]),
+  fireflies: bell([86, 90, 93, 98, 93, 97, 90, 95], .013, { step: .24, duration: .9 }),
+  crickets: [74, 78, 81, 78, 82, 81, 78, 75, 74].flatMap((pitch, i) => [tone(pitch + 12, pitch + 12, .16, .016, i * .27, .02), noise(98, 98, .05, .008, i * .27 + .13, 4)]),
+  starglobe: [noise(66, 80, 2, .014, 0, 1.4, .5), ...bell([69, 76, 81, 88, 93], .016, { step: .34, duration: 1.1 })],
+  well: [...Array.from({ length: 6 }, (_, i) => noise(66 + i % 2 * 4, 62, .1, .022, i * .2, 1.6)), noise(74, 84, .4, .022, 1.2, .9, .05), ...bell([81, 86, 90], .014, { step: .16, duration: .8 })],
+  hedgehogs: Array.from({ length: 9 }, (_, i) => noise(84 + i % 3 * 3, 78, .07, .022, i * .19, 1.6)),
+  sheep: [[64, 0], [69, .7], [66, 1.4]].flatMap(([pitch, at]) => Array.from({ length: 4 }, (_, i) => tone(pitch + i % 2, pitch - i % 2, .1, .024, at + i * .09, .01))),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

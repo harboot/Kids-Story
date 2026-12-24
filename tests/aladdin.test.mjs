@@ -14,13 +14,15 @@ import { FEAST_INTRO, FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRIC
 import { ROOFTOP } from '../stories/aladdin/rooftop.js';
 import { COURT_INTRO, COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
 import { GARDEN } from '../stories/aladdin/garden.js';
+import { PALACE_INTRO, PALACE_POSE, PALACE_STEPS as N, TRICKS as PALACE_TRICKS, TRICK_CINEMATICS as PALACE_CINEMATICS, palaceGround } from '../stories/aladdin/palace-scene.js';
+import { HILL } from '../stories/aladdin/night-hill.js';
 import { CAVERN } from '../stories/aladdin/cavern.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Aladdin and the Magic Lamp" (stories/aladdin/SCENES.md).
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
-checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -45,6 +47,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`big-feast: the cameras clear the 
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`princess: the cameras clear the princess, the animals and the palace (scale ${scale})`, () => {
   for (const plan of [COURT_INTRO, ...Object.values(COURT_CINEMATICS)]) assertCameraClear(plan, courtGround, 30, scale, COURT_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`new-palace: the cameras clear the genie, the hill and the palace (scale ${scale})`, () => {
+  for (const plan of [PALACE_INTRO, ...Object.values(PALACE_CINEMATICS)]) assertCameraClear(plan, palaceGround, 30, scale, PALACE_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -95,7 +101,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], S.settle, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -285,4 +291,38 @@ test('princess: the animals stay off the ring where the camera turns, and reduce
   for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 9.5, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
   const scene = new THREE.Scene(), built = FACTORIES[5].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
   assert.ok(scene.getObjectByName('Gift jewel').visible);
+});
+
+test('new-palace: the palace comes piece by piece, and night becomes morning; twice', () => {
+  const b = open(6), pieces = b.find('New palace').children.filter(node => /^(Palace|Great|Upper|Main|Left|Right) /.test(node.name)), up = () => pieces.filter(node => node.visible).length;
+  assert.equal(pieces.length, 14);
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(N.build[0] - .1); assert.equal(up(), 0); assert.ok(b.find('Stars').visible && b.find('Moon').visible);
+    to((N.build[0] + N.build[1]) / 2); assert.ok(up() > 5 && up() < 13, `${up()} pieces`);
+    to(N.settle + .5); assert.equal(up(), 14); for (const piece of pieces) assert.ok(Math.abs(piece.position.y) < 1e-6 && piece.scale.x === 1, piece.name);
+    assert.ok(!b.find('Stars').visible && !b.find('Moon').visible && b.find('Sun').position.y > 15);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('new-palace: the tiny palace, the paint and the throne take turns and are put away', () => {
+  const b = open(6), hero = b.target('aladdin'), shown = { tiny: 'Tiny palace', paint: 'Paint balls', throne: 'Throne' }, dome = b.find('Palace dome'), before = dome.material.color.getHex();
+  b.run(N.settle + 1);
+  for (const name of [...PALACE_TRICKS.order, PALACE_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), PALACE_CINEMATICS[name]); hero.onTap({}); b.run(3.6);
+    for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    b.run(PALACE_TRICKS[name].end - 3.6 + .1); for (const thing of [...Object.values(shown), 'Tiny fireworks']) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`); b.run(1);
+  }
+  assert.notEqual(dome.material.color.getHex(), before, 'the domes keep their new colours');
+  b.scene.reset(); assert.equal(dome.material.color.getHex(), before);
+  b.loader.unload();
+});
+
+test('new-palace: the things on the hill stay off the ring where the camera turns, and reduced motion shows the palace', () => {
+  const all = Object.entries(HILL);
+  for (const [i, [name, p]] of all.entries()) { assert.ok(Math.hypot(...p) > 9.5, name); for (const [other, q] of all.slice(i + 1)) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.9, `${name} and ${other}`); }
+  const scene = new THREE.Scene(), built = FACTORIES[6].build({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true }); built.update(1 / 60);
+  assert.ok(scene.getObjectByName('Main dome').visible && !scene.getObjectByName('Stars').visible);
 });

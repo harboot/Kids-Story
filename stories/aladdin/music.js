@@ -32,6 +32,8 @@ const GENIE = theme(4, [D5, D5, G5, D5, G5, D5, A5, D5], '62 62:.5 66:.5 69 66 |
 const FEAST = theme(4, [D5, D5, C5, D5, G5, G5, C5, D5], '74 78:.5 79:.5 81:2 | 81:.5 82:.5 81:.5 79:.5 78 74 | 72 75:.5 79:.5 84 82 | 81:.5 79:.5 78:.5 75:.5 74:2 | 79 82:.5 86:.5 86:2 | 87:.5 86:.5 82:.5 79:.5 82 79 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
 // The princess: a light tune that skips upward, and its answer on another instrument.
 const BADRA = theme(4, [D5, G5, D5, C5, G5, D5], '78:1.5 79:.5 81 86 | 87:.5 86:.5 82 79:2 | 81:1.5 78:.5 75 74 | 72:.5 75:.5 79 84:2 | 82:.5 79:.5 82 86 82 | 81:3 -');
+// The palace grows: every bar starts one step higher than the last.
+const BUILD = theme(4, [D5, G5, D5, C5, G5, D5, C5, D5], '62:.5 66:.5 69 69:.5 66:.5 69 | 67:.5 70:.5 74 74:2 | 69:.5 74:.5 78 78:.5 74:.5 78 | 72:.5 75:.5 79 79:2 | 74:.5 79:.5 82 82:.5 79:.5 82 | 81:.5 78:.5 81:.5 86:.5 86:2 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -93,5 +95,12 @@ export const MUSIC = Object.freeze({
     play(CALL, lead('hasapi', .85), { instrument: 'sulim', tune: 'answer', level: .5, pan: .4 }, zither(.24)),
     play(BADRA, lead('sulim', .75), { ...lead('harp', .45, { pan: .3 }), ...down }, shimmer(.24)),
     play(BADRA, lead('harp', .8), lead('hasapi', .7, { pan: .3, transpose: -12 }), lead('sulim', .3), drums(.5), jingle(.18)),
+  ] }),
+  // One long climb from night to morning: a music box under the stars, then more players join in.
+  'new-palace': piece({ beat: .44, loudness: .017, room: .2, sections: [
+    play(BUILD, { ...lead('glockenspiel', .5) }, breeze(.3), shimmer(.2)),
+    play(BUILD, lead('hasapi', .9), { ...lead('gender', .35), ...down }, { instrument: 'woodblock', level: .35, pan: -.4, hits: [[0, 74], [1, 79, .5, .6], [2, 74], [2.5, 79, .5, .5], [3, 79, .5, .7]] }),
+    play(GENIE, lead('bassoon', .6), { ...lead('hasapi', .5, { pan: .3 }) }, drums(.6)),
+    play(BUILD, lead('sulim', .75), lead('hasapi', .6, { pan: .3 }), lead('glockenspiel', .2), drums(.8), jingle(.2), { instrument: 'gong', level: .35, every: 4, hits: [[0, 50, 6]] }),
   ] }),
 });
