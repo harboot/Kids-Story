@@ -9,6 +9,7 @@ import { BITTEN, HATCH_INTRO, HATCH_LAYOUT as HL, HATCH_POSE, HATCH_STEPS as HS,
 import { FEAST_INTRO, FEAST_LAYOUT as FL, FEAST_POSE, FEAST_STEPS as FS, ROUND, WONDERS as FEAST_WONDERS, WONDER_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/egg-to-butterfly/feast-scene.js';
 import { GROWING_INTRO, GROWING_LAYOUT as GL, GROWING_POSE, GROWING_STEPS as GS, SIZE, WONDERS as GROWING_WONDERS, WONDER_CINEMATICS as GROWING_CINEMATICS, growingGround } from '../stories/egg-to-butterfly/growing-scene.js';
 import { RAIN_INTRO, RAIN_LAYOUT as RL, RAIN_POSE, RAIN_STEPS as RS, WONDERS as RAIN_WONDERS, WONDER_CINEMATICS as RAIN_CINEMATICS, rainGround } from '../stories/egg-to-butterfly/rain-scene.js';
+import { HANGING_INTRO, HANGING_LAYOUT as JL, HANGING_POSE, HANGING_STEPS as JS, PAD_X, UNDER, WONDERS as HANGING_WONDERS, WONDER_CINEMATICS as HANGING_CINEMATICS, orchardGround } from '../stories/egg-to-butterfly/hanging-scene.js';
 import { beakAt } from '../stories/egg-to-butterfly/bird.js';
 import { LEAF } from '../stories/egg-to-butterfly/puddle.js';
 import { VIEW_KEEP } from '../stories/egg-to-butterfly/overlook.js';
@@ -22,7 +23,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "From Egg to Butterfly" (stories/egg-to-butterfly/PLAN.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums|owl|squirrel|swing|chime|blossoms)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of [EGG_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, eggGround, 30, scale, EGG_POSE);
@@ -30,6 +31,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden
   for (const plan of [FEAST_INTRO, ...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
   for (const plan of [GROWING_INTRO, ...Object.values(GROWING_CINEMATICS)]) assertCameraClear(plan, growingGround, 30, scale, GROWING_POSE);
   for (const plan of [RAIN_INTRO, ...Object.values(RAIN_CINEMATICS)]) assertCameraClear(plan, rainGround, 30, scale, RAIN_POSE);
+  for (const plan of [HANGING_INTRO, ...Object.values(HANGING_CINEMATICS)]) assertCameraClear(plan, orchardGround, 30, scale, HANGING_POSE);
 });
 test('every scene has its own music for several instruments', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 
@@ -48,10 +50,10 @@ test('a Learning story: Mila and Otto are in every scene, and the camera turns r
     assert.equal(b.scene.humanView, undefined, 'a tap on Otto only plays his animation (user, 2026-12-24)');
     b.loader.unload();
   });
-  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]); assert.deepEqual(RAIN_POSE.target, [...RL.middle]);
+  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]); assert.deepEqual(RAIN_POSE.target, [...RL.middle]); assert.deepEqual(HANGING_POSE.target, [...JL.middle]);
 });
 
-for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle], [4, RAIN_POSE, RS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
+for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle], [4, RAIN_POSE, RS.settle], [5, HANGING_POSE, JS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
   for (const [x, z, , size] of FLOWERS) assert.ok(Math.hypot(x, z) - size * 1.1 > PORTRAIT_SCALE * 5.04 + .4, `flower at ${x}, ${z}`);
   for (const [x, z] of MILKWEEDS) assert.ok(Math.hypot(x, z) > CLEAR + 3);
   const b = open(index); b.run(settle + 1); b.scene.scene.updateMatrixWorld(true);
@@ -228,7 +230,7 @@ test('feast: her mouth is where the leaf disappears', () => {
   b.loader.unload();
 });
 
-for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS], ['rain', 4, RS, RAIN_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
+for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS], ['rain', 4, RS, RAIN_WONDERS], ['hanging', 5, JS, HANGING_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
   const b = open(index), nodes = [], mila = b.find('Mila'), p = new THREE.Vector3(); b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const parts = mila.children.filter(node => /^Mila (part|head)$/.test(node.name)), place = node => { mila.updateWorldMatrix(true, true); return node.getWorldPosition(new THREE.Vector3()); };
   let last = parts.map(place), turns = nodes.map(node => node.quaternion.clone()), was = nodes.map(() => false), shown = false;
@@ -330,4 +332,36 @@ test('rain: the boat, the flower and the little rainbow take turns', () => {
 test('rain: with reduced motion the bird is gone and the rainbow is out', () => {
   const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Rainbow').visible && !scene.scene.getObjectByName('Bird shadow').visible);
+});
+
+test('hanging: she walks round the twig, spins her silk and hangs like a J; twice', () => {
+  const b = open(5), tail = () => b.at('Mila part'), knot = () => b.find('Silk knot').scale.x;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(JS.look[0]); assert.ok(b.at('Mila head').y > 6.3, 'on top of the twig'); assert.ok(knot() < .01);
+    to(JS.spin[0] + .2); const at = b.at('Mila head'); assert.ok(Math.hypot(at.x - PAD_X, at.y - UNDER) < .4, `she spins where the pad is (${at.toArray().map(n => n.toFixed(2))})`);
+    to(JS.drop[0] - .05); assert.equal(knot(), 1); assert.ok(tail().distanceTo(new THREE.Vector3(...JL.pad)) < .2, `her last feet hold the pad (${tail().toArray().map(n => n.toFixed(2))})`); assert.ok(b.at('Mila head').y > 5.2);
+    to(JS.settle + .5); assert.ok(tail().distanceTo(new THREE.Vector3(...JL.pad)) < .2, 'she never lets go of it');
+    const parts = b.find('Mila').children.filter(node => node.name === 'Mila part').map(node => node.position), head = b.at('Mila head'), low = Math.min(...parts.map(p => p.y));
+    assert.ok(low < UNDER - 2 && head.y > low + .15 && head.x < PAD_X - .7, `the hook of the J (${head.toArray().map(n => n.toFixed(2))}, lowest ${low.toFixed(2)})`);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('hanging: the letters, the fireflies and the trapeze take turns', () => {
+  const b = open(5), mila = b.target('mila'), lit = new THREE.Matrix4(), glow = () => { b.find('Fireflies').getMatrixAt(0, lit); return lit.elements[0] ** 2 + lit.elements[5] ** 2 > .02; };
+  assert.equal(mila.cinematic(), null, 'not during the opening');
+  b.run(JS.settle + 1); const home = b.at('Mila head');
+  for (const name of [...HANGING_WONDERS.order, HANGING_WONDERS.order[0]]) {
+    assert.equal(mila.cinematic(), HANGING_CINEMATICS[name]); mila.onTap({}); b.run(4);
+    assert.equal(glow(), name === 'fireflies'); if (name === 'trapeze') assert.ok(b.at('Mila head').y > 7.5, 'over the twig');
+    b.run(HANGING_WONDERS[name].end - 3); assert.ok(b.at('Mila head').distanceTo(home) < .4, 'home again'); assert.equal(glow(), false);
+  }
+  b.loader.unload();
+});
+
+test('hanging: with reduced motion she already hangs from her silk', () => {
+  const scene = FACTORIES[5].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Silk pad').visible && scene.scene.getObjectByName('Mila head').position.y < 4.6);
 });

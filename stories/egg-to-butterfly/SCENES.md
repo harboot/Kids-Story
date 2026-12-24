@@ -57,3 +57,12 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - Dalam cerita burung hanya mencari dan pergi. Ia tidak pernah menyentuh Mila.
 - `WONDERS`: `boat`, `flower`, `slide`. Perahu dan pelangi memakai `mila.curl.at`.
 - `hold(t, [a, b], tepi)` baru kembali ke 0 pada `b + tepi`; akhir aksi harus sesudah itu, supaya tidak ada lompatan.
+
+## Scene 6 — Hanging Upside Down (`hanging-scene.js`, `orchard.js`)
+
+- `orchard.js` dibuat untuk scene 6 sampai 8, yang memakai ranting yang sama: `HEART` pusat kamera, `createLimb` garis tengah dahan dan tebalnya,
+  `FLOOR` tanah jauh di bawah. Dahan harus tetap di atas y 7 di tempat lingkaran kamera lewat; kamera tidak pernah lebih tinggi dari y 6,1 di sana.
+- Lintasan Mila: atas dahan → memutar di depan ujungnya → bawah ranting. `footing` di `caterpillar.js` membalik kakinya di sisi bawah.
+- `[PAD_X, UNDER, 0]` adalah tempat kaki belakangnya memegang sutra (`Silk pad`). Kepompong di scene 7 menggantung di titik yang sama.
+- Huruf digambar di `LETTERS` dari bantalan ke bawah, titik terakhir adalah kepala. `sway` ayunan ke samping, `turn` putaran mengelilingi ranting.
+- `light(k)`: matahari terbenam (0) ke senja (1). `WONDERS`: `letters`, `fireflies`, `trapeze`.
