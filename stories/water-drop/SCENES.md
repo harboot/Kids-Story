@@ -76,3 +76,13 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `river.js` — `riverX`, `riverY`, `valleyAt`, `lowAt` (bentuk daratan), `createRiverLand`, `createFlow` (buih, kabut, lingkaran; `roar`).
 - `river-friends.js` — `RIVER_PLACES`, dan `createToys` (perahu daun: `sail`; air mancur: `lift`).
 - `TRICKS`: `boat`, `fountain`, `leaps` (dua kali menyelam dan salto di antara `spots`).
+
+## Scene 8 — Water for the Village (`village-scene.js`)
+
+- Plip tetap di tengah; daratan (`fields.object`) bergeser sepanjang x sejauh `VILLAGE_LAYOUT.way`. Bagian depan kiri harus bebas benda
+  tinggi, karena kamera datang dari sana.
+- `fields.js` — `createFields` (`wet` 0..1: lumpur ke air, padi kuning ke hijau dan lebih tinggi; `riceMayGrow` tempat tanpa padi),
+  `createPondFlowers` (`bloom`).
+- `villagers.js` — `createVillager` (warga seperti boneka kayu, bisa dipakai di scene 9 dan 10), `VILLAGE_PLACES`, `state.wheel` dan
+  `state.busy`, `createWashToys` (ember dan gelembung sabun).
+- `TRICKS`: `bucket`, `bloom`, `bubble`.
