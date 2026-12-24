@@ -26,6 +26,9 @@ const WALTZ = theme(3, [C, C, G, G, G, G, C, C], '67 72 76 | 79:2 79 | 79 77 74 
 // Midnight: her tune, out of breath, with the clock ticking under it.
 const CHASE = theme(4, [Am, E, Am, Dm, Am, F, E, Am], '69:.5 71:.5 72:.5 74:.5 76 72 | 76:.5 74:.5 71:.5 68:.5 71:2 | 69:.5 71:.5 72:.5 74:.5 76 81 | 77:1.5 76:.5 74:2 | 76:.5 77:.5 76:.5 74:.5 72 69 | 72:.5 74:.5 72:.5 69:.5 65:2 | 68:.5 71:.5 74:.5 76:.5 74 71 | 69:3 -');
 
+// The way home at dawn: light steps and the first birds.
+const DAWN = theme(4, [F, C, Dm, Am, F, C, G, C], '72:1.5 74:.5 77 81 | 79:3 76 | 77 74 69:2 | 72:3 - | 77 81 84 81 | 79 76 72:2 | 74 79 77 71 | 72:3 -');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
@@ -84,5 +87,11 @@ export const MUSIC = Object.freeze({
     play(WISH, lead('musicBox', .6), harp(.3), second('horn', .24), clockwork(.08)),
     play(CINDERS, lead('oboe', .5), second('choir', .2), tiptoe(.4), clockwork(.12)),
     play(CHASE, lead('fiddle', .45), lead('bassoon', .4, { transpose: -24, ...right }), march(.35), clockwork()),
+  ] }),
+  pumpkin: piece({ beat: .46, loudness: .018, sections: [
+    play(CINDERS, lead('clarinet', .5), second('cello', .28), tiptoe(.3)),
+    play(DAWN, lead('whistle', .4), harp(.3), tiptoe(.4)),
+    play(WISH, lead('musicBox', .7), second('choir', .18), harp(.26)),
+    play(DAWN, lead('oboe', .5), lead('glockenspiel', .2, { transpose: 12, ...right }), tiptoe(.4), second('horn', .22)),
   ] }),
 });

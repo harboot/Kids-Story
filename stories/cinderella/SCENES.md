@@ -39,6 +39,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `coach.js` — kereta terbuka keluarga tiri dengan dua kuda dan kursi (`seats`).
 - `ballroom.js` — aula bundar istana (`BALLROOM`, `stairY`, tamu yang berdansa dengan `guests.dance`, `createFireworks`).
 - `stairs.js` — tangga dan halaman istana, menara jam (`STAIRS`, `stairsY`, `stepSpot`, `tower.ring`, `tower.strike()`, `fountain.dance`, `NUMERALS`).
+- `forest.js` — jalan hutan saat fajar (`FOREST`, `createForest` dengan `rabbits.gather`, `createFawn`).
 - `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
 - `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
@@ -98,6 +99,14 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - Sihir belum hilang di sini: kereta dan gaun tetap utuh sampai scene berikutnya.
 - `WONDERS`: `numbers` (angka jam mengelilinginya), `rose` (tikus membawa sepatu dari mawar), `fountain` (air mancur ikut menari).
 
+### Scene 8: Only a Pumpkin (`pumpkin`)
+
+- File: `pumpkin-scene.js`. Kebalikan scene 4 dan 5: `coach.grow` dan `coach.awake` turun ke 0, dan `ball` bertukar dengan `cinderella`.
+  Mulai di sini keenam tikus tampil lagi.
+- Cinderella tidak membawa sapu (`createPerson(..., { broom: false })`), karena kedua tangannya memeluk sepatu kaca yang tersisa
+  (pose `hug`).
+- `WONDERS`: `rainbow` (cahaya fajar lewat sepatu menjadi pelangi), `roll` (labu menggelinding dengan tikus di atasnya, `coach.roll`), `friends` (anak rusa dan kelinci).
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
