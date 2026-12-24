@@ -74,6 +74,15 @@ export const SOUNDS = Object.freeze({
   ducks: [...Array.from({ length: 3 }, (_, i) => tone(60, 55, .13, .034, i * .2, .01)), ...Array.from({ length: 6 }, (_, i) => tone(84 + i % 2 * 3, 88, .06, .022, .7 + i * .13, .01))],
   cabin: [noise(56, 62, .4, .02, 0, 2, .05), tone(67, 67, .2, .026, .5), tone(72, 72, .2, .026, .7), tone(76, 76, .4, .026, .9)],
   swallows: Array.from({ length: 9 }, (_, i) => tone(90 + i * 4 % 7, 95 - i * 3 % 5, .07, .02, i * .13 + (i > 4 ? .2 : 0), .01)),
+  soak: [tone(72, 50, .7, .028, 0, .04), noise(74, 56, .9, .022, .1, .8, .1)],
+  drink: Array.from({ length: 9 }, (_, i) => tone(48 + i * 3, 56 + i * 3, .14, .028, i * .2, .02)),
+  sprout: [tone(60, 79, .8, .026, 0, .1), ...bell([79, 84, 88], .022, { step: .14, duration: .5 })],
+  worm: [tone(57, 64, .22, .028, 0, .04), tone(64, 57, .22, .028, .25, .04), tone(57, 69, .3, .028, .5, .04)],
+  mole: Array.from({ length: 8 }, (_, i) => noise(58 + i % 2 * 6, 50, .13, .034, i * .2, 1.2, .01)),
+  glowworms: bell([91, 86, 88, 93, 96], .016, { step: .22, duration: .9 }),
+  ants: Array.from({ length: 12 }, (_, i) => tone([72, 76, 79, 76][i % 4], [72, 76, 79, 76][i % 4], .06, .024, i * .16, .005)),
+  mouse: [tone(91, 97, .08, .024, 0, .01), tone(93, 99, .08, .024, .14, .01), tone(91, 98, .16, .024, .4, .01)],
+  ammonite: bell([55, 62, 67, 74, 79], .026, { step: .22, duration: 1 }),
   lighthouse: [tone(48, 48, .7, .034, 0, .08), tone(55, 55, .7, .024, 0, .08), ...bell([79, 86, 91], .018, { step: .2, duration: .6 })],
 });
 
