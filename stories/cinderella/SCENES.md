@@ -41,6 +41,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `stairs.js` — tangga dan halaman istana, menara jam (`STAIRS`, `stairsY`, `stepSpot`, `tower.ring`, `tower.strike()`, `fountain.dance`, `NUMERALS`).
 - `forest.js` — jalan hutan saat fajar (`FOREST`, `createForest` dengan `rabbits.gather`, `createFawn`).
 - `parlour.js` — ruang tamu bersisi delapan (`PARLOUR`, `PARLOUR.chair`), jadi kamera bisa berputar penuh di dalam ruangan.
+- `bower.js` — taman pernikahan (`BOWER`, `bells.ring`, `maypole.spin`, `createFlock` untuk merpati yang membentuk hati).
 - `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
 - `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
@@ -115,6 +116,12 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
   diperbarui. Sesudah opening Cinderella memakai keduanya (`Worn slipper`).
 - `WONDERS`: `tap` (sepatu menari sendiri), `sleigh` (tikus menarik sepatu sebagai kereta luncur), `memory` (gaun pesta kembali untuk satu waltz).
 
+### Scene 10: Happily Ever After (`wedding`)
+
+- File: `wedding-scene.js`. Cinderella memakai `ball` ditambah kerudung dan mahkota mawar (`dressBride`); buketnya di tangan kanan (`show`).
+- Keluarga tiri meminta maaf dan dimaafkan; jangan membuat mereka dihukum atau diusir.
+- `WONDERS`: `bouquet` (ibu tiri yang menangkap buket), `doves` (merpati membentuk hati), `round` (semua menari melingkari pengantin).
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).

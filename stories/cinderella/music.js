@@ -29,6 +29,9 @@ const CHASE = theme(4, [Am, E, Am, Dm, Am, F, E, Am], '69:.5 71:.5 72:.5 74:.5 7
 // The way home at dawn: light steps and the first birds.
 const DAWN = theme(4, [F, C, Dm, Am, F, C, G, C], '72:1.5 74:.5 77 81 | 79:3 76 | 77 74 69:2 | 72:3 - | 77 81 84 81 | 79 76 72:2 | 74 79 77 71 | 72:3 -');
 
+// The wedding: her own tune at last in a major key.
+const JOY = theme(4, [C, F, G, C, F, Dm, G, C], '76:1.5 77:.5 79 84 | 81:1.5 79:.5 77:2 | 74:1.5 76:.5 77 83 | 84:3 - | 84:1.5 83:.5 81 79 | 77 81 74:2 | 71 74 79 77 | 72:3 -');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
@@ -99,5 +102,11 @@ export const MUSIC = Object.freeze({
     play(SISTERS, lead('bassoon', .7), { instrument: 'clarinet', tune: 'reply', level: .5, ...right }, tiptoe(.45), tick()),
     play(CINDERS, lead('oboe', .5), harp(.28), second('cello', .24)),
     play(GLOW, lead('fiddle', .45), lead('glockenspiel', .22, { transpose: 12, ...right }), harp(.3), second('horn', .22)),
+  ] }),
+  wedding: piece({ beat: .43, sections: [
+    play(JOY, lead('trumpet', .45), second('horn', .28), march(.32), harp(.24)),
+    play(GLOW, lead('voice', .5), harp(.32), second('choir', .2), tiptoe(.35)),
+    play(JOY, lead('oboe', .5), lead('glockenspiel', .22, { transpose: 12, ...right }), tiptoe(.45), second('cello', .24)),
+    play(JOY, lead('fiddle', .5), lead('trumpet', .25, right), second('horn', .24), harp(.3), march(.28)),
   ] }),
 });
