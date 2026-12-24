@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'morning',
   title: 'Good Morning, Hive!',
   text: 'Buzz, buzz! The sun peeks into the hive and little Bibi wakes up. Good morning, Queen Bee!',
+}), Object.freeze({
+  id: 'flight',
+  title: 'The First Flight',
+  text: 'One, two, three, fly! Bibi leaves the hive for the very first time. The world is so big!',
 })]);
 export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'Bees and Honey',
   canvasLabel: 'Bees and Honey interactive 3D story', scenes });
