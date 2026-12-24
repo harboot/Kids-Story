@@ -122,6 +122,12 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - Keluarga tiri meminta maaf dan dimaafkan; jangan membuat mereka dihukum atau diusir.
 - `WONDERS`: `bouquet` (ibu tiri yang menangkap buket), `doves` (merpati membentuk hati), `round` (semua menari melingkari pengantin).
 
+## Penutup dan AR
+
+- File: `reading.js`, `ar-adapter.js`.
+- Program AR ada di `AR_CINDERELLA_STEPS`. Dua figur (`cinderella` tanpa sapu, `ball`) berdiri di tempat yang sama dan bertukar pada `AR_CHANGE_SWAP`, saat cahaya menutupi keduanya sepenuhnya.
+- Hanya Cinderella dan sepatu kacanya; jangan menambah lantai, ibu peri, atau benda lain.
+
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Thumbnail (sementara memakai logo bersama).

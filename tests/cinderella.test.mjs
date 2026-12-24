@@ -70,6 +70,7 @@ function open(index = 0) {
 test('a fairy tale: Cinderella is in every scene, and the camera turns round her', () => {
   assert.equal(storyMetadata.cinderella.category, 'fairy-tales');
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const b = open(index); b.run(16); const { position } = b.target('cinderella').object;
     assert.ok(Math.hypot(position.x - b.scene.target[0], position.z - b.scene.target[2]) < .1, entry.id);
     b.loader.unload();
