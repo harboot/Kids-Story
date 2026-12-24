@@ -25,7 +25,14 @@ for (const storyId of translated) {
         assert.ok(filled(scene.title) && filled(scene.text), id);
         assert.ok(scene.text.split(/[.!?]\s/).length <= 3, `${id}: one to three short sentences`);
       }
-      if (story.arText) assert.ok(filled(words.ar.character) && filled(words.ar.place));
+      // One wording for the story, or one per scene.
+      const wordings = story.arText?.character ? [words.ar] : Object.keys(story.arText ?? {}).map(id => words.ar[id]);
+      assert.ok(wordings.every(ar => filled(ar?.character) && filled(ar?.place)));
+      for (const scene of meta.scenes.filter(s => s.descriptionPages)) {
+        const pages = words.scenes[scene.id].descriptionPages;
+        assert.equal(pages?.length, scene.descriptionPages.length, scene.id);
+        assert.ok(pages.every(page => filled(page.title) && filled(page.text)), scene.id);
+      }
       if (meta.scenes.length === ids.length) return;
       const { reading } = await import(`../stories/${storyId}/reading.js`);
       assert.ok(filled(words.reading.title) && filled(words.reading.factsHeading));

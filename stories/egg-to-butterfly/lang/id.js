@@ -1,0 +1,62 @@
+// Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
+// page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
+export default Object.freeze({
+  title: 'Dari Telur Menjadi Kupu-Kupu',
+  canvasLabel: 'Cerita interaktif 3D Dari Telur Menjadi Kupu-Kupu',
+  ar: { character: 'Mila si ulat', place: 'Taruh Mila' },
+  scenes: {
+    egg: { title: 'Telur Mungil',
+      text: 'Di bawah daun hijau, seekor kupu-kupu meninggalkan sebutir telur mungil. Ssst! Ada makhluk kecil sekali yang sedang tumbuh di dalamnya.' },
+    hatch: { title: 'Halo, Dunia!',
+      text: 'Krek, krek, pop! Seekor ulat mungil merayap keluar. Namanya Mila, dan ia lapar.' },
+    feast: { title: 'Nyam, Nyam, Nyam',
+      text: 'Nyam, nyam, nyam! Mila makan daun milkweed sepanjang hari. Itu satu-satunya makanan yang ia suka.' },
+    growing: { title: 'Baju yang Lebih Besar',
+      text: 'Aduh, kulitnya kekecilan! Mila menggeliat keluar dari kulit lamanya, dan sekarang ia besar dan belang-belang.' },
+    rain: { title: 'Sembunyi dari Burung',
+      text: 'Tik, tik! Seekor burung lapar sedang mencari makan siang. Cepat, Mila, sembunyi di bawah daun!' },
+    hanging: { title: 'Bergantung Terbalik',
+      text: 'Mila sudah kenyang. Ia memanjat tinggi, memintal sedikit sutra, lalu bergantung terbalik seperti huruf J.' },
+    chrysalis: { title: 'Kantong Tidur Hijau',
+      text: 'Mila membuat kepompong hijau berbintik emas. Siang dan malam berlalu, dan di dalamnya ia sedang berubah.' },
+    emerge: { title: 'Sayap yang Kusut',
+      text: 'Pop! Keluarlah seekor kupu-kupu. Sayapnya basah dan kusut, jadi ia menunggu matahari mengeringkannya.' },
+    flight: { title: 'Terbang Pertama',
+      text: 'Satu, dua, tiga, terbang! Mila menari di atas padang rumput dan mengisap nektar manis dari bunga.' },
+    circle: { title: 'Telur Mungil yang Baru',
+      text: 'Di tepi danau yang tenang, saat bulan terbit, Mila meninggalkan sebutir telur mungil di bawah daun hijau. Dan cerita pun dimulai lagi.' },
+  },
+  reading: {
+    title: 'Dari Telur Menjadi Kupu-Kupu',
+    sections: [
+      { heading: 'Sebutir telur mungil', paragraphs: [
+        'Pagi-pagi sekali, seekor kupu-kupu meninggalkan sebutir telur mungil di bawah daun hijau. Ada makhluk kecil sekali yang sedang tumbuh di dalamnya.',
+        'Krek, krek, pop! Keluarlah seekor ulat kecil bernama Mila. Otto si siput datang menyapa.',
+      ] },
+      { heading: 'Nyam, nyam, nyam', paragraphs: [
+        'Mila makan daun milkweed sepanjang hari. Ia tumbuh begitu cepat sampai kulitnya kekecilan, lalu ia menggeliat keluar dan menjadi besar dan belang-belang.',
+        'Pada suatu hari hujan, seekor burung lapar datang mencari makan siang. Mila bersembunyi di bawah daun bundar dan diam tak bergerak sampai burung itu pergi.',
+      ] },
+      { heading: 'Kantong tidur hijau', paragraphs: [
+        'Setelah kenyang, Mila memanjat tinggi, memintal sedikit sutra, dan bergantung terbalik seperti huruf J.',
+        'Lalu ia menjadi kepompong hijau berbintik emas. Siang dan malam berlalu, dan di dalamnya ia sedang berubah.',
+      ] },
+      { heading: 'Waktunya terbang', paragraphs: [
+        'Pop! Keluarlah seekor kupu-kupu dengan sayap yang basah dan kusut. Ia menunggu matahari mengeringkannya. Satu, dua, tiga, terbang!',
+        'Mila menari di atas padang rumput dan mengisap nektar manis. Lalu ia terbang ke danau yang tenang dan, saat bulan terbit, meninggalkan sebutir telur mungil di bawah daun hijau. Dan cerita pun dimulai lagi.',
+      ] },
+      { heading: 'Pelan tapi pasti', paragraphs: [
+        'Tumbuh itu butuh waktu, bagi kupu-kupu dan juga bagi anak-anak. Bersabarlah, dan bersikaplah lembut kepada hewan kecil.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Mila adalah kupu-kupu raja (monarch). Ulat kupu-kupu raja hanya makan satu jenis tumbuhan: milkweed.',
+      'Telur kupu-kupu raja menetas setelah sekitar empat hari. Ulatnya sering memakan cangkang telurnya sendiri lebih dulu.',
+      'Berat ulat bisa tumbuh sampai hampir 2.000 kali berat telurnya. Ia berganti kulit lima kali.',
+      'Kupu-kupu mengecap rasa dengan kakinya, dan minum lewat lidah panjang yang menggulung saat tidak dipakai.',
+      'Sebagian kupu-kupu raja terbang sampai 4.800 kilometer untuk melewati musim dingin di tempat yang lebih hangat.',
+      'Sayap jingga terangnya memberi tahu burung: jangan makan aku, rasaku tidak enak!',
+    ],
+  },
+});

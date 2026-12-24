@@ -1,7 +1,8 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { getLanguage, t } from '../../core/i18n.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, smooth, span } from '../../core/story-timeline.js';
-import { LETTER_COLORS, LETTER_NAMES, markId } from './letter-objects.js';
+import { LETTER_COLORS, LETTER_NAMES, LETTER_NAMES_ID, markId } from './letter-objects.js';
 
 // What happens when a letter is tapped: its outline draws itself in the letter's
 // colour along the thing's shape, stars burst, the badge shows "A found!", a chime
@@ -51,8 +52,11 @@ export function createLetterReveal(THREE, scene, letters, { sound, audio, badge,
     function onTap() {
       clock.start();
       sound?.('found');
-      audio?.speak?.(LETTER_NAMES[item.letter], { delay: REVEAL.speakAt });
-      badge?.show?.({ mark: item.letter, text: `${item.letter} found!`, color: hex(color) });
+      const name = LETTER_NAMES[item.letter];
+      // Without an Indonesian voice on the device, the English one says the English name.
+      if (getLanguage() === 'id') audio?.speak?.(LETTER_NAMES_ID[item.letter], { lang: 'id', fallback: name, delay: REVEAL.speakAt });
+      else audio?.speak?.(name, { delay: REVEAL.speakAt });
+      badge?.show?.({ mark: item.letter, text: t('letters.found', { mark: item.letter }), color: hex(color) });
       item.group.localToWorld(center.set(item.center[0], item.center[1], item.front));
       const k = Math.max(1, item.distance / 10);
       sparkles.emit(center, { amount: 24, sphere: 1.4 * k, size: .16 * k, life: 1.3, tint: color });

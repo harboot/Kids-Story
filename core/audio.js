@@ -389,11 +389,15 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   // after `delay` seconds. Silent when muted, hidden, or without an English voice.
   let speechTimer = 0;
   globalThis.speechSynthesis?.getVoices?.(); // some browsers load their voices on first ask
-  function speak(text, { lang = 'en', rate = .8, pitch = 1.15, delay = 0 } = {}) {
+  function speak(text, { lang = 'en', fallback, rate = .8, pitch = 1.15, delay = 0 } = {}) {
     const speech = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance;
     if (muted || !playing || !speech || !Utterance || typeof text !== 'string' || !text) return false;
     const voices = speech.getVoices?.() ?? [], code = v => v.lang?.toLowerCase().replace('_', '-') ?? '';
-    const voice = voices.find(v => code(v) === 'en-us' && v.localService) ?? voices.find(v => code(v) === 'en-us') ?? voices.find(v => code(v).startsWith(lang));
+    const english = () => voices.find(v => code(v) === 'en-us' && v.localService) ?? voices.find(v => code(v) === 'en-us') ?? voices.find(v => code(v).startsWith('en'));
+    // Old Android calls its Indonesian voice "in".
+    const own = () => voices.find(v => code(v).startsWith(lang)) ?? (lang === 'id' ? voices.find(v => code(v).startsWith('in')) : undefined);
+    let voice = lang === 'en' ? english() : own();
+    if (!voice && fallback) { voice = english(); text = fallback; }
     if (!voice) return false;
     clearTimeout(speechTimer);
     speech.cancel();

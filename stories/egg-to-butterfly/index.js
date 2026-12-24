@@ -12,9 +12,11 @@ import { createHatchScene } from './hatch-scene.js';
 import { closing, metadata } from './metadata.js';
 import { createRainScene } from './rain-scene.js';
 import { reading } from './reading.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createMilaAR },
   arText: { character: 'Mila the caterpillar', place: 'Place Mila' },
   load() {

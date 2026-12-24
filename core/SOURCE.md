@@ -33,7 +33,7 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
   `character-lab/humanoid.json`) instead of the Character Lab path.
 - `audio.js` stores mute and volume under `kids-story-muted` and
   `kids-story-volume`.
-- `audio.js` adds `speak(text)`: a short word through the browser's speech synthesis (an English voice), silent when muted, hidden or without such a voice (ABC Land's letter names).
+- `audio.js` adds `speak(text)`: a short word through the browser's speech synthesis (an English voice), silent when muted, hidden or without such a voice (ABC Land's letter names). Another `lang` uses that language's voice, or the English one with `fallback` words.
 - `audio.js` also plays scores for several instruments (`score.js`), rendered in a worker as a stereo loop; the older `bars` scores play as before.
 - `renderer.js` refreshes the (otherwise cached) shadow map every frame for a
   scene that sets `scene.userData.liveShadows` (Pinocchio scene 4).

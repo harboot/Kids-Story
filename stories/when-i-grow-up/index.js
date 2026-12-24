@@ -19,9 +19,11 @@ import { createItScene } from './it-scene.js';
 import { createPilotScene } from './pilot-scene.js';
 import { createPoliceScene } from './police-scene.js';
 import { createTeacherScene } from './teacher-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   // AR grows scene by scene: a model and its wording under the scene's id.
   arModels: {
     firefighter: createFireTruckAR, doctor: createSyringeAR, police: createPoliceAR, pilot: createPilotAR, builder: createDiggerAR,

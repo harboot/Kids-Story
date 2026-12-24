@@ -44,6 +44,7 @@ export default Object.freeze({
   'reading.sources': 'Sources',
   'reading.cardTitle': 'The Complete Story',
   'reading.cardText': 'Read the complete legend and discover facts about its setting.',
+  'letters.found': '{mark} found!',
   'ar.view': 'View in AR',
   'ar.overlay': 'Augmented reality',
   'ar.opening': 'Opening AR camera…',
