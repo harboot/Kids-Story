@@ -1,0 +1,30 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+
+// The background music of "Cinderella" (core/score.js): a small chamber band without drums.
+// Cinderella is an oboe, her wishes are a music box, the stepsisters a grumpy bassoon with a
+// shrill clarinet. In the kitchen the broom keeps time. Her tune (CINDERS) returns in each scene.
+const C = [48, 55, 64], G = [43, 55, 59], Am = [45, 60, 64], F = [41, 57, 60], Dm = [50, 57, 65], E = [40, 56, 59];
+
+const CINDERS = theme(4, [Am, Dm, G, C, F, Dm, E, Am], '69:1.5 71:.5 72 76 | 74:1.5 72:.5 69:2 | 71:1.5 72:.5 74 79 | 76:3 - | 77:1.5 76:.5 74 72 | 74 69 65:2 | 68 71 76 74 | 69:3 -');
+const WISH = theme(4, [C, G, Am, F, C, F, G, C], '76:2 79 84 | 83:1.5 81:.5 79:2 | 81 84 76:2 | 77:1.5 79:.5 81:2 | 79 76 84:2 | 81 84 81 77 | 79 77 74 71 | 72:3 -');
+// "Faster! Faster!" The bassoon stamps, the clarinet squeaks back.
+const SISTERS = { ...theme(4, [Am, E, Am, E], '57:.5 -:.5 57:.5 59:.5 60:.5 -:.5 64 | 63:.5 64:.5 62:.5 -:.5 59 - | 57:.5 -:.5 57:.5 59:.5 60:.5 -:.5 69 | 68:.5 69:.5 67:.5 -:.5 64 -') };
+SISTERS.tunes = { ...SISTERS.tunes, reply: [[], [[3, 83, .4], [3.5, 80, .4]], [], [[3, 88, .4], [3.5, 83, .4]]] };
+
+const right = { pan: .35 };
+const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
+const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
+const harp = (level = .3) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2], [.5, 1, 1, .7], [1, 2, 1, .8], [2, 3, 1.5, .8], [3, 2, 1, .6]] });
+const tick = (level = .1) => ({ instrument: 'woodblock', level, pan: .5, hits: [[1, 79], [3, 76, .5, .8]] });
+
+const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, loudness: .02, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  hearth: piece({ beat: .5, sections: [
+    play(CINDERS, lead('oboe', .6), tiptoe(), broom()),
+    play(SISTERS, lead('bassoon', .7), { instrument: 'clarinet', tune: 'reply', level: .5, ...right }, tiptoe(.4), tick()),
+    play(WISH, lead('musicBox', .8), harp(), second('cello', .26)),
+    play(CINDERS, lead('oboe', .5), lead('musicBox', .35, { transpose: 12, ...right }), tiptoe(.4), second('cello', .24), broom(.08)),
+  ] }),
+});

@@ -1,0 +1,125 @@
+import { addGroup } from '../../core/geometry.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold } from '../../core/story-timeline.js';
+import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+import { LOOKS } from './cast.js';
+import { approach } from './props.js';
+
+// Everybody in "Cinderella": one builder (Universal Humanoid); the looks are in cast.js.
+//
+// Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
+//   walk, wave (left hand), sweep (both hands on the broom), kneel (on both knees), offer (the
+//   left hand held out low), reach (the left hand held up), curtsy, hips (left hand on the hip),
+//   point (left arm out), fan (the right hand fans her face), laugh, clap, gasp (hand to the
+//   cheek), waltz (the broom as a partner), gaze (looking up)
+export const POSES = Object.freeze(['walk', 'wave', 'sweep', 'kneel', 'offer', 'reach', 'curtsy', 'hips', 'point', 'fan', 'laugh', 'clap', 'gasp', 'waltz', 'gaze']);
+const LEFT = ['wave', 'sweep', 'offer', 'reach', 'hips', 'point', 'clap', 'gasp', 'waltz', 'curtsy'], REACTION = 2.4, SPEED = 2.4;
+const SHIN = .388, FOOT = .1;
+
+export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
+  const look = LOOKS[who];
+  if (!look) throw new TypeError(`Unknown person in Cinderella: ${who}`);
+  const { height } = look, k = height / 1.82, headSize = look.headSize ?? 1.18;
+  const rig = createHumanoidCharacter({
+    version: 1, id: who,
+    body: { height, preset: 'female', headSize },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.2, ...look.face },
+    skin: { color: look.skin }, hair: look.hair, clothing: look.clothing,
+  });
+  const object = addGroup(THREE, parent, look.name, x, 0, z, yaw), body = addGroup(THREE, object, `${look.name} body`);
+  body.add(rig.root);
+  const joint = name => rig.joints.get(name), gear = look.dress({ THREE, kit, joint, k, head: k * headSize });
+  const broom = look.broom ? createBroom(THREE, kit, object, k) : null;
+  const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
+  const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7.4 });
+  const hit = createHitBox(THREE, object, { radius: height * .34, y: height * .55, name: `${look.name} hit area` });
+  const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted }, { reactions } = look;
+  const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
+    apply(t, v) { for (const name of POSES) wanted[name] = name === reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
+    rest() { for (const name of POSES) wanted[name] = 0; } });
+  let time = x + z, swing = 0;
+
+  const person = {
+    id: who, name: look.name, object, body, rig, joint, hit, travel, gear, broom, height,
+    /** What the face shows when no pose asks for something else. */
+    expression: look.expression ?? 'smile',
+    get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
+    /** The phase of sweeping, fanning and waving (6 radians a second). */
+    get swing() { return swing; },
+    onTap() { const v = tap.trigger(); sound(look.sounds[v]); },
+    update(dt) {
+      const step = dt > 0 ? dt : 0;
+      time += step; swing += step * 6;
+      tap.update(step);
+      for (const name of POSES) shown[name] = approach(shown[name], wanted[name], SPEED * step);
+      const p = name => Math.max(travel[name], shown[name]);
+      const { sin, cos, min, max } = Math, left = min(1, LEFT.reduce((sum, name) => sum + p(name), 0)), still = 1 - min(1, travel.walk);
+      const sweep = p('sweep'), kneel = p('kneel'), offer = p('offer'), reach = p('reach'), curtsy = p('curtsy'), point = p('point'), fan = p('fan'), laugh = p('laugh'), clap = p('clap'), gasp = p('gasp'), waltz = p('waltz'), gaze = p('gaze'), hips = p('hips');
+      const stroke = sin(swing * .55), free = 1 - (broom ? 1 : max(fan, clap));
+      rig.reset(); mover.update(travel);
+      // On her knees the shins fold back under the skirt; a curtsy bends them a little.
+      const bend = 1.5 * kneel + .55 * curtsy, thigh = -.3 * curtsy;
+      const drop = (SHIN * (1 - cos(bend + thigh)) + FOOT * kneel + .389 * (1 - cos(thigh))) * k;
+      body.position.y = walkPose(turn, gait.update(step, travel.walk), travel.walk, { hip: .42, knee: .4, armFree: 0 }) + .01 * sin(time * 2.1) * still - drop + .05 * waltz * sin(swing * .5) ** 2;
+      for (const side of ['left', 'right']) { turn(`${side}Hip`, thigh); turn(`${side}Knee`, bend); turn(`${side}Ankle`, .5 * kneel); }
+      const gaitSwing = .28 * sin(gait.phase) * travel.walk;
+      turn('leftShoulder', gaitSwing * (1 - left), 0, .1); turn('rightShoulder', -gaitSwing * free, 0, -.1);
+      turn('chest', .02 * sin(time * 2.1) + .1 * sweep + .12 * offer * kneel + .12 * curtsy - .1 * laugh, .22 * sweep * stroke, .05 * laugh * sin(swing));
+      turn('head', .03 * sin(time * 1.3) + .16 * sweep + .2 * offer + .16 * curtsy - .2 * laugh - .34 * gaze - .12 * reach, .12 * sin(time * .7) * still * (1 - sweep) * (1 - offer), .06 * sin(time * .9) + .12 * gasp);
+      wavePose(turn, p('wave'), swing);
+      turn('leftShoulder', -.75 * offer - 2.1 * reach - 1.4 * point - 1.05 * clap, 0, .04 * offer + .1 * reach + .3 * point - .2 * clap);
+      turn('leftElbow', -.35 * offer - .25 * reach - .12 * point - .85 * clap);
+      turn('leftShoulder', .25 * hips - .85 * gasp, 0, .62 * hips - .1 * gasp); turn('leftElbow', -1.35 * hips - 2 * gasp, 0, -.9 * hips);
+      turn('leftShoulder', -.1 * curtsy, 0, .45 * curtsy); turn('leftElbow', -.35 * curtsy);
+      if (broom) { // the right hand never lets go of the broom
+        turn('rightShoulder', -.5 - .45 * waltz, .2 * sweep + .4 * waltz, -.12 + .42 * sweep + .27 * waltz); turn('rightElbow', -1.05 - .35 * sweep + .25 * waltz);
+        turn('leftShoulder', -.8 * (sweep + waltz), -.2 * sweep, -.45 * sweep - .6 * waltz); turn('leftElbow', -.2 * (sweep + waltz));
+      } else {
+        turn('rightShoulder', -.75 * fan - 1.05 * clap, 0, .05 * fan + .2 * clap); turn('rightElbow', -1.75 * fan + .16 * fan * sin(swing * 1.3) - .85 * clap);
+        const beat = .12 * clap * sin(swing * 1.2); turn('leftShoulder', 0, 0, -beat); turn('rightShoulder', 0, 0, beat);
+      }
+      gear.skirt.scale.set(1 + .18 * kneel + .14 * curtsy + .3 * waltz, max(.35, 1 - drop / gear.length), 1 + .22 * kneel + .14 * curtsy + .3 * waltz);
+      face.update(step, { expression: gasp > .5 || gaze > .5 ? 'surprised' : max(laugh, offer, waltz, p('wave'), curtsy) > .5 ? 'smile' : person.expression, talking: point > .6 || laugh > .6 });
+      gear.update?.(time, max(waltz, laugh), swing);
+      broom?.follow(joint('rightWrist'), sweep, stroke, waltz);
+    },
+    reset() {
+      tap.reset(); resetTravel(travel); mover.reset(); gait.reset(); face.reset();
+      for (const name of POSES) shown[name] = 0;
+      time = x + z; swing = 0; person.expression = look.expression ?? 'smile';
+      person.update(0);
+    },
+  };
+  person.update(0);
+  return person;
+}
+
+/**
+ * Her broom. It always passes through her right hand; its foot stands beside her, sweeps to
+ * and fro in front of her, or floats when it is her partner in a waltz.
+ */
+function createBroom(THREE, kit, object, k) {
+  const { mesh, matte } = kit, broom = addGroup(THREE, object, 'Broom'), straw = matte(0xe0b45c), dark = matte(0xb8863c);
+  mesh(new THREE.CylinderGeometry(.022, .026, 1.62, 7), matte(0x9a6638), 0, 1.13, 0, 1, 1, 1, broom);
+  mesh(new THREE.CylinderGeometry(.06, .17, .42, 10), straw, 0, .23, 0, 1, 1, .7, broom);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; mesh(new THREE.ConeGeometry(.045, .2, 4), i % 2 ? dark : straw, .14 * Math.sin(a), .09, .1 * Math.cos(a), 1, 1, 1, broom).rotation.x = Math.PI; }
+  for (const y of [.36, .42]) mesh(new THREE.CylinderGeometry(.075, .085, .03, 10), matte(0xc4502e), 0, y, 0, 1, 1, .75, broom);
+  broom.scale.setScalar(k);
+  const hand = new THREE.Vector3(), foot = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3();
+  return {
+    object: broom,
+    follow(wrist, sweep, stroke, waltz) {
+      object.updateWorldMatrix(true, false); wrist.updateWorldMatrix(true, false);
+      object.worldToLocal(wrist.localToWorld(hand.set(0, -.08 * k, .02 * k)));
+      foot.set(hand.x - .03 * k, .01, hand.z + .05 * k);
+      foot.lerp(way.set((.05 + .34 * stroke) * k, .01, .78 * k), sweep);
+      foot.y += .16 * k * waltz;
+      broom.position.copy(foot);
+      broom.quaternion.setFromUnitVectors(up, way.copy(hand).sub(foot).normalize());
+    },
+  };
+}

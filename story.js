@@ -96,6 +96,12 @@ export const stories = {
     thumbnail: asset('./stories/water-drop/thumbnail.webp'),
     loadModule: () => import('./stories/water-drop/index.js'),
   },
+  cinderella: {
+    ...storyMetadata.cinderella,
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/cinderella/index.js'),
+  },
 };
 
 export function startStory(root) {
