@@ -126,5 +126,5 @@ function createAtticView(THREE, scene, kit) {
   for (const [x, z, h] of [[-9, -21, 3], [-14, -26, 3.6], [-5, -27, 3.2], [21, -26, 3.4], [25, -36, 4], [-3, -42, 3.6], [4, -31, 2.4], [-20, -38, 4]]) { mesh(new THREE.CylinderGeometry(.25, .36, h, 7), matte(0x7a5232), x, y + h / 2, z, 1, 1, 1, view); [[0, .6, 1.7], [1, 0, 1.2], [-1, .1, 1.25]].forEach(([dx, dy, r], i) => mesh(round, leaf[i], x + dx, y + h + dy, z + dx * .4, r, r, r, view)); }
   for (const s of [-1, 1]) { mesh(box, stone, 13.2 + s * 1.5, y + 1, -22.5, .7, 2, .7, view); mesh(box, matte(0xf0c444), 13.2 + s * 1.5, y + 2.25, -22.5, .34, .46, .34, view); }
   const flowers = [0xf07aa0, 0xf6d04a, 0xffffff].map(color => createInstances(THREE, view, 'Yard flowers', new THREE.IcosahedronGeometry(.16, 0), matte(color), 18)); for (let i = 0; i < 54; i++) flowers[i % 3].put(Math.floor(i / 3), [-12 + 26 * hash2(i, 3), y + .18, -20.4 - 1.2 * hash2(i, 8)], .8 + .5 * hash2(i, 1));
-  const palace = createFarPalace(THREE, view, kit, { x: 11, z: -60, yaw: -.15 }), lit = lambert(THREE, 0xffe08a, { emissive: 0xc8912a }); for (const [x, wy] of [[-4, 1.6], [-1.2, 1.6], [1.6, 1.6], [4.2, 1.6], [-4, 3.6], [4.2, 3.6]]) mesh(box, lit, x, wy, 2.55, .6, .9, .1, palace);
+  createFarPalace(THREE, view, kit, { x: 11, z: -60, yaw: -.15, lit: true });
 }
