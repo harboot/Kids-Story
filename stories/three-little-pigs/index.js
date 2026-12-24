@@ -12,6 +12,7 @@ import { createStrongScene } from './strong-scene.js';
 import { createChimneyScene } from './chimney-scene.js';
 import { createDinnerScene } from './dinner-scene.js';
 import { createThreePigsAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 const builders = {
   farm: createFarmScene,
@@ -28,6 +29,7 @@ const builders = {
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createThreePigsAR },
   arText: { character: 'the three little pigs', place: 'Place Pigs' },
   load() {

@@ -1,3 +1,4 @@
+import { getLanguage } from '../../core/i18n.js';
 import { addGroup, paintCanvasTexture } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createHitBox } from '../../core/story-scene.js';
@@ -79,7 +80,7 @@ export function createMarketRoad({ THREE, scene, kit, sound }, layout) {
     ink.font = 'bold 42px sans-serif';
     ink.textAlign = 'center';
     ink.textBaseline = 'middle';
-    ink.fillText('MARKET', width / 2, height / 2 + 1);
+    ink.fillText(getLanguage() === 'id' ? 'PASAR' : 'MARKET', width / 2, height / 2 + 1);
   });
   if (label) {
     const lettering = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .3), new THREE.MeshBasicMaterial({
