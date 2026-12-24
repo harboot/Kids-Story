@@ -1,4 +1,5 @@
 import { createChrysalisScene } from './chrysalis-scene.js';
+import { createCircleScene } from './circle-scene.js';
 import { createEggScene } from './egg-scene.js';
 import { createEmergeScene } from './emerge-scene.js';
 import { createFeastScene } from './feast-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'chrysalis', build: createChrysalisScene },
       { id: 'emerge', build: createEmergeScene },
       { id: 'flight', build: createFlightScene },
+      { id: 'circle', build: createCircleScene },
     ] };
   },
 };

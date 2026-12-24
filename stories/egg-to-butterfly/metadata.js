@@ -37,6 +37,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'flight',
   title: 'The First Flight',
   text: 'One, two, three, fly! Mila dances over the meadow and drinks sweet nectar from a flower.',
+}), Object.freeze({
+  id: 'circle',
+  title: 'A New Tiny Egg',
+  text: 'Mila finds a fresh green leaf and leaves one tiny egg. And the story begins again.',
 })]);
 export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'From Egg to Butterfly',
   canvasLabel: 'From Egg to Butterfly interactive 3D story', scenes });

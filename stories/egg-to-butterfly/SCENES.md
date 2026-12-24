@@ -88,3 +88,9 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `butterfly.js` dengan `straw: true` punya belalai: `straw` 0 tergulung .. 1 lurus.
 - `meadow.js`: `landAt`, `riverAt`, `createMeadow` (`wave` = seberapa jauh gelombang bunga berjalan, `late` = bunga tambahan yang hanya muncul saat itu), `addMeadowLife`.
 - `heartAt(u)`: bentuk hati, 0 dan 1 titik terbawahnya. `WONDERS`: `heart`, `bubble`, `bloom`.
+
+## Scene 10 — A New Tiny Egg (`circle-scene.js`, `evening.js`)
+
+- Taman, milkweed, dan telur dari scene 1. `HANG`: tempat telur, `CLING`: Mila saat bertelur, `REST`: tempat ia bermain. Sayapnya datar di sana, karena ruang di bawah daun sempit (ada tesnya).
+- `evening.js`: `createSwarm` (`shown`, `dance`), `createCircle` (`show`, `turn`; empat tahap hidup), `addEveningLife` (memakai teman dan kelinci dari `meadow.js`).
+- Jarak kamera di taman ini paling jauh 5,7: dengan skala potret, lebih jauh berarti masuk ke rumput tinggi. `WONDERS`: `lullaby`, `dance`, `circle`.
