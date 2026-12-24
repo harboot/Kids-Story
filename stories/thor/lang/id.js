@@ -1,0 +1,78 @@
+// Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
+// page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
+export default Object.freeze({
+  title: 'Thor dan Palu yang Hilang',
+  canvasLabel: 'Legenda interaktif 3D Thor dan Palu yang Hilang',
+  ar: { character: 'Thor', place: 'Taruh Thor' },
+  scenes: {
+    training: { title: 'Thor dan Palunya',
+      text: 'Di Asgard yang keemasan tinggallah Thor, dewa petir. Setiap pagi ia melempar palu ajaibnya, Mjolnir, dan palu itu selalu terbang kembali ke tangannya!' },
+    missing: { title: 'Palu yang Hilang',
+      text: 'Suatu pagi Thor bangun dan hendak mengambil palunya. Palu itu hilang! Ia mencarinya di bawah ranjang, bahkan di dalam janggut merahnya yang lebat.' },
+    search: { title: 'Mencari Bersama Loki',
+      text: 'Thor dan temannya yang cerdik, Loki, mencari ke mana-mana: di tong, di jerami, dan di balik perisai. Palunya tidak ada! Maka Loki memakai jubah bulunya dan terbang untuk mencari dari langit.' },
+    giant: { title: 'Permintaan Si Raksasa',
+      text: 'Di negeri raksasa yang bersalju, Raja Thrym tertawa begitu keras sampai tanah berguncang. “Palumu kusembunyikan jauh di dalam tanah! Kau boleh mengambilnya kalau Freya yang cantik mau menikah denganku.”' },
+    freya: { title: 'Bertanya kepada Freya',
+      text: 'Thor membawakan Freya bunga-bunganya yang paling indah. “Maukah kau menikah dengan raksasa itu?” pintanya. “TIDAK!” Freya mendengus begitu keras sampai kalung emasnya berayun dan semua kelopak bunga beterbangan.' },
+    bride: { title: 'Pengantin yang Lucu',
+      text: 'Loki punya rencana cerdik: Thor akan menyamar menjadi pengantin perempuan! Freya meminjaminya gaun putih panjang dan kalung emasnya. Tetapi kerudungnya terlalu pendek untuk menutupi janggut merahnya.' },
+    chariot: { title: 'Kereta Kambing',
+      text: 'Thor melompat ke keretanya bersama Loki, dan dua kambingnya yang kuat berlari melintasi langit. Guntur menggelegar, kilat menyambar, dan kerudung pengantin berkibar ditiup angin. “Lebih cepat!” raung Thor.' },
+    feast: { title: 'Pesta Raksasa',
+      text: 'Di pesta pernikahan, sang pengantin melahap semua ikan, roti, dan kue, lalu minum setong sari buah! “Pengantin ini lapar sekali!” seru Thrym. “Ia terlalu gembira sampai tidak makan delapan hari,” jawab Loki cepat-cepat.' },
+    thunder: { title: 'Petir Kembali',
+      text: 'Thrym dengan bangga mengeluarkan palu ajaib sebagai hadiah untuk pengantinnya. Mjolnir langsung terbang ke tangan Thor! Kerudung terlempar, petir menyambar, dan semua raksasa jatuh berguling-guling.' },
+    rainbow: { title: 'Hujan dan Pelangi',
+      text: 'Akhirnya pulang! Thor mengangkat palunya, dan hujan hangat turun membasahi ladang yang kehausan. Bunga bermekaran, pelangi cerah menghiasi langit, dan semua bersorak, “Hidup Thor!”' },
+  },
+  reading: {
+    title: 'Thor dan Palu yang Hilang',
+    sections: [
+      {
+        heading: 'Dewa petir',
+        paragraphs: [
+          'Dahulu kala, di Asgard yang keemasan, tinggi di atas awan, tinggallah Thor, dewa petir. Ia berjanggut merah lebat, memakai sabuk yang membuat kekuatannya berlipat dua, dan memiliki palu ajaib bernama Mjolnir.',
+          'Setiap pagi Thor melempar palunya sejauh mungkin, dan palu itu selalu terbang kembali ke tangannya. Anak-anaknya, Thrud dan Magni, senang menontonnya. Kalau ia mengangkat palu itu tinggi-tinggi, guntur menggelegar di langit.',
+        ],
+      },
+      {
+        heading: 'Palu yang hilang',
+        paragraphs: [
+          'Suatu pagi Thor bangun dan hendak mengambil palunya. Palu itu hilang! Ia mencari di bawah ranjang, bahkan mengibaskan janggutnya. Satu dua sendok jatuh, tetapi palunya tidak ada.',
+          'Thor memanggil temannya yang cerdik, Loki. Mereka mencari di tong, di jerami, dan di balik perisai. Lalu Loki memakai jubah bulu dan terbang untuk mencari dari langit.',
+        ],
+      },
+      {
+        heading: 'Permintaan si raksasa',
+        paragraphs: [
+          'Jejaknya menuju negeri raksasa yang bersalju. Di sana duduk Raja Thrym, tertawa begitu keras sampai tanah berguncang. “Palumu kusembunyikan jauh di dalam tanah,” katanya. “Kau boleh mengambilnya kalau Freya yang cantik mau menikah denganku!”',
+          'Thor membawa bunga-bunganya yang paling indah kepada Freya dan memohon bantuannya. “TIDAK!” dengus Freya, begitu keras sampai kalung emasnya berayun dan kelopak bunga beterbangan. Tak seorang pun bisa memaksanya menikah dengan raksasa, titik.',
+        ],
+      },
+      {
+        heading: 'Pengantin yang lucu',
+        paragraphs: [
+          'Maka Loki menyusun rencana. Thor akan menyamar menjadi pengantin perempuan! Freya meminjaminya gaun putih panjang dan kalungnya. Kerudungnya terlalu pendek untuk menutupi janggut merahnya yang lebat, tetapi apa boleh buat.',
+          'Thor dan Loki melompat ke kereta, dan dua kambingnya yang kuat berlari menembus badai. “Lebih cepat!” raung si pengantin.',
+          'Di pesta pernikahan, si pengantin memakan semua ikan, semua roti, dan semua kue, lalu minum setong sari buah. Thrym belum pernah melihat pengantin selapar itu! “Ia terlalu gembira sampai tidak makan delapan hari,” jawab Loki cepat-cepat.',
+        ],
+      },
+      {
+        heading: 'Petir, hujan, dan pelangi',
+        paragraphs: [
+          'Thrym dengan bangga mengeluarkan palu ajaib itu sebagai hadiah. Mjolnir langsung terbang ke tangan Thor! Kerudung terlempar, petir menyambar, dan semua raksasa jatuh berguling ke salju.',
+          'Lalu Thor pulang. Ladang-ladang kering dan kehausan, maka ia mengangkat palunya, dan hujan hangat pun turun. Bunga bermekaran, pelangi cerah menghiasi langit, dan semua bersorak, “Hidup Thor!”',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta seru tentang legenda ini',
+    facts: [
+      'Cerita ini berasal dari syair Norse kuno berjudul “Thrymskvida”, nyanyian tentang Thrym. Syair itu ditulis di Islandia pada Abad Pertengahan. Cerita kami adalah versi lembutnya.',
+      'Dalam syairnya, sang pengantin memakan seekor lembu utuh dan delapan ikan salmon!',
+      'Kata “Thursday”, hari Kamis dalam bahasa Inggris, berarti “hari Thor”.',
+      'Kedua kambing Thor punya nama yang panjang sekali: Tanngrisnir dan Tanngnjostr.',
+      'Pada Zaman Viking, orang memakai liontin kecil berbentuk palu Thor. Banyak yang sudah ditemukan, dan sebagian bisa dilihat di museum.',
+    ],
+  },
+});

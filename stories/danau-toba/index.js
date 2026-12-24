@@ -12,9 +12,11 @@ import { createIslandScene } from './island-scene.js';
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
 import { createDanauTobaAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createDanauTobaAR },
   arText: { character: 'the golden fish', place: 'Place the Fish' },
   load() {

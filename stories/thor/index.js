@@ -12,9 +12,11 @@ import { createRainbowScene } from './rainbow-scene.js';
 import { createSearchScene } from './search-scene.js';
 import { createThunderScene } from './thunder-scene.js';
 import { createTrainingScene } from './training-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createThorAR },
   arText: { character: 'Thor', place: 'Place Thor' },
   load() {
