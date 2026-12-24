@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–3 selesai dibuat** (2026-12-24 WIB). Scene 4–10 dan penutup belum.
+Status: **persiapan dan scene 1–4 selesai dibuat** (2026-12-24 WIB). Scene 5–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -55,9 +55,14 @@ scene3: A Cloud of Friends (`cloud`) — selesai
   balon cuaca, angsa liar, pesawat jet.
 - Teks: "Brr, it is cold up here! Plip becomes a drop again and holds hands with many friends. Together they are a cloud."
 
-scene4: The Wind Takes Us (`wind`)
+scene4: The Wind Takes Us (`wind`) — selesai
 - Lokasi: perjalanan di atas pantai, ladang, dan kota menuju pegunungan. Awan di tengah, dunia yang bergerak.
-- Cinematic: angin meniup → awan melaju di atas pantai dan kota → balon udara lewat → pegunungan muncul di depan.
+- Cinematic (13,9 detik): Angin datang dan menarik napas → meniup, Plip dan Plop berpegangan erat → awan melaju di atas pantai,
+  ladang, dan kota, balon udara lewat → pegunungan bersalju muncul di depan, Plip menunjuknya → bersorak.
+- Klik Plip, bergantian: berlomba dengan daun besar sebagai layar; naik di pusaran daun lalu turun dengan daun sebagai parasut;
+  angin meniup awan menjadi paus yang berenang dan menyembur.
+- Klik lain: Plop, tetes-tetes kecil, matahari, Angin, rubah berlayang gantung, bangau, biji dandelion dengan kepik, katak
+  berpayung, balon udara, dan jauh di bawah payung pantai, menara jam, kincir angin.
 - Teks: "Hold on tight! The wind blows the cloud over beaches and towns, all the way to the mountains."
 
 scene5: Rain, Rain! (`rain`)

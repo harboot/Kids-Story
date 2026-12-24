@@ -4,7 +4,7 @@ import { CHORDS, bass3, oomPah3, pad, tambourine3, twinkle } from '../../core/ba
 // The background music of "The Journey of a Water Drop" (core/score.js), one piece per
 // scene. Water sounds like harp, marimba and glockenspiel; Plip's own tune travels along
 // through every scene and comes home to the sea at the end. All tunes are new.
-const { C, Dm, Em, F, G, Am } = CHORDS;
+const { C, Dm, Em, F, G, Am, D } = CHORDS;
 
 // Plip's tune: it rolls like a small wave.
 const PLIP = theme(3, [C, Am, F, G, C, Em, G, C], '72 76 79 | 81:2 79 | 77 76 77 | 74:3 | 76 79 84 | 83:2 79 | 77 74 71 | 72:3');
@@ -16,6 +16,9 @@ const FLY = theme(3, [C, G, Am, Em, F, C, G, C], '67 72 76 | 79:2 74 | 76 81 84 
 
 // Soft and high, like walking on cotton.
 const CLOUDS = theme(3, [F, Am, Dm, C, F, Em, G, C], '81:2 77 | 76:3 | 74 77 81 | 79:2 76 | 84:2 81 | 79 76 71 | 74:2 77 | 76:3');
+
+// Hold on tight: the wind runs up and down the hills.
+const WIND = theme(3, [G, C, D, G, Em, C, D, G], '74:.5 76:.5 79 83 | 84:2 79 | 78:.5 79:.5 81 78 | 79:3 | 83 81:.5 79:.5 76 | 79 76 72 | 74 78 81 | 79:3');
 
 const up = { transpose: 12 }, right = { pan: .35 };
 /** Broken chords in three: up and down again, like the water. */
@@ -46,5 +49,12 @@ export const MUSIC = Object.freeze({
     play(PLIP, lead('clarinet', .46), second('flute', .2), oomPah3('pizzicato', .34), bass3()),
     play(FLY, lead('marimba', .85), roll('guitar', .26), bass3(), tambourine3(.07), twinkle(.08)),
     play(CLOUDS, lead('voice', .38), lead('flute', .28, right), pad(.22), roll(), bass3(), tambourine3(.07)),
+  ] }),
+  wind: piece({ beat: .37, sections: [
+    play(WIND, lead('flute', .5), roll('harp', .3), bass3(), surf(.55)),
+    play(WIND, lead('fiddle', .46), oomPah3('guitar', .3), bass3(), tambourine3(.09), surf(.35)),
+    play(PLIP, lead('horn', .44), roll('marimba', .3), pad(.18), bass3(), surf(.4)),
+    play(FLY, lead('accordion', .42), oomPah3('pizzicato', .36), bass3(), tambourine3(.09)),
+    play(WIND, lead('fiddle', .4), lead('flute', .3, right), pad(.18), oomPah3('guitar', .28), bass3(), tambourine3(.1), surf(.3)),
   ] }),
 });

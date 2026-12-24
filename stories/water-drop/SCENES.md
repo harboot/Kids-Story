@@ -39,3 +39,13 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `cloud-land.js` — lautan awan di bawah, menara awan, dan benda ketuk (`HIGH_PLACES`, `HIGH_FLIGHTS`), lebih dari 10 m dari Plip.
 - `friends` adalah satu bidang ketuk rendah untuk semua tetes kecil: gelombang lompatan di kedua lingkaran.
 - `TRICKS`: `bounce`, `grow` (tamu dari `createLittleDrops`), `dance`. Setiap tarian memutar lingkaran setengah putaran dan tetap di sana (`turned`).
+
+## Scene 4 — The Wind Takes Us (`wind-scene.js`)
+
+- Awan dan semua penumpangnya ada di grup `craft` dan tetap di tengah; daratan yang bergerak. `land.gone` = jarak tempuh dalam meter
+  (`WIND_LAYOUT.start` sampai `end` di pembuka, lalu terus melayang pelan).
+- `land.js` — tujuh potong daratan (`STRIPS`, masing-masing `WIDTH`) yang berputar tanpa ujung, dan `createMountains` (`near` 0..1).
+- `wind-friends.js` — `WIND_PLACES`, tokoh Angin (`wind.blow`, `wind.away`) dan tamu lain, daun (`createLeaves`: `blow`, `whirl`),
+  layar dan parasut daun (`createLeafSail`), awan paus (`createCloudWhale`).
+- `createSkyLife` menerima `places` (hanya benda yang disebut yang dibuat) dan `clouds: false`.
+- `TRICKS`: `race`, `leaf` (jumlah putaran harus bulat), `whale`.
