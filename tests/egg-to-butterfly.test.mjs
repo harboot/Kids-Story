@@ -8,6 +8,9 @@ import { EGG_INTRO, EGG_LAYOUT as L, EGG_POSE, EGG_STEPS as S, TINY, WONDERS, WO
 import { BITTEN, HATCH_INTRO, HATCH_LAYOUT as HL, HATCH_POSE, HATCH_STEPS as HS, TRACK, WONDERS as HATCH_WONDERS, WONDER_CINEMATICS as HATCH_CINEMATICS, hatchGround } from '../stories/egg-to-butterfly/hatch-scene.js';
 import { FEAST_INTRO, FEAST_LAYOUT as FL, FEAST_POSE, FEAST_STEPS as FS, ROUND, WONDERS as FEAST_WONDERS, WONDER_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/egg-to-butterfly/feast-scene.js';
 import { GROWING_INTRO, GROWING_LAYOUT as GL, GROWING_POSE, GROWING_STEPS as GS, SIZE, WONDERS as GROWING_WONDERS, WONDER_CINEMATICS as GROWING_CINEMATICS, growingGround } from '../stories/egg-to-butterfly/growing-scene.js';
+import { RAIN_INTRO, RAIN_LAYOUT as RL, RAIN_POSE, RAIN_STEPS as RS, WONDERS as RAIN_WONDERS, WONDER_CINEMATICS as RAIN_CINEMATICS, rainGround } from '../stories/egg-to-butterfly/rain-scene.js';
+import { beakAt } from '../stories/egg-to-butterfly/bird.js';
+import { LEAF } from '../stories/egg-to-butterfly/puddle.js';
 import { VIEW_KEEP } from '../stories/egg-to-butterfly/overlook.js';
 import { EGG } from '../stories/egg-to-butterfly/egg.js';
 import { KEEP } from '../stories/egg-to-butterfly/picnic.js';
@@ -19,13 +22,14 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "From Egg to Butterfly" (stories/egg-to-butterfly/PLAN.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon|pumpkin|scarecrow|gnome|wheelbarrow|sunflowers|carrots|bird|boots|umbrella|nasturtiums)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of [EGG_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, eggGround, 30, scale, EGG_POSE);
   for (const plan of [HATCH_INTRO, ...Object.values(HATCH_CINEMATICS)]) assertCameraClear(plan, hatchGround, 30, scale, HATCH_POSE);
   for (const plan of [FEAST_INTRO, ...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
   for (const plan of [GROWING_INTRO, ...Object.values(GROWING_CINEMATICS)]) assertCameraClear(plan, growingGround, 30, scale, GROWING_POSE);
+  for (const plan of [RAIN_INTRO, ...Object.values(RAIN_CINEMATICS)]) assertCameraClear(plan, rainGround, 30, scale, RAIN_POSE);
 });
 test('every scene has its own music for several instruments', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 
@@ -44,10 +48,10 @@ test('a Learning story: Mila and Otto are in every scene, and the camera turns r
     assert.equal(b.scene.humanView, undefined, 'a tap on Otto only plays his animation (user, 2026-12-24)');
     b.loader.unload();
   });
-  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]);
+  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]); assert.deepEqual(GROWING_POSE.target, [...GL.middle]); assert.deepEqual(RAIN_POSE.target, [...RL.middle]);
 });
 
-for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
+for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle], [3, GROWING_POSE, GS.settle], [4, RAIN_POSE, RS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
   for (const [x, z, , size] of FLOWERS) assert.ok(Math.hypot(x, z) - size * 1.1 > PORTRAIT_SCALE * 5.04 + .4, `flower at ${x}, ${z}`);
   for (const [x, z] of MILKWEEDS) assert.ok(Math.hypot(x, z) > CLEAR + 3);
   const b = open(index); b.run(settle + 1); b.scene.scene.updateMatrixWorld(true);
@@ -224,7 +228,7 @@ test('feast: her mouth is where the leaf disappears', () => {
   b.loader.unload();
 });
 
-for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
+for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], ['growing', 3, GS, GROWING_WONDERS], ['rain', 4, RS, RAIN_WONDERS]]) test(`${scene}: nothing jumps between frames, from the opening through the three wonders`, () => {
   const b = open(index), nodes = [], mila = b.find('Mila'), p = new THREE.Vector3(); b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const parts = mila.children.filter(node => /^Mila (part|head)$/.test(node.name)), place = node => { mila.updateWorldMatrix(true, true); return node.getWorldPosition(new THREE.Vector3()); };
   let last = parts.map(place), turns = nodes.map(node => node.quaternion.clone()), was = nodes.map(() => false), shown = false;
@@ -289,4 +293,41 @@ test('growing: the colours, the hat and the wheel take turns', () => {
 test('growing: with reduced motion she already has her new coat', () => {
   const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Mila').visible && !scene.scene.getObjectByName('Old skin').getObjectByName('Mila eyes').visible);
+});
+
+test('rain: she hides under the leaf, the drop hits the beak and the bird leaves; twice', () => {
+  const b = open(4), under = p => Math.hypot(p.x - LEAF.x, p.z - LEAF.z) < LEAF.radius - .3 && p.y < LEAF.y - .5, bird = b.find('Hungry bird'), bow = b.find('Rainbow');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(!under(b.at('Mila head')) && !bird.visible && !bow.visible);
+    to((RS.shadow[0] + RS.shadow[1]) / 2); assert.ok(b.find('Bird shadow').visible, 'a shadow on the water');
+    to(RS.search[0]); assert.ok(under(b.at('Mila head')), 'she is under the leaf before the bird looks'); assert.ok(bird.visible && b.at('Hungry bird').distanceTo(new THREE.Vector3(...RL.perch)) < .2);
+    to(RS.drop - .03); assert.ok(b.at('Big raindrop').distanceTo(new THREE.Vector3(...beakAt(RL.perch))) < .8, 'the drop falls on the beak');
+    let beak; bird.traverse(node => { if (node.name === 'Bird beak top') beak = node; }); b.scene.scene.updateMatrixWorld(true);
+    assert.ok(beak.localToWorld(new THREE.Vector3(0, 0, .8)).distanceTo(new THREE.Vector3(...beakAt(RL.perch))) < .7, 'the beak is where the drop falls');
+    to(RS.settle + .5); assert.ok(b.at('Hungry bird').distanceTo(new THREE.Vector3(...RL.pot)) < .1 && bow.visible, 'the bird is gone and the rainbow is out');
+    const head = b.at('Mila head'); assert.ok(Math.hypot(...head.toArray().map((n, i) => n - RL.middle[i])) < 1.3, `she is in the middle of the picture (${head.toArray().map(n => n.toFixed(2))})`);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('rain: the boat, the flower and the little rainbow take turns', () => {
+  const b = open(4), mila = b.target('mila');
+  assert.equal(mila.cinematic(), null, 'not during the opening');
+  b.run(RS.settle + 1); const home = b.at('Mila head');
+  for (const name of [...RAIN_WONDERS.order, RAIN_WONDERS.order[0]]) {
+    assert.equal(mila.cinematic(), RAIN_CINEMATICS[name]); mila.onTap({}); b.run(3.8);
+    assert.equal(b.find('Petal collar').visible, name === 'flower'); assert.equal(b.find('Little rainbow').visible, name === 'slide');
+    if (name === 'boat') assert.ok(b.at('Mila head').distanceTo(b.at('Paper boat')) < 2, 'she sits in the boat');
+    if (name === 'slide') assert.ok(b.at('Mila head').y > home.y + .3, 'on top of the rainbow');
+    b.run(RAIN_WONDERS[name].end - 2.8); assert.ok(b.at('Mila head').distanceTo(home) < .3, 'home again');
+    for (const hidden of ['Petal collar', 'Little rainbow']) assert.equal(b.find(hidden).visible, false, hidden);
+  }
+  b.loader.unload();
+});
+
+test('rain: with reduced motion the bird is gone and the rainbow is out', () => {
+  const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Rainbow').visible && !scene.scene.getObjectByName('Bird shadow').visible);
 });

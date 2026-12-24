@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–4 selesai dibuat** (2026-12-24 WIB). Scene 5–10 dan penutup belum.
+Status: **persiapan, dan scene 1–5 selesai dibuat** (2026-12-24 WIB). Scene 6–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -62,9 +62,14 @@ scene4: A Bigger Coat (`growing`) — selesai
 - Klik lain: Otto, belalang, semut, labu raksasa, orang-orangan sawah, kurcaci taman, gerobak, bunga matahari, tikus tanah, wortel.
 - Teks: "Oh no, her skin is too small! Mila wriggles out of it, and now she is big and stripy."
 
-scene5: Hide from the Bird (`rain`)
-- Lokasi: taman saat hujan, genangan dan daun yang menjadi payung.
-- Cinematic: awan gelap → tetes hujan besar → bayangan burung lewat → Mila bersembunyi di balik daun → burung pergi, pelangi muncul.
+scene5: Hide from the Bird (`rain`) — selesai
+- Lokasi: genangan air sebesar danau di taman yang hujan. Mila berada di dahan berlumut di atas air, di bawah daun bundar yang menjadi payung.
+- Cinematic (13,9 detik): Mila berjalan di tengah hujan → plop, tetes jatuh di kepalanya → bayangan burung meluncur di atas air →
+  ia bergegas ke bawah daun dan memejamkan mata → burung lapar mendarat dan mencari → tetes besar menggelinding dari daun ke paruhnya →
+  burung mengibaskan air dan pergi ke pot bunga → matahari dan pelangi muncul.
+- Klik Mila, bergantian: ia berlayar dengan perahu kertas; ia menyamar menjadi bunga dan burungnya kebingungan;
+  ia meluncur di atas pelangi kecil.
+- Klik lain: Otto di atas daun terapung, burung, katak, anggang-anggang, sepatu bot, payung, bunga nasturtium.
 - Teks: "Drip, drop! A hungry bird is looking for lunch. Quick, Mila, hide under the leaf!"
 
 scene6: Hanging Upside Down (`hanging`)

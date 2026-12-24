@@ -3,6 +3,7 @@ import { createFeastScene } from './feast-scene.js';
 import { createGrowingScene } from './growing-scene.js';
 import { createHatchScene } from './hatch-scene.js';
 import { metadata } from './metadata.js';
+import { createRainScene } from './rain-scene.js';
 
 export default {
   ...metadata,
@@ -12,6 +13,7 @@ export default {
       { id: 'hatch', build: createHatchScene },
       { id: 'feast', build: createFeastScene },
       { id: 'growing', build: createGrowingScene },
+      { id: 'rain', build: createRainScene },
     ] };
   },
 };
