@@ -1,6 +1,7 @@
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 import { registerServiceWorker } from './core/pwa.js';
+import { initLanguage, t, translatePage } from './core/i18n.js';
 
 const loadThree = () => import('./vendor/three.module.min.js');
 const asset = path => new URL(path, import.meta.url).href;
@@ -173,6 +174,8 @@ function startOpeningSlideshow(screen) {
 const root = globalThis.document?.querySelector('#story');
 async function openStory() {
   const screen = document.querySelector('#startup-update');
+  initLanguage();
+  translatePage(document);
   const stopSlideshow = startOpeningSlideshow(screen);
   try {
     await registerServiceWorker({ root });
@@ -183,7 +186,8 @@ async function openStory() {
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
   const enter = screen?.querySelector('#startup-enter');
-  if (status) status.textContent = 'Your storybook is ready!';
+  if (status) status.textContent = t('startup.ready');
+  status?.removeAttribute('data-i18n');
   if (progress) progress.hidden = true;
   if (enter) {
     enter.hidden = false;
@@ -201,5 +205,5 @@ if (root) openStory().then(shell => { globalThis.kidsStory = shell; }).catch(err
   root.dataset.state = 'error';
   const notice = root.querySelector('#notice');
   notice.hidden = false;
-  notice.textContent = 'The story could not be loaded. Reload the page to try again.';
+  notice.textContent = t('story.failed');
 });

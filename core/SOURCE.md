@@ -26,6 +26,9 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 ## Local changes after copying
 
+- `renderer.js` and `audio.js` take their button labels from `i18n.js` and relabel them
+  when the language changes (Kids-Story only: `i18n.js`, `lang/`, `language-menu.js`).
+
 - `humanoid/profile.js` imports `./humanoid.json` (copied from
   `character-lab/humanoid.json`) instead of the Character Lab path.
 - `audio.js` stores mute and volume under `kids-story-muted` and

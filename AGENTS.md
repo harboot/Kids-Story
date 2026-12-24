@@ -7,7 +7,7 @@ Little Mermaid) has a few scenes, and each scene is one moment of the story. The
 no arranging, dragging, inventory or score: the child rotates the scene and taps
 objects to see them react.
 
-- Landscape and portrait are both supported. All story text and UI are in English.
+- Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is in English. The language button stays off (`LANGUAGE_CHOICE`) until every story is translated; `?lang=id` opens Indonesian (user, 2026-12-24).
   There is no voice narration.
 - The app opens with an intentional branded welcome screen: the update check finishes, then a reader taps Start Reading to open Choose Story. There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its

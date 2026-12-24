@@ -1,3 +1,4 @@
+import { onLanguageChange, t } from './i18n.js';
 import { withDistanceCulling } from './object-distance.js';
 import { createSceneCamera } from './scene-camera.js';
 
@@ -123,13 +124,15 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       }
     }, { signal });
     function syncFullscreen() {
-      const label = full() ? 'Exit fullscreen' : 'Fullscreen';
+      const label = t(full() ? 'fullscreen.exit' : 'fullscreen.enter');
       fullscreen.setAttribute('aria-label', label);
       fullscreen.setAttribute('aria-pressed', String(full()));
       fullscreen.title = label;
       resize();
     }
     syncFullscreen();
+    const unwatch = onLanguageChange(syncFullscreen);
+    signal.addEventListener('abort', unwatch, { once: true });
     document.addEventListener('fullscreenchange', syncFullscreen, { signal });
     document.addEventListener('webkitfullscreenchange', syncFullscreen, { signal });
   }

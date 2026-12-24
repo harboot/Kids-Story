@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // "Choose Story" gallery: one card per story with its thumbnail. No scene picker:
 // a story always starts at its first scene. A story marked `hidden` (still being built)
 // gets no card; a link (?story=<id>) still opens it.
@@ -30,7 +32,7 @@ export function renderStoryList(list, { stories, current, select, category = 'al
         const badge = document.createElement('span');
         badge.className = 'story-category-label';
         badge.dataset.category = group.id;
-        badge.textContent = group.label;
+        badge.textContent = t(`category.${group.id}`);
         cover.append(badge);
       }
       card.append(cover);
@@ -46,7 +48,7 @@ export function renderStoryList(list, { stories, current, select, category = 'al
   if (cards.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'story-empty';
-    empty.textContent = 'No stories in this category yet.';
+    empty.textContent = t('picker.empty');
     list.replaceChildren(empty);
   } else list.replaceChildren(...cards);
   return cards.find(card => card.dataset.story === current) ?? cards[0];
@@ -59,7 +61,7 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
   let index = 0;
   function render() {
     const category = STORY_CATEGORIES[index];
-    label.textContent = category.label;
+    label.textContent = t(`category.${category.id}`);
     label.dataset.category = category.id;
     const focus = renderStoryList(list, { stories, current: current(), select, category: category.id });
     list.scrollTop = 0;

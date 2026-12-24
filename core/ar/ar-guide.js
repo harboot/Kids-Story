@@ -1,11 +1,13 @@
 // The hint while AR looks for a surface: a phone over a floor, then a finger on the ring.
 // It draws in the page's DOM overlay, never in the XR scene.
+import { t } from '../i18n.js';
+
 export const SLOW_SEARCH_MS = 10000; // no surface yet: suggest a better place
 
-export function guideText(step, { character = 'your character', moving = false } = {}) {
-  if (step === 'search') return 'Point your phone at the floor and move it slowly from side to side.';
-  if (step === 'slow') return 'Still looking… Try a brighter spot, or a floor with a pattern.';
-  if (step === 'tap') return moving ? 'Tap to move here.' : `Tap to place ${character}.`;
+export function guideText(step, { character, moving = false } = {}) {
+  if (step === 'search') return t('ar.search');
+  if (step === 'slow') return t('ar.slow');
+  if (step === 'tap') return moving ? t('ar.tapMove') : t('ar.tapPlace', { character: character ?? t('ar.character') });
   return '';
 }
 

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { createStoryScene } from './story-scene.js';
 
 export const completeStoryMetadata = Object.freeze({
@@ -30,7 +31,7 @@ export function renderReading(container, reading) {
   append(container, 'h2', reading.factsHeading);
   const facts = append(container, 'ul', '');
   for (const fact of reading.facts) append(facts, 'li', fact);
-  const sources = append(container, 'p', 'Sources');
+  const sources = append(container, 'p', t('reading.sources'));
   sources.className = 'reading-sources';
   for (const { label, url } of reading.sources) {
     const link = append(sources, 'a', label);
