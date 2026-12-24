@@ -8,6 +8,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'invitation',
   title: 'The Royal Invitation',
   text: 'A royal messenger rode up with an invitation to the prince’s ball. “May I come too?” asked Cinderella, but her stepmother shook her head.',
+}), Object.freeze({
+  id: 'goodbye',
+  title: 'Left Behind',
+  text: 'From her little room, Cinderella saw the coach in front of the house, ready to leave for the ball. She waved kindly, though her heart was heavy. The mice brought her a ribbon, and the first star began to shine.',
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes });

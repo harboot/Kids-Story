@@ -55,6 +55,20 @@ export const SOUNDS = Object.freeze({
   bloom: bell([72, 76, 81, 84, 88], .02, { step: .14, duration: .6 }),
   paper: [noise(80, 86, .16, .022, 0, 1), noise(84, 78, .18, .02, .2, 1), ...bell([88, 93], .014, { step: .14, duration: .5 }).map(([p, o, at]) => [p, o, at + .3])],
   flutter: Array.from({ length: 9 }, (_, i) => noise(76 + i % 2 * 3, 70, .09, .016, i * .17, .9)),
+  // Her room under the roof, and the coach below.
+  chuckle: [0, .2, .42].map((at, i) => tone(55 - i, 52 - i, .13, .03, at)),
+  coach: [noise(50, 44, .12, .03, 0, 1.6), noise(54, 46, .1, .026, .3, 1.8), ...bell([88, 91, 88, 91], .014, { step: .16, duration: .3 })],
+  goodbye: [tone(76, 82, .16, .026), tone(80, 74, .4, .026, .2), tone(78, 84, .16, .024, .75), tone(82, 75, .42, .024, .95)],
+  bed: [tone(48, 60, .16, .026), noise(60, 52, .2, .018, .05, .9), tone(48, 62, .16, .024, .4), tone(48, 60, .16, .02, .8)],
+  trunk: [tone(50, 58, .5, .018), noise(46, 40, .12, .028, .5, 1.8), ...bell([79, 84], .016, { step: .14, duration: .4 }).map(([p, o, at]) => [p, o, at + .5])],
+  mirror: bell([84, 91, 88, 95], .018, { step: .13, duration: .8 }),
+  sewing: Array.from({ length: 10 }, (_, i) => noise(78 + i % 2 * 3, 74, .04, .02, i * .13, 3)),
+  rocking: [0, .5, 1].map(at => tone(44, 49, .3, .018, at)),
+  water: [tone(74, 82, .12, .022), tone(78, 86, .1, .02, .2), tone(72, 81, .14, .02, .38), noise(76, 66, .4, .014, .1, .8)],
+  books: [noise(60, 50, .12, .028, 0, 1.6), noise(74, 80, .22, .018, .25, .9), noise(76, 82, .22, .018, .5, .9)],
+  lantern: bell([72, 79], .02, { step: .2, duration: .7 }),
+  swallows: [0, .14, .3, .6, .72].map((at, i) => tone(94 + i % 3, 99 - i % 2 * 4, .08, .018, at)),
+  star: bell([84, 88, 91, 96, 100], .015, { step: .15, duration: 1 }),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

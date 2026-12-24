@@ -90,7 +90,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
         turn('rightShoulder', -0.95 * trumpet, 0.2 * trumpet, 0.45 * trumpet); turn('rightElbow', -1.4 * trumpet);
         const beat = .12 * clap * sin(swing * 1.2); turn('leftShoulder', 0, 0, -beat); turn('rightShoulder', 0, 0, beat);
       }
-      gear.skirt?.scale.set(1 + .18 * kneel + .14 * curtsy + .3 * waltz, max(.35, 1 - drop / gear.length), 1 + .22 * kneel + .14 * curtsy + .3 * waltz);
+      gear.skirt?.scale.set(1 + .18 * kneel + .14 * curtsy + .3 * waltz, max(.35, 1 - drop / gear.length) * (1 - .6 * ride), 1 + .22 * kneel + .14 * curtsy + .3 * waltz);
       face.update(step, { expression: droop > .4 ? 'sad' : gasp > .5 || gaze > .5 ? 'surprised' : max(laugh, offer, waltz, plead, hop, p('wave'), curtsy) > .5 ? 'smile' : person.expression, talking: wag > .6 || plead > .6 || point > .6 || laugh > .6 });
       gear.update?.(time, max(waltz, laugh, hop), swing, trumpet);
       broom?.follow(joint('rightWrist'), sweep, stroke, waltz);

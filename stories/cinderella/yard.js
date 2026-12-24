@@ -4,7 +4,7 @@ import { createFarPalace } from './palace.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The front yard of Cinderella's house: the tall house with its turret and red roof (her own
-// little round window is at the very top), a sandy drive from the gate, gardens and fields.
+// arched window is at the very top), a sandy drive from the gate, gardens and fields.
 export const YARD = Object.freeze({
   house: Object.freeze({ x: -1.9, z: -10.6, width: 9.6, depth: 5.2, height: 5.6 }), door: Object.freeze([-1.2, -7.95]), gate: Object.freeze([14.6, 4.2]), wall: 15.2,
   well: Object.freeze([-8.6, -4]), tree: Object.freeze([-9.4, 1.6]), washing: Object.freeze([-6.6, 6.6]), dovecote: Object.freeze([10.4, -3.8]), topiary: Object.freeze([5.4, -7.4]),
@@ -49,7 +49,7 @@ export function createYard(THREE, scene, kit, { sound = () => {} } = {}) {
     const slope = Math.atan2(3.1, f + .5), rows = 6; for (const s of [-1, 1]) for (let r = 0; r < rows; r++) { const k = (r + .5) / rows; mesh(box, r % 2 ? tile : tileLight, 0, h + 3.1 * k, s * (f + .5) * (1 - k), H.width + .9 - (r % 2) * .1, .16, Math.hypot(3.1, f + .5) / rows + .12, object).rotation.x = s * slope; }
     const end = new THREE.Shape(); end.moveTo(-f, 0); end.lineTo(f, 0); end.lineTo(0, 2.7); end.closePath(); for (const s of [-1, 1]) mesh(new THREE.ShapeGeometry(end), lambert(THREE, 0xe9cd98, { side: THREE.DoubleSide }), s * w, h, 0, 1, 1, 1, object).rotation.y = Math.PI / 2;
     mesh(box, warm, 1.9, h + 1.05, f - .55, 2.3, 2.1, 1.7, object); for (const s of [-1, 1]) mesh(box, tile, 1.9 + s * .72, h + 2.55, f - .5, 1.95, .16, 2.1, object).rotation.z = -s * .72; const peak = new THREE.Shape(); peak.moveTo(-1.15, 0); peak.lineTo(1.15, 0); peak.lineTo(0, 1.05); peak.closePath(); mesh(new THREE.ShapeGeometry(peak), warm, 1.9, h + 2.08, f + .3, 1, 1, 1, object);
-    mesh(drum(.52, .52, .06, 20).rotateX(Math.PI / 2), glass, 1.9, h + 1.25, f + .32, 1, 1, 1, object); mesh(ring(.54, .08, 20), timber, 1.9, h + 1.25, f + .34, 1, 1, 1, object); mesh(box, timber, 1.9, h + 1.25, f + .37, .06, 1.05, .04, object); mesh(box, timber, 1.9, h + 1.25, f + .37, 1.05, .06, .04, object); mesh(box, wood, 1.9, h + .55, f + .46, 1.1, .2, .26, object); for (let i = 0; i < 6; i++) mesh(round, i % 2 ? leaf[2] : matte(0xf6d04a), 1.5 + i * .16, h + .74, f + .48, .1, .1, .1, object);
+    mesh(box, glass, 1.9, h + 1, f + .32, 1.3, .56, .06, object); mesh(new THREE.CylinderGeometry(.65, .65, .06, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), glass, 1.9, h + 1.28, f + .32, 1, .72, 1, object); mesh(new THREE.TorusGeometry(.66, .07, 6, 14, Math.PI), timber, 1.9, h + 1.28, f + .34, 1, .72, 1, object); for (const s of [-1, 1]) mesh(box, timber, 1.9 + s * .66, h + 1, f + .34, .12, .6, .12, object); mesh(box, timber, 1.9, h + 1.2, f + .37, .06, 1.02, .04, object); mesh(box, wood, 1.9, h + .55, f + .46, 1.1, .2, .26, object); for (let i = 0; i < 6; i++) mesh(round, i % 2 ? leaf[2] : matte(0xf6d04a), 1.5 + i * .16, h + .74, f + .48, .1, .1, .1, object);
     // Windows with shutters and flower boxes.
     const shutters = []; for (const [x, y] of [[-3.7, 4.25], [-1.45, 4.25], [.7, 4.25], [3.3, 4.25], [-3.7, 1.75], [3.3, 1.75]]) {
       if (y < 2) mesh(box, plaster, x, y, f + .06, 1.3, 1.5, .1, object);

@@ -122,6 +122,16 @@ export const LOOKS = Object.freeze({
       const plume = addGroup(THREE, head, 'Plume', .11 * s, .2 * s, -.04 * s); for (let i = 0; i < 5; i++) mesh(round, i % 2 ? matte(0xf0e4c8) : copper, (.01 + i * .012) * s, (.012 + i * .012) * s, -i * .042 * s, .026 * s, .03 * s, .04 * s, plume);
       return { ...worn, update(time) { plume.rotation.z = .1 * Math.sin(time * 1.3); } };
     } },
+  // The family's coachman, in brown with a tall hat.
+  coachman: { name: 'Coachman', height: 1.62, preset: 'slim', skin: '#d8a27c', hair: { style: 'short', color: '#8a8078' },
+    face: { facialHair: 'mustache', facialHairColor: '#8a8078' }, clothing: { ...sleeves('#7a4a34', '#4a3a34', '#2e2420'), footwear: { style: 'boots', color: '#2e2420' } },
+    reactions: ['wave', 'laugh'], sounds: ['hear', 'chuckle'],
+    dress({ THREE, kit, joint, k, head: s }) {
+      const { mesh, round, matte } = kit, chest = joint('chest'), head = joint('head'), brown = matte(0x4a3028), red = matte(0x8a3a4a), brass = matte(0xe6b440);
+      mesh(new THREE.CylinderGeometry(.21 * s, .21 * s, .02 * s, 18), brown, 0, .15 * s, -.01 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.13 * s, .115 * s, .2 * s, 14), brown, 0, .25 * s, -.01 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.122 * s, .122 * s, .035 * s, 14), red, 0, .18 * s, -.01 * s, 1, 1, 1, head);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, red, Math.sin(a) * .13 * k, .19 * k, Math.cos(a) * .1 * k, .055 * k, .04 * k, .05 * k, chest); } for (const side of [-1, 1]) for (const y of [.08, 0, -.08]) mesh(round, brass, side * .05 * k, y * k, .13 * k, .015 * k, .015 * k, .012 * k, chest);
+      return {};
+    } },
   // The royal messenger, in the palace's blue and gold.
   herald: { name: 'Royal herald', height: 1.7, preset: 'slim', skin: '#a86c48', hair: { style: 'short', color: '#2e2220' },
     face: { facialHair: 'mustache', facialHairColor: '#2e2220' }, clothing: { ...sleeves('#4f74c4', '#f4ead4', '#3f3230'), footwear: { style: 'boots', color: '#4a3028' } },
