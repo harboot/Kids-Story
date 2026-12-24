@@ -95,6 +95,11 @@ changed since the last release:
 - one or more stories: a quick test of those stories;
 - CORE or the app shell: the full test.
 
+Status page: `status.html` on the live site (no link from the app, not kept offline) shows the
+totals and, per story, scenes, AR scenes, files, sizes and the last update. Its figures
+(`status.json`) are made at every deploy by `scripts/build-status.mjs`; to see it locally run
+`node scripts/build-status.mjs .` first.
+
 ## Structure
 
 - `story.js` registers the stories; `core/story-shell.js` plays one story.

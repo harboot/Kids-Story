@@ -90,6 +90,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
+          # The history tells the status page when each story last changed.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -106,6 +109,8 @@ jobs:
           git archive HEAD | tar -x -C "$site"
           node scripts/stamp-release.mjs "$site"
           rm -rf "$site/.github" "$site/tests" "$site/scripts" "$site/node_modules"
+          # Last: it measures the files as they are published (status.html shows the figures).
+          node scripts/build-status.mjs "$site"
           echo "Published files:"
           (cd "$site" && find . -type f | sort | head -200)
       - uses: actions/upload-pages-artifact@v4
