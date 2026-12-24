@@ -83,6 +83,16 @@ export const SOUNDS = Object.freeze({
   drums: Array.from({ length: 14 }, (_, i) => tone([45, 57, 52][i * 2 % 3], [40, 52, 47][i * 2 % 3], .16, .036, i * .16, .004)),
   kite: [noise(66, 82, .9, .024, 0, .8, .3), noise(80, 64, .9, .02, .9, .8, .3), tone(81, 86, .3, .014, .4, .08)],
   pillows: Array.from({ length: 6 }, (_, i) => noise(48 + i * 2, 42 + i * 2, .18, .034, i * .3, .8, .03)),
+  garden: [noise(70, 74, 2, .01, 0, .7, .7), ...[0, .5, 1.3, 1.6].flatMap((at, i) => [tone(93 + i % 2 * 3, 98, .1, .016, at, .01), tone(98, 94 + i, .12, .014, at + .12, .01)])],
+  blossom: [...bell([69, 74, 78, 81, 86, 90, 93, 98], .02, { step: .15, duration: .8 }), noise(64, 82, 1.2, .016, 0, .8, .4)],
+  dance: [74, 78, 81, 78, 79, 82, 86, 82, 81, 84, 87, 84, 86, 90, 93, 90, 86, 81, 78, 74].map((pitch, i) => tone(pitch, pitch, .3, .022, i * .27, .006)),
+  rainbow: [62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79, 81, 83, 85, 86].map((pitch, i) => tone(pitch, pitch, .5, .02, i * .17, .02)),
+  elephant: [tone(57, 69, .3, .04, 0, .04), tone(69, 64, .7, .038, .28, .03), noise(74, 86, 1.3, .026, .9, .8, .2)],
+  peacock: [tone(76, 83, .25, .024, 0, .03), tone(83, 74, .45, .024, .25, .03), noise(78, 88, .8, .022, .6, .9, .2)],
+  chimes: [81, 86, 78, 90, 84, 88, 81, 93].map((pitch, i) => tone(pitch, pitch, .7, .018, i * .19, .003)),
+  gazelles: Array.from({ length: 6 }, (_, i) => noise(54 + i % 2 * 5, 48, .1, .03, i * .36, 1.2)),
+  lotus: [tone(62, 74, .6, .02, 0, .1), ...bell([74, 81, 86, 88], .018, { step: .24, duration: .9 })],
+  turtles: Array.from({ length: 10 }, (_, i) => tone(52 + i % 4 * 3, 50 + i % 4 * 3, .09, .03, i * .2, .006)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

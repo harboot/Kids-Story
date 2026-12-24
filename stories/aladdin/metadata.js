@@ -20,6 +20,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'big-feast',
   title: 'The Big Feast',
   text: 'That night, Aladdin and his mother had nothing left to eat. “Dinner is served!” sang the genie, and dish after dish danced onto the table. They ate and laughed until the stars came out.',
+}), Object.freeze({
+  id: 'princess',
+  title: 'Princess Badra',
+  text: 'In the palace garden, Aladdin met Princess Badra. He gave her a jewel from the secret cave, and it sparkled like a star. They laughed and played all day, and soon they were best friends.',
 })]);
 
 export const metadata = Object.freeze({

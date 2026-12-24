@@ -30,6 +30,8 @@ const GLITTER = theme(4, [D5, G5, C5, D5, G5, D5], '74:.5 78:.5 81:.5 78:.5 86:2
 const GENIE = theme(4, [D5, D5, G5, D5, G5, D5, A5, D5], '62 62:.5 66:.5 69 66 | 74:1.5 72:.5 69:2 | 67 67:.5 70:.5 74 70 | 69:3 - | 79:1.5 78:.5 75 74 | 78:1.5 75:.5 74 69 | 70:.5 69:.5 67:.5 66:.5 67 64 | 62:3 -');
 // The feast: a round dance that everybody can clap to.
 const FEAST = theme(4, [D5, D5, C5, D5, G5, G5, C5, D5], '74 78:.5 79:.5 81:2 | 81:.5 82:.5 81:.5 79:.5 78 74 | 72 75:.5 79:.5 84 82 | 81:.5 79:.5 78:.5 75:.5 74:2 | 79 82:.5 86:.5 86:2 | 87:.5 86:.5 82:.5 79:.5 82 79 | 84:.5 82:.5 79:.5 75:.5 79 72 | 74:3 -');
+// The princess: a light tune that skips upward, and its answer on another instrument.
+const BADRA = theme(4, [D5, G5, D5, C5, G5, D5], '78:1.5 79:.5 81 86 | 87:.5 86:.5 82 79:2 | 81:1.5 78:.5 75 74 | 72:.5 75:.5 79 84:2 | 82:.5 79:.5 82 86 82 | 81:3 -');
 
 const down = { transpose: -12 };
 /** Three, three and two: the walking beat of the bazaar. */
@@ -84,5 +86,12 @@ export const MUSIC = Object.freeze({
     play(FEAST, lead('accordion', .55), { instrument: 'bassoon', level: .45, pan: .3, pattern: [[0, 0, 1], [2, 1, 1, .8]] }, claps(), jingle(.16)),
     play(FEAST, lead('hasapi', 1), { ...lead('accordion', .3, { pan: .4 }), ...down }, drums(.8), claps(.5), jingle(.2)),
     play(GENIE, lead('sarune', .45), { ...lead('bassoon', .5), ...down }, zither(.3), drums(.9), busy(.5), claps(.5)),
+  ] }),
+  // A morning in the garden: plucked strings and flutes, no drums until the two of them dance.
+  princess: piece({ beat: .46, loudness: .016, room: .18, sections: [
+    play(BADRA, lead('harp', .9), { instrument: 'glockenspiel', level: .16, pan: .5, every: 2, hits: [[3, 86], [3.5, 90, .5, .7]] }),
+    play(CALL, lead('hasapi', .85), { instrument: 'sulim', tune: 'answer', level: .5, pan: .4 }, zither(.24)),
+    play(BADRA, lead('sulim', .75), { ...lead('harp', .45, { pan: .3 }), ...down }, shimmer(.24)),
+    play(BADRA, lead('harp', .8), lead('hasapi', .7, { pan: .3, transpose: -12 }), lead('sulim', .3), drums(.5), jingle(.18)),
   ] }),
 });
