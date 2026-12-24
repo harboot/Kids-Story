@@ -16,6 +16,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'godmother',
   title: 'The Fairy Godmother',
   text: 'In the pumpkin garden, a kind old lady appeared in a shower of stars. “You shall go to the ball, my dear!” said her fairy godmother. She waved her wand, and a pumpkin became a golden coach, and two mice became fine horses!',
+}), Object.freeze({
+  id: 'gown',
+  title: 'The Glass Slippers',
+  text: 'By the moonlit pond, the wand swished once more. Round and round went Cinderella, and her old dress became a gown of silver and gold, with two slippers made of glass! “But be home before midnight,” said her godmother, “for then the magic ends.”',
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes });
