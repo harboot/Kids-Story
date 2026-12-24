@@ -2,12 +2,6 @@
 
 Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene; klik cerita di `*_CINEMATIC`.
 
-## Tokoh (`characters.js`)
-
-- Pip (syal kuning, suling), Pod (topi jerami, biola), Penny (celemek hijau, sekop), Mother Pig (kerudung merah, sapu tangan), Wolfie (serigala, syal tambal merah).
-- Tubuh Universal Humanoid dengan kepala hewan, sarung tangan, dan ekor: pengecualian yang disetujui. Desain sendiri, bukan tampilan film.
-- `travel` `{ weight, x, z, yaw, walk }` dan `busy` untuk babi dan Wolfie; Wolfie juga punya `travel.knock`, `blow()`, dan `huffs: 3`. `createPig` punya pilihan `peek` (mengintip dari jendela).
-
 ## Aturan
 
 - Serigala tidak menakutkan dan tidak ada yang dimakan. Tanpa NPC manusia; scene ramai dengan hewan. Malam tetap cukup terang.
@@ -15,17 +9,39 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 - Saat idle tokoh tetap beraktivitas, tidak hanya diam.
 - Pohon dan aset milik cerita ini sendiri; jangan impor dari cerita lain.
 
-## Rumah
+## Tokoh
+
+- Pip (syal kuning, suling), Pod (topi jerami, biola), Penny (celemek hijau, sekop), Mother Pig (kerudung merah, sapu tangan), Wolfie (serigala, syal tambal merah).
+- Tubuh Universal Humanoid dengan kepala hewan, sarung tangan, dan ekor: pengecualian yang disetujui. Desain sendiri, bukan tampilan film.
+- `travel` `{ weight, x, z, yaw, walk }` dan `busy` untuk babi dan Wolfie; Wolfie juga punya `travel.knock`, `blow()`, dan `huffs: 3`. `createPig` punya pilihan `peek` (mengintip dari jendela).
+
+## Modul bersama
+
+- Scene 5 memakai padang scene 2 (`buildMeadowLand`), scene 6 memakai hutan scene 3 (`buildWoodsLand`, `setupEveningLight`), scene 7 sampai 10 memakai bukit scene 4 (`buildBrickHill`).
+
+### Rumah
 
 - Rumah selalu solid dari luar; dinding memudar (`fading-walls.js`) tidak dipakai scene mana pun.
 - Rumah jerami dan ranting hanya roboh oleh tiupan Wolfie. Klik saat berdiri hanya menggoyangkannya; klik tumpukannya mengembalikannya. `setLevel()` mengatur roboh atau berdiri, `setBuilt` untuk adegan membangun.
 - Scene 5 dan 6: rumah roboh di pembukaan dan tetap roboh sampai pembukaan selesai, lalu langsung berdiri lagi saat bermain dimulai (keputusan pengguna).
 - Mengetuk pintu hanya dengan suara, tanpa gelembung kata (keputusan pengguna).
 - `createBrickHouse`: `finished` (rumah jadi), `openingDoor` (scene 7), `cutaway` (scene 9 dan 10: dinding depan, pintu, dan jendelanya hanya garis). Cerobongnya harus cukup lebar untuk Wolfie.
-- Scene 8: babi sudah di dalam sejak awal, tanpa adegan lari. Scene 9: Wolfie sudah di atap, tanpa tangga (keputusan pengguna).
 - Scene 9 dan 10: obor berdiri di samping rumah supaya tidak menghalangi pandangan ke dalam. Interior ada di `interior.js`; pilihan `dining` untuk scene 10.
 
-## Set yang dipakai ulang
+## Scene
 
-- Scene 5 memakai padang scene 2 (`buildMeadowLand`), scene 6 memakai hutan scene 3 (`buildWoodsLand`, `setupEveningLight`), scene 7 sampai 10 memakai bukit scene 4 (`buildBrickHill`).
-- Scene 7 berada di tempat yang sama persis dengan scene 8, dengan cahaya senja yang sama (keputusan pengguna).
+### Scene 7: Run to Penny's House (`chase`)
+
+- Tempat yang sama persis dengan scene 8, dengan cahaya senja yang sama (keputusan pengguna).
+
+### Scene 8: The Strong Brick House (`strong`)
+
+- Babi sudah di dalam sejak awal, tanpa adegan lari (keputusan pengguna).
+
+### Scene 9: Down the Chimney (`chimney`)
+
+- Wolfie sudah di atap, tanpa tangga (keputusan pengguna).
+
+## Penutup dan AR
+
+- `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.

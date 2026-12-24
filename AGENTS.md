@@ -145,7 +145,7 @@ shared helpers, the story's test files and a checklist per scene.
 The `.md` files are for AI agents only (user, 2026-12-24). Write what the code does not
 show: rules, user decisions with their date, pitfalls, where things are. Leave out story
 text, scene narration, click lists, cinematic timings, status and history: these live in the
-code and in git. Each story has one `SCENES.md` and no plan file; a plan is kept in the
+code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY.md, and no plan file; a plan is kept in the
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 

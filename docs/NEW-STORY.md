@@ -34,6 +34,25 @@ Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
 (`core/story-sound.js`).
 
+### SCENES.md
+
+Every story uses these sections, in this order; leave out the ones with nothing to say.
+`tests/story-notes.test.mjs` checks it.
+
+```
+# <Title>: catatan kode
+## Aturan            rules and dated user decisions
+## Kamera            play camera, limits, what must stay clear
+## Tokoh             the cast: files, options, pose channels
+## Modul bersama     sets, props, sound and music used by more than one scene
+## Scene
+### Scene 1: <title> (`<scene id>`)    title and id as in metadata.js; only scenes with notes
+## Penutup dan AR    closing page and AR model
+## Belum dikerjakan  only while something is unfinished
+```
+
+Extra headings inside a section are `###`.
+
 ## 3. A scene, built on the shared helpers
 
 ```js
