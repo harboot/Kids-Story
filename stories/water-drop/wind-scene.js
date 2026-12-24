@@ -6,7 +6,6 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
-import { dropPose } from './camera.js';
 import { CLOUD, createCloudFloor, createManyDrops, createRings } from './cloud-friends.js';
 import { createDrop } from './drop.js';
 import { createFriend } from './friend.js';
@@ -32,16 +31,18 @@ const L = WIND_LAYOUT;
 export const WIND_STEPS = Object.freeze({ come: [0, 1.3], breathe: [1, 2], blow: [2, 11.2], travel: [2.2, 11.8], hold: [2.4, 5], look: [5.4, 6.6], balloon: [4.6, 9], mountains: [7, 10.8], point: [9.2, 10.6], cheer: [11.5, 12.8], settle: 13.9 });
 const S = WIND_STEPS, BREEZE = 1.3; // metres a second in play
 export const windGround = (x, z) => (Math.hypot(x - L.plop.x, z - L.plop.z) < .9 ? 1.9 : Math.hypot(x, z) < CLOUD.radius ? 1.2 : .1);
-export const WIND_POSE = dropPose([L.plip.x, L.plip.z], { orbitGround: windGround });
+// Here the camera turns round the whole cloud, not close round Plip (user, 2026-12-24).
+const CENTRE = Object.freeze([0, .4, 0]);
+export const WIND_POSE = Object.freeze({ position: Object.freeze([.95, 3.6, 7.4]), target: CENTRE, lookUpLimit: 60, orbitGround: windGround });
 export const WIND_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, .8, 0], angle: .2, distance: 11, height: 3.6 }, // a cloud over the sea
-    { t: 2.3, look: [-3, 1.5, -2], angle: .5, distance: 10, height: 1.8 }, // the Wind takes a breath
-    { t: 4.8, look: [0, .4, 0], angle: .1, distance: 10.4, height: 5 }, // over the beach
-    { t: 7.4, look: [0, -.2, 0], angle: -.4, distance: 10.6, height: 6.4 }, // the town is as small as toys
-    { t: 10, look: [1, 1.5, -.4], angle: -.5, distance: 8.6, height: 1.8 }, // mountains ahead
-    { t: 12.3, look: [0, 1.3, 0], angle: 0, distance: 6, height: 1.6 },
+    { t: 0, look: CENTRE, angle: .2, distance: 11, height: 4 }, // a cloud over the sea
+    { t: 2.3, look: CENTRE, angle: .5, distance: 10.4, height: 2.6 }, // the Wind takes a breath
+    { t: 4.8, look: CENTRE, angle: .1, distance: 10.4, height: 5 }, // over the beach
+    { t: 7.4, look: CENTRE, angle: -.4, distance: 10.6, height: 6.4 }, // the town is as small as toys
+    { t: 10, look: CENTRE, angle: -.5, distance: 9.6, height: 2.6 }, // mountains ahead
+    { t: 12.3, look: CENTRE, angle: 0, distance: 7.8, height: 3 },
   ],
 });
 export const TRICKS = Object.freeze({ order: Object.freeze(['race', 'leaf', 'whale']),
@@ -50,9 +51,9 @@ export const TRICKS = Object.freeze({ order: Object.freeze(['race', 'leaf', 'wha
   whale: Object.freeze({ end: 9.2, blow: [.2, 2.6], grow: [1.2, 7], swim: [2.4, 6.6], spout: [3.2, 5.4], cheer: [3.4, 5] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
-  race: view(8.2, { t: 1.8, look: [0, 1.8, -.4], angle: -.35, distance: 9, height: 2 }, { t: 5.4, look: [0, 1.6, -.4], angle: .3, distance: 9.4, height: 3 }),
-  leaf: view(9.8, { t: 1.6, look: [0, 1.8, 0], angle: .15, distance: 7, height: 1.2 }, { t: 4, look: [0, 3.4, 0], angle: -.1, distance: 8, height: .3 }, { t: 7.4, look: [0, 1.8, 0], angle: .15, distance: 7, height: 1 }),
-  whale: view(9.4, { t: 2, look: [.2, .6, 0], angle: .25, distance: 13.5, height: 4 }, { t: 6.4, look: [.4, .6, 0], angle: -.15, distance: 13.5, height: 3.4 }),
+  race: view(8.2, { t: 1.8, look: [0, 1, 0], angle: -.35, distance: 9.6, height: 2.8 }, { t: 5.4, look: [0, 1, 0], angle: .3, distance: 9.8, height: 3.4 }),
+  leaf: view(9.8, { t: 1.6, look: [0, 1.2, 0], angle: .15, distance: 9, height: 2 }, { t: 4, look: [0, 2.2, 0], angle: -.1, distance: 10, height: 1.4 }, { t: 7.4, look: [0, 1.2, 0], angle: .15, distance: 9, height: 2 }),
+  whale: view(9.4, { t: 2, look: CENTRE, angle: .25, distance: 13.5, height: 4 }, { t: 6.4, look: CENTRE, angle: -.15, distance: 13.5, height: 3.4 }),
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 

@@ -65,6 +65,24 @@ test('a Learning story: Plip and Plop are in every scene, and the camera turns r
   });
 });
 
+test('no loose parts at the middle of a scene, and the land is seen from above', () => {
+  const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+  FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
+    const { scene: { scene }, loader } = open(index);
+    // A part made without its parent lands on the scene itself (rock and windows in scene 5).
+    for (const child of scene.children) assert.ok(!child.isMesh || child.name, `${entry.id}: a loose ${child.geometry?.type}`);
+    // A grid wound the wrong way can only be seen from below (the coast of scene 10).
+    scene.traverse(mesh => {
+      if (!mesh.isMesh || mesh.isInstancedMesh || !/land|ground|valley|meadow|river|canal|puddle|pool|^sea$/i.test(mesh.name)) return;
+      const flat = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry, at = flat.attributes.position; let up = 0;
+      for (let i = 0; i < at.count; i += 3) { a.fromBufferAttribute(at, i); b.fromBufferAttribute(at, i + 1).sub(a); c.fromBufferAttribute(at, i + 2).sub(a); up += b.cross(c).y; }
+      assert.ok(up > 0, `${entry.id}: ${mesh.name} faces down`);
+    });
+    loader.unload();
+  });
+});
+
 test('sea: tall things stay off the ring where the camera turns, and nothing hides the Sun from the start', () => {
   const start = new THREE.Vector3(...SEA_POSE.position), toSun = Math.atan2(L.sun[0] - start.x, L.sun[1] - start.z);
   for (const [name, [x, z]] of Object.entries(PLACES)) {
@@ -264,7 +282,15 @@ test('cloud: with reduced motion the scene opens on the finished cloud', () => {
 for (const scale of [1, PORTRAIT_SCALE]) test(`wind: the cameras clear the cloud, and its friends keep off the ring (scale ${scale})`, () => {
   for (const plan of [WIND_INTRO, ...Object.values(WIND_CINEMATICS)]) assertCameraClear(plan, windGround, 30, scale, WIND_POSE);
   for (const [name, [x, , z]] of Object.entries({ ...WIND_PLACES, balloon: WL.balloon })) assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name);
-  assert.ok(STORKS.radius > 7.9 + 4);
+  const [ex, ey, ez] = WIND_POSE.position, ring = Math.hypot(ex, ez) * scale, height = WIND_POSE.target[1] + (ey - WIND_POSE.target[1]) * scale;
+  const b = open(3); b.run(WS.settle + 1); b.scene.scene.updateMatrixWorld(true); // the ring is wide here: it passes over the low flyers
+  for (const { id, object } of b.scene.tapTargets) { const p = object.getWorldPosition(new THREE.Vector3()); if (!['plip', 'plop', 'friends'].includes(id)) assert.ok(Math.hypot(Math.hypot(p.x, p.z) - ring, p.y - height) > 2.9, `${id} ${p.toArray().map(v => v.toFixed(1))}`); }
+  b.loader.unload();
+});
+
+test('wind: the camera turns round the whole cloud and always looks at its middle', () => {
+  assert.deepEqual([WIND_POSE.target[0], WIND_POSE.target[2]], [0, 0]); assert.ok(Math.hypot(WIND_POSE.position[0], WIND_POSE.position[2]) > CLOUD.radius + 2);
+  for (const plan of [WIND_INTRO, ...Object.values(WIND_CINEMATICS)]) for (const { look } of plan.keys) assert.deepEqual([look[0], look[2]], [0, 0]);
 });
 
 test('wind: the strips always cover the land without a gap, and only change ends far out in the haze', () => {

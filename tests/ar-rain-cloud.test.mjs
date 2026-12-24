@@ -35,7 +35,8 @@ test('rain, rainbow, vapour, and a drop again; round after round, and nothing ju
   const watch = clock => { const now = at('Plip'); assert.ok(now.distanceTo(last) < .05, `Plip jumps ${now.distanceTo(last).toFixed(3)} at ${clock.toFixed(2)}`); last = now; high = Math.max(high, now.y - home.y); };
   for (let round = 0; round < 2; round++) {
     const from = round * AR_CLOUD_CYCLE; to(from + 2, watch); assert.ok(!find('Little rain').visible && !find('Rainbow').visible); to(from + S.rain[0] + 2, watch); assert.ok(find('Little rain').visible && find('AR ripple').visible, 'rain');
-    to(from + S.grow[1] + 1, watch); assert.ok(find('Rainbow').visible && !find('Little rain').visible, 'rainbow'); to(from + S.enter[1] + .2, watch); assert.ok(!find('Plip').visible, 'in the cloud');
+    to(from + S.grow[1] + 1, watch); assert.ok(find('Rainbow').visible && !find('Little rain').visible, 'rainbow');
+    const [bow, cloud] = ['Rainbow', 'Little cloud'].map(name => new THREE.Box3().setFromObject(find(name), true)); assert.ok(bow.max.y > cloud.max.y + .1 && bow.min.y > (cloud.min.y + cloud.max.y) / 2, 'the rainbow stands on the cloud'); to(from + S.enter[1] + .2, watch); assert.ok(!find('Plip').visible, 'in the cloud');
     to(from + S.fall[1] + .3, watch); assert.ok(find('Plip').visible && at('Plip').distanceTo(home) < .02, 'home again'); to(from + AR_CLOUD_CYCLE, watch);
   }
   assert.ok(high > .4, `${high.toFixed(2)} m up`);
