@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 // "Cinderella", after Charles Perrault's tale (notes in stories/cinderella/SCENES.md).
 // Cinderella is in every scene. Scenes are added here as they are built.
 export const scenes = Object.freeze([Object.freeze({
@@ -42,4 +44,4 @@ export const scenes = Object.freeze([Object.freeze({
   text: 'There were bells, cake and roses at the royal wedding. The stepmother and her daughters said sorry, and Cinderella forgave them with a warm smile. Her fairy godmother filled the garden with stars, and they all lived happily ever after!',
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
-  canvasLabel: 'Cinderella interactive 3D fairy tale', scenes });
+  canvasLabel: 'Cinderella interactive 3D fairy tale', scenes: Object.freeze([...scenes, completeStoryMetadata]) });

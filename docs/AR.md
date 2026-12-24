@@ -46,6 +46,8 @@ user can test on a real phone: never claim that a model was validated there.
   sheet with `colorWrite: false`, drawn first, hides what is below the floor.
 - Monkey King: Wukong alone, both feet always on the floor.
 - Thor: alone; lifting Mjolnir calls a small cloud with one soft lightning flash.
+- Cinderella: alone; her old dress becomes the ball gown inside an opaque light, and later
+  back again, with one glass slipper left in her hands (2026-12-24).
 - Rapunzel: a finer model of its own (`stories/rapunzel/ar-model.js`).
 - Pinocchio: the nose may grow here.
 - The Ugly Duckling: duckling and swan change places inside an opaque egg.
