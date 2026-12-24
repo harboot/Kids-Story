@@ -27,6 +27,20 @@ export const gardenGround = (x, z) => {
 };
 const inWay = (x, z, gap = 0) => FLOWERS.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < .5 + gap) || MILKWEEDS.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < .6 + gap) || Math.hypot(x - CAN[0], z - CAN[1]) < 4.6 + gap;
 
+/** Far away on every side: a white fence, trees, a house with a red roof. */
+export function createFar(THREE, land, kit) {
+  const { mesh, box, matte } = kit;
+  const pickets = 64, fence = createInstances(THREE, land, 'Fence', new THREE.BoxGeometry(2.1, 13, .5).translate(0, 6.5, 0), matte(0xfaf6ec), pickets), points = createInstances(THREE, land, 'Fence points', new THREE.ConeGeometry(1.48, 1.7, 4).rotateY(Math.PI / 4).scale(1, 1, .24), matte(0xfaf6ec), pickets);
+  for (let i = 0; i < pickets; i++) { const a = i / pickets * TAU, x = Math.sin(a) * 41, z = Math.cos(a) * 41; fence.put(i, [x, 0, z], 1, [0, a, 0]); points.put(i, [x, 13.8, z], 1, [0, a, 0]); }
+  for (const y of [4.4, 9.6]) mesh(new THREE.TorusGeometry(41.6, .42, 4, 64).rotateX(Math.PI / 2), matte(0xe8e0d0), 0, y, 0, 1, 1, 1, land);
+  const trees = Array.from({ length: 22 }, (_, i) => { const a = (i + .4 * chance(i + 700)) / 22 * TAU, r = 56 + 9 * chance(i + 720); return [Math.sin(a) * r, Math.cos(a) * r, 15 + 8 * chance(i + 740)]; }).filter(([x, z]) => Math.hypot(x + 20, z + 52) > 17);
+  const trunks = createInstances(THREE, land, 'Tree trunks', new THREE.CylinderGeometry(.8, 1.2, 1, 7).translate(0, .5, 0), matte(0x8a6448), trees.length), crowns = createInstances(THREE, land, 'Tree crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), trees.length * 4), leaves = [0x6aae5a, 0x82c066, 0x5a9e5e, 0x9cce78];
+  trees.forEach(([x, z, h], i) => { trunks.put(i, [x, 0, z], [1, h, 1]); [[0, 1.1, 0, 6.4], [-4, .92, 1, 4.6], [4, .95, -1, 4.8], [.6, 1.34, .6, 4.4]].forEach(([dx, up, dz, s], n) => { crowns.put(i * 4 + n, [x + dx, h * up, z + dz], [s, s * .85, s]); crowns.color(i * 4 + n, leaves[(i + n) % 4]); }); });
+  const house = addGroup(THREE, land, 'Far house', -20, 0, -52, .36), put = (tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, house);
+  put(0xffeccc, 0, 11, 0, 22, 22, 14); mesh(new THREE.CylinderGeometry(1.2, 13.4, 10, 4).rotateY(Math.PI / 4), matte(0xd8604a), 0, 27, 0, 1.2, 1, .85, house); put(0xb8503c, 6, 31, 0, 2.4, 7, 2.4);
+  for (const [x, y] of [[-6, 17], [6, 17], [-6, 8], [6, 8]]) { put(0xffffff, x, y, 7.1, 4.6, 5, .3); put(0x9cd8f4, x, y, 7.3, 3.8, 4.2, .3); put(0xffffff, x, y, 7.5, .3, 4.2, .3); }
+}
+
 /** `keep` lists more spots [x, z, radius] where a scene puts its own things: no grass there. */
 export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
   const { mesh, box, matte } = kit, land = addGroup(THREE, scene, 'Garden'), color = new THREE.Color();
@@ -84,16 +98,7 @@ export function createGarden(THREE, scene, kit, { keep = [] } = {}) {
     });
   }
 
-  // Far away: a white fence, trees, a house with a red roof.
-  const pickets = 64, fence = createInstances(THREE, land, 'Fence', new THREE.BoxGeometry(2.1, 13, .5).translate(0, 6.5, 0), matte(0xfaf6ec), pickets), points = createInstances(THREE, land, 'Fence points', new THREE.ConeGeometry(1.48, 1.7, 4).rotateY(Math.PI / 4).scale(1, 1, .24), matte(0xfaf6ec), pickets);
-  for (let i = 0; i < pickets; i++) { const a = i / pickets * TAU, x = Math.sin(a) * 41, z = Math.cos(a) * 41; fence.put(i, [x, 0, z], 1, [0, a, 0]); points.put(i, [x, 13.8, z], 1, [0, a, 0]); }
-  for (const y of [4.4, 9.6]) mesh(new THREE.TorusGeometry(41.6, .42, 4, 64).rotateX(Math.PI / 2), matte(0xe8e0d0), 0, y, 0, 1, 1, 1, land);
-  const trees = Array.from({ length: 22 }, (_, i) => { const a = (i + .4 * chance(i + 700)) / 22 * TAU, r = 56 + 9 * chance(i + 720); return [Math.sin(a) * r, Math.cos(a) * r, 15 + 8 * chance(i + 740)]; }).filter(([x, z]) => Math.hypot(x + 20, z + 52) > 17);
-  const trunks = createInstances(THREE, land, 'Tree trunks', new THREE.CylinderGeometry(.8, 1.2, 1, 7).translate(0, .5, 0), matte(0x8a6448), trees.length), crowns = createInstances(THREE, land, 'Tree crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), trees.length * 4), leaves = [0x6aae5a, 0x82c066, 0x5a9e5e, 0x9cce78];
-  trees.forEach(([x, z, h], i) => { trunks.put(i, [x, 0, z], [1, h, 1]); [[0, 1.1, 0, 6.4], [-4, .92, 1, 4.6], [4, .95, -1, 4.8], [.6, 1.34, .6, 4.4]].forEach(([dx, up, dz, s], n) => { crowns.put(i * 4 + n, [x + dx, h * up, z + dz], [s, s * .85, s]); crowns.color(i * 4 + n, leaves[(i + n) % 4]); }); });
-  const house = addGroup(THREE, land, 'Far house', -20, 0, -52, .36), put = (tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, house);
-  put(0xffeccc, 0, 11, 0, 22, 22, 14); mesh(new THREE.CylinderGeometry(1.2, 13.4, 10, 4).rotateY(Math.PI / 4), matte(0xd8604a), 0, 27, 0, 1.2, 1, .85, house); put(0xb8503c, 6, 31, 0, 2.4, 7, 2.4);
-  for (const [x, y] of [[-6, 17], [6, 17], [-6, 8], [6, 8]]) { put(0xffffff, x, y, 7.1, 4.6, 5, .3); put(0x9cd8f4, x, y, 7.3, 3.8, 4.2, .3); put(0xffffff, x, y, 7.5, .3, 4.2, .3); }
+  createFar(THREE, land, kit);
 
   // Dandelion seeds and little butterflies drift by.
   const fluff = createInstances(THREE, land, 'Drifting seeds', new THREE.IcosahedronGeometry(.09, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), 26);
