@@ -67,6 +67,9 @@
       .controls label { flex: 1 1 8rem; }
       .controls h2 { flex-basis: 100%; }
     }
+    .listen { display: block; min-height: 2.75rem; margin-top: .45rem; padding: .3rem .9rem; border: 1px solid var(--accent); border-radius: 999px; background: #fff;
+      color: var(--accent); font: 700 .9rem system-ui, sans-serif; cursor: pointer; }
+    .listen[aria-pressed="true"] { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
@@ -146,12 +149,85 @@
       $('#summary').hidden = false;
     }
 
+    // Music samples: the first five seconds or so of every scene, one after another. The
+    // scores are code, so each one is worked out while the one before it plays.
+    let context, playing = null;
+
+    function showListen(button) {
+      const now = playing?.id === button.dataset.listen ? playing : null;
+      button.setAttribute('aria-pressed', String(Boolean(now)));
+      button.textContent = !now ? '▶ Music' : now.scene ? `■ Scene ${now.scene} of ${now.scenes}` : '■ Loading…';
+      if (now?.failed) button.textContent = 'Not available, reload the page';
+    }
+    const showAllListen = () => document.querySelectorAll('.listen').forEach(showListen);
+
+    function listenButton(story) {
+      const button = element('button', { type: 'button', className: 'listen', title: `Music of ${story.title}` });
+      button.dataset.listen = story.id;
+      button.addEventListener('click', () => { if (playing?.id === story.id) stopMusic(); else playMusic(story.id); });
+      showListen(button);
+      return button;
+    }
+
+    function stopMusic() {
+      const source = playing?.source;
+      playing = null;
+      source?.stop();
+      showAllListen();
+    }
+
+    /** Resolves when the sample has ended or was stopped. */
+    function playSample({ left, right }, rate, turn) {
+      const buffer = context.createBuffer(2, left.length, rate), source = context.createBufferSource(), gain = context.createGain();
+      buffer.getChannelData(0).set(left);
+      buffer.getChannelData(1).set(right);
+      const start = context.currentTime + .02, end = start + buffer.duration;
+      // A little louder than behind a story, with soft edges.
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(2, start + .06);
+      gain.gain.setValueAtTime(2, end - .35);
+      gain.gain.linearRampToValueAtTime(0, end);
+      source.buffer = buffer;
+      source.connect(gain).connect(context.destination);
+      turn.source = source;
+      return new Promise(resolve => {
+        source.onended = resolve;
+        source.start(start);
+      });
+    }
+
+    async function playMusic(id) {
+      stopMusic();
+      const turn = playing = { id, scene: 0 };
+      showAllListen();
+      try {
+        context ??= new AudioContext();
+        const [, { excerpt, renderScoreAside, SCORE_RATE }, { MUSIC }] = await Promise.all([context.resume(), import('./core/score.js'), import(`./stories/${id}/music.js`)]);
+        const scores = Object.values(MUSIC), render = index => scores[index] && renderScoreAside(excerpt(scores[index]));
+        turn.scenes = scores.length;
+        for (let i = 0, next = render(0); i < scores.length; i++) {
+          const sample = await next;
+          if (playing !== turn) return;
+          next = render(i + 1);
+          turn.scene = i + 1;
+          showAllListen();
+          await playSample(sample, SCORE_RATE, turn);
+          if (playing !== turn) return;
+        }
+        playing = null;
+      } catch (error) {
+        console.error('The music could not be played', error);
+        if (playing === turn) turn.failed = true;
+      }
+      showAllListen();
+    }
+
     function storyRow(story) {
       const row = element('tr');
       row.setAttribute('role', 'row');
       const link = element('a', { className: 'story', href: `./?story=${encodeURIComponent(story.id)}` },
         element('img', { src: `./${story.thumbnail}`, alt: '', loading: 'lazy', width: 480, height: 270 }), element('span', { textContent: story.title }));
-      const name = element('th', { scope: 'row' }, link);
+      const name = element('th', { scope: 'row' }, link, listenButton(story));
       name.setAttribute('role', 'rowheader');
       const label = element('span', { className: 'category', textContent: categoryName(story.category) });
       label.dataset.category = story.category;

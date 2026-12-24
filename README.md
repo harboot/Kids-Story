@@ -96,7 +96,8 @@ changed since the last release:
 - CORE or the app shell: the full test.
 
 Status page: `status.html` on the live site (no link from the app, not kept offline) shows the
-totals and, per story, scenes, AR scenes, files, sizes and the last update. Its figures
+totals and, per story, scenes, AR scenes, files, sizes and the last update. Its Music
+button plays the first five seconds or so of every scene's music, one after another. Its figures
 (`status.json`) are made at every deploy by `scripts/build-status.mjs`; to see it locally run
 `node scripts/build-status.mjs .` first.
 
