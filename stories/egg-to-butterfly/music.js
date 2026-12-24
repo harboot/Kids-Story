@@ -37,4 +37,12 @@ export const MUSIC = Object.freeze({
     play(NIBBLE, lead('marimba', .85), second('clarinet', .22), picks(), taps(.16), bass()),
     play(GARDEN, lead('flute', .48), lead('musicBox', .28, { transpose: 12, pan: .4 }), harp(), bass(), shaker(), dew(.1)),
   ] }),
+  // All day long, row after row: a busy little tune that never stops chewing.
+  feast: piece({ beat: .33, transpose: -2, sections: [
+    play(NIBBLE, lead('marimba', .85), picks(), taps(.18), bass()),
+    play(NIBBLE, lead('clarinet', .5), second('flute', .22), picks(), taps(), bass(), shaker(.1)),
+    play(GARDEN, lead('fiddle', .42), second('clarinet', .24), harp(), bass(), shaker(.1)),
+    play(NIBBLE, lead('bassoon', .5, { transpose: -12 }), lead('pizzicato', .55, { pan: .35 }), taps(.2), bass(), shaker(.1)),
+    play(MILA, lead('flute', .48), second('strings', .22), harp(), bass(), dew()),
+  ] }),
 });

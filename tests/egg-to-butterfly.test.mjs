@@ -6,6 +6,8 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
 import { EGG_INTRO, EGG_LAYOUT as L, EGG_POSE, EGG_STEPS as S, TINY, WONDERS, WONDER_CINEMATICS, eggGround } from '../stories/egg-to-butterfly/egg-scene.js';
 import { BITTEN, HATCH_INTRO, HATCH_LAYOUT as HL, HATCH_POSE, HATCH_STEPS as HS, TRACK, WONDERS as HATCH_WONDERS, WONDER_CINEMATICS as HATCH_CINEMATICS, hatchGround } from '../stories/egg-to-butterfly/hatch-scene.js';
+import { FEAST_INTRO, FEAST_LAYOUT as FL, FEAST_POSE, FEAST_STEPS as FS, ROUND, WONDERS as FEAST_WONDERS, WONDER_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/egg-to-butterfly/feast-scene.js';
+import { VIEW_KEEP } from '../stories/egg-to-butterfly/overlook.js';
 import { EGG } from '../stories/egg-to-butterfly/egg.js';
 import { KEEP } from '../stories/egg-to-butterfly/picnic.js';
 import { CLEAR, FLOWERS } from '../stories/egg-to-butterfly/garden.js';
@@ -16,11 +18,12 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "From Egg to Butterfly" (stories/egg-to-butterfly/PLAN.md). Mila's mother is a grown
 // butterfly and larger than the egg, so she does not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'mila', scenery: /^(mother|dew|ants|mushrooms|dandelion|bluebells|watering-can|picnic|ball|sprinkler|hummingbird|blossom|pond|vegetables|washing|kite|balloon)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`egg: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of [EGG_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, eggGround, 30, scale, EGG_POSE);
   for (const plan of [HATCH_INTRO, ...Object.values(HATCH_CINEMATICS)]) assertCameraClear(plan, hatchGround, 30, scale, HATCH_POSE);
+  for (const plan of [FEAST_INTRO, ...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
 });
 test('every scene has its own music for several instruments', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 
@@ -39,10 +42,10 @@ test('a Learning story: Mila and Otto are in every scene, and the camera turns r
     assert.equal(b.scene.humanView, undefined, 'a tap on Otto only plays his animation (user, 2026-12-24)');
     b.loader.unload();
   });
-  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]);
+  assert.deepEqual(EGG_POSE.target, [...L.middle]); assert.deepEqual(HATCH_POSE.target, [...HL.middle]); assert.deepEqual(FEAST_POSE.target, [...FL.middle]);
 });
 
-for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
+for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS.settle], [2, FEAST_POSE, FS.settle]]) test(`scene ${index + 1}: the play camera keeps clear of everything tall, at every turn and tilt`, () => {
   for (const [x, z, , size] of FLOWERS) assert.ok(Math.hypot(x, z) - size * 1.1 > PORTRAIT_SCALE * 5.04 + .4, `flower at ${x}, ${z}`);
   for (const [x, z] of MILKWEEDS) assert.ok(Math.hypot(x, z) > CLEAR + 3);
   const b = open(index); b.run(settle + 1); b.scene.scene.updateMatrixWorld(true);
@@ -140,8 +143,8 @@ test('egg: with reduced motion the scene opens on its settled pose', () => {
   assert.ok(scene.scene.getObjectByName('Mother Monarch').position.distanceTo(new THREE.Vector3(...L.perch)) < .1);
 });
 
-test('hatch: the picnic, the ball and the sprinkler stand clear of the flowers', () => {
-  for (const [x, z, near] of KEEP) { for (const [fx, fz] of FLOWERS) assert.ok(Math.hypot(x - fx, z - fz) > near * .75, `${x}, ${z} and the flower at ${fx}, ${fz}`); assert.ok(Math.hypot(x, z) - near > CLEAR + .5 || near > 7); }
+test('hatch: the things in the garden stand clear of the flowers', () => {
+  for (const [x, z, near] of [...KEEP, ...VIEW_KEEP]) { for (const [fx, fz] of FLOWERS) assert.ok(Math.hypot(x - fx, z - fz) > near * .75, `${x}, ${z} and the flower at ${fx}, ${fz}`); assert.ok(Math.hypot(x, z) - near > CLEAR + .5 || near > 7); }
 });
 
 test('hatch: she nibbles a hole, looks out, eats her shell and creeps along the leaf; twice', () => {
@@ -191,4 +194,63 @@ test('hatch: the snack, the silk thread and the song take turns', () => {
 test('hatch: with reduced motion she is already out of her shell', () => {
   const scene = FACTORIES[1].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Mila').visible);
+});
+
+test('feast: she takes one bite, eats the leaf row by row and gets round; twice', () => {
+  const b = open(2), left = () => b.find('Leaf left').geometry.drawRange.count;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(FS.first[0]); const whole = left(); to(FS.yum[0]); assert.ok(left() < whole && left() > whole * .95, 'one bite');
+    const before = b.find('Mila part').scale.x;
+    let last = left(); for (const time of [5.5, 7, 8.5, 9.5]) { to(time); assert.ok(left() < last, `she eats on at ${time} s`); last = left(); }
+    assert.ok(last < whole * .76 && last > whole * .4, `${(last / whole).toFixed(2)} of the leaf is left`);
+    to(FS.settle + .5); const head = b.at('Mila head'); assert.ok(Math.hypot(...head.toArray().map((n, i) => n - FL.middle[i])) < 1.1, `she is in the middle of the picture (${head.toArray().map(n => n.toFixed(2))})`);
+    assert.ok(ROUND > 1.2 && b.find('Mila part').scale.x > before, 'she is round');
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('feast: her mouth is where the leaf disappears', () => {
+  const b = open(2), p = new THREE.Vector3(); let t = 0;
+  for (let time = FS.rows[0] + .3; time < FS.rows[1] - .2; time += .1) {
+    const leaf = b.find('Leaf left'), before = leaf.geometry.drawRange.count; b.run(time - t); t = time; b.scene.scene.updateMatrixWorld(true);
+    const after = leaf.geometry.drawRange.count; if (after >= before || before === Infinity) continue;
+    const at = leaf.geometry.attributes.position, middle = new THREE.Vector3(); for (let i = after; i < before; i++) middle.add(p.fromBufferAttribute(at, i)); middle.divideScalar(before - after); leaf.localToWorld(middle);
+    const head = b.at('Mila head'); assert.ok(Math.hypot(head.x - middle.x, head.z - middle.z) < 1, `${Math.hypot(head.x - middle.x, head.z - middle.z).toFixed(2)} from her head at ${time.toFixed(1)} s`);
+  }
+  b.loader.unload();
+});
+
+test('feast: nothing jumps between frames, from the opening through the three wonders', () => {
+  const b = open(2), nodes = [], mila = b.find('Mila'), p = new THREE.Vector3(); b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const parts = mila.children.filter(node => /^Mila (part|head)$/.test(node.name)), place = node => { mila.updateWorldMatrix(true, true); return node.getWorldPosition(new THREE.Vector3()); };
+  let last = parts.map(place), turns = nodes.map(node => node.quaternion.clone()), was = nodes.map(() => false);
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    parts.forEach((node, i) => { p.copy(place(node)); const step = p.distanceTo(last[i]); assert.ok(step < .13, `${node.name} ${i} moves ${step.toFixed(2)} at ${when}`); last[i].copy(p); });
+    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); let seen = true; for (let n = node; n; n = n.parent) if (!n.visible) seen = false; assert.ok(!seen || !was[i] || turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); was[i] = seen; });
+  } };
+  watch(FS.settle + 2, 'opening');
+  for (const name of FEAST_WONDERS.order) { b.target('mila').onTap({}); watch(FEAST_WONDERS[name].end + 1, name); }
+  b.loader.unload();
+});
+
+test('feast: eating again, floating and the heart take turns', () => {
+  const b = open(2), mila = b.target('mila'), left = () => b.find('Leaf left').geometry.drawRange.count;
+  assert.equal(mila.cinematic(), null, 'not during the opening');
+  b.run(FS.settle + 1); const eaten = left(), home = b.at('Mila head').y;
+  for (const name of [...FEAST_WONDERS.order, FEAST_WONDERS.order[0]]) {
+    assert.equal(mila.cinematic(), FEAST_CINEMATICS[name]); mila.onTap({}); b.run(1.6);
+    if (name === 'type') assert.ok(left() > eaten * 1.3, 'the leaf has grown back');
+    b.run(2); if (name === 'float') assert.ok(b.at('Mila head').y > home + 1, 'she floats');
+    assert.equal(b.find('Heart leaf').visible, name === 'heart');
+    b.run(FEAST_WONDERS[name].end - 2.6); assert.equal(left(), eaten); assert.equal(b.find('Heart leaf').visible, false); assert.ok(Math.abs(b.at('Mila head').y - home) < .2);
+  }
+  b.loader.unload();
+});
+
+test('feast: with reduced motion the leaf is already eaten', () => {
+  const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), leaf = scene.scene.getObjectByName('Leaf left').geometry;
+  scene.update(1 / 60); assert.ok(leaf.drawRange.count < leaf.attributes.position.count * .76);
 });

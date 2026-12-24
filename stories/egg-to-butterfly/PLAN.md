@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, scene 1, dan scene 2 selesai dibuat** (2026-12-24 WIB). Scene 3–10 dan penutup belum.
+Status: **persiapan, dan scene 1–3 selesai dibuat** (2026-12-24 WIB). Scene 4–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -44,9 +44,13 @@ scene2: Hello, World! (`hatch`) — selesai
 - Klik lain: Otto, piknik, bola, penyiram, capung, kolibri, kutu kayu, semut, jamur, bunga lonceng.
 - Teks: "Crack, crack, pop! A tiny caterpillar climbs out. Her name is Mila, and she is hungry."
 
-scene3: Munch, Munch, Munch (`feast`)
-- Lokasi: di atas pucuk milkweed yang tinggi, dengan pemandangan seluruh taman.
-- Cinematic: gigitan pertama → tepi daun habis berbaris → daun demi daun berlubang → perut Mila membulat.
+scene3: Munch, Munch, Munch (`feast`) — selesai
+- Lokasi: daun paling atas milkweed tertinggi, dengan pemandangan seluruh taman: kolam bebek karet, kebun sayur, jemuran, layang-layang, balon udara.
+- Cinematic (13,9 detik): Mila merayap ke ujung daun → gigitan pertama, enak! → ia makan baris demi baris seperti mesin tik →
+  daun-daun di bawahnya ikut berlubang → perutnya membulat → sendawa kecil dan bersorak.
+- Klik Mila, bergantian: daunnya tumbuh lagi lalu habis dimakan; ia menggembung seperti balon, melayang, lalu mengempis;
+  ia menggigit lubang berbentuk hati dan mengintip lewat lubang itu.
+- Klik lain: Otto, bunga milkweed, lebah, kolam bebek, kebun sayur, jemuran, layang-layang, balon udara.
 - Teks: "Munch, munch, munch! Mila eats milkweed leaves all day long. It is the only food she likes."
 
 scene4: A Bigger Coat (`growing`)

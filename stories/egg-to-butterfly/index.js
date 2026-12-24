@@ -1,4 +1,5 @@
 import { createEggScene } from './egg-scene.js';
+import { createFeastScene } from './feast-scene.js';
 import { createHatchScene } from './hatch-scene.js';
 import { metadata } from './metadata.js';
 
@@ -8,6 +9,7 @@ export default {
     return { sceneFactories: [
       { id: 'egg', build: createEggScene },
       { id: 'hatch', build: createHatchScene },
+      { id: 'feast', build: createFeastScene },
     ] };
   },
 };
