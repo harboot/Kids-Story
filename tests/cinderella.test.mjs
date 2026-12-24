@@ -10,6 +10,7 @@ import * as BYE from '../stories/cinderella/goodbye-scene.js';
 import * as GM from '../stories/cinderella/godmother-scene.js';
 import * as GW from '../stories/cinderella/gown-scene.js';
 import * as BL from '../stories/cinderella/ball-scene.js';
+import * as PK from '../stories/cinderella/pumpkin-scene.js';
 import { SOUNDS } from '../stories/cinderella/audio.js';
 import * as MN from '../stories/cinderella/midnight-scene.js';
 import { roofAt } from '../stories/cinderella/attic.js';
@@ -18,7 +19,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
@@ -45,6 +46,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall 
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`midnight: the cameras clear the palace stairs (scale ${scale})`, () => {
   for (const plan of [MN.MIDNIGHT_INTRO, ...Object.values(MN.WONDER_CINEMATICS)]) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
+});
+for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the forest (scale ${scale})`, () => {
+  for (const plan of [PK.PUMPKIN_INTRO, ...Object.values(PK.WONDER_CINEMATICS)]) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -328,4 +332,36 @@ test('midnight: reduced motion starts with the slipper in the hand of the prince
   const scene = new THREE.Scene(), built = MN.createMidnightScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
   for (let i = 0; i < 3; i++) built.update(1 / 60);
   assert.ok(scene.getObjectByName('Lost slipper').position.y > MN.MIDNIGHT_LAYOUT.slipper.y + .5);
+});
+
+test('pumpkin: coach, horses and gown lose their magic, and one slipper stays in her hands; twice', () => {
+  const b = open(7), { PUMPKIN_STEPS: T } = PK, ragged = b.target('cinderella').object, ball = b.find('Cinderella at the ball'), slipper = b.find('Last slipper');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(ball.visible && !ragged.visible && ball.position.y > .3, 'on the seat of the coach'); assert.ok(b.find('Coach trimmings').visible && !b.mice()[0].visible);
+    to(T.shrink[1] + .2); assert.ok(!ball.visible && ragged.visible && !b.find('Coach trimmings').visible && b.mice().every(mouse => mouse.visible));
+    to(T.settle + .4); assert.ok(ragged.position.distanceTo(new THREE.Vector3(0, 0, .3)) < .01);
+    assert.ok(slipper.position.distanceTo(wrist(b, 'cinderella', 'right')) < .25, 'in her hands'); assert.ok(slipper.position.distanceTo(wrist(b, 'cinderella', 'left')) < .25);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('pumpkin: her taps play the rainbow, the rolling pumpkin and the forest friends in turn', () => {
+  const b = open(7); b.run(16);
+  const her = b.target('cinderella'), spot = her.object.position.clone(), { WONDERS: W, WONDER_CINEMATICS: C } = PK, pumpkin = b.target('pumpkin').object, place = pumpkin.position.clone();
+  for (const name of [...W.order, W.order[0]]) {
+    assert.equal(her.cinematic(), C[name]); her.onTap({}); b.run(.2); assert.equal(her.cinematic(), null); b.run(4.3);
+    if (name === 'rainbow') assert.ok(b.find('Slipper rainbow').visible && b.find('Last slipper').position.y > 2.8);
+    else if (name === 'roll') assert.ok(pumpkin.position.distanceTo(spot) < 2.6 && b.mice()[2].position.y > .8, 'a mouse on top');
+    else assert.ok(b.find('Fawn').position.distanceTo(spot) < 1.6);
+    b.run(6.4); assert.ok(!b.find('Slipper rainbow').visible && pumpkin.position.distanceTo(place) < .01 && b.find('Fawn').position.distanceTo(spot) > 6, `${name}: over`);
+  }
+  b.loader.unload();
+});
+
+test('pumpkin: reduced motion starts in the old dress with the slipper', () => {
+  const scene = new THREE.Scene(), built = PK.createPumpkinScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
+  for (let i = 0; i < 3; i++) built.update(1 / 60);
+  assert.ok(!scene.getObjectByName('Cinderella at the ball').visible && scene.getObjectByName('Last slipper').position.y > .8);
 });

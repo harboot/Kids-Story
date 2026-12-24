@@ -114,6 +114,14 @@ export const SOUNDS = Object.freeze({
   sentries: [tone(45, 42, .7, .022, 0, .2), tone(60, 67, .16, .028, .8), noise(74, 66, .08, .026, 1, 3), noise(74, 66, .08, .022, 1.2, 3)],
   lions: [tone(48, 41, 1, .03, 0, .25), noise(52, 46, .9, .02, .05, 1, .3)],
   splash: Array.from({ length: 12 }, (_, i) => tone(80 + i * 5 % 9, 88 + i * 5 % 9, .07, .013, i * .11)).concat(noise(76, 82, 1.3, .016, 0, .7, .3)),
+  // The forest road at dawn.
+  fade: [...bell([100, 96, 91, 88, 84, 79, 76, 72], .018, { step: .15, duration: .6 }), tone(66, 48, 1.3, .024, .2, .2)],
+  rainbow: bell([72, 76, 79, 83, 86, 91, 95], .017, { step: .14, duration: 1.1 }),
+  roll: Array.from({ length: 9 }, (_, i) => noise(44 + i % 3 * 2, 40, .14, .026, i * .2, 1.4)),
+  rabbits: Array.from({ length: 6 }, (_, i) => tone(64 + i % 2 * 5, 74 + i % 2 * 5, .1, .018, i * .24)),
+  fawn: [tone(74, 79, .16, .024), tone(79, 72, .34, .022, .17), noise(66, 60, .06, .018, .7, 2), noise(66, 60, .06, .018, .9, 2)],
+  squirrel: Array.from({ length: 7 }, (_, i) => tone(88 + i % 2 * 3, 82, .05, .017, i * .1 + (i > 3 ? .25 : 0))),
+  signpost: [tone(52, 58, .3, .02, 0, .1), tone(58, 51, .36, .018, .34), noise(62, 58, .07, .024, .8, 2)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
