@@ -8,6 +8,7 @@ import { createMidnightScene } from './midnight-scene.js';
 import { metadata } from './metadata.js';
 import { createPumpkinScene } from './pumpkin-scene.js';
 import { createSlipperScene } from './slipper-scene.js';
+import { createWeddingScene } from './wedding-scene.js';
 
 export default {
   ...metadata,
@@ -22,6 +23,7 @@ export default {
       { id: 'midnight', build: createMidnightScene },
       { id: 'pumpkin', build: createPumpkinScene },
       { id: 'slipper', build: createSlipperScene },
+      { id: 'wedding', build: createWeddingScene },
     ] };
   },
 };

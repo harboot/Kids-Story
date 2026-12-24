@@ -12,6 +12,7 @@ import * as GW from '../stories/cinderella/gown-scene.js';
 import * as BL from '../stories/cinderella/ball-scene.js';
 import * as PK from '../stories/cinderella/pumpkin-scene.js';
 import * as SL from '../stories/cinderella/slipper-scene.js';
+import * as WD from '../stories/cinderella/wedding-scene.js';
 import { SOUNDS } from '../stories/cinderella/audio.js';
 import * as MN from '../stories/cinderella/midnight-scene.js';
 import { roofAt } from '../stories/cinderella/attic.js';
@@ -20,7 +21,7 @@ import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits|fireplace|harpsichord|case|canary|tea|vase)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits|fireplace|harpsichord|case|canary|tea|vase|arch|cake|dovecote|gifts|maypole|peacock)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
@@ -53,6 +54,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the fo
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`slipper: the cameras clear the parlour (scale ${scale})`, () => {
   for (const plan of [SL.SLIPPER_INTRO, ...Object.values(SL.WONDER_CINEMATICS)]) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
+});
+for (const scale of [1, PORTRAIT_SCALE]) test(`wedding: the cameras clear the garden (scale ${scale})`, () => {
+  for (const plan of [WD.WEDDING_INTRO, ...Object.values(WD.WONDER_CINEMATICS)]) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -402,4 +406,37 @@ test('slipper: reduced motion starts with both slippers on her feet', () => {
   const scene = new THREE.Scene(), built = SL.createSlipperScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
   for (let i = 0; i < 3; i++) built.update(1 / 60);
   assert.ok(!scene.getObjectByName('Slipper from her pocket').visible && scene.getObjectByName('Worn slipper').visible);
+});
+
+test('wedding: down the aisle, the stepfamily says sorry, and the godmother floats down; twice', () => {
+  const b = open(9), { WEDDING_STEPS: T, WEDDING_LAYOUT: P } = WD, her = b.target('cinderella').object, fairy = b.target('godmother').object;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(her.position.z < -7.9 && !fairy.visible, 'under the arch');
+    to(T.sorry[0] + .6); for (const who of ['stepmother', 'prunella', 'marigold']) assert.ok(b.target(who).object.position.distanceTo(her.position) < 3.1, who);
+    to(T.float[0] + .3); assert.ok(fairy.visible && fairy.position.y > 2.5, 'in the air');
+    to(T.settle + .4); for (const who of ['stepmother', 'prunella', 'marigold', 'king', 'godmother', 'prince', 'cinderella']) assert.ok(b.target(who).object.position.distanceTo(new THREE.Vector3(P[who].x, 0, P[who].z)) < .01, who);
+    assert.ok(b.find('Bridal bouquet').position.distanceTo(wrist(b, 'cinderella', 'right')) < .2, 'the bouquet in her hand');
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('wedding: her taps play the bouquet, the doves and the round dance in turn', () => {
+  const b = open(9); b.run(16);
+  const her = b.target('cinderella'), spot = her.object.position.clone(), { WONDERS: W, WONDER_CINEMATICS: C } = WD, bouquet = b.find('Bridal bouquet');
+  for (const name of [...W.order, W.order[0]]) {
+    assert.equal(her.cinematic(), C[name]); her.onTap({}); b.run(.2); assert.equal(her.cinematic(), null); b.run(4.3);
+    if (name === 'bouquet') assert.ok(bouquet.position.distanceTo(wrist(b, 'stepmother', 'right')) < .25, 'her stepmother has it');
+    else if (name === 'doves') assert.ok(b.find('Dove bodies').visible);
+    else for (const who of ['stepmother', 'prunella', 'marigold', 'king', 'godmother']) assert.ok(b.target(who).object.position.distanceTo(spot) < 3.1, `${who} in the ring`);
+    b.run(6.6); assert.ok(her.object.position.distanceTo(spot) < .02 && !b.find('Dove bodies').visible && bouquet.position.distanceTo(wrist(b, 'cinderella', 'right')) < .2, `${name}: over`);
+  }
+  b.loader.unload();
+});
+
+test('wedding: reduced motion starts with everybody in place', () => {
+  const scene = new THREE.Scene(), built = WD.createWeddingScene({ THREE, scene, audio: { playCue: () => true }, reducedMotion: () => true });
+  for (let i = 0; i < 3; i++) built.update(1 / 60);
+  assert.ok(scene.getObjectByName('Cinderella at the ball').position.distanceTo(new THREE.Vector3(0, 0, .3)) < .01);
 });

@@ -133,6 +133,14 @@ export const SOUNDS = Object.freeze({
   tea: [noise(72, 82, .8, .014, 0, 1.2, .2), ...bell([88, 91, 86], .014, { step: .22, duration: .3 }).map(([p, o, at]) => [p, o, at + .7])],
   tapping: [...bell([91, 96], .014, { step: .14, duration: .3 }), noise(82, 78, .03, .022, 0, 3), noise(84, 78, .03, .02, .14, 3)],
   sleigh: Array.from({ length: 12 }, (_, i) => bell([93 + i % 2 * 3], .011, { duration: .2 }).map(([p, o, at]) => [p, o, at + i * .2])).flat(),
+  // The wedding in the garden.
+  wedding: [...bell([84, 79, 76, 72, 84, 79, 76, 72], .024, { step: .24, duration: 1 }), ...bell([60], .02, { duration: 1.8, wave: 'triangle' })],
+  sorry: [tone(66, 61, .28, .022), tone(70, 64, .3, .022, .32), tone(58, 54, .4, .022, .7)],
+  toss: [noise(64, 84, .45, .024, 0, 1, .15), tone(66, 86, .5, .018, .05, .1)],
+  round: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 66 : 60, 54, .06, .022, i * .28, 2.2)).concat(bell([79, 84, 81, 86], .014, { step: .56, duration: .4 })),
+  gifts: [noise(80, 74, .3, .018, 0, 1.6), ...bell([79, 83, 88, 91], .018, { step: .13, duration: .5 }).map(([p, o, at]) => [p, o, at + .4])],
+  maypole: bell([72, 76, 79, 76, 81, 79, 84], .017, { step: .17, duration: .4, wave: 'triangle' }),
+  peacock: [tone(72, 86, .26, .026, 0, .06), tone(86, 74, .4, .024, .26), tone(72, 85, .24, .02, .95, .06), tone(85, 74, .36, .018, 1.19)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
