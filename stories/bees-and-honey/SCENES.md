@@ -36,6 +36,15 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Memakai `mergeColoredParts`: warna bagian lebah tidak boleh diubah sesudah dibuat. Debu warna saat bersin adalah `Pollen dots`, bukan perubahan warna.
 - `WONDERS`: `organ`, `sneeze`, `whirl`.
 
+### Scene 2: The First Flight (`flight`)
+
+- File: `flight-scene.js`, `yard.js`, `hivebox.js`, `path.js`, `sky.js`.
+- `hivebox.js`: `createHiveBox`, sarang kayu dari luar (menghadap +z, `roof` grup sendiri); `HIVE_BOX` ukuran papan dan pintunya. Pakai lagi di scene 10.
+- `yard.js`: kebun peternak (`landAt`, `POND`, `HIVE`, `atHive(x, y, z)` dari ruang sarang ke kebun). Di dalam `CLEAR` tanaman paling tinggi 3,3.
+- `ROUTE` dipakai Bibi dan kamera pembuka: kamera berada dekat pusat dan melihat ke luar mengikuti Bibi (`follow`), jadi rute harus melingkari pusat.
+- Bibi berputar vertikal lewat `object.rotation.x`, bukan `pitch` (kepala mengimbangi `pitch`).
+- `WONDERS`: `loops`, `bounce`, `friends`.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 3 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

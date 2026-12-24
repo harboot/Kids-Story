@@ -72,7 +72,7 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
   const arms = [-1, 1].map(s => {
     const arm = addGroup(THREE, tilt, 'Bee arm', s * .27, -.04, .16);
     mesh(new THREE.CylinderGeometry(.036, .032, .36, 5).translate(0, -.18, 0), stripe, 0, 0, 0, 1, 1, 1, arm); mesh(round, stripe, 0, -.39, 0, .07, .07, .07, arm);
-    return { arm, s };
+    return { arm, s, up: 0 };
   });
   const glass = lambert(THREE, 0xe2f4ff, { emissive: 0x55707c });
   const wings = [-1, 1].map(s => {
@@ -96,14 +96,15 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
       for (const { feeler, s } of feelers) feeler.rotation.set(.3 + .1 * Math.sin(time * 1.6 + s) + .5 * bee.sleep, 0, -s * (.35 + .08 * Math.sin(time * 1.2)));
       chain.forEach((part, i) => { part.rotation.x = .05 * Math.sin(time * 1.5 - i * .6) + (i ? .1 : 0) * bee.rear; });
       for (const { leg, s, beat: start } of legs) leg.rotation.set(lean * .95 - .5 * bee.bow + .42 * bee.walk * Math.sin(steps + start) + .5 * flap * (1 - bee.rear), 0, s * .22);
-      for (const { arm, s } of arms) {
-        const up = Math.max(bee.cheer, s > 0 ? bee.wave : 0), swing = .3 * up * Math.sin(time * 6 + (s > 0 ? 0 : 1));
+      for (const one of arms) { // like the wings, an arm follows its channel at a calm speed
+        const { arm, s } = one; one.up += Math.max(-dt * 2.4, Math.min(dt * 2.4, Math.max(bee.cheer, s > 0 ? bee.wave : 0) - one.up));
+        const up = one.up, swing = .3 * up * Math.sin(time * 6 + (s > 0 ? 0 : 1));
         arm.rotation.set(lean * .75 * (1 - up) + lean * .95 * up + .42 * bee.walk * Math.sin(steps + (s > 0 ? Math.PI : 0)), 0, s * (.3 + 2.1 * up) + swing);
       }
       // At rest her wings lie back along her body; flying, they open and beat.
       for (const { wing, s } of wings) wing.rotation.set(0, s * lerp(1.12, .12, flap), s * (.12 + .04 * breath + flap * (.16 + .4 * Math.sin(beat))));
     },
-    reset() { time = beat = steps = beating = 0; Object.assign(bee, REST); bee.update(0); },
+    reset() { time = beat = steps = beating = 0; for (const one of arms) one.up = 0; Object.assign(bee, REST); bee.update(0); },
   };
   bee.reset();
   return bee;

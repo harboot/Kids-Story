@@ -1,3 +1,4 @@
+import { createFlightScene } from './flight-scene.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import id from './lang/id.js';
@@ -8,6 +9,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'morning', build: createMorningScene },
+      { id: 'flight', build: createFlightScene },
     ] };
   },
 };
