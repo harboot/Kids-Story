@@ -25,11 +25,14 @@ import { DRAGONFLIES, RIVER_PLACES } from '../stories/water-drop/river-friends.j
 import { EDGE, SPRING, TOP, lowAt, riverX, valleyAt } from '../stories/water-drop/river.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
+import { VILLAGE_INTRO, VILLAGE_LAYOUT as GL, VILLAGE_POSE, VILLAGE_STEPS as GS, TRICKS as VILLAGE_TRICKS, TRICK_CINEMATICS as VILLAGE_CINEMATICS, villageGround } from '../stories/water-drop/village-scene.js';
+import { VILLAGE_PLACES } from '../stories/water-drop/villagers.js';
+import { riceMayGrow } from '../stories/water-drop/fields.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies|wheel|farmer|buffalo|gardener|laundry|scarecrow|chickens)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -97,7 +100,7 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS], [6, 'river', VS, RIVER_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS], [6, 'river', VS, RIVER_TRICKS], [7, 'village', GS, VILLAGE_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
   const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks', 'Swallows'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -427,4 +430,37 @@ test('river: the boat, the fountain and the leaps take turns', () => {
 test('river: with reduced motion the scene opens in the pool below the waterfall', () => {
   const scene = FACTORIES[6].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('River valley').position.length() < 1e-9);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`village: the cameras clear the pond and the rice, also on the way down the canal (scale ${scale})`, () => {
+  for (const plan of [VILLAGE_INTRO, ...Object.values(VILLAGE_CINEMATICS)]) assertCameraClear(plan, villageGround, 30, scale, VILLAGE_POSE);
+  for (const [name, [x, z]] of Object.entries(VILLAGE_PLACES)) assert.ok(Math.hypot(x, z) > 7.9 + 2.3 && !riceMayGrow(x, z), name);
+  const orbit = createSceneOrbit(VILLAGE_POSE), intro = createStoryIntro(VILLAGE_INTRO), b = open(7), land = b.find('Village land'); orbit.setDistanceScale(scale); intro.play();
+  for (let frame = 0; frame < GS.settle * 60; frame++) { b.scene.update(1 / 60); intro.update(1 / 60); const [x, , z] = intro.apply(orbit.pose(), scale).position; for (const [name, [px, pz]] of Object.entries(VILLAGE_PLACES)) assert.ok(Math.hypot(px + land.position.x - x, pz - z) > 3, `${name} at ${(frame / 60).toFixed(2)} s`); }
+  b.loader.unload();
+});
+
+test('village: the canal brings water, the rice turns green and the wheel turns; twice', () => {
+  const b = open(7), land = b.find('Village land'), rice = b.find('Rice'), skin = b.find('Rice plants').material.color, wheel = b.find('Turning wheel'), friends = b.find('Little drops');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(Math.abs(land.position.x - GL.way) < .1 && !friends.visible); to(GS.drift[1] + .1); assert.equal(land.position.x, 0); assert.ok(skin.r > skin.g && rice.scale.y === .5, 'dry'); const still = wheel.rotation.z; b.run(.5); t += .5; assert.equal(wheel.rotation.z, still, 'no water, no turning');
+    to(GS.wet[1] + .2); assert.ok(skin.g > skin.r && rice.scale.y === 1, 'green'); const angle = wheel.rotation.z; b.run(1); t += 1; assert.ok(Math.abs(wheel.rotation.z - angle) > .5, 'it turns'); to(GS.settle + .2); assert.ok(friends.visible); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('village: the bucket, the flowers and the bubble take turns', () => {
+  const b = open(7), plip = b.target('plip'), body = b.find('Plip'), petals = b.find('Pond flowers'); assert.equal(plip.cinematic(), null); b.run(GS.settle + 1); const bud = instance(petals, 0).s.x;
+  for (const name of [...VILLAGE_TRICKS.order, 'bucket']) {
+    const I = VILLAGE_TRICKS[name]; assert.equal(plip.cinematic(), VILLAGE_CINEMATICS[name]); plip.onTap({}); b.run(4.5);
+    if (name === 'bucket') { const { x, y, z } = b.find('Bucket').position; assert.ok(b.find('Bucket').visible && body.position.y > 3 && Math.hypot(body.position.x - x, body.position.z - z) < .05 && body.position.y - y < .5, 'in the bucket'); } if (name === 'bloom') assert.ok(!body.visible && instance(petals, 0).s.x > bud * 3, 'in flower'); if (name === 'bubble') assert.ok(b.find('Big bubble').visible && body.position.y > 2.4);
+    b.run(I.end - 4); assert.ok(body.visible && Math.hypot(body.position.x, body.position.z) < 1e-6 && Math.abs(body.position.y) < .1 && Math.abs(body.scale.x - 1) < 1e-6, `${name}: home again`); for (const hidden of ['Bucket', 'Big bubble', 'Little bubbles']) assert.ok(!b.find(hidden).visible, `${name}: ${hidden}`); assert.ok(Math.abs(instance(petals, 0).s.x - bud) < 1e-6);
+  }
+  b.loader.unload();
+});
+
+test('village: with reduced motion the scene opens on green fields', () => {
+  const scene = FACTORIES[7].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('Village land').position.x, 0); assert.equal(scene.scene.getObjectByName('Rice').scale.y, 1);
 });
