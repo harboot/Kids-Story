@@ -9,11 +9,14 @@ import { PLACES } from '../stories/water-drop/sea-life.js';
 import { SEA_INTRO, SEA_LAYOUT as L, SEA_POSE, SEA_STEPS as S, TRICKS, TRICK_CINEMATICS, seaGround } from '../stories/water-drop/sea-scene.js';
 import { ALTITUDE, RISING_INTRO, RISING_LAYOUT as RL, RISING_POSE, RISING_STEPS as RS, TRICKS as RISING_TRICKS, TRICK_CINEMATICS as RISING_CINEMATICS, risingGround } from '../stories/water-drop/rising-scene.js';
 import { FLIGHTS, SKY_PLACES } from '../stories/water-drop/sky-life.js';
+import { CLOUD_INTRO, CLOUD_LAYOUT as CL, CLOUD_POSE, CLOUD_STEPS as CS, TRICKS as CLOUD_TRICKS, TRICK_CINEMATICS as CLOUD_CINEMATICS, cloudGround } from '../stories/water-drop/cloud-scene.js';
+import { CLOUD } from '../stories/water-drop/cloud-friends.js';
+import { HIGH_FLIGHTS, HIGH_PLACES } from '../stories/water-drop/cloud-land.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -81,8 +84,8 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
-  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+  const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
     b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
@@ -175,4 +178,61 @@ test('rising: the whirl, the cool breeze and the pictures take turns', () => {
 test('rising: with reduced motion the scene opens high in the sky', () => {
   const scene = FACTORIES[1].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.equal(scene.scene.getObjectByName('World below').position.y, -ALTITUDE); assert.equal(RL.plip.x, 0);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`cloud: the cameras clear the cloud and the little drops (scale ${scale})`, () => {
+  for (const plan of [CLOUD_INTRO, ...Object.values(CLOUD_CINEMATICS)]) assertCameraClear(plan, cloudGround, 30, scale, CLOUD_POSE);
+});
+
+test('cloud: everything up here keeps off the ring where the camera turns, and nothing hides the Sun', () => {
+  const [ex, , ez] = CLOUD_POSE.position, toSun = Math.atan2(CL.sun[0] - ex, CL.sun[1] - ez);
+  for (const [name, [x, , z]] of Object.entries(HIGH_PLACES)) { assert.ok(Math.hypot(x, z) > 7.9 + 2.3, name); assert.ok(Math.abs(Math.atan2(x - ex, z - ez) - toSun) > .16, `${name} and the Sun`); }
+  for (const [name, { radius }] of Object.entries(HIGH_FLIGHTS)) assert.ok(radius > 7.9 + 4, name);
+  assert.ok(CLOUD.outer.radius + .5 < 5.2, 'the rings stay inside the camera ring');
+});
+
+/** Where instance `i` of an instanced mesh is, and how big. */
+const instance = (mesh, i) => { const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); mesh.getMatrixAt(i, m); m.decompose(p, q, s); return { p, s, q }; };
+
+test('cloud: Plip becomes a drop in the cold, Plop comes, and many friends hold hands on a cloud; twice', () => {
+  const b = open(2), plip = b.find('Plip'), plop = b.find('Plop'), foot = b.find('Foot'), floor = b.find('Cloud floor'), little = b.find('Little drops'), hands = b.find('Little hands'), away = (x, z) => Math.hypot(plop.position.x - x, plop.position.z - z);
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.6); assert.ok(!foot.visible && !floor.visible && !little.visible && away(CL.from[0], CL.from[2]) < .1, 'vapour, alone');
+    to(CS.drop[1] + .1); assert.ok(foot.visible && !b.find('Vapour').visible, 'a drop again');
+    to(CS.come[1] + .1); assert.ok(away(CL.plop.x, CL.plop.z) < .01, 'Plop is here');
+    to(CS.join[1] + .8); assert.ok(floor.visible && little.visible && b.find('Many drops').visible);
+    assert.equal(little.count, CLOUD.inner.count + CLOUD.outer.count);
+    for (const [first, count] of [[0, CLOUD.inner.count], [CLOUD.inner.count, CLOUD.outer.count]]) for (let i = 0; i < count; i++) { // a right hand meets the next left hand
+      const mine = [0, 1].map(side => instance(hands, (first + i) * 2 + side).p), next = [0, 1].map(side => instance(hands, (first + (i + 1) % count) * 2 + side).p);
+      assert.ok(Math.min(...mine.flatMap(a => next.map(c => a.distanceTo(c)))) < .02, `drop ${first + i} holds the next hand`);
+    }
+    to(CS.settle + .2); assert.ok(Math.abs(plip.position.y - CLOUD.floor) < .02 && plip.position.x === 0);
+    b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('cloud: arms are as long as the way to the hand they hold', () => {
+  const b = open(2); b.run(16); const arms = b.find('Little arms'), hands = b.find('Little hands'), z = new THREE.Vector3();
+  for (let i = 0; i < arms.count; i++) { const { p, q, s } = instance(arms, i); assert.ok(s.z < .7, `arm ${i} is ${s.z.toFixed(2)} long`); assert.ok(z.set(0, 0, s.z).applyQuaternion(q).add(p).distanceTo(instance(hands, i).p) < .02, `arm ${i} ends in its hand`); }
+  b.loader.unload();
+});
+
+test('cloud: bouncing, growing and the round dance take turns; the little drops do not jump back', () => {
+  const b = open(2), plip = b.target('plip'), body = b.find('Plip'), little = b.find('Little drops');
+  assert.equal(plip.cinematic(), null); b.run(CS.settle + 1);
+  for (const name of [...CLOUD_TRICKS.order, ...CLOUD_TRICKS.order]) {
+    const I = CLOUD_TRICKS[name]; assert.equal(plip.cinematic(), CLOUD_CINEMATICS[name]); plip.onTap({}); let high = 0, big = 0, last = instance(little, 0).p;
+    for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); big = Math.max(big, body.scale.x); const { p } = instance(little, 0); assert.ok(p.distanceTo(last) < .12, `${name}: a little drop moves ${p.distanceTo(last).toFixed(2)}`); last = p; }
+    if (name === 'bounce') assert.ok(high > 2.7); if (name === 'grow') assert.ok(big > 1.45 && big < 1.55, `big ${big}`);
+    assert.ok(Math.abs(body.scale.x - 1) < 1e-6 && Math.abs(body.position.y - CLOUD.floor) < .02 && Math.hypot(body.position.x, body.position.z) < 1e-6, `${name}: home again`);
+  }
+  b.target('friends').onTap({}); b.run(1); assert.ok(Array.from({ length: 12 }, (_, i) => instance(little, i).p.y).some(y => y > .35), 'the little drops hop');
+  b.loader.unload();
+});
+
+test('cloud: with reduced motion the scene opens on the finished cloud', () => {
+  const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); for (const name of ['Cloud floor', 'Little drops', 'Many drops']) assert.ok(scene.scene.getObjectByName(name).visible, name);
 });

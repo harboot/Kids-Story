@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–2 selesai dibuat** (2026-12-24 WIB). Scene 3–10 dan penutup belum.
+Status: **persiapan dan scene 1–3 selesai dibuat** (2026-12-24 WIB). Scene 4–10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 
@@ -45,9 +45,14 @@ scene2: Up, Up and Away (`rising`) — selesai
   pulau kelapa, mercusuar, perahu layar, paus.
 - Teks: "Whoosh! The Sun turns Plip into vapour, light as air. Up, up and away!"
 
-scene3: A Cloud of Friends (`cloud`)
+scene3: A Cloud of Friends (`cloud`) — selesai
 - Lokasi: tinggi di langit yang dingin, di antara awan putih seperti kapas.
-- Cinematic: udara dingin membuat Plip menjadi tetes lagi → bertemu Plop → ratusan tetes berpegangan tangan → jadilah sebuah awan.
+- Cinematic (13,9 detik): Plip menggigil di udara dingin dan menjadi tetes lagi → Plop melayang datang → tetes-tetes kecil turun
+  dan ratusan titik air berkumpul → semua berpegangan tangan, jadilah sebuah awan → bersorak.
+- Klik Plip, bergantian: melompat di awan seperti trampolin lalu salto; enam tetes kecil menyatu dengannya sampai ia membesar, lalu
+  keluar lagi; tarian lingkaran bersama semua teman.
+- Klik lain: Plop, tetes-tetes kecil (gelombang lompatan), matahari, awan berbentuk domba dan gajah, istana awan, kristal es besar,
+  balon cuaca, angsa liar, pesawat jet.
 - Teks: "Brr, it is cold up here! Plip becomes a drop again and holds hands with many friends. Together they are a cloud."
 
 scene4: The Wind Takes Us (`wind`)
@@ -92,6 +97,7 @@ menurunkan hujan, dengan bayangan lembut di bawahnya.
 
 - Hanya air yang menguap, garamnya tertinggal di laut: bahan untuk "Did You Know?".
 - Uap air sendiri tidak terlihat. Wujud Plip sebagai uap adalah gambaran cerita; jelaskan di halaman penutup.
+- Tetes awan terbentuk di sekitar debu yang sangat kecil, dan tetes yang bertemu menyatu menjadi lebih besar (aksi `grow` scene 3): bahan untuk "Did You Know?".
 - Di scene 10 Plip ikut air cuci tangan, bukan air yang diminum. Air bekas dibersihkan dulu sebelum kembali ke sungai dan laut.
 - Sumber untuk diperiksa saat menulis penutup: USGS Water Science School, NASA Climate Kids.
 

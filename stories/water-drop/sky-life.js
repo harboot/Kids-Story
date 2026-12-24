@@ -1,5 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
-import { TAU, chance, createInstances, createPropSet, lambert, shapesOf } from './props.js';
+import { TAU, chance, createInstances, createPropSet, flyRound, lambert, shapesOf } from './props.js';
 
 // What flies high above the sea in scene 2. Heights are measured from Plip, who floats
 // `altitude` above the water. The camera turns at 5.4 (7.9 in portrait): keep that ring free.
@@ -8,7 +8,7 @@ export const SKY_PLACES = Object.freeze({ balloon: Object.freeze([8.6, -.6, -11.
 export const FLIGHTS = Object.freeze({ gulls: Object.freeze({ radius: 12.5, height: 1.4, speed: -.17 }), plane: Object.freeze({ radius: 19, height: 4.6, speed: .24 }) });
 
 export function createSkyLife(THREE, world, kit, altitude, { sound = () => {} } = {}) {
-  const { mesh, matte } = kit, own = shapesOf(THREE, kit), set = createPropSet(THREE, world, sound), WHITE = 0xffffff, INK = 0x1c2333, RED = 0xe8503c, SUN = 0xffc93c;
+  const { mesh, matte } = kit, own = shapesOf(THREE, kit), set = createPropSet(THREE, world, sound), WHITE = 0xffffff, INK = 0x1c2333, RED = 0xe8503c, SUN = 0xffc93c, high = flight => ({ ...flight, height: altitude + flight.height });
   const smile = (parent, x, y, z, r) => mesh(new THREE.TorusGeometry(r, r * .2, 6, 14, Math.PI).rotateZ(Math.PI), matte(INK), x, y, z, 1, 1, 1, parent);
 
   // A striped balloon with a rabbit in its basket.
@@ -39,20 +39,14 @@ export function createSkyLife(THREE, world, kit, altitude, { sound = () => {} } 
     return (k, t, phase) => { cloud.position.y = .18 * Math.sin(t * .6); cloud.scale.set(1 + .16 * k + .02 * Math.sin(t), 1 + .22 * k + .02 * Math.sin(t + 1), 1 + .16 * k); cloud.rotation.z = .1 * k * Math.sin(phase * .6); for (const eye of lids) eye.scale.y = .2 + .8 * k; for (let i = 0; i < 14; i++) { const u = (t * .9 + chance(i)) % 1; drops.put(i, [-1.2 + 2.4 * chance(i + 5), -.8 - 3 * u * u, .5 * (chance(i + 9) - .5)], Math.max(.0001, k * Math.sin(Math.PI * u))); } };
   });
 
-  /** A flyer on a circle; `turn` is where on it. */
-  const circling = (id, name, hit, cue, start, build, options) => set.prop(id, name, [0, 0], 0, hit, cue, object => {
-    const { radius, height, speed } = FLIGHTS[id], draw = build(object); let turn = start;
-    return (k, t, phase, dt) => { turn = dt ? turn + dt * speed : start; object.position.set(Math.sin(turn) * radius, altitude + height + .4 * Math.sin(t * .5), Math.cos(turn) * radius); object.rotation.y = turn + Math.sign(speed) * Math.PI / 2; draw(k, t, phase, dt); };
-  }, options);
-
   // Three gulls in a row; tapped, they flap and roll.
-  circling('gulls', 'Gulls', { y: 0, radius: 2 }, 'gull', 3.7, object => {
+  flyRound(set, 'gulls', 'Gulls', high(FLIGHTS.gulls), { y: 0, radius: 2 }, 'gull', 3.7, object => {
     const flock = [[0, 0, .9], [-1.15, .3, -.5], [1.15, .2, -.5]].map(([x, y, z], i) => { const gull = addGroup(THREE, object, 'High gull', x, y, z), g = own(gull); gull.scale.setScalar(1.3); g.ball(WHITE, 0, 0, 0, .2, .18, .46); g.ball(WHITE, 0, .14, .42, .17); g.cone(0xffa52e, 0, .12, .66, .06, .22, 6).rotation.x = Math.PI / 2; for (const s of [-1, 1]) g.ball(INK, s * .1, .18, .54, .03); g.ball(0x8a94a4, 0, .02, -.5, .12, .04, .18); const wings = [-1, 1].map(s => { const wing = addGroup(THREE, gull, 'High wing', s * .14, .06, 0), w = own(wing); w.ball(0xdce4ec, s * .4, 0, -.04, .44, .04, .2); w.ball(0x4a5260, s * .82, 0, -.1, .15, .035, .11); return { wing, s }; }); return { gull, wings, i, y }; });
     return (k, t, phase) => { for (const { gull, wings, i, y } of flock) { gull.position.y = y + .12 * Math.sin(t * 1.1 + i) + .8 * k * Math.sin(phase * .5 + i) ** 2; gull.rotation.z = .5 * k * Math.sin(phase * .5 + i); const beat = .15 + .22 * Math.sin(t * 3 + i) + .45 * k * Math.sin(phase * 1.1 + i); for (const { wing, s } of wings) wing.rotation.z = s * beat; } };
   });
 
   // A small red plane; tapped, it rocks its wings and leaves a trail of coloured puffs.
-  circling('plane', 'Little plane', { y: 0, radius: 2.2 }, 'propeller', 2.2, object => {
+  flyRound(set, 'plane', 'Little plane', high(FLIGHTS.plane), { y: 0, radius: 2.2 }, 'propeller', 2.2, object => {
     const plane = addGroup(THREE, object, 'Plane body'), { ball, box, cone } = own(plane); ball(RED, 0, 0, 0, .52, .52, 1.5); ball(WHITE, 0, -.1, .1, .48, .44, 1.3); ball(SUN, 0, 0, 1.35, .34, .34, .3); box(RED, 0, .52, .35, 4, .1, .8); box(RED, 0, -.3, .35, 3.4, .1, .7); for (const s of [-1, 1]) { box(WHITE, s * 1.3, .1, .35, .07, .8, .07); ball(INK, s * .42, -.68, .6, .1, .2, .2); } box(RED, 0, .1, -1.4, 1.4, .08, .45); box(SUN, 0, .42, -1.45, .08, .7, .45);
     ball(0xf0b890, 0, .82, -.35, .25); ball(0x8a5a34, 0, .92, -.38, .26, .22, .25); for (const s of [-1, 1]) ball(0x9adcf8, s * .1, .84, -.12, .08, .08, .04); ball(WHITE, .1, .62, -.62, .1, .08, .3); cone(SUN, 0, 0, 1.72, .12, .2).rotation.x = Math.PI / 2;
     const blades = addGroup(THREE, plane, 'Propeller', 0, 0, 1.68), disc = new THREE.MeshBasicMaterial({ color: 0xdcecf4, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide }); mesh(new THREE.CircleGeometry(.8, 20), disc, 0, 0, 0, 1, 1, 1, blades).name = 'Propeller disc'; own(blades).box(0x8a5a34, 0, 0, .02, 1.5, .1, .04);
