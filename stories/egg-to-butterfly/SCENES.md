@@ -38,3 +38,12 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `biteAt(n)` memberi letak gigitan, baris demi baris; `eatRows` menggerakkan kepala Mila ke gigitan yang sama.
 - Mila memakai pilihan `onTop`, `lift`, `stripes`, serta `reach` (menjulur) dan `fat` (membulat) di `caterpillar.js`.
 - `WONDERS`: `type`, `float`, `heart`.
+
+## Scene 4 — A Bigger Coat (`growing-scene.js`, `patch.js`)
+
+- Dua ulat memainkan adegan ini: `young` ('Old skin') yang menjadi kulit kosong lewat `hollow(0..1)`, dan `mila` (`grown`, `size: SIZE`)
+  yang disembunyikan utuh sampai kulit terbuka. `young` memakai kit sendiri supaya warnanya bisa memudar tanpa mengubah Mila.
+- Pilihan baru di `caterpillar.js`: `grown` (belang monarch, antena panjang), `size`, `sleep`, `paint(u, color)`, `curl` (bentuk badan lain), `hollow`.
+  Pakai `grown` untuk Mila di scene 5 dan 6.
+- `patch.js`: kebun sayur; `CANE` batang bambu, `SPOTS` letak benda, `patchGround` untuk kamera. Pagar, pohon, dan rumah dari `createFar` di `garden.js`.
+- `WONDERS`: `colours`, `hat`, `wheel`.

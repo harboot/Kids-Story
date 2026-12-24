@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–3 selesai dibuat** (2026-12-24 WIB). Scene 4–10 dan penutup belum.
+Status: **persiapan, dan scene 1–4 selesai dibuat** (2026-12-24 WIB). Scene 5–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -53,9 +53,13 @@ scene3: Munch, Munch, Munch (`feast`) — selesai
 - Klik lain: Otto, bunga milkweed, lebah, kolam bebek, kebun sayur, jemuran, layang-layang, balon udara.
 - Teks: "Munch, munch, munch! Mila eats milkweed leaves all day long. It is the only food she likes."
 
-scene4: A Bigger Coat (`growing`)
-- Lokasi: kebun sayur di sore keemasan, di batang yang tenang.
-- Cinematic: kulit Mila terasa sempit → ia diam → kulit lama terbuka dan ia merangkak keluar, lebih besar dan lebih belang.
+scene4: A Bigger Coat (`growing`) — selesai
+- Lokasi: kebun sayur di sore keemasan. Mila berada di batang bambu penyangga tomat, di antara kubis, jagung setinggi hutan, dan kunang-kunang.
+- Cinematic (13,9 detik): Mila yang bulat merayap datang → kulitnya terasa sempit → ia diam dengan mata terpejam → kulit lama terbuka →
+  ia merangkak keluar, lebih besar dan belang → menggoyangkan badan → berdiri bangga. Kulit lamanya tertinggal di batang.
+- Klik Mila, bergantian: belang kuningnya berubah warna pelangi satu per satu; bunga labu jatuh menjadi topi dan ia menari;
+  ia melingkar menjadi roda dan berguling di batang.
+- Klik lain: Otto, belalang, semut, labu raksasa, orang-orangan sawah, kurcaci taman, gerobak, bunga matahari, tikus tanah, wortel.
 - Teks: "Oh no, her skin is too small! Mila wriggles out of it, and now she is big and stripy."
 
 scene5: Hide from the Bird (`rain`)
