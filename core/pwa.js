@@ -1,4 +1,6 @@
 // Check and install offline releases before opening the story picker.
+import { onLanguageChange, t } from './i18n.js';
+
 export const UPDATE_CHECK_INTERVAL = 15 * 60 * 1000;
 export const MIN_CHECK_GAP = 60 * 1000;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '']);
@@ -51,7 +53,7 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
   const showDownload = () => {
-    if (status) status.textContent = 'Downloading story files…';
+    if (status) status.textContent = t('startup.downloading');
   };
   serviceWorker.addEventListener('message', event => {
     if (event.data?.type !== 'story-download' || !progress) return;
@@ -59,7 +61,7 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
     showDownload();
     progress.max = total;
     progress.value = completed;
-    if (status) status.textContent = `Downloading ${completed} of ${total} updated files… ${Math.floor(100 * completed / total)}%`;
+    if (status) status.textContent = t('startup.downloaded', { completed, total, percent: Math.floor(100 * completed / total) });
   }, { signal: controller.signal });
 
   // A slow or offline connection must still let readers open the cached stories.
@@ -91,7 +93,10 @@ export async function registerServiceWorker({ root = document.body, url = './sw.
     }
     const version = doc.querySelector('#app-version');
     if (version) askVersion(serviceWorker.controller ?? registration?.active).then(value => {
-      if (value) version.textContent = `Version ${(/^\d+\.\d+$/.test(value) ? value : value.slice(0, 7))}`;
+      if (!value) return;
+      const show = () => { version.textContent = t('app.version', { version: /^\d+\.\d+$/.test(value) ? value : value.slice(0, 7) }); };
+      show();
+      onLanguageChange(show);
     });
     return registration;
   } finally {

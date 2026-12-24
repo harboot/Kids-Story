@@ -1,3 +1,4 @@
+import { onLanguageChange, t } from './i18n.js';
 import { spatialMix } from './spatial-audio.js';
 import { isBandScore, renderScoreAside, SCORE_RATE } from './score.js';
 const muteKey = 'kids-story-muted';
@@ -137,9 +138,12 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   function syncButton() {
     if(!button)return;
     button.setAttribute('aria-pressed', String(muted));
-    button.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
-    button.title = muted ? 'Unmute sound' : 'Mute sound';
+    const label = t(muted ? 'sound.unmute' : 'sound.mute');
+    button.setAttribute('aria-label', label);
+    button.title = label;
   }
+
+  if (button) onLanguageChange(syncButton);
 
   function syncVolume() {
     if (volumeSlider) {

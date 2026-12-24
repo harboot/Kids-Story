@@ -18,6 +18,8 @@ import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
+import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
+import { createLanguageMenu } from './language-menu.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -28,6 +30,7 @@ const KEY_TURN = Math.PI / 8;
  */
 export async function createStoryShell({ root, loadThree, stories }) {
   const $ = selector => root.querySelector(selector);
+  const languageChoice = initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
   const card = $('#story-card'), cardTitle = $('#story-title'), cardText = $('#story-text'), cardToggle = $('#story-card-toggle');
   const description = createStoryDescription({ text: cardText, controls: $('#story-description-pages'),
@@ -44,7 +47,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const threeReady = loadThree();
   const THREE = await threeReady;
   const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
-    contextLost: () => fail('The display stopped working. Reload the page to continue.') });
+    contextLost: () => fail(t('display.failed')) });
   const drone = url.searchParams.get('view') === 'drone' ? createDroneView(THREE, {
     canvas, controls: $('#drone-controls'), coordinates: $('#drone-coordinates'),
     startButton: $('#drone-start'), mapButton: $('#drone-map'), marker: $('#drone-marker'),
@@ -80,8 +83,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arLight.position.set(3, 5, 4);
   arScene.add(arLight);
   const placementMessages = {
-    placed: 'Look around, or Hide UI for a screenshot.',
-    error: 'Could not load the character. Exit AR and try again.',
+    get placed() { return t('ar.placed'); },
+    get error() { return t('ar.modelError'); },
   };
   const arGuide = $('#ar-guide');
   const arHint = createARGuide({ onStep(step) {
@@ -107,7 +110,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
     placementControls.hidden = !scanning;
     placeButton.disabled = placement.status !== 'ready';
-    placeButton.textContent = placement.moving ? 'Move here' : arWords().place ?? 'Place here';
+    placeButton.textContent = placement.moving ? t('ar.moveHere') : arWords().place ?? t('ar.place');
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
     arHint.sync(ar.state === 'active' ? placement.status : null);
@@ -140,7 +143,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       root.toggleAttribute('data-ar', busy);
       arOverlay.hidden = !busy;
       // While AR searches, the guide writes the message (syncARControls).
-      if (state !== 'active') arMessage.textContent = state === 'ending' ? 'Closing AR…' : 'Opening AR camera…';
+      if (state !== 'active') arMessage.textContent = t(state === 'ending' ? 'ar.closing' : 'ar.opening');
       else if (placementMessages[placement.status]) arMessage.textContent = placementMessages[placement.status];
       syncARControls();
       audio.setPlaying(!busy && !document.hidden && root.dataset.state === 'playing');
@@ -149,7 +152,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     },
     onError(error) {
       console.warn('AR is unavailable', error);
-      const message = 'Could not open AR. Check camera permission and Google Play Services for AR.';
+      const message = t('ar.openError');
       if (ar.busy) arMessage.textContent = message;
       else showARStatus(message);
     },
@@ -163,7 +166,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arButton.addEventListener('click', () => {
     if (ar.busy || picker.open || fade.active || root.dataset.state !== 'playing' || arButton.hidden) return;
     if (!arSupported) {
-      showARStatus('AR requires a compatible Android device, Chrome, HTTPS and Google Play Services for AR.');
+      showARStatus(t('ar.unsupported'));
       return;
     }
     arStatus.hidden = true;
@@ -314,7 +317,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       sceneUrl.searchParams.set('scene', scene.id);
       if (sceneUrl.href !== location.href) history.replaceState(history.state, '', sceneUrl);
     },
-    onError(error) { console.error(error); fail('This scene could not be opened.'); },
+    onError(error) { console.error(error); fail(t('scene.failed')); },
   });
 
   const pickHit = createSceneHitPicker(THREE, view.camera);
@@ -397,7 +400,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const request = loading = {};
     root.dataset.state = 'loading';
     notice.hidden = false;
-    notice.textContent = 'Opening the story…';
+    notice.textContent = t('story.opening');
     try {
       const definition = (await stories[id].loadModule()).default;
       if (request !== loading) return false;
@@ -419,7 +422,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
       return true;
     } catch (error) {
       console.error(error);
-      fail('The story could not be loaded. Reload the page to try again.');
+      fail(t('story.failed'));
       return false;
     }
   }
@@ -470,8 +473,20 @@ export async function createStoryShell({ root, loadThree, stories }) {
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
   });
+  const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list'), shown: languageChoice });
+  // Words written by the shell follow a new language; the page's own words are data-i18n.
+  onLanguageChange(() => {
+    translatePage(root);
+    labelCardToggle();
+    if (picker.open) gallery.render();
+    if (active) description.setScene(active.config.text, active.descriptionPages);
+    if (active?.reading) renderReading(readingContent, active.reading);
+  });
+  translatePage(root);
+  labelCardToggle();
   function openPicker() {
     if (ar.busy || picker.open) return;
+    languageMenu?.close();
     const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
@@ -520,10 +535,13 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const open = card.dataset.collapsed === 'true';
     card.dataset.collapsed = String(!open);
     cardToggle.setAttribute('aria-expanded', String(open));
-    const label = open ? 'Hide story' : 'Show story';
+    labelCardToggle();
+  });
+  function labelCardToggle() {
+    const label = t(card.dataset.collapsed === 'true' ? 'story.show' : 'story.hide');
     cardToggle.setAttribute('aria-label', label);
     cardToggle.title = label;
-  });
+  }
   humanBack?.addEventListener('click', () => {
     if (savedOrbit) switchHumanCamera(() => { leaveHumanView(); applyFraming(); });
   });

@@ -15,13 +15,13 @@
   <script type="module" src="./story.js"></script>
 </head>
 <body>
-  <section id="startup-update" aria-label="Story update">
+  <section id="startup-update" aria-label="Story update" data-i18n-label="startup.label">
     <img class="startup-logo" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story">
     <div class="startup-preview" hidden><img alt="" width="480" height="270"></div>
     <div class="startup-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
-    <p role="status">Checking for updates…</p>
-    <progress aria-label="Story download progress" max="100"></progress>
-    <button id="startup-enter" class="startup-enter" type="button" hidden>Start Reading <span aria-hidden="true">→</span></button>
+    <p role="status" data-i18n="startup.checking">Checking for updates…</p>
+    <progress aria-label="Story download progress" data-i18n-label="startup.progress" max="100"></progress>
+    <button id="startup-enter" class="startup-enter" type="button" hidden><span data-i18n="startup.start">Start Reading</span> <span aria-hidden="true">→</span></button>
   </section>
   <main id="story" data-state="choosing" inert>
     <canvas id="view" aria-label="3D story scene"></canvas>
@@ -30,31 +30,31 @@
     </section>
     <div id="scene-fade" aria-hidden="true" hidden></div>
     <header class="hud-top">
-      <nav id="scene-navigation" aria-label="Scenes" hidden>
-        <button id="scene-prev" class="hud-button" type="button" aria-label="Previous scene">‹</button>
-        <output id="scene-position" aria-label="Scene number"></output>
-        <button id="scene-next" class="hud-button" type="button" aria-label="Next scene">›</button>
+      <nav id="scene-navigation" aria-label="Scenes" data-i18n-label="scene.navigation" hidden>
+        <button id="scene-prev" class="hud-button" type="button" aria-label="Previous scene" data-i18n-label="scene.previous">‹</button>
+        <output id="scene-position" aria-label="Scene number" data-i18n-label="scene.number"></output>
+        <button id="scene-next" class="hud-button" type="button" aria-label="Next scene" data-i18n-label="scene.next">›</button>
       </nav>
       <div class="hud-actions">
-        <button id="enter-ar" class="hud-button" type="button" aria-label="View in AR" title="View in AR" hidden><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M12 6l6 3.5v5L12 18l-6-3.5v-5L12 6zm0 12v-5.5m-6-3 6 3 6-3"/></svg></button>
+        <button id="enter-ar" class="hud-button" type="button" aria-label="View in AR" title="View in AR" data-i18n-label="ar.view" hidden><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M12 6l6 3.5v5L12 18l-6-3.5v-5L12 6zm0 12v-5.5m-6-3 6 3 6-3"/></svg></button>
         <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
         <button id="sound" class="hud-button" type="button" aria-label="Mute sound" title="Mute sound" aria-pressed="false" hidden><svg class="sound-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-muted" d="m15 9 6 6m0-6-6 6"/></svg></button>
-        <button id="choose-story" class="hud-button" type="button" aria-label="Choose Story" title="Choose Story" aria-haspopup="dialog">☷</button>
+        <button id="choose-story" class="hud-button" type="button" aria-label="Choose Story" title="Choose Story" data-i18n-label="picker.open" aria-haspopup="dialog">☷</button>
       </div>
     </header>
     <div id="scene-badge" role="status" aria-live="polite" hidden><span class="scene-badge-mark"></span><span class="scene-badge-text"></span></div>
     <section id="story-card" aria-live="polite" data-collapsed="false">
       <div class="story-card-buttons">
-        <button id="replay-cinematic" type="button" aria-label="Play cinematic again" title="Play cinematic again"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3z"/><path d="m8 10 4 2.5L8 15z" fill="currentColor"/></svg></button>
+        <button id="replay-cinematic" type="button" aria-label="Play cinematic again" title="Play cinematic again" data-i18n-label="story.replay"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3z"/><path d="m8 10 4 2.5L8 15z" fill="currentColor"/></svg></button>
         <button id="story-card-toggle" type="button" aria-expanded="true" aria-label="Hide story" title="Hide story">📖</button>
       </div>
       <div class="story-card-body">
         <h1 id="story-title"></h1>
         <p id="story-text"></p>
-        <nav id="story-description-pages" aria-label="Dinosaur information pages" hidden>
-          <button id="story-description-prev" type="button" aria-label="Previous description">‹</button>
+        <nav id="story-description-pages" aria-label="Dinosaur information pages" data-i18n-label="description.pages" hidden>
+          <button id="story-description-prev" type="button" aria-label="Previous description" data-i18n-label="description.previous">‹</button>
           <output id="story-description-position" aria-live="polite"></output>
-          <button id="story-description-next" type="button" aria-label="Next description">›</button>
+          <button id="story-description-next" type="button" aria-label="Next description" data-i18n-label="description.next">›</button>
         </nav>
       </div>
     </section>
@@ -72,22 +72,26 @@
     <dialog id="story-picker" aria-labelledby="story-picker-title">
       <header class="dialog-header">
         <div class="picker-brand">
-          <h2 id="story-picker-title">Choose a Story</h2>
+          <h2 id="story-picker-title" data-i18n="picker.title">Choose a Story</h2>
         </div>
-        <button id="story-picker-close" class="hud-button" type="button" aria-label="Close story picker" hidden>×</button>
+        <div class="picker-actions">
+          <button id="language" class="hud-button" type="button" aria-label="Choose language" title="Choose language" data-i18n-label="language.choose" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
+          <div id="language-list" role="menu" aria-label="Choose language" data-i18n-label="language.choose" hidden></div>
+          <button id="story-picker-close" class="hud-button" type="button" aria-label="Close story picker" data-i18n-label="picker.close" hidden>×</button>
+        </div>
       </header>
-      <nav class="story-categories" aria-label="Story categories">
-        <button id="category-prev" type="button" aria-label="Previous category" aria-controls="story-list">‹</button>
+      <nav class="story-categories" aria-label="Story categories" data-i18n-label="picker.categories">
+        <button id="category-prev" type="button" aria-label="Previous category" data-i18n-label="picker.previous" aria-controls="story-list">‹</button>
         <span id="story-category" aria-live="polite" aria-atomic="true">All Stories</span>
-        <button id="category-next" type="button" aria-label="Next category" aria-controls="story-list">›</button>
+        <button id="category-next" type="button" aria-label="Next category" data-i18n-label="picker.next" aria-controls="story-list">›</button>
       </nav>
       <div id="story-list" class="story-list"></div>
       <footer id="app-version" class="app-version"></footer>
     </dialog>
-    <button id="human-view-back" class="hud-button" type="button" aria-label="Back to the scene" hidden>BACK</button>
+    <button id="human-view-back" class="hud-button" type="button" aria-label="Back to the scene" data-i18n-label="human.backLabel" data-i18n="human.back" hidden>BACK</button>
     <img id="story-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false" aria-hidden="true">
     <div id="ar-status" role="status" hidden></div>
-    <section id="ar-overlay" aria-label="Augmented reality" hidden>
+    <section id="ar-overlay" aria-label="Augmented reality" data-i18n-label="ar.overlay" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>
       <div id="ar-guide" aria-hidden="true" hidden>
         <svg class="ar-guide-search" viewBox="0 0 240 190">
@@ -109,19 +113,19 @@
         </svg>
       </div>
       <div id="ar-placement-controls" class="ar-tools" hidden>
-        <button id="ar-place" type="button" disabled>Place here</button>
-        <button id="ar-cancel-move" type="button" hidden>Cancel move</button>
+        <button id="ar-place" type="button" data-i18n="ar.place" disabled>Place here</button>
+        <button id="ar-cancel-move" type="button" data-i18n="ar.cancelMove" hidden>Cancel move</button>
       </div>
       <p id="ar-debug" hidden></p>
       <div id="ar-controls" class="ar-tools" hidden>
-        <button id="ar-move" type="button">↔ Move</button>
-        <button id="ar-smaller" type="button" aria-label="Make smaller">−</button>
-        <button id="ar-bigger" type="button" aria-label="Make bigger">+</button>
-        <button id="ar-rotate" type="button">↻ Rotate</button>
-        <button id="ar-clean-view" type="button" aria-label="Hide UI for screenshot; tap the screen to restore">Hide UI</button>
+        <button id="ar-move" type="button" data-i18n="ar.move">↔ Move</button>
+        <button id="ar-smaller" type="button" aria-label="Make smaller" data-i18n-label="ar.smaller">−</button>
+        <button id="ar-bigger" type="button" aria-label="Make bigger" data-i18n-label="ar.bigger">+</button>
+        <button id="ar-rotate" type="button" data-i18n="ar.rotate">↻ Rotate</button>
+        <button id="ar-clean-view" type="button" aria-label="Hide UI for screenshot; tap the screen to restore" data-i18n-label="ar.hideUiLabel" data-i18n="ar.hideUi">Hide UI</button>
       </div>
       <img id="ar-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false">
-      <button id="ar-back" class="hud-button" type="button" aria-label="Exit AR">×</button>
+      <button id="ar-back" class="hud-button" type="button" aria-label="Exit AR" data-i18n-label="ar.exit">×</button>
     </section>
     <div id="fps-meter" class="fps-meter" hidden></div>
   </main>

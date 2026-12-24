@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // Optional multipage descriptions. Regular stories still use the single text
 // paragraph and never display the pagination controls.
 export function createStoryDescription({text,controls,previous,next,counter}) {
@@ -19,7 +21,7 @@ export function createStoryDescription({text,controls,previous,next,counter}) {
   return {
     setScene(intro,extra=[]){
       const valid=Array.isArray(extra)?extra.filter(p=>typeof p?.title==='string'&&p.title.trim()&&typeof p?.text==='string'&&p.text.trim()):[];
-      pages=[{title:'Explore',text:intro},...valid];
+      pages=[{title:t('story.explore'),text:intro},...valid];
       index=0;render();
     }
   };
