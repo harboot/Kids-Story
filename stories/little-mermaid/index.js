@@ -12,6 +12,7 @@ import { createGardenScene } from './garden-scene.js';
 import { createPartyScene } from './party-scene.js';
 import { createAirScene } from './air-scene.js';
 import { createLittleMermaidAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 const builders = {
   'under-the-sea': createUnderTheSeaScene,
@@ -28,6 +29,7 @@ const builders = {
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createLittleMermaidAR },
   arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
   load() {

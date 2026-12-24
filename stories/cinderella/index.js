@@ -12,9 +12,11 @@ import { createPumpkinScene } from './pumpkin-scene.js';
 import { reading } from './reading.js';
 import { createSlipperScene } from './slipper-scene.js';
 import { createWeddingScene } from './wedding-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createCinderellaAR },
   arText: { character: 'Cinderella', place: 'Place Cinderella' },
   load() {

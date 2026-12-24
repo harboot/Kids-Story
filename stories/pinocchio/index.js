@@ -12,6 +12,7 @@ import { createBellyScene } from './belly-scene.js';
 import { createSwimScene } from './swim-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createPinocchioAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 const builders = {
   workshop: createWorkshopScene,
@@ -28,6 +29,7 @@ const builders = {
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createPinocchioAR },
   arText: { character: 'Pinocchio', place: 'Place Pinocchio' },
   load() {

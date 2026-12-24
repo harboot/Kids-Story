@@ -12,4 +12,12 @@ export const storyTitles = Object.freeze({
   'seed-to-rice': Object.freeze({ id: 'Dari Benih Menjadi Nasi' }),
   'egg-to-butterfly': Object.freeze({ id: 'Dari Telur Menjadi Kupu-Kupu' }),
   'water-drop': Object.freeze({ id: 'Petualangan Setetes Air' }),
+  'little-mermaid': Object.freeze({ id: 'Putri Duyung Kecil' }),
+  'three-little-pigs': Object.freeze({ id: 'Tiga Babi Kecil' }),
+  pinocchio: Object.freeze({ id: 'Pinocchio' }),
+  'jack-and-the-beanstalk': Object.freeze({ id: 'Jack dan Pohon Kacang Ajaib' }),
+  rapunzel: Object.freeze({ id: 'Rapunzel' }),
+  'ugly-duckling': Object.freeze({ id: 'Anak Itik Buruk Rupa' }),
+  aladdin: Object.freeze({ id: 'Aladdin dan Lampu Ajaib' }),
+  cinderella: Object.freeze({ id: 'Cinderella' }),
 });

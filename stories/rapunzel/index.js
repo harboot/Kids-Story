@@ -12,9 +12,11 @@ import { createFallScene } from './fall-scene.js';
 import { createFoundScene } from './found-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createRapunzelAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createRapunzelAR },
   arText: { character: 'Rapunzel', place: 'Place Rapunzel' },
   load() {

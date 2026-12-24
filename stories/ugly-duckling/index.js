@@ -12,9 +12,11 @@ import { createSpringScene } from './spring-scene.js';
 import { createReflectionScene } from './reflection-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createUglyDucklingAR } from './ar-adapter.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createUglyDucklingAR },
   arText: { character: 'the Ugly Duckling', place: 'Place Duckling' },
   load() {

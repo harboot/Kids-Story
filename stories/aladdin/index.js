@@ -12,9 +12,11 @@ import { createPrincessScene } from './princess-scene.js';
 import { reading } from './reading.js';
 import { createSleepyScene } from './sleepy-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
+import id from './lang/id.js';
 
 export default {
   ...metadata,
+  translations: { id },
   arModels: { 'full-story': createGenieAR },
   arText: { character: 'the Genie', place: 'Place the lamp' },
   load() {
