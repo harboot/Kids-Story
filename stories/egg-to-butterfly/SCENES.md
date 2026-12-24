@@ -30,3 +30,11 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 - `TRACK`: dari dalam cangkang, lewat lubang (`HOLE`), naik ke daun, lalu di balik daun. Mila disembunyikan utuh sampai ia mulai menggigit.
 - `HATCH_STEPS`: bergoyang → menggigit → melongok → menyapa → makan cangkang → merayap → menjulur (13,9 detik).
 - `WONDERS`: `snack`, `thread`, `song`, bergantian tiap ketukan pada Mila.
+
+## Scene 3 — Munch, Munch, Munch (`feast-scene.js`, `overlook.js`, `eaten.js`)
+
+- Mila berada di atas daun setinggi `TOP.leafY`, di atas semua bunga. Daun lain (`LOWER`) dan bunganya harus tetap di bawah lingkaran kamera.
+- `eaten.js`: daun dipotong menjadi segitiga kecil yang diurutkan menurut gigitan; `eat(0..1)` hanya memendekkan `drawRange`.
+- `biteAt(n)` memberi letak gigitan, baris demi baris; `eatRows` menggerakkan kepala Mila ke gigitan yang sama.
+- Mila memakai pilihan `onTop`, `lift`, `stripes`, serta `reach` (menjulur) dan `fat` (membulat) di `caterpillar.js`.
+- `WONDERS`: `type`, `float`, `heart`.

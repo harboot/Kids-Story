@@ -8,6 +8,8 @@ import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 export const leafRise = (u, v, { rise, droop, fold }) => rise * Math.sin(Math.PI * .9 * u) - droop * u * u + fold * v * v;
 const leafHalf = (u, width) => width / 2 * Math.sin(Math.PI * Math.min(1, .03 + .97 * u ** .85)) ** .72;
 export const EGG_LEAF = Object.freeze({ length: 7, width: 4.4, rise: .55, droop: .9, fold: .35 });
+/** Half the width of the egg's leaf at u. */
+export const leafSpan = u => leafHalf(u, EGG_LEAF.width);
 const THICK = .05;
 
 /**
