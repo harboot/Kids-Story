@@ -1,5 +1,7 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 // "Aladdin and the Magic Lamp": notes in stories/aladdin/SCENES.md. One event per scene
-// (user, 2026-12-24). More scenes follow.
+// (user, 2026-12-24). The reading page (The Complete Story) closes it.
 export const scenes = Object.freeze([Object.freeze({
   id: 'bazaar',
   title: 'The Busy Bazaar',
@@ -46,5 +48,5 @@ export const metadata = Object.freeze({
   id: 'aladdin',
   title: 'Aladdin and the Magic Lamp',
   canvasLabel: 'Aladdin and the Magic Lamp interactive 3D fairy tale',
-  scenes,
+  scenes: Object.freeze([...scenes, completeStoryMetadata]),
 });

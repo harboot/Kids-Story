@@ -109,6 +109,13 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`.
 - Istana dari `new-palace.js` dipindahkan dan dibesarkan sebagai latar; ia bukan target ketuk di sini.
 - Permukaan air ada di `WATER` (-0,5); semua benda yang bisa diketuk mengapung di sana.
 
+## Penutup dan AR
+
+- File: `reading.js`, `ar-adapter.js`.
+- Program AR ada di `AR_GENIE_STEPS`; lampu, jin, dan gambar asap memakai modul scene (`lamp.js`, `genie.js`, `smoke.js`).
+- `genie.mouth` memakai koordinat dunia, jadi di AR harus diubah dengan `object.worldToLocal`; `hips` dan `spout` tetap dalam satuan cerita.
+- Bayangan lunak mengecil saat jin di dalam lampu (`setHeight(1 - grow)`).
+
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Thumbnail (sampul bersama dipakai sementara).
