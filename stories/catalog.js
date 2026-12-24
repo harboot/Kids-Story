@@ -1,3 +1,4 @@
+import { metadata as aladdin } from './aladdin/metadata.js';
 import { metadata as malin } from './malin-kundang/metadata.js';
 import { metadata as littleMermaid } from './little-mermaid/metadata.js';
 import { metadata as threeLittlePigs } from './three-little-pigs/metadata.js';
@@ -28,6 +29,7 @@ export const storyMetadata = {
   [jack.id]: { ...jack, category: 'fairy-tales' },
   [rapunzel.id]: { ...rapunzel, category: 'fairy-tales' },
   [uglyDuckling.id]: { ...uglyDuckling, category: 'fairy-tales' },
+  [aladdin.id]: { ...aladdin, category: 'fairy-tales' },
   [cinderella.id]: { ...cinderella, category: 'fairy-tales' },
   [malin.id]: { ...malin, category: 'legends' },
   [prambanan.id]: { ...prambanan, category: 'legends' },
