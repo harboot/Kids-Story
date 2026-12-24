@@ -31,11 +31,15 @@ import { riceMayGrow } from '../stories/water-drop/fields.js';
 import { WORKS_INTRO, WORKS_POSE, WORKS_STEPS as KS, TRICKS as WORKS_TRICKS, TRICK_CINEMATICS as WORKS_CINEMATICS, courseAt as worksCourse, worksGround } from '../stories/water-drop/waterworks-scene.js';
 import { BATH_PLACES } from '../stories/water-drop/bathroom-friends.js';
 import { HIGH, SPOUT, STATIONS, WALL as ROOM_WALL } from '../stories/water-drop/waterworks.js';
+import { HOME_INTRO, HOME_LAYOUT, HOME_POSE, HOME_STEPS as ES, TRICKS as HOME_TRICKS, TRICK_CINEMATICS as HOME_CINEMATICS, courseAt as homeCourse, homeGround } from '../stories/water-drop/home-scene.js';
+import { EVENING_PLACES } from '../stories/water-drop/evening-friends.js';
+import { GATE, HOME, coastAt } from '../stories/water-drop/coast.js';
+import { CUT } from '../stories/water-drop/kitchen.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
-checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies|wheel|farmer|buffalo|gardener|laundry|scarecrow|chickens|tap|brushes|soap|duck|paste|sponge|cactus|bottle|mirror|window)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies|wheel|farmer|buffalo|gardener|laundry|scarecrow|chickens|tap|brushes|soap|duck|paste|sponge|cactus|bottle|mirror|window|child|shells|lanterns|seahorse|sandcastle|starfish)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`sea: the cameras clear the waves and everything on them (scale ${scale})`, () => {
@@ -103,7 +107,7 @@ test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and gl
   b.loader.unload();
 });
 
-for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS], [6, 'river', VS, RIVER_TRICKS], [7, 'village', GS, VILLAGE_TRICKS], [8, 'waterworks', KS, WORKS_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
+for (const [index, id, steps, tricks] of [[0, 'sea', S, TRICKS], [1, 'rising', RS, RISING_TRICKS], [2, 'cloud', CS, CLOUD_TRICKS], [3, 'wind', WS, WIND_TRICKS], [4, 'rain', NS, RAIN_TRICKS], [5, 'roots', TS, ROOTS_TRICKS], [6, 'river', VS, RIVER_TRICKS], [7, 'village', GS, VILLAGE_TRICKS], [8, 'waterworks', KS, WORKS_TRICKS], [9, 'home', ES, HOME_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through every trick of Plip and Plop`, () => {
   const b = open(index), things = ['Plip', 'Plop', 'Turtle body', 'Dolphin', 'Gull', 'World below', 'Kite body', 'Balloon ship', 'Gulls', 'Little plane', 'Cloud sheep body', 'Wild geese', 'Travelling cloud', 'Fox glider body', 'Storks', 'Swallows'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -502,4 +506,41 @@ test('waterworks: the stream, the foam and the whirl take turns', () => {
 test('waterworks: with reduced motion the scene opens in the washbasin', () => {
   const scene = FACTORIES[8].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Waterworks and bathroom').position.length() < 1e-9 && scene.scene.getObjectByName('Plip').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`home: the cameras clear the sink, the pipe, the hall, the river and the sea (scale ${scale})`, () => {
+  for (const plan of [HOME_INTRO, ...Object.values(HOME_CINEMATICS)]) assertCameraClear(plan, plan === HOME_INTRO ? () => .45 : homeGround, 24, scale, HOME_POSE);
+  for (const [name, [x, z]] of Object.entries({ ...EVENING_PLACES, ...HOME_LAYOUT.life })) assert.ok(Math.hypot(x, z) > 7.9 + 2.3 || homeGround(x, z) < 1.1, name);
+  const orbit = createSceneOrbit(HOME_POSE), intro = createStoryIntro(HOME_INTRO); orbit.setDistanceScale(scale); intro.play();
+  for (let frame = 0; frame < ES.settle * 60; frame++) {
+    const t = frame / 60, at = homeCourse(t), { position } = intro.apply(orbit.pose(), scale), [x, y, z] = at.map((v, i) => v + position[i]), when = `${t.toFixed(2)} s: ${[x, y, z].map(v => v.toFixed(1))}`; intro.update(1 / 60);
+    if (t < ES.fall[0]) assert.ok(y > HOME[1] + 1.6, `over the sink, ${when}`); else if (t < ES.ride[0]) assert.ok(z > HOME[2] + CUT + .4, `in front of the cut, ${when}`);
+    else if (z > GATE - 1) { assert.ok(y > 3.1 && y < 11.4 && Math.abs(x) < 4.4, `over the tank, ${when}`); if (z < GATE + 1) assert.ok(y < 7.4 && Math.abs(x) < 3.8, `through the gate, ${when}`); } else assert.ok(y > coastAt(x, z) + .8, `over the land, ${when}`);
+  }
+});
+
+test('home: from the kitchen through the cleaners to the sea, and the shell finds its family; twice', () => {
+  let last = homeCourse(0); assert.deepEqual(last, [...HOME]); for (let t = 0; t < ES.settle; t += 1 / 60) { const at = homeCourse(t); assert.ok(Math.hypot(...at.map((v, i) => v - last[i])) < .5, `no jump at ${t.toFixed(2)}`); last = at; } assert.ok(Math.hypot(...last) < 1e-9);
+  const b = open(9), world = b.find('Evening world'), kitchen = b.find('Kitchen'), hall = b.find('Cleaning hall'), clip = b.find('Shell clip'), small = b.find('Little shell'), skin = b.find('Plip water').material.color, glass = b.find('Water in the glass');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.1); assert.ok(kitchen.visible && clip.visible && !small.visible); const full = glass.scale.y; to(ES.lower[1]); assert.ok(glass.scale.y < full * .2, 'the child drank it'); to(3.5); assert.ok(b.find('Kitchen stream').visible && b.find('Soap bubbles').visible);
+    to(ES.fall[1] + .1); assert.ok(skin.b < .85, 'washing water'); to(ES.clean[1] + .1); assert.ok(skin.r === 1 && skin.b === 1 && hall.visible && !kitchen.visible, 'clean'); to(ES.settle + .2); assert.ok(world.position.length() < 1e-9 && !hall.visible && !clip.visible && small.visible, 'home'); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('home: the little journey, the dolphin and the fireworks take turns', () => {
+  const b = open(9), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(ES.settle + 1);
+  for (const name of [...HOME_TRICKS.order, 'cycle']) {
+    const I = HOME_TRICKS[name]; assert.equal(plip.cinematic(), HOME_CINEMATICS[name]); plip.onTap({}); b.run(4.3);
+    if (name === 'cycle') assert.ok(b.find('Little cloud').visible && body.position.y > 3); if (name === 'ride') assert.ok(b.find('Ride dolphin').visible && Math.hypot(body.position.x, body.position.z) > 2); if (name === 'fireworks') assert.ok(!body.visible && b.scene.scene.getObjectsByProperty('name', 'Water firework').some(burst => burst.visible));
+    b.run(I.end - 3.8); assert.ok(body.visible && Math.hypot(body.position.x, body.position.z) < 1e-6 && Math.abs(body.position.y) < .7 && Math.abs(body.scale.x - 1) < 1e-6, `${name}: home again`); for (const hidden of ['Little cloud', 'Little rain', 'Ride dolphin', 'Water firework']) assert.ok(!b.find(hidden).visible, `${name}: ${hidden}`);
+  }
+  b.loader.unload();
+});
+
+test('home: with reduced motion the scene opens at the sea', () => {
+  const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); const find = name => scene.scene.getObjectByName(name); assert.ok(find('Evening world').position.length() < 1e-9 && !find('Kitchen').visible && find('Little shell').visible && find('Plip').visible);
 });

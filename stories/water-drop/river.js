@@ -19,7 +19,7 @@ export const lowAt = (x, z) => { const r = Math.hypot(x, z); return smooth((r - 
 /** Colours each triangle by `color(x, y, z, n)`. */
 export const painted = (THREE, geometry, color) => { const flat = geometry.toNonIndexed(), p = flat.attributes.position, colors = [], c = new THREE.Color(), mid = (axis, i) => (p[axis](i) + p[axis](i + 1) + p[axis](i + 2)) / 3; for (let i = 0; i < p.count; i += 3) { c.set(color(mid('getX', i), mid('getY', i), mid('getZ', i), i)); for (let k = 0; k < 3; k++) colors.push(c.r, c.g, c.b); } flat.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); flat.computeVertexNormals(); return flat; };
 /** A grid of `across` x `along` cells; at(u, v) gives [x, y, z] with u to the right and v towards us (or down). */
-function sheet(THREE, across, along, at) { const geometry = new THREE.PlaneGeometry(1, 1, across, along), p = geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...at(p.getX(i) + .5, .5 - p.getY(i))); geometry.computeVertexNormals(); return geometry; }
+export function sheet(THREE, across, along, at) { const geometry = new THREE.PlaneGeometry(1, 1, across, along), p = geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...at(p.getX(i) + .5, .5 - p.getY(i))); geometry.computeVertexNormals(); return geometry; }
 
 export function createRiverLand(THREE, scene) {
   const world = addGroup(THREE, scene, 'River valley'), paint = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), white = lambert(THREE, 0xffffff), solid = (geometry, name) => { const mesh = new THREE.Mesh(geometry, paint); mesh.name = name; world.add(mesh); };

@@ -96,3 +96,15 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `bathroom-friends.js` — `BATH_PLACES`; `state.gush` (air keran) dan `state.shake` (keran bergetar) digerakkan scene; `createFoam`
   (topi dan janggut busa, pusaran air).
 - `TRICKS`: `stream` (berenang naik di air keran), `foam`, `whirl` (masuk lubang air, keluar lagi dari keran).
+
+## Scene 10 — Home to the Sea (`home-scene.js`)
+
+- Laut adalah titik nol; dapur (`HOME`), aula pembersihan, gerbang (`GATE`), dan sungai ada di sisi +z. `courseAt(t)` = letak Plip di
+  dunia; `world` digeser sebaliknya. Matahari dan langit tidak ikut bergeser. Kamera berjalan di belakang Plip, jadi |x| < 4,4 harus kosong.
+- Dapur dan aula dipotong di `CUT`, supaya kamera bisa turun di depannya. Keduanya disembunyikan (`rooms`) setelah dilewati.
+- `kitchen.js` — `createKitchen` (`pose`: `drink`, `sip`, `wash`, `flow`, `smile`), `CHILD` (warna anak, dipakai lagi di dermaga).
+- `coast.js` — `flowAt`, `coastAt`, `createCoast` (`land`, `hall` dengan pembersih kecil).
+- `evening-friends.js` — `EVENING_PLACES`, `state.home` (kerang kecil dari ujung Plip ke keluarganya), `createRideDolphin`,
+  `createLittleCloud`, `createWaterworksShow` (kembang api air, `BURSTS`).
+- `drop.js` punya kanal `shell` (jepit kerang); setelah pulang nilainya 0. Hewan laut dari `sea-life.js` dengan `HOME_LAYOUT.life`.
+- `TRICKS`: `cycle`, `ride`, `fireworks`.

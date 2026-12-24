@@ -118,6 +118,15 @@ export const SOUNDS = Object.freeze({
   pump: [0, .45, .9].flatMap(at => [tone(62, 57, .1, .03, at, .01), noise(80, 88, .2, .02, at + .1, 1, .02)]),
   mirror: bell([91, 95, 98, 103], .016, { step: .12, duration: .9 }),
   sparrow: Array.from({ length: 8 }, (_, i) => tone(91 + i * 3 % 5, 95 + i * 5 % 4, .07, .02, i * .13 + (i > 3 ? .25 : 0), .01)),
+  cleaners: Array.from({ length: 12 }, (_, i) => tone(66 + i * 5 % 9, 72 + i * 5 % 9, .07, .022, i * .11, .01)),
+  shells: bell([76, 79, 83, 88], .022, { step: .12, duration: .6 }),
+  homecoming: bell([72, 76, 79, 84, 88], .024, { step: .14, duration: .9 }),
+  lanterns: bell([69, 74, 78, 81], .02, { step: .2, duration: 1 }),
+  seahorse: [60, 64, 67, 72].map((note, i) => tone(note, note, i === 3 ? .4 : .13, .026, i * .15, .01)),
+  sandcastle: [noise(72, 60, .3, .024, 0, .8, .05), ...[67, 71, 74, 79].map((note, i) => tone(note, note, .14, .024, .25 + i * .13, .01))],
+  starfish: Array.from({ length: 6 }, (_, i) => tone(72 + [0, 4, 7, 4, 7, 12][i], 72 + [0, 4, 7, 4, 7, 12][i], .12, .024, i * .16, .01)),
+  rocket: [tone(60, 91, 1, .024, 0, .05), noise(70, 90, .9, .018, 0, 1, .1)],
+  fireworks: [noise(72, 52, .5, .034, 0, .7, .01), ...bell([91, 88, 95, 93, 98], .012, { step: .08, duration: .4 })],
   lighthouse: [tone(48, 48, .7, .034, 0, .08), tone(55, 55, .7, .024, 0, .08), ...bell([79, 86, 91], .018, { step: .2, duration: .6 })],
 });
 

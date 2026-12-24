@@ -1,5 +1,6 @@
 import { createCloudScene } from './cloud-scene.js';
 import { metadata } from './metadata.js';
+import { createHomeScene } from './home-scene.js';
 import { createRainScene } from './rain-scene.js';
 import { createRisingScene } from './rising-scene.js';
 import { createRiverScene } from './river-scene.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'river', build: createRiverScene },
       { id: 'village', build: createVillageScene },
       { id: 'waterworks', build: createWaterworksScene },
+      { id: 'home', build: createHomeScene },
     ] };
   },
 };
