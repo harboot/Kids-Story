@@ -86,3 +86,13 @@ Rencana cerita: [PLAN.md](PLAN.md). Kamera berputar dekat di sekitar Plip (`drop
 - `villagers.js` — `createVillager` (warga seperti boneka kayu, bisa dipakai di scene 9 dan 10), `VILLAGE_PLACES`, `state.wheel` dan
   `state.busy`, `createWashToys` (ember dan gelembung sabun).
 - `TRICKS`: `bucket`, `bloom`, `bubble`.
+
+## Scene 9 — Clean and Clear (`waterworks-scene.js`)
+
+- Tengah wastafel adalah titik nol daratan. `courseAt(t)` = letak Plip selama pembuka (bak pengendap, saringan pasir, saluran bersih, pipa
+  kaca, keran); `world` digeser sebaliknya. Plip tidak terlihat antara `hide` dan `out`, saat naik lewat pipa di dalam rumah.
+- `drop.js` punya kanal `mud` (0..1): warna cokelat lumpur.
+- `waterworks.js` — `STATIONS` (letak tiap bagian di sumbu z), `createWorks`, `createBathroom` (dinding hanya terlihat dari dalam).
+- `bathroom-friends.js` — `BATH_PLACES`; `state.gush` (air keran) dan `state.shake` (keran bergetar) digerakkan scene; `createFoam`
+  (topi dan janggut busa, pusaran air).
+- `TRICKS`: `stream` (berenang naik di air keran), `foam`, `whirl` (masuk lubang air, keluar lagi dari keran).

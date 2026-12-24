@@ -1,6 +1,6 @@
 # The Journey of a Water Drop — Rencana cerita (10 scene)
 
-Status: **persiapan dan scene 1–8 selesai dibuat** (2026-12-24 WIB). Scene 9–10 dan penutup belum.
+Status: **persiapan dan scene 1–9 selesai dibuat** (2026-12-24 WIB). Scene 10 dan penutup belum.
 Id cerita: `water-drop`. Judul tampil: **The Journey of a Water Drop**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-24 WIB); scene dibuat satu per satu.
 

@@ -6,6 +6,7 @@ import { createRiverScene } from './river-scene.js';
 import { createRootsScene } from './roots-scene.js';
 import { createSeaScene } from './sea-scene.js';
 import { createVillageScene } from './village-scene.js';
+import { createWaterworksScene } from './waterworks-scene.js';
 import { createWindScene } from './wind-scene.js';
 
 export default {
@@ -20,6 +21,7 @@ export default {
       { id: 'roots', build: createRootsScene },
       { id: 'river', build: createRiverScene },
       { id: 'village', build: createVillageScene },
+      { id: 'waterworks', build: createWaterworksScene },
     ] };
   },
 };
