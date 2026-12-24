@@ -32,6 +32,9 @@ const RIVER = theme(3, [C, G, Am, F, C, F, G, C], '79:.5 76:.5 72:.5 76:.5 79 | 
 // A sunny village dance.
 const VILLAGE = theme(3, [G, C, G, D, Em, C, D, G], '74 79:.5 81:.5 83 | 84 83:.5 81:.5 79 | 83:2 79 | 81:3 | 79 76:.5 79:.5 83 | 84:2 79 | 81 78:.5 76:.5 74 | 79:3');
 
+// Click, clack, clean: a tidy little machine.
+const WORKS = theme(3, [C, F, G, C, Am, Dm, G, C], '72:.5 76:.5 79:.5 76:.5 72 | 77:.5 81:.5 84:.5 81:.5 77 | 79:.5 83:.5 79 74 | 76:3 | 81:.5 76:.5 72 76 | 77:.5 74:.5 69 74 | 71 74 79 | 72:3');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 /** Broken chords in three: up and down again, like the water. */
 const roll = (instrument = 'harp', level = .32) => ({ instrument, level, pan: .35, pattern: [[0, 0, 1], [.5, 1, 1, .8], [1, 2, 1, .9], [1.5, 3, 1, .8], [2, 2, 1, .85], [2.5, 1, .5, .7]] });
@@ -96,5 +99,12 @@ export const MUSIC = Object.freeze({
     play(PLIP, lead('clarinet', .46), second('flute', .2), roll('harp', .3), bass3(), surf(.3)),
     play(SUNRISE, lead('accordion', .42), oomPah3('pizzicato', .36), bass3(), tambourine3(.09)),
     play(VILLAGE, lead('fiddle', .4), lead('glockenspiel', .15, { ...up, ...right }), pad(.16), oomPah3('guitar', .3), bass3(), tambourine3(.1)),
+  ] }),
+  waterworks: piece({ beat: .38, sections: [
+    play(WORKS, lead('marimba', .85), roll('harp', .28), bass3()),
+    play(WORKS, lead('glockenspiel', .28), oomPah3('pizzicato', .38), bass3(), tambourine3(.08)),
+    play(PLIP, lead('flute', .48), second('clarinet', .18), roll('marimba', .3), bass3(), twinkle(.08)),
+    play(VILLAGE, lead('clarinet', .44), oomPah3('guitar', .32), bass3(), tambourine3(.09)),
+    play(WORKS, lead('flute', .42), lead('marimba', .5, right), pad(.16), oomPah3('pizzicato', .34), bass3(), tambourine3(.09)),
   ] }),
 });

@@ -107,6 +107,17 @@ export const SOUNDS = Object.freeze({
   rope: Array.from({ length: 7 }, (_, i) => tone(52 + i, 55 + i, .1, .024, i * .2, .02)),
   bubbles: Array.from({ length: 14 }, (_, i) => tone(74 + i * 5 % 13, 84 + i * 5 % 13, .07, .018, i * .13, .01)),
   pop: [tone(64, 96, .06, .04, 0, .003), noise(92, 84, .12, .022, .03, 1)],
+  filter: [noise(80, 70, 1.5, .026, 0, 1, .15), ...Array.from({ length: 10 }, (_, i) => tone(74 - i * 2, 70 - i * 2, .08, .018, i * .15, .01))],
+  pipes: Array.from({ length: 7 }, (_, i) => tone(43 + i * 3 % 7, 40 + i * 3 % 7, .14, .034, i * .16, .005)),
+  tap: [tone(84, 88, .12, .02, 0, .02), noise(68, 74, 1.8, .032, .15, .7, .1)],
+  brushes: Array.from({ length: 10 }, (_, i) => noise(84 + i % 2 * 5, 80, .1, .024, i * .15, 1.2, .02)),
+  rubberduck: [0, .4].flatMap(at => [tone(79, 88, .1, .034, at, .01), tone(88, 76, .16, .03, at + .11, .01)]),
+  paste: [tone(55, 67, .8, .026, 0, .1), noise(66, 72, .7, .018, .1, 1, .1)],
+  sponge: [noise(60, 76, .4, .03, 0, .9, .05), noise(76, 58, .5, .028, .45, .9, .05)],
+  cactus: bell([67, 72, 74, 79, 81, 84], .022, { step: .13, duration: .4 }),
+  pump: [0, .45, .9].flatMap(at => [tone(62, 57, .1, .03, at, .01), noise(80, 88, .2, .02, at + .1, 1, .02)]),
+  mirror: bell([91, 95, 98, 103], .016, { step: .12, duration: .9 }),
+  sparrow: Array.from({ length: 8 }, (_, i) => tone(91 + i * 3 % 5, 95 + i * 5 % 4, .07, .02, i * .13 + (i > 3 ? .25 : 0), .01)),
   lighthouse: [tone(48, 48, .7, .034, 0, .08), tone(55, 55, .7, .024, 0, .08), ...bell([79, 86, 91], .018, { step: .2, duration: .6 })],
 });
 

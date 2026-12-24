@@ -32,6 +32,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'village',
   title: 'Water for the Village',
   text: 'The river brings water to the rice fields. The plants grow, and the whole village says thank you.',
+}), Object.freeze({
+  id: 'waterworks',
+  title: 'Clean and Clear',
+  text: 'The waterworks makes the water clean. Through the filter, into the pipe, and out of the tap!',
 })]);
 export const metadata = Object.freeze({ id: 'water-drop', title: 'The Journey of a Water Drop',
   canvasLabel: 'The Journey of a Water Drop interactive 3D story', scenes });

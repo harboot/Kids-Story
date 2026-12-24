@@ -41,14 +41,14 @@ export const REST = Object.freeze({
   x: 0, y: 0, z: 0, yaw: 0, lean: 0, roll: 0, // where it is; lean forward, roll to its side
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, // arms up, 0..1; wave of the right arm
-  sleep: 0, open: 0, warm: 0, clear: 0, vapour: 0, // eyes shut, mouth open, glowing in the sun, see-through, pale and footless like mist
+  sleep: 0, open: 0, warm: 0, clear: 0, vapour: 0, mud: 0, // eyes shut, mouth open, glowing in the sun, see-through, pale and footless like mist, brown with mud
 });
 
 export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
   const look = LOOKS[who], { mesh, round, matte } = kit, object = addGroup(THREE, scene, look.name), body = addGroup(THREE, object, `${look.name} body`);
   object.rotation.order = body.rotation.order = 'YXZ';
   const wet = extra => new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0xa8dcf4, shininess: 70, transparent: true, opacity: .93, ...extra });
-  const water = wet({ vertexColors: true }), limb = wet({ color: look.limb }), glow = new THREE.Color(0xffa040), pale = new THREE.Color(0xd8f0ff), wide = look.round;
+  const water = wet({ vertexColors: true }), limb = wet({ color: look.limb }), glow = new THREE.Color(0xffa040), pale = new THREE.Color(0xd8f0ff), mud = new THREE.Color(0xb88a50), own = [water, limb].map(skin => skin.color.clone()), wide = look.round;
   mesh(dropGeometry(THREE, look), water, 0, 0, 0, 1, 1, 1, body).name = `${look.name} water`;
   const onSkin = (x, y, out = 0) => { const r = radiusAt(y) * wide; return [x, y, Math.sqrt(Math.max(0, r * r - x * x)) + out]; };
   const put = (parent, tint, [x, y, z], a, b, c) => mesh(round, matte(tint), x, y, z, a, b, c, parent);
@@ -94,7 +94,7 @@ export function createDrop(THREE, scene, kit, who, { sound = () => {} } = {}) {
       const shut = Math.max(p.sleep, blink > 4.12 ? 1 - Math.abs(blink - 4.21) / .09 : 0);
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = shut < .9; lid.visible = !eye.visible; }
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
-      for (const skin of [water, limb]) { skin.opacity = lerp(.93, .5, Math.max(p.clear, .8 * p.vapour)); skin.emissive.copy(glow).multiplyScalar(.34 * p.warm); skin.emissive.r += pale.r * .4 * p.vapour; skin.emissive.g += pale.g * .4 * p.vapour; skin.emissive.b += pale.b * .4 * p.vapour; }
+      for (const [i, skin] of [water, limb].entries()) { skin.color.copy(own[i]).lerp(mud, p.mud); skin.opacity = lerp(.93, .5, Math.max(p.clear, .8 * p.vapour)); skin.emissive.copy(glow).multiplyScalar(.34 * p.warm); skin.emissive.r += pale.r * .4 * p.vapour; skin.emissive.g += pale.g * .4 * p.vapour; skin.emissive.b += pale.b * .4 * p.vapour; }
       for (const foot of feet) foot.visible = p.vapour < .5;
     },
     reset() { time = blink = 0; Object.assign(pose, REST); },
