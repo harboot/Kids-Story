@@ -20,12 +20,16 @@ const MAGIC = theme(4, [C, Am, F, G, C, Am, G, C], '79 84 88:2 | 84 81 76:2 | 77
 // The gown: a slow, wide tune that opens like a door.
 const GLOW = theme(4, [C, F, C, G, Am, F, G, C], '67 72 76:2 | 77 76 72:2 | 79:2 76 72 | 74:3 - | 76 81 84:2 | 84 81 77:2 | 79 83 86 83 | 84:3 -');
 
+// The ball is a real waltz in three; her own tune returns in it.
+const WALTZ = theme(3, [C, C, G, G, G, G, C, C], '67 72 76 | 79:2 79 | 79 77 74 | 77:2 77 | 71 74 77 | 81:2 79 | 79 77 74 | 76:3'), TWIRL = theme(3, [F, F, C, C, Dm, G, C, C], '81:2 84 | 81 77 81 | 79:2 84 | 79 76 79 | 77:2 81 | 77 74 71 | 72 76 79 | 84:3'), CINDERS3 = theme(3, [Am, Dm, E, Am, Dm, F, E, Am], '69 71 72 | 77:2 74 | 71 68 71 | 72:3 | 77 76 74 | 72:2 69 | 71 74 71 | 69:3');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
 const harp = (level = .3) => ({ instrument: 'harp', level, pan: .35, pattern: [[0, 0, 2], [.5, 1, 1, .7], [1, 2, 1, .8], [2, 3, 1.5, .8], [3, 2, 1, .6]] });
 const march = (level = .3) => ({ instrument: 'cello', level, pan: .2, pattern: [[0, 0, .8], [2, 1, .8, .7]] });
 const trot = (level = .12) => ({ instrument: 'woodblock', level, pan: -.4, hits: [[0, 72, 1], [.5, 76, 1, .5], [1, 72, 1, .7], [2, 72, 1], [2.5, 76, 1, .5], [3, 72, 1, .7]] });
+const oom = (level = .5) => [{ instrument: 'cello', level: level * .7, pan: .1, pattern: [[0, 0, .9]] }, { instrument: 'pizzicato', level, pan: .3, pattern: [[1, 1, .5, .8], [1, 2, .5, .8], [2, 1, .5, .7], [2, 2, .5, .7]] }];
 const tick = (level = .1) => ({ instrument: 'woodblock', level, pan: .5, hits: [[1, 79], [3, 76, .5, .8]] });
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, loudness: .02, ...score });
@@ -61,5 +65,13 @@ export const MUSIC = Object.freeze({
     play(GLOW, lead('voice', .5), harp(.32), second('cello', .26), second('choir', .18)),
     play(CINDERS, lead('oboe', .5), tiptoe(.35), lead('musicBox', .3, { transpose: 12, ...right })),
     play(GLOW, lead('fiddle', .45), lead('musicBox', .35, { transpose: 12, ...right }), harp(.3), second('horn', .22)),
+  ] }),
+  ball: piece({ beat: .36, beatsPerBar: 3, sections: [
+    play(WALTZ, lead('fiddle', .55), ...oom()),
+    play(TWIRL, lead('fiddle', .5), lead('glockenspiel', .2, right), ...oom()),
+    play(CINDERS3, lead('oboe', .55), ...oom(.35)),
+    play(WALTZ, lead('horn', .5), second('choir', .16), ...oom()),
+    play(TWIRL, lead('clarinet', .5), lead('musicBox', .3, right), ...oom()),
+    play(WALTZ, lead('fiddle', .5), lead('trumpet', .22, right), second('horn', .2), ...oom()),
   ] }),
 });

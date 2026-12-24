@@ -16,10 +16,12 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 
 ## Tokoh
 
-- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald' | 'coachman' | 'godmother' | 'ball')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
+- `people.js` — `createPerson(..., 'cinderella' | 'prunella' | 'marigold' | 'stepmother' | 'herald' | 'coachman' | 'godmother' | 'ball' | 'prince' | 'king')`; saluran pose di `POSES`, tampilan di `cast.js`. Rok ada di grup
   `Skirt` yang memendek saat berlutut. Tinggi Cinderella 2,12 supaya tetap paling besar di antara tokoh.
 - Sapu Cinderella selalu melewati tangan kanannya, jadi ia melambai dan memberi roti dengan tangan kiri. Kalau pose lengan kanan diubah,
   periksa jarak tangan kiri ke gagang (`sweep`, `waltz`).
+- Dansa berpasangan: Cinderella memakai `waltz`, pangeran `lead`, berhadapan sejauh `HOLD`. Sudut `LEAD` dihitung untuk tinggi dan jarak itu;
+  kalau salah satunya diubah, hitung ulang.
 - `horse.js` — kuda istana (`walk`, `bow`, `low`, `look`). `COACH_HORSE` adalah kuda kereta keluarga. `mount(THREE, seat, rider, yaw)`
   mendudukkan tokoh di `horse.saddle` atau kursi kereta; pakai pose `ride`.
   Kuda boleh lebih besar dari Cinderella, jadi di tes ia dihitung `scenery`.
@@ -35,6 +37,7 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `invitation.js` — undangan yang bisa menjadi burung kertas (`bird`), dan gaun pura-pura dari seprai (`createPretendGown`).
 - `attic.js` — kamar loteng Cinderella (`ATTIC`, `atticGround`, `createAttic`); lantainya di y = 0 dan halaman di luar jendela di `ATTIC.outside`.
 - `coach.js` — kereta terbuka keluarga tiri dengan dua kuda dan kursi (`seats`).
+- `ballroom.js` — aula bundar istana (`BALLROOM`, `stairY`, tamu yang berdansa dengan `guests.dance`, `createFireworks`).
 - `slipper.js` — sepatu kaca (`createSlipper`), dipakai di kaki `ball` dan sebagai benda lepas.
 - `pond.js` — tepi kolam bercahaya bulan (`POND`, angsa dengan `heart`, teratai dengan `glow`).
 - `golden-coach.js` — labu yang menjadi kereta emas (`grow`) dengan dua kuda dari tikus (`awake`); pakai lagi di scene berikutnya.
@@ -78,6 +81,13 @@ Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js
 - `ball` tidak memegang sapu, jadi `waltz` membuka kedua lengannya.
 - `WONDERS`: `steps` (jejak kaca bercahaya), `moths` (sayap dari ngengat perak), `swans` (dua angsa membentuk hati).
 
+### Scene 6: The Royal Ball (`ball`)
+
+- File: `ball-scene.js`. Pasangan dansa digerakkan sebagai satu benda (titik tengah dan sudut, `couple`). Tangga di belakang: tinggi tokoh
+  mengikuti `stairY`. Langit-langit terbuka (kubah kaca) supaya kembang api terlihat; jangan gantung apa pun di tengahnya.
+- Musiknya bertempo tiga (`beatsPerBar: 3`), satu-satunya di cerita ini.
+- `WONDERS`: `petals` (seluruh aula berdansa dalam hujan kelopak), `fireworks`, `mice` (tikus ikut berdansa).
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sementara memakai logo bersama).
