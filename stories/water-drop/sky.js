@@ -72,8 +72,8 @@ export function createSun(THREE, scene, { at: [x, z], height, sound = () => {} }
 }
 
 /** A rainbow that grows from [x, y, z] and lands `2 * radius` to the right; `grow` 0..1, `fade` 0..1. */
-export function createRainbow(THREE, scene, { from: [x, y, z], radius = 3 }) {
-  const tints = [0xff5a5a, 0xff9f3f, 0xffe04a, 0x5cd86a, 0x4aa8ff, 0x9a6cff], steps = 34, bricks = createInstances(THREE, scene, 'Rainbow', new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), tints.length * steps);
+export function createRainbow(THREE, scene, { from: [x, y, z], radius = 3, fog = true }) {
+  const tints = [0xff5a5a, 0xff9f3f, 0xffe04a, 0x5cd86a, 0x4aa8ff, 0x9a6cff], steps = 34, bricks = createInstances(THREE, scene, 'Rainbow', new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, fog }), tints.length * steps);
   tints.forEach((tint, band) => { for (let i = 0; i < steps; i++) bricks.color(band * steps + i, tint); });
   return {
     hide() { bricks.mesh.visible = false; },
