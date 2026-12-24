@@ -49,3 +49,5 @@ user can test on a real phone: never claim that a model was validated there.
 - Rapunzel: a finer model of its own (`stories/rapunzel/ar-model.js`).
 - Pinocchio: the nose may grow here.
 - The Ugly Duckling: duckling and swan change places inside an opaque egg.
+- The Journey of a Water Drop: a small cloud that rains on Plip and Plop, with rings where the
+  drops land.

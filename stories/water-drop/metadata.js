@@ -1,5 +1,10 @@
 // "The Journey of a Water Drop": the water cycle in ten scenes (notes in stories/water-drop/SCENES.md).
 // Plip the water drop and Plop, a smaller friend, are in every scene. Scenes are added here as they are built.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole journey of Plip and discover facts about water.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'sea',
   title: 'The Big Blue Sea',
@@ -40,6 +45,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'home',
   title: 'Home to the Sea',
   text: 'A child drinks a glass of water and washes both hands. Plip flows home to the sea, ready to go again!',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'water-drop', title: 'The Journey of a Water Drop',
   canvasLabel: 'The Journey of a Water Drop interactive 3D story', scenes });
