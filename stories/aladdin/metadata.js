@@ -12,6 +12,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'jewel-garden',
   title: 'The Jewel Garden',
   text: 'Inside was a secret garden where jewels grew on the trees! Red, blue and green, they sparkled all around him. And there, in a beam of light, stood a dusty old lamp.',
+}), Object.freeze({
+  id: 'hello-genie',
+  title: 'Hello, Genie!',
+  text: 'The stone door slammed shut, and the cave went dark. Aladdin rubbed the dusty old lamp. Whoosh, out came a great big genie, smiling from ear to ear!',
 })]);
 
 export const metadata = Object.freeze({
