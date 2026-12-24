@@ -14,6 +14,9 @@ SISTERS.tunes = { ...SISTERS.tunes, reply: [[], [[3, 83, .4], [3.5, 80, .4]], []
 // The royal messenger: a trumpet call that the palace scenes can use again.
 const FANFARE = theme(4, [C, C, F, G, C, F, G, C], '72 72:.5 72:.5 76 79 | 84:3 - | 81 81:.5 81:.5 84 81 | 79:3 - | 72 72:.5 76:.5 79 84 | 86 84 81:2 | 79 83 86 83 | 84:3 -');
 
+// The godmother's magic: quick little runs up to the stars.
+const MAGIC = theme(4, [C, Am, F, G, C, Am, G, C], '79 84 88:2 | 84 81 76:2 | 77:.5 81:.5 84:.5 89:.5 88 84 | 86:3 - | 79 84 88 91 | 88 84 81:2 | 89:.5 88:.5 86:.5 83:.5 79 83 | 84:3 -');
+
 const right = { pan: .35 };
 const broom = (level = .12) => ({ instrument: 'shaker', level, pan: -.4, hits: [[0, 60, 1], [2, 60, 1, .7]] });
 const tiptoe = (level = .5) => ({ instrument: 'pizzicato', level, pan: .25, pattern: [[0, 0, .5], [1, 1, .4, .7], [2, 2, .4, .8], [3, 1, .4, .7]] });
@@ -43,5 +46,11 @@ export const MUSIC = Object.freeze({
     play(SISTERS, { instrument: 'clarinet', tune: 'reply', level: .35, ...right }, lead('bassoon', .35), trot(.06)),
     play(WISH, lead('musicBox', .75), lead('glockenspiel', .2, right), second('cello', .24)),
     play(CINDERS, lead('oboe', .55), harp(.26), second('horn', .18)),
+  ] }),
+  godmother: piece({ beat: .48, sections: [
+    play(WISH, lead('oboe', .5), harp(.3), second('choir', .2)),
+    play(MAGIC, lead('musicBox', .8), lead('glockenspiel', .25, right), tiptoe(.45), second('choir', .2)),
+    play(CINDERS, lead('clarinet', .5), tiptoe(.4), second('cello', .24)),
+    play(MAGIC, lead('whistle', .4), harp(.32), lead('musicBox', .4, right), second('horn', .22)),
   ] }),
 });
