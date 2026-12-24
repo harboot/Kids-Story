@@ -18,6 +18,9 @@ export const COAT = theme(3, [Bm, G, D, A, Em, G, A, D],
 /** Rain on tiptoe: light drops, with small silences to listen for the bird. */
 export const DRIP = theme(3, [Bm, Bm, G, A, Bm, Em, A, Bm],
   '78:.5 -:.5 74:.5 -:.5 78 | 81:.5 78:.5 74:2 | 79:.5 -:.5 74:.5 -:.5 79 | 76:2 - | 78:.5 -:.5 83:.5 -:.5 81 | 79 76:2 | 73:.5 76:.5 79 76 | 74:2 -');
+/** The evening song: long notes that sink with the sun. */
+export const DUSK = theme(3, [D, G, D, A, Bm, G, A, D],
+  '81:2 78 | 79:2 74 | 78:1.5 76:.5 74 | 76:3 | 78:2 74 | 79 78 76 | 73:2 76 | 74:3');
 
 const bass = (level = .42) => ({ instrument: 'bass', level, pattern: [[0, 0, 2.6]] });
 const picks = (level = .45) => ({ instrument: 'pizzicato', level, pan: .3, pattern: [[0, 0, .5], [1, 2, .5, .7], [2, 1, .5, .8]] });
@@ -65,5 +68,12 @@ export const MUSIC = Object.freeze({
     play(DRIP, lead('bassoon', .5, { transpose: -12 }), lead('pizzicato', .4, { pan: .35 }), taps(.18), bass(), shaker(.1)),
     play(DRIP, lead('marimba', .8), second('clarinet', .24), picks(.3), bass(), dew(.12)),
     play(MILA, lead('flute', .48), second('strings', .22), harp(), bass(), shaker(), dew(.12)),
+  ] }),
+  // The sun goes down: a slow song that swings like a hammock.
+  hanging: piece({ beat: .46, transpose: -1, room: .15, sections: [
+    play(DUSK, lead('horn', .4), harp(), bass(.36), pad(.1)),
+    play(MILA, lead('oboe', .46), second('strings', .2), guitar(.26), bass()),
+    play(DUSK, lead('flute', .46), second('cello', .26, { transpose: -12 }), harp(), bass(), dew(.1)),
+    play(MILA, lead('musicBox', .6), second('clarinet', .22), harp(), pad(.1), bass(.36)),
   ] }),
 });

@@ -19,9 +19,10 @@ export const MILA = Object.freeze({ parts: 11, length: 2.6, radius: .25, head: .
  * `size` times as large; `paint(u, color)` may recolour its yellow bands. `sleep` 0..1 closes her
  * eyes, `curl` ({ weight, at(u, target), turn }) puts her body on another shape, and
  * `hollow(k)` turns her into an old, empty skin.
+ * `footing(at)` says on which side of a twig she walks there: 1 on top .. -1 underneath.
  * Without them she has just hatched: pale and see-through green with a black head, as in nature.
  */
-export function createCaterpillar(THREE, parent, kit, track, { name = 'Mila', grip = () => 0, onTop = false, lift = [-.3, -.95, .42], stripes = false, grown = false, size = 1 } = {}) {
+export function createCaterpillar(THREE, parent, kit, track, { name = 'Mila', grip = () => 0, onTop = false, lift = [-.3, -.95, .42], stripes = false, grown = false, size = 1, footing = null } = {}) {
   const { mesh, round, matte } = kit, object = addGroup(THREE, parent, name), AXIS = new THREE.Vector3(.67, .67, .32).normalize(), upright = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), AXIS), total = track.getLength();
   const skins = grown ? [lambert(THREE, 0xfffdf0, { emissive: 0x2c2c26 }), lambert(THREE, 0xf4f4e0, { emissive: 0x2c2c26 })] : [lambert(THREE, 0xe6f2b4, { emissive: 0x3a4418 }), lambert(THREE, 0xd2e894, { emissive: 0x303c10 })], hair = matte(0x7a7a58), foot = matte(0x5a5a44), dark = matte(0x2c2830);
   const horn = long => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [.02, long * .45, 0], [.12, long * .8, 0], [.26, long, 0]].map(p => new THREE.Vector3(...p))), 8, .028, 5);
@@ -70,7 +71,7 @@ export function createCaterpillar(THREE, parent, kit, track, { name = 'Mila', gr
         const swell = mila.bulge === null ? 0 : Math.exp(-((((1 - u) - mila.bulge) * 7) ** 2)), breath = 1 + .03 * Math.sin(time * 1.8 - u * 4) + .3 * swell;
         part.scale.setScalar(size * breath * (1 + (mila.fat - 1) * (.55 + .45 * Math.sin(Math.PI * u)))); if (mila.bounce) part.position.y -= mila.bounce(1 - u);
         if (grown) { band.color.copy(YELLOW); if (mila.paint) mila.paint(u, band.color); }
-        const cling = onTop ? (1 - held) * (1 - smooth(mila.curl.weight)) * (1 - empty) : smooth(1 - (grip(at.x, at.z) - at.y - .3) / .15) * (1 - held); feet.position.copy(part.position); feet.scale.setScalar(size * Math.max(.001, cling)); feet.visible = cling > .01;
+        const cling = onTop ? (1 - held) * (1 - smooth(mila.curl.weight)) * (1 - empty) : smooth(1 - (grip(at.x, at.z) - at.y - .3) / .15) * (1 - held); feet.position.copy(part.position); feet.scale.setScalar(size * Math.max(.001, cling)); feet.visible = cling > .01; if (footing) { const side = footing(at); feet.scale.y *= Math.abs(side) < .02 ? .02 : side; }
       }
       back.position.copy(parts[0].part.position); back.scale.setScalar(size); head.scale.setScalar(size * (1 - .3 * empty));
       place(1, head.position); if (mila.bounce) head.position.y -= mila.bounce(0);

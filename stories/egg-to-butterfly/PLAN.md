@@ -1,6 +1,6 @@
 # From Egg to Butterfly — Rencana cerita (10 scene)
 
-Status: **persiapan, dan scene 1–5 selesai dibuat** (2026-12-24 WIB). Scene 6–10 dan penutup belum.
+Status: **persiapan, dan scene 1–6 selesai dibuat** (2026-12-24 WIB). Scene 7–10 dan penutup belum.
 Id cerita: `egg-to-butterfly`. Judul tampil: **From Egg to Butterfly**. Kategori: **Learning**.
 Garis besar 10 scene disetujui pengguna (2026-12-23).
 
@@ -72,9 +72,13 @@ scene5: Hide from the Bird (`rain`) — selesai
 - Klik lain: Otto di atas daun terapung, burung, katak, anggang-anggang, sepatu bot, payung, bunga nasturtium.
 - Teks: "Drip, drop! A hungry bird is looking for lunch. Quick, Mila, hide under the leaf!"
 
-scene6: Hanging Upside Down (`hanging`)
-- Lokasi: ranting pohon apel yang tinggi saat matahari terbenam.
-- Cinematic: Mila memanjat → memilih ranting → memintal bantalan sutra → menggantung membentuk huruf J.
+scene6: Hanging Upside Down (`hanging`) — selesai
+- Lokasi: ranting pohon apel tua yang tinggi saat matahari terbenam, dengan kebun apel, rumah, dan pagar jauh di bawah.
+- Cinematic (13,9 detik): Mila merayap di dahan dan memandang matahari → memutar ke sisi bawah ranting → memintal bantalan sutra →
+  berpegangan dengan kaki belakangnya → melepaskan badan dan menggantung membentuk huruf J sambil berayun pelan.
+- Klik Mila, bergantian: badannya membentuk huruf S lalu O; hari menjadi senja dan ia menyala di antara kunang-kunang;
+  ia berputar penuh mengelilingi ranting seperti pemain akrobat.
+- Klik lain: Otto, burung hantu, tupai, ayunan beruang, lonceng angin, bunga apel besar, kepik.
 - Teks: "Mila is full. She climbs up high, spins a little silk and hangs upside down like the letter J."
 
 scene7: The Green Sleeping Bag (`chrysalis`)
