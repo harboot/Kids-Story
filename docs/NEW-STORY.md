@@ -1,14 +1,14 @@
 # Adding a new story
 
-A guide and checklist for story 4 and later. The rules themselves are in
-[AGENTS.md](../AGENTS.md); this page puts them in the order you meet them. The three
-existing stories were built before the shared helpers existed and still copy some of
-them: follow this page rather than their code where the two differ.
+The order of work for a new story. The rules themselves are in [AGENTS.md](../AGENTS.md).
+The first three stories (Little Mermaid, The Three Little Pigs, Pinocchio) were built before
+the shared helpers existed and still copy some of them: follow this page where they differ.
 
 ## 1. Plan
 
 - Write the story plan in the project's plan file for the story (one MD file per story,
-  `sceneN:` lines with Lokasi, Klik, Teks in English) and agree it with the user.
+  `sceneN:` lines with Lokasi, Klik, Teks in English) and agree it with the user. The plan
+  stays out of the repository.
 - Public-domain tale, original character designs (never a film adaptation's look).
 - 9 or 10 scenes. Each scene: a story card text of one to three short sentences
   (`tests/stories.test.mjs` checks the count; keep it short for portrait), an opening of
@@ -24,8 +24,8 @@ stories/<id>/
   characters.js    the cast (Universal Humanoid rig from core/humanoid/)
   <set>.js         sets and props, reused by later scenes with a seed or options
   <scene>-scene.js one file per scene: layout, STEPS, INTRO, story tap, build
-  SCENES.md        what the code does, in Indonesian (kept in step with the code)
-  PLAN.md          the cinematic plan, in Indonesian
+  SCENES.md        notes for agents, in Indonesian: rules, user decisions, module functions,
+                   pitfalls (no story text, click lists or timings)
   thumbnail.webp   480 × 270
 ```
 
@@ -124,4 +124,4 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
 - [ ] Sounds named in `SOUNDS`; one music score per story, or one per scene for a band
   (`core/score.js`, instruments in `core/instruments.js`; ready accompaniment in `core/band.js`; see `stories/thor/music.js`; test it with `checkBandMusic`).
 - [ ] `node scripts/generate-sw.mjs`, then the test files of this story (the whole suite runs on GitHub at the deploy).
-- [ ] SCENES.md and the project plan file updated; the user tests by hand in the browser.
+- [ ] SCENES.md updated (rules and pitfalls only); the user tests by hand in the browser.

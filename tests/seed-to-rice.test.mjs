@@ -31,7 +31,7 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "From Seed to Rice" (stories/seed-to-rice/PLAN.md): the cast and all ten scenes.
+// "From Seed to Rice" (stories/seed-to-rice/SCENES.md): the cast and all ten scenes.
 checkScaleAndTempo(story, { retap: true, main: 'pak-tani', scenery: /^(rice-pot|seed-sacks|seedlings|scale|cart|bicycle|scarecrow|pinwheels|coconut-palm|hens|pickup|minibus|water-wheel|hut|kite|frogs|ducks|thresher|haystack|sparrows|grain-sacks|cat|controls|husk-pile|trolley|fan|doves|forklift|dial|shelf|hoist|dog|clock|truck|cab|sacks|chicks|kite|scooter|train|balloon|crane|ship|lighthouse|fishing-boat|buoy|containers|pelican|baskets|popper|rice-stall|fruit-stall|flower-cart|balloon-cart|pigeons|becak|metro|cooker|wash-basin|fridge|kettle|pans|jars|veggies|cuckoo|gecko|drinks|feast|grill|angklung|drum|owl)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`seed shop: the cameras clear the yard (scale ${scale})`, () => {

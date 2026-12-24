@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { storyMetadata } from '../stories/catalog.js';
 import { buildScene, measureScene } from './helpers/story-checks.mjs';
 
-// A guard rail for phones (docs/CORE-REVIEW.md): what one scene may ask of the GPU, at
+// A guard rail for phones (AGENTS.md, Testing): what one scene may ask of the GPU, at
 // its worst moment during the opening and play. Quality comes first (user, 2026-12-14):
 // the triangle limit is loose (the heaviest scene had 158k) and only catches an extreme
 // jump, such as a model accidentally built with far too many segments. The number of

@@ -1,6 +1,6 @@
 // ABC Land: a letter hunt. The child stands in one spot, looks all around and taps
 // things; some of them are shaped like capital letters, and from scene 7 on like numbers.
-// Each scene has its own theme (project plan file abc-land.md): scene 1 is space (A to E),
+// Each scene has its own theme (stories/abc-land/SCENES.md): scene 1 is space (A to E),
 // scene 2 the magic forest (F to J), scene 3 the farm (K to N),
 // scene 4 the snowy village (O to R), scene 5 the alien's home planet (S to V), scene 6 Candy Land (W to Z),
 // scene 7 the pirate sea (numbers 1 to 5), scene 8 the giant cake table (numbers 6 to 10).

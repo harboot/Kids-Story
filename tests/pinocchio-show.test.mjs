@@ -6,7 +6,7 @@ import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { ARRIVE, GIFT, GIFT_CINEMATIC, GIVE_SPOT, SHOW_INTRO, SHOW_LAYOUT as L, SHOW_STEPS as S } from '../stories/pinocchio/show-scene.js';
 
-// Scene 4, v2 storytelling (stories/pinocchio/PLAN.md): Pinocchio walks up and joins
+// Scene 4, v2 storytelling (stories/pinocchio/SCENES.md): Pinocchio walks up and joins
 // the show, Bruno sneezes and cries with joy, then gives him the five gold coins.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'show');

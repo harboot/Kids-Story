@@ -39,8 +39,8 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 Written for Kids-Story (not copied): the story shell and its helpers
 (`story-shell.js`, `story-scene.js`, `story-picker.js`, `story-framing.js`,
-`scene-orbit.js`, `scene-badge.js` (a short announcement at the top middle, the `badge` service every scene gets), `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints and firework bursts), `effects/splash.js` (pooled water droplets), `static-batch.js` (bakes
-static solid meshes of a group into one InstancedMesh per geometry), `path-mover.js` (even movement and smooth headings along a path, for story actions), `story-timeline.js` (easing helpers, the opening's story clock with its settle, a one-shot action clock and the every-other-tap story tap), `story-travel.js` (the characters' `travel` contract, the mover between a figure's own spot and the travel spot, a walk phase clock and the humanoid walk, carry and wave poses), `merge-parts.js` (merges plain parts per parent and material for fewer draw calls, or per parent with the colours in the vertices, humanoid bodies included; moved from Pinocchio), `story-sound.js` (a story's cues by name), `score.js`, `score-parts.js`, `instruments.js`, `gamelan.js` (Javanese number notation and tunings) and `score-worker.js` (background music for several instruments made by code: sections, tunes and accompaniment figures as plain data) and `pwa.js`
+`scene-orbit.js`, `scene-badge.js` (a short announcement at the top middle, the `badge` service every scene gets), `story-intro.js`, `tap-focus.js`, `tap-reactions.js`, `scene-loader.js`), `effects/sparkles.js` (pooled instanced glints and firework bursts), `effects/splash.js` (pooled water droplets), `effects/bubbles.js` (pooled rising bubbles), `static-batch.js` (bakes
+static solid meshes of a group into one InstancedMesh per geometry), `path-mover.js` (even movement and smooth headings along a path, for story actions), `story-timeline.js` (easing helpers, the opening's story clock with its settle, a one-shot action clock and the every-other-tap story tap), `story-travel.js` (the characters' `travel` contract, the mover between a figure's own spot and the travel spot, a walk phase clock and the humanoid walk, carry and wave poses), `merge-parts.js` (merges plain parts per parent and material for fewer draw calls, or per parent with the colours in the vertices, humanoid bodies included; moved from Pinocchio), `shadow-clock.js` (moving shadows at about 30 refreshes a second, tiny casters left out), `story-sound.js` (a story's cues by name), `score.js`, `score-parts.js`, `instruments.js`, `gamelan.js` (Javanese number notation and tunings), `band.js` and `chinese-band.js` (chords and ready accompaniment figures) and `score-worker.js` (background music for several instruments made by code: sections, tunes and accompaniment figures as plain data) and `pwa.js`
 (registers the offline service worker `sw.js`, which `scripts/generate-sw.mjs`
 generates; Kids-World's release-based PWA was not copied).
 
@@ -51,14 +51,11 @@ so a moment can circle all the way round.
 
 `story-picker.js` filters the gallery through a session-local category carousel and overlays category labels on thumbnails (2026-12-21).
 
-`story-picker.js` gives no card to a story marked `hidden` (a story still being built, such as The
-Monkey King in Phase 1); a link (`?story=<id>`) still opens it.
+`story-picker.js` gives no card to a story marked `hidden` (a story still being built); a link (`?story=<id>`) still opens it.
 
-## Ported later
+## Shell and camera options
 
-None yet.
-
-A scene can opt into `rotateInPlace` in `story-scene.js` (ABC Land does; Malin Kundang did until 2026-12-24 and now turns round its hero, see its `camera.js`). The shell forwards it to `scene-orbit.js`, keeping the camera fixed while yaw and tilt move the look target.
+A scene can opt into `rotateInPlace` in `story-scene.js` (ABC Land does). The shell forwards it to `scene-orbit.js`, keeping the camera fixed while yaw and tilt move the look target.
 The Ugly Duckling (2026-12-21) orbits round its duckling and passes `lookUpLimit` without `rotateInPlace`: `scene-orbit.js` then keeps the camera at its height while dragging up and tips the view up to that pitch instead of lowering the camera (local change).
 `scene-orbit.js` (local change, 2026-12-21): a drag straight up or down now makes `update()` report a change, so the shell re-poses the camera at once (before, a tilt showed only after the next turn), in every story.
 
@@ -97,21 +94,14 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - `audio.js` and `story-shell.js`: opt-in scene-scoped ambient cue channels, camera-relative positioning and pause while hidden/in Choose Story. Scene owners stop their own cues on reset/unload; the existing mute and volume controls continue to apply.
 
-- AR Phase 1: `ar/ar-engine.js` owns the immersive WebXR session and camera-only render loop; the shell pauses its story loop and audio, and the existing renderer is shared with AR. Triceratops is the first opt-in scene. No story models or tap behavior changed.
-- AR Phase 2: `ar/ar-placement.js` handles plane hit tests, horizontal-surface filtering, reticle, one-time probe placement and per-session cleanup. It uses the shared XR loop without another renderer.
-- AR Phase 3: the CORE placement controller accepts a story-local content factory, updates the placed model in the existing XR loop and disposes its resources at session end. Story definitions opt in with `arModels`; Triceratops reuses its original story model and auto-cycles actions without taps.
-
-- AR Phase 4: shared placement supports repositioning, scale and rotation; `ar/ar-photo.js` captures on demand with optional raw camera access and a local JPEG preview/save; the shell provides a clean screenshot fallback.
-
-- AR placement reliability: prepare model before scanning, automatic first placement after a stable 500 ms hit, explicit DOM button/screen input and bounded recent-hit grace; optional local debug overlay.
-
-- AR Android follow-up: relax plane acceptance and initial stability, extend manual hit grace, remove raw camera photo capture entirely, retain native screenshot clean view with Harboot watermark inside the XR overlay.
+- AR (`ar/`): the session, placement, search hint and shadow; how it works is in `docs/AR.md`.
 - When I Grow Up: a scene's `humanView` may name several figures (`targetIds`, `objects`) that share one view and are all hidden while it is open.
-- AR wording per story: the shell reads an optional `arText` (`character`, `place`) and passes `reducedMotion` to `arModels` factories. A reading page (The Complete Story) may opt in too. The Little Mermaid's last scene is the first AR model outside Dinosaur World.
-- AR placement: a model factory may return `yaw`, its angle to the viewer on first placement (default 45 degrees); The Three Little Pigs' row faces the viewer.
-- AR shadow: `ar/ar-shadow.js` draws a soft round gradient shadow on the real surface, smaller and fainter as its model rises (The Three Little Pigs, The Little Mermaid).
-- AR shadow: `radius` may be `[x, z]`, an oval for long models (the dinosaurs).
-- AR search hint: `ar/ar-guide.js` picks the step (search, slow after 10 s, tap) and its words; the picture is inline SVG in the AR overlay. Automatic placement now waits 3 s so the tap hint can be read.
-- AR wording per scene: `arText` may hold `{ character, place }` under a scene's id, for a story with a model per scene (When I Grow Up).
 
 `free-orbit.js` (new, 2026-12-23): a camera that turns freely every way round its target, also over the top (`freeOrbit` in `story-scene.js`). `story-shell.js` uses it instead of `scene-orbit.js` for such a scene, leads the camera round the target into and out of a cinematic, and focuses far things near the camera. `scene-camera.js` (local change): `framing.far` sets how far a scene sees; other scenes keep 115.
+
+## Copied but not used by the app
+
+`animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,
+`scene-lifecycle.js`, `objects/instance-batcher.js` and parts of `humanoid/` (`costume`,
+`animation-controller`, `pose`, `pose-smoother`) were imported only by tests on 2026-12-24.
+Search for imports before relying on this.

@@ -1,4 +1,4 @@
-// "From Seed to Rice": how rice reaches the table, ten scenes and a closing page (plan in stories/seed-to-rice/PLAN.md).
+// "From Seed to Rice": how rice reaches the table, ten scenes and a closing page (notes in stories/seed-to-rice/SCENES.md).
 // Pak Tani the farmer and Shania, a little girl, are in every scene. Scenes are added
 // here as they are built.
 import { completeStoryMetadata } from '../../core/story-reading.js';

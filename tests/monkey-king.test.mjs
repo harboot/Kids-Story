@@ -22,7 +22,7 @@ import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMir
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { CAMERA_CLEARANCE, MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkColorMerge, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
-// "The Monkey King" (stories/monkey-king/PLAN.md): the shared cast and magic (Phase 1)
+// "The Monkey King" (stories/monkey-king/SCENES.md): the shared cast and magic (Phase 1)
 // and scenes 1–2 (Phase 2). Wukong is as tall as the other heroes (user, 2026-12-20),
 // so no scene asks him to be the largest figure.
 checkScaleAndTempo(story, { retap: true, scenery: /^(waterfall|water-curtain|peach-tree-\d|magic-stone|fruit-heap|drum|stone-tablet|crystals|swinging-monkey|magic-cloud|bell|incense-burner|training-dummy-\d|golden-staff|treasure-chest|giant-pearl|fish-school|river|five-elements-mountain|golden-seal|rolling-rock|lanterns|ducks|fruit-basket|old-maple|sacred-scrolls|golden-bell|lotus-pond)$/ });

@@ -1,4 +1,4 @@
-// "The Journey of a Water Drop": the water cycle in ten scenes (plan in stories/water-drop/PLAN.md).
+// "The Journey of a Water Drop": the water cycle in ten scenes (notes in stories/water-drop/SCENES.md).
 // Plip the water drop and Plop, a smaller friend, are in every scene. Scenes are added here as they are built.
 export const scenes = Object.freeze([Object.freeze({
   id: 'sea',

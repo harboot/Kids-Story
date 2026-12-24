@@ -1,6 +1,6 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// Scenes are added one by one as they are built (plan: stories/ugly-duckling/PLAN.md).
+// Scenes are added one by one as they are built (notes: stories/ugly-duckling/SCENES.md).
 const scenes = Object.freeze([Object.freeze({
   id: 'hatch',
   title: 'The Big Egg',

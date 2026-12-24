@@ -1,6 +1,13 @@
-# Thor and the Missing Hammer — catatan kode
+# Thor and the Missing Hammer: catatan kode
 
-Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`).
+Sepuluh scene dan halaman bacaan dengan AR. Sumber: *Þrymskviða* (domain publik). Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Thor ada di semua scene dan selalu menjadi pusat kamera yang dekat (keputusan pengguna).
+- Desain mengikuti legenda, bukan film atau komik. Thor berambut dan berjanggut merah, tanpa helm bersayap, jubah merah, atau zirah berlingkaran. Loki tanpa helm bertanduk atau baju hijau emas.
+- Raksasa besar dan konyol, tidak menakutkan. Tidak ada yang terluka: palu hanya mengenai batu sasaran.
+- Petir: satu kilat yang membesar lalu memudar, tidak pernah berkedip cepat.
 
 ## Modul bersama
 
@@ -44,65 +51,60 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/thor.md`
 
 ## Scene 1: Thor and His Hammer (`training-scene.js`)
 
-- Opening 13,4 dtk (`TRAINING_STEPS`): balai → Thor masuk → lempar di 5,0 → tiga tumpukan jatuh → tertangkap di
-  8,7 → petir di 10,2 → sorakan. Kamera mengitari Thor (`TRAINING_POSE`).
 - Ketuk Thor: bergantian antara lemparan (`THROW_CINEMATIC`) dan reaksinya sendiri (petir, lalu tertawa). Ketukan
   saat palu masih terbang dijawab anak-anak.
 - `chase()` membuat kamera mengikuti jalur palu (`FLIGHT_PATH`), di opening dan di story tap.
 - Tes: `tests/thor.test.mjs`.
-- Thumbnail: `thumbnail.webp`, render Blender. Sumbernya di berkas proyek `kids-story/thor/thumbnail-source/`.
 
 ## Scene 2: The Missing Hammer (`missing-scene.js`)
 
-- Opening 13,8 dtk (`MISSING_STEPS`): tidur → bangun → duduk di tepi ranjang, meregang → meraba dudukan palu → berjalan
-  ke ujung ranjang, berlutut → ke tengah kamar, berteriak. Kamera selalu dekat Thor; putaran dibatasi (`turnLimit`).
+- Kamera selalu dekat Thor; putaran dibatasi (`turnLimit`).
 - Ketuk Thor: bergantian antara janggut (`BEARD_CINEMATIC`) dan reaksinya (menggaruk kepala, mengangkat bahu).
 - Sinar matahari ada di akar scene, bukan di jendela, supaya ketukan pada Thor tidak mengenai jendela.
 
 ## Scene 3: Searching with Loki (`search-scene.js`)
 
-- Opening 13,8 dtk (`SEARCH_STEPS`): tong → jerami → Loki terbang (`roundAt`, selalu di belakang Thor supaya tidak
-  menutupi kamera).
+- Loki terbang (`roundAt`) selalu di belakang Thor supaya tidak
+  menutupi kamera.
 - Ketuk Thor: bergantian antara mengangkat perahu (`LIFT_CINEMATIC`) dan reaksinya. Tangan mengikuti lunas perahu;
   tes memeriksa jaraknya.
 
 ## Scene 4: The Giant's Wish (`giant-scene.js`)
 
-- Opening 13,4 dtk (`GIANT_STEPS`). Thrym duduk di belakang Thor (z -9,4) supaya terlihat utuh dari kamera dekat.
+- Thrym duduk di belakang Thor (z -9,4) supaya terlihat utuh dari kamera dekat.
 - Ketuk Thor: bergantian antara bola salju (`SNOWBALL_CINEMATIC`) dan reaksinya. Bola selalu menuju posisi hidung saat itu.
 - Thrym dikecualikan dari aturan "tokoh utama paling besar" karena ia raksasa.
 
 ## Scene 5: Asking Freya (`freya-scene.js`)
 
-- Opening 13,4 dtk (`FREYA_STEPS`): memohon → badai kelopak di 6,2 → Thor terdorong mundur → hanya tersisa tangkai.
 - Ketuk Thor: bergantian antara kucing yang memanjang (`CAT_CINEMATIC`) dan reaksinya. Punggung kucing mengikuti tangan Thor.
 
 ## Scene 6: The Funny Bride (`bride-scene.js`)
 
-- Opening 13,6 dtk (`BRIDE_STEPS`): Thor berganti baju saat dadanya tertutup sekat (4,4–5,0), jadi pergantiannya tidak terlihat.
+- Thor berganti baju saat dadanya tertutup sekat (4,4–5,0), jadi pergantiannya tidak terlihat.
 - Kepang janggut Thor harus tetap menggantung di bawah kerudung; tes memeriksanya.
 - Ketuk Thor: bergantian antara berputar (`TWIRL_CINEMATIC`) dan reaksinya. Pose baru di `thor.js`: `curtsy`.
 
 ## Scene 7: The Goat Chariot (`chariot-scene.js`)
 
 - Kereta, Thor, Loki, dan kambing ada dalam satu grup `Ride` di tempat Thor; lompatan mengangkat seluruh grup.
-- Opening 13,2 dtk (`CHARIOT_STEPS`), story tap `GALLOP_CINEMATIC`. Petir memakai `createThunder` di kejauhan.
+- Story tap `GALLOP_CINEMATIC`. Petir memakai `createThunder` di kejauhan.
 - Sisi kiri Thor adalah +x lokal, jadi tangan kanannya memegang tali kambing pertama (−x).
 
 ## Scene 8: The Giant Feast (`feast-scene.js`)
 
-- Opening 13,2 dtk (`FEAST_STEPS`); `gobble()` mengatur urutan makan untuk opening dan story tap (`SECOND_CINEMATIC`).
+- `gobble()` mengatur urutan makan untuk opening dan story tap (`SECOND_CINEMATIC`).
 - Thor dibuat sebelum Thrym, supaya pencarian sendi `head` di tes menemukan Thor.
 
 ## Scene 9: Thunder Returns (`thunder-scene.js`)
 
-- Opening 13,2 dtk (`THUNDER_STEPS`). `called` 0..1 = jalan palu dari bantal ke tangan; `fled` 0..1 = raksasa kabur.
+- `called` 0..1 = jalan palu dari bantal ke tangan; `fled` 0..1 = raksasa kabur.
 - Selama palu di bantal atau terbang, yang terlihat adalah kembarannya (`Flying Mjolnir`), bukan yang di tangan.
 - Gaun hilang saat kilat (6,8–7,3). Sesudah scene ini Thor memakai bajunya sendiri lagi.
 
 ## Scene 10: Rain and Rainbow (`rainbow-scene.js`)
 
-- Opening 13,4 dtk (`RAINBOW_STEPS`). Ladang ada di `fields.js`: `green` 0..1 mengubah tanah, jagung, pohon, dan bunga dari
+- Ladang ada di `fields.js`: `green` 0..1 mengubah tanah, jagung, pohon, dan bunga dari
   kering ke hijau; `rain`, `rainbow`, dan `twin` (pelangi kedua) juga 0..1.
 - Tanah kering adalah lapisan kedua di atas tanah hijau yang memudar (`polygonOffset`, tanpa z-fighting).
 - Story tap `OVER_CINEMATIC`: kamera mengikuti palu seperti di scene 1; `fields.bloom` membesarkan bunga di dekat palu.

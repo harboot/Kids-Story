@@ -1,6 +1,18 @@
-# From Egg to Butterfly — catatan kode
+# From Egg to Butterfly: catatan kode
 
-Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-butterfly.md`).
+Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
+
+## Aturan
+
+- Semua dilihat dari dunia serangga: daun sebesar atap, embun sebesar bola. Ukuran benda ramah anak, tidak sesuai skala.
+- Mila menjadi pusat kamera di setiap scene (`milaPose`), dari telur sampai kupu-kupu. Ketukan padanya bergantian memutar tiga aksi (`WONDERS`).
+- Jenisnya kupu-kupu raja (monarch), jadi faktanya harus benar: telur di balik daun milkweed, menggantung membentuk J, kepompong hijau dengan titik emas.
+- Otto si siput ada di setiap scene. Ketuk Otto hanya memainkan animasinya; jangan pakai `humanView` di cerita ini (keputusan pengguna, 2026-12-24).
+
+## Belum dikerjakan
+
+- Scene 11, halaman penutup: ringkasan, "Did You Know?" dengan sumber, dan AR Mila yang hinggap di bunga dengan bayangan lembut. Thumbnail juga belum ada (memakai sampul bersama).
+- Fakta: biasanya satu telur per daun, di sisi bawah; menetas setelah sekitar empat hari; ulatnya hanya makan milkweed; kepompong hanya sekitar dua minggu (perubahan musim di scene 7 adalah gambaran cerita). Periksa di https://monarchjointventure.org/monarch-biology/life-cycle
 
 ## Modul bersama
 
@@ -19,16 +31,13 @@ Rencana cerita: [PLAN.md](PLAN.md) (salinan proyek: `kids-story/stories/egg-to-b
 ## Scene 1 — The Tiny Egg (`egg-scene.js`)
 
 - Telur menggantung di daun (`plant.leaf`), jadi ikut bergoyang bersamanya. Sebelum ditelurkan ia disembunyikan utuh.
-- `EGG_STEPS`: terbang → perut melengkung → bertelur → pergi → sinar matahari → telur membesar → bayi terlihat (13,9 detik).
 - Ibu terbang keluar di depan lalu melewati atas daun. Tes menjaga agar ia tidak menembus daun dan tidak menabrak kamera.
 - `WONDERS`: `peek`, `rainbow`, `bell`, bergantian tiap ketukan pada telur. Ketukan di tengah aksi hanya menggoyang telur.
-- Ketuk Otto hanya memainkan animasinya. Jangan pakai `humanView` di cerita ini (keputusan pengguna, 2026-12-24).
 
 ## Scene 2 — Hello, World! (`hatch-scene.js`, `picnic.js`)
 
 - Taman scene 1 diputar (`TURN`) dan ditambah piknik; `KEEP` menahan rumput dari tempat benda baru. `hatchGround` ikut berputar.
 - `TRACK`: dari dalam cangkang, lewat lubang (`HOLE`), naik ke daun, lalu di balik daun. Mila disembunyikan utuh sampai ia mulai menggigit.
-- `HATCH_STEPS`: bergoyang → menggigit → melongok → menyapa → makan cangkang → merayap → menjulur (13,9 detik).
 - `WONDERS`: `snack`, `thread`, `song`, bergantian tiap ketukan pada Mila.
 
 ## Scene 3 — Munch, Munch, Munch (`feast-scene.js`, `overlook.js`, `eaten.js`)

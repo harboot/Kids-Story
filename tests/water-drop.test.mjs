@@ -38,7 +38,7 @@ import { CUT } from '../stories/water-drop/kitchen.js';
 import { FRIEND } from '../stories/water-drop/friend.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
-// "The Journey of a Water Drop" (stories/water-drop/PLAN.md).
+// "The Journey of a Water Drop" (stories/water-drop/SCENES.md).
 checkScaleAndTempo(story, { retap: true, main: 'plip', scenery: /^(sun|turtle|fish|dolphins|octopus|crab|buoy|sailboat|whale|palms|lighthouse|balloon|kite|cloud|gulls|plane|friends|sheep|elephant|castle|snowflake|balloon|geese|jet|wind|glider|seed|frog|storks|beach|clock|windmills|rumble|rainbow|marmot|mushrooms|bluebells|goat|hedgehog|ducks|cabin|swallows|roots|acorn|worm|mole|glowworms|ants|crystals|mouse|ammonite|waterfall|salmon|otter|beaver|bear|kingfisher|heron|deer|raccoon|dragonflies|wheel|farmer|buffalo|gardener|laundry|scarecrow|chickens|tap|brushes|soap|duck|paste|sponge|cactus|bottle|mirror|window|child|shells|lanterns|seahorse|sandcastle|starfish)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
