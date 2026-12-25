@@ -25,3 +25,19 @@ export const HOME_FOLK = Object.freeze([
   { id: 'sister', look: townLook('child', 0, '#f08ab0', { bare: true, skirt: true, style: 'bun', hair: '#dcae58' }), at: [4.1, 1.6], yaw: -1, habit: 'weave', seated: true },
   { id: 'brother', look: townLook('child', 5, '#5fb85a', { hair: '#dcae58' }), path: circle(-3.7, 1.1, .85), speed: 1.7, does: 'fly' },
 ]);
+// Saturday at Neil's home town, 1946: the main street on the left, the little airfield and the farm.
+export const TOWN_FOLK = Object.freeze([
+  { id: 'teacher', look: PEOPLE.pilot, at: [5.8, -7], yaw: -.7, does: 'wave' },
+  { id: 'druggist', look: townLook('man', 4, '#ffffff', { hair: '#9a9490' }), at: [-14.8, 6.7], yaw: 2.5, does: 'nod' },
+  { id: 'mechanic', look: townLook('man', 1, '#3f6a9a'), at: [12, 1.6], yaw: 1.4, habit: 'hammer' },
+  { id: 'mother', look: townLook('woman', 0, '#3f8a9a'), at: [9.7, -7.4], yaw: -.5, does: 'wave' },
+  { id: 'baker', look: townLook('man', 0, '#fff4dc'), path: [[-14.9, 9.4], [-14.9, 13.8], [-14.1, 13.8], [-14.1, 9.4]], speed: .8, holds: 'loaves' },
+  { id: 'shopper', look: townLook('woman', 2, '#8a5ab8'), at: [-14.6, .8], yaw: 1.2, holds: 'basket' },
+  { id: 'reader', look: townLook('man', 3, '#5f7a5a'), at: [-14.9, 15], yaw: 1.5, holds: 'paper', seated: true },
+  { id: 'farmer', look: townLook('man', 3, '#d8702e'), path: [[6.4, 9.6], [9.6, 8.4], [10.4, 9.4], [7.2, 10.8]], speed: .7, holds: 'crate' },
+  { id: 'seller', look: townLook('woman', 1, '#e8a030'), at: [2.6, 11.6], yaw: Math.PI + .1, habit: 'weave' },
+  { id: 'balloons', look: townLook('woman', 3, '#e86a8a'), path: [[-4, 10.4], [-7, 11], [-7, 12.2], [-4, 11.7]], speed: .7, holds: 'balloons' },
+  { id: 'runner', look: townLook('child', 2, '#3f9ad8'), path: circle(6.6, 6.4, 1), speed: 1.9, does: 'fly' },
+  { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(6.6, 6.4, 1, -1.7), speed: 1.9 },
+  { id: 'girl', look: townLook('child', 3, '#f08ab0'), at: [9.4, 3.2], yaw: -1.9, does: 'cheer' },
+]);

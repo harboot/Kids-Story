@@ -37,6 +37,14 @@ export const SOUNDS = Object.freeze({
   radio: [noise(80, 70, .5, .016, 0, 1, .1), ...[72, 76, 79, 76, 81, 79].map((pitch, i) => tone(pitch, pitch, .2, .022, .4 + i * .22, .02))],
   purr: [...Array.from({ length: 14 }, (_, i) => noise(44, 42, .07, .03, i * .1, 1, .02)), tone(74, 79, .22, .024, 1.5, .05), tone(79, 71, .3, .022, 1.72, .03)],
   toys: Array.from({ length: 7 }, (_, i) => tone(64 + i * 5 % 12, 62 + i * 5 % 12, .09, .028, i * .16, .006)),
+  sweep: [0, .5, 1, 1.5].map(at => noise(72, 58, .32, .024, at, .8, .06)),
+  coins: [0, .4, .8].flatMap(at => bell([91, 96], .024, { step: .06, duration: .4 }).map(([pitch, options, start]) => [pitch, options, start + at])),
+  bicycle: [0, .28].flatMap(at => bell([88, 88, 88], .024, { step: .06, duration: .4 }).map(([pitch, options, start]) => [pitch, options, start + at])),
+  pedal: Array.from({ length: 14 }, (_, i) => noise(80, 76, .03, .018, i * .15, 2, .003)),
+  tractor: Array.from({ length: 13 }, (_, i) => tone(34 + i % 2 * 3, 30, .11, .036, i * .17, .01)),
+  caw: [0, .4, .95].flatMap(at => [tone(66, 57, .24, .026, at, .02), noise(68, 58, .22, .016, at, 1, .02)]),
+  quack: [0, .22, .7].map(at => tone(64, 57, .15, .034, at, .012)),
+  rustle: [noise(76, 84, .7, .022, 0, .7, .2), noise(82, 72, .9, .02, .6, .7, .2)],
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

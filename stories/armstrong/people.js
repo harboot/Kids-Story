@@ -13,11 +13,12 @@ import { TAU, lambert } from './props.js';
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
 //   weave (both hands at work in front), carry (a load in both hands), hammer (the right arm
 //   knocks), sit, no (shaking the head), nod, hug, shake (trembling all over),
-//   fly (both arms spread like wings), cover (both hands before the eyes), point (the right arm)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'carry', 'hammer', 'sit', 'no', 'nod', 'hug', 'shake', 'fly', 'cover', 'point']);
+//   fly (both arms spread like wings), cover (both hands before the eyes), point (the right arm), ride (pedalling a bicycle)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'carry', 'hammer', 'sit', 'no', 'nod', 'hug', 'shake', 'fly', 'cover', 'point', 'ride']);
 export const PEOPLE = Object.freeze({
   neil: Object.freeze({ name: 'Neil', height: 1.72, headSize: 1.45, skin: '#f6cfae', hair: '#e2b45c', style: 'side_parted', eye: '#3f86c8', top: '#d8452e', bottom: '#4a6a8e', shoes: '#6a4428', dress: 'neil', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   maker: Object.freeze({ name: 'Neil', height: 1.8, headSize: 1.4, skin: '#f6cfae', hair: '#dcae58', style: 'side_parted', eye: '#3f86c8', top: '#7ab4e0', bottom: '#7ab4e0', shoes: '#c8452e', dress: 'pyjamas', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
+  student: Object.freeze({ name: 'Neil', height: 1.94, headSize: 1.27, skin: '#f6cfae', hair: '#cfa04e', style: 'side_parted', eye: '#3f86c8', top: '#fff4dc', bottom: '#46618a', shoes: '#6a4428', dress: 'student', vest: 0xd8452e, gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   dad: Object.freeze({ name: 'Dad', height: 2.05, headSize: 1.16, skin: '#efc09c', hair: '#8a5a30', style: 'short', eye: '#4a6a8a', top: '#fff4dc', bottom: '#5a4a3e', shoes: '#4a2e22', dress: 'suit', vest: 0x5f7a5a, reactions: Object.freeze(['cover', 'wave']) }),
   pilot: Object.freeze({ name: 'Pilot', height: 2.02, headSize: 1.16, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#8a5a34', bottom: '#c8b080', shoes: '#4a2e22', dress: 'pilot', reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -53,6 +54,10 @@ function dress(THREE, { mesh, round }, rig, look, k, h) {
   if (look.dress === 'pilot') { // a leather jacket with a wool collar, a white scarf, cap and goggles
     mesh(tube(.185 * k, .2 * k, .16 * k), tint(look.top, double), 0, .06 * k, 0, 1, 1, .8, hips); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, tint(0xf0e0bc), Math.sin(a) * .11 * k, .215 * k, Math.cos(a) * .09 * k, .05 * k, .04 * k, .045 * k, chest); }
     mesh(box, cream, .04 * k, .08 * k, .135 * k, .06 * k, .2 * k, .02 * k, chest).rotation.z = .1; mesh(dome(), leather, 0, .13 * h, -.014 * h, .142 * h, .135 * h, .138 * h, head); for (const s of [-1, 1]) { mesh(round, leather, s * .135 * h, .1 * h, -.01 * h, .03 * h, .06 * h, .05 * h, head); mesh(round, tint(0xf0c860), s * .05 * h, .21 * h, .1 * h, .042 * h, .034 * h, .03 * h, head); mesh(round, tint(0xbfe8ff), s * .05 * h, .212 * h, .115 * h, .032 * h, .025 * h, .026 * h, head); }
+    return;
+  }
+  if (look.dress === 'student') { // a red knitted slipover with a yellow edge over a white shirt
+    mesh(tube(.18 * k, .194 * k, .16 * k), tint(look.vest, double), 0, .1 * k, 0, 1, 1, .8, hips); mesh(tube(.172 * k, .18 * k, .22 * k), tint(look.vest, double), 0, .05 * k, 0, 1, 1, .82, chest); mesh(tube(.195 * k, .196 * k, .025 * k), tint(0xffd23a, double), 0, .03 * k, 0, 1, 1, .8, hips); collar(cream);
     return;
   }
   if (look.vest) { // Dad in his Sunday waistcoat, tie and brown hat
@@ -114,12 +119,13 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
         turn(`${side}Shoulder`, -1.9 * lift, 0, -sign * .12 * lift); turn(`${side}Elbow`, -.55 * lift);
         turn(`${side}Shoulder`, -.75 * weave + .16 * weave * sign * Math.sin(swing * .8)); turn(`${side}Elbow`, -.8 * weave);
       }
-      const shake = p('shake'), fly = p('fly'), cover = p('cover'), point = p('point'), shakeNo = p('no'), nod = p('nod'), hug = p('hug');
-      turn('chest', 0, .07 * shake * Math.sin(swing * 2.6)); turn('head', .24 * nod * Math.sin(swing * 1.1) + .12 * cover, .42 * shakeNo * Math.sin(swing * 1.1));
+      const shake = p('shake'), fly = p('fly'), cover = p('cover'), point = p('point'), ride = p('ride'), shakeNo = p('no'), nod = p('nod'), hug = p('hug');
+      turn('chest', 0, .07 * shake * Math.sin(swing * 2.6)); turn('chest', .16 * ride); turn('head', .24 * nod * Math.sin(swing * 1.1) + .12 * cover, .42 * shakeNo * Math.sin(swing * 1.1));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -carry, 0, 0); turn(`${side}Elbow`, -.9 * carry);
         turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.5 * sit + .16 * shake * (1 + Math.sin(swing * 2.6 + sign)));
         turn(`${side}Shoulder`, -1.15 * hug, 0, -sign * .28 * hug); turn(`${side}Elbow`, -.85 * hug);
+        turn(`${side}Hip`, (-.95 + .34 * sign * Math.sin(swing)) * ride, 0, sign * .08 * ride); turn(`${side}Knee`, (1.15 + .34 * sign * Math.cos(swing)) * ride); turn(`${side}Shoulder`, -.95 * ride); turn(`${side}Elbow`, -.3 * ride);
         turn(`${side}Shoulder`, 0, 0, sign * 1.42 * fly);
         turn(`${side}Shoulder`, -1.4 * cover, -sign * .2 * cover, -sign * .71 * cover); turn(`${side}Elbow`, -1.8 * cover);
       }
