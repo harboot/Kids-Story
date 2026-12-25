@@ -12,15 +12,18 @@ import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
 import { CAMP_INTRO, CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
+import { AGAIN, AGAIN_CINEMATIC, FLIGHT_INTRO, FLIGHT_POSE, FLIGHT_STEPS as FS, LANDING, flightGround } from '../stories/wright-brothers/flight-scene.js';
+import { FLYER } from '../stories/wright-brothers/flyer.js';
+import { RAIL, railSpot } from '../stories/wright-brothers/flats.js';
 import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
 import { TRIAL, TRIAL_CINEMATIC, WIND_INTRO, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins|flyer|camera|signal|gauge|barrel|crates|tools)$/ });
 checkMergeSafety(story);
-for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind']) checkColorMerge(story, id);
+for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind', 'first-flight']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
@@ -237,5 +240,29 @@ test('wind: three wings are tried in turn and the long one lifts best; then ever
     assert.equal(target.cinematic(), TRIAL_CINEMATIC); target.onTap({}); run(TRIAL.end + .3); assert.deepEqual(up(), [(BEST + i) % WINGS.length]);
     assert.equal(target.cinematic(), null); target.onTap({}); run(3);
   }
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the sheds, the men and the camera (scale ${scale})`, () => {
+  for (const plan of [FLIGHT_INTRO, AGAIN_CINEMATIC]) assertCameraClear(plan, flightGround, 15, scale, FLIGHT_POSE);
+});
+
+test('first-flight: the Flyer leaves the rail, flies and lands; every other tap carries it back to fly again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6), flyer = scene.scene.getObjectByName('Flyer'), truck = scene.scene.getObjectByName('Rail truck');
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const stands = (s, y) => Math.hypot(flyer.position.x - railSpot(s)[0], flyer.position.z - railSpot(s)[1]) < .05 && Math.abs(flyer.position.y - y) < .08;
+  for (let play = 0; play < 2; play++) {
+    let t = 0, high = 0; const to = time => { for (let i = Math.round(t * 60); i < Math.round(time * 60); i++) { scene.update(1 / 60); high = Math.max(high, flyer.position.y); } t = time; };
+    to(FS.run[0] - .2); assert.ok(stands(0, FLYER.onDolly), 'waits on the rail');
+    to(FS.settle + .5); assert.ok(high > FLYER.onDolly + .9, 'it flew'); assert.ok(stands(LANDING, FLYER.onSand));
+    assert.ok(Math.hypot(truck.position.x - railSpot(RAIL.length)[0], truck.position.z - railSpot(RAIL.length)[1]) < .05, 'the truck stays at the end of the rail');
+    scene.reset();
+  }
+  run(FS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'flyer');
+  assert.equal(target.cinematic(), AGAIN_CINEMATIC); target.onTap({});
+  run(AGAIN.run[0] - .1); assert.ok(stands(0, FLYER.onDolly), 'carried back');
+  run(AGAIN.end); assert.ok(stands(LANDING, FLYER.onSand));
+  assert.equal(target.cinematic(), null);
   loader.unload();
 });

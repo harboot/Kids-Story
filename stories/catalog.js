@@ -26,6 +26,7 @@ import { metadata as whenIGrowUp } from './when-i-grow-up/metadata.js';
 import { metadata as columbus } from './columbus/metadata.js';
 import { metadata as wrightBrothers } from './wright-brothers/metadata.js';
 import { metadata as armstrong } from './armstrong/metadata.js';
+import { metadata as goodHabits } from './good-habits/metadata.js';
 
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
@@ -55,4 +56,5 @@ export const storyMetadata = {
   [columbus.id]: { ...columbus, category: 'people' },
   [wrightBrothers.id]: { ...wrightBrothers, category: 'people' },
   [armstrong.id]: { ...armstrong, category: 'people' },
+  [goodHabits.id]: { ...goodHabits, category: 'learning' },
 };

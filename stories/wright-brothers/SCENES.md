@@ -37,6 +37,8 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `tunnel.js` — `createWindTunnel`: terowongan angin 1901, sayap mungil (`WINGS`, `lift` 0..1), dan jarum timbangannya. Kipas dan puli
   adalah mesh bernama karena berputar lebih cepat daripada batas sendi di tes.
 - `workshop.js` — bengkel malam musim gugur (`workshopGround`), mesin bensin dengan poros dan sabuk; topi dan kertas ikut angin terowongan.
+- `flyer.js` — `createFlyer`: Flyer 1903 (`FLYER`), depan = +z; baling-baling adalah mesh bernama karena berputar cepat.
+- `flats.js` — pasir Kill Devil Hills, rel peluncur (`RAIL`, `railSpot(s, side)`), dua gudang kayu, kain tanda, pengukur angin.
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -77,6 +79,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Tiga sayap diuji bergantian dan jarum naik setiap kali; sayap panjang dan ramping (`BEST`) menang. Ketukan cerita mencoba sayap berikutnya.
 - Bengkel ini rumah boneka yang terbuka ke depan (`turnLimit`). Charlie Taylor adalah montir asli mereka.
 
+### Scene 7: Twelve Seconds! (`first-flight`)
+
+- Posisi semua ditentukan jarak `along` di sepanjang garis rel; truk berhenti di ujung rel, Flyer mendarat di `LANDING`.
+- Orville anak dari Flyer (tengkurap). Wilbur berlari di samping ujung sayap. Ketukan cerita: Flyer dibawa kembali lalu terbang lagi.
+- Kamera foto John Daniels adalah target ketuk sendiri (`camera`).
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
