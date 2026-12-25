@@ -22,6 +22,10 @@ const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 const SWELL = theme(4, [Dm, Am, C, G, Dm, F, C, G],
   '74:2 77 74 | 76:2 72:2 | 72 76 79:2 | 74:3 -:1 | 77:2 81 77 | 81:1.5 79:.5 77:2 | 76 72 74 76 | 74:3 -:1');
 
+// A quiet night over the charts: slow thoughts, then a bright idea.
+const IDEA = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
+  '69:2 72 76 | 71:3 67 | 69 72 77:2 | 76:3 -:1 | 74:1.5 77:.5 81:2 | 76:1.5 72:.5 69:2 | 71 74 79 74 | 69:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -37,5 +41,12 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('fiddle', .4), strum(.28), bass(), shaker(.08)),
     play(SWELL, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(SAILOR, lead('marimba', .82), plucks(.34), bass(), blocks(.12)),
+  ] }),
+  idea: piece({ beat: .36, sections: [
+    play(IDEA, lead('clarinet', .44), ripple('harp', .3), pad(.18), bass(.4)),
+    play(IDEA, lead('flute', .44), second('clarinet', .18), ripple('guitar', .24), pad(.14), bass()),
+    play(SAILOR, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(IDEA, lead('fiddle', .4), plucks(.3), bass(), blocks(.08)),
+    play(SAILOR, lead('marimba', .78), plucks(.34), bass(), shaker(.07)),
   ] }),
 });
