@@ -5,7 +5,6 @@ import { createStoryDescription } from './story-description.js';
 import { renderReading } from './story-reading.js';
 import { createView } from './renderer.js';
 import { createAudio } from './audio.js';
-import { createNarration, isNarrationOn } from './narration.js';
 import { createFadeTransition } from './cinematic.js';
 import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
@@ -19,7 +18,7 @@ import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
-import { getLanguage, initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
+import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { createLanguageMenu } from './language-menu.js';
 import { sceneText, storyText } from './story-text.js';
 
@@ -56,7 +55,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
     copyButton: $('#drone-copy'), copyStatus: $('#drone-copy-status'),
   }) : null;
   const audio = createAudio($('#sound'));
-  const narration = createNarration(audio, { enabled: isNarrationOn(url.search) && !drone });
   const meter = createFrameMeter($('#fps-meter'));
   meter.setActive(isFpsView(url));
   const badge = createSceneBadge($('#scene-badge'));
@@ -288,7 +286,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
     onChange(scene, index, count) {
       if (active?.ambient) audio.setListener(null);
       active = scene;
-      narration.stop();
       refreshARButton();
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
@@ -394,7 +391,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);
-    narration.update(dt);
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     const guided = Boolean(orbit?.home) && guide.update(dt, intro.active || moment.active, orbit.atHome);
     if (turned || flying || moving || focusing || guided) poseCamera();
@@ -479,8 +475,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
     moment.stop();
     guide.snap(0);
     if (active?.reading) return;
-    // Taps hurry the camera, not the voice: it reads on until it is done or the scene is left.
-    narration.start(active && getLanguage() === 'en' ? sceneText(story, active).text : null);
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
@@ -496,7 +490,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
   onLanguageChange(() => {
-    narration.stop();
     // The reader's choice replaces the language a link asked for, also after a reload.
     const chosen = new URL(location.href);
     if (chosen.searchParams.has('lang')) {
@@ -513,7 +506,6 @@ export async function createStoryShell({ root, loadThree, stories }) {
   function openPicker() {
     if (ar.busy || picker.open) return;
     languageMenu?.close();
-    narration.stop();
     const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();

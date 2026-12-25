@@ -8,11 +8,8 @@ no arranging, dragging, inventory or score: the child rotates the scene and taps
 objects to see them react.
 
 - Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on Choose Story (saved on the device); `?lang=id` opens a link in Indonesian.
-- Voice narration (user, 2026-12-25; on trial, only on a page opened with `?voice=1`): in
-  English, the scene's story text is read aloud with the device's own voice while the opening
-  plays (`core/narration.js`), with the music turned down. A tap hurries the camera, not the
-  voice. Leaving the scene, Choose Story, another language, Sound off or a hidden page stops
-  it; the replay button reads again. No English voice means no narration. Not on the reading page.
+  There is no voice narration (tried with the device's voice on 2026-12-25; the user
+  disliked how it sounded and had it removed).
 - The app opens with an intentional branded welcome screen: the update check finishes, then a reader taps Start Reading to open Choose Story. There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its
   first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
