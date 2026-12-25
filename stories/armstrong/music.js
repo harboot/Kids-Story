@@ -17,6 +17,9 @@ const WORKBENCH = theme(4, [F, C, Dm, Am, F, G, C, F],
 // Pedalling to the airfield: round and round, with a jump at the top of every hill.
 const PEDALS = theme(4, [D, D, G, D, Em, A, G, D],
   '74:.5 78:.5 81 78:.5 81:.5 86 | 81:.5 78:.5 74 69:2 | 79:.5 83:.5 86 83:.5 79:.5 74 | 78:3 -:1 | 76:.5 79:.5 83 79:.5 83:.5 88 | 85:1.5 81:.5 76:2 | 83 79 74:.5 79:.5 83 | 81:3 -:1');
+// Higher and higher over the desert: long climbing steps, then a wide open sky.
+const DESERT = theme(4, [Em, C, G, D, Em, C, D, Em],
+  '64:.5 67:.5 71 76:2 | 72:.5 76:.5 79 84:2 | 74:.5 79:.5 83 79 74 | 78:3 -:1 | 76:.5 79:.5 83 88:2 | 84:1.5 79:.5 76:2 | 74 78 81 86 | 83:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -41,5 +44,12 @@ export const MUSIC = Object.freeze({
     play(MOON, lead('clarinet', .4), ripple('guitar', .24), pad(.14), twinkle(.08)),
     play(PEDALS, lead('mandolin', .56), second('clarinet', .15), strum(.26), bass(.48), snare(.08)),
     play(PEDALS, lead('trumpet', .32), second('accordion', .14), strum(.28), bass(.48), snare(.1)),
+  ] }),
+  'rocket-plane': piece({ beat: .33, room: .24, sections: [
+    play(DESERT, lead('horn', .32), ripple('guitar', .24), bass(.44), shaker(.08)),
+    play(DESERT, lead('trumpet', .3), strum(.24), bass(.48), snare(.08)),
+    play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.11)),
+    play(DESERT, lead('whistle', .36), second('clarinet', .15), plucks(.3), bass(.46), blocks(.1)),
+    play(DESERT, lead('horn', .3), second('trumpet', .12), ripple('harp', .22), pad(.14), twinkle(.08)),
   ] }),
 });

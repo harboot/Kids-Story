@@ -45,6 +45,14 @@ export const SOUNDS = Object.freeze({
   caw: [0, .4, .95].flatMap(at => [tone(66, 57, .24, .026, at, .02), noise(68, 58, .22, .016, at, 1, .02)]),
   quack: [0, .22, .7].map(at => tone(64, 57, .15, .034, at, .012)),
   rustle: [noise(76, 84, .7, .022, 0, .7, .2), noise(82, 72, .9, .02, .6, .7, .2)],
+  ignite: [...engine(30, 58, 3.4, .036), noise(44, 80, 2.8, .032, 0, .6, .3), noise(78, 52, 2, .024, 2.6, .6, .5)],
+  release: [noise(76, 56, .5, .03, 0, 1, .02), tone(60, 48, .4, .03, .05, .02)],
+  heli: Array.from({ length: 16 }, (_, i) => noise(52, 46, .09, .028, i * .13, 1.2, .01)),
+  beep: [0, .5, 1].flatMap(at => bell([86], .022, { step: .06, duration: .3 }).map(([pitch, options]) => [pitch, options, at])),
+  skitter: Array.from({ length: 8 }, (_, i) => tone(82 + i % 3 * 2, 88, .05, .02, i * .09, .004)),
+  hop: [0, .34, .68].map(at => tone(60, 79, .18, .03, at, .008)),
+  jet: [...engine(52, 62, 1.6, .024), noise(70, 82, 1.6, .02, 0, .8, .4)],
+  stars: bell([79, 84, 88, 91, 96, 91, 88], .016, { step: .28, duration: 1.2 }),
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

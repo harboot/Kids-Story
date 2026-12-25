@@ -41,3 +41,16 @@ export const TOWN_FOLK = Object.freeze([
   { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(6.6, 6.4, 1, -1.7), speed: 1.9 },
   { id: 'girl', look: townLook('child', 3, '#f08ab0'), at: [9.4, 3.2], yaw: -1.9, does: 'cheer' },
 ]);
+// Edwards, California, 1962: engineers and ground crew round the dry lake, away from the runway.
+export const DESERT_FOLK = Object.freeze([
+  { id: 'crew-1', look: townLook('man', 0, '#e8702e', { dress: 'crew' }), at: [6.8, -1.6], yaw: -1.4, does: 'wave' },
+  { id: 'crew-2', look: townLook('man', 1, '#3f6a9a', { dress: 'crew', hat: 0xffffff }), at: [10.6, 2.4], yaw: 1.3, habit: 'hammer' },
+  { id: 'engineer-1', look: townLook('man', 2, '#f4f0e4', { dress: 'man' }), at: [-9.4, -.8], yaw: 1, holds: 'paper' },
+  { id: 'engineer-2', look: townLook('woman', 1, '#2f8f8a'), at: [-11, .8], yaw: 1.5, holds: 'paper' },
+  { id: 'engineer-3', look: townLook('woman', 3, '#c8604a'), path: [[-9, 4], [-12.4, 4.2], [-12.4, 8], [-9, 7.8]], speed: .8, holds: 'tray' },
+  { id: 'crew-3', look: townLook('man', 3, '#5fb85a', { dress: 'crew', hat: 0xd8452e }), path: [[9.4, 6], [13.4, 6.4], [13.2, 9.8], [9.2, 9.4]], speed: .9, holds: 'crate' },
+  { id: 'crew-4', look: townLook('man', 4, '#8a8e98', { dress: 'crew' }), at: [2.6, 10.8], yaw: Math.PI, does: 'lift' },
+  { id: 'engineer-4', look: townLook('man', 0, '#d8c080'), at: [-2.6, 11.2], yaw: Math.PI - .2, holds: 'paper', seated: true },
+  { id: 'kid-1', look: townLook('child', 2, '#e8503a'), path: circle(-6.6, 9.4, 1), speed: 1.8, does: 'fly' },
+  { id: 'kid-2', look: townLook('child', 3, '#f0c030'), at: [6.4, 9.2], yaw: -2.6, does: 'cheer' },
+]);

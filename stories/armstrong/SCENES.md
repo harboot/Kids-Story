@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
+- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, tester = Neil berbaju terbang perak di scene 4, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
   Ayah lebih tinggi dari Neil (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -49,6 +49,13 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Neil terbang sendirian: di dalam pesawat ia model kecil (`champ.js`, `aboard`), tokoh aslinya disembunyikan.
 - Sepeda (`bicycle.js`) diparkir di lingkaran yang dilaluinya saat permainan `bike`.
 
+### Scene 4: The Rocket Plane (`rocket-plane`)
+
+- 1960-1962, danau kering di California: pesawat besar membawa pesawat roket hitam di bawah sayap, lalu melepasnya. Pesawat roket mendarat dengan luncuran di danau (tanpa nama atau nomor).
+- `rocketAt(t)` di `rocket-scene.js` = putaran `createRound` ditambah kenaikan roket; `darkAt` mengubah tinggi menjadi gelapnya langit (`createAltitudeSky` di `mojave.js`, bukan `createSky` scene 1).
+- Selama menggantung, kamera melihat sedikit dari bawah dan gondola mesin dipasang tinggi, supaya Neil tidak pernah tertutup.
+- Pesawat roket tidak bisa lepas landas sendiri: permainan `carrier` menampilkan keduanya terbang lewat.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 5 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.

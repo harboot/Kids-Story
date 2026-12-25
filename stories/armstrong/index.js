@@ -2,6 +2,7 @@ import { createFirstFlightScene } from './first-flight-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createModelPlanesScene } from './model-planes-scene.js';
+import { createRocketScene } from './rocket-scene.js';
 import { createWingsScene } from './wings-scene.js';
 
 export default {
@@ -12,6 +13,7 @@ export default {
       { id: 'first-flight', build: createFirstFlightScene },
       { id: 'model-planes', build: createModelPlanesScene },
       { id: 'airfield', build: createWingsScene },
+      { id: 'rocket-plane', build: createRocketScene },
     ] };
   },
 };
