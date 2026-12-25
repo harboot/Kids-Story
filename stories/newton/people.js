@@ -25,6 +25,9 @@ export const LOOKS = Object.freeze({
   goody: { name: 'Village woman', height: 2, skin: '#f0bc9c', hair: '#b08050', eyes: '#3a5a4a', dress: 0x6a4a7a, hem: 0x50385e, apron: 0xe8dcc0, shawl: 0xc25648, reactions: ['clap', 'heart'] },
   isaac: { name: 'Isaac', height: 2.05, boy: true, headSize: 1.34, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, apron: null, shawl: null, reactions: ['wave', 'cheer'] },
   hannah: { name: 'Hannah', height: 2.02, skin: '#f0c4a4', hair: '#6b3f26', eyes: '#4a6a8a', dress: 0x4a6f9a, hem: 0x375476, apron: null, shawl: 0xd9b36a, reactions: ['heart', 'wave'] },
+  // Isaac at Cambridge, eighteen and taller, in a student's black gown; and a college master.
+  student: { name: 'Isaac', height: 2.2, boy: true, gown: 0x34303e, headSize: 1.24, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, reactions: ['wave', 'cheer'] },
+  master: { name: 'Master', height: 2.18, man: true, gown: 0x3a2438, skin: '#eab695', hair: '#b8b0a8', eyes: '#3a4a5a', dress: 0x5a2e2e, hem: 0x2e2a30, hat: 0x26222c, reactions: ['wave', 'clap'] },
   nurse: { name: 'Neighbour', height: 2.04, skin: '#e2ab86', hair: '#3f2a1e', eyes: '#5a3a20', dress: 0x8e5a4a, hem: 0x6e4236, apron: 0xf4ead2, shawl: 0x5f8a62, reactions: ['wave', 'clap'] },
 });
 
@@ -44,6 +47,11 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
   if (look.hat) { // a broad felt hat
     const hat = addGroup(THREE, joint('head'), 'Hat', 0, .22 * s, 0);
     mesh(new THREE.CylinderGeometry(.2 * s, .2 * s, .02 * s, 18), matte(look.hat), 0, 0, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.09 * s, .125 * s, .11 * s, 14), matte(look.hat), 0, .06 * s, 0, 1, 1, 1, hat);
+  }
+  if (look.gown) { // a long academic gown hanging from the shoulders, open at the front
+    const gown = cloth(look.gown);
+    mesh(new THREE.CylinderGeometry(.17 * k, .29 * k, .68 * k, 16, 1, true, .55, Math.PI * 2 - 1.1), gown, 0, -.12 * k, -.01 * k, 1, 1, .8, chest);
+    for (const side of ['left', 'right']) mesh(new THREE.CylinderGeometry(.062 * k, .085 * k, .24 * k, 10, 1, true), gown, 0, -.11 * k, 0, 1, 1, 1, joint(`${side}Shoulder`));
   }
   if (boy || man) { // a wide white collar, coat buttons and a leather belt
     for (const side of [-1, 1]) mesh(kit.box, linen, side * .07 * k, .17 * k, .12 * k, .14 * k, .09 * k, .03 * k, chest).rotation.z = side * .35;

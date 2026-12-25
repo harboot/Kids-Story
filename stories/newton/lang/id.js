@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Pada suatu malam yang gelap, Isaac mengikatkan lentera ke layang-layangnya. Lihat, ia terbang tinggi! Orang-orang mengira itu komet.' },
     sheep: { title: 'Domba yang Kabur',
       text: 'Isaac seharusnya menjaga domba, tetapi ia asyik dengan bukunya. Aduh, domba-dombanya kabur!' },
+    cambridge: { title: 'Berangkat ke Cambridge',
+      text: 'Isaac masuk sekolah besar di Cambridge. Ia bekerja demi makanannya, dan ia terus membaca.' },
   },
 });
