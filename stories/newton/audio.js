@@ -46,6 +46,7 @@ export const SOUNDS = Object.freeze({
   wonder: [72, 76, 79, 84, 88].map((note, i) => tone(note, note, .7, .022, i * .2, .03)),
   prism: [tone(96, 96, .25, .024, 0, .004), tone(103, 103, .4, .016, .12, .004)],
   curtain: [noise(70, 84, .5, .022, 0, .8, .15), noise(80, 68, .45, .016, .4, .8, .12)],
+  purr: Array.from({ length: 9 }, (_, i) => tone(40, 38, .09, .03, i * .1, .02)),
   rock: [0, .8, 1.6].flatMap(at => [noise(48, 44, .2, .022, at, 1.4, .04), tone(55, 53, .12, .014, at + .05, .03)]),
 });
 
