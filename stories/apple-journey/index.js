@@ -2,6 +2,7 @@ import { createBiteScene } from './bite-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createMouthScene } from './mouth-scene.js';
+import { createSlideScene } from './slide-scene.js';
 
 export default {
   ...metadata,
@@ -10,6 +11,7 @@ export default {
     return { sceneFactories: [
       { id: 'bite', build: createBiteScene },
       { id: 'mouth', build: createMouthScene },
+      { id: 'slide', build: createSlideScene },
     ] };
   },
 };
