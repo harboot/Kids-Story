@@ -1,5 +1,6 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
+  ar: { character: 'Bumi kecil', place: 'Taruh Bumi' },
   title: 'Isaac Newton dan Apel yang Jatuh',
   canvasLabel: 'Cerita interaktif 3D Isaac Newton dan Apel yang Jatuh',
   scenes: {

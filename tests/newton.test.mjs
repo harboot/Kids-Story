@@ -13,6 +13,8 @@ import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBO
 import { TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
 import { MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { AR_APPLE, AR_EARTH, AR_WORLD_HEIGHT, createNewtonAR } from '../stories/newton/ar-adapter.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
@@ -269,4 +271,18 @@ test('memories: the apple falls and the memories fill the sky; a tap brings them
   run(REMEMBER_STORY.end); assert.ok(all());
   assert.equal(target.cinematic(), null);
   loader.unload();
+});
+
+test('AR: a little Earth floats with Isaac and the tree on it, the Moon goes round and an apple falls', () => {
+  const { object, update } = createNewtonAR({ THREE }), find = name => object.getObjectByName(name);
+  assert.equal(story.arModels.memories, createNewtonAR);
+  object.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(find('AR world'), true);
+  assert.ok(Math.abs(box.max.y - AR_WORLD_HEIGHT) < .03 && box.min.y > .05, 'the Earth floats over the floor');
+  const size = name => new THREE.Box3().setFromObject(find(name), true).getSize(new THREE.Vector3());
+  assert.ok(size('AR apple tree').y > size('AR Earth').x * .35 && size('Isaac').y > size('AR Moon').y * 2.5, 'Isaac and the tree are big');
+  const moon = find('AR Moon'), apple = find('AR falling apple'), from = moon.position.clone(), high = apple.position.y;
+  for (let t = 0; t < AR_APPLE.fall[1] + .2; t += 1 / 30) update(1 / 30);
+  assert.ok(apple.position.y < high - 1.5, 'the apple has fallen');
+  assert.ok(moon.position.distanceTo(from) > 1 && Math.abs(moon.position.length() - AR_EARTH.orbit) < 1e-6, 'round the Earth');
 });
