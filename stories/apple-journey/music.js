@@ -28,6 +28,10 @@ const SLOSH = theme(4, [F, C, Dm, C, F, Am, G, C],
 const MAZE = theme(4, [Am, F, C, G, Am, Dm, G, C],
   '69:.5 72:.5 76:.5 72:.5 81 76 | 65:.5 69:.5 72:.5 69:.5 77 72 | 67:.5 72:.5 76:.5 72:.5 79 76 | 74:2 -:2 | 81:.5 79:.5 76:.5 72:.5 76 81 | 77:.5 74:.5 69:.5 74:.5 77 81 | 79 74 71 74 | 72:3 -:1');
 
+// Sailing on the red river: long, rowing swings.
+const SAIL = theme(4, [C, F, G, C, Am, F, G, C],
+  '72:1.5 74:.5 76 79 | 81:2 77:2 | 74:1.5 76:.5 79 83 | 84:3 -:1 | 76:1.5 79:.5 81 76 | 77:1.5 81:.5 84 81 | 79 74 71 74 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -67,5 +71,12 @@ export const MUSIC = Object.freeze({
     play(PIPO, lead('clarinet', .44), second('flute', .18), strum(.26), bass(), shaker(.08)),
     play(MAZE, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.1)),
     play(PIPO, lead('fiddle', .4), lead('glockenspiel', .14, right), plucks(.32), blocks(.12), bass(), shaker(.09)),
+  ] }),
+  blood: piece({ beat: .32, sections: [
+    play(SAIL, lead('flute', .46), ripple('harp', .3), pad(.16), bass()),
+    play(PIPO, lead('marimba', .82), plucks(.34), bass(), shaker(.08)),
+    play(SAIL, lead('fiddle', .4), ripple('guitar', .26), pad(.16), bass(), blocks(.1)),
+    play(SAIL, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(PIPO, lead('clarinet', .44), second('flute', .18), strum(.26), bass(), shaker(.09)),
   ] }),
 });

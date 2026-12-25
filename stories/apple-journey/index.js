@@ -1,4 +1,5 @@
 import { createBiteScene } from './bite-scene.js';
+import { createBloodScene } from './blood-scene.js';
 import { createIntestineScene } from './intestine-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
@@ -16,6 +17,7 @@ export default {
       { id: 'slide', build: createSlideScene },
       { id: 'stomach', build: createStomachScene },
       { id: 'small-intestine', build: createIntestineScene },
+      { id: 'blood', build: createBloodScene },
     ] };
   },
 };

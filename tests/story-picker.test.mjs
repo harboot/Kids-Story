@@ -51,8 +51,10 @@ test('category arrows filter, wrap both ways, retain selection, and never open a
   next.click(); check('fairy-tales', 'Fairy Tales');
   next.click(); check('legends', 'Legends');
   next.click(); check('learning', 'Learning');
-  gallery.render(); check('learning', 'Learning');
+  next.click(); check('people', 'Great People');
+  gallery.render(); check('people', 'Great People');
   next.click(); check('all', 'All Stories');
+  previous.click(); check('people', 'Great People');
   previous.click(); check('learning', 'Learning');
   previous.click(); check('legends', 'Legends');
   assert.deepEqual(selected, []);

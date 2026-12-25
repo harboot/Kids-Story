@@ -20,6 +20,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'small-intestine',
   title: 'The Vitamin Maze',
   text: 'What a long, twisty maze! Tiny soft fingers catch the vitamins and the sweet energy from the apple.',
+}), Object.freeze({
+  id: 'blood',
+  title: 'The Red River',
+  text: 'All aboard! Pipo rides a round red boat down the river that flows all through the body.',
 })]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });

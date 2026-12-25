@@ -21,6 +21,7 @@ import { metadata as eggToButterfly } from './egg-to-butterfly/metadata.js';
 import { metadata as waterDrop } from './water-drop/metadata.js';
 import { metadata as beesAndHoney } from './bees-and-honey/metadata.js';
 import { metadata as appleJourney } from './apple-journey/metadata.js';
+import { metadata as newton } from './newton/metadata.js';
 import { metadata as whenIGrowUp } from './when-i-grow-up/metadata.js';
 import { metadata as columbus } from './columbus/metadata.js';
 
@@ -48,5 +49,6 @@ export const storyMetadata = {
   [waterDrop.id]: { ...waterDrop, category: 'learning' },
   [beesAndHoney.id]: { ...beesAndHoney, category: 'learning' },
   [appleJourney.id]: { ...appleJourney, category: 'learning' },
+  [newton.id]: { ...newton, category: 'people' },
   [columbus.id]: { ...columbus, category: 'people' },
 };

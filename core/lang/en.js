@@ -36,6 +36,7 @@ export default Object.freeze({
   'category.fairy-tales': 'Fairy Tales',
   'category.legends': 'Legends',
   'category.learning': 'Learning',
+  'category.people': 'Great People',
   'description.pages': 'Dinosaur information pages',
   'description.previous': 'Previous description',
   'description.next': 'Next description',
