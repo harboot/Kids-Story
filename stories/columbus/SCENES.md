@@ -88,7 +88,3 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 - Halaman penutup `full-story` (`reading.js`, scene 11); `words.reading.cardText` mengganti teks kartu. Fakta hanya yang bersumber.
 - AR hanya di halaman penutup: `ar-adapter.js`, Santa María 1 m berombang-ambing di laut kecil. Tanpa teriakan (keputusan pengguna, 2026-12-25).
-
-## Belum dikerjakan
-
-- Thumbnail (sampul bersama dipakai sementara).
