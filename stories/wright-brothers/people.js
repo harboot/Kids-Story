@@ -81,6 +81,8 @@ export const LOOKS = Object.freeze({
   brinkley: { name: 'W. C. Brinkley', kind: 'man', height: 2.24, headSize: 1.16, skin: '#e8b494', hair: '#8a8078', hairStyle: 'buzz_cut', mustache: '#8a8078', eyes: '#4a5a6a', top: 0x5a4a3a, bottom: 0x4a4440, vest: 0x8a7a50, tie: 0x2a2a30, hat: 0x6a4a34, reactions: ['wave', 'clap'] },
   // Scene 8, 1904, Huffman Prairie: Amos Root, who kept bees and wrote about the flight.
   root: { name: 'Amos Root', kind: 'man', height: 2.18, headSize: 1.18, skin: '#eab898', hair: '#d8d4cc', hairStyle: 'side_parted', beard: '#e8e4da', eyes: '#4a6a8a', top: 0x6a5a40, bottom: 0x4e4a40, vest: 0xd8a848, tie: 0x4a6a3a, hat: 0xc8a868, reactions: ['wave', 'clap'] },
+  // Scene 10, 25 May 1910: Father, now 81, gets his only ride, beside Orville.
+  elder: { name: 'Father', kind: 'man', height: 2.26, headSize: 1.2, skin: '#eab695', hair: '#e8e4dc', hairStyle: 'side_parted', eyes: '#3a5a6a', beard: '#f0ece4', top: 0x2f3444, bottom: 0x2a2c36, vest: 0x7a3a3e, tie: 0x1e1c24, cap: 0x4a4650, reactions: ['wave', 'gaze'] },
   johnny: { name: 'Johnny Moore', kind: 'boy', height: 1.7, headSize: 1.42, skin: '#f2c8a8', hair: '#d8a050', hairStyle: 'short', eyes: '#4a80a0', top: 0x5a8a5a, bottom: 0x5a4a3a, socks: 0x3a3a44, braces: 0x5a3a24, tie: 0xc8483a, cap: 0x8a5a3a, reactions: ['hop', 'wave'] },
 });
 
