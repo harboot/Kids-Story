@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Dari Telur Menjadi Kupu-Kupu',
-  canvasLabel: 'Cerita interaktif 3D Dari Telur Menjadi Kupu-Kupu',
+  title: 'Metamorfosis Kupu-Kupu',
+  canvasLabel: 'Cerita interaktif 3D Metamorfosis Kupu-Kupu',
   ar: { character: 'Mila si ulat', place: 'Taruh Mila' },
   scenes: {
     egg: { title: 'Telur Mungil',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Di tepi danau yang tenang, saat bulan terbit, Mila meninggalkan sebutir telur mungil di bawah daun hijau. Dan cerita pun dimulai lagi.' },
   },
   reading: {
-    title: 'Dari Telur Menjadi Kupu-Kupu',
+    title: 'Metamorfosis Kupu-Kupu',
     sections: [
       { heading: 'Sebutir telur mungil', paragraphs: [
         'Pagi-pagi sekali, seekor kupu-kupu meninggalkan sebutir telur mungil di bawah daun hijau. Ada makhluk kecil sekali yang sedang tumbuh di dalamnya.',

@@ -1,4 +1,4 @@
-# Neil Armstrong and the Friendly Moon: catatan kode
+# Neil Armstrong: First Man on the Moon: catatan kode
 
 Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
 

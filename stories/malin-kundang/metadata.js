@@ -44,7 +44,7 @@ const scenes = Object.freeze([Object.freeze({
 
 export const metadata = Object.freeze({
   id: 'malin-kundang',
-  title: 'Malin Kundang',
-  canvasLabel: 'Malin Kundang interactive 3D story',
+  title: 'Malin Kundang: The Disobedient Son',
+  canvasLabel: 'Malin Kundang: The Disobedient Son interactive 3D legend',
   scenes,
 });

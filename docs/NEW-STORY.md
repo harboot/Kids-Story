@@ -36,6 +36,23 @@ Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
 (`core/story-sound.js`).
 
+### Story titles
+
+Use a clear, short title that tells a child or parent what the story is about
+(user, 2026-12-26). Keep the English and Indonesian titles equivalent.
+
+- Learning: name the subject or learning outcome, not the invented guide or
+  mascot (for example, Exploring the Human Body / Mengenal Organ Tubuh).
+- Great People: name the real person and their contribution or achievement.
+- Legends: use the recognizable legend or principal character, with a short
+  subtitle explaining its main event when helpful.
+- Fairy Tales: keep the familiar classic title.
+- Do not include invented supporting characters (such as Nara, Kirana or Momo)
+  in the main title; they remain in the story itself.
+- Keep the gallery, metadata, translation, canvas label and complete-story
+  reading title consistent. Do not rename story IDs, folders or deep links
+  merely to change a display title.
+
 ### Thumbnail artwork
 
 - **Show one story moment.** Pick one main character or subject and one recognizable

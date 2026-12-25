@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'From Seed to Rice',
+  title: 'From Rice Seed to Plate',
   sections: [
     {
       heading: 'A tiny seed',

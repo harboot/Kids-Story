@@ -1,4 +1,4 @@
-// "Neil Armstrong and the Friendly Moon": the true life of an airman and astronaut (notes in
+// "Neil Armstrong: First Man on the Moon": the true life of an airman and astronaut (notes in
 // stories/armstrong/SCENES.md). The Moon's friendly face is made up.
 export const scenes = Object.freeze([Object.freeze({
   id: 'first-flight',
@@ -37,5 +37,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'One Small Step',
   text: 'Neil steps onto the Moon, the first person ever! “That’s one small step for a man, one giant leap for mankind.”',
 })]);
-export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong and the Friendly Moon',
-  canvasLabel: 'Neil Armstrong interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong: First Man on the Moon',
+  canvasLabel: 'Neil Armstrong: First Man on the Moon interactive 3D story', scenes });

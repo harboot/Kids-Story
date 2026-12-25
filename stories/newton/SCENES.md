@@ -1,4 +1,4 @@
-# Isaac Newton and the Falling Apple: catatan kode
+# Isaac Newton: Gravity and Light: catatan kode
 
 Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
 

@@ -1,4 +1,4 @@
-# Christopher Columbus: Across the Ocean: catatan kode
+# Christopher Columbus: Ocean Exploration: catatan kode
 
 Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
 

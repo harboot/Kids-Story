@@ -4,8 +4,8 @@ const pages = list => Object.freeze(list.map(([title, text]) => Object.freeze({ 
 const NAME = 'Nama', WHEN = 'Kapan & Di Mana', SIZE = 'Ukuran', FOOD = 'Makanan', HOME = 'Habitat', LIFE = 'Kehidupan & Fosil';
 
 export default Object.freeze({
-  title: 'Dunia Dinosaurus',
-  canvasLabel: 'Penjelajahan interaktif 3D Dunia Dinosaurus',
+  title: 'Mengenal Dinosaurus',
+  canvasLabel: 'Penjelajahan interaktif 3D Mengenal Dinosaurus',
   ar: { character: 'dinosaurusmu', place: 'Taruh Dino' },
   scenes: {
     triceratops: { title: 'Triceratops',

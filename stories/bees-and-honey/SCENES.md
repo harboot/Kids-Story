@@ -1,4 +1,4 @@
-# Bees and Honey: catatan kode
+# How Bees Make Honey: catatan kode
 
 Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 

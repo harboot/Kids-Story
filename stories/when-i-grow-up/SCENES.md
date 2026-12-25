@@ -1,4 +1,4 @@
-# When I Grow Up: catatan kode
+# Exploring Different Jobs: catatan kode
 
 Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 

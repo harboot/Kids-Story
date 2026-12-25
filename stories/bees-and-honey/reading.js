@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'Bees and Honey',
+  title: 'How Bees Make Honey',
   sections: [
     {
       heading: 'A big, bright world',

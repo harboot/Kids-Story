@@ -44,7 +44,7 @@ const scenes = Object.freeze([Object.freeze({
 
 export const metadata = Object.freeze({
   id: 'danau-toba',
-  title: 'Danau Toba',
-  canvasLabel: 'Danau Toba interactive 3D story',
+  title: 'The Legend of Lake Toba',
+  canvasLabel: 'The Legend of Lake Toba interactive 3D legend',
   scenes,
 });

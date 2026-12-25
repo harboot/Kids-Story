@@ -1,4 +1,4 @@
-// "Bees and Honey": how bees make honey, told by Bibi, a small worker bee
+// "How Bees Make Honey": how bees make honey, told by Bibi, a small worker bee
 // (notes in stories/bees-and-honey/SCENES.md). Bibi and her sister Titi are in every scene.
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
@@ -46,5 +46,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'A Sweet Breakfast',
   text: 'The beekeeper takes some honey and leaves plenty for the bees. Bread and honey, yum! Thank you, Bibi!',
 }), closing]);
-export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'Bees and Honey',
-  canvasLabel: 'Bees and Honey interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'How Bees Make Honey',
+  canvasLabel: 'How Bees Make Honey interactive 3D story', scenes });

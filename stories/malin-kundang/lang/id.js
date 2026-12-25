@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Malin Kundang',
-  canvasLabel: 'Cerita interaktif 3D Malin Kundang',
+  title: 'Malin Kundang: Si Anak Durhaka',
+  canvasLabel: 'Legenda interaktif 3D Malin Kundang: Si Anak Durhaka',
   ar: { character: 'Malin Kundang', place: 'Taruh Malin' },
   scenes: {
     promise: { title: 'Sebuah Janji',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Badai melempar kapal itu ke pantai berbatu. Malin berlutut dan memohon ampun kepada ibunya. Saat badai reda, ia perlahan berubah menjadi batu.' },
   },
   reading: {
-    title: 'Legenda Malin Kundang',
+    title: 'Malin Kundang: Si Anak Durhaka',
     sections: [
       {
         heading: 'Janji di tepi laut',

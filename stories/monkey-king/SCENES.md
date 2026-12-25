@@ -1,4 +1,4 @@
-# The Monkey King: catatan kode
+# The Monkey King: Sun Wukong: catatan kode
 
 Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`.
 

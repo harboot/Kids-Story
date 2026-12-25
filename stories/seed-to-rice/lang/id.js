@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Dari Benih Menjadi Nasi',
-  canvasLabel: 'Cerita interaktif 3D Dari Benih Menjadi Nasi',
+  title: 'Proses Padi Menjadi Nasi',
+  canvasLabel: 'Cerita interaktif 3D Proses Padi Menjadi Nasi',
   ar: { character: 'truk beras', place: 'Taruh Truk' },
   scenes: {
     'seed-shop': { title: 'Toko Benih',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Terima kasih, Pak Tani! Dari satu benih kecil jadilah makan malam untuk semua.' },
   },
   reading: {
-    title: 'Dari Benih Menjadi Nasi',
+    title: 'Proses Padi Menjadi Nasi',
     sections: [
       { heading: 'Benih kecil', paragraphs: [
         'Suatu pagi yang cerah, Pak Tani dan Shania pergi ke toko benih. Mereka melihat-lihat benih keemasan dan membeli senampan bibit padi yang hijau.',

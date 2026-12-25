@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'The Monkey King',
+  title: 'The Monkey King: Sun Wukong',
   sections: [
     {
       heading: 'Born from a stone',

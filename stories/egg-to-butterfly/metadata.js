@@ -1,4 +1,4 @@
-// "From Egg to Butterfly": how a monarch butterfly grows up, in ten scenes and a closing page
+// "Butterfly Life Cycle": how a monarch butterfly grows up, in ten scenes and a closing page
 // (notes in stories/egg-to-butterfly/SCENES.md). Mila, who starts as an egg, and Otto the snail
 // are in every scene.
 import { completeStoryMetadata } from '../../core/story-reading.js';
@@ -47,5 +47,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'A New Tiny Egg',
   text: 'By a quiet lake, as the moon comes up, Mila leaves one tiny egg under a green leaf. And the story begins again.',
 }), closing]);
-export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'From Egg to Butterfly',
-  canvasLabel: 'From Egg to Butterfly interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'Butterfly Life Cycle',
+  canvasLabel: 'Butterfly Life Cycle interactive 3D story', scenes });

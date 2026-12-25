@@ -44,7 +44,7 @@ const scenes = Object.freeze([Object.freeze({
 
 export const metadata = Object.freeze({
   id: 'prambanan',
-  title: 'Prambanan: The Legend of Rara Jonggrang',
-  canvasLabel: 'Prambanan interactive 3D legend',
+  title: 'Prambanan Temple: 1,000 Temples in One Night',
+  canvasLabel: 'Prambanan Temple: 1,000 Temples in One Night interactive 3D legend',
   scenes,
 });
