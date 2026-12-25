@@ -66,4 +66,4 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, dan AR.

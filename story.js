@@ -120,14 +120,12 @@ export const stories = {
   },
   'wright-brothers': {
     ...storyMetadata['wright-brothers'],
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/wright-brothers/thumbnail.webp'),
     loadModule: () => import('./stories/wright-brothers/index.js'),
   },
   nusantara: {
     ...storyMetadata.nusantara,
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/nusantara/thumbnail.webp'),
     loadModule: () => import('./stories/nusantara/index.js'),
   },
   armstrong: {
