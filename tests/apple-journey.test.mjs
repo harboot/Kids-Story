@@ -341,17 +341,17 @@ test('brain: nothing shows through the night dome', () => {
   }
 });
 
-test('large-intestine: the peel hops in, waves goodbye as the way opens, and the three tricks take turns; twice', () => {
-  const b = open(8), peel = b.find('Pipo'), petal = b.find('Exit petal'), turner = b.find('Peel turner');
+test('large-intestine: golden Pipo hops in, turns flat and brown, waves goodbye as the way opens, and the three tricks take turns; twice', () => {
+  const b = open(8), peel = b.find('Pipo'), petal = b.find('Exit petal'), body = b.find('Pipo body');
   for (let play = 0; play < 2; play++) {
     let t = 0; const to = time => { b.run(time - t); t = time; };
     to(1); assert.ok(!peel.visible);
-    to(LS.hop[0] + .4); assert.ok(peel.visible && peel.position.z > 8);
+    to(LS.hop[0] + .4); assert.ok(peel.visible && peel.position.z > 8 && body.scale.y > .9, 'round, as before');
     to(LS.water[0] + 2); assert.ok(b.find('Water going in').visible);
-    to(LS.flush); assert.ok(petal.position.x > 1.5, 'the way out is open');
+    to(LS.flush); assert.ok(body.scale.y < .65 && body.scale.x > 1.15, 'flat'); assert.ok(petal.position.x > 1.5, 'the way out is open');
     to(LS.settle + .3); assert.ok(Math.hypot(peel.position.x, peel.position.z) < .02 && petal.position.x < .5 && !b.find('Water going in').visible);
     const hero = b.target('pipo');
-    for (const name of COLON_TRICKS.order) { assert.equal(hero.cinematic(), COLON_CINEMATICS[name]); hero.onTap({}); b.run(COLON_TRICKS[name].end + .5); assert.ok(Math.hypot(peel.position.x, peel.position.z) < .02 && Math.abs(turner.rotation.z % (Math.PI * 2)) < .05, name); }
+    for (const name of COLON_TRICKS.order) { assert.equal(hero.cinematic(), COLON_CINEMATICS[name]); hero.onTap({}); b.run(COLON_TRICKS[name].end + .5); assert.ok(Math.hypot(peel.position.x, peel.position.z) < .02 && Math.abs(Math.sin(body.rotation.z / 2)) < .05 && peel.position.y < .02, name); }
     b.scene.reset();
   }
   b.loader.unload();

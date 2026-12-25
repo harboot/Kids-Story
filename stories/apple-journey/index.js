@@ -18,7 +18,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createBodyAR },
-  arText: { character: 'the see-through body', place: 'Place Body' },
+  arText: { character: 'the body', place: 'Place Body' },
   load() {
     return { sceneFactories: [
       { id: 'bite', build: createBiteScene },

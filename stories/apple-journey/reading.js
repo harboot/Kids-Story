@@ -16,7 +16,7 @@ export const reading = {
       'Golden Pipo rode a red boat down the river of blood, past the booming heart and up to the clever brain, where little lights flashed.',
     ] },
     { heading: 'Bye-bye, and off to play', paragraphs: [
-      'The peel went on to the large intestine, which drank up the last water. Then the leftovers waved bye-bye. Flush!',
+      'The rest of the apple went on to the large intestine, which drank up the last water. It turned flat and brown and waved bye-bye. Flush!',
       'And golden Pipo? Run, jump, hooray! Pipo became energy for Raka to play. Thank you, little apple!',
     ] },
   ],
