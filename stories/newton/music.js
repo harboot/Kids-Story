@@ -15,6 +15,10 @@ const CRADLE = theme(4, [F, C, Dm, G, F, Am, G, C],
 const right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .2, ...score });
 
+// Building and tinkering on a windy day: quick little steps that whirl round.
+const TINKER = theme(4, [G, C, G, Am, Em, C, Am, G],
+  '74:.5 79:.5 83:.5 79:.5 86 83 | 84:.5 79:.5 76:.5 79:.5 84 76 | 74:.5 79:.5 83:.5 86:.5 83 79 | 81:3 -:1 | 83:.5 79:.5 76:.5 79:.5 83 79 | 76:.5 79:.5 84:.5 79:.5 76 72 | 81 76 72 76 | 79:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -22,5 +26,12 @@ export const MUSIC = Object.freeze({
     play(CRADLE, lead('flute', .42), ripple('harp', .24), pad(.16), bass(.4)),
     play(WHY, lead('clarinet', .42), second('flute', .16), plucks(.26), bass(.4), twinkle(.07)),
     play(WHY, lead('marimba', .7), lead('glockenspiel', .13, { transpose: 12, ...right }), ripple('guitar', .2), pad(.14), bass(.4)),
+  ] }),
+  windmill: piece({ beat: .32, sections: [
+    play(TINKER, lead('flute', .46), ripple('harp', .28), pad(.16), bass()),
+    play(TINKER, lead('marimba', .82), plucks(.34), bass(), twinkle(.08)),
+    play(WHY, lead('clarinet', .44), second('flute', .18), ripple('guitar', .24), bass()),
+    play(TINKER, lead('fiddle', .4), lead('glockenspiel', .14, right), plucks(.32), pad(.14), bass()),
+    play(WHY, lead('flute', .42), lead('marimba', .4, right), plucks(.3), bass()),
   ] }),
 });

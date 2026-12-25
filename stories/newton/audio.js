@@ -15,6 +15,15 @@ export const SOUNDS = Object.freeze({
   squeak: [0, .14, .3].map(at => tone(94, 99, .07, .022, at, .006)),
   snow: [noise(86, 92, 1.4, .016, 0, .7, .4), ...bell([88, 93, 91, 96], .014, { step: .24, duration: .7 })],
   candle: [noise(78, 90, .3, .022, 0, 1, .05), ...bell([83, 88], .018, { step: .15, duration: .5 })],
+  whirl: Array.from({ length: 10 }, (_, i) => noise(66 + i % 2 * 8, 74, .14, .02, i * .17, .9, .05)),
+  stop: [tone(67, 55, .7, .026, 0, .1), tone(55, 50, .4, .02, .7, .08)],
+  idea: bell([79, 83, 86, 91], .024, { step: .11, duration: .6 }),
+  wheel: Array.from({ length: 14 }, (_, i) => noise(58 + i % 2 * 7, 50, .06, .026, i * .16, 2, .004)),
+  cheer: bell([67, 71, 74, 79, 83], .024, { step: .13, duration: .45 }),
+  smoke: [noise(58, 76, 1.2, .022, 0, .7, .4)],
+  sundial: bell([74, 79, 86], .02, { step: .3, duration: .8 }),
+  rooster: [tone(74, 81, .16, .026, 0, .02), tone(81, 78, .14, .026, .18, .02), tone(83, 74, .5, .028, .36, .04)],
+  tools: Array.from({ length: 6 }, (_, i) => noise(i % 2 ? 72 : 84, 62, .07, .03, i * .24, 2.2, .003)),
   rock: [0, .8, 1.6].flatMap(at => [noise(48, 44, .2, .022, at, 1.4, .04), tone(55, 53, .12, .014, at + .05, .03)]),
 });
 

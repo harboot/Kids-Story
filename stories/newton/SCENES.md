@@ -15,12 +15,14 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 ## Tokoh
 
 - `isaac.js` — `createCradle`: bayi dan buaian (`open`, `wave`, `yawn`, `rock`).
-- `miller.js` — `createMiller`: tikus rekaan yang ada di setiap scene (`cheer`).
-- `people.js` — `createPerson` (Hannah duduk, tetangga), saluran pose di `POSES`.
+- Mulai scene 2 Isaac seorang anak (`createPerson(…, 'isaac')`).
+- `miller.js` — `createMiller`: tikus rekaan yang ada di setiap scene (`cheer`, `run`, `inWheel`).
+- `people.js` — `createPerson` (Isaac, Hannah duduk, tetangga), saluran pose di `POSES`.
 
 ## Modul bersama
 
 - `cottage.js` — ruangan, malam bersalju, cangkir (`modelMug`), domba. `room.mug.shown` menyembunyikan cangkir di bangku.
+- `sky.js`, `rooftop.js`, `mill.js` — langit, atap Grantham (`roof.wind.strength`), kincir model dan roda tikus.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -29,6 +31,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Ketukan pada bayi bergantian: cerita cangkir, lalu tawa.
 
+### Scene 2: The Little Windmill (`windmill`)
+
+- Setelah pembuka, Miller tetap di dalam roda; baling-baling berputar pelan oleh angin. Kincir besar di bukit (dibangun dekat
+  Grantham) adalah yang ditiru Isaac.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
