@@ -20,7 +20,8 @@ export function orchardGround(x, z) {
   return 0;
 }
 
-export function createOrchard(THREE, scene, kit, { sound = () => {} } = {}) {
+/** `day` takes the moon away, darkens the windows and turns the fireflies into butterflies. */
+export function createOrchard(THREE, scene, kit, { sound = () => {}, day = false } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
   const bark = matte(0x6e4a32), dark = matte(0x4e3424), wood = matte(0x9a6c40), leaf = [matte(0x4c7a44), matte(0x5e8c4a), matte(0x3f6a42)], red = matte(0xd8483a), gold = matte(0xe8a83a);
@@ -37,7 +38,7 @@ export function createOrchard(THREE, scene, kit, { sound = () => {} } = {}) {
   for (let i = 0; i < 80; i++) { const a = 1.7 + i / 80 * 4.8, r = 13 + hash2(i, 5); mesh(round, leaf[i % 3], Math.sin(a) * r, .45, Math.cos(a) * r, .8, .6 + .35 * hash2(i, 6), .8); }
   const house = addGroup(THREE, scene, 'Farmhouse', -13, 0, -12, .8);
   mesh(box, matte(0xb4a488), 0, 1.6, 0, 6, 3.2, 3.4, house); mesh(new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2), matte(0x6e463a), 0, 4.1, 0, 6.3, 2.2, 2.3, house).rotation.x = -Math.PI / 2;
-  for (const x of [-1.9, 0, 1.9]) mesh(box, matte(0xffd070, { emissive: 0x906018 }), x, 1.8, 1.73, .65, .75, .04, house);
+  for (const x of [-1.9, 0, 1.9]) mesh(box, day ? matte(0x6a8aa8) : matte(0xffd070, { emissive: 0x906018 }), x, 1.8, 1.73, .65, .75, .04, house);
   for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; mesh(round, matte(i % 2 ? 0x4a6a58 : 0x3e5c52), Math.sin(a) * 47, -1.5, Math.cos(a) * 47, 17, 6 + 3 * hash2(i, 2), 10); }
   // The bench under the tree.
   const [bx, bz] = R.bench;
@@ -66,14 +67,14 @@ export function createOrchard(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time, phase) => { body.position.y = .25 * amount * Math.sin(phase * .6) ** 2; body.rotation.y = .5 * amount * Math.sin(phase * .4); body.scale.y = 1 + .02 * Math.sin(time * 3); };
   });
   // The moon, already up.
-  prop('moon', 'Moon', [R.moon[0], R.moon[2]], 0, { y: R.moon[1], radius: 1.7 }, 'star', object => {
+  if (!day) prop('moon', 'Moon', [R.moon[0], R.moon[2]], 0, { y: R.moon[1], radius: 1.7 }, 'star', object => {
     const moon = addGroup(THREE, object, 'Moon face', 0, R.moon[1], 0), pale = matte(0xfff4cc, { emissive: 0x9a8a50 }), spot = matte(0xe0d2a0, { emissive: 0x6a5a30 });
     mesh(new THREE.IcosahedronGeometry(1, 2), pale, 0, 0, 0, 1.2, 1.2, 1.2, moon);
     for (const [x, y, s] of [[-.4, .35, .24], [.45, -.1, .17], [-.05, -.5, .2], [.3, .55, .1]]) mesh(round, spot, x, y, 1.1 - .2 * (x * x + y * y), s, s, .07, moon);
     return (amount, time, phase) => { moon.scale.setScalar(1 + .12 * amount * Math.sin(phase * .7) ** 2 + .012 * Math.sin(time)); };
   });
 
-  const flies = createInstances(THREE, scene, 'Fireflies', new THREE.OctahedronGeometry(1, 0), lambert(THREE, 0xfff0a0, { emissive: 0xc0a030 }), 36);
+  const flies = createInstances(THREE, scene, 'Fireflies', new THREE.OctahedronGeometry(1, 0), day ? lambert(THREE, 0xffa040, { emissive: 0x603000 }) : lambert(THREE, 0xfff0a0, { emissive: 0xc0a030 }), 36);
   let time = 0;
   const drift = () => { for (let i = 0; i < 36; i++) { const a = i * 2.4, r = 2.5 + (i % 9) * .8; flies.put(i, [Math.sin(a) * r + .4 * Math.sin(time * .7 + i), .6 + (i % 5) * .35 + .2 * Math.sin(time * 1.3 + i * 2), Math.cos(a) * r + .4 * Math.cos(time * .5 + i)], .028 * (.6 + .4 * Math.sin(time * 3 + i))); } };
   drift();
