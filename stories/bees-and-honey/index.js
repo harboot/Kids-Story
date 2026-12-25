@@ -1,6 +1,7 @@
 import { createFlightScene } from './flight-scene.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
+import { createNectarScene } from './nectar-scene.js';
 import id from './lang/id.js';
 
 export default {
@@ -10,6 +11,7 @@ export default {
     return { sceneFactories: [
       { id: 'morning', build: createMorningScene },
       { id: 'flight', build: createFlightScene },
+      { id: 'nectar', build: createNectarScene },
     ] };
   },
 };

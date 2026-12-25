@@ -46,6 +46,15 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Bibi berputar vertikal lewat `object.rotation.x`, bukan `pitch` (kepala mengimbangi `pitch`).
 - `WONDERS`: `loops`, `bounce`, `friends`.
 
+### Scene 3: Sweet Nectar (`nectar`)
+
+- File: `nectar-scene.js`, `bloom.js`, `meadow.js`, `woods.js`.
+- `bloom.js`: bunga raksasa (`open`, `level`, `wave` dan `front`). `petalAt(r)` memberi tinggi kelopak, `lift(x, z)` kenaikannya oleh gelombang; yang berdiri di kelopak harus memakai keduanya.
+- `meadow.js`: di dalam `CLEAR` tanaman paling tinggi sekitar 4,5; bunga menara (`TOWERS`) di luarnya. Lebah pekerja (`sisters`) hanya hiasan, bukan target ketuk.
+- `woods.js`: gunung, semak, pakis, dan hutan, dipakai bersama `yard.js`. Pakai lagi untuk scene luar ruangan.
+- Lebah dengan opsi `drinks` punya lidah (`straw`) dan perut madu (`full`). Lidah selalu lurus ke bawah.
+- `WONDERS`: `drink`, `ride`, `fountain`.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 4 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

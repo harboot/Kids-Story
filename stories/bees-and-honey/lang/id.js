@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Bzz, bzz! Matahari mengintip ke dalam sarang dan Bibi si lebah kecil pun bangun. Selamat pagi, Ratu Lebah!' },
     flight: { title: 'Terbang Pertama',
       text: 'Satu, dua, tiga, terbang! Untuk pertama kalinya Bibi keluar dari sarang. Wah, dunia ini luas sekali!' },
+    nectar: { title: 'Nektar yang Manis',
+      text: 'Di dalam bunga ada minuman manis bernama nektar. Sluurp! Bibi membawanya pulang di dalam perut madunya.' },
   },
 });
