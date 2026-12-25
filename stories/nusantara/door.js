@@ -12,8 +12,9 @@ export const doorPoint = ({ x, z, yaw }, far, side = 0) => [x + Math.sin(yaw) * 
 
 /**
  * `hinge` -1 or 1: the side the leaf swings to. `sign`: 'sun' or 'moon' on the roof.
- * A scene sets `door.open` 0..1 and `door.grow` 0..1; a tap opens it on a glimpse of one
- * of three far places, unless `door.open` is in use.
+ * A scene sets `door.open`, `door.grow` and `door.fresh` (the size of the newest medallion),
+ * each 0..1; a tap opens it on a glimpse of one of three far places, unless `door.open` is
+ * in use.
  */
 export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge = -1, sign = 'sun', lit = 1, sound = () => {} }) {
   const { mesh, box, round, matte } = kit, { width: W, height: H, depth: D } = DOOR;
@@ -32,11 +33,18 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
   const crest = addGroup(THREE, roof, 'Door sign', 0, .98, 0);
   if (sign === 'sun') { mesh(round, gold, 0, 0, 0, .17, .17, .1, crest); for (let i = 0; i < 8; i++) mesh(new THREE.ConeGeometry(.045, .13, 5), gold, Math.sin(i / 8 * TAU) * .25, Math.cos(i / 8 * TAU) * .25, 0, 1, 1, 1, crest).rotation.z = -i / 8 * TAU; }
   else mesh(new THREE.TorusGeometry(.17, .065, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
+  // Each province has its own medallion: a cloud of West Java, then the woven diamonds of Gayo.
+  const MOTIFS = [
+    [0x3f7ac8, spot => { for (const [a, b, r] of [[-.022, -.008, .024], [.022, -.008, .024], [0, .014, .028]]) mesh(round, cream, a, b, .047, r, r, .012, spot); }],
+    [0x2a262e, spot => { for (const [a, tint] of [[-.028, 0xd8302e], [0, 0xf2c03a], [.028, 0x3f9a50]]) mesh(box, matte(tint), a, 0, .042, .028, .028, .014, spot).rotation.z = Math.PI / 4; }],
+  ];
+  let newest = null;
   // The medallions: four on each post, two on the lintel.
   for (let i = 0; i < DOOR.medallions; i++) {
     const side = i % 2 ? 1 : -1, row = Math.floor(i / 2), px = row < 4 ? side * (W / 2 + .11) : side * .34, py = row < 4 ? 2.2 - row * .5 : H + .18, shines = i < lit;
-    mesh(disc(.092), shines ? gold : dim, px, py, .165, 1, 1, 1, object); mesh(disc(.066), shines ? matte(0x3f7ac8) : blush, px, py, .185, 1, 1, 1, object);
-    if (shines) for (const [a, b, r] of [[-.022, -.008, .024], [.022, -.008, .024], [0, .014, .028]]) mesh(round, cream, px + a, py + b, .212, r, r, .012, object);
+    const spot = addGroup(THREE, object, 'Medallion', px, py, .165); mesh(disc(.092), shines ? gold : dim, 0, 0, 0, 1, 1, 1, spot); mesh(disc(.066), shines ? matte(MOTIFS[i][0]) : blush, 0, 0, .02, 1, 1, 1, spot);
+    if (shines) MOTIFS[i][1](spot);
+    if (i === lit - 1) newest = spot;
   }
   // The light inside: a glowing sheet, and rings that turn slowly in front of it.
   const sheet = new THREE.PlaneGeometry(W, H, 6, 10), at = sheet.attributes.position, colors = [], c = new THREE.Color(), inner = new THREE.Color(0xfffbe0), outer = new THREE.Color(0x9a6ae0);
@@ -71,7 +79,7 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
   const react = createReaction(() => { sound('door'); sound('shimmer'); }, { duration: 2.6, variations: 3 }), hit = createHitBox(THREE, object, { y: 1.5, radius: 1.35, name: `${name} hit area` });
   let time = 0, swung = 0;
   const door = {
-    id, object, hit, open: 0, grow: 1,
+    id, object, hit, open: 0, grow: 1, fresh: 1,
     onTap: react.onTap,
     update(dt) {
       time += dt;
@@ -81,10 +89,11 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
       leaf.rotation.y = hinge * 1.95 * swung;
       rings.forEach((ring, i) => { ring.rotation.z = (i % 2 ? -1 : 1) * time * (1.5 - i * .25); ring.scale.setScalar(1 + .06 * Math.sin(time * 2 + i)); });
       crest.rotation.y = .5 * Math.sin(time * .9); crest.position.y = .98 + .03 * Math.sin(time * 1.7);
+      if (newest) newest.scale.setScalar(Math.max(.01, door.fresh));
       const show = door.open > .02 ? 0 : peek;
       views.forEach((view, i) => { view.visible = i === react.variation && show > .02; });
     },
-    reset() { react.reset(); time = swung = 0; door.open = 0; door.grow = 1; door.update(0); },
+    reset() { react.reset(); time = swung = 0; door.open = 0; door.grow = door.fresh = 1; door.update(0); },
   };
   door.update(0);
   return door;

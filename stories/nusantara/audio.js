@@ -21,6 +21,15 @@ export const SOUNDS = Object.freeze({
   // Every angklung together: a little tune over held notes.
   song: [...[79, 81, 79, 76, 74, 76, 72].flatMap((pitch, i) => angklung(pitch, i * .4, i === 6 ? 8 : 5)), ...[60, 67, 60].flatMap((pitch, i) => angklung(pitch, i * .8, 6, .014))],
   drums: [0, .3, .45, .75, 1.05, 1.2, 1.5].map((at, i) => tone(i % 3 ? 62 : 48, i % 3 ? 57 : 41, .14, .036, at, .004)).concat([tone(43, 43, 1.6, .034, 1.5, .02), tone(55, 55, 1.2, .012, 1.5, .02)]),
+  // The Saman dance: hands on the thighs, clapping, on the chest, the last clap of all, and a call of voices.
+  pat: [0, .012, .03].map(at => noise(56, 44, .07, .024, at, 1.4, .003)), clap: [0, .01, .022, .034].map(at => noise(82, 74, .06, .02, at, 1.1, .002)), breast: [0, .014].flatMap(at => [noise(50, 42, .09, .026, at, 1.6, .004), tone(45, 40, .09, .018, at, .004)]),
+  stop: [0, .008, .02, .03].map(at => noise(84, 72, .11, .028, at, 1, .002)).concat([tone(52, 48, .3, .026, 0, .01), tone(59, 55, .3, .02, 0, .01)]),
+  chant: [[57, 0, .3], [60, .32, .3], [62, .64, .5], [60, 1.1, .3]].flatMap(([pitch, at, length]) => [tone(pitch, pitch, length, .022, at, .05), tone(pitch + 7, pitch + 7, length, .012, at + .01, .05)]),
+  berries: [0, .14, .26, .4, .52, .7].map((at, i) => tone(74 + i * 3 % 7, 70, .07, .022, at, .003)).concat([noise(76, 84, .5, .016, 0, .8, .1)]),
+  pour: [noise(70, 78, 1.3, .02, .1, 2, .15), ...[0, .2, .4, .6, .8, 1].map((at, i) => tone(70 + i * 2, 74 + i * 2, .1, .012, .2 + at, .01))],
+  canang: [0, .25, .5, .75, 1, 1.25, 1.5].flatMap((at, i) => { const pitch = [72, 76, 79][[0, 1, 2, 1, 0, 2, 0][i]]; return [tone(pitch, pitch, .6, .024, at, .003), tone(pitch + 19, pitch + 19, .25, .008, at, .003)]; }),
+  neigh: [...[0, .1, .2, .3, .4, .5, .6].map((at, i) => tone(86 - i * 2, 82 - i * 2, .12, .022, at, .01)), noise(60, 52, .4, .018, .75, 1.2, .05)],
+  rooster: [[74, .16, 0], [79, .16, .2], [84, .5, .4], [80, .5, .85]].map(([pitch, length, at]) => tone(pitch, pitch - (at > .8 ? 7 : -1), length, .024, at, .02)),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],

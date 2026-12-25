@@ -18,7 +18,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js` — `createPerson`, saluran pose di `POSES`. Jenis pakaian: `child`, `pangsi` (dengan iket), `kebaya`, `farmer`.
+- `people.js` — `createPerson`, saluran pose di `POSES`. Jenis pakaian: `child`, `pangsi` (dengan iket), `kebaya`, `farmer`, `saman`.
   `angklung: warna` memberi angklung di depan dada, digoyang oleh pose `shake`.
 - `cat.js` — `createCat`: Mochi. `long` memendekkannya saat satu ujungnya sudah ada di dalam pintu.
 - Bimo dan teman-teman lebih kecil daripada orang dewasa; tokoh utama bukan yang terbesar.
@@ -44,6 +44,16 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Kucing yang berhenti di tengah adalah dua kucing (`twin`), masing-masing setengah tersembunyi di dalam pintunya.
 - Atap rumah meniru julang ngapak, dan ukiran awan pada pintu meniru mega mendung dari Cirebon.
 
+### Scene 2: Aceh: The Saman Dance (`aceh`)
+
+- Sumber: UNESCO (ich.unesco.org, saman-dance-00509). Penari semuanya laki-laki, duduk di atas tumit dalam satu barisan rapat,
+  pemimpin di tengah, baju hitam bersulam motif Gayo. Tidak ada alat musik, hanya suara dan tepukan; canang di tepi tidak ikut dimainkan.
+- `saman.js` — langkah tari sebagai daftar `[dari, sampai, langkah]`. `createFollower` membatasi kecepatan tiap saluran, jadi pergantian
+  langkah tidak pernah melompat. Bimo memakai langkah yang sama dengan jeda `LATE`.
+- Pose `kneel` memutar lutut dan pergelangan kaki langsung pada sendinya, karena batas rig terlalu kecil untuk duduk di atas tumit.
+- `highland.js` — dataran tinggi Gayo. Rumah besar meniru Umah Pitu Ruang: 36 tiang, tangga luar, ukiran di dinding dan ujung atap.
+- Medali kedua pada pintu muncul di akhir cinematic (`door.fresh`).
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

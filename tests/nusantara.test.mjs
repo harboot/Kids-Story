@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { ACEH_DANCES, ACEH_INTRO, ACEH_LAYOUT as A, ACEH_POSE, ACEH_STEPS as T, BIMO_DANCE, acehGround } from '../stories/nusantara/aceh-scene.js';
 import { DOOR } from '../stories/nusantara/door.js';
 import story from '../stories/nusantara/index.js';
 import { MUSIC } from '../stories/nusantara/music.js';
@@ -10,9 +11,10 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 
 // "Nara's Island Journey" (stories/nusantara/SCENES.md). The heroes are children among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo|door|umah|coffee|coffee-pot|canang|pine|pony|rooster)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'west-java');
+checkColorMerge(story, 'aceh');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story', () => assert.equal(storyMetadata.nusantara.category, 'learning'));
 
@@ -79,5 +81,33 @@ test('west-java: Nara’s taps take turns through both doors and the concert; Bi
   const cat = find('Cat'), twin = find('Cat at the other door'); target('cat').onTap({}); run((CAT_TIMES.look[0] + CAT_TIMES.look[1]) / 2);
   assert.ok(cat.visible && twin.visible); for (const [one, spot] of [[cat, L.doorA], [twin, L.doorB]]) { const { back, front } = reach(one, spot); assert.ok(back < DOOR.depth && back > .3 && front > .3, `${one.name}: ${back.toFixed(2)} in, ${front.toFixed(2)} out`); }
   run(CAT_TIMES.end); assert.ok(cat.visible && !twin.visible && Math.abs(leaves[0].rotation.y) < .02 && Math.abs(leaves[1].rotation.y) < .02);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`aceh: the cameras clear the door, the dancers and the people (scale ${scale})`, () => {
+  for (const plan of [ACEH_INTRO, ...Object.values(ACEH_DANCES).map(story => story.plan)]) assertCameraClear(plan, acehGround, 16, scale, ACEH_POSE);
+});
+
+test('aceh: out of the door they come; the row sits, dances and stops together, Bimo a clap late; a medallion appears', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const nara = find('Nara'), bimo = find('Bimo'), door = find('Magic door'), leader = find('Saman leader body'), first = find('Saman dancer 1 body'), low = find('Bimo body');
+  const row = [1, 2, 3, 5, 6, 7].map(i => find(`Saman dancer ${i} body`)).concat(leader), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); };
+  const run = seconds => to(t + seconds), feet = body => (scene.scene.updateMatrixWorld(true), new THREE.Box3().setFromObject(body, true).min.y);
+  for (let play = 0; play < 2; play++) {
+    t = 0; to(.2); assert.ok(!nara.visible && !bimo.visible && door.scale.x < .05);
+    const sitting = leader.position.y; for (const body of row) assert.ok(Math.abs(feet(body) - .62) < .08, `a dancer sits ${(feet(body) - .62).toFixed(2)} off the floor`);
+    to(T.nara.from + .4); assert.ok(nara.visible && !bimo.visible);
+    to(T.bimo.to + .1); assert.ok(home(nara, A.nara) && home(bimo, A.bimo));
+    to(8); assert.ok(Math.abs(leader.position.y - first.position.y) > .1, 'a wave runs along the row'); assert.ok(low.position.y < -.3 && Math.abs(feet(bimo)) < .1, 'Bimo is on his heels');
+    to(11.8); assert.ok(leader.position.y > sitting + .35 && first.position.y > sitting + .3, 'all up at the last clap');
+    to(T.settle + .8); assert.ok(home(nara, A.nara) && home(bimo, A.bimo) && Math.abs(low.position.y) < .05 && Math.abs(leader.position.y - sitting) < .05);
+    scene.reset();
+  }
+  t = 0; run(T.settle + 1);
+  for (const { plan, end } of Object.values(ACEH_DANCES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(end / 2); assert.equal(target('nara').cinematic(), null); run(end / 2 + 1); }
+  assert.equal(target('nara').cinematic(), ACEH_DANCES.answer.plan, 'and round again');
+  target('bimo').onTap({}); run(2); assert.ok(low.position.y < -.3); run(BIMO_DANCE.end); assert.ok(Math.abs(low.position.y) < .05);
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });
