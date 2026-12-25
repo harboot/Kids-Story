@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'large-intestine',
   title: 'Bye-Bye, Leftovers',
   text: 'The body drinks up the last water and keeps what it needs. The leftovers wave bye-bye. Flush!',
+}), Object.freeze({
+  id: 'play',
+  title: 'Energy to Play',
+  text: 'Run, jump, hooray! Now Pipo is energy inside Raka. Thank you, little apple!',
 })]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });

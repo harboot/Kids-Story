@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Di otak yang pintar, lampu-lampu kecil berkelip. Pipo membawa tenaga untuk berpikir, bermimpi, dan mengingat.' },
     'large-intestine': { title: 'Dadah, Sisa Makanan',
       text: 'Tubuh meminum air terakhir dan menyimpan yang dibutuhkan. Sisa makanan melambaikan tangan. Byuur!' },
+    play: { title: 'Tenaga Bermain',
+      text: 'Lari, lompat, hore! Sekarang Pipo menjadi tenaga di dalam tubuh Raka. Terima kasih, apel kecil!' },
   },
 });
