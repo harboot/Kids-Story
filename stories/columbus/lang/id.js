@@ -13,5 +13,7 @@ export default Object.freeze({
       text: 'Raja Portugal berkata tidak. Ratu dan raja Spanyol mula-mula juga menolak. Setelah bertahun-tahun, akhirnya mereka berkata ya!' },
     sail: { title: 'Tiga Kapal Berangkat',
       text: 'Niña, Pinta, dan Santa María membuka layar. Hampir sembilan puluh pelaut berangkat ke laut luas.' },
+    deck: { title: 'Di Mana Daratan?',
+      text: 'Berhari-hari hanya ada laut. Para pelaut ingin pulang. Lalu pada suatu malam Rodrigo berteriak, “Daratan!”' },
   },
 });

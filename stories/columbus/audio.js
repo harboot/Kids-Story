@@ -48,6 +48,12 @@ export const SOUNDS = Object.freeze({
   rope: Array.from({ length: 6 }, (_, i) => tone(45 + i % 2 * 3, 49 + i % 2 * 3, .16, .03, i * .28, .04)),
   hen: Array.from({ length: 7 }, (_, i) => tone(76 + i % 3 * 3, 70, .08, .026, i * .19, .008)),
   anchor: [tone(52, 40, .5, .036, 0, .01), ...bell([64, 71], .02, { step: .14, duration: .8 })],
+  swell: [noise(40, 52, 1.6, .03, 0, .5, .8), noise(38, 48, 1.8, .024, 1.2, .5, .9)],
+  grumble: Array.from({ length: 6 }, (_, i) => tone(43 - i % 3 * 2, 40 - i % 3 * 2, .2, .03, i * .22, .05)),
+  birds: Array.from({ length: 9 }, (_, i) => tone(86 + i % 3 * 3, 79, .1, .014, i * .17, .012)),
+  land: [tone(62, 69, .3, .05, 0, .02), tone(69, 74, .8, .05, .34, .03), ...bell([74, 78, 81, 86], .022, { step: .12, duration: 1.2 })],
+  stars: bell([84, 88, 91, 95, 96], .016, { step: .16, duration: 1.1 }),
+  quill: Array.from({ length: 8 }, (_, i) => noise(84 + i % 3 * 3, 90, .09, .02, i * .16, .5, .02)),
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 

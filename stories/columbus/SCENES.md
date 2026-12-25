@@ -56,6 +56,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Palos, 3 Agustus 1492, pagi. Belum ada teropong pada 1492 (baru 1608): jangan pakai di scene mana pun.
 - Pelabuhan memakai `createHarbour` (warna rumah `tints`); kapal `createShipModel` dengan `cross` dan `furls`.
 
+### Scene 6: Where Is the Land? (`deck`)
+
+- Samudra Atlantik, September-Oktober 1492: senja ke malam. Kapal masa itu dikemudikan dengan tiller, bukan roda kemudi.
+- `deck.js`: `setNight(0..1)` mengubah langit, lampu, dan bintang; `setLand(0..1)` memunculkan pantai.
+- Rodrigo berdiri di keranjang pengintai (grup terangkat), bukan bagian dari `createCrowd`.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

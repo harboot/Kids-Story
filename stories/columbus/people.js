@@ -23,6 +23,7 @@ export const PEOPLE = Object.freeze({
   king: Object.freeze({ name: 'King Ferdinand', height: 2.15, headSize: 1.2, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#a8303a', bottom: '#4a2a5a', shoes: '#3a2a20', crown: true, reactions: Object.freeze(['nod', 'wave']) }),
   queen: Object.freeze({ name: 'Queen Isabella', height: 2.05, headSize: 1.2, skin: '#f0c3a0', hair: '#a86a3a', style: 'bun', eye: '#3f7fb8', top: '#2f4a9a', bottom: '#24386e', shoes: '#4a2e22', skirt: true, crown: true, reactions: Object.freeze(['nod', 'wave']) }),
   fisher: Object.freeze({ name: 'Fisherman', height: 1.95, headSize: 1.15, skin: '#c98a62', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#d8703a', bottom: '#3f5a78', shoes: '#4a2e22', beard: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  rodrigo: Object.freeze({ name: 'Rodrigo', height: 1.95, headSize: 1.18, skin: '#d8a078', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#e8a030', bottom: '#3f4a5a', shoes: '#4a2e22', reactions: Object.freeze(['wave', 'cheer']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
 });
