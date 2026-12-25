@@ -70,6 +70,20 @@ export function createCradle(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound =
     },
     reset() { react.reset(); time = beat = open = wave = yawn = rock = 0; cradle.open = cradle.wave = cradle.yawn = cradle.rock = 0; cradle.update(0); },
   };
+  /** How clearly the baby shows in his cradle (1) or not at all (0); for after the parts are merged. */
+  let own = null;
+  cradle.fade = k => {
+    if (!own) {
+      const copies = new Map(); own = [];
+      small.traverse(part => {
+        if (!part.isMesh) return;
+        if (!copies.has(part.material)) { const copy = part.material.clone(); copy.transparent = true; copies.set(part.material, copy); own.push(copy); }
+        part.material = copies.get(part.material);
+      });
+    }
+    small.visible = k > .001;
+    for (const material of own) material.opacity = k;
+  };
   cradle.update(0);
   return cradle;
 }
