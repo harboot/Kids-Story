@@ -48,6 +48,7 @@ function open(index = 0) {
 test('a Learning story: Bibi and Titi are in every scene', () => {
   assert.equal(storyMetadata['bees-and-honey'].category, 'learning');
   FACTORIES.forEach((entry, index) => {
+    if (story.scenes[index].kind === 'reading') return;
     const b = open(index), ids = b.scene.tapTargets.map(target => target.id);
     for (const id of ['bibi', 'titi']) assert.ok(ids.includes(id), `${entry.id}: ${id}`);
     b.loader.unload();

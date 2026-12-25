@@ -53,5 +53,7 @@ user can test on a real phone: never claim that a model was validated there.
 - The Ugly Duckling: duckling and swan change places inside an opaque egg.
 - The Journey of a Water Drop: a small cloud that rains on Plip and Plop, with rings where the
   drops land.
+- Bees and Honey: a hive on a branch, open in front like a doll's house, and a flower that Bibi
+  visits (2026-12-25).
 - From Egg to Butterfly: the big caterpillar on a bamboo arch; rainbow bands, a blossom hat,
   creeping and rolling. Two shadows, one under the arch and one that follows her.
