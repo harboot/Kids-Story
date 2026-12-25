@@ -13,5 +13,7 @@ export default Object.freeze({
       text: 'Serbuk sari kuning menempel di kaki Bibi. Ia membawanya dari bunga ke bunga, dan itu membantu buah tumbuh.' },
     dance: { title: 'Tarian Lebah',
       text: 'Goyang kiri, goyang kanan! Bibi menari untuk memberi tahu saudari-saudarinya di mana bunga terbaik berada.' },
+    rain: { title: 'Hujan Datang',
+      text: 'Tik, tik, tik! Lebah sulit terbang saat hujan deras, jadi Bibi berteduh di bawah daun yang lebar.' },
   },
 });
