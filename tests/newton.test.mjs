@@ -12,11 +12,12 @@ import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CI
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
+import { MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill|mill|rainbow|planets)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -242,6 +243,30 @@ test('question: Halley calls, the planets circle, the book comes off the press; 
   assert.equal(target.cinematic(), ORBIT_CINEMATIC);
   target.onTap({}); run((ORBIT_STORY.page[0] + ORBIT_STORY.page[1]) / 2); assert.ok(page.visible && planets.scale.x > 1.2);
   run(ORBIT_STORY.end); assert.ok(!page.visible && planets.scale.x === 1 && at(book, QL.book));
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`memories: the cameras clear the orchard trees (scale ${scale})`, () => {
+  for (const plan of [MEMORIES_INTRO, REMEMBER_CINEMATIC]) assertCameraClear(plan, memoriesGround, 16, scale, MEMORIES_POSE);
+});
+
+test('memories: the apple falls and the memories fill the sky; a tap brings them round again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const views = ['Windmill', 'Kite', 'Rainbow', 'Planet'].map(kind => find(`${kind} memory view`)), apple = find('Fallen apple');
+  const all = () => views.every(view => view.visible && view.scale.x > .99);
+  for (let play = 0; play < 2; play++) {
+    assert.ok(views.every(view => !view.visible) && apple.position.y > 3 && !find('Moon'));
+    run(MS.settle + .5);
+    assert.ok(all() && Math.hypot(apple.position.x - ML.ground[0], apple.position.z - ML.ground[2]) < .1);
+    scene.reset();
+  }
+  run(MS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(target.cinematic(), REMEMBER_CINEMATIC);
+  target.onTap({}); run(REMEMBER_STORY.back[0] - .1); assert.ok(views.every(view => !view.visible));
+  run(REMEMBER_STORY.end); assert.ok(all());
   assert.equal(target.cinematic(), null);
   loader.unload();
 });

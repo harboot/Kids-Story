@@ -33,6 +33,9 @@ export const LOOKS = Object.freeze({
   // Isaac grown up, writing his great book, and his friend the astronomer Edmond Halley.
   scholar: { name: 'Isaac', height: 2.28, boy: true, gown: 0x6a2e36, headSize: 1.2, skin: '#eebc9a', hair: '#a89888', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a3a3e, hem: 0x2e2a30, reactions: ['wave', 'think'] },
   halley: { name: 'Halley', height: 2.18, man: true, skin: '#f0c0a0', hair: '#5a3a24', hairStyle: 'long', eyes: '#3a5a7a', dress: 0x3a5a8a, hem: 0x2e2a30, hat: 0x2a2430, reactions: ['wave', 'clap'] },
+  // Isaac in old age, and William Stukeley, the friend who wrote down the apple story.
+  elder: { name: 'Isaac', height: 2.24, boy: true, gown: 0x2e3a5a, headSize: 1.22, skin: '#e8b898', hair: '#e8e4dc', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x3a4a6a, hem: 0x2e2a30, reactions: ['wave', 'cheer'] },
+  stukeley: { name: 'William Stukeley', height: 2.16, man: true, skin: '#eab695', hair: '#6a4a30', hairStyle: 'long', eyes: '#3a5a4a', dress: 0x6a5a3a, hem: 0x3a3228, reactions: ['clap', 'wave'] },
   nurse: { name: 'Neighbour', height: 2.04, skin: '#e2ab86', hair: '#3f2a1e', eyes: '#5a3a20', dress: 0x8e5a4a, hem: 0x6e4236, apron: 0xf4ead2, shawl: 0x5f8a62, reactions: ['wave', 'clap'] },
 });
 
