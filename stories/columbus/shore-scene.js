@@ -9,6 +9,7 @@ import { createActionClock, createStoryClock, hold, smooth, span, turnToward } f
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
+import { createCrowd, crowdGround } from './crowd.js';
 import { createSea, createSky } from './harbour.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -16,6 +17,7 @@ import { createPerson } from './people.js';
 import { TAU, arc, chance, createInstances, lambert, lerp, shapesOf } from './props.js';
 import { SHORE_PLACES, createShoreFriends, friendsGround } from './shore-friends.js';
 import { SHORE_Z, WATER_Y, createShore } from './shore.js';
+import { SHORE_FOLK } from './townsfolk.js';
 
 // Scene 2, "Swimming to Shore" (1476): far out a ship goes down. Christopher holds on to a
 // plank and swims, a dolphin beside him, until his feet find the sand of Portugal, where a
@@ -28,7 +30,8 @@ export const SHORE_LAYOUT = Object.freeze({
 const L = SHORE_LAYOUT;
 export const SHORE_STEPS = Object.freeze({ sink: [0, 5], swim: [1.6, 8.6], stand: [7.6, 8.8], walk: [8.8, 10.8], fisher: [8, 11], shake: [11, 12.2], cheer: [12.3, 13.3], settle: 13.9 });
 const S = SHORE_STEPS;
-export const shoreGround = (x, z) => Math.max(friendsGround(x, z), Math.hypot(x - L.fisher.x, z - L.fisher.z) < .9 ? 2.1 : 0);
+const folkGround = crowdGround(SHORE_FOLK);
+export const shoreGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z), Math.hypot(x - L.fisher.x, z - L.fisher.z) < .9 ? 2.1 : 0);
 export const SHORE_POSE = christopherPose([0, .2, 0], { orbitGround: shoreGround });
 export const SHORE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
@@ -64,15 +67,31 @@ function createFlotsam(THREE, scene, kit) {
   return { plank, splash };
 }
 
+/** What the townspeople work at: the net in the water, the cooking fire and a sandcastle. */
+function createChores(THREE, scene, kit) {
+  const group = addGroup(THREE, scene, 'Chores'), own = shapesOf(THREE, kit)(group);
+  for (const [x, z] of [[-10.4, -3], [-11.8, -1.8]]) for (let i = 1; i < 8; i++) own.ball(0xc8a060, x + .08 * i, 1.05 - .19 * i, z - .55 * i, .05, .05, .3);
+  for (let i = 0; i < 24; i++) own.ball(i % 4 ? 0x9a8a6a : 0xd8452e, -10.6 + .42 * (i % 8) - .3, WATER_Y + .08, -7.4 - .45 * Math.floor(i / 8), .1, .07, .1);
+  for (const s of [-1, 1]) own.pipe(0x6a4428, -.6 + s * .55, .3, 9.7, .05, .05, .6, 6);
+  own.box(0x4a4048, -.6, .62, 9.7, 1.3, .06, .55); for (let i = 0; i < 4; i++) own.ball(0x8ab8d8, -1.05 + .3 * i, .7, 9.7, .07, .05, .22);
+  const flames = addGroup(THREE, group, 'Flames', -.6, .1, 9.7), f = shapesOf(THREE, kit)(flames);
+  for (const [x, h, tint] of [[-.2, .34, 0xff8a2e], [.05, .46, 0xffc23a], [.25, .3, 0xff6a2e]]) f.cone(tint, x, h / 2, 0, .14, h, 6);
+  for (const [x, z, h] of [[3.8, 8.7, .55], [3.4, 8.5, .36], [4.2, 8.5, .36]]) { own.pipe(0xe6c484, x, h / 2, z, .17, .22, h, 8); own.cone(0xd8a860, x, h + .13, z, .2, .26, 8); }
+  let time = 0;
+  const draw = () => flames.scale.set(1, 1 + .18 * Math.sin(time * 9) + .08 * Math.sin(time * 14), 1);
+  return { update(dt) { time += dt; draw(); }, reset() { time = 0; draw(); } };
+}
+
 export function createShoreScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shore'), ...SHORE_POSE, renderScene: scene, intro: SHORE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffdcb0, fog: [40, 115], hemisphere: [0xfff2e0, 0x9a7a5a, 2.1], sun: { color: 0xffd8a0, intensity: 2.1, position: [-6, 9, 7] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), sea = createSea(THREE, scene, { edge: SHORE_Z + 1, level: WATER_Y });
-  createShore(THREE, scene, kit, { keep: [...Object.values(SHORE_PLACES).map(([x, z]) => [x, z, 1.6]), [0, 0, 1.5], [L.fisher.x, L.fisher.z, 2]] });
+  createShore(THREE, scene, kit, { keep: [...Object.values(SHORE_PLACES).map(([x, z]) => [x, z, 1.6]), [0, 0, 1.5], [L.fisher.x, L.fisher.z, 2], ...SHORE_FOLK.flatMap(entry => (entry.path ?? [entry.at]).map(([x, z]) => [x, z, 1]))] });
   const friends = createShoreFriends(THREE, scene, kit, { sound });
   const man = createPerson(THREE, scene, kit, 'columbus', { ...L.christopher, sound });
   const fisher = createPerson(THREE, scene, kit, 'fisher', { ...L.fisher, sound });
+  const crowd = createCrowd(THREE, scene, kit, SHORE_FOLK, { sound }), chores = createChores(THREE, scene, kit);
   const flotsam = createFlotsam(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const route = createPathMover([[1.5, 0, -15], [-.8, 0, -11], [.6, 0, -7.5], [0, 0, -4.2]]);
   const ashore = createPathMover([[0, 0, -4.2], [.3, 0, -2], [0, 0, 0]]);
@@ -154,17 +173,17 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
-    for (const thing of [man, fisher, friends, sea, sky, sparkles]) thing.update(step);
+    for (const thing of [man, fisher, crowd, chores, friends, sea, sky, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, trick, man, fisher, friends, sea, sky]) thing.reset();
+    for (const thing of [clock, trick, man, fisher, crowd, chores, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 0; calm(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC.shore, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
-    ...[fisher, ...friends.targets].map(targetOf),
+    ...[fisher, ...crowd.targets, ...friends.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -20,6 +20,9 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Modul bersama
 
+- `crowd.js` — warga yang bekerja atau berjalan (ketuk: berhenti dan menyapa); daftarnya di `townsfolk.js`. Orang dewasa tetap
+  di luar jarak putar kamera (sekitar 9 dari tengah), dan `crowdGround` masuk ke fungsi ground scene.
+
 - `harbour.js` — `createHarbour` (`keep`: tempat tanpa pot dan rumah), `createSea` (laut di -z mulai `QUAY_Z`, tinggi lewat `waveAt`),
   `createSky`, `createShipModel` (haluan ke +x; dipakai lagi untuk kapal-kapal berikutnya).
 - `harbour-friends.js` — `HARBOUR_PLACES`, benda ketuk, `createGull`; scene mengatur `state.salute`, `state.weaving`, `sail.x`.
