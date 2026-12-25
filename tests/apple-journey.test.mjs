@@ -11,11 +11,13 @@ import { MOUTH_INTRO, MOUTH_POSE, MOUTH_STEPS as MS, TRICKS as MOUTH_TRICKS, TRI
 import { mouthGround } from '../stories/apple-journey/mouth-friends.js';
 import { SLIDE_INTRO, SLIDE_POSE, SLIDE_STEPS as SS, TRICKS as SLIDE_TRICKS, TRICK_CINEMATICS as SLIDE_CINEMATICS } from '../stories/apple-journey/slide-scene.js';
 import { slideGround } from '../stories/apple-journey/slide-friends.js';
+import { STOMACH_INTRO, STOMACH_LAYOUT, STOMACH_POSE, STOMACH_STEPS as TS, TRICKS as STOMACH_TRICKS, TRICK_CINEMATICS as STOMACH_CINEMATICS } from '../stories/apple-journey/stomach-scene.js';
+import { stomachGround } from '../stories/apple-journey/stomach-friends.js';
 import { TEETH, tongueRest } from '../stories/apple-journey/mouth.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "An Apple's Journey Through the Body" (stories/apple-journey/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun|molar|front-tooth|milk-tooth|sugar-bug|uvula|gland|toothbrush|apple|flap|squeezy|heart|lungs|lamps|drop|bubble|crumbs|gate)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun|molar|front-tooth|milk-tooth|sugar-bug|uvula|gland|toothbrush|apple|flap|squeezy|heart|lungs|lamps|drop|bubble|crumbs|gate|inlet|bread|carrot|rice|choppers|blanket|bubbles)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bite: the cameras clear the tree, the tub and everybody else (scale ${scale})`, () => {
@@ -27,6 +29,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`mouth: the cameras clear the tong
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`slide: the cameras stay inside the food pipe (scale ${scale})`, () => {
   for (const plan of [SLIDE_INTRO, ...Object.values(SLIDE_CINEMATICS)]) assertCameraClear(plan, slideGround, 9.2, scale, SLIDE_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`stomach: the cameras stay over the pool (scale ${scale})`, () => {
+  for (const plan of [STOMACH_INTRO, ...Object.values(STOMACH_CINEMATICS)]) assertCameraClear(plan, stomachGround, 9.2, scale, STOMACH_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -78,7 +84,7 @@ test('bite: juggling, the blossom and the energy take turns, and all are put awa
   b.loader.unload();
 });
 
-for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS], [3, 'stomach', TS.settle, STOMACH_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pipo', 'Raka'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown), thingSeen = things.map(shown);
@@ -171,6 +177,31 @@ test('slide: nothing shows through the walls of the food pipe', () => {
   const b = open(2); b.run(16); b.scene.scene.updateMatrixWorld(true);
   const walls = ['Pipe wall', 'Pipe floor', 'Mouth end', 'Tummy end'].map(b.find), ray = new THREE.Raycaster();
   for (let az = 1; az < 360; az += 7) for (let el = -4; el < 80; el += 7) {
+    const a = az * Math.PI / 180, e = el * Math.PI / 180;
+    ray.set(new THREE.Vector3(.7, 2, 5.4), new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)));
+    assert.ok(ray.intersectObjects(walls, false).length, `a hole at ${az}, ${el}`);
+  }
+});
+
+test('stomach: Pipo drops into the pool, the tummy churns, and the three tricks take turns; twice', () => {
+  const b = open(3), pipo = b.find('Pipo'), petal = b.find('Way out petal');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(!pipo.visible);
+    to(TS.drop[0] + .3); assert.ok(pipo.visible && pipo.position.z > 8 && pipo.position.y > 4, 'he comes out of the food pipe');
+    to(TS.drop[1] + .2); assert.ok(b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .1);
+    to(TS.settle + .3); assert.ok(!b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y + STOMACH_LAYOUT.sink) < .1 && petal.position.x < .5);
+    const hero = b.target('pipo');
+    for (const name of STOMACH_TRICKS.order) { assert.equal(hero.cinematic(), STOMACH_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.equal(b.find('Big bubble').visible, name === 'bubble'); b.run(STOMACH_TRICKS[name].end - 2.5); assert.ok(!b.find('Splash').visible && !b.find('Big bubble').visible, name); }
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('stomach: nothing shows through the wall of the tummy', () => {
+  const b = open(3); b.run(16); b.scene.scene.updateMatrixWorld(true);
+  const walls = ['Tummy wall', 'Juice', 'Tummy floor'].map(b.find), ray = new THREE.Raycaster();
+  for (let az = 1; az < 360; az += 7) for (let el = -20; el < 88; el += 6) {
     const a = az * Math.PI / 180, e = el * Math.PI / 180;
     ray.set(new THREE.Vector3(.7, 2, 5.4), new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)));
     assert.ok(ray.intersectObjects(walls, false).length, `a hole at ${az}, ${el}`);

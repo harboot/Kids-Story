@@ -3,6 +3,7 @@ import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createMouthScene } from './mouth-scene.js';
 import { createSlideScene } from './slide-scene.js';
+import { createStomachScene } from './stomach-scene.js';
 
 export default {
   ...metadata,
@@ -12,6 +13,7 @@ export default {
       { id: 'bite', build: createBiteScene },
       { id: 'mouth', build: createMouthScene },
       { id: 'slide', build: createSlideScene },
+      { id: 'stomach', build: createStomachScene },
     ] };
   },
 };

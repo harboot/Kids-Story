@@ -12,6 +12,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'slide',
   title: 'The Long Slide',
   text: 'Gulp! Down the long slide goes Pipo. Soft rings squeeze and push him all the way to the tummy.',
+}), Object.freeze({
+  id: 'stomach',
+  title: 'The Tummy Pool',
+  text: 'Splash! The tummy is a warm, wobbly pool. It churns and churns until everything is as soft as soup.',
 })]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });

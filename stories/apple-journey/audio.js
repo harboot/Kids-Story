@@ -47,6 +47,10 @@ export const SOUNDS = Object.freeze({
   breathe: [noise(64, 76, 1, .024, 0, .7, .4), noise(76, 62, 1.1, .022, 1.1, .7, .4)],
   lamps: bell([76, 80, 83, 88, 92], .022, { step: .16, duration: .5 }),
   bubble: Array.from({ length: 6 }, (_, i) => tone(60 + i * 4, 72 + i * 4, .08, .026, i * .15, .008)),
+  churn: Array.from({ length: 10 }, (_, i) => tone(40 + i * 7 % 11, 52 + i * 5 % 11, .22, .03, i * .24, .05)),
+  snip: [0, .18, .5, .68, 1, 1.18].map(at => noise(92, 84, .06, .03, at, 2, .003)),
+  blanket: [tone(60, 67, .6, .028, 0, .1), tone(67, 60, .7, .026, .55, .1)],
+  burp: [tone(38, 50, .28, .05, 0, .03), tone(48, 36, .34, .042, .24, .03)],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
