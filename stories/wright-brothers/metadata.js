@@ -34,6 +34,10 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'Around the Cow Field',
   text: 'Please move over, cows! Now the brothers learn to turn. Round they go, in one big circle in the sky.',
 }), Object.freeze({
+  id: 'france',
+  title: 'Hello, France!',
+  text: 'In France, people come to see: can Wilbur really fly? Yes! They wave their hats, and a stray dog finds a new friend.',
+}), Object.freeze({
   id: 'higher',
   title: 'Higher, Orville!',
   text: 'Now Father flies too. “Higher, Orville, higher!” he calls. It all began with one little toy.',

@@ -41,6 +41,7 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `flats.js` — pasir Kill Devil Hills, rel peluncur (`RAIL`, `railSpot(s, side)`), dua gudang kayu, kain tanda, pengukur angin.
 - `prairie.js` — padang Huffman (`CIRCLE`, `prairieGround`), menara katapel, pagar, sarang burung, sarang lebah, trem.
 - `sky.js` — langit senja, awan yang bisa diketuk (`CLOUDS`), ladang jauh di bawah.
+- `racecourse.js` — pacuan Hunaudières: tribun dengan penonton instanced (topi naik saat `excited`), balon, lapak roti.
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -92,11 +93,15 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Flyer mengikuti lingkaran `CIRCLE`, mulai dan selesai di truknya. Sapi (`COWS`) digiring ke tepi dulu.
 - `hold` baru kembali ke 0 pada `b + edge`: jendela sorak harus selesai sebelum jam adegan habis.
 
-### Scene 9: Higher, Orville! (`higher`)
+### Scene 9: Hello, France! (`france`)
+
+- Terbang satu lingkaran (`CIRCUIT`) dari rel dan kembali; anjing (`DOG`) berlari mendekat setelah mendarat. Nama Flyer untuk anjing itu dari sumber, hari adopsinya tidak diketahui.
+
+### Scene 10: Higher, Orville! (`higher`)
 
 - Flyer dua kursi (`createFlyer` dengan `front: false`); Orville dan Ayah duduk di tepi depan sayap bawah.
-- Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan. Di rencana ini scene 10; setelah `france` disisipkan sebelumnya, judul ini menjadi Scene 10.
+- Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan.
 
 ## Belum dikerjakan
 
-- Scene `france` (rencana scene 9), halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
