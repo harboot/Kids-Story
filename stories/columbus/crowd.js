@@ -13,6 +13,7 @@ const LOADS = {
   crate(own) { own.box(0xb98250, 0, 0, 0, .56, .36, .4); own.box(0x7a4e30, 0, .02, 0, .58, .06, .42); },
   basket(own) { own.pipe(0xc08a4c, 0, 0, 0, .3, .22, .24, 10); for (const [x, tint] of [[-.12, 0xd8452e], [.1, 0xffd23a], [0, 0x76b94c]]) own.ball(tint, x, .14, x * .4, .11); },
   fish(own) { own.pipe(0xc08a4c, 0, 0, 0, .32, .24, .22, 10); for (const x of [-.13, .02, .16]) own.ball(0x8ab8d8, x, .14, 0, .07, .07, .24); },
+  scrolls(own) { for (const [x, y] of [[-.1, 0], [.1, .02], [0, .15]]) { const roll = own.pipe(0xf6e2b4, x, y, 0, .08, .08, .66, 8); roll.rotation.z = Math.PI / 2; roll.rotation.y = x * 2; } },
   bread(own) { for (const x of [-.14, .1]) own.ball(0xe0a860, x, 0, 0, .11, .12, .3); },
 };
 

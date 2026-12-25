@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Di kota Genoa, Christopher kecil tinggal bersama keluarga penenun wol. Ia paling suka melihat kapal datang dan pergi.' },
     shore: { title: 'Berenang ke Pantai',
       text: 'Suatu hari kapalnya tenggelam! Christopher berpegangan pada sepotong kayu dan berenang sampai ke pantai Portugal.' },
+    idea: { title: 'Ide Besar',
+      text: 'Columbus ingin mencapai Asia dengan berlayar ke barat. Ia benar bahwa Bumi bulat, tetapi ia mengira Bumi jauh lebih kecil.' },
   },
 });

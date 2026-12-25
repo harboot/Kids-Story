@@ -18,6 +18,7 @@ export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'w
 export const PEOPLE = Object.freeze({
   christopher: Object.freeze({ name: 'Christopher', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#5a3a26', reactions: Object.freeze(['wave', 'cheer']) }),
   columbus: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#eebd98', barefoot: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  mapman: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f5a9a', bottom: '#8a3a32', shoes: '#4a2e22', reactions: Object.freeze(['wave', 'cheer']) }),
   fisher: Object.freeze({ name: 'Fisherman', height: 1.95, headSize: 1.15, skin: '#c98a62', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#d8703a', bottom: '#3f5a78', shoes: '#4a2e22', beard: true, reactions: Object.freeze(['wave', 'cheer']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
@@ -41,7 +42,11 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
   mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
   for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, cream, Math.sin(a) * .11 * k, .225 * k, Math.cos(a) * .09 * k, .045 * k, .025 * k, .04 * k, chest); }
-  if (id === 'columbus') { // still in his sailing shirt, with a sash
+  if (id === 'mapman') { // a soft velvet cap and a dark sash
+    mesh(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2), red, 0, .18 * h, -.012 * h, .14 * h, .085 * h, .13 * h, head);
+    mesh(new THREE.CylinderGeometry(1, 1, .022 * h, 16), gold, 0, .181 * h, -.012 * h, .142 * h, 1, .132 * h, head);
+    mesh(new THREE.CylinderGeometry(.196 * k, .2 * k, .05 * k, 14), red, 0, .1 * k, 0, 1, 1, .77, hips);
+  } else if (id === 'columbus') { // still in his sailing shirt, with a sash
     mesh(new THREE.CylinderGeometry(.196 * k, .2 * k, .05 * k, 14), red, 0, .1 * k, 0, 1, 1, .77, hips);
     mesh(round, red, .17 * k, -.02 * k, .06 * k, .04 * k, .13 * k, .03 * k, hips);
   } else if (id === 'christopher') { // a red sailor's cap with a feather, and a satchel
