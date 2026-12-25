@@ -22,4 +22,5 @@ export const storyTitles = Object.freeze({
   'ugly-duckling': Object.freeze({ id: 'Anak Itik Buruk Rupa' }),
   aladdin: Object.freeze({ id: 'Aladdin dan Lampu Ajaib' }),
   cinderella: Object.freeze({ id: 'Cinderella' }),
+  newton: Object.freeze({ id: 'Isaac Newton dan Apel yang Jatuh' }),
 });
