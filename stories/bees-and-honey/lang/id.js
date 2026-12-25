@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Akhirnya sampai di rumah! Bibi memberikan nektar kepada saudari-saudarinya, lalu mereka mengopernya dari lebah ke lebah.' },
     fanning: { title: 'Sayap-Sayap yang Sibuk',
       text: 'Semalaman para lebah mengipaskan sayapnya. Nektar makin kental dan keemasan. Nektar berubah menjadi madu!' },
+    wax: { title: 'Tutup dari Lilin',
+      text: 'Madunya sudah jadi. Bibi menutup kamar kecil bersegi enam itu dengan tutup dari lilin.' },
   },
 });

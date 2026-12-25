@@ -97,6 +97,13 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Tetes di tongkat madu Titi (`lift`) menunjukkan encer lalu kental.
 - `WONDERS`: `cloud`, `galaxy`, `crown`.
 
+### Scene 9: A Lid of Wax (`wax`)
+
+- File: `wax-scene.js`, `treasury.js`, `treasury-friends.js`.
+- Aula segi enam di pagi hari: dinding genap berupa jendela terbuka (`wallAt`), dinding ganjil gambar kaca madu (`PICTURES`).
+- `ROOMS` adalah enam kamar besar. Kamar 0 ditutup Bibi, 1 sampai 3 oleh lebah pembangun, 4 tempat Titi, 5 sudah tertutup. `room.lid` mengecilkan madu yang terbuka, `room.mark` memunculkan segel bunga, `hall.seal` menutup kamar kecil di lantai.
+- `WONDERS`: `carousel`, `stairs`, `wings`.
+
 ## Belum dikerjakan
 
-- Scene 9 dan 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

@@ -31,6 +31,9 @@ export const PASS = theme(4, [F, C, Dm, C, F, Am, G, C],
 /** Fanning: a lullaby for a night shift. */
 export const HUSH = theme(4, [C, Em, F, C, Am, F, Dm, G],
   '76 - 79 - | 83 - 79 76 | 77 - 81:.5 79:.5 77 | 76:3 - | 72 - 76 81 | 84 81 77 - | 74:.5 77:.5 81 77 74 | 79:3 -');
+/** Wax: six steps and a click, like the sides of a room. */
+export const LIDS = theme(4, [C, G, Am, F, C, Dm, G, C],
+  '72:.5 74:.5 76:.5 77:.5 79 84 | 83:3 - | 81:.5 79:.5 76:.5 74:.5 72 76 | 77:3 - | 84 - 79 76 | 77:.5 79:.5 81 - 77 | 79:.5 77:.5 74 71 74 | 72:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -89,5 +92,12 @@ export const MUSIC = Object.freeze({
     play(HUSH, lead('flute', .44), ripple('harp', .24), bass(.38), twinkle(.08)),
     play(BIBI, lead('clarinet', .44), ripple('guitar', .22), second('strings', .16), bass(.4)),
     play(HUSH, lead('voice', .4), second('horn', .14), ripple('harp', .26), bass(.4), twinkle(.09)),
+  ] }),
+  // Lids of wax in the morning sun.
+  wax: piece({ beat: .4, room: .22, sections: [
+    play(LIDS, lead('marimba', .8), bass(.4), tap(.09)),
+    play(LIDS, lead('clarinet', .46), plucks(.34), bass(.44), shaker(.07)),
+    play(BIBI, lead('flute', .46), ripple('harp', .26), second('strings', .16), bass(.44), tap(.1)),
+    play(LIDS, lead('fiddle', .4), second('horn', .16), strum(.24), bass(.46), twinkle(.1)),
   ] }),
 });
