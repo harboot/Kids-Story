@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { planTests, readStories, readTests, testCommands } from '../scripts/test-plan.mjs';
+import { STORIES_PER_PART, planTests, readStories, readTests, testCommands } from '../scripts/test-plan.mjs';
+import { storyMetadata } from '../stories/catalog.js';
 
 const quick = (...changed) => planTests({ mode: 'quick', changed });
 
@@ -12,7 +13,7 @@ test('a quick test of one story runs its tests and leaves the other stories out'
   for (const name of Object.keys(readTests()).filter(file => file.startsWith('tests/nezha'))) assert.ok(plan.files.includes(name), name);
   assert.ok(!plan.files.some(file => /pinocchio|rapunzel|dinosaur/.test(file)));
   assert.deepEqual(plan.catalog, ['ar-shadow', 'performance-budget', 'stories', 'story-helpers', 'story-notes', 'story-replay', 'story-text'].map(name => `tests/${name}.test.mjs`));
-  const skip = testCommands(plan, '1/2')[1].find(arg => arg.startsWith('--test-skip-pattern='));
+  const skip = testCommands(plan, 'test-app')[1].find(arg => arg.startsWith('--test-skip-pattern='));
   assert.match(skip, /pinocchio/);
   assert.doesNotMatch(skip, /nezha/);
 });
@@ -41,12 +42,33 @@ test('looks, tooling and a single test file need only the fast checks and the te
 test('the deploy runs no tests for only pictures, CSS and notes, and picks quick or full for the rest', () => {
   const auto = (changed, deleted) => planTests({ mode: 'auto', changed, deleted });
   const none = auto(['stories/nezha/thumbnail.webp', 'style.css', 'README.md', 'sw.js']);
-  assert.deepEqual([none.mode, none.shards, testCommands(none).length], ['none', 0, 0]);
+  assert.deepEqual([none.mode, none.parts.length, testCommands(none).length], ['none', 0, 0]);
   assert.deepEqual(auto(['style.css', 'stories/nezha/dragon.js']), quick('style.css', 'stories/nezha/dragon.js'));
   assert.equal(auto(['style.css', 'core/audio.js']).mode, 'full');
-  assert.ok(auto(['thumbnail.jpg'], ['thumbnail.jpg']).shards > 0, 'a deleted picture may still be in use');
+  assert.ok(auto(['thumbnail.jpg'], ['thumbnail.jpg']).parts.length > 0, 'a deleted picture may still be in use');
   assert.equal(auto(undefined).mode, 'full', 'nothing to compare with');
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
+});
+
+test('test-1 has the first ten stories of Choose Story, test-2 the next ten, and test-app the rest', () => {
+  const order = Object.keys(storyMetadata), { parts } = planTests({ mode: 'full' }), app = parts.at(-1);
+  assert.equal(STORIES_PER_PART, 10);
+  assert.deepEqual(parts.slice(0, -1).flatMap(part => part.stories), order);
+  parts.slice(0, -1).forEach((part, i) => { assert.equal(part.name, `test-${i + 1}`); assert.deepEqual(part.stories, order.slice(i * 10, i * 10 + 10)); });
+  assert.equal(app.name, 'test-app');
+  assert.ok(app.files.includes('tests/score.test.mjs') && app.files.includes('tests/stories.test.mjs'));
+  assert.deepEqual(parts.flatMap(part => part.files).sort(), Object.keys(readTests()), 'every test file runs once');
+
+  const small = planTests({ mode: 'stories', changed: ['stories/columbus/index.js', 'stories/pinocchio/index.js'] });
+  assert.deepEqual(small.parts.map(part => part.name), ['test-1', 'test-app']);
+  assert.deepEqual(small.parts[0].stories, ['pinocchio', 'columbus']);
+  assert.deepEqual(small.parts.flatMap(part => part.files).sort(), small.files);
+  assert.deepEqual(testCommands(small, 'test-1'), [['--test', ...small.parts[0].files]]);
+  assert.throws(() => testCommands(small, 'test-9'), /no part/);
+
+  // An eleventh story opens a new part by itself.
+  const eleven = planTests({ mode: 'stories', changed: order.slice(0, 11).map(id => `stories/${id}/index.js`) });
+  assert.deepEqual(eleven.parts.map(part => part.stories.length), [10, 1, 0]);
 });
 
 test('Small Test leaves the other stories out, also when shared code changed', () => {
@@ -56,7 +78,7 @@ test('Small Test leaves the other stories out, also when shared code changed', (
   assert.match(plan.reason, /not tested in the other stories: core\/audio\.js, story\.js, stories\/catalog\.js$/);
   assert.deepEqual(stories(['stories/nezha/dragon.js']), alone);
   assert.deepEqual(stories(['core/audio.js']).stories, []);
-  assert.ok(stories(['core/audio.js']).shards > 0, 'the fast checks still run');
+  assert.ok(stories(['core/audio.js']).parts.length > 0, 'the fast checks still run');
   assert.equal(stories(['style.css']).mode, 'none');
 });
 
