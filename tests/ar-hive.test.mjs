@@ -28,6 +28,7 @@ test('the hive is 80 cm high and hangs free; branch and flower stand on the real
   const { content, object, room, find } = setup(); room.position.set(0, 0, 0); room.rotation.y = 0; room.updateMatrixWorld(true);
   const box = name => new THREE.Box3().setFromObject(find(name), true); assert.ok(Math.abs(box('AR branch').max.y - AR_HIVE_HEIGHT) < .01);
   for (const name of ['AR branch', 'AR flower']) assert.ok(Math.abs(box(name).min.y) < .015, name); assert.ok(box('AR open hive').min.y > .15 && box('AR open hive').max.y < AR_HIVE_HEIGHT);
+  const flower = box('AR flower'), hive = box('AR open hive'); assert.ok(flower.max.y < hive.min.y && flower.min.z > hive.max.z - .02 && Math.abs(flower.min.x + flower.max.x) < .05, 'a low flower in front of the hive (user, 2026-12-25)');
   let meshes = 0; object.traverse(node => { if (node.isMesh) meshes++; assert.ok(!/hit area/i.test(node.name), node.name); }); assert.ok(meshes < 160, `${meshes} meshes`); assert.equal(content.onTap, undefined);
 });
 
