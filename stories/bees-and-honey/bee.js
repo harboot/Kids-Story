@@ -20,10 +20,11 @@ export const TITI = Object.freeze({ name: 'Titi', size: .72, leaf: 0x58b04a, col
  * A bee facing +z, her middle at the origin of `object`. Channels, all 0..1 unless noted:
  * `rear` (on four feet .. upright), `flap`, `walk`, `sleep` (eyes shut), `open` (mouth),
  * `wave` (one arm), `cheer` (both arms), `bow`, `pitch`, `roll`, `look` and `nod` (radians). With the option `drinks` also `straw` (her tongue
- * reaches straight down, .84 long) and `full` (her honey tummy glows and grows).
+ * reaches straight down, .84 long) and `full` (her honey tummy glows and grows);
+ * with `dusty` also `pollen` (golden dust on her fur and a ball of it on each back leg).
  * `update(dt)` draws her. `tilt` is her body, `head` her head.
  */
-export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors = {}, scarf, flower, leaf, crown = false, parts = 3, drinks = false } = {}) {
+export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors = {}, scarf, flower, leaf, crown = false, parts = 3, drinks = false, dusty = false } = {}) {
   const { mesh, round, matte } = kit, tint = { ...PALETTE, ...colors };
   const fur = matte(tint.fur), stripe = matte(tint.stripe), white = matte(0xffffff), cream = matte(tint.collar);
   const object = addGroup(THREE, parent, name), tilt = addGroup(THREE, object, 'Bee body');
@@ -74,6 +75,13 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
     mesh(new THREE.CylinderGeometry(.034, .028, .42, 5).translate(0, -.21, 0), stripe, 0, 0, 0, 1, 1, 1, leg); mesh(round, stripe, 0, -.43, .03, .06, .045, .08, leg);
     legs.push({ leg, s, beat: (s > 0 ? 0 : Math.PI) + i * Math.PI });
   }
+  const golden = [];
+  if (dusty) {
+    const gold = lambert(THREE, 0xffc21a, { emissive: 0x5a3a00 }), add = (x, y, z, r, parent) => { const grain = mesh(round, gold, x, y, z, r, r, r, parent); grain.name = 'Pollen'; golden.push({ grain, r }); };
+    for (const { leg, s } of [legs[1], legs[3]]) add(s * .07, -.27, 0, .16, leg);
+    for (const [x, y, z] of [[-.3, .2, .26], [.13, .32, .24], [.34, .06, .22], [-.36, -.1, .2], [.05, .4, .06], [.2, -.24, .28]]) add(x, y, z, .05, head);
+    for (const [x, y, z] of [[.2, -.2, .22], [-.16, -.25, .2], [-.3, -.05, .12], [.04, -.33, .06], [.28, .1, .08], [-.12, .28, 0]]) add(x, y, z, .055, tilt);
+  }
   const arms = [-1, 1].map(s => {
     const arm = addGroup(THREE, tilt, 'Bee arm', s * .27, -.04, .16);
     mesh(new THREE.CylinderGeometry(.036, .032, .36, 5).translate(0, -.18, 0), stripe, 0, 0, 0, 1, 1, 1, arm); mesh(round, stripe, 0, -.39, 0, .07, .07, .07, arm);
@@ -87,7 +95,7 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
   });
 
   let time = 0, beat = 0, steps = 0, beating = 0; // `beating` follows `flap`, so wings never snap open
-  const REST = Object.freeze({ rear: 0, flap: 0, walk: 0, sleep: 0, open: 0, straw: 0, full: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
+  const REST = Object.freeze({ rear: 0, flap: 0, walk: 0, sleep: 0, open: 0, straw: 0, full: 0, pollen: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   const bee = {
     object, tilt, head, ...REST,
     update(dt) {
@@ -100,6 +108,7 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
       mouth.scale.set(.06, Math.max(.001, .085 * bee.open), .04); mouth.visible = bee.open > .02;
       if (tongue) { tongue.visible = bee.straw > .01; tongue.scale.y = Math.max(.01, .84 * bee.straw * (1 + .03 * Math.sin(time * 9) * bee.straw)); tongue.rotation.x = -(tilt.rotation.x + head.rotation.x); }
       if (tummy) { tummy.visible = bee.full > .02; tummy.scale.setScalar(Math.max(.01, .3 + .2 * bee.full + .012 * Math.sin(time * 3))); }
+      for (const { grain, r } of golden) { grain.visible = bee.pollen > .02; grain.scale.setScalar(Math.max(.001, r * bee.pollen)); }
       for (const { feeler, s } of feelers) feeler.rotation.set(.3 + .1 * Math.sin(time * 1.6 + s) + .5 * bee.sleep, 0, -s * (.35 + .08 * Math.sin(time * 1.2)));
       chain.forEach((part, i) => { part.rotation.x = .05 * Math.sin(time * 1.5 - i * .6) + (i ? .1 : 0) * bee.rear; });
       for (const { leg, s, beat: start } of legs) leg.rotation.set(lean * .95 - .5 * bee.bow + .42 * bee.walk * Math.sin(steps + start) + .5 * flap * (1 - bee.rear), 0, s * .22);

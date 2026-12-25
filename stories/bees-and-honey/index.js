@@ -2,6 +2,7 @@ import { createFlightScene } from './flight-scene.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import { createNectarScene } from './nectar-scene.js';
+import { createPollenScene } from './pollen-scene.js';
 import id from './lang/id.js';
 
 export default {
@@ -12,6 +13,7 @@ export default {
       { id: 'morning', build: createMorningScene },
       { id: 'flight', build: createFlightScene },
       { id: 'nectar', build: createNectarScene },
+      { id: 'pollen', build: createPollenScene },
     ] };
   },
 };

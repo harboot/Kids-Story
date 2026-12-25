@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { TAU, chance, createInstances, lambert } from './props.js';
+import { limbShape } from './woods.js';
 
 // The great old tree where the bees live: round golden hives hang from its branches. The
 // tree uses the space of Bibi's own hive (atHive in yard.js): the hive hangs over the
@@ -31,9 +32,7 @@ export function createNest(THREE, parent, kit, { name = 'Hanging hive', at: [x, 
 export function createHiveTree(THREE, parent, kit, groundAt) {
   const { mesh, round, matte } = kit, tree = addGroup(THREE, parent, 'Hive tree'), bark = matte(0x6e4c36), pale = matte(0x855e42), T = TRUNK;
   const limb = (points, thick, thin, look = bark) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), shape = new THREE.TubeGeometry(curve, 14, 1, 8), at = shape.attributes.position, center = new THREE.Vector3();
-    for (let i = 0; i <= 14; i++) { curve.getPointAt(i / 14, center); const r = thick + (thin - thick) * i / 14; for (let k = 0; k <= 8; k++) { const n = i * 9 + k; at.setXYZ(n, center.x + (at.getX(n) - center.x) * r, center.y + (at.getY(n) - center.y) * r, center.z + (at.getZ(n) - center.z) * r); } }
-    shape.computeVertexNormals(); return mesh(shape, look, 0, 0, 0, 1, 1, 1, tree);
+    return mesh(limbShape(THREE, points, thick, thin), look, 0, 0, 0, 1, 1, 1, tree);
   };
   const low = groundAt(T.x, T.z);
   limb([[T.x, low - .5, T.z], [T.x + .5, 5, T.z + .3], [T.x - .3, 10, T.z], [T.x, T.height + 4, T.z - .4]], 2.7, 1.5);

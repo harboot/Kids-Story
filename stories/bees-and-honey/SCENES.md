@@ -55,6 +55,15 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Lebah dengan opsi `drinks` punya lidah (`straw`) dan perut madu (`full`). Lidah selalu lurus ke bawah.
 - `WONDERS`: `drink`, `ride`, `fountain`.
 
+### Scene 4: Golden Dust (`pollen`)
+
+- File: `pollen-scene.js`, `orchard.js`, `orchard-life.js`, `blossom.js`.
+- Bibi di atas dahan pohon apel tua, setinggi `BOUGH`; kebun apel yang berbunga ada di bawahnya. Posisi bunga ada di `FLOWERS`, kuncup di `BUDS`.
+- `blossom.js`: `createBlossom` (`open`, `shed`) dan `createApple` (`ripe`, `drop`, `wobble`). Kulit apel berubah warna, jadi memakai `userData.recolors`.
+- Lebah dengan opsi `dusty` punya serbuk sari di bulu dan kaki belakang (`pollen` 0..1).
+- `limbShape` (dahan) sekarang di `woods.js`, dipakai juga oleh `hivetree.js`.
+- `WONDERS`: `wreath`, `apple`, `whirl`.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 5 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
