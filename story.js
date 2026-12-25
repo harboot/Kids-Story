@@ -116,6 +116,12 @@ export const stories = {
     thumbnail: asset('./assets/harboot-story-logo.webp'),
     loadModule: () => import('./stories/bees-and-honey/index.js'),
   },
+  columbus: {
+    ...storyMetadata.columbus,
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/columbus/index.js'),
+  },
   aladdin: {
     ...storyMetadata.aladdin,
     // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
