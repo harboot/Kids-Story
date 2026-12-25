@@ -62,6 +62,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `deck.js`: `setNight(0..1)` mengubah langit, lampu, dan bintang; `setLand(0..1)` memunculkan pantai.
 - Rodrigo berdiri di keranjang pengintai (grup terangkat), bukan bagian dari `createCrowd`.
 
+### Scene 7: The Island of Guanahani (`island`)
+
+- 12 Oktober 1492, dari sisi orang Taíno: tokoh utama scene adalah anak Taíno, bukan Columbus. Anak itu rekaan, tanpa nama.
+- Orang Taíno digambar hormat: kain katun, kalung kerang, ikat kepala (`look.island` di `people.js`). Jangan gambar mereka sebagai orang liar atau takut, dan jangan pakai senjata.
+- `island.js`: pantai, `bohío`, palem; `island-friends.js`: kano, hamaka, roti singkong.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

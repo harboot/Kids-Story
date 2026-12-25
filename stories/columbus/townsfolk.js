@@ -71,3 +71,15 @@ export const DECK_FOLK = Object.freeze([
   { id: 'shipboy', look: townLook('child', 2, '#e8503a'), path: circle(-5.6, 7, 1.5), speed: 1.6, holds: 'fish' },
   { id: 'helmsman', look: townLook('man', 6, '#2f6a8a'), at: [2.6, 6.6], yaw: Math.PI, habit: 'haul' },
 ]);
+// The Taíno village on Guanahani, busy with its own morning.
+const taino = (kind, n, tint, extra = {}) => townLook(kind, n, tint, { skin: ['#b8764c', '#a86a42', '#c08258'][n % 3], hair: '#1c1416', top: ['#b8764c', '#a86a42', '#c08258'][n % 3], bottom: ['#b8764c', '#a86a42', '#c08258'][n % 3], shoes: ['#b8764c', '#a86a42', '#c08258'][n % 3], barefoot: true, island: true, beard: false, bare: false, style: kind === 'woman' ? 'bun' : 'short', wrap: tint, ...extra });
+export const ISLAND_FOLK = Object.freeze([
+  { id: 'spinner', look: taino('woman', 0, '#f4ead2'), at: [-8.6, 1.2], yaw: 1.7, habit: 'weave', seated: true },
+  { id: 'canoemaker', look: taino('man', 1, '#e8d8b0'), at: [8.8, -1.4], yaw: -1.6, habit: 'hammer' },
+  { id: 'fisherman', look: taino('man', 2, '#f4ead2'), path: [[-12, -5], [-6.4, -6.6], [-6.8, -5.2], [-11.6, -3.8]], speed: .9, holds: 'fish' },
+  { id: 'baker', look: taino('woman', 1, '#e8d8b0'), at: [-7.8, 6], yaw: 2.3, habit: 'weave' },
+  { id: 'gatherer', look: taino('woman', 2, '#f0e0c0'), path: [[5.6, 7.4], [11, 5.4], [11.6, 7.4], [6.2, 9.4]], speed: .8, holds: 'basket' },
+  { id: 'elder', look: taino('man', 0, '#d8c8a0', { hair: '#9a9490' }), at: [7.4, 2.6], yaw: -2 },
+  { id: 'runner', look: taino('child', 1, '#f4ead2'), path: circle(.5, 11.6, 1.7), speed: 2.1 },
+  { id: 'friend', look: taino('child', 2, '#f0e0c0'), path: circle(-10, -.4, 1.4), speed: 1.8 },
+]);

@@ -54,6 +54,11 @@ export const SOUNDS = Object.freeze({
   land: [tone(62, 69, .3, .05, 0, .02), tone(69, 74, .8, .05, .34, .03), ...bell([74, 78, 81, 86], .022, { step: .12, duration: 1.2 })],
   stars: bell([84, 88, 91, 95, 96], .016, { step: .16, duration: 1.1 }),
   quill: Array.from({ length: 8 }, (_, i) => noise(84 + i % 3 * 3, 90, .09, .02, i * .16, .5, .02)),
+  surf: [noise(44, 60, 1.5, .032, 0, .5, .8), noise(42, 56, 1.7, .026, 1.1, .5, .9)],
+  parrot: [tone(88, 81, .14, .03, 0, .01), tone(91, 84, .16, .03, .2, .01), tone(86, 93, .2, .026, .46, .02)],
+  drum: Array.from({ length: 8 }, (_, i) => tone(43 + (i % 4 === 0 ? 0 : 5), 36, .16, i % 4 ? .026 : .044, i * .23, .006)),
+  beads: bell([93, 96, 91, 98, 95], .012, { step: .08, duration: .45 }),
+  conch: [tone(55, 57, 1.1, .04, 0, .2), tone(62, 62, .9, .02, .2, .25)],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
