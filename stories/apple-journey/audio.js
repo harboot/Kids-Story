@@ -52,6 +52,7 @@ export const SOUNDS = Object.freeze({
   blanket: [tone(60, 67, .6, .028, 0, .1), tone(67, 60, .7, .026, .55, .1)],
   burp: [tone(38, 50, .28, .05, 0, .03), tone(48, 36, .34, .042, .24, .03)],
   tickle: Array.from({ length: 12 }, (_, i) => tone(76 + i * 5 % 9, 83 + i * 5 % 9, .06, .02, i * .11, .006)),
+  guard: [tone(60, 60, .14, .032, 0, .01), tone(64, 64, .14, .032, .18, .01), tone(67, 67, .34, .032, .36, .02)],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
