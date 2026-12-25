@@ -49,11 +49,24 @@ test('the deploy runs no tests for only pictures, CSS and notes, and picks quick
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
 });
 
-test('the deploy offers Test and Deploy, and a release without tests is never the base of the next test', () => {
+test('Small Test leaves the other stories out, also when shared code changed', () => {
+  const stories = changed => planTests({ mode: 'stories', changed });
+  const plan = stories(['stories/nezha/dragon.js', 'core/audio.js', 'story.js', 'stories/catalog.js']), alone = quick('stories/nezha/dragon.js');
+  assert.deepEqual([plan.mode, plan.stories, plan.files, plan.catalog], ['quick', ['nezha'], alone.files, alone.catalog]);
+  assert.match(plan.reason, /not tested in the other stories: core\/audio\.js, story\.js, stories\/catalog\.js$/);
+  assert.deepEqual(stories(['stories/nezha/dragon.js']), alone);
+  assert.deepEqual(stories(['core/audio.js']).stories, []);
+  assert.ok(stories(['core/audio.js']).shards > 0, 'the fast checks still run');
+  assert.equal(stories(['style.css']).mode, 'none');
+});
+
+test('the deploy offers three choices, and Full Test never compares with a release that was not fully tested', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /options: \[Test, Deploy\]\n\s+default: Test\n/);
-  const untested = /^run-name: .*inputs\.mode == 'Deploy' && '([^']+)'/m.exec(workflow)[1];
-  assert.ok(workflow.includes(`select(.display_title != "${untested}")`), 'the plan job knows such a release by its name');
+  assert.match(workflow, /options: \[Full Test, Small Test, Deploy Only\]\n\s+default: Full Test\n/);
+  const [, untested, partly] = /^run-name: .*inputs\.mode == 'Deploy Only' && '([^']+)' \|\| inputs\.mode == 'Small Test' && '([^']+)'/m.exec(workflow);
+  // The plan job knows such releases by their names.
+  assert.ok(workflow.includes(`mode=auto\n          skip='["${untested}", "${partly}"]'`));
+  assert.ok(workflow.includes(`mode=stories\n            skip='["${untested}"]'`));
 });
 
 test('stories do not import one another, so testing the changed story is enough', () => {
