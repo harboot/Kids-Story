@@ -69,6 +69,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - Ruang dan sungainya dibuat `createStomach` dengan warna sendiri; perahunya `createBoat` dari scene 6.
 - `heart-friends.js` — `beatAt` (detak "dug-dug"), empat pintu berkatup, dan `set.hold(valves, run)`.
 
+### Scene 8: The Clever Brain (`brain`)
+
+- `brain.js` — `createBrain` (jalur saraf ke tiap teman, `brain.busy` kuatnya kilatan) dan `createIdea`.
+- `brain-friends.js` — sel saraf di luar jarak putar kamera (`brainGround`).
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 9 dan 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

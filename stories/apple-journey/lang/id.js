@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Ayo naik! Pipo menumpang perahu bulat merah menyusuri sungai yang mengalir ke seluruh tubuh.' },
     heart: { title: 'Dug, Dug, Jantung',
       text: 'Dug-dug, dug-dug! Jantung yang kuat memompa sungai itu siang dan malam, bahkan saat kamu tidur.' },
+    brain: { title: 'Otak Pintar',
+      text: 'Di otak yang pintar, lampu-lampu kecil berkelip. Pipo membawa tenaga untuk berpikir, bermimpi, dan mengingat.' },
   },
 });
