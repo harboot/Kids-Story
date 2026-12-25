@@ -1,5 +1,10 @@
 // "Isaac Newton and the Falling Apple": the true life of a boy who kept asking why
 // (notes in stories/newton/SCENES.md). Miller, a made-up little mouse, is in every scene.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole life of Isaac Newton and discover true facts about him.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'tiny-baby',
   title: 'The Tiny Baby',
@@ -40,6 +45,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'memories',
   title: 'Under the Apple Trees',
   text: 'Old Isaac tells his friend about the apple. It all began with one little question: why?',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
   canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });

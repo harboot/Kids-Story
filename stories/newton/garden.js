@@ -110,6 +110,44 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
   const drift = time => { for (let i = 0; i < 36; i++) { const a = hash2(i, 41) * TAU + .12 * Math.sin(time * .5 + i), r = 3.4 + 5 * hash2(i, 42); flies.put(i, [Math.sin(a) * r, .5 + 2 * hash2(i, 43) + .25 * Math.sin(time + i), Math.cos(a) * r], .025 + .015 * Math.sin(time * 3 + i)); } };
   drift(0);
 
+  // The stars he knows by name, joined by fine lines, all round the sky.
+  const spark = new THREE.MeshBasicMaterial({ color: 0xfffbe0, fog: false }), thread = new THREE.MeshBasicMaterial({ color: 0x8fb0f0, fog: false, transparent: true, opacity: .7 });
+  const along = new THREE.Vector3(1, 0, 0), sky = addGroup(THREE, scene, 'Constellations');
+  for (const [name, azimuth, elevation, points, lines] of [
+    ['Orion', 3.14, .3, [[-4, 7], [4, 6], [-1.5, 0], [0, .4], [1.5, .8], [-3, -7], [5, -6]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1]]],
+    ['Big Dipper', 2.45, .34, [[-9, 2], [-5, 3], [-2, 1.5], [1, 0], [2, -3.5], [7, -3], [7.5, 1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]],
+    ['Cassiopeia', 3.85, .36, [[-7, 2], [-3.5, -2], [0, 1], [3.5, -2.5], [7, 2.5]], [[0, 1], [1, 2], [2, 3], [3, 4]]],
+    ['Cygnus', 1.3, .33, [[0, 7], [0, 2], [0, -7], [-6, 1], [6, 3]], [[0, 1], [1, 2], [3, 1], [1, 4]]],
+    ['Leo', 5.1, .3, [[-7, -2], [-2, -1], [5, -2], [6, 2], [3, 4], [1, 2], [-2, 2]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]],
+    ['Scorpius', .1, .28, [[5, 6], [3, 3], [1, 2], [0, -1], [-1, -4], [-4, -5], [-6, -3], [-5, -1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]],
+  ]) {
+    const figure = addGroup(THREE, sky, name, Math.sin(azimuth) * 78 * Math.cos(elevation), 78 * Math.sin(elevation), Math.cos(azimuth) * 78 * Math.cos(elevation));
+    figure.lookAt(0, 0, 0);
+    for (const [x, y] of points) mesh(new THREE.OctahedronGeometry(1, 0), spark, x, y, 0, .55, .55, .55, figure);
+    for (const [a, b] of lines) { const [ax, ay] = points[a], [bx, by] = points[b], dx = bx - ax, dy = by - ay; mesh(box, thread, (ax + bx) / 2, (ay + by) / 2, 0, Math.hypot(dx, dy), .09, .09, figure).quaternion.setFromUnitVectors(along, new THREE.Vector3(dx, dy, 0).normalize()); }
+  }
+  // Nothing of the lawn is left bare: flower beds, bushes, stepping stones, mushrooms, a
+  // bench, a little pond and a ring of trees beyond the hedge.
+  const petals = [0xf4ecc8, 0xd8a0e8, 0x90c0ff, 0xffa0a0, 0xffd860].map(tint => matte(tint, { emissive: new THREE.Color(tint).multiplyScalar(.3).getHex() }));
+  const clear = (x, z) => z > R.wall + 1 && !gardenGround(x, z) && Math.hypot(x + .5, z - .3) > 3;
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.4, r = 4 + 9.5 * ((i * .618) % 1), x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (!clear(x, z)) continue;
+    if (i % 3 === 0) { mesh(round, leaf[i % 2], x, .28, z, .55, .4, .5); for (let j = 0; j < 5; j++) mesh(round, petals[(i + j) % 5], x + .4 * Math.cos(j * 1.26), .55, z + .4 * Math.sin(j * 1.26), .08, .06, .08); }
+    else if (i % 3 === 1) for (let j = 0; j < 9; j++) { const bx = x + .55 * Math.cos(j * 2.4) * (j / 9), bz = z + .55 * Math.sin(j * 2.4) * (j / 9); mesh(box, leaf[j % 2], bx, .12, bz, .03, .24, .03); mesh(round, petals[(i + j) % 5], bx, .27, bz, .09, .06, .09); }
+    else for (const [dx, s] of [[0, 1], [.28, .65], [-.2, .5]]) { mesh(drum(.05, .07, .22, 6), matte(0xf0e8d0), x + dx, .11 * s, z + dx * .5, s, s, s); mesh(round, matte(0xd8604a), x + dx, .25 * s, z + dx * .5, .17 * s, .1 * s, .17 * s); }
+  }
+  for (let i = 0; i < 9; i++) mesh(drum(.34, .38, .05, 9), stone[i % 3], 1.4 + i * .55 + .2 * (i % 2), .03, 2.6 + i * .8);
+  mesh(drum(1.7, 1.8, .06, 26), matte(0x3a5a9a, { emissive: 0x10205a }), -6.4, .04, 5.4);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; mesh(round, stone[i % 3], -6.4 + Math.sin(a) * 1.8, .1, 5.4 + Math.cos(a) * 1.8, .28, .16, .28); }
+  for (const [dx, dz] of [[-.5, .3], [.6, -.4], [.1, .8]]) mesh(drum(.26, .26, .03, 12), leaf[1], -6.4 + dx, .09, 5.4 + dz);
+  mesh(box, wood, 6.4, .5, 4, .8, .12, 2.2); mesh(box, wood, 6.8, .95, 4, .12, .6, 2.2); for (const dz of [-.9, .9]) mesh(box, dark, 6.4, .25, 4 + dz, .7, .5, .14);
+  for (let i = 0; i < 26; i++) {
+    const a = i / 26 * TAU, r = 15.5 + 5 * hash2(i, 51), x = Math.sin(a) * r, z = Math.cos(a) * r, s = 1 + .5 * hash2(i, 52);
+    if (z < R.wall) continue;
+    mesh(drum(.16, .26, 1.5, 7), dark, x, .75 * s, z, s, s, s); for (const [dx, dy, k] of [[0, 2.1, 1.1], [.6, 1.7, .75], [-.55, 1.8, .7]]) mesh(round, leaf[i % 2], x + dx * s, dy * s, z, k * s, k * s * .9, k * s);
+  }
+
   let time = 0;
   return { targets: props.targets, update(dt) { time += dt; props.update(dt); twinkle(time); drift(time); }, reset() { time = 0; props.reset(); twinkle(0); drift(0); } };
 }
