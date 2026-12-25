@@ -4,6 +4,7 @@ import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import { createNectarScene } from './nectar-scene.js';
 import { createPollenScene } from './pollen-scene.js';
+import { createRainScene } from './rain-scene.js';
 import id from './lang/id.js';
 
 export default {
@@ -16,6 +17,7 @@ export default {
       { id: 'nectar', build: createNectarScene },
       { id: 'pollen', build: createPollenScene },
       { id: 'dance', build: createDanceScene },
+      { id: 'rain', build: createRainScene },
     ] };
   },
 };

@@ -73,6 +73,14 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Empat saudari menunggu di lantai (jarak `HOME`), di bawah lingkaran kamera; jangan taruh benda lebih tinggi dari 1,6 di sana.
 - `WONDERS`: `ring`, `meadow`, `ball`.
 
+### Scene 6: Here Comes the Rain (`rain`)
+
+- File: `rain-scene.js`, `raingarden.js`, `rain-friends.js`.
+- Bibi berteduh di batu (`ROCK`) di tengah kolam, di bawah daun raksasa (`LEAF`). Daunnya lebih tinggi dari kamera, jadi tidak menutupi Bibi.
+- `createRainGarden`: `rain` (deras hujan) dan `clear` (matahari dan pelangi) mengubah kabut, langit, awan, dan lampu sekaligus.
+- Benda di kolam harus lebih rendah dari batu; bebek berenang di lingkaran kecil di depan batu supaya tidak menabrak daun teratai.
+- `WONDERS`: `bubble`, `tune`, `rainbow`.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 7 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
