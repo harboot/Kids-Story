@@ -61,6 +61,9 @@ export const SOUNDS = Object.freeze({
   conch: [tone(55, 57, 1.1, .04, 0, .2), tone(62, 62, .9, .02, .2, .25)],
   creak: [tone(38, 33, .7, .045, 0, .08), noise(36, 44, .5, .03, .5, .5, .1), tone(41, 36, .6, .034, .9, .06)],
   paddle: Array.from({ length: 5 }, (_, i) => noise(58, 72, .28, .024, i * .42, .5, .08)),
+  rain: [noise(78, 70, 2.4, .022, 0, .5, .9), noise(82, 74, 2.6, .018, 1.6, .5, .9), ...bell([88, 83], .008, { step: .7, duration: .6 })],
+  soft: bell([62, 69, 65], .018, { step: .34, duration: 1.5 }),
+  grow: bell([67, 71, 74, 79], .016, { step: .22, duration: 1.2 }),
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 

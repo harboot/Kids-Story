@@ -73,6 +73,10 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Malam Natal 1492, Hispaniola. Tokoh utama: Guacanagarí, pemimpin Taíno (tokoh nyata); Columbus di sampingnya.
 - Pantai memakai `island.js`; `reef-friends.js`: langit malam, kapal miring di karang, kano, muatan.
 
+### Scene 9: What Was Not Fair (`unfair`)
+
+- Desa Taíno sepi saat hujan lembut. Aturan scene: tanpa kekerasan, tanpa ketukan lucu, tanpa suara sorak, wajah `mood: 'sad'`, tidak ada Columbus.
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

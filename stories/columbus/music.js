@@ -46,6 +46,10 @@ const ISLAND = theme(4, [C, F, C, G, Am, F, Dm, C],
 const HELP = theme(4, [F, C, Dm, C, F, G, Em, C],
   '69 72 77 76 | 76:2 72 67 | 69 74 77 74 | 76:3 -:1 | 77:1.5 76:.5 72 69 | 71 74 79 74 | 76 79 76 71 | 72:3 -:1');
 
+// What was lost: very slow and simple.
+const SORROW = theme(4, [Am, Em, F, C, Dm, Am, F, Em],
+  '76:2 72:2 | 71:3 -:1 | 69:2 72:2 | 76:3 -:1 | 77:2 74:2 | 72:2 69:2 | 69 72 77 76 | 71:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -103,5 +107,11 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('fiddle', .36), ripple('guitar', .22), bass(.4)),
     play(HELP, lead('marimba', .74), plucks(.3), pad(.15), blocks(.09)),
     play(HELP, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), twinkle(.08)),
+  ] }),
+  unfair: piece({ beat: .44, sections: [
+    play(SORROW, lead('clarinet', .4), pad(.18)),
+    play(SORROW, lead('flute', .38), ripple('harp', .24), bass(.34)),
+    play(NIGHT, lead('clarinet', .36), ripple('guitar', .18), pad(.14)),
+    play(SORROW, lead('glockenspiel', .2), ripple('harp', .22), pad(.16)),
   ] }),
 });
