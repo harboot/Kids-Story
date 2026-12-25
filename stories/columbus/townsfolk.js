@@ -83,3 +83,14 @@ export const ISLAND_FOLK = Object.freeze([
   { id: 'runner', look: taino('child', 1, '#f4ead2'), path: circle(.5, 11.6, 1.7), speed: 2.1 },
   { id: 'friend', look: taino('child', 2, '#f0e0c0'), path: circle(-10, -.4, 1.4), speed: 1.8 },
 ]);
+// The night of the wreck: Taíno villagers and sailors carry the cargo up the beach together.
+export const REEF_FOLK = Object.freeze([
+  { id: 'carrier', look: taino('man', 1, '#e8d8b0'), path: [[-13, -7.6], [-9, -7], [-9.4, -3], [-13.4, -3.6]], speed: 1, holds: 'crate' },
+  { id: 'helper', look: taino('woman', 0, '#f4ead2'), path: [[9, -7.4], [13, -7], [13.2, -2.6], [9.4, -3]], speed: .9, holds: 'sack' },
+  { id: 'porter', look: taino('man', 2, '#f4ead2'), path: [[-12, .6], [-9.4, 2.6], [-11.6, 4.8], [-13.6, 2.6]], speed: .9, holds: 'sack' },
+  { id: 'loader', look: taino('man', 0, '#d8c8a0'), at: [8.8, 2], yaw: -1.8, habit: 'haul' },
+  { id: 'lantern', look: taino('woman', 2, '#f0e0c0'), at: [-8.8, -1.6], yaw: 1.9, waving: true },
+  { id: 'sailor', look: townLook('man', 1, '#3f6a8a'), path: [[5.6, 9], [11, 6.4], [12, 8.4], [6.6, 11]], speed: .9, holds: 'crate' },
+  { id: 'oldsailor', look: townLook('man', 3, '#8a6a3a'), at: [-7.4, 7.4], yaw: 2.4, habit: 'haul' },
+  { id: 'friend', look: taino('child', 2, '#f0e0c0'), path: circle(.5, 11.6, 1.7), speed: 1.9 },
+]);
