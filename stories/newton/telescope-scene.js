@@ -22,7 +22,7 @@ import { approach, createReaction, lambert, lerp, createKit } from './props.js';
 // telescope shows the view through it: Jupiter, then Venus, then Saturn.
 export const TELESCOPE_LAYOUT = Object.freeze({
   bench: Object.freeze([-1.5, .25]), stand: Object.freeze([.15, .05]), mount: Object.freeze([1.15, 1.35, -.35]), miller: Object.freeze({ x: -2.6, z: .65, yaw: .5 }),
-  jupiter: Object.freeze([4.6, 9.4, -18]), venus: Object.freeze([-7, 8.4, -17]), saturn: Object.freeze([-.6, 11.2, -21]),
+  jupiter: Object.freeze([4.6, 14, -18]), venus: Object.freeze([-7, 12.5, -17]), saturn: Object.freeze([-.6, 16, -21]),
 });
 const L = TELESCOPE_LAYOUT;
 export const TELESCOPE_STEPS = Object.freeze({ polish: [.4, 3], walk: [3.2, 4.8], fit: 5.2, aim: [5.6, 7], look: [6.8, 8.8], grow: [7.3, 8.6], hello: [9.2, 11], cheer: [11.2, 12.4], settle: 13.2 });
@@ -35,14 +35,14 @@ export const TELESCOPE_INTRO = Object.freeze({
     { t: 0, look: [-1.5, 1.2, 0], angle: .2, distance: 4.6, height: 1.3 }, // the little mirror
     { t: 3.4, look: [-.6, 1.3, 0], angle: .05, distance: 5, height: 1.2 },
     { t: 5.8, look: [.6, 1.4, -.2], angle: -.15, distance: 4.6, height: .9 }, // the little tube
-    { t: 8.4, look: [4.4, 7.8, -12], angle: -.12, distance: 14, height: -4.2 }, // Jupiter!
-    { t: 10.4, look: [4.6, 7.8, -12], angle: -.2, distance: 13, height: -4.2 },
+    { t: 8.4, look: [3.6, 10, -12], angle: -.12, distance: 14, height: -5.9 }, // Jupiter!
+    { t: 10.4, look: [3.8, 10, -12], angle: -.2, distance: 13, height: -5.9 },
     { t: 12.4, look: [.6, 1.8, -.6], angle: .05, distance: 6, height: 1 },
   ],
 });
 export const VENUS_STORY = Object.freeze({ end: 9, turn: [.4, 2], look: [2, 4], grow: [2.4, 3.6], shrink: [5.8, 6.8], back: [6, 7.6], wave: [4, 5.6] });
 export const VENUS_CINEMATIC = Object.freeze({ duration: 9, fromPose: true, absolute: true,
-  keys: [{ t: 1.4, look: [.4, 1.5, -.4], angle: .15, distance: 5, height: .9 }, { t: 3.8, look: [-5, 6.4, -12], angle: .12, distance: 14, height: -3.4 }, { t: 5.6, look: [-5.2, 6.4, -12], angle: .2, distance: 13, height: -3.4 }, { t: 7.8, look: [.6, 1.8, -.6], angle: .05, distance: 6, height: 1 }] });
+  keys: [{ t: 1.4, look: [.4, 1.5, -.4], angle: .15, distance: 5, height: .9 }, { t: 3.8, look: [-5, 9.2, -12], angle: .12, distance: 14, height: -5.3 }, { t: 5.6, look: [-5.2, 9.2, -12], angle: .2, distance: 13, height: -5.3 }, { t: 7.8, look: [.6, 1.8, -.6], angle: .05, distance: 6, height: 1 }] });
 export const PEEK = Object.freeze({ end: 11, open: [1.6, 3.8], zoom: [2.4, 6], close: [8, 9.6], planets: Object.freeze(['jupiter', 'venus', 'saturn']) });
 /** The camera leans in slowly to the eyepiece, stays while he looks, and eases back. */
 export const PEEK_CINEMATIC = Object.freeze({ duration: PEEK.end, fromPose: true, absolute: true,
