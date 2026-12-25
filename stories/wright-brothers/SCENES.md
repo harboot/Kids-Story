@@ -27,6 +27,9 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `parlour.js` — ruang keluarga, malam di luar, dan `parlourGround`.
 - `hill.js` — bukit di atas Richmond (`hillHeight`, `hillGround`), kota, kereta uap; `hill.wind.gust` menguatkan angin.
 - `kite.js` — `createKite` dan `modelKite`: rangka tipis yang melengkung ditiup angin (fakta dari Kelly), jangan dibuat kaku.
+- `bicycle.js` — `createBicycle` dan ukuran `BIKE`; pose `ride` di `people.js` menghitung tangan ke setang dan kaki ke pedal dari `BIKE`.
+  Roda adalah mesh bernama, dan `gear` menjaga putaran pedal di bawah batas sendi di tes.
+- `street.js` — sudut kota Dayton, bengkel terbuka ke depan, trem listrik, dan `streetGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
 ## Scene
@@ -42,6 +45,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
   dan `hop`. Ketukan cerita pada Orville membuat semua layang-layang berputar bergantian.
 - Wilbur (15) lebih tinggi daripada Orville (11): pengecualian ukuran tokoh utama. Orang digabung dengan `mergeColoredParts`.
 
+### Scene 3: The Bicycle Shop (`bicycles`)
+
+- Mulai scene ini kakak beradik sudah dewasa: `mechanic` (Orville, berkumis) dan `builder` (Wilbur, tanpa kumis), sekitar tahun 1896.
+- Ketukan cerita pada Orville: ia bersepeda berkeliling lewat `RIDE`. Jalur ini harus bebas dari orang dan bengkel (ada tesnya).
+- Tangan Orville mengikuti gagang pompa lewat `pumping`. Bengkel juga berisi mesin cetak karena mereka memang punya usaha cetak.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
