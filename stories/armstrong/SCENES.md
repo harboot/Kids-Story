@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
+- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
   Ayah lebih tinggi dari Neil (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -40,6 +40,13 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `mergeColoredParts` dijalankan saat semua pesawat terlihat, sebelum `reset`.
 - `end` di `TRICKS` harus setelah pose terakhir selesai memudar (akhir `cheer` + 0,65), kalau tidak lengan tersentak.
 
+### Scene 3: Wings Before Wheels (`airfield`)
+
+- 1946, kota asal Neil di Ohio (`koneta.js`): jalan kota di kiri, lapangan terbang di belakang, jagung di sekeliling. Berkas `airfield.js` milik scene 1; dari sana hanya langitnya (`createSky`) yang dipakai.
+- `champAt` di `wings-scene.js` memakai `createRound` dari `flight.js`; kamera pembuka terbang di samping pesawat, jadi benda tinggi tetap di luar putaran itu (barat sampai x -16, utara sampai z -28).
+- Neil terbang sendirian: di dalam pesawat ia model kecil (`champ.js`, `aboard`), tokoh aslinya disembunyikan.
+- Sepeda (`bicycle.js`) diparkir di lingkaran yang dilaluinya saat permainan `bike`.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 4 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.

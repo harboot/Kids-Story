@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Neil kecil naik pesawat untuk pertama kalinya. Ayah takut, tetapi Neil senang sekali!' },
     'model-planes': { title: 'Kamar Penuh Pesawat',
       text: 'Neil membuat pesawat model, satu demi satu. Tak lama kemudian, kamarnya penuh pesawat!' },
+    airfield: { title: 'Sayap Sebelum Roda',
+      text: 'Neil bekerja di toko untuk membayar pelajaran terbang. Di usia enam belas ia bisa menerbangkan pesawat, tetapi belum bisa menyetir mobil!' },
   },
 });

@@ -14,6 +14,9 @@ const FAIR = theme(4, [G, G, C, G, Em, A, D, G],
 // Glue, balsa wood and lamplight: small careful steps that climb like a kite.
 const WORKBENCH = theme(4, [F, C, Dm, Am, F, G, C, F],
   '65:.5 69:.5 72 77:2 | 76:.5 72:.5 67 72:2 | 74:.5 77:.5 81 77 74 | 76:3 -:1 | 81:.5 77:.5 72 77:.5 81:.5 84 | 83:1.5 79:.5 74:2 | 76 79 84 79 | 77:3 -:1');
+// Pedalling to the airfield: round and round, with a jump at the top of every hill.
+const PEDALS = theme(4, [D, D, G, D, Em, A, G, D],
+  '74:.5 78:.5 81 78:.5 81:.5 86 | 81:.5 78:.5 74 69:2 | 79:.5 83:.5 86 83:.5 79:.5 74 | 78:3 -:1 | 76:.5 79:.5 83 79:.5 83:.5 88 | 85:1.5 81:.5 76:2 | 83 79 74:.5 79:.5 83 | 81:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -31,5 +34,12 @@ export const MUSIC = Object.freeze({
     play(WORKBENCH, lead('clarinet', .36), plucks(.26), bass(.36), blocks(.08)),
     play(MOON, lead('flute', .36), ripple('harp', .26), pad(.15), twinkle(.09)),
     play(WORKBENCH, lead('glockenspiel', .26), second('clarinet', .14), plucks(.26), bass(.36)),
+  ] }),
+  airfield: piece({ beat: .31, sections: [
+    play(PEDALS, lead('whistle', .4), plucks(.32), bass(.48), blocks(.14)),
+    play(PEDALS, lead('accordion', .32), strum(.26), bass(.48), shaker(.12)),
+    play(MOON, lead('clarinet', .4), ripple('guitar', .24), pad(.14), twinkle(.08)),
+    play(PEDALS, lead('mandolin', .56), second('clarinet', .15), strum(.26), bass(.48), snare(.08)),
+    play(PEDALS, lead('trumpet', .32), second('accordion', .14), strum(.28), bass(.48), snare(.1)),
   ] }),
 });

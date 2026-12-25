@@ -8,12 +8,13 @@ import { FLIGHT_INTRO, FLIGHT_LAYOUT, FLIGHT_POSE, FLIGHT_STEPS as S, TRICKS, TR
 import { FLEET } from '../stories/armstrong/bedroom-friends.js';
 import { ROOM } from '../stories/armstrong/bedroom.js';
 import { MODEL_INTRO, MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRICK_CINEMATICS as MODEL_CINEMATICS, roomGround } from '../stories/armstrong/model-planes-scene.js';
+import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO, WINGS_POSE, WINGS_STEPS as WS, champAt, openTownGround, townGround } from '../stories/armstrong/wings-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine)$/ });
 checkMergeSafety(story);
-for (const id of ['first-flight', 'model-planes']) checkColorMerge(story, id);
+for (const id of ['first-flight', 'model-planes', 'airfield']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
   assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
@@ -88,6 +89,39 @@ test('model-planes: the flight round the room, the fan and the Moon take turns, 
     assert.ok(toy.visible && step < .3, `${name}: moves ${step.toFixed(2)} a frame`); assert.equal(far > 1.5, name === 'glider');
     assert.equal(hero.cinematic(), null, 'a tap meanwhile does not start the next one');
     b.run(MODEL_TRICKS[name].end - 4 + .5); assert.ok(!toy.visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`airfield: the cameras clear the shops, the corn, the plane and everybody else (scale ${scale})`, () => {
+  assertCameraClear(WINGS_INTRO, openTownGround, 40, scale, WINGS_POSE);
+  for (const [name, plan] of Object.entries(WING_CINEMATICS)) assertCameraClear(plan, name === 'fly' ? openTownGround : townGround, 30, scale, WINGS_POSE);
+});
+
+test('airfield: work, a bicycle, a flight alone, and the licence; twice', () => {
+  const b = open(2), neil = b.find('Neil'), pilot = b.find('Pilot Neil at the window'), plane = b.find('Yellow plane'), bike = b.find('Bicycle'), card = b.find('Pilot licence');
+  for (let play = 0; play < 2; play++) {
+    b.run(1); assert.ok(b.find('Broom').visible && neil.position.x < -14, 'sweeping before the shop');
+    b.run(2.5); assert.ok(neil.position.distanceTo(bike.position) < .05 && !b.find('Broom').visible, 'on the bicycle');
+    b.run(4.3); assert.ok(pilot.visible && !neil.visible && plane.position.y > 4, 'up in the air');
+    b.run(WS.licence[1] - 7.8); assert.ok(card.visible && neil.visible && !pilot.visible);
+    b.run(WS.settle - WS.licence[1] + .2); assert.ok(!card.visible && plane.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02);
+    b.scene.reset();
+  }
+  const from = champAt(0), to = champAt(1); assert.ok(Math.hypot(from.x - to.x, from.z - to.z) < .01);
+  b.loader.unload();
+});
+
+test('airfield: the bicycle, the plane and the car take turns; nothing leaps, and all is parked again', () => {
+  const b = open(2), hero = b.target('neil'), neil = b.find('Neil'), bike = b.find('Bicycle'), plane = b.find('Yellow plane');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(WS.settle + 1); const parked = bike.position.clone(), home = plane.position.clone();
+  for (const name of [...WING_TRICKS.order, WING_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), WING_CINEMATICS[name]); hero.onTap({});
+    let high = 0, rode = 0, step = 0, last = neil.position.clone(); const frames = Math.round(WING_TRICKS[name].end * 60) - 30;
+    for (let i = 0; i < frames; i++) { b.scene.update(1 / 60); if (neil.visible) step = Math.max(step, neil.position.distanceTo(last)); last = neil.position.clone(); high = Math.max(high, plane.position.y); rode = Math.max(rode, bike.position.distanceTo(parked)); if (i === 200) assert.equal(hero.cinematic(), null); }
+    assert.ok(step < .2, `${name}: ${step.toFixed(2)} a frame`); assert.equal(high > 4, name === 'fly'); assert.equal(rode > 4, name === 'bike');
+    b.run(1.2); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && bike.position.distanceTo(parked) < .01 && plane.position.distanceTo(home) < .01);
   }
   b.loader.unload();
 });
