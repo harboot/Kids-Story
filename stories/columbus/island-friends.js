@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
-import { createShipModel, waveAt } from './harbour.js';
+import { createCaravel } from './caravel.js';
+import { waveAt } from './harbour.js';
 import { HOUSES, ISLAND, PALMS } from './island.js';
 import { TAU, chance, createPropSet, shapesOf } from './props.js';
 
@@ -8,7 +9,7 @@ export const ISLAND_PLACES = Object.freeze({
   canoe: Object.freeze([7.6, -7.4]), parrot: Object.freeze([-2.8, -2.6]), cotton: Object.freeze([-3, 2.2]), beads: Object.freeze([3, 2.6]),
   fire: Object.freeze([-9, 8]), hammock: Object.freeze([10, 8.6]), turtle: Object.freeze([3.2, -6.4]), conch: Object.freeze([-4, -6.8]), ships: Object.freeze([-9, -25]),
 });
-const BULK = [['canoe', 2.2, .9], ['parrot', .9, 1.7], ['cotton', .9, .8], ['fire', 1.2, 1], ['hammock', 1.8, 2], ['turtle', .9, .7], ['conch', .7, .5], ['ships', 8, 9]];
+const BULK = [['canoe', 2.2, .9], ['parrot', .9, 1.7], ['cotton', .9, .8], ['fire', 1.2, 1], ['hammock', 1.8, 2], ['turtle', .9, .7], ['conch', .7, .5], ['ships', 8, 11]];
 export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - ISLAND_PLACES[id][0], z - ISLAND_PLACES[id][1]) < r ? height : -1)),
   ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
@@ -73,9 +74,11 @@ export function createIslandFriends(THREE, scene, kit, { sound = () => {} } = {}
   });
 
   // The three ships, at anchor beyond the reef.
-  set.prop('ships', 'Ships at anchor', P.ships, .15, { y: 2.6, radius: 7 }, 'horn', object => {
-    const ships = [[0, 0, .8, 0xd8452e], [-8, -4, .62, 0x2f86c4], [7.5, -3, .6, 0x3f8a5a]].map(([x, z, size, band]) => { const ride = addGroup(THREE, object, 'Anchored ship', x, 0, z); ride.scale.setScalar(size); createShipModel(THREE, kit, ride, { band, cross: true }); return ride; });
-    return (k, t, phase) => ships.forEach((ride, i) => { ride.position.y = waveAt(P.ships[0] + i * 7, P.ships[1], t) - .1 + .3 * k * Math.sin(phase * .35 + i) ** 2; ride.rotation.z = .03 * Math.sin(t * .8 + i); });
+  set.prop('ships', 'Ships at anchor', P.ships, .15, { y: 5, radius: 9 }, 'horn', object => {
+    const ships = [[0, 0, 1.7, .7, {}], [-11, -5, 1.3, .5, { accent: 0x2f86c4, forecastle: false }], [11, -4, 1.25, 2.4, { accent: 0x3f8a5a, forecastle: false }]].map(([x, z, size, yaw, options]) => {
+      const ride = addGroup(THREE, object, 'Anchored ship', x, 0, z, yaw - .15); ride.scale.setScalar(size); return { ride, ...createCaravel(THREE, kit, ride, options) };
+    });
+    return (k, t, phase) => ships.forEach(({ ride, flutter }, i) => { ride.position.y = waveAt(P.ships[0] + i * 7, P.ships[1], t) + .1 + .3 * k * Math.sin(phase * .35 + i) ** 2; ride.rotation.z = .025 * Math.sin(t * .8 + i); flutter(t + i, k); });
   }, { duration: 2.6 });
 
   return { targets: set.targets, update(dt) { set.update(dt); }, reset() { set.reset(); } };

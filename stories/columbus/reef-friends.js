@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
-import { createShipModel, waveAt } from './harbour.js';
+import { createCaravel } from './caravel.js';
+import { waveAt } from './harbour.js';
 import { HOUSES, ISLAND, PALMS } from './island.js';
 import { TAU, chance, createInstances, createPropSet, lerp, shapesOf } from './props.js';
 
@@ -9,7 +10,7 @@ export const REEF_PLACES = Object.freeze({
   wreck: Object.freeze([-5, -22]), canoes: Object.freeze([6, -14]), chest: Object.freeze([-3, -2.6]), cargo: Object.freeze([7.6, -7]),
   torch: Object.freeze([3.4, -3]), crab: Object.freeze([-3, 2.4]), moon: Object.freeze([24, -62]),
 });
-const BULK = [['chest', .9, .9], ['cargo', 2, 2], ['torch', .6, 2.1], ['crab', .7, .5], ['wreck', 8, 9]];
+const BULK = [['chest', .9, .9], ['cargo', 2, 2], ['torch', .6, 2.1], ['crab', .7, .5], ['wreck', 8, 12]];
 export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - REEF_PLACES[id][0], z - REEF_PLACES[id][1]) < r ? height : -1)),
   ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
@@ -32,10 +33,10 @@ export function createReefFriends(THREE, scene, kit, { sound = () => {} } = {}) 
   const state = { tilt: 1, saved: 1, hurry: 0 };
   const flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
 
-  set.prop('wreck', 'Santa Maria', P.wreck, .35, { y: 3.4, radius: 5 }, 'creak', object => {
-    const ride = addGroup(THREE, object, 'Wreck hull'); ride.scale.setScalar(1.15); const { flag } = createShipModel(THREE, kit, ride, { band: 0xd8452e, cross: true });
-    const rocks = own(object); for (const [x, z, s] of [[-3.6, 1, 1.4], [2.8, 1.4, 1.1], [.4, -1.6, 1.7], [4.4, -.6, .8]]) rocks.ball(0x46506a, x, -.3, z, s, s * .7, s);
-    return (k, t, phase) => { ride.rotation.set(.34 * state.tilt + .06 * k * Math.sin(phase * .4), 0, .14 * state.tilt + .01 * Math.sin(t)); ride.position.y = -.35 * state.tilt; flag.rotation.y = .3 * Math.sin(t * 2.4); };
+  set.prop('wreck', 'Santa Maria', P.wreck, .35, { y: 5, radius: 7 }, 'creak', object => {
+    const ride = addGroup(THREE, object, 'Wreck hull'); ride.scale.setScalar(1.9); const { flutter } = createCaravel(THREE, kit, ride);
+    const rocks = own(object); for (const [x, z, s] of [[-5.4, 1.8, 1.9], [4.4, 2.4, 1.5], [.6, -2.8, 2.3], [6.6, -.8, 1.1]]) rocks.ball(0x46506a, x, -.3, z, s, s * .7, s);
+    return (k, t, phase) => { ride.rotation.set(.34 * state.tilt + .06 * k * Math.sin(phase * .4), 0, .14 * state.tilt + .01 * Math.sin(t)); ride.position.y = .25 - .5 * state.tilt; flutter(t * .6); };
   }, { duration: 2.6 });
 
   // Three canoes that go out to the ship and come back.
