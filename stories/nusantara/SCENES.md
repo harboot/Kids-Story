@@ -1,4 +1,4 @@
-# Nara’s Island Journey: catatan kode
+# Exploring Indonesian Cultures: catatan kode
 
 Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan, yang sudah dibuat ada di `metadata.js`.
 

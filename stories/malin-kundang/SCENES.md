@@ -1,4 +1,4 @@
-# Malin Kundang: catatan kode
+# Malin Kundang: The Disobedient Son: catatan kode
 
 Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene.
 

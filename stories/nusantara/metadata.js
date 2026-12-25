@@ -1,4 +1,4 @@
-// "Nara's Island Journey": Nara and her little brother Bimo step through a magic door from
+// "Exploring Indonesian Cultures": Nara and her little brother Bimo step through a magic door from
 // province to province of Indonesia, starting at home in West Java (notes in
 // stories/nusantara/SCENES.md).
 export const scenes = Object.freeze([Object.freeze({
@@ -14,5 +14,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'Bengkulu: The Giant Flower',
   text: 'Wow, what a giant flower! In the rainforest of Bengkulu, the Rafflesia blooms on the ground. It is beautiful, but pee-yew, it smells very bad!',
 })]);
-export const metadata = Object.freeze({ id: 'nusantara', title: 'Nara’s Island Journey',
-  canvasLabel: 'Nara’s Island Journey interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
+  canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

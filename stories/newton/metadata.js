@@ -1,4 +1,4 @@
-// "Isaac Newton and the Falling Apple": the true life of a boy who kept asking why
+// "Isaac Newton: Gravity and Light": the true life of a boy who kept asking why
 // (notes in stories/newton/SCENES.md). Miller, a made-up little mouse, is in every scene.
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
@@ -46,5 +46,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'Under the Apple Trees',
   text: 'Old Isaac tells his friend about the apple. It all began with one little question: why?',
 }), closing]);
-export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
-  canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton: Gravity and Light',
+  canvasLabel: 'Isaac Newton: Gravity and Light interactive 3D story', scenes });

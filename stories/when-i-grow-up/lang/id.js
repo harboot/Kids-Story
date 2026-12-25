@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js. AR wording is per scene.
 const ar = (character, place) => ({ character, place });
 export default Object.freeze({
-  title: 'Saat Aku Besar Nanti',
-  canvasLabel: 'Cerita interaktif 3D Saat Aku Besar Nanti',
+  title: 'Mengenal Berbagai Profesi',
+  canvasLabel: 'Cerita interaktif 3D Mengenal Berbagai Profesi',
   ar: {
     firefighter: ar('mobil pemadam', 'Taruh Mobil Pemadam'),
     doctor: ar('suntikan yang ramah', 'Taruh Suntikan'),

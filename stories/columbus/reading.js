@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'Christopher Columbus: Across the Ocean',
+  title: 'Christopher Columbus: Ocean Exploration',
   sections: [
     {
       heading: 'The boy by the harbour',

@@ -1,7 +1,7 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Wright Bersaudara Belajar Terbang',
-  canvasLabel: 'Cerita interaktif 3D Wright Bersaudara Belajar Terbang',
+  title: 'Wright Bersaudara: Penemuan Pesawat Terbang',
+  canvasLabel: 'Cerita interaktif 3D Wright Bersaudara: Penemuan Pesawat Terbang',
   scenes: {
     toy: { title: 'Mainan Terbang Kecil',
       text: 'Ayah membawa pulang mainan kecil yang bisa terbang. Wus, mainan itu naik sampai ke langit-langit! Wilbur dan Orville juga ingin terbang!' },

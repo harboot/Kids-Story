@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Prambanan: Legenda Rara Jonggrang',
-  canvasLabel: 'Legenda interaktif 3D Prambanan',
+  title: 'Candi Prambanan: 1000 Candi dalam 1 Malam',
+  canvasLabel: 'Legenda interaktif 3D Candi Prambanan: 1000 Candi dalam 1 Malam',
   ar: { character: 'Prambanan', place: 'Taruh Prambanan' },
   scenes: {
     garden: { title: 'Taman Rara',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Kini, orang dari seluruh dunia datang ke Prambanan. Mereka memandang candi-candi itu dan mengenang sang putri yang cerdik.' },
   },
   reading: {
-    title: 'Prambanan: Legenda Rara Jonggrang',
+    title: 'Candi Prambanan: 1000 Candi dalam 1 Malam',
     sections: [
       {
         heading: 'Taman Rara',

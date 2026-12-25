@@ -1,6 +1,6 @@
 // The closing page: the whole life in simple words, true facts and where they come from.
 export const reading = {
-  title: 'Isaac Newton and the Falling Apple',
+  title: 'Isaac Newton: Gravity and Light',
   sections: [
     {
       heading: 'A very small baby',

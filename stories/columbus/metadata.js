@@ -1,6 +1,6 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// "Christopher Columbus: Across the Ocean": the life of a real sailor, told honestly
+// "Christopher Columbus: Ocean Exploration": the life of a real sailor, told honestly
 // (notes in stories/columbus/SCENES.md). Christopher is in the middle of every scene.
 /** The closing page: the shared reading page, with a line that fits a true story. */
 export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole life of Christopher Columbus and discover true facts about his voyages.' });
@@ -46,5 +46,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'We Are Still Here',
   text: 'Columbus’s voyages changed the world. Taíno descendants still live today. The words “canoe” and “barbecue” come from their language!',
 }), closing]);
-export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
-  canvasLabel: 'Christopher Columbus interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Ocean Exploration',
+  canvasLabel: 'Christopher Columbus: Ocean Exploration interactive 3D story', scenes });

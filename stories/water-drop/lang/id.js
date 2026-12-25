@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Petualangan Setetes Air',
-  canvasLabel: 'Cerita interaktif 3D Petualangan Setetes Air',
+  title: 'Siklus Air',
+  canvasLabel: 'Cerita interaktif 3D Siklus Air',
   ar: { character: 'awan hujan', place: 'Taruh Awan' },
   scenes: {
     sea: { title: 'Laut Biru yang Luas',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Seorang anak minum segelas air dan mencuci kedua tangannya. Plip mengalir pulang ke laut, siap berangkat lagi!' },
   },
   reading: {
-    title: 'Petualangan Setetes Air',
+    title: 'Siklus Air',
     sections: [
       { heading: 'Naik ke langit', paragraphs: [
         'Suatu pagi yang cerah, setetes air kecil bernama Plip bangun di laut biru yang luas. Matahari tersenyum, dan Plip merasa hangat dan ringan.',

@@ -1,4 +1,4 @@
-# From Seed to Rice: catatan kode
+# From Rice Seed to Plate: catatan kode
 
 Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metadata.js`.
 

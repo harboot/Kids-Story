@@ -1,4 +1,4 @@
-# The Wright Brothers Learn to Fly: catatan kode
+# Wright Brothers: The Invention of the Airplane: catatan kode
 
 Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
 

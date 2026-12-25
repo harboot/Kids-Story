@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'From Egg to Butterfly',
+  title: 'Butterfly Life Cycle',
   sections: [
     {
       heading: 'One tiny egg',

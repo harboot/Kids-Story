@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Raja Kera',
-  canvasLabel: 'Legenda interaktif 3D Raja Kera',
+  title: 'Kera Sakti: Sun Wukong',
+  canvasLabel: 'Legenda interaktif 3D Kera Sakti: Sun Wukong',
   ar: { character: 'Raja Kera', place: 'Taruh Raja Kera' },
   scenes: {
     stone: { title: 'Lahir dari Batu',
@@ -27,7 +27,7 @@ export default Object.freeze({
       text: 'Setelah perjalanan yang sangat panjang, empat sahabat itu tiba di Barat. Wukong sudah belajar menjadi pemberani dan baik hati.' },
   },
   reading: {
-    title: 'Raja Kera',
+    title: 'Kera Sakti: Sun Wukong',
     sections: [
       {
         heading: 'Lahir dari batu',

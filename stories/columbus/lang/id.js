@@ -1,7 +1,7 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Columbus Menyeberangi Samudra',
-  canvasLabel: 'Cerita interaktif 3D Christopher Columbus',
+  title: 'Christopher Columbus: Penjelajahan Samudra',
+  canvasLabel: 'Cerita interaktif 3D Christopher Columbus: Penjelajahan Samudra',
   ar: { character: 'kapal', place: 'Taruh Kapal' },
   scenes: {
     harbour: { title: 'Anak Pelabuhan',
@@ -27,7 +27,7 @@ export default Object.freeze({
   },
   reading: {
     cardText: 'Baca kisah hidup Christopher Columbus selengkapnya dan temukan fakta tentang pelayarannya.',
-    title: 'Columbus Menyeberangi Samudra',
+    title: 'Christopher Columbus: Penjelajahan Samudra',
     sections: [
       {
         heading: 'Anak di tepi pelabuhan',
