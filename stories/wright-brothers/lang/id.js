@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Ayah membawa pulang mainan kecil yang bisa terbang. Wus, mainan itu naik sampai ke langit-langit! Wilbur dan Orville juga ingin terbang!' },
     kites: { title: 'Layang-layang untuk Semua',
       text: 'Layang-layang buatan Orville paling bagus di bukit itu. Semua temannya ingin punya. Naik, naik, tinggi sekali!' },
+    bicycles: { title: 'Bengkel Sepeda',
+      text: 'Kakak beradik itu tumbuh dewasa dan membuka bengkel sepeda. Kring, kring! Mereka bisa membuat dan memperbaiki hampir apa saja.' },
   },
 });
