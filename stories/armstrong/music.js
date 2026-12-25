@@ -3,7 +3,7 @@ import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, snare, strum, twinkl
 
 // The background music of "Neil Armstrong and the Friendly Moon" (core/score.js), one piece
 // per scene. The Moon's tune, a calm wide call, travels through the whole story. All tunes are new.
-const { C, D, Em, F, G, Am, A } = CHORDS;
+const { C, D, Dm, Em, F, G, Am, A } = CHORDS;
 
 // The Moon's tune: a wide step up, and home again.
 const MOON = theme(4, [C, G, Am, F, C, Em, F, G],
@@ -11,6 +11,9 @@ const MOON = theme(4, [C, G, Am, F, C, Em, F, G],
 // A summer fair on a flying field: a skipping tune that takes off and lands.
 const FAIR = theme(4, [G, G, C, G, Em, A, D, G],
   '67:.5 71:.5 74 71:.5 74:.5 79 | 83:1.5 81:.5 79:2 | 76:.5 79:.5 84 79:.5 76:.5 72 | 74:3 -:1 | 79:.5 76:.5 71 76:.5 79:.5 83 | 81:1.5 76:.5 73:2 | 74:.5 78:.5 81 78:.5 81:.5 86 | 79:3 -:1');
+// Glue, balsa wood and lamplight: small careful steps that climb like a kite.
+const WORKBENCH = theme(4, [F, C, Dm, Am, F, G, C, F],
+  '65:.5 69:.5 72 77:2 | 76:.5 72:.5 67 72:2 | 74:.5 77:.5 81 77 74 | 76:3 -:1 | 81:.5 77:.5 72 77:.5 81:.5 84 | 83:1.5 79:.5 74:2 | 76 79 84 79 | 77:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -22,5 +25,11 @@ export const MUSIC = Object.freeze({
     play(MOON, lead('horn', .34), ripple('guitar', .24), pad(.14), twinkle(.08)),
     play(FAIR, lead('mandolin', .6), strum(.26), bass(.5), shaker(.1)),
     play(FAIR, lead('trumpet', .32), second('clarinet', .16), strum(.28), bass(.5), snare(.1)),
+  ] }),
+  'model-planes': piece({ beat: .38, room: .2, sections: [
+    play(WORKBENCH, lead('pizzicato', .6), ripple('harp', .24), pad(.12)),
+    play(WORKBENCH, lead('clarinet', .36), plucks(.26), bass(.36), blocks(.08)),
+    play(MOON, lead('flute', .36), ripple('harp', .26), pad(.15), twinkle(.09)),
+    play(WORKBENCH, lead('glockenspiel', .26), second('clarinet', .14), plucks(.26), bass(.36)),
   ] }),
 });

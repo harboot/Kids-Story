@@ -17,6 +17,7 @@ import { TAU, lambert } from './props.js';
 export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'carry', 'hammer', 'sit', 'no', 'nod', 'hug', 'shake', 'fly', 'cover', 'point']);
 export const PEOPLE = Object.freeze({
   neil: Object.freeze({ name: 'Neil', height: 1.72, headSize: 1.45, skin: '#f6cfae', hair: '#e2b45c', style: 'side_parted', eye: '#3f86c8', top: '#d8452e', bottom: '#4a6a8e', shoes: '#6a4428', dress: 'neil', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
+  maker: Object.freeze({ name: 'Neil', height: 1.8, headSize: 1.4, skin: '#f6cfae', hair: '#dcae58', style: 'side_parted', eye: '#3f86c8', top: '#7ab4e0', bottom: '#7ab4e0', shoes: '#c8452e', dress: 'pyjamas', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   dad: Object.freeze({ name: 'Dad', height: 2.05, headSize: 1.16, skin: '#efc09c', hair: '#8a5a30', style: 'short', eye: '#4a6a8a', top: '#fff4dc', bottom: '#5a4a3e', shoes: '#4a2e22', dress: 'suit', vest: 0x5f7a5a, reactions: Object.freeze(['cover', 'wave']) }),
   pilot: Object.freeze({ name: 'Pilot', height: 2.02, headSize: 1.16, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#8a5a34', bottom: '#c8b080', shoes: '#4a2e22', dress: 'pilot', reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -39,7 +40,13 @@ function dress(THREE, { mesh, round }, rig, look, k, h) {
   const cap = (material, peak = material) => { mesh(dome(), material, 0, .175 * h, -.012 * h, .142 * h, .075 * h, .138 * h, head); mesh(round, peak, 0, .185 * h, .115 * h, .1 * h, .014 * h, .06 * h, head); mesh(round, material, 0, .25 * h, -.012 * h, .016 * h, .01 * h, .016 * h, head); };
   if (look.skirt) { // a summer dress with a belt and a straw hat with a ribbon
     mesh(tube(.17 * k, .34 * k, .7 * k), tint(own, double), 0, -.27 * k, 0, 1, 1, .8, hips); mesh(tube(.187 * k, .19 * k, .05 * k), cream, 0, .08 * k, 0, 1, 1, .77, hips); collar(cream);
+    if (look.bare) return; // at home
     mesh(tube(.215 * h, .225 * h, .012 * h, 18, false), tint(0xf0d48a), 0, .175 * h, -.012 * h, 1, 1, 1, head); mesh(dome(), tint(0xf0d48a), 0, .175 * h, -.012 * h, .137 * h, .095 * h, .133 * h, head); mesh(tube(.139 * h, .141 * h, .028 * h, 16), tint(own, double), 0, .193 * h, -.012 * h, 1, 1, .97, head);
+    return;
+  }
+  if (look.dress === 'pyjamas') { // light blue with white edges, a pocket and big buttons
+    mesh(tube(.182 * k, .21 * k, .2 * k), tint(own, double), 0, .02 * k, 0, 1, 1, .8, hips); mesh(tube(.211 * k, .213 * k, .025 * k), cream, 0, -.07 * k, 0, 1, 1, .8, hips); collar(cream);
+    for (let i = 0; i < 3; i++) mesh(round, tint(0xffd23a), 0, (-.08 + i * .09) * k, .15 * k, .018 * k, .018 * k, .012 * k, chest); mesh(box, cream, .085 * k, .07 * k, .13 * k, .07 * k, .07 * k, .02 * k, chest);
     return;
   }
   mesh(tube(.187 * k, .19 * k, .05 * k), leather, 0, .06 * k, 0, 1, 1, .77, hips); mesh(round, tint(0xf0c860), 0, .06 * k, .147 * k, .032 * k, .028 * k, .014 * k, hips);

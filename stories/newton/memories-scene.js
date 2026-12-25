@@ -1,7 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
@@ -14,7 +13,7 @@ import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createOrchard, orchardGround } from './orchard.js';
 import { createPerson } from './people.js';
-import { arc, createReaction, lambert, lerp } from './props.js';
+import { arc, createReaction, lambert, lerp, createKit } from './props.js';
 import { addSky } from './sky.js';
 import { RAINBOW } from './study.js';
 
@@ -47,7 +46,7 @@ export const REMEMBER_CINEMATIC = Object.freeze({ duration: 8.5, fromPose: true,
 
 export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'memories'), ...MEMORIES_POSE, renderScene: scene, intro: MEMORIES_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe0fa, fog: [46, 112], fogColor: 0xf4ecd0, hemisphere: [0xfffaf0, 0x8a9a5a, 2.1], sun: { color: 0xffe0b0, intensity: 2.1, position: [6, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x5fa6e8, mid: 0xbcdef8, horizon: 0xfff0c8, sun: { direction: [.75, .4, -.55], color: 0xffeca0, size: 6 }, cloud: 0xffffff, shade: 0xa0a8b0 });
   const orchard = createOrchard(THREE, scene, kit, { sound, day: true });
