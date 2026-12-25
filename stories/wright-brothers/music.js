@@ -1,4 +1,4 @@
-import { bass3, CHORDS, oomPah3, pad, tambourine3 } from '../../core/band.js';
+import { bass, bass3, blocks, CHORDS, clinks, oomPah3, pad, plucks, strum, tambourine3 } from '../../core/band.js';
 import { lead, play, second, theme } from '../../core/score-parts.js';
 
 // The background music of "The Wright Brothers Learn to Fly" (core/score.js), one piece per
@@ -20,6 +20,13 @@ const SPARROW = theme(3, [G, C, G, D, Em, C, D, G],
 const BREEZY = theme(3, [G, C, D, G, Em, C, D, G],
   '74:.5 76:.5 79 83 | 84:2 79 | 78:.5 81:.5 86 81 | 83:3 | 79:.5 83:.5 88 83 | 84:1 88:2 | 86 81 78 | 79:3');
 
+// The town in the morning: a jaunty, uneven step, as people whistled in the 1890s.
+const TOWN = theme(4, [C, G, C, G, Am, D, G, C],
+  '72:.5 76:1 79:.5 84:1 79 | 83:.5 79:1 74:.5 79:2 | 76:.5 79:1 84:.5 88:1 84 | 86:3 -:1 | 84:.5 81:1 76:.5 81:1 84 | 78:.5 81:1 86:.5 84:1 81 | 83:.5 79:1 83:.5 86:1 83 | 84:3 -:1');
+// The brothers' tune at work, four steps to the bar.
+const RISE4 = theme(4, [G, C, G, D, Em, C, D, G],
+  '67 71 74 79 | 76 79 84:2 | 83:1.5 81:.5 79 74 | 78:3 -:1 | 79 83 88 83 | 84:1.5 83:.5 79 76 | 74 78 81 86 | 79:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -37,5 +44,12 @@ export const MUSIC = Object.freeze({
     play(SPARROW, lead('whistle', .38), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .32), bass3(.44)),
     play(RISE, lead('fiddle', .42), second('accordion', .16), oomPah3('guitar', .3), bass3(.52), tambourine3(.12)),
     play(BREEZY, lead('accordion', .36), lead('whistle', .2, { pan: .3 }), oomPah3('mandolin', .24), bass3(.52), tambourine3(.12)),
+  ] }),
+  bicycles: piece({ beatsPerBar: 4, beat: .29, sections: [
+    play(TOWN, lead('clarinet', .44), plucks(.32), bass(.5), blocks(.12), clinks(.07)),
+    play(TOWN, lead('mandolin', .5), strum(.24), bass(.5), blocks(.12)),
+    play(RISE4, lead('fiddle', .42), second('accordion', .14), strum(.24), bass(.5), clinks(.09)),
+    play(TOWN, lead('whistle', .36), lead('clarinet', .2, { pan: .3 }), plucks(.32), bass(.52), blocks(.14)),
+    play(RISE4, lead('accordion', .36), lead('glockenspiel', .12, { pan: .35 }), strum(.24), bass(.52), clinks(.09)),
   ] }),
 });

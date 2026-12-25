@@ -8,14 +8,16 @@ import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
 import { FLIGHT_CINEMATIC, FLIGHT_STORY, TOY_INTRO, TOY_LAYOUT as L, TOY_POSE, TOY_STEPS as S, toyGround } from '../stories/wright-brothers/toy-scene.js';
 import { KITES, KITES_INTRO, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_CINEMATIC, kitesGround } from '../stories/wright-brothers/kites-scene.js';
+import { BIKE } from '../stories/wright-brothers/bicycle.js';
+import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley)$/ });
 checkMergeSafety(story);
-checkColorMerge(story, 'kites');
-test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
+for (const id of ['kites', 'bicycles']) checkColorMerge(story, id);
+test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`toy: the cameras clear the walls, the family and the furniture (scale ${scale})`, () => {
@@ -99,6 +101,48 @@ test('kites: friends pay and take their kites, all five fly on strings from thei
   assert.equal(target.cinematic(), LOOPS_CINEMATIC);
   target.onTap({}); run(LOOPS.first + LOOPS.turn / 2); assert.ok(kites[0].position.y > KITES[0].sky[1] + 1, 'over the top of the loop');
   run(LOOPS.end); assert.ok(up());
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`bicycles: the cameras clear the shop, the street and the people (scale ${scale})`, () => {
+  for (const plan of [BICYCLES_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, bicyclesGround, 14, scale, BICYCLES_POSE);
+});
+
+test('bicycles: the way round keeps clear of the people and the shop', () => {
+  for (const id of ['wilbur', 'postman', 'katharine', 'girl', 'newsboy']) for (const [i, [ax, , az]] of RIDE.entries()) {
+    const [bx, , bz] = RIDE[(i + 1) % RIDE.length];
+    for (let u = 0; u <= 1; u += .1) assert.ok(Math.hypot(ax + (bx - ax) * u - BL[id].x, az + (bz - az) * u - BL[id].z) > .75, `${id} stands in the way after point ${i}`);
+  }
+});
+
+test('bicycles: a flat tyre is mended and Orville rides round, hands on the grips and feet on the pedals; then taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const bike = find('Postman’s bicycle'), orville = find('Orville'), postman = find('Postman'), joint = name => { let found; orville.traverse(node => { if (node.name === name && !node.isMesh) found ??= node; }); return found; };
+  const near = (node, x, z, far = .06) => Math.hypot(node.position.x - x, node.position.z - z) < far, wheel = () => bike.getObjectsByProperty('name', 'Bicycle wheel')[1];
+  const holds = () => {
+    scene.scene.updateMatrixWorld(true);
+    const local = name => bike.worldToLocal(joint(name).getWorldPosition(new THREE.Vector3())), pedals = find('Postman’s bicycle').getObjectByName('Pedals').rotation.x;
+    for (const [side, sign] of [['left', 1], ['right', -1]]) {
+      const hand = local(`${side}Wrist`), foot = local(`${side}Ankle`), grip = Math.hypot(hand.y - BIKE.grip[0], hand.z - BIKE.grip[1]), pedal = Math.hypot(foot.y - (BIKE.crank[0] + sign * BIKE.pedal * Math.cos(pedals)), foot.z - (BIKE.crank[1] + sign * BIKE.pedal * Math.sin(pedals)));
+      assert.ok(grip < .16, `${side} hand ${grip.toFixed(2)} from the grip`); assert.ok(pedal < .24, `${side} foot ${pedal.toFixed(2)} from the pedal`);
+    }
+  };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(1.5); assert.ok(bike.position.x < -2 && Math.hypot(postman.position.x - bike.position.x, postman.position.z - bike.position.z) < .8, 'pushed in');
+    to(BS.work[0] + .2); assert.ok(near(bike, BL.bike.x, BL.bike.z) && wheel().scale.x < .95, 'flat');
+    to(BS.work[1]); assert.ok(wheel().scale.x > .99 && near(postman, BL.postman.x, BL.postman.z));
+    for (const at of [8.6, 9.4, 10.2, 11, 11.8]) { to(at); assert.ok(near(orville, bike.position.x, bike.position.z, .05)); holds(); }
+    to(BS.settle + .6); assert.ok(near(bike, BL.bike.x, BL.bike.z) && near(orville, BL.orville.x, BL.orville.z) && Math.abs(Math.sin(bike.rotation.y - BL.bike.yaw)) < .02);
+    scene.reset();
+  }
+  run(BS.settle + .6);
+  const target = scene.tapTargets.find(entry => entry.id === 'orville');
+  assert.equal(target.cinematic(), RIDE_CINEMATIC);
+  target.onTap({}); run(3.2); assert.ok(bike.position.x > 2 && near(orville, bike.position.x, bike.position.z)); holds();
+  run(RIDE_STORY.end); assert.ok(near(bike, BL.bike.x, BL.bike.z) && near(orville, BL.orville.x, BL.orville.z));
   assert.equal(target.cinematic(), null);
   loader.unload();
 });
