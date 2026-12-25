@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Tik, tik, tik! Lebah sulit terbang saat hujan deras, jadi Bibi berteduh di bawah daun yang lebar.' },
     sharing: { title: 'Oper, Oper!',
       text: 'Akhirnya sampai di rumah! Bibi memberikan nektar kepada saudari-saudarinya, lalu mereka mengopernya dari lebah ke lebah.' },
+    fanning: { title: 'Sayap-Sayap yang Sibuk',
+      text: 'Semalaman para lebah mengipaskan sayapnya. Nektar makin kental dan keemasan. Nektar berubah menjadi madu!' },
   },
 });

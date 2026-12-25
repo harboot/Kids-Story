@@ -89,6 +89,14 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Saat tenang, satu tetes kecil tetap lewat dari lebah ke lebah.
 - `WONDERS`: `juggle`, `tower`, `heart`.
 
+### Scene 8: Busy Little Wings (`fanning`)
+
+- File: `fanning-scene.js`, `loft.js`, `night-friends.js`.
+- Lantai bawah sarang yang terbuka di malam hari. Sembilan lengkung lilin; satu membingkai bulan (`MOON`), penghuni malam berdiri di depan pilar (`pillarAt`) supaya lembah tetap terlihat.
+- `loft.thick` mengubah nektar dari encer ke madu, `wind` mengatur uap dan riak, `wave` ombak saat aksi.
+- Tetes di tongkat madu Titi (`lift`) menunjukkan encer lalu kental.
+- `WONDERS`: `cloud`, `galaxy`, `crown`.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 9 dan 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
