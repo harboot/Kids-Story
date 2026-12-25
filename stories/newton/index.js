@@ -7,6 +7,7 @@ import { createRainbowScene } from './rainbow-scene.js';
 import { createTelescopeScene } from './telescope-scene.js';
 import { createQuestionScene } from './question-scene.js';
 import { createMemoriesScene } from './memories-scene.js';
+import { createNewtonAR } from './ar-adapter.js';
 import { metadata } from './metadata.js';
 import { createTinyBabyScene } from './tiny-baby-scene.js';
 import { createWindmillScene } from './windmill-scene.js';
@@ -14,6 +15,8 @@ import { createWindmillScene } from './windmill-scene.js';
 export default {
   ...metadata,
   translations: { id },
+  arModels: { memories: createNewtonAR },
+  arText: { character: 'the little Earth', place: 'Place Earth' },
   load() {
     return { sceneFactories: [
       { id: 'tiny-baby', build: createTinyBabyScene },

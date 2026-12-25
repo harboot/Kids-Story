@@ -85,6 +85,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Kebun `orchard.js` versi siang (`day`). Kenangan di langit muncul satu per satu; ketukan cerita menghilangkannya
   lalu memunculkannya lagi.
 
+## Penutup dan AR
+
+- AR (`ar-adapter.js`, `createNewtonAR`) dibuka dari scene 10 selama halaman penutup belum ada: Bumi kecil melayang,
+  Isaac dan pohon apel besar di atasnya, Bulan mengitari Bumi (permintaan pengguna, 2026-12-25). Tanpa ketukan dan suara.
+
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup (pindahkan AR ke `full-story`) dan thumbnail (sampul bersama dipakai sementara).
