@@ -116,6 +116,7 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 
 - `reading.js`: ringkasan, ajakan menolong lebah, dan fakta yang diperiksa pada 2026-12-25 di sumber yang tertera.
 - `ar-adapter.js`: sarang yang bergantung di dahan (80 cm), depannya terbuka seperti rumah boneka supaya isinya bisa diintip (user, 2026-12-25). Program 32 detik (`AR_HIVE_STEPS`): bunga, pulang, menari, mengoper nektar, kamar terisi dan ditutup, setetes madu jatuh.
+- Bunga pendek dan berdiri di depan sarang, lebih rendah dari dasar sarang (user, 2026-12-25).
 - Lantai atas (tempat Ratu) dibuat pendek supaya lantai bawah tetap terlihat dari atas. Empat bayangan: sarang, dahan, bunga, dan Bibi.
 - Dengan gerak dikurangi, Bibi tetap di rumah; madu dan tutup tetap berjalan.
 

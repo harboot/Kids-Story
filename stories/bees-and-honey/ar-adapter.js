@@ -17,12 +17,12 @@ export const AR_HIVE_HEIGHT = .8; // metres, from the floor to the top of the br
 export const AR_HIVE_CYCLE = 32; // seconds until the program starts again
 /** From-to in seconds. */
 export const AR_HIVE_STEPS = Object.freeze({ wave: [.6, 2], out: [2.4, 4.9], drink: [5.1, 8.2], home: [8.5, 11], dance: [11.4, 16.4], face: [16.6, 19.6], give: [17.6, 18.5], store: [18.9, 19.8], fill: [19.7, 22.4], fan: [20, 23], lids: [23.4, 26], swell: [25.6, 27.4], fall: [27.4, 28.1], ring: [28.1, 29.1], cheer: [28.4, 30.2], empty: [30.4, 31.6] });
-const S = AR_HIVE_STEPS, UPRIGHT = .8, SIZE = .62, SMALL = SIZE * .74, GAP = 1.05, FLOOR = 3.3, UPSTAIRS = 5.1, WALL = -.5, PETALS = 2.5;
+const S = AR_HIVE_STEPS, UPRIGHT = .8, SIZE = .62, SMALL = SIZE * .74, GAP = 1.05, FLOOR = 3.3, UPSTAIRS = 5.1, WALL = -.5, PETALS = 1.2;
 /** The outside of the hive: [radius, height]. */
 const PROFILE = [[.12, 2.1], [.95, 2.25], [1.65, 2.8], [2.08, 3.6], [2.2, 4.5], [2, 5.5], [1.5, 6.35], [.8, 6.95], [.16, 7.2]];
 const wideAt = y => { const i = Math.max(1, PROFILE.findIndex(([, h]) => h >= y)), [r0, h0] = PROFILE[i - 1], [r1, h1] = PROFILE[i]; return r0 + (r1 - r0) * (y - h0) / (h1 - h0); };
-const HOME = Object.freeze([.62, FLOOR + footing(SIZE, UPRIGHT), .95]), FLOWER = Object.freeze([2.9, PETALS + .12 + footing(SIZE, 0), 1.5]), FRIEND = Object.freeze([-.78, FLOOR + footing(SMALL, UPRIGHT), .85]);
-const OUT = createPath([HOME, [1.2, 4.7, 2.2], [2.5, 4.1, 2.3], FLOWER]), BACK = createPath([FLOWER, [2.6, 4.4, 2.6], [1.3, 4.9, 2.5], HOME]);
+const HOME = Object.freeze([.62, FLOOR + footing(SIZE, UPRIGHT), .95]), FLOWER = Object.freeze([0, PETALS + .12 + footing(SIZE, 0), 3.4]) /* low, in front of the hive (user, 2026-12-25) */, FRIEND = Object.freeze([-.78, FLOOR + footing(SMALL, UPRIGHT), .85]);
+const OUT = createPath([HOME, [.6, 4.3, 2], [.35, 3.1, 3], FLOWER]), BACK = createPath([FLOWER, [.45, 2.9, 2.95], [.72, 4.2, 2.05], HOME]);
 const ROOM = .26, STORE = Object.freeze([4.42, 4.03].flatMap((y, row) => Array.from({ length: 4 - row }, (_, i) => Object.freeze([(i - (3 - row) / 2) * ROOM * Math.sqrt(3), y]))));
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -45,7 +45,7 @@ export function createHiveAR({ THREE, reducedMotion = () => false }) {
   const honey = createInstances(THREE, hive, 'AR new honey', hexLid(THREE, ROOM * .86, .05), amber, STORE.length), lids = createInstances(THREE, hive, 'AR wax lids', hexLid(THREE, ROOM * .92, .07), lambert(THREE, 0xfff2d0, { emissive: 0x2c2010 }), STORE.length);
 
   // The flower with its nectar, on its own two leaves.
-  const plant = addGroup(THREE, object, 'AR flower', FLOWER[0], 0, FLOWER[2]); mesh(limbShape(THREE, [[.15, 0, -.1], [.25, .9, -.05], [-.08, 1.8, 0], [0, PETALS, 0]], .13, .09), leafy[0], 0, 0, 0, 1, 1, 1, plant); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh(round, leafy[i % 3], .15 + Math.sin(a) * .5, .1, -.1 + Math.cos(a) * .5, .2, .06, .52, plant).rotation.set(-.12, a, 0, 'YXZ'); } const bloom = addGroup(THREE, plant, 'AR bloom', 0, PETALS, 0); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, under = i % 2; mesh(round, matte(under ? 0xff7ab4 : 0xffa8d0), Math.sin(a) * .72, under ? -.05 : .04, Math.cos(a) * .72, .2, .05, .52, bloom).rotation.set(-.16, a, 0, 'YXZ'); } mesh(round, matte(0xffc62a), 0, .03, 0, .4, .13, .4, bloom); for (let i = 0; i < 9; i++) mesh(round, matte(0xff9a2c), Math.sin(i * 2.4) * .3, .15, Math.cos(i * 2.4) * .3, .05, .06, .05, bloom);
+  const plant = addGroup(THREE, object, 'AR flower', FLOWER[0], 0, FLOWER[2]); mesh(limbShape(THREE, [[.15, 0, -.1], [.22, PETALS * .36, -.05], [-.06, PETALS * .72, 0], [0, PETALS, 0]], .13, .09), leafy[0], 0, 0, 0, 1, 1, 1, plant); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh(round, leafy[i % 3], .15 + Math.sin(a) * .5, .1, -.1 + Math.cos(a) * .5, .2, .06, .52, plant).rotation.set(-.12, a, 0, 'YXZ'); } const bloom = addGroup(THREE, plant, 'AR bloom', 0, PETALS, 0); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, under = i % 2; mesh(round, matte(under ? 0xff7ab4 : 0xffa8d0), Math.sin(a) * .72, under ? -.05 : .04, Math.cos(a) * .72, .2, .05, .52, bloom).rotation.set(-.16, a, 0, 'YXZ'); } mesh(round, matte(0xffc62a), 0, .03, 0, .4, .13, .4, bloom); for (let i = 0; i < 9; i++) mesh(round, matte(0xff9a2c), Math.sin(i * 2.4) * .3, .15, Math.cos(i * 2.4) * .3, .05, .06, .05, bloom);
 
   const bibi = createBee(THREE, object, kit, { ...BIBI, name: 'AR Bibi', size: SIZE, drinks: true, dusty: true }), titi = createBee(THREE, object, kit, { ...TITI, name: 'AR Titi', size: SMALL }), queen = createBee(THREE, object, kit, { name: 'AR Queen', size: SIZE, crown: true, parts: 4, colors: { fur: 0xffd050, collar: 0xffe4f4 } });
   titi.object.position.set(...FRIEND); queen.object.position.set(0, UPSTAIRS + footing(SIZE, .9), .02);
