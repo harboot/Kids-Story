@@ -2,16 +2,17 @@ name: Deploy to GitHub Pages
 
 # Run by hand from the Actions tab ("Run workflow") and choose:
 #   Test    tests first, then the deploy. The plan job picks the tests from what changed.
+#   Test edited stories  as Test, but only the stories that were edited, also when shared code changed.
 #   Deploy  the deploy only, without tests.
 # The run's name records the choice: the plan job reads it to find the last tested release.
-run-name: ${{ inputs.mode == 'Deploy' && 'Deploy without tests' || 'Test and deploy' }}
+run-name: ${{ inputs.mode == 'Deploy' && 'Deploy without tests' || inputs.mode == 'Test edited stories' && 'Test edited stories and deploy' || 'Test and deploy' }}
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Test = test first, then deploy. Deploy = deploy without tests.'
+        description: 'Test = test what the changes need, then deploy. Test edited stories = test only those stories, then deploy. Deploy = deploy without tests.'
         type: choice
-        options: [Test, Deploy]
+        options: [Test, Test edited stories, Deploy]
         default: Test
 
 permissions: {}
@@ -24,7 +25,9 @@ jobs:
   # Test: compares with the last tested release and decides which tests this one needs
   # (scripts/test-plan.mjs): none for only pictures, CSS or notes, the changed stories, or
   # everything when CORE or the app shell changed. Releases made without tests are passed
-  # over, so the next Test still covers what they changed. Deploy: plans no tests.
+  # over, so the next Test still covers what they changed. Test edited stories: the same without
+  # the "everything"; Test passes these releases over too, because shared code went untested.
+  # Deploy: plans no tests.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -60,8 +63,14 @@ jobs:
             echo "### Tests: none (Deploy was chosen). The next Test covers these changes." >>"$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title != "Deploy without tests")][0].head_sha // ""')
-          plan=$(node scripts/test-plan.mjs auto --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
+          mode=auto
+          skip='["Deploy without tests", "Test edited stories and deploy"]'
+          if [[ "$MODE" == 'Test edited stories' ]]; then
+            mode=stories
+            skip='["Deploy without tests"]'
+          fi
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=100" --jq "[.workflow_runs[] | select(.display_title as \$title | $skip | index(\$title) | not)][0].head_sha // \"\"")
+          plan=$(node scripts/test-plan.mjs "$mode" --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
             echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
             exit 1
           }

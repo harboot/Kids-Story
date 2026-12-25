@@ -168,8 +168,9 @@ have a ceiling there that may only go down. While developing and
 before merging, run only the test files that cover what you changed (`node --test tests/<file>`);
 never the whole suite, also not for a change in `core/` (user, 2026-12-23): GitHub runs that at
 the deploy. `node scripts/test-plan.mjs quick --print` lists the tests of the changed stories
-and files. For only thumbnails, CSS or notes, `node --test tests/pwa.test.mjs` is enough. The deploy workflow has two
-options (user, 2026-12-25): "Test" tests first and then deploys, "Deploy" deploys without tests.
+and files. For only thumbnails, CSS or notes, `node --test tests/pwa.test.mjs` is enough. The deploy workflow has three
+options (user, 2026-12-25): "Test" tests first and then deploys, "Test edited stories" does the same but
+never tests a story that was not edited, also when shared code changed, "Deploy" deploys without tests.
 Test chooses by itself from the changes since the last tested release (the whole suite when
 `core/`, the shell or shared test helpers changed), and runs no tests
 when only pictures, CSS or notes changed. Never claim checks passed that did
