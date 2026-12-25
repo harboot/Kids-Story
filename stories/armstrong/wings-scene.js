@@ -34,7 +34,7 @@ export const WINGS_LAYOUT = Object.freeze({
 const L = WINGS_LAYOUT;
 /** The flight of the yellow plane: a small round, low over the corn. */
 export const champAt = createRound({ start: STRIP, east: 4, west: -5, r: 5.5, high: 5.4, climb: [3, 13], sink: [17, 13] });
-export const WINGS_STEPS = Object.freeze({ sweep: [-1, 1.7], wages: [.5, 2], ride: [2.1, 4.8], fly: [5.2, 10.4], back: [10.5, 12.5], licence: [12.4, 13.3], settle: 13.95 });
+export const WINGS_STEPS = Object.freeze({ sweep: [-1, 1.7], wages: [.5, 2], ride: [2.1, 4.7], fly: [5, 10.6], back: [10.7, 12.6], licence: [12.4, 13.3], settle: 13.95 });
 const S = WINGS_STEPS;
 const folkGround = crowdGround(TOWN_FOLK);
 /** What the camera must clear while the plane is away; the camera flies beside it. */
@@ -45,7 +45,7 @@ export const townGround = (x, z) => {
   return Math.max(openTownGround(x, z), (aside < .8 && along > CHAMP.tail - .2 && along < CHAMP.nose + .2) || (aside < CHAMP.span + .2 && Math.abs(along - .1) < .9) ? CHAMP.height : 0);
 };
 export const WINGS_POSE = neilPose([0, 0, 0], { orbitGround: townGround });
-const BESIDE = { distance: 4.6, height: .25, up: 1.6, step: .2, flight: champAt };
+const BESIDE = { distance: 4.1, height: .25, up: 1.6, step: .2, flight: champAt };
 export const WINGS_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -53,7 +53,7 @@ export const WINGS_INTRO = Object.freeze({
     { t: 1.8, look: [-14.2, 1.35, 4.5], angle: 1.05, distance: 4.6, height: .7 },
     { t: 3.2, look: [-9.4, 1.3, 1.7], angle: .55, distance: 5.4, height: .9 }, // off on the bicycle
     { t: 4.4, look: [-4.6, 1.4, -6], angle: -.2, distance: 5.4, height: .8 },
-    ...besideKeys(S.fly, 5.3, 10.2, BESIDE), // all by himself!
+    ...besideKeys(S.fly, 5.2, 10.4, BESIDE), // all by himself!
     { t: 11.4, look: [-.4, 1.5, -6.2], angle: .05, distance: 6, height: 1.1 },
     { t: 12.8, look: [0, 1.6, 0], angle: .12, distance: 4.9, height: .8 }, // look, my licence!
   ],
@@ -72,7 +72,7 @@ function watchKeys(eye, [start, end], t0, t1, step = .3) {
   });
 }
 export const TRICK_CINEMATICS = Object.freeze({
-  bike: view(9.1, { t: 1.6, look: [0, 1.1, 0], angle: -.25, distance: 6.6, height: 2 }, { t: 5.8, look: [0, 1.1, 0], angle: .3, distance: 6.6, height: 1.7 }),
+  bike: view(9.1, { t: 1.6, look: [0, 1.1, 0], angle: -.25, distance: 6, height: 2 }, { t: 5.8, look: [0, 1.1, 0], angle: .3, distance: 6, height: 1.7 }),
   fly: view(12.1, ...watchKeys([1.6, 2.5, 1.2], TRICKS.fly.fly, 2, 8.1), { t: 9.8, look: [0, 1.5, -1.6], angle: .1, distance: 6, height: 1 }),
   car: view(10.4, { t: 1.8, look: [6.2, 1.3, -3.9], angle: -.5, distance: 6, height: 1.2 }, { t: 4, look: [6.2, 1.3, -3.9], angle: -.35, distance: 5.6, height: 1.1 }, { t: 6.4, look: [0, 1.7, -.2], angle: .1, distance: 5.2, height: .7 }, { t: 8.4, look: [0, 1.7, -.2], angle: .1, distance: 5.2, height: .7 }),
 });
