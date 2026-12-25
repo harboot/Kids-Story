@@ -24,6 +24,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'apple',
   title: 'The Falling Apple',
   text: 'Plop, an apple falls! Why does it always fall down? Does the same pull hold the Moon?',
+}), Object.freeze({
+  id: 'rainbow',
+  title: 'A Rainbow in the Room',
+  text: 'Isaac lets a little sunlight touch the glass. White light is hiding a rainbow!',
 })]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
   canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });

@@ -18,6 +18,7 @@ import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
+import { createDisplayRecovery } from './display-recovery.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { createLanguageMenu } from './language-menu.js';
 import { sceneText, storyText } from './story-text.js';
@@ -48,7 +49,20 @@ export async function createStoryShell({ root, loadThree, stories }) {
   const threeReady = loadThree();
   const THREE = await threeReady;
   const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
-    contextLost: () => fail(t('display.failed')) });
+    contextLost() { display.contextLost(); ar.stop(); },
+    contextRestored() {
+      display.contextRestored();
+      if (!stateBeforeFail || root.dataset.state !== 'error') return;
+      root.dataset.state = stateBeforeFail;
+      stateBeforeFail = null;
+      notice.hidden = true;
+      audio.setPlaying(!document.hidden && root.dataset.state === 'playing');
+    } });
+  let stateBeforeFail = null; // set while the display error is shown
+  const display = createDisplayRecovery({ onGiveUp() {
+    if (root.dataset.state !== 'error') stateBeforeFail = root.dataset.state;
+    fail(t('display.failed'));
+  } });
   const drone = url.searchParams.get('view') === 'drone' ? createDroneView(THREE, {
     canvas, controls: $('#drone-controls'), coordinates: $('#drone-coordinates'),
     startButton: $('#drone-start'), mapButton: $('#drone-map'), marker: $('#drone-marker'),
@@ -387,7 +401,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   function frame(stamp) {
     frameId = requestAnimationFrame(frame);
-    if (ar.busy) { last = 0; return; }
+    if (ar.busy || display.lost) { last = 0; return; } // the story waits where it is
     const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
     last = stamp;
     fade.update(dt);

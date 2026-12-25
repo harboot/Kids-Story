@@ -44,7 +44,7 @@ export function createObjectPreviewCamera(THREE, model, aspect) {
   return camera;
 }
 
-export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
+export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, contextRestored, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
@@ -142,6 +142,17 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     if (lost || disposed) return;
     lost = true;
     contextLost?.();
+  }, { signal });
+  // Three.js listens first and has rebuilt its state here; it uploads geometry, textures
+  // and programs again as they are drawn, but forgets the clear alpha.
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (!lost || disposed) return;
+    lost = false;
+    renderer.setClearAlpha(1);
+    renderer.shadowMap.needsUpdate = true;
+    resize();
+    invalidate();
+    contextRestored?.();
   }, { signal });
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
