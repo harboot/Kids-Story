@@ -99,6 +99,13 @@ export const MUSIC = Object.freeze({
     play(SUMMER, lead('clarinet', .4), lead('glockenspiel', .1, { pan: .35 }), oomPah3('guitar', .26), pad(.12), bass3(.46)),
     play(RISE, lead('fiddle', .42), lead('mandolin', .3, { pan: -.3 }), oomPah3('guitar', .3), pad(.12), bass3(.5), tambourine3(.09)),
   ] }),
+  france: piece({ beat: .3, sections: [
+    play(PARLOUR, lead('accordion', .42), oomPah3('guitar', .3), bass3(.46)),
+    play(BREEZY, lead('clarinet', .4), oomPah3('pizzicato', .3), bass3(.46)),
+    play(PARLOUR, lead('accordion', .4), second('fiddle', .14), oomPah3('guitar', .28), pad(.12), bass3(.46)),
+    play(RISE, lead('fiddle', .42), lead('whistle', .18, { pan: .3 }), oomPah3('guitar', .3), bass3(.5), tambourine3(.09)),
+    play(BREEZY, lead('accordion', .4), lead('glockenspiel', .12, { pan: .35 }), oomPah3('mandolin', .26), pad(.12), bass3(.48), tambourine3(.07)),
+  ] }),
   higher: piece({ beat: .34, sections: [
     play(PARLOUR, lead('musicBox', .46), second('accordion', .12), pad(.12), bass3(.4)),
     play(PARLOUR, lead('fiddle', .38), oomPah3('guitar', .26), pad(.14), bass3(.44)),
