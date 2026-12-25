@@ -37,6 +37,9 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 - `audio.js` also plays scores for several instruments (`score.js`), rendered in a worker as a stereo loop; the older `bars` scores play as before.
 - `renderer.js` refreshes the (otherwise cached) shadow map every frame for a
   scene that sets `scene.userData.liveShadows` (Pinocchio scene 4).
+- `renderer.js` draws again after `webglcontextrestored`. `display-recovery.js` (Kids-Story
+  only) waits 4 s of visible time for it, then reloads the page (same story and scene),
+  at most once a minute; after that the shell shows the error (user, 2026-12-25).
 
 ## Kids-Story modules in `core/`
 
