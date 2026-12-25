@@ -11,35 +11,35 @@ export const scenes = Object.freeze([Object.freeze({
   text: 'Raka picks a shiny red apple and washes it. Crunch! Out pops Pipo, a cheerful little piece of apple, ready for a big journey.',
 }), Object.freeze({
   id: 'mouth',
-  title: 'Chomp, Chomp!',
+  title: 'Chomp, Chomp! (Mouth)',
   text: 'Chomp, chomp! The teeth crunch, and the tongue rolls Pipo round and round. Now he is soft and easy to swallow.',
 }), Object.freeze({
   id: 'slide',
-  title: 'The Long Slide',
+  title: 'The Long Slide (Food Pipe)',
   text: 'Gulp! Down the long slide goes Pipo. Soft rings squeeze and push him all the way to the tummy.',
 }), Object.freeze({
   id: 'stomach',
-  title: 'The Tummy Pool',
+  title: 'The Tummy Pool (Stomach)',
   text: 'Splash! The tummy is a warm, wobbly pool. It churns and churns until everything is as soft as soup.',
 }), Object.freeze({
   id: 'small-intestine',
-  title: 'The Vitamin Maze',
+  title: 'The Vitamin Maze (Small Intestine)',
   text: 'What a long, twisty maze! Tiny soft fingers catch the vitamins and the sweet energy from the apple.',
 }), Object.freeze({
   id: 'blood',
-  title: 'The Red River',
+  title: 'The Red River (Blood Vessels)',
   text: 'All aboard! Pipo rides a round red boat down the river that flows all through the body.',
 }), Object.freeze({
   id: 'heart',
-  title: 'Boom, Boom, Heart',
+  title: 'Boom, Boom, Boom (Heart)',
   text: 'Boom-boom, boom-boom! The strong heart pumps the river day and night, even when you sleep.',
 }), Object.freeze({
   id: 'brain',
-  title: 'The Clever Brain',
+  title: 'So Clever (Brain)',
   text: 'Up in the clever brain, little lights flash. Pipo brings energy to think, dream and remember.',
 }), Object.freeze({
   id: 'large-intestine',
-  title: 'Bye-Bye, Leftovers',
+  title: 'Bye-Bye, Leftovers (Large Intestine)',
   text: 'The body drinks up the last water and keeps what it needs. The leftovers wave bye-bye. Flush!',
 }), Object.freeze({
   id: 'play',
