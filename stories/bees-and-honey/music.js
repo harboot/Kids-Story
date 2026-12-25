@@ -28,6 +28,9 @@ export const DROPS = theme(4, [C, Am, F, G, C, Em, F, C],
 /** Sharing: a little call that every voice answers. */
 export const PASS = theme(4, [F, C, Dm, C, F, Am, G, C],
   '77:.5 79:.5 81 - 77 | 76:.5 77:.5 79 - 76 | 74:.5 76:.5 77 81 77 | 79:3 - | 81:.5 83:.5 84 81 77 | 76 81 84 81 | 79:.5 77:.5 74 71 74 | 72:3 -');
+/** Fanning: a lullaby for a night shift. */
+export const HUSH = theme(4, [C, Em, F, C, Am, F, Dm, G],
+  '76 - 79 - | 83 - 79 76 | 77 - 81:.5 79:.5 77 | 76:3 - | 72 - 76 81 | 84 81 77 - | 74:.5 77:.5 81 77 74 | 79:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -79,5 +82,12 @@ export const MUSIC = Object.freeze({
     play(PASS, lead('clarinet', .48), plucks(.34), bass(.44), shaker(.07)),
     play(BIBI, lead('marimba', .85), ripple('harp', .24), second('strings', .16), bass(.44), tap(.1)),
     play(PASS, lead('horn', .42), second('flute', .2), strum(.22), bass(.46), twinkle(.09)),
+  ] }),
+  // The night shift: soft wings under the stars.
+  fanning: piece({ beat: .46, room: .28, sections: [
+    play(HUSH, lead('musicBox', .5), pad(.14), bass(.3)),
+    play(HUSH, lead('flute', .44), ripple('harp', .24), bass(.38), twinkle(.08)),
+    play(BIBI, lead('clarinet', .44), ripple('guitar', .22), second('strings', .16), bass(.4)),
+    play(HUSH, lead('voice', .4), second('horn', .14), ripple('harp', .26), bass(.4), twinkle(.09)),
   ] }),
 });
