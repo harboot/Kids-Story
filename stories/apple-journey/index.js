@@ -7,6 +7,7 @@ import { createIntestineScene } from './intestine-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createMouthScene } from './mouth-scene.js';
+import { createPlayScene } from './play-scene.js';
 import { createSlideScene } from './slide-scene.js';
 import { createStomachScene } from './stomach-scene.js';
 
@@ -24,6 +25,7 @@ export default {
       { id: 'heart', build: createHeartScene },
       { id: 'brain', build: createBrainScene },
       { id: 'large-intestine', build: createColonScene },
+      { id: 'play', build: createPlayScene },
     ] };
   },
 };
