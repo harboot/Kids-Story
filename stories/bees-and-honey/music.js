@@ -16,6 +16,9 @@ export const SKY = theme(4, [C, G, Am, F, C, Em, G, C],
 /** Nectar: slow, sweet steps, with a sip at the end of each line. */
 export const SWEET = theme(4, [F, Am, Dm, G, F, C, G, C],
   '77:1.5 76:.5 77 81 | 79:2 76:2 | 74:1.5 76:.5 77 74 | 79:3 - | 81:1.5 79:.5 77 81 | 84:2 79:2 | 77 76 74 71 | 72:3 -');
+/** Blossom: a skipping spring tune that hops from flower to flower. */
+export const BLOSSOM = theme(4, [G, C, G, F, Em, C, F, G],
+  '74 71:.5 74:.5 79 74 | 76 72:.5 76:.5 79:2 | 83 79:.5 83:.5 86 83 | 81:2 77:2 | 83 79:.5 76:.5 79 83 | 84 79:.5 76:.5 72:2 | 81 77 72 77 | 79:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -39,5 +42,12 @@ export const MUSIC = Object.freeze({
     play(SWEET, lead('voice', .42), ripple('guitar', .22), second('strings', .16), bass(.42), twinkle(.09)),
     play(BIBI, lead('marimba', .85), plucks(.36), bass(.46), shaker(.07), tap(.1)),
     play(SWEET, lead('flute', .46), second('horn', .16), ripple('harp', .28), bass(.42), shaker(.06)),
+  ] }),
+  // A spring morning high in the apple tree.
+  pollen: piece({ beat: .4, room: .18, sections: [
+    play(BLOSSOM, lead('flute', .5), plucks(.34), bass(.38), twinkle(.08)),
+    play(BLOSSOM, lead('fiddle', .42), strum(.22), bass(.44), shaker(.07)),
+    play(BIBI, lead('pizzicato', .7), ripple('harp', .26), second('strings', .18), bass(.42), tap(.1)),
+    play(BLOSSOM, lead('musicBox', .5), second('voice', .18), ripple('guitar', .22), bass(.44), shaker(.07)),
   ] }),
 });

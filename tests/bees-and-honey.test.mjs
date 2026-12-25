@@ -8,17 +8,19 @@ import { BED, CARRIERS, CLEAR, COMBS, DAIS, DOOR, PLACES } from '../stories/bees
 import { MORNING_INTRO, MORNING_LAYOUT as L, MORNING_POSE, MORNING_STEPS as S, WONDERS, WONDER_CINEMATICS, hiveGround } from '../stories/bees-and-honey/morning-scene.js';
 import { FLIGHT_INTRO, FLIGHT_LAYOUT as FL, FLIGHT_POSE, FLIGHT_STEPS as FS, WONDERS as FLIGHT_WONDERS, WONDER_CINEMATICS as FLIGHT_CINEMATICS, yardGround } from '../stories/bees-and-honey/flight-scene.js';
 import { NECTAR_INTRO, NECTAR_LAYOUT as NL, NECTAR_POSE, NECTAR_STEPS as NS, WONDERS as NECTAR_WONDERS, WONDER_CINEMATICS as NECTAR_CINEMATICS, nectarGround } from '../stories/bees-and-honey/nectar-scene.js';
+import { POLLEN_INTRO, POLLEN_LAYOUT as PL, POLLEN_POSE, POLLEN_STEPS as PS, WONDERS as POLLEN_WONDERS, WONDER_CINEMATICS as POLLEN_CINEMATICS, pollenGround } from '../stories/bees-and-honey/pollen-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
 // not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer|apple|buds|nest|squirrel|woodpecker|dormouse|caterpillar|swing|sheep|windmill)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'morning');
 checkColorMerge(story, 'flight');
 checkColorMerge(story, 'nectar');
+checkColorMerge(story, 'pollen');
 for (const scale of [1, PORTRAIT_SCALE]) test(`morning: the cameras clear the hive (scale ${scale})`, () => {
   for (const plan of [MORNING_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hiveGround, 11.4, scale, MORNING_POSE);
 });
@@ -292,4 +294,69 @@ test('nectar: the big drink, the petal ride and the fountain take turns', () => 
 test('nectar: with reduced motion the flower is open and Bibi stands on it', () => {
   const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...NL.stand)) < .01); assert.ok(scene.scene.getObjectByName('Giant petal').rotation.x > -.2);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`pollen: the cameras clear the flowers and the tree (scale ${scale})`, () => {
+  for (const plan of [POLLEN_INTRO, ...Object.values(POLLEN_CINEMATICS)]) assertCameraClear(plan, pollenGround, 9.4, scale, POLLEN_POSE);
+});
+
+test('pollen: the cameras touch nothing, and nothing hides Bibi in her flowers', () => {
+  const b = open(3), ray = new THREE.Raycaster(), solid = [], skip = /Sky|Sun$|Cloud puffs|Sparkles|Drifting petals|Golden grains|Whirling petals/;
+  b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !skip.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
+  const clear = (eye, when) => { for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .4; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens at ${when}`); } };
+  const seen = (eye, when) => { const head = b.find('Bibi').getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()); ray.set(eye, head.sub(eye).normalize()); ray.far = 60; const hit = ray.intersectObjects(solid.filter(node => { for (let one = node; one; one = one.parent) if (!one.visible) return false; return true; }), false)[0]; let node = hit?.object; while (node && node.name !== 'Bibi') node = node.parent; assert.ok(node, `${hit?.object.name || hit?.object.parent?.name} hides Bibi at ${when}`); };
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    b.scene.reset(); const orbit = createSceneOrbit(POLLEN_POSE), intro = createStoryIntro(POLLEN_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < PS.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60); const eye = new THREE.Vector3(...intro.apply(orbit.pose(), scale).position), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`, near = bibi.position.distanceTo(eye);
+      assert.ok(near > 1.9, `Bibi is ${near.toFixed(2)} from the camera at ${when}`); if (frame % 15 === 0) { b.scene.scene.updateMatrixWorld(true); clear(eye, when); if (frame / 60 > PS.fly[1] && (frame / 60 < PS.carry[0] || frame / 60 > PS.home[1])) seen(eye, when); }
+    }
+    for (const tilt of [-1, 0, 1]) for (let i = 0; i < 12; i++) { const turned = createSceneOrbit(POLLEN_POSE); turned.setDistanceScale(scale); turned.nudge(i / 12 * Math.PI * 2); turned.drag(0, 100, tilt * 100, 100); clear(new THREE.Vector3(...turned.pose().position), `scale ${scale}, tilt ${tilt}, turn ${i}`); }
+  }
+  b.loader.unload();
+});
+
+test('pollen: Bibi and Titi keep apart, and nothing jumps between frames', () => {
+  const b = open(3), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const pair = ['Bibi', 'Titi'].map(b.find), from = pair.map(one => one.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    pair.forEach((one, i) => { const step = one.position.distanceTo(from[i]); assert.ok(step < .16, `${one.name} moves ${step.toFixed(2)} at ${when}`); from[i].copy(one.position); });
+    assert.ok(pair[0].position.distanceTo(pair[1].position) > 1.5, `they meet at ${when}`);
+    nodes.forEach((node, i) => { for (let one = node; one; one = one.parent) if (!one.visible) { turns[i].copy(node.quaternion); return; } const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .15, `${node.name} (${node.parent?.name}) turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(PS.settle + 2, 'opening');
+  for (const name of POLLEN_WONDERS.order) { b.target('bibi').onTap({}); watch(POLLEN_WONDERS[name].end + 1, name); }
+  for (const id of ['titi', 'buds', 'apple']) { b.target(id).onTap({}); watch(4, id); }
+  b.loader.unload();
+});
+
+test('pollen: from flower to flower: dust on her legs, petals fall and an apple grows; twice', () => {
+  const b = open(3), near = (name, spot) => b.at(name).distanceTo(new THREE.Vector3(...spot)), grains = () => b.find('Bibi').getObjectByName('Pollen'), petal = () => b.find('Apple blossom').getObjectByName('Blossom petal');
+  const ground = b.find('Orchard ground').geometry.attributes.normal; for (let i = 0; i < ground.count; i++) assert.ok(ground.getY(i) > .1, 'the orchard faces up');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(PS.fly[1] + .1); assert.ok(near('Bibi', PL.first) < .05, 'in the first flower'); assert.ok(!grains().visible, 'still clean'); assert.ok(!b.find('Apple').visible, 'no apple yet');
+    to(PS.roll[1] + .05); assert.ok(grains().visible && b.find('Golden grains').visible, 'full of pollen'); to(PS.sprinkle[0] + .5); assert.ok(near('Bibi', PL.hover) < .2, 'over the next flower'); assert.ok(petal().visible, 'in blossom');
+    to(PS.settle + .2); assert.ok(near('Bibi', PL.stand) < .02 && near('Titi', PL.titi) < .05); assert.ok(b.find('Apple').visible && !petal().visible, 'an apple in place of the flower'); assert.ok(b.find('Apple skin').material.color.r > .7 && b.find('Apple skin').material.color.g < .2, 'a red apple'); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('pollen: the ring of buds, the new apple and the whirl of petals take turns', () => {
+  const b = open(3), bibi = b.target('bibi'), stand = new THREE.Vector3(...PL.stand);
+  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(PS.settle + 1);
+  for (const name of [...POLLEN_WONDERS.order, 'wreath']) {
+    assert.equal(bibi.cinematic(), POLLEN_CINEMATICS[name]); bibi.onTap({}); b.run(2.6);
+    assert.equal(b.find('Whirling petals').visible, name === 'whirl'); assert.equal(b.find('Apple').visible, name !== 'apple', `${name}: the apple`); assert.equal(bibi.cinematic(), null);
+    if (name === 'apple') { b.run(3.4); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...PL.seat)) < .05, 'she sits on the apple'); b.run(-6 + POLLEN_WONDERS.apple.end + .6); } else b.run(POLLEN_WONDERS[name].end - 2);
+    for (const node of ['Whirling petals', 'Golden grains']) assert.ok(!b.find(node).visible, `${name}: ${node} is gone`);
+    assert.ok(b.find('Apple').visible && b.at('Apple').distanceTo(new THREE.Vector3(...PL.apple)) < .01, `${name}: the apple hangs there`); assert.ok(b.at('Bibi').distanceTo(stand) < .01, `${name}: back in her flower`);
+  }
+  b.loader.unload();
+});
+
+test('pollen: with reduced motion Bibi stands in her flower beside the apple', () => {
+  const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...PL.stand)) < .01); assert.ok(scene.scene.getObjectByName('Apple').visible);
 });

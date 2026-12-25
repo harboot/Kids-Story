@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Satu, dua, tiga, terbang! Untuk pertama kalinya Bibi keluar dari sarang. Wah, dunia ini luas sekali!' },
     nectar: { title: 'Nektar yang Manis',
       text: 'Di dalam bunga ada minuman manis bernama nektar. Sluurp! Bibi membawanya pulang di dalam perut madunya.' },
+    pollen: { title: 'Debu Emas',
+      text: 'Serbuk sari kuning menempel di kaki Bibi. Ia membawanya dari bunga ke bunga, dan itu membantu buah tumbuh.' },
   },
 });

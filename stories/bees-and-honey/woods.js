@@ -4,6 +4,13 @@ import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 // land, `freeAt(x, z, gap)` whether something that wide may grow there, and plants nearer to
 // the middle than `clear` stay small, because the camera turns above them.
 
+/** A branch through `points`, from `thick` at its start to `thin` at its end. */
+export function limbShape(THREE, points, thick, thin) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), shape = new THREE.TubeGeometry(curve, 14, 1, 8), at = shape.attributes.position, center = new THREE.Vector3();
+  for (let i = 0; i <= 14; i++) { curve.getPointAt(i / 14, center); const r = thick + (thin - thick) * i / 14; for (let k = 0; k <= 8; k++) { const n = i * 9 + k; at.setXYZ(n, center.x + (at.getX(n) - center.x) * r, center.y + (at.getY(n) - center.y) * r, center.z + (at.getZ(n) - center.z) * r); } }
+  shape.computeVertexNormals(); return shape;
+}
+
 /** Mountains all round, in one mesh: forest at their feet, blue rock, and snow on top. */
 export function addMountains(THREE, land, { mesh }) {
   const corners = [], colors = [], color = new THREE.Color(), forest = [0x4f8f58, 0x5f9c66], rock = [0x7488b4, 0x8698c0, 0x687ca8], snow = [0xffffff, 0xe8f2ff], SIDES = 11, LEVELS = [0, .2, .42, .62, .8, 1];
