@@ -26,6 +26,9 @@ const ORBIT = theme(4, [C, Am, F, G, C, Em, F, G],
 // A windy practice day: a hopping tune that wobbles and comes down softly.
 const WINDY = theme(4, [G, D, Em, C, G, D, C, G],
   '67:.5 71:.5 74 79:2 | 78:.5 74:.5 69 74:2 | 76:.5 79:.5 83 79 76 | 72:3 -:1 | 79:.5 83:.5 86 83:.5 79:.5 74 | 81:1.5 78:.5 74:2 | 72 76 79 84 | 79:3 -:1');
+// The great morning: a bright march that keeps climbing.
+const LIFTOFF = theme(4, [C, F, G, C, Am, F, G, C],
+  '72:.5 72:.5 76 79:2 | 81:.5 81:.5 77 84:2 | 83:.5 83:.5 79 86 83 | 84:3 -:1 | 81:.5 76:.5 81 84:2 | 77:1.5 81:.5 84:2 | 86 83 79 83 | 84:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -70,5 +73,12 @@ export const MUSIC = Object.freeze({
     play(MOON, lead('flute', .38), ripple('guitar', .24), pad(.16), twinkle(.08)),
     play(WINDY, lead('mandolin', .54), second('clarinet', .15), strum(.26), bass(.46), snare(.09)),
     play(WINDY, lead('trumpet', .3), second('accordion', .13), strum(.27), bass(.48), snare(.09)),
+  ] }),
+  launch: piece({ beat: .34, room: .2, sections: [
+    play(LIFTOFF, lead('trumpet', .34), strum(.26), bass(.5), snare(.12)),
+    play(LIFTOFF, lead('horn', .34), ripple('guitar', .22), bass(.5), snare(.08)),
+    play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.1)),
+    play(LIFTOFF, lead('clarinet', .4), second('accordion', .14), plucks(.3), bass(.48), blocks(.1)),
+    play(LIFTOFF, lead('trumpet', .32), second('horn', .15), strum(.28), bass(.52), snare(.12)),
   ] }),
 });

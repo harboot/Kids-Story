@@ -66,6 +66,11 @@ export const SOUNDS = Object.freeze({
   puff: [noise(50, 38, 1.1, .038, 0, .7, .02), tone(38, 30, .6, .03, 0, .01)],
   siren: Array.from({ length: 10 }, (_, i) => tone(i % 2 ? 76 : 81, i % 2 ? 76 : 81, .26, .022, i * .28, .02)),
   spray: [noise(84, 74, 1.8, .024, 0, .7, .2)],
+  count: bell([72], .03, { step: .1, duration: .3 }),
+  blast: [...engine(24, 40, 5, .04), noise(40, 58, 5, .04, 0, .5, .4), noise(70, 46, 3, .024, 1.4, .6, .8)],
+  gull: [0, .32, .7].flatMap(at => [tone(84, 76, .18, .022, at, .02)]),
+  horn: [tone(50, 50, .8, .03, 0, .08), tone(57, 57, .8, .022, 0, .08)],
+  click: [noise(95, 90, .05, .03, 0, 2, .002), noise(95, 90, .05, .03, .14, 2, .002)],
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 
