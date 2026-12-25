@@ -15,13 +15,15 @@ import { approach, lambert } from './props.js';
 //   walk, wave (left hand), clap, cheer (arms up), hop (little jumps), gaze (head tipped back),
 //   gasp (both hands to the cheeks), carry (both hands in front), shake (they swing from side
 //   to side, with an angklung in them), point (right arm out), sit (on a seat about .45 high),
-//   kneel (sitting on the heels).
+//   kneel (sitting on the heels), bend (leaning forward to sniff), wide (both arms spread),
+//   pinch (a hand on the nose, the other fanning), drum (beating a big drum in front).
 //   For the Saman dance (saman.js), on top of kneel: `rise` 0..1 (up on the knees), the hands on the
 //   thighs (`pat`), crossed on the chest (`breast`) or together (`meet`), `sway` and `nod` -1..1.
 //   `travel.rush` 0..1 makes the steps of `walk` quicker.
-export const POSES = Object.freeze(['walk', 'wave', 'clap', 'cheer', 'hop', 'gaze', 'gasp', 'carry', 'shake', 'point', 'sit', 'kneel']);
+export const POSES = Object.freeze(['walk', 'wave', 'clap', 'cheer', 'hop', 'gaze', 'gasp', 'carry', 'shake', 'point', 'sit', 'kneel', 'bend', 'wide', 'pinch', 'drum']);
 const SAMAN = ['rise', 'pat', 'breast', 'meet', 'sway', 'nod'];
 // The arms of the Saman dance: shoulder forward, turned in, tilted in, and the bend of the elbow.
+const PINCH = Object.freeze([1.96, 1.3, -.2, 1.06]); // the right hand just at the nose
 const ARMS = Object.freeze({ pat: [.23, .56, .06, 1.36], breast: [.78, .65, .41, 2], meet: [1.24, .7, .31, 1.14] });
 const REACTION = 2.4, SPEED = 2.4;
 const css = color => `#${color.toString(16).padStart(6, '0')}`;
@@ -29,7 +31,7 @@ const css = color => `#${color.toString(16).padStart(6, '0')}`;
 // `kind`: child (T-shirt with shorts, or a skirt), pangsi (the loose dark suit of West Java,
 // with a sash and an iket, a folded headcloth), kebaya (with a long batik skirt), farmer
 // (rolled shirt and a wide bamboo hat) or saman (black, embroidered with Gayo diamonds, with
-// a headband). `scarf` is a headscarf, `shawl` a black shawl with the same embroidery.
+// a headband); any other kind is a plain shirt with trousers. `scarf` is a headscarf, `shawl` a black shawl with the same embroidery.
 export const LOOKS = Object.freeze({
   nara: { name: 'Nara', kind: 'child', height: 1.92, headSize: 1.42, skin: '#c98d62', hair: '#2a1a16', hairStyle: 'short', pigtails: 0xf2c03a, eyes: '#3a2418', top: 0xf4793b, stripe: 0xfff0d8, skirt: 0x2a9a9a, bottom: 0x2a7a82, bag: 0xf2c03a, reactions: ['wave', 'cheer'] },
   bimo: { name: 'Bimo', kind: 'child', height: 1.52, headSize: 1.58, skin: '#d09a70', hair: '#241612', hairStyle: 'short', eyes: '#3a2418', top: 0x5ab850, stripe: 0xfaf4c8, bottom: 0x3a5aa0, cap: 0xd8403a, reactions: ['hop', 'wave'] },
@@ -50,6 +52,14 @@ export const LOOKS = Object.freeze({
   grandpa: { name: 'Grandpa', kind: 'pangsi', height: 2.12, headSize: 1.18, skin: '#a8704a', hair: '#e0dad2', hairStyle: 'short', eyes: '#3a2a24', top: 0x6a5a4a, bottom: 0x4a4440, sash: 0xf2c03a, iket: 0x2a262e, reactions: ['clap', 'wave'] },
   aman: { name: 'Aman', kind: 'child', height: 1.7, headSize: 1.44, skin: '#b87a50', hair: '#1c120e', hairStyle: 'buzz_cut', eyes: '#2e1c14', top: 0xd8503e, stripe: 0xf2c03a, bottom: 0x3a4a6a, reactions: ['cheer', 'hop'] },
   sari: { name: 'Sari', kind: 'child', height: 1.62, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'long', eyes: '#33201a', top: 0x9a7ad0, stripe: 0xfff0d8, skirt: 0xf2a03a, bottom: 0x7a5ab0, reactions: ['clap', 'hop'] },
+  // Scene 3, the rainforest of Bengkulu: a forest guide, a scientist, two dol drummers and children.
+  guide: { name: 'Forest guide', kind: 'farmer', height: 2.26, headSize: 1.16, skin: '#a86a44', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0x6a8a3a, bottom: 0x6a5238, bag: 0xc87a34, reactions: ['wave', 'point'] },
+  scientist: { name: 'Flower scientist', kind: 'ranger', height: 2.14, headSize: 1.16, skin: '#cc9066', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0xf2dca8, bottom: 0x4a6a8a, scarf: 0x7a5ac0, bag: 0x4aa06a, reactions: ['point', 'clap'] },
+  rafi: { name: 'Drummer Rafi', kind: 'ranger', height: 2.2, headSize: 1.2, skin: '#b0764c', hair: '#1c120e', hairStyle: 'buzz_cut', eyes: '#2e1c14', top: 0xd8402e, bottom: 0x35343f, iket: 0xf2c03a, reactions: ['drum'] },
+  yoga: { name: 'Drummer Yoga', kind: 'ranger', height: 2.12, headSize: 1.22, skin: '#c08458', hair: '#201410', hairStyle: 'side_parted', eyes: '#2e1c14', top: 0xf2a03a, bottom: 0x35343f, iket: 0xd8402e, reactions: ['drum'] },
+  bunda: { name: 'Mother with a besurek skirt', kind: 'kebaya', height: 2.1, headSize: 1.16, skin: '#c48a60', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0xe8c06a, batik: 0xa83a30, sash: 0x3a5a8a, scarf: 0xd8604a, reactions: ['wave', 'clap'] },
+  dika: { name: 'Dika', kind: 'child', height: 1.66, headSize: 1.46, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4ab0c8, stripe: 0xfff4c8, bottom: 0x7a5a3a, reactions: ['pinch', 'hop'] },
+  ayu: { name: 'Ayu', kind: 'child', height: 1.6, headSize: 1.48, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0xf08aa8, stripe: 0xffffff, skirt: 0x7ac060, bottom: 0x5a9a48, reactions: ['clap', 'pinch'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 
@@ -122,7 +132,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
       for (const name of POSES) shown[name] = approach(shown[name], wanted[name], SPEED * step);
       const p = name => Math.max(travel[name], shown[name]), { sin, min, max } = Math;
       const walk = travel.walk, wave = p('wave'), clap = p('clap'), cheer = p('cheer'), gasp = p('gasp'), shake = p('shake'), carry = max(p('carry'), shake), point = p('point'), sit = sitting ? 1 : p('sit'), kneel = kneeling ? 1 : p('kneel'), rise = travel.rise * kneel;
-      const free = 1 - min(1, carry + clap + cheer + gasp), side1 = shake * sin(swing * 1.7);
+      const bend = p('bend'), wide = p('wide'), pinch = p('pinch'), drum = p('drum'), free = 1 - min(1, carry + clap + cheer + gasp + wide + pinch + drum), side1 = shake * sin(swing * 1.7);
       rig.reset(); mover.update(travel);
       body.position.y = walkPose(turn, gait.update(step, walk, 4 * travel.rush), walk, { hip: .42, knee: .4, arm: .28, armFree: free }) + .008 * sin(time * 2.1) - .389 * k * sit + (.1 + .389 * Math.cos(1.45 * (1 - rise)) - .872) * k * kneel + .2 * p('hop') * (1 - .5 * kneel) * Math.abs(sin(swing * .9));
       body.position.z = .386 * k * kneel * (Math.sin(1.45) - Math.sin(1.45 * (1 - rise))); // the knees stay where they are
@@ -136,9 +146,14 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
         turn(`${side}Shoulder`, -.45 * carry, -.32 * sign * carry, (-.08 * sign + .13 * side1) * carry); turn(`${side}Elbow`, -1.3 * carry);
         turn(`${side}Shoulder`, -1.05 * clap, 0, sign * clap * (.2 - .12 * sin(swing * 1.2))); turn(`${side}Elbow`, -.85 * clap);
         turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer);
+        turn(`${side}Shoulder`, -.15 * wide, 0, sign * (1.42 + .05 * sin(swing)) * wide);
+        turn(`${side}Shoulder`, (-.75 + .3 * sign * sin(swing * 1.7)) * drum, 0, .1 * sign * drum); turn(`${side}Elbow`, (-.85 + .25 * sign * sin(swing * 1.7)) * drum);
         turn(`${side}Shoulder`, -.95 * gasp, -.3 * sign * gasp, .12 * sign * gasp); turn(`${side}Elbow`, -2.05 * gasp);
       }
       turn('spine', .3 * travel.nod, 0, .38 * travel.sway); turn('head', .3 * travel.nod, 0, .3 * travel.sway);
+      turn('spine', .42 * bend); turn('chest', .3 * bend - .1 * pinch); turn('head', .1 * bend - .12 * pinch, .22 * pinch * sin(swing * .5));
+      turn('rightShoulder', -PINCH[0] * pinch, PINCH[1] * pinch, PINCH[2] * pinch); turn('rightElbow', -PINCH[3] * pinch);
+      turn('leftShoulder', -.95 * pinch, 0, (.25 + .22 * sin(swing * 1.4)) * pinch); turn('leftElbow', -1.15 * pinch);
       wavePose(turn, wave, swing);
       turn('rightShoulder', -1.35 * point, 0, -.25 * point); turn('rightElbow', -.1 * point);
       if (instrument) { instrument.swing.rotation.z = .16 * side1; instrument.swing.position.x = .05 * k * side1; swingTubes(instrument.tubes, shake, swing * 1.7 + 1); }
