@@ -9,18 +9,20 @@ import { MORNING_INTRO, MORNING_LAYOUT as L, MORNING_POSE, MORNING_STEPS as S, W
 import { FLIGHT_INTRO, FLIGHT_LAYOUT as FL, FLIGHT_POSE, FLIGHT_STEPS as FS, WONDERS as FLIGHT_WONDERS, WONDER_CINEMATICS as FLIGHT_CINEMATICS, yardGround } from '../stories/bees-and-honey/flight-scene.js';
 import { NECTAR_INTRO, NECTAR_LAYOUT as NL, NECTAR_POSE, NECTAR_STEPS as NS, WONDERS as NECTAR_WONDERS, WONDER_CINEMATICS as NECTAR_CINEMATICS, nectarGround } from '../stories/bees-and-honey/nectar-scene.js';
 import { POLLEN_INTRO, POLLEN_LAYOUT as PL, POLLEN_POSE, POLLEN_STEPS as PS, WONDERS as POLLEN_WONDERS, WONDER_CINEMATICS as POLLEN_CINEMATICS, pollenGround } from '../stories/bees-and-honey/pollen-scene.js';
+import { DANCE_INTRO, DANCE_LAYOUT as DL, DANCE_POSE, DANCE_STEPS as DS, WONDERS as DANCE_WONDERS, WONDER_CINEMATICS as DANCE_CINEMATICS, danceGround } from '../stories/bees-and-honey/dance-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
 // not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer|apple|buds|nest|squirrel|woodpecker|dormouse|caterpillar|swing|sheep|windmill)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer|apple|buds|nest|squirrel|woodpecker|dormouse|caterpillar|swing|sheep|windmill|sisters|cricket|beetle|bells|map|bar|glowworms|lanterns)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'morning');
 checkColorMerge(story, 'flight');
 checkColorMerge(story, 'nectar');
 checkColorMerge(story, 'pollen');
+checkColorMerge(story, 'dance');
 for (const scale of [1, PORTRAIT_SCALE]) test(`morning: the cameras clear the hive (scale ${scale})`, () => {
   for (const plan of [MORNING_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hiveGround, 11.4, scale, MORNING_POSE);
 });
@@ -359,4 +361,76 @@ test('pollen: the ring of buds, the new apple and the whirl of petals take turns
 test('pollen: with reduced motion Bibi stands in her flower beside the apple', () => {
   const scene = FACTORIES[3].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...PL.stand)) < .01); assert.ok(scene.scene.getObjectByName('Apple').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`dance: the cameras clear the stage (scale ${scale})`, () => {
+  for (const plan of [DANCE_INTRO, ...Object.values(DANCE_CINEMATICS)]) assertCameraClear(plan, danceGround, 9.4, scale, DANCE_POSE);
+});
+
+test('dance: the cameras touch nothing, and nothing hides Bibi on the stage', () => {
+  const b = open(4), ray = new THREE.Raycaster(), solid = [], skip = /Sky|Sun$|Cloud puffs|Sparkles|Flying guests|Scouts|Way of dots/;
+  b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !skip.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
+  const clear = (eye, when) => { for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .4; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens at ${when}`); } };
+  const seen = (eye, when) => { const head = b.find('Bibi').getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()); ray.set(eye, head.sub(eye).normalize()); ray.far = 60; const hit = ray.intersectObjects(solid.filter(node => { for (let one = node; one; one = one.parent) if (!one.visible) return false; return true; }), false)[0]; let node = hit?.object; while (node && node.name !== 'Bibi') node = node.parent; assert.ok(node, `${hit?.object.name || hit?.object.parent?.name} hides Bibi at ${when}`); };
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    b.scene.reset(); const orbit = createSceneOrbit(DANCE_POSE), intro = createStoryIntro(DANCE_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < DS.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60); const eye = new THREE.Vector3(...intro.apply(orbit.pose(), scale).position), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`, near = bibi.position.distanceTo(eye);
+      assert.ok(near > 1.9, `Bibi is ${near.toFixed(2)} from the camera at ${when}`); if (frame % 15 === 0) { b.scene.scene.updateMatrixWorld(true); clear(eye, when); if (frame / 60 > DS.fly[1] ) seen(eye, when); }
+    }
+    for (const tilt of [-1, 0, 1]) for (let i = 0; i < 12; i++) { const turned = createSceneOrbit(DANCE_POSE); turned.setDistanceScale(scale); turned.nudge(i / 12 * Math.PI * 2); turned.drag(0, 100, tilt * 100, 100); clear(new THREE.Vector3(...turned.pose().position), `scale ${scale}, tilt ${tilt}, turn ${i}`); }
+  }
+  b.loader.unload();
+});
+
+test('dance: Bibi and Titi keep apart, and nothing jumps between frames', () => {
+  const b = open(4), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const pair = ['Bibi', 'Titi'].map(b.find), from = pair.map(one => one.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    pair.forEach((one, i) => { const step = one.position.distanceTo(from[i]); assert.ok(step < .16, `${one.name} moves ${step.toFixed(2)} at ${when}`); from[i].copy(one.position); });
+    assert.ok(pair[0].position.distanceTo(pair[1].position) > 1.5, `they meet at ${when}`);
+    b.find('Sisters').children.forEach(sister => { for (const other of [...pair, ...b.find('Sisters').children]) assert.ok(other === sister || other.position.distanceTo(sister.position) > 1.4, `${other.name} and a sister meet at ${when}`); });
+    nodes.forEach((node, i) => { for (let one = node; one; one = one.parent) if (!one.visible) { turns[i].copy(node.quaternion); return; } const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .15, `${node.name} (${node.parent?.name}) turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(DS.settle + 2, 'opening');
+  for (const name of DANCE_WONDERS.order) { b.target('bibi').onTap({}); watch(DANCE_WONDERS[name].end + 1, name); }
+  for (const id of ['titi', 'sisters', 'queen', 'bar']) { b.target(id).onTap({}); watch(4, id); }
+  b.loader.unload();
+});
+
+test('dance: she comes home, waggles a figure eight, tells the way and the scouts fly off; twice', () => {
+  const b = open(4), bibi = b.find('Bibi'), stand = new THREE.Vector3(...DL.stand);
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(b.at('Bibi').y > 4, 'in the air'); to(DS.fly[1] + .05); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'on the stage');
+    let left = 0, right = 0; while (t < DS.dance[1]) { to(t + .1); left = Math.min(left, bibi.position.x); right = Math.max(right, bibi.position.x); if (t > 8.5 && t < 8.61) { assert.ok(b.find('Dance message').visible && b.find('Far flower').scale.x > .8, 'the way to the flower'); } }
+    assert.ok(left < -1.2 && right > 1.2, `both loops: ${left.toFixed(2)} ${right.toFixed(2)}`); to(11.4); assert.ok(b.find('Scouts').visible, 'scouts on their way');
+    to(DS.settle + .2); assert.ok(b.at('Bibi').distanceTo(stand) < .02 && b.at('Titi').distanceTo(new THREE.Vector3(...DL.titi)) < .35); for (const node of ['Dance message', 'Scouts']) assert.ok(!b.find(node).visible, node); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('dance: the ring, the meadow and the honey ball take turns', () => {
+  const b = open(4), bibi = b.target('bibi'), stand = new THREE.Vector3(...DL.stand), shown = { meadow: 'Stage meadow', ball: 'Honey ball' };
+  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(DS.settle + 1);
+  for (const name of [...DANCE_WONDERS.order, 'ring']) {
+    assert.equal(bibi.cinematic(), DANCE_CINEMATICS[name]); bibi.onTap({}); b.run(3); assert.equal(bibi.cinematic(), null);
+    for (const [key, node] of Object.entries(shown)) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
+    const near = b.find('Sisters').children.filter(sister => Math.hypot(sister.position.x, sister.position.z) < 3.3).length; assert.equal(near, name === 'ring' ? 4 : 0, `${name}: sisters on the stage`);
+    b.run(DANCE_WONDERS[name].end - 2); for (const node of Object.values(shown)) assert.ok(!b.find(node).visible, `${name}: ${node} is gone`);
+    assert.ok(b.at('Bibi').distanceTo(stand) < .01, `${name}: back in the middle`);
+  }
+  b.loader.unload();
+});
+
+test('dance: the window shows the evening, and nothing stands in front of it', () => {
+  const b = open(4); b.run(DS.settle + 1); b.scene.scene.updateMatrixWorld(true); const solid = []; b.scene.scene.traverseVisible(node => { if (node.isMesh && node.material.visible !== false && node.name !== 'Flying guests') solid.push(node); });
+  const middle = b.at('Sunset window'), eye = new THREE.Vector3(0, 6.5, 6), ray = new THREE.Raycaster(eye, middle.clone().sub(eye).normalize()), [hit] = ray.intersectObjects(solid, false); assert.ok(hit && hit.distance > eye.distanceTo(middle) + 3, `${hit?.object.name || hit?.object.parent?.name} is in front of the evening`);
+  b.loader.unload();
+});
+
+test('dance: with reduced motion Bibi stands on the stage', () => {
+  const scene = FACTORIES[4].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...DL.stand)) < .01);
 });
