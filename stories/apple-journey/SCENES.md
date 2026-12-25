@@ -64,6 +64,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - Perahu dan Pipo digerakkan bersama lewat `sail({...})` di `blood-scene.js`.
 - `blood-friends.js` — benda ketuk di luar jarak putar kamera (`bloodGround`).
 
+### Scene 7: Boom, Boom, Heart (`heart`)
+
+- Ruang dan sungainya dibuat `createStomach` dengan warna sendiri; perahunya `createBoat` dari scene 6.
+- `heart-friends.js` — `beatAt` (detak "dug-dug"), empat pintu berkatup, dan `set.hold(valves, run)`.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
