@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Dug-dug, dug-dug! Jantung yang kuat memompa sungai itu siang dan malam, bahkan saat kamu tidur.' },
     brain: { title: 'Otak Pintar',
       text: 'Di otak yang pintar, lampu-lampu kecil berkelip. Pipo membawa tenaga untuk berpikir, bermimpi, dan mengingat.' },
+    'large-intestine': { title: 'Dadah, Sisa Makanan',
+      text: 'Tubuh meminum air terakhir dan menyimpan yang dibutuhkan. Sisa makanan melambaikan tangan. Byuur!' },
   },
 });

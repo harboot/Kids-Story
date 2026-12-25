@@ -74,6 +74,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `brain.js` — `createBrain` (jalur saraf ke tiap teman, `brain.busy` kuatnya kilatan) dan `createIdea`.
 - `brain-friends.js` — sel saraf di luar jarak putar kamera (`brainGround`).
 
+### Scene 9: Bye-Bye, Leftovers (`large-intestine`)
+
+- Tokoh utamanya kulit apel (`peel.js`, `createPeel`; sasaran ketuknya tetap `pipo`). `buildPeel` juga dipakai scene 5.
+- Kotoran tidak pernah digambar: hanya pintu keluar dan bunyi siraman.
+
 ## Belum dikerjakan
 
-- Scene 9 dan 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

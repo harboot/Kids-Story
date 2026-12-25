@@ -32,6 +32,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'brain',
   title: 'The Clever Brain',
   text: 'Up in the clever brain, little lights flash. Pipo brings energy to think, dream and remember.',
+}), Object.freeze({
+  id: 'large-intestine',
+  title: 'Bye-Bye, Leftovers',
+  text: 'The body drinks up the last water and keeps what it needs. The leftovers wave bye-bye. Flush!',
 })]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });
