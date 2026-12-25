@@ -289,6 +289,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   border-color: #2d8f9a; box-shadow: 0 9px 22px #1c53602b; }
 #story-picker .story-option:focus-visible { outline: 3px solid #d7ac5b; outline-offset: 3px; }
 #story-picker .app-version { flex: 0 0 auto; padding: 6px 18px 10px; border-top: 1px solid #eee2d0; }
+/* The logo is the back layer of the controls: buttons and the story card cover it where they meet. */
+.hud-top, #story-card, #scene-badge, #drone-controls, #notice { z-index: 2; }
 #story-watermark { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
   z-index: 1; width: clamp(70px, 11vw, 118px); max-height: 46px; object-fit: contain; opacity: .82; pointer-events: none; user-select: none; }
 #story:not([data-state="playing"]) #story-watermark, #story[data-drone] #story-watermark,
@@ -394,4 +396,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #ar-debug { position: absolute; margin: 0; top: max(104px, calc(84px + env(safe-area-inset-top))); left: 12px; max-width: calc(100% - 24px); background: #102631e8; color: #fff; font: 12px/1.4 monospace; padding: 6px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; }
 
 /* The watermark belongs to the XR DOM overlay, so it remains in native screenshots. */
-#ar-watermark { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
+#ar-watermark { position: absolute; z-index: -1; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
