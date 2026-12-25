@@ -7,11 +7,12 @@ import { BABY_INTRO, BABY_POSE, BABY_STEPS as S, MUG_CINEMATIC, MUG_STORY, babyG
 import { WINDMILL_INTRO, WINDMILL_LAYOUT as W, WINDMILL_POSE, WINDMILL_STEPS as WS, WIND_CINEMATIC, WIND_STORY, windmillGround } from '../stories/newton/windmill-scene.js';
 import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
 import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
+import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -115,5 +116,31 @@ test('sheep: they slip out while he reads; a tap calls them home and off they go
   isaac.onTap({}); run(HERD_STORY.back[1] + .3); assert.ok(at(sheep, SL.flock[0].home) && !book.visible, 'home again');
   run(HERD_STORY.end); assert.ok(at(sheep, SL.flock[0].away) && book.visible);
   assert.equal(isaac.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`cambridge: the cameras clear the court (scale ${scale})`, () => {
+  for (const plan of [CAMBRIDGE_INTRO, DINNER_CINEMATIC]) assertCameraClear(plan, cambridgeGround, 16, scale, CAMBRIDGE_POSE);
+});
+
+test('cambridge: books down, dinner served, then he reads; a tap sends him round once more', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const isaac = find('Isaac'), books = find('Books'), tray = find('Food tray'), book = find('Book'), food = find('Food');
+  const at = (node, [x, , z]) => Math.hypot(node.position.x - x, node.position.z - z) < .1;
+  const seated = () => Math.hypot(isaac.position.x - CL.seat[0], isaac.position.z - CL.seat[1]) < .1 && book.visible;
+  for (let play = 0; play < 2; play++) {
+    assert.ok(isaac.position.z < -8 && at(tray, CL.trayOut) && !book.visible);
+    run(2); assert.ok(Math.hypot(books.position.x - isaac.position.x, books.position.z - isaac.position.z) < 1, 'carried');
+    run(CS.settle - 1.5);
+    assert.ok(seated() && at(books, CL.books) && at(tray, CL.trayIn) && food.visible);
+    scene.reset();
+  }
+  run(CS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(target.cinematic(), DINNER_CINEMATIC);
+  target.onTap({}); run(DINNER_STORY.fetch[1]); assert.ok(!food.visible && !book.visible, 'the empty tray goes back');
+  run(DINNER_STORY.end); assert.ok(seated() && at(tray, CL.trayIn) && food.visible);
+  assert.equal(target.cinematic(), null);
   loader.unload();
 });
