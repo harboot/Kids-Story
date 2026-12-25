@@ -68,6 +68,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Orang Taíno digambar hormat: kain katun, kalung kerang, ikat kepala (`look.island` di `people.js`). Jangan gambar mereka sebagai orang liar atau takut, dan jangan pakai senjata.
 - `island.js`: pantai, `bohío`, palem; `island-friends.js`: kano, hamaka, roti singkong.
 
+### Scene 8: Help from Guacanagarí (`reef`)
+
+- Malam Natal 1492, Hispaniola. Tokoh utama: Guacanagarí, pemimpin Taíno (tokoh nyata); Columbus di sampingnya.
+- Pantai memakai `island.js`; `reef-friends.js`: langit malam, kapal miring di karang, kano, muatan.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

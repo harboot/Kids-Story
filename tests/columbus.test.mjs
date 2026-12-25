@@ -12,13 +12,14 @@ import { SAIL_INTRO, SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_C
 import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
 import { DECK_INTRO, DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
 import { ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
+import { REEF_INTRO, REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child', reef: 'guacanagari' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger|lantern|wreck|canoes|cargo|torch|crab|moon)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -193,6 +194,24 @@ test('island: the child is the hero, the strangers come ashore; the parrot, the 
     for (const [trick, object] of Object.entries(gifts)) assert.equal(b.find(object).visible, trick === name, `${name}: ${object}`);
     b.run(ISLAND_TRICKS[name].end - 2);
     assert.ok(Object.values(gifts).every(object => !b.find(object).visible));
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`reef: the cameras clear the beach, the cargo and the people (scale ${scale})`, () => {
+  for (const plan of [REEF_INTRO, ...Object.values(REEF_CINEMATICS)]) assertCameraClear(plan, reefGround, 30, scale, REEF_POSE);
+});
+
+test('reef: the ship leans and the cargo is saved; the canoes, the cargo and the greeting take turns', () => {
+  const b = open(7), hero = b.target('guacanagari'), hull = () => b.find('Wreck hull'), cargo = () => { let shown = 0; b.find('Saved cargo').traverse(part => { if (part.name === 'Cargo piece' && part.visible) shown++; }); return shown; };
+  b.run(.2); assert.ok(Math.abs(hull().rotation.z) < .03 && cargo() === 0, 'still upright, nothing ashore');
+  b.run(RS.settle + 1);
+  assert.ok(hull().rotation.z > .1 && cargo() === 6 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
+  for (const name of REEF_TRICKS.order) {
+    assert.equal(hero.cinematic(), REEF_CINEMATICS[name]); hero.onTap({}); b.run(2.4);
+    assert.equal(cargo() < 6, name === 'cargo', name);
+    b.run(REEF_TRICKS[name].end - 1.4);
+    assert.equal(cargo(), 6);
   }
   b.loader.unload();
 });

@@ -42,6 +42,10 @@ const NIGHT = theme(4, [Am, F, C, G, Am, Dm, F, G],
 const ISLAND = theme(4, [C, F, C, G, Am, F, Dm, C],
   '76 79 81 79 | 77:1.5 81:.5 84:2 | 76 79 76 72 | 74:3 -:1 | 81 79 76 72 | 77 81 79 77 | 74 77 76 74 | 72:3 -:1');
 
+// Friends at night: a kind, steady tune that pulls like paddles.
+const HELP = theme(4, [F, C, Dm, C, F, G, Em, C],
+  '69 72 77 76 | 76:2 72 67 | 69 74 77 74 | 76:3 -:1 | 77:1.5 76:.5 72 69 | 71 74 79 74 | 76 79 76 71 | 72:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -92,5 +96,12 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('clarinet', .42), ripple('guitar', .22), bass(.4)),
     play(ISLAND, lead('glockenspiel', .28), ripple('marimba', .28), bass(.4), twinkle(.08)),
     play(ISLAND, lead('flute', .4), ripple('harp', .26), pad(.15), shaker(.08)),
+  ] }),
+  reef: piece({ beat: .37, sections: [
+    play(HELP, lead('clarinet', .42), ripple('harp', .26), pad(.16), bass(.42)),
+    play(HELP, lead('flute', .4), ripple('marimba', .26), bass(.4), shaker(.07)),
+    play(SAILOR, lead('fiddle', .36), ripple('guitar', .22), bass(.4)),
+    play(HELP, lead('marimba', .74), plucks(.3), pad(.15), blocks(.09)),
+    play(HELP, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), twinkle(.08)),
   ] }),
 });
