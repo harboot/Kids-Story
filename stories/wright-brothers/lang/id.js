@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Orville berbaring di atas Flyer dan mesinnya menderu. Pesawat itu terangkat dari tanah! Dua belas detik, dan dunia pun berubah.' },
     circle: { title: 'Berputar di Padang Sapi',
       text: 'Tolong minggir dulu, sapi! Sekarang kakak beradik itu belajar berbelok. Mereka berputar, satu lingkaran besar di langit.' },
+    higher: { title: 'Lebih Tinggi, Orville!',
+      text: 'Sekarang Ayah ikut terbang. “Lebih tinggi, Orville, lebih tinggi!” serunya. Semuanya berawal dari satu mainan kecil.' },
   },
 });
