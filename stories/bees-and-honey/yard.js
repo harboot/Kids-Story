@@ -1,15 +1,16 @@
 import { addGroup } from '../../core/geometry.js';
 import { smooth } from '../../core/story-timeline.js';
 import { crowdBeeShape, createBee, footing } from './bee.js';
-import { HIVE_BOX, createHiveBox } from './hivebox.js';
+import { HANGING, NEST, createHiveTree, createNest } from './hivetree.js';
 import { TAU, chance, createInstances, lambert, shapeOf } from './props.js';
 
-// The beekeeper's garden, seen from the air in front of the hive: soft hills, lavender in
-// rows, sunflowers, a pond, blossoming apple trees and a cottage. The middle of the garden
+// The green valley, seen from the air in front of the great tree where the hives hang:
+// lavender in rows, sunflowers, a pond, bushes, blossoming apple trees and a cottage, with
+// a forest all round and blue mountains behind it. The middle of the valley
 // stays low, because the camera turns there (CLEAR); everything tall stands outside it.
 export const CLEAR = 9.4;
 export const HIVE = Object.freeze({ x: -13, z: -12, yaw: Math.atan2(13, 12) });
-/** A spot of the hive (its own x, y, z) in the garden. */
+/** A spot of Bibi's hive (its own x, y, z, see hivetree.js) in the valley. */
 export const atHive = (x, y, z) => [HIVE.x + Math.cos(HIVE.yaw) * x + Math.sin(HIVE.yaw) * z, y, HIVE.z - Math.sin(HIVE.yaw) * x + Math.cos(HIVE.yaw) * z];
 export const POND = Object.freeze({ x: 13.5, z: 11.5, radius: 6 });
 const COTTAGE = Object.freeze({ x: 15, z: -41 }), LADYBIRD = Object.freeze([3.8, -3.2]);
@@ -23,11 +24,31 @@ export const yardGround = (x, z) => (Math.hypot(x - HIVE.x, z - HIVE.z) < 9 ? 14
 
 const lavenderRow = (row, u) => { const x = 9 + 19 * u, z = -10 - row * 2.3 - 2.2 * Math.sin(u * 2.2 + .4); return [x, z]; };
 
+/** Whether something with radius `gap` may grow at (x, z): not on the path, in the water, or where a prop stands. */
+const freeAt = (x, z, gap = 0) => wet(x, z) < .05 && Math.hypot(x - POND.x, z - POND.z) > POND.radius + gap && pathAway(x, z) > 1.8 + gap && Math.hypot(x - LADYBIRD[0], z - LADYBIRD[1]) > 1.4 + gap &&
+  Math.hypot(x + 14, z - 9) > 3.6 + gap && !(x > 6.5 - gap && x < 30 + gap && z < -7 + gap && z > -29 - gap) && !(Math.abs(x - COTTAGE.x) < 9 + gap && z < -29 && z > -48);
+const pathAway = (x, z) => { const u = Math.max(0, Math.min(1, (x + 8) / 23)); return Math.abs(z - (-13 - 26 * u - 4 * Math.sin(u * Math.PI))) + (x < -8 || x > 15 ? 9 : 0); };
+
+/** Mountains all round, in one mesh: forest at their feet, blue rock, and snow on top. */
+function addMountains(THREE, land, mesh) {
+  const corners = [], colors = [], color = new THREE.Color(), forest = [0x4f8f58, 0x5f9c66], rock = [0x7488b4, 0x8698c0, 0x687ca8], snow = [0xffffff, 0xe8f2ff], SIDES = 11, LEVELS = [0, .2, .42, .62, .8, 1];
+  const peaks = Array.from({ length: 17 }, (_, i) => { const a = i / 17 * TAU + .16 * (chance(i + 11) - .5), r = 74 + 8 * chance(i + 31); return [Math.sin(a) * r, Math.cos(a) * r, 19 + 6 * chance(i + 51), 27 + 17 * chance(i + 71), i]; });
+  for (const [x, z, wide, high, n] of peaks) {
+    const at = (side, level) => { const s = side % SIDES, u = LEVELS[level], a = s / SIDES * TAU + n + .12 * level, r = level === 5 ? 0 : wide * (1 - u) ** .85 * (.8 + .28 * chance(n * 91 + s * 7) + .1 * chance(n * 91 + s * 7 + level * 3)); return [x + Math.sin(a) * r, 2 + high * u * (level && level < 5 ? .93 + .14 * chance(n * 53 + s * 5 + level) : 1), z + Math.cos(a) * r]; };
+    for (let level = 0; level < 5; level++) for (let s = 0; s < SIDES; s++) for (const [k, face] of [[at(s, level), at(s + 1, level), at(s + 1, level + 1)], [at(s, level), at(s + 1, level + 1), at(s, level + 1)]].entries()) {
+      if (level === 4 && k === 0) continue; // the top has one triangle a side
+      const shade = chance(n * 37 + s * 3 + level), list = level < 1 ? forest : level < 3 || (level === 3 && shade < .45) ? rock : snow; color.set(list[Math.floor(shade * list.length)]);
+      const points = level === 4 ? [at(s, 4), at(s + 1, 4), at(s, 5)] : face; for (const point of points) { corners.push(point); colors.push(color.r, color.g, color.b); }
+    }
+  }
+  const shape = shapeOf(THREE, corners); shape.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  mesh(shape, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0, 0, 0, 1, 1, 1, land).name = 'Mountains';
+}
+
 export function createYard(THREE, scene, kit) {
   const { mesh, box, round, matte } = kit, land = addGroup(THREE, scene, 'Garden'), color = new THREE.Color();
   // The lawn: deep greens with bare earth, a sandy path from the cottage to the hive.
   const greens = [0x2f6e34, 0x3d7f38, 0x4c913d, 0x5a9e44].map(hex => new THREE.Color(hex)), earth = [0x7a5238, 0x8e6542].map(hex => new THREE.Color(hex)), sand = new THREE.Color(0xd8b680), mud = new THREE.Color(0x6a5a3c), corners = [], colors = [];
-  const pathAway = (x, z) => { const u = Math.max(0, Math.min(1, (x + 8) / 23)); return Math.abs(z - (-13 - 26 * u - 4 * Math.sin(u * Math.PI))) + (x < -8 || x > 15 ? 9 : 0); };
   const tile = (x, z, cell) => [[[x, z], [x, z + cell], [x + cell, z + cell]], [[x, z], [x + cell, z + cell], [x + cell, z]]].forEach((face, n) => {
     const seed = Math.round((x + 90) * 83 + (z + 90) * 7) + n, patch = Math.max(0, Math.min(2.99, 1.4 + .9 * Math.sin(x * .21 + 1.4 * Math.sin(z * .17)) + .5 * Math.sin(z * .3 - x * .12) + .7 * (chance(seed) - .5))), low = Math.floor(patch);
     color.copy(greens[low]).lerp(greens[low + 1], patch - low);
@@ -45,16 +66,37 @@ export function createYard(THREE, scene, kit) {
   for (const [x, z, s] of [[-3, 1.5, 1.1], [2.6, 3, .9], [3.4, -1.6, 1.2], [-.6, 4, .7]]) { mesh(new THREE.CylinderGeometry(s, s, .08, 12, 1, false, .4, TAU - .7), matte(0x4f9e48), POND.x + x, -.08, POND.z + z, 1, 1, 1, land); mesh(round, matte(0xffb0d4), POND.x + x + s * .3, .1, POND.z + z, .3, .24, .3, land); }
 
   // Little wild flowers and grass on the low ground in the middle and all round it.
-  const spots = []; for (let i = 0; i < 330; i++) { const r = 2 + 28 * Math.sqrt(chance(i)), a = i * 2.39996, x = Math.sin(a) * r, z = Math.cos(a) * r; if (wet(x, z) < .05 && pathAway(x, z) > 2 && Math.hypot(x - HIVE.x, z - HIVE.z) > 7 && !(x > 7 && z < -7) && Math.hypot(x - LADYBIRD[0], z - LADYBIRD[1]) > 1.6) spots.push([x, z, (r < CLEAR ? .6 : 1) + (r < CLEAR ? 1.3 : 1.9) * chance(i + 400), i]); }
-  const stems = createInstances(THREE, land, 'Flower stems', new THREE.CylinderGeometry(.05, .07, 1, 5).translate(0, .5, 0), matte(0x7cc05a), spots.length), petals = createInstances(THREE, land, 'Wild petals', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), spots.length * 6), hearts = createInstances(THREE, land, 'Flower hearts', new THREE.IcosahedronGeometry(1, 1), matte(0xffd040), spots.length), tints = [0xffffff, 0xff6a5a, 0xff9ccc, 0x8ab0ff, 0xffb84a, 0xc49aff];
+  const spots = []; for (let i = 0; i < 620; i++) { const r = 2 + 32 * Math.sqrt(chance(i)), a = i * 2.39996, x = Math.sin(a) * r, z = Math.cos(a) * r; if (wet(x, z) < .05 && pathAway(x, z) > 2 && Math.hypot(x - HIVE.x, z - HIVE.z) > 7 && !(x > 7 && z < -7) && Math.hypot(x - LADYBIRD[0], z - LADYBIRD[1]) > 1.6) spots.push([x, z, (r < CLEAR ? .6 : 1) + (r < CLEAR ? 1.3 : 1.9) * chance(i + 400), i]); }
+  const stems = createInstances(THREE, land, 'Flower stems', new THREE.CylinderGeometry(.05, .07, 1, 5).translate(0, .5, 0), matte(0x7cc05a), spots.length), petals = createInstances(THREE, land, 'Wild petals', new THREE.OctahedronGeometry(1, 0), lambert(THREE, 0xffffff), spots.length * 6), hearts = createInstances(THREE, land, 'Flower hearts', new THREE.IcosahedronGeometry(1, 0), matte(0xffd040), spots.length), tints = [0xffffff, 0xff6a5a, 0xff9ccc, 0x8ab0ff, 0xffb84a, 0xc49aff];
   spots.forEach(([x, z, h, n], i) => { const y = landAt(x, z), s = .24 + .16 * chance(n + 90); stems.put(i, [x, y, z], [1, h, 1]); hearts.put(i, [x, y + h + .05, z], [s * .55, s * .4, s * .55]); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + n; petals.put(i * 6 + k, [x + Math.sin(a) * s, y + h, z + Math.cos(a) * s], [s * .5, s * .16, s * .62], [0, a, 0]); petals.color(i * 6 + k, tints[n % 6]); } });
-  const BLADES = 900, grass = createInstances(THREE, land, 'Grass', new THREE.ConeGeometry(.09, 1, 3).translate(0, .5, 0), lambert(THREE, 0xffffff), BLADES);
-  for (let i = 0; i < BLADES; i++) { const r = 1 + 33 * Math.sqrt(chance(i + 1000)), a = i * 2.39996 + .7, x = Math.sin(a) * r, z = Math.cos(a) * r, bare = wet(x, z) > .05 || pathAway(x, z) < 1.8; grass.put(i, [x, landAt(x, z) - .05, z], bare ? .001 : [1.3, .5 + .9 * chance(i + 2000), 1.3], [.2 * (chance(i + 7) - .5), a, .3 * (chance(i + 9) - .5)]); grass.color(i, [0x5cae48, 0x72bc50, 0x489a40][i % 3]); }
+  const BLADES = 1900, grass = createInstances(THREE, land, 'Grass', new THREE.ConeGeometry(.09, 1, 3).translate(0, .5, 0), lambert(THREE, 0xffffff), BLADES);
+  for (let i = 0; i < BLADES; i++) { const r = 1 + 37 * Math.sqrt(chance(i + 1000)), a = i * 2.39996 + .7, x = Math.sin(a) * r, z = Math.cos(a) * r, bare = wet(x, z) > .05 || pathAway(x, z) < 1.8; grass.put(i, [x, landAt(x, z) - .05, z], bare ? .001 : [1.3, .5 + .9 * chance(i + 2000), 1.3], [.2 * (chance(i + 7) - .5), a, .3 * (chance(i + 9) - .5)]); grass.color(i, [0x5cae48, 0x72bc50, 0x489a40][i % 3]); }
 
   // Apple trees in blossom, the cottage with its fence, and more hives in a row.
   const trunks = createInstances(THREE, land, 'Tree trunks', new THREE.CylinderGeometry(.55, .85, 1, 7).translate(0, .5, 0), matte(0x7a5640), TREES.length), crowns = createInstances(THREE, land, 'Blossom crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), TREES.length * 6);
   TREES.forEach(([x, z, h], i) => { const y = landAt(x, z); trunks.put(i, [x, y - .3, z], [1, h * .7, 1]); [[0, 1.02, 0, 3.6], [-2.7, .84, .8, 2.7], [2.6, .86, -.7, 2.8], [.5, .8, 2.6, 2.6], [-.4, .82, -2.6, 2.6], [.7, 1.24, .3, 2.4]].forEach(([dx, up, dz, s], n) => { crowns.put(i * 6 + n, [x + dx, y + h * up, z + dz], [s, s * .8, s]); crowns.color(i * 6 + n, [0xffc4da, 0xfff0f4, 0xf8a8c8, 0x8cc46a, 0xffd6e6, 0xffffff][(n + i) % 6]); }); });
-  createHiveBox(THREE, land, kit, { name: 'Blue hive', at: [-27, landAt(-27, -4), -4], yaw: 1.4, size: .85, color: 0xa8d4f0, trim: 0x5a8cc8 }); createHiveBox(THREE, land, kit, { name: 'Pink hive', at: [-21, landAt(-21, -27), -27], yaw: .5, size: .85, color: 0xffc8d4, trim: 0xd8688c, sign: 0xffffff });
+  // The great hive tree, in the space of Bibi's hive.
+  const treeSpot = addGroup(THREE, land, 'Hive tree place', HIVE.x, 0, HIVE.z, HIVE.yaw);
+  createHiveTree(THREE, treeSpot, kit, (x, z) => { const [wx, , wz] = atHive(x, 0, z); return landAt(wx, wz); });
+  addMountains(THREE, land, mesh);
+
+  // Bushes, some with berries or blossom: low ones in the middle, big ones further out.
+  const bushes = []; for (let i = 0; i < 260 && bushes.length < 120; i++) { const r = 3 + 35 * Math.sqrt(chance(i + 3000)), a = i * 2.39996 + 1.3, x = Math.sin(a) * r, z = Math.cos(a) * r, s = r < CLEAR + 2.5 ? .55 + .3 * chance(i + 3300) : 1 + 1.1 * chance(i + 3300); if (freeAt(x, z, s) && Math.hypot(x - HIVE.x, z - HIVE.z) > 4) bushes.push([x, z, s, i]); }
+  const bush = createInstances(THREE, land, 'Bushes', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), bushes.length * 4), berries = createInstances(THREE, land, 'Bush berries', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), bushes.length * 9);
+  bushes.forEach(([x, z, s, n], i) => {
+    const y = landAt(x, z), tint = [0xff5a6a, 0xffffff, 0xffa0cc, 0xffd84a, 0x8a7cf0][n % 5];
+    [[0, .55, 0, 1], [-.8, .4, .2, .7], [.75, .42, -.2, .75], [.1, .38, .75, .7]].forEach(([dx, up, dz, r], k) => { bush.put(i * 4 + k, [x + dx * s, y + up * s, z + dz * s], [r * s, r * s * .85, r * s], [0, n + k, 0]); bush.color(i * 4 + k, [0x3f8c42, 0x57a347, 0x2f7a40, 0x72b550][(n + k) % 4]); });
+    for (let k = 0; k < 9; k++) { const a = k * 2.39996 + n, up = .35 + .6 * chance(n * 11 + k), side = Math.sqrt(1 - up * up); berries.put(i * 9 + k, [x + Math.sin(a) * side * s * 1.02, y + s * (.55 + up * .87), z + Math.cos(a) * side * s * 1.02], .1 + .05 * s); berries.color(i * 9 + k, tint); }
+  });
+  // Ferns: fans of long leaves in the shade of the big tree and between the bushes.
+  const ferns = []; for (let i = 0; i < 260 && ferns.length < 100; i++) { const shade = i % 2, r = shade ? 4 + 9 * chance(i + 4000) : 4 + 30 * Math.sqrt(chance(i + 4000)), a = i * 2.39996, [cx, , cz] = shade ? atHive(1, 0, -7) : [0, 0, 0], x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (freeAt(x, z, .6)) ferns.push([x, z, (Math.hypot(x, z) < CLEAR + 1 ? .9 : 1.5) + .7 * chance(i + 4300), i]); }
+  const fronds = createInstances(THREE, land, 'Ferns', new THREE.ConeGeometry(.2, 1, 4).scale(1, 1, .2).translate(0, .5, 0), lambert(THREE, 0xffffff), ferns.length * 8); ferns.forEach(([x, z, s, n], i) => { for (let k = 0; k < 8; k++) { fronds.put(i * 8 + k, [x, landAt(x, z), z], s, [.75 + .25 * (k % 2), k / 8 * TAU + n, 0]); fronds.color(i * 8 + k, [0x6cc04c, 0x4fa544, 0x8ad05a][(n + k) % 3]); } });
+  // The forest at the foot of the mountains: round trees and pines on every side.
+  const woods = []; for (let i = 0; i < 520 && woods.length < 210; i++) { const r = 39 + 27 * chance(i + 5000), a = i * 2.39996 + .4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (freeAt(x, z, 2.5) && !TREES.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 6)) woods.push([x, z, 5.5 + 5 * chance(i + 5600), i]); }
+  const wood = createInstances(THREE, land, 'Forest trunks', new THREE.CylinderGeometry(.3, .45, 1, 6).translate(0, .5, 0), matte(0x6a4a38), woods.length), round1 = woods.filter(([, , , n]) => n % 5 > 1), pines = woods.filter(([, , , n]) => n % 5 < 2), rounds = createInstances(THREE, land, 'Forest crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), round1.length * 3), cones = createInstances(THREE, land, 'Forest pines', new THREE.ConeGeometry(1, 1, 7), lambert(THREE, 0xffffff), pines.length * 3);
+  woods.forEach(([x, z, h], i) => wood.put(i, [x, landAt(x, z) - .4, z], [1, h * .6, 1]));
+  round1.forEach(([x, z, h, n], i) => [[0, .82, 0, .36], [-.22, .62, .1, .27], [.22, .64, -.1, .28]].forEach(([dx, up, dz, s], k) => { rounds.put(i * 3 + k, [x + dx * h, landAt(x, z) + up * h, z + dz * h], [s * h, s * h * .9, s * h], [0, n, 0]); rounds.color(i * 3 + k, [0x4f9a48, 0x66ae50, 0x3c8544, 0x86c25a][(n + k) % 4]); }));
+  pines.forEach(([x, z, h, n], i) => [[.45, .3, .5], [.72, .23, .46], [.98, .15, .4]].forEach(([up, r, tall], k) => { cones.put(i * 3 + k, [x, landAt(x, z) + up * h * 1.1, z], [r * h, tall * h, r * h], [0, n + k, 0]); cones.color(i * 3 + k, [0x2f7a50, 0x3a8a58, 0x28704a][(n + k) % 3]); }));
 
   // Clouds of blossom drift by.
   const DRIFT = 40, drift = createInstances(THREE, land, 'Drifting blossom', new THREE.CircleGeometry(.11, 6), lambert(THREE, 0xffd8e6, { side: THREE.DoubleSide, emissive: 0x4a3038 }), DRIFT);
@@ -74,16 +116,22 @@ export function addYardLife(THREE, set, kit) {
   const eyes = (parent, x, y, z, s) => { for (const e of [-1, 1]) { mesh(round, matte(dark), e * x, y, z, s, s * 1.35, s * .6, parent); mesh(round, matte(0xffffff), e * x - s * .25, y + s * .45, z + s * .5, s * .32, s * .36, s * .2, parent); } };
   const smile = (parent, y, z, r) => mesh(new THREE.TorusGeometry(r, r * .22, 4, 10, Math.PI).rotateZ(Math.PI), matte(dark), 0, y, z, 1, 1, 1, parent);
 
-  // Bibi's own hive: knock, and the roof lifts while her sisters swirl out and in again.
-  set.prop('hive', 'Wooden hive', [HIVE.x, 0, HIVE.z], HIVE.yaw, { y: 6, radius: 6 }, 'knock', object => {
-    const { roof } = createHiveBox(THREE, object, kit), COUNT = 18, swirl = createInstances(THREE, object, 'Swirling bees', crowdBeeShape(THREE), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), COUNT);
-    return (k, time) => {
-      roof.position.y = 9.5 + 1.5 * k; roof.rotation.z = .1 * k * Math.sin(time * 3);
-      for (let i = 0; i < COUNT; i++) { const a = i / COUNT * TAU + time * 1.6, out = smooth(k * 1.3 - .3 * chance(i)), r = 1 + 4.6 * out; swirl.put(i, [Math.sin(a) * r, 9.6 + (1.2 + 2 * chance(i + 4)) * out, Math.cos(a) * r], Math.max(.001, out), [-Math.PI / 2, a - Math.PI / 2, 0]); }
+  // Bibi's own hive: knock, and it hums and swells while her sisters swirl round it.
+  set.prop('hive', 'Bibi\'s hive', [HIVE.x, 0, HIVE.z], HIVE.yaw, { y: 6.5, radius: 5 }, 'knock', object => {
+    const { body } = createNest(THREE, object, kit, { at: [0, NEST.top, 0], ledge: true }), COUNT = 18, swirl = createInstances(THREE, object, 'Swirling bees', crowdBeeShape(THREE), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), COUNT);
+    return (k, time, phase) => {
+      const swell = .04 * k * Math.sin(phase * .9); body.scale.set(1 + swell, 1 - swell * .5, 1 + swell); body.position.y = -NEST.top * (1 - swell * .5);
+      for (let i = 0; i < COUNT; i++) { const a = i / COUNT * TAU + time * 1.6, out = smooth(k * 1.3 - .3 * chance(i)), r = 1 + 4.4 * out; swirl.put(i, [Math.sin(a) * r, 7.4 + (2.4 * chance(i + 4) - .4) * out, Math.cos(a) * r], Math.max(.001, out), [-Math.PI / 2, a - Math.PI / 2, 0]); }
     };
   });
+  // The other hives sway on their boughs, each with a few bees round it.
+  set.prop('hanging-hives', 'Hanging hives', [HIVE.x, 0, HIVE.z], HIVE.yaw, { y: -30, radius: .1 }, 'hum', object => {
+    const nests = HANGING.map(([x, y, z, size, yaw], i) => { const { object: nest } = createNest(THREE, object, kit, { at: [x, y, z], yaw, size }), touch = mesh(new THREE.SphereGeometry(5, 8, 6), new THREE.MeshBasicMaterial({ visible: false }), 0, -5.5, 0, 1, 1, 1, nest); touch.name = 'Hanging hive touch area'; return { nest, x, y, z, size, yaw, i }; });
+    const EACH = 6, bees = createInstances(THREE, object, 'Bees of the hanging hives', crowdBeeShape(THREE), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), nests.length * EACH);
+    return (k, time) => { for (const { nest, x, y, z, size, yaw, i } of nests) { nest.rotation.set(.03 * Math.sin(time * .8 + i), yaw, .04 * Math.sin(time * .7 + i * 2) + .16 * k * Math.sin(time * 2.2 + i)); for (let n = 0; n < EACH; n++) { const a = n / EACH * TAU + time * (.6 + .1 * i), r = 5.2 * size + .5 * chance(i * 9 + n) + .8 * k; bees.put(i * EACH + n, [x + Math.sin(a) * r, y - 5.6 * size + 1.2 * Math.sin(time * .9 + n * 2), z + Math.cos(a) * r], .6 + .15 * k, [-Math.PI / 2, a - Math.PI / 2, 0]); } } };
+  });
   // The guard at the door, with a blade of grass for a spear.
-  const [gx, gy, gz] = atHive(-1.95, HIVE_BOX.board, 5);
+  const [gx, gy, gz] = atHive(-1.95, NEST.board, 5);
   set.prop('guard', 'Guard bee', [gx, gy, gz], HIVE.yaw + .3, { y: .8, radius: 1 }, 'salute', object => {
     const bee = createBee(THREE, object, kit, { name: 'Worker bee', size: .76, colors: { fur: 0xf8b838, collar: 0xff8a6a } }), spear = addGroup(THREE, object, 'Grass spear', -.5, 0, .3);
     mesh(new THREE.ConeGeometry(.05, 1.7, 5).translate(0, .85, 0), matte(0x6cc050), 0, 0, 0, 1, 1, 1, spear); let before = 0;

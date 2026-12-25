@@ -8,7 +8,7 @@ import { createActionClock, createStoryClock, hold, smooth, span, turnToward } f
 import { createStorySound } from './audio.js';
 import { BIBI, TITI, createBee, crowdBeeShape, footing } from './bee.js';
 import { bibiPose } from './camera.js';
-import { HIVE_BOX } from './hivebox.js';
+import { NEST } from './hivetree.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPath, glide } from './path.js';
@@ -16,14 +16,14 @@ import { TAU, arc, chance, createInstances, createPropSet, createReaction } from
 import { addSky } from './sky.js';
 import { HIVE, addYardLife, atHive, createYard, yardGround } from './yard.js';
 
-// Scene 2, "The First Flight": Bibi walks out of the door onto the landing board and looks
-// down. So high! She counts with three little hops and jumps, drops a little, finds her
-// wings and flies one wide round over the garden to the middle of the sky, where she plays.
+// Scene 2, "The First Flight": Bibi walks out of her hive, which hangs in a great tree, onto
+// the wax ledge and looks down. So high! She counts with three little hops and jumps, drops a little, finds her
+// wings and flies one wide round over the valley to the middle of the sky, where she plays.
 // Titi follows on a dandelion seed. Every tap on Bibi is the next wonder: two loops with a
 // rainbow behind her, a cloud to bounce on, and her sisters who fly a flower round her.
 const HIGH = 7, FRONT = .12, HOVER = .5;
-const inside = atHive(0, HIVE_BOX.board + footing(), 2.6), edge = atHive(0, HIVE_BOX.board + footing(), 6.2);
-export const FLIGHT_LAYOUT = Object.freeze({ inside, edge, middle: Object.freeze([0, HIGH, 0]), titiStart: Object.freeze(atHive(1.9, HIVE_BOX.board + footing(TITI.size, .8), 5.2)), titi: Object.freeze([-2.5, HIGH - .7, -.7]) });
+const inside = atHive(0, NEST.board + footing(), 2.6), edge = atHive(0, NEST.board + footing(), 6.2);
+export const FLIGHT_LAYOUT = Object.freeze({ inside, edge, middle: Object.freeze([0, HIGH, 0]), titiStart: Object.freeze(atHive(1.9, NEST.board + footing(TITI.size, .8), 5.2)), titi: Object.freeze([-2.5, HIGH - .7, -.7]) });
 const L = FLIGHT_LAYOUT;
 export const FLIGHT_STEPS = Object.freeze({ walk: [.9, 3], look: [3.1, 4.1], hops: Object.freeze([4.3, 4.85, 5.4]), jump: 6, fly: [6, 12], titi: [7, 12.4], cheer: [12.1, 13.1], settle: 13.9 });
 const S = FLIGHT_STEPS;
@@ -39,7 +39,7 @@ const follow = t => { const [x, y, z] = flightAt(t); return { t, look: [x, y, z]
 export const FLIGHT_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-10, 6.6, -9.2], angle: HIVE.yaw - .15, distance: 8.6, height: 1.4 }, // the hive on a bright morning
+    { t: 0, look: [-10.6, 9.4, -9.8], angle: HIVE.yaw - .18, distance: 11.5, height: -.4 }, // the hives in the great tree
     { t: 2.8, look: [-8.6, 5.8, -8], angle: HIVE.yaw + .12, distance: 4.6, height: .7 }, // out she comes
     { t: 4.2, look: [-8.3, 5.7, -7.7], angle: HIVE.yaw + .2, distance: 3.6, height: .5 }, // one, two, three
     { t: 5.8, look: [-8.2, 5.8, -7.6], angle: HIVE.yaw + .05, distance: 4.8, height: .8 },
@@ -69,7 +69,7 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   addYardLife(THREE, set, kit);
 
   // Three birds that glide in a wide ring under the clouds.
-  set.prop('birds', 'Swallows', [0, 13, 0], 0, { y: -30, radius: .1 }, 'tweet', object => {
+  set.prop('birds', 'Swallows', [7, 14, 6], 0, { y: -30, radius: .1 }, 'tweet', object => {
     const birds = [0, 1, 2].map(i => {
       const bird = addGroup(THREE, object, 'Swallow'), blue = kit.matte(0x3f62b8), touch = kit.mesh(new THREE.SphereGeometry(1.8, 7, 5), new THREE.MeshBasicMaterial({ visible: false }), 0, 0, 0, 1, 1, 1, bird); touch.name = 'Swallow touch area';
       kit.mesh(kit.round, blue, 0, 0, 0, .36, .32, .8, bird); kit.mesh(kit.round, kit.matte(0xfff4e4), 0, -.1, .1, .3, .26, .68, bird); kit.mesh(kit.round, blue, 0, .16, .7, .3, .28, .3, bird); kit.mesh(kit.round, kit.matte(0xf08050), 0, .04, .84, .2, .14, .16, bird); kit.mesh(new THREE.ConeGeometry(.08, .26, 5).rotateX(Math.PI / 2), kit.matte(0xffc040), 0, .14, 1.08, 1, 1, 1, bird);
@@ -78,7 +78,7 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
       return { bird, wings, i };
     });
     let flown = 0, before = 0;
-    return (k, time) => { flown = time ? flown + Math.max(0, time - before) * (.16 + .22 * k) : 0; before = time; for (const { bird, wings, i } of birds) { const a = -flown - i * .34, r = 15 + i % 2 * 1.6; bird.position.set(Math.sin(a) * r, .8 * Math.sin(time * .7 + i) + i * .5 + 1.2 * k * Math.sin(time * 2 + i), Math.cos(a) * r); bird.rotation.set(0, a - Math.PI / 2, .25); for (const { wing, s } of wings) wing.rotation.z = s * (.08 + (.2 + .3 * k) * Math.sin(time * 5 + i)); } };
+    return (k, time) => { flown = time ? flown + Math.max(0, time - before) * (.16 + .22 * k) : 0; before = time; for (const { bird, wings, i } of birds) { const a = -flown - i * .34, r = 13 + i % 2 * 1.6; bird.position.set(Math.sin(a) * r, .8 * Math.sin(time * .7 + i) + i * .5 + 1.2 * k * Math.sin(time * 2 + i), Math.cos(a) * r); bird.rotation.set(0, a - Math.PI / 2, .25); for (const { wing, s } of wings) wing.rotation.z = s * (.08 + (.2 + .3 * k) * Math.sin(time * 5 + i)); } };
   });
 
   const bibi = createBee(THREE, scene, kit, BIBI), titi = createBee(THREE, scene, kit, TITI);

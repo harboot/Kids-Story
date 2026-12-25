@@ -38,9 +38,10 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 
 ### Scene 2: The First Flight (`flight`)
 
-- File: `flight-scene.js`, `yard.js`, `hivebox.js`, `path.js`, `sky.js`.
-- `hivebox.js`: `createHiveBox`, sarang kayu dari luar (menghadap +z, `roof` grup sendiri); `HIVE_BOX` ukuran papan dan pintunya. Pakai lagi di scene 10.
-- `yard.js`: kebun peternak (`landAt`, `POND`, `HIVE`, `atHive(x, y, z)` dari ruang sarang ke kebun). Di dalam `CLEAR` tanaman paling tinggi 3,3.
+- File: `flight-scene.js`, `yard.js`, `hivetree.js`, `path.js`, `sky.js`.
+- Sarangnya bergantung di pohon besar, bukan kotak kayu; latarnya gunung dan banyak tanaman (keputusan pengguna, 2026-12-25). Jangan pakai sarang kotak di scene lain.
+- `hivetree.js`: `createHiveTree` (pohon), `createNest` (satu sarang gantung), `NEST` (ukuran pintu dan bibir lilin tempat Bibi berdiri), `HANGING` (sarang lain). Pakai lagi di scene 10.
+- `yard.js`: lembah (`landAt`, `POND`, `HIVE`, `atHive(x, y, z)` dari ruang sarang ke kebun). Di dalam `CLEAR` tanaman paling tinggi 3,3. Taruh tanaman baru lewat `freeAt`, supaya tidak menutupi jalan, kolam, atau benda ketuk.
 - `ROUTE` dipakai Bibi dan kamera pembuka: kamera berada dekat pusat dan melihat ke luar mengikuti Bibi (`follow`), jadi rute harus melingkari pusat.
 - Bibi berputar vertikal lewat `object.rotation.x`, bukan `pitch` (kepala mengimbangi `pitch`).
 - `WONDERS`: `loops`, `bounce`, `friends`.
