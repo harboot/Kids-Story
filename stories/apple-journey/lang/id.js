@@ -2,6 +2,42 @@
 export default Object.freeze({
   title: 'Perjalanan Sebutir Apel di Tubuh',
   canvasLabel: 'Cerita interaktif 3D Perjalanan Sebutir Apel di Tubuh',
+  ar: { character: 'tubuh tembus pandang', place: 'Taruh Tubuh' },
+  reading: {
+    title: 'Perjalanan Sebutir Apel di Tubuh',
+    sections: [
+      { heading: 'Gigitan pertama', paragraphs: [
+        'Suatu hari yang cerah, Raka memetik apel merah mengilap dan mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria.',
+        'Di dalam mulut, gigi mengunyah dan lidah menggulung Pipo sampai lembut dan mudah ditelan.',
+      ] },
+      { heading: 'Turun ke perut', paragraphs: [
+        'Glek! Cincin-cincin lembut di kerongkongan meremas dan mendorong Pipo sampai ke bawah.',
+        'Cebur! Di perut yang hangat dan bergoyang, Pipo diaduk sampai semuanya selembut sup.',
+      ] },
+      { heading: 'Labirin vitamin', paragraphs: [
+        'Di usus halus yang panjang dan berkelok, jari-jari kecil yang lembut menangkap vitamin dan tenaga manis. Pipo berubah jadi emas!',
+      ] },
+      { heading: 'Keliling tubuh', paragraphs: [
+        'Pipo emas naik perahu merah menyusuri sungai darah, melewati jantung yang berdetak, lalu naik ke otak yang pintar, tempat lampu-lampu kecil berkelip.',
+      ] },
+      { heading: 'Dadah, lalu bermain', paragraphs: [
+        'Kulit apel terus ke usus besar, yang menyerap air terakhir. Lalu sisa makanan melambai pamit. Siram!',
+        'Bagaimana dengan Pipo emas? Lari, lompat, hore! Pipo menjadi tenaga untuk Raka bermain. Terima kasih, apel kecil!',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Pencernaan dimulai di mulut: air liur mulai memecah makanan saat kamu mengunyah.',
+      'Makanan tidak sekadar jatuh ke perut. Otot mendorongnya, remas demi remas.',
+      'Usus halus disebut halus karena sempit, bukan karena pendek. Pada orang dewasa panjangnya beberapa meter.',
+      'Sebagian besar gizi dari makanan masuk ke darah lewat usus halus.',
+      'Usus besar mengambil kembali air, dan bakteri baik di sana membantu mengurus sisanya.',
+      'Serat di kulit buah tidak dicerna. Serat membantumu buang air besar dengan nyaman.',
+      'Jantungmu kira-kira sebesar kepalan tanganmu, dan memompa darah siang dan malam.',
+      'Otak anak kecil sangat lapar: pada usia sekitar 4 tahun, otak memakai kira-kira 4 dari setiap 10 bagian tenaga tubuh.',
+      'Cuci buah di bawah air mengalir sebelum dimakan.',
+    ],
+  },
   scenes: {
     bite: { title: 'Gigitan Pertama',
       text: 'Raka memetik apel merah yang mengilap, lalu mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria, siap berpetualang jauh.' },
