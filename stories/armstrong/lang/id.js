@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Neil membuat pesawat model, satu demi satu. Tak lama kemudian, kamarnya penuh pesawat!' },
     airfield: { title: 'Sayap Sebelum Roda',
       text: 'Neil bekerja di toko untuk membayar pelajaran terbang. Di usia enam belas ia bisa menerbangkan pesawat, tetapi belum bisa menyetir mobil!' },
+    'rocket-plane': { title: 'Pesawat Roket',
+      text: 'Wus! Neil menerbangkan pesawat roket sangat tinggi, sampai langit menjadi gelap.' },
   },
 });

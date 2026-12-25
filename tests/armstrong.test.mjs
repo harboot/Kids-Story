@@ -9,12 +9,13 @@ import { FLEET } from '../stories/armstrong/bedroom-friends.js';
 import { ROOM } from '../stories/armstrong/bedroom.js';
 import { MODEL_INTRO, MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRICK_CINEMATICS as MODEL_CINEMATICS, roomGround } from '../stories/armstrong/model-planes-scene.js';
 import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO, WINGS_POSE, WINGS_STEPS as WS, champAt, openTownGround, townGround } from '../stories/armstrong/wings-scene.js';
+import { ROCKET_INTRO, ROCKET_POSE, ROCKET_STEPS as RS, TRICKS as ROCKET_TRICKS, TRICK_CINEMATICS as ROCKET_CINEMATICS, dryGround, openDryGround, rocketAt } from '../stories/armstrong/rocket-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli)$/ });
 checkMergeSafety(story);
-for (const id of ['first-flight', 'model-planes', 'airfield']) checkColorMerge(story, id);
+for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
   assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
@@ -124,6 +125,39 @@ test('airfield: the bicycle, the plane and the car take turns; nothing leaps, an
     for (let i = 0; i < frames; i++) { b.scene.update(1 / 60); if (neil.visible) step = Math.max(step, neil.position.distanceTo(last)); last = neil.position.clone(); high = Math.max(high, plane.position.y); rode = Math.max(rode, bike.position.distanceTo(parked)); if (i === 200) assert.equal(hero.cinematic(), null); }
     assert.ok(step < .2, `${name}: ${step.toFixed(2)} a frame`); assert.equal(high > 4, name === 'fly'); assert.equal(rode > 4, name === 'bike');
     b.run(1.2); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && bike.position.distanceTo(parked) < .01 && plane.position.distanceTo(home) < .01);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`rocket-plane: the cameras clear the hangar, the parked plane and everybody else (scale ${scale})`, () => {
+  assertCameraClear(ROCKET_INTRO, openDryGround, 80, scale, ROCKET_POSE);
+  for (const plan of Object.values(ROCKET_CINEMATICS)) assertCameraClear(plan, dryGround, 30, scale, ROCKET_POSE);
+});
+
+test('rocket-plane: carried up, let go, so high that it gets dark, and home to the lake; twice', () => {
+  const b = open(3), neil = b.find('Neil'), pilot = b.find('Rocket Neil at the window'), plane = b.find('Rocket plane'), mother = b.find('Carrier plane'), night = b.find('Night sky');
+  let last = rocketAt(0), high = 0;
+  for (let t = .05; t <= RS.fly[1]; t += .05) { const at = rocketAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < 2, `no jump at ${t}`); high = Math.max(high, at.y); last = at; }
+  assert.ok(high > 22 && last.y === 0);
+  for (let play = 0; play < 2; play++) {
+    b.run(1.5); assert.ok(mother.visible && pilot.visible && !neil.visible && mother.position.y - plane.position.y > 1.5, 'under the wing');
+    b.run(5); assert.ok(plane.position.y > 22 && night.material.opacity > .9, 'the sky is dark');
+    b.run(RS.settle - 6.5 + .2); assert.ok(plane.position.y === 0 && neil.visible && !pilot.visible && !mother.visible && !night.visible);
+    assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('rocket-plane: the fly-past, the dark sky and the Moon take turns, and all is as before', () => {
+  const b = open(3), hero = b.target('neil'), plane = b.find('Rocket plane'), mother = b.find('Carrier plane'), night = b.find('Night sky');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(RS.settle + 1); const home = plane.position.clone();
+  for (const name of [...ROCKET_TRICKS.order, ROCKET_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), ROCKET_CINEMATICS[name]); hero.onTap({});
+    let flew = false, dark = 0; for (let i = 0; i < Math.round(ROCKET_TRICKS[name].end * 10) - 5; i++) { b.run(.1); flew ||= mother.visible; dark = Math.max(dark, night.material.opacity); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(flew, name === 'carrier'); assert.equal(dark > .9, name === 'sky');
+    b.run(1.2); assert.ok(!mother.visible && plane.position.distanceTo(home) < .01 && !night.visible);
   }
   b.loader.unload();
 });

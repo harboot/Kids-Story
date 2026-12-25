@@ -19,6 +19,7 @@ export const PEOPLE = Object.freeze({
   neil: Object.freeze({ name: 'Neil', height: 1.72, headSize: 1.45, skin: '#f6cfae', hair: '#e2b45c', style: 'side_parted', eye: '#3f86c8', top: '#d8452e', bottom: '#4a6a8e', shoes: '#6a4428', dress: 'neil', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   maker: Object.freeze({ name: 'Neil', height: 1.8, headSize: 1.4, skin: '#f6cfae', hair: '#dcae58', style: 'side_parted', eye: '#3f86c8', top: '#7ab4e0', bottom: '#7ab4e0', shoes: '#c8452e', dress: 'pyjamas', gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   student: Object.freeze({ name: 'Neil', height: 1.94, headSize: 1.27, skin: '#f6cfae', hair: '#cfa04e', style: 'side_parted', eye: '#3f86c8', top: '#fff4dc', bottom: '#46618a', shoes: '#6a4428', dress: 'student', vest: 0xd8452e, gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
+  tester: Object.freeze({ name: 'Neil', height: 2.06, headSize: 1.22, skin: '#f6cfae', hair: '#c89a48', style: 'side_parted', eye: '#3f86c8', top: '#d8dee8', bottom: '#c8d0dc', shoes: '#3a4048', dress: 'pressure', gait: Object.freeze({ rate: 9, hip: .55, knee: .62 }), reactions: Object.freeze(['wave', 'cheer']) }),
   dad: Object.freeze({ name: 'Dad', height: 2.05, headSize: 1.16, skin: '#efc09c', hair: '#8a5a30', style: 'short', eye: '#4a6a8a', top: '#fff4dc', bottom: '#5a4a3e', shoes: '#4a2e22', dress: 'suit', vest: 0x5f7a5a, reactions: Object.freeze(['cover', 'wave']) }),
   pilot: Object.freeze({ name: 'Pilot', height: 2.02, headSize: 1.16, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#8a5a34', bottom: '#c8b080', shoes: '#4a2e22', dress: 'pilot', reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -54,6 +55,18 @@ function dress(THREE, { mesh, round }, rig, look, k, h) {
   if (look.dress === 'pilot') { // a leather jacket with a wool collar, a white scarf, cap and goggles
     mesh(tube(.185 * k, .2 * k, .16 * k), tint(look.top, double), 0, .06 * k, 0, 1, 1, .8, hips); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, tint(0xf0e0bc), Math.sin(a) * .11 * k, .215 * k, Math.cos(a) * .09 * k, .05 * k, .04 * k, .045 * k, chest); }
     mesh(box, cream, .04 * k, .08 * k, .135 * k, .06 * k, .2 * k, .02 * k, chest).rotation.z = .1; mesh(dome(), leather, 0, .13 * h, -.014 * h, .142 * h, .135 * h, .138 * h, head); for (const s of [-1, 1]) { mesh(round, leather, s * .135 * h, .1 * h, -.01 * h, .03 * h, .06 * h, .05 * h, head); mesh(round, tint(0xf0c860), s * .05 * h, .21 * h, .1 * h, .042 * h, .034 * h, .03 * h, head); mesh(round, tint(0xbfe8ff), s * .05 * h, .212 * h, .115 * h, .032 * h, .025 * h, .026 * h, head); }
+    return;
+  }
+  if (look.dress === 'pressure') { // a silver flying suit with a ring at the neck, hoses and boots
+    mesh(tube(.188 * k, .2 * k, .18 * k), tint(look.top, double), 0, .06 * k, 0, 1, 1, .8, hips); mesh(tube(.19 * k, .192 * k, .035 * k), tint(0x3a4048, double), 0, .05 * k, 0, 1, 1, .8, hips);
+    mesh(tube(.115 * k, .125 * k, .06 * k, 18), tint(0x8a96a2, double), 0, .225 * k, 0, 1, 1, .9, chest); mesh(tube(.127 * k, .128 * k, .016 * k, 18), tint(0xf0a030, double), 0, .2 * k, 0, 1, 1, .9, chest);
+    mesh(box, tint(0x5a6470), .055 * k, .085 * k, .14 * k, .08 * k, .07 * k, .03 * k, chest); mesh(round, tint(0xd8452e), .03 * k, .095 * k, .158 * k, .012 * k, .012 * k, .008 * k, chest); mesh(round, tint(0x5fd06a), .075 * k, .095 * k, .158 * k, .012 * k, .012 * k, .008 * k, chest);
+    for (let i = 0; i < 6; i++) mesh(round, tint(0x4a78b8), -(.02 + i * .022) * k, (.04 - i * .012) * k, .14 * k, .022 * k, .022 * k, .022 * k, chest); // the breathing hose
+    return;
+  }
+  if (look.dress === 'crew') { // overalls with pockets and a hard hat
+    mesh(tube(.184 * k, .2 * k, .16 * k), tint(look.top, double), 0, .05 * k, 0, 1, 1, .8, hips); mesh(tube(.188 * k, .19 * k, .03 * k), leather, 0, .05 * k, 0, 1, 1, .8, hips); collar(cream); for (const s of [-1, 1]) mesh(box, leather, s * .07 * k, .07 * k, .135 * k, .07 * k, .06 * k, .02 * k, chest);
+    mesh(dome(), tint(look.hat ?? 0xffc42e), 0, .16 * h, -.012 * h, .148 * h, .11 * h, .146 * h, head); mesh(tube(.17 * h, .17 * h, .014 * h, 18, false), tint(look.hat ?? 0xffc42e), 0, .165 * h, -.012 * h, 1, 1, 1, head);
     return;
   }
   if (look.dress === 'student') { // a red knitted slipover with a yellow edge over a white shirt

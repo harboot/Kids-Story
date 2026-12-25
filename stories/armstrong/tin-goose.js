@@ -9,12 +9,12 @@ import { TAU, lambert, shapesOf } from './props.js';
 export const GOOSE = Object.freeze({ span: 5, nose: 4.3, tail: -5, door: Object.freeze([-1.3, -2.3]), height: 3.7, seats: Object.freeze([-1.35, -.4]) });
 
 /** A head and shoulders in a window, looking along +x of its group. */
-export function createPassenger(THREE, kit, parent, name, [x, y, z], side, { skin, hair, top, hat, bare = false }) {
+export function createPassenger(THREE, kit, parent, name, [x, y, z], side, { skin, hair, top, hat, bare = false, helmet = false }) {
   const seat = addGroup(THREE, parent, `${name} at the window`, x, y, z, side * Math.PI / 2), { ball, box, pipe } = shapesOf(THREE, kit)(seat);
   ball(top, 0, -.27, -.02, .24, .14, .14); ball(skin, 0, .02, 0, .2, .21, .18); ball(hair, 0, .13, -.04, .21, .15, .17);
   for (const s of [-1, 1]) { ball(0xffffff, s * .075, .04, .155, .048, .056, .03); ball(0x2a1f22, s * .075, .035, .18, .026, .034, .015); ball(skin, s * .2, .02, -.01, .04, .05, .04); }
   ball(0xc8543f, 0, -.085, .165, .06, .03, .02); ball(skin, 0, -.02, .19, .028, .026, .028);
-  if (hat) { pipe(hat, 0, .16, -.02, .27, .28, .03, 14); pipe(hat, 0, .24, -.02, .15, .19, .15, 12); } else if (!bare) { ball(0x4a78b8, 0, .15, -.02, .215, .11, .19); box(0x2f5a9a, 0, .15, .19, .2, .02, .1); }
+  if (helmet) { ball(0xf4f6fa, 0, .09, -.07, .27, .26, .25); ball(0xd8a030, 0, .17, .11, .2, .07, .09); ball(0xd8452e, 0, .34, -.08, .05, .02, .2); } else if (hat) { pipe(hat, 0, .16, -.02, .27, .28, .03, 14); pipe(hat, 0, .24, -.02, .15, .19, .15, 12); } else if (!bare) { ball(0x4a78b8, 0, .15, -.02, .215, .11, .19); box(0x2f5a9a, 0, .15, .19, .2, .02, .1); }
   const arms = [-1, 1].map(s => { const arm = addGroup(THREE, seat, `${name} arm`, s * .22, -.26, .06), a = shapesOf(THREE, kit)(arm); a.pipe(top, 0, .12, 0, .045, .055, .25, 6); a.ball(skin, 0, .28, 0, .062); return { arm, s }; });
   return { seat, arms };
 }
