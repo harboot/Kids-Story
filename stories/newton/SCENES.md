@@ -24,6 +24,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `cottage.js` — ruangan, malam bersalju, cangkir (`modelMug`), domba. `room.mug.shown` menyembunyikan cangkir di bangku.
 - `sky.js`, `rooftop.js`, `mill.js` — langit, atap Grantham (`roof.wind.strength`), kincir model dan roda tikus.
 - `meadow.js`, `kite.js` — padang rumput malam (burung hantu), layang-layang berlentera, tali, dan ekor komet.
+- `farm.js`, `beasts.js` — ladang keluarga, domba dan sapi (`set(x, z, yaw, jalan)`).
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -45,6 +46,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Ujung tali mengikuti pergelangan tangan kanan Isaac (pose `point`). Kamera bermain lebih tinggi supaya layang-layang terlihat.
 - Dua tetangga dewasa lebih tinggi dari Isaac (pengecualian ukuran).
 
+### Scene 4: The Runaway Sheep (`sheep`)
+
+- Buku mengikuti kedua pergelangan tangan Isaac (pose `read`). Setelah pembuka, domba merumput di seberang gerbang yang terbuka;
+  ketukan cerita memanggil mereka pulang lalu mereka pergi lagi, jadi keadaan akhirnya sama.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
