@@ -63,16 +63,19 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `blood.js` — `createVessel` (sungai hidup: `at(x, z)`, `run` mengalirkan dunia, `rough` ombak) dan `createBoat` (sel darah merah).
 - Perahu dan Pipo digerakkan bersama lewat `sail({...})` di `blood-scene.js`.
 - `blood-friends.js` — benda ketuk di luar jarak putar kamera (`bloodGround`).
+- Pembuluhnya panjang (`VESSEL.front`) dengan cincin otot yang lewat, supaya terasa terowongan.
 
 ### Scene 7: Boom, Boom, Heart (`heart`)
 
 - Ruang dan sungainya dibuat `createStomach` dengan warna sendiri; perahunya `createBoat` dari scene 6.
 - `heart-friends.js` — `beatAt` (detak "dug-dug"), empat pintu berkatup, dan `set.hold(valves, run)`.
+- Di balik katup ada lorong merah (`Passage`), bukan cakram terang.
 
 ### Scene 8: The Clever Brain (`brain`)
 
 - `brain.js` — `createBrain` (jalur saraf ke tiap teman, `brain.busy` kuatnya kilatan) dan `createIdea`.
 - `brain-friends.js` — sel saraf di luar jarak putar kamera (`brainGround`).
+- Banyak sel saraf, serat, dan benda pikiran di sekeliling dan di atas.
 
 ### Scene 9: Bye-Bye, Leftovers (`large-intestine`)
 
@@ -89,12 +92,6 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 
 - `reading.js` (terjemahan di `lang/id.js`); fakta dicek ke sumber yang ditautkan.
 - `ar-adapter.js` (`createBodyAR`): anak setinggi 80 cm dengan badan padat yang terbuka di depan, organ lengkap (`AR_ORGANS`), jantung berdetak dan paru-paru bernapas. Tanpa apel, ketukan, dan suara (permintaan pengguna).
-
-## Perubahan setelah dicek di HP (2026-12-25)
-
-- Scene 6: pembuluh darah dipanjangkan (`VESSEL.front`) dengan cincin otot yang lewat, supaya terasa terowongan.
-- Scene 7: di balik katup ada lorong merah (`Passage`), bukan cakram terang.
-- Scene 8: banyak sel saraf, serat, dan benda pikiran di sekeliling dan di atas.
 
 ## Belum dikerjakan
 
