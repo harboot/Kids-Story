@@ -10,9 +10,22 @@ const WOOD = 0x8a5630, DARK = 0x5a3620, PALE = 0xc8945a, CANVAS = 0xfff2d8, RED 
 /** Stations of the hull: [x, half width, keel height, deck height]. */
 const HULL = [[-2.45, .5, -.05, 1.3], [-1.9, .78, -.42, 1.12], [-.9, .9, -.55, .86], [.3, .9, -.55, .82], [1.4, .72, -.48, .94], [2.1, .42, -.3, 1.14], [2.55, .06, .1, 1.34]];
 
+/** A point of the hull's round side at station [x, half width, keel, deck], k from keel to deck. */
+const point = ([x, w, low, high], k, s) => [x, low + (high - low) * k, s * w * Math.sin((.25 + .75 * k) * Math.PI / 2) ** .7];
+
+/** The flat end of a band at a station, so that no sea shows through the stern or the bow. */
+function transom(THREE, station, from, to) {
+  const corners = [];
+  for (let i = 0; i < 3; i++) {
+    const k = from + (to - from) * i / 3, j = from + (to - from) * (i + 1) / 3;
+    const a = point(station, k, -1), b = point(station, k, 1), c = point(station, j, 1), d = point(station, j, -1);
+    corners.push(a, b, c, a, c, d);
+  }
+  return shapeOf(THREE, corners);
+}
+
 /** A band of the hull between two heights (0 the keel, 1 the deck) on both sides. */
 function strake(THREE, from, to) {
-  const point = ([x, w, low, high], k, s) => [x, low + (high - low) * k, s * w * Math.sin((.25 + .75 * k) * Math.PI / 2) ** .7];
   const corners = [];
   for (let i = 1; i < HULL.length; i++) for (const s of [-1, 1]) {
     const a = point(HULL[i - 1], from, s), b = point(HULL[i], from, s), c = point(HULL[i], to, s), d = point(HULL[i - 1], to, s);
@@ -25,15 +38,19 @@ function strake(THREE, from, to) {
 export function createCaravel(THREE, kit, ride, { accent = PALE, forecastle = true } = {}) {
   const { mesh } = kit, both = color => lambert(THREE, color, { side: THREE.DoubleSide }), ship = shapesOf(THREE, kit)(ride), { box, pipe, ball } = ship;
   // The round hull in coloured bands, its deck and the flat stern.
-  [[0, .34, DARK], [.34, .6, WOOD], [.6, .7, accent], [.7, .9, WOOD], [.9, 1, DARK]].forEach(([from, to, tint]) => mesh(strake(THREE, from, to), both(tint), 0, 0, 0, 1, 1, 1, ride).name = 'Hull');
+  [[0, .34, DARK], [.34, .6, WOOD], [.6, .7, accent], [.7, .9, WOOD], [.9, 1, DARK]].forEach(([from, to, tint]) => {
+    mesh(strake(THREE, from, to), both(tint), 0, 0, 0, 1, 1, 1, ride).name = 'Hull';
+    for (const end of [HULL[0], HULL[HULL.length - 1]]) mesh(transom(THREE, end, from, to), both(tint), 0, 0, 0, 1, 1, 1, ride).name = 'Hull';
+  });
+  // The bottom, between the two sides along the keel.
+  const keel = []; for (let i = 1; i < HULL.length; i++) { const a = point(HULL[i - 1], 0, -1), b = point(HULL[i], 0, -1), c = point(HULL[i], 0, 1), d = point(HULL[i - 1], 0, 1); keel.push(a, b, c, a, c, d); }
+  mesh(shapeOf(THREE, keel), both(DARK), 0, 0, 0, 1, 1, 1, ride).name = 'Hull';
   const deck = []; for (let i = 1; i < HULL.length; i++) { const [a, wa, , ya] = HULL[i - 1], [b, wb, , yb] = HULL[i]; deck.push([a, ya - .1, wa], [b, yb - .1, wb], [b, yb - .1, -wb], [a, ya - .1, wa], [b, yb - .1, -wb], [a, ya - .1, -wa]); }
   mesh(shapeOf(THREE, deck), both(PALE), 0, 0, 0, 1, 1, 1, ride);
-  const [sx, sw, sk, sd] = HULL[0];
-  mesh(shapeOf(THREE, [[sx, sk, -.12], [sx, sk, .12], [sx, sd, sw], [sx, sk, -.12], [sx, sd, sw], [sx, sd, -sw]]), both(WOOD), 0, 0, 0, 1, 1, 1, ride);
   // The high castle aft with its windows, and the small one over the bow.
-  box(WOOD, -1.9, 1.38, 0, 1.15, .42, 1.36); box(PALE, -1.9, 1.62, 0, 1.3, .08, 1.5); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(GOLD, -2.25 + i * .36, 1.38, s * .69, .16, .18, .03);
+  box(WOOD, -1.9, 1.27, 0, 1.15, .64, 1.36); box(PALE, -1.9, 1.62, 0, 1.3, .08, 1.5); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(GOLD, -2.25 + i * .36, 1.38, s * .69, .16, .18, .03);
   for (const z of [-.3, 0, .3]) box(GOLD, -2.5, 1.02, z, .03, .2, .18);
-  if (forecastle) { box(WOOD, 1.75, 1.2, 0, .66, .24, .72); box(PALE, 1.75, 1.35, 0, .78, .07, .84); }
+  if (forecastle) { box(WOOD, 1.75, 1.14, 0, .66, .36, .72); box(PALE, 1.75, 1.35, 0, .78, .07, .84); }
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = -2.3 + i * .55, z = i > 6 ? .6 - (i - 6) * .18 : .86, y = x < -1.3 ? 1.78 : x > 1.4 ? 1.48 : 1.02; pipe(DARK, x, y, s * (x < -1.3 ? .7 : x > 1.4 ? .38 : z - .04), .025, .025, .26, 5); }
   for (let i = 0; i < 7; i++) ball(i % 2 ? RED : GOLD, -1.1 + i * .36, .66, .9, .11, .11, .05);
   for (let i = 0; i < 7; i++) ball(i % 2 ? RED : GOLD, -1.1 + i * .36, .66, -.9, .11, .11, .05);

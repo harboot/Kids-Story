@@ -25,4 +25,55 @@ export default Object.freeze({
     today: { title: 'Kami Masih Ada',
       text: 'Pelayaran Columbus mengubah dunia. Keturunan Taíno masih hidup sampai sekarang. Kata “kano” dan “barbeku” berasal dari bahasa mereka!' },
   },
+  reading: {
+    cardText: 'Baca kisah hidup Christopher Columbus selengkapnya dan temukan fakta tentang pelayarannya.',
+    title: 'Columbus Menyeberangi Samudra',
+    sections: [
+      {
+        heading: 'Anak di tepi pelabuhan',
+        paragraphs: [
+          'Christopher Columbus lahir pada tahun 1451 di Genoa, kota pelabuhan yang ramai di Italia. Keluarganya bekerja dengan wol. Dari pelabuhan ia melihat kapal datang dan pergi, dan sejak muda ia sudah melaut.',
+          'Pada tahun 1476 kapalnya tenggelam dalam pertempuran di laut. Ia berpegangan pada sepotong kayu dan sampai di pantai Portugal. Di Lisbon, adiknya Bartholomew bekerja sebagai pembuat peta.',
+        ],
+      },
+      {
+        heading: 'Ide besar',
+        paragraphs: [
+          'Columbus ingin mencapai Asia dengan berlayar ke barat. Orang terpelajar sudah tahu bahwa Bumi bulat. Kekeliruannya adalah mengira Bumi jauh lebih kecil daripada sebenarnya.',
+          'Raja Portugal menolak. Ratu dan raja Spanyol, Isabella dan Ferdinand, membuatnya menunggu bertahun-tahun sebelum akhirnya setuju pada tahun 1492.',
+        ],
+      },
+      {
+        heading: 'Menyeberangi samudra',
+        paragraphs: [
+          'Pada 3 Agustus 1492, Niña, Pinta, dan Santa María meninggalkan pelabuhan Palos dengan sekitar sembilan puluh pelaut. Mereka singgah di Kepulauan Canary lalu berlayar ke laut lepas.',
+          'Pada 12 Oktober, pelaut bernama Rodrigo de Triana melihat daratan. Itu pulau yang oleh penghuninya, orang Taíno, disebut Guanahani. Columbus mengira ia sudah sampai di pulau-pulau dekat Asia.',
+          'Pada malam Natal, Santa María kandas di karang. Pemimpin Taíno, Guacanagarí, mengirim orang-orangnya untuk membantu menyelamatkan isi kapal.',
+        ],
+      },
+      {
+        heading: 'Yang tidak adil',
+        paragraphs: [
+          'Columbus kembali pada tahun 1493 dengan tujuh belas kapal dan banyak pendatang. Orang Taíno dipaksa bekerja dan menyerahkan emas, sebagian dibawa sebagai budak, dan banyak sekali yang meninggal karena penyakit baru dan perlakuan kejam.',
+          'Itu salah. Pada zamannya pun orang sudah mengeluhkan cara Columbus memerintah, dan pada tahun 1500 ia dikirim pulang ke Spanyol dalam keadaan dirantai.',
+        ],
+      },
+      {
+        heading: 'Dunia yang berubah',
+        paragraphs: [
+          'Columbus berlayar empat kali dan meninggal di Spanyol pada tahun 1506. Setelah itu manusia, hewan, dan tanaman menyeberangi samudra ke dua arah.',
+          'Orang Taíno tidak hilang. Banyak orang di Karibia dan Amerika Serikat sekarang adalah keturunan mereka, dan mereka menjaga kata, makanan, serta lagu leluhurnya.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Columbus bukan orang Eropa pertama yang sampai di Amerika. Pelaut Norse yang dipimpin Leif Erikson mendarat di Kanada sekitar 500 tahun sebelumnya.',
+      'Manusia sudah tinggal di Amerika selama ribuan tahun sebelum mereka semua datang.',
+      'Nama Amerika berasal dari nama penjelajah lain, Amerigo Vespucci.',
+      'Kata “kano”, “hammock” (tempat tidur gantung), “barbeku”, dan “hurricane” (badai) berasal dari bahasa Taíno.',
+      'Jagung, kentang, tomat, dan cokelat adalah hal baru bagi Eropa. Kuda dan gandum adalah hal baru bagi Amerika.',
+      'Areíto adalah perayaan Taíno dengan gendang, lagu, dan tarian. Sebagian komunitas Taíno masih mengadakannya sampai sekarang.',
+    ],
+  },
 });

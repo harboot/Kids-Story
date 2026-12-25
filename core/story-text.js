@@ -12,7 +12,7 @@ export function sceneText(story, scene) {
   const closing = words && scene.reading;
   return {
     title: own?.title ?? (closing ? t('reading.cardTitle') : scene.config.title),
-    text: own?.text ?? (closing ? t('reading.cardText') : scene.config.text),
+    text: own?.text ?? (closing ? words.reading.cardText ?? t('reading.cardText') : scene.config.text),
     descriptionPages: own?.descriptionPages ?? scene.descriptionPages,
     reading: scene.reading && (words?.reading ? { ...scene.reading, ...words.reading } : scene.reading),
   };

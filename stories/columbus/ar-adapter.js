@@ -1,4 +1,4 @@
-// "Christopher Columbus" in AR, opened from the last scene: the Santa María, as old paintings
+// "Christopher Columbus" in AR, opened from the closing page: the Santa María, as old paintings
 // show her (red crosses on the sails, red pennants), rocking on a small round slab of sea on
 // the real floor (user, 2026-12-25: rocking on the waves, no shouting). By itself a big wave
 // comes, and a dolphin leaps beside her. Silent, no taps.

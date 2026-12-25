@@ -48,7 +48,8 @@ export function createCrowd(THREE, scene, kit, people, { sound = () => {} } = {}
       reset() { along = 0; going = 1; facing = yaw; time = 0; person.reset(); this.update(0); },
     };
   });
-  for (const { person } of members) mergeColoredParts(THREE, person.object);
+  // `far` (a passer-by at the edge): the face is merged too, so that it no longer blinks.
+  members.forEach(({ person }, i) => mergeColoredParts(THREE, person.object, { faces: Boolean(people[i].far) }));
   for (const member of members) member.update(0);
   return {
     targets: members.map(member => member.person),
