@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { ACEH_DANCES, ACEH_INTRO, ACEH_LAYOUT as A, ACEH_POSE, ACEH_STEPS as T, BIMO_DANCE, acehGround } from '../stories/nusantara/aceh-scene.js';
+import { BENGKULU_INTRO, BENGKULU_LAYOUT as B, BENGKULU_POSE, BENGKULU_STEPS as R, BENGKULU_STORIES, BIMO_SNIFF, bengkuluGround } from '../stories/nusantara/bengkulu-scene.js';
 import { DOOR } from '../stories/nusantara/door.js';
 import story from '../stories/nusantara/index.js';
 import { MUSIC } from '../stories/nusantara/music.js';
@@ -11,10 +12,11 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 
 // "Nara's Island Journey" (stories/nusantara/SCENES.md). The heroes are children among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo|door|umah|coffee|coffee-pot|canang|pine|pony|rooster)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo|door|umah|coffee|coffee-pot|canang|pine|pony|rooster|rafflesia|waterfall|elephant|siamang|hornbill|dol-.)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'west-java');
 checkColorMerge(story, 'aceh');
+checkColorMerge(story, 'bengkulu');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story', () => assert.equal(storyMetadata.nusantara.category, 'learning'));
 
@@ -108,6 +110,31 @@ test('aceh: out of the door they come; the row sits, dances and stops together, 
   for (const { plan, end } of Object.values(ACEH_DANCES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(end / 2); assert.equal(target('nara').cinematic(), null); run(end / 2 + 1); }
   assert.equal(target('nara').cinematic(), ACEH_DANCES.answer.plan, 'and round again');
   target('bimo').onTap({}); run(2); assert.ok(low.position.y < -.3); run(BIMO_DANCE.end); assert.ok(Math.abs(low.position.y) < .05);
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`bengkulu: the cameras clear the door, the flower and the people (scale ${scale})`, () => {
+  for (const plan of [BENGKULU_INTRO, ...Object.values(BENGKULU_STORIES).map(story => story.plan)]) assertCameraClear(plan, bengkuluGround, 16, scale, BENGKULU_POSE);
+});
+
+test('bengkulu: the bud opens into a wide flower, Bimo sniffs it and holds his nose; Nara’s taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const nara = find('Nara'), bimo = find('Bimo'), flower = find('Rafflesia flower'), sky = find('Days flying by'), p = new THREE.Vector3(), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  const width = () => { scene.scene.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(flower, true); return box.max.x - box.min.x; };
+  const wrist = () => { scene.scene.updateMatrixWorld(true); return bimo.getObjectByName('rightWrist').getWorldPosition(p).y; };
+  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  for (let play = 0; play < 2; play++) {
+    t = 0; to(4.3); assert.ok(home(nara, B.nara) && width() < 1.5, `a bud, ${width().toFixed(2)} wide`);
+    to(6.5); assert.ok(sky.visible); to(9); assert.ok(home(bimo, B.bimo) && !sky.visible && width() > 2.1 && width() < 2.8, `a flower, ${width().toFixed(2)} wide`);
+    to(10.8); assert.ok(bimo.position.z < 0, 'Bimo is at the flower'); to(12.7); assert.ok(home(bimo, B.bimo) && wrist() > 1.15, 'a hand on his nose');
+    to(R.settle + .8); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && wrist() < 1);
+    scene.reset();
+  }
+  t = 0; run(R.settle + 1);
+  for (const [id, { plan, end }] of Object.entries(BENGKULU_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(2.15); if (id === 'again') assert.ok(width() < 1.5, 'closed again'); if (id === 'measure') assert.ok(nara.position.z < 0); run(end); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && width() > 2.1); }
+  assert.equal(target('nara').cinematic(), BENGKULU_STORIES.again.plan, 'and round again');
+  target('bimo').onTap({}); run(1.6); assert.ok(bimo.position.z < 0); run(BIMO_SNIFF.end); assert.ok(home(bimo, B.bimo));
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });
