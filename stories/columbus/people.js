@@ -11,10 +11,13 @@ import { TAU, lambert } from './props.js';
 // The people of the harbour (Universal Humanoids, original designs; no likeness of any
 // painting). Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
-//   throw (the right arm flings crumbs), weave (both hands at work in front)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave']);
+//   throw (the right arm flings crumbs), weave (both hands at work in front),
+//   swim (leaning forward, arms stroking, legs kicking), shake (shaking off the water)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake']);
 export const PEOPLE = Object.freeze({
   christopher: Object.freeze({ name: 'Christopher', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#5a3a26', reactions: Object.freeze(['wave', 'cheer']) }),
+  columbus: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#eebd98', barefoot: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  fisher: Object.freeze({ name: 'Fisherman', height: 1.95, headSize: 1.15, skin: '#c98a62', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#d8703a', bottom: '#3f5a78', shoes: '#4a2e22', beard: true, reactions: Object.freeze(['wave', 'cheer']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -29,7 +32,10 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
   mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
   for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, cream, Math.sin(a) * .11 * k, .225 * k, Math.cos(a) * .09 * k, .045 * k, .025 * k, .04 * k, chest); }
-  if (id === 'christopher') { // a red sailor's cap with a feather, and a satchel
+  if (id === 'columbus') { // still in his sailing shirt, with a sash
+    mesh(new THREE.CylinderGeometry(.196 * k, .2 * k, .05 * k, 14), red, 0, .1 * k, 0, 1, 1, .77, hips);
+    mesh(round, red, .17 * k, -.02 * k, .06 * k, .04 * k, .13 * k, .03 * k, hips);
+  } else if (id === 'christopher') { // a red sailor's cap with a feather, and a satchel
     mesh(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2), red, 0, .18 * h, -.012 * h, .137 * h, .09 * h, .127 * h, head);
     mesh(new THREE.CylinderGeometry(1, 1, .022 * h, 16), leather, 0, .181 * h, -.012 * h, .14 * h, 1, .13 * h, head);
     mesh(round, cream, .12 * h, .25 * h, -.02 * h, .018 * h, .07 * h, .032 * h, head).rotation.z = -.5;
@@ -49,7 +55,7 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     body: { height: look.height, preset: look.skirt ? 'female' : 'normal', headSize: look.headSize },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: look.headSize > 1.3 ? 1.3 : 1.1, eyeColor: look.eye, ...(look.beard ? { facialHair: 'beard', facialHairColor: look.hair } : {}) },
     skin: { color: look.skin }, hair: { style: look.style, color: look.hair },
-    clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: 'trousers', color: look.bottom }, footwear: { style: 'shoes', color: look.shoes } },
+    clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: 'trousers', color: look.bottom }, footwear: { style: look.barefoot ? 'barefoot' : 'shoes', color: look.shoes } },
   });
   const object = addGroup(THREE, parent, look.name, x, 0, z, yaw), body = addGroup(THREE, object, `${look.name} body`);
   body.add(rig.root); dress(THREE, kit, rig, id, look, k, h);
@@ -83,6 +89,13 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
         turn(`${side}Shoulder`, -.75 * weave + .16 * weave * sign * Math.sin(swing * .8)); turn(`${side}Elbow`, -.8 * weave);
       }
       turn('rightShoulder', -1.6 * fling - .5 * fling * Math.sin(swing)); turn('rightElbow', -.4 * fling);
+      const swim = p('swim'), shake = p('shake');
+      turn('spine', .25 * swim); turn('head', -.55 * swim, .5 * shake * Math.sin(swing * 2.4)); turn('chest', 0, .3 * shake * Math.sin(swing * 2.4));
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        const stroke = Math.sin(swing * .7 + (sign > 0 ? 0 : Math.PI));
+        turn(`${side}Shoulder`, swim * (-2 + .5 * stroke), 0, sign * swim * (.35 + .2 * stroke) + sign * .7 * shake); turn(`${side}Elbow`, -.35 * swim * (1 - stroke) - .5 * shake);
+        turn(`${side}Hip`, .35 * swim * stroke); turn(`${side}Knee`, .25 * swim * (1 + stroke));
+      }
       face.update(dt, { expression: 'smile', closed: false, talking: false });
     },
     reset() { tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset(); for (const name of POSES) shown[name] = 0; time = 1; swing = 0; person.update(0); },

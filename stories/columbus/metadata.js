@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'harbour',
   title: 'The Boy by the Harbour',
   text: 'In the city of Genoa, little Christopher lived with a family of wool weavers. What he loved most was watching the ships come and go.',
+}), Object.freeze({
+  id: 'shore',
+  title: 'Swimming to Shore',
+  text: 'One day his ship sank! Christopher held on to a piece of wood and swam to the shore of Portugal.',
 })]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
   canvasLabel: 'Christopher Columbus interactive 3D story', scenes });

@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js` — `createPerson` (christopher, domenico, susanna), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
+- `people.js` — `createPerson` (christopher, columbus = Christopher dewasa, domenico, susanna, fisher), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
   Orang tua lebih tinggi dari Christopher (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -30,6 +30,13 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 - Christopher kecil: sekitar 1460 di Genoa, keluarga penenun wol (ayah Domenico, ibu Susanna).
 
+### Scene 2: Swimming to Shore (`shore`)
+
+- 1476: kapalnya tenggelam di lepas pantai Portugal dan ia berenang ke darat dengan sepotong kayu. Pertempurannya tidak diperlihatkan.
+  Nelayan dan lumba-lumba adalah tambahan rekaan.
+- `shore.js` — `createShore`, `sandAt`; lautnya `createSea` dari `harbour.js` dengan `edge` dan `level`.
+- Id ketuk tokoh utama di sini `columbus` (bukan `christopher`).
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

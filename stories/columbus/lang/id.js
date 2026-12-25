@@ -5,5 +5,7 @@ export default Object.freeze({
   scenes: {
     harbour: { title: 'Anak Pelabuhan',
       text: 'Di kota Genoa, Christopher kecil tinggal bersama keluarga penenun wol. Ia paling suka melihat kapal datang dan pergi.' },
+    shore: { title: 'Berenang ke Pantai',
+      text: 'Suatu hari kapalnya tenggelam! Christopher berpegangan pada sepotong kayu dan berenang sampai ke pantai Portugal.' },
   },
 });

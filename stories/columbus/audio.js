@@ -18,6 +18,12 @@ export const SOUNDS = Object.freeze({
   purr: [...Array.from({ length: 14 }, (_, i) => noise(44, 42, .07, .03, i * .1, 1, .02)), tone(74, 79, .22, .024, 1.5, .05), tone(79, 71, .3, .022, 1.72, .03)],
   barrels: Array.from({ length: 6 }, (_, i) => tone([43, 47, 50][i % 3], [40, 44, 47][i % 3], .18, .036, i * .26, .008)),
   lamp: bell([76, 80, 83, 88, 92], .022, { step: .16, duration: .5 }),
+  sea: [noise(50, 66, 2.2, .026, 0, .6, .8), noise(62, 48, 2.4, .024, 2, .6, .8)],
+  swim: Array.from({ length: 10 }, (_, i) => noise(68 + i % 2 * 6, 56, .22, .024, i * .55, 1, .05)),
+  wave: [noise(56, 80, .7, .034, 0, .8, .3), noise(80, 52, 1.1, .036, .65, .8, .05)],
+  dolphin: Array.from({ length: 6 }, (_, i) => tone(84 + i % 3 * 4, 96 + i % 2 * 3, .13, .022, i * .19, .02)),
+  crab: Array.from({ length: 10 }, (_, i) => noise(90 + i % 2 * 4, 86, .04, .026, i * .14, 2, .004)),
+  shell: [noise(60, 66, 2, .018, 0, 3, .7), ...bell([79, 83, 86], .016, { step: .45, duration: .9 })],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
