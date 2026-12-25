@@ -112,4 +112,11 @@ export const MUSIC = Object.freeze({
     play(STROLL, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), bass(.45), twinkle(.08)),
     play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.3), blocks(.1), bass(), shaker(.08)),
   ] }),
+  play: piece({ beat: .31, sections: [
+    play(PIPO, lead('flute', .46), plucks(.34), bass(), shaker(.09)),
+    play(ORCHARD, lead('fiddle', .4), ripple('guitar', .26), pad(.16), bass()),
+    play(PIPO, lead('marimba', .85), second('clarinet', .18), strum(.28), bass(), blocks(.12)),
+    play(ORCHARD, lead('glockenspiel', .28), ripple('harp', .28), pad(.16), bass(.45), twinkle(.1)),
+    play(PIPO, lead('clarinet', .44), lead('glockenspiel', .15, { ...up, ...right }), plucks(.34), pad(.14), bass(), shaker(.09)),
+  ] }),
 });

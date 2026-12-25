@@ -23,6 +23,7 @@ import { BRAIN_INTRO, BRAIN_POSE, BRAIN_STEPS as BS, TRICKS as BRAIN_TRICKS, TRI
 import { brainGround } from '../stories/apple-journey/brain-friends.js';
 import { COLON_INTRO, COLON_POSE, COLON_STEPS as LS, TRICKS as COLON_TRICKS, TRICK_CINEMATICS as COLON_CINEMATICS } from '../stories/apple-journey/colon-scene.js';
 import { colonGround } from '../stories/apple-journey/colon-friends.js';
+import { PLAY_INTRO, PLAY_LAYOUT, PLAY_POSE, PLAY_STEPS as YS, TRICKS as PLAY_TRICKS, TRICK_CINEMATICS as PLAY_CINEMATICS, playGround } from '../stories/apple-journey/play-scene.js';
 import { TEETH, tongueRest } from '../stories/apple-journey/mouth.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
@@ -63,6 +64,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`brain: the cameras stay among the
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`large-intestine: the cameras stay in the garden (scale ${scale})`, () => {
   for (const plan of [COLON_INTRO, ...Object.values(COLON_CINEMATICS)]) assertCameraClear(plan, colonGround, 9.2, scale, COLON_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`play: the cameras clear Raka and the orchard (scale ${scale})`, () => {
+  for (const plan of [PLAY_INTRO, ...Object.values(PLAY_CINEMATICS)]) assertCameraClear(plan, playGround, 30, scale, PLAY_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -114,7 +119,7 @@ test('bite: juggling, the blossom and the energy take turns, and all are put awa
   b.loader.unload();
 });
 
-for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS], [3, 'stomach', TS.settle, STOMACH_TRICKS], [4, 'small-intestine', IS.settle, INTESTINE_TRICKS], [5, 'blood', RS.settle, BLOOD_TRICKS], [6, 'heart', HS.settle, HEART_TRICKS], [7, 'brain', BS.settle, BRAIN_TRICKS], [8, 'large-intestine', LS.settle, COLON_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS], [3, 'stomach', TS.settle, STOMACH_TRICKS], [4, 'small-intestine', IS.settle, INTESTINE_TRICKS], [5, 'blood', RS.settle, BLOOD_TRICKS], [6, 'heart', HS.settle, HEART_TRICKS], [7, 'brain', BS.settle, BRAIN_TRICKS], [8, 'large-intestine', LS.settle, COLON_TRICKS], [9, 'play', YS.settle, PLAY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pipo', 'Raka'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown), thingSeen = things.map(shown);
@@ -360,4 +365,18 @@ test('large-intestine: nothing shows through the wall', () => {
     ray.set(new THREE.Vector3(.7, 2, 5.4), new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)));
     assert.ok(ray.intersectObjects(walls, false).length, `a hole at ${az}, ${el}`);
   }
+});
+
+test('play: Raka runs in and jumps, golden Pipo shines out of him, and the three games take turns; twice', () => {
+  const b = open(9), pipo = b.find('Pipo'), raka = b.find('Raka'), home = () => Math.hypot(raka.position.x - PLAY_LAYOUT.raka.x, raka.position.z - PLAY_LAYOUT.raka.z) < .03 && Math.abs(raka.position.y) < .02;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(.4); assert.ok(!pipo.visible && raka.position.z < -5);
+    to(YS.jumps[0] + .4); assert.ok(raka.position.y > .4, 'he jumps');
+    to(YS.settle + .3); assert.ok(pipo.visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && home() && !b.find('Held apple').visible);
+    const hero = b.target('pipo');
+    for (const name of PLAY_TRICKS.order) { assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({}); b.run(PLAY_TRICKS[name].end + .8); assert.ok(home() && Math.hypot(pipo.position.x, pipo.position.z) < .02, name); }
+    b.scene.reset();
+  }
+  b.loader.unload();
 });
