@@ -55,5 +55,7 @@ user can test on a real phone: never claim that a model was validated there.
   drops land.
 - Bees and Honey: a hive on a branch, open in front like a doll's house, and a flower that Bibi
   visits (2026-12-25).
+- Christopher Columbus: the Santa María rocking on a small round slab of sea, a big wave and a
+  leaping dolphin by themselves, no shouting (2026-12-25).
 - From Egg to Butterfly: the big caterpillar on a bamboo arch; rainbow bands, a blossom hat,
   creeping and rolling. Two shadows, one under the arch and one that follows her.

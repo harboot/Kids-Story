@@ -1,3 +1,4 @@
+import { createShipAR } from './ar-adapter.js';
 import { createCourtScene } from './court-scene.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { createIdeaScene } from './idea-scene.js';
@@ -14,6 +15,9 @@ import { createShoreScene } from './shore-scene.js';
 export default {
   ...metadata,
   translations: { id },
+  // AR opens from the last scene only: the Santa María rocking on the floor.
+  arModels: { today: createShipAR },
+  arText: { character: 'the ship', place: 'Place Ship' },
   load() {
     return { sceneFactories: [
       { id: 'harbour', build: createHarbourScene },
