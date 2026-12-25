@@ -5,7 +5,7 @@ import { TAU, createInstances, createPropSet, lambert } from './props.js';
 // The college garden on a clear night: a stone wall with lit windows, Isaac's work table,
 // a lantern, a sleeping cat, a sundial and a sky full of stars.
 export const GARDEN = Object.freeze({
-  table: Object.freeze([-2.2, -.5]), cat: Object.freeze([3.2, .9]), sundial: Object.freeze([-4, 2]), lantern: Object.freeze([-3.6, -2.2]), wall: -7,
+  globe: Object.freeze([3.6, -2.4]), easel: Object.freeze([-4.6, -.4]), table: Object.freeze([-2.2, -.5]), cat: Object.freeze([3.2, .9]), sundial: Object.freeze([-4, 2]), lantern: Object.freeze([-3.6, -2.2]), wall: -7,
 });
 const R = GARDEN;
 
@@ -15,6 +15,8 @@ export function gardenGround(x, z) {
   if (z < R.wall + 1) return 5.5;
   if (near(R.table, 1.1)) return 1.6;
   if (near(R.lantern, .6)) return 2.8;
+  if (near(R.globe, .8)) return 2.2;
+  if (near(R.easel, .8)) return 2.1;
   if (near(R.sundial, .7)) return 1.4;
   return near(R.cat, .7) ? .9 : 0;
 }
@@ -71,6 +73,43 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time) => { const dt = Math.max(0, Math.min(.1, time - last)); last = time; turn += dt * 2.5 * amount; face.rotation.y = turn; };
   });
 
+  prop('armillary', 'Star globe', R.globe, 0, { y: 1.5, radius: .8 }, 'spinner', object => {
+    mesh(drum(.12, .34, .9, 8), dark, 0, .45, 0, 1, 1, 1, object);
+    const rings = addGroup(THREE, object, 'Star globe rings', 0, 1.5, 0);
+    for (const [rx, rz] of [[0, 0], [Math.PI / 2, 0], [Math.PI / 2, Math.PI / 3], [.4, -.6]]) mesh(new THREE.TorusGeometry(.6, .025, 5, 32), brass, 0, 0, 0, 1, 1, 1, rings).rotation.set(rx, 0, rz);
+    mesh(new THREE.IcosahedronGeometry(.18, 1), matte(0x5a9ae0, { emissive: 0x183060 }), 0, 0, 0, 1, 1, 1, rings);
+    let turn = 0, last = 0;
+    return (amount, time) => { const dt = Math.max(0, Math.min(.1, time - last)); last = time; turn += dt * (.2 + 2.5 * amount); rings.rotation.y = turn; };
+  });
+  prop('owl', 'Night owl', [-4.3, R.wall + .2], 0, { y: 5.7, radius: .7 }, 'hoot', object => {
+    const owl = addGroup(THREE, object, 'Owl', 0, 5.3, 0), brown = matte(0x8a6448, { emissive: 0x201408 }), pale = matte(0xe8d4b0, { emissive: 0x302818 });
+    mesh(round, brown, 0, .32, 0, .3, .4, .26, owl); mesh(round, pale, 0, .24, .2, .18, .26, .1, owl);
+    const head = addGroup(THREE, owl, 'Owl head', 0, .78, .02); mesh(round, brown, 0, 0, 0, .27, .23, .23, head);
+    for (const s of [-1, 1]) { mesh(round, pale, s * .1, .02, .19, .1, .11, .06, head); mesh(round, matte(0xffc830, { emissive: 0x906000 }), s * .1, .02, .25, .05, .05, .03, head); mesh(new THREE.ConeGeometry(.06, .14, 4), brown, s * .17, .22, 0, 1, 1, 1, head); }
+    mesh(new THREE.ConeGeometry(.035, .1, 4), matte(0xe89a30), 0, -.05, .25, 1, 1, 1, head).rotation.x = Math.PI;
+    const wings = [-1, 1].map(s => { const wing = addGroup(THREE, owl, 'Owl wing', s * .26, .52, 0); mesh(round, brown, s * .04, -.2, 0, .1, .28, .18, wing); return { wing, s }; });
+    return (amount, time, phase) => { head.rotation.y = .5 * Math.sin(time * .6) * (1 - amount); head.position.y = .78 + .05 * amount; for (const { wing, s } of wings) wing.rotation.z = s * amount * (.9 + .4 * Math.sin(phase)); };
+  });
+  // His star chart on an easel, books, pots, and lanterns strung along the wall.
+  const [ex, ez] = R.easel, paper = matte(0x24346a, { emissive: 0x101a40 }), chalk = matte(0xfff6cc, { emissive: 0x807850 });
+  const chart = addGroup(THREE, scene, 'Star chart', ex, 0, ez, .7);
+  for (const dx of [-.5, .5]) mesh(box, dark, dx, .85, 0, .08, 1.75, .08, chart).rotation.z = dx * .12; mesh(box, dark, 0, .7, -.3, .08, 1.5, .08, chart).rotation.x = .4;
+  mesh(box, wood, 0, 1.4, .05, 1.2, .9, .05, chart); mesh(box, paper, 0, 1.4, .09, 1.08, .78, .02, chart);
+  for (let i = 0; i < 14; i++) mesh(new THREE.OctahedronGeometry(1, 0), chalk, -.46 + .92 * hash2(i, 31), 1.08 + .64 * hash2(i, 32), .11, .03, .03, .01, chart);
+  for (const r of [.14, .27]) mesh(new THREE.TorusGeometry(r, .008, 4, 28), chalk, .05, 1.4, .11, 1, 1, 1, chart);
+  for (let i = 0; i < 4; i++) mesh(box, matte([0xa84438, 0x386890, 0x4a7a48, 0x8a5a9a][i]), tx + 1.05, .08 + i * .13, tz + .5, .5 - i * .04, .12, .36).rotation.y = i * .3 - .4;
+  for (const [px, pz] of [[2.6, -3], [-3, -4.4], [4.8, -.6], [1.4, -4.8]]) { mesh(drum(.26, .18, .4, 9), matte(0xb8603c), px, .2, pz); for (let i = 0; i < 6; i++) mesh(round, leaf[i % 2], px + .16 * Math.cos(i), .52 + .1 * (i % 3), pz + .16 * Math.sin(i), .18, .2, .18); mesh(round, matte(0xf4ecc8, { emissive: 0x403820 }), px, .88, pz + .05, .08, .06, .08); }
+  const bulbs = [0xffd060, 0xff9060, 0x90d0ff, 0xc0f090].map(tint => matte(tint, { emissive: new THREE.Color(tint).multiplyScalar(.55).getHex() }));
+  for (let i = 0; i <= 40; i++) { const x = -10 + i * .5, y = 4.55 - .42 * Math.abs(Math.sin(i * Math.PI / 8)); mesh(box, dark, x, y + .1, R.wall + .62, .5, .02, .02).rotation.z = -.3 * Math.cos(i * Math.PI / 8) * Math.sign(Math.sin(i * Math.PI / 8) || 1); if (i % 2) mesh(round, bulbs[(i >> 1) % 4], x, y - .05, R.wall + .62, .11, .15, .11); }
+  // An old observing tower behind the wall and a thin moon.
+  mesh(drum(2, 2.3, 8, 14), stone[1], -15, 4, -13); mesh(new THREE.SphereGeometry(2.15, 18, 10, 0, TAU, 0, Math.PI / 2), matte(0x5a7a8a, { emissive: 0x101c28 }), -15, 8, -13); mesh(box, dark, -14.2, 9.2, -11.5, .5, 1.6, .5).rotation.x = .7;
+  for (const y of [3, 6]) mesh(box, glow, -14.1, y, -10.95, .6, .9, .1);
+  const crescent = new THREE.Shape(); crescent.absarc(0, 0, 2.2, -Math.PI / 2, Math.PI / 2, false); crescent.absellipse(0, 0, 1.2, 2.2, Math.PI / 2, -Math.PI / 2, true);
+  const moon = mesh(new THREE.ShapeGeometry(crescent, 24), new THREE.MeshBasicMaterial({ color: 0xfff0c0, fog: false, side: THREE.DoubleSide }), -24, 25, -50); moon.rotation.z = .5;
+  const flies = createInstances(THREE, scene, 'Fireflies', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xe8ff80, fog: false }), 36);
+  const drift = time => { for (let i = 0; i < 36; i++) { const a = hash2(i, 41) * TAU + .12 * Math.sin(time * .5 + i), r = 3.4 + 5 * hash2(i, 42); flies.put(i, [Math.sin(a) * r, .5 + 2 * hash2(i, 43) + .25 * Math.sin(time + i), Math.cos(a) * r], .025 + .015 * Math.sin(time * 3 + i)); } };
+  drift(0);
+
   let time = 0;
-  return { targets: props.targets, update(dt) { time += dt; props.update(dt); twinkle(time); }, reset() { time = 0; props.reset(); twinkle(0); } };
+  return { targets: props.targets, update(dt) { time += dt; props.update(dt); twinkle(time); drift(time); }, reset() { time = 0; props.reset(); twinkle(0); drift(0); } };
 }

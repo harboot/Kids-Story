@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
+import { createBubbles } from './bubbles.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
@@ -18,7 +19,7 @@ import { addSky } from './sky.js';
 import { RAINBOW } from './study.js';
 
 // Scene 10, "Under the Apple Trees": old Isaac has tea with William Stukeley in a warm
-// garden and tells about the apple. One by one his memories float up into the sky: the
+// garden and tells about the apple. Bubbles of "why?" rise round him, and one by one his memories float up into the sky: the
 // little windmill, the kite, the rainbow and the planets. Every other tap on Isaac: again.
 export const MEMORIES_LAYOUT = Object.freeze({
   isaac: Object.freeze({ x: 0, z: -.3, yaw: .5 }), friend: Object.freeze({ x: 2.35, z: .35, yaw: -1.15 }), table: Object.freeze([1.2, .55]),
@@ -26,7 +27,7 @@ export const MEMORIES_LAYOUT = Object.freeze({
   sky: Object.freeze({ mill: [-5.6, 4.8, -9], kite: [-2.4, 6.9, -10], rainbow: [1.4, 5.2, -12], planets: [5.2, 5.4, -9] }),
 });
 const L = MEMORIES_LAYOUT;
-export const MEMORIES_STEPS = Object.freeze({ tell: [.6, 3], fall: [3.2, 3.95], clap: [4.2, 5.4], mill: 5.6, kite: 6.8, rainbow: 8, planets: 9.2, wave: [10.4, 12.4], settle: 13.6 });
+export const MEMORIES_STEPS = Object.freeze({ tell: [.6, 3], fall: [3.2, 3.95], clap: [4.2, 5.4], mill: 5.6, kite: 6.8, rainbow: 8, planets: 9.2, wave: [10.4, 12.4], settle: 13.6, why: [1.2, 3] });
 const S = MEMORIES_STEPS, KINDS = Object.freeze(['mill', 'kite', 'rainbow', 'planets']);
 export const memoriesGround = orchardGround;
 export const MEMORIES_POSE = isaacPose([.7, 1.15, L.isaac.z], { orbitGround: memoriesGround });
@@ -106,16 +107,18 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
   });
   const memories = [mill, kite, rainbow, planets];
 
+  const why = createBubbles(THREE, scene, { x: L.isaac.x, z: L.isaac.z });
+  let asking = 0;
   const sparkles = createSparkles(THREE, scene, { count: 70 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, color, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint: color });
   const pop = (t, at) => { const u = Math.max(0, Math.min(1, (t - at) / .8)); return smooth(u) + .18 * Math.sin(Math.PI * u); };
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy && !friend.busy || reducedMotion(), onSettle() { rest(); finished(); } });
   const again = createActionClock(REMEMBER_STORY.end, { onEnd() { rest(); finished(); } });
   const story = createStoryTap({ plan: REMEMBER_CINEMATIC, ready: () => clock.settled && !again.active && !isaac.busy, playing: () => again.active,
-    start: () => again.start(), react: () => isaac.onTap() });
+    start: () => { again.start(); why.burst(); }, react: () => { isaac.onTap(); why.burst(); } });
 
   /** As play goes on: tea, the apple on the grass and every memory in the sky. */
-  function finished() { for (const each of memories) each.size(1); apple.position.set(...L.ground); }
+  function finished() { asking = 1; for (const each of memories) each.size(1); apple.position.set(...L.ground); }
   function rest() {
     resetTravel(isaac.travel); resetTravel(friend.travel); miller.cheer = 0;
     Object.assign(isaac.travel, { weight: 1, ...L.isaac, sit: 1 });
@@ -131,6 +134,8 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
     apple.position.set(lerp(L.branch[0], L.ground[0], u), lerp(L.branch[1], L.ground[1], u * u) + arc(span(t, [S.fall[1], S.fall[1] + .35]), .22), lerp(L.branch[2], L.ground[2], u));
     for (const [i, each] of memories.entries()) each.size(pop(t, S[KINDS[i]]));
     miller.cheer = hold(t, [4.2, 5.6], .5) + hold(t, [9.6, 12.4], .7);
+    asking = smooth(Math.max(0, Math.min(1, span(t, S.why))));
+    if (clock.passed(S.why[0])) sound('wonder');
     if (clock.passed(S.tell[0])) sound('hello');
     if (clock.passed(S.fall[1])) { sound('plop'); sparkle(L.ground[0], .3, L.ground[2], 0xffe07a); }
     if (clock.passed(S.clap[0])) sound('giggle');
@@ -156,10 +161,11 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
     const tapped = bite.step(step);
     appleBody.position.y = .3 * tapped * Math.abs(Math.sin(tapped * 10)); appleBody.rotation.z = .5 * tapped;
     for (const each of [isaac, friend, miller, orchard, sky, sparkles, ...memories]) each.update(step);
+    why.update(step, asking);
   }
   function reset() {
     for (const each of [clock, again, story, isaac, friend, miller, orchard, sky, ...memories]) each.reset();
-    bite.reset(); sparkles.clear(); rest(); apple.position.set(...L.branch);
+    bite.reset(); why.reset(); asking = 0; sparkles.clear(); rest(); apple.position.set(...L.branch);
     update(0);
   }
   reset();

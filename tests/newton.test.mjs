@@ -10,7 +10,7 @@ import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE
 import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
 import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
-import { TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
+import { PEEK, TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
 import { MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -19,7 +19,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|oak-1|oak-2|statue|horse|pump|swing|pumpkins|rabbits|hive|picnic|clock|fire|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill|mill|rainbow|planets)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|oak-1|oak-2|statue|horse|pump|swing|pumpkins|rabbits|hive|picnic|clock|fire|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|saturn|armillary|owl|lantern|cat|sundial|orrery|press|book|quill|mill|rainbow|planets)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -206,6 +206,23 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`telescope: the cameras clear the 
   for (const plan of [TELESCOPE_INTRO, VENUS_CINEMATIC]) assertCameraClear(plan, telescopeGround, 16, scale, TELESCOPE_POSE);
 });
 
+test('telescope: a tap on the telescope shows a round view of Jupiter, Venus and Saturn in turn', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 7), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const view = find('Eyepiece view'), scope = scene.tapTargets.find(entry => entry.id === 'telescope');
+  run(TS.settle + .5);
+  assert.ok(!view.visible);
+  const camera = new THREE.PerspectiveCamera(68, .46, .07, 115);
+  camera.position.set(0, 3, 8); camera.updateMatrixWorld();
+  for (const name of ['Jupiter', 'Venus', 'Saturn', 'Jupiter']) {
+    scope.onTap({}); run(2);
+    assert.ok(view.visible && find(`Eyepiece ${name}`).visible, name);
+    scene.scene.onBeforeRender(null, scene.scene, camera);
+    assert.ok(view.position.distanceTo(camera.position) < .5 && view.scale.x > .05 && view.scale.x < .3, 'a circle just before the lens, inside the screen');
+    run(PEEK.end); assert.ok(!view.visible);
+  }
+  loader.unload();
+});
 test('telescope: Jupiter swells into view; a tap swings the tube to Venus and back', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 7), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -261,6 +278,7 @@ test('memories: the apple falls and the memories fill the sky; a tap brings them
   for (let play = 0; play < 2; play++) {
     assert.ok(views.every(view => !view.visible) && apple.position.y > 3 && !find('Moon'));
     run(MS.settle + .5);
+    assert.ok(find('Question bubbles').count >= 20 && find('Question hooks'));
     assert.ok(all() && Math.hypot(apple.position.x - ML.ground[0], apple.position.z - ML.ground[2]) < .1);
     scene.reset();
   }
