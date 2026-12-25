@@ -140,6 +140,12 @@ export const stories = {
     thumbnail: asset('./assets/harboot-story-logo.webp'),
     loadModule: () => import('./stories/armstrong/index.js'),
   },
+  'good-habits': {
+    ...storyMetadata['good-habits'],
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/good-habits/index.js'),
+  },
   aladdin: {
     ...storyMetadata.aladdin,
     // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).

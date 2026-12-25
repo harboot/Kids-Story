@@ -14,6 +14,7 @@ export const storyTitles = Object.freeze({
   'water-drop': Object.freeze({ id: 'Petualangan Setetes Air' }),
   'bees-and-honey': Object.freeze({ id: 'Lebah dan Madu' }),
   'apple-journey': Object.freeze({ id: 'Perjalanan Sebutir Apel di Tubuh' }),
+  'good-habits': Object.freeze({ id: 'Kirana dan Momo: Sehari yang Baik' }),
   columbus: Object.freeze({ id: 'Columbus Menyeberangi Samudra' }),
   'wright-brothers': Object.freeze({ id: 'Wright Bersaudara Belajar Terbang' }),
   nusantara: Object.freeze({ id: 'Nara Keliling Nusantara' }),

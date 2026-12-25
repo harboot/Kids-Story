@@ -1,0 +1,13 @@
+import id from './lang/id.js';
+import { metadata } from './metadata.js';
+import { createMorningScene } from './morning-scene.js';
+
+export default {
+  ...metadata,
+  translations: { id },
+  load() {
+    return { sceneFactories: [
+      { id: 'good-morning', build: createMorningScene },
+    ] };
+  },
+};
