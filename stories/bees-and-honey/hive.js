@@ -10,7 +10,7 @@ export const CLEAR = 9;
 export const DOME = Object.freeze({ radius: 19, height: 17 });
 export const domePoint = (a, up, inset = 0) => { const r = (DOME.radius - inset) * Math.cos(up); return [Math.sin(a) * r, (DOME.height - inset) * Math.sin(up), Math.cos(a) * r]; };
 /** How far a wall cell at height angle `up` looks down, so that it faces the hall. */
-const downward = up => Math.atan2(Math.sin(up) / DOME.height, Math.cos(up) / DOME.radius);
+export const downward = up => Math.atan2(Math.sin(up) / DOME.height, Math.cos(up) / DOME.radius);
 
 const DOOR_SIDE = Math.PI + .42;
 export const DOOR = Object.freeze({ side: DOOR_SIDE, radius: 3.7, center: Object.freeze(domePoint(DOOR_SIDE, .3)) });
@@ -64,8 +64,8 @@ export function hexLid(THREE, r, bulge = 0) {
   return shapeOf(THREE, corners);
 }
 
-const RAINBOW = Object.freeze([0xff6a7a, 0xffa84a, 0xffe45a, 0x8ae06a, 0x5ac4ff, 0xb48aff]);
-const FILLS = Object.freeze({ honey: [0xf7a01c, 0xffb52e, 0xe88812], lid: [0xd9a05a, 0xc88c4a, 0xe4b26c], pollen: [0xff8ab4, 0xffe45a, 0xb48ae8, 0xff7a3c, 0x9ad85a], empty: [0x4a2818, 0x5a321c, 0x41221a] });
+export const RAINBOW = Object.freeze([0xff6a7a, 0xffa84a, 0xffe45a, 0x8ae06a, 0x5ac4ff, 0xb48aff]);
+export const FILLS = Object.freeze({ honey: [0xf7a01c, 0xffb52e, 0xe88812], lid: [0xd9a05a, 0xc88c4a, 0xe4b26c], pollen: [0xff8ab4, 0xffe45a, 0xb48ae8, 0xff7a3c, 0x9ad85a], empty: [0x4a2818, 0x5a321c, 0x41221a] });
 
 /**
  * The hall. Set `dawn` (0 before sunrise .. 1 morning) and `glow` (0..1: the honey rooms
