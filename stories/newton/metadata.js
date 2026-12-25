@@ -1,0 +1,9 @@
+// "Isaac Newton and the Falling Apple": the true life of a boy who kept asking why
+// (notes in stories/newton/SCENES.md). Miller, a made-up little mouse, is in every scene.
+export const scenes = Object.freeze([Object.freeze({
+  id: 'tiny-baby',
+  title: 'The Tiny Baby',
+  text: 'On Christmas Day, long ago, baby Isaac is born in a little stone house. He is so small, he could fit inside a big mug!',
+})]);
+export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
+  canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });

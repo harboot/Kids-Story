@@ -36,6 +36,7 @@ export default Object.freeze({
   'category.fairy-tales': 'Dongeng',
   'category.legends': 'Legenda',
   'category.learning': 'Belajar',
+  'category.people': 'Tokoh',
   'description.pages': 'Halaman informasi dinosaurus',
   'description.previous': 'Keterangan sebelumnya',
   'description.next': 'Keterangan berikutnya',

@@ -1,0 +1,26 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+import { CHORDS, bass, pad, plucks, ripple, twinkle } from '../../core/band.js';
+
+// The background music of "Isaac Newton and the Falling Apple" (core/score.js), one piece
+// per scene. Isaac's own tune, a little rising question, travels along. All tunes are new.
+const { C, Dm, Em, F, G, Am } = CHORDS;
+
+// Isaac's tune: it climbs at the end, like "why?".
+const WHY = theme(4, [C, G, Am, F, C, Em, Dm, G],
+  '72:1 76 79 76 | 74:2 71 74 | 72 76 81 79 | 77:3 -:1 | 76:1 79 84 79 | 83:2 79 76 | 74 77 81 77 | 79:3 -:1');
+// A winter night by the fire: slow and rocking.
+const CRADLE = theme(4, [F, C, Dm, G, F, Am, G, C],
+  '81:2 77:2 | 79:1.5 76:.5 72:2 | 77:2 74:2 | 74:3 -:1 | 81:2 84:2 | 81:1.5 76:.5 72:2 | 74 71 74 79 | 72:3 -:1');
+
+const right = { pan: .35 };
+const piece = score => Object.freeze({ beatsPerBar: 4, room: .2, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  'tiny-baby': piece({ beat: .4, sections: [
+    play(CRADLE, lead('glockenspiel', .3), ripple('harp', .3), pad(.18), bass(.36)),
+    play(CRADLE, lead('flute', .42), ripple('harp', .24), pad(.16), bass(.4)),
+    play(WHY, lead('clarinet', .42), second('flute', .16), plucks(.26), bass(.4), twinkle(.07)),
+    play(WHY, lead('marimba', .7), lead('glockenspiel', .13, { transpose: 12, ...right }), ripple('guitar', .2), pad(.14), bass(.4)),
+  ] }),
+});
