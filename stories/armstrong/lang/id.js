@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Dua pesawat luar angkasa bergandengan. Lalu semuanya berputar-putar! Neil tetap tenang dan menghentikannya.' },
     'moon-trainer': { title: 'Mesin Latihan yang Oleng',
       text: 'Neil berlatih mendarat di Bulan. Mesinnya oleng! Ia melayang turun dengan selamat, lalu kembali bekerja.' },
+    launch: { title: 'Tiga, Dua, Satu!',
+      text: 'Tiga, dua, satu, meluncur! Neil, Buzz, dan Michael naik roket raksasa menuju Bulan.' },
   },
 });
