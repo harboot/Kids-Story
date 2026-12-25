@@ -1,9 +1,18 @@
 name: Deploy to GitHub Pages
 
-# Run by hand from the Actions tab ("Run workflow"). There is nothing to choose: the plan
-# job picks the tests from what changed since the last release.
+# Run by hand from the Actions tab ("Run workflow") and choose:
+#   Test    tests first, then the deploy. The plan job picks the tests from what changed.
+#   Deploy  the deploy only, without tests.
+# The run's name records the choice: the plan job reads it to find the last tested release.
+run-name: ${{ inputs.mode == 'Deploy' && 'Deploy without tests' || 'Test and deploy' }}
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Test = test first, then deploy. Deploy = deploy without tests.'
+        type: choice
+        options: [Test, Deploy]
+        default: Test
 
 permissions: {}
 
@@ -12,9 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Compares with the last successful release and decides which tests this one needs
+  # Test: compares with the last tested release and decides which tests this one needs
   # (scripts/test-plan.mjs): none for only pictures, CSS or notes, the changed stories, or
-  # everything when CORE or the app shell changed.
+  # everything when CORE or the app shell changed. Releases made without tests are passed
+  # over, so the next Test still covers what they changed. Deploy: plans no tests.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,8 +49,18 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
         run: |
-          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+          if [[ "$MODE" == Deploy ]]; then
+            {
+              echo 'plan={"mode":"none","shards":0}'
+              echo "count=0"
+              echo "shards=[]"
+            } >>"$GITHUB_OUTPUT"
+            echo "### Tests: none (Deploy was chosen). The next Test covers these changes." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title != "Deploy without tests")][0].head_sha // ""')
           plan=$(node scripts/test-plan.mjs auto --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
             echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
             exit 1
@@ -51,7 +71,7 @@ jobs:
             echo "count=$count"
             echo "shards=$(jq -c '[range(1; .shards + 1)]' <<<"$plan")"
           } >>"$GITHUB_OUTPUT"
-          jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last release: `\($base)`\n\n" + ((.files + .catalog) | map("- `\(.)`") | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
+          jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last tested release: `\($base)`\n\n" + ((.files + .catalog) | map("- `\(.)`") | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
 
   # The planned tests, split by test file over parallel machines. Every shard must pass before deploy.
   test:
@@ -119,7 +139,7 @@ jobs:
 
   deploy:
     needs: [plan, test, build]
-    # Tests may only be skipped when the plan has none (only pictures, CSS or notes changed).
+    # Tests may only be skipped when the plan has none (Deploy was chosen, or only pictures, CSS or notes changed).
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.build.result == 'success' &&
       (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.plan.outputs.count == '0'))

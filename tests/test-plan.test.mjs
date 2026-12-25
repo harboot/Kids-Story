@@ -49,6 +49,13 @@ test('the deploy runs no tests for only pictures, CSS and notes, and picks quick
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
 });
 
+test('the deploy offers Test and Deploy, and a release without tests is never the base of the next test', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /options: \[Test, Deploy\]\n\s+default: Test\n/);
+  const untested = /^run-name: .*inputs\.mode == 'Deploy' && '([^']+)'/m.exec(workflow)[1];
+  assert.ok(workflow.includes(`select(.display_title != "${untested}")`), 'the plan job knows such a release by its name');
+});
+
 test('stories do not import one another, so testing the changed story is enough', () => {
   for (const id of readStories()) for (const name of readdirSync(new URL(`../stories/${id}/`, import.meta.url), { recursive: true })) {
     if (!name.endsWith('.js')) continue;
