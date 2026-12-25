@@ -1,0 +1,34 @@
+import { bell, noise, tone } from '../../core/audio-cues.js';
+import { createCueSound } from '../../core/story-sound.js';
+
+/** A motor whose hum glides from one pitch to another. */
+const engine = (from, to, seconds, level) => {
+  const beats = Math.round(seconds / .16), pitch = i => from + (to - from) * i / beats;
+  return Array.from({ length: beats }, (_, i) => tone(pitch(i), pitch(i) - 2, .17, level, i * .16, .02));
+};
+
+// Sounds of "Neil Armstrong and the Friendly Moon".
+export const SOUNDS = Object.freeze({
+  takeoff: [...engine(36, 48, 5, .034), noise(48, 74, 3.4, .026, 0, .6, .8), noise(74, 60, 3, .02, 3.2, .6, .6)],
+  landing: [...engine(46, 37, 2.6, .028), noise(66, 48, 1.6, .026, .6, .6, .4)],
+  engine: [...engine(38, 45, 1.8, .034), noise(50, 62, 1.7, .02, 0, .6, .3)],
+  steps: Array.from({ length: 10 }, (_, i) => noise(58 + i % 2 * 5, 50, .08, .026, i * .23, 1.2, .008)),
+  hello: bell([74, 79, 83], .026, { step: .14, duration: .35 }),
+  cheer: bell([67, 71, 74, 79, 83], .026, { step: .13, duration: .45 }),
+  wobble: Array.from({ length: 8 }, (_, i) => tone(i % 2 ? 62 : 58, i % 2 ? 58 : 62, .13, .026, i * .15, .02)),
+  no: [tone(55, 50, .3, .03, 0, .03), tone(50, 45, .42, .03, .34, .03)],
+  yes: bell([72, 76, 79, 84, 88], .03, { step: .16, duration: .7 }),
+  whoosh: [noise(56, 82, .9, .028, 0, .7, .3), noise(82, 58, 1, .026, .9, .7, .3)],
+  moon: [...bell([67, 72, 79], .024, { step: .3, duration: 1.2 }), ...bell([84, 91], .014, { step: .3, duration: 1 }).map(([pitch, options, at]) => [pitch, options, at + 1])],
+  wind: [noise(54, 72, 1.3, .026, 0, .6, .5), noise(70, 52, 1.4, .024, .9, .6, .3)],
+  moo: [tone(48, 52, .5, .036, 0, .1), tone(52, 43, .9, .036, .5, .05)],
+  bark: [0, .3, .9].flatMap(at => [tone(62, 52, .13, .036, at, .008), noise(60, 50, .08, .02, at, 1, .005)]),
+  honk: [0, .4].flatMap(at => [tone(57, 57, .24, .03, at, .01), tone(61, 61, .24, .026, at, .01)]),
+  pour: [...Array.from({ length: 12 }, (_, i) => tone(72 + i % 4 * 3 + i, 78 + i, .08, .018, i * .1, .006)), ...bell([88, 93], .018, { step: .14, duration: .4 })],
+  picnic: Array.from({ length: 6 }, (_, i) => tone(62 + i * 3 % 8, 70 + i * 3 % 8, .12, .026, i * .18, .02)),
+  kite: [noise(66, 80, 1.8, .018, 0, .8, .6), ...bell([79, 83, 86, 83], .018, { step: .3, duration: .6 })],
+  cluck: Array.from({ length: 7 }, (_, i) => tone(76 + i % 3 * 3, 70, .08, .026, i * .19, .008)),
+  ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
+});
+
+export const createStorySound = audio => createCueSound(audio, SOUNDS);

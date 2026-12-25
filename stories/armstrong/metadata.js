@@ -1,0 +1,9 @@
+// "Neil Armstrong and the Friendly Moon": the true life of an airman and astronaut (notes in
+// stories/armstrong/SCENES.md). The Moon's friendly face is made up.
+export const scenes = Object.freeze([Object.freeze({
+  id: 'first-flight',
+  title: 'The Tin Goose',
+  text: 'Little Neil flies in an airplane for the very first time. Dad is scared, but Neil loves it!',
+})]);
+export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong and the Friendly Moon',
+  canvasLabel: 'Neil Armstrong interactive 3D story', scenes });
