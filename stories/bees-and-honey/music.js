@@ -13,6 +13,9 @@ export const HIVE = theme(4, [F, C, Dm, Am, F, Em, G, C],
 /** The sky: long leaps up, and a glide down. */
 export const SKY = theme(4, [C, G, Am, F, C, Em, G, C],
   '72 76 79:2 | 83:2 79 74 | 76 81 84:2 | 81:3 77 | 79 84 88:2 | 83:2 79 76 | 77 74 79 83 | 84:4');
+/** Nectar: slow, sweet steps, with a sip at the end of each line. */
+export const SWEET = theme(4, [F, Am, Dm, G, F, C, G, C],
+  '77:1.5 76:.5 77 81 | 79:2 76:2 | 74:1.5 76:.5 77 74 | 79:3 - | 81:1.5 79:.5 77 81 | 84:2 79:2 | 77 76 74 71 | 72:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -29,5 +32,12 @@ export const MUSIC = Object.freeze({
     play(SKY, lead('flute', .5), ripple('harp', .3), second('strings', .2), bass(.44), shaker(.07)),
     play(BIBI, lead('fiddle', .42), strum(.24), bass(.46), tap(.12), shaker(.08)),
     play(SKY, lead('horn', .42), ripple('guitar', .24), pad(.18), bass(.46), twinkle(.09)),
+  ] }),
+  // Noon in the flowers: warm and a little sleepy, until she is full.
+  nectar: piece({ beat: .47, room: .2, sections: [
+    play(SWEET, lead('clarinet', .46), ripple('harp', .28), bass(.38), pad(.14)),
+    play(SWEET, lead('voice', .42), ripple('guitar', .22), second('strings', .16), bass(.42), twinkle(.09)),
+    play(BIBI, lead('marimba', .85), plucks(.36), bass(.46), shaker(.07), tap(.1)),
+    play(SWEET, lead('flute', .46), second('horn', .16), ripple('harp', .28), bass(.42), shaker(.06)),
   ] }),
 });

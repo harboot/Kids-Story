@@ -19,10 +19,11 @@ export const TITI = Object.freeze({ name: 'Titi', size: .72, leaf: 0x58b04a, col
 /**
  * A bee facing +z, her middle at the origin of `object`. Channels, all 0..1 unless noted:
  * `rear` (on four feet .. upright), `flap`, `walk`, `sleep` (eyes shut), `open` (mouth),
- * `wave` (one arm), `cheer` (both arms), `bow`, `pitch`, `roll`, `look` and `nod` (radians).
+ * `wave` (one arm), `cheer` (both arms), `bow`, `pitch`, `roll`, `look` and `nod` (radians). With the option `drinks` also `straw` (her tongue
+ * reaches straight down, .84 long) and `full` (her honey tummy glows and grows).
  * `update(dt)` draws her. `tilt` is her body, `head` her head.
  */
-export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors = {}, scarf, flower, leaf, crown = false, parts = 3 } = {}) {
+export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors = {}, scarf, flower, leaf, crown = false, parts = 3, drinks = false } = {}) {
   const { mesh, round, matte } = kit, tint = { ...PALETTE, ...colors };
   const fur = matte(tint.fur), stripe = matte(tint.stripe), white = matte(0xffffff), cream = matte(tint.collar);
   const object = addGroup(THREE, parent, name), tilt = addGroup(THREE, object, 'Bee body');
@@ -41,6 +42,9 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
   }
   mesh(new THREE.TorusGeometry(.055, .014, 4, 10, Math.PI).rotateZ(Math.PI), stripe, 0, -.13, .395, 1, 1, 1, head);
   const mouth = mesh(round, matte(0xa8404a), 0, -.17, .37, .06, .07, .04, head); mouth.name = 'Bee mouth';
+  // Her tongue is a drinking straw, and the nectar goes to a honey tummy that glows.
+  let tongue = null, tummy = null;
+  if (drinks) { tongue = addGroup(THREE, head, 'Bee tongue', 0, -.17, .37); mesh(new THREE.CylinderGeometry(.035, .028, 1, 6).translate(0, -.5, 0), matte(0xc85a4a), 0, 0, 0, 1, 1, 1, tongue); mesh(round, matte(0xe88a70), 0, -1, 0, .055, .05, .055, tongue); }
   const feelers = [-1, 1].map(s => {
     const feeler = addGroup(THREE, head, 'Bee feeler', s * .13, .36, .08);
     mesh(new THREE.CylinderGeometry(.016, .022, .3, 5).translate(0, .15, 0), stripe, 0, 0, 0, 1, 1, 1, feeler); mesh(round, stripe, 0, .32, .03, .055, .055, .055, feeler);
@@ -62,6 +66,7 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
     chain.push(joint); joint = addGroup(THREE, joint, 'Bee abdomen', 0, 0, -SEGMENT);
   }
   mesh(round, fur, 0, 0, 0, .15, .15, .13, joint);
+  if (drinks) { tummy = mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0xffb020, emissive: 0xa85a00, transparent: true, opacity: .82, depthWrite: false }), 0, -.02, -.22, .4, .4, .4, chain[0]); tummy.name = 'Honey tummy'; }
 
   const legs = [];
   for (const s of [-1, 1]) for (const [i, z] of [.04, -.18].entries()) {
@@ -82,7 +87,7 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
   });
 
   let time = 0, beat = 0, steps = 0, beating = 0; // `beating` follows `flap`, so wings never snap open
-  const REST = Object.freeze({ rear: 0, flap: 0, walk: 0, sleep: 0, open: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
+  const REST = Object.freeze({ rear: 0, flap: 0, walk: 0, sleep: 0, open: 0, straw: 0, full: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   const bee = {
     object, tilt, head, ...REST,
     update(dt) {
@@ -93,6 +98,8 @@ export function createBee(THREE, parent, kit, { name = 'Bee', size = 1, colors =
       head.rotation.set(lean * .92 - bee.pitch * .5 + .25 * bee.bow + bee.nod + .12 * bee.sleep, bee.look + .07 * Math.sin(time * .8) * (1 - bee.sleep), .05 * Math.sin(time * .63));
       const blink = Math.max(bee.sleep, smooth(1 - Math.abs((time % 4.1) - 3.8) / .12)); eyes.scale.y = 1 - .9 * blink;
       mouth.scale.set(.06, Math.max(.001, .085 * bee.open), .04); mouth.visible = bee.open > .02;
+      if (tongue) { tongue.visible = bee.straw > .01; tongue.scale.y = Math.max(.01, .84 * bee.straw * (1 + .03 * Math.sin(time * 9) * bee.straw)); tongue.rotation.x = -(tilt.rotation.x + head.rotation.x); }
+      if (tummy) { tummy.visible = bee.full > .02; tummy.scale.setScalar(Math.max(.01, .3 + .2 * bee.full + .012 * Math.sin(time * 3))); }
       for (const { feeler, s } of feelers) feeler.rotation.set(.3 + .1 * Math.sin(time * 1.6 + s) + .5 * bee.sleep, 0, -s * (.35 + .08 * Math.sin(time * 1.2)));
       chain.forEach((part, i) => { part.rotation.x = .05 * Math.sin(time * 1.5 - i * .6) + (i ? .1 : 0) * bee.rear; });
       for (const { leg, s, beat: start } of legs) leg.rotation.set(lean * .95 - .5 * bee.bow + .42 * bee.walk * Math.sin(steps + start) + .5 * flap * (1 - bee.rear), 0, s * .22);

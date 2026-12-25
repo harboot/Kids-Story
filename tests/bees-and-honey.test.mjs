@@ -7,16 +7,18 @@ import { MUSIC } from '../stories/bees-and-honey/music.js';
 import { BED, CARRIERS, CLEAR, COMBS, DAIS, DOOR, PLACES } from '../stories/bees-and-honey/hive.js';
 import { MORNING_INTRO, MORNING_LAYOUT as L, MORNING_POSE, MORNING_STEPS as S, WONDERS, WONDER_CINEMATICS, hiveGround } from '../stories/bees-and-honey/morning-scene.js';
 import { FLIGHT_INTRO, FLIGHT_LAYOUT as FL, FLIGHT_POSE, FLIGHT_STEPS as FS, WONDERS as FLIGHT_WONDERS, WONDER_CINEMATICS as FLIGHT_CINEMATICS, yardGround } from '../stories/bees-and-honey/flight-scene.js';
+import { NECTAR_INTRO, NECTAR_LAYOUT as NL, NECTAR_POSE, NECTAR_STEPS as NS, WONDERS as NECTAR_WONDERS, WONDER_CINEMATICS as NECTAR_CINEMATICS, nectarGround } from '../stories/bees-and-honey/nectar-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
 // not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'morning');
 checkColorMerge(story, 'flight');
+checkColorMerge(story, 'nectar');
 for (const scale of [1, PORTRAIT_SCALE]) test(`morning: the cameras clear the hive (scale ${scale})`, () => {
   for (const plan of [MORNING_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hiveGround, 11.4, scale, MORNING_POSE);
 });
@@ -222,4 +224,72 @@ test('flight: the hives hang in the tree, nothing hides Bibi, and mountains stan
   const high = new THREE.Raycaster(); let seen = 0; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; high.set(new THREE.Vector3(0, 8, 0), new THREE.Vector3(Math.sin(a), .13, Math.cos(a)).normalize()); if (high.intersectObject(peaks).length) seen++; }
   assert.ok(seen > 30, `mountains on ${seen} of 36 sides`);
   b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`nectar: the cameras clear the flower and the meadow (scale ${scale})`, () => {
+  for (const plan of [NECTAR_INTRO, ...Object.values(NECTAR_CINEMATICS)]) assertCameraClear(plan, nectarGround, 9.4, scale, NECTAR_POSE);
+});
+
+test('nectar: the cameras touch nothing, and nothing hides Bibi once she has landed', () => {
+  const b = open(2), ray = new THREE.Raycaster(), solid = [], skip = /Sky|Sun$|Cloud puffs|Sparkles|Floating seeds|Working bees|Nectar fountain|Honey hiccups/;
+  b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !skip.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
+  const clear = (eye, when) => { for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .4; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens at ${when}`); } };
+  const seen = (eye, when) => { const head = b.find('Bibi').getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()); ray.set(eye, head.sub(eye).normalize()); ray.far = 60; const hit = ray.intersectObjects(solid.filter(node => { for (let one = node; one; one = one.parent) if (!one.visible) return false; return true; }), false)[0]; let node = hit?.object; while (node && node.name !== 'Bibi') node = node.parent; assert.ok(node, `${hit?.object.name || hit?.object.parent?.name} hides Bibi at ${when}`); };
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    b.scene.reset(); const orbit = createSceneOrbit(NECTAR_POSE), intro = createStoryIntro(NECTAR_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < NS.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60); const eye = new THREE.Vector3(...intro.apply(orbit.pose(), scale).position), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`, near = bibi.position.distanceTo(eye);
+      assert.ok(near > 1.9, `Bibi is ${near.toFixed(2)} from the camera at ${when}`); if (frame % 15 === 0) { b.scene.scene.updateMatrixWorld(true); clear(eye, when); if (frame / 60 > NS.fly[1]) seen(eye, when); }
+    }
+    for (const tilt of [-1, 0, 1]) for (let i = 0; i < 12; i++) { const turned = createSceneOrbit(NECTAR_POSE); turned.setDistanceScale(scale); turned.nudge(i / 12 * Math.PI * 2); turned.drag(0, 100, tilt * 100, 100); clear(new THREE.Vector3(...turned.pose().position), `scale ${scale}, tilt ${tilt}, turn ${i}`); }
+  }
+  b.loader.unload();
+});
+
+test('nectar: the bud opens, she lands, and her tongue reaches the nectar; twice', () => {
+  const b = open(2), stand = new THREE.Vector3(...NL.stand), box = new THREE.Box3(), ground = b.find('Meadow ground').geometry.attributes.normal;
+  for (let i = 0; i < ground.count; i++) assert.ok(ground.getY(i) > .1, 'the meadow faces up');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; }, petal = b.find('Giant petal');
+    to(.5); assert.ok(petal.rotation.x < -1.1, 'a bud'); to(NS.open[1] + .1); assert.ok(petal.rotation.x > -.2, 'open');
+    to(NS.fly[1] + .1); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'landed');
+    to(8.5); b.scene.scene.updateMatrixWorld(true); const tongue = b.find('Bibi').getObjectByName('Bee tongue'), tip = tongue.localToWorld(new THREE.Vector3(0, -1, 0)); box.setFromObject(b.find('Nectar'));
+    assert.ok(tongue.visible && tip.x > box.min.x && tip.x < box.max.x && tip.z > box.min.z && tip.z < box.max.z, `the tongue is over the well: ${tip.toArray()}`); assert.ok(tip.y < box.max.y + .06 && tip.y > box.max.y - .4, `the tip is at ${tip.y.toFixed(2)}, the nectar at ${box.max.y.toFixed(2)}`);
+    to(NS.settle + .2); assert.ok(!tongue.visible && b.find('Bibi').getObjectByName('Honey tummy').visible, 'a honey tummy'); assert.ok(b.at('Bibi').distanceTo(stand) < .02); assert.ok(b.at('Titi').distanceTo(new THREE.Vector3(...NL.titi)) < .05); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('nectar: Bibi and Titi keep apart, and nothing jumps between frames', () => {
+  const b = open(2), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const pair = ['Bibi', 'Titi'].map(b.find), from = pair.map(one => one.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    pair.forEach((one, i) => { const step = one.position.distanceTo(from[i]); assert.ok(step < .16, `${one.name} moves ${step.toFixed(2)} at ${when}`); from[i].copy(one.position); });
+    assert.ok(pair[0].position.distanceTo(pair[1].position) > 1.5, `they meet at ${when}`);
+    nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .15, `${node.name} (${node.parent?.name}) turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(NS.settle + 2, 'opening');
+  for (const name of NECTAR_WONDERS.order) { b.target('bibi').onTap({}); watch(NECTAR_WONDERS[name].end + 1, name); }
+  for (const id of ['titi', 'flower']) { b.target(id).onTap({}); watch(4, id); }
+  b.loader.unload();
+});
+
+test('nectar: the big drink, the petal ride and the fountain take turns', () => {
+  const b = open(2), bibi = b.target('bibi'), stand = new THREE.Vector3(...NL.stand);
+  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(NS.settle + 1);
+  for (const name of [...NECTAR_WONDERS.order, 'drink']) {
+    assert.equal(bibi.cinematic(), NECTAR_CINEMATICS[name]); bibi.onTap({}); b.run(3);
+    assert.equal(b.find('Bibi').getObjectByName('Bee tongue').visible, name === 'drink'); assert.equal(b.find('Nectar fountain').visible, name === 'fountain');
+    if (name === 'ride') assert.ok(Math.hypot(b.at('Bibi').x, b.at('Bibi').z) > 2.4, 'out on the petals'); if (name === 'fountain') assert.ok(b.at('Bibi').y > stand.y + 1.3, 'lifted up');
+    assert.equal(bibi.cinematic(), null); b.run(2); assert.equal(b.find('Honey hiccups').visible, name === 'drink'); b.run(NECTAR_WONDERS[name].end - 4);
+    for (const node of ['Nectar fountain', 'Honey hiccups', 'Bee tongue']) assert.ok(!b.find(node).visible, `${name}: ${node} is gone`);
+    assert.ok(b.at('Bibi').distanceTo(stand) < .01, `${name}: back on the heart`);
+  }
+  b.loader.unload();
+});
+
+test('nectar: with reduced motion the flower is open and Bibi stands on it', () => {
+  const scene = FACTORIES[2].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...NL.stand)) < .01); assert.ok(scene.scene.getObjectByName('Giant petal').rotation.x > -.2);
 });
