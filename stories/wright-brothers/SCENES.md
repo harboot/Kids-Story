@@ -32,6 +32,8 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `street.js` — sudut kota Dayton, bengkel terbuka ke depan, trem listrik, dan `streetGround`.
 - `twist.js` — `createTwister`: satu aturan puntir untuk kotak (`createTwistyBox`) dan layang-layang (`createTwistKite`), serta burung
   yang melayang (`createSoarer`). Sayap yang tepi depannya terpuntir turun akan miring ke bawah; jangan dibalik.
+  `size: GLIDER` membuat pesawat luncur tahun 1900; sayap kemudi di depan condong turun supaya wajah Tom terlihat.
+- `beach.js` — bukit pasir Kitty Hawk (`beachHeight`, `beachGround`), laut, tenda yang diikat ke pohon ek; `beach.air.gust` menguatkan angin.
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -60,6 +62,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Empat tali selalu dari ujung dua tongkat di tangan Wilbur ke sudut depan sayap; `travel.twist` menggerakkan tangan, tongkat, dan sayap.
 - Ketukan cerita pada Wilbur: miring ke dua sisi, lalu menukik sementara anak-anak tiarap (pose `prone`).
 
+### Scene 5: Camp in the Sand (`camp`)
+
+- Pesawat luncur diterbangkan seperti layang-layang: dua tali dari tangan tiap kakak beradik ke ujung sayapnya, Tom Tate tiarap di sayap bawah.
+- Tom adalah anak dari grup pesawat (`lying`), jadi ia ikut bergerak. Ketukan cerita pada Wilbur memanggil angin kencang lagi.
+- Mesin jahit milik Addie Tate benar dipakai untuk kain sayap; istana pasir, kuda poni, dan perahu penolong adalah hiasan.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

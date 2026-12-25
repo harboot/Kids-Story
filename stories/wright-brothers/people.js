@@ -18,8 +18,8 @@ import { approach, lambert } from './props.js';
 //   the chin), point (right arm out), cheer (arms up), sit (on a seat about .45 high),
 //   gaze (head tipped back), hop (little jumps), pump (both hands down and up), work (bent over,
 //   the right hand turning a wrench), ride (on a bicycle: `travel.pedal` is the angle of its pedals),
-//   prone (flat on the grass, arms over the head). `travel.twist` -1..1 moves the hands of `carry` against each other
-export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'gaze', 'hop', 'pump', 'work', 'ride', 'prone']);
+//   prone (flat on the ground, arms over the head), haul (leaning back on a rope in both hands). `travel.twist` -1..1 moves the hands of `carry` against each other
+export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'gaze', 'hop', 'pump', 'work', 'ride', 'prone', 'haul']);
 /** The two angles that bring the end of a limb (lengths a, b) to (dy, dz) from its root; `bend` 1 a knee, -1 an elbow. */
 function reachFor(dy, dz, a, b, bend) {
   const d = Math.min(a + b - .002, Math.max(.05, Math.hypot(dy, dz))), way = -Math.atan2(dz, -dy);
@@ -60,9 +60,18 @@ export const LOOKS = Object.freeze({
   ben: { name: 'Ben', kind: 'boy', height: 1.76, headSize: 1.4, skin: '#8a5a3c', hair: '#241814', hairStyle: 'buzz_cut', eyes: '#3a2418', top: 0xf0c050, bottom: 0x4a5a78, socks: 0x3a3a44, braces: 0x7a3a2a, tie: 0x3f7a6a, reactions: ['hop', 'wave'] },
   joe: { name: 'Joe', kind: 'boy', height: 1.62, headSize: 1.46, skin: '#f2c8a8', hair: '#b8683a', hairStyle: 'short', eyes: '#4a7a5a', top: 0x7ab0a0, bottom: 0x7a5a40, socks: 0x5a3a3a, braces: 0x3a2a20, tie: 0xd8604a, reactions: ['wave', 'hop'] },
   farmer: { name: 'Farmer', kind: 'worker', height: 2.24, headSize: 1.18, skin: '#d8a07a', hair: '#9a8a78', hairStyle: 'short', beard: '#b0a08c', eyes: '#4a5a4a', top: 0xb8583e, bottom: 0x4a628a, vest: 0x4a628a, apron: 0x4a628a, tie: 0xe8c060, hat: 0xe0bc6c, reactions: ['wave', 'clap'] },
+  // Scene 5, October 1900: the brothers at the seaside (in shirt, tie and cap, as always), and the people of Kitty Hawk.
+  camper: { name: 'Wilbur', kind: 'worker', height: 2.36, headSize: 1.18, skin: '#eebd9a', hair: '#4e3222', hairStyle: 'buzz_cut', eyes: '#4a6a8a', top: 0xf4f0ea, bottom: 0x3a4250, vest: 0x4a5a78, tie: 0x2f4a7a, cap: 0x4a5264, reactions: ['wave', 'gaze'] },
+  mate: { name: 'Orville', kind: 'worker', height: 2.26, headSize: 1.2, skin: '#f0c2a0', hair: '#7a4528', hairStyle: 'side_parted', mustache: '#7a4528', eyes: '#4a7a9a', top: 0xfaf4e6, bottom: 0x5a4a44, vest: 0x8a5a3a, tie: 0xb8403a, cap: 0x8a6a4a, reactions: ['wave', 'gaze'] },
+  tate: { name: 'Tom Tate', kind: 'boy', height: 1.62, headSize: 1.44, skin: '#eebb92', hair: '#d8a850', hairStyle: 'short', eyes: '#3f7fa0', top: 0xe88a4a, bottom: 0x4a628a, socks: 0x4a628a, braces: 0x5a3a24, tie: 0x3f8a7a, reactions: ['wave'] },
+  bill: { name: 'Bill Tate', kind: 'man', height: 2.28, headSize: 1.16, skin: '#dca47e', hair: '#5a3a26', hairStyle: 'side_parted', mustache: '#5a3a26', eyes: '#4a6a7a', top: 0x4a6a7a, bottom: 0x4a4440, vest: 0xc89a5a, tie: 0x8a3a34, hat: 0x6a4a34, reactions: ['wave', 'clap'] },
+  addie: { name: 'Addie Tate', kind: 'woman', height: 2.04, headSize: 1.18, skin: '#f0c0a0', hair: '#6a4026', hairStyle: 'bun', eyes: '#4a7a5a', top: 0x5a8a6a, bottom: 0x3a5a48, reactions: ['wave', 'heart'] },
+  irene: { name: 'Irene', kind: 'girl', height: 1.54, headSize: 1.46, skin: '#f4caa8', hair: '#c88a44', hairStyle: 'long', eyes: '#3f7fa0', top: 0xe8a0a8, bottom: 0x7a4a3a, reactions: ['hop', 'wave'] },
+  pauline: { name: 'Pauline', kind: 'girl', height: 1.44, headSize: 1.5, skin: '#f4caa8', hair: '#e0b060', hairStyle: 'ponytail', eyes: '#3f7fa0', top: 0x8ab0dc, bottom: 0x7a4a3a, reactions: ['wave', 'hop'] },
+  surfman: { name: 'Lifeboat man', kind: 'man', height: 2.26, headSize: 1.16, skin: '#8a5a3c', hair: '#241814', hairStyle: 'buzz_cut', beard: '#3a2a22', eyes: '#3a2418', top: 0xf0c040, bottom: 0x3a4a68, vest: 0xf4f0e6, tie: 0x2f4a7a, cap: 0xf4f0e6, reactions: ['wave', 'clap'] },
 });
 
-export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, sound = () => {} } = {}) {
+export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, lying = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in The Wright Brothers: ${who}`);
   const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, male = ['boy', 'man', 'worker'].includes(kind);
@@ -124,6 +133,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
   const travel = createTravel({ x, z, yaw }, [...POSES, 'pedal', 'twist']), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
   const hit = createHitBox(THREE, object, { radius: height * .32, y: height * (sitting ? .45 : .55), name: `${look.name} hit area` });
+  if (lying) hit.position.set(0, .2 * k, height * .5);
   const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted };
   const tap = createTapReaction({ duration: REACTION, variations: look.reactions.length,
     apply(t, v) { for (const name of POSES) wanted[name] = name === look.reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
@@ -146,7 +156,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
       rig.reset(); mover.update(travel);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { hip: .42, knee: .4, armFree: 0 }) + .008 * sin(time * 2.1) - .389 * k * sit + .2 * p('hop') * Math.abs(sin(swing * .9));
       for (const side of ['left', 'right']) { turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.45 * sit); }
-      const ride = travel.ride, pump = p('pump'), work = p('work'), free = 1 - min(1, carry + clap + cheer + ride);
+      const ride = travel.ride, pump = p('pump'), work = p('work'), free = 1 - min(1, carry + clap + cheer + ride + p('haul'));
       turn('leftShoulder', .25 * sin(gait.phase) * walk * free, 0, .1); turn('rightShoulder', -.25 * sin(gait.phase) * walk * free, 0, -.1);
       turn('chest', .02 * sin(time * 2.1) + .3 * lean); turn('head', .03 * sin(time * 1.3) + .2 * lean + .14 * sit, .08 * sin(time * .7), .05 * sin(time * .9) + .14 * heart);
       // Seated, her hands rest on her lap until a pose moves them.
@@ -162,7 +172,8 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, (-.72 - .2 * push) * pump, -.3 * sign * pump); turn(`${side}Elbow`, (-.55 - .25 * push) * pump); }
       turn('rightShoulder', -.85 * work, 0, .1 * work); turn('rightElbow', (-.7 + .3 * sin(swing * .8)) * work); turn('leftShoulder', -.75 * work, 0, -.05 * work); turn('leftElbow', -.5 * work);
       body.position.z = 0;
-      const prone = p('prone'); body.rotation.x = 1.5 * prone; body.position.y += .13 * k * prone; turn('head', -.45 * prone);
+      const prone = lying ? 1 : p('prone'), haul = p('haul'), tug = haul * (1 + .16 * sin(swing * .5)); body.rotation.x = 1.5 * prone - .2 * tug; turn('head', .12 * haul);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.25 * tug, -.3 * sign * haul); turn(`${side}Elbow`, -.5 * haul); turn(`${side}Hip`, (sign > 0 ? -.42 : .12) * haul); turn(`${side}Knee`, (sign > 0 ? .3 : .12) * haul); } body.position.y += .13 * k * prone; turn('head', -.45 * prone);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -2.3 * prone, 0, .35 * sign * prone); turn(`${side}Elbow`, -.9 * prone); turn(`${side}Knee`, (sign > 0 ? .5 : .15) * prone); }
       if (ride > 0) { // on the saddle, feet on the pedals and hands on the grips
         const M = LIMBS, lean = .3, hipY = BIKE.saddle[0] + .07, [cy, cz] = BIKE.crank, [gy, gz] = BIKE.grip, saddleZ = BIKE.saddle[1];
