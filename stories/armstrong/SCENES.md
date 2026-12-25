@@ -72,6 +72,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 16 Juli 1969, pantai Florida: Neil, Buzz, dan Michael berjalan, melambai, lalu muncul jendela bundar pesawat (`Spaceship window`); roket di seberang air menghitung tiga lampu lalu naik (`rocketHeight`).
 - Roket desain sendiri tanpa bendera atau tulisan (`cape.js`). Kamera berkunjung ke menara memakai `watch()`; asap memakai instances.
 
+### Scene 8: The Eagle Lands (`eagle`)
+
+- 20 Juli 1969: Eagle melayang di atas batu besar (`BOULDERS`), Neil menunjuk, lalu mendarat di [0, 0] yang rata (`eagleAt`). Jarum bahan bakar turun; layar Houston berisi petugas yang bersorak; Michael di Columbia; kain Wright di kotak.
+- Neil dan Buzz anak dari grup `Eagle cabin` (tinggi `EAGLE.floor`), jadi ikut bergerak bersama pendarat.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 9 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
