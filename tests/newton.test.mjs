@@ -9,7 +9,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|windmill|chimney|sundial|weathercock|bench)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {

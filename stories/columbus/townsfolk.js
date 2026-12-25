@@ -1,0 +1,27 @@
+import { circle } from './crowd.js';
+import { townLook } from './people.js';
+
+// Who is busy where. Everybody stays outside the ring the camera turns in (8.2 in portrait),
+// so no grown-up comes nearer to the middle than about 9.
+export const HARBOUR_FOLK = Object.freeze([
+  { id: 'porter', look: townLook('man', 0, '#8a6a3a'), path: [[-12.6, -7], [-6, -8.4], [-6.6, -7.2], [-12, -6]], speed: .9, holds: 'sack' },
+  { id: 'loader', look: townLook('man', 1, '#3f6a8a'), path: [[5.8, -8.4], [12.4, -8.3], [12.6, -7.3], [6.4, -7.4]], speed: 1, holds: 'crate' },
+  { id: 'sailor', look: townLook('man', 2, '#d8702f'), at: [3.6, -8.7], yaw: Math.PI, habit: 'haul' },
+  { id: 'netmender', look: townLook('man', 4, '#4a7a5a'), at: [-3.4, -8.7], yaw: .35, habit: 'weave', seated: true },
+  { id: 'fishwife', look: townLook('woman', 1, '#2f8f8a'), at: [2.4, 12.3], yaw: Math.PI, habit: 'weave' },
+  { id: 'shopper', look: townLook('woman', 2, '#d89a3a'), path: [[-2, 9.6], [-6.4, 9], [-6.2, 10.8], [-2, 11]], speed: .7, holds: 'basket' },
+  { id: 'baker', look: townLook('woman', 3, '#8a5a9a'), path: [[10.8, -1], [11, 8], [12.4, 7.6], [12.2, -1]], speed: .6, holds: 'bread' },
+  { id: 'runner', look: townLook('child', 0, '#e8503a'), path: circle(7.4, 9, 1.7), speed: 2.1 },
+  { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(7.4, 9, 1.7, -1.5), speed: 2.1 },
+]);
+export const SHORE_FOLK = Object.freeze([
+  { id: 'hauler', look: townLook('man', 1, '#3f6a8a'), at: [-10.4, -3], yaw: Math.PI - .3, habit: 'haul' },
+  { id: 'netman', look: townLook('man', 2, '#4a7a5a'), at: [-11.8, -1.8], yaw: Math.PI - .4, habit: 'haul' },
+  { id: 'mender', look: townLook('man', 3, '#8a6a3a'), at: [11.8, .2], yaw: -1.5, habit: 'weave', seated: true },
+  { id: 'carpenter', look: townLook('man', 4, '#b8583a'), at: [11.6, -3.2], yaw: -1.2, habit: 'hammer' },
+  { id: 'carrier', look: townLook('woman', 0, '#2f8f8a'), path: [[8.4, 7.4], [12.4, 9], [10.8, 11], [7.6, 9.6]], speed: .8, holds: 'fish' },
+  { id: 'cook', look: townLook('woman', 1, '#c8485a'), at: [-.6, 10.6], yaw: Math.PI, habit: 'weave' },
+  { id: 'runner', look: townLook('child', 0, '#e8503a'), path: circle(-7.6, 7.6, 1.5), speed: 2 },
+  { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(-7.6, 7.6, 1.5, -1.6), speed: 2 },
+  { id: 'builder', look: townLook('child', 2, '#3f9ad8'), at: [3.8, 9.6], yaw: Math.PI, habit: 'weave', seated: true },
+]);

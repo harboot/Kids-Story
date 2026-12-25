@@ -21,7 +21,7 @@ import { lambert, lerp } from './props.js';
 // hearth. Baby Isaac wakes in his cradle, a neighbour brings a quart mug, and a picture
 // shows how small he is: he could fit inside it. Every other tap on him shows that again.
 export const BABY_LAYOUT = Object.freeze({
-  cradle: Object.freeze({ x: 0, z: .4, yaw: 0 }), hannah: Object.freeze({ x: -1.85, z: .15, yaw: 1.15 }),
+  cradle: Object.freeze({ x: 0, z: .4, yaw: 0 }), hannah: Object.freeze({ x: -2.05, z: -.35, yaw: 1.05 }),
   nurse: Object.freeze({ x: 2.3, z: -.35, yaw: -.75 }), miller: Object.freeze({ x: 1.95, z: 1.95, yaw: -.75 }),
   dream: Object.freeze([0, 2.35, .3]),
 });

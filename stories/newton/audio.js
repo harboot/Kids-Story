@@ -24,6 +24,7 @@ export const SOUNDS = Object.freeze({
   sundial: bell([74, 79, 86], .02, { step: .3, duration: .8 }),
   rooster: [tone(74, 81, .16, .026, 0, .02), tone(81, 78, .14, .026, .18, .02), tone(83, 74, .5, .028, .36, .04)],
   tools: Array.from({ length: 6 }, (_, i) => noise(i % 2 ? 72 : 84, 62, .07, .03, i * .24, 2.2, .003)),
+  spinner: Array.from({ length: 12 }, (_, i) => noise(60 + i % 2 * 6, 66, .1, .018, i * .16, 2, .02)),
   rock: [0, .8, 1.6].flatMap(at => [noise(48, 44, .2, .022, at, 1.4, .04), tone(55, 53, .12, .014, at + .05, .03)]),
 });
 

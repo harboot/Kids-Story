@@ -12,8 +12,9 @@ import { TAU, lambert } from './props.js';
 // painting). Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
 //   throw (the right arm flings crumbs), weave (both hands at work in front),
-//   swim (leaning forward, arms stroking, legs kicking), shake (shaking off the water)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake']);
+//   swim (leaning forward, arms stroking, legs kicking), shake (shaking off the water),
+//   carry (a load in both hands), hammer (the right arm knocks), haul (pulling a rope), sit
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake', 'carry', 'hammer', 'haul', 'sit']);
 export const PEOPLE = Object.freeze({
   christopher: Object.freeze({ name: 'Christopher', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#5a3a26', reactions: Object.freeze(['wave', 'cheer']) }),
   columbus: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#eebd98', barefoot: true, reactions: Object.freeze(['wave', 'cheer']) }),
@@ -22,6 +23,14 @@ export const PEOPLE = Object.freeze({
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
 });
 const REACTION = 2.4, SPEED = 2.3;
+const TOWNS = ['#f0c3a0', '#e2ad86', '#c98a62', '#eebd98'], HAIRS = ['#2a1f22', '#5a2e1c', '#b4582a', '#8a6a3a', '#9a9490'];
+/** A townsperson's look: `man`, `woman` or `child`, in the colour `tint`. */
+export function townLook(kind, n, tint, extra = {}) {
+  const child = kind === 'child', woman = kind === 'woman';
+  return Object.freeze({ height: child ? 1.5 : woman ? 1.86 : 1.98, headSize: child ? 1.45 : 1.16, skin: TOWNS[n % 4], hair: HAIRS[n % 5], style: woman ? 'bun' : 'short', eye: '#4a3326',
+    top: tint, gait: Object.freeze({ rate: child ? 9 : 7, hip: .5, knee: .6 }), bottom: ['#5a4636', '#3f4a5a', '#6a3a46'][n % 3], shoes: '#4a2e22', ...(woman ? { skirt: true } : {}), ...(child ? { bare: true } : {}), ...(n % 3 === 0 && kind === 'man' ? { beard: true } : {}),
+    reactions: Object.freeze(n % 2 ? ['cheer', 'wave'] : ['wave', 'cheer']), ...extra });
+}
 
 /** Clothes of Genoa long ago: a tunic with a belt, and a cap, an apron or a kerchief. */
 function dress(THREE, { mesh, round }, rig, id, look, k, h) {
@@ -43,11 +52,10 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   } else if (look.skirt) { // an apron and a kerchief
     mesh(new THREE.BoxGeometry(1, 1, 1), cream, 0, -.24 * k, .245 * k, .24 * k, .46 * k, .012, hips);
     mesh(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2), cream, 0, .17 * h, -.025 * h, .138 * h, .085 * h, .13 * h, head);
-  } else mesh(new THREE.CylinderGeometry(.1 * h, .14 * h, .07 * h, 14), leather, 0, .215 * h, -.01 * h, 1, 1, 1, head); // a felt hat
+  } else if (!look.bare) mesh(new THREE.CylinderGeometry(.1 * h, .14 * h, .07 * h, 14), leather, 0, .215 * h, -.01 * h, 1, 1, 1, head); // a felt hat
 }
 
-export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, sound = () => {}, cue = 'hello' } = {}) {
-  const look = PEOPLE[id];
+export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, sound = () => {}, cue = 'hello', look = PEOPLE[id] } = {}) {
   if (!look) throw new TypeError(`Unknown person of the harbour: ${id}`);
   const k = look.height / 1.82, h = k * look.headSize;
   const rig = createHumanoidCharacter({
@@ -57,11 +65,11 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     skin: { color: look.skin }, hair: { style: look.style, color: look.hair },
     clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: 'trousers', color: look.bottom }, footwear: { style: look.barefoot ? 'barefoot' : 'shoes', color: look.shoes } },
   });
-  const object = addGroup(THREE, parent, look.name, x, 0, z, yaw), body = addGroup(THREE, object, `${look.name} body`);
+  const name = look.name ?? id, object = addGroup(THREE, parent, name, x, 0, z, yaw), body = addGroup(THREE, object, `${name} body`);
   body.add(rig.root); dress(THREE, kit, rig, id, look, k, h);
   const joint = name => rig.joints.get(name), turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x + z });
-  const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), walk = createWalkCycle({ rate: 11 });
-  const hit = createHitBox(THREE, object, { radius: look.height * .4, y: look.height * .55, name: `${look.name} hit area` });
+  const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), walk = createWalkCycle({ rate: look.gait?.rate ?? 11 });
+  const hit = createHitBox(THREE, object, { radius: look.height * .4, y: look.height * .55, name: `${name} hit area` });
   const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted };
   const tap = createTapReaction({ duration: REACTION, variations: look.reactions.length,
     apply(t, v) { for (const name of POSES) wanted[name] = name === look.reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
@@ -71,15 +79,19 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     id, object, hit, travel, joint,
     /** A standing habit, such as weaving, blended under whatever else they do. */
     habit: null,
+    /** True for somebody sitting down. */
+    seated: false,
     get busy() { return tap.active; },
     onTap() { sound(tap.trigger() ? 'cheer' : cue); },
     update(dt) {
       time += dt; swing += dt * 6; tap.update(dt);
       for (const name of POSES) shown[name] += Math.max(-SPEED * dt, Math.min(SPEED * dt, wanted[name] - shown[name])); // a second tap blends over
       const p = name => Math.max(travel[name], shown[name]), cheer = p('cheer'), lift = p('lift'), fling = p('throw'), still = 1 - Math.min(1, travel.walk);
-      const weave = Math.max(p('weave'), person.habit === 'weave' ? 1 - Math.min(1, cheer + p('wave') + lift) : 0);
+      // A habit (weaving, hammering, …) rests while they wave or cheer.
+      const calm = 1 - Math.min(1, cheer + p('wave') + lift), work = name => Math.max(p(name), person.habit === name ? calm : 0);
+      const weave = work('weave'), carry = work('carry'), hammer = work('hammer'), haul = work('haul'), sit = Math.max(p('sit'), person.seated ? 1 : 0);
       rig.reset(); mover.update(travel);
-      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .65, knee: .8, armFree: 1 - Math.min(1, cheer + lift) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2;
+      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: look.gait?.hip ?? .65, knee: look.gait?.knee ?? .8, armFree: 1 - Math.min(1, cheer + lift) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2;
       turn('chest', .025 * Math.sin(time * 2.1)); turn('head', .03 * Math.sin(time * 1.3) - .2 * lift, .14 * Math.sin(time * .7) * still);
       turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
       wavePose(turn, p('wave'), swing, { side: 'right' });
@@ -96,6 +108,13 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
         turn(`${side}Shoulder`, swim * (-2 + .5 * stroke), 0, sign * swim * (.35 + .2 * stroke) + sign * .7 * shake); turn(`${side}Elbow`, -.35 * swim * (1 - stroke) - .5 * shake);
         turn(`${side}Hip`, .35 * swim * stroke); turn(`${side}Knee`, .25 * swim * (1 + stroke));
       }
+      for (const side of ['left', 'right']) {
+        turn(`${side}Shoulder`, -1 * carry - 1.2 * haul + .35 * haul * Math.sin(swing * .6)); turn(`${side}Elbow`, -.9 * carry - .7 * haul - .4 * haul * Math.sin(swing * .6));
+        turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.5 * sit);
+      }
+      turn('spine', haul * (-.14 - .12 * Math.sin(swing * .6)));
+      turn('rightShoulder', hammer * (-1.05 - .5 * Math.sin(swing * 1.2))); turn('rightElbow', -.7 * hammer);
+      body.position.y -= .42 * k * sit;
       face.update(dt, { expression: 'smile', closed: false, talking: false });
     },
     reset() { tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset(); for (const name of POSES) shown[name] = 0; time = 1; swing = 0; person.update(0); },

@@ -9,12 +9,14 @@ import { createActionClock, createStoryClock, hold, smooth, span, turnToward } f
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
+import { createCrowd, crowdGround } from './crowd.js';
 import { HARBOUR_PLACES, createGull, createHarbourFriends, friendsGround } from './harbour-friends.js';
 import { createHarbour, createSea, createSky } from './harbour.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
 import { TAU, lerp, shapesOf } from './props.js';
+import { HARBOUR_FOLK } from './townsfolk.js';
 
 // Scene 1, "The Boy by the Harbour": a ship sails into the port of Genoa. Christopher runs
 // from his mother's loom to the quay, waves until the ship answers with its horn, and cheers.
@@ -26,7 +28,8 @@ export const HARBOUR_LAYOUT = Object.freeze({
 const L = HARBOUR_LAYOUT;
 export const HARBOUR_STEPS = Object.freeze({ sail: [0, 9], run: [4.6, 8.4], wave: [8.8, 10.8], horn: 9.6, turn: 11, cheer: [11.5, 12.8], settle: 13.8 });
 const S = HARBOUR_STEPS;
-export const harbourGround = (x, z) => Math.max(friendsGround(x, z),
+const folkGround = crowdGround(HARBOUR_FOLK);
+export const harbourGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z),
   Math.hypot(x - L.susanna.x, z - L.susanna.z) < .9 ? 2 : 0, Math.hypot(x - L.domenico.x, z - L.domenico.z) < .9 ? 2.2 : 0);
 export const HARBOUR_POSE = christopherPose([0, 0, 0], { orbitGround: harbourGround });
 export const HARBOUR_INTRO = Object.freeze({
@@ -68,11 +71,12 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcfeafa, fog: [40, 115], hemisphere: [0xf6fbff, 0x8a7a62, 2.1], sun: { color: 0xffedc4, intensity: 2.1, position: [-6, 10, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), sea = createSea(THREE, scene);
-  createHarbour(THREE, scene, kit, { keep: [...Object.values(HARBOUR_PLACES).map(([x, z]) => [x, z, 2]), [L.susanna.x, L.susanna.z, 1], [L.domenico.x, L.domenico.z, 1.2], [-6, 3.9, 2.5]] });
+  createHarbour(THREE, scene, kit, { keep: [...Object.values(HARBOUR_PLACES).map(([x, z]) => [x, z, 2]), [L.susanna.x, L.susanna.z, 1], [L.domenico.x, L.domenico.z, 1.2], [-6, 3.9, 2.5], ...HARBOUR_FOLK.flatMap(entry => (entry.path ?? [entry.at]).map(([x, z]) => [x, z, 1]))] });
   const friends = createHarbourFriends(THREE, scene, kit, { sound });
   const boy = createPerson(THREE, scene, kit, 'christopher', { ...L.christopher, sound });
   const mother = createPerson(THREE, scene, kit, 'susanna', { ...L.susanna, sound }), father = createPerson(THREE, scene, kit, 'domenico', { ...L.domenico, sound });
   mother.habit = 'weave';
+  const crowd = createCrowd(THREE, scene, kit, HARBOUR_FOLK, { sound });
   const toys = createToys(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const run = createPathMover([[L.start.x, 0, L.start.z], [-4.6, 0, 3.9], [-1.6, 0, 3.3], [0, 0, 0]]);
 
@@ -147,17 +151,17 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
-    for (const thing of [boy, mother, father, friends, sea, sky, sparkles]) thing.update(step);
+    for (const thing of [boy, mother, father, crowd, friends, sea, sky, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, trick, boy, mother, father, friends, sea, sky]) thing.reset();
+    for (const thing of [clock, trick, boy, mother, father, crowd, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 0; calm(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC.harbour, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
-    ...[mother, father, ...friends.targets].map(targetOf),
+    ...[mother, father, ...crowd.targets, ...friends.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

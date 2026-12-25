@@ -40,6 +40,10 @@ const DRUM = theme(4, [G, D, Em, C, G, C, D, G],
 const NIGHT = theme(4, [Em, C, G, D, Em, Am, C, D],
   '76:1.5 79:.5 83 79 | 72:1.5 76:.5 79:2 | 74:1.5 79:.5 83 86 | 81:3 -:1 | 88:1.5 83:.5 79 76 | 81:1.5 84:.5 81 76 | 79 84 83 79 | 78:3 -:1');
 
+// The quiet garden: an easy, unhurried stroll.
+const STROLL = theme(4, [F, Am, Dm, C, F, Dm, G, C],
+  '77:1.5 76:.5 72 69 | 76:1.5 74:.5 72:2 | 74 77 81 77 | 79:3 -:1 | 81:1.5 79:.5 77 72 | 74:1.5 77:.5 81:2 | 79 74 71 74 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -100,5 +104,12 @@ export const MUSIC = Object.freeze({
     play(PIPO, lead('marimba', .8), plucks(.32), bass(), twinkle(.1)),
     play(NIGHT, lead('clarinet', .42), second('flute', .18), pad(.16), bass(), twinkle(.1)),
     play(PIPO, lead('flute', .42), lead('glockenspiel', .14, right), plucks(.3), pad(.14), bass()),
+  ] }),
+  'large-intestine': piece({ beat: .34, sections: [
+    play(STROLL, lead('clarinet', .46), ripple('guitar', .28), pad(.16), bass()),
+    play(PIPO, lead('marimba', .8), plucks(.32), bass(), blocks(.1)),
+    play(STROLL, lead('flute', .44), second('clarinet', .18), strum(.26), bass(), shaker(.07)),
+    play(STROLL, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), bass(.45), twinkle(.08)),
+    play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.3), blocks(.1), bass(), shaker(.08)),
   ] }),
 });
