@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Berhari-hari hanya ada laut. Para pelaut ingin pulang. Lalu pada suatu malam Rodrigo berteriak, “Daratan!”' },
     island: { title: 'Pulau Guanahani',
       text: 'Pulau ini sudah punya nama dan penghuni: orang Taíno dari Guanahani. Mereka membawa burung beo dan kapas. Columbus mengira ia sudah sampai di Asia.' },
+    reef: { title: 'Bantuan dari Guacanagarí',
+      text: 'Santa María kandas di karang. Pemimpin Taíno, Guacanagarí, mengirim orang-orangnya untuk menyelamatkan semua isi kapal.' },
   },
 });

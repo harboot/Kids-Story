@@ -25,6 +25,7 @@ export const PEOPLE = Object.freeze({
   fisher: Object.freeze({ name: 'Fisherman', height: 1.95, headSize: 1.15, skin: '#c98a62', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#d8703a', bottom: '#3f5a78', shoes: '#4a2e22', beard: true, reactions: Object.freeze(['wave', 'cheer']) }),
   rodrigo: Object.freeze({ name: 'Rodrigo', height: 1.95, headSize: 1.18, skin: '#d8a078', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#e8a030', bottom: '#3f4a5a', shoes: '#4a2e22', reactions: Object.freeze(['wave', 'cheer']) }),
   taino: Object.freeze({ name: 'Taino child', height: 1.72, headSize: 1.45, skin: '#b8764c', hair: '#1c1416', style: 'short', eye: '#3a261c', top: '#b8764c', bottom: '#b8764c', shoes: '#b8764c', barefoot: true, island: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  cacique: Object.freeze({ name: 'Guacanagari', height: 2.2, headSize: 1.22, skin: '#b0704a', hair: '#1c1416', style: 'short', eye: '#3a261c', top: '#b0704a', bottom: '#b0704a', shoes: '#b0704a', barefoot: true, island: true, chief: true, reactions: Object.freeze(['wave', 'nod']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -50,6 +51,11 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
     for (let i = 0; i < 9; i++) { const a = (i - 4) * .27; mesh(round, cream, Math.sin(a) * .13 * k, (.2 - .06 * Math.cos(a)) * k, Math.cos(a) * .12 * k, .028 * k, .034 * k, .02 * k, chest); }
     mesh(new THREE.CylinderGeometry(1, 1, .03 * h, 16, 1, true), lambert(THREE, 0xd8452e, { side: THREE.DoubleSide }), 0, .19 * h, -.012 * h, .136 * h, 1, .127 * h, head);
     mesh(round, look.skirt ? gold : lambert(THREE, 0x2f9a6a), .11 * h, .26 * h, -.03 * h, .018 * h, .075 * h, .03 * h, head).rotation.z = -.45;
+    if (look.chief) { // the leader: a disc of gold, a short mantle and more feathers
+      mesh(round, gold, 0, .12 * k, .17 * k, .065 * k, .065 * k, .016, chest);
+      mesh(new THREE.CylinderGeometry(.19 * k, .34 * k, .62 * k, 14, 1, true, Math.PI / 2, Math.PI), lambert(THREE, 0xd8452e, { side: THREE.DoubleSide }), 0, -.1 * k, -.03 * k, 1, 1, .7, chest);
+      for (const [x, tint] of [[-.11, 0xffd23a], [-.04, 0x3fc4e8], [.04, 0xd8452e]]) mesh(round, lambert(THREE, tint), x * h, .3 * h, -.05 * h, .02 * h, .085 * h, .03 * h, head).rotation.z = -x * 2;
+    }
     return;
   }
   const long = look.skirt ? .72 : .26;
