@@ -5,6 +5,7 @@ import { createMorningScene } from './morning-scene.js';
 import { createNectarScene } from './nectar-scene.js';
 import { createPollenScene } from './pollen-scene.js';
 import { createRainScene } from './rain-scene.js';
+import { createSharingScene } from './sharing-scene.js';
 import id from './lang/id.js';
 
 export default {
@@ -18,6 +19,7 @@ export default {
       { id: 'pollen', build: createPollenScene },
       { id: 'dance', build: createDanceScene },
       { id: 'rain', build: createRainScene },
+      { id: 'sharing', build: createSharingScene },
     ] };
   },
 };

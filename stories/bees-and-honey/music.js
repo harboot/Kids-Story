@@ -25,6 +25,9 @@ export const DANCE = theme(4, [Am, F, G, C, Am, F, G, Am],
 /** Rain: single drops first, then they run together. */
 export const DROPS = theme(4, [C, Am, F, G, C, Em, F, C],
   '79 - 76 - | 72 76 - 81 | 77 - 72:.5 77:.5 81 | 79:2 - 74 | 76:.5 79:.5 84 79 76 | 83 - 79 76 | 77:.5 81:.5 79 77 74 | 72:3 -');
+/** Sharing: a little call that every voice answers. */
+export const PASS = theme(4, [F, C, Dm, C, F, Am, G, C],
+  '77:.5 79:.5 81 - 77 | 76:.5 77:.5 79 - 76 | 74:.5 76:.5 77 81 77 | 79:3 - | 81:.5 83:.5 84 81 77 | 76 81 84 81 | 79:.5 77:.5 74 71 74 | 72:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -69,5 +72,12 @@ export const MUSIC = Object.freeze({
     play(DROPS, lead('clarinet', .46), ripple('harp', .24), bass(.4), twinkle(.08)),
     play(BIBI, lead('pizzicato', .7), ripple('guitar', .22), second('horn', .14), bass(.42), shaker(.06)),
     play(DROPS, lead('flute', .46), second('strings', .18), ripple('harp', .26), bass(.42), tap(.08)),
+  ] }),
+  // From hand to hand: each section hands the tune to another voice.
+  sharing: piece({ beat: .4, room: .22, sections: [
+    play(PASS, lead('pizzicato', .7), bass(.4), tap(.1), shaker(.06)),
+    play(PASS, lead('clarinet', .48), plucks(.34), bass(.44), shaker(.07)),
+    play(BIBI, lead('marimba', .85), ripple('harp', .24), second('strings', .16), bass(.44), tap(.1)),
+    play(PASS, lead('horn', .42), second('flute', .2), strum(.22), bass(.46), twinkle(.09)),
   ] }),
 });

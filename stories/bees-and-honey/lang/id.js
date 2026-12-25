@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Goyang kiri, goyang kanan! Bibi menari untuk memberi tahu saudari-saudarinya di mana bunga terbaik berada.' },
     rain: { title: 'Hujan Datang',
       text: 'Tik, tik, tik! Lebah sulit terbang saat hujan deras, jadi Bibi berteduh di bawah daun yang lebar.' },
+    sharing: { title: 'Oper, Oper!',
+      text: 'Akhirnya sampai di rumah! Bibi memberikan nektar kepada saudari-saudarinya, lalu mereka mengopernya dari lebah ke lebah.' },
   },
 });
