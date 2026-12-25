@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Niña, Pinta, dan Santa María membuka layar. Hampir sembilan puluh pelaut berangkat ke laut luas.' },
     deck: { title: 'Di Mana Daratan?',
       text: 'Berhari-hari hanya ada laut. Para pelaut ingin pulang. Lalu pada suatu malam Rodrigo berteriak, “Daratan!”' },
+    island: { title: 'Pulau Guanahani',
+      text: 'Pulau ini sudah punya nama dan penghuni: orang Taíno dari Guanahani. Mereka membawa burung beo dan kapas. Columbus mengira ia sudah sampai di Asia.' },
   },
 });

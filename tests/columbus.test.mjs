@@ -11,13 +11,14 @@ import { HALL } from '../stories/columbus/court.js';
 import { SAIL_INTRO, SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
 import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
 import { DECK_INTRO, DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
+import { ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -107,7 +108,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`idea: the cameras stay inside the
 test('idea: the helpers are busy, he ends at the table, and the globe, the route and the dream take turns', () => {
   const b = open(2), hero = b.target('christopher'), seen = { globe: 'Globe ship', route: 'Route ship', dream: 'Dream ship' };
   assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(IS.settle + 1);
+  b.run(ISL.settle + 1);
   assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   assert.ok(CHART_FOLK.every(({ id }) => b.find(id) && b.find(id).position.z < 2.5), 'nobody stands in the open front');
   for (const name of IDEA_TRICKS.order) {
@@ -173,6 +174,25 @@ test('deck: evening turns to night and land is sighted; the crew, the star and t
     assert.equal(b.find('North Star').visible, name === 'star', name);
     b.run(DECK_TRICKS[name].end - 2);
     assert.ok(!b.find('North Star').visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`island: the cameras clear the village and the people (scale ${scale})`, () => {
+  for (const plan of [ISLAND_INTRO, ...Object.values(ISLAND_CINEMATICS)]) assertCameraClear(plan, islandGround, 30, scale, ISLAND_POSE);
+});
+
+test('island: the child is the hero, the strangers come ashore; the parrot, the cotton and the beads take turns', () => {
+  const b = open(6), hero = b.target('child'), stranger = b.target('stranger');
+  b.run(.1); assert.ok(stranger.object.position.z < -8, 'still at the water');
+  b.run(ISL.settle + 1);
+  assert.ok(Math.hypot(stranger.object.position.x - ISLAND_LAYOUT.meet.x, stranger.object.position.z - ISLAND_LAYOUT.meet.z) < .05 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
+  const gifts = { parrot: 'Flying parrot', cotton: 'Cotton ball', beads: 'Bead string' };
+  for (const name of ISLAND_TRICKS.order) {
+    assert.equal(hero.cinematic(), ISLAND_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    for (const [trick, object] of Object.entries(gifts)) assert.equal(b.find(object).visible, trick === name, `${name}: ${object}`);
+    b.run(ISLAND_TRICKS[name].end - 2);
+    assert.ok(Object.values(gifts).every(object => !b.find(object).visible));
   }
   b.loader.unload();
 });
