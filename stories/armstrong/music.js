@@ -29,6 +29,9 @@ const WINDY = theme(4, [G, D, Em, C, G, D, C, G],
 // The great morning: a bright march that keeps climbing.
 const LIFTOFF = theme(4, [C, F, G, C, Am, F, G, C],
   '72:.5 72:.5 76 79:2 | 81:.5 81:.5 77 84:2 | 83:.5 83:.5 79 86 83 | 84:3 -:1 | 81:.5 76:.5 81 84:2 | 77:1.5 81:.5 84:2 | 86 83 79 83 | 84:3 -:1');
+// Coming down to the Moon: hushed and careful, then home and dry.
+const TOUCHDOWN = theme(4, [Am, F, C, G, Am, F, G, C],
+  '69:1.5 72:.5 76:2 | 77:1.5 76:.5 72:2 | 76:1 79 84:2 | 83:3 -:1 | 81:1.5 79:.5 76:2 | 77 81 84:2 | 83:1 79 86:2 | 84:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -80,5 +83,11 @@ export const MUSIC = Object.freeze({
     play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.1)),
     play(LIFTOFF, lead('clarinet', .4), second('accordion', .14), plucks(.3), bass(.48), blocks(.1)),
     play(LIFTOFF, lead('trumpet', .32), second('horn', .15), strum(.28), bass(.52), snare(.12)),
+  ] }),
+  eagle: piece({ beat: .42, room: .34, sections: [
+    play(TOUCHDOWN, lead('clarinet', .4), ripple('harp', .22), pad(.2)),
+    play(TOUCHDOWN, lead('flute', .38), second('horn', .12), plucks(.26), bass(.4), blocks(.08)),
+    play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.1)),
+    play(TOUCHDOWN, lead('horn', .34), strum(.24), bass(.46), snare(.08)),
   ] }),
 });

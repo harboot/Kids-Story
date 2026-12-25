@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Pagi-pagi, Kirana melipat selimutnya. Momo malah tergulung di dalamnya! Ups, ayo coba lagi.' },
     breakfast: { title: 'Sarapan Pelangi',
       text: 'Momo bersembunyi dari brokoli. Kirana membuat pelangi dari buah dan sayur! Satu gigitan kecil, kriuk, ternyata enak!' },
+    brush: { title: 'Sikat, Sikat, Sikat',
+      text: 'Bukan rambutmu, Momo! Sikat berputar pelan-pelan, sampai semua gigi berkilau.' },
   },
 });

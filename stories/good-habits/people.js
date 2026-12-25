@@ -11,8 +11,8 @@ import { TAU } from './props.js';
 // Kirana and the people she meets (Universal Humanoids, original designs).
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
-//   weave (both hands at work in front), giggle (a hand before the mouth), point (the right arm)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'giggle', 'point']);
+//   weave (both hands at work in front), giggle (a hand before the mouth), brush (the right hand scrubs the teeth), point (the right arm)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'giggle', 'brush', 'point']);
 export const PEOPLE = Object.freeze({
   kirana: Object.freeze({ name: 'Kirana', height: 1.7, headSize: 1.5, skin: '#d9a074', hair: '#33201c', style: 'short', eye: 0x5a3420, top: '#ffd45a', bottom: '#ffd45a', shoes: '#f2705a', dress: 'pyjamas', reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -82,9 +82,9 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     update(dt) {
       time += dt; swing += dt * 6; tap.update(dt);
       for (const pose of POSES) shown[pose] += Math.max(-SPEED * dt, Math.min(SPEED * dt, wanted[pose] - shown[pose])); // a second tap blends over
-      const p = pose => Math.max(travel[pose], shown[pose]), cheer = p('cheer'), lift = p('lift'), weave = p('weave'), giggle = p('giggle') * (1 - Math.max(cheer, p('wave'))), point = p('point'), still = 1 - Math.min(1, travel.walk);
+      const p = pose => Math.max(travel[pose], shown[pose]), cheer = p('cheer'), lift = p('lift'), weave = p('weave'), giggle = p('giggle') * (1 - Math.max(cheer, p('wave'))), point = p('point'), brush = p('brush') * (1 - Math.max(cheer, p('wave'))), still = 1 - Math.min(1, travel.walk);
       rig.reset(); mover.update(travel);
-      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .6, knee: .66, armFree: 1 - Math.min(1, cheer + lift + giggle) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2;
+      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .6, knee: .66, armFree: 1 - Math.min(1, cheer + lift + giggle + brush) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2;
       turn('chest', .025 * Math.sin(time * 2.1) + .05 * giggle * Math.sin(swing * 1.5)); turn('head', .03 * Math.sin(time * 1.3) - .2 * lift + .14 * weave + .1 * giggle, .14 * Math.sin(time * .7) * still * (1 - weave), .1 * giggle);
       turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
       wavePose(turn, p('wave'), swing, { side: 'right' });
@@ -94,6 +94,7 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
         turn(`${side}Shoulder`, -.75 * weave + .16 * weave * sign * Math.sin(swing * .8)); turn(`${side}Elbow`, -.6 * weave);
       }
       turn('rightShoulder', -1.05 * giggle - 1.75 * point, .3 * giggle, .1 * giggle); turn('rightElbow', -1.75 * giggle);
+      turn('rightShoulder', -1.05 * brush + .08 * brush * Math.cos(swing * 1.5), .3 * brush, .02 * brush); turn('rightElbow', -1.6 * brush + .12 * brush * Math.sin(swing * 1.5));
       for (const { bunch, side } of hair) bunch.rotation.set(.12 * travel.walk * Math.sin(swing * 1.4), 0, side * (.08 + .05 * Math.sin(time * 1.8 + side) + .22 * cheer * Math.sin(swing) ** 2));
       face.update(dt, { expression: person.mood, closed: false, talking: false });
       const u = time % 3.9, blink = u < .18 ? Math.sin(u / .18 * Math.PI) : 0; for (const eye of eyes) eye.scale.y = 1 - .92 * blink;

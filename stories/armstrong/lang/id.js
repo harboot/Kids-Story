@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Neil berlatih mendarat di Bulan. Mesinnya oleng! Ia melayang turun dengan selamat, lalu kembali bekerja.' },
     launch: { title: 'Tiga, Dua, Satu!',
       text: 'Tiga, dua, satu, meluncur! Neil, Buzz, dan Michael naik roket raksasa menuju Bulan.' },
+    eagle: { title: 'Eagle Mendarat',
+      text: 'Wah, ada batu-batu besar! Neil mengarahkan Eagle ke tempat yang rata. Eagle sudah mendarat!' },
   },
 });

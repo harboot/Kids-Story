@@ -28,6 +28,7 @@ export const REST = Object.freeze({
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, step: 0, // arms up, 0..1; wave of the right arm; feet that patter
   open: 0, joy: 0, // mouth open; happy closed eyes
+  grin: 0, foam: 0, // a wide smile with all his teeth; foam round his mouth (1 is a long beard)
   wrap: 0, // rolled up in Kirana's blanket
   flowers: 0, // open flowers on his head, 0..10; a fraction is a flower that is opening
   dye: 0, tint: 0xffffff, // his wool takes the colour `tint`
@@ -67,6 +68,11 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
   const smile = addGroup(THREE, body, 'Momo smile', ...onFace(0, .72, .01)), mouth = addGroup(THREE, body, 'Momo mouth', ...onFace(0, .64, -.01));
   mesh(new THREE.TorusGeometry(.12, .024, 6, 16, Math.PI * .9).rotateZ(Math.PI * 1.05), ink, 0, 0, 0, 1, 1, 1, smile);
   mesh(ball, matte(0x8c2430), 0, 0, 0, .16, .14, .05, mouth); mesh(ball, matte(0xff7a86), 0, -.06, .03, .1, .055, .03, mouth);
+
+  const grin = addGroup(THREE, body, 'Momo grin', ...onFace(0, .67, -.02)); mesh(ball, matte(0x8c2430), 0, 0, 0, .25, .14, .06, grin);
+  for (let i = 0; i < 6; i++) { const x = -.165 + i * .066, up = Math.sqrt(1 - (x / .25) ** 2); mesh(ball, white, x, .062 * up, .05 * up, .036, .045, .024, grin); mesh(ball, white, x, -.056 * up, .05 * up, .034, .038, .022, grin); }
+  const beard = addGroup(THREE, body, 'Momo foam', ...onFace(0, .6, -.02)), froth = plain(0xffffff);
+  for (let i = 0; i < 26; i++) { const a = i * 2.39996, r = Math.sqrt((i + .5) / 26), x = Math.sin(a) * r * .4, y = -.16 + Math.cos(a) * r * .3; if (Math.abs(x) < .16 && y > -.02) continue; mesh(ball, froth, x, y, .07 * (1 - r) - .1 * x * x, .1 + .05 * chance(i), .1 + .04 * chance(i + 9), .09, beard); }
 
   // Floppy ears, the sprout with its two leaves, and the flowers.
   const ears = [-1, 1].map(s => { const ear = addGroup(THREE, body, 'Momo ear', s * .46, 1.34, -.02); mesh(ball, fur, s * .2, -.2, 0, .15, .34, .11, ear).rotation.z = s * .5; mesh(ball, pink, s * .21, -.21, .05, .085, .23, .08, ear).rotation.z = s * .5; return { ear, s }; });
@@ -114,7 +120,8 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
       flowers.forEach((flower, i) => { const k = smooth(p.flowers - i); flower.visible = k > .01; flower.scale.setScalar(Math.max(.01, k)); });
       const shut = blink > 4.12 ? 1 - Math.abs(blink - 4.21) / .09 : 0, happy = p.joy > .5;
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = !happy && shut < .9; lid.visible = !eye.visible; }
-      mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
+      mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); grin.visible = p.grin > .05; grin.scale.set(.6 + .4 * p.grin, Math.max(.05, p.grin), 1); if (grin.visible) mouth.visible = false; smile.visible = !mouth.visible && !grin.visible;
+      beard.visible = p.foam > .03; beard.scale.setScalar(Math.max(.03, p.foam * (1 + .03 * Math.sin(time * 5))));
       roll.visible = p.wrap > .02; roll.scale.set(1 + .5 * (1 - p.wrap), Math.max(.05, p.wrap), 1 + .5 * (1 - p.wrap)); // it opens out and slides down
     },
     reset() { time = blink = droop = 0; Object.assign(pose, REST); },
