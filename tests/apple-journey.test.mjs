@@ -17,11 +17,13 @@ import { INTESTINE_INTRO, INTESTINE_POSE, INTESTINE_STEPS as IS, TRICKS as INTES
 import { INTESTINE_PLACES, intestineGround } from '../stories/apple-journey/intestine-friends.js';
 import { BLOOD_INTRO, BLOOD_LAYOUT, BLOOD_POSE, BLOOD_STEPS as RS, TRICKS as BLOOD_TRICKS, TRICK_CINEMATICS as BLOOD_CINEMATICS } from '../stories/apple-journey/blood-scene.js';
 import { bloodGround } from '../stories/apple-journey/blood-friends.js';
+import { HEART_INTRO, HEART_LAYOUT, HEART_POSE, HEART_STEPS as HS, TRICKS as HEART_TRICKS, TRICK_CINEMATICS as HEART_CINEMATICS } from '../stories/apple-journey/heart-scene.js';
+import { heartGround } from '../stories/apple-journey/heart-friends.js';
 import { TEETH, tongueRest } from '../stories/apple-journey/mouth.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "An Apple's Journey Through the Body" (stories/apple-journey/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun|molar|front-tooth|milk-tooth|sugar-bug|uvula|gland|toothbrush|apple|flap|squeezy|heart|lungs|lamps|drop|bubble|crumbs|gate|inlet|bread|carrot|rice|choppers|blanket|bubbles|peel|finger|vitamin|sugar|blood|bile|water|door|guard|oxygen|platelets|germ|liver|parcels|window)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'pipo', scenery: /^(raka|apple-tree|tub|basket|pony|bird|cat|wheelbarrow|windmill|sun|molar|front-tooth|milk-tooth|sugar-bug|uvula|gland|toothbrush|apple|flap|squeezy|heart|lungs|lamps|drop|bubble|crumbs|gate|inlet|bread|carrot|rice|choppers|blanket|bubbles|peel|finger|vitamin|sugar|blood|bile|water|door|guard|oxygen|platelets|germ|liver|parcels|window|door-in|door-lungs|door-back|door-out|drummer|muscle|moon|stethoscope)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bite: the cameras clear the tree, the tub and everybody else (scale ${scale})`, () => {
@@ -45,6 +47,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`small-intestine: the cameras stay
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`blood: the cameras stay inside the vessel (scale ${scale})`, () => {
   for (const plan of [BLOOD_INTRO, ...Object.values(BLOOD_CINEMATICS)]) assertCameraClear(plan, bloodGround, 9.2, scale, BLOOD_POSE);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`heart: the cameras stay inside the room (scale ${scale})`, () => {
+  for (const plan of [HEART_INTRO, ...Object.values(HEART_CINEMATICS)]) assertCameraClear(plan, heartGround, 9.2, scale, HEART_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -96,7 +102,7 @@ test('bite: juggling, the blossom and the energy take turns, and all are put awa
   b.loader.unload();
 });
 
-for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS], [3, 'stomach', TS.settle, STOMACH_TRICKS], [4, 'small-intestine', IS.settle, INTESTINE_TRICKS], [5, 'blood', RS.settle, BLOOD_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, settle, tricks] of [[0, 'bite', S.settle, TRICKS], [1, 'mouth', MS.settle, MOUTH_TRICKS], [2, 'slide', SS.settle, SLIDE_TRICKS], [3, 'stomach', TS.settle, STOMACH_TRICKS], [4, 'small-intestine', IS.settle, INTESTINE_TRICKS], [5, 'blood', RS.settle, BLOOD_TRICKS], [6, 'heart', HS.settle, HEART_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = ['Pipo', 'Raka'].map(b.find).filter(Boolean), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
   const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone()), seen = nodes.map(shown), thingSeen = things.map(shown);
@@ -267,4 +273,29 @@ test('blood: nothing shows through the vessel', () => {
     ray.set(new THREE.Vector3(.7, 2.3, 5.4), new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)));
     assert.ok(ray.intersectObjects(walls, false).length, `a hole at ${az}, ${el}`);
   }
+});
+
+test('heart: the boat sails in, the valves beat, and the three tricks take turns; twice', () => {
+  const b = open(6), pipo = b.find('Pipo'), boat = b.find('Red boat'), flap = b.find('Valve flap'), wall = b.find('Heart wall');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(1); assert.ok(pipo.visible && pipo.position.x > 6 && flap.scale.x > .99, 'still outside, the valves shut');
+    let narrow = 1, small = 1; for (let i = 0; i < (HS.settle - 1) * 60; i++) { b.run(1 / 60); narrow = Math.min(narrow, flap.scale.x); small = Math.min(small, wall.scale.x); } t = HS.settle;
+    assert.ok(narrow < .4 && small < .98, 'the valves open and the wall beats');
+    to(HS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y - boat.position.y - HEART_LAYOUT.deck) < .02);
+    const hero = b.target('pipo');
+    for (const name of HEART_TRICKS.order) { assert.equal(hero.cinematic(), HEART_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.ok(Math.abs(pipo.position.y - boat.position.y - HEART_LAYOUT.deck) < .02 && Math.abs(pipo.position.x - boat.position.x) < .02, name); b.run(HEART_TRICKS[name].end - 2.5); assert.ok(!b.find('Spray').visible, name); }
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('heart: nothing shows through the wall, also while it beats', () => {
+  const b = open(6); b.run(16); const walls = ['Heart wall', 'Heart river', 'Heart floor'].map(b.find), ray = new THREE.Raycaster();
+  for (let beat = 0; beat < 3; beat++) { b.run(.2); b.scene.scene.updateMatrixWorld(true);
+    for (let az = 1; az < 360; az += 11) for (let el = -18; el < 88; el += 7) {
+      const a = az * Math.PI / 180, e = el * Math.PI / 180;
+      ray.set(new THREE.Vector3(.7, 2.3, 5.4), new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)));
+      assert.ok(ray.intersectObjects(walls, false).length, `a hole at ${az}, ${el}`);
+    } }
 });
