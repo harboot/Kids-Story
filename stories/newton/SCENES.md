@@ -26,6 +26,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `meadow.js`, `kite.js` — padang rumput malam (burung hantu), layang-layang berlentera, tali, dan ekor komet.
 - `farm.js`, `beasts.js` — ladang keluarga, domba dan sapi (`set(x, z, yaw, jalan)`).
 - `court.js` — halaman Trinity College.
+- `orchard.js` — kebun apel saat senja.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -57,6 +58,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Isaac di sini memakai `student` (lebih tinggi, jubah hitam). Buku dan nampan mengikuti pergelangan tangannya.
   Ketukan cerita berakhir dengan susunan yang sama.
 
+### Scene 6: The Falling Apple (`apple`)
+
+- Apel jatuh di samping Isaac, tidak pernah mengenai kepalanya. Ketukan cerita menjatuhkan apel kedua, lalu apel baru
+  tumbuh di dahan yang sama.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
