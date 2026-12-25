@@ -29,6 +29,8 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `orchard.js` — kebun apel saat senja.
 - `study.js` — kamar kerja; `createFan` untuk berkas cahaya.
 - `garden.js` — taman kampus pada malam hari.
+- `eyepiece.js` — pandangan bulat lewat teleskop, digambar tepat di depan kamera (tidak bergantung dunia).
+- `bubbles.js` — gelembung tanda tanya ("why?") di scene 10.
 - `house.js` — rumah batu dan gereja yang dipakai semua scene luar ruangan.
 - `crowd.js` — warga di halaman kampus (scene 5).
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
@@ -76,7 +78,8 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 ### Scene 8: The Little Telescope (`telescope`)
 
 - Jupiter dan Venus kecil seperti titik sampai teleskop mengarah ke sana. Ketukan cerita mengarahkan teleskop ke
-  Venus lalu kembali ke Jupiter.
+  Venus lalu kembali ke Jupiter. Planet tinggi dan jauh di langit (permintaan pengguna 2026-12-25).
+- Ketuk teleskop: pandangan bulat, bergiliran Jupiter, Venus, Saturnus.
 
 ### Scene 9: The Big Question (`question`)
 
@@ -87,6 +90,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Kebun `orchard.js` versi siang (`day`). Kenangan di langit muncul satu per satu; ketukan cerita menghilangkannya
   lalu memunculkannya lagi.
+- Banyak gelembung tanda tanya: Isaac suka bertanya "why?" (permintaan pengguna 2026-12-25).
 
 ## Penutup dan AR
 
