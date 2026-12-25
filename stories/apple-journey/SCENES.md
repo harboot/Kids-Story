@@ -79,6 +79,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - Tokoh utamanya kulit apel (`peel.js`, `createPeel`; sasaran ketuknya tetap `pipo`). `buildPeel` juga dipakai scene 5.
 - Kotoran tidak pernah digambar: hanya pintu keluar dan bunyi siraman.
 
+### Scene 10: Energy to Play (`play`)
+
+- Kebun dan teman-teman scene 1 (`createOrchard`, `createOrchardFriends`), langit sore `createSky(..., { evening: true })`.
+- Raka melompat dengan menggeser `raka.object.position.y` setelah `raka.update`.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
