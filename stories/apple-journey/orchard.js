@@ -56,8 +56,8 @@ export function createOrchard(THREE, scene, kit, { keep = [] } = {}) {
 }
 
 /** Sky dome, drifting clouds and far hills. */
-export function createSky(THREE, scene) {
-  const R = 95, geometry = new THREE.SphereGeometry(R, 24, 18), at = geometry.attributes.position, colors = [], c = new THREE.Color(), low = new THREE.Color(0xfff0d0), middle = new THREE.Color(0xa4defa), high = new THREE.Color(0x3a94e4);
+export function createSky(THREE, scene, { evening = false } = {}) {
+  const R = 95, geometry = new THREE.SphereGeometry(R, 24, 18), at = geometry.attributes.position, colors = [], c = new THREE.Color(), [low, middle, high] = (evening ? [0xffd28a, 0xf6a6a0, 0x6a72c0] : [0xfff0d0, 0xa4defa, 0x3a94e4]).map(hex => new THREE.Color(hex));
   for (let i = 0; i < at.count; i++) { const h = Math.max(0, at.getY(i) / R); if (h < .25) c.copy(low).lerp(middle, h / .25); else c.copy(middle).lerp(high, Math.min(1, (h - .25) / .55)); colors.push(c.r, c.g, c.b); }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.name = 'Sky dome'; dome.renderOrder = -2; scene.add(dome);
