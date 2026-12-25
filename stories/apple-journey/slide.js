@@ -59,8 +59,8 @@ export function createSlide(THREE, scene, kit) {
 }
 
 /** A wave of saliva under and behind Pipo: `show(amount, time, [x, y, z])`. */
-export function createSplash(THREE, scene, { count = 46 } = {}) {
-  const drops = createInstances(THREE, scene, 'Saliva wave', new THREE.SphereGeometry(1, 10, 8), new THREE.MeshPhongMaterial({ color: 0xaee0ff, specular: 0xffffff, shininess: 90, transparent: true, opacity: .82 }), count);
+export function createSplash(THREE, scene, { count = 46, name = 'Saliva wave', tint = 0xaee0ff } = {}) {
+  const drops = createInstances(THREE, scene, name, new THREE.SphereGeometry(1, 10, 8), new THREE.MeshPhongMaterial({ color: tint, specular: 0xffffff, shininess: 90, transparent: true, opacity: .82 }), count);
   return {
     hide() { drops.mesh.visible = false; },
     show(amount, time, [x, y, z]) {

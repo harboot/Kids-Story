@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Kres, kres! Gigi mengunyah, dan lidah menggulung Pipo berputar-putar. Sekarang ia lembut dan mudah ditelan.' },
     slide: { title: 'Seluncuran Panjang',
       text: 'Glek! Pipo meluncur di seluncuran yang panjang. Cincin-cincin lembut meremas dan mendorongnya sampai ke perut.' },
+    stomach: { title: 'Kolam Perut',
+      text: 'Byur! Perut itu kolam hangat yang bergoyang. Ia mengaduk dan mengaduk sampai semuanya selembut bubur.' },
   },
 });
