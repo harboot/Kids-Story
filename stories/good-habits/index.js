@@ -1,3 +1,4 @@
+import { createBreakfastScene } from './breakfast-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
@@ -8,6 +9,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'good-morning', build: createMorningScene },
+      { id: 'breakfast', build: createBreakfastScene },
     ] };
   },
 };

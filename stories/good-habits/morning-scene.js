@@ -14,7 +14,7 @@ import { metadata } from './metadata.js';
 import { createMomo } from './momo.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { TAU, arc, createKit, lerp, shapesOf } from './props.js';
+import { TAU, arc, createKit, hopSquash, lerp, shapesOf } from './props.js';
 import { FOLDS, createQuilt } from './quilt.js';
 
 // Scene 1, "Good Morning, Momo!": the sun comes up, something wriggles under Kirana's blanket, and
@@ -52,8 +52,6 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const CUSHION = .5; // how high the big pillow is
 const MIDDLE = .9; // the middle of Momo's body
-/** How far Momo is squashed at time t of a row of hops in `window`: at progress u (0..1) of each hop, calm before and after. */
-const land = (u, t, [from, to]) => (.2 * (1 - smooth(u / .16)) + .2 * smooth((u - .86) / .14) - .1 * Math.sin(Math.PI * u)) * hold(t, [from, to - .12], .12);
 
 export function createMorningScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-morning'), ...MORNING_POSE, renderScene: scene, intro: MORNING_INTRO });
@@ -95,13 +93,13 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     const pose = { flowers: smooth(part(t, S.bloom)), wrap: 1 - smooth(part(t, [S.spin[0] + .5, S.spin[1] - .2])) };
     if (t < S.pop[0]) Object.assign(pose, { size: 0, x: bx, z: bz });
     else if (t < S.hops[0]) { const u = part(t, S.pop), k = smooth(u); Object.assign(pose, { size: lerp(.4, 1, smooth(u * 3)), x: lerp(3.4, 0, k) - MIDDLE * Math.sin(TAU * k), y: lerp(by, 0, k) + arc(u, 1.4) + MIDDLE * (1 - Math.cos(TAU * k)), z: lerp(bz, 0, k), roll: -TAU * k, squash: .22 * hold(t, [S.pop[1] - .06, S.pop[1] + .04], .1), open: 1 }); heading = 0; }
-    else if (t < S.spin[0]) { const u = part(t, S.hops) * 2 % 1; Object.assign(pose, { y: arc(u, .55), squash: land(u, t, S.hops), roll: .16 * Math.sin(part(t, S.hops) * TAU), open: .7 }); }
+    else if (t < S.spin[0]) { const u = part(t, S.hops) * 2 % 1; Object.assign(pose, { y: arc(u, .55), squash: hopSquash(u, t, S.hops), roll: .16 * Math.sin(part(t, S.hops) * TAU), open: .7 }); }
     else if (t < S.help[0]) { const k = smooth(part(t, S.spin)); Object.assign(pose, { yaw: TAU * 2 * k, roll: .16 * Math.sin((t - S.spin[1]) * 9) * hold(t, [S.spin[1] - .2, S.help[0] - .15], .15), open: .8 }); heading = 0; }
     else {
       const there = part(t, S.help), home = part(t, S.back), k = smooth(there) * (1 - smooth(home)), u = there < 1 ? there * 2 % 1 : home > 0 && home < 1 ? home * 2 % 1 : 0;
       heading = turnToward(heading, there < 1 ? Math.atan2(fx, fz) : home <= 0 ? Math.PI / 2 : home < .8 ? Math.atan2(-fx, -fz) : L.momo.yaw, dt, 6);
       const help = hold(t, S.folds, .3) * (.5 + .3 * Math.sin(fold * TAU)), joy = hold(t, S.cheer, .4);
-      Object.assign(pose, { x: fx * k, z: fz * k, y: arc(u, .5) + .12 * joy * Math.sin(t * 7) ** 2, squash: land(u, t, S.help) + land(u, t, S.back), left: Math.max(help, joy), right: Math.max(help, joy), joy, open: .8 * joy });
+      Object.assign(pose, { x: fx * k, z: fz * k, y: arc(u, .5) + .12 * joy * Math.sin(t * 7) ** 2, squash: hopSquash(u, t, S.help) + hopSquash(u, t, S.back), left: Math.max(help, joy), right: Math.max(help, joy), joy, open: .8 * joy });
     }
     if (t >= S.pop[0] && t < S.spin[0] || t >= S.help[0]) pose.yaw = heading;
     momo.set(pose);
@@ -134,7 +132,7 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     if (now === 'roll') { // he simply must be a sticky-rice roll once more
       const u = part(n, I.hops) * 3 % 1, k = smooth(part(n, I.spin)), hopping = n > I.hops[0] && n < I.hops[1];
       pose.wrap = smooth(part(n, I.wrap)) * (1 - smooth(part(n, [I.spin[0] + .8, I.home[0] + .3])));
-      Object.assign(pose, { yaw: L.momo.yaw + TAU * 2 * k, y: hopping ? arc(u, .6) : 0, squash: land(u, n, I.hops), roll: .14 * Math.sin(part(n, I.hops) * TAU) + .1 * Math.sin((n - I.spin[1]) * 6) * hold(n, [I.spin[1] - .3, I.spin[1] + .3], .4), open: Math.max(pose.open, .7 * hold(n, [I.wrap[0], I.spin[1]], .3)) });
+      Object.assign(pose, { yaw: L.momo.yaw + TAU * 2 * k, y: hopping ? arc(u, .6) : 0, squash: hopSquash(u, n, I.hops), roll: .14 * Math.sin(part(n, I.hops) * TAU) + .1 * Math.sin((n - I.spin[1]) * 6) * hold(n, [I.spin[1] - .3, I.spin[1] + .3], .4), open: Math.max(pose.open, .7 * hold(n, [I.wrap[0], I.spin[1]], .3)) });
       kirana.travel.giggle = hold(n, [1.6, 6.4], .7);
       if (n < I.fetch[1]) flyQuilt(1 - part(n, I.fetch), FOLDS); else if (n < I.home[0]) quilt.place(BED.quilt, { size: 0 }); else if (n < I.home[1]) flyQuilt(part(n, I.home), FOLDS); else quilt.place(BED.quilt, { fold: FOLDS });
       if (trick.passed(I.fetch[0]) || trick.passed(I.spin[0])) sound('roll');
@@ -142,7 +140,7 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
       if (trick.passed(2.4)) sound('giggle');
     } else if (now === 'pillow') { // boing, boing, boing
       const u = part(n, I.jumps) * 4 % 1, jumping = n > I.jumps[0] && n < I.jumps[1], off = part(n, I.off), up = smooth(part(n, I.up)) * (1 - smooth(off));
-      const bend = land(u, n, I.jumps), press = Math.max(0, bend) * 1.6; flyPillow(n < I.home[0] ? part(n, I.fetch) : 1 - part(n, I.home), press);
+      const bend = hopSquash(u, n, I.jumps), press = Math.max(0, bend) * 1.6; flyPillow(n < I.home[0] ? part(n, I.fetch) : 1 - part(n, I.home), press);
       Object.assign(pose, { y: CUSHION * up * (1 - press * .6) + arc(part(n, I.up), .7) + (jumping ? arc(u, 1.5) : 0) + arc(off, .6), squash: bend, z: .2 * Math.sin(Math.PI * off) });
       const fun = hold(n, I.jumps, .6); pose.left = pose.right = Math.max(joy, fun * .9); pose.open = Math.max(pose.open, fun); kirana.travel.cheer = hold(n, [2, 5.4], .7);
       if (trick.passed(I.fetch[0])) sound('pillow');

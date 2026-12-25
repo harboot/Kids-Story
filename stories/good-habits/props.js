@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { hold } from '../../core/story-timeline.js';
+import { hold, smooth } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 
 // Small helpers shared by the rooms, the people, Momo and the props of "Kirana and Momo: One Good Day".
@@ -10,6 +10,8 @@ export const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMateri
 export const lerp = (a, b, k) => a + (b - a) * k;
 /** Height of a hop at progress t (0..1). */
 export const arc = (t, height) => (t <= 0 || t >= 1 ? 0 : 4 * height * t * (1 - t));
+/** How far Momo is squashed at time t of a row of hops in the window: at progress u (0..1) of each hop, calm before and after. */
+export const hopSquash = (u, t, [from, to]) => (.2 * (1 - smooth(u / .16)) + .2 * smooth((u - .86) / .14) - .1 * Math.sin(Math.PI * u)) * hold(t, [from, to - .12], .12);
 /** A repeatable pseudo-random number 0..1 for whole number `n`. */
 export const chance = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 

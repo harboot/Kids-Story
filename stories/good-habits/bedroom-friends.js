@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { smooth } from '../../core/story-timeline.js';
 import { ROOM } from './bedroom.js';
 import { QUILT } from './momo.js';
+import { createCat } from './pets.js';
 import { TAU, createInstances, createPropSet, lerp, shapesOf } from './props.js';
 
 // What can be tapped in Kirana's room. Momo stands at 0, 0 on the rug; the camera only looks in
@@ -78,11 +79,7 @@ export function createBedroomFriends(THREE, scene, kit, { sound = () => {} } = {
 
   // The cat on her cushion.
   set.prop('cat', 'Cat', P.cat, .7, { y: .5, radius: .85 }, 'purr', object => {
-    const { pipe } = own(object); pipe(0xa98af0, 0, .1, 0, .78, .84, .2, 20); pipe(0xc8b0ff, 0, .21, 0, .64, .7, .05, 20);
-    const cat = addGroup(THREE, object, 'Cat body', 0, .22, 0), c = own(cat), O = 0xf0a050; c.ball(O, 0, .28, -.1, .36, .28, .48); for (const z of [-.34, -.1, .14]) c.ball(0xd07a30, 0, .5, z, .24, .06, .06); c.ball(WHITE, 0, .18, .3, .2, .15, .15);
-    const head = addGroup(THREE, cat, 'Cat head', 0, .56, .36), h = own(head); h.ball(O, 0, 0, 0, .3, .26, .26); h.ball(WHITE, 0, -.08, .2, .14, .09, .09); h.ball(PINK, 0, -.03, .3, .035, .028, .028); for (const s of [-1, 1]) h.cone(O, s * .18, .26, 0, .11, .22, 4); eyes(h.ball, .12, .05, .23, .036);
-    const tail = addGroup(THREE, cat, 'Cat tail', 0, .16, -.52); own(tail).ball(O, .16, .06, -.1, .1, .1, .3); own(tail).ball(0xd07a30, .26, .1, -.38, .09, .08, .1);
-    return (k, t, phase) => { cat.scale.y = 1 + .03 * Math.sin(t * 1.5) + .12 * k; cat.position.y = .22 + .2 * k * Math.sin(phase * .5) ** 2; head.rotation.set(-.25 * k, .4 * Math.sin(t * .5) * (1 - k), .1 * Math.sin(t * .8)); tail.rotation.y = .3 * Math.sin(t * 1.2) + .5 * k * Math.sin(phase * .6); };
+    return createCat(THREE, kit, object);
   });
 
   // A big plush elephant.
