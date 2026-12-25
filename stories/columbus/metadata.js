@@ -12,6 +12,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'idea',
   title: 'The Big Idea',
   text: 'Columbus wanted to reach Asia by sailing west. He was right that the Earth is round, but he thought it was much smaller.',
+}), Object.freeze({
+  id: 'court',
+  title: 'No, No, Yes!',
+  text: 'The king of Portugal said no. The queen and king of Spain said no at first too. After many years, they finally said yes!',
 })]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
   canvasLabel: 'Christopher Columbus interactive 3D story', scenes });

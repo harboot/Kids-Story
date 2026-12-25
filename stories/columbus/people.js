@@ -13,12 +13,15 @@ import { TAU, lambert } from './props.js';
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
 //   throw (the right arm flings crumbs), weave (both hands at work in front),
 //   swim (leaning forward, arms stroking, legs kicking), shake (shaking off the water),
-//   carry (a load in both hands), hammer (the right arm knocks), haul (pulling a rope), sit
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake', 'carry', 'hammer', 'haul', 'sit']);
+//   carry (a load in both hands), hammer (the right arm knocks), haul (pulling a rope), sit,
+//   no (shaking the head), nod, bow, blow (a trumpet held to the mouth)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake', 'carry', 'hammer', 'haul', 'sit', 'no', 'nod', 'bow', 'blow']);
 export const PEOPLE = Object.freeze({
   christopher: Object.freeze({ name: 'Christopher', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#5a3a26', reactions: Object.freeze(['wave', 'cheer']) }),
   columbus: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#eebd98', barefoot: true, reactions: Object.freeze(['wave', 'cheer']) }),
   mapman: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f5a9a', bottom: '#8a3a32', shoes: '#4a2e22', reactions: Object.freeze(['wave', 'cheer']) }),
+  king: Object.freeze({ name: 'King Ferdinand', height: 2.15, headSize: 1.2, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#a8303a', bottom: '#4a2a5a', shoes: '#3a2a20', crown: true, reactions: Object.freeze(['nod', 'wave']) }),
+  queen: Object.freeze({ name: 'Queen Isabella', height: 2.05, headSize: 1.2, skin: '#f0c3a0', hair: '#a86a3a', style: 'bun', eye: '#3f7fb8', top: '#2f4a9a', bottom: '#24386e', shoes: '#4a2e22', skirt: true, crown: true, reactions: Object.freeze(['nod', 'wave']) }),
   fisher: Object.freeze({ name: 'Fisherman', height: 1.95, headSize: 1.15, skin: '#c98a62', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#d8703a', bottom: '#3f5a78', shoes: '#4a2e22', beard: true, reactions: Object.freeze(['wave', 'cheer']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
@@ -42,7 +45,11 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
   mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
   for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, cream, Math.sin(a) * .11 * k, .225 * k, Math.cos(a) * .09 * k, .045 * k, .025 * k, .04 * k, chest); }
-  if (id === 'mapman') { // a soft velvet cap and a dark sash
+  if (look.crown) { // a golden crown with red stones, and a mantle
+    mesh(new THREE.CylinderGeometry(.11 * h, .12 * h, .06 * h, 14, 1, true), lambert(THREE, 0xf0c860, { side: THREE.DoubleSide }), 0, .245 * h, -.01 * h, 1, 1, 1, head);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.sin(a) * .11 * h, z = Math.cos(a) * .11 * h - .01 * h; mesh(round, gold, x, .29 * h, z, .022 * h, .034 * h, .022 * h, head); mesh(round, red, x, .247 * h, z + .006, .016 * h, .016 * h, .016 * h, head); }
+    mesh(new THREE.CylinderGeometry(.19 * k, .4 * k, .95 * k, 14, 1, true, Math.PI / 2, Math.PI), lambert(THREE, 0xc8a040, { side: THREE.DoubleSide }), 0, -.3 * k, -.03 * k, 1, 1, .7, chest);
+  } else if (id === 'mapman') { // a soft velvet cap and a dark sash
     mesh(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2), red, 0, .18 * h, -.012 * h, .14 * h, .085 * h, .13 * h, head);
     mesh(new THREE.CylinderGeometry(1, 1, .022 * h, 16), gold, 0, .181 * h, -.012 * h, .142 * h, 1, .132 * h, head);
     mesh(new THREE.CylinderGeometry(.196 * k, .2 * k, .05 * k, 14), red, 0, .1 * k, 0, 1, 1, .77, hips);
@@ -118,6 +125,9 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
         turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.5 * sit);
       }
       turn('spine', haul * (-.14 - .12 * Math.sin(swing * .6)));
+      const blow = work('blow'), bow = p('bow'), shakeNo = p('no'), nod = p('nod');
+      for (const side of ['left', 'right']) { turn(`${side}Shoulder`, -1.35 * blow); turn(`${side}Elbow`, -1.5 * blow); }
+      turn('spine', .55 * bow); turn('chest', .2 * bow); turn('head', .2 * bow + .24 * nod * Math.sin(swing * 1.1) - .1 * blow, .42 * shakeNo * Math.sin(swing * 1.1));
       turn('rightShoulder', hammer * (-1.05 - .5 * Math.sin(swing * 1.2))); turn('rightElbow', -.7 * hammer);
       body.position.y -= .42 * k * sit;
       face.update(dt, { expression: 'smile', closed: false, talking: false });

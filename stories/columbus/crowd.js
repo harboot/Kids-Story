@@ -14,6 +14,8 @@ const LOADS = {
   basket(own) { own.pipe(0xc08a4c, 0, 0, 0, .3, .22, .24, 10); for (const [x, tint] of [[-.12, 0xd8452e], [.1, 0xffd23a], [0, 0x76b94c]]) own.ball(tint, x, .14, x * .4, .11); },
   fish(own) { own.pipe(0xc08a4c, 0, 0, 0, .32, .24, .22, 10); for (const x of [-.13, .02, .16]) own.ball(0x8ab8d8, x, .14, 0, .07, .07, .24); },
   scrolls(own) { for (const [x, y] of [[-.1, 0], [.1, .02], [0, .15]]) { const roll = own.pipe(0xf6e2b4, x, y, 0, .08, .08, .66, 8); roll.rotation.z = Math.PI / 2; roll.rotation.y = x * 2; } },
+  trumpet(own) { own.pipe(0xf0c860, 0, .58, .3, .05, .05, 1.1, 8).rotation.x = Math.PI / 2; own.pipe(0xf0c860, 0, .58, .92, .17, .05, .2, 10).rotation.x = Math.PI / 2; own.box(0xa8303a, 0, .36, .55, .03, .36, .42); },
+  spear(own) { own.pipe(0x7a4e30, -.36, .2, -.05, .035, .035, 2.2, 6); own.cone(0xc8ccd8, -.36, 1.42, -.05, .09, .28, 6); },
   bread(own) { for (const x of [-.14, .1]) own.ball(0xe0a860, x, 0, 0, .11, .12, .3); },
 };
 
@@ -39,7 +41,7 @@ export function createCrowd(THREE, scene, kit, people, { sound = () => {} } = {}
           const way = path.at(along);
           facing = turnToward(facing, going > .5 ? way.yaw : Math.atan2(-way.position[0], -way.position[2]), dt);
           Object.assign(person.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: facing, walk: going, carry: entry.holds ? 1 : 0 });
-        } else if (entry.holds) person.travel.carry = 1;
+        } else if (entry.holds && !['trumpet', 'spear'].includes(entry.holds)) person.travel.carry = 1;
         person.update(dt);
       },
       reset() { along = 0; going = 1; facing = yaw; time = 0; person.reset(); this.update(0); },

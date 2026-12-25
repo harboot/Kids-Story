@@ -32,6 +32,16 @@ export const SOUNDS = Object.freeze({
   parchment: Array.from({ length: 6 }, (_, i) => noise(80 - i * 2, 70, .12, .022, i * .16, 1.4, .02)),
   clink: bell([88, 93], .022, { step: .12, duration: .5 }),
   flame: [noise(70, 84, .6, .018, 0, .8, .2), ...bell([84, 88], .014, { step: .2, duration: .6 })],
+  court: [...[60, 64, 67, 72].map((p, i) => tone(p, p, .5, .02, i * .28, .05)), noise(48, 52, 2.4, .01, 0, .6, 1)],
+  no: [tone(55, 50, .3, .03, 0, .03), tone(50, 45, .42, .03, .34, .03)],
+  yes: bell([72, 76, 79, 84, 88], .03, { step: .16, duration: .7 }),
+  fanfare: [[67, 0], [67, .22], [67, .44], [72, .66], [76, 1.1], [72, 1.4], [79, 1.7]].map(([p, at]) => tone(p, p, p === 79 ? .9 : .24, .03, at, .02)),
+  scroll: Array.from({ length: 8 }, (_, i) => noise(76 + i % 2 * 6, 66, .1, .022, i * .13, 1.4, .02)),
+  bow: [tone(72, 60, .7, .024, 0, .1), ...bell([79, 84], .018, { step: .2, duration: .6 })],
+  coins: Array.from({ length: 10 }, (_, i) => tone(92 + i * 5 % 9, 92 + i * 5 % 9, .09, .016, i * .11, .004)),
+  water: Array.from({ length: 16 }, (_, i) => tone(76 + i * 7 % 15, 70 + i * 7 % 15, .07, .014, i * .1, .006)),
+  bark: [0, .3, .9].flatMap(at => [tone(62, 52, .13, .036, at, .008), noise(60, 50, .08, .02, at, 1, .005)]),
+  flag: Array.from({ length: 6 }, (_, i) => noise(62, 74, .16, .02, i * .22, .8, .05)),
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
