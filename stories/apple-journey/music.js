@@ -36,6 +36,10 @@ const SAIL = theme(4, [C, F, G, C, Am, F, G, C],
 const DRUM = theme(4, [G, D, Em, C, G, C, D, G],
   '67:.5 67:.5 71 74 71 | 66:.5 66:.5 69 74 69 | 64:.5 64:.5 67 71 76 | 72:2 67:2 | 74:.5 74:.5 79 83 79 | 76:.5 76:.5 79 84 79 | 78 76 74 69 | 67:3 -:1');
 
+// Night in the brain: slow, twinkling leaps.
+const NIGHT = theme(4, [Em, C, G, D, Em, Am, C, D],
+  '76:1.5 79:.5 83 79 | 72:1.5 76:.5 79:2 | 74:1.5 79:.5 83 86 | 81:3 -:1 | 88:1.5 83:.5 79 76 | 81:1.5 84:.5 81 76 | 79 84 83 79 | 78:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -89,5 +93,12 @@ export const MUSIC = Object.freeze({
     play(PIPO, lead('flute', .46), second('clarinet', .18), strum(.26), bass(), shaker(.09)),
     play(DRUM, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.32), blocks(.14), bass(), shaker(.09)),
+  ] }),
+  brain: piece({ beat: .35, sections: [
+    play(NIGHT, lead('glockenspiel', .3), ripple('harp', .28), pad(.18), bass(.4)),
+    play(NIGHT, lead('flute', .44), ripple('marimba', .26), pad(.16), bass()),
+    play(PIPO, lead('marimba', .8), plucks(.32), bass(), twinkle(.1)),
+    play(NIGHT, lead('clarinet', .42), second('flute', .18), pad(.16), bass(), twinkle(.1)),
+    play(PIPO, lead('flute', .42), lead('glockenspiel', .14, right), plucks(.3), pad(.14), bass()),
   ] }),
 });

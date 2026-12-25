@@ -7,7 +7,7 @@ export const QUAY_Z = -9.5;
 export const SEA_Y = -.55;
 const EDGE = 84;
 /** Height of the sea at (x, z) and time t. */
-export const waveAt = (x, z, t) => SEA_Y + .09 * Math.sin(x * .55 + t * 1.3) + .07 * Math.sin(z * .7 - t * 1.1);
+export const waveAt = (x, z, t, level = SEA_Y) => level + .09 * Math.sin(x * .55 + t * 1.3) + .07 * Math.sin(z * .7 - t * 1.1);
 /** The hills rise behind the town. */
 export const hillAt = (x, z) => (z < QUAY_Z ? SEA_Y : Math.max(0, Math.min(1, (Math.hypot(x, z) - 24) / 26)) * Math.min(1, (z - QUAY_Z) / 14) * (7 + 3 * Math.sin(x * .09 + 1) * Math.cos(z * .07)));
 
@@ -81,8 +81,9 @@ export function createHarbour(THREE, scene, kit, { keep = [] } = {}) {
 }
 
 /** The living sea beyond the quay. Its waves are moved in place, without new geometry. */
-export function createSea(THREE, scene) {
-  const X = 90, Z = 60, geometry = new THREE.PlaneGeometry(EDGE * 2, EDGE, X, Z).rotateX(-Math.PI / 2).translate(0, 0, QUAY_Z - EDGE / 2);
+/** `edge` is where the water ends on the land side, `level` its height at rest. */
+export function createSea(THREE, scene, { edge = QUAY_Z, level = SEA_Y } = {}) {
+  const X = 90, Z = 60, geometry = new THREE.PlaneGeometry(EDGE * 2, EDGE, X, Z).rotateX(-Math.PI / 2).translate(0, 0, edge - EDGE / 2);
   const at = geometry.attributes.position, colors = [], tints = [0x2f86c4, 0x3a98d0, 0x2a7ab8, 0x48a8d8].map(hex => new THREE.Color(hex));
   for (let i = 0; i < at.count; i++) { const c = tints[Math.floor(chance(i + 7) * 4)]; colors.push(c.r, c.g, c.b); }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -90,7 +91,7 @@ export function createSea(THREE, scene) {
   sea.name = 'Sea'; sea.frustumCulled = false; scene.add(sea);
   const x = Float32Array.from({ length: at.count }, (_, i) => at.getX(i)), z = Float32Array.from({ length: at.count }, (_, i) => at.getZ(i));
   let time = 0;
-  const draw = () => { for (let i = 0; i < at.count; i++) at.setY(i, z[i] > QUAY_Z - .5 ? SEA_Y : waveAt(x[i], z[i], time)); at.needsUpdate = true; };
+  const draw = () => { for (let i = 0; i < at.count; i++) at.setY(i, z[i] > edge - .5 ? level : waveAt(x[i], z[i], time, level)); at.needsUpdate = true; };
   draw();
   return { update(dt) { time += dt; draw(); }, reset() { time = 0; draw(); } };
 }

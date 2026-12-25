@@ -18,6 +18,10 @@ const LOOM = theme(4, [Am, Dm, G, C, Am, Dm, Em, Am],
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
+// The long swim: slow rolling water, then the happy shore.
+const SWELL = theme(4, [Dm, Am, C, G, Dm, F, C, G],
+  '74:2 77 74 | 76:2 72:2 | 72 76 79:2 | 74:3 -:1 | 77:2 81 77 | 81:1.5 79:.5 77:2 | 76 72 74 76 | 74:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -26,5 +30,12 @@ export const MUSIC = Object.freeze({
     play(LOOM, lead('marimba', .82), plucks(.34), bass(), blocks(.12)),
     play(SAILOR, lead('fiddle', .4), second('flute', .18), ripple('guitar', .26), bass(), blocks(.1)),
     play(QUAY, lead('glockenspiel', .28), lead('flute', .2, { ...up, ...right }), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+  ] }),
+  shore: piece({ beat: .36, sections: [
+    play(SWELL, lead('clarinet', .46), ripple('harp', .3), pad(.18), bass(.45)),
+    play(SWELL, lead('flute', .46), second('clarinet', .18), ripple('guitar', .26), pad(.14), bass()),
+    play(SAILOR, lead('fiddle', .4), strum(.28), bass(), shaker(.08)),
+    play(SWELL, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(SAILOR, lead('marimba', .82), plucks(.34), bass(), blocks(.12)),
   ] }),
 });
