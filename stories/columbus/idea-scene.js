@@ -29,7 +29,7 @@ export const IDEA_STEPS = Object.freeze({ spin: [2.6, 5], walk: [5.4, 7.6], rout
 const S = IDEA_STEPS;
 const folkGround = crowdGround(CHART_FOLK);
 export const ideaGround = (x, z) => Math.max(folkGround(x, z), Math.abs(x) > ROOM.half - .5 || z < ROOM.back + 1 ? ROOM.height : 0,
-  ...Object.entries(IDEA_PLACES).map(([id, [px, pz]]) => (Math.hypot(x - px, z - pz) < (id === 'table' ? 1.9 : .9) ? (id === 'globe' || id === 'candle' || id === 'telescope' ? 2.5 : 1.2) : 0)));
+  ...Object.entries(IDEA_PLACES).map(([id, [px, pz]]) => (Math.hypot(x - px, z - pz) < (id === 'table' ? 1.9 : .9) ? (id === 'globe' || id === 'candle' || id === 'hourglass' ? 2.5 : 1.2) : 0)));
 export const IDEA_POSE = christopherPose([0, .15, 0], { orbitGround: ideaGround, turnLimit: .75 });
 export const IDEA_INTRO = Object.freeze({
   duration: S.settle, absolute: true,

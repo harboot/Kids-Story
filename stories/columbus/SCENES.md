@@ -51,6 +51,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 1492: Raja Portugal menolak; Ratu Isabella dan Raja Ferdinand mula-mula menolak, lalu setuju. Ia sempat pergi dan dipanggil kembali.
 - `court.js` (aula rumah boneka), `court-friends.js`. Raja dan ratu duduk (`seated`, y .42). Panji Kastilia dan Aragon disederhanakan.
 
+### Scene 5: Three Ships Set Sail (`sail`)
+
+- Palos, 3 Agustus 1492, pagi. Belum ada teropong pada 1492 (baru 1608): jangan pakai di scene mana pun.
+- Pelabuhan memakai `createHarbour` (warna rumah `tints`); kapal `createShipModel` dengan `cross` dan `furls`.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

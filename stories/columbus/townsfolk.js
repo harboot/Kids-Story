@@ -48,3 +48,15 @@ export const COURT_FOLK = Object.freeze([
   { id: 'page', look: townLook('child', 1, '#c8403a'), path: [[-6.4, -5.8], [-3, -6.4], [-3.4, -5.4], [-6, -4.8]], speed: .9, holds: 'scrolls' },
   { id: 'servant', look: townLook('woman', 2, '#3f8a7a'), path: [[3, -6.4], [7, -5.6], [6.6, -4.6], [3.2, -5.4]], speed: .7, holds: 'basket' },
 ]);
+// Palos on the morning of the voyage: sailors load, families wave goodbye.
+export const PALOS_FOLK = Object.freeze([
+  { id: 'porter', look: townLook('man', 0, '#8a6a3a'), path: [[-12.6, -7], [-6, -8.4], [-6.6, -7.2], [-12, -6]], speed: .9, holds: 'sack' },
+  { id: 'cooper', look: townLook('man', 1, '#3f6a8a'), path: [[5.8, -8.4], [12.4, -8.3], [12.6, -7.3], [6.4, -7.4]], speed: 1, holds: 'crate' },
+  { id: 'hauler', look: townLook('man', 2, '#d8702f'), at: [3.6, -8.7], yaw: Math.PI, habit: 'haul' },
+  { id: 'rigger', look: townLook('man', 3, '#b8483a'), at: [-3.6, -8.7], yaw: Math.PI, habit: 'haul' },
+  { id: 'friar', look: townLook('man', 4, '#7a5a3a', { skirt: true, style: 'bald', bare: true, robe: true }), at: [-8.8, -3], yaw: 1.6, waving: true },
+  { id: 'mother', look: townLook('woman', 0, '#2f8f8a'), at: [9.4, 1], yaw: -1.9, waving: true },
+  { id: 'girl', look: townLook('child', 2, '#e8708a'), at: [9.6, 2.8], yaw: -2, waving: true },
+  { id: 'runner', look: townLook('child', 0, '#e8503a'), path: circle(-7.8, 7.8, 1.7), speed: 2.1 },
+  { id: 'baker', look: townLook('woman', 3, '#8a5a9a'), path: [[2.6, 10], [9, 8.4], [9.6, 10], [3, 11.4]], speed: .7, holds: 'bread' },
+]);

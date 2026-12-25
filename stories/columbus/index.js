@@ -3,6 +3,7 @@ import { createHarbourScene } from './harbour-scene.js';
 import { createIdeaScene } from './idea-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
+import { createSailScene } from './sail-scene.js';
 import { createShoreScene } from './shore-scene.js';
 
 export default {
@@ -14,6 +15,7 @@ export default {
       { id: 'shore', build: createShoreScene },
       { id: 'idea', build: createIdeaScene },
       { id: 'court', build: createCourtScene },
+      { id: 'sail', build: createSailScene },
     ] };
   },
 };
