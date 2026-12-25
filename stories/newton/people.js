@@ -20,6 +20,8 @@ const REACTION = 2.4, SPEED = 2.4;
 const clothes = (top, bottom) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#5a3a28' } });
 
 export const LOOKS = Object.freeze({
+  farmer: { name: 'Farmer', height: 2.1, man: true, skin: '#e8b08c', hair: '#6a4a30', eyes: '#4a3a2a', dress: 0x5f7046, hem: 0x46402e, apron: null, shawl: null, hat: 0x6b4a2e, reactions: ['wave', 'clap'] },
+  goody: { name: 'Village woman', height: 2, skin: '#f0bc9c', hair: '#b08050', eyes: '#3a5a4a', dress: 0x6a4a7a, hem: 0x50385e, apron: 0xe8dcc0, shawl: 0xc25648, reactions: ['clap', 'heart'] },
   isaac: { name: 'Isaac', height: 2.05, boy: true, headSize: 1.34, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, apron: null, shawl: null, reactions: ['wave', 'cheer'] },
   hannah: { name: 'Hannah', height: 2.02, skin: '#f0c4a4', hair: '#6b3f26', eyes: '#4a6a8a', dress: 0x4a6f9a, hem: 0x375476, apron: null, shawl: 0xd9b36a, reactions: ['heart', 'wave'] },
   nurse: { name: 'Neighbour', height: 2.04, skin: '#e2ab86', hair: '#3f2a1e', eyes: '#5a3a20', dress: 0x8e5a4a, hem: 0x6e4236, apron: 0xf4ead2, shawl: 0x5f8a62, reactions: ['wave', 'clap'] },
@@ -28,9 +30,9 @@ export const LOOKS = Object.freeze({
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sitting = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in Newton: ${who}`);
-  const { height, boy = false, headSize = 1.18 } = look, k = height / 1.82, s = k * headSize;
+  const { height, boy = false, man = false, headSize = 1.18 } = look, k = height / 1.82, s = k * headSize;
   const rig = createHumanoidCharacter({
-    version: 1, id: who, body: { height, preset: boy ? 'normal' : 'female', headSize },
+    version: 1, id: who, body: { height, preset: boy || man ? 'normal' : 'female', headSize },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.2, eyeColor: look.eyes },
     skin: { color: look.skin }, hair: { style: look.hairStyle ?? 'side_parted', color: look.hair }, clothing: clothes(`#${look.dress.toString(16)}`, `#${look.hem.toString(16)}`),
   });
@@ -38,7 +40,11 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
   body.add(rig.root);
   const joint = name => rig.joints.get(name), { mesh, round, matte } = kit, cloth = tint => lambert(THREE, tint, { side: THREE.DoubleSide }), linen = matte(0xfdf6e8);
   const chest = joint('chest');
-  if (boy) { // a wide white collar, coat buttons and a leather belt
+  if (look.hat) { // a broad felt hat
+    const hat = addGroup(THREE, joint('head'), 'Hat', 0, .22 * s, 0);
+    mesh(new THREE.CylinderGeometry(.2 * s, .2 * s, .02 * s, 18), matte(look.hat), 0, 0, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.09 * s, .125 * s, .11 * s, 14), matte(look.hat), 0, .06 * s, 0, 1, 1, 1, hat);
+  }
+  if (boy || man) { // a wide white collar, coat buttons and a leather belt
     for (const side of [-1, 1]) mesh(kit.box, linen, side * .07 * k, .17 * k, .12 * k, .14 * k, .09 * k, .03 * k, chest).rotation.z = side * .35;
     for (let i = 0; i < 4; i++) mesh(round, matte(0xe0b84a), 0, (.07 - i * .08) * k, .14 * k, .018 * k, .018 * k, .012 * k, chest);
     mesh(new THREE.CylinderGeometry(.17 * k, .18 * k, .07 * k, 14), matte(0x4a2e1e), 0, .04 * k, 0, 1, 1, .82, joint('hips'));
