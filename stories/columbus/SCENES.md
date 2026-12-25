@@ -27,6 +27,8 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
   `createSky`, `createShipModel` (haluan ke +x; dipakai lagi untuk kapal-kapal berikutnya).
 - `harbour-friends.js` — `HARBOUR_PLACES`, benda ketuk, `createGull`; scene mengatur `state.salute`, `state.weaving`, `sail.x`.
 
+- Kapal Niña, Pinta, Santa María: selalu `createCaravel` (`caravel.js`, sama dengan AR) di scene 5, 7, 8; `createShipModel` hanya kapal kecil lain. Geladak scene 6 (`deck.js`) memakai warna dan bentuk yang sama.
+
 ## Scene
 
 ### Scene 1: The Boy by the Harbour (`harbour`)
