@@ -1,16 +1,17 @@
 import { addGroup } from '../../core/geometry.js';
 import { createGull } from './harbour-friends.js';
-import { createShipModel, waveAt } from './harbour.js';
+import { createCaravel } from './caravel.js';
+import { waveAt } from './harbour.js';
 import { TAU, chance, createPropSet, shapesOf } from './props.js';
 
 // What can be tapped at Palos. The camera turns round Christopher at 5.6 (8.2 in portrait):
 // what stands inside that ring stays low. The three ships lie on the sea side.
 export const PALOS_PLACES = Object.freeze({
-  'santa-maria': Object.freeze([.5, -15.5]), pinta: Object.freeze([-11.5, -19]), nina: Object.freeze([11.5, -18]),
+  'santa-maria': Object.freeze([.5, -18]), pinta: Object.freeze([-13, -21]), nina: Object.freeze([13.5, -20]),
   barrels: Object.freeze([9.4, -5.6]), rope: Object.freeze([-2.6, -2.8]), anchor: Object.freeze([3.2, -2.4]),
   hens: Object.freeze([-9.6, 2.6]), chest: Object.freeze([-3, 2]), gull: Object.freeze([3, 2.2]), sun: Object.freeze([20, -66]),
 });
-const BULK = [['santa-maria', 4.5, 7.5], ['pinta', 3.6, 6], ['nina', 3.6, 6], ['barrels', 1.8, 1.9], ['rope', 1, .6], ['anchor', 1, .9], ['hens', 1.6, 1.6], ['chest', 1, .9], ['gull', 1, .9]];
+const BULK = [['santa-maria', 6.5, 11], ['pinta', 5, 9], ['nina', 5, 9], ['barrels', 1.8, 1.9], ['rope', 1, .6], ['anchor', 1, .9], ['hens', 1.6, 1.6], ['chest', 1, .9], ['gull', 1, .9]];
 export const friendsGround = (x, z) => BULK.reduce((top, [id, r, height]) => (Math.hypot(x - PALOS_PLACES[id][0], z - PALOS_PLACES[id][1]) < r ? Math.max(top, height) : top), Math.hypot(x, z) > 13 && z > -6 ? 9 : 0);
 
 const INK = 0x2a1f22, WHITE = 0xffffff, WOOD = 0xb98250, DARK = 0x7a4e30, GOLD = 0xf0c860;
@@ -20,20 +21,21 @@ export function createPalosFriends(THREE, scene, kit, { sound = () => {} } = {})
   // Set by the scene: how far the sails hang (0 furled, 1 full) and how far out the ships are.
   const state = { sails: 1, away: 0, salute: 0 };
 
-  const ship = (id, name, size, band) => set.prop(id, name, P[id], .1, { y: 3 * size, radius: 3.6 * size }, 'horn', object => {
+  // Big and near enough to fill the sea, turned so that their sails and crosses are seen.
+  const ship = (id, name, size, yaw, options) => set.prop(id, name, P[id], yaw, { y: 3 * size, radius: 3.2 * size }, 'horn', object => {
     const ride = addGroup(THREE, object, `${name} hull`); ride.scale.setScalar(size);
-    const { flag, sails } = createShipModel(THREE, kit, ride, { band, cross: true, furls: true });
+    const { sails, flutter } = createCaravel(THREE, kit, ride, options);
     return (k, t, phase) => {
       const [x, z] = P[id], go = Math.max(k, state.salute);
-      object.position.z = z - 4 * state.away; ride.position.y = waveAt(x, z, t) - .2 + .3 * go * Math.sin(phase * .4) ** 2;
-      ride.rotation.set(.03 * Math.sin(t * 1.1 + x) + .06 * go * Math.sin(phase * .5), 0, .025 * Math.sin(t * .8 + x));
-      flag.rotation.y = .3 * Math.sin(t * 3 + x) + .4 * go * Math.sin(phase);
+      object.position.z = z - 4 * state.away; ride.position.y = waveAt(x, z, t) + .1 + .3 * go * Math.sin(phase * .4) ** 2;
+      ride.rotation.set(.03 * Math.sin(t * 1.1 + x) + .05 * go * Math.sin(phase * .5), 0, .022 * Math.sin(t * .8 + x));
+      flutter(t + x, go);
       for (const sail of sails) sail.scale.y = .1 + .9 * state.sails;
     };
   }, { duration: 2.6 });
-  ship('santa-maria', 'Santa Maria', 1.2, 0xd8452e);
-  ship('pinta', 'Pinta', .95, 0x2f86c4);
-  ship('nina', 'Nina', .9, 0x3f8a5a);
+  ship('santa-maria', 'Santa Maria', 1.9, 1.05);
+  ship('pinta', 'Pinta', 1.5, .75, { accent: 0x2f86c4, forecastle: false });
+  ship('nina', 'Nina', 1.4, 2.35, { accent: 0x3f8a5a, forecastle: false });
 
   set.prop('barrels', 'Water barrels', P.barrels, -.4, { y: .9, radius: 1.5 }, 'barrels', object => {
     const barrels = [[-.5, 0, .2], [.5, 0, -.1], [0, 1.02, .05]].map(([x, y, z]) => { const one = addGroup(THREE, object, 'Barrel', x, y, z), b = own(one); b.pipe(WOOD, 0, .26, 0, .46, .38, .52, 12); b.pipe(WOOD, 0, .76, 0, .38, .46, .48, 12); for (const at of [.12, .9]) b.pipe(0x5a5a66, 0, at, 0, .42, .42, .07, 12); b.pipe(0x5ac4ee, 0, 1.01, 0, .32, .32, .03, 12); return { one, y }; });

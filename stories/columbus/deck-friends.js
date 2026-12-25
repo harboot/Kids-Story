@@ -11,7 +11,9 @@ export const DECK_PLACES = Object.freeze({
 const BULK = [['barrels', 1.6, 1.9], ['seaweed', .9, .7], ['lantern', .8, 1.5], ['wheel', 1, 1.6], ['hourglass', .7, 1.3], ['log', .9, 1.2]];
 export const friendsGround = (x, z) => BULK.reduce((top, [id, r, height]) => (Math.hypot(x - DECK_PLACES[id][0], z - DECK_PLACES[id][1]) < r ? Math.max(top, height) : top),
   Math.max(Math.hypot(x - MASTS.lookout[0], z - MASTS.lookout[1]) < 1.6 || Math.hypot(x - MASTS.main[0], z - MASTS.main[1]) < 1 || (Math.abs(z - MASTS.main[1]) < 1.6 && Math.abs(x - MASTS.main[0]) < 4) ? 9 : 0,
-    Math.abs(x) < DECK.half && z > DECK.back && z < DECK.front ? 0 : -1));
+    Math.abs(x) < DECK.half && z > DECK.back && z < DECK.front ? 0 : -1),
+  // the castle aft and the one over the bow
+  Math.abs(x) < 6.4 && z >= DECK.front ? (z < DECK.front + 3.8 ? 3.1 : -1) : -1, Math.abs(x) < 5 && z <= DECK.back && z > DECK.back - 3.4 ? 2.3 : -1);
 
 const INK = 0x2a1f22, WOOD = 0xb98250, DARK = 0x7a4e30, GOLD = 0xf0c860;
 
