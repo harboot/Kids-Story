@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js` — `createPerson` (christopher, columbus = Christopher dewasa, domenico, susanna, fisher), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
+- `people.js` — `createPerson` (christopher, columbus dan mapman = Christopher dewasa, domenico, susanna, fisher), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
   Orang tua lebih tinggi dari Christopher (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -40,6 +40,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `shore.js` — `createShore`, `sandAt`; lautnya `createSea` dari `harbour.js` dengan `edge` dan `level`.
 - Id ketuk tokoh utama di sini `columbus` (bukan `christopher`).
 
+### Scene 3: The Big Idea (`idea`)
+
+- Ruang peta di Lisbon, interior rumah boneka: bagian depan terbuka, `turnLimit` .75, semua orang di belakang z 2,5.
+- Saudaranya, Bartholomew, adalah pembuat peta di Lisbon (Wikipedia). Globe di sini kecil: ia mengira Bumi lebih kecil.
+- `chartroom.js` (ruangan), `idea-friends.js` (benda ketuk, `ROUTE`).
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

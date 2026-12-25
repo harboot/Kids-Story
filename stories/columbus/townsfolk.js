@@ -25,3 +25,14 @@ export const SHORE_FOLK = Object.freeze([
   { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(-7.6, 7.6, 1.5, -1.6), speed: 2 },
   { id: 'builder', look: townLook('child', 2, '#3f9ad8'), at: [3.8, 9.6], yaw: Math.PI, habit: 'weave', seated: true },
 ]);
+// The chart room: behind z = 2.5, so the camera at the open front never meets anybody.
+export const CHART_FOLK = Object.freeze([
+  // His brother Bartholomew made maps in Lisbon.
+  { id: 'brother', look: townLook('man', 2, '#3f7a4a'), at: [-5, -3.6], yaw: .5, habit: 'weave', seated: true },
+  { id: 'painter', look: townLook('woman', 1, '#c86a3a'), at: [4.6, -2.6], yaw: -.6, habit: 'weave', seated: true },
+  { id: 'binder', look: townLook('man', 3, '#8a5a3a'), at: [6.6, -.6], yaw: -1.3, habit: 'hammer' },
+  { id: 'oldsailor', look: townLook('man', 4, '#4a6a9a'), at: [-6.4, -1.2], yaw: 1.2, habit: 'haul' },
+  { id: 'carrier', look: townLook('woman', 2, '#8a4a6a'), path: [[-4.4, -5.2], [3, -5.4], [2.6, -4.4], [-4, -4.3]], speed: .7, holds: 'scrolls' },
+  { id: 'apprentice', look: townLook('child', 1, '#d8a030'), path: [[6.6, 1.8], [6.6, -5], [5.8, -5], [5.8, 1.8]], speed: .9, holds: 'scrolls' },
+  { id: 'helper', look: townLook('child', 0, '#2f8f8a'), at: [-5.2, 1.9], yaw: 1.4, habit: 'weave', seated: true },
+]);

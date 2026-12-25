@@ -24,6 +24,14 @@ export const SOUNDS = Object.freeze({
   dolphin: Array.from({ length: 6 }, (_, i) => tone(84 + i % 3 * 4, 96 + i % 2 * 3, .13, .022, i * .19, .02)),
   crab: Array.from({ length: 10 }, (_, i) => noise(90 + i % 2 * 4, 86, .04, .026, i * .14, 2, .004)),
   shell: [noise(60, 66, 2, .018, 0, 3, .7), ...bell([79, 83, 86], .016, { step: .45, duration: .9 })],
+  night: [...bell([67, 74, 79], .014, { step: .7, duration: 1.4 }), noise(46, 52, 2.6, .012, 0, .6, 1)],
+  quill: Array.from({ length: 10 }, (_, i) => noise(92 - i % 3 * 3, 86, .07, .018, i * .17 + (i % 2) * .04, 2, .006)),
+  spin: [...Array.from({ length: 16 }, (_, i) => tone(60 + i % 5 * 3, 62 + i % 5 * 3, .06, .022, i * i * .012, .005))],
+  route: bell([72, 74, 76, 79, 81, 84, 88], .022, { step: .34, duration: .5 }),
+  dream: bell([79, 83, 86, 91, 95, 91], .018, { step: .42, duration: 1.1 }),
+  parchment: Array.from({ length: 6 }, (_, i) => noise(80 - i * 2, 70, .12, .022, i * .16, 1.4, .02)),
+  clink: bell([88, 93], .022, { step: .12, duration: .5 }),
+  flame: [noise(70, 84, .6, .018, 0, .8, .2), ...bell([84, 88], .014, { step: .2, duration: .6 })],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 

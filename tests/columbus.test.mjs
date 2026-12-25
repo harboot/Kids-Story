@@ -4,13 +4,15 @@ import story from '../stories/columbus/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/columbus/music.js';
 import { HARBOUR_INTRO, HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
-import { HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
+import { IDEA_INTRO, IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_CINEMATICS as IDEA_CINEMATICS, ideaGround } from '../stories/columbus/idea-scene.js';
+import { ROOM } from '../stories/columbus/chartroom.js';
+import { CHART_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|telescope|chest)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -91,4 +93,23 @@ test('the townspeople keep busy, outside the camera ring, and stop to greet', ()
     }
     b.loader.unload();
   }
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`idea: the cameras stay inside the chart room (scale ${scale})`, () => {
+  for (const plan of [IDEA_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, ideaGround, ROOM.front + 4, scale, IDEA_POSE);
+});
+
+test('idea: the helpers are busy, he ends at the table, and the globe, the route and the dream take turns', () => {
+  const b = open(2), hero = b.target('christopher'), seen = { globe: 'Globe ship', route: 'Route ship', dream: 'Dream ship' };
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(IS.settle + 1);
+  assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
+  assert.ok(CHART_FOLK.every(({ id }) => b.find(id) && b.find(id).position.z < 2.5), 'nobody stands in the open front');
+  for (const name of IDEA_TRICKS.order) {
+    assert.equal(hero.cinematic(), IDEA_CINEMATICS[name]); hero.onTap({}); b.run(3.5);
+    for (const [other, thing] of Object.entries(seen)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
+    b.run(IDEA_TRICKS[name].end - 2.5);
+    for (const thing of Object.values(seen)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
+  }
+  b.loader.unload();
 });
