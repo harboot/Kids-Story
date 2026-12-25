@@ -21,6 +21,14 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'camp',
   title: 'Camp in the Sand',
   text: 'They camp by the sea, where the wind is strong. Their glider flies like a giant kite. Hold on tight!',
+}), Object.freeze({
+  id: 'wind',
+  title: 'Wind in a Box',
+  text: 'The glider does not fly well enough. So they make wind in a box and test many tiny wings. Which one is best?',
+}), Object.freeze({
+  id: 'first-flight',
+  title: 'Twelve Seconds!',
+  text: 'Orville lies down on the Flyer and the engine roars. It lifts off the ground! Twelve seconds, and the world is changed.',
 })]);
 export const metadata = Object.freeze({ id: 'wright-brothers', title: 'The Wright Brothers Learn to Fly',
   canvasLabel: 'The Wright Brothers Learn to Fly interactive 3D story', scenes });

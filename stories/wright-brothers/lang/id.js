@@ -13,5 +13,9 @@ export default Object.freeze({
       text: 'Burung memuntir sayapnya untuk berbelok. Wilbur memuntir sebuah kotak panjang. Mesin terbang juga bisa memuntir sayapnya!' },
     camp: { title: 'Berkemah di Pasir',
       text: 'Mereka berkemah di tepi laut, tempat angin bertiup kencang. Pesawat luncur mereka terbang seperti layang-layang raksasa. Pegang erat-erat!' },
+    wind: { title: 'Angin di Dalam Kotak',
+      text: 'Pesawat luncur itu belum terbang cukup baik. Jadi mereka membuat angin di dalam kotak dan menguji banyak sayap mungil. Mana yang paling baik?' },
+    'first-flight': { title: 'Dua Belas Detik!',
+      text: 'Orville berbaring di atas Flyer dan mesinnya menderu. Pesawat itu terangkat dari tanah! Dua belas detik, dan dunia pun berubah.' },
   },
 });

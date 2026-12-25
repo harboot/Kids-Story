@@ -35,6 +35,10 @@ const SUMMER = theme(3, [G, Em, C, D, G, C, D, G],
 const SHORE = theme(4, [G, D, Em, C, G, C, D, G],
   '79:1.5 83:.5 86 83 | 81:1.5 78:.5 74:2 | 76:1.5 79:.5 83 88 | 84:3 -:1 | 86:1.5 83:.5 79 83 | 84:.5 86:.5 88 84 79 | 78 81 86 81 | 79:3 -:1');
 
+// Work by lamplight: small, careful steps, and a question at the end of the line.
+const PUZZLE = theme(3, [Em, C, G, D, Em, Am, D, G],
+  '76:.5 79:.5 83 79 | 84:1.5 83:.5 79 | 83:.5 86:.5 83 79 | 81:2 78 | 79:.5 83:.5 88 83 | 84 81 76 | 78:.5 81:.5 86 84 | 83:2 86');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -73,5 +77,19 @@ export const MUSIC = Object.freeze({
     play(RISE4, lead('whistle', .38), plucks(.32), bass(.48), wind(.16), shaker(.06)),
     play(SHORE, lead('mandolin', .48), lead('whistle', .18, { pan: .3 }), strum(.24), bass(.52), drum(.14)),
     play(RISE4, lead('fiddle', .42), second('accordion', .16), strum(.28), bass(.54), drum(.14), wind(.14)),
+  ] }),
+  wind: piece({ beat: .33, sections: [
+    play(PUZZLE, lead('clarinet', .4), oomPah3('pizzicato', .32), bass3(.42)),
+    play(PUZZLE, lead('musicBox', .46), second('accordion', .12), oomPah3('pizzicato', .28), bass3(.4)),
+    play(RISE, lead('fiddle', .4), oomPah3('guitar', .28), pad(.12), bass3(.46)),
+    play(PUZZLE, lead('whistle', .34), lead('clarinet', .2, { pan: .3 }), oomPah3('guitar', .26), bass3(.46), tambourine3(.06)),
+    play(RISE, lead('accordion', .36), lead('glockenspiel', .12, { pan: .35 }), oomPah3('guitar', .28), bass3(.5), tambourine3(.08)),
+  ] }),
+  'first-flight': piece({ beatsPerBar: 4, beat: .3, sections: [
+    play(RISE4, lead('clarinet', .36), plucks(.3), bass(.46), wind(.18)),
+    play(RISE4, lead('fiddle', .42), second('accordion', .14), strum(.26), bass(.52), drum(.14)),
+    play(RISE, lead('whistle', .34), oomPah3('guitar', .28), pad(.14), bass3(.46)),
+    play(RISE4, lead('accordion', .4), lead('glockenspiel', .14, { pan: .35 }), strum(.28), bass(.54), drum(.16)),
+    play(RISE, lead('fiddle', .44), lead('mandolin', .3, { pan: -.3 }), oomPah3('guitar', .3), pad(.14), bass3(.52), tambourine3(.09)),
   ] }),
 });
