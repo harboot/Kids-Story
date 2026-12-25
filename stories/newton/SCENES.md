@@ -30,6 +30,9 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 ### Scene 1: The Tiny Baby (`tiny-baby`)
 
 - Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Ketukan pada bayi bergantian: cerita cangkir, lalu tawa.
+- Badan dan kepala bayi searah dan sedikit miring ke pembaca (`ROLL`, `PILLOW` di `isaac.js`): permintaan pengguna
+  (2026-12-25); kepala tidak boleh diputar sendiri.
+- Dekor: belum ada pohon Natal di Inggris abad ke-17, hiasannya holly dan ivy.
 
 ### Scene 2: The Little Windmill (`windmill`)
 

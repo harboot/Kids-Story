@@ -8,7 +8,7 @@ import { TAU, createInstances, createPropSet, createReaction, lambert } from './
 export const ROOM = Object.freeze({
   half: 5.4, back: -3.8, front: 4.4, height: 5,
   hearth: Object.freeze([-1.6, -3.3]), window: Object.freeze({ x: 2.2, y: 2.75, width: 2.3, tall: 1.9 }),
-  lamb: Object.freeze([-3.3, -1.3]), stool: Object.freeze([1.55, .95]), table: Object.freeze([3.9, -2.2]),
+  lamb: Object.freeze([-3.3, -1.3]), bed: Object.freeze([-4.35, 1.6]), spinner: Object.freeze([4.25, .9]), stool: Object.freeze([1.55, .95]), table: Object.freeze([3.9, -2.2]),
 });
 const R = ROOM;
 /** Height of the top of the stool that the big mug ends up on. */
@@ -21,6 +21,8 @@ export function roomGround(x, z) {
   if (near(R.hearth, 1.8)) return 3.2;
   if (near(R.table, 1.1)) return 2;
   if (near(R.lamb, .9)) return 1;
+  if (Math.abs(x - R.bed[0]) < 1 && Math.abs(z - R.bed[1]) < 1.6) return 1.4;
+  if (near(R.spinner, .9)) return 2;
   return near(R.stool, .5) ? 1.4 : 0;
 }
 
@@ -126,10 +128,91 @@ export function createCottage(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time, phase) => { flame.scale.set(1 + .5 * amount, 1 + .12 * Math.sin(time * 7) + 1.1 * amount, 1 + .5 * amount); flame.rotation.z = .1 * Math.sin(time * 3) + .2 * amount * Math.sin(phase); };
   });
 
+  furnish(THREE, scene, kit);
+
+  // The spinning wheel by the right wall.
+  prop('spinner', 'Spinning wheel', R.spinner, -1.25, { y: 1.1, radius: .9 }, 'spinner', object => {
+    for (const x of [-.55, .1, .65]) mesh(drum(.045, .065, .62, 7), beam, x, .3, x === .1 ? .2 : -.05, 1, 1, 1, object); mesh(box, wood, .05, .64, 0, 1.5, .1, .24, object);
+    mesh(box, beam, -.45, 1.05, -.1, .09, .85, .07, object); const wheel = addGroup(THREE, object, 'Spinner wheel', -.45, 1.42, 0);
+    mesh(new THREE.TorusGeometry(.6, .045, 6, 28), wood, 0, 0, 0, 1, 1, 1, wheel); for (let i = 0; i < 6; i++) mesh(box, beam, 0, 0, 0, .035, 1.2, .03, wheel).rotation.z = i / 6 * Math.PI; mesh(drum(.09, .09, .14, 10).rotateX(Math.PI / 2), brass, 0, 0, 0, 1, 1, 1, wheel);
+    mesh(box, wood, .6, .9, 0, .07, .45, .07, object); mesh(drum(.05, .05, .3, 8).rotateZ(Math.PI / 2), brass, .55, 1.13, 0, 1, 1, 1, object); mesh(round, cream, .72, 1.25, 0, .15, .2, .15, object);
+    let turn = 0, last = 0;
+    return (amount, time) => { const dt = Math.max(0, Math.min(.1, time - last)); last = time; turn += dt * 4.5 * amount; wheel.rotation.z = -turn; };
+  });
+
   // A woven rug under the cradle.
   [[1.9, 0x8a4a3a], [1.6, 0xd9b36a], [1.25, 0x4f7c70], [.8, 0xf1e2c2]].forEach(([r, tint], i) => mesh(drum(r, r + .03, .022, 26), matte(tint), 0, .014 + i * .013, .4, 1, 1, .7));
 
   return { mug: mugHome, targets: props.targets, update(dt) { props.update(dt); }, reset() { mugHome.shown = true; props.reset(); } };
+}
+
+/**
+ * The things of the house, all still: mother's bed, a blanket chest, shelves of pots, herbs
+ * and onions from the beams, firewood, a broom and bucket, wool and a wooden horse, and the
+ * holly and ivy that English houses hung up at Christmas (there was no Christmas tree yet).
+ */
+function furnish(THREE, scene, kit) {
+  const { mesh, box, round, matte } = kit, wood = matte(0x8a5a34), dark = matte(0x5e3c28), linen = matte(0xfdf6e8), straw = matte(0xd9b36a), iron = matte(0x3f3d46);
+  const red = matte(0xc0423c), blue = matte(0x5a7fa8), green = matte(0x3f7a4a), ivy = matte(0x6a9a52), clay = matte(0xc0623c), teal = matte(0x7fa6a0), cream = matte(0xfaf0dc), mustard = matte(0xe4ac3e);
+  const drum = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n);
+  /** A sprig of holly: leaves round three red berries. */
+  const holly = (x, y, z, size = 1) => {
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .5; mesh(round, i % 2 ? green : ivy, x + Math.cos(a) * .11 * size, y + Math.sin(a) * .09 * size, z, .12 * size, .06 * size, .04 * size).rotation.z = a; }
+    for (const [dx, dy] of [[0, .025], [-.035, -.02], [.035, -.02]]) mesh(round, red, x + dx * size, y + dy * size, z + .045 * size, .032 * size, .032 * size, .032 * size);
+  };
+  // Garlands along the mantel, the wall beam and over the window.
+  for (let i = 0; i <= 12; i++) { const x = R.hearth[0] - 1.6 + i * .267; holly(x, 2.17 - .16 * Math.sin(Math.PI * (i % 4) / 4), R.hearth[1] + .68, .85); }
+  for (let i = 0; i <= 20; i++) holly(-5 + i * .5, 4.2 - .2 * Math.sin(Math.PI * (i % 5) / 5), R.back + .25, .9);
+  for (let i = 0; i <= 5; i++) holly(R.window.x - 1 + i * .4, R.window.y + R.window.tall / 2 + .3, R.back + .36);
+
+  // Mother's bed along the left wall, with a patchwork quilt.
+  const [bx, bz] = R.bed;
+  mesh(box, wood, bx, .34, bz, 1.5, .28, 2.7); mesh(box, linen, bx, .56, bz, 1.4, .2, 2.55);
+  for (const z of [-1.4, 1.4]) { const head = z < 0; mesh(box, dark, bx, head ? .75 : .45, bz + z, 1.6, head ? 1.5 : .9, .12); for (const x of [-.78, .78]) mesh(round, wood, bx + x, head ? 1.55 : .95, bz + z, .1, .1, .1); }
+  mesh(round, linen, bx, .74, bz - .95, .55, .16, .28);
+  const patches = [red, blue, mustard, teal, cream];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) mesh(box, patches[(i * 2 + j) % 5], bx - .54 + i * .36, .68, bz - .42 + j * .36, .35, .07, .35);
+
+  // A blanket chest under the window, with folded cloths.
+  mesh(box, wood, 2.1, .32, -3.25, 1.7, .6, .7); mesh(box, dark, 2.1, .66, -3.25, 1.8, .1, .78); for (const x of [-.6, .6]) mesh(box, iron, 2.1 + x, .34, -2.89, .09, .62, .02); mesh(round, mustard, 2.1, .46, -2.88, .06, .08, .03);
+  [[blue, .76], [linen, .87], [red, .98]].forEach(([tint, y], i) => mesh(box, tint, 1.85 + i * .03, y, -3.25, .75 - i * .08, .11, .5));
+  mesh(round, teal, 2.65, .92, -3.25, .18, .2, .18); mesh(drum(.07, .1, .16), teal, 2.65, 1.15, -3.25);
+
+  // Shelves on both side walls with plates and pots.
+  for (const s of [-1, 1]) {
+    const z = s < 0 ? -2.1 : -1.1;
+    for (const [row, y] of [[0, 1.85], [1, 2.75]]) {
+      mesh(box, wood, s * (R.half - .22), y, z, .42, .08, 2);
+      for (let i = 0; i < 4; i++) {
+        const at = z - .7 + i * .47, x = s * (R.half - .26), tint = [blue, clay, teal, mustard][(i + row + (s > 0)) % 4];
+        if ((i + row) % 2) { mesh(drum(.23, .23, .05, 18).rotateZ(Math.PI / 2), cream, s * (R.half - .1), y + .27, at); mesh(new THREE.TorusGeometry(.17, .02, 5, 18).rotateY(Math.PI / 2), tint, s * (R.half - .14), y + .27, at); }
+        else { mesh(round, tint, x, y + .19, at, .15, .16, .15); mesh(drum(.07, .09, .12), tint, x, y + .39, at); }
+      }
+    }
+  }
+
+  // Herbs, onions and a copper pan hanging from the middle beam.
+  [[-3.9, 0], [-3.1, 1], [3, 0], [3.7, 2], [4.4, 1]].forEach(([x, kind]) => {
+    const y = R.height - .55, z = -.2;
+    mesh(box, cream, x, y - .05, z, .02, .35, .02);
+    if (kind === 0) for (let j = 0; j < 6; j++) mesh(round, j % 2 ? green : ivy, x + .09 * Math.cos(j), y - .45 - .06 * (j % 3), z + .09 * Math.sin(j), .08, .2, .08);
+    else if (kind === 1) for (let j = 0; j < 6; j++) mesh(round, j % 2 ? clay : straw, x + (j % 2 ? .08 : -.08), y - .3 - j * .11, z, .1, .09, .1);
+    else { mesh(drum(.3, .26, .14, 18).rotateX(Math.PI / 2), clay, x, y - .55, z); mesh(box, iron, x, y - .25, z, .05, .4, .03); }
+  });
+
+  // Firewood beside the hearth, a broom and a bucket.
+  for (const [x, y] of [[0, .13], [.27, .13], [.54, .13], [.13, .35], [.4, .35], [.27, .57]]) { mesh(drum(.13, .13, .8, 8).rotateX(Math.PI / 2), wood, .1 + x, y, -3.3); mesh(drum(.09, .09, .02, 8).rotateX(Math.PI / 2), straw, .1 + x, y, -2.89); }
+  const broom = addGroup(THREE, scene, 'Broom', 4.95, 0, -3.3); broom.rotation.z = -.12;
+  mesh(drum(.035, .04, 1.9, 7), wood, 0, 1.25, 0, 1, 1, 1, broom); mesh(drum(.08, .24, .55, 10), straw, 0, .3, 0, 1, 1, .7, broom);
+  mesh(drum(.3, .24, .4), wood, 4.55, .2, -.75); mesh(new THREE.TorusGeometry(.29, .025, 5, 18).rotateX(Math.PI / 2), iron, 4.55, .34, -.75);
+
+  // In front: a basket of wool and a little wooden horse.
+  mesh(drum(.45, .34, .34, 16), matte(0xc8965a), -2.25, .17, 2.35); mesh(new THREE.TorusGeometry(.45, .045, 6, 20).rotateX(Math.PI / 2), wood, -2.25, .34, 2.35);
+  [[-2.4, .43, 2.28, red], [-2.1, .44, 2.4, blue], [-2.25, .55, 2.45, cream], [-1.6, .15, 2.75, mustard]].forEach(([x, y, z, tint]) => { mesh(round, tint, x, y, z, .16, .16, .16); mesh(new THREE.TorusGeometry(.162, .012, 4, 14), linen, x, y, z).rotation.set(.8, .5, 0); });
+  const horse = addGroup(THREE, scene, 'Toy horse', -.75, 0, 2.55, .5), paint = matte(0xb8743c);
+  mesh(box, dark, 0, .07, 0, .75, .06, .32, horse); for (const x of [-.26, .26]) for (const z of [-.14, .14]) mesh(drum(.07, .07, .05, 12).rotateX(Math.PI / 2), red, x, .07, z * 1.25, 1, 1, 1, horse);
+  for (const x of [-.2, .2]) mesh(box, paint, x, .22, 0, .08, .26, .12, horse);
+  mesh(box, paint, 0, .42, 0, .58, .2, .18, horse); mesh(box, paint, .27, .6, 0, .13, .32, .13, horse).rotation.z = -.35; mesh(box, paint, .39, .73, 0, .26, .14, .13, horse); mesh(box, dark, .24, .68, 0, .06, .3, .15, horse).rotation.z = -.35; mesh(box, red, -.02, .535, 0, .22, .04, .2, horse);
 }
 
 /** A quart pot of brown glazed clay, its foot at the origin. */
