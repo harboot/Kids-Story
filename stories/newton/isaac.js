@@ -2,9 +2,11 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { approach, createReaction, lambert } from './props.js';
 
+const ROLL = .8, PILLOW = .3;
+
 /**
- * Baby Isaac in his wooden cradle: swaddled, his head on a pillow at the -x end, his face
- * turned up to the reader. A scene sets `open` (eyes), `wave` (both little hands), `yawn`
+ * Baby Isaac in his wooden cradle: swaddled, his head on a pillow at the -x end, lying a
+ * little on his side toward the reader. A scene sets `open` (eyes), `wave` (both little hands), `yawn`
  * and `rock` (0..1); a tap giggles and wiggles.
  */
 export function createCradle(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
@@ -22,9 +24,14 @@ export function createCradle(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound =
   mesh(new THREE.CylinderGeometry(.62, .62, .55, 14, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), lambert(THREE, 0x9a6438, { side: THREE.DoubleSide }), -.82, 1.04, 0, 1, .95, 1, rocker);
   mesh(box, linen, 0, .48, 0, 2, .16, 1, rocker); mesh(round, linen, -.66, .64, -.05, .42, .18, .42, rocker);
   // Swaddled body with a red blanket and a yellow band.
-  const bundle = addGroup(THREE, rocker, 'Swaddled baby', .2, .7, 0);
+  const bundle = addGroup(THREE, rocker, 'Swaddled baby', .2, .7, 0); bundle.rotation.x = ROLL;
   mesh(round, linen, -.18, 0, 0, .42, .22, .3, bundle); mesh(round, wool, .2, -.02, 0, .62, .23, .36, bundle); mesh(new THREE.TorusGeometry(.245, .04, 6, 18).rotateY(Math.PI / 2), band, .12, -.02, 0, 1, 1, 1.45, bundle);
-  const head = addGroup(THREE, rocker, 'Baby head', -.5, .9, .05); head.rotation.set(-.55, .18, .1);
+  // The crown points to the head end (-x), a little raised by the pillow; the face looks the
+  // same way as the chest. `head` turns about its own neck axis.
+  const crown = new THREE.Vector3(-Math.cos(PILLOW), Math.sin(PILLOW), 0), front = new THREE.Vector3(0, Math.cos(ROLL), Math.sin(ROLL));
+  front.addScaledVector(crown, -front.dot(crown)).normalize();
+  const neck = addGroup(THREE, rocker, 'Baby neck', -.5, .9, .08), head = addGroup(THREE, neck, 'Baby head');
+  neck.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(crown, front), crown, front));
   mesh(round, skin, 0, 0, 0, .3, .29, .27, head);
   mesh(round, linen, 0, .09, -.07, .33, .28, .27, head); mesh(new THREE.TorusGeometry(.25, .03, 6, 22, Math.PI * 1.25).rotateZ(-.4), linen, 0, .02, .13, 1, 1.05, 1, head);
   mesh(round, matte(0xb0713c), .03, .235, .16, .07, .05, .05, head);
@@ -52,7 +59,7 @@ export function createCradle(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound =
       for (const eye of eyes) eye.scale.y = Math.max(.12, open * (1 - .85 * yawn));
       mouth.scale.set(1 - .35 * yawn + .35 * tapped, 1 + 2.6 * yawn + .9 * tapped, 1);
       for (const { arm, s } of hands) { arm.rotation.z = -.3 + .45 * wave * Math.sin(beat * 1.1 + s); arm.rotation.x = s * (-1.05 + 1.1 * wave); }
-      head.rotation.y = .18 + .2 * wave * Math.sin(beat * .5) + .05 * Math.sin(time * .9);
+      head.rotation.y = .2 * wave * Math.sin(beat * .5) + .05 * Math.sin(time * .9);
       bundle.scale.y = 1 + .025 * Math.sin(time * 2);
     },
     reset() { react.reset(); time = beat = open = wave = yawn = rock = 0; cradle.open = cradle.wave = cradle.yawn = cradle.rock = 0; cradle.update(0); },
