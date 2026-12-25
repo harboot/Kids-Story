@@ -40,6 +40,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 ### Scene 1: The Tiny Baby (`tiny-baby`)
 
+- Bayi kecil (`BABY_SIZE`); buaian dan kamera tetap.
 - Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Ketukan pada bayi bergantian: cerita cangkir, lalu tawa.
 - Badan dan kepala bayi searah dan sedikit miring ke pembaca (`ROLL`, `PILLOW` di `isaac.js`): permintaan pengguna
   (2026-12-25); kepala tidak boleh diputar sendiri.
@@ -80,10 +81,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Jupiter dan Venus kecil seperti titik sampai teleskop mengarah ke sana. Ketukan cerita mengarahkan teleskop ke
   Venus lalu kembali ke Jupiter. Planet tinggi dan jauh di langit (permintaan pengguna 2026-12-25).
-- Ketuk teleskop: pandangan bulat, bergiliran Jupiter, Venus, Saturnus.
+- Ketuk teleskop: kamera mendekat pelan (`PEEK_CINEMATIC`), lingkaran menutup pelan; pandangan bulat, bergiliran Jupiter, Venus, Saturnus.
 
 ### Scene 9: The Big Question (`question`)
 
+- Meja besar (`createStudy` `wide`), buku raksasa (`BOOK_SIZE`), orbit besar dekat plafon (`ORRERY_SIZE`).
 - Memakai kamar dari `study.js` (debu sinar dimatikan). Buku datang dari mesin cetak; ketukan cerita mempercepat
   planet dan menerbangkan satu halaman, lalu kembali seperti semula.
 
@@ -91,13 +93,14 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Kebun `orchard.js` versi siang (`day`). Kenangan di langit muncul satu per satu; ketukan cerita menghilangkannya
   lalu memunculkannya lagi.
+- Kenangan melayang dekat, di depan pohon besar (`MEMORY_SIZE`), agar tidak tertutup (pengguna 2026-12-26).
 - Banyak gelembung tanda tanya: Isaac suka bertanya "why?" (permintaan pengguna 2026-12-25).
 
 ## Penutup dan AR
 
-- AR (`ar-adapter.js`, `createNewtonAR`) dibuka dari scene 10 selama halaman penutup belum ada: Bumi kecil melayang,
-  Isaac dan pohon apel besar di atasnya, Bulan mengitari Bumi (permintaan pengguna, 2026-12-25). Tanpa ketukan dan suara.
+- Halaman penutup (`full-story`, `reading.js`): kisah hidup, fakta nyata, sumber.
+- AR (`ar-adapter.js`) dibuka hanya dari halaman penutup: Bumi kecil, Isaac dan pohon apel, Bulan.
 
 ## Belum dikerjakan
 
-- Halaman penutup (pindahkan AR ke `full-story`) dan thumbnail (sampul bersama dipakai sementara).
+- Thumbnail.
