@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Isaac suka sekali membuat sesuatu. Saat angin berhenti, Miller si tikus kecil berlari di dalam roda, dan baling-balingnya berputar lagi!' },
     lanterns: { title: 'Lentera di Langit',
       text: 'Pada suatu malam yang gelap, Isaac mengikatkan lentera ke layang-layangnya. Lihat, ia terbang tinggi! Orang-orang mengira itu komet.' },
+    sheep: { title: 'Domba yang Kabur',
+      text: 'Isaac seharusnya menjaga domba, tetapi ia asyik dengan bukunya. Aduh, domba-dombanya kabur!' },
   },
 });
