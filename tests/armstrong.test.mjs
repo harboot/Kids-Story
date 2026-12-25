@@ -11,12 +11,13 @@ import { MODEL_INTRO, MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRI
 import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO, WINGS_POSE, WINGS_STEPS as WS, champAt, openTownGround, townGround } from '../stories/armstrong/wings-scene.js';
 import { ROCKET_INTRO, ROCKET_POSE, ROCKET_STEPS as RS, TRICKS as ROCKET_TRICKS, TRICK_CINEMATICS as ROCKET_CINEMATICS, dryGround, openDryGround, rocketAt } from '../stories/armstrong/rocket-scene.js';
 import { GEMINI_INTRO, GEMINI_POSE, GEMINI_STEPS as GS, TRICKS as GEMINI_TRICKS, TRICK_CINEMATICS as GEMINI_CINEMATICS, spinAt } from '../stories/armstrong/gemini-scene.js';
+import { TRAINER_INTRO, TRAINER_POSE, TRAINER_STEPS as TS, TRICKS as TRAINER_TRICKS, TRICK_CINEMATICS as TRAINER_CINEMATICS, houGround, neilAt, openHouGround, trainerAt } from '../stories/armstrong/trainer-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet|trainer|chute|chief|mechanic-\d+|medic|engineer-[ab]|cameraman|waiter|kid-a|ambulance|balloon|sock|longhorn|armadillo|cap|desk|sky-[abc])$/ });
 checkMergeSafety(story);
-for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini']) checkColorMerge(story, id);
+for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
   assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
@@ -190,6 +191,39 @@ test('gemini: floating, a twirl and the Moon take turns, and everything settles 
     let up = 0, turned = 0; for (let i = 0; i < GEMINI_TRICKS[name].end * 10 - 5; i++) { b.run(.1); up = Math.max(up, neil.position.y); turned = Math.max(turned, Math.abs(pair.rotation.z)); if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.equal(up > .3, name === 'float'); assert.equal(turned > 2, name === 'twirl');
     b.run(1.2); assert.ok(Math.abs(neil.position.y) < .01 && Math.abs(pair.rotation.z) < 1e-6);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`moon-trainer: the cameras clear the hangars, the truck and everybody else (scale ${scale})`, () => {
+  assertCameraClear(TRAINER_INTRO, openHouGround, 40, scale, TRAINER_POSE);
+  for (const plan of Object.values(TRAINER_CINEMATICS)) assertCameraClear(plan, houGround, 30, scale, TRAINER_POSE);
+});
+
+test('moon-trainer: up, tipping, out on the parachute and down safely; twice', () => {
+  const b = open(5), neil = b.find('Neil'), pilot = b.find('Trainer Neil at the window'), trainer = b.find('Trainer'), chute = b.find('Parachute'), truck = b.find('Fire truck');
+  let last = neilAt(TS.eject);
+  for (let t = TS.eject; t <= TS.float[1]; t += .05) { const at = neilAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .6, `no jump at ${t}`); last = at; }
+  assert.ok(neilAt(TS.float[1]).y === 0 && Math.abs(trainerAt(TS.settle).y) < .3);
+  for (let play = 0; play < 2; play++) {
+    b.run(2.6); assert.ok(pilot.visible && !neil.visible && trainer.position.y > 2, 'flying');
+    b.run(1.9); assert.ok(Math.abs(trainer.rotation.z) > .25, 'it tips');
+    b.run(2); assert.ok(neil.visible && !pilot.visible && chute.visible && neil.position.y > 5, 'on the parachute');
+    b.run(TS.settle - 6.5 + .2); assert.ok(neil.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02 && trainer.position.y === 0);
+    b.scene.reset(); assert.ok(truck.position.x > 10 && !chute.visible);
+  }
+  b.loader.unload();
+});
+
+test('moon-trainer: Moon hops, the flying cap and the Moon take turns, and Neil ends in the middle', () => {
+  const b = open(5), hero = b.target('neil'), neil = b.find('Neil'), cap = b.find('Officer cap');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(TS.settle + 1); const home = cap.position.clone();
+  for (const name of [...TRAINER_TRICKS.order, TRAINER_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), TRAINER_CINEMATICS[name]); hero.onTap({});
+    let up = 0, gone = 0; for (let i = 0; i < TRAINER_TRICKS[name].end * 10 - 5; i++) { b.run(.1); up = Math.max(up, neil.position.y); gone = Math.max(gone, cap.position.distanceTo(home)); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(up > .6, name === 'hop'); assert.equal(gone > 1, name === 'cap');
+    b.run(1.2); assert.ok(Math.abs(neil.position.y) < .01 && Math.hypot(neil.position.x, neil.position.z) < .02 && cap.position.distanceTo(home) < .01);
   }
   b.loader.unload();
 });

@@ -54,3 +54,15 @@ export const DESERT_FOLK = Object.freeze([
   { id: 'kid-1', look: townLook('child', 2, '#e8503a'), path: circle(-6.6, 9.4, 1), speed: 1.8, does: 'fly' },
   { id: 'kid-2', look: townLook('child', 3, '#f0c030'), at: [6.4, 9.2], yaw: -2.6, does: 'cheer' },
 ]);
+// Houston, May 1968: the ground crew round the landing pad, out of the way of the trainer.
+export const HOUSTON_FOLK = Object.freeze([
+  { id: 'chief', look: townLook('man', 1, '#3f6a9a', { dress: 'crew', hat: 0xffffff }), at: [6.4, -2.4], yaw: -1, does: 'point' },
+  { id: 'mechanic-1', look: townLook('man', 0, '#5a8a5a', { dress: 'crew' }), at: [-9.2, -2.2], yaw: 1, habit: 'hammer' },
+  { id: 'mechanic-2', look: townLook('man', 3, '#8a8e98', { dress: 'crew', hat: 0xd8452e }), path: [[-9.6, 3], [-13, 3.4], [-12.6, 7], [-9.4, 7]], speed: .9, holds: 'crate' },
+  { id: 'medic', look: townLook('woman', 0, '#ffffff'), at: [9.2, 2.8], yaw: -1.6, holds: 'basket' },
+  { id: 'engineer-a', look: townLook('man', 2, '#f4f0e4', { dress: 'man' }), at: [-2.6, 10.4], yaw: Math.PI, holds: 'paper', seated: true },
+  { id: 'engineer-b', look: townLook('woman', 2, '#2f8f8a'), at: [2.8, 10.8], yaw: Math.PI, holds: 'paper' },
+  { id: 'cameraman', look: townLook('man', 4, '#8a6a3a'), at: [9.6, 7.2], yaw: -2.5, does: 'lift' },
+  { id: 'waiter', look: townLook('woman', 3, '#e86a8a'), path: [[8.8, -5.6], [12.4, -5.2], [12.2, -2.4], [9, -2.6]], speed: .7, holds: 'tray' },
+  { id: 'kid-a', look: townLook('child', 2, '#3f9ad8'), path: circle(-5.8, 9.6, 1), speed: 1.8, does: 'fly' },
+]);
