@@ -7,6 +7,7 @@ import { createPollenScene } from './pollen-scene.js';
 import { createRainScene } from './rain-scene.js';
 import { createSharingScene } from './sharing-scene.js';
 import { createFanningScene } from './fanning-scene.js';
+import { createWaxScene } from './wax-scene.js';
 import id from './lang/id.js';
 
 export default {
@@ -22,6 +23,7 @@ export default {
       { id: 'rain', build: createRainScene },
       { id: 'sharing', build: createSharingScene },
       { id: 'fanning', build: createFanningScene },
+      { id: 'wax', build: createWaxScene },
     ] };
   },
 };
