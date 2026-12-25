@@ -19,12 +19,12 @@ import { createPerson } from './people.js';
 import { TAU, lerp } from './props.js';
 import { HOME_FOLK } from './visitors.js';
 
-// Scene 2, "A Room Full of Planes" (about 1939): Neil glues a plane at his bench by lamplight and
-// holds it up; one after another his models appear under the ceiling, until the room is full. Every
+// Scene 2, "A Room Full of Planes" (about 1939): Neil glues a plane together in his hands, part by
+// part, while nothing hangs in the room yet. He holds it up, and only then his models appear one by one under the ceiling, until the room is full. Every
 // tap on Neil is the next game: a flight round the room, a test before the fan, a greeting to the Moon.
 export const MODEL_LAYOUT = Object.freeze({ neil: Object.freeze({ x: 0, z: 0, yaw: .1 }), start: Object.freeze([-4.5, -3.2]) });
 const L = MODEL_LAYOUT;
-export const MODEL_STEPS = Object.freeze({ glue: [0, 3.2], show: [3.4, 5], run: [5, 7], fill: [4.4, 10.4], look: [7.2, 10.8], cheer: [11.6, 12.9], settle: 13.7 });
+export const MODEL_STEPS = Object.freeze({ glue: [.2, 4.9], show: [5, 6.4], run: [6.5, 8.3], fill: [6.5, 11.9], look: [8.5, 11.9], cheer: [12.2, 13.1], settle: 13.9 });
 const S = MODEL_STEPS;
 const folkGround = crowdGround(HOME_FOLK);
 export const roomGround = (x, z) => Math.max(homeGround(x, z), folkGround(x, z));
@@ -33,12 +33,13 @@ export const MODEL_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [.2, 3.1, -6], angle: .1, distance: 6.6, height: -.2 }, // the Moon looks in
-    { t: 2.6, look: [-4.4, 1.6, -3.7], angle: 1, distance: 3.7, height: .9 }, // glue and balsa wood
-    { t: 4.6, look: [-4.2, 1.9, -3.2], angle: .85, distance: 4, height: .7 }, // it is ready
-    { t: 7, look: [-.6, 2.4, -1.4], angle: .25, distance: 6.6, height: .3 }, // one plane, two planes …
-    { t: 9.4, look: [0, 3.3, -1.6], angle: -.2, distance: 8.2, height: -.7 }, // … a room full of them
-    { t: 11, look: [0, 2.7, -.8], angle: 0, distance: 8, height: -.2 },
-    { t: 12.6, look: [0, 1.5, 0], angle: .1, distance: 5.2, height: .9 },
+    { t: 2, look: [-4.2, 1.4, -3.4], angle: .95, distance: 3.5, height: .8 }, // body, wings, tail, propeller
+    { t: 4.6, look: [-4.2, 1.45, -3.4], angle: .85, distance: 3.4, height: .7 },
+    { t: 6, look: [-4.1, 1.9, -3.1], angle: .75, distance: 4.1, height: .6 }, // it is ready!
+    { t: 8, look: [-.6, 2.4, -1.4], angle: .25, distance: 6.6, height: .3 }, // one plane, two planes …
+    { t: 10, look: [0, 3.3, -1.6], angle: -.2, distance: 8.2, height: -.7 }, // … a room full of them
+    { t: 11.5, look: [0, 2.7, -.8], angle: 0, distance: 8, height: -.2 },
+    { t: 12.9, look: [0, 1.5, 0], angle: .1, distance: 5.2, height: .9 },
   ],
 });
 export const TRICKS = Object.freeze({ order: Object.freeze(['glider', 'fan', 'moon']),
@@ -52,6 +53,7 @@ export const TRICK_CINEMATICS = Object.freeze({
   moon: view(8.7, { t: 1.8, look: [.3, 2.5, -2.4], angle: .35, distance: 6.6, height: .2 }, { t: 5.6, look: [.4, 2.7, -3], angle: .3, distance: 6.6, height: 0 }),
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
+const BUILD = 2.05; // he turns a little to us while he builds
 const toFan = Math.atan2(...HOME_PLACES.fan), toMoon = Math.PI - .06;
 /** The model's flight round the room at u (0..1): from his hand, twice about, and back. */
 function glide(u, out) {
@@ -68,39 +70,43 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   const friends = createBedroomFriends(THREE, scene, kit, { sound }), crowd = createCrowd(THREE, scene, kit, HOME_FOLK, { sound });
   const neil = createPerson(THREE, scene, kit, 'maker', { ...L.neil, sound });
   const toy = addGroup(THREE, scene, 'Newest plane'), sparkles = createSparkles(THREE, scene, { count: 60 });
-  createModelPlane(THREE, kit, toy, 0); toy.rotation.order = 'YXZ';
+  const pieces = createModelPlane(THREE, kit, toy, 0, { parts: true }); toy.rotation.order = 'YXZ';
   const run = createPathMover([[L.start[0], 0, L.start[1]], [-2.6, 0, -2.2], [-.7, 0, -1], [0, 0, 0]]);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
   const ready = () => clock.settled && !trick.active;
-  let next = 0, now = TRICKS.order[0], heading = Math.PI, popped = 0, nose = L.neil.yaw;
+  let next = 0, now = TRICKS.order[0], heading = BUILD, popped = 0, glued = 0, nose = L.neil.yaw;
   const here = new THREE.Vector3(), ahead = new THREE.Vector3();
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
-  /** The newest plane over his hands; `up` 0..1 raises it. */
-  function holdUp(up, t) {
+  /** How many parts of the newest plane are in place (0..4); each one floats down to its spot. */
+  function glue(count) { pieces.forEach((piece, i) => { const k = smooth(Math.max(0, Math.min(1, count - i))); piece.visible = k > .01; piece.scale.setScalar(.001 + k); piece.position.y = .5 * (1 - k); }); }
+  /** The newest plane in his hands (`work` 0..1: before his chest, while he builds it); `up` 0..1 raises it. */
+  function holdUp(up, t, work = 0) {
     const { x, z, yaw } = neil.travel;
-    toy.visible = up > .02; toy.scale.setScalar(.001 + .8 * up);
-    toy.position.set(x + Math.sin(yaw) * .55, lerp(1, 2.3, up) + .05 * Math.sin(t * 3) * up, z + Math.cos(yaw) * .55); toy.rotation.set(-.1 * up, yaw, .16 * Math.sin(t * 2.2) * up);
+    const shown = Math.max(up, work); toy.visible = shown > .02; toy.scale.setScalar(.001 + .8 * shown);
+    toy.position.set(x + Math.sin(yaw) * .55, lerp(1.12, 2.3, up) + .05 * Math.sin(t * 3) * up, z + Math.cos(yaw) * .55); toy.rotation.set(-.1 * up, yaw, .16 * Math.sin(t * 2.2) * up);
   }
-  function calm() { toy.visible = false; resetTravel(neil.travel); neil.update(0); Object.assign(friends.state, { finished: FLEET.length, wind: 0, moon: 0 }); }
+  function calm() { toy.visible = false; glue(pieces.length); resetTravel(neil.travel); neil.update(0); Object.assign(friends.state, { finished: FLEET.length, wind: 0, moon: 0 }); }
 
   function opening(t, dt) {
     const way = run.progress(smooth(part(t, S.run)));
-    // At his bench, over to the rug, then round to us.
-    const facing = t < S.run[0] ? Math.PI : t < S.run[1] - .3 ? way.yaw : L.neil.yaw;
-    heading = t < S.show[0] ? Math.PI : t < S.run[0] ? turnToward(heading, .9, dt) : turnToward(heading, facing, dt);
+    // Beside his bench, over to the rug, then round to us.
+    const facing = t < S.run[0] ? BUILD : t < S.run[1] - .3 ? way.yaw : L.neil.yaw;
+    heading = t < S.show[0] ? BUILD : t < S.run[0] ? turnToward(heading, .9, dt) : turnToward(heading, facing, dt);
     Object.assign(neil.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, weave: hold(t, [S.glue[0] - 1, S.glue[1]], .4), walk: hold(t, [S.run[0], S.run[1] - .3], .3), cheer: hold(t, S.cheer, .6), lift: Math.max(hold(t, S.show, .6), hold(t, S.look, .7)) });
-    holdUp(neil.travel.lift, t);
+    const parts = part(t, [S.glue[0] + .5, S.glue[1] - .3]) * pieces.length;
+    glue(parts); holdUp(neil.travel.lift, t, hold(t, [S.glue[0], S.show[0] + .4], .4));
+    if (Math.floor(parts) > glued) { glued = Math.floor(parts); sound('pop'); sparkle(toy.position.x, toy.position.y, toy.position.z, glued === pieces.length ? 0xffd23a : 0xffffff, glued === pieces.length ? 22 : 6); }
     friends.state.finished = part(t, S.fill) * FLEET.length; friends.state.moon = hold(t, [.3, 1.8], .5);
     const count = Math.ceil(friends.state.finished - .3);
     if (count > popped) { popped = count; const [x, z, thread] = FLEET[count - 1]; sound('pop'); sparkle(x, ROOM.height - thread, z, 0xffe890, 5); }
     if (clock.passed(.1)) sound('night');
-    if (clock.passed(1.2)) sound('tinker');
+    if (clock.passed(.9) || clock.passed(2.9)) sound('tinker');
     if (clock.passed(S.show[0])) sound('yes');
     if (clock.passed(S.run[0])) sound('steps');
     if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.5, 0, 0xffd23a); }
@@ -143,7 +149,7 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   }
   function reset() {
     for (const thing of [clock, trick, neil, crowd, friends]) thing.reset();
-    sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = Math.PI; popped = 0; calm(); update(0);
+    sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = BUILD; popped = glued = 0; calm(); update(0);
   }
   calm(); friends.update(0); mergeColoredParts(THREE, scene); // while every model is shown
   reset();

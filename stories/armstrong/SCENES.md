@@ -31,12 +31,14 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 1936, Warren, Ohio: Neil sekitar enam tahun naik Ford Trimotor bersama ayahnya, yang ketakutan. Permainan di lapangan adalah rekaan.
 - `flight.js` (tanpa THREE): rute pesawat `flightAt(u)`, dan `besideKeys` membuat kunci kamera yang terbang di samping jendela kanan. Mengubah rute berarti mengubah keduanya sekaligus.
 - Pesawat terbang rendah di atas landasan (z -13,5, sayap sampai z -8,5) dan ladang di belakangnya: jangan taruh benda tinggi di sana.
-- Neil dan Ayah di jendela adalah model kecil terpisah di `tin-goose.js` (`aboard`); tokoh aslinya disembunyikan selama terbang.
+- Neil dan Ayah di jendela adalah model kecil terpisah di `tin-goose.js` (`aboard`); tokoh aslinya disembunyikan selama terbang. Mereka duduk di jendela belakang (`GOOSE.seats`) supaya sayap tidak pernah menutupi mereka.
+- `air-show.js`: pesawat lain, sebagian parkir di dalam putaran pesawat besar, sebagian terbang di atasnya (y 14 ke atas; kamera pembuka naik sampai sekitar 9,5).
 
 ### Scene 2: A Room Full of Planes (`model-planes`)
 
 - Sekitar 1939, malam di kamar Neil. Kamar terbuka di depan (`ROOM` di `bedroom.js`); benda di lantai tetap di belakang z 2,6 karena kamera melihat dari depan.
 - `FLEET` di `bedroom-friends.js` menentukan tempat pesawat gantung dan urutan munculnya; `state.finished` menghitung yang sudah jadi, `state.wind` angin kipas.
+- Tidak ada pesawat gantung sebelum Neil selesai merakit pesawat di tangannya (permintaan pengguna): `fill` mulai setelah `show`. Bagian pesawat itu berupa grup (`parts` di `createModelPlane`).
 - `mergeColoredParts` dijalankan saat semua pesawat terlihat, sebelum `reset`.
 - `end` di `TRICKS` harus setelah pose terakhir selesai memudar (akhir `cheer` + 0,65), kalau tidak lengan tersentak.
 
