@@ -28,9 +28,18 @@ export const LOOKS = Object.freeze({
   father: { name: 'Father', kind: 'man', height: 2.32, headSize: 1.18, skin: '#eab695', hair: '#6a5a4e', hairStyle: 'side_parted', eyes: '#3a5a6a', beard: '#7a6a5e', top: 0x2f3444, bottom: 0x2a2c36, vest: 0x7a3a3e, tie: 0x1e1c24, reactions: ['wave', 'clap'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.04, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x3f7a78, bottom: 0x2e5a5a, reactions: ['heart', 'clap'] },
   katharine: { name: 'Katharine', kind: 'girl', height: 1.6, headSize: 1.5, skin: '#f6ccac', hair: '#5e3a26', hairStyle: 'long', eyes: '#4a6a9a', top: 0xd8687a, bottom: 0x4a3a44, reactions: ['clap', 'wave'] },
+  // Scene 2, about 1882: Orville eleven, Wilbur fifteen, Katharine eight, and their neighbours.
+  maker: { name: 'Orville', kind: 'boy', height: 1.86, headSize: 1.36, skin: '#f4c8a6', hair: '#8a4f2a', hairStyle: 'side_parted', eyes: '#4a7a9a', top: 0xe8b04a, bottom: 0x6a4a34, socks: 0x7a2e2e, braces: 0x4a2e1e, tie: 0xc2463a, reactions: ['wave', 'hop'] },
+  reader: { name: 'Wilbur', kind: 'boy', height: 2.1, headSize: 1.26, skin: '#f0c2a0', hair: '#5a3a24', hairStyle: 'short', eyes: '#4a6a8a', top: 0xf4ead4, bottom: 0x4a5a78, socks: 0x2e2c38, braces: 0x8a4a2e, tie: 0x3f6a9a, reactions: ['wave', 'gaze'] },
+  sister: { name: 'Katharine', kind: 'girl', height: 1.66, headSize: 1.42, skin: '#f6ccac', hair: '#5e3a26', hairStyle: 'long', eyes: '#4a6a9a', top: 0xd8687a, bottom: 0x4a3a44, reactions: ['wave', 'hop'] },
+  rose: { name: 'Rose', kind: 'girl', height: 1.7, headSize: 1.4, skin: '#8a5a3c', hair: '#241814', hairStyle: 'bun', eyes: '#3a2418', top: 0xe8a83a, bottom: 0x5a3a2a, reactions: ['hop', 'wave'] },
+  sam: { name: 'Sam', kind: 'boy', height: 1.74, headSize: 1.4, skin: '#f2c8a8', hair: '#d8a050', hairStyle: 'short', eyes: '#4a80a0', top: 0x7ab0d0, bottom: 0x5a5a40, socks: 0x3a3a44, braces: 0x5a3a24, tie: 0x8a5a9a, hat: 0xe8c878, reactions: ['wave', 'hop'] },
+  tom: { name: 'Tom', kind: 'boy', height: 1.7, headSize: 1.42, skin: '#c98e66', hair: '#2e1e18', hairStyle: 'short', eyes: '#3a2a1e', top: 0xd86a4a, bottom: 0x3f5a6a, socks: 0x4a3a34, braces: 0x3a2a20, tie: 0xe8c040, hat: 0x8a5a3a, reactions: ['hop', 'wave'] },
+  neighbour: { name: 'Neighbour', kind: 'woman', height: 2.1, headSize: 1.16, skin: '#f0c0a0', hair: '#a86a3a', hairStyle: 'bun', eyes: '#4a7a5a', top: 0x7a6ab0, bottom: 0x5a4a8a, reactions: ['wave', 'clap'] },
+  grandpa: { name: 'Grandfather', kind: 'man', height: 2.2, headSize: 1.16, skin: '#eab898', hair: '#e8e4dc', hairStyle: 'side_parted', eyes: '#4a6a8a', beard: '#efebe2', top: 0x5a6a4a, bottom: 0x4a4038, vest: 0xb88a4a, tie: 0x8a3a34, hat: 0x5a4636, reactions: ['wave', 'clap'] },
 });
 
-export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sitting = false, sound = () => {} } = {}) {
+export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in The Wright Brothers: ${who}`);
   const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, male = kind === 'boy' || kind === 'man';
@@ -77,6 +86,9 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       mesh(round, matte(0x3a6aa8), 0, .235 * s, -.01 * s, .025 * s, .03 * s, .03 * s, joint('head'));
     } else { mesh(round, matte(0xe0b84a), 0, .16 * k, .13 * k, .026 * k, .03 * k, .016 * k, chest); for (let i = 0; i < 5; i++) mesh(round, matte(look.bottom), 0, (.1 - i * .055) * k, .136 * k, .013 * k, .013 * k, .01 * k, chest); }
   }
+  if (look.hat) { // a round straw or felt hat with a band
+    const hat = addGroup(THREE, joint('head'), 'Hat', 0, .22 * s, -.01 * s); mesh(new THREE.CylinderGeometry(.215 * s, .215 * s, .02 * s, 18), matte(look.hat), 0, 0, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.105 * s, .13 * s, .11 * s, 14), matte(look.hat), 0, .06 * s, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.128 * s, .134 * s, .03 * s, 14), matte(look.tie), 0, .025 * s, 0, 1, 1, 1, hat);
+  }
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
   const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
   const hit = createHitBox(THREE, object, { radius: height * .32, y: height * (sitting ? .45 : .55), name: `${look.name} hit area` });
@@ -87,7 +99,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
   let time = x + z, swing = 0;
 
   const person = {
-    id: who, name: look.name, object, body, rig, joint, hit, travel, height,
+    id, name: look.name, object, body, rig, joint, hit, travel, height,
     get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
     onTap() { tap.trigger(); sound('hello'); },
     update(dt) {
