@@ -58,6 +58,12 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `intestine-friends.js` — `set.part(k)` memisahkan kulit apel dari Pipo; `intestineGround` menjaga kamera di dalam lapangan.
 - Mulai scene ini Pipo emas (saluran `gold`); kulit apel menyusul di scene 9.
 
+### Scene 6: The Red River (`blood`)
+
+- `blood.js` — `createVessel` (sungai hidup: `at(x, z)`, `run` mengalirkan dunia, `rough` ombak) dan `createBoat` (sel darah merah).
+- Perahu dan Pipo digerakkan bersama lewat `sail({...})` di `blood-scene.js`.
+- `blood-friends.js` — benda ketuk di luar jarak putar kamera (`bloodGround`).
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
