@@ -8,13 +8,15 @@ import { IDEA_INTRO, IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_C
 import { ROOM } from '../stories/columbus/chartroom.js';
 import { COURT_INTRO, COURT_POSE, COURT_STEPS as CS, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/columbus/court-scene.js';
 import { HALL } from '../stories/columbus/court.js';
+import { SAIL_INTRO, SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
+import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|telescope|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -133,6 +135,25 @@ test('court: no, then yes; the bow, the agreement and the fanfare take turns', (
     assert.equal(hero.cinematic(), COURT_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(agreement.visible, name === 'scroll', name);
     b.run(COURT_TRICKS[name].end - 2);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`sail: the cameras clear the ships, the town and everybody (scale ${scale})`, () => {
+  for (const plan of [SAIL_INTRO, ...Object.values(SAIL_CINEMATICS)]) assertCameraClear(plan, sailGround, 30, scale, SAIL_POSE);
+});
+
+test('sail: the sails open and three ships set out; the sign, the compass and the farewell take turns', () => {
+  const b = open(4), hero = b.target('christopher'), sails = () => b.scene.scene.getObjectByName('Santa Maria').getObjectByName('Sails'), ship = () => b.find('Santa Maria');
+  b.run(.1); assert.ok(sails().scale.y < .2 && Math.abs(ship().position.z - PALOS_PLACES['santa-maria'][1]) < .01, 'furled, at anchor');
+  b.run(PS.settle + 1);
+  assert.ok(sails().scale.y > .99 && ship().position.z < PALOS_PLACES['santa-maria'][1] - 3.9 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
+  for (const name of SAIL_TRICKS.order) {
+    assert.equal(hero.cinematic(), SAIL_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(b.find('West arrow').visible, name === 'compass', name);
+    assert.equal(sails().scale.y < .5, name === 'signal', name);
+    b.run(SAIL_TRICKS[name].end - 2);
+    assert.ok(sails().scale.y > .99 && !b.find('Hand compass').visible);
   }
   b.loader.unload();
 });

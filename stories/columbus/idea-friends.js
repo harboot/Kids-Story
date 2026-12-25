@@ -5,7 +5,7 @@ import { TAU, chance, createPropSet, shapesOf } from './props.js';
 // the camera only looks in through the open front, so things stay behind z = 2.5.
 export const IDEA_PLACES = Object.freeze({
   table: Object.freeze([0, -2.2]), globe: Object.freeze([-3, -.7]), candle: Object.freeze([3, -.9]), cat: Object.freeze([3.4, 1.5]),
-  compass: Object.freeze([-3.3, 1.7]), telescope: Object.freeze([4.9, -4.6]), chest: Object.freeze([-6.6, 1.2]),
+  compass: Object.freeze([-3.3, 1.7]), hourglass: Object.freeze([4.9, -4.6]), chest: Object.freeze([-6.6, 1.2]),
 });
 /** Where the dots of the route run over the table map, from Portugal (east) to the west. */
 export const ROUTE = Object.freeze(Array.from({ length: 11 }, (_, i) => Object.freeze([1.25 - i * .25, 1.09, -2.2 + .34 * Math.sin(i * .55)])));
@@ -62,11 +62,13 @@ export function createIdeaFriends(THREE, scene, kit, { sound = () => {} } = {}) 
     return (k, t, phase, dt) => { turn += dt * 5 * k; needle.rotation.y = turn + .12 * Math.sin(t * 1.3); object.position.y = .25 * k * Math.sin(phase * .5) ** 2; };
   });
 
-  // A brass spyglass on three legs, looking out of the window.
-  set.prop('telescope', 'Spyglass', P.telescope, Math.PI - .6, { y: 1.8, radius: 1 }, 'clink', object => {
-    const { pipe } = own(object); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU, leg = pipe(DARK, Math.sin(a) * .3, .75, Math.cos(a) * .3, .04, .05, 1.6, 5); leg.rotation.set(-.22 * Math.cos(a), 0, .22 * Math.sin(a)); }
-    const tube = addGroup(THREE, object, 'Spyglass tube', 0, 1.62, 0), t = own(tube); t.pipe(GOLD, 0, 0, 0, .13, .13, 1.2, 10).rotation.x = Math.PI / 2; t.pipe(0xc89030, 0, 0, .7, .17, .17, .3, 10).rotation.x = Math.PI / 2; t.pipe(DARK, 0, 0, -.66, .09, .09, .2, 8).rotation.x = Math.PI / 2;
-    return (k, time, phase) => { tube.rotation.set(-.3 - .2 * k * Math.sin(phase * .5) ** 2, .5 * k * Math.sin(phase * .4), 0); };
+  // A sand glass on a tall stool: sailors measured their time with it.
+  set.prop('hourglass', 'Hourglass', P.hourglass, 0, { y: 1.3, radius: .9 }, 'clink', object => {
+    const { pipe } = own(object); pipe(DARK, 0, .5, 0, .34, .4, 1, 10);
+    const glass = addGroup(THREE, object, 'Sand glass', 0, 1.5, 0), g = own(glass);
+    for (const y of [-.46, .46]) g.pipe(WOOD, 0, y, 0, .3, .3, .08, 10); for (let i = 0; i < 3; i++) g.pipe(GOLD, Math.sin(i / 3 * TAU) * .25, 0, Math.cos(i / 3 * TAU) * .25, .02, .02, .9, 5);
+    g.pipe(0xbfe8f0, 0, .22, 0, .2, .03, .36, 10); g.pipe(0xbfe8f0, 0, -.22, 0, .03, .2, .36, 10); g.pipe(0xe0a050, 0, -.33, 0, .06, .17, .14, 10);
+    return (k, t, phase) => { glass.rotation.z = .5 * k * Math.sin(phase * .5); glass.position.y = 1.5 + .25 * k; };
   });
 
   // A sea chest full of charts and instruments.

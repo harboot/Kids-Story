@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Columbus ingin mencapai Asia dengan berlayar ke barat. Ia benar bahwa Bumi bulat, tetapi ia mengira Bumi jauh lebih kecil.' },
     court: { title: 'Tidak, Tidak, Ya!',
       text: 'Raja Portugal berkata tidak. Ratu dan raja Spanyol mula-mula juga menolak. Setelah bertahun-tahun, akhirnya mereka berkata ya!' },
+    sail: { title: 'Tiga Kapal Berangkat',
+      text: 'Niña, Pinta, dan Santa María membuka layar. Hampir sembilan puluh pelaut berangkat ke laut luas.' },
   },
 });

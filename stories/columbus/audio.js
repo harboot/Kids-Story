@@ -42,6 +42,12 @@ export const SOUNDS = Object.freeze({
   water: Array.from({ length: 16 }, (_, i) => tone(76 + i * 7 % 15, 70 + i * 7 % 15, .07, .014, i * .1, .006)),
   bark: [0, .3, .9].flatMap(at => [tone(62, 52, .13, .036, at, .008), noise(60, 50, .08, .02, at, 1, .005)]),
   flag: Array.from({ length: 6 }, (_, i) => noise(62, 74, .16, .02, i * .22, .8, .05)),
+  dawn: [...bell([72, 76, 79], .016, { step: .5, duration: 1.3 }), noise(56, 66, 2.6, .022, 0, .6, .9)],
+  sails: [noise(52, 80, 1.1, .03, 0, .6, .3), noise(60, 84, 1, .026, .5, .6, .3)],
+  bells: [0, .5, 1, 1.5].flatMap(at => [tone(79, 79, .5, .022, at, .005), tone(86, 86, .4, .014, at + .02, .005)]),
+  rope: Array.from({ length: 6 }, (_, i) => tone(45 + i % 2 * 3, 49 + i % 2 * 3, .16, .03, i * .28, .04)),
+  hen: Array.from({ length: 7 }, (_, i) => tone(76 + i % 3 * 3, 70, .08, .026, i * .19, .008)),
+  anchor: [tone(52, 40, .5, .036, 0, .01), ...bell([64, 71], .02, { step: .14, duration: .8 })],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 
