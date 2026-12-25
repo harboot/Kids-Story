@@ -38,6 +38,7 @@ export const REST = Object.freeze({
   open: 0, glow: 0, // mouth open, shining with energy
   soft: 0, // chewed: he wobbles like jelly, his peel is paler and his leaves hang down
   gold: 0, // golden Pipo, the sugar and vitamins that go on into the blood (from scene 5)
+  brown: 0, // the leftover of scene 9: brown all over, and his leaves gone
 });
 
 export function createPipo(THREE, scene, kit, { sound = () => {} } = {}) {
@@ -46,6 +47,7 @@ export function createPipo(THREE, scene, kit, { sound = () => {} } = {}) {
   const shiny = (color, shininess = 60) => new THREE.MeshPhongMaterial({ color, specular: 0x6a5048, shininess });
   const peel = shiny(0xe5322d), flesh = shiny(0xfff0c4, 20), limb = shiny(0xc9302c), warm = new THREE.Color(0xffa826), fresh = peel.color.clone(), chewed = new THREE.Color(0xf0705a);
   const gold = [[peel, 0xffb81e], [flesh, 0xfff08a], [limb, 0xf29a12]].map(([skin, tint]) => ({ skin, own: skin.color.clone(), tint: new THREE.Color(tint) }));
+  const mud = [[peel, 0x7a4a24], [flesh, 0xa97840], [limb, 0x5e3818]].map(([skin, tint]) => ({ skin, tint: new THREE.Color(tint) }));
   mesh(appleGeometry(THREE, { front: PEEL }), peel, 0, 0, 0, 1, 1, 1, body).name = 'Pipo peel';
   mesh(appleGeometry(THREE, { front: FLESH, back: .8, size: INNER }), flesh, 0, 0, 0, 1, 1, 1, body).name = 'Pipo flesh';
   // Light on his peel, yellow freckles on his back.
@@ -98,6 +100,8 @@ export function createPipo(THREE, scene, kit, { sound = () => {} } = {}) {
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); smile.visible = !mouth.visible;
       peel.color.copy(fresh).lerp(chewed, p.soft);
       for (const { skin, own, tint } of gold) { if (skin !== peel) skin.color.copy(own); skin.color.lerp(tint, p.gold); skin.emissive.copy(warm).multiplyScalar(.42 * p.glow + .22 * p.gold); }
+      for (const { skin, tint } of mud) skin.color.lerp(tint, p.brown);
+      tuft.scale.setScalar(Math.max(.001, 1 - p.brown));
     },
     reset() { time = blink = 0; Object.assign(pose, REST); },
   };

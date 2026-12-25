@@ -76,8 +76,9 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 
 ### Scene 9: Bye-Bye, Leftovers (`large-intestine`)
 
-- Tokoh utamanya kulit apel (`peel.js`, `createPeel`; sasaran ketuknya tetap `pipo`). `buildPeel` juga dipakai scene 5.
-- Kotoran tidak pernah digambar: hanya pintu keluar dan bunyi siraman.
+- Tokoh utamanya Pipo (`createPipo`): datang emas seperti scene 8, lalu menjadi gepeng dan cokelat (kanal `brown`), sesuai permintaan pengguna.
+- `createColon` juga berisi hiasan (pita kantong, kuman baik, genangan, tanaman, jamur); tengah lantai dibiarkan kosong untuk Pipo.
+- Kotoran tidak digambar sebagai benda tersendiri: hanya pintu keluar dan bunyi siraman.
 
 ### Scene 10: Energy to Play (`play`)
 
@@ -87,7 +88,7 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 ### Halaman penutup dan AR (`full-story`)
 
 - `reading.js` (terjemahan di `lang/id.js`); fakta dicek ke sumber yang ditautkan.
-- `ar-adapter.js` (`createBodyAR`): anak tembus pandang setinggi 80 cm; Pipo berjalan lewat organ yang menyala bergantian (`WAY`), kulit apel lewat usus besar (`PEEL_WAY`). Tanpa ketukan dan suara.
+- `ar-adapter.js` (`createBodyAR`): anak setinggi 80 cm dengan badan padat yang terbuka di depan, organ lengkap (`AR_ORGANS`), jantung berdetak dan paru-paru bernapas. Tanpa apel, ketukan, dan suara (permintaan pengguna).
 
 ## Perubahan setelah dicek di HP (2026-12-25)
 

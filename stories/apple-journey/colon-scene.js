@@ -10,22 +10,22 @@ import { colonGround, createColonFriends } from './colon-friends.js';
 import { createAbsorb, createColon } from './colon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPeel } from './peel.js';
+import { createPipo } from './pipo.js';
 import { TAU, arc, lerp } from './props.js';
 
-// Scene 9, "Bye-Bye, Leftovers": the peel hops into the large intestine, the last water is
-// taken up, and it waves goodbye while the way out opens. A flush sounds far off; nothing
-// else is shown. Every tap on the peel is the next trick: a big goodbye, a cartwheel, and
+// Scene 9, "Bye-Bye, Leftovers": golden Pipo, as in scene 8, hops into the large intestine;
+// the last water is taken up and Pipo turns flat and brown, then waves goodbye while the way out opens. A flush sounds far off; nothing
+// else is shown. Every tap on Pipo is the next trick: a big goodbye, a cartwheel, and
 // sweeping the way clean, as fibre does.
 export const COLON_LAYOUT = Object.freeze({ pipo: Object.freeze({ x: 0, z: 0, yaw: .1 }), from: 10 });
-export const COLON_STEPS = Object.freeze({ hop: [1.2, 5], water: [3.6, 8.8], bye: [8.6, 11.4], exit: [9.2, 12], flush: 11.4, settle: 13.4 });
+export const COLON_STEPS = Object.freeze({ hop: [1.2, 5], water: [3.6, 8.8], change: [5.6, 8.2], bye: [8.6, 11.4], exit: [9.2, 12], flush: 11.4, settle: 13.4 });
 const L = COLON_LAYOUT, S = COLON_STEPS;
 export const COLON_POSE = pipoPose([0, 0, 0], { orbitGround: colonGround });
 export const COLON_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [0, 2.4, 6], angle: 3.05, distance: 8, height: 1.4 },
-    { t: 2.6, look: [0, 1.6, 4], angle: 2.8, distance: 6, height: 1.4 }, // here comes the peel
+    { t: 2.6, look: [0, 1.6, 4], angle: 2.8, distance: 6, height: 1.4 }, // here comes golden Pipo
     { t: 5.6, look: [0, 1.4, 0], angle: 1.2, distance: 5.9, height: 2.4 }, // the water goes in
     { t: 8.6, look: [0, 1.4, 0], angle: .3, distance: 5.4, height: 1.2 },
     { t: 10.4, look: [0, 1.8, -2], angle: .25, distance: 6, height: 1.4 }, // bye-bye
@@ -49,8 +49,8 @@ export function createColonScene({ THREE, scene, audio, reducedMotion = () => fa
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x6a3a58, fog: [30, 90], hemisphere: [0xfff4f0, 0xb87888, 2.1], sun: { color: 0xfff0dc, intensity: 1.25, position: [3, 9, 6] } });
   const sound = createStorySound(audio);
-  createColon(THREE, scene, kit);
-  const friends = createColonFriends(THREE, scene, kit, { sound }), peel = createPeel(THREE, scene, kit, { sound }), water = createAbsorb(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const colon = createColon(THREE, scene, kit);
+  const friends = createColonFriends(THREE, scene, kit, { sound }), pipo = createPipo(THREE, scene, kit, { sound }), water = createAbsorb(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 70 });
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
@@ -62,16 +62,21 @@ export function createColonScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   function calm() { water.hide(); friends.hold(0); }
-  const stand = ({ x = 0, z = 0, hop = 0, ...channels } = {}) => peel.set({ ...L.pipo, ...channels, x, z, y: hop });
+  const FLAT = .42, MIDDLE = .76 * (1 - FLAT);
+  /** Pipo on the floor, flat and brown unless `flat` says how far the change has got. `roll` turns round the middle. */
+  const stand = ({ x = 0, z = 0, hop = 0, flat = 1, squash = 0, roll = 0, sway = 0, size = 1, yaw = L.pipo.yaw, wave = 0 } = {}) =>
+    pipo.set({ x: x + MIDDLE * Math.sin(roll), y: hop + MIDDLE * (1 - Math.cos(roll)), z, yaw, roll: roll + .16 * sway, size, wave, left: .7 * wave, open: wave, squash: FLAT * flat + squash, soft: 1, gold: 1 - flat, brown: flat, step: Math.abs(sway) });
 
   function opening(t) {
     const u = part(t, S.hop), k = smooth(u), going = hold(t, [S.hop[0], S.hop[1] + .1], .5), wave = hold(t, S.bye, .7);
     water.show(hold(t, S.water, 1.1), t); friends.hold(hold(t, S.exit, .9));
     const yaw = Math.PI * (1 - smooth(part(t, [4.6, 6.6]))) + L.pipo.yaw;
-    if (t < S.hop[0]) peel.set({ size: 0 });
-    else stand({ z: lerp(L.from, 0, k), yaw, hop: .45 * going * Math.abs(Math.sin(t * 4.2)), sway: going * Math.sin(t * 4.2), wave });
+    const flat = smooth(part(t, S.change));
+    if (t < S.hop[0]) pipo.set({ size: 0 });
+    else stand({ flat, squash: .08 * hold(t, S.change, .4) * Math.sin(t * 11), z: lerp(L.from, 0, k), yaw, hop: .45 * going * Math.abs(Math.sin(t * 4.2)), sway: going * Math.sin(t * 4.2), wave });
     if (clock.passed(S.hop[0])) sound('flutter');
     if (clock.passed(S.water[0])) sound('drip');
+    if (clock.passed(S.change[0])) { sound('wiggle'); sparkle(0, 1.2, .3, 0xffe07a, 12); }
     if (clock.passed(S.bye[0])) sound('hello');
     if (clock.passed(S.flush)) { sound('flush'); sparkle(0, 2.4, -2, 0xbfe8ff, 20); }
   }
@@ -101,16 +106,16 @@ export function createColonScene({ THREE, scene, audio, reducedMotion = () => fa
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t);
     else { calm(); stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
-    for (const thing of [peel, friends, sparkles]) thing.update(step);
+    for (const thing of [pipo, colon, friends, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, trick, peel, friends]) thing.reset();
+    for (const thing of [clock, trick, pipo, colon, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC['large-intestine'], tapTargets: [
-    { ...targetOf({ id: 'pipo', object: peel.object, hit: peel.hit }), cinematic: story.cinematic, onTap: story.onTap },
+    { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
   ].map(toTapTarget) });
 }

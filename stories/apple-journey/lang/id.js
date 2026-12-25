@@ -2,7 +2,7 @@
 export default Object.freeze({
   title: 'Perjalanan Sebutir Apel di Tubuh',
   canvasLabel: 'Cerita interaktif 3D Perjalanan Sebutir Apel di Tubuh',
-  ar: { character: 'tubuh tembus pandang', place: 'Taruh Tubuh' },
+  ar: { character: 'organ tubuh', place: 'Taruh Tubuh' },
   reading: {
     title: 'Perjalanan Sebutir Apel di Tubuh',
     sections: [
@@ -21,7 +21,7 @@ export default Object.freeze({
         'Pipo emas naik perahu merah menyusuri sungai darah, melewati jantung yang berdetak, lalu naik ke otak yang pintar, tempat lampu-lampu kecil berkelip.',
       ] },
       { heading: 'Dadah, lalu bermain', paragraphs: [
-        'Kulit apel terus ke usus besar, yang menyerap air terakhir. Lalu sisa makanan melambai pamit. Siram!',
+        'Sisa apel terus ke usus besar, yang menyerap air terakhir. Sisanya menjadi gepeng dan cokelat, lalu melambai pamit. Siram!',
         'Bagaimana dengan Pipo emas? Lari, lompat, hore! Pipo menjadi tenaga untuk Raka bermain. Terima kasih, apel kecil!',
       ] },
     ],
@@ -56,7 +56,7 @@ export default Object.freeze({
     brain: { title: 'Si Pintar (Otak)',
       text: 'Di otak yang pintar, lampu-lampu kecil berkelip. Pipo membawa tenaga untuk berpikir, bermimpi, dan mengingat.' },
     'large-intestine': { title: 'Dadah, Sisa Makanan (Usus Besar)',
-      text: 'Tubuh meminum air terakhir dan menyimpan yang dibutuhkan. Sisa makanan melambaikan tangan. Byuur!' },
+      text: 'Tubuh menyerap air terakhir. Yang tidak diperlukan menjadi gepeng dan cokelat, lalu melambai pamit. Siram!' },
     play: { title: 'Tenaga Bermain',
       text: 'Lari, lompat, hore! Sekarang Pipo menjadi tenaga di dalam tubuh Raka. Terima kasih, apel kecil!' },
   },

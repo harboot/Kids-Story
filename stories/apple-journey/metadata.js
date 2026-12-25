@@ -40,7 +40,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'large-intestine',
   title: 'Bye-Bye, Leftovers (Large Intestine)',
-  text: 'The body drinks up the last water and keeps what it needs. The leftovers wave bye-bye. Flush!',
+  text: 'The body drinks up the last water. What it does not need turns flat and brown, and waves bye-bye. Flush!',
 }), Object.freeze({
   id: 'play',
   title: 'Energy to Play',

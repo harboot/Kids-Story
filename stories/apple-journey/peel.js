@@ -1,8 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHitBox } from '../../core/story-scene.js';
 
-// The apple's peel with a face: the fibre, which parts from golden Pipo in scene 5 and goes
-// on to the large intestine, where it is the one the camera follows (scene 9).
+// The apple's peel with a face: the fibre, which parts from golden Pipo in scene 5.
 /** Models the peel in `object` and returns { body, arm }. */
 export function buildPeel(THREE, kit, object) {
   const { mesh, round, box, matte } = kit, body = addGroup(THREE, object, 'Peel body');
@@ -14,31 +12,4 @@ export function buildPeel(THREE, kit, object) {
   pipe(0x7a4e2c, 0, 2, -.05, .05, .07, .35);
   const arm = addGroup(THREE, body, 'Peel arm', .8, .9, .1); pipe(0xc9302c, .25, .3, 0, .08, .08, .65, arm).rotation.z = -.7; ball(0xc9302c, .5, .55, 0, .14, .14, .14, arm);
   return { body, arm };
-}
-
-/** What the peel does as the hero of scene 9; a scene sets these channels every frame. */
-const REST = Object.freeze({ x: 0, y: 0, z: 0, yaw: 0, roll: 0, size: 1, squash: 0, wave: 0, sway: 0 });
-export function createPeel(THREE, scene, kit, { sound = () => {} } = {}) {
-  const object = addGroup(THREE, scene, 'Pipo'), turner = addGroup(THREE, object, 'Peel turner', 0, 1.1, 0), held = addGroup(THREE, turner, 'Peel held', 0, -1.1, 0);
-  const { body, arm } = buildPeel(THREE, kit, held);
-  const foot = [-1, 1].map(s => { const one = addGroup(THREE, held, 'Peel foot', s * .35, .08, .15); kit.mesh(kit.round, kit.matte(0xc9302c), 0, 0, 0, .22, .1, .3, one); return { one, s }; });
-  const hit = createHitBox(THREE, object, { y: 1.1, radius: 1.2, name: 'Pipo hit area' });
-  const pose = { ...REST };
-  let time = 0;
-  return {
-    object, hit,
-    onTap: () => sound('hello'),
-    set(channels) { Object.assign(pose, REST, channels); },
-    update(dt) {
-      time += dt;
-      const p = pose;
-      object.visible = p.size > .001; object.position.set(p.x, p.y, p.z); object.rotation.y = p.yaw; object.scale.setScalar(p.size > .001 ? p.size : 1);
-      turner.rotation.z = p.roll + .02 * Math.sin(time * 1.3);
-      body.scale.set(1 + p.squash * .5, 1 - p.squash, 1 + p.squash * .5);
-      body.rotation.z = .06 * Math.sin(time * 1.6) + .16 * p.sway;
-      arm.rotation.z = .2 * Math.sin(time * 2.1) * (1 - p.wave) + p.wave * (.45 + .4 * Math.sin(time * 7));
-      for (const { one, s } of foot) one.position.y = .08 + .12 * Math.abs(p.sway) * (Math.sign(p.sway) === s ? 1 : 0);
-    },
-    reset() { time = 0; Object.assign(pose, REST); },
-  };
 }
