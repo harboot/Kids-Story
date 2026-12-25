@@ -41,6 +41,12 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `mouth-friends.js` — gigi berwajah menempati celah `OWN_TEETH`; gigi instans di tempat itu tidak dibuat.
 - Mulai scene ini Pipo lembut (saluran `soft`), sampai ia menjadi Pipo emas di scene 5.
 
+### Scene 3: The Long Slide (`slide`)
+
+- `slide.js` — `createSlide`: dunia yang bergerak, Pipo tetap di tengah. Scene menambah `pipe.run` tiap frame dan mengatur `pipe.wave` (gelombang remasan cincin).
+  Kedua ujung pipa dinding utuh dengan pintu yang dilukis, supaya tidak ada yang tembus.
+- `slide-friends.js` — benda ketuk di luar jarak putar kamera (`slideGround`); `set.hold(flap, gate)` mengatur katup dan gerbang perut.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

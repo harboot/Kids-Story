@@ -16,6 +16,10 @@ const ORCHARD = theme(4, [C, G, Am, F, C, Em, Dm, G],
 const MUNCH = theme(4, [G, Em, Am, D, G, Em, C, D],
   '67 71 74:.5 71:.5 67 | 64 67 71:.5 67:.5 64 | 69:.5 71:.5 72:.5 74:.5 76 72 | 74:2 -:2 | 79 74 71:.5 74:.5 79 | 76 71 67:.5 71:.5 76 | 72:.5 74:.5 76:.5 79:.5 84 79 | 78:3 -:1');
 
+// Down the slide: long falling runs.
+const GLIDE = theme(4, [D, G, Em, C, D, G, Am, D],
+  '86:.5 83:.5 81:.5 78:.5 81 74 | 83:.5 79:.5 78:.5 74:.5 79 71 | 79:.5 76:.5 74:.5 71:.5 76 79 | 84:2 79:2 | 74:.5 78:.5 81:.5 86:.5 81 78 | 79:1.5 83:.5 86:2 | 84 81 76 72 | 74:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -34,5 +38,12 @@ export const MUSIC = Object.freeze({
     play(PIPO, lead('flute', .46), second('clarinet', .18), plucks(.34), bass(), blocks(.12)),
     play(ORCHARD, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45)),
     play(MUNCH, lead('fiddle', .38), lead('marimba', .5, right), plucks(.32), blocks(.14), bass(), shaker(.09)),
+  ] }),
+  slide: piece({ beat: .31, sections: [
+    play(GLIDE, lead('flute', .46), ripple('harp', .3), pad(.16), bass()),
+    play(PIPO, lead('marimba', .82), plucks(.34), bass(), shaker(.08)),
+    play(GLIDE, lead('clarinet', .44), second('flute', .18), strum(.26), bass(), blocks(.1)),
+    play(GLIDE, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.32), blocks(.12), bass(), shaker(.09)),
   ] }),
 });

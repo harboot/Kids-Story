@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Raka memetik apel merah yang mengilap, lalu mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria, siap berpetualang jauh.' },
     mouth: { title: 'Kunyah, Kunyah!',
       text: 'Kres, kres! Gigi mengunyah, dan lidah menggulung Pipo berputar-putar. Sekarang ia lembut dan mudah ditelan.' },
+    slide: { title: 'Seluncuran Panjang',
+      text: 'Glek! Pipo meluncur di seluncuran yang panjang. Cincin-cincin lembut meremas dan mendorongnya sampai ke perut.' },
   },
 });
