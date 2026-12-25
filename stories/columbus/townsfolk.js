@@ -94,3 +94,12 @@ export const REEF_FOLK = Object.freeze([
   { id: 'oldsailor', look: townLook('man', 3, '#8a6a3a'), at: [-7.4, 7.4], yaw: 2.4, habit: 'haul' },
   { id: 'friend', look: taino('child', 2, '#f0e0c0'), path: circle(.5, 11.6, 1.7), speed: 1.9 },
 ]);
+// Years later, in the rain: the same village, fewer people, slow and heavy work.
+const weary = (kind, n, tint) => taino(kind, n, tint, { reactions: Object.freeze(['nod', 'nod']) });
+export const UNFAIR_FOLK = Object.freeze(Object.assign([
+  { id: 'carrier', look: weary('man', 1, '#d8ccb0'), path: [[-13, -7], [-9, -6], [-10, -1], [-13.6, -2]], speed: .5, holds: 'sack' },
+  { id: 'bearer', look: weary('woman', 2, '#d0c4ac'), path: [[9, -7.4], [13, -6], [12.6, -1], [9.2, -2.6]], speed: .45, holds: 'basket' },
+  { id: 'elder', look: weary('man', 0, '#c8bca0'), at: [-9.4, 2.6], yaw: 1.8 },
+  { id: 'gatherer', look: weary('woman', 0, '#d8ccb0'), at: [9.2, 3], yaw: -1.9, seated: true },
+  { id: 'friend', look: weary('child', 2, '#d0c4ac'), at: [-2.6, 10.4], yaw: 2.9 },
+], { mother: weary('woman', 1, '#e8d8c0') }));
