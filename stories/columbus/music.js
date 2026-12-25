@@ -30,6 +30,10 @@ const IDEA = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
 const PAVANE = theme(4, [D, A, G, D, Em, G, A, D],
   '74:2 74:1 76 | 76:2 73 69 | 71:2 74 79 | 78:3 -:1 | 76:2 79 76 | 74:1.5 71:.5 67:2 | 69 73 76 73 | 74:3 -:1');
 
+// Anchors up at sunrise: a bold, broad tune.
+const DEPART = theme(4, [C, G, F, C, Am, F, G, C],
+  '72:1.5 76:.5 79:2 | 79:1.5 74:.5 71:2 | 77 76 74 72 | 76:3 -:1 | 81:1.5 79:.5 76:2 | 77:1.5 76:.5 72:2 | 74 79 77 74 | 72:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -59,5 +63,12 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(PAVANE, lead('fiddle', .4), strum(.24), bass(), blocks(.1)),
     play(SAILOR, lead('marimba', .78), plucks(.34), bass(), shaker(.08)),
+  ] }),
+  sail: piece({ beat: .33, sections: [
+    play(DEPART, lead('flute', .46), ripple('harp', .3), pad(.16), bass(.45)),
+    play(DEPART, lead('clarinet', .46), second('flute', .18), strum(.28), bass(), blocks(.1)),
+    play(SAILOR, lead('fiddle', .4), ripple('guitar', .26), bass(), shaker(.09)),
+    play(DEPART, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(SAILOR, lead('marimba', .8), plucks(.34), bass(), shaker(.08)),
   ] }),
 });

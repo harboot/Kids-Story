@@ -42,6 +42,7 @@ export function createCrowd(THREE, scene, kit, people, { sound = () => {} } = {}
           facing = turnToward(facing, going > .5 ? way.yaw : Math.atan2(-way.position[0], -way.position[2]), dt);
           Object.assign(person.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: facing, walk: going, carry: entry.holds ? 1 : 0 });
         } else if (entry.holds && !['trumpet', 'spear'].includes(entry.holds)) person.travel.carry = 1;
+        if (entry.waving) person.travel.wave += ((person.busy ? 0 : 1) - person.travel.wave) * Math.min(1, dt * 3); // waving goodbye
         person.update(dt);
       },
       reset() { along = 0; going = 1; facing = yaw; time = 0; person.reset(); this.update(0); },

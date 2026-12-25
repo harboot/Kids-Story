@@ -45,7 +45,9 @@ function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
   mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
   for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, cream, Math.sin(a) * .11 * k, .225 * k, Math.cos(a) * .09 * k, .045 * k, .025 * k, .04 * k, chest); }
-  if (look.crown) { // a golden crown with red stones, and a mantle
+  if (look.robe) { // a friar's hood
+    mesh(new THREE.TorusGeometry(.12 * k, .045 * k, 6, 14), cloth, 0, .24 * k, -.02 * k, 1, 1, 1, chest).rotation.x = Math.PI / 2;
+  } else if (look.crown) { // a golden crown with red stones, and a mantle
     mesh(new THREE.CylinderGeometry(.11 * h, .12 * h, .06 * h, 14, 1, true), lambert(THREE, 0xf0c860, { side: THREE.DoubleSide }), 0, .245 * h, -.01 * h, 1, 1, 1, head);
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.sin(a) * .11 * h, z = Math.cos(a) * .11 * h - .01 * h; mesh(round, gold, x, .29 * h, z, .022 * h, .034 * h, .022 * h, head); mesh(round, red, x, .247 * h, z + .006, .016 * h, .016 * h, .016 * h, head); }
     mesh(new THREE.CylinderGeometry(.19 * k, .4 * k, .95 * k, 14, 1, true, Math.PI / 2, Math.PI), lambert(THREE, 0xc8a040, { side: THREE.DoubleSide }), 0, -.3 * k, -.03 * k, 1, 1, .7, chest);

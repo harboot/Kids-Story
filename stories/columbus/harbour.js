@@ -12,7 +12,7 @@ export const waveAt = (x, z, t, level = SEA_Y) => level + .09 * Math.sin(x * .55
 export const hillAt = (x, z) => (z < QUAY_Z ? SEA_Y : Math.max(0, Math.min(1, (Math.hypot(x, z) - 24) / 26)) * Math.min(1, (z - QUAY_Z) / 14) * (7 + 3 * Math.sin(x * .09 + 1) * Math.cos(z * .07)));
 
 /** `keep` lists spots [x, z, radius] without flower pots, weeds or houses. */
-export function createHarbour(THREE, scene, kit, { keep = [] } = {}) {
+export function createHarbour(THREE, scene, kit, { keep = [], tints = [0xf4a96a, 0xf6d27a, 0xe8786a, 0xfff0d4, 0xd99ab0, 0x9cc0c8, 0xe9b98a] } = {}) {
   const { matte, mesh, box } = kit, land = addGroup(THREE, scene, 'Harbour'), color = new THREE.Color();
   const free = (x, z, gap = 0) => !keep.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + gap);
 
@@ -50,7 +50,7 @@ export function createHarbour(THREE, scene, kit, { keep = [] } = {}) {
   const doors = createInstances(THREE, land, 'Doors', box, matte(0x6a4428), spots.length), panes = createInstances(THREE, land, 'Windows', box, matte(0x3f5a78), spots.length * 6), shutters = createInstances(THREE, land, 'Shutters', box, lambert(THREE, 0xffffff), spots.length * 12);
   spots.forEach(({ x, z, yaw, w, h, seed }, i) => {
     const y = hillAt(x, z) - .15, sin = Math.sin(yaw), cos = Math.cos(yaw), at = (side, up, out) => [x + cos * side + sin * out, y + up, z - sin * side + cos * out];
-    walls.put(i, at(0, h / 2, 0), [w, h, 2.4], [0, yaw, 0]); walls.color(i, [0xf4a96a, 0xf6d27a, 0xe8786a, 0xfff0d4, 0xd99ab0, 0x9cc0c8, 0xe9b98a][seed % 7]);
+    walls.put(i, at(0, h / 2, 0), [w, h, 2.4], [0, yaw, 0]); walls.color(i, tints[seed % tints.length]);
     roofs.put(i, at(0, h + .55, 0), [w * 1.12, 1.1, 2.9], [0, yaw, 0]); roofs.color(i, [0xc4533a, 0xd8673f, 0xa8432f][seed % 3]);
     doors.put(i, at(0, .65, 1.22), [.7, 1.3, .08], [0, yaw, 0]);
     for (let n = 0; n < 6; n++) {
@@ -111,7 +111,7 @@ export function createSky(THREE, scene) {
 }
 
 /** A sailing ship of the 1400s: hull, two decks, masts and full sails. Its bow points to +x. */
-export function createShipModel(THREE, kit, parent, { sail = 0xfff4dc, band = 0xd8452e } = {}) {
+export function createShipModel(THREE, kit, parent, { sail = 0xfff4dc, band = 0xd8452e, cross = false, furls = false } = {}) {
   const { mesh, matte } = kit, { box, pipe, ball } = shapesOf(THREE, kit)(parent);
   const hull = (tint, y, height, length, width) => {
     const half = length / 2, outline = new THREE.Shape([[-half, -width / 2], [half * .55, -width / 2], [half, 0], [half * .55, width / 2], [-half, width / 2]].map(([a, b]) => new THREE.Vector2(a, b)));
@@ -121,15 +121,19 @@ export function createShipModel(THREE, kit, parent, { sail = 0xfff4dc, band = 0x
   hull(0x7a4a2c, 0, .5, 5.2, 1.5); hull(0x9a6238, .5, .6, 5.7, 1.9); hull(band, 1.1, .16, 5.8, 2); hull(0xc08a54, 1.26, .08, 5.5, 1.8);
   box(0x9a6238, -2.1, 1.75, 0, 1.3, .9, 1.7); box(band, -2.1, 2.28, 0, 1.45, .16, 1.85); box(0x9a6238, 1.9, 1.55, 0, .9, .5, 1.4); box(0xffd23a, -2.77, 1.75, 0, .06, .34, .9);
   pipe(0x6a4428, 2.9, 1.75, 0, .05, .08, 1.7, 6).rotation.z = -1.1;
-  const sheet = (x, y, w, h) => {
+  // With `furls`, each mast's sails hang in a group of their own, from the upper yard.
+  const sails = [], sheet = (x, y, w, h, into = parent) => {
     const geometry = new THREE.PlaneGeometry(w, h, 6, 3), at = geometry.attributes.position;
     for (let i = 0; i < at.count; i++) at.setZ(i, .34 * Math.cos(at.getX(i) / w * Math.PI) * Math.cos(at.getY(i) / h * Math.PI * .7));
     geometry.computeVertexNormals();
-    mesh(geometry, lambert(THREE, sail, { side: THREE.DoubleSide }), x, y, 0, 1, 1, 1, parent).rotation.y = Math.PI / 2;
+    mesh(geometry, lambert(THREE, sail, { side: THREE.DoubleSide }), x, y - into.position.y * (into !== parent), 0, 1, 1, 1, into).rotation.y = Math.PI / 2;
   };
   for (const [x, height, w, h] of [[.3, 5, 2.3, 2], [-1.8, 3.9, 1.3, 1.3]]) {
     pipe(0x6a4428, x, height / 2 + 1.2, 0, .07, .11, height, 7);
-    sheet(x + .12, height - .1, w, h);
+    const top = height - .1 + h / 2, into = furls ? addGroup(THREE, parent, 'Sails', 0, top, 0) : parent;
+    if (furls) sails.push(into);
+    sheet(x + .12, height - .1, w, h, into);
+    if (cross && x > 0) { const own = shapesOf(THREE, kit)(into), y = height - .1 - (furls ? top : 0); own.box(band, x + .49, y, 0, .04, h * .62, .2); own.box(band, x + .48, y + h * .06, 0, .04, .2, w * .55); }
     for (const y of [height - .1 + h / 2, height - .1 - h / 2]) box(0x6a4428, x + .1, y, 0, .09, .09, w + .25);
     ball(0x6a4428, x, height + 1.22, 0, .14, .1, .14);
   }
@@ -137,5 +141,5 @@ export function createShipModel(THREE, kit, parent, { sail = 0xfff4dc, band = 0x
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) ball(0xffd23a, -1.6 + i * .6, .8, s * .97, .09, .09, .05);
   const flag = addGroup(THREE, parent, 'Ship flag', .3, 6.6, 0);
   shapesOf(THREE, kit)(flag).cone(band, -.45, 0, 0, .22, .9, 3).rotation.z = Math.PI / 2;
-  return { flag };
+  return { flag, sails };
 }
