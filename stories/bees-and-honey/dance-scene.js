@@ -139,7 +139,8 @@ export function createDanceScene({ THREE, scene, audio, reducedMotion = () => fa
     else { const n = wonder.update(step); if (wonder.active) work(n, step); else if (n >= 0) calm(); }
     bibi.object.rotation.y = heading + turn;
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
-    if (!(wonder.active && now === 'ring')) for (const one of sisters) { const k = Math.max(busy, .8 * joy); Object.assign(one.bee, { rear: .7, cheer: k, flap: .6 * busy, roll: .1 * k * Math.sin(t * 4 + one.i), look: .15 * Math.sin(t * .7 + one.i) }); seat(one, 0, 0, .55 * k * Math.sin(t * 3.4 + one.i) ** 2); }
+    for (const { bee, i } of sisters) bee.look = .15 * Math.sin(t * .7 + i); // also in the ring dance, so no head snaps when it ends
+    if (!(wonder.active && now === 'ring')) for (const one of sisters) { const k = Math.max(busy, .8 * joy); Object.assign(one.bee, { rear: .7, cheer: k, flap: .6 * busy, roll: .1 * k * Math.sin(t * 4 + one.i) }); seat(one, 0, 0, .55 * k * Math.sin(t * 3.4 + one.i) ** 2); }
     // Titi copies the dance; when the ring comes round, she flies up out of the way.
     const away = clock.settled && wonder.active && now === 'ring' ? hold(wonder.t, [.1, WONDERS.ring.home[1] - .7], .9) : 0, [x, y, z] = L.titi;
     if (rest()) { titi.cheer = Math.max(.8 * joy, .5 * cheerful); titi.roll = .24 * cheerful * Math.sin(t * 8); titi.walk = cheerful; titi.flap = 0; } else if (away || clock.settled) { titi.cheer = .8 * joy; titi.flap = away; titi.roll = titi.walk = 0; }
