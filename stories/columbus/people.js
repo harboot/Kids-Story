@@ -26,6 +26,7 @@ export const PEOPLE = Object.freeze({
   rodrigo: Object.freeze({ name: 'Rodrigo', height: 1.95, headSize: 1.18, skin: '#d8a078', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#e8a030', bottom: '#3f4a5a', shoes: '#4a2e22', reactions: Object.freeze(['wave', 'cheer']) }),
   taino: Object.freeze({ name: 'Taino child', height: 1.72, headSize: 1.45, skin: '#b8764c', hair: '#1c1416', style: 'short', eye: '#3a261c', top: '#b8764c', bottom: '#b8764c', shoes: '#b8764c', barefoot: true, island: true, reactions: Object.freeze(['wave', 'cheer']) }),
   cacique: Object.freeze({ name: 'Guacanagari', height: 2.2, headSize: 1.22, skin: '#b0704a', hair: '#1c1416', style: 'short', eye: '#3a261c', top: '#b0704a', bottom: '#b0704a', shoes: '#b0704a', barefoot: true, island: true, chief: true, reactions: Object.freeze(['wave', 'nod']) }),
+  today: Object.freeze({ name: 'Child of today', height: 1.72, headSize: 1.45, skin: '#b8764c', hair: '#1c1416', style: 'short', eye: '#3a261c', top: '#ffc23a', bottom: '#2f6ac4', shoes: '#b8764c', barefoot: true, modern: true, reactions: Object.freeze(['wave', 'cheer']) }),
   domenico: Object.freeze({ name: 'Domenico', height: 2.05, headSize: 1.15, skin: '#e2ad86', hair: '#6a3a22', style: 'short', eye: '#4a3326', top: '#8c5a3c', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, reactions: Object.freeze(['wave', 'lift']) }),
   susanna: Object.freeze({ name: 'Susanna', height: 1.9, headSize: 1.18, skin: '#efc09c', hair: '#5a2e1c', style: 'bun', eye: '#4a3326', top: '#b8485a', bottom: '#7a3346', shoes: '#4a2e22', skirt: 0xb8485a, reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -43,6 +44,11 @@ export function townLook(kind, n, tint, extra = {}) {
 function dress(THREE, { mesh, round }, rig, id, look, k, h) {
   const joint = name => rig.joints.get(name), hips = joint('hips'), chest = joint('chest'), head = joint('head');
   const cloth = lambert(THREE, new THREE.Color(look.top), { side: THREE.DoubleSide }), leather = lambert(THREE, 0x6a3d22), cream = lambert(THREE, 0xfff0d4), gold = lambert(THREE, 0xf0c860), red = lambert(THREE, 0xd8452e);
+  if (look.modern) { // clothes of today: a shirt and trousers, and a coloured headband
+    if (look.band !== false) mesh(new THREE.CylinderGeometry(1, 1, .03 * h, 16, 1, true), lambert(THREE, 0xd8452e, { side: THREE.DoubleSide }), 0, .19 * h, -.012 * h, .136 * h, 1, .127 * h, head);
+    if (look.skirt) mesh(new THREE.CylinderGeometry(.18 * k, .36 * k, .62 * k, 14, 1, true), cloth, 0, -.25 * k, 0, 1, 1, .8, hips);
+    return;
+  }
   if (look.island) { // a woven cotton wrap, a shell necklace and a band with a feather
     const long = look.skirt ? .6 : .34, cotton = lambert(THREE, look.wrap ?? 0xf4ead2, { side: THREE.DoubleSide });
     mesh(new THREE.CylinderGeometry(.18 * k, (look.skirt ? .3 : .24) * k, long * k, 14, 1, true), cotton, 0, (.08 - long / 2) * k, 0, 1, 1, .8, hips);

@@ -77,6 +77,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 - Desa Taíno sepi saat hujan lembut. Aturan scene: tanpa kekerasan, tanpa ketukan lucu, tanpa suara sorak, wajah `mood: 'sad'`, tidak ada Columbus.
 
+### Scene 10: We Are Still Here (`today`)
+
+- Karibia masa kini: keluarga keturunan Taíno dengan pakaian sekarang (`look.modern`), bukan pakaian lama.
+- `createIsland(..., { today: true })` mengganti `bohío` dengan rumah masa kini. Batú: bola dipantulkan, tidak dipegang.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

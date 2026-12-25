@@ -50,6 +50,10 @@ const HELP = theme(4, [F, C, Dm, C, F, G, Em, C],
 const SORROW = theme(4, [Am, Em, F, C, Dm, Am, F, Em],
   '76:2 72:2 | 71:3 -:1 | 69:2 72:2 | 76:3 -:1 | 77:2 74:2 | 72:2 69:2 | 69 72 77 76 | 71:3 -:1');
 
+// A beach game today: bouncing and bright.
+const BATU = theme(4, [G, C, D, G, Em, C, D, G],
+  '74:.5 79:.5 -:.5 79:.5 83 81 | 79 76 79:2 | 78:.5 81:.5 -:.5 81:.5 86 81 | 83:3 -:1 | 76:.5 79:.5 -:.5 79:.5 83 79 | 84 83 79 76 | 74 78 81 78 | 79:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -113,5 +117,12 @@ export const MUSIC = Object.freeze({
     play(SORROW, lead('flute', .38), ripple('harp', .24), bass(.34)),
     play(NIGHT, lead('clarinet', .36), ripple('guitar', .18), pad(.14)),
     play(SORROW, lead('glockenspiel', .2), ripple('harp', .22), pad(.16)),
+  ] }),
+  today: piece({ beat: .33, sections: [
+    play(BATU, lead('marimba', .76), strum(.26), bass(), shaker(.1)),
+    play(BATU, lead('flute', .4), ripple('marimba', .26), bass(), blocks(.1)),
+    play(SAILOR, lead('fiddle', .38), ripple('guitar', .22), bass(), shaker(.09)),
+    play(BATU, lead('glockenspiel', .28), strum(.24), bass(.45), twinkle(.08)),
+    play(BATU, lead('clarinet', .42), second('flute', .18), plucks(.28), bass(), shaker(.1)),
   ] }),
 });

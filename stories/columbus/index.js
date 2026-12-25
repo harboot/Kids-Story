@@ -7,6 +7,7 @@ import { createDeckScene } from './deck-scene.js';
 import { createIslandScene } from './island-scene.js';
 import { createReefScene } from './reef-scene.js';
 import { createUnfairScene } from './unfair-scene.js';
+import { createTodayScene } from './today-scene.js';
 import { createSailScene } from './sail-scene.js';
 import { createShoreScene } from './shore-scene.js';
 
@@ -24,6 +25,7 @@ export default {
       { id: 'island', build: createIslandScene },
       { id: 'reef', build: createReefScene },
       { id: 'unfair', build: createUnfairScene },
+      { id: 'today', build: createTodayScene },
     ] };
   },
 };
