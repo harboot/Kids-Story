@@ -13,7 +13,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 
 // The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
 // not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'morning');
 checkColorMerge(story, 'flight');
@@ -204,4 +204,22 @@ test('flight: the loops, the cloud and the sisters take turns', () => {
 test('flight: with reduced motion the scene opens in the middle of the sky', () => {
   const scene = FACTORIES[1].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...FL.middle)) < .2);
+});
+
+test('flight: the hives hang in the tree, nothing hides Bibi, and mountains stand all round', () => {
+  const b = open(1), ray = new THREE.Raycaster(), solid = []; b.scene.scene.traverseVisible(node => { if (node.isMesh && node.material.visible !== false && !/Sky|Cloud puffs|Sparkles|Drifting/.test(node.name)) solid.push(node); });
+  const first = (from, to) => { ray.set(from, to.clone().sub(from).normalize()); ray.far = 200; return ray.intersectObjects(solid, false)[0]; }, under = (node, name) => { while (node && node.name !== name) node = node.parent; return Boolean(node); };
+  assert.equal(b.scene.scene.getObjectsByProperty('name', 'Hanging hive').length, 5);
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    b.scene.reset(); const orbit = createSceneOrbit(FLIGHT_POSE), intro = createStoryIntro(FLIGHT_INTRO); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < FS.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60); const t = frame / 60; if (frame % 30 || t < FS.walk[1]) continue;
+      b.scene.scene.updateMatrixWorld(true); const eye = new THREE.Vector3(...intro.apply(orbit.pose(), scale).position), hit = first(eye, b.find('Bibi').getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()));
+      assert.ok(under(hit?.object, 'Bibi'), `${hit?.object.name || hit?.object.parent?.name} hides Bibi at ${t} s (scale ${scale})`);
+    }
+  }
+  const peaks = b.find('Mountains'), normals = peaks.geometry.attributes.normal; for (let i = 0; i < normals.count; i++) assert.ok(normals.getY(i) > 0, 'the slopes face up');
+  const high = new THREE.Raycaster(); let seen = 0; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; high.set(new THREE.Vector3(0, 8, 0), new THREE.Vector3(Math.sin(a), .13, Math.cos(a)).normalize()); if (high.intersectObject(peaks).length) seen++; }
+  assert.ok(seen > 30, `mountains on ${seen} of 36 sides`);
+  b.loader.unload();
 });
