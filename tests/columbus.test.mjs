@@ -4,12 +4,13 @@ import story from '../stories/columbus/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/columbus/music.js';
 import { HARBOUR_INTRO, HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
+import { HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -76,4 +77,18 @@ test('shore: shaking dry, the dolphin and the plank take turns', () => {
     b.run(SHORE_TRICKS[name].end - 2); assert.ok(b.find('Plank').position.y < .2, `${name}: the plank is back on the sand`);
   }
   b.loader.unload();
+});
+
+test('the townspeople keep busy, outside the camera ring, and stop to greet', () => {
+  for (const [index, folk] of [HARBOUR_FOLK, SHORE_FOLK].entries()) {
+    const b = open(index), walkers = folk.filter(entry => entry.path);
+    b.run(14);
+    for (const { id } of folk) { const { x, z } = b.find(id).position; assert.ok(Math.hypot(x, z) > 8.6, `${id} at ${Math.hypot(x, z).toFixed(1)}`); }
+    for (const { id } of walkers) {
+      const at = () => b.find(id).position.clone(), before = at(); b.run(1); assert.ok(at().distanceTo(before) > .3, `${id} walks`);
+      b.target(id).onTap({}); b.run(1); const stopped = at(); b.run(.5); assert.ok(at().distanceTo(stopped) < .05, `${id} stops to greet`);
+      b.run(4); const on = at(); b.run(1); assert.ok(at().distanceTo(on) > .3, `${id} walks on`);
+    }
+    b.loader.unload();
+  }
 });
