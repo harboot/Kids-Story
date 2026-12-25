@@ -66,3 +66,18 @@ export const HOUSTON_FOLK = Object.freeze([
   { id: 'waiter', look: townLook('woman', 3, '#e86a8a'), path: [[8.8, -5.6], [12.4, -5.2], [12.2, -2.4], [9, -2.6]], speed: .7, holds: 'tray' },
   { id: 'kid-a', look: townLook('child', 2, '#3f9ad8'), path: circle(-5.8, 9.6, 1), speed: 1.8, does: 'fly' },
 ]);
+// Florida, 16 July 1969: families and friends who came to watch, well away from the spaceship's window.
+export const CAPE_FOLK = Object.freeze([
+  { id: 'spotter', look: townLook('child', 0, '#e8503a'), at: [-6.6, -5.8], yaw: 2.9, does: 'lift' },
+  { id: 'mum', look: townLook('woman', 0, '#e8a030', { skirt: true }), at: [-8.6, -4.6], yaw: 2.8, does: 'point' },
+  { id: 'dad-watch', look: townLook('man', 1, '#3f9ad8'), at: [-9.6, -6], yaw: 2.7, does: 'cheer' },
+  { id: 'girl-flag', look: townLook('child', 3, '#f08ab0'), at: [6.4, -6], yaw: -2.9, does: 'wave' },
+  { id: 'grandpa', look: townLook('man', 4, '#5f7a5a'), at: [8.2, -5.2], yaw: -2.8, holds: 'paper', seated: true },
+  { id: 'seller', look: townLook('woman', 3, '#2f8f8a'), path: [[8.6, -1.4], [12.4, -1.6], [12.2, 2.6], [8.8, 2.4]], speed: .7, holds: 'tray' },
+  { id: 'balloons', look: townLook('woman', 2, '#8a5ab8'), path: [[-9, -.6], [-12.4, -.2], [-12, 3], [-9.2, 2.6]], speed: .6, holds: 'balloons' },
+  { id: 'photographer', look: townLook('man', 2, '#c8452e'), at: [-7.4, 5.4], yaw: 2.3, does: 'lift' },
+  { id: 'cooler', look: townLook('man', 0, '#d8c080'), path: [[7.4, 5.4], [11.4, 5.8], [11, 8.4], [7.4, 8]], speed: .8, holds: 'crate' },
+  { id: 'kid-run', look: townLook('child', 2, '#f0c030'), path: circle(-5.6, 9.4, 1), speed: 1.8, does: 'fly' },
+  { id: 'kid-chase', look: townLook('child', 1, '#5fb85a'), path: circle(-5.6, 9.4, 1, -1.7), speed: 1.8 },
+  { id: 'sitter', look: townLook('woman', 1, '#ffffff'), at: [6.4, 12.4], yaw: Math.PI, holds: 'basket', seated: true },
+]);

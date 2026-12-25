@@ -67,6 +67,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 6 Mei 1968, Ellington dekat Houston: mesin latihan berkaki empat (`trainer.js`) naik, miring, Neil melontarkan diri dan turun dengan parasut tanpa cedera. Tidak ada ledakan, hanya debu; truk pemadam datang.
 - `trainerAt(t)` dan `neilAt(t)` di `trainer-scene.js` menentukan jalannya. Selama terbang, Neil model kecil di kursi; setelah lontaran, tokoh asli (`neil.object.position.y`).
 
+### Scene 7: Three, Two, One! (`launch`)
+
+- 16 Juli 1969, pantai Florida: Neil, Buzz, dan Michael berjalan, melambai, lalu muncul jendela bundar pesawat (`Spaceship window`); roket di seberang air menghitung tiga lampu lalu naik (`rocketHeight`).
+- Roket desain sendiri tanpa bendera atau tulisan (`cape.js`). Kamera berkunjung ke menara memakai `watch()`; asap memakai instances.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 8 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
