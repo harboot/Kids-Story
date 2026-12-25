@@ -24,6 +24,10 @@ const GLIDE = theme(4, [D, G, Em, C, D, G, Am, D],
 const SLOSH = theme(4, [F, C, Dm, C, F, Am, G, C],
   '69:1.5 72:.5 77 72 | 67:1.5 72:.5 76 72 | 65:1.5 69:.5 74 69 | 72:3 -:1 | 77:1.5 76:.5 74 72 | 76:1.5 72:.5 69 72 | 71:.5 74:.5 79 74 71 | 72:3 -:1');
 
+// In the maze: winding steps, up and round.
+const MAZE = theme(4, [Am, F, C, G, Am, Dm, G, C],
+  '69:.5 72:.5 76:.5 72:.5 81 76 | 65:.5 69:.5 72:.5 69:.5 77 72 | 67:.5 72:.5 76:.5 72:.5 79 76 | 74:2 -:2 | 81:.5 79:.5 76:.5 72:.5 76 81 | 77:.5 74:.5 69:.5 74:.5 77 81 | 79 74 71 74 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -56,5 +60,12 @@ export const MUSIC = Object.freeze({
     play(SLOSH, lead('flute', .44), second('clarinet', .18), strum(.26), bass(), shaker(.08)),
     play(SLOSH, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.32), blocks(.12), bass(), shaker(.09)),
+  ] }),
+  'small-intestine': piece({ beat: .32, sections: [
+    play(MAZE, lead('marimba', .82), plucks(.34), bass(), blocks(.12)),
+    play(MAZE, lead('flute', .46), ripple('harp', .28), pad(.16), bass()),
+    play(PIPO, lead('clarinet', .44), second('flute', .18), strum(.26), bass(), shaker(.08)),
+    play(MAZE, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.1)),
+    play(PIPO, lead('fiddle', .4), lead('glockenspiel', .14, right), plucks(.32), blocks(.12), bass(), shaker(.09)),
   ] }),
 });
