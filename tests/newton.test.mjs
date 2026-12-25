@@ -5,11 +5,12 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/newton/music.js';
 import { BABY_INTRO, BABY_POSE, BABY_STEPS as S, MUG_CINEMATIC, MUG_STORY, babyGround } from '../stories/newton/tiny-baby-scene.js';
 import { WINDMILL_INTRO, WINDMILL_LAYOUT as W, WINDMILL_POSE, WINDMILL_STEPS as WS, WIND_CINEMATIC, WIND_STORY, windmillGround } from '../stories/newton/windmill-scene.js';
+import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -63,5 +64,30 @@ test('windmill: the wind drops, Miller runs and the sails turn again; the next t
   isaac.onTap({}); run(1.5); assert.ok(turns(sails, .4) < .2, 'the wind stops again');
   run(2); assert.ok(turns(sails, .5) > .6);
   run(WIND_STORY.end); assert.equal(isaac.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`lanterns: the cameras clear the meadow and the neighbours (scale ${scale})`, () => {
+  for (const plan of [LANTERN_INTRO, LOOP_CINEMATIC]) assertCameraClear(plan, lanternGround, 16, scale, LANTERN_POSE);
+});
+
+test('lanterns: the lantern kite goes up, the string stays in his hand, and it loops on every other tap', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const kite = find('Kite'), string = find('Kite string'), farmer = find('Farmer');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(1); assert.ok(kite.position.y < .6 && farmer.position.x < -6, 'on the grass, nobody there yet');
+    to(LS.fly[1] + .2); assert.ok(kite.position.y > 3.9, 'high in the sky');
+    to(LS.settle + .5); assert.ok(Math.hypot(farmer.position.x - LL.farmer.x, farmer.position.z - LL.farmer.z) < .05);
+    assert.ok(string.visible && Math.abs(string.position.y - string.scale.y / 2) < 2.6, 'the string runs from his hand');
+    scene.reset();
+  }
+  run(LS.settle + .5);
+  const isaac = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(isaac.cinematic(), LOOP_CINEMATIC);
+  isaac.onTap({}); let highest = 0; for (let i = 0; i < 40; i++) { run(.1); highest = Math.max(highest, kite.position.y); }
+  assert.ok(highest > 5.6, `it loops the loop: ${highest}`);
+  run(LOOP_STORY.end); assert.equal(isaac.cinematic(), null);
   loader.unload();
 });
