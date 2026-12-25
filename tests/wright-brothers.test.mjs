@@ -17,15 +17,16 @@ import { FLYER } from '../stories/wright-brothers/flyer.js';
 import { RAIL, railSpot } from '../stories/wright-brothers/flats.js';
 import { CIRCLE_INTRO, CIRCLE_POSE, CIRCLE_STEPS as RS, COWS, LAP, LAP_CINEMATIC, circleGround } from '../stories/wright-brothers/circle-scene.js';
 import { CIRCLE } from '../stories/wright-brothers/prairie.js';
+import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_INTRO, HIGHER_POSE, HIGHER_STEPS as GS, higherGround } from '../stories/wright-brothers/higher-scene.js';
 import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
 import { TRIAL, TRIAL_CINEMATIC, WIND_INTRO, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins|flyer|camera|signal|gauge|barrel|crates|tools|cow.*|derrick|nest|hives|stump|can)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins|flyer|camera|signal|gauge|barrel|crates|tools|cow.*|derrick|nest|hives|stump|can|glider|cloud.*)$/ });
 checkMergeSafety(story);
-for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind', 'first-flight', 'circle']) checkColorMerge(story, id);
+for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind', 'first-flight', 'circle', 'higher']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
@@ -291,6 +292,30 @@ test('circle: the cows are led aside, the Flyer goes once round and lands where 
   assert.equal(target.cinematic(), LAP_CINEMATIC); target.onTap({});
   run((LAP.run[0] + LAP.run[1]) / 2); assert.ok(flyer.position.y > 4);
   run(LAP.end); assert.ok(home());
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`higher: the cameras clear the field and the people below (scale ${scale})`, () => {
+  for (const plan of [HIGHER_INTRO, HIGHER_CINEMATIC]) assertCameraClear(plan, higherGround, 20, scale, HIGHER_POSE);
+});
+
+test('higher: Father rides beside Orville, higher when he calls; every other tap goes higher still', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 8), flyer = scene.scene.getObjectByName('Flyer'), father = scene.scene.getObjectByName('Father');
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const near = y => Math.abs(flyer.position.y - y) < .2;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(.5); assert.ok(near(HEIGHTS.low) && father.parent.parent === flyer);
+    to(GS.climb[1]); assert.ok(near(HEIGHTS.up));
+    to(GS.settle + .5); assert.ok(near(HEIGHTS.higher));
+    scene.reset();
+  }
+  run(GS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'father');
+  assert.equal(target.cinematic(), HIGHER_CINEMATIC); target.onTap({});
+  run(2.6); assert.ok(near(HEIGHTS.higher + HEIGHTS.boost));
+  run(HIGHER.end); assert.ok(near(HEIGHTS.higher));
   assert.equal(target.cinematic(), null);
   loader.unload();
 });
