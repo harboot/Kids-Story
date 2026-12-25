@@ -59,6 +59,9 @@ export const SOUNDS = Object.freeze({
   rope: [0, .5, 1].map(at => noise(64, 70, .32, .022, at, 2.6, .08)),
   pot: [...[0, .26].map(at => tone(88, 87, .2, .02, at, .003)), ...Array.from({ length: 6 }, (_, i) => tone(62 + i % 3 * 3, 68 + i % 3 * 3, .07, .014, .6 + i * .12, .01))],
   sand: [0, .3, .6].map(at => noise(76, 64, .2, .02, at, 1.2, .02)),
+  fan: [noise(54, 72, .9, .03, 0, .6, .5), noise(72, 60, 1.3, .026, .8, .6, .2), ...Array.from({ length: 9 }, (_, i) => tone(45, 44, .08, .014, i * .2, .01))],
+  engine: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 44 : 48, 38, .1, .03, i * .2, 1.6, .005)),
+  chalk: [0, .22, .4, .72].map((at, i) => noise(82 + i * 2, 78, .13, .018, at, 2.4, .01)),
   purr: Array.from({ length: 9 }, (_, i) => tone(40, 38, .09, .03, i * .1, .02)),
 });
 

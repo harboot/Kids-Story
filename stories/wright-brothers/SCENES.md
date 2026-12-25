@@ -34,6 +34,9 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
   yang melayang (`createSoarer`). Sayap yang tepi depannya terpuntir turun akan miring ke bawah; jangan dibalik.
   `size: GLIDER` membuat pesawat luncur tahun 1900; sayap kemudi di depan condong turun supaya wajah Tom terlihat.
 - `beach.js` — bukit pasir Kitty Hawk (`beachHeight`, `beachGround`), laut, tenda yang diikat ke pohon ek; `beach.air.gust` menguatkan angin.
+- `tunnel.js` — `createWindTunnel`: terowongan angin 1901, sayap mungil (`WINGS`, `lift` 0..1), dan jarum timbangannya. Kipas dan puli
+  adalah mesh bernama karena berputar lebih cepat daripada batas sendi di tes.
+- `workshop.js` — bengkel malam musim gugur (`workshopGround`), mesin bensin dengan poros dan sabuk; topi dan kertas ikut angin terowongan.
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -68,6 +71,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Tom adalah anak dari grup pesawat (`lying`), jadi ia ikut bergerak. Ketukan cerita pada Wilbur memanggil angin kencang lagi.
 - Mesin jahit milik Addie Tate benar dipakai untuk kain sayap; istana pasir, kuda poni, dan perahu penolong adalah hiasan.
 
+### Scene 6: Wind in a Box (`wind`)
+
+- Terowongan asli berkaca di atas saja; di sini sisi depannya juga kaca supaya pembaca bisa melihat ke dalam.
+- Tiga sayap diuji bergantian dan jarum naik setiap kali; sayap panjang dan ramping (`BEST`) menang. Ketukan cerita mencoba sayap berikutnya.
+- Bengkel ini rumah boneka yang terbuka ke depan (`turnLimit`). Charlie Taylor adalah montir asli mereka.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

@@ -69,6 +69,10 @@ export const LOOKS = Object.freeze({
   irene: { name: 'Irene', kind: 'girl', height: 1.54, headSize: 1.46, skin: '#f4caa8', hair: '#c88a44', hairStyle: 'long', eyes: '#3f7fa0', top: 0xe8a0a8, bottom: 0x7a4a3a, reactions: ['hop', 'wave'] },
   pauline: { name: 'Pauline', kind: 'girl', height: 1.44, headSize: 1.5, skin: '#f4caa8', hair: '#e0b060', hairStyle: 'ponytail', eyes: '#3f7fa0', top: 0x8ab0dc, bottom: 0x7a4a3a, reactions: ['wave', 'hop'] },
   surfman: { name: 'Lifeboat man', kind: 'man', height: 2.26, headSize: 1.16, skin: '#8a5a3c', hair: '#241814', hairStyle: 'buzz_cut', beard: '#3a2a22', eyes: '#3a2418', top: 0xf0c040, bottom: 0x3a4a68, vest: 0xf4f0e6, tie: 0x2f4a7a, cap: 0xf4f0e6, reactions: ['wave', 'clap'] },
+  // Scene 6, autumn 1901, in the workroom: Orville, their mechanic Charlie Taylor, and Katharine, now a teacher.
+  tester: { name: 'Orville', kind: 'worker', height: 2.26, headSize: 1.2, skin: '#f0c2a0', hair: '#7a4528', hairStyle: 'side_parted', mustache: '#7a4528', eyes: '#4a7a9a', top: 0xfaf4e6, bottom: 0x5a4a44, vest: 0x8a5a3a, tie: 0xb8403a, reactions: ['wave', 'hop'] },
+  charlie: { name: 'Charlie Taylor', kind: 'worker', height: 2.2, headSize: 1.2, skin: '#e8b08a', hair: '#3a2a20', hairStyle: 'short', mustache: '#3a2a20', eyes: '#5a4a3a', top: 0x6a8ab0, bottom: 0x3a4458, vest: 0x5a4a3e, tie: 0xe0b04a, apron: 0x5a6a5a, cap: 0x5a4a3e, reactions: ['wave', 'clap'] },
+  teacher: { name: 'Katharine', kind: 'woman', height: 2.06, headSize: 1.18, skin: '#f6ccac', hair: '#5e3a26', hairStyle: 'bun', eyes: '#4a6a9a', top: 0xd8687a, bottom: 0x8a3a4e, reactions: ['gaze', 'hop'] },
 });
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, lying = false, sound = () => {} } = {}) {

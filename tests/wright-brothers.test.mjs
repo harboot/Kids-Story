@@ -12,13 +12,15 @@ import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
 import { CAMP_INTRO, CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
+import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
+import { TRIAL, TRIAL_CINEMATIC, WIND_INTRO, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins)$/ });
 checkMergeSafety(story);
-for (const id of ['kites', 'bicycles', 'box', 'camp']) checkColorMerge(story, id);
+for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
@@ -209,5 +211,31 @@ test('camp: the glider goes up with Tom on it, on ropes from the hands of both b
   target.onTap({}); run(GUST.blow[1] - .5); assert.ok(near(GLIDER_SPOTS.gust, .7)); held();
   run(GUST.end); assert.ok(near(GLIDER_SPOTS.air, .4));
   assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`wind: the cameras clear the walls, the tunnel and the people (scale ${scale})`, () => {
+  for (const plan of [WIND_INTRO, TRIAL_CINEMATIC]) assertCameraClear(plan, windGround, 14, scale, WIND_POSE);
+});
+
+test('wind: three wings are tried in turn and the long one lifts best; then every other tap tries the next wing', () => {
+  assert.equal(WINGS[BEST].id, 'long'); assert.equal(Math.max(...WINGS.map(wing => wing.lift)), WINGS[BEST].lift);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 5), wings = scene.scene.getObjectByName('Wind tunnel').children.filter(node => node.name === 'Tiny wing'), needle = scene.scene.getObjectByName('Dial needle');
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const up = () => wings.map((wing, i) => (Math.abs(wing.position.z) < .01 ? i : -1)).filter(i => i >= 0), angle = () => 1.5 - needle.rotation.z;
+  assert.equal(wings.length, WINGS.length);
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const read = [], to = time => { run(time - t); t = time; };
+    WS.tests.forEach(([, end], i) => { to(end - .1); assert.deepEqual(up(), [i], `wing ${i} is on the balance`); read.push(angle()); });
+    assert.ok(read[0] + .4 < read[1] && read[1] + .4 < read[2], `the needle climbs ${read.map(n => n.toFixed(2))}`);
+    to(WS.settle + .5); assert.deepEqual(up(), [BEST]);
+    scene.reset();
+  }
+  run(WS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'tunnel');
+  for (let i = 1; i <= 3; i++) {
+    assert.equal(target.cinematic(), TRIAL_CINEMATIC); target.onTap({}); run(TRIAL.end + .3); assert.deepEqual(up(), [(BEST + i) % WINGS.length]);
+    assert.equal(target.cinematic(), null); target.onTap({}); run(3);
+  }
   loader.unload();
 });

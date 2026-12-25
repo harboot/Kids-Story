@@ -33,8 +33,8 @@ export function createDot(THREE, scene, kit, { x = 0, y = 0, z = 0, yaw = 0, sou
     id: 'dot', object, hit, fly: 0, look: 0, onTap: react.onTap,
     update(dt) {
       const step = dt > 0 ? dt : 0, tapped = react.step(step);
-      time += step; beat += step * 9;
-      fly = approach(fly, Math.max(dot.fly, tapped), 2 * step); look = approach(look, dot.look, 2 * step);
+      time += step; beat += step * 8;
+      fly = approach(fly, Math.max(dot.fly, tapped), 1.4 * step); look = approach(look, dot.look, 2 * step);
       body.position.y = .34 + .32 * fly + .06 * fly * Math.sin(beat); body.rotation.x = -.2 * fly;
       // Folded against the body at rest, beating while she flutters.
       for (const { wing, s } of wings) { wing.rotation.z = s * (-1.2 * (1 - fly) + .62 * fly * Math.sin(beat)); wing.rotation.y = s * .35 * (1 - fly); }

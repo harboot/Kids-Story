@@ -5,6 +5,7 @@ import { createCampScene } from './camp-scene.js';
 import { createKitesScene } from './kites-scene.js';
 import { metadata } from './metadata.js';
 import { createToyScene } from './toy-scene.js';
+import { createWindScene } from './wind-scene.js';
 
 export default {
   ...metadata,
@@ -16,6 +17,7 @@ export default {
       { id: 'bicycles', build: createBicyclesScene },
       { id: 'box', build: createBoxScene },
       { id: 'camp', build: createCampScene },
+      { id: 'wind', build: createWindScene },
     ] };
   },
 };
