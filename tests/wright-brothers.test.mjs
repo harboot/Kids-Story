@@ -11,13 +11,14 @@ import { KITES, KITES_INTRO, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, 
 import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
+import { CAMP_INTRO, CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony)$/ });
 checkMergeSafety(story);
-for (const id of ['kites', 'bicycles', 'box']) checkColorMerge(story, id);
+for (const id of ['kites', 'bicycles', 'box', 'camp']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
@@ -172,6 +173,41 @@ test('box: he twists it in his hands, the kite flies on four cords, and the boys
   assert.equal(target.cinematic(), SWOOP_CINEMATIC);
   target.onTap({}); run(SWOOP.left[1]); const banked = kite.rotation.z; run(SWOOP.right[1] - SWOOP.left[1]); assert.ok(banked < -.4 && kite.rotation.z > .4, 'banks to both sides');
   run(SWOOP.end); assert.ok(gap(kite, KITE_SKY) < .3);
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`camp: the cameras clear the sand, the tent and the people (scale ${scale})`, () => {
+  for (const plan of [CAMP_INTRO, GUST_CINEMATIC]) assertCameraClear(plan, campGround, 15, scale, CAMP_POSE);
+});
+
+test('camp: the glider goes up with Tom on it, on ropes from the hands of both brothers, and climbs in the gust; then taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const glider = find('Glider'), tom = find('Tom Tate'), ropes = [], people = [find('Wilbur'), find('Orville')];
+  scene.scene.traverse(node => { if (node.name === 'Kite cord') ropes.push(node); });
+  const near = (spot, far) => Math.hypot(...['x', 'y', 'z'].map((axis, i) => glider.position[axis] - spot[i])) < far;
+  const held = () => { // the low end of each rope is between the hands of its holder
+    scene.scene.updateMatrixWorld(true);
+    ropes.forEach((rope, i) => {
+      const end = rope.localToWorld(new THREE.Vector3(0, -.5, 0)), joint = name => { let found; people[i < 2 ? 0 : 1].traverse(node => { if (node.name === name && !node.isMesh) found ??= node; }); return found.getWorldPosition(new THREE.Vector3()); };
+      assert.ok(end.distanceTo(joint('leftWrist').add(joint('rightWrist')).multiplyScalar(.5)) < .08, `rope ${i}`);
+    });
+    const head = tom.localToWorld(new THREE.Vector3(0, 0, 0)); assert.ok(Math.abs(head.y - glider.position.y) < .9 && Math.abs(head.x - glider.position.x) < .4, 'Tom is on it');
+  };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(2); assert.ok(near(GLIDER_SPOTS.sand, .05)); held();
+    to(CS.launch[1] + .3); assert.ok(near(GLIDER_SPOTS.air, .4)); held();
+    to(CS.gust[1]); assert.ok(near(GLIDER_SPOTS.gust, .7) && Math.abs(people[0].position.x) < Math.abs(CL.wilbur.x) - .3, 'the wind pulls'); held();
+    to(CS.settle + .5); assert.ok(near(GLIDER_SPOTS.air, .4) && Math.abs(people[0].position.x - CL.wilbur.x) < .02);
+    scene.reset();
+  }
+  run(CS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'wilbur');
+  assert.equal(target.cinematic(), GUST_CINEMATIC);
+  target.onTap({}); run(GUST.blow[1] - .5); assert.ok(near(GLIDER_SPOTS.gust, .7)); held();
+  run(GUST.end); assert.ok(near(GLIDER_SPOTS.air, .4));
   assert.equal(target.cinematic(), null);
   loader.unload();
 });

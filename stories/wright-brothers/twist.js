@@ -49,35 +49,39 @@ export function createTwistyBox(THREE, scene, kit, { sound = () => {} } = {}) {
     reset() { react.reset(); time = 0; this.twist = 0; body.twist(0); } };
 }
 
-export const TWIST_KITE = Object.freeze({ half: 1.12, chord: .52, gap: .54 });
+export const TWIST_KITE = Object.freeze({ half: 1.12, chord: .52, gap: .54, struts: 6, ribs: 9, tail: true });
+/** The glider of 1900: seventeen feet from tip to tip, with its little steering wing in front. */
+export const GLIDER = Object.freeze({ half: 2.55, chord: 1.36, gap: 1.24, struts: 6, ribs: 15, tail: false });
 /**
  * Wilbur's kite of 1899: two wings one above the other (72 inches long and 18 wide), a small
  * tail, and four cords from the front corners to a stick in each hand. Its front is +z, toward
  * the flyer. The wing whose front edge twists down loses lift and drops, as in the air. `update(dt, { at, yaw, twist, flying, ends })`; `ends` are the four stick ends (left top,
- * left low, right top, right low, as the flyer holds them), or null.
+ * left low, right top, right low, as the flyer holds them), or null. `size: GLIDER` builds the glider.
  */
-export function createTwistKite(THREE, scene, kit, { sound = () => {} } = {}) {
-  const { mesh, box, matte } = kit, { half, chord, gap } = TWIST_KITE, object = addGroup(THREE, scene, 'Two-wing kite'), wings = createTwister(THREE, object, 'Two-wing kite', half), wood = 0x9a6a3c, cloth = 0xfbf2dc;
+export function createTwistKite(THREE, scene, kit, { id = 'kite', name = 'Two-wing kite', size = TWIST_KITE, sound = () => {} } = {}) {
+  const { mesh, box, matte } = kit, { half, chord, gap, struts, ribs, tail: hasTail } = size, object = addGroup(THREE, scene, name), wings = createTwister(THREE, object, name, half), wood = 0x9a6a3c, cloth = 0xfbf2dc;
   object.rotation.order = 'YXZ';
   for (const s of [-1, 1]) {
     const y = s * gap / 2;
     wings.box([half * 2, .02, chord], [0, y, 0], cloth); for (const z of [-1, 1]) wings.box([half * 2 + .06, .034, .034], [0, y, z * chord / 2], wood);
-    for (let i = -4; i <= 4; i++) wings.box([.022, .034, chord], [i / 4 * half, y + .012, 0], 0xe0c89a);
-    for (const e of [-1, 1]) wings.box([.16, .026, chord * .94], [e * (half - .1), y, 0], 0xd8604a);
+    for (let i = 0; i < ribs; i++) wings.box([.022, .034, chord], [(i / (ribs - 1) * 2 - 1) * half, y + .012, 0], 0xe0c89a);
+    if (hasTail) for (const e of [-1, 1]) wings.box([.16, .026, chord * .94], [e * (half - .1), y, 0], 0xd8604a);
   }
-  for (const z of [-1, 1]) for (let i = 0; i < 6; i++) wings.box([.026, gap, .026], [(i / 2.5 - 1) * half, 0, z * chord / 2], wood);
+  for (const z of [-1, 1]) for (let i = 0; i < struts; i++) wings.box([.026, gap, .026], [(i / (struts - 1) * 2 - 1) * half, 0, z * chord / 2], wood);
   wings.finish();
-  const tail = addGroup(THREE, object, 'Kite tailplane', 0, 0, -chord / 2); mesh(box, matte(wood), 0, 0, -.36, .03, .03, .72, tail); mesh(box, matte(cloth), 0, 0, -.76, .82, .02, .27, tail); for (const x of [-.4, 0, .4]) mesh(box, matte(0xd8604a), x, .012, -.76, .03, .02, .28, tail);
+  const tail = addGroup(THREE, object, 'Kite tailplane', 0, hasTail ? 0 : -gap / 2 - .02, (hasTail ? -1 : 1) * chord / 2);
+  if (!hasTail) { for (const s of [-1, 1]) mesh(box, matte(wood), s * .55, 0, .42, .035, .035, .84, tail); mesh(box, matte(cloth), 0, .01, .86, 2, .025, .5, tail); for (const z of [.61, 1.11]) mesh(box, matte(wood), 0, .012, z, 2.04, .035, .035, tail); for (let i = -2; i <= 2; i++) mesh(box, matte(0xe0c89a), i * .49, .024, .86, .02, .02, .5, tail); }
+  else { mesh(box, matte(wood), 0, 0, -.36, .03, .03, .72, tail); mesh(box, matte(cloth), 0, 0, -.76, .82, .02, .27, tail); for (const x of [-.4, 0, .4]) mesh(box, matte(0xd8604a), x, .012, -.76, .03, .02, .28, tail); }
   const cords = Array.from({ length: 4 }, () => { const cord = mesh(new THREE.CylinderGeometry(.009, .009, 1, 4), matte(0xfaf4e4), 0, 0, 0); cord.name = 'Kite cord'; return cord; });
   const corners = [[-half, gap / 2, chord / 2], [-half, -gap / 2, chord / 2], [half, gap / 2, chord / 2], [half, -gap / 2, chord / 2]];
-  const hit = createHitBox(THREE, object, { y: 0, radius: 1.15, name: 'Two-wing kite hit area' }), react = createReaction(() => sound('kite')), corner = new THREE.Vector3(), way = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const hit = createHitBox(THREE, object, { y: 0, radius: half + .03, name: `${name} hit area` }), react = createReaction(() => sound('kite')), corner = new THREE.Vector3(), way = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let time = 0;
   const kite = {
-    id: 'kite', object, hit, onTap: react.onTap,
+    id, object, hit, onTap: react.onTap,
     update(dt, { at, yaw, twist = 0, flying = 1, ends = null }) {
       const tapped = react.step(dt), warp = twist + .55 * tapped * Math.sin(time * 3); time += dt;
       object.position.set(at[0] + flying * .1 * Math.sin(time * .9), at[1] + flying * .1 * Math.sin(time * 1.5), at[2]);
-      object.rotation.set(-.12 * flying, yaw, flying * -.85 * warp + flying * .05 * Math.sin(time * 1.2)); wings.twist(warp * .6); tail.rotation.x = flying * .16 * Math.sin(time * 1.7);
+      object.rotation.set(-.12 * flying, yaw, flying * -.85 * warp + flying * .05 * Math.sin(time * 1.2)); wings.twist(warp * .6); tail.rotation.x = flying * ((hasTail ? 0 : .34) + .16 * Math.sin(time * 1.7)); // (tipped down in front, so that the rider's face shows)
       cords.forEach((cord, i) => {
         cord.visible = Boolean(ends); if (!ends) return;
         object.updateMatrixWorld(); object.localToWorld(wings.point(corner, corners[i], warp * .6)); way.copy(corner).sub(ends[i]);

@@ -51,6 +51,14 @@ export const SOUNDS = Object.freeze({
   hop: [0, .52, 1.04].map(at => tone(72, 79, .14, .022, at, .01)),
   flutter: bell([91, 95, 93, 98], .014, { step: .16, duration: .5 }),
   creak: [0, .6, 1.2].flatMap(at => [tone(70, 73, .3, .012, at, .08), noise(66, 72, .3, .014, at, 3, .08)]),
+  surf: [noise(50, 76, 1.6, .034, 0, .5, .7), noise(76, 54, 1.7, .03, 1.3, .5, .3)],
+  gull: [0, .3, .52, .74].map((at, i) => tone(i ? 93 : 91, i ? 88 : 95, i ? .18 : .28, .018, at, .02)),
+  canvas: [0, .24, .46, .8].map((at, i) => noise(58 + i % 2 * 6, 48, .16, .03, at, 1.1, .01)),
+  sew: Array.from({ length: 12 }, (_, i) => noise(i % 2 ? 78 : 72, 64, .05, .02, i * .11, 2.4, .003)),
+  crab: Array.from({ length: 7 }, (_, i) => tone(90 + i % 3 * 2, 88 + i % 3 * 2, .05, .014, i * .13, .003)),
+  rope: [0, .5, 1].map(at => noise(64, 70, .32, .022, at, 2.6, .08)),
+  pot: [...[0, .26].map(at => tone(88, 87, .2, .02, at, .003)), ...Array.from({ length: 6 }, (_, i) => tone(62 + i % 3 * 3, 68 + i % 3 * 3, .07, .014, .6 + i * .12, .01))],
+  sand: [0, .3, .6].map(at => noise(76, 64, .2, .02, at, 1.2, .02)),
   purr: Array.from({ length: 9 }, (_, i) => tone(40, 38, .09, .03, i * .1, .02)),
 });
 

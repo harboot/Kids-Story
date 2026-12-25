@@ -1,6 +1,7 @@
 import id from './lang/id.js';
 import { createBicyclesScene } from './bicycles-scene.js';
 import { createBoxScene } from './box-scene.js';
+import { createCampScene } from './camp-scene.js';
 import { createKitesScene } from './kites-scene.js';
 import { metadata } from './metadata.js';
 import { createToyScene } from './toy-scene.js';
@@ -14,6 +15,7 @@ export default {
       { id: 'kites', build: createKitesScene },
       { id: 'bicycles', build: createBicyclesScene },
       { id: 'box', build: createBoxScene },
+      { id: 'camp', build: createCampScene },
     ] };
   },
 };

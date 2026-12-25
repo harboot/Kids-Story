@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Kakak beradik itu tumbuh dewasa dan membuka bengkel sepeda. Kring, kring! Mereka bisa membuat dan memperbaiki hampir apa saja.' },
     box: { title: 'Kotak yang Dipuntir',
       text: 'Burung memuntir sayapnya untuk berbelok. Wilbur memuntir sebuah kotak panjang. Mesin terbang juga bisa memuntir sayapnya!' },
+    camp: { title: 'Berkemah di Pasir',
+      text: 'Mereka berkemah di tepi laut, tempat angin bertiup kencang. Pesawat luncur mereka terbang seperti layang-layang raksasa. Pegang erat-erat!' },
   },
 });
