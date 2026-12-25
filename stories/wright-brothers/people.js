@@ -73,6 +73,13 @@ export const LOOKS = Object.freeze({
   tester: { name: 'Orville', kind: 'worker', height: 2.26, headSize: 1.2, skin: '#f0c2a0', hair: '#7a4528', hairStyle: 'side_parted', mustache: '#7a4528', eyes: '#4a7a9a', top: 0xfaf4e6, bottom: 0x5a4a44, vest: 0x8a5a3a, tie: 0xb8403a, reactions: ['wave', 'hop'] },
   charlie: { name: 'Charlie Taylor', kind: 'worker', height: 2.2, headSize: 1.2, skin: '#e8b08a', hair: '#3a2a20', hairStyle: 'short', mustache: '#3a2a20', eyes: '#5a4a3a', top: 0x6a8ab0, bottom: 0x3a4458, vest: 0x5a4a3e, tie: 0xe0b04a, apron: 0x5a6a5a, cap: 0x5a4a3e, reactions: ['wave', 'clap'] },
   teacher: { name: 'Katharine', kind: 'woman', height: 2.06, headSize: 1.18, skin: '#f6ccac', hair: '#5e3a26', hairStyle: 'bun', eyes: '#4a6a9a', top: 0xd8687a, bottom: 0x8a3a4e, reactions: ['gaze', 'hop'] },
+  // Scene 7, 17 December 1903: Orville in his suit, the three life-saving men, a buyer of timber and a boy.
+  pilot: { name: 'Orville', kind: 'worker', height: 2.26, headSize: 1.2, skin: '#f0c2a0', hair: '#7a4528', hairStyle: 'side_parted', mustache: '#7a4528', eyes: '#4a7a9a', top: 0xf4f0ea, bottom: 0x2f3444, vest: 0x3a4464, tie: 0xb8403a, cap: 0x4a5264, reactions: ['wave', 'hop'] },
+  daniels: { name: 'John Daniels', kind: 'man', height: 2.3, headSize: 1.16, skin: '#e8b08a', hair: '#4a3022', hairStyle: 'short', mustache: '#4a3022', eyes: '#4a6a7a', top: 0x2f4a6a, bottom: 0x2a3448, vest: 0xc8a860, tie: 0x1e2434, cap: 0x2f4a6a, reactions: ['wave', 'clap'] },
+  adam: { name: 'Adam Etheridge', kind: 'man', height: 2.26, headSize: 1.16, skin: '#dca47e', hair: '#2e1e18', hairStyle: 'side_parted', beard: '#3a2a22', eyes: '#3a2a1e', top: 0x3a5a4a, bottom: 0x2e3a34, vest: 0x9a6a4a, tie: 0x8a3a34, hat: 0x4a3a30, reactions: ['clap', 'wave'] },
+  will: { name: 'Will Dough', kind: 'man', height: 2.2, headSize: 1.18, skin: '#f0c0a0', hair: '#a8683a', hairStyle: 'short', eyes: '#4a7a5a', top: 0x7a3a3a, bottom: 0x3a3440, vest: 0x5a5a6a, tie: 0xe0b04a, cap: 0x6a5a44, reactions: ['wave', 'hop'] },
+  brinkley: { name: 'W. C. Brinkley', kind: 'man', height: 2.24, headSize: 1.16, skin: '#e8b494', hair: '#8a8078', hairStyle: 'buzz_cut', mustache: '#8a8078', eyes: '#4a5a6a', top: 0x5a4a3a, bottom: 0x4a4440, vest: 0x8a7a50, tie: 0x2a2a30, hat: 0x6a4a34, reactions: ['wave', 'clap'] },
+  johnny: { name: 'Johnny Moore', kind: 'boy', height: 1.7, headSize: 1.42, skin: '#f2c8a8', hair: '#d8a050', hairStyle: 'short', eyes: '#4a80a0', top: 0x5a8a5a, bottom: 0x5a4a3a, socks: 0x3a3a44, braces: 0x5a3a24, tie: 0xc8483a, cap: 0x8a5a3a, reactions: ['hop', 'wave'] },
 });
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, lying = false, sound = () => {} } = {}) {

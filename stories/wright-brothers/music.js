@@ -78,6 +78,13 @@ export const MUSIC = Object.freeze({
     play(SHORE, lead('mandolin', .48), lead('whistle', .18, { pan: .3 }), strum(.24), bass(.52), drum(.14)),
     play(RISE4, lead('fiddle', .42), second('accordion', .16), strum(.28), bass(.54), drum(.14), wind(.14)),
   ] }),
+  'first-flight': piece({ beatsPerBar: 4, beat: .3, sections: [
+    play(RISE4, lead('clarinet', .36), plucks(.3), bass(.46), wind(.18)),
+    play(RISE4, lead('fiddle', .42), second('accordion', .14), strum(.26), bass(.52), drum(.14)),
+    play(RISE, lead('whistle', .34), oomPah3('guitar', .28), pad(.14), bass3(.46)),
+    play(RISE4, lead('accordion', .4), lead('glockenspiel', .14, { pan: .35 }), strum(.28), bass(.54), drum(.16)),
+    play(RISE, lead('fiddle', .44), lead('mandolin', .3, { pan: -.3 }), oomPah3('guitar', .3), pad(.14), bass3(.52), tambourine3(.09)),
+  ] }),
   wind: piece({ beat: .33, sections: [
     play(PUZZLE, lead('clarinet', .4), oomPah3('pizzicato', .32), bass3(.42)),
     play(PUZZLE, lead('musicBox', .46), second('accordion', .12), oomPah3('pizzicato', .28), bass3(.4)),
