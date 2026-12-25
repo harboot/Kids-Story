@@ -4,8 +4,9 @@ import { TAU, lambert, shapesOf } from './props.js';
 
 // The "Tin Goose": a passenger plane of the 1930s with three engines, wings on top and a skin of
 // wavy metal (our own simple design, without names or marks). The nose points along +z; left is +x.
-// Its wheels stand on y = 0. Neil and Dad look out of the windows on both sides.
-export const GOOSE = Object.freeze({ span: 5, nose: 4.3, tail: -5, door: Object.freeze([-1.3, -2.3]), height: 3.7 });
+// Its wheels stand on y = 0. Neil and Dad look out of the rear windows (`seats`) on both
+// sides, behind the wing, so that it never hides them.
+export const GOOSE = Object.freeze({ span: 5, nose: 4.3, tail: -5, door: Object.freeze([-1.3, -2.3]), height: 3.7, seats: Object.freeze([-1.35, -.4]) });
 
 /** A head and shoulders in a window, looking along +x of its group. */
 export function createPassenger(THREE, kit, parent, name, [x, y, z], side, { skin, hair, top, hat, bare = false }) {
@@ -52,8 +53,8 @@ export function createTinGoose(THREE, scene, kit, { x = 0, z = 0, yaw = 0 } = {}
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const at = 1.5 - i * .95; box(0x5a6470, s * .86, 2.06, at, .05, .7, .74); box(0xaee4f8, s * .875, 2.06, at, .05, .58, .62); }
   const neil = [], dad = [];
   for (const s of [-1, 1]) {
-    neil.push(createPassenger(THREE, kit, body, 'Neil', [s * .92, 2.06, 1.5], s, { skin: 0xf6cfae, hair: 0xe2b45c, top: 0xd8452e }));
-    dad.push(createPassenger(THREE, kit, body, 'Dad', [s * .92, 2.04, .55], s, { skin: 0xefc09c, hair: 0x8a5a30, top: 0xfff4dc, hat: 0x7a5638 }));
+    neil.push(createPassenger(THREE, kit, body, 'Neil', [s * .92, 2.06, GOOSE.seats[0]], s, { skin: 0xf6cfae, hair: 0xe2b45c, top: 0xd8452e }));
+    dad.push(createPassenger(THREE, kit, body, 'Dad', [s * .92, 2.04, GOOSE.seats[1]], s, { skin: 0xefc09c, hair: 0x8a5a30, top: 0xfff4dc, hat: 0x7a5638 }));
   }
   let turn = 0, time = 0;
   const goose = {

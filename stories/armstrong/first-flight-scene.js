@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { createAirShow, showGround } from './air-show.js';
 import { FIELD_PLACES, createAirfieldFriends, friendsGround } from './airfield-friends.js';
 import { createAirfield, createSky, fieldGround } from './airfield.js';
 import { createStorySound } from './audio.js';
@@ -35,7 +36,7 @@ const folkGround = crowdGround(AIRFIELD_FOLK);
 /** The standing plane: its body, its wings and its tail (`along` from the middle to the nose). */
 const gooseGround = (along, aside) => ((aside < 1.2 && along > GOOSE.tail - .3 && along < GOOSE.nose + .3) || (aside < GOOSE.span + .3 && along > -.8 && along < 1.8) || (aside < 2 && along < -3.8 && along > GOOSE.tail - .3) ? GOOSE.height : 0);
 /** What the camera must clear at (x, z) while the plane is away: the camera of the opening flies beside it. */
-export const openGround = (x, z) => Math.max(friendsGround(x, z), fieldGround(x, z), folkGround(x, z),
+export const openGround = (x, z) => Math.max(friendsGround(x, z), showGround(x, z), fieldGround(x, z), folkGround(x, z),
   Math.hypot(x - L.dad.x, z - L.dad.z) < .9 ? 2.2 : 0);
 /** The same with the plane standing on the strip. */
 export const airfieldGround = (x, z) => Math.max(openGround(x, z), gooseGround(x - STRIP.x, Math.abs(z - STRIP.z)));
@@ -43,7 +44,7 @@ export const FLIGHT_POSE = neilPose([0, 0, 0], { orbitGround: airfieldGround });
 export const FLIGHT_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    ...besideKeys(S.fly, 0, 9.3), // beside the windows, all the way round
+    ...besideKeys(S.fly, 0, 9.3, { along: -.8 }), // beside the windows, all the way round
     { t: 10.6, look: [-1.8, 1.5, -8.5], angle: .25, distance: 6.6, height: 1.9 }, // out of the door
     { t: 11.6, look: [-.8, 1.3, -3.6], angle: .22, distance: 6.2, height: 1.4 },
     { t: 12.7, look: [0, 1.3, 0], angle: .12, distance: 4.9, height: 1 }, // again, again!
@@ -70,7 +71,7 @@ export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = ()
   createAirfield(THREE, scene, kit, { keep: [...Object.values(FIELD_PLACES).map(([x, z]) => [x, z, 1.6]), [0, 0, 2.4], [L.dad.x, L.dad.z, 1], ...AIRFIELD_FOLK.flatMap(entry => (entry.path ?? [entry.at]).map(([x, z]) => [x, z, 1]))] });
   const friends = createAirfieldFriends(THREE, scene, kit, { sound }), goose = createTinGoose(THREE, scene, kit, { x: STRIP.x, z: STRIP.z, yaw: Math.PI / 2 });
   const neil = createPerson(THREE, scene, kit, 'neil', { ...L.neil, sound }), dad = createPerson(THREE, scene, kit, 'dad', { ...L.dad, sound, cue: 'wobble' });
-  const crowd = createCrowd(THREE, scene, kit, AIRFIELD_FOLK, { sound }), sparkles = createSparkles(THREE, scene, { count: 60 });
+  const crowd = createCrowd(THREE, scene, kit, AIRFIELD_FOLK, { sound }), show = createAirShow(THREE, scene, kit, { sound }), sparkles = createSparkles(THREE, scene, { count: 60 });
   const [dx, dz] = L.door, run = createPathMover([[dx, 0, dz], [-2, 0, -6], [-.6, 0, -2.4], [0, 0, 0]]), totter = createPathMover([[dx, 0, dz], [-3.4, 0, -7], [-2.7, 0, -3.6], [L.dad.x, 0, L.dad.z]]);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
@@ -150,17 +151,17 @@ export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = ()
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
       ride = Math.max(0, ride - step); goose.power = Math.max(goose.power, hold(2.6 - ride, [0, 2.5], .7));
     }
-    for (const thing of [neil, dad, goose, crowd, friends, sky, sparkles]) thing.update(step);
+    for (const thing of [neil, dad, goose, crowd, friends, show, sky, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, trick, neil, dad, goose, crowd, friends, sky]) thing.reset();
+    for (const thing of [clock, trick, neil, dad, goose, crowd, friends, show, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = following = ride = 0; calm(); update(0);
   }
   reset();
   mergeColoredParts(THREE, scene); // many visitors: fewer draw calls
   return template.complete({ update, reset, music: MUSIC['first-flight'], tapTargets: [
     { ...targetOf(neil), cinematic: story.cinematic, onTap: story.onTap },
-    ...[dad, plane, ...crowd.targets, ...friends.targets].map(targetOf),
+    ...[dad, plane, ...crowd.targets, ...friends.targets, ...show.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -40,7 +40,7 @@ export function createAirfield(THREE, scene, kit, { keep = [] } = {}) {
   for (let i = -5; i <= 5; i++) for (const s of [-1, 1]) all.box(0xffffff, i * 4.2, .06, STRIP.z + s * 3.1, .9, .1, .3);
   // Rows of corn in some far fields, low enough to fly over; hay bales; hedges between the fields.
   const corn = createInstances(THREE, scene, 'Corn rows', new THREE.ConeGeometry(.34, 1.5, 5), matte(0x5c9c42), 420); let n = 0;
-  for (let row = 0; row < 12 && n < 420; row++) for (let i = 0; i < 35; i++) corn.put(n++, [-4 + i * .8 + .2 * chance(n), .7, -20.5 - row * 1.35 + .2 * chance(n + 9)], [1, .8 + .4 * chance(n + 4), 1], [0, chance(n) * 3, 0]);
+  for (let row = 0; row < 12 && n < 420; row++) for (let i = 0; i < 35; i++) corn.put(n++, [-4 + i * .8 + .2 * chance(n), .7, -25 - row * 1.35 + .2 * chance(n + 9)], [1, .8 + .4 * chance(n + 4), 1], [0, chance(n) * 3, 0]);
   for (let i = 0; i < 12; i++) { const x = -26 + 5.2 * (i % 4) + 1.4 * chance(i), z = -21 - 5 * Math.floor(i / 4) - chance(i + 6); const bale = all.pipe(0xe0b850, x, .75, z, .75, .75, 1.3, 14); bale.rotation.set(Math.PI / 2, 0, chance(i) * 3); }
   // Woods and hills all round, far enough for the plane and for the camera beside it.
   const trunks = createInstances(THREE, scene, 'Tree trunks', new THREE.CylinderGeometry(.22, .32, 2, 6), matte(0x7a5236), 90), crowns = createInstances(THREE, scene, 'Tree crowns', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), 270), greens = [0x4f8a3e, 0x5f9a44, 0x74ac50, 0x468238];

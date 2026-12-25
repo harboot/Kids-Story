@@ -33,12 +33,13 @@ export const flightAt = createRound({ start: STRIP, east: 9, west: -10, r: 9, hi
 
 /**
  * Camera keys that fly beside the plane's right-hand windows, from second t0 to t1 of a flight
- * [start, end]. A little behind and below the wing, so neither wing nor engine hides the windows.
+ * [start, end]. A little behind and below the wing, so neither wing nor engine hides the windows;
+ * `along`: how far before the middle of the plane it looks.
  */
-export function besideKeys([start, end], t0, t1, { distance = 5.7, height = .25, step = .3, behind = .7, up = 2, flight = flightAt } = {}) {
+export function besideKeys([start, end], t0, t1, { distance = 5.7, height = .25, step = .3, behind = .7, up = 2, along = 0, flight = flightAt } = {}) {
   const count = Math.round((t1 - t0) / step);
   return Array.from({ length: count + 1 }, (_, i) => {
     const t = t0 + (t1 - t0) * i / count, at = flight((t - start) / (end - start));
-    return Object.freeze({ t, look: Object.freeze([at.x, at.y + up, at.z]), angle: at.yaw - Math.PI / 2 - behind, distance, height });
+    return Object.freeze({ t, look: Object.freeze([at.x + Math.sin(at.yaw) * along, at.y + up, at.z + Math.cos(at.yaw) * along]), angle: at.yaw - Math.PI / 2 - behind, distance, height });
   });
 }
