@@ -1,7 +1,7 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Kirana dan Momo: Sehari yang Baik',
-  canvasLabel: 'Cerita interaktif 3D Kirana dan Momo',
+  title: 'Kebiasaan Baik Sehari-hari',
+  canvasLabel: 'Cerita interaktif 3D Kebiasaan Baik Sehari-hari',
   scenes: {
     'good-morning': { title: 'Selamat Pagi, Momo!',
       text: 'Pagi-pagi, Kirana melipat selimutnya. Momo malah tergulung di dalamnya! Ups, ayo coba lagi.' },

@@ -1,4 +1,4 @@
-# An Apple's Journey Through the Body: catatan kode
+# Exploring the Human Body: catatan kode
 
 Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
 

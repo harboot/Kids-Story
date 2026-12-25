@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'Prambanan: The Legend of Rara Jonggrang',
+  title: 'Prambanan Temple: 1,000 Temples in One Night',
   sections: [
     {
       heading: 'Rara’s garden',

@@ -1,4 +1,4 @@
-# From Egg to Butterfly: catatan kode
+# Butterfly Life Cycle: catatan kode
 
 Sepuluh scene (Learning). Judul dan teks kartu ada di `metadata.js`.
 

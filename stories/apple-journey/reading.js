@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'An Apple’s Journey Through the Body',
+  title: 'Exploring the Human Body',
   sections: [
     { heading: 'The first bite', paragraphs: [
       'One sunny day, Raka picked a shiny red apple and washed it. Crunch! Out popped Pipo, a cheerful little piece of apple.',

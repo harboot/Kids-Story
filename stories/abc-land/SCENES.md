@@ -1,4 +1,4 @@
-# ABC Land: catatan kode
+# Learning Letters and Numbers: catatan kode
 
 Delapan scene mencari huruf kapital (scene 1 sampai 6, A–Z) dan angka (scene 7: 1–5, scene 8: 6–10). Judul dan teks kartu ada di `metadata.js`.
 

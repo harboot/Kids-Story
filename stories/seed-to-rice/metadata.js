@@ -1,4 +1,4 @@
-// "From Seed to Rice": how rice reaches the table, ten scenes and a closing page (notes in stories/seed-to-rice/SCENES.md).
+// "From Rice Seed to Plate": how rice reaches the table, ten scenes and a closing page (notes in stories/seed-to-rice/SCENES.md).
 // Pak Tani the farmer and Shania, a little girl, are in every scene. Scenes are added
 // here as they are built.
 import { completeStoryMetadata } from '../../core/story-reading.js';
@@ -47,5 +47,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'Rice for Everyone',
   text: 'Thank you, Pak Tani! From one tiny seed came dinner for everyone.',
 }), closing]);
-export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Seed to Rice',
-  canvasLabel: 'From Seed to Rice interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Rice Seed to Plate',
+  canvasLabel: 'From Rice Seed to Plate interactive 3D story', scenes });

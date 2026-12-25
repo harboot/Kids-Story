@@ -1,7 +1,7 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Negeri ABC',
-  canvasLabel: 'Cerita interaktif 3D Negeri ABC',
+  title: 'Mengenal Huruf dan Angka',
+  canvasLabel: 'Cerita interaktif 3D Mengenal Huruf dan Angka',
   scenes: {
     space: { title: 'Huruf di Luar Angkasa',
       text: 'Astronaut kecil mendarat di Bulan! Ada lima huruf bersembunyi di sini: A, B, C, D, dan E. Lihat sekeliling dan ketuk satu per satu.' },

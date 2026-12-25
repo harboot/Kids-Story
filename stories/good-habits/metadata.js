@@ -1,4 +1,4 @@
-// "Kirana and Momo: One Good Day": ten good habits in one day (notes in stories/good-habits/SCENES.md).
+// "Good Daily Habits": ten good habits in one day (notes in stories/good-habits/SCENES.md).
 export const scenes = Object.freeze([Object.freeze({
   id: 'good-morning',
   title: 'Good Morning, Momo!',
@@ -12,5 +12,5 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'Brush, Brush, Brush',
   text: 'No, Momo, not your hair! Round and round go the brushes, until every tooth shines.',
 })]);
-export const metadata = Object.freeze({ id: 'good-habits', title: 'Kirana and Momo: One Good Day',
-  canvasLabel: 'Kirana and Momo interactive 3D story', scenes });
+export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
+  canvasLabel: 'Good Daily Habits interactive 3D story', scenes });

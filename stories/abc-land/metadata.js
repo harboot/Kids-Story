@@ -40,7 +40,7 @@ const scenes = Object.freeze([Object.freeze({
 
 export const metadata = Object.freeze({
   id: 'abc-land',
-  title: 'ABC Land',
-  canvasLabel: 'ABC Land interactive 3D letter hunt',
+  title: 'Learning Letters and Numbers',
+  canvasLabel: 'Learning Letters and Numbers interactive 3D letter and number hunt',
   scenes,
 });

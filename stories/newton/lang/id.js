@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
   ar: { character: 'Bumi kecil', place: 'Taruh Bumi' },
-  title: 'Isaac Newton dan Apel yang Jatuh',
-  canvasLabel: 'Cerita interaktif 3D Isaac Newton dan Apel yang Jatuh',
+  title: 'Isaac Newton: Gravitasi dan Cahaya',
+  canvasLabel: 'Cerita interaktif 3D Isaac Newton: Gravitasi dan Cahaya',
   scenes: {
     'tiny-baby': { title: 'Bayi yang Mungil',
       text: 'Pada Hari Natal, dahulu kala, bayi Isaac lahir di sebuah rumah batu kecil. Ia mungil sekali, sampai-sampai muat di dalam cangkir besar!' },
@@ -27,7 +27,7 @@ export default Object.freeze({
   },
   reading: {
     cardText: 'Baca kisah hidup Isaac Newton selengkapnya dan temukan fakta tentangnya.',
-    title: 'Isaac Newton dan Apel yang Jatuh',
+    title: 'Isaac Newton: Gravitasi dan Cahaya',
     sections: [
       {
         heading: 'Bayi yang sangat kecil',

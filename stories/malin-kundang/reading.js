@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'The Legend of Malin Kundang',
+  title: 'Malin Kundang: The Disobedient Son',
   sections: [
     {
       heading: 'A promise by the sea',

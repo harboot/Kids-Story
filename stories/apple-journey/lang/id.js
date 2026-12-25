@@ -1,10 +1,10 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Perjalanan Sebutir Apel di Tubuh',
-  canvasLabel: 'Cerita interaktif 3D Perjalanan Sebutir Apel di Tubuh',
+  title: 'Mengenal Organ Tubuh',
+  canvasLabel: 'Cerita interaktif 3D Mengenal Organ Tubuh',
   ar: { character: 'organ tubuh', place: 'Taruh Tubuh' },
   reading: {
-    title: 'Perjalanan Sebutir Apel di Tubuh',
+    title: 'Mengenal Organ Tubuh',
     sections: [
       { heading: 'Gigitan pertama', paragraphs: [
         'Suatu hari yang cerah, Raka memetik apel merah mengilap dan mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria.',

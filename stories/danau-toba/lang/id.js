@@ -1,8 +1,8 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js; the reading
 // page has the same sections, paragraphs and facts as ../reading.js, whose sources it keeps.
 export default Object.freeze({
-  title: 'Danau Toba',
-  canvasLabel: 'Cerita interaktif 3D Danau Toba',
+  title: 'Legenda Danau Toba',
+  canvasLabel: 'Legenda interaktif 3D Legenda Danau Toba',
   ar: { character: 'ikan emas', place: 'Taruh Ikan' },
   scenes: {
     fishing: { title: 'Ikan Emas',

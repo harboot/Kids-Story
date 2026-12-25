@@ -1,4 +1,4 @@
-# Kirana and Momo: One Good Day: catatan kode
+# Good Daily Habits: catatan kode
 
 Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang sudah dibuat ada di `metadata.js`.
 

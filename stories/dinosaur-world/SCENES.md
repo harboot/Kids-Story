@@ -1,4 +1,4 @@
-# Dinosaur World: catatan kode
+# Discovering Dinosaurs: catatan kode
 
 Sepuluh scene, satu spesies per scene. Teks halaman edukasi ada di kode; setiap spesies punya beberapa halaman pendek dengan panah kiri dan kanan di story card (`core/story-description.js`).
 

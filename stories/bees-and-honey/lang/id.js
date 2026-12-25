@@ -1,7 +1,7 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
-  title: 'Lebah dan Madu',
-  canvasLabel: 'Cerita interaktif 3D Lebah dan Madu',
+  title: 'Cara Lebah Menghasilkan Madu',
+  canvasLabel: 'Cerita interaktif 3D Cara Lebah Menghasilkan Madu',
   ar: { character: 'sarang lebah', place: 'Taruh Sarang' },
   scenes: {
     morning: { title: 'Selamat Pagi, Sarang!',
@@ -26,7 +26,7 @@ export default Object.freeze({
       text: 'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Roti dengan madu, nyam! Terima kasih, Bibi!' },
   },
   reading: {
-    title: 'Lebah dan Madu',
+    title: 'Cara Lebah Menghasilkan Madu',
     sections: [
       { heading: 'Dunia yang luas dan cerah', paragraphs: [
         'Suatu pagi yang cerah, seekor lebah kecil bernama Bibi bangun di sarangnya di pohon tua. Ia menyapa sang Ratu, meregangkan sayap, lalu terbang keluar untuk pertama kalinya.',

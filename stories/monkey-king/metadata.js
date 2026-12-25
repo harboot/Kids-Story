@@ -1,7 +1,7 @@
 
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
-// "The Monkey King" (Kera Sakti): notes in stories/monkey-king/SCENES.md. Ten scenes and a reading page.
+// "The Monkey King: Sun Wukong" (Kera Sakti): notes in stories/monkey-king/SCENES.md. Ten scenes and a reading page.
 const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Born from a Stone',
@@ -46,7 +46,7 @@ const scenes = Object.freeze([Object.freeze({
 
 export const metadata = Object.freeze({
   id: 'monkey-king',
-  title: 'The Monkey King',
-  canvasLabel: 'The Monkey King interactive 3D legend',
+  title: 'The Monkey King: Sun Wukong',
+  canvasLabel: 'The Monkey King: Sun Wukong interactive 3D legend',
   scenes,
 });

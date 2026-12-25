@@ -131,5 +131,5 @@ export const scenes = Object.freeze([Object.freeze({
   text:'Meet one of the largest land animals ever in ancient Patagonia. Compare its colossal body with your explorer and watch it browse the trees.',
   descriptionPages:ARGENTINOSAURUS_FACTS,
 })]);
-export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Dinosaur World',
-  canvasLabel: 'Dinosaur World interactive 3D exploration', scenes });
+export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Discovering Dinosaurs',
+  canvasLabel: 'Discovering Dinosaurs interactive 3D exploration', scenes });

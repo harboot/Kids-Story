@@ -1,4 +1,4 @@
-# The Journey of a Water Drop: catatan kode
+# The Water Cycle: catatan kode
 
 Sepuluh scene dan halaman penutup (Learning). Judul dan teks kartu ada di `metadata.js`.
 

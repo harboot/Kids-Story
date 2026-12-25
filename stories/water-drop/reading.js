@@ -1,5 +1,5 @@
 export const reading = {
-  title: 'The Journey of a Water Drop',
+  title: 'The Water Cycle',
   sections: [
     {
       heading: 'Up to the sky',
