@@ -25,7 +25,8 @@ export function createMiller(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound =
   const paw = addGroup(THREE, body, 'Mouse paw', .19, .02, .27); mesh(round, pink, .02, .02, .05, .05, .05, .09, paw);
   mesh(round, pink, -.19, -.04, .32, .05, .05, .07, body);
   const tail = addGroup(THREE, body, 'Mouse tail', 0, -.1, -.33);
-  for (let i = 0; i < 9; i++) mesh(round, pink, .012 * i * i, .006 * i * i, -.085 * i, .035, .035, .07, tail).rotation.y = -.14 * i;
+  const curve = new THREE.CatmullRomCurve3([[0, 0, 0], [.04, -.03, -.24], [.2, 0, -.46], [.42, .1, -.54], [.56, .24, -.48]].map(p => new THREE.Vector3(...p)));
+  mesh(new THREE.TubeGeometry(curve, 24, .03, 6), pink, 0, 0, 0, 1, 1, 1, tail); mesh(round, pink, .56, .24, -.48, .03, .03, .03, tail);
   const hit = createHitBox(THREE, object, { y: .45, radius: .7, name: 'Miller hit area' });
   const react = createReaction(() => sound('squeak'));
   let time = 0, beat = 0, cheer = 0, running = 0, stride = 0;
