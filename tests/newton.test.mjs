@@ -39,24 +39,24 @@ test('no part of any scene is left without a size (it would be invisible)', () =
 });
 test('a true life, in its own category', () => assert.equal(storyMetadata.newton.category, 'people'));
 
-test('tiny-baby: the mug is carried in, set down, and shows how small he is; then taps take turns', () => {
+test('tiny-baby: the mug is carried in, set down, and he fades into it; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
-  const isaac = scene.tapTargets.find(entry => entry.id === 'isaac'), dream = find('Dream mug'), carried = find('Carried mug'), mug = find('Quart mug');
+  const isaac = scene.tapTargets.find(entry => entry.id === 'isaac'), peep = find('Peeping baby'), baby = find('Tiny baby'), carried = find('Carried mug'), mug = find('Quart mug');
   for (let play = 0; play < 2; play++) {
     let t = 0; const to = time => { run(time - t); t = time; };
-    to(6); assert.ok(carried.visible && !mug.visible && !dream.visible);
+    to(6); assert.ok(carried.visible && !mug.visible && !peep.visible && baby.visible);
     to(S.place + .2); assert.ok(!carried.visible && mug.visible);
-    to(11); assert.ok(dream.visible && dream.scale.x > .9);
-    to(S.settle + .5); assert.ok(!dream.visible && mug.visible);
+    to(11); assert.ok(peep.visible && !baby.visible, 'gone from the cradle, peeping out of the mug');
+    to(S.settle + .5); assert.ok(!peep.visible && baby.visible && mug.visible);
     scene.reset();
   }
   run(S.settle + .5);
   assert.equal(isaac.cinematic(), MUG_CINEMATIC);
-  isaac.onTap({}); run(2); assert.ok(dream.visible);
-  run(MUG_STORY.end); assert.ok(!dream.visible);
+  isaac.onTap({}); run(2); assert.ok(peep.visible);
+  run(MUG_STORY.end); assert.ok(!peep.visible && baby.visible);
   assert.equal(isaac.cinematic(), null, 'the next tap only makes him giggle');
-  isaac.onTap({}); run(1); assert.ok(!dream.visible);
+  isaac.onTap({}); run(1); assert.ok(!peep.visible && baby.visible);
   loader.unload();
 });
 
