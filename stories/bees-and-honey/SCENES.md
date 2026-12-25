@@ -81,6 +81,14 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - Benda di kolam harus lebih rendah dari batu; bebek berenang di lingkaran kecil di depan batu supaya tidak menabrak daun teratai.
 - `WONDERS`: `bubble`, `tune`, `rainbow`.
 
+### Scene 7: Pass It On (`sharing`)
+
+- File: `sharing-scene.js`, `gallery.js`, `sharing-friends.js`.
+- Ruang simpan madu dengan sisir raksasa dan gerbang tinggi ke kebun (`GATE`). Ruang besar (`VAT`) terisi lewat `level`; `stir` membuatnya bergelembung, `shine` menyalakan sel dinding.
+- Barisan saudari ada di `LINE`, perhentian tetes di `STOPS`; `passAt(v)` memberi posisi tetes sesudah `v` perhentian. Barisan lebih rendah dari podium supaya tidak menutupi Bibi.
+- Saat tenang, satu tetes kecil tetap lewat dari lebah ke lebah.
+- `WONDERS`: `juggle`, `tower`, `heart`.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 8 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

@@ -24,6 +24,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'rain',
   title: 'Here Comes the Rain',
   text: 'Drip, drop! Bees cannot fly well in heavy rain, so Bibi waits under a big leaf.',
+}), Object.freeze({
+  id: 'sharing',
+  title: 'Pass It On',
+  text: 'Home at last! Bibi gives the nectar to her sisters, and they pass it on, bee to bee.',
 })]);
 export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'Bees and Honey',
   canvasLabel: 'Bees and Honey interactive 3D story', scenes });
