@@ -47,6 +47,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
   Kedua ujung pipa dinding utuh dengan pintu yang dilukis, supaya tidak ada yang tembus.
 - `slide-friends.js` — benda ketuk di luar jarak putar kamera (`slideGround`); `set.hold(flap, gate)` mengatur katup dan gerbang perut.
 
+### Scene 4: The Tummy Pool (`stomach`)
+
+- `stomach.js` — `createStomach`: air perut hidup (`at(x, z)` tinggi permukaan, `churn` kuatnya adukan). Benda yang mengapung memakai `at`.
+- `stomach-friends.js` — benda ketuk di luar jarak putar kamera (`stomachGround`); `set.hold(gate)` membuka jalan ke usus halus.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
