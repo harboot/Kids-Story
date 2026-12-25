@@ -32,6 +32,10 @@ const MAZE = theme(4, [Am, F, C, G, Am, Dm, G, C],
 const SAIL = theme(4, [C, F, G, C, Am, F, G, C],
   '72:1.5 74:.5 76 79 | 81:2 77:2 | 74:1.5 76:.5 79 83 | 84:3 -:1 | 76:1.5 79:.5 81 76 | 77:1.5 81:.5 84 81 | 79 74 71 74 | 72:3 -:1');
 
+// The heart: a steady march with a skip in it.
+const DRUM = theme(4, [G, D, Em, C, G, C, D, G],
+  '67:.5 67:.5 71 74 71 | 66:.5 66:.5 69 74 69 | 64:.5 64:.5 67 71 76 | 72:2 67:2 | 74:.5 74:.5 79 83 79 | 76:.5 76:.5 79 84 79 | 78 76 74 69 | 67:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -78,5 +82,12 @@ export const MUSIC = Object.freeze({
     play(SAIL, lead('fiddle', .4), ripple('guitar', .26), pad(.16), bass(), blocks(.1)),
     play(SAIL, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(PIPO, lead('clarinet', .44), second('flute', .18), strum(.26), bass(), shaker(.09)),
+  ] }),
+  heart: piece({ beat: .3, sections: [
+    play(DRUM, lead('marimba', .82), plucks(.34), bass(.45), blocks(.16)),
+    play(DRUM, lead('clarinet', .44), ripple('harp', .28), bass(), blocks(.14)),
+    play(PIPO, lead('flute', .46), second('clarinet', .18), strum(.26), bass(), shaker(.09)),
+    play(DRUM, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(PIPO, lead('fiddle', .4), lead('flute', .2, right), plucks(.32), blocks(.14), bass(), shaker(.09)),
   ] }),
 });

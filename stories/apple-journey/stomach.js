@@ -6,22 +6,24 @@ import { TAU, chance, createInstances, lerp } from './props.js';
 // (to the small intestine) at -z.
 export const ROOM = Object.freeze({ radius: 12.5, pool: 12.6 });
 
-export function createStomach(THREE, scene, kit) {
-  const { mesh, matte } = kit, object = addGroup(THREE, scene, 'Tummy'), color = new THREE.Color();
+const TUMMY = Object.freeze({ name: 'Tummy', liquid: 'Juice', wall: [0xec8274, 0xf29080, 0xf7a08c], deep: 0xf2a642, light: 0xffd070, foam: 0xffe6a8, floor: 0xc87838, fizz: 0xfff6cc });
+/** `look` recolours the room and its pool, so that the heart (scene 7) can be built the same way. */
+export function createStomach(THREE, scene, kit, look = TUMMY) {
+  const { mesh, matte } = kit, object = addGroup(THREE, scene, look.name), color = new THREE.Color();
 
   // The wall, with folds that run from the pool up to the top.
   const dome = new THREE.SphereGeometry(ROOM.radius, 64, 20, 0, TAU, 0, Math.PI * .56).toNonIndexed(), at = dome.attributes.position, colors = [];
-  const tints = [0xec8274, 0xf29080, 0xf7a08c].map(hex => new THREE.Color(hex));
+  const tints = look.wall.map(hex => new THREE.Color(hex));
   for (let i = 0; i < at.count; i++) {
     const x = at.getX(i), y = at.getY(i), z = at.getZ(i), a = Math.atan2(x, z), fold = Math.sin(a * 16 + Math.sin(y * .7) * 1.6), s = 1 - .045 * Math.max(0, fold);
     at.setXYZ(i, x * s, y, z * s); color.copy(tints[fold > .3 ? 2 : fold > -.5 ? 1 : 0]); colors.push(color.r, color.g, color.b);
   }
   dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); dome.computeVertexNormals();
-  mesh(dome, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0, 0, 0, 1, 1, 1, object).name = 'Tummy wall';
-  mesh(new THREE.CircleGeometry(ROOM.pool, 48).rotateX(-Math.PI / 2), matte(0xc87838), 0, -2.6, 0, 1, 1, 1, object).name = 'Tummy floor';
+  mesh(dome, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0, 0, 0, 1, 1, 1, object).name = `${look.name} wall`;
+  mesh(new THREE.CircleGeometry(ROOM.pool, 48).rotateX(-Math.PI / 2), matte(look.floor), 0, -2.6, 0, 1, 1, 1, object).name = `${look.name} floor`;
 
   // The juice: one living mesh. It sloshes, and `whirl` turns a hollow round the middle.
-  const AROUND = 56, OUT = 16, spots = [], paint = [], light = new THREE.Color(0xffd070), deep = new THREE.Color(0xf2a642), foam = new THREE.Color(0xffe6a8);
+  const AROUND = 56, OUT = 16, spots = [], paint = [], light = new THREE.Color(look.light), deep = new THREE.Color(look.deep), foam = new THREE.Color(look.foam);
   const spot = (i, j) => { const a = i / AROUND * TAU, r = ROOM.pool * (j / OUT) ** 1.25; return [Math.sin(a) * r, Math.cos(a) * r]; };
   for (let i = 0; i < AROUND; i++) for (let j = 0; j < OUT; j++) for (const face of [[[i, j], [i, j + 1], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i + 1, j]]]) {
     color.copy(deep).lerp(light, chance(i * 31 + j)).lerp(foam, .5 * chance(i * 7 + j * 13) ** 4);
@@ -30,8 +32,8 @@ export function createStomach(THREE, scene, kit) {
   const flesh = new THREE.BufferGeometry(), places = new THREE.Float32BufferAttribute(new Float32Array(spots.length * 3), 3);
   flesh.setAttribute('position', places); flesh.setAttribute('color', new THREE.Float32BufferAttribute(paint, 3));
   flesh.setAttribute('normal', new THREE.Float32BufferAttribute(spots.flatMap(() => [0, 1, 0]), 3));
-  const juice = mesh(flesh, new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, specular: 0x9a8860, shininess: 60 }), 0, 0, 0, 1, 1, 1, object); juice.name = 'Juice'; juice.frustumCulled = false;
-  const fizz = createInstances(THREE, object, 'Fizz', new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial({ color: 0xfff6cc, specular: 0xffffff, shininess: 90 }), 60);
+  const juice = mesh(flesh, new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, specular: 0x9a8860, shininess: 60 }), 0, 0, 0, 1, 1, 1, object); juice.name = look.liquid; juice.frustumCulled = false;
+  const fizz = createInstances(THREE, object, 'Fizz', new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial({ color: look.fizz, specular: 0xffffff, shininess: 90 }), 60);
   let time = 0, turn = 0;
   const stomach = {
     /** 0 calm, 1 churning hard. */ churn: 0,

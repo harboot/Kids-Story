@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Wah, labirin yang panjang dan berkelok! Jari-jari kecil yang lembut menangkap vitamin dan tenaga manis dari apel.' },
     blood: { title: 'Sungai Merah',
       text: 'Ayo naik! Pipo menumpang perahu bulat merah menyusuri sungai yang mengalir ke seluruh tubuh.' },
+    heart: { title: 'Dug, Dug, Jantung',
+      text: 'Dug-dug, dug-dug! Jantung yang kuat memompa sungai itu siang dan malam, bahkan saat kamu tidur.' },
   },
 });
