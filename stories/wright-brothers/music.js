@@ -27,6 +27,10 @@ const TOWN = theme(4, [C, G, C, G, Am, D, G, C],
 const RISE4 = theme(4, [G, C, G, D, Em, C, D, G],
   '67 71 74 79 | 76 79 84:2 | 83:1.5 81:.5 79 74 | 78:3 -:1 | 79 83 88 83 | 84:1.5 83:.5 79 76 | 74 78 81 86 | 79:3 -:1');
 
+// A long summer afternoon: a wide-winged bird that hardly needs to beat its wings.
+const SUMMER = theme(3, [G, Em, C, D, G, C, D, G],
+  '74:1.5 79:.5 83 | 86:2 83 | 88:1.5 84:.5 79 | 81:3 | 83:1.5 86:.5 91 | 88 84 79 | 78:.5 81:.5 86 81 | 79:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -51,5 +55,12 @@ export const MUSIC = Object.freeze({
     play(RISE4, lead('fiddle', .42), second('accordion', .14), strum(.24), bass(.5), clinks(.09)),
     play(TOWN, lead('whistle', .36), lead('clarinet', .2, { pan: .3 }), plucks(.32), bass(.52), blocks(.14)),
     play(RISE4, lead('accordion', .36), lead('glockenspiel', .12, { pan: .35 }), strum(.24), bass(.52), clinks(.09)),
+  ] }),
+  box: piece({ beat: .36, sections: [
+    play(SUMMER, lead('whistle', .38), oomPah3('guitar', .26), pad(.12), bass3(.42)),
+    play(SPARROW, lead('clarinet', .4), oomPah3('pizzicato', .32), bass3(.42)),
+    play(RISE, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48)),
+    play(SUMMER, lead('fiddle', .4), lead('glockenspiel', .1, { pan: .35 }), oomPah3('mandolin', .22), pad(.12), bass3(.46), tambourine3(.07)),
+    play(RISE, lead('mandolin', .48), lead('whistle', .18, { pan: .3 }), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
   ] }),
 });

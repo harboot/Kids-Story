@@ -17,8 +17,9 @@ import { approach, lambert } from './props.js';
 //   hand held out), heart (left hand on the heart), wave (left hand), clap, think (right hand on
 //   the chin), point (right arm out), cheer (arms up), sit (on a seat about .45 high),
 //   gaze (head tipped back), hop (little jumps), pump (both hands down and up), work (bent over,
-//   the right hand turning a wrench), ride (on a bicycle: `travel.pedal` is the angle of its pedals)
-export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'gaze', 'hop', 'pump', 'work', 'ride']);
+//   the right hand turning a wrench), ride (on a bicycle: `travel.pedal` is the angle of its pedals),
+//   prone (flat on the grass, arms over the head). `travel.twist` -1..1 moves the hands of `carry` against each other
+export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'gaze', 'hop', 'pump', 'work', 'ride', 'prone']);
 /** The two angles that bring the end of a limb (lengths a, b) to (dy, dz) from its root; `bend` 1 a knee, -1 an elbow. */
 function reachFor(dy, dz, a, b, bend) {
   const d = Math.min(a + b - .002, Math.max(.05, Math.hypot(dy, dz))), way = -Math.atan2(dz, -dy);
@@ -54,6 +55,11 @@ export const LOOKS = Object.freeze({
   newsboy: { name: 'Newspaper boy', kind: 'boy', height: 1.7, headSize: 1.42, skin: '#c98e66', hair: '#2e1e18', hairStyle: 'short', eyes: '#3a2a1e', top: 0xe8dcc0, bottom: 0x6a5a44, socks: 0x3a3a3a, braces: 0x3a2a20, tie: 0x5a8a5a, cap: 0x7a6a52, reactions: ['hop', 'gaze'] },
   lady: { name: 'Lady in town', kind: 'woman', height: 2.06, headSize: 1.16, skin: '#f0c0a0', hair: '#8a4a2a', hairStyle: 'bun', eyes: '#4a7a5a', top: 0x5a7ab8, bottom: 0x3a4a80, hat: 0xf4ecd8, tie: 0xb84a6a, reactions: ['wave', 'heart'] },
   gentleman: { name: 'Gentleman in town', kind: 'man', height: 2.22, headSize: 1.16, skin: '#e8b494', hair: '#8a8078', hairStyle: 'short', beard: '#a49a90', eyes: '#4a5a6a', top: 0x5a4a3a, bottom: 0x4a4440, vest: 0xb89a5a, tie: 0x2a2a30, hat: 0x2e2a2c, reactions: ['wave', 'clap'] },
+  // Scene 4, summer 1899: Wilbur without his apron, boys of the neighbourhood and a farmer.
+  inventor: { name: 'Wilbur', kind: 'worker', height: 2.36, headSize: 1.18, skin: '#eebd9a', hair: '#4e3222', hairStyle: 'buzz_cut', eyes: '#4a6a8a', top: 0xf4f0ea, bottom: 0x3a4250, vest: 0x4a5a78, tie: 0x2f4a7a, reactions: ['gaze', 'hop'] },
+  ben: { name: 'Ben', kind: 'boy', height: 1.76, headSize: 1.4, skin: '#8a5a3c', hair: '#241814', hairStyle: 'buzz_cut', eyes: '#3a2418', top: 0xf0c050, bottom: 0x4a5a78, socks: 0x3a3a44, braces: 0x7a3a2a, tie: 0x3f7a6a, reactions: ['hop', 'wave'] },
+  joe: { name: 'Joe', kind: 'boy', height: 1.62, headSize: 1.46, skin: '#f2c8a8', hair: '#b8683a', hairStyle: 'short', eyes: '#4a7a5a', top: 0x7ab0a0, bottom: 0x7a5a40, socks: 0x5a3a3a, braces: 0x3a2a20, tie: 0xd8604a, reactions: ['wave', 'hop'] },
+  farmer: { name: 'Farmer', kind: 'worker', height: 2.24, headSize: 1.18, skin: '#d8a07a', hair: '#9a8a78', hairStyle: 'short', beard: '#b0a08c', eyes: '#4a5a4a', top: 0xb8583e, bottom: 0x4a628a, vest: 0x4a628a, apron: 0x4a628a, tie: 0xe8c060, hat: 0xe0bc6c, reactions: ['wave', 'clap'] },
 });
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, id = who, sitting = false, sound = () => {} } = {}) {
@@ -81,7 +87,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
     for (const side of ['left', 'right']) { tube(look.bottom, .098, .1, .36, -.19, joint(`${side}Hip`), 1); mesh(new THREE.TorusGeometry(.094 * k, .014 * k, 5, 14).rotateX(Math.PI / 2), matte(look.bottom), 0, -.37 * k, 0, 1, 1, 1, joint(`${side}Hip`)); }
   } else if (kind === 'worker') { // a waistcoat, sleeve bands and a long canvas apron
     tube(look.vest, .163, .176, .34, -.02, chest); for (const side of ['left', 'right']) mesh(new THREE.TorusGeometry(.068 * k, .014 * k, 5, 12).rotateX(Math.PI / 2), matte(look.tie), 0, -.2 * k, 0, 1, 1, 1, joint(`${side}Shoulder`));
-    mesh(new THREE.CylinderGeometry(.19 * k, .215 * k, .52 * k, 12, 1, true, -.85, 1.7), cloth(look.apron), 0, -.16 * k, .012 * k, 1, 1, .92, hips); mesh(kit.box, matte(look.apron), 0, .0, .158 * k, .2 * k, .22 * k, .014 * k, chest); mesh(kit.box, matte(look.vest), 0, -.12 * k, .205 * k, .16 * k, .1 * k, .012 * k, hips);
+    if (look.apron) mesh(new THREE.CylinderGeometry(.19 * k, .215 * k, .52 * k, 12, 1, true, -.85, 1.7), cloth(look.apron), 0, -.16 * k, .012 * k, 1, 1, .92, hips); if (look.apron) mesh(kit.box, matte(look.apron), 0, .0, .158 * k, .2 * k, .22 * k, .014 * k, chest); mesh(kit.box, matte(look.vest), 0, -.12 * k, .205 * k, .16 * k, .1 * k, .012 * k, hips);
   } else if (kind === 'man') { // a long open coat over a waistcoat with a watch chain
     tube(look.vest, .163, .172, .34, -.02, chest);
     mesh(new THREE.CylinderGeometry(.176 * k, .25 * k, .62 * k, 16, 1, true, .5, Math.PI * 2 - 1), cloth(look.top), 0, -.14 * k, -.005 * k, 1, 1, .86, chest);
@@ -116,7 +122,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
     const strap = mesh(new THREE.TorusGeometry(.215 * k, .016 * k, 5, 22), matte(look.bag), 0, -.02 * k, 0, 1, 1.25, .8, chest); strap.rotation.set(0, Math.PI / 2, 0); strap.rotation.order = 'YXZ'; mesh(kit.box, matte(look.bag), -.21 * k, -.34 * k, .03 * k, .09 * k, .2 * k, .26 * k, chest); mesh(kit.box, matte(0xfaf4e4), -.21 * k, -.23 * k, .03 * k, .05 * k, .08 * k, .2 * k, chest);
   }
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
-  const travel = createTravel({ x, z, yaw }, [...POSES, 'pedal']), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
+  const travel = createTravel({ x, z, yaw }, [...POSES, 'pedal', 'twist']), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
   const hit = createHitBox(THREE, object, { radius: height * .32, y: height * (sitting ? .45 : .55), name: `${look.name} hit area` });
   const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted };
   const tap = createTapReaction({ duration: REACTION, variations: look.reactions.length,
@@ -147,7 +153,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
       const rest = sit * (1 - min(1, reach + heart + wave + clap + think + point + cheer + carry));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.35 * rest, 0, -.12 * sign * rest); turn(`${side}Elbow`, -.95 * rest);
-        turn(`${side}Shoulder`, -.45 * carry - 1.05 * clap, -.32 * sign * carry, .2 * sign * clap - .08 * sign * carry); turn(`${side}Elbow`, -1.3 * carry - .85 * clap);
+        turn(`${side}Shoulder`, -.45 * carry - 1.05 * clap, -.32 * sign * carry, .2 * sign * clap - .08 * sign * carry); turn(`${side}Elbow`, -1.3 * carry - .85 * clap - .32 * sign * travel.twist * carry);
       }
       turn('head', -.42 * p('gaze')); turn('chest', -.06 * p('gaze'));
       // Pumping a tyre, and turning a wrench: `pumping` lets a pump follow the hands.
@@ -156,6 +162,8 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, (-.72 - .2 * push) * pump, -.3 * sign * pump); turn(`${side}Elbow`, (-.55 - .25 * push) * pump); }
       turn('rightShoulder', -.85 * work, 0, .1 * work); turn('rightElbow', (-.7 + .3 * sin(swing * .8)) * work); turn('leftShoulder', -.75 * work, 0, -.05 * work); turn('leftElbow', -.5 * work);
       body.position.z = 0;
+      const prone = p('prone'); body.rotation.x = 1.5 * prone; body.position.y += .13 * k * prone; turn('head', -.45 * prone);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -2.3 * prone, 0, .35 * sign * prone); turn(`${side}Elbow`, -.9 * prone); turn(`${side}Knee`, (sign > 0 ? .5 : .15) * prone); }
       if (ride > 0) { // on the saddle, feet on the pedals and hands on the grips
         const M = LIMBS, lean = .3, hipY = BIKE.saddle[0] + .07, [cy, cz] = BIKE.crank, [gy, gz] = BIKE.grip, saddleZ = BIKE.saddle[1];
         body.position.y += (hipY - M.hip * k) * ride; body.position.z = saddleZ * ride;

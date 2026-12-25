@@ -30,6 +30,9 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `bicycle.js` — `createBicycle` dan ukuran `BIKE`; pose `ride` di `people.js` menghitung tangan ke setang dan kaki ke pedal dari `BIKE`.
   Roda adalah mesh bernama, dan `gear` menjaga putaran pedal di bawah batas sendi di tes.
 - `street.js` — sudut kota Dayton, bengkel terbuka ke depan, trem listrik, dan `streetGround`.
+- `twist.js` — `createTwister`: satu aturan puntir untuk kotak (`createTwistyBox`) dan layang-layang (`createTwistKite`), serta burung
+  yang melayang (`createSoarer`). Sayap yang tepi depannya terpuntir turun akan miring ke bawah; jangan dibalik.
+- `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
 ## Scene
@@ -51,6 +54,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Ketukan cerita pada Orville: ia bersepeda berkeliling lewat `RIDE`. Jalur ini harus bebas dari orang dan bengkel (ada tesnya).
 - Tangan Orville mengikuti gagang pompa lewat `pumping`. Bengkel juga berisi mesin cetak karena mereka memang punya usaha cetak.
 
+### Scene 4: The Twisty Box (`box`)
+
+- Orville sengaja tidak ada: menurut sumber ia sedang berkemah saat Wilbur menerbangkan layang-layang ini.
+- Empat tali selalu dari ujung dua tongkat di tangan Wilbur ke sudut depan sayap; `travel.twist` menggerakkan tangan, tongkat, dan sayap.
+- Ketukan cerita pada Wilbur: miring ke dua sisi, lalu menukik sementara anak-anak tiarap (pose `prone`).
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

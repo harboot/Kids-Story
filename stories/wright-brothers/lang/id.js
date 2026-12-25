@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Layang-layang buatan Orville paling bagus di bukit itu. Semua temannya ingin punya. Naik, naik, tinggi sekali!' },
     bicycles: { title: 'Bengkel Sepeda',
       text: 'Kakak beradik itu tumbuh dewasa dan membuka bengkel sepeda. Kring, kring! Mereka bisa membuat dan memperbaiki hampir apa saja.' },
+    box: { title: 'Kotak yang Dipuntir',
+      text: 'Burung memuntir sayapnya untuk berbelok. Wilbur memuntir sebuah kotak panjang. Mesin terbang juga bisa memuntir sayapnya!' },
   },
 });
