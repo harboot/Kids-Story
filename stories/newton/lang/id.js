@@ -25,4 +25,51 @@ export default Object.freeze({
     memories: { title: 'Di Bawah Pohon Apel',
       text: 'Isaac yang sudah tua bercerita kepada temannya tentang apel itu. Semuanya berawal dari satu pertanyaan kecil: mengapa?' },
   },
+  reading: {
+    cardText: 'Baca kisah hidup Isaac Newton selengkapnya dan temukan fakta tentangnya.',
+    title: 'Isaac Newton dan Apel yang Jatuh',
+    sections: [
+      {
+        heading: 'Bayi yang sangat kecil',
+        paragraphs: [
+          'Isaac Newton lahir pada Hari Natal tahun 1642 di sebuah rumah tani batu di Woolsthorpe, Inggris. Ayahnya meninggal sebelum ia lahir. Ia mungil sekali, sampai-sampai kata ibunya ia muat di dalam cangkir seliter.',
+          'Saat kecil ia bersekolah di kota Grantham. Ia suka membuat sesuatu: model kincir angin, jam matahari, dan layang-layang dengan lentera kecil.',
+        ],
+      },
+      {
+        heading: 'Buku, bukan domba',
+        paragraphs: [
+          'Ibunya ingin ia mengurus ladang, tetapi Isaac malah membaca dan berpikir sementara ternaknya pergi ke mana-mana. Akhirnya ia kembali bersekolah, dan pada tahun 1661 masuk Trinity College di Cambridge, tempat ia bekerja demi makanannya.',
+        ],
+      },
+      {
+        heading: 'Apel dan Bulan',
+        paragraphs: [
+          'Pada tahun 1665 wabah penyakit membuat universitas ditutup, dan Isaac pulang. Di kebun ia melihat sebuah apel jatuh dan bertanya mengapa apel itu jatuh lurus ke bawah. Mungkinkah tarikan yang sama sampai ke Bulan?',
+          'Ia memikirkan pertanyaan itu sekitar dua puluh tahun. Jawabannya kita sebut gravitasi: Bumi menarik apel, dan menarik Bulan juga.',
+        ],
+      },
+      {
+        heading: 'Cahaya dan bintang',
+        paragraphs: [
+          'Dengan prisma kaca, Isaac menunjukkan bahwa cahaya putih tersusun dari banyak warna. Ia juga membuat teleskop kecil dengan cermin di dalamnya. Teleskop besar zaman sekarang masih memakai cermin.',
+        ],
+      },
+      {
+        heading: 'Buku yang hebat',
+        paragraphs: [
+          'Temannya, Edmond Halley, bertanya bagaimana planet bergerak, mendorongnya menuliskan semuanya, dan membiayai pencetakannya. Buku itu terbit pada tahun 1687. Isinya menjelaskan cara benda bergerak di Bumi dan di langit.',
+          'Belakangan Isaac diberi gelar kesatria, sehingga orang memanggilnya Sir Isaac. Ia meninggal pada tahun 1727 dan dimakamkan di Westminster Abbey di London.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Apel itu tidak harus mengenai kepalanya. Catatan lama hanya menyebut bahwa ia melihat apel jatuh.',
+      'Di usia tua, Newton menceritakan kisah apel itu kepada temannya, William Stukeley, yang lalu menuliskannya.',
+      'Pohon apel yang dikatakan berasal dari pohon yang sama masih tumbuh di Woolsthorpe Manor.',
+      'Halley memakai gagasan Newton untuk menghitung bahwa sebuah komet terang akan kembali. Sekarang namanya Komet Halley.',
+      'Miller si tikus, percakapan antartokoh, dan gambar-gambar di langit adalah rekaan untuk cerita ini.',
+    ],
+  },
 });

@@ -19,21 +19,22 @@ import { createStudy, studyGround } from './study.js';
 // Little planets circle over the table, Isaac writes, the press stamps and out comes a
 // great big book. Every other tap on Isaac: round go the planets and the press once more.
 export const QUESTION_LAYOUT = Object.freeze({
-  isaac: Object.freeze({ x: -1.2, z: -.05, yaw: .9 }), door: Object.freeze([3.9, 2.6]), halley: Object.freeze([1.5, .05]),
-  press: Object.freeze([-2.9, -2.1]), orrery: Object.freeze([0, 2.45, -1]), inkwell: Object.freeze([.62, 1.22, -.5]),
-  bed: Object.freeze([-2.9, 1.02, -2.1]), book: Object.freeze([.35, 1.06, -.45]), miller: Object.freeze({ x: 2.7, z: -1.5, yaw: -.7 }),
+  isaac: Object.freeze({ x: -2.15, z: .1, yaw: .9 }), door: Object.freeze([3.9, 2.6]), halley: Object.freeze([2.3, .25]),
+  press: Object.freeze([-2.9, -2.1]), orrery: Object.freeze([0, 3.75, -.9]), inkwell: Object.freeze([-1.3, 1.22, -.2]),
+  bed: Object.freeze([-2.9, 1.02, -2.1]), book: Object.freeze([.25, 1.13, -.65]), miller: Object.freeze({ x: 2.7, z: -1.5, yaw: -.7 }),
 });
 const L = QUESTION_LAYOUT;
 export const QUESTION_STEPS = Object.freeze({ enter: [.3, 2.6], ask: [2.8, 4.6], planets: [3.4, 4.6], think: [4.6, 5.8], write: [6, 8.4], press: [8.4, 10.4], book: [10.4, 11.8], cheer: [11.8, 13.2], settle: 13.8 });
 const S = QUESTION_STEPS;
-export const questionGround = (x, z) => Math.max(studyGround(x, z), Math.hypot(x - L.press[0], z - L.press[1]) < 1.1 ? 2.8 : 0);
+export const ORRERY_SIZE = 2.1, BOOK_SIZE = 2.3;
+export const questionGround = (x, z) => Math.max(studyGround(x, z), Math.abs(x) < 1.8 && Math.abs(z + .7) < 1 ? 2.2 : 0, Math.hypot(x - L.press[0], z - L.press[1]) < 1.1 ? 2.8 : 0);
 export const QUESTION_POSE = isaacPose([-.25, 1.3, -.3], { orbitGround: questionGround });
 export const QUESTION_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [1.6, 1.4, .4], angle: -.18, distance: 6, height: 1.4 }, // knock knock
     { t: 3, look: [.2, 1.5, -.3], angle: .02, distance: 5.4, height: 1.2 },
-    { t: 4.8, look: [0, 2.1, -.9], angle: .1, distance: 4.6, height: .6 }, // the planets
+    { t: 4.8, look: [0, 3.4, -.9], angle: .08, distance: 6.2, height: -.6 }, // the planets
     { t: 7, look: [-.4, 1.3, -.6], angle: .25, distance: 4, height: 1.4 }, // writing
     { t: 9.4, look: [-2.5, 1.5, -1.8], angle: .34, distance: 4.4, height: 1.2 }, // the press
     { t: 12, look: [0, 1.4, -.5], angle: .04, distance: 5.6, height: 1.3 },
@@ -41,13 +42,13 @@ export const QUESTION_INTRO = Object.freeze({
 });
 export const ORBIT_STORY = Object.freeze({ end: 8, whirl: [.4, 6], press: [2.2, 4.2], page: [4.2, 6.6], wave: [5.6, 6.8] });
 export const ORBIT_CINEMATIC = Object.freeze({ duration: 8, fromPose: true, absolute: true,
-  keys: [{ t: 1.2, look: [0, 2.1, -.9], angle: .08, distance: 4.4, height: .6 }, { t: 3.2, look: [-2.4, 1.5, -1.8], angle: .32, distance: 4.4, height: 1.2 }, { t: 5.2, look: [-1.4, 2, -1.2], angle: .2, distance: 5, height: .9 }, { t: 7.2, look: [-.2, 1.4, -.4], angle: .03, distance: 5.4, height: 1.3 }] });
+  keys: [{ t: 1.2, look: [0, 3.4, -.9], angle: .08, distance: 6.2, height: -.6 }, { t: 3.2, look: [-2.4, 1.5, -1.8], angle: .32, distance: 4.4, height: 1.2 }, { t: 5.2, look: [-.8, 2.7, -1.1], angle: .2, distance: 6, height: .1 }, { t: 7.2, look: [-.2, 1.4, -.4], angle: .03, distance: 5.4, height: 1.3 }] });
 
 export function createQuestionScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'question'), ...QUESTION_POSE, renderScene: scene, intro: QUESTION_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a2438, fog: [40, 100], fogColor: 0x2a2438, hemisphere: [0xffe8d0, 0x7a5a42, 1.9], sun: { color: 0xffd8a0, intensity: 1.4, position: [4, 8, 9] } });
-  const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound });
+  const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound, wide: true });
   study.motes.visible = false;
   const isaac = createPerson(THREE, scene, kit, 'scholar', { ...L.isaac, sound });
   const halley = createPerson(THREE, scene, kit, 'halley', { x: L.door[0], z: L.door[1], sound });
@@ -66,7 +67,8 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
   // The planets going round the sun on their oval paths.
   let spin = 0, hurry = 0, stamped = 0;
   const stamp = k => { stamped = k; };
-  const orrery = thing('orrery', 'Planet paths', 'spinner', L.orrery, 0, .8, body => {
+  const orrery = thing('orrery', 'Planet paths', 'spinner', L.orrery, 0, 1.6, body => {
+    body.scale.setScalar(ORRERY_SIZE);
     mesh(new THREE.IcosahedronGeometry(1, 1), matte(0xffd050, { emissive: 0xd09020 }), -.12, 0, 0, .17, .17, .17, body);
     const planets = [[.38, 0x9ab0c0, .065], [.6, 0xe8b070, .09], [.84, 0x5a9ae0, .095], [1.1, 0xd8603a, .08]].map(([r, tint, size], i) => {
       mesh(new THREE.TorusGeometry(r, .008, 4, 48).rotateX(Math.PI / 2), matte(0xfff0b0, { emissive: 0x807040 }), 0, 0, 0, 1, 1, .72, body);
@@ -88,7 +90,8 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
     return (dt, amount, time) => { const k = Math.max(stamped, amount * Math.sin(time * 5) ** 2); platen.position.y = 1.45 - .38 * k; bar.rotation.y = -.9 * k; };
   });
   // The great big book.
-  const book = thing('book', 'Great book', 'page', L.bed, .1, .55, body => {
+  const book = thing('book', 'Great book', 'page', L.bed, .2, 1, body => {
+    body.scale.setScalar(BOOK_SIZE);
     for (const y of [0, .2]) mesh(box, leather, 0, y, 0, .72, .05, .52, body);
     mesh(box, paper, .015, .1, 0, .68, .16, .49, body); mesh(box, leather, -.35, .1, 0, .05, .24, .52, body);
     for (const [x, z] of [[.3, .2], [.3, -.2], [-.28, .2], [-.28, -.2]]) mesh(box, gold, x, .235, z, .09, .016, .09, body);
@@ -99,7 +102,7 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
     mesh(drum(.008, .012, .46, 5), dark, 0, .12, 0, 1, 1, 1, body); const feather = addGroup(THREE, body, 'Feather', 0, .28, 0); mesh(new THREE.ConeGeometry(.06, .34, 4), paper, 0, 0, 0, 1, 1, .25, feather);
   });
   // The written pages piling up, and one that flies from the press.
-  const pile = addGroup(THREE, scene, 'Written pages', -.35, .98, -.75);
+  const pile = addGroup(THREE, scene, 'Written pages', -1.15, .99, -1.15);
   for (let i = 0; i < 12; i++) mesh(box, paper, .03 * Math.sin(i * 2.4), i * .016, .02 * Math.cos(i * 1.7), .44, .012, .34, pile).rotation.y = .12 * Math.sin(i * 3);
   const page = addGroup(THREE, scene, 'Flying page', ...L.bed);
   mesh(box, paper, 0, 0, 0, .55, .012, .4, page); for (let i = 0; i < 4; i++) mesh(box, iron, 0, .012, -.12 + i * .08, .4, .006, .018, page);
@@ -140,7 +143,7 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
     show(page, 0);
     // The book comes off the press and sails over to the table.
     const u = smooth(span(t, S.book));
-    show(book.object, smooth(Math.max(0, Math.min(1, (t - S.press[1] + .5) / .6))));
+    show(book.object, smooth(Math.max(0, Math.min(1, (t - S.press[1] + .5) / .6))) * lerp(.45, 1, u));
     book.object.position.set(lerp(L.bed[0], L.book[0], u), lerp(L.bed[1], L.book[1], u) + arc(u, 1.1), lerp(L.bed[2], L.book[2], u));
     miller.cheer = hold(t, [3.6, 5.4], .6) + hold(t, [11.6, 13.4], .6);
     if (clock.passed(S.enter[0])) sound('steps');
@@ -157,7 +160,7 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
     Object.assign(halley.travel, { weight: 1, x: L.halley[0], z: L.halley[1], yaw: heading, clap: hold(n, W.wave, .5) });
     Object.assign(isaac.travel, { weight: 1, ...L.isaac, point: hold(n, [.4, 2.6], .6), wave: hold(n, W.wave, .5) });
     hurry = hold(n, W.whirl, .8);
-    orrery.object.scale.setScalar(1 + .3 * hurry);
+    orrery.object.scale.setScalar(1 + .12 * hurry);
     stamp(hold(n, [W.press[0] + .3, W.press[0] + .7], .3) + hold(n, [W.press[0] + 1.3, W.press[0] + 1.7], .3));
     const u = smooth(Math.max(0, Math.min(1, span(n, W.page))));
     show(page, smooth(Math.max(0, Math.min(1, Math.min((n - W.page[0]) / .3, (W.page[1] + .5 - n) / .5)))));

@@ -23,7 +23,8 @@ export function studyGround(x, z) {
   return near(R.globe, .7) ? 1.7 : 0;
 }
 
-export function createStudy(THREE, scene, kit, { sound = () => {} } = {}) {
+/** `wide` makes the table a big one for the great book of scene 9, without the prism's stand. */
+export function createStudy(THREE, scene, kit, { sound = () => {}, wide = false } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const drum = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n), W = R.window, depth = R.front - R.back, mid = (R.front + R.back) / 2;
   const wood = matte(0x8a5a34), dark = matte(0x553622), plaster = matte(0x8c8094), beam = matte(0x4a2e20), cream = matte(0xfaf0dc), brass = lambert(THREE, 0xe6b440, { emissive: 0x3a2400 });
@@ -47,12 +48,17 @@ export function createStudy(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(box, dark, W.x + .45, wy1 + .3, R.back + .14, W.width + 1.5, .06, .06);
   mesh(drum(2.1, 2.1, .02, 30), matte(0x8a3a44), 0, .012, .3, 1.2, 1, .8); mesh(drum(1.7, 1.7, .02, 30), matte(0xc8a05a), 0, .024, .3, 1.2, 1, .8); mesh(drum(1.3, 1.3, .02, 30), matte(0x3a5a6a), 0, .036, .3, 1.2, 1, .8);
 
-  // The table with the prism's little stand, papers and a quill.
+  // The table with the prism's little stand, papers and a quill; or the big table of scene 9.
   const [tx, tz] = R.table;
-  mesh(box, wood, tx, .92, tz, 1.9, .1, .95); for (const dx of [-.85, .85]) for (const dz of [-.38, .38]) mesh(box, dark, tx + dx, .44, tz + dz, .11, .88, .11);
-  mesh(drum(.12, .17, .06), brass, tx, 1, tz); mesh(drum(.03, .03, .24, 8), brass, tx, 1.12, tz);
-  for (let i = 0; i < 4; i++) mesh(box, cream, tx - .6 + .07 * i, .98 + .006 * i, tz + .12, .38, .006, .3).rotation.y = .25 * i - .4;
-  mesh(drum(.07, .09, .11), matte(0x2a2a3a), tx + .62, 1.03, tz + .2); mesh(new THREE.ConeGeometry(.035, .42, 4), cream, tx + .66, 1.24, tz + .2).rotation.z = -.4;
+  if (wide) {
+    mesh(box, wood, tx, .92, tz, 3.4, .12, 1.7); for (const dx of [-1.55, 1.55]) for (const dz of [-.7, .7]) mesh(box, dark, tx + dx, .44, tz + dz, .2, .88, .2);
+    mesh(box, dark, tx, .78, tz, 3.2, .16, 1.5);
+  } else {
+    mesh(box, wood, tx, .92, tz, 1.9, .1, .95); for (const dx of [-.85, .85]) for (const dz of [-.38, .38]) mesh(box, dark, tx + dx, .44, tz + dz, .11, .88, .11);
+    mesh(drum(.12, .17, .06), brass, tx, 1, tz); mesh(drum(.03, .03, .24, 8), brass, tx, 1.12, tz);
+    for (let i = 0; i < 4; i++) mesh(box, cream, tx - .6 + .07 * i, .98 + .006 * i, tz + .12, .38, .006, .3).rotation.y = .25 * i - .4;
+    mesh(drum(.07, .09, .11), matte(0x2a2a3a), tx + .62, 1.03, tz + .2); mesh(new THREE.ConeGeometry(.035, .42, 4), cream, tx + .66, 1.24, tz + .2).rotation.z = -.4;
+  }
 
   // A writing desk with a candle, and pictures of light rays pinned up.
   prop('candle', 'Candle desk', R.desk, .5, { y: 1.2, radius: .7 }, 'candle', object => {

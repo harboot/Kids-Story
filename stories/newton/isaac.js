@@ -3,6 +3,8 @@ import { createHitBox } from '../../core/story-scene.js';
 import { approach, createReaction, lambert } from './props.js';
 
 const ROLL = .8, PILLOW = .3;
+/** The baby is drawn this much smaller than the parts below say (user, 2026-12-26: not a giant). */
+export const BABY_SIZE = .58;
 
 /**
  * Baby Isaac in his wooden cradle: swaddled, his head on a pillow at the -x end, lying a
@@ -22,15 +24,19 @@ export function createCradle(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound =
   for (const s of [-1, 1]) for (const [px, h] of [[-1.08, 1.08], [1.08, .88]]) mesh(round, dark, px, h, s * .58, .1, .1, .1, rocker);
   // The hood over the head end.
   mesh(new THREE.CylinderGeometry(.62, .62, .55, 14, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), lambert(THREE, 0x9a6438, { side: THREE.DoubleSide }), -.82, 1.04, 0, 1, .95, 1, rocker);
-  mesh(box, linen, 0, .48, 0, 2, .16, 1, rocker); mesh(round, linen, -.66, .64, -.05, .42, .18, .42, rocker);
+  mesh(box, linen, 0, .48, 0, 2, .16, 1, rocker);
+  // Pillow, body and head shrink together about a point on the mattress.
+  const pivot = new THREE.Vector3(-.16, .56, 0), small = addGroup(THREE, rocker, 'Tiny baby', pivot.x, pivot.y, pivot.z), tiny = addGroup(THREE, small, 'Tiny baby parts', -pivot.x, -pivot.y, -pivot.z);
+  small.scale.setScalar(BABY_SIZE);
+  mesh(round, linen, -.66, .64, -.05, .42, .18, .42, tiny);
   // Swaddled body with a red blanket and a yellow band.
-  const bundle = addGroup(THREE, rocker, 'Swaddled baby', .2, .7, 0); bundle.rotation.x = ROLL;
+  const bundle = addGroup(THREE, tiny, 'Swaddled baby', .2, .7, 0); bundle.rotation.x = ROLL;
   mesh(round, linen, -.18, 0, 0, .42, .22, .3, bundle); mesh(round, wool, .2, -.02, 0, .62, .23, .36, bundle); mesh(new THREE.TorusGeometry(.245, .04, 6, 18).rotateY(Math.PI / 2), band, .12, -.02, 0, 1, 1, 1.45, bundle);
   // The crown points to the head end (-x), a little raised by the pillow; the face looks the
   // same way as the chest. `head` turns about its own neck axis.
   const crown = new THREE.Vector3(-Math.cos(PILLOW), Math.sin(PILLOW), 0), front = new THREE.Vector3(0, Math.cos(ROLL), Math.sin(ROLL));
   front.addScaledVector(crown, -front.dot(crown)).normalize();
-  const neck = addGroup(THREE, rocker, 'Baby neck', -.5, .9, .08), head = addGroup(THREE, neck, 'Baby head');
+  const neck = addGroup(THREE, tiny, 'Baby neck', -.5, .9, .08), head = addGroup(THREE, neck, 'Baby head');
   neck.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(crown, front), crown, front));
   mesh(round, skin, 0, 0, 0, .3, .29, .27, head);
   mesh(round, linen, 0, .09, -.07, .33, .28, .27, head); mesh(new THREE.TorusGeometry(.25, .03, 6, 22, Math.PI * 1.25).rotateZ(-.4), linen, 0, .02, .13, 1, 1.05, 1, head);

@@ -23,9 +23,11 @@ import { RAINBOW } from './study.js';
 export const MEMORIES_LAYOUT = Object.freeze({
   isaac: Object.freeze({ x: 0, z: -.3, yaw: .5 }), friend: Object.freeze({ x: 2.35, z: .35, yaw: -1.15 }), table: Object.freeze([1.2, .55]),
   miller: Object.freeze({ x: -1.35, z: .75, yaw: .7 }), branch: Object.freeze([-.4, 3.2, -1.2]), ground: Object.freeze([-.55, .13, .85]),
-  sky: Object.freeze({ mill: [-5.6, 4.8, -9], kite: [-2.4, 6.9, -10], rainbow: [1.4, 5.2, -12], planets: [5.2, 5.4, -9] }),
+  sky: Object.freeze({ mill: [-1, 4.7, .2], kite: [.4, 6, -.2], rainbow: [2, 4.4, -.6], planets: [2.2, 5.2, .3] }),
 });
 const L = MEMORIES_LAYOUT;
+/** The memories float just in front of the great tree, so none hides behind it. */
+export const MEMORY_SIZE = .55;
 export const MEMORIES_STEPS = Object.freeze({ tell: [.6, 3], fall: [3.2, 3.95], clap: [4.2, 5.4], mill: 5.6, kite: 6.8, rainbow: 8, planets: 9.2, wave: [10.4, 12.4], settle: 13.6, why: [1.2, 3] });
 const S = MEMORIES_STEPS, KINDS = Object.freeze(['mill', 'kite', 'rainbow', 'planets']);
 export const memoriesGround = orchardGround;
@@ -35,14 +37,14 @@ export const MEMORIES_INTRO = Object.freeze({
   keys: [
     { t: 0, look: [1, 1.2, 0], angle: .06, distance: 5.2, height: 1.2 }, // tea under the tree
     { t: 3.6, look: [0, 1, .4], angle: .16, distance: 4.6, height: 1.6 }, // plop
-    { t: 6.4, look: [-3, 4, -7], angle: .16, distance: 11, height: -1.8 }, // the memories
-    { t: 9.8, look: [1.4, 4.2, -8], angle: -.14, distance: 12.5, height: -1.8 },
+    { t: 6.4, look: [0, 4.6, 0], angle: .1, distance: 9, height: -2.2 }, // the memories
+    { t: 9.8, look: [1.4, 4.6, -.2], angle: -.1, distance: 9, height: -2.2 },
     { t: 12.8, look: [.7, 1.8, -1], angle: .02, distance: 6.6, height: 1 },
   ],
 });
 export const REMEMBER_STORY = Object.freeze({ end: 8.5, away: [.3, 1.2], back: [1.6, 2.6, 3.6, 4.6], wave: [5.4, 7] });
 export const REMEMBER_CINEMATIC = Object.freeze({ duration: 8.5, fromPose: true, absolute: true,
-  keys: [{ t: 1.6, look: [-3, 4, -7], angle: .16, distance: 11, height: -1.8 }, { t: 5, look: [1.4, 4.2, -8], angle: -.14, distance: 12.5, height: -1.8 }, { t: 7.4, look: [.8, 1.6, -.6], angle: .02, distance: 6, height: 1 }] });
+  keys: [{ t: 1.6, look: [0, 4.6, 0], angle: .1, distance: 9, height: -2.2 }, { t: 5, look: [1.4, 4.6, -.2], angle: -.1, distance: 9, height: -2.2 }, { t: 7.4, look: [.8, 1.6, -.6], angle: .02, distance: 6, height: 1 }] });
 
 export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'memories'), ...MEMORIES_POSE, renderScene: scene, intro: MEMORIES_INTRO });
@@ -74,7 +76,7 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
     let time = 0, size = 0;
     return { id, object, view, hit: createHitBox(THREE, object, { y: 0, radius: 1.4, name: `${name} hit area` }), onTap: react.onTap,
       size(k) { size = k; },
-      update(dt) { const amount = react.step(dt); time += dt; view.visible = size > .001; view.scale.setScalar(Math.max(.001, size) * (1 + .18 * amount * Math.sin(time * 5) ** 2)); view.position.y = .18 * Math.sin(time * 1.1 + object.position.x); turn(dt, amount, time); },
+      update(dt) { const amount = react.step(dt); time += dt; view.visible = size > .001; view.scale.setScalar(Math.max(.001, size * MEMORY_SIZE) * (1 + .18 * amount * Math.sin(time * 5) ** 2)); view.position.y = .18 * Math.sin(time * 1.1 + object.position.x); turn(dt, amount, time); },
       reset() { react.reset(); time = size = 0; turn(0, 0, 0); this.update(0); } };
   };
   const mill = memory('mill', 'Windmill memory', 'whirl', view => {
