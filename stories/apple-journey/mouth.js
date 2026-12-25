@@ -7,7 +7,7 @@ const clamp = k => Math.max(0, Math.min(1, k));
 export const TEETH = Object.freeze({ count: 14, step: .29, x: 11, z: 11.5, top: 2.8, gap: 2.9 }); // `gap`: how far the upper jaw comes down
 /** Where lower tooth `i` stands: { x, z, yaw } with yaw towards the middle. */
 export const toothAt = i => { const a = (i - (TEETH.count - 1) / 2) * TEETH.step, x = TEETH.x * Math.sin(a), z = TEETH.z * Math.cos(a); return { x, z, yaw: Math.atan2(-x, -z), molar: Math.abs(a) > 1, half: Math.abs(a) > 1 ? 1.45 : 1.3 }; };
-const LIP = .66, LIP_TOP = 7.2, SHELL = Object.freeze({ x: 15.5, y: 14, z: 15.5 });
+const LIP = .66, LIP_TOP = 7.2, THROAT = 3.8, SHELL = Object.freeze({ x: 15.5, y: 14, z: 15.5 });
 
 /** The tongue at rest at (x, z). */
 export const tongueRest = (x, z) => { const e = (x / 8.6) ** 2 + ((z + 1.5) / 11) ** 2; return e < 1 ? 1 - e ** 3 - .12 * Math.exp(-3 * x * x) : 0; };
@@ -30,7 +30,8 @@ export function createMouth(THREE, scene, kit, { own = [] } = {}) {
   const AROUND = 56, UP = 18;
   for (let i = 0; i < AROUND; i++) for (let j = 0; j < UP; j++) {
     const a0 = (i / AROUND - .5) * TAU, a1 = ((i + 1) / AROUND - .5) * TAU, e0 = j / UP * Math.PI / 2, e1 = (j + 1) / UP * Math.PI / 2, a = (a0 + a1) / 2, y = SHELL.y * Math.sin((e0 + e1) / 2), throat = Math.PI - Math.abs(a);
-    if (Math.abs(a) < LIP && y < LIP_TOP || throat < .3 && y < 7.4) continue;
+    // The opening between the lips is an ellipse, like the lips round it: a square one shows sky.
+    if ((a / LIP) ** 2 + ((y - LIP_TOP / 2) / (LIP_TOP / 2 + .1)) ** 2 < 1 || throat < .3 && y < 7.4) continue;
     [[point(a0, e0), point(a1, e0), point(a1, e1)], [point(a0, e0), point(a1, e1), point(a0, e1)]].forEach((face, n) => {
       color.copy(tints[(i * 3 + j * 5 + n) % 3]).lerp(tints[2], .5 + .5 * Math.sin(j * 2.1)).lerp(deep, .75 * clamp(1.5 - throat * 1.6));
       for (const p of face) { corners.push(p); colors.push(color.r, color.g, color.b); }
@@ -45,6 +46,11 @@ export function createMouth(THREE, scene, kit, { own = [] } = {}) {
   const door = (r, tint, z, tube) => mesh(new THREE.TorusGeometry(r, tube, 8, 26, Math.PI), matte(tint), 0, 1.6, z, 1, 1.15, 1, object);
   door(4.6, 0xe8788a, -13.4, 1); door(3.8, 0xd05a72, -14.4, .9); for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(1, 1.15, 2, 9), matte(0xe8788a), s * 4.6, .7, -13.4, 1, 1, 1, object); mesh(new THREE.CylinderGeometry(.9, 1, 2, 9), matte(0xd05a72), s * 3.8, .7, -14.4, 1, 1, 1, object); }
   mesh(new THREE.CylinderGeometry(4.6, 3, 9, 16, 1, true).rotateX(Math.PI / 2), lambert(THREE, 0x9c3a54, { side: THREE.DoubleSide }), 0, 2.6, -19, 1, 1.2, 1, object); mesh(new THREE.CircleGeometry(4, 20), matte(0x5a2038), 0, 2.6, -23, 1, 1, 1, object);
+
+  // The wall round the doorway: it closes the corners between the arches and the palate.
+  const wallShape = new THREE.Shape().moveTo(-7, 0).lineTo(-7, 9.5).lineTo(7, 9.5).lineTo(7, 0).lineTo(THROAT, 0).lineTo(THROAT, 1.6);
+  wallShape.absellipse(0, 1.6, THROAT, THROAT * 1.15, 0, Math.PI, false).lineTo(-THROAT, 0);
+  mesh(new THREE.ShapeGeometry(wallShape, 24), matte(0xc85a68), 0, 0, -14.9, 1, 1, 1, object).name = 'Throat wall';
 
   // Teeth: the lower ones stand still, the upper ones come down with the jaw.
   const slots = Array.from({ length: TEETH.count }, (_, i) => ({ i, ...toothAt(i) })), jaw = addGroup(THREE, object, 'Upper jaw');

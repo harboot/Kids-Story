@@ -50,7 +50,7 @@ export function createMouthFriends(THREE, scene, kit, mouth, { sound = () => {} 
 
   // The uvula hangs over the throat like a little bell.
   set.prop('uvula', 'Uvula', P.uvula, 0, { y: 5, radius: 1.9 }, 'dangle', object => {
-    const hang = addGroup(THREE, object, 'Uvula bell', 0, 9.2, 0), { ball, pipe } = own(hang); pipe(0xf07a8c, 0, -1.9, 0, 1.1, .5, 4.2, 12); ball(0xff8ca0, 0, -4.6, 0, .95, 1.25, .9); face(ball, -4.5, .82, .14, .32); smile(hang, -4.8, .86, .18);
+    const hang = addGroup(THREE, object, 'Uvula bell', 0, 9.2, 0), { ball, pipe } = own(hang); pipe(0xf07a8c, 0, -.9, 0, 1.25, .5, 6.2, 12); ball(0xff8ca0, 0, -4.6, 0, .95, 1.25, .9); face(ball, -4.5, .82, .14, .32); smile(hang, -4.8, .86, .18);
     return (k, t, phase) => { hang.rotation.set(.05 * Math.sin(t * .8), 0, .06 * Math.sin(t * 1.1) + .32 * k * Math.sin(phase * .75)); };
   });
 
