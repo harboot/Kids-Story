@@ -104,4 +104,4 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup dan AR.
