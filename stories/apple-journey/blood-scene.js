@@ -47,7 +47,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 export function createBloodScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'blood'), ...BLOOD_POSE, renderScene: scene, intro: BLOOD_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0x6a1830, fog: [30, 90], hemisphere: [0xfff2ec, 0xc86070, 2.1], sun: { color: 0xfff0dc, intensity: 1.35, position: [3, 9, 6] } });
+  setupSceneLighting(THREE, scene, { sky: 0x6a1830, fog: [16, 80], hemisphere: [0xfff2ec, 0xc86070, 2.1], sun: { color: 0xfff0dc, intensity: 1.35, position: [3, 9, 6] } });
   const sound = createStorySound(audio), river = createVessel(THREE, scene, kit), friends = createBloodFriends(THREE, scene, kit, river, { sound }), boat = createBoat(THREE, scene);
   const pipo = createPipo(THREE, scene, kit, { sound }), splash = createSplash(THREE, scene, { name: 'Spray', tint: 0xff9a8a }), sparkles = createSparkles(THREE, scene, { count: 60 });
 
