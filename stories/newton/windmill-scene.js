@@ -1,7 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -13,7 +12,7 @@ import { createModelMill } from './mill.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { arc, lerp } from './props.js';
+import { arc, lerp, createKit } from './props.js';
 import { createRooftop, roofGround } from './rooftop.js';
 import { addSky } from './sky.js';
 
@@ -48,7 +47,7 @@ export const WIND_CINEMATIC = Object.freeze({ duration: 7.6, fromPose: true, abs
 
 export function createWindmillScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'windmill'), ...WINDMILL_POSE, renderScene: scene, intro: WINDMILL_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe2f8, fog: [42, 108], fogColor: 0xdcecf8, hemisphere: [0xf4faff, 0x9a8a6a, 2.1], sun: { color: 0xfff0d0, intensity: 2, position: [6, 10, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x5a9ce0, mid: 0xa8d4f4, horizon: 0xeef6fc, sun: { direction: [-.6, .5, -.6], color: 0xfff6c8, size: 5 }, cloud: 0xffffff, shade: 0x9098a8 });
   const roof = createRooftop(THREE, scene, kit, { sound });

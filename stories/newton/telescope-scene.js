@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -15,7 +14,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { approach, createReaction, lambert, lerp } from './props.js';
+import { approach, createReaction, lambert, lerp, createKit } from './props.js';
 
 // Scene 8, "The Little Telescope": Isaac polishes a tiny mirror, puts it in his short tube
 // and aims it at the sky. Jupiter swells into view with its four moons. Every other tap on
@@ -49,7 +48,7 @@ const SMALL = .14;
 
 export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'telescope'), ...TELESCOPE_POSE, renderScene: scene, intro: TELESCOPE_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1a2250, fog: [44, 110], fogColor: 0x26305e, hemisphere: [0xc0ccff, 0x4a5a46, 1.7], sun: { color: 0xcfdcff, intensity: 1.3, position: [-5, 9, 7] } });
   const sound = createStorySound(audio), garden = createGarden(THREE, scene, kit, { sound });
   const isaac = createPerson(THREE, scene, kit, 'student', { x: L.bench[0], z: L.bench[1], sound });

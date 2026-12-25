@@ -1,3 +1,4 @@
+import { createKit } from './props.js';
 // Newton in AR, opened from the last scene (until the story has a closing page): a little
 // Earth floats over the floor with a big Isaac and his apple tree on top, and the Moon goes
 // round it. An apple falls toward the Earth, and lights run from the Moon to the Earth:
@@ -5,7 +6,6 @@
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { createPerson } from './people.js';
 
 export const AR_WORLD_HEIGHT = 1.1; // metres, from the floor to the top of the tree
@@ -18,7 +18,7 @@ const during = (t, a, b, edge = .5) => smooth((t - a) / edge) * smooth((b - t) /
 export function createNewtonAR({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group(); object.name = 'AR little Earth';
   const world = addGroup(THREE, object, 'AR world');
-  const kit = createSceneKit(THREE, object, { flatShading: true }), { mesh, round, box, matte } = kit;
+  const kit = createKit(THREE, object), { mesh, round, box, matte } = kit;
   const glow = tint => matte(tint, { emissive: new THREE.Color(tint).multiplyScalar(.55).getHex() });
   const drum = (a, b, h, n = 24) => new THREE.CylinderGeometry(a, b, h, n);
 

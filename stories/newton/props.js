@@ -1,3 +1,4 @@
+import { createSceneKit } from '../../core/scene-kit.js';
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
@@ -6,6 +7,12 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 // Small helpers shared by the props, people and Miller the mouse.
 export const TAU = Math.PI * 2;
 export const lerp = (a, b, k) => a + (b - a) * k;
+/** The scene kit of core/scene-kit.js, with a scale of 1 where `mesh` is given none. */
+export function createKit(THREE, scene) {
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  return Object.create(kit, { mesh: { value: (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1, parent = scene) => kit.mesh(geometry, material, x, y, z, sx, sy, sz, parent) } });
+}
+
 /** Height of a hop at progress t (0..1). */
 export const arc = (t, height) => (t <= 0 || t >= 1 ? 0 : 4 * height * t * (1 - t));
 /** Moves `value` toward `goal` by at most `step`. */
