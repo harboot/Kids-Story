@@ -15,7 +15,7 @@ import { TAU, lambert } from './props.js';
 //   swim (leaning forward, arms stroking, legs kicking), shake (shaking off the water),
 //   carry (a load in both hands), hammer (the right arm knocks), haul (pulling a rope), sit,
 //   no (shaking the head), nod, bow, blow (a trumpet held to the mouth)
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake', 'carry', 'hammer', 'haul', 'sit', 'no', 'nod', 'bow', 'blow']);
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'throw', 'weave', 'swim', 'shake', 'carry', 'hammer', 'haul', 'sit', 'no', 'nod', 'bow', 'blow', 'hug']);
 export const PEOPLE = Object.freeze({
   christopher: Object.freeze({ name: 'Christopher', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#5a3a26', reactions: Object.freeze(['wave', 'cheer']) }),
   columbus: Object.freeze({ name: 'Christopher', height: 2.2, headSize: 1.3, skin: '#eebd98', hair: '#b4582a', style: 'short', eye: '#3f7fb8', top: '#2f8f8a', bottom: '#8a4a32', shoes: '#eebd98', barefoot: true, reactions: Object.freeze(['wave', 'cheer']) }),
@@ -111,6 +111,8 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     id, object, hit, travel, joint,
     /** A standing habit, such as weaving, blended under whatever else they do. */
     habit: null,
+    /** The face: 'smile', or 'sad' in a sad scene. */
+    mood: 'smile',
     /** True for somebody sitting down. */
     seated: false,
     get busy() { return tap.active; },
@@ -147,10 +149,12 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
       turn('spine', haul * (-.14 - .12 * Math.sin(swing * .6)));
       const blow = work('blow'), bow = p('bow'), shakeNo = p('no'), nod = p('nod');
       for (const side of ['left', 'right']) { turn(`${side}Shoulder`, -1.35 * blow); turn(`${side}Elbow`, -1.5 * blow); }
+      const hug = p('hug');
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.15 * hug, 0, -sign * .28 * hug); turn(`${side}Elbow`, -.85 * hug); }
       turn('spine', .55 * bow); turn('chest', .2 * bow); turn('head', .2 * bow + .24 * nod * Math.sin(swing * 1.1) - .1 * blow, .42 * shakeNo * Math.sin(swing * 1.1));
       turn('rightShoulder', hammer * (-1.05 - .5 * Math.sin(swing * 1.2))); turn('rightElbow', -.7 * hammer);
       body.position.y -= .42 * k * sit;
-      face.update(dt, { expression: 'smile', closed: false, talking: false });
+      face.update(dt, { expression: person.mood, closed: false, talking: false });
     },
     reset() { tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset(); for (const name of POSES) shown[name] = 0; time = 1; swing = 0; person.update(0); },
   };

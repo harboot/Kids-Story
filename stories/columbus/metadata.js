@@ -32,6 +32,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'reef',
   title: 'Help from Guacanagarí',
   text: 'The Santa María ran onto a reef. The Taíno leader Guacanagarí sent his people to save everything on board.',
+}), Object.freeze({
+  id: 'unfair',
+  title: 'What Was Not Fair',
+  text: 'Columbus came back with many settlers. They took away the Taíno people’s freedom and forced them to work, and many fell sick and died. That was wrong.',
 })]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
   canvasLabel: 'Christopher Columbus interactive 3D story', scenes });
