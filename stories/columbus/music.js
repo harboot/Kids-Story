@@ -1,0 +1,30 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, strum, twinkle } from '../../core/band.js';
+
+// The background music of "Christopher Columbus: Across the Ocean" (core/score.js), one
+// piece per scene. Christopher's own tune, a rocking sea song, travels on. All tunes are new.
+const { C, Dm, Em, F, G, Am, D } = CHORDS;
+
+// Christopher's tune: rising like a wave.
+const SAILOR = theme(4, [G, C, G, D, Em, C, D, G],
+  '74:1.5 79:.5 83 79 | 84:1.5 83:.5 79 76 | 74:1.5 79:.5 83 86 | 81:3 -:1 | 83:1.5 81:.5 79 76 | 79:1.5 76:.5 72 76 | 74 78 81 78 | 79:3 -:1');
+// Morning on the quay: water and gulls.
+const QUAY = theme(4, [C, G, Am, F, C, Em, Dm, G],
+  '76:2 79:2 | 83:1.5 81:.5 79:2 | 76 72 76 81 | 77:3 76 | 72:2 76:2 | 79:1.5 76:.5 71:2 | 74 77 81 77 | 74:3 -:1');
+// The weaver's busy loom: clack, clack.
+const LOOM = theme(4, [Am, Dm, G, C, Am, Dm, Em, Am],
+  '69:.5 72:.5 76 72 69 | 74:.5 77:.5 81 77 74 | 71:.5 74:.5 79 74 71 | 72:2 -:2 | 76:.5 74:.5 72 69 76 | 77:.5 74:.5 69 74 77 | 76 71 67 71 | 69:3 -:1');
+
+const up = { transpose: 12 }, right = { pan: .35 };
+const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  harbour: piece({ beat: .34, sections: [
+    play(QUAY, lead('flute', .48), ripple('harp', .3), pad(.16), bass(.4)),
+    play(SAILOR, lead('clarinet', .46), strum(.28), bass(), shaker(.08)),
+    play(LOOM, lead('marimba', .82), plucks(.34), bass(), blocks(.12)),
+    play(SAILOR, lead('fiddle', .4), second('flute', .18), ripple('guitar', .26), bass(), blocks(.1)),
+    play(QUAY, lead('glockenspiel', .28), lead('flute', .2, { ...up, ...right }), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+  ] }),
+});
