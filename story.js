@@ -100,14 +100,12 @@ export const stories = {
   },
   newton: {
     ...storyMetadata.newton,
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/newton/thumbnail.webp'),
     loadModule: () => import('./stories/newton/index.js'),
   },
   'apple-journey': {
     ...storyMetadata['apple-journey'],
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/apple-journey/thumbnail.webp'),
     loadModule: () => import('./stories/apple-journey/index.js'),
   },
   'bees-and-honey': {
