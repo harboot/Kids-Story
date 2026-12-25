@@ -14,13 +14,14 @@ import { DECK_INTRO, DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_C
 import { ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
 import { REEF_INTRO, REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
 import { UNFAIR_INTRO, UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS, TRICK_CINEMATICS as UNFAIR_CINEMATICS, unfairGround } from '../stories/columbus/unfair-scene.js';
+import { TODAY_INTRO, TODAY_POSE, TODAY_STEPS as TS, TRICKS as TODAY_TRICKS, TRICK_CINEMATICS as TODAY_CINEMATICS, todayGround } from '../stories/columbus/today-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child', reef: 'guacanagari', unfair: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger|lantern|wreck|canoes|cargo|torch|crab|moon|family|bearer|garden|hearth)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child', reef: 'guacanagari', unfair: 'child', today: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger|lantern|wreck|canoes|cargo|torch|crab|moon|family|bearer|garden|hearth|father|aunt|cousin|grandma|griller|fruit|little|ball|corn|map|grill)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -235,4 +236,23 @@ test('unfair: quiet and without a cheer; the child and mother hold each other; t
   target('family').onTap({}); target('elder').onTap({});
   assert.ok(!heard.some(cue => /cheer/i.test(JSON.stringify(cue))));
   loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`today: the cameras clear the beach and the family (scale ${scale})`, () => {
+  for (const plan of [TODAY_INTRO, ...Object.values(TODAY_CINEMATICS)]) assertCameraClear(plan, todayGround, 30, scale, TODAY_POSE);
+});
+
+test('today: the ball keeps flying; the high bump, the old words and the map take turns', () => {
+  const b = open(9), hero = b.target('child'), ball = () => b.find('Batu ball');
+  const highest = seconds => { let top = 0; for (let i = 0; i < seconds * 10; i++) { b.run(.1); top = Math.max(top, ball().position.y); } return top; };
+  b.run(TS.settle + 1);
+  assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
+  assert.ok(highest(3) < 4.3);
+  for (const name of TODAY_TRICKS.order) {
+    assert.equal(hero.cinematic(), TODAY_CINEMATICS[name]); hero.onTap({});
+    const top = highest(TODAY_TRICKS[name].end + 1);
+    assert.equal(top > 5, name === 'ball', name);
+    assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02, name);
+  }
+  b.loader.unload();
 });

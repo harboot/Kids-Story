@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Santa María kandas di karang. Pemimpin Taíno, Guacanagarí, mengirim orang-orangnya untuk menyelamatkan semua isi kapal.' },
     unfair: { title: 'Yang Tidak Adil',
       text: 'Columbus kembali membawa banyak pendatang. Mereka merampas kebebasan orang Taíno dan memaksa mereka bekerja, lalu banyak yang jatuh sakit dan meninggal. Itu salah.' },
+    today: { title: 'Kami Masih Ada',
+      text: 'Pelayaran Columbus mengubah dunia. Keturunan Taíno masih hidup sampai sekarang. Kata “kano” dan “barbeku” berasal dari bahasa mereka!' },
   },
 });

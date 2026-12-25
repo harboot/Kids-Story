@@ -64,6 +64,8 @@ export const SOUNDS = Object.freeze({
   rain: [noise(78, 70, 2.4, .022, 0, .5, .9), noise(82, 74, 2.6, .018, 1.6, .5, .9), ...bell([88, 83], .008, { step: .7, duration: .6 })],
   soft: bell([62, 69, 65], .018, { step: .34, duration: 1.5 }),
   grow: bell([67, 71, 74, 79], .016, { step: .22, duration: 1.2 }),
+  bounce: [tone(46, 58, .2, .046, 0, .006), tone(55, 62, .12, .02, .08, .006)],
+  sizzle: [noise(86, 92, 1.2, .024, 0, .5, .2), ...bell([79, 84], .012, { step: .2 })],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 

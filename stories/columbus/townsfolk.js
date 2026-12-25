@@ -103,3 +103,16 @@ export const UNFAIR_FOLK = Object.freeze(Object.assign([
   { id: 'gatherer', look: weary('woman', 0, '#d8ccb0'), at: [9.2, 3], yaw: -1.9, seated: true },
   { id: 'friend', look: weary('child', 2, '#d0c4ac'), at: [-2.6, 10.4], yaw: 2.9 },
 ], { mother: weary('woman', 1, '#e8d8c0') }));
+// A family of Taíno descendants on the beach today.
+const now = (kind, n, tint, extra = {}) => taino(kind, n, tint, { island: false, modern: true, top: tint, bottom: ['#2f6ac4', '#4a4a5a', '#3f8a6a'][n % 3], skirt: kind === 'woman', band: false, ...extra });
+export const TODAY_FOLK = Object.freeze([
+  { id: 'father', look: now('man', 1, '#3aa0c8', { band: true }), at: [-9.6, -3], yaw: 1.3 },
+  { id: 'aunt', look: now('woman', 0, '#e86a8a'), at: [9.6, -3], yaw: -1.3 },
+  { id: 'cousin', look: now('child', 2, '#6ac04a'), at: [.2, -9.2], yaw: 0 },
+  { id: 'grandma', look: now('woman', 2, '#a878d0', { hair: '#b8b4b0' }), at: [-9, 3], yaw: 2, habit: 'weave', seated: true },
+  { id: 'griller', look: now('man', 2, '#f08a3a'), at: [8.6, 4.6], yaw: -2.1, habit: 'weave' },
+  { id: 'fruit', look: now('woman', 1, '#ffd23a'), path: [[5.6, 8], [11, 6], [12, 8.2], [6.6, 10.6]], speed: .8, holds: 'basket' },
+  { id: 'fisher', look: now('man', 0, '#d8452e'), path: [[-13, -7], [-8, -7.4], [-8.4, -5.6], [-12.6, -5]], speed: .9, holds: 'fish' },
+  { id: 'runner', look: now('child', 0, '#4ac0d8'), path: circle(.5, 11.6, 1.7), speed: 2.1 },
+  { id: 'little', look: now('child', 1, '#ff7a5a'), path: circle(-10.4, 8, 1.4), speed: 1.7 },
+]);

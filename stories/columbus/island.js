@@ -17,14 +17,19 @@ export function createPalm(THREE, kit, parent, x, z, n) {
   return top;
 }
 
-export function createIsland(THREE, scene, kit) {
+export function createIsland(THREE, scene, kit, { today = false } = {}) {
   const { mesh, matte } = kit, group = addGroup(THREE, scene, 'Guanahani'), own = shapesOf(THREE, kit)(group);
   const sea = createSea(THREE, scene, { edge: ISLAND.shore + .6, level: ISLAND.sea });
   own.box(0xf6e2b0, 0, -.45, 25, 120, .9, 70);
   own.ball(0xfff0c8, 0, -.12, ISLAND.shore, 40, .16, 1.4);
   const pebbles = createInstances(THREE, group, 'Shells on the sand', new THREE.IcosahedronGeometry(1, 0), matte(0xfffaf0), 70);
   for (let i = 0; i < 70; i++) { const a = chance(i) * TAU, r = 3.4 + 14 * chance(i + 100); pebbles.put(i, [Math.sin(a) * r, .02, Math.max(ISLAND.shore + .8, Math.cos(a) * r)], [.08, .03, .1]); }
-  for (const [x, z] of HOUSES) {
+  for (const [i, [x, z]] of HOUSES.entries()) {
+    if (today) { // bright wooden houses with tin roofs
+      const facing = Math.atan2(-x, -z), house = addGroup(THREE, group, 'House', x, 0, z, facing), h = shapesOf(THREE, kit)(house);
+      h.box([0x4ac0d8, 0xf6a04a, 0xe86a8a, 0x8acb5a, 0xffd23a, 0xa88ae0][i % 6], 0, 1.3, 0, 3.4, 2.6, 3); for (const s of [-1, 1]) h.box(0xd8452e, s * .92, 3.05, 0, 2.1, .14, 3.4).rotation.z = -s * .5; h.box(0x5a3a22, 0, .8, 1.52, .8, 1.6, .08); for (const s of [-1, 1]) h.box(0xfff4dc, s * 1.1, 1.5, 1.52, .7, .7, .06);
+      continue;
+    }
     own.pipe(0xc89a5c, x, 1.1, z, 2.1, 2.1, 2.2, 14); own.cone(0xb8924a, x, 3.3, z, 2.9, 2.3, 14); own.cone(0xa88440, x, 4.5, z, .7, .9, 8);
     const facing = Math.atan2(-x, -z); own.box(0x5a3a22, x + Math.sin(facing) * 2.06, .75, z + Math.cos(facing) * 2.06, .9, 1.5, .12).rotation.y = facing;
   }
