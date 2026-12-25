@@ -1,17 +1,16 @@
 import { addGroup } from '../../core/geometry.js';
-import { waveAt } from './harbour.js';
-import { HOUSES, ISLAND, PALMS } from './island.js';
+import { POND, cityBulk } from './city.js';
 import { TAU, chance, createPropSet, shapesOf } from './props.js';
 
-// The beach of today: the old words and things that are still here.
+// The city square of today: the old words and things that are still here.
 export const TODAY_PLACES = Object.freeze({
-  canoe: Object.freeze([7.6, -7.6]), hammock: Object.freeze([-7.6, 7.4]), corn: Object.freeze([-3, 2.4]), map: Object.freeze([-3, -2.8]),
-  grill: Object.freeze([7.4, 3.4]), turtle: Object.freeze([-4, -7]),
+  canoe: Object.freeze([POND[0] - .4, POND[1]]), hammock: Object.freeze([-7.6, 7.4]), corn: Object.freeze([-3, 2.4]), map: Object.freeze([-3, -2.8]),
+  grill: Object.freeze([7.4, 3.4]), turtle: Object.freeze([POND[0] + 1.7, POND[1] + 1.6]),
 });
 const BULK = [['canoe', 2.2, .9], ['hammock', 1.8, 2], ['corn', .9, 1.1], ['map', 1.1, 1.9], ['grill', 1.1, 1.2], ['turtle', .9, .7]];
-export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
+export const friendsGround = (x, z) => Math.max(0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - TODAY_PLACES[id][0], z - TODAY_PLACES[id][1]) < r ? height : -1)),
-  ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
+  cityBulk(x, z));
 
 const INK = 0x2a1f22, WOOD = 0xa87848, DARK = 0x6a4428;
 

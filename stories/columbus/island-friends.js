@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createCaravel } from './caravel.js';
 import { waveAt } from './harbour.js';
-import { HOUSES, ISLAND, PALMS } from './island.js';
+import { ISLAND, islandBulk } from './island.js';
 import { TAU, chance, createPropSet, shapesOf } from './props.js';
 
 // What can be tapped on the island. Inside the camera's ring everything stays low.
@@ -12,7 +12,7 @@ export const ISLAND_PLACES = Object.freeze({
 const BULK = [['canoe', 2.2, .9], ['parrot', .9, 1.7], ['cotton', .9, .8], ['fire', 1.2, 1], ['hammock', 1.8, 2], ['turtle', .9, .7], ['conch', .7, .5], ['ships', 8, 11]];
 export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - ISLAND_PLACES[id][0], z - ISLAND_PLACES[id][1]) < r ? height : -1)),
-  ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
+  islandBulk(x, z));
 
 const INK = 0x2a1f22, WOOD = 0xa87848, DARK = 0x6a4428, COTTON = 0xfffaf0;
 

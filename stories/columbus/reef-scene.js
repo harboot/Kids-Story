@@ -55,7 +55,7 @@ export function createReefScene({ THREE, scene, audio, reducedMotion = () => fal
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'reef'), ...REEF_POSE, renderScene: scene, intro: REEF_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x1c2c58, fog: [46, 125], fogColor: 0x25386a, hemisphere: [0xb8ccff, 0x6a5a58, 2], sun: { color: 0xd0dcff, intensity: 1.6, position: [6, 9, -4] } });
-  const sound = createStorySound(audio), { sea } = createIsland(THREE, scene, kit);
+  const sound = createStorySound(audio), { sea } = createIsland(THREE, scene, kit, { dim: .82 });
   createNight(THREE, scene);
   const friends = createReefFriends(THREE, scene, kit, { sound });
   const chief = createPerson(THREE, scene, kit, 'cacique', { ...L.cacique, sound });

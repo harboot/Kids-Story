@@ -10,8 +10,8 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
 import { createCrowd, crowdGround } from './crowd.js';
+import { createCity } from './city.js';
 import { createSky } from './harbour.js';
-import { createIsland } from './island.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -19,8 +19,9 @@ import { shapesOf } from './props.js';
 import { TODAY_PLACES, createTodayFriends, friendsGround } from './today-friends.js';
 import { TODAY_FOLK } from './townsfolk.js';
 
-// Scene 10, "We Are Still Here" (the Caribbean today): a family of Taíno descendants plays
-// batú, a ball game where the ball is bumped with the hips and never held. A child of today
+// Scene 10, "We Are Still Here" (an American city today): a family of Taíno descendants,
+// part of the city like everybody else, plays batú in the park square, a ball game where the
+// ball is bumped with the hips and never held. A child of today
 // is the hero. Every tap on the child is the next: a high bump of the ball, the old words
 // "canoe" and "barbecue", the map of the world.
 export const TODAY_LAYOUT = Object.freeze({ child: Object.freeze({ x: 0, z: 0, yaw: .1 }), start: Object.freeze({ x: 2.6, z: 1.8 }) });
@@ -57,8 +58,8 @@ const FLIGHT = 1.5;
 export function createTodayScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'today'), ...TODAY_POSE, renderScene: scene, intro: TODAY_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xbfe8ff, fog: [46, 125], hemisphere: [0xffffff, 0xc8a878, 2.2], sun: { color: 0xfff0d0, intensity: 2.2, position: [-5, 9, 3] } });
-  const sound = createStorySound(audio), sky = createSky(THREE, scene), { sea } = createIsland(THREE, scene, kit, { today: true });
+  setupSceneLighting(THREE, scene, { sky: 0xbfe8ff, fog: [46, 125], hemisphere: [0xffffff, 0xb0a498, 2.2], sun: { color: 0xfff0d0, intensity: 2.2, position: [-5, 9, 3] } });
+  const sound = createStorySound(audio), sky = createSky(THREE, scene), city = createCity(THREE, scene, kit);
   const friends = createTodayFriends(THREE, scene, kit, { sound });
   const child = createPerson(THREE, scene, kit, 'today', { ...L.child, sound });
   const crowd = createCrowd(THREE, scene, kit, TODAY_FOLK, { sound });
@@ -99,7 +100,7 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     Object.assign(child.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: walking,
       wave: hold(t, S.words, .8), lift: .35 * hold(t, [S.map[0], S.map[1] - 1], .8), cheer: hold(t, S.cheer, .8) });
     Object.assign(friends.state, { words: hold(t, S.words, .8), route: part(t, S.map) });
-    if (clock.passed(.1)) sound('surf');
+    if (clock.passed(.1)) sound('horn');
     if (clock.passed(S.words[0])) { sound('sizzle'); shine(); }
     if (clock.passed(S.map[0])) sound('route');
     if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
@@ -116,7 +117,7 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     } else if (now === 'words') { // canoe, barbecue
       travel.wave = hold(time, I.wave, .9); friends.state.words = hold(time, I.shine, 1);
       if (trick.passed(I.shine[0])) { sound('sizzle'); shine(); }
-      if (trick.passed(I.shine[0] + 2)) sound('splash');
+      if (trick.passed(I.shine[0] + 2)) sound('splash'); // the canoe on the pond
       if (trick.passed(I.cheer[0])) sound('cheer');
     } else { // the voyage on the map
       travel.lift = .4 * hold(time, I.lift, .9); travel.yaw = L.child.yaw - 2.4 * hold(time, I.lift, 1.2);
@@ -131,11 +132,11 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
-    for (const thing of [child, crowd, friends, sea, sky, sparkles]) thing.update(step);
+    for (const thing of [child, crowd, friends, city, sky, sparkles]) thing.update(step);
     fly(step);
   }
   function reset() {
-    for (const thing of [clock, trick, child, crowd, friends, sea, sky]) thing.reset();
+    for (const thing of [clock, trick, child, crowd, friends, city, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2.4; played = 0; heardFlight = -1; calm(); update(0);
   }
   reset();

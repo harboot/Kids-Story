@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createShipModel, waveAt } from './harbour.js';
-import { HOUSES, ISLAND, PALMS } from './island.js';
+import { ISLAND, islandBulk } from './island.js';
 import { TAU, chance, createInstances, createPropSet, shapesOf } from './props.js';
 
 // The quiet village in the rain: an empty hammock, a garden left half done, a cold hearth,
@@ -11,7 +11,7 @@ export const UNFAIR_PLACES = Object.freeze({
 const BULK = [['hammock', 1.8, 2], ['garden', 1.2, .8], ['hearth', 1, .9], ['ships', 8, 9]];
 export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - UNFAIR_PLACES[id][0], z - UNFAIR_PLACES[id][1]) < r ? height : -1)),
-  ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
+  islandBulk(x, z));
 
 const DARK = 0x6a4428;
 
