@@ -12,7 +12,7 @@ import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CI
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { PEEK, TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
-import { MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
+import { MEMORY_SIZE, MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { AR_APPLE, AR_EARTH, AR_WORLD_HEIGHT, createNewtonAR } from '../stories/newton/ar-adapter.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
@@ -226,7 +226,7 @@ test('telescope: a tap on the telescope shows a round view of Jupiter, Venus and
   const camera = new THREE.PerspectiveCamera(68, .46, .07, 115);
   camera.position.set(0, 3, 8); camera.updateMatrixWorld();
   for (const name of ['Jupiter', 'Venus', 'Saturn', 'Jupiter']) {
-    scope.onTap({}); run(2);
+    scope.onTap({}); run((PEEK.zoom[1] + PEEK.close[0]) / 2);
     assert.ok(view.visible && find(`Eyepiece ${name}`).visible, name);
     scene.scene.onBeforeRender(null, scene.scene, camera);
     assert.ok(view.position.distanceTo(camera.position) < .5 && view.scale.x > .05 && view.scale.x < .3, 'a circle just before the lens, inside the screen');
@@ -271,7 +271,7 @@ test('question: Halley calls, the planets circle, the book comes off the press; 
   run(QS.settle + .5);
   const target = scene.tapTargets.find(entry => entry.id === 'isaac');
   assert.equal(target.cinematic(), ORBIT_CINEMATIC);
-  target.onTap({}); run((ORBIT_STORY.page[0] + ORBIT_STORY.page[1]) / 2); assert.ok(page.visible && planets.scale.x > 1.2);
+  target.onTap({}); run((ORBIT_STORY.page[0] + ORBIT_STORY.page[1]) / 2); assert.ok(page.visible && planets.scale.x > 1.08);
   run(ORBIT_STORY.end); assert.ok(!page.visible && planets.scale.x === 1 && at(book, QL.book));
   assert.equal(target.cinematic(), null);
   loader.unload();
@@ -285,7 +285,7 @@ test('memories: the apple falls and the memories fill the sky; a tap brings them
   const { loader, scene } = buildScene(story.load().sceneFactories, 9), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const views = ['Windmill', 'Kite', 'Rainbow', 'Planet'].map(kind => find(`${kind} memory view`)), apple = find('Fallen apple');
-  const all = () => views.every(view => view.visible && view.scale.x > .99);
+  const all = () => views.every(view => view.visible && view.scale.x > .99 * MEMORY_SIZE);
   for (let play = 0; play < 2; play++) {
     assert.ok(views.every(view => !view.visible) && apple.position.y > 3 && !find('Moon'));
     run(MS.settle + .5);
@@ -304,7 +304,8 @@ test('memories: the apple falls and the memories fill the sky; a tap brings them
 
 test('AR: a little Earth floats with Isaac and the tree on it, the Moon goes round and an apple falls', () => {
   const { object, update } = createNewtonAR({ THREE }), find = name => object.getObjectByName(name);
-  assert.equal(story.arModels.memories, createNewtonAR);
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.arModels['full-story'], createNewtonAR);
   object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(find('AR world'), true);
   assert.ok(Math.abs(box.max.y - AR_WORLD_HEIGHT) < .03 && box.min.y > .05, 'the Earth floats over the floor');

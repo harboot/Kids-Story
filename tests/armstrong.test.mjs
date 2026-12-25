@@ -12,7 +12,7 @@ import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+)$/ });
 checkMergeSafety(story);
 for (const id of ['first-flight', 'model-planes', 'airfield']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -71,9 +71,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`model-planes: the cameras stay in
 test('model-planes: Neil works at his bench, then the room fills with planes one after another; twice', () => {
   const b = open(1), neil = b.find('Neil'), hanging = () => b.scene.tapTargets.filter(entry => /^plane-/.test(entry.id) && entry.object.visible).length;
   for (let play = 0; play < 2; play++) {
-    b.run(2); assert.equal(hanging(), 0); assert.ok(neil.position.x < -4, 'at the bench');
-    b.run(5.5); assert.ok(hanging() > 3 && hanging() < FLEET.length);
-    b.run(MS.settle - 7.5 + .2); assert.equal(hanging(), FLEET.length); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && !b.find('Newest plane').visible);
+    b.run(2.6); const part = name => b.find(`Model part ${name}`).visible;
+    assert.ok(b.find('Newest plane').visible && part('body') && !part('propeller'), 'half of it is glued'); assert.ok(neil.position.x < -4, 'at the bench');
+    b.run(MS.show[0] - 2.6); assert.ok(part('propeller')); assert.equal(hanging(), 0, 'nothing hangs before his plane is ready');
+    b.run(9 - MS.show[0]); assert.ok(hanging() > 3 && hanging() < FLEET.length);
+    b.run(MS.settle - 9 + .2); assert.equal(hanging(), FLEET.length); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && !b.find('Newest plane').visible);
     b.scene.reset();
   }
   b.loader.unload();

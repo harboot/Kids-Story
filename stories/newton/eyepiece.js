@@ -5,19 +5,23 @@ import { hash2 } from '../../core/terrain.js';
 /**
  * The view through the telescope: a round window of night sky with one big planet, black all
  * around it. It is drawn just in front of the camera, so it looks the same from anywhere.
- * `show(id)` opens it on 'jupiter', 'venus' or 'saturn'; `show(null)` closes it.
+ * `show(id, open, zoom)` shows 'jupiter', 'venus' or 'saturn': `open` 0..1 closes the black
+ * round in from beyond the screen and fades it in, `zoom` 0..1 brings the planet closer.
+ * `show(null)` takes it away.
  */
 export function createEyepiece(THREE, scene) {
-  const basic = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide, ...extra });
+  const faded = [];
+  const basic = (color, extra = {}) => { const material = new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide, transparent: true, ...extra }); faded.push(material); return material; };
   const root = addGroup(THREE, scene, 'Eyepiece view');
-  const add = (parent, geometry, material, x = 0, y = 0, z = 0) => { const part = new THREE.Mesh(geometry, material); part.position.set(x, y, z); part.frustumCulled = false; part.raycast = () => {}; parent.add(part); return part; };
-  add(root, new THREE.RingGeometry(1, 40, 64), basic(0x05060c));
-  add(root, new THREE.RingGeometry(.97, 1.05, 64), basic(0xc89a34), 0, 0, .002);
-  add(root, new THREE.RingGeometry(.93, .97, 64), basic(0x6a4a18), 0, 0, .002);
-  add(root, new THREE.CircleGeometry(.95, 64), basic(0x101a44), 0, 0, -.004);
+  const add = (parent, geometry, material, x = 0, y = 0, z = 0, order = 3) => { const part = new THREE.Mesh(geometry, material); part.renderOrder = order; part.position.set(x, y, z); part.frustumCulled = false; part.raycast = () => {}; parent.add(part); return part; };
+  // Drawn in this order, all after the world: the sky disc, the stars, the planet, then the rim.
+  add(root, new THREE.RingGeometry(1, 40, 64), basic(0x05060c), 0, 0, 0, 6);
+  add(root, new THREE.RingGeometry(.97, 1.05, 64), basic(0xc89a34), 0, 0, .002, 7);
+  add(root, new THREE.RingGeometry(.93, .97, 64), basic(0x6a4a18), 0, 0, .002, 7);
+  add(root, new THREE.CircleGeometry(.95, 64), basic(0x101a44), 0, 0, -.004, 1);
   const stars = createInstances(THREE, root, 'Eyepiece stars', new THREE.OctahedronGeometry(1, 0), basic(0xfff6cc), 40);
   for (let i = 0; i < 40; i++) { const a = hash2(i, 21) * TAU, r = .9 * Math.sqrt(hash2(i, 22)); stars.put(i, [Math.cos(a) * r, Math.sin(a) * r, 0], .006 + .012 * hash2(i, 23)); }
-  stars.mesh.raycast = () => {};
+  stars.mesh.raycast = () => {}; stars.mesh.renderOrder = 2;
 
   const flat = .25; // the planets are pressed flat, so they stay well clear of the lens
   const ball = (parent, radius, color, x = 0, y = 0, z = .03) => { const part = add(parent, new THREE.IcosahedronGeometry(1, 3), basic(color), x, y, z); part.scale.set(radius, radius, radius * flat); return part; };
@@ -36,7 +40,7 @@ export function createEyepiece(THREE, scene) {
   add(ring, new THREE.RingGeometry(.4, .5, 64), basic(0xf4dcae)); add(ring, new THREE.RingGeometry(.52, .6, 64), basic(0xc8a878));
   const planets = { jupiter, venus, saturn };
 
-  let open = 0, time = 0, shown = null;
+  let open = 0, near = 0, time = 0, shown = null;
   const centre = new THREE.Vector3(), right = new THREE.Vector3(), top = new THREE.Vector3(), depth = .4;
   const at = (camera, x, y, into) => { into.set(x, y, .5).applyMatrix4(camera.projectionMatrixInverse); return into.multiplyScalar(depth / -into.z); };
   const before = scene.onBeforeRender;
@@ -46,7 +50,10 @@ export function createEyepiece(THREE, scene) {
       const radius = .9 * Math.min(at(camera, 1, .08, right).x - centre.x, at(camera, 0, 1.08, top).y - centre.y);
       root.position.copy(centre).applyMatrix4(camera.matrixWorld);
       camera.getWorldQuaternion(root.quaternion);
-      root.scale.setScalar(radius * (.7 + .3 * open));
+      // Still opening, the round is wider than the screen; the planet keeps its own size.
+      const wide = 1 + 2.6 * (1 - open);
+      root.scale.setScalar(radius * wide);
+      for (const group of Object.values(planets)) group.scale.setScalar((.3 + .7 * near) / wide);
       root.updateMatrixWorld(true);
     }
     return before?.call(this, renderer, s, camera, ...rest);
@@ -55,15 +62,15 @@ export function createEyepiece(THREE, scene) {
     moons.forEach((moon, i) => moon.position.set((i % 2 ? -1 : 1) * (.5 + i * .09) * Math.cos(time * (.5 - i * .08)), .012 * (i - 1.5), .05));
     ring.rotation.z = .25 + .04 * Math.sin(time);
   }
-  function show(id) {
-    shown = id; root.visible = Boolean(id);
+  function show(id, amount = 1, zoom = 1) {
+    shown = id; open = id ? amount : 0; near = id ? zoom : 0; root.visible = Boolean(id) && open > .001;
     for (const [name, group] of Object.entries(planets)) group.visible = name === id;
-    if (!id) open = 0;
+    for (const material of faded) material.opacity = Math.min(1, open * 1.15);
   }
   show(null); place();
   return {
     object: root, show,
-    update(dt) { if (!shown) return; time += dt; open = Math.min(1, open + dt / .35); place(); },
+    update(dt) { if (!shown) return; time += dt; place(); },
     reset() { time = 0; show(null); place(); },
   };
 }

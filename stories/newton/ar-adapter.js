@@ -1,5 +1,5 @@
 import { createKit } from './props.js';
-// Newton in AR, opened from the last scene (until the story has a closing page): a little
+// Newton in AR, opened from the closing page: a little
 // Earth floats over the floor with a big Isaac and his apple tree on top, and the Moon goes
 // round it. An apple falls toward the Earth, and lights run from the Moon to the Earth:
 // one pull for both (user, 2026-12-25). Silent and automatic (no taps).
