@@ -41,6 +41,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 ### Scene 1: The Tiny Baby (`tiny-baby`)
 
 - Bayi kecil (`BABY_SIZE`); buaian dan kamera tetap.
+- Tidak ada gelas baru: bayi memudar dari buaian lalu muncul di gelas di atas bangku (pengguna 2026-12-26).
 - Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Ketukan pada bayi bergantian: cerita cangkir, lalu tawa.
 - Badan dan kepala bayi searah dan sedikit miring ke pembaca (`ROLL`, `PILLOW` di `isaac.js`): permintaan pengguna
   (2026-12-25); kepala tidak boleh diputar sendiri.
