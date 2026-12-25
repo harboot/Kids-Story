@@ -20,6 +20,9 @@ const PEDALS = theme(4, [D, D, G, D, Em, A, G, D],
 // Higher and higher over the desert: long climbing steps, then a wide open sky.
 const DESERT = theme(4, [Em, C, G, D, Em, C, D, Em],
   '64:.5 67:.5 71 76:2 | 72:.5 76:.5 79 84:2 | 74:.5 79:.5 83 79 74 | 78:3 -:1 | 76:.5 79:.5 83 88:2 | 84:1.5 79:.5 76:2 | 74 78 81 86 | 83:3 -:1');
+// Floating above the Earth: slow wide arcs, then a little whirl and home again.
+const ORBIT = theme(4, [C, Am, F, G, C, Em, F, G],
+  '72:2 79:2 | 76:1.5 72:.5 81:2 | 77:1 81 84 81 | 79:3 -:1 | 84:2 79:2 | 83:1.5 79:.5 76:2 | 77 76 74 72 | 74:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -51,5 +54,11 @@ export const MUSIC = Object.freeze({
     play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.11)),
     play(DESERT, lead('whistle', .36), second('clarinet', .15), plucks(.3), bass(.46), blocks(.1)),
     play(DESERT, lead('horn', .3), second('trumpet', .12), ripple('harp', .22), pad(.14), twinkle(.08)),
+  ] }),
+  gemini: piece({ beat: .4, room: .32, sections: [
+    play(ORBIT, lead('flute', .34), ripple('harp', .26), pad(.2), twinkle(.1)),
+    play(ORBIT, lead('clarinet', .36), plucks(.24), bass(.34), twinkle(.09)),
+    play(MOON, lead('horn', .3), ripple('harp', .24), pad(.18), twinkle(.1)),
+    play(ORBIT, lead('glockenspiel', .24), second('flute', .14), pad(.2), bass(.3)),
   ] }),
 });
