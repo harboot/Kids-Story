@@ -28,6 +28,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `court.js` — halaman Trinity College.
 - `orchard.js` — kebun apel saat senja.
 - `study.js` — kamar kerja; `createFan` untuk berkas cahaya.
+- `garden.js` — taman kampus pada malam hari.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -69,6 +70,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Berkas cahaya, pelangi, dan cahaya yang dikumpulkan lensa adalah grup yang dibesarkan dari puncak prisma.
   Ketukan cerita memasukkan lensa lalu mengeluarkannya lagi.
 
+### Scene 8: The Little Telescope (`telescope`)
+
+- Jupiter dan Venus kecil seperti titik sampai teleskop mengarah ke sana. Ketukan cerita mengarahkan teleskop ke
+  Venus lalu kembali ke Jupiter.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 9 dan 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

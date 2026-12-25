@@ -39,6 +39,10 @@ const DUSK = theme(4, [Am, F, C, G, Am, F, Dm, Em],
 const COLOURS = theme(4, [F, C, Dm, G, F, C, G, C],
   '77:.5 81:.5 84 89 84 | 79:2 84 88 | 86:.5 81:.5 77 81 86 | 83:3 79 | 81:1 84 89 93 | 91:2 88 84 | 86:1 83 79 83 | 84:3 -:1');
 
+// A starry tune for the night sky.
+const STARS = theme(3, [G, Em, C, D, G, Em, C, D],
+  '83:1 86 91 | 88:2 83 | 84:1 88 91 | 90:2 86 | 95:1 91 86 | 88:1 91 95 | 93:1 88 84 | 86:3');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -83,5 +87,11 @@ export const MUSIC = Object.freeze({
     play(COLOURS, lead('flute', .42), plucks(.3), bass(), twinkle(.1)),
     play(WHY, lead('marimba', .7), second('clarinet', .16), ripple('guitar', .24), bass()),
     play(COLOURS, lead('fiddle', .36), lead('glockenspiel', .12, right), ripple('harp', .24), pad(.14), bass()),
+  ] }),
+  telescope: piece({ beat: .42, sections: [
+    play(STARS, lead('glockenspiel', .18), ripple('harp', .28), pad(.16), bass()),
+    play(STARS, lead('flute', .38), ripple('guitar', .24), bass(), twinkle(.12)),
+    play(WHY, lead('marimba', .7), second('clarinet', .16), pad(.14), bass()),
+    play(STARS, lead('fiddle', .34), lead('glockenspiel', .12, right), ripple('harp', .24), pad(.14), bass()),
   ] }),
 });

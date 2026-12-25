@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Plop, sebuah apel jatuh! Mengapa ia selalu jatuh ke bawah? Apakah tarikan yang sama menahan Bulan?' },
     rainbow: { title: 'Pelangi di Dalam Kamar',
       text: 'Isaac membiarkan sedikit sinar matahari menyentuh kaca. Cahaya putih menyembunyikan pelangi!' },
+    telescope: { title: 'Teleskop Kecil',
+      text: 'Isaac membuat teleskop kecil dengan cermin di dalamnya. Halo, Jupiter! Halo, bulan-bulan kecil!' },
   },
 });
