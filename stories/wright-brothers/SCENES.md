@@ -99,4 +99,4 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 
 ## Belum dikerjakan
 
-- Scene 9, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene `france` (rencana scene 9), halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
