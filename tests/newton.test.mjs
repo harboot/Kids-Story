@@ -9,11 +9,12 @@ import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS,
 import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
 import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
 import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
+import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -167,6 +168,31 @@ test('apple: it falls beside him, he picks it up; a tap drops one more and a new
   assert.equal(target.cinematic(), PLOP_CINEMATIC);
   target.onTap({}); run(PLOP_STORY.fall[1] + .5); assert.ok(at(second, AL.ground2) && at(apple, AL.onBench));
   run(PLOP_STORY.end); assert.ok(at(second, AL.branch2) && second.scale.x === 1);
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`rainbow: the cameras stay inside the study (scale ${scale})`, () => {
+  for (const plan of [RAINBOW_INTRO, LENS_CINEMATIC]) assertCameraClear(plan, rainbowGround, 16, scale, RAINBOW_POSE);
+});
+
+test('rainbow: the curtain is drawn, the colours appear; a tap gathers them into white and lets them go', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const prism = find('Prism'), beam = find('Sunbeam'), fan = find('Rainbow'), white = find('Gathered light'), lens = find('Lens');
+  const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
+  for (let play = 0; play < 2; play++) {
+    assert.ok(!beam.visible && !fan.visible && !white.visible && !at(prism, RL.prism));
+    run(RS.put + 1); assert.ok(at(prism, RL.prism));
+    run(RS.lens[1] - RS.put - .7); assert.ok(white.visible && !fan.visible && at(lens, RL.lensIn));
+    run(RS.settle - RS.lens[1]); assert.ok(fan.visible && !white.visible && at(lens, RL.lensAway));
+    scene.reset();
+  }
+  run(RS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(target.cinematic(), LENS_CINEMATIC);
+  target.onTap({}); run(LENS_STORY.lens[1] + .5); assert.ok(white.visible && !fan.visible);
+  run(LENS_STORY.end); assert.ok(fan.visible && !white.visible);
   assert.equal(target.cinematic(), null);
   loader.unload();
 });

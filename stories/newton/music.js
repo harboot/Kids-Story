@@ -35,6 +35,10 @@ const COLLEGE = theme(4, [G, D, Em, C, G, C, D, G],
 const DUSK = theme(4, [Am, F, C, G, Am, F, Dm, Em],
   '81:2 76 84 | 81:3 77 | 79:1.5 76:.5 72:2 | 74:2 79 83 | 84:2 81 76 | 77:1 81 84 89 | 86:2 81 77 | 83:3 -:1');
 
+// A sparkling tune for the colours in the dark room.
+const COLOURS = theme(4, [F, C, Dm, G, F, C, G, C],
+  '77:.5 81:.5 84 89 84 | 79:2 84 88 | 86:.5 81:.5 77 81 86 | 83:3 79 | 81:1 84 89 93 | 91:2 88 84 | 86:1 83 79 83 | 84:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -73,5 +77,11 @@ export const MUSIC = Object.freeze({
     play(DUSK, lead('clarinet', .42), ripple('guitar', .24), bass(), twinkle(.1)),
     play(WHY, lead('marimba', .7), second('flute', .16), pad(.14), bass()),
     play(DUSK, lead('fiddle', .36), lead('glockenspiel', .13, right), ripple('harp', .24), pad(.14), bass()),
+  ] }),
+  rainbow: piece({ beat: .34, sections: [
+    play(COLOURS, lead('glockenspiel', .2), ripple('harp', .28), pad(.14), bass()),
+    play(COLOURS, lead('flute', .42), plucks(.3), bass(), twinkle(.1)),
+    play(WHY, lead('marimba', .7), second('clarinet', .16), ripple('guitar', .24), bass()),
+    play(COLOURS, lead('fiddle', .36), lead('glockenspiel', .12, right), ripple('harp', .24), pad(.14), bass()),
   ] }),
 });
