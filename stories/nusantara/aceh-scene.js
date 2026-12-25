@@ -1,10 +1,10 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
-import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
@@ -32,10 +32,8 @@ export const acehGround = (x, z) => {
   return highlandGround(x, z);
 };
 export const ACEH_POSE = journeyPose([0, 1.5, .1], { orbitGround: acehGround });
-/** Out of the magic door and home: leaves at `from`. */
-const arrival = (home, from, speed, via = []) => { const path = createPathMover([doorPoint(L.door, -.34), doorPoint(L.door, 1.45), ...via, [home.x, 0, home.z]], { smoothing: .45 }); return Object.freeze({ path, from, to: from + path.length / speed }); };
 export const ACEH_STEPS = Object.freeze({
-  door: [.4, 1.4], open: [1.6, 4.4], nara: arrival(L.nara, 2, 2.3), bimo: arrival(L.bimo, 2.7, 2.7, [[-.6, 0, 2.5]]),
+  door: [.4, 1.4], open: [1.6, 4.4], nara: planArrival(L.door, L.nara, 2, 2.3), bimo: planArrival(L.door, L.bimo, 2.7, 2.7, [[-.6, 0, 2.5]]),
   dance: Object.freeze([[4, 6.4, 'slow'], [6.4, 9.2, 'wave'], [9.2, 11, 'fast'], [11, 11.9, 'stop']]), join: [5.4, 11.8], medal: [12.1, 12.8], settle: 13.8,
 });
 const S = ACEH_STEPS;
@@ -100,18 +98,9 @@ export function createAcehScene({ THREE, scene, audio, reducedMotion = () => fal
   const copy = (dance, t, dt, amount) => { bimo.travel.kneel = amount; followers.get(bimo).follow(bimo.travel, samanAt(dance, t - LATE, (ROW - 1) / 2, ROW), dt, amount); };
   const hear = (cues, passed, from = 0) => { for (const [time, cue] of cues) if (passed(from + time)) sound(cue); };
 
-  function arrive(who, { path, from, to }, t, dt) {
-    const u = Math.max(0, Math.min(1, span(t, [from, to]))), { position: [x, , z], yaw } = path.progress(u), was = who.object.visible;
-    who.object.visible = t >= from;
-    heading.set(who, t < from || !was ? L.door.yaw : turnToward(heading.get(who), to - t < .35 ? L[who.id].yaw : yaw, dt, 5));
-    Object.assign(who.travel, { weight: 1, x, z, yaw: heading.get(who), walk: hold(t, [from, to - .25], .25) });
-    if (clock.passed(from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); }
-  }
   function opening(t, dt) {
-    const u = Math.max(0, Math.min(1, span(t, S.door))); door.grow = smooth(u) + .12 * Math.sin(Math.PI * u) * u;
-    door.open = hold(t, S.open, .5);
-    const m = Math.max(0, Math.min(1, span(t, S.medal))); door.fresh = smooth(m) + .8 * Math.sin(Math.PI * m) * m;
-    arrive(nara, S.nara, t, dt); arrive(bimo, S.bimo, t, dt);
+    door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     perform(S.dance, t, dt); copy(S.dance, t, dt, hold(t, S.join, .8));
     nara.travel.gasp = hold(t, [S.nara.to + .1, S.nara.to + 1], .45); nara.travel.clap = hold(t, [6.4, 11.4], .7); nara.travel.cheer = hold(t, [12.3, 13], .6); bimo.travel.hop = hold(t, [12.9, 13.2], .4);
     for (const who of watchers) who.travel.clap = hold(t, [9.2, 12.6], .7);

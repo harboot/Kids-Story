@@ -30,6 +30,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
   satu per provinsi yang sudah dikunjungi.
 - `trip.js` — `createTrip`: jalur masuk dari satu pintu dan keluar dari pintu lain, serta kapan tiap pintu terbuka (`opens`).
   Tokoh harus tak terlihat saat berpindah, supaya arah hadapnya boleh melompat.
+- `arrival.js` — cara setiap scene setelah yang pertama dimulai: `planArrival`, `arrive`, `spring`.
 - `angklung.js` — model angklung dari ukuran tangan sampai raksasa.
 - `props.js` — `createKit`: pakai ini, bukan `createSceneKit`. `mesh` dari CORE tanpa skala menghasilkan NaN (benda tak terlihat).
 - `music.js` — nada pintu (`DOOR`) ikut di setiap scene, dengan alat musik daerahnya.
@@ -54,6 +55,15 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - `highland.js` — dataran tinggi Gayo. Rumah besar meniru Umah Pitu Ruang: 36 tiang, tangga luar, ukiran di dinding dan ujung atap.
 - Medali kedua pada pintu muncul di akhir cinematic (`door.fresh`).
 
+### Scene 3: Bengkulu: The Giant Flower (`bengkulu`)
+
+- `rafflesia.js` — `bloom`, `smell`, `swarm`. Lima helai tebal, tanpa batang dan daun, tumbuh dari tanaman rambat (sumber: Kew, POWO).
+  Dibuat sedikit lebih besar daripada aslinya (sampai 1 m).
+- Matahari dan bulan kecil yang berputar berarti hari-hari berlalu; kuncup aslinya mekar jauh lebih lama.
+- `rainforest.js` — hutan Bukit Barisan. Dol dari kayu kelapa dan kulit sapi (indonesia.travel); rumah Bubungan Lima beratap limas dengan
+  jumlah anak tangga ganjil (detik.com).
+- Mengetuk dol juga menggerakkan penabuhnya.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

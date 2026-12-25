@@ -20,9 +20,18 @@ const SAMAN = theme(4, [Am, Am, G, Am, Dm, Am, G, Am],
 const HIGHLAND = theme(4, [Am, G, F, C, Dm, Am, G, Am],
   '76:3 74:1 | 71 74 79:2 | 77:1.5 76:.5 72:2 | 76:3 -:1 | 77:2 74 77 | 76:1.5 74:.5 72:2 | 74 71 67 71 | 69:4');
 
+// Bengkulu: a bright serunai over the thunder of the dol.
+const DOL = theme(4, [Am, G, Am, C, F, G, Am, Am],
+  '69:.5 71:.5 72 76 74 | 71:.5 72:.5 74 71:2 | 72:.5 74:.5 76 79 76 | 76:3 -:1 | 77:.5 76:.5 74 72 77 | 74:.5 72:.5 71 67:2 | 69 72:.5 71:.5 69 64 | 69:3 -:1');
+const RAINFOREST = theme(4, [F, C, G, Am, F, C, G, C],
+  '77:2 81 79 | 76:3 72:1 | 74:1.5 76:.5 79:2 | 76:3 -:1 | 81:2 79 77 | 79:1.5 76:.5 72:2 | 74 76 74 71 | 72:4');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
+/** The big dol drums and the quick little tassa. */
+const dol = (level = .34) => ({ instrument: 'bigDrum', level, pan: -.1, hits: [[0, 41], [1, 45, .5, .6], [1.5, 41, .5, .8], [2.5, 45, .5, .7], [3, 41]] });
+const tassa = (level = .16) => ({ instrument: 'gandang', level, pan: .3, hits: [0, 1, 2, 3].flatMap(beat => [[beat, 64, .5, .8], [beat + .5, 67, .5, .5], [beat + .75, 67, .5, .5]]) });
 /** Clapping hands, and the palms on the thighs in between. */
 const hands = (level = .2) => ({ instrument: 'clap', level, pan: .15, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .7], [3, 60]] });
 const thighs = (level = .2) => ({ instrument: 'gandang', level, pan: -.2, hits: [[0, 48], [.5, 52, .5, .7], [1.5, 48, .5, .8], [3.5, 52, .5, .6]] });
@@ -44,5 +53,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('flute', .5), kecapi(.22), second('strings', .14), bass(.38), hands(.1)),
     play(HIGHLAND, lead('voice', .6), second('choir', .16), kecapi(.2), bass(.4), thighs(.14)),
     play(SAMAN, lead('men', .74), lead('voice', .34, right), hands(.24), thighs(.24), bass(.42), shaker(.06)),
+  ] }),
+  bengkulu: piece({ beat: .36, sections: [
+    play(DOL, lead('sarune', .6), dol(), tassa(), bass(.34)),
+    play(DOOR, lead('flute', .5), kecapi(.22), second('strings', .14), bass(.38), dol(.14)),
+    play(RAINFOREST, lead('flute', .56), second('strings', .16), { ...ripple('marimba', .22), pan: -.3 }, bass(.4), tassa(.07)),
+    play(DOL, lead('sarune', .56), lead('flute', .26, right), dol(), tassa(.18), bass(.42), gong(.26)),
   ] }),
 });

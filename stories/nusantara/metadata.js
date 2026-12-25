@@ -9,6 +9,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'aceh',
   title: 'Aceh: The Saman Dance',
   text: 'Clap, clap, clap! In Aceh, the Saman dancers sit side by side and move together like one big wave. Can Bimo keep up?',
+}), Object.freeze({
+  id: 'bengkulu',
+  title: 'Bengkulu: The Giant Flower',
+  text: 'Wow, what a giant flower! In the rainforest of Bengkulu, the Rafflesia blooms on the ground. It is beautiful, but pee-yew, it smells very bad!',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Nara’s Island Journey',
   canvasLabel: 'Nara’s Island Journey interactive 3D story', scenes });
