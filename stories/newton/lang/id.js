@@ -13,5 +13,7 @@ export default Object.freeze({
       text: 'Isaac seharusnya menjaga domba, tetapi ia asyik dengan bukunya. Aduh, domba-dombanya kabur!' },
     cambridge: { title: 'Berangkat ke Cambridge',
       text: 'Isaac masuk sekolah besar di Cambridge. Ia bekerja demi makanannya, dan ia terus membaca.' },
+    apple: { title: 'Apel yang Jatuh',
+      text: 'Plop, sebuah apel jatuh! Mengapa ia selalu jatuh ke bawah? Apakah tarikan yang sama menahan Bulan?' },
   },
 });

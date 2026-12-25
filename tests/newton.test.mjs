@@ -8,11 +8,12 @@ import { WINDMILL_INTRO, WINDMILL_LAYOUT as W, WINDMILL_POSE, WINDMILL_STEPS as 
 import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
 import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
 import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
+import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -141,6 +142,31 @@ test('cambridge: books down, dinner served, then he reads; a tap sends him round
   assert.equal(target.cinematic(), DINNER_CINEMATIC);
   target.onTap({}); run(DINNER_STORY.fetch[1]); assert.ok(!food.visible && !book.visible, 'the empty tray goes back');
   run(DINNER_STORY.end); assert.ok(seated() && at(tray, CL.trayIn) && food.visible);
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`apple: the cameras clear the orchard trees (scale ${scale})`, () => {
+  for (const plan of [APPLE_INTRO, PLOP_CINEMATIC]) assertCameraClear(plan, appleGround, 16, scale, APPLE_POSE);
+});
+
+test('apple: it falls beside him, he picks it up; a tap drops one more and a new one grows', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 5), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const isaac = find('Isaac'), apple = find('Fallen apple'), second = find('Second apple');
+  const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
+  for (let play = 0; play < 2; play++) {
+    assert.ok(at(apple, AL.branch) && at(second, AL.branch2) && find('Book').visible, JSON.stringify([play, apple.position, second.position, find('Book').visible]));
+    run(AS.fall[1] + .5); assert.ok(at(apple, AL.ground));
+    assert.ok(Math.hypot(apple.position.x - isaac.position.x, apple.position.z - isaac.position.z) > 1, 'beside him, not on his head');
+    run(AS.settle - AS.fall[1]); assert.ok(at(apple, AL.onBench) && Math.hypot(isaac.position.x - AL.seat[0], isaac.position.z - AL.seat[1]) < .1);
+    scene.reset();
+  }
+  run(AS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(target.cinematic(), PLOP_CINEMATIC);
+  target.onTap({}); run(PLOP_STORY.fall[1] + .5); assert.ok(at(second, AL.ground2) && at(apple, AL.onBench));
+  run(PLOP_STORY.end); assert.ok(at(second, AL.branch2) && second.scale.x === 1);
   assert.equal(target.cinematic(), null);
   loader.unload();
 });

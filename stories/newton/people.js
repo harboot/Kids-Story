@@ -15,8 +15,8 @@ import { approach, lambert } from './props.js';
 //   walk, carry (both hands hold something in front), lean (bend toward the cradle),
 //   reach (the left hand held out to the cradle), heart (left hand on the heart),
 //   wave (left hand), clap, think (right hand on the chin), point (right arm out), cheer (arms up),
-//   sit (on a seat about .45 high), read (both hands hold a book, head bent over it)
-export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'read']);
+//   sit (on a seat about .45 high), read (both hands hold a book, head bent over it), gaze (head tipped back)
+export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'read', 'gaze']);
 const REACTION = 2.4, SPEED = 2.4;
 const clothes = (top, bottom) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#5a3a28' } });
 
@@ -25,6 +25,8 @@ export const LOOKS = Object.freeze({
   goody: { name: 'Village woman', height: 2, skin: '#f0bc9c', hair: '#b08050', eyes: '#3a5a4a', dress: 0x6a4a7a, hem: 0x50385e, apron: 0xe8dcc0, shawl: 0xc25648, reactions: ['clap', 'heart'] },
   isaac: { name: 'Isaac', height: 2.05, boy: true, headSize: 1.34, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, apron: null, shawl: null, reactions: ['wave', 'cheer'] },
   hannah: { name: 'Hannah', height: 2.02, skin: '#f0c4a4', hair: '#6b3f26', eyes: '#4a6a8a', dress: 0x4a6f9a, hem: 0x375476, apron: null, shawl: 0xd9b36a, reactions: ['heart', 'wave'] },
+  // Isaac home again from Cambridge, without the gown.
+  home: { name: 'Isaac', height: 2.2, boy: true, headSize: 1.24, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x4a5a7a, hem: 0x3a3244, reactions: ['wave', 'cheer'] },
   // Isaac at Cambridge, eighteen and taller, in a student's black gown; and a college master.
   student: { name: 'Isaac', height: 2.2, boy: true, gown: 0x34303e, headSize: 1.24, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, reactions: ['wave', 'cheer'] },
   master: { name: 'Master', height: 2.18, man: true, gown: 0x3a2438, skin: '#eab695', hair: '#b8b0a8', eyes: '#3a4a5a', dress: 0x5a2e2e, hem: 0x2e2a30, hat: 0x26222c, reactions: ['wave', 'clap'] },
@@ -110,7 +112,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
         turn(`${side}Shoulder`, -.35 * rest, 0, -.12 * sign * rest); turn(`${side}Elbow`, -.95 * rest);
         turn(`${side}Shoulder`, -.45 * carry - 1.05 * clap, -.32 * sign * carry, .2 * sign * clap - .08 * sign * carry); turn(`${side}Elbow`, -1.3 * carry - .85 * clap);
       }
-      turn('head', .34 * read); turn('chest', .08 * read);
+      turn('head', .34 * read - .42 * p('gaze')); turn('chest', .08 * read - .06 * p('gaze'));
       wavePose(turn, wave, swing);
       turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer); }
