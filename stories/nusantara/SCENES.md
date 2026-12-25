@@ -1,0 +1,49 @@
+# Nara’s Island Journey: catatan kode
+
+Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan, yang sudah dibuat ada di `metadata.js`.
+
+## Aturan
+
+- Nara dan Bimo berpindah tempat lewat Pintu Ajaib (pengguna, 2026-12-26), berangkat dari rumah mereka di Jawa Barat. Scene berikutnya
+  dibuka dengan pintu muncul dan mereka melangkah keluar.
+- Desain pintu milik sendiri: gerbang kayu pink berukir dengan atap bersayap. Jangan dibuat menjadi pintu pink polos seperti di Doraemon.
+- Kebiasaan baik adalah cerita lain, jangan dicampur ke sini.
+- Budaya daerah (alat musik, rumah, pakaian, motif) harus sesuai sumber; warga juga memakai pakaian sehari-hari.
+- Dekor kaya dan banyak orang di sekitar (kebiasaan yang disukai pengguna).
+
+## Kamera
+
+- `journeyPose` di `camera.js`: Nara dan Bimo di tengah, dengan ruang untuk satu pintu di tiap sisi.
+- Benda tinggi berada di dalam radius 6 atau di luar radius 12, karena kamera berputar di antaranya; sisanya diangkat oleh `orbitGround`.
+
+## Tokoh
+
+- `people.js` — `createPerson`, saluran pose di `POSES`. Jenis pakaian: `child`, `pangsi` (dengan iket), `kebaya`, `farmer`.
+  `angklung: warna` memberi angklung di depan dada, digoyang oleh pose `shake`.
+- `cat.js` — `createCat`: Mochi. `long` memendekkannya saat satu ujungnya sudah ada di dalam pintu.
+- Bimo dan teman-teman lebih kecil daripada orang dewasa; tokoh utama bukan yang terbesar.
+
+## Modul bersama
+
+- `door.js` — `createDoor`: kotak dangkal yang tertutup di belakang, jadi siapa pun yang masuk tersembunyi dari semua sisi tanpa
+  perlu clipping. Lebih dari `DOOR.depth` di belakang bidang cahaya akan menembus punggungnya. `lit` adalah jumlah medali yang menyala:
+  satu per provinsi yang sudah dikunjungi.
+- `trip.js` — `createTrip`: jalur masuk dari satu pintu dan keluar dari pintu lain, serta kapan tiap pintu terbuka (`opens`).
+  Tokoh harus tak terlihat saat berpindah, supaya arah hadapnya boleh melompat.
+- `angklung.js` — model angklung dari ukuran tangan sampai raksasa.
+- `props.js` — `createKit`: pakai ini, bukan `createSceneKit`. `mesh` dari CORE tanpa skala menghasilkan NaN (benda tak terlihat).
+- `music.js` — nada pintu (`DOOR`) ikut di setiap scene, dengan alat musik daerahnya.
+
+## Scene
+
+### Scene 1: West Java: The Magic Door (`west-java`)
+
+- Cinematic hanya memperkenalkan pintu (pengguna, 2026-12-26); angklung ada di bagian bermain.
+- Ketukan pada Nara bergantian: masuk di pintu matahari, masuk di pintu bulan, lalu konser angklung. Bimo: berlari berputar tiga kali,
+  lalu reaksi biasa.
+- Kucing yang berhenti di tengah adalah dua kucing (`twin`), masing-masing setengah tersembunyi di dalam pintunya.
+- Atap rumah meniru julang ngapak, dan ukiran awan pada pintu meniru mega mendung dari Cirebon.
+
+## Belum dikerjakan
+
+- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

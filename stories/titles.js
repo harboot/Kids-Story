@@ -17,6 +17,7 @@ export const storyTitles = Object.freeze({
   'good-habits': Object.freeze({ id: 'Kirana dan Momo: Sehari yang Baik' }),
   columbus: Object.freeze({ id: 'Columbus Menyeberangi Samudra' }),
   'wright-brothers': Object.freeze({ id: 'Wright Bersaudara Belajar Terbang' }),
+  nusantara: Object.freeze({ id: 'Nara Keliling Nusantara' }),
   armstrong: Object.freeze({ id: 'Neil Armstrong dan Bulan yang Ramah' }),
   'little-mermaid': Object.freeze({ id: 'Putri Duyung Kecil' }),
   'three-little-pigs': Object.freeze({ id: 'Tiga Babi Kecil' }),
