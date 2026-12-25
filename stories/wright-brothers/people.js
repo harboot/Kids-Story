@@ -83,6 +83,9 @@ export const LOOKS = Object.freeze({
   root: { name: 'Amos Root', kind: 'man', height: 2.18, headSize: 1.18, skin: '#eab898', hair: '#d8d4cc', hairStyle: 'side_parted', beard: '#e8e4da', eyes: '#4a6a8a', top: 0x6a5a40, bottom: 0x4e4a40, vest: 0xd8a848, tie: 0x4a6a3a, hat: 0xc8a868, reactions: ['wave', 'clap'] },
   // Scene 10, 25 May 1910: Father, now 81, gets his only ride, beside Orville.
   elder: { name: 'Father', kind: 'man', height: 2.26, headSize: 1.2, skin: '#eab695', hair: '#e8e4dc', hairStyle: 'side_parted', eyes: '#3a5a6a', beard: '#f0ece4', top: 0x2f3444, bottom: 0x2a2c36, vest: 0x7a3a3e, tie: 0x1e1c24, cap: 0x4a4650, reactions: ['wave', 'gaze'] },
+  // Scene 9, August 1908, the racecourse near Le Mans.
+  baker: { name: 'Baker', kind: 'worker', height: 2.2, headSize: 1.2, skin: '#f0c0a0', hair: '#3a2a20', hairStyle: 'short', mustache: '#3a2a20', eyes: '#5a4a3a', top: 0xfaf6ea, bottom: 0x6a6a72, vest: 0xf4f0e6, tie: 0xc8463a, apron: 0xf8f4ea, hat: 0xfaf8f2, reactions: ['wave', 'clap'] },
+  player: { name: 'Accordion player', kind: 'man', height: 2.2, headSize: 1.18, skin: '#e8b494', hair: '#241814', hairStyle: 'side_parted', mustache: '#241814', eyes: '#3a2418', top: 0x3a5a8a, bottom: 0x4a4440, vest: 0xf0dca8, tie: 0xc8463a, cap: 0x2a2a34, reactions: ['wave', 'hop'] },
   johnny: { name: 'Johnny Moore', kind: 'boy', height: 1.7, headSize: 1.42, skin: '#f2c8a8', hair: '#d8a050', hairStyle: 'short', eyes: '#4a80a0', top: 0x5a8a5a, bottom: 0x5a4a3a, socks: 0x3a3a44, braces: 0x5a3a24, tie: 0xc8483a, cap: 0x8a5a3a, reactions: ['hop', 'wave'] },
 });
 
