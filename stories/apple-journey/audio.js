@@ -54,6 +54,7 @@ export const SOUNDS = Object.freeze({
   tickle: Array.from({ length: 12 }, (_, i) => tone(76 + i * 5 % 9, 83 + i * 5 % 9, .06, .02, i * .11, .006)),
   guard: [tone(60, 60, .14, .032, 0, .01), tone(64, 64, .14, .032, .18, .01), tone(67, 67, .34, .032, .36, .02)],
   valve: [0, .6].flatMap(at => [noise(58, 46, .1, .03, at, 1.3, .006), tone(52, 45, .14, .03, at + .05, .008)]),
+  flush: [noise(70, 46, 1.5, .034, 0, .8, .25), noise(58, 40, 1.1, .022, .5, .9, .3), tone(55, 38, .9, .018, .9, .1)],
   warm: bell([71, 74, 79, 83, 86], .02, { step: .2, duration: .8 }),
 });
 

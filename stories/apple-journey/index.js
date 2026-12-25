@@ -1,6 +1,7 @@
 import { createBiteScene } from './bite-scene.js';
 import { createBloodScene } from './blood-scene.js';
 import { createBrainScene } from './brain-scene.js';
+import { createColonScene } from './colon-scene.js';
 import { createHeartScene } from './heart-scene.js';
 import { createIntestineScene } from './intestine-scene.js';
 import id from './lang/id.js';
@@ -22,6 +23,7 @@ export default {
       { id: 'blood', build: createBloodScene },
       { id: 'heart', build: createHeartScene },
       { id: 'brain', build: createBrainScene },
+      { id: 'large-intestine', build: createColonScene },
     ] };
   },
 };

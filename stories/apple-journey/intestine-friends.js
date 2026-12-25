@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { buildPeel } from './peel.js';
 import { chance, createInstances, createPropSet, shapesOf } from './props.js';
 
 // Who and what can be tapped in the maze of scene 5. Inside the camera's ring (7.9 in
@@ -21,10 +22,7 @@ export function createIntestineFriends(THREE, scene, kit, { sound = () => {} } =
   // The peel: the fibre of the apple, which is not taken in and goes on to the large intestine.
   let peel;
   prop('peel', 'Apple peel', 'wiggle', 1, 1.6, object => {
-    peel = object; const body = addGroup(THREE, object, 'Peel body'), { ball, pipe } = own(body);
-    for (const [x, y, w, h, turn] of [[0, .85, .85, .8, 0], [-.65, .45, .45, .45, .5], [.65, .45, .45, .45, -.5], [0, 1.55, .45, .35, 0]]) ball(0xe5322d, x, y, -.05, w, h, .28).rotation.z = turn;
-    face(ball, 1.05, .25, .13, .3); smile(body, .7, .28, .19); pipe(0x7a4e2c, 0, 2, -.05, .05, .07, .35, 6);
-    const arm = addGroup(THREE, body, 'Peel arm', .8, .9, .1), hand = own(arm); hand.pipe(0xc9302c, .25, .3, 0, .08, .08, .65, 8).rotation.z = -.7; hand.ball(0xc9302c, .5, .55, 0, .14);
+    peel = object; const { body, arm } = buildPeel(THREE, kit, object);
     return (k, t, phase) => { body.rotation.z = .07 * Math.sin(t * 1.4) + .12 * k * Math.sin(phase * .6); arm.rotation.z = .25 * Math.sin(t * 2.2) + .5 * k * Math.sin(phase * .9); body.position.y = .6 * k * Math.sin(phase * .45) ** 2; };
   });
 
