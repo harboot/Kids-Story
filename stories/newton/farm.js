@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createHouse, houseMaterials } from './house.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The family's land at Woolsthorpe on a bright morning: the stone farmhouse, a field fence
@@ -37,13 +38,8 @@ export function createFarm(THREE, scene, kit, { sound = () => {} } = {}) {
   for (const y of [.25, .55, .85]) mesh(box, wood, 1.3, y, 0, 2.6, .1, .06, gate); for (const x of [.08, 1.3, 2.52]) mesh(box, wood, x, .55, 0, .1, .78, .08, gate); mesh(box, wood, 1.3, .55, .04, 2.65, .08, .04, gate).rotation.z = .24;
 
   // The farmhouse, barn, hills, trees and hedges all round.
-  const gable = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2);
-  const house = (x, z, yaw, w, wall, roof, name) => {
-    const h = addGroup(THREE, scene, name, x, 0, z, yaw);
-    mesh(box, wall, 0, 1.6, 0, w, 3.2, 3.4, h); mesh(gable, roof, 0, 4.1, 0, w + .3, 2.2, 2.3, h).rotation.x = -Math.PI / 2; mesh(box, stone[1], w * .3, 5, 0, .6, 1.6, .6, h);
-    for (let i = 0; i < 3; i++) for (const y of [1, 2.4]) if (!(i === 1 && y === 1)) mesh(box, dark, -w * .3 + i * w * .3, y, 1.72, .6, .7, .05, h); mesh(box, dark, 0, .85, 1.72, .8, 1.7, .05, h);
-  };
-  house(R.house[0], R.house[1], .7, 6, stone[0], matte(0x8a5a44), 'Farmhouse'); house(11, -11, -.7, 4.6, matte(0xb4664c), matte(0x6e6a70), 'Barn');
+  createHouse(THREE, scene, kit, houseMaterials(THREE, kit, { wall: 0xd8c49c, roof: 0x8a5040 }), { name: 'Farmhouse', x: R.house[0], z: R.house[1], yaw: .7, w: 6.4, h: 3.4, d: 3.6 });
+  createHouse(THREE, scene, kit, houseMaterials(THREE, kit, { wall: 0xb8745a, roof: 0x6e6a70 }), { name: 'Barn', x: 11, z: -11, yaw: -.7, w: 4.8, h: 2.6, d: 3.4, chimneys: 0 });
   for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; mesh(round, matte(i % 2 ? 0x86b85a : 0x74a850), Math.sin(a) * 46, -1.5, Math.cos(a) * 46, 17, 6 + 3 * hash2(i, 2), 10); }
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + .11, r = 18 + 8 * hash2(i, 3), x = Math.sin(a) * r, z = Math.cos(a) * r, s = 1.1 + hash2(i, 4); if (Math.hypot(x - R.house[0], z - R.house[1]) < 5 || Math.hypot(x - 11, z + 11) < 5) continue; mesh(drum(.16, .24, 1.3, 6), dark, x, .65, z); for (const [dx, dy, k] of [[0, 0, 1], [.6, -.35, .7], [-.55, -.3, .72]]) mesh(round, leaf[i % 3], x + dx * s, 1.2 + s + dy * s, z, s * k, s * k, s * k); }
   for (let i = 0; i < 70; i++) { const a = 1.9 + i / 70 * 4.4, r = 11.5 + hash2(i, 5); mesh(round, leaf[i % 3], Math.sin(a) * r, .45, Math.cos(a) * r, .75, .6 + .3 * hash2(i, 6), .75); }

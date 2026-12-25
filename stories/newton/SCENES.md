@@ -29,6 +29,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `orchard.js` — kebun apel saat senja.
 - `study.js` — kamar kerja; `createFan` untuk berkas cahaya.
 - `garden.js` — taman kampus pada malam hari.
+- `house.js` — rumah batu dan gereja yang dipakai semua scene luar ruangan.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene

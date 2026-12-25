@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createHouse, houseMaterials } from './house.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The orchard at Woolsthorpe at dusk: the great apple tree with its bench, younger trees,
@@ -36,9 +37,7 @@ export function createOrchard(THREE, scene, kit, { sound = () => {}, day = false
   // Younger trees, the hedge, the farmhouse with its lit windows and the far hills.
   for (const [n, [x, z]] of YOUNG.entries()) { mesh(drum(.14, .22, 1.7, 7), bark, x, .85, z); for (const [dx, dy, s] of [[0, 0, 1.1], [.65, -.3, .75], [-.6, -.25, .8], [0, .6, .7]]) mesh(round, leaf[n % 3], x + dx, 2.2 + dy, z, s, s * .85, s); for (let i = 0; i < 7; i++) apple(x + Math.sin(i * 2.4) * .9, 1.8 + .14 * i, z + .85 + .15 * Math.cos(i), scene, .09); }
   for (let i = 0; i < 80; i++) { const a = 1.7 + i / 80 * 4.8, r = 13 + hash2(i, 5); mesh(round, leaf[i % 3], Math.sin(a) * r, .45, Math.cos(a) * r, .8, .6 + .35 * hash2(i, 6), .8); }
-  const house = addGroup(THREE, scene, 'Farmhouse', -13, 0, -12, .8);
-  mesh(box, matte(0xb4a488), 0, 1.6, 0, 6, 3.2, 3.4, house); mesh(new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2), matte(0x6e463a), 0, 4.1, 0, 6.3, 2.2, 2.3, house).rotation.x = -Math.PI / 2;
-  for (const x of [-1.9, 0, 1.9]) mesh(box, day ? matte(0x6a8aa8) : matte(0xffd070, { emissive: 0x906018 }), x, 1.8, 1.73, .65, .75, .04, house);
+  createHouse(THREE, scene, kit, houseMaterials(THREE, kit, { wall: day ? 0xd8c49c : 0xb4a488, roof: day ? 0x8a5040 : 0x6e463a, lit: !day }), { name: 'Farmhouse', x: -13, z: -12, yaw: .8, w: 6.4, h: 3.4, d: 3.6 });
   for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; mesh(round, matte(i % 2 ? 0x4a6a58 : 0x3e5c52), Math.sin(a) * 47, -1.5, Math.cos(a) * 47, 17, 6 + 3 * hash2(i, 2), 10); }
   // The bench under the tree.
   const [bx, bz] = R.bench;
