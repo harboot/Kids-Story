@@ -36,3 +36,15 @@ export const CHART_FOLK = Object.freeze([
   { id: 'apprentice', look: townLook('child', 1, '#d8a030'), path: [[6.6, 1.8], [6.6, -5], [5.8, -5], [5.8, 1.8]], speed: .9, holds: 'scrolls' },
   { id: 'helper', look: townLook('child', 0, '#2f8f8a'), at: [-5.2, 1.9], yaw: 1.4, habit: 'weave', seated: true },
 ]);
+// The Spanish court: behind z = 2.5, like the chart room.
+export const COURT_FOLK = Object.freeze([
+  { id: 'herald', look: townLook('man', 0, '#d8a030'), at: [-4.6, -3.6], yaw: .7, habit: 'blow', holds: 'trumpet' },
+  { id: 'piper', look: townLook('man', 1, '#d8a030'), at: [4.6, -3.6], yaw: -.7, habit: 'blow', holds: 'trumpet' },
+  { id: 'guard', look: townLook('man', 2, '#5a6a8a'), at: [-7, -1], yaw: 1.2, holds: 'spear' },
+  { id: 'watchman', look: townLook('man', 4, '#5a6a8a'), at: [7, -1], yaw: -1.2, holds: 'spear' },
+  { id: 'scribe', look: townLook('man', 3, '#4a7a4a'), at: [-4.6, .6], yaw: .9, habit: 'weave', seated: true },
+  { id: 'lady', look: townLook('woman', 1, '#8a4a8a'), at: [5, .4], yaw: -1.5, habit: 'weave' },
+  { id: 'duchess', look: townLook('woman', 3, '#c8586a'), at: [6.4, .9], yaw: -1.9, habit: 'weave' },
+  { id: 'page', look: townLook('child', 1, '#c8403a'), path: [[-6.4, -5.8], [-3, -6.4], [-3.4, -5.4], [-6, -4.8]], speed: .9, holds: 'scrolls' },
+  { id: 'servant', look: townLook('woman', 2, '#3f8a7a'), path: [[3, -6.4], [7, -5.6], [6.6, -4.6], [3.2, -5.4]], speed: .7, holds: 'basket' },
+]);

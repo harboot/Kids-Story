@@ -3,7 +3,7 @@ import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, strum, twinkle } fro
 
 // The background music of "Christopher Columbus: Across the Ocean" (core/score.js), one
 // piece per scene. Christopher's own tune, a rocking sea song, travels on. All tunes are new.
-const { C, Dm, Em, F, G, Am, D } = CHORDS;
+const { C, Dm, Em, F, G, Am, D, A } = CHORDS;
 
 // Christopher's tune: rising like a wave.
 const SAILOR = theme(4, [G, C, G, D, Em, C, D, G],
@@ -25,6 +25,10 @@ const SWELL = theme(4, [Dm, Am, C, G, Dm, F, C, G],
 // A quiet night over the charts: slow thoughts, then a bright idea.
 const IDEA = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
   '69:2 72 76 | 71:3 67 | 69 72 77:2 | 76:3 -:1 | 74:1.5 77:.5 81:2 | 76:1.5 72:.5 69:2 | 71 74 79 74 | 69:3 -:1');
+
+// A proud court dance, then the joyful yes.
+const PAVANE = theme(4, [D, A, G, D, Em, G, A, D],
+  '74:2 74:1 76 | 76:2 73 69 | 71:2 74 79 | 78:3 -:1 | 76:2 79 76 | 74:1.5 71:.5 67:2 | 69 73 76 73 | 74:3 -:1');
 
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
@@ -48,5 +52,12 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(IDEA, lead('fiddle', .4), plucks(.3), bass(), blocks(.08)),
     play(SAILOR, lead('marimba', .78), plucks(.34), bass(), shaker(.07)),
+  ] }),
+  court: piece({ beat: .35, sections: [
+    play(PAVANE, lead('clarinet', .44), ripple('harp', .28), pad(.16), bass(.45)),
+    play(PAVANE, lead('flute', .46), second('clarinet', .18), ripple('guitar', .24), pad(.14), bass(), blocks(.08)),
+    play(SAILOR, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+    play(PAVANE, lead('fiddle', .4), strum(.24), bass(), blocks(.1)),
+    play(SAILOR, lead('marimba', .78), plucks(.34), bass(), shaker(.08)),
   ] }),
 });

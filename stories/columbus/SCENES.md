@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js` — `createPerson` (christopher, columbus dan mapman = Christopher dewasa, domenico, susanna, fisher), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
+- `people.js` — `createPerson` (christopher, columbus dan mapman = Christopher dewasa, domenico, susanna, fisher, king, queen), saluran pose di `POSES`; `habit = 'weave'` untuk ibu di alat tenun.
   Orang tua lebih tinggi dari Christopher (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -46,6 +46,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Saudaranya, Bartholomew, adalah pembuat peta di Lisbon (Wikipedia). Globe di sini kecil: ia mengira Bumi lebih kecil.
 - `chartroom.js` (ruangan), `idea-friends.js` (benda ketuk, `ROUTE`).
 
+### Scene 4: No, No, Yes! (`court`)
+
+- 1492: Raja Portugal menolak; Ratu Isabella dan Raja Ferdinand mula-mula menolak, lalu setuju. Ia sempat pergi dan dipanggil kembali.
+- `court.js` (aula rumah boneka), `court-friends.js`. Raja dan ratu duduk (`seated`, y .42). Panji Kastilia dan Aragon disederhanakan.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
