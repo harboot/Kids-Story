@@ -20,6 +20,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sail',
   title: 'Three Ships Set Sail',
   text: 'The Niña, the Pinta and the Santa María raised their sails. Nearly ninety sailors set out across the wide sea.',
+}), Object.freeze({
+  id: 'deck',
+  title: 'Where Is the Land?',
+  text: 'Day after day there was only sea. The sailors wanted to go home. Then one night Rodrigo shouted, “Land!”',
 })]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
   canvasLabel: 'Christopher Columbus interactive 3D story', scenes });

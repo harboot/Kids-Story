@@ -60,3 +60,14 @@ export const PALOS_FOLK = Object.freeze([
   { id: 'runner', look: townLook('child', 0, '#e8503a'), path: circle(-7.8, 7.8, 1.7), speed: 2.1 },
   { id: 'baker', look: townLook('woman', 3, '#8a5a9a'), path: [[2.6, 10], [9, 8.4], [9.6, 10], [3, 11.4]], speed: .7, holds: 'bread' },
 ]);
+// The crew of the Santa María, far out on the ocean.
+export const DECK_FOLK = Object.freeze([
+  { id: 'grumbler', look: townLook('man', 0, '#8a6a3a'), at: [-3.2, 1.4], yaw: 1.3 },
+  { id: 'grumpy', look: townLook('man', 1, '#5a6a8a'), at: [-3.6, -.4], yaw: 1.6 },
+  { id: 'deckhand', look: townLook('man', 2, '#d8702f'), path: [[3.6, -3], [7.6, -2], [7.4, 2.4], [3.8, 2]], speed: .9, holds: 'crate' },
+  { id: 'hauler', look: townLook('man', 3, '#b8483a'), at: [6.4, -6.4], yaw: 2.4, habit: 'haul' },
+  { id: 'carpenter', look: townLook('man', 4, '#3f8a5a'), at: [-7, 3], yaw: 1.9, habit: 'hammer' },
+  { id: 'cook', look: townLook('man', 5, '#c8a040'), at: [6.6, 5], yaw: -2.2, holds: 'bread' },
+  { id: 'shipboy', look: townLook('child', 2, '#e8503a'), path: circle(-5.6, 7, 1.5), speed: 1.6, holds: 'fish' },
+  { id: 'helmsman', look: townLook('man', 6, '#2f6a8a'), at: [2.6, 6.6], yaw: Math.PI, habit: 'haul' },
+]);

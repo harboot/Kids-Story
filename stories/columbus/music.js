@@ -34,6 +34,10 @@ const PAVANE = theme(4, [D, A, G, D, Em, G, A, D],
 const DEPART = theme(4, [C, G, F, C, Am, F, G, C],
   '72:1.5 76:.5 79:2 | 79:1.5 74:.5 71:2 | 77 76 74 72 | 76:3 -:1 | 81:1.5 79:.5 76:2 | 77:1.5 76:.5 72:2 | 74 79 77 74 | 72:3 -:1');
 
+// A long night at sea: slow, wondering, a little lonely.
+const NIGHT = theme(4, [Am, F, C, G, Am, Dm, F, G],
+  '69 72 76:2 | 77:1.5 76:.5 72:2 | 76 79 76 72 | 74:3 -:1 | 69 72 76 81 | 77:1.5 74:.5 69:2 | 72 77 76 72 | 74:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   harbour: piece({ beat: .34, sections: [
@@ -70,5 +74,12 @@ export const MUSIC = Object.freeze({
     play(SAILOR, lead('fiddle', .4), ripple('guitar', .26), bass(), shaker(.09)),
     play(DEPART, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
     play(SAILOR, lead('marimba', .8), plucks(.34), bass(), shaker(.08)),
+  ] }),
+  deck: piece({ beat: .37, sections: [
+    play(NIGHT, lead('clarinet', .44), ripple('harp', .28), pad(.18), bass(.4)),
+    play(NIGHT, lead('flute', .42), second('clarinet', .18), ripple('guitar', .22), bass(.4)),
+    play(NIGHT, lead('glockenspiel', .28), ripple('harp', .26), pad(.18), twinkle(.1)),
+    play(SAILOR, lead('fiddle', .38), ripple('guitar', .24), bass(), shaker(.07)),
+    play(NIGHT, lead('marimba', .7), plucks(.3), pad(.14), bass(.38)),
   ] }),
 });
