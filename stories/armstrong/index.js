@@ -4,6 +4,7 @@ import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createModelPlanesScene } from './model-planes-scene.js';
 import { createRocketScene } from './rocket-scene.js';
+import { createTrainerScene } from './trainer-scene.js';
 import { createWingsScene } from './wings-scene.js';
 
 export default {
@@ -16,6 +17,7 @@ export default {
       { id: 'airfield', build: createWingsScene },
       { id: 'rocket-plane', build: createRocketScene },
       { id: 'gemini', build: createGeminiScene },
+      { id: 'moon-trainer', build: createTrainerScene },
     ] };
   },
 };

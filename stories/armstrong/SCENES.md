@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, tester = Neil berbaju terbang perak di scene 4, astronaut = Neil di scene 5, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
+- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, tester = Neil berbaju terbang perak di scene 4, astronaut = Neil di scene 5, flyer68 = Neil di scene 6 (helm lewat `helmet`), dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
   Ayah lebih tinggi dari Neil (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -62,6 +62,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Neil, David, kapsul, dan Agena adalah anak `Craft`; `Spinning pair` memutarnya. `spinAt(t)` memberi tepat tiga putaran dan berhenti tegak.
 - Cangkang kapsul hanya di sisi jauh (-z) supaya astronaut tidak tertutup.
 
+### Scene 6: The Flying Bedstead (`moon-trainer`)
+
+- 6 Mei 1968, Ellington dekat Houston: mesin latihan berkaki empat (`trainer.js`) naik, miring, Neil melontarkan diri dan turun dengan parasut tanpa cedera. Tidak ada ledakan, hanya debu; truk pemadam datang.
+- `trainerAt(t)` dan `neilAt(t)` di `trainer-scene.js` menentukan jalannya. Selama terbang, Neil model kecil di kursi; setelah lontaran, tokoh asli (`neil.object.position.y`).
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 7 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.

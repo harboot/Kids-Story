@@ -21,6 +21,7 @@ export const PEOPLE = Object.freeze({
   student: Object.freeze({ name: 'Neil', height: 1.94, headSize: 1.27, skin: '#f6cfae', hair: '#cfa04e', style: 'side_parted', eye: '#3f86c8', top: '#fff4dc', bottom: '#46618a', shoes: '#6a4428', dress: 'student', vest: 0xd8452e, gait: Object.freeze({ rate: 10, hip: .6, knee: .66 }), reactions: Object.freeze(['wave', 'cheer']) }),
   tester: Object.freeze({ name: 'Neil', height: 2.06, headSize: 1.22, skin: '#f6cfae', hair: '#c89a48', style: 'side_parted', eye: '#3f86c8', top: '#d8dee8', bottom: '#c8d0dc', shoes: '#3a4048', dress: 'pressure', gait: Object.freeze({ rate: 9, hip: .55, knee: .62 }), reactions: Object.freeze(['wave', 'cheer']) }),
   astronaut: Object.freeze({ name: 'Neil', height: 2.06, headSize: 1.22, skin: '#f6cfae', hair: '#c89a48', style: 'side_parted', eye: '#3f86c8', top: '#eef2f8', bottom: '#dde4ee', shoes: '#8a96a2', dress: 'pressure', reactions: Object.freeze(['wave', 'cheer']) }),
+  flyer68: Object.freeze({ name: 'Neil', height: 2.06, headSize: 1.22, skin: '#f6cfae', hair: '#c89a48', style: 'side_parted', eye: '#3f86c8', top: '#e8842e', bottom: '#d87828', shoes: '#3a2a20', dress: 'pressure', helmet: true, gait: Object.freeze({ rate: 9, hip: .55, knee: .62 }), reactions: Object.freeze(['wave', 'cheer']) }),
   dad: Object.freeze({ name: 'Dad', height: 2.05, headSize: 1.16, skin: '#efc09c', hair: '#8a5a30', style: 'short', eye: '#4a6a8a', top: '#fff4dc', bottom: '#5a4a3e', shoes: '#4a2e22', dress: 'suit', vest: 0x5f7a5a, reactions: Object.freeze(['cover', 'wave']) }),
   pilot: Object.freeze({ name: 'Pilot', height: 2.02, headSize: 1.16, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#8a5a34', bottom: '#c8b080', shoes: '#4a2e22', dress: 'pilot', reactions: Object.freeze(['wave', 'cheer']) }),
 });
@@ -63,6 +64,7 @@ function dress(THREE, { mesh, round }, rig, look, k, h) {
     mesh(tube(.115 * k, .125 * k, .06 * k, 18), tint(0x8a96a2, double), 0, .225 * k, 0, 1, 1, .9, chest); mesh(tube(.127 * k, .128 * k, .016 * k, 18), tint(0xf0a030, double), 0, .2 * k, 0, 1, 1, .9, chest);
     mesh(box, tint(0x5a6470), .055 * k, .085 * k, .14 * k, .08 * k, .07 * k, .03 * k, chest); mesh(round, tint(0xd8452e), .03 * k, .095 * k, .158 * k, .012 * k, .012 * k, .008 * k, chest); mesh(round, tint(0x5fd06a), .075 * k, .095 * k, .158 * k, .012 * k, .012 * k, .008 * k, chest);
     for (let i = 0; i < 6; i++) mesh(round, tint(0x4a78b8), -(.02 + i * .022) * k, (.04 - i * .012) * k, .14 * k, .022 * k, .022 * k, .022 * k, chest); // the breathing hose
+    if (look.helmet) { mesh(dome(), tint(0xf4f6fa), 0, .14 * h, -.03 * h, .16 * h, .14 * h, .155 * h, head); mesh(round, tint(0xd8a030), 0, .215 * h, .08 * h, .1 * h, .03 * h, .05 * h, head); for (const s of [-1, 1]) mesh(round, tint(0xf4f6fa), s * .15 * h, .07 * h, -.02 * h, .035 * h, .08 * h, .065 * h, head); }
     return;
   }
   if (look.dress === 'crew') { // overalls with pockets and a hard hat

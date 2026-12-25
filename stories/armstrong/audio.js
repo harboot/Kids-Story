@@ -59,6 +59,13 @@ export const SOUNDS = Object.freeze({
   buttons: [0, .2, .4, .7].map((at, i) => tone(76 + i * 3, 76 + i * 3, .08, .026, at, .004)),
   radiotalk: Array.from({ length: 8 }, (_, i) => tone(64 + i * 5 % 9, 66 + i * 3 % 7, .1, .016, i * .14, .01)),
   comet: [noise(90, 66, 1.6, .02, 0, .7, .4), ...bell([91, 96], .014, { step: .2, duration: .8 })],
+  lift: [...engine(34, 52, 2.6, .034), noise(48, 72, 2.4, .028, 0, .6, .6)],
+  alarm: [0, .3, .6, .9].flatMap(at => bell([90], .024, { step: .06, duration: .2 }).map(([pitch, options]) => [pitch, options, at])),
+  eject: [noise(92, 60, .5, .04, 0, 1, .01), tone(52, 70, .4, .03, 0, .02)],
+  chute: [noise(66, 54, .7, .036, 0, .8, .05), ...bell([72, 79, 84], .02, { step: .2, duration: .8 }).map(([pitch, options, at]) => [pitch, options, at + .4])],
+  puff: [noise(50, 38, 1.1, .038, 0, .7, .02), tone(38, 30, .6, .03, 0, .01)],
+  siren: Array.from({ length: 10 }, (_, i) => tone(i % 2 ? 76 : 81, i % 2 ? 76 : 81, .26, .022, i * .28, .02)),
+  spray: [noise(84, 74, 1.8, .024, 0, .7, .2)],
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

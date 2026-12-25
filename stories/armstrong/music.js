@@ -23,6 +23,9 @@ const DESERT = theme(4, [Em, C, G, D, Em, C, D, Em],
 // Floating above the Earth: slow wide arcs, then a little whirl and home again.
 const ORBIT = theme(4, [C, Am, F, G, C, Em, F, G],
   '72:2 79:2 | 76:1.5 72:.5 81:2 | 77:1 81 84 81 | 79:3 -:1 | 84:2 79:2 | 83:1.5 79:.5 76:2 | 77 76 74 72 | 74:3 -:1');
+// A windy practice day: a hopping tune that wobbles and comes down softly.
+const WINDY = theme(4, [G, D, Em, C, G, D, C, G],
+  '67:.5 71:.5 74 79:2 | 78:.5 74:.5 69 74:2 | 76:.5 79:.5 83 79 76 | 72:3 -:1 | 79:.5 83:.5 86 83:.5 79:.5 74 | 81:1.5 78:.5 74:2 | 72 76 79 84 | 79:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -60,5 +63,12 @@ export const MUSIC = Object.freeze({
     play(ORBIT, lead('clarinet', .36), plucks(.24), bass(.34), twinkle(.09)),
     play(MOON, lead('horn', .3), ripple('harp', .24), pad(.18), twinkle(.1)),
     play(ORBIT, lead('glockenspiel', .24), second('flute', .14), pad(.2), bass(.3)),
+  ] }),
+  'moon-trainer': piece({ beat: .32, sections: [
+    play(WINDY, lead('clarinet', .4), strum(.26), bass(.46), blocks(.12)),
+    play(WINDY, lead('whistle', .38), plucks(.3), bass(.46), shaker(.1)),
+    play(MOON, lead('flute', .38), ripple('guitar', .24), pad(.16), twinkle(.08)),
+    play(WINDY, lead('mandolin', .54), second('clarinet', .15), strum(.26), bass(.46), snare(.09)),
+    play(WINDY, lead('trumpet', .3), second('accordion', .13), strum(.27), bass(.48), snare(.09)),
   ] }),
 });
