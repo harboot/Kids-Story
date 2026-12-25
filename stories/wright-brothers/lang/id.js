@@ -5,5 +5,7 @@ export default Object.freeze({
   scenes: {
     toy: { title: 'Mainan Terbang Kecil',
       text: 'Ayah membawa pulang mainan kecil yang bisa terbang. Wus, mainan itu naik sampai ke langit-langit! Wilbur dan Orville juga ingin terbang!' },
+    kites: { title: 'Layang-layang untuk Semua',
+      text: 'Layang-layang buatan Orville paling bagus di bukit itu. Semua temannya ingin punya. Naik, naik, tinggi sekali!' },
   },
 });

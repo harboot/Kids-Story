@@ -25,6 +25,8 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `flying-toy.js` — `createFlyingToy` (helikopter Pénaud: gabus, bambu, kertas, karet) dan `flightAt`, jalur satu penerbangan.
   Baling-balingnya mesh bernama, bukan grup, karena berputar lebih cepat daripada batas sendi di tes.
 - `parlour.js` — ruang keluarga, malam di luar, dan `parlourGround`.
+- `hill.js` — bukit di atas Richmond (`hillHeight`, `hillGround`), kota, kereta uap; `hill.wind.gust` menguatkan angin.
+- `kite.js` — `createKite` dan `modelKite`: rangka tipis yang melengkung ditiup angin (fakta dari Kelly), jangan dibuat kaku.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
 ## Scene
@@ -34,6 +36,12 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Mainan tersembunyi (`shown` 0) sampai Ayah membuka tangannya.
 - Ketukan pada mainan bergantian: terbang ke langit-langit, lalu berputar di tempat.
 
+### Scene 2: Kites for Everyone (`kites`)
+
+- Ujung tali mengikuti pergelangan tangan kanan pemilik layang-layang (pose `point`), jadi reaksi mereka hanya `wave` (tangan kiri)
+  dan `hop`. Ketukan cerita pada Orville membuat semua layang-layang berputar bergantian.
+- Wilbur (15) lebih tinggi daripada Orville (11): pengecualian ukuran tokoh utama. Orang digabung dengan `mergeColoredParts`.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
