@@ -3,6 +3,7 @@ import { createLanternScene } from './lantern-scene.js';
 import { createSheepScene } from './sheep-scene.js';
 import { createCambridgeScene } from './cambridge-scene.js';
 import { createAppleScene } from './apple-scene.js';
+import { createRainbowScene } from './rainbow-scene.js';
 import { metadata } from './metadata.js';
 import { createTinyBabyScene } from './tiny-baby-scene.js';
 import { createWindmillScene } from './windmill-scene.js';
@@ -18,6 +19,7 @@ export default {
       { id: 'sheep', build: createSheepScene },
       { id: 'cambridge', build: createCambridgeScene },
       { id: 'apple', build: createAppleScene },
+      { id: 'rainbow', build: createRainbowScene },
     ] };
   },
 };

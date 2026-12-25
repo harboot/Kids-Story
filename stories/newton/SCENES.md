@@ -27,6 +27,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `farm.js`, `beasts.js` — ladang keluarga, domba dan sapi (`set(x, z, yaw, jalan)`).
 - `court.js` — halaman Trinity College.
 - `orchard.js` — kebun apel saat senja.
+- `study.js` — kamar kerja; `createFan` untuk berkas cahaya.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -63,6 +64,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Apel jatuh di samping Isaac, tidak pernah mengenai kepalanya. Ketukan cerita menjatuhkan apel kedua, lalu apel baru
   tumbuh di dahan yang sama.
 
+### Scene 7: A Rainbow in the Room (`rainbow`)
+
+- Berkas cahaya, pelangi, dan cahaya yang dikumpulkan lensa adalah grup yang dibesarkan dari puncak prisma.
+  Ketukan cerita memasukkan lensa lalu mengeluarkannya lagi.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

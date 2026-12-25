@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Isaac masuk sekolah besar di Cambridge. Ia bekerja demi makanannya, dan ia terus membaca.' },
     apple: { title: 'Apel yang Jatuh',
       text: 'Plop, sebuah apel jatuh! Mengapa ia selalu jatuh ke bawah? Apakah tarikan yang sama menahan Bulan?' },
+    rainbow: { title: 'Pelangi di Dalam Kamar',
+      text: 'Isaac membiarkan sedikit sinar matahari menyentuh kaca. Cahaya putih menyembunyikan pelangi!' },
   },
 });
