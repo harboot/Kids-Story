@@ -10,13 +10,14 @@ import { FLIGHT_CINEMATIC, FLIGHT_STORY, TOY_INTRO, TOY_LAYOUT as L, TOY_POSE, T
 import { KITES, KITES_INTRO, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_CINEMATIC, kitesGround } from '../stories/wright-brothers/kites-scene.js';
 import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
+import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow)$/ });
 checkMergeSafety(story);
-for (const id of ['kites', 'bicycles']) checkColorMerge(story, id);
+for (const id of ['kites', 'bicycles', 'box']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
@@ -143,6 +144,34 @@ test('bicycles: a flat tyre is mended and Orville rides round, hands on the grip
   assert.equal(target.cinematic(), RIDE_CINEMATIC);
   target.onTap({}); run(3.2); assert.ok(bike.position.x > 2 && near(orville, bike.position.x, bike.position.z)); holds();
   run(RIDE_STORY.end); assert.ok(near(bike, BL.bike.x, BL.bike.z) && near(orville, BL.orville.x, BL.orville.z));
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`box: the cameras clear the field and the people (scale ${scale})`, () => {
+  for (const plan of [BOX_INTRO, SWOOP_CINEMATIC]) assertCameraClear(plan, boxGround, 15, scale, BOX_POSE);
+});
+
+test('box: he twists it in his hands, the kite flies on four cords, and the boys lie down when it swoops; then taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const box = find('Twisty box'), kite = find('Two-wing kite'), wilbur = find('Wilbur'), boys = ['Ben', 'Joe', 'Newspaper boy'].map(name => find(`${name} body`)), cords = [];
+  scene.scene.traverse(node => { if (node.name === 'Kite cord') cords.push(node); });
+  const gap = (node, spot) => Math.hypot(...['x', 'y', 'z'].map((axis, i) => node.position[axis] - spot[i])), rest = box.children[0].geometry.attributes.position, ends = () => { let most = 0; for (let i = 0; i < rest.count; i++) most = Math.max(most, Math.abs(rest.getY(i))); return most; };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(1); assert.ok(Math.abs(ends() - .106) < .002, 'a straight box'); assert.ok(cords.every(cord => !cord.visible));
+    to(XS.twist[0] + 1.4); assert.ok(ends() > .13, 'twisted'); assert.ok(Math.hypot(box.position.x - wilbur.position.x, box.position.z - wilbur.position.z) < .75 && box.position.y > 1.2, 'in his hands');
+    to(XS.launch[1] + .1); assert.ok(gap(kite, KITE_SKY) < .6 && cords.every(cord => cord.visible) && gap(box, [box.position.x, .72, box.position.z]) < .02);
+    to((XS.swoop[0] + XS.swoop[1]) / 2 + .3); assert.ok(gap(kite, KITE_LOW) < .5 && boys.every(boy => boy.rotation.x > 1.3), 'down, everyone');
+    to(XS.settle + .5); assert.ok(gap(kite, KITE_SKY) < .3 && boys.every(boy => Math.abs(boy.rotation.x) < .01) && Math.abs(wilbur.rotation.y - XL.wilbur.yaw) < .02);
+    scene.reset();
+  }
+  run(XS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'wilbur');
+  assert.equal(target.cinematic(), SWOOP_CINEMATIC);
+  target.onTap({}); run(SWOOP.left[1]); const banked = kite.rotation.z; run(SWOOP.right[1] - SWOOP.left[1]); assert.ok(banked < -.4 && kite.rotation.z > .4, 'banks to both sides');
+  run(SWOOP.end); assert.ok(gap(kite, KITE_SKY) < .3);
   assert.equal(target.cinematic(), null);
   loader.unload();
 });
