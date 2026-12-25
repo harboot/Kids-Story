@@ -102,7 +102,3 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Halaman penutup (`full-story`, `reading.js`): kisah hidup, fakta nyata, sumber.
 - AR (`ar-adapter.js`) dibuka hanya dari halaman penutup: Bumi kecil, Isaac dan pohon apel, Bulan.
-
-## Belum dikerjakan
-
-- Thumbnail.

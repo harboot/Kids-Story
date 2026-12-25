@@ -92,7 +92,3 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 
 - `reading.js` (terjemahan di `lang/id.js`); fakta dicek ke sumber yang ditautkan.
 - `ar-adapter.js` (`createBodyAR`): anak setinggi 80 cm dengan badan padat yang terbuka di depan, organ lengkap (`AR_ORGANS`), jantung berdetak dan paru-paru bernapas. Tanpa apel, ketukan, dan suara (permintaan pengguna).
-
-## Belum dikerjakan
-
-- Thumbnail (sampul bersama dipakai sementara).
