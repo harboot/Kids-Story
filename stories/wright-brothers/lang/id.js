@@ -10,6 +10,6 @@ export default Object.freeze({
     bicycles: { title: 'Bengkel Sepeda',
       text: 'Kakak beradik itu tumbuh dewasa dan membuka bengkel sepeda. Kring, kring! Mereka bisa membuat dan memperbaiki hampir apa saja.' },
     box: { title: 'Kotak yang Dipuntir',
-      text: 'Burung memuntir sayapnya untuk berbelok. Wilbur memuntir sebuah kotak panjang. Nah, itu dia! Mesin terbang juga bisa memuntir sayapnya!' },
+      text: 'Burung memuntir sayapnya untuk berbelok. Wilbur memuntir sebuah kotak panjang. Mesin terbang juga bisa memuntir sayapnya!' },
   },
 });
