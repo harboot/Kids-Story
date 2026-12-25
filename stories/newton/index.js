@@ -1,6 +1,7 @@
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createTinyBabyScene } from './tiny-baby-scene.js';
+import { createWindmillScene } from './windmill-scene.js';
 
 export default {
   ...metadata,
@@ -8,6 +9,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'tiny-baby', build: createTinyBabyScene },
+      { id: 'windmill', build: createWindmillScene },
     ] };
   },
 };

@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'tiny-baby',
   title: 'The Tiny Baby',
   text: 'On Christmas Day, long ago, baby Isaac is born in a little stone house. He is so small, he could fit inside a big mug!',
+}), Object.freeze({
+  id: 'windmill',
+  title: 'The Little Windmill',
+  text: 'Isaac loves to build things. When the wind stops, little Miller runs in a wheel, and round go the sails again!',
 })]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
   canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });

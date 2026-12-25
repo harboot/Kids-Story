@@ -8,18 +8,19 @@ import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { approach, lambert } from './props.js';
 
-// The grown-ups around baby Isaac (Universal Humanoid): his mother Hannah, sitting by the
-// cradle, and a neighbour who helps. Original designs in the plain clothes of the 1640s.
+// The people of the story (Universal Humanoid): young Isaac, his mother Hannah, sitting by
+// the cradle, and a neighbour who helps. Original designs in the plain clothes of the 1640s.
 //
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, carry (both hands hold something in front), lean (bend toward the cradle),
 //   reach (the left hand held out to the cradle), heart (left hand on the heart),
-//   wave (left hand), clap
-export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap']);
+//   wave (left hand), clap, think (right hand on the chin), point (right arm out), cheer (arms up)
+export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer']);
 const REACTION = 2.4, SPEED = 2.4;
 const clothes = (top, bottom) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#5a3a28' } });
 
 export const LOOKS = Object.freeze({
+  isaac: { name: 'Isaac', height: 2.05, boy: true, headSize: 1.34, skin: '#f2c3a0', hair: '#8a5a32', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x7a5a3a, hem: 0x4c3a2a, apron: null, shawl: null, reactions: ['wave', 'cheer'] },
   hannah: { name: 'Hannah', height: 2.02, skin: '#f0c4a4', hair: '#6b3f26', eyes: '#4a6a8a', dress: 0x4a6f9a, hem: 0x375476, apron: null, shawl: 0xd9b36a, reactions: ['heart', 'wave'] },
   nurse: { name: 'Neighbour', height: 2.04, skin: '#e2ab86', hair: '#3f2a1e', eyes: '#5a3a20', dress: 0x8e5a4a, hem: 0x6e4236, apron: 0xf4ead2, shawl: 0x5f8a62, reactions: ['wave', 'clap'] },
 });
@@ -27,33 +28,40 @@ export const LOOKS = Object.freeze({
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sitting = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in Newton: ${who}`);
-  const { height } = look, k = height / 1.82, s = k * 1.18;
+  const { height, boy = false, headSize = 1.18 } = look, k = height / 1.82, s = k * headSize;
   const rig = createHumanoidCharacter({
-    version: 1, id: who, body: { height, preset: 'female', headSize: 1.18 },
+    version: 1, id: who, body: { height, preset: boy ? 'normal' : 'female', headSize },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.2, eyeColor: look.eyes },
-    skin: { color: look.skin }, hair: { style: 'side_parted', color: look.hair }, clothing: clothes(`#${look.dress.toString(16)}`, `#${look.hem.toString(16)}`),
+    skin: { color: look.skin }, hair: { style: look.hairStyle ?? 'side_parted', color: look.hair }, clothing: clothes(`#${look.dress.toString(16)}`, `#${look.hem.toString(16)}`),
   });
   const object = addGroup(THREE, parent, look.name, x, 0, z, yaw), body = addGroup(THREE, object, `${look.name} body`);
   body.add(rig.root);
   const joint = name => rig.joints.get(name), { mesh, round, matte } = kit, cloth = tint => lambert(THREE, tint, { side: THREE.DoubleSide }), linen = matte(0xfdf6e8);
-  // A long skirt at the waist; sitting, it falls over the lap and the knees.
-  const skirt = addGroup(THREE, joint('hips'), 'Skirt', 0, .06 * k, 0);
-  const cone = (material, top, bottom, length, parentGroup = skirt) => mesh(new THREE.CylinderGeometry(top * k, bottom * k, length * k, 16, 1, true), material, 0, -length * k / 2, 0, 1, 1, .88, parentGroup);
-  if (sitting) {
-    cone(cloth(look.dress), .175, .3, .2);
-    const lap = addGroup(THREE, skirt, 'Lap', 0, -.1 * k, 0); lap.rotation.x = -Math.PI / 2 - .06;
-    cone(cloth(look.dress), .27, .23, .45, lap);
-    const fall = addGroup(THREE, skirt, 'Skirt fall', 0, -.09 * k, .41 * k); cone(cloth(look.dress), .22, .28, .4, fall); mesh(new THREE.TorusGeometry(.275 * k, .022 * k, 5, 20).rotateX(Math.PI / 2), matte(look.hem), 0, -.39 * k, 0, 1, 1, .88, fall);
+  const chest = joint('chest');
+  if (boy) { // a wide white collar, coat buttons and a leather belt
+    for (const side of [-1, 1]) mesh(kit.box, linen, side * .07 * k, .17 * k, .12 * k, .14 * k, .09 * k, .03 * k, chest).rotation.z = side * .35;
+    for (let i = 0; i < 4; i++) mesh(round, matte(0xe0b84a), 0, (.07 - i * .08) * k, .14 * k, .018 * k, .018 * k, .012 * k, chest);
+    mesh(new THREE.CylinderGeometry(.17 * k, .18 * k, .07 * k, 14), matte(0x4a2e1e), 0, .04 * k, 0, 1, 1, .82, joint('hips'));
   } else {
-    cone(cloth(look.dress), .175, .37, .78); mesh(new THREE.TorusGeometry(.368 * k, .024 * k, 5, 22).rotateX(Math.PI / 2), matte(look.hem), 0, -.76 * k, 0, 1, 1, .88, skirt);
-    if (look.apron) { const apron = new THREE.CylinderGeometry(.19 * k, .36 * k, .64 * k, 12, 1, true, -.7, 1.4); mesh(apron, cloth(look.apron), 0, -.33 * k, 0, 1.04, 1, .92, skirt); }
+    // A long skirt at the waist; sitting, it falls over the lap and the knees.
+    const skirt = addGroup(THREE, joint('hips'), 'Skirt', 0, .06 * k, 0);
+    const cone = (material, top, bottom, length, parentGroup = skirt) => mesh(new THREE.CylinderGeometry(top * k, bottom * k, length * k, 16, 1, true), material, 0, -length * k / 2, 0, 1, 1, .88, parentGroup);
+    if (sitting) {
+      cone(cloth(look.dress), .175, .3, .2);
+      const lap = addGroup(THREE, skirt, 'Lap', 0, -.1 * k, 0); lap.rotation.x = -Math.PI / 2 - .06;
+      cone(cloth(look.dress), .27, .23, .45, lap);
+      const fall = addGroup(THREE, skirt, 'Skirt fall', 0, -.09 * k, .41 * k); cone(cloth(look.dress), .22, .28, .4, fall); mesh(new THREE.TorusGeometry(.275 * k, .022 * k, 5, 20).rotateX(Math.PI / 2), matte(look.hem), 0, -.39 * k, 0, 1, 1, .88, fall);
+    } else {
+      cone(cloth(look.dress), .175, .37, .78); mesh(new THREE.TorusGeometry(.368 * k, .024 * k, 5, 22).rotateX(Math.PI / 2), matte(look.hem), 0, -.76 * k, 0, 1, 1, .88, skirt);
+      if (look.apron) { const apron = new THREE.CylinderGeometry(.19 * k, .36 * k, .64 * k, 12, 1, true, -.7, 1.4); mesh(apron, cloth(look.apron), 0, -.33 * k, 0, 1.04, 1, .92, skirt); }
+    }
+    // A white linen cap and collar, and a shawl round the shoulders.
+    const cap = addGroup(THREE, joint('head'), 'Cap', 0, .1 * s, 0);
+    mesh(round, linen, 0, .06 * s, -.035 * s, .135 * s, .11 * s, .13 * s, cap); mesh(new THREE.TorusGeometry(.12 * s, .016 * s, 6, 20, Math.PI * 1.3).rotateZ(-.47), linen, 0, .005 * s, .055 * s, 1, 1, 1, cap);
+    const shawl = matte(look.shawl);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(round, shawl, Math.sin(a) * .16 * k, (.17 - .02 * Math.cos(a)) * k, Math.cos(a) * .115 * k, .065 * k, .045 * k, .056 * k, chest); }
+    mesh(round, linen, 0, .2 * k, .085 * k, .085 * k, .03 * k, .055 * k, chest);
   }
-  // A white linen cap and collar, and a shawl round the shoulders.
-  const cap = addGroup(THREE, joint('head'), 'Cap', 0, .1 * s, 0);
-  mesh(round, linen, 0, .06 * s, -.035 * s, .135 * s, .11 * s, .13 * s, cap); mesh(new THREE.TorusGeometry(.12 * s, .016 * s, 6, 20, Math.PI * 1.3).rotateZ(-.47), linen, 0, .005 * s, .055 * s, 1, 1, 1, cap);
-  const chest = joint('chest'), shawl = matte(look.shawl);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(round, shawl, Math.sin(a) * .16 * k, (.17 - .02 * Math.cos(a)) * k, Math.cos(a) * .115 * k, .065 * k, .045 * k, .056 * k, chest); }
-  mesh(round, linen, 0, .2 * k, .085 * k, .085 * k, .03 * k, .055 * k, chest);
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
   const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
   const hit = createHitBox(THREE, object, { radius: height * .32, y: height * (sitting ? .45 : .55), name: `${look.name} hit area` });
@@ -73,20 +81,23 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       tap.update(step);
       for (const name of POSES) shown[name] = approach(shown[name], wanted[name], SPEED * step);
       const p = name => Math.max(travel[name], shown[name]), { sin, min } = Math;
+      const think = p('think'), point = p('point'), cheer = p('cheer');
       const walk = travel.walk, carry = p('carry'), lean = p('lean'), reach = p('reach'), heart = p('heart'), wave = p('wave'), clap = p('clap'), sit = sitting ? 1 : 0;
       rig.reset(); mover.update(travel);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { hip: .42, knee: .4, armFree: 0 }) + .008 * sin(time * 2.1) - .389 * k * sit;
       for (const side of ['left', 'right']) { turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.45 * sit); }
-      const free = 1 - min(1, carry + clap);
+      const free = 1 - min(1, carry + clap + cheer);
       turn('leftShoulder', .25 * sin(gait.phase) * walk * free, 0, .1); turn('rightShoulder', -.25 * sin(gait.phase) * walk * free, 0, -.1);
       turn('chest', .02 * sin(time * 2.1) + .3 * lean); turn('head', .03 * sin(time * 1.3) + .2 * lean + .14 * sit, .08 * sin(time * .7), .05 * sin(time * .9) + .14 * heart);
       // Seated, her hands rest on her lap until a pose moves them.
-      const rest = sit * (1 - min(1, reach + heart + wave + clap));
+      const rest = sit * (1 - min(1, reach + heart + wave + clap + think + point + cheer));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.35 * rest, 0, -.12 * sign * rest); turn(`${side}Elbow`, -.95 * rest);
         turn(`${side}Shoulder`, -.45 * carry - 1.05 * clap, -.32 * sign * carry, .2 * sign * clap - .08 * sign * carry); turn(`${side}Elbow`, -1.3 * carry - .85 * clap);
       }
       wavePose(turn, wave, swing);
+      turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer); }
       turn('leftShoulder', -.95 * reach, 0, .1 * reach); turn('leftElbow', -.4 * reach);
       turn('leftShoulder', -.2 * heart, -.6 * heart, -.15 * heart); turn('leftElbow', -1.8 * heart);
       const beat = .12 * clap * sin(swing * 1.2); turn('leftShoulder', 0, 0, -beat); turn('rightShoulder', 0, 0, beat);
