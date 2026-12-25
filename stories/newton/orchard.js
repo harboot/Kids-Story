@@ -7,7 +7,7 @@ import { TAU, createInstances, createPropSet, lambert } from './props.js';
 // a basket of apples, a hedgehog, the moon already up and fireflies.
 export const ORCHARD = Object.freeze({
   bench: Object.freeze([0, -.3]), tree: Object.freeze([-1.5, -2.2]), basket: Object.freeze([-2.6, 1]), hedgehog: Object.freeze([3, -.8]),
-  moon: Object.freeze([5.5, 9, -13]),
+  swing: Object.freeze([-3.9, -2.4]), pumpkins: Object.freeze([4.4, -2.8]), rabbits: Object.freeze([-4.6, 2.8]), hive: Object.freeze([3.8, -4.6]), picnic: Object.freeze([3.2, 1.9]),
 });
 const R = ORCHARD;
 const YOUNG = [[-7, -5], [5.2, -6], [8, -1], [-8, 1.5], [1, -9], [-4, -9], [10, -8]];
@@ -18,10 +18,12 @@ export function orchardGround(x, z) {
   if (near(R.tree, 2.8)) return 5.4;
   if (YOUNG.some(tree => near(tree, 1.6))) return 3.4;
   if (near(R.basket, .9)) return .9;
+  if (near(R.swing, 1.2) || near(R.hive, 1)) return 3;
+  if (near(R.pumpkins, 1.3) || near(R.picnic, 1.2) || near(R.rabbits, 1)) return 1;
   return 0;
 }
 
-/** `day` takes the moon away, darkens the windows and turns the fireflies into butterflies. */
+/** `day` leaves out the evening things, darkens the windows and turns the fireflies into butterflies. */
 export function createOrchard(THREE, scene, kit, { sound = () => {}, day = false } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
@@ -65,17 +67,60 @@ export function createOrchard(THREE, scene, kit, { sound = () => {}, day = false
     apple(-.05, .62, 0, body, .1);
     return (amount, time, phase) => { body.position.y = .25 * amount * Math.sin(phase * .6) ** 2; body.rotation.y = .5 * amount * Math.sin(phase * .4); body.scale.y = 1 + .02 * Math.sin(time * 3); };
   });
-  // The moon, already up.
-  if (!day) prop('moon', 'Moon', [R.moon[0], R.moon[2]], 0, { y: R.moon[1], radius: 1.7 }, 'star', object => {
-    const moon = addGroup(THREE, object, 'Moon face', 0, R.moon[1], 0), pale = matte(0xfff4cc, { emissive: 0x9a8a50 }), spot = matte(0xe0d2a0, { emissive: 0x6a5a30 });
-    mesh(new THREE.IcosahedronGeometry(1, 2), pale, 0, 0, 0, 1.2, 1.2, 1.2, moon);
-    for (const [x, y, s] of [[-.4, .35, .24], [.45, -.1, .17], [-.05, -.5, .2], [.3, .55, .1]]) mesh(round, spot, x, y, 1.1 - .2 * (x * x + y * y), s, s, .07, moon);
-    return (amount, time, phase) => { moon.scale.setScalar(1 + .12 * amount * Math.sin(phase * .7) ** 2 + .012 * Math.sin(time)); };
-  });
+  if (!day) createEveningThings(THREE, scene, kit, prop);
 
   const flies = createInstances(THREE, scene, 'Fireflies', new THREE.OctahedronGeometry(1, 0), day ? lambert(THREE, 0xffa040, { emissive: 0x603000 }) : lambert(THREE, 0xfff0a0, { emissive: 0xc0a030 }), 36);
   let time = 0;
   const drift = () => { for (let i = 0; i < 36; i++) { const a = i * 2.4, r = 2.5 + (i % 9) * .8; flies.put(i, [Math.sin(a) * r + .4 * Math.sin(time * .7 + i), .6 + (i % 5) * .35 + .2 * Math.sin(time * 1.3 + i * 2), Math.cos(a) * r + .4 * Math.cos(time * .5 + i)], .028 * (.6 + .4 * Math.sin(time * 3 + i))); } };
   drift();
   return { targets: props.targets, update(dt) { time += dt; props.update(dt); drift(); }, reset() { time = 0; props.reset(); drift(); } };
+}
+
+/** What the evening orchard of scene 6 has besides: lamps in the tree, a swing, pumpkins,
+ *  rabbits, a bee skep, a picnic, a fence with its ladder and toadstools. */
+function createEveningThings(THREE, scene, kit, prop) {
+  const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
+  const wood = matte(0x9a6c40), dark = matte(0x4e3424), straw = matte(0xd8b060), cream = matte(0xfaf0dc), green = matte(0x4c8a44), red = matte(0xd8483a);
+  const glow = matte(0xffd070, { emissive: 0xc08020 });
+  // Little lanterns hanging in the great tree.
+  const [tx, tz] = R.tree;
+  for (const [dx, y, dz] of [[-1.9, 2.5, .8], [-.6, 2.35, 1.35], [1.1, 2.55, 1.2], [2.1, 2.9, .3]]) { mesh(box, dark, tx + dx, y + .42, tz + dz, .02, .6, .02); mesh(round, glow, tx + dx, y, tz + dz, .14, .17, .14); mesh(new THREE.ConeGeometry(.19, .14, 6), dark, tx + dx, y + .2, tz + dz); mesh(drum(.1, .1, .05), dark, tx + dx, y - .17, tz + dz); }
+  // A wooden fence behind, a ladder against the tree and a wheelbarrow of apples.
+  for (let i = -9; i <= 9; i++) { const x = i * .95; mesh(box, dark, x, .5, -7.2, .14, 1, .14); mesh(new THREE.ConeGeometry(.1, .16, 4), dark, x, 1.08, -7.2); }
+  for (const y of [.35, .72]) mesh(box, wood, 0, y, -7.2, 17.2, .09, .07);
+  const ladder = addGroup(THREE, scene, 'Ladder', tx + 1, 0, tz + .25, .35); ladder.rotation.z = .3;
+  for (const x of [-.22, .22]) mesh(box, wood, x, 1.3, 0, .07, 2.6, .07, ladder); for (let i = 0; i < 7; i++) mesh(box, wood, 0, .3 + i * .34, 0, .5, .05, .07, ladder);
+  const barrow = addGroup(THREE, scene, 'Wheelbarrow', -4.9, 0, -.4, .5); mesh(box, wood, 0, .45, 0, .95, .34, .65, barrow); mesh(new THREE.TorusGeometry(.26, .06, 6, 18), dark, .62, .28, 0, 1, 1, 1, barrow); for (const z of [-.28, .28]) { mesh(box, dark, -.75, .5, z, .7, .06, .06, barrow); mesh(box, dark, -.35, .15, z, .07, .3, .07, barrow); } for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .1 * Math.sqrt(i); mesh(round, red, Math.sin(a) * r, .68 + .02 * (11 - i) / 2, Math.cos(a) * r * .8, .12, .11, .12, barrow); }
+  // Toadstools in the grass.
+  for (const [x, z] of [[-3.2, 3.4], [-2.8, 3.7], [1.9, 3.3], [5.2, .9], [5.5, .5], [-5.6, -3.4]]) { mesh(drum(.05, .07, .22, 6), cream, x, .11, z); mesh(round, red, x, .25, z, .17, .1, .17); for (let i = 0; i < 3; i++) mesh(round, cream, x + .09 * Math.cos(i * 2), .33, z + .09 * Math.sin(i * 2), .025, .015, .025); }
+
+  prop('swing', 'Swing', R.swing, .3, { y: 1.1, radius: .9 }, 'leaves', object => {
+    for (const x of [-.75, .75]) mesh(drum(.07, .09, 2.8, 7), dark, x, 1.4, 0, 1, 1, 1, object); mesh(box, dark, 0, 2.82, 0, 1.75, .12, .14, object);
+    const seat = addGroup(THREE, object, 'Swing seat', 0, 2.78, 0); for (const x of [-.34, .34]) mesh(box, straw, x, -1.05, 0, .025, 2.1, .025, seat); mesh(box, wood, 0, -2.12, 0, .85, .07, .3, seat);
+    return (amount, time, phase) => { seat.rotation.x = .04 * Math.sin(time * 1.2) + .42 * amount * Math.sin(phase * .5); };
+  });
+  prop('pumpkins', 'Pumpkin patch', R.pumpkins, 0, { y: .45, radius: 1.1 }, 'rock', object => {
+    const orange = [matte(0xf08a2a), matte(0xe0701e)];
+    const lot = [[0, 0, .42], [.75, .35, .3], [-.65, .45, .26], [.3, -.65, .33], [-.55, -.4, .22]].map(([x, z, s], i) => { const one = addGroup(THREE, object, 'Pumpkin', x, s * .72, z); for (let j = 0; j < 6; j++) { const a = j / 6 * TAU; mesh(round, orange[j % 2], Math.sin(a) * s * .42, 0, Math.cos(a) * s * .42, s * .66, s * .72, s * .66, one); } mesh(drum(s * .08, s * .13, s * .4, 6), green, 0, s * .8, 0, 1, 1, 1, one); mesh(round, green, x > 0 ? .3 : -.3, -s * .5, .1, s * .8, .03, s * .5, one); return { one, base: s * .72, i }; });
+    return (amount, time, phase) => lot.forEach(({ one, base, i }) => { one.position.y = base + .28 * amount * Math.sin(phase * .7 - i) ** 2; });
+  });
+  prop('rabbits', 'Rabbits', R.rabbits, .8, { y: .45, radius: .9 }, 'squeak', object => {
+    const lot = [[-.3, 0, 1, 0xd8c0a0], [.4, .25, .75, 0xf4f0e8]].map(([x, z, s, tint], i) => { const one = addGroup(THREE, object, 'Rabbit', x, 0, z), fur = matte(tint), black = matte(0x241c1c);
+      mesh(round, fur, 0, .24 * s, 0, .28 * s, .22 * s, .22 * s, one); mesh(round, fur, .24 * s, .48 * s, 0, .15 * s, .15 * s, .14 * s, one); mesh(round, cream, -.28 * s, .3 * s, 0, .09 * s, .09 * s, .09 * s, one); for (const side of [-1, 1]) { mesh(round, fur, .2 * s, .76 * s, side * .06 * s, .045 * s, .2 * s, .03 * s, one); mesh(round, black, .36 * s, .52 * s, side * .09 * s, .025 * s, .03 * s, .02 * s, one); } return { one, i }; });
+    return (amount, time, phase) => lot.forEach(({ one, i }) => { one.position.y = .32 * amount * Math.sin(phase * .8 + i * 1.6) ** 2; one.rotation.z = .04 * Math.sin(time * 2 + i); });
+  });
+  prop('hive', 'Bee skep', R.hive, -.4, { y: .9, radius: .8 }, 'spinner', object => {
+    mesh(box, wood, 0, .42, 0, .95, .1, .8, object); for (const x of [-.36, .36]) mesh(box, dark, x, .2, 0, .1, .4, .6, object);
+    for (let i = 0; i < 6; i++) mesh(new THREE.TorusGeometry(.33 - i * i * .009, .085, 7, 20).rotateX(Math.PI / 2), straw, 0, .55 + i * .12, 0, 1, 1, 1, object); mesh(round, straw, 0, 1.24, 0, .14, .1, .14, object); mesh(round, dark, 0, .58, .38, .09, .07, .04, object);
+    const bees = Array.from({ length: 5 }, () => { const bee = addGroup(THREE, object, 'Bee'); mesh(round, matte(0xf8c020, { emissive: 0x403000 }), 0, 0, 0, .06, .045, .045, bee); mesh(round, cream, 0, .06, 0, .04, .012, .06, bee); return bee; });
+    let turn = 0, last = 0;
+    const fly = (amount, time) => { const dt = Math.max(0, Math.min(.1, time - last)); last = time; turn += dt * (1.2 + 3 * amount); bees.forEach((bee, i) => { const a = turn + i * 1.26, r = .5 + .08 * i + .2 * amount; bee.position.set(Math.cos(a) * r, .9 + .2 * Math.sin(a * 2 + i), Math.sin(a) * r); bee.rotation.y = -a - Math.PI / 2; }); };
+    return fly;
+  });
+  prop('picnic', 'Picnic', R.picnic, -.4, { y: .3, radius: 1 }, 'plates', object => {
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) mesh(box, (i + j) % 2 ? red : cream, -.6 + i * .3, .025, -.45 + j * .3, .3, .03, .3, object);
+    mesh(round, matte(0xd8964a), -.35, .14, .1, .24, .12, .15, object); mesh(drum(.14, .1, .28), matte(0x8a6a9a), .3, .18, -.2, 1, 1, 1, object); for (let i = 0; i < 3; i++) mesh(box, matte([0x3a5a7a, 0x8a3a34, 0x5a7a3a][i]), .35, .07 + i * .08, .25, .36 - i * .04, .075, .27, object).rotation.y = i * .2;
+    const cup = addGroup(THREE, object, 'Picnic cup', -.05, .1, .3); mesh(drum(.085, .065, .14), cream, 0, 0, 0, 1, 1, 1, cup);
+    return (amount, time, phase) => { cup.position.y = .1 + .3 * amount * Math.sin(phase * .6) ** 2; };
+  });
 }

@@ -30,6 +30,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - `study.js` — kamar kerja; `createFan` untuk berkas cahaya.
 - `garden.js` — taman kampus pada malam hari.
 - `house.js` — rumah batu dan gereja yang dipakai semua scene luar ruangan.
+- `crowd.js` — warga di halaman kampus (scene 5).
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -63,6 +64,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 ### Scene 6: The Falling Apple (`apple`)
 
+- Tanpa bulan (permintaan pengguna, 2026-12-25); cahaya berjatuhan dari dahan menggambarkan tarikan Bumi.
 - Apel jatuh di samping Isaac, tidak pernah mengenai kepalanya. Ketukan cerita menjatuhkan apel kedua, lalu apel baru
   tumbuh di dahan yang sama.
 

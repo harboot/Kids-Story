@@ -9,7 +9,8 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
-import { COURT, courtGround, createCourt } from './court.js';
+import { courtGround, createCourt } from './court.js';
+import { createCrowd, crowdGround } from './crowd.js';
 import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
@@ -21,20 +22,20 @@ import { addSky } from './sky.js';
 // his books, serves a master his dinner to pay his way, then sits down to read. Every other
 // tap on Isaac: the bell calls him, he fetches the master another plate, and reads again.
 export const CAMBRIDGE_LAYOUT = Object.freeze({
-  seat: Object.freeze([0, .4]), gate: Object.freeze([0, -8.6]), kitchen: Object.freeze([-2.3, -.35]), serve: Object.freeze([2.4, -.25]),
+  seat: Object.freeze([0, .4]), gate: Object.freeze([0, -11]), kitchen: Object.freeze([-2.3, -.35]), serve: Object.freeze([2.4, -.25]),
   master: Object.freeze({ x: 4.45, z: -.5, yaw: -1.4 }), miller: Object.freeze({ x: -1.25, z: 1.2, yaw: .6 }),
   books: Object.freeze([1.05, .48, .28]), trayOut: Object.freeze([-3.2, .87, -.5]), trayIn: Object.freeze([3.05, .89, -.4]),
 });
 const L = CAMBRIDGE_LAYOUT;
 export const CAMBRIDGE_STEPS = Object.freeze({ enter: [.4, 4.6], drop: 5.1, fetch: [5.3, 6.9], take: 7.1, serve: [7.4, 9.6], give: 9.8, back: [10.2, 12], sit: [12.1, 13], settle: 13.8 });
 const S = CAMBRIDGE_STEPS;
-export const cambridgeGround = (x, z) => Math.max(courtGround(x, z), Math.hypot(x - L.master.x, z - L.master.z) < .8 ? 2.3 : 0);
+export const cambridgeGround = (x, z) => Math.max(courtGround(x, z), crowdGround(x, z), Math.hypot(x - L.master.x, z - L.master.z) < .8 ? 2.3 : 0);
 export const CAMBRIDGE_POSE = isaacPose([L.seat[0], 1.1, L.seat[1]], { orbitGround: cambridgeGround });
 export const CAMBRIDGE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 3.2, -9], angle: .08, distance: 9, height: 1 }, // the great gate
-    { t: 2.6, look: [0, 1.4, -5.5], angle: -.12, distance: 7, height: 1.6 },
+    { t: 0, look: [0, 4.2, -14], angle: .08, distance: 12, height: 0 }, // the great gate
+    { t: 2.6, look: [0, 1.6, -7], angle: -.12, distance: 8, height: 1.8 },
     { t: 5.2, look: [.3, 1.1, -.4], angle: .14, distance: 5.2, height: 1.5 }, // the books go down
     { t: 7.2, look: [-2.2, 1.1, -.5], angle: .3, distance: 5, height: 1.7 },
     { t: 9.8, look: [2.8, 1.2, -.5], angle: -.3, distance: 5, height: 1.7 }, // dinner is served
@@ -48,11 +49,12 @@ export const DINNER_CINEMATIC = Object.freeze({ duration: 11, fromPose: true, ab
 export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cambridge'), ...CAMBRIDGE_POSE, renderScene: scene, intro: CAMBRIDGE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xd0e8f8, fog: [46, 110], fogColor: 0xf4e8d4, hemisphere: [0xfff8ee, 0x9a8a62, 2.1], sun: { color: 0xffdca0, intensity: 2.1, position: [-7, 9, 8] } });
+  setupSceneLighting(THREE, scene, { sky: 0xd0e8f8, fog: [60, 130], fogColor: 0xf4e8d4, hemisphere: [0xfff8ee, 0x9a8a62, 2.1], sun: { color: 0xffdca0, intensity: 2.1, position: [-7, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x70a8dc, mid: 0xc4def2, horizon: 0xfbe8c4, sun: { direction: [.7, .34, -.5], color: 0xffe090, size: 6 }, cloud: 0xfff8ee, shade: 0xb0a0a0 });
   const court = createCourt(THREE, scene, kit, { sound });
   const isaac = createPerson(THREE, scene, kit, 'student', { x: L.seat[0], z: L.seat[1], sound });
   const master = createPerson(THREE, scene, kit, 'master', { ...L.master, sound });
+  const crowd = createCrowd(THREE, scene, kit, { sound });
   const miller = createMiller(THREE, scene, kit, { ...L.miller, sound });
   const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n);
 
@@ -163,11 +165,11 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
     else { const n = dinner.update(step); if (dinner.active) work(n, step); else rest(); }
-    for (const each of [isaac, master, miller, court, sky, sparkles, books, tray]) each.update(step);
+    for (const each of [isaac, master, miller, crowd, court, sky, sparkles, books, tray]) each.update(step);
     carried(t, step);
   }
   function reset() {
-    for (const each of [clock, dinner, story, isaac, master, miller, court, sky, books, tray]) each.reset();
+    for (const each of [clock, dinner, story, isaac, master, miller, crowd, court, sky, books, tray]) each.reset();
     sparkles.clear(); hands = 'books'; full = true; heading = 0; rest();
     held.books = 1; held.tray = 0; books.object.rotation.y = 0; tray.object.rotation.y = -1.9;
     Object.assign(isaac.travel, { weight: 1, x: L.gate[0], z: L.gate[1], yaw: 0, carry: 1 });
@@ -178,7 +180,7 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC.cambridge, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
-    ...[master, miller, books, tray, ...court.targets].map(targetOf),
+    ...[master, miller, books, tray, ...crowd.people, ...court.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
