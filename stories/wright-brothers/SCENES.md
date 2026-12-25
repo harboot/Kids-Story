@@ -1,0 +1,39 @@
+# The Wright Brothers Learn to Fly: catatan kode
+
+Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
+
+## Aturan
+
+- Fakta harus sesuai sumber (daftar sumber ada di rencana cerita di file proyek). Dot, percakapan, dan mainan lain di
+  ruangan adalah rekaan dan tidak boleh mengubah fakta. Tulis "terbang dengan mesin", bukan "orang pertama yang terbang".
+- Dekor kaya dan banyak orang di sekitar (kebiasaan yang disukai pengguna di cerita Tokoh lain).
+
+## Kamera
+
+- Kedua kakak beradik menjadi pusat kamera (`brothersPose` di `camera.js`).
+
+## Tokoh
+
+- `people.js` — `createPerson` (`wilbur`, `orville`, `father`, `mother`, `katharine`), saluran pose di `POSES`; `hop` melompat kecil.
+  Wilbur selalu lebih tinggi daripada Orville.
+- `dot.js` — `createDot`: burung pipit rekaan yang ada di setiap scene (`fly`, `look`). Ia lebih kecil daripada batas ukuran
+  tokoh (`scenery` di tes), dengan kotak sentuh yang besar.
+
+## Modul bersama
+
+- `props.js` — `createKit`: pakai ini, bukan `createSceneKit`. `mesh` dari CORE tanpa skala menghasilkan NaN (benda tak terlihat).
+- `flying-toy.js` — `createFlyingToy` (helikopter Pénaud: gabus, bambu, kertas, karet) dan `flightAt`, jalur satu penerbangan.
+  Baling-balingnya mesh bernama, bukan grup, karena berputar lebih cepat daripada batas sendi di tes.
+- `parlour.js` — ruang keluarga, malam di luar, dan `parlourGround`.
+- `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
+
+## Scene
+
+### Scene 1: The Little Flying Toy (`toy`)
+
+- Ruangan rumah boneka, terbuka ke depan (`turnLimit` .8). Mainan tersembunyi (`shown` 0) sampai Ayah membuka tangannya.
+- Ketukan pada mainan bergantian: terbang ke langit-langit, lalu berputar di tempat.
+
+## Belum dikerjakan
+
+- Scene 2 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
