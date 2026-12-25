@@ -82,6 +82,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - Jupiter dan Venus kecil seperti titik sampai teleskop mengarah ke sana. Ketukan cerita mengarahkan teleskop ke
   Venus lalu kembali ke Jupiter. Planet tinggi dan jauh di langit (permintaan pengguna 2026-12-25).
+- Planet dan rasi bintang tinggi di langit gelap; hutan padat berpohon tinggi menutup padang rumput (pengguna 2026-12-26).
 - Ketuk teleskop: kamera mendekat pelan (`PEEK_CINEMATIC`), lingkaran menutup pelan; pandangan bulat, bergiliran Jupiter, Venus, Saturnus.
 
 ### Scene 9: The Big Question (`question`)

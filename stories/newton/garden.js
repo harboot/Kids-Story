@@ -29,7 +29,7 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
   // The night sky.
   const radius = 90, geometry = new THREE.SphereGeometry(radius, 24, 18), at = geometry.attributes.position, colors = [];
   const low = new THREE.Color(0x46589a), high = new THREE.Color(0x0e1436), c = new THREE.Color();
-  for (let i = 0; i < at.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, at.getY(i) / radius / .5))); colors.push(c.r, c.g, c.b); }
+  for (let i = 0; i < at.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, at.getY(i) / radius / .3))); colors.push(c.r, c.g, c.b); }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   dome.name = 'Night sky'; dome.renderOrder = -2; scene.add(dome);
@@ -114,12 +114,12 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
   const spark = new THREE.MeshBasicMaterial({ color: 0xfffbe0, fog: false }), thread = new THREE.MeshBasicMaterial({ color: 0x8fb0f0, fog: false, transparent: true, opacity: .7 });
   const along = new THREE.Vector3(1, 0, 0), sky = addGroup(THREE, scene, 'Constellations');
   for (const [name, azimuth, elevation, points, lines] of [
-    ['Orion', 3.14, .3, [[-4, 7], [4, 6], [-1.5, 0], [0, .4], [1.5, .8], [-3, -7], [5, -6]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1]]],
-    ['Big Dipper', 2.45, .34, [[-9, 2], [-5, 3], [-2, 1.5], [1, 0], [2, -3.5], [7, -3], [7.5, 1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]],
-    ['Cassiopeia', 3.85, .36, [[-7, 2], [-3.5, -2], [0, 1], [3.5, -2.5], [7, 2.5]], [[0, 1], [1, 2], [2, 3], [3, 4]]],
-    ['Cygnus', 1.3, .33, [[0, 7], [0, 2], [0, -7], [-6, 1], [6, 3]], [[0, 1], [1, 2], [3, 1], [1, 4]]],
-    ['Leo', 5.1, .3, [[-7, -2], [-2, -1], [5, -2], [6, 2], [3, 4], [1, 2], [-2, 2]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]],
-    ['Scorpius', .1, .28, [[5, 6], [3, 3], [1, 2], [0, -1], [-1, -4], [-4, -5], [-6, -3], [-5, -1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]],
+    ['Orion', 3.14, .56, [[-4, 7], [4, 6], [-1.5, 0], [0, .4], [1.5, .8], [-3, -7], [5, -6]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1]]],
+    ['Big Dipper', 2.45, .62, [[-9, 2], [-5, 3], [-2, 1.5], [1, 0], [2, -3.5], [7, -3], [7.5, 1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]],
+    ['Cassiopeia', 3.85, .66, [[-7, 2], [-3.5, -2], [0, 1], [3.5, -2.5], [7, 2.5]], [[0, 1], [1, 2], [2, 3], [3, 4]]],
+    ['Cygnus', 1.3, .6, [[0, 7], [0, 2], [0, -7], [-6, 1], [6, 3]], [[0, 1], [1, 2], [3, 1], [1, 4]]],
+    ['Leo', 5.1, .56, [[-7, -2], [-2, -1], [5, -2], [6, 2], [3, 4], [1, 2], [-2, 2]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]],
+    ['Scorpius', .1, .55, [[5, 6], [3, 3], [1, 2], [0, -1], [-1, -4], [-4, -5], [-6, -3], [-5, -1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]],
   ]) {
     const figure = addGroup(THREE, sky, name, Math.sin(azimuth) * 78 * Math.cos(elevation), 78 * Math.sin(elevation), Math.cos(azimuth) * 78 * Math.cos(elevation));
     figure.lookAt(0, 0, 0);
@@ -142,10 +142,20 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
   for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; mesh(round, stone[i % 3], -6.4 + Math.sin(a) * 1.8, .1, 5.4 + Math.cos(a) * 1.8, .28, .16, .28); }
   for (const [dx, dz] of [[-.5, .3], [.6, -.4], [.1, .8]]) mesh(drum(.26, .26, .03, 12), leaf[1], -6.4 + dx, .09, 5.4 + dz);
   mesh(box, wood, 6.4, .5, 4, .8, .12, 2.2); mesh(box, wood, 6.8, .95, 4, .12, .6, 2.2); for (const dz of [-.9, .9]) mesh(box, dark, 6.4, .25, 4 + dz, .7, .5, .14);
-  for (let i = 0; i < 26; i++) {
-    const a = i / 26 * TAU, r = 15.5 + 5 * hash2(i, 51), x = Math.sin(a) * r, z = Math.cos(a) * r, s = 1 + .5 * hash2(i, 52);
-    if (z < R.wall) continue;
-    mesh(drum(.16, .26, 1.5, 7), dark, x, .75 * s, z, s, s, s); for (const [dx, dy, k] of [[0, 2.1, 1.1], [.6, 1.7, .75], [-.55, 1.8, .7]]) mesh(round, leaf[i % 2], x + dx * s, dy * s, z, k * s, k * s * .9, k * s);
+  // A thick wood all round, with tall pines, so no bare meadow shows beyond the hedge.
+  const needles = [matte(0x2f5a44), matte(0x386a4c)];
+  for (const [ring, [count, near]] of [[46, 12.6], [54, 16], [64, 20.5], [70, 26]].entries()) {
+    for (let i = 0; i < count; i++) {
+      const a = (i + .5 * (ring % 2) + .3 * hash2(i, ring + 51)) / count * TAU, r = near + 2.4 * hash2(i, ring + 61), x = Math.sin(a) * r, z = Math.cos(a) * r, s = .9 + .5 * hash2(i, ring + 71) + .12 * ring;
+      if (z < R.wall - .8 && z > R.wall - 3) continue;
+      if ((i + ring) % 3 === 0) { // a tall pine
+        mesh(drum(.12, .18, 1, 6), dark, x, .5 * s, z, s, s, s);
+        for (const [y, w, h] of [[1.7, 1.25, 2], [2.8, .98, 1.8], [3.85, .68, 1.5]]) mesh(new THREE.ConeGeometry(w, h, 8), needles[i % 2], x, y * s, z, s, s, s);
+      } else {
+        mesh(drum(.16, .24, 1.4, 6), dark, x, .7 * s, z, s, s, s);
+        for (const [dx, dy, k] of [[0, 2, 1.3], [.7, 1.4, .95], [-.7, 1.5, .9]]) mesh(round, leaf[(i + ring) % 2], x + dx * s, dy * s, z, k * s, k * s * .95, k * s);
+      }
+    }
   }
 
   let time = 0;
