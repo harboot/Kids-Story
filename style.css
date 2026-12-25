@@ -370,7 +370,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* AR Phase 4: controls are independent of story navigation. */
 #ar-overlay [hidden] { display: none !important; }
 #ar-message { bottom: auto; top: max(32px, calc(12px + env(safe-area-inset-top))); max-width: min(65vw, 420px); pointer-events: none; }
-.ar-tools { position: absolute; bottom: calc(60px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; }
+.ar-tools { position: absolute; bottom: calc(100px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; }
 .ar-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: 94vw; }
 .ar-tools button {
   border: 1px solid #ffffff65; border-radius: 14px; background: rgba(10,37,49,.91); color: white;
@@ -394,4 +394,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #ar-debug { position: absolute; margin: 0; top: max(104px, calc(84px + env(safe-area-inset-top))); left: 12px; max-width: calc(100% - 24px); background: #102631e8; color: #fff; font: 12px/1.4 monospace; padding: 6px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; }
 
 /* The watermark belongs to the XR DOM overlay, so it remains in native screenshots. */
-#ar-watermark { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(80px, 15vw, 118px); max-height: 40px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
+#ar-watermark { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
