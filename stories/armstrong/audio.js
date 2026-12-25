@@ -53,6 +53,12 @@ export const SOUNDS = Object.freeze({
   hop: [0, .34, .68].map(at => tone(60, 79, .18, .03, at, .008)),
   jet: [...engine(52, 62, 1.6, .024), noise(70, 82, 1.6, .02, 0, .8, .4)],
   stars: bell([79, 84, 88, 91, 96, 91, 88], .016, { step: .28, duration: 1.2 }),
+  dock: [tone(45, 40, .25, .036, 0, .005), noise(70, 50, .18, .03, 0, 1, .004), ...bell([72, 79, 84], .022, { step: .12, duration: .6 }).map(([pitch, options, at]) => [pitch, options, at + .35])],
+  spin: [...engine(52, 74, 3, .022), noise(60, 82, 3, .016, 0, .7, .8)],
+  thrust: [0, .4, .8, 1.2].flatMap(at => [noise(74, 62, .28, .03, at, .9, .02)]),
+  buttons: [0, .2, .4, .7].map((at, i) => tone(76 + i * 3, 76 + i * 3, .08, .026, at, .004)),
+  radiotalk: Array.from({ length: 8 }, (_, i) => tone(64 + i * 5 % 9, 66 + i * 3 % 7, .1, .016, i * .14, .01)),
+  comet: [noise(90, 66, 1.6, .02, 0, .7, .4), ...bell([91, 96], .014, { step: .2, duration: .8 })],
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

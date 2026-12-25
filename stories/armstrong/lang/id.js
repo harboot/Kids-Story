@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Neil bekerja di toko untuk membayar pelajaran terbang. Di usia enam belas ia bisa menerbangkan pesawat, tetapi belum bisa menyetir mobil!' },
     'rocket-plane': { title: 'Pesawat Roket',
       text: 'Wus! Neil menerbangkan pesawat roket sangat tinggi, sampai langit menjadi gelap.' },
+    gemini: { title: 'Pesawat yang Berputar',
+      text: 'Dua pesawat luar angkasa bergandengan. Lalu semuanya berputar-putar! Neil tetap tenang dan menghentikannya.' },
   },
 });

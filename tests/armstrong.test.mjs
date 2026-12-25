@@ -10,12 +10,13 @@ import { ROOM } from '../stories/armstrong/bedroom.js';
 import { MODEL_INTRO, MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRICK_CINEMATICS as MODEL_CINEMATICS, roomGround } from '../stories/armstrong/model-planes-scene.js';
 import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO, WINGS_POSE, WINGS_STEPS as WS, champAt, openTownGround, townGround } from '../stories/armstrong/wings-scene.js';
 import { ROCKET_INTRO, ROCKET_POSE, ROCKET_STEPS as RS, TRICKS as ROCKET_TRICKS, TRICK_CINEMATICS as ROCKET_CINEMATICS, dryGround, openDryGround, rocketAt } from '../stories/armstrong/rocket-scene.js';
+import { GEMINI_INTRO, GEMINI_POSE, GEMINI_STEPS as GS, TRICKS as GEMINI_TRICKS, TRICK_CINEMATICS as GEMINI_CINEMATICS, spinAt } from '../stories/armstrong/gemini-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet)$/ });
 checkMergeSafety(story);
-for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane']) checkColorMerge(story, id);
+for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
   assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
@@ -158,6 +159,37 @@ test('rocket-plane: the fly-past, the dark sky and the Moon take turns, and all 
     let flew = false, dark = 0; for (let i = 0; i < Math.round(ROCKET_TRICKS[name].end * 10) - 5; i++) { b.run(.1); flew ||= mother.visible; dark = Math.max(dark, night.material.opacity); if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.equal(flew, name === 'carrier'); assert.equal(dark > .9, name === 'sky');
     b.run(1.2); assert.ok(!mother.visible && plane.position.distanceTo(home) < .01 && !night.visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`gemini: the camera glides round the spaceship (scale ${scale})`, () => {
+  for (const plan of [GEMINI_INTRO, ...Object.values(GEMINI_CINEMATICS)]) assertCameraClear(plan, () => -20, 40, scale, GEMINI_POSE);
+});
+
+test('gemini: the two ships join, spin, and Neil stops them; twice', () => {
+  const b = open(4), pair = b.find('Spinning pair'), agena = b.find('Agena');
+  for (let t = 0, last = 0; t < GS.settle; t += 1 / 60) { const turn = spinAt(t); assert.ok(turn - last < .09 && turn >= last - 1e-9, `calm at ${t}`); last = turn; }
+  assert.ok(Math.abs(spinAt(GS.settle) - Math.PI * 6) < 1e-6);
+  for (let play = 0; play < 2; play++) {
+    b.run(1); assert.ok(agena.position.x > 5 && pair.rotation.z === 0, 'the stage is still coming');
+    b.run(2.2); assert.ok(Math.abs(agena.position.x - 3.1) < .1, 'docked');
+    let turned = 0; for (let i = 0; i < 40; i++) { b.run(.1); turned = Math.max(turned, Math.abs(pair.rotation.z)); } assert.ok(turned > 2, 'spinning');
+    b.run(GS.settle - 7.2 + .2); assert.ok(Math.abs(pair.rotation.z) < 1e-6 && Math.abs(pair.rotation.x) < 1e-6);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('gemini: floating, a twirl and the Moon take turns, and everything settles again', () => {
+  const b = open(4), hero = b.target('neil'), neil = b.find('Neil'), pair = b.find('Spinning pair');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(GS.settle + 1);
+  for (const name of [...GEMINI_TRICKS.order, GEMINI_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), GEMINI_CINEMATICS[name]); hero.onTap({});
+    let up = 0, turned = 0; for (let i = 0; i < GEMINI_TRICKS[name].end * 10 - 5; i++) { b.run(.1); up = Math.max(up, neil.position.y); turned = Math.max(turned, Math.abs(pair.rotation.z)); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(up > .3, name === 'float'); assert.equal(turned > 2, name === 'twirl');
+    b.run(1.2); assert.ok(Math.abs(neil.position.y) < .01 && Math.abs(pair.rotation.z) < 1e-6);
   }
   b.loader.unload();
 });

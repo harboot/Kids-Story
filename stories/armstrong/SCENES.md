@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, tester = Neil berbaju terbang perak di scene 4, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
+- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, student = Neil 16 tahun di scene 3, tester = Neil berbaju terbang perak di scene 4, astronaut = Neil di scene 5, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
   Ayah lebih tinggi dari Neil (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
@@ -56,6 +56,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Selama menggantung, kamera melihat sedikit dari bawah dan gondola mesin dipasang tinggi, supaya Neil tidak pernah tertutup.
 - Pesawat roket tidak bisa lepas landas sendiri: permainan `carrier` menampilkan keduanya terbang lewat.
 
+### Scene 5: The Spinning Spaceship (`gemini`)
+
+- 16 Maret 1966, di orbit: kapsul dua kursi (terbuka di sisi dekat, `gemini.js`) bergandengan dengan Agena, berputar, lalu Neil menghentikannya. David Scott ikut.
+- Neil, David, kapsul, dan Agena adalah anak `Craft`; `Spinning pair` memutarnya. `spinAt(t)` memberi tepat tiga putaran dan berhenti tegak.
+- Cangkang kapsul hanya di sisi jauh (-z) supaya astronaut tidak tertutup.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 6 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
