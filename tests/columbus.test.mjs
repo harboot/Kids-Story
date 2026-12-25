@@ -5,18 +5,19 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/columbus/music.js';
 import { HARBOUR_INTRO, HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
+import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'christopher', scenery: /^(susanna|domenico|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
   for (const plan of [HARBOUR_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, harbourGround, 30, scale, HARBOUR_POSE);
 });
 
-function open() {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name);
+function open(index = 0) {
+  const { loader, scene } = buildScene(story.load().sceneFactories, index), find = name => scene.scene.getObjectByName(name);
   return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
 }
 
@@ -42,6 +43,37 @@ test('harbour: the toy boat, the gulls and the call to the ship take turns, and 
     assert.equal(hero.cinematic(), null, 'a tap meanwhile does not start the next one');
     b.run(TRICKS[name].end - 3.5 + .1); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, `${name}: ${thing} is put away`);
     b.run(1);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`shore: the cameras clear the sea, the village and everybody else (scale ${scale})`, () => {
+  for (const plan of [SHORE_INTRO, ...Object.values(SHORE_CINEMATICS)]) assertCameraClear(plan, shoreGround, 30, scale, SHORE_POSE);
+});
+
+test('shore: the ship goes down, he swims to the sand with his plank, and stands in the middle; twice', () => {
+  const b = open(1), man = b.find('Christopher'), plank = b.find('Plank'), wreck = b.find('Wreck hull');
+  for (let play = 0; play < 2; play++) {
+    b.run(.1); const high = wreck.position.y;
+    b.run(3); assert.ok(man.position.z < -9 && man.position.y < -1, 'he is far out, deep in the water');
+    assert.ok(plank.position.distanceTo(man.position) < 2.5, 'holding on to the plank');
+    b.run(SS.settle);
+    assert.ok(wreck.position.y < high - 1, 'the ship has gone down');
+    assert.ok(Math.hypot(man.position.x, man.position.z) < .02 && Math.abs(man.position.y) < .01 && man.rotation.x === 0);
+    assert.ok(Math.hypot(plank.position.x - SHORE_LAYOUT.plank.x, plank.position.z - SHORE_LAYOUT.plank.z) < .01);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('shore: shaking dry, the dolphin and the plank take turns', () => {
+  const b = open(1), hero = b.target('columbus');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(SS.settle + 1);
+  for (const name of [...SHORE_TRICKS.order, SHORE_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), SHORE_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(b.find('Plank').position.y > 1.5, name === 'plank', name);
+    b.run(SHORE_TRICKS[name].end - 2); assert.ok(b.find('Plank').position.y < .2, `${name}: the plank is back on the sand`);
   }
   b.loader.unload();
 });
