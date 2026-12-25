@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Pesawat luncur itu belum terbang cukup baik. Jadi mereka membuat angin di dalam kotak dan menguji banyak sayap mungil. Mana yang paling baik?' },
     'first-flight': { title: 'Dua Belas Detik!',
       text: 'Orville berbaring di atas Flyer dan mesinnya menderu. Pesawat itu terangkat dari tanah! Dua belas detik, dan dunia pun berubah.' },
+    circle: { title: 'Berputar di Padang Sapi',
+      text: 'Tolong minggir dulu, sapi! Sekarang kakak beradik itu belajar berbelok. Mereka berputar, satu lingkaran besar di langit.' },
   },
 });

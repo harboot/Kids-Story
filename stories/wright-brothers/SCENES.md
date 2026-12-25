@@ -39,6 +39,7 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `workshop.js` — bengkel malam musim gugur (`workshopGround`), mesin bensin dengan poros dan sabuk; topi dan kertas ikut angin terowongan.
 - `flyer.js` — `createFlyer`: Flyer 1903 (`FLYER`), depan = +z; baling-baling adalah mesh bernama karena berputar cepat.
 - `flats.js` — pasir Kill Devil Hills, rel peluncur (`RAIL`, `railSpot(s, side)`), dua gudang kayu, kain tanda, pengukur angin.
+- `prairie.js` — padang Huffman (`CIRCLE`, `prairieGround`), menara katapel, pagar, sarang burung, sarang lebah, trem.
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -85,6 +86,11 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Orville anak dari Flyer (tengkurap). Wilbur berlari di samping ujung sayap. Ketukan cerita: Flyer dibawa kembali lalu terbang lagi.
 - Kamera foto John Daniels adalah target ketuk sendiri (`camera`).
 
+### Scene 8: Around the Cow Field (`circle`)
+
+- Flyer mengikuti lingkaran `CIRCLE`, mulai dan selesai di truknya. Sapi (`COWS`) digiring ke tepi dulu.
+- `hold` baru kembali ke 0 pada `b + edge`: jendela sorak harus selesai sebelum jam adegan habis.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 9 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

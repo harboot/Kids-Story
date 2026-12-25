@@ -92,4 +92,11 @@ export const MUSIC = Object.freeze({
     play(RISE4, lead('accordion', .4), lead('glockenspiel', .14, { pan: .35 }), strum(.28), bass(.54), drum(.16)),
     play(RISE, lead('fiddle', .44), lead('mandolin', .3, { pan: -.3 }), oomPah3('guitar', .3), pad(.14), bass3(.52), tambourine3(.09)),
   ] }),
+  circle: piece({ beat: .31, sections: [
+    play(SUMMER, lead('accordion', .38), oomPah3('guitar', .28), bass3(.44)),
+    play(SUMMER, lead('fiddle', .4), second('accordion', .12), oomPah3('mandolin', .24), pad(.12), bass3(.46)),
+    play(RISE, lead('whistle', .34), oomPah3('guitar', .28), bass3(.46), tambourine3(.07)),
+    play(SUMMER, lead('clarinet', .4), lead('glockenspiel', .1, { pan: .35 }), oomPah3('guitar', .26), pad(.12), bass3(.46)),
+    play(RISE, lead('fiddle', .42), lead('mandolin', .3, { pan: -.3 }), oomPah3('guitar', .3), pad(.12), bass3(.5), tambourine3(.09)),
+  ] }),
 });
