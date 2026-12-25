@@ -7,10 +7,12 @@ import { KITCHEN } from '../stories/good-habits/kitchen.js';
 import { MUSIC } from '../stories/good-habits/music.js';
 import { MORNING_INTRO, MORNING_LAYOUT as ML, MORNING_POSE, MORNING_STEPS as S, TRICKS, TRICK_CINEMATICS, morningGround } from '../stories/good-habits/morning-scene.js';
 import { BREAKFAST_INTRO, BREAKFAST_LAYOUT as BL, BREAKFAST_POSE, BREAKFAST_STEPS as BS, TASTES, TASTE_CINEMATICS, breakfastGround } from '../stories/good-habits/breakfast-scene.js';
+import { BRUSH_INTRO, BRUSH_LAYOUT as RL, BRUSH_POSE, BRUSH_STEPS as RS, TRICKS as BRUSH_TRICKS, TRICK_CINEMATICS as BRUSH_CINEMATICS, brushGround } from '../stories/good-habits/brush-scene.js';
+import { BATHROOM } from '../stories/good-habits/bathroom.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -97,6 +99,36 @@ test('breakfast: carrot, broccoli and dragon fruit take turns, and his wool is m
     b.run(1.2); assert.ok(b.find({ carrot: 'Big carrot', broccoli: 'Big broccoli', dragonfruit: 'Big dragon fruit' }[name]).visible, name);
     b.run(3.3); assert.equal(wool.getHex(), TASTES.tints[name]); assert.equal(sprout.scale.x > 2.5, name === 'broccoli'); assert.equal(momo.position.y > 1.1, name === 'dragonfruit'); assert.equal(hero.cinematic(), null);
     b.run(TASTES.end - 4.5 + .4); assert.ok(wool.getHex() === mint && momo.position.length() < .01 && Math.abs(sprout.scale.x - 1) < .01);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`brush: the cameras stay inside the bathroom (scale ${scale})`, () => {
+  for (const plan of [BRUSH_INTRO, ...Object.values(BRUSH_CINEMATICS)]) assertCameraClear(plan, brushGround, BATHROOM.front + 5, scale, BRUSH_POSE);
+});
+
+test('brush: first his hair, then his teeth, foam, a rinse, a shining smile and the third flower; twice', () => {
+  const b = open(2), momo = b.find('Momo'), kirana = b.find('Kirana'), brush = b.find('Momo toothbrush'), foam = b.find('Momo foam'), grin = b.find('Momo grin');
+  for (let play = 0; play < 2; play++) {
+    b.run(1.5); assert.ok(brush.visible && brush.position.y > 1.4 && !foam.visible, 'in his hair'); assert.ok(Math.hypot(momo.position.x - RL.basin[0], momo.position.z - RL.basin[1]) < .01);
+    b.run(7); assert.ok(brush.visible && brush.position.y < .9 && foam.visible && b.find('Kirana toothbrush').visible, 'now his teeth'); assert.ok(Math.hypot(momo.position.x, momo.position.z) < .02);
+    b.run(RS.shine[0] + .6 - 8.5); assert.ok(grin.visible && !foam.visible && !brush.visible, 'clean');
+    b.run(RS.settle - RS.shine[0] - .6 + .1); assert.ok(b.find('Momo flower 3').visible && !b.find('Momo flower 4').visible && !grin.visible && !b.find('Kirana toothbrush').visible);
+    assert.ok(Math.hypot(kirana.position.x - RL.kirana.x, kirana.position.z - RL.kirana.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('brush: the beard, the giant bubble and the shining smile take turns, and he is clean again', () => {
+  const b = open(2), hero = b.target('momo'), momo = b.find('Momo'), foam = b.find('Momo foam'), bubble = b.find('Giant bubble');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(RS.settle + 1);
+  for (const name of [...BRUSH_TRICKS.order, BRUSH_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), BRUSH_CINEMATICS[name]); hero.onTap({});
+    let high = 0, beard = 0, shone = false; for (let i = 0; i < BRUSH_TRICKS[name].end * 10 - 5; i++) { b.run(.1); high = Math.max(high, momo.position.y); beard = Math.max(beard, foam.visible ? foam.scale.x : 0); shone ||= b.find('Momo grin').visible && b.find('Hand mirror').visible; if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(beard > .9, name === 'beard'); assert.equal(high > 1.2, name === 'bubble'); assert.equal(shone, name === 'shine');
+    b.run(1); assert.ok(momo.position.length() < .01 && !foam.visible && !bubble.visible && !b.find('Momo toothbrush').visible && !b.find('Hand mirror').visible);
   }
   b.loader.unload();
 });

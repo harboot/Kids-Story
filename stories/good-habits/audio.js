@@ -40,6 +40,17 @@ export const SOUNDS = Object.freeze({
   fridge: [noise(52, 60, .3, .03, 0, .8, .02), ...bell([76, 81, 84], .02, { step: .14, duration: .6 }).map(([pitch, options, at]) => [pitch, options, at + .3])],
   chirp: [0, .2, .5, .7, .9].map(at => tone(91, 97, .09, .02, at, .008)),
   tea: [tone(79, 88, .8, .018, 0, .3), ...Array.from({ length: 6 }, (_, i) => tone(70 + i * 2, 74 + i * 2, .08, .018, .8 + i * .1, .006))],
+  scrub: Array.from({ length: 12 }, (_, i) => noise(80 + i % 2 * 5, 76 + i % 2 * 5, .13, .022, i * .17, 1.3, .03)),
+  comb: [0, .34, .68].map(at => noise(70, 80, .26, .022, at, .9, .06)),
+  squeeze: [tone(52, 66, .3, .028, 0, .05), noise(62, 70, .24, .02, .06, .8, .05)],
+  gargle: [...Array.from({ length: 11 }, (_, i) => tone(50 + i % 3 * 4, 56 + i % 3 * 4, .07, .024, i * .08, .01)), noise(72, 54, .5, .024, .95, .8, .02)],
+  shine: bell([84, 88, 91, 96, 100], .022, { step: .09, duration: .9 }),
+  duck: [0, .3, .5].map(at => tone(76, 70, .13, .03, at, .01)),
+  shower: [noise(78, 80, 1.8, .024, 0, .6, .2)],
+  washer: [...Array.from({ length: 8 }, (_, i) => tone(43 + i % 2 * 2, 44 + i % 2 * 2, .2, .024, i * .2, .04)), noise(58, 64, 1.7, .016, 0, .6, .3)],
+  ribbit: [0, .16, .6, .76].map((at, i) => tone(i % 2 ? 62 : 55, i % 2 ? 57 : 60, .14, .03, at, .01)),
+  spout: [noise(60, 86, .5, .028, 0, .8, .05), ...bell([79, 84, 88], .016, { step: .16, duration: .5 }).map(([pitch, options, at]) => [pitch, options, at + .4])],
+  spring: [tone(48, 68, .2, .03, 0, .008), tone(68, 54, .26, .024, .2, .02), tone(54, 62, .2, .018, .46, .02)],
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 
