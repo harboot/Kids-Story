@@ -36,6 +36,31 @@ Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
 (`core/story-sound.js`).
 
+### Thumbnail artwork
+
+- **Show one story moment.** Pick one main character or subject and one recognizable
+  action. Keep the face, pose, and signature prop large enough to read on a two-column
+  phone gallery. Supporting characters are welcome when they help explain that moment.
+- **Use the game as the visual reference.** Prefer a screenshot from the actual scene.
+  Look at a few angles and choose the one that best shows the action. If a browser
+  capture is unavailable, consult the scene and model files for the character design,
+  costume, palette, props, and setting. The finished image is an original illustration
+  of that moment in the game's faceted low-poly 3D style. Use clear silhouettes,
+  readable lighting, and one or two distinctive background details.
+- **Compose for the card.** Keep faces and key props clear of the edges. Reserve a
+  quiet area in the lower right for the category badge. Leave titles, logos, badges,
+  watermarks, and game HUD out of the image. The gallery supplies the localized title
+  and category label.
+- **Export and check.** Save as `stories/<id>/thumbnail.webp`, 480 × 270 (16:9), and
+  reference it in `story.js`. Preview the actual Choose Story card in a two-column
+  portrait layout with its category label. Check that the main action is readable at
+  card size, the badge leaves the focal details visible, and the colors work with
+  neighboring cards. Regenerate `sw.js` with `node scripts/generate-sw.mjs` after
+  changing the artwork and run `node --test tests/pwa.test.mjs tests/story-picker.test.mjs`.
+
+References in the catalog include Jack climbing the beanstalk, the explorer meeting
+Triceratops, Nezha sweeping his sash over the Eastern Sea, and Thor raising Mjolnir.
+
 ### SCENES.md
 
 Every story uses these sections, in this order; leave out the ones with nothing to say.
