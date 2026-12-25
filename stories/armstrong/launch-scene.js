@@ -48,9 +48,9 @@ export const LAUNCH_INTRO = Object.freeze({
   ],
 });
 export const TRICKS = Object.freeze({ order: Object.freeze(['float', 'cheer', 'moon']),
-  float: Object.freeze({ end: 8.6, rise: [.4, 6.2], wave: [2, 5], cheer: [6.6, 7.6] }),
-  cheer: Object.freeze({ end: 8.6, turn: [0, 6.4], point: [.6, 3], crowd: [1.6, 6], cheer: [6.6, 7.6] }),
-  moon: Object.freeze({ end: 8.2, turn: [0, 6], wave: [.8, 3.4], wink: [2.2, 5.8], cheer: [4.6, 6.2] }) });
+  float: Object.freeze({ end: 8.6, rise: [.4, 5], wave: [2, 5], cheer: [6, 7] }),
+  cheer: Object.freeze({ end: 8.6, turn: [0, 6.4], point: [.6, 3], crowd: [1.6, 6], cheer: [6, 7] }),
+  moon: Object.freeze({ end: 8.2, turn: [0, 6], wave: [.8, 3.4], wink: [2.2, 5.8], cheer: [4.8, 6.4] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
   float: view(8.8, { t: 1.8, look: [0, 2, 0], angle: .28, distance: 7.4, height: .5 }, { t: 6.2, look: [0, 2, 0], angle: -.22, distance: 7.4, height: .4 }),
@@ -132,7 +132,7 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
 
   function work(n) {
     if (n >= TRICKS[now].end) { trick.stop(); return; }
-    const I = TRICKS[now], cheer = hold(n, I.cheer, .65);
+    const I = TRICKS[now], cheer = hold(n, I.cheer, 1.7);
     crew.forEach((person, i) => Object.assign(person.travel, { weight: 1, x: L.crew[i][0], z: L.crew[i][1], yaw: [.08, .2, -.18][i], cheer }));
     const back = window => smooth(part(n, [window[0], window[0] + 1])) * (1 - smooth(part(n, [window[1], window[1] + 1])));
     if (now === 'float') {
@@ -141,7 +141,7 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
     } else if (now === 'cheer') { // look, there goes the rocket! everybody on the shore cheers
       friends.state.cheer = hold(n, I.crowd, .8);
       const toPad = Math.atan2(PX, PZ);
-      crew.forEach((person, i) => { const own = [.08, .2, -.18][i]; Object.assign(person.travel, { yaw: own + (toPad - own) * back(I.turn) * .8, point: hold(n, I.point, .7) }); });
+      crew.forEach((person, i) => { const own = [.08, .2, -.18][i]; Object.assign(person.travel, { yaw: own + (toPad - own) * back(I.turn) * .8, point: i ? 0 : hold(n, I.point, 1.1) }); });
       if (trick.passed(I.point[0])) sound('blast');
       if (trick.passed(I.crowd[0])) { sound('cheer'); crowd.targets.forEach((entry, i) => { if (i % 2) entry.onTap(); }); }
     } else {
