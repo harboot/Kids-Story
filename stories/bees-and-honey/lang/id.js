@@ -2,6 +2,7 @@
 export default Object.freeze({
   title: 'Lebah dan Madu',
   canvasLabel: 'Cerita interaktif 3D Lebah dan Madu',
+  ar: { character: 'sarang lebah', place: 'Taruh Sarang' },
   scenes: {
     morning: { title: 'Selamat Pagi, Sarang!',
       text: 'Bzz, bzz! Matahari mengintip ke dalam sarang dan Bibi si lebah kecil pun bangun. Selamat pagi, Ratu Lebah!' },
@@ -23,5 +24,42 @@ export default Object.freeze({
       text: 'Madunya sudah jadi. Bibi menutup kamar kecil bersegi enam itu dengan tutup dari lilin.' },
     breakfast: { title: 'Sarapan Manis',
       text: 'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Roti dengan madu, nyam! Terima kasih, Bibi!' },
+  },
+  reading: {
+    title: 'Lebah dan Madu',
+    sections: [
+      { heading: 'Dunia yang luas dan cerah', paragraphs: [
+        'Suatu pagi yang cerah, seekor lebah kecil bernama Bibi bangun di sarangnya di pohon tua. Ia menyapa sang Ratu, meregangkan sayap, lalu terbang keluar untuk pertama kalinya.',
+        'Ia menemukan bunga selebar lantai dansa. Sluurp! Bibi mengisap nektar yang manis sampai perut madunya penuh.',
+      ] },
+      { heading: 'Debu emas dan sebuah tarian', paragraphs: [
+        'Debu kuning menempel di bulu dan kakinya. Itu serbuk sari! Bibi membawanya dari bunga ke bunga, dan itu membantu apel tumbuh.',
+        'Di rumah, Bibi menari dan bergoyang. "Bunganya ada di sebelah sana!" kata tariannya, dan semua saudarinya tahu harus terbang ke mana.',
+      ] },
+      { heading: 'Hujan, lalu pulang', paragraphs: [
+        'Byur! Tetes hujan yang besar berjatuhan, jadi Bibi menunggu di bawah daun yang lebar sampai Matahari kembali.',
+        'Lalu ia memberikan nektarnya kepada saudari-saudarinya. Dari lebah ke lebah, mereka mengopernya dan menyimpannya di kamar kecil bersegi enam.',
+      ] },
+      { heading: 'Nektar berubah menjadi madu', paragraphs: [
+        'Sepanjang malam para lebah mengipaskan sayapnya. Airnya pergi ke udara, dan nektar menjadi kental dan keemasan.',
+        'Ketika madunya sudah jadi, Bibi menutup kamar itu dengan tutup dari lilin, supaya madunya tetap baik.',
+      ] },
+      { heading: 'Terima kasih, lebah!', paragraphs: [
+        'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Seorang anak sarapan roti dengan madu, lalu melambai kepada Bibi.',
+        'Kamu juga bisa menolong lebah. Tanamlah bunga, dan sediakan sedikit air. Kalau melihat lebah sedang bekerja, amati dengan tenang dan jangan terlalu dekat.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Lebah membawa nektar di perut madu yang khusus. Di sana nektar itu tidak dicerna.',
+      'Sebagian besar nektar adalah air, sekitar 70 dari setiap 100 bagian. Di dalam madu, airnya tinggal kurang dari 19 bagian. Karena itulah lebah mengipaskan sayapnya.',
+      'Seekor lebah pekerja hanya membuat sekitar seperdua belas sendok teh madu sepanjang hidupnya.',
+      'Lebah mengunjungi sekitar 2 juta bunga untuk membuat satu pon madu, yaitu sedikit kurang dari setengah kilogram.',
+      'Tarian goyang itu nyata! Tarian itu memberi tahu lebah lain seberapa jauh bunganya, dan ke arah mana.',
+      'Semua lebah pekerja adalah betina. Sang ratu bisa bertelur sampai 2.000 butir dalam sehari.',
+      'Madu adalah makanan yang disimpan lebah untuk musim dingin, ketika hanya ada sedikit bunga.',
+      'Apel, ceri, dan labu perlu dikunjungi serangga seperti lebah, atau burung, supaya bisa tumbuh.',
+      'Madu bukan untuk bayi. Anak harus berumur paling sedikit satu tahun sebelum mencicipinya.',
+    ],
   },
 });
