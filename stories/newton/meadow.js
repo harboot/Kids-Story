@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createChurch, createHouse, houseMaterials } from './house.js';
 import { TAU, createInstances, createPropSet, createReaction, lambert } from './props.js';
 
 // The meadow outside Grantham at night: stars and a moon, sleeping cottages with lit windows,
@@ -35,13 +36,9 @@ export function createMeadow(THREE, scene, kit, { sound = () => {} } = {}) {
   for (let i = 0; i < 150; i++) { const a = hash2(i, 1) * TAU, h = .05 + 1.1 * hash2(i, 2); stars.put(i, [Math.sin(a) * 82 * Math.cos(h), 82 * Math.sin(h), Math.cos(a) * 82 * Math.cos(h)], .16 + .3 * hash2(i, 3)); }
 
   // Cottages with lit windows round the meadow, the church, trees and far hills.
-  const gable = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2);
-  for (const [x, z, yaw] of [[-13, -10, .9], [-5, -16, .2], [9, -14, -.6], [15, -3, -1.4], [-16, 3, 1.5], [12, 11, -2.3], [-9, 14, 2.6]]) {
-    const house = addGroup(THREE, scene, 'Cottage', x, 0, z, yaw);
-    mesh(box, wall, 0, 1.2, 0, 3.4, 2.4, 2.6, house); mesh(gable, roof, 0, 3.05, 0, 3.7, 1.6, 1.75, house).rotation.x = -Math.PI / 2; mesh(box, stone[1], 1.1, 3.6, 0, .5, 1.2, .5, house);
-    for (const wx of [-1, 1]) { mesh(box, lit, wx, 1.4, 1.32, .55, .6, .04, house); mesh(box, dark, wx, 1.4, 1.35, .06, .6, .02, house); } mesh(box, dark, 0, .75, 1.32, .7, 1.5, .05, house);
-  }
-  mesh(box, stone[0], 4, 3, -24, 2.6, 6, 2.6); mesh(new THREE.ConeGeometry(1.4, 7, 8), stone[1], 4, 9.5, -24); mesh(box, lit, 4, 4.2, -22.67, .5, .9, .04);
+  const night = houseMaterials(THREE, kit, { wall: 0xc8b698, roof: 0x7c4234, lit: true });
+  for (const [x, z, yaw] of [[-13, -10, .9], [-5, -16, .2], [9, -14, -.6], [15, -3, -1.4], [-16, 3, 1.5], [12, 11, -2.3], [-9, 14, 2.6]]) createHouse(THREE, scene, kit, night, { name: 'Cottage', x, z, yaw, w: 3.6, h: 2.4, d: 2.8, chimneys: 1 });
+  createChurch(THREE, scene, kit, night, { x: 3, z: -25 });
   for (let i = 0; i < 44; i++) { const a = i / 44 * TAU + .07, r = 19 + 8 * hash2(i, 6), s = 1.2 + 1.1 * hash2(i, 7); mesh(drum(.16, .24, 1.2, 6), dark, Math.sin(a) * r, .6, Math.cos(a) * r); for (const [dx, dy, k] of [[0, 0, 1], [.6, -.4, .7], [-.55, -.3, .7]]) mesh(round, leaf[i % 3], Math.sin(a) * r + dx * s, 1.1 + s + dy * s, Math.cos(a) * r, s * k, s * k, s * k); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, matte(i % 2 ? 0x34604e : 0x2e544a), Math.sin(a) * 46, -1, Math.cos(a) * 46, 15, 5 + 2 * hash2(i, 8), 9); }
 
@@ -56,7 +53,7 @@ export function createMeadow(THREE, scene, kit, { sound = () => {} } = {}) {
   // A well, a haystack with a fork, and a little stall with a spare lantern and twine.
   prop('well', 'Well', R.well, .5, { y: 1.2, radius: 1 }, 'well', object => {
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; for (let row = 0; row < 2; row++) mesh(box, stone[(i + row) % 3], Math.sin(a) * .7, .18 + row * .34, Math.cos(a) * .7, .38, .32, .24, object).rotation.y = a; }
-    mesh(drum(.6, .6, .04, 18), matte(0x24405e), 0, .55, 0, 1, 1, 1, object); for (const s of [-1, 1]) mesh(box, dark, s * .7, 1.2, 0, .14, 1.6, .14, object); mesh(gable, roof, 0, 2.15, 0, 1.8, .5, .75, object).rotation.x = -Math.PI / 2;
+    mesh(drum(.6, .6, .04, 18), matte(0x24405e), 0, .55, 0, 1, 1, 1, object); for (const s of [-1, 1]) mesh(box, dark, s * .7, 1.2, 0, .14, 1.6, .14, object); mesh(new THREE.ConeGeometry(1.05, .65, 4), roof, 0, 2.3, 0, 1, 1, .7, object).rotation.y = Math.PI / 4;
     const bucket = addGroup(THREE, object, 'Well bucket', 0, 1.35, 0); mesh(box, straw, 0, .26, 0, .02, .5, .02, bucket); mesh(drum(.18, .14, .26), wood, 0, -.1, 0, 1, 1, 1, bucket);
     return (amount, time, phase) => { bucket.position.y = 1.35 - .5 * amount * (.5 - .5 * Math.cos(phase * .5)); bucket.rotation.z = .12 * Math.sin(time * 1.3) * (1 + amount); };
   });

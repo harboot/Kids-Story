@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createChurch, createHouse, houseMaterials } from './house.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // A flat lead roof in the market town of Grantham on a windy day, with the roofs, the church
@@ -33,18 +34,13 @@ export function createRooftop(THREE, scene, kit, { sound = () => {} } = {}) {
 
   // The town below: houses with steep roofs, the church and its spire, fields beyond.
   scene.add(createPatternGround(THREE, { size: 110, segments: 80, jitter: .3, name: 'Town ground', y: low, tint: (x, z, h) => (Math.hypot(x, z) < 26 ? pickTone([0xb9a888, 0xaa9a7c, 0xc6b696], h) : pickTone([0x7fae58, 0x92bc62, 0x6c9c4c, 0xc8b860], hash2(Math.floor(x / 7), Math.floor(z / 7)) * .8 + h * .2)) }));
-  const walls = [matte(0xeedcb6), matte(0xd9c29a), matte(0xc98a6a), matte(0xf2e6cc)], tiles = [matte(0xb4523c), matte(0x9a4634), matte(0x6e6a78), matte(0xc4683e)];
-  const gable = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2); // a prism lying along x
+  const paints = [[0xeedcb6, 0xb4523c], [0xd9c29a, 0x9a4634], [0xc98a6a, 0x6e6a78], [0xf2e6cc, 0xc4683e]].map(([wall, roof]) => houseMaterials(THREE, kit, { wall, roof }));
+  const tiles = paints.map(paint => paint.roof);
   for (let i = 0; i < 34; i++) {
     const a = i / 34 * TAU * 2 + .2, r = (i < 17 ? 10 : 17) + 3 * hash2(i, 1), w = 2.6 + 1.6 * hash2(i, 2), h = 2.4 + 2 * hash2(i, 3), d = 2.4 + hash2(i, 4);
-    const house = addGroup(THREE, scene, 'Town house', Math.sin(a) * r, low, Math.cos(a) * r, a + (i % 2) * 1.57);
-    mesh(box, walls[i % 4], 0, h / 2, 0, w, h, d, house); mesh(gable, tiles[i % 4], 0, h + d * .29, 0, w + .2, d * .62, d * .66, house).rotation.x = -Math.PI / 2;
-    mesh(box, dark, -w * .2, h * .55, d / 2 + .02, .5, .7, .05, house); mesh(box, dark, w * .22, .6, d / 2 + .02, .6, 1.2, .05, house); mesh(box, stone[1], w * .3, h + d * .6, 0, .4, 1, .4, house);
+    createHouse(THREE, scene, kit, paints[i % 4], { name: 'Town house', x: Math.sin(a) * r, y: low, z: Math.cos(a) * r, yaw: a + (i % 2) * 1.57, w, h, d, chimneys: 1, detail: false });
   }
-  const church = addGroup(THREE, scene, 'Church', -13, low, -20, .5);
-  mesh(box, stone[0], 4, 3, 0, 8, 6, 4.5, church); mesh(gable, tiles[2], 4, 7.2, 0, 8.2, 2.4, 2.8, church).rotation.x = -Math.PI / 2; mesh(box, stone[2], -1.2, 5.5, 0, 3, 11, 3, church);
-  mesh(new THREE.ConeGeometry(1.6, 9, 8), stone[1], -1.2, 15.5, 0, 1, 1, 1, church); mesh(round, gold, -1.2, 20.1, 0, .22, .22, .22, church);
-  for (const s of [-1, 1]) { mesh(box, dark, -1.2 + s * .6, 8.6, 1.52, .5, 1.2, .05, church); for (let i = 0; i < 3; i++) mesh(box, dark, 2.4 + i * 2, 2.6, s * 2.27, .7, 2, .05, church); }
+  createChurch(THREE, scene, kit, paints[2], { x: -13, y: low, z: -20, yaw: .5 });
   for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = 28 + 7 * hash2(i, 6); if (Math.abs(a - 3.8) < .3) continue; const s = 1.2 + hash2(i, 7); mesh(drum(.15, .2, 1, 6), dark, Math.sin(a) * r, low + .5, Math.cos(a) * r); mesh(round, matte(i % 2 ? 0x5f9446 : 0x78a850), Math.sin(a) * r, low + .8 + s, Math.cos(a) * r, s, s * 1.2, s); }
   // The great windmill the boy watched being built, on its hill.
   const hill = addGroup(THREE, scene, 'Mill hill', 15, low, -24, -.5);
