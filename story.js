@@ -1,3 +1,4 @@
+import { isNarrationOn, primeSpeech } from './core/narration.js';
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 import { storyTitles } from './stories/titles.js';
@@ -207,7 +208,10 @@ async function openStory() {
   if (enter) {
     enter.hidden = false;
     enter.focus({ preventScroll: true });
-    await new Promise(resolve => enter.addEventListener('click', resolve, { once: true }));
+    await new Promise(resolve => enter.addEventListener('click', () => {
+      if (isNarrationOn(location.search)) primeSpeech();
+      resolve();
+    }, { once: true }));
   }
   stopSlideshow();
   screen?.remove();
