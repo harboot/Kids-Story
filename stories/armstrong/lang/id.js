@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Tiga, dua, satu, meluncur! Neil, Buzz, dan Michael naik roket raksasa menuju Bulan.' },
     eagle: { title: 'Eagle Mendarat',
       text: 'Wah, ada batu-batu besar! Neil mengarahkan Eagle ke tempat yang rata. Eagle sudah mendarat!' },
+    'first-step': { title: 'Satu Langkah Kecil',
+      text: 'Neil menjejakkan kaki di Bulan, orang pertama yang melakukannya! “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.”' },
   },
 });

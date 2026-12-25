@@ -14,12 +14,13 @@ import { GEMINI_INTRO, GEMINI_POSE, GEMINI_STEPS as GS, TRICKS as GEMINI_TRICKS,
 import { TRAINER_INTRO, TRAINER_POSE, TRAINER_STEPS as TS, TRICKS as TRAINER_TRICKS, TRICK_CINEMATICS as TRAINER_CINEMATICS, houGround, neilAt, openHouGround, trainerAt } from '../stories/armstrong/trainer-scene.js';
 import { LAUNCH_INTRO, LAUNCH_POSE, LAUNCH_STEPS as LS, TRICKS as LAUNCH_TRICKS, TRICK_CINEMATICS as LAUNCH_CINEMATICS, openCapeGround, rocketHeight } from '../stories/armstrong/launch-scene.js';
 import { EAGLE_INTRO, EAGLE_POSE, EAGLE_STEPS as ES, TRICKS as EAGLE_TRICKS, TRICK_CINEMATICS as EAGLE_CINEMATICS, eagleAt, openEagleGround } from '../stories/armstrong/eagle-scene.js';
+import { STEP_INTRO, STEP_POSE, STEP_STEPS as FS, TRICKS as STEP_TRICKS, TRICK_CINEMATICS as STEP_CINEMATICS, openStepGround, stepAt } from '../stories/armstrong/first-step-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet|trainer|chute|chief|mechanic-\d+|medic|engineer-[ab]|cameraman|waiter|kid-a|ambulance|balloon|sock|longhorn|armadillo|cap|desk|sky-[abc]|buzz|michael|rocket|spotter|mum|dad-watch|girl-flag|grandpa|photographer|cooler|kid-run|kid-chase|sitter|wagon|van|radio|crab|pelican|boat-\d|gulls|scope|eagle|houston|keepsake|columbia|earth|old-lander|dust|meteor)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'neil', scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet|trainer|chute|chief|mechanic-\d+|medic|engineer-[ab]|cameraman|waiter|kid-a|ambulance|balloon|sock|longhorn|armadillo|cap|desk|sky-[abc]|buzz|michael|rocket|spotter|mum|dad-watch|girl-flag|grandpa|photographer|cooler|kid-run|kid-chase|sitter|wagon|van|radio|crab|pelican|boat-\d|gulls|scope|eagle|houston|keepsake|columbia|earth|old-lander|dust|meteor|footprint|flag|rockbox|mirror|tvcam|seismometer)$/ });
 checkMergeSafety(story);
-for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'launch', 'eagle']) checkColorMerge(story, id);
+for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'launch', 'eagle', 'first-step']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
   assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
@@ -282,6 +283,32 @@ test('eagle: the fuel, Columbia and the Earth take turns', () => {
     assert.equal(hero.cinematic(), EAGLE_CINEMATICS[name]); hero.onTap({});
     b.run(1); assert.equal(hero.cinematic(), null);
     b.run(EAGLE_TRICKS[name].end);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`first-step: the cameras clear the gear on the Moon (scale ${scale})`, () => {
+  for (const plan of [STEP_INTRO, ...Object.values(STEP_CINEMATICS)]) assertCameraClear(plan, openStepGround, 30, scale, STEP_POSE);
+});
+
+test('first-step: Neil climbs down, steps into the dust and walks out; twice', () => {
+  const b = open(8), neil = b.find('Neil');
+  for (let last = stepAt(0), t = 0; t < FS.settle; t += 1 / 60) { const at = stepAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .1 && at.y >= -.001, `at ${t}`); last = at; }
+  for (let play = 0; play < 2; play++) {
+    b.run(1); assert.ok(neil.position.y > 1.9);
+    b.run(FS.settle); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(neil.position.y) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('first-step: the hops, the footprint and the Earth take turns', () => {
+  const b = open(8), hero = b.target('neil'), neil = b.find('Neil');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(FS.settle + 1);
+  for (const name of [...STEP_TRICKS.order, STEP_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), STEP_CINEMATICS[name]); hero.onTap({});
+    b.run(STEP_TRICKS[name].end + 1); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(neil.position.y) < .02);
   }
   b.loader.unload();
 });

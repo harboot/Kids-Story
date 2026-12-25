@@ -71,6 +71,8 @@ export const SOUNDS = Object.freeze({
   gull: [0, .32, .7].flatMap(at => [tone(84, 76, .18, .022, at, .02)]),
   horn: [tone(50, 50, .8, .03, 0, .08), tone(57, 57, .8, .022, 0, .08)],
   click: [noise(95, 90, .05, .03, 0, 2, .002), noise(95, 90, .05, .03, .14, 2, .002)],
+  twinkle: bell([88, 93, 96], .014, { step: .12, duration: .5 }),
+  sparkle: bell([84, 88, 91, 96], .013, { step: .1, duration: .45 }),
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

@@ -22,9 +22,10 @@ import { TAU, createInstances } from './props.js';
 // cheers. Every tap on Neil is the next game: he checks the fuel, waves to Michael, looks at the Earth.
 export const EAGLE_STEPS = Object.freeze({ glide: [0, 3], alarm: [2, 3.6], steer: [3, 7.4], down: [6.6, 9.8], touch: 9.8, wave: [10.2, 11.2], cheer: [10, 11.6], settle: 13 });
 const S = EAGLE_STEPS;
+const clamp = u => Math.max(0, Math.min(1, u));
 /** Where the lander is at `t`: high on the left, across the boulders, down at [0, 0, 0]. */
 export function eagleAt(t) {
-  const a = smooth(span(t, S.glide) * .5 + span(t, [0, S.steer[1]]) * .5), d = smooth(span(t, S.down));
+  const a = smooth(clamp(span(t, S.glide)) * .5 + clamp(span(t, [0, S.steer[1]])) * .5), d = smooth(span(t, S.down));
   return { x: -13 * (1 - a), y: 7 * (1 - d) - 1.5 * d * (1 - d), z: -3 * (1 - a) };
 }
 export const openEagleGround = (x, z) => Math.max(moonscapeGround(x, z), eagleFriendsGround(x, z));
@@ -85,7 +86,7 @@ export function createEagleScene({ THREE, scene, audio, reducedMotion = () => fa
   function opening(t) {
     const at = eagleAt(t); eagle.object.position.set(at.x, at.y, at.z);
     eagle.fire = .9 * (1 - smooth(span(t, [S.touch - .2, S.touch + .3]))); eagle.fuel = 1 - .88 * smooth(t / S.touch);
-    puff(span(t, [S.down[1] - 1.4, S.down[1] + 2]));
+    puff(clamp(span(t, [S.down[1] - 1.4, S.down[1] + 2])));
     const cheer = hold(t, S.cheer, .9);
     Object.assign(neil.travel, { weight: 1, x: -.7, z: 0, yaw: .1, point: hold(t, S.alarm, .8), wave: hold(t, S.wave, .8), cheer });
     Object.assign(buzz.travel, { weight: 1, x: 1, z: -.25, yaw: -.15, cheer });
