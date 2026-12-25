@@ -36,6 +36,15 @@ export const LOOKS = Object.freeze({
   // Isaac in old age, and William Stukeley, the friend who wrote down the apple story.
   elder: { name: 'Isaac', height: 2.24, boy: true, gown: 0x2e3a5a, headSize: 1.22, skin: '#e8b898', hair: '#e8e4dc', hairStyle: 'long', eyes: '#5a4a2a', dress: 0x3a4a6a, hem: 0x2e2a30, reactions: ['wave', 'cheer'] },
   stukeley: { name: 'William Stukeley', height: 2.16, man: true, skin: '#eab695', hair: '#6a4a30', hairStyle: 'long', eyes: '#3a5a4a', dress: 0x6a5a3a, hem: 0x3a3228, reactions: ['clap', 'wave'] },
+  // The people about the college court.
+  fellow: { name: 'Student with a friend', height: 2.16, boy: true, gown: 0x2c2a3a, headSize: 1.2, skin: '#e8b08c', hair: '#3a2a1e', eyes: '#3a2a1e', dress: 0x3a5a6a, hem: 0x2a2a30, reactions: ['wave', 'cheer'] },
+  chum: { name: 'Student friend', height: 2.08, boy: true, gown: 0x34303e, headSize: 1.22, skin: '#f4c8a8', hair: '#c89048', hairStyle: 'long', eyes: '#3a5a7a', dress: 0x8a4a3a, hem: 0x3a2e2a, reactions: ['clap', 'wave'] },
+  reader: { name: 'Student reading', height: 2.1, boy: true, gown: 0x2e2a36, headSize: 1.22, skin: '#c8906c', hair: '#241a16', eyes: '#2a1a10', dress: 0x5a7044, hem: 0x34302a, reactions: ['wave', 'cheer'] },
+  gardener: { name: 'Gardener', height: 2.08, man: true, skin: '#d89c74', hair: '#8a8078', eyes: '#4a3a2a', dress: 0x4a7a4a, hem: 0x4a3c2a, hat: 0xc8a060, reactions: ['wave', 'clap'] },
+  cook: { name: 'College cook', height: 2, skin: '#f0bc9c', hair: '#8a4a2a', eyes: '#3a5a4a', dress: 0x9a5040, hem: 0x743a30, apron: 0xfaf6ea, shawl: 0x6a7a9a, reactions: ['clap', 'heart'] },
+  porter: { name: 'Porter', height: 2.14, man: true, skin: '#eab695', hair: '#4a3020', eyes: '#3a2a1a', dress: 0x7a2e3a, hem: 0x2e2a30, hat: 0x241e22, reactions: ['wave', 'clap'] },
+  walkerA: { name: 'Passing master', height: 2.18, man: true, gown: 0x2a3048, skin: '#eab695', hair: '#d8d4cc', eyes: '#3a4a5a', dress: 0x2e3a4a, hem: 0x22262e, hat: 0x1e2028, reactions: ['wave', 'clap'] },
+  walkerB: { name: 'Flower seller', height: 2, skin: '#dca078', hair: '#2e1c14', eyes: '#3a2414', dress: 0x3a7a8a, hem: 0x2a5a68, apron: 0xf4ead2, shawl: 0xe0a040, reactions: ['wave', 'heart'] },
   nurse: { name: 'Neighbour', height: 2.04, skin: '#e2ab86', hair: '#3f2a1e', eyes: '#5a3a20', dress: 0x8e5a4a, hem: 0x6e4236, apron: 0xf4ead2, shawl: 0x5f8a62, reactions: ['wave', 'clap'] },
 });
 

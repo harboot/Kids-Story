@@ -19,7 +19,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill|mill|rainbow|planets)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|oak-1|oak-2|statue|horse|pump|swing|pumpkins|rabbits|hive|picnic|clock|fire|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill|mill|rainbow|planets)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {

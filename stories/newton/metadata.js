@@ -23,7 +23,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'apple',
   title: 'The Falling Apple',
-  text: 'Plop, an apple falls! Why does it always fall down? Does the same pull hold the Moon?',
+  text: 'Plop, an apple falls! Why does it always fall down, and never up?',
 }), Object.freeze({
   id: 'rainbow',
   title: 'A Rainbow in the Room',

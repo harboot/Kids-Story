@@ -6,7 +6,8 @@ import { TAU, createInstances, createPropSet, lambert } from './props.js';
 // with tall windows, striped lawns, the fountain, a bell, flower tubs and pigeons.
 export const COURT = Object.freeze({
   bench: Object.freeze([0, .4]), buttery: Object.freeze([-3.3, -.6]), table: Object.freeze([3.4, -.5]),
-  fountain: Object.freeze([-4.2, -4.6]), bell: Object.freeze([4.2, -4.6]), lamp: Object.freeze([-4.6, 2.6]), gate: -11,
+  fountain: Object.freeze([-4.2, -4.6]), bell: Object.freeze([4.2, -4.6]), lamp: Object.freeze([-4.6, 2.6]), gate: -18,
+  oakLeft: Object.freeze([-9, -9]), oakRight: Object.freeze([9.5, -10]), statue: Object.freeze([-8.5, 1.8]), horse: Object.freeze([9.5, -3.5]), pump: Object.freeze([7.4, 3]), stall: Object.freeze([-9, -2.8]),
 });
 const R = COURT;
 
@@ -17,6 +18,10 @@ export function courtGround(x, z) {
   if (near(R.bell, 1.2)) return 3.6;
   if (near(R.lamp, .6)) return 2.8;
   if (near(R.buttery, 1) || near(R.table, 1.4)) return 1.6;
+  if (near(R.oakLeft, 2.6) || near(R.oakRight, 2.6)) return 5.6;
+  if (near(R.statue, 1.2)) return 3.6;
+  if (near(R.horse, 1.8)) return 2.6;
+  if (near(R.pump, .8) || near(R.stall, 1.3)) return 2.6;
   return 0;
 }
 
@@ -27,22 +32,26 @@ export function createCourt(THREE, scene, kit, { sound = () => {} } = {}) {
 
   scene.add(createPatternGround(THREE, { size: 100, segments: 130, jitter: .08, name: 'Court ground',
     tint: (x, z, h) => {
-      if (Math.abs(x) < 1.3 || Math.abs(z) < 1.6 || Math.abs(x) > 9 || z < -8.6) return pickTone([0xd8c8a4, 0xcbb892, 0xe2d4b2], h);
+      if (Math.abs(x) < 1.3 || Math.abs(z) < 1.6 || Math.abs(x) > 14.5 || z < -14.5 || (Math.abs(z + 8) < .8 && Math.abs(x) < 14.5)) return pickTone([0xd8c8a4, 0xcbb892, 0xe2d4b2], h);
       return pickTone(Math.floor(x * .9) % 2 ? [0x7fb84e, 0x88c056] : [0x93c860, 0x9ccc68], waves(x, z) * .4 + h * .6);
     } }));
 
   // Stone ranges round the court: walls, battlements, tall windows and chimneys.
   const range = (name, x, z, yaw, length, open = false) => {
-    const wall = addGroup(THREE, scene, name, x, 0, z, yaw), n = Math.floor(length / 2.2);
-    mesh(box, stone[0], 0, 2.2, 0, length, 4.4, 1, wall); mesh(box, stone[2], 0, 4.45, .1, length, .2, 1.2, wall); mesh(box, lead, 0, 5, -.2, length, 1, .7, wall);
-    for (let i = 0; i <= length; i++) mesh(box, stone[1], -length / 2 + i, 4.72, .5, .5, .35, .2, wall);
-    for (let i = 0; i < n; i++) { const wx = -length / 2 + (i + .5) * length / n; if (open && Math.abs(wx) < 3.2) continue;
-      for (const y of [1.4, 3.2]) { mesh(box, stone[2], wx, y, .5, .95, 1.25, .08, wall); mesh(box, glass, wx, y, .55, .7, 1.05, .04, wall); mesh(box, white, wx, y, .58, .05, 1.05, .02, wall); mesh(box, white, wx, y, .58, .7, .05, .02, wall); } }
-    for (let i = 1; i < 4; i++) mesh(box, stone[1], -length / 2 + i * length / 4, 5.9, -.2, .5, 1.2, .5, wall);
+    const wall = addGroup(THREE, scene, name, x, 0, z, yaw), n = Math.floor(length / 2.4);
+    mesh(box, stone[0], 0, 3.6, 0, length, 7.2, 1.4, wall); for (const y of [2.6, 4.9, 7.25]) mesh(box, stone[2], 0, y, .15, length, .22, 1.6, wall);
+    mesh(box, stone[1], 0, .35, .75, length, .7, .2, wall);
+    mesh(box, lead, 0, 8, -.4, length, 1.5, .9, wall).rotation.x = -.3;
+    for (let i = 0; i <= length; i += 1.2) mesh(box, stone[1], -length / 2 + i, 7.62, .7, .6, .5, .25, wall);
+    for (let i = 0; i < n; i++) { const wx = -length / 2 + (i + .5) * length / n; if (open && Math.abs(wx) < 5) continue;
+      for (const y of [1.5, 3.8, 6.1]) { mesh(box, stone[2], wx, y, .72, 1.05, 1.45, .08, wall); mesh(box, glass, wx, y, .77, .8, 1.22, .04, wall); mesh(box, white, wx, y, .8, .05, 1.22, .02, wall); mesh(box, white, wx, y, .8, .8, .05, .02, wall); } }
+    for (let i = 0; i <= n; i += 3) { const px = -length / 2 + i * length / n; if (open && Math.abs(px) < 5) continue; mesh(box, stone[1], px, 3.6, .85, .4, 7.2, .35, wall); mesh(new THREE.ConeGeometry(.3, .8, 4), lead, px, 8.3, .7, 1, 1, 1, wall); }
+    for (let i = 1; i < 6; i++) { const cx = -length / 2 + i * length / 6; if (open && Math.abs(cx) < 5) continue; mesh(box, stone[1], cx, 9.2, -.5, .6, 1.8, .6, wall); }
   };
-  range('North range', 0, R.gate, 0, 24, true); range('West range', -12, -1, Math.PI / 2, 20); range('East range', 12, -1, -Math.PI / 2, 20); range('South range', 0, 13, Math.PI, 24);
+  range('North range', 0, R.gate, 0, 40, true); range('West range', -19, -2, Math.PI / 2, 34); range('East range', 19, -2, -Math.PI / 2, 34); range('South range', 0, 21, Math.PI, 40);
   // The great gate: two octagonal turrets, an arched doorway, a clock and a coat of arms.
-  const gate = addGroup(THREE, scene, 'Great gate', 0, 0, R.gate + .3);
+  const gate = addGroup(THREE, scene, 'Great gate', 0, 0, R.gate + .9);
+  gate.scale.setScalar(1.55);
   for (const s of [-1, 1]) { mesh(drum(.9, 1, 7, 8), stone[1], s * 2.3, 3.5, 0, 1, 1, 1, gate); mesh(drum(1.05, 1.05, .25, 8), stone[2], s * 2.3, 7.05, 0, 1, 1, 1, gate); mesh(new THREE.ConeGeometry(.85, 1.5, 8), lead, s * 2.3, 7.9, 0, 1, 1, 1, gate); mesh(round, gold, s * 2.3, 8.75, 0, .13, .13, .13, gate);
     for (const y of [2, 4, 5.8]) mesh(box, glass, s * 2.3, y, .96, .3, .7, .06, gate); }
   mesh(box, stone[0], 0, 4.6, 0, 3.4, 3.4, 1, gate); mesh(box, dark, 0, 1.35, .46, 2, 2.7, .1, gate); mesh(new THREE.CircleGeometry(1, 18, 0, Math.PI), dark, 0, 2.7, .52, 1, 1, 1, gate); mesh(new THREE.TorusGeometry(1.12, .13, 6, 24, Math.PI), stone[2], 0, 2.7, .54, 1, 1, 1, gate);
@@ -51,13 +60,18 @@ export function createCourt(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(box, matte(0xb04038), 0, 4.05, .55, .7, .6, .06, gate); mesh(round, gold, 0, 4.08, .6, .17, .2, .05, gate);
   for (let i = -3; i <= 3; i++) mesh(box, stone[1], i * .5, 6.45, .3, .3, .35, .4, gate);
   // Treetops and roofs beyond the walls.
-  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, r = 19 + 6 * hash2(i, 3), s = 1.6 + hash2(i, 4) * 1.4; mesh(round, leaf[i % 2], Math.sin(a) * r, 4 + hash2(i, 5) * 2, Math.cos(a) * r, s, s * 1.1, s); }
-  for (const [x, z] of [[-15, -12], [15, -14]]) { mesh(box, stone[1], x, 4, z, 2.4, 8, 2.4); mesh(new THREE.ConeGeometry(1.8, 3.6, 4), lead, x, 9.8, z).rotation.y = Math.PI / 4; }
+  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, r = 29 + 7 * hash2(i, 3), s = 1.6 + hash2(i, 4) * 1.4; mesh(round, leaf[i % 2], Math.sin(a) * r, 6 + hash2(i, 5) * 3, Math.cos(a) * r, s, s * 1.1, s); }
+  for (const [x, z] of [[-24, -20], [24, -22]]) { mesh(box, stone[1], x, 4, z, 2.4, 8, 2.4); mesh(new THREE.ConeGeometry(1.8, 3.6, 4), lead, x, 9.8, z).rotation.y = Math.PI / 4; }
+
+  // Round flower beds and low box hedges on the lawns, and stone benches.
+  for (const [bx0, bz0] of [[-5.5, -11.5], [5.5, -11.5], [-12, -12], [12, -12]]) { mesh(drum(1.15, 1.25, .22, 16), wood, bx0, .11, bz0); for (let j = 0; j < 26; j++) { const a = j * 2.4, r = .2 * Math.sqrt(j); mesh(round, leaf[j % 2], bx0 + Math.sin(a) * r, .28, bz0 + Math.cos(a) * r, .16, .12, .16); mesh(round, [matte(0xe8607a), matte(0xf2c14e), white, matte(0x9a7ae0)][j % 4], bx0 + Math.sin(a) * r, .44, bz0 + Math.cos(a) * r, .09, .08, .09); } }
+  for (const s of [-1, 1]) for (let i = 0; i < 12; i++) mesh(round, leaf[i % 2], s * 15.2, .35, -12 + i * 1.5, .45, .45, .75);
+  for (const [x, z, turn] of [[-4.5, -12.8, 0], [4.5, -12.8, 0], [13, -2, Math.PI / 2]]) { const seat = addGroup(THREE, scene, 'Stone bench', x, 0, z, turn); mesh(box, stone[2], 0, .45, 0, 1.7, .12, .55, seat); for (const dx of [-.65, .65]) mesh(box, stone[1], dx, .2, 0, .2, .4, .45, seat); }
 
   // Flower tubs, ivy on the walls and daisies on the lawn.
   const petals = [matte(0xe8607a), matte(0xf2c14e), white, matte(0x9a7ae0)];
-  for (const [i, [x, z]] of [[-1.8, -7.8], [1.8, -7.8], [-8.4, 2.2], [8.4, 2.2], [-8.4, -6.6], [8.4, -6.6]].entries()) { mesh(drum(.38, .28, .55, 10), wood, x, .28, z); for (let j = 0; j < 9; j++) { const a = j * 2.4; mesh(round, leaf[j % 2], x + Math.sin(a) * .22, .62, z + Math.cos(a) * .22, .17, .14, .17); mesh(round, petals[(i + j) % 4], x + Math.sin(a) * .26, .76, z + Math.cos(a) * .26, .08, .07, .08); } }
-  for (let i = 0; i < 150; i++) { const s = i % 2 ? 1 : -1, y = .3 + hash2(i, 7) * 2.8 * hash2(i, 8); mesh(round, leaf[i % 2], s * 11.42, y, -8 + hash2(i, 9) * 14, .1, .2, .2); }
+  for (const [i, [x, z]] of [[-1.8, -7.8], [1.8, -7.8], [-13.5, 2.2], [13.5, 2.2], [-13.5, -7], [13.5, -7], [-3.6, -16], [3.6, -16], [-7, -16], [7, -16]].entries()) { mesh(drum(.38, .28, .55, 10), wood, x, .28, z); for (let j = 0; j < 9; j++) { const a = j * 2.4; mesh(round, leaf[j % 2], x + Math.sin(a) * .22, .62, z + Math.cos(a) * .22, .17, .14, .17); mesh(round, petals[(i + j) % 4], x + Math.sin(a) * .26, .76, z + Math.cos(a) * .26, .08, .07, .08); } }
+  for (let i = 0; i < 150; i++) { const s = i % 2 ? 1 : -1, y = .3 + hash2(i, 7) * 2.8 * hash2(i, 8); mesh(round, leaf[i % 2], s * 18.2, y * 1.6, -13 + hash2(i, 9) * 22, .12, .3, .3); }
   for (let i = 0; i < 90; i++) { const x = (hash2(i, 11) - .5) * 16, z = (hash2(i, 12) - .5) * 16; if (Math.abs(x) < 1.4 || Math.abs(z) < 1.7 || courtGround(x, z)) continue; mesh(round, white, x, .05, z, .05, .03, .05); mesh(round, gold, x, .08, z, .02, .02, .02); }
 
   // The bench, the serving table by the kitchen and the masters' table.
@@ -71,6 +85,40 @@ export function createCourt(THREE, scene, kit, { sound = () => {} } = {}) {
   const [tx, tz] = R.table;
   mesh(drum(.45, .45, .08, 14), wood, tx + 1.05, .42, tz); mesh(drum(.1, .2, .4, 8), dark, tx + 1.05, .2, tz);
   mesh(drum(.04, .1, .26, 8), gold, tx + .45, 1, tz - .2); mesh(round, matte(0xffd060), tx + .45, 1.2, tz - .2, .04, .08, .04);
+
+  // Two old trees, a statue, a horse and cart, the water pump and a bookseller.
+  for (const [i, spot] of [R.oakLeft, R.oakRight].entries()) prop(`oak-${i + 1}`, `Court tree ${i + 1}`, spot, 0, { y: 4, radius: 2 }, 'leaves', object => {
+    mesh(drum(.3, .5, 3, 9), dark, 0, 1.5, 0, 1, 1, 1, object); const crown = addGroup(THREE, object, 'Court tree crown', 0, 4.1, 0);
+    for (const [x, y, z, s] of [[0, .4, 0, 1.6], [-1.2, 0, .2, 1.15], [1.25, .1, -.1, 1.2], [.2, -.2, 1, 1], [-.2, .2, -1, 1.05], [0, 1.5, 0, 1]]) mesh(round, leaf[(s * 10 | 0) % 2], x, y, z, s, s * .85, s, crown);
+    return (amount, time, phase) => { crown.rotation.z = .015 * Math.sin(time * .9 + i) + .05 * amount * Math.sin(phase * .7); };
+  });
+  prop('statue', 'Statue', R.statue, .5, { y: 2.2, radius: 1.1 }, 'wonder', object => {
+    mesh(box, stone[1], 0, .25, 0, 1.4, .5, 1.4, object); mesh(box, stone[0], 0, 1.05, 0, .9, 1.1, .9, object); mesh(box, stone[2], 0, 1.66, 0, 1.1, .14, 1.1, object);
+    const figure = addGroup(THREE, object, 'Stone figure', 0, 1.73, 0); mesh(drum(.18, .42, 1.1, 9), stone[2], 0, .55, 0, 1, 1, 1, figure); mesh(round, stone[2], 0, 1.3, 0, .2, .22, .2, figure); mesh(drum(.23, .23, .09, 10), stone[0], 0, 1.5, 0, 1, 1, 1, figure); mesh(box, stone[0], .34, .85, .1, .14, .5, .14, figure).rotation.z = -1; mesh(round, gold, .62, .98, .1, .12, .12, .12, figure);
+    return (amount, time, phase) => { figure.rotation.y = .5 * amount * Math.sin(phase * .4); };
+  });
+  prop('horse', 'Horse and cart', R.horse, -1.9, { y: 1.3, radius: 1.6 }, 'trot', object => {
+    const hide = matte(0x9a5a34), mane = matte(0x3a2618), sack = matte(0xd8c49a);
+    mesh(round, hide, .9, 1.15, 0, .75, .48, .42, object); for (const [x, z] of [[.45, .22], [.45, -.22], [1.35, .22], [1.35, -.22]]) { mesh(drum(.09, .07, .9, 7), hide, x, .5, z, 1, 1, 1, object); mesh(drum(.1, .11, .12, 8), mane, x, .06, z, 1, 1, 1, object); }
+    const neck = addGroup(THREE, object, 'Horse neck', 1.45, 1.35, 0); mesh(drum(.16, .26, .8, 8), hide, .15, .3, 0, 1, 1, 1, neck).rotation.z = -.6; mesh(round, hide, .46, .68, 0, .34, .2, .18, neck); for (const s of [-1, 1]) { mesh(new THREE.ConeGeometry(.06, .18, 5), hide, .3, .94, s * .1, 1, 1, 1, neck); mesh(round, mane, .55, .74, s * .15, .03, .04, .03, neck); }
+    for (let i = 0; i < 6; i++) mesh(round, mane, -.08 + i * .06, .1 + i * .12, 0, .09, .13, .07, neck);
+    mesh(round, mane, .1, .95, 0, .1, .42, .1, object).rotation.z = -.4;
+    mesh(box, wood, -.85, .85, 0, 1.6, .14, 1.05, object); for (const z of [-.55, .55]) { mesh(box, dark, -.85, 1.1, z, 1.6, .36, .08, object); mesh(new THREE.TorusGeometry(.5, .06, 6, 22), dark, -.85, .55, z * 1.2, 1, 1, 1, object); for (let i = 0; i < 4; i++) mesh(box, wood, -.85, .55, z * 1.2, .05, 1, .05, object).rotation.z = i * Math.PI / 4; mesh(box, dark, .2, .95, z * .7, 1.2, .07, .07, object); }
+    for (const [x, z] of [[-1.3, -.2], [-.8, .2], [-.35, -.15]]) mesh(round, sack, x, 1.15, z, .32, .3, .28, object);
+    return (amount, time, phase) => { neck.rotation.z = .06 * Math.sin(time * 1.3) - .45 * amount * Math.sin(phase * .5) ** 2; };
+  });
+  prop('pump', 'Water pump', R.pump, -.8, { y: 1.1, radius: .9 }, 'well', object => {
+    mesh(drum(.6, .66, .25, 10), stone[1], .35, .12, 0, 1, 1, 1, object); mesh(drum(.5, .5, .04, 10), matte(0x6fb8dc), .35, .26, 0, 1, 1, 1, object); mesh(box, dark, -.25, .85, 0, .26, 1.7, .26, object); mesh(box, lead, .05, 1.25, 0, .45, .1, .1, object); mesh(new THREE.ConeGeometry(.22, .24, 4), lead, -.25, 1.82, 0, 1, 1, 1, object);
+    const handle = addGroup(THREE, object, 'Pump handle', -.35, 1.45, 0); mesh(box, lead, -.3, 0, 0, .65, .07, .07, handle);
+    const drip = addGroup(THREE, object, 'Pump water', .28, 1.15, 0); mesh(drum(.045, .03, .9, 7), matte(0xbfe8ff, { emissive: 0x305070 }), 0, -.42, 0, 1, 1, 1, drip);
+    return (amount, time, phase) => { handle.rotation.z = .55 * amount * Math.sin(phase * .9); drip.visible = amount > .25; drip.scale.set(amount, 1, amount); };
+  });
+  prop('stall', 'Book stall', R.stall, .9, { y: 1.3, radius: 1.2 }, 'page', object => {
+    mesh(box, wood, 0, .8, 0, 1.9, .1, .9, object); for (const x of [-.9, .9]) for (const z of [-.4, .4]) mesh(box, dark, x, 1.15, z, .08, 2.3, .08, object);
+    for (let i = 0; i < 9; i++) mesh(box, i % 2 ? matte(0xc0503c) : matte(0xf4ecd8), -.96 + i * .24, 2.36, .05, .24, .09, 1.2, object).rotation.x = .25;
+    const books = addGroup(THREE, object, 'Stall books', 0, .87, 0); for (let i = 0; i < 11; i++) mesh(box, matte([0x8a3a34, 0x3a5a7a, 0x5a7a3a, 0xa87a30][i % 4]), -.75 + i * .15, .17 + .02 * (i % 3), -.1, .11, .34 + .04 * (i % 3), .26, books); for (let i = 0; i < 3; i++) mesh(box, matte(0x6a4a7a), .5, .04 + i * .08, .25, .34, .07, .24, books);
+    return (amount, time, phase) => { books.position.y = .87 + .18 * amount * Math.sin(phase * .7) ** 2; };
+  });
 
   // The fountain.
   prop('fountain', 'Fountain', R.fountain, 0, { y: 1.3, radius: 1.5 }, 'splash', object => {
