@@ -1,0 +1,34 @@
+import { bell, noise, tone } from '../../core/audio-cues.js';
+import { createCueSound } from '../../core/story-sound.js';
+
+/** One shaken angklung: quick knocks of bamboo on a note and its octave. */
+const angklung = (pitch, at = 0, beats = 5, level = .026) => Array.from({ length: beats }, (_, i) => [tone(pitch, pitch, .13, level * (1 - .08 * i), at + i * .075, .003), tone(pitch + 12, pitch + 12, .1, level * .55, at + i * .075 + .02, .003)]).flat();
+const NOTES = [72, 74, 76, 79, 81];
+
+// Sounds of "Nara's Island Journey".
+export const SOUNDS = Object.freeze({
+  hello: [tone(67, 72, .18, .028), tone(72, 77, .28, .026, .2)],
+  giggle: [0, .16, .32, .48].map((at, i) => tone(80 + i % 2 * 4, 84 + i % 2 * 3, .1, .024, at, .01)),
+  gasp: [tone(64, 76, .35, .024, 0, .08), tone(68, 80, .35, .022, .25, .08)],
+  cheer: bell([67, 71, 74, 79, 83], .024, { step: .13, duration: .45 }),
+  steps: Array.from({ length: 5 }, (_, i) => noise(i % 2 ? 58 : 55, 46, .08, .024, i * .4, 2)),
+  run: Array.from({ length: 9 }, (_, i) => noise(i % 2 ? 60 : 57, 48, .06, .022, i * .19, 1.8, .004)),
+  // The magic door: a rising shimmer, a wooden creak and a soft pop as someone goes through.
+  shimmer: [...bell([72, 76, 79, 84, 88, 91, 96], .02, { step: .1, duration: .7 }), noise(70, 92, .9, .012, 0, .7, .3)],
+  door: [noise(60, 68, .35, .02, 0, 3, .08), tone(62, 67, .35, .012, .05, .08), tone(55, 52, .12, .03, 0, .005)],
+  pop: [tone(60, 84, .16, .034, 0, .006), ...bell([84, 91], .018, { step: .09, duration: .5 }), noise(66, 90, .4, .016, .02, .8, .06)],
+  note1: angklung(NOTES[0], 0, 8), note2: angklung(NOTES[1], 0, 8), note3: angklung(NOTES[2], 0, 8), note4: angklung(NOTES[3], 0, 8), note5: angklung(NOTES[4], 0, 8),
+  // Every angklung together: a little tune over held notes.
+  song: [...[79, 81, 79, 76, 74, 76, 72].flatMap((pitch, i) => angklung(pitch, i * .4, i === 6 ? 8 : 5)), ...[60, 67, 60].flatMap((pitch, i) => angklung(pitch, i * .8, 6, .014))],
+  drums: [0, .3, .45, .75, 1.05, 1.2, 1.5].map((at, i) => tone(i % 3 ? 62 : 48, i % 3 ? 57 : 41, .14, .036, at, .004)).concat([tone(43, 43, 1.6, .034, 1.5, .02), tone(55, 55, 1.2, .012, 1.5, .02)]),
+  bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
+  meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
+  leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],
+  kolecer: Array.from({ length: 12 }, (_, i) => noise(58 + i % 2 * 6, 50, .1, .024, i * .14, 1.4, .02)),
+  hen: [0, .2, .4, .62].map((at, i) => tone(i === 3 ? 82 : 74, i === 3 ? 76 : 71, i === 3 ? .26 : .08, .024, at, .008)).concat([.9, 1.05, 1.2].map(at => tone(98, 102, .06, .014, at, .005))),
+  splash: [0, .45, .9].flatMap(at => [noise(72, 56, .3, .026, at, .8, .01), tone(70, 80, .1, .016, at + .06, .006)]),
+  goat: [0, .1, .2, .3, .4].map((at, i) => tone(71 - i % 2 * 2, 70 - i % 2 * 2, .11, .026, at, .01)),
+  moo: [tone(44, 48, .5, .034, 0, .08), tone(48, 41, .9, .034, .45, .1)],
+});
+
+export const createStorySound = audio => createCueSound(audio, SOUNDS);

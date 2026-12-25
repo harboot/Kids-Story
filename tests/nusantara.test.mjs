@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { storyMetadata } from '../stories/catalog.js';
+import { DOOR } from '../stories/nusantara/door.js';
+import story from '../stories/nusantara/index.js';
+import { MUSIC } from '../stories/nusantara/music.js';
+import { BALL_TIMES, CAT_TIMES, CONCERT, CONCERT_CINEMATIC, IN_AT_A, IN_AT_B, TRIPS, WEST_JAVA_INTRO, WEST_JAVA_LAYOUT as L, WEST_JAVA_POSE, WEST_JAVA_STEPS as S, westJavaGround } from '../stories/nusantara/west-java-scene.js';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
+
+// "Nara's Island Journey" (stories/nusantara/SCENES.md). The heroes are children among
+// grown-ups, so no main character is named for the size check.
+checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo)$/ });
+checkMergeSafety(story);
+checkColorMerge(story, 'west-java');
+test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
+test('a learning story', () => assert.equal(storyMetadata.nusantara.category, 'learning'));
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`west-java: the cameras clear the doors, the stage and the people (scale ${scale})`, () => {
+  for (const plan of [WEST_JAVA_INTRO, IN_AT_A, IN_AT_B, CONCERT_CINEMATIC]) assertCameraClear(plan, westJavaGround, 15, scale, WEST_JAVA_POSE);
+});
+
+/** How far `object` reaches behind the light of the door at `spot` ({ x, z, yaw }), and in front of it. */
+function reach(object, { x, z, yaw }) {
+  let back = 0, front = 0; const p = new THREE.Vector3();
+  object.updateWorldMatrix(true, true);
+  object.traverseVisible(node => {
+    if (!node.isMesh || node.material.visible === false) return;
+    const { position } = node.geometry.attributes;
+    for (let i = 0; i < position.count; i++) { p.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld); const deep = (p.x - x) * Math.sin(yaw) + (p.z - z) * Math.cos(yaw); back = Math.max(back, -deep); front = Math.max(front, deep); }
+  });
+  return { back, front };
+}
+
+test('west-java: Bimo goes in at one door and comes out of the other behind Nara, then she does; nobody shows behind a door', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name);
+  const nara = find('Nara'), bimo = find('Bimo'), door = find('Sun door');
+  const home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  for (let play = 0; play < 2; play++) {
+    let t = 0;
+    const frame = () => {
+      scene.update(1 / 60); t += 1 / 60;
+      if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`);
+      for (const who of [nara, bimo]) for (const spot of [L.doorA, L.doorB]) {
+        const { visible, position } = who, side = (position.x - spot.x) * Math.cos(spot.yaw) - (position.z - spot.z) * Math.sin(spot.yaw), deep = (position.x - spot.x) * Math.sin(spot.yaw) + (position.z - spot.z) * Math.cos(spot.yaw);
+        if (visible && Math.abs(side) < .5 && Math.abs(deep) < .5) { const { back } = reach(who, spot); assert.ok(back < DOOR.depth + .04, `${who.name} sticks out ${(back - DOOR.depth).toFixed(2)} behind the door at ${t.toFixed(2)} s`); }
+      }
+    };
+    const to = time => { while (t < time - 1e-6) frame(); };
+    to(.2); assert.ok(door.scale.x < .05, 'no door yet');
+    to(1.9); assert.ok(door.scale.x > .99 && home(bimo, L.bimo));
+    to(S.bimo + TRIPS.bimo.legs[0].to + .1); assert.ok(!bimo.visible, 'he is gone');
+    to(S.bimo + TRIPS.bimo.legs[1].from + .3); assert.ok(bimo.visible && bimo.position.x > 2, 'he is out of the other door');
+    to(S.surprise[0] + .3); assert.ok(home(bimo, L.bimo) && home(nara, L.nara));
+    to(S.nara + TRIPS.nara.legs[1].from + .3); assert.ok(nara.visible && nara.position.x > 2);
+    to(S.settle + .5); assert.ok(home(nara, L.nara) && home(bimo, L.bimo) && Math.abs(nara.rotation.y - L.nara.yaw) < .02);
+    scene.reset();
+  }
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+test('west-java: Nara’s taps take turns through both doors and the concert; Bimo runs in circles; the ball and the cat go through', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const nara = find('Nara'), bimo = find('Bimo'), held = nara.getObjectByName('Angklung'), leaves = ['Sun door', 'Moon door'].map(name => find(name).getObjectByName('Door leaf'));
+  run(S.settle + .5);
+  for (const [plan, trip, side] of [[IN_AT_A, TRIPS.nara, 1], [IN_AT_B, TRIPS.back, -1]]) {
+    assert.equal(target('nara').cinematic(), plan); target('nara').onTap({});
+    run(trip.legs[1].from + .3); assert.ok(nara.visible && nara.position.x * side > 2, 'out of the other door'); assert.equal(target('nara').cinematic(), null);
+    run(trip.end + .5); assert.ok(Math.hypot(nara.position.x - L.nara.x, nara.position.z - L.nara.z) < .05);
+  }
+  assert.ok(!held.visible); assert.equal(target('nara').cinematic(), CONCERT_CINEMATIC); target('nara').onTap({}); run(4.5); assert.ok(held.visible); run(CONCERT.end); assert.ok(!held.visible);
+  assert.equal(target('nara').cinematic(), IN_AT_A, 'and round again');
+  let seen = 0, was = true; target('bimo').onTap({}); for (let i = 0; i < (TRIPS.circles.end + 1) * 60; i++) { scene.update(1 / 60); if (bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62); if (was && !bimo.visible) seen++; was = bimo.visible; }
+  assert.equal(seen, 3, 'three times through the doors'); assert.ok(Math.hypot(bimo.position.x - L.bimo.x, bimo.position.z - L.bimo.z) < .05);
+  target('ball').onTap({}); run((BALL_TIMES.in + BALL_TIMES.out) / 2); assert.ok(!find('Ball').visible); run(.6); assert.ok(find('Ball').visible && find('Ball').position.x > 1.5); run(4);
+  // Halfway, the tail is still at one door while the head looks out of the other.
+  const cat = find('Cat'), twin = find('Cat at the other door'); target('cat').onTap({}); run((CAT_TIMES.look[0] + CAT_TIMES.look[1]) / 2);
+  assert.ok(cat.visible && twin.visible); for (const [one, spot] of [[cat, L.doorA], [twin, L.doorB]]) { const { back, front } = reach(one, spot); assert.ok(back < DOOR.depth && back > .3 && front > .3, `${one.name}: ${back.toFixed(2)} in, ${front.toFixed(2)} out`); }
+  run(CAT_TIMES.end); assert.ok(cat.visible && !twin.visible && Math.abs(leaves[0].rotation.y) < .02 && Math.abs(leaves[1].rotation.y) < .02);
+  loader.unload();
+});
