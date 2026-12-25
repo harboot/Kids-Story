@@ -84,6 +84,11 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - Kebun dan teman-teman scene 1 (`createOrchard`, `createOrchardFriends`), langit sore `createSky(..., { evening: true })`.
 - Raka melompat dengan menggeser `raka.object.position.y` setelah `raka.update`.
 
+### Halaman penutup dan AR (`full-story`)
+
+- `reading.js` (terjemahan di `lang/id.js`); fakta dicek ke sumber yang ditautkan.
+- `ar-adapter.js` (`createBodyAR`): anak tembus pandang setinggi 80 cm; Pipo berjalan lewat organ yang menyala bergantian (`WAY`), kulit apel lewat usus besar (`PEEL_WAY`). Tanpa ketukan dan suara.
+
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Thumbnail (sampul bersama dipakai sementara).
