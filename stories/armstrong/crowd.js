@@ -12,6 +12,7 @@ const LOADS = {
   crate(own) { own.box(0xb98250, 0, 0, 0, .56, .36, .4); own.box(0x7a4e30, 0, .02, 0, .58, .06, .42); },
   basket(own) { own.pipe(0xc08a4c, 0, 0, 0, .3, .22, .24, 10); for (const [x, tint] of [[-.12, 0xd8452e], [.1, 0xffd23a], [0, 0x76b94c]]) own.ball(tint, x, .14, x * .4, .11); },
   tray(own) { own.box(0x8a5a38, 0, 0, 0, .66, .05, .4); for (const x of [-.2, 0, .2]) { own.pipe(0xffe06a, x, .14, 0, .07, .055, .2, 8); own.ball(0xffffff, x, .25, 0, .06, .03, .06); } },
+  cocoa(own) { own.box(0x8a5a38, 0, 0, 0, .66, .05, .4); for (const [x, tint] of [[-.2, 0xd8452e], [0, 0xffd23a], [.2, 0x3f9ad8]]) { own.pipe(tint, x, .1, 0, .075, .065, .15, 10); own.pipe(0x6a4028, x, .17, 0, .06, .06, .02, 10); } },
   paper(own) { for (const s of [-1, 1]) own.box(0xf4efe2, s * .17, .12, 0, .34, .46, .02).rotation.y = -s * .25; own.box(0x4a4a52, -.17, .26, .06, .24, .05, .01).rotation.y = .25; },
   balloons(own) { for (const [x, y, z, tint] of [[-.3, 1.7, 0, 0xe8503a], [.05, 2, -.1, 0xffd23a], [.36, 1.72, .05, 0x3f9ad8]]) { own.ball(tint, x, y, z, .26, .31, .26); own.pipe(0xf4efe2, x / 2, (y - .3) / 2, z / 2, .01, .01, y - .25, 4).rotation.z = -Math.atan2(x, y); } },
 };

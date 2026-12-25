@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'first-flight',
   title: 'The Tin Goose',
   text: 'Little Neil flies in an airplane for the very first time. Dad is scared, but Neil loves it!',
+}), Object.freeze({
+  id: 'model-planes',
+  title: 'A Room Full of Planes',
+  text: 'Neil builds model planes, one after another. Soon they fill his whole room!',
 })]);
 export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong and the Friendly Moon',
   canvasLabel: 'Neil Armstrong interactive 3D story', scenes });

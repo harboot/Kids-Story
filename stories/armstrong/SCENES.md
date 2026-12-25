@@ -15,13 +15,14 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (neil, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
+- `people.js`: `createPerson` (neil, maker = Neil berpiyama di scene 2, dad, pilot; pengunjung lewat `townLook`), saluran pose di `POSES`; `bank` memiringkan badan saat pose `fly`.
   Ayah lebih tinggi dari Neil (pengecualian ukuran, `scenery` di tes).
 
 ## Modul bersama
 
 - `crowd.js`: pengunjung yang bekerja atau berjalan (ketuk: berhenti dan menyapa); daftarnya di `visitors.js`. `does` menahan satu pose, `habit` untuk pekerjaan tangan.
-- Bulan ada di `airfield-friends.js` (`state.moon` membuatnya mengedip).
+- `moon.js`: `createMoonFace` menggambar wajah Bulan (jari-jari 5) di setiap scene; `state.moon` membuatnya mengedip.
+- `model-planes.js`: pesawat model kecil, enam bentuk (`n` memilih bentuk dan warna).
 
 ## Scene
 
@@ -32,6 +33,13 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Pesawat terbang rendah di atas landasan (z -13,5, sayap sampai z -8,5) dan ladang di belakangnya: jangan taruh benda tinggi di sana.
 - Neil dan Ayah di jendela adalah model kecil terpisah di `tin-goose.js` (`aboard`); tokoh aslinya disembunyikan selama terbang.
 
+### Scene 2: A Room Full of Planes (`model-planes`)
+
+- Sekitar 1939, malam di kamar Neil. Kamar terbuka di depan (`ROOM` di `bedroom.js`); benda di lantai tetap di belakang z 2,6 karena kamera melihat dari depan.
+- `FLEET` di `bedroom-friends.js` menentukan tempat pesawat gantung dan urutan munculnya; `state.finished` menghitung yang sudah jadi, `state.wind` angin kipas.
+- `mergeColoredParts` dijalankan saat semua pesawat terlihat, sebelum `reset`.
+- `end` di `TRICKS` harus setelah pose terakhir selesai memudar (akhir `cheer` + 0,65), kalau tidak lengan tersentak.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 3 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
