@@ -75,6 +75,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Jupiter dan Venus kecil seperti titik sampai teleskop mengarah ke sana. Ketukan cerita mengarahkan teleskop ke
   Venus lalu kembali ke Jupiter.
 
+### Scene 9: The Big Question (`question`)
+
+- Memakai kamar dari `study.js` (debu sinar dimatikan). Buku datang dari mesin cetak; ketukan cerita mempercepat
+  planet dan menerbangkan satu halaman, lalu kembali seperti semula.
+
 ## Belum dikerjakan
 
-- Scene 9 dan 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

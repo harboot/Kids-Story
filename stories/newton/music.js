@@ -43,6 +43,10 @@ const COLOURS = theme(4, [F, C, Dm, G, F, C, G, C],
 const STARS = theme(3, [G, Em, C, D, G, Em, C, D],
   '83:1 86 91 | 88:2 83 | 84:1 88 91 | 90:2 86 | 95:1 91 86 | 88:1 91 95 | 93:1 88 84 | 86:3');
 
+// A busy, curious tune for the great book.
+const LEARNED = theme(4, [Dm, G, C, Am, Dm, G, C, C],
+  '74:.5 77:.5 81 86 81 | 79:1 83 86 83 | 84:1.5 79:.5 76:1 79 | 81:2 76:1 72 | 77:.5 81:.5 86 89 86 | 86:1 83 79 74 | 76:1 79 84 88 | 84:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -93,5 +97,11 @@ export const MUSIC = Object.freeze({
     play(STARS, lead('flute', .38), ripple('guitar', .24), bass(), twinkle(.12)),
     play(WHY, lead('marimba', .7), second('clarinet', .16), pad(.14), bass()),
     play(STARS, lead('fiddle', .34), lead('glockenspiel', .12, right), ripple('harp', .24), pad(.14), bass()),
+  ] }),
+  question: piece({ beat: .33, sections: [
+    play(LEARNED, lead('clarinet', .42), plucks(.32), pad(.14), bass()),
+    play(LEARNED, lead('flute', .4), ripple('harp', .26), bass(), twinkle(.08)),
+    play(WHY, lead('marimba', .7), second('flute', .16), ripple('guitar', .24), bass()),
+    play(LEARNED, lead('fiddle', .36), lead('glockenspiel', .12, right), plucks(.3), pad(.14), bass()),
   ] }),
 });
