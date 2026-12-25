@@ -33,10 +33,11 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
   const crest = addGroup(THREE, roof, 'Door sign', 0, .98, 0);
   if (sign === 'sun') { mesh(round, gold, 0, 0, 0, .17, .17, .1, crest); for (let i = 0; i < 8; i++) mesh(new THREE.ConeGeometry(.045, .13, 5), gold, Math.sin(i / 8 * TAU) * .25, Math.cos(i / 8 * TAU) * .25, 0, 1, 1, 1, crest).rotation.z = -i / 8 * TAU; }
   else mesh(new THREE.TorusGeometry(.17, .065, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
-  // Each province has its own medallion: a cloud of West Java, then the woven diamonds of Gayo.
+  // Each province has its own medallion: a cloud of West Java, the woven diamonds of Gayo, the Rafflesia of Bengkulu.
   const MOTIFS = [
     [0x3f7ac8, spot => { for (const [a, b, r] of [[-.022, -.008, .024], [.022, -.008, .024], [0, .014, .028]]) mesh(round, cream, a, b, .047, r, r, .012, spot); }],
     [0x2a262e, spot => { for (const [a, tint] of [[-.028, 0xd8302e], [0, 0xf2c03a], [.028, 0x3f9a50]]) mesh(box, matte(tint), a, 0, .042, .028, .028, .014, spot).rotation.z = Math.PI / 4; }],
+    [0x2f7a50, spot => { for (let i = 0; i < 5; i++) mesh(round, matte(0xd8402e), Math.sin(i / 5 * TAU) * .032, Math.cos(i / 5 * TAU) * .032, .045, .022, .022, .012, spot); mesh(round, matte(0xffd890), 0, 0, .052, .017, .017, .012, spot); }],
   ];
   let newest = null;
   // The medallions: four on each post, two on the lintel.
