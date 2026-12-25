@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -14,7 +13,7 @@ import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createOrchard, orchardGround } from './orchard.js';
 import { createPerson } from './people.js';
-import { approach, arc, createInstances, createReaction, lambert, lerp } from './props.js';
+import { approach, arc, createInstances, createReaction, lambert, lerp, createKit } from './props.js';
 import { addSky } from './sky.js';
 
 // Scene 6, "The Falling Apple": Isaac reads on the bench under the tree. Plop! An apple
@@ -47,7 +46,7 @@ export const PLOP_CINEMATIC = Object.freeze({ duration: 8.5, fromPose: true, abs
 
 export function createAppleScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'apple'), ...APPLE_POSE, renderScene: scene, intro: APPLE_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8c88c0, fog: [44, 108], fogColor: 0xd89a98, hemisphere: [0xd8d0f8, 0x5a6a4a, 1.9], sun: { color: 0xffb478, intensity: 1.8, position: [-8, 6, 7] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x3c4a86, mid: 0x9a7ab0, horizon: 0xffb489, sun: { direction: [-.8, .08, -.35], color: 0xff9a5a, size: 7 }, cloud: 0xffc8b0, shade: 0x8a6a96 });
   const orchard = createOrchard(THREE, scene, kit, { sound });

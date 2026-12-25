@@ -1,7 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -13,7 +12,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { TAU, arc, lerp } from './props.js';
+import { TAU, arc, lerp, createKit } from './props.js';
 
 // Scene 3, "Lanterns in the Sky": on a dark night Isaac lights a lantern, ties it to his kite
 // and lets it fly. The neighbours come out, sure that it is a comet, and then see it is only
@@ -45,7 +44,7 @@ export const LOOP_CINEMATIC = Object.freeze({ duration: 7.2, fromPose: true, abs
 
 export function createLanternScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lanterns'), ...LANTERN_POSE, renderScene: scene, intro: LANTERN_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1c2a58, fog: [40, 108], fogColor: 0x3a5090, hemisphere: [0xc8d8ff, 0x5a6a58, 2.2], sun: { color: 0xd0dcff, intensity: 1.5, position: [6, 9, 7] } });
   const sound = createStorySound(audio), meadow = createMeadow(THREE, scene, kit, { sound });
   const isaac = createPerson(THREE, scene, kit, 'isaac', { ...L.isaac, sound });

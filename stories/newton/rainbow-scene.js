@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -13,7 +12,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { approach, createReaction, lambert, lerp } from './props.js';
+import { approach, createReaction, lambert, lerp, createKit } from './props.js';
 import { RAINBOW, STUDY, createFan, createStudy, studyGround } from './study.js';
 
 // Scene 7, "A Rainbow in the Room": Isaac sets his prism on its stand and draws the
@@ -46,7 +45,7 @@ export const LENS_CINEMATIC = Object.freeze({ duration: 7.7, fromPose: true, abs
 
 export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rainbow'), ...RAINBOW_POSE, renderScene: scene, intro: RAINBOW_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1e1a34, fog: [40, 100], fogColor: 0x1e1a34, hemisphere: [0xc8c0f0, 0x6a4a3a, 1.35], sun: { color: 0xffdcb0, intensity: .9, position: [4, 8, 9] } });
   const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound });
   const isaac = createPerson(THREE, scene, kit, 'home', { x: L.start[0], z: L.start[1], sound });

@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -15,7 +14,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { approach, createReaction, lerp } from './props.js';
+import { approach, createReaction, lerp, createKit } from './props.js';
 import { addSky } from './sky.js';
 
 // Scene 5, "Off to Cambridge": eighteen-year-old Isaac walks in through the great gate with
@@ -48,7 +47,7 @@ export const DINNER_CINEMATIC = Object.freeze({ duration: 11, fromPose: true, ab
 
 export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cambridge'), ...CAMBRIDGE_POSE, renderScene: scene, intro: CAMBRIDGE_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xd0e8f8, fog: [60, 130], fogColor: 0xf4e8d4, hemisphere: [0xfff8ee, 0x9a8a62, 2.1], sun: { color: 0xffdca0, intensity: 2.1, position: [-7, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x70a8dc, mid: 0xc4def2, horizon: 0xfbe8c4, sun: { direction: [.7, .34, -.5], color: 0xffe090, size: 6 }, cloud: 0xfff8ee, shade: 0xb0a0a0 });
   const court = createCourt(THREE, scene, kit, { sound });

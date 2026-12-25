@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -13,7 +12,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { arc, createReaction, lambert, lerp } from './props.js';
+import { arc, createReaction, lambert, lerp, createKit } from './props.js';
 import { createStudy, studyGround } from './study.js';
 
 // Scene 9, "The Big Question": Edmond Halley calls on Isaac and asks how the planets move.
@@ -46,7 +45,7 @@ export const ORBIT_CINEMATIC = Object.freeze({ duration: 8, fromPose: true, abso
 
 export function createQuestionScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'question'), ...QUESTION_POSE, renderScene: scene, intro: QUESTION_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a2438, fog: [40, 100], fogColor: 0x2a2438, hemisphere: [0xffe8d0, 0x7a5a42, 1.9], sun: { color: 0xffd8a0, intensity: 1.4, position: [4, 8, 9] } });
   const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound });
   study.motes.visible = false;

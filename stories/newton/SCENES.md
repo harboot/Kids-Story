@@ -21,6 +21,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 ## Modul bersama
 
+- `props.js` — `createKit`: pakai ini, bukan `createSceneKit`. `mesh` dari CORE tanpa skala menghasilkan NaN (benda tak terlihat).
 - `cottage.js` — ruangan, malam bersalju, cangkir (`modelMug`), domba. `room.mug.shown` menyembunyikan cangkir di bangku.
 - `sky.js`, `rooftop.js`, `mill.js` — langit, atap Grantham (`roof.wind.strength`), kincir model dan roda tikus.
 - `meadow.js`, `kite.js` — padang rumput malam (burung hantu), layang-layang berlentera, tali, dan ekor komet.
