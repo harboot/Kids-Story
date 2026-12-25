@@ -23,6 +23,10 @@ const TINKER = theme(4, [G, C, G, Am, Em, C, Am, G],
 const SKYWARD = theme(4, [C, Am, F, G, Em, Am, Dm, G],
   '76:2 79:2 | 84:3 83 | 81:2 77:2 | 74:3 -:1 | 79:2 83:2 | 84:1.5 81:.5 76:2 | 77 81 86 84 | 83:3 -:1');
 
+// A sunny morning on the farm, with sheep trotting off.
+const PASTURE = theme(4, [F, C, F, C, Dm, G, C, F],
+  '77:1 81 84 81 | 79:2 76 72 | 77:.5 81:.5 84 86 84 | 79:3 -:1 | 81:1 77 74 77 | 79:.5 83:.5 86 83 79 | 84:1 79 76 79 | 81:2 77:2');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -43,5 +47,11 @@ export const MUSIC = Object.freeze({
     play(SKYWARD, lead('glockenspiel', .3), ripple('marimba', .24), pad(.16), bass(.36)),
     play(WHY, lead('clarinet', .42), second('flute', .16), plucks(.28), bass(.4), twinkle(.09)),
     play(SKYWARD, lead('fiddle', .38), lead('glockenspiel', .13, right), ripple('guitar', .22), pad(.14), bass(.4)),
+  ] }),
+  sheep: piece({ beat: .33, sections: [
+    play(PASTURE, lead('clarinet', .44), ripple('guitar', .26), pad(.15), bass()),
+    play(PASTURE, lead('flute', .46), plucks(.34), bass(), twinkle(.08)),
+    play(WHY, lead('marimba', .8), second('flute', .16), ripple('harp', .26), bass()),
+    play(PASTURE, lead('fiddle', .4), lead('glockenspiel', .13, right), plucks(.32), pad(.14), bass()),
   ] }),
 });

@@ -14,8 +14,9 @@ import { approach, lambert } from './props.js';
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, carry (both hands hold something in front), lean (bend toward the cradle),
 //   reach (the left hand held out to the cradle), heart (left hand on the heart),
-//   wave (left hand), clap, think (right hand on the chin), point (right arm out), cheer (arms up)
-export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer']);
+//   wave (left hand), clap, think (right hand on the chin), point (right arm out), cheer (arms up),
+//   sit (on a seat about .45 high), read (both hands hold a book, head bent over it)
+export const POSES = Object.freeze(['walk', 'carry', 'lean', 'reach', 'heart', 'wave', 'clap', 'think', 'point', 'cheer', 'sit', 'read']);
 const REACTION = 2.4, SPEED = 2.4;
 const clothes = (top, bottom) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: '#5a3a28' } });
 
@@ -88,7 +89,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       for (const name of POSES) shown[name] = approach(shown[name], wanted[name], SPEED * step);
       const p = name => Math.max(travel[name], shown[name]), { sin, min } = Math;
       const think = p('think'), point = p('point'), cheer = p('cheer');
-      const walk = travel.walk, carry = p('carry'), lean = p('lean'), reach = p('reach'), heart = p('heart'), wave = p('wave'), clap = p('clap'), sit = sitting ? 1 : 0;
+      const walk = travel.walk, carry = Math.max(p('carry'), p('read')), lean = p('lean'), reach = p('reach'), heart = p('heart'), wave = p('wave'), clap = p('clap'), read = p('read'), sit = sitting ? 1 : p('sit');
       rig.reset(); mover.update(travel);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { hip: .42, knee: .4, armFree: 0 }) + .008 * sin(time * 2.1) - .389 * k * sit;
       for (const side of ['left', 'right']) { turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.45 * sit); }
@@ -96,11 +97,12 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       turn('leftShoulder', .25 * sin(gait.phase) * walk * free, 0, .1); turn('rightShoulder', -.25 * sin(gait.phase) * walk * free, 0, -.1);
       turn('chest', .02 * sin(time * 2.1) + .3 * lean); turn('head', .03 * sin(time * 1.3) + .2 * lean + .14 * sit, .08 * sin(time * .7), .05 * sin(time * .9) + .14 * heart);
       // Seated, her hands rest on her lap until a pose moves them.
-      const rest = sit * (1 - min(1, reach + heart + wave + clap + think + point + cheer));
+      const rest = sit * (1 - min(1, reach + heart + wave + clap + think + point + cheer + carry));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.35 * rest, 0, -.12 * sign * rest); turn(`${side}Elbow`, -.95 * rest);
         turn(`${side}Shoulder`, -.45 * carry - 1.05 * clap, -.32 * sign * carry, .2 * sign * clap - .08 * sign * carry); turn(`${side}Elbow`, -1.3 * carry - .85 * clap);
       }
+      turn('head', .34 * read); turn('chest', .08 * read);
       wavePose(turn, wave, swing);
       turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer); }

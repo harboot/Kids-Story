@@ -6,11 +6,12 @@ import { MUSIC } from '../stories/newton/music.js';
 import { BABY_INTRO, BABY_POSE, BABY_STEPS as S, MUG_CINEMATIC, MUG_STORY, babyGround } from '../stories/newton/tiny-baby-scene.js';
 import { WINDMILL_INTRO, WINDMILL_LAYOUT as W, WINDMILL_POSE, WINDMILL_STEPS as WS, WIND_CINEMATIC, WIND_STORY, windmillGround } from '../stories/newton/windmill-scene.js';
 import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
+import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -89,5 +90,30 @@ test('lanterns: the lantern kite goes up, the string stays in his hand, and it l
   isaac.onTap({}); let highest = 0; for (let i = 0; i < 40; i++) { run(.1); highest = Math.max(highest, kite.position.y); }
   assert.ok(highest > 5.6, `it loops the loop: ${highest}`);
   run(LOOP_STORY.end); assert.equal(isaac.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`sheep: the cameras clear the oak, the corn and the fence (scale ${scale})`, () => {
+  for (const plan of [SHEEP_INTRO, HERD_CINEMATIC]) assertCameraClear(plan, sheepGround, 16, scale, SHEEP_POSE);
+});
+
+test('sheep: they slip out while he reads; a tap calls them home and off they go again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const sheep = find('Sheep 1'), book = find('Book'), mother = find('Hannah'), cow = find('Cow');
+  const at = (node, [x, z]) => Math.hypot(node.position.x - x, node.position.z - z) < .1;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(1); assert.ok(at(sheep, SL.flock[0].home) && book.visible && mother.position.x < -7);
+    to(SS.settle + .5);
+    assert.ok(at(sheep, SL.flock[0].away) && at(cow, SL.cow.corn) && at(mother, [SL.mother.x, SL.mother.z]) && book.visible);
+    scene.reset();
+  }
+  run(SS.settle + .5);
+  const isaac = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(isaac.cinematic(), HERD_CINEMATIC);
+  isaac.onTap({}); run(HERD_STORY.back[1] + .3); assert.ok(at(sheep, SL.flock[0].home) && !book.visible, 'home again');
+  run(HERD_STORY.end); assert.ok(at(sheep, SL.flock[0].away) && book.visible);
+  assert.equal(isaac.cinematic(), null);
   loader.unload();
 });
