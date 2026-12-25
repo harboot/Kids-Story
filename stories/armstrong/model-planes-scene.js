@@ -74,7 +74,7 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
   const ready = () => clock.settled && !trick.active;
-  let next = 0, now = TRICKS.order[0], heading = Math.PI, popped = 0;
+  let next = 0, now = TRICKS.order[0], heading = Math.PI, popped = 0, nose = L.neil.yaw;
   const here = new THREE.Vector3(), ahead = new THREE.Vector3();
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -106,7 +106,7 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
     if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.5, 0, 0xffd23a); }
   }
 
-  function work(n) {
+  function work(n, dt) {
     if (n >= TRICKS[now].end) { trick.stop(); return; }
     const I = TRICKS[now], cheer = hold(n, I.cheer, .65), travel = neil.travel;
     const turned = to => L.neil.yaw + (to - L.neil.yaw) * smooth(part(n, [I.turn[0], I.turn[0] + 1])) * (1 - smooth(part(n, [I.turn[1], I.turn[1] + 1])));
@@ -116,8 +116,8 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
       const u = part(n, I.fly);
       if (u > 0 && u < 1) {
         glide(u, here); glide(Math.min(1, u + .004), ahead).sub(here); toy.visible = true; toy.scale.setScalar(.8); toy.position.copy(here);
-        const air = smooth(part(u, [0, .1])) * (1 - smooth(part(u, [.92, 1]))); toy.rotation.set(0, Math.atan2(ahead.x, ahead.z) * air + L.neil.yaw * (1 - air), -.35 * air);
-      } else holdUp(travel.lift, n);
+        const air = smooth(part(u, [0, .1])) * (1 - smooth(part(u, [.92, 1]))); nose = turnToward(nose, u < .84 ? Math.atan2(ahead.x, ahead.z) : L.neil.yaw, dt, 5); toy.rotation.set(0, nose, -.35 * air);
+      } else { holdUp(travel.lift, n); nose = L.neil.yaw; toy.rotation.set(0, nose, 0); } // level, as it leaves and comes back
       if (trick.passed(I.fly[0])) sound('glide');
       if (trick.passed(4)) sound('glide');
       if (trick.passed(I.fly[1])) sparkle(.1, 2.2, .6, 0xbfe8ff);
@@ -138,7 +138,7 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   function update(dt) {
     const step = dt > 0 ? dt : 0, t = clock.update(step);
     if (!clock.settled) opening(t, step);
-    else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
     for (const thing of [neil, crowd, friends, sparkles]) thing.update(step);
   }
   function reset() {

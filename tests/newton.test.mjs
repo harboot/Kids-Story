@@ -26,6 +26,17 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the 
   for (const plan of [BABY_INTRO, MUG_CINEMATIC]) assertCameraClear(plan, babyGround, 14, scale, BABY_POSE);
 });
 
+test('no part of any scene is left without a size (it would be invisible)', () => {
+  const factories = story.load().sceneFactories;
+  factories.forEach((entry, i) => {
+    const { loader, scene } = buildScene(factories, i);
+    scene.scene.traverse(part => {
+      if (!part.isMesh) return;
+      assert.ok(part.scale.toArray().every(Number.isFinite) && part.geometry.attributes.position.array.every(Number.isFinite), `${entry.id}: ${part.name || part.parent.name || 'a mesh'}`);
+    });
+    loader.unload();
+  });
+});
 test('a true life, in its own category', () => assert.equal(storyMetadata.newton.category, 'people'));
 
 test('tiny-baby: the mug is carried in, set down, and shows how small he is; then taps take turns', () => {

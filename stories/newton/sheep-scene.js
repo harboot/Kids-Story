@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -11,6 +10,7 @@ import { createStorySound } from './audio.js';
 import { createCow, createSheep } from './beasts.js';
 import { isaacPose } from './camera.js';
 import { FARM, createFarm, farmGround } from './farm.js';
+import { createKit } from './props.js';
 import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
@@ -51,7 +51,7 @@ export const HERD_CINEMATIC = Object.freeze({ duration: 10.2, fromPose: true, ab
 
 export function createSheepScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sheep'), ...SHEEP_POSE, renderScene: scene, intro: SHEEP_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xcfe8fa, fog: [42, 108], fogColor: 0xe8f0e8, hemisphere: [0xfaf8ff, 0x8a9a5a, 2.1], sun: { color: 0xffe8c0, intensity: 2, position: [7, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x6aace6, mid: 0xbfe0f6, horizon: 0xfdf0d8, sun: { direction: [-.7, .36, -.55], color: 0xfff2b0, size: 6 }, cloud: 0xffffff, shade: 0x9aa0a8 });
   const farm = createFarm(THREE, scene, kit, { sound });

@@ -2,7 +2,6 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
@@ -15,7 +14,7 @@ import { metadata } from './metadata.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { lambert, lerp } from './props.js';
+import { lambert, lerp, createKit } from './props.js';
 
 // Scene 1, "The Tiny Baby": Christmas night 1642. Snow at the window, a fire, a lamb by the
 // hearth. Baby Isaac wakes in his cradle, a neighbour brings a quart mug, and a picture
@@ -71,7 +70,7 @@ function createDream(THREE, scene, kit, at) {
 
 export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tiny-baby'), ...BABY_POSE, renderScene: scene, intro: BABY_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a3566, fog: [40, 110], fogColor: 0x4a5a90, hemisphere: [0xfff0dc, 0x8a6a5a, 2.1], sun: { color: 0xffd8a8, intensity: 1.5, position: [-3, 7, 9] } });
   const sound = createStorySound(audio), night = createWinterNight(THREE, scene, kit), room = createCottage(THREE, scene, kit, { sound });
   const cradle = createCradle(THREE, scene, kit, { ...L.cradle, sound });
