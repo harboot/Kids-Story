@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Isaac membiarkan sedikit sinar matahari menyentuh kaca. Cahaya putih menyembunyikan pelangi!' },
     telescope: { title: 'Teleskop Kecil',
       text: 'Isaac membuat teleskop kecil dengan cermin di dalamnya. Halo, Jupiter! Halo, bulan-bulan kecil!' },
+    question: { title: 'Pertanyaan Besar',
+      text: 'Temannya, Halley, bertanya bagaimana planet-planet bergerak. Isaac menulis jawabannya dalam buku yang besar sekali.' },
   },
 });

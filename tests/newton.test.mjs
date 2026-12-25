@@ -11,11 +11,12 @@ import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEP
 import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
+import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Isaac Newton and the Falling Apple" (stories/newton/SCENES.md). The baby is smaller than
 // the grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial)$/ });
+checkScaleAndTempo(story, { retap: true, main: { windmill: 'isaac' }, scenery: /^(window|hearth|mug|candle|spinner|windmill|chimney|sundial|weathercock|bench|kite|well|hay|stall|moon|star|oak|corn|pond|cart|fountain|bell|lamp|books|tray|apple|second-apple|tree|basket|hedgehog|prism|lens|curtain|candle|globe|telescope|jupiter|venus|lantern|cat|sundial|orrery|press|book|quill)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`tiny-baby: the cameras clear the walls and furniture (scale ${scale})`, () => {
@@ -217,6 +218,30 @@ test('telescope: Jupiter swells into view; a tap swings the tube to Venus and ba
   assert.equal(target.cinematic(), VENUS_CINEMATIC);
   target.onTap({}); run(VENUS_STORY.grow[1] + .5); assert.ok(venus.scale.x > .99 && telescope.rotation.y < aimed - .5);
   run(VENUS_STORY.end); assert.ok(venus.scale.x < .2 && Math.abs(telescope.rotation.y - aimed) < 1e-6);
+  assert.equal(target.cinematic(), null);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`question: the cameras stay inside the study (scale ${scale})`, () => {
+  for (const plan of [QUESTION_INTRO, ORBIT_CINEMATIC]) assertCameraClear(plan, questionGround, 16, scale, QUESTION_POSE);
+});
+
+test('question: Halley calls, the planets circle, the book comes off the press; a tap whirls them again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name);
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const halley = find('Halley'), book = find('Great book'), planets = find('Planet paths'), page = find('Flying page');
+  const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
+  for (let play = 0; play < 2; play++) {
+    assert.ok(!book.visible && !planets.visible && Math.hypot(halley.position.x - QL.door[0], halley.position.z - QL.door[1]) < .1);
+    run(QS.settle + .5);
+    assert.ok(book.visible && at(book, QL.book) && planets.visible && Math.hypot(halley.position.x - QL.halley[0], halley.position.z - QL.halley[1]) < .1);
+    scene.reset();
+  }
+  run(QS.settle + .5);
+  const target = scene.tapTargets.find(entry => entry.id === 'isaac');
+  assert.equal(target.cinematic(), ORBIT_CINEMATIC);
+  target.onTap({}); run((ORBIT_STORY.page[0] + ORBIT_STORY.page[1]) / 2); assert.ok(page.visible && planets.scale.x > 1.2);
+  run(ORBIT_STORY.end); assert.ok(!page.visible && planets.scale.x === 1 && at(book, QL.book));
   assert.equal(target.cinematic(), null);
   loader.unload();
 });
