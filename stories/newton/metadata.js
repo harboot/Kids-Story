@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'question',
   title: 'The Big Question',
   text: 'His friend Halley asks how the planets move. Isaac writes the answer in a great big book.',
+}), Object.freeze({
+  id: 'memories',
+  title: 'Under the Apple Trees',
+  text: 'Old Isaac tells his friend about the apple. It all began with one little question: why?',
 })]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
   canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });

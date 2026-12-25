@@ -80,6 +80,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Memakai kamar dari `study.js` (debu sinar dimatikan). Buku datang dari mesin cetak; ketukan cerita mempercepat
   planet dan menerbangkan satu halaman, lalu kembali seperti semula.
 
+### Scene 10: Under the Apple Trees (`memories`)
+
+- Kebun `orchard.js` versi siang (`day`). Kenangan di langit muncul satu per satu; ketukan cerita menghilangkannya
+  lalu memunculkannya lagi.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

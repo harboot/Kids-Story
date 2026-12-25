@@ -104,4 +104,11 @@ export const MUSIC = Object.freeze({
     play(WHY, lead('marimba', .7), second('flute', .16), ripple('guitar', .24), bass()),
     play(LEARNED, lead('fiddle', .36), lead('glockenspiel', .12, right), plucks(.3), pad(.14), bass()),
   ] }),
+  // His life looks back: the tunes of the orchard, the colours and the sky come again.
+  memories: piece({ beat: .38, sections: [
+    play(WHY, lead('flute', .42), ripple('harp', .28), pad(.16), bass()),
+    play(DUSK, lead('clarinet', .4), ripple('guitar', .24), bass(), twinkle(.1)),
+    play(COLOURS, lead('glockenspiel', .18), plucks(.28), pad(.14), bass()),
+    play(WHY, lead('fiddle', .36), second('flute', .16), lead('glockenspiel', .12, right), ripple('harp', .24), pad(.14), bass()),
+  ] }),
 });
