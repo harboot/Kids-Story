@@ -31,6 +31,10 @@ const PASTURE = theme(4, [F, C, F, C, Dm, G, C, F],
 const COLLEGE = theme(4, [G, D, Em, C, G, C, D, G],
   '79:1.5 81:.5 83:1 79 | 81:2 78:1 74 | 76:1 79 83 79 | 84:2 79 | 83:1.5 81:.5 79:1 74 | 76:1 79 84:2 | 81:1 78 81 86 | 83:3 -:1');
 
+// A quiet, wondering tune for the orchard at dusk.
+const DUSK = theme(4, [Am, F, C, G, Am, F, Dm, Em],
+  '81:2 76 84 | 81:3 77 | 79:1.5 76:.5 72:2 | 74:2 79 83 | 84:2 81 76 | 77:1 81 84 89 | 86:2 81 77 | 83:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -63,5 +67,11 @@ export const MUSIC = Object.freeze({
     play(COLLEGE, lead('clarinet', .44), plucks(.34), bass(), twinkle(.08)),
     play(WHY, lead('marimba', .8), second('flute', .16), ripple('guitar', .24), bass()),
     play(COLLEGE, lead('fiddle', .4), lead('glockenspiel', .13, right), ripple('harp', .24), pad(.14), bass()),
+  ] }),
+  apple: piece({ beat: .36, sections: [
+    play(DUSK, lead('flute', .42), ripple('harp', .28), pad(.16), bass()),
+    play(DUSK, lead('clarinet', .42), ripple('guitar', .24), bass(), twinkle(.1)),
+    play(WHY, lead('marimba', .7), second('flute', .16), pad(.14), bass()),
+    play(DUSK, lead('fiddle', .36), lead('glockenspiel', .13, right), ripple('harp', .24), pad(.14), bass()),
   ] }),
 });

@@ -36,7 +36,7 @@ jobs:
       actions: read
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
-      shards: ${{ steps.plan.outputs.shards }}
+      parts: ${{ steps.plan.outputs.parts }}
       count: ${{ steps.plan.outputs.count }}
     steps:
       - uses: actions/checkout@v6
@@ -56,9 +56,9 @@ jobs:
         run: |
           if [[ "$MODE" == 'Deploy Only' ]]; then
             {
-              echo 'plan={"mode":"none","shards":0}'
+              echo 'plan={"mode":"none","parts":[]}'
               echo "count=0"
-              echo "shards=[]"
+              echo "parts=[]"
             } >>"$GITHUB_OUTPUT"
             echo "### Tests: none (Deploy Only was chosen). The next Full Test covers these changes." >>"$GITHUB_STEP_SUMMARY"
             exit 0
@@ -74,29 +74,31 @@ jobs:
             echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
             exit 1
           }
-          count=$(jq .shards <<<"$plan")
+          count=$(jq '.parts | length' <<<"$plan")
           {
             echo "plan=$plan"
             echo "count=$count"
-            echo "shards=$(jq -c '[range(1; .shards + 1)]' <<<"$plan")"
+            echo "parts=$(jq -c '[.parts[].name]' <<<"$plan")"
           } >>"$GITHUB_OUTPUT"
-          jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last tested release: `\($base)`\n\n" + ((.files + .catalog) | map("- `\(.)`") | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
+          jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last tested release: `\($base)`\n\n" + (.parts | map("- **\(.name)**: " + (if .name == "test-app" then "CORE, the app shell and the checks of every story" else (.stories | join(", ")) end)) | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
 
-  # The planned tests, split by test file over parallel machines. Every shard must pass before deploy.
+  # The planned tests on parallel machines: test-1 the first ten stories, test-2 the next ten and so on,
+  # test-app the rest (scripts/test-plan.mjs). Every part must pass before deploy.
   test:
+    name: ${{ matrix.part }}
     needs: plan
     if: needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
       matrix:
-        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v6
         with:
-          # The commit the run started on, so all shards and the build use the same code.
+          # The commit the run started on, so all parts and the build use the same code.
           ref: ${{ github.sha }}
       - uses: actions/setup-node@v6
         with:
@@ -104,10 +106,11 @@ jobs:
       - name: Install dev dependencies
         if: hashFiles('package-lock.json') != ''
         run: npm ci
-      - name: Run the tests (part ${{ matrix.shard }} of ${{ strategy.job-total }})
+      - name: Run the tests
         env:
           TEST_PLAN: ${{ needs.plan.outputs.plan }}
-        run: node scripts/test-plan.mjs --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+          PART: ${{ matrix.part }}
+        run: node scripts/test-plan.mjs --part "$PART"
 
   build:
     if: github.ref == 'refs/heads/main'
