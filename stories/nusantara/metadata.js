@@ -5,6 +5,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'west-java',
   title: 'West Java: The Magic Door',
   text: 'Nara and Bimo live in West Java, where the bamboo angklung sings. Look, a magic door! In through one, out through the other!',
+}), Object.freeze({
+  id: 'aceh',
+  title: 'Aceh: The Saman Dance',
+  text: 'Clap, clap, clap! In Aceh, the Saman dancers sit side by side and move together like one big wave. Can Bimo keep up?',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Nara’s Island Journey',
   canvasLabel: 'Nara’s Island Journey interactive 3D story', scenes });

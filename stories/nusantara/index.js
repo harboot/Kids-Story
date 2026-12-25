@@ -1,3 +1,4 @@
+import { createAcehScene } from './aceh-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createWestJavaScene } from './west-java-scene.js';
@@ -8,6 +9,7 @@ export default {
   load() {
     return { sceneFactories: [
       { id: 'west-java', build: createWestJavaScene },
+      { id: 'aceh', build: createAcehScene },
     ] };
   },
 };

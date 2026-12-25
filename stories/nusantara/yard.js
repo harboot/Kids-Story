@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
 import { modelAngklung, swingTubes } from './angklung.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
+import { createSky } from './sky.js';
 
 // The yard of Nara and Bimo's home in the hills of West Java on a bright morning: a bamboo
 // stage for the angklung players, the house on its low posts under a winged roof, a fish
@@ -29,17 +30,9 @@ const PATH = [[-12, -5], [-7.5, -.6], [-3, 1.4], [0, 1.9], [3.4, 1.6], [8, -.4],
 
 export function createYard(THREE, scene, kit, { sound = () => {} } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
-  const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n), basic = color => new THREE.MeshBasicMaterial({ color, fog: false });
+  const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
   const cane = matte(0xd8b050), caneGreen = matte(0x7ab04a), dark = matte(0x6a4428), wood = matte(0x9a6238), woven = matte(0xe8cc90), wovenDark = matte(0xcca868), white = matte(0xfff8ea), red = matte(0xd8403a), thatch = matte(0x7a5a48), stone = matte(0x9aa09a);
-  // The sky: a blue dome, the morning sun and slow clouds.
-  const geometry = new THREE.SphereGeometry(110, 24, 18), at = geometry.attributes.position, colors = [], low = new THREE.Color(0xfff0d0), high = new THREE.Color(0x4aa8e4), c = new THREE.Color();
-  for (let i = 0; i < at.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, at.getY(i) / 110 / .5))); colors.push(c.r, c.g, c.b); }
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.name = 'Sky'; dome.renderOrder = -2; scene.add(dome);
-  mesh(new THREE.CircleGeometry(5, 28), basic(0xfff4c4), 52, 40, -72).lookAt(0, 0, 0);
-  const puffs = [], clouds = createInstances(THREE, scene, 'Clouds', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x9aa4ac, flatShading: true, fog: false }), 72);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .4 * hash2(i, 3), r = 68 + 14 * hash2(i, 5), y = 24 + 20 * hash2(i, 7); for (let j = 0; j < 6; j++) puffs.push([a, r, y, (j - 2.5) * 3.3, (j % 2) * 1.6 + 1.2 * hash2(i, j), 2.6 + 2.2 * hash2(i + 9, j)]); }
-  const blow = time => puffs.forEach(([a, r, y, along, up, size], i) => { const now = a + time * .006, x = Math.sin(now) * r + Math.cos(now) * along, z = Math.cos(now) * r - Math.sin(now) * along; clouds.put(i, [x, y + up, z], [size * 1.3, size * .72, size]); });
+  const sky = createSky(THREE, scene, kit, { low: 0xfff0d0, high: 0x4aa8e4, sun: [52, 40, -72] });
 
   scene.add(createPatternGround(THREE, { size: 150, segments: 120, jitter: .25, name: 'Yard', height: yardHeight,
     tint(x, z, h) {
@@ -156,7 +149,7 @@ export function createYard(THREE, scene, kit, { sound = () => {} } = {}) {
   });
 
   let time = 0;
-  const draw = () => { blow(time); nod(time); flit(time); wave(time); sway(time); };
+  const draw = () => { sky.draw(time); nod(time); flit(time); wave(time); sway(time); };
   draw();
   return { targets: props.targets, update(dt) { time += Math.max(0, dt); props.update(dt); draw(); }, reset() { time = 0; props.reset(); draw(); } };
 }

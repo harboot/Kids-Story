@@ -5,5 +5,7 @@ export default Object.freeze({
   scenes: {
     'west-java': { title: 'Jawa Barat: Pintu Ajaib',
       text: 'Nara dan Bimo tinggal di Jawa Barat, tempat angklung bambu bernyanyi. Lihat, ada pintu ajaib! Masuk dari pintu ini, keluar dari pintu itu!' },
+    aceh: { title: 'Aceh: Tari Saman',
+      text: 'Plok, plok, plok! Di Aceh, para penari Saman duduk berdampingan dan bergerak bersama seperti satu ombak besar. Bisakah Bimo mengikutinya?' },
   },
 });

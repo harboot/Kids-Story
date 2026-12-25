@@ -3,7 +3,7 @@ import { lead, play, second, theme } from '../../core/score-parts.js';
 
 // The background music of "Nara's Island Journey" (core/score.js), one piece per scene. Each
 // province plays its own instruments; the tune of the magic door comes along everywhere.
-const { C, F, G, Am } = CHORDS;
+const { C, F, G, Am, Dm } = CHORDS;
 
 // The magic door: a step up, a leap, and down again on the other side.
 const DOOR = theme(4, [C, F, C, G, C, F, G, C],
@@ -14,9 +14,18 @@ const BAMBOO = theme(4, [C, C, F, G, C, C, G, C],
 const HOME = theme(4, [Am, F, C, G, Am, F, G, C],
   '76:3 72:1 | 77:2 76 72 | 79:3 76:1 | 71:4 | 72 76 81:2 | 84:1.5 81:.5 77:2 | 79 77 76 71 | 72:4');
 
+// Aceh: the row calls and answers in short steps, always coming home to A.
+const SAMAN = theme(4, [Am, Am, G, Am, Dm, Am, G, Am],
+  '69:.5 69:.5 72 74 72 | 69 67:.5 69:.5 69:2 | 71:.5 71:.5 74 71 67 | 69:3 -:1 | 74:.5 74:.5 77 76 74 | 72 74:.5 72:.5 69:2 | 67 71 74 71 | 69:3 -:1');
+const HIGHLAND = theme(4, [Am, G, F, C, Dm, Am, G, Am],
+  '76:3 74:1 | 71 74 79:2 | 77:1.5 76:.5 72:2 | 76:3 -:1 | 77:2 74 77 | 76:1.5 74:.5 72:2 | 74 71 67 71 | 69:4');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
+/** Clapping hands, and the palms on the thighs in between. */
+const hands = (level = .2) => ({ instrument: 'clap', level, pan: .15, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .7], [3, 60]] });
+const thighs = (level = .2) => ({ instrument: 'gandang', level, pan: -.2, hits: [[0, 48], [.5, 52, .5, .7], [1.5, 48, .5, .8], [3.5, 52, .5, .6]] });
 /** The players answer each other: high tubes on the beat, low ones after it. */
 const hocket = (level = .24) => ({ instrument: 'angklung', level, pan: -.35, pattern: [[0, 2, .5], [.5, 1, .5, .8], [1.5, 3, .5], [2, 2, .5], [2.5, 1, .5, .8], [3.5, 3, .5]] });
 
@@ -28,5 +37,12 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('sulim', .5), hocket(), bass(.4), kendang(.16)),
     play(HOME, lead('hasapi', .8), second('strings', .12), bass(.42), gong()),
     play(BAMBOO, lead('angklung', .66), lead('sulim', .3, right), kecapi(), bass(.44), kendang(), shaker(.06), gong()),
+  ] }),
+  // The Saman has no instruments but voices and hands, so those lead; flute and strings only colour the highlands.
+  aceh: piece({ beat: .35, sections: [
+    play(SAMAN, lead('men', .8), hands(.2), thighs(.2), bass(.3)),
+    play(DOOR, lead('flute', .5), kecapi(.22), second('strings', .14), bass(.38), hands(.1)),
+    play(HIGHLAND, lead('voice', .6), second('choir', .16), kecapi(.2), bass(.4), thighs(.14)),
+    play(SAMAN, lead('men', .74), lead('voice', .34, right), hands(.24), thighs(.24), bass(.42), shaker(.06)),
   ] }),
 });
