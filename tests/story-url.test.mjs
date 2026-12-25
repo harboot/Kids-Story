@@ -16,7 +16,7 @@ test('the scene-change callback shares the active story and scene without adding
     active: null, drone: null, storyId: 'prambanan', index: 0, count: 4, scene: null,
     refreshARButton() { arSceneChanges.push(context.active?.id ?? null); },
     taps: { setScene: noop }, badge: { hide: noop }, applyFraming: noop, view: { sceneChanged: noop },
-    audio: { setScore: noop }, focus: { stop: noop }, moment: { stop: noop },
+    audio: { setScore: noop }, narration: { stop: noop }, focus: { stop: noop }, moment: { stop: noop },
     root: { toggleAttribute(_name, value) { readingMode = value; } },
     readingPanel: { hidden: true, focus: noop, scrollTop: 100 }, readingContent: { replaceChildren: noop },
     showWords() { if (context.active?.reading) renderCount++; },

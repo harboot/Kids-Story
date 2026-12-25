@@ -263,7 +263,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   function setPlaying(active) {
     playing = active;
-    if (!active) { stopCues(); setMusicDuck(false); globalThis.speechSynthesis?.cancel?.(); }
+    if (!active) { stopCues(); stopNarration(); setMusicDuck(false); globalThis.speechSynthesis?.cancel?.(); }
     syncMusic();
   }
 
@@ -378,7 +378,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
         // Keep the in-memory preference for this page.
       }
       syncButton();
-      if (muted) { stopCues(); globalThis.speechSynthesis?.cancel?.(); }
+      if (muted) { stopCues(); stopNarration(); globalThis.speechSynthesis?.cancel?.(); }
       syncVolume();
       unlock();
       syncMusic();
@@ -389,11 +389,13 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   // after `delay` seconds. Silent when muted, hidden, or without an English voice.
   let speechTimer = 0;
   globalThis.speechSynthesis?.getVoices?.(); // some browsers load their voices on first ask
+  const voiceCode = v => v.lang?.toLowerCase().replace('_', '-') ?? '';
+  const englishVoice = voices => voices.find(v => voiceCode(v) === 'en-us' && v.localService) ?? voices.find(v => voiceCode(v) === 'en-us') ?? voices.find(v => voiceCode(v).startsWith('en'));
   function speak(text, { lang = 'en', fallback, rate = .8, pitch = 1.15, delay = 0 } = {}) {
     const speech = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance;
     if (muted || !playing || !speech || !Utterance || typeof text !== 'string' || !text) return false;
-    const voices = speech.getVoices?.() ?? [], code = v => v.lang?.toLowerCase().replace('_', '-') ?? '';
-    const english = () => voices.find(v => code(v) === 'en-us' && v.localService) ?? voices.find(v => code(v) === 'en-us') ?? voices.find(v => code(v).startsWith('en'));
+    const voices = speech.getVoices?.() ?? [], code = voiceCode;
+    const english = () => englishVoice(voices);
     // Old Android calls its Indonesian voice "in".
     const own = () => voices.find(v => code(v).startsWith(lang)) ?? (lang === 'id' ? voices.find(v => code(v).startsWith('in')) : undefined);
     let voice = lang === 'en' ? english() : own();
@@ -411,6 +413,32 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     return true;
   }
 
-  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel };
+  // Reads English sentences aloud (core/narration.js) with the music turned down until
+  // the last one ends. False when it cannot speak (yet): muted, not playing, no voice.
+  let narrating = null; // the utterances; keeping them also keeps their events alive in Chrome
+  function narrate(sentences, { rate = .9, pitch = 1.05 } = {}) {
+    const speech = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance;
+    if (muted || !playing || !speech || !Utterance || !sentences.length) return false;
+    const voice = englishVoice(speech.getVoices?.() ?? []);
+    if (!voice) return false;
+    stopNarration();
+    clearTimeout(speechTimer);
+    if (speech.speaking || speech.pending) speech.cancel();
+    const run = narrating = sentences.map(text => Object.assign(new Utterance(text), { voice, lang: voice.lang, rate, pitch, volume: Math.max(.2, volume / 100) }));
+    const done = () => { if (narrating === run) { narrating = null; setMusicDuck(false); } };
+    run.at(-1).onend = done;
+    for (const words of run) words.onerror = done; // also when a letter's name interrupts it
+    setMusicDuck(true);
+    for (const words of run) speech.speak(words);
+    return true;
+  }
+  function stopNarration() {
+    if (!narrating) return;
+    narrating = null;
+    setMusicDuck(false);
+    globalThis.speechSynthesis?.cancel?.();
+  }
+
+  return { unlock, narrate, stopNarration, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel };
 }
 
