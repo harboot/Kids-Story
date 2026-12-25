@@ -1,7 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createCaravel } from './caravel.js';
 import { waveAt } from './harbour.js';
-import { HOUSES, ISLAND, PALMS } from './island.js';
+import { ISLAND, islandBulk } from './island.js';
 import { TAU, chance, createInstances, createPropSet, lerp, shapesOf } from './props.js';
 
 // The night on the reef off Hispaniola: the tilted Santa María, the canoes that go and come,
@@ -13,7 +13,7 @@ export const REEF_PLACES = Object.freeze({
 const BULK = [['chest', .9, .9], ['cargo', 2, 2], ['torch', .6, 2.1], ['crab', .7, .5], ['wreck', 8, 12]];
 export const friendsGround = (x, z) => Math.max(z < ISLAND.shore ? ISLAND.sea : 0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - REEF_PLACES[id][0], z - REEF_PLACES[id][1]) < r ? height : -1)),
-  ...PALMS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 6 : -1)), ...HOUSES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 3 ? 5 : -1)));
+  islandBulk(x, z));
 
 const WOOD = 0xa87848, DARK = 0x6a4428, SKIN = 0xb8764c, INK = 0x2a1f22;
 

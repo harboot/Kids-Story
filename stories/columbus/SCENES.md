@@ -81,8 +81,8 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ### Scene 10: We Are Still Here (`today`)
 
-- Karibia masa kini: keluarga keturunan Taíno dengan pakaian sekarang (`look.modern`), bukan pakaian lama.
-- `createIsland(..., { today: true })` mengganti `bohío` dengan rumah masa kini. Batú: bola dipantulkan, tidak dipegang.
+- Kota Amerika masa kini (`city.js`): keluarga keturunan Taíno berbaur dengan warga lain di taman kota (keputusan pengguna, 2026-12-25). Pakaian sekarang (`look.modern`), keluarga memakai ikat kepala merah. Batú: bola dipantulkan, tidak dipegang.
+- Latar scene 7-9 (`island.js`) harus ramai: tanah bercorak, rumput, bunga, pohon, gunung, bohío bertiang dan beratap jerami (pengguna: jangan polos).
 
 ## Penutup dan AR
 
