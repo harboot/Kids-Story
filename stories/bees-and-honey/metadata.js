@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'wax',
   title: 'A Lid of Wax',
   text: 'The honey is ready. Bibi closes the little six-sided room with a lid of wax.',
+}), Object.freeze({
+  id: 'breakfast',
+  title: 'A Sweet Breakfast',
+  text: 'The beekeeper takes some honey and leaves plenty for the bees. Bread and honey, yum! Thank you, Bibi!',
 })]);
 export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'Bees and Honey',
   canvasLabel: 'Bees and Honey interactive 3D story', scenes });

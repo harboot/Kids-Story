@@ -34,6 +34,9 @@ export const HUSH = theme(4, [C, Em, F, C, Am, F, Dm, G],
 /** Wax: six steps and a click, like the sides of a room. */
 export const LIDS = theme(4, [C, G, Am, F, C, Dm, G, C],
   '72:.5 74:.5 76:.5 77:.5 79 84 | 83:3 - | 81:.5 79:.5 76:.5 74:.5 72 76 | 77:3 - | 84 - 79 76 | 77:.5 79:.5 81 - 77 | 79:.5 77:.5 74 71 74 | 72:3 -');
+/** Breakfast: a sunny tune for the last page. */
+export const BREAD = theme(4, [F, C, Dm, F, F, C, G, C],
+  '77:.5 79:.5 81 84 81 | 79 76 72 - | 74:.5 76:.5 77 81 77 | 81:2 79 77 | 81:.5 84:.5 81 77 81 | 79 84 79 76 | 74:.5 76:.5 77 74 71 | 72:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -99,5 +102,12 @@ export const MUSIC = Object.freeze({
     play(LIDS, lead('clarinet', .46), plucks(.34), bass(.44), shaker(.07)),
     play(BIBI, lead('flute', .46), ripple('harp', .26), second('strings', .16), bass(.44), tap(.1)),
     play(LIDS, lead('fiddle', .4), second('horn', .16), strum(.24), bass(.46), twinkle(.1)),
+  ] }),
+  // Everybody at one table: the whole band plays Bibi's tune.
+  breakfast: piece({ beat: .38, room: .2, sections: [
+    play(BREAD, lead('guitar', .6), bass(.4), tap(.09)),
+    play(BIBI, lead('clarinet', .46), plucks(.36), second('strings', .16), bass(.46), shaker(.08)),
+    play(BREAD, lead('fiddle', .42), strum(.26), second('horn', .16), bass(.48), tap(.12)),
+    play(BIBI, lead('flute', .48), second('voice', .2), ripple('harp', .28), bass(.48), shaker(.09), twinkle(.1)),
   ] }),
 });

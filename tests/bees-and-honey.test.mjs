@@ -14,13 +14,14 @@ import { HOPS, RAIN_INTRO, RAIN_LAYOUT as RL, RAIN_POSE, RAIN_STEPS as RS, WONDE
 import { SHARING_INTRO, SHARING_LAYOUT as SL, SHARING_POSE, SHARING_STEPS as SS, STOPS, WONDERS as SHARING_WONDERS, WONDER_CINEMATICS as SHARING_CINEMATICS, heartAt, passAt, sharingGround } from '../stories/bees-and-honey/sharing-scene.js';
 import { FANNING_INTRO, FANNING_LAYOUT as WL, FANNING_POSE, FANNING_STEPS as WS, WONDERS as FANNING_WONDERS, WONDER_CINEMATICS as FANNING_CINEMATICS, loftGround } from '../stories/bees-and-honey/fanning-scene.js';
 import { WAX_INTRO, WAX_LAYOUT as KL, WAX_POSE, WAX_STEPS as KS, WING, WONDERS as WAX_WONDERS, WONDER_CINEMATICS as WAX_CINEMATICS, stairAt, treasuryGround } from '../stories/bees-and-honey/wax-scene.js';
+import { BOOP, BREAKFAST_INTRO, BREAKFAST_LAYOUT as BL, BREAKFAST_POSE, BREAKFAST_STEPS as BS, WONDERS as BREAKFAST_WONDERS, WONDER_CINEMATICS as BREAKFAST_CINEMATICS, tableGround } from '../stories/bees-and-honey/breakfast-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // The queen is longer than a worker bee, and groups of bees are wider than Bibi, so they do
 // not count for "the main character is the largest".
-checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer|apple|buds|nest|squirrel|woodpecker|dormouse|caterpillar|swing|sheep|windmill|sisters|cricket|beetle|bells|map|bar|glowworms|lanterns|leaf|ducks|carp|lily|turtle|hedgehog|ants|bamboo|line|vat|guard|scales|jars|cart|nurse|laundry|sleeper|builder|lamp|fanners|pool|moon|telescope|bats|moonflower|pinwheels|harp|tea|chimes|glowworms|owl|builders|rooms|picture|press|queen|candles|painter|clock|dancer|mouse|snail|crystals)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'bibi', scenery: /^(queen|court|pool|babies|pollen|fanners|door-flower|builders|carriers|drip|hive|hanging-hives|ladybird|dragonfly|frog|sunflowers|lavender|balloon|cloud|cottage|birds|flower|butterfly|hummingbird|bumblebee|mouse|snail|bluebells|mushrooms|waterfall|deer|apple|buds|nest|squirrel|woodpecker|dormouse|caterpillar|swing|sheep|windmill|sisters|cricket|beetle|bells|map|bar|glowworms|lanterns|leaf|ducks|carp|lily|turtle|hedgehog|ants|bamboo|line|vat|guard|scales|jars|cart|nurse|laundry|sleeper|builder|lamp|fanners|pool|moon|telescope|bats|moonflower|pinwheels|harp|tea|chimes|glowworms|owl|builders|rooms|picture|press|queen|candles|painter|clock|dancer|mouse|snail|crystals|child|keeper|hives|jar|teapot|vase|berries|cat|egg|pancakes)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'morning');
 checkColorMerge(story, 'flight');
@@ -31,6 +32,7 @@ checkColorMerge(story, 'rain');
 checkColorMerge(story, 'sharing');
 checkColorMerge(story, 'fanning');
 checkColorMerge(story, 'wax');
+checkColorMerge(story, 'breakfast');
 for (const scale of [1, PORTRAIT_SCALE]) test(`morning: the cameras clear the hive (scale ${scale})`, () => {
   for (const plan of [MORNING_INTRO, ...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hiveGround, 11.4, scale, MORNING_POSE);
 });
@@ -721,4 +723,75 @@ test('wax: the open window shows the mountains', () => {
 test('wax: with reduced motion Bibi is on her stand and the rooms are closed', () => {
   const scene = FACTORIES[8].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...KL.stand)) < .01); assert.ok(!scene.scene.getObjectByName('Open honey').visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`breakfast: the cameras clear the table and the people (scale ${scale})`, () => {
+  for (const plan of [BREAKFAST_INTRO, ...Object.values(BREAKFAST_CINEMATICS)]) assertCameraClear(plan, tableGround, 9.4, scale, BREAKFAST_POSE);
+});
+
+test('breakfast: the cameras touch nothing, and nothing hides Bibi at breakfast', () => {
+  const b = open(9), ray = new THREE.Raycaster(), solid = [], skip = /Sky|Sun$|Cloud puffs|Sparkles|Tea steam/;
+  b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !skip.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
+  const clear = (eye, when) => { for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .4; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens at ${when}`); } };
+  const seen = (eye, when) => { const head = b.find('Bibi').getObjectByName('Bee head').getWorldPosition(new THREE.Vector3()); ray.set(eye, head.sub(eye).normalize()); ray.far = 60; const hit = ray.intersectObjects(solid.filter(node => { for (let one = node; one; one = one.parent) if (!one.visible) return false; return true; }), false)[0]; let node = hit?.object; while (node && node.name !== 'Bibi') node = node.parent; assert.ok(node, `${hit?.object.name || hit?.object.parent?.name} hides Bibi at ${when}`); };
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    b.scene.reset(); const orbit = createSceneOrbit(BREAKFAST_POSE), intro = createStoryIntro(BREAKFAST_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
+    for (let frame = 0; frame < BS.settle * 60; frame++) {
+      b.scene.update(1 / 60); intro.update(1 / 60); const eye = new THREE.Vector3(...intro.apply(orbit.pose(), scale).position), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`, near = bibi.position.distanceTo(eye);
+      assert.ok(near > 1.9, `Bibi is ${near.toFixed(2)} from the camera at ${when}`); if (frame % 15 === 0) { b.scene.scene.updateMatrixWorld(true); clear(eye, when); if (frame / 60 > BS.fly[1]) seen(eye, when); }
+    }
+    for (const tilt of [-1, 0, 1]) for (let i = 0; i < 12; i++) { const turned = createSceneOrbit(BREAKFAST_POSE); turned.setDistanceScale(scale); turned.nudge(i / 12 * Math.PI * 2); turned.drag(0, 100, tilt * 100, 100); clear(new THREE.Vector3(...turned.pose().position), `scale ${scale}, tilt ${tilt}, turn ${i}`); }
+  }
+  b.loader.unload();
+});
+
+test('breakfast: Bibi and Titi keep apart, and nothing jumps between frames', () => {
+  const b = open(9), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
+  const pair = ['Bibi', 'Titi'].map(b.find), from = pair.map(one => one.position.clone()), turns = nodes.map(node => node.quaternion.clone());
+  const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
+    b.scene.update(1 / 60); const when = `${label} ${(frame / 60).toFixed(2)} s`;
+    pair.forEach((one, i) => { const step = one.position.distanceTo(from[i]); assert.ok(step < .16, `${one.name} moves ${step.toFixed(2)} at ${when}`); from[i].copy(one.position); });
+    assert.ok(pair[0].position.distanceTo(pair[1].position) > 1.5, `they meet at ${when}`);
+    nodes.forEach((node, i) => { for (let one = node; one; one = one.parent) if (!one.visible) { turns[i].copy(node.quaternion); return; } const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .15, `${node.name} (${node.parent?.name}) turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
+  } };
+  watch(BS.settle + 2, 'opening');
+  for (const name of BREAKFAST_WONDERS.order) { b.target('bibi').onTap({}); watch(BREAKFAST_WONDERS[name].end + 1, name); }
+  for (const { id } of b.scene.tapTargets.filter(target => target.id !== 'bibi')) { b.target(id).onTap({}); watch(3, id); }
+  b.loader.unload();
+});
+
+test('breakfast: honey runs on the bread, the child takes a bite, and everybody says thank you; twice', () => {
+  const b = open(9), stand = new THREE.Vector3(...BL.stand), honey = b.find('Honey on the bread'), piece = b.find('Bite of bread'), thread = b.find('Running honey'), bread = b.find('Honey bread'), mouth = b.find('Child head').getObjectByName('Open mouth');
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { b.run(time - t); t = time; };
+    to(BS.fly[1] + .1); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'landed on the cup'); assert.ok(honey.scale.x < .01 && piece.visible, 'plain bread');
+    to((BS.run[0] + BS.run[1]) / 2); assert.ok(thread.visible, 'honey runs'); const dipper = b.at('Big honey dipper'), plate = b.at('Bread plate'); assert.ok(Math.hypot(dipper.x - plate.x, dipper.z - plate.z) < .6, 'over the bread');
+    to(BS.bite - .15); assert.ok(honey.scale.x > .99 && piece.visible && mouth.visible, 'the mouth is open'); const at = piece.children[0].getWorldPosition(new THREE.Vector3()); assert.ok(mouth.getWorldPosition(new THREE.Vector3()).distanceTo(at) < 1.3, 'the bread is at the mouth');
+    to(BS.bite + .2); assert.ok(!piece.visible, 'a piece is gone'); to(BS.settle + .2); assert.ok(bread.position.y > 1.5); assert.ok(b.at('Bibi').distanceTo(stand) < .02); b.run(1); b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('breakfast: the hands hold the bread and the dipper', () => {
+  const b = open(9); const hands = name => b.find(name).children.filter(node => node.name === 'Person hand').map(node => node.getWorldPosition(new THREE.Vector3()));
+  for (const time of [4, 5.6, 8.4, 9.4, 13]) { b.scene.reset(); b.run(time); b.scene.scene.updateMatrixWorld(true); const [, right] = hands('Beekeeper'), dipper = b.at('Big honey dipper'); assert.ok(Math.hypot(right.x - dipper.x, right.z - dipper.z) < .1 && right.y - dipper.y < 2.9, `the dipper at ${time}`); if (time > BS.grab[1]) for (const hand of hands('Child')) assert.ok(hand.distanceTo(b.at('Honey bread')) < 1.4, `the bread at ${time}`); }
+  b.loader.unload();
+});
+
+test('breakfast: the nose, the memories and the spiral take turns', () => {
+  const b = open(9), bibi = b.target('bibi'), stand = new THREE.Vector3(...BL.stand), bubbles = []; b.scene.scene.traverse(node => { if (node.name === 'Memory bubble') bubbles.push(node); }); assert.equal(bubbles.length, 7);
+  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(BS.settle + 1);
+  for (const name of [...BREAKFAST_WONDERS.order, 'nose']) {
+    assert.equal(bibi.cinematic(), BREAKFAST_CINEMATICS[name]); bibi.onTap({}); b.run(4.5); assert.equal(bibi.cinematic(), null);
+    assert.equal(bubbles.filter(bubble => bubble.visible).length, name === 'memories' ? 7 : 0); for (const node of ['Dancing swarm', 'Petal rain']) assert.equal(b.find(node).visible, name === 'spiral', `${name}: ${node}`);
+    if (name === 'nose') assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...BOOP)) < .3, 'at the nose');
+    b.run(BREAKFAST_WONDERS[name].end - 3.5); assert.ok(!bubbles.some(bubble => bubble.visible) && !b.find('Dancing swarm').visible, `${name}: all gone`);
+    assert.ok(b.at('Bibi').distanceTo(stand) < .01, `${name}: back on the cup`);
+  }
+  b.loader.unload();
+});
+
+test('breakfast: with reduced motion Bibi is on her cup and the bread has a bite', () => {
+  const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
+  scene.update(1 / 60); scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...BL.stand)) < .01); assert.ok(!scene.scene.getObjectByName('Bite of bread').visible);
 });

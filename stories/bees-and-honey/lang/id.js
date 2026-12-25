@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Semalaman para lebah mengipaskan sayapnya. Nektar makin kental dan keemasan. Nektar berubah menjadi madu!' },
     wax: { title: 'Tutup dari Lilin',
       text: 'Madunya sudah jadi. Bibi menutup kamar kecil bersegi enam itu dengan tutup dari lilin.' },
+    breakfast: { title: 'Sarapan Manis',
+      text: 'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Roti dengan madu, nyam! Terima kasih, Bibi!' },
   },
 });

@@ -104,6 +104,14 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - `ROOMS` adalah enam kamar besar. Kamar 0 ditutup Bibi, 1 sampai 3 oleh lebah pembangun, 4 tempat Titi, 5 sudah tertutup. `room.lid` mengecilkan madu yang terbuka, `room.mark` memunculkan segel bunga, `hall.seal` menutup kamar kecil di lantai.
 - `WONDERS`: `carousel`, `stairs`, `wings`.
 
+### Scene 10: A Sweet Breakfast (`breakfast`)
+
+- File: `breakfast-scene.js`, `table.js`, `people.js`, `breakfast-friends.js`.
+- Dilihat dari ukuran lebah: permukaan meja adalah tinggi 0, orang (`createPerson`) seperti raksasa di belakang tepi meja, dan kebun ada di bawahnya. Pohon sarang memakai `hivetree.js`.
+- `hands` seseorang adalah dua titik di ruangnya sendiri; lengan mengikutinya. `beside` dan `seenBy` mengubah titik antara ruang orang dan scene.
+- `serve` mengatur sendok madu, madu di roti, dan roti di tangan anak.
+- `WONDERS`: `nose`, `memories`, `spiral`.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Halaman penutup dengan fakta bersumber, AR, dan thumbnail.
