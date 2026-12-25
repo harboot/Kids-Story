@@ -32,6 +32,9 @@ const LIFTOFF = theme(4, [C, F, G, C, Am, F, G, C],
 // Coming down to the Moon: hushed and careful, then home and dry.
 const TOUCHDOWN = theme(4, [Am, F, C, G, Am, F, G, C],
   '69:1.5 72:.5 76:2 | 77:1.5 76:.5 72:2 | 76:1 79 84:2 | 83:3 -:1 | 81:1.5 79:.5 76:2 | 77 81 84:2 | 83:1 79 86:2 | 84:3 -:1');
+// One small step: slow, wide and full of wonder.
+const WONDER = theme(4, [C, G, Am, F, C, F, G, C],
+  '72:2 79:2 | 79:1.5 77:.5 74:2 | 76:2 81:2 | 81:1.5 79:.5 77:2 | 76:1 79 84:2 | 84:1.5 83:.5 81:2 | 79:2 83:2 | 84:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -89,5 +92,11 @@ export const MUSIC = Object.freeze({
     play(TOUCHDOWN, lead('flute', .38), second('horn', .12), plucks(.26), bass(.4), blocks(.08)),
     play(MOON, lead('flute', .38), ripple('harp', .24), pad(.18), twinkle(.1)),
     play(TOUCHDOWN, lead('horn', .34), strum(.24), bass(.46), snare(.08)),
+  ] }),
+  'first-step': piece({ beat: .46, room: .42, sections: [
+    play(WONDER, lead('flute', .4), ripple('harp', .24), pad(.2), twinkle(.08)),
+    play(WONDER, lead('horn', .34), ripple('harp', .2), pad(.2), bass(.36)),
+    play(MOON, lead('clarinet', .36), ripple('guitar', .2), pad(.18)),
+    play(WONDER, lead('trumpet', .3), second('flute', .14), strum(.22), bass(.44), snare(.07)),
   ] }),
 });

@@ -77,6 +77,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 20 Juli 1969: Eagle melayang di atas batu besar (`BOULDERS`), Neil menunjuk, lalu mendarat di [0, 0] yang rata (`eagleAt`). Jarum bahan bakar turun; layar Houston berisi petugas yang bersorak; Michael di Columbia; kain Wright di kotak.
 - Neil dan Buzz anak dari grup `Eagle cabin` (tinggi `EAGLE.floor`), jadi ikut bergerak bersama pendarat.
 
+### Scene 9: One Small Step (`first-step`)
+
+- 20 Juli 1969, Laut Ketenangan: Neil di teras Eagle, turun tangga menghadap pendarat, melompat kecil ke debu, lalu berjalan meninggalkan jejak (`stepAt`, grup `Step print`). Buzz di kabin.
+- Jebakan: `span()` di core tidak dibatasi 0 sampai 1. Kalau dipakai tanpa `smooth`, batasi dulu (`clamp`).
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 10 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
