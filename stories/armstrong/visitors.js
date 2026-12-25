@@ -19,3 +19,9 @@ export const AIRFIELD_FOLK = Object.freeze([
   { id: 'chaser', look: townLook('child', 1, '#f0c030'), path: circle(-9.2, 5.8, .95, -1.7), speed: 1.9 },
   { id: 'girl', look: townLook('child', 3, '#f08ab0'), at: [8.9, 2.6], yaw: 1.1, does: 'cheer' },
 ]);
+// Neil's room in the evening: behind z = 2.5, so the camera at the open front never meets anybody.
+export const HOME_FOLK = Object.freeze([
+  { id: 'mother', look: townLook('woman', 0, '#d8684a', { bare: true }), at: [-6, -1], yaw: 1.2, holds: 'cocoa' },
+  { id: 'sister', look: townLook('child', 0, '#f08ab0', { bare: true, skirt: true, style: 'bun', hair: '#dcae58' }), at: [4.1, 1.6], yaw: -1, habit: 'weave', seated: true },
+  { id: 'brother', look: townLook('child', 5, '#5fb85a', { hair: '#dcae58' }), path: circle(-3.7, 1.1, .85), speed: 1.7, does: 'fly' },
+]);

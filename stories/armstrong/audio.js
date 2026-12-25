@@ -28,6 +28,15 @@ export const SOUNDS = Object.freeze({
   picnic: Array.from({ length: 6 }, (_, i) => tone(62 + i * 3 % 8, 70 + i * 3 % 8, .12, .026, i * .18, .02)),
   kite: [noise(66, 80, 1.8, .018, 0, .8, .6), ...bell([79, 83, 86, 83], .018, { step: .3, duration: .6 })],
   cluck: Array.from({ length: 7 }, (_, i) => tone(76 + i % 3 * 3, 70, .08, .026, i * .19, .008)),
+  night: [...bell([67, 74, 79], .014, { step: .7, duration: 1.4 }), noise(46, 52, 2.6, .012, 0, .6, 1)],
+  tinker: Array.from({ length: 9 }, (_, i) => noise(84 + i % 3 * 4, 78, .06, .024, i * .19 + (i % 2) * .05, 2, .005)),
+  pop: [tone(67, 79, .12, .028, 0, .008), ...bell([84], .018, { duration: .4 })],
+  glide: [noise(62, 78, 1.8, .024, 0, .7, .7), noise(78, 60, 2, .022, 1.8, .7, .7)],
+  fan: [...Array.from({ length: 14 }, (_, i) => tone(45, 46, .17, .018, i * .15, .04)), noise(60, 68, 2.2, .024, 0, .5, .6)],
+  lamp: [noise(90, 84, .04, .03, 0, 2, .003), ...bell([79, 86], .018, { step: .1, duration: .5 })],
+  radio: [noise(80, 70, .5, .016, 0, 1, .1), ...[72, 76, 79, 76, 81, 79].map((pitch, i) => tone(pitch, pitch, .2, .022, .4 + i * .22, .02))],
+  purr: [...Array.from({ length: 14 }, (_, i) => noise(44, 42, .07, .03, i * .1, 1, .02)), tone(74, 79, .22, .024, 1.5, .05), tone(79, 71, .3, .022, 1.72, .03)],
+  toys: Array.from({ length: 7 }, (_, i) => tone(64 + i * 5 % 12, 62 + i * 5 % 12, .09, .028, i * .16, .006)),
   ticket: [noise(80, 70, .2, .024, 0, 1.4, .01), ...bell([84, 84], .022, { step: .35, duration: .4 })],
 });
 

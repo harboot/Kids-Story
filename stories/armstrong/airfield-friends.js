@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createMoonFace } from './moon.js';
 import { TAU, createInstances, createPropSet, lambert, shapesOf } from './props.js';
 
 // What can be tapped on the airfield. The camera turns round Neil at 5.6 (8.2 in portrait):
@@ -106,10 +107,9 @@ export function createAirfieldFriends(THREE, scene, kit, { sound = () => {} } = 
 
   // The friendly Moon, pale in the morning sky. It is Neil's friend all through the story.
   set.prop('moon', 'Moon', P.moon, 0, { y: 0, radius: 7 }, 'moon', object => {
-    object.position.y = 15; object.lookAt(0, 1, 0); const flat = color => new THREE.MeshBasicMaterial({ color, fog: false }), disc = (parent, name, tint, r, x, y, z, from = 0, sweep = TAU) => { const one = mesh(new THREE.CircleGeometry(r, 32, from, sweep), flat(tint), x, y, z, 1, 1, 1, parent); one.name = name; return one; };
-    disc(object, 'Moon glow', 0xd4ecfa, 6, 0, 0, -.2); disc(object, 'Moon disc', 0xfffaea, 5, 0, 0, 0); for (const [x, y, r] of [[-3, 2.4, .75], [2.9, 2.7, .95], [3.7, -1, .55], [-2.5, -3.2, .7], [.5, 3.9, .42], [1.6, -3.8, .4]]) disc(object, 'Moon crater', 0xe6e2d2, r, x, y, .1);
-    const lids = [-1, 1].map(s => { const eye = addGroup(THREE, object, 'Moon eye', s * 1.6, .7, .3); disc(eye, 'Moon pupil', 0x4a5a7a, .58, 0, 0, 0); disc(eye, 'Moon gleam', 0xffffff, .2, -.16, .2, .1); disc(object, 'Moon cheek', 0xffc8b8, .72, s * 2.7, -.75, .2); return { eye, s }; }); disc(object, 'Moon smile', 0x4a5a7a, 1.15, 0, -.7, .25, Math.PI, Math.PI); disc(object, 'Moon tongue', 0xf08a8a, .55, 0, -1.2, .3, Math.PI, Math.PI);
-    return (k, t, phase) => { const go = Math.max(k, state.moon), blink = Math.sin(t * .9) > .985 ? .2 : 1; object.scale.setScalar(1 + .025 * Math.sin(t * 1.2) + .1 * go * Math.sin(phase * .4) ** 2); for (const { eye, s } of lids) eye.scale.y = s > 0 ? Math.max(.12, blink - .9 * go) : blink; }; // a wink
+    object.position.y = 15; object.lookAt(0, 1, 0);
+    const face = createMoonFace(THREE, kit, object);
+    return (k, t, phase) => face(Math.max(k, state.moon), t, phase);
   });
 
   // Butterflies over the clover, and swallows in the air.
