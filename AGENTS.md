@@ -173,7 +173,8 @@ options (user, 2026-12-25): "Full Test" tests first and then deploys, "Small Tes
 never tests a story that was not edited, also when shared code changed, "Deploy Only" deploys without tests.
 Full Test chooses by itself from the changes since the last tested release (the whole suite when
 `core/`, the shell or shared test helpers changed), and runs no tests
-when only pictures, CSS or notes changed. Never claim checks passed that did
+when only pictures, CSS or notes changed. The machines are split by story (user, 2026-12-25): `test-1` the first ten
+in the order of `stories/catalog.js`, `test-2` the next ten and so on, `test-app` CORE, the shell and the checks of every story. Never claim checks passed that did
 not run.
 
 ## Delivery

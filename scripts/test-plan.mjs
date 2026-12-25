@@ -3,18 +3,20 @@
 //   node scripts/test-plan.mjs full                      run everything
 //   node scripts/test-plan.mjs auto --base <commit>     as quick, but no tests when only looks and notes changed (deploy)
 //   node scripts/test-plan.mjs stories --base <commit>  as auto, but only the edited stories: shared code never brings in the others (deploy)
-// Add --print to see the plan as JSON without running it, and --shard 1/3 to run one part.
+// Add --print to see the plan as JSON without running it, and --part test-1 to run one part.
 // The workflow makes the plan once and hands it to its test machines in TEST_PLAN.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { storyMetadata } from '../stories/catalog.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto', 'stories'];
 // Fast checks of the site as a whole; every quick test includes them.
 const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
-const FULL_SHARDS = 5, FILES_PER_SHARD = 8;
+// One test machine takes this many stories, in the order of Choose Story (user, 2026-12-25).
+export const STORIES_PER_PART = 10;
 
 // Pictures, styles, notes and the generated sw.js cannot change how a scene behaves.
 export const isLooksOnly = file => file === 'sw.js' || /\.(css|webp|png|jpe?g|svg|md)$/.test(file);
@@ -29,15 +31,41 @@ export function readTests() {
 export const readStories = () => readdirSync(join(root, 'stories'), { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 
-const fullPlan = reason => ({ mode: 'full', reason, stories: [], files: [], catalog: [], shards: FULL_SHARDS });
+// Tests that go through every story (`../stories/${id}/…` or the '../stories/' folder).
+const isCatalogTest = source => /stories\/(\$\{|['"`])/.test(source);
+
+/**
+ * Splits test files over machines: test-1 has the first ten stories, test-2 the next ten and
+ * so on (a new story opens a new part by itself), and test-app all that belongs to no single
+ * story: CORE, the shell and the tests that go through every story.
+ */
+export function splitTests(files, tests, stories) {
+  const order = [...Object.keys(storyMetadata).filter(id => stories.includes(id)), ...stories.filter(id => !(id in storyMetadata))];
+  const own = new Map(order.map(id => [id, []])), app = [];
+  for (const file of files) {
+    const story = ALWAYS.includes(file) || isCatalogTest(tests[file]) ? undefined : order.find(id => tests[file].includes(`stories/${id}/`));
+    (story ? own.get(story) : app).push(file);
+  }
+  const tested = order.filter(id => own.get(id).length), parts = [];
+  for (let i = 0; i < tested.length; i += STORIES_PER_PART) {
+    const group = tested.slice(i, i + STORIES_PER_PART);
+    parts.push({ name: `test-${parts.length + 1}`, stories: group, files: group.flatMap(id => own.get(id)) });
+  }
+  return { parts, app };
+}
+
+function fullPlan(reason, tests, stories) {
+  const { parts, app } = splitTests(Object.keys(tests), tests, stories);
+  return { mode: 'full', reason, stories: [], files: [], catalog: [], parts: [...parts, { name: 'test-app', stories: [], files: app }] };
+}
 
 // `changed` and `deleted` are repository paths; `changed` includes the deleted ones.
 export function planTests({ mode, changed, deleted = [], tests = readTests(), stories = readStories() }) {
   if (!MODES.includes(mode)) throw new Error(`Unknown mode "${mode}": use ${MODES.join(', ')}`);
-  if (mode === 'full') return fullPlan('Full test was chosen');
-  if (!changed) return fullPlan('No earlier release to compare with');
+  if (mode === 'full') return fullPlan('Full test was chosen', tests, stories);
+  if (!changed) return fullPlan('No earlier release to compare with', tests, stories);
   if (mode !== 'quick' && !deleted.length && changed.every(isLooksOnly))
-    return { mode: 'none', reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], shards: 0 };
+    return { mode: 'none', reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], parts: [] };
 
   const touched = new Set(), shared = [], files = new Set(ALWAYS.filter(file => file in tests));
   for (const file of changed) {
@@ -51,30 +79,30 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
     // CORE, the shell, the catalog, test helpers and anything unknown can affect every story.
     if (stories.includes(story)) touched.add(story);
     else if (mode === 'stories') shared.push(file);
-    else return fullPlan(`${file} can affect every story`);
+    else return fullPlan(`${file} can affect every story`, tests, stories);
   }
   const catalog = [];
   for (const [name, source] of Object.entries(tests)) {
-    // Tests that go through every story (`../stories/${id}/…` or the '../stories/' folder) run for the changed stories only.
-    if (/stories\/(\$\{|['"`])/.test(source) && !ALWAYS.includes(name)) {
+    // Tests that go through every story run for the changed stories only.
+    if (isCatalogTest(source) && !ALWAYS.includes(name)) {
       if (touched.size && !files.has(name)) catalog.push(name); // already in files: the test itself changed, run it whole
     } else if ([...touched].some(id => source.includes(`stories/${id}/`))) files.add(name);
   }
-  const count = files.size + catalog.length;
+  const { parts, app } = splitTests([...files].sort(), tests, stories);
   const reason = touched.size ? `Changed stories: ${[...touched].sort().join(', ')}` : 'No story code changed';
   return { mode: 'quick', reason: shared.length ? `${reason}. Shared files changed, not tested in the other stories: ${shared.join(', ')}` : reason,
-    stories: [...touched].sort(), files: [...files].sort(), catalog, shards: Math.min(FULL_SHARDS, Math.ceil(count / FILES_PER_SHARD)) };
+    stories: [...touched].sort(), files: [...files].sort(), catalog, parts: [...parts, { name: 'test-app', stories: [], files: app, catalog }] };
 }
 
-// The `node --test` calls of a plan. Catalog tests are named "<story id>: …", so the
+// The `node --test` calls of a plan, or of its part `name`. Catalog tests are named "<story id>: …", so the
 // other stories are skipped by name; their general tests still run.
-export function testCommands(plan, shard, stories = readStories()) {
-  const part = shard ? [`--test-shard=${shard}`] : [];
-  if (plan.mode === 'none') return [];
-  if (plan.mode === 'full') return [['--test', ...part, 'tests/*.test.mjs']]; // a bare --test also takes this script for a test
-  const commands = [['--test', ...part, ...plan.files]];
+export function testCommands(plan, name, stories = readStories()) {
+  const parts = name ? plan.parts.filter(part => part.name === name) : plan.parts;
+  if (name && !parts.length) throw new Error(`The plan has no part "${name}"`);
+  const files = parts.flatMap(part => part.files), catalog = parts.flatMap(part => part.catalog ?? []), commands = [];
+  if (files.length) commands.push(['--test', ...files]);
   const others = stories.filter(id => !plan.stories.includes(id));
-  if (plan.catalog.length) commands.push(['--test', ...part, ...(others.length ? [`--test-skip-pattern=/^(${others.join('|')}): /`] : []), ...plan.catalog]);
+  if (catalog.length) commands.push(['--test', ...(others.length ? [`--test-skip-pattern=/^(${others.join('|')}): /`] : []), ...catalog]);
   return commands;
 }
 
@@ -98,9 +126,10 @@ function main(args) {
   const plan = process.env.TEST_PLAN ? JSON.parse(process.env.TEST_PLAN)
     : planTests({ mode: args[0], ...(args[0] === 'full' ? {} : changesSince(base)) });
   if (args.includes('--print')) return console.log(JSON.stringify(plan));
-  console.log(`${plan.mode}: ${plan.reason}`);
+  const name = option('--part'), part = plan.parts.find(one => one.name === name);
+  console.log(`${plan.mode}: ${plan.reason}${part?.stories.length ? `\n${name}: ${part.stories.join(', ')}` : ''}`);
   let failed = false;
-  for (const command of testCommands(plan, option('--shard')))
+  for (const command of testCommands(plan, name))
     if (spawnSync(process.execPath, command, { cwd: root, stdio: 'inherit' }).status !== 0) failed = true;
   if (failed) process.exitCode = 1;
 }
