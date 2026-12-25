@@ -30,7 +30,7 @@ stories/<id>/
   thumbnail.webp   480 × 270
 ```
 
-Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`, `legends`, or `learning`) and `story.js` (thumbnail and
+Register the story in `stories/catalog.js` (metadata and category: `fairy-tales`, `legends`, `learning`, or `people` for the true life of a real person) and `story.js` (thumbnail and
 `loadModule`). A story ships in every language: add its `lang/id.js` and its title in `stories/titles.js`
 (`tests/story-text.test.mjs` fails otherwise). `audio.js` ends with
 `export const createStorySound = audio => createCueSound(audio, SOUNDS);`
