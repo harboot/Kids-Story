@@ -1,10 +1,10 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
@@ -20,9 +20,9 @@ import { TODAY_PLACES, createTodayFriends, friendsGround } from './today-friends
 import { TODAY_FOLK } from './townsfolk.js';
 
 // Scene 10, "We Are Still Here" (an American city today): a family of Taíno descendants,
-// part of the city like everybody else, plays batú in the park square, a ball game where the
-// ball is bumped with the hips and never held. A child of today
-// is the hero. Every tap on the child is the next: a high bump of the ball, the old words
+// part of the city like everybody else, holds an areíto in the park square: a drum in the
+// middle and dancers with maracas going round it, while the fair goes on about them. A child
+// of today is the hero. Every tap on the child is the next: join the dance, the old words
 // "canoe" and "barbecue", the map of the world.
 export const TODAY_LAYOUT = Object.freeze({ child: Object.freeze({ x: 0, z: 0, yaw: .1 }), start: Object.freeze({ x: 2.6, z: 1.8 }) });
 const L = TODAY_LAYOUT;
@@ -35,25 +35,25 @@ export const TODAY_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [0, 2, 2], angle: .3, distance: 9, height: 3.6 }, // the beach today
-    { t: 3, look: [0, 1.6, -3], angle: .2, distance: 8, height: 2.6 }, // the ball game
+    { t: 3, look: [0, 1.6, -3], angle: .2, distance: 8, height: 2.6 }, // the areíto
     { t: 6, look: [0, 2, -4], angle: -.4, distance: 8, height: 2.6 },
     { t: 8.2, look: [3, 1.2, -3], angle: .2, distance: 9, height: 3.4 }, // canoe and barbecue
     { t: 10.4, look: [-2, 1.3, -2], angle: .4, distance: 5.6, height: 2.2 }, // the map
     { t: 12.4, look: [0, 1.4, 0], angle: .1, distance: 5.6, height: 2 },
   ],
 });
-export const TRICKS = Object.freeze({ order: Object.freeze(['ball', 'words', 'map']),
-  ball: Object.freeze({ end: 7.4, cheer: [2.4, 5.4] }),
+export const TRICKS = Object.freeze({ order: Object.freeze(['dance', 'words', 'map']),
+  dance: Object.freeze({ end: 7.4, beat: [.6, 6], cheer: [1.4, 5.4] }),
   words: Object.freeze({ end: 7.6, shine: [.8, 5.6], wave: [1, 4], cheer: [5.4, 6.6] }),
   map: Object.freeze({ end: 7.8, lift: [.8, 4.6], route: [1.4, 6], cheer: [5.8, 6.8] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
-  ball: view(7.6, { t: 1.8, look: [0, 2.6, -1], angle: .25, distance: 7, height: 1.2 }, { t: 5, look: [0, 2.4, -2], angle: -.3, distance: 8, height: 2.2 }),
+  dance: view(7.6, { t: 1.8, look: [0, 2.6, -1], angle: .25, distance: 7, height: 1.2 }, { t: 5, look: [0, 2.4, -2], angle: -.3, distance: 8, height: 2.2 }),
   words: view(7.8, { t: 2, look: [4, 1.2, -3], angle: -.2, distance: 8, height: 3 }, { t: 5.2, look: [3.6, 1.2, -1], angle: .3, distance: 8, height: 3.2 }),
   map: view(8, { t: 2, look: [-2.6, 1.4, -2.4], angle: .55, distance: 4.6, height: 1.4 }, { t: 5.6, look: [-2.4, 1.4, -2], angle: .2, distance: 5.2, height: 2 }),
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
-const FLIGHT = 1.5;
+const DANCERS = ['father', 'aunt', 'cousin', 'dancer', 'uncle'];
 
 export function createTodayScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'today'), ...TODAY_POSE, renderScene: scene, intro: TODAY_INTRO });
@@ -65,18 +65,19 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   const crowd = createCrowd(THREE, scene, kit, TODAY_FOLK, { sound });
   const sparkles = createSparkles(THREE, scene, { count: 60 });
   const walk = createPathMover([[L.start.x, 0, L.start.z], [1.2, 0, .6], [0, 0, 0]]);
-  // The batú ball: it flies from the child to a player and back, one player after another.
-  const ball = addGroup(THREE, scene, 'Batu ball'), b = shapesOf(THREE, kit)(ball); b.ball(0xd8452e, 0, 0, 0, .3); b.ball(0xfff4dc, 0, 0, 0, .31, .08, .31);
-  const ballHit = createHitBox(THREE, ball, { y: 0, radius: .8, name: 'Batu ball hit area' });
-  const players = ['father', 'cousin', 'aunt'].map(id => TODAY_FOLK.find(entry => entry.id === id).at);
-  let played = 0, high = 0, heardFlight = -1;
-  function fly(dt) {
+  // Maracas in the dancers' hands; their arms rise and fall as they go round.
+  const dancers = crowd.targets.filter(person => DANCERS.includes(person.id));
+  dancers.forEach((person, n) => {
+    for (const side of ['left', 'right']) {
+      const maraca = addGroup(THREE, person.joint(`${side}Wrist`), 'Maraca', 0, -.08, 0), m = shapesOf(THREE, kit)(maraca);
+      m.pipe(0x6a4428, 0, -.04, 0, .02, .02, .18, 6); m.ball([0xffd23a, 0xd8452e][n % 2], 0, -.19, 0, .09, .11, .09);
+      mergeColoredParts(THREE, maraca);
+    }
+  });
+  let played = 0, joined = 0;
+  function dance(dt) {
     played += dt;
-    const flight = Math.floor(played / FLIGHT), k = played / FLIGHT - flight, [px, pz] = players[Math.floor(flight / 2) % players.length];
-    const out = flight % 2 ? 1 - k : k; // away from the child, then back
-    ball.position.set(px * out, 1 + Math.sin(k * Math.PI) * (3 + 2.4 * high) - .2 * out, pz * out + .45 * (1 - out));
-    ball.rotation.x = played * 4;
-    if (flight !== heardFlight) { if (heardFlight >= 0) sound('bounce'); heardFlight = flight; }
+    dancers.forEach((person, n) => { person.travel.cheer = .28 + .1 * Math.sin(played * 2.2 + n) + .45 * joined; });
   }
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
@@ -89,7 +90,7 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   function calm() {
-    high = 0; resetTravel(child.travel); child.update(0);
+    joined = 0; friends.state.beat = 0; resetTravel(child.travel); child.update(0);
     Object.assign(friends.state, { words: 0, route: clock.settled ? 1 : 0 });
   }
   const shine = () => { for (const id of ['canoe', 'grill']) sparkle(TODAY_PLACES[id][0], 2.2, TODAY_PLACES[id][1], 0xffe07a, 16); };
@@ -110,9 +111,11 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     if (time >= TRICKS[now].end) { trick.stop(); return; }
     const I = TRICKS[now], travel = child.travel, cheer = hold(time, I.cheer, .9);
     Object.assign(travel, { weight: 1, x: 0, z: 0, yaw: L.child.yaw, cheer });
-    if (now === 'ball') { // a bump so high
-      high = hold(time, [.4, 5.8], 1.2);
-      if (trick.passed(1)) { sound('bounce'); sparkle(0, 2.4, .4, 0xffe07a, 18); }
+    if (now === 'dance') { // the child joins in, and everybody dances higher
+      joined = hold(time, I.beat, 1.2); friends.state.beat = joined;
+      travel.yaw = L.child.yaw + Math.PI * 2 * smooth(part(time, [1.6, 5]));
+      if (trick.passed(1)) { sound('drum'); sparkle(0, 2.4, .4, 0xffe07a, 18); }
+      if (trick.passed(3)) { sound('drum'); sparkle(...[TODAY_PLACES.drum[0], 1.8, TODAY_PLACES.drum[1]], 0xff8ab4, 16); }
       if (trick.passed(I.cheer[0])) sound('cheer');
     } else if (now === 'words') { // canoe, barbecue
       travel.wave = hold(time, I.wave, .9); friends.state.words = hold(time, I.shine, 1);
@@ -133,18 +136,17 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     if (!clock.settled) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
     for (const thing of [child, crowd, friends, city, sky, sparkles]) thing.update(step);
-    fly(step);
+    dance(step);
   }
   function reset() {
     for (const thing of [clock, trick, child, crowd, friends, city, sky]) thing.reset();
-    sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2.4; played = 0; heardFlight = -1; calm(); update(0);
+    sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2.4; played = 0; calm(); update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
   return template.complete({ update, reset, music: MUSIC.today, tapTargets: [
     { id: 'child', object: child.object, hit: child.hit, cinematic: story.cinematic, onTap: story.onTap },
-    { id: 'ball', object: ball, hit: ballHit, onTap: () => sound('bounce') },
     ...[...crowd.targets, ...friends.targets].map(plain),
   ].map(toTapTarget) });
 }

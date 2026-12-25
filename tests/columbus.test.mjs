@@ -21,7 +21,7 @@ import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHO
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child', reef: 'guacanagari', unfair: 'child', today: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger|lantern|wreck|canoes|cargo|torch|crab|moon|family|bearer|garden|hearth|father|aunt|cousin|grandma|griller|fruit|little|ball|corn|map|grill|student|worker|jogger|neighbor)$/ });
+checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 'columbus', idea: 'christopher', court: 'christopher', sail: 'christopher', deck: 'christopher', island: 'child', reef: 'guacanagari', unfair: 'child', today: 'child' }, scenery: /^(susanna|domenico|fisher|loom|wool|cat|gull|donkey|barrels|stall|ship|rowboat|lighthouse|sun|crab|shell|barrel|turtle|dolphin|surf|boat|wreck|porter|loader|sailor|netmender|fishwife|shopper|baker|runner|chaser|hauler|netman|mender|carpenter|carrier|cook|builder|brother|painter|binder|oldsailor|apprentice|helper|table|globe|candle|compass|hourglass|chest|king|queen|herald|piper|guard|watchman|scribe|lady|duchess|page|servant|fountain|dog|desk|candelabra|cooper|rigger|friar|mother|girl|santa-maria|pinta|nina|rope|anchor|hens|rodrigo|grumbler|grumpy|deckhand|carpenter|cook|shipboy|helmsman|seaweed|birds|moon|lantern|wheel|hourglass|log|dolphin|spinner|canoemaker|fisherman|gatherer|elder|friend|canoe|parrot|cotton|beads|fire|hammock|conch|ships|stranger|lantern|wreck|canoes|cargo|torch|crab|moon|family|bearer|garden|hearth|father|aunt|cousin|grandma|griller|fruit|little|drummer|dancer|uncle|drum|balloons|vendor|customer|balloonman|reader|corn|map|grill|student|worker|jogger|neighbor)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
@@ -242,16 +242,16 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`today: the cameras clear the beac
   for (const plan of [TODAY_INTRO, ...Object.values(TODAY_CINEMATICS)]) assertCameraClear(plan, todayGround, 30, scale, TODAY_POSE);
 });
 
-test('today: the ball keeps flying; the high bump, the old words and the map take turns', () => {
-  const b = open(9), hero = b.target('child'), ball = () => b.find('Batu ball');
-  const highest = seconds => { let top = 0; for (let i = 0; i < seconds * 10; i++) { b.run(.1); top = Math.max(top, ball().position.y); } return top; };
+test('today: the dancers go round the drum; the dance, the old words and the map take turns', () => {
+  const b = open(9), hero = b.target('child'), dancer = () => b.target('dancer').object.position;
   b.run(TS.settle + 1);
   assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
-  assert.ok(highest(3) < 4.3);
+  const from = dancer().clone(); b.run(3);
+  assert.ok(dancer().distanceTo(from) > 1, 'the dancers go round');
+  assert.equal(b.find('Batu ball'), undefined);
   for (const name of TODAY_TRICKS.order) {
     assert.equal(hero.cinematic(), TODAY_CINEMATICS[name]); hero.onTap({});
-    const top = highest(TODAY_TRICKS[name].end + 1);
-    assert.equal(top > 5, name === 'ball', name);
+    b.run(TODAY_TRICKS[name].end + 1);
     assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02, name);
   }
   b.loader.unload();

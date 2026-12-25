@@ -81,13 +81,14 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ### Scene 10: We Are Still Here (`today`)
 
-- Kota Amerika masa kini (`city.js`): keluarga keturunan Taíno berbaur dengan warga lain di taman kota (keputusan pengguna, 2026-12-25). Pakaian sekarang (`look.modern`), keluarga memakai ikat kepala merah. Batú: bola dipantulkan, tidak dipegang.
+- Kota Amerika masa kini (`city.js`): keluarga keturunan Taíno berbaur dengan warga lain di taman kota (keputusan pengguna, 2026-12-25). Pakaian sekarang (`look.modern`), keluarga memakai ikat kepala merah. Areíto: gendang di tengah, penari bermaraka berkeliling; pasar kecil, balon, piknik (permainan bola diganti atas permintaan pengguna, 2026-12-26; jangan dikembalikan). Scene ini harus ramai orang dan objek.
 - Latar scene 7-9 (`island.js`) harus ramai: tanah bercorak, rumput, bunga, pohon, gunung, bohío bertiang dan beratap jerami (pengguna: jangan polos).
 
 ## Penutup dan AR
 
-- AR hanya di scene terakhir (`today`): `ar-adapter.js`, Santa María 1 m berombang-ambing di laut kecil. Tanpa teriakan (keputusan pengguna, 2026-12-25).
+- Halaman penutup `full-story` (`reading.js`, scene 11); `words.reading.cardText` mengganti teks kartu. Fakta hanya yang bersumber.
+- AR hanya di halaman penutup: `ar-adapter.js`, Santa María 1 m berombang-ambing di laut kecil. Tanpa teriakan (keputusan pengguna, 2026-12-25).
 
 ## Belum dikerjakan
 
-- Halaman penutup dan thumbnail (sampul bersama dipakai sementara).
+- Thumbnail (sampul bersama dipakai sementara).

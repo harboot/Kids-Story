@@ -1,9 +1,11 @@
+import { createReadingScene } from '../../core/story-reading.js';
 import { createShipAR } from './ar-adapter.js';
 import { createCourtScene } from './court-scene.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { createIdeaScene } from './idea-scene.js';
 import id from './lang/id.js';
-import { metadata } from './metadata.js';
+import { closing, metadata } from './metadata.js';
+import { reading } from './reading.js';
 import { createDeckScene } from './deck-scene.js';
 import { createIslandScene } from './island-scene.js';
 import { createReefScene } from './reef-scene.js';
@@ -15,8 +17,8 @@ import { createShoreScene } from './shore-scene.js';
 export default {
   ...metadata,
   translations: { id },
-  // AR opens from the last scene only: the Santa María rocking on the floor.
-  arModels: { today: createShipAR },
+  // AR opens from the closing page only: the Santa María rocking on the floor.
+  arModels: { 'full-story': createShipAR },
   arText: { character: 'the ship', place: 'Place Ship' },
   load() {
     return { sceneFactories: [
@@ -30,6 +32,7 @@ export default {
       { id: 'reef', build: createReefScene },
       { id: 'unfair', build: createUnfairScene },
       { id: 'today', build: createTodayScene },
+      createReadingScene(reading, closing),
     ] };
   },
 };

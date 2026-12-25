@@ -5,9 +5,9 @@ import { TAU, chance, createPropSet, shapesOf } from './props.js';
 // The city square of today: the old words and things that are still here.
 export const TODAY_PLACES = Object.freeze({
   canoe: Object.freeze([POND[0] - .4, POND[1]]), hammock: Object.freeze([-7.6, 7.4]), corn: Object.freeze([-3, 2.4]), map: Object.freeze([-3, -2.8]),
-  grill: Object.freeze([7.4, 3.4]), turtle: Object.freeze([POND[0] + 1.7, POND[1] + 1.6]),
+  grill: Object.freeze([7.4, 3.4]), drum: Object.freeze([.6, -4.6]), balloons: Object.freeze([-11.6, -1.9]), turtle: Object.freeze([POND[0] + 1.7, POND[1] + 1.6]),
 });
-const BULK = [['canoe', 2.2, .9], ['hammock', 1.8, 2], ['corn', .9, 1.1], ['map', 1.1, 1.9], ['grill', 1.1, 1.2], ['turtle', .9, .7]];
+const BULK = [['canoe', 2.2, .9], ['hammock', 1.8, 2], ['corn', .9, 1.1], ['map', 1.1, 1.9], ['grill', 1.1, 1.2], ['turtle', .9, .7], ['drum', 1, 1.1], ['balloons', 1, 3.6]];
 export const friendsGround = (x, z) => Math.max(0,
   ...BULK.map(([id, r, height]) => (Math.hypot(x - TODAY_PLACES[id][0], z - TODAY_PLACES[id][1]) < r ? height : -1)),
   cityBulk(x, z));
@@ -17,7 +17,7 @@ const INK = 0x2a1f22, WOOD = 0xa87848, DARK = 0x6a4428;
 export function createTodayFriends(THREE, scene, kit, { sound = () => {} } = {}) {
   const own = shapesOf(THREE, kit), P = TODAY_PLACES, set = createPropSet(THREE, scene, sound);
   // Set by the scene: how brightly the old words shine (the canoe and the grill).
-  const state = { words: 0, route: 0 };
+  const state = { words: 0, route: 0, beat: 0 };
 
   set.prop('canoe', 'Canoe', P.canoe, -.5, { y: .5, radius: 2 }, 'splash', object => {
     const boat = addGroup(THREE, object, 'Dugout'), b = own(boat); b.ball(WOOD, 0, .34, 0, .55, .34, 2.1); b.ball(DARK, 0, .56, 0, .38, .1, 1.7); b.box(0xffd23a, 0, .42, 0, 1.08, .07, 1.6);
@@ -61,5 +61,20 @@ export function createTodayFriends(THREE, scene, kit, { sound = () => {} } = {})
     return (k, t, phase) => { head.position.z = .6 + .2 * k; head.rotation.y = .3 * Math.sin(t * .6); turtle.position.y = .2 * k * Math.sin(phase * .45) ** 2; };
   });
 
-  return { state, targets: set.targets, update(dt) { set.update(dt); }, reset() { Object.assign(state, { words: 0, route: 0 }); set.reset(); } };
+  // The great wooden drum of the areíto, in front of the drummer.
+  set.prop('drum', 'Great drum', P.drum, 0, { y: .6, radius: .9 }, 'drum', object => {
+    const drum = addGroup(THREE, object, 'Drum body'), b = own(drum);
+    b.pipe(WOOD, 0, .45, 0, .42, .42, 1.3, 14).rotation.z = Math.PI / 2; for (const s of [-.66, .66]) b.pipe(0xf0e0c0, s, .45, 0, .44, .44, .05, 14).rotation.z = Math.PI / 2;
+    for (const s of [-.4, 0, .4]) b.pipe(DARK, s, .45, 0, .44, .44, .1, 14).rotation.z = Math.PI / 2;
+    return (k, t, phase) => { const beat = Math.max(k, state.beat); drum.scale.setScalar(1 + .05 * beat * Math.abs(Math.sin(t * 7))); };
+  });
+
+  // A bunch of balloons at the balloon man's side.
+  set.prop('balloons', 'Balloons', P.balloons, 0, { y: 2.6, radius: .9 }, 'hello', object => {
+    const bunch = addGroup(THREE, object, 'Balloon bunch'), b = own(bunch); b.pipe(0xc8ccd4, 0, .1, 0, .2, .26, .2, 8);
+    [0xff5a6a, 0xffd23a, 0x3aa0c8, 0x6ac04a, 0xa878e8, 0xff8ab4].forEach((tint, i) => { const x = .42 * Math.sin(i * 1.05), z = .42 * Math.cos(i * 1.05), y = 2.5 + .34 * (i % 3); b.pipe(INK, x / 2, y / 2, z / 2, .008, .008, y, 4).rotation.set(z / y, 0, -x / y); b.ball(tint, x, y, z, .26, .32, .26); });
+    return (k, t, phase) => { bunch.rotation.z = .05 * Math.sin(t * 1.4); bunch.position.y = .5 * k * Math.sin(phase * .4) ** 2; };
+  });
+
+  return { state, targets: set.targets, update(dt) { set.update(dt); }, reset() { Object.assign(state, { words: 0, route: 0, beat: 0 }); set.reset(); } };
 }

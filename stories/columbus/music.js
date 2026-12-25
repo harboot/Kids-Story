@@ -50,7 +50,7 @@ const HELP = theme(4, [F, C, Dm, C, F, G, Em, C],
 const SORROW = theme(4, [Am, Em, F, C, Dm, Am, F, Em],
   '76:2 72:2 | 71:3 -:1 | 69:2 72:2 | 76:3 -:1 | 77:2 74:2 | 72:2 69:2 | 69 72 77 76 | 71:3 -:1');
 
-// A beach game today: bouncing and bright.
+// The areíto in the city today: bouncing and bright.
 const BATU = theme(4, [G, C, D, G, Em, C, D, G],
   '74:.5 79:.5 -:.5 79:.5 83 81 | 79 76 79:2 | 78:.5 81:.5 -:.5 81:.5 86 81 | 83:3 -:1 | 76:.5 79:.5 -:.5 79:.5 83 79 | 84 83 79 76 | 74 78 81 78 | 79:3 -:1');
 

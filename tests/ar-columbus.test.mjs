@@ -12,9 +12,9 @@ function setup(options = {}) {
   return { content, object, find, to };
 }
 
-test('Columbus offers AR on the last scene only, silent and without taps', () => {
-  assert.deepEqual(Object.keys(story.arModels), ['today']);
-  assert.equal(story.scenes.at(-1).id, 'today'); assert.equal(story.arText.place, 'Place Ship');
+test('Columbus offers AR on the closing page only, silent and without taps', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.scenes.at(-1).id, 'full-story'); assert.equal(story.arText.place, 'Place Ship');
   const { content, object } = setup(); assert.equal(content.onTap, undefined);
   let meshes = 0; object.traverse(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/i.test(node.name), node.name); } }); assert.ok(meshes < 120, `${meshes} meshes`);
 });
@@ -41,4 +41,13 @@ test('she rocks, a big wave comes, a dolphin leaps; round after round without a 
 test('with reduced motion she rocks gently and no dolphin jumps', () => {
   const { find, to } = setup({ reducedMotion: () => true }), ship = find('AR Santa Maria'), dolphin = find('AR dolphin');
   to(AR_SHIP_CYCLE, () => { assert.ok(!dolphin.visible && Math.abs(ship.rotation.x) < .08); });
+});
+
+test('no sea shows through the hull: the stern, the bow and the keel are closed', () => {
+  const { object, find } = setup(); object.scale.setScalar(1); object.position.set(0, 0, 0);
+  const ship = find('AR Santa Maria'); object.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), hits = (from, way) => { ray.set(ship.localToWorld(new THREE.Vector3(...from)), new THREE.Vector3(...way)); return ray.intersectObject(ship, true).length; };
+  for (const y of [.1, .4, .7, 1, 1.15]) for (const z of [-.2, 0, .2]) assert.ok(hits([-6, y, z], [1, 0, 0]), `stern at ${y}, ${z}`);
+  for (const x of [-2.2, -1.2, 0, 1, 1.9]) assert.ok(hits([x, -4, .02], [0, 1, 0]), `keel at ${x}`);
+  for (const x of [-2.3, -1.5]) for (const y of [1, 1.1]) assert.ok(hits([x, y, 5], [0, 0, -1]), `under the castle at ${x}, ${y}`);
 });

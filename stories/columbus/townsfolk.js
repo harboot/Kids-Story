@@ -103,21 +103,28 @@ export const UNFAIR_FOLK = Object.freeze(Object.assign([
   { id: 'gatherer', look: weary('woman', 0, '#d8ccb0'), at: [9.2, 3], yaw: -1.9, seated: true },
   { id: 'friend', look: weary('child', 2, '#d0c4ac'), at: [-2.6, 10.4], yaw: 2.9 },
 ], { mother: weary('woman', 1, '#e8d8c0') }));
+/** The middle of the areíto. */
+export const DANCE = Object.freeze([.6, -5.3]);
 // A family of Taíno descendants in a city square today, among their neighbours.
 const now = (kind, n, tint, extra = {}) => taino(kind, n, tint, { island: false, modern: true, top: tint, bottom: ['#2f6ac4', '#4a4a5a', '#3f8a6a'][n % 3], skirt: kind === 'woman', band: false, ...extra });
 const city = (kind, n, tint, skin, hair) => townLook(kind, n, tint, { modern: true, band: false, beard: false, skin, hair, skirt: kind === 'woman', barefoot: false, shoes: '#3a3a44' });
 export const TODAY_FOLK = Object.freeze([
-  { id: 'father', look: now('man', 1, '#3aa0c8', { band: true }), at: [-9.6, -3], yaw: 1.3 },
-  { id: 'aunt', look: now('woman', 0, '#e86a8a'), at: [9.6, -3], yaw: -1.3 },
-  { id: 'cousin', look: now('child', 2, '#6ac04a'), at: [.2, -9.2], yaw: 0 },
+  // The areíto: a drummer in the middle of the dancers, who go round together.
+  { id: 'drummer', look: now('man', 2, '#d8452e', { band: true }), at: [.6, -5.3], yaw: 0, habit: 'weave', seated: true },
+  ...[['father', 'man', 1, '#3aa0c8'], ['aunt', 'woman', 0, '#e86a8a'], ['cousin', 'child', 2, '#6ac04a'], ['dancer', 'woman', 1, '#ffd23a'], ['uncle', 'man', 0, '#a878d0']]
+    .map(([id, kind, n, tint], i) => ({ id, look: now(kind, n, tint, { band: true }), path: circle(DANCE[0], DANCE[1], 2.3, i / 5 * Math.PI * 2), speed: .7 })),
   { id: 'grandma', look: now('woman', 2, '#a878d0', { hair: '#b8b4b0' }), at: [-9, 3], yaw: 2, habit: 'weave', seated: true },
   { id: 'griller', look: now('man', 2, '#f08a3a'), at: [8.6, 4.6], yaw: -2.1, habit: 'weave' },
   { id: 'fruit', look: now('woman', 1, '#ffd23a'), path: [[5.6, 8], [11, 6], [12, 8.2], [6.6, 10.6]], speed: .8, holds: 'basket' },
-  { id: 'fisher', look: now('man', 0, '#d8452e'), path: [[-13, -7], [-8, -7.4], [-8.4, -5.6], [-12.6, -5]], speed: .9, holds: 'fish' },
-  { id: 'runner', look: now('child', 0, '#4ac0d8'), path: circle(.5, 11.6, 1.7), speed: 2.1 },
-  { id: 'little', look: now('child', 1, '#ff7a5a'), path: circle(-10.4, 8, 1.4), speed: 1.7 },
-  { id: 'student', look: city('woman', 0, '#5a6ad8', '#f0c8a8', '#c87a3a'), path: [[-13.6, -15.1], [-1, -15.2], [-1.4, -14.6], [-13.2, -14.5]], speed: 1.1, holds: 'basket' },
-  { id: 'worker', look: city('man', 3, '#e0e4ea', '#8a5a3a', '#1c1416'), path: [[15.3, -12], [15.4, 12], [14.9, 11.4], [14.9, -11.4]], speed: 1.2 },
-  { id: 'jogger', look: city('man', 1, '#d0f040', '#f2d0b4', '#e8c060'), path: [[-15.3, -12], [-15.5, 12], [-14.9, 12.4], [-14.9, -11]], speed: 2.2 },
-  { id: 'neighbor', look: city('woman', 4, '#e85a5a', '#6a4028', '#1c1416'), at: [-10, -9.6], yaw: .8, waving: true },
+  { id: 'fisher', far: true, look: now('man', 0, '#d8452e'), path: [[-13, -7], [-8, -7.4], [-8.4, -5.6], [-12.6, -5]], speed: .9, holds: 'fish' },
+  { id: 'runner', far: true, look: now('child', 0, '#4ac0d8'), path: circle(.5, 11.6, 1.7), speed: 2.1 },
+  { id: 'little', far: true, look: now('child', 1, '#ff7a5a'), path: circle(-10.4, 8, 1.4), speed: 1.7 },
+  { id: 'student', far: true, look: city('woman', 0, '#5a6ad8', '#f0c8a8', '#c87a3a'), path: [[-13.6, -15.1], [-1, -15.2], [-1.4, -14.6], [-13.2, -14.5]], speed: 1.1, holds: 'basket' },
+  { id: 'worker', far: true, look: city('man', 3, '#e0e4ea', '#8a5a3a', '#1c1416'), path: [[15.3, -12], [15.4, 12], [14.9, 11.4], [14.9, -11.4]], speed: 1.2 },
+  { id: 'jogger', far: true, look: city('man', 1, '#d0f040', '#f2d0b4', '#e8c060'), path: [[-15.3, -12], [-15.5, 12], [-14.9, 12.4], [-14.9, -11]], speed: 2.2 },
+  { id: 'neighbor', far: true, look: city('woman', 4, '#e85a5a', '#6a4028', '#1c1416'), at: [-10, -9.6], yaw: .8, waving: true },
+  { id: 'vendor', far: true, look: city('man', 2, '#f4ead2', '#c08258', '#1c1416'), at: [11.6, -.9], yaw: -1.5, habit: 'weave' },
+  { id: 'customer', far: true, look: city('child', 0, '#f08a3a', '#f0c8a8', '#6a4028'), at: [9.6, -1], yaw: 1.6 },
+  { id: 'balloonman', far: true, look: city('man', 1, '#e86a8a', '#8a5a3a', '#1c1416'), at: [-10.6, -1.4], yaw: 1.4, waving: true },
+  { id: 'reader', far: true, look: city('woman', 2, '#6ac04a', '#f2d0b4', '#e8c060'), at: [-7.2, 11.4], yaw: 2.5, habit: 'weave', seated: true },
 ]);

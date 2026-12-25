@@ -10,12 +10,14 @@ export const POND = Object.freeze([5.8, -8.4]);
 /** Trees and street lamps: [x, z]. */
 export const TREES = Object.freeze([[-12, -9], [12.5, -9.5], [-13.5, 2], [13.5, 1.5], [-10, 12.5], [10, 12.5], [-2.5, 14.5], [3.5, -13.5], [-6, -13]]);
 export const LAMPS = Object.freeze([[-9.5, -11], [9.5, -12.5], [-13, 8], [13, 7.5], [0, 15]]);
+/** The fair in the square: [x, z, radius, height]. */
+export const FAIR = Object.freeze([[11.6, -2, 1.6, 2.9], [-11.4, 2.4, 1.5, 2.8], [8.4, -12.6, 1.5, 2.8], [-6.4, 11.6, 1.2, .2], [8.2, 12, 1.2, .2], [-12.2, -1.2, 1, 3.4]]);
 /** How high the camera must stay over the city (-1 where there is nothing). */
 export const cityBulk = (x, z) => {
   const r = Math.max(Math.abs(x), Math.abs(z));
   if (r > CITY.houses - 3) return 12;
   if (Math.abs(r - CITY.street) < 2) return 2.2;
-  return Math.max(-1, ...TREES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 5 : -1)), ...LAMPS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 1 ? 4.5 : -1)));
+  return Math.max(-1, ...FAIR.map(([px, pz, size, height]) => (Math.hypot(x - px, z - pz) < size ? height : -1)), ...TREES.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 2 ? 5 : -1)), ...LAMPS.map(([px, pz]) => (Math.hypot(x - px, z - pz) < 1 ? 4.5 : -1)));
 };
 
 const INK = 0x24262e, GLASS = 0x9ad4f0, WHITE = 0xf4f4ee;
@@ -77,6 +79,29 @@ export function createCity(THREE, scene, kit) {
     }
   }
   for (let i = used; i < 1800; i++) panes.put(i, [0, -20, 0], .001);
+  // The fair: a food cart, two market stalls, picnic blankets, bicycles, planters and bunting.
+  const [cart, stall, stall2, ...rest] = FAIR;
+  for (const [n, [x, z]] of [cart, stall, stall2].entries()) {
+    const booth = addGroup(THREE, group, n ? 'Stall' : 'Food cart', x, 0, z, Math.atan2(-x, -z)), b = shapesOf(THREE, kit)(booth), roof = [0xd8452e, 0x2f9a8a, 0xf0a030][n];
+    b.box(0xb07a44, 0, .55, 0, 2, .9, .9); b.box(0xf0e4d0, 0, 1.04, 0, 2.2, .1, 1.1);
+    for (const s of [-1, 1]) { b.pipe(0x6a4428, s * 1, 1.6, -.4, .05, .05, 1.6, 6); b.pipe(INK, s * .8, .2, .5, .22, .22, .12, 10).rotation.x = Math.PI / 2; }
+    for (let i = 0; i < 6; i++) b.box(i % 2 ? WHITE : roof, -1.1 + i * .44, 2.45, -.1, .44, .1, 1.5).rotation.x = .2;
+    for (let i = 0; i < 7; i++) b.ball([0xffd23a, 0xd8452e, 0x76b94c, 0xf08a3a][(i + n) % 4], -.84 + i * .28, 1.2, .2, .13);
+  }
+  for (const [n, [x, z]] of rest.slice(0, 2).entries()) {
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) box((i + j) % 2 ? WHITE : n ? 0x2f7ac4 : 0xd8452e, x - .75 + i * .5, .05, z - .75 + j * .5, .5, .03, .5);
+    ball(0xc08a4c, x + .5, .25, z + .3, .25, .18, .2); ball(0xd8452e, x - .4, .18, z - .2, .11); ball(0xffd23a, x - .2, .18, z + .35, .11);
+  }
+  for (const [x, z, yaw] of [[-12.4, -12.6, .4], [12.6, 5.4, 1.5], [12.6, 4.4, 1.5]]) {
+    const bike = addGroup(THREE, group, 'Bicycle', x, 0, z, yaw), b = shapesOf(THREE, kit)(bike);
+    for (const s of [-.55, .55]) { b.pipe(INK, s, .36, 0, .36, .36, .08, 14).rotation.x = Math.PI / 2; b.pipe(0xc8ccd4, s, .36, 0, .1, .1, .1, 8).rotation.x = Math.PI / 2; }
+    b.box(0x2f9a8a, 0, .55, 0, 1.1, .08, .08); b.box(0x2f9a8a, -.2, .65, 0, .08, .5, .08); b.box(INK, -.2, .93, 0, .3, .08, .14); b.box(INK, .55, .7, 0, .08, .65, .08); b.box(INK, .55, 1.02, 0, .08, .06, .5);
+  }
+  for (const [x, z] of [[-13, -3.2], [13.2, -1], [-2, -12.6], [2.4, 13], [-12.8, 11.5], [12.8, 10]]) { box(0x9a6238, x, .3, z, .9, .6, .9); for (let i = 0; i < 6; i++) ball([0x56a84a, 0xff5a6a, 0x74b84e, 0xffd23a][i % 4], x + .28 * Math.sin(i), .7 + .08 * (i % 2), z + .28 * Math.cos(i), .2); }
+  for (const [ax, az, bx, bz] of [[-9.5, -11, 9.5, -12.5], [-13, 8, -9.5, -11], [13, 7.5, 9.5, -12.5], [-13, 8, 0, 15], [13, 7.5, 0, 15]]) for (let i = 1; i < 18; i++) {
+    const k = i / 18, x = ax + (bx - ax) * k, z = az + (bz - az) * k, y = 3.6 - .5 * Math.sin(k * Math.PI), yaw = Math.atan2(-(bz - az), bx - ax);
+    box(INK, x, y + .17, z, Math.hypot(bx - ax, bz - az) / 17, .03, .03).rotation.y = yaw; cone([0xff5a6a, 0xffd23a, 0x3aa0c8, 0x6ac04a, 0xa878e8][i % 5], x, y, z, .16, .32, 3).rotation.x = Math.PI;
+  }
   mergeColoredParts(THREE, group);
 
   // A yellow taxi, a red car, a blue car and a bus drive round the square.
