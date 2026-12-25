@@ -42,7 +42,7 @@ export function addNightFriends(THREE, set, kit) {
   // Petal pinwheels turn in the wind of all the wings.
   friend('pinwheels', 'Petal pinwheels', { y: 1.6, radius: 1.9 }, 'spin', object => {
     mesh(box, wood, 0, .2, 0, 3, .4, .7, object); const wheels = [[-1.05, 1.7, 0xff8ab8, 0xffffff], [0, 2.4, 0xffd04a, 0xff9a4a], [1.05, 1.9, 0x7ac4ff, 0xc8a4ff]].map(([x, y, one, two], i) => { mesh(new THREE.CylinderGeometry(.05, .06, y, 6), green, x, y / 2 + .2, 0, 1, 1, 1, object); const wheel = addGroup(THREE, object, 'Pinwheel', x, y + .2, .14); for (let n = 0; n < 6; n++) { const blade = addGroup(THREE, wheel, 'Pinwheel blade'); blade.rotation.z = n / 6 * TAU; mesh(round, matte(n % 2 ? one : two), .1, .38, 0, .2, .36, .05, blade).rotation.z = -.35; } mesh(round, gold, 0, 0, .07, .11, .11, .08, wheel); return { wheel, i }; }); let before = 0, turn = 0;
-    return (k, time) => { turn = time ? turn + Math.max(0, time - before) * (1 + 5 * k) : 0; before = time; for (const { wheel, i } of wheels) wheel.rotation.z = -turn * (1 + .15 * i); };
+    return (k, time) => { turn = time ? turn + Math.max(0, time - before) * (1 + 4 * k) : 0; before = time; for (const { wheel, i } of wheels) wheel.rotation.z = -turn * (1 + .15 * i); };
   });
   // A gentle spider plays a lullaby on her web.
   friend('harp', 'Spider with a web harp', { y: 1.5, radius: 1.9 }, 'lullaby', object => {
