@@ -28,6 +28,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'heart',
   title: 'Boom, Boom, Heart',
   text: 'Boom-boom, boom-boom! The strong heart pumps the river day and night, even when you sleep.',
+}), Object.freeze({
+  id: 'brain',
+  title: 'The Clever Brain',
+  text: 'Up in the clever brain, little lights flash. Pipo brings energy to think, dream and remember.',
 })]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });
