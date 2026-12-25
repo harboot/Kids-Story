@@ -14,6 +14,9 @@ const SUNRISE = theme(4, [G, Em, C, D, G, C, D, G],
 // Chopping, stirring and tasting: a tune that hops from pan to pan.
 const KITCHEN = theme(4, [F, C, Dm, C, F, G, C, F],
   '69:.5 72:.5 77 72:.5 77:.5 81 | 79:.5 76:.5 72 76:2 | 77:.5 74:.5 69 74:.5 77:.5 81 | 79:3 -:1 | 81:.5 77:.5 72 77:.5 81:.5 84 | 83:1.5 81:.5 79:2 | 76 79:.5 82:.5 79 76 | 77:3 -:1');
+// Brushes going round and round, with a slide of foam in the middle.
+const BATHROOM = theme(4, [G, C, D, G, Em, C, D, G],
+  '71:.5 74:.5 71:.5 74:.5 79 74 | 76:.5 79:.5 76:.5 79:.5 84 79 | 78:.5 81:.5 78:.5 81:.5 86 81 | 83:2 79 -:1 | 79:.5 76:.5 79:.5 76:.5 71 76 | 84:1.5 83:.5 79:2 | 81:.5 78:.5 81:.5 78:.5 74 78 | 79:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -31,5 +34,12 @@ export const MUSIC = Object.freeze({
     play(KITCHEN, lead('accordion', .32), strum(.26), bass(.44), shaker(.1)),
     play(MOMO, lead('whistle', .34), ripple('guitar', .22), bass(.42), clinks(.08), twinkle(.07)),
     play(KITCHEN, lead('mandolin', .54), second('clarinet', .14), strum(.24), bass(.46), blocks(.1)),
+  ] }),
+  brush: piece({ beat: .32, room: .24, sections: [
+    play(BATHROOM, lead('whistle', .36), plucks(.3), bass(.42), shaker(.13)),
+    play(BATHROOM, lead('glockenspiel', .26), second('flute', .13), plucks(.24), bass(.4), shaker(.1)),
+    play(MOMO, lead('clarinet', .38), ripple('harp', .22), pad(.12), blocks(.1)),
+    play(BATHROOM, lead('flute', .36), second('clarinet', .14), ripple('guitar', .22), bass(.42), twinkle(.09)),
+    play(MOMO, lead('pizzicato', .6), second('flute', .12), plucks(.24), bass(.44), shaker(.12)),
   ] }),
 });

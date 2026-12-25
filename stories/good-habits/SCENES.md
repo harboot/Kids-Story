@@ -14,7 +14,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 ## Tokoh
 
-- `momo.js`: `createMomo`, saluran di `REST`. `flowers` = jumlah bunga (scene n: n-1 sebelum mekar, n sesudahnya); bunga pertama di ujung tunas, sembilan lainnya melingkar. `wrap` menggulungnya dalam selimut, `dye` dan `tint` mewarnai bulunya, `sprout` membesarkan tunas (-1 = terlipat di bawah topi).
+- `momo.js`: `createMomo`, saluran di `REST`. `flowers` = jumlah bunga (scene n: n-1 sebelum mekar, n sesudahnya); bunga pertama di ujung tunas, sembilan lainnya melingkar. `wrap` menggulungnya dalam selimut, `dye` dan `tint` mewarnai bulunya, `sprout` membesarkan tunas (-1 = terlipat di bawah topi), `grin` memperlihatkan gigi, `foam` busa di mulut (1 = janggut panjang).
 - `people.js`: `createPerson`, pose di `POSES`, pakaian di `PEOPLE`. Saat ini hanya `pyjamas`; pakaian siang ditambahkan sebagai `dress` baru.
 
 ## Modul bersama
@@ -38,6 +38,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Bahan bulu Momo berubah warna, jadi memakai `userData.recolors`; bagian baru yang ikut berwarna juga harus begitu.
 - Kirana masih berpiyama di scene 2 dan 3; pakaian siang mulai scene 4.
 
+### Scene 3: Brush, Brush, Brush (`brush`)
+
+- Sikat Momo adalah anak dari `momo.object` (koordinat Momo sendiri: `TEETH`, `HAIR`); sikat Kirana mengikuti sendi pergelangan tangannya setiap frame (`follow`).
+- Gelembung transparan (`brushing.js`) tidak ikut digabung; jumlah gelembung mengikuti `foamy`.
+- Cermin di dinding tidak memantulkan gambar, hanya bintang di bingkainya (`state.shine`).
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup (Cerita Lengkap) dengan AR, thumbnail.
+- Scene 4 sampai 10, halaman penutup (Cerita Lengkap) dengan AR, thumbnail.
