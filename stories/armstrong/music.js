@@ -1,0 +1,26 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, snare, strum, twinkle } from '../../core/band.js';
+
+// The background music of "Neil Armstrong and the Friendly Moon" (core/score.js), one piece
+// per scene. The Moon's tune, a calm wide call, travels through the whole story. All tunes are new.
+const { C, D, Em, F, G, Am, A } = CHORDS;
+
+// The Moon's tune: a wide step up, and home again.
+const MOON = theme(4, [C, G, Am, F, C, Em, F, G],
+  '67:1 72:3 | 74:1 79:3 | 76:1.5 74:.5 72:2 | 69:3 -:1 | 67:1 76:3 | 79:1.5 76:.5 71:2 | 72:1 77 81 77 | 74:3 -:1');
+// A summer fair on a flying field: a skipping tune that takes off and lands.
+const FAIR = theme(4, [G, G, C, G, Em, A, D, G],
+  '67:.5 71:.5 74 71:.5 74:.5 79 | 83:1.5 81:.5 79:2 | 76:.5 79:.5 84 79:.5 76:.5 72 | 74:3 -:1 | 79:.5 76:.5 71 76:.5 79:.5 83 | 81:1.5 76:.5 73:2 | 74:.5 78:.5 81 78:.5 81:.5 86 | 79:3 -:1');
+
+const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  'first-flight': piece({ beat: .32, sections: [
+    play(FAIR, lead('whistle', .42), strum(.3), bass(.5), blocks(.14)),
+    play(FAIR, lead('clarinet', .44), second('accordion', .14), plucks(.34), bass(.5), snare(.08)),
+    play(MOON, lead('horn', .34), ripple('guitar', .24), pad(.14), twinkle(.08)),
+    play(FAIR, lead('mandolin', .6), strum(.26), bass(.5), shaker(.1)),
+    play(FAIR, lead('trumpet', .32), second('clarinet', .16), strum(.28), bass(.5), snare(.1)),
+  ] }),
+});
