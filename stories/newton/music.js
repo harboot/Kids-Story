@@ -3,7 +3,7 @@ import { CHORDS, bass, pad, plucks, ripple, twinkle } from '../../core/band.js';
 
 // The background music of "Isaac Newton and the Falling Apple" (core/score.js), one piece
 // per scene. Isaac's own tune, a little rising question, travels along. All tunes are new.
-const { C, Dm, Em, F, G, Am } = CHORDS;
+const { C, D, Dm, Em, F, G, Am } = CHORDS;
 
 // Isaac's tune: it climbs at the end, like "why?".
 const WHY = theme(4, [C, G, Am, F, C, Em, Dm, G],
@@ -26,6 +26,10 @@ const SKYWARD = theme(4, [C, Am, F, G, Em, Am, Dm, G],
 // A sunny morning on the farm, with sheep trotting off.
 const PASTURE = theme(4, [F, C, F, C, Dm, G, C, F],
   '77:1 81 84 81 | 79:2 76 72 | 77:.5 81:.5 84 86 84 | 79:3 -:1 | 81:1 77 74 77 | 79:.5 83:.5 86 83 79 | 84:1 79 76 79 | 81:2 77:2');
+
+// A stately tune for the old college court.
+const COLLEGE = theme(4, [G, D, Em, C, G, C, D, G],
+  '79:1.5 81:.5 83:1 79 | 81:2 78:1 74 | 76:1 79 83 79 | 84:2 79 | 83:1.5 81:.5 79:1 74 | 76:1 79 84:2 | 81:1 78 81 86 | 83:3 -:1');
 
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
@@ -53,5 +57,11 @@ export const MUSIC = Object.freeze({
     play(PASTURE, lead('flute', .46), plucks(.34), bass(), twinkle(.08)),
     play(WHY, lead('marimba', .8), second('flute', .16), ripple('harp', .26), bass()),
     play(PASTURE, lead('fiddle', .4), lead('glockenspiel', .13, right), plucks(.32), pad(.14), bass()),
+  ] }),
+  cambridge: piece({ beat: .34, sections: [
+    play(COLLEGE, lead('flute', .46), ripple('harp', .28), pad(.15), bass()),
+    play(COLLEGE, lead('clarinet', .44), plucks(.34), bass(), twinkle(.08)),
+    play(WHY, lead('marimba', .8), second('flute', .16), ripple('guitar', .24), bass()),
+    play(COLLEGE, lead('fiddle', .4), lead('glockenspiel', .13, right), ripple('harp', .24), pad(.14), bass()),
   ] }),
 });

@@ -16,6 +16,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sheep',
   title: 'The Runaway Sheep',
   text: 'Isaac should watch the sheep, but he is busy with his book. Oh no, the sheep are running away!',
+}), Object.freeze({
+  id: 'cambridge',
+  title: 'Off to Cambridge',
+  text: 'Isaac goes to a big school in Cambridge. He works for his meals, and he reads and reads.',
 })]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton and the Falling Apple',
   canvasLabel: 'Isaac Newton and the Falling Apple interactive 3D story', scenes });
