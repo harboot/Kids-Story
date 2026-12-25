@@ -23,6 +23,7 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 
 - `cottage.js` — ruangan, malam bersalju, cangkir (`modelMug`), domba. `room.mug.shown` menyembunyikan cangkir di bangku.
 - `sky.js`, `rooftop.js`, `mill.js` — langit, atap Grantham (`roof.wind.strength`), kincir model dan roda tikus.
+- `meadow.js`, `kite.js` — padang rumput malam (burung hantu), layang-layang berlentera, tali, dan ekor komet.
 - `music.js` — nada Isaac (`WHY`) ikut di setiap scene.
 
 ## Scene
@@ -39,6 +40,11 @@ Kategori Great People (`people`): kisah nyata seorang tokoh. Sepuluh scene diren
 - Setelah pembuka, Miller tetap di dalam roda; baling-baling berputar pelan oleh angin. Kincir besar di bukit (dibangun dekat
   Grantham) adalah yang ditiru Isaac.
 
+### Scene 3: Lanterns in the Sky (`lanterns`)
+
+- Ujung tali mengikuti pergelangan tangan kanan Isaac (pose `point`). Kamera bermain lebih tinggi supaya layang-layang terlihat.
+- Dua tetangga dewasa lebih tinggi dari Isaac (pengecualian ukuran).
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 4 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

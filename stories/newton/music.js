@@ -19,6 +19,10 @@ const piece = score => Object.freeze({ beatsPerBar: 4, room: .2, ...score });
 const TINKER = theme(4, [G, C, G, Am, Em, C, Am, G],
   '74:.5 79:.5 83:.5 79:.5 86 83 | 84:.5 79:.5 76:.5 79:.5 84 76 | 74:.5 79:.5 83:.5 86:.5 83 79 | 81:3 -:1 | 83:.5 79:.5 76:.5 79:.5 83 79 | 76:.5 79:.5 84:.5 79:.5 76 72 | 81 76 72 76 | 79:3 -:1');
 
+// Up into the night: long gliding notes, with little star sounds.
+const SKYWARD = theme(4, [C, Am, F, G, Em, Am, Dm, G],
+  '76:2 79:2 | 84:3 83 | 81:2 77:2 | 74:3 -:1 | 79:2 83:2 | 84:1.5 81:.5 76:2 | 77 81 86 84 | 83:3 -:1');
+
 /** One score per scene, in the order of the story. */
 export const MUSIC = Object.freeze({
   'tiny-baby': piece({ beat: .4, sections: [
@@ -33,5 +37,11 @@ export const MUSIC = Object.freeze({
     play(WHY, lead('clarinet', .44), second('flute', .18), ripple('guitar', .24), bass()),
     play(TINKER, lead('fiddle', .4), lead('glockenspiel', .14, right), plucks(.32), pad(.14), bass()),
     play(WHY, lead('flute', .42), lead('marimba', .4, right), plucks(.3), bass()),
+  ] }),
+  lanterns: piece({ beat: .36, sections: [
+    play(SKYWARD, lead('flute', .46), ripple('harp', .3), pad(.18), bass(.4)),
+    play(SKYWARD, lead('glockenspiel', .3), ripple('marimba', .24), pad(.16), bass(.36)),
+    play(WHY, lead('clarinet', .42), second('flute', .16), plucks(.28), bass(.4), twinkle(.09)),
+    play(SKYWARD, lead('fiddle', .38), lead('glockenspiel', .13, right), ripple('guitar', .22), pad(.14), bass(.4)),
   ] }),
 });
