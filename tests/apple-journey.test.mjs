@@ -135,3 +135,13 @@ test('mouth: the tongue faces up, and the three tricks take turns', () => {
   for (const name of MOUTH_TRICKS.order) { assert.equal(hero.cinematic(), MOUTH_CINEMATICS[name]); hero.onTap({}); b.run(MOUTH_TRICKS[name].end + .5); assert.ok(!b.find('Saliva drops').visible && !b.find('Apple crumbs').visible && b.find('Upper jaw').position.y === 0, name); }
   b.loader.unload();
 });
+
+test('mouth: no sky shows through the corners of the throat or of the lips', () => {
+  const b = open(1); b.run(16); b.scene.scene.updateMatrixWorld(true);
+  const solid = []; b.scene.scene.traverse(o => { if (o.isMesh && !/Sky|hills|Cloud|apple/i.test(o.name + o.parent.name)) solid.push(o); });
+  const ray = new THREE.Raycaster(), from = new THREE.Vector3(.7, 3, 5.4);
+  for (const s of [-1, 1]) for (const corner of [[4.3, 7.1, -14], [4.5, 6.6, -14], [7.65, 6.8, 11.2], [8, 6.3, 11.3], [8.4, .5, 13]]) {
+    ray.set(from, new THREE.Vector3(s * corner[0], corner[1], corner[2]).sub(from).normalize());
+    assert.ok(ray.intersectObjects(solid, false).length, `a hole towards ${s * corner[0]}, ${corner[1]}, ${corner[2]}`);
+  }
+});
