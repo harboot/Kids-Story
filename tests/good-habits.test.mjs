@@ -3,12 +3,14 @@ import { test } from 'node:test';
 import story from '../stories/good-habits/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { ROOM } from '../stories/good-habits/bedroom.js';
+import { KITCHEN } from '../stories/good-habits/kitchen.js';
 import { MUSIC } from '../stories/good-habits/music.js';
 import { MORNING_INTRO, MORNING_LAYOUT as ML, MORNING_POSE, MORNING_STEPS as S, TRICKS, TRICK_CINEMATICS, morningGround } from '../stories/good-habits/morning-scene.js';
+import { BREAKFAST_INTRO, BREAKFAST_LAYOUT as BL, BREAKFAST_POSE, BREAKFAST_STEPS as BS, TASTES, TASTE_CINEMATICS, breakfastGround } from '../stories/good-habits/breakfast-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -22,8 +24,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`good-morning: the cameras stay in
   for (const plan of [MORNING_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, morningGround, ROOM.front + 5, scale, MORNING_POSE);
 });
 
-test('good-morning: no part is invisible because it has no scale', () => {
-  const b = open(); b.scene.scene.updateMatrixWorld(true);
+for (const [index, { id }] of story.scenes.entries()) test(`${id}: no part is invisible because it has no scale`, () => {
+  const b = open(index); b.scene.scene.updateMatrixWorld(true);
   b.scene.scene.traverse(node => { if (node.isMesh) assert.ok(node.matrixWorld.elements.every(Number.isFinite), `${node.parent?.name} › ${node.name}`); });
   b.loader.unload();
 });
@@ -43,9 +45,9 @@ test('good-morning: Momo tumbles out rolled up, the blanket is folded, his first
   b.loader.unload();
 });
 
-test('good-morning: nobody leaps or walks through another in the opening', () => {
-  const b = open(), momo = b.find('Momo'), kirana = b.find('Kirana'); let last = null, before = null;
-  for (let i = 0; i < 60 * (S.settle + 1); i++) {
+for (const [index, { id }] of story.scenes.entries()) test(`${id}: nobody leaps or walks through another in the opening`, () => {
+  const b = open(index), momo = b.find('Momo'), kirana = b.find('Kirana'); let last = null, before = null;
+  for (let i = 0; i < 60 * 15; i++) {
     b.scene.update(1 / 60);
     if (last && momo.visible) assert.ok(momo.position.distanceTo(last) < .32, `Momo at ${(i / 60).toFixed(2)}`);
     if (before) assert.ok(kirana.position.distanceTo(before) < .12, `Kirana at ${(i / 60).toFixed(2)}`);
@@ -64,6 +66,37 @@ test('good-morning: the roll, the jumping pillow and the stretch take turns, and
     let rolled = false, high = 0, tall = 0; for (let i = 0; i < TRICKS[name].end * 10 - 5; i++) { b.run(.1); rolled ||= b.find('Momo blanket').visible; high = Math.max(high, momo.position.y); tall = Math.max(tall, body.scale.y); if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.equal(rolled, name === 'roll'); assert.equal(high > 1.4, name === 'pillow'); assert.equal(tall > 1.5, name === 'stretch');
     b.run(1.2); assert.ok(momo.position.length() < .01 && quilt.visible && quilt.position.distanceTo(home[0]) < .01 && b.find('Pillow').visible && !b.find('Big pillow').visible && b.find('Momo flower 1').visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`breakfast: the cameras stay inside the kitchen, clear of the table (scale ${scale})`, () => {
+  for (const plan of [BREAKFAST_INTRO, ...Object.values(TASTE_CINEMATICS)]) assertCameraClear(plan, breakfastGround, KITCHEN.front + 5, scale, BREAKFAST_POSE);
+});
+
+test('breakfast: Momo hides, the rainbow is laid, one bite colours his wool, his second flower opens; twice', () => {
+  const b = open(1), momo = b.find('Momo'), kirana = b.find('Kirana'), wool = b.find('Momo fur').material.color, mint = wool.getHex(), rows = () => [1, 2, 3, 4, 5, 6].filter(n => b.find(`Rainbow row ${n}`).visible).length;
+  for (let play = 0; play < 2; play++) {
+    b.run(1.5); assert.ok(b.find('Big broccoli').visible && rows() === 0); assert.ok(Math.hypot(momo.position.x - BL.hide[0], momo.position.z - BL.hide[1]) < .01, 'behind the basket');
+    b.run(4.8); assert.ok(rows() > 1 && rows() < 6 && !b.find('Big broccoli').visible, 'row by row');
+    b.run(BS.come[1] - 6.3 + .1); assert.ok(rows() === 6 && Math.hypot(momo.position.x, momo.position.z) < .02 && wool.getHex() === mint && b.find('Pot hat').position.y < .01);
+    b.run(11 - BS.come[1]); assert.notEqual(wool.getHex(), mint, 'his wool changes colour');
+    b.run(BS.settle - 11); assert.equal(wool.getHex(), mint); assert.ok(b.find('Momo flower 2').visible && !b.find('Momo flower 3').visible);
+    assert.ok(Math.hypot(kirana.position.x - BL.kirana.x, kirana.position.z - BL.kirana.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('breakfast: carrot, broccoli and dragon fruit take turns, and his wool is mint again', () => {
+  const b = open(1), hero = b.target('momo'), momo = b.find('Momo'), wool = b.find('Momo fur').material.color, mint = wool.getHex(), sprout = b.find('Momo sprout');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(BS.settle + 1);
+  for (const name of [...TASTES.order, TASTES.order[0]]) {
+    assert.equal(hero.cinematic(), TASTE_CINEMATICS[name]); hero.onTap({});
+    b.run(1.2); assert.ok(b.find({ carrot: 'Big carrot', broccoli: 'Big broccoli', dragonfruit: 'Big dragon fruit' }[name]).visible, name);
+    b.run(3.3); assert.equal(wool.getHex(), TASTES.tints[name]); assert.equal(sprout.scale.x > 2.5, name === 'broccoli'); assert.equal(momo.position.y > 1.1, name === 'dragonfruit'); assert.equal(hero.cinematic(), null);
+    b.run(TASTES.end - 4.5 + .4); assert.ok(wool.getHex() === mint && momo.position.length() < .01 && Math.abs(sprout.scale.x - 1) < .01);
   }
   b.loader.unload();
 });

@@ -1,5 +1,5 @@
 import { lead, play, second, theme } from '../../core/score-parts.js';
-import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, twinkle } from '../../core/band.js';
+import { CHORDS, bass, blocks, clinks, pad, plucks, ripple, shaker, strum, twinkle } from '../../core/band.js';
 
 // The background music of "Kirana and Momo: One Good Day" (core/score.js), one piece per scene.
 // Momo's tune, a waddle with a surprise in it, comes back all day long. All tunes are new.
@@ -11,6 +11,9 @@ const MOMO = theme(4, [C, F, G, C, Am, Dm, G, C],
 // The sun comes up: a slow climb that stretches its arms.
 const SUNRISE = theme(4, [G, Em, C, D, G, C, D, G],
   '67:2 71 74 | 79:3 76:1 | 76:1.5 74:.5 72 76 | 74:3 -:1 | 71 74 79 83 | 84:1.5 83:.5 79:2 | 81 78 74 78 | 79:3 -:1');
+// Chopping, stirring and tasting: a tune that hops from pan to pan.
+const KITCHEN = theme(4, [F, C, Dm, C, F, G, C, F],
+  '69:.5 72:.5 77 72:.5 77:.5 81 | 79:.5 76:.5 72 76:2 | 77:.5 74:.5 69 74:.5 77:.5 81 | 79:3 -:1 | 81:.5 77:.5 72 77:.5 81:.5 84 | 83:1.5 81:.5 79:2 | 76 79:.5 82:.5 79 76 | 77:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -21,5 +24,12 @@ export const MUSIC = Object.freeze({
     play(MOMO, lead('pizzicato', .62), plucks(.26), bass(.4), blocks(.1)),
     play(SUNRISE, lead('clarinet', .36), second('flute', .13), ripple('guitar', .24), bass(.36), twinkle(.08)),
     play(MOMO, lead('glockenspiel', .26), second('clarinet', .14), plucks(.28), bass(.42), shaker(.08)),
+  ] }),
+  breakfast: piece({ beat: .33, sections: [
+    play(KITCHEN, lead('clarinet', .4), plucks(.3), bass(.44), clinks(.09)),
+    play(MOMO, lead('pizzicato', .6), second('accordion', .12), plucks(.24), bass(.42), blocks(.12)),
+    play(KITCHEN, lead('accordion', .32), strum(.26), bass(.44), shaker(.1)),
+    play(MOMO, lead('whistle', .34), ripple('guitar', .22), bass(.42), clinks(.08), twinkle(.07)),
+    play(KITCHEN, lead('mandolin', .54), second('clarinet', .14), strum(.24), bass(.46), blocks(.1)),
   ] }),
 });

@@ -30,6 +30,8 @@ export const REST = Object.freeze({
   open: 0, joy: 0, // mouth open; happy closed eyes
   wrap: 0, // rolled up in Kirana's blanket
   flowers: 0, // open flowers on his head, 0..10; a fraction is a flower that is opening
+  dye: 0, tint: 0xffffff, // his wool takes the colour `tint`
+  sprout: 0, // 1 is a sprout three times as big, -1 one that is folded away under a hat
 });
 export const QUILT = Object.freeze([0xf2705a, 0xffd24a, 0x58b4d8, 0xfff2d8]); // the colours of Kirana's blanket
 const PETALS = [0xff8fb4, 0xffd24a, 0xa98af0, 0xff9a5a, 0x7ac4f4, 0xfff2f6, 0xff7a7a, 0xc8a0f0, 0xffc0d8, 0xffe88a];
@@ -40,6 +42,7 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
   object.rotation.order = body.rotation.order = 'YXZ';
   const plain = color => new THREE.MeshLambertMaterial({ color }), ball = new THREE.SphereGeometry(1, 16, 12);
   const fur = plain(0x6fcfbe), deep = plain(0x48b0a2), cream = plain(0xfff0d6), pink = plain(0xffa79a), ink = plain(0x33211c), white = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x606060 });
+  for (const wool of [fur, deep]) wool.userData.recolors = true; // see `dye`
   const lathe = (outline, sides = 28) => new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), sides);
   mesh(lathe(OUTLINE).scale(1, 1, DEPTH), fur, 0, 0, 0, 1, 1, 1, body).name = 'Momo fur';
   // Tufts of wool all over him, except on his face.
@@ -49,7 +52,7 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
     if (z > 0 && (x / .72) ** 2 + ((y - FACE.y) / .7) ** 2 < 1) continue;
     spots.push([x, y, z, a, i]);
   }
-  const tufts = createInstances(THREE, body, 'Momo tufts', new THREE.ConeGeometry(.12, .3, 5).translate(0, .08, 0), lambert(THREE, 0x6fcfbe), spots.length);
+  const tufts = createInstances(THREE, body, 'Momo tufts', new THREE.ConeGeometry(.12, .3, 5).translate(0, .08, 0), lambert(THREE, 0x6fcfbe), spots.length), woolly = tufts.mesh.material;
   spots.forEach(([x, y, z, a, i], n) => { const up = (y - .8) / .76; tufts.put(n, [x, y, z], .85 + .4 * chance(i), [2.25 - 1.5 * Math.max(0, up) ** 2, a, .3 * (chance(i + 40) - .5)]); tufts.color(n, [0xffffff, 0xe2fff4, 0xd0f0ea][i % 3]); });
   mesh(ball, cream, 0, FACE.y, FACE.z, FACE.a, FACE.b, FACE.c, body).name = 'Momo face';
 
@@ -88,6 +91,7 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
   for (let i = 0; i < 5; i++) { const y = .1 + i * .13; mesh(ball, matte(QUILT[(i + 2) % 4]), Math.sin(.55 + i * .1) * (edge(y) + .02), y, Math.cos(.55 + i * .1) * (edge(y) + .02), .07, .09, .07, roll); } // its loose edge
 
   const hit = createHitBox(THREE, object, { radius: 1.1, y: 1, name: 'Momo hit area' }), pose = { ...REST };
+  const wool = [[fur, 1], [woolly, 1], [deep, .72]].map(([skin, shade]) => ({ skin, shade, own: skin.color.clone() })), dyed = new THREE.Color();
   let time = 0, blink = 0, droop = 0;
   const swing = raise => .35 + 2.3 * raise; // 0 hangs down beside the body, 1 points up
   return {
@@ -105,6 +109,8 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
       const lift = Math.max(-.3, Math.min(1.2, -flat * 1.6)); droop += Math.max(-dt * 4, Math.min(dt * 4, lift - droop)); // the ears follow, a little late
       for (const { ear, s } of ears) ear.rotation.z = s * (.1 + .07 * Math.sin(time * 1.9 + s) + droop);
       sprout.rotation.set(-.4 * Math.sin(p.lean), 0, .07 * sway); for (const { leaf, s } of leaves) leaf.rotation.z = s * (.3 + .08 * Math.sin(time * 2.3 + s));
+      sprout.scale.setScalar(Math.max(.02, 1 + (p.sprout > 0 ? 2 : 1) * p.sprout));
+      for (const { skin, shade, own } of wool) skin.color.copy(own).lerp(dyed.set(p.tint).multiplyScalar(shade), p.dye);
       flowers.forEach((flower, i) => { const k = smooth(p.flowers - i); flower.visible = k > .01; flower.scale.setScalar(Math.max(.01, k)); });
       const shut = blink > 4.12 ? 1 - Math.abs(blink - 4.21) / .09 : 0, happy = p.joy > .5;
       for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = !happy && shut < .9; lid.visible = !eye.visible; }
