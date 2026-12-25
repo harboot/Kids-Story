@@ -8,6 +8,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'shore',
   title: 'Swimming to Shore',
   text: 'One day his ship sank! Christopher held on to a piece of wood and swam to the shore of Portugal.',
+}), Object.freeze({
+  id: 'idea',
+  title: 'The Big Idea',
+  text: 'Columbus wanted to reach Asia by sailing west. He was right that the Earth is round, but he thought it was much smaller.',
 })]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Across the Ocean',
   canvasLabel: 'Christopher Columbus interactive 3D story', scenes });
