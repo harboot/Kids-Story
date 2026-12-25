@@ -2,6 +2,7 @@
 //   node scripts/test-plan.mjs quick [--base <commit>]   run only what the change touches (default base: origin/main)
 //   node scripts/test-plan.mjs full                      run everything
 //   node scripts/test-plan.mjs auto --base <commit>     as quick, but no tests when only looks and notes changed (deploy)
+//   node scripts/test-plan.mjs stories --base <commit>  as auto, but only the edited stories: shared code never brings in the others (deploy)
 // Add --print to see the plan as JSON without running it, and --shard 1/3 to run one part.
 // The workflow makes the plan once and hands it to its test machines in TEST_PLAN.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -10,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export const MODES = ['quick', 'full', 'auto'];
+export const MODES = ['quick', 'full', 'auto', 'stories'];
 // Fast checks of the site as a whole; every quick test includes them.
 const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
 const FULL_SHARDS = 5, FILES_PER_SHARD = 8;
@@ -35,10 +36,10 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
   if (!MODES.includes(mode)) throw new Error(`Unknown mode "${mode}": use ${MODES.join(', ')}`);
   if (mode === 'full') return fullPlan('Full test was chosen');
   if (!changed) return fullPlan('No earlier release to compare with');
-  if (mode === 'auto' && !deleted.length && changed.every(isLooksOnly))
+  if (mode !== 'quick' && !deleted.length && changed.every(isLooksOnly))
     return { mode: 'none', reason: 'Only pictures, CSS or notes changed', stories: [], files: [], catalog: [], shards: 0 };
 
-  const touched = new Set(), files = new Set(ALWAYS.filter(file => file in tests));
+  const touched = new Set(), shared = [], files = new Set(ALWAYS.filter(file => file in tests));
   for (const file of changed) {
     if (isTest(file)) { if (file in tests) files.add(file); continue; }
     if (isLooksOnly(file)) {
@@ -48,8 +49,9 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
     if (isTooling(file)) continue;
     const story = storyOf(file);
     // CORE, the shell, the catalog, test helpers and anything unknown can affect every story.
-    if (!stories.includes(story)) return fullPlan(`${file} can affect every story`);
-    touched.add(story);
+    if (stories.includes(story)) touched.add(story);
+    else if (mode === 'stories') shared.push(file);
+    else return fullPlan(`${file} can affect every story`);
   }
   const catalog = [];
   for (const [name, source] of Object.entries(tests)) {
@@ -59,7 +61,8 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
     } else if ([...touched].some(id => source.includes(`stories/${id}/`))) files.add(name);
   }
   const count = files.size + catalog.length;
-  return { mode: 'quick', reason: touched.size ? `Changed stories: ${[...touched].sort().join(', ')}` : 'No story code changed',
+  const reason = touched.size ? `Changed stories: ${[...touched].sort().join(', ')}` : 'No story code changed';
+  return { mode: 'quick', reason: shared.length ? `${reason}. Shared files changed, not tested in the other stories: ${shared.join(', ')}` : reason,
     stories: [...touched].sort(), files: [...files].sort(), catalog, shards: Math.min(FULL_SHARDS, Math.ceil(count / FILES_PER_SHARD)) };
 }
 
