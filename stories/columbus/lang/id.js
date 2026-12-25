@@ -2,6 +2,7 @@
 export default Object.freeze({
   title: 'Columbus Menyeberangi Samudra',
   canvasLabel: 'Cerita interaktif 3D Christopher Columbus',
+  ar: { character: 'kapal', place: 'Taruh Kapal' },
   scenes: {
     harbour: { title: 'Anak Pelabuhan',
       text: 'Di kota Genoa, Christopher kecil tinggal bersama keluarga penenun wol. Ia paling suka melihat kapal datang dan pergi.' },

@@ -82,6 +82,10 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Karibia masa kini: keluarga keturunan Taíno dengan pakaian sekarang (`look.modern`), bukan pakaian lama.
 - `createIsland(..., { today: true })` mengganti `bohío` dengan rumah masa kini. Batú: bola dipantulkan, tidak dipegang.
 
+## Penutup dan AR
+
+- AR hanya di scene terakhir (`today`): `ar-adapter.js`, Santa María 1 m berombang-ambing di laut kecil. Tanpa teriakan (keputusan pengguna, 2026-12-25).
+
 ## Belum dikerjakan
 
-- Halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Halaman penutup dan thumbnail (sampul bersama dipakai sementara).
