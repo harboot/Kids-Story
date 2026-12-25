@@ -92,10 +92,10 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Flyer mengikuti lingkaran `CIRCLE`, mulai dan selesai di truknya. Sapi (`COWS`) digiring ke tepi dulu.
 - `hold` baru kembali ke 0 pada `b + edge`: jendela sorak harus selesai sebelum jam adegan habis.
 
-### Scene 10: Higher, Orville! (`higher`)
+### Scene 9: Higher, Orville! (`higher`)
 
 - Flyer dua kursi (`createFlyer` dengan `front: false`); Orville dan Ayah duduk di tepi depan sayap bawah.
-- Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan. Dibuat sebelum scene 9: scene 9 (`france`) disisipkan sebelum `higher`.
+- Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan. Di rencana ini scene 10; setelah `france` disisipkan sebelumnya, judul ini menjadi Scene 10.
 
 ## Belum dikerjakan
 
