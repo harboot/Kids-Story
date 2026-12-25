@@ -64,6 +64,15 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 - `limbShape` (dahan) sekarang di `woods.js`, dipakai juga oleh `hivetree.js`.
 - `WONDERS`: `wreath`, `apple`, `whirl`.
 
+### Scene 5: The Bee Dance (`dance`)
+
+- File: `dance-scene.js`, `dancehall.js`, `dance-friends.js`.
+- Aula baru, bukan aula scene 1: panggung di tengah (`STAGE`), kursi bertingkat (`ROWS`), dan jendela senja (`WINDOW`). Sel dinding memakai `domePoint`, `hexRing`, dan `hexLid` dari `hive.js`.
+- Tarian: `EIGHT` adalah angka delapan; `straight(u)` membuat Bibi bergoyang hanya di bagian lurus, seperti lebah asli.
+- `hall.warm(x, z)` menyalakan ubin, `hall.cheer` membuat penonton melompat, `hall.disco` mewarnai semua ubin.
+- Empat saudari menunggu di lantai (jarak `HOME`), di bawah lingkaran kamera; jangan taruh benda lebih tinggi dari 1,6 di sana.
+- `WONDERS`: `ring`, `meadow`, `ball`.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.
+- Scene 6 sampai 10, halaman penutup dengan fakta bersumber, AR, dan thumbnail.

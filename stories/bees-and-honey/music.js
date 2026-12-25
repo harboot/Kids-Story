@@ -19,6 +19,9 @@ export const SWEET = theme(4, [F, Am, Dm, G, F, C, G, C],
 /** Blossom: a skipping spring tune that hops from flower to flower. */
 export const BLOSSOM = theme(4, [G, C, G, F, Em, C, F, G],
   '74 71:.5 74:.5 79 74 | 76 72:.5 76:.5 79:2 | 83 79:.5 83:.5 86 83 | 81:2 77:2 | 83 79:.5 76:.5 79 83 | 84 79:.5 76:.5 72:2 | 81 77 72 77 | 79:3 -');
+/** Dance: short steps left and right, and a turn. */
+export const DANCE = theme(4, [Am, F, G, C, Am, F, G, Am],
+  '69:.5 72:.5 76 74:.5 72:.5 76 | 77:.5 76:.5 72 69:2 | 71:.5 74:.5 79 77:.5 74:.5 71 | 72:2 76 - | 81:.5 79:.5 76 72:.5 76:.5 81 | 84 81 77:2 | 83:.5 81:.5 79 74:.5 77:.5 74 | 69:3 -');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, ...score });
 export const MUSIC = Object.freeze({
@@ -49,5 +52,12 @@ export const MUSIC = Object.freeze({
     play(BLOSSOM, lead('fiddle', .42), strum(.22), bass(.44), shaker(.07)),
     play(BIBI, lead('pizzicato', .7), ripple('harp', .26), second('strings', .18), bass(.42), tap(.1)),
     play(BLOSSOM, lead('musicBox', .5), second('voice', .18), ripple('guitar', .22), bass(.44), shaker(.07)),
+  ] }),
+  // Evening on the dance floor.
+  dance: piece({ beat: .36, room: .2, sections: [
+    play(DANCE, lead('marimba', .85), bass(.44), shaker(.08), tap(.1)),
+    play(DANCE, lead('fiddle', .44), strum(.26), bass(.48), shaker(.09), tap(.12)),
+    play(BIBI, lead('clarinet', .48), plucks(.38), second('strings', .16), bass(.46), tap(.12)),
+    play(DANCE, lead('flute', .48), second('horn', .18), strum(.24), bass(.5), shaker(.09), twinkle(.09)),
   ] }),
 });

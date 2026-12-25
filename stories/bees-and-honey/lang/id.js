@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Di dalam bunga ada minuman manis bernama nektar. Sluurp! Bibi membawanya pulang di dalam perut madunya.' },
     pollen: { title: 'Debu Emas',
       text: 'Serbuk sari kuning menempel di kaki Bibi. Ia membawanya dari bunga ke bunga, dan itu membantu buah tumbuh.' },
+    dance: { title: 'Tarian Lebah',
+      text: 'Goyang kiri, goyang kanan! Bibi menari untuk memberi tahu saudari-saudarinya di mana bunga terbaik berada.' },
   },
 });
