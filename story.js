@@ -110,14 +110,12 @@ export const stories = {
   },
   'bees-and-honey': {
     ...storyMetadata['bees-and-honey'],
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/bees-and-honey/thumbnail.webp'),
     loadModule: () => import('./stories/bees-and-honey/index.js'),
   },
   columbus: {
     ...storyMetadata.columbus,
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/columbus/thumbnail.webp'),
     loadModule: () => import('./stories/columbus/index.js'),
   },
   'wright-brothers': {

@@ -122,4 +122,4 @@ Cerita Learning tentang lebah madu. Judul dan teks kartu ada di `metadata.js`.
 
 ## Belum dikerjakan
 
-- Thumbnail (memakai sampul bersama). AR belum dicoba di ponsel Android.
+- AR belum dicoba di ponsel Android.
