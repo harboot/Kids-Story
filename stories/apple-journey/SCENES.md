@@ -52,6 +52,12 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `stomach.js` — `createStomach`: air perut hidup (`at(x, z)` tinggi permukaan, `churn` kuatnya adukan). Benda yang mengapung memakai `at`.
 - `stomach-friends.js` — benda ketuk di luar jarak putar kamera (`stomachGround`); `set.hold(gate)` membuka jalan ke usus halus.
 
+### Scene 5: The Vitamin Maze (`small-intestine`)
+
+- `intestine.js` — `createIntestine` (jonjot; `maze.reach` mencondongkannya ke tengah) dan `createBeads` (`show`, `ring`).
+- `intestine-friends.js` — `set.part(k)` memisahkan kulit apel dari Pipo; `intestineGround` menjaga kamera di dalam lapangan.
+- Mulai scene ini Pipo emas (saluran `gold`); kulit apel menyusul di scene 9.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).
+- Scene 6 sampai 10, halaman penutup, AR, dan thumbnail (sampul bersama dipakai sementara).

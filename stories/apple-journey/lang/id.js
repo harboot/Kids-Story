@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Glek! Pipo meluncur di seluncuran yang panjang. Cincin-cincin lembut meremas dan mendorongnya sampai ke perut.' },
     stomach: { title: 'Kolam Perut',
       text: 'Byur! Perut itu kolam hangat yang bergoyang. Ia mengaduk dan mengaduk sampai semuanya selembut bubur.' },
+    'small-intestine': { title: 'Labirin Vitamin',
+      text: 'Wah, labirin yang panjang dan berkelok! Jari-jari kecil yang lembut menangkap vitamin dan tenaga manis dari apel.' },
   },
 });
