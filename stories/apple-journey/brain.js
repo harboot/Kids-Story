@@ -28,6 +28,33 @@ export function createBrain(THREE, scene, kit, ends) {
   for (const path of paths) mesh(new THREE.TubeGeometry(path, 30, .11, 6), new THREE.MeshLambertMaterial({ color: 0xf0a0e0, emissive: 0x602858 }), 0, 0, 0, 1, 1, 1, object);
   const lights = createInstances(THREE, object, 'Nerve lights', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), paths.length * 5);
   for (let i = 0; i < paths.length * 5; i++) lights.color(i, i % 5 ? 0xfff2a0 : 0xffffff);
+
+  // Everything else that goes on in there: nerve cells all round and overhead, fibres that tie
+  // them together with sparks running along, and bits of thoughts floating about.
+  const CELLS = 60, tint = [0xff9ad8, 0x9ae8ff, 0xfff09a, 0xb89aff, 0x8af0b8, 0xffb07a];
+  const home = Array.from({ length: CELLS }, (_, i) => {
+    const high = i % 5 > 2, a = i * 2.39996, e = high ? .72 + .6 * chance(i + 21) : .03 + .55 * chance(i + 22), r = 12.2 + 2.2 * chance(i + 23);
+    return new THREE.Vector3(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(a) * Math.cos(e) * r);
+  });
+  const somas = createInstances(THREE, object, 'Far nerve cells', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), CELLS);
+  const twigs = createInstances(THREE, object, 'Far nerve twigs', new THREE.ConeGeometry(.3, 2, 4).translate(0, 1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), CELLS * 5);
+  home.forEach((p, i) => {
+    somas.color(i, tint[i % tint.length]);
+    for (let k = 0; k < 5; k++) { twigs.color(i * 5 + k, tint[i % tint.length]); twigs.put(i * 5 + k, [p.x, p.y, p.z], [.5, .35 + .35 * chance(i * 5 + k), .5], [chance(i + k * 9) * TAU, 0, k * 1.26 + chance(i)]); }
+  });
+  const fibres = [];
+  home.forEach((p, i) => {
+    const near = home.map((q, j) => [p.distanceTo(q), j]).filter(([, j]) => j > i).sort((a, b) => a[0] - b[0]).slice(0, 2);
+    for (const [, j] of near) if (p.distanceTo(home[j]) < 9) {
+      const middle = p.clone().add(home[j]).multiplyScalar(.5).setLength(13.6 + 1.2 * chance(i + j));
+      fibres.push(new THREE.QuadraticBezierCurve3(p, middle, home[j]));
+    }
+  });
+  const thread = new THREE.MeshBasicMaterial({ color: 0x9a70d0 });
+  for (const fibre of fibres) mesh(new THREE.TubeGeometry(fibre, 10, .06, 4), thread, 0, 0, 0, 1, 1, 1, object);
+  const signals = createInstances(THREE, object, 'Fibre sparks', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff8c0 }), fibres.length);
+  const kinds = [new THREE.TorusGeometry(.7, .26, 6, 9), new THREE.OctahedronGeometry(.85, 0), new THREE.BoxGeometry(1.1, 1.1, 1.1), new THREE.TorusKnotGeometry(.55, .17, 40, 5), new THREE.ConeGeometry(.7, 1.3, 5)];
+  const thoughts = kinds.map((shape, k) => { const bits = createInstances(THREE, object, `Thoughts ${k}`, shape, lambert(THREE, 0xffffff), 9); for (let i = 0; i < 9; i++) bits.color(i, tint[(i + k) % tint.length]); return bits; });
   const spot = new THREE.Vector3();
   let time = 0, run = 0;
   const brain = {
@@ -38,6 +65,16 @@ export function createBrain(THREE, scene, kit, ends) {
       for (let i = 0; i < 90; i++) { const a = i * 2.39996, e = .12 + 1.3 * chance(i + 13), r = DOME - .6; stars.put(i, [Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, Math.cos(a) * Math.cos(e) * r], .07 + (.09 + .12 * brain.busy) * Math.sin(time * (1.2 + 2 * chance(i)) + i) ** 2); }
     },
     reset() { time = run = 0; brain.busy = 0; },
+  };
+  const still = brain.update;
+  brain.update = dt => {
+    still(dt);
+    home.forEach((p, i) => somas.put(i, [p.x, p.y, p.z], .34 + (.08 + .18 * brain.busy) * Math.sin(time * (1.4 + chance(i)) + i) ** 2));
+    fibres.forEach((fibre, i) => { const u = (run * 1.7 + chance(i + 5)) % 1; fibre.getPoint(u, spot); signals.put(i, [spot.x, spot.y, spot.z], Math.max(.0001, (.14 + .14 * brain.busy) * Math.sin(Math.PI * u))); });
+    thoughts.forEach((bits, k) => { for (let i = 0; i < 9; i++) {
+      const n = k * 9 + i, a = n * 2.39996 + time * (n % 2 ? .05 : -.04), r = 10.6 + 1.4 * chance(n + 3), y = 5.6 + 4.4 * chance(n + 8) + .3 * Math.sin(time + n);
+      bits.put(i, [Math.sin(a) * r, y, Math.cos(a) * r], .3 + .25 * chance(n), [time * .5 + n, time * .7 + n, 0]);
+    } });
   };
   brain.update(0);
   return brain;

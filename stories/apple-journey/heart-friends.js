@@ -4,7 +4,7 @@ import { TAU, chance, createInstances, createPropSet, shapesOf } from './props.j
 
 // Who and what can be tapped in the heart of scene 7: the four doorways of its four rooms,
 // and friends between them. Inside the camera's ring (7.9 in portrait) there is only the river.
-const at = (degrees, r = 11) => Object.freeze([+(r * Math.sin(degrees * Math.PI / 180)).toFixed(2), +(r * Math.cos(degrees * Math.PI / 180)).toFixed(2)]);
+const at = (degrees, r = 10) => Object.freeze([+(r * Math.sin(degrees * Math.PI / 180)).toFixed(2), +(r * Math.cos(degrees * Math.PI / 180)).toFixed(2)]);
 export const HEART_PLACES = Object.freeze({
   'door-in': at(45), 'door-lungs': at(135), 'door-back': at(-135), 'door-out': at(180),
   drummer: at(-90, 9.6), muscle: at(90, 9.6), moon: at(-45, 10.4), stethoscope: at(0, 10.8),
@@ -25,17 +25,24 @@ export function createHeartFriends(THREE, scene, kit, river, { sound = () => {} 
 
   // Four doorways, each with a valve of two soft flaps. Blue ones carry tired blood, red ones fresh blood.
   let opening = 0;
-  const door = (id, name, frame, glow, beat) => prop(id, name, 'valve', 3, 2.7, object => {
-    mesh(new THREE.CircleGeometry(2.4, 28), new THREE.MeshBasicMaterial({ color: glow }), 0, 2.6, -.2, 1, 1, 1, object);
+  const door = (id, name, frame, deep, beat) => prop(id, name, 'valve', 3, 2.7, object => {
+    // A red passage behind the flaps, darker the deeper it goes, with rings that run into it: the way on to
+    // another part of the heart, not a window to the outside.
+    const passage = new THREE.CylinderGeometry(2.4, 1.3, 1.1, 30, 5, true).rotateX(Math.PI / 2), along = passage.attributes.position, shades = [], near = new THREE.Color(deep), far = new THREE.Color(0x3a0612), shade = new THREE.Color();
+    for (let i = 0; i < along.count; i++) { shade.copy(far).lerp(near, along.getZ(i) / 1.1 + .5); shades.push(shade.r, shade.g, shade.b); }
+    passage.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
+    mesh(passage, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }), 0, 2.6, -.55, 1, 1, 1, object).name = 'Passage';
+    mesh(new THREE.CircleGeometry(1.3, 28), new THREE.MeshBasicMaterial({ color: 0x3a0612 }), 0, 2.6, -1.1, 1, 1, 1, object);
+    const rings = createInstances(THREE, object, 'Passage rings', new THREE.TorusGeometry(1, .045, 6, 36), new THREE.MeshBasicMaterial({ color: 0xff8a86 }), 3);
     mesh(new THREE.TorusGeometry(2.5, .55, 10, 34), matte(frame), 0, 2.6, 0, 1, 1, 1, object);
     const flaps = [-1, 1].map(s => { const flap = addGroup(THREE, object, 'Valve flap', s * 2.35, 2.6, .1), skin = mesh(new THREE.CircleGeometry(2.35, 16, -Math.PI / 2, Math.PI), matte(0xf2909a), 0, 0, 0, 1, 1, 1, flap); if (s > 0) skin.rotation.y = Math.PI; skin.material.side = THREE.DoubleSide; return { flap, s }; });
     let time = 0;
-    return (k, t, phase, dt) => { time += dt; const wide = Math.max(k, opening * beatAt(time + beat)); for (const { flap, s } of flaps) flap.scale.x = 1 - .82 * wide; if (t === 0) time = 0; };
+    return (k, t, phase, dt) => { time += dt; const wide = Math.max(k, opening * beatAt(time + beat)); for (let i = 0; i < 3; i++) { const u = (time * (.35 + .25 * k) + i / 3) % 1, r = 2.3 - 1.05 * u; rings.put(i, [0, 2.6, -1.05 * u], [r, r, Math.max(.001, Math.min(1, 4 * u, 4 * (1 - u)))]); } for (const { flap, s } of flaps) flap.scale.x = 1 - .82 * wide; if (t === 0) time = 0; };
   });
-  door('door-in', 'Door from the body', 0x4a6ac8, 0x8aa0f0, 0);
-  door('door-lungs', 'Door to the lungs', 0x4a6ac8, 0x9ab8ff, .6);
-  door('door-back', 'Door from the lungs', 0xe0404e, 0xff9a9a, 0);
-  door('door-out', 'Door to the body', 0xe0404e, 0xffb08a, .6);
+  door('door-in', 'Door from the body', 0x4a6ac8, 0x9a2440, 0);
+  door('door-lungs', 'Door to the lungs', 0x4a6ac8, 0x9a2440, .6);
+  door('door-back', 'Door from the lungs', 0xe0404e, 0xd0383c, 0);
+  door('door-out', 'Door to the body', 0xe0404e, 0xd0383c, .6);
 
   // The drummer keeps the beat.
   prop('drummer', 'Heart drummer', 'thump', 2, 2.3, object => {

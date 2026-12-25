@@ -89,6 +89,12 @@ Kategori Learning. Sepuluh scene direncanakan; yang sudah dibuat ada di `metadat
 - `reading.js` (terjemahan di `lang/id.js`); fakta dicek ke sumber yang ditautkan.
 - `ar-adapter.js` (`createBodyAR`): anak tembus pandang setinggi 80 cm; Pipo berjalan lewat organ yang menyala bergantian (`WAY`), kulit apel lewat usus besar (`PEEL_WAY`). Tanpa ketukan dan suara.
 
+## Perubahan setelah dicek di HP (2026-12-25)
+
+- Scene 6: pembuluh darah dipanjangkan (`VESSEL.front`) dengan cincin otot yang lewat, supaya terasa terowongan.
+- Scene 7: di balik katup ada lorong merah (`Passage`), bukan cakram terang.
+- Scene 8: banyak sel saraf, serat, dan benda pikiran di sekeliling dan di atas.
+
 ## Belum dikerjakan
 
 - Thumbnail (sampul bersama dipakai sementara).
