@@ -14,7 +14,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 ## Tokoh
 
-- `momo.js`: `createMomo`, saluran di `REST`. `flowers` = jumlah bunga (scene n: n-1 sebelum mekar, n sesudahnya); bunga pertama di ujung tunas, sembilan lainnya melingkar. `wrap` menggulungnya dalam selimut.
+- `momo.js`: `createMomo`, saluran di `REST`. `flowers` = jumlah bunga (scene n: n-1 sebelum mekar, n sesudahnya); bunga pertama di ujung tunas, sembilan lainnya melingkar. `wrap` menggulungnya dalam selimut, `dye` dan `tint` mewarnai bulunya, `sprout` membesarkan tunas (-1 = terlipat di bawah topi).
 - `people.js`: `createPerson`, pose di `POSES`, pakaian di `PEOPLE`. Saat ini hanya `pyjamas`; pakaian siang ditambahkan sebagai `dress` baru.
 
 ## Modul bersama
@@ -22,6 +22,8 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - `props.js`: pakai `createKit`, bukan `createSceneKit`: tanpa skala, `mesh` dari CORE menghasilkan benda yang tidak terlihat.
 - `quilt.js`: selimut empat lajur; engsel tiap lipatan ada di tengah dua tumpukan supaya tidak saling menembus.
 - `bedroom.js` dan `bedroom-friends.js`: kamar Kirana, dipakai lagi di scene 10 (malam).
+- `pets.js`: kucing Kirana, muncul di beberapa scene. `hopSquash` di `props.js` untuk setiap rangkaian lompatan Momo.
+- `food.js`: pelangi enam baris (`show(count)`) dan tiga makanan besar.
 
 ## Scene
 
@@ -30,6 +32,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Benda di lantai tetap di belakang z 2,6 karena kamera melihat dari depan; Kirana berjalan memutari kaki tempat tidur (x 0,95 sampai 1,6), jadi jalur itu harus kosong.
 - `mergeColoredParts` dijalankan saat semua bagian terlihat (10 bunga, selimut gulung, gundukan, bantal besar), sebelum `reset`.
 
+### Scene 2: A Rainbow Breakfast (`breakfast`)
+
+- Meja rendah (`TABLE`) berada di antara Momo dan kamera; tetap rendah supaya wajahnya tidak tertutup, dan makanan yang ia gigit ada di samping mulutnya (`HAND`).
+- Bahan bulu Momo berubah warna, jadi memakai `userData.recolors`; bagian baru yang ikut berwarna juga harus begitu.
+- Kirana masih berpiyama di scene 2 dan 3; pakaian siang mulai scene 4.
+
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, halaman penutup (Cerita Lengkap) dengan AR, thumbnail.
+- Scene 3 sampai 10, halaman penutup (Cerita Lengkap) dengan AR, thumbnail.
