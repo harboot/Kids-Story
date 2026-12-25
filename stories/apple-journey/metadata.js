@@ -1,5 +1,10 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 // "An Apple's Journey Through the Body": what happens to an apple after the first bite
 // (notes in stories/apple-journey/SCENES.md). Pipo, a cheerful piece of apple, is in every scene.
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole journey of Pipo and discover facts about your body.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'bite',
   title: 'The First Bite',
@@ -40,6 +45,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'play',
   title: 'Energy to Play',
   text: 'Run, jump, hooray! Now Pipo is energy inside Raka. Thank you, little apple!',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'An Apple’s Journey Through the Body',
   canvasLabel: 'An Apple’s Journey Through the Body interactive 3D story', scenes });
