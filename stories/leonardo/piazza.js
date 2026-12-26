@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createCountry } from './country.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 
 // A bright morning square in Florence: the cathedral with its great red dome and the
@@ -7,8 +8,8 @@ export const DOME = Object.freeze({ z: -14, radius: 4.3, top: 10 }); // `top`: w
 
 export function createPiazza(THREE, scene, kit) {
   const town = addGroup(THREE, scene, 'Piazza'), own = shapesOf(THREE, kit)(town), Z = DOME.z, R = DOME.radius;
-  // Mortar under the paving, far past its edges, so no gap or edge shows the sky below.
-  own.box(0xc0986e, 0, -.35, -8, 130, .4, 110);
+  // Mortar under the paving; the rest of the city and the hills lie round it.
+  own.box(0xc0986e, 0, -.35, -5, 41, .4, 44); createCountry(THREE, scene, kit, 'day', { land: -.17, keep: (x, z) => Math.abs(x) > 16 && z > -16 || Math.abs(x) > 23 || z < -28 });
   const stones = createInstances(THREE, town, 'Paving stones', kit.box, lambert(THREE, 0xffffff), 20 * 18);
   for (let i = 0; i < 20; i++) for (let j = 0; j < 18; j++) { const n = i * 20 - i * 2 + j; stones.put(n, [-19 + i * 2, -.1, -20 + j * 2], [1.94, .2, 1.94]); stones.color(n, [0xd8b890, 0xcca880, 0xe0c49c][(i + j * 2) % 3]); }
   // The cathedral: walls with arches, an eight-sided drum, the dome and its white ribs.
@@ -30,11 +31,5 @@ export function createPiazza(THREE, scene, kit) {
     own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8, 0xe0a878][(i + (s > 0 ? 2 : 0)) % 4], x, h / 2, z, 3, h, 3.8); own.cone(0xc4533a, x, h + .7, z, 2.7, 1.4, 4).rotation.y = Math.PI / 4;
     for (let y = 1; y < h - .6; y += 1.4) for (const dz of [-.9, .9]) { own.box(0x5a4a5a, x - s * 1.51, y, z + dz, .05, .8, .55); for (const e of [-.42, .42]) own.box(0x3f7a5a, x - s * 1.53, y, z + dz + e, .06, .8, .25); own.box(0xd8707a, x - s * 1.6, y - .47, z + dz, .18, .14, .7); }
   }
-  for (let i = 0; i < 18; i++) own.ball([0x7aa86a, 0x8ab874][i % 2], -36 + i * 4.3, 0, -28, 4, 2.5 + 3 * chance(i), 1);
   for (let i = 0; i < 30; i++) { const x = -19 + i * 1.3, z = -20 - 4 * chance(i + 5), h = 1.8 + 2.4 * chance(i + 70); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8][i % 3], x, h / 2, z, 1.2, h, 1); own.cone([0xc4533a, 0xd8673f][i % 2], x, h + .4, z, 1.1, .8, 4).rotation.y = Math.PI / 4; }
-  // The sky is the background itself; clouds are spread right across it, near and far.
-  for (let i = 0; i < 34; i++) {
-    const x = -46 + i * 2.8 + 2 * chance(i + 21), y = 10 + (i % 3) * 4.5 + 3 * chance(i + 2), z = -26 - 8 * chance(i + 33), size = .8 + .7 * chance(i + 51);
-    for (const [dx, dy, r] of [[0, 0, 1.1], [1, -.2, .8], [-1, -.2, .8]]) own.ball(0xffffff, x + dx * size, y + dy * size, z, r * size, r * size * .65, .4);
-  }
 }

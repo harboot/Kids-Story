@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { createBubbles } from './brushing.js';
 import { momoPose } from './camera.js';
@@ -56,7 +57,7 @@ const RUN = createRoute([
 const HOLE = [-3, .2, -.3], MOUTH = [.34, .8, 1.3], HANDS = [0, .72, 1.3];
 
 export function createWashScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wash'), ...WASH_POSE, renderScene: scene, intro: WASH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wash'), ...WASH_POSE, framing: { far: FAR }, renderScene: scene, intro: WASH_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa8e2fa, hemisphere: [0xf8fcff, 0xb0cc88, 2.2], sun: { color: 0xfff0c8, intensity: 2.1, position: [2, 11, 7] } });
   const sound = createStorySound(audio);

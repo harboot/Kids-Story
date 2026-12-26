@@ -5,6 +5,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { HOIST_PLACES, createHoist, createSquareFriends } from './hoist.js';
@@ -75,7 +76,7 @@ function createDrawing(THREE, scene, kit) {
 }
 
 export function createBallScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, renderScene: scene, intro: BALL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, framing: { far: FAR }, renderScene: scene, intro: BALL_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x9ed4f4, fog: [45, 110], fogColor: 0xcfe4f0, hemisphere: [0xfff6e8, 0x9a7a5a, 2], sun: { color: 0xffedc4, intensity: 1.8, position: [-5, 10, 8] } });
   const sound = createStorySound(audio);

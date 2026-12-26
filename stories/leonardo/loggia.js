@@ -1,16 +1,18 @@
 import { addGroup } from '../../core/geometry.js';
+import { createCountry } from './country.js';
 import { TAU, chance, createInstances, createPropSet, lambert, shapesOf } from './props.js';
 
 // A loggia high over Florence in the afternoon: arches on slim columns, and beyond the
-// parapet the river, roofs and blue hills. The sky is the background itself.
+// parapet the river, roofs and blue hills. The country lies all round (country.js).
 export const LOGGIA = Object.freeze({ half: 9, back: -5.8, front: 9.5 });
 export const LOGGIA_PLACES = Object.freeze({ cat: Object.freeze([-3.1, -5.6]), boat: Object.freeze([2.4, -13]) });
 const STONE = 0xf0e4cc, TRIM = 0xc89870;
 
 export function createLoggia(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Loggia'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F } = LOGGIA;
-  // The valley far below the loggia, wide enough that no edge of it shows.
-  own.box(0x8ab06a, 0, -3.4, -32, 150, .4, 90); own.box(0x8a5a40, 0, -1.9, (B + F) / 2, H * 2 + .8, 3.5, F - B);
+  // The valley far below the loggia, up to the horizon.
+  createCountry(THREE, scene, kit, 'day', { land: -3.22, keep: (x, z) => (z < -27 || z > -9 && Math.abs(x) > 15) });
+  own.box(0x8a5a40, 0, -1.9, (B + F) / 2, H * 2 + .8, 3.5, F - B);
   const tiles = createInstances(THREE, room, 'Floor tiles', kit.box, lambert(THREE, 0xffffff), 15 * 13);
   for (let i = 0; i < 15; i++) for (let j = 0; j < 13; j++) { const n = i * 13 + j; tiles.put(n, [-H + .6 + i * 1.2, -.08, B + .6 + j * 1.18], [1.16, .2, 1.14]); tiles.color(n, (i + j) % 2 ? 0xd8956a : 0xecc490); }
   // Parapet with little pillars, then tall columns and round arches.
@@ -20,17 +22,11 @@ export function createLoggia(THREE, scene, kit) {
   for (const [x, w] of [[-6.7, 3.8], [0, 9.6], [6.7, 3.8]]) for (let i = 0; i <= 14; i++) { const a = -Math.PI / 2 + i / 14 * Math.PI; own.box(i % 2 ? STONE : TRIM, x + Math.sin(a) * w / 2, 5.2 + Math.cos(a) * 1.3, B, w / 9, .3, .35).rotation.z = -Math.atan(Math.sin(a) * 2.6 / w); }
   own.box(STONE, 0, 6.95, B, H * 2 + .6, .5, .6); own.box(0xc4533a, 0, 7.4, B, H * 2 + 1, .45, 1);
   for (const s of [-1, 1]) { own.box(0xecd4a8, s * (H + .2), 2.6, (B + F) / 2, .4, 5.2, F - B); own.box(TRIM, s * (H + .15), 5.3, (B + F) / 2, .55, .25, F - B); own.pipe(0xc4673f, s * 7.9, .4, -4.6, .45, .32, .8, 10); for (let i = 0; i < 6; i++) own.ball(i % 2 ? 0x5a9a4a : 0x6aaa54, s * 7.9 + .3 * Math.sin(i * 2), 1 + .25 * (i % 3), -4.6 + .3 * Math.cos(i * 2), .34); }
-  // River with a bridge, roofs of the city, cypresses, two ranges of hills and clouds.
+  // River with a bridge, roofs of the city and cypresses.
   own.box(0x6ab4dc, 0, -3.1, -14, 150, .1, 5);
   for (const x of [-12, -9, -6, -3]) own.box(TRIM, x, -2.6, -14, .7, 1.2, 1.6); own.box(STONE, -7.5, -1.9, -14, 11, .3, 2);
   for (let i = 0; i < 44; i++) { const x = -26 + i * 1.2 + chance(i), z = -18 - 6 * chance(i + 5), h = 1.4 + 2.2 * chance(i + 70); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8, 0xe0a878][i % 4], x, -3.2 + h / 2, z, 1.1, h, 1); own.cone([0xc4533a, 0xd8673f][i % 2], x, -3.2 + h + .35, z, 1, .7, 4).rotation.y = Math.PI / 4; }
   for (let i = 0; i < 14; i++) { const x = -30 + i * 4.6 + 2 * chance(i + 2); own.ball(0x3f6a4a, x, -1.6, -11.5 - 9 * (i % 2), .45, 1.7, .45); }
-  for (let i = 0; i < 16; i++) own.ball([0x7a9a6a, 0x8aaa74][i % 2], -40 + i * 5.4, -3.4, -30, 4.6, 3.4 + 2.6 * chance(i + 4), 1);
-  for (let i = 0; i < 12; i++) own.ball([0x8aa8c4, 0x9ab4cc][i % 2], -44 + i * 8, -3, -40, 6.5, 6 + 3.5 * chance(i + 19), 1);
-  for (let i = 0; i < 26; i++) {
-    const x = -44 + i * 3.4 + 2 * chance(i + 21), y = 8 + (i % 3) * 4 + 3 * chance(i + 2), z = -34 - 8 * chance(i + 33), size = .8 + .7 * chance(i + 51);
-    for (const [dx, dy, r] of [[0, 0, 1.1], [1, -.2, .8], [-1, -.2, .8]]) own.ball(0xfff6e6, x + dx * size, y + dy * size, z, r * size, r * size * .65, .4);
-  }
 }
 
 /** The cat on the parapet and the boat on the river. */

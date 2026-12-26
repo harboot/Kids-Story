@@ -5,6 +5,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { momoPose } from './camera.js';
 import { createFish, createLitter, createRainbow, createWind, createWrapper } from './litter.js';
@@ -58,7 +59,7 @@ const LEAPS = [[-2.4, -4.6, 0], [2.1, -4.7, .5], [.1, -5.2, 1]]; // of the three
 const HEAD = [0, 2.5, .25], bin = i => { const [x, z] = RIVER_PLACES[['paperbin', 'bottlebin', 'leafbin'][i]]; return [x, BIN_TOP - .35, z]; };
 
 export function createRiverScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'river'), ...RIVER_POSE, renderScene: scene, intro: RIVER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'river'), ...RIVER_POSE, framing: { far: FAR }, renderScene: scene, intro: RIVER_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa4e0f8, hemisphere: [0xf4fcff, 0xa8d0a0, 2.2], sun: { color: 0xfff2d0, intensity: 2, position: [-4, 10, 7] } });
   const sound = createStorySound(audio), river = createRiver(THREE, scene, kit);

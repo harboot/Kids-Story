@@ -5,6 +5,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { momoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -66,7 +67,7 @@ const ride = I => createRoute([upMomo(I.climb), { at: I.slide, slide: [0, 1] }, 
 const RIDES = Object.freeze({ slide: ride(GAMES.slide), train: ride(GAMES.train) }), TRAIN = L.mates.map((_, i) => createRoute([...turn(i, GAMES.train.turns[i]), back(i, GAMES.train.turns[i] + 2.7)]));
 
 export function createTurnScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'my-turn'), ...TURN_POSE, renderScene: scene, intro: TURN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'my-turn'), ...TURN_POSE, framing: { far: FAR }, renderScene: scene, intro: TURN_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9adcfa, hemisphere: [0xf4fcff, 0xa8d088, 2.2], sun: { color: 0xfff2d0, intensity: 2, position: [5, 10, 7] } });
   const sound = createStorySound(audio);
