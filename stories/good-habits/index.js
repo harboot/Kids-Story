@@ -1,14 +1,15 @@
 import { createBreakfastScene } from './breakfast-scene.js';
 import { createBrushScene } from './brush-scene.js';
-import id from './lang/id.js';
+import { createGoodnightScene } from './goodnight-scene.js';
 import { createMagicScene } from './magic-scene.js';
-import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import { createRiverScene } from './river-scene.js';
 import { createShareScene } from './share-scene.js';
 import { createTidyScene } from './tidy-scene.js';
 import { createTurnScene } from './turn-scene.js';
 import { createWashScene } from './wash-scene.js';
+import id from './lang/id.js';
+import { metadata } from './metadata.js';
 
 export default {
   ...metadata,
@@ -24,6 +25,7 @@ export default {
       { id: 'wash', build: createWashScene },
       { id: 'share', build: createShareScene },
       { id: 'tidy', build: createTidyScene },
+      { id: 'good-night', build: createGoodnightScene },
     ] };
   },
 };

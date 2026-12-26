@@ -94,6 +94,8 @@ export const SOUNDS = Object.freeze({
   beep: [84, 91, 79, 88].map((pitch, i) => tone(pitch, pitch, .09, .022, i * .14, .004)),
   piano: bell([72, 76, 79, 76, 81, 79, 84], .026, { step: .18, duration: .55 }),
   cuckoo: [0, .7].flatMap(at => [tone(83, 83, .16, .028, at, .01), tone(79, 79, .26, .028, at + .22, .01)]),
+  snore: [noise(46, 58, .9, .016, 0, .8, .35), tone(72, 79, .5, .012, 1.1, .15)],
+  twinkle: bell([84, 88, 91, 96, 91, 100], .016, { step: .16, duration: .9 }),
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 

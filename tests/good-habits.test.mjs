@@ -22,10 +22,11 @@ import { MEADOW } from '../stories/good-habits/picnic.js';
 import { TIDY_GAMES, TIDY_GAME_CINEMATICS, TIDY_INTRO, TIDY_LAYOUT as YL, TIDY_POSE, TIDY_STEPS as YS, tidyGround } from '../stories/good-habits/tidy-scene.js';
 import { PLAYROOM } from '../stories/good-habits/playroom.js';
 import { HOMES } from '../stories/good-habits/toys.js';
+import { NIGHT_GAMES, NIGHT_GAME_CINEMATICS, NIGHT_INTRO, NIGHT_POSE, NIGHT_STEPS as NS, nightGround } from '../stories/good-habits/goodnight-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon|picnicbasket|ants|squirrel|balloon|mushrooms|sheep|lunchbox|apples|parasol|jug|windmill|ladybird|rainwindow|cuckoo|mobile|tent|piano|easel|rocket|robot|jackbox|drum|globe|umbrella)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon|picnicbasket|ants|squirrel|balloon|mushrooms|sheep|lunchbox|apples|parasol|jug|windmill|ladybird|rainwindow|cuckoo|mobile|tent|piano|easel|rocket|robot|jackbox|drum|globe|umbrella|moon|owl)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -358,5 +359,37 @@ test('tidy: the train and the toys keep out of Momo and Kirana; the games take t
     b.run(1); assert.ok(toys(b).every(home), `${name}: tidy again`);
   }
   assert.ok(Math.hypot(YL.kirana[0], YL.kirana[1]) > 1.3);
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`good-night: the cameras stay inside the room (scale ${scale})`, () => {
+  for (const plan of [NIGHT_INTRO, ...Object.values(NIGHT_GAME_CINEMATICS)]) assertCameraClear(plan, nightGround, ROOM.front + 5, scale, NIGHT_POSE);
+});
+
+const picturesOf = b => Array.from({ length: 9 }, (_, i) => b.find(`Picture ${i + 1}`));
+
+test('good-night: nine pictures float out and slip back, then the tenth flower shines; twice', () => {
+  const b = open(9);
+  for (let play = 0; play < 2; play++) {
+    b.run(1); assert.ok(picturesOf(b).every(one => !one.visible) && !b.find('Momo flower 10').visible);
+    b.run(NS.pictures[1]); assert.ok(picturesOf(b).every(one => one.visible && one.position.y > 2), 'the whole day is up');
+    b.run(NS.settle - NS.pictures[1]); assert.ok(picturesOf(b).every(one => !one.visible) && b.find('Momo flower 10').visible && b.find('Flower light 10').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('good-night: a page shows the next picture, the crown shines, Momo snores, and all is calm again', () => {
+  const b = open(9), hero = b.target('momo');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(NS.settle + 1);
+  const seen = [];
+  for (const name of [...NIGHT_GAMES.order, NIGHT_GAMES.order[0]]) {
+    assert.equal(hero.cinematic(), NIGHT_GAME_CINEMATICS[name]); hero.onTap({});
+    let dreamt = false, size = 0; for (let i = 0; i < NIGHT_GAMES[name].end * 10 - 3; i++) { b.run(.1); picturesOf(b).forEach((one, n) => { if (one.visible && !seen.includes(n)) seen.push(n); }); dreamt ||= b.find('Dream 1').visible || b.find('Dream 2').visible; size = Math.max(size, b.find('Flower light 1').scale.x); }
+    assert.equal(dreamt, name === 'snore'); if (name === 'glow') assert.ok(size > .24);
+    b.run(1); assert.ok(picturesOf(b).every(one => !one.visible) && !b.find('Dream 1').visible);
+  }
+  assert.deepEqual(seen, [0, 1]);
   b.loader.unload();
 });

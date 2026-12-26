@@ -35,6 +35,9 @@ const PICNIC = theme(4, [C, F, G, C, Am, F, G, C],
 // A rainy afternoon indoors, with a train that keeps the time.
 const PLAYROOM = theme(4, [D, D, G, A, D, G, A, D],
   '74 78 81 78 | 86:1.5 81:.5 78:2 | 79 83 86 83 | 81:1.5 76:.5 73 76 | 74:.5 76:.5 78:.5 81:.5 86 81 | 83:1.5 79:.5 74 79 | 81 79 76 73 | 74:3 -:1');
+// A lullaby for the end of the day.
+const LULLABY = theme(4, [F, C, Dm, A, F, G, C, C],
+  '81:2 77:1 72 | 79:3 76:1 | 77:1.5 81:.5 86:2 | 85:3 81:1 | 81:2 84:2 | 83:1.5 79:.5 74:2 | 76:2 79:1 76 | 72:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -101,5 +104,12 @@ export const MUSIC = Object.freeze({
     play(PLAYROOM, lead('whistle', .32), second('flute', .14), strum(.22), bass(.44), shaker(.09)),
     play(PLAYROOM, lead('pizzicato', .6), second('mandolin', .18), ripple('guitar', .24), bass(.42), clinks(.08)),
     play(MOMO, lead('flute', .36), second('glockenspiel', .14), pad(.13), bass(.38), twinkle(.09)),
+  ] }),
+  'good-night': piece({ beat: .37, room: .22, sections: [
+    play(LULLABY, lead('glockenspiel', .24), ripple('harp', .24), pad(.12)),
+    play(MOMO, lead('flute', .3), ripple('guitar', .22), bass(.34), twinkle(.08)),
+    play(LULLABY, lead('clarinet', .34), second('glockenspiel', .12), ripple('harp', .24), bass(.34)),
+    play(LULLABY, lead('flute', .3), second('clarinet', .12), pad(.14), bass(.32), twinkle(.08)),
+    play(MOMO, lead('glockenspiel', .22), ripple('harp', .2), pad(.1)),
   ] }),
 });
