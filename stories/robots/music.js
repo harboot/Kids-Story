@@ -35,6 +35,10 @@ const LULL = theme(4, [C, Am, F, G, C, F, G, C],
 const DEEP = theme(4, [Am, F, C, G, Am, F, G, C],
   '81:2 76:1 72:1 | 77:3 -:1 | 76:1 79:1 84:2 | 83:1.5 79:.5 74:2 | 81:1 84:1 88:2 | 86:1 81:1 77:2 | 79:1 83:1 86:1 83:1 | 84:3 -:1');
 
+// The rescue: careful steps that turn warm when the kitten is found.
+const SEARCH = theme(4, [Am, Am, F, G, C, F, G, C],
+  '69:.5 -:.5 72:.5 -:.5 76 72 | 69:.5 72:.5 76 81:2 | 77:.5 -:.5 81:.5 -:.5 84 81 | 79:1.5 74:.5 71:2 | 76 79 84:2 | 81:.5 84:.5 89 84:2 | 83 79 74 79 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -84,5 +88,12 @@ export const MUSIC = Object.freeze({
     play(TOBO, lead('clarinet', .34), strum(.2), bass(.38)),
     play(DEEP, lead('glockenspiel', .28), plucks(.2), pad(.12), bass(.38), twinkle(.08)),
     play(DEEP, lead('clarinet', .34), second('flute', .12), ripple('guitar', .2), pad(.14), bass(.38)),
+  ] }),
+  rescue: piece({ beat: .37, sections: [
+    play(SEARCH, lead('clarinet', .38), plucks(.24), bass(.42), blocks(.08)),
+    play(TOBO, lead('pizzicato', .6), ripple('guitar', .2), bass(.42), shaker(.08)),
+    play(SEARCH, lead('flute', .34), ripple('harp', .22), bass(.4)),
+    play(TOBO, lead('clarinet', .36), strum(.22), bass(.4)),
+    play(SEARCH, lead('glockenspiel', .28), second('clarinet', .14), plucks(.22), bass(.42), twinkle(.08)),
   ] }),
 });
