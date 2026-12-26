@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 import { createSky } from './sky.js';
+import { createVolcanoGeometry, volcanoMaterial } from './volcano.js';
 
 // The sand sea of the Tengger caldera in East Java before and after sunrise: the smoking crater
 // of Bromo, ridged Mount Batok beside it, Semeru far off, the caldera wall all round, the little
@@ -37,7 +38,7 @@ export function createBromo(THREE, scene, kit, { sound = () => {} } = {}) {
   const dunes = createInstances(THREE, scene, 'Dunes', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xc4a67c), 34), ridges = createInstances(THREE, scene, 'Sand ripples', new THREE.BoxGeometry(1, 1, 1), lambert(THREE, 0xe2c89c), 110);
   for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + .2 * hash2(i, 61), r = 20 + 16 * hash2(i, 62), x = Math.sin(a) * r, z = Math.cos(a) * r, clear = Math.hypot(x - BROMO.temple[0], z - BROMO.temple[1]) > 8; dunes.put(i, [x, -.15, z], clear ? [2.6 + 2.4 * hash2(i, 63), .45 + .5 * hash2(i, 64), 1.5 + hash2(i, 65)] : .001, [0, a, 0]); }
   for (let i = 0; i < 110; i++) { const a = hash2(i, 66) * TAU, r = 3 + 19 * Math.sqrt(hash2(i, 67)); ridges.put(i, [Math.sin(a) * r, .012, Math.cos(a) * r], [.5 + 1.1 * hash2(i, 68), .014, .06], [0, .25 * Math.sin(i), 0]); }
-  // Bromo: a ridged ash cone with an open mouth.
+  // Bromo: a broad ash cone cut by gullies, with a wide crater to look into.
   const cone = (x, z, top, base, height, tints, ridges) => {
     const geometry = new THREE.CylinderGeometry(top, base, height, ridges * 2, 4, true), at = geometry.attributes.position, colors = [], c = new THREE.Color();
     for (let i = 0; i < at.count; i++) { const a = Math.atan2(at.getX(i), at.getZ(i)), fold = Math.round(a / TAU * ridges * 2) % 2 ? .86 : 1; at.setXYZ(i, at.getX(i) * fold, at.getY(i), at.getZ(i) * fold); c.setHex(tints[fold < 1 ? 1 : 0]); colors.push(c.r, c.g, c.b); }
@@ -45,8 +46,9 @@ export function createBromo(THREE, scene, kit, { sound = () => {} } = {}) {
     const object = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); object.name = 'Mountain'; object.position.set(x, height / 2, z); scene.add(object);
   };
   const [bx, bz] = BROMO.bromo, [tx, tz] = BROMO.batok, [sx, sz] = BROMO.semeru;
-  cone(bx, bz, 3.4, 10.5, CRATER, [0xb4a494, 0x8a7a6e], 16); mesh(new THREE.TorusGeometry(3.3, .4, 6, 24).rotateX(Math.PI / 2), matte(0xc8b8a4), bx, CRATER, bz); mesh(drum(3.1, 3.1, .1, 20), matte(0x6a5248), bx, CRATER - 1, bz);
-  cone(tx, tz, 1.2, 9, 9.5, [0x6a8a50, 0x4a6a44], 18); mesh(drum(1.2, 1.2, .2, 14), matte(0x7a8a5a), tx, 9.45, tz);
+  const ash = volcanoMaterial(THREE), volcano = (x, z, options) => { const object = new THREE.Mesh(createVolcanoGeometry(THREE, options), ash); object.name = 'Mountain'; object.position.set(x, 0, z); scene.add(object); };
+  volcano(bx, bz, { base: 10.6, top: 4.1, height: CRATER, depth: 2.4, ridges: 20, tints: [0xbcac9c, 0x7c6a60, 0xd8c8b0] });
+  volcano(tx, tz, { base: 9, top: 1.3, height: 9.5, depth: .5, ridges: 22, seed: 4, floor: 0x7a8a5a, tints: [0x7a9a5c, 0x42603e, 0x9aa878] }); // Batok, green and very regular
   cone(sx, sz, 1.6, 20, 21, [0x8a88a8, 0x76749a], 9);
   // The wall of the caldera, far all round, its rim green.
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, r = 52 + 5 * hash2(i, 3), x = Math.sin(a) * r, z = Math.cos(a) * r, h = 6 + 3.5 * hash2(i, 4); if (Math.hypot(x - sx, z - sz) < 12) continue; mesh(drum(3.5, 7, h, 6), matte(i % 2 ? 0x6a7a68 : 0x5a6c60), x, h / 2 - .5, z); mesh(round, matte(0x6a9460), x, h - .4, z, 3.8, 1.1, 3.4); }

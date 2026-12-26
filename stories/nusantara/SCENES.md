@@ -74,6 +74,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Nara dan Bimo memakai sarung melawan dingin (`person.sarong`), seperti warga Tengger.
 - `horse.js` — kuda dengan pelana setinggi `SEAT`. Kedua kuda berkeliling di satu lingkaran (`LOOP`) dengan jarak tetap, jadi tidak bertabrakan.
 - `smoke.js` — asap kawah berubah menjadi hati, cincin, atau bintang.
+- `volcano.js` — geometri gunung beralur dengan kawah, dan potongan daratan untuk AR (melayang).
 - `bromo.js` — lautan pasir, Bromo, Batok, Semeru jauh, dinding kaldera, Pura Poten, jip, edelweiss.
 
 ### Scene 5: Central Kalimantan: Orangutans (`kalimantan`)
