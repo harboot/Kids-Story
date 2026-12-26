@@ -35,6 +35,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'tidy',
   title: 'Toys Go Home',
   text: 'Blocks in the box, bears on the shelf. Choo-choo! Every toy has a home.',
+}), Object.freeze({
+  id: 'good-night',
+  title: 'Good Night, Momo',
+  text: "One more page, one big yawn. Momo's flowers glow softly. Good night, and see you tomorrow!",
 })]);
 export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
   canvasLabel: 'Good Daily Habits interactive 3D story', scenes });

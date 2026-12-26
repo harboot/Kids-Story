@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Satu kue besar, satu teman baru. Momo memberikan separuhnya, dan rasanya malah lebih enak.' },
     tidy: { title: 'Mainan Pulang',
       text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.' },
+    'good-night': { title: 'Selamat Tidur, Momo',
+      text: 'Satu halaman lagi, satu kuap besar. Bunga-bunga Momo bersinar lembut. Selamat tidur, sampai besok!' },
   },
 });
