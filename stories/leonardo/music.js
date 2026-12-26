@@ -20,6 +20,10 @@ const SHADOW = theme(4, [Am, Dm, G, C, F, Dm, Em, Am],
 const ANGEL = theme(4, [F, C, Dm, Am, F, G, Em, C],
   '81:2 77 81 | 79:3 76 | 77:2 81 86 | 84:3 -:1 | 81:1.5 77:.5 72:2 | 79 83 86 83 | 79:2 76 71 | 72:3 -:1');
 
+// Heave ho: a sturdy pulling tune for the golden ball.
+const HOIST = theme(4, [C, C, F, G, Am, F, G, C],
+  '60:1.5 64:.5 67 72 | 71:2 67 | 69 72 77 72 | 74:3 -:1 | 72:1.5 76:.5 81 76 | 77 81 72 69 | 71 74 79 74 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -45,5 +49,12 @@ export const MUSIC = Object.freeze({
     play(ANGEL, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
     play(CURIOUS, lead('fiddle', .38), strum(.24), bass(), shaker(.07)),
     play(ANGEL, lead('glockenspiel', .28), ripple('harp', .28), pad(.18), bass(.4), twinkle(.09)),
+  ] }),
+  ball: piece({ beat: .34, sections: [
+    play(HOIST, lead('clarinet', .46), strum(.26), bass(), blocks(.12)),
+    play(CURIOUS, lead('marimba', .76), plucks(.32), bass(), shaker(.07)),
+    play(HOIST, lead('fiddle', .4), second('flute', .2), ripple('harp', .24), bass(.4)),
+    play(SOAR, lead('flute', .42), ripple('guitar', .22), pad(.16), bass(.4)),
+    play(HOIST, lead('glockenspiel', .28), strum(.24), bass(), blocks(.11), twinkle(.09)),
   ] }),
 });

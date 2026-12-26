@@ -36,6 +36,8 @@ export const SOUNDS = Object.freeze({
   egg: [noise(90, 80, .06, .024, 0, 2, .003), noise(70, 58, .2, .016, .12, 1, .02)],
   clay: [0, .24, .5].map(at => tone(55, 50, .12, .026, at, .006)),
   bark: [0, .3].flatMap(at => [tone(62, 52, .13, .032, at, .008), noise(60, 50, .08, .018, at, 1, .005)]),
+  heave: [0, .5].flatMap(at => [tone(48, 55, .28, .03, at, .02), noise(52, 46, .2, .016, at, 1.2, .01)]),
+  chime: bell([72, 67, 76, 72, 79, 76], .026, { step: .3, duration: 1.2 }),
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

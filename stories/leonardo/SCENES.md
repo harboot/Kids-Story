@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -43,6 +43,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `angel.js` (lukisan: `painted`, `glow`), `workshop.js` (`createWorkshop`, `WORKSHOP`), `workshop-friends.js`.
 - Id ketuk tokoh utama di sini `apprentice`.
 
+### Scene 4: The Golden Ball (`ball`)
+
+- Alun-alun Florence, pagi, 1471: bola emas naik lewat depan kubah lalu ke atas lentera. Marco memutar kerekan.
+- `piazza.js` (`createPiazza`, `DOME`), `hoist.js` (`createHoist`: `rise`, `turn`; `createSquareFriends`: roda gigi, lonceng, merpati).
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman Cerita Lengkap, AR, dan gambar sampul (sementara memakai logo).
+- Scene 5 sampai 10, halaman Cerita Lengkap, AR, dan gambar sampul (sementara memakai logo).

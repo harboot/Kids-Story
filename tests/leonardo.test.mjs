@@ -6,10 +6,11 @@ import { MUSIC } from '../stories/leonardo/music.js';
 import { HILLS_INTRO, HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } from '../stories/leonardo/hills-scene.js';
 import { SHIELD_INTRO, SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
 import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
+import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -115,6 +116,43 @@ test('angel: the shining angel, painting and the feathers take turns, and everyt
 
 test('angel: within the phone budget', () => {
   const b = open(2), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the cathedral, the houses and everybody (scale ${scale})`, () => {
+  for (const plan of [BALL_INTRO, ...Object.values(BALL_CINEMATICS)]) assertCameraClear(plan, ballGround, 30, scale, BALL_POSE);
+});
+
+test('ball: the golden ball goes up onto the dome and everybody is back in place; twice', () => {
+  const b = open(3), ball = b.find('Golden ball'), marco = b.find('Marco');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(ball.position.y < 2, 'it starts in the square');
+    const x = marco.position.x, z = marco.position.z;
+    b.run(BS.settle + .2);
+    assert.ok(ball.position.y > 10.5 && ball.position.z < -13 && !b.find('Ball rope').visible, 'it sits on the lantern');
+    assert.ok(Math.hypot(marco.position.x - x, marco.position.z - z) < .05 && !b.find('Sketch book').visible && !b.find('Machine drawing').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('ball: hoisting, the drawing and the bell take turns, and everything is put away', () => {
+  const b = open(3), hero = b.target('apprentice'), ball = b.find('Golden ball');
+  b.run(BS.settle + 1);
+  for (const name of [...BALL_TRICKS.order, BALL_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), BALL_CINEMATICS[name]); hero.onTap({}); b.run(3.2);
+    assert.equal(ball.position.y < 9, name === 'hoist', name);
+    assert.equal(b.find('Machine drawing').visible, name === 'machine', name);
+    b.run(BALL_TRICKS[name].end - 3.2 + .1);
+    assert.ok(ball.position.y > 10.5 && !b.find('Machine drawing').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('ball: within the phone budget', () => {
+  const b = open(3), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });
