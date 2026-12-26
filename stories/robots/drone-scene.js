@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { DRONE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { DRONE, createDrone, createParcel } from './drone.js';
@@ -48,15 +49,11 @@ const RING = { x: -.4, z: -.4, r: 3.4, y: 4 };
 const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING.z + Math.sin(a) * r * .7];
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
 
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 /** A camera key with the drone at `p` in the middle. */
 const on = (t, [x, y, z], angle = 0, distance = 7.4, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(2.4, y + rise) });
 const PARCEL_SHOT = [L.drop[0], 2.6, L.drop[1]];
-export const PLAY_CINEMATICS = Object.freeze({
-  drop: view(11.6, on(1, HOME, .2, 6), on(2.2, HIGH, .2), on(3.5, along(OUT, .5), .05, 8.4), on(4.8, OVER, -.15), on(6.4, PARCEL_SHOT, -.25, 7.6, .8), on(7.4, PARCEL_SHOT, -.25, 7.6, .8), on(8.5, along(OUT, .5), -.1, 8.4), on(9.8, HIGH, .1), on(10.6, HOME, .2, 6)),
-  birds: view(11.1, on(2.6, ringAt(0), .1, 9), on(4.3, ringAt(TAU * .25), .05, 9), on(5.3, ringAt(TAU * .5), 0, 9), on(6.3, ringAt(TAU * .75), -.05, 9), on(8, ringAt(0), -.1, 9), on(10.4, HOME, .1, 6.4)),
-  cloud: view(10.1, on(2, TO_CLOUD[1], .2, 8, .2), on(4, TO_CLOUD.at(-1), .15, 8, -.2), on(6.2, TO_CLOUD.at(-1), -.1, 8, -.2), on(8, TO_CLOUD[1], 0, 8, .2), on(9.4, HOME, .1, 6.4)),
-});
+const SHOTS = closeUps('drone', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const DRONE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -71,7 +68,7 @@ export const DRONE_INTRO = Object.freeze({
     on(10.6, PARCEL_SHOT, -.3, 7.6, .8),
     on(11.5, along(OUT, .5), -.1, 9),
     on(12.1, HIGH, .15, 9),
-    Object.freeze({ t: 13.2, look: [-3.4, 1.2, 1.6], angle: .07, distance: 12, height: 6 }), // back over the pad
+    Object.freeze({ t: 13.2, look: [-4.4, .8, 2.5], angle: .07, distance: 12, height: 5.8 }), // back over the pad
   ],
 });
 
@@ -223,7 +220,7 @@ export function createDroneScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), dk = doctorTap.step(d);
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk }); doctor.set({ wave: dk });

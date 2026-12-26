@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { RESCUE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { metadata } from './metadata.js';
@@ -46,12 +47,8 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['pipes', 'climb', 'lo
   pipes: Object.freeze({ end: 14, go: [.4, 6.8], back: [7.2, 13.6] }),
   climb: Object.freeze({ end: 15, go: [.4, 7.4], back: [8, 14.6] }),
   look: Object.freeze({ end: 8, go: [.4, 2.6], back: [5.6, 7.6] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  pipes: view(14.1, { t: 2, look: [2, .4, 2.7], angle: -.25, distance: 6.2, height: 3.6 }, { t: 11.5, look: [2, .4, 2.7], angle: .25, distance: 6.2, height: 3.6 }),
-  climb: view(15.1, { t: 2.8, look: [-3, 1, .8], angle: .4, distance: 6, height: 2.6 }, { t: 11.5, look: [-3.4, 1.3, .6], angle: -.1, distance: 5.6, height: 2.4 }),
-  look: view(8.1, { t: 2, look: [.8, .5, .8], angle: -.3, distance: 4.4, height: 2.4 }, { t: 6, look: [.8, .5, .8], angle: -.55, distance: 4.2, height: 2.2 }),
-});
+const SHOTS = closeUps('rescue', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const RESCUE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -161,7 +158,7 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), rs = rescuerTap.step(d);
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk }); rescuer.set({ wave: rs });

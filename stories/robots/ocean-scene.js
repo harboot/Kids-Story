@@ -5,6 +5,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { OCEAN_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { metadata } from './metadata.js';
@@ -32,12 +33,8 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['light', 'shell', 'ph
   light: Object.freeze({ end: 8 }),
   shell: Object.freeze({ end: 11, go: [.3, 2.4], down: [2.4, 3.8], grip: [3.8, 4.3], up: [4.3, 5.7], put: [7, 8.2], open: [8.2, 8.6], back: [8.8, 10.6] }),
   photo: Object.freeze({ end: 9, turn: [.4, 2], click: 3.2, wave: [3.6, 7], back: [6.8, 8.4] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  light: view(8.1, { t: 2, look: [0, 2.4, -.6], angle: .35, distance: 7.6, height: 1.6 }, { t: 6, look: [0, 2.4, -.6], angle: -.35, distance: 7.6, height: 1.6 }),
-  shell: view(11.1, { t: 2.4, look: [-1.8, 1.2, .5], angle: -.3, distance: 6, height: 2 }, { t: 7.6, look: [-1.8, 1.4, .5], angle: .1, distance: 5.6, height: 1.8 }),
-  photo: view(9.1, { t: 2.2, look: [1.6, 1.8, -.8], angle: -.15, distance: 6.6, height: 1.6 }, { t: 6.6, look: [1.6, 1.7, -.8], angle: -.35, distance: 6.4, height: 1.6 }),
-});
+const SHOTS = closeUps('ocean', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const OCEAN_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -170,7 +167,7 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), cp = captainTap.step(d), oc = octoTap.step(d);
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk }); captain.set({ wave: cp }); octo = { wave: oc, joy: oc };

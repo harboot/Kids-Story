@@ -6,6 +6,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { HOME_POSE } from './camera.js';
 import { createCat } from './cat.js';
 import { SPOTS, createRoomFriends } from './friends.js';
@@ -60,12 +61,8 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['trail', 'chair', 'ed
   trail: Object.freeze({ end: 8.4, drive: [.5, 7.4] }),
   chair: Object.freeze({ end: 9.2, drive: [.5, 8.2] }),
   edge: Object.freeze({ end: 11, up: [.5, 4], look: [4, 6], down: [6, 10.2] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  trail: view(8.5, { t: 1.8, look: [-.9, .4, .5], angle: .1, distance: 6.6, height: 4.6 }, { t: 6.4, look: [-.9, .4, .5], angle: -.2, distance: 6.6, height: 4.6 }),
-  chair: view(9.3, { t: 2, look: [1.4, .6, -2.6], angle: -.1, distance: 6.4, height: 3.6 }, { t: 7, look: [1.4, .6, -2.6], angle: .2, distance: 6.8, height: 4 }),
-  edge: view(11.1, { t: 2.4, look: [-4.8, 1, -.4], angle: .55, distance: 5.6, height: 2.6 }, { t: 8.6, look: [-4.8, 1, -.8], angle: .7, distance: 5.6, height: 2.8 }),
-});
+const SHOTS = closeUps('home', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 // Miko's ride: the robot fetches her from beside the sofa and brings her back there.
 const RIDE_STEPS = Object.freeze({ fetch: [0, 2.2], on: [2.2, 3.1], round: [3.1, 7.8], off: [7.8, 8.7], home: [8.7, 10.9] });
 const BESIDE = [4.2, -.8];
@@ -224,7 +221,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), ct = catTap.step(d);
     let catAt = [L.cat.x, L.cat.y, L.cat.z, L.cat.yaw];
     if (!clock.settled) opening(t, d);
-    else if (play.update(d) >= 0 && play.active) work(play.t, d);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t, d);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });
