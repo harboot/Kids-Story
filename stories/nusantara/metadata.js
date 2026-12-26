@@ -40,7 +40,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'papua',
   title: 'Southwest Papua: The Magic Sea',
-  text: 'Splash, manta rays fly through the sea in Raja Ampat! Now the magic door is full of colours. We love you, Indonesia!',
+  text: 'Splash! Nara and Bimo snorkel with mantas in Raja Ampat. We love you, Indonesia!',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

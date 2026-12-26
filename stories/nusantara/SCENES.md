@@ -112,7 +112,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 ### Scene 10: Southwest Papua: The Magic Sea (`papua`)
 
 - Raja Ampat: pulau karst, terumbu karang, pari manta (memakan plankton, tidak menyengat), cenderawasih, tas noken. Penutup: sepuluh ukiran pintu menyala, pintu terbuka ke rumah di Jawa Barat.
-- `manta.js` — pari manta. `lagoon.js` — laut (dasar `LAGOON.bed`, kamera boleh di bawah air), `night`, `falling`. Anak yang berenang adalah figur kedua di `papua-scene.js`.
+- `manta.js` — pari manta. `lagoon.js` — dunia bawah laut (`bedHeight`: dasar laut naik landai ke pantai berbatu, `LAGOON.surface` 10, `night`). Pengguna 2026-12-26: seluruh scene di bawah laut, Nara dan Bimo snorkeling jadi pusat kamera; pantai landai, bukan patahan.
 
 ## Belum dikerjakan
 

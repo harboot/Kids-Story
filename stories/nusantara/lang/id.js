@@ -34,6 +34,6 @@ export default Object.freeze({
     riau: { title: 'Riau: Pacu Jalur',
       text: 'Dayung, dayung! Di Riau, perahu yang panjang sekali berlomba di Sungai Kuantan. Di depan, seorang anak menari menyemangati para pendayung!' },
     papua: { title: 'Papua Barat Daya: Laut Ajaib',
-      text: 'Byur, pari manta terbang di laut Raja Ampat! Kini pintu ajaibnya penuh warna. Kami cinta Indonesia!' },
+      text: 'Byur! Nara dan Bimo snorkeling bersama manta di Raja Ampat. Kami cinta Indonesia!' },
   },
 });
