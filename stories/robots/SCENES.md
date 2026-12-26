@@ -76,6 +76,12 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `walker.js`: robot humanoid (rancangan sendiri). `festival-scene.js` memakai ulang pembuat robot scene 1 sampai 9 sebagai tamu (`GUESTS`).
 - Satu kaki selalu menapak; tamu tidak saling menembus (jarak diuji).
 
+### Perbaikan 2026-12-26
+
+- Scene 2 (`ar-arm.js`): tangan menggantung terbalik, jadi putaran dunianya = putaran lengan dikurangi `spin`; pintu mengikutinya.
+- Scene 4: rak tinggi (`RACK`), stroberi menggantung di bawahnya, robot di belakang rak menghadap kamera; ke Raka lewat ujung kanan rak.
+- Scene 5 (`river.js`): sungai lebar berkelok di bawah daratan, ombak dan busa mengalir ke +x, tanah satu lembar sampai cakrawala. Kamera berpusat pada drone. AR tanpa landasan.
+
 ## Penutup dan AR
 
 - AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Scene 9: `ar-rover.js`, robot Mars. Scene 10: `ar-walker.js`, robot humanoid. Semua dengan bayangan lembut.

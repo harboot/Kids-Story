@@ -5,9 +5,9 @@ export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.2, 9
 /** The warehouse: higher, so that the robots' ways between the shelves can be seen. */
 export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 8, 10.4]), target: Object.freeze([0, 1.1, -.2]), turnLimit: .6, lookUpLimit: 60 });
 /** The greenhouse: low and near, so that the berries can be seen. */
-export const FARM_POSE = Object.freeze({ position: Object.freeze([1.2, 5.4, 9]), target: Object.freeze([0, 1, -.6]), turnLimit: .6, lookUpLimit: 60 });
+export const FARM_POSE = Object.freeze({ position: Object.freeze([.4, 2.6, 7.4]), target: Object.freeze([1.2, 1.4, -2.2]), turnLimit: .5, lookUpLimit: 60 });
 /** The valley: far and high, to see the whole way from the pad to the clinic. */
-export const DRONE_POSE = Object.freeze({ position: Object.freeze([.6, 7.6, 13.4]), target: Object.freeze([0, 1.6, -.4]), turnLimit: .5, lookUpLimit: 60 });
+export const DRONE_POSE = Object.freeze({ position: Object.freeze([-2.6, 6.6, 13.6]), target: Object.freeze([-3.4, 1, 1.6]), turnLimit: .5, lookUpLimit: 60 });
 /** The playroom: near and warm. */
 export const CARE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 7.8]), target: Object.freeze([0, 1.1, -.4]), turnLimit: .6, lookUpLimit: 55 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */

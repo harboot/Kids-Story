@@ -1,8 +1,8 @@
 import { createPropSet, TAU } from './props.js';
-import { RIVER } from './valley.js';
+import { WATER, riverZ } from './river.js';
 
 // The tappable things of the valley.
-export const VALLEY_SPOTS = Object.freeze({ windmill: [-7.4, -2.8], boat: [-6.4, RIVER], sheep: [5.4, 3.6], flag: [-7, 2.6], kite: [7.6, 1.2] });
+export const VALLEY_SPOTS = Object.freeze({ windmill: [-7.6, -3.8], boat: [-6.4, riverZ(-6.4)], sheep: [5.4, 3.6], flag: [-7, 2.9], kite: [7.6, 3] });
 
 export function createValleyFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;
@@ -11,9 +11,9 @@ export function createValleyFriends(THREE, scene, kit, { sound }) {
     const sails = kit.group(object, 'Sails', 0, 2.05, .6), s = shapes(sails); s.ball(0x333b49, 0, 0, 0, .13); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; s.box(i % 2 ? 0xe8493f : 0xffffff, Math.sin(a) * .65, Math.cos(a) * .65, 0, .28, 1.1, .03).rotation.z = -a; }
     return (k, t, phase) => { sails.rotation.z = t * .7 + 2 * k * Math.sin(phase * .25); };
   });
-  set.prop('boat', 'Boat', VALLEY_SPOTS.boat, 0, { y: .7, radius: 1 }, 'toot', object => {
-    const boat = kit.group(object, 'Boat body'), o = shapes(boat); o.box(0xc0603a, 0, .18, 0, 1.3, .3, .62); o.cone(0xc0603a, .82, .18, 0, .32, .36, 4).rotation.z = -Math.PI / 2; o.box(0xd9a566, 0, .36, 0, 1.2, .06, .52); o.pipe(0x8a5a38, 0, 1, 0, .035, .035, 1.3, 8); o.box(0xffffff, .3, 1.25, 0, .55, .6, .03); o.box(0xe8493f, .14, 1.68, 0, .26, .17, .03);
-    return (k, t, phase) => { boat.position.y = .04 * Math.sin(t * 2) + .18 * k * Math.sin(phase * .5) ** 2; boat.rotation.z = .2 * k * Math.sin(phase * .4); };
+  set.prop('boat', 'Boat', VALLEY_SPOTS.boat, 0, { y: .1, radius: 1 }, 'toot', object => {
+    const boat = kit.group(object, 'Boat body', 0, WATER - .1, 0), o = shapes(boat); o.box(0xc0603a, 0, .18, 0, 1.3, .3, .62); o.cone(0xc0603a, .82, .18, 0, .32, .36, 4).rotation.z = -Math.PI / 2; o.box(0xd9a566, 0, .36, 0, 1.2, .06, .52); o.pipe(0x8a5a38, 0, 1, 0, .035, .035, 1.3, 8); o.box(0xffffff, .3, 1.25, 0, .55, .6, .03); o.box(0xe8493f, .14, 1.68, 0, .26, .17, .03);
+    return (k, t, phase) => { boat.position.y = WATER - .1 + .06 * Math.sin(t * 2) + .18 * k * Math.sin(phase * .5) ** 2; boat.rotation.z = .2 * k * Math.sin(phase * .4); };
   });
   set.prop('sheep', 'Sheep', VALLEY_SPOTS.sheep, -.6, { y: .8, radius: 1 }, 'boing', object => {
     const sheep = kit.group(object, 'Sheep body'), o = shapes(sheep); for (const [x, y, z, r] of [[0, .75, 0, .52], [-.4, .7, 0, .38], [.35, .72, 0, .38], [0, 1, 0, .36]]) o.ball(0xfaf7f0, x, y, z, r, r * .85, r * .9); o.ball(0x4a3a34, .76, .92, 0, .24, .28, .22); for (const z of [-.11, .11]) o.ball(0xffffff, .93, .99, z, .05); for (const x of [-.3, .3]) for (const z of [-.22, .22]) o.pipe(0x4a3a34, x, .18, z, .07, .06, .36, 8);

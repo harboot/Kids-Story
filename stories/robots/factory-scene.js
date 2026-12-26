@@ -125,6 +125,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
   function install(u, back = false) {
     const at = along(INSTALL, back ? 1 - clamp01(u) : clamp01(u));
     arm.aim(...at.tip); arm.state.open = at.open; arm.state.busy = u > 0 && u < 1 ? 1 : 0;
+    arm.state.spin = Math.atan2(at.tip[0] - L.arm.x, at.tip[2] - L.arm.z); // the fingers stay in line with the door
     if (at.holding) putDoor(at.tip); else putDoor((back ? 1 - clamp01(u) : clamp01(u)) < .5 ? ON_RACK : ON_CAR);
     if (u >= 1) arm.aim(...at.tip);
   }

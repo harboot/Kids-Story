@@ -14,6 +14,7 @@ import { TAU, createKit, lerp } from './props.js';
 import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
 import { createValleyFriends } from './valley-friends.js';
+import { createWater } from './river.js';
 import { PAD, createValley, valleyHeight } from './valley.js';
 
 // Scene 5, "The Flying Robot": the clinic over the hills waits for medicine, Tobo tries to
@@ -21,10 +22,10 @@ import { PAD, createValley, valleyHeight } from './valley.js';
 // it floats down on a parachute to the doctor.
 export const DRONE_LAYOUT = Object.freeze({
   raka: Object.freeze({ x: -2.3, z: 3.4, yaw: .2 }), tobo: Object.freeze({ x: -.3, z: 3.6, yaw: .1 }), bush: Object.freeze([1.9, 3.6]),
-  doctor: Object.freeze({ x: 4.2, z: -1.7, yaw: -.35 }), drop: Object.freeze([5.6, -1.3]), air: 4.1,
+  doctor: Object.freeze({ x: 4.2, z: -1.95, yaw: -.35 }), drop: Object.freeze([5.6, -1.85]), air: 4.1,
 });
 const L = DRONE_LAYOUT;
-export const DRONE_STEPS = Object.freeze({ wait: [.3, 2], jump: [2.4, 3.6], leaves: 3.6, up: [4, 5.2], fly: [5.2, 8.2], drop: [8.4, 10.8], back: [9, 12], land: [12, 12.9], hop: [10.6, 11.6], cheer: [10.8, 13], settle: 13.6 });
+export const DRONE_STEPS = Object.freeze({ wait: [.3, 2], jump: [2.4, 3.6], leaves: 3.6, up: [4, 5.2], fly: [5.2, 8.2], drop: [8.4, 10.8], back: [10.2, 12.6], land: [12.6, 13.4], hop: [10.6, 11.6], cheer: [10.8, 13], settle: 13.8 });
 const S = DRONE_STEPS;
 export const RAKA_VIEW = rakaView(L.raka);
 export const droneGround = (x, z) => Math.max(1.1, valleyHeight(x, z) + .2, Math.hypot(x - L.raka.x, z - L.raka.z) < 1.4 ? 2.1 : 0, Math.hypot(x - L.doctor.x, z - L.doctor.z) < 1.2 ? 2.3 : 0);
@@ -33,27 +34,6 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['drop', 'birds', 'clo
   drop: Object.freeze({ end: 11.5, load: [.2, 1], up: [1, 2.2], fly: [2.2, 4.8], fall: [5, 7.4], back: [5.6, 9.4], land: [9.4, 10.4] }),
   birds: Object.freeze({ end: 11, up: [.2, 2.6], ring: [2.6, 8], down: [8, 10.4] }),
   cloud: Object.freeze({ end: 10, up: [.2, 4], loop: [4, 6.2], down: [6.2, 9.4] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  drop: view(11.6, { t: 2, look: [-3, 2.6, .8], angle: .2, distance: 8, height: 3 }, { t: 4.8, look: [4.4, 3, -1.2], angle: -.15, distance: 7.6, height: 2.6 }, { t: 7.6, look: [5, 1.2, -1.4], angle: -.25, distance: 6.6, height: 3.2 }),
-  birds: view(11.1, { t: 2.6, look: [0, 4, -.6], angle: .1, distance: 11, height: 2.4 }, { t: 8, look: [0, 4, -.6], angle: -.15, distance: 11, height: 2.4 }),
-  cloud: view(10.1, { t: 3, look: [-1, 4.8, -1], angle: .2, distance: 9, height: 1.6 }, { t: 7, look: [-.4, 5, -1], angle: -.1, distance: 9, height: 1.8 }),
-});
-export const DRONE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [5, 1.3, -2], angle: -.2, distance: 7.4, height: 3.4 }, // the clinic waits
-    { t: 1.8, look: [5, 1.3, -2], angle: -.25, distance: 7, height: 3.2 },
-    { t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 6.4, height: 2.8 }, // Tobo tries to fly
-    { t: 3.8, look: [1, 1.1, 3.4], angle: .15, distance: 6.4, height: 2.8 },
-    { t: 5.2, look: [-4, 2, 1.2], angle: .3, distance: 7, height: 2.8 }, // the drone rises
-    { t: 7, look: [0, 3.6, -.6], angle: 0, distance: 10, height: 2.6 },
-    { t: 9, look: [5, 2.6, -1.3], angle: -.2, distance: 7.6, height: 2.8 }, // the parachute
-    { t: 11.2, look: [4.8, 1.2, -1.4], angle: -.3, distance: 6.4, height: 3.2 },
-    { t: 12.6, look: [-1.4, 1.8, 1.6], angle: 0, distance: 12, height: 5 },
-  ],
-});
-
 /** A way through the air: `u` 0..1 along the points [x, y, z]; it starts and ends gently. */
 export function along(points, u) {
   const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1], p[2] - points[i][2]));
@@ -68,12 +48,40 @@ const RING = { x: -.4, z: -.4, r: 3.4, y: 4 };
 const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING.z + Math.sin(a) * r * .7];
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
 
+const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
+/** A camera key with the drone at `p` in the middle. */
+const on = (t, [x, y, z], angle = 0, distance = 7.4, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(2.4, y + rise) });
+const PARCEL_SHOT = [L.drop[0], 2.6, L.drop[1]];
+export const PLAY_CINEMATICS = Object.freeze({
+  drop: view(11.6, on(1, HOME, .2, 6), on(2.2, HIGH, .2), on(3.5, along(OUT, .5), .05, 8.4), on(4.8, OVER, -.15), on(6.4, PARCEL_SHOT, -.25, 7.6, .8), on(7.4, PARCEL_SHOT, -.25, 7.6, .8), on(8.5, along(OUT, .5), -.1, 8.4), on(9.8, HIGH, .1), on(10.6, HOME, .2, 6)),
+  birds: view(11.1, on(2.6, ringAt(0), .1, 9), on(4.3, ringAt(TAU * .25), .05, 9), on(5.3, ringAt(TAU * .5), 0, 9), on(6.3, ringAt(TAU * .75), -.05, 9), on(8, ringAt(0), -.1, 9), on(10.4, HOME, .1, 6.4)),
+  cloud: view(10.1, on(2, TO_CLOUD[1], .2, 8, .2), on(4, TO_CLOUD.at(-1), .15, 8, -.2), on(6.2, TO_CLOUD.at(-1), -.1, 8, -.2), on(8, TO_CLOUD[1], 0, 8, .2), on(9.4, HOME, .1, 6.4)),
+});
+export const DRONE_INTRO = Object.freeze({
+  duration: S.settle, absolute: true,
+  keys: [
+    on(0, HOME, .15, 6.4), // the drone waits on its pad
+    Object.freeze({ t: 1.6, look: [5, 1.3, -2.2], angle: -.25, distance: 8.6, height: 3.4 }), // the clinic waits
+    Object.freeze({ t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 6.4, height: 2.8 }), // Tobo tries to fly
+    Object.freeze({ t: 3.8, look: [.6, 1.1, 3.4], angle: .15, distance: 6.6, height: 2.8 }),
+    on(5.2, HIGH, .3), // the drone rises
+    on(6.7, along(OUT, .5), .05, 8.6),
+    on(8.3, OVER, -.15),
+    on(9.8, PARCEL_SHOT, -.25, 7.8, .8), // the parachute, the drone above it
+    on(10.6, PARCEL_SHOT, -.3, 7.6, .8),
+    on(11.5, along(OUT, .5), -.1, 9),
+    on(12.1, HIGH, .15, 9),
+    Object.freeze({ t: 13.2, look: [-3.4, 1.2, 1.6], angle: .07, distance: 12, height: 6 }), // back over the pad
+  ],
+});
+
 export function createDroneScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'drone'), ...DRONE_POSE, orbitGround: droneGround, renderScene: scene, intro: DRONE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9fdcff, hemisphere: [0xf4fbff, 0x8fb878, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [-4, 9, 6] } });
   const sound = createStorySound(audio);
   createValley(THREE, scene, kit);
+  let water = null;
   const friends = createValleyFriends(THREE, scene, kit, { sound });
   const clouds = CLOUDS.map(([x, y, z], i) => {
     const cloud = kit.group(scene, `Cloud ${i + 1}`, x, y, z), s = kit.shapes(cloud);
@@ -220,14 +228,15 @@ export function createDroneScene({ THREE, scene, audio, reducedMotion = () => fa
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk }); doctor.set({ wave: dk });
     }
-    for (const thing of [drone, tobo, raka, doctor, friends, sparkles]) thing.update(d);
+    for (const thing of [drone, tobo, raka, doctor, friends, sparkles, water]) thing.update(d);
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, doctorTap, drone, tobo, raka, doctor, friends]) thing.reset();
+    for (const thing of [clock, play, toboTap, rakaTap, doctorTap, drone, tobo, raka, doctor, friends, water]) thing.reset();
     sparkles.clear(); next = spun = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); propeller.visible = true; flock(1, 0); parcel.place(L.drop[0], .03, L.drop[1], { open: 1 }); tobo.update(0); raka.update(0); doctor.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  water = createWater(THREE, scene);
   reset();
   return template.complete({ update, reset, music: MUSIC.drone, tapTargets: [
     { id: 'robot', object: drone.object, hit: drone.hit, cinematic: story.cinematic, onTap: story.onTap },
