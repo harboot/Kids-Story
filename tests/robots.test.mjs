@@ -109,7 +109,7 @@ test('home: trail, chair and edge take turns; the robot never leaves the deck an
   for (const name of [...PLAYS.order, PLAYS.order[0]]) {
     assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({});
     let high = 0, far = 0, last = robot.position.clone(), edge = false;
-    for (let i = 0; i < (PLAYS[name].end + 1) * 60; i++) {
+    for (let i = 0; i < (PLAY_CINEMATICS[name].duration + 1) * 60; i++) {
       b.scene.update(1 / 60);
       assert.ok(robot.position.distanceTo(last) < .2, `${name}: a leap at ${(i / 60).toFixed(2)}`);
       last = robot.position.clone(); high = Math.max(high, last.y); far = Math.max(far, Math.hypot(last.x - L.rest.x, last.z - L.rest.z));
@@ -149,7 +149,7 @@ test('home: the robot goes through nothing, in the opening, its games and Miko\'
   const b = open(), robot = b.find('Vacuum robot');
   const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertClear(robot.position, `${when} ${(i / 60).toFixed(1)}`); } };
   watch(S.settle + 1, 'opening');
-  for (const name of PLAYS.order) { b.target('robot').onTap({}); watch(PLAYS[name].end + 1, name); }
+  for (const name of PLAYS.order) { b.target('robot').onTap({}); watch(PLAY_CINEMATICS[name].duration + 1, name); }
   b.target('cat').onTap({}); watch(13, 'ride');
   b.loader.unload();
 });
@@ -208,7 +208,7 @@ test('factory: nothing goes through the car, and visitors stay behind the fence'
   };
   const watch = (seconds, name) => { for (let i = 0; i < seconds * 30; i++) { b.run(1 / 30); check(`${name} ${(i / 30).toFixed(2)}`); } };
   watch(FS.settle + 1, 'opening');
-  for (const name of ARM_PLAYS.order) { assert.equal(b.target('robot').cinematic(), ARM_CINEMATICS[name]); b.target('robot').onTap({}); watch(ARM_PLAYS[name].end + .5, name); }
+  for (const name of ARM_PLAYS.order) { assert.equal(b.target('robot').cinematic(), ARM_CINEMATICS[name]); b.target('robot').onTap({}); watch(ARM_CINEMATICS[name].duration + .5, name); }
   b.loader.unload();
 });
 
@@ -261,7 +261,7 @@ test('warehouse: no robot or shelf goes through anything, in the opening and the
   const b = openStore();
   const watch = (seconds, name) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertStoreClear(b.find, `${name} ${(i / 60).toFixed(2)}`); } };
   watch(WS.settle + 1, 'opening');
-  for (const name of STORE_PLAYS.order) { assert.equal(b.target('robot').cinematic(), STORE_CINEMATICS[name]); b.target('robot').onTap({}); watch(STORE_PLAYS[name].end + .5, name); }
+  for (const name of STORE_PLAYS.order) { assert.equal(b.target('robot').cinematic(), STORE_CINEMATICS[name]); b.target('robot').onTap({}); watch(STORE_CINEMATICS[name].duration + .5, name); }
   b.loader.unload();
 });
 
@@ -321,7 +321,7 @@ test('farm: only ripe berries are picked, the robot goes through nothing, and Ra
   const inBasket = () => PICKS.forEach((i, slot) => { const [bx, , bz] = basketSpot(slot, robot.position.x, robot.position.z, robot.rotation.y), at = find(`Berry ${i + 1}`).position; assert.ok(Math.hypot(at.x - bx, at.z - bz) < .01, `berry ${i + 1} in the basket`); });
   watch(GS.settle + 1, 'opening'); inBasket();
   for (let round = 0; round < 2; round++) for (const name of FARM_PLAYS.order) {
-    assert.equal(target('robot').cinematic(), FARM_CINEMATICS[name]); target('robot').onTap({}); watch(FARM_PLAYS[name].end + .5, name); inBasket();
+    assert.equal(target('robot').cinematic(), FARM_CINEMATICS[name]); target('robot').onTap({}); watch(FARM_CINEMATICS[name].duration + .5, name); inBasket();
     BERRIES.forEach(([x], i) => { const at = find(`Berry ${i + 1}`).position; if (!PICKS.includes(i)) assert.ok(Math.hypot(at.x - x, at.z - BERRY_Z) < .01, `${name}: berry ${i + 1} on its plant`); });
   }
   loader.unload();
@@ -352,7 +352,7 @@ test('drone: it flies over the hills without touching anything and the box reach
   const atClinic = () => assert.ok(Math.hypot(box.position.x - D.drop[0], box.position.z - D.drop[1]) < .01 && box.position.y < .1 && box.visible);
   const atHome = () => assert.ok(Math.hypot(drone.position.x - PAD[0], drone.position.z - PAD[1]) < .01 && drone.position.y < .1);
   watch(DS.settle + 1, 'opening'); atClinic(); atHome();
-  for (const name of DRONE_PLAYS.order) { assert.equal(target('robot').cinematic(), DRONE_CINEMATICS[name]); target('robot').onTap({}); watch(DRONE_PLAYS[name].end + .5, name); atClinic(); atHome(); }
+  for (const name of DRONE_PLAYS.order) { assert.equal(target('robot').cinematic(), DRONE_CINEMATICS[name]); target('robot').onTap({}); watch(DRONE_CINEMATICS[name].duration + .5, name); atClinic(); atHome(); }
   loader.unload();
 });
 
@@ -382,7 +382,7 @@ test('friend: Tobo goes through nothing, the fox hops into the lap and back, and
   assert.equal(target('child').cinematic(), null);
   watch(CS.settle + 1.5, 'opening');
   assert.equal(target('child').cinematic(), CHILD_VIEW);
-  for (const name of CARE_PLAYS.order) { assert.equal(target('robot').cinematic(), CARE_CINEMATICS[name]); target('robot').onTap({}); assert.equal(watch(CARE_PLAYS[name].end + .5, name), name === 'sleep'); assert.ok(Math.hypot(fox.position.x - C.cushion[0], fox.position.z - C.cushion[1]) < .01); }
+  for (const name of CARE_PLAYS.order) { assert.equal(target('robot').cinematic(), CARE_CINEMATICS[name]); target('robot').onTap({}); assert.equal(watch(CARE_CINEMATICS[name].duration + .5, name), name === 'sleep'); assert.ok(Math.hypot(fox.position.x - C.cushion[0], fox.position.z - C.cushion[1]) < .01); }
   loader.unload();
 });
 
@@ -414,7 +414,7 @@ test('ocean: only the robot dives, it touches nothing, and the shell goes back t
   } return lifted; };
   const home = () => { assert.ok(Math.hypot(rov.position.x - O.home[0], rov.position.y - O.home[1], rov.position.z - O.home[2]) < .01); assert.ok(Math.hypot(shell.position.x - O.shell[0], shell.position.z - O.shell[1]) < .01 && shell.position.y < .2); };
   watch(OS.settle + 1, 'opening'); home();
-  for (const name of SEA_PLAYS.order) { assert.equal(target('robot').cinematic(), SEA_CINEMATICS[name]); target('robot').onTap({}); const lifted = watch(SEA_PLAYS[name].end + .5, name); if (name === 'shell') assert.ok(lifted > .5, 'the shell is lifted'); home(); }
+  for (const name of SEA_PLAYS.order) { assert.equal(target('robot').cinematic(), SEA_CINEMATICS[name]); target('robot').onTap({}); const lifted = watch(SEA_CINEMATICS[name].duration + .5, name); if (name === 'shell') assert.ok(lifted > .5, 'the shell is lifted'); home(); }
   loader.unload();
 });
 
@@ -451,7 +451,7 @@ test('rescue: the snake and the others go through nothing, and the kitten comes 
   } };
   watch(RS.settle + 1, 'opening');
   assert.ok(Math.hypot(kitten.position.x - R.safe[0], kitten.position.z - R.safe[1]) < .01);
-  for (const name of YARD_PLAYS.order) { assert.equal(target('robot').cinematic(), YARD_CINEMATICS[name]); target('robot').onTap({}); watch(YARD_PLAYS[name].end + .5, name); }
+  for (const name of YARD_PLAYS.order) { assert.equal(target('robot').cinematic(), YARD_CINEMATICS[name]); target('robot').onTap({}); watch(YARD_CINEMATICS[name].duration + .5, name); }
   loader.unload();
 });
 
@@ -479,7 +479,7 @@ test('mars: only the robot is on Mars; Raka and Tobo stay on Earth', () => {
   } return far; };
   watch(MS.settle + 1, 'opening');
   assert.ok(Math.abs(rover.position.x - M.home[0]) < .01 && find('Screen photo').visible && !find('Dream Tobo').visible);
-  for (const name of RED_PLAYS.order) { assert.equal(target('robot').cinematic(), RED_CINEMATICS[name]); target('robot').onTap({}); const far = watch(RED_PLAYS[name].end + .5, name); if (name === 'tracks') assert.ok(far > 6); }
+  for (const name of RED_PLAYS.order) { assert.equal(target('robot').cinematic(), RED_CINEMATICS[name]); target('robot').onTap({}); const far = watch(RED_CINEMATICS[name].duration + .5, name); if (name === 'tracks') assert.ok(far > 6); }
   loader.unload();
 });
 
@@ -512,7 +512,7 @@ test('humanoid: nine friends arrive, feet stay on the floor, and Raka hugs Tobo'
   watch(VS.settle + 1, 'opening');
   assert.ok(near < 1.5, 'a hug');
   for (const { id } of GUESTS) assert.ok(find(`Guest ${id}`).visible, id);
-  for (const name of FUN_PLAYS.order) { assert.equal(target('robot').cinematic(), FUN_CINEMATICS[name]); target('robot').onTap({}); watch(FUN_PLAYS[name].end + .5, name); }
+  for (const name of FUN_PLAYS.order) { assert.equal(target('robot').cinematic(), FUN_CINEMATICS[name]); target('robot').onTap({}); watch(FUN_CINEMATICS[name].duration + .5, name); }
   loader.unload();
 });
 
@@ -544,7 +544,7 @@ test('humanoid: nothing goes through anything else on the stage', () => {
   } };
   watch(VS.settle + 1, 'opening');
   const robot = scene.tapTargets.find(entry => entry.id === 'robot');
-  for (const name of FUN_PLAYS.order) { robot.onTap({}); watch(FUN_PLAYS[name].end + .5, name); }
+  for (const name of FUN_PLAYS.order) { robot.onTap({}); watch(FUN_CINEMATICS[name].duration + .5, name); }
   const first = new Map(); for (const line of seen) { const key = line.split(' (')[0]; if (!first.has(key)) first.set(key, line); }
   assert.deepEqual([...first.values()], []);
   loader.unload();
