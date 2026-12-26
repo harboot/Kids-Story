@@ -8,10 +8,11 @@ import { SHIELD_INTRO, SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS,
 import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
 import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
+import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -191,6 +192,43 @@ test('horse: drawing, the living horse and the children take turns, and everythi
 
 test('horse: within the phone budget', () => {
   const b = open(4), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`supper: the cameras clear the walls, the scaffold and everybody (scale ${scale})`, () => {
+  for (const plan of [SUPPER_INTRO, ...Object.values(SUPPER_CINEMATICS)]) assertCameraClear(plan, supperGround, 25, scale, SUPPER_POSE);
+});
+
+test('supper: he paints on the scaffold, comes down, and the picture is finished; twice', () => {
+  const b = open(5), man = b.find('Leonardo'), prior = b.find('Father Prior');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(man.position.y > 1.1 && prior.position.x > 6 && !b.find('Painted friends far right').visible);
+    b.run(LS.settle + .2);
+    assert.ok(Math.abs(man.position.y) < .01 && Math.hypot(man.position.x, man.position.z) < .02 && prior.position.x < 3);
+    assert.ok(b.find('Painted friends far right').visible && !b.find('Paint brush').visible && !b.find('Candle flame').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('supper: thinking, painting and a whole day take turns, and everything is put away', () => {
+  const b = open(5), hero = b.target('maestro'), sky = b.scene.scene.background;
+  b.run(LS.settle + 1);
+  const rest = sky.getHex();
+  for (const name of [...SUPPER_TRICKS.order, SUPPER_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), SUPPER_CINEMATICS[name]); hero.onTap({}); b.run(2);
+    assert.equal(sky.getHex() !== rest, name === 'day', name);
+    assert.equal(b.find('Paint brush').visible, name === 'paint', name);
+    b.run(SUPPER_TRICKS[name].end - 2 + .1);
+    assert.ok(sky.getHex() === rest && !b.find('Paint brush').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('supper: within the phone budget', () => {
+  const b = open(5), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });
