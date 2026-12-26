@@ -18,6 +18,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'steampower',
   title: 'Power from Steam',
   text: 'Niko and Lumi see how heat turns water into steam. The steam spins a turbine connected to a generator, which makes electricity. After the steam cools back into water, it can be used again!',
+}), Object.freeze({
+  id: 'generator',
+  title: 'The Generator',
+  text: 'Look inside the generator with Niko and Lumi! A spinning magnet changes the magnetic field through the fixed copper coils, making electricity. When the magnet spins faster, the little lamp shines brighter.',
 })]);
 
 export const metadata = Object.freeze({

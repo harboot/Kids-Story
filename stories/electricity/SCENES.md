@@ -49,10 +49,16 @@
 - `steam-plant.js`: halaman pengunjung di pembangkit, balai turbin, menara pendingin dengan kabut air putih, jalan dan desa. Niko/Lumi di area demonstrasi, tidak mengoperasikan peralatan asli.
 - `steam-scene.js`: cinematic dan tap berulang menunjukkan panas → uap → turbin → listrik → kondensasi. Tiga reaksi tambahan pada turbin, generator, kondensor; kamera 360°. Musik memakai tema air yang sudah ada.
 
+### Scene 6: The Generator (`generator`)
+
+- `generator-model.js`: generator AC potongan terbuka dan diperbesar; magnet dua kutub merah-biru, delapan kumparan tembaga tetap, poros dan roda penggerak satu fase rotasi. Garis medan magnet ikut berputar dan tetap terlihat saat diam; indikator kumparan dan gelombang tegangan AC merupakan visualisasi edukatif. Amplitudo dan terang lampu mengikuti kecepatan rotor.
+- `generator-park.js`: taman sains dengan pusat edukasi, plaza, patung energi, pepohonan dan pemukiman. Niko/Lumi berada di depan model, bukan mengoperasikan mesin asli.
+- `generator-scene.js`: cinematic dari penggerak ke rotor dan meter; tap rotor mengulang siklus lambat → cepat; kumparan menyoroti medan magnet, penggerak/meter mempercepat demonstrasi, lampu dapat diredupkan sementara. Kamera 360°. Musik memakai tema angin yang sudah ada.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`).
 
 ## Belum dikerjakan
 
-- Scene 6–10 dan halaman Cerita Lengkap.
+- Scene 7–10 dan halaman Cerita Lengkap.

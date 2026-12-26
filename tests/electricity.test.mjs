@@ -6,6 +6,8 @@ import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } fr
 import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '../stories/electricity/wind-scene.js';
 import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '../stories/electricity/solar-scene.js';
 import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '../stories/electricity/steam-scene.js';
+import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,generatorGround } from '../stories/electricity/generator-scene.js';
+import { createGeneratorAR } from '../stories/electricity/ar-generator.js';
 import { createSteamAR } from '../stories/electricity/ar-steam.js';
 import { createSolarAR } from '../stories/electricity/ar-solar.js';
 import { createWindAR } from '../stories/electricity/ar-wind.js';
@@ -15,7 +17,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -28,6 +30,8 @@ checkCameraClearance(story.id,[
   {name:'solar demonstration',plan:SOLAR_CINEMATIC,ground:solarGround,pose:SOLAR_POSE},
   {name:'steam opening',plan:STEAM_INTRO,ground:steamGround,pose:STEAM_POSE,reach:36},
   {name:'steam demonstration',plan:STEAM_CINEMATIC,ground:steamGround,pose:STEAM_POSE},
+  {name:'generator opening',plan:GENERATOR_INTRO,ground:generatorGround,pose:GENERATOR_POSE,reach:36},
+  {name:'generator demonstration',plan:GENERATOR_CINEMATIC,ground:generatorGround,pose:GENERATOR_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -285,4 +289,60 @@ test('Scene 5 AR: automatic steam cycle, synchronous rotation, water return and 
   const calm=createSteamAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.equal(calm.object.getObjectByName('Steam turbine runner').rotation.x,0);
   assert.ok(calm.object.getObjectByName('Steam electricity indicator').material.emissiveIntensity>2.5);
+});
+
+test('Scene 6: stationary coils, rotating magnet, alternating voltage and speed-dependent output',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,5);
+  const find=name=>scene.scene.getObjectByName(name);
+  const rotor=find('Generator magnet rotor'),shaft=find('Generator drive shaft'),wheel=find('Generator drive wheel'),stator=find('Fixed generator stator'),field=find('Rotating magnetic field lines'),trace=find('Generator alternating voltage waveform'),lamp=find('Generator lamp bulb'),out=find('Generator output indicator');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const amplitude=()=>{const p=trace.geometry.attributes.position;let lo=Infinity,hi=-Infinity;for(let i=0;i<p.count;i++){lo=Math.min(lo,p.getY(i));hi=Math.max(hi,p.getY(i));}return hi-lo;};
+  const initial=stator.rotation.z;
+  assert.equal(stator.children.filter(x=>x.name==='Generator fixed copper coil').length,8);
+  assert.equal(field.parent,rotor);
+  assert.ok(find('Red magnet pole')&&find('Blue magnet pole'));
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1.5);
+    assert.equal(rotor.rotation.z,0);assert.equal(lamp.material.emissiveIntensity,0);
+    assert.equal(amplitude(),0);assert.ok(field.visible);
+    run(3.9);
+    const slow=lamp.material.emissiveIntensity,smallWave=amplitude();
+    assert.ok(slow>0&&slow<1.4);assert.ok(smallWave>.2);
+    assert.notEqual(rotor.rotation.z,0);assert.equal(rotor.rotation.z,shaft.rotation.z);assert.equal(rotor.rotation.z,wheel.rotation.z);
+    run(GENERATOR_STEPS.settle-5.4+.2);
+    assert.ok(lamp.material.emissiveIntensity>1.8);
+    assert.ok(amplitude()>smallWave);
+    assert.equal(stator.rotation.z,initial);
+  }
+  const rotorTap=scene.tapTargets.find(t=>t.id==='generator-rotor');
+  assert.equal(rotorTap.cinematic(),GENERATOR_CINEMATIC);rotorTap.onTap({});run(1.8);
+  assert.ok(lamp.material.emissiveIntensity<.1);assert.ok(amplitude()<.04);
+  run(8);assert.ok(lamp.material.emissiveIntensity>1.8);
+  const driveTap=scene.tapTargets.find(t=>t.id==='generator-drive');
+  driveTap.onTap({});run(1.1);assert.ok(lamp.material.emissiveIntensity>2.5);
+  run(2.3);
+  const lampTap=scene.tapTargets.find(t=>t.id==='generator-lamp');
+  lampTap.onTap({});run(1);
+  assert.ok(lamp.material.emissiveIntensity<.5&&out.material.emissiveIntensity>1.7);
+  run(3);assert.ok(lamp.material.emissiveIntensity>1.8);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 6 AR: automatic generator shows linked rotation, voltage and floor shadow',()=>{
+  const {object,update}=createGeneratorAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  assert.ok(find('AR generator shadow'));
+  update(.4);assert.equal(find('Generator magnet rotor').rotation.z,0);
+  for(let i=0;i<9*60;i++)update(1/60);
+  assert.notEqual(find('Generator magnet rotor').rotation.z,0);
+  assert.equal(find('Generator magnet rotor').rotation.z,find('Generator drive shaft').rotation.z);
+  assert.ok(find('Generator output indicator').material.emissiveIntensity>2);
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.65&&bounds.min.y>=-.01);
+  const calm=createGeneratorAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.equal(calm.object.getObjectByName('Generator magnet rotor').rotation.z,0);
+  assert.ok(calm.object.getObjectByName('Generator output indicator').material.emissiveIntensity>2);
 });

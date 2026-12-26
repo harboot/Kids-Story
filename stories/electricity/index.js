@@ -8,11 +8,13 @@ import { createSolarScene } from './solar-scene.js';
 import { createSolarAR } from './ar-solar.js';
 import { createSteamScene } from './steam-scene.js';
 import { createSteamAR } from './ar-steam.js';
+import { createGeneratorScene } from './generator-scene.js';
+import { createGeneratorAR } from './ar-generator.js';
 import { createHomeScene } from './home-scene.js';
 
 export default {
   ...metadata, translations: { id },
-  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR },
-  arText: { hydropower: { character: 'the hydropower station', place: 'Place Station' }, windpower: { character: 'the wind turbine', place: 'Place Turbine' }, solarpower: { character: 'the solar panel exhibit', place: 'Place Solar Panels' }, steampower: { character: 'the steam power exhibit', place: 'Place Steam Station' } },
-  load() { return { sceneFactories: [{ id: 'power-outage', build: createHomeScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }] }; },
+  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR, generator: createGeneratorAR },
+  arText: { hydropower: { character: 'the hydropower station', place: 'Place Station' }, windpower: { character: 'the wind turbine', place: 'Place Turbine' }, solarpower: { character: 'the solar panel exhibit', place: 'Place Solar Panels' }, steampower: { character: 'the steam power exhibit', place: 'Place Steam Station' }, generator: { character: 'the generator exhibit', place: 'Place Generator' } },
+  load() { return { sceneFactories: [{ id: 'power-outage', build: createHomeScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }] }; },
 };
