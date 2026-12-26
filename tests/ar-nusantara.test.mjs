@@ -19,7 +19,7 @@ function setup() {
   const played = [];
   const content = createAngklungAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } });
   content.object.updateMatrixWorld(true);
-  return { content, object: content.object, played, models: story.load().arModels };
+  return { content, object: content.object, played, models: story.arModels };
 }
 // A ray from the viewer's eye to the middle of one angklung.
 function aim(object, i, eye = new THREE.Vector3(0, 1.3, 1.5)) {
@@ -29,7 +29,7 @@ function aim(object, i, eye = new THREE.Vector3(0, 1.3, 1.5)) {
 }
 
 test('scene 1 has its AR model, worded in both languages', () => {
-  assert.equal(story.load().arModels['west-java'], createAngklungAR);
+  assert.equal(story.arModels['west-java'], createAngklungAR);
   for (const wording of [story.arText['west-java'], words.ar['west-java']]) assert.ok(wording.character && wording.place && wording.placed);
 });
 
@@ -86,7 +86,7 @@ test('in the AR session a screen tap places the model first, then plays it', asy
 });
 
 test('scene 2: five Saman dancers on their mat dance smoothly, clap, stop and begin again', () => {
-  assert.equal(story.load().arModels.aceh, createSamanAR);
+  assert.equal(story.arModels.aceh, createSamanAR);
   assert.ok(words.ar.aceh.character && words.ar.aceh.place);
   const played = [], content = createSamanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const names = ['AR Saman dancer 1', 'AR Saman dancer 2', 'AR Saman leader', 'AR Saman dancer 4', 'AR Saman dancer 5'];
@@ -112,7 +112,7 @@ test('scene 2: five Saman dancers on their mat dance smoothly, clap, stop and be
 });
 
 test('scene 3: the bud opens into a wide flower on the floor, closes again, and answers a tap', () => {
-  assert.equal(story.load().arModels.bengkulu, createRafflesiaAR);
+  assert.equal(story.arModels.bengkulu, createRafflesiaAR);
   for (const wording of [story.arText.bengkulu, words.ar.bengkulu]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = createRafflesiaAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const flower = object.getObjectByName('Rafflesia flower');
@@ -137,7 +137,7 @@ test('scene 3: the bud opens into a wide flower on the floor, closes again, and 
 });
 
 test('scene 4: a little Bromo with a sunrise, horses walking round and shapes in the smoke', () => {
-  assert.equal(story.load().arModels.bromo, createBromoAR);
+  assert.equal(story.arModels.bromo, createBromoAR);
   for (const wording of [story.arText.bromo, words.ar.bromo]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = createBromoAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const find = name => object.getObjectByName(name), at = name => (object.updateMatrixWorld(true), find(name).getWorldPosition(new THREE.Vector3()));
@@ -167,7 +167,7 @@ test('scene 4: a little Bromo with a sunrise, horses walking round and shapes in
 });
 
 test('scene 5: the mother orangutan alone does one trick after another, on the floor, and a tap brings the next', () => {
-  assert.equal(story.load().arModels.kalimantan, createOrangutanAR);
+  assert.equal(story.arModels.kalimantan, createOrangutanAR);
   for (const wording of [story.arText.kalimantan, words.ar.kalimantan]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = createOrangutanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const mum = object.getObjectByName('AR mum'), head = object.getObjectByName('AR mum head'), hands = [];
@@ -197,7 +197,7 @@ test('scene 5: the mother orangutan alone does one trick after another, on the f
 });
 
 test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the floor, and a tap brings the next move', () => {
-  assert.equal(story.load().arModels.bali, createHanumanAR);
+  assert.equal(story.arModels.bali, createHanumanAR);
   for (const wording of [story.arText.bali, words.ar.bali]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = createHanumanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const hero = object.getObjectByName('Hanuman'), hands = [-1, 1].map(s => object.getObjectByName(`Hanuman arm ${s} low`));
@@ -230,7 +230,7 @@ for (const [scene, create, part, long, floats] of [
   ['maluku', createKorakoraAR, 'AR boat body', [.8, 1.1], .03],
   ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
 ]) test(`${scene}: one model of the right size, moving smoothly where it belongs, heard, and answering a tap`, () => {
-  assert.equal(story.load().arModels[scene], create);
+  assert.equal(story.arModels[scene], create);
   for (const wording of [story.arText[scene], words.ar[scene]]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = create({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
   const node = object.getObjectByName(part);
