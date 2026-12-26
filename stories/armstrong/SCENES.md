@@ -82,6 +82,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 20 Juli 1969, Laut Ketenangan: Neil di teras Eagle, turun tangga menghadap pendarat, melompat kecil ke debu, lalu berjalan meninggalkan jejak (`stepAt`, grup `Step print`). Buzz di kabin.
 - Jebakan: `span()` di core tidak dibatasi 0 sampai 1. Kalau dipakai tanpa `smooth`, batasi dulu (`clamp`).
 
+### Scene 10: Good Night, Moon Friend (`farm`)
+
+- 1970-an, pertanian Neil di Ohio: Neil berjalan ke mahasiswanya, pesawat kertas terbang satu putaran (`planeAt`), lalu Bulan mengedip dan kunang-kunang naik.
+- Pesawat kertas diam dengan hadap `PI / 2`, sama dengan awal dan akhir putarannya, supaya tidak meloncat.
+
 ## Belum dikerjakan
 
-- Scene 10 sampai 10, halaman penutup dengan fakta dan sumber, AR.
+- Halaman penutup dengan fakta dan sumber, AR.

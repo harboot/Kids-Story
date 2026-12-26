@@ -3,6 +3,7 @@ import { createGeminiScene } from './gemini-scene.js';
 import { createLaunchScene } from './launch-scene.js';
 import { createEagleScene } from './eagle-scene.js';
 import { createFirstStepScene } from './first-step-scene.js';
+import { createFarmScene } from './farm-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createModelPlanesScene } from './model-planes-scene.js';
@@ -24,6 +25,7 @@ export default {
       { id: 'launch', build: createLaunchScene },
       { id: 'eagle', build: createEagleScene },
       { id: 'first-step', build: createFirstStepScene },
+      { id: 'farm', build: createFarmScene },
     ] };
   },
 };

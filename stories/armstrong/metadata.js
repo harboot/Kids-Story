@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'first-step',
   title: 'One Small Step',
   text: 'Neil steps onto the Moon, the first person ever! “That’s one small step for a man, one giant leap for mankind.”',
+}), Object.freeze({
+  id: 'farm',
+  title: 'Good Night, Moon Friend',
+  text: 'Back home, Neil becomes a teacher and has a farm. When he looks up, the Moon is still there. What will you explore?',
 })]);
 export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong: First Man on the Moon',
   canvasLabel: 'Neil Armstrong: First Man on the Moon interactive 3D story', scenes });
