@@ -15,7 +15,7 @@ import { createPerson } from './people.js';
 import { GLIDER, createTwistKite } from './twist.js';
 
 export const AR_SCALE = .075; // metres for one unit of the model
-export const AR_DOT = .4;
+export const AR_DOT = .2;
 export const AR_FLIGHT = Object.freeze({ radius: 3.2, height: 4.4, stage: 6, turn: .7, grow: .7 });
 export const AR_LOOK = Object.freeze({ turn: 1.2, up: .7, eyes: 2.1 });
 export const AR_STAGES = Object.freeze(['toy', 'kite', 'glider', 'flyer']);
