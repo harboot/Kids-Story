@@ -79,6 +79,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Taman Clos Lucé di Amboise, senja berlampion, 1516-1519. Singa mekanik (dari Vasari) berjalan lalu terbuka penuh lili; kenangan di langit: burung, kuda, perisai, bola emas.
 - `garden.js`, `lion.js` (`step`, `walking`, `open`). Id ketuk utama `elder`.
 
+## Penutup dan AR
+
+- `reading.js` (halaman `full-story`; teks Indonesia di `lang/id.js`).
+- `ar-adapter.js`: hanya Leonardo duduk di kursi, melukis di standing lukisan (keputusan pengguna 2026-12-26; tanpa Rico). Otomatis, tanpa ketuk.
+
 ## Belum dikerjakan
 
-Halaman "Cerita Lengkap" dengan AR (mesin bersayap mengepak rendah, bayangan lembut) dan gambar sampul.
+Gambar sampul.

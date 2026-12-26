@@ -1,6 +1,10 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
 // "Leonardo da Vinci: Painter and Inventor": the life of a curious man who looked closely
 // at everything (notes in stories/leonardo/SCENES.md). Rico, a made-up little green lizard,
 // is in every scene.
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole story of Leonardo da Vinci and discover true facts about him.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'hills',
   title: 'The Boy in the Hills',
@@ -41,6 +45,7 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'lion',
   title: 'The Lion Full of Flowers',
   text: 'Old Leonardo has a lion that walks by itself. It opens up, and it is full of flowers! He never stopped wondering.',
-})]);
+}), closing]);
+
 export const metadata = Object.freeze({ id: 'leonardo', title: 'Leonardo da Vinci: Painter and Inventor',
   canvasLabel: 'Leonardo da Vinci: Painter and Inventor interactive 3D story', scenes });

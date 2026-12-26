@@ -13,6 +13,8 @@ import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_
 import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
 import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { AR_CYCLE, AR_SCALE, createLeonardoAR } from '../stories/leonardo/ar-adapter.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
@@ -381,4 +383,25 @@ test('lion: within the phone budget', () => {
   const b = open(9), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
+});
+
+test('AR: Leonardo sits and paints at his easel, waves, and she smiles; nothing else', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.load().sceneFactories.at(-1).id, 'full-story');
+  const { object, update } = createLeonardoAR({ THREE }), find = name => object.getObjectByName(name);
+  assert.deepEqual(find('AR world').children.map(child => child.name).sort(), ['AR chair', 'Leonardo', 'Portrait']);
+  const wrist = () => { object.updateMatrixWorld(true); return find('AR brush').getWorldPosition(new THREE.Vector3()); };
+  let smiles = 0, widest = 0, lowest = Infinity, last = wrist();
+  for (let i = 0; i < AR_CYCLE * 2 * 30; i++) {
+    update(1 / 30);
+    const now = wrist(); assert.ok(now.distanceTo(last) < .06, 'the brush never jumps'); last = now;
+    smiles = Math.max(smiles, find('Painted smile').scale.x);
+    if (i % 15) continue;
+    const box = new THREE.Box3().setFromObject(find('AR world'), true);
+    widest = Math.max(widest, box.max.x, -box.min.x, box.max.z, -box.min.z); lowest = Math.min(lowest, box.min.y);
+  }
+  assert.ok(smiles > 1.6, 'her smile widens');
+  assert.ok(widest < .75, `stays within ${widest.toFixed(2)} m of its spot`);
+  assert.ok(lowest > -.06, 'nothing under the floor');
+  assert.ok(Math.abs(object.scale.x - AR_SCALE) < 1e-9);
 });

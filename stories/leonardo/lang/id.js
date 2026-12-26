@@ -1,4 +1,5 @@
 export default Object.freeze({
+  ar: { character: 'Leonardo', place: 'Taruh Leonardo' },
   title: 'Leonardo da Vinci: Pelukis dan Penemu',
   canvasLabel: 'Cerita 3D interaktif Leonardo da Vinci: Pelukis dan Penemu',
   scenes: {
@@ -12,5 +13,47 @@ export default Object.freeze({
     smile: { title: 'Wanita yang Tersenyum', text: 'Musik mengalun saat Leonardo melukis Lisa. Lihat senyumnya. Apakah senyumnya makin lebar?' },
     'great-bird': { title: 'Burung Besar', text: 'Leonardo melepaskan burung-burung kecil dan mengamati cara mereka terbang. Ia menggambar sayap besar. Suatu hari manusia akan terbang!' },
     lion: { title: 'Singa Penuh Bunga', text: 'Leonardo yang sudah tua punya singa yang bisa berjalan sendiri. Dadanya terbuka, penuh bunga! Ia tak pernah berhenti ingin tahu.' },
+  },
+  reading: {
+    cardText: 'Baca kisah Leonardo da Vinci selengkapnya dan temukan fakta tentangnya.',
+    title: 'Leonardo da Vinci: Pelukis dan Penemu',
+    sections: [
+      {
+        heading: 'Anak yang suka mengamati',
+        paragraphs: [
+          'Leonardo lahir pada 15 April 1452 di Vinci, desa di perbukitan Italia. Ia senang mengamati burung, air, dan tanaman. Kelak ia menulis bahwa ia ingat seekor burung elang layang-layang dari masa ia masih bayi.',
+          'Konon, waktu kecil ia melukis monster di perisai dengan begitu bagus sampai ayahnya sendiri melompat kaget.',
+        ],
+      },
+      {
+        heading: 'Bengkel yang ramai di Florence',
+        paragraphs: [
+          'Saat muda, Leonardo belajar di bengkel seniman Andrea del Verrocchio. Di sana ia melukis seorang malaikat pada lukisan gurunya.',
+          'Pada tahun 1471, bengkel itu memasang bola emas raksasa di puncak kubah katedral Florence. Bertahun-tahun kemudian Leonardo masih menulis tentang cara bola itu disambung.',
+        ],
+      },
+      {
+        heading: 'Milan: kuda, perjamuan, dan banyak buku catatan',
+        paragraphs: [
+          'Di Milan, Leonardo mempelajari kuda asli dan membuat kuda raksasa dari tanah liat. Kuda itu tidak pernah dicetak dengan perunggu: logamnya dipakai untuk meriam, dan model tanah liatnya rusak saat perang.',
+          'Ia melukis Perjamuan Terakhir di dinding sebuah ruang makan. Ia memenuhi buku catatan dengan gambar dan pertanyaan, menulis dari kanan ke kiri dengan tangan kirinya.',
+        ],
+      },
+      {
+        heading: 'Senyum, sayap, dan singa',
+        paragraphs: [
+          'Kembali di Florence, ia mulai melukis potret Lisa, yang kita kenal sebagai Mona Lisa. Ia mempelajari cara burung terbang dan menggambar mesin bersayap.',
+          'Untuk raja Prancis, orang mengenang singa buatannya yang bisa berjalan dan membuka dadanya berisi bunga lili. Leonardo menghabiskan tahun-tahun terakhirnya di Amboise, Prancis, dan wafat di sana pada 2 Mei 1519. Ia tak pernah berhenti ingin tahu.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Leonardo kidal.',
+      'Kita masih menyimpan ribuan halaman buku catatannya.',
+      'Tidak ada bukti mesin terbangnya pernah terbang.',
+      'Kisah perisai, musik untuk Lisa, burung dalam sangkar, dan singa berasal dari Giorgio Vasari, yang tidak mengenal Leonardo secara langsung.',
+      'Rico si kadal, percakapan antartokoh, gambar di dinding dan di langit, serta beberapa hal lain dalam scene adalah rekaan untuk cerita ini.',
+    ],
   },
 });
