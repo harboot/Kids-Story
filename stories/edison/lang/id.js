@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Thomas memutar engkol dan berkata, “Mary had a little lamb.” Lalu mesin itu mengulanginya!' },
     bulb: { title: 'Coba dan Coba Lagi',
       text: 'Yang ini putus, yang itu juga. Coba lagi! Akhirnya seutas benang hangus menyala dan terus menyala.' },
+    city: { title: 'Jalan yang Penuh Cahaya',
+      text: 'Kabel berjalan di bawah jalan. Klik, sakelar dinyalakan! Jendela demi jendela pun terang!' },
   },
 });

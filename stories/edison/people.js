@@ -38,6 +38,7 @@ export const LOOKS = Object.freeze({
   kruesi: { name: 'John Kruesi', kind: 'worker', height: 2.22, headSize: 1.2, skin: '#eab695', hair: '#8a5a32', hairStyle: 'short', eyes: '#3a5a6a', mustache: '#8a5a32', top: 0x8ab0c8, bottom: 0x3a4458, vest: 0x5a4a3e, apron: 0x6a5a4a, tie: 0xe0b04a, cap: 0x5a4a3e, reactions: ['wave', 'think'] },
   mary: { name: 'Mary', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f4caa8', hair: '#c88a44', hairStyle: 'bun', eyes: '#3f7fa0', top: 0xb8485a, bottom: 0x8a3448, reactions: ['wave', 'heart', 'clap'] },
   dot: { name: 'Dot', kind: 'woman', height: 1.46, headSize: 1.55, skin: '#f6ccac', hair: '#a8682e', hairStyle: 'ponytail', eyes: '#4a80b0', top: 0xf0c050, bottom: 0xc89030, reactions: ['wave', 'cheer', 'clap'] },
+  paperboy: { name: 'Paper boy', kind: 'boy', height: 1.62, headSize: 1.5, skin: '#c98e66', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', top: 0xe8e0cc, bottom: 0x5a5a4a, socks: 0x5a5a4a, braces: 0x3a6a5a, tie: 0x3a6a5a, cap: 0x8a3a34, reactions: ['wave', 'cheer'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 

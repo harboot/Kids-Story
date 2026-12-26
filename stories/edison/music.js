@@ -3,7 +3,7 @@ import { lead, play, second, theme } from '../../core/score-parts.js';
 
 // The background music of "Thomas Edison and the Bright Idea" (core/score.js), one piece per
 // scene, for a small country band. All tunes are new.
-const { C, D, Em, G, Am } = CHORDS;
+const { C, D, Em, F, G, Am } = CHORDS;
 
 // Al's tune: it keeps stopping on a high note, like a question.
 const WHY = theme(3, [G, C, G, D, Em, C, D, G],
@@ -47,6 +47,12 @@ const TRYING = theme(3, [Am, Am, Em, Em, Am, D, G, G],
   '69 72 76 | 74:2 72 | 71 74 79 | 76:3 | 72 76 81 | 78:2 74 | 79 78 74 | 79:3');
 const SHINING = theme(3, [G, C, G, D, Em, C, D, G],
   '79 83 86 | 88:2 84 | 86 83 79 | 81:3 | 83 88 91 | 88 84 91 | 90:2 86 | 91:3');
+
+// Pearl Street at dusk: the big machine marches, then the windows sparkle one by one.
+const AVENUE = theme(3, [C, F, C, G, C, F, G, C],
+  '76 79 84 | 81:2 77 | 79 76 72 | 74:3 | 76 79 84 | 86 84 81 | 79 74 77 | 72:3');
+const WINDOWS = theme(3, [F, C, G, Am, F, C, G, C],
+  '81 84 89 | 88:2 84 | 86 83 79 | 84:3 | 89 86 81 | 88 84 79 | 86 83 86 | 84:3');
 
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
@@ -111,5 +117,14 @@ export const MUSIC = Object.freeze({
     play(TRYING, lead('fiddle', .42), oomPah3('guitar', .26), bass3(.46), tambourine3(.06)),
     play(SHINING, lead('mandolin', .44), lead('glockenspiel', .13, { pan: .35 }), oomPah3('pizzicato', .28), bass3(.48)),
     play(SHINING, lead('whistle', .34), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
+  ] }),
+  city: piece({ beat: .33, sections: [
+    play(AVENUE, lead('accordion', .36), oomPah3('guitar', .28), bass3(.44)),
+    play(AVENUE, lead('clarinet', .4), oomPah3('pizzicato', .28), bass3(.46), tambourine3(.06)),
+    play(WINDOWS, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.11), bass3(.42)),
+    play(WINDOWS, lead('musicBox', .46), second('clarinet', .14), oomPah3('mandolin', .22), bass3(.42)),
+    play(AVENUE, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.08)),
+    play(WINDOWS, lead('whistle', .34), lead('glockenspiel', .13, { pan: .35 }), oomPah3('pizzicato', .28), bass3(.46)),
+    play(AVENUE, lead('mandolin', .46), oomPah3('guitar', .3), bass3(.5), tambourine3(.09)),
   ] }),
 });
