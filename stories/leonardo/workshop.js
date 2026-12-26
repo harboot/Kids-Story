@@ -8,6 +8,7 @@ const ARCHES = [-4.2, 0, 4.2];
 
 export function createWorkshop(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Workshop'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T } = WORKSHOP;
+  own.box(0x9a5a3a, 0, -.35, (B + F) / 2, H * 2 + .8, .4, F - B + .8); // mortar: no sky in the gaps
   const tiles = createInstances(THREE, room, 'Floor tiles', kit.box, lambert(THREE, 0xffffff), 15 * 14);
   for (let i = 0; i < 15; i++) for (let j = 0; j < 14; j++) { const n = i * 14 + j; tiles.put(n, [-H + .6 + i * 1.2, -.1, B + .6 + j * 1.2], [1.16, .2, 1.16]); tiles.color(n, (i + j) % 2 ? 0xc4754c : [0xd89068, 0xcc8058][n % 2]); }
   // The back wall: a low sill, pillars between three open arches, and the wall above.
@@ -24,8 +25,7 @@ export function createWorkshop(THREE, scene, kit) {
   for (const s of [-1, 1]) { wall(0xe4c494, s * (H + .2), T / 2, (B + F) / 2, .4, T, F - B); for (let z = B + .2; z < F; z += 3.2) wall(0x7a5030, s * (H - .06), T / 2, z, .2, T, .3); }
   wall(0x7a5030, 0, T - .1, B + .15, H * 2, .3, .4);
   // Beyond the arches: the blue sky, the red roofs of Florence, the great dome and hills.
-  const flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
-  kit.mesh(new THREE.PlaneGeometry(40, 18), flat(0x9ed4f4), 0, 6, B - 10, 1, 1, 1, room).name = 'Blue sky';
+  for (let i = 0; i < 7; i++) { const x = -12 + i * 4, y = 5.4 + 1.2 * chance(i + 12); for (const [dx, dy, r] of [[0, 0, .6], [.55, -.12, .42], [-.55, -.12, .42]]) own.ball(0xffffff, x + dx, y + dy, B - 9, r, r * .62, .2); }
   for (let i = 0; i < 14; i++) own.ball([0x7aa86a, 0x8ab874][i % 2], -15 + i * 2.3, 1.2, B - 8.5, 2, 1.6 + chance(i) * 1.2, .5);
   for (let i = 0; i < 30; i++) { const x = -11 + i * .76, z = B - 3 - 3.4 * chance(i + 6), h = 1.2 + 1.5 * chance(i + 40) - .15 * (i % 2); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8, 0xe0a878][i % 4], x, h / 2 + .2, z, .72, h, .5); own.cone([0xc4533a, 0xd8673f][i % 2], x, h + .48, z, .62, .55, 4).rotation.y = Math.PI / 4; own.box(0x5a4a5a, x, h * .65, z + .27, .16, .24, .02); }
   own.pipe(0xf6e6c8, 1.3, 2.4, B - 6, 1.2, 1.2, 2.2, 8); kit.mesh(new THREE.SphereGeometry(1.35, 8, 6, 0, TAU, 0, Math.PI / 2), lambert(THREE, 0xc4533a), 1.3, 3.5, B - 6, 1, 1.25, 1, room).name = 'Dome'; own.pipe(0xf6e6c8, 1.3, 5.4, B - 6, .2, .24, .6, 8); own.ball(0xf0c860, 1.3, 5.9, B - 6, .18);
