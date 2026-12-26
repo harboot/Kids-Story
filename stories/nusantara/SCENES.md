@@ -108,5 +108,5 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Belum dikerjakan
 
-- Cerita Lengkap (halaman penutup) dan AR, saat pengguna meminta.
+- AR per scene, saat pengguna meminta (scene 1 sudah: `ar-angklung.js`). Tidak ada Cerita Lengkap.
 

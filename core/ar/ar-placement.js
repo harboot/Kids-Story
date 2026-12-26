@@ -19,6 +19,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
   let stableSince = -Infinity, lastError = '', hitCount = 0, placementMethod = '';
   const stablePosition = new THREE.Vector3(), hitPosition = new THREE.Vector3();
   const pose = new THREE.Matrix4(), viewerPosition = new THREE.Vector3();
+  const ray = new THREE.Raycaster(), tapPose = new THREE.Matrix4();
   const setStatus = next => {
     if (status !== next) { status = next; onStatus(next); }
   };
@@ -109,7 +110,17 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     setStatus('placed');
     return true;
   }
-  const select = () => place('xr-select');
+  // A screen tap: once the model is there it goes to the model, if it takes taps
+  // (`tap(raycaster)`); until then, and while moving, it places.
+  const select = event => (status === 'placed' && content?.tap ? tap(event) : place('xr-select'));
+  function tap({ frame, inputSource } = {}) {
+    const matrix = frame?.getPose(inputSource.targetRaySpace, referenceSpace)?.transform.matrix;
+    if (!matrix) return false;
+    ray.ray.origin.setFromMatrixPosition(tapPose.fromArray(matrix));
+    ray.ray.direction.set(0, 0, -1).transformDirection(tapPose);
+    content.object.updateMatrixWorld(true);
+    return content.tap(ray);
+  }
   async function start(nextSession, space) {
     stop();
     session = nextSession;
