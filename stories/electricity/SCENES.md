@@ -37,10 +37,16 @@
 - `wind-farm.js`: ladang angin dengan turbin utama 2.5× dan turbin latar lebih dari 2×; Niko dan Lumi berada di dek observasi edukatif berpagar pada ketinggian 19.28, di belakang bidang rotor, bukan pada bilah. Kamera mendekat ke kedua tokoh; windsock, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
 - `wind-scene.js`: opening dan tap cerita memperagakan angin → turbin → generator. Kamera 360° dengan `windGround`.
 
+### Scene 4: Power from the Sun (`solarpower`)
+
+- `solar-model.js`: panel fotovoltaik enam modul dengan sel biru, rangka dan penyangga, inverter tertutup dan lampu demonstrasi. Garis kuning sinar dan garis hijau keluaran listrik adalah visualisasi edukatif. Tidak ada turbin, kabel terbuka, atau baterai yang menyimpan daya.
+- `solar-farm.js`: barisan panel di ladang surya, jalan, desa, bukit, awan dan matahari. Awan menutupi matahari saat demonstrasi; daya berkurang ketika cahaya berkurang.
+- `solar-scene.js`: kamera 360°, cinematic dan tap ulang panel memperlihatkan awan lewat, sinar matahari kembali, dan lampu bertambah terang. Inverter, lampu, Niko dan Lumi juga dapat ditap. Memakai musik tema rumah yang sudah ada.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`).
 
 ## Belum dikerjakan
 
-- Scene 4–10 dan halaman Cerita Lengkap.
+- Scene 5–10 dan halaman Cerita Lengkap.
