@@ -5,24 +5,38 @@ import { TAU, approach, createReaction } from './props.js';
 // Bornean orangutans: long rusty arms, short legs, a dark face; the old male has wide cheek
 // pads. They sit facing +z with the seat at the object's origin. `ape.lift` 0..1 holds a big
 // leaf over the head (they shelter from rain under leaves), `ape.reach` 0..1 hangs from above.
-export function createOrangutan(THREE, scene, kit, { id, name, x, y, z, yaw = 0, size = 1, male = false, leaf = false, sound = () => {} }) {
-  const { mesh, round, matte } = kit, drum = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+export function createOrangutan(THREE, scene, kit, { id, name, x, y, z, yaw = 0, size = 1, male = false, leaf = false, grounded = false, sound = () => {} }) {
+  const { mesh, round, matte } = kit, drum = (a, b, h, n = 18) => new THREE.CylinderGeometry(a, b, h, n, 3);
   const fur = matte(male ? 0xa84a22 : 0xd06a2a), dim = matte(male ? 0x8a3a1a : 0xb05420), skin = matte(0x7a5a4e), pale = matte(0xc8a088), dark = matte(0x241c20), cream = matte(0xfff2dc), green = matte(0x4aa84a), vein = matte(0x2f7a38);
   const object = addGroup(THREE, scene, name, x, y, z, yaw), body = addGroup(THREE, object, `${name} body`); object.scale.setScalar(size);
-  const ball = new THREE.IcosahedronGeometry(1, 2), face = matte(0x5e4640), muzzle = matte(0xc89c80);
+  const ball = new THREE.IcosahedronGeometry(1, 3), small = new THREE.IcosahedronGeometry(1, 2), strand = new THREE.ConeGeometry(.03, 1, 6, 2).rotateX(Math.PI).translate(0, -.5, 0), face = matte(0x5e4640), muzzle = matte(0xc89c80);
   const put = (geometry, material, x, y, z, sx, sy, sz, parent) => mesh(geometry, material, x, y, z, sx, sy, sz, parent);
   /** A shaggy lock of hair hanging from (x, y, z), tipped outward. */
-  const lock = (material, x, y, z, length, parent, lean = 0, tip = 0) => { const hair = put(new THREE.ConeGeometry(.055, length, 4).rotateX(Math.PI).translate(0, -length / 2, 0), material, x, y, z, 1, 1, 1, parent); hair.rotation.z = lean; hair.rotation.x = tip; };
+  const lock = (material, x, y, z, length, parent, lean = 0, tip = 0) => { const hair = put(strand, material, x, y, z, 1, length, 1, parent); hair.rotation.z = lean; hair.rotation.x = tip; };
   // A pear of a body: broad hips, a big soft belly, a chest and round shoulders.
   put(ball, fur, 0, .36, -.02, .43, .36, .37, body); put(ball, fur, 0, .66, -.03, .39, .42, .32, body); put(ball, fur, 0, .93, -.02, .37, .27, .28, body);
   put(ball, matte(male ? 0x9a5a3a : 0xc07040), 0, .5, .17, .31, .34, .24, body); put(ball, dim, 0, .93, .14, .24, .2, .16, body); put(ball, dark, 0, .38, .405, .022, .03, .012, body);
-  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; if (Math.cos(a) > .55) continue; lock(i % 2 ? fur : dim, Math.sin(a) * .39, .46 + .06 * (i % 3), Math.cos(a) * .32 - .02, .32 + .05 * (i % 3), body, Math.sin(a) * .35, -Math.cos(a) * .35); }
-  for (let i = 0; i < 11; i++) { const a = Math.PI * (.55 + i / 11 * .9); lock(i % 2 ? dim : fur, Math.sin(a) * .34, .92, Math.cos(a) * .27, .34, body, Math.sin(a) * .2, -Math.cos(a) * .2); }
+  // A thick coat of fine hair in rows that lies close to the body, thinner over the belly.
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 40; i++) {
+    const a = (i + row * .37) / 40 * TAU; if (Math.cos(a) > .5) continue;
+    const r = [.4, .385, .35][row];
+    lock((i + row) % 3 ? fur : dim, Math.sin(a) * r, .42 + row * .22 + .025 * (i % 3), Math.cos(a) * r * .84 - .03, .2 + .025 * (i % 4), body, Math.sin(a) * .16, -Math.cos(a) * .16);
+  }
   for (const s of [-1, 1]) {
     const leg = addGroup(THREE, body, `${name} leg`, s * .24, .16, .14);
-    put(drum(.15, .11, .5), fur, 0, -.04, .2, 1, 1, 1, leg).rotation.x = 1.25; put(ball, fur, s * .01, -.12, .43, .12, .12, .12, leg);
-    put(drum(.11, .075, .46), fur, s * .02, -.33, .45, 1, 1, 1, leg); put(ball, face, s * .03, -.54, .5, .11, .065, .15, leg);
-    for (let i = 0; i < 4; i++) put(ball, face, s * .03 + (i - 1.5) * .055, -.565, .65 - Math.abs(i - 1.5) * .015, .027, .027, .055, leg);
+    /** A tapered limb from one joint to the next, with a round joint at its end. */
+    const limb = (from, to, wide, narrow) => {
+      const start = new THREE.Vector3(...from), along = new THREE.Vector3(...to).sub(start), part = put(drum(narrow, wide, along.length()), fur, 0, 0, 0, 1, 1, 1, leg);
+      part.position.copy(start).addScaledVector(along, .5); part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize());
+      put(ball, fur, ...to, narrow * 1.06, narrow * 1.06, narrow * 1.06, leg);
+    };
+    // On a branch the shins hang down; on the floor she sits with her legs out in front.
+    const knee = grounded ? [s * .16, .04, .38] : [s * .01, -.12, .43], ankle = grounded ? [s * .22, -.05, .7] : [s * .03, -.52, .48];
+    limb([0, 0, 0], knee, .15, .115); limb(knee, ankle, .11, .075);
+    const [fx, fy, fz] = [ankle[0], ankle[1] - (grounded ? 0 : .02), ankle[2] + .02];
+    put(ball, face, fx, fy, fz, .11, .065, .15, leg);
+    for (let i = 0; i < 4; i++) put(small, face, fx + (i - 1.5) * .055, fy - .025, fz + .15 - Math.abs(i - 1.5) * .015, .027, .027, .055, leg);
+    for (let i = 0; i < 7; i++) lock(i % 2 ? fur : dim, knee[0] * i / 7 + s * .08, knee[1] * i / 7 - .03, knee[2] * i / 7, grounded ? .09 : .17, leg, s * .2);
   }
   const head = addGroup(THREE, body, `${name} head`, 0, 1.2, .06);
   put(ball, fur, 0, .04, -.03, .33, .35, .3, head); put(ball, fur, 0, .2, 0, .23, .22, .23, head);
@@ -46,10 +60,10 @@ export function createOrangutan(THREE, scene, kit, { id, name, x, y, z, yaw = 0,
     const fore = addGroup(THREE, arm, `${name} forearm`, 0, -.6, 0);
     put(ball, fur, 0, 0, 0, .11, .11, .11, fore); put(drum(.115, .07, .58), fur, 0, -.27, 0, 1, 1, 1, fore);
     put(ball, face, 0, -.62, .01, .085, .11, .06, fore);
-    for (let i = 0; i < 4; i++) put(drum(.022, .018, .13, 6), face, (i - 1.5) * .04, -.73, .025, 1, 1, 1, fore).rotation.x = -.25;
-    put(drum(.028, .02, .09, 6), face, -s * .085, -.62, .035, 1, 1, 1, fore).rotation.z = -s * .8;
-    for (let i = 0; i < 4; i++) lock(i % 2 ? fur : dim, s * .05, -.08 - i * .11, -.06, .24, arm, s * .2, .5);
-    for (let i = 0; i < 4; i++) lock(i % 2 ? dim : fur, s * .03, -.06 - i * .11, -.06, .25 - i * .025, fore, s * .15, .5);
+    for (let i = 0; i < 4; i++) put(drum(.022, .018, .13, 10), face, (i - 1.5) * .04, -.73, .025, 1, 1, 1, fore).rotation.x = -.25;
+    put(drum(.028, .02, .09, 10), face, -s * .085, -.62, .035, 1, 1, 1, fore).rotation.z = -s * .8;
+    for (let i = 0; i < 14; i++) lock(i % 2 ? fur : dim, s * (.05 + .03 * (i % 3)), -.06 - i * .038, -.08 + .02 * (i % 2), .17 + .02 * (i % 3), arm, s * .12, .34);
+    for (let i = 0; i < 14; i++) lock(i % 2 ? dim : fur, s * (.03 + .025 * (i % 3)), -.03 - i * .034, -.07 + .02 * (i % 2), .18 - i * .005, fore, s * .1, .34);
     return { arm, fore, s };
   });
   let shade = null;
