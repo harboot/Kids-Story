@@ -43,6 +43,10 @@ const SEARCH = theme(4, [Am, Am, F, G, C, F, G, C],
 const PLANET = theme(4, [C, F, C, G, Am, F, G, C],
   '72:2 79:2 | 77:1.5 81:.5 84:2 | 79:1 76:1 84:1 79:1 | 83:3 -:1 | 81:2 76:1 72:1 | 77:1 81:1 89:2 | 86:1 83:1 79:1 74:1 | 84:3 -:1');
 
+// The festival: a bright march that everybody can dance to.
+const PARTY = theme(4, [C, F, G, C, Am, F, G, C],
+  '84 79:.5 79:.5 84 88 | 89:1.5 86:.5 81:2 | 83 86:.5 83:.5 79 74 | 84:.5 88:.5 91 84:2 | 81 84:.5 81:.5 88 84 | 81 86:.5 89:.5 86:2 | 83:.5 86:.5 91 86:.5 83:.5 79 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -106,5 +110,12 @@ export const MUSIC = Object.freeze({
     play(PLANET, lead('flute', .34), plucks(.22), pad(.12), bass(.4)),
     play(TOBO, lead('clarinet', .36), ripple('guitar', .2), bass(.4), shaker(.08)),
     play(PLANET, lead('glockenspiel', .28), second('flute', .12), plucks(.2), bass(.4), twinkle(.08)),
+  ] }),
+  humanoid: piece({ beat: .34, sections: [
+    play(PARTY, lead('flute', .36), plucks(.26), bass(.44), blocks(.1)),
+    play(TOBO, lead('clarinet', .38), strum(.24), bass(.42), shaker(.1)),
+    play(PARTY, lead('glockenspiel', .3), ripple('harp', .24), bass(.42), twinkle(.08)),
+    play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), bass(.42), blocks(.1)),
+    play(PARTY, lead('clarinet', .36), second('flute', .13), plucks(.24), bass(.44), shaker(.08)),
   ] }),
 });
