@@ -20,6 +20,9 @@ const BATHROOM = theme(4, [G, C, D, G, Em, C, D, G],
 // A busy little street in the morning: baskets, bicycles and good manners.
 const STREET = theme(4, [C, Am, F, G, C, F, G, C],
   '72 76:.5 79:.5 84 79 | 81:1.5 79:.5 76:2 | 77 81:.5 84:.5 81 77 | 79:3 -:1 | 84 79:.5 76:.5 79 72 | 77:.5 79:.5 81 84:2 | 83:.5 81:.5 79 74:.5 77:.5 79 | 84:3 -:1');
+// Up the steps, one by one, and down in one long slide.
+const PLAYGROUND = theme(4, [G, C, G, D, Em, C, D, G],
+  '67:.5 71:.5 74:.5 79:.5 83 79 | 84:1.5 79:.5 76:2 | 67:.5 71:.5 74:.5 79:.5 86 83 | 81:3 -:1 | 83 79:.5 76:.5 71 76 | 79:.5 76:.5 72 76:.5 79:.5 84 | 86:.5 84:.5 81:.5 78:.5 74 78 | 79:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -51,5 +54,12 @@ export const MUSIC = Object.freeze({
     play(STREET, lead('mandolin', .54), second('flute', .13), strum(.22), bass(.44), shaker(.1)),
     play(MOMO, lead('glockenspiel', .26), ripple('harp', .24), pad(.13), twinkle(.09)),
     play(STREET, lead('whistle', .36), second('accordion', .13), plucks(.26), bass(.46), blocks(.1)),
+  ] }),
+  'my-turn': piece({ beat: .31, sections: [
+    play(PLAYGROUND, lead('whistle', .36), strum(.26), bass(.44), shaker(.12)),
+    play(PLAYGROUND, lead('pizzicato', .62), second('clarinet', .14), plucks(.24), bass(.42), blocks(.12)),
+    play(MOMO, lead('accordion', .32), strum(.24), bass(.44), clinks(.08)),
+    play(PLAYGROUND, lead('glockenspiel', .26), second('flute', .14), ripple('guitar', .24), bass(.42), twinkle(.08)),
+    play(MOMO, lead('mandolin', .54), second('whistle', .12), strum(.24), bass(.46), shaker(.12)),
   ] }),
 });

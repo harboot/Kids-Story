@@ -11,10 +11,12 @@ import { BRUSH_INTRO, BRUSH_LAYOUT as RL, BRUSH_POSE, BRUSH_STEPS as RS, TRICKS 
 import { BATHROOM } from '../stories/good-habits/bathroom.js';
 import { MAGIC_INTRO, MAGIC_LAYOUT as GL, MAGIC_POSE, MAGIC_STEPS as GS, WORDS, WORD_CINEMATICS, magicGround } from '../stories/good-habits/magic-scene.js';
 import { BAKERY } from '../stories/good-habits/bakery.js';
+import { TURN_INTRO, TURN_LAYOUT as UL, TURN_POSE, TURN_STEPS as US, GAMES, GAME_CINEMATICS, turnGround } from '../stories/good-habits/turn-scene.js';
+import { PLAYGROUND } from '../stories/good-habits/playground.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -173,6 +175,49 @@ test('magic-words: please, sorry and thank you take turns, each with its own lig
     let high = 0, ate = false; const seen = new Set(); for (let i = 0; i < WORDS[name].end * 10 - 5; i++) { b.run(.1); high = Math.max(high, momo.position.y); ate ||= b.find('Warm bun').visible; for (const word of WORDS.order) if (b.find(`Word ${word}`).visible) seen.add(word); if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.deepEqual([...seen], [name]); assert.equal(high > 1, name === 'thanks'); assert.equal(ate, name === 'please');
     b.run(1); assert.ok(momo.position.length() < .01 && !b.find(`Word ${name}`).visible && !b.find('Warm bun').visible);
+  }
+  b.loader.unload();
+});
+
+const MATES = ['Turtle', 'Duck', 'Bunny'];
+for (const scale of [1, PORTRAIT_SCALE]) test(`my-turn: the cameras stay clear of the slide (scale ${scale})`, () => {
+  for (const plan of [TURN_INTRO, ...Object.values(GAME_CINEMATICS)]) assertCameraClear(plan, turnGround, PLAYGROUND.front + 5, scale, TURN_POSE);
+});
+
+test('my-turn: a jam on the slide, a line, one by one, then Momo and the fifth flower; twice', () => {
+  const b = open(4), momo = b.find('Momo'), mates = MATES.map(b.find), high = () => [momo, ...mates].filter(({ position }) => position.y > .3).length;
+  for (let play = 0; play < 2; play++) {
+    b.run(2.5); assert.equal(high(), 4, 'all on the slide at once');
+    b.run(US.lined - 2.5 + .1); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line`)); assert.ok(momo.position.length() < .02);
+    b.run(US.settle - US.lined); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line again`));
+    assert.ok(momo.position.length() < .02 && b.find('Momo flower 5').visible && !b.find('Momo flower 6').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+/** Runs `seconds` and checks that nobody bumps into another or leaps; `from` skips the jam. */
+function checkManners(b, seconds, from = 0) {
+  const momo = b.find('Momo'), kirana = b.find('Kirana'), mates = MATES.map(b.find), all = [momo, ...mates, kirana], last = all.map(one => one.position.clone());
+  for (let i = 1; i < seconds * 60; i++) {
+    b.scene.update(1 / 60); const at = (i / 60).toFixed(2);
+    all.forEach((one, n) => { assert.ok(one.position.distanceTo(last[n]) < .32, `${one.name} leaps at ${at}`); last[n].copy(one.position); });
+    if (i / 60 < from) continue;
+    for (let n = 0; n < all.length; n++) for (let m = n + 1; m < all.length; m++) assert.ok(all[n].position.distanceTo(all[m].position) > (n ? .8 : 1.35), `${all[n].name} and ${all[m].name} at ${at}`);
+  }
+}
+test('my-turn: once they are in line nobody bumps into another', () => { const b = open(4); checkManners(b, US.settle, US.lined); b.loader.unload(); });
+
+test('my-turn: the slide, the waiting dance and the slide train take turns, with room between them', () => {
+  const b = open(4), hero = b.target('momo'), momo = b.find('Momo'), mates = MATES.map(b.find);
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(US.settle + 1);
+  for (const name of [...GAMES.order, GAMES.order[0]]) {
+    assert.equal(hero.cinematic(), GAME_CINEMATICS[name]); hero.onTap({}); b.run(.1); assert.equal(hero.cinematic(), null);
+    let high = 0, riders = 0; const watch = b.scene.update; b.scene.update = dt => { watch(dt); high = Math.max(high, momo.position.y); riders = Math.max(riders, mates.filter(({ position }) => position.y > 2).length); };
+    checkManners(b, GAMES[name].end); b.scene.update = watch;
+    assert.equal(high > 2, name !== 'dance'); assert.equal(riders > 0, name === 'train');
+    b.run(1); assert.ok(momo.position.length() < .02); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02));
   }
   b.loader.unload();
 });
