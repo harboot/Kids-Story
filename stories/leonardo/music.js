@@ -28,6 +28,10 @@ const HOIST = theme(4, [C, C, F, G, Am, F, G, C],
 const TROT = theme(4, [F, F, C, C, Dm, G, C, C],
   '72:.5 72:.5 77 81:2 | 81 77 72:2 | 76:.5 76:.5 79 84:2 | 79:3 -:1 | 77 74 81 77 | 79 74 71 74 | 72:1.5 76:.5 79 76 | 72:3 -:1');
 
+// Long quiet days in the dining hall: a slow, thoughtful tune.
+const HUSH = theme(4, [Dm, Am, C, G, F, C, Dm, Am],
+  '74:2 77 74 | 76:3 72 | 76 79 84 79 | 74:3 -:1 | 72:2 77 81 | 79 76 72:2 | 74:1.5 76:.5 77 74 | 69:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -67,5 +71,11 @@ export const MUSIC = Object.freeze({
     play(TROT, lead('fiddle', .4), second('flute', .2), strum(.22), bass(.4), shaker(.07)),
     play(SOAR, lead('flute', .42), ripple('harp', .24), pad(.16), bass(.4)),
     play(TROT, lead('glockenspiel', .28), strum(.24), bass(), blocks(.11), twinkle(.09)),
+  ] }),
+  supper: piece({ beat: .4, sections: [
+    play(HUSH, lead('flute', .44), ripple('harp', .3), pad(.18), bass(.4)),
+    play(CURIOUS, lead('marimba', .7), plucks(.3), bass(), blocks(.09)),
+    play(HUSH, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
+    play(HUSH, lead('glockenspiel', .28), ripple('harp', .28), pad(.18), bass(.4), twinkle(.09)),
   ] }),
 });

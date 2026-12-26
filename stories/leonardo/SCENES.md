@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, matteo, prior, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -54,6 +54,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `courtyard.js`, `horses.js` (`createHorses`: `made`, `alive`, `nod`). Id ketuk utama `maestro`.
 - Langit = `scene.background`; jangan pakai bidang langit, dan beri alas lebar di bawah ubin (terlihat di HP).
 
+### Scene 6: The Long Supper Painting (`supper`)
+
+- Ruang makan biara di Milan, 1495-1498: fajar, siang, senja (`light(day)`); Leonardo melukis di perancah lalu turun.
+- `refectory.js` (`createRefectory`, `createMural`: `shown`, `glow`; `createHallFriends`: `lit`). Lukisan dinding rancangan sendiri, bukan salinan karyanya.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman Cerita Lengkap, dan AR.
+- Scene 7 sampai 10, halaman Cerita Lengkap, dan AR.

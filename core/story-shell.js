@@ -114,7 +114,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const arGuide = $('#ar-guide');
   const arHint = createARGuide({ onStep(step) {
     arGuide.hidden = !step;
-    if (!step) return;
+    if (!step) { delete arGuide.dataset.step; delete arOverlay.dataset.guideStep; return; }
+    arOverlay.dataset.guideStep = step;
     arGuide.dataset.step = step;
     arMessage.textContent = guideText(step, { character: arWords().character, moving: placement.moving });
   } });
