@@ -1,0 +1,98 @@
+import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStoryClock, createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { mergeRigidParts } from '../../core/merge-parts.js';
+import { FAR } from '../../core/outside.js';
+import { createKit } from './props.js';
+import { createNiko, createLumi } from './characters.js';
+import { createHydroModel } from './hydro-model.js';
+import { createHydroValley } from './hydro-valley.js';
+import { createStorySound } from './audio.js';
+import { metadata } from './metadata.js';
+import { MUSIC } from './music.js';
+
+export const HYDRO_LAYOUT=Object.freeze({niko:{x:-4.7,z:6.1},lumi:{x:-2.7,z:6.1}});
+export const HYDRO_POSE=Object.freeze({position:[-9.2,7.8,12.5],target:[-.4,1.9,-.6],framing:{far:FAR},lookUpLimit:60});
+export const HYDRO_STEPS=Object.freeze({gate:2.2,flow:3.3,power:6.7,settle:13.6});
+const S=HYDRO_STEPS;
+export function hydroGround(x,z){
+  if(z<-6.1&&z>-8.2&&Math.abs(x)<11) return 4;
+  if(z< -8.2&&Math.abs(x)<25) return 3.4;
+  if(Math.abs(x)<4&&Math.abs(z)<4.2) return 3.95;
+  if(x>-7.3&&x<-.45&&z>4.35&&z<8.5)return 2.2;
+  if(x>8.5&&x<16&&z>2.8&&z<11)return 3.1;
+  return 0;
+}
+const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
+export const HYDRO_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
+  key(0,[0,2,-4],-.55,19,10),
+  key(2.8,[-1,2.2,-2.6],-.58,12.5,6.2),
+  key(5.4,[-1.25,1.65,.1],-.85,8.9,4.5),
+  key(7.9,[.85,1.8,.7],-.64,10.2,4.8),
+  key(10.6,[4,1.8,2.1],-.55,15,7.1),
+  key(12.3,[-1,1.8,1.0],-.58,15,6.4),
+]});
+export const HYDRO_CINEMATIC=Object.freeze({duration:9.4,fromPose:true,absolute:true,keys:[
+  key(2.1,[-1.4,2.6,-2.4],-.62,11.6,6),
+  key(4.7,[-1.0,1.7,.3],-.86,9.5,4.9),
+  key(7.1,[1.0,1.9,.5],-.60,10.5,5.1),
+]});
+function reaction(){
+  let age=3,level=0;
+  return {trigger(){age=0;},update(dt){age+=dt;const want=hold(age,[0,1.55],.7);level+=Math.max(-dt*2.7,Math.min(dt*2.7,want-level));return level;},reset(){age=3;level=0;}};
+}
+
+export function createHydroScene({THREE,scene,audio,reducedMotion=()=>false}){
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='hydropower'),...HYDRO_POSE,orbitGround:hydroGround,renderScene:scene,intro:HYDRO_INTRO});
+  const kit=createKit(THREE,scene);
+  setupSceneLighting(THREE,scene,{sky:0xbadfeb,fog:[45,115],hemisphere:[0xe1f2ff,0xa3bc82,2.1],
+    sun:{color:0xffe3b2,intensity:2.0,position:[-9,13,7]}});
+  const valley=createHydroValley(THREE,scene,kit),model=createHydroModel(THREE,scene,kit);
+  const niko=createNiko(THREE,scene,HYDRO_LAYOUT.niko),lumi=createLumi(THREE,scene,kit,HYDRO_LAYOUT.lumi);
+  niko.object.rotation.y=-.38;lumi.object.rotation.y=-.25;
+  const sound=createStorySound(audio),react=Object.fromEntries(['gate','turbine','generator','village','niko','lumi'].map(id=>[id,reaction()]));
+  const cue={gate:'water',turbine:'turbine',generator:'generated',village:'restore',niko:'hello',lumi:'robot'};
+  const tap=id=>()=>{react[id].trigger();sound(cue[id]);};
+  const clock=createStoryClock({settle:S.settle,reducedMotion});
+  const action=createActionClock(HYDRO_CINEMATIC.duration);
+  const story=createStoryTap({plan:HYDRO_CINEMATIC,ready:()=>clock.settled&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('gate')});
+  function update(dt){
+    const t=clock.update(dt),n=action.update(dt);
+    let gate=1,flow=1,power=1,look=0,hello=0;
+    if(!clock.settled){
+      gate=smooth(span(t,[S.gate,S.gate+.9]));
+      flow=smooth(span(t,[S.flow,S.flow+1.1]));
+      power=smooth(span(t,[S.power,S.power+.8]));
+      look=hold(t,[2.1,8.6],.7);hello=hold(t,[10.0,11.9],.7);
+      if(clock.passed(.45))sound('hello');
+      if(clock.passed(S.gate))sound('gate');
+      if(clock.passed(S.flow))sound('water');
+      if(clock.passed(4.8))sound('turbine');
+      if(clock.passed(S.power))sound('generated');
+      if(clock.passed(10))sound('cheer');
+    }else if(action.active){
+      gate=1-smooth(span(n,[.05,.8]))+smooth(span(n,[2.15,3.0]));
+      flow=1-smooth(span(n,[.15,1.2]))+smooth(span(n,[3.1,4.1]));
+      power=1-smooth(span(n,[.6,1.6]))+smooth(span(n,[5.7,6.5]));
+      look=hold(n,[2.0,6.5],.7);hello=hold(n,[7.1,8.3],.7);
+      if(action.passed(2.15))sound('gate');
+      if(action.passed(3.1))sound('water');
+      if(action.passed(4.2))sound('turbine');
+      if(action.passed(5.7))sound('generated');
+    }
+    const g=react.gate.update(dt),wheel=react.turbine.update(dt),gen=react.generator.update(dt),village=react.village.update(dt);
+    // A local gate tap slows the entire energy chain together; no electricity
+    // appears without flowing water. Other taps brighten the running demonstration.
+    if(clock.settled&&!action.active){gate*=1-.58*g;flow*=1-.55*g-.20*wheel;power*=1-.55*g-.20*wheel;}
+    model.update(dt,{flow,gateOpen:gate,power:power*(1-.25*gen)});
+    valley.setPower(power*(1-.35*village));
+    niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});
+    lumi.update(dt,Math.max(look*.75,react.lumi.update(dt)));
+  }
+  function reset(){clock.reset();action.reset();story.reset();model.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  mergeRigidParts(THREE,scene);reset();
+  const targets=model.targets.map(target=>target.id==='gate'?{...target,cinematic:story.cinematic,onTap:story.onTap}:{...target,onTap:tap(target.id)});
+  return template.complete({update,reset,music:MUSIC.hydro,tapTargets:[
+    ...targets,{...valley.target,onTap:tap('village')},{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')},
+  ].map(toTapTarget)});
+}

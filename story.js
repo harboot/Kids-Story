@@ -134,6 +134,11 @@ export const stories = {
     thumbnail: asset('./stories/robots/thumbnail.webp'),
     loadModule: () => import('./stories/robots/index.js'),
   },
+  electricity: {
+    ...storyMetadata.electricity,
+    thumbnail: asset('./stories/electricity/thumbnail.webp'),
+    loadModule: () => import('./stories/electricity/index.js'),
+  },
   edison: {
     ...storyMetadata.edison,
     thumbnail: asset('./stories/edison/thumbnail.webp'),

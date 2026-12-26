@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import story from '../stories/electricity/index.js';
+import { HOME_INTRO, HOME_POSE, HOME_STEPS, POWER_CINEMATIC, homeGround } from '../stories/electricity/home-scene.js';
+import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } from '../stories/electricity/hydro-scene.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { createHydroAR } from '../stories/electricity/ar-hydro.js';
+import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo, measureScene, measurePlace } from './helpers/story-checks.mjs';
+import { scoreNotes } from '../core/score.js';
+import { MUSIC } from '../stories/electricity/music.js';
+
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village)$/,retap:true});
+checkMergeSafety(story);
+checkCameraClearance(story.id,[
+  {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
+  {name:'power demonstration',plan:POWER_CINEMATIC,ground:homeGround,pose:HOME_POSE},
+  {name:'hydro opening',plan:HYDRO_INTRO,ground:hydroGround,pose:HYDRO_POSE},
+  {name:'hydro demonstration',plan:HYDRO_CINEMATIC,ground:hydroGround,pose:HYDRO_POSE},
+]);
+
+test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,0);
+  const find=name=>scene.scene.getObjectByName(name);
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.ok(find('Room lamp light').intensity>10);
+    run(4);assert.ok(find('Room lamp light').intensity<.01);
+    assert.equal(find('Television picture').visible,false);
+    assert.ok(find('Lumi').visible);
+    const angle=find('Fan rotor').rotation.z;
+    run(.2);assert.equal(find('Fan rotor').rotation.z,angle);
+    run(HOME_STEPS.settle-5.2+.2);
+    assert.ok(find('Room lamp light').intensity>10);
+    assert.equal(find('Television picture').visible,true);
+  }
+  const hero=scene.tapTargets.find(t=>t.id==='niko');
+  assert.equal(hero.cinematic(),POWER_CINEMATIC);hero.onTap({});run(2.2);
+  assert.ok(find('Room lamp light').intensity<.01);
+  run(6);assert.ok(find('Room lamp light').intensity>10);
+  assert.equal(hero.cinematic(),null);hero.onTap({});run(2.6);
+  assert.equal(hero.cinematic(),POWER_CINEMATIC);
+  loader.unload();
+});
+
+test('Scene 1 has a large world, mobile budget, and a valid original score',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,0);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700,JSON.stringify(budget));
+  assert.ok(budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  assert.ok(scoreNotes(MUSIC.home).length>0);
+  loader.unload();
+});
+
+test('Scene 2: water opens first, then the linked turbine and generator produce electricity, replayable',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,1);
+  const find=name=>scene.scene.getObjectByName(name);
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const indicator=find('Generated electricity indicator'),wheel=find('Turbine runner'),shaft=find('Common drive shaft'),rotor=find('Generator rotor');
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.equal(wheel.rotation.x,0);
+    assert.ok(indicator.material.emissiveIntensity<.01);
+    run(2);assert.ok(find('Intake shutter').position.y>.2);
+    run(2);assert.notEqual(wheel.rotation.x,0);
+    assert.equal(wheel.rotation.x,rotor.rotation.x);
+    assert.equal(wheel.rotation.x,shaft.rotation.x);
+    assert.ok(indicator.material.emissiveIntensity<.01);
+    run(HYDRO_STEPS.settle-5+.2);
+    assert.ok(indicator.material.emissiveIntensity>2);
+    assert.ok(find('Village window').material.emissiveIntensity>2);
+    assert.equal(wheel.rotation.x,rotor.rotation.x);
+  }
+  const gate=scene.tapTargets.find(t=>t.id==='gate');
+  assert.equal(gate.cinematic(),HYDRO_CINEMATIC);gate.onTap({});run(2);
+  assert.ok(indicator.material.emissiveIntensity<.01);
+  run(8);assert.ok(indicator.material.emissiveIntensity>2);
+  assert.equal(gate.cinematic(),null);gate.onTap({});run(3);
+  assert.equal(gate.cinematic(),HYDRO_CINEMATIC);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  assert.ok(scoreNotes(MUSIC.hydro).length>0);
+  loader.unload();
+});
+
+test('Scene 2 AR: automatic turbine demonstration with a floor shadow',()=>{
+  const {object,update}=createHydroAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  const run=seconds=>{for(let i=0;i<seconds*60;i++)update(1/60);};
+  run(6);
+  assert.notEqual(find('Turbine runner').rotation.x,0);
+  assert.equal(find('Turbine runner').rotation.x,find('Generator rotor').rotation.x);
+  assert.ok(find('Generated electricity indicator').material.emissiveIntensity>1);
+  assert.ok(find('AR hydropower shadow'));
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.5&&bounds.min.y>=-.01);
+});
