@@ -11,15 +11,18 @@ const LOBES = 5, FLIES = 12;
 /**
  * `flower.bloom` 0 (a bud) .. 1 (wide open), `flower.smell` 0..1 (how much of it drifts up),
  * `flower.swarm` 0..1 brings the flies from the flower to `around` ({ x, y, z }).
+ * `ground: false` leaves out the forest floor under it (the mound, vine and buds).
  */
-export function createRafflesia(THREE, scene, kit, { x, z, sound }) {
+export function createRafflesia(THREE, scene, kit, { x, z, sound, ground = true }) {
   const { mesh, round, box, matte } = kit, red = matte(0xc8402c), deep = matte(0x9a2a24), pale = matte(0xf6c8a0), dark = matte(0x4a1420), brown = matte(0x5a3a2c), moss = matte(0x5a9a48), bark = matte(0x7a5a40);
   const object = addGroup(THREE, scene, 'Rafflesia', x, 0, z);
   // A mossy mound with the host vine lying over it, and two small buds on the vine.
-  mesh(round, moss, 0, -.12, -.1, 1.75, .5, 1.45, object); for (let i = 0; i < 9; i++) mesh(round, matte(i % 2 ? 0x6aac54 : 0x4c8a40), Math.sin(i * 2.4) * 1.35, .1, Math.cos(i * 2.4) * 1.05, .3, .16, .26, object);
-  const vine = new THREE.CatmullRomCurve3([[-3.1, .05, .3], [-1.9, .24, .75], [-.7, .36, .2], [.5, .4, -.5], [1.7, .26, -.7], [2.6, .1, -1.6]].map(p => new THREE.Vector3(...p)));
-  mesh(new THREE.TubeGeometry(vine, 40, .11, 7), bark, 0, 0, 0, 1, 1, 1, object);
-  for (const [bx, by, bz, r] of [[-1.75, .36, .85, .26], [1.75, .36, -.45, .2]]) { mesh(round, brown, bx, by - .05, bz, r * 1.05, r * .7, r * 1.05, object); mesh(round, red, bx, by + .08, bz, r, r * .95, r, object); for (let i = 0; i < 5; i++) mesh(round, deep, bx + Math.sin(i / 5 * TAU) * r * .8, by + .1, bz + Math.cos(i / 5 * TAU) * r * .8, r * .12, r * .7, r * .12, object); }
+  if (ground) {
+    mesh(round, moss, 0, -.12, -.1, 1.75, .5, 1.45, object); for (let i = 0; i < 9; i++) mesh(round, matte(i % 2 ? 0x6aac54 : 0x4c8a40), Math.sin(i * 2.4) * 1.35, .1, Math.cos(i * 2.4) * 1.05, .3, .16, .26, object);
+    const vine = new THREE.CatmullRomCurve3([[-3.1, .05, .3], [-1.9, .24, .75], [-.7, .36, .2], [.5, .4, -.5], [1.7, .26, -.7], [2.6, .1, -1.6]].map(p => new THREE.Vector3(...p)));
+    mesh(new THREE.TubeGeometry(vine, 40, .11, 7), bark, 0, 0, 0, 1, 1, 1, object);
+    for (const [bx, by, bz, r] of [[-1.75, .36, .85, .26], [1.75, .36, -.45, .2]]) { mesh(round, brown, bx, by - .05, bz, r * 1.05, r * .7, r * 1.05, object); mesh(round, red, bx, by + .08, bz, r, r * .95, r, object); for (let i = 0; i < 5; i++) mesh(round, deep, bx + Math.sin(i / 5 * TAU) * r * .8, by + .1, bz + Math.cos(i / 5 * TAU) * r * .8, r * .12, r * .7, r * .12, object); }
+  }
 
   const head = addGroup(THREE, object, 'Rafflesia flower', 0, .42, 0); head.rotation.x = .3; // tipped toward the reader
   for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * TAU; mesh(round, brown, Math.sin(a) * .42, -.02, Math.cos(a) * .42, .3, .1, .3, head); }
