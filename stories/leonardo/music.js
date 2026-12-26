@@ -40,6 +40,10 @@ const MOON = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
 const LOGGIA = theme(4, [G, D, Em, C, G, Am, D, G],
   '71:1.5 74:.5 79 74 | 78:2 74 69 | 76 79 83 79 | 76:3 -:1 | 74:1.5 71:.5 67 71 | 72 76 81 76 | 74 78 81 78 | 79:3 -:1');
 
+// Wind on the hill and wings opening: a tune that climbs.
+const WINGS = theme(4, [C, G, Am, F, C, F, G, C],
+  '67:.5 72:.5 76:.5 79:.5 84:2 | 83:1.5 79:.5 74:2 | 69:.5 72:.5 76:.5 81:.5 84:2 | 81:3 -:1 | 72:1.5 76:.5 79 76 | 77 81 84 89 | 86 83 79 83 | 84:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -98,5 +102,12 @@ export const MUSIC = Object.freeze({
     play(LOGGIA, lead('flute', .42), second('clarinet', .2), ripple('guitar', .22), bass(.4)),
     play(LOGGIA, lead('fiddle', .36), strum(.22), bass(.4), blocks(.08)),
     play(LOGGIA, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), bass(.4), twinkle(.09)),
+  ] }),
+  'great-bird': piece({ beat: .34, sections: [
+    play(WINGS, lead('flute', .44), ripple('harp', .28), pad(.18), bass(.4)),
+    play(CURIOUS, lead('marimba', .72), plucks(.3), bass(), shaker(.07)),
+    play(WINGS, lead('fiddle', .38), second('flute', .2), strum(.22), bass(.4)),
+    play(SOAR, lead('clarinet', .42), ripple('guitar', .22), pad(.16), bass(.4)),
+    play(WINGS, lead('glockenspiel', .3), ripple('harp', .26), pad(.16), bass(.4), twinkle(.1)),
   ] }),
 });

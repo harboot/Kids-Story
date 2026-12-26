@@ -48,6 +48,9 @@ export const SOUNDS = Object.freeze({
   lute: [64, 67, 71, 72, 71, 67, 69, 72].map((note, i) => tone(note, note, .3, .024, i * .2, .006)),
   jingle: bell([96, 98, 96, 100, 98], .016, { step: .09, duration: .3 }),
   meow: [tone(76, 82, .18, .026, 0, .04), tone(82, 72, .3, .022, .18, .02)],
+  chirp: [0, .14, .32, .46, .7].flatMap((at, i) => [tone(98 + i % 3 * 2, 104 + i % 2 * 3, .07, .016, at, .008)]),
+  latch: [tone(72, 68, .05, .03, 0, .002), noise(80, 70, .06, .02, .09, 2, .003)],
+  wind: [noise(64, 76, .9, .014, 0, .8, .3), noise(72, 60, .9, .012, .8, .8, .3)],
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 
