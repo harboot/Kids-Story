@@ -86,6 +86,11 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - `kecak.js` — penari lingkaran dibuat instanced (`sing`, `up`, `wave`), jadi tidak punya sendi; lingkaran terbuka ke arah pembaca.
 - `hanuman.js` — `leap`, `spin` (salto). `temple.js` — teras pura, candi bentar, penjor, `sink` (matahari turun) dan `night`.
 
+### Scene 7: South Sulawesi: The Pinisi Ship (`sulawesi`)
+
+- Pinisi: dua tiang, tujuh layar; layar besar ditarik keluar sepanjang gaff dari tiang; diluncurkan warga dengan tali di atas gelondongan.
+- `pinisi.js` — `open(i)`, `lay` (papan terakhir), `float`. `shore.js` — pantai, rangka kapal, `leap` (lumba-lumba). Tali dan gelondongan ada di `sulawesi-scene.js`.
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup, dan AR.
+- Scene 8 sampai 10, halaman penutup, dan AR.

@@ -3,7 +3,7 @@ import { lead, play, second, theme } from '../../core/score-parts.js';
 
 // The background music of "Nara's Island Journey" (core/score.js), one piece per scene. Each
 // province plays its own instruments; the tune of the magic door comes along everywhere.
-const { C, F, G, Am, Dm } = CHORDS;
+const { C, F, G, Am, Dm, Em, D } = CHORDS;
 
 // The magic door: a step up, a leap, and down again on the other side.
 const DOOR = theme(4, [C, F, C, G, C, F, G, C],
@@ -43,6 +43,10 @@ const CAK = theme(4, [Am, Am, Am, G, Am, Am, F, Am],
   '69:.5 69:.5 72 69:.5 69:.5 72 | 76 72 69:2 | 69:.5 69:.5 72 76 72 | 71:3 -:1 | 77 76 72 69 | 72:.5 76:.5 72 69:2 | 72 77 76 72 | 69:3 -:1');
 const SENJA = theme(4, [C, G, Am, F, C, G, F, C],
   '76:2 79:2 | 83:3 79:1 | 81:1.5 76:.5 72:2 | 77:4 | 79:2 76 72 | 74:3 79:1 | 81 77 76 74 | 72:4');
+
+// South Sulawesi: a bright sea song over the two-stringed kacapi and the gandrang drums.
+const LAUT = theme(4, [G, G, C, G, Em, C, D, G],
+  '67 71 74 74:.5 76:.5 | 74:2 71 67 | 72 76 79 76 | 74:3 -:1 | 76 79 76 71 | 72:.5 74:.5 76 72:2 | 74 69 66 69 | 67:3 -:1');
 
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
@@ -102,5 +106,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('sulim', .5), saron(.2), second('strings', .14), bass(.38), gong(.24)),
     play(SENJA, lead('flute', .54), second('choir', .18), ripple('gender', .2), bass(.4), gong(.3)),
     play(CAK, lead('men', .7), lead('saron', .34, right), cak(.14), kendang(.18), bass(.4), gong()),
+  ] }),
+  sulawesi: piece({ beat: .42, sections: [
+    play(LAUT, lead('sulim', .56), kecapi(), bass(.34), kendang(.18)),
+    play(DOOR, lead('flute', .46), kecapi(.2), second('strings', .14), bass(.38)),
+    play(SENJA, lead('strings', .34), second('choir', .16), kecapi(.18), bass(.4), gong(.24)),
+    play(LAUT, lead('men', .6), lead('sulim', .34, right), kecapi(), kendang(.24), bass(.42), gong()),
   ] }),
 });

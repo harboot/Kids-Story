@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Ssst, siapa di atas pohon? Di Kalimantan Tengah, bayi orang utan mengintip, dan induknya membuat payung dari daun yang besar.' },
     bali: { title: 'Bali: Tari Kecak',
       text: 'Cak, cak, cak! Saat matahari terbenam di Bali, para penari bernyanyi dalam lingkaran besar. Lalu Hanoman, pahlawan kera putih, melompat masuk!' },
+    sulawesi: { title: 'Sulawesi Selatan: Kapal Pinisi',
+      text: 'Tok, tok! Di Sulawesi Selatan, orang membuat kapal kayu besar bernama pinisi. Tarik bersama, kapal pun meluncur ke laut!' },
   },
 });

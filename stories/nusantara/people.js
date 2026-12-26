@@ -77,6 +77,13 @@ export const LOOKS = Object.freeze({
   pemangku: { name: 'Temple priest', kind: 'pangsi', height: 2.16, headSize: 1.18, skin: '#a8704a', hair: '#e0dad2', hairStyle: 'short', eyes: '#3a2a24', top: 0xfaf6ee, bottom: 0xfaf6ee, sash: 0xf2c03a, iket: 0xfaf6ee, reactions: ['wave', 'clap'] },
   made: { name: 'Made', kind: 'child', height: 1.68, headSize: 1.44, skin: '#b87a50', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0xfaf6ee, stripe: 0xf2c03a, bottom: 0x8a3a6a, reactions: ['cheer', 'clap'] },
   komang: { name: 'Komang', kind: 'child', height: 1.62, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0xf08aa8, stripe: 0xffffff, skirt: 0xf2c03a, bottom: 0xd8882a, reactions: ['clap', 'hop'] },
+  // Scene 7, the boatbuilding beach in South Sulawesi: the master builder, his crew and neighbours.
+  daeng: { name: 'Master shipbuilder', kind: 'pangsi', height: 2.16, headSize: 1.3, skin: '#a86a44', hair: '#d8d2cc', hairStyle: 'short', eyes: '#2e1c14', top: 0x2a5a8a, bottom: 0x3a3440, sash: 0xf2c03a, iket: 0x26242c, reactions: ['wave', 'clap'] },
+  rahman: { name: 'Rahman', kind: 'pangsi', height: 2.1, headSize: 1.3, skin: '#a06a44', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0xd8603a, bottom: 0x3a3440, sash: 0x3f9a50, iket: 0x8a2a2a, reactions: ['wave', 'cheer'] },
+  sule: { name: 'Sule', kind: 'pangsi', height: 2.0, headSize: 1.3, skin: '#b87a50', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a9a60, bottom: 0x3a3440, sash: 0xf2c03a, iket: 0x2a4a7a, reactions: ['wave', 'cheer'] },
+  ansar: { name: 'Ansar', kind: 'pangsi', height: 2.04, headSize: 1.3, skin: '#b0764c', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0xe8a83a, bottom: 0x3a3440, sash: 0x2a6a9a, iket: 0x6a2e3a, reactions: ['wave', 'cheer'] },
+  bugis: { name: 'Bugis aunt', kind: 'kebaya', height: 2.04, headSize: 1.2, skin: '#c48a60', hair: '#241612', hairStyle: 'bun', eyes: '#33201a', top: 0xe84a8a, batik: 0x5a2a6a, sash: 0xf2c03a, flower: 0xffd84a, reactions: ['clap', 'wave'] },
+  andi: { name: 'Andi', kind: 'child', height: 1.66, headSize: 1.44, skin: '#b87a50', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x3ab0a0, stripe: 0xfaf4c8, bottom: 0xd8603a, reactions: ['hop', 'cheer'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 

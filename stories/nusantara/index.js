@@ -5,6 +5,7 @@ import { createBromoScene } from './bromo-scene.js';
 import { createKalimantanScene } from './kalimantan-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
+import { createSulawesiScene } from './sulawesi-scene.js';
 import { createWestJavaScene } from './west-java-scene.js';
 
 export default {
@@ -18,6 +19,7 @@ export default {
       { id: 'bromo', build: createBromoScene },
       { id: 'kalimantan', build: createKalimantanScene },
       { id: 'bali', build: createBaliScene },
+      { id: 'sulawesi', build: createSulawesiScene },
     ] };
   },
 };
