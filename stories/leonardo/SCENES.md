@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, matteo, prior, lisa, musician, jester, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, matteo, prior, lisa, musician, jester, elder = Leonardo tua, king = Raja Francis, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -74,6 +74,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Puncak Monte Ceceri, pagi berangin, sekitar 1505; Florence di lembah. Melepas burung dari sangkar: kisah Vasari.
 - `hilltop.js` (`createHilltop`, `createHilltopFriends`: `free`, `flap`); memakai `kite.js` dan `sky.js` dari scene 1.
 
+### Scene 10: The Lion Full of Flowers (`lion`)
+
+- Taman Clos Lucé di Amboise, senja berlampion, 1516-1519. Singa mekanik (dari Vasari) berjalan lalu terbuka penuh lili; kenangan di langit: burung, kuda, perisai, bola emas.
+- `garden.js`, `lion.js` (`step`, `walking`, `open`). Id ketuk utama `elder`.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman Cerita Lengkap, dan AR.
+Halaman "Cerita Lengkap" dengan AR (mesin bersayap mengepak rendah, bayangan lembut) dan gambar sampul.

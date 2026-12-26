@@ -11,5 +11,6 @@ export default Object.freeze({
     notebooks: { title: 'Tulisan Terbalik', text: 'Leonardo menulis terbalik, dari kanan ke kiri! Halaman demi halaman penuh pertanyaan. Mengapa langit biru?' },
     smile: { title: 'Wanita yang Tersenyum', text: 'Musik mengalun saat Leonardo melukis Lisa. Lihat senyumnya. Apakah senyumnya makin lebar?' },
     'great-bird': { title: 'Burung Besar', text: 'Leonardo melepaskan burung-burung kecil dan mengamati cara mereka terbang. Ia menggambar sayap besar. Suatu hari manusia akan terbang!' },
+    lion: { title: 'Singa Penuh Bunga', text: 'Leonardo yang sudah tua punya singa yang bisa berjalan sendiri. Dadanya terbuka, penuh bunga! Ia tak pernah berhenti ingin tahu.' },
   },
 });

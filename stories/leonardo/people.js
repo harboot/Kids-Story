@@ -31,6 +31,8 @@ export const PEOPLE = Object.freeze({
   lisa: Object.freeze({ name: 'Lisa', height: 2.1, headSize: 1.22, skin: '#f4c8a8', hair: '#5a3420', style: 'long', eye: '#5a3a26', top: '#3f5a4a', bottom: '#34493c', shoes: '#3a2a20', skirt: true, veil: true, reactions: Object.freeze(['nod', 'wave']) }),
   musician: Object.freeze({ name: 'Lute player', height: 2.15, headSize: 1.2, skin: '#d8a078', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#3f6a9a', bottom: '#5a4636', shoes: '#4a2e22', cap: 0xd8a040, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['nod', 'wave']) }),
   jester: Object.freeze({ name: 'Jester', height: 1.9, headSize: 1.34, skin: '#f0c3a0', hair: '#a8622c', style: 'short', eye: '#4a3326', top: '#d8443a', bottom: '#3f8a4a', shoes: '#c89a2a', jester: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['cheer', 'wave']) }),
+  elder: Object.freeze({ name: 'Leonardo', height: 2.3, headSize: 1.2, skin: '#eec0a0', hair: '#f0eee6', style: 'long', eye: '#4a7a5a', top: '#5a3f6a', bottom: '#4a3a5a', shoes: '#3a2a20', cap: 0x2a2430, beard: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'nod']) }),
+  king: Object.freeze({ name: 'King Francis', height: 2.4, headSize: 1.14, skin: '#f0c3a0', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#2f5ab0', bottom: '#c8a040', shoes: '#8a2a30', beard: true, crown: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['nod', 'wave']) }),
   antonio: Object.freeze({ name: 'Grandfather Antonio', height: 2.05, headSize: 1.18, skin: '#e2ad86', hair: '#e4e0d8', style: 'short', eye: '#4a3326', top: '#7a5a8a', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, hat: 0x6a3d5a, reactions: Object.freeze(['wave', 'nod']) }),
   francesco: Object.freeze({ name: 'Uncle Francesco', height: 2.15, headSize: 1.16, skin: '#d8a078', hair: '#4a2a1c', style: 'short', eye: '#4a3326', top: '#5a8a3c', bottom: '#8a5a3a', shoes: '#4a2e22', hat: 0xd8b060, reactions: Object.freeze(['wave', 'point']) }),
 });
@@ -59,6 +61,12 @@ function dress(THREE, { mesh, round }, rig, look, k, h) {
   }
   if (look.jester) { // a two-horned hat with little bells
     for (const [s, tint] of [[-1, 0xd8443a], [1, 0x3f8a4a]]) { mesh(new THREE.ConeGeometry(.085 * h, .3 * h, 10), lambert(THREE, tint), s * .12 * h, .27 * h, -.01 * h, 1, 1, 1, head).rotation.z = -s * .75; mesh(round, gold, s * .24 * h, .37 * h, -.01 * h, .035 * h, .035 * h, .035 * h, head); }
+  }
+  if (look.crown) { // a small golden crown and a red cloak
+    const metal = lambert(THREE, 0xf0c040);
+    mesh(new THREE.CylinderGeometry(.13 * h, .125 * h, .07 * h, 14, 1, true), lambert(THREE, 0xf0c040, { side: THREE.DoubleSide }), 0, .23 * h, -.012 * h, 1, 1, 1, head);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(new THREE.ConeGeometry(.03 * h, .08 * h, 6), metal, Math.sin(a) * .125 * h, .3 * h, -.012 * h + Math.cos(a) * .125 * h, 1, 1, 1, head); }
+    mesh(new THREE.BoxGeometry(.42 * k, .85 * k, .04 * k), lambert(THREE, 0xb8303a), 0, -.2 * k, -.17 * k, 1, 1, 1, chest);
   }
   if (look.satchel) { // a bag for his little book, on a strap
     mesh(round, leather, -.2 * k, -.02 * k, 0, .08 * k, .1 * k, .11 * k, hips);

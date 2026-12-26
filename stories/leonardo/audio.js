@@ -51,6 +51,7 @@ export const SOUNDS = Object.freeze({
   chirp: [0, .14, .32, .46, .7].flatMap((at, i) => [tone(98 + i % 3 * 2, 104 + i % 2 * 3, .07, .016, at, .008)]),
   latch: [tone(72, 68, .05, .03, 0, .002), noise(80, 70, .06, .02, .09, 2, .003)],
   wind: [noise(64, 76, .9, .014, 0, .8, .3), noise(72, 60, .9, .012, .8, .8, .3)],
+  clockwork: Array.from({ length: 10 }, (_, i) => tone(70 - i % 2 * 5, 68 - i % 2 * 5, .04, .018, i * .2, .002)),
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 
