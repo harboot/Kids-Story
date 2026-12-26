@@ -81,3 +81,17 @@ export const CAPE_FOLK = Object.freeze([
   { id: 'kid-chase', look: townLook('child', 1, '#5fb85a'), path: circle(-5.6, 9.4, 1, -1.7), speed: 1.8 },
   { id: 'sitter', look: townLook('woman', 1, '#ffffff'), at: [6.4, 12.4], yaw: Math.PI, holds: 'basket', seated: true },
 ]);
+// Neil's farm in Ohio, a warm evening in the 1970s: his students on the grass and friends around the yard.
+export const FARM_FOLK = Object.freeze([
+  { id: 'student-a', look: townLook('child', 0, '#e8503a'), at: [-2.9, -.8], yaw: 1.3, seated: true },
+  { id: 'student-b', look: townLook('woman', 2, '#e8a030', { skirt: true }), at: [-3.6, 1], yaw: 1.8, seated: true, holds: 'paper' },
+  { id: 'student-c', look: townLook('man', 1, '#5fb85a'), at: [2.9, -.9], yaw: -1.3, seated: true },
+  { id: 'student-d', look: townLook('child', 3, '#f08ab0'), at: [3.6, .9], yaw: -1.8, seated: true },
+  { id: 'student-e', look: townLook('man', 4, '#3f9ad8'), at: [-4.4, -2.6], yaw: 1.1, seated: true },
+  { id: 'student-f', look: townLook('woman', 3, '#8a5ab8'), at: [4.5, -2.5], yaw: -1.1, seated: true },
+  { id: 'cocoa', look: townLook('woman', 1, '#2f8f8a'), path: [[6.6, -5], [9.6, -4.4], [9.4, -1.4], [6.8, -1.8]], speed: .6, holds: 'cocoa' },
+  { id: 'farmer', look: townLook('man', 3, '#c8452e'), path: [[-9, -4], [-12.6, -2.8], [-12, 1], [-9, .2]], speed: .7, holds: 'basket' },
+  { id: 'runner-a', look: townLook('child', 2, '#f0c030'), path: circle(-6.4, 8.8, 1.2), speed: 1.7, does: 'fly' },
+  { id: 'runner-b', look: townLook('child', 1, '#6ac4ff'), path: circle(-6.4, 8.8, 1.2, -1.8), speed: 1.7, does: 'wave' },
+  { id: 'neighbour', look: townLook('man', 2, '#d8c080'), at: [8.4, 5], yaw: -2.2, does: 'wave' },
+]);

@@ -35,6 +35,9 @@ const TOUCHDOWN = theme(4, [Am, F, C, G, Am, F, G, C],
 // One small step: slow, wide and full of wonder.
 const WONDER = theme(4, [C, G, Am, F, C, F, G, C],
   '72:2 79:2 | 79:1.5 77:.5 74:2 | 76:2 81:2 | 81:1.5 79:.5 77:2 | 76:1 79 84:2 | 84:1.5 83:.5 81:2 | 79:2 83:2 | 84:3 -:1');
+// Home on the farm: a gentle lullaby in three-time feel.
+const HOMEWARD = theme(4, [F, C, G, C, F, C, G, C],
+  '81:2 77:1 81 | 79:3 -:1 | 74:2 79:1 83 | 84:3 -:1 | 81:2 84:1 81 | 79:2 76:1 79 | 77:1.5 76:.5 74:2 | 72:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .12, ...score });
 
@@ -98,5 +101,11 @@ export const MUSIC = Object.freeze({
     play(WONDER, lead('horn', .34), ripple('harp', .2), pad(.2), bass(.36)),
     play(MOON, lead('clarinet', .36), ripple('guitar', .2), pad(.18)),
     play(WONDER, lead('trumpet', .3), second('flute', .14), strum(.22), bass(.44), snare(.07)),
+  ] }),
+  farm: piece({ beat: .48, room: .36, sections: [
+    play(HOMEWARD, lead('flute', .38), ripple('guitar', .24), pad(.18), twinkle(.08)),
+    play(HOMEWARD, lead('clarinet', .38), strum(.2), bass(.38)),
+    play(MOON, lead('horn', .32), ripple('harp', .22), pad(.18)),
+    play(HOMEWARD, lead('accordion', .28), second('flute', .14), plucks(.24), bass(.4), blocks(.07)),
   ] }),
 });
