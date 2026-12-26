@@ -18,7 +18,7 @@ import { createKitten, createSnake, makePath } from './snake.js';
 import { createTobo } from './tobo.js';
 import { createYardFriends } from './yard-friends.js';
 
-// Scene 8, "The Snake Robot": after the storm a "meow" comes from the fallen shed. Tobo is
+// Scene 8, "The Snake Robot": after the storm a "meow" comes from the fallen house. Tobo is
 // too big for the gap; the snake robot wiggles in, finds the kitten, the rescuer lifts the
 // beam and the kitten walks out. Nobody is hurt.
 export const RESCUE_LAYOUT = Object.freeze({
@@ -53,7 +53,7 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const RESCUE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, .9, -2], angle: 0, distance: 8.6, height: 3.6 }, // the fallen shed: meow!
+    { t: 0, look: [0, .9, -2], angle: 0, distance: 8.6, height: 3.6 }, // the fallen house: meow!
     { t: 1.8, look: [.4, .9, -1.4], angle: .15, distance: 6.6, height: 3 }, // Tobo tries
     { t: 3.4, look: [0, .9, -1.2], angle: .45, distance: 5.4, height: 2.6 }, // bonk
     { t: 5.2, look: [-.3, .5, .4], angle: .3, distance: 6.6, height: 3.6 }, // the snake

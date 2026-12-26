@@ -17,6 +17,7 @@ export function createRuinedVillage(THREE, parent, kit) {
   RUINS.forEach(([x, z], i) => {
     const wall = WALLS[i % 4], roof = ROOFS[(i + 1) % 4], w = 1.6 + (i % 3) * .3;
     s.box(0xa89880, x, .08, z, w * 2 + .4, .16, 2.8);
+    for (let k = 0; k < 16; k++) s.box([0xb0704e, 0xb8a48a, 0x9a9288, 0xa84a34][(i + k) % 4], x - w + ((i + k) * 1.93) % (w * 2), .2 + (k % 3) * .07, z + 1.2 + (k % 5) * .26, .34, .13, .22).rotation.set(.3 * (k % 3 - 1), k * 1.3, .25 * (k % 4 - 1.5));
     // Walls broken off at different heights.
     for (let k = 0; k < 6; k++) { const h = .5 + ((i + k) * 1.37) % 1.9; s.box(wall, x - w + .3 + k * (w * 2 - .6) / 5, h / 2, z - 1.25, (w * 2 - .6) / 5 + .04, h, .22); }
     for (const side of [-1, 1]) for (let k = 0; k < 3; k++) { const h = .4 + ((i + k + side) * .93 + 2) % 1.5; s.box(wall, x + side * w, h / 2, z - .9 + k * .8, .22, h, .8); }

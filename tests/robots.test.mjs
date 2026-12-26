@@ -31,7 +31,7 @@ import { PAD, VALLEY, valleyHeight } from '../stories/robots/valley.js';
 import { AR_FOX_CYCLE, createFoxAR } from '../stories/robots/ar-fox.js';
 import { CARE_POSE } from '../stories/robots/camera.js';
 import { CARE_INTRO, CARE_LAYOUT as C, CARE_STEPS as CS, CHILD_VIEW, PLAYS as CARE_PLAYS, PLAY_CINEMATICS as CARE_CINEMATICS, RAKA_VIEW as CARE_RAKA, careGround } from '../stories/robots/care-scene.js';
-import { PLAYROOM } from '../stories/robots/playroom.js';
+import { STOP } from '../stories/robots/busstop.js';
 import { AR_ROV_CYCLE, createRovAR } from '../stories/robots/ar-rov.js';
 import { OCEAN_POSE } from '../stories/robots/camera.js';
 import { OCEAN_INTRO, OCEAN_LAYOUT as O, OCEAN_STEPS as OS, PLAYS as SEA_PLAYS, PLAY_CINEMATICS as SEA_CINEMATICS, RAKA_VIEW as SEA_RAKA, oceanGround } from '../stories/robots/ocean-scene.js';
@@ -290,7 +290,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 20], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 13], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12], [9, FUN_RAKA, festivalGround, FESTIVAL_POSE, STAGE.front + 16]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, STOP.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 20], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 13], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12], [9, FUN_RAKA, festivalGround, FESTIVAL_POSE, STAGE.front + 16]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -364,8 +364,8 @@ test('drone AR: it takes off, drops the box by parachute and lands', () => {
   assert.ok(high > 2 && drone.position.y < .1 && !box.visible);
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`friend: the cameras stay in the playroom (scale ${scale})`, () => {
-  for (const plan of [CARE_INTRO, CHILD_VIEW, ...Object.values(CARE_CINEMATICS)]) assertCameraClear(plan, careGround, PLAYROOM.front + 9, scale, CARE_POSE);
+for (const scale of [1, PORTRAIT_SCALE]) test(`friend: the cameras stay at the bus stop (scale ${scale})`, () => {
+  for (const plan of [CARE_INTRO, CHILD_VIEW, ...Object.values(CARE_CINEMATICS)]) assertCameraClear(plan, careGround, STOP.front + 9, scale, CARE_POSE);
 });
 
 test('friend: Tobo goes through nothing, the fox hops into the lap and back, and a tap on the child comes close', () => {
