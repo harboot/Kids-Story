@@ -5,6 +5,8 @@ import { HOME_INTRO, HOME_POSE, HOME_STEPS, POWER_CINEMATIC, homeGround } from '
 import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } from '../stories/electricity/hydro-scene.js';
 import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '../stories/electricity/wind-scene.js';
 import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '../stories/electricity/solar-scene.js';
+import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '../stories/electricity/steam-scene.js';
+import { createSteamAR } from '../stories/electricity/ar-steam.js';
 import { createSolarAR } from '../stories/electricity/ar-solar.js';
 import { createWindAR } from '../stories/electricity/ar-wind.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -13,7 +15,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -24,6 +26,8 @@ checkCameraClearance(story.id,[
   {name:'wind demonstration',plan:WIND_CINEMATIC,ground:windGround,pose:WIND_POSE},
   {name:'solar opening',plan:SOLAR_INTRO,ground:solarGround,pose:SOLAR_POSE,reach:36},
   {name:'solar demonstration',plan:SOLAR_CINEMATIC,ground:solarGround,pose:SOLAR_POSE},
+  {name:'steam opening',plan:STEAM_INTRO,ground:steamGround,pose:STEAM_POSE,reach:36},
+  {name:'steam demonstration',plan:STEAM_CINEMATIC,ground:steamGround,pose:STEAM_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -230,4 +234,55 @@ test('Scene 4 AR: automatic PV model with electrical output, soft shadow and red
   assert.ok(bounds.max.y<.85&&bounds.min.y>=-.01);
   const calm=createSolarAR({THREE,reducedMotion:()=>true});
   calm.update(1);assert.ok(calm.object.getObjectByName('Solar lamp bulb').material.emissiveIntensity>2.4);
+});
+
+test('Scene 5: heat, steam, turbine, electricity and water return follow a replayable cycle',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,4);
+  const find=name=>scene.scene.getObjectByName(name);
+  const heater=find('Steam heat indicator'),steam=find('Steam moving to turbine'),runner=find('Steam turbine runner'),shaft=find('Steam common drive shaft'),rotor=find('Steam generator rotor'),indicator=find('Steam electricity indicator'),lamp=find('Steam exhibit lamp'),water=find('Condensed water returning');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  assert.ok(find('Cooling tower water mist').isInstancedMesh);
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.equal(heater.material.emissiveIntensity,0);assert.equal(runner.rotation.x,0);
+    assert.equal(indicator.material.emissiveIntensity,0);assert.equal(steam.visible,false);
+    run(1.7);assert.ok(heater.material.emissiveIntensity>2);
+    assert.equal(runner.rotation.x,0);assert.equal(steam.visible,false);
+    run(2.3);assert.ok(steam.visible);assert.notEqual(runner.rotation.x,0);
+    assert.equal(runner.rotation.x,shaft.rotation.x);assert.equal(runner.rotation.x,rotor.rotation.x);
+    assert.equal(indicator.material.emissiveIntensity,0);assert.equal(water.visible,false);
+    const before=new THREE.Matrix4(),after=new THREE.Matrix4();
+    steam.getMatrixAt(0,before);run(.1);steam.getMatrixAt(0,after);
+    assert.notDeepEqual(before.elements,after.elements);
+    run(STEAM_STEPS.settle-5.1+.2);
+    assert.ok(indicator.material.emissiveIntensity>2.5&&lamp.material.emissiveIntensity>2.4);
+    assert.ok(water.visible);
+  }
+  const heat=scene.tapTargets.find(t=>t.id==='steam-heat');
+  assert.equal(heat.cinematic(),STEAM_CINEMATIC);heat.onTap({});run(1.9);
+  assert.ok(indicator.material.emissiveIntensity<.1);
+  run(8.1);assert.ok(indicator.material.emissiveIntensity>2.5);
+  const condenser=scene.tapTargets.find(t=>t.id==='steam-condenser');
+  condenser.onTap({});run(1);assert.ok(water.visible);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 5 AR: automatic steam cycle, synchronous rotation, water return and shadow',()=>{
+  const {object,update}=createSteamAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  assert.ok(find('AR steam station shadow'));update(1);
+  assert.equal(find('Steam turbine runner').rotation.x,0);
+  for(let i=0;i<9*60;i++)update(1/60);
+  assert.notEqual(find('Steam turbine runner').rotation.x,0);
+  assert.equal(find('Steam turbine runner').rotation.x,find('Steam generator rotor').rotation.x);
+  assert.ok(find('Steam electricity indicator').material.emissiveIntensity>2.5);
+  assert.ok(find('Condensed water returning').visible);
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.55&&bounds.min.y>=-.01);
+  const calm=createSteamAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.equal(calm.object.getObjectByName('Steam turbine runner').rotation.x,0);
+  assert.ok(calm.object.getObjectByName('Steam electricity indicator').material.emissiveIntensity>2.5);
 });

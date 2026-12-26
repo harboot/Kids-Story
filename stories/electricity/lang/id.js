@@ -1,7 +1,7 @@
 export default Object.freeze({
   title: 'Mengenal Perjalanan Listrik',
   canvasLabel: 'Cerita interaktif 3D Mengenal Perjalanan Listrik',
-  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' } },
+  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' } },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Wah, lampu padam, kipas berhenti, dan TV mati. Saat listrik kembali, Niko dan Lumi melihat ruangan hidup lagi. Dari mana listrik itu berasal?',
@@ -14,5 +14,8 @@ export default Object.freeze({
   }, solarpower: {
     title: 'Listrik dari Matahari',
     text: 'Panel surya mengubah sinar matahari langsung menjadi listrik tanpa turbin berputar. Saat awan lewat, listrik yang dihasilkan berkurang. Niko dan Lumi melihat lampu kecil semakin terang ketika matahari muncul!',
+  }, steampower: {
+    title: 'Listrik dari Uap',
+    text: 'Niko dan Lumi melihat bagaimana panas mengubah air menjadi uap. Uap memutar turbin yang terhubung ke generator untuk menghasilkan listrik. Setelah uap mendingin kembali menjadi air, air dapat digunakan lagi!',
   } },
 });

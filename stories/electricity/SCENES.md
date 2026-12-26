@@ -43,10 +43,16 @@
 - `solar-farm.js`: barisan panel di ladang surya, jalan, desa, bukit, awan dan matahari. Awan menutupi matahari saat demonstrasi; daya berkurang ketika cahaya berkurang.
 - `solar-scene.js`: kamera 360°, cinematic dan tap ulang panel memperlihatkan awan lewat, sinar matahari kembali, dan lampu bertambah terang. Inverter, lampu, Niko dan Lumi juga dapat ditap. Memakai musik tema rumah yang sudah ada.
 
+### Scene 5: Power from Steam (`steampower`)
+
+- `steam-model.js`: miniatur simulasi siklus uap tertutup, bukan rancangan ketel tekanan. Pemanas berpendar, air mendidih, aliran uap putih (visualisasi), tiga tingkat runner pada satu poros, rotor generator, indikator listrik, kondensor dan aliran air kembali berwarna biru.
+- `steam-plant.js`: halaman pengunjung di pembangkit, balai turbin, menara pendingin dengan kabut air putih, jalan dan desa. Niko/Lumi di area demonstrasi, tidak mengoperasikan peralatan asli.
+- `steam-scene.js`: cinematic dan tap berulang menunjukkan panas → uap → turbin → listrik → kondensasi. Tiga reaksi tambahan pada turbin, generator, kondensor; kamera 360°. Musik memakai tema air yang sudah ada.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`).
 
 ## Belum dikerjakan
 
-- Scene 5–10 dan halaman Cerita Lengkap.
+- Scene 6–10 dan halaman Cerita Lengkap.

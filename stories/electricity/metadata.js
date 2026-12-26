@@ -14,6 +14,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'solarpower',
   title: 'Power from the Sun',
   text: 'Solar panels turn sunlight directly into electricity, without a spinning turbine. Passing clouds reduce the electricity they make. Niko and Lumi watch the little lamp brighten as the sun comes out!',
+}), Object.freeze({
+  id: 'steampower',
+  title: 'Power from Steam',
+  text: 'Niko and Lumi see how heat turns water into steam. The steam spins a turbine connected to a generator, which makes electricity. After the steam cools back into water, it can be used again!',
 })]);
 
 export const metadata = Object.freeze({
