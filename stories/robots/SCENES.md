@@ -75,6 +75,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 ### Scene 10: The Walking Robot (`humanoid`)
 
 - `walker.js`: robot humanoid (rancangan sendiri). `festival-scene.js` memakai ulang pembuat robot scene 1 sampai 9 sebagai tamu (`GUESTS`).
+- Panggung berdiri di halaman festival malam (`createGrounds`, tanah di `MEADOW` di bawah panggung). Depan panggung (z > 6, |x| < 13) dikosongkan untuk kamera.
 - Satu kaki selalu menapak; tamu tidak saling menembus (jarak diuji).
 
 ### Perbaikan 2026-12-26

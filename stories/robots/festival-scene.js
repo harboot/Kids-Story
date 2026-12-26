@@ -13,6 +13,7 @@ import { createDrone } from './drone.js';
 import { createFestivalFriends } from './festival-friends.js';
 import { SCREENS, STAGE, createFestival } from './festival.js';
 import { createFox } from './fox.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createFarmRobot } from './picker.js';
@@ -64,7 +65,7 @@ const RING = .75;
 const circle = { at(s, out = [0, 0, 0]) { const a = s / RING; out[0] = Math.sin(a) * RING; out[1] = .2; out[2] = Math.cos(a) * RING; return out; } };
 
 export function createFestivalScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, orbitGround: festivalGround, renderScene: scene, intro: FESTIVAL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, framing: { far: FAR }, orbitGround: festivalGround, renderScene: scene, intro: FESTIVAL_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x141a3a, hemisphere: [0xe8e0ff, 0x6a5878, 2.2], sun: { color: 0xfff0d8, intensity: 1.8, position: [-3, 9, 7] } });
   const sound = createStorySound(audio);
