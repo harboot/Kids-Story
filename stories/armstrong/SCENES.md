@@ -21,7 +21,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 ## Modul bersama
 
 - `crowd.js`: pengunjung yang bekerja atau berjalan (ketuk: berhenti dan menyapa); daftarnya di `visitors.js`. `does` menahan satu pose, `habit` untuk pekerjaan tangan.
-- `moon.js`: `createMoonFace` menggambar wajah Bulan (jari-jari 5) di setiap scene; `state.moon` membuatnya mengedip.
+- `moon.js`: `createMoonFace` menggambar wajah Bulan (jari-jari 5) di setiap scene kecuali 8 dan 9; `state.moon` membuatnya mengedip.
 - `model-planes.js`: pesawat model kecil, enam bentuk (`n` memilih bentuk dan warna).
 
 ## Scene
@@ -76,18 +76,20 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ### Scene 8: The Eagle Lands (`eagle`)
 
-- 20 Juli 1969: Eagle melayang di atas batu besar (`BOULDERS`), Neil menunjuk, lalu mendarat di [0, 0] yang rata (`eagleAt`). Jarum bahan bakar turun; layar Houston berisi petugas yang bersorak; Michael di Columbia; kain Wright di kotak.
-- Neil dan Buzz anak dari grup `Eagle cabin` (tinggi `EAGLE.floor`), jadi ikut bergerak bersama pendarat.
+- 20 Juli 1969: Eagle melayang di atas batu besar (`BOULDERS`) lalu mendarat di [0, 0] yang rata (`eagleAt`). Columbia dan bintang jatuh di langit.
+- Pengguna 2026-12-26: bentuk Eagle mengikuti foto NASA (`eagle.js`); isi Eagle tidak diperlihatkan; tanpa petugas NASA/layar Houston; tanpa Bulan bergambar wajah. Bumi = `createSkyEarth` (`earth.js`). Ketukan ada di Eagle.
 
 ### Scene 9: One Small Step (`first-step`)
 
-- 20 Juli 1969, Laut Ketenangan: Neil di teras Eagle, turun tangga menghadap pendarat, melompat kecil ke debu, lalu berjalan meninggalkan jejak (`stepAt`, grup `Step print`). Buzz di kabin.
+- 20 Juli 1969: Neil turun tangga, melompat ke debu, berjalan meninggalkan jejak (`stepAt`, grup `Step print`), lalu menancapkan bendera (`flag.js`).
+- Pengguna 2026-12-26: belum ada benda lain di Bulan; hanya Neil; tanpa Bulan bergambar wajah.
 - Jebakan: `span()` di core tidak dibatasi 0 sampai 1. Kalau dipakai tanpa `smooth`, batasi dulu (`clamp`).
 
 ### Scene 10: Good Night, Moon Friend (`farm`)
 
 - 1970-an, pertanian Neil di Ohio: Neil berjalan ke mahasiswanya, pesawat kertas terbang satu putaran (`planeAt`), lalu Bulan mengedip dan kunang-kunang naik.
 - Pesawat kertas diam dengan hadap `PI / 2`, sama dengan awal dan akhir putarannya, supaya tidak meloncat.
+- Pengguna 2026-12-26: pesawat kertas menutupi kepala Neil; sekarang diam di samping tangannya, rendah dan kecil.
 
 ## Penutup dan AR
 

@@ -19,7 +19,7 @@ import { FARM_INTRO, FARM_POSE, FARM_STEPS as HS, TRICKS as FARM_TRICKS, TRICK_C
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Neil Armstrong and the Friendly Moon" (stories/armstrong/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: Object.fromEntries(['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'eagle', 'first-step', 'farm'].map(id => [id, 'neil'])), scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet|trainer|chute|chief|mechanic-\d+|medic|engineer-[ab]|cameraman|waiter|kid-a|ambulance|balloon|sock|longhorn|armadillo|cap|desk|sky-[abc]|buzz|michael|rocket|spotter|mum|dad-watch|girl-flag|grandpa|photographer|cooler|kid-run|kid-chase|sitter|wagon|van|radio|crab|pelican|boat-\d|gulls|scope|eagle|houston|keepsake|columbia|earth|old-lander|dust|meteor|footprint|flag|rockbox|mirror|tvcam|seismometer|student-[a-f]|cocoa|farmer|runner-[ab]|neighbour|paper-plane|telescope|cow|tractor|campfire|lantern|dog|owl|jar)$/ });
+checkScaleAndTempo(story, { retap: true, main: Object.fromEntries(['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'first-step', 'farm'].map(id => [id, 'neil'])), scenery: /^(dad|plane|dog|picnic|hen|windsock|cow|biplane|car|lemonade|booth|kite|moon|pilot|mechanic|loader|seller|waitress|ticketman|lady|reader|balloons|farmer|flyer|runner|chaser|girl|plane-\d+|bench|lamp|fan|bed|cat|radio|chest|box|globe|mother|sister|brother|bicycle|champ|teacher|druggist|baker|shopper|jar|pump|tractor|stand|icecream|scarecrow|crows|ducks|engine|parked-\d+|sky-\d+|rocketplane|carrier|crew-\d+|engineer-\d+|kid-\d+|lizard|rabbit|weed|joshua|cactus|truck|tanker|radar|jet-\d+|heli|scott|capsule|agena|earth|snack|pencil|photocam|checklist|satellite|weather|glove|sun|comet|trainer|chute|chief|mechanic-\d+|medic|engineer-[ab]|cameraman|waiter|kid-a|ambulance|balloon|sock|longhorn|armadillo|cap|desk|sky-[abc]|buzz|michael|rocket|spotter|mum|dad-watch|girl-flag|grandpa|photographer|cooler|kid-run|kid-chase|sitter|wagon|van|radio|crab|pelican|boat-\d|gulls|scope|eagle|houston|keepsake|columbia|earth|old-lander|dust|meteor|footprint|flag|rockbox|mirror|tvcam|seismometer|student-[a-f]|cocoa|farmer|runner-[ab]|neighbour|paper-plane|telescope|cow|tractor|campfire|lantern|dog|owl|jar)$/ });
 checkMergeSafety(story);
 for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'launch', 'eagle', 'first-step', 'farm']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -259,7 +259,7 @@ test('launch: climbing, the cheering shore and the Moon take turns, and the rock
   }
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`eagle: the cameras clear the boulders and the screen (scale ${scale})`, () => {
+for (const scale of [1, PORTRAIT_SCALE]) test(`eagle: the cameras clear the boulders (scale ${scale})`, () => {
   for (const plan of [EAGLE_INTRO, ...Object.values(EAGLE_CINEMATICS)]) assertCameraClear(plan, openEagleGround, 30, scale, EAGLE_POSE);
 });
 
@@ -274,8 +274,8 @@ test('eagle: the lander glides over the boulders and comes down on the smooth pl
   b.loader.unload();
 });
 
-test('eagle: the fuel, Columbia and the Earth take turns', () => {
-  const b = open(7), hero = b.target('neil');
+test('eagle: a puff, Columbia and the Earth take turns', () => {
+  const b = open(7), hero = b.target('eagle');
   assert.equal(hero.cinematic(), null, 'not during the opening');
   b.run(ES.settle + 1);
   for (const name of [...EAGLE_TRICKS.order, EAGLE_TRICKS.order[0]]) {
@@ -301,7 +301,7 @@ test('first-step: Neil climbs down, steps into the dust and walks out; twice', (
   b.loader.unload();
 });
 
-test('first-step: the hops, the footprint and the Earth take turns', () => {
+test('first-step: the hops, the flag and the Earth take turns', () => {
   const b = open(8), hero = b.target('neil'), neil = b.find('Neil');
   assert.equal(hero.cinematic(), null, 'not during the opening');
   b.run(FS.settle + 1);
