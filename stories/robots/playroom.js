@@ -1,10 +1,10 @@
 // The hospital playroom: warm walls, a big window with rain, a round rug and soft things.
-import { createOutside, sideFrame, wallWithHoles } from './outside.js';
+import { createOutside, sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 export const PLAYROOM = Object.freeze({ half: 7, back: -5.6, front: 7.4, height: 5.4 });
 export const WINDOW = Object.freeze({ x: 0, y: 3, w: 4.6, h: 2.6 });
-/** The window in each side wall: { c, y, w, h } (outside.js). */
+/** The window in each side wall: { c, y, w, h } (core/outside.js). */
 export const SIDE_WINDOW = Object.freeze({ c: 1.2, y: 3, w: 3.4, h: 2.2 });
 
 export function createPlayroom(THREE, scene, kit) {
@@ -42,7 +42,7 @@ export function createRain(THREE, scene, kit) {
 
 /** The hospital garden and the town in the rain, with warm lights in the windows. */
 function createRainyTown(THREE, scene, kit) {
-  const out = createOutside(THREE, scene, kit, { sky: { below: 0x5f7a72, horizon: 0x9fb2c4, above: 0x566a86 }, tints: [0x5f9a68, 0x578f60, 0x68a470, 0x4f8659], edge: 0x7f9a98 }), { own, local } = out, LIT = 0xffdc8a;
+  const out = createOutside(THREE, scene, kit.shapes, { sky: { below: 0x5f7a72, horizon: 0x9fb2c4, above: 0x566a86 }, tints: [0x5f9a68, 0x578f60, 0x68a470, 0x4f8659], edge: 0x7f9a98 }), { own, local } = out, LIT = 0xffdc8a;
   // The garden: a winding path with puddles, benches, flower beds, lamps and a small fountain.
   for (let i = 0; i < 30; i++) own.pipe(0xa8a8b0, 3.4 * Math.sin(i * .24), .02, -7.4 - i * .62, .95, .95, .05, 9);
   for (let i = 0; i < 22; i++) { const x = -15 + (i * 6.7) % 30, z = -8.4 - (i * 3.3) % 15; own.pipe(0x9fc0dc, x, .035, z, .5 + (i % 3) * .25, .5 + (i % 3) * .25, .03, 14); own.pipe(0xc8e0f0, x + .1, .055, z, .22, .22, .02, 12); }

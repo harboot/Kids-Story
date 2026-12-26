@@ -1,11 +1,11 @@
-import { createOutside, sideFrame, wallWithHoles } from './outside.js';
+import { createOutside, sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 // Raka's living room: a doll's house open at the front (+z), windows on the garden and the street, a sofa, a low deck
 // with a ramp on the left (the cleaning robot's "edge") and a rug.
 export const ROOM = Object.freeze({ half: 7.4, back: -6.2, front: 9, height: 6.4 });
 export const DECK = Object.freeze({ left: -7.2, right: -4.3, back: -3.4, front: .2, ramp: 2.6, height: .55 });
-/** The openings in the walls: { c, y, w, h } (outside.js). */
+/** The openings in the walls: { c, y, w, h } (core/outside.js). */
 export const ROOM_WINDOWS = Object.freeze({ back: Object.freeze({ c: .2, y: 3.7, w: 4.2, h: 2.6 }), left: Object.freeze({ c: -1.4, y: 3.8, w: 3.2, h: 2.4 }), right: Object.freeze({ c: 3.4, y: 3.6, w: 3.4, h: 2.6 }) });
 const WALL = 0xffe2bd, TRIM = 0x3fb0a8, WHITE = 0xfffaf0, WOOD = 0xc08a58;
 
@@ -47,7 +47,7 @@ export function createRoom(THREE, scene, kit) {
 
 /** The garden behind the house, the street with the neighbours, the park and the town. */
 function createNeighbourhood(THREE, scene, kit) {
-  const out = createOutside(THREE, scene, kit, { sky: { below: 0x9fcf8a, horizon: 0xffe6c0, above: 0x6fbcf0 }, tints: [0x8fd070, 0x86c868, 0x98d67a, 0x7fc062], edge: 0xa8d49a }), { own, local } = out;
+  const out = createOutside(THREE, scene, kit.shapes, { sky: { below: 0x9fcf8a, horizon: 0xffe6c0, above: 0x6fbcf0 }, tints: [0x8fd070, 0x86c868, 0x98d67a, 0x7fc062], edge: 0xa8d49a }), { own, local } = out;
   // The garden: a picket fence, flower beds, a vegetable patch, a swing and washing on the line.
   for (let i = 0; i < 44; i++) own.box(0xffffff, -17.2 + i * .8, .5, -18, .36, 1, .1); for (const y of [.3, .75]) own.box(0xffffff, 0, y, -18.06, 35, .12, .08);
   for (const side of [-1, 1]) { for (let i = 0; i < 18; i++) own.box(0xffffff, side * 17.6, .5, -17.6 + i * .8, .1, 1, .36); for (const y of [.3, .75]) own.box(0xffffff, side * 17.66, y, -10.8, .08, .12, 14.4); }

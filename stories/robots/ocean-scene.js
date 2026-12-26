@@ -15,7 +15,7 @@ import { createRaka, rakaView } from './raka.js';
 import { ROV, createOctopus, createRov } from './rov.js';
 import { createSeaFriends } from './sea-friends.js';
 import { createSeaLife } from './sea-life.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { createSurface } from './ocean.js';
 import { CRANE, SEA, createSea } from './sea.js';
 import { createTobo } from './tobo.js';

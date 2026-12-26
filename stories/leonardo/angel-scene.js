@@ -6,6 +6,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createAngel } from './angel.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -71,7 +72,7 @@ function createBits(THREE, scene, kit) {
 }
 
 export function createAngelScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'angel'), ...ANGEL_POSE, renderScene: scene, intro: ANGEL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'angel'), ...ANGEL_POSE, framing: { far: FAR }, renderScene: scene, intro: ANGEL_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe0f4, fog: [42, 105], fogColor: 0xd8e4ec, hemisphere: [0xfff6e8, 0x9a6a52, 2], sun: { color: 0xffedc4, intensity: 1.7, position: [-4, 8, 8] } });
   const sound = createStorySound(audio);

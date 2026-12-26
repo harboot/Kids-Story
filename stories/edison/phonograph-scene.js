@@ -5,6 +5,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { createGlim } from './glim.js';
@@ -48,7 +49,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.2, fromPose: true, ab
   keys: [{ t: 1.5, look: [-.2, 1.5, .5], angle: -.16, distance: 3.8, height: .9 }, { t: 3.4, look: [.4, 1.7, .7], angle: .16, distance: 4.6, height: 1 }] });
 
 export function createPhonographScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'phonograph'), ...PHONOGRAPH_POSE, renderScene: scene, intro: PHONOGRAPH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'phonograph'), ...PHONOGRAPH_POSE, framing: { far: FAR }, renderScene: scene, intro: PHONOGRAPH_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ac4e8, fog: [42, 100], fogColor: 0xe4ecf6, hemisphere: [0xfff6ee, 0x9a8a84, 2.15], sun: { color: 0xfff0dc, intensity: 1.55, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound, day: true }), lathe = createLathe(THREE, scene, kit, { sound });

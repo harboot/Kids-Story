@@ -6,6 +6,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -70,7 +71,7 @@ function createPaints(THREE, scene, kit) {
 }
 
 export function createShieldScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shield'), ...SHIELD_POSE, renderScene: scene, intro: SHIELD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shield'), ...SHIELD_POSE, framing: { far: FAR }, renderScene: scene, intro: SHIELD_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a2038, fog: [40, 100], fogColor: 0x3a2c40, hemisphere: [0xffe6c4, 0x6a4a52, 1.9], sun: { color: 0xffb870, intensity: 1.5, position: [-4, 7, 8] } });
   const sound = createStorySound(audio);

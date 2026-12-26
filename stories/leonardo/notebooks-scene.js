@@ -6,6 +6,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -74,7 +75,7 @@ function createBits(THREE, scene, kit) {
 }
 
 export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'notebooks'), ...NOTEBOOKS_POSE, renderScene: scene, intro: NOTEBOOKS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'notebooks'), ...NOTEBOOKS_POSE, framing: { far: FAR }, renderScene: scene, intro: NOTEBOOKS_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x22305c, fog: [45, 110], fogColor: 0x22305c, hemisphere: [0xffe8c8, 0x5a4a6a, 1.6], sun: { color: 0xffc488, intensity: 1.4, position: [-4, 7, 8] } });
   const sound = createStorySound(audio);

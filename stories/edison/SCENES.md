@@ -8,6 +8,8 @@
 
 ## Modul bersama
 - `people.js` (`createPerson`, `LOOKS`, `POSES`), `glim.js` (`createGlim`: `bright`, `fly`), `props.js`, `camera.js` (`thomasPose`).
+- `country.js`: dunia di luar ruangan (Menlo Park untuk scene 5, 6, 7, 10; Port Huron untuk scene 2), dibangun di atas `core/outside.js`.
+- Depan ruangan (z > -2, |x| < 15) dikosongkan untuk kamera.
 
 ## Scene
 ### Scene 1: Sitting on Eggs (`eggs`)

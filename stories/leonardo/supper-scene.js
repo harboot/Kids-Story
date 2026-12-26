@@ -6,6 +6,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -68,7 +69,7 @@ function createBrush(THREE, scene, kit) {
 }
 
 export function createSupperScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'supper'), ...SUPPER_POSE, renderScene: scene, intro: SUPPER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'supper'), ...SUPPER_POSE, framing: { far: FAR }, renderScene: scene, intro: SUPPER_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { sun } = setupSceneLighting(THREE, scene, { sky: HOURS[3].sky, fog: [45, 110], fogColor: HOURS[3].sky, hemisphere: [0xfff0dc, 0x8a6a58, 1.8], sun: { color: HOURS[3].sun, intensity: HOURS[3].power, position: [-5, 7, 8] } });
   const sound = createStorySound(audio);

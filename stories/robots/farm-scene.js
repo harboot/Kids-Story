@@ -9,7 +9,7 @@ import { closeUps } from './close-ups.js';
 import { FARM_POSE } from './camera.js';
 import { createFarmFriends } from './farm-friends.js';
 import { createFarm } from './farm.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { PICKER, RACK, createBed, createBerry, createFarmRobot, createStalk } from './picker.js';

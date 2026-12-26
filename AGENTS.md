@@ -116,6 +116,7 @@ The Three Little Pigs is the example to match).
   edge of the ground and no flat sky board behind the set.
 - An interior has a world outside: real openings (windows, a door, the open front) with land,
   trees or a street beyond them, also where a turned camera sees past the walls.
+  Build it with `core/outside.js` (`wallWithHoles`, `createOutside`).
 - A camera limited to the front (`turnLimit`) is for interiors and never a reason to leave
   the surroundings out.
 - Scenery stays out of the camera's way (the scene's ground function) and is cheap: instanced

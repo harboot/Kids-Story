@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { BENCH_TOP, createBulb } from './bulb.js';
 import { thomasPose } from './camera.js';
@@ -49,7 +50,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, ab
   keys: [{ t: 1.4, look: [0, 1.7, .4], angle: -.14, distance: 3.4, height: .7 }, { t: 3.6, look: [0, 2.8, -.6], angle: .12, distance: 7.4, height: .8 }] });
 
 export function createJubileeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jubilee'), ...JUBILEE_POSE, renderScene: scene, intro: JUBILEE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jubilee'), ...JUBILEE_POSE, framing: { far: FAR }, renderScene: scene, intro: JUBILEE_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x10163a, fog: [42, 100], fogColor: 0x2a2c54, hemisphere: [0xc8c4e8, 0x5a4a48, 1.7], sun: { color: 0xffe0b8, intensity: .9, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound, supper: false });

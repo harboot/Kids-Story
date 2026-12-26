@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { CELLAR, TABLE_TOP, cellarGround, createCellar, createLabTable } from './cellar.js';
@@ -45,7 +46,7 @@ export const BREW_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, abs
   keys: [{ t: 1.6, look: [1.3, 1.6, 0], angle: -.18, distance: 3.9, height: 1 }, { t: 3.6, look: [1, 1.8, 0], angle: .1, distance: 4.2, height: .7 }] });
 
 export function createCellarScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cellar'), ...CELLAR_POSE, renderScene: scene, intro: CELLAR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cellar'), ...CELLAR_POSE, framing: { far: FAR }, renderScene: scene, intro: CELLAR_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 100], fogColor: 0xe8e0d0, hemisphere: [0xfff2e0, 0x8a6a54, 2.1], sun: { color: 0xffe4b8, intensity: 1.6, position: [3, 7, 9] } });
   const room = createCellar(THREE, scene, kit, { sound }), table = createLabTable(THREE, scene, kit, { sound });

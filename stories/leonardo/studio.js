@@ -1,4 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
+import { sideFrame, wallWithHoles } from '../../core/outside.js';
+import { createCountry } from './country.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 
 // Leonardo's room in the evening, a doll's house whose front is open (+z): a plank floor,
@@ -7,6 +9,8 @@ import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 export const ROOM = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 7.2 });
 export const WINDOW = Object.freeze({ x: -2.4, y: 3.5, w: 2.6, h: 2.4 });
 export const DOOR = Object.freeze({ x: -5.6 });
+/** The windows in each side wall: { c, y, w, h } (core/outside.js). */
+const SIDE_WINDOWS = Object.freeze([Object.freeze({ c: 1.55, y: 3.9, w: 2.2, h: 2.4 }), Object.freeze({ c: 4.65, y: 3.9, w: 2.2, h: 2.4 })]);
 
 export function createStudio(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Studio'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T } = ROOM;
@@ -17,18 +21,14 @@ export function createStudio(THREE, scene, kit) {
 
   const wall = (tint, x, y, z, w, h, d) => own.box(tint, x, y, z, w, h, d), { x: wx, y: wy, w: ww, h: wh } = WINDOW, left = wx - ww / 2, right = wx + ww / 2, low = wy - wh / 2, high = wy + wh / 2;
   wall(0xc8a880, (-H + left) / 2, T / 2, B - .2, left + H, T, .4); wall(0xc8a880, (H + right) / 2, T / 2, B - .2, H - right, T, .4); wall(0xc8a880, wx, low / 2, B - .2, ww, low, .4); wall(0xc8a880, wx, (high + T) / 2, B - .2, ww, T - high, .4);
-  for (const s of [-1, 1]) { wall(0xb89870, s * (H + .2), T / 2, (B + F) / 2, .4, T, F - B); for (let z = B + .2; z < F; z += 3.1) wall(0x5a3820, s * (H - .06), T / 2, z, .2, T, .3); }
+  for (const s of [-1, 1]) { { const x = s * (H + .2); wallWithHoles(own, 0xb89870, 'z', { at: x, from: B, to: F, height: T, holes: SIDE_WINDOWS }); for (const hole of SIDE_WINDOWS) sideFrame(own, 0x5a3820, x, hole); } for (let z = B + .2; z < F; z += 3.1) wall(0x5a3820, s * (H - .06), T / 2, z, .2, T, .3); }
   wall(0x5a3820, 0, T - .1, B + .15, H * 2, .3, .4);
   // Stones that show through the plaster.
   const stones = createInstances(THREE, room, 'Wall stones', kit.box, lambert(THREE, 0xffffff), 90);
   for (let i = 0; i < 90; i++) { let x = -H + .5 + (2 * H - 1) * chance(i + 2), y = .3 + (T - .8) * chance(i + 41); if (Math.abs(x - wx) < ww / 2 + .5 && Math.abs(y - wy) < wh / 2 + .5) y = .4; stones.put(i, [x, y, B + .01], [.35 + .3 * chance(i), .2 + .12 * chance(i + 8), .04]); stones.color(i, [0xb09070, 0xd8bc94, 0xa88868][i % 3]); }
-  // Window frame and sill; beyond it the sunset, the hills, cypresses and first stars.
+  // Window frame and sill; beyond it the country in the evening (country.js).
   for (const x of [left, wx, right]) wall(0x5a3820, x, wy, B + .08, x === wx ? .09 : .2, wh + .2, .16); for (const y of [low, wy, high]) wall(0x5a3820, wx, y, B + .1, ww + .2, y === wy ? .09 : .2, .16); wall(0x7a5030, wx, low - .13, B + .3, ww + .6, .12, .55);
-  const flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
-  for (const [tint, y, h] of [[0xf8a860, 3, 2.4], [0xd8707a, 5, 1.8], [0x5a4a8a, 7.6, 3.4]]) kit.mesh(new THREE.PlaneGeometry(14, h), flat(tint), wx - 1, y, B - 3, 1, 1, 1, room).name = 'Evening sky';
-  kit.mesh(new THREE.CircleGeometry(.55, 24), flat(0xffe08a), wx - .5, 3.6, B - 2.9, 1, 1, 1, room).name = 'Setting sun';
-  for (let i = 0; i < 9; i++) own.ball([0x3f6a4a, 0x52804a, 0x2f5a44][i % 3], wx - 4 + i, 1.4 + .4 * chance(i), B - 2.4 + .1 * (i % 3), 1, .9 + .5 * chance(i + 3), .3);
-  for (let i = 0; i < 6; i++) own.cone(0x1f3a2a, wx - 2.4 + i * .9, 2.5 + .3 * chance(i + 7), B - 2, .18, 1.2, 6);
+  createCountry(THREE, scene, kit, 'evening');
   // The door in its stone arch.
   own.box(0x6a4428, DOOR.x, 1.55, B + .04, 1.7, 3.1, .08); for (const s of [-1, 0, 1]) own.box(0x4a2e1c, DOOR.x + s * .45, 1.55, B + .09, .05, 3, .02); own.ball(0xf0c860, DOOR.x + .55, 1.5, B + .12, .09);
   for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI; own.box(i % 2 ? 0xe0cca8 : 0xc8b490, DOOR.x + Math.sin(a) * 1.05, 3.05 + Math.cos(a) * .55, B + .1, .34, .3, .14); }

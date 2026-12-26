@@ -9,7 +9,7 @@ import { closeUps } from './close-ups.js';
 import { CARE_POSE } from './camera.js';
 import { SEAT, createChild } from './child.js';
 import { createFox } from './fox.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';

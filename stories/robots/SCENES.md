@@ -22,7 +22,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - `props.js`: pakai `createKit`, bukan `createSceneKit` langsung. `room.js` dan `friends.js`: ruang keluarga Raka.
 
-- `outside.js`: dunia di luar ruangan scene 1, 2, 3, 4 dan 6 (`wallWithHoles` = dinding berlubang jendela, `createOutside` = langit, tanah, rumah, pohon, mobil). Tanah di `LAND`, di bawah lantai. Jangan menutup jendela dengan papan langit.
+- `core/outside.js`: dunia di luar ruangan scene 1, 2, 3, 4 dan 6 (`wallWithHoles` = dinding berlubang jendela, `createOutside` = langit, tanah, rumah, pohon, mobil). Tanah di `LAND`, di bawah lantai. Jangan menutup jendela dengan papan langit.
 - Ruang di depan ruangan (z > 0, |x| < 14) dikosongkan untuk kamera.
 
 ## Scene
@@ -89,7 +89,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - Kamera (`close-ups.js`): tampilan awal berpusat pada robot; klik robot = kamera dekat yang mengikuti robot sampai permainan selesai. Permainan minimal 10 detik (yang lebih pendek diputar lebih pelan), tidak pernah dipercepat. Kalau jalur robot berubah, perbarui `path` di sana.
 
-- Peta luas (`horizon.js`: kubah langit + tanah sampai cakrawala, `framing.far`): scene 7 di laut lepas dangkal (`ocean.js`: dasar pasir, karang, pulau, permukaan air bergerak), scene 8 satu desa runtuh (`ruins-far.js`).
+- Peta luas (`core/outside.js`: kubah langit + tanah sampai cakrawala, `framing.far`): scene 7 di laut lepas dangkal (`ocean.js`: dasar pasir, karang, pulau, permukaan air bergerak), scene 8 satu desa runtuh (`ruins-far.js`).
 - Scene 6: rubah diberi sendi, cincin leher, jahitan logam, dan antena. AR tanpa bantal.
 - Tinggi kamera di `close-ups.js` dihitung dari titik yang dilihat.
 

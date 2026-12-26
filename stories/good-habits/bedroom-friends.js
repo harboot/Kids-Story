@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createDome } from '../../core/outside.js';
 import { smooth } from '../../core/story-timeline.js';
 import { ROOM } from './bedroom.js';
 import { QUILT } from './momo.js';
@@ -25,7 +26,7 @@ export function createBedroomFriends(THREE, scene, kit, { sound = () => {}, nigh
   const eyes = (ball, x, y, z, r) => { for (const s of [-1, 1]) { ball(INK, s * x, y, z, r, r * 1.2, r * .7); ball(0xffffff, s * x - r * .25, y + r * .4, z + r * .6, r * .32); } };
 
   // The morning sky and the sunbeam on the floor follow the sun.
-  const dawn = new THREE.Color(night ? 0x26306a : 0xff9a6a), day = new THREE.Color(0xa8e0ff), sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), flat(0xa8e0ff)); sky.name = 'Morning sky'; sky.position.set(-1, 5, -18); scene.add(sky);
+  const dawn = new THREE.Color(night ? 0x26306a : 0xff9a6a), day = new THREE.Color(0xa8e0ff), sky = createDome(THREE, scene, { below: 0xffffff, horizon: 0xffffff, above: 0xb8ccff, split: 14, name: 'Morning sky' });
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: night ? 0xc8d8ff : 0xfff0b0, transparent: true, opacity: .3, depthWrite: false })); beam.name = 'Sunbeam'; beam.position.set(-1.1, .062, -3.2); beam.scale.set(4, 1, 3.6); scene.add(beam);
   const clouds = [[-6, 6.4, 1.1], [2.4, 7.4, .9], [7, 5.4, 1.2]].map(([x, y, size]) => { const one = addGroup(THREE, scene, 'Sky cloud', x, y, -16.5); for (const [d, up, r] of [[-1, 0, .7], [0, .25, 1], [1, 0, .75]]) mesh(kit.round, flat(night ? 0x56649c : 0xfff4ec), d * size, up * size, 0, r * size, r * .6 * size, .1, one); return { one, x }; });
 

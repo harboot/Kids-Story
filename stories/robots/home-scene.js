@@ -10,7 +10,7 @@ import { closeUps } from './close-ups.js';
 import { HOME_POSE } from './camera.js';
 import { createCat } from './cat.js';
 import { SPOTS, createRoomFriends } from './friends.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';

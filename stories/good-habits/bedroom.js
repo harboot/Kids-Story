@@ -1,13 +1,17 @@
 import { addGroup } from '../../core/geometry.js';
+import { sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
+import { createVillage } from './village.js';
 
 // Kirana's room: a doll's house whose front is open (+z). A wide window over the garden, walls
 // with clouds, a high ceiling with beams, shelves, pictures and a big round rug.
 export const ROOM = Object.freeze({ half: 7.4, back: -6, front: 9, height: 6.4 });
 export const WINDOW = Object.freeze({ x: -1.2, y: 3.3, w: 4.6, h: 3 });
 const PAPER = 0xffdcb8, CLOUD = 0xffecd4, WHITE = 0xfffaf0, WOOD = 0xc08a58, TRIM = 0x6fb8a8;
+/** The window in each side wall: { c, y, w, h } (core/outside.js). */
+const SIDE_WINDOW = Object.freeze({ c: 4.7, y: 3.5, w: 3, h: 2.5 });
 
-export function createBedroom(THREE, scene, kit) {
+export function createBedroom(THREE, scene, kit, { night = false } = {}) {
   const room = addGroup(THREE, scene, 'Bedroom'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T } = ROOM, wall = own.box;
   const flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
   // Planks, and a rug like a big flower.
@@ -23,7 +27,7 @@ export function createBedroom(THREE, scene, kit) {
   const cloud = (x, y, z, side) => { for (const [d, up, r] of [[-.26, 0, .2], [0, .08, .28], [.27, 0, .19]]) side ? own.ball(CLOUD, x, y + up, z + d, .02, r * .8, r) : own.ball(CLOUD, x + d, y + up, z, r, r * .8, .02); };
   for (const [x, y] of [[-6.3, 5.2], [-4.6, 4.1], [-6.6, 3], [-4.3, 5.6], [2, 5.4], [3.6, 4.2], [5, 5.5], [6.4, 4.4], [1.9, 3.4]]) cloud(x, y, B + .02);
   for (const s of [-1, 1]) {
-    wall(PAPER, s * (H + .2), T / 2, (B + F) / 2, .4, T, F - B); for (let i = 0; i < 14; i++) cloud(s * (H - .01), 1.9 + 3.8 * chance(i + 5), B + .8 + i, true);
+    wallWithHoles(own, PAPER, 'z', { at: s * (H + .2), from: B, to: F, height: T, holes: [SIDE_WINDOW] }); sideFrame(own, WHITE, s * (H + .2), SIDE_WINDOW); for (let i = 0; i < 14; i++) { const y = 1.9 + 3.8 * chance(i + 5), z = B + .8 + i; if (Math.abs(z - SIDE_WINDOW.c) > 2.2 || Math.abs(y - SIDE_WINDOW.y) > 1.7) cloud(s * (H - .01), y, z, true); }
     wall(WHITE, s * (H - .05), .5, (B + F) / 2, .1, 1, F - B); wall(TRIM, s * (H - .08), 1.04, (B + F) / 2, .18, .1, F - B); wall(WHITE, s * (H - .06), T - .15, (B + F) / 2, .16, .3, F - B);
   }
   wall(WHITE, 0, .5, B + .05, H * 2, 1, .1); wall(TRIM, 0, 1.04, B + .08, H * 2, .1, .18); wall(WHITE, 0, T - .15, B + .06, H * 2, .3, .16);
@@ -34,7 +38,8 @@ export function createBedroom(THREE, scene, kit) {
   own.pipe(WOOD, wx, high + .3, B + .34, .05, .05, ww + 2.6, 8).rotation.z = Math.PI / 2;
   for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) own.pipe(i % 2 ? 0x8fd4c8 : 0x7ac8ba, wx + s * (ww / 2 + .1 + i * .22), wy + .05, B + .32, .13, .16, wh + .6, 7); wall(0xffd24a, wx + s * (ww / 2 + .55), wy - .35, B + .48, 1.15, .12, .04); }
 
-  // Outside: hills, coconut palms, a field, the neighbour's red roof and a fence for the rooster.
+  createVillage(THREE, scene, kit, night ? 'night' : 'dawn');
+  // Close outside: hills the sun rises behind, coconut palms, a field, the neighbour's red roof and a fence for the rooster.
   for (const [x, r, tint] of [[-9, 6, 0x9ac47a], [-1, 5.4, 0x8abb70], [8, 6.4, 0xa4cc80]]) own.ball(tint, x, -2.4, B - 10, r, 4.4, 1);
   own.ball(0x76b060, -2, -2.8, B - 5, 12, 3.4, 2.4);
   own.box(0xfff0d8, -6.8, 1.3, B - 5.4, 2.4, 1.8, 1); own.cone(0xd8644a, -6.8, 2.8, B - 5.4, 2.1, 1.3, 4).rotation.y = Math.PI / 4; own.box(0x7ac4e0, -6.8, 1.4, B - 4.88, .5, .6, .03);

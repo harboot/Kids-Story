@@ -5,6 +5,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { bathGround, createBathroomFriends } from './bathroom-friends.js';
 import { createBathroom } from './bathroom.js';
@@ -54,7 +55,7 @@ const TEETH = [[0, .66, 1.17], [1, .66, .5]], HAIR = [[.1, 1.72, .3], [1, 1.24, 
 const MOUTH = { up: .07, ahead: .24 }; // Kirana's mouth: above her neck joint, in front of her
 
 export function createBrushScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brush'), ...BRUSH_POSE, renderScene: scene, intro: BRUSH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brush'), ...BRUSH_POSE, framing: { far: FAR }, renderScene: scene, intro: BRUSH_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xc4ecf6, hemisphere: [0xf8feff, 0xa8ccd4, 2.25], sun: { color: 0xfff4dc, intensity: 1.9, position: [-4, 8, 7] } });
   const sound = createStorySound(audio);

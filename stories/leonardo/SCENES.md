@@ -24,6 +24,8 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `kite.js`: burung elang layang-layang (`flap`); scene yang mengatur posisinya.
 - `sky.js`: kubah langit dan awan.
 - `hills.js` (`createHills`, `hillAt`, `streamAt`), `hills-friends.js` (benda ketuk; bagian yang bergerak sendiri dibungkus group agar tidak digabung).
+- `country.js`: kota dan bukit di luar ruangan scene 2, 3, 6 dan 7 (`day`, `evening`, `night`, `painting`). Scene 6 mewarnai langitnya sendiri, jadi tanpa kubah langit.
+- Depan ruangan (z > -2, |x| < 15) dikosongkan untuk kamera.
 
 ## Scene
 

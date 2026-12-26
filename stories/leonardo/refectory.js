@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createCountry } from './country.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createPropSet, createReaction, createInstances, lambert, shapesOf } from './props.js';
 
@@ -15,6 +16,7 @@ export function createRefectory(THREE, scene, kit) {
   const tiles = createInstances(THREE, room, 'Floor tiles', kit.box, lambert(THREE, 0xffffff), 15 * 14);
   for (let i = 0; i < 15; i++) for (let j = 0; j < 14; j++) { const n = i * 14 + j; tiles.put(n, [-H + .6 + i * 1.2, -.1, B + .6 + j * 1.2], [1.16, .2, 1.16]); tiles.color(n, (i + j) % 2 ? 0xc4754c : 0xe0b480); }
   own.box(0xf0dcb4, 0, T / 2, B - .25, H * 2 + .8, T, .5);
+  createCountry(THREE, scene, kit, 'painting');
   // Side walls with two tall windows each.
   for (const s of [-1, 1]) {
     const x = s * (H + .2), wall = (y, z, h, d) => own.box(0xe8cc9c, x, y, z, .4, h, d);
