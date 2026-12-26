@@ -50,7 +50,7 @@ const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
 
 /** A camera key with the drone at `p` in the middle. */
-const on = (t, [x, y, z], angle = 0, distance = 7.4, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(2.4, y + rise) });
+const on = (t, [x, y, z], angle = 0, distance = 7.4, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(rise, 2.6 - y) });
 const PARCEL_SHOT = [L.drop[0], 2.6, L.drop[1]];
 const SHOTS = closeUps('drone', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;

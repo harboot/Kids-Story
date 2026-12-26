@@ -1,5 +1,6 @@
 // The yard after the storm: a fallen wooden shed with one low gap, the tape visitors stay
 // behind, and pipes to slither between.
+import { createRuinedVillage } from './ruins-far.js';
 export const YARD = Object.freeze({ half: 8, back: -6.4, front: 7 });
 export const GAP = Object.freeze({ z: -1.8, half: .62, height: .95 });
 export const POLE = Object.freeze([-3.6, .5]);
@@ -9,11 +10,8 @@ const WOOD = [0xc08a58, 0xa8744a, 0xd9a566];
 
 export function createRuins(THREE, scene, kit) {
   const hall = kit.group(scene, 'Yard'), own = kit.shapes(kit.group(hall, 'Yard parts', .0037, .0023, .0029)), { half: H, back: B, front: F } = YARD;
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) own.box((i + j) % 2 ? 0x8fae5a : 0x97b662, -H + .89 + i * 1.78, -.15, B + .84 + j * 1.675, 1.77, .3, 1.66);
+  createRuinedVillage(THREE, hall, kit);
   own.box(0xb8936a, 0, .008, -2.8, 6.6, .02, 4.2);
-  // An evening sky and the far trees.
-  own.box(0xf2a56a, 0, 2.2, B - .2, H * 2, 4.4, .4); own.box(0xb06a8a, 0, 5, B - .2, H * 2, 1.4, .4); own.ball(0xffd26a, -5, 2.8, B + .02, .8, .8, .05);
-  for (let i = 0; i < 9; i++) own.ball(i % 2 ? 0x4f7a4a : 0x5f8a52, -7.4 + i * 1.85, .5, B + .25, 1.1, 1 + (i % 3) * .35, .2);
   // The shed: walls of planks to the left and right of the gap, the roof slumped at the back.
   for (const side of [-1, 1]) {
     for (let i = 0; i < 5; i++) own.box(WOOD[i % 3], side * (GAP.half + .25 + i * .42), .55 - i * .02, GAP.z - (i % 2) * .08, .36, 1.1 + (i % 3) * .22, .14).rotation.z = side * (i % 2 ? .12 : -.06);

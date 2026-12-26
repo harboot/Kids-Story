@@ -1,18 +1,15 @@
-// The sea seen from the side: the boat at the top, water that gets darker going down (the
-// back wall and sides), and the seabed with sand, rocks and weeds.
-export const SEA = Object.freeze({ half: 8, back: -5.4, front: 5.4, surface: 6.2, deck: 6.75 });
+// The shallow sea far from land: the boat on top of the water, and the seabed below.
+import { createOcean } from './ocean.js';
+export const SEA = Object.freeze({ half: 8, back: -5.4, front: 5.4, surface: 4.6, deck: 5.15 });
 export const BOAT = Object.freeze({ x: -3.8, z: -3.6, halfX: 2.7, halfZ: 1.3 });
 /** The top of the crane: the robot's cable hangs from here. */
-export const CRANE = Object.freeze([-.2, 8.4, -1.2]);
-const BANDS = [0x0b1c3f, 0x0f2a56, 0x123a70, 0x17508c, 0x1f6aa8, 0x2f88c4];
+export const CRANE = Object.freeze([-.2, 6.8, -1.2]);
 
 export function createSea(THREE, scene, kit) {
-  const hall = kit.group(scene, 'Sea'), own = kit.shapes(kit.group(hall, 'Sea parts', .0037, .0023, .0029)), { half: H, back: B, front: F, surface: T, deck: D } = SEA;
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) own.box((i + j) % 2 ? 0xc9b08a : 0xbfa680, -H + 1 + i * 2, -.15, B + .9 + j * 1.8, 1.99, .3, 1.79);
-  BANDS.forEach((tint, i) => { const y = (i + .5) * T / BANDS.length, h = T / BANDS.length; own.box(tint, 0, y, B - .2, H * 2 + .4, h, .4); for (const side of [-1, 1]) own.box(tint, side * (H + .2), y, (B + F) / 2, .4, h, F - B); });
-  own.box(0x9fdcff, 0, T + 2, B - .25, H * 2 + .4, 4, .4);
-  for (let i = 0; i < 26; i++) own.ball(i % 2 ? 0x6fc4ee : 0xbfe8ff, -H + .3 + i * .62, T, B + .1 + (i % 3) * .08, .42, .13, .18);
-  for (const [x, z, r, h] of [[-6.6, -4, 1.3, 1.5], [6.4, -4.2, 1.5, 2], [3.9, -3.9, 1, 1.2], [-1.4, -4.4, 1.2, .9]]) own.ball(0x4a5a72, x, 0, z, r, h, r * .8);
+  const hall = kit.group(scene, 'Sea'), own = kit.shapes(kit.group(hall, 'Sea parts', .0037, .0023, .0029)), { surface: T, deck: D } = SEA;
+  createOcean(THREE, hall, kit, T);
+  // Rocks and weeds near the story.
+  for (const [x, z, r, h] of [[-6.6, -4, 1.3, 1.1], [6.4, -4.2, 1.5, 1.5], [3.9, -3.9, 1, .9], [-1.4, -4.4, 1.2, .7]]) own.ball(0x6a7a92, x, 0, z, r, h, r * .8);
   for (let i = 0; i < 16; i++) { const x = -7.4 + (i * 4.37) % 14.8, z = -4.8 + (i % 3) * .35; for (let k = 0; k < 5; k++) own.ball(i % 2 ? 0x2f8a5a : 0x3fa86a, x + Math.sin(k * 1.7 + i) * .14, .2 + k * .28, z, .11, .22, .07); }
   // The boat: hull, deck, cabin, rail and the crane that lets the robot down.
   const { x, z, halfX: w, halfZ: d } = BOAT;

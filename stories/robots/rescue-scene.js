@@ -6,6 +6,7 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
+import { FAR } from './horizon.js';
 import { RESCUE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { metadata } from './metadata.js';
@@ -63,7 +64,7 @@ export const RESCUE_INTRO = Object.freeze({
 });
 
 export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, orbitGround: rescueGround, renderScene: scene, intro: RESCUE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR }, orbitGround: rescueGround, renderScene: scene, intro: RESCUE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8a5a7a, hemisphere: [0xffe0c8, 0x6a6a88, 2.2], sun: { color: 0xffb878, intensity: 1.9, position: [-6, 6, 5] } });
   const sound = createStorySound(audio);
