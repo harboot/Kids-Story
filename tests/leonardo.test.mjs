@@ -4,10 +4,11 @@ import story from '../stories/leonardo/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/leonardo/music.js';
 import { HILLS_INTRO, HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } from '../stories/leonardo/hills-scene.js';
+import { SHIELD_INTRO, SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -47,6 +48,39 @@ test('hills: flying, drawing and the butterflies take turns, and everything is p
 
 test('hills: within the phone budget', () => {
   const b = open(), cost = measureScene(b.scene.scene);
-  console.log(cost);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`shield: the cameras clear the walls, the easel and everybody (scale ${scale})`, () => {
+  for (const plan of [SHIELD_INTRO, ...Object.values(SHIELD_CINEMATICS)]) assertCameraClear(plan, shieldGround, 20, scale, SHIELD_POSE);
+});
+
+test('shield: Father comes in, jumps, and the room settles; twice', () => {
+  const b = open(1), boy = b.find('Leonardo'), father = b.find('Father Piero');
+  for (let play = 0; play < 2; play++) {
+    b.run(.1); assert.ok(!father.visible, 'Father is not there yet');
+    b.run(SS.settle + .2);
+    assert.ok(father.visible && Math.hypot(boy.position.x, boy.position.z) < .02 && !b.find('Paint brush').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('shield: the roar, painting and the colours take turns, and everything is put away', () => {
+  const b = open(1), hero = b.target('painter');
+  b.run(SS.settle + 1);
+  for (const name of [...SHIELD_TRICKS.order, SHIELD_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), SHIELD_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(b.find('Colour blob').visible, name === 'colours', name);
+    b.run(SHIELD_TRICKS[name].end - 3 + .1); assert.ok(!b.find('Colour blob').visible && !b.find('Paint brush').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('shield: within the phone budget', () => {
+  const b = open(1), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });
