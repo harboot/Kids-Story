@@ -43,13 +43,18 @@ import { RESCUE_POSE } from '../stories/robots/camera.js';
 import { PLAYS as YARD_PLAYS, PLAY_CINEMATICS as YARD_CINEMATICS, RAKA_VIEW as YARD_RAKA, RESCUE_INTRO, RESCUE_LAYOUT as R, RESCUE_STEPS as RS, rescueGround } from '../stories/robots/rescue-scene.js';
 import { GAP, PIPES, POLE, YARD } from '../stories/robots/ruins.js';
 import { SNAKE } from '../stories/robots/snake.js';
+import { AR_ROVER_CYCLE, createRoverAR } from '../stories/robots/ar-rover.js';
+import { MARS_POSE } from '../stories/robots/camera.js';
+import { MARS_INTRO, MARS_LAYOUT as M, MARS_STEPS as MS, PLAYS as RED_PLAYS, PLAY_CINEMATICS as RED_CINEMATICS, RAKA_VIEW as RED_RAKA, marsGround } from '../stories/robots/mars-scene.js';
+import { EARTH, MARS } from '../stories/robots/mars.js';
+import { ROVER } from '../stories/robots/rover.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle|tree|barrel|truck|pond|lantern)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle|tree|barrel|truck|pond|lantern|spire|crater|devil|globe|console)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
@@ -59,6 +64,7 @@ checkColorMerge(story, 'drone');
 checkColorMerge(story, 'friend');
 checkColorMerge(story, 'ocean');
 checkColorMerge(story, 'rescue');
+checkColorMerge(story, 'mars');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -277,7 +283,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 16], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 9]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 16], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 9], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -447,4 +453,33 @@ test('rescue AR: the snake slithers round its post', () => {
   object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
   let last = head.position.clone();
   for (let i = 0; i < AR_SNAKE_CYCLE * 30 * 2; i++) { update(1 / 30); assert.ok(head.position.distanceTo(last) < .2, `jump at ${i / 30}`); last = head.position.clone(); }
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`mars: the cameras stay above the sand and the control room (scale ${scale})`, () => {
+  for (const plan of [MARS_INTRO, ...Object.values(RED_CINEMATICS)]) assertCameraClear(plan, marsGround, MARS.front + 16, scale, MARS_POSE);
+});
+
+test('mars: only the robot is on Mars; Raka and Tobo stay on Earth', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name);
+  const rover = find('Rover'), drill = find('Rover drill'), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const watch = (seconds, when) => { let far = 0; for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    const label = `${when} ${(i / 60).toFixed(2)}`;
+    assert.ok(rover.position.x >= M.home[0] - .01 && rover.position.x < MARS.half - ROVER.back, `${label}: the robot at ${rover.position.x}`);
+    assert.ok(drill.position.y >= ROVER.down - .001, `${label}: the drill through the rock`);
+    for (const who of ['Raka', 'Tobo']) { const p = find(who).position; assert.ok(Math.abs(p.x - EARTH.x) < EARTH.halfX && Math.abs(p.z - EARTH.z) < EARTH.halfZ, `${who} stays on Earth`); }
+    far = Math.max(far, rover.position.x);
+  } return far; };
+  watch(MS.settle + 1, 'opening');
+  assert.ok(Math.abs(rover.position.x - M.home[0]) < .01 && find('Screen photo').visible && !find('Dream Tobo').visible);
+  for (const name of RED_PLAYS.order) { assert.equal(target('robot').cinematic(), RED_CINEMATICS[name]); target('robot').onTap({}); const far = watch(RED_PLAYS[name].end + .5, name); if (name === 'tracks') assert.ok(far > 6); }
+  loader.unload();
+});
+
+test('mars AR: the robot drills, stows a tube and rolls back', () => {
+  const { object, update } = createRoverAR({ THREE }), rover = object.getObjectByName('AR roller'), drill = object.getObjectByName('AR roller drill');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  let low = drill.position.y, far = 0, last = rover.position.z;
+  for (let i = 0; i < AR_ROVER_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(Math.abs(rover.position.z - last) < .1); last = rover.position.z; low = Math.min(low, drill.position.y); far = Math.min(far, last); }
+  assert.ok(low < .4 && far < -1 && Math.abs(last) < .01);
 });
