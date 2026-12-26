@@ -6,6 +6,8 @@ import { TAU, clamp01 } from './props.js';
 // basket. It reaches toward its own +z. Also the strawberries and their raised bed.
 export const PICKER = Object.freeze({ half: .6, back: .5, front: .82, rest: .5, reach: .88, basket: Object.freeze([0, .42, .56]) });
 export const BED = Object.freeze({ depth: 1, top: 1.2, berry: .8 });
+/** The high rack: the berries hang under it, and the robot is seen below. */
+export const RACK = Object.freeze({ top: 2.6, berry: 1.45, post: .3 });
 const WHITE = 0xf6f7fa, BODY = 0x4db06a, DARK = 0x333b49, BLACK = 0x1d222b, STEEL = 0xb4c0d0, SOFT = 0xffb6a0, RED = 0xe8383f, LEAF = 0x3f9e4a, WOOD = 0xc08a58;
 
 export function createFarmRobot(THREE, parent, kit, { name = 'Farm robot', hitArea = true } = {}) {
@@ -80,11 +82,13 @@ export function createBerry(THREE, parent, kit, { name = 'Berry', ripe = true } 
 }
 
 /** A raised wooden trough full of strawberry plants, `length` along x; its front is +z. */
-export function createBed(THREE, parent, kit, { name = 'Bed', length = 8.6 } = {}) {
-  const { shapes, group } = kit, object = group(parent, name), s = shapes(group(object, `${name} parts`, .0029, .0021, .0031)), { depth, top } = BED;
+export function createBed(THREE, parent, kit, { name = 'Bed', length = 8.6, high = false } = {}) {
+  const { shapes, group } = kit, object = group(parent, name), s = shapes(group(object, `${name} parts`, .0029, .0021, .0031)), { depth } = BED, top = high ? RACK.top : BED.top;
   s.box(WOOD, 0, top - .12, 0, length, .24, depth); s.box(0x6b4630, 0, top + .02, 0, length - .1, .06, depth - .12);
   for (const z of [-1, 1]) s.box(0xd9a566, 0, top - .02, z * depth / 2, length + .06, .06, .06);
-  for (let x = -length / 2 + .2; x <= length / 2; x += (length - .4) / 4) for (const z of [-.3, .3]) s.box(0x8a5a38, x, (top - .2) / 2, z, .12, top - .2, .12);
+  // A high rack stands on one post at each end, on its front side, so the robot has room below.
+  if (high) for (const x of [-1, 1]) { s.box(0x8a5a38, x * (length / 2 - .08), (top - .2) / 2, RACK.post, .14, top - .2, .14); s.box(0x8a5a38, x * (length / 2 - .08), .05, RACK.post, .3, .1, .5); }
+  else for (let x = -length / 2 + .2; x <= length / 2; x += (length - .4) / 4) for (const z of [-.3, .3]) s.box(0x8a5a38, x, (top - .2) / 2, z, .12, top - .2, .12);
   const count = Math.round(length / .42);
   for (let i = 0; i < count; i++) {
     const x = -length / 2 + .25 + i * (length - .5) / (count - 1), z = (i % 2 ? .12 : -.14);
@@ -92,4 +96,11 @@ export function createBed(THREE, parent, kit, { name = 'Bed', length = 8.6 } = {
     if (i % 3 === 0) { s.ball(0xffffff, x + .1, top + .29, z + .12, .06, .025, .06); s.ball(0xffd23a, x + .1, top + .31, z + .12, .025); }
   }
   return object;
+}
+
+/** The stalk a berry hangs on, from the rack's floor down to the berry's top. */
+export function createStalk(kit, parent, x, z) {
+  const s = kit.shapes(kit.group(parent, 'Stalk', x, 0, z)), from = RACK.top - .24, to = RACK.berry + .15;
+  s.pipe(LEAF, 0, (from + to) / 2, -.02, .016, .016, from - to, 6);
+  for (const side of [-1, 1]) s.ball(side > 0 ? LEAF : 0x57b85a, side * .12, from - .08, -.05, .16, .05, .1).rotation.z = side * -.4;
 }

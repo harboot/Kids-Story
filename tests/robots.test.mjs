@@ -5,7 +5,7 @@ import story from '../stories/robots/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { AR_CRUMBS, AR_VACUUM_CYCLE, AR_VACUUM_SIZE, createVacuumAR } from '../stories/robots/ar-vacuum.js';
 import { HOME_POSE } from '../stories/robots/camera.js';
-import { AR_ARM_CYCLE, AR_ARM_HEIGHT, createArmAR } from '../stories/robots/ar-arm.js';
+import { AR_ARM_CYCLE, AR_ARM_HEIGHT, AR_ARM_STEPS, createArmAR } from '../stories/robots/ar-arm.js';
 import { FACTORY_POSE } from '../stories/robots/camera.js';
 import { CAR } from '../stories/robots/car.js';
 import { BELT, FENCE, HALL } from '../stories/robots/factory.js';
@@ -52,6 +52,8 @@ import { AR_WALKER_CYCLE, createWalkerAR } from '../stories/robots/ar-walker.js'
 import { FESTIVAL_POSE } from '../stories/robots/camera.js';
 import { FESTIVAL_INTRO, FESTIVAL_LAYOUT as V, FESTIVAL_STEPS as VS, GUESTS, PLAYS as FUN_PLAYS, PLAY_CINEMATICS as FUN_CINEMATICS, RAKA_VIEW as FUN_RAKA, festivalGround } from '../stories/robots/festival-scene.js';
 import { STAGE } from '../stories/robots/festival.js';
+import { BANK, WATER, groundHeight, riverZ } from '../stories/robots/river.js';
+import { RACK } from '../stories/robots/picker.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
@@ -305,14 +307,14 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`farm: the cameras stay in the gre
 
 test('farm: only ripe berries are picked, the robot goes through nothing, and Raka gets one', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
-  const robot = find('Farm robot'), target = id => scene.tapTargets.find(entry => entry.id === id), front = G.bed[1] + BED.depth / 2;
+  const robot = find('Farm robot'), target = id => scene.tapTargets.find(entry => entry.id === id), back = G.bed[1] - .15, end = 4.7;
   for (const i of [...PICKS, GIFT]) assert.equal(BERRIES[i][1], 1, `berry ${i} is ripe`);
   const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
     scene.update(1 / 60);
     const { x, z } = robot.position, yaw = robot.rotation.y;
     for (const [lx, lz] of [[-PICKER.half, -PICKER.back], [PICKER.half, -PICKER.back], [-PICKER.half, PICKER.front], [PICKER.half, PICKER.front]]) {
       const px = x + lx * Math.cos(yaw) + lz * Math.sin(yaw), pz = z - lx * Math.sin(yaw) + lz * Math.cos(yaw);
-      assert.ok(pz > front, `${when} ${(i / 60).toFixed(2)}: into the bed at ${pz.toFixed(2)}`);
+      assert.ok(pz < back || Math.abs(px) > end || pz > G.bed[1] + BED.depth / 2, `${when} ${(i / 60).toFixed(2)}: into the rack or the fruit at ${px.toFixed(2)}, ${pz.toFixed(2)}`);
       for (const p of [G.raka, G.tobo]) assert.ok(Math.hypot(px - p.x, pz - p.z) > .5, `${when} ${(i / 60).toFixed(2)}: into a visitor`);
     }
   } };
@@ -545,5 +547,44 @@ test('humanoid: nothing goes through anything else on the stage', () => {
   for (const name of FUN_PLAYS.order) { robot.onTap({}); watch(FUN_PLAYS[name].end + .5, name); }
   const first = new Map(); for (const line of seen) { const key = line.split(' (')[0]; if (!first.has(key)) first.set(key, line); }
   assert.deepEqual([...first.values()], []);
+  loader.unload();
+});
+
+test('arm AR: the hand and the car door turn the same way', () => {
+  const { object, update } = createArmAR({ THREE }), gripper = object.getObjectByName('Robot arm gripper'), door = object.getObjectByName('AR door');
+  const q = new THREE.Quaternion(), across = node => { node.getWorldQuaternion(q); const v = new THREE.Vector3(1, 0, 0).applyQuaternion(q); return Math.atan2(v.z, v.x); };
+  let held = 0;
+  for (let i = 0; i < AR_ARM_CYCLE * 30; i++) {
+    update(1 / 30);
+    const t = ((i + 1) / 30) % AR_ARM_CYCLE;
+    if (t < AR_ARM_STEPS.fetch[1] + .02 || t > AR_ARM_STEPS.back[1] - .05) continue;
+    object.updateMatrixWorld(true);
+    const d = across(gripper) - across(door);
+    assert.ok(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < .02, `at ${t.toFixed(2)} s the hand and the door are ${d.toFixed(2)} apart`);
+    held++;
+  }
+  assert.ok(held > 200);
+});
+
+test('farm: the strawberries hang under a high rack, and the robot stands behind it facing the camera', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
+  const robot = find('Farm robot'), berry = find('Berry 1'), eye = new THREE.Vector3();
+  scene.scene.updateMatrixWorld(true);
+  find('Farm robot eye').getWorldPosition(eye);
+  assert.ok(berry.position.y > 1.3 && berry.position.y < RACK.top - .8, 'the berry hangs well below the rack');
+  assert.ok(eye.y < RACK.top - .24 && robot.position.z < G.bed[1] && Math.abs(Math.sin(robot.rotation.y)) < .01 && Math.cos(robot.rotation.y) > .99);
+  loader.unload();
+});
+
+test('drone: a wide winding river below the meadow, with a current, and everyone on dry land', () => {
+  assert.ok(BANK.half * 2 > 2.5 && WATER < -.4);
+  assert.ok(Math.max(...[-8, -4, 0, 4, 8].map(riverZ)) - Math.min(...[-8, -4, 0, 4, 8].map(riverZ)) > 1, 'it winds');
+  for (const [name, x, z, r] of [['Raka', D.raka.x, D.raka.z, .4], ['Tobo', D.tobo.x, D.tobo.z, .6], ['bush', D.bush[0], D.bush[1], .7], ['doctor', D.doctor.x, D.doctor.z, .35], ['box', D.drop[0], D.drop[1], .35], ['pad', PAD[0], PAD[1], 1.2]]) {
+    for (let a = 0; a < 16; a++) assert.equal(groundHeight(x + Math.sin(a * Math.PI / 8) * r, z + Math.cos(a * Math.PI / 8) * r), 0, `${name} is at the river`);
+  }
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4), foam = scene.scene.getObjectByName('River foam').geometry.attributes.position;
+  const before = foam.getX(0);
+  for (let i = 0; i < 30; i++) scene.update(1 / 60);
+  assert.ok(foam.getX(0) > before, 'the current carries the foam downstream');
   loader.unload();
 });
