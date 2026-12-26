@@ -26,6 +26,8 @@ export const PEOPLE = Object.freeze({
   nina: Object.freeze({ name: 'Nina', height: 1.6, headSize: 1.45, skin: '#f0c3a0', hair: '#2a1f22', style: 'long', eye: '#4a3326', top: '#7a5aa8', bottom: '#c8563c', shoes: '#5a3a26', gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['cheer', 'wave']) }),
   maestro: Object.freeze({ name: 'Leonardo', height: 2.34, headSize: 1.2, skin: '#f0c3a0', hair: '#9a6434', style: 'long', eye: '#4a7a5a', top: '#8a3f7a', bottom: '#4a4a6a', shoes: '#4a2e22', cap: 0xb8455a, satchel: true, beard: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'nod']) }),
   paolo: Object.freeze({ name: 'Paolo', height: 1.5, headSize: 1.48, skin: '#d8a078', hair: '#4a2e22', style: 'short', eye: '#4a3326', top: '#3f8a6a', bottom: '#5a4636', shoes: '#4a2e22', gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'cheer']) }),
+  matteo: Object.freeze({ name: 'Matteo', height: 1.7, headSize: 1.42, skin: '#e2ad86', hair: '#4a2e22', style: 'short', eye: '#4a3326', top: '#f0ece0', bottom: '#e4ded0', shoes: '#3a2a20', robe: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['cheer', 'wave']) }),
+  prior: Object.freeze({ name: 'Father Prior', height: 2.3, headSize: 1.16, skin: '#f0c3a0', hair: '#c8c4bc', style: 'short', eye: '#4a3326', top: '#f0ece0', bottom: '#2a2a34', shoes: '#2a1f22', robe: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['nod', 'wave']) }),
   antonio: Object.freeze({ name: 'Grandfather Antonio', height: 2.05, headSize: 1.18, skin: '#e2ad86', hair: '#e4e0d8', style: 'short', eye: '#4a3326', top: '#7a5a8a', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, hat: 0x6a3d5a, reactions: Object.freeze(['wave', 'nod']) }),
   francesco: Object.freeze({ name: 'Uncle Francesco', height: 2.15, headSize: 1.16, skin: '#d8a078', hair: '#4a2a1c', style: 'short', eye: '#4a3326', top: '#5a8a3c', bottom: '#8a5a3a', shoes: '#4a2e22', hat: 0xd8b060, reactions: Object.freeze(['wave', 'point']) }),
 });
@@ -35,7 +37,7 @@ const REACTION = 2.4, SPEED = 2.3;
 function dress(THREE, { mesh, round }, rig, look, k, h) {
   const joint = name => rig.joints.get(name), hips = joint('hips'), chest = joint('chest'), head = joint('head');
   const cloth = lambert(THREE, new THREE.Color(look.top), { side: THREE.DoubleSide }), leather = lambert(THREE, 0x6a3d22), cream = lambert(THREE, 0xfff0d4), gold = lambert(THREE, 0xf0c860);
-  const long = look.beard ? .62 : .28;
+  const long = look.beard || look.robe ? .62 : .28;
   mesh(new THREE.CylinderGeometry(.18 * k, .28 * k, long * k, 14, 1, true), cloth, 0, (.06 - long / 2) * k, 0, 1, 1, .8, hips);
   mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
   mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
