@@ -9,10 +9,12 @@ import { MORNING_INTRO, MORNING_LAYOUT as ML, MORNING_POSE, MORNING_STEPS as S, 
 import { BREAKFAST_INTRO, BREAKFAST_LAYOUT as BL, BREAKFAST_POSE, BREAKFAST_STEPS as BS, TASTES, TASTE_CINEMATICS, breakfastGround } from '../stories/good-habits/breakfast-scene.js';
 import { BRUSH_INTRO, BRUSH_LAYOUT as RL, BRUSH_POSE, BRUSH_STEPS as RS, TRICKS as BRUSH_TRICKS, TRICK_CINEMATICS as BRUSH_CINEMATICS, brushGround } from '../stories/good-habits/brush-scene.js';
 import { BATHROOM } from '../stories/good-habits/bathroom.js';
+import { MAGIC_INTRO, MAGIC_LAYOUT as GL, MAGIC_POSE, MAGIC_STEPS as GS, WORDS, WORD_CINEMATICS, magicGround } from '../stories/good-habits/magic-scene.js';
+import { BAKERY } from '../stories/good-habits/bakery.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -129,6 +131,48 @@ test('brush: the beard, the giant bubble and the shining smile take turns, and h
     let high = 0, beard = 0, shone = false; for (let i = 0; i < BRUSH_TRICKS[name].end * 10 - 5; i++) { b.run(.1); high = Math.max(high, momo.position.y); beard = Math.max(beard, foam.visible ? foam.scale.x : 0); shone ||= b.find('Momo grin').visible && b.find('Hand mirror').visible; if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.equal(beard > .9, name === 'beard'); assert.equal(high > 1.2, name === 'bubble'); assert.equal(shone, name === 'shine');
     b.run(1); assert.ok(momo.position.length() < .01 && !foam.visible && !bubble.visible && !b.find('Momo toothbrush').visible && !b.find('Hand mirror').visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`magic-words: the cameras stay over the street, clear of the stall (scale ${scale})`, () => {
+  for (const plan of [MAGIC_INTRO, ...Object.values(WORD_CINEMATICS)]) assertCameraClear(plan, magicGround, BAKERY.front + 5, scale, MAGIC_POSE);
+});
+
+test('magic-words: the buns roll off, sorry, all into the crate, please, a warm bun, thank you, the fourth flower; twice', () => {
+  const b = open(3), momo = b.find('Momo'), kirana = b.find('Kirana'), buns = b.find('Buns'), warm = b.find('Warm bun'), shown = () => ['sorry', 'please', 'thanks'].filter(word => b.find(`Word ${word}`).visible).join();
+  const spots = () => Array.from({ length: buns.count }, (_, i) => [12, 13, 14].map(n => buns.instanceMatrix.array[i * 16 + n]));
+  for (let play = 0; play < 2; play++) {
+    b.run(1.5); assert.ok(spots().every(([, y]) => y > 1), 'in the basket');
+    b.run(3.4); assert.equal(shown(), 'sorry'); assert.ok(spots().every(([, y]) => y < .3), 'on the ground');
+    b.run(GS.collect[1] - 4.9 + .1); assert.ok(spots().every(([x, , z]) => Math.hypot(x - GL.crate[0], z - GL.crate[1]) < .55), 'in the crate'); assert.ok(momo.position.length() < .02);
+    b.run(GS.please[0] + .6 - GS.collect[1] - .1); assert.equal(shown(), 'please'); assert.ok(warm.visible);
+    b.run(GS.thanks[0] + .6 - GS.please[0] - .6); assert.equal(shown(), 'thanks');
+    b.run(GS.settle - GS.thanks[0] - .6 + .1); assert.ok(b.find('Momo flower 4').visible && !b.find('Momo flower 5').visible && !warm.visible && shown() === '');
+    assert.ok(Math.hypot(kirana.position.x - GL.kirana.x, kirana.position.z - GL.kirana.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('magic-words: no bun rolls through Momo or Kirana', () => {
+  const b = open(3), momo = b.find('Momo'), kirana = b.find('Kirana'), at = b.find('Buns').instanceMatrix.array;
+  for (let i = 0; i < 60 * GS.collect[1]; i++) {
+    b.scene.update(1 / 60);
+    for (let n = 0; n < b.find('Buns').count; n++) if (at[n * 16 + 13] < .9) for (const [who, r] of [[momo, 1], [kirana, .45]]) assert.ok(Math.hypot(at[n * 16 + 12] - who.position.x, at[n * 16 + 14] - who.position.z) > r, `bun ${n} and ${who.name} at ${(i / 60).toFixed(2)}`);
+  }
+  b.loader.unload();
+});
+
+test('magic-words: please, sorry and thank you take turns, each with its own light', () => {
+  const b = open(3), hero = b.target('momo'), momo = b.find('Momo');
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(GS.settle + 1);
+  for (const name of [...WORDS.order, WORDS.order[0]]) {
+    assert.equal(hero.cinematic(), WORD_CINEMATICS[name]); hero.onTap({});
+    let high = 0, ate = false; const seen = new Set(); for (let i = 0; i < WORDS[name].end * 10 - 5; i++) { b.run(.1); high = Math.max(high, momo.position.y); ate ||= b.find('Warm bun').visible; for (const word of WORDS.order) if (b.find(`Word ${word}`).visible) seen.add(word); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.deepEqual([...seen], [name]); assert.equal(high > 1, name === 'thanks'); assert.equal(ate, name === 'please');
+    b.run(1); assert.ok(momo.position.length() < .01 && !b.find(`Word ${name}`).visible && !b.find('Warm bun').visible);
   }
   b.loader.unload();
 });

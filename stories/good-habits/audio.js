@@ -51,6 +51,18 @@ export const SOUNDS = Object.freeze({
   ribbit: [0, .16, .6, .76].map((at, i) => tone(i % 2 ? 62 : 55, i % 2 ? 57 : 60, .14, .03, at, .01)),
   spout: [noise(60, 86, .5, .028, 0, .8, .05), ...bell([79, 84, 88], .016, { step: .16, duration: .5 }).map(([pitch, options, at]) => [pitch, options, at + .4])],
   spring: [tone(48, 68, .2, .03, 0, .008), tone(68, 54, .26, .024, .2, .02), tone(54, 62, .2, .018, .46, .02)],
+  bump: [noise(50, 42, .2, .036, 0, .8, .008), tone(48, 41, .24, .03, 0, .01)],
+  tumble: Array.from({ length: 11 }, (_, i) => noise(60 - i % 3 * 5, 48, .09, .026, .12 + i * .13 + (i % 2) * .05, 1.1, .006)),
+  sorry: bell([76, 74, 72, 76], .026, { step: .22, duration: .8 }),
+  please: bell([72, 79, 88], .026, { step: .16, duration: .8 }),
+  thanks: bell([79, 83, 86, 91], .026, { step: .15, duration: .9 }),
+  oven: [noise(46, 54, 1.1, .03, 0, .6, .15), ...[.3, .62, .9].map(at => noise(82, 76, .05, .024, at, 2, .003))],
+  bicycle: [...bell([88, 88], .028, { step: .16, duration: .5 }), ...Array.from({ length: 8 }, (_, i) => noise(80, 78, .04, .014, .45 + i * .11, 2, .003))],
+  woof: [0, .3].map(at => tone(62, 50, .16, .036, at, .008)),
+  flour: [noise(56, 70, .5, .028, 0, .7, .03), noise(80, 88, .8, .012, .3, .7, .2)],
+  doorbell: [...bell([88, 91, 88], .024, { step: .12, duration: .6 }), noise(50, 56, .4, .018, .1, .8, .1)],
+  lamp: [tone(72, 84, .3, .02, 0, .08), ...bell([88, 93], .014, { step: .16, duration: .7 }).map(([pitch, options, at]) => [pitch, options, at + .2])],
+  post: [noise(70, 60, .1, .03, 0, 1.4, .005), noise(76, 86, .3, .022, .16, .9, .05), noise(58, 50, .12, .028, .52, 1.2, .005)],
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 
