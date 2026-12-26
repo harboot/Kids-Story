@@ -12,10 +12,11 @@ import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
 export const HYDRO_LAYOUT=Object.freeze({niko:{x:-4.7,z:6.1},lumi:{x:-2.7,z:6.1}});
-export const HYDRO_POSE=Object.freeze({position:[-9.2,7.8,12.5],target:[-.4,1.9,-.6],framing:{far:FAR},lookUpLimit:60});
+export const HYDRO_POSE=Object.freeze({position:[-6.6,5.5,8.3],target:[-1.35,1.95,.45],framing:{far:FAR},lookUpLimit:60});
 export const HYDRO_STEPS=Object.freeze({gate:2.2,flow:3.3,power:6.7,settle:13.6});
 const S=HYDRO_STEPS;
 export function hydroGround(x,z){
+  if(x>-9.6&&x<-6.6&&z>-10.3&&z<-7.7)return 4.9;
   if(z<-6.1&&z>-8.2&&Math.abs(x)<11) return 4;
   if(z< -8.2&&Math.abs(x)<25) return 3.4;
   if(Math.abs(x)<4&&Math.abs(z)<4.2) return 3.95;
@@ -30,7 +31,7 @@ export const HYDRO_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
   key(5.4,[-1.25,1.65,.1],-.85,8.9,4.5),
   key(7.9,[.85,1.8,.7],-.64,10.2,4.8),
   key(10.6,[4,1.8,2.1],-.55,15,7.1),
-  key(12.3,[-1,1.8,1.0],-.58,15,6.4),
+  key(12.3,[-1.35,1.95,.45],-.58,9.6,3.7),
 ]});
 export const HYDRO_CINEMATIC=Object.freeze({duration:9.4,fromPose:true,absolute:true,keys:[
   key(2.1,[-1.4,2.6,-2.4],-.62,11.6,6),
@@ -85,11 +86,12 @@ export function createHydroScene({THREE,scene,audio,reducedMotion=()=>false}){
     // appears without flowing water. Other taps brighten the running demonstration.
     if(clock.settled&&!action.active){gate*=1-.58*g;flow*=1-.55*g-.20*wheel;power*=1-.55*g-.20*wheel;}
     model.update(dt,{flow,gateOpen:gate,power:power*(1-.25*gen)});
+    valley.update(dt,flow);
     valley.setPower(power*(1-.35*village));
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});
     lumi.update(dt,Math.max(look*.75,react.lumi.update(dt)));
   }
-  function reset(){clock.reset();action.reset();story.reset();model.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function reset(){clock.reset();action.reset();story.reset();model.reset();valley.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
   mergeRigidParts(THREE,scene);reset();
   const targets=model.targets.map(target=>target.id==='gate'?{...target,cinematic:story.cinematic,onTap:story.onTap}:{...target,onTap:tap(target.id)});
   return template.complete({update,reset,music:MUSIC.hydro,tapTargets:[

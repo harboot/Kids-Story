@@ -8,7 +8,7 @@
 
 ## Kamera
 
-- Scene rumah boneka: dinding depan berupa garis tipis, tiga dinding memiliki bukaan nyata. Kamera berputar di sisi depan menggunakan `HOME_POSE` dan `homeGround`.
+- Scene rumah boneka: dinding depan, pintu, jendela dan atap pelana berupa wireframe non-interaktif; tiga dinding memiliki bukaan nyata. Kamera berputar di sisi depan menggunakan `HOME_POSE` dan `homeGround`.
 
 ## Tokoh
 
@@ -28,13 +28,13 @@
 ### Scene 2: Power from Water (`hydropower`)
 
 - `hydro-model.js`: potongan pembangkit disederhanakan untuk anak; aliran biru menuju runner, poros bersama memutar rotor generator, indikator kuning menunjukkan keluaran listrik. Bukan instalasi yang terbuka untuk pengunjung.
-- `hydro-valley.js`: area pengunjung berpagar, bendungan, waduk, sungai dan desa. Ketinggian kamera mengikuti `hydroGround`.
+- `hydro-valley.js`: area pengunjung berpagar, bendungan, waduk, sungai dan desa. Ketinggian kamera mengikuti `hydroGround`. Pose normal mendekat sekitar 40% ke runner; arus permukaan di waduk, sungai, pelimpah dan buih hilir bergerak terus, terpisah dari pintu air model.
 - `hydro-scene.js`: aliran mulai sebelum generator dan lampu desa; simulasi dapat diulang melalui pintu air.
 
 ### Scene 3: Power from Wind (`windpower`)
 
 - `wind-model.js`: tiga bilah taper dengan satu poros horizontal; generator direct-drive dipotong di sisi untuk memperlihatkan stator dan rotor. Putaran poros dan rotor sama, indikator hanya menyala ketika rotor bekerja.
-- `wind-farm.js`: ladang angin, windsock, pagar pengunjung, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
+- `wind-farm.js`: ladang angin dengan turbin utama 2.5× dan turbin latar lebih dari 2×; Niko dan Lumi berada di dek observasi edukatif berpagar pada ketinggian 19.28, di belakang bidang rotor, bukan pada bilah. Kamera mendekat ke kedua tokoh; windsock, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
 - `wind-scene.js`: opening dan tap cerita memperagakan angin → turbin → generator. Kamera 360° dengan `windGround`.
 
 ## Penutup dan AR

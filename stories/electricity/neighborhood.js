@@ -46,9 +46,37 @@ export function createRoom(THREE, scene, kit) {
   for(const x of [-1.75,0,1.75]) s.box(trim,x,2.15,-4.5,.09,2.02,.46);
   for(const y of [1.2,2.15,3.1]) s.box(trim,0,y,-4.5,3.64,.10,.46);
   s.box(trim,0,.19,-4.27,11.5,.34,.08);
-  // Thin cutaway outline, not an opaque fourth wall.
-  for(const x of [-5.99,5.99]) s.box(0xc1b29c,x,1.9,3.6,.075,3.8,.075);
-  s.box(0xc1b29c,0,3.8,3.6,12,.075,.075);
+  // Complete the dollhouse silhouette without hiding the interactive interior.
+  // Only missing construction is wireframe; roof and front remain non-solid.
+  const segments=[];
+  const edge=(a,b)=>segments.push(...a,...b);
+  const rect=(a,b,c,d)=>{edge(a,b);edge(b,c);edge(c,d);edge(d,a);};
+  const front=3.6, back=-4.5, eave=3.8, ridge=5.9, mid=(front+back)/2;
+  rect([-6,0,front],[6,0,front],[6,eave,front],[-6,eave,front]);
+  // Front door and two windows, including their frames and glazing bars.
+  rect([3.2,0,front],[4.9,0,front],[4.9,2.8,front],[3.2,2.8,front]);
+  rect([3.35,.15,front],[4.75,.15,front],[4.75,2.65,front],[3.35,2.65,front]);
+  edge([4.5,1.37,front],[4.68,1.37,front]);
+  for(const x of [-4,-.75]){
+    rect([x-1.05,1.2,front],[x+1.05,1.2,front],[x+1.05,2.95,front],[x-1.05,2.95,front]);
+    edge([x,1.2,front],[x,2.95,front]);
+    edge([x-1.05,2.075,front],[x+1.05,2.075,front]);
+  }
+  // Gabled roof with eaves, ridge, rafters and longitudinal roof framing.
+  for(const x of [-6.28,-3,0,3,6.28]){
+    edge([x,eave,back-.25],[x,ridge,mid]);
+    edge([x,ridge,mid],[x,eave,front+.25]);
+  }
+  for(const [y,z] of [[eave,back-.25],[ridge,mid],[eave,front+.25],
+    [(eave+ridge)/2,(back-.25+mid)/2],[(eave+ridge)/2,(front+.25+mid)/2]]){
+    edge([-6.28,y,z],[6.28,y,z]);
+  }
+  for(const x of [-6.28,6.28])edge([x,eave,back-.25],[x,eave,front+.25]);
+  const wire=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',
+    new THREE.Float32BufferAttribute(segments,3)),
+    new THREE.LineBasicMaterial({color:0x836c52,transparent:true,opacity:.66,depthWrite:false}));
+  wire.name='House roof, front wall and door wireframe';
+  wire.raycast=()=>{};room.add(wire);
   s.box(0x527d83,0,.04,.2,5.6,.045,3.8);
   s.box(0xe3a76d,0,.067,.2,5.3,.012,3.5);
   for(let i=-3;i<=3;i++) s.box(0xf0d0a2,i*.58,.08,.2,.18,.012,3.2);
