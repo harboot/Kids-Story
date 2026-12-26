@@ -108,4 +108,4 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 ## Penutup dan AR
 
 - Halaman penutup (`full-story`, `reading.js`): kisah hidup, fakta nyata, sumber.
-- AR dibuka hanya dari halaman penutup: mainan, layang-layang, pesawat luncur, lalu Flyer terbang melingkar kecil. Tanpa ketukan: sentuhan di AR memindahkan model (pengguna 2026-12-26: radius kecil).
+- AR dibuka hanya dari halaman penutup: mainan, layang-layang, pesawat luncur, lalu Flyer terbang melingkar kecil.  Tanpa alas rumput; Wilbur dan Orville diam menghadap kamera, hanya kepala menoleh ke benda yang lewat di depan (`AR_LOOK`). Tanpa ketukan: sentuhan di AR memindahkan model (pengguna 2026-12-26: radius kecil).

@@ -367,6 +367,27 @@ test('AR: the toy, the kite, the glider and the Flyer take turns on a small circ
   assert.ok(Math.abs(object.scale.x - AR_SCALE) < 1e-9);
 });
 
+test('AR: no grass; the brothers face the camera and only their heads follow what flies in front', () => {
+  const { object, update } = createWrightAR({ THREE });
+  assert.equal(object.getObjectByName('AR grass'), undefined);
+  const watch = object.getObjectByName('AR brothers'), flying = object.getObjectByName('AR toy');
+  const people = ['Wilbur', 'Orville'].map(name => watch.getObjectByName(name));
+  update(0);
+  const heads = people.map(person => { let head; person.traverse(node => { if (node.name === 'head' && node.rotation.order === 'YXZ') head = node; }); return head; });
+  let left = 0, right = 0, previous = heads.map(head => head.rotation.y);
+  for (let i = 0; i < 30 * 30; i++) {
+    update(1 / 30);
+    assert.equal(watch.rotation.y, 0); for (const person of people) assert.equal(person.rotation.y, 0);
+    heads.forEach((head, n) => {
+      assert.ok(Math.abs(head.rotation.y - previous[n]) < .13, 'no jump of the head'); previous[n] = head.rotation.y;
+    });
+    if (flying.position.z > 2 && flying.position.x > 2) { assert.ok(heads[0].rotation.y > .4 && heads[0].rotation.x < -.3, 'looking up to the right'); right++; }
+    if (flying.position.z > 2 && flying.position.x < -2) { assert.ok(heads[0].rotation.y < -.3); left++; }
+    if (flying.position.z < -3) assert.ok(Math.abs(heads[0].rotation.y) < .25, 'ahead again while it is behind');
+  }
+  assert.ok(left && right);
+});
+
 test('first-flight: the camera’s squeeze bulb is small, not a ball in front of Wilbur', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 6);
   for (let i = 0; i < 60 * 14; i++) scene.update(1 / 60);

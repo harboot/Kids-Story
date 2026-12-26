@@ -1,6 +1,7 @@
 import { createKit } from './props.js';
 // The Wright brothers in AR, opened from the closing page: the little flying toy turns into a
-// kite, then the glider, then the Flyer, each flying a small circle over the brothers' heads
+// kite, then the glider, then the Flyer, each flying a small circle over the brothers' heads,
+// who face the camera and turn their heads after it
 // ("it all began with one little toy"). Silent and automatic (no taps; user, 2026-12-26:
 // idea 1, with a small flying circle).
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
@@ -15,6 +16,7 @@ import { GLIDER, createTwistKite } from './twist.js';
 
 export const AR_SCALE = .075; // metres for one unit of the model
 export const AR_FLIGHT = Object.freeze({ radius: 3.2, height: 4.4, stage: 6, turn: .7, grow: .7 });
+export const AR_LOOK = Object.freeze({ turn: 1.2, up: .7, eyes: 2.1 });
 export const AR_STAGES = Object.freeze(['toy', 'kite', 'glider', 'flyer']);
 const F = AR_FLIGHT, TAU = Math.PI * 2;
 const smooth = k => { const u = Math.max(0, Math.min(1, k)); return u * u * (3 - 2 * u); };
@@ -24,12 +26,10 @@ export function createWrightAR({ THREE, reducedMotion = () => false }) {
   const world = addGroup(THREE, object, 'AR world'), kit = createKit(THREE, object), { mesh, round, matte } = kit;
   const unlink = thing => { thing.hit.removeFromParent(); thing.hit.geometry.dispose(); thing.hit.material.dispose(); return thing; }; // no taps here, and it must not affect the size
 
-  // A round patch of grass with the two brothers, who watch and wave.
-  const lawn = addGroup(THREE, world, 'AR grass');
-  mesh(new THREE.CylinderGeometry(1.7, 1.85, .16, 28), matte(0x82b04c), 0, .08, 0, 1, 1, 1, lawn);
-  for (let i = 0; i < 34; i++) { const a = i * 2.4, r = .25 + 1.3 * ((i * .618) % 1), x = Math.sin(a) * r, z = Math.cos(a) * r; mesh(new THREE.ConeGeometry(.04, .2, 4), matte(0x5a8a34), x, .25, z, 1, 1, 1, lawn); if (i % 4 === 0) mesh(round, matte(i % 8 ? 0xf6f0dc : 0xf2c14e), x + .1, .2, z, .06, .04, .06, lawn); }
-  const watch = addGroup(THREE, lawn, 'AR brothers', 0, .16, 0);
+  // The two brothers stand still on the floor, facing the camera (user, 2026-12-26: no grass, no turning).
+  const watch = addGroup(THREE, world, 'AR brothers');
   const wilbur = unlink(createPerson(THREE, watch, kit, 'camper', { x: -.55 })), orville = unlink(createPerson(THREE, watch, kit, 'mate', { x: .55 }));
+  const looks = [wilbur, orville].map(person => ({ person, head: person.joint('head') }));
 
   // The four things that fly, one after another, each in its own group on the circle.
   const slot = name => addGroup(THREE, world, `AR ${name}`);
@@ -59,11 +59,18 @@ export function createWrightAR({ THREE, reducedMotion = () => false }) {
     kite.update(step, { at: [0, 0, 0] });
     glider.update(step, { at: [0, 0, 0], yaw: 0, twist: .15 * Math.sin(time * 1.3) });
     flyer.spin = 1; flyer.update(step); pilot.update(step);
-    // The brothers turn to follow it round, and wave when something new appears.
-    watch.rotation.y = a;
+    // They wave when something new appears.
     const u = t % F.stage, wave = smooth((u - .8) / .8) * (1 - smooth((u - 3) / .8));
-    Object.assign(wilbur.travel, { gaze: .8, wave }); Object.assign(orville.travel, { gaze: .8, cheer: wave });
+    wilbur.travel.wave = wave; orville.travel.cheer = wave;
     wilbur.update(step); orville.update(step);
+    // Their heads follow whatever flies past in front of them, and look ahead again while it is behind.
+    const fx = Math.sin(a) * F.radius, fz = Math.cos(a) * F.radius;
+    for (const { person, head } of looks) {
+      const dx = fx - person.object.position.x, far = Math.hypot(dx, fz), front = smooth((fz / far + .25) / .75);
+      head.rotation.order = 'YXZ'; // turn first, then look up (the rig resets it every frame)
+      head.rotation.y += front * Math.max(-AR_LOOK.turn, Math.min(AR_LOOK.turn, Math.atan2(dx, fz)));
+      head.rotation.x -= front * Math.min(AR_LOOK.up, Math.atan2(F.height - AR_LOOK.eyes, far));
+    }
     const behind = a - .7;
     dot.fly = 1; dot.object.position.set(Math.sin(behind) * (F.radius + .4), F.height - .2 + .25 * Math.sin(time * 2.2), Math.cos(behind) * (F.radius + .4)); dot.object.rotation.y = behind + Math.PI / 2; dot.update(step);
   }
