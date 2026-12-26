@@ -165,7 +165,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
       }
       turn('spine', .3 * travel.nod, 0, .38 * travel.sway); turn('head', .3 * travel.nod, 0, .3 * travel.sway);
       const ride = p('ride');
-      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Hip`, -1.05 * ride, 0, sign * .5 * ride); turn(`${side}Knee`, 1.1 * ride); turn(`${side}Shoulder`, -.6 * ride, 0, -sign * .08 * ride); turn(`${side}Elbow`, -.9 * ride); }
+      if (ride) for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Hip`, -1.05 * ride, 0, sign * .5 * ride); turn(`${side}Knee`, 1.1 * ride); turn(`${side}Shoulder`, -.6 * ride, 0, -sign * .08 * ride); turn(`${side}Elbow`, -.9 * ride); }
       turn('spine', .42 * bend); turn('chest', .3 * bend - .1 * pinch); turn('head', .1 * bend - .12 * pinch, .22 * pinch * sin(swing * .5));
       turn('rightShoulder', -PINCH[0] * pinch, PINCH[1] * pinch, PINCH[2] * pinch); turn('rightElbow', -PINCH[3] * pinch);
       turn('leftShoulder', -.95 * pinch, 0, (.25 + .22 * sin(swing * 1.4)) * pinch); turn('leftElbow', -1.15 * pinch);
