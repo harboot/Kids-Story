@@ -72,13 +72,14 @@ export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0, helmet =
     return arm;
   });
   const hit = createHitBox(THREE, object, { radius: 1, y: 1.1, name: 'Tobo hit area' });
-  const pose = { ...TOBO_REST };
+  const pose = { ...TOBO_REST }, shown = { ...TOBO_REST }; // the arms follow `pose` calmly, so nothing jumps
   let time = 0, swing = 0, spin = 0, turn = 0;
   const tobo = {
     id: 'tobo', object, hit, pose,
     set(channels) { Object.assign(pose, TOBO_REST, channels); },
     update(dt) {
-      const p = pose, wake = clamp01(p.wake);
+      for (const key of ['wave', 'cheer', 'lift', 'dizzy']) shown[key] += Math.max(-dt * 2.4, Math.min(dt * 2.4, pose[key] - shown[key]));
+      const p = { ...pose, wave: shown.wave, cheer: shown.cheer, lift: shown.lift, dizzy: shown.dizzy }, wake = clamp01(p.wake);
       time += dt; swing += dt * 7; spin += dt * p.roll; turn += dt * 5 * p.dizzy;
       body.position.y = .06 * p.cheer * Math.sin(swing) ** 2;
       head.position.y = 1.5 + .12 * wake + .006 * Math.sin(time * 2.2);
@@ -94,7 +95,7 @@ export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0, helmet =
       arms[1].rotation.set(-2.4 * p.cheer - 1.3 * p.lift, 0, .04 + .5 * p.cheer - .15 * p.lift + p.wave * (2.1 + .35 * Math.sin(swing)));
       for (const wheel of wheels) wheel.rotation.x = spin * 5;
     },
-    reset() { time = swing = spin = turn = 0; Object.assign(pose, TOBO_REST); },
+    reset() { time = swing = spin = turn = 0; Object.assign(pose, TOBO_REST); Object.assign(shown, TOBO_REST); },
   };
   return tobo;
 }
