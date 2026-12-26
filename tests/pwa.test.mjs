@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
+import { runInNewContext } from 'node:vm';
+import { webcrypto } from 'node:crypto';
 import { renderServiceWorker, root, runtimeAssets } from '../scripts/sw-assets.mjs';
 import { MIN_CHECK_GAP, UPDATE_CHECK_INTERVAL, askVersion, createUpdateChecker, shouldRegisterServiceWorker, shouldReloadNow,
   topModalDialog, watchForUpdates } from '../core/pwa.js';
@@ -61,7 +63,7 @@ test('a modal dialog is recognized as an idle moment for an update', () => {
 });
 
 test('a new version takes over by itself and the page reloads when no story is being watched', () => {
-  assert.match(renderServiceWorker(), /await cache\.addAll[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
+  assert.match(renderServiceWorker(), /await runPool\(paths,[\s\S]*await cache\.put\(MANIFEST,[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
   const page = (visibilityState, dialogs) => ({ visibilityState, querySelectorAll: () => dialogs });
   const picker = { matches: selector => selector === ':modal' };
   assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: defer reload');
@@ -142,56 +144,177 @@ test('published releases increment within a story count and reset when the count
   assert.match(worker, /const RELEASE = "12\.01";/);
 });
 
-test('updates reuse matching assets from legacy and fingerprinted caches and roll back on failure', async () => {
-  const { runInNewContext } = await import('node:vm');
-  const { webcrypto } = await import('node:crypto');
-  const assets = ['./story.js', './style.css'];
+// Exercise the actual generated service worker, including the old cache and its
+// manifest. Fetches and writes can be held independently to expose scheduling races.
+function workerHarness(assets, { previous = 'none', response, write, clients = [] } = {}) {
   const original = new Map(assets.map(path => [path, new Response(readFileSync(join(root, path)))]));
   const worker = renderServiceWorker(assets, '0123456789abcdef');
-  for (const previous of ['legacy', 'fingerprinted', 'none']) {
-    for (const fail of [false, true]) {
-      const previousFiles = new Map(original);
-      previousFiles.set('./style.css', new Response('old stylesheet'));
-      if (previous === 'fingerprinted') {
-        const fingerprints = JSON.parse(worker.match(/const ASSETS = (\{[\s\S]+?\});/)[1]);
-        delete fingerprints['./style.css'];
-        previousFiles.set('./__kids_story_cache_manifest__', new Response(JSON.stringify(fingerprints)));
-      }
-      const downloaded = [], cache = new Map(), listeners = {};
-      let activated = false, deleted;
-      const keys = previous === 'none' ? [] : ['kids-story-old'];
-      runInNewContext(worker, {
-        crypto: webcrypto, Response,
-        Request: class { constructor(path) { this.path = path; } },
-        self: {
-          addEventListener: (name, listener) => { listeners[name] = listener; },
-          clients: { matchAll: async () => [] },
-          skipWaiting: async () => { activated = true; },
+  const fingerprints = JSON.parse(worker.match(/const ASSETS = (\{[\s\S]+?\});/)[1]);
+  const previousFiles = new Map(original);
+  previousFiles.set('./style.css', new Response('old stylesheet'));
+  if (previous === 'fingerprinted') {
+    delete fingerprints['./style.css'];
+    previousFiles.set('./__kids_story_cache_manifest__', new Response(JSON.stringify(fingerprints)));
+  }
+  const downloaded = [], oldLookups = [], matches = [], progress = [], cache = new Map(), listeners = {};
+  let activated = false, deleted;
+  const keys = previous === 'none' ? [] : ['kids-story-old'];
+  runInNewContext(worker, {
+    crypto: webcrypto, Response, URL,
+    setTimeout: callback => queueMicrotask(callback),
+    Request: class { constructor(path, options) { this.path = path; this.options = options; } },
+    fetch: async request => {
+      downloaded.push(request.path ?? request.url);
+      return response ? response(request, original) : original.get(request.path)?.clone() ?? new Response('network');
+    },
+    self: {
+      location: { origin: 'https://example.test' },
+      addEventListener: (name, listener) => { listeners[name] = listener; },
+      clients: {
+        matchAll: async () => [{ url: 'https://example.test/', postMessage: event => progress.push(event.completed) }, ...clients],
+      },
+      skipWaiting: async () => { activated = true; },
+    },
+    caches: {
+      keys: async () => keys,
+      open: async name => name === 'kids-story-old'
+        ? { match: async path => { oldLookups.push(path); return previousFiles.get(path)?.clone(); } }
+        : {
+          put: async (path, response) => {
+            assert.equal(deleted, undefined, 'no writes after rollback');
+            await write?.(path);
+            assert.equal(deleted, undefined, 'in-flight writes finish before rollback');
+            cache.set(path, response);
+          },
+          match: async (request, options) => {
+            matches.push({ request, options });
+            return cache.get(typeof request === 'string' ? request : request.path)?.clone();
+          },
         },
-        caches: {
-          keys: async () => keys,
-          open: async name => name === 'kids-story-old'
-            ? { match: async path => previousFiles.get(path)?.clone() }
-            : {
-              put: async (path, response) => cache.set(path, response),
-              match: async path => cache.get(path),
-              addAll: async requests => {
-                for (const { path } of requests) {
-                  downloaded.push(path);
-                  cache.set(path, fail ? new Response('wrong release') : original.get(path).clone());
-                }
-              },
-            },
-          delete: async name => { deleted = name; },
-        },
-      });
+      delete: async name => { deleted = name; cache.clear(); },
+    },
+  });
+  return { original, downloaded, oldLookups, matches, progress, cache,
+    get activated() { return activated; }, get deleted() { return deleted; },
+    install() {
       let installation;
       listeners.install({ waitUntil: promise => { installation = promise; } });
-      if (fail) await assert.rejects(installation, /Unexpected response/);
-      else await installation;
-      assert.deepEqual(downloaded.sort(), (previous === 'none' ? [...assets] : ['./style.css']).sort());
-      assert.equal(activated, !fail);
-      assert.equal(deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
+      return installation;
+    },
+    request(request) {
+      let response;
+      listeners.fetch({ request, respondWith: promise => { response = promise; } });
+      return response;
+    },
+  };
+}
+
+test('updates reuse matching assets from legacy and fingerprinted caches and roll back on failure', async () => {
+  const assets = ['./story.js', './style.css'];
+  for (const previous of ['legacy', 'fingerprinted', 'none']) {
+    for (const fail of [false, true]) {
+      const h = workerHarness(assets, { previous, response: (request, original) =>
+        fail ? new Response('wrong release') : original.get(request.path).clone() });
+      if (fail) await assert.rejects(h.install(), /Unexpected response/);
+      else await h.install();
+      const expected = previous === 'none' ? [...assets] : ['./style.css'];
+      assert.deepEqual([...new Set(h.downloaded)].sort(), expected.sort());
+      if (fail) assert.equal(h.downloaded.filter(path => path === './style.css').length, 3);
+      assert.equal(h.activated, !fail);
+      assert.equal(h.deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
+      if (previous === 'fingerprinted') assert.ok(!h.oldLookups.includes('./style.css'), 'skip known changed cache entries');
+      if (previous === 'none') assert.equal(h.oldLookups.length, 0);
+      if (!fail) assert.equal(h.progress.at(-1), assets.length);
     }
   }
+});
+
+test('24 slots refill immediately, prioritizing thumbnails, CORE and the linked story', { timeout: 5000 }, async () => {
+  const thumbnails = runtimeAssets().filter(path => path.endsWith('/thumbnail.webp')).slice(0, 2);
+  const shared = ['./core/pwa.js', './story.js'];
+  const linked = ['./stories/dinosaur-world/index.js'];
+  const rest = runtimeAssets().filter(path => path.startsWith('./stories/abc-land/') && path.endsWith('.js') && !path.endsWith('/metadata.js')).slice(0, 36);
+  const assets = [...rest, ...linked, ...shared, ...thumbnails];
+  assert.ok(assets.length > 24);
+  let releaseFirst, releaseInitialSlots, reachedNext, active = 0, peak = 0, firstFinished = false;
+  const first = new Promise(resolve => { releaseFirst = resolve; });
+  const nextStarted = new Promise(resolve => { reachedNext = resolve; });
+  const initialSlots = new Promise(resolve => { releaseInitialSlots = resolve; });
+  const h = workerHarness(assets, {
+    clients: [{ url: 'https://example.test/?story=dinosaur-world', postMessage() {} }],
+    response: async (request, original) => {
+      const path = request.path;
+      active++;
+      peak = Math.max(peak, active);
+      assert.equal(request.options.cache, 'reload');
+      const number = h.downloaded.length;
+      if (number === 24) releaseInitialSlots();
+      if (path === thumbnails[0]) { await first; firstFinished = true; }
+      else if (number <= 24) await initialSlots;
+      else if (!firstFinished) reachedNext();
+      active--;
+      return original.get(path).clone();
+    },
+  });
+  const installing = h.install();
+  try {
+    await nextStarted;
+    assert.equal(firstFinished, false, 'slot 25 starts before the slow first request completes');
+    assert.deepEqual(h.downloaded.slice(0, 5), [...thumbnails, ...shared, ...linked]);
+  } finally { releaseFirst(); }
+  await installing;
+  assert.equal(peak, 24);
+  assert.equal(h.activated, true);
+  assert.equal(h.progress.at(0), 0);
+  assert.equal(h.progress.at(-1), assets.length);
+  assert.ok(h.progress.every((value, i) => i === 0 || value > h.progress[i - 1]));
+});
+
+test('a transient HTTP error retries only its own file', async () => {
+  const assets = ['./story.js', './style.css'];
+  let tries = 0;
+  const h = workerHarness(assets, { response: (request, original) =>
+    request.path === './style.css' && ++tries === 1
+      ? new Response('temporary failure', { status: 503 }) : original.get(request.path).clone() });
+  await h.install();
+  assert.equal(h.downloaded.filter(path => path === './style.css').length, 2);
+  assert.equal(h.downloaded.filter(path => path === './story.js').length, 1);
+  assert.ok(h.activated);
+});
+
+test('a failed install drains in-flight writes before discarding the incomplete cache', { timeout: 5000 }, async () => {
+  let finishWrite, beganWrite;
+  const pendingWrite = new Promise(resolve => { finishWrite = resolve; });
+  const writing = new Promise(resolve => { beganWrite = resolve; });
+  const h = workerHarness(['./story.js', './style.css'], {
+    response: async (request, original) => {
+      if (request.path === './style.css') { await writing; return new Response('unavailable', { status: 503 }); }
+      return original.get(request.path).clone();
+    },
+    write: async path => { if (path === './story.js') { beganWrite(); await pendingWrite; } },
+  });
+  const result = h.install();
+  const rejected = assert.rejects(result, /Unexpected response/);
+  await writing;
+  // All retries finish while a write is blocked. An HTTP failure needs no hashing.
+  try {
+    while (h.downloaded.filter(path => path === './style.css').length < 3) await new Promise(resolve => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(h.deleted, undefined);
+  } finally { finishWrite(); }
+  await rejected;
+  assert.ok(h.deleted);
+  assert.equal(h.activated, false);
+});
+
+test('static cache lookups are exact and deep links still open the cached app', async () => {
+  const h = workerHarness(['./index.html', './story.js']);
+  await h.install();
+  const request = (path, mode) => ({ path, mode, url: 'https://example.test/' + path, method: 'GET' });
+  assert.ok(await h.request(request('./story.js', 'cors')));
+  assert.equal(h.matches.at(-1).options, undefined);
+  assert.ok(await h.request(request('?story=dinosaur-world&scene=triceratops', 'navigate')));
+  assert.equal(h.matches.at(-2).options.ignoreSearch, true);
+  assert.equal(h.matches.at(-1).request, './index.html');
+  assert.equal(h.downloaded.length, 2, 'deep link needs no network');
 });

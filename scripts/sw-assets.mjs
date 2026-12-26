@@ -47,6 +47,39 @@ async function matchesFingerprint(response, expected) {
   return hash === expected;
 }
 
+// Keep network, hashing and cache writes bounded on mobile, but never wait for a slow batch.
+const CONCURRENCY = 24;
+const MAX_ATTEMPTS = 3;
+
+async function runPool(paths, work) {
+  let next = 0, failed = false, failure;
+  async function slot() {
+    while (!failed && next < paths.length) {
+      const path = paths[next++];
+      try { await work(path); }
+      catch (error) { if (!failed) { failed = true; failure = error; } }
+    }
+  }
+  // Drain in-flight writes before rollback; Promise.all rejection alone would race cache deletion.
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, paths.length) }, slot));
+  if (failed) throw failure;
+}
+
+async function download(path) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(new Request(path, { cache: 'reload' }));
+      if (!response.ok || response.status === 206 || !await matchesFingerprint(response, ASSETS[path])) {
+        throw new Error('Unexpected response for ' + path);
+      }
+      return response;
+    } catch (error) {
+      if (attempt >= MAX_ATTEMPTS) throw error;
+      await new Promise(resolve => setTimeout(resolve, 250 * attempt));
+    }
+  }
+}
+
 async function installRelease() {
   const previousKey = (await caches.keys()).reverse()
     .find(key => key.startsWith('kids-story-') && key !== CACHE);
@@ -54,41 +87,44 @@ async function installRelease() {
   const stored = await previous?.match(MANIFEST);
   const fingerprints = stored ? await stored.json() : null;
   const cache = await caches.open(CACHE);
-  const isThumbnail = path => /\\/thumbnail\\.webp$/.test(path);
-  const paths = Object.keys(ASSETS).sort((a, b) => Number(isThumbnail(b)) - Number(isThumbnail(a)));
-  const missing = [];
   try {
-    for (let offset = 0; offset < paths.length; offset += 8) {
-      await Promise.all(paths.slice(offset, offset + 8).map(async path => {
-        const response = await previous?.match(path);
-        // Versions deployed before the manifest can reuse entries by hashing the cached body.
-        const unchanged = response && (fingerprints
-          ? fingerprints[path] === ASSETS[path]
-          : await matchesFingerprint(response, ASSETS[path]));
-        if (unchanged) await cache.put(path, response);
-        else missing.push(path);
-      }));
-    }
-    const report = async completed => {
-      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const client of clients) client.postMessage({
-        type: 'story-download', completed, total: missing.length,
-      });
+    const preferred = new Set();
+    try {
+      for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+        if (!client.url) continue;
+        const id = new URL(client.url).searchParams.get('story');
+        if (id) preferred.add(id);
+      }
+    } catch { /* client priority is best effort */ }
+    const priority = path => {
+      if (path.endsWith('/thumbnail.webp')) return 0;
+      if (!path.startsWith('./stories/') || path.endsWith('/metadata.js')
+        || path === './stories/catalog.js' || path === './stories/titles.js') return 1;
+      if (preferred.has(path.split('/')[2])) return 2;
+      return 3;
     };
-    // The opening slideshow can use these cached previews while the stories download.
-    missing.sort((a, b) => Number(isThumbnail(b)) - Number(isThumbnail(a)));
-    if (missing.length) await report(0);
-    for (let offset = 0; offset < missing.length; offset += 8) {
-      const batch = missing.slice(offset, offset + 8);
-      await cache.addAll(batch.map(path => new Request(path, { cache: 'reload' })));
-      await Promise.all(batch.map(async path => {
-        const response = await cache.match(path);
-        if (!response || !await matchesFingerprint(response, ASSETS[path])) {
-          throw new Error('Unexpected response for ' + path);
-        }
-      }));
-      await report(offset + batch.length);
-    }
+    const paths = Object.keys(ASSETS).sort((a, b) => priority(a) - priority(b));
+    let completed = 0, reported = -1;
+    const report = async () => {
+      // Count both reused and freshly downloaded files; progress is monotonic even if
+      // async client lookups return out of order. A closed client cannot fail an update.
+      try {
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (completed <= reported) return;
+        reported = completed;
+        for (const client of clients) client.postMessage({ type: 'story-download', completed, total: paths.length });
+      } catch { /* progress is best effort */ }
+    };
+    if (paths.length) await report();
+    await runPool(paths, async path => {
+      // Known changed files never need a lookup in the previous cache.
+      const old = previous && (!fingerprints || fingerprints[path] === ASSETS[path])
+        ? await previous.match(path) : null;
+      const reusable = old && (fingerprints || await matchesFingerprint(old, ASSETS[path]));
+      await cache.put(path, reusable ? old : await download(path));
+      completed++;
+      if (completed % 12 === 0 || completed === paths.length) await report();
+    });
     await cache.put(MANIFEST, new Response(JSON.stringify(ASSETS)));
   } catch (error) {
     await caches.delete(CACHE);
@@ -124,7 +160,8 @@ self.addEventListener('fetch', event => {
       // Deep links (?story=&scene=) all open the same cached page.
       return (await cache.match(request, { ignoreSearch: true })) ?? (await cache.match('./index.html')) ?? fetch(request);
     }
-    return (await cache.match(request, { ignoreSearch: true })) ?? fetch(request);
+    // Static modules and assets use exact cache keys; no query-string scan.
+    return (await cache.match(request)) ?? fetch(request);
   })());
 });
 `;
