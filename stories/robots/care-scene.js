@@ -15,10 +15,10 @@ import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
 import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
-import { createPlayroomFriends } from './playroom-friends.js';
-import { createPlayroom, createRain } from './playroom.js';
+import { createStreetFriends } from './street-friends.js';
+import { createBusStop, createRain } from './busstop.js';
 
-// Scene 6, "The Cuddle Robot": it rains and a child in the hospital playroom feels lonely.
+// Scene 6, "The Cuddle Robot": it rains and a child waiting at the bus stop feels lonely.
 // Tobo's hug goes "clunk"; the soft fox robot wakes when stroked, and the child smiles.
 export const CARE_LAYOUT = Object.freeze({
   child: Object.freeze({ x: 0, z: 0 }), cushion: Object.freeze([1.08, 0]), lap: Object.freeze([0, .6, .6]),
@@ -38,7 +38,7 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const CARE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 2.2, -2.6], angle: 0, distance: 8.6, height: 2.8 }, // rain at the window
+    { t: 0, look: [0, 2.2, -2.6], angle: 0, distance: 8.6, height: 2.8 }, // rain round the bus stop
     { t: 2, look: [0, 1.2, 0], angle: .15, distance: 5.4, height: 2.4 }, // a lonely child
     { t: 4.2, look: [0, 1.1, .7], angle: .65, distance: 5.4, height: 2.2 }, // clunk
     { t: 6.4, look: [-.4, 1.1, .5], angle: .2, distance: 6, height: 2.6 },
@@ -53,8 +53,8 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x4a5670, hemisphere: [0xfff2e0, 0xa88878, 2.2], sun: { color: 0xffd9a8, intensity: 1.7, position: [-3, 8, 6] } });
   const sound = createStorySound(audio);
-  createPlayroom(THREE, scene, kit);
-  const rain = createRain(THREE, scene, kit), friends = createPlayroomFriends(THREE, scene, kit, { sound });
+  createBusStop(THREE, scene, kit);
+  const rain = createRain(THREE, scene, kit), friends = createStreetFriends(THREE, scene, kit, { sound });
   const cushion = kit.shapes(kit.group(scene, 'Fox cushion', L.cushion[0], 0, L.cushion[1]));
   cushion.pipe(0xffc04a, 0, CUSHION / 2, 0, .56, .6, CUSHION - .08, 24); cushion.ball(0xffd46a, 0, CUSHION - .07, 0, .58, .07, .58);
   const child = createChild(THREE, scene, kit, L.child), fox = createFox(THREE, scene, kit);

@@ -27,7 +27,7 @@ const GARDEN = theme(4, [C, F, C, G, C, F, G, C],
 const SKY = theme(4, [C, G, F, C, F, C, G, C],
   '72 79 84:1.5 79:.5 | 83:2 79 74 | 77 81 86:1.5 81:.5 | 84:3 -:1 | 81 84:.5 81:.5 77 81 | 79 84 88:2 | 86:.5 84:.5 83 79 83 | 84:3 -:1');
 
-// The playroom: a slow lullaby for a rainy day.
+// The bus stop: a slow lullaby for a rainy day.
 const LULL = theme(4, [C, Am, F, G, C, F, G, C],
   '76:2 79:2 | 81:1.5 76:.5 72:2 | 77:2 81:2 | 79:3 -:1 | 84:2 79:1 76:1 | 77:1.5 81:.5 84:2 | 83:1 79:1 74:2 | 72:3 -:1');
 

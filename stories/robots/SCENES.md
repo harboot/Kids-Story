@@ -57,8 +57,9 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ### Scene 6: The Cuddle Robot (`friend`)
 
-- `fox.js`: robot rubah (rancangan sendiri, bukan tiruan produk). `child.js`: anak duduk di pouf; tidak ada alat medis.
-- Klik anak juga mendekatkan kamera. Tobo tidak boleh menembus pouf, bantal atau anak (diuji tiap frame).
+- Latar: halte bus saat hujan (`busstop.js`, `street-friends.js`), bukan lagi ruang bermain rumah sakit (permintaan pengguna).
+- `fox.js`: robot rubah (rancangan sendiri, bukan tiruan produk). `child.js`: anak berjas hujan duduk di bangku bulat.
+- Klik anak juga mendekatkan kamera. Tobo tidak boleh menembus bangku, bantal atau anak (diuji tiap frame).
 
 ### Scene 7: The Deep-Sea Robot (`ocean`)
 
@@ -67,7 +68,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ### Scene 8: The Snake Robot (`rescue`)
 
-- `snake.js`: robot ular (tiap ruas mengikuti jalur `makePath`) dan anak kucing. `ruins.js`: gudang roboh, celah, tiang, pipa, pita.
+- `snake.js`: robot ular (tiap ruas mengikuti jalur `makePath`) dan anak kucing. `ruins.js`: rumah batu runtuh dengan tumpukan puing (referensi foto dari pengguna), celah, tiang, pipa, pita.
 - Tidak ada orang terluka; Raka dan penyelamat di belakang pita. Ular tidak menembus tiang, pipa, dinding celah, atau orang (diuji tiap frame).
 
 ### Scene 9: The Robot on Mars (`mars`)

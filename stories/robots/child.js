@@ -3,8 +3,8 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 
-// The child in the hospital playroom (original design): star pyjamas and two buns, sitting
-// on a round pouf. Comfortable, with nothing medical about them.
+// The child waiting at the bus stop (original design): a yellow raincoat and two buns, sitting
+// on a round stool.
 /** Where the pouf's top is, under the child. */
 export const SEAT = .42;
 const HEIGHT = 1.7, DOWN = -.33;
@@ -16,14 +16,14 @@ export function createChild(THREE, parent, kit, { x = 0, z = 0 } = {}) {
     version: 1, id: 'child', body: { height: HEIGHT, preset: 'normal', headSize: 1.45 },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', noseSize: .75, eyeSize: 1.25 },
     skin: { color: '#d9a074' }, hair: { style: 'short', color: hair },
-    clothing: { top: { style: 'long_sleeve_shirt', color: '#8f7ae0' }, bottom: { style: 'shorts', color: '#6c5cc4' }, footwear: { style: 'shoes', color: '#ff9db0' } },
+    clothing: { top: { style: 'long_sleeve_shirt', color: '#ffc21f' }, bottom: { style: 'shorts', color: '#3f6fa8' }, footwear: { style: 'shoes', color: '#e8493f' } },
   });
-  const object = group(parent, 'Child', x, 0, z), pouf = shapes(group(object, 'Pouf'));
-  pouf.pipe(0x3fb0a8, 0, SEAT / 2, 0, .46, .5, SEAT - .06, 24); pouf.ball(0x57c4bc, 0, SEAT - .05, 0, .46, .07, .46);
+  const object = group(parent, 'Child', x, 0, z), pouf = shapes(group(object, 'Stool'));
+  pouf.pipe(0x8a5a38, 0, SEAT / 2, 0, .46, .5, SEAT - .06, 24); pouf.ball(0xd9a566, 0, SEAT - .05, 0, .46, .07, .46);
   const body = group(object, 'Child body', 0, DOWN, 0), joint = id => rig.joints.get(id);
   body.add(rig.root);
   const chest = joint('chest'), head = joint('head');
-  for (const [dx, dy] of [[-.07, .08], [.08, .02], [0, -.05]]) mesh(round, matte(0xffe06a), dx * k, dy * k, .14 * k, .022 * k, .022 * k, .012 * k, chest);
+  for (const [dx, dy] of [[-.07, .08], [.08, .02], [0, -.05]]) mesh(round, matte(0xffffff), dx * k, dy * k, .14 * k, .022 * k, .022 * k, .012 * k, chest);
   for (const side of [-1, 1]) { mesh(round, matte(hair), side * .1 * s, .27 * s, -.02 * s, .065 * s, .065 * s, .065 * s, head); mesh(round, matte(0xff8fb4), side * .088 * s, .235 * s, .005 * s, .028 * s, .028 * s, .028 * s, head); }
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: 2 });
   const hit = createHitBox(THREE, object, { radius: .75, y: .85, name: 'Child hit area' });

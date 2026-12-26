@@ -8,7 +8,7 @@ export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 7.7,
 export const FARM_POSE = Object.freeze({ position: Object.freeze([1, 3.2, 7.2]), target: Object.freeze([1.8, 1.3, -2.4]), turnLimit: .5, lookUpLimit: 60 });
 /** The valley: far and high, to see the whole way from the pad to the clinic. */
 export const DRONE_POSE = Object.freeze({ position: Object.freeze([-3.6, 6.4, 14.5]), target: Object.freeze([-4.4, .8, 2.5]), turnLimit: .5, lookUpLimit: 60 });
-/** The playroom: near and warm. */
+/** The bus stop: near and cosy. */
 export const CARE_POSE = Object.freeze({ position: Object.freeze([1.7, 4.3, 8.2]), target: Object.freeze([1.1, 1, 0]), turnLimit: .6, lookUpLimit: 55 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.6, 8, 15]), target: Object.freeze([-.2, 2.8, .5]), turnLimit: .45, lookUpLimit: 55 });
