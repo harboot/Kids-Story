@@ -7,6 +7,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { MARS_POSE } from './camera.js';
+import { FAR } from './horizon.js';
 import { createMarsFriends } from './mars-friends.js';
 import { DRILL_ROCK, EARTH, createDream, createMars } from './mars.js';
 import { metadata } from './metadata.js';
@@ -47,7 +48,7 @@ export const MARS_INTRO = Object.freeze({
 });
 
 export function createMarsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mars'), ...MARS_POSE, orbitGround: marsGround, renderScene: scene, intro: MARS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mars'), ...MARS_POSE, framing: { far: FAR }, orbitGround: marsGround, renderScene: scene, intro: MARS_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xd98a70, hemisphere: [0xffe8d8, 0xa86848, 2.2], sun: { color: 0xfff0e0, intensity: 1.8, position: [-4, 8, 6] } });
   const sound = createStorySound(audio);
