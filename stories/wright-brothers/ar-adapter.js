@@ -15,6 +15,7 @@ import { createPerson } from './people.js';
 import { GLIDER, createTwistKite } from './twist.js';
 
 export const AR_SCALE = .075; // metres for one unit of the model
+export const AR_DOT = .4;
 export const AR_FLIGHT = Object.freeze({ radius: 3.2, height: 4.4, stage: 6, turn: .7, grow: .7 });
 export const AR_LOOK = Object.freeze({ turn: 1.2, up: .7, eyes: 2.1 });
 export const AR_STAGES = Object.freeze(['toy', 'kite', 'glider', 'flyer']);
@@ -40,6 +41,7 @@ export function createWrightAR({ THREE, reducedMotion = () => false }) {
   const flyer = unlink(createFlyer(THREE, flyerSlot, kit));
   const pilot = unlink(createPerson(THREE, addGroup(THREE, flyer.object, 'AR pilot place', -.35, -.57, -1.15), kit, 'pilot', { lying: true }));
   const dot = unlink(createDot(THREE, world, kit, {}));
+  dot.object.scale.setScalar(AR_DOT); // much smaller than in the scenes (user, 2026-12-26)
 
   let time = 0;
   function update(dt) {
