@@ -11,7 +11,7 @@ for (const [id, metadata] of Object.entries(storyMetadata)) {
     const { sceneFactories, ...rest } = definition.load();
     // The shell reads the AR models from the story itself; in load() no AR button would show.
     assert.equal(rest.arModels, undefined);
-    for (const sceneId of Object.keys(definition.arText ?? {})) assert.equal(typeof definition.arModels?.[sceneId], 'function', `AR model of ${sceneId}`);
+    for (const { id: sceneId } of metadata.scenes) if (definition.arText?.[sceneId]) assert.equal(typeof definition.arModels?.[sceneId], 'function', `AR model of ${sceneId}`);
     assert.deepEqual(sceneFactories.map(entry => entry.id), metadata.scenes.map(scene => scene.id));
     const loader = createSceneLoader(THREE);
     for (const [index, entry] of sceneFactories.entries()) {
