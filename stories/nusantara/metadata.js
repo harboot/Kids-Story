@@ -34,9 +34,9 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'East Nusa Tenggara: The Komodo Dragon',
   text: 'Look, a real dragon! The Komodo dragon is the biggest lizard in the world, so let us watch from far away.',
 }), Object.freeze({
-  id: 'maluku',
-  title: 'Maluku: The Spice Islands',
-  text: 'Mmm, what smells so good? Nutmeg and cloves grow in Maluku. Boom, boom, the boat race begins!',
+  id: 'riau',
+  title: 'Riau: The Pacu Jalur Race',
+  text: 'Row, row! In Riau, very long boats race down the Kuantan River. At the front, a child dances to cheer the rowers on!',
 }), Object.freeze({
   id: 'papua',
   title: 'Southwest Papua: The Magic Sea',

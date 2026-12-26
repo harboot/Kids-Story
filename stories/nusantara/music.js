@@ -52,9 +52,9 @@ const LAUT = theme(4, [G, G, C, G, Em, C, D, G],
 const SASANDO = theme(4, [C, Am, F, G, C, Am, G, C],
   '72 76 79 76 | 81:1.5 79:.5 76:2 | 77 81 84 81 | 79:3 -:1 | 84 79 76 79 | 81 76 72 76 | 74:1.5 77:.5 79 74 | 72:3 -:1');
 
-// Maluku: the tifa under the little gongs, a swaying island song.
-const AMBON = theme(4, [F, C, G, C, F, C, G, C],
-  '77 81 84 81 | 79:2 76 72 | 74 77 79 83 | 84:3 -:1 | 81:1.5 84:.5 81 77 | 79 76 72 76 | 74:1.5 76:.5 77 74 | 72:3 -:1');
+// Riau: a Malay zapin for race day, the gambus plucking over quick drums.
+const ZAPIN = theme(4, [Am, F, G, C, Am, F, G, C],
+  '69 72 76:1.5 74:.5 | 77 76:.5 74:.5 72:2 | 74:1.5 76:.5 79 77 | 76:3 -:1 | 81 79:.5 76:.5 72 76 | 77:1.5 81:.5 79 77 | 74 71:.5 74:.5 79 74 | 72:3 -:1');
 
 // Southwest Papua: a gentle beach song over the tifa, with mandolins and a choir.
 const AMPAT = theme(4, [C, G, Am, F, C, G, F, C],
@@ -131,11 +131,11 @@ export const MUSIC = Object.freeze({
     play(SENJA, lead('strings', .34), second('choir', .16), ripple('harp', .2), bass(.4), gong(.24)),
     play(SASANDO, lead('harp', .54), lead('sulim', .34, right), ripple('harp', .14), kendang(.22), bass(.42), gong()),
   ] }),
-  maluku: piece({ beat: .4, sections: [
-    play(AMBON, lead('marimba', .6), bass(.34), dol(.24)),
+  riau: piece({ beat: .4, sections: [
+    play(ZAPIN, lead('mandolin', .58), bass(.34), dol(.24)),
     play(DOOR, lead('flute', .46), kenong(.2), second('strings', .14), bass(.38)),
-    play(SENJA, lead('strings', .34), second('choir', .16), ripple('marimba', .18), bass(.4), gong(.24)),
-    play(AMBON, lead('marimba', .52), lead('sulim', .34, right), kenong(.2), dol(.3), tassa(), bass(.42), gong()),
+    play(SENJA, lead('strings', .34), second('choir', .16), ripple('mandolin', .18), bass(.4), gong(.24)),
+    play(ZAPIN, lead('mandolin', .52), lead('sulim', .34, right), kendang(.2), dol(.3), tassa(), bass(.42), gong()),
   ] }),
   papua: piece({ beat: .44, sections: [
     play(AMPAT, lead('mandolin', .58), bass(.34), dol(.2)),

@@ -2,7 +2,7 @@ import { createAngklungAR } from './ar-angklung.js';
 import { createBromoAR } from './ar-bromo.js';
 import { createHanumanAR } from './ar-hanuman.js';
 import { createKomodoAR } from './ar-komodo.js';
-import { createKorakoraAR } from './ar-korakora.js';
+import { createJalurAR } from './ar-jalur.js';
 import { createMantaAR } from './ar-manta.js';
 import { createPinisiAR } from './ar-pinisi.js';
 import { createOrangutanAR } from './ar-orangutan.js';
@@ -14,7 +14,7 @@ import { createBengkuluScene } from './bengkulu-scene.js';
 import { createBromoScene } from './bromo-scene.js';
 import { createKalimantanScene } from './kalimantan-scene.js';
 import { createKomodoScene } from './komodo-scene.js';
-import { createMalukuScene } from './maluku-scene.js';
+import { createRiauScene } from './riau-scene.js';
 import { createPapuaScene } from './papua-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
@@ -33,7 +33,7 @@ export default {
     bali: createHanumanAR,
     sulawesi: createPinisiAR,
     komodo: createKomodoAR,
-    maluku: createKorakoraAR,
+    riau: createJalurAR,
     papua: createMantaAR,
   },
   arText: {
@@ -45,7 +45,7 @@ export default {
     bali: { character: 'Hanuman', place: 'Place Hanuman', placed: 'Tap him for another move.' },
     sulawesi: { character: 'the pinisi ship', place: 'Place Ship', placed: 'Tap the ship.' },
     komodo: { character: 'the Komodo dragon', place: 'Place Komodo', placed: 'Tap the Komodo.' },
-    maluku: { character: 'the kora-kora boat', place: 'Place Boat', placed: 'Tap the boat.' },
+    riau: { character: 'the jalur boat', place: 'Place Boat', placed: 'Tap the boat.' },
     papua: { character: 'the manta ray', place: 'Place Manta', placed: 'Tap the manta.' },
   },
   load() {
@@ -58,7 +58,7 @@ export default {
       { id: 'bali', build: createBaliScene },
       { id: 'sulawesi', build: createSulawesiScene },
       { id: 'komodo', build: createKomodoScene },
-      { id: 'maluku', build: createMalukuScene },
+      { id: 'riau', build: createRiauScene },
       { id: 'papua', build: createPapuaScene },
     ] };
   },
