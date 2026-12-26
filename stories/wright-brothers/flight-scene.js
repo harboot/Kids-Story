@@ -63,7 +63,7 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   // The camera on its three legs, set up by Orville and aimed at the end of the rail.
   const tripod = addGroup(THREE, scene, 'Glass-plate camera', TRIPOD[0], 0, TRIPOD[1], L.daniels.yaw), dark = matte(0x2a2628), brass = matte(0xd8a848), mahogany = matte(0x8a4a30);
   for (const [x, z] of [[-.32, -.2], [.32, -.2], [0, .36]]) { const leg = mesh(new THREE.CylinderGeometry(.025, .03, 1.35, 6), timber, x / 2, .63, z / 2, 1, 1, 1, tripod); leg.rotation.set(-z * .75, 0, x * .75); }
-  mesh(box, mahogany, 0, 1.38, 0, .42, .38, .44, tripod); mesh(box, dark, 0, 1.38, -.3, .34, .3, .18, tripod); mesh(new THREE.CylinderGeometry(.09, .09, .14, 12).rotateX(Math.PI / 2), brass, 0, 1.38, .28, 1, 1, 1, tripod); mesh(round, dark, 0, 1.38, .36, .06, .06, .02, tripod); const bulb = mesh(round, matte(0xc04a3a), .26, 1.1, -.3, .07, .09, .07, tripod); bulb.name = 'Camera bulb';
+  mesh(box, mahogany, 0, 1.38, 0, .42, .38, .44, tripod); mesh(box, dark, 0, 1.38, -.3, .34, .3, .18, tripod); mesh(new THREE.CylinderGeometry(.09, .09, .14, 12).rotateX(Math.PI / 2), brass, 0, 1.38, .28, 1, 1, 1, tripod); mesh(round, dark, 0, 1.38, .36, .06, .06, .02, tripod); const bulb = addGroup(THREE, tripod, 'Camera bulb', .26, 1.1, -.3); mesh(round, matte(0xc04a3a), 0, 0, 0, .07, .09, .07, bulb);
   const perch = [FLATS.signal[0], 3.62, FLATS.signal[1]], dot = createDot(THREE, scene, kit, { x: perch[0], y: perch[1], z: perch[2], yaw: .3, sound });
   const sparkles = createSparkles(THREE, scene, { count: 80, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.2, tint });
@@ -132,7 +132,7 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
     const [tx, tz] = railSpot(Math.min(along, RAIL.length)); truck.position.set(tx, 0, tz);
     flyer.spin = spin; flyer.update(step); orville.update(step);
     for (const thing of [wilbur, daniels, adam, will, brinkley, johnny, flats]) thing.update(step);
-    bulb.scale.setScalar(1 - .45 * shutter.step(step)); bulb.scale.y *= 1.25;
+    bulb.scale.setScalar(1 - .45 * shutter.step(step));
     // Dot leaves the flagpole and flies along beside the Flyer.
     flap += (((along > 1 && along < LANDING - .1) || (clock.settled && !again.active) ? 1 : 0) - flap) * Math.min(1, step * 1.2);
     const [ax, az] = railSpot(along + .4, 2.2), a = time * 1.1; dot.fly = flap > .05 ? 1 : 0;
