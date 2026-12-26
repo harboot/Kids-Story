@@ -67,13 +67,13 @@ export function sideFrame(own, tint, at, { c, y, w, h }, bars = 1) {
  * Sky, land and builders for what stands on it. `shapes(object)` gives a story's box, ball, pipe and
  * cone builders for `object`. Positions are world x and z; the land's top is y 0 for the builders.
  * Everything goes into one group that is merged with the rest of the scene. Leave out `sky` where a
- * scene has its own. `tone` { color, amount } pulls every colour toward dusk, night or rain, but not
+ * scene has its own, and set `floor` to false where it has its own ground. `tone` { color, amount } pulls every colour toward dusk, night or rain, but not
  * those built with `raw` (lit windows, lamps).
  */
-export function createOutside(THREE, scene, shapes, { sky, tints, edge, land: level = LAND, tone }) {
+export function createOutside(THREE, scene, shapes, { sky, tints, edge, land: level = LAND, tone, floor = true }) {
   if (sky) createDome(THREE, scene, sky);
   const land = addGroup(THREE, scene, 'Outside', 0, level, 0), raw = shapes(addGroup(THREE, land, 'Outside parts', .0031, .0027, .0019));
-  createFloor(THREE, land, { tints, edge, name: 'Land' });
+  if (floor) createFloor(THREE, land, { tints, edge, name: 'Land' });
   const toned = new Map(), dim = tint => { if (!tone) return tint; if (!toned.has(tint)) toned.set(tint, hex(THREE, tint).lerp(hex(THREE, tone.color), tone.amount).getHex()); return toned.get(tint); };
   const own = Object.fromEntries(Object.entries(raw).map(([name, make]) => [name, (tint, ...rest) => make(dim(tint), ...rest)]));
   /** Shapes turned by `yaw` round (x, z). */

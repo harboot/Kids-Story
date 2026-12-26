@@ -6,6 +6,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { STREET_PLACES, createBakeryFriends, streetGround } from './bakery-friends.js';
 import { BAKERY, createBakery } from './bakery.js';
@@ -54,7 +55,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const HAND = [-2.45, 1.35, -2.6], MOUTH = [.32, .78, 1.3]; // the warm bun in the baker's hand and beside Momo's mouth
 
 export function createMagicScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'magic-words'), ...MAGIC_POSE, renderScene: scene, intro: MAGIC_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'magic-words'), ...MAGIC_POSE, framing: { far: FAR }, renderScene: scene, intro: MAGIC_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa8def8, hemisphere: [0xf4fbff, 0xd8b890, 2.2], sun: { color: 0xffedc4, intensity: 2, position: [-5, 9, 7] } });
   const sound = createStorySound(audio);

@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { TAU, createInstances, lambert, shapesOf } from './props.js';
+import { createVillage } from './village.js';
 
 // The little street in front of the bakery (scene 4): the baker's stall stands outside on the
 // left, the shop behind it, and coloured houses to both sides. The camera side (+z) is open.
@@ -8,7 +9,7 @@ const CREAM = 0xfff2d8, CORAL = 0xf2705a, WOOD = 0xd8a868, DARK = 0x9a6a3c, WHIT
 
 export function createBakery(THREE, scene, kit) {
   const street = addGroup(THREE, scene, 'Street'), { box, ball, pipe } = shapesOf(THREE, kit)(street), B = BAKERY.back, flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
-  box(0xc8b498, 0, -.75, 0, 70, 1, 70);
+  box(0xc8b498, 0, -.26, 1, 38, .4, 24); createVillage(THREE, scene, kit, 'day', { garden: false, land: -.14, keep: (x, z) => Math.abs(x) > 18 || z < -13 });
   const COLS = 24, ROWS = 14, stones = createInstances(THREE, street, 'Paving stones', kit.box, lambert(THREE, 0xffffff), COLS * ROWS);
   for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) { const n = i * ROWS + j; stones.put(n, [-13.2 + i * 1.15 + (j % 2) * .5, -.15, B + .5 + j * 1.15], [1.08, .3, 1.08]); stones.color(n, [0xf0dcc0, 0xe6ceac, 0xf6e6ce, 0xdcc4a4][(i * 5 + j * 3 + i * j) % 4]); }
 

@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { momoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -60,7 +61,7 @@ const ORDER = Object.freeze([2, 0, 5, 4, 1, 3]), PLATES = Object.freeze([...GUES
 const COME = createRoute([{ at: S.arrive, path: [[-9, 0, -1.6], [-6, 0, -1], flat(L.alone)], hops: 7, high: .16 }, { at: S.sit, path: [flat(L.alone), flat(SEATS.hedgehog.at)], hops: 3, high: .4 }]);
 
 export function createShareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'share'), ...SHARE_POSE, renderScene: scene, intro: SHARE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'share'), ...SHARE_POSE, framing: { far: FAR }, renderScene: scene, intro: SHARE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xb4e4f6, hemisphere: [0xfffaf0, 0xb8cc80, 2.2], sun: { color: 0xffe8b4, intensity: 2.1, position: [6, 9, 7] } });
   const sound = createStorySound(audio);

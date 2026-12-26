@@ -1,16 +1,17 @@
 import { addGroup } from '../../core/geometry.js';
+import { createCountry } from './country.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { TAU, chance, createInstances, createPropSet, createReaction, lambert, shapesOf } from './props.js';
 
 // The garden of the Clos Lucé at Amboise at dusk: the house of pink brick and white
-// stone, hedges, cypresses and paper lanterns. The sky is the background itself.
+// stone, hedges, cypresses and paper lanterns. The country lies all round (country.js).
 export const GARDEN = Object.freeze({ house: -13 });
 export const GARDEN_PLACES = Object.freeze({ table: Object.freeze([3.9, .4]), sky: Object.freeze([0, 7.4, -10]) });
 const WOOD = 0xb98250, DARK = 0x6a4428;
 
 export function createGarden(THREE, scene, kit) {
   const land = addGroup(THREE, scene, 'Garden'), own = shapesOf(THREE, kit)(land), Z = GARDEN.house;
-  own.box(0x5a8a42, 0, -.3, -12, 160, .5, 130);
+  createCountry(THREE, scene, kit, 'evening', { land: -.05, round: true, keep: (x, z) => Math.hypot(x, z) > 20 });
   own.box(0xd8b488, 0, -.02, -4, 3.2, .06, 18); own.pipe(0xd8b488, 0, -.02, -.4, 3.4, 3.4, .06, 28);
   // The house with its tower.
   own.box(0xc8705a, 0, 2.3, Z, 12, 4.6, 2); own.box(0xf4ead8, 0, 4.65, Z + .1, 12.2, .25, 2.1); own.pipe(0x4a4a6a, 0, 5.6, Z, .1, 1.5, 1.8, 4).scale.x *= 4.2;
@@ -20,8 +21,7 @@ export function createGarden(THREE, scene, kit) {
   const blooms = createInstances(THREE, land, 'Garden flowers', new THREE.IcosahedronGeometry(.1, 0), lambert(THREE, 0xffffff), 360);
   for (let i = 0; i < 360; i++) { const s = i % 2 ? 1 : -1, x = s * (5.4 + 2.4 * chance(i + 5)), z = -9 + 10 * chance(i + 55); blooms.put(i, [x, .14, z], [1, 1, 1]); blooms.color(i, [0xffffff, 0xd86aa8, 0xffe04a, 0x8a9aff][Math.floor(i / 2) % 4]); }
   for (const s of [-1, 1]) { for (let z = -9; z <= 1; z += 1.3) own.ball(0x3f7a3a, s * 8.6, .5, z, .75, .65, .75); for (let i = 0; i < 4; i++) { const x = s * (9.8 + i * 1.6), z = -10.5 + i * 2.4; own.ball(0x3f6a3a, x, 2.6, z, .6, 2.2, .6); own.pipe(0x6a4a30, x, .4, z, .12, .16, .8, 5); } }
-  for (let i = 0; i < 16; i++) own.ball([0x3f5a4a, 0x4a6a54][i % 2], -40 + i * 5.4, 0, -28, 4.8, 3.4 + 2.6 * chance(i + 4), 1);
-  // Two strings of paper lanterns on posts, and the first stars.
+  // Two strings of paper lanterns on posts.
   const lamp = color => new THREE.MeshBasicMaterial({ color });
   const globes = [0xffc85a, 0xff8a5a, 0xffe08a].map(lamp), globe = new THREE.SphereGeometry(.24, 10, 8);
   for (const s of [-1, 1]) {
@@ -29,7 +29,6 @@ export function createGarden(THREE, scene, kit) {
     own.box(DARK, s * 5, 3.75, -4.5, .02, .02, 7);
     for (let i = 0; i < 7; i++) { const z = -7.6 + i * 1.05; kit.mesh(globe, globes[(i + (s > 0 ? 1 : 0)) % 3], s * 5, 3.45 - .12 * (i % 2), z, 1, 1.2, 1, land).name = 'Lantern'; }
   }
-  for (let i = 0; i < 80; i++) own.ball(0xfff6d0, -45 + 90 * chance(i + 3), 8 + 22 * chance(i + 61), -36, .06);
 }
 
 /** The little table with his notebook. */

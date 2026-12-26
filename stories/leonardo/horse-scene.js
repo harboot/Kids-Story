@@ -6,6 +6,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { COURT, createCourtyard } from './courtyard.js';
@@ -71,7 +72,7 @@ function createSketch(THREE, scene, kit) {
 }
 
 export function createHorseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'horse'), ...HORSE_POSE, renderScene: scene, intro: HORSE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'horse'), ...HORSE_POSE, framing: { far: FAR }, renderScene: scene, intro: HORSE_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf8d8a0, fog: [45, 110], fogColor: 0xf6dcb0, hemisphere: [0xfff0d8, 0x9a6a48, 1.9], sun: { color: 0xffcc88, intensity: 1.9, position: [-7, 7, 8] } });
   const sound = createStorySound(audio);
