@@ -17,10 +17,11 @@ import { createKit } from './props.js';
 import { createTemple, terraceGround } from './temple.js';
 
 // Scene 6, "Bali: The Kecak Circle": out of the magic door onto a temple terrace beside a mountain lake.
-// The sun goes down, the circle of singers lifts its hands, "cak, cak, cak", and Hanuman leaps in.
+// The sun goes down, the circle of singers lifts its hands, "cak, cak, cak", and Hanuman somersaults into
+// the middle of it. He stays on his spot (user, 2026-12-27).
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw });
 export const BALI_LAYOUT = Object.freeze({
-  nara: at(-1.3, 1.35, .14), bimo: at(1.3, 1.55, -.14), door: at(-6.3, -2.4, .75), hero: at(0, -1.7, 0), wings: at(7.6, -5.6, -.9),
+  nara: at(-1.3, 1.35, .14), bimo: at(1.3, 1.55, -.14), door: at(-6.3, -2.4, .75), hero: at(0, -1.7, 0),
   aunt: at(5.4, -.4, -1.15), teller: at(6, -2.4, -1.25), made: at(4.9, 1.2, -1.15), komang: at(-5.6, .7, 1.3),
 });
 const L = BALI_LAYOUT;
@@ -43,7 +44,7 @@ export const BALI_INTRO = Object.freeze({
     { t: 2.6, look: [-3.4, 1.6, -.8], angle: .2, distance: 9, height: 2 },
     { t: 5.2, look: [0, 2.8, -10], angle: -.1, distance: 12, height: 1.8 }, // the temple on the lake
     { t: 7.6, look: [0, 1.3, -3.2], angle: .1, distance: 8.4, height: 3.4 }, // cak, cak, cak
-    { t: 10, look: [1.2, 1.8, -2.8], angle: -.12, distance: 8.2, height: 2.4 }, // Hanuman leaps
+    { t: 10, look: [0, 1.8, -2], angle: -.12, distance: 8.2, height: 2.4 }, // Hanuman leaps
     { t: 12.6, look: [-2.2, 1.7, -2], angle: .08, distance: 11, height: 2.2 },
   ],
 });
@@ -60,7 +61,7 @@ const flipping = (t, from, long = 1.5) => { const u = Math.max(0, Math.min(1, (t
 export function createBaliScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bali'), ...BALI_POSE, renderScene: scene, intro: BALI_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
-  const lights = setupSceneLighting(THREE, scene, { sky: 0xf0946a, fog: [52, 180], fogColor: 0xd8a89a, hemisphere: [0xffe8d0, 0x6a4a60, 2.1], sun: { color: 0xffb070, intensity: 2.2, position: [6, 7, -5] } });
+  const lights = setupSceneLighting(THREE, scene, { sky: 0xdc9484, fog: [18, 82], fogColor: 0xdc9484, hemisphere: [0xffd8c0, 0x5a3a60, 1.9], sun: { color: 0xff9458, intensity: 2.1, position: [7, 4, -6] } });
   const temple = createTemple(THREE, scene, kit, { sound }), chorus = createChorus(THREE, scene, kit, { sound }), hero = createHanuman(THREE, scene, kit, { ...L.hero, sound });
   const person = (id, spot, options) => createPerson(THREE, scene, kit, id, { ...L[spot], id: spot, sound, ...options });
   const nara = person('nara', 'nara'), bimo = person('bimo', 'bimo', { cue: 'giggle' }), aunt = person('balinese', 'aunt'), teller = person('pemangku', 'teller'), made = person('made', 'made'), komang = person('komang', 'komang');
@@ -93,9 +94,10 @@ export function createBaliScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     temple.sink = smooth(unfold(t, S.sunset));
     chorus.sing = hold(t, S.sing, .6); chorus.up = hold(t, S.up, .6); chorus.wave = hold(t, S.wave, .6);
-    // Hanuman waits out of sight, then bounds in over the ring.
-    const u = unfold(t, S.leap), w = smooth(u); hero.object.visible = t >= S.leap[0];
-    place(L.wings.x + (L.hero.x - L.wings.x) * w, 2.6 * Math.sin(Math.PI * u), L.wings.z + (L.hero.z - L.wings.z) * w, hold(t, [S.leap[0], S.leap[1] - .35], .3));
+    // Hanuman is not there, and then he is: one somersault on his spot in a burst of gold.
+    const jump = flipping(t, S.leap[0], S.leap[1] - S.leap[0]); hero.object.visible = t >= S.leap[0];
+    place(L.hero.x, 2.6 * jump.high, L.hero.z, hold(t, [S.leap[0], S.leap[1] - .35], .3), jump.turn);
+    if (clock.passed(S.leap[0])) sparkle(L.hero.x, 1.2, L.hero.z + .4, 0xffe08a, 30);
     for (const who of [nara, bimo]) { who.travel.gasp = hold(t, [9.9, 11], .5); who.travel.cheer = hold(t, [11.4, 12.8], .6); } bimo.travel.hop = hold(t, [6.6, 8], .5); nara.travel.clap = hold(t, [6.6, 9], .7);
     made.travel.point = hold(t, [9.8, 11.4], .6); komang.travel.clap = hold(t, [11, 13], .7); aunt.travel.clap = hold(t, [11.2, 13], .7); teller.travel.wave = hold(t, [4, 5.8], .7);
     cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.sing[0], 'cak'], [S.leap[0], 'hanuman'], [S.leap[1], 'cheer'], [S.medal[0] + .2, 'cheer']], clock.passed);
@@ -131,14 +133,14 @@ export function createBaliScene({ THREE, scene, audio, reducedMotion = () => fal
     door.open = 0;
     const t = clock.update(step);
     if (clock.settled) play(step); else opening(t, step);
-    lights.sun.intensity = 2.2 - 1.6 * temple.night; lights.hemisphere.intensity = 2.1 - .8 * temple.night;
-    scene.background.setHex(0xf0946a).lerp(dusk, temple.night); scene.fog.color.setHex(0xd8847a).lerp(dusk, temple.night);
+    lights.sun.intensity = 2.1 - 1.5 * temple.night; lights.hemisphere.intensity = 1.9 - .6 * temple.night;
+    scene.background.setHex(0xdc9484).lerp(dusk, temple.night); scene.fog.color.setHex(0xdc9484).lerp(dusk, temple.night);
     for (const thing of [...everyone, chorus, hero, door, temple, sparkles]) thing.update(step);
   }
   const dusk = new THREE.Color(0x3a3a6a);
   function reset() {
     for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, chorus, hero, door, temple]) thing.reset();
-    sparkles.clear(); next = 0; calm(); temple.sink = 0; hero.object.visible = false; place(L.wings.x, 0, L.wings.z); update(0);
+    sparkles.clear(); next = 0; calm(); temple.sink = 0; hero.object.visible = false; place(L.hero.x, 0, L.hero.z); update(0);
   }
   reset();
   for (const { object } of [...everyone, hero, door, ...temple.targets]) mergeColoredParts(THREE, object);

@@ -197,7 +197,7 @@ test('scene 5: the mother orangutan alone does one trick after another, on the f
   assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
 });
 
-test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the floor, and a tap brings the next move', () => {
+test('scene 6: Hanuman alone dances on his spot, greets, turns over and spins on the floor, and a tap brings the next move', () => {
   assert.equal(story.arModels.bali, createHanumanAR);
   for (const wording of [story.arText.bali, words.ar.bali]) assert.ok(wording.character && wording.place && wording.placed);
   const played = [], content = createHanumanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
@@ -217,7 +217,7 @@ test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the 
   assert.ok(lowest > -.02 && highest > .8 && highest < 1.15, `${lowest} to ${highest} m`);
   assert.ok(joined, 'his hands meet');
   assert.ok(turned, 'he turns over');
-  assert.ok(aside > .2 && aside < .35, `${aside} m to the side`);
+  assert.ok(aside < .001, `${aside} m to the side: he stays on his spot`);
   const count = played.length, ray = new THREE.Raycaster(new THREE.Vector3(0, 1.3, 1.5), new THREE.Vector3(0, -1, -1.5).normalize());
   assert.equal(content.tap(ray), true);
   assert.ok(played.length > count, 'the next move is heard');

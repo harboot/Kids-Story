@@ -1,7 +1,7 @@
 // Scene 6 in AR: only Hanuman, the white monkey of the Kecak, on the floor. He dances as they
-// do in Bali, leaps from side to side, greets with his hands together, kicks out a ring of fire
+// do in Bali, holds the low Balinese stance, greets with his hands together, kicks out a ring of fire
 // (the Kecak's "Hanuman Obong"), turns a somersault and spins with his arms wide, golden
-// sparks flying. Tap him for the next move (user, 2026-12-26).
+// sparks flying. He stays on his spot (user, 2026-12-27). Tap him for the next move.
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -11,10 +11,10 @@ import { createHanuman } from './hanuman.js';
 import { TAU, approach, createInstances, createKit, lambert } from './props.js';
 
 export const AR_HANUMAN_SCALE = .24; // meters for one unit of the story: he stands about 60 cm with his crown
-export const AR_HANUMAN_MOVES = Object.freeze(['dance', 'leap', 'greet', 'fire', 'somersault', 'spin']);
+export const AR_HANUMAN_MOVES = Object.freeze(['dance', 'stance', 'greet', 'fire', 'somersault', 'spin']);
 export const AR_HANUMAN_MOVE = 4; // seconds for one move
-const SOUNDS = { dance: 'cak', leap: 'hanuman', somersault: 'hanuman', spin: 'cak', fire: 'cak' };
-const AIRBORNE = ['leap', 'somersault'];
+const SOUNDS = { dance: 'cak', stance: 'hanuman', somersault: 'hanuman', spin: 'cak', fire: 'cak' };
+const AIRBORNE = ['somersault'];
 const LIFT = .19; // units: his soles above the floor
 const FLAMES = 14, SPARKS = 36, FIRE = 1.55; // the ring of fire: how many, and how far out
 /** How far the soles are below the hips with the thigh bent `a` and the knee `b`. */
@@ -47,7 +47,7 @@ export function createHanumanAR({ THREE, reducedMotion = () => false, audio } = 
   const cores = createInstances(THREE, figure, 'AR Hanuman fire core', new THREE.ConeGeometry(.07, .3, 5).translate(0, .15, 0), lambert(THREE, 0xffe060, { emissive: 0xc0a020 }), FLAMES);
   const sparks = createInstances(THREE, figure, 'AR Hanuman sparks', new THREE.OctahedronGeometry(.05), lambert(THREE, 0xffd860, { emissive: 0xb08820 }), SPARKS);
 
-  let index = 0, t = 0, greet = 0, clock = 0, burst = 9, down = 0;
+  let index = 0, t = 0, greet = 0, clock = 0, burst = 9;
   const weight = { dance: 0, spin: 0, fire: 0 };
   function start(next) {
     index = next % AR_HANUMAN_MOVES.length;
@@ -59,20 +59,12 @@ export function createHanumanAR({ THREE, reducedMotion = () => false, audio } = 
     t += step; clock += step; burst += step;
     if (t >= AR_HANUMAN_MOVE) start(index + 1);
     const move = AR_HANUMAN_MOVES[index];
-    let x = 0, y = 0, yaw = 0, leap = 0, spin = 0, crouch = 0;
-    if (move === 'dance') { // little side steps, turning his shoulders
-      const amount = Math.sin(Math.PI * part(t, 0, AR_HANUMAN_MOVE)) ** .5;
-      x = .35 * amount * Math.sin(t * Math.PI);
-      yaw = .35 * amount * Math.sin(t * Math.PI * 1.5);
-    } else if (move === 'leap') { // out to one side, across to the other, and home
-      const jumps = [[.3, 1.1, 0, -1.2], [1.5, 2.5, -1.2, 1.2], [2.9, 3.7, 1.2, 0]];
-      for (const [from, to, a, b] of jumps) {
-        const u = part(t, from, to);
-        if (t >= from) x = a + (b - a) * smooth(u);
-        if (u > 0 && u < 1) { y = 1.5 * Math.sin(Math.PI * u); leap = u < .7 ? 1 : 0; }
-        // He gathers himself before each jump and gives at the knees as he lands.
-        crouch = Math.max(crouch, Math.sin(Math.PI * part(t, from - .3, from + .1)), .8 * Math.sin(Math.PI * part(t, to - .08, to + .3)));
-      }
+    let y = 0, yaw = 0, leap = 0, spin = 0, crouch = 0;
+    if (move === 'dance') { // turning his shoulders where he stands
+      yaw = .35 * Math.sin(Math.PI * part(t, 0, AR_HANUMAN_MOVE)) ** .5 * Math.sin(t * Math.PI * 1.5);
+    } else if (move === 'stance') { // sinking into the wide, low stance and looking left and right
+      crouch = .7 * Math.sin(Math.PI * part(t, .2, 3.4)) ** .5;
+      yaw = .25 * Math.sin(t * Math.PI) * Math.sin(Math.PI * part(t, .2, 3.4));
     } else if (move === 'somersault') {
       const u = part(t, .6, 2.4);
       y = 2.2 * Math.sin(Math.PI * u);
@@ -81,11 +73,11 @@ export function createHanumanAR({ THREE, reducedMotion = () => false, audio } = 
       crouch = Math.max(Math.sin(Math.PI * part(t, .2, .75)), Math.sin(Math.PI * part(t, 2.3, 3)));
     } else if (move === 'spin') yaw = calm || t >= 3 ? 0 : TAU * smooth(part(t, .4, 3));
     for (const name of Object.keys(weight)) weight[name] = approach(weight[name], name === move && t < AR_HANUMAN_MOVE - .6 ? 1 : 0, step * 1.7);
-    if (move === 'somersault' || move === 'leap') { const landed = (move === 'leap' ? [1.1, 2.5, 3.7] : [2.4]).some(at => t >= at && t - step < at); if (landed) { burst = 0; down = x; } }
+    if (move === 'somersault' && t >= 2.4 && t - step < 2.4) burst = 0;
     greet = approach(greet, move === 'greet' && t < AR_HANUMAN_MOVE - .7 ? 1 : 0, step * 1.8);
     hero.leap = leap;
     hero.spin = spin;
-    hero.object.position.set(calm ? 0 : x, LIFT + (calm ? y * .3 : y), 0);
+    hero.object.position.set(0, LIFT + (calm ? y * .3 : y), 0);
     hero.object.rotation.y = yaw;
     hero.update(step);
     // Each dance has its own arms and legs, laid over his own movement.
@@ -130,11 +122,10 @@ export function createHanumanAR({ THREE, reducedMotion = () => false, audio } = 
     for (let i = 0; i < SPARKS; i++) {
       const a = i * 2.4 + clock * (.6 + (i % 3) * .2), u = (i % 9) / 9;
       const big = i < SPARKS / 2 ? halo * (.7 + .5 * Math.sin(clock * 6 + i)) : pop;
-      const at = i < SPARKS / 2 ? [hero.object.position.x + Math.sin(a) * (.85 + .3 * u), .3 + 2.1 * ((u + clock * .18 + i * .037) % 1), Math.cos(a) * (.85 + .3 * u)]
-        : [down + Math.sin(i * 1.7) * (.3 + burst), .15 + u * .7 * pop, Math.cos(i * 1.7) * (.3 + .7 * Math.min(1, burst))];
+      const at = i < SPARKS / 2 ? [Math.sin(a) * (.85 + .3 * u), .3 + 2.1 * ((u + clock * .18 + i * .037) % 1), Math.cos(a) * (.85 + .3 * u)]
+        : [Math.sin(i * 1.7) * (.3 + burst), .15 + u * .7 * pop, Math.cos(i * 1.7) * (.3 + .7 * Math.min(1, burst))];
       sparks.put(i, at, Math.max(0, big), [a, a, 0]);
     }
-    shadow.mesh.position.x = hero.object.position.x;
     shadow.setHeight((hero.object.position.y - LIFT) / 2.2);
   }
   const target = new THREE.Sphere();
