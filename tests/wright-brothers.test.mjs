@@ -370,7 +370,7 @@ test('AR: the toy, the kite, the glider and the Flyer take turns on a small circ
 test('AR: no grass; the brothers face the camera and only their heads follow what flies in front', () => {
   const { object, update } = createWrightAR({ THREE });
   assert.equal(object.getObjectByName('AR grass'), undefined);
-  assert.ok(object.getObjectByName('Dot').scale.x <= .4, 'a small sparrow');
+  assert.ok(object.getObjectByName('Dot').scale.x <= .2, 'a tiny sparrow');
   const watch = object.getObjectByName('AR brothers'), flying = object.getObjectByName('AR toy');
   const people = ['Wilbur', 'Orville'].map(name => watch.getObjectByName(name));
   update(0);
