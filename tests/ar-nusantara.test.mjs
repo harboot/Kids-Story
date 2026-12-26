@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createARPlacement } from '../core/ar/ar-placement.js';
 import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
+import { AR_RAFFLESIA_CYCLE, AR_RAFFLESIA_STEPS, createRafflesiaAR } from '../stories/nusantara/ar-rafflesia.js';
 import { AR_SAMAN_CYCLE, createSamanAR } from '../stories/nusantara/ar-saman.js';
 import { AR_ANGKLUNG_HEIGHTS, AR_ANGKLUNG_SHAKE, createAngklungAR } from '../stories/nusantara/ar-angklung.js';
 
@@ -101,4 +102,29 @@ test('scene 2: five Saman dancers on their mat dance smoothly, clap, stop and be
   assert.ok(lowest > .2 && highest < .55, `${lowest} to ${highest} m`);
   assert.ok(highest - lowest > .04, 'they go up and down');
   assert.ok(played.length > 30, `${played.length} sounds`);
+});
+
+test('scene 3: the bud opens into a wide flower on the floor, closes again, and answers a tap', () => {
+  assert.equal(story.load().arModels.bengkulu, createRafflesiaAR);
+  for (const wording of [story.arText.bengkulu, words.ar.bengkulu]) assert.ok(wording.character && wording.place && wording.placed);
+  const played = [], content = createRafflesiaAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
+  const flower = object.getObjectByName('Rafflesia flower');
+  const box = () => (object.updateMatrixWorld(true), new THREE.Box3().setFromObject(flower, true));
+  const width = () => box().getSize(new THREE.Vector3()).x;
+  let clock = 0;
+  const to = time => { while (clock < time - 1e-6) { content.update(1 / 30); clock += 1 / 30; } };
+  const bud = width();
+  to(AR_RAFFLESIA_STEPS.open[1] + 1);
+  assert.ok(width() > .5 && width() < .75 && width() > bud * 1.4, `${bud} to ${width()} m`);
+  const moss = new THREE.Box3().setFromObject(object.getObjectByName('AR moss'), true);
+  assert.ok(moss.min.y > -.01, `${moss.min.y} m under the floor`);
+  assert.ok(played.length >= 2, 'it is heard');
+  const ray = new THREE.Raycaster(new THREE.Vector3(0, 1.3, 1.5), new THREE.Vector3(0, .15, 0).sub(new THREE.Vector3(0, 1.3, 1.5)).normalize());
+  const before = width(), count = played.length;
+  assert.equal(content.tap(ray), true);
+  to(clock + 1.4);
+  assert.ok(width() < before - .02 && played.length > count, 'squeezed');
+  assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
+  to(AR_RAFFLESIA_CYCLE - .1);
+  assert.ok(Math.abs(width() - bud) < .05, 'a bud again');
 });

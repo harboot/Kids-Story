@@ -10,7 +10,7 @@ import { createCarrier, createGift, createPod } from './carrier.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
-import { createRaka } from './raka.js';
+import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
 import { createWarehouseFriends } from './warehouse-friends.js';
 import { createWarehouse } from './warehouse.js';
@@ -80,6 +80,8 @@ export const WAREHOUSE_INTRO = Object.freeze({
     { t: 12.2, look: [1.6, 1.2, 3.4], angle: .1, distance: 8, height: 3.4 },
   ],
 });
+
+export const RAKA_VIEW = rakaView(WAREHOUSE_LAYOUT.raka);
 
 export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
@@ -241,7 +243,7 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     { id: 'robot', object: hero.object, hit: hero.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...others.map((robot, i) => ({ id: `robot-${i + 1}`, object: robot.object, hit: robot.hit, onTap: hops[i].onTap })),
     { ...tobo, onTap: toboTap.onTap },
-    { ...raka, onTap: rakaTap.onTap },
+    { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
 }
