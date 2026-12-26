@@ -42,6 +42,12 @@ const ECHO = theme(3, [C, C, G, C, Am, C, G, C],
 const WONDER = theme(3, [G, Em, C, D, G, C, D, G],
   '83:2 86 | 88:3 | 84:2 88 | 86:3 | 91 86 83 | 84 88 91 | 90 86 81 | 79:3');
 
+// Night after night at the bench: a patient tune that tries again, then one that shines.
+const TRYING = theme(3, [Am, Am, Em, Em, Am, D, G, G],
+  '69 72 76 | 74:2 72 | 71 74 79 | 76:3 | 72 76 81 | 78:2 74 | 79 78 74 | 79:3');
+const SHINING = theme(3, [G, C, G, D, Em, C, D, G],
+  '79 83 86 | 88:2 84 | 86 83 79 | 81:3 | 83 88 91 | 88 84 91 | 90:2 86 | 91:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -96,5 +102,14 @@ export const MUSIC = Object.freeze({
     play(ECHO, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.07)),
     play(WONDER, lead('accordion', .36), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.46)),
     play(ECHO, lead('mandolin', .46), lead('whistle', .18, { pan: .3 }), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
+  ] }),
+  bulb: piece({ beat: .33, sections: [
+    play(TRYING, lead('clarinet', .4), oomPah3('pizzicato', .26), bass3(.4)),
+    play(TRYING, lead('musicBox', .46), oomPah3('guitar', .24), bass3(.42)),
+    play(SHINING, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.11), bass3(.42)),
+    play(SHINING, lead('accordion', .36), second('clarinet', .14), oomPah3('mandolin', .22), bass3(.46)),
+    play(TRYING, lead('fiddle', .42), oomPah3('guitar', .26), bass3(.46), tambourine3(.06)),
+    play(SHINING, lead('mandolin', .44), lead('glockenspiel', .13, { pan: .35 }), oomPah3('pizzicato', .28), bass3(.48)),
+    play(SHINING, lead('whistle', .34), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
   ] }),
 });
