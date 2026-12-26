@@ -13,7 +13,8 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Kamera
 
-- `journeyPose` di `camera.js`: Nara dan Bimo di tengah, dengan ruang untuk satu pintu di tiap sisi.
+- `journeyPose` di `camera.js`. Pintu tidak boleh menutup panggung atau pertunjukan (pengguna, 2026-12-26): taruh di samping atau di
+  belakang sisi panggung, dan mundurkan kamera (`back`). Saat berpindah lewat pintu, kamera menjauh. Di Aceh kamera berpusat pada penari.
 - Benda tinggi berada di dalam radius 6 atau di luar radius 12, karena kamera berputar di antaranya; sisanya diangkat oleh `orbitGround`.
 
 ## Tokoh
