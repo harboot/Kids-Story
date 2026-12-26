@@ -13,7 +13,7 @@ import { BELT, createFactory } from './factory.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { clamp01, createKit, lerp } from './props.js';
-import { createRaka } from './raka.js';
+import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
 
 // Scene 2, "The Robot Arm": a car rolls in without its door, Tobo tries to carry one giant
@@ -69,6 +69,8 @@ export const PLAY_CINEMATICS = Object.freeze({
   paint: view(8.7, { t: 1.8, look: [0, 1.6, -1.2], angle: .25, distance: 7.4, height: 3.2 }, { t: 6.4, look: [0, 1.6, -1.2], angle: -.2, distance: 7.4, height: 3.2 }),
   wave: view(7.5, { t: 1.6, look: [0, 3.1, -2.4], angle: .12, distance: 10, height: 3.4 }, { t: 5.6, look: [0, 3.1, -2.4], angle: -.15, distance: 10, height: 3.4 }),
 });
+
+export const RAKA_VIEW = rakaView(FACTORY_LAYOUT.raka);
 
 export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
@@ -214,7 +216,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
     { ...arm, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'car', object: car.object, hit: car.hit, onTap: carTap.onTap },
     { ...tobo, onTap: toboTap.onTap },
-    { ...raka, onTap: rakaTap.onTap },
+    { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
 }
