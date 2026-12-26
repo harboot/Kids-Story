@@ -32,16 +32,22 @@ export const LOOKS = Object.freeze({
   rescuer: { name: 'Al', kind: 'boy', height: 2.08, headSize: 1.26, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x3f4a68, socks: 0x3f4a68, braces: 0x8a4a2e, tie: 0x3f7a6a, cap: 0x7a5a3a, reactions: ['wave', 'cheer', 'think'] },
   stationmaster: { name: 'Station master', kind: 'man', height: 2.3, headSize: 1.18, skin: '#eab695', hair: '#8a4f2a', hairStyle: 'short', eyes: '#3a5a6a', beard: '#8a5a32', top: 0x2f3a5a, bottom: 0x2a3048, vest: 0x9a3a34, tie: 0x1e2434, cap: 0x2f4a7a, reactions: ['wave', 'clap', 'think'] },
   jimmie: { name: 'Jimmie', kind: 'boy', height: 1.42, headSize: 1.55, skin: '#f6ccac', hair: '#e0b060', hairStyle: 'short', eyes: '#4a80b0', top: 0xe8b04a, bottom: 0xc8483a, socks: 0xc8483a, braces: 0x3f6a9a, tie: 0x3f6a9a, reactions: ['wave', 'cheer'] },
+  // Scene 5, about 1876, Menlo Park: Thomas grown up, two of his team, his wife Mary and their children.
+  inventor: { name: 'Thomas', kind: 'worker', height: 2.34, headSize: 1.2, skin: '#f0c2a0', hair: '#5a3a26', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4f0ea, bottom: 0x3a3440, vest: 0x4a5a78, tie: 0x2a2a30, reactions: ['wave', 'think', 'cheer'] },
+  batchelor: { name: 'Charles Batchelor', kind: 'worker', height: 2.3, headSize: 1.18, skin: '#e8b494', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', beard: '#2e1e18', top: 0xd8e0e8, bottom: 0x4a4440, vest: 0x7a5a3a, tie: 0x8a3a34, reactions: ['wave', 'clap'] },
+  kruesi: { name: 'John Kruesi', kind: 'worker', height: 2.22, headSize: 1.2, skin: '#eab695', hair: '#8a5a32', hairStyle: 'short', eyes: '#3a5a6a', mustache: '#8a5a32', top: 0x8ab0c8, bottom: 0x3a4458, vest: 0x5a4a3e, apron: 0x6a5a4a, tie: 0xe0b04a, cap: 0x5a4a3e, reactions: ['wave', 'think'] },
+  mary: { name: 'Mary', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f4caa8', hair: '#c88a44', hairStyle: 'bun', eyes: '#3f7fa0', top: 0xb8485a, bottom: 0x8a3448, reactions: ['wave', 'heart', 'clap'] },
+  dot: { name: 'Dot', kind: 'woman', height: 1.46, headSize: 1.55, skin: '#f6ccac', hair: '#a8682e', hairStyle: 'ponytail', eyes: '#4a80b0', top: 0xf0c050, bottom: 0xc89030, reactions: ['wave', 'cheer', 'clap'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 
 export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sitting = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in Thomas Edison: ${who}`);
-  const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, male = kind !== 'woman';
+  const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, male = kind !== 'woman', whiskers = look.beard ? 'beard' : look.mustache ? 'mustache' : null;
   const rig = createHumanoidCharacter({
     version: 1, id: who, body: { height, preset: male ? 'normal' : 'female', headSize },
-    face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.2, eyeColor: look.eyes, ...(look.beard ? { facialHair: 'beard', facialHairColor: look.beard } : {}) },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: 1.2, eyeColor: look.eyes, ...(whiskers ? { facialHair: whiskers, facialHairColor: look.beard ?? look.mustache } : {}) },
     skin: { color: look.skin }, hair: { style: look.hairStyle, color: look.hair },
     clothing: { top: { style: 'long_sleeve_shirt', color: css(look.top) }, bottom: { style: 'trousers', color: css(look.socks ?? look.bottom) }, footwear: { style: kind === 'boy' ? 'boots' : 'shoes', color: '#3a2820' } },
   });
@@ -58,6 +64,9 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
     tube(look.vest, .163, .172, .34, -.02, chest);
     mesh(new THREE.CylinderGeometry(.176 * k, .25 * k, .62 * k, 16, 1, true, .5, Math.PI * 2 - 1), cloth(look.top), 0, -.14 * k, -.005 * k, 1, 1, .86, chest);
     for (let i = 0; i < 4; i++) mesh(round, matte(0xe0b84a), 0, (.07 - i * .07) * k, .148 * k, .014 * k, .014 * k, .01 * k, chest);
+  } else if (kind === 'worker') { // a waistcoat over rolled sleeves, and an apron for the machinist
+    tube(look.vest, .163, .176, .34, -.02, chest);
+    if (look.apron) mesh(new THREE.CylinderGeometry(.19 * k, .215 * k, .52 * k, 12, 1, true, -.85, 1.7), cloth(look.apron), 0, -.16 * k, .012 * k, 1, 1, .92, hips);
   } else { // a long dress with a white apron and collar
     const skirt = addGroup(THREE, hips, 'Skirt', 0, .06 * k, 0);
     if (sitting) { // seated, the skirt falls over the lap and the knees

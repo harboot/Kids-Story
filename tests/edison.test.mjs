@@ -7,12 +7,13 @@ import { BREW, BREW_CINEMATIC, CELLAR_INTRO, CELLAR_LAYOUT as CL, CELLAR_POSE, C
 import { PRINT, PRINT_CINEMATIC, TRAIN_INTRO, TRAIN_LAYOUT as TL, TRAIN_POSE, TRAIN_STEPS as TS, trainGround } from '../stories/edison/train-scene.js';
 import { MESSAGE, MESSAGE_CINEMATIC, RESCUE_INTRO, RESCUE_LAYOUT as RL, RESCUE_POSE, RESCUE_STEPS as RS, rescueGround } from '../stories/edison/rescue-scene.js';
 import { CAR_LENGTH, STATION } from '../stories/edison/station.js';
+import { IDEA, IDEA_CINEMATIC, MENLO_INTRO, MENLO_LAYOUT as ML, MENLO_POSE, MENLO_STEPS as MS, menloGround } from '../stories/edison/menlo-scene.js';
 import { MUSIC } from '../stories/edison/music.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Thomas Edison and the Bright Idea" (stories/edison/SCENES.md). Al is a child among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog|boxcar|telegraph|station-bell|signal|crates)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog|boxcar|telegraph|station-bell|signal|crates|dash|plans|lathe|lamp|clock|stove|supper)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 test('a true life, in its own category', () => assert.equal(storyMetadata.edison.category, 'people'));
@@ -111,6 +112,30 @@ test('rescue: Al carries Jimmie out of the way long before the car; then taps ta
   }
   t = 0; run(RS.settle + 1);
   assert.equal(target.cinematic(), MESSAGE_CINEMATIC); target.onTap({}); run(MESSAGE.end + .3); assert.ok(at(al, RL.al));
+  assert.equal(target.cinematic(), null, 'the next tap only reacts');
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`menlo: the cameras clear the walls, the team and the benches (scale ${scale})`, () => {
+  for (const plan of [MENLO_INTRO, IDEA_CINEMATIC]) assertCameraClear(plan, menloGround, 14, scale, MENLO_POSE);
+});
+
+test('menlo: Thomas walks in, his family brings supper; then taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
+  const thomas = find('Thomas'), mary = find('Mary'), dot = find('Dot'), drawing = find('Idea drawing'), target = scene.tapTargets.find(entry => entry.id === 'inventor');
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const at = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(.5); assert.ok(at(thomas, ML.start) && at(mary, ML.maryStart) && !drawing.visible);
+    to(MS.idea[0] + 1.2); assert.ok(at(thomas, ML.thomas) && drawing.visible);
+    to(MS.settle + .5); assert.ok(at(thomas, ML.thomas) && at(mary, ML.mary) && at(dot, ML.dot) && !drawing.visible);
+    scene.reset();
+  }
+  run(MS.settle + 1);
+  assert.equal(target.cinematic(), IDEA_CINEMATIC); target.onTap({}); run(1.8); assert.ok(drawing.visible);
+  run(IDEA.end); assert.ok(at(thomas, ML.thomas) && !drawing.visible);
   assert.equal(target.cinematic(), null, 'the next tap only reacts');
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();

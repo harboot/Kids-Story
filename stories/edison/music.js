@@ -30,6 +30,12 @@ const STATION = theme(3, [G, Em, C, D, G, C, D, G],
 const HURRY = theme(3, [Em, Em, Am, D, Em, C, D, G],
   '76:.5 79:.5 83:.5 79:.5 76 | 83:.5 88:.5 83:.5 79:.5 76 | 81:.5 84:.5 88:.5 84:.5 81 | 78:.5 81:.5 86:2 | 88:.5 83:.5 79:.5 83:.5 88 | 84:.5 88:.5 91:2 | 86 81 78 | 79:3');
 
+// Lamplight and busy hands: a tune that keeps winding itself up.
+const WORKSHOP = theme(3, [D, G, D, Am, D, G, Am, D],
+  '74 78 81 | 83:2 79 | 81 86 81 | 84:3 | 78 81 86 | 83 86 91 | 88 84 81 | 86:3');
+const MIDNIGHT = theme(3, [G, Em, C, D, G, Em, Am, D],
+  '83:2 86 | 88:2 83 | 84 88 91 | 86:3 | 79:.5 83:.5 86 83 | 79:.5 83:.5 88 83 | 81 84 88 | 86:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -66,5 +72,14 @@ export const MUSIC = Object.freeze({
     play(STATION, lead('whistle', .36), second('clarinet', .14), oomPah3('guitar', .26), pad(.1), bass3(.44)),
     play(HURRY, lead('mandolin', .46), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.48)),
     play(STATION, lead('fiddle', .4), second('accordion', .14), oomPah3('guitar', .28), bass3(.46), tambourine3(.07)),
+  ] }),
+  menlo: piece({ beat: .32, sections: [
+    play(WORKSHOP, lead('clarinet', .42), oomPah3('pizzicato', .32), bass3(.46)),
+    play(WORKSHOP, lead('fiddle', .42), oomPah3('guitar', .26), bass3(.48), tambourine3(.07)),
+    play(MIDNIGHT, lead('musicBox', .44), oomPah3('guitar', .22), bass3(.4)),
+    play(MIDNIGHT, lead('accordion', .36), second('clarinet', .14), oomPah3('mandolin', .22), pad(.1), bass3(.44)),
+    play(WORKSHOP, lead('mandolin', .46), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.48)),
+    play(MIDNIGHT, lead('whistle', .34), second('accordion', .14), oomPah3('guitar', .26), bass3(.44)),
+    play(WORKSHOP, lead('accordion', .36), oomPah3('guitar', .28), bass3(.5), tambourine3(.09)),
   ] }),
 });

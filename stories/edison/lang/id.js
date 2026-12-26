@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Al berjualan koran dan permen di kereta. Ia bahkan mencetak korannya sendiri sambil roda terus berputar!' },
     rescue: { title: 'Lompatan Berani',
       text: 'Sebuah gerbong meluncur, jadi Al berlari dan menyelamatkan Jimmie kecil. Ayah Jimmie berterima kasih dan mengajarinya telegraf. Tik, tik!' },
+    menlo: { title: 'Pabrik Penemuan',
+      text: 'Thomas dewasa membangun tempat khusus untuk menemukan hal baru. Timnya bekerja bersamanya, kadang sampai pagi.' },
   },
 });

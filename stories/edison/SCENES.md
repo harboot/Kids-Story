@@ -22,5 +22,8 @@
 ### Scene 4: A Brave Jump (`rescue`)
 - Luar ruangan; `station.js` (stasiun, gerbong `createBoxcar`, meja telegraf `send` 0..1). Harus lembut: Al mengangkat Jimmie jauh sebelum gerbong tiba (tes memeriksa jaraknya).
 
+### Scene 5: The Invention Factory (`menlo`)
+- `lab.js` (ruangan, meja gambar `createPlanTable`: `draw`, mesin bubut `createLathe`: `turn`, `light` lampu). Dash masih bayi (lahir 1876). Organ pipa sengaja tidak ada (baru datang sesudahnya).
+
 ## Belum dikerjakan
-- Scene 5 sampai 10, Cerita Lengkap, dan AR.
+- Scene 6 sampai 10, Cerita Lengkap, dan AR.
