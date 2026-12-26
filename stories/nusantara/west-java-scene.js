@@ -9,7 +9,7 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
 import { createCat } from './cat.js';
-import { DOOR, createDoor, doorPoint } from './door.js';
+import { DOOR, createDoor, doorPoint, inGate } from './door.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -76,7 +76,7 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
   const players = L.players.map(({ id, x, z, yaw }, i) => createPerson(THREE, scene, kit, id, { x, y: stage.height, z, yaw, cue: `note${i + 1}`, angklung: [0xd8503e, 0xf2c84a, 0x2a9a9a, 0xe87ab0, 0x4a7ac8][i], sound }));
   const teacher = person('teacher'), wulan = person('wulan'), tono = person('tono'), grandma = person('grandma', { sitting: true }), farmer = person('farmer');
   const everyone = [nara, bimo, ...players, teacher, wulan, tono, grandma, farmer];
-  const doorA = createDoor(THREE, scene, kit, { id: 'door-a', name: 'Sun door', ...A, hinge: -1, sign: 'sun', sound }), doorB = createDoor(THREE, scene, kit, { id: 'door-b', name: 'Moon door', ...B, hinge: 1, sign: 'moon', sound }), doors = [doorA, doorB];
+  const doorA = createDoor(THREE, scene, kit, { id: 'door-a', name: 'Sun door', ...A, sign: 'sun', sound }), doorB = createDoor(THREE, scene, kit, { id: 'door-b', name: 'Moon door', ...B, sign: 'moon', sound }), doors = [doorA, doorB];
   const cat = createCat(THREE, scene, kit, 'Cat'), twin = createCat(THREE, scene, kit, 'Cat at the other door'), catHit = createHitBox(THREE, cat.object, { y: .5, radius: .62, name: 'Cat hit area' });
   const ball = createBall(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
@@ -104,7 +104,7 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
   /** Moves `who` along a trip and opens the doors on the way. */
   function travel(who, trip, t, dt, passed, { rush = 0 } = {}) {
     const spot = trip.at(t), home = L[who.id], was = who.object.visible;
-    who.object.visible = !spot.hidden;
+    who.object.visible = !spot.hidden && !inGate(A, spot.x, spot.z) && !inGate(B, spot.x, spot.z);
     const want = !spot.walking || spot.left < .35 ? home.yaw : spot.yaw;
     heading.set(who, spot.hidden || !was ? spot.yaw : turnToward(heading.get(who), want, dt, 5 + 2 * rush));
     Object.assign(who.travel, { weight: 1, x: spot.x, z: spot.z, yaw: heading.get(who), walk: hold(t, [0, trip.end - .25], .25), rush });
@@ -170,12 +170,14 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
     const half = Math.max(0, Math.min(1, span(t, T.half))), rest = Math.max(0, Math.min(1, span(t, T.through)));
     ask(doorA, hold(t, [T.walk[1] - .9, T.through[1] + .1], .45)); ask(doorB, hold(t, [T.half[0] - .3, T.through[1] + .7], .45));
     cat.walk = Math.max(hold(t, [0, T.half[1] - .15], .15), hold(t, [T.through[0], T.through[1]], .1)); twin.walk = Math.max(hold(t, [T.half[0], T.half[1] - .15], .15), hold(t, [T.through[0], T.end - .25], .15)); cat.happy = twin.look = hold(t, T.look, .4);
+    // Only what has not yet gone through (or has already come out) is drawn: `far` is where
+    // the middle of the 1 long cat is, in front of the gate.
+    const passing = (one, door, far, yaw) => { const from = Math.max(0, far - .5), to = Math.max(0, far + .5); set(one, doorPoint(door, (from + to) / 2), yaw, to - from); one.object.visible = to - from > .06; };
     if (t < T.walk[1]) { const spot = wayIn.progress(span(t, T.walk)); catYaw = turnToward(catYaw, t > T.walk[1] - .45 ? A.yaw + Math.PI : spot.yaw, dt, 6); set(cat, spot.position, catYaw); }
-    else { const long = 1 - .5 * rest; set(cat, doorPoint(A, rest > 0 ? -.5 + long / 2 : .85 * (1 - half)), A.yaw + Math.PI, long); cat.object.visible = rest < 1; }
+    else passing(cat, A, .85 * (1 - half) - .5 * rest, A.yaw + Math.PI);
     if (t < T.half[0]) return;
-    twin.object.visible = true;
-    if (t < T.through[1]) { const long = .5 + .5 * half; set(twin, doorPoint(B, rest > 0 ? .85 * rest : -.5 + long / 2), B.yaw, long); catYaw = B.yaw; }
-    else { const u = span(t, [T.through[1], T.end - .2]), spot = wayOut.progress(Math.min(1, u)); catYaw = turnToward(catYaw, u > .8 ? L.cat.yaw : spot.yaw, dt, 5); set(twin, spot.position, catYaw); }
+    if (t < T.through[1]) { passing(twin, B, -.5 + .5 * half + .85 * rest, B.yaw); catYaw = B.yaw; }
+    else { const u = span(t, [T.through[1], T.end - .2]), spot = wayOut.progress(Math.min(1, u)); catYaw = turnToward(catYaw, u > .8 ? L.cat.yaw : spot.yaw, dt, 5); twin.object.visible = true; set(twin, spot.position, catYaw); }
     if (prowl.passed(T.half[0])) sound('pop'); if (prowl.passed(T.look[0] + .3)) sound('meow'); if (prowl.passed(T.through[1])) glow(B, 8);
   }
 
@@ -211,9 +213,9 @@ function createBall(THREE, scene, kit) {
   return {
     object, hit: createHitBox(THREE, object, { radius: .55, name: 'Ball hit area' }),
     move(t, on) {
-      object.visible = !(on && t > IN && t < OUT);
       const leaving = t >= OUT, u = !on ? 0 : leaving ? 1 - (1 - span(t, [OUT, END])) ** 1.6 : Math.min(1, t / IN) ** 1.4, path = leaving ? out : into, [x, , z] = path.progress(Math.min(1, u)).position;
-      object.position.set(x, R + (on && leaving ? .9 * (1 - u) * Math.abs(Math.sin(Math.PI * 3 * u)) : 0), z); skin.rotation.x = on ? u * path.length / R : 0;
+      object.position.set(x, R + (on && leaving ? .9 * (1 - u) * Math.abs(Math.sin(Math.PI * 3 * u)) : 0), z);
+      object.visible = !(on && t > IN && t < OUT) && !inGate(A, x, z) && !inGate(B, x, z); skin.rotation.x = on ? u * path.length / R : 0;
     },
   };
 }

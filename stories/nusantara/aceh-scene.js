@@ -73,7 +73,7 @@ export function createAcehScene({ THREE, scene, audio, reducedMotion = () => fal
   });
   const aunt = person('aunt'), mother = person('mother'), aman = person('aman'), sari = person('sari'), grandpa = person('grandpa', { sitting: true }), picker = person('picker');
   const watchers = [aunt, mother, aman, sari, grandpa], everyone = [nara, bimo, ...row, ...watchers, picker];
-  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, hinge: -1, sign: 'sun', lit: 2, sound });
+  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 2, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };

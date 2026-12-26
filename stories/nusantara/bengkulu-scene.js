@@ -67,7 +67,7 @@ export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () =>
   const person = (id, options) => createPerson(THREE, scene, kit, id, { ...L[id], sound, ...options });
   const nara = person('nara'), bimo = person('bimo', { cue: 'giggle' }), guide = person('guide'), scientist = person('scientist'), drummers = [person('rafi', { cue: 'tassa' }), person('yoga', { cue: 'tassa' })], bunda = person('bunda'), dika = person('dika', { cue: 'pew' }), ayu = person('ayu');
   const watchers = [scientist, bunda, dika, ayu], everyone = [nara, bimo, guide, ...drummers, ...watchers];
-  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, hinge: -1, sign: 'sun', lit: 3, sound });
+  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 3, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
