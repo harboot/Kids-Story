@@ -128,6 +128,12 @@ export const stories = {
     thumbnail: asset('./stories/wright-brothers/thumbnail.webp'),
     loadModule: () => import('./stories/wright-brothers/index.js'),
   },
+  edison: {
+    ...storyMetadata.edison,
+    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/edison/index.js'),
+  },
   nusantara: {
     ...storyMetadata.nusantara,
     thumbnail: asset('./stories/nusantara/thumbnail.webp'),
