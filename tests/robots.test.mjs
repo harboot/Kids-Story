@@ -5,6 +5,11 @@ import story from '../stories/robots/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { AR_CRUMBS, AR_VACUUM_CYCLE, AR_VACUUM_SIZE, createVacuumAR } from '../stories/robots/ar-vacuum.js';
 import { HOME_POSE } from '../stories/robots/camera.js';
+import { AR_ARM_CYCLE, AR_ARM_HEIGHT, createArmAR } from '../stories/robots/ar-arm.js';
+import { FACTORY_POSE } from '../stories/robots/camera.js';
+import { CAR } from '../stories/robots/car.js';
+import { BELT, FENCE, HALL } from '../stories/robots/factory.js';
+import { FACTORY_INTRO, FACTORY_LAYOUT as F, FACTORY_STEPS as FS, PLAYS as ARM_PLAYS, PLAY_CINEMATICS as ARM_CINEMATICS, factoryGround } from '../stories/robots/factory-scene.js';
 import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
@@ -12,9 +17,10 @@ import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
+checkColorMerge(story, 'factory');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -100,7 +106,7 @@ test('home: the robot goes through nothing, in the opening, its games and Miko\'
 test('home: the crumbs fall in front of Tobo, where his broom is', () => {
   const b = open();
   b.run(S.sweep[0] + .5); b.scene.scene.updateMatrixWorld(true);
-  const tip = b.find('Tobo').getObjectByName('Tobo left arm').getObjectByName('Tobo hand').localToWorld(new THREE.Vector3(0, -.42, .2));
+  const tip = b.find('Tobo').getObjectByName('Tobo left arm').getObjectByName('Tobo hand').localToWorld(new THREE.Vector3(0, -.24, .14));
   assert.ok(Math.hypot(tip.x - HEAP[0], tip.z - HEAP[1]) < .7, `broom at ${tip.x.toFixed(2)}, ${tip.z.toFixed(2)}`);
   assert.ok(Math.hypot(L.tobo.x - L.raka.x, L.tobo.z - L.raka.z) < 1.8, 'Tobo beside Raka');
   b.loader.unload();
@@ -120,4 +126,61 @@ test('home AR: a robot 35 cm across drives a round, eats the crumbs and docks', 
   assert.equal(shown(), 0);
   for (let i = 0; i < (AR_VACUUM_CYCLE - 19) * 30 + 2; i++) update(1 / 30);
   assert.equal(shown(), AR_CRUMBS.length, 'fresh crumbs for the next round');
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`factory: the cameras stay in the hall, clear of the arm and the car (scale ${scale})`, () => {
+  for (const plan of [FACTORY_INTRO, ...Object.values(ARM_CINEMATICS)]) assertCameraClear(plan, factoryGround, HALL.front + 6, scale, FACTORY_POSE);
+});
+
+/** Points along the arm's links, wrist and tool, and across the door, in the world. */
+function armPoints(find) {
+  const at = node => node.getWorldPosition(new THREE.Vector3()), [a, b, c] = ['shoulder', 'elbow', 'wrist'].map(n => at(find(`Robot arm ${n}`)));
+  const links = []; for (let i = 0; i <= 10; i++) links.push(a.clone().lerp(b, i / 10), b.clone().lerp(c, i / 10));
+  const door = []; for (const x of [-.55, 0, .55]) for (const y of [0, -.55, -1.13]) door.push(find('Car door').localToWorld(new THREE.Vector3(x, y, -.04)));
+  return { links, door };
+}
+
+function openFactory() {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 1), find = name => scene.scene.getObjectByName(name);
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+}
+
+test('factory: nothing goes through the car, and visitors stay behind the fence', () => {
+  const b = openFactory(), car = b.find('Car');
+  const check = when => {
+    b.scene.scene.updateMatrixWorld(true);
+    const { links, door } = armPoints(b.find), inside = (p, grow) => Math.abs(p.x - car.position.x) < CAR.length / 2 + grow && Math.abs(p.z - car.position.z) < CAR.half + grow && p.y < BELT.top + CAR.top + grow && p.y > BELT.top;
+    for (const p of links) assert.ok(!inside(p, .2), `${when}: the arm in the car at ${p.toArray().map(v => v.toFixed(2))}`);
+    for (const p of door) assert.ok(!inside(p, -.02), `${when}: the door in the car at ${p.toArray().map(v => v.toFixed(2))}`);
+    for (const name of ['Raka', 'Tobo']) assert.ok(b.find(name).position.z > FENCE + .8, name);
+    assert.ok(new THREE.Box3().setFromObject(b.find('Tobo body'), true).min.y > -.03, `${when}: Tobo in the floor`);
+  };
+  const watch = (seconds, name) => { for (let i = 0; i < seconds * 30; i++) { b.run(1 / 30); check(`${name} ${(i / 30).toFixed(2)}`); } };
+  watch(FS.settle + 1, 'opening');
+  for (const name of ARM_PLAYS.order) { assert.equal(b.target('robot').cinematic(), ARM_CINEMATICS[name]); b.target('robot').onTap({}); watch(ARM_PLAYS[name].end + .5, name); }
+  b.loader.unload();
+});
+
+test('factory: the car rolls in, Tobo tips over, the arm puts the door on; twice', () => {
+  const b = openFactory(), car = b.find('Car'), door = b.find('Car door'), tobo = b.find('Tobo');
+  const fitted = () => Math.hypot(door.position.x - F.car.x - .1, door.position.z - F.car.z - .94) < .02;
+  for (let play = 0; play < 2; play++) {
+    b.run(.2); assert.ok(car.position.x < -5 && !fitted());
+    b.run(FS.tip[1]); assert.ok(Math.abs(car.position.x) < .01 && tobo.rotation.x < -.7, 'over he goes');
+    b.run(FS.settle - FS.tip[1]); assert.ok(fitted() && Math.abs(tobo.rotation.x) < .01);
+    b.scene.reset();
+  }
+  const { meshes, triangles } = measureScene(b.scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  b.loader.unload();
+});
+
+test('factory AR: the arm, about 60 cm tall, lifts its door and puts it back', () => {
+  const { object, update } = createArmAR({ THREE }), door = object.getObjectByName('AR door');
+  object.updateMatrixWorld(true);
+  const height = new THREE.Box3().setFromObject(object.getObjectByName('Robot arm'), true).max.y;
+  assert.ok(height > AR_ARM_HEIGHT * .7 && height < AR_ARM_HEIGHT * 1.3, `${height} m`);
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  const home = door.position.clone(); let last = home.clone(), high = 0;
+  for (let i = 0; i < AR_ARM_CYCLE * 30 + 3; i++) { update(1 / 30); assert.ok(door.position.distanceTo(last) < .3); last = door.position.clone(); high = Math.max(high, last.y); }
+  assert.ok(high > home.y + 1.5 && last.distanceTo(home) < .01);
 });

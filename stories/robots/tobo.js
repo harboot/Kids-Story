@@ -10,10 +10,11 @@ export const TOBO_REST = Object.freeze({
   wave: 0, cheer: 0, // the spoon arm waves; both arms up
   dizzy: 0, // the head goes round
   roll: 0, // wheels turn
+  lift: 0, // both arms forward, carrying something
 });
 const BOX = 0xffb52e, LID = 0xff7a3a, TIN = 0x7fd0e8, STEEL = 0xb9c4d2, DARK = 0x39414f, RED = 0xf2584a, WHITE = 0xfffaf0;
 
-export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0 } = {}) {
+export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0, helmet = false } = {}) {
   const { shapes, group, mesh, matte } = kit, object = group(parent, 'Tobo', x, 0, z, yaw), body = group(object, 'Tobo body'), s = shapes(body);
   // Four toy wheels with spoked hubs on two pencil axles.
   const wheels = [];
@@ -55,6 +56,7 @@ export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0 } = {}) {
   const bulb = new THREE.MeshBasicMaterial({ color: RED }); bulb.userData.recolors = true;
   mesh(kit.round, bulb, 0, .34, 0, .085, .1, .085, antenna).name = 'Tobo lamp';
   a.pipe(DARK, 0, .26, 0, .045, .045, .04, 8);
+  if (helmet) { h.ball(0xffd23a, -.2, .34, 0, .25, .14, .25); h.pipe(0xf2b020, -.2, .33, .03, .29, .29, .03, 16); } // a tiny hard hat beside the lamp
   // Arms of bendy straws: a broom in the left hand, a spoon in the right.
   const arms = [-1, 1].map(side => {
     const arm = group(body, side < 0 ? 'Tobo left arm' : 'Tobo right arm', side * .55, .86, 0), r = shapes(arm);
@@ -62,8 +64,8 @@ export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0 } = {}) {
     for (let i = 0; i < 9; i++) r.pipe(i % 2 ? RED : WHITE, side * (.02 + i * .012), -.06 - i * .055, .01 + i * .014, .052, .052, .05, 8).rotation.set(-.2, 0, side * .2);
     const hand = group(arm, 'Tobo hand', side * .13, -.55, .14), g = shapes(hand); g.ball(TIN, 0, 0, 0, .09);
     if (side < 0) { // the broom: a stick and a bunch of straw
-      g.pipe(0xc08a58, 0, -.02, .05, .03, .03, .62, 7).rotation.x = -.35; g.box(RED, 0, -.3, .16, .24, .07, .12);
-      for (let i = 0; i < 9; i++) g.pipe(0xf0cf6a, -.1 + i * .025, -.42, .2 + (i % 3) * .02, .012, .018, .22, 5).rotation.set(-.3, 0, (i - 4) * .05);
+      g.pipe(0xc08a58, 0, .02, .04, .03, .03, .36, 7).rotation.x = -.35; g.box(RED, 0, -.13, .1, .24, .07, .12);
+      for (let i = 0; i < 9; i++) g.pipe(0xf0cf6a, -.1 + i * .025, -.22, .13 + (i % 3) * .02, .012, .018, .14, 5).rotation.set(-.3, 0, (i - 4) * .05);
     } else { // the spoon
       g.pipe(STEEL, 0, .14, .03, .028, .028, .28, 7).rotation.x = .2; g.ball(STEEL, 0, .34, .07, .09, .12, .035);
     }
@@ -88,8 +90,8 @@ export function createTobo(THREE, parent, kit, { x = 0, z = 0, yaw = 0 } = {}) {
       for (const eye of eyes) eye.scale.y = Math.max(.08, wake * (1 - .9 * blink));
       mouth.scale.setScalar(Math.max(.05, wake * (1 + .25 * p.cheer)));
       const sweep = p.sweep * Math.sin(swing * .9);
-      arms[0].rotation.set(-.55 * p.sweep - .1 * sweep - 2.4 * p.cheer, .5 * sweep, -.04 - .5 * p.cheer);
-      arms[1].rotation.set(-2.4 * p.cheer, 0, .04 + .5 * p.cheer + p.wave * (2.1 + .35 * Math.sin(swing)));
+      arms[0].rotation.set(-.55 * p.sweep - .1 * sweep - 2.4 * p.cheer - 1.3 * p.lift, .5 * sweep, -.04 - .5 * p.cheer + .15 * p.lift);
+      arms[1].rotation.set(-2.4 * p.cheer - 1.3 * p.lift, 0, .04 + .5 * p.cheer - .15 * p.lift + p.wave * (2.1 + .35 * Math.sin(swing)));
       for (const wheel of wheels) wheel.rotation.x = spin * 5;
     },
     reset() { time = swing = spin = turn = 0; Object.assign(pose, TOBO_REST); },
