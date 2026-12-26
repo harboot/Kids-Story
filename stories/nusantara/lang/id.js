@@ -9,6 +9,10 @@ export default Object.freeze({
     bromo: { character: 'Gunung Bromo', place: 'Taruh Gunung', placed: 'Ketuk gunungnya.' },
     kalimantan: { character: 'induk orang utan', place: 'Taruh Orang Utan', placed: 'Ketuk untuk tingkah lucu berikutnya.' },
     bali: { character: 'Hanoman', place: 'Taruh Hanoman', placed: 'Ketuk untuk gerakan berikutnya.' },
+    sulawesi: { character: 'kapal pinisi', place: 'Taruh Kapal', placed: 'Ketuk kapalnya.' },
+    komodo: { character: 'komodo', place: 'Taruh Komodo', placed: 'Ketuk komodonya.' },
+    maluku: { character: 'perahu kora-kora', place: 'Taruh Perahu', placed: 'Ketuk perahunya.' },
+    papua: { character: 'pari manta', place: 'Taruh Pari Manta', placed: 'Ketuk pari mantanya.' },
   },
   scenes: {
     'west-java': { title: 'Jawa Barat: Pintu Ajaib',
