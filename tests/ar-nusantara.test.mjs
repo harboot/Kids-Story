@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { createARPlacement } from '../core/ar/ar-placement.js';
+import story from '../stories/nusantara/index.js';
+import words from '../stories/nusantara/lang/id.js';
+import { AR_ANGKLUNG_HEIGHTS, AR_ANGKLUNG_SHAKE, createAngklungAR } from '../stories/nusantara/ar-angklung.js';
+
+function setup() {
+  const played = [];
+  const content = createAngklungAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } });
+  content.object.updateMatrixWorld(true);
+  return { content, object: content.object, played, models: story.load().arModels };
+}
+// A ray from the viewer's eye to the middle of one angklung.
+function aim(object, i, eye = new THREE.Vector3(0, 1.3, 1.5)) {
+  const at = object.getObjectByName(`AR angklung ${i + 1}`).getWorldPosition(new THREE.Vector3());
+  at.y += AR_ANGKLUNG_HEIGHTS[i] / 2;
+  return new THREE.Raycaster(eye.clone(), at.sub(eye).normalize());
+}
+
+test('scene 1 has its AR model, worded in both languages', () => {
+  assert.equal(story.load().arModels['west-java'], createAngklungAR);
+  for (const wording of [story.arText['west-java'], words.ar['west-java']]) assert.ok(wording.character && wording.place && wording.placed);
+});
+
+test('five angklung stand apart on the floor, the biggest first', () => {
+  const { object } = setup();
+  const boxes = AR_ANGKLUNG_HEIGHTS.map((height, i) => new THREE.Box3().setFromObject(object.getObjectByName(`AR angklung body ${i + 1}`), true));
+  boxes.forEach((box, i) => {
+    assert.ok(box.min.y > -.01 && box.max.y < .42, `${box.min.y} ${box.max.y}`);
+    if (i) assert.ok(box.min.x > boxes[i - 1].max.x - .05, `angklung ${i + 1} stands clear`);
+  });
+  assert.ok(AR_ANGKLUNG_HEIGHTS.every((h, i) => !i || h < AR_ANGKLUNG_HEIGHTS[i - 1]));
+  assert.ok(boxes[4].max.x - boxes[0].min.x < 1.4);
+});
+
+test('each angklung sings its own note when tapped, shakes, and comes to rest', () => {
+  const { content, object, played } = setup();
+  AR_ANGKLUNG_HEIGHTS.forEach((height, i) => {
+    assert.equal(content.tap(aim(object, i)), true);
+    const body = object.getObjectByName(`AR angklung body ${i + 1}`), note = object.getObjectByName(`AR note ${i + 1}`);
+    let swung = 0;
+    for (let t = 0; t < AR_ANGKLUNG_SHAKE + .1; t += 1 / 30) {
+      content.update(1 / 30);
+      swung = Math.max(swung, Math.abs(body.rotation.z));
+      if (t < .5) assert.ok(note.visible);
+    }
+    assert.ok(swung > .05, `${swung}`);
+    assert.ok(!note.visible && Math.abs(body.rotation.z) < 1e-6);
+  });
+  assert.equal(new Set(played.map(notes => notes[0][0])).size, 5, 'five different notes');
+  assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
+});
+
+test('in the AR session a screen tap places the model first, then plays it', async () => {
+  const session = Object.assign(new EventTarget(), {
+    requestReferenceSpace: async () => ({}),
+    requestHitTestSource: async () => ({ cancel() {} }),
+  });
+  const scene = new THREE.Scene(), space = {}, taps = [];
+  const placement = createARPlacement({ THREE, scene, createContent: () => ({ object: new THREE.Group(), tap: ray => taps.push(ray.ray.clone()) }) });
+  await placement.start(session, space);
+  const floor = new THREE.Matrix4().makeTranslation(0, 0, -1).elements;
+  placement.update({ getViewerPose: () => ({}), getHitTestResults: () => [{ getPose: () => ({ transform: { matrix: floor } }) }] });
+  session.dispatchEvent(new Event('select'));
+  assert.equal(placement.status, 'placed');
+  assert.equal(taps.length, 0);
+  const event = Object.assign(new Event('select'), {
+    inputSource: { targetRaySpace: 'finger' },
+    frame: { getPose: (from, to) => (assert.equal(from, 'finger'), assert.equal(to, space), { transform: { matrix: new THREE.Matrix4().makeTranslation(0, 1, 0).elements } }) },
+  });
+  session.dispatchEvent(event);
+  assert.deepEqual(taps[0].origin.toArray(), [0, 1, 0]);
+  assert.deepEqual(taps[0].direction.toArray(), [0, 0, -1]);
+  placement.stop();
+});

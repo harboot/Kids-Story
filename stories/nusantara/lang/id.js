@@ -2,6 +2,9 @@
 export default Object.freeze({
   title: 'Ragam Budaya Nusantara Indonesia',
   canvasLabel: 'Cerita interaktif 3D Ragam Budaya Nusantara Indonesia',
+  ar: {
+    'west-java': { character: 'lima angklung', place: 'Taruh Angklung', placed: 'Ketuk angklung untuk membunyikan nadanya.' },
+  },
   scenes: {
     'west-java': { title: 'Jawa Barat: Pintu Ajaib',
       text: 'Nara dan Bimo tinggal di Jawa Barat, tempat angklung bambu bernyanyi. Lihat, ada pintu ajaib! Masuk dari pintu ini, keluar dari pintu itu!' },

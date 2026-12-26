@@ -101,7 +101,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
   arLight.position.set(3, 5, 4);
   arScene.add(arLight);
   const placementMessages = {
-    get placed() { return t('ar.placed'); },
+    get placed() { return arWords().placed ?? t('ar.placed'); }, // a model that takes taps says so
     get error() { return t('ar.modelError'); },
   };
   const arGuide = $('#ar-guide');
@@ -145,7 +145,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     syncARControls();
   }
   const placement = createARPlacement({ THREE, scene: arScene,
-    createContent: () => arModels[active.id]({ THREE, reducedMotion }), onStatus(status) {
+    createContent: () => arModels[active.id]({ THREE, reducedMotion, audio }), onStatus(status) {
     if (placementMessages[status]) arMessage.textContent = placementMessages[status];
     syncARControls();
   } });
