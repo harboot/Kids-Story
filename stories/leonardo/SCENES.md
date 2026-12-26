@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -37,6 +37,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `shield.js` (perisai: `wake`, `painted`), `studio.js` (`createStudio`, `ROOM`), `studio-friends.js` (benda ketuk).
 - Id ketuk tokoh utama di sini `painter`.
 
+### Scene 3: The Angel (`angel`)
+
+- Bengkel Verrocchio di Florence, sekitar 1475; rumah boneka (`turnLimit` .75). Cerita guru berhenti melukis tidak dipakai. Lorenzo di Credi sebagai teman murid.
+- `angel.js` (lukisan: `painted`, `glow`), `workshop.js` (`createWorkshop`, `WORKSHOP`), `workshop-friends.js`.
+- Id ketuk tokoh utama di sini `apprentice`.
+
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, halaman Cerita Lengkap, AR, dan gambar sampul (sementara memakai logo).
+- Scene 4 sampai 10, halaman Cerita Lengkap, AR, dan gambar sampul (sementara memakai logo).

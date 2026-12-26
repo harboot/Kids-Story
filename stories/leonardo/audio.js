@@ -30,6 +30,12 @@ export const SOUNDS = Object.freeze({
   jars: [0, .22, .5].map((at, i) => tone(96 + i * 3, 95 + i * 3, .2, .02, at, .002)),
   flame: [noise(70, 84, .6, .018, 0, .8, .2), ...bell([84, 88], .014, { step: .2, duration: .6 })],
   evening: bell([67, 70, 74, 79], .014, { step: .5, duration: 1.2 }),
+  grind: Array.from({ length: 10 }, (_, i) => noise(52 + i % 2 * 6, 46, .14, .022, i * .26, 1.4, .02)),
+  chisel: [0, .34, .68, 1.2, 1.54].flatMap(at => [tone(86, 74, .07, .022, at, .003), noise(78, 66, .05, .016, at, 2, .003)]),
+  angel: bell([79, 83, 86, 91, 95, 98], .02, { step: .22, duration: 1.3 }),
+  egg: [noise(90, 80, .06, .024, 0, 2, .003), noise(70, 58, .2, .016, .12, 1, .02)],
+  clay: [0, .24, .5].map(at => tone(55, 50, .12, .026, at, .006)),
+  bark: [0, .3].flatMap(at => [tone(62, 52, .13, .032, at, .008), noise(60, 50, .08, .018, at, 1, .005)]),
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

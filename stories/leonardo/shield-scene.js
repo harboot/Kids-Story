@@ -48,7 +48,7 @@ export const SHIELD_INTRO = Object.freeze({
 });
 export const TRICKS = Object.freeze({ order: Object.freeze(['roar', 'paint', 'colours']),
   roar: Object.freeze({ end: 7.6, wake: [.6, 4.6], point: [.2, 3], jump: [1.2, 3.4], cheer: [5.2, 6.4] }),
-  paint: Object.freeze({ end: 8, go: [0, 1.6], paint: [1.4, 5.2], back: [5.2, 6.8], cheer: [6.8, 7.4] }),
+  paint: Object.freeze({ end: 8, go: [0, 1.6], paint: [1.4, 5.2], back: [4.8, 6.4], cheer: [6.4, 7.2] }),
   colours: Object.freeze({ end: 8, swirl: [.3, 6.4], turn: [1.2, 5.6], cheer: [1.8, 4], wave: [5, 6.6] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
