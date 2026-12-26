@@ -116,6 +116,10 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   and audio; reading navigation wakes the loop for its fade only, WebXR is separate.
   The FPS meter resets when the loop sleeps.
 
+- `graphics-quality.js` (local): persistent Balanced/High choices. Balanced
+  adapts drawing-buffer resolution to sustained actual active FPS, while High
+  uses its fixed DPR cap. Renderer keeps CSS framing, shadows and XR intact.
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,

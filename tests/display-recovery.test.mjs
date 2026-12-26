@@ -84,3 +84,36 @@ test('the view stops drawing while the display is lost and draws again after', t
   assert.deepEqual(log, ['alpha 1', 'render', 'lost', 'alpha 1', 'restored', 'render']);
   view.dispose();
 });
+
+test('graphics modes resize the drawing buffer without changing CSS framing or XR', t => {
+  const canvas = Object.assign(new EventTarget(), { clientWidth: 300, clientHeight: 200 });
+  const ratios=[], sizes=[];
+  class FakeRenderer {
+    shadowMap={}; xr={ isPresenting:false }; renderLists={ dispose(){} };
+    setClearAlpha(){} setPixelRatio(r){ratios.push(r);} setSize(...args){sizes.push(args);} dispose(){}
+  }
+  const globals={ ResizeObserver:class {observe(){} disconnect(){}},window:Object.assign(new EventTarget(),{devicePixelRatio:3}),document:new EventTarget(),
+    localStorage:{getItem:()=>null,setItem(){}} };
+  for (const [key,value] of Object.entries(globals)) {
+    const old=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
+    t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
+  }
+  const view=createView({...THREE,WebGLRenderer:FakeRenderer},{game:{dataset:{}},canvas,fullscreen:{},touchDevice:true});
+  assert.equal(view.graphicsMode,'balanced');
+  assert.deepEqual(ratios,[1.15]);
+  for(let i=0;i<300;i++) view.sampleGraphics(i*1000/35,true);
+  assert.ok(ratios.at(-1)<1.15);
+  view.setGraphicsMode('high');
+  assert.equal(ratios.at(-1),1.75);
+  view.renderer.xr.isPresenting=true;
+  const before=ratios.length;
+  view.setGraphicsMode('balanced');
+  for(let i=0;i<300;i++) view.sampleGraphics(i*1000/35,true);
+  assert.equal(ratios.length,before);
+  view.renderer.xr.isPresenting=false;
+  view.resize();
+  assert.equal(ratios.at(-1),1.15);
+  assert.ok(sizes.every(s=>s[0]===300 && s[1]===200 && s[2]===false));
+  view.dispose();
+});

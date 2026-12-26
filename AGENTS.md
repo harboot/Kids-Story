@@ -154,6 +154,17 @@ code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 
+## Adaptive graphics (Phase 5)
+
+Only two modes (user, 2026-12-26): Balanced (default, adaptive) and High (fixed,
+sharper). The shared `core/graphics-quality.js` stores the choice locally and
+limits the drawing buffer to the device DPR: Balanced up to 1.35 touch / 1.75
+desktop, High up to 1.75 / 2. Balanced reduces toward 0.75 after sustained
+slow active frames and recovers gradually; ignore idle 30 FPS, fades, paused
+intervals, reading, context loss and XR. Settings are in the library footer.
+Do not change scene art, lighting, shadows, particles, tap targets or AR.
+Use the FPS debug meter to see graphics mode and pixel ratio.
+
 ## Intelligent rendering (Phase 4)
 
 Story mode uses the shared `core/render-loop.js` gate and display-aligned frame
