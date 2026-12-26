@@ -51,10 +51,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `drone.js`: drone dan kotak obat berparasut. `valley.js`: bukit, sungai, klinik, `valleyHeight`. `doctor.js`: dokter.
 - Drone terbang lewat titik-titik (`along`); awan menyingkir (`part`) sehingga tidak ditembus (diuji tiap frame).
 
+### Scene 6: The Cuddle Robot (`friend`)
+
+- `fox.js`: robot rubah (rancangan sendiri, bukan tiruan produk). `child.js`: anak duduk di pouf; tidak ada alat medis.
+- Klik anak juga mendekatkan kamera. Tobo tidak boleh menembus pouf, bantal atau anak (diuji tiap frame).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 6 sampai 10 dan Cerita Lengkap.
+- Scene 7 sampai 10 dan Cerita Lengkap.

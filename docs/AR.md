@@ -13,7 +13,10 @@ user can test on a real phone: never claim that a model was validated there.
   tap or the place button does it sooner (a hit up to 1500 ms old is still good). It never
   places without a real hit. Also Move, scale (25–300%) and 45° turns; everything is
   disposed at the end of the session.
-- `core/ar/ar-guide.js` is the search hint (user, 2026-12-23): search, slow after 10 s, tap.
+- `core/ar/ar-guide.js` is the shared search hint: move in a small circle, suggest a different
+  area after 5 s, then lighting/texture and reflections after 10 s. The DOM guide shows a
+  fixed floor, orbiting phone and scan sweep; the tap cue leaves the real hit ring clear.
+  No new 3D scene work, and motion is reduced with the system setting. It hides on placement.
 - Hide UI leaves the model and the logo for the phone's own screenshot. There is no photo
   capture in the app.
 - `?arDebug=1` shows status, hits, stability, readiness, placement method and errors.

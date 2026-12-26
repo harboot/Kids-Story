@@ -100,22 +100,61 @@
     <section id="ar-overlay" aria-label="Augmented reality" data-i18n-label="ar.overlay" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>
       <div id="ar-guide" aria-hidden="true" hidden>
-        <svg class="ar-guide-search" viewBox="0 0 240 190">
-          <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M58 112H182L230 182H10Z" fill="#0a2531" fill-opacity=".45"/>
-            <path d="M41 136H199M99 112L83 182M141 112L157 182" stroke-opacity=".6" stroke-width="2"/>
-            <path d="M34 52H12M22 42L12 52L22 62M206 52H228M218 42L228 52L218 62" stroke="#44ff94" stroke-width="5"/>
+        <svg class="ar-guide-search" viewBox="0 0 280 230" focusable="false">
+          <defs>
+            <linearGradient id="ar-guide-floor" x2="0" y2="1">
+              <stop stop-color="#153f43" stop-opacity=".38"/><stop offset="1" stop-color="#092a35" stop-opacity=".72"/>
+            </linearGradient>
+            <linearGradient id="ar-guide-beam" x2="0" y2="1">
+              <stop stop-color="#72ffbd" stop-opacity=".08"/><stop offset="1" stop-color="#64ffb4" stop-opacity=".48"/>
+            </linearGradient>
+            <linearGradient id="ar-guide-scan" x2="0" y2="1">
+              <stop stop-color="#61ffb3" stop-opacity="0"/><stop offset="1" stop-color="#61ffb3" stop-opacity=".54"/>
+            </linearGradient>
+            <linearGradient id="ar-guide-glass" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#386575"/><stop offset=".46" stop-color="#163844"/><stop offset="1" stop-color="#102b37"/>
+            </linearGradient>
+            <clipPath id="ar-guide-grid-clip"><path d="M65 143H215L265 215H15Z"/></clipPath>
+          </defs>
+          <!-- The floor remains fixed as the phone translates, not just rotates. -->
+          <path d="M65 146H215L265 218H15Z" fill="#09242d" opacity=".25"/>
+          <path d="M65 143H215L265 215H15Z" fill="url(#ar-guide-floor)" stroke="#eafff7" stroke-width="2.5" stroke-linejoin="round"/>
+          <g fill="none" stroke="#cefff0" stroke-opacity=".48" stroke-width="1.4">
+            <path d="M52 161H228M35 186H245M103 143L77 215M140 143V215M177 143L203 215"/>
+          </g>
+          <g clip-path="url(#ar-guide-grid-clip)">
+            <g class="ar-guide-scanline">
+              <path d="M-10 108H290V138H-10Z" fill="url(#ar-guide-scan)"/>
+              <path d="M-10 138H290" stroke="#83ffd0" stroke-width="2.5"/>
+            </g>
+          </g>
+          <g class="ar-guide-orbit" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="140" cy="79" rx="101" ry="29" stroke="#102e3b" stroke-width="6" opacity=".55"/>
+            <ellipse cx="140" cy="79" rx="101" ry="29" stroke="currentColor" stroke-width="2.7" stroke-dasharray="5 7" opacity=".86"/>
+            <path d="M216 51L231 63L212 65M64 107L49 95L68 93" stroke="#102e3b" stroke-width="7"/>
+            <path d="M216 51L231 63L212 65M64 107L49 95L68 93" stroke="currentColor" stroke-width="3.6"/>
           </g>
           <g class="ar-guide-phone">
-            <path d="M94 84H146L166 156H74Z" fill="#44ff94" fill-opacity=".35"/>
-            <path d="M92 14H148Q155 14 156 21L163 81Q164 90 155 90H85Q76 90 77 81L84 21Q85 14 92 14Z" fill="#17343f" stroke="#fff" stroke-width="4"/>
-            <rect x="94" y="22" width="22" height="22" rx="6" fill="#0a2531" stroke="#fff" stroke-width="2"/>
-            <circle cx="105" cy="33" r="5" fill="#44ff94"/>
+            <path d="M117 107H163L182 170H98Z" fill="url(#ar-guide-beam)"/>
+            <path d="M105 28H164Q172 28 174 37L180 101Q181 113 169 113H111Q99 113 100 101L106 37Z" transform="translate(3 3)" fill="#09252e" opacity=".8"/>
+            <path d="M113 26H167Q175 26 176 35L182 99Q183 109 173 109H107Q97 109 98 99L104 35Q105 26 113 26Z" fill="url(#ar-guide-glass)" stroke="#f2fff8" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M112 31H166Q171 31 172 38L177 96Q178 103 172 103H108Q102 103 103 96L108 38Q108 33 112 31Z" fill="none" stroke="#9bcbbb" stroke-opacity=".46" stroke-width="1.2"/>
+            <path d="M110 37L169 37L178 99H103Z" fill="#d7fff3" opacity=".035"/>
+            <rect x="112" y="35" width="25" height="28" rx="7" fill="#0c2734" stroke="#a9ccca" stroke-width="1.4"/>
+            <circle cx="124.5" cy="48" r="8" fill="#102f3d" stroke="#e7fff1" stroke-width="1.2"/>
+            <circle cx="124.5" cy="48" r="5.3" fill="#51eeb0"/>
+            <circle cx="123" cy="46.5" r="2" fill="#f3fffc"/>
+            <circle cx="131" cy="59" r="1.8" fill="#fef9df"/>
+            <path d="M129 101H151" stroke="#b6d9d2" stroke-width="2.4" stroke-linecap="round"/>
           </g>
         </svg>
-        <svg class="ar-guide-tap" viewBox="0 0 100 100">
-          <circle cx="30" cy="24" r="18" fill="none" stroke="#44ff94" stroke-width="5"/>
-          <path d="M23 26a7 7 0 0 1 14 0V50l27 6q11 3 10 14l-3 24H39L19 67q-4-7 3-9l1 0Z" fill="#fff" stroke="#17343f" stroke-width="4" stroke-linejoin="round"/>
+        <svg class="ar-guide-tap" viewBox="0 0 104 104" focusable="false">
+          <circle class="ar-guide-touch-pulse" cx="31" cy="26" r="19" fill="none" stroke="#67ffb4" stroke-width="3"/>
+          <circle cx="31" cy="26" r="11" fill="#67ffb4" fill-opacity=".18" stroke="#eafff5" stroke-width="2"/>
+          <g class="ar-guide-finger">
+            <path d="M25 29a7 7 0 0 1 14 0v26l6-5q5-4 10 1 7-3 11 3 8-2 11 5l4 11-5 25H42L23 70q-5-8 2-11l7 6V29Z" transform="translate(2 3)" fill="#0a2531" opacity=".45"/>
+            <path d="M25 29a7 7 0 0 1 14 0v26l6-5q5-4 10 1 7-3 11 3 8-2 11 5l4 11-5 25H42L23 70q-5-8 2-11l7 6V29Z" fill="#fffdf2" stroke="#17343f" stroke-width="3" stroke-linejoin="round"/>
+          </g>
         </svg>
       </div>
       <div id="ar-placement-controls" class="ar-tools" hidden>
