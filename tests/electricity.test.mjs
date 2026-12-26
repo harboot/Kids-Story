@@ -8,6 +8,8 @@ import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '
 import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '../stories/electricity/steam-scene.js';
 import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,generatorGround } from '../stories/electricity/generator-scene.js';
 import { GRID_INTRO,GRID_POSE,GRID_STEPS,GRID_CINEMATIC,gridGround } from '../stories/electricity/grid-scene.js';
+import { TOWN_INTRO,TOWN_POSE,TOWN_STEPS,TOWN_CINEMATIC,townGround } from '../stories/electricity/town-scene.js';
+import { createTownAR } from '../stories/electricity/ar-town.js';
 import { createGridAR } from '../stories/electricity/ar-grid.js';
 import { createGeneratorAR } from '../stories/electricity/ar-generator.js';
 import { createSteamAR } from '../stories/electricity/ar-steam.js';
@@ -19,7 +21,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -36,6 +38,8 @@ checkCameraClearance(story.id,[
   {name:'generator demonstration',plan:GENERATOR_CINEMATIC,ground:generatorGround,pose:GENERATOR_POSE},
   {name:'grid opening',plan:GRID_INTRO,ground:gridGround,pose:GRID_POSE,reach:52},
   {name:'grid demonstration',plan:GRID_CINEMATIC,ground:gridGround,pose:GRID_POSE,reach:46},
+  {name:'town opening',plan:TOWN_INTRO,ground:townGround,pose:TOWN_POSE,reach:42},
+  {name:'town demonstration',plan:TOWN_CINEMATIC,ground:townGround,pose:TOWN_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -396,4 +400,66 @@ test('Scene 7 AR: automatic entire grid journey with floor shadow and reduced mo
   assert.ok(bounds.max.y<.25&&bounds.min.y>=-.01);
   const calm=createGridAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.ok(calm.object.getObjectByName('Grid town window').material.emissiveIntensity>2.5);
+});
+
+test('Scene 8: street lights, buildings, traffic and fountain turn on in order and replay',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,7);
+  const find=name=>scene.scene.getObjectByName(name);
+  const street=find('Town street lamp bulb'),shop=find('Town shop window'),clinic=find('Town clinic window'),home=find('Town home window'),distant=find('Distant town window'),jets=find('Powered fountain water jets'),car=find('Moving town car east'),green=find('Traffic green lamp');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.equal(street.material.emissiveIntensity,0);assert.equal(shop.material.emissiveIntensity,0);assert.equal(green.material.emissiveIntensity,0);assert.equal(jets.visible,false);
+    const carX=car.position.x;
+    run(2.1);assert.ok(street.material.emissiveIntensity>2.5);assert.equal(shop.material.emissiveIntensity,0);assert.equal(car.position.x,carX);
+    run(1.7);assert.ok(shop.material.emissiveIntensity>2.5&&clinic.material.emissiveIntensity>2&&home.material.emissiveIntensity>2);
+    assert.ok(distant.material.emissiveIntensity>1.8);assert.equal(green.material.emissiveIntensity,0);
+    run(1.8);assert.ok(green.material.emissiveIntensity>2);assert.notEqual(car.position.x,carX);assert.equal(jets.visible,false);
+    run(2.1);assert.ok(jets.visible);
+    const before=new THREE.Matrix4(),after=new THREE.Matrix4();jets.getMatrixAt(0,before);run(.1);jets.getMatrixAt(0,after);assert.notDeepEqual(before.elements,after.elements);
+    run(TOWN_STEPS.settle-8.8+.2);assert.ok(street.material.emissiveIntensity>2.8);
+  }
+  const lamps=scene.tapTargets.find(t=>t.id==='town-lamps');
+  assert.equal(lamps.cinematic(),TOWN_CINEMATIC);lamps.onTap({});run(1.3);
+  assert.ok(street.material.emissiveIntensity<.02);assert.ok(shop.material.emissiveIntensity<.02);
+  run(8.9);assert.ok(street.material.emissiveIntensity>2.8&&shop.material.emissiveIntensity>2.6);
+  const tap=scene.tapTargets.find(t=>t.id==='town-shop');tap.onTap({});run(1);
+  assert.ok(shop.material.emissiveIntensity<.8&&clinic.material.emissiveIntensity>2.4);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 8: traffic signals agree, never show crossing greens, and approaching cars stop at red',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,7);
+  const root=scene.scene,signals=root.getObjectByName('Town traffic signals').children.filter(n=>n.name==='Traffic signal pole');
+  const light=(i,color)=>signals[i].getObjectByName('Traffic '+color+' lamp').material.emissiveIntensity;
+  const car=root.getObjectByName('Moving town car east');
+  let last=car.position.x,sawStop=false,sawGreen=false;
+  for(let i=0;i<60*50;i++){
+    scene.update(1/60);
+    const main=light(0,'green')>1,secondary=light(2,'green')>1;
+    assert.equal(main,light(1,'green')>1);
+    assert.ok(!(main&&secondary));
+    if(light(0,'red')>2&&Math.abs(car.position.x-2.95)<.12&&Math.abs(car.position.x-last)<.001)sawStop=true;
+    if(main)sawGreen=true;
+    last=car.position.x;
+  }
+  assert.ok(sawGreen&&sawStop,'car must visibly wait before crossing when red');
+  loader.unload();
+});
+
+test('Scene 8 AR: town automatically lights up, fountain starts and traffic works',()=>{
+  const {object,update}=createTownAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  assert.ok(find('AR town shadow'));update(.4);
+  assert.equal(find('Town street lamp bulb').material.emissiveIntensity,0);
+  for(let i=0;i<10*60;i++)update(1/60);
+  assert.ok(find('Town street lamp bulb').material.emissiveIntensity>2.8);
+  assert.ok(find('Town home window').material.emissiveIntensity>2.4&&find('Powered fountain water jets').visible);
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.30&&bounds.min.y>=-.01);
+  const calm=createTownAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.ok(calm.object.getObjectByName('Town street lamp bulb').material.emissiveIntensity>2.8);
 });

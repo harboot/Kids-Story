@@ -1,7 +1,7 @@
 export default Object.freeze({
   title: 'Mengenal Perjalanan Listrik',
   canvasLabel: 'Cerita interaktif 3D Mengenal Perjalanan Listrik',
-  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' }, generator: { character: 'miniatur generator listrik', place: 'Taruh Generator' }, powerlines: { character: 'miniatur jaringan listrik', place: 'Taruh Jaringan Listrik' } },
+  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' }, generator: { character: 'miniatur generator listrik', place: 'Taruh Generator' }, powerlines: { character: 'miniatur jaringan listrik', place: 'Taruh Jaringan Listrik' }, townpower: { character: 'miniatur kota dengan lampu listrik', place: 'Taruh Kota' } },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Wah, lampu padam, kipas berhenti, dan TV mati. Saat listrik kembali, Niko dan Lumi melihat ruangan hidup lagi. Dari mana listrik itu berasal?',
@@ -23,5 +23,8 @@ export default Object.freeze({
   }, powerlines: {
     title: 'Jaringan Saluran Listrik',
     text: 'Niko dan Lumi mengikuti perjalanan listrik dari pembangkit melalui saluran listrik yang tinggi. Transformator menaikkan tegangan agar listrik dapat dikirim secara efisien ke tempat yang jauh, lalu menurunkannya untuk kota. Lihat, saluran listrik yang lebih kecil membawa energi ke gedung-gedung!',
+  }, townpower: {
+    title: 'Listrik di Kota Kita',
+    text: 'Saat malam tiba, listrik menerangi jalan, toko, rumah dan klinik. Listrik juga menyalakan lampu lalu lintas dan pompa yang membuat air mancur menari. Niko dan Lumi melihat bagaimana listrik membantu seluruh kota!',
   } },
 });

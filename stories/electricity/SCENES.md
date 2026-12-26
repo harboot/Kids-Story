@@ -61,10 +61,16 @@
 - `grid-landscape.js`: dek observasi berpagar, jalan, sungai berarus, ladang, desa dan jaringan di kejauhan. Tokoh tidak menyentuh saluran asli; semua tap adalah pada simulasi edukatif.
 - `grid-scene.js`: cinematic mengikuti jalur energi kiri ke kanan; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
 
+### Scene 8: Electricity in Our Town (`townpower`)
+
+- `town-model.js`: alun-alun kota senja, toko, rumah, klinik, gedung kantor, lampu jalan, lampu lalu lintas dengan dua mobil yang melambat dan berhenti saat merah, serta air mancur berpumpa. Warna lampu dan indikator adalah simulasi edukatif. Tap gedung meredupkan jendela, bukan memadamkan peralatan medis; tap lampu lalu lintas meminta fase kuning yang aman; tap air mancur mengurangi aliran.
+- `town-world.js`: kota luas, jalan hingga cakrawala, gedung, permukiman, bukit, bulan dan lampu kejauhan. Niko/Lumi di plaza pejalan kaki.
+- `town-scene.js`: cinematic memperlihatkan lampu jalan → gedung → lalu lintas → air mancur. Tap lampu jalan memutar ulang demonstrasi. Kamera 360°; memakai tema rumah yang sudah ada.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`). Scene 8 memiliki AR kota otomatis sekitar 88 cm (`ar-town.js`).
 
 ## Belum dikerjakan
 
-- Scene 8–10 dan halaman Cerita Lengkap.
+- Scene 9–10 dan halaman Cerita Lengkap.

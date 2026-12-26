@@ -26,6 +26,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'powerlines',
   title: 'The Power Lines',
   text: 'Niko and Lumi follow electricity from a power station along tall power lines. Transformers raise the voltage so electricity can travel efficiently over long distances, then lower it for towns. Look, the smaller power lines carry energy to the buildings!',
+}), Object.freeze({
+  id: 'townpower',
+  title: 'Electricity in Our Town',
+  text: 'As evening arrives, electricity lights up the streets, shops, homes and clinic. It also powers traffic signals and the pump that makes the fountain dance. Niko and Lumi see how electricity helps the whole town!',
 })]);
 
 export const metadata = Object.freeze({
