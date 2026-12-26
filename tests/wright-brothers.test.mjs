@@ -26,7 +26,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
 // children in scene 1, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins|flyer|camera|signal|gauge|barrel|crates|tools|cow.*|derrick|nest|hives|stump|can|glider|cloud.*|balloon|stall|signpost|hamper|dog)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(toy|dot|fire|lamp|clock|organ|books|globe|horse|train|cat|kite.*|steam-train|coins|stuck-kite|laundry|cow.*|dog|cloud|bicycle.*|mended-bicycle|high-wheeler|press|tools|trolley|box|bird|hay|ducks|rabbit|butterflies|sunflowers|wagon|windpump|scarecrow|tent|stove|sewing|castle|crab|gulls|boat|pony|tunnel|engine|board|rack|notebook|hat|stove|pumpkins|flyer|camera|signal|gauge|barrel|crates|tools|cow.*|derrick|nest|hives|stump|can|glider|cloud.*|balloon|stall|signpost|hamper|dog|church|boat|train)$/ });
 checkMergeSafety(story);
 for (const id of ['kites', 'bicycles', 'box', 'camp', 'wind', 'first-flight', 'circle', 'france', 'higher']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
@@ -365,4 +365,22 @@ test('AR: the toy, the kite, the glider and the Flyer take turns on a small circ
   assert.ok(widest < .6, `stays within ${widest.toFixed(2)} m of its spot`);
   assert.ok(lowest > -.01, 'nothing under the floor');
   assert.ok(Math.abs(object.scale.x - AR_SCALE) < 1e-9);
+});
+
+test('first-flight: the camera’s squeeze bulb is small, not a ball in front of Wilbur', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6);
+  for (let i = 0; i < 60 * 14; i++) scene.update(1 / 60);
+  scene.scene.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(scene.scene.getObjectByName('Camera bulb'), true).getSize(new THREE.Vector3());
+  assert.ok(Math.max(size.x, size.y, size.z) < .3, size.toArray().join());
+  loader.unload();
+});
+
+test('higher: the Flyer is high over a village, a river and a railway with a train', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9), train = scene.scene.getObjectByName('Steam train'), from = train.position.x;
+  for (let i = 0; i < 120; i++) scene.update(1 / 60);
+  assert.ok(train.position.x > from + 3, 'the train runs');
+  for (const id of ['train', 'church', 'boat']) assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
+  assert.ok(HEIGHTS.higher > 9);
+  loader.unload();
 });
