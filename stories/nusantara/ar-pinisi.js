@@ -9,7 +9,7 @@ import { createStorySound } from './audio.js';
 import { SAILS, createPinisi } from './pinisi.js';
 import { createKit } from './props.js';
 
-export const AR_PINISI_SCALE = .075; // meters for one unit of the story: about 85 cm from stern to bowsprit
+export const AR_PINISI_SCALE = .112; // meters for one unit of the story: about 120 cm from stern to bowsprit
 export const AR_PINISI_HOVER = .1; // meters between the floor and the keel
 export const AR_PINISI_CYCLE = 24; // seconds between two times the sails come in
 const MIDDLE = 1.2; // units from the story's middle of the hull to the middle of the whole ship
@@ -22,7 +22,7 @@ export function createPinisiAR({ THREE, reducedMotion = () => false, audio } = {
   const kit = createKit(THREE, figure), sound = createStorySound(audio);
   const boat = createPinisi(THREE, figure, kit, { x: -MIDDLE, z: 0 });
   dropHit(boat.hit);
-  const shadow = createSoftShadow(THREE, figure, { radius: [5.6, 2.2], opacity: .55, y: .003 / AR_PINISI_SCALE, name: 'AR pinisi shadow' });
+  const shadow = createSoftShadow(THREE, figure, { radius: [5.8, 2.2], opacity: .55, y: .003 / AR_PINISI_SCALE, name: 'AR pinisi shadow' });
   shadow.setHeight(.25);
 
   let clock = 8, time = 0; // the sails are all up at first
