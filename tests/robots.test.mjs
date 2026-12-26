@@ -340,6 +340,24 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`drone: the cameras stay above the
   for (const plan of [DRONE_INTRO, ...Object.values(DRONE_CINEMATICS)]) assertCameraClear(plan, droneGround, VALLEY.front + 14, scale, DRONE_POSE);
 });
 
+test('friend: the camera stays near the fox and turns all the way round under the roof', () => {
+  assert.equal(CARE_POSE.turnLimit, undefined);
+  for (const scale of [1, 1.25]) {
+    const orbit = createSceneOrbit({ ...CARE_POSE, orbitGround: careGround });
+    orbit.setDistanceScale(scale);
+    for (const tilt of [-1, 0, 1]) {
+      orbit.reset(); orbit.drag(0, 1000, tilt * 500, 800); orbit.release();
+      for (let i = 0; i < 72; i++) {
+        orbit.nudge(Math.PI / 36);
+        const [x, y, z] = orbit.pose().position;
+        // Where the line of sight comes through the roof's height, it must be outside the roof.
+        const [tx, ty, tz] = CARE_POSE.target, k = y > 3.8 ? (3.8 - ty) / (y - ty) : null, px = tx + (x - tx) * k, pz = tz + (z - tz) * k;
+        assert.ok(y > 1.5 && (k === null || Math.abs(px) > 4.85 || pz > 1.9 || pz < -2.35) && Math.hypot(x - tx, z - tz) < 6.5, `turn ${i * 5}, tilt ${tilt}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+      }
+    }
+  }
+});
+
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
   assert.equal(DRONE_POSE.turnLimit, undefined);
   for (const scale of [1, PORTRAIT_SCALE]) {

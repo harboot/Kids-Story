@@ -8,8 +8,8 @@ export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([.6, 4.7, 
 export const FARM_POSE = Object.freeze({ position: Object.freeze([1.5, 3.3, 2]), target: Object.freeze([1.8, 1.3, -2.4]), lookUpLimit: 45, tiltUp: 0 });
 /** The valley: close to the drone on its pad, turning all the way round. */
 export const DRONE_POSE = Object.freeze({ position: Object.freeze([-5.2, 3.3, 7.4]), target: Object.freeze([-4.4, .8, 2.5]), lookUpLimit: 60 });
-/** The bus stop: near and cosy. */
-export const CARE_POSE = Object.freeze({ position: Object.freeze([1.7, 4.3, 8.2]), target: Object.freeze([1.1, 1, 0]), turnLimit: .6, lookUpLimit: 55 });
+/** The bus stop: close to the fox, turning all the way round under the shelter's roof. */
+export const CARE_POSE = Object.freeze({ position: Object.freeze([1.5, 2.6, 4.6]), target: Object.freeze([1.1, 1, 0]), lookUpLimit: 55, tiltUp: 0 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.6, 8, 15]), target: Object.freeze([-.2, 2.8, .5]), turnLimit: .45, lookUpLimit: 55 });
 /** The yard after the storm, looked at from above the fallen shed's front. */

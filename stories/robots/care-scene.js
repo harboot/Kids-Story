@@ -38,18 +38,18 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const CARE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 2.2, -2.6], angle: 0, distance: 8.6, height: 2.8 }, // rain round the bus stop
-    { t: 2, look: [0, 1.2, 0], angle: .15, distance: 5.4, height: 2.4 }, // a lonely child
-    { t: 4.2, look: [0, 1.1, .7], angle: .65, distance: 5.4, height: 2.2 }, // clunk
-    { t: 6.4, look: [-.4, 1.1, .5], angle: .2, distance: 6, height: 2.6 },
-    { t: 8.2, look: [.8, 1, .1], angle: -.2, distance: 4.2, height: 2 }, // the fox wakes
-    { t: 9.8, look: [.3, 1.2, .1], angle: 0, distance: 4.6, height: 2.2 },
-    { t: 11.6, look: [-.6, 1.2, .1], angle: .2, distance: 5, height: 2.4 }, // a pat for Tobo
+    { t: 0, look: [0, 2.2, -2.6], angle: 0, distance: 7.3, height: 2.8 }, // rain round the bus stop
+    { t: 2, look: [0, 1.2, 0], angle: .15, distance: 4.6, height: 2.4 }, // a lonely child
+    { t: 4.2, look: [0, 1.1, .7], angle: .65, distance: 4.6, height: 2.2 }, // clunk
+    { t: 6.4, look: [-.4, 1.1, .5], angle: .2, distance: 5.1, height: 2.6 },
+    { t: 8.2, look: [.8, 1, .1], angle: -.2, distance: 3.6, height: 2 }, // the fox wakes
+    { t: 9.8, look: [.3, 1.2, .1], angle: 0, distance: 3.9, height: 2.2 },
+    { t: 11.6, look: [-.6, 1.2, .1], angle: .2, distance: 4.2, height: 2.4 }, // a pat for Tobo
   ],
 });
 
 export function createCareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, framing: { far: FAR }, orbitGround: careGround, renderScene: scene, intro: CARE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: careGround, renderScene: scene, intro: CARE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x4a5670, hemisphere: [0xfff2e0, 0xa88878, 2.2], sun: { color: 0xffd9a8, intensity: 1.7, position: [-3, 8, 6] } });
   const sound = createStorySound(audio);
