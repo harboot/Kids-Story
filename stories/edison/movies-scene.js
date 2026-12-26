@@ -28,7 +28,7 @@ export const MOVIES_LAYOUT = Object.freeze({
 const L = MOVIES_LAYOUT;
 export const MOVIES_STEPS = Object.freeze({ open: [.6, 2.8], roll: [3, 10.6], sneeze: 5.6, show: [7.4, 12], dance: [8.4, 11.6], settle: 12.8 });
 const S = MOVIES_STEPS;
-export const moviesGround = (x, z) => (z < STUDIO.z + 1.8 && Math.abs(x) < 4.4 ? 9 : Math.max(0, ...[[L.thomas, 2.6], [L.fred, 2.6], [L.batchelor, 2.5], [L.camera, 2.3], [L.peep, 3], [L.dancer, 2.2]].map(([who, tall]) => (Math.hypot(x - who.x, z - who.z) < .65 ? tall : 0))));
+export const moviesGround = (x, z) => (z < STUDIO.z + 1.8 && Math.abs(x) < 4.4 ? 9 : Math.abs(x) > 7.4 || z < -7 ? 9 : Math.max(0, ...[[L.thomas, 2.6], [L.fred, 2.6], [L.batchelor, 2.5], [L.camera, 2.3], [L.peep, 3], [L.dancer, 2.2]].map(([who, tall]) => (Math.hypot(x - who.x, z - who.z) < .65 ? tall : 0))));
 export const MOVIES_POSE = thomasPose([0, 1.5, -.2], { orbitGround: moviesGround, turnLimit: .8 });
 export const MOVIES_INTRO = Object.freeze({
   duration: S.settle, absolute: true,

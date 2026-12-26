@@ -35,7 +35,7 @@
 - `city.js`: rumah (`lit` menyalakan jendela satu per satu), kabel, sakelar, dinamo "Jumbo", kereta kuda.
 
 ### Scene 9: Achoo! Pictures That Move (`movies`)
-- `studio.js`: "Black Maria" (`open` membuka atap, `turn` memutar rumahnya), kamera film, kotak intip dengan gambar bergerak.
+- `studio.js`: "Black Maria" (`open` membuka atap, `turn` memutar rumahnya), kamera film, kotak intip dengan gambar bergerak. Latar: pohon, pagar, menara air, kota dan bukit di kejauhan.
 
 ### Scene 10: One More Glow (`jubilee`)
 - `memories.js` (gelembung kenangan, lampu gantung dan rumah di luar); memakai meja lampu `bulb.js` dan `lab.js` dengan `supper: false`.
