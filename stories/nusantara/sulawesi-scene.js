@@ -7,7 +7,6 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
-import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -20,12 +19,17 @@ import { createShore, shoreGround } from './shore.js';
 // beach. The last plank goes on, everybody heaves on the ropes, and the great ship slides over
 // her log rollers into the sea and opens her seven sails.
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw });
+/** Where the child stands: a person's view from the sand (user, 2026-12-27), turning on the spot. */
+export const SULAWESI_EYE = Object.freeze([5.1, 1.7, 3.56]);
+const facing = (x, z) => at(x, z, Math.atan2(SULAWESI_EYE[0] - x, SULAWESI_EYE[2] - z)); // everybody looks our way
 export const SULAWESI_LAYOUT = Object.freeze({
   // The ship on the beach and afloat.
   ship: at(.913, -5.813, 0), afloat: at(1.6, -13, 0),
-  nara: at(-2.5, 1.3, .14), bimo: at(-.3, 1.6, -.12), door: at(-7.4, -1.4, .8),
-  daeng: at(-4.9, -2.2, .5), rahman: at(6, -2.4, -1.5), sule: at(6.6, -1.5, -1.6), ansar: at(5.1, -.7, -1.8), aunt: at(-6.2, .9, 1), andi: at(-5, 2.4, .8),
+  nara: facing(2.6, -1.4), bimo: facing(4, -1.9), door: at(-7.4, -1.4, .8),
+  daeng: facing(.3, -2.4), rahman: facing(6, -2.4), sule: facing(6.6, -1.5), ansar: facing(5.1, -.7), aunt: facing(-1.2, -1.6), andi: facing(.8, -.8),
 });
+/** Which way the haulers turn while they heave on the ropes. */
+const HEAVE_YAW = Object.freeze({ rahman: -1.5, sule: -1.6, ansar: -1.8 });
 export const SHIP_SIZE = 1.5;
 const L = SULAWESI_LAYOUT, PULLERS = ['rahman', 'sule', 'ansar'], STEP = 2.4;
 export const sulawesiGround = (x, z) => {
@@ -35,9 +39,12 @@ export const sulawesiGround = (x, z) => {
   for (const id of PULLERS) if (Math.abs(x - L[id].x) < .6 && z < L[id].z + .6 && z > L[id].z - STEP - .6) return 2.5;
   return shoreGround(x, z);
 };
-export const SULAWESI_POSE = journeyPose([1.2, 3.4, -8], { orbitGround: sulawesiGround, back: 19 });
+export const SULAWESI_POSE = Object.freeze({
+  position: SULAWESI_EYE, target: Object.freeze([1.2, 3.2, -9]), rotateInPlace: true, lookUpLimit: 70, lookDownLimit: 40,
+  framing: Object.freeze({ verticalFov: 60, maxDistanceScale: 1 }),
+});
 export const SULAWESI_STEPS = Object.freeze({
-  door: [.3, 1.2], open: [1.3, 4], nara: planArrival(L.door, L.nara, 1.4, 3, [[-4.8, 0, .2]]), bimo: planArrival(L.door, L.bimo, 2, 3.8, [[-4.8, 0, .2], [-2.6, 0, 2.7], [-1.2, 0, 2.6]]),
+  door: [.3, 1.2], open: [1.3, 4], nara: planArrival(L.door, L.nara, 1.4, 3, [[-4.8, 0, .2], [-.6, 0, .6]]), bimo: planArrival(L.door, L.bimo, 2, 3.8, [[-4.8, 0, .2], [-1.8, 0, 1.6], [2.4, 0, .6]]),
   plank: [3.4, 4.8], knock: [4.8, 6.4], pull: [6.6, 10.4], launch: [7, 10.6], sails: [10.4, 12.6], medal: [12.6, 13.3], settle: 14,
 });
 const S = SULAWESI_STEPS;
@@ -49,7 +56,8 @@ export const SULAWESI_INTRO = Object.freeze({
     { t: 4.8, look: [0, 2.4, -5], angle: -.08, distance: 14, height: 2.4 }, // the last plank
     { t: 7.2, look: [1.8, 3.6, -6.6], angle: .12, distance: 17.5, height: 2.6 }, // heave-ho
     { t: 9.8, look: [2, 4.2, -10.5], angle: -.1, distance: 20, height: 3 }, // into the sea
-    { t: 12.6, look: [1.8, 5.2, -12.6], angle: .06, distance: 21, height: 1.8 }, // seven sails
+    { t: 12.4, look: [1.8, 5.2, -12.6], angle: .06, distance: 21, height: 1.8 }, // seven sails
+    { t: 13.9, look: [1.2, 3.2, -9], angle: .301, distance: 13.15, height: -1.5 }, // and home to where we stand
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -107,8 +115,8 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
   function haul(u, pull, taut) {
     gear.show(taut);
     pullers.forEach((who, i) => {
-      const home = L[PULLERS[i]], z = home.z - STEP * u;
-      Object.assign(who.travel, { weight: 1, x: home.x, z, yaw: home.yaw, walk: pull * (u > .02 && u < .98 ? .7 : 0), carry: pull, bend: -.35 * pull });
+      const home = L[PULLERS[i]], z = home.z - STEP * u, turn = HEAVE_YAW[PULLERS[i]] - home.yaw;
+      Object.assign(who.travel, { weight: 1, x: home.x, z, yaw: home.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * pull, walk: pull * (u > .02 && u < .98 ? .7 : 0), carry: pull, bend: -.35 * pull });
       const bow = ship.object.position; gear.rope(i, [bow.x + 4.1 * SHIP_SIZE, bow.y + 2.2 * SHIP_SIZE, bow.z + .3 * SHIP_SIZE + i * .15], [home.x - .35, .95, z]);
     });
   }

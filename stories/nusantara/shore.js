@@ -5,11 +5,12 @@ import { createSky } from './sky.js';
 
 // The boatbuilding beach of Bulukumba: white sand, a turquoise sea behind and to the right, a
 // second hull still in its ribs, stacked timber, stilt houses, coconut palms, crabs and dolphins.
-export const SHORE = Object.freeze({ edge: 9.5, back: -8.4, frame: Object.freeze([-8.6, -7]), timber: Object.freeze([-7.4, 1.8]), crab: Object.freeze([2.6, 3.1]), palms: Object.freeze([Object.freeze([-10.6, -4.8]), Object.freeze([-9.4, 3.6])]), houses: Object.freeze([Object.freeze([-11.5, -10]), Object.freeze([-5.5, -12.5])]) });
+export const SHORE = Object.freeze({ edge: 9.5, back: -8.4, frame: Object.freeze([-8.6, -7]), timber: Object.freeze([-7.4, 1.8]), crab: Object.freeze([3.4, 5.4]), palms: Object.freeze([Object.freeze([-10.6, -4.8]), Object.freeze([-9.4, 3.6])]), houses: Object.freeze([Object.freeze([-11.5, -10]), Object.freeze([-12, -18.5])]) });
 /** The sea lies right of `edge` and beyond `back`. */
 export const wet = (x, z) => x > SHORE.edge || z < SHORE.back && x > -4;
 export function shoreGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
+  if (z > 12 && x < 10) return 7; // the grove
   if (near(SHORE.frame, 2.2)) return 2.8;
   if (near(SHORE.timber, 1.2) || near(SHORE.crab, .6)) return 1.2;
   if (SHORE.palms.some(spot => near(spot, 2))) return 6;
@@ -37,7 +38,9 @@ export function createShore(THREE, scene, kit, { sound = () => {} } = {}) {
     for (const px of [-1.4, 0, 1.4]) for (const pz of [-.9, .9]) mesh(drum(.1, .1, 1.4), dark, px, .7, pz, 1, 1, 1, house); mesh(box, i ? matte(0x3a90a0) : matte(0xc87a4a), 0, 2.1, 0, 3.2, 1.4, 2.2, house);
     for (const s of [-1, 1]) mesh(box, thatch, 0, 3.25, s * .65, 3.6, .14, 1.7, house).rotation.x = s * .62; mesh(box, pale, 0, 3.72, 0, 3.7, .12, .16, house); for (const px of [-1, 0, 1]) mesh(box, white, px, 2.2, 1.12, .5, .55, .04, house); for (let k = 0; k < 4; k++) mesh(box, wood, -1.75 - k * .24, 1.25 - k * .32, .5, .26, .08, .9, house); });
   SHORE.palms.forEach((spot, i) => prop(`palm-${i + 1}`, `Coconut palm ${i + 1}`, spot, i, { y: 3.4, radius: 1.5 }, 'leaves', object => {
-    for (let k = 0; k < 7; k++) mesh(drum(.19 - k * .012, .21 - k * .012, .75), k % 2 ? thatch : dark, (k / 7) ** 2 * .9, .37 + k * .7, 0, 1, 1, 1, object);
+    // One leaning trunk: each ringed piece starts exactly where the last one ends.
+    const bend = k => new THREE.Vector3((k / 10) ** 2 * .9, k * .5, 0), up = new THREE.Vector3(0, 1, 0);
+    for (let k = 0; k < 10; k++) { const from = bend(k), along = bend(k + 1).sub(from), piece = mesh(drum(.19 - k * .009, .215 - k * .009, along.length() + .03, 10), k % 2 ? thatch : dark, 0, 0, 0, 1, 1, 1, object); piece.position.copy(from).addScaledVector(along, .5); piece.quaternion.setFromUnitVectors(up, along.normalize()); }
     const crown = addGroup(THREE, object, 'Palm crown', .9, 5, 0); for (let k = 0; k < 7; k++) { const frond = addGroup(THREE, crown, 'Frond', 0, 0, 0, k / 7 * TAU); mesh(round, k % 2 ? leafy : deep, .9, .05, 0, 1.05, .08, .3, frond).rotation.z = -.18; mesh(round, k % 2 ? leafy : deep, 1.9, -.4, 0, .55, .06, .2, frond).rotation.z = -.65; }
     for (let k = 0; k < 4; k++) mesh(round, matte(0x6aa040), Math.sin(k * 1.6) * .22, -.25, Math.cos(k * 1.6) * .22, .2, .24, .2, crown);
     return (amount, time, phase) => { crown.rotation.z = .04 * Math.sin(time * 1.1 + i) + .1 * amount * Math.sin(phase); crown.rotation.x = .03 * Math.sin(time * .9); };
@@ -67,6 +70,7 @@ export function createShore(THREE, scene, kit, { sound = () => {} } = {}) {
   const gulls = createInstances(THREE, scene, 'Gulls', new THREE.CircleGeometry(.45, 3).scale(1, .3, 1).rotateX(-Math.PI / 2).translate(.33, 0, 0), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x808890, side: THREE.DoubleSide }), 10), foam = createInstances(THREE, scene, 'Foam', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), 70);
   const dolphins = [0, 1, 2].map(i => { const dolphin = addGroup(THREE, scene, 'Dolphin', -3 + i * 3, -1, -18 - i), skin = matte(0x5a88b0); mesh(round, skin, 0, 0, 0, .75, .24, .22, dolphin); mesh(round, white, .08, -.08, 0, .6, .18, .19, dolphin); mesh(new THREE.ConeGeometry(.09, .42, 6), skin, .88, -.02, 0, 1, 1, 1, dolphin).rotation.z = -Math.PI / 2; mesh(new THREE.ConeGeometry(.14, .34, 4), skin, -.05, .3, 0, 1, 1, .3, dolphin).rotation.z = .5; mesh(box, skin, -.82, 0, 0, .2, .06, .56, dolphin); for (const s of [-1, 1]) mesh(round, matte(0x26242c), .55, .03, s * .18, .035, .035, .02, dolphin); return dolphin; });
   createVillage(THREE, scene, kit);
+  createGrove(THREE, scene);
   let time = 0;
   const shore = {
     targets: props.targets, leap: -1,
@@ -128,4 +132,32 @@ function createVillage(THREE, scene, kit) {
   for (let i = 0; i < 240; i++) { const x = -32 + 22 * hash2(i, 41), z = -26 + 38 * hash2(i, 42), k = .3 + .5 * hash2(i, 43); bushes.put(i, [x, k * .5, z], [k, k * .7, k], [0, i, 0]); if (i < 140) flowers.put(i, [x + .25 * k, k * 1.15, z + .5 * k], .09, [0, i, 0]); }
   for (let i = 0; i < 260; i++) { const clump = Math.floor(i / 5), x = -11.5 - 10 * hash2(clump, 51), z = -12 + 20 * hash2(clump, 52); pandan.put(i, [x, 0, z], [.14, .5 + .5 * hash2(i, 53), .14], [(hash2(i, 54) - .5), i, (hash2(i, 55) - .5)]); }
   for (let i = 0; i < 90; i++) { const x = i < 50 ? -10 + 19 * hash2(i, 61) : SHORE.edge - .6 + .5 * hash2(i, 61), z = i < 50 ? 6.4 + 4 * hash2(i, 62) : -7 + 17 * hash2(i, 62), k = .08 + .22 * hash2(i, 63); rocks.put(i, [x, k * .3, z], [k * 1.3, k * .7, k], [0, i, 0]); }
+}
+
+/** Trees and rocks on the land behind the child's view: low ones near, tall ones farther off. */
+function createGrove(THREE, scene) {
+  const grove = addGroup(THREE, scene, 'Beach grove');
+  const many = (name, geometry, color, count) => createInstances(THREE, grove, name, geometry, lambert(THREE, color), count);
+  const lump = new THREE.IcosahedronGeometry(1, 1), trunk = new THREE.CylinderGeometry(.7, 1, 1, 8).translate(0, .5, 0);
+  const trunks = many('Beach trunks', trunk, 0x7a5a3a, 120), crowns = many('Beach tree crowns', lump, 0x3f9048, 270), fronds = many('Beach palm fronds', lump, 0x4aa850, 210);
+  const rocks = many('Beach rocks', new THREE.DodecahedronGeometry(1, 0), 0x8e8a80, 170), shrubs = many('Beach shrubs', lump, 0x58984a, 160);
+  // Broad trees.
+  for (let i = 0; i < 90; i++) {
+    const x = -30 + 38 * hash2(i, 81), z = 14 + 28 * hash2(i, 82), h = 2 + 2.2 * hash2(i, 83), r = .9 + .9 * hash2(i, 84);
+    trunks.put(i, [x, 0, z], [.22, h, .22]);
+    for (let k = 0; k < 3; k++) crowns.put(i * 3 + k, [x + (k - 1) * r * .7, h + (k === 1 ? r * .7 : .2), z + (k % 2) * r * .4], [r, r * .8, r]);
+  }
+  // Coconut palms, leaning toward the sea.
+  for (let i = 0; i < 30; i++) {
+    const x = -16 + 25 * hash2(i, 85), z = 10.5 + 14 * hash2(i, 86), h = 3.4 + 2 * hash2(i, 87), lean = -.25 * hash2(i, 88);
+    const top = [x - Math.sin(lean) * h, Math.cos(lean) * h, z];
+    trunks.put(90 + i, [x, 0, z], [.17, h, .17], [0, 0, lean]);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + i; fronds.put(i * 7 + k, [top[0] + Math.sin(a) * .9, top[1] - .15, top[2] + Math.cos(a) * .9], [.25, .07, 1.1], [.34, a, 0]); }
+  }
+  // Rocks from pebbles to boulders, more along the water, and shrubs between them.
+  for (let i = 0; i < 170; i++) {
+    const shore = i < 60, x = shore ? SHORE.edge - 1.4 + 1.6 * hash2(i, 91) : -22 + 30 * hash2(i, 91), z = 7 + (shore ? 22 : 18) * hash2(i, 92), k = .12 + (i % 9 ? .4 : 1.1) * hash2(i, 93);
+    rocks.put(i, [x, k * .35, z], [k * 1.3, k * .8, k], [.2, i, .1]);
+  }
+  for (let i = 0; i < 160; i++) { const x = -22 + 29 * hash2(i, 95), z = 7.5 + 20 * hash2(i, 96), k = .25 + .45 * hash2(i, 97); shrubs.put(i, [x, k * .5, z], [k, k * .75, k], [0, i, 0]); }
 }
