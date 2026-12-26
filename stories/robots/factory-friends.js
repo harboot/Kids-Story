@@ -1,7 +1,7 @@
 import { createPropSet, TAU } from './props.js';
 
 // The tappable things of the factory.
-export const PLACES = Object.freeze({ button: [-4.6, 1.5], toolbox: [-5.6, 3], crate: [6.4, 1.9], beacon: [-6.8, -4.6], gears: [1.3, -6.85], clock: [-1.6, -6.95] });
+export const PLACES = Object.freeze({ button: [-4.6, 1.5], toolbox: [-5.6, 3], crate: [6.4, 1.9], beacon: [-7.6, -9.8], gears: [1.3, -10.85], clock: [-1.6, -10.95] });
 
 export function createFactoryFriends(THREE, scene, kit, { sound, onButton = () => {} }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;

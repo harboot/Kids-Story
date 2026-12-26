@@ -55,14 +55,14 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['door', 'paint', 'wav
 export const FACTORY_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-3.4, 1.6, -1.6], angle: .25, distance: 7.2, height: 3.4 }, // a car rolls in
-    { t: 2.6, look: [-.6, 1.6, -1.4], angle: .12, distance: 8, height: 3.6 },
-    { t: 3.9, look: [3.4, 1.2, 2.4], angle: -.15, distance: 5.8, height: 2.5 }, // Tobo and the big bolt
-    { t: 5.6, look: [3.4, 1, 2.6], angle: -.2, distance: 5.8, height: 2.5 },
-    { t: 7.2, look: [1.2, 2.4, -1.8], angle: -.3, distance: 9, height: 4 }, // up and over
-    { t: 9.4, look: [.1, 1.9, -1.2], angle: .12, distance: 7.6, height: 3.4 },
-    { t: 11, look: [.3, 1.6, -1.2], angle: .3, distance: 7, height: 2.9 }, // ready to go
-    { t: 12.8, look: [0, 1.7, -1], angle: .08, distance: 10, height: 4.5 },
+    { t: 0, look: [-3.4, 1.6, -1.6], angle: .25, distance: 5, height: 3.4 }, // a car rolls in
+    { t: 2.6, look: [-.6, 1.6, -1.4], angle: .12, distance: 5.6, height: 3.6 },
+    { t: 3.9, look: [3.4, 1.2, 2.4], angle: -.15, distance: 4.1, height: 2.5 }, // Tobo and the big bolt
+    { t: 5.6, look: [3.4, 1, 2.6], angle: -.2, distance: 4.1, height: 2.5 },
+    { t: 7.2, look: [1.2, 2.4, -1.8], angle: -.3, distance: 6.3, height: 4 }, // up and over
+    { t: 9.4, look: [.1, 1.9, -1.2], angle: .12, distance: 5.3, height: 3.4 },
+    { t: 11, look: [.3, 1.6, -1.2], angle: .3, distance: 4.9, height: 2.9 }, // ready to go
+    { t: 12.8, look: [0, 1.7, -1], angle: .08, distance: 7, height: 4.5 },
   ],
 });
 const SHOTS = closeUps('factory', PLAYS);
@@ -71,7 +71,7 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const RAKA_VIEW = rakaView(FACTORY_LAYOUT.raka);
 
 export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, framing: { far: FAR }, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xdbeaf4, hemisphere: [0xf4faff, 0x8a94a8, 2.2], sun: { color: 0xfff0d0, intensity: 1.7, position: [3, 9, 6] } });
   const sound = createStorySound(audio);

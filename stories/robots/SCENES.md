@@ -104,3 +104,4 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Cerita Lengkap.
 
 - Scene 1 (2026-12-26): ruangan tertutup empat sisi, kamera dekat dan berputar 360 derajat tanpa keluar ruangan (diuji), luar jendela hanya taman dan tetangga. Kamera permainan semua scene 25% lebih dekat (`NEAR` di `close-ups.js`). Scene lain menyusul bertahap.
+- Scene 1: dinding berpintu tanpa jendela, lis berhenti di kusen. Scene 2 (2026-12-26): pabrik tertutup empat sisi (pintu gulung di depan, tanpa jendela di sisi itu), kamera dekat dan 360 derajat.

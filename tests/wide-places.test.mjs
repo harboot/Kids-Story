@@ -43,6 +43,7 @@ const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({
   'robots/home': 'indoors (user, 2026-12-26): no wide map round a room, only what its windows show',
+  'robots/factory': 'indoors (user, 2026-12-26): as the living room',
 });
 
 for (const meta of Object.values(storyMetadata)) {

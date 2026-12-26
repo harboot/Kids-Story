@@ -6,7 +6,7 @@ import { TAU } from './props.js';
 export const ROOM = Object.freeze({ half: 9, back: -8.4, front: 8, height: 8 });
 export const DECK = Object.freeze({ left: -8.8, right: -4.3, back: -3.4, front: .2, ramp: 2.6, height: .55 });
 /** The openings in the walls: { c, y, w, h } (core/outside.js). */
-export const ROOM_WINDOWS = Object.freeze({ back: Object.freeze({ c: .2, y: 3.9, w: 8.4, h: 5 }), left: Object.freeze({ c: .4, y: 3.9, w: 7, h: 4.6 }), right: Object.freeze({ c: 2.8, y: 3.9, w: 6, h: 4.6 }), front: Object.freeze({ c: -2.6, y: 3.9, w: 6, h: 4.6 }) });
+export const ROOM_WINDOWS = Object.freeze({ back: Object.freeze({ c: .2, y: 3.9, w: 8.4, h: 5 }), left: Object.freeze({ c: .4, y: 3.9, w: 7, h: 4.6 }), right: Object.freeze({ c: 2.8, y: 3.9, w: 6, h: 4.6 }) });
 const WALL = 0xffe2bd, TRIM = 0x3fb0a8, WHITE = 0xfffaf0, WOOD = 0xc08a58;
 
 export function createRoom(THREE, scene, kit) {
@@ -18,11 +18,9 @@ export function createRoom(THREE, scene, kit) {
   wallWithHoles(own, WALL, 'x', { at: B - .2, from: -H - .4, to: H + .4, height: T, holes: [ROOM_WINDOWS.back] });
   for (const side of [-1, 1]) { const hole = side < 0 ? ROOM_WINDOWS.left : ROOM_WINDOWS.right; wallWithHoles(own, WALL, 'z', { at: side * (H + .2), from: B, to: F, height: T, holes: [hole] }); sideFrame(own, WHITE, side * (H + .2), hole); own.box(WHITE, side * (H - .05), .45, (B + F) / 2, .1, .9, F - B); own.box(TRIM, side * (H - .08), .95, (B + F) / 2, .18, .1, F - B); }
   own.box(WHITE, 0, .45, B + .05, H * 2, .9, .1); own.box(TRIM, 0, .95, B + .08, H * 2, .1, .18); own.box(WHITE, 0, T - .15, B + .06, H * 2, .3, .16);
-  // The front wall: a window and a door, so that every side of the room is finished.
-  wallWithHoles(own, WALL, 'x', { at: F + .2, from: -H - .4, to: H + .4, height: T, holes: [ROOM_WINDOWS.front] });
-  own.box(WHITE, 0, .45, F - .05, H * 2, .9, .1); own.box(TRIM, 0, .95, F - .08, H * 2, .1, .18);
-  const view = ROOM_WINDOWS.front;
-  for (let i = 0; i <= 3; i++) own.box(WHITE, view.c - view.w / 2 + i * view.w / 3, view.y, F - .1, i % 3 ? .09 : .2, view.h + .2, .12); for (const k of [-.5, 0, .5]) own.box(WHITE, view.c, view.y + k * view.h, F - .12, view.w + .2, k ? .2 : .09, .12);
+  // The front wall with a door; its skirting and rail stop at the door frame.
+  wallWithHoles(own, WALL, 'x', { at: F + .2, from: -H - .4, to: H + .4, height: T });
+  for (const [from, to] of [[-H, 3.1], [5.7, H]]) { own.box(WHITE, (from + to) / 2, .45, F - .05, to - from, .9, .1); own.box(TRIM, (from + to) / 2, .95, F - .08, to - from, .1, .18); }
   own.box(TRIM, 4.4, 2.5, F - .04, 2.6, 5, .08); own.box(0xd9704a, 4.4, 2.4, F - .1, 2.2, 4.7, .06); own.ball(0xffd24a, 3.6, 2.3, F - .18, .13);
   for (const y of [1.3, 3.5]) own.box(0xc05c3a, 4.4, y, F - .14, 1.5, 1.4, .03);
   // The ceiling and a lamp in its middle.
@@ -69,7 +67,6 @@ function createNeighbourhood(THREE, scene, kit) {
   const WALLS = [0xfff0d8, 0xf8c8a8, 0xc8e0f0, 0xf6e08a, 0xd8f0c8, 0xf0c8d8], ROOFS = [0xd8604a, 0x5a7ab0, 0xb8583a, 0x4f8a7a];
   for (let i = 0; i < 5; i++) out.house(-16 + i * 8, -23 - (i % 2), 0, { wall: WALLS[i % 6], roof: ROOFS[i % 4], h: 2.7 + (i % 3) * .5 });
   for (let i = 0; i < 4; i++) for (const side of [-1, 1]) out.house(side * 23, -12 + i * 8, side * -Math.PI / 2, { wall: WALLS[(i + side + 6) % 6], roof: ROOFS[(i + 2) % 4], h: 2.6 + (i % 3) * .5 });
-  for (let i = 0; i < 5; i++) out.house(-16 + i * 8, 22 + (i % 2), Math.PI, { wall: WALLS[(i + 3) % 6], roof: ROOFS[(i + 1) % 4], h: 2.7 });
   out.trees(60, 14, 34, [0x5fae52, 0x4f9a4a, 0x74bc5a, 0x8cc460], (x, z) => !(Math.abs(x) > 19 && z > -17 && z < 17) && !(z < -19 && z > -27 && Math.abs(x) < 20) && !(z > 19 && z < 27 && Math.abs(x) < 20) && !(Math.abs(x) < 11 && z > -10.5 && z < 10.5));
   for (const [x, z] of [[-13.5, -14.6], [13.8, -15.6], [-15, -8], [15.4, -7]]) out.tree(x, z, 1.25, 0x5fae52);
   out.hills([0x8ac07a, 0x9acb88, 0x7cb48a]); out.clouds(0xffffff);
