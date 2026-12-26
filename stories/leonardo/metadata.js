@@ -25,6 +25,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'supper',
   title: 'The Long Supper Painting',
   text: 'Some days Leonardo paints from sunrise to sunset. Some days he only looks, and thinks, and looks again.',
+}), Object.freeze({
+  id: 'notebooks',
+  title: 'The Backwards Writing',
+  text: 'Leonardo writes backwards, from right to left! He fills page after page with questions. Why is the sky blue?',
 })]);
 export const metadata = Object.freeze({ id: 'leonardo', title: 'Leonardo da Vinci: Painter and Inventor',
   canvasLabel: 'Leonardo da Vinci: Painter and Inventor interactive 3D story', scenes });

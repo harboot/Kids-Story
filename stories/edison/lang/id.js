@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Thomas dewasa membangun tempat khusus untuk menemukan hal baru. Timnya bekerja bersamanya, kadang sampai pagi.' },
     phonograph: { title: 'Mesin yang Bisa Bicara',
       text: 'Thomas memutar engkol dan berkata, “Mary had a little lamb.” Lalu mesin itu mengulanginya!' },
+    bulb: { title: 'Coba dan Coba Lagi',
+      text: 'Yang ini putus, yang itu juga. Coba lagi! Akhirnya seutas benang hangus menyala dan terus menyala.' },
   },
 });

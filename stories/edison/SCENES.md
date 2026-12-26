@@ -28,5 +28,8 @@
 ### Scene 6: The Talking Machine (`phonograph`)
 - `lab.js` dengan `day: true` (salju, tanpa bekal); `phonograph.js` (mesin: `crank`, `talk`; anak domba rekaan). Kalimat "Mary had a little lamb" tetap bahasa Inggris di teks Indonesia.
 
+### Scene 7: Try and Try Again (`bulb`)
+- `bulb.js`: lampu (`level`, `smoke`), pompa udara, bahan yang dicoba. Dua benang putus, yang ketiga terus menyala.
+
 ## Belum dikerjakan
-- Scene 7 sampai 10, Cerita Lengkap, dan AR.
+- Scene 8 sampai 10, Cerita Lengkap, dan AR.

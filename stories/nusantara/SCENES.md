@@ -109,5 +109,5 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Belum dikerjakan
 
-- AR per scene, saat pengguna meminta (scene 1: `ar-angklung.js`; scene 2: `ar-saman.js`, tarian berulang dengan bunyi tepukan; scene 3: `ar-rafflesia.js`, mekar berulang, bisa diketuk; scene 4: `ar-bromo.js`, ketukan mengganti bentuk asap; scene 5: `ar-orangutan.js`, induk saja, tingkah lucu bergiliran). Tidak ada Cerita Lengkap.
+- AR per scene, saat pengguna meminta (scene 1: `ar-angklung.js`; scene 2: `ar-saman.js`, tarian berulang dengan bunyi tepukan; scene 3: `ar-rafflesia.js`, mekar berulang, bisa diketuk; scene 4: `ar-bromo.js`, ketukan mengganti bentuk asap; scene 5: `ar-orangutan.js`, induk saja, tingkah lucu bergiliran; scene 6: `ar-hanuman.js`, Hanoman saja; scene 7 sampai 10: `ar-pinisi.js`, `ar-komodo.js`, `ar-korakora.js`, `ar-manta.js`, hal bersama di `ar-tap.js`). Tidak ada Cerita Lengkap.
 
