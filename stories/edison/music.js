@@ -54,6 +54,12 @@ const AVENUE = theme(3, [C, F, C, G, C, F, G, C],
 const WINDOWS = theme(3, [F, C, G, Am, F, C, G, C],
   '81 84 89 | 88:2 84 | 86 83 79 | 84:3 | 89 86 81 | 88 84 79 | 86 83 86 | 84:3');
 
+// The first moving pictures: a fairground waltz, with a tip-toe before the sneeze.
+const SHOWTIME = theme(3, [C, G, G, C, C, G, D, G],
+  '76 76 79 | 74:2 71 | 74 76 77 | 76:3 | 79 79 84 | 83:2 79 | 81 78 74 | 79:3');
+const TIPTOE = theme(3, [Am, Em, F, C, Am, Em, D, G],
+  '69:2 72 | 71:2 67 | 69:2 72 | 76:3 | 81:2 76 | 79:2 76 | 78:2 81 | 79:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -126,5 +132,15 @@ export const MUSIC = Object.freeze({
     play(AVENUE, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.08)),
     play(WINDOWS, lead('whistle', .34), lead('glockenspiel', .13, { pan: .35 }), oomPah3('pizzicato', .28), bass3(.46)),
     play(AVENUE, lead('mandolin', .46), oomPah3('guitar', .3), bass3(.5), tambourine3(.09)),
+  ] }),
+  movies: piece({ beat: .31, sections: [
+    play(SHOWTIME, lead('accordion', .36), oomPah3('guitar', .28), bass3(.46)),
+    play(SHOWTIME, lead('clarinet', .4), oomPah3('pizzicato', .3), bass3(.46), tambourine3(.07)),
+    play(TIPTOE, lead('pizzicato', .46), oomPah3('guitar', .2), bass3(.38)),
+    play(TIPTOE, lead('clarinet', .4), second('musicBox', .14), oomPah3('mandolin', .22), bass3(.42)),
+    play(SHOWTIME, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
+    play(TIPTOE, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.1), bass3(.42)),
+    play(SHOWTIME, lead('whistle', .34), lead('mandolin', .24, { pan: .3 }), oomPah3('pizzicato', .28), bass3(.48)),
+    play(SHOWTIME, lead('mandolin', .46), oomPah3('guitar', .3), bass3(.5), tambourine3(.09)),
   ] }),
 });

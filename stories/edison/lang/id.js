@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Yang ini putus, yang itu juga. Coba lagi! Akhirnya seutas benang hangus menyala dan terus menyala.' },
     city: { title: 'Jalan yang Penuh Cahaya',
       text: 'Kabel berjalan di bawah jalan. Klik, sakelar dinyalakan! Jendela demi jendela pun terang!' },
+    movies: { title: 'Hatsyi! Gambar yang Bergerak',
+      text: 'Kini tim Thomas membuat gambar bergerak. Fred bersin di depan kamera. Hatsyi!' },
   },
 });

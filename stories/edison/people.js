@@ -39,6 +39,8 @@ export const LOOKS = Object.freeze({
   mary: { name: 'Mary', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f4caa8', hair: '#c88a44', hairStyle: 'bun', eyes: '#3f7fa0', top: 0xb8485a, bottom: 0x8a3448, reactions: ['wave', 'heart', 'clap'] },
   dot: { name: 'Dot', kind: 'woman', height: 1.46, headSize: 1.55, skin: '#f6ccac', hair: '#a8682e', hairStyle: 'ponytail', eyes: '#4a80b0', top: 0xf0c050, bottom: 0xc89030, reactions: ['wave', 'cheer', 'clap'] },
   paperboy: { name: 'Paper boy', kind: 'boy', height: 1.62, headSize: 1.5, skin: '#c98e66', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', top: 0xe8e0cc, bottom: 0x5a5a4a, socks: 0x5a5a4a, braces: 0x3a6a5a, tie: 0x3a6a5a, cap: 0x8a3a34, reactions: ['wave', 'cheer'] },
+  fred: { name: 'Fred Ott', kind: 'worker', height: 2.28, headSize: 1.24, skin: '#f0c2a0', hair: '#3a2418', hairStyle: 'short', eyes: '#3a2418', mustache: '#3a2418', top: 0xf0e6d0, bottom: 0x6a5a48, vest: 0x8a6a3a, tie: 0x8a3a34, reactions: ['wave', 'clap'] },
+  dancer: { name: 'Dancer', kind: 'woman', height: 1.96, headSize: 1.2, skin: '#e8b494', hair: '#241814', hairStyle: 'bun', eyes: '#3a2418', top: 0xe8b04a, bottom: 0xc8483a, tie: 0x3f7a6a, reactions: ['wave', 'cheer', 'clap'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 
