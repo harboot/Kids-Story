@@ -53,6 +53,7 @@ import { ROVER } from '../stories/robots/rover.js';
 import { AR_WALKER_CYCLE, createWalkerAR } from '../stories/robots/ar-walker.js';
 import { FESTIVAL_POSE } from '../stories/robots/camera.js';
 import { FESTIVAL_INTRO, FESTIVAL_LAYOUT as V, FESTIVAL_STEPS as VS, GUESTS, PLAYS as FUN_PLAYS, PLAY_CINEMATICS as FUN_CINEMATICS, RAKA_VIEW as FUN_RAKA, festivalGround } from '../stories/robots/festival-scene.js';
+import { VISITORS } from '../stories/robots/crowd.js';
 import { STAGE } from '../stories/robots/festival.js';
 import { BANK, WATER, groundHeight, riverZ } from '../stories/robots/river.js';
 import { RACK } from '../stories/robots/picker.js';
@@ -434,6 +435,16 @@ test('humanoid: the camera stays near the walking robot and turns all the way ro
   const { loader, scene } = buildScene(story.load().sceneFactories, 9);
   let tubes = 0; scene.scene.getObjectByName('Neon').traverse(node => { if (node.isMesh) tubes += 1; });
   assert.ok(tubes > 20);
+  loader.unload();
+});
+
+test('humanoid: visitors stand in front of the stage, off it, and wave', () => {
+  assert.ok(VISITORS.filter(one => one.z > STAGE.front + .6 && Math.abs(one.x) < STAGE.half + 1).length > 30);
+  assert.ok(VISITORS.every(one => one.z > STAGE.front + .6 || Math.abs(one.x) > STAGE.half + .6));
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9), hands = scene.scene.getObjectByName('Crowd hands');
+  const before = [...hands.instanceMatrix.array];
+  for (let i = 0; i < 30; i++) scene.update(1 / 60);
+  assert.ok(hands.instanceMatrix.array.some((value, i) => Math.abs(value - before[i]) > .05));
   loader.unload();
 });
 
