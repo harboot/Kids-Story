@@ -16,6 +16,9 @@ import { CARRIER, POD } from '../stories/robots/carrier.js';
 import { LINE, STORE } from '../stories/robots/warehouse.js';
 import { PLAYS as STORE_PLAYS, PLAY_CINEMATICS as STORE_CINEMATICS, STORED, WAREHOUSE_INTRO, WAREHOUSE_LAYOUT as W, WAREHOUSE_STEPS as WS, warehouseGround } from '../stories/robots/warehouse-scene.js';
 import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
+import { RAKA_VIEW as HOME_RAKA } from '../stories/robots/home-scene.js';
+import { RAKA_VIEW as FACTORY_RAKA } from '../stories/robots/factory-scene.js';
+import { RAKA_VIEW as STORE_RAKA } from '../stories/robots/warehouse-scene.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
@@ -242,4 +245,16 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
     for (const lx of [-1, 1]) for (const lz of [-1, 1]) if (pod.position.y < .001) assert.ok(Math.max(Math.abs(robot.position.x - pod.position.x - lx * POD.leg), Math.abs(robot.position.z - pod.position.z - lz * POD.leg)) > CARRIER.size / 2, 'through a leg');
   }
   assert.ok(far > 2 && high > .1 && pod.position.distanceTo(home) < .01);
+});
+
+test('a tap on Raka brings the camera to him, once the opening is over', () => {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8]]) {
+    for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
+    assert.equal(raka.cinematic(), null); // the opening still runs
+    for (let i = 0; i < 60 * 20; i++) scene.update(1 / 60);
+    assert.equal(raka.cinematic(), view);
+    assert.ok(Math.hypot(view.keys[0].look[0] - at.x, view.keys[0].look[2] - at.z) < .01);
+    loader.unload();
+  }
 });

@@ -10,6 +10,12 @@ import { TAU } from './props.js';
 export const RAKA_REST = Object.freeze({ wave: 0, cheer: 0, give: 0, point: 0, giggle: 0 });
 const HEIGHT = 1.9, HEAD = 1.5;
 
+/** A tap on Raka: the camera comes to him, in front of his face, and goes back again. */
+export function rakaView({ x, z, yaw = 0 }) {
+  const key = (t, turn) => Object.freeze({ t, look: [x, 1.15, z], angle: yaw + turn, distance: 4.6, height: 2.9 });
+  return Object.freeze({ duration: 3.4, fromPose: true, absolute: true, keys: [key(.9, .06), key(2.5, -.06)] });
+}
+
 export function createRaka(THREE, parent, kit, { x = 0, z = 0, yaw = 0, helmet = false } = {}) {
   const { group, mesh, matte, round } = kit, k = HEIGHT / 1.82, s = k * HEAD, hair = '#2b1c18';
   const rig = createHumanoidCharacter({

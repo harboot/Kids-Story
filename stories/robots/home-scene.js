@@ -12,7 +12,7 @@ import { SPOTS, createRoomFriends } from './friends.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
-import { createRaka } from './raka.js';
+import { createRaka, rakaView } from './raka.js';
 import { DECK, createRoom } from './room.js';
 import { createTobo } from './tobo.js';
 import { createDock, createVacuum } from './vacuum.js';
@@ -91,6 +91,8 @@ export function stand(x, z, yaw) {
   return { y: Math.max((front + back) / 2, floorAt(x, z)), tip: Math.atan2(front - back, 2 * reach) };
 }
 export const EDGE_STOP = Object.freeze([-5.75, -1.6]);
+
+export const RAKA_VIEW = rakaView(HOME_LAYOUT.raka);
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
@@ -250,7 +252,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   return template.complete({ update, reset, music: MUSIC.home, tapTargets: [
     { ...robot, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
-    { ...raka, onTap: rakaTap.onTap },
+    { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     { ...cat, onTap: () => { catTap.onTap(); if (ready()) { heading = 0; ride.start(); } } },
     ...friends.targets,
   ].map(toTapTarget) });
