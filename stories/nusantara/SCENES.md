@@ -6,7 +6,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 - Nara dan Bimo berpindah tempat lewat Pintu Ajaib (pengguna, 2026-12-26), berangkat dari rumah mereka di Jawa Barat. Scene berikutnya
   dibuka dengan pintu muncul dan mereka melangkah keluar.
-- Desain pintu milik sendiri: gerbang pink berukir tanpa daun pintu, tengahnya tembus pandang seperti portal (gambar dari pengguna,
+- Desain pintu milik sendiri: gerbang pink berukir tanpa daun pintu, tengahnya portal putih yang hanya sedikit tembus pandang (gambar dari pengguna,
   2026-12-26). Jangan dikembalikan menjadi pintu yang membuka dan menutup.
 - Kebiasaan baik adalah cerita lain, jangan dicampur ke sini.
 - Budaya daerah (alat musik, rumah, pakaian, motif) harus sesuai sumber; warga juga memakai pakaian sehari-hari.
@@ -27,6 +27,8 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Modul bersama
 
+- `peek.js` — `createPeeks`: yang keluar dari portal saat gerbang diketuk, bergiliran (dinosaurus, orang bingung, pinguin, jerapah).
+  Jangan menampilkan lagi gambar tempat (pengguna, 2026-12-26). Gambar rumah di akhir cinematic scene 10 bukan reaksi ketuk.
 - `door.js` — `createDoor`: gerbang terbuka. Siapa pun yang melewati bidangnya disembunyikan (`inGate`; `arrival.js`, perjalanan
   di `west-java-scene.js`, bola, dan kucing yang dipotong sebagian). `lit` adalah jumlah medali yang menyala:
   satu per provinsi yang sudah dikunjungi.

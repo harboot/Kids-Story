@@ -10,5 +10,6 @@ export default Object.freeze({
     supper: { title: 'Perjamuan Terakhir', text: 'Kadang Leonardo melukis dari pagi sampai senja. Kadang ia hanya memandang, berpikir, lalu memandang lagi.' },
     notebooks: { title: 'Tulisan Terbalik', text: 'Leonardo menulis terbalik, dari kanan ke kiri! Halaman demi halaman penuh pertanyaan. Mengapa langit biru?' },
     smile: { title: 'Wanita yang Tersenyum', text: 'Musik mengalun saat Leonardo melukis Lisa. Lihat senyumnya. Apakah senyumnya makin lebar?' },
+    'great-bird': { title: 'Burung Besar', text: 'Leonardo melepaskan burung-burung kecil dan mengamati cara mereka terbang. Ia menggambar sayap besar. Suatu hari manusia akan terbang!' },
   },
 });
