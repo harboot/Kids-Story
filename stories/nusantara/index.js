@@ -1,4 +1,5 @@
 import { createAngklungAR } from './ar-angklung.js';
+import { createBromoAR } from './ar-bromo.js';
 import { createRafflesiaAR } from './ar-rafflesia.js';
 import { createSamanAR } from './ar-saman.js';
 import { createAcehScene } from './aceh-scene.js';
@@ -21,6 +22,7 @@ export default {
     'west-java': { character: 'the five angklung', place: 'Place Angklung', placed: 'Tap an angklung to hear its note.' },
     aceh: { character: 'the Saman dancers', place: 'Place Dancers' },
     bengkulu: { character: 'the giant flower', place: 'Place Flower', placed: 'Tap the flower.' },
+    bromo: { character: 'Mount Bromo', place: 'Place Volcano', placed: 'Tap the mountain.' },
   },
   load() {
     return { sceneFactories: [
@@ -34,6 +36,6 @@ export default {
       { id: 'komodo', build: createKomodoScene },
       { id: 'maluku', build: createMalukuScene },
       { id: 'papua', build: createPapuaScene },
-    ], arModels: { 'west-java': createAngklungAR, aceh: createSamanAR, bengkulu: createRafflesiaAR } };
+    ], arModels: { 'west-java': createAngklungAR, aceh: createSamanAR, bengkulu: createRafflesiaAR, bromo: createBromoAR } };
   },
 };

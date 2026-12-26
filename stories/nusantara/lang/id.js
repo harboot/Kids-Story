@@ -6,6 +6,7 @@ export default Object.freeze({
     'west-java': { character: 'lima angklung', place: 'Taruh Angklung', placed: 'Ketuk angklung untuk membunyikan nadanya.' },
     aceh: { character: 'para penari Saman', place: 'Taruh Penari' },
     bengkulu: { character: 'bunga raksasa', place: 'Taruh Bunga', placed: 'Ketuk bunganya.' },
+    bromo: { character: 'Gunung Bromo', place: 'Taruh Gunung', placed: 'Ketuk gunungnya.' },
   },
   scenes: {
     'west-java': { title: 'Jawa Barat: Pintu Ajaib',

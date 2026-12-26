@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createARPlacement } from '../core/ar/ar-placement.js';
 import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
+import { AR_BROMO_CYCLE, AR_BROMO_STEPS, createBromoAR } from '../stories/nusantara/ar-bromo.js';
 import { AR_RAFFLESIA_CYCLE, AR_RAFFLESIA_STEPS, createRafflesiaAR } from '../stories/nusantara/ar-rafflesia.js';
 import { AR_SAMAN_CYCLE, createSamanAR } from '../stories/nusantara/ar-saman.js';
 import { AR_ANGKLUNG_HEIGHTS, AR_ANGKLUNG_SHAKE, createAngklungAR } from '../stories/nusantara/ar-angklung.js';
@@ -127,4 +128,34 @@ test('scene 3: the bud opens into a wide flower on the floor, closes again, and 
   assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
   to(AR_RAFFLESIA_CYCLE - .1);
   assert.ok(Math.abs(width() - bud) < .05, 'a bud again');
+});
+
+test('scene 4: a little Bromo with a sunrise, horses walking round and shapes in the smoke', () => {
+  assert.equal(story.load().arModels.bromo, createBromoAR);
+  for (const wording of [story.arText.bromo, words.ar.bromo]) assert.ok(wording.character && wording.place && wording.placed);
+  const played = [], content = createBromoAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
+  const find = name => object.getObjectByName(name), at = name => (object.updateMatrixWorld(true), find(name).getWorldPosition(new THREE.Vector3()));
+  let clock = 0, last = null;
+  const to = time => {
+    while (clock < time - 1e-6) {
+      content.update(1 / 30); clock += 1 / 30;
+      const now = ['AR horse 1', 'AR horse 2', 'AR sun'].map(at);
+      if (last) now.forEach((p, i) => assert.ok(p.distanceTo(last[i]) < .03, `jump at ${clock.toFixed(2)} s`));
+      last = now;
+    }
+  };
+  object.updateMatrixWorld(true);
+  const sand = new THREE.Box3().setFromObject(find('AR sand'), true), size = sand.getSize(new THREE.Vector3());
+  assert.ok(size.x > .7 && size.x < .9 && sand.min.y > -.01, `${size.x} m, ${sand.min.y}`);
+  const low = at('AR sun').y, start = at('AR horse 1');
+  to(AR_BROMO_STEPS.heart[1] - .5);
+  assert.ok(at('AR sun').y > low + .2, 'the sun is up');
+  assert.ok(at('AR horse 1').distanceTo(start) > .2, 'the horses walk');
+  assert.ok(played.length >= 2);
+  const count = played.length, ray = new THREE.Raycaster(new THREE.Vector3(0, 1.3, 1.5), new THREE.Vector3(0, -1.15, -1.5).normalize());
+  assert.equal(content.tap(ray), true);
+  assert.equal(played.length, count + 1);
+  assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
+  to(AR_BROMO_CYCLE - .1);
+  assert.ok(Math.abs(at('AR sun').y - low) < .05, 'dark again');
 });
