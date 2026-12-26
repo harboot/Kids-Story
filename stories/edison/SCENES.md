@@ -19,5 +19,8 @@
 ### Scene 3: The Newsboy on the Train (`train`)
 - Gerbong bagasi; `train.js` (pemandangan lewat, gerbong, mesin cetak `createPress`: `run` 0..1). Teks tidak menyebut nama koran atau usia (sumber berbeda).
 
+### Scene 4: A Brave Jump (`rescue`)
+- Luar ruangan; `station.js` (stasiun, gerbong `createBoxcar`, meja telegraf `send` 0..1). Harus lembut: Al mengangkat Jimmie jauh sebelum gerbong tiba (tes memeriksa jaraknya).
+
 ## Belum dikerjakan
-- Scene 4 sampai 10, Cerita Lengkap, AR, thumbnail.
+- Scene 5 sampai 10, Cerita Lengkap, AR, thumbnail.
