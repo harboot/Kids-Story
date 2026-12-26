@@ -79,11 +79,11 @@ export function createLathe(THREE, scene, kit, { sound = () => {} } = {}) {
 }
 
 /** The night outside, the room, and the things in it. `light` 0..1 turns up the lamps. */
-export function createLab(THREE, scene, kit, { sound = () => {} } = {}) {
+export function createLab(THREE, scene, kit, { sound = () => {}, day = false } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const wood = matte(0x8a5a36), dark = matte(0x5e3a24), white = matte(0xf6f0e4), iron = matte(0x3c3a44), black = matte(0x2a2228), red = matte(0xb8443c), gold = matte(0xe0a83c), cream = matte(0xfaf0dc);
   const brass = lambert(THREE, 0xe6b440, { emissive: 0x2a1a00 }), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
-  shell(THREE, scene, kit);
+  shell(THREE, scene, kit, day);
   const flame = lambert(THREE, 0xffe6b0, { emissive: 0xc08830 });
   const glow = new THREE.PointLight(0xffd08a, 10, 14, 1.4); glow.name = 'Lamplight'; glow.position.set(0, 3.6, .5); scene.add(glow);
   let light = 0;
@@ -114,35 +114,46 @@ export function createLab(THREE, scene, kit, { sound = () => {} } = {}) {
     const pot = addGroup(THREE, object, 'Coffee pot', .1, 1.62, 0); mesh(drum(.16, .22, .36, 12), brass, 0, 0, 0, 1, 1, 1, pot); mesh(box, black, .25, .04, 0, .06, .26, .05, pot); mesh(drum(.03, .06, .26, 7), brass, -.23, .08, 0, 1, 1, 1, pot).rotation.z = .8;
     return (amount, time, phase) => { coals.scale.set(1, 1 + .15 * Math.sin(time * 6) + .7 * amount, 1); pot.position.y = 1.62 + .12 * amount * Math.abs(Math.sin(phase * 1.2)); };
   });
-  prop('supper', 'Supper basket', P.basket, .4, { y: .6, radius: .75 }, 'straw', object => {
+  if (!day) prop('supper', 'Supper basket', P.basket, .4, { y: .6, radius: .75 }, 'straw', object => {
     mesh(box, dark, 0, .2, 0, 1, .4, .7, object); mesh(drum(.42, .34, .32, 14), matte(0xc89a5a), 0, .56, 0, 1, 1, .8, object); mesh(new THREE.TorusGeometry(.4, .035, 6, 18, Math.PI), matte(0xa87a44), 0, .7, 0, 1, 1, 1, object);
     const goods = [[-.2, 0xd8a058, .15], [.04, red.color.getHex(), .12], [.22, gold.color.getHex(), .11]].map(([gx, tint, r], i) => { const one = addGroup(THREE, object, 'Treat', gx, .74, .04 * (i - 1)); mesh(round, matte(tint), 0, 0, 0, r, r * .85, r, one); return { one, i }; });
     return (amount, time, phase) => { for (const { one, i } of goods) one.position.y = .74 + .45 * amount * Math.abs(Math.sin(phase * .6 + i * 1.4)); };
   });
 
+  const snow = day ? snowfall(THREE, scene) : null;
   return {
     targets: props.targets,
     set light(value) { light = value; },
     get light() { return light; },
-    update(dt) { props.update(dt); glow.intensity = 8 + 16 * light; },
-    reset() { light = 0; glow.intensity = 8; props.reset(); },
+    update(dt) { snow?.(dt); props.update(dt); glow.intensity = 8 + 16 * light; },
+    reset() { light = 0; glow.intensity = 8; snow?.(0, true); props.reset(); },
   };
 }
 
-function shell(THREE, scene, kit) {
+/** Light snow falling outside the windows and round the house. */
+function snowfall(THREE, scene) {
+  const flakes = createInstances(THREE, scene, 'Snow', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), 130);
+  let time = 0;
+  const fall = () => { for (let i = 0; i < 130; i++) { const back = i < 90, x = back ? -9 + 18 * hash2(i, 41) : (i % 2 ? 1 : -1) * (7 + 3 * hash2(i, 41)), z = back ? P.back - 1 - 4 * hash2(i, 42) : -4 + 10 * hash2(i, 42); flakes.put(i, [x + .25 * Math.sin(time + i), 6.5 - ((time * (.45 + .3 * hash2(i, 43)) + 6.5 * hash2(i, 44)) % 6.5), z], .04 + .03 * hash2(i, 45)); } };
+  fall();
+  return (dt, reset) => { time = reset ? 0 : time + dt; fall(); };
+}
+
+function shell(THREE, scene, kit, day) {
   const { mesh, box, round, matte } = kit, H = P.half, T = P.height, depth = P.front - P.back, mid = (P.front + P.back) / 2;
   const wall = matte(0xc8a878), panel = matte(0x8a5a38), dark = matte(0x5e3a24), white = matte(0xf6f0e4);
-  const radius = 80, geometry = new THREE.SphereGeometry(radius, 20, 14), at = geometry.attributes.position, colors = [], low = new THREE.Color(0x4a4a80), high = new THREE.Color(0x10163a), c = new THREE.Color();
+  const radius = 80, geometry = new THREE.SphereGeometry(radius, 20, 14), at = geometry.attributes.position, colors = [], low = new THREE.Color(day ? 0xeef4fa : 0x4a4a80), high = new THREE.Color(day ? 0x9ac4e8 : 0x10163a), c = new THREE.Color();
   for (let i = 0; i < at.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, at.getY(i) / radius / .5))); colors.push(c.r, c.g, c.b); }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  dome.name = 'Night sky'; dome.renderOrder = -2; scene.add(dome);
+  dome.name = day ? 'Winter sky' : 'Night sky'; dome.renderOrder = -2; scene.add(dome);
   const stars = createInstances(THREE, scene, 'Stars', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff6cc, fog: false }), 70);
+  stars.mesh.visible = !day;
   for (let i = 0; i < 70; i++) { const a = hash2(i, 1) * TAU, h = .08 + .7 * hash2(i, 2), r = 72; stars.put(i, [Math.sin(a) * r * Math.cos(h), r * Math.sin(h), Math.cos(a) * r * Math.cos(h)], .18 + .24 * hash2(i, 3)); }
   scene.add(createPatternGround(THREE, { size: 46, segments: 92, jitter: .25, name: 'Lab floor',
     tint(x, z, h) {
       if (Math.abs(x) < H + .3 && z > P.back && z < P.front) return pickTone([0xa8713f, 0x9a6436, 0xb57d49, 0x8d5a30], hash2(Math.floor(x / .5), Math.floor((z + 9) / 2.4)) * .85 + h * .15);
-      return pickTone([0x3f6a56, 0x487560, 0x37604e], h);
+      return pickTone(day ? [0xf4f8fc, 0xe4ecf6, 0xeef2f8] : [0x3f6a56, 0x487560, 0x37604e], h);
     } }));
   // The back wall with three tall windows on the night.
   const sill = 1.5, top = 3.7, half = .75, edges = [-H, ...P.windows.flatMap(x => [x - half, x + half]), H];
@@ -152,7 +163,7 @@ function shell(THREE, scene, kit) {
     mesh(box, white, x, sill - .05, P.back + .05, half * 2 + .25, .12, .3); mesh(box, white, x, top + .06, P.back + .03, half * 2 + .25, .14, .18);
     for (const s of [-1, 0, 1]) mesh(box, white, x + s * (half + .04), (sill + top) / 2, P.back + .01, s ? .1 : .06, top - sill, .1); mesh(box, white, x, 2.7, P.back + .01, half * 2, .06, .08);
   }
-  mesh(new THREE.CircleGeometry(.5, 22), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false }), -3.4, 3.1, P.back - 9);
+  if (!day) mesh(new THREE.CircleGeometry(.5, 22), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false }), -3.4, 3.1, P.back - 9);
   for (const s of [-1, 1]) { mesh(box, wall, s * (H + .15), T / 2, mid, .3, T, depth); mesh(box, panel, s * (H - .03), .65, mid, .06, 1.3, depth); mesh(box, dark, s * (H - .07), 1.32, mid, .14, .1, depth); mesh(box, white, s * (H + .2), T / 2, P.front + .05, .4, T + .1, .3); }
   mesh(box, panel, 0, .65, P.back + .03, H * 2, 1.3, .06); mesh(box, dark, 0, 1.32, P.back + .07, H * 2, .08, .14);
   // Coils of wire and tools on the side walls.
