@@ -2,6 +2,7 @@
 // high screens at the back for the friends who are far away (under the sea and on Mars). Round it
 // the festival grounds at night: visitors, tents, a big wheel, trees, a lake and the town.
 import { createDome, createFloor } from '../../core/outside.js';
+import { createCrowd } from './crowd.js';
 import { TAU } from './props.js';
 
 export const STAGE = Object.freeze({ half: 8.6, back: -6.2, front: 6.6, height: 7 });
@@ -22,7 +23,7 @@ export function createFestival(THREE, scene, kit) {
   for (const z of [B + .75, -1.6]) own.box(0x333b49, 0, T - .35, z, H * 2 - .4, .07, .07);
   for (let i = 0; i < 24; i++) own.ball(TINTS[(i + 2) % 5], -H + .4 + i * .7, .14, F - .25, .1);
   for (const side of [-1, 1]) { own.box(0x262c48, side * (H - .25), 2.4, B + 1, .3, 4.8, .3); for (let i = 0; i < 3; i++) own.pipe(0x333b49, side * (H - .5), 4.4 - i * .55, B + 1.1, .14, .2, .3, 12).rotation.z = side * .9; }
-  createGrounds(THREE, hall, kit);
+  return createGrounds(THREE, hall, kit);
 }
 
 /** Everything round the stage; its ground is MEADOW, below the boards. */
@@ -34,14 +35,7 @@ function createGrounds(THREE, hall, kit) {
   const lights = [], WARM = 0xffe0a0, bulb = (tint, x, y, z, r = .16) => lights.push([tint, x, y, z, r]);
   // Paths of pale stone to both sides and round the back.
   for (const side of [-1, 1]) for (let i = 0; i < 26; i++) s.pipe(i % 2 ? 0x8a80a0 : 0x7c7294, side * (10 + i * 1.1), .02, 5 + 2.4 * Math.sin(i * .35 + side), 1.15, 1.15, .04, 9);
-  // Visitors at both sides of the stage, all looking at it, with little lights in their hands.
-  for (const side of [-1, 1]) for (let i = 0; i < 34; i++) {
-    const row = i % 5, x = side * (10.6 + row * 1.35 + .3 * Math.sin(i * 3.1)), z = -5 + Math.floor(i / 5) * 1.75 + .4 * Math.sin(i * 1.7), tall = .8 + .35 * ((i * .37) % 1), skin = [0xf2c49a, 0xc98a5a, 0x8a5a3a, 0xe0a878][i % 4], shirt = [0xe8493f, 0x3f8fd8, 0xffc21f, 0x57b85a, 0xc08af0, 0xff8a1f][(i * 5 + (side > 0 ? 2 : 0)) % 6];
-    for (const leg of [-.12, .12]) s.box(0x3a4468, x, tall * .22, z + leg, .16, tall * .46, .16);
-    s.pipe(shirt, x, tall * .72, z, .2, .27, tall * .62, 8); s.ball(skin, x, tall * 1.22, z, .21); s.ball([0x3a2820, 0x6a4428, 0x2a2228, 0xb87838][(i * 3) % 4], x + side * .04, tall * 1.29, z, .22, .19, .22);
-    const up = i % 3 !== 0; s.box(shirt, x - side * .2, tall * (up ? 1.1 : .75), z + .22, .12, .44, .12).rotation.z = side * (up ? .5 : 1.1);
-    if (up) bulb(TINTS[i % 5], x - side * .32, tall * 1.1 + .28, z + .22, .13);
-  }
+  const crowd = createCrowd(THREE, land, kit);
   // Striped tents and stalls with lamps under their roofs.
   [[-15, -9.5, 0], [-21, -2, 1], [15.5, -10, 2], [21.5, -3, 3], [-20, 10, 4], [21, 11, 1], [-28, -12, 2], [28, -14, 0], [0, -30, 3], [-11, -31, 1]].forEach(([x, z, n]) => {
     const tint = TINTS[n], yaw = Math.atan2(-x, -z);
@@ -86,4 +80,5 @@ function createGrounds(THREE, hall, kit) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), lights.length), matrix = new THREE.Matrix4(), color = new THREE.Color();
   lights.forEach(([tint, x, y, z, r], i) => { mesh.setMatrixAt(i, matrix.makeScale(r, r, r).setPosition(x, y, z)); mesh.setColorAt(i, color.set(tint)); });
   mesh.name = 'Festival lights'; mesh.frustumCulled = false; land.add(mesh);
+  return crowd;
 }

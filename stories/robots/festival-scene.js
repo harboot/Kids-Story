@@ -70,7 +70,7 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x141a3a, hemisphere: [0xe8e0ff, 0x6a5878, 2.2], sun: { color: 0xfff0d8, intensity: 1.8, position: [-3, 9, 7] } });
   const sound = createStorySound(audio);
-  createFestival(THREE, scene, kit);
+  const crowd = createFestival(THREE, scene, kit);
   const neon = createNeon(THREE, scene, kit, STAGE);
   const friends = createFestivalFriends(THREE, scene, kit, { sound });
   // Spotlights from above, and the lamps of the string, which twinkle.
@@ -208,10 +208,10 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
     guests(groove, d);
     light(clock.settled ? 1 : smooth(span(t, S.lights)));
     lamps.forEach(({ m, tint }, i) => m.color.set(tint).multiplyScalar(.7 + .3 * Math.sin(time * 4 + i * 1.7)));
-    for (const thing of [walker, tobo, raka, vacuum, arm, carrier, farm, drone, fox, rov, snake, rover, friends, sparkles, neon]) thing.update(d);
+    for (const thing of [walker, tobo, raka, vacuum, arm, carrier, farm, drone, fox, rov, snake, rover, friends, sparkles, neon, crowd]) thing.update(d);
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, walker, tobo, raka, vacuum, farm, drone, fox, rov, snake, rover, carrier, friends, neon]) thing.reset?.();
+    for (const thing of [clock, play, toboTap, rakaTap, walker, tobo, raka, vacuum, farm, drone, fox, rov, snake, rover, carrier, friends, neon, crowd]) thing.reset?.();
     sparkles.clear(); next = time = turn = slither = 0; now = PLAYS.order[0]; arm.rest(); calm(); update(0);
   }
   calm(); arm.rest(); guests(1, 0); light(1); walker.update(0); tobo.update(0); raka.update(0);
