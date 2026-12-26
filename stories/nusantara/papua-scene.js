@@ -10,6 +10,7 @@ import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { createLagoon, lagoonGround } from './lagoon.js';
+import { createReef } from './reef.js';
 import { createManta } from './manta.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -26,7 +27,7 @@ export const PAPUA_LAYOUT = Object.freeze({
 });
 const L = PAPUA_LAYOUT;
 export const papuaGround = (x, z) => (Math.hypot(x - L.door.x, z - L.door.z) < 1.15 ? DOOR.top : lagoonGround(x, z));
-export const PAPUA_POSE = journeyPose([0, 3, -6], { orbitGround: papuaGround, back: 9 });
+export const PAPUA_POSE = journeyPose([0, 3, -6], { orbitGround: papuaGround, back: 5.4 });
 export const PAPUA_STEPS = Object.freeze({
   door: [.3, 1.1], open: [1.2, 3.6], nara: [1.6, 5], bimo: [2.3, 5.8], night: [8.4, 9.6], lights: 9.4, step: .22, home: [11.8, 13.4], settle: 14,
 });
@@ -36,11 +37,11 @@ export const PAPUA_INTRO = Object.freeze({
   keys: [
     { t: 0, look: [-6.4, 2, -10.6], angle: .5, distance: 7.6, height: .6 }, // the door on the sea bed
     { t: 2.4, look: [-4.6, 2.2, -9.6], angle: .4, distance: 8, height: .8 },
-    { t: 5.4, look: [0, 3, -6], angle: .25, distance: 6, height: .7 }, // together
-    { t: 7.8, look: [0, 3, -6], angle: -.6, distance: 8.4, height: 1.6 }, // all round the reef
+    { t: 5.4, look: [0, 3, -6], angle: .25, distance: 4.2, height: .6 }, // together
+    { t: 7.8, look: [0, 3, -6], angle: -.6, distance: 5.6, height: 1.2 }, // all round the reef
     { t: 9.8, look: [-6.6, 2, -10.8], angle: .42, distance: 6.6, height: .5 }, // ten carvings
     { t: 12, look: [-6.8, 1.6, -10.8], angle: .6, distance: 5.4, height: .5 }, // home
-    { t: 13.8, look: [0, 3, -6], angle: .08, distance: 9, height: 1.2 },
+    { t: 13.8, look: [0, 3, -6], angle: .04, distance: 5.4, height: .93 },
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -67,7 +68,7 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'papua'), ...PAPUA_POSE, renderScene: scene, intro: PAPUA_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   const lights = setupSceneLighting(THREE, scene, { sky: 0x2f9cc0, fog: [14, 72], fogColor: 0x2f9cc0, hemisphere: [0xd8fcff, 0x3a6a78, 2.3], sun: { color: 0xeaffff, intensity: 1.9, position: [5, 14, 7] } });
-  const lagoon = createLagoon(THREE, scene, kit, { sound });
+  const lagoon = createLagoon(THREE, scene, kit, { sound }), reef = createReef(THREE, scene, kit);
   const MANTAS = [[-4.4, 4.6, -13, 1.2, 1.15], [5, 2.6, -15, -1.1, .75]];
   const mantas = MANTAS.map(([x, y, z, yaw, size], i) => createManta(THREE, scene, kit, { id: i ? 'manta-2' : 'manta', name: i ? 'Little manta' : 'Manta ray', x, y, z, yaw, size, sound }));
   /** A child with mask and snorkel, lying flat in a group of its own that the scene swims about. */
@@ -185,9 +186,10 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
     lights.sun.intensity = 1.9 - 1.2 * night; lights.hemisphere.intensity = 2.3 - 1 * night;
     scene.background.setHex(0x2f9cc0).lerp(dusk, night); scene.fog.color.copy(scene.background);
     for (const thing of [...everyone, ...mantas, door, lagoon, sparkles]) thing.update(step);
+    reef.update(reducedMotion() ? step * .3 : step);
   }
   function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...mantas, door, lagoon]) thing.reset();
+    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...mantas, door, lagoon, reef]) thing.reset();
     sparkles.clear(); turns.fill(0); next = 0; time = turn = 0; calm(); light(0); update(0);
   }
   reset();
