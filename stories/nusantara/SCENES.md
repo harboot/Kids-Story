@@ -96,6 +96,11 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Komodo: kadal terbesar, lidah bercabang untuk mencium; anaknya memanjat pohon. Anak-anak selalu di dekat penjaga (tongkat bercabang), tidak menyentuh atau memberi makan.
 - `komodo.js` — `walk`, `look`; dipakai juga untuk dua anak komodo. `savanna.js` — bukit, pohon, rusa (`trot`), teluk dan pantai merah muda. Jejak kaki dan teropong ada di `komodo-scene.js`.
 
+### Scene 9: Maluku: The Spice Islands (`maluku`)
+
+- Buah pala terbelah menunjukkan biji berselaput merah (fuli); cengkih adalah kuncup bunga yang dijemur; kora-kora adalah perahu dayung panjang berpenabuh tifa.
+- `korakora.js` — pendayung dibuat instanced (`row`). `nutmeg.js` — `open`, `smell`. `spiceisle.js` — pohon, rempah, benteng, `jump` (ikan).
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman penutup, dan AR.
+- Scene 10 sampai 10, halaman penutup, dan AR.

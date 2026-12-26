@@ -33,6 +33,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'komodo',
   title: 'East Nusa Tenggara: The Komodo Dragon',
   text: 'Look, a real dragon! The Komodo dragon is the biggest lizard in the world, so let us watch from far away.',
+}), Object.freeze({
+  id: 'maluku',
+  title: 'Maluku: The Spice Islands',
+  text: 'Mmm, what smells so good? Nutmeg and cloves grow in Maluku. Boom, boom, the boat race begins!',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

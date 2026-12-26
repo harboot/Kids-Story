@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Tok, tok! Di Sulawesi Selatan, orang membuat kapal kayu besar bernama pinisi. Tarik bersama, kapal pun meluncur ke laut!' },
     komodo: { title: 'Nusa Tenggara Timur: Komodo',
       text: 'Lihat, naga sungguhan! Komodo adalah kadal terbesar di dunia, jadi ayo kita melihatnya dari jauh.' },
+    maluku: { title: 'Maluku: Pulau Rempah',
+      text: 'Hmm, wangi apa ini? Pala dan cengkih tumbuh di Maluku. Dum, dum, lomba perahu dimulai!' },
   },
 });
