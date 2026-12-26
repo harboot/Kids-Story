@@ -10,6 +10,7 @@ export const DOOR = Object.freeze({ x: -5.6 });
 
 export function createStudio(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Studio'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T } = ROOM;
+  own.box(0x4a3020, 0, -.35, (B + F) / 2, H * 2 + .8, .4, F - B + .8); // under the planks: no sky in the gaps
   const planks = createInstances(THREE, room, 'Planks', kit.box, lambert(THREE, 0xffffff), 26 * 6);
   for (let i = 0; i < 26; i++) for (let j = 0; j < 6; j++) { const n = i * 6 + j; planks.put(n, [-H + .35 + i * .67, -.1, B + 1.4 + j * 2.8 - (i % 3) * .5], [.64, .2, 2.76]); planks.color(n, [0x8a5c36, 0x9a6a40, 0x7c5030, 0xa5744a][(n * 7 + j) % 4]); }
   own.box(0x3f6a78, .4, .015, -.6, 5.2, .02, 3.8); own.box(0xe0b050, .4, .03, -.6, 4.7, .012, 3.3); own.box(0x3f6a78, .4, .04, -.6, 4.4, .012, 3);
