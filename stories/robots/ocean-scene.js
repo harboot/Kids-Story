@@ -15,6 +15,8 @@ import { createRaka, rakaView } from './raka.js';
 import { ROV, createOctopus, createRov } from './rov.js';
 import { createSeaFriends } from './sea-friends.js';
 import { createSeaLife } from './sea-life.js';
+import { FAR } from './horizon.js';
+import { createSurface } from './ocean.js';
 import { CRANE, SEA, createSea } from './sea.js';
 import { createTobo } from './tobo.js';
 
@@ -22,13 +24,13 @@ import { createTobo } from './tobo.js';
 // diving robot goes down on its cable, turns on its lamps and takes an octopus's photo.
 export const OCEAN_LAYOUT = Object.freeze({
   raka: Object.freeze({ x: -3.5, y: SEA.deck, z: -3, yaw: .35 }), tobo: Object.freeze({ x: -2.1, z: -3, yaw: .25 }), captain: Object.freeze({ x: -4.7, z: -3.2, yaw: .35 }),
-  screen: Object.freeze([-6, -2.9]), octopus: Object.freeze([2.9, -1.2]), shell: Object.freeze([-2, .9]), top: 5.2, home: Object.freeze([-.2, 2.3, -.2]),
+  screen: Object.freeze([-6, -2.9]), octopus: Object.freeze([2.9, -1.2]), shell: Object.freeze([-2, .9]), top: 3.8, home: Object.freeze([-.2, 2.3, -.2]),
 });
 const L = OCEAN_LAYOUT;
 export const OCEAN_STEPS = Object.freeze({ wait: [.3, 2], dive: [2, 6.2], lamps: [3.6, 4.4], glow: [4.6, 6.5], turn: [8, 9.4], click: 10.4, wave: [10.8, 12.8], cheer: [11, 12.8], settle: 13.4 });
 const S = OCEAN_STEPS;
 export const RAKA_VIEW = rakaView(L.raka, { pace: 1.7 });
-export const oceanGround = (x, z) => (z < -2.2 && x < -.6 ? 8 : Math.hypot(x - L.octopus[0], z - L.octopus[1]) < 1.6 ? 1.8 : 1.1);
+export const oceanGround = (x, z) => (z < -2.2 && x < -.6 ? SEA.deck + 1.3 : Math.hypot(x - L.octopus[0], z - L.octopus[1]) < 1.6 ? 1.8 : 1.1);
 export const PLAYS = Object.freeze({ order: Object.freeze(['light', 'shell', 'photo']),
   light: Object.freeze({ end: 8 }),
   shell: Object.freeze({ end: 11, go: [.3, 2.4], down: [2.4, 3.8], grip: [3.8, 4.3], up: [4.3, 5.7], put: [7, 8.2], open: [8.2, 8.6], back: [8.8, 10.6] }),
@@ -38,22 +40,23 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const OCEAN_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-3, 7.6, -2.6], angle: .2, distance: 8, height: 1.6 }, // on the boat
-    { t: 2, look: [-1.6, 7, -2], angle: .15, distance: 8.6, height: 1.6 },
-    { t: 4.4, look: [-.2, 4, -.4], angle: 0, distance: 8, height: 1.4 }, // down, down
+    { t: 0, look: [-3, 6, -2.6], angle: .2, distance: 8, height: 1.8 }, // on the boat
+    { t: 2, look: [-1.6, 5.4, -2], angle: .15, distance: 8.6, height: 2 },
+    { t: 4.4, look: [-.2, 3.2, -.4], angle: 0, distance: 8, height: 1.4 }, // down, down
     { t: 6.6, look: [0, 2.4, -.6], angle: -.1, distance: 8.6, height: 1.6 }, // the lamps and the glow
     { t: 9, look: [1.6, 1.8, -.8], angle: -.25, distance: 6.6, height: 1.6 }, // the octopus
     { t: 11.6, look: [1.8, 1.7, -.8], angle: -.3, distance: 6.4, height: 1.6 },
-    { t: 12.8, look: [-.6, 4, -1], angle: 0, distance: 13.4, height: 2 },
+    { t: 12.8, look: [-.6, 3, -1], angle: 0, distance: 13.4, height: 4.4 },
   ],
 });
 
 export function createOceanScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, orbitGround: oceanGround, renderScene: scene, intro: OCEAN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, framing: { far: FAR }, orbitGround: oceanGround, renderScene: scene, intro: OCEAN_INTRO });
   const kit = createKit(THREE, scene);
-  setupSceneLighting(THREE, scene, { sky: 0x123a70, hemisphere: [0xbfe0ff, 0x45608a, 2.3], sun: { color: 0xe8f4ff, intensity: 1.6, position: [-2, 10, 6] } });
+  setupSceneLighting(THREE, scene, { sky: 0x5fb4ee, hemisphere: [0xf0fbff, 0x8ab0b8, 2.3], sun: { color: 0xe8f4ff, intensity: 1.6, position: [-2, 10, 6] } });
   const sound = createStorySound(audio);
   createSea(THREE, scene, kit);
+  let water = null;
   const friends = createSeaFriends(THREE, scene, kit, { sound }), life = createSeaLife(THREE, scene, kit);
   const rov = createRov(THREE, scene, kit), octopus = createOctopus(THREE, scene, kit);
   octopus.object.position.set(L.octopus[0], 0, L.octopus[1]); octopus.object.rotation.y = -.7;
@@ -173,14 +176,15 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk }); captain.set({ wave: cp }); octo = { wave: oc, joy: oc };
     }
     octopus.update(d, octo); life.update(d, shine);
-    for (const thing of [rov, tobo, raka, captain, friends, sparkles]) thing.update(d);
+    for (const thing of [rov, tobo, raka, captain, friends, sparkles, water]) thing.update(d);
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, captainTap, octoTap, rov, octopus, life, tobo, raka, captain, friends]) thing.reset();
+    for (const thing of [clock, play, toboTap, rakaTap, captainTap, octoTap, rov, octopus, life, tobo, raka, captain, friends, water]) thing.reset();
     sparkles.clear(); next = beat = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); life.update(0); octopus.update(0); tobo.update(0); raka.update(0); captain.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  water = createSurface(THREE, scene, SEA.surface);
   reset();
   const octoHit = createHitBox(THREE, octopus.object, { radius: .9, y: .8, name: 'Octopus hit area' });
   return template.complete({ update, reset, music: MUSIC.ocean, tapTargets: [

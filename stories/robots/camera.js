@@ -11,7 +11,7 @@ export const DRONE_POSE = Object.freeze({ position: Object.freeze([-3.6, 6.4, 14
 /** The playroom: near and warm. */
 export const CARE_POSE = Object.freeze({ position: Object.freeze([1.7, 4.3, 8.2]), target: Object.freeze([1.1, 1, 0]), turnLimit: .6, lookUpLimit: 55 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */
-export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.6, 5, 15.9]), target: Object.freeze([-.2, 2.8, .5]), turnLimit: .45, lookUpLimit: 55 });
+export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.6, 8, 15]), target: Object.freeze([-.2, 2.8, .5]), turnLimit: .45, lookUpLimit: 55 });
 /** The yard after the storm, looked at from above the fallen shed's front. */
 export const RESCUE_POSE = Object.freeze({ position: Object.freeze([-1, 6.4, 13]), target: Object.freeze([-1.6, .5, 2.4]), turnLimit: .55, lookUpLimit: 60 });
 /** Mars, with the control room on Earth in the front-left corner. */
