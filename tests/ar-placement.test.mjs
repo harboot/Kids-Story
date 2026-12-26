@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createARPlacement, isHorizontalHit } from '../core/ar/ar-placement.js';
+import { createARPlacement, SIZE_PRESSES, isHorizontalHit } from '../core/ar/ar-placement.js';
 
 class Session extends EventTarget {
   constructor() {
@@ -144,14 +144,14 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   await f.placement.start(s, f.space);
   f.placement.update(f.frame([horizontal()]));
   s.tap();
-  f.placement.scaleBy(100);
+  f.placement.resize(100);
   assert.equal(f.placement.scaleFactor, 3);
-  f.placement.scaleBy(.001);
-  assert.equal(f.placement.scaleFactor, .25);
+  f.placement.resize(-100);
+  assert.equal(f.placement.scaleFactor, 1 / 3);
   f.placement.rotate();
   f.setTime(500);
   f.placement.update(f.frame([]));
-  assert.equal(object.scale.x, .125);
+  assert.equal(object.scale.x, .5 / 3);
   const yaw = object.rotation.y;
   await f.placement.move();
   assert.equal(f.placement.moving, true);
@@ -159,7 +159,7 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   s.tap();
   assert.deepEqual(object.position.toArray(), [4, 0, -8]);
   assert.equal(object.rotation.y, yaw);
-  assert.equal(object.scale.x, .125);
+  assert.equal(object.scale.x, .5 / 3);
   assert.equal(builds, 1);
   assert.ok(updates > 0);
   let resolve;
@@ -183,18 +183,18 @@ test('rotate and size glide for 500 ms; a press during a glide goes on without a
   s.tap();
   const yaw = object.rotation.y;
   f.placement.rotate();
-  f.placement.scaleBy(.9);
+  f.placement.resize(-1);
   near(object.rotation.y, yaw);
   near(object.scale.x, 1);
   let turned = yaw, size = 1;
   for (let time = 50; time <= 250; time += 50) {
     at(time);
     assert.ok(object.rotation.y > turned && object.rotation.y < yaw + Math.PI / 4);
-    assert.ok(object.scale.x < size && object.scale.x > .9);
+    assert.ok(object.scale.x < size && object.scale.x > 3 ** -.2);
     turned = object.rotation.y; size = object.scale.x;
   }
   f.placement.rotate();
-  f.placement.scaleBy(.9);
+  f.placement.resize(-1);
   at(250);
   near(object.rotation.y, turned);
   near(object.scale.x, size);
@@ -202,7 +202,25 @@ test('rotate and size glide for 500 ms; a press during a glide goes on without a
   assert.ok(object.rotation.y < yaw + Math.PI / 2);
   at(750);
   near(object.rotation.y, yaw + Math.PI / 2);
-  near(object.scale.x, .81);
+  near(object.scale.x, 3 ** -.4);
+  f.placement.stop();
+});
+
+test('five presses lead from the normal size to the biggest, and five to the smallest', async () => {
+  const f = fixture(() => ({ object: new THREE.Group() })), s = new Session();
+  await f.placement.start(s, f.space);
+  f.placement.update(f.frame([horizontal()]));
+  s.tap();
+  for (const [step, limit] of [[1, 3], [-1, 1 / 3]]) {
+    for (let press = 1; press <= SIZE_PRESSES; press++) {
+      assert.notEqual(f.placement.scaleFactor, limit);
+      f.placement.resize(step);
+    }
+    assert.equal(f.placement.scaleFactor, limit);
+    f.placement.resize(-step * SIZE_PRESSES);
+    assert.equal(f.placement.scaleFactor, 1);
+  }
+  assert.equal(SIZE_PRESSES, 5);
   f.placement.stop();
 });
 

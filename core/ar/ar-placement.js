@@ -7,6 +7,8 @@ const MAX_HIT_AGE = 1500; // short grace period for manual input
 const AUTO_PLACE_MS = 3000; // leaves time to read "Tap to place"; without a tap it still appears
 const MAX_FRAME_GAP = 300;
 const TURN_MS = 500; // the rotate and size buttons glide (user, 2026-12-26)
+export const SIZE_PRESSES = 5; // from the normal size to the biggest or the smallest (user, 2026-12-26)
+const MAX_SIZE = 3; // times the normal size; the smallest is 1 / MAX_SIZE
 const STABLE_RADIUS = .30; // meters from the beginning of a stable scan
 
 export function isHorizontalHit(matrix) {
@@ -16,7 +18,7 @@ export function isHorizontalHit(matrix) {
 
 export function createARPlacement({ THREE, scene, createContent, onStatus = () => {}, now = () => performance.now() }) {
   let session, source, referenceSpace, viewerSpace, reticle, content, status = 'idle', hitAt = -Infinity, animationAt = 0;
-  let scaleFactor = 1, baseScale, scanRequest, prepared;
+  let sizeStep = 0, scaleFactor = 1, baseScale, scanRequest, prepared;
   let turning, sizing; // running glides: { from, to, start }
   let stableSince = -Infinity, lastError = '', hitCount = 0, placementMethod = '';
   const stablePosition = new THREE.Vector3(), hitPosition = new THREE.Vector3();
@@ -99,6 +101,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
       if (firstPlacement) {
         scene.add(object);
         baseScale = object.scale.clone();
+        sizeStep = 0;
         scaleFactor = 1;
         animationAt = now();
       }
@@ -191,10 +194,12 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     }
   }
   // `scaleFactor` is the size the model is going to, so the buttons know the limits at once.
-  function scaleBy(factor) {
-    if (status !== 'placed' || !Number.isFinite(factor) || factor <= 0) return false;
+  // Even steps both ways: one press bigger undoes one press smaller.
+  function resize(steps) {
+    if (status !== 'placed' || !Number.isInteger(steps)) return false;
     const from = sizing ? glideValue(sizing) : scaleFactor;
-    scaleFactor = Math.min(3, Math.max(.25, scaleFactor * factor));
+    sizeStep = Math.min(SIZE_PRESSES, Math.max(-SIZE_PRESSES, sizeStep + steps));
+    scaleFactor = MAX_SIZE ** (sizeStep / SIZE_PRESSES);
     sizing = { from, to: scaleFactor, start: now() };
     return true;
   }
@@ -257,6 +262,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     dispose(content?.object);
     dispose(prepared?.object);
     reticle = content = prepared = baseScale = turning = sizing = null;
+    sizeStep = 0;
     scaleFactor = 1;
     viewerPosition.set(0, 0, 0);
     hitAt = stableSince = -Infinity;
@@ -264,12 +270,12 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     hitCount = 0;
     setStatus('idle');
   }
-  return { start, update, stop, move, cancelMove, scaleBy, rotate, place,
+  return { start, update, stop, move, cancelMove, resize, rotate, place,
     get debug() {
       return { status, hits: hitCount, age: Number.isFinite(hitAt) ? Math.round(now() - hitAt) : null,
         stable: Number.isFinite(stableSince) ? Math.round(hitAt - stableSince) : 0,
         model: content ? 'placed' : prepared ? 'ready' : 'none', method: placementMethod, error: lastError };
     },
     get status() { return status; }, get moving() { return Boolean(content) && (status === 'scanning' || status === 'ready'); },
-    get scaleFactor() { return scaleFactor; } };
+    get sizeStep() { return sizeStep; }, get scaleFactor() { return scaleFactor; } };
 }

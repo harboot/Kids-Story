@@ -11,7 +11,8 @@ user can test on a real phone: never claim that a model was validated there.
 - `core/ar/ar-placement.js` prepares the model before scanning, accepts upward planes within
   25° of horizontal, and places the model by itself once hits stay within 30 cm for 3 s. A
   tap or the place button does it sooner (a hit up to 1500 ms old is still good). It never
-  places without a real hit. Also Move, scale (25–300%, + 25% and − 10% a press) and 45°
+  places without a real hit. Also Move, scale (33–300%, five presses
+  from the normal size either way) and 45°
   turns; size and turn glide for 500 ms (user, 2026-12-26). Everything is disposed at the end
   of the session.
 - `core/ar/ar-guide.js` is the shared search hint: move in a small circle, suggest a different
