@@ -49,6 +49,7 @@ export function createRenderLoop({ rate, frame, onPause = () => {},
   }
   return {
     sync,
+    resetClock() { last = due = null; },
     boost() { boostUntil = now() + INTERACTION_BOOST_MS; sync(); },
     stop,
   };

@@ -2,6 +2,7 @@ import { onLanguageChange, t } from './i18n.js';
 import { withDistanceCulling } from './object-distance.js';
 import { createSceneCamera } from './scene-camera.js';
 import { createGraphicsQuality } from './graphics-quality.js';
+import { prepareSceneShaders } from './scene-preparation.js';
 
 // The renderer copies a centered square from its landscape drawing buffer.
 // Fit the visible silhouette to 80% of that square, not the full viewport.
@@ -172,6 +173,10 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     camera,
     renderer, resize, // Shared WebXR renderer; the story loop pauses during AR.
     resetGraphicsSamples: graphics.resetSamples,
+    prepareScene(scene, topCamera = null) {
+      if (lost || disposed) return false;
+      return prepareSceneShaders(renderer, scene, topCamera ?? camera);
+    },
     sampleGraphics(stamp, eligible) {
       if (lost || disposed || renderer.xr.isPresenting) { graphics.resetSamples(); return; }
       if (graphics.sample(stamp, eligible)) resize();

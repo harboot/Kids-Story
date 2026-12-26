@@ -154,6 +154,22 @@ code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 
+## Scene loading optimization
+
+For selected stories, let the opening notice paint before synchronous build;
+navigation uses a fully painted black frame before constructing the destination,
+then a covered first render before revealing it. On browsers supporting
+KHR_parallel_shader_compile, submit the selected scene's shaders before the first
+draw, with ordinary rendering as fallback. No uncancellable compileAsync polling
+or speculative full scene builds (factories may create audio, textures and
+other resources). The scene loader retains one active scene, disposing old
+materials/geometry normally. A 96-entry / 2 MiB typed-array CPU LRU reuses
+humanoid loft templates; callers get independent geometry copies, not shared
+GPU resources or mutable materials. Reset frame time after the first render so
+cold build/upload time does not advance story animations. `?view=fps` reports
+scene build (including previous unload), shader submission and first render
+CPU time, not GPU profiling (user, 2026-12-26).
+
 ## Adaptive graphics (Phase 5)
 
 One automatic mode only; no user-facing graphics selection (user, 2026-12-26).
