@@ -17,12 +17,12 @@ objects to see them react.
 - Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning, Great People for true lives); its label shows the number of visible stories, counted from the catalog. Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
   Follow the [story title rules](docs/NEW-STORY.md#story-titles) for every new or renamed title.
   Follow the [thumbnail artwork rules](docs/NEW-STORY.md#thumbnail-artwork) for every new or replaced cover.
-- Each scene is an independent small 3D diorama with its own environment. Only the
+- Each scene is an independent 3D place with its own environment, wide and rich (see "Wide and rich places"). Only the
   active scene is built, rendered and animated; leaving a scene disposes it.
 - The scene rotates 360° around its center by dragging a finger (or the mouse)
   across the screen. There are no rotate buttons. A short press without movement is
-  a tap. Compose every scene as a round diorama that looks good from every side, with
-  interactive objects spread around it and the edges hidden by fog or scenery.
+  a tap. Compose every scene as a round place that looks good from every side, with
+  interactive objects spread around it and scenery all the way to the horizon.
 - Each scene opens with an unhurried cinematic of at most 14 seconds that shows its story
   text, defined as camera keys in the scene (`intro` in `createStoryScene`, see
   `core/story-intro.js`). It ends on the normal pose. A tap or drag hurries it to a quick
@@ -104,6 +104,26 @@ objects to see them react.
   `tests/ar-shadow.test.mjs` checks every story.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
+
+## Wide and rich places
+
+A scene is a piece of a big world, never a box or a small patch of map (user, 2026-12-26;
+The Three Little Pigs is the example to match).
+
+- Build three layers: **near** (the story and its taps, up to 12 units from the middle),
+  **middle** (12 to 40: trees, houses, fields, people, animals) and **far** (hills, mountains, a
+  town, the sea, up to the horizon), with a sky dome and clouds, stars or weather. No visible
+  edge of the ground and no flat sky board behind the set.
+- An interior has a world outside: real openings (windows, a door, the open front) with land,
+  trees or a street beyond them, also where a turned camera sees past the walls.
+- A camera limited to the front (`turnLimit`) is for interiors and never a reason to leave
+  the surroundings out.
+- Scenery stays out of the camera's way (the scene's ground function) and is cheap: instanced
+  meshes, or parts merged at the end of the build.
+- `tests/wide-places.test.mjs` measures every scene of a new story (at least 8,000 square units of
+  ground and 10,000 triangles of scenery beyond 12 units). A place that is truly closed (inside
+  a body, a capsule) is listed there with its reason. An older scene that is widened joins its
+  `WIDENED` list.
 
 ## CORE
 
