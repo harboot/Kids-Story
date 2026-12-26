@@ -14,6 +14,7 @@ export const SOUNDS = Object.freeze({
   turbine: [tone(45, 55, .8, .020, 0, .12), tone(57, 63, .6, .012, .4, .12)],
   generated: bell([67, 71, 76, 79], .027, { step: .14, duration: .45 }),
   breeze: [noise(85, 68, 1.55, .017, 0, .8, .28), noise(72, 83, .75, .011, .45, .6, .14)],
+  sunlight: bell([72, 77, 81, 84], .022, { step: .15, duration: .5 }),
   cheer: bell([67, 72, 76, 81], .023, { step: .13, duration: .45 }),
 });
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

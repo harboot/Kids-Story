@@ -4,6 +4,8 @@ import story from '../stories/electricity/index.js';
 import { HOME_INTRO, HOME_POSE, HOME_STEPS, POWER_CINEMATIC, homeGround } from '../stories/electricity/home-scene.js';
 import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } from '../stories/electricity/hydro-scene.js';
 import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '../stories/electricity/wind-scene.js';
+import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '../stories/electricity/solar-scene.js';
+import { createSolarAR } from '../stories/electricity/ar-solar.js';
 import { createWindAR } from '../stories/electricity/ar-wind.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { createHydroAR } from '../stories/electricity/ar-hydro.js';
@@ -11,7 +13,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -20,6 +22,8 @@ checkCameraClearance(story.id,[
   {name:'hydro demonstration',plan:HYDRO_CINEMATIC,ground:hydroGround,pose:HYDRO_POSE},
   {name:'wind opening',plan:WIND_INTRO,ground:windGround,pose:WIND_POSE,reach:40},
   {name:'wind demonstration',plan:WIND_CINEMATIC,ground:windGround,pose:WIND_POSE},
+  {name:'solar opening',plan:SOLAR_INTRO,ground:solarGround,pose:SOLAR_POSE,reach:36},
+  {name:'solar demonstration',plan:SOLAR_CINEMATIC,ground:solarGround,pose:SOLAR_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -178,4 +182,52 @@ test('Revised home, hydro and wind staging: transparent outline, moving currents
   wind.scene.reset();
   assert.equal(root.getObjectByName('Niko').position.y,deck.position.y);
   wind.loader.unload();
+});
+
+test('Scene 4: sunlight, shade, electricity and lamp reactions replay without a turbine',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,3);
+  const find=name=>scene.scene.getObjectByName(name);
+  const lamp=find('Solar lamp bulb'),output=find('Solar inverter output'),cloud=find('Passing cloud'),rays=find('Sunlight travelling toward panels'),flow=find('Solar electrical flow');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  assert.ok(rays.isInstancedMesh&&flow.isInstancedMesh);
+  assert.ok(!find('Turbine runner')&&!find('Wind blade hub'));
+  assert.ok(scene.scene.children.filter(x=>x.name==='Solar panel rack').length>=20);
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    const shaded=cloud.position.clone();
+    assert.ok(lamp.material.emissiveIntensity<.5);
+    assert.equal(output.material.emissiveIntensity,0);
+    const before=new THREE.Matrix4(),after=new THREE.Matrix4();rays.getMatrixAt(0,before);run(.2);rays.getMatrixAt(0,after);
+    assert.notDeepEqual(before.elements,after.elements);
+    run(3.6);assert.ok(cloud.position.distanceTo(shaded)>10);
+    assert.ok(lamp.material.emissiveIntensity<1);
+    run(SOLAR_STEPS.settle-4.8+.2);
+    assert.ok(lamp.material.emissiveIntensity>2.5);
+    assert.ok(output.material.emissiveIntensity>2);
+  }
+  const panel=scene.tapTargets.find(t=>t.id==='solar-panel');
+  assert.equal(panel.cinematic(),SOLAR_CINEMATIC);panel.onTap({});run(2.2);
+  assert.ok(lamp.material.emissiveIntensity<.5);
+  run(7.2);assert.ok(lamp.material.emissiveIntensity>2.4);
+  const lampTap=scene.tapTargets.find(t=>t.id==='solar-lamp');
+  lampTap.onTap({});run(1);assert.ok(lamp.material.emissiveIntensity<1);
+  run(2.2);assert.ok(lamp.material.emissiveIntensity>2.4);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 4 AR: automatic PV model with electrical output, soft shadow and reduced motion',()=>{
+  const {object,update}=createSolarAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  assert.ok(find('AR solar panel shadow'));
+  update(1);assert.ok(find('Solar lamp bulb').material.emissiveIntensity<.5);
+  for(let i=0;i<6*60;i++)update(1/60);
+  assert.ok(find('Solar lamp bulb').material.emissiveIntensity>2.4);
+  assert.ok(find('Solar inverter output').material.emissiveIntensity>2);
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.85&&bounds.min.y>=-.01);
+  const calm=createSolarAR({THREE,reducedMotion:()=>true});
+  calm.update(1);assert.ok(calm.object.getObjectByName('Solar lamp bulb').material.emissiveIntensity>2.4);
 });
