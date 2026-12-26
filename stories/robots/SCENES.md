@@ -69,6 +69,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 ### Scene 9: The Robot on Mars (`mars`)
 
 - `rover.js`: robot enam roda (rancangan sendiri). `mars.js`: Mars dan ruang kendali di Bumi (pojok kiri depan); Raka dan Tobo tetap di Bumi.
+- Mars luas sampai cakrawala (`createFarMars`: kawah, gunung meja, tempat mendarat, jejak roda dari +x). Batu di dekat kamera (radius < 26) tetap rendah.
 - Di Mars, Tobo hanya muncul sebagai bayangan khayalan tembus pandang (`createDream`). Matahari terbenam di Mars berwarna kebiruan.
 
 ### Scene 10: The Walking Robot (`humanoid`)
