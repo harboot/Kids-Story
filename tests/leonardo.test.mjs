@@ -9,10 +9,11 @@ import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRI
 import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
 import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
+import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -229,6 +230,43 @@ test('supper: thinking, painting and a whole day take turns, and everything is p
 
 test('supper: within the phone budget', () => {
   const b = open(5), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`notebooks: the cameras clear the walls, the book and the glass (scale ${scale})`, () => {
+  for (const plan of [NOTEBOOKS_INTRO, ...Object.values(NOTE_CINEMATICS)]) assertCameraClear(plan, notebooksGround, 25, scale, NOTEBOOKS_POSE);
+});
+
+test('notebooks: the page fills, the glass reads it and he steps to the front; twice', () => {
+  const b = open(6), man = b.find('Leonardo'), line = b.find('Written line');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(!line.visible && !b.find('Ink letter').visible);
+    b.run(NS.settle + .2);
+    assert.ok(line.visible && Math.hypot(man.position.x, man.position.z) < .02);
+    assert.ok(!b.find('Quill').visible && !b.find('Question mark').visible && !b.find('Mirror writing').children.some(c => c.visible));
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('notebooks: the glass, the wheels and the questions take turns, and everything is put away', () => {
+  const b = open(6), hero = b.target('maestro'), reads = () => b.find('Mirror writing').children.some(c => c.visible);
+  b.run(NS.settle + 1);
+  for (const name of [...NOTE_TRICKS.order, NOTE_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), NOTE_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(reads(), name === 'mirror', name);
+    assert.equal(b.find('Quill').visible, name === 'wheels', name);
+    assert.equal(b.find('Question mark').visible, name === 'why', name);
+    b.run(NOTE_TRICKS[name].end - 3 + .1);
+    assert.ok(!reads() && !b.find('Quill').visible && !b.find('Question mark').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('notebooks: within the phone budget', () => {
+  const b = open(6), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });

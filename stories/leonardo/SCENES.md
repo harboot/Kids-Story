@@ -59,6 +59,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Ruang makan biara di Milan, 1495-1498: fajar, siang, senja (`light(day)`); Leonardo melukis di perancah lalu turun.
 - `refectory.js` (`createRefectory`, `createMural`: `shown`, `glow`; `createHallFriends`: `lit`). Lukisan dinding rancangan sendiri, bukan salinan karyanya.
 
+### Scene 7: The Backwards Writing (`notebooks`)
+
+- Ruang kerja malam di Milan; bulan di jendela (lubang asli di dinding). Huruf "ABC" terbalik di buku, benar di cermin (tanpa bahasa). Alasan: ia kidal, bukan kode rahasia.
+- `study.js` (`createStudy`, `createNotebook`: `written`, `read`; `createStudyFriends`).
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman Cerita Lengkap, dan AR.
+- Scene 8 sampai 10, halaman Cerita Lengkap, dan AR.

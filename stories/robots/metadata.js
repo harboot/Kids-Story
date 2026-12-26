@@ -23,6 +23,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'friend',
   title: 'The Cuddle Robot',
   text: 'Not every robot lifts or flies. This one is soft and furry. Stroke its head, and it blinks at you!',
+}), Object.freeze({
+  id: 'ocean',
+  title: 'The Deep-Sea Robot',
+  text: 'Down, down, down into the dark sea. The diving robot turns on its lights: click! Say cheese, octopus!',
 })]);
 export const metadata = Object.freeze({ id: 'robots', title: 'Meet the Robots',
   canvasLabel: 'Meet the Robots interactive 3D story', scenes });

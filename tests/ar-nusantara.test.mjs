@@ -5,6 +5,10 @@ import { createARPlacement } from '../core/ar/ar-placement.js';
 import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
 import { AR_ORANGUTAN_TRICK, AR_ORANGUTAN_TRICKS, createOrangutanAR } from '../stories/nusantara/ar-orangutan.js';
+import { createKomodoAR } from '../stories/nusantara/ar-komodo.js';
+import { createKorakoraAR } from '../stories/nusantara/ar-korakora.js';
+import { createMantaAR } from '../stories/nusantara/ar-manta.js';
+import { createPinisiAR } from '../stories/nusantara/ar-pinisi.js';
 import { AR_HANUMAN_MOVE, AR_HANUMAN_MOVES, createHanumanAR } from '../stories/nusantara/ar-hanuman.js';
 import { AR_BROMO_CYCLE, AR_BROMO_STEPS, createBromoAR } from '../stories/nusantara/ar-bromo.js';
 import { AR_RAFFLESIA_CYCLE, AR_RAFFLESIA_STEPS, createRafflesiaAR } from '../stories/nusantara/ar-rafflesia.js';
@@ -217,4 +221,38 @@ test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the 
   assert.equal(content.tap(ray), true);
   assert.ok(played.length > count, 'the next move is heard');
   assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
+});
+
+// Scenes 7 to 10: one thing each. `part` is what moves, `long` its longest side in meters.
+for (const [scene, create, part, long, floats] of [
+  ['sulawesi', createPinisiAR, 'Pinisi', [.7, 1.05], .06],
+  ['komodo', createKomodoAR, 'AR dragon', [.7, 1.1], 0],
+  ['maluku', createKorakoraAR, 'AR boat body', [.8, 1.1], .03],
+  ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
+]) test(`${scene}: one model of the right size, moving smoothly where it belongs, heard, and answering a tap`, () => {
+  assert.equal(story.load().arModels[scene], create);
+  for (const wording of [story.arText[scene], words.ar[scene]]) assert.ok(wording.character && wording.place && wording.placed);
+  const played = [], content = create({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
+  const node = object.getObjectByName(part);
+  const box = () => (object.updateMatrixWorld(true), new THREE.Box3().setFromObject(node, true));
+  const middle = () => box().getCenter(new THREE.Vector3());
+  const size = box().getSize(new THREE.Vector3()), longest = Math.max(size.x, size.z);
+  assert.ok(longest > long[0] && longest < long[1], `${longest} m`);
+  let last = node.getWorldPosition(new THREE.Vector3()), lowest = Infinity, moved = 0;
+  const first = middle();
+  for (let i = 0; i < 30 * 30; i++) {
+    content.update(1 / 30);
+    object.updateMatrixWorld(true);
+    const now = node.getWorldPosition(new THREE.Vector3());
+    assert.ok(now.distanceTo(last) < .03, `jump at ${(i / 30).toFixed(2)} s`);
+    last = now;
+    if (i % 15 === 0) { lowest = Math.min(lowest, box().min.y); moved = Math.max(moved, middle().distanceTo(first)); }
+  }
+  assert.ok(lowest >= floats - .03, `${lowest} m above the floor`);
+  assert.ok(moved > .005, 'it moves');
+  assert.ok(played.length >= 1, 'it is heard');
+  const eye = new THREE.Vector3(0, 1.3, 1.5), at = middle(), count = played.length;
+  assert.equal(content.tap(new THREE.Raycaster(eye, at.sub(eye).normalize())), true);
+  assert.ok(played.length > count);
+  assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 2, 3), new THREE.Vector3(0, 1, 0))), false);
 });
