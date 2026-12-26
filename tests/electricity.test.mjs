@@ -18,7 +18,7 @@ checkCameraClearance(story.id,[
   {name:'power demonstration',plan:POWER_CINEMATIC,ground:homeGround,pose:HOME_POSE},
   {name:'hydro opening',plan:HYDRO_INTRO,ground:hydroGround,pose:HYDRO_POSE},
   {name:'hydro demonstration',plan:HYDRO_CINEMATIC,ground:hydroGround,pose:HYDRO_POSE},
-  {name:'wind opening',plan:WIND_INTRO,ground:windGround,pose:WIND_POSE},
+  {name:'wind opening',plan:WIND_INTRO,ground:windGround,pose:WIND_POSE,reach:40},
   {name:'wind demonstration',plan:WIND_CINEMATIC,ground:windGround,pose:WIND_POSE},
 ]);
 
@@ -148,4 +148,34 @@ test('Scene 3 AR: a turning 3-blade model with linked rotor, shadow and reduced 
   calm.update(1);
   assert.equal(calm.object.getObjectByName('Wind blades').rotation.z,0);
   assert.ok(calm.object.getObjectByName('Wind electricity indicator').material.emissiveIntensity>1);
+});
+
+test('Revised home, hydro and wind staging: transparent outline, moving currents and high viewpoint',()=>{
+  const factories=story.load().sceneFactories;
+  const home=buildScene(factories,0);
+  const wire=home.scene.scene.getObjectByName('House roof, front wall and door wireframe');
+  assert.ok(wire.isLineSegments&&wire.material.transparent);
+  assert.ok(new THREE.Box3().setFromObject(wire).max.y>5);
+  home.loader.unload();
+  const hydro=buildScene(factories,1);
+  const m=new THREE.Matrix4(),before=new THREE.Matrix4();
+  for(const name of ['Flowing river foam','Reservoir surface currents','Spillway flowing water','Turbulent discharge foam']){
+    const water=hydro.scene.scene.getObjectByName(name);
+    assert.ok(water.isInstancedMesh);
+    water.getMatrixAt(0,before);hydro.scene.update(.1);water.getMatrixAt(0,m);
+    assert.notDeepEqual(m.elements,before.elements,name);
+  }
+  assert.ok(new THREE.Vector3(...HYDRO_POSE.position).distanceTo(new THREE.Vector3(...HYDRO_POSE.target))<10.5);
+  hydro.loader.unload();
+  const wind=buildScene(factories,2);
+  const root=wind.scene.scene;
+  assert.ok(root.getObjectByName('Main wind turbine').scale.x>=2.5);
+  const deck=root.getObjectByName('Elevated turbine observation deck');
+  assert.ok(deck.position.y>18);
+  for(const name of ['Niko','Lumi'])assert.equal(root.getObjectByName(name).position.y,deck.position.y);
+  assert.ok(Math.abs(WIND_POSE.target[1]-deck.position.y)<1.5);
+  assert.ok(new THREE.Vector3(...WIND_POSE.position).distanceTo(new THREE.Vector3(...WIND_POSE.target))<6.5);
+  wind.scene.reset();
+  assert.equal(root.getObjectByName('Niko').position.y,deck.position.y);
+  wind.loader.unload();
 });

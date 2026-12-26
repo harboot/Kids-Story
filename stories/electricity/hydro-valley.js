@@ -31,10 +31,65 @@ export function createHydroValley(THREE,scene,kit){
   }
   for(const z of [-.95,.95])for(const y of [3.60,3.93])d.box(0x627c84,0,y,z,21.5,.075,.075);
   // Separate stepped water discharge at the far end, not the source of the model's electricity.
-  d.box(0x9eb1b6,7.4,.2,2.10,3.1,1.05,3.9).rotation.x=-.38;
+  d.box(0x9eb1b6,7.4,.2,2.10,3.1,1.05,3.9).rotation.x=.38;
   const spill=addGroup(THREE,dam,'Spillway water',7.4,.78,2.18);
-  kit.shapes(spill).box(0x73cde0,0,0,0,2.72,.12,3.6).rotation.x=-.38;
-  for(const side of [-1,1])d.box(0x7e9ba3,7.4+side*1.53,.7,2.1,.24,1.0,3.8).rotation.x=-.38;
+  kit.shapes(spill).box(0x73cde0,0,0,0,2.72,.12,3.6).rotation.x=.38;
+  for(const side of [-1,1])d.box(0x7e9ba3,7.4+side*1.53,.7,2.1,.24,1.0,3.8).rotation.x=.38;
+  // Surface currents follow each body of water, independent of the cutaway gate.
+  // Low-poly foam ribbons are instanced; no per-frame geometry allocation.
+  const currentGeo=new THREE.PlaneGeometry(1,1);
+  const currentMat=new THREE.MeshBasicMaterial({color:0xd5f5f6,transparent:true,opacity:.65,
+    depthWrite:false,side:THREE.DoubleSide});
+  const makeCurrent=(name,count,parent=scene)=>{
+    const mesh=new THREE.InstancedMesh(currentGeo,currentMat,count);
+    mesh.name=name;mesh.frustumCulled=false;parent.add(mesh);return mesh;
+  };
+  const riverCurrent=makeCurrent('Flowing river foam',84);
+  const reservoirCurrent=makeCurrent('Reservoir surface currents',42);
+  const spillCurrent=makeCurrent('Spillway flowing water',28,spill);
+  const rippleCurrent=makeCurrent('Turbulent discharge foam',24);
+  const dummy=new THREE.Object3D();
+  let riverPhase=0,reservoirPhase=0,spillPhase=0;
+  function animateWater(dt,flow){
+    riverPhase=(riverPhase+dt*(.045+.035*flow))%1;
+    reservoirPhase=(reservoirPhase+dt*.025)%1;
+    spillPhase=(spillPhase+dt*.65)%1;
+    const place=(mesh,i,x,y,z,w,length,angle=-Math.PI/2)=>{
+      dummy.position.set(x,y,z);dummy.rotation.set(angle,0,0);dummy.scale.set(w,length,1);
+      dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+    };
+    for(let i=0;i<riverCurrent.count;i++){
+      const p=(riverPhase+i*.61803399)%1;
+      place(riverCurrent,i,-5.6+(i%14)*.86+.14*Math.sin(p*6.28+i),-.304,4.3+p*37,
+        .07+(i%3)*.055,.75+(i%5)*.27);
+    }
+    for(let i=0;i<reservoirCurrent.count;i++){
+      const p=(reservoirPhase+i*.381966)%1;
+      place(reservoirCurrent,i,-7.3+(i%14)*1.1,3.06,-39+p*30,.08+(i%3)*.07,.8+(i%4)*.35);
+    }
+    for(let i=0;i<spillCurrent.count;i++){
+      const p=(spillPhase+i*.381966)%1,z=-1.65+p*3.3;
+      place(spillCurrent,i,-1.2+(i%7)*.4,.09-Math.tan(.38)*z,z,.12,.38+(i%3)*.14,-Math.PI/2+.38);
+    }
+    for(let i=0;i<rippleCurrent.count;i++){
+      const p=(riverPhase*4+i*.61803399)%1;
+      place(rippleCurrent,i,-3.3+(i%12)*.60,-.299,4.0+p*5.6,.17+(i%3)*.12,.19+(i%4)*.17);
+    }
+    for(const m of [riverCurrent,reservoirCurrent,spillCurrent,rippleCurrent])m.instanceMatrix.needsUpdate=true;
+  }
+  // Details at the dam: service walkway, maintenance building and intake grilles.
+  for(const x of [-8.6,8.6]){
+    d.box(0x82979a,x,3.58,-.1,2.1,.16,1.55);
+    for(let i=0;i<5;i++)d.box(0xe4c779,x-.8+i*.4,3.67,-.1,.18,.025,1.4);
+  }
+  d.box(0xced8d2,-8.1,4.04,-1.9,2.6,1.3,2.2);
+  d.box(0x67858b,-8.1,4.76,-1.9,2.85,.18,2.4);
+  d.box(0x597c87,-8.1,4.08,-.77,1.7,.61,.07);
+  for(let i=0;i<8;i++)d.box(0x6d858e,-7.1+i*.42,1.55,-1.0,.10,2.2,.12);
+  for(let i=0;i<18;i++){
+    const side=i%2?1:-1,z=-9.5-i*1.55;
+    s.ball(0x879e96,side*(7.7+.4*Math.sin(i)),3.01,z,.55,.31,.82);
+  }
   // Visitor deck with a continuous guardrail facing the cutaway.
   const deck=addGroup(THREE,scene,'Visitor viewing deck',-3.9,0,6.4),p=kit.shapes(deck);
   p.box(0xb08b61,0,-.11,0,6.5,.22,4.0);
@@ -99,5 +154,5 @@ export function createHydroValley(THREE,scene,kit){
     for(let j=0;j<3;j++)s.cone(0x558c64,x+side*.35,.4+j*.12,z+j*.15,.075,.85+j*.15,5);
   }
   const target={id:'village',object:village,hit:createHitBox(THREE,village,{radius:1.4,y:1.4})};
-  return {target,setPower(amount){lit.emissiveIntensity=amount*2.5;}};
+  return {target,update:animateWater,reset(){riverPhase=reservoirPhase=spillPhase=0;animateWater(0,0);},setPower(amount){lit.emissiveIntensity=amount*2.5;}};
 }
