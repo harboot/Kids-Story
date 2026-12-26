@@ -19,10 +19,10 @@ import { FOREST, createRainforest, forestGround } from './rainforest.js';
 
 // Scene 3, "Bengkulu: The Giant Flower": out of the magic door into the rainforest, where a
 // bud on the ground opens into a Rafflesia while days fly by. Bimo has a sniff. Pee-yew!
-const at = (x, z, yaw) => Object.freeze({ x, z, yaw }), { flower: F } = FOREST;
+const at = (x, z, yaw) => Object.freeze({ x, z, yaw }), { flower: F } = FOREST, FLOWER_SIZE = 1.5;
 export const BENGKULU_LAYOUT = Object.freeze({
   nara: at(-1.5, 1.2, .12), bimo: at(1.35, 1.5, -.12), door: at(-4.1, -.3, .6),
-  guide: at(-2.75, -3.5, .6), scientist: at(2.6, -3.7, -.55), rafi: at(5.6, -2.8, -.75), yoga: at(6.85, -1.05, -1.1), bunda: at(5.3, 1.35, -1.2), dika: at(4.4, 2.9, -1.2), ayu: at(-5.2, 2.3, 1.3),
+  guide: at(-3.4, -4.1, .6), scientist: at(3.3, -4.2, -.55), rafi: at(5.6, -2.8, -.75), yoga: at(6.85, -1.05, -1.1), bunda: at(5.3, 1.35, -1.2), dika: at(4.4, 2.9, -1.2), ayu: at(-5.2, 2.3, 1.3),
 });
 const L = BENGKULU_LAYOUT;
 export const bengkuluGround = (x, z) => {
@@ -33,7 +33,7 @@ export const bengkuluGround = (x, z) => {
 export const BENGKULU_POSE = journeyPose([0, 1.45, .1], { orbitGround: bengkuluGround });
 /** To a place and back home: `go` and `back` are [from, to] in seconds; it faces `yaw` there. */
 const errand = (home, [x, z, yaw], go, back) => Object.freeze({ home, go, back, yaw, out: createPathMover([[home.x, 0, home.z], [x, 0, z]]), way: createPathMover([[x, 0, z], [home.x, 0, home.z]]) });
-const SNIFF_SPOT = [.75, -.45, Math.PI + .35];
+const SNIFF_SPOT = [1, .15, Math.PI + .4];
 export const BENGKULU_STEPS = Object.freeze({
   door: [.3, 1.2], open: [1.3, 4], nara: planArrival(L.door, L.nara, 1.6, 2.4), bimo: planArrival(L.door, L.bimo, 2.2, 2.9, [[-.6, 0, 2.5]]),
   days: [4.4, 8.3], bloom: [5, 8.3], wow: [8.3, 9.3], sniff: errand(L.bimo, SNIFF_SPOT, [9.3, 10.1], [11.5, 12.3]), bend: [10.2, 10.9], pew: [11.3, 13], medal: [12.4, 13.1], settle: 13.9,
@@ -54,7 +54,7 @@ export const BENGKULU_INTRO = Object.freeze({
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const BENGKULU_STORIES = Object.freeze({
   again: Object.freeze({ end: 7.4, close: [.3, 2.1], days: [2.3, 5.4], bloom: [2.5, 5.4], glad: [5.4, 6.5], plan: shot(7.6, [{ t: 1.8, look: [0, 1, -2], angle: .16, distance: 5.8, height: 2.1 }, { t: 5, look: [0, 1.1, -2.1], angle: -.14, distance: 5.9, height: 2.2 }]) }),
-  measure: Object.freeze({ end: 7, nara: errand(L.nara, [-.62, -.35, .08], [.2, 1.3], [5.2, 6.3]), bimo: errand(L.bimo, [1.25, -.35, -.12], [.5, 1.5], [5.2, 6.1]), wide: [1.8, 4.1], glad: [4.3, 5], plan: shot(7.2, [{ t: 1.8, look: [.2, 1.3, -1.4], angle: .1, distance: 6, height: 1.9 }, { t: 4.6, look: [.2, 1.3, -1.4], angle: -.08, distance: 6, height: 2 }]) }),
+  measure: Object.freeze({ end: 7, nara: errand(L.nara, [-.62, .15, .08], [.2, 1.3], [5.2, 6.3]), bimo: errand(L.bimo, [1.25, .15, -.12], [.5, 1.5], [5.2, 6.1]), wide: [1.8, 4.1], glad: [4.3, 5], plan: shot(7.2, [{ t: 1.8, look: [.2, 1.3, -1.4], angle: .1, distance: 6, height: 1.9 }, { t: 4.6, look: [.2, 1.3, -1.4], angle: -.08, distance: 6, height: 2 }]) }),
   flies: Object.freeze({ end: 7, swarm: [.5, 4.6], pinch: [1.5, 5.2], plan: shot(7.2, [{ t: 1.6, look: [0, 1.4, -.9], angle: -.12, distance: 6.2, height: 1.5 }, { t: 4.8, look: [0, 1.5, .4], angle: .1, distance: 5.8, height: 1.3 }]) }),
 });
 export const BIMO_SNIFF = Object.freeze({ end: 5.6, walk: errand(L.bimo, SNIFF_SPOT, [.1, 1], [2.7, 3.5]), bend: [1.2, 2], pew: [2.5, 4.4] });
@@ -63,7 +63,7 @@ export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () =>
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bengkulu'), ...BENGKULU_POSE, renderScene: scene, intro: BENGKULU_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xbfe4d4, fog: [26, 92], fogColor: 0xcfe8d0, hemisphere: [0xf8fff0, 0x4a8050, 2.2], sun: { color: 0xfff2c0, intensity: 2.2, position: [-5, 12, 8] } });
-  const forest = createRainforest(THREE, scene, kit, { sound }), flower = createRafflesia(THREE, scene, kit, { ...F, sound }), days = createDays(THREE, scene, kit);
+  const forest = createRainforest(THREE, scene, kit, { sound }), flower = createRafflesia(THREE, scene, kit, { ...F, sound, size: FLOWER_SIZE }), days = createDays(THREE, scene, kit);
   const person = (id, options) => createPerson(THREE, scene, kit, id, { ...L[id], sound, ...options });
   const nara = person('nara'), bimo = person('bimo', { cue: 'giggle' }), guide = person('guide'), scientist = person('scientist'), drummers = [person('rafi', { cue: 'tassa' }), person('yoga', { cue: 'tassa' })], bunda = person('bunda'), dika = person('dika', { cue: 'pew' }), ayu = person('ayu');
   const watchers = [scientist, bunda, dika, ayu], everyone = [nara, bimo, guide, ...drummers, ...watchers];

@@ -13,9 +13,10 @@ const LOBES = 5, FLIES = 12;
  * `flower.swarm` 0..1 brings the flies from the flower to `around` ({ x, y, z }).
  * `ground: false` leaves out the forest floor under it (the mound, vine and buds).
  */
-export function createRafflesia(THREE, scene, kit, { x, z, sound, ground = true }) {
+export function createRafflesia(THREE, scene, kit, { x, z, sound, ground = true, size = 1 }) {
   const { mesh, round, box, matte } = kit, red = matte(0xc8402c), deep = matte(0x9a2a24), pale = matte(0xf6c8a0), dark = matte(0x4a1420), brown = matte(0x5a3a2c), moss = matte(0x5a9a48), bark = matte(0x7a5a40);
   const object = addGroup(THREE, scene, 'Rafflesia', x, 0, z);
+  object.scale.setScalar(size);
   // A mossy mound with the host vine lying over it, and two small buds on the vine.
   if (ground) {
     mesh(round, moss, 0, -.12, -.1, 1.75, .5, 1.45, object); for (let i = 0; i < 9; i++) mesh(round, matte(i % 2 ? 0x6aac54 : 0x4c8a40), Math.sin(i * 2.4) * 1.35, .1, Math.cos(i * 2.4) * 1.05, .3, .16, .26, object);
@@ -57,7 +58,7 @@ export function createRafflesia(THREE, scene, kit, { x, z, sound, ground = true 
       for (let i = 0; i < 18; i++) { const u = (time * .22 + i / 18) % 1, a = i * 2.4 + time * .3, r = .15 + .8 * u; puffs.put(i, [Math.sin(a) * r, .95 + 2.3 * u, Math.cos(a) * r * .8 + .15], Math.max(.001, Math.sin(Math.PI * u) * .15 * smell)); }
       near = approach(near, flower.swarm, dt * .9); const to = smooth(near), { around } = flower, shown = smooth((flower.bloom - .6) * 2.5);
       for (let i = 0; i < FLIES; i++) {
-        const a = time * (1.5 + .2 * (i % 4)) * (i % 2 ? 1 : -1) + i * 1.7, r = .55 + .16 * (i % 5) + .5 * to, px = x + (around.x - x) * to + Math.sin(a) * r * (1 + .5 * to), py = 1.25 + (around.y - 1.25) * to + .28 * Math.sin(time * 2.3 + i * 2) + .06 * (i % 6), pz = z + .2 + (around.z - z - .2) * to + Math.cos(a) * r, k = Math.max(.001, shown);
+        const a = time * (1.5 + .2 * (i % 4)) * (i % 2 ? 1 : -1) + i * 1.7, r = (.55 + .16 * (i % 5)) * (size + (1 - size) * to) + .5 * to, px = x + (around.x - x) * to + Math.sin(a) * r * (1 + .5 * to), py = 1.25 * size + (around.y - 1.25 * size) * to + .28 * Math.sin(time * 2.3 + i * 2) + .06 * (i % 6), pz = z + .2 + (around.z - z - .2) * to + Math.cos(a) * r, k = Math.max(.001, shown);
         bodies.put(i, [px, py, pz], [.035 * k, .035 * k, .055 * k], [0, a + Math.PI / 2, 0]);
         for (const s of [-1, 1]) wings.put(i * 2 + (s > 0 ? 1 : 0), [px + s * .035, py + .035, pz], [.045 * k, .008 * k, .028 * k], [0, a, s * (.5 + .5 * Math.sin(time * 26 + i))]);
       }

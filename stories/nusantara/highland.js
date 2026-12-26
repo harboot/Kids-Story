@@ -2,10 +2,20 @@ import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 import { createSky } from './sky.js';
+import { createVillagers } from './villagers.js';
 
 // A village green in the highlands of Gayo, Aceh, on a misty morning: a wooden dance floor, a
 // great carved house (umah) on its many posts, coffee gardens, pines, ponies, and far below the
 // lake between the mountains.
+// More great houses of the village, round the green: [x, z, turned toward it].
+const HOUSES = Object.freeze([[-18.5, -12.5, .95], [17.5, -13.5, -.9], [-20.5, 9, 2.2], [20, 8, -2], [13, -21, -.5]]);
+// Where the villagers stand to watch: behind the dance floor and along both sides of the green.
+const CROWD = Object.freeze([
+  ...Array.from({ length: 12 }, (_, i) => [-2.6 + i * .86 + (i % 2) * .15, -7.2 - (i % 3) * .55]),
+  ...Array.from({ length: 10 }, (_, i) => [-4.4 + i * 1.25, -9.8 - (i % 2) * .7]),
+  [7.4, -4.6], [8.5, -3.5], [8, -1.4], [9.4, -.6], [7.6, -6.4], [9.8, -4.8],
+  [-8.6, -3.4], [-9.6, -4.6], [-8.2, -6.8], [-9.8, -7.6], [-8.4, .2], [-9.6, 1],
+]);
 export const HIGHLAND = Object.freeze({
   floor: Object.freeze({ x: 0, z: -2.9, width: 8.2, depth: 2.3, height: .62 }), house: Object.freeze({ x: .5, z: -16.2 }),
   coffee: Object.freeze([12.6, 1.6]), table: Object.freeze([5.4, .6]), pony: Object.freeze([-12.6, 3.4]), rooster: Object.freeze([5.7, 4.2]), pine: Object.freeze([-12.4, -6.4]), drums: Object.freeze([-6.4, 1.3]), bench: Object.freeze([-11.4, -1.6]),
@@ -22,6 +32,7 @@ export function highlandGround(x, z) {
   if (near(coffee, 2.2) || near(pony, 1.5)) return 2.2;
   if (near(table, 1) || near(drums, .9)) return 1.4;
   if (near(bench, 1.3)) return 2;
+  if (HOUSES.some(([px, pz]) => near([px, pz], 4.5))) return 7;
   return near(pine, 1.8) ? 9 : highlandHeight(x, z);
 }
 const PATH = [[-18, 5], [-9, 2.6], [-3, 1.6], [0, 1.4], [4, 2], [9, -1], [11, -9]], LAKE = Object.freeze({ x: -52, z: -10, rx: 21, rz: 30 });
@@ -51,7 +62,7 @@ export function createHighland(THREE, scene, kit, { sound = () => {} } = {}) {
   const PINES = 60, trunks = createInstances(THREE, scene, 'Pine trunks', drum(.13, .24, 4, 6).translate(0, 2, 0), lambert(THREE, 0x7a5a44), PINES), needles = createInstances(THREE, scene, 'Pine needles', new THREE.ConeGeometry(1, 1.9, 7), lambert(THREE, 0x2f7a54), PINES * 3);
   for (let i = 0; i < PINES; i++) { let a = hash2(i, 51) * TAU, r = 23 + 26 * hash2(i, 52), x = Math.sin(a) * r, z = Math.cos(a) * r; if (lake(x, z) < 1.25) { x += 34; z += 22; } const y = highlandHeight(x, z), k = .9 + .8 * hash2(i, 53); trunks.put(i, [x, y, z], k); for (let j = 0; j < 3; j++) needles.put(i * 3 + j, [x, y + (2.7 + j * 1.15) * k, z], [(1.35 - j * .33) * k, k, (1.35 - j * .33) * k], [0, i + j, 0]); }
   const bushes = createInstances(THREE, scene, 'Coffee bushes', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0x2f8a48), 90), cherries = createInstances(THREE, scene, 'Coffee cherries', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xd8302e), 270);
-  for (let i = 0; i < 90; i++) { const row = Math.floor(i / 15), a = .35 + (i % 15) * .19 + .03 * hash2(i, 61), r = 18 + row * 2.6, x = Math.sin(a) * r, z = Math.cos(a) * r, y = highlandHeight(x, z); bushes.put(i, [x, y + .6, z], [.85, .8, .85], [0, i, 0]); for (let j = 0; j < 3; j++) { const b = i + j * 2.1; cherries.put(i * 3 + j, [x + Math.sin(b) * .8, y + .5 + .25 * j, z + Math.cos(b) * .8], .1); } }
+  for (let i = 0; i < 90; i++) { const row = Math.floor(i / 15), a = .35 + (i % 15) * .19 + .03 * hash2(i, 61), r = 18 + row * 2.6, x = Math.sin(a) * r, z = Math.cos(a) * r, y = highlandHeight(x, z) - (HOUSES.some(([px, pz]) => Math.hypot(x - px, z - pz) < 5) ? 6 : 0); bushes.put(i, [x, y + .6, z], [.85, .8, .85], [0, i, 0]); for (let j = 0; j < 3; j++) { const b = i + j * 2.1; cherries.put(i * 3 + j, [x + Math.sin(b) * .8, y + .5 + .25 * j, z + Math.cos(b) * .8], .1); } }
   const spots = []; for (let i = 0; spots.length < 270; i++) { const a = hash2(i, 21) * TAU, r = 5.4 + 14 * Math.sqrt(hash2(i, 22)), x = Math.sin(a) * r, z = Math.cos(a) * r; if (distanceToPath(PATH, x, z) > 1 && highlandGround(x, z) < .3 && z > -11.4) spots.push([x, z]); }
   const grass = createInstances(THREE, scene, 'Grass', new THREE.ConeGeometry(.08, .5, 4).translate(0, .25, 0), lambert(THREE, 0x44984a), 170), violet = createInstances(THREE, scene, 'Violet flowers', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xa07ae0), 50), white = createInstances(THREE, scene, 'White flowers', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xfff4e4), 50), hearts = createInstances(THREE, scene, 'Flower hearts', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xf6c83a), 100);
   const nod = time => spots.forEach(([x, z], i) => { const lean = .14 * Math.sin(time * 1.7 + x * .5 + z * .3); if (i < 170) { grass.put(i, [x, 0, z], .7 + .7 * hash2(i, 31), [lean, hash2(i, 32) * 6, 0]); return; } const j = i - 170, y = .26 + .16 * hash2(i, 33); (j < 50 ? violet : white).put(j % 50, [x + lean * .3, y, z], [.13, .06, .13]); hearts.put(j, [x + lean * .3, y + .05, z], .05); });
@@ -126,8 +137,20 @@ export function createHighland(THREE, scene, kit, { sound = () => {} } = {}) {
   });
   const [bx, bz] = HIGHLAND.bench, bench = addGroup(THREE, scene, 'Bench', bx, 0, bz, 1.5); mesh(box, oak, 0, .44, 0, 1.9, .08, .65, bench); for (const x of [-.8, .8]) mesh(box, wood, x, .21, 0, .1, .42, .55, bench); mesh(drum(.085, .065, .12, 10), cream, .65, .54, .05, 1, 1, 1, bench);
 
+  // The other great houses, each on its posts, with its steps and its carved gable.
+  for (const [i, [x, z, yaw]] of HOUSES.entries()) {
+    const home = addGroup(THREE, scene, 'Gayo house', x, highlandHeight(x, z), z, yaw), wide = 6.4 + (i % 2) * 1.2;
+    for (let a = 0; a < 5; a++) for (const b of [-1.6, 0, 1.6]) mesh(drum(.15, .17, 1.8, 6), wood, -wide / 2 + .3 + a * (wide - .6) / 4, .8, b, 1, 1, 1, home);
+    mesh(box, oak, 0, 1.8, 0, wide + .5, .2, 4.3, home); mesh(box, i % 2 ? oak : matte(0x8a5a34), 0, 2.9, 0, wide, 2, 3.7, home);
+    gable(home, 3.9, wide + 1.2, 4.8, 2.3, i % 2 ? 0x5a4a48 : 0x4a3a40);
+    carving(home, 0, 2.25, 1.88, wide - .3, 14, .17); carving(home, 0, 3.6, 1.88, wide - .3, 14, .17);
+    mesh(box, dark, -wide / 4, 2.75, 1.87, .9, 1.45, .05, home); for (const s of [.08, .34]) mesh(box, red, wide * s, 3, 1.87, .7, .8, .05, home);
+    for (let k = 0; k < 5; k++) mesh(box, oak, -wide / 4, 1.7 - k * .36, 2.3 + k * .3, 1.3, .1, .36, home);
+  }
+  const crowd = createVillagers(THREE, scene, CROWD, { focus: [f.x, f.z], ground: highlandHeight });
+
   let time = 0;
-  const draw = () => { sky.draw(time); drift(time); nod(time); fly(time); wave(time); boats.forEach((boat, i) => { boat.position.y = -4 + .08 * Math.sin(time + i); boat.rotation.z = .04 * Math.sin(time * .8 + i); }); };
+  const draw = () => { crowd(time); sky.draw(time); drift(time); nod(time); fly(time); wave(time); boats.forEach((boat, i) => { boat.position.y = -4 + .08 * Math.sin(time + i); boat.rotation.z = .04 * Math.sin(time * .8 + i); }); };
   draw();
   return { targets: props.targets, update(dt) { time += Math.max(0, dt); props.update(dt); draw(); }, reset() { time = 0; props.reset(); draw(); } };
 }

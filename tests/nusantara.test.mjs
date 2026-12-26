@@ -138,16 +138,16 @@ test('bengkulu: the bud opens into a wide flower, Bimo sniffs it and holds his n
   const wrist = () => { scene.scene.updateMatrixWorld(true); return bimo.getObjectByName('rightWrist').getWorldPosition(p).y; };
   let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(4.3); assert.ok(home(nara, B.nara) && width() < 1.5, `a bud, ${width().toFixed(2)} wide`);
-    to(6.5); assert.ok(sky.visible); to(9); assert.ok(home(bimo, B.bimo) && !sky.visible && width() > 2.1 && width() < 2.8, `a flower, ${width().toFixed(2)} wide`);
-    to(10.8); assert.ok(bimo.position.z < 0, 'Bimo is at the flower'); to(12.7); assert.ok(home(bimo, B.bimo) && wrist() > 1.15, 'a hand on his nose');
+    t = 0; to(4.3); assert.ok(home(nara, B.nara) && width() < 2.25, `a bud, ${width().toFixed(2)} wide`);
+    to(6.5); assert.ok(sky.visible); to(9); assert.ok(home(bimo, B.bimo) && !sky.visible && width() > 3.2 && width() < 4.2, `a flower, ${width().toFixed(2)} wide`);
+    to(10.8); assert.ok(bimo.position.z < .4, 'Bimo is at the flower'); to(12.7); assert.ok(home(bimo, B.bimo) && wrist() > 1.15, 'a hand on his nose');
     to(R.settle + .8); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && wrist() < 1);
     scene.reset();
   }
   t = 0; run(R.settle + 1);
-  for (const [id, { plan, end }] of Object.entries(BENGKULU_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(2.15); if (id === 'again') assert.ok(width() < 1.5, 'closed again'); if (id === 'measure') assert.ok(nara.position.z < 0); run(end); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && width() > 2.1); }
+  for (const [id, { plan, end }] of Object.entries(BENGKULU_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(2.15); if (id === 'again') assert.ok(width() < 2.25, 'closed again'); if (id === 'measure') assert.ok(nara.position.z < .4); run(end); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && width() > 2.1); }
   assert.equal(target('nara').cinematic(), BENGKULU_STORIES.again.plan, 'and round again');
-  target('bimo').onTap({}); run(1.6); assert.ok(bimo.position.z < 0); run(BIMO_SNIFF.end); assert.ok(home(bimo, B.bimo));
+  target('bimo').onTap({}); run(1.6); assert.ok(bimo.position.z < .4); run(BIMO_SNIFF.end); assert.ok(home(bimo, B.bimo));
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });

@@ -14,7 +14,7 @@ const PATH = [[-20, 8], [-11, 3.6], [-4.4, 2.4], [0, 1.7], [5, 2.2], [10, 5], [1
 export const forestHeight = (x, z) => { const out = Math.max(0, Math.hypot(x, z) - 21); return .2 * out * Math.min(1, out / 6); };
 export function forestGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r, { flower } = FOREST;
-  if (near([flower.x, flower.z], 1.9)) return 2;
+  if (near([flower.x, flower.z], 2.8)) return 2.7;
   if (FOREST.dols.some(spot => near(spot, .95))) return 1.5;
   if (near(FOREST.hornbill, .9)) return 2.3;
   if (near(FOREST.elephant, 2.2)) return 3;
@@ -36,7 +36,7 @@ export function createRainforest(THREE, scene, kit, { sound = () => {} } = {}) {
     } }));
   // The giants: grey trunks on buttress roots, crowns high above, lianas between them.
   const TREES = 46, spots = [];
-  for (let i = 0; spots.length < TREES; i++) { const a = hash2(i, 11) * TAU, r = 17.5 + 22 * hash2(i, 12), x = Math.sin(a) * r, z = Math.cos(a) * r; if (distanceToPath(STREAM, x, z) > 2.4 && distanceToPath(PATH, x, z) > 2 && Math.hypot(x - FOREST.falls[0], z - FOREST.falls[1]) > 6.5 && Math.hypot(x - FOREST.house[0], z - FOREST.house[1]) > 7 && spots.every(([px, pz]) => Math.hypot(x - px, z - pz) > 3)) spots.push([x, z]); if (i > 4000) break; }
+  for (let i = 0; spots.length < TREES; i++) { const a = hash2(i, 11) * TAU, r = 17.5 + 22 * hash2(i, 12), x = Math.sin(a) * r, z = Math.cos(a) * r; if (distanceToPath(STREAM, x, z) > 2.4 && distanceToPath(PATH, x, z) > 2 && Math.hypot(x - FOREST.falls[0], z - FOREST.falls[1]) > 11 && Math.hypot(x - FOREST.house[0], z - FOREST.house[1]) > 7 && spots.every(([px, pz]) => Math.hypot(x - px, z - pz) > 3)) spots.push([x, z]); if (i > 4000) break; }
   const trunks = createInstances(THREE, scene, 'Giant trunks', drum(.42, .72, 13, 8).translate(0, 6.5, 0), lambert(THREE, 0x9a846c), TREES), roots = createInstances(THREE, scene, 'Buttress roots', new THREE.ConeGeometry(.75, 3.4, 3).translate(0, 1.6, 0), lambert(THREE, 0x8a745e), TREES * 4), crowns = createInstances(THREE, scene, 'Crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0x3a9450), TREES * 3), light = createInstances(THREE, scene, 'Sunny crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0x74bc58), TREES * 2);
   spots.forEach(([x, z], i) => {
     const k = .85 + .5 * hash2(i, 13), y = forestHeight(x, z), top = y + 12.4 * k; trunks.put(i, [x, y - .2, z], k); for (let j = 0; j < 4; j++) { const a = j * TAU / 4 + i; roots.put(i * 4 + j, [x + Math.sin(a) * .62 * k, y - .1, z + Math.cos(a) * .62 * k], [k * .35, k, k], [0, a, 0]); }
@@ -67,14 +67,28 @@ export function createRainforest(THREE, scene, kit, { sound = () => {} } = {}) {
     for (let i = 0; i < 50; i++) { const u = (time * .04 + hash2(i, 55)) % 1; dust.put(i, [14 * hash2(i, 53) - 7 + .4 * Math.sin(time * .5 + i), 5 - 4.6 * u, 12 * hash2(i, 54) - 7], Math.sin(Math.PI * u) + .01); }
   };
 
-  // The waterfall: a mossy cliff, streaks of water that run down it, and foam.
+  // The waterfall: a forested mountain with a gorge, where the water falls twice, to a ledge
+  // and then into the pool.
   const [fx, fz] = FOREST.falls;
   prop('waterfall', 'Waterfall', [fx, fz], -.35, { y: 3.6, radius: 3 }, 'splash', object => {
-    for (const [x, y, z, w, h, d] of [[-2.8, 3.2, -.6, 2.8, 6.6, 2.6], [2.9, 3, -.7, 2.8, 6.2, 2.6], [0, 3.4, -1.5, 3.4, 7, 1.6], [-4.3, 1.6, 0, 2, 3.4, 2], [4.4, 1.4, -.1, 1.9, 3, 2]]) { mesh(new THREE.DodecahedronGeometry(.62, 0), rock, x, y, z, w, h * .8, d, object); mesh(round, leafy, x, y + h * .47, z, w * .55, .4, d * .55, object); }
-    mesh(box, matte(0x8adcec), 0, 3.4, -.35, 2.1, 6.4, .3, object); mesh(drum(2.3, 2.5, .24, 16), matte(0x7ad4e4), 0, .1, 1.2, 1, 1, 1, object);
-    for (let i = 0; i < 7; i++) mesh(new THREE.DodecahedronGeometry(.42, 0), rock, Math.sin(i * .5 - 1.5) * 2.7, .2, 1.2 + Math.cos(i * .5 - 1.5) * 2.2 - .4, 1, .8, 1, object);
-    const streaks = Array.from({ length: 14 }, (_, i) => { const one = addGroup(THREE, object, 'Water streak', -.95 + (i * .37) % 1.9, 0, -.17); mesh(box, matte(i % 3 ? 0xeafcff : 0xb4ecf6), 0, 0, 0, .1, .9, .04, one); return one; }), foam = Array.from({ length: 8 }, (_, i) => { const one = addGroup(THREE, object, 'Foam', -1.05 + i * .3, .3, .1); mesh(round, cream, 0, 0, 0, .28, .22, .28, one); return one; });
-    return (amount, time, phase) => { streaks.forEach((one, i) => { one.position.y = 6.2 - ((time * 2.6 + i * 1.7) % 5.8); }); foam.forEach((one, i) => { one.position.y = .28 + (.08 + .5 * amount) * Math.abs(Math.sin(phase * .6 + i)); one.scale.setScalar(1 + .15 * Math.sin(time * 5 + i) + .7 * amount); }); };
+    object.add(mountain(THREE));
+    const block = (w, h, d, x, y, z, tint) => mesh(box, matte(tint), x, y, z, w, h, d, object);
+    // The two steps of the gorge, dark wet rock with a lip at the top of each.
+    block(3.4, 3.2, 2.2, 0, 1.6, -1.3, 0x66726c); block(3.4, 6.4, 3, 0, 3.2, -3.9, 0x5e6a66);
+    for (const s of [-1, 1]) for (const [x, y, z, r] of [[1.75, .5, .1, .8], [1.85, 1.9, -.4, .65], [1.7, 3.2, -.9, .6], [1.9, 4.7, -2, .75], [1.7, 6.3, -2.6, .7]]) mesh(new THREE.DodecahedronGeometry(1, 0), y % 1 > .4 ? rock : matte(0x6e7a70), s * x, y, z, r, r * .9, r, object).rotation.set(y, s * x, z);
+    for (const [x, y, z, w] of [[-1.25, 3.25, -.45, .8], [1.3, 3.25, -.7, .7], [-1.3, 6.45, -2.6, .75], [1.25, 6.45, -2.7, .8]]) mesh(round, leafy, x, y, z, w, .2, .55, object);
+    // Water: the top stream, the high fall, the ledge, the low fall and the pool.
+    const water = matte(0x8adcec);
+    mesh(box, water, 0, 6.42, -3.3, 1.5, .08, 1.9, object); mesh(box, water, 0, 4.82, -2.33, 1.5, 3.25, .16, object);
+    mesh(box, water, 0, 3.22, -1.25, 2, .08, 2.2, object); mesh(box, water, 0, 1.65, -.12, 2.1, 3.2, .16, object);
+    mesh(drum(2.3, 2.5, .24, 16), matte(0x7ad4e4), 0, .1, 1.4, 1, 1, 1, object);
+    for (let i = 0; i < 9; i++) mesh(new THREE.DodecahedronGeometry(.42, 0), rock, Math.sin(i * .42 - 1.7) * 2.7, .18, 1.2 + Math.cos(i * .42 - 1.7) * 2.2 - .3, 1, .7, 1, object).rotation.y = i;
+    const streaks = Array.from({ length: 18 }, (_, i) => { const low = i < 11, one = addGroup(THREE, object, 'Water streak', (low ? -.95 : -.65) + (i * .37) % (low ? 1.9 : 1.3), 0, low ? -.01 : -2.22); mesh(box, matte(i % 3 ? 0xeafcff : 0xb4ecf6), 0, 0, 0, .09, .7, .04, one); return { one, low }; });
+    const foam = Array.from({ length: 12 }, (_, i) => { const low = i < 8, one = addGroup(THREE, object, 'Foam', (low ? -1 : -.6) + (low ? i * .29 : (i - 8) * .4), low ? .28 : 3.34, (low ? .25 : -1.95) + .2 * (i % 3)); mesh(round, cream, 0, 0, 0, .25, .19, .25, one); return { one, low }; });
+    return (amount, time, phase) => {
+      streaks.forEach(({ one, low }, i) => { one.position.y = (low ? 2.85 : 6.05) - ((time * 2.4 + i * .7) % (low ? 2.4 : 2.3)); });
+      foam.forEach(({ one, low }, i) => { one.position.y = (low ? .28 : 3.34) + (.06 + (low ? .5 : .2) * amount) * Math.abs(Math.sin(phase * .6 + i)); one.scale.setScalar(1 + .12 * Math.sin(phase * .5 + i * 2)); });
+    };
   });
   // A young Sumatran elephant: it lifts its trunk and sprays water.
   prop('elephant', 'Little elephant', FOREST.elephant, -1.75, { y: 1.3, radius: 1.6 }, 'elephant', object => {
@@ -136,4 +150,41 @@ export function createRainforest(THREE, scene, kit, { sound = () => {} } = {}) {
   const draw = () => { sky.draw(time); sway(time); fly(time); };
   draw();
   return { targets: props.targets, update(dt) { time += Math.max(0, dt); props.update(dt); draw(); }, reset() { time = 0; props.reset(); draw(); } };
+}
+
+/** The mountain round the falls, in the falls' own space: faceted rock, green above, open in the middle for the gorge. */
+function mountain(THREE) {
+  const group = new THREE.Group(), flat = color => lambert(THREE, color);
+  group.name = 'Waterfall mountain';
+  // Each side of the gorge: a steep face that climbs to a peak and falls away to the back.
+  for (const s of [-1, 1]) {
+    const across = 16, deep = 14, plane = new THREE.PlaneGeometry(1, 1, across, deep), at = plane.attributes.position;
+    for (let i = 0; i < at.count; i++) {
+      const u = at.getX(i) + .5, v = .5 - at.getY(i), x = 1.6 + 7.4 * u, z = .5 - 8 * v;
+      const peak = (s < 0 ? 10.2 : 8.8) * (1 - .9 * Math.abs(u - .28) ** 1.5) * (u > .82 ? (1 - u) / .18 : 1);
+      const rise = Math.min(1, v / .42) ** .65, fall = v > .62 ? Math.max(0, (1 - v) / .38) : 1, rough = hash2(i, s > 0 ? 81 : 82);
+      const inner = u < .01 || v < .01 || v > .99 || u > .99;
+      at.setXYZ(i, s * (x + (inner ? 0 : .35 * (rough - .5))), v < .01 || v > .99 || u > .99 ? -.2 : Math.max(-.2, peak * rise * fall + 1.1 * (rough - .5)), z + (inner ? 0 : .5 * (hash2(i, 83) - .5)));
+    }
+    let geometry = plane.toNonIndexed();
+    const points = geometry.attributes.position, colors = [], color = new THREE.Color();
+    for (let i = 0; i < points.count; i += 3) {
+      const y = (points.getY(i) + points.getY(i + 1) + points.getY(i + 2)) / 3, pick = hash2(i, 84);
+      color.setHex(pickTone(y > 6.2 ? [0x3f8c46, 0x4a9a4c, 0x357c42] : y > 3 && pick > .62 ? [0x5a9a48, 0x6aac54] : [0x7e8a82, 0x8a968c, 0x6e7a74, 0x747c72], hash2(i, 85)));
+      for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const side = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+    side.name = 'Mountain side';
+    group.add(side);
+  }
+  // Forest on the shoulders of the mountain.
+  const crowns = createInstances(THREE, group, 'Mountain trees', new THREE.IcosahedronGeometry(1, 0), flat(0x2f7a44), 46);
+  for (let i = 0; i < 46; i++) {
+    const s = i % 2 ? 1 : -1, x = s * (2.3 + 5.6 * hash2(i, 86)), v = .36 + .34 * hash2(i, 87), u = (Math.abs(x) - 1.6) / 7.4;
+    const peak = (s < 0 ? 10.2 : 8.8) * (1 - .9 * Math.abs(u - .28) ** 1.5) * (u > .82 ? (1 - u) / .18 : 1), k = .45 + .4 * hash2(i, 88);
+    crowns.put(i, [x, peak * Math.min(1, v / .42) ** .65 * (v > .62 ? (1 - v) / .38 : 1) + k * .3, .5 - 8 * v], [k, k * 1.2, k], [0, i, 0]);
+  }
+  return group;
 }
