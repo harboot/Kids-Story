@@ -8,6 +8,7 @@ import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { WAREHOUSE_POSE } from './camera.js';
 import { createCarrier, createGift, createPod } from './carrier.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
@@ -81,7 +82,7 @@ export const WAREHOUSE_INTRO = Object.freeze({
 export const RAKA_VIEW = rakaView(WAREHOUSE_LAYOUT.raka);
 
 export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, framing: { far: FAR }, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x33415f, hemisphere: [0xdce8ff, 0x6a7290, 2.3], sun: { color: 0xffefd0, intensity: 1.7, position: [-3, 9, 6] } });
   const sound = createStorySound(audio);

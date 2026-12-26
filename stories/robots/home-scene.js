@@ -10,6 +10,7 @@ import { closeUps } from './close-ups.js';
 import { HOME_POSE } from './camera.js';
 import { createCat } from './cat.js';
 import { SPOTS, createRoomFriends } from './friends.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
@@ -92,7 +93,7 @@ export const EDGE_STOP = Object.freeze([-5.75, -1.6]);
 export const RAKA_VIEW = rakaView(HOME_LAYOUT.raka);
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, framing: { far: FAR }, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xffdcb0, hemisphere: [0xfff6ea, 0xb89478, 2.2], sun: { color: 0xffe6bc, intensity: 1.8, position: [-3, 8, 7] } });
   const sound = createStorySound(audio);

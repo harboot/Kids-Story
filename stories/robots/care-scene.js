@@ -9,6 +9,7 @@ import { closeUps } from './close-ups.js';
 import { CARE_POSE } from './camera.js';
 import { SEAT, createChild } from './child.js';
 import { createFox } from './fox.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -48,7 +49,7 @@ export const CARE_INTRO = Object.freeze({
 });
 
 export function createCareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, orbitGround: careGround, renderScene: scene, intro: CARE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, framing: { far: FAR }, orbitGround: careGround, renderScene: scene, intro: CARE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x4a5670, hemisphere: [0xfff2e0, 0xa88878, 2.2], sun: { color: 0xffd9a8, intensity: 1.7, position: [-3, 8, 6] } });
   const sound = createStorySound(audio);

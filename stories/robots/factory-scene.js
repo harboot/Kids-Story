@@ -11,6 +11,7 @@ import { FACTORY_POSE } from './camera.js';
 import { DOOR, PAINTS, createCar, createDoor } from './car.js';
 import { createFactoryFriends } from './factory-friends.js';
 import { BELT, createFactory } from './factory.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { clamp01, createKit, lerp } from './props.js';
@@ -70,7 +71,7 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const RAKA_VIEW = rakaView(FACTORY_LAYOUT.raka);
 
 export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, framing: { far: FAR }, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xdbeaf4, hemisphere: [0xf4faff, 0x8a94a8, 2.2], sun: { color: 0xfff0d0, intensity: 1.7, position: [3, 9, 6] } });
   const sound = createStorySound(audio);

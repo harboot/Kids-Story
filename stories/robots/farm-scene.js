@@ -9,6 +9,7 @@ import { closeUps } from './close-ups.js';
 import { FARM_POSE } from './camera.js';
 import { createFarmFriends } from './farm-friends.js';
 import { createFarm } from './farm.js';
+import { FAR } from './horizon.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { PICKER, RACK, createBed, createBerry, createFarmRobot, createStalk } from './picker.js';
@@ -59,7 +60,7 @@ export function basketSpot(slot, x, z, yaw, out = []) {
 }
 
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, orbitGround: farmGround, renderScene: scene, intro: FARM_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, framing: { far: FAR }, orbitGround: farmGround, renderScene: scene, intro: FARM_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f7, hemisphere: [0xf4fbff, 0xa8c890, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [4, 9, 6] } });
   const sound = createStorySound(audio);
