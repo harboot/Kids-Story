@@ -4,7 +4,7 @@
 /** A game lasts at least this long (a shorter one plays slower), so that it is clear to see. */
 export const SHOT = Object.freeze({ shortest: 10 });
 const SPOTS = {
-  home: { distance: 4.4, rise: 2.4, low: 3.8, plays: {
+  home: { distance: 4.4, rise: 0.9, low: 3.6, plays: {
     trail: { angle: 0.1, path: [[-2.2,0.6,-2.1],[-1,0.6,-1.2],[0.2,0.6,0.9],[-1.6,0.6,2.3],[-2.2,0.6,0],[-1.4,0.6,-1.1],[-2.3,0.6,-2.1],[-2.4,0.6,-2.2]] },
     chair: { angle: 0.1, path: [[-2.2,0.6,-2.1],[-0.8,0.6,-2.1],[0.6,0.6,-0.7],[3.6,0.6,-1.4],[2.9,0.6,-4.5],[0,0.6,-3.8],[-1.2,0.6,-1.8],[-2.4,0.6,-2.2],[-2.4,0.6,-2.2]] },
     edge: { angle: 0.6, path: [[-2.5,0.6,-1.4],[-2.8,0.6,3.7],[-5.8,0.8,1.5],[-5.8,1.1,-1.6],[-5.5,1.1,-1.6],[-5.8,1.1,-1.6],[-5.8,1,0.7],[-4.6,0.6,4.4],[-2.8,0.6,0.8],[-2.4,0.6,-2.1],[-2.4,0.6,-2.2]] },
@@ -57,11 +57,14 @@ const SPOTS = {
 };
 
 /** The camera plans of a scene's games, and how fast each game runs (`pace`). */
+/** How much nearer than the measured distances the games are filmed (user: closer to the robot). */
+const NEAR = .75;
+
 export function closeUps(scene, plays) {
   const { distance, rise, low, plays: shots } = SPOTS[scene], plans = {}, pace = {};
   for (const [name, { angle, path, low: over = low }] of Object.entries(shots)) {
     const { end } = plays[name], fast = Math.min(1, end / SHOT.shortest), duration = end / fast + .1;
-    const key = (t, [x, y, z], turn) => Object.freeze({ t, look: [x, y, z], angle: angle + turn, distance, height: Math.max(rise, over - y) });
+    const key = (t, [x, y, z], turn) => Object.freeze({ t, look: [x, y, z], angle: angle + turn, distance: distance * NEAR, height: Math.max(rise, over - y) });
     const keys = [key(1.2, path[0], .06)];
     path.forEach((at, i) => { const t = (i + 1) / fast; if (t >= keys.at(-1).t + 1 && t <= duration - 1.4) keys.push(key(+t.toFixed(2), at, .06 - .12 * t / duration)); });
     plans[name] = Object.freeze({ duration, fromPose: true, absolute: true, keys: Object.freeze(keys) });

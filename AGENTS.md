@@ -117,6 +117,9 @@ The Three Little Pigs is the example to match).
 - An interior has a world outside: real openings (windows, a door, the open front) with land,
   trees or a street beyond them, also where a turned camera sees past the walls.
   Build it with `core/outside.js` (`wallWithHoles`, `createOutside`).
+- A room being tidied for a camera that turns all the way round (user, 2026-12-26, Robots scene 1
+  first) is different: four finished walls, the camera always inside and under the ceiling, a small
+  world only as far as its windows show. It is listed in the test's `CLOSED` list.
 - A camera limited to the front (`turnLimit`) is for interiors and never a reason to leave
   the surroundings out.
 - Scenery stays out of the camera's way (the scene's ground function) and is cheap: instanced

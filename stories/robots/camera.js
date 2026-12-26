@@ -1,5 +1,5 @@
-/** The normal pose of the living room: the camera looks down on the cleaning robot and its dock. */
-export const HOME_POSE = Object.freeze({ position: Object.freeze([-1.7, 5.3, 6.8]), target: Object.freeze([-2.4, .8, -2.2]), turnLimit: .35, lookUpLimit: 55 });
+/** The living room: near the cleaning robot and its dock, turning all the way round, never above the ceiling. */
+export const HOME_POSE = Object.freeze({ position: Object.freeze([-2.1, 3.9, 2.2]), target: Object.freeze([-2.4, .8, -2.2]), lookUpLimit: 45, tiltUp: 0 });
 /** The factory: a little higher and farther, to see the whole arm over the car. */
 export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.5, 7]), target: Object.freeze([0, 2, -3]), turnLimit: .3, lookUpLimit: 55 });
 /** The warehouse: higher, so that the robots' ways between the shelves can be seen. */
