@@ -39,6 +39,10 @@ const DEEP = theme(4, [Am, F, C, G, Am, F, G, C],
 const SEARCH = theme(4, [Am, Am, F, G, C, F, G, C],
   '69:.5 -:.5 72:.5 -:.5 76 72 | 69:.5 72:.5 76 81:2 | 77:.5 -:.5 81:.5 -:.5 84 81 | 79:1.5 74:.5 71:2 | 76 79 84:2 | 81:.5 84:.5 89 84:2 | 83 79 74 79 | 84:3 -:1');
 
+// Mars: wide open, curious steps over a new world.
+const PLANET = theme(4, [C, F, C, G, Am, F, G, C],
+  '72:2 79:2 | 77:1.5 81:.5 84:2 | 79:1 76:1 84:1 79:1 | 83:3 -:1 | 81:2 76:1 72:1 | 77:1 81:1 89:2 | 86:1 83:1 79:1 74:1 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -95,5 +99,12 @@ export const MUSIC = Object.freeze({
     play(SEARCH, lead('flute', .34), ripple('harp', .22), bass(.4)),
     play(TOBO, lead('clarinet', .36), strum(.22), bass(.4)),
     play(SEARCH, lead('glockenspiel', .28), second('clarinet', .14), plucks(.22), bass(.42), twinkle(.08)),
+  ] }),
+  mars: piece({ beat: .36, sections: [
+    play(PLANET, lead('clarinet', .36), ripple('harp', .24), bass(.4)),
+    play(TOBO, lead('pizzicato', .58), strum(.22), bass(.4), blocks(.08)),
+    play(PLANET, lead('flute', .34), plucks(.22), pad(.12), bass(.4)),
+    play(TOBO, lead('clarinet', .36), ripple('guitar', .2), bass(.4), shaker(.08)),
+    play(PLANET, lead('glockenspiel', .28), second('flute', .12), plucks(.2), bass(.4), twinkle(.08)),
   ] }),
 });

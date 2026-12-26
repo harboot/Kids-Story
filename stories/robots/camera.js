@@ -14,3 +14,5 @@ export const CARE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 7.8])
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.4, 6, 14.4]), target: Object.freeze([-.4, 3.8, -1]), turnLimit: .45, lookUpLimit: 55 });
 /** The yard after the storm, looked at from above the fallen shed's front. */
 export const RESCUE_POSE = Object.freeze({ position: Object.freeze([.6, 6.6, 10]), target: Object.freeze([0, .7, -.6]), turnLimit: .55, lookUpLimit: 60 });
+/** Mars, with the control room on Earth in the front-left corner. */
+export const MARS_POSE = Object.freeze({ position: Object.freeze([-.6, 6.2, 12.6]), target: Object.freeze([-1.2, .9, .2]), turnLimit: .5, lookUpLimit: 55 });

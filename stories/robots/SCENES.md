@@ -66,10 +66,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `snake.js`: robot ular (tiap ruas mengikuti jalur `makePath`) dan anak kucing. `ruins.js`: gudang roboh, celah, tiang, pipa, pita.
 - Tidak ada orang terluka; Raka dan penyelamat di belakang pita. Ular tidak menembus tiang, pipa, dinding celah, atau orang (diuji tiap frame).
 
+### Scene 9: The Robot on Mars (`mars`)
+
+- `rover.js`: robot enam roda (rancangan sendiri). `mars.js`: Mars dan ruang kendali di Bumi (pojok kiri depan); Raka dan Tobo tetap di Bumi.
+- Di Mars, Tobo hanya muncul sebagai bayangan khayalan tembus pandang (`createDream`). Matahari terbenam di Mars berwarna kebiruan.
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Scene 9: `ar-rover.js`, robot Mars. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 9 sampai 10 dan Cerita Lengkap.
+- Scene 10 dan Cerita Lengkap.

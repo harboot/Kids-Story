@@ -2,7 +2,7 @@
 export default Object.freeze({
   title: 'Mengenal Ragam Jenis Robot',
   canvasLabel: 'Cerita interaktif 3D Mengenal Ragam Jenis Robot',
-  ar: { home: { character: 'robot pembersih', place: 'Taruh Robot' }, factory: { character: 'lengan robot', place: 'Taruh Lengan Robot' }, warehouse: { character: 'robot gudang', place: 'Taruh Robot Gudang' }, farm: { character: 'robot petani', place: 'Taruh Robot Petani' }, drone: { character: 'drone pengantar', place: 'Taruh Drone' }, friend: { character: 'robot peluk', place: 'Taruh Robot Peluk' }, ocean: { character: 'robot penyelam', place: 'Taruh Robot Penyelam' }, rescue: { character: 'robot ular', place: 'Taruh Robot Ular' } },
+  ar: { home: { character: 'robot pembersih', place: 'Taruh Robot' }, factory: { character: 'lengan robot', place: 'Taruh Lengan Robot' }, warehouse: { character: 'robot gudang', place: 'Taruh Robot Gudang' }, farm: { character: 'robot petani', place: 'Taruh Robot Petani' }, drone: { character: 'drone pengantar', place: 'Taruh Drone' }, friend: { character: 'robot peluk', place: 'Taruh Robot Peluk' }, ocean: { character: 'robot penyelam', place: 'Taruh Robot Penyelam' }, rescue: { character: 'robot ular', place: 'Taruh Robot Ular' }, mars: { character: 'robot Mars', place: 'Taruh Robot Mars' } },
   scenes: {
     home: { title: 'Robot Pembersih',
       text: 'Bip, halo! Tobo robot baru, tetapi robot jenis apa, ya? Wrrr, robot pembersih melahap semua remah!' },
@@ -20,5 +20,7 @@ export default Object.freeze({
       text: 'Turun, turun, turun ke laut yang gelap. Robot penyelam menyalakan lampunya: klik! Senyum, gurita!' },
     rescue: { title: 'Robot Ular',
       text: 'Meong! Siapa yang terjebak di sana? Robot ular meliuk lewat celah sempit dan menemukan anak kucing.' },
+    mars: { title: 'Robot di Mars',
+      text: 'Belum ada manusia di Mars, tetapi robot sudah bekerja di sana! Enam rodanya melintasi pasir merah untuk mengambil contoh batu.' },
   },
 });
