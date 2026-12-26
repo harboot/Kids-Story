@@ -152,6 +152,17 @@ code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 
+## Production bundling
+
+Every deploy mode runs `node scripts/bundle-site.mjs "$site"` on the disposable
+GitHub Pages archive before stamping the service worker and collecting status
+(user, 2026-12-26). Keep development files separate; never commit generated bundles.
+Use lazy story entries and shared hashed chunks; keep Three.js, thumbnail and image
+paths stable. Use `core/site-url.js` for app-relative assets and Workers in modules
+that can move into a bundle. Keep status music entries and the score Worker working.
+Install the pinned esbuild dependency with `npm ci`; test the published layout with
+`tests/bundle-site.test.mjs`.
+
 ## Testing
 
 Tests use `node --test` (Node.js 22). After changing any runtime file, run

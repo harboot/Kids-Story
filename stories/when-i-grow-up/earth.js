@@ -1,3 +1,4 @@
+import { siteUrl } from '../../core/site-url.js';
 import { addGroup } from '../../core/geometry.js';
 
 // The Earth of scene 10, far below the station: real continents, deserts, ice and mountains
@@ -44,7 +45,7 @@ export function createEarth(THREE, scene) {
   let waiting = 2, wanted = 0;
   if (typeof document !== 'undefined') for (const [key, file, color] of [['dayMap', './earth-day.webp', true], ['infoMap', './earth-info.webp', false]]) {
     // Also kept on the material itself, so the scene loader disposes the picture with the scene.
-    const texture = material[key] = new THREE.TextureLoader().load(new URL(file, import.meta.url).href, () => { waiting -= 1; if (!waiting) wanted = 1; });
+    const texture = material[key] = new THREE.TextureLoader().load(siteUrl('./stories/when-i-grow-up/' + file.slice(2)), () => { waiting -= 1; if (!waiting) wanted = 1; });
     texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 4; if (color) texture.colorSpace = THREE.SRGBColorSpace;
     uniforms[key].value = texture;
   }

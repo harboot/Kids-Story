@@ -128,6 +128,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - name: Install pinned bundler
+        run: npm ci
       - name: Package the site
         shell: bash
         run: |
@@ -139,8 +141,10 @@ jobs:
           mkdir -p "$site"
           # Only files tracked on main are published; dev-only folders are left out.
           git archive HEAD | tar -x -C "$site"
+          node scripts/bundle-site.mjs "$site"
           node scripts/stamp-release.mjs "$site"
           rm -rf "$site/.github" "$site/tests" "$site/scripts" "$site/node_modules"
+          rm -f "$site/package.json" "$site/package-lock.json"
           # Last: it measures the files as they are published (status.html shows the figures).
           node scripts/build-status.mjs "$site"
           echo "Published files:"

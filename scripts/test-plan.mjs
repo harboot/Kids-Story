@@ -14,7 +14,7 @@ import { storyMetadata } from '../stories/catalog.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto', 'stories'];
 // Fast checks of the site as a whole; every quick test includes them.
-const ALWAYS = ['tests/core-copy.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
+const ALWAYS = ['tests/core-copy.test.mjs', 'tests/bundle-site.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
 // One test machine takes this many stories, in the order of Choose Story (user, 2026-12-25).
 export const STORIES_PER_PART = 10;
 
