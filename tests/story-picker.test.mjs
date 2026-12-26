@@ -42,7 +42,7 @@ test('category arrows filter, wrap both ways, retain selection, and never open a
   const gallery = createStoryGallery({ list, previous, next, label, stories: {...stories, hidden: { ...stories['abc-land'], hidden: true }},
     current: () => 'abc-land', select: id => selected.push(id) });
   const check = (category, name) => {
-    assert.equal(label.textContent, name);
+    assert.equal(label.textContent, `${name} (${list.children.length})`);
     assert.equal(list.scrollTop, 0);
     assert.deepEqual(list.children.map(card => card.dataset.story),
       Object.keys(stories).filter(id => category === 'all' || stories[id].category === category));

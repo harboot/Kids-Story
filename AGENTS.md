@@ -14,7 +14,7 @@ objects to see them react.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its
   first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
-- Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning, Great People for true lives). Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
+- Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning, Great People for true lives); its label shows the number of visible stories, counted from the catalog. Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
   Follow the [story title rules](docs/NEW-STORY.md#story-titles) for every new or renamed title.
   Follow the [thumbnail artwork rules](docs/NEW-STORY.md#thumbnail-artwork) for every new or replaced cover.
 - Each scene is an independent small 3D diorama with its own environment. Only the

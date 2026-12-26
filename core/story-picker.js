@@ -11,9 +11,12 @@ export const STORY_CATEGORIES = Object.freeze([
   Object.freeze({ id: 'people', label: 'Great People' }),
 ]);
 
+const storiesIn = (stories, category) => Object.entries(stories)
+  .filter(([, story]) => !story.hidden && (category === 'all' || story.category === category));
+
 export function renderStoryList(list, { stories, current, select, category = 'all' }) {
   const document = list.ownerDocument;
-  const cards = Object.entries(stories).filter(([, story]) => !story.hidden && (category === 'all' || story.category === category)).map(([id, story]) => {
+  const cards = storiesIn(stories, category).map(([id, story]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'story-option';
@@ -62,7 +65,7 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
   let index = 0;
   function render() {
     const category = STORY_CATEGORIES[index];
-    label.textContent = t(`category.${category.id}`);
+    label.textContent = `${t(`category.${category.id}`)} (${storiesIn(stories, category.id).length})`;
     label.dataset.category = category.id;
     const focus = renderStoryList(list, { stories, current: current(), select, category: category.id });
     list.scrollTop = 0;
