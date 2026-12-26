@@ -377,6 +377,19 @@ test('warehouse: the idle robots carry parcels without bumping, and the logo box
   loader.unload();
 });
 
+test('ocean: the camera stays under the water near the robot and turns all the way round', () => {
+  assert.equal(OCEAN_POSE.turnLimit, undefined);
+  for (const scale of [1, 1.25]) {
+    const orbit = createSceneOrbit({ ...OCEAN_POSE, orbitGround: oceanGround });
+    orbit.setDistanceScale(scale);
+    for (let i = 0; i < 72; i++) {
+      orbit.nudge(Math.PI / 36);
+      const [x, y, z] = orbit.pose().position;
+      assert.ok(y > 1.5 && y < SEA.surface - .1 && Math.hypot(x, z) < 9, `turn ${i * 5}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+    }
+  }
+});
+
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
   assert.equal(DRONE_POSE.turnLimit, undefined);
   for (const scale of [1, PORTRAIT_SCALE]) {
