@@ -12,6 +12,10 @@ const CURIOUS = theme(4, [C, Em, F, G, Am, F, Dm, G],
 const SOAR = theme(4, [G, D, Em, C, G, C, D, G],
   '79:2 83:2 | 81:3 78 | 79:1.5 76:.5 71:2 | 72:2 76 79 | 83:2 86:2 | 84:1.5 83:.5 79:2 | 78 81 86 81 | 79:3 -:1');
 
+// A shuttered room: a tiptoe tune with a surprise in it.
+const SHADOW = theme(4, [Am, Dm, G, C, F, Dm, Em, Am],
+  '69:.5 -:.5 72:.5 -:.5 76:2 | 74:.5 -:.5 77:.5 -:.5 81:2 | 79 74 71 74 | 76:3 -:1 | 77 81 84 81 | 77:1.5 74:.5 69:2 | 71 76 79 76 | 69:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -23,5 +27,12 @@ export const MUSIC = Object.freeze({
     play(CURIOUS, lead('marimba', .8), plucks(.32), bass(), blocks(.1)),
     play(SOAR, lead('fiddle', .4), second('flute', .18), ripple('guitar', .24), bass()),
     play(CURIOUS, lead('glockenspiel', .28), lead('flute', .2, { ...up, ...right }), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+  ] }),
+  shield: piece({ beat: .35, sections: [
+    play(SHADOW, lead('clarinet', .44), plucks(.3), bass(.4)),
+    play(SHADOW, lead('marimba', .78), ripple('harp', .24), pad(.15), bass(.4), blocks(.09)),
+    play(CURIOUS, lead('flute', .42), ripple('guitar', .24), bass(), shaker(.07)),
+    play(SHADOW, lead('fiddle', .38), second('clarinet', .18), strum(.22), bass()),
+    play(CURIOUS, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
   ] }),
 });

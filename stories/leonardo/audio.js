@@ -19,6 +19,17 @@ export const SOUNDS = Object.freeze({
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1)],
   basket: [0, .25, .5].map(at => tone(62, 57, .12, .026, at, .008)),
   bells: [0, .55, 1.1].flatMap(at => [tone(79, 79, .5, .022, at, .005), tone(86, 86, .4, .014, at + .02, .005)]),
+  dab: Array.from({ length: 8 }, (_, i) => noise(84 - i % 3 * 4, 76, .08, .02, i * .24, 1.8, .008)),
+  roar: [tone(46, 55, .5, .032, 0, .08), tone(55, 41, .8, .03, .45, .06), noise(48, 40, 1.1, .022, .1, 1, .2)],
+  boo: [tone(62, 79, .18, .034, 0, .01), ...[.3, .46, .62].map(at => tone(81, 77, .1, .022, at, .008))],
+  giggle: [0, .16, .32, .48].map((at, i) => tone(80 + i % 2 * 4, 84 + i % 2 * 3, .1, .024, at, .01)),
+  cricket: Array.from({ length: 12 }, (_, i) => tone(98, 96, .04, .016, i * .09 + Math.floor(i / 4) * .25, .003)),
+  bat: [0, .2, .4].flatMap(at => [noise(76, 66, .1, .022, at, 1.2, .02), tone(100, 103, .07, .012, at + .08, .006)]),
+  creak: [0, .5].map(at => tone(70, 73, .3, .014, at, .08)),
+  curtain: [noise(62, 80, .8, .03, 0, .8, .2)],
+  jars: [0, .22, .5].map((at, i) => tone(96 + i * 3, 95 + i * 3, .2, .02, at, .002)),
+  flame: [noise(70, 84, .6, .018, 0, .8, .2), ...bell([84, 88], .014, { step: .2, duration: .6 })],
+  evening: bell([67, 70, 74, 79], .014, { step: .5, duration: 1.2 }),
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

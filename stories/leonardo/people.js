@@ -12,10 +12,13 @@ import { TAU, lambert } from './props.js';
 // painting). Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
 //   walk, wave (right arm), cheer (both arms up), point (right arm up at the sky),
 //   glide (both arms out like wings), draw (a book in the left hand, the right one writes),
-//   gaze (head tipped back), sit, nod
-export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'point', 'glide', 'draw', 'gaze', 'sit', 'nod']);
+//   gaze (head tipped back), sit, nod, paint (the right arm dabs with a brush),
+//   startle (a jump back with both hands up)
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'point', 'glide', 'draw', 'gaze', 'sit', 'nod', 'paint', 'startle']);
 export const PEOPLE = Object.freeze({
   leonardo: Object.freeze({ name: 'Leonardo', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#a8622c', style: 'long', eye: '#4a7a5a', top: '#c8563c', bottom: '#3f6a78', shoes: '#5a3a26', cap: 0x2f7a5a, satchel: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  painter: Object.freeze({ name: 'Leonardo', height: 2.12, headSize: 1.32, skin: '#f0c3a0', hair: '#a8622c', style: 'long', eye: '#4a7a5a', top: '#c8563c', bottom: '#3f6a78', shoes: '#5a3a26', cap: 0x2f7a5a, satchel: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'cheer']) }),
+  piero: Object.freeze({ name: 'Father Piero', height: 2.3, headSize: 1.14, skin: '#e2ad86', hair: '#3a2418', style: 'short', eye: '#4a3326', top: '#3a3a6a', bottom: '#2a2a34', shoes: '#3a2a20', hat: 0x9a2f36, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'nod']) }),
   antonio: Object.freeze({ name: 'Grandfather Antonio', height: 2.05, headSize: 1.18, skin: '#e2ad86', hair: '#e4e0d8', style: 'short', eye: '#4a3326', top: '#7a5a8a', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, hat: 0x6a3d5a, reactions: Object.freeze(['wave', 'nod']) }),
   francesco: Object.freeze({ name: 'Uncle Francesco', height: 2.15, headSize: 1.16, skin: '#d8a078', hair: '#4a2a1c', style: 'short', eye: '#4a3326', top: '#5a8a3c', bottom: '#8a5a3a', shoes: '#4a2e22', hat: 0xd8b060, reactions: Object.freeze(['wave', 'point']) }),
 });
@@ -76,8 +79,9 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
       for (const name of POSES) shown[name] += Math.max(-SPEED * dt, Math.min(SPEED * dt, wanted[name] - shown[name])); // a second tap blends over
       const p = name => Math.max(travel[name], shown[name]), cheer = p('cheer'), still = 1 - Math.min(1, travel.walk);
       const sit = Math.max(p('sit'), person.seated ? 1 : 0), point = p('point'), glide = p('glide'), draw = p('draw'), nod = p('nod');
+      const paint = p('paint'), startle = p('startle');
       rig.reset(); mover.update(travel);
-      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .65, knee: .8, armFree: 1 - Math.min(1, cheer + glide + draw) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2 - .42 * k * sit;
+      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .65, knee: .8, armFree: 1 - Math.min(1, cheer + glide + draw) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2 - .42 * k * sit + .28 * k * startle * startle;
       turn('chest', .025 * Math.sin(time * 2.1)); turn('head', .03 * Math.sin(time * 1.3), .14 * Math.sin(time * .7) * still);
       turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
       wavePose(turn, p('wave'), swing, { side: 'right' });
@@ -90,6 +94,9 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
       turn('leftShoulder', -.75 * draw, -.25 * draw); turn('leftElbow', -1.1 * draw);
       turn('rightShoulder', -.7 * draw, .3 * draw + .08 * draw * Math.sin(swing * 1.6)); turn('rightElbow', -1.15 * draw - .12 * draw * Math.sin(swing * 1.9));
       turn('head', -.4 * p('gaze') + .25 * draw + .24 * nod * Math.sin(swing * 1.1)); turn('chest', -.06 * p('gaze'));
+      turn('rightShoulder', -1.35 * paint - .12 * paint * Math.sin(swing * 1.3), .18 * paint * Math.sin(swing * .9)); turn('rightElbow', -.45 * paint - .18 * paint * Math.sin(swing * 1.6));
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.1 * startle, 0, sign * .75 * startle); turn(`${side}Elbow`, -1.2 * startle); }
+      turn('spine', -.2 * startle); turn('head', -.15 * startle);
       face.update(dt, { expression: 'smile', closed: false, talking: false });
     },
     reset() { tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset(); for (const name of POSES) shown[name] = 0; time = 1; swing = 0; person.update(0); },
