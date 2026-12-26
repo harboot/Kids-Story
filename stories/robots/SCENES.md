@@ -16,6 +16,8 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - `raka.js`, `tobo.js` (`TOBO_REST`), `cat.js` (Miko), robot pembersih di `vacuum.js` (`VACUUM_REST`, `createDock`).
 
+- Klik Raka: kamera mendekat ke Raka (`rakaView` di `raka.js`), di setiap scene.
+
 ## Modul bersama
 
 - `props.js`: pakai `createKit`, bukan `createSceneKit` langsung. `room.js` dan `friends.js`: ruang keluarga Raka.
