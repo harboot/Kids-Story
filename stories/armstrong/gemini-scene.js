@@ -9,7 +9,8 @@ import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { neilPose } from './camera.js';
 import { createOrbitFriends } from './gemini-friends.js';
-import { CRAFT, createAgena, createCapsule, createEarth, createSpaceSky } from './gemini.js';
+import { createEarth } from './earth.js';
+import { CRAFT, createAgena, createCapsule, createSpaceSky } from './gemini.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson, townLook } from './people.js';
@@ -56,7 +57,7 @@ export function createGeminiScene({ THREE, scene, audio, reducedMotion = () => f
   setupSceneLighting(THREE, scene, { sky: 0x070c22, hemisphere: [0xf4f8ff, 0x3a5aa8, 1.9], sun: { color: 0xfff0d0, intensity: 2.3, position: [8, 9, 9] } });
   const sound = createStorySound(audio);
   createSpaceSky(THREE, scene);
-  const earth = createEarth(THREE, scene, kit);
+  const earth = createEarth(THREE, scene);
   // The craft turns round its own middle; what rides in it turns with it.
   const pivot = addGroup(THREE, scene, 'Spinning pair', 0, 1.15, 0), craft = addGroup(THREE, pivot, 'Craft', 0, -1.15, 0);
   const capsule = createCapsule(THREE, craft, kit), agena = createAgena(THREE, craft, kit), friends = createOrbitFriends(THREE, scene, craft, kit, { sound });

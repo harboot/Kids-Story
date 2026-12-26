@@ -1,9 +1,9 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
+import { TAU, chance, lambert, shapesOf } from './props.js';
 
-// The little two-seat spaceship of 1966, lying sideways with its near side open like a doll's
-// house, so both astronauts are seen; and the silver rocket stage it docks with (our own designs,
+// The little two-seat spaceship of 1966, lying sideways; its near side is clear like glass with a
+// wire frame, so both astronauts are seen inside a closed ship; and the silver rocket stage it docks with (our own designs,
 // without flags, numbers or names). The nose points along +x.
 export const CRAFT = Object.freeze({ back: -2.7, nose: 2.6, dock: 3.1, wide: 2.3, narrow: 1.15, floor: -.35 });
 /** Half a cone shell from x0 (radius r0) to x1 (radius r1), open toward +z. */
@@ -18,6 +18,18 @@ export function createCapsule(THREE, parent, kit) {
   const hull = lift(addGroup(THREE, object, 'Capsule hull'));
   shell(THREE, kit, hull, WHITE, CRAFT.back, CRAFT.wide, .9, 1.85); shell(THREE, kit, hull, DARK, .9, 1.86, CRAFT.nose - .5, CRAFT.narrow); shell(THREE, kit, hull, WHITE, CRAFT.nose - .5, CRAFT.narrow, CRAFT.nose, 1.05);
   for (const [x, r] of [[-1.6, 2.16], [.9, 1.86], [1.9, 1.3]]) shell(THREE, kit, hull, TIN, x - .05, r + .02, x + .05, r + .01);
+  // The near half: clear glass over a frame of thin ribs, so the ship is closed and both are still seen.
+  const profile = [[CRAFT.back, CRAFT.wide], [.9, 1.86], [CRAFT.nose - .5, CRAFT.narrow], [CRAFT.nose, 1.05]];
+  const clear = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide });
+  for (let i = 1; i < profile.length; i++) {
+    const [[x0, r0], [x1, r1]] = [profile[i - 1], profile[i]];
+    const pane = kit.mesh(new THREE.CylinderGeometry(r1, r0, x1 - x0, 24, 1, true, -Math.PI * .5, Math.PI).rotateZ(-Math.PI / 2), clear, (x0 + x1) / 2, 0, 0, 1, 1, 1, hull); pane.name = 'Capsule glass';
+    for (const angle of [0, .22, .78, 1].map(u => u * Math.PI)) { // ribs, none across the faces
+      const run = Math.hypot(x1 - x0, r1 - r0), rib = kit.mesh(new THREE.CylinderGeometry(.028, .028, run, 6), lambert(THREE, 0xe8f4ff), (x0 + x1) / 2, Math.cos(angle) * (r0 + r1) / 2, Math.sin(angle) * (r0 + r1) / 2, 1, 1, 1, hull);
+      rib.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x1 - x0, Math.cos(angle) * (r1 - r0), Math.sin(angle) * (r1 - r0)).normalize());
+    }
+  }
+  for (const [x, r] of [...profile, [-.9, 2.08]]) kit.mesh(new THREE.TorusGeometry(r, .032, 6, 36, Math.PI).rotateZ(-Math.PI / 2).rotateY(-Math.PI / 2), lambert(THREE, 0xe8f4ff), x, 0, 0, 1, 1, 1, hull);
   pipe(GOLD, CRAFT.back - .12, y, 0, CRAFT.wide, CRAFT.wide - .12, .24, 28).rotation.z = Math.PI / 2; pipe(DARK, CRAFT.back - .26, y, 0, 1.9, 1.7, .08, 28).rotation.z = Math.PI / 2;
   pipe(TIN, CRAFT.nose + .18, y, 0, .55, .7, .36, 20).rotation.z = -Math.PI / 2; // the docking nose
   // The floor, two seats, and the little windows at the back.
@@ -59,23 +71,6 @@ export function createAgena(THREE, parent, kit) {
   pipe(DARK, 2.6, 1.35, 0, .03, .03, 1, 6); ball(0xd8452e, 2.6, 1.9, 0, .09); cone(0xf4f4f8, 3.3, 1.15, 0, .32, .25, 14);
   const lamp = addGroup(THREE, body, 'Agena lamp', .45, .82, .1); const green = shapesOf(THREE, kit)(lamp).ball(0x5fd06a, 0, 0, 0, .13); green.name = 'Dock light';
   return { object, lamp, hit: createHitBox(THREE, object, { y: 1.15, radius: 1.2, name: 'Agena hit area' }) };
-}
-
-/** The Earth far below, with seas, lands and clouds, turning slowly under everything. */
-export function createEarth(THREE, scene, kit, { radius = 60, at = [0, -68, -24] } = {}) {
-  const root = addGroup(THREE, scene, 'Earth', ...at), world = addGroup(THREE, root, 'Earth ball');
-  kit.mesh(new THREE.IcosahedronGeometry(radius, 5), lambert(THREE, 0x2f78d0), 0, 0, 0, 1, 1, 1, world);
-  const lands = createInstances(THREE, world, 'Lands', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), 190), clouds = createInstances(THREE, world, 'Clouds below', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff, { transparent: true, opacity: .85 }), 150);
-  const dot = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), e = new THREE.Euler();
-  const put = (set, i, x, y, z, a, b, lift) => { dot.set(x, y, z).normalize(); q.setFromUnitVectors(up, dot); e.setFromQuaternion(q, 'YXZ'); set.put(i, [dot.x * (radius + lift), dot.y * (radius + lift), dot.z * (radius + lift)], [a, b, a], [e.x, e.y, e.z]); };
-  // Continents are clumps of patches: green, sand and snow.
-  for (let c = 0; c < 19; c++) {
-    const seed = [chance(c) * 2 - 1, c < 11 ? .55 + .45 * chance(c + 20) : chance(c + 20) * 2 - 1, chance(c + 40) * 2 - 1];
-    for (let k = 0; k < 10; k++) { const i = c * 10 + k; put(lands, i, seed[0] + .2 * (chance(i + 3) - .5), seed[1] + .2 * (chance(i + 5) - .5), seed[2] + .2 * (chance(i + 7) - .5), 3 + 3.6 * chance(i), .5, -.1); lands.color(i, [0x5fb85a, 0x74ac50, 0xd8c070, 0x4f9a5a, 0xc8a860][(c + k) % 5]); }
-  }
-  for (let i = 0; i < 150; i++) { const band = Math.floor(i / 5); put(clouds, i, chance(band) * 2 - 1 + .15 * (chance(i) - .5), .2 + .8 * chance(band + 9) + .06 * (chance(i + 1) - .5), chance(band + 4) * 2 - 1 + .15 * (chance(i + 2) - .5), 1.4 + 2 * chance(i + 8), .5, 1.1); clouds.color(i, 0xffffff); }
-  const air = new THREE.Mesh(new THREE.IcosahedronGeometry(radius + 3, 5), new THREE.MeshBasicMaterial({ color: 0x8ad0ff, transparent: true, opacity: .2, side: THREE.BackSide, depthWrite: false })); air.name = 'Earth air'; root.add(air);
-  return { root, hit: createHitBox(THREE, root, { y: radius - 6, radius: 8, name: 'Earth hit area' }), update(dt) { world.rotation.z = (world.rotation.z + dt * .012) % TAU; }, reset() { world.rotation.z = 0; } };
 }
 
 export function createSpaceSky(THREE, scene) {

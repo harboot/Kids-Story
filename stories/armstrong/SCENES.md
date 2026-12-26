@@ -61,6 +61,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 16 Maret 1966, di orbit: kapsul dua kursi (terbuka di sisi dekat, `gemini.js`) bergandengan dengan Agena, berputar, lalu Neil menghentikannya. David Scott ikut.
 - Neil, David, kapsul, dan Agena adalah anak `Craft`; `Spinning pair` memutarnya. `spinAt(t)` memberi tepat tiga putaran dan berhenti tegak.
 - Cangkang kapsul hanya di sisi jauh (-z) supaya astronaut tidak tertutup.
+- Pengguna 2026-12-26: kapsul tertutup, sisi depan kaca bening dengan rangka (`Capsule glass`), jangan terbuka. Bumi = salinan Bumi scene 10 Profesi (`earth.js`, `earth-day.webp`, `earth-info.webp`).
 
 ### Scene 6: The Flying Bedstead (`moon-trainer`)
 
