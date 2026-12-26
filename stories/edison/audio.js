@@ -23,6 +23,11 @@ export const SOUNDS = Object.freeze({
   page: [noise(84, 74, .18, .02, 0, 1.2, .02), noise(78, 86, .16, .018, .5, 1.2, .02)],
   chirp: [0, .16, .42, .56].map((at, i) => tone(98 + i % 2 * 3, 103 - i % 2 * 4, .08, .02, at, .006)),
   clink: [0, .22, .5].map((at, i) => tone(96 + i % 2 * 5, 95 + i % 2 * 5, .12, .02, at, .002)),
+  bark: [0, .28].flatMap(at => [tone(64, 58, .1, .034, at, .006), noise(70, 60, .08, .02, at, 1.6, .005)]),
+  chug: Array.from({ length: 12 }, (_, i) => noise(56 + (i % 4 ? 0 : 8), 46, .1, i % 4 ? .016 : .028, i * .2, 1.8, .01)),
+  whistle: [0, .7].flatMap(at => [tone(77, 79, .5, .02, at, .06), tone(81, 83, .5, .016, at, .06), noise(82, 86, .5, .01, at, .8, .06)]),
+  press: [0, .55].flatMap(at => [noise(48, 40, .14, .032, at, 2, .006), tone(43, 38, .16, .03, at + .02, .01), noise(84, 74, .16, .014, at + .2, 1.2, .02)]),
+  coin: [tone(96, 96, .1, .026, 0, .003), tone(101, 101, .35, .02, .09, .003)],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
