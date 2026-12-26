@@ -13,5 +13,7 @@ export default Object.freeze({
       text: 'Brr, dingin sekali di sini! Nara dan Bimo naik kuda melintasi lautan pasir. Matahari terbit di Gunung Bromo, dan awan berubah menjadi emas.' },
     kalimantan: { title: 'Kalimantan Tengah: Orang Utan',
       text: 'Ssst, siapa di atas pohon? Di Kalimantan Tengah, bayi orang utan mengintip, dan induknya membuat payung dari daun yang besar.' },
+    bali: { title: 'Bali: Tari Kecak',
+      text: 'Cak, cak, cak! Saat matahari terbenam di Bali, para penari bernyanyi dalam lingkaran besar. Lalu Hanoman, pahlawan kera putih, melompat masuk!' },
   },
 });

@@ -1,4 +1,5 @@
 import { createAcehScene } from './aceh-scene.js';
+import { createBaliScene } from './bali-scene.js';
 import { createBengkuluScene } from './bengkulu-scene.js';
 import { createBromoScene } from './bromo-scene.js';
 import { createKalimantanScene } from './kalimantan-scene.js';
@@ -16,6 +17,7 @@ export default {
       { id: 'bengkulu', build: createBengkuluScene },
       { id: 'bromo', build: createBromoScene },
       { id: 'kalimantan', build: createKalimantanScene },
+      { id: 'bali', build: createBaliScene },
     ] };
   },
 };

@@ -51,6 +51,10 @@ export const SOUNDS = Object.freeze({
   drizzle: [noise(96, 92, 2, .014, 0, .7, .4), ...Array.from({ length: 10 }, (_, i) => tone(91 + i * 5 % 9, 86, .05, .008, .1 + i * .18, .003))],
   orangutan: [0, .22, .4].map((at, i) => tone(62 + i * 3, 58 + i * 3, .16, .026, at, .03)).concat([tone(86, 84, .12, .01, .72, .01)]),
   bekantan: [0, .35].flatMap(at => [tone(52, 49, .24, .026, at, .03), noise(58, 52, .2, .01, at, 1.2, .03)]),
+  // Bali: the voices of the Kecak, the leap of Hanuman and a temple monkey.
+  cak: [0, .16, .32, .56, .72, .96, 1.12, 1.28].flatMap((at, i) => [noise(66 + (i % 3) * 3, 58, .07, .026, at, 1.6, .004), tone(55 + (i % 3) * 4, 52 + (i % 3) * 4, .09, .016, at, .006)]),
+  hanuman: [tone(64, 88, .22, .026, 0, .02), tone(88, 79, .2, .022, .22, .01), noise(70, 92, .5, .012, 0, .8, .2)],
+  monkey: [0, .14, .28, .5].map((at, i) => tone(82 + i % 2 * 5, 90, .09, .022, at, .01)),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],
