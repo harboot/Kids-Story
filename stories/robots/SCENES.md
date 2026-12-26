@@ -24,6 +24,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ### Scene 1: The Cleaning Robot (`home`)
 
+- Robot pembersih tidak boleh menembus benda; Tobo berdiri dekat Raka; remah jatuh di `HEAP` di depan sapu Tobo (pengguna, 2026-12-26).
 - `CRUMBS` mengikuti jalur `CLEAN`; kalau jalur diubah, semua remah harus tetap termakan (diuji).
 - Dek kiri punya jalan landai untuk permainan tepi; robot berhenti di `EDGE_STOP`, tidak pernah jatuh.
 

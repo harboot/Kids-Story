@@ -5,8 +5,9 @@ import story from '../stories/robots/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { AR_CRUMBS, AR_VACUUM_CYCLE, AR_VACUUM_SIZE, createVacuumAR } from '../stories/robots/ar-vacuum.js';
 import { HOME_POSE } from '../stories/robots/camera.js';
-import { CRUMBS, EDGE_STOP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
+import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
 import { MUSIC } from '../stories/robots/music.js';
+import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
@@ -70,7 +71,38 @@ test('home: Miko hops on the robot for a ride and both come back', () => {
   let high = 0, carried = 0, last = robot.position.clone();
   for (let i = 0; i < 11 * 60; i++) { b.scene.update(1 / 60); assert.ok(robot.position.distanceTo(last) < .2); last = robot.position.clone(); high = Math.max(high, cat.position.y); if (cat.position.y > .5 && Math.hypot(cat.position.x - last.x, cat.position.z - last.z) < .05) carried++; }
   assert.ok(high > .6 && carried > 120);
-  assert.ok(Math.hypot(cat.position.x - L.cat.x, cat.position.z - L.cat.z) < .01 && cat.position.y < .01);
+  assert.ok(Math.hypot(cat.position.x - L.cat.x, cat.position.z - L.cat.z) < .01 && Math.abs(cat.position.y - L.cat.y) < .01);
+  b.loader.unload();
+});
+
+// What stands on the floor, as [name, [x, z], radius]; the robot is 1.2 across the middle.
+const BODY = 1.2;
+const THINGS = [['Tobo', [L.tobo.x, L.tobo.z], .8], ['Raka', [L.raka.x, L.raka.z], .55], ['jar', SPOTS.jar, .75], ['lamp', SPOTS.lamp, .6],
+  ['plant', SPOTS.plant, .65], ['blocks', SPOTS.blocks, .65], ['ball', SPOTS.ball, .5],
+  ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => ['chair leg', [SPOTS.chair[0] + x * .65, SPOTS.chair[1] + z * .6], .08])];
+function assertClear({ x, y, z }, when) {
+  for (const [name, [px, pz], radius] of THINGS) assert.ok(Math.hypot(x - px, z - pz) > BODY + radius - .03, `${when}: through the ${name} at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+  assert.ok(z - BODY > ROOM.back - .05 && x - BODY > -ROOM.half, `${when}: through a wall at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+  assert.ok(!(x + BODY > 5.5 && z - BODY < .4 && z + BODY > -3.6), `${when}: through the sofa at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+  // Beside the deck, or wholly on it or its ramp.
+  if (x - BODY < DECK.right - .05 && z - BODY < DECK.ramp && z + BODY > DECK.back) assert.ok(x > -6.1 && x < -5.4, `${when}: through the deck's side at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+}
+
+test('home: the robot goes through nothing, in the opening, its games and Miko\'s ride', () => {
+  const b = open(), robot = b.find('Vacuum robot');
+  const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertClear(robot.position, `${when} ${(i / 60).toFixed(1)}`); } };
+  watch(S.settle + 1, 'opening');
+  for (const name of PLAYS.order) { b.target('robot').onTap({}); watch(PLAYS[name].end + 1, name); }
+  b.target('cat').onTap({}); watch(13, 'ride');
+  b.loader.unload();
+});
+
+test('home: the crumbs fall in front of Tobo, where his broom is', () => {
+  const b = open();
+  b.run(S.sweep[0] + .5); b.scene.scene.updateMatrixWorld(true);
+  const tip = b.find('Tobo').getObjectByName('Tobo left arm').getObjectByName('Tobo hand').localToWorld(new THREE.Vector3(0, -.42, .2));
+  assert.ok(Math.hypot(tip.x - HEAP[0], tip.z - HEAP[1]) < .7, `broom at ${tip.x.toFixed(2)}, ${tip.z.toFixed(2)}`);
+  assert.ok(Math.hypot(L.tobo.x - L.raka.x, L.tobo.z - L.raka.z) < 1.8, 'Tobo beside Raka');
   b.loader.unload();
 });
 
