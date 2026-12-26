@@ -16,5 +16,8 @@
 ### Scene 2: The Cellar Laboratory (`cellar`)
 - Interior seperti scene 1; `cellar.js` (ruangan, meja botol `createLabTable`: `brew` 0..1). Percobaan aman: hanya gelembung, tanpa api.
 
+### Scene 3: The Newsboy on the Train (`train`)
+- Gerbong bagasi; `train.js` (pemandangan lewat, gerbong, mesin cetak `createPress`: `run` 0..1). Teks tidak menyebut nama koran atau usia (sumber berbeda).
+
 ## Belum dikerjakan
-- Scene 3 sampai 10, Cerita Lengkap, AR, thumbnail.
+- Scene 4 sampai 10, Cerita Lengkap, AR, thumbnail.
