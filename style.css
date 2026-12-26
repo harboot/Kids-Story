@@ -390,15 +390,54 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 
 #ar-overlay[data-placement] { pointer-events: auto; touch-action: manipulation; }
 #ar-place:not(:disabled) { background: #176c58; }
-/* The hint while AR looks for a surface; taps pass through it to the overlay. */
-#ar-guide { position: absolute; inset: 0; pointer-events: none; }
-#ar-guide svg { position: absolute; left: 50%; top: 50%; display: none; overflow: visible; }
-#ar-guide:not([data-step="tap"]) .ar-guide-search { display: block; width: clamp(150px, 46vmin, 240px); transform: translate(-50%, -50%); }
-#ar-guide[data-step="tap"] .ar-guide-tap { display: block; width: clamp(64px, 20vmin, 96px); animation: ar-guide-tap 1.4s ease-in-out infinite; }
-.ar-guide-phone { animation: ar-guide-sweep 3.6s ease-in-out infinite; }
-@keyframes ar-guide-sweep { 0%, 100% { transform: translateX(-34px); } 50% { transform: translateX(34px); } }
-@keyframes ar-guide-tap { 0%, 100% { transform: translate(8px, 10px); } 50% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .ar-guide-phone, #ar-guide[data-step="tap"] .ar-guide-tap { animation: none; } }
+/* Shared AR guide: a fixed floor, circular phone translation and a lightweight scan sweep.
+   All motion lives in the DOM overlay and stops when the guide is hidden. */
+#ar-guide { position: absolute; inset: 0; pointer-events: none; color: #64ffb3; }
+#ar-guide[data-step="adjust"], #ar-guide[data-step="slow"] { color: #ffdc84; }
+#ar-guide svg { position: absolute; display: none; overflow: visible; pointer-events: none; }
+#ar-guide:not([data-step="tap"]) .ar-guide-search {
+  display: block; left: 50%; top: 48%; width: clamp(150px, 48vmin, 280px);
+  transform: translate(-50%, -50%); animation: ar-guide-appear .22s ease-out both;
+}
+#ar-guide[data-step="tap"] .ar-guide-tap {
+  display: block; left: 50%; top: 50%; width: clamp(64px, 17vmin, 92px);
+  /* Keep the real WebXR hit ring visible: fingertip sits slightly below it. */
+  transform: translate(-18%, 12%); animation: ar-guide-appear .22s ease-out both;
+}
+.ar-guide-phone { animation: ar-guide-orbit 4.8s linear infinite; }
+.ar-guide-scanline { animation: ar-guide-scanline 2.4s ease-in-out infinite; }
+.ar-guide-touch-pulse { transform-box: fill-box; transform-origin: center; animation: ar-guide-pulse 1.7s ease-out infinite; }
+.ar-guide-finger { animation: ar-guide-tap 1.7s ease-in-out infinite; }
+@keyframes ar-guide-orbit {
+  0%, 100% { transform: translate(59px, 0); }
+  12.5% { transform: translate(42px, 13px); }
+  25% { transform: translate(0, 18px); }
+  37.5% { transform: translate(-42px, 13px); }
+  50% { transform: translate(-59px, 0); }
+  62.5% { transform: translate(-42px, -13px); }
+  75% { transform: translate(0, -18px); }
+  87.5% { transform: translate(42px, -13px); }
+}
+@keyframes ar-guide-scanline { 0% { transform: translateY(0); opacity: .3; } 16% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(80px); opacity: 0; } }
+@keyframes ar-guide-tap { 0%, 100% { transform: translate(5px, 8px); } 45%, 65% { transform: translate(0, 0); } }
+@keyframes ar-guide-pulse { 0% { transform: scale(.7); opacity: 1; } 80%, 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes ar-guide-appear { from { opacity: 0; } to { opacity: 1; } }
+#ar-overlay[data-guide-step="adjust"] #ar-message,
+#ar-overlay[data-guide-step="slow"] #ar-message { border-bottom: 2px solid #ffdc84; }
+#ar-overlay[data-guide-step="tap"] #ar-message { background: rgba(14, 80, 59, .94); }
+#ar-place { transition: background .2s, opacity .2s; }
+#ar-place:not(:disabled) { background: #147a51; border-color: #9bf5c5; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #ar-overlay #ar-back, #ar-message { top: calc(10px + env(safe-area-inset-top)); }
+  #ar-placement-controls { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #ar-guide:not([data-step="tap"]) .ar-guide-search { top: 49%; width: clamp(120px, 42vmin, 220px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-guide-phone, .ar-guide-scanline, .ar-guide-touch-pulse, .ar-guide-finger,
+  #ar-guide:not([data-step="tap"]) .ar-guide-search, #ar-guide[data-step="tap"] .ar-guide-tap { animation: none; }
+  .ar-guide-scanline { transform: translateY(40px); }
+  #ar-place { transition: none; }
+}
 #ar-debug { position: absolute; margin: 0; top: max(104px, calc(84px + env(safe-area-inset-top))); left: 12px; max-width: calc(100% - 24px); background: #102631e8; color: #fff; font: 12px/1.4 monospace; padding: 6px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; }
 
 /* The watermark belongs to the XR DOM overlay, so it remains in native screenshots. */
