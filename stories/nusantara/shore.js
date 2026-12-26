@@ -5,7 +5,7 @@ import { createSky } from './sky.js';
 
 // The boatbuilding beach of Bulukumba: white sand, a turquoise sea behind and to the right, a
 // second hull still in its ribs, stacked timber, stilt houses, coconut palms, crabs and dolphins.
-export const SHORE = Object.freeze({ edge: 9.5, back: -8.4, frame: Object.freeze([-7, -6.4]), timber: Object.freeze([-7.4, 1.8]), crab: Object.freeze([2.6, 3.1]), palms: Object.freeze([Object.freeze([-10.6, -4.8]), Object.freeze([-9.4, 3.6])]), houses: Object.freeze([Object.freeze([-11.5, -10]), Object.freeze([-5.5, -12.5])]) });
+export const SHORE = Object.freeze({ edge: 9.5, back: -8.4, frame: Object.freeze([-8.6, -7]), timber: Object.freeze([-7.4, 1.8]), crab: Object.freeze([2.6, 3.1]), palms: Object.freeze([Object.freeze([-10.6, -4.8]), Object.freeze([-9.4, 3.6])]), houses: Object.freeze([Object.freeze([-11.5, -10]), Object.freeze([-5.5, -12.5])]) });
 /** The sea lies right of `edge` and beyond `back`. */
 export const wet = (x, z) => x > SHORE.edge || z < SHORE.back && x > -4;
 export function shoreGround(x, z) {
@@ -65,7 +65,8 @@ export function createShore(THREE, scene, kit, { sound = () => {} } = {}) {
   for (let i = 0; i < 70; i++) shells.put(i, [-13 + 16 * hash2(i, 2), .03, -9 + 14 * hash2(i, 4)], [.07, .03, .06], [0, i, 0]);
   for (let i = 0; i < 120; i++) { const x = -20 + 15 * hash2(i, 6), z = i < 80 ? -11 - 7 * hash2(i, 8) : -9 + 15 * hash2(i, 8); grass.put(i, [i < 80 ? x : -10 - 8 * hash2(i, 9), 0, z], [.3, .25 + .35 * hash2(i, 10), .3], [0, i, 0]); }
   const gulls = createInstances(THREE, scene, 'Gulls', new THREE.CircleGeometry(.45, 3).scale(1, .3, 1).rotateX(-Math.PI / 2).translate(.33, 0, 0), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x808890, side: THREE.DoubleSide }), 10), foam = createInstances(THREE, scene, 'Foam', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), 70);
-  const dolphins = [0, 1, 2].map(i => { const dolphin = addGroup(THREE, scene, 'Dolphin', -3 + i * 3, -1, -14 - i), skin = matte(0x5a88b0); mesh(round, skin, 0, 0, 0, .75, .24, .22, dolphin); mesh(round, white, .08, -.08, 0, .6, .18, .19, dolphin); mesh(new THREE.ConeGeometry(.09, .42, 6), skin, .88, -.02, 0, 1, 1, 1, dolphin).rotation.z = -Math.PI / 2; mesh(new THREE.ConeGeometry(.14, .34, 4), skin, -.05, .3, 0, 1, 1, .3, dolphin).rotation.z = .5; mesh(box, skin, -.82, 0, 0, .2, .06, .56, dolphin); for (const s of [-1, 1]) mesh(round, matte(0x26242c), .55, .03, s * .18, .035, .035, .02, dolphin); return dolphin; });
+  const dolphins = [0, 1, 2].map(i => { const dolphin = addGroup(THREE, scene, 'Dolphin', -3 + i * 3, -1, -18 - i), skin = matte(0x5a88b0); mesh(round, skin, 0, 0, 0, .75, .24, .22, dolphin); mesh(round, white, .08, -.08, 0, .6, .18, .19, dolphin); mesh(new THREE.ConeGeometry(.09, .42, 6), skin, .88, -.02, 0, 1, 1, 1, dolphin).rotation.z = -Math.PI / 2; mesh(new THREE.ConeGeometry(.14, .34, 4), skin, -.05, .3, 0, 1, 1, .3, dolphin).rotation.z = .5; mesh(box, skin, -.82, 0, 0, .2, .06, .56, dolphin); for (const s of [-1, 1]) mesh(round, matte(0x26242c), .55, .03, s * .18, .035, .035, .02, dolphin); return dolphin; });
+  createVillage(THREE, scene, kit);
   let time = 0;
   const shore = {
     targets: props.targets, leap: -1,
@@ -76,8 +77,55 @@ export function createShore(THREE, scene, kit, { sound = () => {} } = {}) {
     sky.draw(time);
     for (let i = 0; i < 5; i++) { const a = time * (.16 + .02 * i) + i * 1.3, r = 9 + i * 1.4, y = 8.5 + i * .5 + .4 * Math.sin(time + i), beat = .5 * Math.sin(time * 4 + i), at = [5 + Math.sin(a) * r, y, -12 + Math.cos(a) * r * .5]; gulls.put(i * 2, at, 1, [0, a, beat]); gulls.put(i * 2 + 1, at, [-1, 1, 1], [0, a, -beat]); }
     for (let i = 0; i < 70; i++) { const along = i < 45, t = along ? SHORE.back + i * .45 : -4 + (i - 45) * .55, wash = .22 * Math.sin(time * 1.4 + i * .5); foam.put(i, along ? [SHORE.edge + .1 + wash, -.1, t] : [t, -.1, SHORE.back + .1 - wash], [.2, .04, .2]); }
-    dolphins.forEach((dolphin, i) => { const u = shore.leap < 0 ? -1 : (shore.leap - i * .5) % 2.4 / 1.5, up = u >= 0 && u <= 1; dolphin.visible = up; dolphin.position.set(-4 + i * 3 + 2 * (up ? u : 0), up ? -.5 + 2.4 * Math.sin(Math.PI * u) : -1, -14 - i); dolphin.rotation.z = up ? Math.cos(Math.PI * u) * 1 : 0; });
+    dolphins.forEach((dolphin, i) => { const u = shore.leap < 0 ? -1 : (shore.leap - i * .5) % 2.4 / 1.5, up = u >= 0 && u <= 1; dolphin.visible = up; dolphin.position.set(-4 + i * 3 + 2 * (up ? u : 0), up ? -.5 + 2.4 * Math.sin(Math.PI * u) : -1, -18 - i); dolphin.rotation.z = up ? Math.cos(Math.PI * u) * 1 : 0; });
   }
   draw();
   return shore;
+}
+
+/** The boatyard village and its greenery, well behind and beside everything that moves. */
+function createVillage(THREE, scene, kit) {
+  const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+  const yard = addGroup(THREE, scene, 'Boatyard village', .004, .004, .004), wood = matte(0xa86a3a), dark = matte(0x7a4a2a), pale = matte(0xd8a868), thatch = matte(0x8a6a48), white = matte(0xfaf4e4), red = matte(0xd8503e), blue = matte(0x2a6a9a), green = matte(0x2f8a6a), rope = matte(0x8a6a40);
+  const put = (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1, parent = yard) => mesh(geometry, material, x, y, z, sx, sy, sz, parent);
+  // More stilt houses back among the trees.
+  [[-17, -5, .9, 0xc85a4a], [-18, -15, .5, 0x4a8a5a], [-10, -16.5, .2, 0xe0b04a], [-24, -9, .8, 0x3a90a0], [-15, 7, 1.3, 0xc87a4a]].forEach(([x, z, yaw, color]) => {
+    const house = addGroup(THREE, yard, 'Village house', x, 0, z, yaw);
+    for (const px of [-1.3, 1.3]) for (const pz of [-.8, .8]) put(drum(.1, .1, 1.3), dark, px, .65, pz, 1, 1, 1, house);
+    put(box, matte(color), 0, 1.95, 0, 3, 1.3, 2, house); for (const s of [-1, 1]) put(box, thatch, 0, 3, s * .6, 3.4, .13, 1.55, house).rotation.x = s * .62;
+    put(box, pale, 0, 3.43, 0, 3.5, .11, .14, house); put(box, dark, .8, 1.75, 1.02, .5, .9, .04, house); for (const px of [-.9, -.1]) put(box, white, px, 2.05, 1.02, .45, .45, .04, house);
+  });
+  // The boatbuilders' open workshop, with planks on trestles and curved ribs waiting.
+  const shed = addGroup(THREE, yard, 'Workshop', -13.6, 0, -2.4, .9);
+  for (const px of [-1.8, 1.8]) for (const pz of [-1.2, 1.2]) put(drum(.11, .13, 2.6), dark, px, 1.3, pz, 1, 1, 1, shed);
+  for (const s of [-1, 1]) put(box, thatch, 0, 2.95, s * .8, 4.4, .14, 2, shed).rotation.x = s * .45;
+  for (let k = 0; k < 5; k++) put(box, k % 2 ? pale : wood, -.1, .75 + k * .09, -.5 + (k % 3) * .28, 2.8, .07, .24, shed); for (const px of [-1, .9]) put(box, dark, px, .36, -.2, .14, .72, 1, shed);
+  for (let k = 0; k < 5; k++) put(new THREE.TorusGeometry(.75, .08, 5, 10, Math.PI * .8), wood, -1.4 + k * .5, .8, .9, 1, 1, 1, shed).rotation.set(0, Math.PI / 2, .3);
+  // Small painted sampans, on the sand and on the water.
+  [[-12.6, 6, .5, .28, red], [12.5, 2.6, 1.3, -.08, blue], [13.5, -3, 1.9, -.08, green], [-9, -13.5, .3, -.08, red], [20, -12, -.4, -.08, blue], [17, 6, 2.2, -.08, green]].forEach(([x, z, yaw, y, paint]) => {
+    const boat = addGroup(THREE, yard, 'Sampan', x, y, z, yaw);
+    put(box, white, 0, .22, 0, 1.9, .34, .72, boat); put(box, paint, 0, .38, 0, 1.94, .1, .76, boat); for (const s of [-1, 1]) put(new THREE.ConeGeometry(.38, .8, 4).rotateX(Math.PI / 4), paint, s * 1.34, .24, 0, 1, .62, 1, boat).rotation.z = -s * Math.PI / 2;
+    put(box, pale, .2, .42, 0, .3, .05, .7, boat); put(drum(.03, .03, 1.3, 5), dark, -.1, .5, .1, 1, 1, 1, boat).rotation.z = 1.35;
+  });
+  // A jetty into the sea, fishing nets on racks, barrels, crates, coils and an old anchor.
+  for (let k = 0; k < 16; k++) { put(box, k % 2 ? wood : pale, 10 + k * .5, .2, 5.6, .46, .1, 1.4); if (k % 3 === 0) for (const s of [-1, 1]) put(drum(.1, .1, 1.4), dark, 10 + k * .5, -.2, 5.6 + s * .65); }
+  for (const [x, z, yaw] of [[-11.4, 1.2, 1.2], [-12.4, -7.4, .4]]) { const rack = addGroup(THREE, yard, 'Net rack', x, 0, z, yaw); for (const px of [-1.1, 1.1]) put(drum(.06, .07, 1.7), dark, px, .85, 0, 1, 1, 1, rack); put(drum(.04, .04, 2.4, 5), wood, 0, 1.68, 0, 1, 1, 1, rack).rotation.z = Math.PI / 2; for (let k = 0; k < 9; k++) put(box, green, -1 + k * .25, 1.1, 0, .02, 1.15, .02, rack); for (let k = 0; k < 5; k++) put(box, green, 0, .65 + k * .24, 0, 2.1, .02, .02, rack); for (let k = 0; k < 6; k++) put(round, red, -1 + k * .4, .52, .03, .08, .08, .08, rack); }
+  for (const [x, z] of [[-9.8, -1], [-10.4, -.6], [-9.9, -.3], [-11.8, -4.4], [8.4, 4.6], [-6.6, -10.4]]) { put(drum(.3, .3, .7, 10), wood, x, .35, z); for (const y of [.18, .52]) put(new THREE.TorusGeometry(.31, .025, 4, 12).rotateX(Math.PI / 2), dark, x, y, z); }
+  for (const [x, y, z] of [[-10.8, .28, 2.8], [-10.2, .28, 3.1], [-10.5, .82, 2.95], [8.8, .28, 3.6]]) { put(box, pale, x, y, z, .55, .52, .55); put(box, dark, x, y + .22, z, .58, .06, .58); }
+  for (const [x, z] of [[-8.6, 3.8], [8.2, -1]]) for (let k = 0; k < 3; k++) put(new THREE.TorusGeometry(.34 - k * .03, .07, 5, 14).rotateX(Math.PI / 2), rope, x, .08 + k * .12, z);
+  // Palms, bananas, pandan and flowering bushes, thick behind the village and along the front sides.
+  const many = (name, geometry, color, count) => createInstances(THREE, yard, name, geometry, lambert(THREE, color), count);
+  const lump = new THREE.IcosahedronGeometry(1, 1);
+  const stems = many('Grove trunks', new THREE.CylinderGeometry(.7, 1, 1, 6).translate(0, .5, 0), 0x8a6a48, 70), fronds = many('Grove fronds', lump, 0x3f9a50, 420), leaves = many('Banana leaves', lump, 0x6ab050, 150);
+  const bushes = many('Bushes', lump, 0x3a8448, 240), flowers = many('Hibiscus', new THREE.OctahedronGeometry(1), 0xe84a6a, 140), pandan = many('Pandan', new THREE.ConeGeometry(.5, 1, 5).translate(0, .5, 0), 0x78a848, 260), rocks = many('Rocks', new THREE.DodecahedronGeometry(1, 0), 0x9a9488, 90);
+  for (let i = 0; i < 70; i++) {
+    const back = i < 44, x = back ? -40 + 34 * hash2(i, 21) : -30 + 14 * hash2(i, 21), z = back ? -34 + 15 * hash2(i, 22) : -16 + 30 * hash2(i, 22), h = 3 + 2.4 * hash2(i, 23), lean = (hash2(i, 24) - .5) * .5;
+    const top = [x - Math.sin(lean) * h, Math.cos(lean) * h, z];
+    stems.put(i, [x, 0, z], [.18, h, .18], [0, 0, lean]);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + i; fronds.put(i * 6 + k, [top[0] + Math.sin(a) * .85, top[1] - .12, top[2] + Math.cos(a) * .85], [.24, .07, 1.05], [.32, a, 0]); }
+  }
+  for (let i = 0; i < 150; i++) { const clump = Math.floor(i / 6), x = -22 + 12 * hash2(clump, 31), z = -13 + 22 * hash2(clump, 32), a = i % 6 / 6 * TAU; leaves.put(i, [x + Math.sin(a) * .5, .9 + .25 * (i % 3), z + Math.cos(a) * .5], [.26, .05, .82], [-.55, a, 0]); }
+  for (let i = 0; i < 240; i++) { const x = -32 + 22 * hash2(i, 41), z = -26 + 38 * hash2(i, 42), k = .3 + .5 * hash2(i, 43); bushes.put(i, [x, k * .5, z], [k, k * .7, k], [0, i, 0]); if (i < 140) flowers.put(i, [x + .25 * k, k * 1.15, z + .5 * k], .09, [0, i, 0]); }
+  for (let i = 0; i < 260; i++) { const clump = Math.floor(i / 5), x = -11.5 - 10 * hash2(clump, 51), z = -12 + 20 * hash2(clump, 52); pandan.put(i, [x, 0, z], [.14, .5 + .5 * hash2(i, 53), .14], [(hash2(i, 54) - .5), i, (hash2(i, 55) - .5)]); }
+  for (let i = 0; i < 90; i++) { const x = i < 50 ? -10 + 19 * hash2(i, 61) : SHORE.edge - .6 + .5 * hash2(i, 61), z = i < 50 ? 6.4 + 4 * hash2(i, 62) : -7 + 17 * hash2(i, 62), k = .08 + .22 * hash2(i, 63); rocks.put(i, [x, k * .3, z], [k * 1.3, k * .7, k], [0, i, 0]); }
 }
