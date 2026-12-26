@@ -29,6 +29,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sulawesi',
   title: 'South Sulawesi: The Pinisi Ship',
   text: 'Knock, knock! In South Sulawesi, people build big wooden ships called pinisi. Heave-ho, into the sea she slides!',
+}), Object.freeze({
+  id: 'komodo',
+  title: 'East Nusa Tenggara: The Komodo Dragon',
+  text: 'Look, a real dragon! The Komodo dragon is the biggest lizard in the world, so let us watch from far away.',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

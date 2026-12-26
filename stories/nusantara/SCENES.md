@@ -91,6 +91,11 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Pinisi: dua tiang, tujuh layar; layar besar ditarik keluar sepanjang gaff dari tiang; diluncurkan warga dengan tali di atas gelondongan.
 - `pinisi.js` — `open(i)`, `lay` (papan terakhir), `float`. `shore.js` — pantai, rangka kapal, `leap` (lumba-lumba). Tali dan gelondongan ada di `sulawesi-scene.js`.
 
+### Scene 8: East Nusa Tenggara: The Komodo Dragon (`komodo`)
+
+- Komodo: kadal terbesar, lidah bercabang untuk mencium; anaknya memanjat pohon. Anak-anak selalu di dekat penjaga (tongkat bercabang), tidak menyentuh atau memberi makan.
+- `komodo.js` — `walk`, `look`; dipakai juga untuk dua anak komodo. `savanna.js` — bukit, pohon, rusa (`trot`), teluk dan pantai merah muda. Jejak kaki dan teropong ada di `komodo-scene.js`.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup, dan AR.
+- Scene 9 sampai 10, halaman penutup, dan AR.

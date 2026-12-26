@@ -34,7 +34,7 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
   if (sign === 'sun') { mesh(round, gold, 0, 0, 0, .17, .17, .1, crest); for (let i = 0; i < 8; i++) mesh(new THREE.ConeGeometry(.045, .13, 5), gold, Math.sin(i / 8 * TAU) * .25, Math.cos(i / 8 * TAU) * .25, 0, 1, 1, 1, crest).rotation.z = -i / 8 * TAU; }
   else mesh(new THREE.TorusGeometry(.17, .065, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
   // Each province has its own medallion: a cloud of West Java, the woven diamonds of Gayo, the Rafflesia of Bengkulu,
-  // the sunrise over Bromo, the tree of life (batang garing) of the Dayak Ngaju, the black and white poleng of Bali, a pinisi sail of South Sulawesi.
+  // the sunrise over Bromo, the tree of life (batang garing) of the Dayak Ngaju, the black and white poleng of Bali, a pinisi sail of South Sulawesi, a little Komodo dragon of East Nusa Tenggara.
   const MOTIFS = [
     [0x3f7ac8, spot => { for (const [a, b, r] of [[-.022, -.008, .024], [.022, -.008, .024], [0, .014, .028]]) mesh(round, cream, a, b, .047, r, r, .012, spot); }],
     [0x2a262e, spot => { for (const [a, tint] of [[-.028, 0xd8302e], [0, 0xf2c03a], [.028, 0x3f9a50]]) mesh(box, matte(tint), a, 0, .042, .028, .028, .014, spot).rotation.z = Math.PI / 4; }],
@@ -43,6 +43,7 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
     [0xd8402e, spot => { mesh(box, gold, 0, -.008, .048, .01, .075, .01, spot); for (const [a, b] of [[-.025, -.012], [.025, -.012], [-.018, .016], [.018, .016], [0, .038]]) mesh(round, matte(0x3f9a50), a, b, .052, .017, .011, .01, spot); }],
     [0xf4f0e8, spot => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a + b) % 2 === 0) mesh(box, matte(0x26242c), a * .026, b * .026, .046, .025, .025, .01, spot); }],
     [0x2aa8c0, spot => { mesh(box, matte(0xa86a3a), 0, -.04, .046, .09, .024, .012, spot); mesh(box, matte(0x7a4a2a), 0, .008, .046, .009, .08, .01, spot); for (const s of [-1, 1]) mesh(box, matte(0xfff2d4), s * .022, .004, .047, .028, .05 - s * .008, .01, spot); }],
+    [0xd8b850, spot => { const hide = matte(0x5e574c); mesh(round, hide, 0, -.002, .048, .02, .045, .01, spot); mesh(round, hide, .004, .052, .048, .016, .022, .01, spot); mesh(box, hide, -.01, -.055, .046, .012, .045, .01, spot).rotation.z = -.5; for (const s of [-1, 1]) for (const y of [.022, -.026]) mesh(box, hide, s * .03, y, .046, .034, .01, .01, spot).rotation.z = s * (y > 0 ? .5 : -.5); mesh(box, matte(0xf2c030), .004, .08, .046, .006, .022, .006, spot); }],
   ];
   let newest = null;
   // The medallions: four on each post, two on the lintel.

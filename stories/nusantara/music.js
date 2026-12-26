@@ -48,6 +48,10 @@ const SENJA = theme(4, [C, G, Am, F, C, G, F, C],
 const LAUT = theme(4, [G, G, C, G, Em, C, D, G],
   '67 71 74 74:.5 76:.5 | 74:2 71 67 | 72 76 79 76 | 74:3 -:1 | 76 79 76 71 | 72:.5 74:.5 76 72:2 | 74 69 66 69 | 67:3 -:1');
 
+// East Nusa Tenggara: the sasando, a harp in a palm leaf, over slow dragon steps.
+const SASANDO = theme(4, [C, Am, F, G, C, Am, G, C],
+  '72 76 79 76 | 81:1.5 79:.5 76:2 | 77 81 84 81 | 79:3 -:1 | 84 79 76 79 | 81 76 72 76 | 74:1.5 77:.5 79 74 | 72:3 -:1');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
@@ -112,5 +116,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('flute', .46), kecapi(.2), second('strings', .14), bass(.38)),
     play(SENJA, lead('strings', .34), second('choir', .16), kecapi(.18), bass(.4), gong(.24)),
     play(LAUT, lead('men', .6), lead('sulim', .34, right), kecapi(), kendang(.24), bass(.42), gong()),
+  ] }),
+  komodo: piece({ beat: .46, sections: [
+    play(SASANDO, lead('harp', .6), bass(.34), kendang(.14)),
+    play(DOOR, lead('flute', .46), ripple('harp', .24), second('strings', .14), bass(.38)),
+    play(SENJA, lead('strings', .34), second('choir', .16), ripple('harp', .2), bass(.4), gong(.24)),
+    play(SASANDO, lead('harp', .54), lead('sulim', .34, right), ripple('harp', .14), kendang(.22), bass(.42), gong()),
   ] }),
 });

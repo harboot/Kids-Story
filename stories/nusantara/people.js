@@ -84,6 +84,10 @@ export const LOOKS = Object.freeze({
   ansar: { name: 'Ansar', kind: 'pangsi', height: 2.04, headSize: 1.3, skin: '#b0764c', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0xe8a83a, bottom: 0x3a3440, sash: 0x2a6a9a, iket: 0x6a2e3a, reactions: ['wave', 'cheer'] },
   bugis: { name: 'Bugis aunt', kind: 'kebaya', height: 2.04, headSize: 1.2, skin: '#c48a60', hair: '#241612', hairStyle: 'bun', eyes: '#33201a', top: 0xe84a8a, batik: 0x5a2a6a, sash: 0xf2c03a, flower: 0xffd84a, reactions: ['clap', 'wave'] },
   andi: { name: 'Andi', kind: 'child', height: 1.66, headSize: 1.44, skin: '#b87a50', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x3ab0a0, stripe: 0xfaf4c8, bottom: 0xd8603a, reactions: ['hop', 'cheer'] },
+  // Scene 8, Komodo island: the park ranger with a forked stick and neighbours in woven ikat.
+  komodoranger: { name: 'Komodo ranger', kind: 'ranger', height: 2.2, headSize: 1.16, skin: '#8a5a3a', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a7a40, bottom: 0x6a5238, iket: 0x3a5a30, reactions: ['wave', 'clap'] },
+  floresaunt: { name: 'Flores aunt', kind: 'kebaya', height: 2.02, headSize: 1.2, skin: '#8e5c3c', hair: '#1c120e', hairStyle: 'bun', eyes: '#2e1c14', top: 0x2a2a3a, batik: 0x8a2a2a, sash: 0xf2a83a, flower: 0xffffff, reactions: ['clap', 'wave'] },
+  flo: { name: 'Flo', kind: 'child', height: 1.66, headSize: 1.44, skin: '#94603e', hair: '#1c120e', hairStyle: 'ponytail', eyes: '#2e1c14', top: 0xf2a83a, stripe: 0x2a2a3a, skirt: 0x8a2a2a, bottom: 0x8a2a2a, reactions: ['hop', 'cheer'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 
