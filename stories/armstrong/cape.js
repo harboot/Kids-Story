@@ -7,7 +7,7 @@ import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 // design, without flags or names).
 export const CAPE = Object.freeze({ pad: Object.freeze([13, -44]), shore: -15, island: -34 });
 /** The beach is low; only the palms and the cars stand up. */
-export const capeGround = (x, z) => (z < -30 ? 30 : 0);
+export const capeGround = (x, z) => (z < -36 ? 30 : 0);
 
 export function createRocket(THREE, parent, kit) {
   const { mesh, matte } = kit, object = addGroup(THREE, parent, 'Moon rocket'), body = addGroup(THREE, object, 'Moon rocket body'), { pipe, box, cone, ball } = shapesOf(THREE, kit)(body), W = 0xf4f6fa, K = 0x2a2e38;

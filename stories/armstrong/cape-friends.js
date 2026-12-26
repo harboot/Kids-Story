@@ -6,7 +6,7 @@ import { TAU, createPropSet, lambert, shapesOf } from './props.js';
 // things inside that ring stay low.
 export const CAPE_PLACES = Object.freeze({
   wagon: Object.freeze([-11, -9.6]), van: Object.freeze([11.6, -8.6]), radio: Object.freeze([3.6, 2]), crab: Object.freeze([-3.4, 2.4]), pelican: Object.freeze([-7.6, -13]), boat: Object.freeze([2, -23]), boat2: Object.freeze([-16, -27]),
-  gulls: Object.freeze([-9, -16]), scope: Object.freeze([9.8, -10.8]), moon: Object.freeze([-20, -74]),
+  gulls: Object.freeze([-9, -16]), scope: Object.freeze([9.8, -10.8]), moon: Object.freeze([0, -74]),
 });
 const BULK = [['wagon', 2.6, 3.4], ['van', 2.4, 2.6], ['radio', .8, .8], ['scope', 1, 2], ['pelican', 1.2, 2]];
 export const capeFriendsGround = (x, z) => BULK.reduce((top, [id, r, height]) => (Math.hypot(x - CAPE_PLACES[id][0], z - CAPE_PLACES[id][1]) < r ? Math.max(top, height) : top), 0);

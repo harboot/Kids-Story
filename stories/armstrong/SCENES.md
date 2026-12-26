@@ -70,8 +70,9 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ### Scene 7: Three, Two, One! (`launch`)
 
-- 16 Juli 1969, pantai Florida: Neil, Buzz, dan Michael berjalan, melambai, lalu muncul jendela bundar pesawat (`Spaceship window`); roket di seberang air menghitung tiga lampu lalu naik (`rocketHeight`).
+- 16 Juli 1969, pantai Florida: Neil, Buzz, dan Michael berjalan, melambai, lalu naik roket (mereka disembunyikan, `board`); roket di seberang air menghitung tiga lampu lalu naik (`rocketHeight`).
 - Roket desain sendiri tanpa bendera atau tulisan (`cape.js`). Kamera berkunjung ke menara memakai `watch()`; asap memakai instances.
+- Pengguna 2026-12-26: setelah naik roket, Neil, Buzz, Michael tidak tampak lagi. Kamera pembuka mendekat rendah ke roket (dongak), lalu pulang ke pantai; roket tetap terbang di langit. Ketuk roket: naik, sorakan, Bulan mengedip.
 
 ### Scene 8: The Eagle Lands (`eagle`)
 
