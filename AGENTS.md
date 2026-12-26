@@ -156,7 +156,11 @@ the code it describes.
 
 Tests use `node --test` (Node.js 22). After changing any runtime file, run
 `node scripts/generate-sw.mjs` so the offline service worker (`sw.js`) lists and
-versions the current files; `tests/pwa.test.mjs` fails otherwise.
+versions the current files; `tests/pwa.test.mjs` fails otherwise. Offline installation uses
+24 continuously refilled slots for verified downloads and reuse from the previous cache
+(user, 2026-12-26); prioritize thumbnails, shared modules and linked stories. Do not
+activate a partial release. Use exact cache matches for static assets; only navigations
+need query-string fallback.
 
 Shared story checks live in `tests/helpers/story-checks.mjs` (not run on their own).
 Each story has its own small test files that call them: `<story>-scale-tempo.test.mjs`
