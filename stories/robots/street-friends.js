@@ -1,7 +1,7 @@
 import { createPropSet, TAU } from './props.js';
 
 // The tappable things round the bus stop.
-export const STREET_SPOTS = Object.freeze({ lamp: [-6, -3.4], mailbox: [5.6, -3.2], frog: [-5.4, 3.2], sign: [8.8, 3.4], ball: [3.4, 3.8] });
+export const STREET_SPOTS = Object.freeze({ lamp: [-6, -3.4], mailbox: [5.6, -3.2], frog: [-5.4, 3.2], sign: [8.8, 5], ball: [3.4, 3.8] });
 
 export function createStreetFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;

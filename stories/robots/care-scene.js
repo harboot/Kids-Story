@@ -16,7 +16,7 @@ import { createKit, lerp } from './props.js';
 import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
 import { createStreetFriends } from './street-friends.js';
-import { createBusStop, createRain } from './busstop.js';
+import { createBusStop, createPassingBus, createRain } from './busstop.js';
 
 // Scene 6, "The Cuddle Robot": it rains and a child waiting at the bus stop feels lonely.
 // Tobo's hug goes "clunk"; the soft fox robot wakes when stroked, and the child smiles.
@@ -38,7 +38,7 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const CARE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 2.2, -2.6], angle: 0, distance: 7.3, height: 2.8 }, // rain round the bus stop
+    { t: 0, look: [0, 1.5, 2.5], angle: 2.6, distance: 7.3, height: 2.8 }, // the bus comes, seen from behind the stop
     { t: 2, look: [0, 1.2, 0], angle: .15, distance: 4.6, height: 2.4 }, // a lonely child
     { t: 4.2, look: [0, 1.1, .7], angle: .65, distance: 4.6, height: 2.2 }, // clunk
     { t: 6.4, look: [-.4, 1.1, .5], angle: .2, distance: 5.1, height: 2.6 },
@@ -54,7 +54,7 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
   setupSceneLighting(THREE, scene, { sky: 0x4a5670, hemisphere: [0xfff2e0, 0xa88878, 2.2], sun: { color: 0xffd9a8, intensity: 1.7, position: [-3, 8, 6] } });
   const sound = createStorySound(audio);
   createBusStop(THREE, scene, kit);
-  const rain = createRain(THREE, scene, kit), friends = createStreetFriends(THREE, scene, kit, { sound });
+  const rain = createRain(THREE, scene, kit), bus = createPassingBus(THREE, scene, kit), friends = createStreetFriends(THREE, scene, kit, { sound });
   const cushion = kit.shapes(kit.group(scene, 'Fox cushion', L.cushion[0], 0, L.cushion[1]));
   cushion.pipe(0xffc04a, 0, CUSHION / 2, 0, .56, .6, CUSHION - .08, 24); cushion.ball(0xffd46a, 0, CUSHION - .07, 0, .58, .07, .58);
   const child = createChild(THREE, scene, kit, L.child), fox = createFox(THREE, scene, kit);
@@ -166,11 +166,11 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });
       child.set({ smile: ch, stroke: ch }); fox.set({ turn: -.6 * ch, joy: ch });
     }
-    for (const thing of [fox, child, tobo, raka, rain, friends, sparkles]) thing.update(d);
+    for (const thing of [fox, child, tobo, raka, rain, bus, friends, sparkles]) thing.update(d);
     toboHead.position.x = headHome.x + .1 * pat; // Tobo leans its head to the child's hand
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, childTap, fox, child, tobo, raka, rain, friends]) thing.reset();
+    for (const thing of [clock, play, toboTap, rakaTap, childTap, fox, child, tobo, raka, rain, bus, friends]) thing.reset();
     sparkles.clear(); next = pat = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); fox.update(0); child.update(0); tobo.update(0); raka.update(0); rain.update(0);

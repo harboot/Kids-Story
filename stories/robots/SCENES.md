@@ -111,3 +111,4 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Scene 6: kamera dekat rubah dan berputar 360 derajat di bawah atap halte; kota, hujan, dan jalan ada di semua sisi.
 - Scene 3: robot yang menganggur memindahkan dus antar palet (errands.js); dus berlogo (assets/harboot-story-logo.webp, berkas yang sama dengan logo app) di rak teratas belakang kanan, diklik keluar kilau warna-warni.
 - Scene 7: kamera di bawah air dekat robot dan berputar 360 derajat; karang, pulau, dan awan di semua sisi.
+- Scene 6: jalan ada di depan sisi terbuka halte (bukan di belakang kaca), tidak ada gedung melintang di jalan; bus lewat tiap 22 detik dan berhenti sebentar.
