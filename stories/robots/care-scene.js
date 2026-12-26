@@ -148,7 +148,7 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
       if (play.passed(1) || play.passed(1.4)) sound('pop');
       if (play.passed(2.2) || play.passed(5.4)) sound('meow');
     } else { // into the child's lap, a little sleep, and back
-      const u = span(n, I.hop) - span(n, I.back), sleep = hold(n, I.asleep, .9);
+      const u = smooth(span(n, I.hop)) - smooth(span(n, I.back)), sleep = hold(n, I.asleep, .9);
       placeFox(u); fox.set({ sleep, open: 1 - sleep, joy: hold(n, [I.wake, 10.4], .5) });
       child.set({ smile: hold(n, [1.6, 10], .6) }); tobo.set({ wave: hold(n, [8.8, 10.4], .5) });
       raka.set({ point: hold(n, [2.4, 4.4], .6) });
