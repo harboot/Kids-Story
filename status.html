@@ -142,7 +142,7 @@
         ['Total files', count.format(site.files), `${count.format(offline.files)} downloaded for offline`],
         ['Total size', size(site.bytes), `${size(offline.bytes)} downloaded for offline`],
         ['Story files', size(sum(story => story.total.bytes)), `${files(sum(story => story.total.files))}, mostly JS`],
-        ['CORE', size(core.bytes), files(core.files)],
+        ['CORE / shared chunks', size(core.bytes), files(core.files)],
         ['three.js', size(three.bytes), files(three.files)],
       ];
       $('#summary').replaceChildren(...cards.map(([label, value, note]) =>
@@ -255,7 +255,7 @@
       });
       $('tbody').replaceChildren(...shown.map(storyRow));
       $('#message').textContent = shown.length
-        ? `${shown.length} of ${status.stories.length} stories. The Complete Story page is not counted as a scene, but its AR is counted. Sizes are before compression.`
+        ? `${shown.length} of ${status.stories.length} stories. The Complete Story page is not counted as a scene, but its AR is counted. Sizes are before compression; shared chunks are counted under CORE, not in individual story totals.`
         : 'No story matches.';
     }
 

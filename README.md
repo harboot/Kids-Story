@@ -42,7 +42,12 @@ button plays the first five seconds or so of every scene's music, one after anot
 ## Development
 
 The project uses native JavaScript modules and vendored Three.js and needs WebGL 2.
-There is no build step. Tests need Node.js 22.
+Development runs directly from the source files; install the pinned dev dependency with
+`npm ci` before running tests. Tests need Node.js 22.
+Deployment bundles a disposable site copy with esbuild (one lazy entry per story,
+shared chunks and separate score-worker/music entries) before generating the published
+service worker. Source modules stay separate in git; the published status page counts
+shared chunks with CORE.
 
 ```sh
 node scripts/test-plan.mjs quick   # only what changed since origin/main

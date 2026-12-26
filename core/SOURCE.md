@@ -41,6 +41,10 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
   only) waits 4 s of visible time for it, then reloads the page (same story and scene),
   at most once a minute; after that the shell shows the error (user, 2026-12-25).
 
+- `site-url.js` anchors app-relative asset and Worker URLs at the site root. It
+  stays external at its original path in the deployment bundle (user, 2026-12-26).
+  Use it instead of module-relative `import.meta.url` in code that esbuild may relocate.
+
 ## Kids-Story modules in `core/`
 
 Written for Kids-Story (not copied): the story shell and its helpers

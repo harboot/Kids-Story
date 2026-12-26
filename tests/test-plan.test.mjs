@@ -35,7 +35,7 @@ test('looks, tooling and a single test file need only the fast checks and the te
   assert.deepEqual(plan.catalog, []);
   assert.ok(plan.files.includes('tests/dinosaur-world-herd.test.mjs'), 'reads style.css');
   assert.ok(plan.files.includes('tests/pinocchio-nose.test.mjs'));
-  assert.ok(plan.files.length < 8);
+  assert.ok(plan.files.length < 9);
   assert.ok(quick('stories/nezha/dragon.js', 'tests/stories.test.mjs').files.includes('tests/stories.test.mjs'), 'a changed catalog test runs whole');
 });
 

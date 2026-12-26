@@ -1,3 +1,4 @@
+import { siteUrl } from './site-url.js';
 import { INSTRUMENTS, createNoise } from './instruments.js';
 
 // Background music for several instruments. A score is plain data:
@@ -136,7 +137,7 @@ async function renderInSteps(score) {
 
 function renderInWorker(score) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./score-worker.js', import.meta.url), { type: 'module' });
+    const worker = new Worker(siteUrl('./core/score-worker.js'), { type: 'module' });
     const finish = (settle, value) => { worker.terminate(); settle(value); };
     worker.onmessage = ({ data }) => (data.error ? finish(reject, new Error(data.error)) : finish(resolve, data));
     worker.onerror = event => finish(reject, new Error(event.message || 'The music worker failed'));

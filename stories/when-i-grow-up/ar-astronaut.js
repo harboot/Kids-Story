@@ -2,6 +2,7 @@
 // 2026-12-23: no Earth, Moon or other things around). The jetpack carries the astronaut up
 // and round, then comes a slow somersault, and at last a landing: a flag from the pack is
 // with the game's logo (user, 2026-12-23) is planted, saluted, and taken along again. Silent and automatic (no taps).
+import { siteUrl } from '../../core/site-url.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
@@ -30,7 +31,7 @@ const ease = (t, window) => smooth(span(t, window)), lerp = (a, b, k) => a + (b 
 
 /** The game's logo on both sides of the white cloth, readable from both (the picture is 1260 x 373). */
 export const AR_LOGO = Object.freeze({ width: 1.3, height: 1.3 * 373 / 1260 });
-const CLOTH = [1.42, .56], LOGO = '../../assets/harboot-story-logo.webp';
+const CLOTH = [1.42, .56], LOGO = './assets/harboot-story-logo.webp';
 
 /** A telescopic pole with a rolled-up flag: the game's logo on white. */
 function createFlag(THREE, parent, { mesh, round, matte }) {
@@ -42,7 +43,7 @@ function createFlag(THREE, parent, { mesh, round, matte }) {
   const logo = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .02, depthWrite: false });
   logo.visible = false; // until the picture is in (and in tests, which have no document)
   if (typeof document !== 'undefined') {
-    logo.map = new THREE.TextureLoader().load(new URL(LOGO, import.meta.url).href, () => { logo.visible = true; });
+    logo.map = new THREE.TextureLoader().load(siteUrl(LOGO), () => { logo.visible = true; });
     logo.map.colorSpace = THREE.SRGBColorSpace;
     logo.map.anisotropy = 4;
   }
