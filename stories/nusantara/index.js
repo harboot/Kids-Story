@@ -5,6 +5,7 @@ import { createBromoScene } from './bromo-scene.js';
 import { createKalimantanScene } from './kalimantan-scene.js';
 import { createKomodoScene } from './komodo-scene.js';
 import { createMalukuScene } from './maluku-scene.js';
+import { createPapuaScene } from './papua-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createSulawesiScene } from './sulawesi-scene.js';
@@ -24,6 +25,7 @@ export default {
       { id: 'sulawesi', build: createSulawesiScene },
       { id: 'komodo', build: createKomodoScene },
       { id: 'maluku', build: createMalukuScene },
+      { id: 'papua', build: createPapuaScene },
     ] };
   },
 };

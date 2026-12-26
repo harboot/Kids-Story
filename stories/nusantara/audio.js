@@ -66,6 +66,11 @@ export const SOUNDS = Object.freeze({
   deer: [tone(72, 62, .14, .024, 0, .01), tone(74, 64, .14, .02, .24, .01)],
   // Maluku: the tifa drum, boom, boom.
   tifa: [0, .3, .45].flatMap((at, i) => [tone(i ? 50 : 43, i ? 46 : 38, .2, .036, at, .006), noise(56, 44, .06, .016, at, 1, .003)]),
+  // Raja Ampat: bubbles under the sea, a bird of paradise, a carving lighting up, the angklung of home.
+  bubbles: [0, .09, .2, .28, .4].map((at, i) => tone(62 + (i % 3) * 5, 74 + (i % 3) * 5, .07, .016, at, .006)),
+  cendrawasih: [0, .18, .36].flatMap(at => [tone(84, 92, .12, .022, at, .01)]),
+  carving: bell([84], .018, { duration: .18 }),
+  angklung: [72, 76, 79, 76, 81, 79, 76, 84].map((pitch, i) => tone(pitch, pitch, .16, .022, i * .17, .012)),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],

@@ -93,6 +93,10 @@ export const LOOKS = Object.freeze({
   nyong: { name: 'Maluku aunt', kind: 'kebaya', height: 2.04, headSize: 1.2, skin: '#9a6040', hair: '#1c120e', hairStyle: 'bun', eyes: '#2e1c14', top: 0xfaf4e4, batik: 0x8a1a2a, sash: 0xd8402e, flower: 0xf8a0b8, reactions: ['clap', 'wave'] },
   tete: { name: 'Spice grandpa', kind: 'farmer', height: 2.14, headSize: 1.18, skin: '#8e5838', hair: '#d8d2cc', hairStyle: 'short', eyes: '#3a2a24', top: 0x4a8a70, bottom: 0x4a3a30, reactions: ['wave', 'cheer'] },
   nona: { name: 'Nona', kind: 'child', height: 1.66, headSize: 1.44, skin: '#9a6440', hair: '#1c120e', hairStyle: 'ponytail', eyes: '#2e1c14', top: 0x4ab0d8, stripe: 0xffffff, skirt: 0xf080a0, bottom: 0xf080a0, reactions: ['hop', 'cheer'] },
+  // Scene 10, a beach in Raja Ampat: the family who welcome them; Mama carries a woven noken bag.
+  mama: { name: 'Mama', kind: 'kebaya', height: 2.06, headSize: 1.2, skin: '#6e4530', hair: '#140e0c', hairStyle: 'bun', eyes: '#241812', top: 0xf2a83a, batik: 0x2a4a7a, sash: 0xd8402e, flower: 0xffffff, bag: 0xc8a060, reactions: ['clap', 'wave'] },
+  bapa: { name: 'Bapa', kind: 'farmer', height: 2.18, headSize: 1.18, skin: '#643e2a', hair: '#140e0c', hairStyle: 'buzz_cut', eyes: '#241812', top: 0x2a8a9a, bottom: 0x4a3a30, reactions: ['wave', 'cheer'] },
+  yakob: { name: 'Yakob', kind: 'child', height: 1.68, headSize: 1.44, skin: '#74482e', hair: '#140e0c', hairStyle: 'buzz_cut', eyes: '#241812', top: 0xd8402e, stripe: 0xfaf4c8, bottom: 0x2a5a8a, reactions: ['hop', 'cheer'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 

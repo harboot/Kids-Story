@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Lihat, naga sungguhan! Komodo adalah kadal terbesar di dunia, jadi ayo kita melihatnya dari jauh.' },
     maluku: { title: 'Maluku: Pulau Rempah',
       text: 'Hmm, wangi apa ini? Pala dan cengkih tumbuh di Maluku. Dum, dum, lomba perahu dimulai!' },
+    papua: { title: 'Papua Barat Daya: Laut Ajaib',
+      text: 'Byur, pari manta terbang di laut Raja Ampat! Kini pintu ajaibnya penuh warna. Kami cinta Indonesia!' },
   },
 });
