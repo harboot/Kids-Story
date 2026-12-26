@@ -24,6 +24,10 @@ export const LOOKS = Object.freeze({
   father: { name: 'Father', kind: 'man', height: 2.3, headSize: 1.18, skin: '#eab695', hair: '#5a4a3e', hairStyle: 'side_parted', eyes: '#3a5a6a', beard: '#6a5a4e', top: 0x4a5a3a, bottom: 0x3a3430, vest: 0xb8803a, tie: 0x6a2e2a, hat: 0x6a4a34, reactions: ['wave', 'think'] },
   // Scene 2, about 1857: Al is ten.
   student: { name: 'Al', kind: 'boy', height: 1.84, headSize: 1.4, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x5a5a6a, socks: 0x5a5a6a, braces: 0x3f6a9a, tie: 0x3f6a9a, reactions: ['wave', 'cheer', 'think'] },
+  // Scene 3, about 1860: Al sells on the train, and two of the passengers.
+  newsboy: { name: 'Al', kind: 'boy', height: 1.98, headSize: 1.32, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x6a4a34, socks: 0x6a4a34, braces: 0x4a2e1e, tie: 0xc2463a, cap: 0x4a5a78, reactions: ['wave', 'cheer', 'think'] },
+  gentleman: { name: 'Gentleman', kind: 'man', height: 2.24, headSize: 1.18, skin: '#c98e66', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', beard: '#3a2a22', top: 0x3a4a78, bottom: 0x2e3450, vest: 0xc89a4a, tie: 0x8a3a34, hat: 0x2e2a2c, reactions: ['wave', 'think'] },
+  lady: { name: 'Lady', kind: 'woman', height: 2.06, headSize: 1.18, skin: '#f0c0a0', hair: '#8a4a2a', hairStyle: 'bun', eyes: '#4a7a5a', top: 0x3f7a6a, bottom: 0x2e5a4e, hat: 0xf0dca8, tie: 0xb84a6a, reactions: ['wave', 'heart', 'clap'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 
@@ -67,6 +71,9 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
   }
   if (look.hat) { // a felt hat with a band
     const hat = addGroup(THREE, joint('head'), 'Hat', 0, .22 * s, -.01 * s); mesh(new THREE.CylinderGeometry(.215 * s, .215 * s, .02 * s, 18), matte(look.hat), 0, 0, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.105 * s, .13 * s, .11 * s, 14), matte(look.hat), 0, .06 * s, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.128 * s, .134 * s, .03 * s, 14), matte(look.tie), 0, .025 * s, 0, 1, 1, 1, hat);
+  }
+  if (look.cap) { // a soft cap with a peak
+    const cap = addGroup(THREE, joint('head'), 'Cap', 0, .19 * s, -.015 * s); mesh(round, matte(look.cap), 0, .03 * s, 0, .148 * s, .075 * s, .15 * s, cap); mesh(new THREE.CylinderGeometry(.13 * s, .135 * s, .035 * s, 14), matte(look.cap), 0, 0, 0, 1, 1, 1, cap); mesh(round, matte(look.tie), 0, 0, .14 * s, .1 * s, .012 * s, .075 * s, cap);
   }
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x * 1.7 + z });
   const travel = createTravel({ x, z, yaw }, [...POSES]), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });

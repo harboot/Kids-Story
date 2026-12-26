@@ -73,7 +73,7 @@ export function createCellarScene({ THREE, scene, audio, reducedMotion = () => f
     heading = t < .05 ? L.seat.yaw : turnToward(heading, want, dt, 3);
     Object.assign(al.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, sit: 1 - up, walk: hold(t, [S.walk[0], S.walk[1] - .1], .3),
       lean: .5 * hold(t, [1.4, 3.2], .8), think: hold(t, [3, 4.6], .7), mix: hold(t, S.mix, .7), cheer: hold(t, [10.2, 11.8], .7) });
-    Object.assign(mother.travel, { book: 1 - hold(t, [9.6, 12], .7), clap: hold(t, [10, 11.8], .7), point: .6 * hold(t, [1.6, 2.8], .6) });
+    Object.assign(mother.travel, { book: 1 - hold(t, [9.6, 11.8], .7), clap: hold(t, [10, 11.8], .7), point: .6 * hold(t, [1.6, 2.8], .6) });
     table.brew = hold(t, S.brew, .9); glim.bright = hold(t, [3.4, 5], .5);
     if (clock.passed(.2)) sound('chirp');
     if (clock.passed(S.read[0])) sound('page');
@@ -86,7 +86,7 @@ export function createCellarScene({ THREE, scene, audio, reducedMotion = () => f
   }
   function brewing(n) {
     Object.assign(al.travel, { mix: hold(n, [.1, 2.2], .7), cheer: hold(n, [2.8, 4], .7) });
-    Object.assign(mother.travel, { book: 1 - hold(n, [2.2, 4.2], .7), clap: hold(n, [2.6, 4.2], .7) });
+    Object.assign(mother.travel, { book: 1 - hold(n, [2.2, 4], .7), clap: hold(n, [2.6, 4], .7) });
     table.brew = hold(n, [.8, 4], .8); glim.bright = hold(n, [1.6, 3.6], .6);
     if (brew.passed(.3)) sound('clink');
     if (brew.passed(1)) { sound('bubble'); sound('fizz'); sparkle(CELLAR.table[0], TABLE_TOP + .9, CELLAR.table[1], 0xffc0e8, 14); }
