@@ -154,31 +154,62 @@ export function measureScene(root) {
   return { meshes, triangles: Math.round(triangles), lights };
 }
 
+// What a part looks like when it is baked; `colored` parts must also keep their colour.
+function partState(mesh, colored) {
+  mesh.updateMatrix();
+  const { matrix, visible, parent, material: m, geometry } = mesh;
+  return { matrix: Float64Array.from(matrix.elements), visible, parent, material: m, geometry, version: geometry.attributes.position.version,
+    ...(colored && { look: [m.opacity, Number(m.visible), ...(keepsMaterial(m) ? [] : [...m.color.toArray(), ...m.emissive.toArray()])] }) };
+}
+// Compares numbers, not text: this runs millions of times.
+const near = (a, b) => { for (let i = 0; i < b.length; i++) if (!(Math.abs(a[i] - b[i]) <= 1e-5)) return false; return true; };
+function sameState(mesh, start) {
+  mesh.updateMatrix();
+  const { material: m, geometry } = mesh, { look } = start;
+  if (mesh.visible !== start.visible || mesh.parent !== start.parent || m !== start.material || geometry !== start.geometry ||
+    geometry.attributes.position.version !== start.version || !near(mesh.matrix.elements, start.matrix)) return false;
+  if (!look) return true;
+  const { color: c, emissive: e } = m;
+  return m.opacity === look[0] && Number(m.visible) === look[1] && (look.length === 2 || near([c.r, c.g, c.b, e.r, e.g, e.b], look.slice(2)));
+}
+
+const coloredScenes = new Map(), checkedByColor = new Set(); // `story/scene` → the options of checkColorMerge
+
+/**
+ * Runs a scene without the merge: its opening and every tap, twice. No part that a merge
+ * may bake may change. With `colored` this covers the parts of both merges in one run.
+ */
+function runMergeCheck(factories, index, colored) {
+  mergeParts.enabled = false;
+  try {
+    const { loader, scene } = buildScene(factories, index);
+    const shown = list => list.filter(mesh => mesh.visible), byColor = new Set(colored ? shown(coloredMergeCandidates(scene.scene, colored)) : []);
+    const parts = [...new Set([...byColor, ...shown(mergeCandidates(scene.scene))])], start = parts.map(mesh => partState(mesh, byColor.has(mesh)));
+    const check = when => parts.forEach((mesh, i) => { if (!sameState(mesh, start[i])) assert.fail(`${mesh.parent?.name} › ${mesh.name || 'a part'} changes ${when}`); });
+    for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
+    for (const seconds of [4.5, colored ? 4.5 : 1]) for (const target of scene.tapTargets) {
+      target.onTap({});
+      for (let frame = 0; frame < 60 * seconds; frame++) { scene.update(1 / 60); if (frame % 6 === 0) check(`after a tap on ${target.id}`); }
+    }
+    if (colored) { scene.reset(); check('on a replay'); }
+    loader.unload();
+  } finally { mergeParts.enabled = true; }
+}
+
 /**
  * The draw-call merge (core/merge-parts.js) bakes plain parts that share a parent and a
  * material; that is only safe if no such part ever moves, turns, scales, hides or
- * reshapes by itself. Built without the merge, every scene runs its opening and every
- * tap (twice), and no candidate may change. Give a part that changes a name.
+ * reshapes by itself. Give a part that changes a name. A scene that also has
+ * checkColorMerge is run once for both.
  */
 export function checkMergeSafety(story) {
   const factories = story.load().sceneFactories;
-  const snapshot = mesh => [...mesh.matrix.elements.map(n => n.toFixed(5)), mesh.visible, mesh.parent?.uuid, mesh.material.uuid, mesh.geometry.uuid, mesh.geometry.attributes.position.version].join('|');
   factories.forEach((entry, index) => {
     if (story.scenes[index]?.kind === 'reading') return;
     test(`${entry.id}: merged parts never change by themselves`, () => {
-      mergeParts.enabled = false;
-      try {
-        const { loader, scene } = buildScene(factories, index);
-        const candidates = mergeCandidates(scene.scene).filter(mesh => mesh.visible);
-        const start = candidates.map(mesh => { mesh.updateMatrix(); return snapshot(mesh); });
-        const check = when => candidates.forEach((mesh, i) => { mesh.updateMatrix(); assert.equal(snapshot(mesh), start[i], `${mesh.parent?.name} › a part changes ${when}`); });
-        for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
-        for (const round of [0, 1]) for (const target of scene.tapTargets) {
-          target.onTap({});
-          for (let frame = 0; frame < 60 * (round ? 1 : 4.5); frame++) { scene.update(1 / 60); if (frame % 6 === 0) check(`after a tap on ${target.id}`); }
-        }
-        loader.unload();
-      } finally { mergeParts.enabled = true; }
+      const key = `${story.id}/${entry.id}`, colored = coloredScenes.get(key);
+      runMergeCheck(factories, index, colored);
+      if (colored) checkedByColor.add(key);
     });
   });
 }
@@ -189,29 +220,10 @@ export function checkMergeSafety(story) {
  * keeps its material may change that), and the picture stays the same with fewer meshes.
  */
 export function checkColorMerge(story, id, { faces = false } = {}) {
-  const factories = story.load().sceneFactories, index = factories.findIndex(entry => entry.id === id);
+  const factories = story.load().sceneFactories, index = factories.findIndex(entry => entry.id === id), key = `${story.id}/${id}`;
+  coloredScenes.set(key, { faces });
   test(`${id}: parts merged by colour never change by themselves`, () => {
-    mergeParts.enabled = false;
-    try {
-      const { loader, scene } = buildScene(factories, index);
-      const parts = coloredMergeCandidates(scene.scene, { faces }).filter(mesh => mesh.visible);
-      const own = new Set(parts.map(mesh => mesh.material).filter(keepsMaterial));
-      const state = mesh => {
-        mesh.updateMatrix();
-        const { material: m, geometry: g } = mesh;
-        return [...mesh.matrix.elements.map(n => n.toFixed(5)), mesh.visible, mesh.parent?.uuid, m.uuid, ...(own.has(m) ? [] : [m.color.getHex(), m.emissive.getHex()]), m.opacity, m.visible, g.uuid, g.attributes.position.version].join('|');
-      };
-      const start = parts.map(state);
-      const check = when => parts.forEach((mesh, i) => assert.equal(state(mesh), start[i], `${mesh.parent?.name} › ${mesh.name || 'a part'} changes ${when}`));
-      for (let frame = 0; frame < 60 * 14; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`in the opening (frame ${frame})`); }
-      for (const seconds of [4.5, 4.5]) for (const target of scene.tapTargets) {
-        target.onTap({});
-        for (let frame = 0; frame < 60 * seconds; frame++) { scene.update(1 / 60); if (frame % 10 === 0) check(`after a tap on ${target.id}`); }
-      }
-      scene.reset();
-      check('on a replay');
-      loader.unload();
-    } finally { mergeParts.enabled = true; }
+    if (!checkedByColor.has(key)) runMergeCheck(factories, index, { faces }); // else checkMergeSafety's run passed for these parts too
   });
 
   test(`${id}: merging by colour keeps every triangle and colour`, () => {
