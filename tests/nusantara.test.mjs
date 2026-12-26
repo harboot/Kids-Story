@@ -312,3 +312,25 @@ test('papua: they dive with the mantas, ten carvings light up and the door opens
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });
+
+test('every scene: tapping the gate brings four visitors out in turn, each gone again afterwards', () => {
+  story.load().sceneFactories.forEach((factory, index) => {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    for (let i = 0; i < 40 * 30; i++) scene.update(1 / 30);
+    const target = scene.tapTargets.find(entry => entry.id.startsWith('door'));
+    const views = ['dinosaur', 'lost man', 'penguin', 'giraffe'].map(kind => target.object.getObjectByName(`Peek ${kind}`));
+    assert.ok(views.every(view => view && !view.visible), `scene ${index + 1}`);
+    const seen = views.map(view => {
+      target.onTap({});
+      let shown = false;
+      for (let i = 0; i < 6 * 30; i++) {
+        scene.update(1 / 30);
+        assert.ok(views.filter(other => other.visible).length <= 1);
+        shown ||= view.visible;
+      }
+      return shown && !view.visible;
+    });
+    assert.deepEqual(seen, [true, true, true, true], `scene ${index + 1}`);
+    loader.unload();
+  });
+});
