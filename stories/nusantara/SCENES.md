@@ -75,6 +75,7 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - `horse.js` — kuda dengan pelana setinggi `SEAT`. Kedua kuda berkeliling di satu lingkaran (`LOOP`) dengan jarak tetap, jadi tidak bertabrakan.
 - `smoke.js` — asap kawah berubah menjadi hati, cincin, atau bintang.
 - `volcano.js` — geometri gunung beralur dengan kawah, dan potongan daratan untuk AR (melayang).
+- `dragons.js` — komodo lain di scene 8 (berjemur, di batu, berjalan, bergulat, minum). `savanna.js` BAYS/HILLS: teluk dan punggung bukit ala Padar. Kapal scene 7 berukuran `SHIP_SIZE`.
 - `bromo.js` — lautan pasir, Bromo, Batok, Semeru jauh, dinding kaldera, Pura Poten, jip, edelweiss.
 
 ### Scene 5: Central Kalimantan: Orangutans (`kalimantan`)

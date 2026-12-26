@@ -221,7 +221,7 @@ test('bali: the sun sets, the circle raises its hands and Hanuman leaps in; Nara
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`sulawesi: the cameras clear the door, the ship and the shore (scale ${scale})`, () => {
-  for (const plan of [SULAWESI_INTRO, ...Object.values(SULAWESI_STORIES).map(story => story.plan)]) assertCameraClear(plan, sulawesiGround, 18, scale, SULAWESI_POSE);
+  for (const plan of [SULAWESI_INTRO, ...Object.values(SULAWESI_STORIES).map(story => story.plan)]) assertCameraClear(plan, sulawesiGround, 30, scale, SULAWESI_POSE);
 });
 
 test('sulawesi: the ship is finished, hauled into the sea and opens seven sails; Nara’s taps take turns', () => {

@@ -10,12 +10,13 @@ import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
+import { createDragons } from './dragons.js';
 import { createKomodo } from './komodo.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
 import { createInstances, createKit, lambert } from './props.js';
-import { SAVANNA, createSavanna, savannaGround } from './savanna.js';
+import { DENS, SAVANNA, createSavanna, savannaGround } from './savanna.js';
 
 // Scene 8, "East Nusa Tenggara: The Komodo Dragons": big footprints on the sand, the ranger's
 // hand says stop, and a real dragon walks past, tasting the air. The children watch from far
@@ -29,6 +30,7 @@ const L = KOMODO_LAYOUT, BABIES = [[-.34, 0], [.34, 1]];
 export const komodoGround = (x, z) => {
   if (Math.hypot(x - L.door.x, z - L.door.z) < 1.15) return DOOR.top;
   if (z > -6.8 && z < -1.2 && x > -.8 && x < 10.5) return 1.8; // the dragon, wherever he walks
+  if (DENS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r)) return 1.8;
   for (const id of ['nara', 'bimo', 'ranger', 'aunt', 'flo']) if (Math.hypot(x - L[id].x, z - L[id].z) < .6) return 2.5;
   return savannaGround(x, z);
 };
@@ -75,6 +77,7 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   const babies = BABIES.map(([dx], i) => createKomodo(THREE, scene, kit, { id: `baby-komodo-${i + 1}`, name: `Baby komodo ${i + 1}`, x: tx + dx, z: tz + .62, yaw: Math.PI, size: .42, young: true, sound }));
   const person = (id, spot, options) => createPerson(THREE, scene, kit, id, { ...L[spot], id: spot, sound, ...options });
   const nara = person('nara', 'nara'), bimo = person('bimo', 'bimo', { cue: 'giggle' }), ranger = person('komodoranger', 'ranger'), aunt = person('floresaunt', 'aunt'), flo = person('flo', 'flo');
+  const others = createDragons(THREE, scene, kit, { sound });
   const watchers = [ranger, aunt, flo], everyone = [nara, bimo, ...watchers];
   // The ranger's long forked stick, and Nara's binoculars.
   const { mesh, matte } = kit, stick = addGroup(THREE, ranger.object, 'Ranger stick', -.5, 0, .2), wood = matte(0x8a5a30);
@@ -149,18 +152,19 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
     door.open = 0;
     const t = clock.update(step);
     if (clock.settled) play(step); else opening(t, step);
-    for (const thing of [...everyone, dragon, ...babies, door, savanna, sparkles]) thing.update(step);
+    for (const thing of [...everyone, dragon, ...babies, others, door, savanna, sparkles]) thing.update(step);
   }
   function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, dragon, ...babies, door, savanna]) thing.reset();
+    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, dragon, ...babies, others, door, savanna]) thing.reset();
     sparkles.clear(); next = 0; calm(); prints.show(0); facing = L.hills.yaw; dragon.object.position.set(L.hills.x, 0, L.hills.z); dragon.object.rotation.y = facing; update(0);
   }
   reset();
-  for (const { object } of [...everyone, dragon, ...babies, door, ...savanna.targets]) mergeColoredParts(THREE, object);
+  for (const { object } of [...everyone, dragon, ...babies, ...others.all, door, ...savanna.targets]) mergeColoredParts(THREE, object);
+  mergeColoredParts(THREE, others.rock);
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC.komodo, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
-    ...[...watchers, dragon, ...babies, door, ...savanna.targets].map(targetOf),
+    ...[...watchers, dragon, ...babies, ...others.all, door, ...savanna.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

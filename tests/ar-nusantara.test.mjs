@@ -226,7 +226,7 @@ test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the 
 
 // Scenes 7 to 10: one thing each. `part` is what moves, `long` its longest side in meters.
 for (const [scene, create, part, long, floats] of [
-  ['sulawesi', createPinisiAR, 'Pinisi', [.7, 1.05], .06],
+  ['sulawesi', createPinisiAR, 'Pinisi', [1.05, 1.5], .06],
   ['komodo', createKomodoAR, 'AR dragon', [.7, 1.1], 0],
   ['maluku', createKorakoraAR, 'AR boat body', [.8, 1.1], .03],
   ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
