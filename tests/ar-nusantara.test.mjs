@@ -228,7 +228,7 @@ test('scene 6: Hanuman alone dances on his spot, greets, turns over and spins on
 for (const [scene, create, part, long, floats] of [
   ['sulawesi', createPinisiAR, 'Pinisi', [1.05, 1.5], .06],
   ['komodo', createKomodoAR, 'AR dragon', [.7, 1.1], 0],
-  ['riau', createJalurAR, 'AR boat body', [1.1, 1.6], -.03],
+  ['riau', createJalurAR, 'AR boat body', [.7, 1.1], -.03],
   ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
 ]) test(`${scene}: one model of the right size, moving smoothly where it belongs, heard, and answering a tap`, () => {
   assert.equal(story.arModels[scene], create);
