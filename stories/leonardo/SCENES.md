@@ -1,0 +1,36 @@
+# Leonardo da Vinci: Painter and Inventor: catatan kode
+
+Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan; yang sudah dibuat ada di `metadata.js`.
+
+## Aturan
+
+- Fakta harus akurat dan bersumber; yang direka tetap masuk akal untuk zamannya.
+- Tidak ditampilkan: pembedahan mayat, mesin perang, status kelahirannya.
+- Rupa tokoh rancangan asli, bukan meniru lukisan.
+
+## Kamera
+
+- Leonardo menjadi pusat kamera (`leonardoPose` di `camera.js`). Ketukan padanya bergantian memutar tiga permainan (`TRICKS`).
+- Benda tinggi tetap di luar jarak putar kamera (8,2 di potret) atau tercatat di `friendsGround`.
+
+## Tokoh
+
+- `people.js`: `createPerson` (leonardo, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+  Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
+- `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
+
+## Modul bersama
+
+- `kite.js`: burung elang layang-layang (`flap`); scene yang mengatur posisinya.
+- `sky.js`: kubah langit dan awan.
+- `hills.js` (`createHills`, `hillAt`, `streamAt`), `hills-friends.js` (benda ketuk; bagian yang bergerak sendiri dibungkus group agar tidak digabung).
+
+## Scene
+
+### Scene 1: The Boy in the Hills (`hills`)
+
+- Sekitar 1460 di desa Vinci. Kakek Antonio dan paman Francesco menemaninya.
+
+## Belum dikerjakan
+
+- Scene 2 sampai 10, halaman Cerita Lengkap, AR, dan gambar sampul (sementara memakai logo).

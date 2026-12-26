@@ -1,0 +1,27 @@
+import { lead, play, second, theme } from '../../core/score-parts.js';
+import { CHORDS, bass, blocks, pad, plucks, ripple, shaker, strum, twinkle } from '../../core/band.js';
+
+// The background music of "Leonardo da Vinci: Painter and Inventor" (core/score.js), one
+// piece per scene. Leonardo's own tune, light and wondering, travels on. All tunes are new.
+const { C, Dm, Em, F, G, Am, D } = CHORDS;
+
+// Leonardo's tune: a question that climbs, and its answer.
+const CURIOUS = theme(4, [C, Em, F, G, Am, F, Dm, G],
+  '72 76 79:1.5 81:.5 | 79:2 76:2 | 77 81 84 81 | 79:3 -:1 | 81 84 83 81 | 77:1.5 76:.5 72:2 | 74 77 81 77 | 79:3 -:1');
+// The kite circling over the olive hills.
+const SOAR = theme(4, [G, D, Em, C, G, C, D, G],
+  '79:2 83:2 | 81:3 78 | 79:1.5 76:.5 71:2 | 72:2 76 79 | 83:2 86:2 | 84:1.5 83:.5 79:2 | 78 81 86 81 | 79:3 -:1');
+
+const up = { transpose: 12 }, right = { pan: .35 };
+const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
+
+/** One score per scene, in the order of the story. */
+export const MUSIC = Object.freeze({
+  hills: piece({ beat: .34, sections: [
+    play(SOAR, lead('flute', .46), ripple('harp', .3), pad(.16), bass(.4)),
+    play(CURIOUS, lead('clarinet', .46), strum(.26), bass(), shaker(.08)),
+    play(CURIOUS, lead('marimba', .8), plucks(.32), bass(), blocks(.1)),
+    play(SOAR, lead('fiddle', .4), second('flute', .18), ripple('guitar', .24), bass()),
+    play(CURIOUS, lead('glockenspiel', .28), lead('flute', .2, { ...up, ...right }), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+  ] }),
+});

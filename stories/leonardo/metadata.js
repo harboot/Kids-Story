@@ -1,0 +1,10 @@
+// "Leonardo da Vinci: Painter and Inventor": the life of a curious man who looked closely
+// at everything (notes in stories/leonardo/SCENES.md). Rico, a made-up little green lizard,
+// is in every scene.
+export const scenes = Object.freeze([Object.freeze({
+  id: 'hills',
+  title: 'The Boy in the Hills',
+  text: 'In the village of Vinci, little Leonardo looks at everything. How does a bird stay up in the sky?',
+})]);
+export const metadata = Object.freeze({ id: 'leonardo', title: 'Leonardo da Vinci: Painter and Inventor',
+  canvasLabel: 'Leonardo da Vinci: Painter and Inventor interactive 3D story', scenes });

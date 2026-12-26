@@ -1,0 +1,99 @@
+import { addGroup } from '../../core/geometry.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createRigRotator } from '../../core/humanoid/idle-variations.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold } from '../../core/story-timeline.js';
+import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
+import { createTapReaction } from '../../core/tap-reactions.js';
+import { TAU, lambert } from './props.js';
+
+// The people of the story (Universal Humanoids, original designs; no likeness of any
+// painting). Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction:
+//   walk, wave (right arm), cheer (both arms up), point (right arm up at the sky),
+//   glide (both arms out like wings), draw (a book in the left hand, the right one writes),
+//   gaze (head tipped back), sit, nod
+export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'point', 'glide', 'draw', 'gaze', 'sit', 'nod']);
+export const PEOPLE = Object.freeze({
+  leonardo: Object.freeze({ name: 'Leonardo', height: 1.72, headSize: 1.45, skin: '#f0c3a0', hair: '#a8622c', style: 'long', eye: '#4a7a5a', top: '#c8563c', bottom: '#3f6a78', shoes: '#5a3a26', cap: 0x2f7a5a, satchel: true, reactions: Object.freeze(['wave', 'cheer']) }),
+  antonio: Object.freeze({ name: 'Grandfather Antonio', height: 2.05, headSize: 1.18, skin: '#e2ad86', hair: '#e4e0d8', style: 'short', eye: '#4a3326', top: '#7a5a8a', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, hat: 0x6a3d5a, reactions: Object.freeze(['wave', 'nod']) }),
+  francesco: Object.freeze({ name: 'Uncle Francesco', height: 2.15, headSize: 1.16, skin: '#d8a078', hair: '#4a2a1c', style: 'short', eye: '#4a3326', top: '#5a8a3c', bottom: '#8a5a3a', shoes: '#4a2e22', hat: 0xd8b060, reactions: Object.freeze(['wave', 'point']) }),
+});
+const REACTION = 2.4, SPEED = 2.3;
+
+/** Clothes of a Tuscan village long ago: a tunic with a belt, a collar and a cap or a hat. */
+function dress(THREE, { mesh, round }, rig, look, k, h) {
+  const joint = name => rig.joints.get(name), hips = joint('hips'), chest = joint('chest'), head = joint('head');
+  const cloth = lambert(THREE, new THREE.Color(look.top), { side: THREE.DoubleSide }), leather = lambert(THREE, 0x6a3d22), cream = lambert(THREE, 0xfff0d4), gold = lambert(THREE, 0xf0c860);
+  const long = look.beard ? .62 : .28;
+  mesh(new THREE.CylinderGeometry(.18 * k, .28 * k, long * k, 14, 1, true), cloth, 0, (.06 - long / 2) * k, 0, 1, 1, .8, hips);
+  mesh(new THREE.CylinderGeometry(.19 * k, .195 * k, .07 * k, 14), leather, 0, .08 * k, 0, 1, 1, .76, hips);
+  mesh(round, gold, 0, .08 * k, .15 * k, .035 * k, .035 * k, .015, hips);
+  for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, cream, Math.sin(a) * .11 * k, .225 * k, Math.cos(a) * .09 * k, .045 * k, .025 * k, .04 * k, chest); }
+  if (look.cap) { // a round cap with a little feather
+    mesh(new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2), lambert(THREE, look.cap), 0, .18 * h, -.012 * h, .14 * h, .09 * h, .13 * h, head);
+    mesh(new THREE.CylinderGeometry(1, 1, .022 * h, 16), leather, 0, .181 * h, -.012 * h, .143 * h, 1, .133 * h, head);
+    mesh(round, gold, .12 * h, .25 * h, -.02 * h, .018 * h, .07 * h, .032 * h, head).rotation.z = -.5;
+  }
+  if (look.hat) { // a brimmed hat
+    mesh(new THREE.CylinderGeometry(.21 * h, .22 * h, .025 * h, 16), lambert(THREE, look.hat), 0, .2 * h, -.012 * h, 1, 1, 1, head);
+    mesh(new THREE.CylinderGeometry(.1 * h, .13 * h, .1 * h, 14), lambert(THREE, look.hat), 0, .25 * h, -.012 * h, 1, 1, 1, head);
+  }
+  if (look.satchel) { // a bag for his little book, on a strap
+    mesh(round, leather, -.2 * k, -.02 * k, 0, .08 * k, .1 * k, .11 * k, hips);
+    mesh(new THREE.TorusGeometry(.2 * k, .014 * k, 5, 20), leather, 0, -.03 * k, 0, 1, 1.25, .8, chest).rotation.set(0, 0, -.65);
+  }
+}
+
+export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, sound = () => {}, cue = 'hello', look = PEOPLE[id] } = {}) {
+  if (!look) throw new TypeError(`Unknown person in Leonardo da Vinci: ${id}`);
+  const k = look.height / 1.82, h = k * look.headSize;
+  const rig = createHumanoidCharacter({
+    version: 1, id,
+    body: { height: look.height, preset: look.skirt ? 'female' : 'normal', headSize: look.headSize },
+    face: { preset: 'round', expression: 'smile', noseShape: 'button', eyeSize: look.headSize > 1.3 ? 1.3 : 1.1, eyeColor: look.eye, ...(look.beard ? { facialHair: 'beard', facialHairColor: look.hair } : {}) },
+    skin: { color: look.skin }, hair: { style: look.style, color: look.hair },
+    clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: 'trousers', color: look.bottom }, footwear: { style: look.barefoot ? 'barefoot' : 'shoes', color: look.shoes } },
+  });
+  const name = look.name ?? id, object = addGroup(THREE, parent, name, x, 0, z, yaw), body = addGroup(THREE, object, `${name} body`);
+  body.add(rig.root); dress(THREE, kit, rig, look, k, h);
+  const joint = name => rig.joints.get(name), turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: x + z });
+  const travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), walk = createWalkCycle({ rate: look.gait?.rate ?? 11 });
+  const hit = createHitBox(THREE, object, { radius: look.height * .4, y: look.height * .55, name: `${name} hit area` });
+  const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted };
+  const tap = createTapReaction({ duration: REACTION, variations: look.reactions.length,
+    apply(t, v) { for (const name of POSES) wanted[name] = name === look.reactions[v] ? hold(t * REACTION, [.05, 1.6], .7) : 0; },
+    rest() { for (const name of POSES) wanted[name] = 0; } });
+  let time = 0, swing = 0;
+  const person = {
+    id, object, hit, travel, joint,
+    /** True for somebody sitting down. */
+    seated: false,
+    get busy() { return tap.active; },
+    onTap() { sound(tap.trigger() ? 'cheer' : cue); },
+    update(dt) {
+      time += dt; swing += dt * 6; tap.update(dt);
+      for (const name of POSES) shown[name] += Math.max(-SPEED * dt, Math.min(SPEED * dt, wanted[name] - shown[name])); // a second tap blends over
+      const p = name => Math.max(travel[name], shown[name]), cheer = p('cheer'), still = 1 - Math.min(1, travel.walk);
+      const sit = Math.max(p('sit'), person.seated ? 1 : 0), point = p('point'), glide = p('glide'), draw = p('draw'), nod = p('nod');
+      rig.reset(); mover.update(travel);
+      body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .65, knee: .8, armFree: 1 - Math.min(1, cheer + glide + draw) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2 - .42 * k * sit;
+      turn('chest', .025 * Math.sin(time * 2.1)); turn('head', .03 * Math.sin(time * 1.3), .14 * Math.sin(time * .7) * still);
+      turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
+      wavePose(turn, p('wave'), swing, { side: 'right' });
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -2.5 * cheer, 0, sign * (.42 + .12 * Math.sin(swing)) * cheer); turn(`${side}Elbow`, -.3 * cheer);
+        turn(`${side}Shoulder`, 0, 0, sign * (1.35 + .22 * Math.sin(swing * .7)) * glide);
+        turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.5 * sit);
+      }
+      turn('rightShoulder', -2.2 * point, 0, -.15 * point); turn('rightElbow', -.1 * point);
+      turn('leftShoulder', -.75 * draw, -.25 * draw); turn('leftElbow', -1.1 * draw);
+      turn('rightShoulder', -.7 * draw, .3 * draw + .08 * draw * Math.sin(swing * 1.6)); turn('rightElbow', -1.15 * draw - .12 * draw * Math.sin(swing * 1.9));
+      turn('head', -.4 * p('gaze') + .25 * draw + .24 * nod * Math.sin(swing * 1.1)); turn('chest', -.06 * p('gaze'));
+      face.update(dt, { expression: 'smile', closed: false, talking: false });
+    },
+    reset() { tap.reset(); resetTravel(travel); mover.reset(); walk.reset(); face.reset(); for (const name of POSES) shown[name] = 0; time = 1; swing = 0; person.update(0); },
+  };
+  person.update(0);
+  return person;
+}
