@@ -7,5 +7,7 @@ export default Object.freeze({
       text: 'Al kecil duduk di atas sarang telur. “Angsa saja bisa,” katanya. “Kenapa aku tidak?”' },
     cellar: { title: 'Laboratorium di Ruang Bawah Tanah',
       text: 'Ibu mengajar Al di rumah, dan Al suka membaca. Lalu ia mencobanya di ruang bawah tanah. Blup, blup!' },
+    train: { title: 'Penjual Koran di Kereta',
+      text: 'Al berjualan koran dan permen di kereta. Ia bahkan mencetak korannya sendiri sambil roda terus berputar!' },
   },
 });
