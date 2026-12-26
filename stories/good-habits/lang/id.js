@@ -17,7 +17,7 @@ export default Object.freeze({
       ] },
       { heading: 'Tangan, kue, dan mainan', paragraphs: [
         'Tangan penuh lumpur! Ia mencucinya dengan sabun, sampai ke sela-sela jari, sebelum makan.',
-        'Saat piknik ia memberikan separuh kuenya kepada teman baru. Saat hujan, semua mainan pulang ke rumahnya.',
+        'Saat piknik ia memotong kuenya agar semua teman kebagian. Saat hujan, semua mainan pulang ke rumahnya.',
       ] },
       { heading: 'Selamat tidur', paragraphs: [
         'Menjelang tidur Kirana membuka buku, dan kejadian sehari itu melayang lewat. Bunga kesepuluh mekar, dan Momo bersinar seperti lampu tidur kecil.',
@@ -50,8 +50,8 @@ export default Object.freeze({
       text: 'Wusss, bungkusnya terbang! Momo menangkapnya dan memasukkannya ke tempat sampah. Ikan-ikan kecil bersorak.' },
     wash: { title: 'Tangan Berbusa',
       text: 'Tangan penuh lumpur! Gosok sabun ke sela-sela jari, lalu bilas. Sekarang kita siap makan.' },
-    share: { title: 'Separuh Untukmu',
-      text: 'Satu kue besar, satu teman baru. Momo memberikan separuhnya, dan rasanya malah lebih enak.' },
+    share: { title: 'Sepotong untuk Semua',
+      text: 'Satu kue besar, banyak teman. Momo memotongnya agar semua kebagian, dan rasanya malah lebih enak.' },
     tidy: { title: 'Mainan Pulang',
       text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.' },
     'good-night': { title: 'Selamat Tidur, Momo',

@@ -33,8 +33,8 @@ export const scenes = Object.freeze([Object.freeze({
   text: 'Muddy, muddy hands! Rub the soap between your fingers, then rinse. Now we are ready to eat.',
 }), Object.freeze({
   id: 'share',
-  title: 'Half for You',
-  text: 'One big cake, one new friend. Momo gives away half, and somehow it tastes even better.',
+  title: 'A Slice for Everyone',
+  text: 'One big cake, so many friends. Momo cuts it so everyone gets a slice, and it tastes even better.',
 }), Object.freeze({
   id: 'tidy',
   title: 'Toys Go Home',
