@@ -81,7 +81,7 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
   const nara = person('nara', 'nara'), bimo = person('bimo', 'bimo', { cue: 'giggle' });
   const daeng = person('daeng', 'daeng'), pullers = [person('rahman', 'rahman'), person('sule', 'sule'), person('ansar', 'ansar')], aunt = person('bugis', 'aunt'), andi = person('andi', 'andi');
   const watchers = [daeng, ...pullers, aunt, andi], everyone = [nara, bimo, ...watchers];
-  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, hinge: -1, sign: 'sun', lit: 7, sound });
+  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 7, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };

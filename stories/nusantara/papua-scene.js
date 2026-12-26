@@ -86,7 +86,7 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
     group.visible = false;
     return { group, figure, i };
   });
-  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, hinge: -1, sign: 'sun', lit: 10, sound });
+  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 10, sound });
   const medallions = []; door.object.traverse(node => { if (node.name === 'Medallion') medallions.push(node); });
   // A ring of light on each carving: they come on one by one.
   const halos = medallions.map(spot => { const halo = new THREE.Mesh(new THREE.TorusGeometry(.112, .022, 5, 18), new THREE.MeshBasicMaterial({ color: 0xfff6a0, fog: false })); halo.name = 'Carving light'; halo.position.copy(spot.position); halo.position.z += .03; door.object.add(halo); return halo; });

@@ -11,7 +11,7 @@ import { BIMO_HEAVE, SULAWESI_INTRO, SULAWESI_LAYOUT as X, SULAWESI_POSE, SULAWE
 import { BIMO_HUSH, KOMODO_INTRO, KOMODO_LAYOUT as Z, KOMODO_POSE, KOMODO_STEPS as KS, KOMODO_STORIES, komodoGround } from '../stories/nusantara/komodo-scene.js';
 import { BIMO_SPICE, MALUKU_INTRO, MALUKU_LAYOUT as ML, MALUKU_POSE, MALUKU_STEPS as MS, MALUKU_STORIES, malukuGround } from '../stories/nusantara/maluku-scene.js';
 import { BIMO_TURTLE, PAPUA_INTRO, PAPUA_LAYOUT as PL, PAPUA_POSE, PAPUA_STEPS as PS, PAPUA_STORIES, papuaGround } from '../stories/nusantara/papua-scene.js';
-import { DOOR } from '../stories/nusantara/door.js';
+import { DOOR, inGate } from '../stories/nusantara/door.js';
 import story from '../stories/nusantara/index.js';
 import { MUSIC } from '../stories/nusantara/music.js';
 import { BALL_TIMES, CAT_TIMES, CONCERT, CONCERT_CINEMATIC, IN_AT_A, IN_AT_B, TRIPS, WEST_JAVA_INTRO, WEST_JAVA_LAYOUT as L, WEST_JAVA_POSE, WEST_JAVA_STEPS as S, westJavaGround } from '../stories/nusantara/west-java-scene.js';
@@ -60,8 +60,7 @@ test('west-java: Bimo goes in at one door and comes out of the other behind Nara
       scene.update(1 / 60); t += 1 / 60;
       if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`);
       for (const who of [nara, bimo]) for (const spot of [L.doorA, L.doorB]) {
-        const { visible, position } = who, side = (position.x - spot.x) * Math.cos(spot.yaw) - (position.z - spot.z) * Math.sin(spot.yaw), deep = (position.x - spot.x) * Math.sin(spot.yaw) + (position.z - spot.z) * Math.cos(spot.yaw);
-        if (visible && Math.abs(side) < .5 && Math.abs(deep) < .5) { const { back } = reach(who, spot); assert.ok(back < DOOR.depth + .04, `${who.name} sticks out ${(back - DOOR.depth).toFixed(2)} behind the door at ${t.toFixed(2)} s`); }
+        assert.ok(!who.visible || !inGate(spot, who.position.x, who.position.z), `${who.name} shows through the gate at ${t.toFixed(2)} s`);
       }
     };
     const to = time => { while (t < time - 1e-6) frame(); };
@@ -81,7 +80,7 @@ test('west-java: Bimo goes in at one door and comes out of the other behind Nara
 test('west-java: Nara’s taps take turns through both doors and the concert; Bimo runs in circles; the ball and the cat go through', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
-  const nara = find('Nara'), bimo = find('Bimo'), held = nara.getObjectByName('Angklung'), leaves = ['Sun door', 'Moon door'].map(name => find(name).getObjectByName('Door leaf'));
+  const nara = find('Nara'), bimo = find('Bimo'), held = nara.getObjectByName('Angklung');
   run(S.settle + .5);
   for (const [plan, trip, side] of [[IN_AT_A, TRIPS.nara, 1], [IN_AT_B, TRIPS.back, -1]]) {
     assert.equal(target('nara').cinematic(), plan); target('nara').onTap({});
@@ -95,8 +94,8 @@ test('west-java: Nara’s taps take turns through both doors and the concert; Bi
   target('ball').onTap({}); run((BALL_TIMES.in + BALL_TIMES.out) / 2); assert.ok(!find('Ball').visible); run(.6); assert.ok(find('Ball').visible && find('Ball').position.x > 1.5); run(4);
   // Halfway, the tail is still at one door while the head looks out of the other.
   const cat = find('Cat'), twin = find('Cat at the other door'); target('cat').onTap({}); run((CAT_TIMES.look[0] + CAT_TIMES.look[1]) / 2);
-  assert.ok(cat.visible && twin.visible); for (const [one, spot] of [[cat, L.doorA], [twin, L.doorB]]) { const { back, front } = reach(one, spot); assert.ok(back < DOOR.depth && back > .3 && front > .3, `${one.name}: ${back.toFixed(2)} in, ${front.toFixed(2)} out`); }
-  run(CAT_TIMES.end); assert.ok(cat.visible && !twin.visible && Math.abs(leaves[0].rotation.y) < .02 && Math.abs(leaves[1].rotation.y) < .02);
+  assert.ok(cat.visible && twin.visible); for (const [one, spot] of [[cat, L.doorA], [twin, L.doorB]]) { const { back, front } = reach(one, spot); assert.ok(back < .12 && front > .3, `${one.name}: ${back.toFixed(2)} behind, ${front.toFixed(2)} out`); }
+  run(CAT_TIMES.end); assert.ok(cat.visible && !twin.visible);
   loader.unload();
 });
 

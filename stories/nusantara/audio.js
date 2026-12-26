@@ -13,9 +13,9 @@ export const SOUNDS = Object.freeze({
   cheer: bell([67, 71, 74, 79, 83], .024, { step: .13, duration: .45 }),
   steps: Array.from({ length: 5 }, (_, i) => noise(i % 2 ? 58 : 55, 46, .08, .024, i * .4, 2)),
   run: Array.from({ length: 9 }, (_, i) => noise(i % 2 ? 60 : 57, 48, .06, .022, i * .19, 1.8, .004)),
-  // The magic door: a rising shimmer, a wooden creak and a soft pop as someone goes through.
+  // The magic door: a rising shimmer, a whoosh of the portal and a soft pop as someone goes through.
   shimmer: [...bell([72, 76, 79, 84, 88, 91, 96], .02, { step: .1, duration: .7 }), noise(70, 92, .9, .012, 0, .7, .3)],
-  door: [noise(60, 68, .35, .02, 0, 3, .08), tone(62, 67, .35, .012, .05, .08), tone(55, 52, .12, .03, 0, .005)],
+  door: [noise(56, 80, .55, .018, 0, .8, .15), tone(60, 74, .5, .012, .05, .1), tone(67, 81, .45, .008, .1, .1)],
   pop: [tone(60, 84, .16, .034, 0, .006), ...bell([84, 91], .018, { step: .09, duration: .5 }), noise(66, 90, .4, .016, .02, .8, .06)],
   note1: angklung(NOTES[0], 0, 8), note2: angklung(NOTES[1], 0, 8), note3: angklung(NOTES[2], 0, 8), note4: angklung(NOTES[3], 0, 8), note5: angklung(NOTES[4], 0, 8),
   // Every angklung together: a little tune over held notes.

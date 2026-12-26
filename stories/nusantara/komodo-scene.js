@@ -80,7 +80,7 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   const { mesh, matte } = kit, stick = addGroup(THREE, ranger.object, 'Ranger stick', -.5, 0, .2), wood = matte(0x8a5a30);
   mesh(new THREE.CylinderGeometry(.03, .035, 2.1, 6), wood, 0, 1.05, 0, 1, 1, 1, stick); for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(.022, .028, .34, 5), wood, s * .09, 2.23, 0, 1, 1, 1, stick).rotation.z = -s * .55;
   const glasses = addGroup(THREE, nara.joint('head'), 'Binoculars', 0, .11, .24); for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(.048, .06, .14, 9).rotateX(Math.PI / 2), matte(0x34343c), s * .066, 0, 0, 1, 1, 1, glasses); mesh(new THREE.CircleGeometry(.047, 10), matte(0x9ad8f0), s * .066, 0, .072, 1, 1, 1, glasses); }
-  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, hinge: -1, sign: 'sun', lit: 8, sound });
+  const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 8, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };

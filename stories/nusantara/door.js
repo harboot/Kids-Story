@@ -2,37 +2,53 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { TAU, approach, createReaction } from './props.js';
 
-// The Magic Door, our own design: a pink wooden gate under a little winged roof, carved
-// with clouds, with a gold handle. It is a shallow box closed at the back, so whoever
-// steps through the glowing light is hidden from every side and can step out of another
-// door. Ten medallions on the frame, one for each province: `lit` of them shine.
-export const DOOR = Object.freeze({ width: 1.36, height: 2.5, depth: .72, top: 3.75, medallions: 10 });
-/** The point `far` in front of a door ({ x, z, yaw }); below 0 it is inside. */
+// The Magic Door, our own design: an open pink gate with no leaf (user's picture, 2026-12-26):
+// carved swirls on two posts, lilac clouds, a sun or a moon, and a roof with upturned ends.
+// The opening is see-through like a portal, with a glow round its edges; whoever crosses it
+// is gone (`inGate`). Ten medallions, one for each province: `lit` of them shine.
+export const DOOR = Object.freeze({ width: 1.36, height: 2.5, depth: .34, top: 3.9, medallions: 10 });
+/** The point `far` in front of a door ({ x, z, yaw }); below 0 it is behind. */
 export const doorPoint = ({ x, z, yaw }, far, side = 0) => [x + Math.sin(yaw) * far + Math.cos(yaw) * side, 0, z + Math.cos(yaw) * far - Math.sin(yaw) * side];
+/** True just behind the opening of `door`: someone there has gone through the portal. */
+export function inGate({ x, z, yaw }, px, pz) {
+  const far = (px - x) * Math.sin(yaw) + (pz - z) * Math.cos(yaw), side = (px - x) * Math.cos(yaw) - (pz - z) * Math.sin(yaw);
+  return far < -.02 && far > -.9 && Math.abs(side) < DOOR.width / 2 + .3;
+}
 
 /**
- * `hinge` -1 or 1: the side the leaf swings to. `sign`: 'sun' or 'moon' on the roof.
+ * `sign`: 'sun' or 'moon' under the roof.
  * A scene sets `door.open`, `door.grow` and `door.fresh` (the size of the newest medallion),
  * each 0..1; a tap opens it on a glimpse of one of three far places, unless `door.open` is
  * in use.
  */
-export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge = -1, sign = 'sun', lit = 1, sound = () => {} }) {
-  const { mesh, box, round, matte } = kit, { width: W, height: H, depth: D } = DOOR;
-  const pink = matte(0xf0709c), rose = matte(0xd84f82), blush = matte(0xffb3cb), cream = matte(0xfff0f2), gold = matte(0xf2c03a), dim = matte(0xe894b0);
+export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 'sun', lit = 1, sound = () => {} }) {
+  const { mesh, box, round, matte } = kit, { width: W, height: H } = DOOR;
+  const pink = matte(0xf0809c), rose = matte(0xd0587c), blush = matte(0xffa8bc), cream = matte(0xffe4ea), gold = matte(0xf2c03a), dim = matte(0xe894b0), lilac = matte(0xa88ad8), stone = matte(0xa8728c);
   const object = addGroup(THREE, scene, name, x, 0, z, yaw), basic = color => new THREE.MeshBasicMaterial({ color });
   const disc = (r, h = .05, n = 18) => new THREE.CylinderGeometry(r, r, h, n).rotateX(-Math.PI / 2);
-  // The box: two deep posts, a lintel, a step and a carved back.
-  for (const s of [-1, 1]) { mesh(box, rose, s * (W / 2 + .11), H / 2 + .05, -D / 2 + .06, .22, H + .1, D + .1, object); mesh(box, pink, s * (W / 2 + .11), H / 2, .13, .15, H - .1, .04, object); mesh(box, gold, s * (W / 2 + .11), .12, .02, .3, .24, .32, object); }
-  mesh(box, rose, 0, H + .18, -D / 2 + .06, W + .56, .28, D + .16, object); mesh(box, gold, 0, H + .34, -D / 2 + .06, W + .66, .05, D + .24, object); mesh(box, gold, 0, .03, -D / 2 + .1, W + .2, .06, D + .3, object);
-  mesh(box, pink, 0, H / 2, -D, W + .1, H, .06, object);
-  for (const y of [.75, 1.8]) { mesh(box, blush, 0, y, -D - .035, W - .2, .82, .03, object); cloud(object, 0, y, -D - .06, -1, .8); }
-  // A winged roof like the houses of West Java: steep in the middle, wings lifted at both ends.
-  const roof = addGroup(THREE, object, 'Door roof', 0, H + .36, -D / 2 + .06);
-  for (const s of [-1, 1]) { mesh(box, pink, s * .36, .36, 0, .95, .08, D + .34, roof).rotation.z = -s * .8; mesh(box, blush, s * .98, .1, 0, .72, .07, D + .3, roof).rotation.z = s * .22; mesh(round, gold, s * 1.33, .2, 0, .08, .08, .08, roof); }
-  mesh(new THREE.CylinderGeometry(.62, .62, D + .1, 3).rotateX(-Math.PI / 2), cream, 0, .2, 0, .8, .62, 1, roof); mesh(box, gold, 0, .73, 0, .14, .1, D + .4, roof);
-  const crest = addGroup(THREE, roof, 'Door sign', 0, .98, 0);
-  if (sign === 'sun') { mesh(round, gold, 0, 0, 0, .17, .17, .1, crest); for (let i = 0; i < 8; i++) mesh(new THREE.ConeGeometry(.045, .13, 5), gold, Math.sin(i / 8 * TAU) * .25, Math.cos(i / 8 * TAU) * .25, 0, 1, 1, 1, crest).rotation.z = -i / 8 * TAU; }
-  else mesh(new THREE.TorusGeometry(.17, .065, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
+  // Two posts on stone feet, carved with swirls that curl outwards, under a beam.
+  for (const s of [-1, 1]) {
+    mesh(box, stone, s * (W / 2 + .25), .13, 0, .56, .26, .52, object);
+    mesh(box, rose, s * (W / 2 + .22), H / 2 + .1, 0, .42, H - .1, .28, object);
+    mesh(box, pink, s * (W / 2 + .02), H / 2 + .1, .02, .05, H - .1, .3, object);
+    for (const [out, y, r] of [[.43, .52, .22], [.4, .98, .15], [.42, 1.42, .17], [.39, 1.86, .12]]) curl(object, s * (W / 2 + out), y, .15, r, s, blush);
+    cloud(object, s * (W / 2 + .3), H - .12, .19, .72);
+  }
+  mesh(box, rose, 0, H + .16, 0, W + .94, .28, .34, object); mesh(box, pink, 0, H + .02, 0, W + .72, .06, .36, object);
+  mesh(box, stone, 0, .025, 0, W + .1, .05, .42, object);
+  // The roof: a gable in the middle and two long eaves that lift at their ends.
+  const roof = addGroup(THREE, object, 'Door roof', 0, H + .3, 0), EAVE = [[0, .86], [.42, .56], [.9, .4], [1.34, .44], [1.66, .62], [1.86, .9]];
+  for (const s of [-1, 1]) EAVE.slice(1).forEach(([bx, by], i) => {
+    const [ax, ay] = EAVE[i], long = Math.hypot(bx - ax, by - ay) + .09, thick = .24 - .035 * i, tilt = s * Math.atan2(by - ay, bx - ax);
+    mesh(box, pink, s * (ax + bx) / 2, (ay + by) / 2, 0, long, thick, .46 - .03 * i, roof).rotation.z = tilt;
+    mesh(box, rose, s * (ax + bx) / 2, (ay + by) / 2 - thick * .6, 0, long - .04, .06, .4 - .03 * i, roof).rotation.z = tilt;
+  });
+  mesh(new THREE.CylinderGeometry(.52, .52, .24, 3).rotateX(-Math.PI / 2), rose, 0, .27, 0, 1.25, .95, 1, roof);
+  mesh(round, gold, 0, .97, 0, .15, .08, .15, roof); mesh(new THREE.ConeGeometry(.09, .26, 4), gold, 0, 1.14, 0, 1, 1, 1, roof);
+  const crest = addGroup(THREE, roof, 'Door sign', 0, .34, .16);
+  if (sign === 'sun') { mesh(round, gold, 0, 0, 0, .14, .14, .07, crest); for (let i = 0; i < 10; i++) mesh(new THREE.ConeGeometry(.034, .11, 4), gold, Math.sin(i / 10 * TAU) * .2, Math.cos(i / 10 * TAU) * .2, 0, 1, 1, 1, crest).rotation.z = -i / 10 * TAU; }
+  else mesh(new THREE.TorusGeometry(.14, .055, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
+  for (const s of [-1, 1]) cloud(object, s * .66, H + .34, .25, 1);
   // Each province has its own medallion: a cloud of West Java, the woven diamonds of Gayo, the Rafflesia of Bengkulu,
   // the sunrise over Bromo, the tree of life (batang garing) of the Dayak Ngaju, the black and white poleng of Bali, a pinisi sail of South Sulawesi, a little Komodo dragon of East Nusa Tenggara, a nutmeg of Maluku, a manta ray of Southwest Papua.
   const MOTIFS = [
@@ -50,27 +66,36 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
   let newest = null;
   // The medallions: four on each post, two on the lintel.
   for (let i = 0; i < DOOR.medallions; i++) {
-    const side = i % 2 ? 1 : -1, row = Math.floor(i / 2), px = row < 4 ? side * (W / 2 + .11) : side * .34, py = row < 4 ? 2.2 - row * .5 : H + .18, shines = i < lit;
-    const spot = addGroup(THREE, object, 'Medallion', px, py, .165); mesh(disc(.092), shines ? gold : dim, 0, 0, 0, 1, 1, 1, spot); mesh(disc(.066), shines ? matte(MOTIFS[i][0]) : blush, 0, 0, .02, 1, 1, 1, spot);
+    const side = i % 2 ? 1 : -1, row = Math.floor(i / 2), px = row < 4 ? side * (W / 2 + .15) : side * .26, py = row < 4 ? 2.02 - row * .45 : H + .14, shines = i < lit;
+    const spot = addGroup(THREE, object, 'Medallion', px, py, .185); mesh(disc(.092), shines ? gold : dim, 0, 0, 0, 1, 1, 1, spot); mesh(disc(.066), shines ? matte(MOTIFS[i][0]) : blush, 0, 0, .02, 1, 1, 1, spot);
     if (shines) MOTIFS[i][1](spot);
     if (i === lit - 1) newest = spot;
   }
-  // The light inside: a glowing sheet, and rings that turn slowly in front of it.
-  const sheet = new THREE.PlaneGeometry(W, H, 6, 10), at = sheet.attributes.position, colors = [], c = new THREE.Color(), inner = new THREE.Color(0xfffbe0), outer = new THREE.Color(0x9a6ae0);
-  for (let i = 0; i < at.count; i++) { c.copy(inner).lerp(outer, Math.min(1, Math.hypot(at.getX(i) / .75, at.getY(i) / 1.3))); colors.push(c.r, c.g, c.b); }
-  sheet.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const light = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ vertexColors: true })); light.name = 'Door light'; light.position.set(0, H / 2 + .05, -.03); object.add(light);
-  const rings = [[.2, 0xfff6c0], [.34, 0xffd0e8], [.48, 0xd8b4ff], [.6, 0xb894f8]].map(([r, color], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .022, 5, 22, TAU * .7), basic(color)); ring.name = 'Door ring'; ring.position.set(0, H / 2 + .05, -.012 + i * .004); object.add(ring); return ring; });
+  // The portal: nothing in the middle, so the world shows through; a warm glow round the edges
+  // and a few faint arcs that turn slowly.
+  const sheet = new THREE.PlaneGeometry(W, H, 12, 20), at = sheet.attributes.position, colors = [], c = new THREE.Color(), warm = new THREE.Color(0xffc870);
+  for (let i = 0; i < at.count; i++) {
+    const far = Math.max(Math.abs(at.getX(i)) / (W / 2), Math.abs(at.getY(i)) / (H / 2)), k = Math.max(0, (far - .45) / .55);
+    c.setHex(0xfff6c8).lerp(warm, k); colors.push(c.r, c.g, c.b, .04 + .85 * k * k);
+  }
+  sheet.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
+  const see = opacity => ({ transparent: true, opacity, depthWrite: false });
+  const light = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...see(.75) })); light.name = 'Door light'; light.position.set(0, H / 2 + .05, 0); object.add(light);
+  const edge = new THREE.MeshBasicMaterial({ color: 0xffec9a });
+  for (const s of [-1, 1]) mesh(box, edge, s * (W / 2 - .012), H / 2 + .02, .1, .035, H - .06, .06, object);
+  mesh(box, edge, 0, H - .03, .1, W, .035, .06, object);
+  const rings = [[.3, 0xfff6c0], [.45, 0xffd0e8], [.58, 0xd8b4ff]].map(([r, color], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .016, 5, 22, TAU * .6), new THREE.MeshBasicMaterial({ color, ...see(.22) })); ring.name = 'Door ring'; ring.position.set(0, H / 2 + .05, -.01 + i * .004); object.add(ring); return ring; });
   const views = [volcano, sea, forest].map((draw, i) => { const view = addGroup(THREE, object, `Glimpse ${i + 1}`, 0, .06, 0); draw(view); view.visible = false; return view; });
-  // The leaf, with a cloud carved in it and a gold handle.
-  const leaf = addGroup(THREE, object, 'Door leaf', hinge * W / 2, .06, .07), mid = -hinge * W / 2;
-  mesh(box, pink, mid, H / 2, 0, W - .02, H - .02, .07, leaf); for (const s of [-1, 1]) for (const y of [.62, 1.78]) { mesh(box, blush, mid, y, s * .04, W - .3, .95, .02, leaf); cloud(leaf, mid, y, s * .055, s, .82); }
-  for (const s of [-1, 1]) { mesh(round, gold, mid - hinge * (W / 2 - .13), 1.2, s * .1, .075, .075, .075, leaf); mesh(box, gold, mid - hinge * (W / 2 - .13), 1.2, s * .045, .09, .24, .02, leaf); }
-  for (const y of [.4, 2.1]) mesh(new THREE.CylinderGeometry(.045, .045, .22, 8), gold, 0, y, .02, 1, 1, 1, leaf);
 
-  /** A cloud in bands of colour, after the mega mendung batik of Cirebon. */
-  function cloud(parent, cx, cy, cz, side, size) {
-    [[1, 0x3f7ac8], [.76, 0x7ab4ea], [.5, 0xe4f2ff]].forEach(([k, tint], i) => { for (const [a, b, r] of [[-.24, -.05, .2], [.24, -.05, .2], [0, .08, .27], [0, -.1, .2]]) mesh(disc(1, 1, 14), matte(tint), cx + a * size * k, cy + b * size * k, cz + side * .008 * i, r * size * k, r * size * k, .014, parent); });
+  /** A carved spiral: two arcs, the inner one tighter. */
+  function curl(parent, cx, cy, cz, r, side, tint) {
+    mesh(new THREE.TorusGeometry(r, r * .24, 5, 16, Math.PI * 1.55), tint, cx, cy, cz, 1, 1, .6, parent).rotation.z = side > 0 ? -2.2 : .45;
+    mesh(new THREE.TorusGeometry(r * .46, r * .18, 5, 12, Math.PI * 1.5), tint, cx, cy, cz, 1, 1, .7, parent).rotation.z = side > 0 ? .9 : -2.6;
+  }
+  /** A lilac cloud with a pale rim and two curls. */
+  function cloud(parent, cx, cy, cz, size) {
+    [[1, cream], [.72, lilac]].forEach(([k, tint], i) => { for (const [a, b, r] of [[-.24, -.04, .14], [.22, -.05, .13], [0, .04, .2], [.4, -.07, .08], [-.42, -.07, .08]]) mesh(disc(1, 1, 14), tint, cx + a * size, cy + b * size, cz + .012 * i, r * size * k, r * size * k, .02, parent); });
+    for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(.065 * size, .014 * size, 4, 12, Math.PI * 1.5), cream, cx + s * .1 * size, cy, cz + .03, 1, 1, 1, parent).rotation.z = s > 0 ? -1 : 2.4;
   }
   function volcano(view) {
     mesh(box, basic(0xffc890), 0, H / 2, 0, W - .06, H - .08, .01, view); mesh(disc(.3, .01), basic(0xfff0a8), .24, 1.55, .012, 1, 1, 1, view);
@@ -93,11 +118,11 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, hinge =
     update(dt) {
       time += dt;
       const peek = react.step(dt), wide = Math.max(door.open, peek);
-      swung = approach(swung, wide, dt * 3); // the leaf swings, it never jumps
+      swung = approach(swung, wide, dt * 3); // the glow rises, it never jumps
+      light.material.opacity = .65 + .35 * swung;
       object.scale.setScalar(Math.max(.001, door.grow)); object.visible = door.grow > .002;
-      leaf.rotation.y = hinge * 1.95 * swung;
-      rings.forEach((ring, i) => { ring.rotation.z = (i % 2 ? -1 : 1) * time * (1.5 - i * .25); ring.scale.setScalar(1 + .06 * Math.sin(time * 2 + i)); });
-      crest.rotation.y = .5 * Math.sin(time * .9); crest.position.y = .98 + .03 * Math.sin(time * 1.7);
+      rings.forEach((ring, i) => { ring.material.opacity = .16 + .34 * swung; ring.rotation.z = (i % 2 ? -1 : 1) * time * (1.5 - i * .25); ring.scale.setScalar(1 + .06 * Math.sin(time * 2 + i)); });
+      crest.rotation.z = .2 * Math.sin(time * .9); crest.position.y = .34 + .015 * Math.sin(time * 1.7);
       if (newest) newest.scale.setScalar(Math.max(.01, door.fresh));
       const show = door.open > .02 ? 0 : peek;
       views.forEach((view, i) => { view.visible = i === react.variation && show > .02; });
