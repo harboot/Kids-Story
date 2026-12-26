@@ -30,6 +30,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'townpower',
   title: 'Electricity in Our Town',
   text: 'As evening arrives, electricity lights up the streets, shops, homes and clinic. It also powers traffic signals and the pump that makes the fountain dance. Niko and Lumi see how electricity helps the whole town!',
+ }), Object.freeze({
+  id: 'homepower',
+  title: 'Electricity at Home',
+  text: 'Electricity reaches our home through a meter. It powers lamps, computers, fans, televisions, refrigerators, microwaves and washing machines. Niko and Lumi discover how electricity helps us in every room!',
 })]);
 
 export const metadata = Object.freeze({
