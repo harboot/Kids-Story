@@ -3,19 +3,23 @@ import { test } from 'node:test';
 import story from '../stories/electricity/index.js';
 import { HOME_INTRO, HOME_POSE, HOME_STEPS, POWER_CINEMATIC, homeGround } from '../stories/electricity/home-scene.js';
 import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } from '../stories/electricity/hydro-scene.js';
+import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '../stories/electricity/wind-scene.js';
+import { createWindAR } from '../stories/electricity/ar-wind.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { createHydroAR } from '../stories/electricity/ar-hydro.js';
 import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo, measureScene, measurePlace } from './helpers/story-checks.mjs';
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
   {name:'power demonstration',plan:POWER_CINEMATIC,ground:homeGround,pose:HOME_POSE},
   {name:'hydro opening',plan:HYDRO_INTRO,ground:hydroGround,pose:HYDRO_POSE},
   {name:'hydro demonstration',plan:HYDRO_CINEMATIC,ground:hydroGround,pose:HYDRO_POSE},
+  {name:'wind opening',plan:WIND_INTRO,ground:windGround,pose:WIND_POSE},
+  {name:'wind demonstration',plan:WIND_CINEMATIC,ground:windGround,pose:WIND_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -96,4 +100,52 @@ test('Scene 2 AR: automatic turbine demonstration with a floor shadow',()=>{
   assert.ok(find('AR hydropower shadow'));
   const bounds=new THREE.Box3().setFromObject(object,true);
   assert.ok(bounds.max.y<.5&&bounds.min.y>=-.01);
+});
+
+test('Scene 3: wind starts before the linked direct-drive generator, and the demonstration replays',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,2);
+  const main=scene.scene.getObjectByName('Main wind turbine'),find=name=>main.getObjectByName(name);
+  const blade=find('Wind blades'),shaft=find('Wind drive shaft'),rotor=find('Wind generator rotor'),indicator=find('Wind electricity indicator');
+  const station=scene.scene.getObjectByName('Substation indicator');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.equal(blade.rotation.z,0);
+    assert.equal(indicator.material.emissiveIntensity,0);
+    assert.equal(station.material.emissiveIntensity,0);
+    run(4);assert.notEqual(blade.rotation.z,0);
+    assert.equal(blade.rotation.z,shaft.rotation.z);assert.equal(blade.rotation.z,rotor.rotation.z);
+    assert.equal(indicator.material.emissiveIntensity,0);
+    run(WIND_STEPS.settle-5+.2);
+    assert.ok(indicator.material.emissiveIntensity>2);
+    assert.ok(station.material.emissiveIntensity>2);
+  }
+  const hub=scene.tapTargets.find(t=>t.id==='wind-turbine');
+  assert.equal(hub.cinematic(),WIND_CINEMATIC);hub.onTap({});run(2);
+  assert.ok(indicator.material.emissiveIntensity<.1);
+  run(8);assert.ok(indicator.material.emissiveIntensity>2);
+  assert.equal(hub.cinematic(),null);hub.onTap({});run(3);
+  assert.equal(hub.cinematic(),WIND_CINEMATIC);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  assert.ok(scoreNotes(MUSIC.wind).length>0);
+  loader.unload();
+});
+
+test('Scene 3 AR: a turning 3-blade model with linked rotor, shadow and reduced motion',()=>{
+  const {object,update}=createWindAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  for(let i=0;i<6*60;i++)update(1/60);
+  assert.equal(find('Wind blades').children.filter(n=>n.name==='Wind blade').length,3);
+  assert.notEqual(find('Wind blades').rotation.z,0);
+  assert.equal(find('Wind blades').rotation.z,find('Wind generator rotor').rotation.z);
+  assert.ok(find('Wind electricity indicator').material.emissiveIntensity>1);
+  assert.ok(find('AR wind turbine shadow'));
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<=.82&&bounds.min.y>=-.01);
+  const calm=createWindAR({THREE,reducedMotion:()=>true});
+  calm.update(1);
+  assert.equal(calm.object.getObjectByName('Wind blades').rotation.z,0);
+  assert.ok(calm.object.getObjectByName('Wind electricity indicator').material.emissiveIntensity>1);
 });

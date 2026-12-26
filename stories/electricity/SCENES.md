@@ -31,10 +31,16 @@
 - `hydro-valley.js`: area pengunjung berpagar, bendungan, waduk, sungai dan desa. Ketinggian kamera mengikuti `hydroGround`.
 - `hydro-scene.js`: aliran mulai sebelum generator dan lampu desa; simulasi dapat diulang melalui pintu air.
 
+### Scene 3: Power from Wind (`windpower`)
+
+- `wind-model.js`: tiga bilah taper dengan satu poros horizontal; generator direct-drive dipotong di sisi untuk memperlihatkan stator dan rotor. Putaran poros dan rotor sama, indikator hanya menyala ketika rotor bekerja.
+- `wind-farm.js`: ladang angin, windsock, pagar pengunjung, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
+- `wind-scene.js`: opening dan tap cerita memperagakan angin → turbin → generator. Kamera 360° dengan `windGround`.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut.
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`).
 
 ## Belum dikerjakan
 
-- Scene 3–10 dan halaman Cerita Lengkap.
+- Scene 4–10 dan halaman Cerita Lengkap.
