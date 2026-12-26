@@ -18,6 +18,11 @@ export const SOUNDS = Object.freeze({
   purr: Array.from({ length: 9 }, (_, i) => tone(40, 38, .09, .03, i * .1, .02)),
   horn: [0, .7].map(at => tone(50, 50, .55, .026, at, .08)),
   splash: [noise(70, 58, .4, .026, 0, .8, .06), noise(82, 66, .3, .016, .15, 1, .05)],
+  bubble: Array.from({ length: 12 }, (_, i) => tone(72 + i * 5 % 17, 84 + i * 5 % 17, .07, .02, i * .12, .006)),
+  fizz: [noise(92, 80, .9, .016, 0, 1.4, .1), noise(84, 96, .6, .012, .5, 1.6, .15)],
+  page: [noise(84, 74, .18, .02, 0, 1.2, .02), noise(78, 86, .16, .018, .5, 1.2, .02)],
+  chirp: [0, .16, .42, .56].map((at, i) => tone(98 + i % 2 * 3, 103 - i % 2 * 4, .08, .02, at, .006)),
+  clink: [0, .22, .5].map((at, i) => tone(96 + i % 2 * 5, 95 + i % 2 * 5, .12, .02, at, .002)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

@@ -4,6 +4,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'eggs',
   title: 'Sitting on Eggs',
   text: 'Little Al sits on a nest of eggs. “The goose can do it,” he says. “Why can’t I?”',
+}), Object.freeze({
+  id: 'cellar',
+  title: 'The Cellar Laboratory',
+  text: 'Mother teaches Al at home, and he loves to read. Then he tries it out in the cellar. Bubble, bubble!',
 })]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });
