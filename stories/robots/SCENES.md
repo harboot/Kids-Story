@@ -108,3 +108,4 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Scene 2 (2026-12-26): pabrik 2x lebih lebar, konveyor panjang, dinding ujung konveyor tanpa jendela, `stations.js` menambah 4 lengan robot (di luar jangkauan kamera) dan 2 robot kereta. Scene 3: gudang tertutup empat sisi, kamera dekat 360 derajat, jendela hanya di dinding belakang.
 - Scene 3: tonjolan kuning rak sedikit di depan tiang dan kusen pintu dok menimpa tepi dinding (tidak boleh ada dua muka sebidang: z-fighting); pintu dok 6,2 lebarnya. Scene 4: rumah kaca tertutup empat sisi dengan pintu hijau di depan, kamera dekat 360 derajat.
 - Scene 5: kamera dekat drone dan berputar 360 derajat; klinik punya jendela di keempat sisinya.
+- Scene 6: kamera dekat rubah dan berputar 360 derajat di bawah atap halte; kota, hujan, dan jalan ada di semua sisi.

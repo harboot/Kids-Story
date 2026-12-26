@@ -17,7 +17,7 @@ export function createBusStop(THREE, scene, kit) {
   // The shelter: posts, a red roof, a frame for the glass at the back, a bench and a sign.
   for (const x of [-H, H]) for (const z of [B, F]) { own.pipe(0x3a4458, x, T / 2, z, .07, .08, T, 10); own.pipe(0x2a2f3a, x, .05, z, .16, .18, .1, 12); }
   own.box(0xe8493f, 0, T + .09, (B + edge) / 2, H * 2 + .7, .18, edge - B + .3); own.box(0xffffff, 0, T + .02, edge + .14, H * 2 + .7, .12, .06); own.box(0xfff2b0, 0, T - .03, -.2, 2.4, .05, .3);
-  for (const x of [-H, -H / 3, H / 3, H]) own.box(0x3a4458, x, T / 2 + .35, B, .08, T - .7, .08); for (const y of [.75, 2.1, T - .12]) own.box(0x3a4458, 0, y, B, H * 2, .08, .08);
+  for (const x of [-H, -H / 3, H / 3, H]) own.box(0x3a4458, x, T / 2 + .35, B, .08, T - .7, .08); for (const y of [.75, T - .12]) own.box(0x3a4458, 0, y, B, H * 2, .08, .08);
   for (const x of [-3, 3]) { own.box(0xb07c4c, x, .62, B + .42, 2, .1, .5); own.box(0xb07c4c, x, 1.02, B + .14, 2, .34, .07); for (const dx of [-.8, .8]) own.box(0x4a5468, x + dx, .3, B + .42, .1, .56, .42); }
   own.box(0x3f8fd8, -1, 2.9, B + .07, 1.5, .62, .05); own.box(0xffffff, -1, 2.92, B + .11, 1.05, .34, .03); for (const dx of [-.3, 0, .3]) own.box(0x3f8fd8, -1 + dx, 2.95, B + .135, .2, .16, .012); for (const dx of [-.3, .3]) own.ball(0x2a2f3a, -1 + dx, 2.74, B + .13, .08, .08, .03);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(H * 2, T - .85), new THREE.MeshBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }));
@@ -34,9 +34,9 @@ export function createRain(THREE, scene, kit) {
   // The streaks repeat every STEP units of height, so their fall never shows a seam.
   const STEP = 6, FAR_OFF = 260, NEAR = 130, streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(.028, .7, .028), new THREE.MeshBasicMaterial({ color: 0xbfd4ec }), (FAR_OFF + NEAR) * 3), matrix = new THREE.Matrix4();
   for (let i = 0; i < FAR_OFF + NEAR; i++) {
-    const a = Math.PI + ((i * .618034) % 1 - .5) * 4.6, r = 11.5 + 30 * Math.sqrt((i * .4142) % 1), up = (i * 2.7) % STEP;
-    let x = Math.sin(a) * r, z = Math.cos(a) * r; // none in front, where the camera is
-    if (i >= FAR_OFF) { x = -13 + (i * 7.31) % 26; z = -9 + (i * 3.17) % 12; if (Math.abs(x) < half + .8 && z > SHELTER.back - .6) z = SHELTER.back - .6 - (i % 7); }
+    const a = (i * .618034) % 1 * TAU, r = 11.5 + 30 * Math.sqrt((i * .4142) % 1), up = (i * 2.7) % STEP;
+    let x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (i >= FAR_OFF) { x = -13 + (i * 7.31) % 26; z = -9 + (i * 3.17) % 18; if (Math.abs(x) < half + 3 && z > SHELTER.back - .6 && z < 8) z = SHELTER.back - .6 - (i % 7); }
     for (let k = 0; k < 3; k++) streaks.setMatrixAt(i * 3 + k, matrix.makeTranslation(x, up + k * STEP, z));
   }
   streaks.name = 'Falling rain'; streaks.frustumCulled = false; scene.add(streaks);
@@ -66,7 +66,13 @@ function createRainyTown(THREE, scene, kit) {
   for (let i = 0; i < 13; i++) { const x = -36 + i * 6, h = 3.4 + (i * 1.7) % 2.4, z = -34; own.box([0xc89a84, 0x9aa8bc, 0xd0b88c, 0xa88aa0][i % 4], x, h / 2, z, 5.2, h, 4.6); own.box(0x5a5468, x, h + .15, z, 5.6, .3, 5); own.box(LIT, x, 1.2, z + 2.33, 3.6, 1.5, .06); own.box([0xe8493f, 0x35b5a8, 0xffc21f][i % 3], x, 2.15, z + 2.7, 4.2, .14, .9).rotation.x = .25; for (const dx of [-1.4, 0, 1.4]) own.box(i % 3 ? LIT : 0x6a7a94, x + dx, h - .7, z + 2.33, .8, .8, .06); }
   for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, r = 46 + (i % 4) * 3, x = Math.sin(a) * r, z = Math.cos(a) * r; out.block(x, z, 3.6, 6 + (i * 3.7) % 9, [0x7a8aa2, 0x8a94a8, 0x6a7c96][i % 3], i % 3 ? LIT : 0x5f7090); }
   for (const side of [-1, 1]) { const o = local(side * 21, 2, side * -Math.PI / 2); o.box(0xe8dcc8, 0, 3.6, 0, 22, 7.2, 6); o.box(0x9fd0c8, 0, 7.3, 0, 22.5, .3, 6.5); for (let i = 0; i < 9; i++) for (let row = 0; row < 3; row++) { o.box(0xffffff, -9.6 + i * 2.4, 1.5 + row * 2.2, 3.02, 1.5, 1.4, .06); o.box((i * 3 + row) % 4 ? LIT : 0x6a7a94, -9.6 + i * 2.4, 1.5 + row * 2.2, 3.06, 1.25, 1.15, .06); } }
-  out.trees(90, 16, 44, [0x4f8a58, 0x457c50, 0x5f9862], (x, z) => !(z < -24 && z > -38) && !(Math.abs(x) > 14 && z > -12) && !(Math.abs(x) < 7 && z < 0) && z < 14);
+  out.trees(90, 16, 44, [0x4f8a58, 0x457c50, 0x5f9862], (x, z) => !(z < -24 && z > -38) && !(Math.abs(x) > 14 && z > -12) && !(Math.abs(x) < 7 && z < 0) && !(z > 8 && z < 34));
+  // Across the pavement, in front of the stop: another street, a row of shops and a little park.
+  own.box(0x5f6a7a, 0, .03, 21.5, 120, .06, 4.6); for (let i = 0; i < 30; i++) own.box(0xe8ecf0, -58 + i * 4, .07, 21.5, 1.6, .02, .16);
+  for (const [x, z, yaw, tint] of [[-14, 20.5, 0, 0xffc21f], [11, 22.6, Math.PI, 0x3f8fd8], [27, 20.5, 0, 0x57b85a]]) out.car(x, z, yaw, tint);
+  for (let i = 0; i < 13; i++) { const x = -36 + i * 6, h = 3.4 + (i * 2.3) % 2.4, z = 29; own.box([0x9aa8bc, 0xc89a84, 0xa88aa0, 0xd0b88c][i % 4], x, h / 2, z, 5.2, h, 4.6); own.box(0x5a5468, x, h + .15, z, 5.6, .3, 5); own.box(LIT, x, 1.2, z - 2.33, 3.6, 1.5, .06); own.box([0x35b5a8, 0xffc21f, 0xe8493f][i % 3], x, 2.15, z - 2.7, 4.2, .14, .9).rotation.x = -.25; for (const dx of [-1.4, 0, 1.4]) own.box(i % 3 ? LIT : 0x6a7a94, x + dx, h - .7, z - 2.33, .8, .8, .06); }
+  for (const [x, z] of [[-9, 13], [-3, 17], [5, 16.4], [12, 12.6], [-14, 17]]) { own.pipe(0x3a4458, x, 1.4, z, .06, .1, 2.8, 7); own.ball(LIT, x, 2.95, z, .3); own.cone(0x3a4458, x, 3.32, z, .36, .3, 10); }
+  for (const [x, z] of [[-7, 11.5], [8.4, 14], [1.6, 12.4], [-12, 9.6]]) { own.pipe(0x7a5a48, x, .08, z, 1.1, 1.2, .16, 16); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .2 + .7 * ((i * .618) % 1); own.pipe(0x4f9a4a, x + Math.sin(a) * r, .35, z + Math.cos(a) * r, .03, .03, .5, 5); own.ball([0xff8fb4, 0xffd23a, 0xffffff, 0xb07af0][i % 4], x + Math.sin(a) * r, .64, z + Math.cos(a) * r, .17, .13, .17); } }
   // Low rain clouds.
   for (let i = 0; i < 26; i++) { const a = i * 2.39996, r = 40 + (i * 7) % 38; own.ball([0x74859c, 0x8292a8, 0x687a92][i % 3], Math.sin(a) * r, 25 + (i % 4) * 2.4, Math.cos(a) * r, 8, 2.2, 5); }
 }
