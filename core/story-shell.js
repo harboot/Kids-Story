@@ -9,7 +9,8 @@ import { createFadeTransition } from './cinematic.js';
 import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
-import { createRenderLoop, storyFrameRate } from './render-loop.js';
+import { createRenderLoop, storyFrameRate, ACTIVE_FPS } from './render-loop.js';
+import { bindGraphicsQuality } from './graphics-quality.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createCinematicGuide, createFreeOrbit, nearFocus } from './free-orbit.js';
 import { createStoryIntro } from './story-intro.js';
@@ -426,7 +427,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     loop?.sync();
   }
 
-  function frame(stamp, dt) {
+  function frame(stamp, dt, fps) {
     fade.update(dt);
     if (!active || active.reading || root.dataset.state !== 'playing') return;
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
@@ -442,8 +443,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       }
       active.ambient.update(dt, listening);
     }
-    if (view.render(active.scene, true, drone?.mapping ? drone.camera : null))
+    if (view.render(active.scene, true, drone?.mapping ? drone.camera : null)) {
       meter.sample(stamp, view.readMetrics, active.scene);
+      view.sampleGraphics(stamp, fps === ACTIVE_FPS && !fade.active);
+    }
   }
 
   loop = createRenderLoop({
@@ -453,7 +456,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       reading: active?.reading, transition: fade.active,
       busy: boosted || intro.active || moment.active || focus.active || orbit?.moving || (orbit?.home && guide.level > 0),
     }),
-    frame, onPause: () => meter.reset(),
+    frame, onPause: () => { meter.reset(); view.resetGraphicsSamples(); },
   });
 
   async function openStory(id, sceneId = null) {
@@ -545,6 +548,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
     onRender: () => warmGallery(),
   });
+  bindGraphicsQuality({ balanced: $('#graphics-balanced'), high: $('#graphics-high'),
+    getMode: () => view.graphicsMode, setMode: mode => view.setGraphicsMode(mode) });
   const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
   onLanguageChange(() => {

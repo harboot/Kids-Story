@@ -86,7 +86,14 @@
         <button id="category-next" type="button" aria-label="Next category" data-i18n-label="picker.next" aria-controls="story-list">›</button>
       </nav>
       <div id="story-list" class="story-list"></div>
-      <footer id="app-version" class="app-version"></footer>
+      <footer class="picker-footer">
+        <div class="graphics-controls" role="group" aria-label="Graphics quality" data-i18n-label="graphics.quality">
+          <span data-i18n="graphics.label">Graphics</span>
+          <button id="graphics-balanced" type="button" aria-pressed="true" data-i18n="graphics.balanced">Balanced</button>
+          <button id="graphics-high" type="button" aria-pressed="false" data-i18n="graphics.high">High</button>
+        </div>
+        <span id="app-version" class="app-version"></span>
+      </footer>
     </dialog>
     <button id="human-view-back" class="hud-button" type="button" aria-label="Back to the scene" data-i18n-label="human.backLabel" data-i18n="human.back" hidden>BACK</button>
     <img id="story-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false" aria-hidden="true">

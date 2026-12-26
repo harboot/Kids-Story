@@ -44,7 +44,7 @@ export function createRenderLoop({ rate, frame, onPause = () => {},
     // missed frames or issuing catch-up renders after a slow frame.
     due += interval * Math.max(1, Math.floor((stamp + .75 - due) / interval) + 1);
     inFrame = true;
-    try { frame(stamp, dt); }
+    try { frame(stamp, dt, fps); }
     finally { inFrame = false; sync(); }
   }
   return {

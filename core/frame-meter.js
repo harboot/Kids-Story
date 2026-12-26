@@ -94,6 +94,7 @@ export function createFrameMeter(label) {
           ['Textures', fmt(metrics.textures)],
           ['Camera far', fmt(metrics.far)],
           ['Far batches hidden', `${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)}`],
+          ...(metrics.graphicsMode ? [['Graphics', metrics.graphicsMode], ['Pixel ratio', metrics.pixelRatio.toFixed(2)]] : []),
         ]);
       }
       show(label, groups);

@@ -13,7 +13,7 @@ function harness(initial = normal) {
     rate: boosted => storyFrameRate({ ...state, busy: state.busy || boosted }),
     now: () => stamp, request: fn => { callbacks.set(++seq, fn); return seq; },
     cancel: id => callbacks.delete(id),
-    frame: (at, dt) => { frames.push({ at, dt }); hooks.frame(at, dt); },
+    frame: (at, dt, fps) => { frames.push({ at, dt, fps }); hooks.frame(at, dt); },
     onPause: () => pauses++,
   });
   function step(time) {
@@ -39,6 +39,7 @@ for (const hz of [60, 90, 120]) test(`idle and active frame caps on a ${hz} Hz d
     h.loop.sync();
     for (let i=0; i<hz; i++) h.step(i*1000/hz);
     assert.ok(Math.abs(h.frames.length - fps) <= 1, `got ${h.frames.length} vs ${fps}`);
+    assert.ok(h.frames.every(frame => frame.fps === fps));
     const elapsed = h.frames.reduce((n,f)=>n+f.dt,0);
     assert.ok(Math.abs(elapsed-h.frames.at(-1).at/1000)<1e-8);
     assert.equal(h.pending,1);
@@ -108,7 +109,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const { readFileSync } = await import('node:fs');
   const { runInNewContext } = await import('node:vm');
   const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
-  const fn = shell.slice(shell.indexOf('  function syncPlayback()'), shell.indexOf('  function frame(stamp, dt)'));
+  const fn = shell.slice(shell.indexOf('  function syncPlayback()'), shell.indexOf('  function frame('));
   const played=[], calls=[];
   const context = {
     root:{dataset:{state:'playing'}}, document:{hidden:false}, pageSuspended:false,

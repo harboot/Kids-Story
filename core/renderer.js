@@ -1,6 +1,7 @@
 import { onLanguageChange, t } from './i18n.js';
 import { withDistanceCulling } from './object-distance.js';
 import { createSceneCamera } from './scene-camera.js';
+import { createGraphicsQuality } from './graphics-quality.js';
 
 // The renderer copies a centered square from its landscape drawing buffer.
 // Fit the visible silhouette to 80% of that square, not the full viewport.
@@ -48,6 +49,8 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
+  const graphics = createGraphicsQuality({ touch: touchDevice, nativeRatio: window.devicePixelRatio || 1 });
+  let appliedRatio = null;
   const viewer = new THREE.Vector3();
   let renderPending = true;
   let lost = false;
@@ -101,7 +104,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     if (lost || disposed || renderer.xr.isPresenting) return;
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchDevice ? 1.35 : 1.75));
+    graphics.setDevicePixelRatio(window.devicePixelRatio || 1);
+    if (appliedRatio !== graphics.pixelRatio) {
+      appliedRatio = graphics.pixelRatio;
+      renderer.setPixelRatio(appliedRatio);
+    }
     renderer.setSize(width, height, false);
     sceneCamera.resize(width,height);
     invalidate();
@@ -141,6 +148,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     event.preventDefault();
     if (lost || disposed) return;
     lost = true;
+    graphics.resetSamples();
     contextLost?.();
   }, { signal });
   // Three.js listens first and has rebuilt its state here; it uploads geometry, textures
@@ -148,6 +156,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   canvas.addEventListener('webglcontextrestored', () => {
     if (!lost || disposed) return;
     lost = false;
+    appliedRatio = null;
     renderer.setClearAlpha(1);
     renderer.shadowMap.needsUpdate = true;
     resize();
@@ -162,6 +171,16 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   return {
     camera,
     renderer, resize, // Shared WebXR renderer; the story loop pauses during AR.
+    get graphicsMode() { return graphics.mode; },
+    setGraphicsMode(mode) {
+      if (!graphics.setMode(mode)) return false;
+      resize(); return true;
+    },
+    resetGraphicsSamples: graphics.resetSamples,
+    sampleGraphics(stamp, eligible) {
+      if (lost || disposed || renderer.xr.isPresenting) { graphics.resetSamples(); return; }
+      if (graphics.sample(stamp, eligible)) resize();
+    },
     requestObjectPreview(object,target){previewRequest={object,target};invalidate();},
     cancelObjectPreview(){previewRequest=null;},
     setSceneFrame: sceneCamera.setFrame,
@@ -181,12 +200,13 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     },
     readMetrics() {
       const { render, memory } = renderer.info;
-      return { triangles: render.triangles, calls: render.calls,
+      return { triangles: render.triangles, calls: render.calls, graphicsMode: graphics.mode, pixelRatio: graphics.pixelRatio,
         geometries: memory.geometries, textures: memory.textures, far: camera.far,
         distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled };
     },
     invalidate,
     sceneChanged() {
+      graphics.resetSamples();
       if (lost || disposed) return;
       renderer.renderLists.dispose();
       renderer.shadowMap.needsUpdate = true;
