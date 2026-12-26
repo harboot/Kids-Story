@@ -25,6 +25,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bali',
   title: 'Bali: The Kecak Dance',
   text: 'Cak, cak, cak! At sunset in Bali, the dancers sing in a big circle. Then Hanuman, the white monkey hero, jumps in!',
+}), Object.freeze({
+  id: 'sulawesi',
+  title: 'South Sulawesi: The Pinisi Ship',
+  text: 'Knock, knock! In South Sulawesi, people build big wooden ships called pinisi. Heave-ho, into the sea she slides!',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

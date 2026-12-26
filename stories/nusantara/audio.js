@@ -55,6 +55,11 @@ export const SOUNDS = Object.freeze({
   cak: [0, .16, .32, .56, .72, .96, 1.12, 1.28].flatMap((at, i) => [noise(66 + (i % 3) * 3, 58, .07, .026, at, 1.6, .004), tone(55 + (i % 3) * 4, 52 + (i % 3) * 4, .09, .016, at, .006)]),
   hanuman: [tone(64, 88, .22, .026, 0, .02), tone(88, 79, .2, .022, .22, .01), noise(70, 92, .5, .012, 0, .8, .2)],
   monkey: [0, .14, .28, .5].map((at, i) => tone(82 + i % 2 * 5, 90, .09, .022, at, .01)),
+  // South Sulawesi: the mallet on wooden pegs, the crew's heave-ho, sails catching wind, dolphins.
+  knock: [0, .22, .5].flatMap(at => [noise(58, 46, .07, .03, at, 1.4, .003), tone(52, 46, .1, .024, at, .004)]),
+  heave: [tone(48, 52, .34, .028, 0, .08), tone(55, 60, .5, .034, .42, .06), tone(43, 48, .5, .018, .42, .06)],
+  sail: [noise(60, 84, .5, .02, 0, .7, .18), noise(76, 62, .25, .012, .4, 1, .03)],
+  dolphin: [0, .12, .24].flatMap(at => [tone(91, 100, .09, .014, at, .008)]),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],
