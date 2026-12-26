@@ -96,6 +96,8 @@ objects to see them react.
   `lookDownLimit` (turn on one spot, ABC Land), `freeOrbit` (turn over the top as well,
   When I Grow Up scene 10; `tests/free-orbit.test.mjs`), `humanView` (a figure's own view,
   with BACK).
+- An AR model may take taps: its content returns `tap(raycaster)`, and `arText` may give
+  `placed`, the line shown once it stands (nusantara, scene 1).
 - Every AR model (`arModels`) has a soft shadow on the real surface: `createSoftShadow`
   in `core/ar/ar-shadow.js`, under each figure that stands apart, shrinking
   (`setHeight`) while a figure jumps or floats (user, 2026-12-23).
