@@ -36,6 +36,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'movies',
   title: 'Achoo! Pictures That Move',
   text: 'Now Thomas’s team makes pictures move. Fred sneezes for the camera. Achoo!',
+}), Object.freeze({
+  id: 'jubilee',
+  title: 'One More Glow',
+  text: 'Fifty years later, old Thomas lights his lamp once more. All around, the lights shine. It all began with a curious boy.',
 })]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });

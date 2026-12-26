@@ -41,6 +41,9 @@ export const LOOKS = Object.freeze({
   paperboy: { name: 'Paper boy', kind: 'boy', height: 1.62, headSize: 1.5, skin: '#c98e66', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', top: 0xe8e0cc, bottom: 0x5a5a4a, socks: 0x5a5a4a, braces: 0x3a6a5a, tie: 0x3a6a5a, cap: 0x8a3a34, reactions: ['wave', 'cheer'] },
   fred: { name: 'Fred Ott', kind: 'worker', height: 2.28, headSize: 1.24, skin: '#f0c2a0', hair: '#3a2418', hairStyle: 'short', eyes: '#3a2418', mustache: '#3a2418', top: 0xf0e6d0, bottom: 0x6a5a48, vest: 0x8a6a3a, tie: 0x8a3a34, reactions: ['wave', 'clap'] },
   dancer: { name: 'Dancer', kind: 'woman', height: 1.96, headSize: 1.2, skin: '#e8b494', hair: '#241814', hairStyle: 'bun', eyes: '#3a2418', top: 0xe8b04a, bottom: 0xc8483a, tie: 0x3f7a6a, reactions: ['wave', 'cheer', 'clap'] },
+  elder: { name: 'Thomas', kind: 'man', height: 2.24, headSize: 1.22, skin: '#f0c2a0', hair: '#f4f0ea', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0x3a3c4a, bottom: 0x30323e, vest: 0x5a5c6a, tie: 0x2a2a30, reactions: ['wave', 'think', 'cheer'] },
+  jehl: { name: 'Francis Jehl', kind: 'man', height: 2.14, headSize: 1.2, skin: '#eab695', hair: '#c8c4bc', hairStyle: 'short', eyes: '#3a5a6a', mustache: '#c8c4bc', top: 0x5a4a3e, bottom: 0x3a3430, vest: 0x8a6a3a, tie: 0x8a3a34, reactions: ['wave', 'clap'] },
+  ford: { name: 'Henry Ford', kind: 'man', height: 2.3, headSize: 1.16, skin: '#f0c0a0', hair: '#a8a49c', hairStyle: 'side_parted', eyes: '#3a5a6a', top: 0x2f3a5a, bottom: 0x2a3048, vest: 0x6a7088, tie: 0x3a6a5a, reactions: ['wave', 'clap', 'think'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 

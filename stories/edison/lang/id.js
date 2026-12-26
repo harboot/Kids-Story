@@ -21,5 +21,7 @@ export default Object.freeze({
       text: 'Kabel berjalan di bawah jalan. Klik, sakelar dinyalakan! Jendela demi jendela pun terang!' },
     movies: { title: 'Hatsyi! Gambar yang Bergerak',
       text: 'Kini tim Thomas membuat gambar bergerak. Fred bersin di depan kamera. Hatsyi!' },
+    jubilee: { title: 'Satu Nyala Lagi',
+      text: 'Lima puluh tahun kemudian, Thomas yang sudah tua menyalakan lampunya sekali lagi. Lampu-lampu pun bersinar. Semua berawal dari seorang anak yang ingin tahu.' },
   },
 });
