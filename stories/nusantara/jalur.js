@@ -62,33 +62,35 @@ export function createDancer(THREE, parent, kit, { name, x, y, z = 0, outfit = 0
   return dancer;
 }
 
-export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt = 0xfaf4e4, bandana = 0xf2d82a, paint = 0xd8302e, outfit, sound = () => {} }) {
+export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt = 0xfaf4e4, bandana = 0xf2d82a, paint = 0xd8302e, outfit, rowers = ROWERS, sound = () => {} }) {
+  // A shorter boat for fewer rowers: `cut` comes off each half, `end` moves a point inward.
+  const cut = (ROWERS - rowers) / 4 * .78, end = px => Math.sign(px) * Math.max(0, Math.abs(px) - cut);
   const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
   const main = matte(paint), yellow = matte(0xf2c03a), blue = matte(0x2a7ac0), white = matte(0xfaf4e4), dark = matte(0x26242c), green = matte(0x2f8a5a), skin = matte(0xa86a44);
   const object = addGroup(THREE, scene, name, x, 0, z), body = addGroup(THREE, object, `${name} body`);
   // One long hull, lofted: [x, half width, keel, gunwale].
-  const SECTIONS = [[-10.4, .04, .55, 1.15], [-9.6, .24, .1, .72], [-8, .46, -.18, .44], [-3, .56, -.24, .4], [3, .56, -.24, .4], [7.6, .46, -.16, .46], [9.2, .34, .02, .56], [10.3, .2, .34, .62]];
+  const SECTIONS = [[-10.4, .04, .55, 1.15], [-9.6, .24, .1, .72], [-8, .46, -.18, .44], [-3, .56, -.24, .4], [3, .56, -.24, .4], [7.6, .46, -.16, .46], [9.2, .34, .02, .56], [10.3, .2, .34, .62]].map(([px, ...rest]) => [end(px), ...rest]);
   const ring = ([px, half, keel, top]) => [[px, top, -half], [px, keel + .12, -half * .85], [px, keel, 0], [px, keel + .12, half * .85], [px, top, half]];
   const points = [];
   for (let i = 0; i < SECTIONS.length - 1; i++) { const a = ring(SECTIONS[i]), b = ring(SECTIONS[i + 1]); for (let j = 0; j < 4; j++) points.push(...a[j], ...b[j], ...b[j + 1], ...a[j], ...b[j + 1], ...a[j + 1]); }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); geometry.computeVertexNormals();
   const skinned = main.clone(); skinned.side = THREE.DoubleSide; mesh(geometry, skinned, 0, 0, 0, 1, 1, 1, body).name = `${name} hull`;
-  mesh(box, dark, -.4, .02, 0, 16.6, .1, .9, body); mesh(box, skinned, 9.6, .57, 0, 1.4, .06, .52, body);
+  mesh(box, dark, -.4, .02, 0, 16.6 - 2 * cut, .1, .9, body); mesh(box, skinned, end(9.6), .57, 0, 1.4, .06, .52, body);
   // Painted swirls and a golden gunwale down both sides.
   for (const s of [-1, 1]) {
-    mesh(box, yellow, -.2, .41, s * .57, 15.6, .07, .05, body);
-    for (let i = 0; i < 30; i++) { const px = -7.6 + i * .53, wave = Math.sin(i * 1.3); mesh(round, [yellow, white, blue, green, dark][i % 5], px, .12 + .1 * wave, s * .565, .3, .1, .035, body).rotation.z = .5 * Math.cos(i * 1.3); }
-    for (let i = 0; i < 6; i++) mesh(round, i % 2 ? white : yellow, 8 + i * .36, .3 + i * .05, s * (.45 - i * .04), .16, .07, .03, body).rotation.z = .4;
+    mesh(box, yellow, -.2, .41, s * .57, 15.6 - 2 * cut, .07, .05, body);
+    for (let i = 0; i < Math.round(30 - 2 * cut / .53); i++) { const px = -7.6 + cut + i * .53, wave = Math.sin(i * 1.3); mesh(round, [yellow, white, blue, green, dark][i % 5], px, .12 + .1 * wave, s * .565, .3, .1, .035, body).rotation.z = .5 * Math.cos(i * 1.3); }
+    for (let i = 0; i < 6; i++) mesh(round, i % 2 ? white : yellow, end(8) + i * .36, .3 + i * .05, s * (.45 - i * .04), .16, .07, .03, body).rotation.z = .4;
   }
   // The stern sweeps up into a carved crest with ribbons.
-  for (let i = 0; i < 6; i++) mesh(round, i % 2 ? yellow : main, -10.4 - i * .16 + i * i * .022, 1.15 + i * .26, 0, .26 - i * .025, .2, .09, body).rotation.z = -.9 + i * .28;
-  const ribbons = [0, 1, 2].map(i => { const ribbon = addGroup(THREE, body, `${name} ribbon`, -10.5, 2.1 - i * .25, 0); mesh(box, [main, white, yellow][i], -.45, -.05, 0, .9, .12, .03, ribbon); return ribbon; });
+  for (let i = 0; i < 6; i++) mesh(round, i % 2 ? yellow : main, end(-10.4) - i * .16 + i * i * .022, 1.15 + i * .26, 0, .26 - i * .025, .2, .09, body).rotation.z = -.9 + i * .28;
+  const ribbons = [0, 1, 2].map(i => { const ribbon = addGroup(THREE, body, `${name} ribbon`, end(-10.5), 2.1 - i * .25, 0); mesh(box, [main, white, yellow][i], -.45, -.05, 0, .9, .12, .03, ribbon); return ribbon; });
   const part = (label, geometry, hex, count) => createInstances(THREE, body, `${name} ${label}`, geometry, lambert(THREE, hex), count);
-  const N = ROWERS, torso = part('shirts', drum(.19, .15, .52), shirt, N), sashes = part('sashes', drum(.175, .165, .1), paint, N), heads = part('heads', new THREE.IcosahedronGeometry(.16, 1), 0xa86a44, N);
+  const N = rowers, torso = part('shirts', drum(.19, .15, .52), shirt, N), sashes = part('sashes', drum(.175, .165, .1), paint, N), heads = part('heads', new THREE.IcosahedronGeometry(.16, 1), 0xa86a44, N);
   const bands = part('bandanas', new THREE.ConeGeometry(.19, .2, 9), bandana, N), knots = part('knots', new THREE.ConeGeometry(.05, .2, 4), bandana, N), legs = part('legs', drum(.075, .065, .5, 6), 0x2a2a34, N);
   const arms = part('arms', drum(.052, .042, .5, 6), 0xa86a44, N * 2), paddles = part('paddles', drum(.028, .028, 1.05, 5), 0xfaf4e4, N), blades = part('blades', new THREE.ConeGeometry(.13, .46, 4).scale(1, 1, .2), paint === 0xd8302e ? 0xd8302e : 0xf2c03a, N);
   const spray = createInstances(THREE, object, `${name} spray`, new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xf4f8f0), 90);
-  const dancer = createDancer(THREE, body, kit, { name: `${name} dancer`, x: 9.55, y: .6, outfit: outfit ?? paint });
+  const dancer = createDancer(THREE, body, kit, { name: `${name} dancer`, x: end(9.55), y: .6, outfit: outfit ?? paint });
   /** A man standing in the boat: the caller amidships, the bouncer astern. */
   const standing = (label, px, cloth) => {
     const who = addGroup(THREE, body, `${name} ${label}`, px, .35, 0, Math.PI / 2);
@@ -97,7 +99,7 @@ export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt =
     const waving = [-1, 1].map(s => { const arm = addGroup(THREE, top, `${name} ${label} arm`, s * .23, .52, 0); mesh(drum(.065, .045, .56), cloth, 0, -.26, 0, 1, 1, 1, arm); mesh(round, skin, 0, -.56, 0, .065, .07, .05, arm); return arm; });
     return { who, top, waving };
   };
-  const caller = standing('caller', -.6, white), bouncer = standing('bouncer', -8.7, yellow);
+  const caller = standing('caller', -.6, white), bouncer = standing('bouncer', end(-8.7), yellow);
   const react = createReaction(() => sound('gendang'), { duration: 2.6 }), hit = createHitBox(THREE, object, { y: .9, radius: 1.6, name: `${name} hit area` });
   let time = 0, stroke = 0, row = 0;
   const boat = {
@@ -109,7 +111,7 @@ export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt =
       body.position.y = .03 * Math.sin(time * 1.8) + .04 * row * Math.sin(stroke); body.rotation.z = .006 * Math.sin(stroke + 1) * row;
       const pull = Math.sin(stroke), lift = Math.max(0, Math.cos(stroke)) * .22;
       for (let n = 0; n < N; n++) {
-        const side = n % 2 ? 1 : -1, px = -7.6 + Math.floor(n / 2) * .78 + (n % 2) * .12, pz = side * .24, lean = -.38 * pull * row, tx = px - Math.sin(lean) * .26, hx = px - Math.sin(lean) * .62, hy = .98 - .05 * Math.abs(pull);
+        const side = n % 2 ? 1 : -1, px = -7.6 + cut + Math.floor(n / 2) * .78 + (n % 2) * .12, pz = side * .24, lean = -.38 * pull * row, tx = px - Math.sin(lean) * .26, hx = px - Math.sin(lean) * .62, hy = .98 - .05 * Math.abs(pull);
         torso.put(n, [tx, .56, pz], 1, [0, 0, lean]); sashes.put(n, [px - Math.sin(lean) * .1, .38, pz], 1, [0, 0, lean]); heads.put(n, [hx, hy, pz]); bands.put(n, [hx, hy + .15, pz]); knots.put(n, [hx - .15, hy + .08, pz], 1, [0, 0, 1.9 + .3 * pull]);
         legs.put(n, [px + .25, .34, pz], 1, [0, 0, 1.75]);
         const gx = px + .34 + .26 * pull * row, angle = .5 * pull * row + .12;
@@ -120,7 +122,7 @@ export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt =
       // Water flung up where the blades bite, and the wash astern.
       for (let i = 0; i < 90; i++) {
         const u = (time * 1.6 + i * .137) % 1, wash = i >= 60, side = i % 2 ? 1 : -1;
-        const at = wash ? [-10.4 - u * 5, .02, side * (.2 + u * 1.8)] : [-7.4 + (i % 20) * .78 - u * .7, .05 + .5 * Math.sin(Math.PI * u), side * (.82 + u * .45)];
+        const at = wash ? [end(-10.4) - u * 5, .02, side * (.2 + u * 1.8)] : [-7.4 + cut + (i % (N / 2)) * .78 - u * .7, .05 + .5 * Math.sin(Math.PI * u), side * (.82 + u * .45)];
         spray.put(i, at, Math.max(.001, row * (1 - u) * (wash ? .22 : .09)));
       }
       ribbons.forEach((ribbon, i) => { ribbon.rotation.y = .35 * Math.sin(time * 6 + i); ribbon.rotation.z = .12 * Math.sin(time * 4 + i * 2); });
