@@ -88,6 +88,8 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Kecak: paduan suara laki-laki duduk melingkar, kain poleng, tanpa alat musik; Hanoman dari Ramayana.
 - `kecak.js` — penari lingkaran dibuat instanced (`sing`, `up`, `wave`), jadi tidak punya sendi; lingkaran terbuka ke arah pembaca.
 - `hanuman.js` — `leap`, `spin` (salto). `temple.js` — teras pura, candi bentar, penjor, `sink` (matahari turun) dan `night`.
+- `lake.js` — danau dengan meru di pulau kecil, gunung, awan, dan pantulan, mengikuti gambar Pura Ulun Danu Beratan dari
+  pengguna (2026-12-26).
 
 ### Scene 7: South Sulawesi: The Pinisi Ship (`sulawesi`)
 

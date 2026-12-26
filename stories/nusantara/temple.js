@@ -2,14 +2,15 @@ import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 import { createSky } from './sky.js';
+import { createLake } from './lake.js';
 
-// A stone terrace of a temple on the cliffs of Bali at sunset: the split gate (candi bentar),
-// tiered meru roofs, curved penjor poles, frangipani, the lamp in the middle of the Kecak ring,
-// monkeys, offerings, and the sea far below with the sun going down into it.
-export const TERRACE = Object.freeze({ edge: -13, lamp: Object.freeze([0, -3.2]), gate: Object.freeze([0, -10.6]), meru: Object.freeze([9.6, -9]), monkey: Object.freeze([7.2, 1.6]), offering: Object.freeze([-4.6, 2.6]), trees: Object.freeze([Object.freeze([-10.5, -6.5]), Object.freeze([11.5, 2])]) });
+// A stone terrace of a temple by a mountain lake in Bali at sunset: the split gate (candi
+// bentar), tiered meru roofs, curved penjor poles, frangipani, the lamp in the middle of the
+// Kecak ring, monkeys and offerings; the lake and its temples are in lake.js.
+export const TERRACE = Object.freeze({ edge: -10, lamp: Object.freeze([0, -3.2]), gate: Object.freeze([-15, -9]), meru: Object.freeze([9.6, -7.8]), monkey: Object.freeze([7.2, 1.6]), offering: Object.freeze([-4.6, 2.6]), trees: Object.freeze([Object.freeze([-10.5, -6.5]), Object.freeze([11.5, 2])]) });
 export function terraceGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
-  if (Math.abs(x) < 5 && near([x, TERRACE.gate[1]], 1.2)) return 7;
+  if (near(TERRACE.gate, 4)) return 7;
   if (near(TERRACE.meru, 2.2)) return 8;
   if (near(TERRACE.lamp, .8)) return 2.6;
   if (near(TERRACE.monkey, .9) || near(TERRACE.offering, .8)) return 1.6;
@@ -21,24 +22,23 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
   const stone = matte(0x9a8a80), dark = matte(0x6a5a56), moss = matte(0x6a8a50), cream = matte(0xfff2dc), gold = matte(0xf2c03a), red = matte(0xd8402e), black = matte(0x2a262e), bamboo = matte(0xc8a850), leafy = matte(0x3f9a50);
-  const sky = createSky(THREE, scene, kit, { low: 0xffb060, high: 0x6a4a9a, sun: [10, -200, -70], glow: 0xffe890, rise: .42, cloud: 0xffb8a0, shade: 0x8a4a6a, height: 22, banks: 9 });
+  const sky = createSky(THREE, scene, kit, { low: 0xffc878, high: 0x2f70c8, sun: [22, -200, -92], glow: 0xfff0a0, rise: .42, cloud: 0xffd8b0, shade: 0x8a6a8a, height: 22, banks: 9 });
   const dome = scene.getObjectByName('Sky');
-  scene.add(createPatternGround(THREE, { size: 130, segments: 108, jitter: .2, name: 'Terrace and sea', height: (x, z) => (z < TERRACE.edge || Math.abs(x) > 24 ? -6 : 0),
+  scene.add(createPatternGround(THREE, { size: 130, segments: 108, jitter: .2, name: 'Terrace and lake bed', height: (x, z) => (z < TERRACE.edge || Math.abs(x) > 24 ? -30 : 0),
     tint(x, z, h) {
-      if (z < TERRACE.edge || Math.abs(x) > 24) return pickTone([0x3a6a9a, 0x4a78a8, 0xd87a5a, 0x34608a], Math.abs(x - 10) < 3 + 2 * h ? .6 : waves(x * .5, z * 1.6, 1.1) * .5 + h * .2);
+      if (z < TERRACE.edge || Math.abs(x) > 24) return pickTone([0x1f4a6a, 0x22506e], h);
       if (Math.hypot(x, z - TERRACE.lamp[1]) < 4.2) return pickTone([0xb0988a, 0xbca294, 0xa89082], h);
       if (z > -9 && Math.abs(x) < 9) return pickTone([0x9a8c84, 0x8c7e78, 0xa89a90], waves(x, z, 2.2) * .5 + h * .5);
       return pickTone([0x5a9a50, 0x6aa858, 0x4c8c48], h);
     } }));
-  // Cliff face, parapet and the far headland.
-  for (let i = 0; i < 34; i++) { const x = -24 + i * 1.45; mesh(new THREE.DodecahedronGeometry(1.3, 0), matte(i % 2 ? 0x8a6a5a : 0x7a5a50), x, -2.2 - hash2(i, 3), TERRACE.edge - .4, 1, 2.4, .8); }
-  for (let i = 0; i < 46; i++) { const x = -22.5 + i; mesh(box, stone, x, .34, TERRACE.edge + .37, .72, .68, .46); mesh(box, dark, x, .74, TERRACE.edge + .37, .86, .14, .57); }
-  for (let i = 0; i < 6; i++) mesh(new THREE.ConeGeometry(9, 7 + i % 3, 7), matte(0x6a5a7a), -46 + i * 4.5, -2, -40 - i * 2.4);
+  // A low stone kerb along the water's edge, and the lake beyond it with its temples.
+  for (let i = 0; i < 46; i++) { const x = -22.5 + i; mesh(box, stone, x, .12, TERRACE.edge + .37, .72, .24, .46); mesh(box, dark, x, .29, TERRACE.edge + .37, .86, .1, .57); }
+  const lake = createLake(THREE, scene, kit, { shore: TERRACE.edge });
   // The split gate: two mirror halves of a carved tower.
-  const [, gz] = TERRACE.gate;
-  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) { const w = 2.3 - i * .28; mesh(box, i % 2 ? dark : stone, s * (1.35 + w / 2), .45 + i * .82, gz, w, .72, 1.2 - i * .1); mesh(box, gold, s * (1.35 + w / 2), .83 + i * .82, gz, w + .2, .09, 1.35 - i * .1); mesh(new THREE.ConeGeometry(.16, .5, 4), stone, s * (1.35 + w), 1.05 + i * .82, gz); } mesh(new THREE.ConeGeometry(.3, .9, 6), gold, s * 1.55, 6.55, gz); mesh(box, moss, s * 4.6, .75, gz, 2.2, 1.5, .6); mesh(box, dark, s * 4.6, 1.6, gz, 2.4, .2, .72); }
+  const [ax, az] = TERRACE.gate, split = addGroup(THREE, scene, 'Split gate', ax, 0, az, .7), gz = 0;
+  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) { const w = 2.3 - i * .28; mesh(box, i % 2 ? dark : stone, s * (1.35 + w / 2), .45 + i * .82, gz, w, .72, 1.2 - i * .1, split); mesh(box, gold, s * (1.35 + w / 2), .83 + i * .82, gz, w + .2, .09, 1.35 - i * .1, split); mesh(new THREE.ConeGeometry(.16, .5, 4), stone, s * (1.35 + w), 1.05 + i * .82, gz, 1, 1, 1, split); } mesh(new THREE.ConeGeometry(.3, .9, 6), gold, s * 1.55, 6.55, gz, 1, 1, 1, split); mesh(box, moss, s * 4.6, .75, gz, 2.2, 1.5, .6, split); mesh(box, dark, s * 4.6, 1.6, gz, 2.4, .2, .72, split); }
   // Penjor: tall bamboo poles that bow over with their hanging palm leaf.
-  const penjor = [[-8.2, -8], [-6.4, -10], [6.4, -10], [8.6, -5.2]].map(([x, z], i) => {
+  const penjor = [[-8.2, -7], [-6.4, -8.8], [6.4, -8.8], [8.6, -5.2]].map(([x, z], i) => {
     const pole = addGroup(THREE, scene, 'Penjor', x, 0, z, x > 0 ? Math.PI : 0); const curve = new THREE.CatmullRomCurve3([[0, 0, 0], [0, 3, 0], [.3, 5.2, 0], [1.2, 6.2, 0], [2.2, 5.6, 0]].map(p => new THREE.Vector3(...p))); mesh(new THREE.TubeGeometry(curve, 24, .07, 6), bamboo, 0, 0, 0, 1, 1, 1, pole);
     for (let j = 0; j < 6; j++) mesh(round, j % 2 ? gold : cream, 0, 1 + j * .7, 0, .18, .07, .18, pole); const tassel = addGroup(THREE, pole, 'Penjor tassel', 2.2, 5.55, 0); mesh(drum(.015, .015, 1, 4), bamboo, 0, -.5, 0, 1, 1, 1, tassel); mesh(new THREE.ConeGeometry(.24, .7, 6), [cream, gold][i % 2], 0, -1.2, 0, 1, 1, 1, tassel); return { pole, tassel };
   });
@@ -65,7 +65,7 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   const [lx, lz] = TERRACE.lamp, lamp = addGroup(THREE, scene, 'Kecak lamp', lx, 0, lz), flames = [];
   mesh(drum(.34, .42, .2, 10), stone, 0, .1, 0, 1, 1, 1, lamp); mesh(drum(.07, .1, 1.7, 8), bamboo, 0, 1, 0, 1, 1, 1, lamp);
   [[.5, .8, 8], [.36, 1.25, 6], [.22, 1.7, 4]].forEach(([r, y, n]) => { mesh(new THREE.TorusGeometry(r, .035, 5, 18).rotateX(Math.PI / 2), gold, 0, y, 0, 1, 1, 1, lamp); for (let i = 0; i < n; i++) { const flame = addGroup(THREE, lamp, 'Flame', Math.sin(i / n * TAU) * r, y + .14, Math.cos(i / n * TAU) * r); mesh(new THREE.ConeGeometry(.055, .2, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd040 : 0xff8a2a }), 0, 0, 0, 1, 1, 1, flame); flames.push(flame); } });
-  const sun = addGroup(THREE, scene, 'Sun', 10, 8, -62); mesh(new THREE.IcosahedronGeometry(4.2, 2), new THREE.MeshBasicMaterial({ color: 0xffc850, fog: false }), 0, 0, 0, 1, 1, 1, sun);
+  const sun = addGroup(THREE, scene, 'Sun', 22, 8, -90); mesh(new THREE.IcosahedronGeometry(5, 2), new THREE.MeshBasicMaterial({ color: 0xffc850, fog: false }), 0, 0, 0, 1, 1, 1, sun);
   const stars = createInstances(THREE, scene, 'Stars', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff8d8, fog: false }), 70), birds = createInstances(THREE, scene, 'Sea birds', new THREE.CircleGeometry(.4, 3).scale(1, .35, 1).rotateX(-Math.PI / 2).translate(.3, 0, 0), new THREE.MeshLambertMaterial({ color: 0x3a2a44, side: THREE.DoubleSide }), 12), petals = createInstances(THREE, scene, 'Petals', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xfff4e8), 36);
   const dusk = new THREE.Color(0x3a3a7a), day = new THREE.Color(0xffffff), tint = new THREE.Color();
   let time = 0;
@@ -76,8 +76,8 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   };
   function draw() {
     const { sink, night } = temple;
-    sky.draw(time); dome.material.color.copy(tint.copy(day).lerp(dusk, night));
-    sun.position.y = 14 - 13 * sink - 9 * night;
+    sky.draw(time); lake(time); dome.material.color.copy(tint.copy(day).lerp(dusk, night));
+    sun.position.y = 30 - 29 * sink - 9 * night;
     flames.forEach((flame, i) => flame.scale.set(1 + .15 * Math.sin(time * 9 + i), .8 + .4 * Math.abs(Math.sin(time * 7 + i * 1.7)) + .9 * night, 1));
     penjor.forEach(({ pole, tassel }, i) => { pole.rotation.z = .015 * Math.sin(time * .9 + i); tassel.rotation.z = .18 * Math.sin(time * 1.6 + i); });
     for (let i = 0; i < 70; i++) { const a = hash2(i, 51) * TAU, k = night * (.2 + .16 * hash2(i, 53)) * (1 + .4 * Math.sin(time * 3 + i)); stars.put(i, [Math.sin(a) * 66, 16 + 36 * hash2(i, 52), Math.cos(a) * 66], Math.max(.001, k)); }
