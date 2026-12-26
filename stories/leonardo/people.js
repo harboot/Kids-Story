@@ -24,6 +24,8 @@ export const PEOPLE = Object.freeze({
   lorenzo: Object.freeze({ name: 'Lorenzo', height: 1.8, headSize: 1.4, skin: '#d8a078', hair: '#2a1f22', style: 'short', eye: '#4a3326', top: '#3f6a9a', bottom: '#5a4636', shoes: '#4a2e22', gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'cheer']) }),
   marco: Object.freeze({ name: 'Marco', height: 2.2, headSize: 1.18, skin: '#d8a078', hair: '#4a2e22', style: 'short', eye: '#4a3326', top: '#d8a040', bottom: '#6a4a3a', shoes: '#3a2a20', cap: 0xb8452e, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'cheer']) }),
   nina: Object.freeze({ name: 'Nina', height: 1.6, headSize: 1.45, skin: '#f0c3a0', hair: '#2a1f22', style: 'long', eye: '#4a3326', top: '#7a5aa8', bottom: '#c8563c', shoes: '#5a3a26', gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['cheer', 'wave']) }),
+  maestro: Object.freeze({ name: 'Leonardo', height: 2.34, headSize: 1.2, skin: '#f0c3a0', hair: '#9a6434', style: 'long', eye: '#4a7a5a', top: '#8a3f7a', bottom: '#4a4a6a', shoes: '#4a2e22', cap: 0xb8455a, satchel: true, beard: true, gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'nod']) }),
+  paolo: Object.freeze({ name: 'Paolo', height: 1.5, headSize: 1.48, skin: '#d8a078', hair: '#4a2e22', style: 'short', eye: '#4a3326', top: '#3f8a6a', bottom: '#5a4636', shoes: '#4a2e22', gait: Object.freeze({ rate: 8 }), reactions: Object.freeze(['wave', 'cheer']) }),
   antonio: Object.freeze({ name: 'Grandfather Antonio', height: 2.05, headSize: 1.18, skin: '#e2ad86', hair: '#e4e0d8', style: 'short', eye: '#4a3326', top: '#7a5a8a', bottom: '#4a4a5a', shoes: '#3a2a20', beard: true, hat: 0x6a3d5a, reactions: Object.freeze(['wave', 'nod']) }),
   francesco: Object.freeze({ name: 'Uncle Francesco', height: 2.15, headSize: 1.16, skin: '#d8a078', hair: '#4a2a1c', style: 'short', eye: '#4a3326', top: '#5a8a3c', bottom: '#8a5a3a', shoes: '#4a2e22', hat: 0xd8b060, reactions: Object.freeze(['wave', 'point']) }),
 });
@@ -89,7 +91,7 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
       body.position.y = walkPose(turn, walk.update(dt, travel.walk), travel.walk, { hip: .65, knee: .8, armFree: 1 - Math.min(1, cheer + glide + draw) }) + .012 * Math.sin(time * 2.1) * still + .1 * cheer * Math.sin(swing) ** 2 - .42 * k * sit + .28 * k * startle * startle;
       turn('chest', .025 * Math.sin(time * 2.1)); turn('head', .03 * Math.sin(time * 1.3), .14 * Math.sin(time * .7) * still);
       turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
-      wavePose(turn, p('wave'), swing, { side: 'right' });
+      wavePose(turn, p('wave') * (1 - cheer), swing, { side: 'right' }); // not both at once: the arm would whip round
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -2.5 * cheer, 0, sign * (.42 + .12 * Math.sin(swing)) * cheer); turn(`${side}Elbow`, -.3 * cheer);
         turn(`${side}Shoulder`, 0, 0, sign * (1.35 + .22 * Math.sin(swing * .7)) * glide);

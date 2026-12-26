@@ -24,6 +24,10 @@ const ANGEL = theme(4, [F, C, Dm, Am, F, G, Em, C],
 const HOIST = theme(4, [C, C, F, G, Am, F, G, C],
   '60:1.5 64:.5 67 72 | 71:2 67 | 69 72 77 72 | 74:3 -:1 | 72:1.5 76:.5 81 76 | 77 81 72 69 | 71 74 79 74 | 72:3 -:1');
 
+// A proud, trotting tune for the great horse.
+const TROT = theme(4, [F, F, C, C, Dm, G, C, C],
+  '72:.5 72:.5 77 81:2 | 81 77 72:2 | 76:.5 76:.5 79 84:2 | 79:3 -:1 | 77 74 81 77 | 79 74 71 74 | 72:1.5 76:.5 79 76 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -56,5 +60,12 @@ export const MUSIC = Object.freeze({
     play(HOIST, lead('fiddle', .4), second('flute', .2), ripple('harp', .24), bass(.4)),
     play(SOAR, lead('flute', .42), ripple('guitar', .22), pad(.16), bass(.4)),
     play(HOIST, lead('glockenspiel', .28), strum(.24), bass(), blocks(.11), twinkle(.09)),
+  ] }),
+  horse: piece({ beat: .34, sections: [
+    play(TROT, lead('clarinet', .46), strum(.26), bass(), blocks(.13)),
+    play(CURIOUS, lead('marimba', .76), plucks(.32), bass(), blocks(.11)),
+    play(TROT, lead('fiddle', .4), second('flute', .2), strum(.22), bass(.4), shaker(.07)),
+    play(SOAR, lead('flute', .42), ripple('harp', .24), pad(.16), bass(.4)),
+    play(TROT, lead('glockenspiel', .28), strum(.24), bass(), blocks(.11), twinkle(.09)),
   ] }),
 });

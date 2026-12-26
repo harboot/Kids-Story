@@ -6,5 +6,6 @@ export default Object.freeze({
     shield: { title: 'Perisai Monster', text: 'Leonardo melukis monster di perisai bundar. Gambarnya seperti hidup sampai Ayah melompat kaget. Waa!' },
     angel: { title: 'Malaikat Kecil', text: 'Leonardo belajar di bengkel yang ramai. Ia melukis satu malaikat kecil, begitu lembut sampai semua berhenti melihat.' },
     ball: { title: 'Bola Emas', text: 'Ayo tarik! Bola emas raksasa naik ke puncak kubah. Leonardo menggambar mesin-mesin pengangkat.' },
+    horse: { title: 'Kuda Raksasa', text: 'Di Milan, Leonardo membuat kuda dari tanah liat setinggi rumah! Sebelumnya ia mengamati kuda asli dengan teliti.' },
   },
 });
