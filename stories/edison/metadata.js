@@ -1,0 +1,9 @@
+// "Thomas Edison and the Bright Idea": the true story of a curious boy who kept asking and
+// trying (notes in stories/edison/SCENES.md). Glim, a made-up little firefly, is in every scene.
+export const scenes = Object.freeze([Object.freeze({
+  id: 'eggs',
+  title: 'Sitting on Eggs',
+  text: 'Little Al sits on a nest of eggs. “The goose can do it,” he says. “Why can’t I?”',
+})]);
+export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
+  canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });

@@ -1,0 +1,23 @@
+import { bell, noise, tone } from '../../core/audio-cues.js';
+import { createCueSound } from '../../core/story-sound.js';
+
+// Sounds of "Thomas Edison and the Bright Idea".
+export const SOUNDS = Object.freeze({
+  hello: [tone(69, 74, .18, .028), tone(74, 79, .28, .026, .2)],
+  giggle: [0, .16, .32, .48].map((at, i) => tone(80 + i % 2 * 4, 84 + i % 2 * 3, .1, .024, at, .01)),
+  steps: Array.from({ length: 6 }, (_, i) => noise(i % 2 ? 58 : 55, 46, .08, .024, i * .38, 2)),
+  honk: [0, .34].flatMap(at => [tone(66, 61, .22, .032, at, .02), noise(74, 66, .18, .018, at, 3, .02)]),
+  straw: [0, .2, .42].map((at, i) => noise(80 + i * 3, 68, .16, .022, at, 1.3, .02)),
+  crack: [...[0, .12].map(at => noise(96, 86, .05, .026, at, 2.4, .003)), tone(91, 96, .14, .016, .28, .01)],
+  peep: [0, .18, .44, .6].map((at, i) => tone(97 + i % 2 * 3, 101 + i % 2 * 2, .08, .02, at, .006)),
+  gasp: [tone(64, 76, .35, .024, 0, .08), tone(68, 80, .35, .022, .25, .08)],
+  glow: bell([84, 88, 91, 96], .016, { step: .14, duration: .6 }),
+  cluck: [0, .2, .36, .7].map((at, i) => tone(i === 3 ? 76 : 70, i === 3 ? 68 : 66, i === 3 ? .24 : .08, .026, at, .008)),
+  crow: [tone(70, 76, .2, .026, 0, .02), tone(76, 79, .18, .026, .24, .02), tone(81, 72, .7, .028, .46, .04)],
+  moo: [tone(46, 50, .5, .034, 0, .08), tone(50, 43, .9, .034, .45, .1)],
+  purr: Array.from({ length: 9 }, (_, i) => tone(40, 38, .09, .03, i * .1, .02)),
+  horn: [0, .7].map(at => tone(50, 50, .55, .026, at, .08)),
+  splash: [noise(70, 58, .4, .026, 0, .8, .06), noise(82, 66, .3, .016, .15, 1, .05)],
+});
+
+export const createStorySound = audio => createCueSound(audio, SOUNDS);
