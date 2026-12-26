@@ -1,14 +1,14 @@
-// The greenhouse: open at the front, a tiled path, glass walls on white frames and a
+// The greenhouse, glass on all four sides so the camera can turn all the way round inside it: a tiled path, glass walls on white frames and a
 // pitched roof, with more strawberry beds at the back.
 import { createOutside } from '../../core/outside.js';
 import { createBed } from './picker.js';
 import { TAU } from './props.js';
 
-export const GLASSHOUSE = Object.freeze({ half: 8, back: -7, front: 8.4, height: 5.6 });
+export const GLASSHOUSE = Object.freeze({ half: 8, back: -8.6, front: 8.4, height: 5.6 });
 
 export function createFarm(THREE, scene, kit) {
   const hall = kit.group(scene, 'Greenhouse'), own = kit.shapes(kit.group(hall, 'Greenhouse parts', .0037, .0023, .0029)), { half: H, back: B, front: F, height: T } = GLASSHOUSE;
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) own.box((i + j) % 2 ? 0xc9b08a : 0xd3bb95, -H + .89 + i * 1.78, -.1, B + .86 + j * 1.71, 1.76, .2, 1.69);
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 10; j++) own.box((i + j) % 2 ? 0xc9b08a : 0xd3bb95, -H + .89 + i * 1.78, -.1, B + .86 + j * 1.71, 1.76, .2, 1.69);
   for (const x of [-1, 1]) own.box(0x6fbf5a, x * (H - .6), .012, (B + F) / 2, 1, .02, F - B - .3);
   // White frames round clear glass: the farm is really outside.
   createFields(THREE, scene, kit);
@@ -17,6 +17,18 @@ export function createFarm(THREE, scene, kit) {
   for (const y of [1.1, 3.4, T]) { own.box(0xffffff, 0, y, B, H * 2, .1, .1); for (const side of [-1, 1]) own.box(0xffffff, side * H, y, (B + F) / 2, .1, .1, F - B); }
   for (let z = B; z <= F; z += 2.6) for (const side of [-1, 1]) { own.box(0xffffff, side * H, T / 2, z, .1, T, .1); own.box(0xffffff, side * H / 2, T + .85, z, H + .5, .09, .09).rotation.z = -side * .21; }
   own.box(0xffffff, 0, T + 1.7, (B + F) / 2, .12, .12, F - B);
+  // The front: the same white frames, and a green door. The rails below the door's top stop at its frame.
+  const DOOR = 1.3, HIGH = 3.4;
+  for (let x = -H; x <= H; x += 2) if (Math.abs(x) > DOOR) own.box(0xffffff, x, T / 2, F, .1, T, .1);
+  own.box(0xffffff, 0, T, F, H * 2, .1, .1); own.box(0xffffff, 0, (HIGH + T) / 2, F, .1, T - HIGH, .1);
+  for (const side of [-1, 1]) {
+    for (const y of [1.1, HIGH]) own.box(0xffffff, side * (H + DOOR) / 2, y, F, H - DOOR, .1, .1);
+    own.box(0xffffff, side * (H + DOOR) / 2, .12, F, H - DOOR, .5, .3);
+    own.box(0x3f8f5a, side * DOOR, HIGH / 2, F, .2, HIGH, .2);
+    own.box(0x57a872, side * .64, .55, F, 1.08, 1.1, .08); own.ball(0xffd24a, side * .18, 1.6, F - .12, .09);
+    for (const x of [.14, 1.14]) own.box(0x3f8f5a, side * x, HIGH / 2, F - .01, .1, HIGH - .1, .1);
+  }
+  own.box(0x3f8f5a, 0, HIGH, F - .02, DOOR * 2 + .2, .22, .16);
   for (const [x, length] of [[-4.2, 6], [4.2, 6]]) {
     const bed = createBed(THREE, hall, kit, { name: `Back bed ${x < 0 ? 1 : 2}`, length }); bed.position.set(x, 0, -5.4);
     const s = kit.shapes(kit.group(bed, 'Back berries', .0017, .0013, .0019)); for (let i = 0; i < 9; i++) s.ball(i % 4 === 0 ? 0xb5d86a : 0xe8383f, -length / 2 + .4 + i * (length - .8) / 8, .86, .57, .09, .11, .09);

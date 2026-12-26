@@ -43,13 +43,13 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const FARM_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [4.4, 1.3, 2.4], angle: -.35, distance: 5.4, height: 3.4 }, // Tobo tastes a green one
-    { t: 2.6, look: [4.3, 1.3, 2.4], angle: -.3, distance: 5.4, height: 3.4 },
-    { t: 4, look: [-2.4, 1.4, -2.3], angle: .15, distance: 5.8, height: 1.7 }, // the robot looks, seen under the rack
-    { t: 5.8, look: [-1.8, 1.3, -2.1], angle: .35, distance: 4.4, height: 1.7 }, // the soft hand
-    { t: 8.4, look: [0, 1.4, -2.2], angle: .2, distance: 4.8, height: 1.7 },
-    { t: 10.8, look: [1.8, 1.4, -2.2], angle: -.15, distance: 5.6, height: 1.8 },
-    { t: 12.4, look: [1.6, 1.3, -1.4], angle: 0, distance: 8.4, height: 3 },
+    { t: 0, look: [4.4, 1.3, 2.4], angle: -.35, distance: 4.3, height: 3.4 }, // Tobo tastes a green one
+    { t: 2.6, look: [4.3, 1.3, 2.4], angle: -.3, distance: 4.3, height: 3.4 },
+    { t: 4, look: [-2.4, 1.4, -2.3], angle: .15, distance: 4.6, height: 1.7 }, // the robot looks, seen under the rack
+    { t: 5.8, look: [-1.8, 1.3, -2.1], angle: .35, distance: 3.5, height: 1.7 }, // the soft hand
+    { t: 8.4, look: [0, 1.4, -2.2], angle: .2, distance: 3.8, height: 1.7 },
+    { t: 10.8, look: [1.8, 1.4, -2.2], angle: -.15, distance: 4.5, height: 1.8 },
+    { t: 12.4, look: [1.6, 1.3, -1.4], angle: 0, distance: 6.7, height: 3 },
   ],
 });
 /** Where a picked berry lies in the basket (slot 0..2), for a robot at [x, z] turned `yaw`. */
@@ -60,7 +60,7 @@ export function basketSpot(slot, x, z, yaw, out = []) {
 }
 
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, framing: { far: FAR }, orbitGround: farmGround, renderScene: scene, intro: FARM_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: farmGround, renderScene: scene, intro: FARM_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f7, hemisphere: [0xf4fbff, 0xa8c890, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [4, 9, 6] } });
   const sound = createStorySound(audio);
