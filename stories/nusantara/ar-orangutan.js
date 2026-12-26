@@ -9,11 +9,12 @@ import { createStorySound } from './audio.js';
 import { createOrangutan } from './orangutan.js';
 import { TAU, approach, createKit } from './props.js';
 
-export const AR_ORANGUTAN_SCALE = .27; // meters for one unit of the story: she sits about 60 cm high
+export const AR_ORANGUTAN_SCALE = .33; // meters for one unit of the story: she sits about 55 cm high
 export const AR_ORANGUTAN_TRICKS = Object.freeze(['wave', 'peekaboo', 'scratch', 'drum', 'roll', 'leaf', 'clap']);
 export const AR_ORANGUTAN_TRICK = 4; // seconds for one trick
 const SOUNDS = { wave: 'orangutan', peekaboo: 'giggle', roll: 'giggle', clap: 'orangutan' };
-const SEAT = .44, MIDDLE = .65; // units: her seat above the floor, and the middle she rolls round
+const SEAT = .03, MIDDLE = .65; // units: her seat above the floor, and the middle she rolls round
+const REST = Object.freeze([-.7, .32, -.9, -.2]); // hands over her knees, clear of the floor
 
 export function createOrangutanAR({ THREE, reducedMotion = () => false, audio } = {}) {
   const object = new THREE.Group();
@@ -22,7 +23,7 @@ export function createOrangutanAR({ THREE, reducedMotion = () => false, audio } 
   figure.scale.setScalar(AR_ORANGUTAN_SCALE);
   const pivot = addGroup(THREE, figure, 'AR orangutan roll', 0, SEAT + MIDDLE, 0);
   const kit = createKit(THREE, figure), sound = createStorySound(audio);
-  const ape = createOrangutan(THREE, pivot, kit, { id: 'ar-mum', name: 'AR mum', x: 0, y: -MIDDLE, z: 0, leaf: true });
+  const ape = createOrangutan(THREE, pivot, kit, { id: 'ar-mum', name: 'AR mum', x: 0, y: -MIDDLE, z: 0, leaf: true, grounded: true });
   // The invisible story tap target must not affect the AR size.
   ape.hit.removeFromParent();
   ape.hit.geometry.dispose();
@@ -34,6 +35,9 @@ export function createOrangutanAR({ THREE, reducedMotion = () => false, audio } 
   // getObjectByName finds the first of the two arms: collect both, her right (-x) then her left.
   const arms = [];
   ape.object.traverse(part => { if (part.name === 'AR mum arm') arms.push({ arm: part, fore: part.getObjectByName('AR mum forearm'), s: Math.sign(part.position.x) }); });
+
+  const legs = [], shade = node('AR mum leaf');
+  ape.object.traverse(part => { if (part.name === 'AR mum leg') legs.push(part); });
 
   // How each trick holds the arms: [shoulder forward, out, elbow forward, out] per side.
   const POSES = {
@@ -63,9 +67,18 @@ export function createOrangutanAR({ THREE, reducedMotion = () => false, audio } 
       since[name] += step;
       weight[name] = approach(weight[name], name === current && t < AR_ORANGUTAN_TRICK - .5 ? 1 : 0, step * 1.7);
     }
-    ape.wave = current === 'wave' ? hold(t, [.3, 3], .5) : 0;
+    ape.wave = current === 'wave' ? hold(t, [.2, 2.6], 1.1) : 0;
     ape.lift = current === 'leaf' && t < 3 ? 1 : 0;
     ape.update(step);
+    for (const { arm, fore, s } of arms) {
+      // A lowered arm rests over its knee; one that waves or holds the leaf goes straight up from there.
+      const up = s < 0 ? ape.wave : shade.visible ? shade.scale.x : 0, [ax, az, fx, fz] = REST;
+      const high = s < 0 ? 2.2 + .35 * Math.sin(clock * 7) : 2.55;
+      arm.rotation.x = ax * (1 - up);
+      arm.rotation.z = s * (az + (high - az) * up);
+      fore.rotation.x = fx * (1 - up);
+      fore.rotation.z = s * (fz + (.35 - fz) * up);
+    }
     for (const [name, pose] of Object.entries(POSES)) {
       const w = smooth(weight[name]);
       if (!w) continue;
@@ -79,6 +92,7 @@ export function createOrangutanAR({ THREE, reducedMotion = () => false, audio } 
         fore.rotation.z += (s * fz - fore.rotation.z) * w;
       }
     }
+    for (const leg of legs) leg.rotation.x = -.8 * smooth(weight.roll); // tucked up to turn over
     head.rotation.z += .25 * smooth(weight.scratch) + .12 * smooth(weight.clap) * Math.sin(clock * 5);
     head.rotation.x += .12 * smooth(weight.drum);
     // One whole somersault forward, with a hop so that nothing goes under the floor.

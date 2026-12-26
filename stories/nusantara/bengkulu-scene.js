@@ -30,7 +30,7 @@ export const bengkuluGround = (x, z) => {
   for (const [id, { x: px, z: pz }] of Object.entries(L)) if (id !== 'door' && Math.hypot(x - px, z - pz) < .6) return 2.4;
   return forestGround(x, z);
 };
-export const BENGKULU_POSE = journeyPose([0, 1.45, .1], { orbitGround: bengkuluGround });
+export const BENGKULU_POSE = journeyPose([F.x, .9, F.z], { orbitGround: bengkuluGround, back: 9, position: Object.freeze([F.x, 3.9, F.z + 9]) });
 /** To a place and back home: `go` and `back` are [from, to] in seconds; it faces `yaw` there. */
 const errand = (home, [x, z, yaw], go, back) => Object.freeze({ home, go, back, yaw, out: createPathMover([[home.x, 0, home.z], [x, 0, z]]), way: createPathMover([[x, 0, z], [home.x, 0, home.z]]) });
 const SNIFF_SPOT = [1, .15, Math.PI + .4];
@@ -46,9 +46,9 @@ export const BENGKULU_INTRO = Object.freeze({
     { t: 2.2, look: [-2.4, 1.4, .5], angle: .2, distance: 6, height: 1.1 },
     { t: 4.6, look: [0, .9, -1.9], angle: .1, distance: 5.6, height: 2 }, // a bud
     { t: 8, look: [0, 1.1, -2.2], angle: -.14, distance: 5.9, height: 2.2 }, // it opens
-    { t: 10.2, look: [.4, 1.1, -1.4], angle: .3, distance: 5.4, height: 1.7 }, // sniff...
-    { t: 11.6, look: [.7, 1.3, -.1], angle: .06, distance: 5.4, height: 1.3 }, // pee-yew!
-    { t: 13.2, look: [-.6, 1.5, 0], angle: 0, distance: 6.8, height: 1.3 },
+    { t: 10.2, look: [.3, .9, -2.2], angle: .3, distance: 6.4, height: 2.1 }, // sniff...
+    { t: 11.6, look: [.2, 1, -2], angle: .06, distance: 6.8, height: 2.1 }, // pee-yew!
+    { t: 13.2, look: [0, .9, -2.4], angle: 0, distance: 8.8, height: 2.9 },
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });

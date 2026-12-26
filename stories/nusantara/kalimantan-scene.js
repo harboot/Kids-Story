@@ -32,7 +32,7 @@ export const kalimantanGround = (x, z) => {
   if (z > 0 && z < 2.2 && x > -7.5 && x < 4) return 3.4; // the boat, anywhere it sails
   return riverGround(x, z);
 };
-export const KALIMANTAN_POSE = journeyPose([0, 2, -1.4], { orbitGround: kalimantanGround, back: 9.4 });
+export const KALIMANTAN_POSE = journeyPose([.25, 2.8, -4.8], { orbitGround: kalimantanGround, back: 11, position: Object.freeze([.25, 4.5, 6.2]) });
 export const KALIMANTAN_STEPS = Object.freeze({
   door: [.3, 1.2], open: [1.3, 3.8], nara: planArrival(L.door, moored(L.nara), 1.4, 2.6, [[-4.4, 0, -.7]]), bimo: planArrival(L.door, moored(L.bimo), 2, 3, [[-4.4, 0, -.7], [-3.4, 0, .5]]),
   sail: [4.4, 8], rustle: [6.2, 8.4], peek: [7.2, 8], rain: [8.8, 12.4], leaf: [9.5, 13.2], medal: [12.6, 13.3], settle: 14,
@@ -44,9 +44,9 @@ export const KALIMANTAN_INTRO = Object.freeze({
     { t: 0, look: [-4.4, 2, -2], angle: .28, distance: 9, height: 1.8 }, // the door on the jetty
     { t: 2.6, look: [-3.6, 1.6, -.6], angle: .2, distance: 9, height: 1.8 },
     { t: 5, look: [-2, 1.8, -.4], angle: -.06, distance: 9.6, height: 2 }, // up the river
-    { t: 7.4, look: [.6, 3, -3.6], angle: -.16, distance: 8.6, height: 1 }, // who is up there?
-    { t: 9.8, look: [.8, 3.4, -4.4], angle: .08, distance: 8, height: .8 }, // an umbrella of a leaf
-    { t: 12.6, look: [-2.2, 2.2, -2], angle: .1, distance: 11, height: 1.8 },
+    { t: 7.4, look: [.3, 3, -4.8], angle: -.16, distance: 8.4, height: .9 }, // who is up there?
+    { t: 9.8, look: [.3, 3.2, -4.8], angle: .08, distance: 7.6, height: .8 }, // an umbrella of a leaf
+    { t: 12.6, look: [.25, 2.8, -4.8], angle: .06, distance: 10.6, height: 1.8 },
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
