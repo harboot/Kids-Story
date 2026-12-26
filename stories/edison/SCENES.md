@@ -37,5 +37,8 @@
 ### Scene 9: Achoo! Pictures That Move (`movies`)
 - `studio.js`: "Black Maria" (`open` membuka atap, `turn` memutar rumahnya), kamera film, kotak intip dengan gambar bergerak.
 
+### Scene 10: One More Glow (`jubilee`)
+- `memories.js` (gelembung kenangan, lampu gantung dan rumah di luar); memakai meja lampu `bulb.js` dan `lab.js` dengan `supper: false`.
+
 ## Belum dikerjakan
-- Scene 10, Cerita Lengkap, dan AR.
+- Cerita Lengkap dan AR.

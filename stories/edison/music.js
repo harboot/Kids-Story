@@ -3,7 +3,7 @@ import { lead, play, second, theme } from '../../core/score-parts.js';
 
 // The background music of "Thomas Edison and the Bright Idea" (core/score.js), one piece per
 // scene, for a small country band. All tunes are new.
-const { C, D, Em, F, G, Am } = CHORDS;
+const { C, D, Dm, Em, F, G, Am } = CHORDS;
 
 // Al's tune: it keeps stopping on a high note, like a question.
 const WHY = theme(3, [G, C, G, D, Em, C, D, G],
@@ -59,6 +59,12 @@ const SHOWTIME = theme(3, [C, G, G, C, C, G, D, G],
   '76 76 79 | 74:2 71 | 74 76 77 | 76:3 | 79 79 84 | 83:2 79 | 81 78 74 | 79:3');
 const TIPTOE = theme(3, [Am, Em, F, C, Am, Em, D, G],
   '69:2 72 | 71:2 67 | 69:2 72 | 76:3 | 81:2 76 | 79:2 76 | 78:2 81 | 79:3');
+
+// Fifty years later: a slow, warm waltz that ends where it began, with a curious boy.
+const MEMORY = theme(3, [C, Am, F, G, C, F, G, C],
+  '76:2 79 | 81:2 76 | 77:2 81 | 79:3 | 84:2 79 | 81 84 81 | 79:2 74 | 72:3');
+const GOLDEN = theme(3, [F, C, Dm, G, Em, Am, G, C],
+  '81 84 86 | 88:2 84 | 86:2 89 | 86:3 | 83 86 88 | 88:2 84 | 86 83 79 | 84:3');
 
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
@@ -142,5 +148,14 @@ export const MUSIC = Object.freeze({
     play(TIPTOE, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.1), bass3(.42)),
     play(SHOWTIME, lead('whistle', .34), lead('mandolin', .24, { pan: .3 }), oomPah3('pizzicato', .28), bass3(.48)),
     play(SHOWTIME, lead('mandolin', .46), oomPah3('guitar', .3), bass3(.5), tambourine3(.09)),
+  ] }),
+  jubilee: piece({ beat: .36, sections: [
+    play(MEMORY, lead('musicBox', .46), oomPah3('pizzicato', .24), bass3(.38)),
+    play(MEMORY, lead('clarinet', .4), oomPah3('guitar', .26), pad(.1), bass3(.42)),
+    play(GOLDEN, lead('fiddle', .42), oomPah3('guitar', .26), bass3(.46)),
+    play(GOLDEN, lead('accordion', .36), second('clarinet', .14), oomPah3('mandolin', .22), bass3(.48), tambourine3(.07)),
+    play(MEMORY, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.12), bass3(.4)),
+    play(GOLDEN, lead('mandolin', .44), lead('glockenspiel', .13, { pan: .35 }), oomPah3('pizzicato', .28), bass3(.48)),
+    play(MEMORY, lead('musicBox', .42), second('accordion', .12), oomPah3('guitar', .24), bass3(.42)),
   ] }),
 });

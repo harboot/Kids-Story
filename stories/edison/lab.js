@@ -79,7 +79,7 @@ export function createLathe(THREE, scene, kit, { sound = () => {} } = {}) {
 }
 
 /** The night outside, the room, and the things in it. `light` 0..1 turns up the lamps. */
-export function createLab(THREE, scene, kit, { sound = () => {}, day = false } = {}) {
+export function createLab(THREE, scene, kit, { sound = () => {}, day = false, supper = true } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const wood = matte(0x8a5a36), dark = matte(0x5e3a24), white = matte(0xf6f0e4), iron = matte(0x3c3a44), black = matte(0x2a2228), red = matte(0xb8443c), gold = matte(0xe0a83c), cream = matte(0xfaf0dc);
   const brass = lambert(THREE, 0xe6b440, { emissive: 0x2a1a00 }), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
@@ -114,7 +114,7 @@ export function createLab(THREE, scene, kit, { sound = () => {}, day = false } =
     const pot = addGroup(THREE, object, 'Coffee pot', .1, 1.62, 0); mesh(drum(.16, .22, .36, 12), brass, 0, 0, 0, 1, 1, 1, pot); mesh(box, black, .25, .04, 0, .06, .26, .05, pot); mesh(drum(.03, .06, .26, 7), brass, -.23, .08, 0, 1, 1, 1, pot).rotation.z = .8;
     return (amount, time, phase) => { coals.scale.set(1, 1 + .15 * Math.sin(time * 6) + .7 * amount, 1); pot.position.y = 1.62 + .12 * amount * Math.abs(Math.sin(phase * 1.2)); };
   });
-  if (!day) prop('supper', 'Supper basket', P.basket, .4, { y: .6, radius: .75 }, 'straw', object => {
+  if (!day && supper) prop('supper', 'Supper basket', P.basket, .4, { y: .6, radius: .75 }, 'straw', object => {
     mesh(box, dark, 0, .2, 0, 1, .4, .7, object); mesh(drum(.42, .34, .32, 14), matte(0xc89a5a), 0, .56, 0, 1, 1, .8, object); mesh(new THREE.TorusGeometry(.4, .035, 6, 18, Math.PI), matte(0xa87a44), 0, .7, 0, 1, 1, 1, object);
     const goods = [[-.2, 0xd8a058, .15], [.04, red.color.getHex(), .12], [.22, gold.color.getHex(), .11]].map(([gx, tint, r], i) => { const one = addGroup(THREE, object, 'Treat', gx, .74, .04 * (i - 1)); mesh(round, matte(tint), 0, 0, 0, r, r * .85, r, one); return { one, i }; });
     return (amount, time, phase) => { for (const { one, i } of goods) one.position.y = .74 + .45 * amount * Math.abs(Math.sin(phase * .6 + i * 1.4)); };
