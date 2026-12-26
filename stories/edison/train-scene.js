@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { createGlim } from './glim.js';
@@ -47,7 +48,7 @@ export const PRINT_CINEMATIC = Object.freeze({ duration: 5.2, fromPose: true, ab
   keys: [{ t: 1.5, look: [-1.8, 1.4, -.2], angle: .2, distance: 4, height: 1.1 }, { t: 3.6, look: [-.5, 1.6, .5], angle: -.06, distance: 3.9, height: .9 }] });
 
 export function createTrainScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'train'), ...TRAIN_POSE, renderScene: scene, intro: TRAIN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'train'), ...TRAIN_POSE, framing: { far: FAR }, renderScene: scene, intro: TRAIN_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 100], fogColor: 0xd8ecf8, hemisphere: [0xfff6e8, 0x9a7a5a, 2.1], sun: { color: 0xfff0cc, intensity: 1.7, position: [4, 8, 9] } });
   const line = createLine(THREE, scene, kit), car = createCar(THREE, scene, kit, { sound }), press = createPress(THREE, scene, kit, { sound });

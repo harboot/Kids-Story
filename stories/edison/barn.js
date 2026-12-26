@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createMilan } from './country.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // A barn in Milan, Ohio, on a spring morning about 1853: a doll's house open at the front
@@ -42,6 +43,7 @@ export function createOutside(THREE, scene, kit, { sound = () => {} } = {}) {
       if (z < B.back && Math.abs(x - B.door.x) < 1.4 && z > B.canal + 2) return pickTone([0xc8a878, 0xbc9a6a], h);
       return pickTone([0x6cb04a, 0x78bc52, 0x5ea242, 0x86c45a], h);
     } }));
+  createMilan(THREE, scene, kit, B.canal);
   // The canal banks, a bridge rail, houses, trees, a fence and flowers.
   const wood = matte(0x7a5236), stone = matte(0xb4aca0), white = matte(0xf4efe4);
   for (const z of [B.canal - 2, B.canal + 2]) for (let i = 0; i < 34; i++) mesh(box, stone, -20 + i * 1.2, .12, z, 1.1, .26 + .06 * (i % 2), .4);

@@ -21,11 +21,11 @@ export function createDome(THREE, parent, { below, horizon, above, split = 0, na
   return dome;
 }
 
-/** A round ground with its top at 0: patches of `tints`, turning into `edge` far away. */
-export function createFloor(THREE, parent, { tints, edge, name = 'Ground' }) {
+/** A round ground with its top at 0: patches of `tints`, turning into `edge` far away. `hole`: a radius left open for a scene's own ground. */
+export function createFloor(THREE, parent, { tints, edge, hole = 0, name = 'Ground' }) {
   const rings = [0, 3, 6, 9, 12, 16, 21, 27, 34, 43, 55, 70, 94], ROUND = 72, position = [], color = [], far = hex(THREE, edge), c = new THREE.Color();
   const at = (r, i) => [Math.sin(i / ROUND * Math.PI * 2) * r, 0, Math.cos(i / ROUND * Math.PI * 2) * r];
-  for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < ROUND; i++) {
+  for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < ROUND && rings[j] >= hole; i++) {
     const a = at(rings[j], i), b = at(rings[j + 1], i), d = at(rings[j + 1], i + 1), e = at(rings[j], i + 1);
     for (const tri of j ? [[a, b, d], [a, d, e]] : [[a, b, d]]) {
       c.set(tints[Math.floor(Math.abs(Math.sin(i * 12.9 + j * 4.7 + tri[2][0])) * tints.length) % tints.length]);
@@ -70,10 +70,10 @@ export function sideFrame(own, tint, at, { c, y, w, h }, bars = 1) {
  * scene has its own, and set `floor` to false where it has its own ground. `tone` { color, amount } pulls every colour toward dusk, night or rain, but not
  * those built with `raw` (lit windows, lamps).
  */
-export function createOutside(THREE, scene, shapes, { sky, tints, edge, land: level = LAND, tone, floor = true }) {
+export function createOutside(THREE, scene, shapes, { sky, tints, edge, land: level = LAND, tone, floor = true, hole }) {
   if (sky) createDome(THREE, scene, sky);
   const land = addGroup(THREE, scene, 'Outside', 0, level, 0), raw = shapes(addGroup(THREE, land, 'Outside parts', .0031, .0027, .0019));
-  if (floor) createFloor(THREE, land, { tints, edge, name: 'Land' });
+  if (floor) createFloor(THREE, land, { tints, edge, hole, name: 'Land' });
   const toned = new Map(), dim = tint => { if (!tone) return tint; if (!toned.has(tint)) toned.set(tint, hex(THREE, tint).lerp(hex(THREE, tone.color), tone.amount).getHex()); return toned.get(tint); };
   const own = Object.fromEntries(Object.entries(raw).map(([name, make]) => [name, (tint, ...rest) => make(dim(tint), ...rest)]));
   /** Shapes turned by `yaw` round (x, z). */

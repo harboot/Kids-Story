@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { createGlim } from './glim.js';
@@ -50,7 +51,7 @@ export const MESSAGE_CINEMATIC = Object.freeze({ duration: 4.8, fromPose: true, 
   keys: [{ t: 1.4, look: [2.6, 1.3, 1.5], angle: -.2, distance: 4.6, height: 1.5 }, { t: 3.2, look: [3, 2, 1.3], angle: .15, distance: 5.2, height: 1 }] });
 
 export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, renderScene: scene, intro: RESCUE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR }, renderScene: scene, intro: RESCUE_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 100], fogColor: 0xf0e4cc, hemisphere: [0xfff6e8, 0x9a7a54, 2.1], sun: { color: 0xffe6b8, intensity: 1.7, position: [4, 8, 9] } });
   const station = createStation(THREE, scene, kit, { sound }), car = createBoxcar(THREE, scene, kit, { sound }), telegraph = createTelegraph(THREE, scene, kit, { sound });

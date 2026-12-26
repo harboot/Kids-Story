@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createMountClemens } from './country.js';
 import { createInstances, createPropSet, createReaction, lambert } from './props.js';
 
 // The station at Mount Clemens, Michigan, on an August afternoon in 1862: the track runs along x
@@ -88,6 +89,7 @@ export function createStation(THREE, scene, kit, { sound = () => {} } = {}) {
     } }));
   for (let i = 0; i < 60; i++) mesh(box, dark, -23.6 + i * .8, .05, P.track, .3, .1, 1.7);
   for (const s of [-.55, .55]) mesh(box, iron, 0, P.rail - .05, P.track + s, 48, .1, .09);
+  createMountClemens(THREE, scene, kit, P.track);
   // The station house with its wide roof, door, windows, clock and name board.
   const [hx, hz] = P.house;
   mesh(box, yellow, hx, 1.6, hz, 6.6, 3.2, 2.4); mesh(box, matte(0x6a4440), hx, 3.35, hz + .5, 8, .22, 3.8);

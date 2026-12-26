@@ -5,6 +5,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { barnGround, createBarn, createOutside } from './barn.js';
 import { thomasPose } from './camera.js';
@@ -46,7 +47,7 @@ export const PEEK_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, abs
   keys: [{ t: 1.4, look: [.35, .8, 1], angle: .2, distance: 3.6, height: 1.6 }, { t: 3.8, look: [.1, .9, .9], angle: -.1, distance: 3.9, height: 1.4 }] });
 
 export function createEggsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eggs'), ...EGGS_POSE, renderScene: scene, intro: EGGS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eggs'), ...EGGS_POSE, framing: { far: FAR }, renderScene: scene, intro: EGGS_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 110], fogColor: 0xd8ecf8, hemisphere: [0xfff6e8, 0x9a7a54, 2.1], sun: { color: 0xfff0cc, intensity: 1.7, position: [4, 8, 9] } });
   const outside = createOutside(THREE, scene, kit, { sound }), barn = createBarn(THREE, scene, kit, { sound });
