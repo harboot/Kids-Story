@@ -10,6 +10,7 @@ import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createRenderLoop, storyFrameRate, ACTIVE_FPS } from './render-loop.js';
+import { afterPaint } from './scene-preparation.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createCinematicGuide, createFreeOrbit, nearFocus } from './free-orbit.js';
 import { createStoryIntro } from './story-intro.js';
@@ -74,7 +75,9 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   }) : null;
   const audio = createAudio($('#sound'));
   const meter = createFrameMeter($('#fps-meter'));
-  meter.setActive(isFpsView(url));
+  const debugFPS = isFpsView(url);
+  meter.setActive(debugFPS);
+  let sceneMetrics = null, firstRenderedScene = null;
   const badge = createSceneBadge($('#scene-badge'));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion, badge } });
   const intro = createStoryIntro();
@@ -250,7 +253,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     });
   }
 
-  const fade = createFadeTransition({ setOpacity(value) {
+  const fade = createFadeTransition({ deferSwitch: true, setOpacity(value) {
     fadeLayer.style.opacity = String(value);
     fadeLayer.hidden = value <= 0;
     loop?.sync(); // also wakes navigation from a paused reading page
@@ -282,7 +285,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
 
   const manager = createInteractiveSceneManager({
     fade,
-    resolveScene: (entry, index) => loader.load(entry, index),
+    resolveScene(entry, index) {
+      const started = debugFPS ? performance.now() : 0;
+      const value = loader.load(entry, index);
+      sceneMetrics = debugFPS ? { buildMs: performance.now() - started } : null;
+      return value;
+    },
     applyCamera(scene) {
       leaveHumanView(false);
       guide.snap(0);
@@ -305,6 +313,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     onChange(scene, index, count) {
       if (active?.ambient) audio.setListener(null);
       active = scene;
+      firstRenderedScene = null;
       refreshARButton();
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
@@ -328,6 +337,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
           root.dataset.drone = 'map';
         }
         playIntro();
+        const started = debugFPS ? performance.now() : 0;
+        const prepared = !document.hidden && !pageSuspended && !ar.busy && !display.lost &&
+          view.prepareScene(scene.scene, drone?.mapping ? drone.camera : null);
+        if (debugFPS && sceneMetrics) sceneMetrics.shaderMs = prepared ? performance.now() - started : null;
       }
       showWords();
       nav.hidden = count < 2;
@@ -427,8 +440,11 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   }
 
   function frame(stamp, dt, fps) {
+    const before = active;
     fade.update(dt);
-    if (!active || active.reading || root.dataset.state !== 'playing') return;
+    if (before !== active || fade.waitingForSwitch || !active || active.reading || root.dataset.state !== 'playing') return;
+    const firstFrame = active !== firstRenderedScene;
+    if (firstFrame) dt = 0;
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     const guided = Boolean(orbit?.home) && guide.update(dt, intro.active || moment.active, orbit.atHome);
     if (turned || flying || moving || focusing || guided) poseCamera();
@@ -442,8 +458,17 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       }
       active.ambient.update(dt, listening);
     }
+    const started = firstFrame && debugFPS ? performance.now() : 0;
     if (view.render(active.scene, true, drone?.mapping ? drone.camera : null)) {
-      meter.sample(stamp, view.readMetrics, active.scene, fps);
+      if (firstFrame) {
+        firstRenderedScene = active;
+        if (sceneMetrics) sceneMetrics.firstRenderMs = performance.now() - started;
+        // Don't fast-forward a new scene after its cold build/first GPU upload.
+        loop.resetClock();
+        meter.reset();
+        view.resetGraphicsSamples();
+      }
+      meter.sample(stamp, view.readMetrics, active.scene, fps, sceneMetrics);
       view.sampleGraphics(stamp, fps === ACTIVE_FPS && !fade.active);
     }
   }
@@ -468,8 +493,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     syncPlayback();
     notice.hidden = false;
     notice.textContent = t('story.opening');
+    const painted = afterPaint();
     try {
       const definition = (await (preloader ? preloader.loadStory(id) : stories[id].loadModule())).default;
+      await painted;
       if (request !== loading) return false;
       const { sceneFactories } = definition.load();
       if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)

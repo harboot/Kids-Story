@@ -1,14 +1,22 @@
 import * as THREE from '../../vendor/three.module.min.js';
+import { createGeometryTemplateCache } from '../geometry-template-cache.js';
+
+const loftTemplates = createGeometryTemplateCache();
 
 // Closed faceted cross-sections. Each row is [height, half-width, half-depth, depth offset].
 export function loftGeometry(rows, segments = 8) {
+  return loftTemplates.get(JSON.stringify([segments, rows]), () => buildLoftGeometry(rows, segments));
+}
+
+function buildLoftGeometry(rows, segments) {
   const vertices = [];
   const indices = [];
+  const ring = Array.from({length: segments}, (_, i) => {
+    const angle = (i + .5) * Math.PI * 2 / segments;
+    return [Math.sin(angle), Math.cos(angle)];
+  });
   for (const [y, width, depth, z = 0] of rows) {
-    for (let i = 0; i < segments; i++) {
-      const angle = (i + .5) * Math.PI * 2 / segments;
-      vertices.push(Math.sin(angle) * width, y, z + Math.cos(angle) * depth);
-    }
+    for (const [sin, cos] of ring) vertices.push(sin * width, y, z + cos * depth);
   }
   const top = (rows.length - 1) * segments;
   for (let i = 0; i < segments; i++) {

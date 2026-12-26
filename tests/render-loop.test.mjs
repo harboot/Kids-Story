@@ -130,3 +130,15 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   assert.equal(calls.filter(c=>c==='cancel').length,6);
   assert.equal(calls.filter(c=>c==='boost').length,6);
 });
+
+test('resetClock discards time spent building or uploading a scene without creating another callback', () => {
+  const h=harness({...normal,busy:true});
+  h.loop.sync();h.step(0);h.step(17);
+  h.loop.resetClock();h.loop.sync();assert.equal(h.pending,1);
+  h.step(500);
+  assert.equal(h.frames.at(-1).dt,0);
+  h.step(517);
+  assert.ok(Math.abs(h.frames.at(-1).dt-.017)<1e-9);
+  h.loop.resetClock(); h.state.menu=true; h.loop.sync();
+  assert.equal(h.pauses,1,'pause is still reported after resetting the clock');
+});

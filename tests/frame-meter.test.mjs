@@ -83,3 +83,9 @@ test('FPS diagnostics include adaptive graphics ratio, quality status and target
   assert.match(text(label),/Graphics Adaptive \| Pixel ratio 1\.45 \/ 1\.75 \| Quality status Stable/);
   assert.match(text(label),/Target FPS 60 \| Frame time 50\.0 ms/);
 });
+
+test('FPS debug mode reports scene preparation timings only when supplied', () => {
+  const label=fakeElement(), meter=createFrameMeter(label);meter.setActive(true);
+  for(let stamp=0;stamp<=1000;stamp+=50) meter.sample(stamp,null,null,60,{buildMs:65.4,shaderMs:12.3,firstRenderMs:34.5});
+  assert.match(text(label),/Scene build 65\.4 ms \| Shader submit 12\.3 ms \| First render 34\.5 ms/);
+});

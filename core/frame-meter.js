@@ -41,7 +41,7 @@ export function createFrameMeter(label) {
       label.hidden = !active;
       reset();
     },
-    sample(stamp, readMetrics, scene, targetFPS) {
+    sample(stamp, readMetrics, scene, targetFPS, preparation) {
       if (!active) return;
       if (scene !== lastScene) {
         lastScene = scene;
@@ -102,6 +102,11 @@ export function createFrameMeter(label) {
           ] : []),
         ]);
       }
+      if (preparation) groups.push([
+        ['Scene build', `${preparation.buildMs.toFixed(1)} ms`],
+        ['Shader submit', preparation.shaderMs == null ? '—' : `${preparation.shaderMs.toFixed(1)} ms`],
+        ['First render', preparation.firstRenderMs == null ? '—' : `${preparation.firstRenderMs.toFixed(1)} ms`],
+      ]);
       show(label, groups);
       refreshAt = stamp + refreshMs;
     },

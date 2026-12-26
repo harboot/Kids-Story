@@ -120,6 +120,12 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   adapting from sustained active FPS using timestamp counters only. Preserve
   quality across stories and keep CSS framing, shadows and XR intact.
 
+- `scene-preparation.js` (local): allow a loading notice to paint and submit
+  selected-scene shaders where parallel compilation is supported. The shell
+  defers switching behind an opaque fade, then resets the frame clock after
+  first render. `geometry-template-cache.js` retains bounded CPU-only loft
+  templates; clones remain independently disposable. No speculative scene builds.
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,

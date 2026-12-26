@@ -152,7 +152,7 @@ export function createCinematicEngine({THREE, hud, signal}){
 
 // Short fade-through-black transition for gameplay viewpoint changes.
 // No timers or second camera: the owner advances it from the normal frame loop.
-export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }) {
+export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35, deferSwitch = false }) {
   positive(fadeOut, 'Fade out');
   positive(fadeIn, 'Fade in');
   let run = null;
@@ -162,17 +162,28 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
   }
   return {
     get active() { return run !== null; },
+    get waitingForSwitch() { return Boolean(run?.waiting); },
     start(switchView, timing = {}) {
       if (run || typeof switchView !== 'function') return false;
       const out = positive(timing.fadeOut ?? fadeOut, 'Fade out');
       const into = positive(timing.fadeIn ?? fadeIn, 'Fade in');
-      run = { switchView, elapsed: 0, covered: false, fadeOut: out, fadeIn: into };
+      run = { switchView, elapsed: 0, covered: false, waiting: false, prepared: false, fadeOut: out, fadeIn: into };
       setOpacity(0);
       return true;
     },
     update(dt) {
       if (!run || !Number.isFinite(dt) || dt <= 0) return;
       const current = run;
+      if (current.waiting) {
+        current.waiting = false;
+        current.prepared = true;
+        try { current.switchView(); }
+        catch (error) { cancel(); throw error; }
+        return;
+      }
+      // One frame with the new scene still fully covered: parallel shaders can
+      // start during the build frame, then the new view uploads on this frame.
+      if (current.prepared) { current.prepared = false; return; }
       current.elapsed += dt;
       if (!current.covered) {
         const t = clamp01(current.elapsed / current.fadeOut);
@@ -180,8 +191,11 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
         if (t === 1) {
           current.covered = true;
           current.elapsed = 0;
-          try { current.switchView(); }
-          catch (error) { cancel(); throw error; }
+          if (deferSwitch) current.waiting = true; // allow a black frame to paint first
+          else {
+            try { current.switchView(); }
+            catch (error) { cancel(); throw error; }
+          }
         }
         // Render the changed viewpoint fully covered for at least one frame.
         return;
