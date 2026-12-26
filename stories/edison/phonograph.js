@@ -5,11 +5,11 @@ import { createInstances, createReaction, lambert } from './props.js';
 export const TABLE_TOP = .9;
 
 /** `crank` 0..1 turns the handle and the foil cylinder; `talk` 0..1 sends notes out of the horn. */
-export function createPhonograph(THREE, scene, kit, { x, z, yaw = 0, sound = () => {} }) {
+export function createPhonograph(THREE, scene, kit, { x, z, yaw = 0, sound = () => {}, table = true }) {
   const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Phonograph', x, 0, z, yaw);
   const wood = matte(0x96612f), dark = matte(0x5e3a24), iron = matte(0x3c3a44), brass = lambert(THREE, 0xe6b440, { emissive: 0x2a1a00 }), foil = lambert(THREE, 0xdfe6ee, { emissive: 0x303840 });
   const drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
-  mesh(box, wood, 0, TABLE_TOP - .06, 0, 1.5, .12, .9, object); for (const sx of [-.64, .64]) for (const sz of [-.34, .34]) mesh(box, dark, sx, (TABLE_TOP - .1) / 2, sz, .1, TABLE_TOP - .1, .1, object);
+  if (table) mesh(box, wood, 0, TABLE_TOP - .06, 0, 1.5, .12, .9, object); if (table) for (const sx of [-.64, .64]) for (const sz of [-.34, .34]) mesh(box, dark, sx, (TABLE_TOP - .1) / 2, sz, .1, TABLE_TOP - .1, .1, object);
   mesh(box, dark, 0, TABLE_TOP + .05, 0, 1.15, .1, .5, object); for (const s of [-1, 1]) mesh(box, iron, s * .46, TABLE_TOP + .24, 0, .08, .34, .22, object);
   const roll = addGroup(THREE, object, 'Foil cylinder', 0, TABLE_TOP + .34, 0); mesh(drum(.21, .21, .66, 20).rotateZ(Math.PI / 2), foil, 0, 0, 0, 1, 1, 1, roll); for (let i = 0; i < 9; i++) mesh(new THREE.TorusGeometry(.212, .006, 4, 22).rotateY(Math.PI / 2), iron, -.28 + i * .07, 0, 0, 1, 1, 1, roll); mesh(box, brass, 0, .212, 0, .64, .008, .02, roll);
   mesh(drum(.03, .03, 1.2, 8).rotateZ(Math.PI / 2), iron, 0, TABLE_TOP + .34, 0, 1, 1, 1, object);

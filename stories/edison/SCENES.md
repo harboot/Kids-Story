@@ -40,5 +40,8 @@
 ### Scene 10: One More Glow (`jubilee`)
 - `memories.js` (gelembung kenangan, lampu gantung dan rumah di luar); memakai meja lampu `bulb.js` dan `lab.js` dengan `supper: false`.
 
+## Penutup dan AR
+- `ar-adapter.js`, dibuka dari scene 10 sampai ada Cerita Lengkap: meja dengan lampu dan fonograf, Thomas berdiri di belakangnya menghadap kamera, Glim terbang. Ketuk lampu, fonograf, atau Thomas.
+
 ## Belum dikerjakan
-- Cerita Lengkap dan AR.
+- Cerita Lengkap.

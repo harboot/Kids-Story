@@ -5,11 +5,11 @@ import { createInstances, createReaction, lambert } from './props.js';
 export const BENCH_TOP = .9;
 
 /** `level` 0..1 is how brightly the thread glows, `smoke` 0..1 the puff after it burns out. */
-export function createBulb(THREE, scene, kit, { x, z, sound = () => {} }) {
+export function createBulb(THREE, scene, kit, { x, z, sound = () => {}, bench = true }) {
   const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Light bulb', x, 0, z);
   const wood = matte(0x96612f), dark = matte(0x5e3a24), iron = matte(0x3c3a44), brass = lambert(THREE, 0xe6b440, { emissive: 0x2a1a00 });
   const drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
-  mesh(box, wood, 0, BENCH_TOP - .06, 0, 1.7, .12, .95, object); for (const sx of [-.74, .74]) for (const sz of [-.36, .36]) mesh(box, dark, sx, (BENCH_TOP - .1) / 2, sz, .11, BENCH_TOP - .1, .11, object);
+  if (bench) mesh(box, wood, 0, BENCH_TOP - .06, 0, 1.7, .12, .95, object); if (bench) for (const sx of [-.74, .74]) for (const sz of [-.36, .36]) mesh(box, dark, sx, (BENCH_TOP - .1) / 2, sz, .11, BENCH_TOP - .1, .11, object);
   mesh(drum(.24, .28, .12), dark, 0, BENCH_TOP + .06, 0, 1, 1, 1, object); mesh(drum(.13, .15, .2), brass, 0, BENCH_TOP + .2, 0, 1, 1, 1, object);
   for (const s of [-1, 1]) mesh(drum(.012, .012, .42, 6), iron, s * .075, BENCH_TOP + .5, 0, 1, 1, 1, object);
   const thread = (name, material) => { const part = addGroup(THREE, object, name, 0, BENCH_TOP + .7, 0); mesh(new THREE.TorusGeometry(.075, .02, 6, 18, Math.PI), material, 0, 0, 0, 1, 1.8, 1, part); return part; };
