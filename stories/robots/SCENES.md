@@ -71,10 +71,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `rover.js`: robot enam roda (rancangan sendiri). `mars.js`: Mars dan ruang kendali di Bumi (pojok kiri depan); Raka dan Tobo tetap di Bumi.
 - Di Mars, Tobo hanya muncul sebagai bayangan khayalan tembus pandang (`createDream`). Matahari terbenam di Mars berwarna kebiruan.
 
+### Scene 10: The Walking Robot (`humanoid`)
+
+- `walker.js`: robot humanoid (rancangan sendiri). `festival-scene.js` memakai ulang pembuat robot scene 1 sampai 9 sebagai tamu (`GUESTS`).
+- Satu kaki selalu menapak; tamu tidak saling menembus (jarak diuji).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Scene 9: `ar-rover.js`, robot Mars. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Scene 9: `ar-rover.js`, robot Mars. Scene 10: `ar-walker.js`, robot humanoid. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 10 dan Cerita Lengkap.
+- Cerita Lengkap.

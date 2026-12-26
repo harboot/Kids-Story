@@ -35,6 +35,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'mars',
   title: 'The Robot on Mars',
   text: 'No people live on Mars, but robots are working there! Six wheels roll over the red sand to collect tiny pieces of rock.',
+}), Object.freeze({
+  id: 'humanoid',
+  title: 'The Walking Robot',
+  text: 'Left foot, right foot, dance! This robot moves like a person, and Tobo? He is a friend robot, the best kind for Raka.',
 })]);
 export const metadata = Object.freeze({ id: 'robots', title: 'Meet the Robots',
   canvasLabel: 'Meet the Robots interactive 3D story', scenes });

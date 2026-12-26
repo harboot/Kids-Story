@@ -48,13 +48,17 @@ import { MARS_POSE } from '../stories/robots/camera.js';
 import { MARS_INTRO, MARS_LAYOUT as M, MARS_STEPS as MS, PLAYS as RED_PLAYS, PLAY_CINEMATICS as RED_CINEMATICS, RAKA_VIEW as RED_RAKA, marsGround } from '../stories/robots/mars-scene.js';
 import { EARTH, MARS } from '../stories/robots/mars.js';
 import { ROVER } from '../stories/robots/rover.js';
+import { AR_WALKER_CYCLE, createWalkerAR } from '../stories/robots/ar-walker.js';
+import { FESTIVAL_POSE } from '../stories/robots/camera.js';
+import { FESTIVAL_INTRO, FESTIVAL_LAYOUT as V, FESTIVAL_STEPS as VS, GUESTS, PLAYS as FUN_PLAYS, PLAY_CINEMATICS as FUN_CINEMATICS, RAKA_VIEW as FUN_RAKA, festivalGround } from '../stories/robots/festival-scene.js';
+import { STAGE } from '../stories/robots/festival.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle|tree|barrel|truck|pond|lantern|spire|crater|devil|globe|console)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle|tree|barrel|truck|pond|lantern|spire|crater|devil|globe|console|speaker|balloons|drum|cake|trophy)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
@@ -65,6 +69,7 @@ checkColorMerge(story, 'friend');
 checkColorMerge(story, 'ocean');
 checkColorMerge(story, 'rescue');
 checkColorMerge(story, 'mars');
+checkColorMerge(story, 'humanoid');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -283,7 +288,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 16], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 9], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 16], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 9], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12], [9, FUN_RAKA, festivalGround, FESTIVAL_POSE, STAGE.front + 16]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -482,4 +487,63 @@ test('mars AR: the robot drills, stows a tube and rolls back', () => {
   let low = drill.position.y, far = 0, last = rover.position.z;
   for (let i = 0; i < AR_ROVER_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(Math.abs(rover.position.z - last) < .1); last = rover.position.z; low = Math.min(low, drill.position.y); far = Math.min(far, last); }
   assert.ok(low < .4 && far < -1 && Math.abs(last) < .01);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`humanoid: the cameras stay above the stage (scale ${scale})`, () => {
+  for (const plan of [FESTIVAL_INTRO, ...Object.values(FUN_CINEMATICS)]) assertCameraClear(plan, festivalGround, STAGE.front + 16, scale, FESTIVAL_POSE);
+});
+
+test('humanoid: nine friends arrive, feet stay on the floor, and Raka hugs Tobo', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9), find = name => scene.scene.getObjectByName(name);
+  const raka = find('Raka'), tobo = find('Tobo'), walker = find('Walker'), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const feet = ['Walker left hip', 'Walker right hip'].map(name => find(name).getObjectByName('Walker ankle')), at = new THREE.Vector3();
+  assert.equal(GUESTS.length, 9);
+  let near = 99;
+  const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    scene.scene.updateMatrixWorld(true);
+    const low = Math.min(...feet.map(foot => foot.getWorldPosition(at).y));
+    assert.ok(low > .08 && low < .2, `${when} ${(i / 60).toFixed(2)}: lowest ankle at ${low.toFixed(2)}`);
+    const gap = raka.position.distanceTo(tobo.position); near = Math.min(near, gap);
+    assert.ok(gap > .8 && Math.hypot(raka.position.x - walker.position.x, raka.position.z - walker.position.z) > 1.1, `${when}: Raka too close`);
+  } };
+  watch(VS.settle + 1, 'opening');
+  assert.ok(near < 1.5, 'a hug');
+  for (const { id } of GUESTS) assert.ok(find(`Guest ${id}`).visible, id);
+  for (const name of FUN_PLAYS.order) { assert.equal(target('robot').cinematic(), FUN_CINEMATICS[name]); target('robot').onTap({}); watch(FUN_PLAYS[name].end + .5, name); }
+  loader.unload();
+});
+
+test('humanoid AR: the walking robot dances and stands on one leg', () => {
+  const { object, update } = createWalkerAR({ THREE }), knee = object.getObjectByName('AR walker right hip');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  let bent = 0;
+  for (let i = 0; i < AR_WALKER_CYCLE * 30 - 1; i++) { update(1 / 30); bent = Math.min(bent, knee.rotation.x); }
+  assert.ok(bent < -.9);
+});
+
+test('humanoid: nothing goes through anything else on the stage', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9), find = name => scene.scene.getObjectByName(name);
+  const names = [...GUESTS.map(({ id }) => `Guest ${id}`), 'Walker', 'Tobo', 'Raka', 'Big speaker', 'Balloons', 'Festival drum', 'Festival cake', 'Golden cup'];
+  const things = names.map(name => { const thing = find(name); assert.ok(thing, name); return thing; });
+  const box = object => { const out = new THREE.Box3(), part = new THREE.Box3(); object.traverseVisible(node => { if (node.isMesh && !/hit area|shadow/i.test(node.name)) { node.geometry.computeBoundingBox(); out.union(part.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld)); } }); return out; };
+  const seen = new Set(), watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    if (i % 6) continue;
+    scene.scene.updateMatrixWorld(true);
+    const boxes = things.map(thing => (thing.visible ? box(thing) : null));
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+      if (!boxes[a] || !boxes[b]) continue;
+      const cut = boxes[a].clone().intersect(boxes[b]);
+      if (cut.isEmpty()) continue;
+      const size = cut.getSize(new THREE.Vector3());
+      if (Math.min(size.x, size.y, size.z) > .06) seen.add(`${names[a]} / ${names[b]} (${when} ${(i / 60).toFixed(1)}: ${size.toArray().map(v => v.toFixed(2))} ${boxes[a].min.toArray().map(v => v.toFixed(2))} ${boxes[a].max.toArray().map(v => v.toFixed(2))} ${boxes[b].min.toArray().map(v => v.toFixed(2))} ${boxes[b].max.toArray().map(v => v.toFixed(2))})`);
+    }
+  } };
+  watch(VS.settle + 1, 'opening');
+  const robot = scene.tapTargets.find(entry => entry.id === 'robot');
+  for (const name of FUN_PLAYS.order) { robot.onTap({}); watch(FUN_PLAYS[name].end + .5, name); }
+  const first = new Map(); for (const line of seen) { const key = line.split(' (')[0]; if (!first.has(key)) first.set(key, line); }
+  assert.deepEqual([...first.values()], []);
+  loader.unload();
 });
