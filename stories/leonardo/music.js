@@ -44,6 +44,10 @@ const LOGGIA = theme(4, [G, D, Em, C, G, Am, D, G],
 const WINGS = theme(4, [C, G, Am, F, C, F, G, C],
   '67:.5 72:.5 76:.5 79:.5 84:2 | 83:1.5 79:.5 74:2 | 69:.5 72:.5 76:.5 81:.5 84:2 | 81:3 -:1 | 72:1.5 76:.5 79 76 | 77 81 84 89 | 86 83 79 83 | 84:3 -:1');
 
+// An evening with lanterns: a warm tune to remember a long life by.
+const EVENING = theme(4, [F, C, Dm, Am, F, G, C, C],
+  '81:1.5 79:.5 77 81 | 79:3 76 | 77 74 81 77 | 76:3 -:1 | 72 77 81 84 | 83 79 74 79 | 76:1.5 74:.5 72:2 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -109,5 +113,11 @@ export const MUSIC = Object.freeze({
     play(WINGS, lead('fiddle', .38), second('flute', .2), strum(.22), bass(.4)),
     play(SOAR, lead('clarinet', .42), ripple('guitar', .22), pad(.16), bass(.4)),
     play(WINGS, lead('glockenspiel', .3), ripple('harp', .26), pad(.16), bass(.4), twinkle(.1)),
+  ] }),
+  lion: piece({ beat: .38, sections: [
+    play(EVENING, lead('clarinet', .44), ripple('harp', .28), pad(.18), bass(.4)),
+    play(CURIOUS, lead('marimba', .72), plucks(.3), bass(), blocks(.09)),
+    play(EVENING, lead('fiddle', .38), second('flute', .2), ripple('guitar', .22), bass(.4)),
+    play(EVENING, lead('glockenspiel', .3), ripple('harp', .26), pad(.18), bass(.4), twinkle(.1)),
   ] }),
 });

@@ -12,10 +12,11 @@ import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS,
 import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
 import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
+import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro', smile: 'maestro', 'great-bird': 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin|lisa|musician|jester|cat|boat|cage|wing|paper)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro', smile: 'maestro', 'great-bird': 'maestro', lion: 'elder' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin|lisa|musician|jester|cat|boat|cage|wing|paper|king|lion|memories)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -343,6 +344,41 @@ test('great-bird: the birds, the wing and the bird of prey take turns, and every
 
 test('great-bird: within the phone budget', () => {
   const b = open(8), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`lion: the cameras clear the house, the lanterns and the lion (scale ${scale})`, () => {
+  for (const plan of [LION_INTRO, ...Object.values(LION_CINEMATICS)]) assertCameraClear(plan, lionGround, 30, scale, LION_POSE);
+});
+
+test('lion: it walks up, opens full of lilies and the memories shine; twice', () => {
+  const b = open(9), lion = b.find('Clockwork lion'), lily = b.find('Lily'), bird = b.find('Memory bird');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(lion.position.x < -5 && !lily.visible && !bird.visible);
+    b.run(LN.settle + .2);
+    assert.ok(lion.position.x > -2.4 && lily.visible && bird.visible && !b.find('Petal').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('lion: the walk, the petals and the memories take turns, and everything is put away', () => {
+  const b = open(9), hero = b.target('elder'), lion = b.find('Clockwork lion'), lily = b.find('Lily');
+  b.run(LN.settle + 1);
+  for (const name of [...LION_TRICKS.order, LION_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), LION_CINEMATICS[name]); hero.onTap({}); b.run(2.5);
+    assert.equal(lion.position.x < -3, name === 'lion', name);
+    assert.equal(b.find('Petal').visible, name === 'flowers', name);
+    b.run(LION_TRICKS[name].end - 2.5 + .1);
+    assert.ok(lion.position.x > -2.4 && lily.visible && !b.find('Petal').visible, `${name}: put away`);
+    b.run(3);
+  }
+  b.loader.unload();
+});
+
+test('lion: within the phone budget', () => {
+  const b = open(9), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });
