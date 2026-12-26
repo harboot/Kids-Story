@@ -67,10 +67,16 @@
 - `town-world.js`: kota luas, jalan hingga cakrawala, gedung, permukiman, bukit, bulan dan lampu kejauhan. Niko/Lumi di plaza pejalan kaki.
 - `town-scene.js`: cinematic memperlihatkan lampu jalan → gedung → lalu lintas → air mancur. Tap lampu jalan memutar ulang demonstrasi. Kamera 360°; memakai tema rumah yang sudah ada.
 
+### Scene 9: Electricity at Home (`homepower`)
+
+- `house-model.js`: rumah boneka empat ruang dengan meteran tertutup, rangka atap/dinding/pintu/jendela wireframe, kamar tidur, ruang keluarga, dapur dan area cuci. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
+- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera dibatasi ke sisi terbuka; lampu, kipas dan TV menggunakan ulang model Scene 1. Musik tema rumah yang sudah ada. Miniatur AR berjalan otomatis dengan bayangan lembut (`ar-house.js`).
+- Model peralatan dan meteran adalah simulasi, bukan petunjuk mengoperasikan instalasi listrik. Ukuran alat adalah pengecualian dari aturan ukuran tokoh demi proporsi rumah.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`). Scene 8 memiliki AR kota otomatis sekitar 88 cm (`ar-town.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`). Scene 8 memiliki AR kota otomatis sekitar 88 cm (`ar-town.js`). Scene 9 memiliki AR rumah otomatis sekitar 88 cm (`ar-house.js`).
 
 ## Belum dikerjakan
 
-- Scene 9–10 dan halaman Cerita Lengkap.
+- Scene 10 dan halaman Cerita Lengkap.

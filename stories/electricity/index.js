@@ -14,11 +14,13 @@ import { createGridScene } from './grid-scene.js';
 import { createGridAR } from './ar-grid.js';
 import { createTownScene } from './town-scene.js';
 import { createTownAR } from './ar-town.js';
+import { createHouseScene } from './house-scene.js';
+import { createHouseAR } from './ar-house.js';
 import { createHomeScene } from './home-scene.js';
 
 export default {
   ...metadata, translations: { id },
-  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR, generator: createGeneratorAR, powerlines: createGridAR, townpower: createTownAR },
-  arText: { hydropower: { character: 'the hydropower station', place: 'Place Station' }, windpower: { character: 'the wind turbine', place: 'Place Turbine' }, solarpower: { character: 'the solar panel exhibit', place: 'Place Solar Panels' }, steampower: { character: 'the steam power exhibit', place: 'Place Steam Station' }, generator: { character: 'the generator exhibit', place: 'Place Generator' }, powerlines: { character: 'the electricity grid exhibit', place: 'Place Power Grid' }, townpower: { character: 'the illuminated town', place: 'Place Town' } },
-  load() { return { sceneFactories: [{ id: 'power-outage', build: createHomeScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }, { id: 'powerlines', build: createGridScene }, { id: 'townpower', build: createTownScene }] }; },
+  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR, generator: createGeneratorAR, powerlines: createGridAR, townpower: createTownAR, homepower: createHouseAR },
+  arText: { hydropower: { character: 'the hydropower station', place: 'Place Station' }, windpower: { character: 'the wind turbine', place: 'Place Turbine' }, solarpower: { character: 'the solar panel exhibit', place: 'Place Solar Panels' }, steampower: { character: 'the steam power exhibit', place: 'Place Steam Station' }, generator: { character: 'the generator exhibit', place: 'Place Generator' }, powerlines: { character: 'the electricity grid exhibit', place: 'Place Power Grid' }, townpower: { character: 'the illuminated town', place: 'Place Town' }, homepower: { character: 'the electric dollhouse', place: 'Place Home' } },
+  load() { return { sceneFactories: [{ id: 'power-outage', build: createHomeScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }, { id: 'powerlines', build: createGridScene }, { id: 'townpower', build: createTownScene }, { id: 'homepower', build: createHouseScene }] }; },
 };

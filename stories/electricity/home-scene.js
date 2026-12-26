@@ -45,8 +45,8 @@ function appliance(THREE,scene,kit,id,name,at,radius,y){
   const object=addGroup(THREE,scene,name,at.x,0,at.z);
   return {id,object,hit:createHitBox(THREE,object,{radius,y}),s:kit.shapes(object)};
 }
-function lamp(THREE,scene,kit){
-  const a=appliance(THREE,scene,kit,'lamp','Floor lamp',L.lamp,.62,1.8),s=a.s;
+export function lamp(THREE,scene,kit,at=L.lamp){
+  const a=appliance(THREE,scene,kit,'lamp','Floor lamp',at,.62,1.8),s=a.s;
   s.pipe(0x597078,0,.09,0,.48,.5,.18);
   s.pipe(0x597078,0,1.22,0,.062,.069,2.2);
   s.pipe(0xe4a15d,0,2.48,0,.34,.60,.59,16);
@@ -57,8 +57,8 @@ function lamp(THREE,scene,kit){
   light.name='Room lamp light';light.position.set(0,2.2,.08);a.object.add(light);
   return {...a,set(power){glow.emissiveIntensity=2.5*power;light.intensity=18*power;}};
 }
-function fan(THREE,scene,kit){
-  const a=appliance(THREE,scene,kit,'fan','Standing fan',L.fan,.86,1.65),s=a.s;
+export function fan(THREE,scene,kit,at=L.fan){
+  const a=appliance(THREE,scene,kit,'fan','Standing fan',at,.86,1.65),s=a.s;
   s.pipe(0xd9e4e3,0,.12,0,.56,.59,.20);
   s.pipe(0x557e89,0,.97,0,.08,.09,1.72);
   s.ball(0x426b77,0,1.95,-.14,.25,.24,.26);
@@ -78,8 +78,8 @@ function fan(THREE,scene,kit){
   let speed=0,phase=0;
   return {...a,update(dt,power){speed+=Math.max(-dt*4.5,Math.min(dt*4.5,5.8*power-speed));phase=(phase+speed*dt)%(Math.PI*2);rotor.rotation.z=phase;},reset(){speed=phase=0;rotor.rotation.z=0;}};
 }
-function tv(THREE,scene,kit){
-  const a=appliance(THREE,scene,kit,'tv','Television',L.tv,1.1,1.45),s=a.s;
+export function tv(THREE,scene,kit,at=L.tv){
+  const a=appliance(THREE,scene,kit,'tv','Television',at,1.1,1.45),s=a.s;
   s.box(0x9f7351,0,.37,0,2.65,.7,.8);
   s.box(0xf0c28f,0,.73,0,2.75,.1,.88);
   s.box(0x36414b,0,1.51,-.04,2.6,1.48,.23);
