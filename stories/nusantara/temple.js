@@ -22,7 +22,7 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const drum = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
   const stone = matte(0x9a8a80), dark = matte(0x6a5a56), moss = matte(0x6a8a50), cream = matte(0xfff2dc), gold = matte(0xf2c03a), red = matte(0xd8402e), black = matte(0x2a262e), bamboo = matte(0xc8a850), leafy = matte(0x3f9a50);
-  const sky = createSky(THREE, scene, kit, { low: 0xffc878, high: 0x2f70c8, sun: [22, -200, -92], glow: 0xfff0a0, rise: .42, cloud: 0xffd8b0, shade: 0x8a6a8a, height: 22, banks: 9 });
+  const sky = createSky(THREE, scene, kit, { low: 0xe8a088, high: 0x3c3470, sun: [22, -200, -92], glow: 0xfff0a0, rise: .34, cloud: 0xf09878, shade: 0x6a3a60, height: 20, banks: 13 });
   const dome = scene.getObjectByName('Sky');
   scene.add(createPatternGround(THREE, { size: 130, segments: 108, jitter: .2, name: 'Terrace and lake bed', height: (x, z) => (z < TERRACE.edge || Math.abs(x) > 24 ? -30 : 0),
     tint(x, z, h) {
@@ -66,6 +66,11 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(drum(.34, .42, .2, 10), stone, 0, .1, 0, 1, 1, 1, lamp); mesh(drum(.07, .1, 1.7, 8), bamboo, 0, 1, 0, 1, 1, 1, lamp);
   [[.5, .8, 8], [.36, 1.25, 6], [.22, 1.7, 4]].forEach(([r, y, n]) => { mesh(new THREE.TorusGeometry(r, .035, 5, 18).rotateX(Math.PI / 2), gold, 0, y, 0, 1, 1, 1, lamp); for (let i = 0; i < n; i++) { const flame = addGroup(THREE, lamp, 'Flame', Math.sin(i / n * TAU) * r, y + .14, Math.cos(i / n * TAU) * r); mesh(new THREE.ConeGeometry(.055, .2, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd040 : 0xff8a2a }), 0, 0, 0, 1, 1, 1, flame); flames.push(flame); } });
   const sun = addGroup(THREE, scene, 'Sun', 22, 8, -90); mesh(new THREE.IcosahedronGeometry(5, 2), new THREE.MeshBasicMaterial({ color: 0xffc850, fog: false }), 0, 0, 0, 1, 1, 1, sun);
+  // Evening mist all round, so that the distance fades away; the low sun glows through it.
+  const veil = (tint, opacity) => new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity, depthWrite: false, fog: false });
+  const mist = createInstances(THREE, scene, 'Evening mist', new THREE.IcosahedronGeometry(1, 2), veil(0xe8a890, .2), 150);
+  [[7.4, .22], [10.5, .12], [15, .07]].forEach(([r, opacity]) => mesh(new THREE.CircleGeometry(r, 32), veil(0xffc078, opacity), 0, 0, r * .05, 1, 1, 1, sun));
+  [[-3.2, 30, 1.5], [2.4, 44, 1.1], [-7.5, 24, .9]].forEach(([y, long, thick]) => mesh(new THREE.IcosahedronGeometry(1, 2), veil(0xe8a890, .5), 0, y, 4, long / 2, thick, 1, sun));
   const stars = createInstances(THREE, scene, 'Stars', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff8d8, fog: false }), 70), birds = createInstances(THREE, scene, 'Sea birds', new THREE.CircleGeometry(.4, 3).scale(1, .35, 1).rotateX(-Math.PI / 2).translate(.3, 0, 0), new THREE.MeshLambertMaterial({ color: 0x3a2a44, side: THREE.DoubleSide }), 12), petals = createInstances(THREE, scene, 'Petals', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xfff4e8), 36);
   const dusk = new THREE.Color(0x3a3a7a), day = new THREE.Color(0xffffff), tint = new THREE.Color();
   let time = 0;
@@ -77,7 +82,9 @@ export function createTemple(THREE, scene, kit, { sound = () => {} } = {}) {
   function draw() {
     const { sink, night } = temple;
     sky.draw(time); lake(time); dome.material.color.copy(tint.copy(day).lerp(dusk, night));
-    sun.position.y = 30 - 29 * sink - 9 * night;
+    sun.position.y = 24 - 21.5 * sink - 14 * night;
+    mist.mesh.material.color.copy(tint.setHex(0xe8a890).lerp(dusk, night));
+    for (let i = 0; i < 150; i++) { const a = i * 2.39996 + time * .006, r = 30 + 30 * hash2(i, 71), k = 3 + 5 * hash2(i, 72); mist.put(i, [Math.sin(a) * r, .4 + 2.2 * hash2(i, 73) + .25 * Math.sin(time * .4 + i), Math.cos(a) * r], [k * 1.7, k * .28, k], [0, a, 0]); }
     flames.forEach((flame, i) => flame.scale.set(1 + .15 * Math.sin(time * 9 + i), .8 + .4 * Math.abs(Math.sin(time * 7 + i * 1.7)) + .9 * night, 1));
     penjor.forEach(({ pole, tassel }, i) => { pole.rotation.z = .015 * Math.sin(time * .9 + i); tassel.rotation.z = .18 * Math.sin(time * 1.6 + i); });
     for (let i = 0; i < 70; i++) { const a = hash2(i, 51) * TAU, k = night * (.2 + .16 * hash2(i, 53)) * (1 + .4 * Math.sin(time * 3 + i)); stars.put(i, [Math.sin(a) * 66, 16 + 36 * hash2(i, 52), Math.cos(a) * 66], Math.max(.001, k)); }
