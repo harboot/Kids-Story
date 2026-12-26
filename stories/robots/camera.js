@@ -12,8 +12,10 @@ export const DRONE_POSE = Object.freeze({ position: Object.freeze([-5.2, 3.3, 7.
 export const CARE_POSE = Object.freeze({ position: Object.freeze([1.5, 2.6, 4.6]), target: Object.freeze([1.1, 1, 0]), lookUpLimit: 55, tiltUp: 0 });
 /** Under the water, close to the diving robot, swimming all the way round it. */
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.2, 4, 6.2]), target: Object.freeze([-.2, 2.6, .2]), lookUpLimit: 55, tiltUp: 0 });
-/** The yard after the storm: close to the snake robot, high enough to see over the broken walls all the way round. */
-export const RESCUE_POSE = Object.freeze({ position: Object.freeze([-1.1, 4.2, 6.3]), target: Object.freeze([-1.4, .4, 2.3]), lookUpLimit: 60, tiltUp: 0 });
+/** The yard after the storm: a person's view, standing at the point picked with the drone
+ * (X -0.19, Y 0.14, Z 5.46) with the eye 1.7 above it; it turns in place. */
+export const RESCUE_EYE = Object.freeze([-.19, 1.84, 5.46]);
+export const RESCUE_POSE = Object.freeze({ position: RESCUE_EYE, target: Object.freeze([-.4, .8, -.6]), rotateInPlace: true, lookUpLimit: 70, lookDownLimit: 40 });
 /** Mars: close to the robot, turning all the way round. */
 export const MARS_POSE = Object.freeze({ position: Object.freeze([1.7, 3.4, 5.8]), target: Object.freeze([1.2, .9, 0]), lookUpLimit: 55 });
 /** The festival stage: close to the walking robot, turning all the way round. */

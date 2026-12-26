@@ -118,3 +118,5 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Scene 10: penonton (crowd.js) di depan panggung dan di kedua sisi, tangannya melambai.
 - Scene 5: drone lebih detail; parasut berbentuk kubah 8 gore; AR hanya drone (tanpa kotak medis).
 - Scene 6: rubah lebih halus, sendi menempel di kaki, ekor bersendi.
+- Scene 7: robot penyelam lebih detail (juga AR).
+- Scene 8: kamera human view di titik pengguna (-0.19, 0.14, 5.46), mata 1.7 di atasnya, berputar di tempat; semua menghadap ke sana.

@@ -7,7 +7,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { FAR } from '../../core/outside.js';
-import { RESCUE_POSE } from './camera.js';
+import { RESCUE_EYE, RESCUE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -21,15 +21,17 @@ import { createYardFriends } from './yard-friends.js';
 // Scene 8, "The Snake Robot": after the storm a "meow" comes from the fallen house. Tobo is
 // too big for the gap; the snake robot wiggles in, finds the kitten, the rescuer lifts the
 // beam and the kitten walks out. Nobody is hurt.
+const facing = (x, z) => Object.freeze({ x, z, yaw: Math.atan2(RESCUE_EYE[0] - x, RESCUE_EYE[2] - z) }); // everybody looks our way
 export const RESCUE_LAYOUT = Object.freeze({
-  raka: Object.freeze({ x: 3.6, z: .8, yaw: -.4 }), tobo: Object.freeze({ x: 2.4, z: .4, yaw: -.6 }), rescuer: Object.freeze({ x: 4.9, z: .4, yaw: -.6 }),
+  raka: facing(2.7, 1), tobo: facing(1.7, .2), rescuer: facing(-1.7, -.7),
   hidden: Object.freeze([1.9, -3.2]), safe: Object.freeze([1.15, .5]), screen: Object.freeze([6, -1.4]),
 });
 const L = RESCUE_LAYOUT;
 export const RESCUE_STEPS = Object.freeze({ meow: [.4, 2.2], tobo: [1.4, 3], bonk: 3, away: [3.6, 4.8], crawl: [4.6, 7.4], found: 7.4, lift: [8.2, 9.4], out: [7.8, 10.8], walk: [10.8, 12.9], cheer: [11.6, 13], settle: 13.4 });
 const S = RESCUE_STEPS;
 export const RAKA_VIEW = rakaView(L.raka);
-export const rescueGround = (x, z) => (z < -1.4 && Math.abs(x) < 3.6 ? 2 : x > 1.8 && x < 5.6 && z > -.2 && z < 1.6 ? 2.1 : 1.1);
+// Where the person stands nothing is in the way, so the camera may be as low as their eyes.
+export const rescueGround = (x, z) => (Math.hypot(x - RESCUE_EYE[0], z - RESCUE_EYE[2]) < 2.5 ? .4 : z < -1.4 && Math.abs(x) < 3.6 ? 2 : x > 1.1 && x < 4.3 && z > -.6 && z < 1.5 ? 2.1 : 1.1);
 
 // The snake's ways. Each begins with where it lies at rest, so it can always go back.
 const Y = .2;
@@ -60,11 +62,12 @@ export const RESCUE_INTRO = Object.freeze({
     { t: 7.4, look: [1, .6, -2.4], angle: -.2, distance: 5.1, height: 4.2 }, // found!
     { t: 9.2, look: [.4, .8, -1.6], angle: .1, distance: 6.3, height: 3.6 },
     { t: 11.6, look: [1.6, .7, .2], angle: -.1, distance: 5.8, height: 3 }, // safe
+    { t: 13.3, look: [-.4, .8, -.6], angle: Math.atan2(RESCUE_EYE[0] + .4, RESCUE_EYE[2] + .6), distance: Math.hypot(RESCUE_EYE[0] + .4, RESCUE_EYE[2] + .6), height: RESCUE_EYE[1] - .8 }, // home to where we stand
   ],
 });
 
 export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: rescueGround, renderScene: scene, intro: RESCUE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR, verticalFov: 60, maxDistanceScale: 1 }, renderScene: scene, intro: RESCUE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8a5a7a, hemisphere: [0xffe0c8, 0x6a6a88, 2.2], sun: { color: 0xffb878, intensity: 1.9, position: [-6, 6, 5] } });
   const sound = createStorySound(audio);
@@ -105,7 +108,7 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
   const toboTap = reaction(2.4, 2, 'toot'), rakaTap = reaction(2.4, 2, 'hello'), rescuerTap = reaction(2.4, 1, 'hello');
 
   const OUT = makePath([[L.hidden[0], 0, L.hidden[1]], [.3, 0, -2.7], [0, 0, GAP.z], [0, 0, -.4], [L.safe[0], 0, L.safe[1]]]);
-  const spotKitten = [0, 0, 0], toLook = Math.atan2(.45 - L.safe[0], .9 - L.safe[1]);
+  const spotKitten = [0, 0, 0], toLook = Math.atan2(RESCUE_EYE[0] - L.safe[0], RESCUE_EYE[2] - L.safe[1]);
   let walking = 0, joyful = 0;
   function placeKitten(u) {
     OUT.at(OUT.length * u, spotKitten); const ahead = OUT.at(OUT.length * Math.min(1, u + .04));
