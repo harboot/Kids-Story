@@ -24,6 +24,18 @@ import { createWestJavaScene } from './west-java-scene.js';
 export default {
   ...metadata,
   translations: { id },
+  arModels: {
+    'west-java': createAngklungAR,
+    aceh: createSamanAR,
+    bengkulu: createRafflesiaAR,
+    bromo: createBromoAR,
+    kalimantan: createOrangutanAR,
+    bali: createHanumanAR,
+    sulawesi: createPinisiAR,
+    komodo: createKomodoAR,
+    maluku: createKorakoraAR,
+    papua: createMantaAR,
+  },
   arText: {
     'west-java': { character: 'the five angklung', place: 'Place Angklung', placed: 'Tap an angklung to hear its note.' },
     aceh: { character: 'the Saman dancers', place: 'Place Dancers' },
@@ -48,6 +60,6 @@ export default {
       { id: 'komodo', build: createKomodoScene },
       { id: 'maluku', build: createMalukuScene },
       { id: 'papua', build: createPapuaScene },
-    ], arModels: { 'west-java': createAngklungAR, aceh: createSamanAR, bengkulu: createRafflesiaAR, bromo: createBromoAR, kalimantan: createOrangutanAR, bali: createHanumanAR, sulawesi: createPinisiAR, komodo: createKomodoAR, maluku: createKorakoraAR, papua: createMantaAR } };
+    ] };
   },
 };
