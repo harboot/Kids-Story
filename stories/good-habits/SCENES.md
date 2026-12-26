@@ -69,9 +69,9 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Bak cuci (`BASIN`) berada di antara Momo dan kamera; tetap rendah supaya mulutnya terlihat. Air keluar dari belalai keran gajah (`state.pour`).
 - Urutan cuci tangan harus tetap: basahi, sabun, gosok sela jari, bilas, baru makan (diuji).
 
-### Scene 8: Half for You (`share`)
+### Scene 8: A Slice for Everyone (`share`)
 
-- Kue (`picnic-food.js`) terdiri dari enam potong yang selalu ada; dua separuh adalah potong 0 sampai 2 dan 3 sampai 5. Posisi tiap potong diatur scene setiap frame.
+- Kue (`picnic-food.js`) terdiri dari enam potong yang selalu ada; di pembuka dan permainan kue, tiap potong dibagikan ke piring menurut `ORDER` dan `PLATES` (lima teman dan semut). Posisi tiap potong diatur scene setiap frame.
 - Tempat duduk, gelas, dan mulut setiap tamu ada di `SEATS`; kue, jus, dan burung memakai data yang sama.
 - Tidak ada yang memaksa Momo berbagi: ia melihat kotak bekal yang kosong dan memutuskan sendiri. Landak ada di `playmates.js`.
 
@@ -85,6 +85,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 - Kamar scene 1 dipakai lagi: `createBedroomFriends(..., { night: true })` mengganti matahari dengan bulan dan ayam dengan burung hantu.
 - `night-book.js`: buku, sembilan gambar kebiasaan (urutan sama dengan urutan scene), cahaya di bunga Momo, dan huruf Z saat mendengkur.
+- Setelah pembuka Momo tetap berselimut dan mengantuk (`sleepy` di `momo.js`, `DROWSY`): sesekali menguap dan terangguk, menunggu hari baru (permintaan pengguna).
 - Ketukan "page" menampilkan gambar berikutnya setiap kali, lalu kembali ke gambar pertama.
 
 ## Penutup dan AR

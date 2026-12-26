@@ -13,10 +13,11 @@ function setup(options = {}) {
 }
 const bounds = node => { node.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(node, true); };
 
-test('Armstrong offers AR on the last scene, a rocket, silent and without taps', () => {
-  assert.deepEqual(Object.keys(story.arModels), ['farm']);
-  assert.equal(story.scenes.at(-1).id, 'farm'); assert.equal(story.arText.place, 'Place Rocket');
-  const { content, object } = setup(); assert.equal(content.onTap, undefined);
+test('Armstrong offers AR on the closing page only, a rocket, silent and without taps', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.scenes.at(-1).id, 'full-story'); assert.equal(story.arText.place, 'Place Rocket');
+  const { content, object, find } = setup(); assert.equal(content.onTap, undefined);
+  assert.equal(find('AR Moon'), undefined, 'no Moon');
   let meshes = 0; object.traverse(node => { if (node.isMesh) { meshes++; assert.ok(!/hit area/i.test(node.name), node.name); assert.ok(!node.matrixWorld.elements.some(Number.isNaN)); } });
   assert.ok(meshes < 160, `${meshes} meshes`);
 });
