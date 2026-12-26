@@ -228,7 +228,7 @@ test('scene 6: Hanuman alone dances on his spot, greets, turns over and spins on
 for (const [scene, create, part, long, floats] of [
   ['sulawesi', createPinisiAR, 'Pinisi', [1.05, 1.5], .06],
   ['komodo', createKomodoAR, 'AR dragon', [.7, 1.1], 0],
-  ['riau', createJalurAR, 'AR boat body', [1.1, 1.6], .03],
+  ['riau', createJalurAR, 'AR boat body', [1.1, 1.6], -.03],
   ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
 ]) test(`${scene}: one model of the right size, moving smoothly where it belongs, heard, and answering a tap`, () => {
   assert.equal(story.arModels[scene], create);
@@ -250,6 +250,7 @@ for (const [scene, create, part, long, floats] of [
     if (i % 15 === 0) { lowest = Math.min(lowest, box().min.y); moved = Math.max(moved, middle().distanceTo(first)); }
   }
   assert.ok(lowest >= floats - .03, `${lowest} m above the floor`);
+  if (floats < 0) assert.ok(lowest < 0 && object.getObjectByName('AR floor sheet'), 'the bottom of the hull is under the floor');
   assert.ok(moved > .005, 'it moves');
   assert.ok(played.length >= 1, 'it is heard');
   const eye = new THREE.Vector3(0, 1.3, 1.5), at = middle(), count = played.length;

@@ -275,7 +275,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`riau: the cameras clear the door,
   for (const plan of [RIAU_INTRO, ...Object.values(RIAU_STORIES).map(story => story.plan)]) assertCameraClear(plan, riauGround, 32, scale, RIAU_POSE);
 });
 
-test('riau: two long boats race with a child dancing at each bow; Nara’s taps take turns', () => {
+test('riau: four long boats race with a child dancing at each bow; Nara’s taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), red = find('Red jalur'), yellow = find('Yellow jalur'), dancer = find('Red jalur dancer'), near = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
