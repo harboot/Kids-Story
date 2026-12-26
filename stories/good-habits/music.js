@@ -29,6 +29,9 @@ const RIVER = theme(4, [D, G, D, A, D, G, A, D],
 // Digging, planting, watering: a garden tune with mud on its boots.
 const GARDEN = theme(4, [F, F, C, F, Dm, G, C, F],
   '65 69:.5 72:.5 77 72 | 81:1.5 77:.5 72:2 | 76:.5 79:.5 82 79 76 | 77:3 -:1 | 81 77:.5 74:.5 69 74 | 79:.5 83:.5 86 83 79 | 84:.5 82:.5 79 76 72 | 77:3 -:1');
+// An afternoon on a blanket under a tree, with enough for everybody.
+const PICNIC = theme(4, [C, F, G, C, Am, F, G, C],
+  '76:1.5 79:.5 84 79 | 81:2 77 -:1 | 79:1.5 77:.5 74 71 | 72:1 76 79 -:1 | 84 81:.5 76:.5 81 84 | 86:.5 84:.5 81 77 81 | 83:1.5 79:.5 77 74 | 72:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -81,5 +84,12 @@ export const MUSIC = Object.freeze({
     play(GARDEN, lead('clarinet', .4), second('flute', .14), ripple('guitar', .25), bass(.42), clinks(.08)),
     play(MOMO, lead('glockenspiel', .26), ripple('harp', .24), bass(.38), twinkle(.1)),
     play(GARDEN, lead('accordion', .33), second('mandolin', .2), strum(.24), bass(.46), blocks(.1)),
+  ] }),
+  share: piece({ beat: .37, sections: [
+    play(PICNIC, lead('clarinet', .4), ripple('guitar', .28), bass(.4)),
+    play(MOMO, lead('pizzicato', .6), second('flute', .13), plucks(.25), bass(.42), clinks(.09)),
+    play(PICNIC, lead('flute', .36), second('clarinet', .15), ripple('harp', .26), pad(.13), bass(.38)),
+    play(PICNIC, lead('accordion', .32), second('mandolin', .2), strum(.24), bass(.44), shaker(.09)),
+    play(MOMO, lead('glockenspiel', .25), second('clarinet', .14), ripple('guitar', .24), twinkle(.09)),
   ] }),
 });

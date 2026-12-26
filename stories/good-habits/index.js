@@ -5,6 +5,7 @@ import { createMagicScene } from './magic-scene.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import { createRiverScene } from './river-scene.js';
+import { createShareScene } from './share-scene.js';
 import { createTurnScene } from './turn-scene.js';
 import { createWashScene } from './wash-scene.js';
 
@@ -20,6 +21,7 @@ export default {
       { id: 'my-turn', build: createTurnScene },
       { id: 'river', build: createRiverScene },
       { id: 'wash', build: createWashScene },
+      { id: 'share', build: createShareScene },
     ] };
   },
 };

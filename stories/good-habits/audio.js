@@ -84,6 +84,10 @@ export const SOUNDS = Object.freeze({
   dig: [0, .28, .56].map(at => noise(52, 62, .16, .032, at, .9, .02)),
   clap: [noise(74, 66, .07, .04, 0, 1.4, .003), ...bell([84], .014, { duration: .3 })],
   cluck: [0, .16, .32, .56].map((at, i) => tone(i === 3 ? 70 : 64, i === 3 ? 80 : 60, i === 3 ? .26 : .08, .026, at, .01)),
+  slice: [noise(78, 70, .18, .024, 0, 1.2, .03), ...bell([79, 86], .022, { step: .1, duration: .5 }).map(([pitch, options, at]) => [pitch, options, at + .16])],
+  clink: bell([91, 95, 98], .026, { step: .03, duration: .7 }),
+  bleat: Array.from({ length: 7 }, (_, i) => tone(63 + i % 2 * 2, 62 + i % 2 * 2, .09, .026, i * .08, .02)),
+  ants: Array.from({ length: 12 }, (_, i) => tone(88 + i % 2 * 3, 86, .04, .014, i * .09, .004)),
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 

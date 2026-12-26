@@ -54,7 +54,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 - `slide.js`: semua gerakan Momo dan temannya adalah `createRoute` (daftar jalur lompatan dan seluncuran menurut waktu). Tiap jalur mulai di tempat jalur sebelumnya berakhir; kalau tidak, tokohnya melompat tiba-tiba.
 - Teman pulang ke antrean lewat depan Momo (z 2,4), jadi jalur itu harus kosong. Di seluncuran tidak pernah ada dua anak berdekatan setelah semua antre (diuji).
-- `playmates.js`: kelinci, bebek, kura-kura (desain asli); boleh dipakai lagi di scene berikutnya.
+- `playmates.js`: kelinci, bebek, kura-kura, landak (desain asli); boleh dipakai lagi di scene berikutnya.
 
 ### Scene 6: Clean Little River (`river`)
 
@@ -69,6 +69,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Bak cuci (`BASIN`) berada di antara Momo dan kamera; tetap rendah supaya mulutnya terlihat. Air keluar dari belalai keran gajah (`state.pour`).
 - Urutan cuci tangan harus tetap: basahi, sabun, gosok sela jari, bilas, baru makan (diuji).
 
+### Scene 8: Half for You (`share`)
+
+- Kue (`picnic-food.js`) terdiri dari enam potong yang selalu ada; dua separuh adalah potong 0 sampai 2 dan 3 sampai 5. Posisi tiap potong diatur scene setiap frame.
+- Tempat duduk, gelas, dan mulut setiap tamu ada di `SEATS`; kue, jus, dan burung memakai data yang sama.
+- Tidak ada yang memaksa Momo berbagi: ia melihat kotak bekal yang kosong dan memutuskan sendiri. Landak ada di `playmates.js`.
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 9 dan 10, halaman penutup (Cerita Lengkap) dengan AR.

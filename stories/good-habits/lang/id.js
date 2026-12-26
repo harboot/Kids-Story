@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Wusss, bungkusnya terbang! Momo menangkapnya dan memasukkannya ke tempat sampah. Ikan-ikan kecil bersorak.' },
     wash: { title: 'Tangan Berbusa',
       text: 'Tangan penuh lumpur! Gosok sabun ke sela-sela jari, lalu bilas. Sekarang kita siap makan.' },
+    share: { title: 'Separuh Untukmu',
+      text: 'Satu kue besar, satu teman baru. Momo memberikan separuhnya, dan rasanya malah lebih enak.' },
   },
 });
