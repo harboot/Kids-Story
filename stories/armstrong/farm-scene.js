@@ -26,7 +26,7 @@ const S = FARM_STEPS, FROM = Object.freeze([-.4, -7]);
 /** The paper plane's loop from Neil's hand (`u` 0..1) and back to it. */
 export function planeAt(u) {
   const a = smooth(clamp(u)) * Math.PI * 2;
-  return { x: .55 + 3.2 * Math.sin(a), y: 2 + 1.7 * Math.sin(a / 2) ** 2, z: .3 - 3 * (1 - Math.cos(a)) / 2, yaw: Math.atan2(3.2 * Math.cos(a), -1.5 * Math.sin(a)) };
+  return { x: 1.15 + 2.8 * Math.sin(a), y: 1.05 + 2.7 * Math.sin(a / 2) ** 2, z: .4 - 3 * (1 - Math.cos(a)) / 2, yaw: Math.atan2(2.8 * Math.cos(a), -1.5 * Math.sin(a)) };
 }
 const folkGround = crowdGround(FARM_FOLK);
 export const openFarmGround = (x, z) => Math.max(farmFriendsGround(x, z), folkGround(x, z));
@@ -77,7 +77,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   /** The plane along its loop; outside (0, 1) it rests in Neil's hand. */
-  function fly(u) { const at = planeAt(u); plane.position.set(at.x, at.y, at.z); plane.rotation.y = u > 0 && u < 1 ? at.yaw : Math.PI / 2; plane.scale.setScalar(1.6); }
+  function fly(u) { const at = planeAt(u); plane.position.set(at.x, at.y, at.z); plane.rotation.y = u > 0 && u < 1 ? at.yaw : Math.PI / 2; plane.scale.setScalar(1 + .6 * Math.sin(Math.PI * clamp(u))); } // small in his hand, never before his face
   function calm() {
     fly(0); resetTravel(neil.travel); neil.update(0); heading = .1; toss = 0;
     Object.assign(friends.state, { moon: 0, glow: 0 });
@@ -87,7 +87,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     const w = smooth(clamp(span(t, S.walk))), u = clamp(span(t, S.fly));
     heading = turnToward(heading, t < S.walk[1] ? Math.atan2(-FROM[0], -FROM[1]) : .1, dt, 3);
     Object.assign(neil.travel, { weight: 1, x: FROM[0] * (1 - w), z: FROM[1] * (1 - w), yaw: heading, walk: .8 * hold(t, [.3, S.walk[1] - .6], .6), wave: hold(t, S.hello, .7) + hold(t, [10, 11.2], .8), point: hold(t, [S.fly[0] - .2, 6], .9) });
-    if (t < S.walk[1]) { plane.position.set(neil.travel.x + .55, 1.5, neil.travel.z + .3); plane.rotation.y = Math.PI / 2; plane.scale.setScalar(1.2); } else { fly(u); plane.position.y = 1.5 + (plane.position.y - 1.5) * smooth(clamp(span(t, [S.walk[1], S.fly[0]]))); }
+    if (t < S.walk[1]) { plane.position.set(neil.travel.x + 1.15, 1.05, neil.travel.z + .4); plane.rotation.y = Math.PI / 2; plane.scale.setScalar(1); } else fly(u);
     friends.state.moon = hold(t, [10.2, 12], .6); friends.state.glow = hold(t, [9.8, 11.8], 1);
     if (clock.passed(.4)) sound('steps');
     if (clock.passed(S.hello[0])) sound('hello');
