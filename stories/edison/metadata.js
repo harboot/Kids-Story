@@ -1,5 +1,10 @@
 // "Thomas Edison and the Bright Idea": the true story of a curious boy who kept asking and
 // trying (notes in stories/edison/SCENES.md). Glim, a made-up little firefly, is in every scene.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole story of Thomas Edison and discover true facts about him.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'eggs',
   title: 'Sitting on Eggs',
@@ -40,6 +45,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'jubilee',
   title: 'One More Glow',
   text: 'Fifty years later, old Thomas lights his lamp once more. All around, the lights shine. It all began with a curious boy.',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });

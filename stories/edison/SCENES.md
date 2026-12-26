@@ -41,7 +41,6 @@
 - `memories.js` (gelembung kenangan, lampu gantung dan rumah di luar); memakai meja lampu `bulb.js` dan `lab.js` dengan `supper: false`.
 
 ## Penutup dan AR
-- `ar-adapter.js`, dibuka dari scene 10 sampai ada Cerita Lengkap: meja dengan lampu dan fonograf, Thomas berdiri di belakangnya menghadap kamera, Glim terbang. Ketuk lampu, fonograf, atau Thomas.
 
-## Belum dikerjakan
-- Cerita Lengkap.
+- Halaman penutup (`full-story`, `reading.js`): kisah hidup, fakta nyata, sumber.
+- AR (`ar-adapter.js`) dibuka hanya dari halaman penutup: meja dengan lampu dan fonograf, Thomas berdiri di belakangnya menghadap kamera, Glim terbang. Ketuk lampu, fonograf, atau Thomas.
