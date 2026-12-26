@@ -75,6 +75,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Tempat duduk, gelas, dan mulut setiap tamu ada di `SEATS`; kue, jus, dan burung memakai data yang sama.
 - Tidak ada yang memaksa Momo berbagi: ia melihat kotak bekal yang kosong dan memutuskan sendiri. Landak ada di `playmates.js`.
 
+### Scene 9: Toys Go Home (`tidy`)
+
+- Mainan dan rumahnya ada di `toys.js` (`HOMES`, `boxSlot`, `basketSlot`, `shelfSlot`); posisi mainan diatur scene setiap frame. Setelah pembuka dan setiap permainan, ruangan harus rapi lagi (diuji).
+- Kereta berjalan di rel oval (`railAt`, menurut panjang rel); `AT_BOX` adalah posisi parkir dengan gerbong di samping kotak. Rel tidak boleh mengenai Momo atau Kirana.
+- Hujan hanya di luar jendela (`playroom.js`).
+
 ## Belum dikerjakan
 
-- Scene 9 dan 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 10, halaman penutup (Cerita Lengkap) dengan AR.
