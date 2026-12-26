@@ -103,10 +103,11 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Komodo: kadal terbesar, lidah bercabang untuk mencium; anaknya memanjat pohon. Anak-anak selalu di dekat penjaga (tongkat bercabang), tidak menyentuh atau memberi makan.
 - `komodo.js` — `walk`, `look`; dipakai juga untuk dua anak komodo. `savanna.js` — bukit, pohon, rusa (`trot`), teluk dan pantai merah muda. Jejak kaki dan teropong ada di `komodo-scene.js`.
 
-### Scene 9: Maluku: The Spice Islands (`maluku`)
+### Scene 9: Riau: The Pacu Jalur Race (`riau`)
 
-- Buah pala terbelah menunjukkan biji berselaput merah (fuli); cengkih adalah kuncup bunga yang dijemur; kora-kora adalah perahu dayung panjang berpenabuh tifa.
-- `korakora.js` — pendayung dibuat instanced (`row`). `nutmeg.js` — `open`, `smell`. `spiceisle.js` — pohon, rempah, benteng, `jump` (ikan).
+- Pengguna, 2026-12-26: ganti Maluku dengan Pacu Jalur; sungai panjang, banyak pendayung, kamera mengikuti satu jalur dengan anak menari di depan, hutan dan penonton di kiri kanan.
+- Fakta (indonesia.travel): Kuantan Singingi, Sungai Kuantan; 50 sampai 60 anak pacu; anak coki (penari, biasanya anak karena ringan) di haluan, tukang concang (aba-aba), tukang onjai (irama); penari sujud syukur setelah finis.
+- `jalur.js` — perahu (`row`) dan penari (`MOVES`, `bow`); 40 pendayung instanced. `kuantan.js` — sungai dan tepian bergeser (`speed`) sehingga kamera serasa mengikuti, plus rakit Nara dan Bimo. AR: `ar-jalur.js`.
 
 ### Scene 10: Southwest Papua: The Magic Sea (`papua`)
 
@@ -115,5 +116,5 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Belum dikerjakan
 
-- AR per scene, saat pengguna meminta (scene 1: `ar-angklung.js`; scene 2: `ar-saman.js`, tarian berulang dengan bunyi tepukan; scene 3: `ar-rafflesia.js`, mekar berulang, bisa diketuk; scene 4: `ar-bromo.js`, ketukan mengganti bentuk asap; scene 5: `ar-orangutan.js`, induk saja, tingkah lucu bergiliran; scene 6: `ar-hanuman.js`, Hanoman saja; scene 7 sampai 10: `ar-pinisi.js`, `ar-komodo.js`, `ar-korakora.js`, `ar-manta.js`, hal bersama di `ar-tap.js`). Tidak ada Cerita Lengkap.
+- AR per scene, saat pengguna meminta (scene 1: `ar-angklung.js`; scene 2: `ar-saman.js`, tarian berulang dengan bunyi tepukan; scene 3: `ar-rafflesia.js`, mekar berulang, bisa diketuk; scene 4: `ar-bromo.js`, ketukan mengganti bentuk asap; scene 5: `ar-orangutan.js`, induk saja, tingkah lucu bergiliran; scene 6: `ar-hanuman.js`, Hanoman saja; scene 7 sampai 10: `ar-pinisi.js`, `ar-komodo.js`, `ar-jalur.js`, `ar-manta.js`, hal bersama di `ar-tap.js`). Tidak ada Cerita Lengkap.
 

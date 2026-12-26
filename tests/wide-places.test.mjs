@@ -37,7 +37,7 @@ const OLD = Object.freeze({
   'columbus': 'harbour shore idea court sail deck island reef unfair today',
   'wright-brothers': 'toy kites bicycles box camp wind first-flight circle france higher',
   'armstrong': 'first-flight model-planes airfield rocket-plane gemini moon-trainer launch eagle first-step farm',
-  'nusantara': 'west-java aceh bengkulu bromo kalimantan bali sulawesi komodo maluku papua',
+  'nusantara': 'west-java aceh bengkulu bromo kalimantan bali sulawesi komodo papua',
 });
 const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.

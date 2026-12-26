@@ -64,8 +64,8 @@ export const SOUNDS = Object.freeze({
   stomp: [0, .3].flatMap(at => [tone(38, 33, .16, .034, at, .008), noise(48, 36, .12, .018, at, .8, .006)]),
   hiss: [noise(86, 78, .5, .018, 0, 1.2, .08), noise(90, 82, .35, .012, .55, 1.2, .05)],
   deer: [tone(72, 62, .14, .024, 0, .01), tone(74, 64, .14, .02, .24, .01)],
-  // Maluku: the tifa drum, boom, boom.
-  tifa: [0, .3, .45].flatMap((at, i) => [tone(i ? 50 : 43, i ? 46 : 38, .2, .036, at, .006), noise(56, 44, .06, .016, at, 1, .003)]),
+  // Riau: the race drum, boom, boom.
+  gendang: [0, .3, .45].flatMap((at, i) => [tone(i ? 50 : 43, i ? 46 : 38, .2, .036, at, .006), noise(56, 44, .06, .016, at, 1, .003)]),
   // Raja Ampat: bubbles under the sea, a bird of paradise, a carving lighting up, the angklung of home.
   bubbles: [0, .09, .2, .28, .4].map((at, i) => tone(62 + (i % 3) * 5, 74 + (i % 3) * 5, .07, .016, at, .006)),
   cendrawasih: [0, .18, .36].flatMap(at => [tone(84, 92, .12, .022, at, .01)]),

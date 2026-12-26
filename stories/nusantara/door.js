@@ -50,7 +50,7 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 
   else mesh(new THREE.TorusGeometry(.14, .055, 6, 16, Math.PI * 1.25), matte(0xa8d4f4), 0, 0, 0, 1, 1, 1, crest).rotation.z = .9;
   for (const s of [-1, 1]) cloud(object, s * .66, H + .34, .25, 1);
   // Each province has its own medallion: a cloud of West Java, the woven diamonds of Gayo, the Rafflesia of Bengkulu,
-  // the sunrise over Bromo, the tree of life (batang garing) of the Dayak Ngaju, the black and white poleng of Bali, a pinisi sail of South Sulawesi, a little Komodo dragon of East Nusa Tenggara, a nutmeg of Maluku, a manta ray of Southwest Papua.
+  // the sunrise over Bromo, the tree of life (batang garing) of the Dayak Ngaju, the black and white poleng of Bali, a pinisi sail of South Sulawesi, a little Komodo dragon of East Nusa Tenggara, a jalur boat of Riau, a manta ray of Southwest Papua.
   const MOTIFS = [
     [0x3f7ac8, spot => { for (const [a, b, r] of [[-.022, -.008, .024], [.022, -.008, .024], [0, .014, .028]]) mesh(round, cream, a, b, .047, r, r, .012, spot); }],
     [0x2a262e, spot => { for (const [a, tint] of [[-.028, 0xd8302e], [0, 0xf2c03a], [.028, 0x3f9a50]]) mesh(box, matte(tint), a, 0, .042, .028, .028, .014, spot).rotation.z = Math.PI / 4; }],
@@ -60,7 +60,7 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 
     [0xf4f0e8, spot => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a + b) % 2 === 0) mesh(box, matte(0x26242c), a * .026, b * .026, .046, .025, .025, .01, spot); }],
     [0x2aa8c0, spot => { mesh(box, matte(0xa86a3a), 0, -.04, .046, .09, .024, .012, spot); mesh(box, matte(0x7a4a2a), 0, .008, .046, .009, .08, .01, spot); for (const s of [-1, 1]) mesh(box, matte(0xfff2d4), s * .022, .004, .047, .028, .05 - s * .008, .01, spot); }],
     [0xd8b850, spot => { const hide = matte(0x5e574c); mesh(round, hide, 0, -.002, .048, .02, .045, .01, spot); mesh(round, hide, .004, .052, .048, .016, .022, .01, spot); mesh(box, hide, -.01, -.055, .046, .012, .045, .01, spot).rotation.z = -.5; for (const s of [-1, 1]) for (const y of [.022, -.026]) mesh(box, hide, s * .03, y, .046, .034, .01, .01, spot).rotation.z = s * (y > 0 ? .5 : -.5); mesh(box, matte(0xf2c030), .004, .08, .046, .006, .022, .006, spot); }],
-    [0x3f8a48, spot => { mesh(round, matte(0xf0c850), 0, 0, .044, .062, .068, .008, spot); mesh(round, matte(0x6a4028), 0, -.004, .052, .032, .042, .008, spot); for (const a of [-.6, 0, .6]) mesh(box, matte(0xe8302a), Math.sin(a) * .018, -.004, .061, .007, .084, .004, spot).rotation.z = a * .5; }],
+    [0x3f8a48, spot => { mesh(box, matte(0xd8302e), 0, -.008, .046, .1, .022, .01, spot); mesh(box, matte(0xf2c03a), .05, .006, .048, .02, .03, .01, spot); for (const a of [-.028, 0, .028]) mesh(round, cream, a, .022, .048, .011, .016, .008, spot); }],
     [0x2aa0c8, spot => { const dark = matte(0x26344a); mesh(round, dark, 0, 0, .048, .024, .04, .009, spot); for (const s of [-1, 1]) { mesh(round, dark, s * .032, .002, .047, .036, .018, .008, spot).rotation.z = -s * .35; mesh(box, dark, s * .012, .046, .048, .008, .022, .006, spot); } mesh(box, dark, 0, -.055, .046, .006, .042, .006, spot); }],
   ];
   let newest = null;

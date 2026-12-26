@@ -6,7 +6,7 @@ import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
 import { AR_ORANGUTAN_TRICK, AR_ORANGUTAN_TRICKS, createOrangutanAR } from '../stories/nusantara/ar-orangutan.js';
 import { createKomodoAR } from '../stories/nusantara/ar-komodo.js';
-import { createKorakoraAR } from '../stories/nusantara/ar-korakora.js';
+import { createJalurAR } from '../stories/nusantara/ar-jalur.js';
 import { createMantaAR } from '../stories/nusantara/ar-manta.js';
 import { createPinisiAR } from '../stories/nusantara/ar-pinisi.js';
 import { AR_HANUMAN_MOVE, AR_HANUMAN_MOVES, createHanumanAR } from '../stories/nusantara/ar-hanuman.js';
@@ -228,7 +228,7 @@ test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the 
 for (const [scene, create, part, long, floats] of [
   ['sulawesi', createPinisiAR, 'Pinisi', [1.05, 1.5], .06],
   ['komodo', createKomodoAR, 'AR dragon', [.7, 1.1], 0],
-  ['maluku', createKorakoraAR, 'AR boat body', [.8, 1.1], .03],
+  ['riau', createJalurAR, 'AR boat body', [1.1, 1.6], .03],
   ['papua', createMantaAR, 'AR ray', [.5, 1.1], .25],
 ]) test(`${scene}: one model of the right size, moving smoothly where it belongs, heard, and answering a tap`, () => {
   assert.equal(story.arModels[scene], create);
