@@ -22,7 +22,7 @@ export function createValley(THREE, scene, kit) {
   for (let i = 0; i < 9; i++) own.ball(0xd9c28a, -4.4 + i * .45, .01, 3.9 + i * .06, .28, .012, .22);
   own.box(0xd9c8a8, 5.6, .016, -8.05, 3.8, .025, .9);
   // The drone's pad.
-  own.pipe(0x333b49, PAD[0], .035, PAD[1], 1.2, 1.25, .07, 32); own.ring(0xffd23a, PAD[0], .08, PAD[1], 1, .045, 40).rotation.x = Math.PI / 2; for (const x of [-.28, .28]) own.box(0xffffff, PAD[0] + x, .08, PAD[1], .12, .012, .7); own.box(0xffffff, PAD[0], .081, PAD[1], .5, .012, .12);
+  own.pipe(0x333b49, PAD[0], .035, PAD[1], 1.2, 1.25, .07, 32); own.ring(0xffd23a, PAD[0], .08, PAD[1], 1, .045, 40).rotation.x = Math.PI / 2; for (const x of [-.28, .28]) own.box(0xffffff, PAD[0] + x, .08, PAD[1], .12, .012, .7); own.box(0xffffff, PAD[0], .077, PAD[1], .5, .012, .12);
   // The clinic: white walls, a red roof, a door, windows and a red cross.
   const { x: cx, z: cz, half, depth } = CLINIC, face = cz + depth;
   own.box(0xfdf6ec, cx, 1.05, cz, half * 2, 2.1, depth * 2); own.box(0xd9584a, cx, 2.18, cz, half * 2 + .3, .18, depth * 2 + .3);
@@ -30,6 +30,8 @@ export function createValley(THREE, scene, kit) {
   own.box(0xc94a3e, cx, 2.9, cz, half * 2 + .24, .1, .2);
   own.box(0x3f8fd8, cx, .65, face + .012, .72, 1.3, .03); own.ball(0xffd23a, cx + .22, .65, face + .04, .045);
   for (const x of [-1, 1]) { own.box(0xbfe8ff, cx + x, 1.15, face + .012, .55, .55, .03); own.box(0xffffff, cx + x, 1.15, face + .03, .06, .55, .012); own.box(0xffffff, cx + x, 1.15, face + .03, .55, .06, .012); }
+  for (const x of [-.8, .8]) { own.box(0xbfe8ff, cx + x, 1.15, cz - depth - .012, .55, .55, .03); own.box(0xffffff, cx + x, 1.15, cz - depth - .03, .06, .55, .012); own.box(0xffffff, cx + x, 1.15, cz - depth - .03, .55, .06, .012); }
+  for (const side of [-1, 1]) { own.box(0xbfe8ff, cx + side * (half + .012), 1.15, cz, .03, .55, .75); own.box(0xffffff, cx + side * (half + .03), 1.15, cz, .012, .55, .06); own.box(0xffffff, cx + side * (half + .03), 1.15, cz, .012, .06, .75); }
   own.box(0xffffff, cx, 1.72, face + .02, .5, .5, .03); own.box(0xe8383f, cx, 1.72, face + .045, .36, .11, .012); own.box(0xe8383f, cx, 1.72, face + .045, .11, .36, .012);
   createFarValley(THREE, scene, kit);
   // Trees, bushes, far houses and flowers over the whole map, clear of the river and the story.

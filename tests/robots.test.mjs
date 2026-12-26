@@ -340,6 +340,22 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`drone: the cameras stay above the
   for (const plan of [DRONE_INTRO, ...Object.values(DRONE_CINEMATICS)]) assertCameraClear(plan, droneGround, VALLEY.front + 14, scale, DRONE_POSE);
 });
 
+test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
+  assert.equal(DRONE_POSE.turnLimit, undefined);
+  for (const scale of [1, PORTRAIT_SCALE]) {
+    const orbit = createSceneOrbit({ ...DRONE_POSE, orbitGround: droneGround });
+    orbit.setDistanceScale(scale);
+    for (const tilt of [-1, 0, 1]) {
+      orbit.reset(); orbit.drag(0, 1000, tilt * 500, 800); orbit.release();
+      for (let i = 0; i < 72; i++) {
+        orbit.nudge(Math.PI / 36);
+        const [x, y, z] = orbit.pose().position;
+        assert.ok(y > 1.8 && Math.hypot(x - PAD[0], z - PAD[1]) < 9, `turn ${i * 5}, tilt ${tilt}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+      }
+    }
+  }
+});
+
 test('drone: it flies over the hills without touching anything and the box reaches the doctor', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
   const drone = find('Drone'), box = find('Parcel'), target = id => scene.tapTargets.find(entry => entry.id === id);

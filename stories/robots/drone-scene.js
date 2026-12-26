@@ -51,25 +51,25 @@ const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
 
 /** A camera key with the drone at `p` in the middle. */
-const on = (t, [x, y, z], angle = 0, distance = 7.4, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(rise, 2.6 - y) });
+const on = (t, [x, y, z], angle = 0, distance = 5.9, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(rise, 2.6 - y) });
 const PARCEL_SHOT = [L.drop[0], 2.6, L.drop[1]];
 const SHOTS = closeUps('drone', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
 export const DRONE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    on(0, HOME, .15, 6.4), // the drone waits on its pad
-    Object.freeze({ t: 1.6, look: [5, 1.3, -7.8], angle: -.25, distance: 9, height: 3.8 }), // the clinic waits
-    Object.freeze({ t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 6.4, height: 2.8 }), // Tobo tries to fly
-    Object.freeze({ t: 3.8, look: [.6, 1.1, 3.4], angle: .15, distance: 6.6, height: 2.8 }),
+    on(0, HOME, .15, 5.1), // the drone waits on its pad
+    Object.freeze({ t: 1.6, look: [5, 1.3, -7.8], angle: -.25, distance: 7.2, height: 3.8 }), // the clinic waits
+    Object.freeze({ t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 5.1, height: 2.8 }), // Tobo tries to fly
+    Object.freeze({ t: 3.8, look: [.6, 1.1, 3.4], angle: .15, distance: 5.3, height: 2.8 }),
     on(5.2, HIGH, .3), // the drone rises
-    on(6.7, along(OUT, .5), .05, 8.6),
+    on(6.7, along(OUT, .5), .05, 6.9),
     on(8.3, OVER, -.15),
-    on(9.8, PARCEL_SHOT, -.25, 7.8, .8), // the parachute, the drone above it
-    on(10.6, PARCEL_SHOT, -.3, 7.6, .8),
-    on(11.5, along(OUT, .5), -.1, 9),
-    on(12.1, HIGH, .15, 9),
-    Object.freeze({ t: 13.2, look: [-4.4, .8, 2.5], angle: .07, distance: 12, height: 5.8 }), // back over the pad
+    on(9.8, PARCEL_SHOT, -.25, 6.2, .8), // the parachute, the drone above it
+    on(10.6, PARCEL_SHOT, -.3, 6.1, .8),
+    on(11.5, along(OUT, .5), -.1, 7.2),
+    on(12.1, HIGH, .15, 7.2),
+    Object.freeze({ t: 13.2, look: [-4.4, .8, 2.5], angle: .07, distance: 9.6, height: 5.8 }), // back over the pad
   ],
 });
 

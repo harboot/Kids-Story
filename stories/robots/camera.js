@@ -6,8 +6,8 @@ export const FACTORY_POSE = Object.freeze({ position: Object.freeze([.6, 5.2, 3]
 export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([.6, 4.7, 4.8]), target: Object.freeze([0, .8, -1.2]), lookUpLimit: 45, tiltUp: 0 });
 /** The greenhouse: low and near, so that the berries can be seen, turning all the way round. */
 export const FARM_POSE = Object.freeze({ position: Object.freeze([1.5, 3.3, 2]), target: Object.freeze([1.8, 1.3, -2.4]), lookUpLimit: 45, tiltUp: 0 });
-/** The valley: far and high, to see the whole way from the pad to the clinic. */
-export const DRONE_POSE = Object.freeze({ position: Object.freeze([-3.6, 6.4, 14.5]), target: Object.freeze([-4.4, .8, 2.5]), turnLimit: .5, lookUpLimit: 60 });
+/** The valley: close to the drone on its pad, turning all the way round. */
+export const DRONE_POSE = Object.freeze({ position: Object.freeze([-5.2, 3.3, 7.4]), target: Object.freeze([-4.4, .8, 2.5]), lookUpLimit: 60 });
 /** The bus stop: near and cosy. */
 export const CARE_POSE = Object.freeze({ position: Object.freeze([1.7, 4.3, 8.2]), target: Object.freeze([1.1, 1, 0]), turnLimit: .6, lookUpLimit: 55 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */
