@@ -113,3 +113,4 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Scene 7: kamera di bawah air dekat robot dan berputar 360 derajat; karang, pulau, dan awan di semua sisi.
 - Scene 6: jalan ada di depan sisi terbuka halte (bukan di belakang kaca), tidak ada gedung melintang di jalan; bus lewat tiap 22 detik dan berhenti sebentar.
 - Scene 8: kamera dekat robot ular, di atas tembok, berputar 360 derajat; lempeng beton berbesi, pintu dan jendela lepas, perabot, dan kerucut pengaman.
+- Scene 9: Raka dan Tobo (juga layar, globe, meja) berupa hologram (hologram.js); matahari besar dan panas (permintaan pengguna, walau aslinya tampak lebih kecil dari Mars); kawah besar cekung (marsHeight); kamera dekat robot, 360 derajat.
