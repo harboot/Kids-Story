@@ -2,7 +2,7 @@
 export default Object.freeze({
   title: 'Mengenal Ragam Jenis Robot',
   canvasLabel: 'Cerita interaktif 3D Mengenal Ragam Jenis Robot',
-  ar: { home: { character: 'robot pembersih', place: 'Taruh Robot' }, factory: { character: 'lengan robot', place: 'Taruh Lengan Robot' }, warehouse: { character: 'robot gudang', place: 'Taruh Robot Gudang' } },
+  ar: { home: { character: 'robot pembersih', place: 'Taruh Robot' }, factory: { character: 'lengan robot', place: 'Taruh Lengan Robot' }, warehouse: { character: 'robot gudang', place: 'Taruh Robot Gudang' }, farm: { character: 'robot petani', place: 'Taruh Robot Petani' } },
   scenes: {
     home: { title: 'Robot Pembersih',
       text: 'Bip, halo! Tobo robot baru, tetapi robot jenis apa, ya? Wrrr, robot pembersih melahap semua remah!' },
@@ -10,5 +10,7 @@ export default Object.freeze({
       text: 'Robot ini berupa satu lengan raksasa! Ia mengangkat, berputar, dan menyambung. Zzzt, mobil baru siap melaju.' },
     warehouse: { title: 'Robot Gudang',
       text: 'Banyak sekali kotaknya! Robot-robot pipih menyelinap ke bawah rak lalu membawanya. Bip, bip, silakan duluan!' },
+    farm: { title: 'Robot Petani',
+      text: 'Merah atau hijau? Robot petani melihat baik-baik. Dengan jari yang lembut, ia hanya memetik stroberi matang.' },
   },
 });
