@@ -84,4 +84,4 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Belum dikerjakan
 
-- Scene 10 sampai 10, halaman penutup dengan fakta dan sumber, AR, thumbnail.
+- Scene 10 sampai 10, halaman penutup dengan fakta dan sumber, AR.

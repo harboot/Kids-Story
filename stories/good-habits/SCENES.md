@@ -46,4 +46,4 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup (Cerita Lengkap) dengan AR, thumbnail.
+- Scene 4 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
