@@ -11,6 +11,7 @@ import { FACTORY_POSE } from './camera.js';
 import { DOOR, PAINTS, createCar, createDoor } from './car.js';
 import { createFactoryFriends } from './factory-friends.js';
 import { BELT, createFactory } from './factory.js';
+import { createStations } from './stations.js';
 import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -78,6 +79,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
   const factory = createFactory(THREE, scene, kit);
   let beltAt = 0, beltRun = 0;
   const friends = createFactoryFriends(THREE, scene, kit, { sound, onButton: () => { beltRun = 2.6; sound('belt'); } });
+  const stations = createStations(THREE, scene, kit);
   const arm = createArm(THREE, scene, kit, L.arm), car = createCar(THREE, scene, kit), door = createDoor(THREE, scene, kit, car.paint);
   const tobo = createTobo(THREE, scene, kit, { ...L.tobo, helmet: true }), raka = createRaka(THREE, scene, kit, { ...L.raka, helmet: true });
   // The door's stand: a little table behind the belt.
@@ -202,10 +204,10 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
       car.lights(ct > .3 && Math.sin(ct * 14) > 0 ? 1 : 0);
     }
     if (beltRun > 0) { beltRun = Math.max(0, beltRun - d); beltAt += d * 1.4 * Math.min(1, beltRun); factory.run(beltAt); }
-    for (const thing of [arm, tobo, raka, friends, sparkles]) thing.update(d);
+    for (const thing of [arm, stations, tobo, raka, friends, sparkles]) thing.update(d);
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, carTap, arm, tobo, raka, friends]) thing.reset();
+    for (const thing of [clock, play, toboTap, rakaTap, carTap, arm, stations, tobo, raka, friends]) thing.reset();
     sparkles.clear(); next = step = paint = beltAt = beltRun = 0; now = PLAYS.order[0]; factory.run(0); calm(); update(0);
   }
   calm(); arm.update(0); tobo.update(0); raka.update(0);

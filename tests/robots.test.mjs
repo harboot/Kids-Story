@@ -590,7 +590,7 @@ test('drone: a wide winding river below the meadow, with a current, and everyone
   loader.unload();
 });
 
-for (const [name, pose, ground, room] of [['home', HOME_POSE, homeGround, ROOM], ['factory', FACTORY_POSE, factoryGround, HALL]]) test(`${name}: the camera turns all the way round and never leaves the room`, () => {
+for (const [name, pose, ground, room] of [['home', HOME_POSE, homeGround, ROOM], ['factory', FACTORY_POSE, factoryGround, HALL], ['warehouse', WAREHOUSE_POSE, warehouseGround, STORE]]) test(`${name}: the camera turns all the way round and never leaves the room`, () => {
   assert.equal(pose.turnLimit, undefined);
   for (const scale of [1, 1.25]) {
     const orbit = createSceneOrbit({ ...pose, orbitGround: ground });
