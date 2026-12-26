@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -48,6 +48,12 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Alun-alun Florence, pagi, 1471: bola emas naik lewat depan kubah lalu ke atas lentera. Marco memutar kerekan.
 - `piazza.js` (`createPiazza`, `DOME`), `hoist.js` (`createHoist`: `rise`, `turn`; `createSquareFriends`: roda gigi, lonceng, merpati).
 
+### Scene 5: The Giant Horse (`horse`)
+
+- Halaman istana Milan, sore keemasan, sekitar 1493. Ia menggambar kuda asli dulu, lalu memberi kepala pada kuda tanah liat.
+- `courtyard.js`, `horses.js` (`createHorses`: `made`, `alive`, `nod`). Id ketuk utama `maestro`.
+- Langit = `scene.background`; jangan pakai bidang langit, dan beri alas lebar di bawah ubin (terlihat di HP).
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman Cerita Lengkap, dan AR.
+- Scene 6 sampai 10, halaman Cerita Lengkap, dan AR.

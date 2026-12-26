@@ -38,6 +38,10 @@ export const SOUNDS = Object.freeze({
   bark: [0, .3].flatMap(at => [tone(62, 52, .13, .032, at, .008), noise(60, 50, .08, .018, at, 1, .005)]),
   heave: [0, .5].flatMap(at => [tone(48, 55, .28, .03, at, .02), noise(52, 46, .2, .016, at, 1.2, .01)]),
   chime: bell([72, 67, 76, 72, 79, 76], .026, { step: .3, duration: 1.2 }),
+  neigh: [0, .09, .18, .27, .36].map((at, i) => tone(72 - i * 2 + i % 2 * 3, 68 - i * 2, .11, .028, at, .01)),
+  snort: [noise(50, 42, .22, .03, 0, 1, .02), noise(48, 40, .18, .022, .28, 1, .02)],
+  paper: [noise(84, 76, .1, .022, 0, 1.6, .008), noise(88, 80, .1, .018, .14, 1.6, .008)],
+  wood: [0, .2, .4].map(at => tone(58, 50, .08, .028, at, .004)),
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

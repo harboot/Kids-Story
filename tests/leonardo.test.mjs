@@ -7,10 +7,11 @@ import { HILLS_INTRO, HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hi
 import { SHIELD_INTRO, SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
 import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
 import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
+import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -153,6 +154,43 @@ test('ball: hoisting, the drawing and the bell take turns, and everything is put
 
 test('ball: within the phone budget', () => {
   const b = open(3), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`horse: the cameras clear the walls, the horses and everybody (scale ${scale})`, () => {
+  for (const plan of [HORSE_INTRO, ...Object.values(HORSE_CINEMATICS)]) assertCameraClear(plan, horseGround, 30, scale, HORSE_POSE);
+});
+
+test('horse: the clay horse gets its head, the children come and everybody is in place; twice', () => {
+  const b = open(4), man = b.find('Leonardo'), nina = b.find('Nina');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(b.find('Head frame').visible && nina.position.x < -6, 'the horse is not finished, the children are away');
+    b.run(GS.settle + .2);
+    assert.ok(!b.find('Head frame').visible && nina.position.x > -4 && Math.hypot(man.position.x, man.position.z) < .02);
+    assert.ok(!b.find('Sketch book').visible && !b.find('Horse drawing').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('horse: drawing, the living horse and the children take turns, and everything is put away', () => {
+  const b = open(4), hero = b.target('maestro'), nina = b.find('Nina');
+  b.run(GS.settle + 1);
+  const home = { x: nina.position.x, z: nina.position.z };
+  for (const name of [...HORSE_TRICKS.order, HORSE_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), HORSE_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(b.find('Horse drawing').visible, name === 'study', name);
+    assert.equal(Math.hypot(nina.position.x - home.x, nina.position.z - home.z) > .5, name === 'children', name);
+    b.run(HORSE_TRICKS[name].end - 3 + .1);
+    assert.ok(Math.hypot(nina.position.x - home.x, nina.position.z - home.z) < .05 && !b.find('Horse drawing').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('horse: within the phone budget', () => {
+  const b = open(4), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });

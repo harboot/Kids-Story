@@ -17,6 +17,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'ball',
   title: 'The Golden Ball',
   text: 'Heave ho! A giant golden ball goes up to the top of the dome. Leonardo draws the machines that lift things.',
+}), Object.freeze({
+  id: 'horse',
+  title: 'The Giant Horse',
+  text: 'In Milan, Leonardo makes a horse of clay, as tall as a house! First he studies real horses very carefully.',
 })]);
 export const metadata = Object.freeze({ id: 'leonardo', title: 'Leonardo da Vinci: Painter and Inventor',
   canvasLabel: 'Leonardo da Vinci: Painter and Inventor interactive 3D story', scenes });
