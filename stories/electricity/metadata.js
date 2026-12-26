@@ -6,6 +6,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'hydropower',
   title: 'Power from Water',
   text: 'Niko and Lumi visit a big dam. Flowing water spins a turbine, which turns a generator to make electricity. Look, the lights in the village are glowing!',
+}), Object.freeze({
+  id: 'windpower',
+  title: 'Power from Wind',
+  text: 'Whoosh! Niko and Lumi watch the wind spin the giant blades. The blades turn a generator to make electricity.',
 })]);
 
 export const metadata = Object.freeze({
