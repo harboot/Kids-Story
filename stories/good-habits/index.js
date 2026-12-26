@@ -1,3 +1,5 @@
+import { createReadingScene } from '../../core/story-reading.js';
+import { createMomoAR } from './ar-adapter.js';
 import { createBreakfastScene } from './breakfast-scene.js';
 import { createBrushScene } from './brush-scene.js';
 import { createGoodnightScene } from './goodnight-scene.js';
@@ -9,11 +11,14 @@ import { createTidyScene } from './tidy-scene.js';
 import { createTurnScene } from './turn-scene.js';
 import { createWashScene } from './wash-scene.js';
 import id from './lang/id.js';
-import { metadata } from './metadata.js';
+import { closing, metadata } from './metadata.js';
+import { reading } from './reading.js';
 
 export default {
   ...metadata,
   translations: { id },
+  arModels: { 'full-story': createMomoAR },
+  arText: { character: 'Momo', place: 'Place Momo' },
   load() {
     return { sceneFactories: [
       { id: 'good-morning', build: createMorningScene },
@@ -26,6 +31,7 @@ export default {
       { id: 'share', build: createShareScene },
       { id: 'tidy', build: createTidyScene },
       { id: 'good-night', build: createGoodnightScene },
+      createReadingScene(reading, closing),
     ] };
   },
 };
