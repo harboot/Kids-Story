@@ -23,6 +23,10 @@ const DANCE = theme(4, [F, C, Dm, C, F, C, G, F],
 const GARDEN = theme(4, [C, F, C, G, C, F, G, C],
   '76 79:.5 76:.5 84 79 | 81:1.5 77:.5 72:2 | 76:.5 79:.5 84 88:.5 86:.5 84 | 83:1.5 79:.5 74:2 | 84 79:.5 76:.5 72 76 | 77 81:.5 84:.5 81:2 | 79:.5 83:.5 86 83:.5 79:.5 74 | 84:3 -:1');
 
+// The valley: a wide, soaring tune for the flight.
+const SKY = theme(4, [C, G, F, C, F, C, G, C],
+  '72 79 84:1.5 79:.5 | 83:2 79 74 | 77 81 86:1.5 81:.5 | 84:3 -:1 | 81 84:.5 81:.5 77 81 | 79 84 88:2 | 86:.5 84:.5 83 79 83 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -53,5 +57,12 @@ export const MUSIC = Object.freeze({
     play(GARDEN, lead('glockenspiel', .3), ripple('harp', .24), bass(.4)),
     play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), pad(.12), bass(.42), shaker(.08)),
     play(GARDEN, lead('clarinet', .36), second('flute', .13), plucks(.22), bass(.42), twinkle(.08)),
+  ] }),
+  drone: piece({ beat: .36, sections: [
+    play(SKY, lead('flute', .36), ripple('harp', .24), bass(.4)),
+    play(TOBO, lead('clarinet', .38), strum(.24), bass(.4), blocks(.08)),
+    play(SKY, lead('glockenspiel', .3), plucks(.24), bass(.42), shaker(.08)),
+    play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), pad(.12), bass(.42)),
+    play(SKY, lead('clarinet', .36), second('flute', .13), plucks(.22), bass(.42), twinkle(.08)),
   ] }),
 });

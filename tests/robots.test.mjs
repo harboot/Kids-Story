@@ -24,18 +24,23 @@ import { FARM_POSE } from '../stories/robots/camera.js';
 import { GLASSHOUSE } from '../stories/robots/farm.js';
 import { BERRIES, BERRY_Z, FARM_INTRO, FARM_LAYOUT as G, FARM_STEPS as GS, GIFT, PICKS, PLAYS as FARM_PLAYS, PLAY_CINEMATICS as FARM_CINEMATICS, RAKA_VIEW as FARM_RAKA, basketSpot, farmGround } from '../stories/robots/farm-scene.js';
 import { BED, PICKER } from '../stories/robots/picker.js';
+import { AR_DRONE_CYCLE, createDroneAR } from '../stories/robots/ar-drone.js';
+import { DRONE_POSE } from '../stories/robots/camera.js';
+import { CLOUDS, DRONE_INTRO, DRONE_LAYOUT as D, DRONE_STEPS as DS, PLAYS as DRONE_PLAYS, PLAY_CINEMATICS as DRONE_CINEMATICS, RAKA_VIEW as DRONE_RAKA, droneGround } from '../stories/robots/drone-scene.js';
+import { PAD, VALLEY, valleyHeight } from '../stories/robots/valley.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
 checkColorMerge(story, 'warehouse');
 checkColorMerge(story, 'farm');
+checkColorMerge(story, 'drone');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -254,7 +259,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -297,4 +302,33 @@ test('farm AR: the robot picks three berries and they grow again', () => {
   const home = berry.position.clone(); let far = 0, last = robot.position.clone();
   for (let i = 0; i < AR_FARM_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(robot.position.distanceTo(last) < .2); last = robot.position.clone(); far = Math.max(far, berry.position.distanceTo(home)); }
   assert.ok(far > .5 && berry.position.distanceTo(home) < .01);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`drone: the cameras stay above the valley (scale ${scale})`, () => {
+  for (const plan of [DRONE_INTRO, ...Object.values(DRONE_CINEMATICS)]) assertCameraClear(plan, droneGround, VALLEY.front + 14, scale, DRONE_POSE);
+});
+
+test('drone: it flies over the hills without touching anything and the box reaches the doctor', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
+  const drone = find('Drone'), box = find('Parcel'), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const watch = (seconds, when) => { let last = null; for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    const p = drone.position, label = `${when} ${(i / 60).toFixed(2)}: ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+    if (last) assert.ok(p.distanceTo(last) < .25, `${label} jumps`); last = p.clone();
+    assert.ok(p.y >= 0 && p.y >= valleyHeight(p.x, p.z), `${label} in a hill`);
+    CLOUDS.forEach((_, c) => { const cloud = find(`Cloud ${c + 1}`).position; assert.ok(Math.hypot(cloud.x - p.x, cloud.y - p.y - .4, cloud.z - p.z) > 1.5, `${label} in cloud ${c + 1}`); });
+  } };
+  const atClinic = () => assert.ok(Math.hypot(box.position.x - D.drop[0], box.position.z - D.drop[1]) < .01 && box.position.y < .1 && box.visible);
+  const atHome = () => assert.ok(Math.hypot(drone.position.x - PAD[0], drone.position.z - PAD[1]) < .01 && drone.position.y < .1);
+  watch(DS.settle + 1, 'opening'); atClinic(); atHome();
+  for (const name of DRONE_PLAYS.order) { assert.equal(target('robot').cinematic(), DRONE_CINEMATICS[name]); target('robot').onTap({}); watch(DRONE_PLAYS[name].end + .5, name); atClinic(); atHome(); }
+  loader.unload();
+});
+
+test('drone AR: it takes off, drops the box by parachute and lands', () => {
+  const { object, update } = createDroneAR({ THREE }), drone = object.getObjectByName('AR flyer'), box = object.getObjectByName('AR parcel');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  let high = 0, last = drone.position.clone();
+  for (let i = 0; i < AR_DRONE_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(drone.position.distanceTo(last) < .2); last = drone.position.clone(); high = Math.max(high, drone.position.y); }
+  assert.ok(high > 2 && drone.position.y < .1 && !box.visible);
 });

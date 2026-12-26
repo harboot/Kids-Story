@@ -3,6 +3,8 @@ import { createVacuumAR } from './ar-vacuum.js';
 import { createCarrierAR } from './ar-carrier.js';
 import { createFarmAR } from './ar-farm.js';
 import { createFarmScene } from './farm-scene.js';
+import { createDroneAR } from './ar-drone.js';
+import { createDroneScene } from './drone-scene.js';
 import { createWarehouseScene } from './warehouse-scene.js';
 import { createFactoryScene } from './factory-scene.js';
 import { createHomeScene } from './home-scene.js';
@@ -13,9 +15,9 @@ export default {
   ...metadata,
   translations: { id },
   // One AR model per scene, showing that scene's robot: add it under the scene's id.
-  arModels: { home: createVacuumAR, factory: createArmAR, warehouse: createCarrierAR, farm: createFarmAR },
-  arText: { home: { character: 'the cleaning robot', place: 'Place Robot' }, factory: { character: 'the robot arm', place: 'Place Arm' }, warehouse: { character: 'the warehouse robot', place: 'Place Robot' }, farm: { character: 'the farm robot', place: 'Place Robot' } },
+  arModels: { home: createVacuumAR, factory: createArmAR, warehouse: createCarrierAR, farm: createFarmAR, drone: createDroneAR },
+  arText: { home: { character: 'the cleaning robot', place: 'Place Robot' }, factory: { character: 'the robot arm', place: 'Place Arm' }, warehouse: { character: 'the warehouse robot', place: 'Place Robot' }, farm: { character: 'the farm robot', place: 'Place Robot' }, drone: { character: 'the delivery drone', place: 'Place Drone' } },
   load() {
-    return { sceneFactories: [{ id: 'home', build: createHomeScene }, { id: 'factory', build: createFactoryScene }, { id: 'warehouse', build: createWarehouseScene }, { id: 'farm', build: createFarmScene }] };
+    return { sceneFactories: [{ id: 'home', build: createHomeScene }, { id: 'factory', build: createFactoryScene }, { id: 'warehouse', build: createWarehouseScene }, { id: 'farm', build: createFarmScene }, { id: 'drone', build: createDroneScene }] };
   },
 };

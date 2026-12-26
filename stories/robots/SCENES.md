@@ -46,10 +46,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `picker.js`: robot petani (tangan lunak geser, kipas, keranjang), stroberi dan bedeng. `farm-scene.js`: `pick()` menggerakkan satu petikan.
 - Robot berjalan di `lane` di depan bedeng; lengan hanya keluar saat berhenti di depan buah (diuji: tidak menembus bedeng atau orang).
 
+### Scene 5: The Flying Robot (`drone`)
+
+- `drone.js`: drone dan kotak obat berparasut. `valley.js`: bukit, sungai, klinik, `valleyHeight`. `doctor.js`: dokter.
+- Drone terbang lewat titik-titik (`along`); awan menyingkir (`part`) sehingga tidak ditembus (diuji tiap frame).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 5 sampai 10 dan Cerita Lengkap.
+- Scene 6 sampai 10 dan Cerita Lengkap.

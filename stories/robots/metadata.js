@@ -15,6 +15,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'farm',
   title: 'The Farm Robot',
   text: 'Red or green? The farm robot looks closely. With soft, gentle fingers, it picks only the ripe strawberries.',
+}), Object.freeze({
+  id: 'drone',
+  title: 'The Flying Robot',
+  text: 'The road is long, but the sky is wide open. Whoosh! The drone flies over the hills with medicine for the clinic.',
 })]);
 export const metadata = Object.freeze({ id: 'robots', title: 'Meet the Robots',
   canvasLabel: 'Meet the Robots interactive 3D story', scenes });
