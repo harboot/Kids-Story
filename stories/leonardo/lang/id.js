@@ -5,5 +5,6 @@ export default Object.freeze({
     hills: { title: 'Anak di Perbukitan', text: 'Di desa Vinci, Leonardo kecil suka mengamati apa saja. Bagaimana burung bisa melayang di langit?' },
     shield: { title: 'Perisai Monster', text: 'Leonardo melukis monster di perisai bundar. Gambarnya seperti hidup sampai Ayah melompat kaget. Waa!' },
     angel: { title: 'Malaikat Kecil', text: 'Leonardo belajar di bengkel yang ramai. Ia melukis satu malaikat kecil, begitu lembut sampai semua berhenti melihat.' },
+    ball: { title: 'Bola Emas', text: 'Ayo tarik! Bola emas raksasa naik ke puncak kubah. Leonardo menggambar mesin-mesin pengangkat.' },
   },
 });
