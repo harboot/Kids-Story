@@ -9,6 +9,8 @@ import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '
 import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,generatorGround } from '../stories/electricity/generator-scene.js';
 import { GRID_INTRO,GRID_POSE,GRID_STEPS,GRID_CINEMATIC,gridGround } from '../stories/electricity/grid-scene.js';
 import { TOWN_INTRO,TOWN_POSE,TOWN_STEPS,TOWN_CINEMATIC,townGround } from '../stories/electricity/town-scene.js';
+import { HOUSE_INTRO,HOUSE_POSE,HOUSE_STEPS,HOUSE_CINEMATIC,houseGround } from '../stories/electricity/house-scene.js';
+import { createHouseAR } from '../stories/electricity/ar-house.js';
 import { createTownAR } from '../stories/electricity/ar-town.js';
 import { createGridAR } from '../stories/electricity/ar-grid.js';
 import { createGeneratorAR } from '../stories/electricity/ar-generator.js';
@@ -21,7 +23,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain|home-meter|home-computer|home-desk-lamp|home-fridge|home-microwave|home-washer)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -40,6 +42,8 @@ checkCameraClearance(story.id,[
   {name:'grid demonstration',plan:GRID_CINEMATIC,ground:gridGround,pose:GRID_POSE,reach:46},
   {name:'town opening',plan:TOWN_INTRO,ground:townGround,pose:TOWN_POSE,reach:42},
   {name:'town demonstration',plan:TOWN_CINEMATIC,ground:townGround,pose:TOWN_POSE},
+  {name:'home appliances opening',plan:HOUSE_INTRO,ground:houseGround,pose:HOUSE_POSE,reach:42},
+  {name:'home appliances demonstration',plan:HOUSE_CINEMATIC,ground:houseGround,pose:HOUSE_POSE,reach:42},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -462,4 +466,52 @@ test('Scene 8 AR: town automatically lights up, fountain starts and traffic work
   assert.ok(bounds.max.y<.30&&bounds.min.y>=-.01);
   const calm=createTownAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.ok(calm.object.getObjectByName('Town street lamp bulb').material.emissiveIntensity>2.8);
+});
+
+
+test('Scene 9: appliances start in sequence, replay and respond to taps',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,8);
+  const find=name=>scene.scene.getObjectByName(name),run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(2);
+    assert.ok(find('Home meter display').material.emissiveIntensity>1);
+    assert.equal(find('Washing drum').rotation.z,0);
+    assert.equal(find('Room lamp light').intensity,0);
+    run(4);assert.ok(find('Laptop screen').material.emissiveIntensity>1);
+    assert.ok(find('Room lamp light').intensity>10);
+    run(3);assert.ok(find('Refrigerator door').rotation.y>.5);
+    assert.notEqual(find('Microwave turntable').rotation.y,0);
+    run(HOUSE_STEPS.settle-9+.2);
+    assert.notEqual(find('Washing drum').rotation.z,0);
+    assert.equal(find('Refrigerator door').rotation.y,0);
+  }
+  const tap=id=>scene.tapTargets.find(t=>t.id===id).onTap({});
+  tap('home-fridge');run(1);assert.ok(find('Refrigerator door').rotation.y>.5);
+  run(3);assert.equal(find('Refrigerator door').rotation.y,0);
+  tap('lamp');run(1);assert.ok(find('Room lamp light').intensity<5);
+  run(3);assert.ok(find('Room lamp light').intensity>10);
+  const hero=scene.tapTargets.find(t=>t.id==='niko');
+  assert.equal(hero.cinematic(),HOUSE_CINEMATIC);hero.onTap({});run(2);
+  assert.equal(find('Room lamp light').intensity,0);run(11);
+  assert.ok(find('Room lamp light').intensity>10);
+  assert.ok(find('Home roof, walls and doors wireframe'));
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 9 AR: working appliances, floor shadow and reduced motion',()=>{
+  const {object,update}=createHouseAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  for(let i=0;i<12*60;i++)update(1/60);
+  assert.notEqual(find('Washing drum').rotation.z,0);
+  assert.notEqual(find('Microwave turntable').rotation.y,0);
+  assert.ok(find('Home meter display').material.emissiveIntensity>1);
+  assert.ok(find('AR home electricity shadow'));
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.4&&bounds.min.y>=-.01);
+  const calm=createHouseAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.equal(calm.object.getObjectByName('Washing drum').rotation.z,0);
+  assert.ok(calm.object.getObjectByName('Home meter display').material.emissiveIntensity>1);
 });
