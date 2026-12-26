@@ -31,5 +31,8 @@
 ### Scene 7: Try and Try Again (`bulb`)
 - `bulb.js`: lampu (`level`, `smoke`), pompa udara, bahan yang dicoba. Dua benang putus, yang ketiga terus menyala.
 
+### Scene 8: A Street Full of Light (`city`)
+- `city.js`: rumah (`lit` menyalakan jendela satu per satu), kabel, sakelar, dinamo "Jumbo", kereta kuda.
+
 ## Belum dikerjakan
-- Scene 8 sampai 10, Cerita Lengkap, dan AR.
+- Scene 9 sampai 10, Cerita Lengkap, dan AR.

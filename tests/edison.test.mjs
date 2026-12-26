@@ -8,6 +8,7 @@ import { PRINT, PRINT_CINEMATIC, TRAIN_INTRO, TRAIN_LAYOUT as TL, TRAIN_POSE, TR
 import { MESSAGE, MESSAGE_CINEMATIC, RESCUE_INTRO, RESCUE_LAYOUT as RL, RESCUE_POSE, RESCUE_STEPS as RS, rescueGround } from '../stories/edison/rescue-scene.js';
 import { CAR_LENGTH, STATION } from '../stories/edison/station.js';
 import { IDEA, IDEA_CINEMATIC, MENLO_INTRO, MENLO_LAYOUT as ML, MENLO_POSE, MENLO_STEPS as MS, menloGround } from '../stories/edison/menlo-scene.js';
+import { AGAIN as CITY_AGAIN, AGAIN_CINEMATIC as CITY_AGAIN_CINEMATIC, CITY_INTRO, CITY_POSE, CITY_STEPS as STREET_STEPS, cityGround } from '../stories/edison/city-scene.js';
 import { AGAIN as BULB_AGAIN, AGAIN_CINEMATIC as BULB_AGAIN_CINEMATIC, BULB_INTRO, BULB_POSE, BULB_STEPS as BS, bulbGround } from '../stories/edison/bulb-scene.js';
 import { AGAIN, AGAIN_CINEMATIC, PHONOGRAPH_INTRO, PHONOGRAPH_LAYOUT as PL, PHONOGRAPH_POSE, PHONOGRAPH_STEPS as PS, phonographGround } from '../stories/edison/phonograph-scene.js';
 import { MUSIC } from '../stories/edison/music.js';
@@ -15,7 +16,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMer
 
 // "Thomas Edison and the Bright Idea" (stories/edison/SCENES.md). Al is a child among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog|boxcar|telegraph|station-bell|signal|crates|dash|plans|lathe|lamp|clock|stove|supper|phonograph|lamb|bulb|samples|pump)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog|boxcar|telegraph|station-bell|signal|crates|dash|plans|lathe|lamp|clock|stove|supper|phonograph|lamb|bulb|samples|pump|windows|wires|switch|jumbo|cart)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 test('a true life, in its own category', () => assert.equal(storyMetadata.edison.category, 'people'));
@@ -188,6 +189,30 @@ test('bulb: two threads burn out, the third keeps glowing; then taps take turns'
   run(BS.settle + 1);
   assert.equal(target.cinematic(), BULB_AGAIN_CINEMATIC); target.onTap({});
   run(1); assert.ok(!hot.visible, 'switched off'); run(BULB_AGAIN.end); assert.ok(hot.visible, 'lit again');
+  assert.equal(target.cinematic(), null, 'the next tap only reacts');
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`city: the cameras clear the houses, the dynamo and the people (scale ${scale})`, () => {
+  for (const plan of [CITY_INTRO, CITY_AGAIN_CINEMATIC]) assertCameraClear(plan, cityGround, 14, scale, CITY_POSE);
+});
+
+test('city: the switch is pulled and the windows light up; then taps switch it again', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 7), find = name => scene.scene.getObjectByName(name);
+  const lit = () => { const mesh = find('Lit windows'), m = mesh.instanceMatrix.array; let n = 0; for (let i = 0; i < mesh.count; i++) if (Math.hypot(m[i * 16], m[i * 16 + 1], m[i * 16 + 2]) > .3) n++; return n; };
+  const handle = find('Switch handle'), target = scene.tapTargets.find(entry => entry.id === 'inventor'), all = find('Lit windows').count;
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  for (let play = 0; play < 2; play++) {
+    let t = 0; const to = time => { run(time - t); t = time; };
+    to(3); assert.equal(lit(), 0); assert.ok(handle.rotation.x > 1);
+    to(8); assert.ok(lit() > 3 && lit() < all, 'one after another');
+    to(STREET_STEPS.settle + .5); assert.equal(lit(), all); assert.ok(Math.abs(handle.rotation.x) < .05);
+    scene.reset();
+  }
+  run(STREET_STEPS.settle + 1);
+  assert.equal(target.cinematic(), CITY_AGAIN_CINEMATIC); target.onTap({});
+  run(1.4); assert.equal(lit(), 0, 'switched off'); run(CITY_AGAIN.end); assert.equal(lit(), all);
   assert.equal(target.cinematic(), null, 'the next tap only reacts');
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();

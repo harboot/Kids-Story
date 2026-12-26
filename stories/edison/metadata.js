@@ -28,6 +28,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bulb',
   title: 'Try and Try Again',
   text: 'This one burns out, and that one too. Try again! At last, a tiny burnt thread glows and glows.',
+}), Object.freeze({
+  id: 'city',
+  title: 'A Street Full of Light',
+  text: 'Wires run under the street. Click goes the switch. Window after window lights up!',
 })]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });
