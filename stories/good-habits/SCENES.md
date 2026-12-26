@@ -81,6 +81,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Kereta berjalan di rel oval (`railAt`, menurut panjang rel); `AT_BOX` adalah posisi parkir dengan gerbong di samping kotak. Rel tidak boleh mengenai Momo atau Kirana.
 - Hujan hanya di luar jendela (`playroom.js`).
 
+### Scene 10: Good Night, Momo (`good-night`)
+
+- Kamar scene 1 dipakai lagi: `createBedroomFriends(..., { night: true })` mengganti matahari dengan bulan dan ayam dengan burung hantu.
+- `night-book.js`: buku, sembilan gambar kebiasaan (urutan sama dengan urutan scene), cahaya di bunga Momo, dan huruf Z saat mendengkur.
+- Ketukan "page" menampilkan gambar berikutnya setiap kali, lalu kembali ke gambar pertama.
+
 ## Belum dikerjakan
 
-- Scene 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Halaman penutup (Cerita Lengkap) dengan AR.
