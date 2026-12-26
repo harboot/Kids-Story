@@ -61,7 +61,7 @@ test('a modal dialog is recognized as an idle moment for an update', () => {
 });
 
 test('a new version takes over by itself and the page reloads when no story is being watched', () => {
-  assert.match(renderServiceWorker(), /await cache\.addAll[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
+  assert.match(renderServiceWorker(), /await runPool\(missing[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
   const page = (visibilityState, dialogs) => ({ visibilityState, querySelectorAll: () => dialogs });
   const picker = { matches: selector => selector === ':modal' };
   assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: defer reload');
@@ -175,11 +175,9 @@ test('updates reuse matching assets from legacy and fingerprinted caches and rol
             : {
               put: async (path, response) => cache.set(path, response),
               match: async path => cache.get(path),
-              addAll: async requests => {
-                for (const { path } of requests) {
-                  downloaded.push(path);
-                  cache.set(path, fail ? new Response('wrong release') : original.get(path).clone());
-                }
+              add: async request => {
+                downloaded.push(request.path);
+                cache.set(request.path, fail ? new Response('wrong release') : original.get(request.path).clone());
               },
             },
           delete: async name => { deleted = name; },
@@ -191,7 +189,7 @@ test('updates reuse matching assets from legacy and fingerprinted caches and rol
       else await installation;
       assert.deepEqual(downloaded.sort(), (previous === 'none' ? [...assets] : ['./style.css']).sort());
       assert.equal(activated, !fail);
-      assert.equal(deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
+      assert.equal(deleted, fail ? 'kids-story-0123456789abcdef-p2' : undefined);
     }
   }
 });
