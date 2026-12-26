@@ -118,6 +118,11 @@ export const stories = {
     thumbnail: asset('./stories/columbus/thumbnail.webp'),
     loadModule: () => import('./stories/columbus/index.js'),
   },
+  leonardo: {
+    ...storyMetadata.leonardo,
+    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    loadModule: () => import('./stories/leonardo/index.js'),
+  },
   'wright-brothers': {
     ...storyMetadata['wright-brothers'],
     thumbnail: asset('./stories/wright-brothers/thumbnail.webp'),
