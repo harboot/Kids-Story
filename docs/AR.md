@@ -57,5 +57,7 @@ user can test on a real phone: never claim that a model was validated there.
   visits (2026-12-25).
 - Christopher Columbus: the Santa María rocking on a small round slab of sea, a big wave and a
   leaping dolphin by themselves, no shouting (2026-12-25).
+- Neil Armstrong: a rocket that launches from the floor and flies only a little way up, then
+  lands again (2026-12-26). On the last scene (`farm`) until the story has a closing page.
 - From Egg to Butterfly: the big caterpillar on a bamboo arch; rainbow bands, a blossom hat,
   creeping and rolling. Two shadows, one under the arch and one that follows her.

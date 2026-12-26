@@ -102,6 +102,8 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 
 - Flyer dua kursi (`createFlyer` dengan `front: false`); Orville dan Ayah duduk di tepi depan sayap bawah.
 - Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan.
+- Pesawat tinggi (`HEIGHTS`, pengguna 2026-12-26): di bawah ada desa, gereja, sungai (`riverX`), jembatan, rel (`RAILWAY`) dan kereta uap.
+- Mesh berskala tidak rata jangan diberi `scale.setScalar`: bungkus dalam grup (bola merah di scene 7).
 
 ## Penutup dan AR
 

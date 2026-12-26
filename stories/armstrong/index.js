@@ -3,6 +3,7 @@ import { createGeminiScene } from './gemini-scene.js';
 import { createLaunchScene } from './launch-scene.js';
 import { createEagleScene } from './eagle-scene.js';
 import { createFirstStepScene } from './first-step-scene.js';
+import { createRocketAR } from './ar-adapter.js';
 import { createFarmScene } from './farm-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
@@ -14,6 +15,9 @@ import { createWingsScene } from './wings-scene.js';
 export default {
   ...metadata,
   translations: { id },
+  // AR opens from the last scene: a rocket that launches low over the floor.
+  arModels: { farm: createRocketAR },
+  arText: { character: 'the rocket', place: 'Place Rocket' },
   load() {
     return { sceneFactories: [
       { id: 'first-flight', build: createFirstFlightScene },
