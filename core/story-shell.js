@@ -206,7 +206,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   placeButton.addEventListener('click', () => placement.place('button'));
   $('#ar-move').addEventListener('click', () => placement.move());
   cancelMove.addEventListener('click', () => placement.cancelMove());
-  $('#ar-smaller').addEventListener('click', () => { placement.scaleBy(.8); syncARControls(); });
+  $('#ar-smaller').addEventListener('click', () => { placement.scaleBy(.9); syncARControls(); });
   $('#ar-bigger').addEventListener('click', () => { placement.scaleBy(1.25); syncARControls(); });
   $('#ar-rotate').addEventListener('click', () => placement.rotate());
   $('#ar-clean-view').addEventListener('click', () => {
