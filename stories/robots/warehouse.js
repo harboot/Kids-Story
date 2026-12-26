@@ -34,7 +34,8 @@ export function createWarehouse(THREE, scene, kit) {
   // Tall racks along the back and sides, loaded with parcels.
   const card = [0xd9a566, 0xc8904e, 0xe6bb80, 0x9fb8d8];
   for (let x = -8; x <= 8; x += 3.2) for (const dx of [-1.5, 1.5]) own.box(0x3f7ac8, x + dx, 2.9, B + .75, .12, 5.8, .12);
-  for (const y of [1.2, 2.6, 4, 5.4]) { own.box(0xff8a1f, 0, y, B + .75, H * 2 - .6, .1, .9); for (let i = 0; i < 17; i++) { const n = i + Math.round(y * 3), h = .5 + (n % 3) * .2; if (n % 6 !== 0) own.box(card[n % 4], -8 + i, y + .05 + h / 2, B + .72, .72, h, .7); } }
+  for (const y of [1.2, 2.6, 4, 5.4]) { own.box(0xff8a1f, 0, y, B + .75, H * 2 - .6, .1, .9); for (let i = 0; i < 17; i++) { const n = i + Math.round(y * 3), h = .5 + (n % 3) * .2; const logo = y > 5 && i > 11 && i < 15; // the logo box stands there
+      if (n % 6 !== 0 && !logo) own.box(card[n % 4], -8 + i, y + .05 + h / 2, B + .72, .72, h, .7); } }
   for (const x of [-5, 0, 5]) { own.pipe(0x1d222b, x, T - .5, -2, .03, .03, 1, 6); own.cone(0x6fb0f0, x, T - 1.15, -2, .6, .45, 16); own.ball(0xfff2a0, x, T - 1.4, -2, .18); }
 }
 
