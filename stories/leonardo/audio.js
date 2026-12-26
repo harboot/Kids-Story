@@ -45,6 +45,9 @@ export const SOUNDS = Object.freeze({
   quill: Array.from({ length: 6 }, (_, i) => noise(96 - i % 2 * 6, 88, .07, .016, i * .15, 2, .01)),
   peck: [0, .12, .24, .5, .62].map(at => tone(76, 70, .05, .026, at, .002)),
   splash: [noise(84, 56, .3, .022, 0, 1, .01), tone(88, 72, .16, .016, .1, .01)],
+  lute: [64, 67, 71, 72, 71, 67, 69, 72].map((note, i) => tone(note, note, .3, .024, i * .2, .006)),
+  jingle: bell([96, 98, 96, 100, 98], .016, { step: .09, duration: .3 }),
+  meow: [tone(76, 82, .18, .026, 0, .04), tone(82, 72, .3, .022, .18, .02)],
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

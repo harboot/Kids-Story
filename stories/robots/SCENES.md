@@ -61,10 +61,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `rov.js`: robot penyelam (lampu, lengan geser) dan gurita. `sea.js`: kapal, derek (`CRANE`), laut. `sea-life.js`: ubur-ubur dan ikan bercahaya.
 - Aturan: Raka, Tobo dan kapten tetap di kapal; hanya robot yang menyelam. Robot tidak menembus gurita, ikan, atau dasar laut (diuji tiap frame).
 
+### Scene 8: The Snake Robot (`rescue`)
+
+- `snake.js`: robot ular (tiap ruas mengikuti jalur `makePath`) dan anak kucing. `ruins.js`: gudang roboh, celah, tiang, pipa, pita.
+- Tidak ada orang terluka; Raka dan penyelamat di belakang pita. Ular tidak menembus tiang, pipa, dinding celah, atau orang (diuji tiap frame).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 8 sampai 10 dan Cerita Lengkap.
+- Scene 9 sampai 10 dan Cerita Lengkap.

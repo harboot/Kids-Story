@@ -12,3 +12,5 @@ export const DRONE_POSE = Object.freeze({ position: Object.freeze([.6, 7.6, 13.4
 export const CARE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 7.8]), target: Object.freeze([0, 1.1, -.4]), turnLimit: .6, lookUpLimit: 55 });
 /** The sea from the side: the boat at the top, the seabed at the bottom. */
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.4, 6, 14.4]), target: Object.freeze([-.4, 3.8, -1]), turnLimit: .45, lookUpLimit: 55 });
+/** The yard after the storm, looked at from above the fallen shed's front. */
+export const RESCUE_POSE = Object.freeze({ position: Object.freeze([.6, 6.6, 10]), target: Object.freeze([0, .7, -.6]), turnLimit: .55, lookUpLimit: 60 });
