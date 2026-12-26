@@ -31,6 +31,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'share',
   title: 'Half for You',
   text: 'One big cake, one new friend. Momo gives away half, and somehow it tastes even better.',
+}), Object.freeze({
+  id: 'tidy',
+  title: 'Toys Go Home',
+  text: 'Blocks in the box, bears on the shelf. Choo-choo! Every toy has a home.',
 })]);
 export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
   canvasLabel: 'Good Daily Habits interactive 3D story', scenes });

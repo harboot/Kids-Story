@@ -88,6 +88,12 @@ export const SOUNDS = Object.freeze({
   clink: bell([91, 95, 98], .026, { step: .03, duration: .7 }),
   bleat: Array.from({ length: 7 }, (_, i) => tone(63 + i % 2 * 2, 62 + i % 2 * 2, .09, .026, i * .08, .02)),
   ants: Array.from({ length: 12 }, (_, i) => tone(88 + i % 2 * 3, 86, .04, .014, i * .09, .004)),
+  chug: Array.from({ length: 12 }, (_, i) => noise(i % 2 ? 56 : 62, 50, .07, .022, i * .16, 1.3, .006)),
+  toot: [tone(76, 76, .22, .026, 0, .02), tone(72, 72, .22, .02, 0, .02), tone(76, 76, .4, .026, .3, .02), tone(72, 72, .4, .02, .3, .02)],
+  drum: [0, .2, .4, .5, .6].map(at => noise(46, 40, .09, .034, at, 1, .004)),
+  beep: [84, 91, 79, 88].map((pitch, i) => tone(pitch, pitch, .09, .022, i * .14, .004)),
+  piano: bell([72, 76, 79, 76, 81, 79, 84], .026, { step: .18, duration: .55 }),
+  cuckoo: [0, .7].flatMap(at => [tone(83, 83, .16, .028, at, .01), tone(79, 79, .26, .028, at + .22, .01)]),
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 

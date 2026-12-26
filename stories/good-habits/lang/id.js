@@ -19,5 +19,7 @@ export default Object.freeze({
       text: 'Tangan penuh lumpur! Gosok sabun ke sela-sela jari, lalu bilas. Sekarang kita siap makan.' },
     share: { title: 'Separuh Untukmu',
       text: 'Satu kue besar, satu teman baru. Momo memberikan separuhnya, dan rasanya malah lebih enak.' },
+    tidy: { title: 'Mainan Pulang',
+      text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.' },
   },
 });
