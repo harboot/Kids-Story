@@ -33,6 +33,12 @@ export const SOUNDS = Object.freeze({
   hop: [0, .14].map(at => tone(72, 80, .14, .022, at, .01)),
   tik: [0, .16, .42, .72, .88, 1.04].map((at, i) => tone(88, 88, i === 2 ? .2 : .07, .024, at, .003)),
   phew: [noise(84, 68, .8, .018, 0, 1, .02), ...bell([72, 76, 79], .02, { step: .14, duration: .6 })],
+  night: bell([67, 74, 79, 83], .018, { step: .32, duration: 1 }),
+  fire: Array.from({ length: 10 }, (_, i) => noise(70 + i * 7 % 13, 58, .06, .02, i * .14, 1.6, .004)),
+  crank: Array.from({ length: 8 }, (_, i) => noise(i % 2 ? 60 : 68, 52, .07, .022, i * .16, 2.4, .005)),
+  chime: bell([79, 83, 86, 91], .02, { step: .22, duration: .8 }),
+  lamp: [noise(78, 90, .3, .02, 0, 1, .05), ...bell([81, 88], .018, { step: .15, duration: .5 })],
+  scratch: [0, .22, .4, .72].map((at, i) => noise(82 + i * 2, 78, .13, .018, at, 2.4, .01)),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
