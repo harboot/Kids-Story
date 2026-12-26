@@ -2,6 +2,7 @@ import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
+import { canWarmModules, createStoryPreloader, recentStory } from './core/story-preloader.js';
 import { initLanguage, t, translatePage } from './core/i18n.js';
 
 const loadThree = () => import('./vendor/three.module.min.js');
@@ -169,8 +170,8 @@ export const stories = {
 
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
 
-export function startStory(root) {
-  return createStoryShell({ root, loadThree, stories });
+export function startStory(root, preloader) {
+  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader });
 }
 
 // Only actual story artwork belongs in the welcome slideshow. The shared
@@ -235,8 +236,9 @@ async function openStory() {
   initLanguage();
   translatePage(document);
   const stopSlideshow = startOpeningSlideshow(screen);
+  let registration;
   try {
-    await registerServiceWorker({ root });
+    registration = await registerServiceWorker({ root });
   } catch (error) {
     console.warn('Offline mode is unavailable', error);
   }
@@ -244,6 +246,16 @@ async function openStory() {
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
   const enter = screen?.querySelector('#startup-enter');
+  const preloader = createStoryPreloader({ stories, loadThree,
+    canWarm: kind => canWarmModules(kind, { registration }) });
+  const linked = new URL(location.href).searchParams.get('story');
+  const target = Object.hasOwn(stories, linked) ? linked : recentStory(stories);
+  const warmWelcome = () => preloader.warm(target ? [target] : [], { three: true });
+  // Start after the release check, while the reader waits on the branded welcome.
+  // This never delays Start Reading and is skipped if the install is still running.
+  warmWelcome();
+  document.addEventListener('visibilitychange', warmWelcome);
+  navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
   if (status) status.textContent = t('startup.ready');
   status?.removeAttribute('data-i18n');
   if (progress) progress.hidden = true;
@@ -252,10 +264,13 @@ async function openStory() {
     enter.focus({ preventScroll: true });
     await new Promise(resolve => enter.addEventListener('click', resolve, { once: true }));
   }
+  document.removeEventListener('visibilitychange', warmWelcome);
+  navigator.serviceWorker?.removeEventListener('controllerchange', warmWelcome);
+  preloader.pause();
   stopSlideshow();
   screen?.remove();
   root.inert = false;
-  return startStory(root);
+  return startStory(root, preloader);
 }
 
 if (root) openStory().then(shell => { globalThis.kidsStory = shell; }).catch(error => {

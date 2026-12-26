@@ -18,6 +18,7 @@ import { createSceneBadge } from './scene-badge.js';
 import { createDroneView } from './drone-view.js';
 import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
+import { recentStory, rememberStory, visibleStoryIds } from './story-preloader.js';
 import { createDisplayRecovery } from './display-recovery.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { createLanguageMenu } from './language-menu.js';
@@ -30,7 +31,7 @@ const KEY_TURN = Math.PI / 8;
  * one story, one scene at a time, with finger-drag rotation and tap reactions.
  * Works in landscape and portrait.
  */
-export async function createStoryShell({ root, loadThree, stories }) {
+export async function createStoryShell({ root, loadThree, stories, preloader }) {
   const $ = selector => root.querySelector(selector);
   initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
@@ -423,7 +424,8 @@ export async function createStoryShell({ root, loadThree, stories }) {
   }
 
   async function openStory(id, sceneId = null) {
-    if (ar.busy || !stories[id]) return false;
+    if (ar.busy || !Object.hasOwn(stories, id)) return false;
+    preloader?.pause();
     picker.close();
     if (id === storyId) return true;
     const request = loading = {};
@@ -431,7 +433,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     notice.hidden = false;
     notice.textContent = t('story.opening');
     try {
-      const definition = (await stories[id].loadModule()).default;
+      const definition = (await (preloader ? preloader.loadStory(id) : stories[id].loadModule())).default;
       if (request !== loading) return false;
       const { sceneFactories } = definition.load();
       if (!Array.isArray(sceneFactories) || sceneFactories.length !== definition.scenes.length)
@@ -443,12 +445,14 @@ export async function createStoryShell({ root, loadThree, stories }) {
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
       manager.mount(sceneFactories, Math.max(0, requested));
       if (!active) return false;
+      rememberStory(id);
       root.dataset.state = 'playing';
       notice.hidden = true;
       audio.setPlaying(!document.hidden);
       if (!frameId) frameId = requestAnimationFrame(frame);
       return true;
     } catch (error) {
+      if (request !== loading) return false;
       console.error(error);
       fail(t('story.failed'));
       return false;
@@ -497,9 +501,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
     poseCamera();
   }
 
+  function warmGallery(preferred = null) {
+    if (!preloader || !picker.open || document.hidden || root.dataset.state === 'loading') { preloader?.pause(); return; }
+    const visible = visibleStoryIds(pickerList);
+    preloader.warm([preferred, storyId === null ? recentStory(stories) : null, ...visible].filter(id => id && id !== storyId));
+  }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
+    onRender: () => warmGallery(),
   });
   const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
@@ -525,6 +535,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
     taps.cancel();
     picker.showModal();
     (focus ?? $('#category-next')).focus();
+    warmGallery();
   }
   if (drone) {
     const selecting = () => Boolean(active && !active.reading && drone.mapping && !fade.active && !picker.open && root.dataset.state === 'playing');
@@ -559,6 +570,15 @@ export async function createStoryShell({ root, loadThree, stories }) {
   // Music and sounds pause while the page is hidden.
   document.addEventListener('visibilitychange', () => audio.setPlaying(!ar.busy && !document.hidden && root.dataset.state === 'playing'));
 
+  // Category changes, scroll and actual focus/hover replace (not append to)
+  // the idle queue. A playing story never starts a speculative load.
+  pickerList.addEventListener('scroll', () => warmGallery(), { passive: true });
+  pickerList.addEventListener('focusin', event => warmGallery(event.target.closest?.('[data-story]')?.dataset.story));
+  pickerList.addEventListener('pointerover', event => {
+    if (event.pointerType === 'mouse') warmGallery(event.target.closest?.('[data-story]')?.dataset.story);
+  });
+  picker.addEventListener('close', () => { if (!picker.open) preloader?.pause(); });
+  document.addEventListener('visibilitychange', () => warmGallery());
   picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
   pickerClose.addEventListener('click', () => picker.close());
   chooseButton.addEventListener('click', openPicker);
@@ -599,7 +619,7 @@ export async function createStoryShell({ root, loadThree, stories }) {
 
   // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker and resume the linked scene.
   const linked = url.searchParams.get('story');
-  if (stories[linked]) await openStory(linked, url.searchParams.get('scene'));
+  if (Object.hasOwn(stories, linked)) await openStory(linked, url.searchParams.get('scene'));
   else { notice.hidden = true; openPicker(); }
 
   return {

@@ -60,8 +60,8 @@ export function renderStoryList(list, { stories, current, select, category = 'al
 
 
 // One session-local category selection, starting at All Stories and wrapping
-// in both directions. No scene or story is loaded until its card is clicked.
-export function createStoryGallery({ list, previous, next, label, stories, current, select }) {
+// in both directions. Only a card click opens a story; rendering can suggest module preloads.
+export function createStoryGallery({ list, previous, next, label, stories, current, select, onRender = () => {} }) {
   let index = 0;
   function render() {
     const category = STORY_CATEGORIES[index];
@@ -69,6 +69,7 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
     label.dataset.category = category.id;
     const focus = renderStoryList(list, { stories, current: current(), select, category: category.id });
     list.scrollTop = 0;
+    onRender();
     return focus;
   }
   function advance(delta) {

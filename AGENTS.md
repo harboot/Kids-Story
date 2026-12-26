@@ -154,6 +154,19 @@ code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 
+## Intelligent module preloading
+
+After the startup release check, warm Three.js first and the deep-linked or last
+successfully opened story while waiting for Start Reading. In Choose Story, warm the
+focused/hovered and visible cards (last story remains a priority on first entry).
+`core/story-preloader.js` shares import promises with foreground selections, limits
+speculation to one job at a time and three stories per page session, and cancels pending
+idle work when leaving the picker or hiding the page (user, 2026-12-26). Do not start
+speculation while installing/updating, without an active service worker, in data-saver
+or 2G mode; devices with at most 2 GB reported RAM only warm Three.js. Never build a
+scene, render music or allocate GPU resources in the preloader. In-flight imports cannot
+be cancelled; failures are silent and foreground imports remain available.
+
 ## Production bundling
 
 Every deploy mode runs `node scripts/bundle-site.mjs "$site"` on the disposable
