@@ -69,6 +69,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Loggia di Florence, sekitar 1503: Lisa duduk, pemain lute, pelawak; musik dan pelawak dari Vasari. Potret rancangan sendiri, bukan salinan.
 - `loggia.js`, `portrait.js` (`painted`, `smile`). Lisa `seated`, tangan terlipat (`draw` .7).
 
+### Scene 9: The Great Bird (`great-bird`)
+
+- Puncak Monte Ceceri, pagi berangin, sekitar 1505; Florence di lembah. Melepas burung dari sangkar: kisah Vasari.
+- `hilltop.js` (`createHilltop`, `createHilltopFriends`: `free`, `flap`); memakai `kite.js` dan `sky.js` dari scene 1.
+
 ## Belum dikerjakan
 
-- Scene 9 sampai 10, halaman Cerita Lengkap, dan AR.
+- Scene 10, halaman Cerita Lengkap, dan AR.
