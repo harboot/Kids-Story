@@ -481,12 +481,12 @@ test('drone: it flies over the hills without touching anything and the box reach
   loader.unload();
 });
 
-test('drone AR: it takes off, drops the box by parachute and lands', () => {
-  const { object, update } = createDroneAR({ THREE }), drone = object.getObjectByName('AR flyer'), box = object.getObjectByName('AR parcel');
-  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+test('drone AR: the drone alone takes off and lands', () => {
+  const { object, update } = createDroneAR({ THREE }), drone = object.getObjectByName('AR flyer');
+  object.traverse(node => assert.ok(!/hit area|parcel|parachute/.test(node.name), node.name));
   let high = 0, last = drone.position.clone();
   for (let i = 0; i < AR_DRONE_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(drone.position.distanceTo(last) < .2); last = drone.position.clone(); high = Math.max(high, drone.position.y); }
-  assert.ok(high > 2 && drone.position.y < .1 && !box.visible);
+  assert.ok(high > 2 && drone.position.y < .1);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`friend: the cameras stay at the bus stop (scale ${scale})`, () => {

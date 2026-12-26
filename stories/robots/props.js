@@ -16,7 +16,9 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export function createKit(THREE, scene) {
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, matte, box, round } = kit;
   const cache = new Map(), shared = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
+  const smooth = new THREE.SphereGeometry(1, 20, 14);
   const shapes = object => ({
+    orb: (tint, x, y, z, a, b = a, c = a) => mesh(smooth, matte(tint), x, y, z, a, b, c, object), // a finer ball
     box: (tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, object),
     ball: (tint, x, y, z, a, b = a, c = a) => mesh(round, matte(tint), x, y, z, a, b, c, object),
     pipe: (tint, x, y, z, top, bottom, height, sides = 12) => mesh(shared(`p${top}/${bottom}/${height}/${sides}`, () => new THREE.CylinderGeometry(top, bottom, height, sides)), matte(tint), x, y, z, 1, 1, 1, object),
