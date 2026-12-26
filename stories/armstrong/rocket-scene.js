@@ -18,7 +18,7 @@ import { createPerson } from './people.js';
 import { ROCKET, createCarrier, createRocketPlane } from './rocket-plane.js';
 import { DESERT_FOLK } from './visitors.js';
 
-// Scene 4, "The Rocket Plane" (1960-1962): the big plane carries the black rocket plane up, lets it
+// Scene 4, "The Rocket Plane" (1960-1962): the big plane carries the rocket plane up, lets it
 // go, and Neil climbs so high that the sky turns dark and the stars come out; then he glides down to
 // the dry lake, steps out and waves. Every tap on Neil is the next game: the big plane flies over,
 // he remembers the dark sky, and the Moon winks.
@@ -104,12 +104,12 @@ export function createRocketScene({ THREE, scene, audio, reducedMotion = () => f
   /** Both planes at second t of the opening. */
   function place(t) {
     const p = rocketAt(t), c = carrierAt(t);
-    rocket.object.position.set(p.x, p.y, p.z); rocket.object.rotation.set(-pitchAt(t) * (t > S.drop && t < S.fly[1] ? 1 : 0), p.yaw, -p.lean);
+    rocket.gear = t > S.fly[1] - 1.6; rocket.object.position.set(p.x, p.y, p.z); rocket.object.rotation.set(-pitchAt(t) * (t > S.drop && t < S.fly[1] ? 1 : 0), p.yaw, -p.lean);
     carrier.object.position.set(c.x, c.y, c.z); carrier.object.rotation.set(0, c.yaw, 0);
     carrier.object.visible = t < S.drop + 3.2;
   }
   /** The big plane far away and out of sight, the rocket plane parked. */
-  function park() { place(S.fly[1]); carrier.object.visible = false; rocket.aboard = false; rocket.fire = 0; rocket.object.position.y = round(1).y; }
+  function park() { place(S.fly[1]); carrier.object.visible = false; rocket.aboard = false; rocket.gear = true; rocket.fire = 0; rocket.object.position.y = round(1).y; }
   function calm() { park(); sky.set(0); neil.object.visible = true; resetTravel(neil.travel); neil.update(0); friends.state.moon = 0; }
 
   function opening(t, dt) {
@@ -143,7 +143,7 @@ export function createRocketScene({ THREE, scene, audio, reducedMotion = () => f
       carrier.object.visible = u > 0 && u < 1;
       carrier.object.position.set(at.x, at.y, at.z); carrier.object.rotation.set(0, Math.PI / 2, .03 * Math.sin(n * 3));
       const [x, y, z] = offset(Math.PI / 2, ROCKET.mount);
-      if (carrier.object.visible) { rocket.object.position.set(at.x + x, at.y + y, at.z + z); rocket.object.rotation.set(0, Math.PI / 2, 0); rocket.aboard = false; } else park();
+      if (carrier.object.visible) { rocket.object.position.set(at.x + x, at.y + y, at.z + z); rocket.object.rotation.set(0, Math.PI / 2, 0); rocket.aboard = false; rocket.gear = false; } else park();
       Object.assign(travel, { yaw: L.neil.yaw + (Math.PI - L.neil.yaw) * back(I.turn), wave: hold(n, I.wave, .7) });
       if (trick.passed(I.fly[0])) sound('jet');
       if (trick.passed(3.4)) sound('whoosh');

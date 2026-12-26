@@ -51,9 +51,9 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ### Scene 4: The Rocket Plane (`rocket-plane`)
 
-- 1960-1962, danau kering di California: pesawat besar membawa pesawat roket hitam di bawah sayap, lalu melepasnya. Pesawat roket mendarat dengan luncuran di danau (tanpa nama atau nomor).
+- 1960-1962, danau kering di California: pesawat besar membawa pesawat roket biru keabuan (pengguna 2026-12-26: jangan terlalu hitam) di bawah sayap, lalu melepasnya. Pesawat roket mendarat dengan luncuran di danau (tanpa nama atau nomor).
 - `rocketAt(t)` di `rocket-scene.js` = putaran `createRound` ditambah kenaikan roket; `darkAt` mengubah tinggi menjadi gelapnya langit (`createAltitudeSky` di `mojave.js`, bukan `createSky` scene 1).
-- Selama menggantung, kamera melihat sedikit dari bawah dan gondola mesin dipasang tinggi, supaya Neil tidak pernah tertutup.
+- Selama menggantung, kamera melihat sedikit dari bawah dan keempat mesin dipasang jauh di ujung sayap, supaya Neil tidak pernah tertutup. Roda pesawat roket (`Rocket gear`) masuk selama terbang.
 - Pesawat roket tidak bisa lepas landas sendiri: permainan `carrier` menampilkan keduanya terbang lewat.
 
 ### Scene 5: The Spinning Spaceship (`gemini`)
