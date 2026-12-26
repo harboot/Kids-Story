@@ -80,6 +80,12 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - `orangutan.js` — `lift` (payung daun), `reach` (bergelantung), `wave`, `peek` (bayi muncul).
 - `river.js` — air gambut cokelat, dermaga, pohon besar, bekantan, rumah, `rain`, dan `flight` (burung enggang lewat).
 
+### Scene 6: Bali: The Kecak Dance (`bali`)
+
+- Kecak: paduan suara laki-laki duduk melingkar, kain poleng, tanpa alat musik; Hanoman dari Ramayana.
+- `kecak.js` — penari lingkaran dibuat instanced (`sing`, `up`, `wave`), jadi tidak punya sendi; lingkaran terbuka ke arah pembaca.
+- `hanuman.js` — `leap`, `spin` (salto). `temple.js` — teras pura, candi bentar, penjor, `sink` (matahari turun) dan `night`.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup, dan AR.
+- Scene 7 sampai 10, halaman penutup, dan AR.

@@ -38,6 +38,12 @@ const KARUNGUT = theme(4, [C, C, G, C, F, C, G, C],
 const FOREST = theme(4, [Am, F, C, G, Am, F, G, C],
   '76:2 81:2 | 77:3 72:1 | 76:1.5 79:.5 84:2 | 79:4 | 81:2 76 72 | 77:3 81:1 | 79 74 71 74 | 72:4');
 
+// Bali: interlocking voices and bright bronze, five notes, round and round.
+const CAK = theme(4, [Am, Am, Am, G, Am, Am, F, Am],
+  '69:.5 69:.5 72 69:.5 69:.5 72 | 76 72 69:2 | 69:.5 69:.5 72 76 72 | 71:3 -:1 | 77 76 72 69 | 72:.5 76:.5 72 69:2 | 72 77 76 72 | 69:3 -:1');
+const SENJA = theme(4, [C, G, Am, F, C, G, F, C],
+  '76:2 79:2 | 83:3 79:1 | 81:1.5 76:.5 72:2 | 77:4 | 79:2 76 72 | 74:3 79:1 | 81 77 76 74 | 72:4');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
@@ -49,6 +55,8 @@ const saron = (level = .26) => ({ instrument: 'saron', level, pan: -.3, pattern:
 const kenong = (level = .2) => ({ instrument: 'kenong', level, pan: .4, pattern: [[1.5, 2, .5, .8], [3.5, 1, .5]] });
 /** The garantung, a row of small gongs, rippling round the tune. */
 const garantung = (level = .24) => ({ instrument: 'garantung', level, pan: -.3, pattern: [[0, 0, .5], [.75, 2, .5, .7], [1.5, 1, .5, .8], [2, 3, .5], [2.75, 2, .5, .7], [3.5, 1, .5, .6]] });
+/** Voices that interlock: cak, cak, cak. */
+const cak = (level = .12) => ({ instrument: 'woodblock', level, pan: .1, hits: [0, 1, 2, 3].flatMap(beat => [[beat, 67, .5], [beat + .25, 72, .5, .6], [beat + .75, 67, .5, .8]]) });
 /** Clapping hands, and the palms on the thighs in between. */
 const hands = (level = .2) => ({ instrument: 'clap', level, pan: .15, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .7], [3, 60]] });
 const thighs = (level = .2) => ({ instrument: 'gandang', level, pan: -.2, hits: [[0, 48], [.5, 52, .5, .7], [1.5, 48, .5, .8], [3.5, 52, .5, .6]] });
@@ -88,5 +96,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('sulim', .5), kecapi(.22), second('strings', .14), bass(.38), gong(.24)),
     play(FOREST, lead('flute', .52), second('strings', .16), garantung(.16), bass(.4), gong(.28)),
     play(KARUNGUT, lead('hasapi', .8), lead('sulim', .28, right), garantung(.26), kendang(.2), bass(.42), gong()),
+  ] }),
+  bali: piece({ beat: .36, sections: [
+    play(CAK, lead('men', .8), cak(), bass(.3), gong(.24)),
+    play(DOOR, lead('sulim', .5), saron(.2), second('strings', .14), bass(.38), gong(.24)),
+    play(SENJA, lead('flute', .54), second('choir', .18), ripple('gender', .2), bass(.4), gong(.3)),
+    play(CAK, lead('men', .7), lead('saron', .34, right), cak(.14), kendang(.18), bass(.4), gong()),
   ] }),
 });

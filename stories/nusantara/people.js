@@ -72,6 +72,11 @@ export const LOOKS = Object.freeze({
   keeper: { name: 'Forest keeper', kind: 'ranger', height: 2.16, headSize: 1.16, skin: '#cc9066', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0x5a8a4a, bottom: 0x6a5238, iket: 0xd8402e, bag: 0x35343f, reactions: ['point', 'wave'] },
   riveraunt: { name: 'River aunt', kind: 'kebaya', height: 2.08, headSize: 1.18, skin: '#c48a60', hair: '#241612', hairStyle: 'bun', eyes: '#33201a', top: 0x35343f, batik: 0xa83a30, sash: 0xf2c03a, flower: 0xf2c03a, reactions: ['clap', 'wave'] },
   lintang: { name: 'Lintang', kind: 'child', height: 1.64, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0x2aa0a0, stripe: 0xfff0d8, skirt: 0xd8402e, bottom: 0xa83a30, reactions: ['clap', 'hop'] },
+  // Scene 6, the temple terrace in Bali: people in kebaya, and the temple priest in white.
+  balinese: { name: 'Balinese aunt', kind: 'kebaya', height: 2.08, headSize: 1.18, skin: '#c48a60', hair: '#241612', hairStyle: 'bun', eyes: '#33201a', top: 0xfff0d8, batik: 0x8a3a6a, sash: 0xf2c03a, flower: 0xffffff, reactions: ['clap', 'wave'] },
+  pemangku: { name: 'Temple priest', kind: 'pangsi', height: 2.16, headSize: 1.18, skin: '#a8704a', hair: '#e0dad2', hairStyle: 'short', eyes: '#3a2a24', top: 0xfaf6ee, bottom: 0xfaf6ee, sash: 0xf2c03a, iket: 0xfaf6ee, reactions: ['wave', 'clap'] },
+  made: { name: 'Made', kind: 'child', height: 1.68, headSize: 1.44, skin: '#b87a50', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0xfaf6ee, stripe: 0xf2c03a, bottom: 0x8a3a6a, reactions: ['cheer', 'clap'] },
+  komang: { name: 'Komang', kind: 'child', height: 1.62, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0xf08aa8, stripe: 0xffffff, skirt: 0xf2c03a, bottom: 0xd8882a, reactions: ['clap', 'hop'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 

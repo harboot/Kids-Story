@@ -6,6 +6,7 @@ import { ACEH_DANCES, ACEH_INTRO, ACEH_LAYOUT as A, ACEH_POSE, ACEH_STEPS as T, 
 import { BENGKULU_INTRO, BENGKULU_LAYOUT as B, BENGKULU_POSE, BENGKULU_STEPS as R, BENGKULU_STORIES, BIMO_SNIFF, bengkuluGround } from '../stories/nusantara/bengkulu-scene.js';
 import { BIMO_SHIVER, BROMO_INTRO, BROMO_LAYOUT as M, BROMO_POSE, BROMO_STEPS as Q, BROMO_STORIES, bromoSceneGround } from '../stories/nusantara/bromo-scene.js';
 import { BIMO_CALL, KALIMANTAN_INTRO, KALIMANTAN_LAYOUT as K, KALIMANTAN_POSE, KALIMANTAN_STEPS as U, KALIMANTAN_STORIES, kalimantanGround } from '../stories/nusantara/kalimantan-scene.js';
+import { BALI_INTRO, BALI_LAYOUT as V, BALI_POSE, BALI_STEPS as W, BALI_STORIES, BIMO_CAK, baliGround } from '../stories/nusantara/bali-scene.js';
 import { DOOR } from '../stories/nusantara/door.js';
 import story from '../stories/nusantara/index.js';
 import { MUSIC } from '../stories/nusantara/music.js';
@@ -14,13 +15,14 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 
 // "Nara's Island Journey" (stories/nusantara/SCENES.md). The heroes are children among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo|door|umah|coffee|coffee-pot|canang|pine|pony|rooster|rafflesia|waterfall|elephant|siamang|hornbill|dol-.|horse-.|edelweiss|jeep-.|temple|orangutan|baby|male|klotok|tree|bekantan|lily|kingfisher)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(door-.|cat|ball|house|giant-angklung|kendang|bamboo|kolecer|hen|fish|goat|buffalo|door|umah|coffee|coffee-pot|canang|pine|pony|rooster|rafflesia|waterfall|elephant|siamang|hornbill|dol-.|horse-.|edelweiss|jeep-.|temple|orangutan|baby|male|klotok|tree|bekantan|lily|kingfisher|kecak|hanuman|meru|frangipani-.|monkey|offering)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'west-java');
 checkColorMerge(story, 'aceh');
 checkColorMerge(story, 'bengkulu');
 checkColorMerge(story, 'bromo');
 checkColorMerge(story, 'kalimantan');
+checkColorMerge(story, 'bali');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story', () => assert.equal(storyMetadata.nusantara.category, 'learning'));
 
@@ -184,6 +186,29 @@ test('kalimantan: aboard and up the river, the baby peeks out, a leaf against th
   for (const [id, { plan, end }] of Object.entries(KALIMANTAN_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(3.4); if (id === 'swing') assert.ok(mum.position.distanceTo(perch) > 1.5); if (id === 'rain') assert.ok(leaf.visible); if (id === 'birds') assert.ok(find('Hornbill 1').visible); run(end); assert.ok(mum.position.distanceTo(perch) < .05 && !leaf.visible); }
   assert.equal(target('nara').cinematic(), KALIMANTAN_STORIES.swing.plan, 'and round again');
   target('bimo').onTap({}); run(BIMO_CALL.end + .5); assert.ok(home(bimo, K.bimo));
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`bali: the cameras clear the door, the singers and the shrines (scale ${scale})`, () => {
+  for (const plan of [BALI_INTRO, ...Object.values(BALI_STORIES).map(story => story.plan)]) assertCameraClear(plan, baliGround, 18, scale, BALI_POSE);
+});
+
+test('bali: the sun sets, the circle raises its hands and Hanuman leaps in; Nara’s taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 5), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const nara = find('Nara'), bimo = find('Bimo'), hero = find('Hanuman'), sun = find('Sun'), hands = find('Singer hands'), m = new THREE.Matrix4(), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  const height = () => { hands.getMatrixAt(0, m); return m.elements[13]; };
+  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  for (let play = 0; play < 2; play++) {
+    t = 0; to(3); assert.ok(!hero.visible && sun.position.y > 10); const rest = height();
+    to(7.6); assert.ok(height() > rest + .6, 'hands up'); to(10.3); assert.ok(hero.visible && hero.position.y > 1.5, 'in mid air');
+    to(W.settle + .8); assert.ok(sun.position.y < 3 && home(hero, V.hero) && Math.abs(hero.position.y) < .01 && home(nara, V.nara) && home(bimo, V.bimo) && Math.abs(height() - rest) < .1);
+    scene.reset();
+  }
+  t = 0; run(W.settle + 1);
+  for (const [id, { plan, end }] of Object.entries(BALI_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(id === 'flip' ? 1.75 : 3); if (id === 'flip') assert.ok(hero.position.y > 1.5); if (id === 'night') assert.ok(sun.position.y < -4); run(end); assert.ok(home(hero, V.hero) && sun.position.y > 0); }
+  assert.equal(target('nara').cinematic(), BALI_STORIES.wave.plan, 'and round again');
+  target('bimo').onTap({}); run(BIMO_CAK.end + .5); assert.ok(home(bimo, V.bimo));
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });
