@@ -1,7 +1,7 @@
 import { createPropSet, TAU } from './props.js';
 
 // The tappable things of the living room.
-export const SPOTS = Object.freeze({ jar: [4.5, .9], lamp: [-3.6, -4.9], plant: [4.4, -4.9], clock: [3.4, -6.05], chair: [2.1, -3.7], blocks: [-3.9, 2.9], ball: [3.8, 2.9] });
+export const SPOTS = Object.freeze({ jar: [6.3, 2.4], lamp: [-3.6, -4.9], plant: [6.3, -5.2], clock: [3.4, -6.05], chair: [1.8, -2.6], blocks: [.9, 5.1], ball: [5.6, 4.6] });
 
 export function createRoomFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;

@@ -22,13 +22,13 @@ export function createVacuumAR({ THREE }) {
   const object = new THREE.Group();
   object.name = 'AR Cleaning robot';
   const kit = createKit(THREE, object), figure = kit.group(object, 'AR robot floor'); // the robot's units, the floor at 0
-  const dock = createDock(THREE, figure, kit); dock.object.position.set(HOME[0], 0, HOME[1] - .35);
+  const dock = createDock(THREE, figure, kit); dock.object.position.set(HOME[0], 0, HOME[1] - 1.06);
   const robot = createVacuum(THREE, figure, kit, { hitArea: false });
   const crumbs = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xb8742e, flatShading: true }), AR_CRUMBS.length);
   crumbs.name = 'AR crumbs'; crumbs.frustumCulled = false; figure.add(crumbs);
   const dummy = new THREE.Object3D();
   const put = (i, size) => { const [x, z] = AR_CRUMBS[i]; dummy.position.set(x, .05, z); dummy.rotation.set(i, i * 2, 0); dummy.scale.set(size, size * .7, size); dummy.updateMatrix(); crumbs.setMatrixAt(i, dummy.matrix); crumbs.instanceMatrix.needsUpdate = true; };
-  createSoftShadow(THREE, figure, { radius: [1.1, .9], opacity: .45, x: HOME[0], y: .012, z: HOME[1] - .35, name: 'AR dock shadow' });
+  createSoftShadow(THREE, figure, { radius: [1.1, .9], opacity: .45, x: HOME[0], y: .012, z: HOME[1] - 1.06, name: 'AR dock shadow' });
   const shadow = createSoftShadow(THREE, figure, { radius: VACUUM.radius * 1.18, opacity: .6, y: .018, name: 'AR robot shadow' });
   const path = createPathMover(ROUND.map(([x, z]) => [x, 0, z])), eaten = new Array(AR_CRUMBS.length).fill(false);
   let clock = 0, heading = 0;

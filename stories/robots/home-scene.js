@@ -20,9 +20,11 @@ import { createDock, createVacuum } from './vacuum.js';
 // Scene 1, "The Cleaning Robot": Tobo wakes up, Raka's biscuit crumbles, Tobo tries his broom
 // and the crumbs fly everywhere, and the cleaning robot drives out and eats them all.
 export const HOME_LAYOUT = Object.freeze({
-  dock: Object.freeze({ x: -1.3, z: -2.7 }), rest: Object.freeze({ x: -1.3, z: -2.35 }),
-  tobo: Object.freeze({ x: -3.1, z: .9, yaw: .5 }), raka: Object.freeze({ x: 2.5, z: .3, yaw: -.45 }), cat: Object.freeze({ x: 3, z: -2, yaw: -.6 }),
+  dock: Object.freeze({ x: -2.4, z: -3.26 }), rest: Object.freeze({ x: -2.4, z: -2.2 }), // the dock's back panel is just behind the robot
+  tobo: Object.freeze({ x: 3.8, z: 2, yaw: -.5 }), raka: Object.freeze({ x: 2.3, z: 1.5, yaw: .25 }), cat: Object.freeze({ x: 6.15, y: 1.09, z: -1.6, yaw: -1.45 }),
 });
+/** Where the biscuit's crumbs land: on the floor in front of Tobo, under his broom. */
+export const HEAP = Object.freeze([2.7, 2.5]);
 const L = HOME_LAYOUT;
 export const HOME_STEPS = Object.freeze({ wake: [.4, 1.8], hello: [1.6, 2.8], drop: [2.9, 3.7], sweep: [4, 5.6], fly: [4.6, 5.7], start: [5.9, 6.6], drive: [6.6, 11.6], dock: [11.6, 12.4], cheer: [12, 13.2], settle: 13.9 });
 const S = HOME_STEPS;
@@ -34,19 +36,21 @@ export const homeGround = (x, z) => {
 export const HOME_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-2.9, 1.3, .8], angle: .35, distance: 4.6, height: 1.2 }, // Tobo wakes up
-    { t: 2.4, look: [-2.8, 1.3, .8], angle: .3, distance: 4.8, height: 1.3 },
-    { t: 3.6, look: [.2, .9, .2], angle: .05, distance: 7.4, height: 3 }, // a biscuit crumbles
-    { t: 5.4, look: [-.5, .9, .3], angle: .1, distance: 7.4, height: 3.2 }, // the broom makes it worse
-    { t: 6.6, look: [-1.2, .5, -2.1], angle: .1, distance: 4.8, height: 2.3 }, // who is waking up?
-    { t: 9, look: [-.3, .4, -.2], angle: -.15, distance: 6.6, height: 4.2 }, // round it goes
-    { t: 11.2, look: [-.5, .4, -.6], angle: .12, distance: 6.6, height: 3.8 },
-    { t: 12.9, look: [-.7, .8, -1.2], angle: .03, distance: 7.6, height: 3 },
+    { t: 0, look: [3.4, 1.3, 1.9], angle: -.35, distance: 4.8, height: 1.3 }, // Tobo wakes up beside Raka
+    { t: 2.4, look: [3.2, 1.3, 1.9], angle: -.3, distance: 5, height: 1.4 },
+    { t: 3.6, look: [2.8, .9, 2.2], angle: -.15, distance: 5.4, height: 2.3 }, // a biscuit crumbles
+    { t: 5.4, look: [1.4, .8, 1.8], angle: -.05, distance: 7, height: 3.2 }, // the broom makes it worse
+    { t: 6.6, look: [-2, .5, -1.8], angle: .15, distance: 5, height: 2.4 }, // who is waking up?
+    { t: 9, look: [-.6, .4, .6], angle: -.1, distance: 7, height: 4.4 }, // round it goes
+    { t: 11.2, look: [-1, .4, 0], angle: .15, distance: 6.8, height: 4 },
+    { t: 12.9, look: [-.2, .8, -.4], angle: .03, distance: 8.2, height: 3.4 },
   ],
 });
-// The robot's ways, on the floor as [x, 0, z]; `smooth` eases the whole way.
+// The robot's ways, on the floor as [x, 0, z]. None of them goes through anything
+// (tests/robots.test.mjs checks every frame).
 const way = points => createPathMover(points.map(([x, z]) => [x, 0, z]));
-const CLEAN = [[L.rest.x, L.rest.z], [-.6, -1], [.9, -.9], [1.1, .7], [-.2, 1.5], [-1.6, .8], [-1.4, -.3], [.1, -.1], [-.3, -1.3], [L.rest.x, L.rest.z]];
+const REST_AT = [L.rest.x, L.rest.z];
+const CLEAN = [REST_AT, [-1.2, -1.2], [0, -.4], [.4, 1], [.2, 2.4], [-1.2, 2.3], [-2.5, 1.3], [-1.7, .2], [-.6, .8], [-1.4, -1], REST_AT];
 /** Where the crumbs land after Tobo's broom: all along the robot's round. */
 export const CRUMBS = Object.freeze(Array.from({ length: 32 }, (_, i) => {
   const at = 1.1 + i / 32 * (CLEAN.length - 3), n = Math.floor(at), k = at - n, [a, b] = [CLEAN[n], CLEAN[n + 1]];
@@ -58,29 +62,35 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['trail', 'chair', 'ed
   edge: Object.freeze({ end: 11, up: [.5, 4], look: [4, 6], down: [6, 10.2] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const PLAY_CINEMATICS = Object.freeze({
-  trail: view(8.5, { t: 1.8, look: [-.3, .4, -.4], angle: .1, distance: 6.6, height: 4.6 }, { t: 6.4, look: [-.3, .4, -.4], angle: -.2, distance: 6.6, height: 4.6 }),
-  chair: view(9.3, { t: 2, look: [1.4, .6, -3], angle: -.1, distance: 6.4, height: 3.6 }, { t: 7, look: [1.4, .6, -3], angle: .2, distance: 6.4, height: 3.6 }),
+  trail: view(8.5, { t: 1.8, look: [-.9, .4, .5], angle: .1, distance: 6.6, height: 4.6 }, { t: 6.4, look: [-.9, .4, .5], angle: -.2, distance: 6.6, height: 4.6 }),
+  chair: view(9.3, { t: 2, look: [1.4, .6, -2.6], angle: -.1, distance: 6.4, height: 3.6 }, { t: 7, look: [1.4, .6, -2.6], angle: .2, distance: 6.8, height: 4 }),
   edge: view(11.1, { t: 2.4, look: [-4.8, 1, -.4], angle: .55, distance: 5.6, height: 2.6 }, { t: 8.6, look: [-4.8, 1, -.8], angle: .7, distance: 5.6, height: 2.8 }),
 });
-// Miko's ride: the robot fetches her from just beside her cushion and brings her back there.
-const RIDE_STEPS = Object.freeze({ fetch: [0, 1.8], on: [1.8, 2.7], round: [2.7, 7], off: [7, 7.9], home: [7.9, 9.6] });
-const BESIDE = [L.cat.x - 1.3, L.cat.z + .7];
-const FETCH_WAY = way([[L.rest.x, L.rest.z], [.2, -1.5], BESIDE]);
-const RIDE_WAY = way([BESIDE, [1.2, .5], [-.2, .9], [-1.5, 0], [-.8, -1.2], [.4, -.6], BESIDE]);
-const [cx, cz] = SPOTS.chair;
+// Miko's ride: the robot fetches her from beside the sofa and brings her back there.
+const RIDE_STEPS = Object.freeze({ fetch: [0, 2.2], on: [2.2, 3.1], round: [3.1, 7.8], off: [7.8, 8.7], home: [8.7, 10.9] });
+const BESIDE = [4.2, -.8];
+const FETCH = [REST_AT, [-1.2, -1], [0, -.5], [2, -.45], BESIDE];
+const FETCH_WAY = way(FETCH);
+const RIDE_WAY = way([BESIDE, [2, -.45], [0, -.4], [-1.8, .4], [-2.4, 1.9], [-.8, 2.4], [.2, 1.1], [.2, -.3], [2, -.45], BESIDE]);
+const [cx, cz] = SPOTS.chair, AROUND = 2.35;
+const round = k => [cx - AROUND * Math.cos(k * Math.PI / 4), cz + AROUND * Math.sin(k * Math.PI / 4)]; // from its left, by the front
 const WAYS = Object.freeze({
   clean: way(CLEAN),
-  trail: way([[L.rest.x, L.rest.z], [-.2, -1.6], [1.2, -.6], [.7, .8], [-.4, .1], [-1.6, .9], [-2.3, -.3], [-1.4, -1.2], [L.rest.x, L.rest.z]]),
-  chair: way([[L.rest.x, L.rest.z], [0, -1.9], [cx - 1.5, cz + 1.7], [cx + 1.6, cz + 1.7], [cx + 2.1, cz], [cx + 1.3, cz - 1], [cx - 1, cz - 1], [cx - 2, cz + .2], [cx - 1.6, cz + 1.4], [-.4, -1.6], [L.rest.x, L.rest.z]]),
-  up: way([[L.rest.x, L.rest.z], [-2.6, -.6], [-3.6, 2.4], [-5.5, 3.4], [-5.8, 2], [-5.7, -.4], [-5.4, -1.6]]),
+  trail: way([REST_AT, [-.8, -1], [.2, .2], [.3, 1.8], [-1.3, 2.5], [-2.8, 1.5], [-2.2, -.1], [-.8, -.4], REST_AT]),
+  chair: way([REST_AT, [-1, -1.7], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(round), [-1, -1.7], REST_AT]),
+  up: way([REST_AT, [-2.8, 0], [-2.8, 3.9], [-3.6, 4.4], [-5.75, 4.3], [-5.75, 2], [-5.75, -1.6]]),
 });
-/** The deck's height and the nose's lift under the robot at [x, z]. */
-function ramp(x, z) {
+/** The floor's height at [x, z]: flat, but for the ramp and the deck on the left. */
+export function floorAt(x, z) {
   const { right, front, ramp: foot, height, back } = DECK;
-  if (x > right + .2 || z > foot + .5 || z < back) return [0, 0];
-  return [height * clamp01((foot - z) / (foot - front)), 0];
+  return x > right || z > foot || z < back ? 0 : height * clamp01((foot - z) / (foot - front));
 }
-export const EDGE_STOP = Object.freeze([-5.4, -1.6]);
+/** The robot's height and the lift of its nose, from the floor under its front and back. */
+export function stand(x, z, yaw) {
+  const reach = .9, dx = Math.sin(yaw) * reach, dz = Math.cos(yaw) * reach, front = floorAt(x + dx, z + dz), back = floorAt(x - dx, z - dz);
+  return { y: Math.max((front + back) / 2, floorAt(x, z)), tip: Math.atan2(front - back, 2 * reach) };
+}
+export const EDGE_STOP = Object.freeze([-5.75, -1.6]);
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
@@ -89,7 +99,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const sound = createStorySound(audio);
   createRoom(THREE, scene, kit);
   const friends = createRoomFriends(THREE, scene, kit, { sound });
-  const dock = createDock(THREE, scene, kit); dock.object.position.set(L.dock.x, 0, L.dock.z - .35);
+  const dock = createDock(THREE, scene, kit); dock.object.position.set(L.dock.x, 0, L.dock.z);
   const robot = createVacuum(THREE, scene, kit), tobo = createTobo(THREE, scene, kit, L.tobo), raka = createRaka(THREE, scene, kit, L.raka), cat = createCat(THREE, scene, kit, L.cat);
   const sparkles = createSparkles(THREE, scene, { count: 80 });
   const crumbs = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xb8742e, flatShading: true }), CRUMBS.length);
@@ -98,12 +108,12 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   b.pipe(0xd89a52, 0, 0, 0, .26, .26, .09, 14).rotation.x = Math.PI / 2; for (const [x, y] of [[-.09, .07], [.08, .09], [.02, -.08]]) b.ball(0x5a3420, x, y, .05, .038);
 
   const dummy = new THREE.Object3D(), eaten = new Array(CRUMBS.length).fill(false);
-  const HAND = [L.raka.x - .65, 1.25, L.raka.z + .5], FALL = [1.4, .9];
+  const HAND = [L.raka.x - .18, 1.25, L.raka.z + .6];
   const putCrumb = (i, x, y, z, size) => { dummy.position.set(x, y, z); dummy.rotation.set(i, i * 2, 0); dummy.scale.set(size, size * .7, size); dummy.updateMatrix(); crumbs.setMatrixAt(i, dummy.matrix); crumbs.instanceMatrix.needsUpdate = true; };
   /** `drop` 0..1: from the biscuit to a heap; `fly` 0..1: swept from the heap to all over the floor. */
   function scatter(drop, fly) {
     CRUMBS.forEach(([x, z], i) => {
-      const hx = FALL[0] + .5 * Math.sin(i * 2.4) * ((i % 5) / 5), hz = FALL[1] + .5 * Math.cos(i * 2.4) * ((i % 5) / 5);
+      const hx = HEAP[0] + .5 * Math.sin(i * 2.4) * ((i % 5) / 5), hz = HEAP[1] + .5 * Math.cos(i * 2.4) * ((i % 5) / 5);
       const d = clamp01(drop * 1.5 - (i % 8) / 16), f = smooth(clamp01(fly * 1.4 - (i % 6) / 15));
       const px = f > 0 ? lerp(hx, x, f) : lerp(HAND[0], hx, d), pz = f > 0 ? lerp(hz, z, f) : lerp(HAND[2], hz, d);
       const py = f > 0 ? .06 + 4 * f * (1 - f) * (1 + (i % 4) * .3) : .06 + (HAND[1] - .06) * (1 - d * d);
@@ -152,8 +162,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   function drive(path, u, dt, extra = {}, backwards = false) {
     const at = path.progress(smooth(clamp01(u))), [x, , z] = at.position, moving = u > 0 && u < .995;
     heading = turnToward(heading, moving ? at.yaw + (backwards ? Math.PI : 0) : 0, dt, 5);
-    const [y] = ramp(x, z);
-    robot.set({ x, y, z, yaw: heading, run: moving ? 1 : 0, ...extra });
+    robot.set({ x, z, yaw: heading, run: moving ? 1 : 0, ...stand(x, z, heading), ...extra });
   }
 
   function opening(t, dt) {
@@ -200,10 +209,8 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     } else { // up the ramp, stop at the edge, and safely back
       const look = hold(n, I.look, .3);
       if (n < I.look[0]) drive(WAYS.up, span(n, I.up), dt);
-      else if (n < I.down[0]) { heading = turnToward(heading, Math.PI / 2, dt, 3); const reach = .35 * hold(n, [I.look[0] + .6, I.look[1] - .9], .4); robot.set({ x: EDGE_STOP[0] + reach, y: DECK.height, z: EDGE_STOP[1], yaw: heading, alert: look > .5 ? 1 : 0, run: reach > .02 && reach < .33 ? .4 : 0 }); }
+      else if (n < I.down[0]) { heading = turnToward(heading, Math.PI / 2, dt, 3); const reach = .3 * hold(n, [I.look[0] + .6, I.look[1] - .9], .4); robot.set({ x: EDGE_STOP[0] + reach, y: DECK.height, z: EDGE_STOP[1], yaw: heading, alert: look > .5 ? 1 : 0, run: reach > .02 && reach < .28 ? .4 : 0 }); }
       else drive(WAYS.up, 1 - span(n, I.down), dt, { joy: hold(n, [8.6, 10.2], .4) });
-      const rise = robot.pose.z, slope = robot.pose.x < DECK.right && rise > DECK.front && rise < DECK.ramp ? Math.atan2(DECK.height, DECK.ramp - DECK.front) : 0;
-      robot.pose.tip = slope * -Math.cos(robot.pose.yaw); // its nose follows the ramp
       raka.set({ point: look, cheer: hold(n, [9.2, 10.6], .5) }); tobo.set({ wave: hold(n, [7, 9.4], .6), dizzy: look });
       if (play.passed(.3) || play.passed(6.3)) sound('whirr');
       if (play.passed(I.look[0] + .5)) sound('alert');
@@ -213,7 +220,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
 
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), ct = catTap.step(d);
-    let catAt = [L.cat.x, 0, L.cat.z, L.cat.yaw];
+    let catAt = [L.cat.x, L.cat.y, L.cat.z, L.cat.yaw];
     if (!clock.settled) opening(t, d);
     else if (play.update(d) >= 0 && play.active) work(play.t, d);
     else {
@@ -225,7 +232,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
         else if (n < R.off[1]) drive(RIDE_WAY, span(n, R.round), d, { joy: hold(n, [3, 6], .4) });
         else drive(FETCH_WAY, 1 - span(n, R.home), d);
         const r = robot.pose, turn = Math.atan2(Math.sin(r.yaw - L.cat.yaw), Math.cos(r.yaw - L.cat.yaw));
-        catAt = [lerp(L.cat.x, r.x, on), .66 * on + 1.1 * Math.sin(Math.PI * on), lerp(L.cat.z, r.z, on), L.cat.yaw + turn * on];
+        catAt = [lerp(L.cat.x, r.x, on), lerp(L.cat.y, .66, on) + 1.1 * Math.sin(Math.PI * on), lerp(L.cat.z, r.z, on), L.cat.yaw + turn * on];
         if (ride.passed(.2) || ride.passed(R.round[0])) sound('whirr');
       } else robot.set({ x: L.rest.x, z: L.rest.z, charge: 1 });
     }

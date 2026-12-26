@@ -66,7 +66,8 @@ export function createVacuum(THREE, parent, kit, { name = 'Vacuum robot', hitAre
 
   // Two side brushes: three arms of bristles each.
   const brushes = [-1, 1].map(side => {
-    const brush = group(object, 'Vacuum brush', side * .82, .07, .82), b = shapes(brush);
+    const brush = group(object, 'Vacuum brush', side * .74, .07, .74), b = shapes(brush);
+    brush.scale.setScalar(.65); // short bristles: they stay close to the body
     b.pipe(DARK, 0, .03, 0, .09, .11, .08, 10);
     for (let i = 0; i < 3; i++) {
       const arm = group(brush, 'Vacuum brush arm', 0, 0, 0, i / 3 * TAU), a = shapes(arm);
