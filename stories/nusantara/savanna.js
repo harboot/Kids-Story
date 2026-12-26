@@ -16,7 +16,7 @@ export const wet = (x, z) => x > SAVANNA.bay[0] && z < SAVANNA.bay[1] || z < -52
 const HILLS = Object.freeze([[-27, -13, 9, 7, 0], [-33, -36, 12, 12, 2], [-9, -29, 7, 6.5, 1], [-3, -30, 6, 5, 0], [3, -27, 6.5, 6, 0], [9, -40, 8, 8, 1], [4, -60, 10, 9, 1], [-14, -41, 9, 9, 0],
   [31, -22, 8, 7, 0], [33, -45, 12, 14, 2], [26, -50, 9, 9, 1], [-31, 1, 8, 5, 1], [-26, -50, 11, 10, 1], [-7, -18, 4, 2.6, 0], [46, -34, 9, 8, 0]].map(spot => Object.freeze(spot)));
 /** Where the dragons of the island lie, walk and wrestle, [x, z, radius]: kept free of plants. */
-export const DENS = Object.freeze([[6.8, 1, 2.4], [-9.4, -10.4, 2.2], [-1, -13.6, 3.8], [-9, -14.6, 3.2], [8.4, -7, 2]].map(spot => Object.freeze(spot)));
+export const DENS = Object.freeze([[6.8, 1.2, 2.6], [-6.6, -10.6, 2.8], [-.6, -13.4, 3.8], [-9, -14.6, 3.2], [11.8, -5.8, 2.4], [7, -5.6, 2.8]].map(spot => Object.freeze(spot)));
 export function savannaGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
   if (near(SAVANNA.tree, 2.6)) return 5;
@@ -57,7 +57,7 @@ export function createSavanna(THREE, scene, kit, { sound = () => {} } = {}) {
   }));
   prop('tamarind', 'Tamarind tree', SAVANNA.tree, 0, { y: 2.2, radius: 1.4 }, 'leaves', object => {
     mesh(drum(.3, .48, 2.9, 9), wood, 0, 1.45, 0, 1, 1, 1, object); for (const s of [-1, 1]) mesh(drum(.12, .2, 1.6), wood, s * .7, 2.9, 0, 1, 1, 1, object).rotation.z = -s * .9;
-    const crown = addGroup(THREE, object, 'Tamarind crown', 0, 3.6, -.2); for (const [x, y, z, r] of [[0, .3, 0, 1.3], [-1.3, -.1, .1, .95], [1.35, 0, 0, 1], [.3, .9, -.2, .9]]) mesh(round, leafy, x, y, z, r, r * .6, r, crown); for (let j = 0; j < 14; j++) mesh(drum(.045, .045, .34, 5), dark, 2 * hash2(j, 3) * 1.6 - 1.6, -.55 - .2 * hash2(j, 5), 1.2 * hash2(j, 7) - .4, 1, 1, 1, crown).rotation.z = hash2(j, 9) - .5;
+    const crown = addGroup(THREE, object, 'Tamarind crown', 0, 3.6, -.2); for (const [x, y, z, r] of [[0, .3, 0, 1.3], [-1.3, -.1, .1, .95], [1.35, 0, 0, 1], [.3, .9, -.2, .9]]) mesh(round, leafy, x, y, z, r, r * .6, r, crown); for (let j = 0; j < 14; j++) mesh(drum(.045, .045, .34, 5), dark, 2 * hash2(j, 3) * 1.6 - 1.6, -.22 - .14 * hash2(j, 5), 1.2 * hash2(j, 7) - .4, 1, 1, 1, crown).rotation.z = hash2(j, 9) - .5;
     return (amount, time, phase) => { crown.rotation.z = .015 * Math.sin(time * 1.2) + .05 * amount * Math.sin(phase); };
   });
   prop('hut', 'Ranger hut', SAVANNA.hut, .55, { y: 1.8, radius: 1.8 }, 'knock', object => {
@@ -101,6 +101,23 @@ export function createSavanna(THREE, scene, kit, { sound = () => {} } = {}) {
   scatter(90, 61, 56, -8, -46, (i, x, z) => { const h = .9 + 1.2 * hash2(i, 63); trunks.put(i, [x, 0, z], [.12, h, .12]); for (let k = 0; k < 3; k++) crowns.put(i * 3 + k, [x + (k - 1) * .42, h + (k === 1 ? .28 : 0), z + (k % 2) * .2], [.55, .36, .55], [0, i + k, 0]); });
   scatter(110, 71, 40, 6, -28, (i, x, z) => { const k = .12 + .4 * hash2(i, 73) ** 2; stones.put(i, [x, k * .3, z], [k * 1.3, k * .7, k], [0, i, .2]); });
   scatter(160, 81, 30, 6, -14, (i, x, z) => blooms.put(i, [x, .14 + .1 * hash2(i, 83), z], .06, [0, i, 0]));
+  // Forest all round (user, 2026-12-27): thick wherever the child can turn to, open only
+  // where the people stand and the dragons walk.
+  const boles = many('Forest trunks', new THREE.CylinderGeometry(.6, 1, 1, 7).translate(0, .5, 0), 0x6e4e32, 460), leaves = many('Forest crowns', new THREE.DodecahedronGeometry(1, 0), 0x3f6a2a, 1380), young = many('Forest saplings', new THREE.DodecahedronGeometry(1, 0), 0x5c8c34, 420);
+  const open = (x, z) => {
+    const dx = x + 2.85, dz = z + 1.29, ahead = dx * .92 - dz * .39, aside = dx * .39 + dz * .92; // from where the child stands
+    return Math.hypot(dx, dz) < 4.5 || ahead > -1 && ahead < 15 && Math.abs(aside) < 3.5 + ahead * .45 || Math.hypot(x + 6.8, z + 1.6) < 2.6 ||
+      wet(x, z) || shore(x, z) < 1.2 || DENS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + .4) || [SAVANNA.tree, SAVANNA.hut, ...SAVANNA.palms, ...SAVANNA.deer].some(([px, pz]) => Math.hypot(x - px, z - pz) < 2.8);
+  };
+  for (let i = 0, n = 0; n < 460 && i < 4000; i++) {
+    const a = hash2(i, 91) * TAU, r = 6 + 34 * Math.sqrt(hash2(i, 92)), x = Math.sin(a) * r - 2.85, z = Math.cos(a) * r - 1.29;
+    if (open(x, z)) continue;
+    const h = 1.6 + 2.2 * hash2(i, 93), w = .75 + .7 * hash2(i, 94);
+    boles.put(n, [x, 0, z], [.16, h, .16]);
+    for (let k = 0; k < 3; k++) leaves.put(n * 3 + k, [x + (k - 1) * w * .7, h + (k === 1 ? w * .55 : .1), z + (k % 2) * w * .35], [w, w * .7, w], [0, i + k, 0]);
+    n++;
+  }
+  scatter(420, 95, 66, 30, -30, (i, x, z) => { const k = .3 + .5 * hash2(i, 96); young.put(i, [x, k * .5, z], [k, open(x, z) ? .001 : k * .75, k], [0, i, 0]); });
   let time = 0;
   const savanna = {
     targets: [...props.targets, ...deer.map(one => one.target)], trot: 0,

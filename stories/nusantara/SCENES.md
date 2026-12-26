@@ -121,3 +121,5 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 - AR per scene, saat pengguna meminta (scene 1: `ar-angklung.js`; scene 2: `ar-saman.js`, tarian berulang dengan bunyi tepukan; scene 3: `ar-rafflesia.js`, mekar berulang, bisa diketuk; scene 4: `ar-bromo.js`, ketukan mengganti bentuk asap; scene 5: `ar-orangutan.js`, induk saja, tingkah lucu bergiliran; scene 6: `ar-hanuman.js`, Hanoman saja; scene 7 sampai 10: `ar-pinisi.js`, `ar-komodo.js`, `ar-jalur.js`, `ar-manta.js`, hal bersama di `ar-tap.js`). Tidak ada Cerita Lengkap.
 
+
+Scene 8 `komodo` is seen as a person standing at (-2.85, -1.29) (`KOMODO_EYE`, turns in place); everybody faces that spot. A forest is instanced round the clearing (`open` in savanna.js keeps the view and the dragon rounds free). All dragons walk; only the near ones carry full detail (`far` in komodo.js) to stay under 500k triangles.

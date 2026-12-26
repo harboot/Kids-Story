@@ -4,12 +4,13 @@ import { approach, createReaction } from './props.js';
 
 // A Komodo dragon: a low, heavy lizard on sprawling legs with a long tail and a yellow forked
 // tongue that tastes the air. It stands on y 0 facing +z. The young ones are spotted and climb.
-export function createKomodo(THREE, scene, kit, { id, name, x, z, yaw = 0, size = 1, young = false, sound = () => {} }) {
-  const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+export function createKomodo(THREE, scene, kit, { id, name, x, z, yaw = 0, size = 1, young = false, far = false, sound = () => {} }) {
+  const { mesh, box, round, matte } = kit, drum = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, far ? Math.min(n, 10) : n, far ? 1 : 2);
+  // The dragons seen only from afar carry plainer shapes and fewer scales.
   const hide = matte(young ? 0x7a8a4a : 0x7c7466), dim = matte(young ? 0x55662e : 0x5e574c), pale = matte(young ? 0xe8d860 : 0xa89c84), dark = matte(0x241c20), tongueSkin = matte(0xf2c030), claw = matte(0xd8cfc0);
   const object = addGroup(THREE, scene, name, x, 0, z, yaw); object.scale.setScalar(size); object.rotation.order = 'YXZ';
   const body = addGroup(THREE, object, `${name} body`, 0, .58, 0);
-  const ball = new THREE.IcosahedronGeometry(1, 2), bead = new THREE.DodecahedronGeometry(1, 0), deep = matte(young ? 0x3f4a22 : 0x4a443c), sandy = matte(young ? 0x9aa85a : 0x93887a);
+  const ball = new THREE.IcosahedronGeometry(1, far ? 1 : 2), barrel = new THREE.IcosahedronGeometry(1, far ? 2 : 3), bead = far ? new THREE.TetrahedronGeometry(1.2, 0) : new THREE.DodecahedronGeometry(1, 0), deep = matte(young ? 0x3f4a22 : 0x4a443c), sandy = matte(young ? 0x9aa85a : 0x93887a);
   const put = (geometry, material, x, y, z, sx, sy, sz, parent) => mesh(geometry, material, x, y, z, sx, sy, sz, parent);
   /** Rows of raised scales over the top half of an oval of radii (rx, ry, rz). */
   const scales = (parent, rx, ry, rz, rows, around, size, cy = 0, cz = 0) => {
@@ -19,15 +20,17 @@ export function createKomodo(THREE, scene, kit, { id, name, x, z, yaw = 0, size 
     }
   };
   // A barrel of a body, high at the shoulders and hips.
-  put(ball, hide, 0, 0, 0, .5, .36, .95, body); put(ball, pale, 0, -.13, .05, .42, .25, .82, body); put(ball, hide, 0, .03, .5, .46, .35, .42, body); put(ball, hide, 0, .02, -.52, .42, .32, .42, body);
-  scales(body, .5, .37, .95, 17, 11, .048);
+  put(barrel, hide, 0, 0, 0, .5, .36, .95, body); put(barrel, pale, 0, -.13, .05, .42, .25, .82, body); put(barrel, hide, 0, .03, .5, .46, .35, .42, body); put(barrel, hide, 0, .02, -.52, .42, .32, .42, body);
+  scales(body, .5, .37, .95, 22, 15, .037);
   for (let i = 0; i < 13; i++) put(new THREE.ConeGeometry(.035, .07, 4), deep, 0, .36 + .02 * Math.sin(i * 1.7), -.72 + i * .12, 1, 1, 1.4, body);
   const neck = addGroup(THREE, body, `${name} neck`, 0, .06, .82); put(drum(.2, .3, .62, 12), hide, 0, .1, .2, 1, 1, 1, neck).rotation.x = 1.2;
-  for (let i = 0; i < 4; i++) put(new THREE.TorusGeometry(.265 - i * .022, .034, 5, 16), i % 2 ? dim : hide, 0, .03 + i * .055, .03 + i * .14, 1, 1, 1, neck).rotation.x = -.37;
+  // Loose folds and small scales along the neck.
+  for (let i = 0; i < 5; i++) for (let j = -3; j <= 3; j++) { const a = j * .38, r = .27 - i * .021; put(bead, [hide, dim, sandy][(i + j + 6) % 3], Math.sin(a) * r, .02 + i * .045 + Math.cos(a) * r * .9, .02 + i * .115, .034, .022, .045, neck).rotation.z = -a; }
   put(ball, pale, 0, -.08, .2, .17, .14, .34, neck);
   const head = addGroup(THREE, neck, `${name} head`, 0, .22, .5);
-  put(ball, hide, 0, 0, .14, .24, .16, .35, head); put(ball, hide, 0, 0, .42, .17, .115, .24, head); put(ball, sandy, 0, -.01, .6, .11, .075, .1, head); put(ball, pale, 0, -.095, .26, .19, .075, .38, head); put(box, dim, 0, .14, .34, .13, .03, .34, head);
-  scales(head, .25, .17, .34, 6, 7, .026, 0, .14);
+  put(barrel, hide, 0, 0, .14, .24, .16, .35, head); put(ball, hide, 0, 0, .42, .17, .115, .24, head); put(ball, sandy, 0, -.01, .6, .11, .075, .1, head); put(ball, pale, 0, -.095, .26, .19, .075, .38, head); put(box, dim, 0, .14, .34, .13, .03, .34, head);
+  scales(head, .25, .17, .34, 9, 10, .02, 0, .14);
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) put(new THREE.ConeGeometry(.012, .035, 5).rotateX(Math.PI), claw, s * (.155 - i * .009), -.07, .28 + i * .048, 1, 1, 1, head);
   for (const s of [-1, 1]) {
     put(ball, sandy, s * .2, .075, .2, .075, .07, .09, head); put(ball, tongueSkin, s * .245, .08, .225, .034, .042, .046, head); put(ball, dark, s * .272, .08, .232, .014, .033, .02, head);
     put(ball, deep, s * .185, .15, .19, .095, .038, .15, head).rotation.z = -s * .35; put(ball, dark, s * .065, .045, .655, .03, .022, .03, head); put(ball, deep, s * .24, .015, -.03, .03, .055, .04, head);
@@ -37,7 +40,8 @@ export function createKomodo(THREE, scene, kit, { id, name, x, z, yaw = 0, size 
   const tail = []; let parent = addGroup(THREE, body, `${name} tail`, 0, -.02, -.82);
   for (let i = 0; i < 6; i++) {
     const seg = addGroup(THREE, parent, `${name} tail ${i}`, 0, i ? -.055 : 0, i ? -.34 : 0), r = .28 - i * .04;
-    put(drum(r, r - .04, .42, 10), i % 2 ? dim : hide, 0, 0, -.18, 1, 1, 1, seg).rotation.x = -Math.PI / 2;
+    put(drum(r - .042, r, .4, 18), i % 2 ? dim : hide, 0, 0, -.18, 1, 1, 1, seg).rotation.x = -Math.PI / 2; put(ball, i % 2 ? dim : hide, 0, 0, .01, r * .99, r * .99, r * .9, seg);
+    for (let k = 0; k < 4; k++) for (let j = -2; j <= 2; j++) { const a = j * .5, rr = r - .01 - k * .01; put(bead, (j + k) % 2 ? sandy : deep, Math.sin(a) * rr, Math.cos(a) * rr, -.04 - k * .095, .026, .015, .036, seg).rotation.z = -a; }
     for (let k = 0; k < 4; k++) { put(new THREE.ConeGeometry(.028, .07, 4), deep, 0, r * .95 - k * .01, -.03 - k * .1, 1, 1, 1.4, seg); for (const s of [-1, 1]) put(bead, k % 2 ? sandy : deep, s * r * .72, r * .6 - k * .008, -.05 - k * .1, .032, .02, .045, seg); }
     tail.push(seg); parent = seg;
   }

@@ -8,7 +8,6 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
-import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { createDragons } from './dragons.js';
 import { createKomodo } from './komodo.js';
@@ -22,21 +21,29 @@ import { DENS, SAVANNA, createSavanna, savannaGround } from './savanna.js';
 // hand says stop, and a real dragon walks past, tasting the air. The children watch from far
 // away, always beside the ranger.
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw });
+/** Where the child stands: a person's view (user, 2026-12-27), turning on the spot. */
+export const KOMODO_EYE = Object.freeze([-2.85, 1.7, -1.29]);
+const facing = (x, z) => at(x, z, Math.atan2(KOMODO_EYE[0] - x, KOMODO_EYE[2] - z)); // everybody looks our way
 export const KOMODO_LAYOUT = Object.freeze({
-  nara: at(-2.1, 1.5, .5), bimo: at(-.5, 1.8, .35), ranger: at(1.1, .7, .2), door: at(-6.8, -1.6, .75), aunt: at(-6, .9, 1.1), flo: at(-4.9, 2.2, .9),
-  hills: at(9.5, -6.5, -1.9), near: at(1.2, -2.7, -1.55), rest: at(4.6, -3.4, -.9),
+  nara: facing(1.07, -3.83), bimo: facing(1.9, -2.3), ranger: facing(3.05, -1.3), door: at(-6.8, -1.6, .75), aunt: facing(1.6, -5.9), flo: facing(.2, -4.9),
+  hills: at(11.4, -7.6, -.9), near: at(5.7, -2.6, -1.55), rest: at(7, -4.5, Math.PI / 2),
 });
-const L = KOMODO_LAYOUT, BABIES = [[-.34, 0], [.34, 1]];
+const L = KOMODO_LAYOUT;
+/** The slow round the big dragon walks from his resting place, `a` radians round it. */
+const patrol = a => ({ x: L.rest.x + 1.6 * Math.sin(a), z: L.rest.z + 1.3 * (Math.cos(a) - 1), yaw: Math.atan2(1.6 * Math.cos(a), -1.3 * Math.sin(a)) });
 export const komodoGround = (x, z) => {
   if (Math.hypot(x - L.door.x, z - L.door.z) < 1.15) return DOOR.top;
-  if (z > -6.8 && z < -1.2 && x > -.8 && x < 10.5) return 1.8; // the dragon, wherever he walks
+  if (z > -8.6 && z < -1.6 && x > 4.6 && x < 12) return 1.8; // the dragon, wherever he walks
   if (DENS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r)) return 1.8;
   for (const id of ['nara', 'bimo', 'ranger', 'aunt', 'flo']) if (Math.hypot(x - L[id].x, z - L[id].z) < .6) return 2.5;
   return savannaGround(x, z);
 };
-export const KOMODO_POSE = journeyPose([0, 1.7, -2.2], { orbitGround: komodoGround, back: 10.6 });
+export const KOMODO_POSE = Object.freeze({
+  position: KOMODO_EYE, target: Object.freeze([3.5, 1.2, -4]), rotateInPlace: true, lookUpLimit: 70, lookDownLimit: 40,
+  framing: Object.freeze({ verticalFov: 60, maxDistanceScale: 1 }),
+});
 export const KOMODO_STEPS = Object.freeze({
-  door: [.3, 1.2], open: [1.3, 4], nara: planArrival(L.door, L.nara, 1.4, 3, [[-4.6, 0, .2]]), bimo: planArrival(L.door, L.bimo, 2, 3.6, [[-4.6, 0, .2], [-3.4, 0, 2.7], [-1.8, 0, 2.8]]),
+  door: [.3, 1.2], open: [1.3, 4], nara: planArrival(L.door, L.nara, 1.4, 3, [[-4.6, 0, -3.2], [-1.6, 0, -4.2]]), bimo: planArrival(L.door, L.bimo, 2, 3.6, [[-4.6, 0, -2.6], [-1.4, 0, -2.9]]),
   prints: [3.6, 5.4], stop: [5, 7], come: [5.6, 9], taste: [9, 10.6], home: [10.6, 13], medal: [12.6, 13.3], settle: 14,
 });
 const S = KOMODO_STEPS;
@@ -44,16 +51,17 @@ export const KOMODO_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [-5.4, 1.8, -1.7], angle: .3, distance: 9, height: 2.8 }, // the door on the grass
-    { t: 2.8, look: [-2.8, 1.5, -.8], angle: .14, distance: 9.6, height: 2.6 },
-    { t: 4.6, look: [1.6, .4, -2], angle: -.06, distance: 8, height: 3.4 }, // big footprints
-    { t: 6.6, look: [3.6, 1, -3], angle: -.2, distance: 10, height: 2.4 }, // stop, and look
-    { t: 9.4, look: [.8, .9, -2.6], angle: .12, distance: 7.6, height: 1.8 }, // the dragon
-    { t: 12.4, look: [2.2, 1.2, -3.2], angle: -.06, distance: 11, height: 2.4 },
+    { t: 2.8, look: [-2.8, 1.5, -1.8], angle: .14, distance: 9.6, height: 2.6 },
+    { t: 4.6, look: [7, .4, -3], angle: -.06, distance: 8, height: 3.4 }, // big footprints
+    { t: 6.6, look: [6.4, 1, -3.4], angle: -.3, distance: 10, height: 2.4 }, // stop, and look
+    { t: 9.4, look: [5.7, .9, -2.8], angle: -.6, distance: 7.6, height: 1.8 }, // the dragon
+    { t: 11.6, look: [5, 1.2, -3.8], angle: -1, distance: 9, height: 2 },
+    { t: 13.9, look: [3.5, 1.2, -4], angle: -1.167, distance: 6.9, height: .5 }, // and home to where we stand
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const KOMODO_STORIES = Object.freeze({
-  spy: Object.freeze({ end: 7.4, plan: shot(7.6, [{ t: 1.8, look: [3.4, 1, -3.4], angle: -.42, distance: 5.4, height: 2.9 }, { t: 5.4, look: [3.4, 1, -3.4], angle: -.6, distance: 5.2, height: 2.9 }]) }),
+  spy: Object.freeze({ end: 7.4, plan: shot(7.6, [{ t: 1.8, look: [7, 1, -5.3], angle: -.7, distance: 5.6, height: 3.4 }, { t: 5.4, look: [7, 1, -5.3], angle: -.9, distance: 5.4, height: 3.4 }]) }),
   climb: Object.freeze({ end: 7.4, plan: shot(7.6, [{ t: 1.8, look: [-4, 1.9, -5.4], angle: .14, distance: 7, height: 2 }, { t: 5.4, look: [-4, 1.9, -5.4], angle: -.12, distance: 7, height: 2 }]) }),
   deer: Object.freeze({ end: 8, plan: shot(8.2, [{ t: 1.8, look: [1.2, 1.4, -8.6], angle: .12, distance: 10, height: 1.8 }, { t: 6, look: [3.6, 1.4, -8.6], angle: -.14, distance: 10, height: 1.8 }]) }),
 });
@@ -63,7 +71,7 @@ export const BIMO_HUSH = Object.freeze({ end: 4 });
 function createPrints(THREE, scene, kit) {
   const holder = addGroup(THREE, scene, 'Footprints'), count = 12;
   const pads = createInstances(THREE, holder, 'Print pads', new THREE.CircleGeometry(.17, 8).rotateX(-Math.PI / 2), lambert(THREE, 0x8a6a40), count), toes = createInstances(THREE, holder, 'Print toes', new THREE.BoxGeometry(.04, .01, .2), lambert(THREE, 0x8a6a40), count * 4);
-  const spots = Array.from({ length: count }, (_, i) => [5.6 - i * .46, .02, -2.1 + (i % 2) * .7]);
+  const spots = Array.from({ length: count }, (_, i) => [10.8 - i * .47, .02, -7 + i * .4 + (i % 2) * .7]);
   return { object: holder, show(u) { spots.forEach(([x, y, z], i) => { const k = u * count > i ? 1 : .001; pads.put(i, [x, y, z], k); for (let j = 0; j < 4; j++) { const a = -Math.PI / 2 + (j - 1.5) * .45; toes.put(i * 4 + j, [x + Math.sin(a) * .24, y, z + Math.cos(a) * .24], k, [0, a, 0]); } }); } };
 }
 
@@ -74,7 +82,7 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   const savanna = createSavanna(THREE, scene, kit, { sound }), prints = createPrints(THREE, scene, kit);
   const dragon = createKomodo(THREE, scene, kit, { id: 'komodo', name: 'Komodo dragon', x: L.rest.x, z: L.rest.z, yaw: L.rest.yaw, size: 1.25, sound });
   const [tx, tz] = SAVANNA.tree;
-  const babies = BABIES.map(([dx], i) => createKomodo(THREE, scene, kit, { id: `baby-komodo-${i + 1}`, name: `Baby komodo ${i + 1}`, x: tx + dx, z: tz + .62, yaw: Math.PI, size: .42, young: true, sound }));
+  const babies = [0, 1].map(i => createKomodo(THREE, scene, kit, { id: `baby-komodo-${i + 1}`, name: `Baby komodo ${i + 1}`, x: tx, z: tz + (i ? -2.2 : 2.2), yaw: Math.PI / 2 * (i ? -1 : 1), size: .42, young: true, sound }));
   const person = (id, spot, options) => createPerson(THREE, scene, kit, id, { ...L[spot], id: spot, sound, ...options });
   const nara = person('nara', 'nara'), bimo = person('bimo', 'bimo', { cue: 'giggle' }), ranger = person('komodoranger', 'ranger'), aunt = person('floresaunt', 'aunt'), flo = person('flo', 'flo');
   const others = createDragons(THREE, scene, kit, { sound });
@@ -100,16 +108,29 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
   // The dragon's two walks: in from the hills, then off to his resting place.
-  const walks = [createPathMover([[L.hills.x, 0, L.hills.z], [5.4, 0, -2.6], [L.near.x, 0, L.near.z]], { smoothing: .45 }), createPathMover([[L.near.x, 0, L.near.z], [1.6, 0, -4.6], [3.4, 0, -4.4], [L.rest.x, 0, L.rest.z]], { smoothing: .5 })];
-  let facing = L.rest.yaw;
-  const climb = up => babies.forEach((baby, i) => { const u = up(i); baby.object.position.set(tx + BABIES[i][0], .06 + 2.2 * u, tz + .62 - .12 * u); baby.object.rotation.set(-Math.PI / 2 * Math.min(1, u * 5), Math.PI, 0); });
+  const walks = [createPathMover([[L.hills.x, 0, L.hills.z], [8.4, 0, -3.4], [L.near.x, 0, L.near.z]], { smoothing: .45 }), createPathMover([[L.near.x, 0, L.near.z], [5.4, 0, -4.1], [L.rest.x, 0, L.rest.z]], { smoothing: .5 })];
+  let facing = L.rest.yaw, round = 0, pace = 0, roam = 0;
+  /** The big dragon walks on round his patch; he stops while he lifts his head. */
+  function stroll(dt) {
+    pace += Math.sign((dragon.look > .2 ? 0 : 1) - pace) * Math.min(Math.abs((dragon.look > .2 ? 0 : 1) - pace), dt * 1.2);
+    round += dt * .22 * pace; dragon.walk = pace;
+    const { x, z, yaw } = patrol(round); dragon.object.position.set(x, 0, z); dragon.object.rotation.y = facing = yaw;
+  }
+  /** The young ones walk round the tamarind; `up` 0..1 takes one to the trunk and climbs it. */
+  function climb(up = () => 0) {
+    babies.forEach((baby, i) => {
+      const a = roam + i * Math.PI, u = up(i), near = smooth(Math.min(1, u * 2.5)), rise = smooth(Math.max(0, (u - .4) / .6)), tip = smooth(Math.max(0, Math.min(1, (u - .4) * 5)));
+      const r = 2.2 + (1.2 - 2.2) * near + (.5 - 1.2) * tip, turn = smooth(Math.min(1, u * 5));
+      baby.object.position.set(tx + Math.sin(a) * r, .06 * tip + 2.2 * rise, tz + Math.cos(a) * r);
+      baby.object.rotation.set(-Math.PI / 2 * tip, a + Math.PI / 2 + Math.PI / 2 * turn, 0);
+    });
+  }
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
     for (const who of [nara, bimo]) { who.object.visible = true; heading.set(who, L[who.id].yaw); }
-    door.grow = door.fresh = 1; prints.show(1); savanna.trot = 0; glasses.visible = false; dragon.walk = dragon.look = 0;
-    dragon.object.position.set(L.rest.x, 0, L.rest.z); facing = L.rest.yaw; dragon.object.rotation.y = facing;
-    for (const baby of babies) baby.walk = baby.look = 0; climb(() => 0);
+    door.grow = door.fresh = 1; prints.show(1); savanna.trot = 0; glasses.visible = false; dragon.look = 0;
+    for (const baby of babies) baby.look = 0;
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
@@ -133,8 +154,7 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
         bimo.travel.point = hold(t, [2, 4.6], .6); ranger.travel.point = hold(t, [.8, 3.6], .6); flo.travel.clap = hold(t, [5.4, 6.6], .5); nara.travel.cheer = hold(t, [6.4, 6.8], .5);
         cues([[1.6, 'hiss'], [3.2, 'hiss'], [4.8, 'hiss']], passed);
       } else if (id === 'climb') {
-        climb(i => smooth(unfold(t, [.6 + i * .7, 3 + i * .7])) * (1 - smooth(unfold(t, [4.4 + i * .5, 6.4 + i * .5]))));
-        for (const baby of babies) baby.walk = hold(t, [.6, 6.2], .4);
+        climb(i => unfold(t, [.3 + i * .6, 3 + i * .6]) * (1 - unfold(t, [4.4 + i * .5, 6.6 + i * .5])));
         for (const who of [nara, bimo]) who.travel.gaze = hold(t, [.6, 5.6], .7); bimo.travel.hop = .6 * hold(t, [2, 4], .5); nara.travel.clap = hold(t, [5, 6.6], .5); flo.travel.point = hold(t, [1, 4], .6); aunt.travel.wave = hold(t, [4.6, 6.4], .6);
         cues([[.6, 'leaves'], [2.4, 'giggle'], [4.6, 'leaves']], passed);
       } else {
@@ -151,12 +171,16 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
     const step = dt > 0 ? dt : 0;
     door.open = 0;
     const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    if (clock.settled) {
+      const climbing = stories[1].clock.active; if (!climbing) roam += step * .3;
+      for (const baby of babies) baby.walk = 1;
+      climb(); play(step); stroll(step);
+    } else { for (const baby of babies) baby.walk = 1; roam += step * .3; climb(); opening(t, step); }
     for (const thing of [...everyone, dragon, ...babies, others, door, savanna, sparkles]) thing.update(step);
   }
   function reset() {
     for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, dragon, ...babies, others, door, savanna]) thing.reset();
-    sparkles.clear(); next = 0; calm(); prints.show(0); facing = L.hills.yaw; dragon.object.position.set(L.hills.x, 0, L.hills.z); dragon.object.rotation.y = facing; update(0);
+    sparkles.clear(); next = 0; round = pace = roam = 0; calm(); climb(); prints.show(0); dragon.walk = 0; facing = L.hills.yaw; dragon.object.position.set(L.hills.x, 0, L.hills.z); dragon.object.rotation.y = facing; update(0);
   }
   reset();
   for (const { object } of [...everyone, dragon, ...babies, ...others.all, door, ...savanna.targets]) mergeColoredParts(THREE, object);
