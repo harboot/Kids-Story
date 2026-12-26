@@ -1,12 +1,11 @@
 // Neil Armstrong in AR (user, 2026-12-26: a rocket that launches from the floor, not too high).
 // The tower lamps count, the engines light, the rocket rises a little way, hangs there and settles
-// back on its pad, while a small Neil waves and the friendly Moon winks. Silent, no taps.
+// back on its pad, while a small Neil waves. Silent, no taps. No Moon (user, 2026-12-26).
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createRocket } from './cape.js';
-import { createMoonFace } from './moon.js';
 import { createPerson } from './people.js';
 import { TAU, shapesOf } from './props.js';
 
@@ -37,9 +36,6 @@ export function createRocketAR({ THREE, reducedMotion = () => false }) {
   const stand = addGroup(THREE, world, 'AR stand', 2.5, .9, 2.3); stand.scale.setScalar(1.8);
   const neil = createPerson(THREE, stand, kit, 'astronaut', { yaw: -.3 });
   neil.hit.removeFromParent(); neil.hit.geometry.dispose(); neil.hit.material.dispose(); // no taps here
-  // The friendly Moon beside the tip of the rocket.
-  const sky = addGroup(THREE, world, 'AR Moon', 5.6, 17, -1.5); sky.scale.setScalar(.34);
-  const face = createMoonFace(THREE, kit, sky, { glow: 0xfff0c0 });
   // Clouds of steam that roll out over the pad.
   const steam = Array.from({ length: 14 }, (_, i) => { const puff = addGroup(THREE, world, `AR steam ${i + 1}`); kit.mesh(new THREE.IcosahedronGeometry(1, 1), kit.matte(0xf4f6fa), 0, 0, 0, 1, 1, 1, puff); return puff; });
 
@@ -61,7 +57,6 @@ export function createRocketAR({ THREE, reducedMotion = () => false }) {
     });
     const cheer = during(t, S.cheer);
     Object.assign(neil.travel, { wave: during(t, [.4, 3.6]) + during(t, [13.6, 15.6]), cheer });
-    face(during(t, [7.4, 10.6]), time, time * 6);
     neil.update(dt);
   }
   update(0);

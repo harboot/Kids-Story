@@ -89,8 +89,4 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Penutup dan AR
 
-- `ar-adapter.js`, di scene `farm`: roket (`createRocket`) menghitung, naik sedikit (`AR_RISE`), lalu turun lagi. Pengguna: jangan terbang terlalu tinggi. Api dipotong supaya tidak menembus lantai.
-
-## Belum dikerjakan
-
-- Halaman penutup dengan fakta dan sumber (tombol AR pindah ke sana).
+- `ar-adapter.js`, hanya di halaman penutup `full-story` (`reading.js`, teks Indonesia di `lang/id.js`): roket (`createRocket`) menghitung, naik sedikit (`AR_RISE`), lalu turun lagi. Pengguna: jangan terbang terlalu tinggi, dan tanpa Bulan. Api dipotong supaya tidak menembus lantai.
