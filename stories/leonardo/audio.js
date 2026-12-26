@@ -42,6 +42,9 @@ export const SOUNDS = Object.freeze({
   snort: [noise(50, 42, .22, .03, 0, 1, .02), noise(48, 40, .18, .022, .28, 1, .02)],
   paper: [noise(84, 76, .1, .022, 0, 1.6, .008), noise(88, 80, .1, .018, .14, 1.6, .008)],
   wood: [0, .2, .4].map(at => tone(58, 50, .08, .028, at, .004)),
+  quill: Array.from({ length: 6 }, (_, i) => noise(96 - i % 2 * 6, 88, .07, .016, i * .15, 2, .01)),
+  peck: [0, .12, .24, .5, .62].map(at => tone(76, 70, .05, .026, at, .002)),
+  splash: [noise(84, 56, .3, .022, 0, 1, .01), tone(88, 72, .16, .016, .1, .01)],
   warm: bell([72, 76, 79, 84], .018, { step: .3, duration: 1 }),
 });
 

@@ -4,6 +4,7 @@ import { createHillsScene } from './hills-scene.js';
 import { createHorseScene } from './horse-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
+import { createNotebooksScene } from './notebooks-scene.js';
 import { createShieldScene } from './shield-scene.js';
 import { createSupperScene } from './supper-scene.js';
 
@@ -11,6 +12,6 @@ export default {
   ...metadata,
   translations: { id },
   load() {
-    return { sceneFactories: [{ id: 'hills', build: createHillsScene }, { id: 'shield', build: createShieldScene }, { id: 'angel', build: createAngelScene }, { id: 'ball', build: createBallScene }, { id: 'horse', build: createHorseScene }, { id: 'supper', build: createSupperScene }] };
+    return { sceneFactories: [{ id: 'hills', build: createHillsScene }, { id: 'shield', build: createShieldScene }, { id: 'angel', build: createAngelScene }, { id: 'ball', build: createBallScene }, { id: 'horse', build: createHorseScene }, { id: 'supper', build: createSupperScene }, { id: 'notebooks', build: createNotebooksScene }] };
   },
 };
