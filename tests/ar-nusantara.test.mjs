@@ -5,6 +5,7 @@ import { createARPlacement } from '../core/ar/ar-placement.js';
 import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
 import { AR_ORANGUTAN_TRICK, AR_ORANGUTAN_TRICKS, createOrangutanAR } from '../stories/nusantara/ar-orangutan.js';
+import { AR_HANUMAN_MOVE, AR_HANUMAN_MOVES, createHanumanAR } from '../stories/nusantara/ar-hanuman.js';
 import { AR_BROMO_CYCLE, AR_BROMO_STEPS, createBromoAR } from '../stories/nusantara/ar-bromo.js';
 import { AR_RAFFLESIA_CYCLE, AR_RAFFLESIA_STEPS, createRafflesiaAR } from '../stories/nusantara/ar-rafflesia.js';
 import { AR_SAMAN_CYCLE, createSamanAR } from '../stories/nusantara/ar-saman.js';
@@ -188,5 +189,32 @@ test('scene 5: the mother orangutan alone does one trick after another, on the f
   const count = played.length, ray = new THREE.Raycaster(new THREE.Vector3(0, 1.3, 1.5), new THREE.Vector3(0, -1, -1.5).normalize());
   assert.equal(content.tap(ray), true);
   assert.ok(played.length > count, 'the next trick is heard');
+  assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
+});
+
+test('scene 6: Hanuman alone dances, leaps, greets, turns over and spins on the floor, and a tap brings the next move', () => {
+  assert.equal(story.load().arModels.bali, createHanumanAR);
+  for (const wording of [story.arText.bali, words.ar.bali]) assert.ok(wording.character && wording.place && wording.placed);
+  const played = [], content = createHanumanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
+  const hero = object.getObjectByName('Hanuman'), hands = [-1, 1].map(s => object.getObjectByName(`Hanuman arm ${s} low`));
+  const at = () => (object.updateMatrixWorld(true), hands.map(hand => hand.localToWorld(new THREE.Vector3(0, -.45, 0))));
+  let last = at(), lowest = Infinity, highest = 0, joined = false, turned = false, aside = 0;
+  for (let i = 0; i < AR_HANUMAN_MOVES.length * AR_HANUMAN_MOVE * 30 + 30; i++) {
+    content.update(1 / 30);
+    const now = at(), move = AR_HANUMAN_MOVES[Math.floor(i / 30 / AR_HANUMAN_MOVE) % AR_HANUMAN_MOVES.length];
+    now.forEach((p, k) => assert.ok(p.distanceTo(last[k]) < .06, `jump in ${move} at ${(i / 30).toFixed(2)} s`));
+    last = now;
+    if (move === 'greet' && now[0].distanceTo(now[1]) < .055) joined = true;
+    if (move === 'somersault' && object.getObjectByName('Hanuman head').getWorldPosition(new THREE.Vector3()).y < hero.getWorldPosition(new THREE.Vector3()).y + .2) turned = true;
+    aside = Math.max(aside, Math.abs(hero.position.x) * .24);
+    if (i % 3 === 0) { const box = new THREE.Box3().setFromObject(hero, true); lowest = Math.min(lowest, box.min.y); highest = Math.max(highest, box.max.y); }
+  }
+  assert.ok(lowest > -.02 && highest > .8 && highest < 1.15, `${lowest} to ${highest} m`);
+  assert.ok(joined, 'his hands meet');
+  assert.ok(turned, 'he turns over');
+  assert.ok(aside > .2 && aside < .35, `${aside} m to the side`);
+  const count = played.length, ray = new THREE.Raycaster(new THREE.Vector3(0, 1.3, 1.5), new THREE.Vector3(0, -1, -1.5).normalize());
+  assert.equal(content.tap(ray), true);
+  assert.ok(played.length > count, 'the next move is heard');
   assert.equal(content.tap(new THREE.Raycaster(new THREE.Vector3(0, 1, 2), new THREE.Vector3(0, 1, 0))), false);
 });
