@@ -390,6 +390,19 @@ test('ocean: the camera stays under the water near the robot and turns all the w
   }
 });
 
+test('rescue: the camera stays near the snake robot and turns all the way round above the walls', () => {
+  assert.equal(RESCUE_POSE.turnLimit, undefined);
+  for (const scale of [1, 1.25]) {
+    const orbit = createSceneOrbit({ ...RESCUE_POSE, orbitGround: rescueGround });
+    orbit.setDistanceScale(scale);
+    for (let i = 0; i < 72; i++) {
+      orbit.nudge(Math.PI / 36);
+      const [x, y, z] = orbit.pose().position, [tx, , tz] = RESCUE_POSE.target;
+      assert.ok(y > 3.7 && Math.hypot(x - tx, z - tz) < 6, `turn ${i * 5}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+    }
+  }
+});
+
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
   assert.equal(DRONE_POSE.turnLimit, undefined);
   for (const scale of [1, PORTRAIT_SCALE]) {

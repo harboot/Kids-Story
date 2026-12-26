@@ -7,7 +7,7 @@ const WALLS = [0xe8dcc4, 0xd9c0a0, 0xc8d0d8, 0xe0b890], ROOFS = [0xc0503a, 0xa84
 /** Where the broken houses stand: [x, z], all clear of the yard where the story happens. */
 export const RUINS = Object.freeze([
   [-12, -9], [-5.5, -11], [1.5, -10], [8.5, -11.5], [13.5, -7], [-13.5, -1], [13, .5], [-12.5, 7], [12.5, 8.5], [-19, -13], [-9, -19], [2, -18], [12, -19], [20, -12], [-21, 3], [21, 5], [-18, 13], [18, 16],
-  [-28, -22], [-4, -28], [17, -30], [30, -20], [-31, -6], [31, -2],
+  [-28, -22], [-4, -28], [17, -30], [30, -20], [-31, -6], [31, -2], [-6.5, 14], [6.5, 15], [0, 22], [-13, 24], [14, 26],
 ].map(Object.freeze));
 
 export function createRuinedVillage(THREE, parent, kit) {
@@ -30,7 +30,7 @@ export function createRuinedVillage(THREE, parent, kit) {
   // Fallen trees, trees still standing, leaning poles and loose rubble everywhere.
   for (let i = 0; i < 200; i++) {
     const a = i * 2.399, r = 9.5 + (i * 5.3) % 32, x = Math.sin(a) * r, z = Math.cos(a) * r;
-    if ((z > 2 && Math.abs(x) < 9.5) || RUINS.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 3)) continue;
+    if ((z > 2 && z < 10 && Math.abs(x) < 9.5) || RUINS.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 3)) continue;
     if (i % 4 === 0) { s.pipe(0x8a5a38, x, .3, z, .18, .24, 2.6, 8).rotation.set(0, i, Math.PI / 2 - .08); s.ball(0x4f8a46, x + Math.cos(i) * 1.5, .5, z - Math.sin(i) * 1.5, .8, .55, .8); }
     else if (i % 4 === 1) { s.pipe(0x8a5a38, x, .7, z, .12, .18, 1.4, 7); s.ball(i % 8 === 1 ? 0x5f8a52 : 0x4f7a4a, x, 1.8, z, .85, .9, .85); }
     else for (let k = 0; k < 4; k++) s.box(k % 2 ? WOOD[k % 3] : 0x9aa0ac, x + Math.sin(k * 2.4) * .5, .1 + (k % 2) * .08, z + Math.cos(k * 1.9) * .5, .7 - k * .1, .14, .24).rotation.set(0, i + k, .2 * (k - 1.5));
