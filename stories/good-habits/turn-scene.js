@@ -131,7 +131,7 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
       if (trick.passed(I.sway[0]) || trick.passed(2.6)) sound('xylophone');
       if (trick.passed(4.4)) { sound('giggle'); sparkle(0, 2.4, 0, 0xff8fb4, 18); }
     } else {
-      const whee = hold(n, I.slide, .3); carry(RIDES[now], n, dt, { ...base, left: Math.max(joy, whee), right: Math.max(joy, whee), joy: Math.max(joy, whee), open: Math.max(.7 * joy, whee) });
+      const whee = hold(n, [I.slide[0], I.slide[1] - .3], .65); carry(RIDES[now], n, dt, { ...base, left: Math.max(joy, whee), right: Math.max(joy, whee), joy: Math.max(joy, whee), open: Math.max(.7 * joy, whee) });
       if (now === 'train') mates.forEach((_, i) => carryMate(i, TRAIN[i], n, dt)); else mates.forEach(mate => { mate.pose.arms = Math.max(whee, joy); });
       kirana.travel.cheer = now === 'train' ? hold(n, [3, 7.4], .8) : hold(n, [2.6, 4.2], .8);
       if (trick.passed(I.climb[0]) || trick.passed(I.climb[0] + 1)) sound('hop');
