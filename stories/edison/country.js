@@ -1,5 +1,5 @@
 // What lies round the scenes: Milan (1), Port Huron (2), the country along the line (3), Mount Clemens
-// (4), Menlo Park (5, 6, 7 and 10) and New York (8). Nothing stands where the camera is.
+// (4), Menlo Park (5, 6, 7 and 10), New York (8) and West Orange (9). Nothing stands where the camera is.
 import { createOutside } from '../../core/outside.js';
 import { hash2 } from '../../core/terrain.js';
 import { TAU, shapesOf } from './props.js';
@@ -150,5 +150,28 @@ export function createNewYork(THREE, scene, kit) {
   for (let i = 0; i < 18; i++) { const [x, z] = along(17 + 5 * hash2(i, 95), -44 + i * 5); if (Math.hypot(x, z) < 88) out.block(x, z, 4, 4 + 5 * hash2(i, 96), BRICK[i % 5], i % 3 ? 0x4a5478 : 0xe8a860); }
   for (let i = 0; i < 14; i++) { const x = -20 + 3 * hash2(i, 97) - 3 * (i % 3), z = 16 + i * 1.6; out.tree(x, z, 1.1, 0x5f8a50); }
   out.hills([0x7a7a8a, 0x8a8494, 0x6c7084], 24, 3);
+  return out;
+}
+
+/** West Orange: the brick laboratory, streets of homes, orchards and fields, beyond the yard's own town. */
+export function createWestOrange(THREE, scene, kit) {
+  const out = createLand(THREE, scene, kit, { tints: [0x7ab04e, 0x8abc5a, 0x6ea044], edge: 0xbcd4a4 }), { own, raw, home } = out, glass = 0x8fc0dc, roofs = [0x7a5a58, 0x5a6a80, 0x8a4a3a];
+  // Thomas's laboratory on the left: a long brick building, three smaller ones and a tall chimney.
+  own.box(0xb0604a, -24, 4, 2, 7, 8, 24); own.box(0x5a4a58, -24, 8.2, 2, 7.6, .4, 24.6); own.box(0xe8d8b8, -20.46, 5.4, 2, .1, .25, 24);
+  for (let i = 0; i < 9; i++) for (const y of [1.7, 4, 6.7]) raw.box(glass, -20.46, y, -8.4 + i * 2.6, .08, 1.5, 1.3);
+  for (let i = 0; i < 3; i++) { const z = -6 + i * 9; own.box(0xa8584a, -36, 2.2, z, 11, 4.4, 5); own.box(0x5a4a58, -36, 4.6, z, 11.6, .4, 5.6); for (const dz of [-1.5, 0, 1.5]) raw.box(glass, -30.46, 2.3, z + dz, .08, 1.6, .9); }
+  own.pipe(0xa8584a, -36, 7, 19, .8, 1.3, 14, 12); own.pipe(0x6a3a34, -36, 14, 19, 1, 1, .5, 12); for (let i = 0; i < 6; i++) own.ball(0xf4f2f4, -36 - i * 1.3, 15.2 + i * .9, 19, .9 + i * .25, .7 + i * .2, .9 + i * .2);
+  // A street of homes on the right with a lane, and more homes on the slopes behind them.
+  own.box(0xd8b888, 19, .1, 8, 3, .06, 38);
+  for (let i = 0; i < 5; i++) home(25, -7 + i * 8, -Math.PI / 2, i, { glass, roof: roofs[i % 3] });
+  for (let i = 0; i < 4; i++) home(35, -4 + i * 9, -Math.PI / 2, i + 2, { glass, roof: roofs[(i + 1) % 3] });
+  // An orchard, fields and cows farther round.
+  for (const [cx, cz] of [[48, 0], [48, 18]]) for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { const x = cx - 4.8 + i * 3.2, z = cz - 4.8 + k * 3.2; out.tree(x, z, .9, 0x6fbf5a); for (let n = 0; n < 5; n++) own.ball(0xe8493f, x + Math.sin(n * 1.3) * 1, 1.8 + .25 * (n % 3), z + Math.cos(n * 1.3) * 1, .14); }
+  plantFields(out, [[-50, -4, 10, 12], [-50, 12, 10, 12], [-24, 26, 10, 12], [-10, 34, 10, 10], [4, 34, 10, 10], [18, 36, 10, 10]], () => true);
+  graze(out, [[-17, 13, .5], [-15, 18, 2.6], [15.5, 14, 1.2], [12, 25, .3], [-6, 24, 2.8], [2, 26, 1]]);
+  out.trees(150, 16, 60, [0x5fae52, 0x4f9a4a, 0x74bc5a], (x, z) => !(z < -11 && z > -43 && Math.abs(x) < 54) && !(z >= -11 && z < 42 && Math.abs(x) < 57));
+  // Trees stand in the gaps between the buildings, where nothing else does.
+  for (const [x, z] of [[-17.5, -7], [-17.5, 0], [-17.5, 7], [16, -5], [16, 3], [16, 21], [-43, -6], [-43, 3], [-43, 12], [-30, 32], [30, 38], [41.5, -10], [41.5, 27], [-38, 28]]) out.tree(x, z, 1.1, 0x5aa246);
+  out.hills([0x7ab07a, 0x8abb88, 0x6ca47a], 24, 7); out.clouds(0xffffff, 12);
   return out;
 }

@@ -1,3 +1,4 @@
+import { FAR } from '../../core/outside.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -47,7 +48,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, ab
   keys: [{ t: 1.4, look: [0, 1.9, -.9], angle: .1, distance: 3.8, height: .6 }, { t: 3.6, look: [-1.4, 1.8, .2], angle: -.12, distance: 6, height: 1.1 }] });
 
 export function createMoviesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'movies'), ...MOVIES_POSE, renderScene: scene, intro: MOVIES_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'movies'), ...MOVIES_POSE, framing: { far: FAR }, renderScene: scene, intro: MOVIES_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x5aa8e0, fog: [42, 100], fogColor: 0xdff0fa, hemisphere: [0xfff6ee, 0x8aa070, 2.2], sun: { color: 0xfff0c8, intensity: 1.9, position: [5, 9, 7] } });
   const studio = createStudio(THREE, scene, kit, { sound });
