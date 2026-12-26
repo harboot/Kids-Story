@@ -87,11 +87,10 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - 1970-an, pertanian Neil di Ohio: Neil berjalan ke mahasiswanya, pesawat kertas terbang satu putaran (`planeAt`), lalu Bulan mengedip dan kunang-kunang naik.
 - Pesawat kertas diam dengan hadap `PI / 2`, sama dengan awal dan akhir putarannya, supaya tidak meloncat.
 
+## Penutup dan AR
+
+- `ar-adapter.js`, di scene `farm`: roket (`createRocket`) menghitung, naik sedikit (`AR_RISE`), lalu turun lagi. Pengguna: jangan terbang terlalu tinggi. Api dipotong supaya tidak menembus lantai.
+
 ## Belum dikerjakan
 
 - Halaman penutup dengan fakta dan sumber (tombol AR pindah ke sana).
-
-## AR
-
-- `ar-adapter.js`, di scene `farm`: roket (`createRocket`) menghitung, naik sedikit (`AR_RISE`), lalu turun lagi. Pengguna: jangan terbang terlalu tinggi.
-- Api dipotong supaya tidak menembus lantai.
