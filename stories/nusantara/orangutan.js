@@ -9,16 +9,47 @@ export function createOrangutan(THREE, scene, kit, { id, name, x, y, z, yaw = 0,
   const { mesh, round, matte } = kit, drum = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
   const fur = matte(male ? 0xa84a22 : 0xd06a2a), dim = matte(male ? 0x8a3a1a : 0xb05420), skin = matte(0x7a5a4e), pale = matte(0xc8a088), dark = matte(0x241c20), cream = matte(0xfff2dc), green = matte(0x4aa84a), vein = matte(0x2f7a38);
   const object = addGroup(THREE, scene, name, x, y, z, yaw), body = addGroup(THREE, object, `${name} body`); object.scale.setScalar(size);
-  mesh(round, fur, 0, .55, 0, .44, .56, .36, body); mesh(round, dim, 0, .4, .2, .3, .34, .2, body);
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(new THREE.ConeGeometry(.09, .34, 4).rotateX(Math.PI), i % 2 ? fur : dim, Math.sin(a) * .38, .34, Math.cos(a) * .3, 1, 1, 1, body); }
-  for (const s of [-1, 1]) { const leg = addGroup(THREE, body, `${name} leg`, s * .24, .16, .14); mesh(drum(.14, .11, .5), fur, 0, -.04, .2, 1, 1, 1, leg).rotation.x = 1.25; mesh(drum(.1, .08, .46), fur, s * .02, -.3, .42, 1, 1, 1, leg); mesh(round, skin, s * .03, -.55, .48, .12, .07, .16, leg); }
+  const ball = new THREE.IcosahedronGeometry(1, 2), face = matte(0x5e4640), muzzle = matte(0xc89c80);
+  const put = (geometry, material, x, y, z, sx, sy, sz, parent) => mesh(geometry, material, x, y, z, sx, sy, sz, parent);
+  /** A shaggy lock of hair hanging from (x, y, z), tipped outward. */
+  const lock = (material, x, y, z, length, parent, lean = 0, tip = 0) => { const hair = put(new THREE.ConeGeometry(.055, length, 4).rotateX(Math.PI).translate(0, -length / 2, 0), material, x, y, z, 1, 1, 1, parent); hair.rotation.z = lean; hair.rotation.x = tip; };
+  // A pear of a body: broad hips, a big soft belly, a chest and round shoulders.
+  put(ball, fur, 0, .36, -.02, .43, .36, .37, body); put(ball, fur, 0, .66, -.03, .39, .42, .32, body); put(ball, fur, 0, .93, -.02, .37, .27, .28, body);
+  put(ball, matte(male ? 0x9a5a3a : 0xc07040), 0, .5, .17, .31, .34, .24, body); put(ball, dim, 0, .93, .14, .24, .2, .16, body); put(ball, dark, 0, .38, .405, .022, .03, .012, body);
+  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; if (Math.cos(a) > .55) continue; lock(i % 2 ? fur : dim, Math.sin(a) * .39, .46 + .06 * (i % 3), Math.cos(a) * .32 - .02, .32 + .05 * (i % 3), body, Math.sin(a) * .35, -Math.cos(a) * .35); }
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (.55 + i / 11 * .9); lock(i % 2 ? dim : fur, Math.sin(a) * .34, .92, Math.cos(a) * .27, .34, body, Math.sin(a) * .2, -Math.cos(a) * .2); }
+  for (const s of [-1, 1]) {
+    const leg = addGroup(THREE, body, `${name} leg`, s * .24, .16, .14);
+    put(drum(.15, .11, .5), fur, 0, -.04, .2, 1, 1, 1, leg).rotation.x = 1.25; put(ball, fur, s * .01, -.12, .43, .12, .12, .12, leg);
+    put(drum(.11, .075, .46), fur, s * .02, -.33, .45, 1, 1, 1, leg); put(ball, face, s * .03, -.54, .5, .11, .065, .15, leg);
+    for (let i = 0; i < 4; i++) put(ball, face, s * .03 + (i - 1.5) * .055, -.565, .65 - Math.abs(i - 1.5) * .015, .027, .027, .055, leg);
+  }
   const head = addGroup(THREE, body, `${name} head`, 0, 1.2, .06);
-  mesh(round, fur, 0, .02, 0, .33, .34, .3, head); mesh(round, pale, 0, -.04, .2, .22, .24, .14, head); mesh(round, skin, 0, -.14, .3, .15, .11, .11, head); mesh(round, dark, 0, -.17, .405, .085, .018, .02, head);
-  for (const s of [-1, 1]) { mesh(round, dark, s * .085, .04, .32, .038, .048, .025, head); mesh(round, cream, s * .075, .06, .343, .013, .015, .01, head); mesh(round, dark, s * .03, -.08, .405, .014, .014, .012, head); mesh(round, skin, s * .33, .02, -.02, .07, .09, .05, head); if (male) mesh(round, matte(0x5a4048), s * .34, -.04, .12, .15, .3, .09, head); }
-  for (let i = 0; i < 5; i++) mesh(new THREE.ConeGeometry(.05, .2, 4), dim, (i - 2) * .08, .34, -.02, 1, 1, 1, head).rotation.z = (2 - i) * .2;
+  put(ball, fur, 0, .04, -.03, .33, .35, .3, head); put(ball, fur, 0, .2, 0, .23, .22, .23, head);
+  // The bare face: a dark mask, pale rings round close-set eyes under a brow, and a big round muzzle.
+  put(ball, face, 0, -.02, .15, .24, .27, .17, head); put(ball, face, 0, .11, .27, .17, .045, .05, head);
+  put(ball, muzzle, 0, -.14, .27, .19, .14, .14, head); put(ball, muzzle, 0, -.2, .32, .13, .065, .095, head);
+  put(ball, dark, 0, -.17, .412, .105, .011, .012, head); put(ball, face, 0, -.04, .345, .06, .045, .045, head);
+  for (const s of [-1, 1]) {
+    put(ball, muzzle, s * .082, .035, .29, .07, .072, .042, head); put(ball, dark, s * .078, .04, .325, .039, .046, .022, head); put(ball, cream, s * .065, .057, .346, .014, .015, .008, head);
+    put(ball, dark, s * .026, -.05, .388, .013, .012, .009, head); put(ball, dark, s * .1, -.155, .39, .016, .026, .014, head).rotation.z = s * .7;
+    put(ball, face, s * .32, .01, -.02, .065, .09, .045, head); put(ball, muzzle, s * .345, .01, 0, .035, .055, .025, head);
+    if (male) { put(ball, face, s * .32, -.02, .09, .17, .32, .08, head).rotation.y = s * .35; put(ball, matte(0x6e5450), s * .34, 0, .13, .11, .24, .05, head).rotation.y = s * .35; }
+  }
+  if (male) put(ball, matte(0x6e5450), 0, -.3, .12, .2, .14, .15, head);
+  for (let i = 0; i < 9; i++) { const a = (i - 4) * .2; const tuft = put(new THREE.ConeGeometry(.04, .2, 4), i % 2 ? dim : fur, Math.sin(a) * .2, .39 - Math.abs(i - 4) * .018, .02, 1, 1, 1, head); tuft.rotation.z = -a * 1.2; tuft.rotation.x = -.2; }
+  for (let i = 0; i < 7; i++) lock(dim, (i - 3) * .05, -.23, .24 - Math.abs(i - 3) * .02, male ? .24 : .13, head, (i - 3) * .1);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) lock(fur, s * (.26 - i * .03), -.04 - i * .07, .02, .2, head, s * .7);
   const arms = [-1, 1].map(s => {
-    const arm = addGroup(THREE, body, `${name} arm`, s * .36, .9, 0); mesh(drum(.13, .1, .62), fur, 0, -.3, 0, 1, 1, 1, arm);
-    const fore = addGroup(THREE, arm, `${name} forearm`, 0, -.6, 0); mesh(drum(.1, .075, .6), fur, 0, -.28, 0, 1, 1, 1, fore); mesh(round, skin, 0, -.62, .01, .09, .12, .08, fore); for (let i = 0; i < 3; i++) mesh(new THREE.ConeGeometry(.08, .3, 4).rotateX(Math.PI), dim, 0, -.16 - i * .12, -.07, 1, 1, .6, fore);
+    const arm = addGroup(THREE, body, `${name} arm`, s * .36, .9, 0);
+    put(ball, fur, 0, -.02, 0, .17, .18, .16, arm); put(drum(.14, .1, .62), fur, 0, -.3, 0, 1, 1, 1, arm);
+    const fore = addGroup(THREE, arm, `${name} forearm`, 0, -.6, 0);
+    put(ball, fur, 0, 0, 0, .11, .11, .11, fore); put(drum(.115, .07, .58), fur, 0, -.27, 0, 1, 1, 1, fore);
+    put(ball, face, 0, -.62, .01, .085, .11, .06, fore);
+    for (let i = 0; i < 4; i++) put(drum(.022, .018, .13, 6), face, (i - 1.5) * .04, -.73, .025, 1, 1, 1, fore).rotation.x = -.25;
+    put(drum(.028, .02, .09, 6), face, -s * .085, -.62, .035, 1, 1, 1, fore).rotation.z = -s * .8;
+    for (let i = 0; i < 4; i++) lock(i % 2 ? fur : dim, s * .05, -.08 - i * .11, -.06, .24, arm, s * .2, .5);
+    for (let i = 0; i < 4; i++) lock(i % 2 ? dim : fur, s * .03, -.06 - i * .11, -.06, .25 - i * .025, fore, s * .15, .5);
     return { arm, fore, s };
   });
   let shade = null;

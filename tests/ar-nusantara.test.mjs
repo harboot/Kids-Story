@@ -152,7 +152,8 @@ test('scene 4: a little Bromo with a sunrise, horses walking round and shapes in
   };
   object.updateMatrixWorld(true);
   const sand = new THREE.Box3().setFromObject(find('AR sand'), true), size = sand.getSize(new THREE.Vector3());
-  assert.ok(size.x > .7 && size.x < .9 && sand.min.y > -.01, `${size.x} m, ${sand.min.y}`);
+  assert.ok(size.x > .7 && size.x < .9 && sand.min.y > .04, `${size.x} m, ${sand.min.y}: an island in the air`);
+  assert.ok(find('AR slab') && find('AR mountain'), 'land with the mountain on it');
   const low = at('AR sun').y, start = at('AR horse 1');
   to(AR_BROMO_STEPS.heart[1] - .5);
   assert.ok(at('AR sun').y > low + .2, 'the sun is up');
