@@ -69,20 +69,20 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const WAREHOUSE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [3.8, 1.3, 3.8], angle: -.25, distance: 6, height: 2.6 }, // Tobo stacks boxes
-    { t: 2.6, look: [3.9, 1.4, 3.7], angle: -.3, distance: 6, height: 2.7 },
-    { t: 4.6, look: [1.6, .8, 0], angle: -.1, distance: 10, height: 6.4 }, // so many robots
-    { t: 6, look: [0, 1.6, -3.6], angle: .1, distance: 8.4, height: 4.4 }, // under the shelf, and up
-    { t: 9, look: [0, 1.6, -1.6], angle: .2, distance: 8.4, height: 4.2 },
-    { t: 10.4, look: [.3, 1.8, .4], angle: .3, distance: 9, height: 3.6 }, // the present!
-    { t: 12.2, look: [1.6, 1.2, 3.4], angle: .1, distance: 8, height: 3.4 },
+    { t: 0, look: [3.8, 1.3, 3.8], angle: -.25, distance: 4.2, height: 2.6 }, // Tobo stacks boxes
+    { t: 2.6, look: [3.9, 1.4, 3.7], angle: -.3, distance: 4.2, height: 2.7 },
+    { t: 4.6, look: [1.6, .8, 0], angle: -.1, distance: 7, height: 6.4 }, // so many robots
+    { t: 6, look: [0, 1.6, -3.6], angle: .1, distance: 5.9, height: 4.4 }, // under the shelf, and up
+    { t: 9, look: [0, 1.6, -1.6], angle: .2, distance: 5.9, height: 4.2 },
+    { t: 10.4, look: [.3, 1.8, .4], angle: .3, distance: 6.3, height: 3.6 }, // the present!
+    { t: 12.2, look: [1.6, 1.2, 3.4], angle: .1, distance: 5.6, height: 3.4 },
   ],
 });
 
 export const RAKA_VIEW = rakaView(WAREHOUSE_LAYOUT.raka);
 
 export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, framing: { far: FAR }, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x33415f, hemisphere: [0xdce8ff, 0x6a7290, 2.3], sun: { color: 0xffefd0, intensity: 1.7, position: [-3, 9, 6] } });
   const sound = createStorySound(audio);
