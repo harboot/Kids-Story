@@ -25,4 +25,45 @@ export default Object.freeze({
     jubilee: { title: 'Satu Nyala Lagi',
       text: 'Lima puluh tahun kemudian, Thomas yang sudah tua menyalakan lampunya sekali lagi. Lampu-lampu pun bersinar. Semua berawal dari seorang anak yang ingin tahu.' },
   },
+  reading: {
+    cardText: 'Baca kisah Thomas Edison selengkapnya dan temukan fakta tentangnya.',
+    title: 'Thomas Edison dan Ide yang Terang',
+    sections: [
+      {
+        heading: 'Anak yang suka bertanya',
+        paragraphs: [
+          'Thomas Alva Edison lahir tahun 1847 di Milan, Ohio, dan besar di Port Huron, Michigan. Keluarganya memanggilnya Al. Sebuah cerita lama mengatakan ia pernah mengerami telur angsa supaya menetas.',
+          'Ia hanya sebentar bersekolah. Ibunya mengajarinya di rumah, dan ia senang membaca serta mencoba berbagai hal di ruang bawah tanah.',
+        ],
+      },
+      {
+        heading: 'Kereta api dan telegraf',
+        paragraphs: [
+          'Sekitar umur dua belas tahun ia menjual koran dan makanan kecil di kereta. Pada 1862 ia menarik Jimmie Mackenzie yang masih kecil dari jalur gerbong yang meluncur. Sebagai terima kasih, ayah Jimmie mengajarinya telegraf.',
+        ],
+      },
+      {
+        heading: 'Pabrik penemuan',
+        paragraphs: [
+          'Pada 1876 Edison membuka laboratorium di Menlo Park, New Jersey, tempat satu tim mengerjakan ide-ide baru bersama. Pada 1877 mereka membuat fonograf yang bisa merekam suara dan memutarnya kembali.',
+          'Pada 1879, setelah mencoba banyak sekali bahan, mereka membuat lampu listrik yang tetap menyala berjam-jam. Pada 1882 pembangkit mereka di Pearl Street, New York, mulai menerangi gedung-gedung di sekitarnya.',
+        ],
+      },
+      {
+        heading: 'Gambar bergerak dan satu nyala lagi',
+        paragraphs: [
+          'Timnya juga membuat gambar bergerak. Pada 1894 mereka merekam Fred Ott yang sedang bersin.',
+          'Pada 1929, lima puluh tahun setelah lampu itu, Edison yang sudah tua dan pembantunya Francis Jehl menyalakan lampu lagi dalam perayaan besar yang diadakan Henry Ford. Edison wafat pada 1931.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Edison menerima 1.093 paten di Amerika Serikat.',
+      'Pendengarannya sangat berkurang sejak ia masih muda.',
+      'Penemu lain sudah membuat lampu listrik sebelum dia dan pada masa yang sama. Tim Edison membuat lampu beserta seluruh jaringan listrik yang bisa dipakai orang.',
+      'Pada akhir 1879, banyak orang datang ke Menlo Park untuk melihat lampu listrik yang baru.',
+      'Glim si kunang-kunang, percakapan antartokoh, hewan peliharaan, dan beberapa benda dalam gambar adalah rekaan untuk cerita ini.',
+    ],
+  },
 });

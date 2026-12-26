@@ -18,9 +18,11 @@ function setup() {
   return { content, object, find, run, tap, played };
 }
 
-test('Edison offers AR on the last scene, worded in both languages', () => {
-  assert.equal(story.arModels.jubilee, createInventionAR);
-  assert.equal(story.scenes.at(-1).id, 'jubilee');
+test('Edison offers AR on the closing page only, worded in both languages', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.arModels['full-story'], createInventionAR);
+  assert.equal(story.scenes.at(-1).id, 'full-story');
+  assert.equal(story.load().sceneFactories.at(-1).id, 'full-story');
   for (const wording of [story.arText, words.ar]) assert.ok(wording.character && wording.place);
 });
 

@@ -1,4 +1,4 @@
-// Edison in AR, opened from the last scene: Thomas's invention table. The big bulb and the
+// Edison in AR, opened from the closing page: Thomas's invention table. The big bulb and the
 // phonograph stand on it, Thomas stands behind it facing the viewer and Glim flies round
 // (user, 2026-12-26). Tap the bulb to switch it, the phonograph to hear it, or Thomas.
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
