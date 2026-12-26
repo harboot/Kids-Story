@@ -12,8 +12,8 @@ export const DRONE_POSE = Object.freeze({ position: Object.freeze([-5.2, 3.3, 7.
 export const CARE_POSE = Object.freeze({ position: Object.freeze([1.5, 2.6, 4.6]), target: Object.freeze([1.1, 1, 0]), lookUpLimit: 55, tiltUp: 0 });
 /** Under the water, close to the diving robot, swimming all the way round it. */
 export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.2, 4, 6.2]), target: Object.freeze([-.2, 2.6, .2]), lookUpLimit: 55, tiltUp: 0 });
-/** The yard after the storm, looked at from above the fallen shed's front. */
-export const RESCUE_POSE = Object.freeze({ position: Object.freeze([-1, 6.4, 13]), target: Object.freeze([-1.6, .5, 2.4]), turnLimit: .55, lookUpLimit: 60 });
+/** The yard after the storm: close to the snake robot, high enough to see over the broken walls all the way round. */
+export const RESCUE_POSE = Object.freeze({ position: Object.freeze([-1.1, 4.2, 6.3]), target: Object.freeze([-1.4, .4, 2.3]), lookUpLimit: 60, tiltUp: 0 });
 /** Mars, with the control room on Earth in the front-left corner. */
 export const MARS_POSE = Object.freeze({ position: Object.freeze([1.8, 6.3, 12.4]), target: Object.freeze([1.2, 1, 0]), turnLimit: .5, lookUpLimit: 55 });
 /** The festival stage, wide enough for every robot. */

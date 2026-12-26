@@ -53,18 +53,18 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const RESCUE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, .9, -2], angle: 0, distance: 8.6, height: 3.6 }, // the fallen house: meow!
-    { t: 1.8, look: [.4, .9, -1.4], angle: .15, distance: 6.6, height: 3 }, // Tobo tries
-    { t: 3.4, look: [0, .9, -1.2], angle: .45, distance: 5.4, height: 2.6 }, // bonk
-    { t: 5.2, look: [-.3, .5, .4], angle: .3, distance: 6.6, height: 3.6 }, // the snake
-    { t: 7.4, look: [1, .6, -2.4], angle: -.2, distance: 6, height: 4.2 }, // found!
-    { t: 9.2, look: [.4, .8, -1.6], angle: .1, distance: 7.4, height: 3.6 },
-    { t: 11.6, look: [1.6, .7, .2], angle: -.1, distance: 6.8, height: 3 }, // safe
+    { t: 0, look: [0, .9, -2], angle: 0, distance: 7.3, height: 3.6 }, // the fallen house: meow!
+    { t: 1.8, look: [.4, .9, -1.4], angle: .15, distance: 5.6, height: 3 }, // Tobo tries
+    { t: 3.4, look: [0, .9, -1.2], angle: .45, distance: 4.6, height: 2.6 }, // bonk
+    { t: 5.2, look: [-.3, .5, .4], angle: .3, distance: 5.6, height: 3.6 }, // the snake
+    { t: 7.4, look: [1, .6, -2.4], angle: -.2, distance: 5.1, height: 4.2 }, // found!
+    { t: 9.2, look: [.4, .8, -1.6], angle: .1, distance: 6.3, height: 3.6 },
+    { t: 11.6, look: [1.6, .7, .2], angle: -.1, distance: 5.8, height: 3 }, // safe
   ],
 });
 
 export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR }, orbitGround: rescueGround, renderScene: scene, intro: RESCUE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: rescueGround, renderScene: scene, intro: RESCUE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8a5a7a, hemisphere: [0xffe0c8, 0x6a6a88, 2.2], sun: { color: 0xffb878, intensity: 1.9, position: [-6, 6, 5] } });
   const sound = createStorySound(audio);

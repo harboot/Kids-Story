@@ -31,6 +31,28 @@ function createRubble(own, x, z, rx, rz, high, count, seed) {
   }
 }
 
+/** What the storm broke: cracked slabs with bent iron bars, a fallen door and window, a chair,
+ *  a table, a mattress and the rescuers' cones, all round and clear of the ways of the story. */
+function createWreckage(own) {
+  const IRON = 0x7a4a3a, SLAB = [0x9a9ca4, 0xaaaab2, 0x8a8c94];
+  for (const [i, [x, z, yaw, tip, w]] of [[-6.8, .2, .5, .34, 1.8], [7, -.9, -.6, -.3, 1.6], [-2.9, 6, 1.9, .22, 1.5], [1.5, 6.5, .3, -.18, 1.9], [6.6, 4.8, 2.4, .28, 1.4], [-6.9, 5, -1.1, -.26, 1.5], [-3, -7.3, .8, .4, 2], [3.6, -7.2, -.4, -.36, 1.7]].entries()) {
+    const slab = own.box(SLAB[i % 3], x, .32, z, w, .16, w * .7); slab.rotation.order = 'YXZ'; slab.rotation.set(0, yaw, tip);
+    for (let k = 0; k < 4; k++) { const side = k % 2 ? 1 : -1, bx = x + Math.cos(yaw) * side * w * .52, bz = z - Math.sin(yaw) * side * w * .52, rod = own.pipe(IRON, bx + (k - 1.5) * .09, .34 + side * Math.sin(tip) * w * .5 + .12, bz + (k - 1.5) * .11, .014, .014, .5, 5); rod.rotation.set((k - 1.5) * .35, 0, side * -.8); }
+    createRubble(own, x + .3, z + .25, w * .6, w * .45, .25, 26, 20 + i);
+  }
+  // The blue front door, off its hinges, and a window frame with its glass gone.
+  const door = own.box(0x3f7ab8, -5.7, .3, 3.6, .95, .09, 1.9); door.rotation.set(.12, .5, .16); own.ball(0xffd23a, -5.45, .42, 3.9, .06);
+  for (const [dx, dz, w, d] of [[0, -.55, 1.3, .12], [0, .55, 1.3, .12], [-.6, 0, .12, 1.2], [.6, 0, .12, 1.2], [0, 0, .08, 1.1]]) own.box(0xf6f0e0, 6 + dx, .34 + dz * .18, 1 + dz, w, .09, d).rotation.x = -.18;
+  // A chair on its side, a table with a broken leg, a mattress, and a red pot.
+  const chair = [[0, .28, 0, .55, .55, .08], [0, .55, -.26, .55, .08, .55], [-.23, .05, .2, .08, .08, .5], [.23, .5, .2, .08, .08, .5]];
+  for (const [x, y, z, w, h, d] of chair) own.box(0xa8744a, -5.6 + x, y, -.1 + z, w, h, d);
+  const top = own.box(0xc08a58, 5.3, .46, 4.1, 1.3, .08, .85); top.rotation.set(0, -.4, -.3); for (const [dx, h] of [[-.5, .62], [.5, .26]]) for (const dz of [-.3, .3]) own.box(0x8a5a38, 5.3 + dx, h / 2, 4.1 + dz + dx * .4, .09, h, .09);
+  own.box(0xe8e0f0, -1.4, .14, 6.6, 1.7, .2, .95).rotation.y = .35; for (let i = 0; i < 4; i++) own.box(0x8aa0d8, -2 + i * .42, .246, 6.82 - i * .15, .14, .012, .9).rotation.y = .35;
+  own.pipe(0xd9584a, 4.6, .18, -3.9, .24, .17, .34, 12).rotation.z = 1.2;
+  // The rescuers' cones keep people back.
+  for (const [x, z] of [[-4.4, 4.6], [-2.2, 4.1], [1.3, 4.1], [6.9, 3.6], [7.2, 1.2]]) { own.box(0x333b49, x, .03, z, .4, .06, .4); own.cone(0xff7a2a, x, .36, z, .17, .62, 12); own.pipe(0xffffff, x, .34, z, .098, .116, .09, 12); }
+}
+
 export function createRuins(THREE, scene, kit) {
   const hall = kit.group(scene, 'Yard'), own = kit.shapes(kit.group(hall, 'Yard parts', .0037, .0023, .0029)), { half: H, back: B, front: F } = YARD;
   createRuinedVillage(THREE, hall, kit);
@@ -56,6 +78,7 @@ export function createRuins(THREE, scene, kit) {
   createRubble(own, 3.2, 5, 2.2, 1, .45, 100, 7);
   createRubble(own, 0, -5.9, 3.6, .7, 1.1, 120, 8);
   for (const [x, y, z, yaw, tip, long] of [[-2.3, .72, -1.15, 1.2, .42, 1.9], [2.4, .52, -1.1, -1.1, -.3, 1.7], [-4.6, .95, -1.15, .5, .35, 2.4], [-4.2, .6, -.9, -.7, -.3, 1.8], [2.9, .42, 4.9, .3, .1, 2.6], [-.7, .36, 4.8, -.5, -.08, 2.2]]) { const plank = own.box(WOOD[Math.abs(Math.round(x)) % 3], x, y, z, long, .09, .2); plank.rotation.order = 'YZX'; plank.rotation.set(0, yaw * .4, tip); }
+  createWreckage(own);
   // A bare tree behind the house.
   own.pipe(0x6b5040, .6, 1.6, -7, .14, .26, 3.2, 9);
   for (let i = 0; i < 26; i++) { const a = i * 2.4, up = 2.3 + (i % 7) * .34, lean = .45 + (i % 4) * .2, long = 1.5 - (i % 7) * .12; own.pipe(0x6b5040, .6 + Math.sin(a) * Math.sin(lean) * long / 2, up + Math.cos(lean) * long / 2, -7 + Math.cos(a) * Math.sin(lean) * long / 2, .012, .04, long, 5).rotation.set(Math.cos(a) * lean, 0, -Math.sin(a) * lean); }
