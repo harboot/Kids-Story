@@ -40,18 +40,18 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const OCEAN_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-3, 6, -2.6], angle: .2, distance: 8, height: 1.8 }, // on the boat
-    { t: 2, look: [-1.6, 5.4, -2], angle: .15, distance: 8.6, height: 2 },
-    { t: 4.4, look: [-.2, 3.2, -.4], angle: 0, distance: 8, height: 1.4 }, // down, down
-    { t: 6.6, look: [0, 2.4, -.6], angle: -.1, distance: 8.6, height: 1.6 }, // the lamps and the glow
-    { t: 9, look: [1.6, 1.8, -.8], angle: -.25, distance: 6.6, height: 1.6 }, // the octopus
-    { t: 11.6, look: [1.8, 1.7, -.8], angle: -.3, distance: 6.4, height: 1.6 },
-    { t: 12.8, look: [-.6, 3, -1], angle: 0, distance: 13.4, height: 4.4 },
+    { t: 0, look: [-3, 6, -2.6], angle: .2, distance: 6.8, height: 1.8 }, // on the boat
+    { t: 2, look: [-1.6, 5.4, -2], angle: .15, distance: 7.3, height: 2 },
+    { t: 4.4, look: [-.2, 3.2, -.4], angle: 0, distance: 6.8, height: 1.4 }, // down, down
+    { t: 6.6, look: [0, 2.4, -.6], angle: -.1, distance: 7.3, height: 1.6 }, // the lamps and the glow
+    { t: 9, look: [1.6, 1.8, -.8], angle: -.25, distance: 5.6, height: 1.6 }, // the octopus
+    { t: 11.6, look: [1.8, 1.7, -.8], angle: -.3, distance: 5.4, height: 1.6 },
+    { t: 12.8, look: [-.6, 3, -1], angle: 0, distance: 11.4, height: 4.4 },
   ],
 });
 
 export function createOceanScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, framing: { far: FAR }, orbitGround: oceanGround, renderScene: scene, intro: OCEAN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: oceanGround, renderScene: scene, intro: OCEAN_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x5fb4ee, hemisphere: [0xf0fbff, 0x8ab0b8, 2.3], sun: { color: 0xe8f4ff, intensity: 1.6, position: [-2, 10, 6] } });
   const sound = createStorySound(audio);

@@ -1,7 +1,7 @@
 import { createPropSet, TAU } from './props.js';
 
 // The tappable things of the seabed.
-export const SEA_SPOTS = Object.freeze({ chest: [-5.6, 1.4], anchor: [-6, -1.8], coral: [6.4, -1.4], clam: [4.8, 2.4], turtle: [4.6, -2.4] });
+export const SEA_SPOTS = Object.freeze({ chest: [-5.6, 1.4], anchor: [-6, -1.8], coral: [6.4, -1.4], clam: [4.8, 2.4], turtle: [6.8, -4.6] });
 
 export function createSeaFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;
