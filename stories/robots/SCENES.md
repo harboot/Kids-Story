@@ -22,6 +22,9 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - `props.js`: pakai `createKit`, bukan `createSceneKit` langsung. `room.js` dan `friends.js`: ruang keluarga Raka.
 
+- `outside.js`: dunia di luar ruangan scene 1, 2, 3, 4 dan 6 (`wallWithHoles` = dinding berlubang jendela, `createOutside` = langit, tanah, rumah, pohon, mobil). Tanah di `LAND`, di bawah lantai. Jangan menutup jendela dengan papan langit.
+- Ruang di depan ruangan (z > 0, |x| < 14) dikosongkan untuk kamera.
+
 ## Scene
 
 ### Scene 1: The Cleaning Robot (`home`)
