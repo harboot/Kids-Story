@@ -296,13 +296,13 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`share: the cameras stay clear at 
   for (const plan of [SHARE_INTRO, ...Object.values(SHARE_GAME_CINEMATICS)]) assertCameraClear(plan, shareGround, MEADOW.front + 5, scale, SHARE_POSE);
 });
 
-test('share: a whole cake, an empty lunch box, two halves, one for the hedgehog, the eighth flower; twice', () => {
+test('share: a whole cake, an empty lunch box, a slice for everyone, the eighth flower; twice', () => {
   const b = open(7), momo = b.find('Momo'), hedgehog = b.find('Hedgehog'), slices = [1, 2, 3, 4, 5, 6].map(n => b.find(`Cake slice ${n}`)), far = (one, other) => Math.hypot(one.position.x - other.position.x, one.position.z - other.position.z);
   for (let play = 0; play < 2; play++) {
     b.run(2); assert.ok(slices.every(one => one.visible && far(one, slices[0]) < .01), 'one whole cake');
-    b.run(PS.halve[1] - 2 + .1); assert.ok(far(slices[0], slices[2]) < .01 && far(slices[3], slices[5]) < .01 && far(slices[0], slices[3]) > .3, 'two equal halves');
-    b.run(PS.give[1] - PS.halve[1]); assert.ok(far(slices[0], hedgehog) < 1 && far(slices[3], hedgehog) > 1.5 && slices.every(one => one.visible), 'half for you');
-    b.run(PS.settle - PS.give[1] + .1); assert.ok(slices.every(one => !one.visible) && momo.position.length() < .02 && b.find('Momo flower 8').visible && !b.find('Momo flower 9').visible);
+    b.run(PS.cut[1] - 2 + .1); assert.ok(far(slices[0], slices[3]) > .25, 'cut into slices');
+    b.run(PS.serve[1] - PS.cut[1]); assert.ok(slices.every(one => one.visible) && slices.every((one, i) => slices.every((other, n) => n === i || far(one, other) > .7)), 'a slice for everyone'); assert.ok(slices.some(one => far(one, hedgehog) < 1));
+    b.run(PS.settle - PS.serve[1] + .1); assert.ok(slices.every(one => !one.visible) && momo.position.length() < .02 && b.find('Momo flower 8').visible && !b.find('Momo flower 9').visible);
     for (const mate of ['hedgehog', 'bunny', 'duck']) { const { position } = b.target(mate).object, seat = PL.seats[mate].at; assert.ok(Math.hypot(position.x - seat[0], position.z - seat[1]) < .02, mate); }
     b.scene.reset();
   }

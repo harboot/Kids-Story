@@ -17,8 +17,8 @@ import { createPlaymate } from './playmates.js';
 import { TAU, arc, createKit, lerp } from './props.js';
 import { createRoute } from './slide.js';
 
-// Scene 8, "Half for You": Momo hugs a whole cake. A hedgehog he does not know opens an empty lunch
-// box. Momo looks at the cake, looks at him, and gives him half; then all the others share too.
+// Scene 8, "A Slice for Everyone": Momo hugs a whole cake. A hedgehog he does not know opens an empty
+// lunch box. Momo looks at the cake, looks at him, and cuts it so that everybody gets a slice.
 // Every tap on Momo is the next game: a new cake in six slices, birds who come to eat from his
 // hands, and a toast with juice.
 const seat = (at, yaw, mouth, cup, plate) => Object.freeze({ at: Object.freeze(at), yaw, mouth, cup, plate }); // plate: where a slice lies while it is eaten
@@ -27,7 +27,7 @@ export const SHARE_LAYOUT = Object.freeze({ alone: Object.freeze([-4.4, -.45]), 
   bunny: seat([-3.4, 1.75], .7, [-3, .85, 2.2], [-2.6, .02, 2.1], [-2.8, .42, 2.3]), duck: seat([3.7, 1.15], -.7, [3.3, .85, 1.6], [2.9, .02, 1.75], [3.1, .42, 1.8]),
 }) });
 const L = SHARE_LAYOUT, SEATS = L.seats, GUESTS = ['momo', 'kirana', 'hedgehog', 'bunny', 'duck'], MATES = ['hedgehog', 'bunny', 'duck'];
-export const SHARE_STEPS = Object.freeze({ hug: [-1, 3], arrive: [.7, 2.9], empty: [3.1, 6.6], look: [3.7, 4.8], think: [4.8, 5.4], halve: [5.4, 6], go: [6.3, 7.4], give: [7.5, 8.4], sit: [8.7, 9.8], eat: [10, 11.4], share: [10.9, 12.2], bloom: [12.1, 12.8], cheer: [12.7, 13.2], settle: 13.95 });
+export const SHARE_STEPS = Object.freeze({ hug: [-1, 3], arrive: [.7, 2.9], empty: [3.1, 6.6], look: [3.7, 4.8], think: [4.8, 5.4], cut: [5.4, 6], sit: [6.2, 7.4], serve: [6.4, 9.6], eat: [10, 11.4], share: [10.9, 12.2], bloom: [12.1, 12.8], cheer: [12.7, 13.2], settle: 13.95 });
 const S = SHARE_STEPS;
 export const shareGround = (x, z) => Math.max(meadowGround(x, z), ...GUESTS.slice(1).map(id => (Math.hypot(x - SEATS[id].at[0], z - SEATS[id].at[1]) < .7 ? 1.9 : 0)));
 export const SHARE_POSE = momoPose([0, 0, 0], { orbitGround: shareGround, turnLimit: .7 });
@@ -37,8 +37,8 @@ export const SHARE_INTRO = Object.freeze({
     { t: 0, look: [0, 1.1, .6], angle: .1, distance: 4.8, height: 1.1 }, // all mine
     { t: 1.8, look: [-.8, 1.2, .3], angle: 0, distance: 6.4, height: 1.1 },
     { t: 3.8, look: [-3.6, 1, 0], angle: .1, distance: 5.6, height: 1.1 }, // an empty box
-    { t: 5.6, look: [-.5, 1.1, .5], angle: .1, distance: 5.4, height: 1.1 }, // one cake, two halves
-    { t: 7.9, look: [-2.9, 1.1, .1], angle: .05, distance: 5.8, height: 1 }, // half for you
+    { t: 5.6, look: [-.4, 1.1, .7], angle: .1, distance: 5.4, height: 1.2 }, // one cake, six slices
+    { t: 7.9, look: [-.3, 1, .8], angle: .02, distance: 8, height: 1.8 }, // one for each friend
     { t: 10.6, look: [-.6, 1.1, .5], angle: 0, distance: 6.8, height: 1.2 }, // together
     { t: 12.7, look: [0, 1.6, 0], angle: .08, distance: 4.9, height: .8 }, // his eighth flower
   ],
@@ -54,9 +54,10 @@ export const SHARE_GAME_CINEMATICS = Object.freeze({
   juice: view(7.7, { t: 1.5, look: [0, 1.4, .7], angle: .1, distance: 6, height: 1.2 }, { t: 5.2, look: [0, 1.2, .6], angle: -.08, distance: 7, height: 1.3 }),
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
-const flat = ([x, z]) => [x, 0, z], NEAR = [-1.9, 0, -.3];
-const GO = createRoute([{ at: S.go, path: [[0, 0, 0], NEAR], hops: 2 }, { at: S.sit, path: [NEAR, [0, 0, 0]], hops: 2 }]);
-const COME = createRoute([{ at: S.arrive, path: [[-9, 0, -1.6], [-6, 0, -1], flat(L.alone)], hops: 7, high: .16 }, { at: [8.8, 9.9], path: [flat(L.alone), flat(SEATS.hedgehog.at)], hops: 3, high: .4 }]);
+const flat = ([x, z]) => [x, 0, z];
+// Which guest gets slice i: the five friends and, last, the ants.
+const ORDER = Object.freeze([2, 0, 5, 4, 1, 3]), PLATES = Object.freeze([...GUESTS.map(id => SEATS[id].plate), Object.freeze([PICNIC_PLACES.ants[0], .08, PICNIC_PLACES.ants[1]])]);
+const COME = createRoute([{ at: S.arrive, path: [[-9, 0, -1.6], [-6, 0, -1], flat(L.alone)], hops: 7, high: .16 }, { at: S.sit, path: [flat(L.alone), flat(SEATS.hedgehog.at)], hops: 3, high: .4 }]);
 
 export function createShareScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'share'), ...SHARE_POSE, renderScene: scene, intro: SHARE_INTRO });
@@ -86,31 +87,31 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
   const held = () => { const { x, y, z, yaw } = momo.pose; return [x + Math.sin(yaw) * 1.85, y + .4, z + Math.cos(yaw) * 1.85]; };
 
   function opening(t, dt) {
-    const w = GO.at(t), h = COME.at(t), joy = hold(t, S.cheer, .4), hug = hold(t, S.hug, .4), carry = hold(t, [-1, 8.2], .5), think = hold(t, S.think, .3), halve = smooth(part(t, S.halve)), eat = chew(t, S.eat);
-    turned = turnToward(turned, t > S.look[0] && t < S.look[1] ? -.75 : w.moving && t < S.give[0] || t > S.go[1] && t < S.sit[0] ? -.7 : SEATS.momo.yaw + .2 * hug * Math.sin(t * 2.4), dt, 4);
-    momo.set({ flowers: 7 + smooth(part(t, S.bloom)), x: w.x, y: w.y, z: w.z, yaw: turned, front: Math.max(carry, .8 * hold(t, [9.9, 11.3], .5)), left: joy, right: joy, roll: .07 * hug * Math.sin(t * 2.4) + .1 * think, lean: .06 * think, squash: w.hop ? .1 * Math.cos(w.hop * TAU) * hold(w.hop, [.08, .92], .08) : 0,
-      joy: Math.max(joy, hug, hold(t, [8, 9.8], .3), hold(t, [11.4, 12], .2)), open: Math.max(.6 * joy, .5 * hold(t, [3.9, 4.6], .2), eat) });
-    // The two halves: slices 0 to 2 for the hedgehog, 3 to 5 for Momo.
-    const [cx, cy, cz] = held(), over = smooth(part(t, S.give)), left = 1.15 * bitten(part(t, S.eat));
+    const h = COME.at(t), joy = hold(t, S.cheer, .4), hug = hold(t, S.hug, .4), carry = hold(t, [-1, 6.2], .5), think = hold(t, S.think, .3), open = smooth(part(t, S.cut)), eat = chew(t, S.eat);
+    turned = turnToward(turned, t > S.look[0] && t < S.look[1] ? -.75 : SEATS.momo.yaw + .2 * hug * Math.sin(t * 2.4), dt, 4);
+    momo.set({ flowers: 7 + smooth(part(t, S.bloom)), yaw: turned, front: Math.max(carry, .8 * hold(t, [9.9, 11.3], .5)), left: joy, right: joy, roll: .07 * hug * Math.sin(t * 2.4) + .1 * think, lean: .06 * think,
+      joy: Math.max(joy, hug, hold(t, [7, 9.6], .4), hold(t, [11.4, 12], .2)), open: Math.max(.6 * joy, .5 * hold(t, [3.9, 4.6], .2), eat) });
+    // Six slices: one for each of the five friends and one for the ants.
+    const [cx, cy, cz] = held(), left = 1.15 * bitten(part(t, S.eat));
     for (let i = 0; i < SLICES; i++) {
-      const his = i < 3, side = his ? 1 : -1, ox = side * .3 * halve; let x = cx + ox, y = cy + .1 * Math.sin(Math.PI * halve), z = cz;
-      if (his) { x = lerp(x, h.x + .2, over); y = lerp(y, h.y + .4, over) + arc(over, .8); z = lerp(z, h.z + .8, over); }
-      cake.put(i, [x, y, z], left);
+      const to = PLATES[ORDER[i]], at = S.serve[0] + i * .46, u = smooth(part(t, [at, at + .9])), [ox, oz] = cake.out(i);
+      cake.put(i, [lerp(cx + ox * .16 * open, to[0] - ox * .3, u), lerp(cy + .1 * Math.sin(Math.PI * open), to[1], u) + arc(u, 1), lerp(cz + oz * .16 * open, to[2] - oz * .3, u)], left);
+      if (clock.passed(at)) sound(i % 2 ? 'hop' : 'pop');
     }
     // The hedgehog: all alone, then a big surprise.
-    const sad = hold(t, [3.2, 7.3], .5), glad = hold(t, [8.3, 9], .3); facing = turnToward(facing, h.moving ? h.yaw : t < S.give[0] ? .5 : t < S.sit[0] ? .9 : SEATS.hedgehog.yaw, dt, 5);
+    const sad = hold(t, [3.2, 5.6], .5), glad = hold(t, [7.8, 8.8], .3); facing = turnToward(facing, h.moving ? h.yaw : t < S.sit[0] ? .5 : SEATS.hedgehog.yaw, dt, 5);
     mates.hedgehog.set({ x: h.x, y: h.y + .25 * glad * Math.sin(t * 9) ** 2, z: h.z, yaw: facing, step: h.moving ? 1 : 0, lean: .16 * sad, squash: .05 * sad + .06 * chew(t, S.eat), arms: Math.max(glad, joy) });
     sitting('bunny', { arms: joy, squash: .05 * hold(t, [.5, 2.6], .3) * Math.sin(t * 9) }); sitting('duck', { arms: joy, squash: .05 * hold(t, [.2, 2.4], .3) * Math.sin(t * 9 + 1) });
-    friends.state.box = hold(t, S.empty, .5); treats.show(part(t, S.share));
-    Object.assign(kirana.travel, { weight: 1, x: SEATS.kirana.at[0], z: SEATS.kirana.at[1], yaw: SEATS.kirana.yaw, wave: hold(t, [2, 2.8], .6), cheer: hold(t, [8.3, 9.1], .7) + hold(t, [12.6, 13], .5), weave: hold(t, [10.4, 11.6], .6) });
+    friends.state.box = hold(t, S.empty, .5); friends.state.feast = hold(t, [9.4, 12.4], .5); treats.show(part(t, S.share));
+    Object.assign(kirana.travel, { weight: 1, x: SEATS.kirana.at[0], z: SEATS.kirana.at[1], yaw: SEATS.kirana.yaw, wave: hold(t, [2, 2.8], .6), cheer: hold(t, [8.3, 9.1], .7) + hold(t, [12.6, 13], .5), point: hold(t, [6.4, 7.4], .6), weave: hold(t, [10.4, 11.6], .6) });
 
     if (clock.passed(.1)) sound('hello');
     if (clock.passed(S.arrive[0])) sound('steps');
     if (clock.passed(S.empty[0])) sound('lid');
     if (clock.passed(3.7)) sound('uhoh');
-    if (clock.passed(S.halve[0])) { sound('slice'); sparkle(cx, cy + .5, cz, 0xffd24a, 14, { spread: .8 }); }
-    if (clock.passed(S.go[0]) || clock.passed(S.sit[0])) sound('hop');
-    if (clock.passed(S.give[1])) { sound('shine'); sparkle(L.alone[0] + .2, 1, .4, 0xff8fb4, 18); }
+    if (clock.passed(S.cut[0])) { sound('slice'); sparkle(cx, cy + .5, cz, 0xffd24a, 14, { spread: .8 }); }
+    if (clock.passed(S.sit[0])) sound('hop');
+    if (clock.passed(S.serve[1] - .4)) { sound('shine'); sparkle(0, 1.6, 1.2, 0xff8fb4, 20); }
     if (clock.passed(S.eat[0]) || clock.passed(10.7)) sound('munch');
     if (clock.passed(S.share[0] + .1)) sound('grow');
     if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xc8a0f0, 22); }
@@ -122,8 +123,7 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
     const I = SHARE_GAMES[now], joy = hold(n, I.cheer, .5), pose = { x: 0, z: 0, yaw: SEATS.momo.yaw, flowers: 8, left: joy, right: joy, joy, open: .7 * joy }, party = { arms: joy };
     if (now === 'cake') { // six slices: five friends and the ants
       const grown = smooth(part(n, I.grow)), cut = smooth(part(n, I.cut)), eating = chew(n, I.eat), middle = [.18, .45, 1.85]; pose.front = Math.max(hold(n, [.4, 2.2], .6), .8 * hold(n, [3.2, 5.4], .6)); pose.open = Math.max(pose.open, eating, .5 * hold(n, I.grow, .3)); pose.joy = Math.max(joy, hold(n, [1.4, 3.6], .3)); party.squash = .07 * eating;
-      const targets = [...GUESTS.map(id => SEATS[id].plate), [PICNIC_PLACES.ants[0], .08, PICNIC_PLACES.ants[1]]], order = [2, 0, 5, 4, 1, 3]; // which guest gets slice i
-      for (let i = 0; i < SLICES; i++) { const to = targets[order[i]], u = smooth(part(n, [I.serve[0] + i * .16, I.serve[0] + .8 + i * .16])), [ox, oz] = cake.out(i), size = 1.15 * grown * bitten(part(n, I.eat)); cake.put(i, [lerp(middle[0] + ox * .16 * cut, to[0] - ox * .3, u), lerp(middle[1], to[1], u) + arc(u, 1), lerp(middle[2] + oz * .16 * cut, to[2] - oz * .3, u)], size); if (trick.passed(I.serve[0] + i * .16)) sound(i % 2 ? 'hop' : 'pop'); }
+      for (let i = 0; i < SLICES; i++) { const to = PLATES[ORDER[i]], u = smooth(part(n, [I.serve[0] + i * .16, I.serve[0] + .8 + i * .16])), [ox, oz] = cake.out(i), size = 1.15 * grown * bitten(part(n, I.eat)); cake.put(i, [lerp(middle[0] + ox * .16 * cut, to[0] - ox * .3, u), lerp(middle[1], to[1], u) + arc(u, 1), lerp(middle[2] + oz * .16 * cut, to[2] - oz * .3, u)], size); if (trick.passed(I.serve[0] + i * .16)) sound(i % 2 ? 'hop' : 'pop'); }
       friends.state.feast = hold(n, [3.8, 6.4], .5); kirana.travel.weave = hold(n, [1.4, 5.8], .8);
       if (trick.passed(I.grow[0])) sound('grow'); if (trick.passed(I.cut[0])) { sound('slice'); sparkle(middle[0], 1, middle[2], 0xffd24a, 14); } if (trick.passed(I.eat[0]) || trick.passed(I.eat[0] + .8)) sound('munch');
     } else if (now === 'birds') { // hold still, they trust him

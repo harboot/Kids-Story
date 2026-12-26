@@ -11,7 +11,7 @@ export const reading = {
     ] },
     { heading: 'Hands, cake and toys', paragraphs: [
       'Muddy hands! He washed them with soap, between every finger, before eating.',
-      'At the picnic he gave half of his cake to a new friend. When it rained, every toy went back home.',
+      'At the picnic he cut his cake so that every friend had a slice. When it rained, every toy went back home.',
     ] },
     { heading: 'Good night', paragraphs: [
       'At bedtime Kirana opened a book, and the whole day floated by. The tenth flower opened, and Momo shone like a little night light.',
