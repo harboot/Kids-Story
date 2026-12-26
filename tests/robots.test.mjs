@@ -28,19 +28,24 @@ import { AR_DRONE_CYCLE, createDroneAR } from '../stories/robots/ar-drone.js';
 import { DRONE_POSE } from '../stories/robots/camera.js';
 import { CLOUDS, DRONE_INTRO, DRONE_LAYOUT as D, DRONE_STEPS as DS, PLAYS as DRONE_PLAYS, PLAY_CINEMATICS as DRONE_CINEMATICS, RAKA_VIEW as DRONE_RAKA, droneGround } from '../stories/robots/drone-scene.js';
 import { PAD, VALLEY, valleyHeight } from '../stories/robots/valley.js';
+import { AR_FOX_CYCLE, createFoxAR } from '../stories/robots/ar-fox.js';
+import { CARE_POSE } from '../stories/robots/camera.js';
+import { CARE_INTRO, CARE_LAYOUT as C, CARE_STEPS as CS, CHILD_VIEW, PLAYS as CARE_PLAYS, PLAY_CINEMATICS as CARE_CINEMATICS, RAKA_VIEW as CARE_RAKA, careGround } from '../stories/robots/care-scene.js';
+import { PLAYROOM } from '../stories/robots/playroom.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
 checkColorMerge(story, 'warehouse');
 checkColorMerge(story, 'farm');
 checkColorMerge(story, 'drone');
+checkColorMerge(story, 'friend');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -259,7 +264,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -331,4 +336,34 @@ test('drone AR: it takes off, drops the box by parachute and lands', () => {
   let high = 0, last = drone.position.clone();
   for (let i = 0; i < AR_DRONE_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(drone.position.distanceTo(last) < .2); last = drone.position.clone(); high = Math.max(high, drone.position.y); }
   assert.ok(high > 2 && drone.position.y < .1 && !box.visible);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`friend: the cameras stay in the playroom (scale ${scale})`, () => {
+  for (const plan of [CARE_INTRO, CHILD_VIEW, ...Object.values(CARE_CINEMATICS)]) assertCameraClear(plan, careGround, PLAYROOM.front + 9, scale, CARE_POSE);
+});
+
+test('friend: Tobo goes through nothing, the fox hops into the lap and back, and a tap on the child comes close', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 5), find = name => scene.scene.getObjectByName(name);
+  const tobo = find('Tobo'), fox = find('Fox'), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const watch = (seconds, when) => { let lap = false; for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    const { x, z } = tobo.position, label = `${when} ${(i / 60).toFixed(2)}: Tobo at ${x.toFixed(2)}, ${z.toFixed(2)}`;
+    assert.ok(Math.hypot(x - C.child.x, z - C.child.z) > 1.05, `${label} in the child`);
+    assert.ok(Math.hypot(x - C.cushion[0], z - C.cushion[1]) > 1.1, `${label} in the cushion`);
+    assert.ok(Math.hypot(x - C.raka.x, z - C.raka.z) > 1, `${label} in Raka`);
+    lap ||= Math.hypot(fox.position.x - C.lap[0], fox.position.z - C.lap[2]) < .01;
+  } return lap; };
+  assert.equal(target('child').cinematic(), null);
+  watch(CS.settle + 1.5, 'opening');
+  assert.equal(target('child').cinematic(), CHILD_VIEW);
+  for (const name of CARE_PLAYS.order) { assert.equal(target('robot').cinematic(), CARE_CINEMATICS[name]); target('robot').onTap({}); assert.equal(watch(CARE_PLAYS[name].end + .5, name), name === 'sleep'); assert.ok(Math.hypot(fox.position.x - C.cushion[0], fox.position.z - C.cushion[1]) < .01); }
+  loader.unload();
+});
+
+test('friend AR: the fox wakes and dozes again', () => {
+  const { object, update } = createFoxAR({ THREE }), head = object.getObjectByName('AR cuddle head');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  const low = head.position.y; let high = low;
+  for (let i = 0; i < AR_FOX_CYCLE * 30 - 1; i++) { update(1 / 30); high = Math.max(high, head.position.y); }
+  assert.ok(high - low > .1 && Math.abs(head.position.y - low) < .01);
 });
