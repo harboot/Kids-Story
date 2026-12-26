@@ -5,7 +5,7 @@ import { TAU } from './props.js';
 
 export const STORE = Object.freeze({ half: 9, back: -10, front: 8.6, height: 9 });
 /** The openings in the walls: { c, y, w, h } (core/outside.js): windows above the racks, and a dock door in each side (no windows on a wall with a door). */
-export const STORE_HOLES = Object.freeze({ back: Object.freeze([-6, 0, 6].map(c => Object.freeze({ c, y: 7.3, w: 5.2, h: 2.2 }))), dock: Object.freeze({ c: 5.7, y: 2.3, w: 4.2, h: 4.6 }) });
+export const STORE_HOLES = Object.freeze({ back: Object.freeze([-6, 0, 6].map(c => Object.freeze({ c, y: 7.3, w: 5.2, h: 2.2 }))), dock: Object.freeze({ c: 4.8, y: 2.3, w: 6.2, h: 4.6 }) });
 export const CELL = 2.4;
 export const LINE = 3.05;
 
@@ -24,7 +24,7 @@ export function createWarehouse(THREE, scene, kit) {
     wallWithHoles(own, 0x45547a, 'z', { at: side * (H + .2), from: B, to: F, height: T, holes: [STORE_HOLES.dock] });
     // The dock door is rolled up; a striped frame and two rubber bumpers.
     own.pipe(0xb4c0d4, side * (H - .15), tall + .3, dock, .32, .32, wide + .5, 14).rotation.x = Math.PI / 2;
-    for (const end of [-1, 1]) for (let i = 0; i < 6; i++) own.box(i % 2 ? 0x2a2f3a : 0xffd23a, side * (H + .1), .38 + i * .76, dock + end * (wide / 2 + .1), .7, .76, .2);
+    for (const end of [-1, 1]) for (let i = 0; i < 6; i++) own.box(i % 2 ? 0x2a2f3a : 0xffd23a, side * (H + .1), .38 + i * .76, dock + end * (wide / 2 + .08), .7, .76, .2);
   }
   // The front wall, with the door people use.
   wallWithHoles(own, 0x45547a, 'x', { at: F + .2, from: -H - .4, to: H + .4, height: T });
@@ -45,7 +45,7 @@ function createPort(THREE, scene, kit) {
   const container = (x, y, z, yaw, tint) => { const o = local(x, z, yaw); o.box(tint, 0, y + 1.05, 0, 5, 2.06, 2.1); for (let i = 0; i < 7; i++) for (const side of [-1, 1]) o.box(0x55607a, -2.1 + i * .7, y + 1.05, side * 1.06, .07, 1.8, .04); o.box(0xdce6f4, 2.52, y + 1.05, 0, .04, 1.9, .08); };
   // A truck backed up to each dock door: on the left still full of parcels, on the right driving off.
   const truck = (x, z, yaw, tint) => { const o = local(x, z, yaw); o.box(0xf6f7fa, 0, 1.1, 0, 6, .16, 2.5); for (const side of [-1, 1]) o.box(tint, 0, 2.4, side * 1.22, 6, 2.6, .1); o.box(tint, 0, 3.74, 0, 6, .1, 2.5); o.box(tint, 2.96, 2.4, 0, .1, 2.6, 2.5); o.box(0xffffff, 4.1, 1.7, 0, 1.7, 2.1, 2.3); o.box(0x8fc8e8, 4.97, 2.1, 0, .05, .9, 2); for (const dx of [-2, -1.1, 4]) for (const side of [-1, 1]) o.ball(0x1d222b, dx, .5, side * 1.05, .5, .5, .2); for (let i = 0; i < 8; i++) o.box([0xd9a566, 0xc8904e, 0xe6bb80][i % 3], -2 + (i % 4) * 1.1, 1.65 + (i > 3 ? .9 : 0), (i % 2 ? .5 : -.5), .95, .86, .95); };
-  truck(-13.2, 5.7, Math.PI, 0x3f8fd8); truck(17.6, 6.4, .12, 0xff8a1f); truck(24, -10, 1.3, 0x57b85a); truck(-26, -9, 1.75, 0xe8493f);
+  truck(-13.2, 4.8, Math.PI, 0x3f8fd8); truck(17.6, 5.5, .12, 0xff8a1f); truck(24, -10, 1.3, 0x57b85a); truck(-26, -9, 1.75, 0xe8493f);
   // Streets of containers, up to four high.
   for (let i = 0; i < 9; i++) for (let row = 0; row < 3; row++) { const x = -27 + i * 6.6, z = -17 - row * 4.4, high = 1 + (i * 5 + row * 3) % 4; for (let k = 0; k < high; k++) container(x, k * 2.1, z, 0, BOXES[(i * 3 + row + k * 5) % 8]); }
   for (const side of [-1, 1]) for (let i = 0; i < 7; i++) for (let row = 0; row < 2; row++) { const high = 1 + (i * 3 + row + side + 1) % 4; for (let k = 0; k < high; k++) container(side * (28 + row * 4.4), k * 2.1, -7 + i * 6.4, Math.PI / 2, BOXES[(i * 5 + row * 2 + k * 3 + side + 1) % 8]); }

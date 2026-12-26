@@ -4,8 +4,8 @@ export const HOME_POSE = Object.freeze({ position: Object.freeze([-2.1, 3.9, 2.2
 export const FACTORY_POSE = Object.freeze({ position: Object.freeze([.6, 5.2, 3]), target: Object.freeze([0, 2, -3]), lookUpLimit: 45, tiltUp: 0 });
 /** The warehouse: above the shelves' robots, turning all the way round, never above the ceiling. */
 export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([.6, 4.7, 4.8]), target: Object.freeze([0, .8, -1.2]), lookUpLimit: 45, tiltUp: 0 });
-/** The greenhouse: low and near, so that the berries can be seen. */
-export const FARM_POSE = Object.freeze({ position: Object.freeze([1, 3.2, 7.2]), target: Object.freeze([1.8, 1.3, -2.4]), turnLimit: .5, lookUpLimit: 60 });
+/** The greenhouse: low and near, so that the berries can be seen, turning all the way round. */
+export const FARM_POSE = Object.freeze({ position: Object.freeze([1.5, 3.3, 2]), target: Object.freeze([1.8, 1.3, -2.4]), lookUpLimit: 45, tiltUp: 0 });
 /** The valley: far and high, to see the whole way from the pad to the clinic. */
 export const DRONE_POSE = Object.freeze({ position: Object.freeze([-3.6, 6.4, 14.5]), target: Object.freeze([-4.4, .8, 2.5]), turnLimit: .5, lookUpLimit: 60 });
 /** The bus stop: near and cosy. */

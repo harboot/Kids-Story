@@ -1,7 +1,7 @@
 import { createPropSet } from './props.js';
 
 // The tappable things of the greenhouse.
-export const FARM_SPOTS = Object.freeze({ can: [-5.9, 1.2], hive: [-6.2, -3], barrow: [-4.6, 3.9], sprinkler: [6.2, -2.6], scarecrow: [6.4, .7] });
+export const FARM_SPOTS = Object.freeze({ can: [-5.9, 1.2], hive: [-6.2, -3], barrow: [-4.6, 3.9], sprinkler: [6.2, -2.6], scarecrow: [6.6, 5.4] });
 
 export function createFarmFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;

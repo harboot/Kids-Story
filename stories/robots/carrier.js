@@ -54,7 +54,7 @@ export function createPod(THREE, parent, kit, { name = 'Pod', seed = 0, gap = -1
   const { shapes, group } = kit, object = group(parent, name), s = shapes(group(object, `${name} parts`, .0031, .0019, .0023)), { leg, floor, top } = POD;
   for (const x of [-leg, leg]) for (const z of [-leg, leg]) { s.box(0x3fb0a8, x, top / 2, z, .1, top, .1); s.box(DARK, x, .03, z, .16, .06, .16); }
   [floor + .06, 1.75, 2.62].forEach((y, level) => {
-    s.box(0xd4dce8, 0, y, 0, leg * 2, .07, leg * 2); for (const side of [-1, 1]) { s.box(YELLOW, 0, y, side * (leg + .03), leg * 2, .09, .04); s.box(0x3fb0a8, side * leg, y, 0, .06, .08, leg * 2); }
+    s.box(0xd4dce8, 0, y, 0, leg * 2, .07, leg * 2); for (const side of [-1, 1]) { s.box(YELLOW, 0, y, side * (leg + .05), leg * 2, .09, .04); s.box(0x3fb0a8, side * leg, y, 0, .06, .08, leg * 2); }
     for (let i = 0; i < 4; i++) {
       if (level === 1 && i === gap) continue;
       const n = seed + level * 5 + i * 3, w = .58 + (n % 3) * .08, h = .4 + (n % 4) * .1, x = (i % 2 ? 1 : -1) * .43, z = (i < 2 ? 1 : -1) * .43;
