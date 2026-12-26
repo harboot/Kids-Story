@@ -116,3 +116,5 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Scene 9: Raka dan Tobo (juga layar, globe, meja) berupa hologram (hologram.js); matahari besar dan panas (permintaan pengguna, walau aslinya tampak lebih kecil dari Mars); kawah besar cekung (marsHeight); kamera dekat robot, 360 derajat.
 - Scene 10: tanpa tirai dan dinding; banyak lampu neon panjang (neon.js); badan humanoid membulat (juga di AR); kamera dekat robot, 360 derajat.
 - Scene 10: penonton (crowd.js) di depan panggung dan di kedua sisi, tangannya melambai.
+- Scene 5: drone lebih detail; parasut berbentuk kubah 8 gore; AR hanya drone (tanpa kotak medis).
+- Scene 6: rubah lebih halus, sendi menempel di kaki, ekor bersendi.
