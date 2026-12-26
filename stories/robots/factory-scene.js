@@ -11,7 +11,7 @@ import { FACTORY_POSE } from './camera.js';
 import { DOOR, PAINTS, createCar, createDoor } from './car.js';
 import { createFactoryFriends } from './factory-friends.js';
 import { BELT, createFactory } from './factory.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { clamp01, createKit, lerp } from './props.js';

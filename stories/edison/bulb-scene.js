@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { BENCH_TOP, createAirPump, createBulb, createSamples } from './bulb.js';
 import { thomasPose } from './camera.js';
@@ -47,7 +48,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5, fromPose: true, abso
   keys: [{ t: 1.4, look: [0, 1.65, .4], angle: -.14, distance: 3.3, height: .7 }, { t: 3.2, look: [0, 1.6, .4], angle: .16, distance: 4.4, height: 1.1 }] });
 
 export function createBulbScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bulb'), ...BULB_POSE, renderScene: scene, intro: BULB_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bulb'), ...BULB_POSE, framing: { far: FAR }, renderScene: scene, intro: BULB_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x10163a, fog: [42, 100], fogColor: 0x2a2c54, hemisphere: [0xaab0e0, 0x4a3a40, 1.45], sun: { color: 0xb8c4ff, intensity: .7, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound });

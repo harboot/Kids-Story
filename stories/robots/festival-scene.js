@@ -13,7 +13,7 @@ import { createDrone } from './drone.js';
 import { createFestivalFriends } from './festival-friends.js';
 import { SCREENS, STAGE, createFestival } from './festival.js';
 import { createFox } from './fox.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createFarmRobot } from './picker.js';

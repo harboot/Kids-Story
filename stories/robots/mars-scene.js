@@ -7,7 +7,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { MARS_POSE } from './camera.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { createMarsFriends } from './mars-friends.js';
 import { DRILL_ROCK, EARTH, createDream, createMars } from './mars.js';
 import { metadata } from './metadata.js';

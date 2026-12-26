@@ -1,4 +1,4 @@
-import { createOutside, sideFrame, wallWithHoles } from './outside.js';
+import { createOutside, sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 // The car factory: a doll's house open at the front, a conveyor from left to right and a
@@ -6,7 +6,7 @@ import { TAU } from './props.js';
 export const HALL = Object.freeze({ half: 8.4, back: -7, front: 9, height: 7.4 });
 export const BELT = Object.freeze({ z: -1.6, half: 1.1, top: .6 });
 export const FENCE = .75;
-/** The openings in the walls: { c, y, w, h } (outside.js). */
+/** The openings in the walls: { c, y, w, h } (core/outside.js). */
 export const HALL_WINDOWS = Object.freeze({ back: Object.freeze([-5.4, -3.4, 3.8, 6.6].map(c => Object.freeze({ c, y: 4.6, w: 1.9, h: 2.4 }))), side: Object.freeze({ c: 4.2, y: 4.4, w: 4.4, h: 2.8 }) });
 const WALL = 0xcfe0ea, TRIM = 0x4a6a8a, DARK = 0x333b49, STEEL = 0x97a6ba, YELLOW = 0xffd23a, BLACK = 0x2a2f3a;
 
@@ -43,7 +43,7 @@ export function createFactory(THREE, scene, kit) {
 
 /** The car works outside: rows of new cars, more halls, trucks, wind turbines and the town. */
 function createWorks(THREE, scene, kit) {
-  const out = createOutside(THREE, scene, kit, { sky: { below: 0x9fc0a0, horizon: 0xe6f4fb, above: 0x5fb0ea }, tints: [0x92c878, 0x9acf80, 0x88be70, 0xa4d488], edge: 0xb4d8b4 }), { own, local } = out;
+  const out = createOutside(THREE, scene, kit.shapes, { sky: { below: 0x9fc0a0, horizon: 0xe6f4fb, above: 0x5fb0ea }, tints: [0x92c878, 0x9acf80, 0x88be70, 0xa4d488], edge: 0xb4d8b4 }), { own, local } = out;
   const PAINT = [0xe8493f, 0x3f8fd8, 0xffc21f, 0x57b85a, 0xffffff, 0xff8a1f, 0x8a6ae0, 0x35b5a8];
   // The yard round the hall and the car park behind it, full of cars in every colour.
   own.box(0xb4bcc8, 0, .015, 0, 40, .04, 34); own.box(0x9aa4b2, 0, .03, -22, 62, .06, 17);

@@ -1,6 +1,6 @@
 // The greenhouse: open at the front, a tiled path, glass walls on white frames and a
 // pitched roof, with more strawberry beds at the back.
-import { createOutside } from './outside.js';
+import { createOutside } from '../../core/outside.js';
 import { createBed } from './picker.js';
 import { TAU } from './props.js';
 
@@ -25,7 +25,7 @@ export function createFarm(THREE, scene, kit) {
 
 /** The farm outside: strawberry fields, more greenhouses, an orchard, a barn, a windmill and a pond. */
 function createFields(THREE, scene, kit) {
-  const out = createOutside(THREE, scene, kit, { sky: { below: 0x9fcf8a, horizon: 0xe8f6fc, above: 0x5cb4f0 }, tints: [0x8fd070, 0x86c868, 0x98d67a, 0x7fc062], edge: 0xb0d8a0 }), { own, local } = out;
+  const out = createOutside(THREE, scene, kit.shapes, { sky: { below: 0x9fcf8a, horizon: 0xe8f6fc, above: 0x5cb4f0 }, tints: [0x8fd070, 0x86c868, 0x98d67a, 0x7fc062], edge: 0xb0d8a0 }), { own, local } = out;
   // Long rows of strawberries behind the greenhouse, red berries between the leaves.
   for (let row = 0; row < 9; row++) { const z = -11 - row * 1.7; own.box(0x9a6a48, 0, .08, z, 34, .18, .9); for (let i = 0; i < 30; i++) { const x = -16.4 + i * 1.13; own.ball(i % 2 ? 0x4fae4a : 0x5fbe56, x, .34, z, .46, .26, .42); if ((i + row) % 2) own.ball(0xe8383f, x + .3, .36, z + .36, .13, .15, .12); } }
   // A tractor with a cart of baskets, and a dirt road.

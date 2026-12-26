@@ -1,4 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
+import { sideFrame, wallWithHoles } from '../../core/outside.js';
+import { createCountry } from './country.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { TAU, chance, createInstances, createPropSet, createReaction, lambert, shapesOf } from './props.js';
 
@@ -8,6 +10,8 @@ export const STUDY = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 
 export const STUDY_PLACES = Object.freeze({ woodpecker: Object.freeze([-4.6, -2.4]), basin: Object.freeze([3.8, 1.2]), gears: Object.freeze([4.8, -2.8]) });
 const WOOD = 0xb98250, DARK = 0x6a4428, INK = 0x4a2e22, PAPER = 0xf6e8c4;
 const WINDOW = Object.freeze({ x: -2.2, y: 4.3, w: 3.6, h: 3 });
+/** The windows in each side wall: { c, y, w, h } (core/outside.js). */
+const SIDE_WINDOWS = Object.freeze([Object.freeze({ c: 1.8, y: 4, w: 2.3, h: 2.4 }), Object.freeze({ c: 5, y: 4, w: 2.3, h: 2.4 })]);
 
 export function createStudy(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Study'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T } = STUDY;
@@ -19,13 +23,9 @@ export function createStudy(THREE, scene, kit) {
   wall((-H + left) / 2, T / 2, left + H, T); wall((right + H) / 2, T / 2, H - right, T); wall(WINDOW.x, low / 2, WINDOW.w, low); wall(WINDOW.x, (high + T) / 2, WINDOW.w, T - high);
   for (const [dx, w, h] of [[-WINDOW.w / 2, .16, WINDOW.h], [0, .08, WINDOW.h], [WINDOW.w / 2, .16, WINDOW.h]]) own.box(DARK, WINDOW.x + dx, WINDOW.y, B, w, h, .1);
   for (const dy of [-WINDOW.h / 2, .3, WINDOW.h / 2]) own.box(DARK, WINDOW.x, WINDOW.y + dy, B, WINDOW.w, dy === .3 ? .08 : .16, .14);
-  for (const s of [-1, 1]) { own.box(0xc8a478, s * (H + .2), T / 2, (B + F) / 2, .4, T, F - B); for (let z = B + .2; z < F; z += 3.2) own.box(DARK, s * (H - .06), T / 2, z, .2, T, .3); }
+  for (const s of [-1, 1]) { { const x = s * (H + .2); wallWithHoles(own, 0xc8a478, 'z', { at: x, from: B, to: F, height: T, holes: SIDE_WINDOWS }); for (const hole of SIDE_WINDOWS) sideFrame(own, DARK, x, hole); } for (let z = B + .2; z < F; z += 3.2) own.box(DARK, s * (H - .06), T / 2, z, .2, T, .3); }
   own.box(DARK, 0, T - .1, B + .15, H * 2, .3, .4);
-  // The moon and the stars outside.
-  const glow = color => new THREE.MeshBasicMaterial({ color, fog: false });
-  kit.mesh(new THREE.SphereGeometry(.55, 14, 10), glow(0xfff6d0), WINDOW.x - .6, WINDOW.y + .9, B - 3, 1, 1, 1, room).name = 'Moon';
-  for (let i = 0; i < 40; i++) own.ball(0xfff6d0, WINDOW.x - 4 + 8 * chance(i + 3), WINDOW.y - 2 + 5 * chance(i + 61), B - 5, .035);
-  for (let i = 0; i < 9; i++) { const x = WINDOW.x - 4 + i, h = 1.6 + 1.4 * chance(i + 7); own.box(0x2a2a48, x, h / 2, B - 2.6, .8, h, .4); own.cone(0x3a2a48, x, h + .3, B - 2.6, .65, .6, 4).rotation.y = Math.PI / 4; }
+  createCountry(THREE, scene, kit, 'night');
   // Shelves of notebooks and jars.
   for (const y of [2.4, 3.8, 5.2]) { own.box(DARK, 4.8, y, B + .35, 4.4, .12, .6); for (let i = 0; i < 13; i++) { const x = 2.85 + i * .32, h = .6 + .4 * chance(i + y * 7); own.box([0x8a3a3a, 0x3f5a7a, 0x6a7a4a, 0xc89a5a][(i + Math.floor(y)) % 4], x, y + .06 + h / 2, B + .35, .24, h, .42); } }
   // Drawings pinned on the wall: a bird's wing, a wheel, a flower.

@@ -8,7 +8,7 @@ import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { WAREHOUSE_POSE } from './camera.js';
 import { createCarrier, createGift, createPod } from './carrier.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';

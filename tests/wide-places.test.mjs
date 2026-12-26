@@ -10,7 +10,8 @@ export const WIDE = Object.freeze({ ground: 8000, around: 10000 });
 
 // Stories made before this rule. Only their WIDENED scenes are checked. Never add a new story.
 const BEFORE = new Set(['little-mermaid', 'three-little-pigs', 'pinocchio', 'jack-and-the-beanstalk', 'rapunzel', 'ugly-duckling', 'aladdin', 'cinderella', 'malin-kundang', 'prambanan', 'danau-toba', 'abc-land', 'dinosaur-world', 'monkey-king', 'nezha', 'thor', 'when-i-grow-up', 'seed-to-rice', 'egg-to-butterfly', 'water-drop', 'bees-and-honey', 'apple-journey', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'armstrong', 'good-habits', 'nusantara', 'edison', 'robots']);
-const WIDENED = new Set(['robots/home', 'robots/factory', 'robots/warehouse', 'robots/farm', 'robots/friend', 'robots/ocean', 'robots/rescue', 'robots/mars', 'robots/humanoid', 'leonardo/great-bird']);
+const WIDENED = new Set(['robots/home', 'robots/factory', 'robots/warehouse', 'robots/farm', 'robots/friend', 'robots/ocean', 'robots/rescue', 'robots/mars', 'robots/humanoid', 'leonardo/great-bird',
+  'edison/menlo', 'edison/phonograph', 'edison/bulb', 'edison/jubilee', 'edison/cellar', 'leonardo/shield', 'leonardo/angel', 'leonardo/supper', 'leonardo/notebooks', 'good-habits/good-morning', 'good-habits/breakfast', 'good-habits/brush', 'good-habits/tidy', 'good-habits/good-night']);
 // Truly closed places in newer stories, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({});
 

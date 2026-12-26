@@ -1,7 +1,7 @@
 // The Robot Festival: a wide stage with a red curtain, strings of lamps, bunting and two
 // screens at the back for the friends who are far away (under the sea and on Mars). Round it
 // the festival grounds at night: visitors, tents, a big wheel, trees, a lake and the town.
-import { createDome, createFloor } from './horizon.js';
+import { createDome, createFloor } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 export const STAGE = Object.freeze({ half: 8.6, back: -6.2, front: 6.6, height: 7 });

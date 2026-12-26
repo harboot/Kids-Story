@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { momoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -60,7 +61,7 @@ const turnOf = (t, [from, to], i, count) => { const long = (to - from) * .55, at
 const WALK = createRoute([{ at: S.walk, path: [[...L.start], [-1, 0, .6]], hops: 2 }, { at: S.trip, path: [[-1, 0, .6], [0, 0, 0]], hops: 1, high: .7 }]);
 
 export function createTidyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tidy'), ...TIDY_POSE, renderScene: scene, intro: TIDY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tidy'), ...TIDY_POSE, framing: { far: FAR }, renderScene: scene, intro: TIDY_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9ab4cc, hemisphere: [0xfffaf0, 0xb89870, 2.2], sun: { color: 0xffe8c8, intensity: 1.9, position: [4, 9, 7] } });
   const sound = createStorySound(audio);

@@ -24,6 +24,8 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - `bedroom.js` dan `bedroom-friends.js`: kamar Kirana, dipakai lagi di scene 10 (malam).
 - `pets.js`: kucing Kirana, muncul di beberapa scene. `hopSquash` di `props.js` untuk setiap rangkaian lompatan Momo.
 - `food.js`: pelangi enam baris (`show(count)`) dan tiga makanan besar.
+- `village.js`: kampung di luar ruangan scene 1, 2, 3, 9 dan 10. Langit kamar tidur ada di `bedroom-friends.js` karena warnanya mengikuti matahari.
+- Depan ruangan (z > -2, |x| < 15) dikosongkan untuk kamera.
 
 ## Scene
 

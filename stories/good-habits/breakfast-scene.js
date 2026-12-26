@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { momoPose } from './camera.js';
 import { ROWS, createTreats } from './food.js';
@@ -55,7 +56,7 @@ const BRIM = 1.5; // how high the pot sits on his head
 const toBoard = Math.atan2(-L.kirana.x, TABLE.z + .3 - L.kirana.z);
 
 export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, renderScene: scene, intro: BREAKFAST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, framing: { far: FAR }, renderScene: scene, intro: BREAKFAST_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xcdeeff, hemisphere: [0xfffaf0, 0xd0a888, 2.25], sun: { color: 0xffeecc, intensity: 1.9, position: [4, 8, 7] } });
   const sound = createStorySound(audio);

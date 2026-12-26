@@ -1,10 +1,10 @@
 // The warehouse hall: a doll's house open at the front, a floor with a grid of marker
 // stickers for the robots, tall racks at the back and a yellow line for the visitors.
-import { createOutside, wallWithHoles } from './outside.js';
+import { createOutside, wallWithHoles } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 export const STORE = Object.freeze({ half: 9, back: -7.4, front: 9.4, height: 8 });
-/** The openings in the walls: { c, y, w, h } (outside.js): windows above the racks, a dock door in each side. */
+/** The openings in the walls: { c, y, w, h } (core/outside.js): windows above the racks, a dock door in each side. */
 export const STORE_HOLES = Object.freeze({ back: Object.freeze([-6, 0, 6].map(c => Object.freeze({ c, y: 7.05, w: 5, h: 1.3 }))), dock: Object.freeze({ c: 5.7, y: 2.3, w: 4.2, h: 4.6 }) });
 export const CELL = 2.4;
 export const LINE = 3.05;
@@ -36,7 +36,7 @@ export function createWarehouse(THREE, scene, kit) {
 
 /** The harbour outside at sunrise: trucks at the docks, stacks of containers, cranes, ships and the sea. */
 function createPort(THREE, scene, kit) {
-  const out = createOutside(THREE, scene, kit, { sky: { below: 0x5f7a9a, horizon: 0xffd0a0, above: 0x5a7ab8 }, tints: [0x98a2b2, 0xa2acba, 0x8e98aa, 0xaab2be], edge: 0x7f93ac }), { own, local } = out;
+  const out = createOutside(THREE, scene, kit.shapes, { sky: { below: 0x5f7a9a, horizon: 0xffd0a0, above: 0x5a7ab8 }, tints: [0x98a2b2, 0xa2acba, 0x8e98aa, 0xaab2be], edge: 0x7f93ac }), { own, local } = out;
   const BOXES = [0xe8493f, 0x3f8fd8, 0xffc21f, 0x57b85a, 0xff8a1f, 0x8a6ae0, 0x35b5a8, 0xf0f0f0];
   const container = (x, y, z, yaw, tint) => { const o = local(x, z, yaw); o.box(tint, 0, y + 1.05, 0, 5, 2.06, 2.1); for (let i = 0; i < 7; i++) for (const side of [-1, 1]) o.box(0x55607a, -2.1 + i * .7, y + 1.05, side * 1.06, .07, 1.8, .04); o.box(0xdce6f4, 2.52, y + 1.05, 0, .04, 1.9, .08); };
   // A truck backed up to each dock door: on the left still full of parcels, on the right driving off.

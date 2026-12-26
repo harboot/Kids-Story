@@ -128,6 +128,9 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   first render. `geometry-template-cache.js` retains bounded CPU-only loft
   templates; clones remain independently disposable. No speculative scene builds.
 
+- `outside.js` (local): sky dome, ground to the horizon, walls with real openings, and builders
+  for the houses, trees, hills and clouds outside a room.
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,

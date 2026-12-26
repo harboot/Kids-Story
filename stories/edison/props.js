@@ -16,6 +16,14 @@ export function createKit(THREE, scene) {
   return Object.create(kit, { mesh: { value: (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1, parent = scene) => kit.mesh(geometry, material, x, y, z, sx, sy, sz, parent) } });
 }
 
+/** Box, ball, pipe and cone builders that add their parts to `object`. */
+export const shapesOf = (THREE, { mesh, box, round, matte }) => object => ({
+  box: (tint, x, y, z, w, h, d) => mesh(box, matte(tint), x, y, z, w, h, d, object),
+  ball: (tint, x, y, z, a, b = a, c = a) => mesh(round, matte(tint), x, y, z, a, b, c, object),
+  pipe: (tint, x, y, z, top, bottom, height, sides = 10) => mesh(new THREE.CylinderGeometry(top, bottom, height, sides), matte(tint), x, y, z, 1, 1, 1, object),
+  cone: (tint, x, y, z, radius, height, sides = 10) => mesh(new THREE.ConeGeometry(radius, height, sides), matte(tint), x, y, z, 1, 1, 1, object),
+});
+
 /**
  * A tap reaction: `step(dt)` returns an amount 0..1 that swells and fades. A tap during a
  * reaction starts the next variation; the amount eases, so nothing jumps.

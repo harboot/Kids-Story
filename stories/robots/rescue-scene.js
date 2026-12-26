@@ -6,7 +6,7 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
-import { FAR } from './horizon.js';
+import { FAR } from '../../core/outside.js';
 import { RESCUE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { metadata } from './metadata.js';

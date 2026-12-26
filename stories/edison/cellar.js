@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createPortHuron } from './country.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The cellar of the Edisons' house in Port Huron, Michigan, one afternoon about 1857: a doll's
@@ -29,7 +30,7 @@ export function createCellar(THREE, scene, kit, { sound = () => {} } = {}) {
   const wood = matte(0x8a5a36), dark = matte(0x5e3a24), white = matte(0xf6f0e4), iron = matte(0x3c3a44), black = matte(0x2a2228),
     red = matte(0xb8443c), blue = matte(0x4a76a8), green = matte(0x3f7a4e), gold = matte(0xe0a83c), cream = matte(0xfaf0dc);
   const drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
-  shell(THREE, scene, kit);
+  shell(THREE, scene, kit); createPortHuron(THREE, scene, kit);
 
   // The window high in the back wall: a squirrel peeks in from the garden.
   const W = C.window;

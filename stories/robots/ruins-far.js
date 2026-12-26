@@ -1,6 +1,6 @@
 // The storm passed over the whole village: broken houses, rubble, fallen trees and leaning
 // poles all the way to the hills.
-import { createDome, createFloor } from './horizon.js';
+import { createDome, createFloor } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 const WALLS = [0xe8dcc4, 0xd9c0a0, 0xc8d0d8, 0xe0b890], ROOFS = [0xc0503a, 0xa84a3a, 0x6a7488, 0xb8763a], WOOD = [0xc08a58, 0xa8744a, 0xd9a566];

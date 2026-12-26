@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { createBedroomFriends, homeGround } from './bedroom-friends.js';
 import { createBedroom } from './bedroom.js';
@@ -54,11 +55,11 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const SHOWN = Object.freeze([1.35, 2.7, 1]);
 
 export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-night'), ...NIGHT_POSE, renderScene: scene, intro: NIGHT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-night'), ...NIGHT_POSE, framing: { far: FAR }, renderScene: scene, intro: NIGHT_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a3268, hemisphere: [0xc8d0ff, 0x6a5470, 1.75], sun: { color: 0xffd8a0, intensity: 1.35, position: [3, 7, 8] } });
   const sound = createStorySound(audio);
-  createBedroom(THREE, scene, kit);
+  createBedroom(THREE, scene, kit, { night: true });
   const friends = createBedroomFriends(THREE, scene, kit, { sound, night: true }), book = createNightBook(THREE, scene, kit), dreams = createDreams(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 100 });
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { x: L.kirana[0], z: L.kirana[1], yaw: -.45, sound });
   const lights = createFlowerLights(THREE, scene, momo);

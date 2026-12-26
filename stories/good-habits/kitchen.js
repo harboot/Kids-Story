@@ -1,5 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
+import { sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
+import { createVillage } from './village.js';
 
 // Kirana's kitchen in the morning: a doll's house whose front is open (+z). A long counter under
 // a wide window, cupboards, tiles on the wall and the floor, and a low table for breakfast.
@@ -7,6 +9,8 @@ export const KITCHEN = Object.freeze({ half: 7.4, back: -6, front: 9, height: 6.
 /** The breakfast table in front of Momo: its middle, half its width and depth, its height. */
 export const TABLE = Object.freeze({ x: 0, z: 2.1, w: 1.65, d: .82, y: .62 });
 const PAPER = 0xfff0b8, WHITE = 0xfffaf0, WOOD = 0xc89058, GREEN = 0x8ccf9a, DEEP = 0x5fb07a, RED = 0xf2705a;
+/** The window in each side wall: { c, y, w, h } (core/outside.js). */
+const SIDE_WINDOW = Object.freeze({ c: 4.6, y: 3.5, w: 3.2, h: 2.6 });
 
 export function createKitchen(THREE, scene, kit) {
   const room = addGroup(THREE, scene, 'Kitchen'), own = shapesOf(THREE, kit)(room), { half: H, back: B, front: F, height: T, counter: C } = KITCHEN, wall = own.box;
@@ -19,7 +23,7 @@ export function createKitchen(THREE, scene, kit) {
   // Walls; the back wall is built round the window.
   const wx = -.2, wy = 3.4, ww = 4.8, wh = 2.6, left = wx - ww / 2, right = wx + ww / 2, low = wy - wh / 2, high = wy + wh / 2;
   wall(PAPER, (-H + left) / 2, T / 2, B - .2, left + H, T, .4); wall(PAPER, (H + right) / 2, T / 2, B - .2, H - right, T, .4); wall(PAPER, wx, low / 2, B - .2, ww, low, .4); wall(PAPER, wx, (high + T) / 2, B - .2, ww, T - high, .4);
-  for (const s of [-1, 1]) { wall(PAPER, s * (H + .2), T / 2, (B + F) / 2, .4, T, F - B); wall(GREEN, s * (H - .04), .6, (B + F) / 2, .08, 1.2, F - B); wall(WHITE, s * (H - .07), 1.24, (B + F) / 2, .14, .1, F - B); wall(WHITE, s * (H - .06), T - .15, (B + F) / 2, .16, .3, F - B); }
+  for (const s of [-1, 1]) { wallWithHoles(own, PAPER, 'z', { at: s * (H + .2), from: B, to: F, height: T, holes: [SIDE_WINDOW] }); sideFrame(own, WHITE, s * (H + .2), SIDE_WINDOW); wall(GREEN, s * (H - .04), .6, (B + F) / 2, .08, 1.2, F - B); wall(WHITE, s * (H - .07), 1.24, (B + F) / 2, .14, .1, F - B); wall(WHITE, s * (H - .06), T - .15, (B + F) / 2, .16, .3, F - B); }
   wall(WHITE, 0, T - .15, B + .06, H * 2, .3, .16); wall(0xfff6e0, 0, T + .3, (B + F) / 2, H * 2 + .8, .2, F - B); for (const z of [-4.2, -1.6, 1, 3.6]) wall(WOOD, 0, T + .06, z, H * 2, .24, .28);
   const lemons = (x, y, z) => { own.ball(0xffd84a, x, y, z, .15, .19, .03); own.ball(0x7fcb54, x + .13, y + .2, z, .1, .05, .02).rotation.z = .5; }; for (const [x, y] of [[-6.4, 5.4], [-5, 5.7], [-3.4, 5.5], [-3.5, 4.2], [2.9, 5.6]]) lemons(x + .013, y + .017, B + .02);
   // Tiles behind the counter.
@@ -46,10 +50,9 @@ export function createKitchen(THREE, scene, kit) {
   own.pipe(WOOD, -3.4, 3.5, B + .12, .04, .04, 1.2, 6).rotation.z = Math.PI / 2; for (const [x, r, tint] of [[-3.8, .24, 0x5a6470], [-3.4, .19, RED], [-3.03, .15, 0x5a6470]]) { own.pipe(tint, x, 3.05 - r, B + .14, r, r, .07, 14).rotation.x = Math.PI / 2; own.box(0x3a4048, x, 3.24, B + .14, .05, .4, .04); }
   for (let i = 0; i < 7; i++) own.ball(i % 2 ? 0xfff6e4 : 0xe8402f, 2.62 + .06 * (i % 2 ? 1 : -1), 4.6 - i * .2, B + .14, .09, .12, .08);
   const art = addGroup(THREE, room, 'Drawing', -H + .05, 3.4, 1.6, Math.PI / 2), a = shapesOf(THREE, kit)(art); a.box(WHITE, 0, 0, 0, 1.6, 1.2, .05); a.box(0xbfe8ff, 0, 0, .03, 1.42, 1.02, .03); [RED, 0xffd24a, 0x7fcb54, 0x58b4d8].forEach((tint, i) => kit.mesh(new THREE.TorusGeometry(.5 - i * .08, .035, 5, 16, Math.PI), kit.matte(tint), 0, -.25, .06, 1, 1, .4, art));
-  // Outside: a green garden with papaya trees, clouds and a washing line.
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), flat(0xa8e0ff)); sky.name = 'Kitchen sky'; sky.position.set(0, 5, -18); room.add(sky);
-  for (const [x, y, s] of [[-4, 6, 1], [1.6, 5.2, .8], [5.6, 6.6, 1.1]]) for (const [d, up, r] of [[-1, 0, .7], [0, .25, 1], [1, 0, .75]]) { const puff = kit.mesh(kit.round, flat(0xffffff), x + d * s, y + up * s, -17, r * s, r * .6 * s, .1, room); puff.name = 'Puff'; }
-  for (const [x, r, tint] of [[-7, 6, 0x9ac47a], [2, 5.4, 0x8abb70], [10, 6.4, 0xa4cc80]]) own.ball(tint, x, -2.4, B - 9, r, 4.6, 1); own.ball(0x76b060, 0, -2.8, B - 5, 12, 3.6, 2.4);
+  // Outside: the village, and close by a green garden with papaya trees and a washing line.
+  createVillage(THREE, scene, kit, 'day');
+  own.ball(0x76b060, 0, -2.8, B - 5, 12, 3.6, 2.4);
   for (const [x, tall, z] of [[-3.4, 3.6, -5], [2.6, 4.1, -5.6]]) { own.pipe(0xa89468, x, tall / 2, B + z, .1, .16, tall, 7); for (let i = 0; i < 7; i++) { const b = i / 7 * TAU, leaf = own.ball(i % 2 ? 0x4a9a48 : 0x5cae52, x + Math.sin(b) * .6, tall, B + z + Math.cos(b) * .6, .26, .05, .55); leaf.rotation.set(.25, b, 0, 'YXZ'); } for (let i = 0; i < 4; i++) own.ball(i % 2 ? 0xffb04a : 0x8ac45a, x + .17 * Math.sin(i * 1.6), tall - .35 - .06 * i, B + z + .17 * Math.cos(i * 1.6), .12, .18, .12); }
   own.pipe(WHITE, -.3, 2.9, B - 3.2, .012, .012, 6, 4).rotation.z = Math.PI / 2; for (const [x, tint] of [[-1.6, 0xffd45a], [-.8, 0x58b4d8], [.6, 0xff8fb4], [1.3, 0xfff6e4]]) own.box(tint, x, 2.55, B - 3.2, .55, .68, .03);
 

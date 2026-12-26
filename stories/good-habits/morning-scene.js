@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { BED, createBedroomFriends, homeGround } from './bedroom-friends.js';
 import { createBedroom } from './bedroom.js';
@@ -54,7 +55,7 @@ const CUSHION = .5; // how high the big pillow is
 const MIDDLE = .9; // the middle of Momo's body
 
 export function createMorningScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-morning'), ...MORNING_POSE, renderScene: scene, intro: MORNING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-morning'), ...MORNING_POSE, framing: { far: FAR }, renderScene: scene, intro: MORNING_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xffd8a8, hemisphere: [0xfff6e6, 0xc89a78, 2.2], sun: { color: 0xffe4b4, intensity: 1.9, position: [-4, 8, 7] } });
   const sound = createStorySound(audio);

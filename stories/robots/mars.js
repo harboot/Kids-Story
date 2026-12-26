@@ -1,6 +1,6 @@
 // Mars (red sand to the horizon, rocks, craters, layered table mountains, a pale sky with a
 // bluish sunset) and, in the front-left corner, the control room on Earth where Raka and Tobo watch.
-import { createDome, createFloor } from './horizon.js';
+import { createDome, createFloor } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 export const MARS = Object.freeze({ half: 9, back: -6.6, front: 6.4 });

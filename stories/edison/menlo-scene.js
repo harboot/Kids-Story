@@ -6,6 +6,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { createGlim } from './glim.js';
@@ -51,7 +52,7 @@ export const IDEA_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, abs
   keys: [{ t: 1.6, look: [-.5, 1.9, .2], angle: .16, distance: 4.3, height: .9 }, { t: 3.6, look: [0, 1.7, 0], angle: -.14, distance: 5.2, height: 1.1 }] });
 
 export function createMenloScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'menlo'), ...MENLO_POSE, renderScene: scene, intro: MENLO_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'menlo'), ...MENLO_POSE, framing: { far: FAR }, renderScene: scene, intro: MENLO_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x2a2c5a, fog: [42, 110], fogColor: 0x4a4a80, hemisphere: [0xfff2e0, 0x8a6a5a, 2], sun: { color: 0xffe0b8, intensity: 1.4, position: [3, 7, 9] } });
   const room = createLab(THREE, scene, kit, { sound }), table = createPlanTable(THREE, scene, kit, { sound }), lathe = createLathe(THREE, scene, kit, { sound });

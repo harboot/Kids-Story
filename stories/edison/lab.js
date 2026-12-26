@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createMenloPark } from './country.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The laboratory at Menlo Park, New Jersey, late one evening about 1876: a doll's house open at
@@ -83,7 +84,7 @@ export function createLab(THREE, scene, kit, { sound = () => {}, day = false, su
   const { mesh, box, round, matte } = kit, props = createPropSet(THREE, scene, sound), { prop } = props;
   const wood = matte(0x8a5a36), dark = matte(0x5e3a24), white = matte(0xf6f0e4), iron = matte(0x3c3a44), black = matte(0x2a2228), red = matte(0xb8443c), gold = matte(0xe0a83c), cream = matte(0xfaf0dc);
   const brass = lambert(THREE, 0xe6b440, { emissive: 0x2a1a00 }), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
-  shell(THREE, scene, kit, day);
+  shell(THREE, scene, kit, day); createMenloPark(THREE, scene, kit, { day });
   const flame = lambert(THREE, 0xffe6b0, { emissive: 0xc08830 });
   const glow = new THREE.PointLight(0xffd08a, 10, 14, 1.4); glow.name = 'Lamplight'; glow.position.set(0, 3.6, .5); scene.add(glow);
   let light = 0;
@@ -163,7 +164,7 @@ function shell(THREE, scene, kit, day) {
     mesh(box, white, x, sill - .05, P.back + .05, half * 2 + .25, .12, .3); mesh(box, white, x, top + .06, P.back + .03, half * 2 + .25, .14, .18);
     for (const s of [-1, 0, 1]) mesh(box, white, x + s * (half + .04), (sill + top) / 2, P.back + .01, s ? .1 : .06, top - sill, .1); mesh(box, white, x, 2.7, P.back + .01, half * 2, .06, .08);
   }
-  if (!day) mesh(new THREE.CircleGeometry(.5, 22), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false }), -3.4, 3.1, P.back - 9);
+  if (!day) mesh(new THREE.CircleGeometry(.5, 22), new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false }), -16, 21, -68, 5, 5, 1);
   for (const s of [-1, 1]) { mesh(box, wall, s * (H + .15), T / 2, mid, .3, T, depth); mesh(box, panel, s * (H - .03), .65, mid, .06, 1.3, depth); mesh(box, dark, s * (H - .07), 1.32, mid, .14, .1, depth); mesh(box, white, s * (H + .2), T / 2, P.front + .05, .4, T + .1, .3); }
   mesh(box, panel, 0, .65, P.back + .03, H * 2, 1.3, .06); mesh(box, dark, 0, 1.32, P.back + .07, H * 2, .08, .14);
   // Coils of wire and tools on the side walls.

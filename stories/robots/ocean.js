@@ -1,6 +1,6 @@
 // The open ocean round the boat: the sky, a sandy floor with reefs as far as one can see,
 // islands on the horizon and the moving surface of the shallow sea.
-import { createDome, createFloor } from './horizon.js';
+import { createDome, createFloor } from '../../core/outside.js';
 import { TAU } from './props.js';
 
 export function createOcean(THREE, parent, kit, surface) {
