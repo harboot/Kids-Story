@@ -76,9 +76,10 @@ test('reset while visible excludes the suspended interval from FPS', () => {
   assert.match(text(label), /FPS 20\.0/);
 });
 
-test('FPS diagnostics include active graphics mode and drawing buffer ratio', () => {
+test('FPS diagnostics include adaptive graphics ratio, quality status and target rate', () => {
   const label=fakeElement(), meter=createFrameMeter(label);
   meter.setActive(true);
-  for(let stamp=0;stamp<=1000;stamp+=50) meter.sample(stamp,()=>({graphicsMode:'balanced',pixelRatio:1.15}));
-  assert.match(text(label),/Graphics balanced \| Pixel ratio 1\.15/);
+  for(let stamp=0;stamp<=1000;stamp+=50) meter.sample(stamp,()=>({graphicsMode:'Adaptive',pixelRatio:1.45,maxPixelRatio:1.75,graphicsStatus:'Stable'}),null,60);
+  assert.match(text(label),/Graphics Adaptive \| Pixel ratio 1\.45 \/ 1\.75 \| Quality status Stable/);
+  assert.match(text(label),/Target FPS 60 \| Frame time 50\.0 ms/);
 });

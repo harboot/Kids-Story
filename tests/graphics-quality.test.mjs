@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createGraphicsQuality, graphicsLimits, GRAPHICS_KEY, GRAPHICS_MODES, bindGraphicsQuality } from '../core/graphics-quality.js';
+import { readFileSync } from 'node:fs';
+import { createGraphicsQuality, graphicsLimits } from '../core/graphics-quality.js';
 
-function store(value) {
-  let saved = value;
-  return { getItem: key => key === GRAPHICS_KEY ? saved : null, setItem(key, value) { assert.equal(key, GRAPHICS_KEY); saved = value; } };
-}
 function simulate(quality) {
   let time = 0;
   return (seconds, fps, eligible = true) => {
@@ -18,71 +15,75 @@ function simulate(quality) {
   };
 }
 
-test('only Balanced and High, with safe defaults and persisted choice', () => {
-  assert.deepEqual(GRAPHICS_MODES, ['balanced','high']);
-  const storage = store('ultra'), q = createGraphicsQuality({ touch:true, nativeRatio:3, storage });
-  assert.equal(q.mode,'balanced');
-  assert.equal(q.pixelRatio,1.15);
-  assert.equal(q.setMode('eco'),false);
-  assert.equal(q.setMode('high'),true);
-  assert.equal(q.pixelRatio,1.75);
-  assert.equal(createGraphicsQuality({ touch:true,nativeRatio:3,storage }).mode,'high');
-  assert.equal(q.setMode('high'),false);
-  assert.equal(q.setMode('balanced'),true);
-  assert.equal(q.pixelRatio,1.15);
-  const blocked = createGraphicsQuality({ storage: { getItem(){ throw Error(); },setItem(){ throw Error(); } } });
-  assert.equal(blocked.mode,'balanced');
-  assert.equal(blocked.setMode('high'),true);
+test('automatic graphics starts at High and never uses old saved preferences', () => {
+  const phone = createGraphicsQuality({ touch:true,nativeRatio:3 });
+  const desktop = createGraphicsQuality({ touch:false,nativeRatio:3 });
+  assert.equal(phone.pixelRatio,1.75);
+  assert.equal(phone.maxPixelRatio,1.75);
+  assert.equal(desktop.pixelRatio,2);
+  assert.equal(desktop.maxPixelRatio,2);
+  assert.equal(phone.status,'Paused');
+  assert.equal(phone.setMode,undefined);
+  assert.equal(desktop.setMode,undefined);
 });
 
-test('Balanced scales down only after sustained slow frames, then gradually recovers', () => {
-  const q = createGraphicsQuality({ touch:true,nativeRatio:3,storage:store() });
+test('the catalog no longer has a graphics mode choice', () => {
+  const html = readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const shell = readFileSync(new URL('../core/story-shell.js',import.meta.url),'utf8');
+  assert.doesNotMatch(html,/graphics-balanced|graphics-high|graphics-controls/);
+  assert.doesNotMatch(shell,/bindGraphicsQuality|setGraphicsMode/);
+  assert.match(html,/id="app-version"/);
+});
+
+test('automatic High reduces only after sustained slow frames, then gradually recovers', () => {
+  const q = createGraphicsQuality({ touch:true,nativeRatio:3 });
   const run = simulate(q), initial=q.pixelRatio;
   run(3,35);
   assert.equal(q.pixelRatio,initial,'one transient window is not enough');
-  run(4,35);
-  assert.ok(q.pixelRatio < initial);
-  run(30,25);
+  run(3,35);
+  assert.equal(q.pixelRatio,1.60,'one reduction step');
+  run(50,25);
   assert.equal(q.pixelRatio,.75);
-  run(60,60);
-  assert.equal(q.pixelRatio,1.35);
+  run(90,60);
+  assert.equal(q.pixelRatio,1.75);
 });
 
-test('idle at 30 FPS, long pause, and mode switches never cause false downsizing', () => {
-  const q = createGraphicsQuality({ touch:true,nativeRatio:3,storage:store() });
+test('stable or middling active FPS maintains current quality', () => {
+  const q = createGraphicsQuality({ touch:true,nativeRatio:3 });
+  const run = simulate(q);
+  run(30,60); assert.equal(q.pixelRatio,1.75);
+  run(6,35); assert.equal(q.pixelRatio,1.60);
+  run(30,53); assert.equal(q.pixelRatio,1.60);
+  run(5,60); assert.equal(q.pixelRatio,1.60,'recovery needs three fast windows');
+  run(3,60); assert.equal(q.pixelRatio,1.70);
+});
+
+test('idle, navigation fades and long pauses do not cause false downsizing; ratio survives reset', () => {
+  const q = createGraphicsQuality({ touch:true,nativeRatio:3 });
   const run = simulate(q), initial=q.pixelRatio;
   run(40,30,false);
   assert.equal(q.pixelRatio,initial);
+  assert.equal(q.status,'Paused');
   run(3,35); q.resetSamples(); run(3,35);
   assert.equal(q.pixelRatio,initial);
-  q.setMode('high'); run(60,20);
-  assert.equal(q.pixelRatio,1.75);
-  q.setMode('balanced');
+  run(4,35);
+  const adjusted=q.pixelRatio; assert.ok(adjusted < initial);
+  q.resetSamples(); assert.equal(q.pixelRatio,adjusted);
   q.sample(100000,true); q.sample(106000,true);
-  assert.equal(q.pixelRatio,initial);
+  assert.equal(q.pixelRatio,adjusted);
 });
 
-test('resolution never exceeds device DPR, different limits for phones and desktop', () => {
-  assert.equal(graphicsLimits('high',false,3).max,2);
-  assert.equal(graphicsLimits('high',true,3).max,1.75);
-  assert.equal(graphicsLimits('balanced',false,3).max,1.75);
-  assert.equal(graphicsLimits('balanced',true,3).max,1.35);
-  assert.equal(graphicsLimits('high',false,1).initial,1);
-  assert.equal(graphicsLimits('balanced',true,.5).initial,.5);
-  const q = createGraphicsQuality({ touch:true,nativeRatio:3,storage:store('high') });
+test('ratio remains device capped and retains a reduced ratio on resize or DPR change', () => {
+  assert.deepEqual(graphicsLimits(false,3),{min:.75,max:2});
+  assert.deepEqual(graphicsLimits(true,3),{min:.75,max:1.75});
+  assert.deepEqual(graphicsLimits(false,1),{min:.75,max:1});
+  assert.deepEqual(graphicsLimits(true,.5),{min:.5,max:.5});
+  const q = createGraphicsQuality({touch:true,nativeRatio:3});
+  const run=simulate(q); run(6,35);
+  assert.equal(q.pixelRatio,1.60);
+  assert.equal(q.setDevicePixelRatio(2),true);
+  assert.equal(q.pixelRatio,1.60);
   assert.equal(q.setDevicePixelRatio(1),true);
   assert.equal(q.pixelRatio,1);
   assert.equal(q.setDevicePixelRatio(1),false);
-});
-
-test('the two controls display the selected mode and persist immediately', () => {
-  const button = () => ({ attributes:{}, setAttribute(name,value){ this.attributes[name]=value; }, addEventListener(_,fn){ this.click=fn; } });
-  const balanced=button(), high=button(), storage=store('high'), q=createGraphicsQuality({storage});
-  bindGraphicsQuality({balanced,high,getMode:()=>q.mode,setMode:q.setMode});
-  assert.equal(high.attributes['aria-pressed'],'true');
-  assert.equal(balanced.attributes['aria-pressed'],'false');
-  balanced.click();
-  assert.equal(balanced.attributes['aria-pressed'],'true');
-  assert.equal(high.attributes['aria-pressed'],'false');
-  assert.equal(storage.getItem(GRAPHICS_KEY),'balanced');
 });

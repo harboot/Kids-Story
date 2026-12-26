@@ -156,14 +156,17 @@ the code it describes.
 
 ## Adaptive graphics (Phase 5)
 
-Only two modes (user, 2026-12-26): Balanced (default, adaptive) and High (fixed,
-sharper). The shared `core/graphics-quality.js` stores the choice locally and
-limits the drawing buffer to the device DPR: Balanced up to 1.35 touch / 1.75
-desktop, High up to 1.75 / 2. Balanced reduces toward 0.75 after sustained
-slow active frames and recovers gradually; ignore idle 30 FPS, fades, paused
-intervals, reading, context loss and XR. Settings are in the library footer.
+One automatic mode only; no user-facing graphics selection (user, 2026-12-26).
+Start every app session at High: native DPR capped at 1.75 for touch and 2
+for desktop. Adapt the drawing buffer down toward 0.75 after two consecutive
+two-second windows below 48 active FPS, or up after three windows at 57 FPS
+or higher. Steps are -0.15/+0.10; 1.2-second stabilization after resets/changes.
+Keep the current ratio across stories, reset timing on scene changes and pause.
+Measure only eligible rendered 60 FPS-target frames using existing timestamps
+and simple counters; no scene traversal or GPU profiling. Ignore idle 30 FPS,
+fades, hidden/menu, reading, context loss and XR. Old saved mode preferences
+are ignored. Debug `?view=fps` shows the current/max ratio, target FPS and status.
 Do not change scene art, lighting, shadows, particles, tap targets or AR.
-Use the FPS debug meter to see graphics mode and pixel ratio.
 
 ## Intelligent rendering (Phase 4)
 

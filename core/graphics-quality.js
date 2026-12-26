@@ -1,59 +1,38 @@
-// Two user-facing modes. Balanced learns from real Story Mode frame cadence;
-// High uses a fixed, sharper drawing buffer. Neither changes scene content.
-export const GRAPHICS_KEY = 'kids-story-graphics';
-export const DEFAULT_GRAPHICS_MODE = 'balanced';
-export const GRAPHICS_MODES = Object.freeze(['balanced', 'high']);
-export const isGraphicsMode = value => GRAPHICS_MODES.includes(value);
-
-export function readGraphicsMode(storage) {
-  try {
-    const saved = (storage ?? globalThis.localStorage)?.getItem(GRAPHICS_KEY);
-    if (isGraphicsMode(saved)) return saved;
-  } catch { /* private storage */ }
-  return DEFAULT_GRAPHICS_MODE;
-}
-
+// One automatic mode. Every app session begins at the device-capped High
+// resolution, then adapts only from active Story Mode frame timestamps.
 const round = value => Math.round(value * 100) / 100;
-export function graphicsLimits(mode, touch, nativeRatio = 1) {
+export function graphicsLimits(touch, nativeRatio = 1) {
   const native = Number.isFinite(nativeRatio) && nativeRatio > 0 ? nativeRatio : 1;
-  const max = Math.min(native, mode === 'high' ? (touch ? 1.75 : 2) : (touch ? 1.35 : 1.75));
-  const min = Math.min(max, .75);
-  return { min, max, initial: mode === 'high' ? max : Math.max(min, Math.min(max, round(max * .85))) };
+  const max = Math.min(native, touch ? 1.75 : 2);
+  return { min: Math.min(max, .75), max };
 }
 
-export function createGraphicsQuality({ touch = false, nativeRatio = 1, storage } = {}) {
-  let mode = readGraphicsMode(storage);
-  let native = nativeRatio, limits = graphicsLimits(mode, touch, native), ratio = limits.initial;
+export function createGraphicsQuality({ touch = false, nativeRatio = 1 } = {}) {
+  let native = nativeRatio, limits = graphicsLimits(touch, native), ratio = limits.max;
   let start = null, previous = null, count = 0, warmed = false, slow = 0, fast = 0;
   function resetSamples() {
     start = previous = null;
     count = slow = fast = 0;
     warmed = false;
   }
-  function setMode(next) {
-    if (!isGraphicsMode(next) || next === mode) return false;
-    mode = next;
-    limits = graphicsLimits(mode, touch, native);
-    ratio = limits.initial;
-    resetSamples();
-    try { (storage ?? globalThis.localStorage)?.setItem(GRAPHICS_KEY, mode); } catch {}
-    return true;
-  }
   function setDevicePixelRatio(next) {
     if (next === native) return false;
+    const atMax = ratio === limits.max;
     native = next;
-    limits = graphicsLimits(mode, touch, native);
-    ratio = limits.initial;
+    limits = graphicsLimits(touch, native);
+    ratio = atMax ? limits.max : Math.max(limits.min, Math.min(limits.max, ratio));
     resetSamples();
     return true;
   }
-  // Only rendered frames targeting 60 FPS are eligible. Ignore idle, transitions,
-  // suspended tabs and XR. Use un-clamped frame timestamps (not simulation dt).
+  // Only rendered frames targeting 60 FPS are eligible. Ignore idle, fades,
+  // suspended tabs and XR. Use un-clamped timestamps (not simulation dt).
+  // O(1) counter/time accumulation: no extra scene/GPU queries or arrays.
   // Two slow windows lower quality; three fast windows raise it. A warm-up
-  // after any reset/change avoids shader compilation and resize transients.
+  // after a reset/change avoids shader compilation and resize transients.
   function sample(stamp, eligible) {
-    if (mode !== 'balanced' || !eligible || !Number.isFinite(stamp)) {
-      resetSamples(); return false;
+    if (!eligible || !Number.isFinite(stamp)) {
+      if (previous !== null) resetSamples();
+      return false;
     }
     if (previous === null || stamp <= previous || stamp - previous > 1000) {
       resetSamples(); start = previous = stamp; return false;
@@ -68,8 +47,8 @@ export function createGraphicsQuality({ touch = false, nativeRatio = 1, storage 
     if (elapsed < 2000) return false;
     const fps = count * 1000 / elapsed;
     start = stamp; count = 0;
-    slow = fps < 48 ? slow + 1 : 0;
-    fast = fps >= 57 ? fast + 1 : 0;
+    slow = fps < 48 ? Math.min(2, slow + 1) : 0;
+    fast = fps >= 57 ? Math.min(3, fast + 1) : 0;
     let next = ratio;
     if (slow >= 2) next = Math.max(limits.min, round(ratio - .15));
     else if (fast >= 3) next = Math.min(limits.max, round(ratio + .1));
@@ -78,16 +57,17 @@ export function createGraphicsQuality({ touch = false, nativeRatio = 1, storage 
     resetSamples();
     return true;
   }
-  return { get mode() { return mode; }, get pixelRatio() { return ratio; },
-    setMode, setDevicePixelRatio, sample, resetSamples };
-}
-
-// Small, persistent two-button control; no separate settings screen needed yet.
-export function bindGraphicsQuality({ balanced, high, getMode, setMode }) {
-  const buttons = { balanced, high };
-  function sync() {
-    for (const mode of GRAPHICS_MODES) buttons[mode].setAttribute('aria-pressed', String(getMode() === mode));
-  }
-  for (const mode of GRAPHICS_MODES) buttons[mode].addEventListener('click', () => { setMode(mode); sync(); });
-  sync();
+  return {
+    get pixelRatio() { return ratio; },
+    get maxPixelRatio() { return limits.max; },
+    // Computed only when requested by the opt-in FPS monitor.
+    get status() {
+      if (previous === null) return 'Paused';
+      if (!warmed) return 'Warming up';
+      if (slow) return ratio === limits.min ? 'Minimum' : 'Checking low FPS';
+      if (fast) return ratio === limits.max ? 'Maximum' : 'Checking recovery';
+      return 'Stable';
+    },
+    setDevicePixelRatio, sample, resetSamples,
+  };
 }

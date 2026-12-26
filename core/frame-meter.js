@@ -41,7 +41,7 @@ export function createFrameMeter(label) {
       label.hidden = !active;
       reset();
     },
-    sample(stamp, readMetrics, scene) {
+    sample(stamp, readMetrics, scene, targetFPS) {
       if (!active) return;
       if (scene !== lastScene) {
         lastScene = scene;
@@ -68,6 +68,7 @@ export function createFrameMeter(label) {
       const groups = [[
         ['FPS', (1_000 / average).toFixed(1)],
         ['Slowest 5%', `${(1_000 / p95).toFixed(1)} (${p95.toFixed(1)} ms)`],
+        ...(Number.isFinite(targetFPS) ? [['Target FPS', String(targetFPS)], ['Frame time', `${average.toFixed(1)} ms`]] : []),
       ]];
       if (readMetrics) {
         const metrics = readMetrics();
@@ -94,7 +95,11 @@ export function createFrameMeter(label) {
           ['Textures', fmt(metrics.textures)],
           ['Camera far', fmt(metrics.far)],
           ['Far batches hidden', `${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)}`],
-          ...(metrics.graphicsMode ? [['Graphics', metrics.graphicsMode], ['Pixel ratio', metrics.pixelRatio.toFixed(2)]] : []),
+          ...(metrics.graphicsMode ? [
+            ['Graphics', metrics.graphicsMode],
+            ['Pixel ratio', `${metrics.pixelRatio.toFixed(2)} / ${metrics.maxPixelRatio.toFixed(2)}`],
+            ['Quality status', metrics.graphicsStatus],
+          ] : []),
         ]);
       }
       show(label, groups);
