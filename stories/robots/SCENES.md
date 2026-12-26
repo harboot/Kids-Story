@@ -86,7 +86,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - Scene 2 (`ar-arm.js`): tangan menggantung terbalik, jadi putaran dunianya = putaran lengan dikurangi `spin`; pintu mengikutinya.
 - Scene 4: rak tinggi (`RACK`), stroberi menggantung di bawahnya, robot di belakang rak menghadap kamera; ke Raka lewat ujung kanan rak.
-- Scene 5 (`river.js`): sungai lebar berkelok di bawah daratan, ombak dan busa mengalir ke +x, tanah satu lembar sampai cakrawala. Kamera berpusat pada drone. AR tanpa landasan.
+- Scene 5 (`river.js`): sungai lebar (±5,8 m, mengelilingi garis `MID`) berkelok di bawah daratan, klinik jauh dari tepi, ombak dan busa mengalir ke +x, tanah satu lembar sampai cakrawala. Kamera berpusat pada drone. AR tanpa landasan.
 
 - Kamera (`close-ups.js`): tampilan awal berpusat pada robot; klik robot = kamera dekat yang mengikuti robot sampai permainan selesai. Permainan minimal 10 detik (yang lebih pendek diputar lebih pelan), tidak pernah dipercepat. Kalau jalur robot berubah, perbarui `path` di sana.
 

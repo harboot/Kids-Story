@@ -577,7 +577,7 @@ test('farm: the strawberries hang under a high rack, and the robot stands behind
 });
 
 test('drone: a wide winding river below the meadow, with a current, and everyone on dry land', () => {
-  assert.ok(BANK.half * 2 > 2.5 && WATER < -.4);
+  assert.ok(BANK.half * 2 > 5.5 && WATER < -.4);
   assert.ok(Math.max(...[-8, -4, 0, 4, 8].map(riverZ)) - Math.min(...[-8, -4, 0, 4, 8].map(riverZ)) > 1, 'it winds');
   for (const [name, x, z, r] of [['Raka', D.raka.x, D.raka.z, .4], ['Tobo', D.tobo.x, D.tobo.z, .6], ['bush', D.bush[0], D.bush[1], .7], ['doctor', D.doctor.x, D.doctor.z, .35], ['box', D.drop[0], D.drop[1], .35], ['pad', PAD[0], PAD[1], 1.2]]) {
     for (let a = 0; a < 16; a++) assert.equal(groundHeight(x + Math.sin(a * Math.PI / 8) * r, z + Math.cos(a * Math.PI / 8) * r), 0, `${name} is at the river`);

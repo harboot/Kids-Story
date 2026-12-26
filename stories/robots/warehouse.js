@@ -1,26 +1,28 @@
 // The warehouse hall: a doll's house open at the front, a floor with a grid of marker
 // stickers for the robots, tall racks at the back and a yellow line for the visitors.
-import { createOutside, wallWithHoles } from '../../core/outside.js';
+import { createOutside, sideFrame, wallWithHoles } from '../../core/outside.js';
 import { TAU } from './props.js';
 
-export const STORE = Object.freeze({ half: 9, back: -7.4, front: 9.4, height: 8 });
-/** The openings in the walls: { c, y, w, h } (core/outside.js): windows above the racks, a dock door in each side. */
-export const STORE_HOLES = Object.freeze({ back: Object.freeze([-6, 0, 6].map(c => Object.freeze({ c, y: 7.05, w: 5, h: 1.3 }))), dock: Object.freeze({ c: 5.7, y: 2.3, w: 4.2, h: 4.6 }) });
+export const STORE = Object.freeze({ half: 9, back: -7.4, front: 19, height: 14 });
+/** The openings in the walls: { c, y, w, h } (core/outside.js): windows above the racks and in each side, and a dock door. */
+export const STORE_HOLES = Object.freeze({ back: Object.freeze([-6, 0, 6].map(c => Object.freeze({ c, y: 9.2, w: 5.2, h: 5.4 }))), side: Object.freeze({ c: -2, y: 8, w: 8.4, h: 5.6 }), dock: Object.freeze({ c: 5.7, y: 2.3, w: 4.2, h: 4.6 }) });
 export const CELL = 2.4;
 export const LINE = 3.05;
 
 export function createWarehouse(THREE, scene, kit) {
   const hall = kit.group(scene, 'Warehouse hall'), own = kit.shapes(kit.group(hall, 'Hall parts', .0037, .0023, .0029)), { half: H, back: B, front: F, height: T } = STORE;
-  for (let i = 0; i < 10; i++) for (let j = 0; j < 9; j++) own.box((i + j) % 2 ? 0x8f9cb4 : 0x99a6bc, -H + .9 + i * 1.8, -.1, B + .93 + j * 1.87, 1.78, .2, 1.85);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 14; j++) own.box((i + j) % 2 ? 0x8f9cb4 : 0x99a6bc, -H + .9 + i * 1.8, -.1, B + .93 + j * 1.87, 1.78, .2, 1.85);
   // The stickers the robots read, and faint ways between them.
   for (const x of [-4.8, -2.4, 0, 2.4, 4.8]) { own.box(0x6fb0f0, x, .004, -1.7, .05, .006, 6.6); for (const z of [-4.8, -2.4, 0]) { own.box(0xf6f7fa, x, .011, z, .34, .008, .34); own.box(0x1d222b, x - .07, .017, z - .06, .09, .006, .14); own.box(0x1d222b, x + .08, .017, z + .05, .07, .006, .18); } }
   for (const z of [-4.8, -2.4, 0, 1.4]) own.box(0x6fb0f0, 0, .006, z, 9.7, .006, .05);
   for (let i = 0; i < 26; i++) own.box(i % 2 ? 0x2a2f3a : 0xffd23a, -H + .35 + i * .7, .012, LINE, .7, .012, .16);
   wallWithHoles(own, 0x3c4a6a, 'x', { at: B - .2, from: -H - .4, to: H + .4, height: T, holes: STORE_HOLES.back });
   for (const { c, y, w, h } of STORE_HOLES.back) for (let i = 0; i <= 4; i++) own.box(0xdce6f4, c - w / 2 + i * w / 4, y, B - .1, .1, h + .1, .3);
+  for (const { c, y, w, h } of STORE_HOLES.back) for (const k of [-.5, 0, .5]) own.box(0xdce6f4, c, y + k * h, B - .09, w + .1, .1, .3);
   const { c: dock, w: wide, h: tall } = STORE_HOLES.dock;
   for (const side of [-1, 1]) {
-    wallWithHoles(own, 0x45547a, 'z', { at: side * (H + .2), from: B, to: F, height: T, holes: [STORE_HOLES.dock] });
+    wallWithHoles(own, 0x45547a, 'z', { at: side * (H + .2), from: B, to: F, height: T, holes: [STORE_HOLES.side, STORE_HOLES.dock] });
+    sideFrame(own, 0xdce6f4, side * (H + .2), STORE_HOLES.side, 3);
     // The dock door is rolled up; a striped frame and two rubber bumpers.
     own.pipe(0xb4c0d4, side * (H - .15), tall + .3, dock, .32, .32, wide + .5, 14).rotation.x = Math.PI / 2;
     for (const end of [-1, 1]) for (let i = 0; i < 6; i++) own.box(i % 2 ? 0x2a2f3a : 0xffd23a, side * (H + .1), .38 + i * .76, dock + end * (wide / 2 + .1), .7, .76, .2);
