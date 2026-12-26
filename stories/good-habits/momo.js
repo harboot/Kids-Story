@@ -30,6 +30,7 @@ export const REST = Object.freeze({
   front: 0, rub: 0, // both hands together in front of him; they rub each other
   mud: 0, suds: 0, // mud on his hands and nose; soap suds on his hands (2 is a pair of giant gloves)
   open: 0, joy: 0, // mouth open; happy closed eyes
+  sleepy: 0, // heavy eyelids: 0 is wide awake, 1 is nearly shut
   grin: 0, foam: 0, // a wide smile with all his teeth; foam round his mouth (1 is a long beard)
   wrap: 0, // rolled up in Kirana's blanket
   flowers: 0, // open flowers on his head, 0..10; a fraction is a flower that is opening
@@ -129,7 +130,7 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
       for (const { skin, shade, own } of wool) skin.color.copy(own).lerp(dyed.set(p.tint).multiplyScalar(shade), p.dye);
       flowers.forEach((flower, i) => { const k = smooth(p.flowers - i); flower.visible = k > .01; flower.scale.setScalar(Math.max(.01, k)); });
       const shut = blink > 4.12 ? 1 - Math.abs(blink - 4.21) / .09 : 0, happy = p.joy > .5;
-      for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, 1 - shut); eye.visible = !happy && shut < .9; lid.visible = !eye.visible; }
+      for (const { eye, lid } of eyes) { eye.scale.y = Math.max(.06, (1 - shut) * (1 - .8 * p.sleepy)); eye.visible = !happy && shut < .9; lid.visible = !eye.visible; }
       mouth.visible = p.open > .05; mouth.scale.set(.7 + .3 * p.open, Math.max(.05, p.open), 1); grin.visible = p.grin > .05; grin.scale.set(.6 + .4 * p.grin, Math.max(.05, p.grin), 1); if (grin.visible) mouth.visible = false; smile.visible = !mouth.visible && !grin.visible;
       beard.visible = p.foam > .03; beard.scale.setScalar(Math.max(.03, p.foam * (1 + .03 * Math.sin(time * 5))));
       roll.visible = p.wrap > .02; roll.scale.set(1 + .5 * (1 - p.wrap), Math.max(.05, p.wrap), 1 + .5 * (1 - p.wrap)); // it opens out and slides down

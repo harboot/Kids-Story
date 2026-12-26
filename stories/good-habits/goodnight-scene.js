@@ -17,11 +17,14 @@ import { arc, createKit, lerp } from './props.js';
 
 // Scene 10, "Good Night, Momo": back in Kirana's room, at night. Kirana opens a book and a picture
 // of each of the nine things they did today floats out; both yawn, the pictures slip back, the
-// tenth flower opens and Momo's crown shines like a night light. Every tap on Momo is the next
-// game: a page with one picture of the day, a brighter crown, and a little snore among the stars.
+// tenth flower opens and Momo snuggles into his blanket, sleepy, his crown a night light, waiting
+// for the new day. Every tap on Momo is the next game: a page with one picture of the day, a
+// brighter crown, and a little snore among the stars.
 export const NIGHT_LAYOUT = Object.freeze({ momo: Object.freeze([0, 0]), kirana: Object.freeze([2.25, .25]) });
 const L = NIGHT_LAYOUT;
-export const NIGHT_STEPS = Object.freeze({ open: [1.2, 2.4], pictures: [2.6, 8.2], yawn: [8.5, 10.2], close: [10.2, 11.8], bloom: [12, 12.8], cheer: [12.8, 13.3], settle: 13.95 });
+export const NIGHT_STEPS = Object.freeze({ open: [1.2, 2.4], pictures: [2.6, 8.2], yawn: [8.5, 10.2], close: [10.2, 11.8], bloom: [11.6, 12.4], tuck: [12.2, 13.5], settle: 13.95 });
+/** How heavy Momo's eyelids are while he waits for tomorrow. */
+export const DROWSY = .68;
 const S = NIGHT_STEPS;
 export const nightGround = (x, z) => Math.max(homeGround(x, z), Math.hypot(x - L.kirana[0], z - L.kirana[1]) < .7 ? 1.9 : 0, Math.hypot(x - BOOK[0], z - BOOK[2]) < .7 ? .9 : 0);
 export const NIGHT_POSE = momoPose([0, 0, 0], { orbitGround: nightGround, turnLimit: .7 });
@@ -62,29 +65,36 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...NIGHT_GAMES.order.map(key => NIGHT_GAMES[key].end)), { onEnd: calm });
   const ready = () => clock.settled && !trick.active;
-  let next = 0, now = NIGHT_GAMES.order[0], picture = 0, page = 0, turned = .25, time = 0, shine = 1, snoring = 0;
+  let doze = 0, next = 0, now = NIGHT_GAMES.order[0], picture = 0, page = 0, turned = .25, time = 0, shine = 1, snoring = 0;
   const story = {
     cinematic: () => (ready() ? NIGHT_GAME_CINEMATICS[NIGHT_GAMES.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = NIGHT_GAMES.order[next]; next = (next + 1) % NIGHT_GAMES.order.length; if (now === 'page') { page = picture; picture = (picture + 1) % EVENTS; } trick.start(); },
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint, ...options });
   function calm() {
-    momo.set({ x: 0, z: 0, yaw: .1, flowers: 10 }); momo.update(0); resetTravel(kirana.travel); kirana.update(0);
+    doze = 0; momo.set({ x: 0, z: 0, yaw: .1, flowers: 10, wrap: 1, sleepy: DROWSY }); momo.update(0); resetTravel(kirana.travel); kirana.update(0);
     book.pose(1); for (let i = 0; i < EVENTS; i++) book.put(i, BOOK, 0); shine = 1; snoring = 0;
   }
 
+  /** Waiting for tomorrow: a small yawn, and his head nods off and comes up again. */
+  function drowse(dt) {
+    doze = (doze + dt) % 9;
+    const yawn = hold(doze, [1.4, 2.4], .7), nod = hold(doze, [5.2, 6.6], 1.1);
+    momo.set({ yaw: .1, flowers: 10, wrap: 1, sleepy: DROWSY + (1 - DROWSY) * Math.max(yawn, nod), open: .7 * yawn, squash: -.07 * yawn + .04 * nod, lean: -.08 * yawn + .16 * nod, roll: .07 * nod });
+  }
+
   function opening(t, dt) {
-    const yawn = hold(t, S.yawn, .6), joy = hold(t, S.cheer, .4), watch = hold(t, [2.8, 8.2], .8), open = smooth(part(t, S.open)), turns = part(t, S.pictures) * EVENTS;
+    const yawn = hold(t, S.yawn, .6), tuck = smooth(part(t, S.tuck)), watch = hold(t, [2.8, 8.2], .8), open = smooth(part(t, S.open)), turns = part(t, S.pictures) * EVENTS;
     turned = turnToward(turned, t < 2.6 ? .75 : t < 8.3 ? -.1 : .1, dt, 3);
-    momo.set({ flowers: 9 + smooth(part(t, S.bloom)), yaw: turned, lean: -.16 * yawn, squash: -.14 * yawn, left: Math.max(.8 * yawn, joy), right: Math.max(.8 * yawn, joy), open: Math.max(yawn, .4 * watch, .5 * joy), joy: Math.max(yawn, joy, hold(t, [5, 8], .3)), roll: .05 * watch * Math.sin(t * 1.6) });
-    Object.assign(kirana.travel, { weight: 1, x: L.kirana[0], z: L.kirana[1], yaw: turnToward(kirana.travel.yaw, t < 2.6 ? -.9 : -.45, dt, 3), weave: hold(t, [.9, 2.6], .6) + hold(t, [10.2, 11.8], .6), point: hold(t, [3, 7.8], .8), giggle: hold(t, [8.9, 10.2], .7), wave: hold(t, [12.9, 13.3], .5) });
+    momo.set({ flowers: 9 + smooth(part(t, S.bloom)), yaw: turned, lean: -.16 * yawn, squash: -.14 * yawn, left: .8 * yawn, right: .8 * yawn, open: Math.max(yawn, .4 * watch), joy: Math.max(yawn, hold(t, [5, 8], .3)), roll: .05 * watch * Math.sin(t * 1.6), wrap: tuck, sleepy: DROWSY * smooth(part(t, [9.6, 13.4])) });
+    Object.assign(kirana.travel, { weight: 1, x: L.kirana[0], z: L.kirana[1], yaw: turnToward(kirana.travel.yaw, t < 2.6 ? -.9 : -.45, dt, 3), weave: hold(t, [.9, 2.6], .6) + hold(t, [10.2, 11.8], .6), point: hold(t, [3, 7.8], .8), giggle: hold(t, [8.9, 10.2], .7), wave: hold(t, [12.6, 13.2], .6) });
     // A page flutters for every picture; the pictures float up to their arc and later slip home.
     book.pose(open, t > S.pictures[0] && t < S.pictures[1] ? turns % 1 : 0);
     for (let i = 0; i < EVENTS; i++) {
       const step = (S.pictures[1] - S.pictures[0]) / EVENTS, up = part(t, [S.pictures[0] + i * step, S.pictures[0] + i * step + .9]), home = smooth(part(t, [S.close[0] + i * .1, S.close[0] + i * .1 + .8])), [x, y, z] = arcSlot(i), u = smooth(up) * (1 - home);
       book.put(i, [lerp(BOOK[0], x, u), lerp(BOOK[1] + .2, y, u) + arc(up, .5) + .06 * Math.sin(t * 2 + i) * u, lerp(BOOK[2], z, u)], u);
     }
-    shine = .25 + .75 * smooth(part(t, [11, 12.8]));
+    shine = .25 + .75 * smooth(part(t, [10.8, 12.6]));
 
     if (clock.passed(.1)) sound('hello');
     if (clock.passed(S.open[0])) sound('page');
@@ -92,24 +102,25 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
     if (clock.passed(S.yawn[0] + .1)) sound('yawn');
     if (clock.passed(S.close[0])) sound('page');
     if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2.1, .4, 0xffe9a0, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (clock.passed(S.tuck[0])) sound('rustle');
+    if (clock.passed(S.tuck[1])) sound('yawn');
   }
 
   function work(n) {
     if (n >= NIGHT_GAMES[now].end) { trick.stop(); return; }
-    const I = NIGHT_GAMES[now], pose = { x: 0, z: 0, yaw: .1, flowers: 10 };
+    const I = NIGHT_GAMES[now], pose = { x: 0, z: 0, yaw: .1, flowers: 10, wrap: 1, sleepy: DROWSY };
     if (now === 'page') { // one more page: a picture of the day
       const u = smooth(part(n, I.out)) * (1 - smooth(part(n, I.back))), seen = hold(n, [1.6, 4.4], .6);
       book.pose(1, part(n, I.turn));
       book.put(page, [lerp(BOOK[0], SHOWN[0], u), lerp(BOOK[1] + .2, SHOWN[1], u) + .08 * Math.sin(n * 2.4) * u, lerp(BOOK[2], SHOWN[2], u)], 1.35 * u);
-      pose.yaw = .1 + .5 * seen; pose.joy = hold(n, [2.6, 4.2], .3); pose.open = .5 * seen; pose.right = .7 * seen; kirana.travel.point = hold(n, [1.4, 4.5], 1.4);
+      pose.yaw = .1 + .5 * seen; pose.sleepy = DROWSY * (1 - .8 * seen); pose.joy = hold(n, [2.6, 4.2], .3); pose.open = .4 * seen; kirana.travel.point = hold(n, [1.4, 4.5], 1.4);
       if (trick.passed(I.turn[0])) sound('page'); if (trick.passed(I.out[0] + .2)) sound('shine'); if (trick.passed(I.back[0] + .4)) sound('pop');
     } else if (now === 'glow') { // the crown lights up the room
-      const glow = hold(n, I.shine, .8); shine = 1 + 1.4 * glow; pose.joy = glow; pose.left = pose.right = .5 * glow; pose.yaw = .1 + .5 * glow * Math.sin(n * 1.5); pose.roll = .07 * glow * Math.sin(n * 3); kirana.travel.cheer = hold(n, [1.6, 4], .8);
+      const glow = hold(n, I.shine, .8); shine = 1 + 1.4 * glow; pose.joy = glow; pose.yaw = .1 + .5 * glow * Math.sin(n * 1.5); pose.roll = .07 * glow * Math.sin(n * 3); kirana.travel.cheer = hold(n, [1.6, 4], .8);
       if (trick.passed(I.shine[0])) sound('twinkle'); if (trick.passed(3)) sound('twinkle'); for (const at of [1.2, 2.6, 4]) if (trick.passed(at)) sparkle(0, 2.6, .3, 0xffe9a0, 12, { spread: 1.4 });
     } else { // a little snore
       const sleep = hold(n, I.sleep, .9), breath = Math.sin(n * 2.8); snoring = hold(n, [1.2, 5.4], .8); shine = 1 - .4 * sleep + .2 * sleep * breath;
-      pose.joy = sleep; pose.open = sleep * (.25 + .2 * breath); pose.lean = -.1 * sleep; pose.squash = .07 * sleep * breath; pose.roll = .1 * sleep; const wake = hold(n, I.wake, .35); pose.left = pose.right = .8 * wake; kirana.travel.giggle = hold(n, [2.2, 4.8], .8); kirana.travel.wave = hold(n, [6, 6.8], .7);
+      pose.joy = sleep; pose.open = sleep * (.25 + .2 * breath); pose.lean = -.1 * sleep; pose.squash = .07 * sleep * breath; pose.roll = .1 * sleep; const wake = hold(n, I.wake, .35); pose.sleepy = DROWSY * (1 - .7 * wake); pose.open = Math.max(pose.open, .8 * wake); kirana.travel.giggle = hold(n, [2.2, 4.8], .8); kirana.travel.wave = hold(n, [6, 6.8], .7);
       for (const at of [1.4, 3.6]) if (trick.passed(at)) sound('snore'); if (trick.passed(I.wake[0])) sound('giggle');
     }
     momo.set(pose);
@@ -119,6 +130,7 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
     const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
     if (!clock.settled) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    else drowse(step);
     for (const thing of [momo, kirana, friends, sparkles]) thing.update(step);
     lights.show(shine, time); dreams.show(snoring, time);
   }

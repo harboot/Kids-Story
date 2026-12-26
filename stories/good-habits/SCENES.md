@@ -85,6 +85,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 
 - Kamar scene 1 dipakai lagi: `createBedroomFriends(..., { night: true })` mengganti matahari dengan bulan dan ayam dengan burung hantu.
 - `night-book.js`: buku, sembilan gambar kebiasaan (urutan sama dengan urutan scene), cahaya di bunga Momo, dan huruf Z saat mendengkur.
+- Setelah pembuka Momo tetap berselimut dan mengantuk (`sleepy` di `momo.js`, `DROWSY`): sesekali menguap dan terangguk, menunggu hari baru (permintaan pengguna).
 - Ketukan "page" menampilkan gambar berikutnya setiap kali, lalu kembali ke gambar pertama.
 
 ## Penutup dan AR

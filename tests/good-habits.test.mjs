@@ -393,3 +393,13 @@ test('good-night: a page shows the next picture, the crown shines, Momo snores, 
   assert.deepEqual(seen, [0, 1]);
   b.loader.unload();
 });
+
+test('good-night: after the opening Momo is snug in his blanket with heavy eyes, yawning and nodding, until tomorrow', () => {
+  const b = open(9), momo = b.find('Momo'), eye = b.find('Momo eye'), blanket = b.find('Momo blanket'), mouth = b.find('Momo mouth'), arm = b.find('Momo left arm');
+  b.run(3); assert.ok(!blanket.visible && arm.visible);
+  b.run(NS.settle - 2);
+  let yawned = false, shut = 1, wide = 0;
+  for (let i = 0; i < 180; i++) { b.run(.1); assert.ok(blanket.visible && !arm.visible); yawned ||= mouth.visible; if (eye.visible) { shut = Math.min(shut, eye.scale.y); wide = Math.max(wide, eye.scale.y); } assert.ok(momo.position.length() < .02); }
+  assert.ok(yawned && wide < .5 && shut < .2, `eyes ${shut} to ${wide}`);
+  b.loader.unload();
+});

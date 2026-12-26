@@ -55,6 +55,6 @@ export default Object.freeze({
     tidy: { title: 'Mainan Pulang',
       text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.' },
     'good-night': { title: 'Selamat Tidur, Momo',
-      text: 'Satu halaman lagi, satu kuap besar. Bunga-bunga Momo bersinar lembut. Selamat tidur, sampai besok!' },
+      text: 'Satu halaman lagi, satu kuap besar. Berselimut hangat, Momo yang mengantuk bersinar lembut. Selamat tidur, sampai besok!' },
   },
 });
