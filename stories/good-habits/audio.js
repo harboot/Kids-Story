@@ -81,6 +81,9 @@ export const SOUNDS = Object.freeze({
   mill: Array.from({ length: 6 }, (_, i) => noise(50 + i % 2 * 6, 62, .2, .024, i * .26, .8, .06)),
   otter: [0, .14, .28, .6, .74].map((at, i) => tone(78 + i % 2 * 5, 84, .1, .022, at, .01)),
   buzz: Array.from({ length: 12 }, (_, i) => tone(66 + i % 3, 67 + i % 3, .1, .014, i * .09, .02)),
+  dig: [0, .28, .56].map(at => noise(52, 62, .16, .032, at, .9, .02)),
+  clap: [noise(74, 66, .07, .04, 0, 1.4, .003), ...bell([84], .014, { duration: .3 })],
+  cluck: [0, .16, .32, .56].map((at, i) => tone(i === 3 ? 70 : 64, i === 3 ? 80 : 60, i === 3 ? .26 : .08, .026, at, .01)),
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 

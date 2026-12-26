@@ -26,6 +26,9 @@ const PLAYGROUND = theme(4, [G, C, G, D, Em, C, D, G],
 // Clear water that runs over the stones.
 const RIVER = theme(4, [D, G, D, A, D, G, A, D],
   '74:1.5 76:.5 78 81 | 83:2 81:.5 79:.5 78 | 81:1.5 78:.5 74 78 | 76:3 -:1 | 78 81:.5 83:.5 86 83 | 83:.5 81:.5 79 78:.5 79:.5 83 | 81 79:.5 76:.5 73 76 | 74:3 -:1');
+// Digging, planting, watering: a garden tune with mud on its boots.
+const GARDEN = theme(4, [F, F, C, F, Dm, G, C, F],
+  '65 69:.5 72:.5 77 72 | 81:1.5 77:.5 72:2 | 76:.5 79:.5 82 79 76 | 77:3 -:1 | 81 77:.5 74:.5 69 74 | 79:.5 83:.5 86 83 79 | 84:.5 82:.5 79 76 72 | 77:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -71,5 +74,12 @@ export const MUSIC = Object.freeze({
     play(RIVER, lead('whistle', .34), second('clarinet', .14), ripple('guitar', .26), bass(.4), shaker(.08)),
     play(RIVER, lead('glockenspiel', .25), second('flute', .15), ripple('harp', .24), bass(.38), twinkle(.09)),
     play(MOMO, lead('clarinet', .4), strum(.22), bass(.44), shaker(.1)),
+  ] }),
+  wash: piece({ beat: .34, sections: [
+    play(GARDEN, lead('mandolin', .56), plucks(.28), bass(.45), blocks(.12)),
+    play(MOMO, lead('whistle', .34), second('accordion', .12), strum(.24), bass(.44), shaker(.1)),
+    play(GARDEN, lead('clarinet', .4), second('flute', .14), ripple('guitar', .25), bass(.42), clinks(.08)),
+    play(MOMO, lead('glockenspiel', .26), ripple('harp', .24), bass(.38), twinkle(.1)),
+    play(GARDEN, lead('accordion', .33), second('mandolin', .2), strum(.24), bass(.46), blocks(.1)),
   ] }),
 });

@@ -27,6 +27,8 @@ export const REST = Object.freeze({
   x: 0, y: 0, z: 0, yaw: 0, lean: 0, roll: 0, // where he is; lean forward, roll to his side
   size: 1, squash: 0, // squash > 0 is flat and wide, < 0 is long and thin
   left: 0, right: 0, wave: 0, step: 0, // arms up, 0..1; wave of the right arm; feet that patter
+  front: 0, rub: 0, // both hands together in front of him; they rub each other
+  mud: 0, suds: 0, // mud on his hands and nose; soap suds on his hands (2 is a pair of giant gloves)
   open: 0, joy: 0, // mouth open; happy closed eyes
   grin: 0, foam: 0, // a wide smile with all his teeth; foam round his mouth (1 is a long beard)
   wrap: 0, // rolled up in Kirana's blanket
@@ -88,6 +90,9 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
 
   // Arms and feet.
   const arms = [-1, 1].map(s => { const arm = addGroup(THREE, body, s < 0 ? 'Momo left arm' : 'Momo right arm', s * .76, .82, .08); mesh(ball, fur, 0, -.2, 0, .13, .28, .13, arm); mesh(ball, deep, 0, -.42, .01, .13, .12, .13, arm); return arm; });
+  const dirt = matte(0x7a4a2c), soap = plain(0xffffff), muddy = arms.map(arm => { const mud = addGroup(THREE, arm, 'Momo mud', 0, -.42, .01); for (let i = 0; i < 7; i++) { const a = i * 2.4; mesh(ball, dirt, .1 * Math.sin(a), .07 * Math.cos(i * 1.7), .1 * Math.cos(a), .075, .06, .075, mud); } return mud; });
+  const smudge = addGroup(THREE, body, 'Momo smudge', ...onFace(.3, .74, .0)); mesh(ball, dirt, 0, 0, 0, .1, .06, .03, smudge); mesh(ball, dirt, -.07, .06, 0, .05, .04, .025, smudge);
+  const suds = arms.map(arm => { const foam = addGroup(THREE, arm, 'Momo suds', 0, -.42, .01); for (let i = 0; i < 11; i++) { const a = i * 2.4, y = 1 - 2 * (i + .5) / 11, r = Math.sqrt(1 - y * y); mesh(ball, soap, .13 * r * Math.sin(a), .13 * y, .13 * r * Math.cos(a), .09 + .03 * chance(i), .09, .09, foam); } return foam; });
   const feet = [-1, 1].map(s => { const foot = addGroup(THREE, body, 'Momo foot', s * .34, .1, .24); mesh(ball, deep, 0, 0, 0, .23, .13, .32, foot); for (const x of [-.11, 0, .11]) mesh(ball, pink, x, .03, .29, .045, .045, .03, foot); return foot; });
 
   // Kirana's blanket rolled round him up to his chin, like a sticky-rice roll in its leaf.
@@ -110,7 +115,12 @@ export function createMomo(THREE, scene, kit, { sound = () => {} } = {}) {
       object.visible = p.size > .02; object.position.set(p.x, p.y, p.z); object.rotation.y = p.yaw; object.scale.setScalar(SIZE * (object.visible ? p.size : 1));
       body.rotation.set(p.lean, 0, p.roll + .022 * Math.sin(time * 1.2)); body.scale.set(1 + flat * .5, 1 - flat, 1 + flat * .5);
       arms[0].rotation.set(-.2, 0, -swing(p.left) - .06 * sway); arms[1].rotation.set(-.2, 0, swing(Math.max(p.right, p.wave * .85)) + .06 * sway + p.wave * .3 * Math.sin(time * 7));
-      for (const arm of arms) { arm.visible = loose > .15; arm.scale.setScalar(Math.max(.15, loose)); }
+      arms.forEach((arm, i) => {
+        const s = i * 2 - 1, k = p.front; arm.visible = loose > .15; arm.scale.setScalar(Math.max(.15, loose) * (1 + .35 * k));
+        arm.rotation.x = lerp(-.2, -1.3, k); arm.rotation.z = lerp(arm.rotation.z, -s * .68, k); arm.position.set(s * lerp(.76, .62, k), lerp(.82, .74, k) + .03 * p.rub * Math.sin(time * 9 + i), lerp(.08, .58, k) + s * .08 * p.rub * Math.sin(time * 9));
+        muddy[i].visible = p.mud > .02; muddy[i].scale.setScalar(Math.max(.02, p.mud)); suds[i].visible = p.suds > .02; suds[i].scale.setScalar(Math.max(.02, p.suds));
+      });
+      smudge.visible = p.mud > .02; smudge.scale.setScalar(Math.max(.02, p.mud));
       feet.forEach((foot, i) => { foot.position.y = .1 + .14 * p.step * Math.max(0, Math.sin(time * 9 + i * Math.PI)); });
       const lift = Math.max(-.3, Math.min(1.2, -flat * 1.6)); droop += Math.max(-dt * 4, Math.min(dt * 4, lift - droop)); // the ears follow, a little late
       for (const { ear, s } of ears) ear.rotation.z = s * (.1 + .07 * Math.sin(time * 1.9 + s) + droop);

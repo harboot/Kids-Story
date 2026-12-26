@@ -63,6 +63,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Tiga tempat sampah dibuka dari scene lewat `state.open` (kertas, botol, daun) atau dengan ketukan.
 - Warna air ada di `river.js` (`clean(0..1)`): kusam sebelum bungkus dibuang, jernih sesudahnya.
 
+### Scene 7: Bubble Hands (`wash`)
+
+- `front` di `momo.js` mempertemukan kedua tangan Momo di depan perut, `rub` menggosoknya, `mud` dan `suds` ada di kedua tangan (saluran umum, boleh dipakai scene lain).
+- Bak cuci (`BASIN`) berada di antara Momo dan kamera; tetap rendah supaya mulutnya terlihat. Air keluar dari belalai keran gajah (`state.pour`).
+- Urutan cuci tangan harus tetap: basahi, sabun, gosok sela jari, bilas, baru makan (diuji).
+
 ## Belum dikerjakan
 
-- Scene 7 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 8 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
