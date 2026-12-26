@@ -29,6 +29,7 @@ export const SOUNDS = Object.freeze({
   honk: [0, .3].flatMap(at => [tone(67, 67, .2, .026, at, .02), tone(71, 71, .2, .022, at, .02)]),
   spray: [noise(84, 80, 1.6, .02, 0, .7, .15)],
   tumble: [0, .14, .3].map(at => noise(62, 46, .1, .028, at, 1.1, .006)),
+  lift: [tone(52, 67, .6, .022, 0, .08), ...bell([84], .016, { duration: .4 }).map(([pitch, options, at]) => [pitch, options, at + .6])],
   boing: [tone(50, 74, .26, .034, 0, .008), tone(74, 60, .34, .024, .26, .02)],
 });
 

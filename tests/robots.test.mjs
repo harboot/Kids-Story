@@ -10,6 +10,11 @@ import { FACTORY_POSE } from '../stories/robots/camera.js';
 import { CAR } from '../stories/robots/car.js';
 import { BELT, FENCE, HALL } from '../stories/robots/factory.js';
 import { FACTORY_INTRO, FACTORY_LAYOUT as F, FACTORY_STEPS as FS, PLAYS as ARM_PLAYS, PLAY_CINEMATICS as ARM_CINEMATICS, factoryGround } from '../stories/robots/factory-scene.js';
+import { AR_CARRIER_CYCLE, createCarrierAR } from '../stories/robots/ar-carrier.js';
+import { WAREHOUSE_POSE } from '../stories/robots/camera.js';
+import { CARRIER, POD } from '../stories/robots/carrier.js';
+import { LINE, STORE } from '../stories/robots/warehouse.js';
+import { PLAYS as STORE_PLAYS, PLAY_CINEMATICS as STORE_CINEMATICS, STORED, WAREHOUSE_INTRO, WAREHOUSE_LAYOUT as W, WAREHOUSE_STEPS as WS, warehouseGround } from '../stories/robots/warehouse-scene.js';
 import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
@@ -17,10 +22,11 @@ import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
+checkColorMerge(story, 'warehouse');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -183,4 +189,57 @@ test('factory AR: the arm, about 60 cm tall, lifts its door and puts it back', (
   const home = door.position.clone(); let last = home.clone(), high = 0;
   for (let i = 0; i < AR_ARM_CYCLE * 30 + 3; i++) { update(1 / 30); assert.ok(door.position.distanceTo(last) < .3); last = door.position.clone(); high = Math.max(high, last.y); }
   assert.ok(high > home.y + 1.5 && last.distanceTo(home) < .01);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`warehouse: the cameras stay in the hall, above the shelves (scale ${scale})`, () => {
+  for (const plan of [WAREHOUSE_INTRO, ...Object.values(STORE_CINEMATICS)]) assertCameraClear(plan, warehouseGround, STORE.front + 8, scale, WAREHOUSE_POSE);
+});
+
+function openStore() {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+}
+/** Nothing through anything: robots with robots, shelves' legs and visitors; shelves with shelves. */
+function assertStoreClear(find, when) {
+  const robots = ['Hero carrier', 'Robot 1', 'Robot 2', 'Robot 3', 'Robot 4'].map(name => find(name).position), half = CARRIER.size / 2;
+  robots.forEach((a, i) => robots.slice(i + 1).forEach((b, j) => assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) > CARRIER.size - .02, `${when}: robot ${i} in robot ${i + j + 1}`)));
+  const moving = find('Gift pod').position, pods = [...STORED, [moving.x, moving.z]];
+  for (const [px, pz] of STORED) assert.ok(Math.max(Math.abs(px - moving.x), Math.abs(pz - moving.z)) > POD.size + .05 || Math.hypot(px - moving.x, pz - moving.z) < .01, `${when}: the shelf in a shelf`);
+  robots.forEach((r, i) => {
+    for (const [px, pz] of pods) for (const lx of [-1, 1]) for (const lz of [-1, 1]) assert.ok(Math.max(Math.abs(r.x - px - lx * POD.leg), Math.abs(r.z - pz - lz * POD.leg)) > half + .02, `${when}: robot ${i} at ${r.x.toFixed(2)}, ${r.z.toFixed(2)} through a shelf leg`);
+    assert.ok(r.z + half < LINE + .5, `${when}: robot ${i} at the visitors`);
+    for (const p of [W.raka, W.tobo]) assert.ok(Math.hypot(r.x - p.x, r.z - p.z) > half + .65, `${when}: robot ${i} at a visitor`);
+  });
+}
+
+test('warehouse: no robot or shelf goes through anything, in the opening and the games', () => {
+  const b = openStore();
+  const watch = (seconds, name) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertStoreClear(b.find, `${name} ${(i / 60).toFixed(2)}`); } };
+  watch(WS.settle + 1, 'opening');
+  for (const name of STORE_PLAYS.order) { assert.equal(b.target('robot').cinematic(), STORE_CINEMATICS[name]); b.target('robot').onTap({}); watch(STORE_PLAYS[name].end + .5, name); }
+  b.loader.unload();
+});
+
+test('warehouse: the robot fetches the shelf and the present comes to Raka; twice', () => {
+  const b = openStore(), pod = b.find('Gift pod'), gift = b.find('Gift');
+  for (let play = 0; play < 2; play++) {
+    b.run(1); assert.ok(Math.hypot(pod.position.x - W.shelf[0], pod.position.z - W.shelf[1]) < .01);
+    b.run(WS.settle); assert.ok(Math.hypot(pod.position.x - W.stage[0], pod.position.z - W.stage[1]) < .01 && pod.position.y < .01);
+    assert.ok(Math.hypot(gift.position.x - W.gift[0], gift.position.z - W.gift[1]) < .01 && gift.position.y < .01);
+    b.scene.reset();
+  }
+  const { meshes, triangles } = measureScene(b.scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  b.loader.unload();
+});
+
+test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
+  const { object, update } = createCarrierAR({ THREE }), pod = object.getObjectByName('AR pod'), robot = object.getObjectByName('AR carrier');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  const home = pod.position.clone(); let far = 0, high = 0, last = robot.position.clone();
+  for (let i = 0; i < AR_CARRIER_CYCLE * 30 - 1; i++) {
+    update(1 / 30); assert.ok(robot.position.distanceTo(last) < .3); last = robot.position.clone();
+    far = Math.max(far, pod.position.distanceTo(home)); high = Math.max(high, pod.position.y);
+    for (const lx of [-1, 1]) for (const lz of [-1, 1]) if (pod.position.y < .001) assert.ok(Math.max(Math.abs(robot.position.x - pod.position.x - lx * POD.leg), Math.abs(robot.position.z - pod.position.z - lz * POD.leg)) > CARRIER.size / 2, 'through a leg');
+  }
+  assert.ok(far > 2 && high > .1 && pod.position.distanceTo(home) < .01);
 });

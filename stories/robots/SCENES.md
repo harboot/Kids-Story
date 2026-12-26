@@ -10,7 +10,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ## Kamera
 
-- Scene rumah boneka: `HOME_POSE` dan `FACTORY_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
+- Scene rumah boneka: `HOME_POSE`, `FACTORY_POSE` dan `WAREHOUSE_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
 
 ## Tokoh
 
@@ -34,10 +34,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - Pintu dibawa lewat atas atap (`HIGH`); lengan, pintu, dan mobil tidak boleh saling menembus (diuji).
 - Raka dan Tobo selalu di belakang pagar (`FENCE`), memakai helm.
 
+### Scene 3: The Warehouse Robots (`warehouse`)
+
+- `carrier.js`: robot pengangkat, rak (`createPod`) dan kado. Robot hanya lewat di bawah rak pada garis tengahnya, di antara kaki rak.
+- Semua jalur robot di `warehouse-scene.js` tidak boleh menembus robot, rak, atau orang (diuji tiap frame). Pengunjung di depan garis kuning (`LINE`).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 3 sampai 10, Cerita Lengkap, thumbnail.
+- Scene 4 sampai 10, Cerita Lengkap, thumbnail.
