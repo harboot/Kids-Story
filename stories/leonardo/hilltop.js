@@ -20,7 +20,46 @@ export function createHilltop(THREE, scene, kit) {
   own.box(0x6ab4dc, 0, LOW - .1, -38, 190, .1, 3);
   for (let i = 0; i < 130; i++) { const x = -20 + 40 * chance(i + 11), z = -42 - 16 * chance(i + 211), h = .8 + 1.4 * chance(i + 311); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8][i % 3], x, LOW + h / 2, z, 1.1, h, 1.1); own.cone([0xc4533a, 0xd8673f][i % 2], x, LOW + h + .35, z, 1, .7, 4).rotation.y = Math.PI / 4; }
   own.box(0xf6eedc, 0, LOW + 2, -46, 6, 4, 4); own.pipe(0xf6eedc, 2, LOW + 4.6, -46, 2.6, 2.6, 1.4, 8); own.ball(0xc4533a, 2, LOW + 5.4, -46, 2.55, 2.6, 2.55); own.pipe(0xf6eedc, 2, LOW + 8.3, -46, .45, .55, 1, 8); own.ball(0xffd23a, 2, LOW + 9.2, -46, .4); own.box(0xf6eedc, -3.4, LOW + 4, -44, 1.1, 8, 1.1); own.cone(0xc4533a, -3.4, LOW + 8.5, -44, 1, 1, 4).rotation.y = Math.PI / 4;
-  for (let i = 0; i < 20; i++) own.ball([0x7a9a7a, 0x8aaa84][i % 2], -76 + i * 8, LOW, -68, 7, 5 + 4 * chance(i + 4), 2);
+  createValley(THREE, land, own);
+}
+
+/** The valley all round the mountain: fields, farms, olive groves, cypresses, a lake and hills. */
+function createValley(THREE, land, own) {
+  const free = (x, z, gap = 0) => Math.abs(z + 38) > 2.4 + gap && !(Math.abs(x) < 22 + gap && z < -40 + gap && z > -60 - gap) && Math.hypot(x - 40, z - 12) > 9 + gap && Math.hypot(x, z) > 23 + gap;
+  // Fields like a patchwork quilt, with rows of vines or wheat on them.
+  const rows = [];
+  for (let i = 0; i < 64; i++) {
+    const a = i * 2.39996, r = 27 + 34 * Math.sqrt(chance(i + 41)), x = Math.sin(a) * r, z = Math.cos(a) * r, yaw = .5 * (chance(i + 71) - .5);
+    if (!free(x, z, 2.5)) continue;
+    own.box([0xb8c860, 0xe0c860, 0x6fa050, 0xc8a868, 0x9cbc58, 0xd8b058][i % 6], x, LOW - .12 + (i % 7) * .012, z, 5.4, .1, 4.4).rotation.y = yaw;
+    if (i % 2) for (let row = 0; row < 5; row++) for (let n = 0; n < 6; n++) { const dx = -2.2 + n * .88, dz = -1.6 + row * .8; rows.push([x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw), i % 4 === 1]); }
+  }
+  const vines = createInstances(THREE, land, 'Vine rows', new THREE.IcosahedronGeometry(1, 0), lambert(THREE, 0xffffff), rows.length);
+  rows.forEach(([x, z, vine], i) => { vines.put(i, [x, LOW + .15, z], [.42, .3, .26], [0, i, 0]); vines.color(i, vine ? 0x4f8a3a : 0xecc44a); });
+  // Olive trees and cypresses, on the slopes of the mountain and over the whole valley.
+  const trees = [];
+  for (let i = 0; i < 620; i++) { const a = i * 2.39996 + .7, r = 17 + 48 * Math.sqrt(chance(i + 1201)), x = Math.sin(a) * r, z = Math.cos(a) * r; if (r < 19.5 || free(x, z)) trees.push([x, r < 20 ? LOW + (20 - r) : LOW - .2, z, i]); }
+  const trunks = createInstances(THREE, land, 'Valley trunks', new THREE.CylinderGeometry(.12, .2, 1, 5).translate(0, .5, 0), lambert(THREE, 0x7a5a42), trees.length), crowns = createInstances(THREE, land, 'Valley crowns', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xffffff), trees.length);
+  trees.forEach(([x, y, z, n], i) => { const tall = n % 3 === 0, s = .75 + .55 * chance(n + 9); trunks.put(i, [x, y, z], [1, tall ? .8 : 1.1, 1]); crowns.put(i, [x, y + (tall ? 2.1 : 1.35) * s, z], tall ? [.45 * s, 1.9 * s, .45 * s] : [1.05 * s, .8 * s, 1.05 * s], [0, n, 0]); crowns.color(i, tall ? [0x2f6a3c, 0x3a7a44][n % 2] : [0x8aa878, 0x9cb888, 0x6a9a50, 0x7a9c6c][n % 4]); });
+  // Farmhouses, some with a tower, and a white road that winds away to the town.
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.39996 + 1.9, r = 26 + 34 * chance(i + 61), x = Math.sin(a) * r, z = Math.cos(a) * r, w = 1.8 + chance(i + 63), h = 1.5 + 1.1 * chance(i + 65);
+    if (!free(x, z, 1)) continue;
+    own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8][i % 3], x, LOW + h / 2, z, w, h, w * .8); own.cone([0xc4533a, 0xd8673f][i % 2], x, LOW + h + .4, z, w * .82, .8, 4).rotation.y = Math.PI / 4;
+    if (i % 3 === 0) { own.box(0xe8c890, x + w * .75, LOW + 1.7, z, .9, 3.4, .9); own.cone(0xc4533a, x + w * .75, LOW + 3.7, z, .8, .7, 4).rotation.y = Math.PI / 4; }
+  }
+  for (let i = 0; i < 44; i++) own.pipe(0xe8d8b0, 5 * Math.sin(i * .17), LOW - .08, -21 - i * .48, .75, .75, .06, 8);
+  // A bridge over the river, boats on it, and a lake with sails.
+  for (let i = 0; i < 7; i++) own.box(0xd8c4a0, 0, LOW + .1 + .5 * (1 - ((i - 3) / 3) ** 2), -38 + (i - 3) * .7, 1.7, .22, .74);
+  own.pipe(0x6ab4dc, 40, LOW - .1, 12, 8.4, 8.4, .12, 30);
+  for (const [x, z, tint] of [[-14, -38, 0xf6eedc], [9, -38.3, 0xd8443a], [22, -37.7, 0xffd23a], [38, 10, 0xf6eedc], [43, 14, 0xd8443a], [37, 16, 0x6a8ad8]]) { own.ball(0x8a5a38, x, LOW + .1, z, 1, .28, .42); own.pipe(0x6a4428, x, LOW + 1.1, z, .04, .05, 2, 5); own.cone(tint, x + .3, LOW + 1.2, z, .62, 1.5, 3); }
+  // Hills all round, blue with distance, one with a small walled village.
+  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, r = 66 + 8 * (i % 3); own.ball([0x7a9a7a, 0x8aaa84, 0x86a4a8][i % 3], Math.sin(a) * r, LOW, Math.cos(a) * r, 9.5, 5.5 + 5 * chance(i + 4) + (i % 3) * 1.6, 7); }
+  own.ball(0x8ab06a, -46, LOW - .5, -8, 9, 5, 9); own.pipe(0xd8bc8c, -46, LOW + 4.7, -8, 3.9, 4.1, 1.3, 14);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, x = -46 + Math.sin(a) * 2.4, z = -8 + Math.cos(a) * 2.4, h = 2 + 3 * chance(i + 77); own.box([0xf4d8a0, 0xe8b880][i % 2], x, LOW + 5 + h / 2, z, 1, h, 1); own.cone(0xc4533a, x, LOW + 5.3 + h, z, .9, .6, 4).rotation.y = Math.PI / 4; }
+  // On the crown itself, well outside the camera's turn: olive trees and a low stone wall.
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = s * (11.2 + .5 * (i % 2)), z = -4 + i * 2.7, y = 1.7 + .3 * chance(i + s); own.pipe(0x7a5a42, x, .7, z, .14, .24, 1.5, 6); own.ball(0x8aa878, x, y, z, .95, .7, .95); own.ball(0x9cb888, x + .4, y + .45, z + .3, .6, .5, .6); }
+  for (let i = 0; i < 26; i++) { const a = -.86 + i / 25 * 1.72; own.ball([0xb8b0a0, 0xa8a090, 0xc4bcac][i % 3], Math.sin(a) * 12.4, .14, Math.cos(a) * 12.4, .5, .3, .38).rotation.y = a; }
 }
 
 const bird = (THREE, parent, own, name, tint) => {

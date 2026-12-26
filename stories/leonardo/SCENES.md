@@ -72,7 +72,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 ### Scene 9: The Great Bird (`great-bird`)
 
 - Puncak Monte Ceceri, pagi berangin, sekitar 1505; Florence di lembah. Melepas burung dari sangkar: kisah Vasari.
-- `hilltop.js` (`createHilltop`, `createHilltopFriends`: `free`, `flap`); memakai `kite.js` dan `sky.js` dari scene 1.
+- `hilltop.js` (`createHilltop`, `createHilltopFriends`: `free`, `flap`); memakai `kite.js` dan `sky.js` dari scene 1. `createValley`: lembah sampai cakrawala; pohon zaitun di puncak tetap di luar putaran kamera (`greatBirdGround`).
 
 ### Scene 10: The Lion Full of Flowers (`lion`)
 
