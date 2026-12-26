@@ -9,5 +9,6 @@ export default Object.freeze({
     horse: { title: 'Kuda Raksasa', text: 'Di Milan, Leonardo membuat kuda dari tanah liat setinggi rumah! Sebelumnya ia mengamati kuda asli dengan teliti.' },
     supper: { title: 'Perjamuan Terakhir', text: 'Kadang Leonardo melukis dari pagi sampai senja. Kadang ia hanya memandang, berpikir, lalu memandang lagi.' },
     notebooks: { title: 'Tulisan Terbalik', text: 'Leonardo menulis terbalik, dari kanan ke kiri! Halaman demi halaman penuh pertanyaan. Mengapa langit biru?' },
+    smile: { title: 'Wanita yang Tersenyum', text: 'Musik mengalun saat Leonardo melukis Lisa. Lihat senyumnya. Apakah senyumnya makin lebar?' },
   },
 });

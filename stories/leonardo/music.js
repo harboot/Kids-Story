@@ -36,6 +36,10 @@ const HUSH = theme(4, [Dm, Am, C, G, F, C, Dm, Am],
 const MOON = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
   '69:1.5 72:.5 76 81 | 79:2 76 71 | 77 81 84 81 | 79:3 -:1 | 74:1.5 77:.5 81 77 | 76 72 69:2 | 71 74 79 83 | 81:3 -:1');
 
+// A lute on a loggia, for Lisa's smile.
+const LOGGIA = theme(4, [G, D, Em, C, G, Am, D, G],
+  '71:1.5 74:.5 79 74 | 78:2 74 69 | 76 79 83 79 | 76:3 -:1 | 74:1.5 71:.5 67 71 | 72 76 81 76 | 74 78 81 78 | 79:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -87,5 +91,12 @@ export const MUSIC = Object.freeze({
     play(CURIOUS, lead('marimba', .7), plucks(.3), bass(), blocks(.09)),
     play(MOON, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
     play(MOON, lead('glockenspiel', .3), ripple('harp', .28), pad(.18), bass(.4), twinkle(.1)),
+  ] }),
+  smile: piece({ beat: .36, sections: [
+    play(LOGGIA, lead('guitar', .5), ripple('harp', .22), pad(.16), bass(.4)),
+    play(CURIOUS, lead('marimba', .7), plucks(.3), bass(), shaker(.06)),
+    play(LOGGIA, lead('flute', .42), second('clarinet', .2), ripple('guitar', .22), bass(.4)),
+    play(LOGGIA, lead('fiddle', .36), strum(.22), bass(.4), blocks(.08)),
+    play(LOGGIA, lead('glockenspiel', .28), ripple('harp', .26), pad(.16), bass(.4), twinkle(.09)),
   ] }),
 });
