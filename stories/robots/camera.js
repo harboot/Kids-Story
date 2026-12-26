@@ -8,3 +8,5 @@ export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 8, 1
 export const FARM_POSE = Object.freeze({ position: Object.freeze([1.2, 5.4, 9]), target: Object.freeze([0, 1, -.6]), turnLimit: .6, lookUpLimit: 60 });
 /** The valley: far and high, to see the whole way from the pad to the clinic. */
 export const DRONE_POSE = Object.freeze({ position: Object.freeze([.6, 7.6, 13.4]), target: Object.freeze([0, 1.6, -.4]), turnLimit: .5, lookUpLimit: 60 });
+/** The playroom: near and warm. */
+export const CARE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 7.8]), target: Object.freeze([0, 1.1, -.4]), turnLimit: .6, lookUpLimit: 55 });
