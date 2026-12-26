@@ -10,7 +10,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ## Kamera
 
-- Scene rumah boneka: `HOME_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
+- Scene rumah boneka: `HOME_POSE` dan `FACTORY_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
 
 ## Tokoh
 
@@ -28,10 +28,16 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `CRUMBS` mengikuti jalur `CLEAN`; kalau jalur diubah, semua remah harus tetap termakan (diuji).
 - Dek kiri punya jalan landai untuk permainan tepi; robot berhenti di `EDGE_STOP`, tidak pernah jatuh.
 
+### Scene 2: The Robot Arm (`factory`)
+
+- `arm.js`: `aim` menaruh ujung alat (kinematika balik), alat selalu menggantung lurus. Pintu mobil mengikuti ujung itu.
+- Pintu dibawa lewat atas atap (`HIGH`); lengan, pintu, dan mobil tidak boleh saling menembus (diuji).
+- Raka dan Tobo selalu di belakang pagar (`FENCE`), memakai helm.
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm, dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 2 sampai 10, Cerita Lengkap, thumbnail.
+- Scene 3 sampai 10, Cerita Lengkap, thumbnail.
