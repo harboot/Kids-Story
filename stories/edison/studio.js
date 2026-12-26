@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createWestOrange } from './country.js';
 import { TAU, createInstances, createReaction, lambert } from './props.js';
 
 // The "Black Maria", the little black film studio at West Orange (1894): a roof that opens,
@@ -27,7 +28,7 @@ export function createStudio(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(new THREE.CircleGeometry(1.2, 24), new THREE.MeshBasicMaterial({ color: 0xffe060, fog: false }), 11, 13, -22);
   for (const [x, y, z, s] of [[-9, 8, -16, 1.4], [2, 9.5, -18, 1.1], [-16, 11, -10, 1.3], [15, 7, -12, 1]]) for (const [dx, dy, r] of [[0, 0, 1], [1, -.15, .75], [-1, -.2, .7], [.35, .4, .65]]) mesh(round, white, x + dx * s, y + dy * s, z, r * s, r * s * .7, r * s * .6);
   for (let i = 0; i < 46; i++) { const side = i % 2 ? 1 : -1, x = side * (4.6 + 5 * hash2(i, 1)), z = -5 + 10 * hash2(i, 2); mesh(new THREE.CylinderGeometry(.012, .012, .24, 5), matte(0x4a7a34), x, .12, z); mesh(round, matte([0xf06a6a, 0xf8d048, 0xf4f0ff, 0xf09ac0][i % 4]), x, .27, z, .08, .05, .08); }
-  countryside(THREE, scene, kit);
+  countryside(THREE, scene, kit); createWestOrange(THREE, scene, kit);
   const house = addGroup(THREE, object, 'Studio house');
   mesh(box, black, 0, 2, -1.1, 4.6, 4, .2, house); for (const s of [-1, 1]) mesh(box, black, s * 2.2, 1.7, 0, .2, 3.4, 2.2, house);
   for (const s of [-1, 1]) { mesh(box, black, s * 3.1, 1.3, -.4, 1.6, 2.6, 1.4, house); mesh(box, trim, s * 3.1, 2.7, -.4, 1.8, .2, 1.6, house); mesh(box, white, s * 3.1, 1.5, .32, .7, .8, .04, house); mesh(box, trim, s * 3.1, 1.5, .35, .05, .8, .02, house); }
