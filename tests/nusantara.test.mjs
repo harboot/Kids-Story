@@ -11,6 +11,7 @@ import { BIMO_HEAVE, SULAWESI_INTRO, SULAWESI_LAYOUT as X, SULAWESI_POSE, SULAWE
 import { BIMO_HUSH, KOMODO_INTRO, KOMODO_LAYOUT as Z, KOMODO_POSE, KOMODO_STEPS as KS, KOMODO_STORIES, komodoGround } from '../stories/nusantara/komodo-scene.js';
 import { BIMO_JOGET, RIAU_INTRO, RIAU_LAYOUT as RL, RIAU_POSE, RIAU_STEPS as RS, RIAU_STORIES, riauGround } from '../stories/nusantara/riau-scene.js';
 import { BIMO_TURTLE, PAPUA_INTRO, PAPUA_LAYOUT as PL, PAPUA_POSE, PAPUA_STEPS as PS, PAPUA_STORIES, papuaGround } from '../stories/nusantara/papua-scene.js';
+import { LAGOON, bedHeight } from '../stories/nusantara/lagoon.js';
 import { DOOR, inGate } from '../stories/nusantara/door.js';
 import story from '../stories/nusantara/index.js';
 import { MUSIC } from '../stories/nusantara/music.js';
@@ -295,22 +296,26 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`papua: the cameras clear the door
   for (const plan of [PAPUA_INTRO, ...Object.values(PAPUA_STORIES).map(story => story.plan)]) assertCameraClear(plan, papuaGround, 18, scale, PAPUA_POSE);
 });
 
-test('papua: they dive with the mantas, ten carvings light up and the door opens onto home', () => {
+test('papua: all under the sea, the children snorkel in the middle, carvings light and the door opens home', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 9), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
-  const nara = find('Nara'), bimo = find('Bimo'), swimming = find('Swimming nara'), view = find('Home view'), near = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  const nara = find('Swimming nara'), bimo = find('Swimming bimo'), view = find('Home view');
+  const middle = () => [[nara, PL.nara], [bimo, PL.bimo]].every(([who, spot]) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .8);
   const lit = () => { let n = 0; find('Magic door').traverse(node => { if (node.name === 'Carving light' && node.visible) n++; }); return n; };
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible && t > 5) assert.ok(nara.position.distanceTo(bimo.position) > 1, `they bump at ${t.toFixed(2)} s`); assert.ok(nara.position.y < LAGOON.surface - 3, 'under the sea'); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(3); assert.ok(lit() === 0 && !swimming.visible);
-    to(6); assert.ok(swimming.visible && !nara.visible && swimming.position.y < -1.5);
+    t = 0; to(1); assert.ok(lit() === 0 && !nara.visible);
+    to(PS.bimo[1] + .2); assert.ok(middle());
     to(PS.lights + 1); assert.ok(lit() > 2 && lit() < 8); to(PS.home[0] + 1); assert.ok(lit() === 10 && view.visible);
-    to(PS.settle + .8); assert.ok(near(nara, PL.nara) && near(bimo, PL.bimo) && nara.visible && !swimming.visible && !view.visible && lit() === 10);
+    to(PS.settle + .8); assert.ok(middle() && !view.visible && lit() === 10);
     scene.reset();
   }
   t = 0; run(PS.settle + 1);
-  for (const [id, { plan, end }] of Object.entries(PAPUA_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(3); if (id === 'manta') assert.ok(swimming.visible); if (id === 'lights') assert.ok(lit() < 10); run(end); assert.ok(nara.visible && !swimming.visible && lit() === 10); }
+  for (const [id, { plan, end }] of Object.entries(PAPUA_STORIES)) { assert.equal(target('nara').cinematic(), plan); target('nara').onTap({}); run(3); if (id === 'manta') assert.ok(!middle()); if (id === 'lights') assert.ok(lit() < 10); run(end); assert.ok(middle() && lit() === 10); }
   assert.equal(target('nara').cinematic(), PAPUA_STORIES.manta.plan, 'and round again');
-  target('bimo').onTap({}); run(BIMO_TURTLE.end + .5); assert.ok(near(bimo, PL.bimo));
+  target('bimo').onTap({}); run(BIMO_TURTLE.end + .5); assert.ok(middle());
+  // The shore climbs without a step, and no camera of the story comes out of the water.
+  for (let x = -40; x < 0; x += .5) assert.ok(Math.abs(bedHeight(x + .5, 0) - bedHeight(x, 0)) < .4);
+  for (const plan of [PAPUA_INTRO, ...Object.values(PAPUA_STORIES).map(story => story.plan)]) for (const key of plan.keys) assert.ok(key.look[1] + key.height < LAGOON.surface - 2);
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
 });
