@@ -1,4 +1,4 @@
-// Check and install offline releases before opening the story picker.
+// Install offline releases in the background for returning readers.
 import { onLanguageChange, t } from './i18n.js';
 
 export const UPDATE_CHECK_INTERVAL = 15 * 60 * 1000;
@@ -9,105 +9,229 @@ export function shouldRegisterServiceWorker(location = globalThis.location, navi
   return Boolean(navigator?.serviceWorker) && location?.protocol === 'https:' && !LOCAL_HOSTS.has(location.hostname);
 }
 
-function waitForInstall(worker, signal) {
-  if (!worker) return Promise.resolve();
-  return new Promise(resolve => {
-    const done = () => {
-      worker.removeEventListener('statechange', changed);
-      signal.removeEventListener('abort', done);
-      resolve();
-    };
-    const changed = () => {
-      if (worker.state === 'activated' || worker.state === 'redundant') done();
-    };
-    worker.addEventListener('statechange', changed);
-    signal.addEventListener('abort', done, { once: true });
-    if (signal.aborted) done();
-    else changed();
-  });
-}
-
-export async function registerServiceWorker({ root = document.body, url = './sw.js' } = {}) {
-  if (!shouldRegisterServiceWorker()) return null;
-  const { serviceWorker } = navigator;
-  const initialController = serviceWorker.controller;
-  const doc = root.ownerDocument;
-  const controller = new AbortController();
-  let starting = true, available = false, reloading = false;
-  const reloadIfQuiet = () => {
-    if (reloading || !available || (!starting && !shouldReloadNow(doc))) return;
-    reloading = true;
-    location.reload();
-  };
-  serviceWorker.addEventListener('controllerchange', () => {
-    if (!initialController || serviceWorker.controller === initialController) return;
-    available = true;
-    reloadIfQuiet();
-  });
-  new MutationObserver(reloadIfQuiet).observe(doc.documentElement, {
+// Returns immediately for an already-controlled page, and exposes a live
+// registration getter for the preloader. A first install waits for a complete
+// release (or a genuine failure, where online reading remains possible).
+export function registerServiceWorker({ root = document.body, url = './sw.js',
+  nav = globalThis.navigator, loc = globalThis.location,
+  observe = (doc, fn) => new MutationObserver(fn).observe(doc.documentElement, {
     subtree: true, attributes: true, attributeFilter: ['open'],
-  });
-  doc.addEventListener('visibilitychange', reloadIfQuiet);
-
+  }), activate = askActivation } = {}) {
+  const doc = root.ownerDocument;
   const screen = doc.querySelector('#startup-update');
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
-  const showDownload = () => {
-    if (status) status.textContent = t('startup.downloading');
-  };
-  serviceWorker.addEventListener('message', event => {
-    if (event.data?.type !== 'story-download' || !progress) return;
-    const { completed, total } = event.data;
-    showDownload();
-    progress.max = total;
-    progress.value = completed;
-    if (status) status.textContent = t('startup.downloaded', { completed, total, percent: Math.floor(100 * completed / total) });
-  }, { signal: controller.signal });
-
-  // A slow or offline connection must still let readers open the cached stories.
-  const deadline = new Promise(resolve => {
-    const timer = setTimeout(() => { controller.abort(); resolve(null); }, 45000);
-    controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
-  });
-  const prepare = async () => {
-    const registration = await serviceWorker.register(url, { updateViaCache: 'none' });
-    const checker = createUpdateChecker({ registration });
-    watchForUpdates({ checker, doc, win: doc.defaultView });
-    await checker.check({ force: true });
-    const worker = registration.installing ?? registration.waiting
-      ?? (registration.active?.state === 'activating' ? registration.active : null);
-    if (worker && !controller.signal.aborted) {
-      showDownload();
-      if (registration.waiting === worker) worker.postMessage('skip-waiting');
-      await waitForInstall(worker, controller.signal);
+  const enter = screen?.querySelector('#startup-enter');
+  const picker = doc.querySelector('#story-picker');
+  const menuProgress = doc.querySelector('#update-progress');
+  const menuText = menuProgress?.querySelector('[role="status"]');
+  const menuBar = menuProgress?.querySelector('progress');
+  const version = doc.querySelector('#app-version');
+  const serviceWorker = nav?.serviceWorker;
+  const initialController = serviceWorker?.controller;
+  const cached = Boolean(initialController);
+  let registration = null, watched = null, entered = false, locked = false, reloading = false;
+  let changedController = false, requested = null, activateTimer = null, versionText = null;
+  let phase = 'checking', completed = 0, total = 0;
+  let resolveReady, released = false;
+  const ready = new Promise(resolve => { resolveReady = resolve; });
+  function release() { if (!released) { released = true; resolveReady(); } }
+  function render() {
+    const percent = total > 0 ? Math.min(100, Math.floor(100 * completed / total)) : null;
+    const downloading = phase === 'downloading';
+    if (status) {
+      status.removeAttribute('data-i18n');
+      status.textContent = downloading ? (percent === null ? t('startup.downloading') : t('startup.downloaded', {completed,total,percent}))
+        : t(phase === 'waiting' ? 'update.ready' : phase === 'applying' ? 'update.applying'
+          : phase === 'failed' ? (cached ? 'update.failed' : 'startup.onlineOnly')
+          : phase === 'checking' ? 'startup.checking' : 'startup.ready');
     }
-    return registration;
-  };
-  try {
-    const registration = await Promise.race([prepare(), deadline]);
-    if (initialController && serviceWorker.controller && serviceWorker.controller !== initialController) {
-      available = true;
-      reloadIfQuiet();
-      // Stop startup while the new document is loading.
-      if (available) await new Promise(() => {});
+    for (const bar of [progress, menuBar]) if (bar) {
+      bar.hidden = !downloading;
+      if (downloading && total > 0) { bar.max = total; bar.value = completed; }
+      else bar.removeAttribute('value');
     }
-    const version = doc.querySelector('#app-version');
-    if (version) askVersion(serviceWorker.controller ?? registration?.active).then(value => {
-      if (!value) return;
-      const show = () => { version.textContent = t('app.version', { version: /^\d+\.\d+$/.test(value) ? value : value.slice(0, 7) }); };
-      show();
-      onLanguageChange(show);
-    });
-    return registration;
-  } finally {
-    starting = false;
-    controller.abort();
+    if (menuProgress) menuProgress.hidden = !['downloading','waiting','applying','failed'].includes(phase);
+    if (menuText) menuText.textContent = downloading
+      ? (percent === null ? t('update.downloading') : t('update.percent', {percent}))
+      : t(phase === 'applying' ? 'update.applying' : phase === 'failed' ? (cached ? 'update.failed' : 'startup.onlineOnly') : 'update.ready');
+    if (version && versionText) version.textContent = t('app.version', { version: /^\d+\.\d+$/.test(versionText) ? versionText : versionText.slice(0, 7) });
   }
+  function setPhase(next) { phase = next; render(); }
+  function lock(value) {
+    locked = value;
+    if (enter) enter.disabled = value;
+    if (picker) picker.inert = value;
+  }
+  picker?.addEventListener('cancel', event => { if (locked) event.preventDefault(); });
+  const safe = () => shouldReloadNow(doc, { entered });
+  function reloadIfSafe() {
+    if (reloading || !changedController || !safe()) return false;
+    reloading = true; lock(true); setPhase('applying');
+    // A reload from Choose Story should reopen the library, not the old story.
+    if (entered && picker?.open) {
+      try {
+        const target = new URL(loc.href);
+        target.searchParams.delete('story'); target.searchParams.delete('scene');
+        doc.defaultView?.history.replaceState(doc.defaultView.history.state, '', target);
+      } catch {}
+    }
+    loc.reload();
+    return true;
+  }
+  function showVersion(worker) {
+    askVersion(worker).then(value => { if (value) { versionText = value; render(); } }).catch(() => {});
+  }
+  async function maybeActivate() {
+    if (reloadIfSafe() || reloading || !safe() || !cached || changedController) return;
+    const waiting = registration?.waiting ?? (watched?.state === 'installed' ? watched : null);
+    if (!waiting || requested === waiting) return;
+    requested = waiting;
+    lock(true);
+    setPhase('applying');
+    let answer;
+    try { answer = await activate(waiting); } catch { answer = 'deferred'; }
+    if (changedController || reloading) return;
+    if (answer !== 'activating') {
+      requested = null; lock(false); setPhase('waiting');
+      return;
+    }
+    // Do not strand the UI if activation itself fails. Live-release routing
+    // protects a document even if a late controllerchange races this timeout.
+    activateTimer = setTimeout(() => {
+      if (!changedController && !reloading) { requested = null; lock(false); setPhase('waiting'); }
+    }, 10000);
+  }
+  function onWorker() {
+    const worker = registration?.installing ?? registration?.waiting;
+    if (!worker || worker === watched) return;
+    watched = worker;
+    completed = total = 0;
+    setPhase(worker.state === 'installed' ? 'waiting' : 'downloading');
+    try { worker.postMessage('download-status'); } catch {}
+    function stateChanged() {
+      if (watched !== worker) return;
+      if (worker.state === 'installed') {
+        setPhase('waiting');
+        // waiting may be assigned just after the state event.
+        queueMicrotask(maybeActivate);
+      } else if (worker.state === 'redundant') {
+        if (!changedController && !reloading) {
+          if (requested === worker) { requested = null; lock(false); }
+          setPhase('failed'); release();
+        }
+      } else if (worker.state === 'activated' && !cached) {
+        if (phase !== 'failed') setPhase('ready');
+        showVersion(worker); release();
+      }
+    }
+    worker.addEventListener('statechange', stateChanged);
+    stateChanged();
+  }
+  const session = {
+    ready,
+    get registration() { return registration; },
+    beginReading() {
+      if (!released || locked || reloading) return false;
+      entered = true;
+      // Only the menu can request an activation from this moment onward.
+      return true;
+    },
+  };
+  onLanguageChange(render);
+  if (!shouldRegisterServiceWorker(loc, nav)) { setPhase('failed'); release(); return session; }
+  if (cached) { release(); showVersion(initialController); }
+  serviceWorker.addEventListener('message', event => {
+    if (event.data?.type !== 'story-download') return;
+    if (event.source && watched && event.source !== watched && event.source !== registration?.installing && event.source !== registration?.waiting) return;
+    const data = event.data;
+    if (Number.isFinite(data.completed) && Number.isFinite(data.total) && data.total > 0) {
+      completed = Math.max(0, Math.min(data.completed, data.total)); total = data.total;
+    }
+    if (data.status === 'failed') { if (cached) lock(false); setPhase('failed'); release(); }
+    else if (data.status === 'ready') { if (!locked) setPhase('waiting'); maybeActivate(); }
+    else if (!locked) setPhase('downloading');
+  });
+  serviceWorker.addEventListener('controllerchange', () => {
+    const controller = serviceWorker.controller;
+    if (!controller) return;
+    clearTimeout(activateTimer);
+    if (!cached) { setPhase('ready'); showVersion(controller); release(); return; }
+    if (controller === initialController) return;
+    changedController = true;
+    setPhase('waiting');
+    if (!reloadIfSafe()) lock(false); // old document stays pinned to its own release
+  });
+  observe(doc, () => { maybeActivate(); });
+  doc.addEventListener('visibilitychange', maybeActivate);
+  doc.defaultView?.addEventListener('focus', maybeActivate);
+  render();
+  // A failed registration cannot strand a first-time reader. An actual
+  // installation, once registered, has no arbitrary 45-second deadline.
+  const registrationTimer = setTimeout(() => {
+    if (!registration) { setPhase('failed'); release(); }
+  }, 45000);
+  (async () => {
+    try {
+      registration = await serviceWorker.register(url, { updateViaCache: 'none' });
+      clearTimeout(registrationTimer);
+      registration.addEventListener('updatefound', onWorker);
+      onWorker();
+      if (!cached && registration.active) {
+        const active = registration.active;
+        const onActive = () => {
+          if (active.state === 'activated') {
+            if (!registration.installing && !registration.waiting) setPhase('ready');
+            showVersion(active); release();
+          }
+        };
+        active.addEventListener('statechange', onActive); onActive();
+      }
+      const checker = createUpdateChecker({ registration });
+      const check = async options => {
+        if (registration.installing || registration.waiting) {
+          onWorker(); maybeActivate(); return 'found';
+        }
+        const result = await checker.check(options);
+        onWorker();
+        if (registration.waiting) maybeActivate();
+        else if (!registration.installing && !changedController && !requested && (cached || released)) {
+          if (result === 'current') setPhase('ready');
+          else if (result === 'failed' && phase === 'checking') setPhase(cached ? 'ready' : 'failed');
+        }
+        return result;
+      };
+      watchForUpdates({ checker: { check }, doc, win: doc.defaultView });
+      // register() already starts an install on first use; don't duplicate it.
+      if (cached && !registration.installing && !registration.waiting) await check({ force: true });
+      else if (registration.waiting) maybeActivate();
+      else if (!cached && !registration.active && !registration.installing) { setPhase('failed'); release(); }
+    } catch {
+      clearTimeout(registrationTimer); setPhase('failed'); release();
+    }
+  })();
+  return session;
 }
 
-/** True when nothing is being watched, so reloading for a new version interrupts no one. */
-export function shouldReloadNow(doc = globalThis.document) {
-  return doc?.visibilityState === 'hidden' || Boolean(topModalDialog(doc));
+/** Only the opening or the library is safe; a hidden story is still in use. */
+export function shouldReloadNow(doc = globalThis.document, { entered = false } = {}) {
+  if (doc?.visibilityState === 'hidden') return false;
+  if (!entered && doc?.querySelector?.('#startup-update')) return true;
+  const modal = topModalDialog(doc);
+  return modal?.id === 'story-picker' && !doc?.querySelector?.('#story')?.hasAttribute('data-ar')
+    && doc?.querySelector?.('#story')?.dataset?.state !== 'loading';
+}
+
+/** Ask the waiting worker to verify the single-window activation gate. */
+export function askActivation(worker, timeout = 2000) {
+  if (!worker || typeof MessageChannel === 'undefined') return Promise.resolve('deferred');
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    const finish = value => { clearTimeout(timer); channel.port1.close(); resolve(value); };
+    const timer = setTimeout(() => finish('deferred'), timeout);
+    channel.port1.onmessage = event => finish(event.data === 'activating' ? 'activating' : 'deferred');
+    try { worker.postMessage('skip-waiting', [channel.port2]); } catch { finish('deferred'); }
+  });
 }
 
 /** The open modal dialog that is on top (the last one opened with showModal), if any. */
@@ -120,7 +244,7 @@ export function topModalDialog(doc = globalThis.document) {
 
 /**
  * Asks the browser to fetch sw.js again. A new worker then installs (downloads every
- * file), activates by itself and the page reloads when idle.
+ * file), waits to activate until the page is safe.
  * Resolves to 'found' (a new version is downloading or ready), 'current', 'failed'
  * (offline) or 'skipped' (checked less than minGap ago; force skips the wait).
  */

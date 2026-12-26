@@ -62,13 +62,18 @@ test('a modal dialog is recognized as an idle moment for an update', () => {
 
 });
 
-test('a new version takes over by itself and the page reloads when no story is being watched', () => {
-  assert.match(renderServiceWorker(), /await runPool\(paths,[\s\S]*await cache\.put\(MANIFEST,[\s\S]*await self\.skipWaiting\(\)/, 'the worker activates once cached');
-  const page = (visibilityState, dialogs) => ({ visibilityState, querySelectorAll: () => dialogs });
-  const picker = { matches: selector => selector === ':modal' };
-  assert.equal(shouldReloadNow(page('visible', [])), false, 'during a scene: defer reload');
-  assert.equal(shouldReloadNow(page('visible', [picker])), true, 'Choose Story open: reload now');
-  assert.equal(shouldReloadNow(page('hidden', [])), true, 'tab hidden: reload now');
+test('a downloaded update may activate only when the app is safe', () => {
+  const source = renderServiceWorker();
+  assert.doesNotMatch(source.slice(source.indexOf('async function installRelease'), source.indexOf("self.addEventListener('install'")), /skipWaiting/);
+  const page = (visibilityState, dialogs, opening = false) => ({ visibilityState, querySelectorAll: () => dialogs,
+    querySelector: selector => opening && selector === '#startup-update' ? {} : null });
+  const picker = { id: 'story-picker', matches: selector => selector === ':modal' };
+  assert.equal(shouldReloadNow(page('visible', [], true)), true);
+  assert.equal(shouldReloadNow(page('visible', [], true), { entered: true }), false);
+  assert.equal(shouldReloadNow(page('visible', [])), false);
+  assert.equal(shouldReloadNow(page('visible', [picker])), true);
+  assert.equal(shouldReloadNow(page('hidden', [picker])), false);
+  assert.equal(shouldReloadNow(page('visible', [{ ...picker, id: 'reading' }])), false);
 });
 
 test('the page asks for a new version itself, at most once a minute except at startup', async () => {
@@ -109,9 +114,10 @@ test('startup shows the logo and progress while Choose Story shows the version',
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   const picker = html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>'));
   assert.match(picker, /id="app-version"/);
+  assert.match(picker, /id="update-progress"/);
   assert.doesNotMatch(picker, /id="check-update"/);
   assert.match(html, /id="startup-update"[\s\S]*harboot-story-logo\.webp[\s\S]*<progress/);
-  assert.match(renderServiceWorker(), /type: 'story-download', completed,/);
+  assert.match(renderServiceWorker(), /type: 'story-download', completed: downloadState.completed,/);
   assert.match(renderServiceWorker(), /event\.data === 'version'\) event\.ports\?\.\[0\]\?\.postMessage\(RELEASE \?\? VERSION\)/);
   const worker = { postMessage: (message, [port]) => { assert.equal(message, 'version'); port.postMessage('47d5577cff2404dc'); } };
   assert.equal(await askVersion(worker), '47d5577cff2404dc');
@@ -159,7 +165,9 @@ function workerHarness(assets, { previous = 'none', response, write, clients = [
   const downloaded = [], oldLookups = [], matches = [], progress = [], cache = new Map(), listeners = {};
   let activated = false, deleted;
   const keys = previous === 'none' ? [] : ['kids-story-old'];
-  runInNewContext(worker, {
+  const reader = { id: 'reader', url: 'https://example.test/', postMessage: event => { if (event.status === 'downloading') progress.push(event.completed); } };
+  previousFiles.set('./old-chunk.js', new Response('old chunk'));
+  const runWorker = () => runInNewContext(worker, {
     crypto: webcrypto, Response, URL,
     setTimeout: callback => queueMicrotask(callback),
     Request: class { constructor(path, options) { this.path = path; this.options = options; } },
@@ -169,16 +177,18 @@ function workerHarness(assets, { previous = 'none', response, write, clients = [
     },
     self: {
       location: { origin: 'https://example.test' },
+      registration: { scope: 'https://example.test/', active: previous === 'none' ? null : {} },
       addEventListener: (name, listener) => { listeners[name] = listener; },
       clients: {
-        matchAll: async () => [{ url: 'https://example.test/', postMessage: event => progress.push(event.completed) }, ...clients],
+        matchAll: async () => [reader, ...clients],
+        claim: async () => {},
       },
       skipWaiting: async () => { activated = true; },
     },
     caches: {
       keys: async () => keys,
       open: async name => name === 'kids-story-old'
-        ? { match: async path => { oldLookups.push(path); return previousFiles.get(path)?.clone(); } }
+        ? { match: async path => { oldLookups.push(path); return previousFiles.get(typeof path === 'string' ? path : path.path)?.clone(); } }
         : {
           put: async (path, response) => {
             assert.equal(deleted, undefined, 'no writes after rollback');
@@ -194,16 +204,19 @@ function workerHarness(assets, { previous = 'none', response, write, clients = [
       delete: async name => { deleted = name; cache.clear(); },
     },
   });
-  return { original, downloaded, oldLookups, matches, progress, cache,
+  runWorker();
+  return { original, downloaded, oldLookups, matches, progress, cache, restart: runWorker,
+    activate() { let result; listeners.activate({ waitUntil: promise => { result = promise; } }); return result; },
+    async message(data) { let result, reply; listeners.message({ data, source: reader, ports: [{ postMessage: value => { reply = value; } }], waitUntil: promise => { result = promise; } }); await result; return reply; },
     get activated() { return activated; }, get deleted() { return deleted; },
     install() {
       let installation;
       listeners.install({ waitUntil: promise => { installation = promise; } });
       return installation;
     },
-    request(request) {
+    request(request, extra = {}) {
       let response;
-      listeners.fetch({ request, respondWith: promise => { response = promise; } });
+      listeners.fetch({ request, ...extra, respondWith: promise => { response = promise; } });
       return response;
     },
   };
@@ -220,7 +233,7 @@ test('updates reuse matching assets from legacy and fingerprinted caches and rol
       const expected = previous === 'none' ? [...assets] : ['./style.css'];
       assert.deepEqual([...new Set(h.downloaded)].sort(), expected.sort());
       if (fail) assert.equal(h.downloaded.filter(path => path === './style.css').length, 3);
-      assert.equal(h.activated, !fail);
+      assert.equal(h.activated, false);
       assert.equal(h.deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
       if (previous === 'fingerprinted') assert.ok(!h.oldLookups.includes('./style.css'), 'skip known changed cache entries');
       if (previous === 'none') assert.equal(h.oldLookups.length, 0);
@@ -264,7 +277,7 @@ test('24 slots refill immediately, prioritizing thumbnails, CORE and the linked 
   } finally { releaseFirst(); }
   await installing;
   assert.equal(peak, 24);
-  assert.equal(h.activated, true);
+  assert.equal(h.activated, false);
   assert.equal(h.progress.at(0), 0);
   assert.equal(h.progress.at(-1), assets.length);
   assert.ok(h.progress.every((value, i) => i === 0 || value > h.progress[i - 1]));
@@ -279,7 +292,7 @@ test('a transient HTTP error retries only its own file', async () => {
   await h.install();
   assert.equal(h.downloaded.filter(path => path === './style.css').length, 2);
   assert.equal(h.downloaded.filter(path => path === './story.js').length, 1);
-  assert.ok(h.activated);
+  assert.equal(h.activated, false);
 });
 
 test('a failed install drains in-flight writes before discarding the incomplete cache', { timeout: 5000 }, async () => {
@@ -317,4 +330,36 @@ test('static cache lookups are exact and deep links still open the cached app', 
   assert.equal(h.matches.at(-2).options.ignoreSearch, true);
   assert.equal(h.matches.at(-1).request, './index.html');
   assert.equal(h.downloaded.length, 2, 'deep link needs no network');
+});
+
+test('waiting activation is gated and old clients keep exact release assets after worker restart', async () => {
+  const h = workerHarness(['./index.html', './story.js', './style.css'], { previous: 'fingerprinted' });
+  await h.install();
+  assert.equal(h.activated, false);
+  assert.equal(await h.message('skip-waiting'), 'activating');
+  assert.equal(h.activated, true);
+  await h.activate();
+  const req = (path, mode = 'cors') => ({ path, mode, url: 'https://example.test/' + path, method: 'GET' });
+  const old = { clientId: 'reader' };
+  assert.equal(await (await h.request(req('./style.css'), old)).text(), 'old stylesheet');
+  assert.equal(await (await h.request(req('./old-chunk.js'), old)).text(), 'old chunk');
+  assert.equal((await h.request(req('./missing.js'), old)).status, 503);
+  h.restart();
+  assert.equal(await (await h.request(req('./style.css'), old)).text(), 'old stylesheet');
+  assert.equal(await (await h.request(req('./style.css'), { clientId: 'new' })).text(), await h.original.get('./style.css').clone().text());
+  await h.request(req('./index.html', 'navigate'), { resultingClientId: 'reader' });
+  assert.equal(await (await h.request(req('./style.css'), old)).text(), await h.original.get('./style.css').clone().text());
+  assert.equal(h.deleted, undefined, 'previous release is retained');
+});
+test('the worker defers early activation when another app window is open', async () => {
+  const h = workerHarness(['./story.js'], { previous: 'legacy', clients: [{ id: 'other', url: 'https://example.test/?story=dinosaur-world', postMessage() {} }] });
+  await h.install();
+  assert.equal(await h.message('skip-waiting'), 'deferred');
+  assert.equal(h.activated, false);
+});
+test('first install does not pin a reader to an orphaned previous release', async () => {
+  const h = workerHarness(['./story.js', './style.css']);
+  await h.install(); await h.activate();
+  const request = { path: './style.css', mode: 'cors', url: 'https://example.test/style.css', method: 'GET' };
+  assert.equal(await (await h.request(request, { clientId: 'reader' })).text(), await h.original.get('./style.css').clone().text());
 });

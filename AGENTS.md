@@ -10,7 +10,7 @@ objects to see them react.
 - Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on Choose Story (saved on the device); `?lang=id` opens a link in Indonesian.
   There is no voice narration (tried with the device's voice on 2026-12-25; the user
   disliked how it sounded and had it removed).
-- The app opens with an intentional branded welcome screen: the update check finishes, then a reader taps Start Reading to open Choose Story. There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
+- The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its
   first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
@@ -227,7 +227,7 @@ Tests use `node --test` (Node.js 22). After changing any runtime file, run
 versions the current files; `tests/pwa.test.mjs` fails otherwise. Offline installation uses
 24 continuously refilled slots for verified downloads and reuse from the previous cache
 (user, 2026-12-26); prioritize thumbnails, shared modules and linked stories. Do not
-activate a partial release. Use exact cache matches for static assets; only navigations
+activate a partial release. Show update progress in the opening and Choose Story footer; no gameplay HUD. Activate only on the visible opening/library or through the normal no-client worker lifecycle; never reload during a scene or when hidden. Pin older live clients to their release and retain their caches across activation. Use exact cache matches for static assets; only navigations
 need query-string fallback.
 
 Shared story checks live in `tests/helpers/story-checks.mjs` (not run on their own).

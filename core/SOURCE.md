@@ -88,14 +88,16 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 `terrain.js` adds `createPatternGround` (one flat floor whose triangles each take a colour from a `tint`, with an optional oval `hole` and a `y` offset) and its helpers `hash2`, `waves`, `distanceToPath` and `pickTone`. It began in The Monkey King and moved here when The Ugly Duckling used it too.
 
 - `pwa.js` checks for updates at startup and reports asset download progress from
-  the installing worker. The story opens from the existing cache if the check or
-  download cannot finish within the startup deadline.
+  the installing worker. Returning readers may enter immediately; the first install waits
+  for the verified cache or offers online reading on failure. Updates wait until the opening
+  or library is visible; the worker retains/pins live clients to their old release to avoid
+  mixing bundles.
 
 - The installed worker reports the public story-count release number when available.
 
 - Dinosaur World: story shell supports optional scene-local direct taps and Human View (fixed eye position, reusable orbit, BACK restores prior orbit); other stories retain normal camera focus. Learning category registered in story picker.
-- Startup download progress counts only assets missing from the previous release cache
-  or whose fingerprints changed. The worker checks cached bytes when migrating from
+- Startup download progress counts all verified assets, including files reused from
+  the previous release cache; only missing or changed bytes are fetched. The worker checks cached bytes when migrating from
   releases without a fingerprint manifest.
 
 - Dinosaur World Human View switches camera and explorer visibility at full opacity using the shared fade transition; optional per-switch timing preserves normal scene navigation timings.
