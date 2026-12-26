@@ -73,6 +73,13 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - `smoke.js` — asap kawah berubah menjadi hati, cincin, atau bintang.
 - `bromo.js` — lautan pasir, Bromo, Batok, Semeru jauh, dinding kaldera, Pura Poten, jip, edelweiss.
 
+### Scene 5: Central Kalimantan: Orangutans (`kalimantan`)
+
+- Orang utan berteduh dari hujan di bawah daun (orangutans.com.au). Rumah di seberang meniru huma betang: panjang, di atas tiang tinggi.
+- `klotok.js` — perahu; `boat.sail` memberi asap dan buih. Selama berlayar, awak perahu digerakkan lewat `travel`, setinggi dek (`RIVER.deck`).
+- `orangutan.js` — `lift` (payung daun), `reach` (bergelantung), `wave`, `peek` (bayi muncul).
+- `river.js` — air gambut cokelat, dermaga, pohon besar, bekantan, rumah, `rain`, dan `flight` (burung enggang lewat).
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup, dan AR.
+- Scene 6 sampai 10, halaman penutup, dan AR.
