@@ -3,5 +3,6 @@ export default Object.freeze({
   canvasLabel: 'Cerita 3D interaktif Leonardo da Vinci: Pelukis dan Penemu',
   scenes: {
     hills: { title: 'Anak di Perbukitan', text: 'Di desa Vinci, Leonardo kecil suka mengamati apa saja. Bagaimana burung bisa melayang di langit?' },
+    shield: { title: 'Perisai Monster', text: 'Leonardo melukis monster di perisai bundar. Gambarnya seperti hidup sampai Ayah melompat kaget. Waa!' },
   },
 });
