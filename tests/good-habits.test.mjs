@@ -13,10 +13,12 @@ import { MAGIC_INTRO, MAGIC_LAYOUT as GL, MAGIC_POSE, MAGIC_STEPS as GS, WORDS, 
 import { BAKERY } from '../stories/good-habits/bakery.js';
 import { TURN_INTRO, TURN_LAYOUT as UL, TURN_POSE, TURN_STEPS as US, GAMES, GAME_CINEMATICS, turnGround } from '../stories/good-habits/turn-scene.js';
 import { PLAYGROUND } from '../stories/good-habits/playground.js';
+import { PLAYS, PLAY_CINEMATICS, RIVER_INTRO, RIVER_LAYOUT as VL, RIVER_POSE, RIVER_STEPS as VS, riverGround } from '../stories/good-habits/river-scene.js';
+import { RIVER } from '../stories/good-habits/river.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -218,6 +220,38 @@ test('my-turn: the slide, the waiting dance and the slide train take turns, with
     checkManners(b, GAMES[name].end); b.scene.update = watch;
     assert.equal(high > 2, name !== 'dance'); assert.equal(riders > 0, name === 'train');
     b.run(1); assert.ok(momo.position.length() < .02); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02));
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`river: the cameras stay clear on the bank (scale ${scale})`, () => {
+  for (const plan of [RIVER_INTRO, ...Object.values(PLAY_CINEMATICS)]) assertCameraClear(plan, riverGround, RIVER.front + 5, scale, RIVER_POSE);
+});
+
+test('river: the wrapper flies off, is caught, goes into the bin, the fish leap, the sixth flower; twice, and nobody passes the fence', () => {
+  const b = open(5), momo = b.find('Momo'), kirana = b.find('Kirana'), wrapper = b.find('Wrapper'), lid = b.find('Bin lid paper'), fish = [1, 2, 3].map(n => b.find(`Fish ${n}`)), away = () => wrapper.position.distanceTo(momo.position);
+  for (let play = 0; play < 2; play++) {
+    let leaps = 0; const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { b.scene.update(1 / 60); assert.ok(momo.position.z > RIVER.fence + 1.2 && kirana.position.z > RIVER.fence + 1); if (fish.some(one => one.visible && one.position.y > 1)) leaps++; } };
+    run(.6); assert.ok(away() < 2); run(3.2); assert.ok(away() > 2.2, 'gone with the wind');
+    run(VS.caught + .6 - 3.8); assert.ok(away() < 2, 'caught'); assert.equal(leaps, 0);
+    run(VS.drop[0] - VS.caught - .6); assert.ok(lid.rotation.x < -.9, 'the bin is open');
+    run(VS.drop[1] - VS.drop[0] + .1); assert.ok(!wrapper.visible, 'in the bin');
+    run(VS.settle - VS.drop[1]); assert.ok(leaps > 20 && Math.abs(lid.rotation.x) < .01 && momo.position.length() < .02 && fish.every(one => !one.visible));
+    assert.ok(b.find('Momo flower 6').visible && !b.find('Momo flower 7').visible && Math.hypot(kirana.position.x - VL.kirana.x, kirana.position.z - VL.kirana.z) < .02);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('river: paper into the bin, sorting, and the leaping fish take turns', () => {
+  const b = open(5), hero = b.target('momo'), momo = b.find('Momo'), lids = ['paper', 'bottle', 'leaf'].map(kind => b.find(`Bin lid ${kind}`)), kept = ['Litter paper 1', 'Litter bottle', 'Litter leaf'].map(b.find);
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(VS.settle + 1);
+  for (const name of [...PLAYS.order, PLAYS.order[0]]) {
+    assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({});
+    const open = [false, false, false]; let high = 0, bow = false; for (let i = 0; i < PLAYS[name].end * 10 - 5; i++) { b.run(.1); lids.forEach((lid, n) => { open[n] ||= lid.rotation.x < -.8; }); high = Math.max(high, momo.position.y); bow ||= b.find('Rainbow').visible; if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.deepEqual(open, { paper: [true, false, false], sort: [true, true, true], fish: [false, false, false] }[name]); assert.equal(high > .7, name === 'fish'); assert.equal(bow, name === 'fish');
+    b.run(1); assert.ok(momo.position.length() < .01 && kept.every(({ visible }) => visible) && !b.find('Litter paper 2').visible && !b.find('Rainbow').visible);
   }
   b.loader.unload();
 });

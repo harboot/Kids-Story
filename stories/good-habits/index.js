@@ -4,6 +4,7 @@ import id from './lang/id.js';
 import { createMagicScene } from './magic-scene.js';
 import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
+import { createRiverScene } from './river-scene.js';
 import { createTurnScene } from './turn-scene.js';
 
 export default {
@@ -16,6 +17,7 @@ export default {
       { id: 'brush', build: createBrushScene },
       { id: 'magic-words', build: createMagicScene },
       { id: 'my-turn', build: createTurnScene },
+      { id: 'river', build: createRiverScene },
     ] };
   },
 };

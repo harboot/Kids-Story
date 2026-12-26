@@ -3,7 +3,7 @@ import { CHORDS, bass, blocks, clinks, pad, plucks, ripple, shaker, strum, twink
 
 // The background music of "Kirana and Momo: One Good Day" (core/score.js), one piece per scene.
 // Momo's tune, a waddle with a surprise in it, comes back all day long. All tunes are new.
-const { C, D, Dm, Em, F, G, Am } = CHORDS;
+const { C, D, Dm, Em, F, G, A, Am } = CHORDS;
 
 // Momo's tune: two steps, a stumble, and a giggle at the end.
 const MOMO = theme(4, [C, F, G, C, Am, Dm, G, C],
@@ -23,6 +23,9 @@ const STREET = theme(4, [C, Am, F, G, C, F, G, C],
 // Up the steps, one by one, and down in one long slide.
 const PLAYGROUND = theme(4, [G, C, G, D, Em, C, D, G],
   '67:.5 71:.5 74:.5 79:.5 83 79 | 84:1.5 79:.5 76:2 | 67:.5 71:.5 74:.5 79:.5 86 83 | 81:3 -:1 | 83 79:.5 76:.5 71 76 | 79:.5 76:.5 72 76:.5 79:.5 84 | 86:.5 84:.5 81:.5 78:.5 74 78 | 79:3 -:1');
+// Clear water that runs over the stones.
+const RIVER = theme(4, [D, G, D, A, D, G, A, D],
+  '74:1.5 76:.5 78 81 | 83:2 81:.5 79:.5 78 | 81:1.5 78:.5 74 78 | 76:3 -:1 | 78 81:.5 83:.5 86 83 | 83:.5 81:.5 79 78:.5 79:.5 83 | 81 79:.5 76:.5 73 76 | 74:3 -:1');
 
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
@@ -61,5 +64,12 @@ export const MUSIC = Object.freeze({
     play(MOMO, lead('accordion', .32), strum(.24), bass(.44), clinks(.08)),
     play(PLAYGROUND, lead('glockenspiel', .26), second('flute', .14), ripple('guitar', .24), bass(.42), twinkle(.08)),
     play(MOMO, lead('mandolin', .54), second('whistle', .12), strum(.24), bass(.46), shaker(.12)),
+  ] }),
+  river: piece({ beat: .37, room: .2, sections: [
+    play(RIVER, lead('flute', .38), ripple('harp', .28), pad(.13)),
+    play(MOMO, lead('pizzicato', .6), second('clarinet', .13), plucks(.25), bass(.42), blocks(.1)),
+    play(RIVER, lead('whistle', .34), second('clarinet', .14), ripple('guitar', .26), bass(.4), shaker(.08)),
+    play(RIVER, lead('glockenspiel', .25), second('flute', .15), ripple('harp', .24), bass(.38), twinkle(.09)),
+    play(MOMO, lead('clarinet', .4), strum(.22), bass(.44), shaker(.1)),
   ] }),
 });

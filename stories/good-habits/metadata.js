@@ -19,6 +19,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'my-turn',
   title: 'My Turn, Your Turn',
   text: 'Everyone wants to slide! One by one, they wait in line. Now it is Momo\'s turn, wheee!',
+}), Object.freeze({
+  id: 'river',
+  title: 'Clean Little River',
+  text: 'Whoosh, the wind takes the wrapper! Momo catches it and drops it in the bin. The little fish say hooray.',
 })]);
 export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
   canvasLabel: 'Good Daily Habits interactive 3D story', scenes });

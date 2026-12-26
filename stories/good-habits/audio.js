@@ -74,6 +74,13 @@ export const SOUNDS = Object.freeze({
   hoot: [tone(57, 60, .3, .034, 0, .06), tone(58, 53, .6, .034, .42, .06)],
   splash: [noise(72, 86, .7, .026, 0, .7, .08), ...[.2, .45, .62].map((at, i) => tone(80 + i * 4, 86 + i * 4, .08, .018, at, .006))],
   whoosh: [noise(60, 82, 1, .022, 0, .7, .3), noise(82, 62, .9, .018, .9, .7, .2)],
+  gust: [noise(54, 80, .9, .03, 0, .6, .3), noise(80, 60, 1.2, .024, .8, .6, .2)],
+  flutter: Array.from({ length: 8 }, (_, i) => noise(84 - i % 2 * 5, 78, .06, .018, i * .11, 1.6, .01)),
+  lid: [tone(58, 70, .16, .026, 0, .02), noise(62, 50, .1, .03, .55, 1.2, .004), ...bell([79, 84], .016, { step: .1, duration: .4 }).map(([pitch, options, at]) => [pitch, options, at + .6])],
+  heron: [0, .3].map(at => tone(60, 55, .22, .026, at, .03)),
+  mill: Array.from({ length: 6 }, (_, i) => noise(50 + i % 2 * 6, 62, .2, .024, i * .26, .8, .06)),
+  otter: [0, .14, .28, .6, .74].map((at, i) => tone(78 + i % 2 * 5, 84, .1, .022, at, .01)),
+  buzz: Array.from({ length: 12 }, (_, i) => tone(66 + i % 3, 67 + i % 3, .1, .014, i * .09, .02)),
   cranes: bell([86, 91, 88, 93, 89], .016, { step: .24, duration: .9 }),
 });
 

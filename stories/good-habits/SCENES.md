@@ -56,6 +56,13 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Teman pulang ke antrean lewat depan Momo (z 2,4), jadi jalur itu harus kosong. Di seluncuran tidak pernah ada dua anak berdekatan setelah semua antre (diuji).
 - `playmates.js`: kelinci, bebek, kura-kura (desain asli); boleh dipakai lagi di scene berikutnya.
 
+### Scene 6: Clean Little River (`river`)
+
+- Aturan: semua anak tetap di sisi pagar (`RIVER.fence`), tidak ada yang masuk atau condong ke air.
+- `litter.js`: bungkus terbang mengikuti `FLIGHT` lalu menempel di tangan kiri Momo (posisi lengannya dibaca setiap frame); ikan dan pelangi juga di sini.
+- Tiga tempat sampah dibuka dari scene lewat `state.open` (kertas, botol, daun) atau dengan ketukan.
+- Warna air ada di `river.js` (`clean(0..1)`): kusam sebelum bungkus dibuang, jernih sesudahnya.
+
 ## Belum dikerjakan
 
-- Scene 6 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 7 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
