@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createARPlacement } from '../core/ar/ar-placement.js';
 import story from '../stories/nusantara/index.js';
 import words from '../stories/nusantara/lang/id.js';
+import { AR_SAMAN_CYCLE, createSamanAR } from '../stories/nusantara/ar-saman.js';
 import { AR_ANGKLUNG_HEIGHTS, AR_ANGKLUNG_SHAKE, createAngklungAR } from '../stories/nusantara/ar-angklung.js';
 
 function setup() {
@@ -74,4 +75,30 @@ test('in the AR session a screen tap places the model first, then plays it', asy
   assert.deepEqual(taps[0].origin.toArray(), [0, 1, 0]);
   assert.deepEqual(taps[0].direction.toArray(), [0, 0, -1]);
   placement.stop();
+});
+
+test('scene 2: five Saman dancers on their mat dance smoothly, clap, stop and begin again', () => {
+  assert.equal(story.load().arModels.aceh, createSamanAR);
+  assert.ok(words.ar.aceh.character && words.ar.aceh.place);
+  const played = [], content = createSamanAR({ THREE, audio: { playCue: notes => (played.push(notes), true) } }), { object } = content;
+  const names = ['AR Saman dancer 1', 'AR Saman dancer 2', 'AR Saman leader', 'AR Saman dancer 4', 'AR Saman dancer 5'];
+  object.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(object.getObjectByName('AR Saman mat'), true).getSize(new THREE.Vector3());
+  assert.ok(size.x > .9 && size.x < 1.3, `${size.x} m wide`);
+  const joints = names.flatMap(name => ['head', 'leftWrist', 'rightWrist'].map(joint => {
+    let found; object.getObjectByName(name).traverse(node => { if (node.name === joint || node.name.endsWith(` ${joint}`)) found ??= node; });
+    return found;
+  })).filter(Boolean);
+  const at = node => node.getWorldPosition(new THREE.Vector3()), leader = object.getObjectByName(names[2]);
+  const top = () => new THREE.Box3().setFromObject(leader, true).max.y;
+  let last = joints.map(at), lowest = Infinity, highest = 0;
+  for (let t = 0; t < AR_SAMAN_CYCLE * 2; t += 1 / 30) {
+    content.update(1 / 30);
+    object.updateMatrixWorld(true);
+    joints.forEach((joint, i) => { const now = at(joint); assert.ok(now.distanceTo(last[i]) < .04, `jump at ${t.toFixed(2)} s`); last[i] = now; });
+    if (Math.round(t * 30) % 10 === 0) { const y = top(); lowest = Math.min(lowest, y); highest = Math.max(highest, y); }
+  }
+  assert.ok(lowest > .2 && highest < .55, `${lowest} to ${highest} m`);
+  assert.ok(highest - lowest > .04, 'they go up and down');
+  assert.ok(played.length > 30, `${played.length} sounds`);
 });

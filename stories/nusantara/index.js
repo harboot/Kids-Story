@@ -1,4 +1,5 @@
 import { createAngklungAR } from './ar-angklung.js';
+import { createSamanAR } from './ar-saman.js';
 import { createAcehScene } from './aceh-scene.js';
 import { createBaliScene } from './bali-scene.js';
 import { createBengkuluScene } from './bengkulu-scene.js';
@@ -17,6 +18,7 @@ export default {
   translations: { id },
   arText: {
     'west-java': { character: 'the five angklung', place: 'Place Angklung', placed: 'Tap an angklung to hear its note.' },
+    aceh: { character: 'the Saman dancers', place: 'Place Dancers' },
   },
   load() {
     return { sceneFactories: [
@@ -30,6 +32,6 @@ export default {
       { id: 'komodo', build: createKomodoScene },
       { id: 'maluku', build: createMalukuScene },
       { id: 'papua', build: createPapuaScene },
-    ], arModels: { 'west-java': createAngklungAR } };
+    ], arModels: { 'west-java': createAngklungAR, aceh: createSamanAR } };
   },
 };
