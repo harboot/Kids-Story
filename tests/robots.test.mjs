@@ -590,17 +590,17 @@ test('drone: a wide winding river below the meadow, with a current, and everyone
   loader.unload();
 });
 
-test('home: the camera turns all the way round and never leaves the room', () => {
-  assert.equal(HOME_POSE.turnLimit, undefined);
+for (const [name, pose, ground, room] of [['home', HOME_POSE, homeGround, ROOM], ['factory', FACTORY_POSE, factoryGround, HALL]]) test(`${name}: the camera turns all the way round and never leaves the room`, () => {
+  assert.equal(pose.turnLimit, undefined);
   for (const scale of [1, 1.25]) {
-    const orbit = createSceneOrbit({ ...HOME_POSE, orbitGround: homeGround });
+    const orbit = createSceneOrbit({ ...pose, orbitGround: ground });
     orbit.setDistanceScale(scale);
     for (const tilt of [-1, 0, 1]) {
       orbit.reset(); orbit.drag(0, 1000, tilt * 500, 800); orbit.release();
       for (let i = 0; i < 72; i++) {
         orbit.nudge(Math.PI / 36);
         const [x, y, z] = orbit.pose().position, label = `turn ${i * 5}, tilt ${tilt}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`;
-        assert.ok(Math.abs(x) < ROOM.half - .3 && z > ROOM.back + .3 && z < ROOM.front - .3 && y < ROOM.height - .5 && y > 1, label);
+        assert.ok(Math.abs(x) < room.half - .3 && z > room.back + .3 && z < room.front - .3 && y < room.height - .5 && y > 1, label);
       }
     }
   }

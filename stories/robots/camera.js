@@ -1,7 +1,7 @@
 /** The living room: near the cleaning robot and its dock, turning all the way round, never above the ceiling. */
 export const HOME_POSE = Object.freeze({ position: Object.freeze([-2.1, 3.9, 2.2]), target: Object.freeze([-2.4, .8, -2.2]), lookUpLimit: 45, tiltUp: 0 });
-/** The factory: a little higher and farther, to see the whole arm over the car. */
-export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.5, 7]), target: Object.freeze([0, 2, -3]), turnLimit: .3, lookUpLimit: 55 });
+/** The factory: near the arm, turning all the way round, never above the ceiling. */
+export const FACTORY_POSE = Object.freeze({ position: Object.freeze([.6, 5.2, 3]), target: Object.freeze([0, 2, -3]), lookUpLimit: 45, tiltUp: 0 });
 /** The warehouse: higher, so that the robots' ways between the shelves can be seen. */
 export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 7.7, 9.4]), target: Object.freeze([0, .8, -1.2]), turnLimit: .32, lookUpLimit: 60 });
 /** The greenhouse: low and near, so that the berries can be seen. */
