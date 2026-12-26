@@ -251,6 +251,8 @@ for (const [scene, create, part, long, floats] of [
   }
   assert.ok(lowest >= floats - .03, `${lowest} m above the floor`);
   if (floats < 0) assert.ok(lowest < 0 && object.getObjectByName('AR floor sheet'), 'the bottom of the hull is under the floor');
+  // The floor boards stay above the floor, or one would look through the boat.
+  if (floats < 0) assert.ok(new THREE.Box3().setFromObject(object.getObjectByName('AR boat deck') ?? node, true).min.y > 0, 'the hull is closed above the floor');
   assert.ok(moved > .005, 'it moves');
   assert.ok(played.length >= 1, 'it is heard');
   const eye = new THREE.Vector3(0, 1.3, 1.5), at = middle(), count = played.length;

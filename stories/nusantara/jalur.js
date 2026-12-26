@@ -7,6 +7,7 @@ import { TAU, approach, createInstances, createReaction, lambert } from './props
 // little), amidships stands the tukang concang who calls, and at the stern the tukang onjai
 // bounces to give the rhythm. The bow points +x and y 0 is the water. Rowers are instanced.
 export const ROWERS = 40;
+export const DECK = .28; // height of the floor boards above the water
 export const MOVES = Object.freeze(['wave', 'roll', 'point', 'salute', 'sky', 'wings']);
 // Per move and side (-1 left, 1 right): upper arm [forward, out], forearm [forward, out].
 const ARMS = {
@@ -75,6 +76,13 @@ export function createJalur(THREE, scene, kit, { id, name, x = 0, z = 0, shirt =
   for (let i = 0; i < SECTIONS.length - 1; i++) { const a = ring(SECTIONS[i]), b = ring(SECTIONS[i + 1]); for (let j = 0; j < 4; j++) points.push(...a[j], ...b[j], ...b[j + 1], ...a[j], ...b[j + 1], ...a[j + 1]); }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); geometry.computeVertexNormals();
   const skinned = main.clone(); skinned.side = THREE.DoubleSide; mesh(geometry, skinned, 0, 0, 0, 1, 1, 1, body).name = `${name} hull`;
+  // The floor boards close the hull from side to side, so one never looks through the boat (in
+  // AR the camera picture showed through, user 2026-12-27), with a seat board for each pair.
+  const boards = [], edge = ([px, half, keel]) => { const deck = Math.max(DECK, keel + .1); return [[px, deck, -half * .96], [px, deck, half * .96]]; };
+  for (let i = 0; i < SECTIONS.length - 1; i++) { const [a, b] = edge(SECTIONS[i]), [c, d] = edge(SECTIONS[i + 1]); boards.push(...a, ...d, ...c, ...a, ...b, ...d); }
+  const deck = new THREE.BufferGeometry(); deck.setAttribute('position', new THREE.Float32BufferAttribute(boards.flat(), 3)); deck.computeVertexNormals();
+  const timber = matte(0x9a6234).clone(); timber.side = THREE.DoubleSide; mesh(deck, timber, 0, 0, 0, 1, 1, 1, body).name = `${name} deck`;
+  for (let i = 0; i < rowers / 2; i++) mesh(box, dark, -7.6 + cut + i * .78 + .06, DECK + .025, 0, .14, .05, .9, body);
   mesh(box, dark, -.4, .02, 0, 16.6 - 2 * cut, .1, .9, body); mesh(box, skinned, end(9.6), .57, 0, 1.4, .06, .52, body);
   // Painted swirls and a golden gunwale down both sides.
   for (const s of [-1, 1]) {
