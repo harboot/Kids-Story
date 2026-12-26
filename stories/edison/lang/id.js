@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Ibu mengajar Al di rumah, dan Al suka membaca. Lalu ia mencobanya di ruang bawah tanah. Blup, blup!' },
     train: { title: 'Penjual Koran di Kereta',
       text: 'Al berjualan koran dan permen di kereta. Ia bahkan mencetak korannya sendiri sambil roda terus berputar!' },
+    rescue: { title: 'Lompatan Berani',
+      text: 'Sebuah gerbong meluncur, jadi Al berlari dan menyelamatkan Jimmie kecil. Ayah Jimmie berterima kasih dan mengajarinya telegraf. Tik, tik!' },
   },
 });

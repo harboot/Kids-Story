@@ -24,6 +24,12 @@ const ROLL = theme(3, [G, G, C, G, Em, C, D, G],
 const SELL = theme(3, [C, G, D, G, Am, D, G, G],
   '76 79 84 | 83:2 79 | 81 78 74 | 79:3 | 84 81 76 | 78 81 86 | 83 79 74 | 79:3');
 
+// A summer afternoon at the station, a hurry in the middle, and relief.
+const STATION = theme(3, [G, Em, C, D, G, C, D, G],
+  '74 79 83 | 88:2 83 | 84 79 76 | 78:3 | 83 86 91 | 88:2 84 | 81 78 74 | 79:3');
+const HURRY = theme(3, [Em, Em, Am, D, Em, C, D, G],
+  '76:.5 79:.5 83:.5 79:.5 76 | 83:.5 88:.5 83:.5 79:.5 76 | 81:.5 84:.5 88:.5 84:.5 81 | 78:.5 81:.5 86:2 | 88:.5 83:.5 79:.5 83:.5 88 | 84:.5 88:.5 91:2 | 86 81 78 | 79:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -52,5 +58,13 @@ export const MUSIC = Object.freeze({
     play(ROLL, lead('mandolin', .48), lead('whistle', .18, { pan: .3 }), oomPah3('guitar', .28), bass3(.52), tambourine3(.11)),
     play(SELL, lead('fiddle', .4), lead('glockenspiel', .1, { pan: .35 }), oomPah3('mandolin', .22), pad(.1), bass3(.46)),
     play(ROLL, lead('accordion', .36), second('clarinet', .14), oomPah3('guitar', .3), bass3(.52), tambourine3(.11)),
+  ] }),
+  rescue: piece({ beat: .33, sections: [
+    play(STATION, lead('accordion', .38), oomPah3('guitar', .26), bass3(.42)),
+    play(HURRY, lead('fiddle', .44), oomPah3('pizzicato', .34), bass3(.5), tambourine3(.09)),
+    play(STATION, lead('clarinet', .4), oomPah3('mandolin', .22), bass3(.44)),
+    play(STATION, lead('whistle', .36), second('clarinet', .14), oomPah3('guitar', .26), pad(.1), bass3(.44)),
+    play(HURRY, lead('mandolin', .46), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.48)),
+    play(STATION, lead('fiddle', .4), second('accordion', .14), oomPah3('guitar', .28), bass3(.46), tambourine3(.07)),
   ] }),
 });
