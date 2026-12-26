@@ -17,10 +17,12 @@ import { PLAYS, PLAY_CINEMATICS, RIVER_INTRO, RIVER_LAYOUT as VL, RIVER_POSE, RI
 import { RIVER } from '../stories/good-habits/river.js';
 import { WASH_GAMES, WASH_GAME_CINEMATICS, WASH_INTRO, WASH_LAYOUT as HL, WASH_POSE, WASH_STEPS as HS, washGround } from '../stories/good-habits/wash-scene.js';
 import { GARDEN } from '../stories/good-habits/garden.js';
+import { SHARE_GAMES, SHARE_GAME_CINEMATICS, SHARE_INTRO, SHARE_LAYOUT as PL, SHARE_POSE, SHARE_STEPS as PS, shareGround } from '../stories/good-habits/share-scene.js';
+import { MEADOW } from '../stories/good-habits/picnic.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon|picnicbasket|ants|squirrel|balloon|mushrooms|sheep|lunchbox|apples|parasol|jug|windmill|ladybird)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -282,6 +284,42 @@ test('wash: foam gloves, bubble animals and clapping with Kirana take turns', ()
     let foam = 0, near = 9; const seen = new Set(); for (let i = 0; i < WASH_GAMES[name].end * 10 - 5; i++) { b.run(.1); if (suds.visible) foam = Math.max(foam, suds.scale.x); near = Math.min(near, kirana.position.x); animals.forEach((one, n) => { if (one.visible) seen.add(n); }); if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.equal(foam > 1.7, name === 'gloves'); assert.equal(seen.size, name === 'animals' ? 3 : 0); assert.equal(near < HL.kirana.x - .2, name === 'clap');
     b.run(1); assert.ok(momo.position.length() < .01 && !suds.visible && animals.every(({ visible }) => !visible) && Math.abs(kirana.position.x - HL.kirana.x) < .02);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`share: the cameras stay clear at the picnic (scale ${scale})`, () => {
+  for (const plan of [SHARE_INTRO, ...Object.values(SHARE_GAME_CINEMATICS)]) assertCameraClear(plan, shareGround, MEADOW.front + 5, scale, SHARE_POSE);
+});
+
+test('share: a whole cake, an empty lunch box, two halves, one for the hedgehog, the eighth flower; twice', () => {
+  const b = open(7), momo = b.find('Momo'), hedgehog = b.find('Hedgehog'), slices = [1, 2, 3, 4, 5, 6].map(n => b.find(`Cake slice ${n}`)), far = (one, other) => Math.hypot(one.position.x - other.position.x, one.position.z - other.position.z);
+  for (let play = 0; play < 2; play++) {
+    b.run(2); assert.ok(slices.every(one => one.visible && far(one, slices[0]) < .01), 'one whole cake');
+    b.run(PS.halve[1] - 2 + .1); assert.ok(far(slices[0], slices[2]) < .01 && far(slices[3], slices[5]) < .01 && far(slices[0], slices[3]) > .3, 'two equal halves');
+    b.run(PS.give[1] - PS.halve[1]); assert.ok(far(slices[0], hedgehog) < 1 && far(slices[3], hedgehog) > 1.5 && slices.every(one => one.visible), 'half for you');
+    b.run(PS.settle - PS.give[1] + .1); assert.ok(slices.every(one => !one.visible) && momo.position.length() < .02 && b.find('Momo flower 8').visible && !b.find('Momo flower 9').visible);
+    for (const mate of ['hedgehog', 'bunny', 'duck']) { const { position } = b.target(mate).object, seat = PL.seats[mate].at; assert.ok(Math.hypot(position.x - seat[0], position.z - seat[1]) < .02, mate); }
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('share: nobody bumps into another at the picnic', () => {
+  const b = open(7), all = ['Momo', 'Hedgehog', 'Bunny', 'Duck', 'Kirana'].map(b.find);
+  for (let i = 0; i < PS.settle * 60; i++) { b.scene.update(1 / 60); for (let n = 0; n < all.length; n++) for (let m = n + 1; m < all.length; m++) assert.ok(all[n].position.distanceTo(all[m].position) > (n ? 1 : 1.7), `${all[n].name} and ${all[m].name} at ${(i / 60).toFixed(2)}`); }
+  b.loader.unload();
+});
+
+test('share: cake for all, the birds and a toast take turns, and the picnic is as before', () => {
+  const b = open(7), hero = b.target('momo'), slices = [1, 2, 3, 4, 5, 6].map(n => b.find(`Cake slice ${n}`)), cups = [1, 2, 3, 4, 5].map(n => b.find(`Cup ${n}`)), birds = [1, 2, 3].map(n => b.find(`Guest bird ${n}`));
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(PS.settle + 1); const home = cups.map(cup => cup.position.clone());
+  for (const name of [...SHARE_GAMES.order, SHARE_GAMES.order[0]]) {
+    assert.equal(hero.cinematic(), SHARE_GAME_CINEMATICS[name]); hero.onTap({});
+    let cake = false, guests = 0, toast = 9; for (let i = 0; i < SHARE_GAMES[name].end * 10 - 5; i++) { b.run(.1); cake ||= slices.every(one => one.visible); guests = Math.max(guests, birds.filter(one => one.visible).length); toast = Math.min(toast, Math.max(...cups.map(cup => cup.position.distanceTo(cups[0].position)))); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(cake, name === 'cake'); assert.equal(guests, name === 'birds' ? 3 : 0); assert.equal(toast < 1, name === 'juice');
+    b.run(1); assert.ok(slices.every(one => !one.visible) && birds.every(one => !one.visible) && cups.every((cup, i) => cup.position.distanceTo(home[i]) < .01));
   }
   b.loader.unload();
 });

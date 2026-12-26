@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createReaction, shapesOf } from './props.js';
 
-// Momo's friends (original designs): a bunny, a duckling and a small turtle, about 1.6 tall.
+// Momo's friends (original designs): a bunny, a duckling, a small turtle and a hedgehog, about 1.6 tall.
 // A scene sets `pose` every frame: x y z yaw, squash, lean, roll, arms (0..1 up), step.
 const INK = 0x33211c, WHITE = 0xfffdf8, PINK = 0xffa0b0;
 const FRIENDS = Object.freeze({
@@ -20,6 +20,13 @@ const FRIENDS = Object.freeze({
     build({ ball, pipe }, { body, moving }, group) {
       ball(0x4a9a72, 0, .5, -.2, .46, .5, .32); ball(0xe0c080, 0, .5, -.08, .48, .52, .1); for (const [x, y] of [[0, .52], [-.24, .7], [.24, .7], [-.24, .32], [.24, .32]]) ball(0x6abf8c, x, y, -.4 + .22 * Math.hypot(x, y - .5), .13, .13, .1);
       ball(0x86c268, 0, .12, -.46, .07, .06, .13); const hat = group(body, 'Turtle hat', 0, 1.3, 0), e = moving(hat, 0); e.ball(0xffd24a, 0, .04, -.02, .3, .16, .3); e.ball(0xffd24a, 0, .01, .24, .2, .035, .18); e.ball(0xf2705a, 0, .2, -.02, .05); pipe(0xf2705a, 0, 1.3, -.02, .305, .31, .05, 16);
+    } }),
+  hedgehog: Object.freeze({ name: 'Hedgehog', cue: 'squeak', skin: 0xf0d4b0, belly: 0xfff4e0, arm: 0xf0d4b0, foot: 0xd8b088,
+    build({ ball, cone }, { body, moving }, group) {
+      ball(0x8a5f48, 0, .52, -.12, .43, .46, .34); ball(0x8a5f48, 0, 1.12, -.1, .43, .36, .34); // his coat, with spines all over the back
+      for (let i = 0; i < 34; i++) { const a = -1.75 + 3.5 * (i * .618 % 1), y = .22 + 1.2 * i / 33, r = y > .85 ? .42 * Math.sqrt(Math.max(.05, 1 - ((y - 1.12) / .4) ** 2)) : .42, spine = cone(i % 3 ? 0x6e4634 : 0xa87a5c, Math.sin(a) * r, y, -.1 - Math.cos(a) * r * .85, .075, .24, 5); spine.rotation.order = 'YXZ'; spine.rotation.set(-1.25 + .9 * Math.max(0, y - .95), -a, 0); }
+      ball(0x33211c, 0, 1.02, .4, .06, .05, .05); ball(0xf0d4b0, 0, .98, .33, .13, .1, .1); for (const s of [-1, 1]) { const ear = group(body, 'Hedgehog ear', s * .29, 1.3, .08), e = moving(ear, s); e.ball(0xf0d4b0, 0, .05, 0, .09, .1, .05); e.ball(PINK, 0, .05, .03, .05, .06, .03); }
+      ball(0x8ccf6a, 0, .7, .08, .28, .06, .27); ball(0x8ccf6a, -.12, .6, .33, .07, .13, .03);
     } }),
 });
 
