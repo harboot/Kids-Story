@@ -34,5 +34,8 @@
 ### Scene 8: A Street Full of Light (`city`)
 - `city.js`: rumah (`lit` menyalakan jendela satu per satu), kabel, sakelar, dinamo "Jumbo", kereta kuda.
 
+### Scene 9: Achoo! Pictures That Move (`movies`)
+- `studio.js`: "Black Maria" (`open` membuka atap, `turn` memutar rumahnya), kamera film, kotak intip dengan gambar bergerak.
+
 ## Belum dikerjakan
-- Scene 9 sampai 10, Cerita Lengkap, dan AR.
+- Scene 10, Cerita Lengkap, dan AR.
