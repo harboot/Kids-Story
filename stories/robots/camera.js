@@ -4,3 +4,5 @@ export const HOME_POSE = Object.freeze({ position: Object.freeze([1, 5.3, 8.4]),
 export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.2, 9]), target: Object.freeze([0, 1.7, -1]), turnLimit: .6, lookUpLimit: 55 });
 /** The warehouse: higher, so that the robots' ways between the shelves can be seen. */
 export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 8, 10.4]), target: Object.freeze([0, 1.1, -.2]), turnLimit: .6, lookUpLimit: 60 });
+/** The greenhouse: low and near, so that the berries can be seen. */
+export const FARM_POSE = Object.freeze({ position: Object.freeze([1.2, 5.4, 9]), target: Object.freeze([0, 1, -.6]), turnLimit: .6, lookUpLimit: 60 });

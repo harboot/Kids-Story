@@ -19,17 +19,23 @@ import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S,
 import { RAKA_VIEW as HOME_RAKA } from '../stories/robots/home-scene.js';
 import { RAKA_VIEW as FACTORY_RAKA } from '../stories/robots/factory-scene.js';
 import { RAKA_VIEW as STORE_RAKA } from '../stories/robots/warehouse-scene.js';
+import { AR_FARM_CYCLE, createFarmAR } from '../stories/robots/ar-farm.js';
+import { FARM_POSE } from '../stories/robots/camera.js';
+import { GLASSHOUSE } from '../stories/robots/farm.js';
+import { BERRIES, BERRY_Z, FARM_INTRO, FARM_LAYOUT as G, FARM_STEPS as GS, GIFT, PICKS, PLAYS as FARM_PLAYS, PLAY_CINEMATICS as FARM_CINEMATICS, RAKA_VIEW as FARM_RAKA, basketSpot, farmGround } from '../stories/robots/farm-scene.js';
+import { BED, PICKER } from '../stories/robots/picker.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
 checkColorMerge(story, 'warehouse');
+checkColorMerge(story, 'farm');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -248,7 +254,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -257,4 +263,38 @@ test('a tap on Raka brings the camera to him, once the opening is over', () => {
     assert.ok(Math.hypot(view.keys[0].look[0] - at.x, view.keys[0].look[2] - at.z) < .01);
     loader.unload();
   }
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`farm: the cameras stay in the greenhouse (scale ${scale})`, () => {
+  for (const plan of [FARM_INTRO, ...Object.values(FARM_CINEMATICS)]) assertCameraClear(plan, farmGround, GLASSHOUSE.front + 8, scale, FARM_POSE);
+});
+
+test('farm: only ripe berries are picked, the robot goes through nothing, and Raka gets one', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
+  const robot = find('Farm robot'), target = id => scene.tapTargets.find(entry => entry.id === id), front = G.bed[1] + BED.depth / 2;
+  for (const i of [...PICKS, GIFT]) assert.equal(BERRIES[i][1], 1, `berry ${i} is ripe`);
+  const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    const { x, z } = robot.position, yaw = robot.rotation.y;
+    for (const [lx, lz] of [[-PICKER.half, -PICKER.back], [PICKER.half, -PICKER.back], [-PICKER.half, PICKER.front], [PICKER.half, PICKER.front]]) {
+      const px = x + lx * Math.cos(yaw) + lz * Math.sin(yaw), pz = z - lx * Math.sin(yaw) + lz * Math.cos(yaw);
+      assert.ok(pz > front, `${when} ${(i / 60).toFixed(2)}: into the bed at ${pz.toFixed(2)}`);
+      for (const p of [G.raka, G.tobo]) assert.ok(Math.hypot(px - p.x, pz - p.z) > .5, `${when} ${(i / 60).toFixed(2)}: into a visitor`);
+    }
+  } };
+  const inBasket = () => PICKS.forEach((i, slot) => { const [bx, , bz] = basketSpot(slot, robot.position.x, robot.position.z, robot.rotation.y), at = find(`Berry ${i + 1}`).position; assert.ok(Math.hypot(at.x - bx, at.z - bz) < .01, `berry ${i + 1} in the basket`); });
+  watch(GS.settle + 1, 'opening'); inBasket();
+  for (let round = 0; round < 2; round++) for (const name of FARM_PLAYS.order) {
+    assert.equal(target('robot').cinematic(), FARM_CINEMATICS[name]); target('robot').onTap({}); watch(FARM_PLAYS[name].end + .5, name); inBasket();
+    BERRIES.forEach(([x], i) => { const at = find(`Berry ${i + 1}`).position; if (!PICKS.includes(i)) assert.ok(Math.hypot(at.x - x, at.z - BERRY_Z) < .01, `${name}: berry ${i + 1} on its plant`); });
+  }
+  loader.unload();
+});
+
+test('farm AR: the robot picks three berries and they grow again', () => {
+  const { object, update } = createFarmAR({ THREE }), berry = object.getObjectByName('AR berry 2'), robot = object.getObjectByName('AR picker');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  const home = berry.position.clone(); let far = 0, last = robot.position.clone();
+  for (let i = 0; i < AR_FARM_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(robot.position.distanceTo(last) < .2); last = robot.position.clone(); far = Math.max(far, berry.position.distanceTo(home)); }
+  assert.ok(far > .5 && berry.position.distanceTo(home) < .01);
 });

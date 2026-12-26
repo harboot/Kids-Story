@@ -19,6 +19,10 @@ const WORKS = theme(4, [G, C, G, F, C, F, G, C],
 const DANCE = theme(4, [F, C, Dm, C, F, C, G, F],
   '81:.5 84:.5 81:.5 77:.5 81 84 | 79:.5 76:.5 79:.5 84:.5 79:2 | 77:.5 81:.5 86 84:.5 81:.5 77 | 79:3 -:1 | 84 81:.5 84:.5 89 84 | 88:1.5 84:.5 79:2 | 83:.5 79:.5 74 79 83 | 81:3 -:1');
 
+// The greenhouse: a sunny, skipping garden tune.
+const GARDEN = theme(4, [C, F, C, G, C, F, G, C],
+  '76 79:.5 76:.5 84 79 | 81:1.5 77:.5 72:2 | 76:.5 79:.5 84 88:.5 86:.5 84 | 83:1.5 79:.5 74:2 | 84 79:.5 76:.5 72 76 | 77 81:.5 84:.5 81:2 | 79:.5 83:.5 86 83:.5 79:.5 74 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -42,5 +46,12 @@ export const MUSIC = Object.freeze({
     play(DANCE, lead('flute', .36), second('clarinet', .13), ripple('harp', .22), bass(.42)),
     play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), pad(.12), bass(.44), blocks(.1)),
     play(DANCE, lead('clarinet', .36), lead('glockenspiel', .1, { pan: .35 }), plucks(.24), bass(.44), twinkle(.08)),
+  ] }),
+  farm: piece({ beat: .37, sections: [
+    play(GARDEN, lead('flute', .36), plucks(.24), bass(.4), shaker(.08)),
+    play(TOBO, lead('clarinet', .38), strum(.24), bass(.4), blocks(.08)),
+    play(GARDEN, lead('glockenspiel', .3), ripple('harp', .24), bass(.4)),
+    play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), pad(.12), bass(.42), shaker(.08)),
+    play(GARDEN, lead('clarinet', .36), second('flute', .13), plucks(.22), bass(.42), twinkle(.08)),
   ] }),
 });

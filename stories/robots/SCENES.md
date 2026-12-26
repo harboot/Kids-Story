@@ -10,7 +10,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ## Kamera
 
-- Scene rumah boneka: `HOME_POSE`, `FACTORY_POSE` dan `WAREHOUSE_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
+- Scene rumah boneka: `HOME_POSE`, `FACTORY_POSE` , `WAREHOUSE_POSE` dan `FARM_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
 
 ## Tokoh
 
@@ -41,10 +41,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `carrier.js`: robot pengangkat, rak (`createPod`) dan kado. Robot hanya lewat di bawah rak pada garis tengahnya, di antara kaki rak.
 - Semua jalur robot di `warehouse-scene.js` tidak boleh menembus robot, rak, atau orang (diuji tiap frame). Pengunjung di depan garis kuning (`LINE`).
 
+### Scene 4: The Farm Robot (`farm`)
+
+- `picker.js`: robot petani (tangan lunak geser, kipas, keranjang), stroberi dan bedeng. `farm-scene.js`: `pick()` menggerakkan satu petikan.
+- Robot berjalan di `lane` di depan bedeng; lengan hanya keluar saat berhenti di depan buah (diuji: tidak menembus bedeng atau orang).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 4 sampai 10 dan Cerita Lengkap.
+- Scene 5 sampai 10 dan Cerita Lengkap.
