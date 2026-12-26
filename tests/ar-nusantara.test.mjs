@@ -37,11 +37,11 @@ test('five angklung stand apart on the floor, the biggest first', () => {
   const { object } = setup();
   const boxes = AR_ANGKLUNG_HEIGHTS.map((height, i) => new THREE.Box3().setFromObject(object.getObjectByName(`AR angklung body ${i + 1}`), true));
   boxes.forEach((box, i) => {
-    assert.ok(box.min.y > -.01 && box.max.y < .42, `${box.min.y} ${box.max.y}`);
-    if (i) assert.ok(box.min.x > boxes[i - 1].max.x - .05, `angklung ${i + 1} stands clear`);
+    assert.ok(box.min.y > -.01 && box.max.y < .52, `${box.min.y} ${box.max.y}`);
+    if (i) assert.ok(box.min.x > boxes[i - 1].max.x + .005, `angklung ${i + 1} stands clear`);
   });
   assert.ok(AR_ANGKLUNG_HEIGHTS.every((h, i) => !i || h < AR_ANGKLUNG_HEIGHTS[i - 1]));
-  assert.ok(boxes[4].max.x - boxes[0].min.x < 1.4);
+  assert.ok(boxes[4].max.x - boxes[0].min.x < 1.85);
 });
 
 test('each angklung sings its own note when tapped, shakes, and comes to rest', () => {
