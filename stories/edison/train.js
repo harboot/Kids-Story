@@ -63,7 +63,7 @@ export function createLine(THREE, scene, kit) {
   const roll = () => {
     for (const move of moving) move(time);
     for (let i = 0; i < 20; i++) clouds.put(i, [34 - ((Math.floor(i / 4) * 14 + time * .5) % 68) + (i % 4) * 1.5, 12 + (Math.floor(i / 4) % 3) * 2 + .3 * (i % 2), -34], [1.6 - .2 * (i % 3), .8, .8]);
-    for (let i = 0; i < 14; i++) { const n = (time * .35 + i / 14) % 1; smoke.put(i, [8 - 20 * n, C.height + 2 + 1.6 * n + .2 * Math.sin(i * 3), -1.2 + .5 * Math.sin(i * 2.3)], .2 + .7 * n); }
+    for (let i = 0; i < 14; i++) { const n = (time * .35 + i / 14) % 1; smoke.put(i, [8 - 20 * n, C.height + 1.2 + 2 * n + .2 * Math.sin(i * 3), -8 + .5 * Math.sin(i * 2.3)], .2 + .6 * n); }
     for (const wheel of wheels) wheel.rotation.z = -time * SPEED / .56;
   };
   roll();
@@ -161,10 +161,9 @@ function shell(THREE, scene, kit) {
     mesh(box, dark, s * (H - .03), 1.25, mid - .6, .06, 2.5, 1.7); mesh(box, gold, s * (H - .07), 1.25, mid - .1, .04, .14, .1);
     mesh(box, white, s * (H + .2), T / 2, C.front + .02, .4, T + .1, .26);
   }
-  // Beams, the rounded roof with its little clerestory, and a lantern.
-  mesh(box, dark, 0, T + .02, C.front - .02, H * 2 + .7, .28, .3); mesh(box, dark, 0, T + .02, C.back, H * 2 + .5, .24, .26);
-  const roof = new THREE.CylinderGeometry(1, 1, H * 2 + .9, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
-  mesh(roof, matte(0x6a5a62), 0, T + .12, mid, 1, .8, depth / 2 + .3); mesh(box, matte(0x8a4638), 0, T + 1.05, mid, H * 1.5, .45, 1.6); for (let i = 0; i < 8; i++) mesh(box, new THREE.MeshBasicMaterial({ color: 0xffe4a0 }), -3.6 + i * 1.03, T + 1.05, mid + .82, .5, .22, .03);
-  mesh(box, iron, -1.4, T - .25, -.6, .04, .5, .04); mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd884 }), -1.4, T - .65, -.6, .24, .32, .24); mesh(new THREE.ConeGeometry(.24, .2, 4), iron, -1.4, T - .42, -.6);
+  // Open on top, like a doll's house: a roof up there showed as beams floating in the sky.
+  // A beam along the back wall, and a lantern on a bracket.
+  mesh(box, dark, 0, T + .02, C.back, H * 2 + .5, .24, .26);
+  mesh(box, iron, -1.65, T - .45, C.back + .25, .06, .06, .5); mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd884 }), -1.65, T - .75, C.back + .45, .24, .32, .24); mesh(new THREE.ConeGeometry(.24, .2, 4), iron, -1.65, T - .52, C.back + .45);
   for (const [x, z] of [[4.9, 2.6], [-5, 2.7], [4.6, -.3]]) { mesh(box, matte(0x8a5a36), x, .32, z, .8, .64, .7); mesh(box, iron, x, .32, z, .84, .08, .74); }
 }

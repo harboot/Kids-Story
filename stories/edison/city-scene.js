@@ -31,22 +31,22 @@ export const CITY_LAYOUT = Object.freeze({
 const L = CITY_LAYOUT;
 export const CITY_STEPS = Object.freeze({ spin: [1, 3.6], cart: [.2, 5], pull: [3.8, 4.4], flow: [4.4, 7.4], lit: [5.6, 10.4], settle: 12.8 });
 const S = CITY_STEPS;
-export const cityGround = (x, z) => (z < STREET.front + .8 ? 9 : Math.max(0, ...[[L.thomas, 2.6], [L.batchelor, 2.5], [L.lady, 2.4], [L.gentleman, 2.6], [L.paperboy, 1.9], [L.switch, 2], [L.cart, 2.2]].map(([who, tall]) => (Math.hypot(x - who.x, z - who.z) < .65 ? tall : 0)), Math.hypot(x - L.jumbo.x, z - L.jumbo.z) < 1.9 ? 3.2 : 0));
-export const CITY_POSE = thomasPose([0, 1.5, .1], { orbitGround: cityGround, turnLimit: .8 });
+export const cityGround = (x, z) => (z < STREET.front + .8 || (Math.abs(x) > 9.9 && z > -1.2) ? 9 : Math.max(0, ...[[L.thomas, 2.6], [L.batchelor, 2.5], [L.lady, 2.4], [L.gentleman, 2.6], [L.paperboy, 1.9], [L.switch, 2], [L.cart, 2.2]].map(([who, tall]) => (Math.hypot(x - who.x, z - who.z) < .65 ? tall : 0)), Math.hypot(x - L.jumbo.x, z - L.jumbo.z) < 1.9 ? 3.2 : 0));
+export const CITY_POSE = thomasPose([0, 1.7, -.2], { position: Object.freeze([1, 5, 9]), orbitGround: cityGround, turnLimit: .8 });
 export const CITY_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 3, -3], angle: -.08, distance: 9.5, height: 1.4 }, // the evening street
+    { t: 0, look: [0, 4.5, -4], angle: -.14, distance: 12.5, height: 2.4 }, // the town in the evening
     { t: 2.4, look: [-3.4, 1.3, .2], angle: .12, distance: 4.8, height: 1 }, // the big dynamo
     { t: 4, look: [-.4, 1.5, .4], angle: -.12, distance: 3.8, height: .8 }, // click!
     { t: 5.8, look: [0, .6, -1], angle: .04, distance: 5.4, height: 3 }, // under the street
-    { t: 8.2, look: [0, 2.8, -3.6], angle: -.1, distance: 8.6, height: .8 }, // window after window
-    { t: 11, look: [0, 1.9, -.6], angle: 0, distance: 7.4, height: 1.6 },
+    { t: 8.2, look: [0, 4, -3.6], angle: -.16, distance: 11.5, height: 1.6 }, // window after window
+    { t: 11, look: [0, 2.6, -1.6], angle: 0, distance: 10, height: 2.8 },
   ],
 });
 export const AGAIN = Object.freeze({ end: 5 });
 export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, absolute: true,
-  keys: [{ t: 1.2, look: [-.4, 1.5, .4], angle: -.14, distance: 3.8, height: .8 }, { t: 3.4, look: [0, 2.6, -3], angle: .12, distance: 8.6, height: 1.2 }] });
+  keys: [{ t: 1.2, look: [-.4, 1.5, .4], angle: -.14, distance: 3.8, height: .8 }, { t: 3.4, look: [0, 3.6, -3], angle: .14, distance: 11.5, height: 2 }] });
 
 export function createCityScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'city'), ...CITY_POSE, renderScene: scene, intro: CITY_INTRO });

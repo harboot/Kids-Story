@@ -19,9 +19,9 @@ export function createStreet(THREE, scene, kit, { sound = () => {} } = {}) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   dome.name = 'Evening sky'; dome.renderOrder = -2; scene.add(dome);
-  scene.add(createPatternGround(THREE, { size: 46, segments: 92, jitter: .2, name: 'Street',
+  scene.add(createPatternGround(THREE, { size: 64, segments: 128, jitter: .2, name: 'Street',
     tint(x, z, h) {
-      if (z > STREET.front + 1 && z < 3.4) return pickTone([0x8a8288, 0x7e767e, 0x968c90, 0x746c74], hash2(Math.floor(x / .45), Math.floor((z + 9) / .45)) * .85 + h * .15);
+      if ((z > STREET.front + 1 && z < 3.4) || (Math.abs(x) > 7.8 && Math.abs(x) < 10 && z > 0)) return pickTone([0x8a8288, 0x7e767e, 0x968c90, 0x746c74], hash2(Math.floor(x / .45), Math.floor((z + 9) / .45)) * .85 + h * .15);
       return pickTone([0xb89c84, 0xa88c78, 0xc4a890], hash2(Math.floor(x / .9), Math.floor((z + 9) / .9)));
     } }));
   const white = matte(0xf6ead8), pane = matte(0x3a4668), door = matte(0x4a2e22), roof = matte(0x4a3a44), iron = matte(0x2e2c38);
@@ -37,10 +37,11 @@ export function createStreet(THREE, scene, kit, { sound = () => {} } = {}) {
     }
     for (const s of [-1.35, 1.35]) { mesh(box, white, x + s, .95, .02, .84, 1, .06, object); mesh(box, pane, x + s, .95, .05, .68, .84, .05, object); windows.push([x + s, .95, .05]); }
   });
+  downtown(THREE, scene, kit, object, windows);
   windows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const glow = createInstances(THREE, object, 'Lit windows', box, new THREE.MeshBasicMaterial({ color: 0xffdc70 }), windows.length);
   const bars = createInstances(THREE, object, 'Window bars', box, white, windows.length * 2);
-  windows.forEach(([x, y], i) => { bars.put(i * 2, [x, y, .13], [.05, .72, .02]); bars.put(i * 2 + 1, [x, y, .13], [.58, .05, .02]); });
+  windows.forEach(([x, y, z, side], i) => { const at = side ? [x - side * .03, y, z] : [x, y, z + .08], turn = side ? [0, Math.PI / 2, 0] : [0, 0, 0]; bars.put(i * 2, at, [.05, .72, .02], turn); bars.put(i * 2 + 1, at, [.58, .05, .02], turn); });
   const globes = createInstances(THREE, scene, 'Lamp globes', round, new THREE.MeshBasicMaterial({ color: 0xfff0a8 }), STREET.lamps.length);
   const dim = createInstances(THREE, scene, 'Lamp glass', round, matte(0x8a96b0), STREET.lamps.length);
   for (const x of STREET.lamps) { mesh(new THREE.CylinderGeometry(.06, .09, 2.5, 8), iron, x, 1.25, STREET.front + .9); mesh(box, iron, x, 2.78, STREET.front + .9, .42, .07, .42); }
@@ -52,7 +53,7 @@ export function createStreet(THREE, scene, kit, { sound = () => {} } = {}) {
     update(dt) {
       const amount = react.step(dt); time += dt; phase += dt * 6;
       let on = 0;
-      windows.forEach(([x, y], i) => { const k = Math.max(0, Math.min(1, street.lit * (windows.length + 3) - i)); if (k > .5) on++; const pop = k * (1 + .12 * amount * Math.abs(Math.sin(phase + i))); glow.put(i, [x, y, .1], k < .01 ? .0001 : [.58 * pop, .72 * pop, .02]); });
+      windows.forEach(([x, y, z, side], i) => { const k = Math.max(0, Math.min(1, street.lit * (windows.length + 3) - i)); if (k > .5) on++; const pop = k * (1 + .12 * amount * Math.abs(Math.sin(phase + i))); glow.put(i, side ? [x, y, z] : [x, y, z + .05], k < .01 ? .0001 : [.58 * pop, .72 * pop, .02], side ? [0, Math.PI / 2, 0] : [0, 0, 0]); });
       STREET.lamps.forEach((x, i) => { const on1 = street.lit > (i + 1) / 4; globes.put(i, [x, 2.66, STREET.front + .9], on1 ? .17 + .03 * amount : .0001); dim.put(i, [x, 2.66, STREET.front + .9], on1 ? .0001 : .14); });
       street.on = on;
     },
@@ -60,6 +61,35 @@ export function createStreet(THREE, scene, kit, { sound = () => {} } = {}) {
   };
   street.update(0);
   return street;
+}
+
+/**
+ * The town centre round the street: a taller row behind, shops down both sides, a clock tower
+ * and the roofs far away. Their windows light with the rest.
+ */
+function downtown(THREE, scene, kit, object, windows) {
+  const { mesh, box, round, matte } = kit, F = STREET.front;
+  const white = matte(0xf6ead8), pane = matte(0x3a4668), door = matte(0x4a2e22), roof = matte(0x4a3a44), iron = matte(0x2e2c38);
+  const walls = [0x8a6a7a, 0xb0604a, 0x6a7890, 0xc89060, 0x9a5448, 0x7a8a70].map(tint => matte(tint));
+  // The second row, behind the houses of the street.
+  for (let i = 0; i < 7; i++) {
+    const x = -13.2 + i * 4.4, tall = 8 + 3.4 * hash2(i, 51);
+    mesh(box, walls[(i + 2) % 6], x, tall / 2, -4.4, 3.8, tall, 1.8, object); mesh(box, roof, x, tall + .12, -4.4, 4, .24, 2, object);
+    for (let y = 7.4; y < tall - .5; y += 1.2) for (const dx of [-1, 0, 1]) { mesh(box, pane, x + dx, y, -3.48, .5, .66, .05, object); windows.push([x + dx, y, -3.48]); }
+  }
+  // A clock tower in the middle of town.
+  mesh(box, walls[3], 0, 7, -7.4, 2.6, 14, 2.4, object); mesh(new THREE.ConeGeometry(2.1, 2.8, 4).rotateY(Math.PI / 4), roof, 0, 15.4, -7.4, 1, 1, 1, object);
+  mesh(new THREE.CircleGeometry(.85, 24), white, 0, 12.4, -6.17, 1, 1, 1, object); mesh(box, iron, 0, 12.65, -6.14, .08, .56, .02, object); mesh(box, iron, .2, 12.4, -6.14, .46, .08, .02, object);
+  // Shops down both sides of the square, facing the middle.
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const z = .5 + i * 3.1, x = s * 11.4, tall = 4.2 + 2.6 * hash2(i, s + 60), face = x - s * 1.12;
+    mesh(box, walls[(i + (s > 0 ? 3 : 0)) % 6], x, tall / 2, z - F, 2.2, tall, 2.8, object); mesh(box, roof, x, tall + .12, z - F, 2.4, .24, 3, object);
+    mesh(box, door, face, .75, z - F - .7, .06, 1.5, .7, object); mesh(box, matte(i % 2 ? 0x3f7a6a : 0xb8483a), face - s * .25, 1.9, z - F, .5, .1, 2.4, object);
+    for (let y = 2.8; y < tall - .5; y += 1.2) for (const dz of [-.7, .7]) { mesh(box, white, face, y, z - F + dz, .05, .86, .7, object); mesh(box, pane, face - s * .03, y, z - F + dz, .05, .7, .54, object); windows.push([face - s * .06, y, z - F + dz, s]); }
+  }
+  // Roofs far away, and lamp posts along the side streets.
+  for (let i = 0; i < 16; i++) { const x = -34 + i * 4.5 + hash2(i, 70), tall = 5 + 7 * hash2(i, 71); mesh(box, matte([0x4a4a72, 0x56527a, 0x3e466a][i % 3]), x, tall / 2, -15 - 3 * hash2(i, 72), 3.6, tall, 2, scene); }
+  for (const s of [-1, 1]) for (const z of [1, 4.6, 8.2]) { mesh(new THREE.CylinderGeometry(.06, .09, 2.5, 8), iron, s * 8.6, 1.25, z, 1, 1, 1, scene); mesh(round, matte(0xfff0a8, { emissive: 0xa08830 }), s * 8.6, 2.62, z, .16, .18, .16, scene); mesh(box, iron, s * 8.6, 2.82, z, .42, .07, .42, scene); }
 }
 
 /** The wires in an open trench: `flow` 0..1 sends bright beads running from the switch to the houses. */

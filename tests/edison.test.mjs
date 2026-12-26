@@ -197,7 +197,7 @@ test('bulb: two threads burn out, the third keeps glowing; then taps take turns'
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`city: the cameras clear the houses, the dynamo and the people (scale ${scale})`, () => {
-  for (const plan of [CITY_INTRO, CITY_AGAIN_CINEMATIC]) assertCameraClear(plan, cityGround, 14, scale, CITY_POSE);
+  for (const plan of [CITY_INTRO, CITY_AGAIN_CINEMATIC]) assertCameraClear(plan, cityGround, 20, scale, CITY_POSE);
 });
 
 test('city: the switch is pulled and the windows light up; then taps switch it again', () => {
