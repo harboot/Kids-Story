@@ -24,6 +24,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'phonograph',
   title: 'The Talking Machine',
   text: 'Thomas turns the handle and says, “Mary had a little lamb.” And the machine says it back!',
+}), Object.freeze({
+  id: 'bulb',
+  title: 'Try and Try Again',
+  text: 'This one burns out, and that one too. Try again! At last, a tiny burnt thread glows and glows.',
 })]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });

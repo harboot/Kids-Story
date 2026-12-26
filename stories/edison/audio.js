@@ -42,6 +42,7 @@ export const SOUNDS = Object.freeze({
   // "Mary had a little lamb": spoken into the machine, then given back thin and crackly.
   lamb: [76, 74, 72, 74, 76, 76, 76].map((note, i) => tone(note, note, i === 6 ? .5 : .24, .03, i * .28, .02)),
   playback: [76, 74, 72, 74, 76, 76, 76].flatMap((note, i) => [tone(note + 12, note + 11.7, i === 6 ? .5 : .22, .02, i * .28, .01), noise(88, 82, .12, .008, i * .28, 2, .01)]),
+  fizzle: [noise(96, 60, .5, .03, 0, 2, .01), tone(72, 48, .4, .018, .05, .02)],
   baa: [0, .45].flatMap(at => [tone(71, 70, .09, .028, at, .02), tone(70, 71, .09, .028, at + .09, .01), tone(71, 67, .18, .026, at + .18, .01)]),
 });
 
