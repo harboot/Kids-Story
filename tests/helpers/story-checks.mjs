@@ -197,6 +197,36 @@ function runMergeCheck(factories, index, colored) {
 }
 
 /**
+ * How big and how rich a place is (AGENTS.md, "Wide and rich places"):
+ * - `ground`: square units of level surface (land, water, paving) near height 0;
+ * - `around`: triangles of scenery more than AROUND units from the middle (houses, trees,
+ *   hills). Large flat faces and the high sky do not count; an instanced copy does.
+ */
+export const AROUND = 12;
+export function measurePlace(scene) {
+  let ground = 0, around = 0;
+  const matrix = new THREE.Matrix4(), points = [0, 1, 2].map(() => new THREE.Vector3()), ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  scene.updateMatrixWorld(true);
+  scene.traverseVisible(node => {
+    if (!node.isMesh || node.material.visible === false || node.material.side === THREE.BackSide) return;
+    const { index, attributes: { position } } = node.geometry, corners = index?.count ?? position.count;
+    for (let copy = 0; copy < (node.isInstancedMesh ? node.count : 1); copy++) {
+      if (node.isInstancedMesh) { node.getMatrixAt(copy, matrix); matrix.premultiply(node.matrixWorld); } else matrix.copy(node.matrixWorld);
+      for (let i = 0; i + 2 < corners; i += 3) {
+        points.forEach((point, k) => point.fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(matrix));
+        const [a, b, c] = points, x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3;
+        ab.subVectors(b, a); ac.subVectors(c, a);
+        const size = Math.max(ab.length(), ac.length()), up = ab.cross(ac).y / 2, area = ab.length() / 2;
+        if (area < 1e-6) continue; // a hidden copy
+        if (up > area * .8 && y > -12 && y < 6) ground += up;
+        if (size < 8 && y < 15 && Math.hypot(x, z) > AROUND) around++;
+      }
+    }
+  });
+  return { ground: Math.round(ground), around };
+}
+
+/**
  * The draw-call merge (core/merge-parts.js) bakes plain parts that share a parent and a
  * material; that is only safe if no such part ever moves, turns, scales, hides or
  * reshapes by itself. Give a part that changes a name. A scene that also has

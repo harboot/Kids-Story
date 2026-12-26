@@ -7,7 +7,9 @@ the shared helpers existed and still copy some of them: follow this page where t
 ## 1. Plan
 
 - Write the story plan in the project's plan file for the story (one MD file per story,
-  `sceneN:` lines with Lokasi, Klik, Teks in English) and agree it with the user. The plan
+  `sceneN:` lines with Lokasi, Sekitar, Klik, Teks in English) and agree it with the user. `Sekitar`
+  lists what stands in the middle and in the far distance, up to the horizon (AGENTS.md, "Wide and
+  rich places"); for an interior, what is seen outside. The plan
   stays out of the repository.
 - Public-domain tale, original character designs (never a film adaptation's look).
 - 9 or 10 scenes. Each scene: a story card text of one to three short sentences
@@ -165,11 +167,14 @@ Copy these and fill in the story's own lists:
 
 These run without any change elsewhere: `stories.test.mjs` (metadata, taps, update and
 reset), `story-replay.test.mjs` (openings of at most 14 s replay their sounds),
+`wide-places.test.mjs` (wide ground and rich scenery),
 `performance-budget.test.mjs` (700 visible meshes, 500k triangles, no light limit; quality first)
 and `story-helpers.test.mjs` (every `sound('…')` name exists).
 
 ## 5. Checklist for each scene
 
+- [ ] A wide, rich place: near, middle and far layers up to the horizon; an interior has a world
+      outside (`tests/wide-places.test.mjs`).
 - [ ] Every important object is a tap target with a short, repeatable reaction; small
       objects have a hit box (`createHitBox`).
 - [ ] No tappable figure smaller than 1.4; the scene's main character is the largest.
