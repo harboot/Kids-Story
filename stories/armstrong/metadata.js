@@ -39,7 +39,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'first-step',
   title: 'One Small Step',
-  text: 'Neil steps onto the Moon, the first person ever! “That’s one small step for a man, one giant leap for mankind.”',
+  text: 'Neil steps onto the Moon, the first person ever! “That’s one small step for a man, one giant leap for mankind.” Then he helps plant a flag.',
 }), Object.freeze({
   id: 'farm',
   title: 'Good Night, Moon Friend',

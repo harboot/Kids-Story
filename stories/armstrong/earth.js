@@ -33,13 +33,13 @@ void main() {
   gl_FragColor = vec4(vec3(.3, .66, 1.), deep * deep * (.15 + .85 * smoothstep(-.35, .45, dot(N, sun))));${END}`],
 });
 
-export function createEarth(THREE, scene) {
-  const root = addGroup(THREE, scene, 'Earth', EARTH.x, EARTH.y, EARTH.z), body = addGroup(THREE, root, 'Earth body'), sun = new THREE.Vector3(...SUN).normalize();
-  body.rotation.x = EARTH.tilt;
+export function createEarth(THREE, scene, { x, y, z, radius, air: rim, facing, tilt } = EARTH) {
+  const root = addGroup(THREE, scene, 'Earth', x, y, z), body = addGroup(THREE, root, 'Earth body'), sun = new THREE.Vector3(...SUN).normalize();
+  body.rotation.x = tilt;
   const uniforms = { dayMap: { value: null }, infoMap: { value: null }, sun: { value: sun }, ready: { value: 0 }, drift: { value: 0 }, glow: { value: 0 } };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: EARTH_SHADERS.globe[0], fragmentShader: EARTH_SHADERS.globe[1] });
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(EARTH.radius, 96, 64), material); globe.name = 'Globe'; body.add(globe);
-  const air = new THREE.Mesh(new THREE.SphereGeometry(EARTH.radius * EARTH.air, 80, 52), new THREE.ShaderMaterial({ uniforms: { sun: { value: sun }, edge: { value: Math.sqrt(1 - EARTH.air ** -2) } }, vertexShader: EARTH_SHADERS.air[0], fragmentShader: EARTH_SHADERS.air[1], side: THREE.BackSide, transparent: true, depthWrite: false }));
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), material); globe.name = 'Globe'; body.add(globe);
+  const air = new THREE.Mesh(new THREE.SphereGeometry(radius * rim, 80, 52), new THREE.ShaderMaterial({ uniforms: { sun: { value: sun }, edge: { value: Math.sqrt(1 - rim ** -2) } }, vertexShader: EARTH_SHADERS.air[0], fragmentShader: EARTH_SHADERS.air[1], side: THREE.BackSide, transparent: true, depthWrite: false }));
   air.name = 'Earth air'; root.add(air);
 
   // A plain blue ball until both pictures are in (and in tests, which have no document).
@@ -50,11 +50,22 @@ export function createEarth(THREE, scene) {
     texture.wrapS = THREE.RepeatWrapping; texture.anisotropy = 4; if (color) texture.colorSpace = THREE.SRGBColorSpace;
     uniforms[key].value = texture;
   }
-  const turn = () => { body.rotation.y = EARTH.facing + time * .018; uniforms.drift.value = -time * .0012; };
+  const turn = () => { body.rotation.y = facing + time * .018; uniforms.drift.value = -time * .0012; };
   turn();
   return {
-    root, hit: createHitBox(THREE, root, { y: EARTH.radius - 6, radius: 8, name: 'Earth hit area' }),
+    root, hit: createHitBox(THREE, root, { y: radius > 20 ? radius - 6 : 0, radius: radius > 20 ? 8 : radius, name: 'Earth hit area' }),
     update(dt) { time += dt; turn(); uniforms.ready.value = Math.min(wanted, uniforms.ready.value + dt * 1.5); },
     reset() { time = 0; turn(); },
+  };
+}
+/** The same Earth, small, in the black sky over the Moon; a tap spins it. */
+const SKY = Object.freeze({ x: -6, y: 15, z: -60, radius: 4.6, air: 1.09, facing: -3.6, tilt: -.1 });
+export function createSkyEarth(THREE, scene, { sound = () => {} } = {}) {
+  const earth = createEarth(THREE, scene, SKY);
+  let spin = 0;
+  return {
+    target: { id: 'earth', object: earth.root, hit: earth.hit, onTap() { sound('sparkle'); spin = 3; } },
+    update(dt) { spin = Math.max(0, spin - dt); earth.update(dt * (1 + 40 * Math.min(1, spin / 1.5))); },
+    reset() { spin = 0; earth.reset(); },
   };
 }

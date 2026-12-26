@@ -21,7 +21,7 @@ export default Object.freeze({
     eagle: { title: 'Eagle Mendarat',
       text: 'Wah, ada batu-batu besar! Neil mengarahkan Eagle ke tempat yang rata. Eagle sudah mendarat!' },
     'first-step': { title: 'Satu Langkah Kecil',
-      text: 'Neil menjejakkan kaki di Bulan, orang pertama yang melakukannya! “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.”' },
+      text: 'Neil menjejakkan kaki di Bulan, orang pertama yang melakukannya! “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.” Lalu ia ikut menancapkan bendera.' },
     farm: { title: 'Selamat Malam, Bulan',
       text: 'Di rumah, Neil menjadi guru dan punya pertanian. Saat ia menengadah, Bulan masih di sana. Kamu mau menjelajah apa?' },
   },
