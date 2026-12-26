@@ -121,10 +121,10 @@ The Three Little Pigs is the example to match).
   the surroundings out.
 - Scenery stays out of the camera's way (the scene's ground function) and is cheap: instanced
   meshes, or parts merged at the end of the build.
-- `tests/wide-places.test.mjs` measures every scene of a new story (at least 8,000 square units of
+- `tests/wide-places.test.mjs` measures every new scene, also one added to an older story (at least 8,000 square units of
   ground and 10,000 triangles of scenery beyond 12 units). A place that is truly closed (inside
-  a body, a capsule) is listed there with its reason. An older scene that is widened joins its
-  `WIDENED` list.
+  a body, a capsule) is listed there with its reason. Its `OLD` list names
+  the scenes made before this rule; take a scene out when it is widened, never add one.
 
 ## CORE
 

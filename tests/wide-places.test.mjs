@@ -8,17 +8,45 @@ import { AROUND, buildScene, measurePlace } from './helpers/story-checks.mjs';
 // and 16,000 to 58,000 triangles of scenery round each scene.
 export const WIDE = Object.freeze({ ground: 8000, around: 10000 });
 
-// Stories made before this rule. Only their WIDENED scenes are checked. Never add a new story.
-const BEFORE = new Set(['little-mermaid', 'three-little-pigs', 'pinocchio', 'jack-and-the-beanstalk', 'rapunzel', 'ugly-duckling', 'aladdin', 'cinderella', 'malin-kundang', 'prambanan', 'danau-toba', 'abc-land', 'dinosaur-world', 'monkey-king', 'nezha', 'thor', 'when-i-grow-up', 'seed-to-rice', 'egg-to-butterfly', 'water-drop', 'bees-and-honey', 'apple-journey', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'armstrong', 'good-habits', 'nusantara', 'edison', 'robots']);
-const WIDENED = new Set(['robots/home', 'robots/factory', 'robots/warehouse', 'robots/farm', 'robots/friend', 'robots/ocean', 'robots/rescue', 'robots/mars', 'robots/humanoid', 'leonardo/great-bird',
-  'edison/menlo', 'edison/phonograph', 'edison/bulb', 'edison/jubilee', 'edison/cellar', 'leonardo/shield', 'leonardo/angel', 'leonardo/supper', 'leonardo/notebooks', 'good-habits/good-morning', 'good-habits/breakfast', 'good-habits/brush', 'good-habits/tidy', 'good-habits/good-night',
-  'leonardo/ball', 'leonardo/horse', 'leonardo/smile', 'leonardo/lion', 'edison/eggs', 'edison/train', 'edison/rescue', 'edison/city', 'robots/drone', 'good-habits/magic-words', 'good-habits/my-turn', 'good-habits/river', 'good-habits/wash', 'good-habits/share']);
-// Truly closed places in newer stories, as 'story/scene': 'why nothing can be seen outside'.
+// Scenes made before this rule, not measured. This list only gets shorter: take a scene out once it
+// is widened. Never add one: a new scene is measured, also in one of these stories.
+const OLD = Object.freeze({
+  'little-mermaid': 'under-the-sea treasures birthday storm beach palace cave garden party air',
+  'three-little-pigs': 'farm straw sticks bricks huff puff chase strong chimney dinner',
+  'pinocchio': 'workshop alive square show treehouse playtime shore belly swim home',
+  'jack-and-the-beanstalk': 'farm magic-beans beanstalk above-clouds giant-kitchen singing-harp cloud-run down-beanstalk falling-beanstalk happy-home',
+  'rapunzel': 'garden tower song climb friend snip away fall found home',
+  'ugly-duckling': 'hatch swim yard marsh cottage swans winter spring reflection home',
+  'aladdin': 'bazaar stone-door jewel-garden hello-genie big-feast princess new-palace lamp-gone sleepy-magician lantern-party',
+  'cinderella': 'hearth invitation goodbye godmother gown ball midnight pumpkin slipper wedding',
+  'malin-kundang': 'promise farewell work rantau waiting return gift denial tears stone',
+  'prambanan': 'garden proposal condition summon builders worry false-dawn flee statue today',
+  'danau-toba': 'fishing promise home lunch nibble broken-promise warning flood lake island',
+  'abc-land': 'space forest farm snow planet candy pirate bakery',
+  'dinosaur-world': 'triceratops stegosaurus velociraptor ankylosaurus parasaurolophus dilophosaurus brachiosaurus spinosaurus tyrannosaurus argentinosaurus',
+  'monkey-king': 'stone cave temple palace heaven mountain freed west trickster scrolls',
+  'nezha': 'birth child master sea palace prince storm lotus hero festival',
+  'thor': 'training missing search giant freya bride chariot feast thunder rainbow',
+  'when-i-grow-up': 'firefighter doctor police pilot builder it-engineer chef farmer teacher astronaut',
+  'seed-to-rice': 'seed-shop planting harvest mill warehouse road harbour market kitchen dinner',
+  'egg-to-butterfly': 'egg hatch feast growing rain hanging chrysalis emerge flight circle',
+  'water-drop': 'sea rising cloud wind rain roots river village waterworks home',
+  'bees-and-honey': 'morning flight nectar pollen dance rain sharing fanning wax breakfast',
+  'apple-journey': 'bite mouth slide stomach small-intestine blood heart brain large-intestine play',
+  'newton': 'tiny-baby windmill lanterns sheep cambridge apple rainbow telescope question memories',
+  'columbus': 'harbour shore idea court sail deck island reef unfair today',
+  'wright-brothers': 'toy kites bicycles box camp wind first-flight circle france higher',
+  'armstrong': 'first-flight model-planes airfield rocket-plane gemini moon-trainer launch eagle first-step farm',
+  'nusantara': 'west-java aceh bengkulu bromo kalimantan bali sulawesi komodo maluku papua',
+  'edison': 'movies',
+});
+const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
+// Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({});
 
 for (const meta of Object.values(storyMetadata)) {
   const checked = meta.scenes.map((scene, index) => ({ ...scene, index, key: `${meta.id}/${scene.id}` }))
-    .filter(({ kind, key }) => kind !== 'reading' && !CLOSED[key] && (!BEFORE.has(meta.id) || WIDENED.has(key)));
+    .filter(({ kind, key, id }) => kind !== 'reading' && !CLOSED[key] && !isOld(meta.id, id));
   if (checked.length) test(`${meta.id}: the places are wide and rich`, async () => {
     const { sceneFactories } = (await import(`../stories/${meta.id}/index.js`)).default.load();
     for (const { index, key } of checked) {
@@ -33,6 +61,5 @@ for (const meta of Object.values(storyMetadata)) {
 }
 
 test('the lists of places name real scenes', () => {
-  for (const key of [...WIDENED, ...Object.keys(CLOSED)]) { const [id, scene] = key.split('/'); assert.ok(storyMetadata[id]?.scenes.some(entry => entry.id === scene), key); }
-  for (const id of BEFORE) assert.ok(storyMetadata[id], id);
+  for (const key of [...Object.entries(OLD).flatMap(([id, scenes]) => scenes.split(' ').map(scene => `${id}/${scene}`)), ...Object.keys(CLOSED)]) { const [id, scene] = key.split('/'); assert.ok(storyMetadata[id]?.scenes.some(entry => entry.id === scene), key); }
 });
