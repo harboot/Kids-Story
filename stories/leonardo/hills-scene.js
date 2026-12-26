@@ -28,7 +28,7 @@ export const HILLS_LAYOUT = Object.freeze({
   francesco: Object.freeze({ x: 9, z: 2.4, yaw: -1.3 }), rico: Object.freeze({ x: 1.7, y: .28, z: 1.1, yaw: -.7 }), start: Object.freeze({ x: -7.2, z: 2.6 }),
 });
 const L = HILLS_LAYOUT;
-export const HILLS_STEPS = Object.freeze({ walk: [2.6, 5.8], point: [6.2, 8.2], glide: [8.4, 10.2], draw: [10.6, 12.6], cheer: [12.9, 13.9], settle: 15 });
+export const HILLS_STEPS = Object.freeze({ walk: [2.6, 5.8], point: [6.2, 8.2], glide: [8.4, 10.2], draw: [10.4, 12.2], cheer: [12.3, 13.2], settle: 14 });
 const S = HILLS_STEPS;
 export const hillsGround = (x, z) => Math.max(hillAt(x, z), friendsGround(x, z),
   Math.hypot(x - L.antonio.x, z - L.antonio.z) < .9 ? 2 : 0, Math.hypot(x - L.francesco.x, z - L.francesco.z) < .9 ? 2.3 : 0);
@@ -42,8 +42,8 @@ export const HILLS_INTRO = Object.freeze({
     { t: 6, look: [-.6, 1.4, 0], angle: .12, distance: 5.2, height: 1.4 },
     { t: 7.8, look: [0, 2.4, -.6], angle: -.14, distance: 6, height: .3 }, // look, up there!
     { t: 9.8, look: [0, 1.7, 0], angle: .16, distance: 5.4, height: 1.1 }, // wings of his own
-    { t: 11.6, look: [0, 1.4, 0], angle: -.1, distance: 4.2, height: 1.4 }, // and he draws it
-    { t: 13.6, look: [0, 1.2, 0], angle: .1, distance: 4.6, height: 1 },
+    { t: 11.3, look: [0, 1.4, 0], angle: -.1, distance: 4.2, height: 1.4 }, // and he draws it
+    { t: 12.8, look: [0, 1.2, 0], angle: .1, distance: 4.6, height: 1 },
   ],
 });
 export const TRICKS = Object.freeze({ order: Object.freeze(['fly', 'draw', 'butterflies']),
@@ -125,7 +125,7 @@ export function createHillsScene({ THREE, scene, audio, reducedMotion = () => fa
     const glide = hold(t, S.glide, .8), draw = hold(t, S.draw, .8);
     Object.assign(boy.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading + glide * .5 * Math.sin((t - S.glide[0]) * 2.4),
       walk: moving, point: hold(t, S.point, .8), gaze: hold(t, [S.point[0], S.glide[1]], .8), glide, draw, cheer: hold(t, S.cheer, .7) });
-    swoop = smooth(part(t, [7, 9])) - smooth(part(t, [10.4, 12.6]));
+    swoop = smooth(part(t, [7, 9])) - smooth(part(t, [10.2, 12.2]));
     bird.flap = hold(t, [1.4, 3], .6);
     rico.look = hold(t, [6.4, 10.4], .7); rico.copy = hold(t, [8.8, 10.2], .7); rico.hop = hold(t, S.cheer, .6);
     holdBook(draw);
