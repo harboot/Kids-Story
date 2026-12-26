@@ -22,7 +22,7 @@ import { YARD, createYard, yardGround } from './yard.js';
 // Bimo goes in at one and comes out of the other behind Nara; then she tries it too.
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw }), { stage } = YARD;
 export const WEST_JAVA_LAYOUT = Object.freeze({
-  nara: at(-.6, 1, .1), bimo: at(.75, 1.75, -.12), doorA: at(-2.75, -.7, .22), doorB: at(2.75, -.7, -.22), cat: at(2.9, 3, -.5), ball: at(-2.95, 2.5, 0),
+  nara: at(-.6, 1, .1), bimo: at(.75, 1.75, -.12), doorA: at(-4.4, -2, .32), doorB: at(4.4, -2, -.32), cat: at(2.9, 3, -.5), ball: at(-2.95, 2.5, 0), // the doors stand beside the giant angklung and the drums, clear of the stage
   players: Object.freeze([['asep', -2.3, .15], ['euis', -1.15, -.1], ['ujang', 0, .1], ['neng', 1.15, -.1], ['dadang', 2.3, .15]].map(([id, x, z]) => Object.freeze({ id, x: stage.x + x, z: stage.z + z, yaw: -x * .07 }))),
   teacher: at(4.75, .9, -1.1), wulan: at(-4.8, 1.2, 1.2), tono: at(-5, 2.6, 1.5), grandma: at(YARD.bench[0], YARD.bench[1], 1.25), farmer: at(YARD.farmer[0], YARD.farmer[1], -.9),
 });
@@ -33,7 +33,7 @@ export const westJavaGround = (x, z) => {
   for (const id of ['nara', 'bimo', 'teacher', 'wulan', 'tono', 'farmer']) if (near(L[id], .6)) return id === 'teacher' || id === 'farmer' ? 2.3 : 2;
   return yardGround(x, z);
 };
-export const WEST_JAVA_POSE = journeyPose([0, 1.5, .3], { orbitGround: westJavaGround });
+export const WEST_JAVA_POSE = journeyPose([0, 1.5, -.6], { orbitGround: westJavaGround, back: 8.8 });
 const ROUND = [[-.5, 0, 2.35]]; // Bimo runs round in front of Nara
 export const TRIPS = Object.freeze({
   bimo: createTrip({ home: L.bimo, doors: [[A, B]], lead: ROUND, speed: 2.9 }),
@@ -46,19 +46,19 @@ const S = WEST_JAVA_STEPS;
 export const WEST_JAVA_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 1.5, .4], angle: .3, distance: 5.6, height: 1.1 }, // two doors appear
-    { t: 2.3, look: [-.6, 1.4, .2], angle: .12, distance: 6.2, height: 1 },
-    { t: 4, look: [-1.7, 1.4, -.2], angle: .16, distance: 5.4, height: .9 }, // in here...
-    { t: 5.1, look: [1.5, 1.4, -.1], angle: -.14, distance: 5.4, height: .9 }, // ...out there
-    { t: 6.6, look: [0, 1.4, 1], angle: 0, distance: 5, height: .8 }, // surprise!
-    { t: 8.3, look: [-1.6, 1.4, -.1], angle: .14, distance: 5.6, height: .9 },
-    { t: 9.9, look: [1.4, 1.4, 0], angle: -.12, distance: 5.7, height: .9 },
-    { t: 12, look: [0, 1.5, .9], angle: 0, distance: 5.6, height: .9 },
+    { t: 0, look: [0, 1.5, -1], angle: .2, distance: 9.4, height: 1.8 }, // two doors appear
+    { t: 2.3, look: [-.4, 1.4, -.7], angle: .08, distance: 9.4, height: 1.7 },
+    { t: 4, look: [-1.8, 1.4, -.9], angle: .12, distance: 8.4, height: 1.5 }, // in here...
+    { t: 5.1, look: [1.6, 1.4, -.9], angle: -.1, distance: 8.4, height: 1.5 }, // ...out there
+    { t: 6.6, look: [0, 1.4, .4], angle: 0, distance: 7.2, height: 1.3 }, // surprise!
+    { t: 8.3, look: [-1.6, 1.4, -.8], angle: .1, distance: 8.6, height: 1.6 },
+    { t: 9.9, look: [1.4, 1.4, -.8], angle: -.08, distance: 8.6, height: 1.6 },
+    { t: 12, look: [0, 1.5, -.2], angle: 0, distance: 8, height: 1.4 },
   ],
 });
 const through = (first, end) => Object.freeze({ duration: end + .4, fromPose: true, absolute: true, keys: [
-  { t: 1.4, look: [first * 1.7, 1.4, -.2], angle: -first * .14, distance: 5.8, height: .9 },
-  { t: 3, look: [-first * 1.6, 1.4, -.1], angle: first * .14, distance: 5.8, height: .9 },
+  { t: 1.4, look: [first * 1.6, 1.4, -.9], angle: -first * .1, distance: 9, height: 1.7 },
+  { t: 3, look: [-first * 1.6, 1.4, -.9], angle: first * .1, distance: 9, height: 1.7 },
 ] });
 export const IN_AT_A = through(-1, TRIPS.nara.end), IN_AT_B = through(1, TRIPS.back.end);
 export const CONCERT = Object.freeze({ end: 7, turns: 1, gap: .42, together: [3.3, 6.2] });

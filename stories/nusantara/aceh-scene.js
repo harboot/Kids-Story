@@ -20,7 +20,7 @@ import { createFollower, samanAt, samanCues } from './saman.js';
 // in, always one clap late.
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw }), { floor, bench } = HIGHLAND, ROW = 7, LATE = .42;
 export const ACEH_LAYOUT = Object.freeze({
-  nara: at(-1.35, 1.2, .12), bimo: at(1.3, 1.6, -.12), door: at(-4.1, -.3, .6),
+  nara: at(-1.35, 1.2, .12), bimo: at(1.3, 1.6, -.12), door: at(-5.4, -5.4, .42),
   row: Object.freeze(Array.from({ length: ROW }, (_, i) => at((i - (ROW - 1) / 2) * 1.04, floor.z - .15, 0))),
   aunt: at(6.1, -.3, -.75), mother: at(5.2, -2.3, -.45), aman: at(-5.3, 2.2, 1.3), sari: at(4.6, 2.5, -1.35), grandpa: at(bench[0], bench[1], 1.5), picker: at(11.3, 2.9, -1.2),
 });
@@ -31,22 +31,23 @@ export const acehGround = (x, z) => {
   for (const id of ['nara', 'bimo', 'aunt', 'mother', 'aman', 'sari', 'picker']) if (Math.hypot(x - L[id].x, z - L[id].z) < .6) return 2.3;
   return highlandGround(x, z);
 };
-export const ACEH_POSE = journeyPose([0, 1.5, .1], { orbitGround: acehGround });
+export const ACEH_POSE = journeyPose([0, 1.4, floor.z + .5], { orbitGround: acehGround, back: 9.2 }) // round the Saman dancers;
 export const ACEH_STEPS = Object.freeze({
-  door: [.4, 1.4], open: [1.6, 4.4], nara: planArrival(L.door, L.nara, 2, 2.3), bimo: planArrival(L.door, L.bimo, 2.7, 2.7, [[-.6, 0, 2.5]]),
-  dance: Object.freeze([[4, 6.4, 'slow'], [6.4, 9.2, 'wave'], [9.2, 11, 'fast'], [11, 11.9, 'stop']]), join: [5.4, 11.8], medal: [12.1, 12.8], settle: 13.8,
+  door: [.4, 1.4], open: [1.6, 4.4], // round the left end of the dance floor
+  nara: planArrival(L.door, L.nara, 1.8, 3, [[-5, 0, -1]]), bimo: planArrival(L.door, L.bimo, 2.7, 3.5, [[-5, 0, -1], [-2.2, 0, 2.6], [0, 0, 2.7]]),
+  dance: Object.freeze([[4, 6.4, 'slow'], [6.4, 9.2, 'wave'], [9.2, 11, 'fast'], [11, 11.9, 'stop']]), join: [6.4, 11.8], medal: [12.1, 12.8], settle: 13.8,
 });
 const S = ACEH_STEPS;
 export const ACEH_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-3.4, 1.6, .2], angle: .3, distance: 6, height: 1 }, // the door in the mist
-    { t: 2.4, look: [-3, 1.4, .5], angle: .24, distance: 5.8, height: 1 },
+    { t: 0, look: [-4.6, 1.6, -4.4], angle: .24, distance: 9, height: 2 }, // the door in the mist
+    { t: 2.4, look: [-3.8, 1.4, -2], angle: .2, distance: 9, height: 2 },
     { t: 4.6, look: [-.4, 1.5, -1.6], angle: .06, distance: 7, height: 1.7 }, // the row of dancers
     { t: 6.6, look: [.2, 1.5, -2.4], angle: -.16, distance: 6.6, height: 1.8 },
     { t: 9, look: [0, 1.5, -2.2], angle: .14, distance: 6.6, height: 1.8 }, // the wave
     { t: 10.8, look: [.5, 1.4, -.6], angle: -.06, distance: 6.2, height: 1.5 }, // Bimo claps too late
-    { t: 12.3, look: [-2.8, 1.7, .1], angle: .2, distance: 5.6, height: .9 }, // a new medallion on the door
+    { t: 12.3, look: [-4.6, 1.7, -4.4], angle: .2, distance: 8, height: 1.8 }, // a new medallion on the door
   ],
 });
 const shot = (duration, keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
