@@ -1,3 +1,4 @@
+import { createErrands, createLogoBox, ERRANDS } from './errands.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -15,7 +16,7 @@ import { TAU, clamp01, createKit, lerp } from './props.js';
 import { createRaka, rakaView } from './raka.js';
 import { createTobo } from './tobo.js';
 import { createWarehouseFriends } from './warehouse-friends.js';
-import { createWarehouse } from './warehouse.js';
+import { createWarehouse, STORE } from './warehouse.js';
 
 // Scene 3, "The Warehouse Robots": a present is lost among the parcels, Tobo's tower of
 // boxes topples, and a flat robot slides under the right shelf and brings it over.
@@ -101,6 +102,10 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     o.box([0xd9a566, 0xc8904e, 0xe6bb80, 0x9fb8d8][i], 0, 0, 0, w, .55, w); o.box(0xfff0c8, 0, .28, 0, .15, .012, w); o.box(0xf6f7fa, 0, 0, w / 2 + .007, .24, .18, .012);
     return box;
   });
+  const errands = createErrands(THREE, scene, kit), logo = createLogoBox(THREE, scene, kit, STORE.back + .75);
+  // Seconds of peace (the errands run then), and where a play found each robot and parcel.
+  let peace = 0;
+  const found = others.map(() => null), foundBox = errands.parcels.map(() => null);
   const FALLEN = [[L.tower[0], .29, L.tower[1]], [6.1, .29, 4.1], [5.1, .29, 5.3], [6.3, .29, 5.2]];
   const sparkles = createSparkles(THREE, scene, { count: 120 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .6, tint, ...options });
@@ -111,7 +116,10 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   const ready = () => clock.settled && !play.active;
   const story = {
     cinematic: () => (ready() ? PLAY_CINEMATICS[PLAYS.order[next]] : null),
-    onTap() { if (!ready()) { sound('beep'); return; } now = PLAYS.order[next]; next = (next + 1) % PLAYS.order.length; step = 0; play.start(); },
+    onTap() { if (!ready()) { sound('beep'); return; } now = PLAYS.order[next]; next = (next + 1) % PLAYS.order.length; step = 0; play.start();
+      others.forEach((robot, i) => { found[i] = [robot.object.position.x, robot.object.position.z]; });
+      errands.parcels.forEach((box, i) => { foundBox[i] = box.position.toArray(); }); peace = 0;
+    },
   };
   const reaction = (duration, variations, cue) => {
     let variation = 0, wanted = 0, amount = 0;
@@ -125,6 +133,18 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   };
   const toboTap = reaction(2.4, 2, 'toot'), rakaTap = reaction(2.4, 2, 'hello');
   const hops = others.map(() => reaction(2.4, 1, 'beep'));
+  const COLOURS = [0xff5a8a, 0xffd23a, 0x5ce08a, 0x66c8ff, 0xb07af0, 0xff8a1f];
+  function burst() {
+    sound('sparkle');
+    COLOURS.forEach((tint, i) => sparkle(logo.object.position.x - 1.25 + i * .5, logo.object.position.y + .9 + (i % 2) * .35, logo.object.position.z + .7, tint, 10, { spread: .5, size: .2, life: 1.8 }));
+  }
+  /** Every parcel on its first pallet (or easing there from where a play found it, k 0..1). */
+  function parked(k = 1) {
+    ERRANDS.forEach((errand, i) => {
+      const [x, , z] = errands.at(i, 0).box, from = foundBox[i] ?? [x, .12, z];
+      errands.parcels[i].position.set(lerp(from[0], x, k), lerp(from[1], .12, k), lerp(from[2], z, k));
+    });
+  }
 
   /** The hero at [x, z]; with `carry` the gift pod rides on its plate, raised by `lift`. */
   function drive(carrier, [x, z], { lift = 0, carry = null, turn = 0, yaw = 0, busy = 0, hop = 0 } = {}) {
@@ -156,9 +176,10 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     });
   }
   function calm() {
-    drive(hero, L.stage, { carry: pod }); drive(others[0], HOMES[0]); drive(others[1], HOMES[1]);
-    drive(others[2], HOMES[2]); drive(others[3], HOMES[3]);
-    placeGift(1); stack(4, 0, 1); tobo.set({}); raka.set({}); raka.mood = 'smile'; headings.clear();
+    parked();
+    drive(hero, L.stage, { carry: pod, yaw: yawOf(hero) });
+    others.forEach((robot, i) => drive(robot, HOMES[i], { yaw: yawOf(robot) }));
+    placeGift(1); stack(4, 0, 1); tobo.set({}); raka.set({}); raka.mood = 'smile';
   }
 
   function opening(t, dt) {
@@ -190,22 +211,25 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   function work(n, dt) {
     if (n >= PLAYS[now].end) { play.stop(); return; }
     const I = PLAYS[now];
+    // The errands stop for a game: everyone comes smoothly from where it was.
+    const home = smooth(clamp01(n / .8));
+    parked(home);
+    others.forEach((robot, i) => drive(robot, found[i] ? [lerp(found[i][0], HOMES[i][0], home), lerp(found[i][1], HOMES[i][1], home)] : HOMES[i], { yaw: yawOf(robot) }));
     if (now === 'shelf') { // up, once round, and down
       const lift = smooth(span(n, I.up)) * (1 - smooth(span(n, I.down)));
-      drive(hero, L.stage, { lift, carry: pod, turn: TAU * smooth(span(n, I.turn)), busy: 1 });
+      drive(hero, L.stage, { yaw: yawOf(hero), lift, carry: pod, turn: TAU * smooth(span(n, I.turn)), busy: 1 });
       raka.set({ point: hold(n, [1.4, 4], .6), cheer: hold(n, [5, 6.4], .5) }); tobo.set({ dizzy: hold(n, [2, 4.6], .5) });
       if (play.passed(I.up[0]) || play.passed(I.down[0])) sound('lift');
       if (play.passed(I.turn[0])) sound('servo');
     } else if (now === 'pass') { // beep, beep, after you
-      drive(hero, at(PASS_HERO, n), { yaw: yawOf(hero) }); drive(others[0], at(PASS_R1, n), { yaw: yawOf(others[0]) });
-      face(hero, dt); face(others[0], dt);
+      drive(hero, at(PASS_HERO, n), { yaw: yawOf(hero) }); if (home === 1) drive(others[0], at(PASS_R1, n), { yaw: yawOf(others[0]) });
       raka.set({ wave: hold(n, [4.4, 6.4], .6) }); tobo.set({ wave: hold(n, [4.4, 6.4], .6), cheer: hold(n, [9.4, 10.6], .4) });
       if (play.passed(.3) || play.passed(8)) sound('belt');
       if (play.passed(3.2) || play.passed(3.6)) sound('beep');
     } else { // a star of robots
       const there = n < I.back[0];
-      others.forEach((robot, i) => { drive(robot, there ? along(STAR[i], I.out, n) : along([...STAR[i]].reverse(), I.back, n), { yaw: yawOf(robot) }); face(robot, dt); });
-      drive(hero, L.stage, { lift: hold(n, I.shine, .5), carry: pod, busy: 1 });
+      if (home === 1) others.forEach((robot, i) => { drive(robot, there ? along(STAR[i], I.out, n) : along([...STAR[i]].reverse(), I.back, n), { yaw: yawOf(robot) }); });
+      drive(hero, L.stage, { yaw: yawOf(hero), lift: hold(n, I.shine, .5), carry: pod, busy: 1 });
       if (n > I.shine[0] && n < I.shine[1] && Math.floor(n * 8) > step) {
         step = Math.floor(n * 8);
         const tips = STAR.map(points => points.at(-1)), a = tips[[0, 3, 1, 2][step % 4]], b = tips[[3, 1, 2, 0][step % 4]];
@@ -215,6 +239,7 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
       if (play.passed(I.out[0]) || play.passed(I.back[0])) sound('belt');
       if (play.passed(I.shine[0])) { sound('sparkle'); sound('cheer'); }
     }
+    for (const robot of [hero, ...others]) face(robot, dt); // once a frame, so turns stay gentle
   }
 
   function update(dt) {
@@ -225,23 +250,31 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });
       placeGift(1);
-      others.forEach((robot, i) => drive(robot, HOMES[i], { hop: i === 2 ? .15 * up[i] : .5 * up[i] }));
-      drive(hero, L.stage, { carry: pod });
+      peace += d;
+      others.forEach((robot, i) => { if (!ERRANDS.some(errand => errand.robot === i)) { drive(robot, HOMES[i], { yaw: yawOf(robot), hop: (i === 2 ? .15 : .5) * up[i] }); face(robot, d); } });
+      ERRANDS.forEach(({ robot: i }, k) => {
+        const step = errands.at(k, peace), robot = others[i];
+        drive(robot, step.spot, { yaw: yawOf(robot), busy: step.driving ? 1 : 0, hop: .5 * up[i] }); face(robot, d);
+        errands.parcels[k].position.set(step.box[0], step.box[1] + (step.riding ? .5 * up[i] : 0), step.box[2]);
+      });
+      drive(hero, L.stage, { carry: pod, yaw: yawOf(hero) }); face(hero, d);
     }
     for (const thing of [hero, ...others, tobo, raka, friends, sparkles]) thing.update(d);
   }
   function reset() {
     for (const thing of [clock, play, toboTap, rakaTap, ...hops, hero, ...others, tobo, raka, friends]) thing.reset();
-    sparkles.clear(); next = step = 0; now = PLAYS.order[0]; headings.clear(); calm(); update(0);
+    sparkles.clear(); next = step = 0; peace = 0; found.fill(null); foundBox.fill(null); now = PLAYS.order[0]; headings.clear(); calm(); update(0);
   }
   calm(); stack(4, 0, 0); tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  logo.paste();
   reset();
   return template.complete({ update, reset, music: MUSIC.warehouse, tapTargets: [
     { id: 'robot', object: hero.object, hit: hero.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...others.map((robot, i) => ({ id: `robot-${i + 1}`, object: robot.object, hit: robot.hit, onTap: hops[i].onTap })),
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
+    { id: 'logo-box', object: logo.object, hit: logo.hit, onTap: burst },
     ...friends.targets,
   ].map(toTapTarget) });
 }

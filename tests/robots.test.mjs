@@ -25,6 +25,7 @@ import { FARM_POSE } from '../stories/robots/camera.js';
 import { GLASSHOUSE } from '../stories/robots/farm.js';
 import { BERRIES, BERRY_Z, FARM_INTRO, FARM_LAYOUT as G, FARM_STEPS as GS, GIFT, PICKS, PLAYS as FARM_PLAYS, PLAY_CINEMATICS as FARM_CINEMATICS, RAKA_VIEW as FARM_RAKA, basketSpot, farmGround } from '../stories/robots/farm-scene.js';
 import { BED, PICKER } from '../stories/robots/picker.js';
+import { ERRANDS } from '../stories/robots/errands.js';
 import { AR_DRONE_CYCLE, createDroneAR } from '../stories/robots/ar-drone.js';
 import { DRONE_POSE } from '../stories/robots/camera.js';
 import { CLOUDS, DRONE_INTRO, DRONE_LAYOUT as D, DRONE_STEPS as DS, PLAYS as DRONE_PLAYS, PLAY_CINEMATICS as DRONE_CINEMATICS, RAKA_VIEW as DRONE_RAKA, droneGround } from '../stories/robots/drone-scene.js';
@@ -356,6 +357,24 @@ test('friend: the camera stays near the fox and turns all the way round under th
       }
     }
   }
+});
+
+test('warehouse: the idle robots carry parcels without bumping, and the logo box sparkles', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
+  const robots = ['Hero carrier', 'Robot 1', 'Robot 2', 'Robot 3', 'Robot 4'].map(find), parcels = [1, 2, 3].map(i => find(`Errand parcel ${i}`));
+  const pallets = ERRANDS.flatMap(errand => errand.pallets), moved = new Set();
+  const logo = scene.tapTargets.find(entry => entry.id === 'logo-box'), first = parcels.map(box => box.position.clone());
+  for (let i = 0; i < 60 * 45; i++) {
+    scene.update(1 / 30);
+    if (i === 60 * 20) { scene.tapTargets.find(entry => entry.id === 'robot').onTap({}); logo.onTap({}); }
+    robots.forEach((a, j) => {
+      for (const b of robots.slice(j + 1)) if (a.position.y < .3 && b.position.y < .3) assert.ok(Math.max(Math.abs(a.position.x - b.position.x), Math.abs(a.position.z - b.position.z)) > 1.5, `${a.name} and ${b.name} at ${i}`);
+      if (j) for (const [x, z] of pallets) assert.ok(Math.max(Math.abs(a.position.x - x), Math.abs(a.position.z - z)) > .9, `${a.name} on a pallet at ${i}`);
+    });
+    parcels.forEach((box, j) => { if (box.position.distanceTo(first[j]) > 1) moved.add(j); });
+  }
+  assert.equal(moved.size, 3);
+  loader.unload();
 });
 
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
