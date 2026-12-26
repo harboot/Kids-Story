@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Plok, plok, plok! Di Aceh, para penari Saman duduk berdampingan dan bergerak bersama seperti satu ombak besar. Bisakah Bimo mengikutinya?' },
     bengkulu: { title: 'Bengkulu: Bunga Raksasa',
       text: 'Wah, bunganya besar sekali! Di hutan hujan Bengkulu, bunga Rafflesia mekar di atas tanah. Bunganya cantik, tetapi, ih, baunya busuk sekali!' },
+    bromo: { title: 'Jawa Timur: Matahari Terbit di Bromo',
+      text: 'Brr, dingin sekali di sini! Nara dan Bimo naik kuda melintasi lautan pasir. Matahari terbit di Gunung Bromo, dan awan berubah menjadi emas.' },
   },
 });

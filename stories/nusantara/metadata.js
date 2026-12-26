@@ -13,6 +13,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bengkulu',
   title: 'Bengkulu: The Giant Flower',
   text: 'Wow, what a giant flower! In the rainforest of Bengkulu, the Rafflesia blooms on the ground. It is beautiful, but pee-yew, it smells very bad!',
+}), Object.freeze({
+  id: 'bromo',
+  title: 'East Java: Sunrise at Mount Bromo',
+  text: 'Brr, it is cold up here! Nara and Bimo ride across the sea of sand. The sun rises over Mount Bromo, and the clouds turn to gold.',
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });

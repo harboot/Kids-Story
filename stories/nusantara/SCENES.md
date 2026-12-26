@@ -65,6 +65,14 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
   jumlah anak tangga ganjil (detik.com).
 - Mengetuk dol juga menggerakkan penabuhnya.
 
+### Scene 4: East Java: Sunrise at Mount Bromo (`bromo`)
+
+- Mulai gelap; `bromo.light` 0..1 membuat matahari terbit (langit, lampu, kabut, bintang). Setelah cinematic selalu terang.
+- Nara dan Bimo memakai sarung melawan dingin (`person.sarong`), seperti warga Tengger.
+- `horse.js` — kuda dengan pelana setinggi `SEAT`. Kedua kuda berkeliling di satu lingkaran (`LOOP`) dengan jarak tetap, jadi tidak bertabrakan.
+- `smoke.js` — asap kawah berubah menjadi hati, cincin, atau bintang.
+- `bromo.js` — lautan pasir, Bromo, Batok, Semeru jauh, dinding kaldera, Pura Poten, jip, edelweiss.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, dan AR.
+- Scene 5 sampai 10, halaman penutup, dan AR.

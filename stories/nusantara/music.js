@@ -26,12 +26,21 @@ const DOL = theme(4, [Am, G, Am, C, F, G, Am, Am],
 const RAINFOREST = theme(4, [F, C, G, Am, F, C, G, C],
   '77:2 81 79 | 76:3 72:1 | 74:1.5 76:.5 79:2 | 76:3 -:1 | 81:2 79 77 | 79:1.5 76:.5 72:2 | 74 76 74 71 | 72:4');
 
+// East Java: the bronze of the gamelan under a bamboo flute, five notes to the scale.
+const GENDING = theme(4, [C, C, F, C, G, F, C, C],
+  '72 74 77 74 | 79 77 74:2 | 77 79 81 79 | 77:3 -:1 | 79 81 84 81 | 79 77 74 77 | 79 77 74 72 | 72:3 -:1');
+const SUNRISE = theme(4, [Am, F, C, G, F, C, G, C],
+  '69:2 74:2 | 77:3 74:1 | 79:2 81:2 | 79:4 | 81:2 79 77 | 79:3 74:1 | 77 79 74 72 | 72:4');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
 /** The big dol drums and the quick little tassa. */
 const dol = (level = .34) => ({ instrument: 'bigDrum', level, pan: -.1, hits: [[0, 41], [1, 45, .5, .6], [1.5, 41, .5, .8], [2.5, 45, .5, .7], [3, 41]] });
 const tassa = (level = .16) => ({ instrument: 'gandang', level, pan: .3, hits: [0, 1, 2, 3].flatMap(beat => [[beat, 64, .5, .8], [beat + .5, 67, .5, .5], [beat + .75, 67, .5, .5]]) });
+/** The bronze bars and the small pots that keep them company. */
+const saron = (level = .26) => ({ instrument: 'saron', level, pan: -.3, pattern: [[0, 0, 1], [1, 2, 1, .8], [2, 1, 1, .9], [3, 2, 1, .8]] });
+const kenong = (level = .2) => ({ instrument: 'kenong', level, pan: .4, pattern: [[1.5, 2, .5, .8], [3.5, 1, .5]] });
 /** Clapping hands, and the palms on the thighs in between. */
 const hands = (level = .2) => ({ instrument: 'clap', level, pan: .15, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .7], [3, 60]] });
 const thighs = (level = .2) => ({ instrument: 'gandang', level, pan: -.2, hits: [[0, 48], [.5, 52, .5, .7], [1.5, 48, .5, .8], [3.5, 52, .5, .6]] });
@@ -59,5 +68,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('flute', .5), kecapi(.22), second('strings', .14), bass(.38), dol(.14)),
     play(RAINFOREST, lead('flute', .56), second('strings', .16), { ...ripple('marimba', .22), pan: -.3 }, bass(.4), tassa(.07)),
     play(DOL, lead('sarune', .56), lead('flute', .26, right), dol(), tassa(.18), bass(.42), gong(.26)),
+  ] }),
+  bromo: piece({ beat: .4, sections: [
+    play(GENDING, lead('saron', .6), kenong(), kendang(.16), gong()),
+    play(DOOR, lead('flute', .5), saron(.2), second('strings', .14), bass(.38), gong(.24)),
+    play(SUNRISE, lead('sulim', .56), second('choir', .16), ripple('gender', .2), bass(.4), gong(.28)),
+    play(GENDING, lead('saron', .56), lead('flute', .28, right), kenong(.24), kendang(.2), bass(.42), gong()),
   ] }),
 });

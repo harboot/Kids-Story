@@ -41,6 +41,11 @@ export const SOUNDS = Object.freeze({
   elephant: [tone(62, 79, .3, .026, 0, .04), tone(79, 74, .55, .028, .28, .02), noise(80, 70, .6, .012, .3, 1, .05), noise(74, 60, .7, .018, 1, .8, .1)],
   siamang: [0, .3, .6, .85, 1.05, 1.25].map((at, i) => tone(i % 2 ? 72 : 60, i % 2 ? 81 : 63, i % 2 ? .24 : .16, .026, at, .02)),
   hornbill: [0, .28, .56].flatMap(at => [tone(64, 60, .16, .024, at, .01), tone(71, 67, .16, .012, at, .01)]),
+  // Bromo: a shiver, hooves on sand, the sun coming up and the horns of the jeeps.
+  brr: Array.from({ length: 10 }, (_, i) => tone(78 - i % 2 * 3, 76 - i % 2 * 3, .07, .02, i * .08, .01)),
+  hooves: Array.from({ length: 10 }, (_, i) => noise(i % 2 ? 62 : 57, 46, .06, .024, i * .2 + (i % 2) * .03, 1.8, .003)),
+  dawn: [...bell([60, 64, 67, 72, 76, 79], .018, { step: .28, duration: 1.1 }), noise(66, 84, 1.8, .008, 0, .8, .8)],
+  honk: [0, .3].flatMap(at => [tone(67, 67, .2, .02, at, .01), tone(71, 71, .2, .016, at, .01)]),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],
