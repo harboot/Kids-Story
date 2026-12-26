@@ -15,7 +15,7 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 
 ## Tokoh
 
-- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, matteo, prior, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
+- `people.js`: `createPerson` (leonardo, painter = Leonardo remaja, apprentice = Leonardo muda, verrocchio, lorenzo, marco, nina, maestro = Leonardo dewasa, paolo, matteo, prior, lisa, musician, jester, piero = ayah, antonio = kakek, francesco = paman), saluran pose di `POSES`.
   Orang dewasa lebih tinggi dari Leonardo (pengecualian ukuran, `scenery` di tes).
 - `rico.js`: Rico, kadal kecil rekaan, ada di setiap scene (`look`, `hop`, `copy`).
 
@@ -64,6 +64,11 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - Ruang kerja malam di Milan; bulan di jendela (lubang asli di dinding). Huruf "ABC" terbalik di buku, benar di cermin (tanpa bahasa). Alasan: ia kidal, bukan kode rahasia.
 - `study.js` (`createStudy`, `createNotebook`: `written`, `read`; `createStudyFriends`).
 
+### Scene 8: The Smiling Lady (`smile`)
+
+- Loggia di Florence, sekitar 1503: Lisa duduk, pemain lute, pelawak; musik dan pelawak dari Vasari. Potret rancangan sendiri, bukan salinan.
+- `loggia.js`, `portrait.js` (`painted`, `smile`). Lisa `seated`, tangan terlipat (`draw` .7).
+
 ## Belum dikerjakan
 
-- Scene 8 sampai 10, halaman Cerita Lengkap, dan AR.
+- Scene 9 sampai 10, halaman Cerita Lengkap, dan AR.
