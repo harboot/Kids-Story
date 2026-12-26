@@ -17,18 +17,34 @@ const BULK = [['bed', 2.4, 1.9], ['clock', .8, 2.2], ['fish', .7, 2.1], ['cat', 
 export const homeGround = (x, z) => BULK.reduce((top, [id, r, height]) => (Math.hypot(x - HOME_PLACES[id][0], z - HOME_PLACES[id][1]) < r ? Math.max(top, height) : top), Math.abs(x) > ROOM.half - .5 || z < ROOM.back + .8 ? ROOM.height : 0);
 const INK = 0x33211c, WHITE = 0xfffaf0, WOOD = 0xc08a58, DARK = 0x8a5a38, RED = 0xf2705a, GOLD = 0xffd24a, BLUE = 0x58b4d8, PINK = 0xff8fb4;
 
-export function createBedroomFriends(THREE, scene, kit, { sound = () => {} } = {}) {
+export function createBedroomFriends(THREE, scene, kit, { sound = () => {}, night = false } = {}) { // night: scene 10, with a moon and an owl
   const { mesh, matte } = kit, own = shapesOf(THREE, kit), P = HOME_PLACES, set = createPropSet(THREE, scene, sound), flat = color => new THREE.MeshBasicMaterial({ color, fog: false });
   // Set by the scene: how high the sun is (0..1), the crowing rooster, somebody under the blanket
   // (0..1, and where), and whether the pillow is on the bed.
-  const state = { sun: 1, crow: 0, lump: 0, lumpAt: 0, pillow: true };
+  const state = { sun: night ? 0 : 1, crow: 0, lump: 0, lumpAt: 0, pillow: true };
   const eyes = (ball, x, y, z, r) => { for (const s of [-1, 1]) { ball(INK, s * x, y, z, r, r * 1.2, r * .7); ball(0xffffff, s * x - r * .25, y + r * .4, z + r * .6, r * .32); } };
 
   // The morning sky and the sunbeam on the floor follow the sun.
-  const dawn = new THREE.Color(0xff9a6a), day = new THREE.Color(0xa8e0ff), sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), flat(0xa8e0ff)); sky.name = 'Morning sky'; sky.position.set(-1, 5, -18); scene.add(sky);
-  const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .3, depthWrite: false })); beam.name = 'Sunbeam'; beam.position.set(-1.1, .062, -3.2); beam.scale.set(4, 1, 3.6); scene.add(beam);
-  const clouds = [[-6, 6.4, 1.1], [2.4, 7.4, .9], [7, 5.4, 1.2]].map(([x, y, size]) => { const one = addGroup(THREE, scene, 'Sky cloud', x, y, -16.5); for (const [d, up, r] of [[-1, 0, .7], [0, .25, 1], [1, 0, .75]]) mesh(kit.round, flat(0xfff4ec), d * size, up * size, 0, r * size, r * .6 * size, .1, one); return { one, x }; });
+  const dawn = new THREE.Color(night ? 0x26306a : 0xff9a6a), day = new THREE.Color(0xa8e0ff), sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), flat(0xa8e0ff)); sky.name = 'Morning sky'; sky.position.set(-1, 5, -18); scene.add(sky);
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: night ? 0xc8d8ff : 0xfff0b0, transparent: true, opacity: .3, depthWrite: false })); beam.name = 'Sunbeam'; beam.position.set(-1.1, .062, -3.2); beam.scale.set(4, 1, 3.6); scene.add(beam);
+  const clouds = [[-6, 6.4, 1.1], [2.4, 7.4, .9], [7, 5.4, 1.2]].map(([x, y, size]) => { const one = addGroup(THREE, scene, 'Sky cloud', x, y, -16.5); for (const [d, up, r] of [[-1, 0, .7], [0, .25, 1], [1, 0, .75]]) mesh(kit.round, flat(night ? 0x56649c : 0xfff4ec), d * size, up * size, 0, r * size, r * .6 * size, .1, one); return { one, x }; });
 
+  if (night) {
+    // A sleepy crescent moon with stars round it.
+    set.prop('moon', 'Moon', P.sun, 0, { y: 3.6, radius: 1.9 }, 'shine', object => {
+      const moon = addGroup(THREE, object, 'Moon face', 0, 3.6, 0), glow = flat(0xfff0b8), dark = flat(0x8a7a4a), stars = addGroup(THREE, object, 'Moon stars', 0, 3.6, -.1);
+      mesh(new THREE.CircleGeometry(1.1, 32), glow, 0, 0, 0, 1, 1, 1, moon); mesh(new THREE.CircleGeometry(.9, 32), flat(0x26306a), .55, .3, .01, 1, 1, 1, moon); mesh(new THREE.TorusGeometry(.14, .03, 6, 14, Math.PI).rotateZ(Math.PI), dark, -.55, .05, .02, 1, 1, 1, moon); mesh(new THREE.CircleGeometry(.12, 14), flat(0xffc88a), -.62, -.28, .02, 1, .7, 1, moon);
+      const twinkle = [[-2.4, .9], [-1.7, -1.3], [1.9, 1.1], [2.6, -.6], [.9, 2], [-.6, 1.9], [3.4, 1.7]].map(([x, y]) => { const star = addGroup(THREE, stars, 'Night star', x, y, 0); mesh(new THREE.OctahedronGeometry(.17, 0), flat(0xfff6d0), 0, 0, 0, 1, 1.3, .4, star); return star; });
+      return (k, t, phase) => { moon.rotation.z = .1 * Math.sin(t * .5) + .25 * k * Math.sin(phase * .4); moon.scale.setScalar(1 + .2 * k); beam.material.opacity = .14 + .2 * k; sky.material.color.copy(dawn); twinkle.forEach((star, i) => { star.scale.setScalar(.8 + .25 * Math.sin(t * 2.2 + i * 1.7) + .7 * k * Math.sin(phase * .6 + i) ** 2); }); };
+    });
+    // An owl on the fence, who is awake when everyone else is not.
+    set.prop('owl', 'Night owl', P.rooster, 0, { y: 2.45, radius: .9 }, 'hoot', object => {
+      const bird = addGroup(THREE, object, 'Owl body', 0, 1.85, .05), { ball, cone, pipe } = own(bird); ball(0x8a6a58, 0, .45, 0, .36, .44, .32); ball(0xe8d8c0, 0, .36, .18, .25, .3, .2); for (const s of [-1, 1]) { cone(0x8a6a58, s * .22, .98, 0, .09, .2, 5); ball(WHITE, s * .14, .7, .26, .13, .13, .06); pipe(GOLD, s * .12, .02, .05, .03, .03, .14, 5); }
+      const eyelids = [-1, 1].map(s => { const eye = addGroup(THREE, bird, 'Owl eye', s * .14, .7, .33); own(eye).ball(INK, 0, 0, 0, .065, .065, .03); own(eye).ball(WHITE, -.02, .025, .03, .02); return eye; }); cone(GOLD, 0, .58, .34, .05, .12, 5).rotation.x = Math.PI;
+      const wings = [-1, 1].map(s => { const wing = addGroup(THREE, bird, 'Owl wing', s * .32, .62, 0); own(wing).ball(0x6a4c3c, s * .04, -.2, 0, .08, .26, .24); return { wing, s }; });
+      return (k, t, phase) => { bird.position.y = 1.85 + .2 * k * Math.sin(phase * .6) ** 2; bird.rotation.z = .12 * k * Math.sin(phase * .5); for (const { wing, s } of wings) wing.rotation.z = s * k * (.8 + .4 * Math.sin(phase)); const blink = (t % 3.7) > 3.5 ? .15 : 1; for (const eye of eyelids) eye.scale.y = blink; };
+    });
+  } else {
   set.prop('sun', 'Sun', P.sun, 0, { y: 0, radius: 1.9 }, 'sun', object => {
     const face = addGroup(THREE, object, 'Sun face'), rays = addGroup(THREE, object, 'Sun rays', 0, 0, -.1), glow = flat(0xffc83a), dark = flat(0x9a5a20), blush = flat(0xff9a5a);
     mesh(new THREE.CircleGeometry(1.15, 32), glow, 0, 0, 0, 1, 1, 1, face); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(new THREE.CircleGeometry(.3, 3), flat(0xffe07a), Math.sin(a) * 1.5, Math.cos(a) * 1.5, 0, 1, 1, 1, rays).rotation.z = Math.PI / 2 - a; }
@@ -48,6 +64,8 @@ export function createBedroomFriends(THREE, scene, kit, { sound = () => {} } = {
     const wings = [-1, 1].map(s => { const wing = addGroup(THREE, bird, 'Rooster wing', s * .28, .56, 0); own(wing).ball(0xb84a2e, s * .04, -.14, -.05, .06, .2, .28); return { wing, s }; });
     return (k, t, phase) => { const crow = Math.max(k, state.crow); bird.position.y = 1.85 + .12 * crow; bird.rotation.x = -.22 * crow; head.rotation.x = -.45 * crow + .08 * Math.sin(t * 1.4) * (1 - crow); head.scale.y = 1 + .3 * crow; for (const { wing, s } of wings) wing.rotation.z = s * (.5 + .4 * Math.sin(phase)) * crow; };
   });
+
+  }
 
   // The bed: mattress, pillow, and a lump when somebody hides under the blanket.
   const lump = addGroup(THREE, scene, 'Blanket lump', 4, BED.top, P.bed[1]); { const { ball } = own(lump); ball(QUILT[0], 0, 0, 0, .95, .85, .92); for (let i = 0; i < 9; i++) { const a = i * 2.4, up = .15 + .75 * i / 9, r = Math.sqrt(1 - up * up); ball(QUILT[1 + i % 3], Math.sin(a) * r * .86, up * .78, Math.cos(a) * r * .84, .22, .17, .22); } }
@@ -141,5 +159,5 @@ export function createBedroomFriends(THREE, scene, kit, { sound = () => {} } = {
   const drift = dt => { clock += dt; for (let i = 0; i < 26; i++) { const u = (clock * .03 + i / 26) % 1; dust.put(i, [-3 + 3.8 * ((i * 7) % 26) / 26 + .2 * Math.sin(clock * .4 + i), .4 + 3.4 * u, -4.9 + 3.4 * ((i * 11) % 26) / 26], Math.max(.0001, .028 * Math.sin(Math.PI * u) * state.sun)); } };
   drift(0);
   return { state, targets: set.targets, update(dt) { set.update(dt); drift(dt); },
-    reset() { Object.assign(state, { sun: 1, crow: 0, lump: 0, lumpAt: 0, pillow: true }); clock = 0; set.reset(); } };
+    reset() { Object.assign(state, { sun: night ? 0 : 1, crow: 0, lump: 0, lumpAt: 0, pillow: true }); clock = 0; set.reset(); } };
 }

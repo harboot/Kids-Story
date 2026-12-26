@@ -56,6 +56,10 @@ const SASANDO = theme(4, [C, Am, F, G, C, Am, G, C],
 const AMBON = theme(4, [F, C, G, C, F, C, G, C],
   '77 81 84 81 | 79:2 76 72 | 74 77 79 83 | 84:3 -:1 | 81:1.5 84:.5 81 77 | 79 76 72 76 | 74:1.5 76:.5 77 74 | 72:3 -:1');
 
+// Southwest Papua: a gentle beach song over the tifa, with mandolins and a choir.
+const AMPAT = theme(4, [C, G, Am, F, C, G, F, C],
+  '72:1.5 76:.5 79 76 | 74:2 71 74 | 72:1.5 76:.5 81 79 | 77:3 -:1 | 76 79 84 83 | 83:1.5 79:.5 74:2 | 81 79 77 74 | 72:3 -:1');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
@@ -132,5 +136,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('flute', .46), kenong(.2), second('strings', .14), bass(.38)),
     play(SENJA, lead('strings', .34), second('choir', .16), ripple('marimba', .18), bass(.4), gong(.24)),
     play(AMBON, lead('marimba', .52), lead('sulim', .34, right), kenong(.2), dol(.3), tassa(), bass(.42), gong()),
+  ] }),
+  papua: piece({ beat: .44, sections: [
+    play(AMPAT, lead('mandolin', .58), bass(.34), dol(.2)),
+    play(DOOR, lead('flute', .46), ripple('harp', .2), second('strings', .14), bass(.38)),
+    play(SENJA, lead('strings', .34), second('choir', .18), ripple('mandolin', .16), bass(.4), gong(.24)),
+    play(AMPAT, lead('choir', .4), lead('mandolin', .4, right), dol(.28), tassa(.1), bass(.42), gong()),
   ] }),
 });

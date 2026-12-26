@@ -101,6 +101,12 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 - Buah pala terbelah menunjukkan biji berselaput merah (fuli); cengkih adalah kuncup bunga yang dijemur; kora-kora adalah perahu dayung panjang berpenabuh tifa.
 - `korakora.js` — pendayung dibuat instanced (`row`). `nutmeg.js` — `open`, `smell`. `spiceisle.js` — pohon, rempah, benteng, `jump` (ikan).
 
+### Scene 10: Southwest Papua: The Magic Sea (`papua`)
+
+- Raja Ampat: pulau karst, terumbu karang, pari manta (memakan plankton, tidak menyengat), cenderawasih, tas noken. Penutup: sepuluh ukiran pintu menyala, pintu terbuka ke rumah di Jawa Barat.
+- `manta.js` — pari manta. `lagoon.js` — laut (dasar `LAGOON.bed`, kamera boleh di bawah air), `night`, `falling`. Anak yang berenang adalah figur kedua di `papua-scene.js`.
+
 ## Belum dikerjakan
 
-- Scene 10 sampai 10, halaman penutup, dan AR.
+- Cerita Lengkap (halaman penutup) dan AR, saat pengguna meminta.
+
