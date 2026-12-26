@@ -30,6 +30,7 @@ import { metadata as armstrong } from './armstrong/metadata.js';
 import { metadata as goodHabits } from './good-habits/metadata.js';
 import { metadata as nusantara } from './nusantara/metadata.js';
 import { metadata as edison } from './edison/metadata.js';
+import { metadata as robots } from './robots/metadata.js';
 
 // Static story metadata, readable without building any scene.
 export const storyMetadata = {
@@ -63,4 +64,5 @@ export const storyMetadata = {
   [goodHabits.id]: { ...goodHabits, category: 'learning' },
   [nusantara.id]: { ...nusantara, category: 'learning' },
   [edison.id]: { ...edison, category: 'people' },
+  [robots.id]: { ...robots, category: 'learning' },
 };
