@@ -25,5 +25,8 @@
 ### Scene 5: The Invention Factory (`menlo`)
 - `lab.js` (ruangan, meja gambar `createPlanTable`: `draw`, mesin bubut `createLathe`: `turn`, `light` lampu). Dash masih bayi (lahir 1876). Organ pipa sengaja tidak ada (baru datang sesudahnya).
 
+### Scene 6: The Talking Machine (`phonograph`)
+- `lab.js` dengan `day: true` (salju, tanpa bekal); `phonograph.js` (mesin: `crank`, `talk`; anak domba rekaan). Kalimat "Mary had a little lamb" tetap bahasa Inggris di teks Indonesia.
+
 ## Belum dikerjakan
-- Scene 6 sampai 10, Cerita Lengkap, dan AR.
+- Scene 7 sampai 10, Cerita Lengkap, dan AR.

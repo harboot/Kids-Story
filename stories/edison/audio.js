@@ -39,6 +39,10 @@ export const SOUNDS = Object.freeze({
   chime: bell([79, 83, 86, 91], .02, { step: .22, duration: .8 }),
   lamp: [noise(78, 90, .3, .02, 0, 1, .05), ...bell([81, 88], .018, { step: .15, duration: .5 })],
   scratch: [0, .22, .4, .72].map((at, i) => noise(82 + i * 2, 78, .13, .018, at, 2.4, .01)),
+  // "Mary had a little lamb": spoken into the machine, then given back thin and crackly.
+  lamb: [76, 74, 72, 74, 76, 76, 76].map((note, i) => tone(note, note, i === 6 ? .5 : .24, .03, i * .28, .02)),
+  playback: [76, 74, 72, 74, 76, 76, 76].flatMap((note, i) => [tone(note + 12, note + 11.7, i === 6 ? .5 : .22, .02, i * .28, .01), noise(88, 82, .12, .008, i * .28, 2, .01)]),
+  baa: [0, .45].flatMap(at => [tone(71, 70, .09, .028, at, .02), tone(70, 71, .09, .028, at + .09, .01), tone(71, 67, .18, .026, at + .18, .01)]),
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

@@ -36,6 +36,12 @@ const WORKSHOP = theme(3, [D, G, D, Am, D, G, Am, D],
 const MIDNIGHT = theme(3, [G, Em, C, D, G, Em, Am, D],
   '83:2 86 | 88:2 83 | 84 88 91 | 86:3 | 79:.5 83:.5 86 83 | 79:.5 83:.5 88 83 | 81 84 88 | 86:3');
 
+// A snowy morning: a music-box tune that answers itself, as the machine does.
+const ECHO = theme(3, [C, C, G, C, Am, C, G, C],
+  '76 74 72 | 76 76 76 | 74 74 74 | 76 79 79 | 81 79 76 | 84:2 79 | 77 74 71 | 72:3');
+const WONDER = theme(3, [G, Em, C, D, G, C, D, G],
+  '83:2 86 | 88:3 | 84:2 88 | 86:3 | 91 86 83 | 84 88 91 | 90 86 81 | 79:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -81,5 +87,14 @@ export const MUSIC = Object.freeze({
     play(WORKSHOP, lead('mandolin', .46), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.48)),
     play(MIDNIGHT, lead('whistle', .34), second('accordion', .14), oomPah3('guitar', .26), bass3(.44)),
     play(WORKSHOP, lead('accordion', .36), oomPah3('guitar', .28), bass3(.5), tambourine3(.09)),
+  ] }),
+  phonograph: piece({ beat: .33, sections: [
+    play(ECHO, lead('musicBox', .48), oomPah3('pizzicato', .28), bass3(.4)),
+    play(ECHO, lead('clarinet', .4), oomPah3('guitar', .26), bass3(.44)),
+    play(WONDER, lead('glockenspiel', .3), oomPah3('guitar', .22), pad(.1), bass3(.4)),
+    play(WONDER, lead('whistle', .36), second('clarinet', .14), oomPah3('mandolin', .22), bass3(.44)),
+    play(ECHO, lead('fiddle', .42), second('accordion', .14), oomPah3('guitar', .28), bass3(.48), tambourine3(.07)),
+    play(WONDER, lead('accordion', .36), lead('glockenspiel', .12, { pan: .35 }), oomPah3('pizzicato', .3), bass3(.46)),
+    play(ECHO, lead('mandolin', .46), lead('whistle', .18, { pan: .3 }), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
   ] }),
 });

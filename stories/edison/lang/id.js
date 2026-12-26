@@ -13,5 +13,7 @@ export default Object.freeze({
       text: 'Sebuah gerbong meluncur, jadi Al berlari dan menyelamatkan Jimmie kecil. Ayah Jimmie berterima kasih dan mengajarinya telegraf. Tik, tik!' },
     menlo: { title: 'Pabrik Penemuan',
       text: 'Thomas dewasa membangun tempat khusus untuk menemukan hal baru. Timnya bekerja bersamanya, kadang sampai pagi.' },
+    phonograph: { title: 'Mesin yang Bisa Bicara',
+      text: 'Thomas memutar engkol dan berkata, “Mary had a little lamb.” Lalu mesin itu mengulanginya!' },
   },
 });
