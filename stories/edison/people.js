@@ -28,6 +28,10 @@ export const LOOKS = Object.freeze({
   newsboy: { name: 'Al', kind: 'boy', height: 1.98, headSize: 1.32, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x6a4a34, socks: 0x6a4a34, braces: 0x4a2e1e, tie: 0xc2463a, cap: 0x4a5a78, reactions: ['wave', 'cheer', 'think'] },
   gentleman: { name: 'Gentleman', kind: 'man', height: 2.24, headSize: 1.18, skin: '#c98e66', hair: '#241814', hairStyle: 'short', eyes: '#3a2418', beard: '#3a2a22', top: 0x3a4a78, bottom: 0x2e3450, vest: 0xc89a4a, tie: 0x8a3a34, hat: 0x2e2a2c, reactions: ['wave', 'think'] },
   lady: { name: 'Lady', kind: 'woman', height: 2.06, headSize: 1.18, skin: '#f0c0a0', hair: '#8a4a2a', hairStyle: 'bun', eyes: '#4a7a5a', top: 0x3f7a6a, bottom: 0x2e5a4e, hat: 0xf0dca8, tie: 0xb84a6a, reactions: ['wave', 'heart', 'clap'] },
+  // Scene 4, August 1862, Mount Clemens: Al is fifteen; the station master and his little boy.
+  rescuer: { name: 'Al', kind: 'boy', height: 2.08, headSize: 1.26, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x3f4a68, socks: 0x3f4a68, braces: 0x8a4a2e, tie: 0x3f7a6a, cap: 0x7a5a3a, reactions: ['wave', 'cheer', 'think'] },
+  stationmaster: { name: 'Station master', kind: 'man', height: 2.3, headSize: 1.18, skin: '#eab695', hair: '#8a4f2a', hairStyle: 'short', eyes: '#3a5a6a', beard: '#8a5a32', top: 0x2f3a5a, bottom: 0x2a3048, vest: 0x9a3a34, tie: 0x1e2434, cap: 0x2f4a7a, reactions: ['wave', 'clap', 'think'] },
+  jimmie: { name: 'Jimmie', kind: 'boy', height: 1.42, headSize: 1.55, skin: '#f6ccac', hair: '#e0b060', hairStyle: 'short', eyes: '#4a80b0', top: 0xe8b04a, bottom: 0xc8483a, socks: 0xc8483a, braces: 0x3f6a9a, tie: 0x3f6a9a, reactions: ['wave', 'cheer'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 

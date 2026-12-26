@@ -28,6 +28,11 @@ export const SOUNDS = Object.freeze({
   whistle: [0, .7].flatMap(at => [tone(77, 79, .5, .02, at, .06), tone(81, 83, .5, .016, at, .06), noise(82, 86, .5, .01, at, .8, .06)]),
   press: [0, .55].flatMap(at => [noise(48, 40, .14, .032, at, 2, .006), tone(43, 38, .16, .03, at + .02, .01), noise(84, 74, .16, .014, at + .2, 1.2, .02)]),
   coin: [tone(96, 96, .1, .026, 0, .003), tone(101, 101, .35, .02, .09, .003)],
+  bell: [0, .3, .6, .9].map(at => tone(91, 91, .4, .022, at, .003)),
+  run: Array.from({ length: 10 }, (_, i) => noise(i % 2 ? 60 : 57, 48, .06, .022, i * .15, 1.8, .004)),
+  hop: [0, .14].map(at => tone(72, 80, .14, .022, at, .01)),
+  tik: [0, .16, .42, .72, .88, 1.04].map((at, i) => tone(88, 88, i === 2 ? .2 : .07, .024, at, .003)),
+  phew: [noise(84, 68, .8, .018, 0, 1, .02), ...bell([72, 76, 79], .02, { step: .14, duration: .6 })],
 });
 
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
