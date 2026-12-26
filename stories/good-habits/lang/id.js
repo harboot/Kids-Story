@@ -15,5 +15,7 @@ export default Object.freeze({
       text: 'Semua ingin meluncur! Satu per satu mereka antre. Sekarang giliran Momo, wiii!' },
     river: { title: 'Sungai Kecil yang Bersih',
       text: 'Wusss, bungkusnya terbang! Momo menangkapnya dan memasukkannya ke tempat sampah. Ikan-ikan kecil bersorak.' },
+    wash: { title: 'Tangan Berbusa',
+      text: 'Tangan penuh lumpur! Gosok sabun ke sela-sela jari, lalu bilas. Sekarang kita siap makan.' },
   },
 });

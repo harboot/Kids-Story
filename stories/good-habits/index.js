@@ -6,6 +6,7 @@ import { metadata } from './metadata.js';
 import { createMorningScene } from './morning-scene.js';
 import { createRiverScene } from './river-scene.js';
 import { createTurnScene } from './turn-scene.js';
+import { createWashScene } from './wash-scene.js';
 
 export default {
   ...metadata,
@@ -18,6 +19,7 @@ export default {
       { id: 'magic-words', build: createMagicScene },
       { id: 'my-turn', build: createTurnScene },
       { id: 'river', build: createRiverScene },
+      { id: 'wash', build: createWashScene },
     ] };
   },
 };

@@ -15,10 +15,12 @@ import { TURN_INTRO, TURN_LAYOUT as UL, TURN_POSE, TURN_STEPS as US, GAMES, GAME
 import { PLAYGROUND } from '../stories/good-habits/playground.js';
 import { PLAYS, PLAY_CINEMATICS, RIVER_INTRO, RIVER_LAYOUT as VL, RIVER_POSE, RIVER_STEPS as VS, riverGround } from '../stories/good-habits/river-scene.js';
 import { RIVER } from '../stories/good-habits/river.js';
+import { WASH_GAMES, WASH_GAME_CINEMATICS, WASH_INTRO, WASH_LAYOUT as HL, WASH_POSE, WASH_STEPS as HS, washGround } from '../stories/good-habits/wash-scene.js';
+import { GARDEN } from '../stories/good-habits/garden.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush)$/ });
+checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon)$/ });
 checkMergeSafety(story);
 for (const { id } of story.scenes) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
@@ -252,6 +254,34 @@ test('river: paper into the bin, sorting, and the leaping fish take turns', () =
     const open = [false, false, false]; let high = 0, bow = false; for (let i = 0; i < PLAYS[name].end * 10 - 5; i++) { b.run(.1); lids.forEach((lid, n) => { open[n] ||= lid.rotation.x < -.8; }); high = Math.max(high, momo.position.y); bow ||= b.find('Rainbow').visible; if (i === 40) assert.equal(hero.cinematic(), null); }
     assert.deepEqual(open, { paper: [true, false, false], sort: [true, true, true], fish: [false, false, false] }[name]); assert.equal(high > .7, name === 'fish'); assert.equal(bow, name === 'fish');
     b.run(1); assert.ok(momo.position.length() < .01 && kept.every(({ visible }) => visible) && !b.find('Litter paper 2').visible && !b.find('Rainbow').visible);
+  }
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`wash: the cameras stay clear in the garden (scale ${scale})`, () => {
+  for (const plan of [WASH_INTRO, ...Object.values(WASH_GAME_CINEMATICS)]) assertCameraClear(plan, washGround, GARDEN.front + 5, scale, WASH_POSE);
+});
+
+test('wash: mud, water, soap, rinse, and only then the melon and the seventh flower; twice', () => {
+  const b = open(6), momo = b.find('Momo'), mud = b.find('Momo mud'), suds = b.find('Momo suds'), jet = b.find('Water jet'), melon = b.find('Melon slice');
+  for (let play = 0; play < 2; play++) {
+    const first = {}; for (let i = 0; i < HS.settle * 60 + 6; i++) { b.scene.update(1 / 60); for (const [name, thing] of Object.entries({ jet, suds, melon })) if (thing.visible) first[name] ??= i / 60; if (melon.visible) assert.ok(!mud.visible && !suds.visible, 'he eats with clean hands'); if (i === 180) assert.ok(mud.visible && mud.scale.x > .9); }
+    assert.ok(first.jet < first.suds && first.suds < first.melon, JSON.stringify(first)); assert.ok(momo.position.length() < .02 && !mud.visible && !suds.visible && !jet.visible && !melon.visible);
+    assert.ok(b.find('Momo flower 7').visible && !b.find('Momo flower 8').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('wash: foam gloves, bubble animals and clapping with Kirana take turns', () => {
+  const b = open(6), hero = b.target('momo'), momo = b.find('Momo'), suds = b.find('Momo suds'), kirana = b.find('Kirana'), animals = [1, 2, 3].map(n => b.find(`Bubble animal ${n}`));
+  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.run(HS.settle + 1);
+  for (const name of [...WASH_GAMES.order, WASH_GAMES.order[0]]) {
+    assert.equal(hero.cinematic(), WASH_GAME_CINEMATICS[name]); hero.onTap({});
+    let foam = 0, near = 9; const seen = new Set(); for (let i = 0; i < WASH_GAMES[name].end * 10 - 5; i++) { b.run(.1); if (suds.visible) foam = Math.max(foam, suds.scale.x); near = Math.min(near, kirana.position.x); animals.forEach((one, n) => { if (one.visible) seen.add(n); }); if (i === 40) assert.equal(hero.cinematic(), null); }
+    assert.equal(foam > 1.7, name === 'gloves'); assert.equal(seen.size, name === 'animals' ? 3 : 0); assert.equal(near < HL.kirana.x - .2, name === 'clap');
+    b.run(1); assert.ok(momo.position.length() < .01 && !suds.visible && animals.every(({ visible }) => !visible) && Math.abs(kirana.position.x - HL.kirana.x) < .02);
   }
   b.loader.unload();
 });
