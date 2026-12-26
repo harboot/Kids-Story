@@ -13,6 +13,7 @@ import { createDrone } from './drone.js';
 import { createFestivalFriends } from './festival-friends.js';
 import { SCREENS, STAGE, createFestival } from './festival.js';
 import { createFox } from './fox.js';
+import { createNeon } from './neon.js';
 import { FAR } from '../../core/outside.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -45,14 +46,14 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const FESTIVAL_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [0, 2.6, -3], angle: 0, distance: 11, height: 2.4 }, // the lights come on
-    { t: 1.8, look: [-.6, 1.6, -2], angle: .1, distance: 8, height: 2 },
-    { t: 3.6, look: [-.6, 1.6, -.8], angle: .3, distance: 6.2, height: 1.4 }, // wobble
-    { t: 5, look: [.4, 1.3, .3], angle: -.15, distance: 6.6, height: 2 }, // dance with me
-    { t: 7.4, look: [0, 1.8, -1.6], angle: 0, distance: 12.4, height: 4 }, // all the robots
-    { t: 9.8, look: [0, 1.6, -1], angle: .15, distance: 11.4, height: 3.6 },
-    { t: 11.6, look: [1.9, 1.2, 1.5], angle: -.1, distance: 5.4, height: 2 }, // a hug
-    { t: 12.6, look: [1.9, 1.2, 1.5], angle: -.15, distance: 5.6, height: 2.1 },
+    { t: 0, look: [0, 2.6, -3], angle: 0, distance: 9.3, height: 2.4 }, // the lights come on
+    { t: 1.8, look: [-.6, 1.6, -2], angle: .1, distance: 6.8, height: 2 },
+    { t: 3.6, look: [-.6, 1.6, -.8], angle: .3, distance: 5.3, height: 1.4 }, // wobble
+    { t: 5, look: [.4, 1.3, .3], angle: -.15, distance: 5.6, height: 2 }, // dance with me
+    { t: 7.4, look: [0, 1.8, -1.6], angle: 0, distance: 10.5, height: 4 }, // all the robots
+    { t: 9.8, look: [0, 1.6, -1], angle: .15, distance: 9.7, height: 3.6 },
+    { t: 11.6, look: [1.9, 1.2, 1.5], angle: -.1, distance: 4.6, height: 2 }, // a hug
+    { t: 12.6, look: [1.9, 1.2, 1.5], angle: -.15, distance: 4.8, height: 2.1 },
   ],
 });
 /** The nine friends: where each stands, how big, and when it arrives. */
@@ -65,11 +66,12 @@ const RING = .75;
 const circle = { at(s, out = [0, 0, 0]) { const a = s / RING; out[0] = Math.sin(a) * RING; out[1] = .2; out[2] = Math.cos(a) * RING; return out; } };
 
 export function createFestivalScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, framing: { far: FAR }, orbitGround: festivalGround, renderScene: scene, intro: FESTIVAL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: festivalGround, renderScene: scene, intro: FESTIVAL_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x141a3a, hemisphere: [0xe8e0ff, 0x6a5878, 2.2], sun: { color: 0xfff0d8, intensity: 1.8, position: [-3, 9, 7] } });
   const sound = createStorySound(audio);
   createFestival(THREE, scene, kit);
+  const neon = createNeon(THREE, scene, kit, STAGE);
   const friends = createFestivalFriends(THREE, scene, kit, { sound });
   // Spotlights from above, and the lamps of the string, which twinkle.
   const cone = new THREE.ConeGeometry(1.3, 6, 20, 1, true);
@@ -206,10 +208,10 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
     guests(groove, d);
     light(clock.settled ? 1 : smooth(span(t, S.lights)));
     lamps.forEach(({ m, tint }, i) => m.color.set(tint).multiplyScalar(.7 + .3 * Math.sin(time * 4 + i * 1.7)));
-    for (const thing of [walker, tobo, raka, vacuum, arm, carrier, farm, drone, fox, rov, snake, rover, friends, sparkles]) thing.update(d);
+    for (const thing of [walker, tobo, raka, vacuum, arm, carrier, farm, drone, fox, rov, snake, rover, friends, sparkles, neon]) thing.update(d);
   }
   function reset() {
-    for (const thing of [clock, play, toboTap, rakaTap, walker, tobo, raka, vacuum, farm, drone, fox, rov, snake, rover, carrier, friends]) thing.reset?.();
+    for (const thing of [clock, play, toboTap, rakaTap, walker, tobo, raka, vacuum, farm, drone, fox, rov, snake, rover, carrier, friends, neon]) thing.reset?.();
     sparkles.clear(); next = time = turn = slither = 0; now = PLAYS.order[0]; arm.rest(); calm(); update(0);
   }
   calm(); arm.rest(); guests(1, 0); light(1); walker.update(0); tobo.update(0); raka.update(0);

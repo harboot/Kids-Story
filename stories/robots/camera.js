@@ -16,5 +16,5 @@ export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.2, 4, 6.2]),
 export const RESCUE_POSE = Object.freeze({ position: Object.freeze([-1.1, 4.2, 6.3]), target: Object.freeze([-1.4, .4, 2.3]), lookUpLimit: 60, tiltUp: 0 });
 /** Mars: close to the robot, turning all the way round. */
 export const MARS_POSE = Object.freeze({ position: Object.freeze([1.7, 3.4, 5.8]), target: Object.freeze([1.2, .9, 0]), lookUpLimit: 55 });
-/** The festival stage, wide enough for every robot. */
-export const FESTIVAL_POSE = Object.freeze({ position: Object.freeze([-.2, 5.8, 13.1]), target: Object.freeze([-.6, 1.6, -.7]), turnLimit: .5, lookUpLimit: 55 });
+/** The festival stage: close to the walking robot, turning all the way round. */
+export const FESTIVAL_POSE = Object.freeze({ position: Object.freeze([-.4, 3.6, 5.6]), target: Object.freeze([-.6, 1.6, -.7]), lookUpLimit: 55, tiltUp: 0 });
