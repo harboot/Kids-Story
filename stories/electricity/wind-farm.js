@@ -4,7 +4,10 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createWindTurbine,createBladeGeometry } from './wind-model.js';
 
 const PALETTE=[0x649b5f,0x80af6a,0xa4b875,0x94b56d];
-export const FARM_LAYOUT=Object.freeze({niko:{x:-3.8,z:5.6},lumi:{x:-1.9,z:5.6},sock:{x:4.8,z:3.6},station:{x:8.2,z:-2.8}});
+export const HERO_SCALE=2.5;
+export const VIEW_DECK=Object.freeze({x:2.4,y:19.28,z:-3.7,width:4.9,depth:4.3});
+export const FARM_LAYOUT=Object.freeze({niko:{x:2.3,z:-2.75},lumi:{x:2.3,z:-4.65},sock:{x:4.8,z:3.6},station:{x:8.2,z:-2.8}});
+export const FARM_TURBINES=Object.freeze([[-22,-19,2.25],[22,-23,2.35],[-44,-39,2.1],[0,-45,2.55],[44,-43,2.3],[-39,15,2.15],[39,22,2.2]]);
 
 export function createWindFarm(THREE,scene,kit){
   const out=createOutside(THREE,scene,kit.shapes,{
@@ -24,27 +27,39 @@ export function createWindFarm(THREE,scene,kit){
   const bladeGeometry=createBladeGeometry(THREE);
   const turbines=[];
   // Main turbine remains near the centre, taller silhouettes extend beyond the middle ground.
-  for(const [x,z,scale] of [[-13,-13,.92],[13,-14,1],[-26,-25,1],[1,-31,1.17],[29,-29,1.1],[-32,8,.85],[27,15,.86]]){
+  for(const [x,z,scale] of FARM_TURBINES){
     const one=createWindTurbine(THREE,scene,kit,{x,z,scale,cutaway:false,hitAreas:false,bladeGeometry});
     turbines.push(one);
   }
-  const hero=createWindTurbine(THREE,scene,kit,{bladeGeometry});hero.object.name='Main wind turbine';
+  const hero=createWindTurbine(THREE,scene,kit,{bladeGeometry,scale:HERO_SCALE});hero.object.name='Main wind turbine';
   out.trees(150,15,70,[0x518b56,0x77a95f,0x40805b],(x,z)=>Math.abs(x)>9&&
-    [[-13,-13],[13,-14],[-26,-25],[1,-31],[29,-29],[-32,8],[27,15]].every(([a,b])=>Math.hypot(x-a,z-b)>5));
+    FARM_TURBINES.every(([a,b])=>Math.hypot(x-a,z-b)>7));
   out.hills([0x7fa292,0x92b7a1,0x5f958a],26,6.8);
   out.clouds(0xf8fdff,14);
-  // Visitor viewing area: the characters cannot enter the turbine's service area.
-  const deck=addGroup(THREE,scene,'Fenced wind farm viewpoint',-2.85,0,5.85),d=kit.shapes(deck);
-  d.box(0xd8c7a4,0,-.06,0,5.2,.12,3.5);
-  for(let i=0;i<10;i++)d.box(i%2?0xe4ba7b:0xcca36b,-2.34+i*.52,.016,0,.50,.032,3.4);
-  for(const z of [-1.72,1.72]){
-    for(let i=0;i<8;i++)d.box(0x5a8586,-2.52+i*.72,.52,z,.10,1.05,.10);
-    for(const y of [.39,.99])d.box(0x5a8586,0,y,z,5.13,.075,.085);
+  // Fictional, fenced observation deck beside/above the rear nacelle;
+  // separated from the rotor plane (+Z) by the entire nacelle and guardrails.
+  const V=VIEW_DECK;
+  const deck=addGroup(THREE,scene,'Elevated turbine observation deck',V.x,V.y,V.z),d=kit.shapes(deck);
+  d.box(0x72898e,0,-.18,0,V.width,.36,V.depth);
+  d.box(0xb7c8c6,0,-.025,0,V.width,.05,V.depth);
+  for(let i=0;i<9;i++)d.box(0x8ba3a7,0,.009,-1.98+i*.49,V.width-.12,.018,.055);
+  // Structural brackets connect the transparent viewing area back to the tower.
+  for(const z of [-1.5,1.5]){
+    d.box(0x677f87,-1.0,-1.04,z,4.2,.28,.32).rotation.z=.42;
+    d.box(0x677f87,-1.5,-.45,z,4.4,.22,.25);
   }
-  for(const x of [-2.56,2.56]){
-    for(let i=0;i<5;i++)d.box(0x5a8586,x,.52,-1.72+i*.85,.10,1.05,.10);
-    for(const y of [.39,.99])d.box(0x5a8586,x,y,0,.085,.075,3.50);
+  for(const z of [-V.depth/2+.06,V.depth/2-.06]){
+    for(let i=0;i<7;i++)d.box(0x4f737e,-2.38+i*.79,.63,z,.11,1.26,.11);
+    for(const y of [.36,.78,1.25])d.box(0xdbe8e5,0,y,z,V.width,.09,.09);
   }
+  for(const x of [-V.width/2+.06,V.width/2-.06]){
+    for(let i=0;i<6;i++)d.box(0x4f737e,x,.63,-2.06+i*.82,.11,1.26,.11);
+    for(const y of [.36,.78,1.25])d.box(0xdbe8e5,x,y,0,.09,.09,V.depth);
+  }
+  // Access hatch and yellow perimeter strip, not an interactive climbing route.
+  d.box(0x657d86,-1.48,.03,-1.28,1.15,.06,1.05);
+  d.box(0xf4ca68,-1.48,.068,-.77,.8,.015,.09);
+  for(const x of [-2.3,2.3])d.box(0xecc46b,x,.014,0,.12,.021,V.depth-.22);
   // A windsock gives a visible indication of wind speed, with its tail pointing downwind (-Z).
   const sock=addGroup(THREE,scene,'Wind sock',FARM_LAYOUT.sock.x,0,FARM_LAYOUT.sock.z),w=kit.shapes(sock);
   w.pipe(0x778f8f,0,1.65,0,.06,.095,3.3,10);
@@ -95,9 +110,9 @@ export function createWindFarm(THREE,scene,kit){
       sections[i].rotation.y=.10*Math.sin(windPhase*6.283-i*.6)*shownWind;
     }
     for(let i=0;i<ribbons.count;i++){
-      const p=(windPhase+i/ribbons.count)%1,x=-6.5+(i%7)*1.9,y=4.9+(i%5)*1.18;
-      dummy.position.set(x,y,8-18*p);dummy.rotation.set(0,0,0);
-      dummy.scale.set(.025*shownWind,.025*shownWind,(.35+(i%3)*.23)*shownWind);dummy.updateMatrix();ribbons.setMatrixAt(i,dummy.matrix);
+      const p=(windPhase+i/ribbons.count)%1,x=-11+(i%7)*3.2,y=12+(i%5)*2.6;
+      dummy.position.set(x,y,16-34*p);dummy.rotation.set(0,0,0);
+      dummy.scale.set(.025*shownWind,.025*shownWind,(.7+(i%3)*.40)*shownWind);dummy.updateMatrix();ribbons.setMatrixAt(i,dummy.matrix);
     }
     ribbons.visible=shownWind>.03;ribbons.instanceMatrix.needsUpdate=true;
     // Output indication follows the main generator's actual rotation.
