@@ -221,7 +221,8 @@ test('bali: the sun sets, the circle raises its hands and Hanuman leaps in; Nara
   loader.unload();
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`sulawesi: the cameras clear the door, the ship and the shore (scale ${scale})`, () => {
+// Scene 7 is seen from a person's eyes: upright phones do not step its camera back (maxDistanceScale 1).
+for (const scale of [1]) test(`sulawesi: the cameras clear the door, the ship and the shore (scale ${scale})`, () => {
   for (const plan of [SULAWESI_INTRO, ...Object.values(SULAWESI_STORIES).map(story => story.plan)]) assertCameraClear(plan, sulawesiGround, 30, scale, SULAWESI_POSE);
 });
 
