@@ -2,6 +2,39 @@
 export default Object.freeze({
   title: 'Kebiasaan Baik Sehari-hari',
   canvasLabel: 'Cerita interaktif 3D Kebiasaan Baik Sehari-hari',
+  ar: { character: 'Momo', place: 'Taruh Momo' },
+  reading: {
+    cardText: 'Baca cerita sehari Kirana dan Momo, lalu lihat Momo dalam AR.',
+    title: 'Kebiasaan Baik Sehari-hari',
+    sections: [
+      { heading: 'Pagi yang serba pertama', paragraphs: [
+        'Momo bangun tergulung selimut seperti lemper. Bersama Kirana ia mencoba lagi, dan sekuntum bunga mekar di kepalanya.',
+        'Ia bersembunyi dari brokoli, lalu mencicipinya. Ia menyikat bulunya dengan sikat gigi, sampai Kirana menunjukkan giginya.',
+      ] },
+      { heading: 'Di lingkungan sekitar', paragraphs: [
+        'Di toko roti Momo belajar berkata tolong, maaf, dan terima kasih. Di seluncuran ia menunggu gilirannya.',
+        'Di sungai kecil ia mengejar bungkus permen dan membuangnya ke tempat sampah, lalu airnya berkilau lagi.',
+      ] },
+      { heading: 'Tangan, kue, dan mainan', paragraphs: [
+        'Tangan penuh lumpur! Ia mencucinya dengan sabun, sampai ke sela-sela jari, sebelum makan.',
+        'Saat piknik ia memberikan separuh kuenya kepada teman baru. Saat hujan, semua mainan pulang ke rumahnya.',
+      ] },
+      { heading: 'Selamat tidur', paragraphs: [
+        'Menjelang tidur Kirana membuka buku, dan kejadian sehari itu melayang lewat. Bunga kesepuluh mekar, dan Momo bersinar seperti lampu tidur kecil.',
+      ] },
+      { heading: 'Sepuluh bunga Momo', paragraphs: [
+        'Rapikan tempat tidur. Makan buah dan sayur. Sikat gigi. Ucapkan tolong, maaf, dan terima kasih. Antre.',
+        'Buang sampah di tempatnya. Cuci tangan. Berbagi. Rapikan mainan. Tidur tepat waktu.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Menggosok tangan dengan sabun selama minimal 20 detik membantu membuang kuman. Kira-kira selama menyanyikan lagu \u201cSelamat Ulang Tahun\u201d dua kali.',
+      'Dokter gigi menganjurkan menyikat gigi dua kali sehari, masing-masing dua menit, dengan pasta gigi berfluorida.',
+      'Anak usia 3 sampai 5 tahun perlu tidur sekitar 10 sampai 13 jam sehari, termasuk tidur siang.',
+      'Buah dan sayur memberi tubuhmu vitamin dan serat, jadi makanlah setiap hari.',
+    ],
+  },
   scenes: {
     'good-morning': { title: 'Selamat Pagi, Momo!',
       text: 'Pagi-pagi, Kirana melipat selimutnya. Momo malah tergulung di dalamnya! Ups, ayo coba lagi.' },

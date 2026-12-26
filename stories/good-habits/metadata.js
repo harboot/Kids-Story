@@ -1,4 +1,8 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
 // "Good Daily Habits": ten good habits in one day (notes in stories/good-habits/SCENES.md).
+/** The closing page: the shared reading page, with a line about this story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read about one good day with Kirana and Momo, and see Momo in AR.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'good-morning',
   title: 'Good Morning, Momo!',
@@ -39,6 +43,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'good-night',
   title: 'Good Night, Momo',
   text: "One more page, one big yawn. Momo's flowers glow softly. Good night, and see you tomorrow!",
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
   canvasLabel: 'Good Daily Habits interactive 3D story', scenes });

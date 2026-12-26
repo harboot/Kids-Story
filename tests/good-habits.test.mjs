@@ -28,7 +28,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 // "Kirana and Momo: One Good Day" (stories/good-habits/SCENES.md).
 checkScaleAndTempo(story, { retap: true, main: 'momo', scenery: /^(sun|rooster|bed|clock|fish|cat|elephant|slippers|plant|horse|xylophone|books|cranes|rainbow|fridge|basket|pot|toaster|blender|tap|sparrow|lamp|pumpkins|teapot|stool|tub|shower|mirror|paste|soap|washer|hamper|towels|frog|scale|whale|oven|sign|bicycle|cakes|door|dog|crate|streetlamp|mailbox|flour|flowers|dough|weigh|slide|swing|seesaw|roundabout|rocker|castle|fountain|kite|owl|teddy|pinwheels|paperbin|bottlebin|leafbin|heron|boat|mill|reeds|otter|windsock|snail|bush|soapdish|scarecrow|can|sunflower|mole|hen|hive|barrow|cabbage|tomatoes|melon|picnicbasket|ants|squirrel|balloon|mushrooms|sheep|lunchbox|apples|parasol|jug|windmill|ladybird|rainwindow|cuckoo|mobile|tent|piano|easel|rocket|robot|jackbox|drum|globe|umbrella|moon|owl)$/ });
 checkMergeSafety(story);
-for (const { id } of story.scenes) checkColorMerge(story, id);
+for (const { id, kind } of story.scenes) if (kind !== 'reading') checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 
 function open(index = 0) {
@@ -40,7 +40,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`good-morning: the cameras stay in
   for (const plan of [MORNING_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, morningGround, ROOM.front + 5, scale, MORNING_POSE);
 });
 
-for (const [index, { id }] of story.scenes.entries()) test(`${id}: no part is invisible because it has no scale`, () => {
+for (const [index, { id }] of story.scenes.filter(scene => scene.kind !== 'reading').entries()) test(`${id}: no part is invisible because it has no scale`, () => {
   const b = open(index); b.scene.scene.updateMatrixWorld(true);
   b.scene.scene.traverse(node => { if (node.isMesh) assert.ok(node.matrixWorld.elements.every(Number.isFinite), `${node.parent?.name} › ${node.name}`); });
   b.loader.unload();
@@ -61,7 +61,7 @@ test('good-morning: Momo tumbles out rolled up, the blanket is folded, his first
   b.loader.unload();
 });
 
-for (const [index, { id }] of story.scenes.entries()) test(`${id}: nobody leaps or walks through another in the opening`, () => {
+for (const [index, { id }] of story.scenes.filter(scene => scene.kind !== 'reading').entries()) test(`${id}: nobody leaps or walks through another in the opening`, () => {
   const b = open(index), momo = b.find('Momo'), kirana = b.find('Kirana'); let last = null, before = null;
   for (let i = 0; i < 60 * 15; i++) {
     b.scene.update(1 / 60);

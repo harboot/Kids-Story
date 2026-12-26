@@ -87,6 +87,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - `night-book.js`: buku, sembilan gambar kebiasaan (urutan sama dengan urutan scene), cahaya di bunga Momo, dan huruf Z saat mendengkur.
 - Ketukan "page" menampilkan gambar berikutnya setiap kali, lalu kembali ke gambar pertama.
 
-## Belum dikerjakan
+## Penutup dan AR
 
-- Halaman penutup (Cerita Lengkap) dengan AR.
+- Cerita Lengkap: `reading.js` (ringkasan, 10 kebiasaan, fakta dengan sumber), teks Indonesia di `lang/id.js`.
+- AR (`ar-adapter.js`): hanya Momo (permintaan pengguna). Ia memperagakan 10 kebiasaan (`AR_HABITS`), satu bunga tiap kebiasaan, lalu menyodorkan kue ke kamera. `yaw: 0` supaya ia menghadap penonton. Belum dicoba di HP.
