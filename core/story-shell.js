@@ -10,7 +10,6 @@ import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createRenderLoop, storyFrameRate, ACTIVE_FPS } from './render-loop.js';
-import { bindGraphicsQuality } from './graphics-quality.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createCinematicGuide, createFreeOrbit, nearFocus } from './free-orbit.js';
 import { createStoryIntro } from './story-intro.js';
@@ -444,7 +443,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       active.ambient.update(dt, listening);
     }
     if (view.render(active.scene, true, drone?.mapping ? drone.camera : null)) {
-      meter.sample(stamp, view.readMetrics, active.scene);
+      meter.sample(stamp, view.readMetrics, active.scene, fps);
       view.sampleGraphics(stamp, fps === ACTIVE_FPS && !fade.active);
     }
   }
@@ -548,8 +547,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
     onRender: () => warmGallery(),
   });
-  bindGraphicsQuality({ balanced: $('#graphics-balanced'), high: $('#graphics-high'),
-    getMode: () => view.graphicsMode, setMode: mode => view.setGraphicsMode(mode) });
   const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
   onLanguageChange(() => {

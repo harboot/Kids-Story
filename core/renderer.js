@@ -171,11 +171,6 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   return {
     camera,
     renderer, resize, // Shared WebXR renderer; the story loop pauses during AR.
-    get graphicsMode() { return graphics.mode; },
-    setGraphicsMode(mode) {
-      if (!graphics.setMode(mode)) return false;
-      resize(); return true;
-    },
     resetGraphicsSamples: graphics.resetSamples,
     sampleGraphics(stamp, eligible) {
       if (lost || disposed || renderer.xr.isPresenting) { graphics.resetSamples(); return; }
@@ -200,7 +195,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     },
     readMetrics() {
       const { render, memory } = renderer.info;
-      return { triangles: render.triangles, calls: render.calls, graphicsMode: graphics.mode, pixelRatio: graphics.pixelRatio,
+      return { triangles: render.triangles, calls: render.calls, graphicsMode: 'Adaptive', pixelRatio: graphics.pixelRatio, maxPixelRatio: graphics.maxPixelRatio, graphicsStatus: graphics.status,
         geometries: memory.geometries, textures: memory.textures, far: camera.far,
         distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled };
     },
