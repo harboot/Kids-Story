@@ -9,6 +9,7 @@ import { createFadeTransition } from './cinematic.js';
 import { createInteractiveSceneManager } from './interactive-scenes.js';
 import { createSceneHitPicker, createTapInteractions } from './tap-interactions.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
+import { createRenderLoop, storyFrameRate } from './render-loop.js';
 import { createSceneOrbit } from './scene-orbit.js';
 import { createCinematicGuide, createFreeOrbit, nearFocus } from './free-orbit.js';
 import { createStoryIntro } from './story-intro.js';
@@ -47,17 +48,19 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const touchDevice = matchMedia?.('(pointer: coarse)').matches ?? false;
 
   root.dataset.state = 'choosing';
+  let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
   const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
-    contextLost() { display.contextLost(); ar.stop(); },
+    contextLost() { display.contextLost(); syncPlayback(); ar.stop(); },
     contextRestored() {
       display.contextRestored();
-      if (!stateBeforeFail || root.dataset.state !== 'error') return;
-      root.dataset.state = stateBeforeFail;
-      stateBeforeFail = null;
-      notice.hidden = true;
-      audio.setPlaying(!document.hidden && root.dataset.state === 'playing');
+      if (stateBeforeFail && root.dataset.state === 'error') {
+        root.dataset.state = stateBeforeFail;
+        stateBeforeFail = null;
+        notice.hidden = true;
+      }
+      syncPlayback();
     } });
   let stateBeforeFail = null; // set while the display error is shown
   const display = createDisplayRecovery({ onGiveUp() {
@@ -80,7 +83,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const guide = createCinematicGuide(THREE); // only for a scene with a free orbit
   const focusPoint = new THREE.Vector3(), focusBox = new THREE.Box3(), focusSphere = new THREE.Sphere();
   let focusSize = null; // { radius, distance } of what is in focus, for a double tap
-  let orbit = null, active = null, story = null, storyId = null, frameId = 0, last = 0, loading = null;
+  let orbit = null, active = null, story = null, storyId = null, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
   let arSupported = false, arStatusTimer, arModels = {}, arText = {};
@@ -165,9 +168,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       if (state !== 'active') arMessage.textContent = t(state === 'ending' ? 'ar.closing' : 'ar.opening');
       else if (placementMessages[placement.status]) arMessage.textContent = placementMessages[placement.status];
       syncARControls();
-      audio.setPlaying(!busy && !document.hidden && root.dataset.state === 'playing');
-      if (busy) { taps.cancel(); if (active?.ambient) active.ambient.update(0, false); }
-      else { last = 0; view.resize(); applyFraming(); arButton.focus({ preventScroll: true }); }
+      syncPlayback();
+      if (!busy) { view.resize(); applyFraming(); arButton.focus({ preventScroll: true }); }
     },
     onError(error) {
       console.warn('AR is unavailable', error);
@@ -192,7 +194,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     ar.start();
   });
   $('#ar-back').addEventListener('click', () => ar.stop());
-  addEventListener('pagehide', () => ar.stop());
+  addEventListener('pagehide', () => { pageSuspended = true; syncPlayback(); ar.stop(); });
+  addEventListener('pageshow', () => { pageSuspended = false; syncPlayback(); });
   for (const element of [arBack, controls, placementControls]) {
     element.addEventListener('beforexrselect', event => event.preventDefault());
   }
@@ -250,6 +253,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const fade = createFadeTransition({ setOpacity(value) {
     fadeLayer.style.opacity = String(value);
     fadeLayer.hidden = value <= 0;
+    loop?.sync(); // also wakes navigation from a paused reading page
   } });
 
   function poseCamera() {
@@ -306,7 +310,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
       readingPanel.hidden = !scene?.reading;
-      if (!scene) return;
+      if (!scene) { syncPlayback(); return; }
       audio.setScore(scene.music ?? null);
       focus.stop();
       moment.stop();
@@ -332,6 +336,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       sceneUrl.searchParams.set('story', storyId);
       sceneUrl.searchParams.set('scene', scene.id);
       if (sceneUrl.href !== location.href) history.replaceState(history.state, '', sceneUrl);
+      syncPlayback();
     },
     onError(error) { console.error(error); fail(t('scene.failed')); },
   });
@@ -354,8 +359,9 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => root.dataset.state === 'playing' && !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
+      loop.boost();
       audio.unlock();
       const react = () => target.onTap(hit);
       if (!drone && (active?.humanView?.targetIds ?? [active?.humanView?.targetId]).includes(target.id)) { enterHumanView(); return; }
@@ -372,10 +378,11 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       const point = tapPoint(hit);
       focusOn(point, sizeOf(target.object, point), react);
     },
-    onPan(dx, dy) { intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
+    onPan(dx, dy) { loop.boost(); intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
     // A tap on anything else in the scene (a tree, a house, the ground) still moves the
     // camera toward it, as for a tap target, only without a reaction.
     onMiss(tap) {
+      loop.boost();
       intro.hurry();
       audio.unlock();
       if (!active || active.directTap || savedOrbit || drone || intro.active || moment.active || reducedMotion()) return;
@@ -386,26 +393,42 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     // tap focused, without a second reaction. During a tap cinematic it does nothing
     // (no replay); otherwise (the opening, reduced motion, nothing in focus) it is a tap.
     onDoubleTap() {
+      loop.boost();
       if (!active || active.directTap || savedOrbit || drone || reducedMotion()) return false;
       if (moment.active) return true;
       if (intro.active || !focus.active || !focusSize) return false;
       return focus.deepen(focusAmount({ ...focusSize, double: true }));
     },
   });
+  canvas.addEventListener('pointerdown', () => { if (root.dataset.state === 'playing' && !picker.open) loop.boost(); });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
 
   function fail(message) {
     root.dataset.state = 'error';
     notice.hidden = false;
     notice.textContent = message;
+    syncPlayback();
   }
 
-  function frame(stamp) {
-    frameId = requestAnimationFrame(frame);
-    if (ar.busy || display.lost) { last = 0; return; } // the story waits where it is
-    const dt = last ? Math.min(.1, (stamp - last) / 1000) : 0;
-    last = stamp;
+  function syncPlayback() {
+    const playing = root.dataset.state === 'playing' && !document.hidden && !pageSuspended &&
+      !picker.open && !ar.busy && !display.lost;
+    if (audioPlaying !== playing) {
+      audioPlaying = playing;
+      audio.setPlaying(playing);
+      if (playing && !active?.reading) loop?.boost();
+      if (!playing) {
+        taps.cancel();
+        orbit?.release();
+        active?.ambient?.update(0, false);
+      }
+    }
+    loop?.sync();
+  }
+
+  function frame(stamp, dt) {
     fade.update(dt);
+    if (!active || active.reading || root.dataset.state !== 'playing') return;
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     const guided = Boolean(orbit?.home) && guide.update(dt, intro.active || moment.active, orbit.atHome);
     if (turned || flying || moving || focusing || guided) poseCamera();
@@ -419,17 +442,28 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       }
       active.ambient.update(dt, listening);
     }
-    if (active && !active.reading) view.render(active.scene, true, drone?.mapping ? drone.camera : null);
-    meter.sample(stamp, view.readMetrics, active?.scene);
+    if (view.render(active.scene, true, drone?.mapping ? drone.camera : null))
+      meter.sample(stamp, view.readMetrics, active.scene);
   }
+
+  loop = createRenderLoop({
+    rate: boosted => storyFrameRate({
+      playing: root.dataset.state === 'playing', visible: !document.hidden && !pageSuspended,
+      menu: picker.open, ar: ar.busy, lost: display.lost, scene: Boolean(active),
+      reading: active?.reading, transition: fade.active,
+      busy: boosted || intro.active || moment.active || focus.active || orbit?.moving || (orbit?.home && guide.level > 0),
+    }),
+    frame, onPause: () => meter.reset(),
+  });
 
   async function openStory(id, sceneId = null) {
     if (ar.busy || !Object.hasOwn(stories, id)) return false;
     preloader?.pause();
     picker.close();
-    if (id === storyId) return true;
+    if (id === storyId && root.dataset.state === 'playing') { syncPlayback(); return true; }
     const request = loading = {};
     root.dataset.state = 'loading';
+    syncPlayback();
     notice.hidden = false;
     notice.textContent = t('story.opening');
     try {
@@ -444,12 +478,11 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       arText = definition.arText ?? {};
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
       manager.mount(sceneFactories, Math.max(0, requested));
-      if (!active) return false;
+      if (!active || root.dataset.state === 'error') return false;
       rememberStory(id);
       root.dataset.state = 'playing';
       notice.hidden = true;
-      audio.setPlaying(!document.hidden);
-      if (!frameId) frameId = requestAnimationFrame(frame);
+      syncPlayback();
       return true;
     } catch (error) {
       if (request !== loading) return false;
@@ -493,6 +526,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     moment.stop();
     guide.snap(0);
     if (active?.reading) return;
+    loop.boost();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
@@ -534,6 +568,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
     picker.showModal();
+    syncPlayback();
     (focus ?? $('#category-next')).focus();
     warmGallery();
   }
@@ -567,8 +602,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       canvas.focus();
     });
   }
-  // Music and sounds pause while the page is hidden.
-  document.addEventListener('visibilitychange', () => audio.setPlaying(!ar.busy && !document.hidden && root.dataset.state === 'playing'));
+  // Story simulation, drawing and sound follow the same foreground lifecycle.
+  document.addEventListener('visibilitychange', syncPlayback);
 
   // Category changes, scroll and actual focus/hover replace (not append to)
   // the idle queue. A playing story never starts a speculative load.
@@ -577,7 +612,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   pickerList.addEventListener('pointerover', event => {
     if (event.pointerType === 'mouse') warmGallery(event.target.closest?.('[data-story]')?.dataset.story);
   });
-  picker.addEventListener('close', () => { if (!picker.open) preloader?.pause(); });
+  picker.addEventListener('close', () => { if (!picker.open) { preloader?.pause(); syncPlayback(); } });
   document.addEventListener('visibilitychange', () => warmGallery());
   picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
   pickerClose.addEventListener('click', () => picker.close());
@@ -598,18 +633,20 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   humanBack?.addEventListener('click', () => {
     if (savedOrbit) switchHumanCamera(() => { leaveHumanView(); applyFraming(); });
   });
-  replayButton.addEventListener('click', () => { audio.unlock(); if (active && !fade.active) playIntro(); });
-  prev.addEventListener('click', () => { if (!ar.busy) manager.navigate(-1); });
-  next.addEventListener('click', () => { if (!ar.busy) manager.navigate(1); });
+  replayButton.addEventListener('click', () => { audio.unlock(); if (root.dataset.state === 'playing' && active && !fade.active) playIntro(); });
+  prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(-1); });
+  next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
   addEventListener('keydown', event => {
-    if (ar.busy || picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (root.dataset.state !== 'playing' || ar.busy || picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      loop.boost();
       intro.hurry();
       focus.release();
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && orbit?.home) {
+      loop.boost();
       intro.hurry();
       focus.release();
       orbit.nudge(0, event.key === 'ArrowUp' ? KEY_TURN : -KEY_TURN);

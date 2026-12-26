@@ -154,6 +154,18 @@ code and in git. Each story has one `SCENES.md`, in the format of docs/NEW-STORY
 project's files while the story is being built. Update a note in the same pull request as
 the code it describes.
 
+## Intelligent rendering (Phase 4)
+
+Story mode uses the shared `core/render-loop.js` gate and display-aligned frame
+scheduler (user, 2026-12-26). Target 60 FPS for cinematics, fades, camera movement
+and a 12-second boost after input/resume; 30 FPS for ambient idle animation.
+Pause simulation, GPU draws and story audio behind the gallery, while loading,
+on errors, hidden/pagehide and during WebXR or WebGL context loss. Reading keeps
+its audio but sleeps the 3D loop except for scene navigation fades. Resume from
+zero delta without catch-up updates; FPS metrics exclude the suspended interval.
+WebXR's own loop is unchanged. Target rates are caps, not guaranteed device FPS.
+Do not change individual stories or graphics quality for this phase.
+
 ## Intelligent module preloading
 
 After the startup release check, warm Three.js first and the deep-linked or last

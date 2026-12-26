@@ -64,3 +64,14 @@ test('extended metrics are opt-in, throttled and scene totals cached', () => {
   meter.sample(3000, read, scene);
   assert.equal(reads, 2);
 });
+
+test('reset while visible excludes the suspended interval from FPS', () => {
+  const label = fakeElement(), meter = createFrameMeter(label);
+  meter.setActive(true);
+  for(let stamp=0; stamp<=1000; stamp+=50) meter.sample(stamp);
+  meter.reset();
+  assert.equal(label.hidden,false);
+  assert.equal(text(label),'FPS …');
+  for(let stamp=10000;stamp<=11000;stamp+=50) meter.sample(stamp);
+  assert.match(text(label), /FPS 20\.0/);
+});

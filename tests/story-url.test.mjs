@@ -19,7 +19,7 @@ test('the scene-change callback shares the active story and scene without adding
     audio: { setScore: noop }, focus: { stop: noop }, moment: { stop: noop },
     root: { toggleAttribute(_name, value) { readingMode = value; } },
     readingPanel: { hidden: true, focus: noop, scrollTop: 100 }, readingContent: { replaceChildren: noop },
-    showWords() { if (context.active?.reading) renderCount++; },
+    showWords() { if (context.active?.reading) renderCount++; }, syncPlayback: noop,
     intro: { setIntro: noop, stop: noop }, playIntro: noop, cardTitle: {}, description: { setScene: noop }, nav: {}, counter: {},
   };
   const updates = [];

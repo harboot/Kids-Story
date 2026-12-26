@@ -111,6 +111,11 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 `free-orbit.js` (new, 2026-12-23): a camera that turns freely every way round its target, also over the top (`freeOrbit` in `story-scene.js`). `story-shell.js` uses it instead of `scene-orbit.js` for such a scene, leads the camera round the target into and out of a cinematic, and focuses far things near the camera. `scene-camera.js` (local change): `framing.far` sets how far a scene sees; other scenes keep 115.
 
+- `render-loop.js` (local): shared Story Mode scheduler, 60 FPS active / 30 FPS idle,
+  with real pause/resume and zero catch-up time. The shell owns the lifecycle gate
+  and audio; reading navigation wakes the loop for its fade only, WebXR is separate.
+  The FPS meter resets when the loop sleeps.
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,

@@ -26,16 +26,20 @@ export function createFrameMeter(label) {
   let previous = null;
   let refreshAt = 0;
 
+  function reset() {
+    samples.length = 0;
+    previous = null;
+    sceneStats = null;
+    lastScene = null;
+    if (active) show(label, WAITING);
+  }
   return {
+    reset,
     setActive(enabled) {
       if (enabled === active) return;
       active = enabled;
       label.hidden = !active;
-      samples.length = 0;
-      previous = null;
-      sceneStats = null;
-      lastScene = null;
-      if (active) show(label, WAITING);
+      reset();
     },
     sample(stamp, readMetrics, scene) {
       if (!active) return;
