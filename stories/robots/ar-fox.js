@@ -1,4 +1,4 @@
-// Scene 6 in AR: the fox robot on its cushion on the real floor. It wakes, blinks, looks
+// Scene 6 in AR: the fox robot on the real floor. It wakes, blinks, looks
 // round, wags its tail, its heart lights up, and it dozes off again. Silent.
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -8,16 +8,14 @@ import { createKit } from './props.js';
 
 export const AR_FOX_HEIGHT = .35; // meters, the sitting fox
 export const AR_FOX_CYCLE = 20; // seconds until the program starts again
-const HEIGHT = 1.3, CUSHION = .2;
+const HEIGHT = 1.1;
 
 export function createFoxAR({ THREE }) {
   const object = new THREE.Group();
   object.name = 'AR Fox robot';
   const kit = createKit(THREE, object), figure = kit.group(object, 'AR fox floor');
-  const cushion = kit.shapes(figure); cushion.pipe(0xffc04a, 0, CUSHION / 2, 0, .72, .8, CUSHION - .06, 28); cushion.ball(0xffd46a, 0, CUSHION - .05, 0, .74, .06, .74);
   const fox = createFox(THREE, figure, kit, { name: 'AR cuddle', hitArea: false });
-  fox.object.position.y = CUSHION;
-  createSoftShadow(THREE, figure, { radius: 1, opacity: .5, y: .02, name: 'AR cushion shadow' });
+  createSoftShadow(THREE, figure, { radius: .75, opacity: .5, y: .02, name: 'AR fox shadow' });
   let clock = 0;
   function update(dt) {
     clock = (clock + (dt > 0 ? dt : 0)) % AR_FOX_CYCLE;

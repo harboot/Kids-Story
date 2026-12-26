@@ -84,6 +84,10 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - Kamera (`close-ups.js`): tampilan awal berpusat pada robot; klik robot = kamera dekat yang mengikuti robot sampai permainan selesai. Permainan minimal 10 detik (yang lebih pendek diputar lebih pelan), tidak pernah dipercepat. Kalau jalur robot berubah, perbarui `path` di sana.
 
+- Peta luas (`horizon.js`: kubah langit + tanah sampai cakrawala, `framing.far`): scene 7 di laut lepas dangkal (`ocean.js`: dasar pasir, karang, pulau, permukaan air bergerak), scene 8 satu desa runtuh (`ruins-far.js`).
+- Scene 6: rubah diberi sendi, cincin leher, jahitan logam, dan antena. AR tanpa bantal.
+- Tinggi kamera di `close-ups.js` dihitung dari titik yang dilihat.
+
 ## Penutup dan AR
 
 - AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Scene 8: `ar-snake.js`, ular merayap melingkar. Scene 9: `ar-rover.js`, robot Mars. Scene 10: `ar-walker.js`, robot humanoid. Semua dengan bayangan lembut.
