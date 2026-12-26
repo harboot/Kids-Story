@@ -2,6 +2,7 @@
 export default Object.freeze({
   title: 'Neil Armstrong: Manusia Pertama di Bulan',
   canvasLabel: 'Cerita interaktif 3D Neil Armstrong: Manusia Pertama di Bulan',
+  ar: { character: 'roket', place: 'Taruh Roket' },
   scenes: {
     'first-flight': { title: 'Si Angsa Kaleng',
       text: 'Neil kecil naik pesawat untuk pertama kalinya. Ayah takut, tetapi Neil senang sekali!' },
