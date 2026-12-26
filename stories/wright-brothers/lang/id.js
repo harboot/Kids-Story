@@ -1,5 +1,6 @@
 // Indonesian story text (core/story-text.js). Scene ids as in ../metadata.js.
 export default Object.freeze({
+  ar: { character: 'mainan terbang', place: 'Taruh Mainan' },
   title: 'Wright Bersaudara: Penemuan Pesawat Terbang',
   canvasLabel: 'Cerita interaktif 3D Wright Bersaudara: Penemuan Pesawat Terbang',
   scenes: {
@@ -23,5 +24,47 @@ export default Object.freeze({
       text: 'Di Prancis, orang datang untuk melihat: bisakah Wilbur benar-benar terbang? Bisa! Mereka melambaikan topi, dan seekor anjing liar mendapat sahabat baru.' },
     higher: { title: 'Lebih Tinggi, Orville!',
       text: 'Sekarang Ayah ikut terbang. “Lebih tinggi, Orville, lebih tinggi!” serunya. Semuanya berawal dari satu mainan kecil.' },
+  },
+  reading: {
+    cardText: 'Baca kisah Wright Bersaudara selengkapnya dan temukan fakta tentang mereka.',
+    title: 'Wright Bersaudara: Penemuan Pesawat Terbang',
+    sections: [
+      {
+        heading: 'Mainan terbang kecil',
+        paragraphs: [
+          'Pada tahun 1878, Milton Wright membawa pulang helikopter kecil dari gabus, bambu, dan kertas, yang digerakkan oleh karet yang dipuntir. Wilbur berumur sebelas tahun dan Orville tujuh tahun. Mereka memainkannya sampai rusak, lalu membuat sendiri.',
+          'Orville membuat dan menjual layang-layang. Setelah dewasa, kakak beradik itu membuka bengkel di Dayton, Ohio, tempat mereka menjual, memperbaiki, dan membuat sepeda.',
+        ],
+      },
+      {
+        heading: 'Belajar dari burung, angin, dan pasir',
+        paragraphs: [
+          'Wilbur memperhatikan bahwa burung memuntir ujung sayapnya agar tetap seimbang dan untuk berbelok. Pada tahun 1899 ia mencoba gagasan yang sama pada layang-layang bersayap dua.',
+          'Mulai tahun 1900 mereka membawa pesawat luncur ke pasir berangin di Kitty Hawk, North Carolina. Ketika pesawat luncurnya belum terbang cukup baik, mereka membuat terowongan angin dan menguji banyak sayap mungil.',
+        ],
+      },
+      {
+        heading: 'Dua belas detik',
+        paragraphs: [
+          'Pada 17 Desember 1903, Orville menerbangkan Flyer bermesin mereka selama dua belas detik, sekitar 37 meter. Lima orang menyaksikan, dan John Daniels memotretnya. Hari itu mereka terbang empat kali. Pada penerbangan terlama, Wilbur bertahan 59 detik.',
+        ],
+      },
+      {
+        heading: 'Berbelok, lalu terbang di depan banyak orang',
+        paragraphs: [
+          'Di dekat Dayton, di padang sapi bernama Huffman Prairie, mereka belajar berbelok. Pada September 1904, Wilbur terbang satu lingkaran penuh untuk pertama kalinya.',
+          'Pada tahun 1908 Wilbur terbang di pacuan kuda dekat Le Mans, Prancis, dan orang-orang takjub. Pada tahun 1910 ayah mereka, yang berusia 81 tahun, terbang untuk pertama kali bersama Orville. “Lebih tinggi, Orville, lebih tinggi!” serunya.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Montir mereka, Charlie Taylor, membuat mesin Flyer yang pertama.',
+      'Sebelumnya orang sudah terbang dengan balon dan pesawat luncur. Kakak beradik ini terkenal karena pesawat bermesin yang bisa dikendalikan pilot.',
+      'Di Prancis, Wilbur mengadopsi seekor anjing liar dan menamainya Flyer.',
+      'Pada tahun 1969, Neil Armstrong membawa secuil Flyer yang pertama ke Bulan.',
+      'Pada tahun 2021, helikopter kecil bernama Ingenuity terbang di Mars. Ia membawa secuil kain sayap Flyer yang pertama.',
+      'Dot si burung pipit, percakapan antartokoh, dan beberapa hal dalam gambar adalah rekaan untuk cerita ini.',
+    ],
   },
 });

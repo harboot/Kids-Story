@@ -9,5 +9,7 @@ export default Object.freeze({
       text: 'Momo bersembunyi dari brokoli. Kirana membuat pelangi dari buah dan sayur! Satu gigitan kecil, kriuk, ternyata enak!' },
     brush: { title: 'Sikat, Sikat, Sikat',
       text: 'Bukan rambutmu, Momo! Sikat berputar pelan-pelan, sampai semua gigi berkilau.' },
+    'magic-words': { title: 'Kata-Kata Ajaib',
+      text: 'Ups, rotinya menggelinding! "Maaf," kata Momo. "Tolong" dan "terima kasih" juga kata ajaib.' },
   },
 });
