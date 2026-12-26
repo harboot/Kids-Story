@@ -10,7 +10,7 @@ import { MARS_POSE } from './camera.js';
 import { FAR } from '../../core/outside.js';
 import { createHologram } from './hologram.js';
 import { createMarsFriends } from './mars-friends.js';
-import { DRILL_ROCK, EARTH, createDream, createMars } from './mars.js';
+import { DRILL_ROCK, EARTH, EARTH_TURN, createDream, createMars, turned } from './mars.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -20,15 +20,16 @@ import { createTobo } from './tobo.js';
 
 // Scene 9, "The Robot on Mars": Raka and Tobo, on Earth, are here as holograms; on Mars the
 // six-wheeled robot rolls up, drills a rock, stows a sample and photographs the sunset.
+const watching = (x, z, more = {}) => { const [px, pz] = turned(x, z); return Object.freeze({ x: px, z: pz, yaw: Math.atan2(DRILL_ROCK[0] + ROVER.drill - px, DRILL_ROCK[1] - pz), ...more }); }; // facing the robot
 export const MARS_LAYOUT = Object.freeze({
-  raka: Object.freeze({ x: -5.9, y: EARTH.floor, z: 3.3, yaw: .2 }), tobo: Object.freeze({ x: -4.9, z: 2.6, yaw: -.1 }),
+  raka: watching(-5.9, 3.3, { y: EARTH.floor }), tobo: watching(-4.9, 2.6),
   home: Object.freeze([DRILL_ROCK[0] + ROVER.drill, DRILL_ROCK[1]]), start: 7.4, yaw: -Math.PI / 2, dream: Object.freeze([3.6, -2.4]),
 });
 const L = MARS_LAYOUT;
 export const MARS_STEPS = Object.freeze({ point: [.4, 2.2], drive: [2.8, 6.4], drill: [6.6, 9], stow: [9.2, 10.4], dream: [9.6, 12.4], look: [10.4, 12.4], click: 11.4, screen: 11.8, cheer: [11.8, 13.2], settle: 13.6 });
 const S = MARS_STEPS;
 export const RAKA_VIEW = rakaView(L.raka, { pace: 1.5 });
-export const marsGround = (x, z) => (x < -3.6 && z > 1.2 ? 2.4 : 1.1);
+export const marsGround = (x, z) => (Math.hypot(x - EARTH.x, z - EARTH.z) < 2.7 ? 2.4 : 1.1);
 export const PLAYS = Object.freeze({ order: Object.freeze(['drill', 'photo', 'tracks']),
   drill: Object.freeze({ end: 8, down: [.4, 1.4], up: [3.6, 4.6], stow: [4.8, 6.4] }),
   photo: Object.freeze({ end: 8, turn: [.4, 2], click: 3, screen: 3.6, back: [5.6, 7.4] }),
@@ -38,13 +39,13 @@ export const PLAY_CINEMATICS = SHOTS.plans;
 export const MARS_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [-5.8, 1.4, 2.4], angle: .1, distance: 5.4, height: 2.6 }, // the control room
-    { t: 2.2, look: [-5.8, 1.5, 1.8], angle: 0, distance: 4.6, height: 2.6 },
+    { t: 0, look: [-5.8, 1.4, 2.9], angle: EARTH_TURN - .3, distance: 5.4, height: 2.6 }, // the control room
+    { t: 2.2, look: [-5.8, 1.5, 2.9], angle: EARTH_TURN - .15, distance: 4.6, height: 2.6 },
     { t: 4.4, look: [3.6, .8, 0], angle: -.3, distance: 6.3, height: 2.8 }, // into Mars
     { t: 6.6, look: [1, .7, 0], angle: -.3, distance: 4.8, height: 2.2 }, // the drill
     { t: 9.4, look: [1.2, .9, -.2], angle: .15, distance: 4.8, height: 2.2 },
     { t: 11.2, look: [.4, 1.5, -1.2], angle: .55, distance: 6.3, height: 1.2 }, // the sunset
-    { t: 12.8, look: [-4.6, 1.3, 2.2], angle: .15, distance: 7.3, height: 2.6 }, // and home to Earth
+    { t: 12.8, look: [-4.6, 1.3, 2.4], angle: EARTH_TURN - .75, distance: 7.3, height: 2.6 }, // and home to Earth
   ],
 });
 
@@ -168,6 +169,9 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   calm(); show('live', 1); tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  // Turn the whole room about its middle.
+  const pivot = kit.group(scene, 'Earth turn', EARTH.x, 0, EARTH.z, EARTH_TURN), inner = kit.group(pivot, 'Earth turn room', -EARTH.x, 0, -EARTH.z);
+  inner.add(scene.getObjectByName('Hologram room'), live, photo);
   const hologram = createHologram(THREE);
   for (const who of [tobo, raka]) hologram.apply(who.object);
   for (const name of ['Hologram room', 'Screen robot', 'Screen photo', 'Earth globe', 'Control desk']) hologram.apply(scene.getObjectByName(name), .35);
