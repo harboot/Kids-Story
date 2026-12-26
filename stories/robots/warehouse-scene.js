@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { WAREHOUSE_POSE } from './camera.js';
 import { createCarrier, createGift, createPod } from './carrier.js';
 import { metadata } from './metadata.js';
@@ -62,12 +63,8 @@ export const STAR = Object.freeze([
   Object.freeze([HOMES[2], [-2.4, -3], [0, -3], [0, -3.9]]), Object.freeze([HOMES[3], [0, 1.6]]),
 ]);
 const along = (points, [from, to], t) => at(points.map(([x, z], i) => [from + (to - from) * i / (points.length - 1), x, z]), t);
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  shelf: view(7.1, { t: 1.6, look: [0, 1.8, -1.2], angle: .2, distance: 8, height: 4 }, { t: 5.4, look: [0, 1.8, -1.2], angle: -.2, distance: 8, height: 4 }),
-  pass: view(11.1, { t: 2, look: [0, .8, .9], angle: .05, distance: 9, height: 6 }, { t: 9, look: [0, .8, .9], angle: -.15, distance: 9, height: 6 }),
-  star: view(10.1, { t: 3, look: [0, .6, -1.2], angle: .05, distance: 8.6, height: 8 }, { t: 7.4, look: [0, .6, -1.2], angle: -.1, distance: 8.6, height: 8 }),
-});
+const SHOTS = closeUps('warehouse', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const WAREHOUSE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -222,7 +219,7 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), up = hops.map(tap => tap.step(d));
     if (!clock.settled) opening(t, d);
-    else if (play.update(d) >= 0 && play.active) work(play.t, d);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t, d);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });

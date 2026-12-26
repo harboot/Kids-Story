@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { CARE_POSE } from './camera.js';
 import { SEAT, createChild } from './child.js';
 import { createFox } from './fox.js';
@@ -31,12 +32,8 @@ export const careGround = (x, z) => (Math.hypot(x - L.raka.x, z - L.raka.z) < 1.
 export const PLAYS = Object.freeze({ order: Object.freeze(['blink', 'turn', 'sleep']),
   blink: Object.freeze({ end: 7 }), turn: Object.freeze({ end: 7.5 }),
   sleep: Object.freeze({ end: 11, hop: [.6, 1.8], asleep: [2.4, 7.4], wake: 7.6, back: [8.6, 9.8] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  blink: view(7.1, { t: 1.8, look: [.7, 1, .1], angle: .25, distance: 4.4, height: 2 }, { t: 5.4, look: [.8, 1, .1], angle: -.1, distance: 4.2, height: 1.9 }),
-  turn: view(7.6, { t: 1.8, look: [-.4, 1, .4], angle: .05, distance: 7, height: 2.8 }, { t: 5.6, look: [-.2, 1, .4], angle: -.15, distance: 6.8, height: 2.6 }),
-  sleep: view(11.1, { t: 2.2, look: [.2, .9, .4], angle: -.3, distance: 4.6, height: 2.6 }, { t: 8, look: [.2, .9, .4], angle: .2, distance: 4.4, height: 2.4 }),
-});
+const SHOTS = closeUps('friend', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const CARE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -162,7 +159,7 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), ch = childTap.step(d);
     pat = 0;
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });

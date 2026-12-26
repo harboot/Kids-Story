@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { MARS_POSE } from './camera.js';
 import { createMarsFriends } from './mars-friends.js';
 import { DRILL_ROCK, EARTH, createDream, createMars } from './mars.js';
@@ -30,12 +31,8 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['drill', 'photo', 'tr
   drill: Object.freeze({ end: 8, down: [.4, 1.4], up: [3.6, 4.6], stow: [4.8, 6.4] }),
   photo: Object.freeze({ end: 8, turn: [.4, 2], click: 3, screen: 3.6, back: [5.6, 7.4] }),
   tracks: Object.freeze({ end: 12, out: [.4, 5.4], back: [6, 11.4] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  drill: view(8.1, { t: 2.2, look: [.6, .7, 0], angle: -.35, distance: 4.6, height: 1.8 }, { t: 6, look: [.8, .9, 0], angle: .2, distance: 4.8, height: 2 }),
-  photo: view(8.1, { t: 2.2, look: [1, 1.6, -.4], angle: .55, distance: 5.4, height: 1 }, { t: 5.8, look: [.6, 1.6, -.6], angle: .7, distance: 5.6, height: 1 }),
-  tracks: view(12.1, { t: 2.6, look: [2.6, .6, 0], angle: -.1, distance: 8, height: 4 }, { t: 9.6, look: [3, .6, 0], angle: .2, distance: 8, height: 4 }),
-});
+const SHOTS = closeUps('mars', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const MARS_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -156,7 +153,7 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d);
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });

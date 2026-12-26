@@ -6,6 +6,7 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { ARM_REST, createArm } from './arm.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { FACTORY_POSE } from './camera.js';
 import { DOOR, PAINTS, createCar, createDoor } from './car.js';
 import { createFactoryFriends } from './factory-friends.js';
@@ -50,7 +51,6 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['door', 'paint', 'wav
   door: Object.freeze({ end: 13, out: [.2, 1.6], off: [1.6, 6], on: [6.5, 11.6] }),
   paint: Object.freeze({ end: 8.6, reach: [.3, 2], spray: [2, 6], back: [6, 7.8] }),
   wave: Object.freeze({ end: 7.4, dance: [.4, 6.4] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const FACTORY_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -64,11 +64,8 @@ export const FACTORY_INTRO = Object.freeze({
     { t: 12.8, look: [0, 1.7, -1], angle: .08, distance: 10, height: 4.5 },
   ],
 });
-export const PLAY_CINEMATICS = Object.freeze({
-  door: view(13.1, { t: 2, look: [1.2, 2.2, -2], angle: -.3, distance: 9, height: 4 }, { t: 7.2, look: [.6, 2.2, -1.6], angle: -.1, distance: 9, height: 4 }, { t: 11.4, look: [.1, 1.7, -1.2], angle: .15, distance: 7.6, height: 3.2 }),
-  paint: view(8.7, { t: 1.8, look: [0, 1.6, -1.2], angle: .25, distance: 7.4, height: 3.2 }, { t: 6.4, look: [0, 1.6, -1.2], angle: -.2, distance: 7.4, height: 3.2 }),
-  wave: view(7.5, { t: 1.6, look: [0, 3.1, -2.4], angle: .12, distance: 10, height: 3.4 }, { t: 5.6, look: [0, 3.1, -2.4], angle: -.15, distance: 10, height: 3.4 }),
-});
+const SHOTS = closeUps('factory', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 
 export const RAKA_VIEW = rakaView(FACTORY_LAYOUT.raka);
 
@@ -197,7 +194,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d), ct = carTap.step(d);
     if (!clock.settled) opening(t, d);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });

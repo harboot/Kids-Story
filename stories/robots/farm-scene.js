@@ -5,6 +5,7 @@ import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { FARM_POSE } from './camera.js';
 import { createFarmFriends } from './farm-friends.js';
 import { createFarm } from './farm.js';
@@ -36,12 +37,8 @@ export const farmGround = (x, z) => (z > 1.6 && x > 1.4 && x < 5.2 ? 1.7 : z < -
 export const PLAYS = Object.freeze({ order: Object.freeze(['scan', 'blow', 'give']),
   scan: Object.freeze({ end: 8 }), blow: Object.freeze({ end: 7 }),
   give: Object.freeze({ end: 15, pick: [.3, 2.5], out: [2.7, 6], offer: [6, 6.8], hand: [6.9, 8], back: [8.8, 9.4], home: [9.6, 12.9], grow: [13.2, 14.4] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  scan: view(8.1, { t: 1.8, look: [-2, 1.4, -2.3], angle: .12, distance: 5.6, height: 1.7 }, { t: 6.4, look: [2, 1.4, -2.3], angle: -.12, distance: 5.6, height: 1.7 }),
-  blow: view(7.1, { t: 1.8, look: [.45, 1.4, -2.2], angle: -.3, distance: 4.8, height: 1.7 }, { t: 5.4, look: [.45, 1.4, -2.2], angle: -.12, distance: 4.8, height: 1.6 }),
-  give: view(15.1, { t: 1.8, look: [2.7, 1.3, -2.2], angle: -.1, distance: 5.6, height: 1.9 }, { t: 4.4, look: [5, 1.2, -1], angle: -.4, distance: 6.4, height: 2.8 }, { t: 7, look: [2.7, 1.1, .8], angle: -.75, distance: 6, height: 2.9 }, { t: 9.4, look: [2.7, 1.1, .8], angle: -.7, distance: 6, height: 2.9 }, { t: 12.6, look: [3.2, 1.3, -2], angle: -.2, distance: 6.4, height: 2.6 }),
-});
+const SHOTS = closeUps('farm', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const FARM_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -222,7 +219,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d);
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });

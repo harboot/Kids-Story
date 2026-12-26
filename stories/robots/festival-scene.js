@@ -6,6 +6,7 @@ import { createActionClock, createStoryClock, hold, smooth, span } from '../../c
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createArm } from './arm.js';
 import { createStorySound } from './audio.js';
+import { closeUps } from './close-ups.js';
 import { FESTIVAL_POSE } from './camera.js';
 import { createCarrier } from './carrier.js';
 import { createDrone } from './drone.js';
@@ -38,12 +39,8 @@ export const festivalGround = (x, z) => (x > .8 && x < 4.2 && z > .5 && z < 2.6 
 export const PLAYS = Object.freeze({ order: Object.freeze(['balance', 'dance', 'five']),
   balance: Object.freeze({ end: 8 }), dance: Object.freeze({ end: 10 }),
   five: Object.freeze({ end: 9, go: [.4, 2.4], high: [2.6, 4.8], back: [5.6, 8] }) });
-const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
-export const PLAY_CINEMATICS = Object.freeze({
-  balance: view(8.1, { t: 2, look: [-.6, 1.6, -.6], angle: .45, distance: 6.4, height: 1.2 }, { t: 6, look: [-.6, 1.6, -.6], angle: -.35, distance: 6.4, height: 1.2 }),
-  dance: view(10.1, { t: 2.4, look: [0, 1.6, -1], angle: .2, distance: 11, height: 3.4 }, { t: 8, look: [0, 1.6, -1], angle: -.2, distance: 11, height: 3.4 }),
-  five: view(9.1, { t: 2.2, look: [.1, 1.6, -.3], angle: -.15, distance: 5.8, height: 1.4 }, { t: 6, look: [.1, 1.6, -.3], angle: .15, distance: 5.8, height: 1.4 }),
-});
+const SHOTS = closeUps('humanoid', PLAYS);
+export const PLAY_CINEMATICS = SHOTS.plans;
 export const FESTIVAL_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
@@ -200,7 +197,7 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
     const d = dt > 0 ? dt : 0, t = clock.update(d), tb = toboTap.step(d), rk = rakaTap.step(d);
     time += d; groove = 0;
     if (!clock.settled) opening(t);
-    else if (play.update(d) >= 0 && play.active) work(play.t);
+    else if (play.update(d * SHOTS.pace[now]) >= 0 && play.active) work(play.t);
     else {
       tobo.set(toboTap.variation === 0 ? { wave: tb } : { dizzy: tb, cheer: tb * .4 });
       raka.set(rakaTap.variation === 0 ? { wave: rk } : { cheer: rk });
