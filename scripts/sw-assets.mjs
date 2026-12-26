@@ -39,6 +39,29 @@ const RELEASE = ${JSON.stringify(release)};
 const CACHE = \`kids-story-\${VERSION}\${RELEASE ? '-' + RELEASE : ''}\`;
 const ASSETS = ${JSON.stringify(fingerprints, null, 2)};
 const MANIFEST = './__kids_story_cache_manifest__';
+const PARENT = './__kids_story_parent__';
+const ROUTES = './__kids_story_routes__';
+const releaseKeys = async () => (await caches.keys()).filter(key => key.startsWith('kids-story-') && key !== CACHE).reverse();
+const readJSON = async (cache, key) => {
+  try { return await (await cache?.match(key))?.json() ?? null; } catch { return null; }
+};
+let downloadState = { completed: 0, total: Object.keys(ASSETS).length, status: 'downloading' };
+async function previousRelease() {
+  const keys = await releaseKeys();
+  // A complete but superseded waiting release is not the active version.
+  for (const key of keys) if (await readJSON(await caches.open(key), ROUTES)) return key;
+  for (const key of keys) if (await readJSON(await caches.open(key), MANIFEST)) return key;
+  return keys[0] ?? null; // migration from the legacy worker
+}
+function appWindow(client) {
+  if (!client?.url) return false;
+  const scope = self.registration?.scope ?? self.location.origin + '/';
+  return client.url.startsWith(scope) && !/\\/status\\.html(?:[?#]|$)/.test(new URL(client.url).pathname);
+}
+function reportState(client) {
+  client?.postMessage({ type: 'story-download', completed: downloadState.completed,
+    total: downloadState.total, status: downloadState.status, release: CACHE });
+}
 
 async function matchesFingerprint(response, expected) {
   const bytes = await response.clone().arrayBuffer();
@@ -81,8 +104,8 @@ async function download(path) {
 }
 
 async function installRelease() {
-  const previousKey = (await caches.keys()).reverse()
-    .find(key => key.startsWith('kids-story-') && key !== CACHE);
+  const hadActive = Boolean(self.registration?.active);
+  const previousKey = await previousRelease();
   const previous = previousKey ? await caches.open(previousKey) : null;
   const stored = await previous?.match(MANIFEST);
   const fingerprints = stored ? await stored.json() : null;
@@ -112,7 +135,8 @@ async function installRelease() {
         const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         if (completed <= reported) return;
         reported = completed;
-        for (const client of clients) client.postMessage({ type: 'story-download', completed, total: paths.length });
+        downloadState = { completed, total: paths.length, status: 'downloading' };
+        for (const client of clients) reportState(client);
       } catch { /* progress is best effort */ }
     };
     if (paths.length) await report();
@@ -126,27 +150,90 @@ async function installRelease() {
       if (completed % 12 === 0 || completed === paths.length) await report();
     });
     await cache.put(MANIFEST, new Response(JSON.stringify(ASSETS)));
+    await cache.put(PARENT, new Response(JSON.stringify(hadActive ? previousKey : null)));
+    downloadState.status = 'ready';
   } catch (error) {
     await caches.delete(CACHE);
+    downloadState.status = 'failed';
+    try { for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) reportState(client); } catch {}
     throw error;
   }
-  await self.skipWaiting();
+  // First install activates naturally. An update waits for a safe client or
+  // the browser's normal lifecycle (all previous clients have closed).
+  try { for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) reportState(client); } catch {}
 }
 
 self.addEventListener('install', event => {
   event.waitUntil(installRelease());
 });
 
+// Keep the exact release for every already-open client across takeover, even
+// if a new tab races the single-window activation check. Persist routing so
+// terminating/restarting the worker cannot mix old stable JS with new chunks.
+let routesPromise, routeWrites = Promise.resolve();
+function routes() {
+  return routesPromise ??= caches.open(CACHE).then(async cache => await readJSON(cache, ROUTES) ?? { pins: {}, parent: null });
+}
+function persistRoutes(state) {
+  const snapshot = JSON.stringify(state);
+  routeWrites = routeWrites.catch(() => {}).then(async () => (await caches.open(CACHE)).put(ROUTES, new Response(snapshot)));
+  return routeWrites;
+}
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('kids-story-') && key !== CACHE) await caches.delete(key);
+    const cache = await caches.open(CACHE);
+    const parent = await readJSON(cache, PARENT);
+    const previous = parent ? await readJSON(await caches.open(parent), ROUTES) : null;
+    const pins = Object.create(null);
+    let enumerated = false;
+    try {
+      for (const client of await self.clients.matchAll({ type: 'all', includeUncontrolled: true })) {
+        if (!client.id || !appWindow(client)) continue;
+        const version = previous?.pins?.[client.id] ?? previous?.fallback ?? parent;
+        if (version && version !== CACHE) pins[client.id] = version;
+      }
+      enumerated = true;
+    } catch {
+      // If enumeration is unavailable, preserve every known pin and cache.
+      Object.assign(pins, previous?.pins ?? {});
+    }
+    const state = { pins, parent, fallback: enumerated ? null : parent };
+    await persistRoutes(state);
+    routesPromise = Promise.resolve(state);
+    // Retain the previous full release, and any still-pinned older release.
+    // Never delete a needed cache or delete on a failed enumeration.
+    if (enumerated) {
+      const keep = new Set([CACHE, parent, ...Object.values(pins)]);
+      for (const key of await releaseKeys()) if (!keep.has(key)) await caches.delete(key);
+    }
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('message', event => {
-  if (event.data === 'skip-waiting') self.skipWaiting();
   if (event.data === 'version') event.ports?.[0]?.postMessage(RELEASE ?? VERSION);
+  if (event.data === 'download-status') {
+    // A restarted waiting worker has a complete on-disk manifest.
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE);
+      if (await cache.match(MANIFEST)) downloadState = { completed: Object.keys(ASSETS).length, total: Object.keys(ASSETS).length, status: 'ready' };
+      reportState(event.source);
+    })());
+  }
+  if (event.data === 'skip-waiting') {
+    event.waitUntil((async () => {
+      // Only the requesting, UI-locked window may trigger early activation.
+      // Multiple open app tabs are left to the normal service worker lifecycle.
+      let safe = false;
+      try {
+        const windows = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(appWindow);
+        safe = windows.length === 1 && windows[0].id === event.source?.id;
+      } catch {}
+      if (!safe) { event.ports?.[0]?.postMessage('deferred'); return; }
+      event.ports?.[0]?.postMessage('activating');
+      await self.skipWaiting();
+    })());
+  }
 });
 
 self.addEventListener('fetch', event => {
@@ -156,9 +243,21 @@ self.addEventListener('fetch', event => {
   if (/\\/status\\.(html|json)$/.test(new URL(request.url).pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    const state = await routes();
     if (request.mode === 'navigate') {
-      // Deep links (?story=&scene=) all open the same cached page.
+      // A new document always gets the new release, regardless of the old tab.
+      if (event.resultingClientId && (state.fallback || Object.hasOwn(state.pins, event.resultingClientId))) {
+        if (state.fallback) state.pins[event.resultingClientId] = CACHE;
+        else delete state.pins[event.resultingClientId];
+        await persistRoutes(state);
+      }
       return (await cache.match(request, { ignoreSearch: true })) ?? (await cache.match('./index.html')) ?? fetch(request);
+    }
+    const pinned = state.pins[event.clientId] ?? state.fallback;
+    if (pinned && pinned !== CACHE) {
+      // Do not silently fetch a new stable entry module for an old document.
+      return (await (await caches.open(pinned)).match(request)) ??
+        new Response('Cached release asset unavailable; reopen the app.', { status: 503 });
     }
     // Static modules and assets use exact cache keys; no query-string scan.
     return (await cache.match(request)) ?? fetch(request);

@@ -86,7 +86,13 @@
         <button id="category-next" type="button" aria-label="Next category" data-i18n-label="picker.next" aria-controls="story-list">›</button>
       </nav>
       <div id="story-list" class="story-list"></div>
-      <footer id="app-version" class="app-version"></footer>
+      <footer class="picker-footer">
+        <div id="update-progress" hidden>
+          <span role="status"></span>
+          <progress aria-label="Update progress" data-i18n-label="update.progress" max="100"></progress>
+        </div>
+        <span id="app-version" class="app-version"></span>
+      </footer>
     </dialog>
     <button id="human-view-back" class="hud-button" type="button" aria-label="Back to the scene" data-i18n-label="human.backLabel" data-i18n="human.back" hidden>BACK</button>
     <img id="story-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false" aria-hidden="true">

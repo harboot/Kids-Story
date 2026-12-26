@@ -234,33 +234,31 @@ async function openStory() {
   initLanguage();
   translatePage(document);
   const stopSlideshow = startOpeningSlideshow(screen);
-  let registration;
-  try {
-    registration = await registerServiceWorker({ root });
-  } catch (error) {
-    console.warn('Offline mode is unavailable', error);
-  }
-  // The update check finishes first; opening the library always requires a tap.
-  const status = screen?.querySelector('[role="status"]');
-  const progress = screen?.querySelector('progress');
+  const offline = registerServiceWorker({ root });
+  await offline.ready;
+  // Cached readers never wait for the update check or background installation.
   const enter = screen?.querySelector('#startup-enter');
   const preloader = createStoryPreloader({ stories, loadThree,
-    canWarm: kind => canWarmModules(kind, { registration }) });
+    canWarm: kind => canWarmModules(kind, { registration: offline.registration }) });
   const linked = new URL(location.href).searchParams.get('story');
   const target = Object.hasOwn(stories, linked) ? linked : recentStory(stories);
   const warmWelcome = () => preloader.warm(target ? [target] : [], { three: true });
-  // Start after the release check, while the reader waits on the branded welcome.
+  // Warm only when a complete, quiet service worker controls the app.
   // This never delays Start Reading and is skipped if the install is still running.
   warmWelcome();
   document.addEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
-  if (status) status.textContent = t('startup.ready');
-  status?.removeAttribute('data-i18n');
-  if (progress) progress.hidden = true;
   if (enter) {
     enter.hidden = false;
     enter.focus({ preventScroll: true });
-    await new Promise(resolve => enter.addEventListener('click', resolve, { once: true }));
+    await new Promise(resolve => {
+      function start() {
+        if (!offline.beginReading()) return;
+        enter.removeEventListener('click', start);
+        resolve();
+      }
+      enter.addEventListener('click', start);
+    });
   }
   document.removeEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.removeEventListener('controllerchange', warmWelcome);
