@@ -70,6 +70,7 @@ so a moment can circle all the way round.
 A scene can opt into `rotateInPlace` in `story-scene.js` (ABC Land does). The shell forwards it to `scene-orbit.js`, keeping the camera fixed while yaw and tilt move the look target.
 The Ugly Duckling (2026-12-21) orbits round its duckling and passes `lookUpLimit` without `rotateInPlace`: `scene-orbit.js` then keeps the camera at its height while dragging up and tips the view up to that pitch instead of lowering the camera (local change).
 `scene-orbit.js` (local change, 2026-12-21): a drag straight up or down now makes `update()` report a change, so the shell re-poses the camera at once (before, a tilt showed only after the next turn), in every story.
+`story-scene.js` and `story-shell.js` (local change, 2026-12-26): a scene may set `tiltUp` (degrees) for its orbit; Robots scene 1 uses 0 so the camera stays under the ceiling.
 
 Monkey King and Ugly Duckling (2026-12-21): full yaw and 55° upward pitch. Their optional `orbitGround` maps pass through the shell to the orbit, which preserves the normal pose in clear space and adjusts the distance/height near scenery (local change). Other stories are unchanged.
 

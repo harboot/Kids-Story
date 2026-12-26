@@ -41,7 +41,9 @@ const OLD = Object.freeze({
 });
 const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
-const CLOSED = Object.freeze({});
+const CLOSED = Object.freeze({
+  'robots/home': 'indoors (user, 2026-12-26): no wide map round a room, only what its windows show',
+});
 
 for (const meta of Object.values(storyMetadata)) {
   const checked = meta.scenes.map((scene, index) => ({ ...scene, index, key: `${meta.id}/${scene.id}` }))

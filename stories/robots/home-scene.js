@@ -38,14 +38,14 @@ export const homeGround = (x, z) => {
 export const HOME_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
-    { t: 0, look: [3.4, 1.3, 1.9], angle: -.35, distance: 4.8, height: 1.3 }, // Tobo wakes up beside Raka
-    { t: 2.4, look: [3.2, 1.3, 1.9], angle: -.3, distance: 5, height: 1.4 },
-    { t: 3.6, look: [2.8, .9, 2.2], angle: -.15, distance: 5.4, height: 2.3 }, // a biscuit crumbles
-    { t: 5.4, look: [1.4, .8, 1.8], angle: -.05, distance: 7, height: 3.2 }, // the broom makes it worse
-    { t: 6.6, look: [-2, .5, -1.8], angle: .15, distance: 5, height: 2.4 }, // who is waking up?
-    { t: 9, look: [-.6, .4, .6], angle: -.1, distance: 7, height: 4.4 }, // round it goes
-    { t: 11.2, look: [-1, .4, 0], angle: .15, distance: 6.8, height: 4 },
-    { t: 12.9, look: [-.2, .8, -.4], angle: .03, distance: 8.2, height: 3.4 },
+    { t: 0, look: [3.4, 1.3, 1.9], angle: -.35, distance: 4.4, height: 1.8 }, // Tobo wakes up beside Raka
+    { t: 2.4, look: [3.2, 1.3, 1.9], angle: -.3, distance: 4.4, height: 1.8 },
+    { t: 3.6, look: [2.8, .9, 2.2], angle: -.15, distance: 4.2, height: 3 }, // a biscuit crumbles
+    { t: 5.4, look: [1.4, .8, 1.8], angle: -.05, distance: 4.9, height: 3 }, // the broom makes it worse
+    { t: 6.6, look: [-2, .5, -1.8], angle: .15, distance: 3.5, height: 1.9 }, // who is waking up?
+    { t: 9, look: [-.6, .4, .6], angle: -.1, distance: 4.9, height: 3.5 }, // round it goes
+    { t: 11.2, look: [-1, .4, 0], angle: .15, distance: 4.8, height: 3.2 },
+    { t: 12.9, look: [-.2, .8, -.4], angle: .03, distance: 5.7, height: 2.7 },
   ],
 });
 // The robot's ways, on the floor as [x, 0, z]. None of them goes through anything
@@ -93,7 +93,7 @@ export const EDGE_STOP = Object.freeze([-5.75, -1.6]);
 export const RAKA_VIEW = rakaView(HOME_LAYOUT.raka);
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, framing: { far: FAR }, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xffdcb0, hemisphere: [0xfff6ea, 0xb89478, 2.2], sun: { color: 0xffe6bc, intensity: 1.8, position: [-3, 8, 7] } });
   const sound = createStorySound(audio);

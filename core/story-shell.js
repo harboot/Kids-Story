@@ -309,6 +309,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
         lookUpLimit: scene.config?.lookUpLimit,
         lookDownLimit: scene.config?.lookDownLimit,
         orbitGround: scene.config?.orbitGround,
+        tiltUp: scene.config?.tiltUp,
       });
     },
     onChange(scene, index, count) {
