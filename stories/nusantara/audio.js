@@ -46,6 +46,11 @@ export const SOUNDS = Object.freeze({
   hooves: Array.from({ length: 10 }, (_, i) => noise(i % 2 ? 62 : 57, 46, .06, .024, i * .2 + (i % 2) * .03, 1.8, .003)),
   dawn: [...bell([60, 64, 67, 72, 76, 79], .018, { step: .28, duration: 1.1 }), noise(66, 84, 1.8, .008, 0, .8, .8)],
   honk: [0, .3].flatMap(at => [tone(67, 67, .2, .02, at, .01), tone(71, 71, .2, .016, at, .01)]),
+  // The river: the knock of the klotok, a soft drizzle, and the voices of the forest.
+  klotok: Array.from({ length: 12 }, (_, i) => noise(i % 2 ? 46 : 50, 40, .07, .026, i * .17, 2.2, .004)),
+  drizzle: [noise(96, 92, 2, .014, 0, .7, .4), ...Array.from({ length: 10 }, (_, i) => tone(91 + i * 5 % 9, 86, .05, .008, .1 + i * .18, .003))],
+  orangutan: [0, .22, .4].map((at, i) => tone(62 + i * 3, 58 + i * 3, .16, .026, at, .03)).concat([tone(86, 84, .12, .01, .72, .01)]),
+  bekantan: [0, .35].flatMap(at => [tone(52, 49, .24, .026, at, .03), noise(58, 52, .2, .01, at, 1.2, .03)]),
   bounce: [0, .32, .58].map((at, i) => tone(60 - i, 52, .1, .032 - i * .006, at, .004)),
   meow: [tone(76, 84, .22, .022, 0, .05), tone(84, 73, .38, .022, .2, .04)],
   leaves: [noise(74, 86, .5, .022, 0, .8, .1), noise(82, 70, .6, .02, .35, .8, .1), tone(64, 63, .08, .016, .3, .004), tone(67, 66, .08, .016, .7, .004)],

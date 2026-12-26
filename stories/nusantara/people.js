@@ -67,6 +67,11 @@ export const LOOKS = Object.freeze({
   horsewoman: { name: 'Tengger aunt', kind: 'kebaya', height: 2.08, headSize: 1.18, skin: '#c48a60', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0x3a6a8a, batik: 0x5a3a2a, sash: 0xd8402e, scarf: 0xe8a83a, reactions: ['clap', 'wave'] },
   maya: { name: 'Maya', kind: 'child', height: 1.62, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'long', eyes: '#33201a', top: 0x6a5ac0, stripe: 0xffffff, bottom: 0x3a5a7a, cap: 0xf2a03a, reactions: ['clap', 'hop'] },
   photographer: { name: 'Photographer', kind: 'ranger', height: 2.14, headSize: 1.16, skin: '#cc9066', hair: '#1c120e', hairStyle: 'side_parted', eyes: '#2e1c14', top: 0x4a8a5a, bottom: 0x4a4440, bag: 0x35343f, reactions: ['point', 'wave'] },
+  // Scene 5, the river of Central Kalimantan: the boatman and the people on the landing.
+  boatman: { name: 'Boatman', kind: 'farmer', height: 2.18, headSize: 1.18, skin: '#a86a44', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0xd8502e, bottom: 0x35343f, reactions: ['wave', 'point'] },
+  keeper: { name: 'Forest keeper', kind: 'ranger', height: 2.16, headSize: 1.16, skin: '#cc9066', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0x5a8a4a, bottom: 0x6a5238, iket: 0xd8402e, bag: 0x35343f, reactions: ['point', 'wave'] },
+  riveraunt: { name: 'River aunt', kind: 'kebaya', height: 2.08, headSize: 1.18, skin: '#c48a60', hair: '#241612', hairStyle: 'bun', eyes: '#33201a', top: 0x35343f, batik: 0xa83a30, sash: 0xf2c03a, flower: 0xf2c03a, reactions: ['clap', 'wave'] },
+  lintang: { name: 'Lintang', kind: 'child', height: 1.64, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0x2aa0a0, stripe: 0xfff0d8, skirt: 0xd8402e, bottom: 0xa83a30, reactions: ['clap', 'hop'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 

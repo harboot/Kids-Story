@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Wah, bunganya besar sekali! Di hutan hujan Bengkulu, bunga Rafflesia mekar di atas tanah. Bunganya cantik, tetapi, ih, baunya busuk sekali!' },
     bromo: { title: 'Jawa Timur: Matahari Terbit di Bromo',
       text: 'Brr, dingin sekali di sini! Nara dan Bimo naik kuda melintasi lautan pasir. Matahari terbit di Gunung Bromo, dan awan berubah menjadi emas.' },
+    kalimantan: { title: 'Kalimantan Tengah: Orang Utan',
+      text: 'Ssst, siapa di atas pohon? Di Kalimantan Tengah, bayi orang utan mengintip, dan induknya membuat payung dari daun yang besar.' },
   },
 });

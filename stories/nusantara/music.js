@@ -32,6 +32,12 @@ const GENDING = theme(4, [C, C, F, C, G, F, C, C],
 const SUNRISE = theme(4, [Am, F, C, G, F, C, G, C],
   '69:2 74:2 | 77:3 74:1 | 79:2 81:2 | 79:4 | 81:2 79 77 | 79:3 74:1 | 77 79 74 72 | 72:4');
 
+// Central Kalimantan: the kacapi and the garantung gongs under a soft flute.
+const KARUNGUT = theme(4, [C, C, G, C, F, C, G, C],
+  '72:.5 74:.5 76 79 76 | 74:.5 76:.5 74 72:2 | 74 79 81 79 | 76:3 -:1 | 77:.5 79:.5 81 84 81 | 79:.5 76:.5 74 76:2 | 74 76 74 71 | 72:3 -:1');
+const FOREST = theme(4, [Am, F, C, G, Am, F, G, C],
+  '76:2 81:2 | 77:3 72:1 | 76:1.5 79:.5 84:2 | 79:4 | 81:2 76 72 | 77:3 81:1 | 79 74 71 74 | 72:4');
+
 const right = { pan: .35 }, kecapi = (level = .26) => ripple('hasapi', level);
 const kendang = (level = .2) => ({ instrument: 'gandang', level, pan: .1, hits: [[0, 43], [.75, 60, .5, .5], [1.5, 60, .5, .7], [2, 45, .5, .8], [2.75, 60, .5, .5], [3.25, 60, .5, .7]] });
 const gong = (level = .34) => ({ instrument: 'gong', level, every: 4, hits: [[0, 48, 6]] });
@@ -41,6 +47,8 @@ const tassa = (level = .16) => ({ instrument: 'gandang', level, pan: .3, hits: [
 /** The bronze bars and the small pots that keep them company. */
 const saron = (level = .26) => ({ instrument: 'saron', level, pan: -.3, pattern: [[0, 0, 1], [1, 2, 1, .8], [2, 1, 1, .9], [3, 2, 1, .8]] });
 const kenong = (level = .2) => ({ instrument: 'kenong', level, pan: .4, pattern: [[1.5, 2, .5, .8], [3.5, 1, .5]] });
+/** The garantung, a row of small gongs, rippling round the tune. */
+const garantung = (level = .24) => ({ instrument: 'garantung', level, pan: -.3, pattern: [[0, 0, .5], [.75, 2, .5, .7], [1.5, 1, .5, .8], [2, 3, .5], [2.75, 2, .5, .7], [3.5, 1, .5, .6]] });
 /** Clapping hands, and the palms on the thighs in between. */
 const hands = (level = .2) => ({ instrument: 'clap', level, pan: .15, hits: [[1, 60], [2, 60, .5, .7], [2.5, 60, .5, .7], [3, 60]] });
 const thighs = (level = .2) => ({ instrument: 'gandang', level, pan: -.2, hits: [[0, 48], [.5, 52, .5, .7], [1.5, 48, .5, .8], [3.5, 52, .5, .6]] });
@@ -74,5 +82,11 @@ export const MUSIC = Object.freeze({
     play(DOOR, lead('flute', .5), saron(.2), second('strings', .14), bass(.38), gong(.24)),
     play(SUNRISE, lead('sulim', .56), second('choir', .16), ripple('gender', .2), bass(.4), gong(.28)),
     play(GENDING, lead('saron', .56), lead('flute', .28, right), kenong(.24), kendang(.2), bass(.42), gong()),
+  ] }),
+  kalimantan: piece({ beat: .37, sections: [
+    play(KARUNGUT, lead('hasapi', .85), garantung(), kendang(.14), bass(.4)),
+    play(DOOR, lead('sulim', .5), kecapi(.22), second('strings', .14), bass(.38), gong(.24)),
+    play(FOREST, lead('flute', .52), second('strings', .16), garantung(.16), bass(.4), gong(.28)),
+    play(KARUNGUT, lead('hasapi', .8), lead('sulim', .28, right), garantung(.26), kendang(.2), bass(.42), gong()),
   ] }),
 });
