@@ -17,5 +17,7 @@ export default Object.freeze({
       text: 'Cak, cak, cak! Saat matahari terbenam di Bali, para penari bernyanyi dalam lingkaran besar. Lalu Hanoman, pahlawan kera putih, melompat masuk!' },
     sulawesi: { title: 'Sulawesi Selatan: Kapal Pinisi',
       text: 'Tok, tok! Di Sulawesi Selatan, orang membuat kapal kayu besar bernama pinisi. Tarik bersama, kapal pun meluncur ke laut!' },
+    komodo: { title: 'Nusa Tenggara Timur: Komodo',
+      text: 'Lihat, naga sungguhan! Komodo adalah kadal terbesar di dunia, jadi ayo kita melihatnya dari jauh.' },
   },
 });
