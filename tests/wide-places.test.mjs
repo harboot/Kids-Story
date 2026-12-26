@@ -12,7 +12,7 @@ export const WIDE = Object.freeze({ ground: 8000, around: 10000 });
 const BEFORE = new Set(['little-mermaid', 'three-little-pigs', 'pinocchio', 'jack-and-the-beanstalk', 'rapunzel', 'ugly-duckling', 'aladdin', 'cinderella', 'malin-kundang', 'prambanan', 'danau-toba', 'abc-land', 'dinosaur-world', 'monkey-king', 'nezha', 'thor', 'when-i-grow-up', 'seed-to-rice', 'egg-to-butterfly', 'water-drop', 'bees-and-honey', 'apple-journey', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'armstrong', 'good-habits', 'nusantara', 'edison', 'robots']);
 const WIDENED = new Set(['robots/home', 'robots/factory', 'robots/warehouse', 'robots/farm', 'robots/friend', 'robots/ocean', 'robots/rescue', 'robots/mars', 'robots/humanoid', 'leonardo/great-bird',
   'edison/menlo', 'edison/phonograph', 'edison/bulb', 'edison/jubilee', 'edison/cellar', 'leonardo/shield', 'leonardo/angel', 'leonardo/supper', 'leonardo/notebooks', 'good-habits/good-morning', 'good-habits/breakfast', 'good-habits/brush', 'good-habits/tidy', 'good-habits/good-night',
-  'leonardo/ball', 'leonardo/horse', 'leonardo/smile', 'leonardo/lion', 'good-habits/magic-words', 'good-habits/my-turn', 'good-habits/river', 'good-habits/wash', 'good-habits/share']);
+  'leonardo/ball', 'leonardo/horse', 'leonardo/smile', 'leonardo/lion', 'edison/eggs', 'edison/train', 'edison/rescue', 'edison/city', 'robots/drone', 'good-habits/magic-words', 'good-habits/my-turn', 'good-habits/river', 'good-habits/wash', 'good-habits/share']);
 // Truly closed places in newer stories, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({});
 

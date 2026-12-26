@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createFarCountry } from './country.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // A baggage car on the line from Port Huron to Detroit, about 1860: a doll's house open at the
@@ -32,11 +33,12 @@ export function createLine(THREE, scene, kit) {
   dome.name = 'Day sky'; dome.renderOrder = -2; scene.add(dome);
   const ground = createPatternGround(THREE, { size: 60, segments: 80, jitter: .3, name: 'Country', tint: (x, z, h) => (Math.abs(z) < 3.4 ? pickTone([0x9a8a76, 0x8a7a68, 0xa89884], h) : pickTone([0x7ab84a, 0x88c456, 0x6aa840, 0xc8b84a], h)) });
   ground.position.y = C.ground; scene.add(ground);
+  createFarCountry(THREE, scene, kit, C.ground - .06);
   const iron = matte(0x4a4852);
-  for (const z of [-2.2, 2.2]) mesh(box, iron, 0, C.ground + .2, z, 56, .12, .14);
+  for (const z of [-2.2, 2.2]) mesh(box, iron, 0, C.ground + .2, z, 176, .12, .14);
   // Things that pass: sleepers under the rails, trees, fence posts and farmhouses.
-  const flow = (name, geo, material, count, place) => {
-    const set = createInstances(THREE, scene, name, geo, material, count), span = 56;
+  const flow = (name, geo, material, count, place, span = 56) => {
+    const set = createInstances(THREE, scene, name, geo, material, count);
     return time => { for (let i = 0; i < count; i++) { const [x, y, z, scale] = place(i); set.put(i, [((x - time * SPEED) % span + span * 1.5) % span - span / 2, y, z], scale); } };
   };
   const moving = [
@@ -46,6 +48,14 @@ export function createLine(THREE, scene, kit) {
     flow('Crowns', new THREE.IcosahedronGeometry(1, 0), matte(0x3f8a3c), 16, i => [i * 3.5 + hash2(i, 1), C.ground + 2.7 + .5 * hash2(i, 3), -9 - 6 * hash2(i, 2), [1.2 + .4 * hash2(i, 4), 1.3, 1.1]]),
     flow('Farm walls', box, matte(0xc86a52), 3, i => [i * 19 + 5, C.ground + 1.2, -17, [3.4, 2.4, 2.6]]),
     flow('Farm roofs', new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4), matte(0x5a4440), 3, i => [i * 19 + 5, C.ground + 3.1, -17, [3, 1.4, 2.4]]),
+    // Farther off: fields, woods, houses and cows, on a longer round so they come and go out of sight.
+    flow('Far fields', box, matte(0xd8c060), 9, i => [i * 14, C.ground + .06, -25 - 3 * (i % 2), [9, .12, 5]], 126),
+    flow('Far corn', new THREE.ConeGeometry(1, 1, 5), matte(0x5a9a3c), 180, i => [Math.floor(i / 20) * 14 - 3.6 + (i % 10) * .8, C.ground + .75, -24 - 3 * (Math.floor(i / 20) % 2) - 2 * (Math.floor(i / 10) % 2), [.3, 1.5, .3]], 126),
+    flow('Far trunks', box, matte(0x7a5236), 60, i => [i * 2.1 + hash2(i, 11), C.ground + 1.1, -31 - 6 * hash2(i, 12), [.4, 2.2, .4]], 126),
+    flow('Far crowns', new THREE.IcosahedronGeometry(1, 1), matte(0x4f9a44), 60, i => [i * 2.1 + hash2(i, 11), C.ground + 3.2 + .6 * hash2(i, 13), -31 - 6 * hash2(i, 12), [1.5 + .5 * hash2(i, 14), 1.7, 1.4]], 126),
+    flow('Far house walls', box, matte(0xfaf0dc), 6, i => [i * 21 + 9, C.ground + 1.4, -20.4, [4, 2.8, 2.6]], 126),
+    flow('Far house roofs', new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4), matte(0x8a4a3a), 6, i => [i * 21 + 9, C.ground + 3.6, -20.4, [3.4, 1.7, 2.6]], 126),
+    flow('Far cows', round, matte(0xa86a42), 12, i => [Math.floor(i / 2) * 21 + 17 + (i % 2) * 4, C.ground + .8, -19.6 - 1.6 * hash2(i, 16), [.9, .55, .45]], 126),
     flow('Haycocks', new THREE.ConeGeometry(1, 1, 8), matte(0xe0b84c), 9, i => [i * 6.3 + 2, C.ground + .7, 7 + 4 * hash2(i, 7), [1, 1.4, 1]]),
   ];
   const clouds = createInstances(THREE, scene, 'Clouds', round, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 20);

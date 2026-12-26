@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
 import { STREET, createCart, createDynamo, createStreet, createSwitch, createWires } from './city.js';
@@ -49,7 +50,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, ab
   keys: [{ t: 1.2, look: [-.4, 1.5, .4], angle: -.14, distance: 3.8, height: .8 }, { t: 3.4, look: [0, 3.6, -3], angle: .14, distance: 11.5, height: 2 }] });
 
 export function createCityScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'city'), ...CITY_POSE, renderScene: scene, intro: CITY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'city'), ...CITY_POSE, framing: { far: FAR }, renderScene: scene, intro: CITY_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x6a6090, fog: [42, 100], fogColor: 0xb8849a, hemisphere: [0xffe0d0, 0x6a5a70, 1.9], sun: { color: 0xffc090, intensity: 1.2, position: [-5, 6, 8] } });
   const street = createStreet(THREE, scene, kit, { sound }), wires = createWires(THREE, scene, kit, { from: L.switch, sound });

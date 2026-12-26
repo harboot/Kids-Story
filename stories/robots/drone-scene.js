@@ -4,6 +4,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
+import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { DRONE_POSE } from './camera.js';
@@ -73,7 +74,7 @@ export const DRONE_INTRO = Object.freeze({
 });
 
 export function createDroneScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'drone'), ...DRONE_POSE, orbitGround: droneGround, renderScene: scene, intro: DRONE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'drone'), ...DRONE_POSE, framing: { far: FAR }, orbitGround: droneGround, renderScene: scene, intro: DRONE_INTRO });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9fdcff, hemisphere: [0xf4fbff, 0x8fb878, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [-4, 9, 6] } });
   const sound = createStorySound(audio);

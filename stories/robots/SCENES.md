@@ -24,6 +24,7 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - `core/outside.js`: dunia di luar ruangan scene 1, 2, 3, 4 dan 6 (`wallWithHoles` = dinding berlubang jendela, `createOutside` = langit, tanah, rumah, pohon, mobil). Tanah di `LAND`, di bawah lantai. Jangan menutup jendela dengan papan langit.
 - Ruang di depan ruangan (z > 0, |x| < 14) dikosongkan untuk kamera.
+- Scene 5: `createFarValley` (`valley.js`) memakai `hole: 34`, karena tanah dekat punya sungai yang lebih rendah.
 
 ## Scene
 

@@ -8,7 +8,8 @@
 
 ## Modul bersama
 - `people.js` (`createPerson`, `LOOKS`, `POSES`), `glim.js` (`createGlim`: `bright`, `fly`), `props.js`, `camera.js` (`thomasPose`).
-- `country.js`: dunia di luar ruangan (Menlo Park untuk scene 5, 6, 7, 10; Port Huron untuk scene 2), dibangun di atas `core/outside.js`.
+- `country.js`: dunia di sekeliling scene 1 sampai 8 dan 10, satu fungsi per tempat (`createMilan`, `createPortHuron`, `createFarCountry`, `createMountClemens`, `createMenloPark`, `createNewYork`), dibangun di atas `core/outside.js`.
+- Scene 3: yang dekat bergerak (`flow` di `train.js`), yang di `createFarCountry` diam karena sangat jauh.
 - Depan ruangan (z > -2, |x| < 15) dikosongkan untuk kamera.
 
 ## Scene

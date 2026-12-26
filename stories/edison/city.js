@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createNewYork } from './country.js';
 import { TAU, createInstances, createReaction, lambert } from './props.js';
 
 // Pearl Street, New York, September 1882: the houses, the lamp posts, the wires under the
@@ -37,7 +38,7 @@ export function createStreet(THREE, scene, kit, { sound = () => {} } = {}) {
     }
     for (const s of [-1.35, 1.35]) { mesh(box, white, x + s, .95, .02, .84, 1, .06, object); mesh(box, pane, x + s, .95, .05, .68, .84, .05, object); windows.push([x + s, .95, .05]); }
   });
-  downtown(THREE, scene, kit, object, windows);
+  downtown(THREE, scene, kit, object, windows); createNewYork(THREE, scene, kit);
   windows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const glow = createInstances(THREE, object, 'Lit windows', box, new THREE.MeshBasicMaterial({ color: 0xffdc70 }), windows.length);
   const bars = createInstances(THREE, object, 'Window bars', box, white, windows.length * 2);
