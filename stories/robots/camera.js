@@ -1,9 +1,9 @@
 /** The normal pose of the living room: the camera looks down on the cleaning robot and its dock. */
-export const HOME_POSE = Object.freeze({ position: Object.freeze([-1.7, 5.3, 6.8]), target: Object.freeze([-2.4, .8, -2.2]), turnLimit: .7, lookUpLimit: 55 });
+export const HOME_POSE = Object.freeze({ position: Object.freeze([-1.7, 5.3, 6.8]), target: Object.freeze([-2.4, .8, -2.2]), turnLimit: .35, lookUpLimit: 55 });
 /** The factory: a little higher and farther, to see the whole arm over the car. */
-export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.5, 7]), target: Object.freeze([0, 2, -3]), turnLimit: .6, lookUpLimit: 55 });
+export const FACTORY_POSE = Object.freeze({ position: Object.freeze([1.2, 6.5, 7]), target: Object.freeze([0, 2, -3]), turnLimit: .3, lookUpLimit: 55 });
 /** The warehouse: higher, so that the robots' ways between the shelves can be seen. */
-export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 7.7, 9.4]), target: Object.freeze([0, .8, -1.2]), turnLimit: .6, lookUpLimit: 60 });
+export const WAREHOUSE_POSE = Object.freeze({ position: Object.freeze([1.2, 7.7, 9.4]), target: Object.freeze([0, .8, -1.2]), turnLimit: .32, lookUpLimit: 60 });
 /** The greenhouse: low and near, so that the berries can be seen. */
 export const FARM_POSE = Object.freeze({ position: Object.freeze([1, 3.2, 7.2]), target: Object.freeze([1.8, 1.3, -2.4]), turnLimit: .5, lookUpLimit: 60 });
 /** The valley: far and high, to see the whole way from the pad to the clinic. */

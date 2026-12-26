@@ -3,9 +3,11 @@
 import { TAU, lerp } from './props.js';
 
 export const WATER = -.6, BED_Y = -1.1;
-export const BANK = Object.freeze({ half: 1.45, slope: .5 });
+export const BANK = Object.freeze({ half: 2.9, slope: .5 });
+/** The line the river winds about. */
+export const MID = -2.6;
 /** The middle of the river at x: two bends on top of each other. */
-export const riverZ = x => -.2 + .8 * Math.sin(x * .38) + .25 * Math.sin(x * 1.1 + 1);
+export const riverZ = x => MID + .8 * Math.sin(x * .38) + .25 * Math.sin(x * 1.1 + 1);
 /** The ground's height: 0 on land, down the bank into the river bed. */
 export function groundHeight(x, z) {
   const u = (Math.abs(z - riverZ(x)) - BANK.half) / BANK.slope;
@@ -16,10 +18,10 @@ export function groundHeight(x, z) {
 const lines = steps => steps.reduce((all, [to, step]) => { while (all.at(-1) < to - step / 2) all.push(all.at(-1) + step); return all; }, [-40]);
 
 export function createGround(THREE, parent) {
-  const xs = lines([[-12, 3.5], [12, .5], [42, 3.5]]), rows = lines([[-10, 3.3], [-4, .9], [3.5, .25], [10, .9], [32, 2.8]]);
+  const xs = lines([[-12, 3.5], [12, .5], [42, 3.5]]), rows = lines([[-12, 3.3], [-4.5, .9], [4.5, .25], [11, .9], [36, 2.8]]);
   const position = [], color = [], tint = new THREE.Color();
   // Rows follow the river's bends near the river, so the banks stay smooth.
-  const at = (x, row) => { const z = row + riverZ(x) * Math.max(0, 1 - Math.max(0, Math.abs(row) - 3) / 3); return [x, groundHeight(x, z), z]; };
+  const at = (x, row) => { const z = MID + row + (riverZ(x) - MID) * Math.max(0, 1 - Math.max(0, Math.abs(row) - 4.5) / 3); return [x, groundHeight(x, z), z]; };
   for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < rows.length - 1; j++) {
     const a = at(xs[i], rows[j]), b = at(xs[i], rows[j + 1]), c = at(xs[i + 1], rows[j + 1]), d = at(xs[i + 1], rows[j]);
     for (const tri of [[a, b, c], [a, c, d]]) {

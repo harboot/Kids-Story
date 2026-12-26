@@ -2,7 +2,7 @@ import { createPropSet, TAU } from './props.js';
 import { WATER, riverZ } from './river.js';
 
 // The tappable things of the valley.
-export const VALLEY_SPOTS = Object.freeze({ windmill: [-7.6, -3.8], boat: [-6.4, riverZ(-6.4)], sheep: [5.4, 3.6], flag: [-7, 2.9], kite: [7.6, 3] });
+export const VALLEY_SPOTS = Object.freeze({ windmill: [-8.4, -9], boat: [-6.4, riverZ(-6.4)], sheep: [5.4, 3.6], flag: [-7, 2.9], kite: [7.6, 3] });
 
 export function createValleyFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;

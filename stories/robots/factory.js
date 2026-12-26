@@ -3,24 +3,24 @@ import { TAU } from './props.js';
 
 // The car factory: a doll's house open at the front, a conveyor from left to right and a
 // safety fence between it and the visitors.
-export const HALL = Object.freeze({ half: 8.4, back: -7, front: 9, height: 7.4 });
+export const HALL = Object.freeze({ half: 8.4, back: -7, front: 17, height: 12 });
 export const BELT = Object.freeze({ z: -1.6, half: 1.1, top: .6 });
 export const FENCE = .75;
 /** The openings in the walls: { c, y, w, h } (core/outside.js). */
-export const HALL_WINDOWS = Object.freeze({ back: Object.freeze([-5.4, -3.4, 3.8, 6.6].map(c => Object.freeze({ c, y: 4.6, w: 1.9, h: 2.4 }))), side: Object.freeze({ c: 4.2, y: 4.4, w: 4.4, h: 2.8 }) });
+export const HALL_WINDOWS = Object.freeze({ back: Object.freeze([-5.2, 5.2].map(c => Object.freeze({ c, y: 5.4, w: 5.6, h: 6.4 }))), side: Object.freeze({ c: 4.6, y: 5.2, w: 9, h: 6.4 }) });
 const WALL = 0xcfe0ea, TRIM = 0x4a6a8a, DARK = 0x333b49, STEEL = 0x97a6ba, YELLOW = 0xffd23a, BLACK = 0x2a2f3a;
 
 export function createFactory(THREE, scene, kit) {
   const hall = kit.group(scene, 'Factory hall'), own = kit.shapes(hall), { half: H, back: B, front: F, height: T } = HALL;
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) own.box((i + j) % 2 ? 0xb9c2cc : 0xaab4c0, -H + .7 + i * 1.4, -.1, B + 1 + j * 2, 1.38, .2, 1.98);
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) own.box((i + j) % 2 ? 0xb9c2cc : 0xaab4c0, -H + .7 + i * 1.4, -.1, B + 1 + j * 2, 1.38, .2, 1.98);
   wallWithHoles(own, WALL, 'x', { at: B - .2, from: -H - .4, to: H + .4, height: T, holes: HALL_WINDOWS.back });
   for (const side of [-1, 1]) { wallWithHoles(own, WALL, 'z', { at: side * (H + .2), from: B, to: F, height: T, holes: [HALL_WINDOWS.side] }); sideFrame(own, 0xffffff, side * (H + .2), HALL_WINDOWS.side, 2); own.box(TRIM, side * (H - .05), .5, (B + F) / 2, .1, 1, F - B); }
   own.box(TRIM, 0, .5, B + .05, H * 2, 1, .1);
   own.box(0xeef3f7, 0, T + .3, (B + F) / 2, H * 2 + .8, .2, F - B); for (const z of [-5, -2, 1]) own.box(STEEL, 0, T + .05, z, H * 2, .24, .3);
   // Tall windows, a pipe along the wall and hanging lamps.
   createWorks(THREE, scene, kit);
-  for (const { c: x } of HALL_WINDOWS.back) { for (const dx of [-.95, 0, .95]) own.box(0xffffff, x + dx, 4.6, B + .1, .08, 2.5, .08); for (const y of [3.4, 4.6, 5.8]) own.box(0xffffff, x, y, B + .11, 2, .08, .08); }
-  own.pipe(0xe8784c, 0, 6.4, B + .3, .16, .16, H * 2, 12).rotation.z = Math.PI / 2; for (let x = -7; x <= 7; x += 3.5) own.pipe(DARK, x, 6.4, B + .3, .2, .2, .12, 12).rotation.z = Math.PI / 2;
+  for (const { c: x, y, w, h } of HALL_WINDOWS.back) { for (let i = 0; i <= 3; i++) own.box(0xffffff, x - w / 2 + i * w / 3, y, B + .1, .09, h + .1, .08); for (const k of [-.5, 0, .5]) own.box(0xffffff, x, y + k * h, B + .11, w + .1, .09, .08); }
+  own.pipe(0xe8784c, 0, 9.6, B + .3, .16, .16, H * 2, 12).rotation.z = Math.PI / 2; for (let x = -7; x <= 7; x += 3.5) own.pipe(DARK, x, 9.6, B + .3, .2, .2, .12, 12).rotation.z = Math.PI / 2;
   for (const x of [-4.6, 4.6]) { own.pipe(DARK, x, T - .55, -1.6, .03, .03, 1.1, 6); own.cone(0x35b5a8, x, T - 1.25, -1.6, .55, .45, 16); own.ball(0xfff2a0, x, T - 1.5, -1.6, .17); }
   // Floor lines and the safety fence.
   for (const z of [BELT.z - BELT.half - 2.3, 4.4]) for (let i = 0; i < 24; i++) own.box(i % 2 ? YELLOW : BLACK, -H + .35 + i * .7, .012, z, .7, .012, .18);

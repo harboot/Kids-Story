@@ -24,7 +24,7 @@ import { PAD, createValley, valleyHeight } from './valley.js';
 // it floats down on a parachute to the doctor.
 export const DRONE_LAYOUT = Object.freeze({
   raka: Object.freeze({ x: -2.3, z: 3.4, yaw: .2 }), tobo: Object.freeze({ x: -.3, z: 3.6, yaw: .1 }), bush: Object.freeze([1.9, 3.6]),
-  doctor: Object.freeze({ x: 4.2, z: -1.95, yaw: -.35 }), drop: Object.freeze([5.6, -1.85]), air: 4.1,
+  doctor: Object.freeze({ x: 4.2, z: -7.55, yaw: -.35 }), drop: Object.freeze([5.6, -7.45]), air: 4.1,
 });
 const L = DRONE_LAYOUT;
 export const DRONE_STEPS = Object.freeze({ wait: [.3, 2], jump: [2.4, 3.6], leaves: 3.6, up: [4, 5.2], fly: [5.2, 8.2], drop: [8.4, 10.8], back: [10.2, 12.6], land: [12.6, 13.4], hop: [10.6, 11.6], cheer: [10.8, 13], settle: 13.8 });
@@ -45,7 +45,7 @@ export function along(points, u) {
   return points[i].map((v, axis) => lerp(v, points[i + 1][axis], k));
 }
 const HOME = [PAD[0], .07, PAD[1]], HIGH = [PAD[0], L.air, PAD[1]], OVER = [L.drop[0], L.air, L.drop[1]];
-const OUT = [HIGH, [-2.2, L.air, .2], [2.6, L.air, -.2], OVER];
+const OUT = [HIGH, [-2.2, L.air, -1.4], [2.6, L.air, -4.8], OVER];
 const RING = { x: -.4, z: -.4, r: 3.4, y: 4 };
 const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING.z + Math.sin(a) * r * .7];
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
@@ -59,7 +59,7 @@ export const DRONE_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     on(0, HOME, .15, 6.4), // the drone waits on its pad
-    Object.freeze({ t: 1.6, look: [5, 1.3, -2.2], angle: -.25, distance: 8.6, height: 3.4 }), // the clinic waits
+    Object.freeze({ t: 1.6, look: [5, 1.3, -7.8], angle: -.25, distance: 9, height: 3.8 }), // the clinic waits
     Object.freeze({ t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 6.4, height: 2.8 }), // Tobo tries to fly
     Object.freeze({ t: 3.8, look: [.6, 1.1, 3.4], angle: .15, distance: 6.6, height: 2.8 }),
     on(5.2, HIGH, .3), // the drone rises
@@ -143,7 +143,7 @@ export function createDroneScene({ THREE, scene, audio, reducedMotion = () => fa
   function part() {
     clouds.forEach((cloud, i) => {
       const [x, y, z] = CLOUDS[i], near = smooth(Math.max(0, Math.min(1, (3.4 - Math.hypot(at.x - x, at.y + .4 - y)) / 1.4)));
-      cloud.position.set(x, y, z - 2.6 * near);
+      cloud.position.set(x, y + 2.4 * near, z);
     });
   }
   function toboHop(u, back) { // from home onto the bush (back: the way home)
