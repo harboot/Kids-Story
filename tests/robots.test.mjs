@@ -420,6 +420,23 @@ test('mars: the camera turns all the way round, Raka and Tobo are holograms, and
   loader.unload();
 });
 
+test('humanoid: the camera stays near the walking robot and turns all the way round; no curtain, many neon tubes', () => {
+  assert.equal(FESTIVAL_POSE.turnLimit, undefined);
+  for (const scale of [1, 1.25]) {
+    const orbit = createSceneOrbit({ ...FESTIVAL_POSE, orbitGround: festivalGround });
+    orbit.setDistanceScale(scale);
+    for (let i = 0; i < 72; i++) {
+      orbit.nudge(Math.PI / 36);
+      const [x, y, z] = orbit.pose().position;
+      assert.ok(y > 2.5 && Math.abs(x) < STAGE.half && Math.hypot(x - FESTIVAL_POSE.target[0], z - FESTIVAL_POSE.target[2]) < 8.5, `turn ${i * 5}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+    }
+  }
+  const { loader, scene } = buildScene(story.load().sceneFactories, 9);
+  let tubes = 0; scene.scene.getObjectByName('Neon').traverse(node => { if (node.isMesh) tubes += 1; });
+  assert.ok(tubes > 20);
+  loader.unload();
+});
+
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
   assert.equal(DRONE_POSE.turnLimit, undefined);
   for (const scale of [1, PORTRAIT_SCALE]) {
