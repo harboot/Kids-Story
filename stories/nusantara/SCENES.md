@@ -123,3 +123,5 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 
 Scene 8 `komodo` is seen as a person standing at (-2.85, -1.29) (`KOMODO_EYE`, turns in place); everybody faces that spot. A forest is instanced round the clearing (`open` in savanna.js keeps the view and the dragon rounds free). All dragons walk; only the near ones carry full detail (`far` in komodo.js) to stay under 500k triangles.
+
+Scene 9 `riau`: four jalur; the camera circles the child in red at the red bow (`RIAU_DANCER`), everybody on the raft faces that child. In AR the jalur sits in the floor: an invisible depth sheet hides the hull below it.

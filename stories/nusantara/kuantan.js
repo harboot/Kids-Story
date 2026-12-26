@@ -7,7 +7,7 @@ import { createSky } from './sky.js';
 // slide past, forest on both sides, crowds under umbrellas and white tents, red and white
 // flags. Nara and Bimo ride a bamboo raft with an outboard motor alongside.
 export const RIVER_BANKS = Object.freeze({ far: -15, near: 24 });
-export const RAFT = Object.freeze({ from: -11, to: 3.4, back: .4, front: 4.6 });
+export const RAFT = Object.freeze({ from: -6, to: 6.8, back: .4, front: 4.6 });
 const LOOP = 120, SPEED = 4.5; // how far the banks go before they come round, and how fast
 export const riverGround = (x, z) => (z < RIVER_BANKS.far || z > RIVER_BANKS.near ? 7 : z > RAFT.back && z < RAFT.front && x > RAFT.from && x < RAFT.to ? 0 : -.45);
 
@@ -62,7 +62,7 @@ export function createKuantan(THREE, scene, kit, { sound = () => {} } = {}) {
   }
   // Streaks on the water, and buoys marking the lane.
   many('Ripples', new THREE.BoxGeometry(1, .02, .07), 0xd8c89c, list(220, i => [-LOOP / 2 + LOOP * hash2(i, 91), -.43, RIVER_BANKS.far + 1 + 37 * hash2(i, 92), [.6 + 1.8 * hash2(i, 93), 1, 1], 0]));
-  many('Buoys', new THREE.ConeGeometry(.22, .6, 8), 0xe8602e, list(24, i => [-LOOP / 2 + 5 * i, -.2, i % 2 ? -10.8 : -10.4, 1, 0]));
+  many('Buoys', new THREE.ConeGeometry(.22, .6, 8), 0xe8602e, list(24, i => [-LOOP / 2 + 5 * i, -.2, i % 2 ? -10.5 : -10.1, 1, 0]));
   // The raft: bamboo poles lashed together, rails, an awning post and the motor astern.
   const raft = addGroup(THREE, scene, 'Raft'), long = RAFT.to - RAFT.from, mid = (RAFT.to + RAFT.from) / 2, wide = RAFT.front - RAFT.back;
   for (let i = 0; i < 12; i++) mesh(drum(.17, .17, long, 7).rotateZ(Math.PI / 2), i % 2 ? bamboo : matte(0xb8964c), mid, -.19, RAFT.back + .18 + i * (wide - .36) / 11, 1, 1, 1, raft);
@@ -71,7 +71,7 @@ export function createKuantan(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(box, bamboo, mid, .52, RAFT.back + .1, long - .2, .07, .07, raft);
   mesh(box, black, RAFT.from - .35, .1, 2.4, .5, .55, .45, raft); mesh(drum(.04, .04, .9, 5), black, RAFT.from - .6, -.35, 2.4, 1, 1, 1, raft);
   for (const [x, z] of [[RAFT.from + 1, 4.2], [RAFT.to - .5, 4.2]]) { mesh(drum(.04, .04, 1.9, 5), white, x, .95, z, 1, 1, 1, raft); mesh(box, red, x + .36, 1.75, z, .7, .2, .03, raft); mesh(box, white, x + .36, 1.55, z, .7, .2, .03, raft); }
-  prop('drum', 'Race drum', [RAFT.to - 1, 1.3], 0, { y: .6, radius: .9 }, 'gendang', object => {
+  prop('drum', 'Race drum', [2.4, 3.6], 0, { y: .6, radius: .9 }, 'gendang', object => {
     const skin = addGroup(THREE, object, 'Drum skin', 0, .78, 0);
     mesh(drum(.42, .34, .76, 12), matte(0x8a4a24), 0, .38, 0, 1, 1, 1, object); mesh(drum(.43, .43, .06, 12), white, 0, 0, 0, 1, 1, 1, skin);
     for (const y of [.15, .6]) mesh(new THREE.TorusGeometry(.4, .03, 4, 14).rotateX(Math.PI / 2), matte(0xf2c03a), 0, y, 0, 1, 1, 1, object);
