@@ -1,5 +1,9 @@
 // "Neil Armstrong: First Man on the Moon": the true life of an airman and astronaut (notes in
 // stories/armstrong/SCENES.md). The Moon's friendly face is made up.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole life of Neil Armstrong and discover true facts about him.' });
 export const scenes = Object.freeze([Object.freeze({
   id: 'first-flight',
   title: 'The Tin Goose',
@@ -40,6 +44,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'farm',
   title: 'Good Night, Moon Friend',
   text: 'Back home, Neil becomes a teacher and has a farm. When he looks up, the Moon is still there. What will you explore?',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'armstrong', title: 'Neil Armstrong: First Man on the Moon',
   canvasLabel: 'Neil Armstrong: First Man on the Moon interactive 3D story', scenes });

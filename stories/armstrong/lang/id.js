@@ -25,4 +25,52 @@ export default Object.freeze({
     farm: { title: 'Selamat Malam, Bulan',
       text: 'Di rumah, Neil menjadi guru dan punya pertanian. Saat ia menengadah, Bulan masih di sana. Kamu mau menjelajah apa?' },
   },
+  reading: {
+    cardText: 'Baca kisah hidup Neil Armstrong selengkapnya dan temukan fakta tentangnya.',
+    title: 'Neil Armstrong: Manusia Pertama di Bulan',
+    sections: [
+      {
+        heading: 'Anak yang suka pesawat',
+        paragraphs: [
+          'Neil Armstrong lahir di Ohio, Amerika Serikat, pada tahun 1930. Saat berusia sekitar enam tahun, ia naik pesawat untuk pertama kalinya, sebuah pesawat logam bernama Ford Trimotor.',
+          'Ia membuat banyak pesawat model. Ia bekerja di toko untuk membayar pelajaran terbang, dan pada ulang tahunnya yang keenam belas ia mendapat izin pilot.',
+        ],
+      },
+      {
+        heading: 'Terbang lebih cepat dan tinggi',
+        paragraphs: [
+          'Neil belajar cara pesawat dibuat, menjadi pilot Angkatan Laut, lalu menjadi pilot uji. Ia menerbangkan pesawat roket X-15 sampai ke tepi angkasa.',
+          'Pada tahun 1966 ia terbang ke angkasa dengan Gemini 8 bersama David Scott. Pesawat mereka berputar sangat cepat. Neil tetap tenang, menghentikan putarannya, dan membawa mereka pulang.',
+        ],
+      },
+      {
+        heading: 'Berlatih untuk Bulan',
+        paragraphs: [
+          'Pada tahun 1968 sebuah mesin latihan pendaratan di Bulan mulai oleng. Neil terlontar bersama kursinya, melayang turun dengan parasut, dan tidak terluka. Ia lalu kembali bekerja.',
+        ],
+      },
+      {
+        heading: 'Satu langkah kecil',
+        paragraphs: [
+          'Pada 16 Juli 1969 roket raksasa membawa Neil, Buzz Aldrin, dan Michael Collins menuju Bulan. Pada 20 Juli Neil mengarahkan pendarat Eagle melewati batu-batu besar, lalu mendaratkannya.',
+          'Kemudian Neil melangkah keluar, orang pertama di Bulan. Ia berkata, “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.” Buzz menyusulnya, sementara Michael mengorbit di atas. Ketiganya pulang dengan selamat.',
+        ],
+      },
+      {
+        heading: 'Kembali ke Bumi',
+        paragraphs: [
+          'Belakangan Neil mengajar mahasiswa di University of Cincinnati dan tinggal di sebuah pertanian di Ohio. Ia orang yang pendiam dan berkata bahwa banyak orang bekerja sama untuk mencapai Bulan. Ia meninggal pada tahun 2012.',
+        ],
+      },
+    ],
+    factsHeading: 'Fakta nyata',
+    facts: [
+      'Neil sudah bisa menerbangkan pesawat sebelum bisa menyetir mobil.',
+      'Ia membawa potongan kecil kayu dan kain pesawat pertama Wright bersaudara ke Bulan.',
+      'Neil dan Buzz berjalan di Bulan sekitar dua setengah jam dan membawa pulang batu.',
+      'Bendera di Bulan tidak berkibar karena angin. Di sana tidak ada angin; kainnya berkerut.',
+      'Untuk orang tua: Neil juga menjalani 78 misi sebagai pilot Angkatan Laut dalam Perang Korea.',
+      'Bulan berwajah ramah, percakapan antartokoh, dan sebagian rincian gambar adalah rekaan untuk cerita ini.',
+    ],
+  },
 });
