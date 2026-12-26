@@ -32,6 +32,10 @@ const TROT = theme(4, [F, F, C, C, Dm, G, C, C],
 const HUSH = theme(4, [Dm, Am, C, G, F, C, Dm, Am],
   '74:2 77 74 | 76:3 72 | 76 79 84 79 | 74:3 -:1 | 72:2 77 81 | 79 76 72:2 | 74:1.5 76:.5 77 74 | 69:3 -:1');
 
+// Night and questions: a curious little tune under the moon.
+const MOON = theme(4, [Am, Em, F, C, Dm, Am, G, Am],
+  '69:1.5 72:.5 76 81 | 79:2 76 71 | 77 81 84 81 | 79:3 -:1 | 74:1.5 77:.5 81 77 | 76 72 69:2 | 71 74 79 83 | 81:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -77,5 +81,11 @@ export const MUSIC = Object.freeze({
     play(CURIOUS, lead('marimba', .7), plucks(.3), bass(), blocks(.09)),
     play(HUSH, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
     play(HUSH, lead('glockenspiel', .28), ripple('harp', .28), pad(.18), bass(.4), twinkle(.09)),
+  ] }),
+  notebooks: piece({ beat: .38, sections: [
+    play(MOON, lead('flute', .44), ripple('harp', .28), pad(.18), bass(.4)),
+    play(CURIOUS, lead('marimba', .7), plucks(.3), bass(), blocks(.09)),
+    play(MOON, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
+    play(MOON, lead('glockenspiel', .3), ripple('harp', .28), pad(.18), bass(.4), twinkle(.1)),
   ] }),
 });
