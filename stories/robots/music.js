@@ -15,6 +15,10 @@ const ROUND = theme(4, [F, C, Dm, G, F, C, G, C],
 const WORKS = theme(4, [G, C, G, F, C, F, G, C],
   '67:.5 67:.5 74 67:.5 67:.5 74 | 72:.5 72:.5 79 76:2 | 67:.5 71:.5 74:.5 79:.5 83 79 | 81:2 77 -:1 | 84 79 76 72 | 77:.5 81:.5 84:.5 81:.5 77:2 | 79 83:.5 86:.5 83 79 | 84:3 -:1');
 
+// The warehouse: a light dance for many small robots crossing each other.
+const DANCE = theme(4, [F, C, Dm, C, F, C, G, F],
+  '81:.5 84:.5 81:.5 77:.5 81 84 | 79:.5 76:.5 79:.5 84:.5 79:2 | 77:.5 81:.5 86 84:.5 81:.5 77 | 79:3 -:1 | 84 81:.5 84:.5 89 84 | 88:1.5 84:.5 79:2 | 83:.5 79:.5 74 79 83 | 81:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -31,5 +35,12 @@ export const MUSIC = Object.freeze({
     play(WORKS, lead('glockenspiel', .26), second('clarinet', .14), strum(.24), bass(.44), shaker(.08)),
     play(ROUND, lead('flute', .36), ripple('guitar', .22), pad(.12), bass(.4)),
     play(WORKS, lead('pizzicato', .56), second('flute', .13), plucks(.24), bass(.44), clinks(.1), twinkle(.08)),
+  ] }),
+  warehouse: piece({ beat: .35, sections: [
+    play(DANCE, lead('glockenspiel', .3), plucks(.26), bass(.42), blocks(.1)),
+    play(TOBO, lead('clarinet', .38), strum(.24), bass(.4), shaker(.08)),
+    play(DANCE, lead('flute', .36), second('clarinet', .13), ripple('harp', .22), bass(.42)),
+    play(TOBO, lead('pizzicato', .6), ripple('guitar', .22), pad(.12), bass(.44), blocks(.1)),
+    play(DANCE, lead('clarinet', .36), lead('glockenspiel', .1, { pan: .35 }), plucks(.24), bass(.44), twinkle(.08)),
   ] }),
 });
