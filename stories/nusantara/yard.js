@@ -8,7 +8,7 @@ import { createSky } from './sky.js';
 // stage for the angklung players, the house on its low posts under a winged roof, a fish
 // pond, bamboo groves, rice terraces climbing the hills and a wide mountain behind them.
 export const YARD = Object.freeze({
-  stage: Object.freeze({ x: 0, z: -4.6, width: 6.4, depth: 2.2, height: .72 }), giant: Object.freeze([-5.3, -3.1]), drums: Object.freeze([5.4, -3.1]),
+  stage: Object.freeze({ x: 0, z: -4.6, width: 6.4, depth: 2.2, height: .72 }), giant: Object.freeze([-6.7, -2.9]), drums: Object.freeze([6.7, -2.9]),
   house: Object.freeze({ x: -14.6, z: -8.6, yaw: 1 }), bench: Object.freeze([-11.2, -4.6]), pond: Object.freeze([7.6, 5]), hen: Object.freeze([-6.2, 4.3]), goat: Object.freeze([-13, 5.2]), buffalo: Object.freeze([14.4, -9.4]), farmer: Object.freeze([12.4, -7.4]), kolecer: Object.freeze([13.2, 1.6]),
 });
 /** Flat in the yard, then terraces that climb in steps. */

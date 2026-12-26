@@ -42,6 +42,7 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - `prairie.js` — padang Huffman (`CIRCLE`, `prairieGround`), menara katapel, pagar, sarang burung, sarang lebah, trem.
 - `sky.js` — langit senja, awan yang bisa diketuk (`CLOUDS`), ladang jauh di bawah.
 - `racecourse.js` — pacuan Hunaudières: tribun dengan penonton instanced (topi naik saat `excited`), balon, lapak roti.
+- `ar-adapter.js` — AR halaman penutup: `AR_STAGES` berganti otomatis di satu lingkaran kecil (`AR_FLIGHT`, `AR_SCALE` meter per satuan).
 - `field.js` — lapangan di dekat seminari di Dayton, dan `fieldGround`.
 - `music.js` — nada kakak beradik (`RISE`) ikut di setiap scene.
 
@@ -102,6 +103,7 @@ Kategori Great People (`people`): kisah nyata. Sepuluh scene direncanakan; yang 
 - Flyer dua kursi (`createFlyer` dengan `front: false`); Orville dan Ayah duduk di tepi depan sayap bawah.
 - Mainan, layang-layang, dan pesawat luncur melayang di langit sebagai kenangan.
 
-## Belum dikerjakan
+## Penutup dan AR
 
-- Halaman penutup dan AR.
+- Halaman penutup (`full-story`, `reading.js`): kisah hidup, fakta nyata, sumber.
+- AR dibuka hanya dari halaman penutup: mainan, layang-layang, pesawat luncur, lalu Flyer terbang melingkar kecil. Tanpa ketukan: sentuhan di AR memindahkan model (pengguna 2026-12-26: radius kecil).
