@@ -11,5 +11,7 @@ export default Object.freeze({
       text: 'Bukan rambutmu, Momo! Sikat berputar pelan-pelan, sampai semua gigi berkilau.' },
     'magic-words': { title: 'Kata-Kata Ajaib',
       text: 'Ups, rotinya menggelinding! "Maaf," kata Momo. "Tolong" dan "terima kasih" juga kata ajaib.' },
+    'my-turn': { title: 'Giliranku, Giliranmu',
+      text: 'Semua ingin meluncur! Satu per satu mereka antre. Sekarang giliran Momo, wiii!' },
   },
 });

@@ -50,6 +50,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - `buns(t)` di `magic.js` menghitung tempat setiap roti hanya dari waktu pembuka; jalur gelindingnya melewati depan Momo dan Kirana, jadi periksa `SPOTS` kalau tata letak berubah.
 - Roti yang jatuh masuk peti burung dan tidak dimakan; roti hangat untuk Momo datang dari tangan tukang roti.
 
+### Scene 5: My Turn, Your Turn (`my-turn`)
+
+- `slide.js`: semua gerakan Momo dan temannya adalah `createRoute` (daftar jalur lompatan dan seluncuran menurut waktu). Tiap jalur mulai di tempat jalur sebelumnya berakhir; kalau tidak, tokohnya melompat tiba-tiba.
+- Teman pulang ke antrean lewat depan Momo (z 2,4), jadi jalur itu harus kosong. Di seluncuran tidak pernah ada dua anak berdekatan setelah semua antre (diuji).
+- `playmates.js`: kelinci, bebek, kura-kura (desain asli); boleh dipakai lagi di scene berikutnya.
+
 ## Belum dikerjakan
 
-- Scene 5 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 6 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
