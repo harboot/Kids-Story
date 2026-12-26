@@ -16,7 +16,7 @@ import { createPerson } from './people.js';
 import { createKit } from './props.js';
 import { createTemple, terraceGround } from './temple.js';
 
-// Scene 6, "Bali: The Kecak Circle": out of the magic door onto a temple terrace above the sea.
+// Scene 6, "Bali: The Kecak Circle": out of the magic door onto a temple terrace beside a mountain lake.
 // The sun goes down, the circle of singers lifts its hands, "cak, cak, cak", and Hanuman leaps in.
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw });
 export const BALI_LAYOUT = Object.freeze({
@@ -41,7 +41,7 @@ export const BALI_INTRO = Object.freeze({
   keys: [
     { t: 0, look: [-5, 1.7, -2.2], angle: .3, distance: 9, height: 2 }, // the door on the terrace
     { t: 2.6, look: [-3.4, 1.6, -.8], angle: .2, distance: 9, height: 2 },
-    { t: 5.2, look: [2, 2.6, -8], angle: -.14, distance: 11.5, height: 1.4 }, // the sun on the sea
+    { t: 5.2, look: [0, 2.8, -10], angle: -.1, distance: 12, height: 1.8 }, // the temple on the lake
     { t: 7.6, look: [0, 1.3, -3.2], angle: .1, distance: 8.4, height: 3.4 }, // cak, cak, cak
     { t: 10, look: [1.2, 1.8, -2.8], angle: -.12, distance: 8.2, height: 2.4 }, // Hanuman leaps
     { t: 12.6, look: [-2.2, 1.7, -2], angle: .08, distance: 11, height: 2.2 },
@@ -60,7 +60,7 @@ const flipping = (t, from, long = 1.5) => { const u = Math.max(0, Math.min(1, (t
 export function createBaliScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bali'), ...BALI_POSE, renderScene: scene, intro: BALI_INTRO });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
-  const lights = setupSceneLighting(THREE, scene, { sky: 0xf0946a, fog: [38, 120], fogColor: 0xd8847a, hemisphere: [0xffe8d0, 0x6a4a60, 2.1], sun: { color: 0xffb070, intensity: 2.2, position: [6, 7, -5] } });
+  const lights = setupSceneLighting(THREE, scene, { sky: 0xf0946a, fog: [52, 180], fogColor: 0xd8a89a, hemisphere: [0xffe8d0, 0x6a4a60, 2.1], sun: { color: 0xffb070, intensity: 2.2, position: [6, 7, -5] } });
   const temple = createTemple(THREE, scene, kit, { sound }), chorus = createChorus(THREE, scene, kit, { sound }), hero = createHanuman(THREE, scene, kit, { ...L.hero, sound });
   const person = (id, spot, options) => createPerson(THREE, scene, kit, id, { ...L[spot], id: spot, sound, ...options });
   const nara = person('nara', 'nara'), bimo = person('bimo', 'bimo', { cue: 'giggle' }), aunt = person('balinese', 'aunt'), teller = person('pemangku', 'teller'), made = person('made', 'made'), komang = person('komang', 'komang');

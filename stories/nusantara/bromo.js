@@ -8,13 +8,19 @@ import { createSky } from './sky.js';
 // temple of Poten, jeeps, edelweiss and mist that turns to gold.
 export const BROMO = Object.freeze({
   bromo: Object.freeze([-9, -25]), batok: Object.freeze([9, -26]), semeru: Object.freeze([-30, -62]), sun: Object.freeze([20, -70]),
-  temple: Object.freeze([14, -13]), jeeps: Object.freeze([Object.freeze([10.5, 1.5]), Object.freeze([-11.5, 3.5])]), edelweiss: Object.freeze([5.6, 3.4]),
+  temple: Object.freeze([14, -13]), jeeps: Object.freeze([Object.freeze([10.5, 1.5]), Object.freeze([-11.5, 3.5]), Object.freeze([-10.5, -10]), Object.freeze([10.6, -8])]), edelweiss: Object.freeze([5.6, 3.4]),
+  // The jeep that drives round behind the riders, and horses waiting for them: [x, z, turned].
+  track: Object.freeze({ x: 2.5, z: -13.6, rx: 7, rz: 1.8 }),
+  herd: Object.freeze([[-8.4, -5.2, .9], [8.4, -4.2, -.9], [-7.4, -8.4, .4], [7.2, -7.2, -.3], [-12.4, -1.8, 1.4], [12, -2.6, -1.4]].map(spot => Object.freeze(spot))),
 });
 export const CRATER = 7.6;
 export function bromoGround(x, z) {
   const near = ([px, pz], r) => Math.hypot(x - px, z - pz) < r;
   if (near(BROMO.bromo, 11) || near(BROMO.batok, 9)) return 12;
   if (near(BROMO.temple, 4)) return 5;
+  if (BROMO.herd.some(spot => near(spot, 1.3))) return 2.4;
+  const { track } = BROMO;
+  if (Math.abs(Math.hypot((x - track.x) / track.rx, (z - track.z) / track.rz) - 1) < .35) return 2.2;
   if (BROMO.jeeps.some(spot => near(spot, 1.8))) return 2.2;
   return near(BROMO.edelweiss, 1) ? 1.2 : 0;
 }
@@ -26,7 +32,11 @@ export function createBromo(THREE, scene, kit, { sound = () => {} } = {}) {
   const sky = createSky(THREE, scene, kit, { low: 0xffc890, high: 0x6a90c8, sun: [20, -200, -70], glow: 0xffe890, rise: .5, cloud: 0xffe8d8, shade: 0x8a7a80, height: 30, banks: 8 });
   const dome = scene.getObjectByName('Sky');
   scene.add(createPatternGround(THREE, { size: 150, segments: 118, jitter: .3, name: 'Sand sea',
-    tint(x, z, h) { const ripple = waves(x * .6, z * 2.2, 1.1); return pickTone([0x9a8676, 0xa8927e, 0x8c7a6c, 0xb49c84, 0x948272], ripple * .6 + h * .4); } }));
+    tint(x, z, h) { const ripple = waves(x * .5, z * 2.6, 1.1); return pickTone([0xb89a74, 0xcaac82, 0xa88a68, 0xdabc90, 0xbea07a], ripple * .7 + h * .3); } }));
+  // Low dunes and long ripples of sand.
+  const dunes = createInstances(THREE, scene, 'Dunes', new THREE.IcosahedronGeometry(1, 1), lambert(THREE, 0xc4a67c), 34), ridges = createInstances(THREE, scene, 'Sand ripples', new THREE.BoxGeometry(1, 1, 1), lambert(THREE, 0xe2c89c), 110);
+  for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + .2 * hash2(i, 61), r = 20 + 16 * hash2(i, 62), x = Math.sin(a) * r, z = Math.cos(a) * r, clear = Math.hypot(x - BROMO.temple[0], z - BROMO.temple[1]) > 8; dunes.put(i, [x, -.15, z], clear ? [2.6 + 2.4 * hash2(i, 63), .45 + .5 * hash2(i, 64), 1.5 + hash2(i, 65)] : .001, [0, a, 0]); }
+  for (let i = 0; i < 110; i++) { const a = hash2(i, 66) * TAU, r = 3 + 19 * Math.sqrt(hash2(i, 67)); ridges.put(i, [Math.sin(a) * r, .012, Math.cos(a) * r], [.5 + 1.1 * hash2(i, 68), .014, .06], [0, .25 * Math.sin(i), 0]); }
   // Bromo: a ridged ash cone with an open mouth.
   const cone = (x, z, top, base, height, tints, ridges) => {
     const geometry = new THREE.CylinderGeometry(top, base, height, ridges * 2, 4, true), at = geometry.attributes.position, colors = [], c = new THREE.Color();
@@ -59,11 +69,15 @@ export function createBromo(THREE, scene, kit, { sound = () => {} } = {}) {
     const bush = addGroup(THREE, object, 'Edelweiss crown'); mesh(round, matte(0x8aa078), 0, .3, 0, .7, .45, .7, bush); for (let j = 0; j < 16; j++) { const a = j * 2.4, r = .15 + .5 * hash2(j, 9); mesh(round, j % 4 ? cream : gold, Math.sin(a) * r, .72 - r * .35, Math.cos(a) * r, .1, .07, .1, bush); }
     return (amount, time, phase) => { bush.rotation.z = .03 * Math.sin(time * 1.6) + .12 * amount * Math.sin(phase); };
   });
-  BROMO.jeeps.forEach((spot, i) => prop(`jeep-${i + 1}`, `Jeep ${i + 1}`, spot, i ? 2.2 : -2, { y: 1, radius: 1.6 }, 'honk', object => {
-    const paint = matte(i ? 0x3a7ac0 : 0xd8502e), body = addGroup(THREE, object, 'Jeep body'); mesh(box, paint, 0, .72, 0, 1.4, .55, 2.3, body); mesh(box, paint, 0, 1.18, -.45, 1.36, .45, 1.1, body); mesh(box, matte(0xb8e0f0), 0, 1.22, .12, 1.2, .34, .04, body); mesh(box, cream, 0, 1.46, -.45, 1.46, .08, 1.2, body);
+  BROMO.jeeps.forEach((spot, i) => prop(`jeep-${i + 1}`, `Jeep ${i + 1}`, spot, [-2, 2.2, .9, -1][i], { y: 1, radius: 1.6 }, 'honk', object => buildJeep(object, [0xd8502e, 0x3a7ac0, 0x4a8a4a, 0xf2b83a][i])));
+  /** A hardtop jeep of the sand sea, facing +z; returns its tap drawing. */
+  function buildJeep(object, color) {
+    const paint = matte(color), body = addGroup(THREE, object, 'Jeep body'); mesh(box, paint, 0, .72, 0, 1.4, .55, 2.3, body); mesh(box, paint, 0, 1.18, -.45, 1.36, .45, 1.1, body); mesh(box, matte(0xb8e0f0), 0, 1.22, .12, 1.2, .34, .04, body); mesh(box, cream, 0, 1.46, -.45, 1.46, .08, 1.2, body);
     for (const s of [-1, 1]) { mesh(box, matte(0xb8e0f0), s * .69, 1.2, -.45, .03, .3, .8, body); mesh(round, flame(0xfff0b0), s * .45, .76, 1.17, .13, .13, .06, body); for (const z of [-.75, .75]) { mesh(drum(.36, .36, .26, 14).rotateZ(Math.PI / 2), dark, s * .74, .36, z, 1, 1, 1, object); mesh(drum(.15, .15, .28, 8).rotateZ(Math.PI / 2), stone, s * .75, .36, z, 1, 1, 1, object); } }
     return (amount, time, phase) => { body.position.y = .012 * Math.sin(time * 9) + .14 * amount * Math.abs(Math.sin(phase * 1.4)); };
-  }));
+  }
+  // One more drives round behind, throwing up sand.
+  const driving = addGroup(THREE, scene, 'Driving jeep'), engine = buildJeep(driving, 0xf4f0e8);
   // The temple of Poten at the foot of the mountain: a split gate and tiered roofs.
   prop('temple', 'Poten temple', BROMO.temple, -.75, { y: 2.2, radius: 3 }, 'canang', object => {
     mesh(box, stone, 0, .25, 0, 6, .5, 4.6, object); for (let x = -2.8; x <= 2.8; x += .8) mesh(box, matte(0x6a625c), x, .72, 2.2, .26, .5, .26, object);
@@ -73,11 +87,21 @@ export function createBromo(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time, phase) => { flags.forEach((flag, i) => { flag.rotation.y = .5 * Math.sin(time * 1.7 + i); }); roofs.forEach((tower, i) => { tower.scale.y = 1 + .08 * amount * Math.sin(phase + i); }); };
   });
 
+  const puff = (name, count, opacity) => createInstances(THREE, scene, name, new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xe4c99c, emissive: 0x3a2c18, transparent: true, opacity, depthWrite: false }), count);
+  const trail = puff('Jeep dust', 40, .55), wisps = puff('Sand wisps', 46, .38);
+  const drive = () => {
+    const { track } = BROMO, a = time * .32, at = s => [track.x + track.rx * Math.cos(s), track.z + track.rz * Math.sin(s)], [x, z] = at(a);
+    driving.position.set(x, 0, z); driving.rotation.y = Math.atan2(-track.rx * Math.sin(a), track.rz * Math.cos(a));
+    engine(0, time, time * 6);
+    for (let i = 0; i < 40; i++) { const u = (time * .9 + i / 40) % 1, [px, pz] = at(a - .16 - u * .9); trail.put(i, [px + .7 * u * Math.sin(i * 2.4), .2 + 1.3 * u, pz + .7 * u * Math.cos(i * 1.7)], Math.max(.001, Math.sin(Math.PI * u) * (.3 + .55 * u))); }
+    for (let i = 0; i < 46; i++) { const u = (time * (.07 + .04 * hash2(i, 71)) + hash2(i, 72)) % 1, x0 = -20 + 40 * u, z0 = -17 + 25 * hash2(i, 73), k = Math.sin(Math.PI * u); wisps.put(i, [x0, .08 + .25 * hash2(i, 74) * k, z0 + .6 * Math.sin(time + i)], [Math.max(.001, k * (.5 + .5 * hash2(i, 75))), Math.max(.001, k * .12), Math.max(.001, k * .22)]); }
+  };
+
   const night = new THREE.Color(0x3a4a78), day = new THREE.Color(0xffffff), tint = new THREE.Color();
   let time = 0;
   /** `light` 0 (dark before dawn) .. 1 (the sun is up). */
   const draw = light => {
-    sky.draw(time); sway(time);
+    sky.draw(time); sway(time); drive();
     dome.material.color.copy(tint.copy(night).lerp(day, light));
     mistMaterial.color.setHex(0xffffff).lerp(tint.setHex(0xffd060), light); mistMaterial.emissive.setHex(0x1a2038).lerp(tint.setHex(0x9a6a20), light);
     sun.position.y = -6 + 20 * light; sun.visible = light > .03; rays.rotation.z = time * .15; rays.scale.setScalar(.6 + .4 * light);

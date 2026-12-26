@@ -14,7 +14,7 @@ import { SEAT, createHorse } from './horse.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
-import { TAU, createKit } from './props.js';
+import { TAU, createKit, createInstances } from './props.js';
 import { createSmoke } from './smoke.js';
 
 // Scene 4, "East Java: Sunrise at Mount Bromo": out of the magic door into the cold dark of the
@@ -75,6 +75,18 @@ export function createBromoScene({ THREE, scene, audio, reducedMotion = () => fa
   const watchers = [horseman, horsewoman, maya, photographer], everyone = [nara, bimo, ...watchers];
   const horseA = createHorse(THREE, scene, kit, { id: 'horse-a', name: 'Brown horse', ...L.horseA, coat: 0x9a5a34, cloth: 0xd8402e, sound }), horseB = createHorse(THREE, scene, kit, { id: 'horse-b', name: 'White horse', ...L.horseB, coat: 0xe8dcc8, cloth: 0x3a6ab0, sound }), horses = [horseA, horseB];
   const riders = [[nara, horseA, L.horseA], [bimo, horseB, L.horseB]];
+  // More horses wait on the sand for riders.
+  const herd = BROMO.herd.map(([x, z, yaw], i) => createHorse(THREE, scene, kit, { id: `horse-${i + 3}`, name: `Waiting horse ${i + 1}`, x, z, yaw, coat: [0x6a3a24, 0xb87a48, 0x3a2e2a, 0xd8c4a0, 0x8a4a2a, 0x7a6a5a][i], cloth: [0x3a7ac0, 0xd8402e, 0xf2a83a, 0x4a9a6a, 0x8a4ac0, 0xd8502e][i], sound }));
+  // Sand flies up from the hooves of the trotting horses.
+  const hoofDust = createInstances(THREE, scene, 'Hoof dust', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xe4c99c, emissive: 0x3a2c18, transparent: true, opacity: .6, depthWrite: false }), 24);
+  let dustTime = 0;
+  function kick(step) {
+    dustTime += step;
+    [horseA, horseB].forEach((horse, h) => {
+      const { x, z } = horse.object.position, yaw = horse.object.rotation.y;
+      for (let i = 0; i < 12; i++) { const u = (dustTime * 1.6 + i / 12) % 1, side = (i % 2 ? .3 : -.3) * (1 + u), back = .5 + 1.5 * u; hoofDust.put(h * 12 + i, [x - Math.sin(yaw) * back + Math.cos(yaw) * side, .1 + .55 * u, z - Math.cos(yaw) * back - Math.sin(yaw) * side], Math.max(.001, horse.walk * Math.sin(Math.PI * u) * (.14 + .2 * u))); }
+    });
+  }
   const door = createDoor(THREE, scene, kit, { id: 'door', name: 'Magic door', ...L.door, sign: 'sun', lit: 4, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
@@ -155,19 +167,21 @@ export function createBromoScene({ THREE, scene, audio, reducedMotion = () => fa
     if (clock.settled) play(step); else opening(t, step);
     lights.hemisphere.intensity = 1.1 + bromo.light; lights.sun.intensity = .4 + 1.9 * bromo.light;
     scene.background.setHex(0x3a4a78).lerp(dawnSky, bromo.light); scene.fog.color.copy(scene.background);
-    for (const thing of [...everyone, ...horses, door, bromo, smoke, sparkles]) thing.update(step);
+    for (const thing of [...everyone, ...horses, ...herd, door, bromo, smoke, sparkles]) thing.update(step);
+    kick(step);
   }
   const dawnSky = new THREE.Color(0xf0c8a0);
   function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), shiver, bimoTap, ...everyone, ...horses, door, bromo, smoke]) thing.reset();
+    for (const thing of [clock, ...stories.map(story => story.clock), shiver, bimoTap, ...everyone, ...horses, ...herd, door, bromo, smoke]) thing.reset();
+    dustTime = 0;
     sparkles.clear(); next = 0; calm(); bromo.light = 0; for (const who of [nara, bimo]) who.sarong.visible = false; update(0);
   }
   reset();
-  for (const { object } of [...everyone, ...horses, door, ...bromo.targets]) mergeColoredParts(THREE, object);
+  for (const { object } of [...everyone, ...horses, ...herd, door, ...bromo.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
   return template.complete({ update, reset, music: MUSIC.bromo, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
-    ...[...watchers, ...horses, door, ...bromo.targets].map(targetOf),
+    ...[...watchers, ...horses, ...herd, door, ...bromo.targets].map(targetOf),
   ].map(toTapTarget) });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
