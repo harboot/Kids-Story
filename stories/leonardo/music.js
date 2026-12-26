@@ -16,6 +16,10 @@ const SOAR = theme(4, [G, D, Em, C, G, C, D, G],
 const SHADOW = theme(4, [Am, Dm, G, C, F, Dm, Em, Am],
   '69:.5 -:.5 72:.5 -:.5 76:2 | 74:.5 -:.5 77:.5 -:.5 81:2 | 79 74 71 74 | 76:3 -:1 | 77 81 84 81 | 77:1.5 74:.5 69:2 | 71 76 79 76 | 69:3 -:1');
 
+// A busy workshop, then a hush: a gentle, singing tune for the angel.
+const ANGEL = theme(4, [F, C, Dm, Am, F, G, Em, C],
+  '81:2 77 81 | 79:3 76 | 77:2 81 86 | 84:3 -:1 | 81:1.5 77:.5 72:2 | 79 83 86 83 | 79:2 76 71 | 72:3 -:1');
+
 const up = { transpose: 12 }, right = { pan: .35 };
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .14, ...score });
 
@@ -34,5 +38,12 @@ export const MUSIC = Object.freeze({
     play(CURIOUS, lead('flute', .42), ripple('guitar', .24), bass(), shaker(.07)),
     play(SHADOW, lead('fiddle', .38), second('clarinet', .18), strum(.22), bass()),
     play(CURIOUS, lead('glockenspiel', .28), ripple('marimba', .28), pad(.16), bass(.45), twinkle(.08)),
+  ] }),
+  angel: piece({ beat: .36, sections: [
+    play(ANGEL, lead('flute', .44), ripple('harp', .3), pad(.18), bass(.4)),
+    play(CURIOUS, lead('marimba', .76), plucks(.32), bass(), blocks(.11)),
+    play(ANGEL, lead('clarinet', .44), second('flute', .18), ripple('guitar', .22), bass(.4)),
+    play(CURIOUS, lead('fiddle', .38), strum(.24), bass(), shaker(.07)),
+    play(ANGEL, lead('glockenspiel', .28), ripple('harp', .28), pad(.18), bass(.4), twinkle(.09)),
   ] }),
 });
