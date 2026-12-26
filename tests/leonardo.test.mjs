@@ -10,10 +10,11 @@ import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_C
 import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
 import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
 import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
+import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
-checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin)$/ });
+checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro', smile: 'maestro' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin|lisa|musician|jester|cat|boat)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
@@ -267,6 +268,43 @@ test('notebooks: the glass, the wheels and the questions take turns, and everyth
 
 test('notebooks: within the phone budget', () => {
   const b = open(6), cost = measureScene(b.scene.scene);
+  assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
+  b.loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`smile: the cameras clear the loggia, the easel and everybody (scale ${scale})`, () => {
+  for (const plan of [SMILE_INTRO, ...Object.values(SMILE_CINEMATICS)]) assertCameraClear(plan, smileGround, 25, scale, SMILE_POSE);
+});
+
+test('smile: she is painted and Leonardo steps to the front; twice', () => {
+  const b = open(7), man = b.find('Leonardo'), face = b.find('Painted face');
+  for (let play = 0; play < 2; play++) {
+    b.run(.5); assert.ok(!face.visible);
+    b.run(MS.settle + .2);
+    assert.ok(face.visible && Math.hypot(man.position.x, man.position.z) < .02 && b.find('Painted smile').scale.x < 1.01);
+    assert.ok(!b.find('Paint brush').visible && !b.find('Juggling ball').visible && !b.find('Music note').visible);
+    b.scene.reset();
+  }
+  b.loader.unload();
+});
+
+test('smile: the smile, the song and the juggling take turns, and everything is put away', () => {
+  const b = open(7), hero = b.target('maestro'), mouth = b.find('Painted smile');
+  b.run(MS.settle + 1);
+  for (const name of [...SMILE_TRICKS.order, SMILE_TRICKS.order[0]]) {
+    assert.equal(hero.cinematic(), SMILE_CINEMATICS[name]); hero.onTap({}); b.run(3);
+    assert.equal(mouth.scale.x > 1.3, name === 'smile', name);
+    assert.equal(b.find('Music note').visible, name === 'music', name);
+    assert.equal(b.find('Juggling ball').visible, name === 'juggle', name);
+    b.run(SMILE_TRICKS[name].end - 3 + .1);
+    assert.ok(mouth.scale.x < 1.01 && !b.find('Music note').visible && !b.find('Juggling ball').visible, `${name}: put away`);
+    b.run(1);
+  }
+  b.loader.unload();
+});
+
+test('smile: within the phone budget', () => {
+  const b = open(7), cost = measureScene(b.scene.scene);
   assert.ok(cost.meshes <= 700 && cost.triangles <= 500000, JSON.stringify(cost));
   b.loader.unload();
 });
