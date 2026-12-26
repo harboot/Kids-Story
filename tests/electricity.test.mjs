@@ -7,6 +7,8 @@ import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '.
 import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '../stories/electricity/solar-scene.js';
 import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '../stories/electricity/steam-scene.js';
 import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,generatorGround } from '../stories/electricity/generator-scene.js';
+import { GRID_INTRO,GRID_POSE,GRID_STEPS,GRID_CINEMATIC,gridGround } from '../stories/electricity/grid-scene.js';
+import { createGridAR } from '../stories/electricity/ar-grid.js';
 import { createGeneratorAR } from '../stories/electricity/ar-generator.js';
 import { createSteamAR } from '../stories/electricity/ar-steam.js';
 import { createSolarAR } from '../stories/electricity/ar-solar.js';
@@ -17,7 +19,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -32,6 +34,8 @@ checkCameraClearance(story.id,[
   {name:'steam demonstration',plan:STEAM_CINEMATIC,ground:steamGround,pose:STEAM_POSE},
   {name:'generator opening',plan:GENERATOR_INTRO,ground:generatorGround,pose:GENERATOR_POSE,reach:36},
   {name:'generator demonstration',plan:GENERATOR_CINEMATIC,ground:generatorGround,pose:GENERATOR_POSE},
+  {name:'grid opening',plan:GRID_INTRO,ground:gridGround,pose:GRID_POSE,reach:52},
+  {name:'grid demonstration',plan:GRID_CINEMATIC,ground:gridGround,pose:GRID_POSE,reach:46},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -345,4 +349,51 @@ test('Scene 6 AR: automatic generator shows linked rotation, voltage and floor s
   const calm=createGeneratorAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.equal(calm.object.getObjectByName('Generator magnet rotor').rotation.z,0);
   assert.ok(calm.object.getObjectByName('Generator output indicator').material.emissiveIntensity>2);
+});
+
+test('Scene 7: station, high-voltage transmission, step-down, distribution and town light in sequence',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,6);
+  const find=name=>scene.scene.getObjectByName(name);
+  const source=find('Power station supply indicator'),up=find('Step-up transformer indicator'),high=find('Transmission energy markers'),down=find('Step-down transformer indicator'),low=find('Distribution energy markers'),town=find('Grid town window');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  assert.ok(high.isInstancedMesh&&low.isInstancedMesh);
+  assert.ok(find('Main transmission tower')&&find('Local distribution pole'));
+  assert.ok(find('High-voltage transmission cable')&&find('Local distribution cable'));
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(.7);assert.equal(source.material.emissiveIntensity,0);assert.equal(high.visible,false);
+    run(1.7);assert.ok(source.material.emissiveIntensity>2.3);assert.equal(up.material.emissiveIntensity,0);
+    run(2.0);assert.ok(high.visible&&up.material.emissiveIntensity>2.1);assert.equal(low.visible,false);
+    const before=new THREE.Matrix4(),after=new THREE.Matrix4();high.getMatrixAt(0,before);run(.15);high.getMatrixAt(0,after);
+    assert.notDeepEqual(before.elements,after.elements);
+    for(let i=0;i<high.count;i++){high.getMatrixAt(i,after);assert.ok(after.elements.every(Number.isFinite));}
+    run(3.2);assert.ok(low.visible&&down.material.emissiveIntensity>2.1);
+    assert.equal(town.material.emissiveIntensity,0);
+    run(GRID_STEPS.settle-7.75+.15);assert.ok(town.material.emissiveIntensity>2.6);
+  }
+  const tower=scene.tapTargets.find(t=>t.id==='grid-transmission');
+  assert.equal(tower.cinematic(),GRID_CINEMATIC);tower.onTap({});run(1.3);
+  assert.ok(town.material.emissiveIntensity<.02);
+  run(10.1);assert.ok(town.material.emissiveIntensity>2.6);
+  const stepDown=scene.tapTargets.find(t=>t.id==='grid-stepdown');stepDown.onTap({});run(1);
+  assert.ok(town.material.emissiveIntensity<1.8&&source.material.emissiveIntensity>2.4);
+  run(3);assert.ok(town.material.emissiveIntensity>2.6);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 7 AR: automatic entire grid journey with floor shadow and reduced motion',()=>{
+  const {object,update}=createGridAR({THREE});
+  const find=name=>object.getObjectByName(name);
+  assert.ok(find('AR electricity grid shadow'));update(.5);
+  assert.equal(find('Transmission energy markers').visible,false);
+  for(let i=0;i<10*60;i++)update(1/60);
+  assert.ok(find('Transmission energy markers').visible);
+  assert.ok(find('Distribution energy markers').visible);
+  assert.ok(find('Grid town window').material.emissiveIntensity>2.5);
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.max.y<.25&&bounds.min.y>=-.01);
+  const calm=createGridAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.ok(calm.object.getObjectByName('Grid town window').material.emissiveIntensity>2.5);
 });

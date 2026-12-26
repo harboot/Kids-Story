@@ -55,10 +55,16 @@
 - `generator-park.js`: taman sains dengan pusat edukasi, plaza, patung energi, pepohonan dan pemukiman. Niko/Lumi berada di depan model, bukan mengoperasikan mesin asli.
 - `generator-scene.js`: cinematic dari penggerak ke rotor dan meter; tap rotor mengulang siklus lambat → cepat; kumparan menyoroti medan magnet, penggerak/meter mempercepat demonstrasi, lampu dapat diredupkan sementara. Kamera 360°. Musik memakai tema angin yang sudah ada.
 
+### Scene 7: The Power Lines (`powerlines`)
+
+- `grid-model.js`: jaringan listrik edukatif berurutan dari pembangkit, transformator step-up, tiga menara transmisi rangka baja dengan konduktor melengkung, transformator step-down, tiang distribusi lebih pendek, dan lampu bangunan. Penanda emas adalah visualisasi perpindahan energi, bukan arah pergerakan elektron.
+- `grid-landscape.js`: dek observasi berpagar, jalan, sungai berarus, ladang, desa dan jaringan di kejauhan. Tokoh tidak menyentuh saluran asli; semua tap adalah pada simulasi edukatif.
+- `grid-scene.js`: cinematic mengikuti jalur energi kiri ke kanan; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
+
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`).
+- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`).
 
 ## Belum dikerjakan
 
-- Scene 7–10 dan halaman Cerita Lengkap.
+- Scene 8–10 dan halaman Cerita Lengkap.
