@@ -22,6 +22,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'generator',
   title: 'The Generator',
   text: 'Look inside the generator with Niko and Lumi! A spinning magnet changes the magnetic field through the fixed copper coils, making electricity. When the magnet spins faster, the little lamp shines brighter.',
+}), Object.freeze({
+  id: 'powerlines',
+  title: 'The Power Lines',
+  text: 'Niko and Lumi follow electricity from a power station along tall power lines. Transformers raise the voltage so electricity can travel efficiently over long distances, then lower it for towns. Look, the smaller power lines carry energy to the buildings!',
 })]);
 
 export const metadata = Object.freeze({

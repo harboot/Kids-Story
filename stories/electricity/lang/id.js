@@ -1,7 +1,7 @@
 export default Object.freeze({
   title: 'Mengenal Perjalanan Listrik',
   canvasLabel: 'Cerita interaktif 3D Mengenal Perjalanan Listrik',
-  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' }, generator: { character: 'miniatur generator listrik', place: 'Taruh Generator' } },
+  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' }, generator: { character: 'miniatur generator listrik', place: 'Taruh Generator' }, powerlines: { character: 'miniatur jaringan listrik', place: 'Taruh Jaringan Listrik' } },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Wah, lampu padam, kipas berhenti, dan TV mati. Saat listrik kembali, Niko dan Lumi melihat ruangan hidup lagi. Dari mana listrik itu berasal?',
@@ -20,5 +20,8 @@ export default Object.freeze({
   }, generator: {
     title: 'Generator Listrik',
     text: 'Yuk, lihat bagian dalam generator bersama Niko dan Lumi! Magnet yang berputar mengubah medan magnet pada kumparan tembaga yang diam, sehingga menghasilkan listrik. Ketika magnet berputar lebih cepat, lampu kecil bersinar lebih terang.',
+  }, powerlines: {
+    title: 'Jaringan Saluran Listrik',
+    text: 'Niko dan Lumi mengikuti perjalanan listrik dari pembangkit melalui saluran listrik yang tinggi. Transformator menaikkan tegangan agar listrik dapat dikirim secara efisien ke tempat yang jauh, lalu menurunkannya untuk kota. Lihat, saluran listrik yang lebih kecil membawa energi ke gedung-gedung!',
   } },
 });
