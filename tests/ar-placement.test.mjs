@@ -148,8 +148,10 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   assert.equal(f.placement.scaleFactor, 3);
   f.placement.scaleBy(.001);
   assert.equal(f.placement.scaleFactor, .25);
-  assert.equal(object.scale.x, .125);
   f.placement.rotate();
+  f.setTime(500);
+  f.placement.update(f.frame([]));
+  assert.equal(object.scale.x, .125);
   const yaw = object.rotation.y;
   await f.placement.move();
   assert.equal(f.placement.moving, true);
@@ -170,6 +172,38 @@ test('move retains a single animated model, scale and rotation; cancel keeps loc
   assert.deepEqual(object.position.toArray(), [4, 0, -8]);
   f.placement.stop();
   assert.equal(f.placement.scaleFactor, 1);
+});
+
+test('rotate and size glide for 500 ms; a press during a glide goes on without a jump', async () => {
+  const object = new THREE.Group(), f = fixture(() => ({ object, yaw: 0 })), s = new Session();
+  const at = time => { f.setTime(time); f.placement.update(f.frame([])); };
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+  await f.placement.start(s, f.space);
+  f.placement.update(f.frame([horizontal()]));
+  s.tap();
+  const yaw = object.rotation.y;
+  f.placement.rotate();
+  f.placement.scaleBy(.9);
+  near(object.rotation.y, yaw);
+  near(object.scale.x, 1);
+  let turned = yaw, size = 1;
+  for (let time = 50; time <= 250; time += 50) {
+    at(time);
+    assert.ok(object.rotation.y > turned && object.rotation.y < yaw + Math.PI / 4);
+    assert.ok(object.scale.x < size && object.scale.x > .9);
+    turned = object.rotation.y; size = object.scale.x;
+  }
+  f.placement.rotate();
+  f.placement.scaleBy(.9);
+  at(250);
+  near(object.rotation.y, turned);
+  near(object.scale.x, size);
+  at(749);
+  assert.ok(object.rotation.y < yaw + Math.PI / 2);
+  at(750);
+  near(object.rotation.y, yaw + Math.PI / 2);
+  near(object.scale.x, .81);
+  f.placement.stop();
 });
 
 test('auto placement after 3 seconds uses the latest reticle pose, not a touch event', async () => {
