@@ -1,8 +1,8 @@
 import { createPropSet, TAU } from './props.js';
-import { EARTH } from './mars.js';
+import { EARTH, EARTH_TURN, turned } from './mars.js';
 
 // The tappable things: some on Mars, two in the control room.
-export const MARS_SPOTS = Object.freeze({ spire: [6.6, -3.8], crater: [-1.8, -3.6], devil: [6.6, 3.2], globe: [-4.4, 4.2], console: [-7.3, 3.8] });
+export const MARS_SPOTS = Object.freeze({ spire: [6.6, -3.8], crater: [-1.8, -3.6], devil: [6.6, 3.2], globe: Object.freeze(turned(-4.4, 4.2)), console: Object.freeze(turned(-7.3, 3.8)) });
 
 export function createMarsFriends(THREE, scene, kit, { sound }) {
   const set = createPropSet(THREE, scene, sound), shapes = kit.shapes;
@@ -26,7 +26,7 @@ export function createMarsFriends(THREE, scene, kit, { sound }) {
     const globe = kit.group(object, 'Globe ball', 0, 1.25, 0), g = shapes(globe); g.ball(0x3f8fd8, 0, 0, 0, .55); for (const [x, y, z, r] of [[.3, .2, .4, .22], [-.4, -.1, .3, .2], [0, -.25, -.48, .24], [.45, .05, -.25, .2], [-.15, .45, -.2, .18]]) g.ball(0x57b85a, x, y, z, r, r * .8, r * .7);
     return (k, t, phase) => { globe.rotation.y = t * .5 + 2.5 * k * Math.sin(phase * .3); };
   });
-  set.prop('console', 'Control desk', MARS_SPOTS.console, .5, { y: .9, radius: .9 }, 'beep', object => {
+  set.prop('console', 'Control desk', MARS_SPOTS.console, .5 + EARTH_TURN, { y: .9, radius: .9 }, 'beep', object => {
     const o = shapes(object); o.box(0x55607a, 0, .55, 0, 1.3, .8, .7); o.box(0x333b49, 0, .99, 0, 1.4, .1, .8); o.box(0x10304a, 0, 1.3, -.2, .9, .55, .08); o.box(0x8fd0ff, 0, 1.3, -.155, .76, .42, .01);
     const keys = [0, 1, 2, 3, 4].map(i => { const key = kit.group(object, 'Desk key', -.48 + i * .24, 1.07, .2); shapes(key).pipe([0xe8493f, 0xffd23a, 0x5ce08a, 0x6fb0f0, 0xff8a1f][i], 0, 0, 0, .075, .085, .07, 12); return key; });
     return (k, t, phase) => keys.forEach((key, i) => { key.position.y = 1.07 - .04 * k * Math.sin(phase * .9 + i * 1.3) ** 2; key.scale.setScalar(1 + .3 * k * Math.sin(phase * .9 + i * 1.3) ** 2); });

@@ -7,6 +7,13 @@ import { TAU } from './props.js';
 export const MARS = Object.freeze({ half: 9, back: -6.6, front: 6.4 });
 export const EARTH = Object.freeze({ x: -5.9, z: 3.1, halfX: 2.2, halfZ: 1.8, floor: .14 });
 export const DRILL_ROCK = Object.freeze([.1, 0]);
+/** The hologram room is turned so that everyone in it looks at the working robot. */
+export const EARTH_TURN = Math.atan2(DRILL_ROCK[0] + 1.15 - EARTH.x, DRILL_ROCK[1] - EARTH.z);
+/** A spot of the room as first drawn (its front toward +z), after the turn. */
+export function turned(x, z) {
+  const lx = x - EARTH.x, lz = z - EARTH.z, c = Math.cos(EARTH_TURN), s = Math.sin(EARTH_TURN);
+  return [EARTH.x + lx * c + lz * s, EARTH.z - lx * s + lz * c];
+}
 /** The sun, big and hot over the far land. */
 export const SUN = Object.freeze([-26, 15, -52]);
 /** The great crater behind the working place: a real hollow with a raised rim. */

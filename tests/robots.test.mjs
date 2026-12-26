@@ -586,6 +586,18 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`mars: the cameras stay above the 
   for (const plan of [MARS_INTRO, ...Object.values(RED_CINEMATICS)]) assertCameraClear(plan, marsGround, MARS.front + 16, scale, MARS_POSE);
 });
 
+test('mars: Raka and Tobo face the working robot, with their screen behind them', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name);
+  scene.scene.updateMatrixWorld(true);
+  const room = find('Hologram room parts'), screen = new THREE.Box3().setFromObject(room).getCenter(new THREE.Vector3()).setY(0), robot = new THREE.Vector3(M.home[0], 0, M.home[1]);
+  for (const name of ['Raka', 'Tobo']) {
+    const who = find(name), yaw = Math.atan2(robot.x - who.position.x, robot.z - who.position.z);
+    assert.ok(Math.abs(who.rotation.y - yaw) < .15, `${name} turned ${who.rotation.y} of ${yaw}`);
+    assert.ok(screen.distanceTo(robot) > who.position.distanceTo(robot) + .8, `${name}: the screen is in front`);
+  }
+  loader.unload();
+});
+
 test('mars: only the robot is on Mars; Raka and Tobo stay on Earth', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name);
   const rover = find('Rover'), drill = find('Rover drill'), target = id => scene.tapTargets.find(entry => entry.id === id);
