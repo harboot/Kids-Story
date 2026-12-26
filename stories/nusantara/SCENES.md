@@ -13,7 +13,8 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
 
 ## Kamera
 
-- `journeyPose` di `camera.js`: Nara dan Bimo di tengah, dengan ruang untuk satu pintu di tiap sisi.
+- `journeyPose` di `camera.js`. Pintu tidak boleh menutup panggung atau pertunjukan (pengguna, 2026-12-26): taruh di samping atau di
+  belakang sisi panggung, dan mundurkan kamera (`back`). Saat berpindah lewat pintu, kamera menjauh. Di Aceh kamera berpusat pada penari.
 - Benda tinggi berada di dalam radius 6 atau di luar radius 12, karena kamera berputar di antaranya; sisanya diangkat oleh `orbitGround`.
 
 ## Tokoh
@@ -64,6 +65,14 @@ Kategori Learning. Satu provinsi Indonesia per scene; sepuluh scene direncanakan
   jumlah anak tangga ganjil (detik.com).
 - Mengetuk dol juga menggerakkan penabuhnya.
 
+### Scene 4: East Java: Sunrise at Mount Bromo (`bromo`)
+
+- Mulai gelap; `bromo.light` 0..1 membuat matahari terbit (langit, lampu, kabut, bintang). Setelah cinematic selalu terang.
+- Nara dan Bimo memakai sarung melawan dingin (`person.sarong`), seperti warga Tengger.
+- `horse.js` — kuda dengan pelana setinggi `SEAT`. Kedua kuda berkeliling di satu lingkaran (`LOOP`) dengan jarak tetap, jadi tidak bertabrakan.
+- `smoke.js` — asap kawah berubah menjadi hati, cincin, atau bintang.
+- `bromo.js` — lautan pasir, Bromo, Batok, Semeru jauh, dinding kaldera, Pura Poten, jip, edelweiss.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup, dan AR.
+- Scene 5 sampai 10, halaman penutup, dan AR.

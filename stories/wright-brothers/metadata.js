@@ -1,6 +1,11 @@
 // "Wright Brothers: The Invention of the Airplane": the true story of two brothers who tried, fell and
 // tried again (notes in stories/wright-brothers/SCENES.md). Dot, a made-up little sparrow,
 // is in every scene.
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+/** The closing page: the shared reading page, with a line that fits a true story. */
+export const closing = Object.freeze({ ...completeStoryMetadata, text: 'Read the whole story of the Wright brothers and discover true facts about them.' });
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'toy',
   title: 'The Little Flying Toy',
@@ -41,6 +46,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'higher',
   title: 'Higher, Orville!',
   text: 'Now Father flies too. “Higher, Orville, higher!” he calls. It all began with one little toy.',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'wright-brothers', title: 'Wright Brothers: The Invention of the Airplane',
   canvasLabel: 'Wright Brothers: The Invention of the Airplane interactive 3D story', scenes });

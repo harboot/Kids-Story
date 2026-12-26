@@ -13,8 +13,12 @@ import { TAU } from './props.js';
 //   walk, wave (right arm), cheer (both arms up), lift (both hands hold something up high),
 //   weave (both hands at work in front), giggle (a hand before the mouth), brush (the right hand scrubs the teeth), point (the right arm)
 export const POSES = Object.freeze(['walk', 'wave', 'cheer', 'lift', 'weave', 'giggle', 'brush', 'point']);
+const KIRANA = Object.freeze({ name: 'Kirana', height: 1.7, headSize: 1.5, skin: '#d9a074', hair: '#33201c', style: 'short', eye: 0x5a3420, top: '#ffd45a', bottom: '#ffd45a', shoes: '#f2705a', dress: 'pyjamas', bunches: true, reactions: Object.freeze(['wave', 'cheer']) });
 export const PEOPLE = Object.freeze({
-  kirana: Object.freeze({ name: 'Kirana', height: 1.7, headSize: 1.5, skin: '#d9a074', hair: '#33201c', style: 'short', eye: 0x5a3420, top: '#ffd45a', bottom: '#ffd45a', shoes: '#f2705a', dress: 'pyjamas', reactions: Object.freeze(['wave', 'cheer']) }),
+  kirana: KIRANA,
+  // Kirana by day, from scene 4 on: a cream shirt under a blue pinafore dress.
+  'kirana-day': Object.freeze({ ...KIRANA, top: '#fff2d8', bottom: '#4a9fd0', shoes: '#f2705a', dress: 'pinafore', trousers: 'shorts' }),
+  baker: Object.freeze({ name: 'Baker', height: 1.84, headSize: 1.32, skin: '#e0ac80', hair: '#8a6248', style: 'short', eye: 0x4a3626, top: '#f2f6f8', bottom: '#6a7a9c', shoes: '#6a4632', dress: 'apron', reactions: Object.freeze(['cheer', 'wave']) }),
 });
 const REACTION = 2.4, SPEED = 2.3;
 
@@ -54,6 +58,25 @@ function pyjamas(THREE, { mesh, round, box, matte }, joint, look, k) {
   mesh(box, cream, .085 * k, .06 * k, .13 * k, .075 * k, .075 * k, .02 * k, chest); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh(round, red, (.085 + .018 * Math.sin(a)) * k, (.062 + .018 * Math.cos(a)) * k, .143 * k, .011 * k, .011 * k, .006 * k, chest); }
 }
 
+/** A pinafore dress with a bib, shoulder straps and a daisy on the pocket. */
+function pinafore(THREE, { mesh, round, box, matte }, joint, look, k) {
+  const chest = joint('chest'), hips = joint('hips'), own = matte(look.bottom), skirt = new THREE.MeshLambertMaterial({ color: look.bottom, side: THREE.DoubleSide }), hem = new THREE.MeshLambertMaterial({ color: 0xffd24a, side: THREE.DoubleSide }), white = matte(0xffffff);
+  const tube = (top, bottom, height) => new THREE.CylinderGeometry(top * k, bottom * k, height * k, 18, 1, true);
+  mesh(tube(.17, .3, .32), skirt, 0, -.05 * k, 0, 1, 1, .84, hips); mesh(tube(.3, .308, .035), hem, 0, -.215 * k, 0, 1, 1, .84, hips);
+  mesh(box, own, 0, .04 * k, .125 * k, .2 * k, .2 * k, .05 * k, chest); for (const s of [-1, 1]) { mesh(box, own, s * .085 * k, .17 * k, .1 * k, .04 * k, .16 * k, .05 * k, chest).rotation.x = -.35; mesh(round, matte(0xffd24a), s * .075 * k, .115 * k, .155 * k, .017 * k, .017 * k, .01 * k, chest); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(round, white, .028 * Math.sin(a) * k, (.03 + .028 * Math.cos(a)) * k, .154 * k, .017 * k, .017 * k, .008 * k, chest); } mesh(round, matte(0xffb43a), 0, .03 * k, .16 * k, .015 * k, .015 * k, .01 * k, chest);
+}
+
+/** The baker's white apron and red scarf, his puffy hat and his moustache. */
+function apron(THREE, { mesh, round, box, matte }, joint, look, k, s) {
+  const chest = joint('chest'), hips = joint('hips'), head = joint('head'), white = matte(0xffffff), cream = matte(0xfff2d8), red = matte(0xf2705a), grey = matte(look.hair);
+  mesh(new THREE.CylinderGeometry(.18 * k, .235 * k, .42 * k, 14, 1, true, -1.25, 2.5), new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 0, -.09 * k, .012 * k, 1, 1, .85, hips);
+  mesh(box, white, 0, .03 * k, .125 * k, .22 * k, .24 * k, .05 * k, chest); mesh(box, cream, 0, -.02 * k, .155 * k, .12 * k, .08 * k, .015 * k, chest);
+  for (const side of [-1, 1]) { mesh(round, red, side * .035 * k, .2 * k, .12 * k, .05 * k, .028 * k, .03 * k, chest).rotation.z = side * .4; mesh(round, grey, side * .028 * s, .062 * s, .118 * s, .034 * s, .014 * s, .014 * s, head).rotation.z = side * -.35; }
+  mesh(new THREE.CylinderGeometry(.108 * s, .1 * s, .07 * s, 16), white, 0, .27 * s, -.005 * s, 1, 1, 1, head); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(round, white, .062 * Math.sin(a) * s, .325 * s, (.062 * Math.cos(a) - .005) * s, .065 * s, .05 * s, .065 * s, head); } mesh(round, white, 0, .345 * s, 0, .08 * s, .05 * s, .08 * s, head);
+}
+const DRESSES = Object.freeze({ pyjamas, pinafore, apron });
+
 export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, sound = () => {}, cue = 'hello', look = PEOPLE[id] } = {}) {
   if (!look) throw new TypeError(`Unknown person: ${id}`);
   const k = look.height / 1.82, s = k * look.headSize, name = look.name ?? id;
@@ -61,11 +84,11 @@ export function createPerson(THREE, parent, kit, id, { x = 0, z = 0, yaw = 0, so
     version: 1, id, body: { height: look.height, preset: 'normal', headSize: look.headSize },
     face: { preset: 'round', expression: 'smile', noseShape: 'button', noseSize: .8, eyeSize: 1.15 },
     skin: { color: look.skin }, hair: { style: look.style, color: look.hair },
-    clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: 'trousers', color: look.bottom }, footwear: { style: 'shoes', color: look.shoes } },
+    clothing: { top: { style: 'long_sleeve_shirt', color: look.top }, bottom: { style: look.trousers ?? 'trousers', color: look.bottom }, footwear: { style: 'shoes', color: look.shoes } },
   });
   const object = addGroup(THREE, parent, name, x, 0, z, yaw), body = addGroup(THREE, object, `${name} body`), joint = part => rig.joints.get(part);
-  body.add(rig.root); pyjamas(THREE, kit, joint, look, k);
-  const eyes = brightFace(THREE, kit, joint('head'), s, look.eye), hair = bunches(THREE, kit, joint('head'), s, look.hair);
+  body.add(rig.root); DRESSES[look.dress](THREE, kit, joint, look, k, s);
+  const eyes = brightFace(THREE, kit, joint('head'), s, look.eye), hair = look.bunches ? bunches(THREE, kit, joint('head'), s, look.hair) : [];
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: 1 }), travel = createTravel({ x, z, yaw }, POSES), mover = createTravelMover(object, { x, z, yaw }), walk = createWalkCycle({ rate: 10 });
   const hit = createHitBox(THREE, object, { radius: look.height * .4, y: look.height * .55, name: `${name} hit area` });
   const wanted = Object.fromEntries(POSES.map(pose => [pose, 0])), shown = { ...wanted };

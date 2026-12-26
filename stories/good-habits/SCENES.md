@@ -15,7 +15,7 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 ## Tokoh
 
 - `momo.js`: `createMomo`, saluran di `REST`. `flowers` = jumlah bunga (scene n: n-1 sebelum mekar, n sesudahnya); bunga pertama di ujung tunas, sembilan lainnya melingkar. `wrap` menggulungnya dalam selimut, `dye` dan `tint` mewarnai bulunya, `sprout` membesarkan tunas (-1 = terlipat di bawah topi), `grin` memperlihatkan gigi, `foam` busa di mulut (1 = janggut panjang).
-- `people.js`: `createPerson`, pose di `POSES`, pakaian di `PEOPLE`. Saat ini hanya `pyjamas`; pakaian siang ditambahkan sebagai `dress` baru.
+- `people.js`: `createPerson`, pose di `POSES`, pakaian di `PEOPLE`. Pakaian ada di `DRESSES` (`pyjamas`, `pinafore`, `apron`).
 
 ## Modul bersama
 
@@ -44,6 +44,12 @@ Kategori Learning. Sepuluh kebiasaan baik dalam satu hari, satu per scene; yang 
 - Gelembung transparan (`brushing.js`) tidak ikut digabung; jumlah gelembung mengikuti `foamy`.
 - Cermin di dinding tidak memantulkan gambar, hanya bintang di bingkainya (`state.shine`).
 
+### Scene 4: The Magic Words (`magic-words`)
+
+- Satu-satunya scene di luar ruangan sejauh ini (`bakery.js`); Kirana memakai `kirana-day` mulai di sini (id targetnya tetap `kirana`).
+- `buns(t)` di `magic.js` menghitung tempat setiap roti hanya dari waktu pembuka; jalur gelindingnya melewati depan Momo dan Kirana, jadi periksa `SPOTS` kalau tata letak berubah.
+- Roti yang jatuh masuk peti burung dan tidak dimakan; roti hangat untuk Momo datang dari tangan tukang roti.
+
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.
+- Scene 5 sampai 10, halaman penutup (Cerita Lengkap) dengan AR.

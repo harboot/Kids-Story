@@ -8,7 +8,7 @@ import { createSky } from './sky.js';
 // lake between the mountains.
 export const HIGHLAND = Object.freeze({
   floor: Object.freeze({ x: 0, z: -2.9, width: 8.2, depth: 2.3, height: .62 }), house: Object.freeze({ x: .5, z: -16.2 }),
-  coffee: Object.freeze([12.6, 1.6]), table: Object.freeze([5.4, .6]), pony: Object.freeze([-12.6, 3.4]), rooster: Object.freeze([5.7, 4.2]), pine: Object.freeze([-12.4, -6.4]), drums: Object.freeze([-5.6, -2.6]), bench: Object.freeze([-11.4, -1.6]),
+  coffee: Object.freeze([12.6, 1.6]), table: Object.freeze([5.4, .6]), pony: Object.freeze([-12.6, 3.4]), rooster: Object.freeze([5.7, 4.2]), pine: Object.freeze([-12.4, -6.4]), drums: Object.freeze([-6.4, 1.3]), bench: Object.freeze([-11.4, -1.6]),
 });
 /** Flat on the green, down to the lake on one side (-x, +z is behind), up to the hills on the others. */
 export function highlandHeight(x, z) {
