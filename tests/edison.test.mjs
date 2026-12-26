@@ -5,12 +5,14 @@ import { storyMetadata } from '../stories/catalog.js';
 import { EGGS_INTRO, EGGS_LAYOUT as L, EGGS_POSE, EGGS_STEPS as S, PEEK, PEEK_CINEMATIC, eggsGround } from '../stories/edison/eggs-scene.js';
 import { BREW, BREW_CINEMATIC, CELLAR_INTRO, CELLAR_LAYOUT as CL, CELLAR_POSE, CELLAR_STEPS as CS, cellarSceneGround } from '../stories/edison/cellar-scene.js';
 import { PRINT, PRINT_CINEMATIC, TRAIN_INTRO, TRAIN_LAYOUT as TL, TRAIN_POSE, TRAIN_STEPS as TS, trainGround } from '../stories/edison/train-scene.js';
+import { MESSAGE, MESSAGE_CINEMATIC, RESCUE_INTRO, RESCUE_LAYOUT as RL, RESCUE_POSE, RESCUE_STEPS as RS, rescueGround } from '../stories/edison/rescue-scene.js';
+import { CAR_LENGTH, STATION } from '../stories/edison/station.js';
 import { MUSIC } from '../stories/edison/music.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Thomas Edison and the Bright Idea" (stories/edison/SCENES.md). Al is a child among
 // grown-ups, so no main character is named for the size check.
-checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(glim|goslings|cow|hay|rooster|hen|brown-hen|cat|boat|bottles|window|books|jars|press|basket|papers|bell|dog|boxcar|telegraph|station-bell|signal|crates)$/ });
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 3 }));
 test('a true life, in its own category', () => assert.equal(storyMetadata.edison.category, 'people'));
@@ -82,6 +84,33 @@ test('train: Al prints a paper, sells it and comes back with the next; then taps
   }
   run(TS.settle + 1);
   assert.equal(target.cinematic(), PRINT_CINEMATIC); target.onTap({}); run(PRINT.end + .3); assert.ok(at(TL.al) && held.visible);
+  assert.equal(target.cinematic(), null, 'the next tap only reacts');
+  const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
+  loader.unload();
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`rescue: the cameras clear the station, the car and the people (scale ${scale})`, () => {
+  for (const plan of [RESCUE_INTRO, MESSAGE_CINEMATIC]) assertCameraClear(plan, rescueGround, 18, scale, RESCUE_POSE);
+});
+
+test('rescue: Al carries Jimmie out of the way long before the car; then taps take turns', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
+  const al = find('Al'), jimmie = find('Jimmie'), car = find('Freight car'), target = scene.tapTargets.find(entry => entry.id === 'rescuer');
+  let t = 0;
+  const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) {
+    scene.update(1 / 60); t += 1 / 60;
+    for (const who of [al, jimmie]) if (Math.abs(car.position.x - who.position.x) < CAR_LENGTH / 2 + .5) assert.ok(Math.abs(who.position.z - STATION.track) > 1.2, `${who.name} is too near the car at ${t.toFixed(2)} s`);
+  } };
+  const at = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
+  for (let play = 0; play < 2; play++) {
+    t = 0; const to = time => run(time - t);
+    to(1); assert.ok(at(jimmie, RL.track) && car.position.x < -10);
+    to(RS.carry[0] + .8); assert.ok(jimmie.position.y > .5, 'Al has him in his arms');
+    to(RS.settle + .5); assert.ok(at(al, RL.al) && at(jimmie, RL.jimmie) && jimmie.position.y === 0 && Math.abs(car.position.x - RL.car[1]) < .01);
+    scene.reset();
+  }
+  t = 0; run(RS.settle + 1);
+  assert.equal(target.cinematic(), MESSAGE_CINEMATIC); target.onTap({}); run(MESSAGE.end + .3); assert.ok(at(al, RL.al));
   assert.equal(target.cinematic(), null, 'the next tap only reacts');
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
