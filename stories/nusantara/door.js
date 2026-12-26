@@ -1,11 +1,12 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
+import { PEEK, PEEK_CUES, createPeeks } from './peek.js';
 import { TAU, approach, createReaction } from './props.js';
 
 // The Magic Door, our own design: an open pink gate with no leaf (user's picture, 2026-12-26):
 // carved swirls on two posts, lilac clouds, a sun or a moon, and a roof with upturned ends.
-// The opening is see-through like a portal, with a glow round its edges; whoever crosses it
-// is gone (`inGate`). Ten medallions, one for each province: `lit` of them shine.
+// The opening is a milky white portal, only a little see-through, with a warm glow round its
+// edges; whoever crosses it is gone (`inGate`). A tap brings someone peeking out (peek.js). Ten medallions, one for each province: `lit` of them shine.
 export const DOOR = Object.freeze({ width: 1.36, height: 2.5, depth: .34, top: 3.9, medallions: 10 });
 /** The point `far` in front of a door ({ x, z, yaw }); below 0 it is behind. */
 export const doorPoint = ({ x, z, yaw }, far, side = 0) => [x + Math.sin(yaw) * far + Math.cos(yaw) * side, 0, z + Math.cos(yaw) * far - Math.sin(yaw) * side];
@@ -18,13 +19,12 @@ export function inGate({ x, z, yaw }, px, pz) {
 /**
  * `sign`: 'sun' or 'moon' under the roof.
  * A scene sets `door.open`, `door.grow` and `door.fresh` (the size of the newest medallion),
- * each 0..1; a tap opens it on a glimpse of one of three far places, unless `door.open` is
- * in use.
+ * each 0..1; a tap brings the next visitor out of it (peek.js), unless `door.open` is in use.
  */
 export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 'sun', lit = 1, sound = () => {} }) {
   const { mesh, box, round, matte } = kit, { width: W, height: H } = DOOR;
   const pink = matte(0xf0809c), rose = matte(0xd0587c), blush = matte(0xffa8bc), cream = matte(0xffe4ea), gold = matte(0xf2c03a), dim = matte(0xe894b0), lilac = matte(0xa88ad8), stone = matte(0xa8728c);
-  const object = addGroup(THREE, scene, name, x, 0, z, yaw), basic = color => new THREE.MeshBasicMaterial({ color });
+  const object = addGroup(THREE, scene, name, x, 0, z, yaw);
   const disc = (r, h = .05, n = 18) => new THREE.CylinderGeometry(r, r, h, n).rotateX(-Math.PI / 2);
   // Two posts on stone feet, carved with swirls that curl outwards, under a beam.
   for (const s of [-1, 1]) {
@@ -71,21 +71,21 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 
     if (shines) MOTIFS[i][1](spot);
     if (i === lit - 1) newest = spot;
   }
-  // The portal: nothing in the middle, so the world shows through; a warm glow round the edges
-  // and a few faint arcs that turn slowly.
-  const sheet = new THREE.PlaneGeometry(W, H, 12, 20), at = sheet.attributes.position, colors = [], c = new THREE.Color(), warm = new THREE.Color(0xffc870);
+  // The portal: white and only a little see-through, warmer round the edges, with a few arcs
+  // that turn slowly.
+  const sheet = new THREE.PlaneGeometry(W, H, 12, 20), at = sheet.attributes.position, colors = [], c = new THREE.Color(), warm = new THREE.Color(0xffe0a8);
   for (let i = 0; i < at.count; i++) {
     const far = Math.max(Math.abs(at.getX(i)) / (W / 2), Math.abs(at.getY(i)) / (H / 2)), k = Math.max(0, (far - .45) / .55);
-    c.setHex(0xfff6c8).lerp(warm, k); colors.push(c.r, c.g, c.b, .04 + .85 * k * k);
+    c.setHex(0xffffff).lerp(warm, k); colors.push(c.r, c.g, c.b, .72 + .24 * k * k);
   }
   sheet.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
   const see = opacity => ({ transparent: true, opacity, depthWrite: false });
-  const light = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...see(.75) })); light.name = 'Door light'; light.position.set(0, H / 2 + .05, 0); object.add(light);
+  const light = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...see(.78) })); light.name = 'Door light'; light.position.set(0, H / 2 + .05, 0); object.add(light);
   const edge = new THREE.MeshBasicMaterial({ color: 0xffec9a });
   for (const s of [-1, 1]) mesh(box, edge, s * (W / 2 - .012), H / 2 + .02, .1, .035, H - .06, .06, object);
   mesh(box, edge, 0, H - .03, .1, W, .035, .06, object);
-  const rings = [[.3, 0xfff6c0], [.45, 0xffd0e8], [.58, 0xd8b4ff]].map(([r, color], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .016, 5, 22, TAU * .6), new THREE.MeshBasicMaterial({ color, ...see(.22) })); ring.name = 'Door ring'; ring.position.set(0, H / 2 + .05, -.01 + i * .004); object.add(ring); return ring; });
-  const views = [volcano, sea, forest].map((draw, i) => { const view = addGroup(THREE, object, `Glimpse ${i + 1}`, 0, .06, 0); draw(view); view.visible = false; return view; });
+  const rings = [[.3, 0xf2c850], [.45, 0xf29ac0], [.58, 0xb090f0]].map(([r, color], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .016, 5, 22, TAU * .6), new THREE.MeshBasicMaterial({ color, ...see(.5) })); ring.name = 'Door ring'; ring.position.set(0, H / 2 + .05, .004 + i * .002); object.add(ring); return ring; });
+  const peeks = createPeeks(THREE, object, kit);
 
   /** A carved spiral: two arcs, the inner one tighter. */
   function curl(parent, cx, cy, cz, r, side, tint) {
@@ -97,37 +97,24 @@ export function createDoor(THREE, scene, kit, { id, name, x, z, yaw = 0, sign = 
     [[1, cream], [.72, lilac]].forEach(([k, tint], i) => { for (const [a, b, r] of [[-.24, -.04, .14], [.22, -.05, .13], [0, .04, .2], [.4, -.07, .08], [-.42, -.07, .08]]) mesh(disc(1, 1, 14), tint, cx + a * size, cy + b * size, cz + .012 * i, r * size * k, r * size * k, .02, parent); });
     for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(.065 * size, .014 * size, 4, 12, Math.PI * 1.5), cream, cx + s * .1 * size, cy, cz + .03, 1, 1, 1, parent).rotation.z = s > 0 ? -1 : 2.4;
   }
-  function volcano(view) {
-    mesh(box, basic(0xffc890), 0, H / 2, 0, W - .06, H - .08, .01, view); mesh(disc(.3, .01), basic(0xfff0a8), .24, 1.55, .012, 1, 1, 1, view);
-    mesh(new THREE.CylinderGeometry(.14, .62, 1.1, 3), basic(0x8a6ab0), -.02, .78, .02, 1, 1, .02, view); mesh(new THREE.CylinderGeometry(.13, .2, .16, 3), basic(0xffe4d0), -.02, 1.27, .034, 1, 1, .02, view); mesh(box, basic(0xe0a870), 0, .16, .036, W - .06, .3, .01, view);
-  }
-  function sea(view) {
-    mesh(box, basic(0xa8e4f8), 0, H / 2, 0, W - .06, H - .08, .01, view); mesh(box, basic(0x2a9ac8), 0, .55, .012, W - .06, 1.05, .01, view); mesh(box, basic(0x7ad4e4), 0, .2, .022, W - .06, .36, .01, view);
-    mesh(box, basic(0x8a4a2e), 0, 1.02, .032, .62, .13, .01, view); mesh(disc(.36, .01, 3), basic(0xfff8ea), -.04, 1.36, .034, 1, 1, 1, view); mesh(disc(.15, .01), basic(0xfff0a0), .4, 2.1, .02, 1, 1, 1, view);
-  }
-  function forest(view) {
-    mesh(box, basic(0x9ad8a0), 0, H / 2, 0, W - .06, H - .08, .01, view); [[-.4, 0x3f8a58, 1.5], [.4, 0x4a9a5c, 1.7], [0, 0x2f7a50, 1.15]].forEach(([px, tint, h], i) => mesh(disc(.42, .01, 7), basic(tint), px, h, .012 + i * .006, .7, 1.4, 1, view)); mesh(box, basic(0x4a6a3a), 0, .2, .034, W - .06, .36, .01, view);
-    for (let i = 0; i < 5; i++) mesh(disc(.15, .008, 10), basic(0xd8503e), Math.sin(i / 5 * TAU) * .19, .58 + Math.cos(i / 5 * TAU) * .19, .04, 1, 1, 1, view); mesh(disc(.13, .008, 10), basic(0xffd890), 0, .58, .05, 1, 1, 1, view);
-  }
-
-  const react = createReaction(() => { sound('door'); sound('shimmer'); }, { duration: 2.6, variations: 3 }), hit = createHitBox(THREE, object, { y: 1.5, radius: 1.35, name: `${name} hit area` });
-  let time = 0, swung = 0;
+  const react = createReaction(() => { since = 0; sound('shimmer'); }, { duration: PEEK.time, variations: peeks.length }), hit = createHitBox(THREE, object, { y: 1.5, radius: 1.35, name: `${name} hit area` });
+  let time = 0, swung = 0, since = 0, called = -1;
   const door = {
     id, object, hit, open: 0, grow: 1, fresh: 1,
-    onTap: react.onTap,
+    onTap() { react.onTap(); called = react.variation; sound(PEEK_CUES[called]); },
     update(dt) {
-      time += dt;
+      time += dt; since += dt;
       const peek = react.step(dt), wide = Math.max(door.open, peek);
       swung = approach(swung, wide, dt * 3); // the glow rises, it never jumps
-      light.material.opacity = .65 + .35 * swung;
+      light.material.opacity = .78 + .18 * swung;
       object.scale.setScalar(Math.max(.001, door.grow)); object.visible = door.grow > .002;
-      rings.forEach((ring, i) => { ring.material.opacity = .16 + .34 * swung; ring.rotation.z = (i % 2 ? -1 : 1) * time * (1.5 - i * .25); ring.scale.setScalar(1 + .06 * Math.sin(time * 2 + i)); });
+      rings.forEach((ring, i) => { ring.material.opacity = .45 + .35 * swung; ring.rotation.z = (i % 2 ? -1 : 1) * time * (1.5 - i * .25); ring.scale.setScalar(1 + .06 * Math.sin(time * 2 + i)); });
       crest.rotation.z = .2 * Math.sin(time * .9); crest.position.y = .34 + .015 * Math.sin(time * 1.7);
       if (newest) newest.scale.setScalar(Math.max(.01, door.fresh));
       const show = door.open > .02 ? 0 : peek;
-      views.forEach((view, i) => { view.visible = i === react.variation && show > .02; });
+      peeks.forEach(({ view, draw }, i) => { view.visible = i === called && show > .02; if (view.visible) draw(show, since); });
     },
-    reset() { react.reset(); time = swung = 0; door.open = 0; door.grow = door.fresh = 1; door.update(0); },
+    reset() { react.reset(); time = swung = since = 0; called = -1; door.open = 0; door.grow = door.fresh = 1; door.update(0); },
   };
   door.update(0);
   return door;
