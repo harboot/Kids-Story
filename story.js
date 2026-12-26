@@ -121,7 +121,7 @@ export const stories = {
   },
   leonardo: {
     ...storyMetadata.leonardo,
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/leonardo/thumbnail.webp'),
     loadModule: () => import('./stories/leonardo/index.js'),
   },
   'wright-brothers': {
@@ -131,14 +131,12 @@ export const stories = {
   },
   robots: {
     ...storyMetadata.robots,
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/robots/thumbnail.webp'),
     loadModule: () => import('./stories/robots/index.js'),
   },
   edison: {
     ...storyMetadata.edison,
-    // The shared cover until this story has a thumbnail of its own (it stays out of the welcome slideshow).
-    thumbnail: asset('./assets/harboot-story-logo.webp'),
+    thumbnail: asset('./stories/edison/thumbnail.webp'),
     loadModule: () => import('./stories/edison/index.js'),
   },
   nusantara: {

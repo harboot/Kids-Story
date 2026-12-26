@@ -45,4 +45,4 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 ## Belum dikerjakan
 
-- Scene 4 sampai 10, Cerita Lengkap, thumbnail.
+- Scene 4 sampai 10 dan Cerita Lengkap.

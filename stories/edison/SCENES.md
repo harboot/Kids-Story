@@ -23,4 +23,4 @@
 - Luar ruangan; `station.js` (stasiun, gerbong `createBoxcar`, meja telegraf `send` 0..1). Harus lembut: Al mengangkat Jimmie jauh sebelum gerbong tiba (tes memeriksa jaraknya).
 
 ## Belum dikerjakan
-- Scene 5 sampai 10, Cerita Lengkap, AR, thumbnail.
+- Scene 5 sampai 10, Cerita Lengkap, dan AR.
