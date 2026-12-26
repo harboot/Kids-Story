@@ -48,7 +48,7 @@ import { SNAKE } from '../stories/robots/snake.js';
 import { AR_ROVER_CYCLE, createRoverAR } from '../stories/robots/ar-rover.js';
 import { MARS_POSE } from '../stories/robots/camera.js';
 import { MARS_INTRO, MARS_LAYOUT as M, MARS_STEPS as MS, PLAYS as RED_PLAYS, PLAY_CINEMATICS as RED_CINEMATICS, RAKA_VIEW as RED_RAKA, marsGround } from '../stories/robots/mars-scene.js';
-import { EARTH, MARS } from '../stories/robots/mars.js';
+import { EARTH, MARS, PIT, marsHeight } from '../stories/robots/mars.js';
 import { ROVER } from '../stories/robots/rover.js';
 import { AR_WALKER_CYCLE, createWalkerAR } from '../stories/robots/ar-walker.js';
 import { FESTIVAL_POSE } from '../stories/robots/camera.js';
@@ -401,6 +401,23 @@ test('rescue: the camera stays near the snake robot and turns all the way round 
       assert.ok(y > 3.7 && Math.hypot(x - tx, z - tz) < 6, `turn ${i * 5}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
     }
   }
+});
+
+test('mars: the camera turns all the way round, Raka and Tobo are holograms, and the great crater is hollow', () => {
+  assert.equal(MARS_POSE.turnLimit, undefined);
+  for (const scale of [1, 1.25]) {
+    const orbit = createSceneOrbit({ ...MARS_POSE, orbitGround: marsGround });
+    orbit.setDistanceScale(scale);
+    for (let i = 0; i < 72; i++) {
+      orbit.nudge(Math.PI / 36);
+      const [x, y, z] = orbit.pose().position;
+      assert.ok(y > 2.4 && Math.hypot(x - MARS_POSE.target[0], z - MARS_POSE.target[2]) < 8, `turn ${i * 5}, scale ${scale}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+    }
+  }
+  assert.ok(marsHeight(PIT.x, PIT.z) < -2.5 && marsHeight(PIT.x + PIT.radius * 1.05, PIT.z) > .3 && marsHeight(0, 0) === 0 && marsHeight(PIT.x, MARS.back) === 0);
+  const { loader, scene } = buildScene(story.load().sceneFactories, 8);
+  for (const name of ['Raka', 'Tobo']) scene.scene.getObjectByName(name).traverse(node => { if (node.isMesh && !/hit area/.test(node.name) && node.material.visible !== false) assert.ok(node.material.transparent && node.material.opacity < .8, `${name}: ${node.name}`); });
+  loader.unload();
 });
 
 test('drone: the camera stays near the drone and turns all the way round above the meadow', () => {
