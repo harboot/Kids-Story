@@ -32,7 +32,7 @@ export const greatBirdGround = (x, z) => Math.max(
   Math.hypot(x - HILLTOP_PLACES.cage[0], z - HILLTOP_PLACES.cage[1]) < 1.2 ? 2.3 : 0,
   Math.hypot(x - HILLTOP_PLACES.wing[0], z - HILLTOP_PLACES.wing[1]) < 2 ? 3 : 0,
   Math.hypot(x - HILLTOP_PLACES.paper[0], z - HILLTOP_PLACES.paper[1]) < 1.5 ? 4.6 : 0,
-  z < 0 && Math.hypot(x, z) > HILLTOP.radius - 2.5 ? 4 : 0);
+  (z < 0 || Math.abs(x) > 8.5) && Math.hypot(x, z) > HILLTOP.radius - 3 ? 4 : 0);
 export const GREAT_BIRD_POSE = leonardoPose([0, 0, 0], { orbitGround: greatBirdGround });
 export const GREAT_BIRD_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
