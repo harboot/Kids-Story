@@ -13,18 +13,21 @@ import { approach, lambert } from './props.js';
 //
 // Pose channels, blended 0..1 by a scene through `travel` or by a tap reaction: walk, wave,
 // clap, sit (on a seat or a nest about .4 high), gaze (head tipped back), heart (left hand on
-// the heart), cheer (arms up), lean (bend forward), think (right hand on the chin), point.
-export const POSES = Object.freeze(['walk', 'wave', 'clap', 'sit', 'gaze', 'heart', 'cheer', 'lean', 'think', 'point']);
+// the heart), cheer (arms up), lean (bend forward), think (right hand on the chin), point,
+// book (both hands hold something in front), mix (both hands busy over a table).
+export const POSES = Object.freeze(['walk', 'wave', 'clap', 'sit', 'gaze', 'heart', 'cheer', 'lean', 'think', 'point', 'book', 'mix']);
 const REACTION = 2.4, SPEED = 2.4;
 const css = color => `#${color.toString(16).padStart(6, '0')}`;
 
 export const LOOKS = Object.freeze({
   al: { name: 'Al', kind: 'boy', height: 1.66, headSize: 1.5, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x4a6a8a, socks: 0x4a6a8a, braces: 0xb8483a, tie: 0xb8483a, reactions: ['wave', 'cheer', 'think'] },
   father: { name: 'Father', kind: 'man', height: 2.3, headSize: 1.18, skin: '#eab695', hair: '#5a4a3e', hairStyle: 'side_parted', eyes: '#3a5a6a', beard: '#6a5a4e', top: 0x4a5a3a, bottom: 0x3a3430, vest: 0xb8803a, tie: 0x6a2e2a, hat: 0x6a4a34, reactions: ['wave', 'think'] },
+  // Scene 2, about 1857: Al is ten.
+  student: { name: 'Al', kind: 'boy', height: 1.84, headSize: 1.4, skin: '#f4c8a6', hair: '#a8682e', hairStyle: 'side_parted', eyes: '#4a7aa0', top: 0xf4ead4, bottom: 0x5a5a6a, socks: 0x5a5a6a, braces: 0x3f6a9a, tie: 0x3f6a9a, reactions: ['wave', 'cheer', 'think'] },
   mother: { name: 'Mother', kind: 'woman', height: 2.08, headSize: 1.18, skin: '#f2c4a4', hair: '#4e3222', hairStyle: 'bun', eyes: '#4a6a5a', top: 0x7a5a9a, bottom: 0x5a3e78, reactions: ['heart', 'clap', 'wave'] },
 });
 
-export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
+export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, sitting = false, sound = () => {} } = {}) {
   const look = LOOKS[who];
   if (!look) throw new TypeError(`Unknown person in Thomas Edison: ${who}`);
   const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, male = kind !== 'woman';
@@ -49,8 +52,16 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
     for (let i = 0; i < 4; i++) mesh(round, matte(0xe0b84a), 0, (.07 - i * .07) * k, .148 * k, .014 * k, .014 * k, .01 * k, chest);
   } else { // a long dress with a white apron and collar
     const skirt = addGroup(THREE, hips, 'Skirt', 0, .06 * k, 0);
-    tube(look.top, .175, .37, .78, -.39, skirt); mesh(new THREE.TorusGeometry(.37 * k, .024 * k, 5, 22).rotateX(Math.PI / 2), matte(look.bottom), 0, -.78 * k, 0, 1, 1, .88, skirt);
-    mesh(new THREE.CylinderGeometry(.21 * k, .345 * k, .62 * k, 12, 1, true, -.7, 1.4), cloth(0xfdf6e8), 0, -.34 * k, .012 * k, 1, 1, .9, skirt);
+    if (sitting) { // seated, the skirt falls over the lap and the knees
+      tube(look.top, .175, .3, .2, -.1, skirt);
+      const lap = addGroup(THREE, skirt, 'Lap', 0, -.1 * k, 0); lap.rotation.x = -Math.PI / 2 - .06; tube(look.top, .27, .23, .45, -.225, lap);
+      const fall = addGroup(THREE, skirt, 'Skirt fall', 0, -.09 * k, .41 * k); tube(look.top, .22, .28, .4, -.2, fall);
+      mesh(new THREE.TorusGeometry(.275 * k, .022 * k, 5, 20).rotateX(Math.PI / 2), matte(look.bottom), 0, -.4 * k, 0, 1, 1, .88, fall);
+      const apron = addGroup(THREE, skirt, 'Apron', 0, -.1 * k, 0); apron.rotation.x = -Math.PI / 2 - .06; mesh(new THREE.CylinderGeometry(.282 * k, .242 * k, .4 * k, 12, 1, true, -.7 + Math.PI, 1.4), cloth(0xfdf6e8), 0, -.2 * k, 0, 1, 1, .9, apron);
+    } else {
+      tube(look.top, .175, .37, .78, -.39, skirt); mesh(new THREE.TorusGeometry(.37 * k, .024 * k, 5, 22).rotateX(Math.PI / 2), matte(look.bottom), 0, -.78 * k, 0, 1, 1, .88, skirt);
+      mesh(new THREE.CylinderGeometry(.21 * k, .345 * k, .62 * k, 12, 1, true, -.7, 1.4), cloth(0xfdf6e8), 0, -.34 * k, .012 * k, 1, 1, .9, skirt);
+    }
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(round, linen, Math.sin(a) * .085 * k, .195 * k, Math.cos(a) * .08 * k, .032 * k, .024 * k, .03 * k, chest); }
     mesh(round, matte(0xe0b84a), 0, .16 * k, .13 * k, .026 * k, .03 * k, .016 * k, chest);
   }
@@ -76,20 +87,25 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       tap.update(step);
       for (const name of POSES) shown[name] = approach(shown[name], wanted[name], SPEED * step);
       const p = name => Math.max(travel[name], shown[name]), { sin, min } = Math;
-      const walk = travel.walk, lean = p('lean'), heart = p('heart'), wave = p('wave'), clap = p('clap'), sit = p('sit'), cheer = p('cheer'), think = p('think'), point = p('point');
+      const walk = travel.walk, lean = p('lean'), heart = p('heart'), wave = p('wave'), clap = p('clap'), cheer = p('cheer'), think = p('think'), point = p('point'), sit = sitting ? 1 : p('sit'), book = p('book'), mix = p('mix');
       rig.reset(); mover.update(travel);
       body.position.y = walkPose(turn, gait.update(step, walk), walk, { hip: .42, knee: .4, armFree: 0 }) + .008 * sin(time * 2.1) - .389 * k * sit;
       for (const side of ['left', 'right']) { turn(`${side}Hip`, -1.45 * sit); turn(`${side}Knee`, 1.45 * sit); }
-      const free = 1 - min(1, clap + cheer);
+      const free = 1 - min(1, clap + cheer + book + mix);
       turn('leftShoulder', .25 * sin(gait.phase) * walk * free, 0, .1); turn('rightShoulder', -.25 * sin(gait.phase) * walk * free, 0, -.1);
       turn('chest', .02 * sin(time * 2.1) + .3 * lean); turn('head', .03 * sin(time * 1.3) + .2 * lean + .1 * sit, .08 * sin(time * .7), .05 * sin(time * .9) + .14 * heart);
       // Seated, the hands rest on the knees until a pose moves them.
-      const rest = sit * (1 - min(1, heart + wave + clap + think + point + cheer));
+      const rest = sit * (1 - min(1, heart + wave + clap + think + point + cheer + book + mix));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -.35 * rest, 0, -.05 * sign * rest); turn(`${side}Elbow`, -.95 * rest);
         turn(`${side}Shoulder`, -1.05 * clap, 0, .2 * sign * clap); turn(`${side}Elbow`, -.85 * clap);
         turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer);
       }
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.45 * book, -.32 * sign * book, -.08 * sign * book); turn(`${side}Elbow`, -1.3 * book);
+        turn(`${side}Shoulder`, (-.75 + .12 * sin(swing * .7 + sign)) * mix, -.28 * sign * mix); turn(`${side}Elbow`, (-.8 + .2 * sin(swing * .9 + sign * 2)) * mix);
+      }
+      turn('head', .2 * book + .2 * mix);
       turn('head', -.42 * p('gaze')); turn('chest', -.06 * p('gaze'));
       wavePose(turn, wave, swing);
       turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);

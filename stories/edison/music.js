@@ -12,6 +12,12 @@ const WHY = theme(3, [G, C, G, D, Em, C, D, G],
 const YARD = theme(3, [C, G, Am, Em, C, G, D, G],
   '76:.5 79:.5 84 79 | 83:.5 79:.5 74 79 | 81:.5 84:.5 88 84 | 83:3 | 84 88 91 | 86:2 83 | 81 78 74 | 79:3');
 
+// Reading by the window, then small careful steps at the table.
+const BOOKS = theme(3, [C, Am, G, D, C, Em, D, G],
+  '76:2 79 | 81:2 84 | 83 79 74 | 78:3 | 76 79 84 | 83:2 79 | 81 78 74 | 79:3');
+const BUBBLES = theme(3, [G, C, D, G, Em, Am, D, G],
+  '79:.5 83:.5 86 83 | 84:.5 88:.5 91 88 | 86:.5 81:.5 78 81 | 79:3 | 88:.5 83:.5 79 83 | 84:.5 81:.5 76 81 | 78:.5 81:.5 86 84 | 83:3');
+
 const piece = score => Object.freeze({ beatsPerBar: 3, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -23,5 +29,13 @@ export const MUSIC = Object.freeze({
     play(WHY, lead('whistle', .34), second('clarinet', .14), oomPah3('pizzicato', .3), bass3(.48), tambourine3(.08)),
     play(YARD, lead('fiddle', .38), lead('accordion', .16, { pan: .3 }), oomPah3('guitar', .28), bass3(.48), tambourine3(.09)),
     play(WHY, lead('accordion', .36), lead('whistle', .18, { pan: .3 }), oomPah3('mandolin', .22), pad(.1), bass3(.46)),
+  ] }),
+  cellar: piece({ beat: .35, sections: [
+    play(BOOKS, lead('musicBox', .46), oomPah3('guitar', .24), bass3(.4)),
+    play(BOOKS, lead('clarinet', .4), oomPah3('pizzicato', .28), bass3(.42)),
+    play(BUBBLES, lead('glockenspiel', .3), oomPah3('pizzicato', .34), bass3(.44)),
+    play(BUBBLES, lead('whistle', .34), second('clarinet', .14), oomPah3('guitar', .26), bass3(.46), tambourine3(.07)),
+    play(BOOKS, lead('fiddle', .38), second('accordion', .14), oomPah3('guitar', .26), pad(.1), bass3(.44)),
+    play(BUBBLES, lead('accordion', .34), lead('glockenspiel', .12, { pan: .35 }), oomPah3('mandolin', .22), bass3(.46)),
   ] }),
 });

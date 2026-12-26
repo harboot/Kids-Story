@@ -13,5 +13,8 @@
 ### Scene 1: Sitting on Eggs (`eggs`)
 - Interior kandang; kamera hanya berputar di sisi depan yang terbuka. `barn.js` dan `geese.js`.
 
+### Scene 2: The Cellar Laboratory (`cellar`)
+- Interior seperti scene 1; `cellar.js` (ruangan, meja botol `createLabTable`: `brew` 0..1). Percobaan aman: hanya gelembung, tanpa api.
+
 ## Belum dikerjakan
-- Scene 2 sampai 10, Cerita Lengkap, AR, thumbnail.
+- Scene 3 sampai 10, Cerita Lengkap, AR, thumbnail.

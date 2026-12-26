@@ -5,5 +5,7 @@ export default Object.freeze({
   scenes: {
     eggs: { title: 'Mengerami Telur',
       text: 'Al kecil duduk di atas sarang telur. “Angsa saja bisa,” katanya. “Kenapa aku tidak?”' },
+    cellar: { title: 'Laboratorium di Ruang Bawah Tanah',
+      text: 'Ibu mengajar Al di rumah, dan Al suka membaca. Lalu ia mencobanya di ruang bawah tanah. Blup, blup!' },
   },
 });
