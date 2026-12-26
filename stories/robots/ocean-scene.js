@@ -144,13 +144,13 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
       if (play.passed(3.3) || play.passed(3.9)) sound('click');
       if (play.passed(4.2)) sound('sparkle');
     } else if (now === 'shell') { // down to the shell, pick it up, show it, put it back
-      const over = [L.shell[0], 1.5, L.shell[1] - ROV.arm[2]];
+      const over = [L.shell[0] - ROV.arm[0], 1.5, L.shell[1] - ROV.arm[2]];
       const pos = n < I.back[0] ? way(L.home, over, span(n, I.go)) : way(over, L.home, span(n, I.back));
       const down = smooth(span(n, I.down)) * (1 - smooth(span(n, I.up))) + smooth(span(n, I.put)) * (1 - smooth(span(n, [I.open[1], I.open[1] + .6])));
       const grip = smooth(span(n, I.grip)) * (1 - smooth(span(n, I.open)));
       const reach = lerp(ROV.rest, ROV.reach, down);
       drive(pos, { reach, grip });
-      if (n > I.grip[1] && n < I.open[0]) shell.position.set(pos[0], pos[1] + ROV.arm[1] - reach - .17, pos[2] + ROV.arm[2]);
+      if (n > I.grip[1] && n < I.open[0]) shell.position.set(pos[0] + ROV.arm[0], pos[1] + ROV.arm[1] - reach - .17, pos[2] + ROV.arm[2]);
       raka.set({ give: hold(n, [.4, 8], .6), cheer: hold(n, [5.6, 7], .5) }); captain.set({ wave: hold(n, [5.8, 7.6], .5) }); tobo.set({ wave: hold(n, [6, 7.6], .5) });
       if (play.passed(I.go[0]) || play.passed(I.back[0])) sound('spray');
       if (play.passed(I.down[0]) || play.passed(I.put[0])) sound('servo');
