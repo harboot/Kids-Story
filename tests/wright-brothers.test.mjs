@@ -19,6 +19,7 @@ import { CIRCLE_INTRO, CIRCLE_POSE, CIRCLE_STEPS as RS, COWS, LAP, LAP_CINEMATIC
 import { CIRCLE } from '../stories/wright-brothers/prairie.js';
 import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_INTRO, HIGHER_POSE, HIGHER_STEPS as GS, higherGround } from '../stories/wright-brothers/higher-scene.js';
 import { CIRCUIT, DOG, ENCORE, ENCORE_CINEMATIC, FRANCE_INTRO, FRANCE_POSE, FRANCE_STEPS as FR, franceGround } from '../stories/wright-brothers/france-scene.js';
+import { AR_FLIGHT, AR_SCALE, AR_STAGES, createWrightAR } from '../stories/wright-brothers/ar-adapter.js';
 import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
 import { TRIAL, TRIAL_CINEMATIC, WIND_INTRO, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
@@ -344,4 +345,24 @@ test('france: Wilbur circles before the grandstand and lands, the stray dog come
   run(ENCORE.end); assert.ok(home() && at(DOG.to));
   assert.equal(target.cinematic(), null);
   loader.unload();
+});
+
+test('AR: the toy, the kite, the glider and the Flyer take turns on a small circle', () => {
+  assert.deepEqual(Object.keys(story.arModels), ['full-story']);
+  assert.equal(story.arModels['full-story'], createWrightAR);
+  assert.equal(story.load().sceneFactories.at(-1).id, 'full-story');
+  const { object, update } = createWrightAR({ THREE }), slot = name => object.getObjectByName(`AR ${name}`);
+  const shown = () => AR_STAGES.filter(name => slot(name).visible && slot(name).scale.x > .2);
+  let t = 0; const to = time => { for (; t < time - 1e-9; t += 1 / 30) update(1 / 30); };
+  AR_STAGES.forEach((name, i) => { to(i * AR_FLIGHT.stage + AR_FLIGHT.stage / 2); assert.deepEqual(shown(), [name]); });
+  to(AR_STAGES.length * AR_FLIGHT.stage + 3); assert.deepEqual(shown(), ['toy'], 'round again');
+  let widest = 0, lowest = Infinity;
+  for (let i = 0; i < AR_STAGES.length * AR_FLIGHT.stage * 10; i++) {
+    update(.1); object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object.getObjectByName('AR world'), true);
+    widest = Math.max(widest, box.max.x, -box.min.x, box.max.z, -box.min.z); lowest = Math.min(lowest, box.min.y);
+  }
+  assert.ok(widest < .6, `stays within ${widest.toFixed(2)} m of its spot`);
+  assert.ok(lowest > -.01, 'nothing under the floor');
+  assert.ok(Math.abs(object.scale.x - AR_SCALE) < 1e-9);
 });
