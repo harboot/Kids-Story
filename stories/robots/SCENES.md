@@ -56,10 +56,15 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 - `fox.js`: robot rubah (rancangan sendiri, bukan tiruan produk). `child.js`: anak duduk di pouf; tidak ada alat medis.
 - Klik anak juga mendekatkan kamera. Tobo tidak boleh menembus pouf, bantal atau anak (diuji tiap frame).
 
+### Scene 7: The Deep-Sea Robot (`ocean`)
+
+- `rov.js`: robot penyelam (lampu, lengan geser) dan gurita. `sea.js`: kapal, derek (`CRANE`), laut. `sea-life.js`: ubur-ubur dan ikan bercahaya.
+- Aturan: Raka, Tobo dan kapten tetap di kapal; hanya robot yang menyelam. Robot tidak menembus gurita, ikan, atau dasar laut (diuji tiap frame).
+
 ## Penutup dan AR
 
-- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Semua dengan bayangan lembut.
+- AR per scene di `arModels` dan `arText` (`index.js`, `lang/id.js`). Scene 1: `ar-vacuum.js`, 35 cm. Scene 2: `ar-arm.js`, lengan dan pintu. Scene 3: `ar-carrier.js`, robot dan satu rak. Scene 4: `ar-farm.js`, robot dan bedeng pendek. Scene 5: `ar-drone.js`, drone, parasut dan landasannya. Scene 6: `ar-fox.js`, rubah di bantal. Scene 7: `ar-rov.js`, robot penyelam melayang. Semua dengan bayangan lembut.
 
 ## Belum dikerjakan
 
-- Scene 7 sampai 10 dan Cerita Lengkap.
+- Scene 8 sampai 10 dan Cerita Lengkap.

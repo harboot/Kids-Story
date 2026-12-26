@@ -31,6 +31,10 @@ const SKY = theme(4, [C, G, F, C, F, C, G, C],
 const LULL = theme(4, [C, Am, F, G, C, F, G, C],
   '76:2 79:2 | 81:1.5 76:.5 72:2 | 77:2 81:2 | 79:3 -:1 | 84:2 79:1 76:1 | 77:1.5 81:.5 84:2 | 83:1 79:1 74:2 | 72:3 -:1');
 
+// The deep sea: a calm, wondering tune that sinks and rises.
+const DEEP = theme(4, [Am, F, C, G, Am, F, G, C],
+  '81:2 76:1 72:1 | 77:3 -:1 | 76:1 79:1 84:2 | 83:1.5 79:.5 74:2 | 81:1 84:1 88:2 | 86:1 81:1 77:2 | 79:1 83:1 86:1 83:1 | 84:3 -:1');
+
 const piece = score => Object.freeze({ beatsPerBar: 4, room: .16, ...score });
 
 export const MUSIC = Object.freeze({
@@ -74,5 +78,11 @@ export const MUSIC = Object.freeze({
     play(TOBO, lead('clarinet', .34), strum(.2), bass(.36)),
     play(LULL, lead('glockenspiel', .28), plucks(.2), bass(.36), twinkle(.08)),
     play(LULL, lead('clarinet', .34), second('flute', .12), ripple('guitar', .2), pad(.14), bass(.36)),
+  ] }),
+  ocean: piece({ beat: .41, sections: [
+    play(DEEP, lead('flute', .34), ripple('harp', .24), bass(.38)),
+    play(TOBO, lead('clarinet', .34), strum(.2), bass(.38)),
+    play(DEEP, lead('glockenspiel', .28), plucks(.2), pad(.12), bass(.38), twinkle(.08)),
+    play(DEEP, lead('clarinet', .34), second('flute', .12), ripple('guitar', .2), pad(.14), bass(.38)),
   ] }),
 });

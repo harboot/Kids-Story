@@ -10,3 +10,5 @@ export const FARM_POSE = Object.freeze({ position: Object.freeze([1.2, 5.4, 9]),
 export const DRONE_POSE = Object.freeze({ position: Object.freeze([.6, 7.6, 13.4]), target: Object.freeze([0, 1.6, -.4]), turnLimit: .5, lookUpLimit: 60 });
 /** The playroom: near and warm. */
 export const CARE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 7.8]), target: Object.freeze([0, 1.1, -.4]), turnLimit: .6, lookUpLimit: 55 });
+/** The sea from the side: the boat at the top, the seabed at the bottom. */
+export const OCEAN_POSE = Object.freeze({ position: Object.freeze([.4, 6, 14.4]), target: Object.freeze([-.4, 3.8, -1]), turnLimit: .45, lookUpLimit: 55 });

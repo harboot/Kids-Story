@@ -11,9 +11,9 @@ export const RAKA_REST = Object.freeze({ wave: 0, cheer: 0, give: 0, point: 0, g
 const HEIGHT = 1.9, HEAD = 1.5;
 
 /** A tap on Raka: the camera comes to him, in front of his face, and goes back again. */
-export function rakaView({ x, z, yaw = 0 }) {
-  const key = (t, turn) => Object.freeze({ t, look: [x, 1.15, z], angle: yaw + turn, distance: 4.6, height: 2.9 });
-  return Object.freeze({ duration: 3.4, fromPose: true, absolute: true, keys: [key(.9, .06), key(2.5, -.06)] });
+export function rakaView({ x, y = 0, z, yaw = 0 }, { pace = 1 } = {}) { // `pace` > 1: a longer way
+  const key = (t, turn) => Object.freeze({ t, look: [x, y + 1.15, z], angle: yaw + turn, distance: 4.6, height: 2.9 });
+  return Object.freeze({ duration: 3.4 * pace, fromPose: true, absolute: true, keys: [key(.9 * pace, .06), key(2.5 * pace, -.06)] });
 }
 
 export function createRaka(THREE, parent, kit, { x = 0, z = 0, yaw = 0, helmet = false } = {}) {

@@ -32,13 +32,19 @@ import { AR_FOX_CYCLE, createFoxAR } from '../stories/robots/ar-fox.js';
 import { CARE_POSE } from '../stories/robots/camera.js';
 import { CARE_INTRO, CARE_LAYOUT as C, CARE_STEPS as CS, CHILD_VIEW, PLAYS as CARE_PLAYS, PLAY_CINEMATICS as CARE_CINEMATICS, RAKA_VIEW as CARE_RAKA, careGround } from '../stories/robots/care-scene.js';
 import { PLAYROOM } from '../stories/robots/playroom.js';
+import { AR_ROV_CYCLE, createRovAR } from '../stories/robots/ar-rov.js';
+import { OCEAN_POSE } from '../stories/robots/camera.js';
+import { OCEAN_INTRO, OCEAN_LAYOUT as O, OCEAN_STEPS as OS, PLAYS as SEA_PLAYS, PLAY_CINEMATICS as SEA_CINEMATICS, RAKA_VIEW as SEA_RAKA, oceanGround } from '../stories/robots/ocean-scene.js';
+import { ROV } from '../stories/robots/rov.js';
+import { SEA } from '../stories/robots/sea.js';
+import { FISH, JELLIES } from '../stories/robots/sea-life.js';
 import { MUSIC } from '../stories/robots/music.js';
 import { SPOTS } from '../stories/robots/friends.js';
 import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
-checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball)$/ });
+checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
 checkColorMerge(story, 'factory');
@@ -46,6 +52,7 @@ checkColorMerge(story, 'warehouse');
 checkColorMerge(story, 'farm');
 checkColorMerge(story, 'drone');
 checkColorMerge(story, 'friend');
+checkColorMerge(story, 'ocean');
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 test('a learning story with AR in every scene', () => {
   assert.equal(storyMetadata.robots.category, 'learning');
@@ -264,7 +271,7 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
 });
 
 test('a tap on Raka brings the camera to him, once the opening is over', () => {
-  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8]]) {
+  for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, PLAYROOM.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 16]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
     assert.equal(raka.cinematic(), null); // the opening still runs
@@ -366,4 +373,36 @@ test('friend AR: the fox wakes and dozes again', () => {
   const low = head.position.y; let high = low;
   for (let i = 0; i < AR_FOX_CYCLE * 30 - 1; i++) { update(1 / 30); high = Math.max(high, head.position.y); }
   assert.ok(high - low > .1 && Math.abs(head.position.y - low) < .01);
+});
+
+for (const scale of [1, PORTRAIT_SCALE]) test(`ocean: the cameras stay clear of the boat and the seabed (scale ${scale})`, () => {
+  for (const plan of [OCEAN_INTRO, ...Object.values(SEA_CINEMATICS)]) assertCameraClear(plan, oceanGround, SEA.front + 18, scale, OCEAN_POSE);
+});
+
+test('ocean: only the robot dives, it touches nothing, and the shell goes back to its place', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, 6), find = name => scene.scene.getObjectByName(name);
+  const rov = find('Diver'), shell = find('Shell'), target = id => scene.tapTargets.find(entry => entry.id === id);
+  const creatures = [...JELLIES.map((_, i) => `Jellyfish ${i + 1}`), ...FISH.map((_, i) => `Fish ${i + 1}`)];
+  const watch = (seconds, when) => { let last = null, lifted = 0; for (let i = 0; i < seconds * 60; i++) {
+    scene.update(1 / 60);
+    const p = rov.position, label = `${when} ${(i / 60).toFixed(2)}`;
+    if (last) assert.ok(p.distanceTo(last) < .12, `${label} jumps`); last = p.clone();
+    assert.ok(p.y - ROV.under > .3 && p.y + ROV.top < SEA.surface, `${label}: robot at ${p.y.toFixed(2)}`);
+    assert.ok(Math.hypot(p.x - O.octopus[0], p.z - O.octopus[1]) > 1.9, `${label}: into the octopus at ${p.x.toFixed(2)}, ${p.z.toFixed(2)}`);
+    for (const name of creatures) assert.ok(find(name).position.distanceTo(p) > 1.3, `${label}: into ${name}`);
+    for (const who of ['Raka', 'Tobo', 'Captain']) assert.ok(Math.abs(find(who).position.y - SEA.deck) < .01, `${who} stays on the boat`);
+    lifted = Math.max(lifted, shell.position.y);
+  } return lifted; };
+  const home = () => { assert.ok(Math.hypot(rov.position.x - O.home[0], rov.position.y - O.home[1], rov.position.z - O.home[2]) < .01); assert.ok(Math.hypot(shell.position.x - O.shell[0], shell.position.z - O.shell[1]) < .01 && shell.position.y < .2); };
+  watch(OS.settle + 1, 'opening'); home();
+  for (const name of SEA_PLAYS.order) { assert.equal(target('robot').cinematic(), SEA_CINEMATICS[name]); target('robot').onTap({}); const lifted = watch(SEA_PLAYS[name].end + .5, name); if (name === 'shell') assert.ok(lifted > .5, 'the shell is lifted'); home(); }
+  loader.unload();
+});
+
+test('ocean AR: the robot picks the shell up and puts it back', () => {
+  const { object, update } = createRovAR({ THREE }), shell = object.getObjectByName('AR shell');
+  object.traverse(node => assert.ok(!/hit area/.test(node.name), node.name));
+  let high = 0, last = shell.position.y;
+  for (let i = 0; i < AR_ROV_CYCLE * 30 - 1; i++) { update(1 / 30); assert.ok(Math.abs(shell.position.y - last) < .2, `jump at ${i / 30}`); last = shell.position.y; high = Math.max(high, last); }
+  assert.ok(high > .5 && last < .2);
 });
