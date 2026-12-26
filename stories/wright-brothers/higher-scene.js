@@ -17,31 +17,31 @@ import { createKit } from './props.js';
 import { createSky } from './sky.js';
 import { GLIDER, createTwistKite } from './twist.js';
 
-// Scene 10, "Higher, Orville!": 25 May 1910. Father, 81, rides beside Orville and calls for
+// Scene 10, "Higher, Orville!": 25 May 1910, high over a village, a river and a railway. Father, 81, rides beside Orville and calls for
 // more height, while Wilbur and Katharine wave from the field. In the evening sky float the
 // things it all began with: the toy, a kite and the glider. Every other tap on Father: higher!
 const at = (x, z, yaw) => Object.freeze({ x, z, yaw });
-export const HIGHER_LAYOUT = Object.freeze({ wilbur: at(-4.6, 2.6, .5), katharine: at(4.6, 2.6, -.5), girl: at(5.9, 1.2, -.6), ben: at(-5.9, 1.2, .6) });
+export const HIGHER_LAYOUT = Object.freeze({ wilbur: at(-4.4, -.4, .4), katharine: at(4.4, -.4, -.4), girl: at(5.8, -2.2, -.5), ben: at(-5.8, -2.2, .5) });
 const L = HIGHER_LAYOUT;
 export const HIGHER_STEPS = Object.freeze({ climb: [1.6, 6], call: [5.6, 8.6], more: [6.4, 9.4], cheer: [8.4, 11.4], settle: 13.4 });
 const S = HIGHER_STEPS;
 /** How high the middle of the wings is: low at first, up, and higher still when Father calls. */
-export const HEIGHTS = Object.freeze({ low: 2, up: 3.9, higher: 4.7, boost: 1.5 });
+export const HEIGHTS = Object.freeze({ low: 2, up: 7.8, higher: 9.4, boost: 2.2 });
 export const higherGround = (x, z) => Math.max(0, ...Object.values(L).map(spot => (Math.hypot(x - spot.x, z - spot.z) < .6 ? 2.4 : 0)));
-export const HIGHER_POSE = Object.freeze({ position: Object.freeze([1, 5.4, 9.6]), target: Object.freeze([0, 4.1, 0]), lookUpLimit: 55, orbitGround: higherGround });
+export const HIGHER_POSE = Object.freeze({ position: Object.freeze([1, 14, 12]), target: Object.freeze([0, 8.4, 0]), lookUpLimit: 55, orbitGround: higherGround });
 export const HIGHER_INTRO = Object.freeze({
   duration: S.settle, absolute: true,
   keys: [
     { t: 0, look: [.3, 2.2, .8], angle: -.25, distance: 6.4, height: .4 }, // Father takes his seat
-    { t: 3, look: [0, 2.8, .6], angle: .15, distance: 8, height: .1 },
-    { t: 6.6, look: [.3, 4.3, .9], angle: .02, distance: 6, height: .1 }, // "Higher!"
-    { t: 9.4, look: [0, 4.2, -.5], angle: -.15, distance: 10.5, height: .6 },
-    { t: 11.6, look: [0, 4.6, -2], angle: .1, distance: 12, height: .5 }, // where it all began
+    { t: 3, look: [0, 4, .6], angle: .15, distance: 8.5, height: 1.2 },
+    { t: 6.6, look: [.3, 8.4, .9], angle: .02, distance: 6.5, height: .8 }, // "Higher!"
+    { t: 9.4, look: [0, 8, -1], angle: -.15, distance: 11.5, height: 4.5 }, // so far down!
+    { t: 11.6, look: [0, 7, -5], angle: .1, distance: 12.5, height: 6 }, // where it all began
   ],
 });
 export const HIGHER = Object.freeze({ up: [.5, 4], cheer: [2, 4.6], end: 6.2 });
 export const HIGHER_CINEMATIC = Object.freeze({ duration: 6.4, fromPose: true, absolute: true,
-  keys: [{ t: 1.6, look: [.2, 5, .6], angle: .05, distance: 7, height: -.3 }, { t: 4, look: [0, 5, 0], angle: -.12, distance: 10, height: .2 }] });
+  keys: [{ t: 1.6, look: [.2, 10.6, .6], angle: .05, distance: 7.5, height: .4 }, { t: 4, look: [0, 10, -1], angle: -.12, distance: 11.5, height: 4 }] });
 
 export function createHigherScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'higher'), ...HIGHER_POSE, renderScene: scene, intro: HIGHER_INTRO });
@@ -61,7 +61,7 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
   const toy = createFlyingToy(THREE, shelf, kit, { at: [-2.6, 3.4, -1.6], sound });
   const kite = createKite(THREE, scene, kit, { id: 'kite', name: 'Kite', paper: 'sun', size: 1.2, sound });
   const glider = createTwistKite(THREE, scene, kit, { id: 'glider', name: 'Glider', size: GLIDER, sound });
-  const dot = createDot(THREE, scene, kit, { x: 4, y: 4, z: .5, yaw: -.4, sound });
+  const dot = createDot(THREE, scene, kit, { x: 4, y: 8.4, z: .5, yaw: -.4, sound });
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.6, tint });
 
@@ -88,7 +88,7 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
     if (clock.passed(S.call[0] + .2)) sound('cheer');
     if (clock.passed(S.more[0] + .4)) sound('whoosh');
     if (clock.passed(S.cheer[0])) sound('hello');
-    if (clock.passed(11)) { sound('secret'); sparkle(-4.4, 6, -2.6, 0xfff0a0); sparkle(4.4, 6.4, -4, 0xffe0c0); }
+    if (clock.passed(11)) { sound('secret'); sparkle(-4.4, 10.2, -2.6, 0xfff0a0); sparkle(5.4, 11.2, -4, 0xffe0c0); }
   }
   function play(n) {
     if (!boost.active) return;
@@ -97,7 +97,7 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
     if (boost.passed(.3)) sound('cheer');
     if (boost.passed(.9)) sound('whoosh');
     if (boost.passed(1.4)) sound('engine');
-    if (boost.passed(3)) { sound('giggle'); sparkle(0, 6.6, .8, 0xfff0a0, 20); }
+    if (boost.passed(3)) { sound('giggle'); sparkle(0, 12, .8, 0xfff0a0, 20); }
   }
 
   function update(dt) {
@@ -108,9 +108,9 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
     flyer.object.position.set(.25 * Math.sin(time * .4), y, 0); flyer.object.rotation.set(-.04 * Math.sin(time * 1.1), .18 * Math.sin(time * .3), .06 * Math.sin(time * .7));
     flyer.spin = 1; flyer.update(step);
     for (const thing of [...everyone, sky]) thing.update(step);
-    toy.spin = 1; toy.place([-2.6 + .2 * Math.sin(time * .8), 3.5 + .18 * Math.sin(time * 1.4), -1.6]); toy.update(step);
-    kite.update(step, { at: [5, 6.4, -4.2], lean: .25, flying: 1 });
-    glider.update(step, { at: [-3.4 + 1.2 * Math.sin(time * .2), 7.2, -8], yaw: .5, twist: .2 * Math.sin(time * .9), flying: 1, ends: null });
+    toy.spin = 1; toy.place([-2.6 + .2 * Math.sin(time * .8), 6 + .18 * Math.sin(time * 1.4), -1.6]); toy.update(step);
+    kite.update(step, { at: [5.4, 11.2, -4.2], lean: .25, flying: 1 });
+    glider.update(step, { at: [-3.4 + 1.2 * Math.sin(time * .2), 12.4, -9], yaw: .5, twist: .2 * Math.sin(time * .9), flying: 1, ends: null });
     const a = time * .9; dot.fly = 1; dot.object.position.set(3.7 + .35 * Math.sin(a), y + .3 + .2 * Math.sin(time * 2), .6 + .35 * Math.cos(a)); dot.object.rotation.y = -.4 + .3 * Math.sin(a); dot.update(step);
     sparkles.update(step);
   }
