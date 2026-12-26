@@ -16,11 +16,13 @@ import { approach, lambert } from './props.js';
 //   gasp (both hands to the cheeks), carry (both hands in front), shake (they swing from side
 //   to side, with an angklung in them), point (right arm out), sit (on a seat about .45 high),
 //   kneel (sitting on the heels), bend (leaning forward to sniff), wide (both arms spread),
-//   pinch (a hand on the nose, the other fanning), drum (beating a big drum in front).
+//   pinch (a hand on the nose, the other fanning), drum (beating a big drum in front),
+//   ride (astride a saddle).
+// `sarong: color` gives a person a sarong round the shoulders against the cold (`person.sarong`).
 //   For the Saman dance (saman.js), on top of kneel: `rise` 0..1 (up on the knees), the hands on the
 //   thighs (`pat`), crossed on the chest (`breast`) or together (`meet`), `sway` and `nod` -1..1.
 //   `travel.rush` 0..1 makes the steps of `walk` quicker.
-export const POSES = Object.freeze(['walk', 'wave', 'clap', 'cheer', 'hop', 'gaze', 'gasp', 'carry', 'shake', 'point', 'sit', 'kneel', 'bend', 'wide', 'pinch', 'drum']);
+export const POSES = Object.freeze(['walk', 'wave', 'clap', 'cheer', 'hop', 'gaze', 'gasp', 'carry', 'shake', 'point', 'sit', 'kneel', 'bend', 'wide', 'pinch', 'drum', 'ride']);
 const SAMAN = ['rise', 'pat', 'breast', 'meet', 'sway', 'nod'];
 // The arms of the Saman dance: shoulder forward, turned in, tilted in, and the bend of the elbow.
 const PINCH = Object.freeze([1.96, 1.3, -.2, 1.06]); // the right hand just at the nose
@@ -60,11 +62,16 @@ export const LOOKS = Object.freeze({
   bunda: { name: 'Mother with a besurek skirt', kind: 'kebaya', height: 2.1, headSize: 1.16, skin: '#c48a60', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0xe8c06a, batik: 0xa83a30, sash: 0x3a5a8a, scarf: 0xd8604a, reactions: ['wave', 'clap'] },
   dika: { name: 'Dika', kind: 'child', height: 1.66, headSize: 1.46, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4ab0c8, stripe: 0xfff4c8, bottom: 0x7a5a3a, reactions: ['pinch', 'hop'] },
   ayu: { name: 'Ayu', kind: 'child', height: 1.6, headSize: 1.48, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'ponytail', eyes: '#33201a', top: 0xf08aa8, stripe: 0xffffff, skirt: 0x7ac060, bottom: 0x5a9a48, reactions: ['clap', 'pinch'] },
+  // Scene 4, the sand sea of Bromo: Tengger horse guides and two visitors.
+  horseman: { name: 'Horse guide', kind: 'pangsi', height: 2.16, headSize: 1.18, skin: '#a86a44', hair: '#201410', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a4038, bottom: 0x35343f, sash: 0xe8a83a, iket: 0x5a3a7a, reactions: ['wave', 'point'] },
+  horsewoman: { name: 'Tengger aunt', kind: 'kebaya', height: 2.08, headSize: 1.18, skin: '#c48a60', hair: '#241612', hairStyle: 'short', eyes: '#33201a', top: 0x3a6a8a, batik: 0x5a3a2a, sash: 0xd8402e, scarf: 0xe8a83a, reactions: ['clap', 'wave'] },
+  maya: { name: 'Maya', kind: 'child', height: 1.62, headSize: 1.46, skin: '#d29a70', hair: '#2a1a16', hairStyle: 'long', eyes: '#33201a', top: 0x6a5ac0, stripe: 0xffffff, bottom: 0x3a5a7a, cap: 0xf2a03a, reactions: ['clap', 'hop'] },
+  photographer: { name: 'Photographer', kind: 'ranger', height: 2.14, headSize: 1.16, skin: '#cc9066', hair: '#1c120e', hairStyle: 'side_parted', eyes: '#2e1c14', top: 0x4a8a5a, bottom: 0x4a4440, bag: 0x35343f, reactions: ['point', 'wave'] },
   tono: { name: 'Tono', kind: 'child', height: 1.72, headSize: 1.42, skin: '#b0764c', hair: '#1c120e', hairStyle: 'short', eyes: '#2e1c14', top: 0x4a90d8, stripe: 0xffffff, bottom: 0xa86a3a, reactions: ['cheer', 'clap'] },
 });
 
 /** `vary` changes entries of the look. `cue`: the sound of a tap. `angklung`: a ribbon colour; the figure then holds an angklung (`person.instrument`). */
-export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw = 0, id = who, vary = {}, cue = 'hello', angklung = null, sitting = false, kneeling = false, sound = () => {} } = {}) {
+export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw = 0, id = who, vary = {}, cue = 'hello', angklung = null, sitting = false, kneeling = false, sarong = null, sound = () => {} } = {}) {
   const look = LOOKS[who] && { ...LOOKS[who], ...vary };
   if (!look) throw new TypeError(`Unknown person in Nara’s journey: ${who}`);
   const { kind, height, headSize } = look, k = height / 1.82, s = k * headSize, girl = Boolean(look.skirt || look.batik), child = kind === 'child';
@@ -106,6 +113,12 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
   if (look.scarf) { mesh(round, matte(look.scarf), 0, .125 * s, -.052 * s, .146 * s, .16 * s, .128 * s, head); tube(look.scarf, .09 * headSize, .185, .15, .15, chest); }
   if (look.shawl) { tube(0x2a262e, .16, .235, .2, .08, chest, .95); band(0xd8302e, .232, .012, -.01, chest, .95); band(0xf2c03a, .216, .008, .03, chest, .95); }
 
+  let wrap = null;
+  if (sarong !== null) {
+    wrap = addGroup(THREE, chest, 'Sarong');
+    tube(sarong, .15, .27, .34, .03, wrap, .95); for (const [at, r] of [[.12, .175], [.02, .215], [-.08, .25]]) band(0xfff0d8, r, .009, at, wrap, .95); band(0x3a3440, .268, .018, -.13, wrap, .95); band(sarong, .1, .045, .18, wrap);
+  }
+
   // An angklung in front of the chest, between the hands of the `carry` pose.
   let instrument = null;
   if (angklung !== null) {
@@ -122,7 +135,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
   let time = x + z, swing = 0;
 
   const person = {
-    id, name: look.name, object, body, rig, joint, hit, travel, height, instrument,
+    id, name: look.name, object, body, rig, joint, hit, travel, height, instrument, sarong: wrap,
     get busy() { return tap.active || POSES.some(name => shown[name] > .03); },
     onTap() { tap.trigger(); sound(cue); },
     update(dt) {
@@ -151,6 +164,8 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
         turn(`${side}Shoulder`, -.95 * gasp, -.3 * sign * gasp, .12 * sign * gasp); turn(`${side}Elbow`, -2.05 * gasp);
       }
       turn('spine', .3 * travel.nod, 0, .38 * travel.sway); turn('head', .3 * travel.nod, 0, .3 * travel.sway);
+      const ride = p('ride');
+      if (ride) for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Hip`, -1.05 * ride, 0, sign * .5 * ride); turn(`${side}Knee`, 1.1 * ride); turn(`${side}Shoulder`, -.6 * ride, 0, -sign * .08 * ride); turn(`${side}Elbow`, -.9 * ride); }
       turn('spine', .42 * bend); turn('chest', .3 * bend - .1 * pinch); turn('head', .1 * bend - .12 * pinch, .22 * pinch * sin(swing * .5));
       turn('rightShoulder', -PINCH[0] * pinch, PINCH[1] * pinch, PINCH[2] * pinch); turn('rightElbow', -PINCH[3] * pinch);
       turn('leftShoulder', -.95 * pinch, 0, (.25 + .22 * sin(swing * 1.4)) * pinch); turn('leftElbow', -1.15 * pinch);

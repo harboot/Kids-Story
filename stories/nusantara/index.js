@@ -1,5 +1,6 @@
 import { createAcehScene } from './aceh-scene.js';
 import { createBengkuluScene } from './bengkulu-scene.js';
+import { createBromoScene } from './bromo-scene.js';
 import id from './lang/id.js';
 import { metadata } from './metadata.js';
 import { createWestJavaScene } from './west-java-scene.js';
@@ -12,6 +13,7 @@ export default {
       { id: 'west-java', build: createWestJavaScene },
       { id: 'aceh', build: createAcehScene },
       { id: 'bengkulu', build: createBengkuluScene },
+      { id: 'bromo', build: createBromoScene },
     ] };
   },
 };
