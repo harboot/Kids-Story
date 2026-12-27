@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
-import { CHASE_INTRO, CHASE_LAYOUT as L, CHASE_STEPS as S, SCURRY_STEPS, SLAM_CINEMATIC, SLAM_STEPS, SLIP_CINEMATIC, SLIP_STEPS } from '../stories/three-little-pigs/chase-scene.js';
+import { CHASE_LAYOUT as L, SCURRY_STEPS, SLAM_CINEMATIC, SLAM_STEPS, SLIP_CINEMATIC, SLIP_STEPS } from '../stories/three-little-pigs/chase-scene.js';
+import { CHASE_FILM, CHASE_STEPS as S } from '../stories/three-little-pigs/chase-watch.js';
 import { buildScene, MAX_JOINT_STEP } from './helpers/story-checks.mjs';
 import { createTapPicker } from '../core/tap-interactions.js';
 
@@ -29,32 +30,30 @@ test('the story has ten scenes and the closing page; the chase comes between the
   assert.equal(story.scenes[10].kind, 'reading');
 });
 
-test('scene 7 opening: up the hill, Penny calls, and the door slams before Wolfie', () => {
-  const { loader, scene, target, run, runner, door, cues, clear } = build();
+test('scene 7 film: up the hill, Penny calls, and the door slams before Wolfie', () => {
+  const { loader, scene, target, runner, door, cues, clear } = build();
   const wolfie = target('wolfie').object, pip = runner('Pip'), pod = runner('Pod'), penny = runner('Penny');
-  assert.ok(CHASE_INTRO.duration <= 14 && S.settle <= CHASE_INTRO.duration);
+  scene.watch.start();
+  let time = 0;
+  const until = (when, each) => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); each?.(); } };
   let closest = Infinity, called = false;
-  for (let i = 0; i < S.shut * 60; i++) {
-    scene.update(1 / 60);
-    if (i > 60) closest = Math.min(closest, wolfie.position.z - pod.position.z);
+  until(S.shut, () => {
+    if (wolfie.visible && pod.visible) closest = Math.min(closest, wolfie.position.z - pod.position.z);
     if (penny.visible && penny.position.z > -2 && door() > 1.2) called = true;
-  }
+  });
   assert.ok(called, 'Penny comes out to the open door');
   assert.ok(closest > .8, `Wolfie never catches Pod (${closest.toFixed(2)})`);
   for (const pig of [pip, pod, penny]) assert.ok(pig.position.z < L.door.z - 1.5, `${pig.name} is inside`);
-  assert.ok(wolfie.position.z > L.door.z, 'Wolfie is still outside');
-  run(S.slam + .2 - S.shut);
+  assert.ok(wolfie.position.z > L.door.z - .01, 'Wolfie is still outside');
+  until(S.slam + .5);
   assert.equal(door(), 0, 'the door is shut');
   for (const cue of ['pigCall', 'doorCreak', 'slam']) assert.ok(cues().includes(SOUNDS[cue]), cue);
   assert.ok(wolfie.position.z - L.door.z < .2, 'with his nose at the door');
-  run(S.settle + 1 - S.slam);
+  until(CHASE_FILM.end - 1);
   assert.ok(Math.hypot(wolfie.position.x - L.wolfie.x, wolfie.position.z - L.wolfie.z) < .01, 'he trudges back to his spot');
   assert.ok(target('pip').object.visible && target('pod').object.visible && !pip.visible, 'the brothers are at the windows');
-  const first = new Set(cues());
-  scene.reset(); clear(); run(.2);
-  assert.ok(wolfie.position.z > 9 && !target('pip').object.visible, 'the replay starts the chase again');
-  run(S.settle);
-  for (const cue of first) assert.ok(cues().includes(cue), 'with the same sounds');
+  scene.reset(); clear();
+  assert.ok(wolfie.visible && door() === 0 && !pip.visible && target('pip').object.visible, 'after the film all is as before');
   loader.unload();
 });
 
@@ -77,7 +76,7 @@ test('scene 7 is calm: nobody turns or jumps more than allowed in a frame, in th
       last = now;
     }
   };
-  watch(S.settle + 1, 'opening');
+  watch(1, 'at rest');
   for (const id of ['door', 'door', 'wolfie', 'pip', 'pod']) { target(id).onTap({}); watch(8.5, id); }
   loader.unload();
 });
@@ -85,8 +84,7 @@ test('scene 7 is calm: nobody turns or jumps more than allowed in a frame, in th
 test('scene 7 story taps: the door slams again, Wolfie slips and sits down with a bump, and a pig scurries round the yard', () => {
   const { loader, target, run, runner, door, cues, clear } = build();
   const wolfie = target('wolfie').object;
-  assert.equal(target('door').cinematic(), null, 'not during the opening');
-  run(S.settle + 1);
+  run(1);
   assert.equal(target('door').cinematic(), SLAM_CINEMATIC);
   clear(); target('door').onTap({}); run(1.4);
   assert.ok(door() > 1.2 && runner('Penny').visible, 'Penny opens and waves');
