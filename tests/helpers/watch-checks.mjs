@@ -87,14 +87,19 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
     });
   }
 
-  test('captions: whole sentences in order, and a time in the film for each, in every language', () => {
+  test('captions: the lines in order, each with a time in the film long enough to read, in every language', () => {
     for (const words of [story, ...Object.values(story.translations ?? {})]) for (const id of Object.keys(films)) {
-      const text = words === story ? story.scenes.find(scene => scene.id === id).text : words.scenes[id].text;
-      const schedule = captionSchedule(text, 60);
-      assert.equal(schedule.map(entry => entry.text).join(' '), text);
-      assert.equal(schedule[0].at, 0);
+      const own = story.scenes.find(scene => scene.id === id);
+      const { text, narration } = words === story ? own : words.scenes[id];
+      // A film's own lines (narration), or else the sentences of the card's text.
+      const lines = narration ?? captionSchedule(text, 60).map(entry => entry.text);
+      if (!narration) assert.equal(lines.join(' '), text);
+      assert.equal(Boolean(narration), Boolean(own.narration), `${id}: narration in every language or in none`);
       const { loader, scene } = build(id);
-      assert.equal(scene.watch.captionTimes.length, schedule.length, `${id}: a time for each sentence`);
+      const times = scene.watch.captionTimes;
+      assert.equal(times.length, lines.length, `${id}: a time for each line`);
+      assert.equal(times[0], 0);
+      if (narration) times.forEach((at, i) => assert.ok((times[i + 1] ?? scene.watch.duration) - at > 4, `${id}: time to read line ${i + 1}`));
       loader.unload();
     }
   });

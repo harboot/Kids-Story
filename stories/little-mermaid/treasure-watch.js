@@ -100,7 +100,7 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
     drift: .26,
     duration: F.end,
     shots,
-    captionTimes: [0, F.wonder],
+    captionTimes: [F.wreck, F.spoon, F.spoon + 7.5, F.mirror, F.box, F.box + 8, F.wonder, F.above],
     act,
     onShot: (shot, eye) => sea.clearView(eye, shot.look),
     start() { for (const one of passersby) one.visible = false; }, // no fish across a still camera

@@ -14,6 +14,8 @@ export function sceneText(story, scene) {
     title: own?.title ?? (closing ? t('reading.cardTitle') : scene.config.title),
     text: own?.text ?? (closing ? words.reading.cardText ?? t('reading.cardText') : scene.config.text),
     descriptionPages: own?.descriptionPages ?? scene.descriptionPages,
+    // Watch mode's subtitles, one line per moment; without them the film shows `text`.
+    narration: own?.narration ?? story?.scenes?.find(entry => entry.id === scene.id)?.narration,
     reading: scene.reading && (words?.reading ? { ...scene.reading, ...words.reading } : scene.reading),
   };
 }

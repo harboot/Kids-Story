@@ -11,14 +11,17 @@ a new story gets films instead of openings.
 
 - The scene opens still, with no opening cinematic and nothing playing by itself. The
   cinematic button on the story card starts the film; Stop ends it.
-- The characters act the scene's text, which shows as subtitles in front of the logo. No voice.
+- The characters act the scene's story, told in subtitles in front of the logo. No voice.
 - At the end the scene returns to play. It never moves to another scene and adds no
   next-scene button. Story-tap cinematics in play stay as they are.
 
 ## Directing
 
 - About 70 seconds a scene. Something happens all the time: no long waits.
-- Every sentence of the text is acted, in order: arriving, looking, reacting, doing.
+- The film has its own narration (user, 2026-12-28): one short line for each moment,
+  simple words for a child, a little speech or a question where it fits. It tells what is
+  on screen now. The story card keeps its own text.
+- Every sentence of the card's text is acted, in order: arriving, looking, reacting, doing.
   Reuse the scene's characters, props, taps and sounds; no new scene set.
 - One shot for each moment, about 8 to 12 seconds, joined by soft cuts.
 - The camera moves slowly all the time (`drift`: a glide round with a push closer),
@@ -39,7 +42,10 @@ a new story gets films instead of openings.
 - `act(t, passed)` sets every `travel` channel from `t` alone, so a film plays the same each
   time; `passed(at)` fires taps and sounds once. A reaction lasts only a few seconds: tap
   again to keep something on screen.
-- `captionTimes`: one time per sentence, the same count in every language.
+- `narration`: the lines, in the scene's `metadata.js` entry (English) and in its
+  `lang/<code>.js` entry, the same count in each. `captionTimes`: one script time per line,
+  usually the shot's start; leave at least 4 seconds to read. Little Mermaid scenes 3 to 10
+  have none yet and show the card's sentences.
 - The scene returns `Object.assign(template.complete({ … }), { watch: film })`, has no
   `intro`, and calls `film.reset()` in its `reset()`. The shell does the rest (button,
   subtitles, cuts, camera).
@@ -48,7 +54,7 @@ a new story gets films instead of openings.
 
 - `tests/<id>-watch.test.mjs`: `checkFilms(story, { '<scene>': { ground } }, { hero,
   characters })` (`tests/helpers/watch-checks.mjs`): no opening, camera slow and above the
-  ground, no jumps or jerks, plays the same twice, captions match.
+  ground, no jumps or jerks, plays the same twice, a time to read for every line.
 - Framing and hidden subjects, by numbers (no screenshots):
   `node scripts/check-watch.mjs <id> "Little Mermaid,Sea witch"`.
 - A story test per scene for its beats, driving `scene.watch.start()` and
