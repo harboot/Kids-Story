@@ -12,7 +12,7 @@
 
 ## Tokoh
 
-- `characters.js`: Niko menggunakan Universal Humanoid; Lumi adalah robot berbentuk bulat dengan lampu indikator yang tetap hidup ketika listrik rumah padam.
+- `characters.js`: Niko menggunakan Universal Humanoid; Lumi memakai model asli bersama di `lumi.js`: bodi putih-teal dengan bezel membulat, visor gelap, ekspresi digital, sendi, panel baterai, neon LED depan/samping/belakang, antena, dan idle berkedip, menoleh, melambai serta melompat kecil. Baterai Lumi tetap hidup ketika listrik kota padam.
 
 ## Modul bersama
 
@@ -73,20 +73,19 @@
 ### Scene 9: Electricity at Home (`homepower`)
 
 - `house-model.js`: rumah boneka persegi dengan empat kuadran: kamar tidur, ruang keluarga, dapur dan area cuci, masing-masing menghadap sisi berbeda. Meteran tertutup, atap/dinding/pintu/jendela wireframe, lantai ruang berbeda dan lorong pusat. Lampu interior kulkas menyala hanya saat pintu terbuka dan daya tersedia. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
-- `house-scene.js`: cinematic 14 detik zoom dekat ke kamar tidur, ruang keluarga, dapur saat kulkas terbuka dan ruang cuci; Niko memutar ulang demonstrasi. Kamera normal lebih dekat serta mengorbit 360° dengan pusat empat ruang sebagai pivot dan Niko/Lumi di lorong tengah; lampu, kipas dan TV menggunakan ulang model lama. Musik tema rumah yang sudah ada. Diorama penutup tetap menggunakan tata letak linier miniatur yang sudah ada dengan lampu interior kulkas.
+- `house-scene.js`: cinematic 14 detik zoom dekat ke kamar tidur, ruang keluarga, dapur saat kulkas terbuka dan ruang cuci; Niko memutar ulang demonstrasi. Kamera normal lebih dekat serta mengorbit 360° dengan pusat empat ruang sebagai pivot dan Niko/Lumi di lorong tengah; lampu, kipas dan TV menggunakan ulang model lama. Musik tema rumah yang sudah ada.
 - Model peralatan dan meteran adalah simulasi, bukan petunjuk mengoperasikan instalasi listrik. Ukuran alat adalah pengecualian dari aturan ukuran tokoh demi proporsi rumah.
 
 ### Scene 10: Saving Energy (`saving-energy`)
 
 - `saving-model.js`: kembali ke ruang keluarga pada siang hari. Tirai bergerak membuka jendela sehingga cahaya alami masuk; lampu, TV dan kipas bisa dimatikan atau dinyalakan lagi dengan tap. Display edukatif memperlihatkan tiga indikator perangkat yang aktif dan daun hijau ketika penggunaan berkurang; bukan meter watt, skor, atau petunjuk memutus listrik rumah. Hanya perangkat yang sedang tidak diperlukan dimatikan.
 - `saving-scene.js`: cinematic 13.5 detik membuka tirai, mematikan lampu, TV dan kipas, kemudian kembali ke Niko/Lumi. Tap pada alat menyimpan status hingga tap berikutnya; Niko mengulang demonstrasi. Kamera tetap di sisi depan rumah; menggunakan model ruang keluarga dan musik yang sudah ada.
-- Penghematan listrik juga ditampilkan pada akhir diorama AR penutup; kulkas tetap menyala sebelum siklus peragaan diulang.
+- Penghematan listrik tetap diperagakan di Scene 10; AR penutup menampilkan Lumi saja dengan sakelar daya melalui tap.
 
 ### Scene 11: The Complete Story (`full-story`)
 
 - `reading.js`: halaman bacaan bersama dari CORE; enam bagian merangkum semua sepuluh scene, lima fakta dan sumber EIA/DOE; terjemahan Indonesia di `lang/id.js`.
-- `ar-journey.js`: satu diorama otomatis, lebar awal 106 cm, empat pembangkit di kiri (air, angin, surya dan uap), gardu step-up, dua menara dan gardu step-down di tengah, kota dan rumah boneka di kanan. Keempat sumber memasok jaringan secara paralel. Penanda emas menunjukkan perpindahan energi, bukan partikel elektron atau ukuran teknik nyata.
-- Siklus 28 detik: pembangkit mulai bekerja, penanda transmisi dan distribusi bergerak, lampu kota dan peralatan rumah menyala, lalu beberapa peralatan rumah yang tidak diperlukan dimatikan. Mode reduced motion memperlihatkan keadaan akhir tanpa gerak. Bayangan lembut dan kontrol ukuran/rotasi memakai CORE.
+- `ar-lumi.js`: hanya Lumi, robot baterai dengan tinggi awal sekitar 40 cm tanpa alas/diorama. Idle otomatis, bayangan lembut mengikuti lompatan kecil; tap robot untuk memadamkan seluruh indikator neon dan menghentikan gerak, tap kembali untuk menyalakan. Tap di luar robot tidak bereaksi; mode reduced motion mempertahankan sakelar daya tanpa idle. Petunjuk tap tersedia dalam bahasa Inggris dan Indonesia.
 - Keputusan pengguna: AR tampil pada Scene 2–6 dan halaman penutup, dengan model dan label sesuai scene. Adapter lain tetap tersedia untuk pengujian modul.
 
 ## Penutup dan AR
