@@ -23,7 +23,7 @@
 
 ### Scene 1: A World Without Electricity (`power-outage`)
 
-- `city-night-scene.js`: Niko dan Lumi berjalan di plaza pedestrian tengah kota malam. Gedung tinggi, neon kotak pertokoan, layar iklan logo asli Harboot dan lampu jalan serentak padam, termasuk jendela gedung jauh. Hanya cahaya bulan redup dan robot berbaterai yang tetap terlihat; penerangan kota kembali bersama. Tap Niko mengulang cinematic; tap lampu, neon, layar dan Lumi memberi reaksi. Model rumah dan perangkat lama tetap tersedia di `home-scene.js` untuk Scene 9–10.
+- `city-night-scene.js`: Niko dan Lumi berjalan di plaza pedestrian tengah kota malam. Gedung tinggi, neon kotak pertokoan, layar iklan logo asli Harboot dan lampu jalan serentak padam, termasuk jendela gedung jauh. Kota tetap padam setelah cinematic; cahaya bulan, Lumi berbaterai dan tiga senter genggam milik NPC menjaga plaza terlihat. Lima NPC berjalan saat kota terang, lalu berhenti dan bereaksi. Niko dan Lumi ingin mencari tahu asal listrik, menuju Scene 2. Tap Niko mengulang cinematic; tap lampu, neon, layar, NPC dan Lumi memberi reaksi. Model rumah dan perangkat lama tetap tersedia di `home-scene.js` untuk Scene 9–10.
 - `night-city.js`: jalan hingga cakrawala, gedung bertingkat, pertokoan dengan etalase, neon, layar logo, trotoar dan lampu. Semua materi bercahaya terhubung ke satu status daya; kamera berputar di plaza dengan clearance gedung.
 
 ### Scene 2: Power from Water (`hydropower`)
