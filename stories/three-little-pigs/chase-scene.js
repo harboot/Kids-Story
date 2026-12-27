@@ -3,7 +3,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createPathMover } from '../../core/path-mover.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { metadata } from './metadata.js';
 import { createPig, createWolf } from './characters.js';
@@ -13,6 +13,7 @@ import { createBrickHouse, createBrickPile, createBuilderProps, createSheep } fr
 import { BRICKS_LAYOUT, buildBrickHill, hillPathX } from './bricks-scene.js';
 import { setupDuskLight, STRONG_LAYOUT, WINDY, WINDY_LAND } from './strong-scene.js';
 import { createStorySound } from './audio.js';
+import { createChaseFilm, CHASE_FILM, CHASE_STEPS, CHASE_TRACKS, trackAt } from './chase-watch.js';
 import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'chase');
@@ -44,14 +45,6 @@ const TRIP = [1.2, 0, 2.2], PLOP = [1, 0, 3.4], UP = [1, 0, 3.1]; // where he sl
 
 const SIT_DROP = .78; // how far he sinks to sit on the grass
 
-// The opening's story actions, in step with the camera (seconds): Pip and Pod run
-// up the hill, Wolfie after them; Penny opens the door, comes out and
-// calls; they all tumble in and SLAM, the door shuts right before Wolfie's nose. He
-// rubs it and trudges back to his spot while the pigs giggle at the windows.
-export const CHASE_STEPS = Object.freeze({
-  open: 2.2, out: [2.6, 3.6], call: 3.7, wave: [3.6, 4.9], pip: [.5, 5.8], pod: [1, 6.3], in: [5.9, 6.8],
-  chase: [1.9, 7.3], shut: 6.9, slam: 7.15, startle: [7.3, 8.1], rub: [8.3, 9.5], peek: 8.5, giggle: 9.3, back: [9.8, 12.4], settle: 13.2,
-});
 // The story tap on the door (every other tap): Penny teases, Wolfie pounces, SLAM again.
 export const SLAM_STEPS = Object.freeze({ open: .1, wave: [.5, 1.6], shut: 2.75, slam: 3, pounce: [1.1, 3.05], startle: [3.05, 3.8], rub: [4, 4.7], back: [4.9, 6.9], end: 7.6 });
 // The door's other tap: Penny opens, waves and shuts it softly again.
@@ -62,22 +55,6 @@ export const SCURRY_STEPS = Object.freeze({ duck: .05, open: .3, run: [.6, 4.8],
 // lands on his bottom and shakes the dust off.
 export const SLIP_STEPS = Object.freeze({ run: [0, .9], fall: [.9, 1.6], bump: 1.45, rise: [2.6, 3.4], shake: [3.4, 4.7], home: [4.9, 5.7], end: 6.4 });
 
-/**
- * The 14-second opening cinematic follows the story text: down to the path as the
- * pigs come running, beside them up the hill to Penny calling at the door, close
- * on the door as it slams, round to Wolfie rubbing his nose, then back over the yard.
- */
-export const CHASE_INTRO = Object.freeze({
-  duration: 14,
-  keys: Object.freeze([
-    { t: 0, look: [0, 1, 6.4], angle: -.5, distance: 8.5, height: 9 },
-    { t: 2.6, look: [hillPathX(4.5), 1, 4.5], angle: 1.15, distance: 5.6, height: 2 },
-    { t: 4.8, look: [-.2, 1.3, -.6], angle: .75, distance: 5.8, height: 2.1 },
-    { t: 7, look: [HOUSE.x, 1.4, FRONT + .4], angle: .75, distance: 4.3, height: 1.1 },
-    { t: 9, look: [L.door.x, 1.6, L.door.z], angle: -.8, distance: 3.8, height: .7 },
-    { t: 11.6, look: [.3, 1.5, -.6], angle: -.2, distance: 7.6, height: 2.4 },
-  ]),
-});
 export const SLAM_CINEMATIC = Object.freeze({
   duration: 7.4, fromPose: true, absolute: true,
   keys: Object.freeze([
@@ -136,7 +113,7 @@ function createDoorLantern({ THREE, scene, kit, sound, sparkles, reducedMotion }
 // Scene 7: Pip and Pod run to Penny's brick house with Wolfie close behind, and the
 // door slams right before his nose.
 export function createChaseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: CHASE_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupDuskLight(THREE, scene);
   const sound = createStorySound(audio);
@@ -207,29 +184,43 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     placeWolf(dt, spot, { flail: hold(t, S.startle, .6), rub: hold(t, S.rub, .5), walk: hold(t, [S.back[0], S.back[1] - .3], .3) });
   }
 
-  // The opening: what the story text says happens, played as the camera flies in.
+  // Watch mode's film (chase-watch.js) says when; here everyone is moved.
   const S = CHASE_STEPS;
   const actions = { slam: createActionClock(SLAM_STEPS.end), greet: createActionClock(GREET.end), scurry: createActionClock(SCURRY_STEPS.end), slip: createActionClock(SLIP_STEPS.end) };
   const busy = () => Object.values(actions).some(action => action.active);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
-  let scurrying = pip;
-  const cue = (step, name) => { if (!reducedMotion() && clock.passed(step)) sound(name); };
+  let filmTime = 0, scurrying = pip;
+  const film = createChaseFilm({ house, sound, layout: L, door: FRONT, path: hillPathX, at: t => { filmTime = t; },
+    start() { // everyone where the film begins: the pigs on the path, Wolfie not yet in sight
+      for (const thing of [...things, ...runners]) thing.reset();
+      start();
+      for (const pig of watchers) pig.root.visible = false;
+      wolfHeading = CHASE.progress(0).yaw;
+    } });
 
-  function playOpening(dt) {
-    const t = clock.t;
-    if (clock.settled) { for (const pig of runners) run(pig, dt, null); placeWolf(dt, wolfHome()); return 0; }
-    for (const [pig, when] of [[pipRun, S.pip], [podRun, S.pod]]) run(pig, dt, t < S.slam ? along(RUNS[pig.id], t, when) : null, { walk: hold(t, [when[0] - .3, when[1] - .2], .3), fast: 1 });
+  function playFilm(dt, t) {
+    for (const pig of [pipRun, podRun]) {
+      const { u, walk } = trackAt(CHASE_TRACKS[pig.id], t);
+      run(pig, dt, t < S.slam ? RUNS[pig.id].progress(u) : null, { walk, fast: 1 });
+    }
     if (t < S.open || t >= S.slam) run(penny, dt, null);
     else {
-      const spot = t < S.in[0] ? along(PENNY_OUT, t, S.out) : along(PENNY_IN, t, S.in);
+      const leaving = trackAt([[S.out[0], 0], [S.out[1], 1]], t), going = trackAt([[S.in[0], 0], [S.in[1], 1]], t);
+      const spot = t < S.in[0] ? PENNY_OUT.progress(leaving.u) : PENNY_IN.progress(going.u);
       const still = t > S.out[1] && t < S.in[0];
-      run(penny, dt, { position: spot.position, yaw: still ? .15 : spot.yaw }, { walk: Math.max(hold(t, [S.out[0], S.out[1] - .25], .25), hold(t, [S.in[0], S.in[1] - .25], .25)), fast: .5, wave: hold(t, S.wave, .75) });
+      run(penny, dt, { position: spot.position, yaw: still ? .15 : spot.yaw }, { walk: Math.max(leaving.walk, going.walk), fast: .5, wave: hold(t, S.wave, .9) });
     }
-    if (t < S.chase[1]) placeWolf(dt, along(CHASE, t, S.chase), { walk: hold(t, [S.chase[0], S.chase[1] - .3], .3), run: 1 });
-    else bumped(dt, t, S);
-    cue(S.pip[0] + .1, 'pigRun'); cue(S.open, 'doorCreak'); cue(S.call, 'pigCall'); cue(S.pod[0] + 2.6, 'pigScared'); cue(S.giggle, 'giggle');
-    if (!reducedMotion() && clock.passed(S.slam)) slam();
+    wolfie.root.visible = t >= CHASE_FILM.wolf - .1;
+    if (t < CHASE_TRACKS.wolf.at(-1)[0] + .3) {
+      const { u, walk } = trackAt(CHASE_TRACKS.wolf, t);
+      placeWolf(dt, CHASE.progress(u), { walk, run: walk });
+    } else bumped(dt, t, S);
     return doorAt(t, S);
+  }
+  /** Between stories: the runners safe inside, Wolfie on his spot. */
+  function idle(dt) {
+    for (const pig of runners) run(pig, dt, null);
+    placeWolf(dt, wolfHome());
+    return 0;
   }
 
   /** The story taps and the pigs' scurry: returns how far the door is open. */
@@ -280,7 +271,7 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const step of [.2, .5, .8, 1.1]) if (slip.passed(T.shake[0] + step)) sparkles.emit(at.set(UP[0], 1.3, UP[2]), { amount: 7, spread: .5, speed: 1.2, size: .07, life: .8, tint: 0xc8b49a });
   }
 
-  const ready = () => clock.settled && !busy();
+  const ready = () => !film.playing && !busy();
   const doorTap = createStoryTap({ plan: SLAM_CINEMATIC, ready: () => ready() && !wolfie.busy, playing: () => actions.slam.active,
     start() { actions.slam.start(); sound('doorCreak'); },
     react() { if (ready()) { actions.greet.start(); sound('doorCreak'); } else { house.withstand(); sound('knock'); } } });
@@ -297,32 +288,32 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
 
   // At the windows once the door has slammed; down out of sight at a slam, or while he is out in the yard.
   function watch() {
-    const shown = clock.settled || clock.t >= S.slam + .4;
+    const shown = !film.playing || filmTime >= S.slam + .4;
     for (const pig of watchers) {
       pig.root.visible = shown;
       const outside = actions.scurry.active && scurrying === pig && actions.scurry.t < SCURRY_STEPS.peek;
       const tease = actions.slam.t, startled = actions.slam.active && tease > SLAM_STEPS.shut - .3 && tease < SLAM_STEPS.rub[0];
-      pig.duck(outside || startled || (!clock.settled && clock.t < S.peek));
+      pig.duck(outside || startled || (film.playing && filmTime < S.giggle - 1));
     }
   }
 
-  function start() { // everyone where the opening begins, before the first frame
-    for (const pig of runners) pig.root.visible = false;
-    for (const pig of watchers) pig.root.visible = false;
-    wolfHeading = CHASE.progress(0).yaw;
+  function start() { // at rest: the runners inside, the brothers at the windows, the door shut
+    for (const pig of runners) { pig.root.visible = false; headings.set(pig, 0); }
+    for (const pig of watchers) pig.root.visible = true;
+    wolfie.root.visible = true;
+    wolfHeading = L.wolfie.yaw;
     house.setDoor(0);
   }
   start();
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: targets.map(toTapTarget),
     music: MUSIC.chase,
     update(dt) {
-      clock.update(dt);
       const acting = actions.slam.active || actions.slip.active;
       watch();
-      const open = clock.settled && busy() ? playActions(dt) : playOpening(dt);
-      if (clock.settled && !acting && (actions.greet.active || actions.scurry.active)) placeWolf(dt, wolfHome());
+      const open = film.playing ? playFilm(dt, filmTime) : busy() ? playActions(dt) : idle(dt);
+      if (!film.playing && !acting && (actions.greet.active || actions.scurry.active)) placeWolf(dt, wolfHome());
       house.setDoor(open);
       for (const thing of things) if (thing !== wolfie) thing.update(dt);
       gust = Math.max(0, gust - dt * .7);
@@ -334,12 +325,12 @@ export function createChaseScene({ THREE, scene, audio, reducedMotion = () => fa
     reset() {
       gust = 0;
       sparkles.clear();
-      clock.reset();
+      film.reset();
       for (const action of Object.values(actions)) action.reset();
       for (const tap of [doorTap, slipTap, ...pigTaps]) tap.reset();
       for (const thing of [...things, ...runners]) thing.reset();
       wolfie.root.position.y = 0;
       start();
     },
-  });
+  }), { watch: film });
 }

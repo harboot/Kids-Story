@@ -4,8 +4,8 @@ import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_LAYOUT } from '../storie
 import { BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
 import { BLOW_CINEMATIC } from '../stories/three-little-pigs/huff-scene.js';
 import { PUFF_BLOW_CINEMATIC } from '../stories/three-little-pigs/puff-scene.js';
-import { CHASE_INTRO, SLAM_CINEMATIC, SLIP_CINEMATIC, chaseGround } from '../stories/three-little-pigs/chase-scene.js';
-import { STAND_CINEMATIC, STRONG_INTRO } from '../stories/three-little-pigs/strong-scene.js';
+import { SLAM_CINEMATIC, SLIP_CINEMATIC, chaseGround } from '../stories/three-little-pigs/chase-scene.js';
+import { STAND_CINEMATIC } from '../stories/three-little-pigs/strong-scene.js';
 import { CHIMNEY_INTRO, CLIMB_CINEMATIC } from '../stories/three-little-pigs/chimney-scene.js';
 import { DINNER_INTRO, SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
 import { checkCameraClearance } from './helpers/story-checks.mjs';
@@ -28,10 +28,9 @@ const rebuild = { ...straw, plan: REBUILD_CINEMATIC }; // scene 2's story tap on
 const oneMoreRow = { ...bricks, plan: ROW_CINEMATIC }; // scene 4's story tap on Penny
 const bigBlow = { ...straw, plan: BLOW_CINEMATIC }; // scene 5's story tap on Wolfie
 const puffBlow = { ...sticks, plan: PUFF_BLOW_CINEMATIC }; // scene 6's story tap on Wolfie
-const chase = { plan: CHASE_INTRO, ground: chaseGround, reach: 30 }; // up to the brick house
+const chase = { ground: chaseGround, reach: 30 }; // up to the brick house
 const slamDoor = { ...chase, plan: SLAM_CINEMATIC }; // scene 7's story tap on the door
 const slip = { ...chase, plan: SLIP_CINEMATIC }; // and on Wolfie
-const strong = { ...bricks, plan: STRONG_INTRO }; // the same hill as scene 4
 const stand = { ...bricks, plan: STAND_CINEMATIC }; // scene 8's story tap on the house
 const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
 const climb = { ...bricks, plan: CLIMB_CINEMATIC }; // scene 9's story tap on Wolfie
@@ -39,4 +38,4 @@ const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
 const share = { ...bricks, plan: SHARE_CINEMATIC }; // scene 10's story tap on the soup pot
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, podDance, oneMoreRow, bigBlow, puffBlow, chase, slamDoor, slip, strong, stand, chimney, climb, dinner, share })]);
+checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, podDance, oneMoreRow, bigBlow, puffBlow, slamDoor, slip, stand, chimney, climb, dinner, share })]);
