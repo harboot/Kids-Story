@@ -371,8 +371,8 @@ test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves 
   const make = () => Object.assign({ hidden: true, dataset: {}, style: {}, attributes: {}, listeners: {}, children: [], clientWidth: 400, clientHeight: 800 }, {
     setAttribute(name, value) { this.attributes[name] = value; }, toggleAttribute() {},
     addEventListener(name, run) { (this.listeners[name] ??= []).push(run); },
-    fire(name) { for (const run of this.listeners[name] ?? []) run({ preventDefault() {} }); },
-    append(child) { this.children.push(child); }, focus() {},
+    fire(name, event) { for (const run of this.listeners[name] ?? []) run({ preventDefault() {}, ...event }); },
+    append(...added) { this.children.push(...added); }, focus() {},
     getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }),
   });
   const parts = new Map();
@@ -397,5 +397,19 @@ test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves 
   assert.equal(closed, 1);
   await screen.open('truck-0', createFireTruckColoring);
   assert.equal($('#coloring-models').hidden, true, 'one drawing needs no arrows');
+  screen.close();
+
+  // The excavator is wider than tall: it takes the full height and scrolls sideways.
+  const bar = $('#coloring-scroll'), canvas = $('#coloring-paint'), rect = () => ({ left: 0, top: 0, width: 400, height: 40 });
+  bar.getBoundingClientRect = rect;
+  await screen.open('digger', createDiggerColoring);
+  assert.equal($('#coloring-view').dataset.sideways, '');
+  assert.equal(bar.attributes['aria-orientation'], 'horizontal');
+  assert.equal(canvas.style.height, '800px');
+  const width = parseFloat(canvas.style.width), middle = parseFloat(canvas.style.left);
+  assert.ok(width > 400 && Math.abs(middle - (400 - width) / 2) < .01, 'starts at its middle');
+  bar.fire('keydown', { key: 'End' });
+  assert.ok(Math.abs(parseFloat(canvas.style.left) - (400 - width)) < .01);
+  screen.close();
   screen.close();
 });
