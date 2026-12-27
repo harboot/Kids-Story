@@ -36,8 +36,9 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   const paper = $('#coloring-paint'), lines = $('#coloring-lines'), palette = $('#coloring-palette');
   const bar = $('#coloring-scroll'), thumb = $('#coloring-thumb');
   const clearButton = $('#coloring-clear'), playButton = $('#coloring-play');
+  const models = $('#coloring-models'), modelName = $('#coloring-model-name');
   const saved = new Map(); // the paint of each page stays while the app is open
-  let mode = null, opening = null, current = null, color = 1, pointer = null, clearTimer = null, loop = null, last = null;
+  let mode = null, opening = null, current = null, pages = null, color = 1, pointer = null, clearTimer = null, loop = null, last = null;
 
   const swatches = [...PALETTE.keys()].map(i => i + 1).concat(ERASER).map(number => {
     const button = root.ownerDocument.createElement('button');
@@ -76,6 +77,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     clearButton.title = clearWords;
     clearButton.toggleAttribute('data-armed', clearTimer !== null);
     back.setAttribute('aria-label', t(mode === 'play' ? 'coloring.again' : 'coloring.close'));
+    modelName.textContent = pages?.label() ?? '';
   }
   onLanguageChange(label);
 
@@ -85,13 +87,16 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     if (next === null) delete root.dataset.coloring; else root.dataset.coloring = next;
     const drawing = next === 'draw';
     frame.hidden = palette.hidden = clearButton.hidden = playButton.hidden = !drawing;
+    models.hidden = !drawing || !pages;
     disarm();
     label();
   }
   function say(words) { message.textContent = words ?? ''; message.hidden = !words; }
 
-  async function open(id, create) {
+  /** A story with more than one drawing passes `choice`: { label(), turn(step) -> [id, create] }. */
+  async function open(id, create, choice = null) {
     if (mode !== null) return false;
+    pages = choice;
     const token = opening = {};
     setMode('loading');
     say(t('coloring.opening'));
@@ -318,8 +323,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     else show.focus.focus(picked.point ?? show.view.target, picked.react, { amount: TAP_FOCUS.amount });
   }
 
-  function close() {
-    if (mode === null) return;
+  /** Puts the drawing and its set away. */
+  function release() {
     opening = null;
     stopShow();
     pointer = held = null;
@@ -331,8 +336,21 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     for (const canvas of [paper, lines]) canvas.width = canvas.height = 0; // give the memory back
     say(null);
     setMode(null);
+  }
+  function close() {
+    if (mode === null) return;
+    release();
     onClose();
   }
+  /** ‹ and ›: the next drawing takes this one's place; each keeps its paint. */
+  function turnPage(step) {
+    if (mode !== 'draw' || !pages) return;
+    const choice = pages, [id, create] = choice.turn(step);
+    release();
+    return open(id, create, choice);
+  }
+  $('#coloring-model-prev').addEventListener('click', () => turnPage(-1));
+  $('#coloring-model-next').addEventListener('click', () => turnPage(1));
   /** Play (also while it is getting ready) goes back to the drawing; the drawing to the story. */
   function goBack() {
     if (mode === 'draw' || !current) { close(); return; }

@@ -27,17 +27,15 @@ test('a short list shows only its stories and skips categories without any', () 
   const shown = () => list.children.map(card => card.dataset.story).sort();
   gallery.render();
   assert.deepEqual(shown(), Object.keys(storyActivities.coloring).sort());
-  next.listeners.click();
-  assert.equal(label.dataset.category, 'fairy-tales');
-  next.listeners.click();
-  assert.equal(label.dataset.category, 'legends');
-  next.listeners.click();
-  assert.equal(label.dataset.category, 'all');
+  // The arrows go round the categories that have a story to color, and no other.
+  const seen = [];
+  do { next.listeners.click(); seen.push(label.dataset.category); } while (label.dataset.category !== 'all' && seen.length < 9);
+  const offered = new Set(Object.keys(storyActivities.coloring).map(id => stories[id].category));
+  assert.equal(seen.length, offered.size + 1);
   previous.listeners.click();
-  assert.equal(label.dataset.category, 'legends');
+  assert.equal(label.dataset.category, seen.at(-2));
   purpose = 'read';
-  next.listeners.click(); // to a category without coloring
-  assert.ok(!shown().some(id => id in storyActivities.coloring), label.dataset.category);
+  do next.listeners.click(); while (shown().some(id => id in storyActivities.coloring)); // a category without coloring
   purpose = 'coloring';
   gallery.render();
   assert.equal(label.dataset.category, 'all', 'never opens on an empty category');

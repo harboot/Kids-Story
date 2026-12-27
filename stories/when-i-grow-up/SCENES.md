@@ -134,3 +134,8 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 
 - Setiap scene punya model AR sendiri (`ar-*.js`, lihat `docs/AR.md`).
 - Tidak ada halaman penutup.
+- `coloring-fire-truck.js`: halaman mewarnai scene 1 (`coloring.firefighter`, user 2026-12-27: "mobil damkar dulu").
+  Hanya mobil yang diwarnai, serong dengan tangga terangkat supaya gambarnya cukup tinggi; 13 bagian. Mainkan: jalan
+  scene 1 bersama petugas, anak-anak, kucing, anjing; sirene, tangga, dan maju-mundur bergantian (tanpa maju saat
+  reduced motion). Gambar profesi berikutnya didaftarkan di bawah id scene-nya; tombol ‹ › muncul sendiri.
+  Tes: `tests/when-i-grow-up-coloring.test.mjs`.

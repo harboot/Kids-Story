@@ -42,6 +42,9 @@ Do not copy the screen or renderer.
   The reading page keeps the story loop asleep. The stage builds once on entering Play.
 - `core/coloring/stage-taps.js`: deferred picking so reactions start when focus arrives.
 
+A story may offer a drawing per scene (`coloring` under each scene's id, When I Grow Up): the
+button shows in that scene, and with two or more drawings `‹ ›` on the page change them.
+
 ## Adding a story
 
 1. Add `stories/<id>/coloring.js` and register `coloring: { 'full-story': factory }`
