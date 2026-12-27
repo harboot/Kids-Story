@@ -82,7 +82,7 @@ jobs:
           } >>"$GITHUB_OUTPUT"
           jq -r --arg base "${base:-none}" '"### Tests: \(.mode)\n\(.reason)\n\nCompared with the last tested release: `\($base)`\n\n" + (.parts | map("- **\(.name)**: " + (if .name == "test-app" then "CORE, the app shell and the checks of every story" else (.stories | join(", ")) end)) | join("\n"))' <<<"$plan" >>"$GITHUB_STEP_SUMMARY"
 
-  # The planned tests on parallel machines: test-1 the first five stories, test-2 the next five and so on,
+  # The planned tests on parallel machines: five stories per job in the balanced test order,
   # test-app the rest (scripts/test-plan.mjs). Every part must pass before deploy.
   test:
     name: ${{ matrix.part }}
