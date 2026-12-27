@@ -15,6 +15,9 @@ user can test on a real phone: never claim that a model was validated there.
   from the normal size either way) and 45°
   turns; size and turn glide for 500 ms (user, 2026-12-26). Everything is disposed at the end
   of the session.
+- A story with several models (`arModels` for more than one scene) shows ‹ name › in AR (user,
+  2026-12-27): `placement.swap` puts the next one on the same spot, with the reader's size and
+  turn. One model at a time; the old one is disposed.
 - `core/ar/ar-guide.js` is the shared search hint: move in a small circle, suggest a different
   area after 5 s, then lighting/texture and reflections after 10 s. The DOM guide shows a
   fixed floor, orbiting phone and scan sweep; the tap cue leaves the real hit ring clear.

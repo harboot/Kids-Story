@@ -309,3 +309,41 @@ test('a model faces the viewer at 45 degrees, or at the angle it gives itself', 
     f.placement.stop();
   }
 });
+
+test('swap brings another model to the same spot, size and direction, and disposes the old one', async () => {
+  let disposed = 0;
+  const make = (scale, yaw) => {
+    const object = new THREE.Group(), geometry = new THREE.BoxGeometry(), times = [];
+    geometry.addEventListener('dispose', () => disposed++);
+    object.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+    object.scale.setScalar(scale);
+    return { object, yaw, times, update: dt => times.push(dt) };
+  };
+  const first = make(.5, 0), second = make(2, .3), f = fixture(() => first), s = new Session();
+  await f.placement.start(s, f.space);
+  assert.equal(f.placement.swap(() => second), false, 'only once a model stands there');
+  f.placement.update(f.frame([horizontal()]));
+  s.tap();
+  f.placement.resize(SIZE_PRESSES);
+  f.placement.rotate();
+  f.setTime(100);
+  const heading = first.object.rotation.y + Math.PI / 4;
+  assert.equal(f.placement.swap(() => second), true, 'also while the first one is still turning');
+  assert.equal(first.object.parent, null);
+  assert.equal(disposed, 1);
+  assert.deepEqual(second.object.position.toArray(), [1, 2, -3]);
+  assert.ok(Math.abs(second.object.rotation.y - heading - .3) < 1e-9);
+  assert.ok(second.object.scale.x < 2, 'grows into place');
+  f.setTime(700);
+  f.placement.update(f.frame([]));
+  assert.ok(Math.abs(second.object.scale.x - 6) < 1e-9);
+  assert.equal(second.times.length, 1);
+  const warn = console.warn;
+  console.warn = () => {};
+  try { assert.equal(f.placement.swap(() => { throw new Error('broken'); }), false); } finally { console.warn = warn; }
+  assert.ok(second.object.parent, 'a broken model leaves the one that is there');
+  assert.equal(f.placement.status, 'placed');
+  f.placement.stop();
+  assert.equal(disposed, 2);
+  assert.equal(f.scene.children.length, 0);
+});

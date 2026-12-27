@@ -67,6 +67,8 @@ export default Object.freeze({
   'ar.move': '↔ Pindah',
   'ar.smaller': 'Perkecil',
   'ar.bigger': 'Perbesar',
+  'ar.previousModel': 'Tokoh sebelumnya',
+  'ar.nextModel': 'Tokoh berikutnya',
   'ar.rotate': '↻ Putar',
   'ar.hideUi': 'Sembunyikan tombol',
   'ar.hideUiLabel': 'Sembunyikan tombol untuk tangkapan layar; ketuk layar untuk menampilkan lagi',
