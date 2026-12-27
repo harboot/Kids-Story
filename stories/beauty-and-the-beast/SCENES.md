@@ -13,7 +13,9 @@
 ### Scene 1: Belle’s Village (`belles-village`)
 - `village-watch.js` menggerakkan pose pemeran secara deterministik; reset mengembalikan semua karakter ke posisi play. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
 - Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
+### Scene 2: Lost in the Forest (`lost-in-the-forest`)
+- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 2–10 dan penutup.
+- Scene 3–10 dan penutup.
