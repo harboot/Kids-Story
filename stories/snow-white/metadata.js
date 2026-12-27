@@ -6,6 +6,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'magic-mirror',
   title: 'The Magic Mirror',
   text: 'The Queen asked her magic mirror who was the fairest in the land. When the mirror showed Snow White, the Queen grew jealous of the kind young princess.',
+}), Object.freeze({
+  id: 'huntsman',
+  title: 'The Huntsman',
+  text: 'The jealous Queen sent a huntsman to take Snow White deep into the forest. But he felt sorry for the princess and told her to run away to safety. Snow White thanked him and followed the woodland path.',
 })]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

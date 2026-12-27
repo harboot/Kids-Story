@@ -20,7 +20,11 @@
 - `queen.js`: desain asli ratu, gaun ungu, mahkota zamrud, rig dan ekspresi dapat dipakai ulang.
 - `mirror-room.js`: ruangan tertutup dengan langit-langit, jendela dan wireframe dinding depan. Kamera dekat dan orbit terbatas; tidak perlu peta luas.
 - Cermin memakai vision Snow White asli berskala kecil, bukan NPC yang dapat diketuk. Jaga layer glass/oracle/vision tetap terpisah dan mesh bintang/api bernama untuk animasi.
+### Scene 3: The Huntsman (`huntsman`)
+- `forest.js` adalah hutan bersama untuk scene berikutnya: jalur berkelok, instance pohon/semak/fern/bunga, sky dome dan bukit jauh. Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
+- `huntsman.js`: kostum kulit, jubah hijau, topi berbulu dan tas; rig humanoid. Pemburu menolong Snow White, tanpa senjata atau adegan kekerasan.
+- Kanal travel `fear` dan `relief` pada Snow White dapat dipakai ulang; reset tetap ke pose normal. Jalur keluar berakhir di pusat kamera gameplay.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 3–10 dan penutup/AR.
+- Scene 4–10 dan penutup/AR.
