@@ -71,7 +71,7 @@
 ### Scene 9: Electricity at Home (`homepower`)
 
 - `house-model.js`: rumah boneka persegi dengan empat kuadran: kamar tidur, ruang keluarga, dapur dan area cuci, masing-masing menghadap sisi berbeda. Meteran tertutup, atap/dinding/pintu/jendela wireframe, lantai ruang berbeda dan lorong pusat. Lampu interior kulkas menyala hanya saat pintu terbuka dan daya tersedia. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
-- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera mengorbit 360° dengan pusat empat ruang sebagai pivot dan Niko/Lumi di lorong tengah; lampu, kipas dan TV menggunakan ulang model lama. Musik tema rumah yang sudah ada. Diorama penutup tetap menggunakan tata letak linier miniatur yang sudah ada dengan lampu interior kulkas.
+- `house-scene.js`: cinematic 14 detik zoom dekat ke kamar tidur, ruang keluarga, dapur saat kulkas terbuka dan ruang cuci; Niko memutar ulang demonstrasi. Kamera normal lebih dekat serta mengorbit 360° dengan pusat empat ruang sebagai pivot dan Niko/Lumi di lorong tengah; lampu, kipas dan TV menggunakan ulang model lama. Musik tema rumah yang sudah ada. Diorama penutup tetap menggunakan tata letak linier miniatur yang sudah ada dengan lampu interior kulkas.
 - Model peralatan dan meteran adalah simulasi, bukan petunjuk mengoperasikan instalasi listrik. Ukuran alat adalah pengecualian dari aturan ukuran tokoh demi proporsi rumah.
 
 ### Scene 10: Saving Energy (`saving-energy`)
