@@ -40,7 +40,11 @@
 - `disguised-queen.js`: desain penyamaran nenek pengembara asli dengan rig, gaun, tudung, pose berjalan/menawarkan, serta modul apel dan keranjang yang dapat digunakan di Scene 8. Bukan desain film.
 - `workshop.js`: ruang batu cutaway dengan langit-langit, jendela, siluet kastil, rak, buku, kuali bergelembung, api, partikel instanced dan meja keranjang.
 - Satu target ratu tetap aktif untuk kedua model: transformasi dibungkus partikel magis; apel melayang ke keranjang. Klik kuali untuk cinematic ulang. Sihir fiktif ramah anak, tidak ada resep racun.
+### Scene 8: The Enchanted Apple (`enchanted-apple`)
+- `cottage-garden.js`: taman bunga, kebun sayur, pagar, jalan batu, kelinci dan burung. Pondok asli menggunakan opsi `exterior:true` dengan dinding depan lengkap; letakkan jauh di belakang orbit agar kamera bisa 360 derajat.
+- Nenek pengembara memakai model Scene 7, membawa keranjang yang sama. Satu apel mengikuti socket keranjang dan kedua tangan; efek sihir dan pose `receive`, `taste`, `sleep` dapat dipakai ulang.
+- Putri Salju berbaring perlahan pada alas piknik (tidak jatuh keras). Tetap tertidur setelah intro. Klik apel untuk mengulang adegan dan kamera tanpa teleport.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 8–10 dan penutup/AR.
+- Scene 9–10 dan penutup/AR.

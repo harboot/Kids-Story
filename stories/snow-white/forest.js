@@ -44,7 +44,7 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
   }
   for(let i=0;i<126;i++){
     const a=i*2.399963,r=i<34?11.8+(i%5)*1.0:17+(i*13%44),x=Math.sin(a)*r,z=Math.cos(a)*r;
-    if(distanceToPath(FOREST_PATH,x,z)<2.65)continue;
+    if(clear(x,z)||distanceToPath(FOREST_PATH,x,z)<2.65)continue;
     tree(x,z,6.3+(i%7)*.72,i);
   }
   for(let i=0;i<22;i++){const a=i*TAU/22,r=71+i%3*8;put('Distant wooded hills',round,[0x8bb1a3,0x7ba79a,0x98b7a4][i%3],Math.cos(a)*r,2,Math.sin(a)*r,15+(i%4)*2,8+(i%6)*1.3,13+(i%3)*3);}
@@ -67,7 +67,7 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
     if(clear(x,z))continue;
     for(let i=0;i<5;i++)put('Woodland shrubs',round,leaf[i%5],x+Math.cos(i*2.4)*.5*s,.43*s,z+Math.sin(i*2.4)*.5*s,.59*s,.49*s,.60*s);
   }
-  if(dense)for(let i=0;i<16;i++){const a=i*TAU/16;tree(Math.cos(a)*13.6,Math.sin(a)*13.6,7.2+i%4,i);}
+  if(dense)for(let i=0;i<16;i++){const a=i*TAU/16;const x=Math.cos(a)*13.6,z=Math.sin(a)*13.6;if(!clear(x,z))tree(x,z,7.2+i%4,i);}
   for(const [name,{geometry,items}] of parts){
     const inst=new THREE.InstancedMesh(geometry,matte(0xffffff),items.length);inst.name=name;items.forEach(({matrix,color},i)=>{inst.setMatrixAt(i,matrix);inst.setColorAt(i,paint.set(color));});root.add(inst);
   }

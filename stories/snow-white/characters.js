@@ -40,7 +40,7 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
   for(let i=0;i<7;i++){const a=(i-3)*.32;const leaf=mesh(new THREE.OctahedronGeometry(.049),gold,Math.sin(a)*.18,.035+.055*(1-Math.abs(i-3)/3),Math.cos(a)*.16,1,1.8,.58,crown);leaf.rotation.z=-a*.5;}
   mesh(new THREE.TorusGeometry(.17,.018,6,24,Math.PI),gold,0,0,0,1,1,1,crown).rotation.x=Math.PI/2;
   const hit=createHitBox(THREE,object,{radius:.85,y:1.21});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief','sweep','rest']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief','sweep','rest','receive','taste','sleep']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
   const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:1});
   let time=0,reaction=4,amount=0;
   const hero={id:'snow-white',object,hit,travel,rightHand:rig.sockets.get('rightHand'),
@@ -51,7 +51,8 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
       const target=hold(reaction,[0,2.4],.75);
       amount+=Math.max(-dt*2,Math.min(dt*2,target-amount));
       const w=mover.update(travel);rig.reset();
-      const wave=Math.max(amount,travel.wave*w);
+      const receive=travel.receive*w,taste=travel.taste*w,sleep=travel.sleep*w;
+      const wave=Math.max(amount,travel.wave*w)*(1-Math.max(receive,taste,sleep));
       const walking=travel.walk*w,fear=travel.fear*w,relief=travel.relief*w,sweep=travel.sweep*w,rest=travel.rest*w;
       object.position.y=walkPose(turn,stride.update(dt,walking),walking,{armFree:1-wave});
       turn('head',.04*Math.sin(time*1.7)+.15*travel.bow*w,.07*Math.sin(time*.8),.03*Math.sin(time));
@@ -60,11 +61,19 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
       turn('rightShoulder',-.65*sweep,0,-.13*sweep+.27*sweep*Math.sin(time*4));turn('rightElbow',-.75*sweep);
       turn('leftShoulder',-.35*rest);turn('leftElbow',-.8*rest);
       turn('leftShoulder',-.65*fear,0,.12*fear);turn('leftElbow',-1.05*fear);
+      // Hand receives the apple, raises it to the lips, then relaxes during
+      // the enchanted sleep. These channels are also useful for the rescue scene.
+      turn('rightShoulder',-.93*receive-1.02*taste,.54*taste,-.19*receive+.15*taste);
+      turn('rightElbow',-.72*receive-1.98*taste);
+      turn('head',.14*taste+.13*sleep,0,-.09*sleep);
+      turn('chest',.018*sleep*Math.sin(time*1.7));
+      turn('leftShoulder',-.22*sleep,0,.09*sleep);turn('leftElbow',-.52*sleep);
+      turn('rightShoulder',-.13*sleep,0,-.08*sleep);turn('rightElbow',-.52*sleep);
       wavePose(turn,wave,time*5,{side:'right'});
       skirt.rotation.z=.025*Math.sin(time*2)*walking;
-      face.update(dt,{expression:fear>.2?'sad':'smile',closed:rest>.65,talking:false});
+      face.update(dt,{expression:fear>.2?'sad':'smile',closed:rest>.65||sleep>.56,talking:false});
     },
-    reset(){time=amount=0;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;skirt.rotation.z=0;},
+    reset(){time=amount=0;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;object.rotation.z=0;skirt.rotation.z=0;},
   };
   return hero;
 }
