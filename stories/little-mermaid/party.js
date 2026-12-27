@@ -221,10 +221,14 @@ export function createRailMermaid({ THREE, sparkles, sound = () => {}, reducedMo
     },
     rest() { gaze = 0; wish = 0; } });
   const at = new THREE.Vector3();
+  // Story travel (scene 9's film): `x` moves her along the rail, `yaw` turns her,
+  // `away` lets go of the rail and `walk` swings her legs.
+  const travel = { x: 0, yaw, away: 0, walk: 0 };
+  let steps = 0;
   // Which way the dancers are, as a head turn (they are behind her, to one side).
   const towardCouple = couple ? Math.atan2(Math.sin(Math.atan2(couple.x - x, couple.z - z) - yaw), Math.cos(Math.atan2(couple.x - x, couple.z - z) - yaw)) : 1;
   return {
-    id: 'little-mermaid', object: root, hit,
+    id: 'little-mermaid', object: root, hit, travel,
     get busy() { return reaction.active; },
     onTap() { sparkled = false; sound(reaction.trigger() ? 'wish' : 'railSigh'); },
     update(dt) {
@@ -233,19 +237,24 @@ export function createRailMermaid({ THREE, sparkles, sound = () => {}, reducedMo
       const calm = reducedMotion() ? .4 : 1;
       character.reset();
       character.life(dt);
+      steps += dt * 6.5;
+      const lean = 1 - travel.away, stride = Math.sin(steps) * .4 * travel.walk;
+      root.position.x = x + travel.x;
+      root.rotation.y = travel.yaw;
+      turn('leftHip', -stride); turn('rightHip', stride);
       // Leaning on the rail: forearms resting on it, a little bent forward.
-      turn('spine', .22 - .1 * wish + Math.sin(breathe) * .02 * calm);
+      turn('spine', .22 * lean + .04 * travel.away - .1 * wish + Math.sin(breathe) * .02 * calm);
       turn('chest', .03 * Math.sin(breathe) - .08 * gaze * Math.max(0, Math.sin(breathe * 1.5)));
       const look = Math.max(-.9, Math.min(.9, towardCouple));
       turn('head', .05 + .35 * gaze - .1 * wish, look * .9 * wish, .1 * gaze);
       turn('spine', 0, look * .3 * wish, 0);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
-        turn(`${side}Shoulder`, -.9 + .1 * gaze, 0, -sign * .2);
-        turn(`${side}Elbow`, -1.3);
+        turn(`${side}Shoulder`, -.9 * lean + .1 * gaze, 0, -sign * (.2 * lean - .1 * travel.away));
+        turn(`${side}Elbow`, -1.3 * lean - .25 * travel.away);
       }
       if (wish) { turn('rightShoulder', .35 * wish, 0, .45 * wish); turn('rightElbow', -.4 * wish); } // a hand to her heart
     },
-    reset() { reaction.reset(); },
+    reset() { reaction.reset(); steps = 0; travel.x = travel.away = travel.walk = 0; travel.yaw = yaw; },
   };
 }
 
