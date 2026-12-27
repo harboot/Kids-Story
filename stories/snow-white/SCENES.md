@@ -24,7 +24,11 @@
 - `forest.js` adalah hutan bersama untuk scene berikutnya: jalur berkelok, instance pohon/semak/fern/bunga, sky dome dan bukit jauh. Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
 - `huntsman.js`: kostum kulit, jubah hijau, topi berbulu dan tas; rig humanoid. Pemburu menolong Snow White, tanpa senjata atau adegan kekerasan.
 - Kanal travel `fear` dan `relief` pada Snow White dapat dipakai ulang; reset tetap ke pose normal. Jalur keluar berakhir di pusat kamera gameplay.
+### Scene 4: The Little Cottage (`little-cottage`)
+- `cottage.js` adalah pondok bersama untuk scene makan dan kebun selanjutnya: tujuh tempat tidur, tujuh kursi, perapian, pintu nyata dan outline dinding depan. Atap dan langit-langit selalu ada. Orbit terbatas ke sisi cutaway agar ruangan tampak.
+- `forest.js` menerima `dusk` dan `clear` untuk membangun hutan senja tanpa tumbuhan/ batu di dalam pondok. Scene meliputi pendekatan luar, sehingga tetap memakai peta luas.
+- Sapu mengikuti socket tangan Snow White; dasar sapu tetap di atas lantai. Kanal `sweep` dan `rest` di rig hanya mengubah scene yang menggunakannya.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 4–10 dan penutup/AR.
+- Scene 5–10 dan penutup/AR.
