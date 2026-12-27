@@ -19,13 +19,36 @@ export function createHydroValley(THREE,scene,kit){
   }
   // Blue surfaces extend through the middle ground into the distance.
   s.box(0x4aabcf,0,-.39,18,12,.15,48);
-  s.box(0x4ea9c9,0,2.98,-24,15.9,.14,32);
-  // Broad concrete dam, with a clear crest and spillway separate from generation.
-  const dam=addGroup(THREE,scene,'Concrete dam',0,0,-7.1),d=kit.shapes(dam);
-  d.box(0xb0bdbe,5.4,1.05,0,12.9,4.3,1.8);
-  d.box(0xb0bdbe,-5.7,1.05,0,9.1,4.3,1.8);
-  d.box(0xcbd4d1,0,3.36,0,21.8,.28,2.18);
+  s.box(0x4ea9c9,0,2.84,-22.75,15.9,.14,34.5);
+  // A continuous dam/powerhouse. The intake at x=-1.4 is aligned with
+  // the open cutaway penstock; the gray foundation extends beneath the whole machine.
+  const dam=addGroup(THREE,scene,'Concrete dam',0,0,-4.85),d=kit.shapes(dam);
+  d.box(0xb0bdbe,5.85,1.05,0,11.3,4.3,1.8);
+  d.box(0xb0bdbe,-7.40,1.05,0,8.8,4.3,1.8);
+  d.box(0xcbd4d1,0,3.36,0,23.2,.28,2.18);
+  const foundation=addGroup(THREE,scene,'Integrated dam and powerhouse foundation'),f=kit.shapes(foundation);
+  f.box(0x83989e,0,-.79,-1.0,8.45,1.58,10.1);
+  f.box(0x9eaeb2,0,-.05,-2.1,8.45,.12,7.92);
+  // Abutments tie the reservoir banks and the dam to the machinery frame.
+  for(const side of [-1,1]){
+    f.box(0xa8b6b7,side*4.2,.54,-3.95,.56,1.10,3.45);
+    f.box(0x83989e,side*9.35,1.0,-6.30,3.4,4.1,2.6);
+    f.box(0x8c9fa2,side*4.0,.42,-.45,.32,.89,4.45);
+  }
+  // Open hydraulic throat reaches through the dam from reservoir to tank.
+  const intake=addGroup(THREE,scene,'Reservoir to turbine intake channel',-1.4,0,-4.72),a=kit.shapes(intake);
+  a.box(0x849ba1,0,2.45,0,3.13,.23,2.92);
+  for(const side of [-1,1])a.box(0xa0b1b5,side*1.51,2.84,0,.22,.78,2.92);
+  const inletWater=a.box(0x4ea9c9,0,2.855,0,2.79,.12,2.92);inletWater.name='Continuous intake water';
+  // Raised tailrace turns into the lower river instead of ending at the platform.
+  const tail=addGroup(THREE,scene,'Turbine outlet into river',-1.4,.10,5.04),q=kit.shapes(tail);
+  const slope=Math.atan2(.83,2.60);
+  q.box(0x7f9ba5,0,-.13,0,2.73,.22,2.73).rotation.x=slope;
+  q.box(0x4aabcf,0,.015,0,2.40,.10,2.73).rotation.x=slope;
+  for(const side of [-1,1])q.box(0xa0b2b5,side*1.33,.14,0,.22,.40,2.73).rotation.x=slope;
+
   for(let i=-5;i<=5;i++){
+    if(i===-1||i===0)continue;
     d.box(0x8ba1a7,i*1.96,1.52,.97,.27,3.6,.52);
     d.box(0xe0e4dd,i*1.96,3.78,1.0,.10,.62,.10);
   }
@@ -48,6 +71,8 @@ export function createHydroValley(THREE,scene,kit){
   const reservoirCurrent=makeCurrent('Reservoir surface currents',42);
   const spillCurrent=makeCurrent('Spillway flowing water',28,spill);
   const rippleCurrent=makeCurrent('Turbulent discharge foam',24);
+  const throatCurrent=makeCurrent('Connected intake flowing water',24);
+  const tailCurrent=makeCurrent('Connected tailrace flowing water',24);
   const dummy=new THREE.Object3D();
   let riverPhase=0,reservoirPhase=0,spillPhase=0;
   function animateWater(dt,flow){
@@ -65,7 +90,7 @@ export function createHydroValley(THREE,scene,kit){
     }
     for(let i=0;i<reservoirCurrent.count;i++){
       const p=(reservoirPhase+i*.381966)%1;
-      place(reservoirCurrent,i,-7.3+(i%14)*1.1,3.06,-39+p*30,.08+(i%3)*.07,.8+(i%4)*.35);
+      place(reservoirCurrent,i,-7.3+(i%14)*1.1,2.925,-39+p*33.4,.08+(i%3)*.07,.8+(i%4)*.35);
     }
     for(let i=0;i<spillCurrent.count;i++){
       const p=(spillPhase+i*.381966)%1,z=-1.65+p*3.3;
@@ -75,7 +100,16 @@ export function createHydroValley(THREE,scene,kit){
       const p=(riverPhase*4+i*.61803399)%1;
       place(rippleCurrent,i,-3.3+(i%12)*.60,-.299,4.0+p*5.6,.17+(i%3)*.12,.19+(i%4)*.17);
     }
-    for(const m of [riverCurrent,reservoirCurrent,spillCurrent,rippleCurrent])m.instanceMatrix.needsUpdate=true;
+    for(let i=0;i<throatCurrent.count;i++){
+      const p=(spillPhase*.55+i*.61803399)%1;
+      place(throatCurrent,i,-2.65+(i%8)*.35,2.925,-6.12+p*2.67,.11,.38+(i%4)*.08);
+    }
+    for(let i=0;i<tailCurrent.count;i++){
+      const p=(spillPhase*.8+i*.381966)%1,z0=3.77+p*2.58;
+      place(tailCurrent,i,-2.42+(i%8)*.28,.53-.83*p,z0,.11,.33+(i%3)*.12,-Math.PI/2+slope);
+    }
+    throatCurrent.visible=tailCurrent.visible=flow>.025;
+    for(const m of [riverCurrent,reservoirCurrent,spillCurrent,rippleCurrent,throatCurrent,tailCurrent])m.instanceMatrix.needsUpdate=true;
   }
   // Details at the dam: service walkway, maintenance building and intake grilles.
   for(const x of [-8.6,8.6]){
@@ -88,10 +122,10 @@ export function createHydroValley(THREE,scene,kit){
   for(let i=0;i<8;i++)d.box(0x6d858e,-7.1+i*.42,1.55,-1.0,.10,2.2,.12);
   for(let i=0;i<18;i++){
     const side=i%2?1:-1,z=-9.5-i*1.55;
-    s.ball(0x879e96,side*(7.7+.4*Math.sin(i)),3.01,z,.55,.31,.82);
+    s.ball(0x879e96,side*(7.7+.4*Math.sin(i)),2.91,z,.55,.31,.82);
   }
   // Visitor deck with a continuous guardrail facing the cutaway.
-  const deck=addGroup(THREE,scene,'Visitor viewing deck',-3.9,0,6.4),p=kit.shapes(deck);
+  const deck=addGroup(THREE,scene,'Visitor viewing deck',-6.55,0,5.8),p=kit.shapes(deck);
   p.box(0xb08b61,0,-.11,0,6.5,.22,4.0);
   for(const x of [-2.65,0,2.65])for(const z of [-1.48,1.48])p.box(0x886d52,x,-.81,z,.24,1.18,.24);
   for(const x of [-3.35,3.35])for(const z of [-3.35,3.35])s.box(0x71858b,x,-.68,z,.65,1.36,.65);

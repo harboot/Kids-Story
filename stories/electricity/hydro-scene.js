@@ -11,23 +11,23 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const HYDRO_LAYOUT=Object.freeze({niko:{x:-4.7,z:6.1},lumi:{x:-2.7,z:6.1}});
+export const HYDRO_LAYOUT=Object.freeze({niko:{x:-6.35,z:5.65},lumi:{x:-4.45,z:5.65}});
 export const HYDRO_POSE=Object.freeze({position:[-6.6,5.5,8.3],target:[-1.35,1.95,.45],framing:{far:FAR},lookUpLimit:60});
 export const HYDRO_STEPS=Object.freeze({gate:2.2,flow:3.3,power:6.7,settle:13.6});
 const S=HYDRO_STEPS;
 export function hydroGround(x,z){
-  if(x>-9.6&&x<-6.6&&z>-10.3&&z<-7.7)return 4.9;
-  if(z<-6.1&&z>-8.2&&Math.abs(x)<11) return 4;
-  if(z< -8.2&&Math.abs(x)<25) return 3.4;
+  if(x>-9.6&&x<-6.6&&z>-8&&z<-5.4)return 4.9;
+  if(z<-3.75&&z>-6.0&&Math.abs(x)<11.6) return 4;
+  if(z< -6.0&&Math.abs(x)<25) return 3.4;
   if(Math.abs(x)<4&&Math.abs(z)<4.2) return 3.95;
-  if(x>-7.3&&x<-.45&&z>4.35&&z<8.5)return 2.2;
+  if(x>-9.9&&x<-3.2&&z>3.75&&z<7.9)return 2.2;
   if(x>8.5&&x<16&&z>2.8&&z<11)return 3.1;
   return 0;
 }
 const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
 export const HYDRO_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,[0,2,-4],-.55,19,10),
-  key(2.8,[-1,2.2,-2.6],-.58,12.5,6.2),
+  key(0,[-.4,2,-2.8],-.48,17.6,9.1),
+  key(2.8,[-1.4,2.2,-2.3],-.48,11.8,6.0),
   key(5.4,[-1.25,1.65,.1],-.85,8.9,4.5),
   key(7.9,[.85,1.8,.7],-.64,10.2,4.8),
   key(10.6,[4,1.8,2.1],-.55,15,7.1),

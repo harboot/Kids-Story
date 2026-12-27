@@ -4,7 +4,7 @@ export default Object.freeze({
   ar: { character: 'miniatur perjalanan listrik', place: 'Taruh Miniatur Listrik' },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
-    text: 'Wah, lampu padam, kipas berhenti, dan TV mati. Saat listrik kembali, Niko dan Lumi melihat ruangan hidup lagi. Dari mana listrik itu berasal?',
+    text: 'Niko dan Lumi berjalan-jalan di kota pada malam hari, melewati toko bercahaya dan layar raksasa. Tiba-tiba listrik padam dan jalanan menjadi gelap! Saat lampu menyala kembali, mereka bertanya-tanya dari mana listrik berasal.',
   }, hydropower: {
     title: 'Listrik dari Air',
     text: 'Niko dan Lumi mengunjungi bendungan besar. Air yang mengalir memutar turbin, lalu turbin memutar generator untuk menghasilkan listrik. Lihat, lampu-lampu di desa menyala!',
@@ -38,7 +38,7 @@ export default Object.freeze({
     title: 'Mengenal Perjalanan Listrik',
     sections: [
       { heading: 'Ke mana cahaya pergi?', paragraphs: [
-        'Suatu malam, Niko berada di rumah bersama Lumi, robot kecil bertenaga baterai. Tiba-tiba lampu padam, kipas berhenti, dan televisi menjadi gelap. Saat listrik kembali, ruangan hidup lagi.',
+        'Suatu malam, Niko berjalan-jalan di tengah kota bersama Lumi, robot kecil bertenaga baterai. Toko, papan neon, layar iklan besar dan lampu jalan bersinar, tetapi tiba-tiba semuanya padam. Saat listrik kembali, kota terlihat hidup lagi.',
         '“Dari mana listrik berasal?” pikir Niko. Kedua sahabat itu pun berangkat mencari tahu.',
       ] },
       { heading: 'Air, angin dan sinar matahari', paragraphs: [

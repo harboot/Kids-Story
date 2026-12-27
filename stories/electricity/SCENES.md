@@ -8,7 +8,7 @@
 
 ## Kamera
 
-- Scene rumah boneka: dinding depan, pintu, jendela dan atap pelana berupa wireframe non-interaktif; tiga dinding memiliki bukaan nyata. Kamera berputar di sisi depan menggunakan `HOME_POSE` dan `homeGround`.
+- Scene rumah boneka: dinding depan, pintu, jendela dan atap pelana berupa wireframe non-interaktif; tiga dinding memiliki bukaan nyata. Kamera berputar di sisi depan pada Scene 9–10; model rumah lama tetap digunakan kembali untuk kedua scene itu.
 
 ## Tokoh
 
@@ -23,12 +23,13 @@
 
 ### Scene 1: A World Without Electricity (`power-outage`)
 
-- `home-scene.js`: status daya memengaruhi lampu, kipas, layar dan pencahayaan. Kecepatan kipas mempunyai fase sendiri dan berubah perlahan. `reset()` mengembalikan semua keadaan agar cinematic dapat diputar ulang.
+- `city-night-scene.js`: Niko dan Lumi berjalan di plaza pedestrian tengah kota malam. Gedung tinggi, neon kotak pertokoan, layar iklan logo asli Harboot dan lampu jalan serentak padam, termasuk jendela gedung jauh. Hanya cahaya bulan redup dan robot berbaterai yang tetap terlihat; penerangan kota kembali bersama. Tap Niko mengulang cinematic; tap lampu, neon, layar dan Lumi memberi reaksi. Model rumah dan perangkat lama tetap tersedia di `home-scene.js` untuk Scene 9–10.
+- `night-city.js`: jalan hingga cakrawala, gedung bertingkat, pertokoan dengan etalase, neon, layar logo, trotoar dan lampu. Semua materi bercahaya terhubung ke satu status daya; kamera berputar di plaza dengan clearance gedung.
 
 ### Scene 2: Power from Water (`hydropower`)
 
 - `hydro-model.js`: potongan pembangkit disederhanakan untuk anak; aliran biru menuju runner, poros bersama memutar rotor generator, indikator kuning menunjukkan keluaran listrik. Bukan instalasi yang terbuka untuk pengunjung.
-- `hydro-valley.js`: area pengunjung berpagar, bendungan, waduk, sungai dan desa. Ketinggian kamera mengikuti `hydroGround`. Pose normal mendekat sekitar 40% ke runner; arus permukaan di waduk, sungai, pelimpah dan buih hilir bergerak terus, terpisah dari pintu air model.
+- `hydro-valley.js`: area pengunjung berpagar, bendungan, waduk, sungai dan desa. Bendungan dan platform turbin menyatu di atas fondasi beton, dengan saluran intake dari waduk melalui bukaan bendungan menuju penstock dan tailrace menurun langsung ke sungai; dek pengunjung berada di samping, tidak melintang di atas outlet. Ketinggian kamera mengikuti `hydroGround`. Pose normal mendekat sekitar 40% ke runner; arus permukaan di waduk, sungai, pelimpah dan buih hilir bergerak terus; arus di intake dan tailrace terhubung ke aliran model.
 - `hydro-scene.js`: aliran mulai sebelum generator dan lampu desa; simulasi dapat diulang melalui pintu air.
 
 ### Scene 3: Power from Wind (`windpower`)
