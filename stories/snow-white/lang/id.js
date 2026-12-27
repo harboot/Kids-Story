@@ -26,5 +26,9 @@ export default {
       title: 'Makan Malam di Pondok',
       text: 'Ketujuh kurcaci menyambut Putri Salju di rumah mereka. Mereka menikmati sup hangat dan roti bersama, lalu pondok kecil itu dipenuhi tawa dan tarian. Putri Salju bahagia memiliki tujuh sahabat baru.',
     },
+    'secret-workshop': {
+      title: 'Ruang Rahasia Sang Ratu',
+      text: 'Ratu yang iri pergi ke ruang rahasianya dan menggunakan sihir untuk menjampi sebuah apel merah. Ia menyamar sebagai seorang nenek pengembara dan meletakkan apel itu di keranjang. Sihirnya akan membuat Putri Salju tertidur lelap.',
+    },
   },
 };
