@@ -374,6 +374,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #human-view-back { position: absolute; right: calc(12px + env(safe-area-inset-right));
   bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; width: auto; min-width: 88px;
   padding: 0 16px; border-radius: 24px; font: 700 15px/1 system-ui, sans-serif; }
+#human-view-back:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 4px; padding-inline: 8px; }
 #human-view-back:not([hidden]) ~ #story-watermark { right: calc(110px + env(safe-area-inset-right)); }
 @media (orientation: portrait) {
   #story:has(#human-view-back:not([hidden])) #story-card { bottom: calc(66px + env(safe-area-inset-bottom)); }
@@ -494,7 +495,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #coloring-models button { flex: none; width: 40px; height: 40px; }
 #coloring-model-name { min-width: 0; overflow-wrap: anywhere; }
 #coloring-actions { grid-area: play; justify-self: end; display: flex; align-items: center; gap: 10px; }
-#coloring-play { width: 48px; height: 48px; padding: 0 0 0 3px; border: 0; border-radius: 50%;
+#coloring-play { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
   color: #fff; background: #17785d; box-shadow: 0 3px 12px #06263d55; font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
 #coloring-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content;
   max-width: 80vw; padding: 14px 20px; border-radius: 18px; background: var(--surface); font-size: 18px; text-align: center; z-index: 1; pointer-events: none; }
