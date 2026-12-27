@@ -81,6 +81,13 @@ test('Scene 1 opens in a bright city and ends in blackout with battery flashligh
     assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
     assert.ok(torches.every(t=>t.light.intensity>10),'battery lights remain on after the cinematic');
   }
+  const moonlight=scene.scene.children.find(n=>n.isHemisphereLight);
+  assert.ok(moonlight.intensity>=.4&&moonlight.intensity<.55,'slightly brighter moonlight, not a powered lamp');
+  const flies=find('Flying fireflies');
+  assert.ok(flies.isInstancedMesh&&flies.count>=18);
+  const flyMatrix=new THREE.Matrix4(),after=new THREE.Matrix4();
+  flies.getMatrixAt(0,flyMatrix);run(.5);flies.getMatrixAt(0,after);
+  assert.notDeepEqual(flyMatrix.elements,after.elements,'fireflies keep flying in the blackout');
   const hero=scene.tapTargets.find(t=>t.id==='niko');
   assert.equal(hero.cinematic(),CITY_CINEMATIC);hero.onTap({});run(2);
   assert.ok(light.intensity>10&&torches.every(t=>!t.object.visible));
@@ -262,30 +269,37 @@ test('Enlarged wind deck, steam and generator exhibits, and square grid camera l
     assert.ok(root.getObjectByName(i===4?'Copper winding detail':'Generator frame rib'));
     x.loader.unload();
   }
+  for(const [pose,previous] of [[STEAM_POSE,[-10.8,13.6,23.6]],[GENERATOR_POSE,[-8.8,11.4,21]]]){
+    const distance=p=>Math.hypot(...p.map((v,i)=>v-pose.target[i]));
+    assert.ok(Math.abs(distance(pose.position)/distance(previous)-.7)<.001,'normal camera is 30% closer');
+  }
   const grid=buildScene(factories,6),g=grid.scene.scene;
   const bounds=new THREE.Box3().setFromObject(g.getObjectByName('Electricity transmission and distribution exhibit'),true);
   const size=bounds.getSize(new THREE.Vector3());
   assert.ok(size.x/size.z>.8&&size.x/size.z<1.3,'exhibit has square footprint');
   const mid=g.getObjectByName('Niko').position.clone().add(g.getObjectByName('Lumi').position).multiplyScalar(.5);
   assert.equal(mid.x,GRID_POSE.target[0]);assert.equal(mid.z,GRID_POSE.target[2]);
-  assert.ok(GRID_INTRO.keys.every(k=>k.look===GRID_POSE.target));
-  assert.ok(GRID_CINEMATIC.keys.every(k=>k.look===GRID_POSE.target));
+  assert.ok(Math.hypot(...GRID_POSE.position.map((v,i)=>v-GRID_POSE.target[i]))<23);
   g.updateMatrixWorld(true);
-  const corners=[];
-  for(const node of g.getObjectByName('Electricity transmission and distribution exhibit').children){
-    if(node.isInstancedMesh)continue;
-    const b=new THREE.Box3().setFromObject(node,true);
-    if(b.isEmpty())continue;
-    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z));
-  }
-  for(const aspect of [16/9,.6,9/19.5]){
-    const {framing,distanceScale}=adaptStoryFraming({referenceAspect:16/9,...GRID_POSE.framing},aspect);
+  const centres=grid.scene.tapTargets.map(t=>new THREE.Box3().setFromObject(t.object,true).getCenter(new THREE.Vector3()));
+  const corners=[[-13,0,-13],[-13,0,13],[13,0,-13],[13,0,13]].map(p=>new THREE.Vector3(...p));
+  for(const aspect of [16/9,.61,9/19.5]){
+    const {framing,distanceScale}=adaptStoryFraming(grid.scene.config.framing,aspect);
     for(let i=0;i<16;i++){
       const angle=i*Math.PI/8,camera=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.1,240);
       const [,py,pz]=GRID_POSE.position,[tx,ty,tz]=GRID_POSE.target;
       camera.position.set(tx+pz*distanceScale*Math.sin(angle),ty+(py-ty)*distanceScale,tz+pz*distanceScale*Math.cos(angle));
       camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();
-      for(const p of corners){const projected=p.clone().project(camera);assert.ok(Math.abs(projected.x)<=1&&Math.abs(projected.y)<=1,'grid fits the orbit view');}
+      for(const p of centres){const projected=p.clone().project(camera);assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'grid station centres remain in the orbit view');}
+      if(aspect===.61){const xs=corners.map(p=>p.clone().project(camera).x);assert.ok((Math.max(...xs)-Math.min(...xs))/2>.85,'plaza dominates typical portrait view');}
+    }
+    for(const plan of [GRID_INTRO,GRID_CINEMATIC]){
+      const stages=[[-10,6],[-10,0],[-7,-7.5],[4.5,-7.5],[10,-.5],[8,8],[0,9]];
+      let last=-1;
+      for(const [x,z] of stages){
+        const i=plan.keys.findIndex((k,j)=>j>last&&Math.hypot(k.look[0]-x,k.look[2]-z)<.01&&Math.hypot(k.distance,k.height)<13);
+        assert.ok(i>last,'close camera follows each energy transfer stage in order');last=i;
+      }
     }
   }
   const wires=[];g.traverse(n=>{if(n.name==='High-voltage transmission cable'||n.name==='Local distribution cable')wires.push(n);});
@@ -747,11 +761,15 @@ test('Scene 10 AR: automatic energy saving cycle and reduced motion',()=>{
 });
 
 
-test('Scene 11: the complete reading page is the only scene with AR',()=>{
+test('Scenes 2–6 and 11: registered AR models and complete reading page',()=>{
   assert.equal(story.scenes.length,11);
   assert.equal(story.scenes.filter(s=>s.kind==='reading').length,1);
-  assert.deepEqual(Object.keys(story.arModels),['full-story']);
-  for(const s of story.scenes.slice(0,10))assert.equal(story.arModels[s.id],undefined,s.id);
+  assert.deepEqual(Object.keys(story.arModels),['hydropower','windpower','solarpower','steampower','generator','full-story']);
+  for(const [id,model] of Object.entries({hydropower:createHydroAR,windpower:createWindAR,solarpower:createSolarAR,steampower:createSteamAR,generator:createGeneratorAR})){
+    assert.equal(story.arModels[id],model);
+    assert.ok(story.arText[id].place&&story.translations.id.ar[id].place);
+  }
+  for(const id of ['power-outage','powerlines','townpower','homepower','saving-energy'])assert.equal(story.arModels[id],undefined,id);
   assert.equal(story.arModels['full-story'],createElectricityJourneyAR);
   const {loader,scene}=buildScene(story.load().sceneFactories,10);
   assert.equal(scene.id,'full-story');

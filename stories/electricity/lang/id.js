@@ -1,7 +1,14 @@
 export default Object.freeze({
   title: 'Mengenal Perjalanan Listrik',
   canvasLabel: 'Cerita interaktif 3D Mengenal Perjalanan Listrik',
-  ar: { character: 'miniatur perjalanan listrik', place: 'Taruh Miniatur Listrik' },
+  ar: {
+    hydropower: { character: 'turbin air', place: 'Taruh Turbin Air' },
+    windpower: { character: 'turbin angin', place: 'Taruh Turbin Angin' },
+    solarpower: { character: 'panel surya', place: 'Taruh Panel Surya' },
+    steampower: { character: 'turbin uap', place: 'Taruh Turbin Uap' },
+    generator: { character: 'generator', place: 'Taruh Generator' },
+    'full-story': { character: 'miniatur perjalanan listrik', place: 'Taruh Miniatur Listrik' },
+  },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Niko dan Lumi berjalan-jalan di kota yang terang pada malam hari. Tiba-tiba listrik padam, dan orang-orang memakai senter untuk melihat dalam gelap! Niko dan Lumi memutuskan untuk mencari tahu dari mana listrik berasal.',

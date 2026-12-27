@@ -12,7 +12,7 @@ export function townRoadClear(x,z,margin=0){
 }
 export function createTownWorld(THREE,scene,kit){
   const out=createOutside(THREE,scene,kit.shapes,{
-    sky:{below:0x101c35,horizon:0x25334c,above:0x0a1630},
+    sky:{below:0x18253e,horizon:0x2e3d56,above:0x12203a},
     tints:[0x526073,0x4c5969,0x56606c],edge:0x45536b,land:-.15,
     tone:{color:0x35445c,amount:.18},
   });

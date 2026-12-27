@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const STEAM_POSE=Object.freeze({position:[-10.8,13.6,23.6],target:[-0.5,3.8,0.7],framing:{far:FAR},lookUpLimit:70});
+export const STEAM_POSE=Object.freeze({position:[-7.71,10.66,16.73],target:[-0.5,3.8,0.7],framing:{far:FAR},lookUpLimit:70});
 export const STEAM_STEPS=Object.freeze({heat:1.3,steam:3.1,power:6.3,cooling:7.5,settle:13.4});
 const S=STEAM_STEPS;
 export function steamGround(x,z){
@@ -32,7 +32,7 @@ export const STEAM_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
   key(4.7,[-4.4,5.6,0],-.2,15.73,6.66),
   key(7.1,[3.2,4.2,0],-.15,16.65,7.4),
   key(9.5,[-0.2,3.3,-2.6],.35,21.28,10.55),
-  key(11.8,[-0.5,3.8,0.7],-.35,23.12,9.07),
+  key(11.8,[-0.5,3.8,0.7],-.423,17.58,6.86),
 ]});
 export const STEAM_CINEMATIC=Object.freeze({duration:9.8,absolute:true,fromPose:true,keys:[
   key(2.2,[-8.6,4.5,0],-.32,16.09,7.58),

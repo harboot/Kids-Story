@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const GENERATOR_POSE=Object.freeze({position:[-8.8,11.4,21],target:[1.4,4.3,0.5],framing:{far:FAR},lookUpLimit:70});
+export const GENERATOR_POSE=Object.freeze({position:[-5.74,9.27,14.85],target:[1.4,4.3,0.5],framing:{far:FAR},lookUpLimit:70});
 export const GENERATOR_STEPS=Object.freeze({start:2.4,fast:6.4,settle:13.3});
 const S=GENERATOR_STEPS,L=GENERATOR_LAYOUT;
 export function generatorGround(x,z){
@@ -31,7 +31,7 @@ export const GENERATOR_INTRO=Object.freeze({duration:S.settle,absolute:true,keys
   key(5.0,[0,5.16,-1],-.27,13.69,4.44),
   key(7.7,[4.6,4.2,0.2],.15,16.84,5.0),
   key(10.4,[0.4,3.6,3.4],-.38,17.39,6.29),
-  key(12.0,[1.4,4.3,0.5],-.46,21.09,6.57),
+  key(12.0,[1.4,4.3,0.5],-.462,16.03,4.97),
 ]});
 export const GENERATOR_CINEMATIC=Object.freeze({duration:9.4,absolute:true,fromPose:true,keys:[
   key(2.25,[0,5.16,-3.6],-.95,16.46,5.92),
