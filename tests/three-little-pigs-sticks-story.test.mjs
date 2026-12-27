@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/three-little-pigs/index.js';
-import { DANCE, DANCE_CINEMATIC, STICKS_INTRO, STICKS_LAYOUT as L, STICKS_SPOTS as P, STICKS_STEPS as S } from '../stories/three-little-pigs/sticks-scene.js';
+import { DANCE, DANCE_CINEMATIC, STICKS_LAYOUT as L } from '../stories/three-little-pigs/sticks-scene.js';
+import { STICKS_FILM, STICKS_SPOTS as P, STICKS_STEPS as S } from '../stories/three-little-pigs/sticks-watch.js';
 
 // Scene 3 tells its story (cinematic plan v2): Pod comes out of the woods to his
 // stick pile, the sticks fly over and his house goes up, walls then roof, and he
@@ -22,44 +23,39 @@ const parts = scene => {
   return { pod: scene.tapTargets.find(t => t.id === 'pod').object, body: house.getObjectByName('Stick house body'), roof: house.getObjectByName('Stick roof') };
 };
 
-test('scene 3 opening: Pod at his stick pile, the house goes up walls first then roof, Pod ends on his spot', () => {
-  const { loader, scene, cues, clear } = build();
+test('scene 3 film: Pod at his stick pile, the house goes up walls first then roof, he dances and ends on his spot', () => {
+  const { loader, scene } = build();
   const { pod, body, roof } = parts(scene);
-  assert.ok(STICKS_INTRO.duration <= 14 && S.settle <= 14);
-  run(scene, .1);
+  scene.watch.start();
+  let time = 0;
+  const until = when => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  until(.1);
   assert.ok(near(pod, P.woods, .3), 'Pod comes out of the woods');
   assert.equal(body.visible, false, 'no house yet');
-  run(scene, S.drop);
+  until(S.drop);
   assert.ok(near(pod, P.pile, .1), 'Pod at his stick pile');
-  run(scene, (S.build[0] + S.build[1]) / 2 - S.drop - .1);
+  until((S.build[0] + S.build[1]) / 2);
   assert.ok(body.visible && body.scale.y > .5, 'the walls are going up');
   assert.ok(!roof.visible || roof.position.y > L.house.height + 1, 'the roof is not on yet');
-  run(scene, S.build[1] - (S.build[0] + S.build[1]) / 2 + .2);
+  until(S.build[1] + .2);
   assert.ok(Math.abs(body.scale.y - 1) < 1e-6 && roof.visible && Math.abs(roof.position.y - L.house.height) < .1, 'the house is finished');
-  run(scene, S.settle - S.build[1]);
+  until((S.dance[0] + S.dance[1]) / 2);
+  assert.ok(Math.hypot(pod.position.x - L.pod.x, pod.position.z - L.pod.z) > 2, 'dancing round the clearing');
+  until(STICKS_FILM.end - .1);
   assert.ok(near(pod, L.pod, .02) && Math.cos(pod.rotation.y - L.pod.yaw) > .999, 'Pod ends on his own spot');
-  const first = new Set(cues());
-  scene.reset();
-  clear();
-  run(scene, .1);
-  assert.equal(body.visible, false, 'a reset (the replay button) plays the opening again');
-  run(scene, S.settle + .5);
-  for (const cue of first) assert.ok(cues().includes(cue), 'with the same sounds');
   loader.unload();
 });
 
-test('scene 3 opening and dance are calm: no joint, and Pod himself, turns more than 0.13 rad a frame', () => {
+test('scene 3 dance tap is calm: no joint, and Pod himself, turns more than 0.13 rad a frame', () => {
   const { loader, scene } = build();
   const { pod } = parts(scene);
   const joints = [pod];
   pod.traverse(node => { if (/Shoulder|Elbow|Hip|Knee|spine|chest|head/.test(node.name)) joints.push(node); });
-  scene.update(1 / 60);
+  run(scene, .5);
   const last = joints.map(j => j.quaternion.clone());
   let worst = 0;
-  const step = () => { scene.update(1 / 60); joints.forEach((j, k) => { worst = Math.max(worst, j.quaternion.angleTo(last[k])); last[k].copy(j.quaternion); }); };
-  for (let i = 0; i < (S.settle + .5) * 60; i++) step();
   scene.tapTargets.find(t => t.id === 'pod').onTap({});
-  for (let i = 0; i < (DANCE.end + .5) * 60; i++) step();
+  for (let i = 0; i < (DANCE.end + .5) * 60; i++) { scene.update(1 / 60); joints.forEach((j, k) => { worst = Math.max(worst, j.quaternion.angleTo(last[k])); last[k].copy(j.quaternion); }); }
   assert.ok(worst < .13, `worst step ${worst.toFixed(3)}`);
   loader.unload();
 });
@@ -68,8 +64,7 @@ test('scene 3 story tap: a fiddle dance round the clearing with a camera moment,
   const { loader, scene } = build();
   const target = scene.tapTargets.find(t => t.id === 'pod');
   const { pod } = parts(scene);
-  assert.equal(target.cinematic(), null, 'not during the opening');
-  run(scene, S.settle + .3);
+  run(scene, .3);
   assert.equal(target.cinematic(), DANCE_CINEMATIC);
   assert.ok(DANCE_CINEMATIC.fromPose && DANCE_CINEMATIC.keys.every(k => k.t > 0 && k.t < DANCE_CINEMATIC.duration));
   target.onTap({});

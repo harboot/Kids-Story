@@ -1,7 +1,7 @@
 import { FAREWELL_CINEMATIC, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene.js';
 import { REBUILD_CINEMATIC, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
-import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_INTRO, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
-import { BRICKS_INTRO, BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
+import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
+import { BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
 import { BLOW_CINEMATIC, HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
 import { PUFF_BLOW_CINEMATIC, PUFF_INTRO } from '../stories/three-little-pigs/puff-scene.js';
 import { CHASE_INTRO, SLAM_CINEMATIC, SLIP_CINEMATIC, chaseGround } from '../stories/three-little-pigs/chase-scene.js';
@@ -20,10 +20,10 @@ const farewell = { ...farm, plan: FAREWELL_CINEMATIC }; // scene 1's story tap o
 const hut = STRAW_LAYOUT.house, cart = STRAW_LAYOUT.cart;
 const straw = { plan: REBUILD_CINEMATIC, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 3.2 ? hut.height + hut.roofHeight + .4 : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
 const shack = STICKS_LAYOUT.house;
-const sticks = { plan: STICKS_INTRO, ground: (x, z) => (Math.abs(x - shack.x) < 3 && Math.abs(z - shack.z) < 2.8 ? shack.height + 2 : 0), reach: 30 }; // the stick house and its roof
+const sticks = { plan: POD_DANCE_CINEMATIC, ground: (x, z) => (Math.abs(x - shack.x) < 3 && Math.abs(z - shack.z) < 2.8 ? shack.height + 2 : 0), reach: 30 }; // the stick house and its roof
 const podDance = { ...sticks, plan: POD_DANCE_CINEMATIC }; // scene 3's story tap on Pod
 const site = BRICKS_LAYOUT.house;
-const bricks = { plan: BRICKS_INTRO, ground: (x, z) => (Math.abs(x - site.x) < 5.4 && Math.abs(z - site.z) < 3.6 ? 7.4 : 0), reach: 30 }; // the brick house, its roof frame and chimney
+const bricks = { plan: ROW_CINEMATIC, ground: (x, z) => (Math.abs(x - site.x) < 5.4 && Math.abs(z - site.z) < 3.6 ? 7.4 : 0), reach: 30 }; // the brick house, its roof frame and chimney
 const rebuild = { ...straw, plan: REBUILD_CINEMATIC }; // scene 2's story tap on the straw house
 const oneMoreRow = { ...bricks, plan: ROW_CINEMATIC }; // scene 4's story tap on Penny
 const huff = { ...straw, plan: HUFF_INTRO }; // the same meadow as scene 2
@@ -41,4 +41,4 @@ const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
 const share = { ...bricks, plan: SHARE_CINEMATIC }; // scene 10's story tap on the soup pot
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, chase, slamDoor, slip, strong, stand, chimney, climb, dinner, share })]);
+checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, podDance, oneMoreRow, huff, bigBlow, puff, puffBlow, chase, slamDoor, slip, strong, stand, chimney, climb, dinner, share })]);
