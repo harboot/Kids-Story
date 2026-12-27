@@ -14,7 +14,7 @@ const accompaniment = [
   {instrument:'harp',pattern:[[0,1,.8],[1,2,.8],[2,3,.8],[3,2,.8]],level:.26,pan:.25},
   {instrument:'guitar',pattern:[[0,0,1.4],[2,1,1.4]],level:.23,pan:-.25},
 ];
-export const MUSIC = Object.freeze({ home:{beat:.42,beatsPerBar:4,room:.18,sections:[
+const THEMES = Object.freeze({ home:{beat:.42,beatsPerBar:4,room:.18,sections:[
   {chords,tunes:{theme:tune},parts:[{instrument:'flute',tune:'theme',level:.32},...accompaniment]},
   {chords,tunes:{theme:tune},parts:[{instrument:'glockenspiel',tune:'theme',level:.24},...accompaniment]},
 ]}, hydro:{beat:.38,beatsPerBar:4,room:.22,sections:[
@@ -28,3 +28,18 @@ export const MUSIC = Object.freeze({ home:{beat:.42,beatsPerBar:4,room:.18,secti
     parts:[{instrument:'flute',tune:'breeze',level:.30},{instrument:'harp',pattern:[[0,1,1],[1,2,.65],[2,3,.8],[3,2,.75]],level:.26,pan:.3},{instrument:'guitar',pattern:[[0,0,1.6],[2,1,1.3]],level:.21,pan:-.25}]},
   {chords:[[48,55,64],[53,60,69],[50,57,65],[43,50,62]],parts:[{instrument:'glockenspiel',pattern:[[0,3,.8],[1.5,2,.7],[2.5,4,.9]],level:.23},...accompaniment]},
 ]}});
+
+// The status player walks Object.values(MUSIC) in story order. Each scene
+// registers the score it actually plays; several scenes intentionally reuse a theme.
+export const MUSIC = Object.freeze({
+  'power-outage': THEMES.home,
+  hydropower: THEMES.hydro,
+  windpower: THEMES.wind,
+  solarpower: THEMES.home,
+  steampower: THEMES.hydro,
+  generator: THEMES.wind,
+  powerlines: THEMES.hydro,
+  townpower: THEMES.home,
+  homepower: THEMES.home,
+  'saving-energy': THEMES.home,
+});

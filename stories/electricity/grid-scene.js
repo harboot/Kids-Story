@@ -104,5 +104,5 @@ export function createGridScene({THREE,scene,audio,reducedMotion=()=>false}){
   function reset(){clock.reset();action.reset();story.reset();model.reset();landscape.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
   mergeRigidParts(THREE,scene);reset();
   const targets=model.targets.map(t=>t.id==='grid-transmission'?{...t,cinematic:story.cinematic,onTap:story.onTap}:{...t,onTap:tap(t.id)});
-  return template.complete({update,reset,music:MUSIC.hydro,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return template.complete({update,reset,music:MUSIC.powerlines,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
 }

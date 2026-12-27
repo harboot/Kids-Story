@@ -72,5 +72,5 @@ export function createHouseScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   function reset(){clock.reset();action.reset();story.reset();model.reset();for(const r of Object.values(react))r.reset();niko.reset();lumi.reset();update(0);}
   mergeRigidParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC.home,tapTargets:[...model.targets.map(a=>({...a,onTap:tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return template.complete({update,reset,music:MUSIC.homepower,tapTargets:[...model.targets.map(a=>({...a,onTap:tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
 }
