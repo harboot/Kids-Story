@@ -12,6 +12,7 @@ import { TOWN_INTRO,TOWN_POSE,TOWN_STEPS,TOWN_CINEMATIC,townGround } from '../st
 import { HOUSE_INTRO,HOUSE_POSE,HOUSE_STEPS,HOUSE_CINEMATIC,houseGround } from '../stories/electricity/house-scene.js';
 import { SAVING_INTRO,SAVING_POSE,SAVING_CINEMATIC,savingGround } from '../stories/electricity/saving-scene.js';
 import { SAVING_STEPS } from '../stories/electricity/saving-model.js';
+import { createElectricityJourneyAR,JOURNEY_STEPS } from '../stories/electricity/ar-journey.js';
 import { createSavingAR } from '../stories/electricity/ar-saving.js';
 import { createHouseAR } from '../stories/electricity/ar-house.js';
 import { createTownAR } from '../stories/electricity/ar-town.js';
@@ -565,4 +566,54 @@ test('Scene 10 AR: automatic energy saving cycle and reduced motion',()=>{
   const calm=createSavingAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.equal(calm.object.getObjectByName('Fan rotor').rotation.z,0);
   assert.ok(calm.object.getObjectByName('Energy saving leaf indicator').material.emissiveIntensity>1.5);
+});
+
+
+test('Scene 11: the complete reading page is the only scene with AR',()=>{
+  assert.equal(story.scenes.length,11);
+  assert.equal(story.scenes.filter(s=>s.kind==='reading').length,1);
+  assert.deepEqual(Object.keys(story.arModels),['full-story']);
+  assert.equal(story.arModels['full-story'],createElectricityJourneyAR);
+  const {loader,scene}=buildScene(story.load().sceneFactories,10);
+  assert.equal(scene.id,'full-story');
+  assert.equal(scene.reading.sections.length,6);assert.equal(scene.reading.facts.length,5);
+  assert.ok(scene.reading.sources.every(s=>s.url.startsWith('https://')));
+  assert.equal(story.translations.id.reading.sections.length,scene.reading.sections.length);
+  loader.unload();
+});
+
+test('Complete journey AR: four generating sources, transmission, town, home and energy saving in one automatic cycle',()=>{
+  const {object,update}=createElectricityJourneyAR({THREE});
+  const find=n=>object.getObjectByName(n),run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)update(1/60);};
+  const glow=n=>find(n).material.emissiveIntensity;
+  assert.equal(find('Four source energy markers').visible,false);
+  assert.equal(find('Journey transmission markers').visible,false);
+  assert.equal(glow('Home meter display'),0);
+  run(5);
+  for(const name of ['Turbine runner','Wind blades','Steam turbine runner'])assert.ok(find(name).rotation.toArray().slice(0,3).some(v=>v!==0),name);
+  assert.ok(glow('Generated electricity indicator')>1);
+  assert.ok(find('Solar electrical flow').visible&&find('Four source energy markers').visible);
+  assert.equal(find('Journey transmission markers').visible,false);
+  run(3);assert.ok(find('Journey transmission markers').visible);
+  assert.equal(find('Journey distribution markers').visible,false);
+  run(4);assert.ok(find('Journey distribution markers').visible);
+  assert.equal(glow('Town home window'),0);
+  run(3);assert.ok(glow('Town home window')>1);
+  assert.equal(glow('Home meter display'),0);
+  run(4);assert.ok(glow('Home meter display')>1);
+  assert.ok(find('Television picture').visible&&find('Home branch markers').visible);
+  assert.ok(glow('Refrigerator cooling indicator')>1);
+  const budget=measureScene(object);
+  assert.ok(budget.meshes<=350&&budget.triangles<=150000&&budget.lights===0,JSON.stringify(budget));
+  assert.ok(find('AR complete electricity journey shadow'));
+  const bounds=new THREE.Box3().setFromObject(object,true);
+  assert.ok(bounds.min.y>=-.01&&bounds.max.y<.4&&bounds.max.x-bounds.min.x<1.2);
+  run(4);assert.equal(find('Television picture').visible,false);
+  assert.ok(glow('Refrigerator cooling indicator')>1&&glow('Home meter display')>1);
+  run(JOURNEY_STEPS.cycle-23+.3);assert.equal(glow('Home meter display'),0);
+  run(5);assert.ok(find('Four source energy markers').visible);
+  const calm=createElectricityJourneyAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.equal(calm.object.getObjectByName('Wind blades').rotation.z,0);
+  assert.ok(calm.object.getObjectByName('Home meter display').material.emissiveIntensity>1);
+  assert.equal(calm.object.getObjectByName('Television picture').visible,false);
 });

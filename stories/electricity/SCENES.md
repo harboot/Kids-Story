@@ -70,19 +70,22 @@
 ### Scene 9: Electricity at Home (`homepower`)
 
 - `house-model.js`: rumah boneka empat ruang dengan meteran tertutup, rangka atap/dinding/pintu/jendela wireframe, kamar tidur, ruang keluarga, dapur dan area cuci. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
-- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera dibatasi ke sisi terbuka; lampu, kipas dan TV menggunakan ulang model Scene 1. Musik tema rumah yang sudah ada. Miniatur AR berjalan otomatis dengan bayangan lembut (`ar-house.js`).
+- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera dibatasi ke sisi terbuka; lampu, kipas dan TV menggunakan ulang model Scene 1. Musik tema rumah yang sudah ada. Model rumah digunakan lagi dalam diorama penutup.
 - Model peralatan dan meteran adalah simulasi, bukan petunjuk mengoperasikan instalasi listrik. Ukuran alat adalah pengecualian dari aturan ukuran tokoh demi proporsi rumah.
 
 ### Scene 10: Saving Energy (`saving-energy`)
 
 - `saving-model.js`: kembali ke ruang keluarga pada siang hari. Tirai bergerak membuka jendela sehingga cahaya alami masuk; lampu, TV dan kipas bisa dimatikan atau dinyalakan lagi dengan tap. Display edukatif memperlihatkan tiga indikator perangkat yang aktif dan daun hijau ketika penggunaan berkurang; bukan meter watt, skor, atau petunjuk memutus listrik rumah. Hanya perangkat yang sedang tidak diperlukan dimatikan.
 - `saving-scene.js`: cinematic 13.5 detik membuka tirai, mematikan lampu, TV dan kipas, kemudian kembali ke Niko/Lumi. Tap pada alat menyimpan status hingga tap berikutnya; Niko mengulang demonstrasi. Kamera tetap di sisi depan rumah; menggunakan model ruang keluarga dan musik yang sudah ada.
-- `ar-saving.js`: rumah miniatur otomatis 86 cm dengan bayangan lembut; tirai dan perangkat berulang dalam demonstrasi, tanpa mengubah instalasi listrik nyata.
+- Penghematan listrik juga ditampilkan pada akhir diorama AR penutup; kulkas tetap menyala sebelum siklus peragaan diulang.
+
+### Scene 11: The Complete Story (`full-story`)
+
+- `reading.js`: halaman bacaan bersama dari CORE; enam bagian merangkum semua sepuluh scene, lima fakta dan sumber EIA/DOE; terjemahan Indonesia di `lang/id.js`.
+- `ar-journey.js`: satu diorama otomatis, lebar awal 106 cm, empat pembangkit di kiri (air, angin, surya dan uap), gardu step-up, dua menara dan gardu step-down di tengah, kota dan rumah boneka di kanan. Keempat sumber memasok jaringan secara paralel. Penanda emas menunjukkan perpindahan energi, bukan partikel elektron atau ukuran teknik nyata.
+- Siklus 28 detik: pembangkit mulai bekerja, penanda transmisi dan distribusi bergerak, lampu kota dan peralatan rumah menyala, lalu beberapa peralatan rumah yang tidak diperlukan dimatikan. Mode reduced motion memperlihatkan keadaan akhir tanpa gerak. Bayangan lembut dan kontrol ukuran/rotasi memakai CORE.
+- Keputusan pengguna: AR **hanya** tampil di halaman penutup; adapter Scene 2–10 tidak lagi didaftarkan. Model dasar tetap dipakai ulang dan adapter lama tetap tersedia untuk pengujian modul.
 
 ## Penutup dan AR
 
-- Penutup `full-story` direncanakan. Scene 2 memiliki AR otomatis 72 cm (`ar-hydro.js`) memakai ulang model pembangkit dan bayangan lembut. Scene 3 memiliki AR turbin otomatis sekitar 80 cm (`ar-wind.js`). Scene 4 memiliki AR panel, inverter, lampu dan aliran energi otomatis sekitar 78 cm (`ar-solar.js`). Scene 5 memiliki AR otomatis sekitar 80 cm (`ar-steam.js`). Scene 6 memiliki AR otomatis sekitar 80 cm (`ar-generator.js`). Scene 7 memiliki AR jaringan listrik otomatis sekitar 88 cm (`ar-grid.js`). Scene 8 memiliki AR kota otomatis sekitar 88 cm (`ar-town.js`). Scene 9 memiliki AR rumah otomatis sekitar 88 cm (`ar-house.js`). Scene 10 memiliki AR penghematan energi otomatis sekitar 86 cm (`ar-saving.js`).
-
-## Belum dikerjakan
-
-- Halaman Cerita Lengkap.
+- Semua 10 scene interaktif dan halaman penutup selesai. Hanya `full-story` memiliki tombol AR.
