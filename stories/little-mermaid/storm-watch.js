@@ -49,6 +49,6 @@ export function createStormFilm({ hero, prince, ship, sea, sound, rescue, rail: 
     if (passed(S.fall[1])) { sea.splash.emit({ x: SPLASH.x, y: .2, z: SPLASH.z }, { amount: 16, speed: 2.4, spread: .6 }); sound('plank'); }
   }
 
-  return createFilm({ tempo: 1.15, drift: .26, duration: F.end, shots, captionTimes: [0, F.rail + 3, F.dart], act,
+  return createFilm({ tempo: 1.15, drift: .26, duration: F.end, shots, captionTimes: [F.storm, F.rail, F.fall, F.dart, F.hug, F.carry, F.night, F.rest], act,
     reset() { prince.travel.weight = 0; prince.travel.flail = 0; hero.travel.weight = hero.travel.swim = hero.travel.hold = 0; } });
 }

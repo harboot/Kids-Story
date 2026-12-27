@@ -44,8 +44,7 @@ a new story gets films instead of openings.
   again to keep something on screen.
 - `narration`: the lines, in the scene's `metadata.js` entry (English) and in its
   `lang/<code>.js` entry, the same count in each. `captionTimes`: one script time per line,
-  usually the shot's start; leave at least 4 seconds to read. Little Mermaid scenes 3 to 10
-  have none yet and show the card's sentences.
+  usually the shot's start; leave at least 4 seconds to read.
 - The scene returns `Object.assign(template.complete({ … }), { watch: film })`, has no
   `intro`, and calls `film.reset()` in its `reset()`. The shell does the rest (button,
   subtitles, cuts, camera).

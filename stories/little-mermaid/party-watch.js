@@ -53,6 +53,6 @@ export function createPartyFilm({ hero, couple, visitors, burst, sound, layout: 
     if (passed(F.wish + 1.5) && !hero.busy) hero.onTap(); // then wishes them joy, a hand on her heart
   }
 
-  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [0, F.know, F.sad], act,
+  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [F.ship, F.come, F.know, F.dance, F.happy, F.sad, F.away, F.wish], act,
     reset() { couple.travel.apart = couple.travel.walk = couple.travel.know = 0; hero.travel.x = hero.travel.walk = hero.travel.away = 0; hero.travel.yaw = H.yaw; } });
 }
