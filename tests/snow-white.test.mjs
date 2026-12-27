@@ -4,13 +4,14 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/snow-white/index.js';
 import {GARDEN_POSE,GARDEN_INTRO,GARDEN_CINEMATIC,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
 import {MIRROR_POSE,MIRROR_INTRO,MIRROR_REPLAY,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
+import {FOREST_POSE,FOREST_INTRO,FOREST_REPLAY,forestGround} from '../stories/snow-white/huntsman-scene.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen'},scenery:/^(fountain|magic-mirror|fireplace)$/,retap:true});
+checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen','huntsman':'snow-white'},scenery:/^(fountain|magic-mirror|fireplace|forest-log)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
-checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror opening',plan:MIRROR_INTRO,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12}]);
+checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror opening',plan:MIRROR_INTRO,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest opening',plan:FOREST_INTRO,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16}]);
 test('the princess walks and greets her friends, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -67,5 +68,25 @@ test('the mirror reveals Snow White, Queen reacts, replay and taps work',()=>{
   scene.reset();assert.ok(!vision.visible&&!stars.visible);assert.equal(queen.rotation.y,1.95);
   frame(6.5);assert.ok(vision.visible);
   const budget=measureScene(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  loader.unload();
+});
+
+test('the huntsman leads Snow White, points to safety and the princess walks away',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,2),find=name=>scene.scene.getObjectByName(name);
+  const hero=find('Snow White'),guide=find('The Huntsman'),shoulder=guide.getObjectByName('leftShoulder');
+  const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  for(let replay=0;replay<2;replay++){
+    scene.reset();assert.ok(hero.position.z<-7&&guide.position.z<-6);
+    frame(4.1);assert.ok(hero.position.z>-.7&&guide.position.z>-.9);
+    const idle=shoulder.quaternion.clone();frame(2.2);assert.ok(shoulder.quaternion.angleTo(idle)>.4,'huntsman gestures to safety');
+    frame(5.8);assert.ok(Math.abs(hero.position.x-1.25)<.01&&Math.abs(hero.position.z-1.6)<.01);assert.ok(Math.abs(guide.position.z+.65)<.01);
+  }
+  const target=scene.tapTargets.find(t=>t.id==='huntsman');assert.ok(target.cinematic());
+  target.onTap({});frame(2.3);assert.ok(!target.cinematic());frame(4);assert.equal(target.cinematic(),null);target.onTap({});frame(2.6);assert.ok(target.cinematic());
+  const butterfly=find('Forest butterfly 0'),before=butterfly.position.y;scene.tapTargets.find(t=>t.id==='forest-log').onTap({});frame(1);assert.ok(butterfly.position.y>before+.30);
+  assert.ok(find('Tree trunks').count>=100);assert.ok(find('Forest grass').count>300);assert.ok(find('Broadleaf crowns').count>200);
+  assert.ok(find('snow-white woodland shadow').material.transparent);
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
   loader.unload();
 });

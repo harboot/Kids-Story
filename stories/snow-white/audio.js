@@ -11,6 +11,9 @@ export const SOUNDS = Object.freeze({
   mirror: bell([72, 79, 83, 88], .022, { step: .14, duration: .8 }),
   reveal: bell([76, 81, 84, 88], .024, { step: .19, duration: .7 }),
   fire: [noise(48, 64, .8, .023, 0, .5, .12)],
+  guide: bell([62, 67, 69], .018, { step: .22, duration: .55 }),
+  relief: bell([72, 76, 81], .022, { step: .20, duration: .65 }),
+  forest: [noise(68, 78, .6, .02, 0, .35, .11),tone(88,94,.16,.019,.22)],
   water: [noise(76, 65, 1.7, .022, 0, .8, .15)],
 });
 export const createStorySound = audio => createCueSound(audio, SOUNDS);

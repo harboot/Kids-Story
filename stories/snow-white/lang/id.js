@@ -10,5 +10,9 @@ export default {
       title: 'Cermin Ajaib',
       text: 'Sang Ratu bertanya kepada cermin ajaib siapa yang paling cantik di negeri itu. Ketika cermin memperlihatkan Putri Salju, Sang Ratu menjadi iri kepada putri muda yang baik hati.',
     },
+    'huntsman': {
+      title: 'Sang Pemburu',
+      text: 'Ratu yang iri menyuruh seorang pemburu membawa Putri Salju jauh ke dalam hutan. Namun ia merasa kasihan dan meminta sang putri pergi menyelamatkan diri. Putri Salju berterima kasih lalu menyusuri jalan setapak.',
+    },
   },
 };
