@@ -18,12 +18,14 @@ import { createDownBeanstalkScene } from './down-beanstalk-scene.js';
 
 import { createFallingBeanstalkScene } from './falling-beanstalk-scene.js';
 import { createHappyHomeScene } from './happy-home-scene.js';
+import { createJackColoring } from './coloring.js';
 import { createBeanstalkAR } from './ar-adapter.js';
 import id from './lang/id.js';
 
 export default {
   ...metadata,
   translations: { id },
+  coloring: { 'full-story': createJackColoring },
   arModels: { 'full-story': createBeanstalkAR },
   arText: { character: 'the beanstalk', place: 'Place Beanstalk' },
   load() {

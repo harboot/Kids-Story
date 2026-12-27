@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import story from '../stories/jack-and-the-beanstalk/index.js';
+import { COLORING_PARTS, createJackColoring } from '../stories/jack-and-the-beanstalk/coloring.js';
+import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
+import { createPaintedFigure } from '../core/coloring/paint-texture.js';
+import { fitPage } from '../core/coloring/coloring-screen.js';
+import { paintColor } from '../core/coloring/paint.js';
+import { measureScene } from './helpers/story-checks.mjs';
+
+const content = createJackColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
+const page = drawPage(figure, content.page.height);
+const count = value => page.part.reduce((n, part) => n + (part === value), 0);
+
+test('Jack coloring is only offered on the final reading page', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['full-story']);
+  assert.equal(story.scenes.at(-1).id, 'full-story');
+  assert.equal(story.coloring['full-story'], createJackColoring);
+});
+
+test('the original Jack has six paintable regions, including his curls and satchel', () => {
+  COLORING_PARTS.forEach((id, i) => assert.ok(count(i + 1) > 10000, id));
+  assert.ok(count(FEATURE) > 1000, 'fixed facial features');
+  let outlines = 0;
+  for (let i = 0; i < page.part.length; i++) if (page.part[i] !== FEATURE && page.art[i * 4 + 3] > 150) outlines++;
+  assert.ok(outlines > 5000);
+  assert.ok(content.figure.getObjectByName('Blond hair base'));
+  assert.equal(content.object.getObjectByName('Coloring Jack shadow'), undefined);
+  assert.ok(Math.abs(fitPage({ width: 320, height: 400 }, page).width - 320) < 1);
+});
+
+test('the colors transfer onto Jack, including the rear of his satchel', () => {
+  const painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
+  painted.refresh(Uint8Array.from(page.part, part => part === FEATURE ? 0 : part));
+  const { data, width, height } = painted.texture.image;
+  assert.ok(width <= 4096 && height <= 4096);
+  for (const { mesh, pieceOf } of figure.meshes) {
+    const { uv } = mesh.geometry.attributes;
+    for (let i = 0; i < uv.count; i += 5) {
+      const at = (Math.floor(uv.getY(i) * height) * width + Math.floor(uv.getX(i) * width)) * 4;
+      const { part } = figure.pieces[pieceOf[i]];
+      assert.deepEqual([...data.subarray(at, at + 3)], paintColor(part === FEATURE ? 0 : part + 1), mesh.name);
+    }
+  }
+});
+
+test('Play reuses the farm, keeps the camera on Jack and animates his shadow', () => {
+  const scene = new THREE.Scene(); scene.add(content.object);
+  const view = content.stage(scene);
+  for (const name of ['Farm cottage', 'Farm grass and road', 'Cow', 'Mother', 'Meadow flowers', 'Grass tufts']) assert.ok(scene.getObjectByName(name), name);
+  const shadows = [];
+  scene.traverse(n => { if (/shadow/i.test(n.name)) shadows.push(n); });
+  assert.deepEqual(shadows.map(n => n.name), ['Coloring Jack shadow']);
+  const [shadow] = shadows; assert.ok(shadow.material.transparent && !shadow.material.depthWrite && shadow.position.y > 0);
+  assert.equal(view.turnLimit, undefined);
+  assert.equal(view.target[0], shadow.position.x); assert.equal(view.target[2], shadow.position.z);
+  const budget = measureScene(scene); assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
+  // Sample the full portrait and landscape orbits at three heights of Jack.
+  scene.updateMatrixWorld(true);
+  const scenery = [];
+  scene.getObjectByName('Coloring Jack farm').traverseVisible(node => { if (node.isMesh && node.material.visible) scenery.push(node); });
+  const sight = new THREE.Raycaster(), eye = new THREE.Vector3(), point = new THREE.Vector3(), direction = new THREE.Vector3();
+  for (const aspect of [.5, 1.78]) {
+    const distance = Math.max(view.height, view.width / aspect) / 2 / Math.tan(view.fov * Math.PI / 360);
+    for (let n = 0; n < 32; n++) {
+      const angle = n * Math.PI / 16;
+      eye.set(view.target[0] + Math.sin(angle) * distance, view.target[1] + view.rise, view.target[2] + Math.cos(angle) * distance);
+      for (const y of [.22, .85, 1.5]) {
+        point.set(view.target[0], y, view.target[2]); direction.subVectors(point, eye);
+        sight.far = direction.length() - .1;
+        sight.set(eye, direction.normalize());
+        assert.equal(sight.intersectObjects(scenery, false).length, 0, `clear camera orbit: aspect ${aspect}, angle ${n}, y ${y}`);
+      }
+    }
+  }
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0);
+  scene.updateMatrixWorld(true);
+  const center = scene.getObjectByName('Jack coloring hit area').getWorldPosition(new THREE.Vector3());
+  ray.set(center.clone().setZ(center.z + 2), new THREE.Vector3(0, 0, -1));
+  const picked = content.pick(ray); assert.equal(picked.id, 'jack');
+  assert.ok(new THREE.Vector3(...picked.point).distanceTo(center) < .01);
+  const dark = shadow.material.opacity;
+  for (let i = 0; i < 10; i++) content.update(.05);
+  assert.equal(shadow.material.opacity, dark, 'picking alone does not animate');
+  picked.react();
+  // First action is a wave, second action is a jump, with an animated shadow.
+  for (let i = 0; i < 50; i++) content.update(.05);
+  scene.updateMatrixWorld(true);
+  assert.equal(content.tap(ray), 'jack');
+  let faded = false;
+  for (let i = 0; i < 50; i++) {
+    content.update(.05);
+    faded ||= shadow.material.opacity < dark - .05;
+    assert.equal(shadow.position.y, .012);
+  }
+  assert.ok(faded, 'jump changes shadow');
+  const cow = scene.getObjectByName('Cow');
+  scene.updateMatrixWorld(true);
+  const hit = cow.getObjectByName('Hit area').getWorldPosition(new THREE.Vector3());
+  ray.set(hit.clone().setY(hit.y + 1.5), down);
+  assert.equal(content.tap(ray), 'cow');
+  ray.set(new THREE.Vector3(0, 60, 0), new THREE.Vector3(0, 1, 0));
+  assert.equal(content.tap(ray), null);
+  // Fallback resets the automatic timer, which alternates wave and hop even without taps.
+  for (let i = 0; i < 120; i++) content.update(.05);
+  let auto = false;
+  for (let i = 0; i < 50; i++) { content.update(.05); auto ||= shadow.material.opacity < dark - .05; }
+  assert.ok(auto, 'automatic hop');
+});
