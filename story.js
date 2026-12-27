@@ -169,6 +169,11 @@ export const stories = {
     thumbnail: asset('./stories/cinderella/thumbnail.webp'),
     loadModule: () => import('./stories/cinderella/index.js'),
   },
+  'snow-white': {
+    ...storyMetadata['snow-white'],
+    thumbnail: asset('./stories/snow-white/thumbnail.webp'),
+    loadModule: () => import('./stories/snow-white/index.js'),
+  },
 };
 
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];

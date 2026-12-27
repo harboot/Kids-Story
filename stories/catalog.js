@@ -1,3 +1,4 @@
+import { metadata as snowWhite } from './snow-white/metadata.js';
 import { metadata as aladdin } from './aladdin/metadata.js';
 import { metadata as malin } from './malin-kundang/metadata.js';
 import { metadata as littleMermaid } from './little-mermaid/metadata.js';
@@ -67,4 +68,5 @@ export const storyMetadata = {
   [edison.id]: { ...edison, category: 'people' },
   [robots.id]: { ...robots, category: 'learning' },
   [electricity.id]: { ...electricity, category: 'learning' },
+  [snowWhite.id]: { ...snowWhite, category: 'fairy-tales' },
 };
