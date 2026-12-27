@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/snow-white/index.js';
 import {GARDEN_POSE,GARDEN_INTRO,GARDEN_CINEMATIC,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
+import {MIRROR_POSE,MIRROR_INTRO,MIRROR_REPLAY,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story,{main:'snow-white',scenery:/^fountain$/,retap:true});
+checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen'},scenery:/^(fountain|magic-mirror|fireplace)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
-checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40}]);
+checkColorMerge(story,'magic-mirror');
+checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror opening',plan:MIRROR_INTRO,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12}]);
 test('the princess walks and greets her friends, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -46,5 +48,24 @@ test('the royal garden has rich batched flower beds and six independently animat
   assert.deepEqual(guard.position.toArray(),guardStart.toArray(),'guard remains at post');
   scene.reset();assert.ok(servant.position.distanceTo(start)<1e-6,'servant replay begins at same position');
   assert.ok(shoulder.quaternion.angleTo(q)<1e-6,'guard resets salute');
+  loader.unload();
+});
+
+test('the mirror reveals Snow White, Queen reacts, replay and taps work',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,1),find=name=>scene.scene.getObjectByName(name);
+  const vision=find('Snow White mirror vision'),oracle=find('Mirror oracle'),queen=find('The Queen'),stars=find('Mirror magic stars'),flame=find('Fire flame 0');
+  const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  assert.deepEqual(scene.tapTargets.map(t=>t.id),['queen','magic-mirror','fireplace']);
+  assert.ok(find('Queen royal chamber')&&find('Front wall and door wireframe'));
+  assert.ok(!vision.visible&&!stars.visible);
+  frame(3.7);assert.ok(oracle.visible&&stars.visible&&!vision.visible);
+  frame(2.8);assert.ok(vision.visible&&!oracle.visible);assert.ok(queen.rotation.y<1.6);
+  frame(6);assert.ok(!vision.visible&&!stars.visible);
+  const mirror=scene.tapTargets.find(t=>t.id==='magic-mirror');assert.ok(mirror.cinematic());mirror.onTap({});frame(3);
+  assert.ok(vision.visible);frame(5);assert.equal(mirror.cinematic(),null);mirror.onTap({});frame(1.5);assert.ok(vision.visible);
+  const before=flame.scale.y;scene.tapTargets.find(t=>t.id==='fireplace').onTap({});frame(1);assert.notEqual(flame.scale.y,before);
+  scene.reset();assert.ok(!vision.visible&&!stars.visible);assert.equal(queen.rotation.y,1.95);
+  frame(6.5);assert.ok(vision.visible);
+  const budget=measureScene(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
   loader.unload();
 });

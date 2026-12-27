@@ -16,7 +16,11 @@
 - Air mancur menggerakkan instance tetesan secara kontinu; bagian bergerak perlu tetap bernama.
 - `flower-garden.js` membuat parterre bunga, jalur batu, dan pot dalam batch instance per geometri. Jaga jalur dan pusat kamera bebas. Staf berjalan atau bekerja di pinggir petak; pengawal tetap di pintu masuk taman (pengguna 2026-12-27).
 - Scene memakai `mergeColoredParts` tanpa penggabungan bagian wajah; pertahankan pengujian warna, animasi dan anggaran mesh.
+### Scene 2: The Magic Mirror (`magic-mirror`)
+- `queen.js`: desain asli ratu, gaun ungu, mahkota zamrud, rig dan ekspresi dapat dipakai ulang.
+- `mirror-room.js`: ruangan tertutup dengan langit-langit, jendela dan wireframe dinding depan. Kamera dekat dan orbit terbatas; tidak perlu peta luas.
+- Cermin memakai vision Snow White asli berskala kecil, bukan NPC yang dapat diketuk. Jaga layer glass/oracle/vision tetap terpisah dan mesh bintang/api bernama untuk animasi.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 2–10 dan penutup/AR.
+- Scene 3–10 dan penutup/AR.
