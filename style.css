@@ -419,6 +419,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   font: inherit; font-size: 14px; font-weight: 700; padding: 10px 12px; min-height: 44px; min-width: 44px;
   text-decoration: none; text-align: center; cursor: pointer;
 }
+.ar-action-icon { display: inline-block; vertical-align: middle; margin-inline-end: 4px; }
 .ar-tools button:disabled { opacity: .45; }
 #ar-models { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 #ar-models button { min-width: 56px; min-height: 52px; padding: 0; font-size: 30px; line-height: 1; background: #147a51; border-color: #9bf5c5; }
