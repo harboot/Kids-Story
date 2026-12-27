@@ -24,7 +24,7 @@ import { recentStory, rememberStory, visibleStoryIds } from './story-preloader.j
 import { createDisplayRecovery } from './display-recovery.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { sceneText, storyText } from './story-text.js';
-import { captionAt, captionSchedule } from './story-watch.js';
+import { captionAt, captionSchedule, cutShade, shotPose } from './story-watch.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -99,6 +99,17 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // Watch mode (core/story-watch.js): { clock, captions, advancing } while the story plays by itself.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
+  const watchShade = $('#watch-shade');
+  const watchLength = watch => watch.duration ?? watch.plan.duration;
+  // A film's captions follow its shots; a camera plan shares them out over its length.
+  function watchCaptions(watch) {
+    const lines = captionSchedule(sceneText(story, active).text, watchLength(watch));
+    return watch.captionTimes ? lines.map((line, i) => ({ ...line, at: watch.captionTimes[i] ?? line.at })) : lines;
+  }
+  function shadeWatch(value) {
+    watchShade.hidden = value <= 0;
+    watchShade.style.opacity = String(value);
+  }
   function labelWatch() {
     watchButton.hidden = !watching && (!active?.watch || Boolean(drone));
     const label = t(watching ? 'watch.stop' : 'watch.start');
@@ -112,6 +123,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     root.removeAttribute('data-watch');
     watchCaption.hidden = true;
     watchCaption.textContent = '';
+    shadeWatch(0);
     labelWatch();
     if (replay) playIntro();
   }
@@ -133,7 +145,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     active.watch.update(dt);
     const caption = captionAt(watching.captions, watching.clock);
     if (watchCaption.textContent !== caption) watchCaption.textContent = caption;
-    if (watching.clock < active.watch.plan.duration) return;
+    if (active.watch.shots) { shadeWatch(cutShade(active.watch.shots, watching.clock)); poseCamera(); }
+    if (watching.clock < watchLength(active.watch)) return;
     const following = story.scenes[manager.index + 1]?.id;
     if (story.watchScenes?.includes(following) && manager.navigate(1)) watching.advancing = true;
     else stopWatching(false); // the last one: it rests on its normal view
@@ -373,6 +386,15 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
 
   function poseCamera() {
     if (!orbit) return;
+    const film = watching && active?.watch?.shots;
+    if (film) {
+      const { position, target } = shotPose(film, watching.clock, active.watch.duration, orbit.distanceScale, reducedMotion());
+      view.camera.up.set(0, 1, 0);
+      view.camera.position.set(...position);
+      view.camera.lookAt(...target);
+      view.camera.updateMatrixWorld();
+      return;
+    }
     const planned = moment.apply(intro.apply(orbit.home?.() ?? orbit.pose(), orbit.distanceScale), orbit.distanceScale);
     const pose = orbit.home ? guide.apply(orbit, planned) : planned;
     const { position, target } = focus.apply(pose);
@@ -676,11 +698,13 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     loop.boost();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     const watch = watching && active?.watch;
-    intro.setIntro(watch ? watch.plan : active?.config.intro);
+    intro.setIntro(watch?.plan ?? active?.config.intro);
     if (watch) {
       watch.start();
-      Object.assign(watching, { clock: 0, advancing: false, captions: captionSchedule(sceneText(story, active).text, watch.plan.duration) });
+      Object.assign(watching, { clock: 0, advancing: false, captions: watchCaptions(watch) });
       watchCaption.textContent = captionAt(watching.captions, 0);
+      shadeWatch(0);
+      if (watch.shots) { intro.stop(); orbit?.reset(); poseCamera(); return; }
     }
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
@@ -720,7 +744,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     translatePage(root);
     labelCardToggle();
     labelWatch();
-    if (watching && active?.watch) watching.captions = captionSchedule(sceneText(story, active).text, active.watch.plan.duration);
+    if (watching && active?.watch) watching.captions = watchCaptions(active.watch);
     if (picker.open) gallery.render();
     showWords();
   });

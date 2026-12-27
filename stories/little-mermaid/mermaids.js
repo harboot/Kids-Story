@@ -137,7 +137,10 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
   // tail and lays her forward a little; `hold` puts her arms round someone she
   // carries; `point` stretches her right arm out ahead. Set every frame by the
   // scene, eased there.
-  const travel = { weight: 0, swim: 0, hold: 0, point: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
+  // Film acting (Watch mode): `reach` both hands forward and down, `think` a hand to
+  // the chin, `nod` chin down (negative: up), `tilt` head to a side, `lean` forward,
+  // `shut` closes the eyes (above .5).
+  const travel = { weight: 0, swim: 0, hold: 0, point: 0, reach: 0, think: 0, nod: 0, tilt: 0, lean: 0, shut: 0, position: new THREE.Vector3(look.x, look.y, look.z), yaw: look.yaw };
   function makeSplash() {
     if (!splash || water === null) return;
     const at = rise ? tail.fin.getWorldPosition(point) : root.getWorldPosition(point);
@@ -172,7 +175,7 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
         root.rotation.x += .45 * travel.swim; // lying forward into the swim
       }
       character.reset();
-      character.life(dt);
+      character.life(dt, travel.shut > .5);
       turn('spine', .08 + Math.sin(t * 1.6) * .04 * calm);
       turn('chest', .04);
       turn('head', -.05 + Math.sin(t * .7) * .06, Math.sin(t * .5) * .25 * calm, 0);
@@ -250,6 +253,13 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
         turn(`${side}Shoulder`, -1.1 * travel.hold, 0, -sign * .2 * travel.hold);
         turn(`${side}Elbow`, -1.2 * travel.hold);
       }
+      if (travel.reach) for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Shoulder`, -.85 * travel.reach, 0, -sign * .25 * travel.reach);
+        turn(`${side}Elbow`, -.2 * travel.reach);
+      }
+      if (travel.think) { turn('rightShoulder', -.9 * travel.think, 0, -.2 * travel.think); turn('rightElbow', -1.5 * travel.think); }
+      if (travel.lean) turn('spine', .35 * travel.lean);
+      if (travel.nod || travel.tilt) turn('head', .35 * travel.nod, 0, .35 * travel.tilt);
       swim += dt * (2.2 + (kick + travel.swim) * 2.6);
       wave += dt * 7;
       const amplitude = (.14 + (kick + travel.swim * .8) * .22) * calm;
@@ -257,7 +267,7 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4) + (s >= 2 ? .38 * rise : 0); });
       tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
     },
-    reset() { reaction.reset(); travel.weight = travel.swim = travel.hold = travel.point = 0; },
+    reset() { reaction.reset(); for (const key of ['weight', 'swim', 'hold', 'point', 'reach', 'think', 'nod', 'tilt', 'lean', 'shut']) travel[key] = 0; },
   };
 }
 

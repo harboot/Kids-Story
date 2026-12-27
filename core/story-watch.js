@@ -1,7 +1,9 @@
 // THREE-free helpers of Watch mode (core/story-shell.js): the story plays by itself,
 // scene after scene, with its text as subtitles. A scene that can be watched returns
 // `watch: { plan, start(), update(dt) }`:
-//   plan     one long camera cinematic (core/story-intro.js), made with composeWatchPlan
+//   plan     one long camera cinematic (core/story-intro.js), made with composeWatchPlan;
+//            or a film of its own: `duration` and `shots` (still cameras, soft cuts),
+//            with `captionTimes` (when each sentence of the scene's text appears)
 //   start()  called after reset(), when the scene's opening starts again
 //   update() the further story actions after the opening (called before the scene's update)
 const TAU = Math.PI * 2;
@@ -62,3 +64,23 @@ export function captionSchedule(text, duration) {
 
 /** The subtitle of a schedule at `time`. */
 export const captionAt = (schedule, time) => schedule.reduce((text, entry) => (time >= entry.at ? entry.text : text), '');
+
+/** Half the time of a soft cut: the picture dips to dark and comes back on the next shot. */
+export const CUT = .45;
+
+/**
+ * The camera of a film at `time`. A shot is { at, look, angle, distance, height, push }:
+ * it stands still but for moving `push` (a fraction) closer over the whole shot. `scale`
+ * steps the camera back in portrait; `end` is when the last shot ends.
+ */
+export function shotPose(shots, time, end, scale = 1, still = false) {
+  let i = 0;
+  while (i + 1 < shots.length && time >= shots[i + 1].at) i++;
+  const { at, look, angle, distance, height, push = .08 } = shots[i];
+  const u = Math.max(0, Math.min(1, (time - at) / ((shots[i + 1]?.at ?? end) - at)));
+  const near = scale * (1 - (still ? 0 : push * u * u * (3 - 2 * u)));
+  return { position: [look[0] + Math.sin(angle) * distance * near, look[1] + height * near, look[2] + Math.cos(angle) * distance * near], target: [...look] };
+}
+
+/** How dark the picture is at `time` (1 = black, exactly at a cut). */
+export const cutShade = (shots, time) => shots.reduce((shade, { at }) => (at > 0 ? Math.max(shade, 1 - Math.abs(time - at) / CUT) : shade), 0);

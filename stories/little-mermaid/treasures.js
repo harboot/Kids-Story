@@ -149,7 +149,7 @@ export function createMusicBox({ THREE, scene, kit, sea, sparkles, sound = () =>
   mesh(kit.round, matte(0xf1c7a5), 0, .73, 0, .07, .07, .07, dancer); // head
   mesh(kit.box, matte(0xf1c7a5), 0, .67, 0, .34, .03, .03, dancer); // arms
   const hit = createHitBox(THREE, root, { radius: 1, y: .5, name: 'music box hit area' });
-  let open = 0, twirl = 0, twirlRate = 0, direction = 1;
+  let open = 0, twirl = 0, twirlRate = 0, direction = 1, held = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, variation) {
       open = plateau(t, .16, .82);
@@ -160,6 +160,8 @@ export function createMusicBox({ THREE, scene, kit, sea, sparkles, sound = () =>
   const top = new THREE.Vector3();
   return {
     id: 'music-box', root, object: root, hit,
+    /** Keeps the lid open `k` (0 to 1) for as long as the story wants (Watch mode). */
+    hold(k) { held = k; },
     onTap() {
       const variation = reaction.trigger();
       sound(variation ? 'musicBoxWaltz' : 'musicBox');
@@ -167,14 +169,15 @@ export function createMusicBox({ THREE, scene, kit, sea, sparkles, sound = () =>
     },
     update(dt) {
       reaction.update(dt);
-      twirl += twirlRate * direction * dt;
-      lid.rotation.x = -1.85 * open;
-      dancer.position.y = h - .45 + open * .55;
+      const shown = Math.max(open, held);
+      twirl += Math.max(twirlRate, held * (reducedMotion() ? .5 : 1.6)) * direction * dt;
+      lid.rotation.x = -1.85 * shown;
+      dancer.position.y = h - .45 + shown * .55;
       dancer.rotation.y = twirl;
       crank.rotation.x = twirl * .5;
       if (open > .5 && Math.random() < dt * 3) sparkles.emit(root.getWorldPosition(top).setY(top.y + 1.3), { amount: 1, spread: .5, size: .09, tint: 0xffe08a, speed: .5 });
     },
-    reset() { reaction.reset(); twirl = 0; },
+    reset() { reaction.reset(); twirl = 0; held = 0; },
   };
 }
 
