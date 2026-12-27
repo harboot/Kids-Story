@@ -1,7 +1,7 @@
 export default Object.freeze({
   title: 'Mengenal Perjalanan Listrik',
   canvasLabel: 'Cerita interaktif 3D Mengenal Perjalanan Listrik',
-  ar: { hydropower: { character: 'miniatur pembangkit listrik tenaga air', place: 'Taruh Pembangkit' }, windpower: { character: 'turbin angin', place: 'Taruh Turbin' }, solarpower: { character: 'miniatur panel surya', place: 'Taruh Panel Surya' }, steampower: { character: 'miniatur pembangkit listrik tenaga uap', place: 'Taruh Pembangkit Uap' }, generator: { character: 'miniatur generator listrik', place: 'Taruh Generator' }, powerlines: { character: 'miniatur jaringan listrik', place: 'Taruh Jaringan Listrik' }, townpower: { character: 'miniatur kota dengan lampu listrik', place: 'Taruh Kota' }, homepower: { character: 'miniatur rumah dengan peralatan listrik', place: 'Taruh Rumah' }, 'saving-energy': { character: 'miniatur rumah hemat energi', place: 'Taruh Rumah' } },
+  ar: { character: 'miniatur perjalanan listrik', place: 'Taruh Miniatur Listrik' },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Wah, lampu padam, kipas berhenti, dan TV mati. Saat listrik kembali, Niko dan Lumi melihat ruangan hidup lagi. Dari mana listrik itu berasal?',
@@ -33,4 +33,42 @@ export default Object.freeze({
     title: 'Menghemat Energi',
     text: 'Niko dan Lumi membuka tirai agar sinar matahari masuk. Mereka mematikan lampu, TV dan kipas saat tidak digunakan. Menggunakan listrik dengan bijak membantu menghemat energi dan menjaga bumi!',
   } },
+  reading: {
+    cardText: 'Baca seluruh perjalanan listrik dan cari tahu bagaimana listrik sampai ke rumah kita.',
+    title: 'Mengenal Perjalanan Listrik',
+    sections: [
+      { heading: 'Ke mana cahaya pergi?', paragraphs: [
+        'Suatu malam, Niko berada di rumah bersama Lumi, robot kecil bertenaga baterai. Tiba-tiba lampu padam, kipas berhenti, dan televisi menjadi gelap. Saat listrik kembali, ruangan hidup lagi.',
+        '“Dari mana listrik berasal?” pikir Niko. Kedua sahabat itu pun berangkat mencari tahu.',
+      ] },
+      { heading: 'Air, angin dan sinar matahari', paragraphs: [
+        'Pertama mereka mengunjungi bendungan. Air mengalir deras melalui turbin dan membuatnya berputar. Turbin memutar generator sehingga menghasilkan listrik. Lalu mereka melihat turbin angin raksasa yang baling-balingnya berputar tertiup angin.',
+        'Di ladang yang cerah, mereka menemukan deretan panel surya biru. Berbeda dengan turbin air dan angin, panel mengubah sinar matahari menjadi listrik tanpa mesin berputar. Ketika awan lewat, panel menghasilkan lebih sedikit listrik.',
+      ] },
+      { heading: 'Uap dan generator berputar', paragraphs: [
+        'Di pembangkit lain, panas mengubah air menjadi uap. Uap mendorong bilah turbin dan memutar generator. Uap yang telah digunakan mendingin menjadi air, siap digunakan kembali.',
+        'Niko dan Lumi mengamati model generator. Magnet berputar di dalam kumparan tembaga. Perubahan medan magnet menghasilkan listrik. Lampu kecil semakin terang saat magnet berputar lebih cepat.',
+      ] },
+      { heading: 'Perjalanan melalui jaringan listrik', paragraphs: [
+        'Listrik dari berbagai pembangkit masuk ke jaringan listrik. Transformator menaikkan tegangan agar listrik dapat dikirim secara efisien melalui saluran transmisi yang tinggi. Transformator lain menurunkan tegangan sebelum saluran distribusi yang lebih kecil membawa listrik ke gedung-gedung.',
+        'Kedua sahabat tiba di kota. Lampu jalan bersinar, lampu lalu lintas mengatur mobil, dan pompa membuat air mancur terus mengalir. Rumah, toko dan klinik semuanya menggunakan listrik.',
+      ] },
+      { heading: 'Kembali ke rumah', paragraphs: [
+        'Di rumah, meteran mengukur listrik yang digunakan keluarga. Listrik membantu lampu bersinar, kipas menggerakkan udara, kulkas menjaga makanan tetap dingin, dan mesin cuci memutar tabungnya.',
+        'Kini Niko memahami bahwa setiap peralatan menggunakan energi dengan cara yang berbeda. Ia dan Lumi mengingat orang-orang serta mesin yang membantu membawa listrik ke rumah.',
+      ] },
+      { heading: 'Gunakan energi dengan bijak', paragraphs: [
+        'Keesokan paginya, Niko membuka tirai agar sinar matahari masuk. Ia mematikan lampu, televisi dan kipas saat tidak diperlukan. Lumi bergerak kecil dengan gembira.',
+        'Listrik sangat berharga! Gunakan sesuai kebutuhan, matikan peralatan yang tidak digunakan, dan selalu minta bantuan orang dewasa saat berada di dekat peralatan listrik.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Air yang mengalir, angin dan uap dapat memutar turbin yang terhubung ke generator.',
+      'Sel fotovoltaik surya dapat menghasilkan listrik langsung dari sinar matahari.',
+      'Generator mengubah gerakan menjadi energi listrik.',
+      'Jaringan listrik menghubungkan berbagai sumber listrik dengan tempat yang membutuhkannya. Transformator mengubah tegangan sepanjang perjalanan.',
+      'Cahaya matahari dapat mengurangi kebutuhan penerangan listrik.',
+    ],
+  },
 });

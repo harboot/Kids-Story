@@ -49,7 +49,7 @@ export function createGridTower(THREE,parent,kit,x,z=Z,scale=1){
   return {object};
 }
 
-function makePole(THREE,parent,kit,x,z=Z){
+export function makePole(THREE,parent,kit,x,z=Z){
   const object=addGroup(THREE,parent,'Local distribution pole',x,0,z),s=kit.shapes(object);
   s.pipe(0x8c927d,0,1.9,0,.095,.165,3.8,12);
   s.box(0x82969a,0,3.48,0,.16,.14,1.58);
@@ -68,7 +68,7 @@ function fence(s,x,z,w,d){
     for(const y of [.26,.90])s.box(0x9aafaf,x+side*w/2,y,z,.065,.06,d);
   }
 }
-function transformer(THREE,parent,kit,{x,z,name,highSide=1}){
+export function transformer(THREE,parent,kit,{x,z,name,highSide=1}){
   const object=addGroup(THREE,parent,name,x,0,z),s=kit.shapes(object);
   s.box(0xa3b4b3,0,.12,0,3.6,.24,4.45);
   s.box(0x80a1a8,0,1.03,0,1.75,1.55,2.02);

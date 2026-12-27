@@ -1,3 +1,7 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+export const closing=Object.freeze({...completeStoryMetadata,text:'Read the whole journey of electricity and explore how it reaches our homes.'});
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'power-outage',
   title: 'A World Without Electricity',
@@ -38,7 +42,7 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'saving-energy',
   title: 'Saving Energy',
   text: 'Niko and Lumi open the curtains to let sunshine in. They turn off the lights and the TV and fan when no one needs them. Using electricity wisely helps save energy and care for our planet!',
-})]);
+}), closing]);
 
 export const metadata = Object.freeze({
   id: 'electricity', title: 'How Electricity Reaches Our Homes',
