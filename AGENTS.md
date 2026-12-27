@@ -7,7 +7,7 @@ Little Mermaid) has a few scenes, and each scene is one moment of the story. The
 no arranging, dragging, inventory or score: the child rotates the scene and taps
 objects to see them react.
 
-- Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on Choose Story (saved on the device); `?lang=id` opens a link in Indonesian.
+- Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on the homepage (saved on the device); `?lang=id` opens a link in Indonesian.
   There is no voice narration (tried with the device's voice on 2026-12-25; the user
   disliked how it sounded and had it removed).
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
@@ -16,8 +16,9 @@ objects to see them react.
   it returns to the list). A story that gains AR or coloring is added there (a test checks it). The house on Choose
   Story goes back to the homepage.
 - After Start Reading, Choose Story appears (no scene picker; a story starts at its
-  first scene). Sound and Choose Story sit at the top right. The Fullscreen button is on
-  Choose Story only, never on another page (user, 2026-12-27); fullscreen stays on in the story.
+  first scene). Sound and Choose Story sit at the top right. The Language and Fullscreen
+  buttons are on the homepage only, never on another page (user, 2026-12-27); fullscreen stays
+  on in the story.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
 - Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning, Great People for true lives); its label shows the number of visible stories, counted from the catalog. Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
   Follow the [story title rules](docs/NEW-STORY.md#story-titles) for every new or renamed title.

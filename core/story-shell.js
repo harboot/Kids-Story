@@ -23,7 +23,6 @@ import { createStoryGallery } from './story-picker.js';
 import { recentStory, rememberStory, visibleStoryIds } from './story-preloader.js';
 import { createDisplayRecovery } from './display-recovery.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
-import { createLanguageMenu } from './language-menu.js';
 import { sceneText, storyText } from './story-text.js';
 
 const KEY_TURN = Math.PI / 8;
@@ -59,8 +58,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
-  const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), fullscreenTarget: root.ownerDocument.documentElement, touchDevice,
-    onFullscreen: on => { if (on) raiseDialog(picker, pickerList); },
+  const view = createView(THREE, { game: root, canvas, touchDevice,
     contextLost() { display.contextLost(); syncPlayback(); ar.stop(); },
     contextRestored() {
       display.contextRestored();
@@ -656,15 +654,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
     onRender: () => warmGallery(),
   });
-  const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
   onLanguageChange(() => {
-    // The reader's choice replaces the language a link asked for, also after a reload.
-    const chosen = new URL(location.href);
-    if (chosen.searchParams.has('lang')) {
-      chosen.searchParams.delete('lang');
-      history.replaceState(history.state, '', chosen);
-    }
     translatePage(root);
     labelCardToggle();
     if (picker.open) gallery.render();
@@ -674,7 +665,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   labelCardToggle();
   function openPicker() {
     if (ar.busy || picker.open) return;
-    languageMenu?.close();
     pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     picker.dataset.purpose = purpose;

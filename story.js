@@ -5,7 +5,9 @@ import { storyActivities } from './stories/activities.js';
 import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
 import { canWarmModules, createStoryPreloader, recentStory } from './core/story-preloader.js';
-import { initLanguage, t, translatePage } from './core/i18n.js';
+import { initLanguage, onLanguageChange, t, translatePage } from './core/i18n.js';
+import { createFullscreenButton } from './core/fullscreen.js';
+import { createLanguageMenu } from './core/language-menu.js';
 
 const loadThree = () => import('./vendor/three.module.min.js');
 const asset = path => new URL(path, import.meta.url).href;
@@ -184,68 +186,23 @@ export function startStory(root, preloader, options) {
   return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, ...options });
 }
 
-// Only actual story artwork belongs in the welcome slideshow. The shared
-// branding can be a temporary gallery cover, but must never become a slide.
-export function getOpeningStoryCovers(catalog = stories) {
-  return Object.entries(catalog)
-    .filter(([id, story]) => !story.hidden && story.thumbnail === asset(`./stories/${id}/thumbnail.webp`))
-    .map(([, story]) => story);
-}
-
-function startOpeningSlideshow(screen) {
-  const preview = screen?.querySelector('.startup-preview');
-  if (!preview) return () => {};
-  const image = preview.querySelector('img');
-  const covers = getOpeningStoryCovers();
-  if (!covers.length) return () => {};
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let next = 0, objectUrl, timer, stopped = false;
-
-  async function showNext() {
-    try {
-      const cacheNames = (await globalThis.caches?.keys() ?? []).reverse()
-        .filter(name => name.startsWith('kids-story-'));
-      for (let offset = 0; offset < covers.length; offset++) {
-        const index = (next + offset) % covers.length;
-        const cover = covers[index];
-        let response;
-        for (const cacheName of cacheNames) {
-          response = await caches.match(cover.thumbnail, { cacheName });
-          if (response) break;
-        }
-        if (!response && cacheNames.length) continue;
-        if (!response && screen.querySelector('#startup-enter')?.hidden) continue;
-        const blob = response && await response.blob();
-        if (stopped) return;
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        objectUrl = blob ? URL.createObjectURL(blob) : undefined;
-        image.src = objectUrl ?? cover.thumbnail;
-        if (image.animate && !reducedMotion.matches) image.animate([{ opacity: .4 }, { opacity: 1 }], 350);
-        preview.hidden = false;
-        next = (index + 1) % covers.length;
-        if (reducedMotion.matches) return;
-        break;
-      }
-    } catch {
-      // Preview availability never blocks the opening screen.
-    }
-    if (!stopped) timer = setTimeout(showNext, preview.hidden ? 800 : 3200);
-  }
-
-  showNext();
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-  };
-}
-
 const root = globalThis.document?.querySelector('#story');
 async function openStory() {
   const screen = document.querySelector('#startup-update');
   initLanguage();
   translatePage(document);
-  const stopSlideshow = startOpeningSlideshow(screen);
+  // Language and fullscreen live on the homepage only (user, 2026-12-27).
+  const languageMenu = createLanguageMenu({ button: screen?.querySelector('#language'), list: screen?.querySelector('#language-list') });
+  createFullscreenButton(screen?.querySelector('#fullscreen'), document.documentElement);
+  onLanguageChange(() => {
+    // The reader's choice replaces the language a link asked for, also after a reload.
+    const chosen = new URL(location.href);
+    if (chosen.searchParams.has('lang')) {
+      chosen.searchParams.delete('lang');
+      history.replaceState(history.state, '', chosen);
+    }
+    translatePage(screen);
+  });
   const offline = registerServiceWorker({ root });
   await offline.ready;
   // Cached readers never wait for the update check or background installation.
@@ -265,9 +222,6 @@ async function openStory() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');
     for (const button of buttons) button.hidden = false;
-    // From now on the rotating covers are the picture on the reading card.
-    const preview = screen.querySelector('.startup-preview');
-    if (preview) enter?.prepend(preview);
     // A device without AR learns it here, not after a story has loaded.
     const arCard = buttons.find(button => button.dataset.start === 'ar');
     checkARSupport().then(supported => {
@@ -282,6 +236,7 @@ async function openStory() {
       for (const button of buttons) button.addEventListener('click', () => {
         if (button.getAttribute('aria-disabled') === 'true' || !offline.beginReading()) return;
         chosen.abort();
+        languageMenu?.close();
         resolve(button.dataset.start);
       }, { signal: chosen.signal });
     });
@@ -290,7 +245,6 @@ async function openStory() {
   document.removeEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.removeEventListener('controllerchange', warmWelcome);
   preloader.pause();
-  stopSlideshow();
   if (screen) screen.hidden = true;
   root.inert = false;
   /** The house on Choose Story: the homepage again, over the story, which waits (inert). */
@@ -298,9 +252,7 @@ async function openStory() {
     root.inert = true;
     translatePage(screen);
     screen.hidden = false;
-    const stop = startOpeningSlideshow(screen);
     const next = await chooseStart();
-    stop();
     screen.hidden = true;
     root.inert = false;
     shell.enter(next);

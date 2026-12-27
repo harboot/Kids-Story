@@ -89,16 +89,3 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
   next.addEventListener('click', () => advance(1));
   return { render };
 }
-
-/**
- * An element that goes fullscreen is laid over a dialog that was already open. Opening the
- * dialog again puts it back on top, with the reader's place in the list and the focus kept.
- */
-export function raiseDialog(dialog, list) {
-  if (!dialog.open) return;
-  const top = list.scrollTop, focused = dialog.ownerDocument.activeElement;
-  dialog.close();
-  dialog.showModal();
-  list.scrollTop = top;
-  if (dialog.contains(focused)) focused.focus({ preventScroll: true });
-}
