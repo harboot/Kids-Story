@@ -652,11 +652,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
-    // On the AR and coloring lists each card says how many there are.
+    // On the AR and coloring lists a card with more than one says how many.
     note: id => {
-      if (!activities[purpose]) return null;
-      const count = counts[purpose]?.[id] ?? 1;
-      return t(`picker.${purpose === 'ar' ? 'model' : 'picture'}${count === 1 ? '' : 's'}`, { count });
+      const count = counts[purpose]?.[id];
+      return count ? t(`picker.${purpose === 'ar' ? 'models' : 'pictures'}`, { count }) : null;
     },
     onRender: () => warmGallery(),
   });
