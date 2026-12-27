@@ -84,5 +84,17 @@ export default {
     "Belle berputar dan si Buruk Rupa menirunya.",
     "Mereka melambai saat kawanan burung terbang pulang."
   ]
+  },'the-royal-dance':{
+  "title": "Tarian Kerajaan",
+  "text": "Belle dan si Buruk Rupa menari di bawah langit-langit penuh bintang. Saat Belle bercerita bahwa ia rindu Ayah, si Buruk Rupa mempersilakannya pulang menjenguk Ayah.",
+  "narration": [
+    "Seribu cahaya berkilau di ruang dansa.",
+    "Si Buruk Rupa membungkuk. “Maukah kau berdansa?”",
+    "Belle tersenyum dan melangkah maju.",
+    "Mereka berputar mengikuti cahaya bintang.",
+    "Ketika tarian berakhir, Belle terdiam.",
+    "“Aku rindu Ayah. Bagaimana kabarnya, ya?”",
+    "“Pulanglah untuk menjenguknya,” kata si Buruk Rupa. “Aku akan menunggu.”"
+  ]
 }},
 };

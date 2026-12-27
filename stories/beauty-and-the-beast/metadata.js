@@ -82,5 +82,17 @@ export const scenes=Object.freeze([Object.freeze({
     "Belle spun around, and the Beast copied her.",
     "They waved as the flock flew home."
   ]
+}),Object.freeze({id:'the-royal-dance',
+  "title": "The Royal Dance",
+  "text": "Belle and the Beast danced under a ceiling of stars. When Belle said she missed her father, the Beast encouraged her to visit him.",
+  "narration": [
+    "A thousand lights sparkled in the ballroom.",
+    "The Beast bowed. “May I have this dance?”",
+    "Belle smiled and stepped forward.",
+    "Round and round they went, following the stars.",
+    "As the dance ended, Belle grew quiet.",
+    "“I miss Father. I wonder how he is.”",
+    "“Go and see him,” said the Beast. “I’ll be here.”"
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});
