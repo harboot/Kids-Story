@@ -3,6 +3,7 @@ import { createAstronautAR } from './ar-astronaut.js';
 import { createChefAR } from './ar-chef.js';
 import { createFireTruckColoring } from './coloring-fire-truck.js';
 import { createTeddyColoring } from './coloring-teddy.js';
+import { createPoliceCarColoring } from './coloring-police-car.js';
 import { createDiggerAR } from './ar-digger.js';
 import { createFarmerAR } from './ar-farmer.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
@@ -33,7 +34,7 @@ export default {
     astronaut: createAstronautAR,
   },
   // Coloring grows the same way: a drawing under the scene's id.
-  coloring: { firefighter: createFireTruckColoring, doctor: createTeddyColoring },
+  coloring: { firefighter: createFireTruckColoring, doctor: createTeddyColoring, police: createPoliceCarColoring },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
     doctor: { character: 'the friendly syringe', place: 'Place Syringe' },

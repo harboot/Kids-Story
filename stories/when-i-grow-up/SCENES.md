@@ -141,3 +141,6 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
   Tes: `tests/when-i-grow-up-coloring.test.mjs`.
 - `coloring-teddy.js`: halaman mewarnai scene 2 (`coloring.doctor`, user 2026-12-27: "lanjut boneka beruang"). 13 bagian; mata tidak
   diwarnai. Mainkan: di ranjang klinik scene 2 bersama dokter dan anak-anak (melambai, hati berdetak, melompat).
+- `coloring-police-car.js`: halaman mewarnai scene 3 (`coloring.police`, user 2026-12-27: "lanjut mobil polisi"). 13 bagian; roda
+  dibuat sendiri karena roda `vehicles.js` instanced (tidak ikut tergambar). Mainkan: jalan selatan perempatan scene 3
+  (tanpa lalu lintas); sirene, petugas menghentikan lalu lintas, maju-mundur.
