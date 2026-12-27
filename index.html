@@ -37,6 +37,7 @@
       </nav>
       <div class="hud-actions">
         <button id="enter-ar" class="hud-button" type="button" aria-label="View in AR" title="View in AR" data-i18n-label="ar.view" hidden><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M12 6l6 3.5v5L12 18l-6-3.5v-5L12 6zm0 12v-5.5m-6-3 6 3 6-3"/></svg></button>
+        <button id="enter-coloring" class="hud-button" type="button" aria-label="Color the picture" title="Color the picture" data-i18n-label="coloring.open" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2.2-1 2-2.1-.3-1.6.5-2.9 2.3-2.9H18c2 0 3-1.5 3-4 0-5-4-9-9-9z"/><circle cx="7.5" cy="12" r="1.3" fill="#e8414b" stroke="none"/><circle cx="10" cy="7.5" r="1.3" fill="#f2b400" stroke="none"/><circle cx="15" cy="7.5" r="1.3" fill="#3d7be0" stroke="none"/></svg></button>
         <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
         <button id="sound" class="hud-button" type="button" aria-label="Mute sound" title="Mute sound" aria-pressed="false" hidden><svg class="sound-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-muted" d="m15 9 6 6m0-6-6 6"/></svg></button>
         <button id="choose-story" class="hud-button" type="button" aria-label="Choose Story" title="Choose Story" data-i18n-label="picker.open" aria-haspopup="dialog">☷</button>
@@ -96,6 +97,19 @@
     </dialog>
     <button id="human-view-back" class="hud-button" type="button" aria-label="Back to the scene" data-i18n-label="human.backLabel" data-i18n="human.back" hidden>BACK</button>
     <img id="story-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false" aria-hidden="true">
+    <section id="coloring" aria-label="Coloring" data-i18n-label="coloring.title" hidden>
+      <button id="coloring-back" class="hud-button" type="button">←</button>
+      <p id="coloring-message" role="status" hidden></p>
+      <div id="coloring-stage" hidden>
+        <canvas id="coloring-paint" width="0" height="0"></canvas>
+        <canvas id="coloring-lines" width="0" height="0" aria-hidden="true"></canvas>
+      </div>
+      <div id="coloring-tools">
+        <div id="coloring-palette" role="group" aria-label="Colors" data-i18n-label="coloring.palette" hidden></div>
+        <button id="coloring-clear" type="button" hidden></button>
+      </div>
+      <button id="coloring-play" type="button" hidden><span aria-hidden="true">▶</span> <span data-i18n="coloring.play">Play</span></button>
+    </section>
     <div id="ar-status" role="status" hidden></div>
     <section id="ar-overlay" aria-label="Augmented reality" data-i18n-label="ar.overlay" hidden>
       <p id="ar-message" role="status">Opening AR camera…</p>

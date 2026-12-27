@@ -132,6 +132,9 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - `outside.js` (local): sky dome, ground to the horizon, walls with real openings, and builders
   for the houses, trees, hills and clouds outside a room.
 
+- `coloring/` (local, 2026-12-27): the coloring page of a story's closing page; how it works is
+  in `docs/COLORING.md`. The shell loads it on the first tap of its button.
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,
