@@ -237,7 +237,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story[data-reading] #story-card,
 #story[data-reading] #drone-controls,
 #story[data-reading] #drone-marker,
-#story[data-reading] #sound { display: none; }
 #story[data-reading] #view { visibility: hidden; }
 #story-reading:focus { outline: none; }
 #reading-content { max-width: 62ch; margin: 0 auto; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.6; }
