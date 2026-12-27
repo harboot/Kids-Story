@@ -9,6 +9,7 @@ import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose, stayBefore } from './camera.js';
+import { composeWatchPlan, createCues, restKey } from '../../core/story-watch.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'birthday');
 
@@ -71,6 +72,18 @@ export const BIRTHDAY_INTRO = Object.freeze({
     { t: 8.2, look: [L.ship.x + .2, 3.1, L.ship.z + .6], angle: .2, distance: 2.8, height: .3 },
   ]),
 });
+
+// Watch mode: the opening, then the prince and the fireworks (the story tap's), then
+// her sisters and the dolphins join the birthday.
+export const BIRTHDAY_WATCH = composeWatchPlan(27, [
+  { keys: BIRTHDAY_INTRO.keys },
+  { keys: [restKey(BIRTHDAY_POSE, 11.2)] },
+  { at: 11.8, keys: PRINCE_CINEMATIC.keys, absolute: true },
+  { keys: [
+    { t: 21.4, look: [0, .6, 0], angle: .5, distance: 10, height: 3.6 },
+    { t: 24.2, look: [L.hero.x, 1.1, L.hero.z], angle: L.hero.yaw, distance: 2.4, height: .6 },
+  ], absolute: true },
+]);
 
 // Scene 3: the Little Mermaid's fifteenth birthday, at the surface for the first
 // time. Reuses the mermaids (new surface and dive reactions) and core effects.
@@ -144,7 +157,13 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
     onTap() { if (moment < 0 && story > B.settle) { moment = 0; return; } ship.prince.onTap(); },
   };
 
-  return template.complete({
+  const cues = createCues([
+    [11.8, () => princeTarget.onTap()], // he waves up at the fireworks
+    [20.3, () => { for (const figure of [...sisters, ...dolphins]) figure.onTap(); }],
+    [24, () => hero.onTap()],
+  ]);
+
+  return Object.assign(template.complete({
     tapTargets: [hero, princeTarget, ...sisters, ...dolphins, ship.ship]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
@@ -159,5 +178,5 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
       distant.update(dt);
     },
     reset() { time = 0; sea.reset(); ship.reset(); for (const figure of figures) figure.reset(); opening.reset(); princeMoment.reset(); },
-  });
+  }), { watch: { plan: BIRTHDAY_WATCH, ...cues } });
 }

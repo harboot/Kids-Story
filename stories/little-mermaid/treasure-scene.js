@@ -2,6 +2,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { composeWatchPlan, createCues, restKey } from '../../core/story-watch.js';
 import { metadata } from './metadata.js';
 import { createSeaFloor, SEA } from './sea-floor.js';
 import { createFishSchool } from './swimmers.js';
@@ -79,6 +80,19 @@ export const MUSIC_CINEMATIC = Object.freeze({
     { t: 6, look: [BOX.x * .8, 1.6, BOX.z * .8], angle: L.musicBox.a + 4.4, distance: 3.8, height: 1.2 },
   ]),
 });
+
+// Watch mode: the opening, then she dances to the music box (the story tap's), finds
+// the old chest and wonders about it all.
+const CHEST = at('chest');
+export const TREASURE_WATCH = composeWatchPlan(27, [
+  { keys: TREASURE_INTRO.keys },
+  { keys: [restKey(TREASURE_POSE, 10.8)] },
+  { at: 11.5, keys: MUSIC_CINEMATIC.keys, absolute: true },
+  { keys: [
+    { t: 20.4, look: [CHEST.x * .9, .8, CHEST.z * .9], angle: L.chest.a, distance: 3.6, height: 1.6 },
+    { t: 24, look: [L.hero.x, 2.6, L.hero.z], angle: 0, distance: 2.8, height: .4 },
+  ], absolute: true },
+]);
 
 // Scene 2: the same sea floor (another layout, kept clear around the wreck and the
 // treasures), the Little Mermaid wondering at the things from above, and a few of
@@ -182,8 +196,13 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
     },
   };
   const targets = [hero, ...things.map(t => (t === treasure.musicBox ? boxTarget : t))];
+  const cues = createCues([
+    [11.5, () => boxTarget.onTap()], // the dance beside the music box
+    [20.2, () => thing('chest').onTap()],
+    [23.6, () => hero.onTap()],
+  ]);
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
     music: MUSIC.treasures,
@@ -200,5 +219,5 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
       time = 0; sea.reset(); sparkles.clear(); hero.reset(); opening.reset(); dancing.reset();
       for (const thing of things) thing.reset();
     },
-  });
+  }), { watch: { plan: TREASURE_WATCH, ...cues } });
 }

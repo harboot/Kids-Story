@@ -112,6 +112,14 @@ objects to see them react.
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 
+## Watch mode
+
+A trial on The Little Mermaid's first three scenes (user, 2026-12-27): `▶ Watch` plays them
+one after another as an animation, with the scene's own story text as subtitles (no voice).
+A story lists them in `watchScenes`; each such scene returns `watch` (`core/story-watch.js`):
+one long camera plan joined from its opening and tap cinematics, plus timed story actions.
+Do not add it to other scenes or stories until the user says so.
+
 ## Wide and rich places
 
 An outdoor scene is a piece of a big world, never a box or a small patch of map (user, 2026-12-26;
