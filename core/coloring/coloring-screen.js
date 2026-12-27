@@ -4,14 +4,13 @@
 import { onLanguageChange, t } from '../i18n.js';
 import { afterPaint } from '../scene-preparation.js';
 import { disposeObjectTree } from '../scene-loader.js';
+import { siteUrl } from '../site-url.js';
 import { drawPage, readFigure } from './drawing.js';
 import { BRUSH, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
 import { DOUBLE_TAP } from '../tap-interactions.js';
 
-const ERASER_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8L12 19.5H7.6z" fill="#fff"/><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8l-4.2 4.2-7-7z" fill="#ff9db0"/><path d="M12 19.5h8"/></svg>';
-const UNDO_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 4 3.5 8.5 8 13M4 8.5h9.5a6 6 0 0 1 0 12H8"/></svg>';
 const CONFIRM_MS = 3000; // "clear all" asks for a second tap within this time
 const TAP = 10; // pixels a finger may move in Play and still be a tap
 const TALL = 2.2; // the picture fills the width, but is at most this many screens high (a story may allow more)
@@ -37,6 +36,13 @@ export function fitPage({ width, height }, page, tall = TALL) {
 export function createColoringScreen({ THREE, root, view, reducedMotion = () => false, onClose = () => {}, painted = afterPaint,
   request = fn => requestAnimationFrame(fn), cancel = id => cancelAnimationFrame(id) }) {
   const $ = selector => root.querySelector(selector);
+  function actionIcon(name) {
+    const image = root.ownerDocument.createElement('img');
+    image.src = siteUrl(`./assets/icons/actions/${name}.webp`);
+    image.alt = '';
+    image.width = image.height = 28;
+    return image;
+  }
   const panel = $('#coloring'), message = $('#coloring-message'), frame = $('#coloring-view'), stage = $('#coloring-stage'), back = $('#coloring-back');
   const paper = $('#coloring-paint'), lines = $('#coloring-lines'), palette = $('#coloring-palette');
   const bar = $('#coloring-scroll'), thumb = $('#coloring-thumb');
@@ -48,7 +54,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   const swatches = [...PALETTE.keys()].map(i => i + 1).concat(ERASER).map(number => {
     const button = root.ownerDocument.createElement('button');
     button.type = 'button';
-    if (number === ERASER) { button.className = 'coloring-swatch coloring-eraser'; button.innerHTML = ERASER_ICON; }
+    if (number === ERASER) { button.className = 'coloring-swatch coloring-eraser'; button.append(actionIcon('eraser')); }
     else { button.className = 'coloring-swatch'; button.style.background = PALETTE[number - 1].color; }
     button.addEventListener('click', () => { color = number; disarm(); label(); });
     palette.append(button);
@@ -57,7 +63,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   const undoButton = root.ownerDocument.createElement('button');
   undoButton.type = 'button';
   undoButton.className = 'coloring-swatch coloring-eraser';
-  undoButton.innerHTML = UNDO_ICON;
+  undoButton.append(actionIcon('undo'));
   undoButton.addEventListener('click', () => {
     if (mode !== 'draw') return;
     pointer = null;
