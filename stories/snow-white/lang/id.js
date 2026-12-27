@@ -34,5 +34,9 @@ export default {
       title: 'Apel Ajaib',
       text: 'Seorang nenek pengembara datang ke taman pondok dan menawarkan apel merah kepada Putri Salju. Setelah satu gigitan, sihir membuatnya mengantuk dan ia perlahan berbaring. Nenek itu pergi sementara hewan-hewan hutan tetap berada di dekatnya.',
     },
+    'sleeping-princess': {
+      title: 'Putri yang Tertidur',
+      text: 'Ketujuh kurcaci menemukan Putri Salju tertidur karena sihir. Mereka membuat tempat beristirahat dari kaca yang indah dan menjaga sahabat mereka. Suatu hari, seorang pangeran datang melalui hutan dan menawarkan bantuan.',
+    },
   },
 };

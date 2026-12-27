@@ -30,6 +30,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'enchanted-apple',
   title: 'The Enchanted Apple',
   text: 'An elderly traveller came to the cottage garden and offered Snow White a red apple. After one bite, the magic spell made her sleepy, and she gently lay down. The traveller left while the woodland animals stayed nearby.',
+}), Object.freeze({
+  id: 'sleeping-princess',
+  title: 'The Sleeping Princess',
+  text: 'The seven dwarfs found Snow White sleeping under the spell. They made a beautiful glass resting place and watched over their dear friend. One day, a prince came through the forest and offered to help her.',
 })]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

@@ -44,7 +44,12 @@
 - `cottage-garden.js`: taman bunga, kebun sayur, pagar, jalan batu, kelinci dan burung. Pondok asli menggunakan opsi `exterior:true` dengan dinding depan lengkap; letakkan jauh di belakang orbit agar kamera bisa 360 derajat.
 - Nenek pengembara memakai model Scene 7, membawa keranjang yang sama. Satu apel mengikuti socket keranjang dan kedua tangan; efek sihir dan pose `receive`, `taste`, `sleep` dapat dipakai ulang.
 - Putri Salju berbaring perlahan pada alas piknik (tidak jatuh keras). Tetap tertidur setelah intro. Klik apel untuk mengulang adegan dan kamera tanpa teleport.
+### Scene 9: The Sleeping Princess (`sleeping-princess`)
+- `sleeping-clearing.js`: taman hutan melingkar, petak bunga, batu jalan, kupu-kupu dan tempat tidur kaca transparan dengan bantalan serta bingkai kayu/kuningan. Pane kaca bukan target pick; klik bingkai untuk mengulang kedatangan pangeran, klik Putri Salju untuk efek sihir.
+- Tujuh kurcaci asli menggunakan opsi `watching:true` untuk gestur khawatir lalu penuh harapan. Putri Salju tetap tertidur tanpa interaksi membangunkan; pemulihan sihir di Scene 10.
+- `prince.js`: model pangeran asli berjubah biru kehijauan, sabuk, selempang dan hiasan emas; rig berjalan, membungkuk, gestur tangan dan tarian siap dipakai kembali di Scene 10.
+- Pusat kamera di tempat tidur kaca, orbit 360 derajat. Pangeran dan Putri Salju sama-sama fokus cerita; pengecualian ukuran tokoh terbesar.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 9–10 dan penutup/AR.
+- Scene 10 dan penutup/AR.
