@@ -1,3 +1,7 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
+export const closing=Object.freeze({...completeStoryMetadata,text:'Read the complete fairy tale of Snow White and discover the story behind it.'});
+
 export const scenes = Object.freeze([Object.freeze({
   id: 'royal-garden',
   title: 'The Princess of the Kingdom',
@@ -38,6 +42,6 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'happily-ever-after',
   title: 'Happily Ever After',
   text: 'The prince helped bring Snow White to the royal garden, where the magic spell finally faded. She opened her eyes and thanked her seven dear friends. Together they celebrated with flowers and dancing, living happily ever after.',
-})]);
+}), closing]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

@@ -54,6 +54,5 @@
 - Putri Salju bangun dari sihir di atas bantalan, bergerak ke pusat taman dan menari bersama pangeran serta tujuh kurcaci. Dua tokoh utama seukuran (pengecualian skala). Kanal `dance` untuk Snow White dan opsi `celebrating:true` untuk kurcaci tanpa perlengkapan makan/tambang.
 - Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; cinematic pembuka mengulang seluruh adegan.
 ## Penutup dan AR
-- AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
-## Belum dikerjakan
-- Penutup/AR.
+- `reading.js` dan `lang/id.js` memuat cerita lengkap dan fakta tentang sumber Grimm, dengan 6 bagian yang sesuai dengan 10 scene.
+- `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Putri Salju dan ketujuh kurcaci asli disusun dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.
