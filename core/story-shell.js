@@ -97,11 +97,11 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   let orbit = null, active = null, story = null, storyId = null, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
-  let arSupported = false, arStatusTimer, arModels = {}, arText = {};
+  let arSupported = false, arStatusTimer, arModels = {}, arText = {}, arId = null; // `arId`: the scene whose model AR shows
   // A story with a model per scene words each one by its scene id.
   const arWords = () => {
     const words = storyText(story)?.ar ?? arText;
-    return words[active?.id] ?? words;
+    return words[arId ?? active?.id] ?? words;
   };
   function showARStatus(message) {
     clearTimeout(arStatusTimer);
@@ -161,7 +161,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     syncARControls();
   }
   const placement = createARPlacement({ THREE, scene: arScene,
-    createContent: () => arModels[active.id]({ THREE, reducedMotion, audio }), onStatus(status) {
+    createContent: () => arModels[arId]({ THREE, reducedMotion, audio }), onStatus(status) {
     if (placementMessages[status]) arMessage.textContent = placementMessages[status];
     syncARControls();
   } });
@@ -184,8 +184,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       if (state === 'active') arRan = true;
       if (!busy) {
         view.resize(); applyFraming(); arButton.focus({ preventScroll: true });
-        // From the AR list back to it; a story with a model per scene stays open for the next one.
-        if (arRan && purpose === 'ar' && Object.keys(arModels).length === 1 && !pageSuspended) openPicker();
+        if (arRan && purpose === 'ar' && !pageSuspended) openPicker(); // back to the AR list
         arRan = false;
       }
     },
@@ -233,8 +232,28 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     arStatus.hidden = true;
     // After a slow download the browser asks for a fresh tap before it opens the camera.
     if (globalThis.navigator?.userActivation?.isActive === false) { showARStatus(t('ar.tapButton')); return; }
+    arId = active.id;
+    labelARModel();
     ar.start();
   }
+  // A story with a model per scene: ‹ and › bring the next one to the same place on the floor.
+  const arModelIds = () => (story?.scenes ?? []).map(scene => scene.id).filter(id => typeof arModels[id] === 'function');
+  function labelARModel() {
+    const ids = arModelIds();
+    $('#ar-models').hidden = ids.length < 2;
+    const title = storyText(story)?.scenes?.[arId]?.title ?? (arId === 'full-story' ? t('reading.cardTitle') : story.scenes.find(scene => scene.id === arId).title);
+    $('#ar-model-name').textContent = `${title} (${ids.indexOf(arId) + 1}/${ids.length})`;
+  }
+  function showARModel(step) {
+    if (ar.state !== 'active') return;
+    const ids = arModelIds(), next = ids[(ids.indexOf(arId) + step + ids.length) % ids.length];
+    if (!placement.swap(() => arModels[next]({ THREE, reducedMotion, audio }))) return;
+    arId = next;
+    labelARModel();
+    arMessage.textContent = placementMessages.placed;
+  }
+  $('#ar-model-prev').addEventListener('click', () => showARModel(-1));
+  $('#ar-model-next').addEventListener('click', () => showARModel(1));
   arButton.addEventListener('click', openAR);
   $('#ar-back').addEventListener('click', () => ar.stop());
   addEventListener('pagehide', () => { pageSuspended = true; syncPlayback(); ar.stop(); });

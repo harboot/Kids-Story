@@ -209,6 +209,35 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     turning = { from, to: (turning?.to ?? from) + Math.PI / 4, start: now() };
     return true;
   }
+  /**
+   * Another model on the same spot of the floor (story with several AR models): it turns to
+   * where the first one looked, in the size the reader chose, and grows into place. If it
+   * cannot be built the model that is there stays.
+   */
+  function swap(create) {
+    if (status !== 'placed' || !content) return false;
+    let next;
+    try {
+      next = create();
+      if (!next?.object?.isObject3D) throw new TypeError('Missing AR object');
+    } catch (error) {
+      lastError = error?.message || String(error);
+      console.warn('AR content could not be created', error);
+      return false;
+    }
+    const old = content, { object } = next, heading = turning?.to ?? old.object.rotation.y;
+    object.position.copy(old.object.position);
+    object.rotation.y = heading - (old.yaw ?? Math.PI / 4) + (next.yaw ?? Math.PI / 4);
+    baseScale = object.scale.clone();
+    turning = null;
+    sizing = { from: scaleFactor * .25, to: scaleFactor, start: now() };
+    content = next;
+    dispose(old.object);
+    updateGlides();
+    scene.add(object);
+    animationAt = now();
+    return true;
+  }
   function update(frame) {
     if (!session) return;
     if (content) {
@@ -270,7 +299,7 @@ export function createARPlacement({ THREE, scene, createContent, onStatus = () =
     hitCount = 0;
     setStatus('idle');
   }
-  return { start, update, stop, move, cancelMove, resize, rotate, place,
+  return { start, update, stop, move, cancelMove, resize, rotate, place, swap,
     get debug() {
       return { status, hits: hitCount, age: Number.isFinite(hitAt) ? Math.round(now() - hitAt) : null,
         stable: Number.isFinite(stableSince) ? Math.round(hitAt - stableSince) : 0,

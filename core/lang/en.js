@@ -67,6 +67,8 @@ export default Object.freeze({
   'ar.move': '↔ Move',
   'ar.smaller': 'Make smaller',
   'ar.bigger': 'Make bigger',
+  'ar.previousModel': 'Previous model',
+  'ar.nextModel': 'Next model',
   'ar.rotate': '↻ Rotate',
   'ar.hideUi': 'Hide UI',
   'ar.hideUiLabel': 'Hide UI for screenshot; tap the screen to restore',
