@@ -26,7 +26,7 @@ export function createBladeGeometry(THREE){
 }
 
 /** Direct-drive teaching model: the three blades and generator rotor share one shaft. */
-export function createWindTurbine(THREE,parent,kit,{x=0,z=0,scale=1,yaw=0,cutaway=true,hitAreas=true,bladeGeometry}={}){
+export function createWindTurbine(THREE,parent,kit,{x=0,z=0,scale=1,yaw=0,cutaway=true,hitAreas=true,bladeGeometry,detail=false}={}){
   const object=addGroup(THREE,parent,'Wind turbine',x,0,z,yaw);object.scale.setScalar(scale);
   const base=kit.shapes(object);
   base.pipe(0xaeb8b8,0,.11,0,1.04,1.18,.22,24);
@@ -75,6 +75,42 @@ export function createWindTurbine(THREE,parent,kit,{x=0,z=0,scale=1,yaw=0,cutawa
   const lightMat=new THREE.MeshLambertMaterial({color:0xe5ce87,emissive:0xffc65a,emissiveIntensity:0});
   const light=kit.mesh(kit.round,lightMat,.42,.55,-1.1,.11,.11,.11,nacelle);light.name='Wind electricity indicator';
   n.box(0x728c90,.42,.46,-1.1,.24,.12,.24);
+  if(detail){
+    // Reinforced tower joints, access panels, cooling louvers, fasteners and a pitched hub.
+    for(const y of [1.95,3.85,5.75]){
+      const radius=.66-(y-.2)*.26/6.6;
+      base.pipe(0xb0c1c1,0,y,0,radius+.022,radius+.022,.055,24);
+    }
+    for(let i=0;i<16;i++){
+      const a=i*TAU/16;base.pipe(0x697f86,.92*Math.cos(a),.25,.92*Math.sin(a),.044,.05,.12,6);
+    }
+    for(const z of [-1.30,-1.07,-.84,-.61,-.38,-.15])
+      n.box(0x92a9ac,-.676,.15,z,.032,.34,.083);
+    for(const x of [-.40,.40]){
+      n.box(0xc0d0cc,x,.53,-.42,.15,.055,1.84);
+      for(const z of [-1.25,.36])n.box(0x7e979c,x,.585,z,.12,.065,.13);
+    }
+    n.box(0x647d83,0,.63,-1.22,.15,.14,.15);
+    n.pipe(0x7f969b,0,.79,-1.22,.035,.045,.28,10);
+    n.box(0x617c83,0,.94,-1.22,.20,.055,.085);
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12;
+      b.pipe(0x80999e,.29*Math.cos(a),.29*Math.sin(a),.415,.037,.037,.07,8).rotation.x=Math.PI/2;
+    }
+    for(const blade of blades.children.filter(x=>x.name==='Wind blade')){
+      const part=kit.shapes(blade);
+      part.pipe(0x8ea9ad,0,.28,0,.185,.185,.13,16);
+      // Small coloured tip patches follow the original swept blade's surface exactly.
+      const tipGeo=geo.clone(),colors=[];
+      const points=tipGeo.attributes.position;
+      for(let i=0;i<points.count;i++){
+        const c=new THREE.Color(points.getY(i)>3.15?0xe0ae66:0xf3f5ee);colors.push(c.r,c.g,c.b);
+      }
+      tipGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      const airfoil=blade.children.find(x=>x.isMesh&&x.geometry===geo);
+      if(airfoil){airfoil.geometry=tipGeo;airfoil.material=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});}
+    }
+  }
   let phase=0,speed=0,shownPower=0;
   function update(dt,{wind=1,power=wind,immediate=false}={}){
     wind=clamp(wind);power=clamp(power);

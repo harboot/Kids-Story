@@ -35,7 +35,7 @@
 ### Scene 3: Power from Wind (`windpower`)
 
 - `wind-model.js`: tiga bilah taper dengan satu poros horizontal; generator direct-drive dipotong di sisi untuk memperlihatkan stator dan rotor. Putaran poros dan rotor sama, indikator hanya menyala ketika rotor bekerja.
-- `wind-farm.js`: ladang angin dengan turbin utama 2.5× dan turbin latar lebih dari 2×; Niko dan Lumi berada di dek observasi edukatif berpagar pada ketinggian 19.28, di belakang bidang rotor, bukan pada bilah. Kamera mendekat ke kedua tokoh; windsock, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
+- `wind-farm.js`: ladang angin dengan turbin utama 2.5× dan turbin latar lebih dari 2×; Niko dan Lumi berada di dek observasi edukatif berpagar pada ketinggian 19.65, di belakang bidang rotor, bukan pada bilah. Dek memiliki lantai tunggal tanpa lapisan coplanar dan terpisah dari nacelle; posisi kedua tokoh di tengah dek. Turbin utama memiliki detail baut, sambungan menara, ventilasi, hub dan warna ujung bilah. Kamera mendekat ke kedua tokoh; windsock, gardu; turbin jauh memakai geometri bilah yang sama. Riak angin adalah ilustrasi, bukan partikel nyata.
 - `wind-scene.js`: opening dan tap cerita memperagakan angin → turbin → generator. Kamera 360° dengan `windGround`.
 
 ### Scene 4: Power from the Sun (`solarpower`)
@@ -46,21 +46,21 @@
 
 ### Scene 5: Power from Steam (`steampower`)
 
-- `steam-model.js`: miniatur simulasi siklus uap tertutup, bukan rancangan ketel tekanan. Pemanas berpendar, air mendidih, aliran uap putih (visualisasi), tiga tingkat runner pada satu poros, rotor generator, indikator listrik, kondensor dan aliran air kembali berwarna biru.
+- `steam-model.js`: model simulasi siklus uap tertutup berskala 2× di scene (AR tetap skala lama), bukan rancangan ketel tekanan. Pemanas berpendar, air mendidih, aliran uap putih (visualisasi), tiga tingkat runner pada satu poros, rotor generator, indikator listrik, kondensor dan aliran air kembali berwarna biru. Detail tambahan pada pengikat, kumparan dan penukar panas.
 - `steam-plant.js`: halaman pengunjung di pembangkit, balai turbin, menara pendingin dengan kabut air putih, jalan dan desa. Niko/Lumi di area demonstrasi, tidak mengoperasikan peralatan asli.
 - `steam-scene.js`: cinematic dan tap berulang menunjukkan panas → uap → turbin → listrik → kondensasi. Tiga reaksi tambahan pada turbin, generator, kondensor; kamera 360°. Musik memakai tema air yang sudah ada.
 
 ### Scene 6: The Generator (`generator`)
 
-- `generator-model.js`: generator AC potongan terbuka dan diperbesar; magnet dua kutub merah-biru, delapan kumparan tembaga tetap, poros dan roda penggerak satu fase rotasi. Garis medan magnet ikut berputar dan tetap terlihat saat diam; indikator kumparan dan gelombang tegangan AC merupakan visualisasi edukatif. Amplitudo dan terang lampu mengikuti kecepatan rotor.
+- `generator-model.js`: generator AC potongan terbuka berskala 2× pada scene, dengan detail baut bingkai, kutub magnet, kumparan dan penggerak (AR tetap skala lama); magnet dua kutub merah-biru, delapan kumparan tembaga tetap, poros dan roda penggerak satu fase rotasi. Garis medan magnet ikut berputar dan tetap terlihat saat diam; indikator kumparan dan gelombang tegangan AC merupakan visualisasi edukatif. Amplitudo dan terang lampu mengikuti kecepatan rotor.
 - `generator-park.js`: taman sains dengan pusat edukasi, plaza, patung energi, pepohonan dan pemukiman. Niko/Lumi berada di depan model, bukan mengoperasikan mesin asli.
 - `generator-scene.js`: cinematic dari penggerak ke rotor dan meter; tap rotor mengulang siklus lambat → cepat; kumparan menyoroti medan magnet, penggerak/meter mempercepat demonstrasi, lampu dapat diredupkan sementara. Kamera 360°. Musik memakai tema angin yang sudah ada.
 
 ### Scene 7: The Power Lines (`powerlines`)
 
 - `grid-model.js`: jaringan listrik edukatif berurutan dari pembangkit, transformator step-up, tiga menara transmisi rangka baja dengan konduktor melengkung, transformator step-down, tiang distribusi lebih pendek, dan lampu bangunan. Penanda emas adalah visualisasi perpindahan energi, bukan arah pergerakan elektron.
-- `grid-landscape.js`: dek observasi berpagar, jalan, sungai berarus, ladang, desa dan jaringan di kejauhan. Tokoh tidak menyentuh saluran asli; semua tap adalah pada simulasi edukatif.
-- `grid-scene.js`: cinematic mengikuti jalur energi kiri ke kanan; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
+- `grid-landscape.js`: dek observasi berpagar di tengah plaza persegi, jalan, sungai berarus, ladang, desa dan jaringan di kejauhan. Tokoh tidak menyentuh saluran asli; semua tap adalah pada simulasi edukatif.
+- `grid-scene.js`: tata letak mengelilingi dek persegi, dari sumber di kiri depan hingga kota di depan; kabel dan penanda mengikuti sambungan yang diputar. Cinematic mengorbit dengan Niko/Lumi sebagai pusat tetap; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
 
 ### Scene 8: Electricity in Our Town (`townpower`)
 

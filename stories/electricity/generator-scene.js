@@ -11,31 +11,32 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const GENERATOR_POSE=Object.freeze({position:[-4.4,5.7,10.5],target:[.7,2.15,.25],framing:{far:FAR},lookUpLimit:70});
+export const GENERATOR_POSE=Object.freeze({position:[-8.8,11.4,21],target:[1.4,4.3,0.5],framing:{far:FAR},lookUpLimit:70});
 export const GENERATOR_STEPS=Object.freeze({start:2.4,fast:6.4,settle:13.3});
 const S=GENERATOR_STEPS,L=GENERATOR_LAYOUT;
 export function generatorGround(x,z){
-  if(Math.abs(x)<2.5&&z>-2.1&&z<.05)return 4.95;
-  if(Math.abs(x)<1.45&&z>-4.3&&z<-2.05)return 3.6;
-  if(Math.abs(x-L.meter.x)<1.5&&Math.abs(z-L.meter.z)<.75)return 2.9;
-  if(Math.hypot(x-L.lamp.x,z-L.lamp.z)<.6)return 2.95;
+  const a=x/2,b=z/2;
+  if(Math.abs(a)<2.5&&b>-2.1&&b<.05)return 9.9;
+  if(Math.abs(a)<1.45&&b>-4.3&&b<-2.05)return 7.2;
+  if(Math.abs(a-L.meter.x)<1.5&&Math.abs(b-L.meter.z)<.75)return 5.8;
+  if(Math.hypot(a-L.lamp.x,b-L.lamp.z)<.6)return 5.9;
   if(Math.abs(x)<11.6&&z>-30.4&&z<-15.7)return 8.3;
   for(const a of [-15,15])if(Math.hypot(x-a,z+12)<2.7)return 5.6;
   return .28;
 }
 const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
 export const GENERATOR_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,[.0,2.2,-1.5],-.65,16.5,7.6),
-  key(2.5,[0,2.5,-2.15],-1.46,9.7,3.3),
-  key(5.0,[0,2.58,-.5],-.27,7.4,2.4),
-  key(7.7,[2.3,2.1,.1],.15,9.1,2.7),
-  key(10.4,[.2,1.8,1.7],-.38,9.4,3.4),
-  key(12.0,[.7,2.15,.25],-.46,11.4,3.55),
+  key(0,[0,4.4,-3],-.65,30.53,14.06),
+  key(2.5,[0,5,-4.3],-1.46,17.95,6.1),
+  key(5.0,[0,5.16,-1],-.27,13.69,4.44),
+  key(7.7,[4.6,4.2,0.2],.15,16.84,5.0),
+  key(10.4,[0.4,3.6,3.4],-.38,17.39,6.29),
+  key(12.0,[1.4,4.3,0.5],-.46,21.09,6.57),
 ]});
 export const GENERATOR_CINEMATIC=Object.freeze({duration:9.4,absolute:true,fromPose:true,keys:[
-  key(2.25,[0,2.58,-1.8],-.95,8.9,3.2),
-  key(4.6,[0,2.58,-.4],-.16,7.2,2.4),
-  key(7.1,[3.1,2.1,.45],.18,8.9,2.7),
+  key(2.25,[0,5.16,-3.6],-.95,16.46,5.92),
+  key(4.6,[0,5.16,-0.8],-.16,13.32,4.44),
+  key(7.1,[6.2,4.2,0.9],.18,16.46,5.0),
 ]});
 function reaction(){
   let age=3,level=0;
@@ -46,8 +47,8 @@ export function createGeneratorScene({THREE,scene,audio,reducedMotion=()=>false}
   const template=createStoryScene({...metadata.scenes.find(s=>s.id==='generator'),...GENERATOR_POSE,orbitGround:generatorGround,renderScene:scene,intro:GENERATOR_INTRO});
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0xcceaf4,fog:[48,120],hemisphere:[0xe7f6ff,0xb2c5a0,2.08],sun:{color:0xffe8c2,intensity:2.15,position:[-8,14,9]}});
-  const park=createGeneratorPark(THREE,scene,kit),model=createGeneratorModel(THREE,scene,kit);
-  const niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi);
+  const park=createGeneratorPark(THREE,scene,kit),model=createGeneratorModel(THREE,scene,kit,{scale:2,detail:true});
+  const niko=createNiko(THREE,scene,{x:-4.4,z:5.7}),lumi=createLumi(THREE,scene,kit,{x:-2.35,z:5.7});
   niko.object.position.y=.04;lumi.object.position.y=.04;niko.object.rotation.y=-.42;lumi.object.rotation.y=-.35;
   const sound=createStorySound(audio),react=Object.fromEntries(['generator-rotor','generator-stator','generator-drive','generator-meter','generator-lamp','niko','lumi'].map(id=>[id,reaction()]));
   const cue={'generator-rotor':'turbine','generator-stator':'magnet','generator-drive':'turbine','generator-meter':'generated','generator-lamp':'lamp',niko:'hello',lumi:'robot'};

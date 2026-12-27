@@ -10,7 +10,7 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const WIND_POSE=Object.freeze({position:[7.85,22.55,-5.35],target:[2.4,20.45,-3.7],framing:{far:FAR},lookUpLimit:75});
+export const WIND_POSE=Object.freeze({position:[10.15,22.55,-5.15],target:[4.60,20.65,-3.6],framing:{far:FAR},lookUpLimit:75});
 export const WIND_STEPS=Object.freeze({breeze:2.1,power:6.5,settle:13.4});
 const S=WIND_STEPS,V=VIEW_DECK;
 export function windGround(x,z){
@@ -30,16 +30,16 @@ export function windGround(x,z){
 const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
 export const WIND_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
   key(0,[0,13,-2],1.92,22,8.5),
-  key(3.1,[2.4,20.45,-3.7],1.86,8.3,2.9),
+  key(3.1,[4.60,20.65,-3.6],1.86,8.3,2.9),
   key(5.5,[0,18.0,-.5],1.76,10,4.2),
   key(8.1,[0,17.95,-1.65],1.86,7.5,3.1),
-  key(10.7,[2.4,20.45,-3.7],2.0,6.8,2.6),
-  key(12.0,[2.4,20.45,-3.7],1.90,5.9,2.15),
+  key(10.7,[4.60,20.65,-3.6],2.0,6.8,2.6),
+  key(12.0,[4.60,20.65,-3.6],1.90,5.9,2.15),
 ]});
 export const WIND_CINEMATIC=Object.freeze({duration:9.2,fromPose:true,absolute:true,keys:[
   key(2.4,[0,18.0,.5],1.86,11.5,3.7),
   key(5.0,[0,17.95,-1.4],1.9,7.9,3.3),
-  key(7.1,[2.4,20.45,-3.7],2.0,6.6,2.6),
+  key(7.1,[4.60,20.65,-3.6],2.0,6.6,2.6),
 ]});
 function reaction(){
   let age=3,level=0;

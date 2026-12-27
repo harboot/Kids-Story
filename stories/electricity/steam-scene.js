@@ -5,38 +5,39 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNiko,createLumi } from './characters.js';
-import { createSteamModel,STEAM_LAYOUT } from './steam-model.js';
+import { createSteamModel } from './steam-model.js';
 import { createSteamPlant } from './steam-plant.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const STEAM_POSE=Object.freeze({position:[-5.4,6.8,11.8],target:[-.25,1.9,.35],framing:{far:FAR},lookUpLimit:70});
+export const STEAM_POSE=Object.freeze({position:[-10.8,13.6,23.6],target:[-0.5,3.8,0.7],framing:{far:FAR},lookUpLimit:70});
 export const STEAM_STEPS=Object.freeze({heat:1.3,steam:3.1,power:6.3,cooling:7.5,settle:13.4});
-const S=STEAM_STEPS,L=STEAM_LAYOUT;
+const S=STEAM_STEPS;
 export function steamGround(x,z){
-  if(x>-6.15&&x<-1.7&&Math.abs(z)<1.35)return 4.9;
-  if(x>-2.65&&x<3.7&&Math.abs(z)<1.4)return 3.45;
-  if(Math.abs(x-4.75)<.65&&Math.abs(z)<.65)return 2.78;
-  if(Math.abs(x+1)<1.5&&Math.abs(z+2.7)<.8)return 1.6;
-  if(Math.abs(z+7.3)<.3&&Math.abs(x)<23)return 1.15;
+  const a=x/2,b=z/2;
+  if(a>-6.15&&a<-1.7&&Math.abs(b)<1.35)return 9.8;
+  if(a>-2.65&&a<3.7&&Math.abs(b)<1.4)return 6.9;
+  if(Math.abs(a-4.75)<.65&&Math.abs(b)<.65)return 5.56;
+  if(Math.abs(a+1)<1.5&&Math.abs(b+2.7)<.8)return 3.2;
+  if(Math.abs(z+10.6)<.3&&Math.abs(x)<23)return 1.15;
   if(Math.abs(x)<10&&Math.abs(z+23)<6.5)return 7.15;
   if(Math.hypot(x+18,z+20)<5.3||Math.hypot(x-17,z+23)<5.3)return 13.5;
   return .17;
 }
 const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
 export const STEAM_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,[-.4,2.5,-3.4],-.35,18,9),
-  key(2.4,[-4.2,2.35,0],-.35,8.9,4.2),
-  key(4.7,[-2.2,2.8,0],-.2,8.5,3.6),
-  key(7.1,[1.6,2.1,0],-.15,9.0,4.0),
-  key(9.5,[-.1,1.65,-1.3],.35,11.5,5.7),
-  key(11.8,[-.25,1.9,.35],-.35,12.5,4.9),
+  key(0,[-0.8,5,-6.8],-.35,33.3,16.65),
+  key(2.4,[-8.4,4.7,0],-.35,16.46,7.77),
+  key(4.7,[-4.4,5.6,0],-.2,15.73,6.66),
+  key(7.1,[3.2,4.2,0],-.15,16.65,7.4),
+  key(9.5,[-0.2,3.3,-2.6],.35,21.28,10.55),
+  key(11.8,[-0.5,3.8,0.7],-.35,23.12,9.07),
 ]});
 export const STEAM_CINEMATIC=Object.freeze({duration:9.8,absolute:true,fromPose:true,keys:[
-  key(2.2,[-4.3,2.25,0],-.32,8.7,4.1),
-  key(4.65,[-1.5,2.4,0],-.12,8.75,3.9),
-  key(7.2,[1.5,2.0,0],.2,9.4,4.4),
+  key(2.2,[-8.6,4.5,0],-.32,16.09,7.58),
+  key(4.65,[-3,4.8,0],-.12,16.19,7.21),
+  key(7.2,[3,4,0],.2,17.39,8.14),
 ]});
 function reaction(){
   let age=3,level=0;
@@ -47,8 +48,8 @@ export function createSteamScene({THREE,scene,audio,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes.find(s=>s.id==='steampower'),...STEAM_POSE,orbitGround:steamGround,renderScene:scene,intro:STEAM_INTRO});
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0xcfe7ed,fog:[48,120],hemisphere:[0xe7f6ff,0xb3bba2,2.05],sun:{color:0xffe6be,intensity:2.05,position:[-8,14,9]}});
-  const plant=createSteamPlant(THREE,scene,kit),model=createSteamModel(THREE,scene,kit);
-  const niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi);
+  const plant=createSteamPlant(THREE,scene,kit),model=createSteamModel(THREE,scene,kit,{scale:2,detail:true});
+  const niko=createNiko(THREE,scene,{x:-4.7,z:7.7}),lumi=createLumi(THREE,scene,kit,{x:-2.75,z:7.7});
   niko.object.position.y=.07;lumi.object.position.y=.07;niko.object.rotation.y=-.4;lumi.object.rotation.y=-.35;
   const sound=createStorySound(audio),react=Object.fromEntries(['steam-heat','steam-turbine','steam-generator','steam-condenser','niko','lumi'].map(id=>[id,reaction()]));
   const cue={'steam-heat':'steam','steam-turbine':'turbine','steam-generator':'generated','steam-condenser':'water',niko:'hello',lumi:'robot'};
