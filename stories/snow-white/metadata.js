@@ -18,6 +18,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'seven-dwarfs',
   title: 'The Seven Dwarfs',
   text: 'The little cottage belonged to seven dwarfs who worked together in a beautiful crystal mine. They dug, sorted sparkling gems, and filled their mining cart. When the workday ended, they prepared to go home, unaware of the surprise awaiting them.',
+}), Object.freeze({
+  id: 'cottage-dinner',
+  title: 'Dinner at the Cottage',
+  text: 'The seven dwarfs welcomed Snow White into their home. They shared a warm supper of soup and bread, and soon the little cottage was filled with laughter and dancing. Snow White was happy to have seven new friends.',
 })]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

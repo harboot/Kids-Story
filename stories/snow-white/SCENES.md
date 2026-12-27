@@ -32,7 +32,11 @@
 - `dwarfs.js`: tujuh desain asli (Oak, Pip, Flint, Moss, Berry, Pebble, Spark), proporsi dan kostum berbeda, rig humanoid bersama. Gunakan kembali karakter yang sama tanpa `mining` di pondok/perayaan/AR; kanal travel bisa berjalan, melambai, bekerja atau menari.
 - `crystal-mine.js`: lembah pegunungan, portal tambang tiga dimensi, kristal instanced, rel dan gerobak bergerak. Bukaan tambang di belakang orbit, area kerja rendah dan tersusun mengelilingi pusat kamera. Tujuh kurcaci sama-sama tokoh utama (pengecualian aturan ukuran karakter utama).
 - Akhir cinematic adalah para kurcaci bersiap pulang, pertemuan dengan Snow White dilanjutkan di scene 6.
+### Scene 6: Dinner at the Cottage (`cottage-dinner`)
+- Pondok asli dengan varian meja makan lebih lebar; tujuh kursi, tujuh mangkuk sup, roti dan teko. Lima kurcaci duduk dan makan menggunakan pose sendi `sit` dan `eat`; Moss dan Berry menari di sisi depan yang lapang. Setelah cinematic, klik instrumen untuk mengulang tarian.
+- Gunakan `dinner:true` hanya untuk kostum tanpa alat tambang beserta sendok dan pose makan; varian dasar Scene 4–5 tetap tidak berubah.
+- Kamera close-up pada sambutan, hidangan dan tarian; orbit cutaway tetap terbatas.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 6–10 dan penutup/AR.
+- Scene 7–10 dan penutup/AR.

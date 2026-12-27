@@ -54,7 +54,7 @@ function makeTool(THREE,kit,rig,spec){
   return g;
 }
 
-export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},mining=false}={}){
+export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},mining=false,dinner=false}={}){
   const object=addGroup(THREE,scene,spec.name,x,0,z,yaw);
   const rig=createHumanoidCharacter({version:1,id:spec.id,body:{height:spec.height,preset:spec.preset,headSize:1.34,legLength:.77,armLength:.87,handSize:1.12,handPose:'grip',footSize:1.12},
     skin:{color:spec.skin},face:{preset:spec.face,expression:'smile',eyeSize:1.13,noseShape:'button',noseSize:1.13,facialHair:spec.beard,facialHairColor:spec.hair,eyebrowColor:spec.hair},
@@ -91,16 +91,23 @@ export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},min
   mesh(box,c,-.18,-.071,.010,.13,.18,.12,hips);
   mesh(box,trim,-.18,.012,.072,.14,.045,.035,hips);
   const tool=mining?makeTool(THREE,kit,rig,spec):null;
-  const hit=createHitBox(THREE,object,{radius:.59,y:.79}),travel=createTravel({x,z,yaw},['walk','wave','work','dance']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle({rate:7});
+  const hit=createHitBox(THREE,object,{radius:.59,y:.79}),travel=createTravel({x,z,yaw},['walk','wave','work','dance','sit','eat']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle({rate:7});
+  const spoon=dinner?addGroup(THREE,rig.sockets.get('rightHand'),spec.name+' spoon',0,.02,.045):null;
+  if(spoon){
+    mesh(new THREE.CylinderGeometry(.014,.014,.18,8),matte(0xc9b187),0,.065,0,1,1,1,spoon);
+    mesh(round,matte(0xd7c6a2),0,.166,0,.034,.053,.016,spoon);
+    spoon.visible=false;
+  }
   const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:DWARFS.indexOf(spec)*.56});
   let time=0,reaction=4,amount=0,workBlend=0,phase=DWARFS.indexOf(spec)*.8;
   const dwarf={id:spec.id,object,hit,rig,travel,spec,tool,
     get activity(){return workBlend;},get busy(){return reaction<2.4;},
-    onTap(){reaction=0;sound(spec.role==='pick'||spec.role==='hammer'?'mine-tink':spec.role==='lantern'||spec.role==='signal'?'miner-call':'gem');},
+    onTap(){reaction=0;sound(dinner?'dishes':spec.role==='pick'||spec.role==='hammer'?'mine-tink':spec.role==='lantern'||spec.role==='signal'?'miner-call':'gem');},
     update(dt,{idleWork=0}={}){
       time+=dt;reaction+=dt;phase+=dt*4.5;
       const want=hold(reaction,[0,1.65],.72);amount+=Math.max(-dt*1.9,Math.min(dt*1.9,want-amount));
-      const w=mover.update(travel),walk=w*travel.walk,wave=Math.max(w*travel.wave,mining?0:amount),dance=w*travel.dance;
+      const w=mover.update(travel),walk=w*travel.walk,sit=dinner?w*travel.sit:0;
+      const wave=Math.max(w*travel.wave,mining?0:amount*(1-sit)),dance=w*travel.dance*(1-sit),eat=dinner?sit*Math.max(w*travel.eat,amount):0;
       const work=Math.max(mining?amount:0,w*travel.work,mining?idleWork:0)*(1-walk);
       workBlend+=Math.max(-dt*1.65,Math.min(dt*1.65,work-workBlend));
       rig.reset();object.position.y=walkPose(turn,stride.update(dt,walk),walk,{armFree:1-Math.max(wave,workBlend)});
@@ -115,13 +122,33 @@ export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},min
       }else{
         turn('rightShoulder',-a*(.83+.28*swing),0,-.36*a);turn('rightElbow',-.96*a);turn('leftShoulder',-.25*a,0,.28*a);
       }
+      if(dinner){
+        // The hip is lowered onto the padded chair, thighs forward, boots above the footrest.
+        for(const side of ['left','right']){
+          turn(side+'Hip',-1.48*sit);turn(side+'Knee',1.48*sit);
+        }
+        const seatHip=.60;
+        object.position.y+=(seatHip-rig.joints.get('hips').position.y)*sit;
+        const sip=(.5+.5*Math.sin(phase*.69));
+        turn('rightShoulder',-eat*(.65+.40*sip),0,-.12*eat);
+        turn('rightElbow',-eat*(.40+1.45*sip));
+        turn('leftShoulder',-.48*sit);turn('leftElbow',-.62*sit);
+        turn('head',.12*eat*(1-sip),0,.04*eat);
+        if(spoon){spoon.visible=sit>.7;spoon.rotation.x=-.25-.6*sip;}
+        // Dancing is a gentle alternating step, not just a floating root.
+        const step=Math.sin(phase*.9)*dance;
+        turn('leftHip',-.26*step);turn('rightHip',.26*step);
+        turn('leftKnee',.22*Math.max(0,step));turn('rightKnee',.22*Math.max(0,-step));
+        turn('leftShoulder',-.70*dance,0,.38*dance);turn('rightShoulder',-.70*dance,0,-.38*dance);
+        turn('leftElbow',-.75*dance-.19*step);turn('rightElbow',-.75*dance+.19*step);
+      }
       turn('head',.045*Math.sin(time*1.4),.11*Math.sin(time*.85),.035*Math.sin(time));
       if(wave>0)wavePose(turn,wave,phase,{side:'left',shoulder:-1.95});
       turn('chest',0,0,.12*dance*Math.sin(phase));object.position.y+=.065*dance*Math.abs(Math.sin(phase));
       if(tool)tool.rotation.x=-.16*a+.12*a*Math.sin(phase);
       face.update(dt,{expression:'smile',talking:wave>.25||spec.role==='signal'&&a>.35});
     },
-    reset(){time=amount=workBlend=0;phase=DWARFS.indexOf(spec)*.8;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;if(tool)tool.rotation.x=0;},
+    reset(){time=amount=workBlend=0;phase=DWARFS.indexOf(spec)*.8;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;if(tool)tool.rotation.x=0;if(spoon){spoon.visible=false;spoon.rotation.x=0;}},
   };
   return dwarf;
 }
