@@ -45,6 +45,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const between = (a, b) => a + random() * (b - a);
   const animated = [];
   const taps = []; // { id, object, hit, reaction, emitAt }
+  const plants = []; // kelp tufts and coral gardens, which a film camera can clear away
 
   // Water dome: vertex colours from deep blue at the horizon to bright water above.
   const domeGeometry = new THREE.SphereGeometry(60, 24, 12);
@@ -132,6 +133,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   for (let p = 0; p < 6; p++) {
     const a = p / 6 * TAU + .5, r = freeRadius(a, between(5, 7.2), 1.2);
     const patch = addGroup(THREE, scene, 'Coral garden', Math.sin(a) * r, 0, Math.cos(a) * r, a);
+    plants.push(patch);
     for (let k = 0; k < 4; k++) {
       const x = between(-.9, .9), z = between(-.6, .6);
       const coral = makers[(p + k) % 4](patch, coralColors[(p * 2 + k) % coralColors.length]);
@@ -160,6 +162,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
     const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
     kelpTufts.push(tuft);
+    plants.push(tuft);
     const sway = { boost: 0, clock: 0, tilt: 0 };
     kelpSways.push(sway);
     const stems = 2 + (i % 2);
@@ -168,7 +171,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
       const color = new THREE.Color(k % 2 ? 0x3fa25f : 0x2c8650), segments = 3 + (i % 3);
       for (let s = 0; s < segments; s++) {
         const joint = addGroup(THREE, parent, 'Kelp joint', 0, s ? .62 : 0, 0);
-        kelpParts.push({ joint, color, size: new THREE.Matrix4().makeScale(1 - s * .12, .75, 1 - s * .12) });
+        kelpParts.push({ joint, tuft, color, size: new THREE.Matrix4().makeScale(1 - s * .12, .75, 1 - s * .12) });
         animated.push({ object: joint, kind: 'kelp', phase: i * .8 + k * 1.7 + s * .5, sway });
         parent = joint;
       }
@@ -186,7 +189,8 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const kelpMatrix = new THREE.Matrix4();
   function placeKelp() {
     for (const tuft of kelpTufts) tuft.updateWorldMatrix(true, true);
-    kelpParts.forEach(({ joint, size }, i) => kelp.setMatrixAt(i, kelpMatrix.multiplyMatrices(joint.matrixWorld, size)));
+    kelpParts.forEach(({ joint, size, tuft }, i) => kelp.setMatrixAt(i,
+      tuft.visible ? kelpMatrix.multiplyMatrices(joint.matrixWorld, size) : kelpMatrix.makeScale(0, 0, 0)));
     kelp.instanceMatrix.needsUpdate = true;
   }
   placeKelp();
@@ -232,6 +236,22 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   return {
     bubbles,
     height: seaFloorHeight,
+    /**
+     * Hides the kelp and coral that would stand between a still camera and what it films
+     * (within `width` of the line from `eye` to `look`); `clearView()` brings them back.
+     */
+    clearView(eye = null, look = null, width = 1.5) {
+      for (const plant of plants) {
+        let near = false;
+        if (eye) {
+          const dx = eye[0] - look[0], dz = eye[2] - look[2], { x, z } = plant.position;
+          const u = Math.max(-.15, Math.min(1.1, ((x - look[0]) * dx + (z - look[2]) * dz) / (dx * dx + dz * dz || 1)));
+          near = Math.hypot(x - look[0] - dx * u, z - look[2] - dz * u) < width;
+        }
+        plant.visible = !near;
+      }
+      placeKelp();
+    },
     update(dt) {
       time += dt;
       const calm = reducedMotion() ? .3 : 1;

@@ -118,8 +118,10 @@ A trial on The Little Mermaid's first three scenes (user, 2026-12-27). These sce
 opening cinematic: they open still, and the cinematic button on the story card plays their
 film (`watch: createFilm(…)`, `core/story-watch.js`, directed in `*-watch.js`): the
 characters act the scene's text, which shows as subtitles (no voice). No time limit; put the
-story first; keep the camera calm (still shots, soft cuts, no orbiting). It never starts by
-itself and never moves to another scene: a Next scene button appears at its end. Tap
+story first; keep the camera calm (still shots, soft cuts, no orbiting) and close: shots are
+made for a phone held upright (about 3 to 6 units away), with both characters of a moment in
+view, turned to the camera and nothing in the way (user, 2026-12-28). It never starts by
+itself and never moves to another scene, and it adds no next-scene button. Tap
 cinematics in play stay as they are. Do not add it to other scenes or stories until the user
 says so.
 

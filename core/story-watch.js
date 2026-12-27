@@ -10,21 +10,29 @@ import { smooth } from './story-timeline.js';
  * true on the one step that passes `at` (a cue). `start` and `reset` set up and put back
  * what the film moves. `captionTimes` says when each sentence of the text appears.
  */
-export function createFilm({ duration, shots, captionTimes, act, start, reset }) {
-  let time = 0, playing = false;
+export function createFilm({ duration, shots, captionTimes, act, start, reset, onShot }) {
+  let time = 0, playing = false, shot = -1;
+  // `onShot(shot, eye)` is called at each cut, in the dark, with the farthest camera spot.
+  const cutTo = () => {
+    const i = shotIndex(shots, time);
+    if (i === shot || !onShot) return;
+    shot = i;
+    onShot(shots[i], shotPose(shots, shots[i].at, duration, 1.45).position);
+  };
   return {
     duration,
     shots: Object.freeze(shots),
     captionTimes: captionTimes && Object.freeze(captionTimes),
     get playing() { return playing; },
-    start() { time = 0; playing = true; start?.(); act(0, () => false); },
+    start() { time = 0; playing = true; shot = -1; start?.(); cutTo(); act(0, () => false); },
     update(dt) {
       if (!playing) return;
       const before = time;
       time += dt;
+      cutTo();
       act(time, at => before < at && time >= at);
     },
-    reset() { playing = false; time = 0; reset?.(); },
+    reset() { playing = false; time = 0; shot = -1; reset?.(); },
   };
 }
 
@@ -59,14 +67,20 @@ export const captionAt = (schedule, time) => schedule.reduce((text, entry) => (t
 /** Half the time of a soft cut: the picture dips to dark and comes back on the next shot. */
 export const CUT = .45;
 
+/** Which shot is on at `time`. */
+export function shotIndex(shots, time) {
+  let i = 0;
+  while (i + 1 < shots.length && time >= shots[i + 1].at) i++;
+  return i;
+}
+
 /**
  * The camera of a film at `time`. A shot is { at, look, angle, distance, height, push }:
  * it stands still but for moving `push` (a fraction) closer over the whole shot. `scale`
  * steps the camera back in portrait; `end` is when the last shot ends.
  */
 export function shotPose(shots, time, end, scale = 1, still = false) {
-  let i = 0;
-  while (i + 1 < shots.length && time >= shots[i + 1].at) i++;
+  const i = shotIndex(shots, time);
   const { at, look, angle, distance, height, push = .08 } = shots[i];
   const u = Math.max(0, Math.min(1, (time - at) / ((shots[i + 1]?.at ?? end) - at)));
   const near = scale * (1 - (still ? 0 : push * u * u * (3 - 2 * u)));

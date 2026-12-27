@@ -90,7 +90,7 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     },
   };
   const mermaidTargets = [heroTarget, ...sisters];
-  const film = createUnderTheSeaFilm({ hero, sisters, scene, creature, sound });
+  const film = createUnderTheSeaFilm({ hero, sisters, sea, creatures: creatures.creatures, sound });
 
   return Object.assign(template.complete({
     tapTargets: [
