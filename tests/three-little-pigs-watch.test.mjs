@@ -11,4 +11,6 @@ checkFilms(story, {
   straw: { ground: (x, z) => (Math.hypot(x - house.x, z - house.z) < 3.2 ? house.height + house.roofHeight : 0), hero: 'Pip' },
   sticks: { ground: (x, z) => (Math.abs(x - STICKS_LAYOUT.house.x) < 3 && Math.abs(z - STICKS_LAYOUT.house.z) < 2.8 ? STICKS_LAYOUT.house.height + 2 : 0), hero: 'Pod' },
   bricks: { ground: (x, z) => (Math.abs(x - BRICKS_LAYOUT.house.x) < 4.5 && z < BRICKS_LAYOUT.house.z + 3 ? 7 : 0), hero: 'Pip' },
-}, { characters: ['Mother Pig', 'Pip', 'Pod', 'Penny'] });
+  huff: { ground: (x, z) => (Math.hypot(x - house.x, z - house.z) < 3.2 ? house.height + house.roofHeight : 0), hero: 'Wolfie' },
+  puff: { ground: (x, z) => (Math.abs(x - STICKS_LAYOUT.house.x) < 3 && Math.abs(z - STICKS_LAYOUT.house.z) < 2.8 ? STICKS_LAYOUT.house.height + 2 : 0), hero: 'Wolfie' },
+}, { characters: ['Mother Pig', 'Pip', 'Pod', 'Penny', 'Wolfie'] });

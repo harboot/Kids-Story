@@ -188,6 +188,7 @@ export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, re
   let level = 0, from = 0, to = 0, puffClock = 0;
   // Wobble: a tap on the standing house, or the wind straining it before it falls.
   let shake = 0, shakePhase = 0, strain = -1;
+  let lean = 0; // how far the wind pushes it over; eased out as it falls, so it never snaps upright
   const base = root.rotation.clone();
   const wobble = createTapReaction({ duration: 2.2, variations: 1,
     apply(t) { shake = smooth(t / .12) * (1 - smooth((t - .2) / .8)) * .07; },
@@ -208,8 +209,7 @@ export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, re
     heap.scale.setScalar(Math.max(hf, .01));
     for (const extra of extras) extra.visible = level < .1;
     // Rocking about the base: a gentle phase clock, its size eased in and out.
-    const lean = strain >= 0 ? smooth(strain / .9) * .16 : 0;
-    const w = (shake * Math.sin(shakePhase) + lean * (.6 + .4 * Math.sin(shakePhase * 1.3))) * calm * (1 - rf);
+    const w = (shake * Math.sin(shakePhase) + lean) * calm * (1 - rf);
     root.rotation.set(base.x + w * fz, base.y, base.z - w * fx);
     roof.position.y += Math.abs(w) * 1.2;
   };
@@ -221,7 +221,7 @@ export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, re
     blowDown() { if (to === 0 && !reaction.active && strain < 0) { strain = 0; wobble.reset(); shake = 0; } },
     /** Story actions (the openings): put the house at a level straight away, 0 standing
      *  to 1 down (a build is the level running from 1 to 0), with no wobble or strain. */
-    setLevel(value) { reaction.reset(); wobble.reset(); shake = 0; strain = -1; level = from = to = Math.max(0, Math.min(1, value)); draw(); },
+    setLevel(value) { reaction.reset(); wobble.reset(); shake = 0; lean = 0; strain = -1; level = from = to = Math.max(0, Math.min(1, value)); draw(); },
     onTap() {
       if (reaction.active || strain >= 0) return;
       if (to) { start(0); sound(sounds[1]); return; }
@@ -236,12 +236,13 @@ export function makeCollapsible({ THREE, root, body, roof, heap, bits, sound, re
         strain += dt;
         if (strain >= .9) { strain = -1; start(1); sound(sounds[0]); }
       }
+      lean = strain >= 0 ? smooth(strain / .9) * .16 * (.6 + .4 * Math.sin(shakePhase * 1.3)) : lean * Math.exp(-dt * 8);
       puffClock -= dt;
       if (bits && (shake > .03 || strain >= 0) && puffClock <= 0) { puffClock = .2; bits.emit(root.localToWorld(at.set((Math.random() - .5) * size, height + .3, (Math.random() - .5) * size)), 2, size * .5, .6); }
       draw();
       if (bits && level !== before && puffClock <= 0) { puffClock = .12; bits.emit(root.localToWorld(at.set((Math.random() - .5) * size + fx * .5, height * .6, (Math.random() - .5) * size + fz * .5)), reducedMotion() ? 2 : 5, size * .6, 1.6); }
     },
-    reset() { reaction.reset(); wobble.reset(); shake = 0; strain = -1; level = from = to = 0; draw(); },
+    reset() { reaction.reset(); wobble.reset(); shake = 0; lean = 0; strain = -1; level = from = to = 0; draw(); },
   };
 }
 

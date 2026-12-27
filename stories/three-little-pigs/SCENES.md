@@ -1,6 +1,6 @@
 # The Three Little Pigs: catatan kode
 
-Urutan scene, judul, dan teks kartu ada di `metadata.js`; scene 1 sampai 4 memakai film mode Tonton di `*-watch.js` (`docs/WATCH.md`), scene 5 sampai 10 masih pembukaan (`*_STEPS` tiap scene); klik cerita di `*_CINEMATIC`.
+Urutan scene, judul, dan teks kartu ada di `metadata.js`; scene 1 sampai 6 memakai film mode Tonton di `*-watch.js` (`docs/WATCH.md`), scene 7 sampai 10 masih pembukaan (`*_STEPS` tiap scene); klik cerita di `*_CINEMATIC`.
 
 ## Aturan
 
@@ -23,7 +23,7 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; scene 1 sampai 4 memak
 
 - Rumah selalu solid dari luar; dinding memudar (`fading-walls.js`) tidak dipakai scene mana pun.
 - Rumah jerami dan ranting hanya roboh oleh tiupan Wolfie. Klik saat berdiri hanya menggoyangkannya; klik tumpukannya mengembalikannya. `setLevel()` mengatur roboh atau berdiri, `setBuilt` untuk adegan membangun.
-- Scene 5 dan 6: rumah roboh di pembukaan dan tetap roboh sampai pembukaan selesai, lalu langsung berdiri lagi saat bermain dimulai (keputusan pengguna).
+- Scene 5 dan 6: rumah roboh di film Tonton dan tetap roboh sampai film selesai, lalu langsung berdiri lagi saat bermain (keputusan pengguna).
 - Mengetuk pintu hanya dengan suara, tanpa gelembung kata (keputusan pengguna).
 - `createBrickHouse`: `finished` (rumah jadi), `openingDoor` (scene 7), `cutaway` (scene 9 dan 10: dinding depan, pintu, dan jendelanya hanya garis). Cerobongnya harus cukup lebar untuk Wolfie.
 - Scene 9 dan 10: obor berdiri di samping rumah supaya tidak menghalangi pandangan ke dalam. Interior ada di `interior.js`; pilihan `dining` untuk scene 10.

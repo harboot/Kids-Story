@@ -4,7 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
-import { DOOR, PUFF_BLOW, PUFF_BLOW_CINEMATIC, PUFF_INTRO, PUFF_LAYOUT as P, PUFF_STEPS as S } from '../stories/three-little-pigs/puff-scene.js';
+import { DOOR, PUFF_BLOW, PUFF_BLOW_CINEMATIC, PUFF_LAYOUT as P } from '../stories/three-little-pigs/puff-scene.js';
+import { PUFF_FILM, PUFF_STEPS as S } from '../stories/three-little-pigs/puff-watch.js';
 
 // Scene 6 tells its story (cinematic plan v2, user decisions): Pod and Pip are seen
 // inside only at the windows; Wolfie walks up, knocks, steps back and blows the stick
@@ -27,55 +28,33 @@ const parts = scene => {
   };
 };
 
-test('scene 6 opening: pigs at the windows, Wolfie knocks and blows the house down; it stays down to the end, then stands for play', () => {
-  const { loader, scene, cues, clear } = build();
-  const { wolfie, house, heapPigs, windowPigs } = parts(scene);
-  assert.ok(PUFF_INTRO.duration <= 14 && S.settle <= PUFF_INTRO.duration);
-  run(scene, 1);
+test('scene 6 film: pigs at the windows, Wolfie knocks and blows the house down, two pigs squeal in the sticks', () => {
+  const { loader, scene, cues } = build();
+  const { wolfie, heapPigs, windowPigs } = parts(scene);
+  scene.watch.start();
+  let time = 0;
+  const until = when => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  until(1);
   assert.ok(windowPigs.every(pig => pig.visible), 'Pod and Pip peek out of the windows');
   assert.ok(heapPigs.every(pig => !pig.visible));
   assert.ok(!near(wolfie.object, P.wolfie, 3), 'Wolfie starts away down the footpath');
-  run(scene, (S.knock[0] + S.knock[1]) / 2 - 1);
+  until(S.knock[0] + 2);
   assert.ok(near(wolfie.object, DOOR, .1), 'Wolfie knocks at the door');
   assert.ok(wolfie.object.getObjectByName('rightShoulder').rotation.x < -.8, 'his fist is up');
   assert.ok(cues().includes(SOUNDS.knock), 'tok tok tok');
-  run(scene, S.blow + 4 - (S.knock[0] + S.knock[1]) / 2);
+  until(PUFF_FILM.help);
   assert.ok(near(wolfie.object, P.wolfie, .02), 'back on his spot to blow');
   assert.ok(heapPigs.every(pig => pig.visible), 'the house is down, two pigs squeal in the sticks');
   assert.ok(windowPigs.every(pig => !pig.visible));
-  run(scene, S.settle - S.blow - 4 - .2);
-  assert.ok(heapPigs.every(pig => pig.visible), 'it stays down to the end of the opening');
-  run(scene, .4);
-  assert.ok(heapPigs.every(pig => !pig.visible), 'when play starts the house stands again');
-  assert.ok(windowPigs.every(pig => pig.visible), 'the pigs back at the windows');
-  const first = new Set(cues());
   scene.reset();
-  clear();
-  run(scene, .1);
-  assert.ok(!near(wolfie.object, P.wolfie, 3), 'a reset (the replay button) plays the opening again');
-  run(scene, S.settle + .5);
-  for (const cue of first) assert.ok(cues().includes(cue), 'with the same sounds');
-  loader.unload();
-});
-
-test('scene 6 opening is calm: no joint, and Wolfie himself, turns more than 0.13 rad a frame', () => {
-  const { loader, scene } = build();
-  const { wolfie } = parts(scene);
-  const joints = [wolfie.object];
-  wolfie.object.traverse(node => { if (/Shoulder|Elbow|Hip|Knee|spine|chest|head/.test(node.name)) joints.push(node); });
-  scene.update(1 / 60);
-  const last = joints.map(j => j.quaternion.clone());
-  let worst = 0;
-  for (let i = 0; i < (S.settle + .5) * 60; i++) { scene.update(1 / 60); joints.forEach((j, k) => { worst = Math.max(worst, j.quaternion.angleTo(last[k])); last[k].copy(j.quaternion); }); }
-  assert.ok(worst < .13, `worst step ${worst.toFixed(3)}`);
+  assert.ok(heapPigs.every(pig => !pig.visible), 'after the film the house stands again');
   loader.unload();
 });
 
 test('scene 6 story tap: while the house stands, a tap on Wolfie is his big blow with a camera moment; the heap rebuilds it', () => {
   const { loader, scene } = build();
   const { wolfie, house, heapPigs } = parts(scene);
-  assert.equal(wolfie.cinematic(), null, 'not during the opening');
-  run(scene, S.settle + .5);
+  run(scene, .5);
   assert.equal(wolfie.cinematic(), PUFF_BLOW_CINEMATIC);
   assert.ok(PUFF_BLOW_CINEMATIC.fromPose && PUFF_BLOW_CINEMATIC.keys.every(k => k.t > 0 && k.t < PUFF_BLOW_CINEMATIC.duration));
   wolfie.onTap({});
