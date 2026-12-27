@@ -99,3 +99,5 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - `reading.js` dan `ar-adapter.js`.
 - `ar-model.js` (`dressRapunzel`): mengganti bagian yang terlihat dari Rapunzel cerita dengan permukaan halus (sekitar 185 ribu segitiga) di sendi yang sama, jadi semua pose `characters.js` tetap berlaku. Scene cerita tetap memakai model sederhana.
 - Satu mesh per sendi, warna per titik. Mata, alis, dan mulut punya grup sendiri; `face.move` membuatnya berkedip, melirik, dan bernyanyi.
+
+- Coloring pada penutup saja, mengikuti `docs/COLORING.md`. Model asli Rapunzel dan mata tetap; kepang panjang memakai geometri plait AR sebagai mesh biasa (bukan instanced) yang tersusun di sisi badan agar bisa diwarnai dari depan. Play di lapangan menara scene 2 (karena Rapunzel masih bayi di scene 1), dengan hewan dan properti asli, animasi melambai/bernyanyi dan berputar, kepang ikut terangkat, shadow hanya Rapunzel. Tidak mengubah scene cerita maupun AR.

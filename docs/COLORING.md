@@ -3,7 +3,8 @@
 Shared feature for stories that opt in (user, 2026-12-27). Reference adapters:
 Little Mermaid (single swimming character), Three Little Pigs (three land characters),
 Pinocchio (single character in an interior), Jack and the Beanstalk (single character
-with a clear outdoor orbit). Do not copy the screen or renderer.
+with a clear outdoor orbit), Rapunzel (a long paintable braid with animated joints).
+Do not copy the screen or renderer.
 
 ## User experience (same for every story)
 
