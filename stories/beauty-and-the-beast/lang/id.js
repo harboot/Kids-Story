@@ -48,5 +48,17 @@ export default {
     "“Ya.” Belle melambaikan tangan saat Ayah pulang.",
     "Si Buruk Rupa membungkuk lalu mengantar Belle masuk."
   ]
+  },'the-enchanted-castle':{
+  "title": "Kastil Ajaib",
+  "text": "Belle menjelajahi aula tempat sebuah kapal kecil berlayar di udara dan bunga kuningan mekar menyambutnya. Kastil itu penuh kejutan.",
+  "narration": [
+    "Belle menyusuri karpet bergaris menuju aula yang tinggi.",
+    "Kapal kecil bergoyang pelan di atas dudukannya.",
+    "Kapal itu berlayar tinggi di udara!",
+    "Belle melambai. Haluan kapal pun menunduk.",
+    "Di seberang aula, kuncup kuningan mulai bergerak.",
+    "Kelopak bunga itu terbuka satu per satu. Belle tertawa.",
+    "“Masih ada lagi,” kata si Buruk Rupa sambil membungkuk."
+  ]
 }},
 };
