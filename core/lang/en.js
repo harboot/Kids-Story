@@ -25,6 +25,8 @@ export default Object.freeze({
   'scene.failed': 'This scene could not be opened.',
   'story.opening': 'Opening the story…',
   'story.failed': 'The story could not be loaded. Reload the page to try again.',
+  'watch.start': 'Watch',
+  'watch.stop': 'Stop',
   'story.replay': 'Play cinematic again',
   'story.hide': 'Hide story',
   'story.show': 'Show story',

@@ -7,6 +7,7 @@ import { CREATURE_LAYOUT } from './sea-creatures.js';
 import { createSeaCreatures } from './sea-creatures.js';
 import { createMermaids, MERMAIDS } from './mermaids.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { composeWatchPlan, createCues, restKey } from '../../core/story-watch.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
@@ -60,6 +61,18 @@ export const UNDER_THE_SEA_INTRO = Object.freeze({
     { t: 7.4, look: [0, 1.3, 0], angle: -3.4, distance: 7.4, height: 4.2 }, // turning round the sea life
   ]),
 });
+
+// Watch mode: the opening, then she leads the big swim (the story tap's), then she and
+// her sisters greet the viewer up close.
+export const UNDER_THE_SEA_WATCH = composeWatchPlan(26, [
+  { keys: UNDER_THE_SEA_INTRO.keys },
+  { keys: [restKey(UNDER_THE_SEA_POSE, 10)] },
+  { at: 10.5, keys: PLAY_CINEMATIC.keys, absolute: true },
+  { keys: [
+    { t: 19.6, look: HERO_FACE, angle: 0, distance: 3, height: .5 },
+    { t: 23, look: [0, 2.3, 0], angle: .45, distance: 5.2, height: 1.2 },
+  ], absolute: true },
+]);
 
 // The light and the sea floor of this scene, also the stage of the coloring page (coloring.js).
 export const lightSea = (THREE, scene) => setupSceneLighting(THREE, scene, {
@@ -148,8 +161,13 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
     },
   };
   const mermaidTargets = [heroTarget, ...sisters];
+  const cues = createCues([
+    [10.5, () => { swimNext = true; heroTarget.onTap(); }], // the swim round the garden
+    [19.6, () => hero.onTap()],
+    [21.4, () => { for (const sister of sisters) sister.onTap(); }],
+  ]);
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [
       ...mermaidTargets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
       ...creatures.tapTargets,
@@ -165,5 +183,5 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
       for (const mermaid of mermaids) mermaid.update(dt, time);
     },
     reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); opening.reset(); playing.reset(); },
-  });
+  }), { watch: { plan: UNDER_THE_SEA_WATCH, ...cues } });
 }

@@ -24,6 +24,7 @@ import { recentStory, rememberStory, visibleStoryIds } from './story-preloader.j
 import { createDisplayRecovery } from './display-recovery.js';
 import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { sceneText, storyText } from './story-text.js';
+import { captionAt, captionSchedule } from './story-watch.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -95,6 +96,49 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   let orbit = null, active = null, story = null, storyId = null, loading = null;
 
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
+  // Watch mode (core/story-watch.js): { clock, captions, advancing } while the story plays by itself.
+  const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
+  let watching = null;
+  function labelWatch() {
+    watchButton.hidden = !watching && (!active?.watch || Boolean(drone));
+    const label = t(watching ? 'watch.stop' : 'watch.start');
+    watchButton.textContent = `${watching ? '■' : '▶'} ${label}`;
+    watchButton.setAttribute('aria-label', label);
+  }
+  /** Leaves Watch mode; `replay` starts the scene's ordinary opening again. */
+  function stopWatching(replay) {
+    if (!watching) return;
+    watching = null;
+    root.removeAttribute('data-watch');
+    watchCaption.hidden = true;
+    watchCaption.textContent = '';
+    labelWatch();
+    if (replay) playIntro();
+  }
+  watchButton.addEventListener('click', () => {
+    audio.unlock();
+    if (fade.active || picker.open || ar.busy || root.dataset.state !== 'playing') return;
+    if (watching) { stopWatching(true); return; }
+    if (!active?.watch || drone) return;
+    watching = { clock: 0, captions: [], advancing: false };
+    root.setAttribute('data-watch', '');
+    watchCaption.hidden = false;
+    labelWatch();
+    taps.cancel();
+    playIntro();
+  });
+  function updateWatch(dt) {
+    if (!watching || watching.advancing || !active.watch) return;
+    watching.clock += dt;
+    active.watch.update(dt);
+    const caption = captionAt(watching.captions, watching.clock);
+    if (watchCaption.textContent !== caption) watchCaption.textContent = caption;
+    if (watching.clock < active.watch.plan.duration) return;
+    const following = story.scenes[manager.index + 1]?.id;
+    if (story.watchScenes?.includes(following) && manager.navigate(1)) watching.advancing = true;
+    else stopWatching(false); // the last one: it rests on its normal view
+  }
+
   let arSupported = false, arStatusTimer, arModels = {}, arText = {}, arId = null; // `arId`: the scene whose model AR shows
   // A story with a model per scene words each one by its scene id.
   const arWords = () => {
@@ -387,6 +431,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
       readingPanel.hidden = !scene?.reading;
+      if (!scene?.watch) stopWatching(false);
+      labelWatch();
       if (!scene) { syncPlayback(); return; }
       audio.setScore(scene.music ?? null);
       focus.stop();
@@ -440,7 +486,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => root.dataset.state === 'playing' && !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => root.dataset.state === 'playing' && !watching && !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
     runAction(target, hit) {
       loop.boost();
       audio.unlock();
@@ -459,7 +505,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       const point = tapPoint(hit);
       focusOn(point, sizeOf(target.object, point), react);
     },
-    onPan(dx, dy) { loop.boost(); intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
+    onPan(dx, dy) { if (watching) return; loop.boost(); intro.hurry(); moment.hurry(); focus.release(); orbit?.drag(dx, canvas.clientWidth, dy, canvas.clientHeight); },
     // A tap on anything else in the scene (a tree, a house, the ground) still moves the
     // camera toward it, as for a tap target, only without a reaction.
     onMiss(tap) {
@@ -516,6 +562,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const turned = orbit?.update(dt), flying = intro.update(dt), moving = moment.update(dt), focusing = focus.update(dt);
     const guided = Boolean(orbit?.home) && guide.update(dt, intro.active || moment.active, orbit.atHome);
     if (turned || flying || moving || focusing || guided) poseCamera();
+    updateWatch(dt);
     active?.update?.(dt);
     if (active?.ambient) {
       const listening = !document.hidden && !menuOpen() && root.dataset.state === 'playing';
@@ -546,13 +593,14 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       playing: root.dataset.state === 'playing', visible: !document.hidden && !pageSuspended,
       menu: menuOpen(), ar: ar.busy, lost: display.lost, scene: Boolean(active),
       reading: active?.reading, transition: fade.active,
-      busy: boosted || intro.active || moment.active || focus.active || orbit?.moving || (orbit?.home && guide.level > 0),
+      busy: boosted || Boolean(watching) || intro.active || moment.active || focus.active || orbit?.moving || (orbit?.home && guide.level > 0),
     }),
     frame, onPause: () => { meter.reset(); view.resetGraphicsSamples(); },
   });
 
   async function openStory(id, sceneId = null) {
     if (ar.busy || !Object.hasOwn(stories, id)) return false;
+    stopWatching(false);
     preloader?.pause();
     picker.close();
     if (id === storyId && root.dataset.state === 'playing' && (!sceneId || active?.id === sceneId)) { syncPlayback(); return true; }
@@ -626,6 +674,13 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     if (active?.reading) return;
     loop.boost();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
+    const watch = watching && active?.watch;
+    intro.setIntro(watch ? watch.plan : active?.config.intro);
+    if (watch) {
+      watch.start();
+      Object.assign(watching, { clock: 0, advancing: false, captions: captionSchedule(sceneText(story, active).text, watch.plan.duration) });
+      watchCaption.textContent = captionAt(watching.captions, 0);
+    }
     if (drone || reducedMotion()) { intro.stop(); poseCamera(); return; }
     orbit?.reset();
     intro.play();
@@ -663,6 +718,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   onLanguageChange(() => {
     translatePage(root);
     labelCardToggle();
+    labelWatch();
+    if (watching && active?.watch) watching.captions = captionSchedule(sceneText(story, active).text, active.watch.plan.duration);
     if (picker.open) gallery.render();
     showWords();
   });
@@ -670,6 +727,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   labelCardToggle();
   function openPicker() {
     if (ar.busy || picker.open) return;
+    stopWatching(false);
     pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     picker.dataset.purpose = purpose;
@@ -750,6 +808,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(-1); });
   next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
   addEventListener('keydown', event => {
+    if (watching) { if (event.key === 'Escape') stopWatching(true); return; }
     if (root.dataset.state !== 'playing' || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

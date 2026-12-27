@@ -24,6 +24,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .hud-button[hidden] { display: none; }
 .hud-button:hover { background: #fff; }
 #sound .sound-icon { display: block; margin: auto; }
+
+/* Watch mode (core/story-watch.js): the story plays by itself, its text as subtitles. */
+#watch-story { width: auto; padding: 0 18px; border-radius: 24px; font: 700 17px/1 "Trebuchet MS", system-ui, sans-serif; white-space: nowrap; }
+#story:not([data-state="playing"]) #watch-story, #story:not([data-state="playing"]) #watch-caption { display: none; }
+#story[data-watch] :is(#story-card, #scene-navigation, #enter-ar, #enter-coloring, #choose-story) { display: none; }
+#watch-caption { position: absolute; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: max-content; max-width: min(720px, calc(100% - 28px)); margin: 0; padding: 10px 18px; border-radius: 18px; text-align: center;
+  background: #06263dcc; color: #fff; font-size: clamp(16px, 2.2vw, 22px); line-height: 1.4; pointer-events: none; }
+#watch-caption:empty, #watch-caption[hidden] { display: none; }
+/* Portrait: the top row is full, so the Watch button stands under it. */
+@media (orientation: portrait) {
+  #watch-story { position: absolute; top: calc(70px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); }
+}
 #sound .sound-muted, #sound[aria-pressed="true"] .sound-waves { display: none; }
 #sound[aria-pressed="true"] .sound-muted { display: inline; }
 #scene-position { min-width: 64px; padding: 8px 12px; border-radius: 24px; text-align: center; background: var(--surface);
