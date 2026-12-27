@@ -1,7 +1,7 @@
 // The Little Mermaid's coloring page, opened from The Complete Story (user, 2026-12-27): only
 // she is painted, not the sea or the fish. Play shows the same model (built fine, as in AR)
 // in the child's colors in the sea of scene 1, with her idle swim and her spin and cheer.
-import { tapNearest } from '../../core/coloring/stage-taps.js';
+import { pickStageTap } from '../../core/coloring/stage-taps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { rgb } from './sculpt.js';
@@ -58,9 +58,10 @@ export function createLittleMermaidColoring({ THREE, reducedMotion = () => false
       return { target: [HERO.x, HERO.y - .28, HERO.z], rise: 1.5, fov: 32, width: 2.3, height: 4.3 };
     },
     /** What the finger touches acts; anywhere else, she does. Returns its id. */
-    tap(raycaster) {
-      return tapNearest(raycaster, [{ id: hero.id, hitArea: hero.hit, onTap: act }, ...creatures.tapTargets, ...sea.tapTargets], act);
+    pick(raycaster) {
+      return pickStageTap(raycaster, [{ id: hero.id, hitArea: hero.hit, onTap: act }, ...creatures.tapTargets, ...sea.tapTargets], act);
     },
+    tap(raycaster) { const picked = this.pick(raycaster); picked.react(); return picked.id; },
     update(dt) {
       time += dt;
       untilAction -= dt;

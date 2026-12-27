@@ -7,6 +7,7 @@ import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
 import { paintColor } from '../core/coloring/paint.js';
 import { fitPage } from '../core/coloring/coloring-screen.js';
+import { measureScene } from './helpers/story-checks.mjs';
 
 const content = createThreePigsColoring({ THREE }), figure = readFigure(THREE, content.figure, content), page = drawPage(figure, content.page.height);
 const third = (value, i) => { // pixels of a part in the top, middle or bottom third: one pig each
@@ -61,16 +62,36 @@ test('Play wears each color where it was painted, on the farm of scene 1 with it
 
   const scene = new THREE.Scene();
   scene.add(content.object);
+  assert.equal(content.figure.getObjectByName('Coloring pip shadow'), undefined, 'no shadow on the drawing');
   const { target } = content.stage(scene);
   assert.equal(scene.getObjectByName('Mother Pig'), undefined);
   assert.ok(scene.getObjectByName('Farm ground') && scene.fog);
+  const budget = measureScene(scene);
+  assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
+  const meadow = scene.getObjectByName('Coloring farm meadow');
+  for (const name of ['Coloring grass tufts', 'Coloring wildflowers', 'Coloring tall grass']) {
+    let instances = 0;
+    meadow.getObjectByName(name).traverse(n => { if (n.isInstancedMesh) instances += n.count; });
+    assert.ok(instances > 40, name);
+  }
+  for (const kind of COLORING_PIGS) {
+    const shadow = scene.getObjectByName('Coloring ' + kind + ' shadow');
+    assert.ok(shadow.material.transparent && !shadow.material.depthWrite && shadow.position.y > 0, kind);
+    assert.ok(shadow.material.opacity > .5);
+  }
   for (let i = 0; i < 200; i++) content.update(.05);
   scene.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
   COLORING_PIGS.forEach((kind, i) => {
     const at = scene.getObjectByName(`${kind} hit area`).getWorldPosition(new THREE.Vector3());
     ray.set(at.clone().setZ(at.z + 3), new THREE.Vector3(0, 0, -1));
+    const picked = content.pick(ray);
+    assert.equal(picked.id, kind);
+    assert.ok(new THREE.Vector3(...picked.point).distanceTo(at) < .01, 'focuses the chosen pig');
+    picked.react();
     assert.equal(content.tap(ray), kind);
+    const shadow = scene.getObjectByName('Coloring ' + kind + ' shadow');
+    assert.ok(Math.abs(shadow.position.x - at.x) < .2 && Math.abs(shadow.position.z - at.z) < .2, 'shadow follows the pig');
     assert.ok(Math.abs(at.x - (i - 1) * 1.05) < .2 && Math.abs(at.z - target[2]) < .4, 'side by side');
   });
   ray.set(new THREE.Vector3(0, 60, 0), new THREE.Vector3(0, 1, 0));
