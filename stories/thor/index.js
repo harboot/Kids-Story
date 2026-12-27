@@ -1,5 +1,6 @@
 import { createReadingScene } from '../../core/story-reading.js';
 import { createThorAR } from './ar-adapter.js';
+import { createThorColoring } from './coloring.js';
 import { metadata } from './metadata.js';
 import { reading } from './reading.js';
 import { createBrideScene } from './bride-scene.js';
@@ -18,6 +19,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createThorAR },
+  coloring: { 'full-story': createThorColoring },
   arText: { character: 'Thor', place: 'Place Thor' },
   load() {
     return { sceneFactories: [
