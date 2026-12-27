@@ -9,4 +9,5 @@ import { createLibraryScene } from './library-scene.js';
 import { createWinterScene } from './winter-scene.js';
 import { createDanceScene } from './dance-scene.js';
 import { createPetalScene } from './petal-scene.js';
-export default {...metadata,translations:{id},load(){return{sceneFactories:[{id:'belles-village',build:createVillageScene},{id:'lost-in-the-forest',build:createForestScene},{id:'the-forbidden-rose',build:createRoseScene},{id:'belle-meets-the-beast',build:createMeetingScene},{id:'the-enchanted-castle',build:createEnchantedScene},{id:'a-growing-friendship',build:createLibraryScene},{id:'a-day-together',build:createWinterScene},{id:'the-royal-dance',build:createDanceScene},{id:'the-last-petal',build:createPetalScene}]};}};
+import { createFinaleScene } from './finale-scene.js';
+export default {...metadata,translations:{id},load(){return{sceneFactories:[{id:'belles-village',build:createVillageScene},{id:'lost-in-the-forest',build:createForestScene},{id:'the-forbidden-rose',build:createRoseScene},{id:'belle-meets-the-beast',build:createMeetingScene},{id:'the-enchanted-castle',build:createEnchantedScene},{id:'a-growing-friendship',build:createLibraryScene},{id:'a-day-together',build:createWinterScene},{id:'the-royal-dance',build:createDanceScene},{id:'the-last-petal',build:createPetalScene},{id:'the-broken-spell',build:createFinaleScene}]};}};

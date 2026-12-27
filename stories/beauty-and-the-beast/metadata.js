@@ -106,5 +106,17 @@ export const scenes=Object.freeze([Object.freeze({
     "The last red petal slipped away.",
     "“I love you,” Belle said. A golden light appeared."
   ]
+}),Object.freeze({id:'the-broken-spell',
+  "title": "The Broken Spell",
+  "text": "A golden glow lifted the spell. In place of the Beast stood a prince with the same kind eyes. Belle and the prince filled the castle with friends and stories.",
+  "narration": [
+    "Golden sparks swirled around the Beast.",
+    "He stood tall as light wrapped around him.",
+    "When the light faded, a prince stood there.",
+    "Belle knew those eyes. “It’s you!”",
+    "“You saw a friend in me and broke the spell.”",
+    "Sunshine poured through the castle windows.",
+    "Together they opened the garden to all and lived happily ever after."
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

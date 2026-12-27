@@ -108,5 +108,17 @@ export default {
     "Kelopak merah terakhir pun jatuh.",
     "“Aku mencintaimu,” kata Belle. Cahaya keemasan muncul."
   ]
+  },'the-broken-spell':{
+  "title": "Kutukan Terpatahkan",
+  "text": "Cahaya keemasan mematahkan kutukan. Si Buruk Rupa berubah menjadi pangeran dengan tatapan lembut yang sama. Belle dan pangeran mengisi kastil dengan sahabat dan cerita.",
+  "narration": [
+    "Percikan emas berputar mengelilingi si Buruk Rupa.",
+    "Ia berdiri tegak dalam selubung cahaya.",
+    "Saat cahaya memudar, tampak seorang pangeran.",
+    "Belle mengenali tatapannya. “Ini kau!”",
+    "“Kau menerimaku sebagai sahabat dan mematahkan kutukan.”",
+    "Sinar matahari membanjiri jendela kastil.",
+    "Mereka membuka taman untuk semua orang dan hidup bahagia selamanya."
+  ]
 }},
 };
