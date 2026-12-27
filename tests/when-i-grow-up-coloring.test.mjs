@@ -11,6 +11,7 @@ import { COLORING_PARTS as ROBOT_PARTS, createRobotColoring } from '../stories/w
 import { COLORING_PARTS as PIZZA_PARTS, createPizzaColoring } from '../stories/when-i-grow-up/coloring-pizza.js';
 import { COLORING_PARTS as TRACTOR_PARTS, createTractorColoring } from '../stories/when-i-grow-up/coloring-tractor.js';
 import { COLORING_PARTS as ROCKET_PARTS, createRocketColoring } from '../stories/when-i-grow-up/coloring-rocket.js';
+import { COLORING_FLIGHT, COLORING_PARTS as BOARD_PARTS, createBoardColoring } from '../stories/when-i-grow-up/coloring-board.js';
 import { createColoringScreen } from '../core/coloring/coloring-screen.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
@@ -20,9 +21,9 @@ import { measureScene } from './helpers/story-checks.mjs';
 const content = createFireTruckColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
 const page = drawPage(figure, content.page.height), painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
 
-test('When I Grow Up offers a drawing in every scene but the classroom', () => {
-  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder', 'it-engineer', 'chef', 'farmer', 'astronaut']);
-  assert.deepEqual(story.scenes.map(scene => scene.id).filter(id => id !== 'teacher'), Object.keys(story.coloring));
+test('When I Grow Up offers a drawing in every scene', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder', 'it-engineer', 'chef', 'farmer', 'teacher', 'astronaut']);
+  assert.deepEqual(story.scenes.map(scene => scene.id), Object.keys(story.coloring));
   assert.equal(story.scenes[0].id, 'firefighter');
 });
 
@@ -339,6 +340,31 @@ test('the rocket: every part can be painted, and in Play it blasts up and comes 
   run(14);
   tap();
   run(5);
+});
+
+test('the blackboard: every part can be painted, and in Play the creatures fly off it and back', () => {
+  const { content, scene, run } = check(createBoardColoring, BOARD_PARTS, { id: 'bird', set: 'Coloring classroom', smallest: 1500, sides: [-.6, 0, .6], heights: [1, 2, 2.9], hit: 'bird coloring hit area' });
+  assert.equal(scene.getObjectByName('Blackboard'), undefined, 'the room keeps only this board');
+  const [bird, butterfly, fish] = ['Coloring bird', 'Coloring butterfly', 'Coloring fish'].map(name => scene.getObjectByName(name));
+  const home = [bird, butterfly, fish].map(one => one.position.clone());
+  const away = (one, i) => one.position.distanceTo(home[i]);
+  run(1.5 + COLORING_FLIGHT / 2);
+  assert.ok(away(bird, 0) > 3 && away(butterfly, 1) === 0, `the bird first: ${away(bird, 0)}`);
+  run(COLORING_FLIGHT);
+  assert.equal(away(bird, 0), 0, 'and back on the board');
+  const at = scene.getObjectByName('fish coloring hit area').getWorldPosition(new THREE.Vector3());
+  const ray = new THREE.Raycaster(at.clone().add(new THREE.Vector3(.01, .013, 12)), new THREE.Vector3(0, 0, -1));
+  assert.equal(content.tap(ray), 'fish', 'a tap sends that one');
+  run(COLORING_FLIGHT / 2);
+  assert.ok(away(fish, 2) > 3);
+  run(COLORING_FLIGHT / 2 + .2);
+  assert.equal(away(fish, 2), 0);
+
+  const calm = createBoardColoring({ THREE, reducedMotion: () => true }), room = new THREE.Scene();
+  room.add(calm.object);
+  calm.stage(room);
+  for (let i = 0; i < 70; i++) calm.update(.05);
+  assert.equal(room.getObjectByName('Coloring bird').position.distanceTo(home[0]), 0, 'no flight with reduced motion');
 });
 
 test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves once', async () => {

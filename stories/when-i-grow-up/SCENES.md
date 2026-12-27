@@ -152,6 +152,9 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
   tidak diwarnai. Mainkan: lab scene 6; menari, berputar, disoraki.
 - `coloring-pizza.js`: scene 7 (`coloring.chef`). 9 bagian, dilihat dari atas; topping dibuat sendiri karena topping `pizza.js`
   instanced. Mainkan: di meja dapur scene 7; berputar, dilempar, disoraki.
+- `coloring-board.js`: scene 9 (`coloring.teacher`, user 2026-12-27 memilih ide A). Papan tulis dengan burung, kupu-kupu,
+  ikan (model datar sendiri), 15 bagian; papan hijau tidak diwarnai. Mainkan: kelas scene 9 (papan kelas asli dilepas);
+  bergantian terbang keluar lalu kembali, ketuk satu untuk menerbangkannya; reduced motion hanya membesar.
 - `coloring-tractor.js`: scene 8 (`coloring.farmer`, user 2026-12-27: "lanjut traktor dan roket"). 12 bagian, tanpa gerobak.
   Mainkan: ladang scene 8; maju-mundur, lambaian, mesin menderu.
 - `coloring-rocket.js`: scene 10 (`coloring.astronaut`). Roket mainan sendiri, 12 bagian. Mainkan: luar angkasa scene 10
