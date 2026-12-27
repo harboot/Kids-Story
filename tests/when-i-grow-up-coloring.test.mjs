@@ -7,6 +7,8 @@ import { COLORING_PARTS as TEDDY_PARTS, createTeddyColoring } from '../stories/w
 import { COLORING_PARTS as CAR_PARTS, createPoliceCarColoring } from '../stories/when-i-grow-up/coloring-police-car.js';
 import { COLORING_PARTS as PLANE_PARTS, createPlaneColoring } from '../stories/when-i-grow-up/coloring-plane.js';
 import { COLORING_PARTS as DIGGER_PARTS, createDiggerColoring } from '../stories/when-i-grow-up/coloring-digger.js';
+import { COLORING_PARTS as ROBOT_PARTS, createRobotColoring } from '../stories/when-i-grow-up/coloring-robot.js';
+import { COLORING_PARTS as PIZZA_PARTS, createPizzaColoring } from '../stories/when-i-grow-up/coloring-pizza.js';
 import { createColoringScreen } from '../core/coloring/coloring-screen.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
@@ -16,9 +18,9 @@ import { measureScene } from './helpers/story-checks.mjs';
 const content = createFireTruckColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
 const page = drawPage(figure, content.page.height), painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
 
-test('When I Grow Up offers a drawing in its first five scenes', () => {
-  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder']);
-  assert.deepEqual(story.scenes.slice(0, 5).map(scene => scene.id), Object.keys(story.coloring));
+test('When I Grow Up offers a drawing in its first seven scenes', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder', 'it-engineer', 'chef']);
+  assert.deepEqual(story.scenes.slice(0, 7).map(scene => scene.id), Object.keys(story.coloring));
   assert.equal(story.scenes[0].id, 'firefighter');
 });
 
@@ -241,7 +243,7 @@ function check(create, parts, { id, set, shadow, smallest, sides, heights, hit }
 
   return { content, scene, run, tap() {
     const at = scene.getObjectByName(hit).getWorldPosition(new THREE.Vector3());
-    ray.set(at.clone().setZ(at.z + 12), new THREE.Vector3(0, 0, -1));
+    ray.set(at.clone().add(new THREE.Vector3(.01, .013, 12)), new THREE.Vector3(0, 0, -1)); // (not through a corner of the sphere)
     assert.equal(content.tap(ray), id);
   } };
 }
@@ -277,6 +279,39 @@ test('the digger: every part can be painted, and in Play it scoops and drives', 
   assert.ok(digger.position.distanceTo(start) < .01, 'and comes back');
   tap();
   run(6);
+});
+
+test('the robot: every part can be painted, and in Play it dances and spins in its lab', () => {
+  const { scene, run, tap } = check(createRobotColoring, ROBOT_PARTS, { id: 'robot', set: 'Coloring robot lab', shadow: 'Coloring robot shadow', smallest: 2000, sides: [-.5, 0, .5], heights: [.4, 1, 1.6], hit: 'Robot coloring hit area' });
+  const robot = scene.getObjectByName('Robot'), body = scene.getObjectByName('Robot body');
+  const rest = robot.rotation.y;
+  let high = 0, turned = 0;
+  for (let i = 0; i < 90; i++) { run(.05); high = Math.max(high, body.position.y); }
+  assert.ok(high > .05, 'it dances by itself');
+  run(7 - 4.5);
+  for (let i = 0; i < 90; i++) { run(.05); turned = Math.max(turned, robot.rotation.y - rest); }
+  assert.ok(turned > 3, 'then it spins');
+  run(9);
+  assert.ok(Math.abs(robot.rotation.y - rest) < .01, 'and faces front again');
+  tap();
+  run(6);
+});
+
+test('the pizza: every part can be painted, and in Play it spins and is tossed in the kitchen', () => {
+  const { scene, run, tap } = check(createPizzaColoring, PIZZA_PARTS, { id: 'pizza', set: 'Coloring kitchen', shadow: 'Coloring pizza shadow', smallest: 2000, sides: [-.5, 0, .5], heights: [1.3, 1.6, 2], hit: 'Pizza coloring hit area' });
+  const disc = scene.getObjectByName('Coloring pizza disc');
+  run(1.5 + 1.5);
+  assert.ok(disc.rotation.y > 2, 'it spins by itself');
+  run(7 - 1.5);
+  let high = 0;
+  for (let i = 0; i < 70; i++) { run(.05); high = Math.max(high, disc.position.y); }
+  assert.ok(high > .7, 'then it is tossed');
+  run(5);
+  assert.ok(scene.getObjectByName('Coloring heart').visible, 'and loved');
+  run(3);
+  assert.equal(disc.position.y, 0);
+  tap();
+  run(5);
 });
 
 test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves once', async () => {
