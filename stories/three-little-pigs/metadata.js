@@ -9,11 +9,31 @@ export const metadata = Object.freeze({
       id: 'farm',
       title: 'Off Into the World',
       text: "Once upon a time, three little pigs lived with their mother on a sunny farm. One morning she said, 'You are big now. Go and build houses of your own!'",
+      narration: [
+        'Once upon a time, there was a sunny farm.',
+        'Three little pigs lived there with their mother.',
+        'One morning she said, “You are big now.”',
+        '“Go and build houses of your own!”',
+        'She gave them a big, warm hug.',
+        'Off they went, down the little path.',
+        '“Goodbye, Mother!” they waved.',
+        'Mother Pig waved and waved. “Take care!”',
+      ], // Watch mode's lines, one per moment (docs/WATCH.md)
     }),
     Object.freeze({
       id: 'straw',
       title: 'The Straw House',
       text: 'The first little pig found a cart full of golden straw by the meadow. He built a straw house in no time at all, while the ducks and rabbits watched, then sat down to play his flute.',
+      narration: [
+        'One day, the first little pig, Pip, went for a walk.',
+        'He found a cart full of golden straw!',
+        '“Just what I need!” said Pip.',
+        'Swish, swish! Up went the walls.',
+        'On went a big, round straw roof.',
+        'The ducks and the rabbits watched.',
+        '“All done! That was quick!”',
+        'Then he played his flute and danced.',
+      ], // Watch mode's lines, one per moment (docs/WATCH.md)
     }),
     Object.freeze({
       id: 'sticks',
