@@ -5,7 +5,7 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 ## Aturan
 
 - Semua desain sendiri, bukan tampilan film kartun mana pun. Tanpa bagian yang menakutkan; Big Blue adalah paus yang ramah.
-- Hidung memanjang hanya di scene 5 (di pembukaan dan lewat klik Pinocchio) dan di AR. Saat bermain dimulai hidungnya sudah pendek (keputusan pengguna).
+- Hidung memanjang hanya di scene 5 (di pembukaan dan lewat klik Pinocchio) dan di AR serta Play mewarnai. Saat bermain dimulai hidungnya sudah pendek (keputusan pengguna).
 - Pinocchio menjadi anak manusia hanya lewat klik di scene 10, tidak di pembukaan.
 - Scene 2 dan 6 punya dua klik cerita (Stella dan tari; Pinocchio pulang dan bianglala); jangan hapus yang lama (keputusan pengguna).
 - Tokoh terbesar per scene: Geppetto (1), Stella (2), Pinocchio (3), Bruno (4), Stella (5), Pinocchio di trampolin (6), Big Blue (7), Geppetto (8), Big Blue (9), Stella (10).
@@ -50,3 +50,6 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 ## Penutup dan AR
 
 - `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.
+
+- Mewarnai pada penutup saja: `coloring.js`, mengikuti `docs/COLORING.md`. Hanya boneka kayu Pinocchio (bukan bentuk manusia) yang diwarnai; pose depan, hidung pendek, wajah tetap. Play menggunakan bengkel scene 1, Pinocchio berdiri di atas karpet, Geppetto dan Chirp tidak diwarnai. Shadow di atas karpet mengikuti tinggi lompatan; klik hidung boleh memanjang di mode ini.
+- Pemetaan bagian memakai nama mesh dan grup model asli; perubahan kostum atau hierarki harus menjaga tes `tests/pinocchio-coloring.test.mjs`.

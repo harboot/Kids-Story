@@ -153,6 +153,12 @@ A character a scene moves gives `travel` from `core/story-travel.js`
 (`createTravel`, `createTravelMover`, `createWalkCycle`, `walkPose`, `carryPose`,
 `wavePose`) and a `busy` flag that is true while a reaction plays.
 
+### Optional coloring mode
+
+When requested, add a coloring page to The Complete Story using the shared engine.
+Follow [COLORING.md](COLORING.md) for the adapter, painted model, Play setting,
+shadow, camera focus and story-specific test checklist. No duplicate UI or renderer.
+
 ## 4. Tests for the story
 
 Copy these and fill in the story's own lists:

@@ -1,30 +1,103 @@
-# Coloring page
+# Coloring mode
 
-On the closing page of The Little Mermaid (the trial) and The Three Little Pigs (user, 2026-12-27),
-made so that another story can add its own. The button stands next to AR. User decisions: only the character is painted, one
-brush, an eraser in the place of white, then undo; the picture is large and moves with a scroll bar
-on its right, without zoom; Play without AR, in the place and with the animals of the story.
+Shared feature for stories that opt in (user, 2026-12-27). Reference adapters:
+Little Mermaid (single swimming character), Three Little Pigs (three land characters),
+Pinocchio (single character in an interior). Do not copy the screen or renderer.
 
-## How it works
+## User experience (same for every story)
 
-- `core/coloring/drawing.js` rasterizes a front view of the story's 3D model on the CPU: the part
-  at every pixel, and the layer of outlines, face features and soft shading. No WebGL, so tests run it.
-- `core/coloring/paint.js` keeps one palette number per pixel. A stroke stays inside the part where
-  it began (or the first part it reaches). Undo goes back 30 steps, also over "clear all".
-- `core/coloring/paint-texture.js` projects the page back on the model. Each part has its own copy
-  of the page with its colors spread outward, so hidden surfaces take the nearest color of their
-  own part and the face never shows on the back of the head.
-- `core/coloring/coloring-screen.js` is the screen. Play uses the app's own renderer while the
-  reading page keeps the story loop asleep. In Play a tap approaches the picked object's centre by 30%, a double tap within 350 ms and 30 px deepens it to 50% without a second reaction; after holding, the camera returns. Drag releases focus, reduced motion reacts immediately. The paint stays while the app is open; it is not saved.
+- The Complete Story only: Coloring button beside AR. No coloring button per scene.
+- Paint the story's original main character(s), never the background, NPCs or scenery.
+  The large front-view drawing uses the story's existing 3D model, not an unrelated image.
+  Keep the face features readable and the limbs separated. Multiple characters are stacked
+  vertically on the page, not squeezed across the phone.
+- Same ten colors, one brush constrained to the part of the figure, eraser instead of white,
+  then Undo (30 steps, including erase and Clear All). The picture is as large as the
+  screen permits, with a right-side vertical scroll bar as needed; no pinch or zoom.
+- Play is standard 3D, not AR: reveal the exact painted character in a recognizable
+  story setting, preferably the first scene, with its familiar props and animals.
+  Keep the character large, with idle motion and short periodic automatic reactions.
+  Tap characters/objects for their own reactions. Drag orbits (respect indoor limits).
+  Single tap approaches the chosen target 30%; double tap within 350 ms and 30 px
+  approaches 50% without a second reaction. Smooth hold and return; drag cancels focus.
+  Reduced motion reacts immediately without camera movement.
+- Add soft ground shadows only beneath the painted characters, following their movement
+  and fading/shrinking with height. No new shadows for incidental NPCs, props or creatures.
+  No shadow in the 2D page and no change to the story's regular scenes or AR.
+- Back returns to the painting with colors intact while the app is open; paint is not
+  persisted across app sessions. No separate menus, text, score or controls per story.
+
+## Shared engine
+
+- `core/coloring/drawing.js`: CPU front-view rasterization with a per-pixel part mask,
+  outlines, face features and soft shading.
+- `core/coloring/paint.js`: one palette number per pixel, part-constrained strokes and undo.
+- `core/coloring/paint-texture.js`: projects the page back onto the exact original model.
+  Each part gets its own copy of the page; its colors spread outward so hidden surfaces
+  take the nearest color of that part, not the face or a neighboring garment.
+- `core/coloring/coloring-screen.js`: shared UI, renderer, camera, lifecycle and focus.
+  The reading page keeps the story loop asleep. The stage builds once on entering Play.
+- `core/coloring/stage-taps.js`: deferred picking so reactions start when focus arrives.
 
 ## Adding a story
 
-Give `coloring: { 'full-story': factory }` in the story's `index.js`. The factory returns
-`{ object, figure, parts, partOf, stage(scene), pick(raycaster), tap(raycaster), update(dt) }`: `figure` is what is painted (facing +z, in
-its drawing pose, arms clear of the body), `object` is what goes on the stage. `stage(scene)` builds the place around it when
-Play first opens (light, set, animals) and returns the camera's `target`, its `rise` above that,
-`fov`, the `width` and `height` that stay in view, and maybe a `turnLimit` (radians either way).
-`page` (`{ height, tall }`, both optional) is for a taller picture: its pixels, and the most screens it
-may be high. `pick(raycaster)` returns `{ id, point, react }` from `pickStageTap` without starting the reaction; `tap(raycaster)` acts immediately for callers without camera focus. On a miss Play focuses the stage centre and keeps the story's fallback reaction. Several characters stand one above the other on the page and side by side on the stage. `partOf(mesh name, mean
-linear color, mesh)` names the part of each mesh, or null for a face feature that is always drawn. A mesh
-with vertex colors is asked about shape by shape; shapes of different parts must not share vertices.
+1. Add `stories/<id>/coloring.js` and register `coloring: { 'full-story': factory }`
+   in the story's `index.js`. Reuse its characters and scene builder; do not change the
+   regular story or AR for coloring. Record model and stage choices in `SCENES.md`.
+2. Factory accepts `{ THREE, reducedMotion = () => false }` and returns
+   `{ object, figure, parts, partOf, stage(scene), pick(raycaster), tap(raycaster), update(dt) }`.
+   `figure` is the paintable group, facing +Z at construction, eyes open, arms clear;
+   `object` is the root for Play (may contain several painted characters).
+   Build the drawing pose before returning. Keep invisible hit boxes invisible
+   and leave hidden reaction-only effects out of the drawing.
+3. List stable semantic part ids (skin/wood, hair, clothing, etc.). `partOf(mesh name,
+   mean linear color, mesh)` returns a part id, or null for eyes, brows, smile and
+   other fixed face features. Prefer stable names/group ancestry first, original
+   material color as needed; throw for unexpected meshes instead of silently
+   misclassifying a garment. Vertex-colored models are queried connected shape by
+   connected shape; differently painted shapes cannot share vertices. Do not merge
+   painting meshes in a way that loses these part boundaries. Check that every part
+   has a usable region on the front view and that the face stays unpainted.
+   Optional `page: { height, tall }` sets raster height and maximum page screens.
+   Choose sizes/part count so the generated texture fits within 4096 × 4096.
+4. `stage(scene)` builds lights, setting and NPCs using the existing story helpers
+   after the shared engine creates the painted texture and attaches `object`.
+   Reposition the same painted model into the stage; do not create a fresh hero.
+   Reuse the default familiar environment and its animation; ensure no props or
+   NPCs obstruct the hero, use natural lighting, and keep the phone budget (700
+   visible meshes, 500k triangles). Return `{ target, rise, fov, width, height,
+   turnLimit? }`: target in world coordinates, rise above target, vertical FOV
+   in degrees, width/height to stay in view. Give a close hero-centered frame;
+   keep land and water silhouettes readable in portrait and landscape.
+5. Use `createSoftShadow` from `core/ar/ar-shadow.js` in `stage()` only, as a
+   sibling of the painted object on the actual ground. One per painted character;
+   adjust world X/Z and `setHeight` in update for land characters. For uneven
+   ground, drape onto the real mesh and animate opacity without scaling the
+   draped geometry (see Mermaid). Keep a small surface offset to prevent
+   z-fighting, including layered floors/rugs. Never add it to the drawing root.
+6. Build tap targets from existing character/prop hit areas and use
+   `pickStageTap(raycaster, targets, fallback)`. Targets are
+   `{ id, hitArea, onTap }`. `pick` returns `{ id, point, react }` and does not
+   act; `tap` calls `react()` for immediate callers and returns the id.
+   On misses Play focuses the stage center and plays the main character's fallback.
+   Let the shared screen handle 30%/50% camera focus. Use `update(dt)` for idle,
+   short automatic actions and target updates. Reuse animation helpers, honor
+   reduced motion, and allocate no new geometry/materials per frame.
+7. No new language/UI keys required; reuse the existing shared controls. Regenerate
+   `sw.js` with `node scripts/generate-sw.mjs`.
+
+## Verification for every adapter
+
+Add `tests/<story-id>-coloring.test.mjs` (see Pinocchio or Three Little Pigs).
+- Registration only on the final reading page.
+- All intended regions have paintable pixels; fixed face features and outline exist.
+- Test per-part colors in the projected texture including back/hidden vertices,
+  size within 4096 × 4096, and no painted background or NPC.
+- Play has the expected environment, props/animals, character-centered camera,
+  shadow only for painted characters, and the shadow changes with jumps/swim.
+- Test deferred tap picks (correct id/center, no premature reaction), direct taps,
+  idle/automatic reactions, safe repeated taps, and the mobile geometry budget.
+- Run that adapter test plus `tests/coloring.test.mjs` (shared drawing, brush/undo,
+  Play UI and 30%/50% camera), `tests/pwa.test.mjs` and `tests/story-notes.test.mjs`.
+  No full test suite locally. Review portrait and landscape in a browser manually
+  (including scroll, paint, Play, camera, return to paint). Report if not checked.
