@@ -6,6 +6,7 @@ export default Object.freeze({
   'startup.start': 'Mulai Membaca',
   'home.ar': 'Temui Tokoh di AR',
   'home.coloring': 'Ayo Mewarnai',
+  'home.arUnsupported': 'Tidak didukung di perangkat ini',
   'startup.ready': 'Buku ceritamu sudah siap!',
   'startup.downloading': 'Menyiapkan berkas cerita…',
   'startup.downloaded': 'Menyiapkan {completed} dari {total} berkas… {percent}%',

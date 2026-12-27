@@ -6,6 +6,7 @@ export default Object.freeze({
   'startup.start': 'Start Reading',
   'home.ar': 'Meet Them in AR',
   'home.coloring': "Let's Color",
+  'home.arUnsupported': 'Not supported on this device',
   'startup.ready': 'Your storybook is ready!',
   'startup.downloading': 'Preparing story files…',
   'startup.downloaded': 'Preparing {completed} of {total} files… {percent}%',

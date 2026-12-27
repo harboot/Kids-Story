@@ -1,3 +1,4 @@
+import { checkARSupport } from './core/ar/ar-engine.js';
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 import { storyActivities } from './stories/activities.js';
@@ -264,11 +265,22 @@ async function openStory() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');
     for (const button of buttons) button.hidden = false;
+    // From now on the rotating covers are the picture on the reading card.
+    const preview = screen.querySelector('.startup-preview');
+    if (preview) enter?.prepend(preview);
+    // A device without AR learns it here, not after a story has loaded.
+    const arCard = buttons.find(button => button.dataset.start === 'ar');
+    checkARSupport().then(supported => {
+      if (supported || !arCard) return;
+      arCard.setAttribute('aria-disabled', 'true');
+      const note = arCard.querySelector('.startup-note');
+      if (note) note.hidden = false;
+    });
     enter?.focus({ preventScroll: true });
     return new Promise(resolve => {
       const chosen = new AbortController();
       for (const button of buttons) button.addEventListener('click', () => {
-        if (!offline.beginReading()) return;
+        if (button.getAttribute('aria-disabled') === 'true' || !offline.beginReading()) return;
         chosen.abort();
         resolve(button.dataset.start);
       }, { signal: chosen.signal });
