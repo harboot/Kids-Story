@@ -8,6 +8,8 @@ import { createDiggerColoring } from './coloring-digger.js';
 import { createPlaneColoring } from './coloring-plane.js';
 import { createPizzaColoring } from './coloring-pizza.js';
 import { createRobotColoring } from './coloring-robot.js';
+import { createRocketColoring } from './coloring-rocket.js';
+import { createTractorColoring } from './coloring-tractor.js';
 import { createDiggerAR } from './ar-digger.js';
 import { createFarmerAR } from './ar-farmer.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
@@ -40,7 +42,8 @@ export default {
   // Coloring grows the same way: a drawing under the scene's id.
   coloring: { firefighter: createFireTruckColoring, doctor: createTeddyColoring, police: createPoliceCarColoring,
     pilot: createPlaneColoring, builder: createDiggerColoring,
-    'it-engineer': createRobotColoring, chef: createPizzaColoring },
+    'it-engineer': createRobotColoring, chef: createPizzaColoring,
+    farmer: createTractorColoring, astronaut: createRocketColoring },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
     doctor: { character: 'the friendly syringe', place: 'Place Syringe' },

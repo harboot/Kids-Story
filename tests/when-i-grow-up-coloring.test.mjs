@@ -9,6 +9,8 @@ import { COLORING_PARTS as PLANE_PARTS, createPlaneColoring } from '../stories/w
 import { COLORING_PARTS as DIGGER_PARTS, createDiggerColoring } from '../stories/when-i-grow-up/coloring-digger.js';
 import { COLORING_PARTS as ROBOT_PARTS, createRobotColoring } from '../stories/when-i-grow-up/coloring-robot.js';
 import { COLORING_PARTS as PIZZA_PARTS, createPizzaColoring } from '../stories/when-i-grow-up/coloring-pizza.js';
+import { COLORING_PARTS as TRACTOR_PARTS, createTractorColoring } from '../stories/when-i-grow-up/coloring-tractor.js';
+import { COLORING_PARTS as ROCKET_PARTS, createRocketColoring } from '../stories/when-i-grow-up/coloring-rocket.js';
 import { createColoringScreen } from '../core/coloring/coloring-screen.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
@@ -18,9 +20,9 @@ import { measureScene } from './helpers/story-checks.mjs';
 const content = createFireTruckColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
 const page = drawPage(figure, content.page.height), painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
 
-test('When I Grow Up offers a drawing in its first seven scenes', () => {
-  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder', 'it-engineer', 'chef']);
-  assert.deepEqual(story.scenes.slice(0, 7).map(scene => scene.id), Object.keys(story.coloring));
+test('When I Grow Up offers a drawing in every scene but the classroom', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder', 'it-engineer', 'chef', 'farmer', 'astronaut']);
+  assert.deepEqual(story.scenes.map(scene => scene.id).filter(id => id !== 'teacher'), Object.keys(story.coloring));
   assert.equal(story.scenes[0].id, 'firefighter');
 });
 
@@ -222,7 +224,7 @@ function check(create, parts, { id, set, shadow, smallest, sides, heights, hit }
   const run = seconds => { for (let t = 0; t < seconds - 1e-6; t += .05) content.update(.05); scene.updateMatrixWorld(true); };
   const budget = measureScene(scene);
   assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
-  assert.ok(scene.getObjectByName(shadow));
+  if (shadow) assert.ok(scene.getObjectByName(shadow));
 
   scene.updateMatrixWorld(true);
   const scenery = [], ray = new THREE.Raycaster(), eye = new THREE.Vector3(), point = new THREE.Vector3(), way = new THREE.Vector3();
@@ -310,6 +312,31 @@ test('the pizza: every part can be painted, and in Play it spins and is tossed i
   assert.ok(scene.getObjectByName('Coloring heart').visible, 'and loved');
   run(3);
   assert.equal(disc.position.y, 0);
+  tap();
+  run(5);
+});
+
+test('the tractor: every part can be painted, without its trailer, and in Play it drives on the farm', () => {
+  const { scene, run, tap } = check(createTractorColoring, TRACTOR_PARTS, { id: 'tractor', set: 'Coloring farm', shadow: 'Coloring tractor shadow', smallest: 2000, sides: [-1, 0, 1], heights: [.5, 1.2, 1.9], hit: 'Tractor coloring hit area' });
+  const tractor = scene.getObjectByName('Tractor');
+  assert.equal(scene.getObjectByName('Trailer').visible, false);
+  let far = 0;
+  for (let i = 0; i < 90; i++) { run(.05); far = Math.max(far, tractor.position.x); }
+  assert.ok(far > .4, 'it drives by itself');
+  run(20);
+  tap();
+  run(5);
+});
+
+test('the rocket: every part can be painted, and in Play it blasts up and comes back in space', () => {
+  const { scene, run, tap } = check(createRocketColoring, ROCKET_PARTS, { id: 'rocket', set: 'Coloring space', smallest: 2000, sides: [-.3, 0, .6], heights: [1, 2.2, 3.4], hit: 'Rocket coloring hit area' });
+  const rocket = scene.getObjectByName('Toy rocket');
+  let high = 0;
+  for (let i = 0; i < 90; i++) { run(.05); high = Math.max(high, rocket.position.y); }
+  assert.ok(high > 2, 'it blasts off by itself');
+  run(2);
+  assert.ok(Math.abs(rocket.position.y) < .1, 'and comes back');
+  run(14);
   tap();
   run(5);
 });
