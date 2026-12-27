@@ -94,7 +94,7 @@ export function createHydroScene({THREE,scene,audio,reducedMotion=()=>false}){
   function reset(){clock.reset();action.reset();story.reset();model.reset();valley.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
   mergeRigidParts(THREE,scene);reset();
   const targets=model.targets.map(target=>target.id==='gate'?{...target,cinematic:story.cinematic,onTap:story.onTap}:{...target,onTap:tap(target.id)});
-  return template.complete({update,reset,music:MUSIC.hydro,tapTargets:[
+  return template.complete({update,reset,music:MUSIC.hydropower,tapTargets:[
     ...targets,{...valley.target,onTap:tap('village')},{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')},
   ].map(toTapTarget)});
 }

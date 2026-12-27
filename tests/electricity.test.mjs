@@ -104,7 +104,7 @@ test('Scene 1 has a large world, mobile budget, and a valid original score',()=>
   assert.ok(budget.meshes<=700,JSON.stringify(budget));
   assert.ok(budget.triangles<=500000,JSON.stringify(budget));
   assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
-  assert.ok(scoreNotes(MUSIC.home).length>0);
+  assert.ok(scoreNotes(MUSIC['power-outage']).length>0);
   loader.unload();
 });
 
@@ -136,7 +136,7 @@ test('Scene 2: water opens first, then the linked turbine and generator produce 
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
   assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
-  assert.ok(scoreNotes(MUSIC.hydro).length>0);
+  assert.ok(scoreNotes(MUSIC.hydropower).length>0);
   loader.unload();
 });
 
@@ -180,7 +180,7 @@ test('Scene 3: wind starts before the linked direct-drive generator, and the dem
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
   assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
-  assert.ok(scoreNotes(MUSIC.wind).length>0);
+  assert.ok(scoreNotes(MUSIC.windpower).length>0);
   loader.unload();
 });
 
@@ -823,4 +823,14 @@ test('Complete Story AR: detailed Lumi alone, idle, persistent on/off and hit-te
   assert.equal(calm.object.getObjectByName('Lumi neon body strip').material.emissiveIntensity,0);
   assert.equal(calm.tap(good),true);
   assert.ok(calm.object.getObjectByName('Lumi neon body strip').material.emissiveIntensity>0);
+});
+
+test('Every Electricity scene registers its actual music in the status player order',()=>{
+  const scenes=story.scenes.filter(s=>s.kind!=='reading');
+  assert.deepEqual(Object.keys(MUSIC),scenes.map(s=>s.id));
+  for(const [i,s] of scenes.entries()){
+    const {loader,scene}=buildScene(story.load().sceneFactories,i);
+    assert.equal(scene.music,MUSIC[s.id],s.id);
+    loader.unload();
+  }
 });

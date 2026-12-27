@@ -73,5 +73,5 @@ export function createSavingScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   function reset(){clock.reset();action.reset();story.reset();model.reset();desired={...SAVING_FINAL};overrides={};helloAge=lumiAge=displayAge=4;niko.reset();lumi.reset();update(0);}
   mergeRigidParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC.home,tapTargets:[...model.targets.map(a=>({...a,onTap:()=>tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:()=>{lumiAge=0;sound('robot');}}].map(toTapTarget)});
+  return template.complete({update,reset,music:MUSIC['saving-energy'],tapTargets:[...model.targets.map(a=>({...a,onTap:()=>tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:()=>{lumiAge=0;sound('robot');}}].map(toTapTarget)});
 }

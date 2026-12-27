@@ -142,7 +142,7 @@ export function createHomeScene({THREE,scene,audio,reducedMotion=()=>false}){
   function reset(){time=0;clock.reset();action.reset();story.reset();for(const r of Object.values(react))r.reset();niko.reset();lumi.reset();wind.reset();update(0);}
   // Name independently animated objects before the static-model merge.
   mergeRigidParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC.home,tapTargets:[
+  return template.complete({update,reset,music:MUSIC['power-outage'],tapTargets:[
     {...niko,onTap:story.onTap,cinematic:story.cinematic},
     {...lumi,onTap:tap('lumi')},{...light,onTap:tap('lamp')},
     {...wind,onTap:tap('fan')},{...television,onTap:tap('tv')},

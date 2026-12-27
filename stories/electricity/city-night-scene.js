@@ -95,5 +95,5 @@ export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=
   }
   function reset(){time=0;clock.reset();action.reset();story.reset();niko.reset();lumi.reset();pedestrians.reset();for(const r of Object.values(react))r.reset();update(0);}
   mergeColoredParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC.home,tapTargets:[...city.targets.map(t=>({...t,onTap:tap(t.id)})),...pedestrians.targets.map(t=>({...t,onTap:()=>{t.onTap();sound('hello');}})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return template.complete({update,reset,music:MUSIC['power-outage'],tapTargets:[...city.targets.map(t=>({...t,onTap:tap(t.id)})),...pedestrians.targets.map(t=>({...t,onTap:()=>{t.onTap();sound('hello');}})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
 }
