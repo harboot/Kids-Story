@@ -68,6 +68,6 @@ export function createBeachFilm({ hero, prince, girl, chapel, beach, sound, layo
     if (passed(F.face + 3)) { hero.onTap(); sound('peek'); }
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.run, F.face], act,
+  return createFilm({ tempo: 1.25, drift: .26, duration: F.end, shots, captionTimes: [0, F.run, F.face], act,
     reset() { prince.travel.weight = girl.travel.weight = girl.travel.walk = 0; hero.travel.weight = hero.travel.swim = hero.travel.hold = 0; } });
 }

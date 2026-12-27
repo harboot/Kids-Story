@@ -27,7 +27,7 @@ test('scene 7 film: in through the whirlpool, the witch turns and raises her sta
   const hero = scene.scene.getObjectByName('Little Mermaid'), witch = scene.scene.getObjectByName('Sea witch');
   scene.watch.start();
   let time = 0;
-  const until = when => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  const until = when => { for (; time < when / scene.watch.tempo - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   until(.1);
   assert.ok(hero.position.z < -6, 'at the cave entrance');
   assert.ok(Math.abs(witch.rotation.y - L.witch.yaw) > .4, 'the witch is busy at her cauldron');

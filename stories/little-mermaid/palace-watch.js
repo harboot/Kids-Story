@@ -24,7 +24,7 @@ export function createPalaceFilm({ mermaids, palace, coast, sound, layout: L, pr
     { at: F.think, look: [H.x, 1.5, H.z], angle: -1.2, distance: 2.8, height: .8, push: .1 },
     { at: F.point, look: [4.6, 1.3, 2], angle: -.25, distance: 5.4, height: 1.4, push: .08 },
     { at: F.palace, look: [-17, 6, L.palace.z], angle: 1.45, distance: 10, height: -.5, push: .1 },
-    { at: F.balcony, look: [...PRINCE], angle: 1.5, distance: 7, height: .2, push: .1 },
+    { at: F.balcony, look: [...PRINCE], angle: 1.5, distance: 7, height: .2, push: .1, drift: .1 },
     { at: F.watch, look: [1.4, 1.9, .8], angle: 1.8, distance: 6, height: .8, push: .08 },
     { at: F.face, look: [H.x, 1.5, H.z], angle: -1.9, distance: 2.8, height: .6, push: .08 },
   ];
@@ -51,10 +51,11 @@ export function createPalaceFilm({ mermaids, palace, coast, sound, layout: L, pr
     if (passed(P.swim[0])) sound('swimOn');
     if (passed(F.think + 8)) hero.onTap(); // she sighs, thinking of him
     if (passed(P.point[0])) sound('sister');
-    if (passed(F.palace + 2) || passed(F.balcony + 6)) palace.palace.onTap(); // the windows light up and the prince comes out
+    // The windows light up and the prince comes out; each tap keeps him there about 6 script seconds.
+    if (passed(F.palace + 2) || passed(F.balcony + .5) || passed(F.balcony + 7)) palace.palace.onTap();
     if (passed(F.watch + 6)) hero.onTap();
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.point], act,
+  return createFilm({ tempo: 1.25, drift: .26, duration: F.end, shots, captionTimes: [0, F.point], act,
     reset() { for (const { travel } of mermaids) travel.weight = travel.swim = travel.point = travel.think = travel.tilt = 0; } });
 }

@@ -18,7 +18,7 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
   const shots = [
     { at: F.rise, look: [H.x, .7, H.z], angle: H.yaw + .9, distance: 3.6, height: 1.5, push: .08 },
     { at: F.sky, look: [H.x, .9, H.z], angle: H.yaw + .25, distance: 2.5, height: .7, push: .08 },
-    { at: F.ship, look: [1.8, .8, -2], angle: .2, distance: 5.5, height: 1, push: .1 },
+    { at: F.ship, look: [1.8, .8, -2], angle: .2, distance: 5.5, height: 1, push: .1, drift: .06 },
     { at: F.prince, look: [...prince], angle: .2, distance: 3.4, height: .3, push: .12 },
     { at: F.face, look: [H.x, .9, H.z], angle: toShip + .35, distance: 2.6, height: .7, push: .08 },
     { at: F.fireworks, look: [1.5, 1.9, .3], angle: .15, distance: 5.6, height: .1, push: .06 },
@@ -56,6 +56,6 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
     if (passed(F.fireworks + 7)) for (const dolphin of dolphins) dolphin.onTap();
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.ship], act,
+  return createFilm({ tempo: 1.1, drift: .26, duration: F.end, shots, captionTimes: [0, F.ship], act,
     reset() { shipRoot.position.x = L.ship.x; } });
 }

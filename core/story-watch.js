@@ -10,27 +10,34 @@ import { smooth } from './story-timeline.js';
  * true on the one step that passes `at` (a cue). `start` and `reset` set up and put back
  * what the film moves. `captionTimes` says when each sentence of the text appears.
  */
-export function createFilm({ duration, shots, captionTimes, act, start, reset, onShot }) {
+export function createFilm({ duration: length, shots: script, captionTimes: cues, act, start, reset, onShot, tempo = 1, drift = 0 }) {
+  // `tempo` plays the whole script that much faster: `act` and its cues keep the script's
+  // own seconds, while everything the film shows is in real seconds. `drift` gives each
+  // shot without one a slow glide round (to and fro from shot to shot) and a push closer.
+  const duration = length / tempo, captionTimes = cues?.map(at => at / tempo);
+  const shots = script.map((entry, i) => ({ ...entry, ...(drift && entry.drift === undefined ? { drift: i % 2 ? -drift : drift, push: .14 } : {}), at: entry.at / tempo }));
   let time = 0, playing = false, shot = -1;
   // `onShot(shot, eye)` is called at each cut, in the dark, with the farthest camera spot.
   const cutTo = () => {
     const i = shotIndex(shots, time);
     if (i === shot || !onShot) return;
     shot = i;
-    onShot(shots[i], shotPose(shots, shots[i].at, duration, 1.45).position);
+    onShot(script[i], shotPose(shots, shots[i].at, duration, 1.45).position);
   };
   return {
     duration,
+    tempo,
     shots: Object.freeze(shots),
     captionTimes: captionTimes && Object.freeze(captionTimes),
     get playing() { return playing; },
     start() { time = 0; playing = true; shot = -1; start?.(); cutTo(); act(0, () => false); },
     update(dt) {
       if (!playing) return;
-      const before = time;
+      const before = time * tempo;
       time += dt;
+      const now = time * tempo;
       cutTo();
-      act(time, at => before < at && time >= at);
+      act(now, at => before < at && now >= at);
     },
     reset() { playing = false; time = 0; shot = -1; reset?.(); },
   };
