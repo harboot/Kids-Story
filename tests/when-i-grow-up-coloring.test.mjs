@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/when-i-grow-up/index.js';
 import { COLORING_ACTION_EVERY, COLORING_FIRST_ACTION, COLORING_PARTS, createFireTruckColoring } from '../stories/when-i-grow-up/coloring-fire-truck.js';
+import { COLORING_PARTS as TEDDY_PARTS, createTeddyColoring } from '../stories/when-i-grow-up/coloring-teddy.js';
 import { createColoringScreen } from '../core/coloring/coloring-screen.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
@@ -12,8 +13,9 @@ import { measureScene } from './helpers/story-checks.mjs';
 const content = createFireTruckColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
 const page = drawPage(figure, content.page.height), painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
 
-test('When I Grow Up offers the fire truck in its first scene', () => {
-  assert.deepEqual(Object.keys(story.coloring), ['firefighter']);
+test('When I Grow Up offers a drawing in its first two scenes', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor']);
+  assert.equal(story.scenes[1].id, 'doctor');
   assert.equal(story.scenes[0].id, 'firefighter');
 });
 
@@ -91,6 +93,58 @@ test('Play: on its street it sounds the siren, works the ladder and drives, and 
   assert.equal(content.tap(ray), 'fire-truck');
   assert.equal(content.tap(ray), 'fire-truck', 'a second tap while it is busy is safe');
   run(8);
+});
+
+test('Teddy: every part can be painted, and in Play he sits on the bed and takes taps', () => {
+  const bear = createTeddyColoring({ THREE }), read = readFigure(THREE, bear.figure, bear), drawing = drawPage(read, bear.page.height);
+  const count = new Map();
+  for (const part of drawing.part) count.set(part, (count.get(part) ?? 0) + 1);
+  TEDDY_PARTS.forEach((part, i) => assert.ok(count.get(i + 1) > 800, `${part}: ${count.get(i + 1)}`));
+  assert.ok(count.get(FEATURE) > 500, 'the eyes stay');
+  const { image } = createPaintedFigure(THREE, read, drawing, TEDDY_PARTS.length).texture;
+  assert.ok(image.width <= 4096 && image.height <= 4096, `${image.width} × ${image.height}`);
+
+  const scene = new THREE.Scene();
+  scene.add(bear.object);
+  const view = bear.stage(scene), seat = scene.getObjectByName('Teddy');
+  const run = seconds => { for (let t = 0; t < seconds - 1e-6; t += .05) bear.update(.05); scene.updateMatrixWorld(true); };
+  const budget = measureScene(scene);
+  assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
+  assert.ok(scene.getObjectByName('Coloring teddy shadow'));
+
+  // Nothing of the set stands between the camera and Teddy, in portrait and landscape.
+  scene.updateMatrixWorld(true);
+  const scenery = [], ray = new THREE.Raycaster(), eye = new THREE.Vector3(), point = new THREE.Vector3(), way = new THREE.Vector3();
+  scene.getObjectByName('Coloring clinic').traverseVisible(node => { if (node.isMesh && node.material.visible) scenery.push(node); });
+  for (const aspect of [.46, 1.78]) for (const angle of [-.5, -.25, 0, .25, .5]) {
+    const far = Math.max(view.height, view.width / aspect) / 2 / Math.tan(view.fov * Math.PI / 360);
+    eye.set(view.target[0] + Math.sin(angle) * far, view.target[1] + view.rise, view.target[2] + Math.cos(angle) * far);
+    for (const side of [-.6, 0, .6]) for (const y of [1.2, 1.6, 2]) {
+      point.set(view.target[0] + side * Math.cos(angle), y, view.target[2] - side * Math.sin(angle));
+      way.subVectors(point, eye);
+      ray.far = way.length() - .1;
+      ray.set(eye, way.normalize());
+      const [blocked] = ray.intersectObjects(scenery, false);
+      assert.ok(!blocked, `${aspect}/${angle}/${side}/${y}: ${blocked?.object.parent.name} at ${blocked?.point.toArray()}`);
+    }
+  }
+  ray.far = Infinity;
+
+  const [first, every] = [1.5, 6];
+  run(first + 3 * .2); // waves by himself
+  run(every);
+  assert.ok(scene.getObjectByName('Coloring heart').visible, 'then a heart beats');
+  run(every - .4);
+  let high = 0;
+  for (let i = 0; i < 40; i++) { run(.05); high = Math.max(high, seat.position.y); }
+  assert.ok(high > .15, 'and he hops');
+  run(every - 2);
+  assert.ok(Math.abs(seat.position.y) < .001, 'and sits again');
+
+  const at = scene.getObjectByName('Teddy coloring hit area').getWorldPosition(new THREE.Vector3());
+  ray.set(at.clone().setZ(at.z + 8), new THREE.Vector3(0, 0, -1));
+  assert.equal(bear.tap(ray), 'teddy');
+  run(6);
 });
 
 test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves once', async () => {

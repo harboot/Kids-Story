@@ -139,3 +139,5 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
   scene 1 bersama petugas, anak-anak, kucing, anjing; sirene, tangga, dan maju-mundur bergantian (tanpa maju saat
   reduced motion). Gambar profesi berikutnya didaftarkan di bawah id scene-nya; tombol ‹ › muncul sendiri.
   Tes: `tests/when-i-grow-up-coloring.test.mjs`.
+- `coloring-teddy.js`: halaman mewarnai scene 2 (`coloring.doctor`, user 2026-12-27: "lanjut boneka beruang"). 13 bagian; mata tidak
+  diwarnai. Mainkan: di ranjang klinik scene 2 bersama dokter dan anak-anak (melambai, hati berdetak, melompat).
