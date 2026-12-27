@@ -247,7 +247,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .startup-enter[data-start="read"] { grid-column: 1 / -1; font-size: clamp(18px, 5vw, 23px); }
 .startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
 .startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
-.startup-label span[aria-hidden] { font-size: 1.2em; }
+.startup-label-icon { display: block; flex: 0 0 auto; }
 .startup-note { font-size: 12px; font-weight: 700; color: #7a2630; }
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
@@ -513,6 +513,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* Homepage: language and fullscreen at the top right, and butterflies flying across. */
 #startup-update { padding-top: calc(68px + env(safe-area-inset-top)); }
 .startup-actions { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 3; display: flex; gap: 8px; color: var(--ink); text-align: left; }
+.startup-control-icon { display: block; margin: auto; }
+#fullscreen .fullscreen-exit-icon, #fullscreen[aria-pressed="true"] .fullscreen-enter-icon { display: none; }
+#fullscreen[aria-pressed="true"] .fullscreen-exit-icon { display: block; }
 .startup-flyers { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 .flyer { position: absolute; left: 0; top: 0; width: 38px; height: auto; animation: flyer-across 17s linear infinite; }
 .flyer .wings { transform-origin: 20px 16px; animation: flyer-flap .28s ease-in-out infinite alternate; }
