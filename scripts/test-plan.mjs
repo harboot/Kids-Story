@@ -15,8 +15,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto', 'stories'];
 // Fast checks of the site as a whole; every quick test includes them.
 const ALWAYS = ['tests/core-copy.test.mjs', 'tests/bundle-site.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
-// One test machine takes this many stories, in the order of Choose Story (user, 2026-12-25).
-export const STORIES_PER_PART = 10;
+// One test machine takes this many stories, in the order of Choose Story (user, 2026-12-27).
+export const STORIES_PER_PART = 5;
 
 // Pictures, styles, notes and the generated sw.js cannot change how a scene behaves.
 export const isLooksOnly = file => file === 'sw.js' || /\.(css|webp|png|jpe?g|svg|md)$/.test(file);
@@ -35,7 +35,7 @@ export const readStories = () => readdirSync(join(root, 'stories'), { withFileTy
 const isCatalogTest = source => /stories\/(\$\{|['"`])/.test(source);
 
 /**
- * Splits test files over machines: test-1 has the first ten stories, test-2 the next ten and
+ * Splits test files over machines: test-1 has the first five stories, test-2 the next five and
  * so on (a new story opens a new part by itself), and test-app all that belongs to no single
  * story: CORE, the shell and the tests that go through every story.
  */

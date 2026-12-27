@@ -50,11 +50,12 @@ test('the deploy runs no tests for only pictures, CSS and notes, and picks quick
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
 });
 
-test('test-1 has the first ten stories of Choose Story, test-2 the next ten, and test-app the rest', () => {
+test('test-1 has the first five stories of Choose Story, test-2 the next five, and test-app the rest', () => {
   const order = Object.keys(storyMetadata), { parts } = planTests({ mode: 'full' }), app = parts.at(-1);
-  assert.equal(STORIES_PER_PART, 10);
+  assert.equal(STORIES_PER_PART, 5);
+  assert.equal(parts.length - 1, Math.ceil(order.length / 5));
   assert.deepEqual(parts.slice(0, -1).flatMap(part => part.stories), order);
-  parts.slice(0, -1).forEach((part, i) => { assert.equal(part.name, `test-${i + 1}`); assert.deepEqual(part.stories, order.slice(i * 10, i * 10 + 10)); });
+  parts.slice(0, -1).forEach((part, i) => { assert.equal(part.name, `test-${i + 1}`); assert.deepEqual(part.stories, order.slice(i * 5, i * 5 + 5)); });
   assert.equal(app.name, 'test-app');
   assert.ok(app.files.includes('tests/score.test.mjs') && app.files.includes('tests/stories.test.mjs'));
   assert.deepEqual(parts.flatMap(part => part.files).sort(), Object.keys(readTests()), 'every test file runs once');
@@ -66,9 +67,11 @@ test('test-1 has the first ten stories of Choose Story, test-2 the next ten, and
   assert.deepEqual(testCommands(small, 'test-1'), [['--test', ...small.parts[0].files]]);
   assert.throws(() => testCommands(small, 'test-9'), /no part/);
 
-  // An eleventh story opens a new part by itself.
+  // A sixth and an eleventh story open new parts automatically.
+  const six = planTests({ mode: 'stories', changed: order.slice(0, 6).map(id => `stories/${id}/index.js`) });
+  assert.deepEqual(six.parts.map(part => part.stories.length), [5, 1, 0]);
   const eleven = planTests({ mode: 'stories', changed: order.slice(0, 11).map(id => `stories/${id}/index.js`) });
-  assert.deepEqual(eleven.parts.map(part => part.stories.length), [10, 1, 0]);
+  assert.deepEqual(eleven.parts.map(part => part.stories.length), [5, 5, 1, 0]);
 });
 
 test('Small Test leaves the other stories out, also when shared code changed', () => {
