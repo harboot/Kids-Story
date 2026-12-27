@@ -1,6 +1,7 @@
 // The Little Mermaid's coloring page, opened from The Complete Story (user, 2026-12-27): only
 // she is painted, not the sea or the fish. Play shows the same model (built fine, as in AR)
 // in the child's colors in the sea of scene 1, with her idle swim and her spin and cheer.
+import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { pickStageTap } from '../../core/coloring/stage-taps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
@@ -37,7 +38,7 @@ export function partOf(name, color) {
 export function createLittleMermaidColoring({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group();
   object.name = 'Coloring Little Mermaid';
-  let sea = null, creatures = null;
+  let sea = null, creatures = null, shadow = null;
   const bubbles = { emit: (...args) => sea?.bubbles.emit(...args) };
   const hero = createMermaid({ THREE, scene: object, bubbles, reducedMotion }, { ...HERO, x: 0, y: 0, z: 0 }, { fine: true });
   hero.update(0, 0); // facing front, arms a little away from her body
@@ -55,6 +56,19 @@ export function createLittleMermaidColoring({ THREE, reducedMotion = () => false
       sea = createSceneSea({ THREE, scene, kit, reducedMotion });
       creatures = createSeaCreatures({ THREE, scene, kit, sea, bubbles: sea.bubbles, sound() {}, reducedMotion });
       object.position.set(HERO.x, HERO.y, HERO.z);
+      // Only her shadow, not the creatures'. Her swim and spin stay at one XZ spot.
+      // Drape the gradient over the actual triangulated sand once, not every frame.
+      const floor = scene.getObjectByName('Sea floor');
+      shadow = createSoftShadow(THREE, scene, { radius: 1.05, opacity: .54, x: HERO.x, y: 0, z: HERO.z, name: 'Coloring mermaid shadow' }).mesh;
+      floor.updateWorldMatrix(true, false);
+      const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+      const positions = shadow.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        ray.ray.origin.set(HERO.x + positions.getX(i) * shadow.scale.x, 5, HERO.z + positions.getZ(i) * shadow.scale.z);
+        const hit = ray.intersectObject(floor, false)[0];
+        positions.setY(i, (hit?.point.y ?? 0) + .025);
+      }
+      positions.needsUpdate = true;
       return { target: [HERO.x, HERO.y - .28, HERO.z], rise: 1.5, fov: 32, width: 2.3, height: 4.3 };
     },
     /** What the finger touches acts; anywhere else, she does. Returns its id. */
@@ -69,6 +83,8 @@ export function createLittleMermaidColoring({ THREE, reducedMotion = () => false
       sea.update(dt);
       creatures.update(dt);
       hero.update(dt, time);
+      // A higher swim lightens the shadow; keep its footprint draped on the sand.
+      shadow.material.opacity = .54 - .16 * Math.max(0, Math.min(1, (hero.root.position.y + .12) / .8));
     },
   };
 }
