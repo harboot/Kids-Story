@@ -1,0 +1,19 @@
+# Beauty and the Beast: catatan kode
+## Aturan
+- Adaptasi dongeng klasik domain publik dengan desain karakter original, bukan desain film. Rencana pengguna 2026-12-28: sepuluh scene dan satu penutup.
+- Scene baru memakai Watch mode sesuai docs/WATCH.md; gameplay tidak otomatis memutar film.
+## Kamera
+- Plaza desa mempunyai orbit 360 derajat dengan bangunan tinggi di tepi; kamera film tetap di sisi jalur terbuka.
+## Tokoh
+- `characters.js` memakai Universal Humanoid untuk Belle, ayahnya, penjual buku, roti, bunga dan warga. Belle memakai rambut kuncir auburn, gaun hijau dengan blus merah muda, buku bersampul kulit, dan celemek krem; model dapat dipakai ulang tanpa meniru adaptasi film.
+- Kanal travel `walk`, `wave`, `read`, `bow`, `talk`; buku menempel ke socket tangan kiri, sampul memiliki hinge terpisah.
+## Modul bersama
+- `village.js` membuat rumah timber, plaza, kios, pohon dan bunga instanced, perbukitan serta air mancur. `music.js` skor instrumental original; `audio.js` efek suara.
+## Scene
+### Scene 1: Belle’s Village (`belles-village`)
+- `village-watch.js` menggerakkan pose pemeran secara deterministik; reset mengembalikan semua karakter ke posisi play. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
+- Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
+## Penutup dan AR
+- AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
+## Belum dikerjakan
+- Scene 2–10 dan penutup.
