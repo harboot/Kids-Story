@@ -49,7 +49,11 @@
 - Tujuh kurcaci asli menggunakan opsi `watching:true` untuk gestur khawatir lalu penuh harapan. Putri Salju tetap tertidur tanpa interaksi membangunkan; pemulihan sihir di Scene 10.
 - `prince.js`: model pangeran asli berjubah biru kehijauan, sabuk, selempang dan hiasan emas; rig berjalan, membungkuk, gestur tangan dan tarian siap dipakai kembali di Scene 10.
 - Pusat kamera di tempat tidur kaca, orbit 360 derajat. Pangeran dan Putri Salju sama-sama fokus cerita; pengecualian ukuran tokoh terbesar.
+### Scene 10: Happily Ever After (`happily-ever-after`)
+- `celebration-garden.js` menggunakan istana, parterre dan air mancur Scene 1; dekorasi perayaan di belakang orbit, alas istirahat rendah, drum dan kelopak instanced.
+- Putri Salju bangun dari sihir di atas bantalan, bergerak ke pusat taman dan menari bersama pangeran serta tujuh kurcaci. Dua tokoh utama seukuran (pengecualian skala). Kanal `dance` untuk Snow White dan opsi `celebrating:true` untuk kurcaci tanpa perlengkapan makan/tambang.
+- Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; cinematic pembuka mengulang seluruh adegan.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 10 dan penutup/AR.
+- Penutup/AR.

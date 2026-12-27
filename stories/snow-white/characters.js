@@ -40,7 +40,7 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
   for(let i=0;i<7;i++){const a=(i-3)*.32;const leaf=mesh(new THREE.OctahedronGeometry(.049),gold,Math.sin(a)*.18,.035+.055*(1-Math.abs(i-3)/3),Math.cos(a)*.16,1,1.8,.58,crown);leaf.rotation.z=-a*.5;}
   mesh(new THREE.TorusGeometry(.17,.018,6,24,Math.PI),gold,0,0,0,1,1,1,crown).rotation.x=Math.PI/2;
   const hit=createHitBox(THREE,object,{radius:.85,y:1.21});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief','sweep','rest','receive','taste','sleep']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief','sweep','rest','receive','taste','sleep','dance']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
   const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:1});
   let time=0,reaction=4,amount=0;
   const hero={id:'snow-white',object,hit,travel,rightHand:rig.sockets.get('rightHand'),
@@ -69,8 +69,13 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
       turn('chest',.018*sleep*Math.sin(time*1.7));
       turn('leftShoulder',-.22*sleep,0,.09*sleep);turn('leftElbow',-.52*sleep);
       turn('rightShoulder',-.13*sleep,0,-.08*sleep);turn('rightElbow',-.52*sleep);
+      const dance=travel.dance*w*(1-sleep),step=Math.sin(time*4.1)*dance;
+      turn('leftHip',-.17*step);turn('rightHip',.17*step);
+      turn('leftShoulder',-.42*dance,0,.43*dance);turn('rightShoulder',-.42*dance*(1-wave),0,-.43*dance*(1-wave));
+      turn('leftElbow',-.45*dance);turn('rightElbow',-.45*dance*(1-wave));
+      turn('chest',0,0,.09*step);object.position.y+=.045*Math.abs(step);
       wavePose(turn,wave,time*5,{side:'right'});
-      skirt.rotation.z=.025*Math.sin(time*2)*walking;
+      skirt.rotation.z=.025*Math.sin(time*2)*walking+.055*step;
       face.update(dt,{expression:fear>.2?'sad':'smile',closed:rest>.65||sleep>.56,talking:false});
     },
     reset(){time=amount=0;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;object.rotation.z=0;skirt.rotation.z=0;},
