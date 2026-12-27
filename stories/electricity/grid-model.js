@@ -8,8 +8,19 @@ export const GRID_LAYOUT=Object.freeze({
 });
 export const GRID_TOWERS=Object.freeze([-5.2,0,5.4]);
 export const GRID_POLES=Object.freeze([13.3,16.2,18.8]);
-const L=GRID_LAYOUT, Z=-1.2, clamp=x=>Math.max(0,Math.min(1,x));
+const Z=-1.2, clamp=x=>Math.max(0,Math.min(1,x));
 const LANES=[-1.42,0,1.42];
+export const SQUARE_GRID_LAYOUT=Object.freeze({
+  source:{x:-10,z:8},stepUp:{x:-10,z:1},tower:{x:0,z:-8},
+  stepDown:{x:10,z:0},town:{x:-1,z:10},
+  niko:{x:-1,z:0},lumi:{x:1,z:0},
+});
+export const SQUARE_GRID_TOWERS=Object.freeze([{x:-10,z:-7},{x:0,z:-8},{x:10,z:-7}]);
+export const SQUARE_GRID_POLES=Object.freeze([{x:10,z:5},{x:8,z:10},{x:4,z:10}]);
+const yawBetween=(a,b)=>-Math.atan2(b.z-a.z,b.x-a.x);
+const orient=(obj,yaw)=>{obj.rotation.y=yaw;return obj;};
+const attachment=(obj,x,y,z)=>[obj.position.x+x*Math.cos(obj.rotation.y)+z*Math.sin(obj.rotation.y),y,obj.position.z-x*Math.sin(obj.rotation.y)+z*Math.cos(obj.rotation.y)];
+
 
 function beam(THREE,s,color,a,b,width=.08){
   const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
@@ -117,9 +128,12 @@ function createCable(THREE,kit,root,name,points,sag,radius=.041){
   return curve;
 }
 
-export function createGridModel(THREE,parent,kit,{hitAreas=true}={}){
+export function createGridModel(THREE,parent,kit,{hitAreas=true,square=false}={}){
+  const L=square?SQUARE_GRID_LAYOUT:GRID_LAYOUT;
+  const towerNodes=square?SQUARE_GRID_TOWERS:GRID_TOWERS.map(x=>({x,z:Z}));
+  const poleNodes=square?SQUARE_GRID_POLES:GRID_POLES.map(x=>({x,z:Z}));
   const root=addGroup(THREE,parent,'Electricity transmission and distribution exhibit'),s=kit.shapes(root);
-  const source=addGroup(THREE,root,'Power station',L.source.x,0,Z),a=kit.shapes(source);
+  const source=addGroup(THREE,root,'Power station',L.source.x,0,L.source.z),a=kit.shapes(source);
   a.box(0xb3c4bf,0,1.26,0,3.7,2.52,3.4);
   a.box(0x63838e,0,2.60,0,4.0,.23,3.68);
   a.box(0x6e9ba7,0,1.40,1.72,3.2,.98,.10);
@@ -135,28 +149,38 @@ export function createGridModel(THREE,parent,kit,{hitAreas=true}={}){
   }
   const up=transformer(THREE,root,kit,{...L.stepUp,name:'Step-up transformer',highSide:1});
   const down=transformer(THREE,root,kit,{...L.stepDown,name:'Step-down transformer',highSide:-1});
-  const towers=GRID_TOWERS.map(x=>createGridTower(THREE,root,kit,x));
+  const towers=towerNodes.map(({x,z})=>createGridTower(THREE,root,kit,x,z));
   towers[1].object.name='Main transmission tower';
-  const poles=GRID_POLES.map(x=>makePole(THREE,root,kit,x));
-  // Source to step-up in a closed duct; high-voltage conductors run over the three towers.
-  s.box(0x82999f,-11.20,.18,Z,3.55,.28,.35);
+  const poles=poleNodes.map(({x,z})=>makePole(THREE,root,kit,x,z));
+  const town=addGroup(THREE,root,'Town receiving electricity',L.town.x,0,L.town.z),t=kit.shapes(town);
+  const highNodes=[up.object,...towers.map(t=>t.object),down.object];
+  const lowNodes=[down.object,...poles,town];
+  if(square){
+    orient(source,yawBetween(L.source,L.stepUp));
+    orient(up.object,yawBetween(L.stepUp,towerNodes[0]));
+    orient(down.object,yawBetween(towerNodes.at(-1),L.stepDown));
+    for(let i=0;i<towers.length;i++)orient(towers[i].object,yawBetween(i?towerNodes[i-1]:L.stepUp,towerNodes[i+1]??L.stepDown));
+    for(let i=0;i<poles.length;i++)orient(poles[i],yawBetween(i?poleNodes[i-1]:L.stepDown,poleNodes[i+1]??L.town));
+    orient(town,yawBetween(poleNodes.at(-1),L.town));
+  }
+  // Connect at the actual rotated attachment points, not a global straight-line lane.
+  if(square)beam(THREE,s,0x82999f,attachment(source,0,.18,0),attachment(up.object,0,.18,0),.35);
+  else s.box(0x82999f,-11.20,.18,Z,3.55,.28,.35);
   const transmission=[];
-  const transmissionNodes=[-7.95,...GRID_TOWERS,8.75];
   for(let lane=0;lane<3;lane++){
-    for(let i=0;i<transmissionNodes.length-1;i++){
-      const x=transmissionNodes[i],nx=transmissionNodes[i+1],dz=LANES[lane],isMiddle=lane===1;
-      const y=i===0?(isMiddle?4.28:3.97):(isMiddle?5.89:5.22);
-      const ny=i===transmissionNodes.length-2?(isMiddle?4.28:3.97):(isMiddle?5.89:5.22);
-      transmission.push(createCable(THREE,kit,root,'High-voltage transmission cable',[[x,y,Z+dz],[nx,ny,Z+dz]],.36+.055*(nx-x)));
+    for(let i=0;i<highNodes.length-1;i++){
+      const a=highNodes[i],b=highNodes[i+1],dz=LANES[lane],mid=lane===1;
+      const start=attachment(a,i===0?1.45:0,i===0?(mid?4.28:3.97):(mid?5.89:5.22),dz);
+      const end=attachment(b,i===highNodes.length-2?-1.45:0,i===highNodes.length-2?(mid?4.28:3.97):(mid?5.89:5.22),dz);
+      transmission.push(createCable(THREE,kit,root,'High-voltage transmission cable',[start,end],.36+.055*Math.hypot(end[0]-start[0],end[2]-start[2])));
     }
   }
-  // Distribution is visually shorter and lower than the transmission line.
-  const distribution=[],localNodes=[11.65,...GRID_POLES,20.6];
-  for(const lane of [-.62,.62])for(let i=0;i<localNodes.length-1;i++){
-    const y=i===0?2.30:3.72,ny=i===localNodes.length-2?2.5:3.72;
-    distribution.push(createCable(THREE,kit,root,'Local distribution cable',[[localNodes[i],y,Z+lane],[localNodes[i+1],ny,Z+lane]],.23,.036));
+  const distribution=[];
+  for(const lane of [-.62,.62])for(let i=0;i<lowNodes.length-1;i++){
+    const start=attachment(lowNodes[i],i===0?1.45:0,i===0?2.30:3.72,lane);
+    const end=attachment(lowNodes[i+1],i===lowNodes.length-2?-.1:0,i===lowNodes.length-2?2.57:3.72,lane);
+    distribution.push(createCable(THREE,kit,root,'Local distribution cable',[start,end],.23,.036));
   }
-  const town=addGroup(THREE,root,'Town receiving electricity',L.town.x,0,Z),t=kit.shapes(town);
   const windowMat=new THREE.MeshLambertMaterial({color:0xf1dca7,emissive:0xffbb55,emissiveIntensity:0});
   // Three small buildings preview the next scene, not a fully modelled city.
   for(const [x,z,w,h,d,color] of [[0,0,2.7,2.1,2.6,0xe8cdaa],[3.25,-.5,2.5,3.0,2.5,0xc4ddd5],[.6,-3.55,2.6,2.2,2.3,0xe6dcca]]){
@@ -171,7 +195,7 @@ export function createGridModel(THREE,parent,kit,{hitAreas=true}={}){
   t.pipe(0x81989c,-.1,2.43,0,.065,.075,.38,10);
   t.box(0x839da0,-.1,2.5,0,.10,.09,1.47);
   for(const dz of [-.62,.62])t.ball(0xdce8e6,-.1,2.57,dz,.08,.08,.08);
-  const sourcePath=createCable(THREE,kit,root,'Enclosed source supply',[[-12.8,.34,Z],[-9.6,.34,Z]],0,.035);
+  const sourcePath=createCable(THREE,kit,root,'Enclosed source supply',[attachment(source,.2,.34,0),attachment(up.object,-.2,.34,0)],0,.035);
   // Moving golden markers illustrate energy transfer, not the movement of individual electrons.
   const glowGeo=new THREE.IcosahedronGeometry(1,1),glowMat=new THREE.MeshBasicMaterial({color:0xffd35d});
   function pulses(name,paths,per){

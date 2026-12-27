@@ -25,6 +25,7 @@ import { createWindAR } from '../stories/electricity/ar-wind.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { createHydroAR } from '../stories/electricity/ar-hydro.js';
 import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo, measureScene, measurePlace } from './helpers/story-checks.mjs';
+import { adaptStoryFraming } from '../core/story-framing.js';
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
@@ -39,10 +40,10 @@ checkCameraClearance(story.id,[
   {name:'wind demonstration',plan:WIND_CINEMATIC,ground:windGround,pose:WIND_POSE},
   {name:'solar opening',plan:SOLAR_INTRO,ground:solarGround,pose:SOLAR_POSE,reach:36},
   {name:'solar demonstration',plan:SOLAR_CINEMATIC,ground:solarGround,pose:SOLAR_POSE},
-  {name:'steam opening',plan:STEAM_INTRO,ground:steamGround,pose:STEAM_POSE,reach:36},
-  {name:'steam demonstration',plan:STEAM_CINEMATIC,ground:steamGround,pose:STEAM_POSE},
-  {name:'generator opening',plan:GENERATOR_INTRO,ground:generatorGround,pose:GENERATOR_POSE,reach:36},
-  {name:'generator demonstration',plan:GENERATOR_CINEMATIC,ground:generatorGround,pose:GENERATOR_POSE},
+  {name:'steam opening',plan:STEAM_INTRO,ground:steamGround,pose:STEAM_POSE,reach:55},
+  {name:'steam demonstration',plan:STEAM_CINEMATIC,ground:steamGround,pose:STEAM_POSE,reach:55},
+  {name:'generator opening',plan:GENERATOR_INTRO,ground:generatorGround,pose:GENERATOR_POSE,reach:52},
+  {name:'generator demonstration',plan:GENERATOR_CINEMATIC,ground:generatorGround,pose:GENERATOR_POSE,reach:52},
   {name:'grid opening',plan:GRID_INTRO,ground:gridGround,pose:GRID_POSE,reach:52},
   {name:'grid demonstration',plan:GRID_CINEMATIC,ground:gridGround,pose:GRID_POSE,reach:46},
   {name:'town opening',plan:TOWN_INTRO,ground:townGround,pose:TOWN_POSE,reach:42},
@@ -232,6 +233,63 @@ test('Revised home, hydro and wind staging: transparent outline, moving currents
   wind.scene.reset();
   assert.equal(root.getObjectByName('Niko').position.y,deck.position.y);
   wind.loader.unload();
+});
+
+test('Enlarged wind deck, steam and generator exhibits, and square grid camera layout',()=>{
+  const factories=story.load().sceneFactories;
+  const wind=buildScene(factories,2),w=wind.scene.scene;
+  w.updateMatrixWorld(true);
+  const floor=w.getObjectByName('Observation deck solid floor'),deck=floor.parent;
+  const floorBox=new THREE.Box3().setFromObject(floor,true);
+  for(const name of ['Niko','Lumi']){
+    const pos=w.getObjectByName(name).position;
+    assert.ok(pos.x>floorBox.min.x+.5&&pos.x<floorBox.max.x-.5);
+    assert.ok(pos.z>floorBox.min.z+.5&&pos.z<floorBox.max.z-.5);
+    assert.ok(Math.abs(pos.y-floorBox.max.y)<.001);
+  }
+  const nacelle=new THREE.Box3().setFromObject(w.getObjectByName('Main wind turbine').getObjectByName('Wind nacelle'),true);
+  assert.ok(floorBox.min.x>nacelle.max.x,'deck does not intersect the nacelle');
+  assert.ok(Math.abs(WIND_POSE.target[0]-w.getObjectByName('Niko').position.x)<.1);
+  assert.ok(deck.position.y>19);
+  wind.loader.unload();
+  for(const [i,name] of [[4,'Steam electricity cutaway'],[5,'Generator learning exhibit']]){
+    const x=buildScene(factories,i),root=x.scene.scene.getObjectByName(name);
+    assert.deepEqual(root.scale.toArray(),[2,2,2]);
+    const char=x.scene.scene.getObjectByName('Niko');
+    assert.equal(char.scale.x,1,'visitor stays at original scale');
+    assert.ok(root.getObjectByName(i===4?'Copper winding detail':'Generator frame rib'));
+    x.loader.unload();
+  }
+  const grid=buildScene(factories,6),g=grid.scene.scene;
+  const bounds=new THREE.Box3().setFromObject(g.getObjectByName('Electricity transmission and distribution exhibit'),true);
+  const size=bounds.getSize(new THREE.Vector3());
+  assert.ok(size.x/size.z>.8&&size.x/size.z<1.3,'exhibit has square footprint');
+  const mid=g.getObjectByName('Niko').position.clone().add(g.getObjectByName('Lumi').position).multiplyScalar(.5);
+  assert.equal(mid.x,GRID_POSE.target[0]);assert.equal(mid.z,GRID_POSE.target[2]);
+  assert.ok(GRID_INTRO.keys.every(k=>k.look===GRID_POSE.target));
+  assert.ok(GRID_CINEMATIC.keys.every(k=>k.look===GRID_POSE.target));
+  g.updateMatrixWorld(true);
+  const corners=[];
+  for(const node of g.getObjectByName('Electricity transmission and distribution exhibit').children){
+    if(node.isInstancedMesh)continue;
+    const b=new THREE.Box3().setFromObject(node,true);
+    if(b.isEmpty())continue;
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z));
+  }
+  for(const aspect of [16/9,.6,9/19.5]){
+    const {framing,distanceScale}=adaptStoryFraming({referenceAspect:16/9,...GRID_POSE.framing},aspect);
+    for(let i=0;i<16;i++){
+      const angle=i*Math.PI/8,camera=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.1,240);
+      const [,py,pz]=GRID_POSE.position,[tx,ty,tz]=GRID_POSE.target;
+      camera.position.set(tx+pz*distanceScale*Math.sin(angle),ty+(py-ty)*distanceScale,tz+pz*distanceScale*Math.cos(angle));
+      camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();
+      for(const p of corners){const projected=p.clone().project(camera);assert.ok(Math.abs(projected.x)<=1&&Math.abs(projected.y)<=1,'grid fits the orbit view');}
+    }
+  }
+  const wires=[];g.traverse(n=>{if(n.name==='High-voltage transmission cable'||n.name==='Local distribution cable')wires.push(n);});
+  assert.equal(wires.length,20);
+  assert.ok(wires.some(n=>{const p=n.geometry.parameters.path;return Math.abs(p.getPoint(0).z-p.getPoint(1).z)>4;}),'conductors wrap around square');
+  grid.loader.unload();
 });
 
 test('Scene 4: sunlight, shade, electricity and lamp reactions replay without a turbine',()=>{

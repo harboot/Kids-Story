@@ -5,42 +5,45 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNiko,createLumi } from './characters.js';
-import { createGridModel,GRID_LAYOUT,GRID_TOWERS,GRID_POLES } from './grid-model.js';
+import { createGridModel,SQUARE_GRID_LAYOUT,SQUARE_GRID_TOWERS,SQUARE_GRID_POLES } from './grid-model.js';
 import { createGridLandscape } from './grid-landscape.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const GRID_POSE=Object.freeze({position:[-2.6,8.2,14.4],target:[1.0,3.0,-.4],framing:{far:FAR},lookUpLimit:75});
+export const GRID_POSE=Object.freeze({position:[0,21.35,23],target:[0,1.35,0],framing:{far:FAR,verticalFov:64,minVerticalFov:52,portraitFovScale:1.25},lookUpLimit:75});
 export const GRID_STEPS=Object.freeze({source:1.1,transmit:3.2,reduce:6.5,deliver:8.0,settle:13.7});
-const S=GRID_STEPS,L=GRID_LAYOUT,Z=-1.2;
+const S=GRID_STEPS,L=SQUARE_GRID_LAYOUT;
+function segmentDistance(x,z,a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));
+  return Math.hypot(x-a.x-t*dx,z-a.z-t*dz);
+}
 export function gridGround(x,z){
-  if(x>-15.2&&x<-11.0&&Math.abs(z-Z)<1.9)return 3.3;
-  for(const a of [L.stepUp.x,L.stepDown.x])if(Math.abs(x-a)<2&&Math.abs(z-Z)<2.4)return 4.8;
-  for(const a of GRID_TOWERS)if(Math.abs(x-a)<1.2&&Math.abs(z-Z)<1.85)return 7.1;
-  // The full overhead conductor corridor, including sag and each high attachment.
-  if(x>-8.1&&x<8.9&&Math.abs(z-Z)<1.78)return 6.45;
-  for(const a of GRID_POLES)if(Math.hypot(x-a,z-Z)<.72)return 3.9;
-  if(x>11.5&&x<20.8&&Math.abs(z-Z)<.85)return 3.8;
-  if(x>19.1&&x<25.5&&z>-6.2&&z<.3)return 3.65;
-  if(Math.abs(z-2.25)<.30&&x>-16.2&&x<24.0)return 1.1;
-  if(x>-3.9&&x<3.1&&z>2.8&&z<6.2)return 1.27;
+  const high=[L.stepUp,...SQUARE_GRID_TOWERS,L.stepDown],low=[L.stepDown,...SQUARE_GRID_POLES,L.town];
+  if(SQUARE_GRID_TOWERS.some(p=>Math.hypot(x-p.x,z-p.z)<2))return 7.1;
+  if(high.slice(1).some((p,i)=>segmentDistance(x,z,high[i],p)<1.9))return 6.5;
+  if([L.stepUp,L.stepDown].some(p=>Math.hypot(x-p.x,z-p.z)<2.8))return 4.8;
+  if(low.slice(1).some((p,i)=>segmentDistance(x,z,low[i],p)<.95))return 3.9;
+  if(Math.hypot(x-L.source.x,z-L.source.z)<3.1)return 3.4;
+  if(x>-6&&x<1.5&&z>8&&z<14.6)return 3.7;
+  if(Math.abs(x)<3.3&&Math.abs(z)<2.8)return 1.3;
   return .17;
 }
-const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
+const key=(t,angle,distance,height)=>({t,look:GRID_POSE.target,angle,distance,height});
+// The camera moves around the perimeter but the two companions remain its pivot.
 export const GRID_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,[3,2.6,-1.2],-.13,27,15),
-  key(2.1,[-10.6,2.3,-1.2],-.25,10.6,6.5),
-  key(4.8,[-1.0,4.55,-1.2],-.08,11.2,5.6),
-  key(7.0,[9.4,2.8,-1.2],.05,10.9,5.4),
-  key(9.35,[18.3,2.0,-1.2],.12,12.2,5.5),
-  key(12.1,[1.0,3.0,.4],-.22,15.4,5.6),
+  key(0,-.65,24,20),
+  key(2.1,-.95,20,16),
+  key(4.8,-2.65,20,17),
+  key(7.0,2.0,20,17),
+  key(9.35,.75,20,16),
+  key(12.1,0,23,20),
 ]});
 export const GRID_CINEMATIC=Object.freeze({duration:11.2,absolute:true,fromPose:true,keys:[
-  key(2.0,[-9.8,2.6,-1.2],-.18,11.0,6.2),
-  key(4.6,[-.5,4.7,-1.2],0,11.4,5.7),
-  key(7.0,[10.1,2.8,-1.2],.08,10.8,5.2),
-  key(9.1,[18.1,2.2,-1.2],.11,12,5.5),
+  key(2.0,-.95,20,16),
+  key(4.6,-2.65,21,17),
+  key(7.0,2.0,20,17),
+  key(9.1,.55,20,16),
 ]});
 function reaction(){
   let age=3,level=0;
@@ -51,7 +54,7 @@ export function createGridScene({THREE,scene,audio,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes.find(s=>s.id==='powerlines'),...GRID_POSE,orbitGround:gridGround,renderScene:scene,intro:GRID_INTRO});
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0xcce7ee,fog:[53,125],hemisphere:[0xe5f4ff,0xb0c496,2.05],sun:{color:0xffe9c0,intensity:2.08,position:[-9,16,8]}});
-  const landscape=createGridLandscape(THREE,scene,kit),model=createGridModel(THREE,scene,kit);
+  const landscape=createGridLandscape(THREE,scene,kit),model=createGridModel(THREE,scene,kit,{square:true});
   const niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi);
   niko.object.position.y=.16;lumi.object.position.y=.16;niko.object.rotation.y=-.18;lumi.object.rotation.y=-.15;
   const sound=createStorySound(audio),react=Object.fromEntries(['grid-source','grid-stepup','grid-transmission','grid-stepdown','grid-distribution','grid-town','niko','lumi'].map(id=>[id,reaction()]));

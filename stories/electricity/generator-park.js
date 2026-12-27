@@ -7,15 +7,15 @@ export function createGeneratorPark(THREE,scene,kit){
     tints:[0x85af75,0x96bc7d,0x77a466,0xb2c38a],edge:0x9ab69c,land:-.14,
   });
   const plaza=addGroup(THREE,scene,'Science discovery park'),s=kit.shapes(plaza);
-  s.pipe(0xb6c7c5,0,-.08,0,10,10.2,.16,64);
-  s.pipe(0xd6dcd5,0,.005,0,9.4,9.4,.04,64);
+  s.pipe(0xb6c7c5,0,-.08,0,15.1,15.3,.16,64);
+  s.pipe(0xd6dcd5,0,.005,0,14.7,14.7,.04,64);
   // A tiled circular exhibit plaza with radial paving bands.
   for(let i=0;i<36;i++){
     const a=i*Math.PI/18;
-    const tile=s.box(i%2?0xb9cdc9:0xc4d4ce,8.75*Math.sin(a),.033,8.75*Math.cos(a),1.32,.045,.91);
+    const tile=s.box(i%2?0xb9cdc9:0xc4d4ce,14.0*Math.sin(a),.033,14.0*Math.cos(a),2.15,.045,1.05);
     tile.rotation.y=a;
   }
-  for(const sign of [-1,1])s.box(0xd1c6a9,sign*17,-.04,0,15,.12,4.3);
+  for(const sign of [-1,1])s.box(0xd1c6a9,sign*23,-.04,0,15,.12,4.3);
   s.box(0xc3c9be,0,-.055,-13,4.7,.11,10.4);
   s.box(0x8d9da0,0,-.065,19,74,.13,5.6);
   for(let i=-13;i<=13;i++)s.box(0xf6e5aa,i*2.6,.025,19,1.4,.021,.11);
@@ -49,7 +49,7 @@ export function createGeneratorPark(THREE,scene,kit){
     kit.shapes(ring).ball(0xd7e5de,0,0,0,.37,.37,.37);
   }
   for(let i=0;i<11;i++){
-    const a=i/11*Math.PI*2+.2,x=Math.sin(a)*12.4,z=Math.cos(a)*12.4;
+    const a=i/11*Math.PI*2+.2,x=Math.sin(a)*17.2,z=Math.cos(a)*17.2;
     if(Math.abs(x)<4||Math.abs(z)<3)continue;
     const bench=addGroup(THREE,plaza,'Park bench',x,0,z,a),b=kit.shapes(bench);
     for(const dx of [-.77,.77])b.box(0x637f87,dx,.24,0,.15,.48,.61);
@@ -74,7 +74,7 @@ export function createGeneratorPark(THREE,scene,kit){
     phase=(phase+dt*.32)%(Math.PI*2);
     for(let i=0;i<butterflies.count;i++){
       const angle=i*Math.PI*2/butterflies.count+phase*.35;
-      dummy.position.set(Math.sin(angle)*11.7,1.05+.45*Math.sin(phase*3+i),Math.cos(angle)*11.7);
+      dummy.position.set(Math.sin(angle)*16.3,1.05+.45*Math.sin(phase*3+i),Math.cos(angle)*16.3);
       dummy.rotation.set(0,angle,Math.sin(phase*22+i)*.5);dummy.scale.set(.12,.055,.085);dummy.updateMatrix();butterflies.setMatrixAt(i,dummy.matrix);
     }
     butterflies.instanceMatrix.needsUpdate=true;

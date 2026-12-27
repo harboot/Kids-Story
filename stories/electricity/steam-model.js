@@ -9,8 +9,8 @@ const L=STEAM_LAYOUT,Y=2.05,TAU=2*Math.PI;
 const clamp=x=>Math.max(0,Math.min(1,x));
 
 // An illustrative closed-cycle exhibit, not a real pressure vessel or operating instructions.
-export function createSteamModel(THREE,parent,kit,{hitAreas=true}={}){
-  const object=addGroup(THREE,parent,'Steam electricity cutaway'),s=kit.shapes(object);
+export function createSteamModel(THREE,parent,kit,{hitAreas=true,scale=1,detail=false}={}){
+  const object=addGroup(THREE,parent,'Steam electricity cutaway'),s=kit.shapes(object);object.scale.setScalar(scale);
   s.box(0x788b90,-.8,.04,0,12.5,.08,6.8);
   s.box(0xb8c4bf,-.8,.12,0,12.25,.10,6.55);
   // A water tank with an open-front teaching cutaway; heat is shown in orange beneath it.
@@ -105,6 +105,29 @@ export function createSteamModel(THREE,parent,kit,{hitAreas=true}={}){
   const lampMat=new THREE.MeshLambertMaterial({color:0xffebbb,emissive:0xffcb55,emissiveIntensity:0});
   const bulb=kit.mesh(kit.round,lampMat,0,2.35,0,.29,.31,.29,lamp);bulb.name='Steam exhibit lamp';
   p.pipe(0x59767f,0,2.63,0,.13,.35,.22,12);
+  if(detail){
+    for(const y of [1.16,2.12,3.0]){
+      const band=kit.mesh(new THREE.TorusGeometry(1.15,.045,8,48,Math.PI*1.42),kit.matte(0x7d979f),0,y,0,1,1,1,boiler);band.rotation.x=Math.PI/2;band.rotation.z=Math.PI*.29;
+    }
+    // Instrument housing and heat-exchanger fins on the model, not operating controls.
+    b.box(0x506d76,1.10,2.23,.63,.25,.73,.30);
+    for(let i=0;i<6;i++)b.box(0xcfe1df,1.25,1.98+i*.095,.64,.04,.025,.21);
+    for(const x of [-.98,.98])for(let i=0;i<12;i++){
+      const a=i*TAU/12,rad=x<0?.84:1.22;
+      t.pipe(0x607f88,x,rad*Math.cos(a),rad*Math.sin(a),.038,.038,.17,8).rotation.z=Math.PI/2;
+    }
+    for(let i=0;i<14;i++){
+      const a=i*TAU/14;
+      const winding=addGroup(THREE,generator,'Copper winding detail',0,.79*Math.cos(a),.79*Math.sin(a));winding.rotation.x=a;
+      const w=kit.shapes(winding);
+      for(let k=0;k<6;k++)w.box(0xe2ad64,-.67+k*.267,.135,0,.085,.036,.32);
+    }
+    for(const side of [-1,1]){
+      g.box(0x647f86,side*.86,-.9,0,.28,.20,1.50);
+      for(let i=0;i<5;i++)g.box(0x9eb1b3,side*.86,-.78,-.6+i*.30,.25,.065,.11);
+    }
+    for(let i=0;i<8;i++)c.box(0xb4d4d5,-1.06+i*.30,.44,.09,.075,.40,.72);
+  }
   const puffGeo=new THREE.IcosahedronGeometry(1,1),puffMat=new THREE.MeshBasicMaterial({color:0xf8fdff,transparent:true,opacity:.78,depthWrite:false});
   const mist=(name,count,mat)=>{
     const m=new THREE.InstancedMesh(puffGeo,mat,count);m.name=name;m.frustumCulled=false;m.raycast=()=>{};object.add(m);return m;

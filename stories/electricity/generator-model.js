@@ -11,8 +11,8 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 
 // Oversized cutaway teaching exhibit: a permanent-magnet AC generator with
 // a rotating two-pole rotor, fixed copper windings and a sealed drive.
-export function createGeneratorModel(THREE,parent,kit,{hitAreas=true}={}){
-  const root=addGroup(THREE,parent,'Generator learning exhibit'),s=kit.shapes(root);
+export function createGeneratorModel(THREE,parent,kit,{hitAreas=true,scale=1,detail=false}={}){
+  const root=addGroup(THREE,parent,'Generator learning exhibit'),s=kit.shapes(root);root.scale.setScalar(scale);
   s.box(0x8ba0a5,0,.09,-.75,7.2,.18,5.85);
   s.box(0xc3d2d1,0,.205,-.75,7,.07,5.65);
   for(const x of [-2.4,2.4]){
@@ -110,6 +110,28 @@ export function createGeneratorModel(THREE,parent,kit,{hitAreas=true}={}){
   const lampMat=new THREE.MeshLambertMaterial({color:0xffefbd,emissive:0xffc952,emissiveIntensity:0});
   const bulb=kit.mesh(kit.round,lampMat,0,2.43,0,.34,.35,.34,lamp);bulb.name='Generator lamp bulb';
   p.pipe(0x55727e,0,2.76,0,.14,.4,.24,16);
+  if(detail){
+    for(const z of [-.98,.76])for(let i=0;i<16;i++){
+      const a=i*TAU/16;
+      h.pipe(0xc2d0ce,2.09*Math.cos(a),2.09*Math.sin(a),z+(z>0?.19:-.19),.063,.063,.12,8).rotation.x=Math.PI/2;
+    }
+    // Two pole faces with recessed-looking caps and contrasting shaft collar;
+    // all rotate with the single magnet while the coils stay fixed.
+    for(const side of [-1,1]){
+      const color=side<0?0xee9484:0x89c2e4;
+      r.box(color,side*.52,.04,.615,.46,.68,.035);
+      for(const y of [-.25,.25])r.ball(0xe4e9e3,side*.52,y,.65,.047,.047,.035);
+    }
+    for(const coil of stator.children.filter(x=>x.name==='Generator fixed copper coil')){
+      const c=kit.shapes(coil);
+      for(let k=0;k<6;k++)c.box(0xe4b16c,0,-.03+k*.073,.49,.31,.029,.029);
+      c.box(0x74939d,0,.41,-.31,.36,.14,.23);
+    }
+    for(let i=0;i<9;i++)d.box(0x8fa9ad,-.98+i*.245,-1.54,.87,.085,.64,.12);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8;w.pipe(0xb7ccca,.72*Math.cos(a),.72*Math.sin(a),.15,.055,.055,.12,8).rotation.x=Math.PI/2;
+    }
+  }
   let phase=0,speed=0,shown=0;
   function update(dt,{driveLevel=1,fieldFocus=0,lampOn=1,immediate=false}={}){
     driveLevel=clamp(driveLevel);const target=FULL_SPEED*driveLevel;
