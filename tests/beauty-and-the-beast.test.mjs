@@ -5,11 +5,11 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'belles-village':'belle'},scenery:/^(book-stall|bread-stall|flower-stall|fountain)$/,retap:true});
+checkScaleAndTempo(story,{main:{'belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 test('Belle explores the market, reads, greets her neighbours, and waves to her father in Watch mode',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=n=>scene.scene.getObjectByName(n);
   const belle=find('Belle'),father=find('Belle’s father'),book=find('Book front hinge'),drops=find('Fountain moving droplets');
@@ -32,5 +32,27 @@ test('Belle explores the market, reads, greets her neighbours, and waves to her 
   const target=scene.tapTargets.find(t=>t.id==='belle');assert.ok(target.cinematic());target.onTap({});run(2);assert.ok(book.rotation.y<-1.8);
   run(4);assert.ok(Math.abs(book.rotation.y)<.01&&!target.cinematic());target.onTap({});run(2.6);assert.ok(target.cinematic());
   const stats=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+import {forestGround} from '../stories/beauty-and-the-beast/forest.js';
+import {FOREST_POSE,FOREST_REPLAY} from '../stories/beauty-and-the-beast/forest-scene.js';
+checkColorMerge(story,'lost-in-the-forest');
+checkCameraClearance(story.id,[{name:'Forest fork',plan:FOREST_REPLAY,pose:FOREST_POSE,ground:forestGround,reach:15}]);
+test('Father tries a side road, follows the lights and reaches the castle',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,1);
+  const find=n=>scene.scene.getObjectByName(n),father=find('Belle’s father'),bugs=find('Firefly trail');
+  assert.ok(find('Forest canopy').count>2000&&find('Moonstone castle'));
+  for(let round=0;round<2;round++){
+    scene.watch.start();
+    for(let frame=1;frame<=69*60;frame++){
+      scene.watch.update(1/60);scene.update(1/60);
+      if(frame===28*60)assert.ok(father.position.x>2);
+    }
+    assert.ok(father.position.z<-10&&bugs.position.z<-9);
+    scene.reset();assert.equal(father.position.z,0);assert.equal(bugs.position.z,-2);
+  }
+  const stats=measureScene(scene.scene);
+  assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));
   loader.unload();
 });

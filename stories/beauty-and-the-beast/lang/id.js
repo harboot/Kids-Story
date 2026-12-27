@@ -12,5 +12,17 @@ export default {
       '“Ayah harus melakukan perjalanan,” kata ayahnya.',
       '“Hati-hati, Ayah!” Belle melambaikan tangan.',
     ],
-  }},
+  },'lost-in-the-forest':{
+  "title": "Tersesat di Hutan",
+  "text": "Saat senja, ayah Belle tersesat di antara pohon pinus. Ia mengikuti kunang-kunang hingga melihat cahaya hangat dari sebuah kastil tinggi yang misterius.",
+  "narration": [
+    "Ayah Belle terus berjalan saat hari mulai gelap.",
+    "Di persimpangan, dua panah menunjuk ke arah berbeda.",
+    "Ia mencoba jalan di sebelah kanan.",
+    "“Papan itu lagi! Aku tersesat!”",
+    "Cahaya kecil keemasan menari di antara pepohonan.",
+    "Di balik kunang-kunang tampak kastil bermenara perak.",
+    "“Permisi! Bolehkah aku bermalam di sini?”"
+  ]
+}},
 };
