@@ -114,7 +114,7 @@ objects to see them react.
 
 ## Watch mode
 
-A trial on The Little Mermaid's first three scenes (user, 2026-12-27). These scenes have no
+A trial on The Little Mermaid's first four scenes (user, 2026-12-27). These scenes have no
 opening cinematic: they open still, and the cinematic button on the story card plays their
 film (`watch: createFilm(…)`, `core/story-watch.js`, directed in `*-watch.js`): the
 characters act the scene's text, which shows as subtitles (no voice). No time limit; put the
