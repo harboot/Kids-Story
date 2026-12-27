@@ -13,6 +13,6 @@ export const storyActivities = Object.freeze({
   }),
   coloring: Object.freeze({
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last,
-    'monkey-king': last,
+    'monkey-king': last, nezha: last,
   }),
 });
