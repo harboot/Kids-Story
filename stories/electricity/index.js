@@ -1,7 +1,7 @@
 import { metadata,closing } from './metadata.js';
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
-import { createElectricityJourneyAR } from './ar-journey.js';
+import { createLumiAR } from './ar-lumi.js';
 import id from './lang/id.js';
 import { createHydroAR } from './ar-hydro.js';
 import { createWindAR } from './ar-wind.js';
@@ -21,14 +21,14 @@ import { createCityNightScene } from './city-night-scene.js';
 
 export default {
   ...metadata, translations: { id },
-  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR, generator: createGeneratorAR, 'full-story': createElectricityJourneyAR },
+  arModels: { hydropower: createHydroAR, windpower: createWindAR, solarpower: createSolarAR, steampower: createSteamAR, generator: createGeneratorAR, 'full-story': createLumiAR },
   arText: {
     hydropower: { character: 'the water turbine', place: 'Place Water Turbine' },
     windpower: { character: 'the wind turbine', place: 'Place Wind Turbine' },
     solarpower: { character: 'the solar panels', place: 'Place Solar Panels' },
     steampower: { character: 'the steam turbine', place: 'Place Steam Turbine' },
     generator: { character: 'the generator', place: 'Place Generator' },
-    'full-story': { character: 'the electricity journey', place: 'Place Electricity Journey' },
+    'full-story': { character: 'Lumi', place: 'Place Lumi', placed: 'Tap Lumi to switch the robot off or on.' },
   },
   load() { return { sceneFactories: [{ id: 'power-outage', build: createCityNightScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }, { id: 'powerlines', build: createGridScene }, { id: 'townpower', build: createTownScene }, { id: 'homepower', build: createHouseScene }, { id: 'saving-energy', build: createSavingScene }, createReadingScene(reading,closing)] }; },
 };

@@ -7,7 +7,7 @@ export default Object.freeze({
     solarpower: { character: 'panel surya', place: 'Taruh Panel Surya' },
     steampower: { character: 'turbin uap', place: 'Taruh Turbin Uap' },
     generator: { character: 'generator', place: 'Taruh Generator' },
-    'full-story': { character: 'miniatur perjalanan listrik', place: 'Taruh Miniatur Listrik' },
+    'full-story': { character: 'Lumi', place: 'Taruh Lumi', placed: 'Sentuh Lumi untuk mematikan atau menyalakan robot.' },
   },
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
