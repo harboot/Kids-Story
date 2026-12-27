@@ -100,9 +100,12 @@
     <section id="coloring" aria-label="Coloring" data-i18n-label="coloring.title" hidden>
       <button id="coloring-back" class="hud-button" type="button">←</button>
       <p id="coloring-message" role="status" hidden></p>
-      <div id="coloring-stage" hidden>
-        <canvas id="coloring-paint" width="0" height="0"></canvas>
-        <canvas id="coloring-lines" width="0" height="0" aria-hidden="true"></canvas>
+      <div id="coloring-view" hidden>
+        <div id="coloring-stage">
+          <canvas id="coloring-paint" width="0" height="0"></canvas>
+          <canvas id="coloring-lines" width="0" height="0" aria-hidden="true"></canvas>
+        </div>
+        <div id="coloring-scroll" role="scrollbar" tabindex="0" aria-controls="coloring-stage" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Move the picture up or down" data-i18n-label="coloring.scroll"><div id="coloring-thumb"></div></div>
       </div>
       <div id="coloring-tools">
         <div id="coloring-palette" role="group" aria-label="Colors" data-i18n-label="coloring.palette" hidden></div>

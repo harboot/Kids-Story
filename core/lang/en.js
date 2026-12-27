@@ -81,6 +81,8 @@ export default Object.freeze({
   'coloring.title': 'Coloring',
   'coloring.palette': 'Colors',
   'coloring.eraser': 'Eraser',
+  'coloring.undo': 'Undo',
+  'coloring.scroll': 'Move the picture up or down',
   'coloring.clear': 'Clear all',
   'coloring.clearAgain': 'Tap again to clear',
   'coloring.play': 'Play',

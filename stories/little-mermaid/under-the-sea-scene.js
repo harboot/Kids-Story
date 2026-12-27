@@ -61,6 +61,17 @@ export const UNDER_THE_SEA_INTRO = Object.freeze({
   ]),
 });
 
+// The light and the sea floor of this scene, also the stage of the coloring page (coloring.js).
+export const lightSea = (THREE, scene) => setupSceneLighting(THREE, scene, {
+  sky: SEA.water, fog: [14, 44], fogColor: SEA.water,
+  hemisphere: [0xc7efff, 0x2f6d6a, 2.3],
+  sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
+});
+export function createSceneSea(context) {
+  const { a, r } = CREATURE_LAYOUT.clam; // keep rocks, kelp and coral clear of the clam, so it is seen whole up close
+  return createSeaFloor(context, { clear: [{ x: Math.sin(a) * r, z: Math.cos(a) * r, r: 1.5 }] });
+}
+
 // Scene 1: the undersea diorama (sea-floor.js) and the creatures that live in it
 // (sea-creatures.js), with the Little Mermaid and her two sisters in the middle
 // (mermaids.js).
@@ -68,14 +79,9 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
   const template = createStoryScene({ ...SCENE, renderScene: scene, intro: UNDER_THE_SEA_INTRO, ...UNDER_THE_SEA_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
 
-  setupSceneLighting(THREE, scene, {
-    sky: SEA.water, fog: [14, 44], fogColor: SEA.water,
-    hemisphere: [0xc7efff, 0x2f6d6a, 2.3],
-    sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
-  });
+  lightSea(THREE, scene);
   const sound = createStorySound(audio);
-  const clam = CREATURE_LAYOUT.clam; // keep rocks, kelp and coral clear of the clam, so it is seen whole up close
-  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion }, { clear: [{ x: Math.sin(clam.a) * clam.r, z: Math.cos(clam.a) * clam.r, r: 1.5 }] });
+  const sea = createSceneSea({ THREE, scene, kit, sound, reducedMotion });
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sound, reducedMotion };
   const creatures = createSeaCreatures(context);
   const mermaids = createMermaids(context);

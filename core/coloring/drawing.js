@@ -2,9 +2,9 @@
 // (no WebGL, so tests can run it), that knows for every pixel which part of the character is
 // there. The same view gives each vertex its place on the page, so the child's colors land on
 // the model exactly where they were painted (paint-texture.js).
-export const PAGE_HEIGHT = 1280; // pixels
+export const PAGE_HEIGHT = 1536; // pixels
 export const FEATURE = 255; // eyes, brows, mouth: always drawn, never painted
-const MARGIN = .035, EMPTY = -1;
+const MARGIN = .02, SIDE = .008, EMPTY = -1;
 const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
 
 /**
@@ -62,7 +62,7 @@ export function readFigure(THREE, figure, { parts, partOf }) {
 /** The front view: maps (x, y) of the figure to page pixels, y down. */
 export function pageView({ min, max }, height = PAGE_HEIGHT) {
   const margin = (max.y - min.y) * MARGIN, scale = height / (max.y - min.y + margin * 2);
-  const width = Math.ceil((max.x - min.x + margin * 2) * scale), left = (min.x + max.x) / 2 - width / scale / 2, top = max.y + margin;
+  const width = Math.ceil((max.x - min.x + (max.y - min.y) * SIDE * 2) * scale), left = (min.x + max.x) / 2 - width / scale / 2, top = max.y + margin;
   return { width, height, scale, x: x => (x - left) * scale, y: y => (top - y) * scale };
 }
 
@@ -104,6 +104,7 @@ export function drawPage(figure, height = PAGE_HEIGHT) {
 
 const INK = [58, 45, 72];
 function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
+  const fine = height / 1280; // line widths, on a page of any size
   const size = width * height, ink = new Float32Array(size), art = new Uint8ClampedArray(size * 4);
   const bright = at => { const c = tint.get(at); return Boolean(c) && luminance(...c) > .7; };
   /** How strong the line between two neighboring pixels is: 0 none, 1 thin (inside a part), 2 bold. */
@@ -115,10 +116,10 @@ function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
     }
     if (part[a] === FEATURE) return 0;
     // Joints and other pieces that lie flush are one surface; overlapping ones get a line.
-    return Math.abs(depth[a] - depth[b]) * scale > 2.5 ? 1 : 0;
+    return Math.abs(depth[a] - depth[b]) * scale > 2.5 * fine ? 1 : 0;
   }
   function stroke(at, strength) { // a soft round dot, so lines come out smooth
-    const r = strength === 2 ? 2.6 : 1.5, reach = Math.ceil(r), x = at % width, y = (at - x) / width, dark = strength === 2 ? 1 : .6;
+    const r = (strength === 2 ? 2.6 : 1.5) * fine, reach = Math.ceil(r), x = at % width, y = (at - x) / width, dark = strength === 2 ? 1 : .6;
     for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
       const px = x + dx, py = y + dy;
       if (px < 0 || py < 0 || px >= width || py >= height) continue;

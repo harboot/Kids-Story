@@ -4,9 +4,9 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-mermaid/coloring.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
-import { createPaint, ERASER, PALETTE, paintColor, writePixels } from '../core/coloring/paint.js';
+import { createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
-import { createColoringScreen, pagePoint } from '../core/coloring/coloring-screen.js';
+import { createColoringScreen, fitPage, pagePoint } from '../core/coloring/coloring-screen.js';
 
 const content = createLittleMermaidColoring({ THREE }), figure = readFigure(THREE, content.figure, content), page = drawPage(figure);
 const number = id => COLORING_PARTS.indexOf(id) + 1;
@@ -66,6 +66,52 @@ test('a stroke stays in the part where it began; the eraser and clear bring the 
   assert.ok(count(brush.paint, 1) > 0);
   brush.clear();
   assert.equal(brush.empty, true);
+});
+
+test('undo takes back strokes, the eraser and clear, one at a time', () => {
+  const brush = createPaint(page), [x, y] = spot('tail', .6), [x2, y2] = spot('hair', .1);
+  assert.equal(brush.canUndo, false);
+  assert.equal(brush.undo(), null);
+  const steps = [];
+  const step = run => { steps.push(brush.paint.slice()); run(); };
+  step(() => { brush.begin(x, y, 3); brush.move(x + 20, y - 80); brush.move(x - 20, y + 60); brush.end(); });
+  step(() => { brush.begin(x2, y2, 5); brush.end(); });
+  step(() => { brush.begin(x, y, ERASER); brush.end(); });
+  step(() => brush.clear());
+  brush.clear(); // nothing to clear: no step
+  brush.begin(2, 2, 1); brush.end(); // beside her: no step
+  while (steps.length) { assert.ok(brush.undo()); assert.ok(Buffer.from(brush.paint).equals(Buffer.from(steps.pop()))); }
+  assert.equal(brush.canUndo, false);
+  for (let i = 0; i < UNDO_STEPS + 5; i++) { brush.begin(x, y, 1 + i % 2); brush.end(); }
+  let undone = 0;
+  while (brush.undo()) undone++;
+  assert.equal(undone, UNDO_STEPS);
+});
+
+test('the picture fills the width of a phone and scrolls; it never gets endlessly tall', () => {
+  const phone = fitPage({ width: 320, height: 400 }, page);
+  assert.ok(Math.abs(phone.width - 320) < 1 && phone.height > 700 && phone.hidden > 300);
+  const wide = fitPage({ width: 1200, height: 340 }, page);
+  assert.ok(wide.height < 760 && wide.hidden > 0);
+});
+
+test('Play has the sea and the creatures of scene 1, and what is tapped acts', () => {
+  const own = createLittleMermaidColoring({ THREE }), scene = new THREE.Scene();
+  scene.add(own.object);
+  const { target } = own.stage(scene);
+  for (const id of ['octopus', 'crab-1', 'clownfish', 'jellyfish-1', 'clam']) assert.ok(scene.getObjectByName(`${id} hit area`), id);
+  assert.ok(scene.fog && scene.background);
+  assert.equal(scene.getObjectByName('Big sister Coral'), undefined);
+  for (let i = 0; i < 20; i++) own.update(.1);
+  scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  ray.set(new THREE.Vector3(target[0], target[1], target[2] + 1.6), new THREE.Vector3(0, 0, -1));
+  assert.equal(own.tap(ray), 'little-mermaid');
+  const at = scene.getObjectByName('octopus hit area').getWorldPosition(new THREE.Vector3());
+  ray.set(at.setY(at.y + 1), new THREE.Vector3(0, -1, 0));
+  assert.equal(own.tap(ray), 'octopus');
+  ray.set(new THREE.Vector3(0, 60, 0), new THREE.Vector3(0, 1, 0));
+  assert.equal(own.tap(ray), null);
 });
 
 test('the palette has ten colors and no white', () => {
@@ -129,7 +175,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   let drawn = 0, closed = 0;
   const view = { renderer: { domElement: root, render() { drawn++; }, renderLists: { dispose() {} } } };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
-  assert.equal($('#coloring-palette').children.length, 11);
+  assert.equal($('#coloring-palette').children.length, 12);
   assert.equal(await screen.open('mermaid', createLittleMermaidColoring), true);
   assert.equal(root.dataset.coloring, 'draw');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
@@ -146,13 +192,27 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.equal(dot(), 2, 'the first tap only asks');
   $('#coloring-clear').fire('click');
   assert.equal(screen.paint.empty, true);
+  const undo = $('#coloring-palette').children[11];
+  assert.equal(undo.disabled, false);
+  undo.fire('click');
+  assert.equal(dot(), 2, 'undo brings back what was cleared');
+  undo.fire('click');
+  assert.equal(dot(), ERASER);
   stroke();
+
+  // The bar on the right moves the picture; its handle follows the finger.
+  const bar = $('#coloring-scroll'), top = () => parseFloat($('#coloring-paint').style.top);
+  assert.ok(top() === 0);
+  bar.fire('pointerdown', { clientY: 5 }); bar.fire('pointermove', { clientY: 5000 }); bar.fire('pointerup');
+  assert.ok(Math.abs(top() + fitPage({ width: 400, height: 800 }, page).hidden) < .01);
+  bar.fire('pointermove', { clientY: 0 });
+  assert.ok(top() < 0, 'let go');
 
   await screen.play();
   assert.equal(root.dataset.coloring, 'play');
   for (let i = 0; i < 200; i++) frames.shift()(i * 50);
   assert.equal(drawn, 200);
-  $('#coloring').fire('pointerdown', { clientX: 5 }); $('#coloring').fire('pointerup');
+  $('#coloring').fire('pointerdown', { clientX: 5 }); $('#coloring').fire('pointerup', { clientX: 5, clientY: 5 });
   $('#coloring').fire('pointerdown', { clientX: 5 }); $('#coloring').fire('pointermove', { clientX: 90 }); $('#coloring').fire('pointerup');
   $('#coloring-back').fire('click');
   assert.equal(root.dataset.coloring, 'draw');

@@ -9,9 +9,12 @@ import { createPaint, ERASER, PALETTE, writePixels } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 
 const ERASER_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8L12 19.5H7.6z" fill="#fff"/><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8l-4.2 4.2-7-7z" fill="#ff9db0"/><path d="M12 19.5h8"/></svg>';
+const UNDO_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 4 3.5 8.5 8 13M4 8.5h9.5a6 6 0 0 1 0 12H8"/></svg>';
 const CONFIRM_MS = 3000; // "clear all" asks for a second tap within this time
 const TAP = 10; // pixels a finger may move in Play and still be a tap
-const STAGE = { fov: 32, height: 4.3, width: 2.3 }; // figure units that fit in view while she moves
+const STAGE = { fov: 32, height: 4.3, width: 2.3 }; // world units that fit in view while the character moves
+const TALL = 2.2; // the picture fills the width, but is at most this many screens high
+const THUMB = 64; // the scroll bar's handle, in pixels: never smaller
 
 /** Where a pointer is on the page, for a canvas shown with `object-fit: contain`. */
 export function pagePoint({ left, top, width, height }, page, clientX, clientY) {
@@ -19,11 +22,18 @@ export function pagePoint({ left, top, width, height }, page, clientX, clientY) 
   return [(clientX - left - (width - page.width * scale) / 2) / scale, (clientY - top - (height - page.height * scale) / 2) / scale];
 }
 
+/** How large the picture is in its frame, and how far it can scroll. */
+export function fitPage({ width, height }, page) {
+  const high = Math.min(width * page.height / page.width, height * TALL);
+  return { width: high * page.width / page.height, height: high, hidden: Math.max(0, high - height) };
+}
+
 export function createColoringScreen({ THREE, root, view, reducedMotion = () => false, onClose = () => {}, painted = afterPaint,
   request = fn => requestAnimationFrame(fn), cancel = id => cancelAnimationFrame(id) }) {
   const $ = selector => root.querySelector(selector);
-  const panel = $('#coloring'), message = $('#coloring-message'), stage = $('#coloring-stage'), back = $('#coloring-back');
+  const panel = $('#coloring'), message = $('#coloring-message'), frame = $('#coloring-view'), stage = $('#coloring-stage'), back = $('#coloring-back');
   const paper = $('#coloring-paint'), lines = $('#coloring-lines'), palette = $('#coloring-palette');
+  const bar = $('#coloring-scroll'), thumb = $('#coloring-thumb');
   const clearButton = $('#coloring-clear'), playButton = $('#coloring-play');
   const saved = new Map(); // the paint of each page stays while the app is open
   let mode = null, opening = null, current = null, color = 1, pointer = null, clearTimer = null, loop = null, last = null;
@@ -37,6 +47,18 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     palette.append(button);
     return { number, button };
   });
+  const undoButton = root.ownerDocument.createElement('button');
+  undoButton.type = 'button';
+  undoButton.className = 'coloring-swatch coloring-eraser';
+  undoButton.innerHTML = UNDO_ICON;
+  undoButton.addEventListener('click', () => {
+    if (mode !== 'draw') return;
+    pointer = null;
+    disarm();
+    refresh(current.paint.undo());
+    label();
+  });
+  palette.append(undoButton);
   const disarm = () => { clearTimeout(clearTimer); clearTimer = null; };
   function label() {
     for (const { number, button } of swatches) {
@@ -45,6 +67,9 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       button.setAttribute('aria-pressed', String(number === color));
       button.title = words;
     }
+    undoButton.setAttribute('aria-label', t('coloring.undo'));
+    undoButton.title = t('coloring.undo');
+    undoButton.disabled = !current?.paint.canUndo;
     clearButton.textContent = t(clearTimer === null ? 'coloring.clear' : 'coloring.clearAgain');
     clearButton.toggleAttribute('data-armed', clearTimer !== null);
     back.setAttribute('aria-label', t(mode === 'play' ? 'coloring.again' : 'coloring.close'));
@@ -56,7 +81,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     panel.hidden = next === null;
     if (next === null) delete root.dataset.coloring; else root.dataset.coloring = next;
     const drawing = next === 'draw';
-    stage.hidden = palette.hidden = clearButton.hidden = playButton.hidden = !drawing;
+    frame.hidden = palette.hidden = clearButton.hidden = playButton.hidden = !drawing;
     disarm();
     label();
   }
@@ -85,7 +110,9 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       current = { content, figure, page, paint, pen, image, show: null };
       refresh();
       say(null);
+      scrolled = 0;
       setMode('draw');
+      layout();
       return true;
     } catch (error) {
       console.error(error);
@@ -103,8 +130,51 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     pen.putImageData(image, 0, 0, x, y, width, height);
   }
 
+  // The picture is as wide as the screen and taller than it: the bar on its right moves it up
+  // and down (a finger on the picture itself always paints).
+  let scrolled = 0, held = null; // 0 top .. 1 bottom; the finger on the bar
+  function layout() {
+    if (mode !== 'draw') return;
+    const { clientWidth: width, clientHeight: height } = stage;
+    if (!width || !height) return;
+    const size = fitPage({ width, height }, current.page), handle = Math.max(THUMB, bar.clientHeight * height / size.height);
+    for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
+      left: `${(width - size.width) / 2}px`, top: `${size.hidden ? -size.hidden * scrolled : (height - size.height) / 2}px` });
+    bar.style.visibility = size.hidden ? '' : 'hidden';
+    thumb.style.height = `${handle}px`;
+    thumb.style.top = `${(bar.clientHeight - handle) * scrolled}px`;
+    bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
+    return { ...size, travel: Math.max(1, bar.clientHeight - handle), handle };
+  }
+  function scrollTo(value) { scrolled = Math.max(0, Math.min(1, value)); layout(); }
+  if (globalThis.ResizeObserver) new ResizeObserver(layout).observe(stage);
+  bar.addEventListener('pointerdown', event => {
+    const size = layout();
+    if (!size || held) return;
+    event.preventDefault();
+    bar.setPointerCapture?.(event.pointerId);
+    const y = event.clientY - bar.getBoundingClientRect().top, top = size.travel * scrolled;
+    // Beside the handle, it jumps to the finger; on it, it stays under the finger.
+    held = { id: event.pointerId, grip: y >= top && y <= top + size.handle ? y - top : size.handle / 2 };
+    scrollTo((y - held.grip) / size.travel);
+  });
+  bar.addEventListener('pointermove', event => {
+    if (held?.id !== event.pointerId) return;
+    const size = layout();
+    if (size) scrollTo((event.clientY - bar.getBoundingClientRect().top - held.grip) / size.travel);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(name, event => { if (held?.id === event.pointerId) held = null; });
+  bar.addEventListener('keydown', event => {
+    const step = { ArrowUp: -.1, ArrowDown: .1, PageUp: -.4, PageDown: .4, Home: -1, End: 1 }[event.key];
+    if (step) { event.preventDefault(); scrollTo(scrolled + step); }
+  });
+  frame.addEventListener('wheel', event => {
+    const size = layout();
+    if (size?.hidden) { event.preventDefault(); scrollTo(scrolled + event.deltaY / size.hidden); }
+  }, { passive: false });
+
   // One finger paints; the others wait until it is lifted.
-  const at = event => pagePoint(stage.getBoundingClientRect(), current.page, event.clientX, event.clientY);
+  const at = event => pagePoint(paper.getBoundingClientRect(), current.page, event.clientX, event.clientY);
   stage.addEventListener('pointerdown', event => {
     if (mode !== 'draw' || pointer !== null || event.button > 0) return;
     event.preventDefault();
@@ -123,6 +193,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     if (event.pointerId !== pointer) return;
     pointer = null;
     current?.paint.end();
+    label();
   });
   clearButton.addEventListener('click', () => {
     if (mode !== 'draw') return;
@@ -132,27 +203,23 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   });
 
   function buildShow() {
-    const scene = new THREE.Scene(), turntable = new THREE.Group();
-    scene.background = new THREE.Color(0x2b8fb5);
-    scene.add(new THREE.HemisphereLight(0xfff6df, 0x8fb4bd, 2.3), turntable);
-    const light = new THREE.DirectionalLight(0xfff4e4, 1.9);
-    light.position.set(2, 4, 6);
-    scene.add(light);
-    turntable.add(current.content.object);
-    const { min, max } = current.figure.box;
-    return { scene, turntable, camera: new THREE.PerspectiveCamera(STAGE.fov, 1, .1, 60), middle: (min.y + max.y) / 2, size: '',
-      painted: createPaintedFigure(THREE, current.figure, current.page, current.content.parts.length) };
+    const painted = createPaintedFigure(THREE, current.figure, current.page, current.content.parts.length);
+    const scene = new THREE.Scene(), show = { scene, painted, angle: 0, camera: new THREE.PerspectiveCamera(STAGE.fov, 1, .1, 115) };
+    current.show = show; // released with the rest, also when the set cannot be built
+    scene.add(current.content.object);
+    show.view = current.content.stage(scene); // the story's own place around the character
+    show.ready = true;
   }
-  function frameCamera({ camera, middle }) {
+  function frameCamera({ camera, view: { target, rise }, angle }) {
     const { clientWidth: width, clientHeight: height } = view.renderer.domElement;
-    const key = `${width}x${height}`;
-    if (!width || !height || current.show.size === key) return;
-    current.show.size = key;
+    if (!width || !height) return;
     camera.aspect = width / height;
     const half = Math.max(STAGE.height, STAGE.width / camera.aspect) / 2;
-    camera.position.set(0, middle, half / Math.tan(STAGE.fov * Math.PI / 360));
-    camera.lookAt(0, middle, 0);
+    const distance = half / Math.tan(STAGE.fov * Math.PI / 360);
+    camera.position.set(target[0] + Math.sin(angle) * distance, target[1] + rise, target[2] + Math.cos(angle) * distance);
+    camera.lookAt(...target);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
   }
   function tick(stamp) {
     loop = request(tick);
@@ -178,9 +245,10 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     await painted();
     if (opening !== token) return;
     try {
-      current.show ??= buildShow();
+      if (!current.show) buildShow();
+      if (!current.show.ready) throw new Error('The stage could not be built');
       current.show.painted.refresh(current.paint.paint);
-      current.show.turntable.rotation.y = 0;
+      current.show.angle = 0;
       say(null);
       setMode('play');
       back.focus({ preventScroll: true });
@@ -189,12 +257,13 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       console.error(error);
       stopShow();
       setMode('draw');
+      layout();
       say(t('coloring.failed'));
     }
   }
   playButton.addEventListener('click', play);
 
-  // In Play a tap makes her spin or cheer, and a drag turns her round.
+  // In Play a tap goes to the story (the character or a creature acts), and a drag goes round her.
   let turning = null;
   panel.addEventListener('pointerdown', event => {
     if (mode === 'play' && !turning && event.target === panel) turning = { id: event.pointerId, x: event.clientX, from: event.clientX, moved: false };
@@ -202,20 +271,27 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   panel.addEventListener('pointermove', event => {
     if (mode !== 'play' || turning?.id !== event.pointerId) return;
     turning.moved ||= Math.abs(event.clientX - turning.from) > TAP;
-    if (turning.moved) current.show.turntable.rotation.y += (event.clientX - turning.x) / Math.max(1, panel.clientWidth) * Math.PI * 2;
+    if (turning.moved) current.show.angle -= (event.clientX - turning.x) / Math.max(1, panel.clientWidth) * Math.PI * 2;
     turning.x = event.clientX;
   });
   for (const name of ['pointerup', 'pointercancel']) panel.addEventListener(name, event => {
     if (turning?.id !== event.pointerId) return;
-    if (mode === 'play' && name === 'pointerup' && !turning.moved) current.content.act();
+    if (mode === 'play' && name === 'pointerup' && !turning.moved) tapStage(event);
     turning = null;
   });
+
+  const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+  function tapStage(event) {
+    const { left, top, width, height } = view.renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(spot.set((event.clientX - left) / width * 2 - 1, 1 - (event.clientY - top) / height * 2), current.show.camera);
+    current.content.tap(ray);
+  }
 
   function close() {
     if (mode === null) return;
     opening = null;
     stopShow();
-    pointer = null;
+    pointer = held = null;
     if (current) {
       disposeObjectTree(current.show?.scene ?? current.content.object);
       current = null;
@@ -233,6 +309,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     stopShow();
     say(null);
     setMode('draw');
+    layout();
     playButton.focus({ preventScroll: true });
   }
   back.addEventListener('click', goBack);
