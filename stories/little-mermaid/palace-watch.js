@@ -56,6 +56,6 @@ export function createPalaceFilm({ mermaids, palace, coast, sound, layout: L, pr
     if (passed(F.watch + 6)) hero.onTap();
   }
 
-  return createFilm({ tempo: 1.25, drift: .26, duration: F.end, shots, captionTimes: [0, F.point], act,
+  return createFilm({ tempo: 1.25, drift: .26, duration: F.end, shots, captionTimes: [F.swim, F.think, F.point, F.palace, F.balcony, F.watch, F.face], act,
     reset() { for (const { travel } of mermaids) travel.weight = travel.swim = travel.point = travel.think = travel.tilt = 0; } });
 }

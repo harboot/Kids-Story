@@ -54,6 +54,6 @@ export function createWitchFilm({ hero, witch, cauldron, sound, layout: L, gate:
     if (passed(F.sing + 2) || passed(F.bottle + 1)) hero.onTap(); // she sings, her voice flies into the bottle
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.offer, F.yes], act,
+  return createFilm({ duration: F.end, shots, captionTimes: [F.gate, F.halfway, F.witch, F.staff, F.offer, F.yes, F.sing, F.bottle, F.face], act,
     reset() { for (const { travel } of [hero, witch]) travel.weight = travel.swim = travel.think = travel.nod = travel.tilt = 0; } });
 }

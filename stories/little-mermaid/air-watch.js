@@ -49,7 +49,7 @@ export function createAirFilm({ hero, sisters, pairs, rainbow, foam, splash, spa
     if (passed(F.face + 2)) rainbow.onTap();
   }
 
-  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [0, F.foam - 2, F.appear], act,
+  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [F.sunrise, F.goodbye, F.foam, F.rise, F.appear, F.welcome, F.breeze, F.face], act,
     reset() {
       const h = hero.travel; h.appear = 1; h.x = h.y = h.z = 0;
       for (const { travel } of sisters) travel.weight = travel.swim = 0;

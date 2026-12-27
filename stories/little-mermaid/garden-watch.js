@@ -62,7 +62,7 @@ export function createGardenFilm({ hero, prince, clappers, harpist, sound, layou
     if (passed(F.face + 1) && !prince.busy) prince.onTap();
   }
 
-  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [0, F.come, F.dance], act,
+  return createFilm({ drift: .26, duration: F.end, shots, captionTimes: [F.wake, F.stand, F.come, F.offer, F.walk, F.dance, F.guests, F.face], act,
     reset() { hero.travel.weight = hero.travel.walk = hero.travel.lie = hero.travel.look = hero.travel.wobble = 0;
       prince.travel.weight = prince.travel.walk = prince.travel.offer = 0; } });
 }

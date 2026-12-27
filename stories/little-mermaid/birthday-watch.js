@@ -56,6 +56,6 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
     if (passed(F.fireworks + 7)) for (const dolphin of dolphins) dolphin.onTap();
   }
 
-  return createFilm({ tempo: 1.1, drift: .26, duration: F.end, shots, captionTimes: [0, F.ship], act,
+  return createFilm({ tempo: 1.1, drift: .26, duration: F.end, shots, captionTimes: [F.rise, F.sky, F.ship, F.prince, F.face, F.fireworks, F.fireworks + 7], act,
     reset() { shipRoot.position.x = L.ship.x; } });
 }
