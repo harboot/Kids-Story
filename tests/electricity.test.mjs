@@ -9,6 +9,8 @@ import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '
 import { STEAM_INTRO,STEAM_POSE,STEAM_STEPS,STEAM_CINEMATIC,steamGround } from '../stories/electricity/steam-scene.js';
 import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,generatorGround } from '../stories/electricity/generator-scene.js';
 import { GRID_INTRO,GRID_POSE,GRID_STEPS,GRID_CINEMATIC,gridGround } from '../stories/electricity/grid-scene.js';
+import { TOWN_ROADS,townRoadClear } from '../stories/electricity/town-world.js';
+import { SQUARE_HOME_ROOMS } from '../stories/electricity/house-model.js';
 import { TOWN_INTRO,TOWN_POSE,TOWN_STEPS,TOWN_CINEMATIC,townGround } from '../stories/electricity/town-scene.js';
 import { HOUSE_INTRO,HOUSE_POSE,HOUSE_STEPS,HOUSE_CINEMATIC,houseGround } from '../stories/electricity/house-scene.js';
 import { SAVING_INTRO,SAVING_POSE,SAVING_CINEMATIC,savingGround } from '../stories/electricity/saving-scene.js';
@@ -523,6 +525,33 @@ test('Scene 8: street lights, buildings, traffic and fountain turn on in order a
   loader.unload();
 });
 
+test('Scene 8: same midnight sky as Scene 1, lit residential windows and unobstructed roads',()=>{
+  const factories=story.load().sceneFactories;
+  const night=buildScene(factories,0),town=buildScene(factories,7);
+  const sky=s=>s.scene.scene.getObjectByName('Sky dome').geometry.attributes.color.array;
+  assert.deepEqual(sky(night),sky(town));
+  const {scene}=town,root=scene.scene;root.updateMatrixWorld(true);
+  const houses=root.getObjectByName('Residential neighbourhoods');
+  assert.ok(houses.children.length>=20);
+  const windows=[];
+  for(const h of houses.children){
+    const b=new THREE.Box3().setFromObject(h,true);
+    for(const road of TOWN_ROADS)assert.ok(b.max.x<road.x-road.w/2||b.min.x>road.x+road.w/2||
+      b.max.z<road.z-road.d/2||b.min.z>road.z+road.d/2,'house footprint including roof stays off the road');
+    const panes=h.children.filter(n=>n.name==='Residential glowing window');
+    assert.equal(panes.length,8);windows.push(...panes);
+  }
+  const trees=root.getObjectByName('Town surrounding streets').userData.treeLots;
+  assert.ok(trees.length>40);
+  for(const [x,z,margin] of trees)assert.ok(townRoadClear(x,z,margin));
+  assert.ok(windows.every(w=>w.material.emissiveIntensity===0));
+  for(let i=0;i<5*60;i++)scene.update(1/60);
+  assert.ok(windows.every(w=>w.material.emissiveIntensity>2.2));
+  const moonlight=root.children.find(n=>n.isHemisphereLight);
+  assert.ok(moonlight.intensity<.8,'night remains dark enough for emissive windows');
+  town.loader.unload();night.loader.unload();
+});
+
 test('Scene 8: traffic signals agree, never show crossing greens, and approaching cars stop at red',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,7);
   const root=scene.scene,signals=root.getObjectByName('Town traffic signals').children.filter(n=>n.name==='Traffic signal pole');
@@ -586,6 +615,53 @@ test('Scene 9: appliances start in sequence, replay and respond to taps',()=>{
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
   assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('Scene 9: square four-sided home, full central orbit, lit fridge only when open',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,8);
+  const root=scene.scene,find=n=>root.getObjectByName(n),house=find('Four room square dollhouse');
+  root.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(house,true),size=b.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.x-size.z)<.01);
+  const quadrants=SQUARE_HOME_ROOMS.map(r=>find(r.name+' quadrant'));
+  assert.equal(quadrants.length,4);
+  assert.equal(new Set(quadrants.map(r=>Math.round(r.rotation.y/(Math.PI/2)))).size,4);
+  for(const q of quadrants)assert.ok(Math.abs(q.position.x)>4&&Math.abs(q.position.z)>4);
+  assert.equal(scene.config.turnLimit,undefined);
+  assert.equal(scene.config.turnRange,undefined);
+  const mid=find('Niko').position.clone().add(find('Lumi').position).multiplyScalar(.5);
+  assert.equal(scene.target[0],mid.x);assert.equal(scene.target[2],mid.z);
+  assert.ok(HOUSE_INTRO.keys.every(k=>k.look===HOUSE_POSE.target));
+  assert.ok(HOUSE_CINEMATIC.keys.every(k=>k.look===HOUSE_POSE.target));
+  const corners=[];
+  for(const part of house.children){
+    const b=new THREE.Box3().setFromObject(part,true);
+    if(b.isEmpty())continue;
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z));
+  }
+  for(const aspect of [16/9,.6,9/19.5]){
+    const {framing,distanceScale}=adaptStoryFraming(scene.config.framing,aspect);
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8,camera=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.1,240);
+      const [,py,pz]=scene.position,[tx,ty,tz]=scene.target;
+      camera.position.set(tx+pz*distanceScale*Math.sin(a),ty+(py-ty)*distanceScale,tz+pz*distanceScale*Math.cos(a));
+      camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();
+      for(const p of corners){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<=1&&Math.abs(v.y)<=1,'all four rooms and roof fit the normal orbit');}
+    }
+  }
+  for(const [id,room] of [['home-computer',0],['lamp',1],['home-fridge',2],['home-washer',3]]){
+    const object=scene.tapTargets.find(t=>t.id===id).object;
+    assert.equal(object.parent.parent,quadrants[room]);
+  }
+  const bulb=find('Refrigerator interior bulb'),light=find('Refrigerator interior light'),door=find('Refrigerator door');
+  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
+  run(9);assert.ok(door.rotation.y>.5&&bulb.material.emissiveIntensity>2&&light.intensity>2);
+  run(5.3);assert.equal(door.rotation.y,0);assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
+  scene.tapTargets.find(t=>t.id==='home-fridge').onTap({});run(1);
+  assert.ok(door.rotation.y>.5&&bulb.material.emissiveIntensity>2&&light.intensity>2);
+  run(3);assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
   loader.unload();
 });
 

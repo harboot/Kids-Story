@@ -19,7 +19,7 @@ export function townGround(x,z){
   if(Math.abs(x+8.5)<2.6&&Math.abs(z-6.3)<2.3)return 3.35;
   if(Math.abs(x-12.2)<2.1&&Math.abs(z-3.1)<1.92)return 3.8;
   if(Math.abs(x-12.6)<2.05&&Math.abs(z-8.1)<1.85)return 3.65;
-  for(const [a,b,w,d,h] of [[-11.1,-10.7,2.7,2.2,6],[-5.4,-11.5,2.7,2.55,8.1],[.8,-11.6,2.9,2.5,9.3],[13.1,-10.6,2.6,2.4,6.4]])if(Math.abs(x-a)<w&&Math.abs(z-b)<d)return h;
+  for(const [a,b,w,d,h] of [[-11.1,-10.7,2.7,2.2,6],[-5.4,-11.5,2.7,2.55,8.1],[.8,-11.6,2.9,2.5,9.3],[13.1,-11.1,2.6,2.4,6.4]])if(Math.abs(x-a)<w&&Math.abs(z-b)<d)return h;
   for(const [a,b] of [[-4.1,-2.15],[4.1,-2.15],[-4.6,5.55],[4.2,5.55],[-10.3,-7.85],[13.9,-7.85],[11.3,4.35],[-11.5,6.15]])if(Math.hypot(x-a,z-b)<.55)return 3.4;
   if(Math.hypot(x,z-.1)<2.45)return 2.4;
   if(Math.abs(x-7.2)<3.1&&Math.abs(z+5.5)<3.45)return 3.3;
@@ -47,7 +47,7 @@ function reaction(){
 export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes.find(s=>s.id==='townpower'),...TOWN_POSE,orbitGround:townGround,renderScene:scene,intro:TOWN_INTRO});
   const kit=createKit(THREE,scene);
-  setupSceneLighting(THREE,scene,{sky:0x536e93,fog:[43,110],fogColor:0x8497aa,hemisphere:[0xc7d8ff,0x9b9e9b,1.65],sun:{color:0xffc8a0,intensity:1.15,position:[-10,9,6]}});
+  const {hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x14203a,fog:[40,110],fogColor:0x1e2d45,hemisphere:[0xb5caff,0x59677d,.65],sun:{color:0xa6bbeb,intensity:.37,position:[-10,13,5]}});
   const world=createTownWorld(THREE,scene,kit),model=createTownModel(THREE,scene,kit);
   const niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi);
   niko.object.position.y=.15;lumi.object.position.y=.15;niko.object.rotation.y=-.3;lumi.object.rotation.y=-.25;
@@ -85,6 +85,7 @@ export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
     model.update(reducedMotion()?0:dt,{street,buildings,trafficPower,pump,clinicOn:1-.65*clinic,shopOn:1-.84*shop,homeOn:1-.86*home,immediate:reducedMotion()});
     react['town-traffic'].update(dt);
     world.update(street,buildings);
+    hemisphere.intensity=.30+.39*Math.max(street,buildings);sun.intensity=.19+.18*Math.max(street,buildings);
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});lumi.update(dt,Math.max(look*.7,react.lumi.update(dt)));
   }
   function reset(){clock.reset();action.reset();story.reset();model.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}

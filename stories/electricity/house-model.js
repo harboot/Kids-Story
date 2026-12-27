@@ -3,7 +3,13 @@ import { wallWithHoles } from '../../core/outside.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { lamp, fan, tv } from './home-scene.js';
 
-export const HOUSE_LAYOUT=Object.freeze({niko:{x:-1.8,z:2.3},lumi:{x:.1,z:2.4}});
+export const HOUSE_LAYOUT=Object.freeze({niko:{x:-1.05,z:0},lumi:{x:1.05,z:0}});
+export const SQUARE_HOME_ROOMS=Object.freeze([
+  {name:'Bedroom',x:-4.65,z:-4.65,yaw:Math.PI,color:0xd9b68d},
+  {name:'Living room',x:-4.65,z:4.65,yaw:-Math.PI/2,color:0xe5c39d},
+  {name:'Kitchen',x:4.65,z:4.65,yaw:0,color:0xe5e5d3},
+  {name:'Laundry room',x:4.65,z:-4.65,yaw:Math.PI/2,color:0xb9cfce},
+]);
 const FRONT=3.55,BACK=-4.3,W=9.8,H=3.65;
 function shell(THREE,root,kit){
   const room=addGroup(THREE,root,'Four room dollhouse'),s=kit.shapes(room);
@@ -54,6 +60,79 @@ function shell(THREE,root,kit){
   for(const [y,z] of [[H,BACK-.2],[H,FRONT+.2],[ridge,mid],[(H+ridge)/2,(BACK-.2+mid)/2],[(H+ridge)/2,(FRONT+.2+mid)/2]])edge([-10.05,y,z],[10.05,y,z]);
   const wire=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3)),new THREE.LineBasicMaterial({color:0x806f5d,transparent:true,opacity:.65,depthWrite:false}));
   wire.name='Home roof, walls and doors wireframe';wire.raycast=()=>{};room.add(wire);
+  furnish(kit,[room,room,room,room]);
+  return [room,room,room,room];
+}
+
+// Four distinct rooms, all open for inspection from their outward-facing side.
+// The old furniture coordinates are retained in each local coordinate system,
+// so appliance positions, animations, and hit areas remain aligned.
+function squareShell(THREE,root,kit){
+  const house=addGroup(THREE,root,'Four room square dollhouse'),s=kit.shapes(house);
+  const edgeSize=8.52,half=3.86,H=3.65;
+  s.box(0x9c806b,0,-.18,0,17.04,.36,17.04);
+  // Central hallway (continuous, no overlapping floor surfaces).
+  s.box(0xd8d0bb,0,.018,0,1.58,.036,17.04);
+  for(const side of [-1,1])s.box(0xd8d0bb,side*4.655,.018,0,7.72,.036,1.58);
+  const rooms=[];
+  for(let i=0;i<SQUARE_HOME_ROOMS.length;i++){
+    const r=SQUARE_HOME_ROOMS[i],group=addGroup(THREE,house,r.name+' quadrant',r.x,0,r.z,r.yaw),p=kit.shapes(group);
+    const floor=p.box(r.color,0,.018,0,half*2,.036,half*2);floor.name=r.name+' floor';
+    // Edging and contrasting floor joints, physically offset from the slab.
+    for(let j=1;j<7;j++){
+      p.box(i<2?0xb99776:0xa0b1ac,0,.043,-half+j*1.1,7.68,.009,.023);
+      if(i>=2)p.box(0xa0b1ac,-half+j*1.1,.052,0,.023,.009,7.68);
+    }
+    // Low solid skirting conveys a real room without blocking its interior.
+    p.box(0xb2aa98,0,.15,-half+.07,7.72,.30,.14);
+    for(const side of [-1,1])p.box(0xb2aa98,side*(half-.07),.15,0,.14,.30,7.44);
+    const legacy=addGroup(THREE,group,r.name+' furniture coordinates',-(-7.35+i*4.9),.006,.375);
+    rooms.push(legacy);
+  }
+  const lines=[],seenEdges=new Set(),edge=(a,b)=>{
+    const tag=[a,b].map(p=>p.map(v=>v.toFixed(4)).join(',')).sort().join(':');
+    if(!seenEdges.has(tag)){seenEdges.add(tag);lines.push(...a,...b);}
+  },rect=(a,b,c,d)=>{edge(a,b);edge(b,c);edge(c,d);edge(d,a);};
+  // Wireframe outer walls with clear window and door silhouettes on every side.
+  for(let side=0;side<4;side++){
+    const yaw=side*Math.PI/2,at=(x,y,z)=>[x*Math.cos(yaw)+z*Math.sin(yaw),y,-x*Math.sin(yaw)+z*Math.cos(yaw)];
+    const panel=(a,b,lo,hi)=>rect(at(a,lo,edgeSize),at(b,lo,edgeSize),at(b,hi,edgeSize),at(a,hi,edgeSize));
+    panel(-edgeSize,edgeSize,0,H);
+    for(const x of [-4.65,4.65]){
+      panel(x-1.27,x+1.27,1.12,2.80);
+      edge(at(x,1.12,edgeSize),at(x,2.80,edgeSize));
+      edge(at(x-1.27,1.96,edgeSize),at(x+1.27,1.96,edgeSize));
+    }
+    panel(-.75,.75,0,2.74);edge(at(.48,1.26,edgeSize),at(.63,1.26,edgeSize));
+  }
+  // Interior partitions only as outlines; entrances open into the central cross.
+  for(const r of SQUARE_HOME_ROOMS){
+    const c=Math.cos(r.yaw),q=Math.sin(r.yaw),at=(x,y,z)=>[r.x+x*c+z*q,y,r.z-x*q+z*c];
+    for(const side of [-1,1]){
+      edge(at(side*half,0,-half),at(side*half,H,-half));
+      edge(at(side*half,H,-half),at(side*half,H,half));
+      edge(at(side*half,0,half),at(side*half,H,half));
+    }
+    edge(at(-half,H,-half),at(half,H,-half));
+  }
+  // One common hipped roof over all four rooms, rather than four separate roofs.
+  const e=8.78,ridge=5.7,apexA=[-3.0,ridge,0],apexB=[3.0,ridge,0];
+  edge(apexA,apexB);
+  for(const x of [-e,e])for(const z of [-e,e])edge([x,H,z],x<0?apexA:apexB);
+  for(const x of [-e,-4.65,0,4.65,e]){
+    const r=Math.max(-3,Math.min(3,x));
+    for(const z of [-e,e])edge([x,H,z],[r,ridge,0]);
+  }
+  for(const x of [-e,e])edge([x,H,-e],[x,H,e]);
+  for(const z of [-e,e])edge([-e,H,z],[e,H,z]);
+  const wire=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3)),
+    new THREE.LineBasicMaterial({color:0x8e806e,transparent:true,opacity:.48,depthWrite:false}));
+  wire.name='Home roof, walls and doors wireframe';wire.raycast=()=>{};house.add(wire);
+  furnish(kit,rooms,true);
+  return rooms;
+}
+function furnish(kit,rooms,square=false){
+  let s=kit.shapes(rooms[0]);
   // Bedroom: bed, blanket, pillows, rug, desk and chair.
   s.box(0x98745c,-8.45,.34,-1.75,1.95,.65,3.25);
   s.box(0xf5ead8,-8.45,.75,-1.75,1.88,.27,3.12);
@@ -65,13 +144,16 @@ function shell(THREE,root,kit){
   for(const x of [-6.61,-5.29])for(const z of [-3.26,-2.08])s.box(0x9c7659,x,.53,z,.13,1.05,.13);
   s.box(0x6e9295,-5.95,.65,-.94,.86,.15,.86);s.box(0x6e9295,-5.95,1.1,-.53,.86,.8,.12);
   for(const x of [-6.25,-5.65])for(const z of [-1.24,-.64])s.box(0x9b775b,x,.31,z,.09,.61,.09);
+  s=kit.shapes(rooms[1]);
   // Living room furniture, plants and patterned rug.
-  s.box(0x659e9e,-2.8,.4,-.15,2.58,.67,1.25);
-  s.box(0x659e9e,-2.8,.96,-.72,2.58,.8,.22);
-  for(const x of [-4.0,-1.6])s.box(0x659e9e,x,.76,-.15,.24,.62,1.27);
-  for(const x of [-3.45,-2.15])s.box(0xa7cbc0,x,.79,-.08,1.0,.18,.84);
-  s.box(0xe6bd84,-2.65,.052,1.60,3.55,.04,2.2);
-  for(let i=0;i<5;i++)s.box(0xc78e70,-4+i*.68,.079,1.6,.11,.012,2.03);
+  const sofaZ=square?1.55:-.15,backZ=sofaZ+(square?.57:-.57),rugZ=square?-.65:1.60;
+  s.box(0x659e9e,-2.8,.4,sofaZ,2.58,.67,1.25);
+  s.box(0x659e9e,-2.8,.96,backZ,2.58,.8,.22);
+  for(const x of [-4.0,-1.6])s.box(0x659e9e,x,.76,sofaZ,.24,.62,1.27);
+  for(const x of [-3.45,-2.15])s.box(0xa7cbc0,x,.79,sofaZ+(square?-.07:.07),1.0,.18,.84);
+  s.box(0xe6bd84,-2.65,.052,rugZ,3.55,.04,2.2);
+  for(let i=0;i<5;i++)s.box(0xc78e70,-4+i*.68,.079,rugZ,.11,.012,2.03);
+  s=kit.shapes(rooms[2]);
   // Kitchen: counter, cupboard, sink and table; enclosed appliances elsewhere.
   s.box(0x83a69e,1.5,.61,-3.48,2.65,1.22,1.25);
   s.box(0xece4d1,1.5,1.28,-3.48,2.77,.14,1.35);
@@ -84,6 +166,7 @@ function shell(THREE,root,kit){
   for(const x of [1.58,3.42])for(const z of [.18,1.32])s.box(0x8b745d,x,.47,z,.13,.9,.13);
   s.ball(0xd6b66b,2.5,1.09,.75,.38,.11,.28);
   for(let i=0;i<3;i++)s.ball([0xe9a050,0xb4c96e,0xc96f59][i],2.25+i*.24,1.24,.75,.13);
+  s=kit.shapes(rooms[3]);
   // Utility: linen cabinet, laundry basket, folded towels.
   s.box(0xb0c5bf,8.85,1.42,-3.36,1.45,2.8,1.1);
   for(const x of [8.49,9.21]){s.box(0xe0e6d8,x,1.42,-2.78,.66,2.53,.04);s.box(0x78948e,x+(x<8.8?.21:-.21),1.4,-2.73,.07,.26,.07);}
@@ -94,10 +177,13 @@ function appliance(THREE,root,kit,id,name,x,z,radius,y,hitAreas){
   const object=addGroup(THREE,root,name,x,0,z);
   return {id,object,hit:hitAreas?createHitBox(THREE,object,{radius,y}):null,s:kit.shapes(object)};
 }
-export function createHouseModel(THREE,parent,kit,{hitAreas=true,miniature=false}={}){
-  const root=addGroup(THREE,parent,'Electricity at Home exhibit');shell(THREE,root,kit);
-  const light=lamp(THREE,root,kit,{x:-4.15,z:-2.35}),wind=fan(THREE,root,kit,{x:-.65,z:1.25}),television=tv(THREE,root,kit,{x:-2.5,z:-3.30});
-  const make=(id,name,x,z,r,y)=>appliance(THREE,root,kit,id,name,x,z,r,y,hitAreas);
+export function createHouseModel(THREE,parent,kit,{hitAreas=true,miniature=false,square=false}={}){
+  const root=addGroup(THREE,parent,'Electricity at Home exhibit');
+  const rooms=square?squareShell(THREE,root,kit):shell(THREE,root,kit);
+  // Keep linear miniatures' appliances attached at the original root.
+  const roomFor=x=>square?rooms[Math.max(0,Math.min(3,Math.floor((x+9.8)/4.9)))]:root;
+  const light=lamp(THREE,roomFor(-4.15),kit,{x:-4.15,z:-2.35}),wind=fan(THREE,roomFor(-.65),kit,{x:-.65,z:square?2.55:1.25}),television=tv(THREE,roomFor(-2.5),kit,{x:-2.5,z:-3.30});
+  const make=(id,name,x,z,r,y)=>appliance(THREE,roomFor(x),kit,id,name,x,z,r,y,hitAreas);
   const meter=make('home-meter','Closed electricity meter',9.2,2.7,.58,1.38);
   meter.s.box(0x82999a,0,.7,0,.24,1.4,.24);
   meter.s.box(0x647b80,0,1.43,0,.88,.86,.36);
@@ -135,6 +221,11 @@ export function createHouseModel(THREE,parent,kit,{hitAreas=true,miniature=false
   fs.box(0xd9e3df,-1.42,1.65,.13,.11,.66,.12);
   fs.box(0x73989e,-.81,1.13,.074,1.58,.035,.015);
   const cooling=glow(fridge,'Refrigerator cooling indicator',0x7edfea,0,2.86,.23,.43,.08,.12);
+  // Interior light is door-switched, independent of the compressor/status light.
+  const fridgeInterior=glow(fridge,'Refrigerator interior bulb',0xfff0cc,0,2.64,-.04,.50,.10,.35);
+  f.box(0xf2eee0,0,2.72,-.04,.62,.075,.42);
+  const fridgeLight=miniature?null:new THREE.PointLight(0xffe9b9,0,2.5,2);
+  if(fridgeLight){fridgeLight.name='Refrigerator interior light';fridgeLight.position.set(0,2.54,.16);fridge.object.add(fridgeLight);}
   const micro=make('home-microwave','Microwave oven',1.98,-3.48,.65,1.65),m=micro.s;
   m.box(0x93a3a6,0,1.69,-.34,1.48,.70,.12);
   for(const y of [1.35,2.03])m.box(0x93a3a6,0,y,0,1.48,.12,.75);
@@ -175,11 +266,14 @@ export function createHouseModel(THREE,parent,kit,{hitAreas=true,miniature=false
     light.set(power('lamp',living));wind.update(dt,power('fan',living));television.update(time,power('tv',living));
     cooling.emissiveIntensity=2*kitchen;
     const desired=1.3*open;doorAngle=immediate?desired:doorAngle+Math.max(-dt*1.8,Math.min(dt*1.8,desired-doorAngle));door.rotation.y=doorAngle;
+    const interiorPower=kitchen*Math.min(1,Math.max(0,doorAngle/.25));
+    fridgeInterior.emissiveIntensity=2.8*interiorPower;
+    if(fridgeLight)fridgeLight.intensity=3.5*interiorPower;
     const mw=power('home-microwave',kitchen);
     plate=(plate+dt*2.1*mw)%(Math.PI*2);chamber.rotation.y=plate;microwaveGlow.emissiveIntensity=2*mw;
     const wp=power('home-washer',laundry);
     washerSpeed+=Math.max(-dt*4,Math.min(dt*4,3.8*wp-washerSpeed));spin=(spin+dt*washerSpeed)%(Math.PI*2);drum.rotation.z=spin;washerGlow.emissiveIntensity=2*wp;
   }
-  function reset(){time=spin=plate=doorAngle=washerSpeed=0;wind.reset();drum.rotation.z=chamber.rotation.y=door.rotation.y=0;}
+  function reset(){time=spin=plate=doorAngle=washerSpeed=0;wind.reset();drum.rotation.z=chamber.rotation.y=door.rotation.y=0;fridgeInterior.emissiveIntensity=0;if(fridgeLight)fridgeLight.intensity=0;}
   return {object:root,targets,update,reset};
 }
