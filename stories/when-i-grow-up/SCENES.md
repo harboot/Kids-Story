@@ -144,3 +144,7 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 - `coloring-police-car.js`: halaman mewarnai scene 3 (`coloring.police`, user 2026-12-27: "lanjut mobil polisi"). 13 bagian; roda
   dibuat sendiri karena roda `vehicles.js` instanced (tidak ikut tergambar). Mainkan: jalan selatan perempatan scene 3
   (tanpa lalu lintas); sirene, petugas menghentikan lalu lintas, maju-mundur.
+- `coloring-plane.js`: scene 4 (`coloring.pilot`, user 2026-12-27: "lanjut pesawat"). 14 bagian; dimiringkan ke penonton hanya di
+  gambar (sayap terlihat), baling-baling buatan sendiri, kaca depan dilepas. Mainkan: bandara scene 4; mesin, lambaian, lompatan.
+- `coloring-digger.js`: scene 5 (`coloring.builder`, user 2026-12-27: "lalu eskavator"). 13 bagian; gundukan tanah tidak
+  digambar. Mainkan: lokasi proyek scene 5; menggali, lambaian, maju-mundur.
