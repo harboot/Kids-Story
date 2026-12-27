@@ -10,7 +10,7 @@ import { adaptStoryFraming } from '../core/story-framing.js';
 
 const [id, list, aspect = '.61'] = process.argv.slice(2);
 if (!id || !list) { console.error('usage: node scripts/check-watch.mjs <story-id> "Name,Name" [aspect]'); process.exit(1); }
-const names = list.split(','), A = +aspect;
+const names = list.split(list.includes(';') ? ';' : ','), A = +aspect; // ';' for names with a comma
 const story = (await import(`../stories/${id}/index.js`)).default;
 const f = story.load().sceneFactories;
 const shown=n=>{for(;n;n=n.parent) if(!n.visible) return false; return true};
@@ -30,7 +30,7 @@ for (let i = 0; i < f.length; i++) { if (story.scenes[i].kind === 'reading') con
    const e=acc[k+' '+name]??={x0:9,x1:-9,y0:9,y1:-9,hid:0,n:0,by:{}};
    for(const p of pts){if(p.clone().applyMatrix4(cam.matrixWorldInverse).z>-.1) continue; /* behind the camera */ const q=p.clone().project(cam); e.x0=Math.min(e.x0,q.x);e.x1=Math.max(e.x1,q.x);e.y0=Math.min(e.y0,q.y);e.y1=Math.max(e.y1,q.y)}
    for(let v=0;v<pts.length;v+=Math.max(1,Math.floor(pts.length/40))){const p=pts[v]; rc.set(cam.position,p.clone().sub(cam.position).normalize()); rc.far=cam.position.distanceTo(p)-.25;
-    const hit=rc.intersectObject(s.scene,true).find(h=>shown(h.object)&&h.object.material.visible!==false&&!under(h.object,obj)&&!(h.object.material.transparent&&h.object.material.opacity<.5));
+    const hit=rc.intersectObject(s.scene,true).find(h=>!h.object.isLine&&!h.object.isPoints&&shown(h.object)&&h.object.material.visible!==false&&!under(h.object,obj)&&!(h.object.material.transparent&&h.object.material.opacity<.5));
     e.n++; if(hit){e.hid++; let n=hit.object; const nm=[]; for(;n&&n!==s.scene;n=n.parent) nm.push(n.name); const key=nm.filter(Boolean).pop()||hit.object.name; e.by[key]=(e.by[key]??0)+1}}
   }
  }

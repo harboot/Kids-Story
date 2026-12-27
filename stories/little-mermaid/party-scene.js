@@ -11,6 +11,7 @@ import { createVoiceNotes } from './cave.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
+import { createPartyFilm } from './party-watch.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'party');
 
@@ -67,19 +68,9 @@ export const PARTY_LAYOUT = Object.freeze({
 const L = PARTY_LAYOUT;
 const onDeck = ({ x, z }, y) => [x, DECK + y, z];
 
-const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
-const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
 // Where the girl comes up on deck from (couple space, before the waltz turns it).
 const GIRL_FROM = Object.freeze({ x: 4.4, z: 1.4 });
 
-// The opening's story actions, in step with the camera: fireworks over the ship of
-// lanterns, the girl from the beach comes up on deck, the prince knows her and
-// opens his arms, they begin to dance; the Little Mermaid at the rail looks down at
-// the sea and sighs, then turns, her hand on her heart, wishing them joy as the
-// fireworks bloom over them.
-export const PARTY_STEPS = Object.freeze({
-  fireworks: [.4, 1.3, 9.8, 10.4], walk: [1.4, 3.6], know: [3.4, 5], together: [4.6, 5.4], dance: 5.5, gaze: 6.5, wish: 9.4, settle: 12.3,
-});
 // The story tap on her: from behind her the dancing couple, then her face as she
 // wishes them joy, then the fireworks above.
 export const WISH_MOMENT = Object.freeze({ spin: .3, gaze: .4, wish: 3.3, fireworks: [4.6, 5.2, 5.8] });
@@ -96,29 +87,11 @@ export const WISH_CINEMATIC = Object.freeze({
 
 export const PARTY_POSE = playPose();
 
-/**
- * The 12-second opening cinematic follows the story text: down from the starry sky
- * to the ship full of lanterns, the girl from the beach coming up on deck, the
- * prince knowing her, round them as they dance ("they were very happy together"),
- * then the Little Mermaid at the rail, sad but wishing them joy.
- */
-export const PARTY_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [0, 3, 0], angle: .5, distance: 5, height: 12 },
-    { t: 2.2, look: [L.couple.x + 2.4, DECK + 1.2, L.couple.z + .8], angle: .9, distance: 4, height: 1.4 },
-    { t: 4, look: [L.couple.x - .3, DECK + 1.5, L.couple.z], angle: 1.4, distance: 2.8, height: .9 },
-    { t: 6, look: onDeck(L.couple, 1.2), angle: 2.6, distance: 3.4, height: 1.1 },
-    { t: 7.9, look: onDeck(L.hero, 1.4), angle: .1, distance: 3.2, height: .7 },
-    { t: 9.6, look: onDeck(L.hero, 1.6), angle: -.7, distance: 2.5, height: .1 },
-  ]),
-});
-
 // Scene 9: the party ship. Reuses scene 3's night sea (stars, the moon set in the
 // sea, fireworks), the prince and the girl, the dressed Little Mermaid, the harp
 // player and garden visitors from scene 8, and the distant dolphins.
 export function createPartyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PARTY_INTRO, ...PARTY_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...PARTY_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: NIGHT.sky, fog: [24, 75], fogColor: NIGHT.fog,
@@ -162,32 +135,8 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
 
   const burstAt = (x, y, z) => sea.burst(new THREE.Vector3(x, y, z), { size: .8 });
 
-  // The opening: what the story text says happens, as the camera flies in.
-  const P = PARTY_STEPS;
-  let story = 0;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < P.settle) story = P.settle;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      if (story < P.settle) {
-        const t = couple.travel, w = span(story, P.walk), e = smooth(w);
-        t.apart = 1 - smooth(span(story, P.together));
-        t.x = GIRL_FROM.x + (.42 - GIRL_FROM.x) * e; t.z = GIRL_FROM.z * (1 - e);
-        t.yaw = Math.atan2(.42 - GIRL_FROM.x, -GIRL_FROM.z) + (-Math.PI / 2 - Math.atan2(.42 - GIRL_FROM.x, -GIRL_FROM.z)) * smooth((w - .7) / .3);
-        t.walk = w > 0 && w < 1 ? smooth(w / .1) * (1 - smooth((w - .85) / .15)) : 0;
-        t.know = Math.sin(Math.PI * span(story, P.know));
-      }
-      P.fireworks.forEach((when, i) => { if (passed(when)) burstAt((i % 2 ? 4 : -4) + i, 11 + i, -12 - i); });
-      if (passed(P.know[0])) sound('princeCheer'); // he knows her
-      if (passed(P.dance) && !couple.busy) couple.onTap(); // they dance, she spins
-      if (passed(P.gaze) && !hero.busy) hero.onTap(); // the Little Mermaid looks down at the sea and sighs
-      if (passed(P.wish) && !hero.busy) hero.onTap(); // then wishes them joy, a hand on her heart
-      if (passed(P.settle)) { couple.travel.apart = 0; for (const f of [hero, couple]) if (!f.busy) f.reset(); } // taps start from the first reaction
-    },
-    reset() { story = 0; couple.travel.apart = 0; },
-  };
+  // Watch mode's film (party-watch.js).
+  const film = createPartyFilm({ hero, couple, visitors, burst: burstAt, sound, layout: L, deck: DECK, girlFrom: GIRL_FROM });
 
   // The story tap on her (WISH_CINEMATIC).
   const M = WISH_MOMENT;
@@ -207,18 +156,17 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   const heroTarget = {
     ...hero,
-    cinematic: () => (moment < 0 && story > P.settle ? WISH_CINEMATIC : null),
-    onTap() { if (moment < 0 && story > P.settle) moment = 0; hero.onTap(); },
+    cinematic: () => (moment < 0 ? WISH_CINEMATIC : null),
+    onTap() { if (moment < 0) moment = 0; hero.onTap(); },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [heroTarget, ...figures.slice(1), party.lanterns, party.flag, waves].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
     music: MUSIC.party,
     update(dt) {
       time += dt;
       sea.update(dt);
-      opening.update(dt);
       wishMoment.update(dt);
       distant.update(dt);
       party.update(dt, time);
@@ -231,6 +179,6 @@ export function createPartyScene({ THREE, scene, audio, reducedMotion = () => fa
         sea.burst(new THREE.Vector3((Math.random() - .5) * 16, 12 + Math.random() * 3, -14 - Math.random() * 4), { size: .8 });
       }
     },
-    reset() { time = 0; nextFirework = 3; sea.reset(); party.reset(); notes.reset(); for (const figure of figures) figure.reset(); opening.reset(); wishMoment.reset(); },
-  });
+    reset() { time = 0; nextFirework = 3; sea.reset(); party.reset(); notes.reset(); for (const figure of figures) figure.reset(); wishMoment.reset(); film.reset(); },
+  }), { watch: film });
 }

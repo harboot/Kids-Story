@@ -8,9 +8,9 @@ import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { PALACE_CINEMATIC, PALACE_LAYOUT, PALACE_POSE } from '../stories/little-mermaid/palace-scene.js';
 import { VOICE_CINEMATIC, WITCH_POSE } from '../stories/little-mermaid/witch-scene.js';
 import { DANCE_CINEMATIC, GARDEN_POSE } from '../stories/little-mermaid/garden-scene.js';
-import { PARTY_INTRO, WISH_CINEMATIC, PARTY_POSE } from '../stories/little-mermaid/party-scene.js';
+import { WISH_CINEMATIC, PARTY_POSE } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
-import { AIR_INTRO, AIR_LAYOUT, FOAM_CINEMATIC, AIR_POSE } from '../stories/little-mermaid/air-scene.js';
+import { AIR_LAYOUT, FOAM_CINEMATIC, AIR_POSE } from '../stories/little-mermaid/air-scene.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/little-mermaid/index.js';
@@ -30,13 +30,11 @@ const palaceMoment = { plan: PALACE_CINEMATIC, pose: PALACE_POSE, ground: (x, z)
 const danceMoment = { plan: DANCE_CINEMATIC, pose: GARDEN_POSE, ground: () => 0, reach: 30 };
 const partyGround = (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3);
 const wishMoment = { plan: WISH_CINEMATIC, pose: PARTY_POSE, ground: partyGround, reach: 30 };
-const party = { plan: PARTY_INTRO, pose: PARTY_POSE, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
 const hero = AIR_LAYOUT.hero;
 const foamMoment = { plan: FOAM_CINEMATIC, pose: AIR_POSE, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 };
-const air = { plan: AIR_INTRO, pose: AIR_POSE, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('little-mermaid', [...floorScenes, ...named({ princeMoment, rescueMoment, shoreMoment, palaceMoment, danceMoment, party, wishMoment, air, foamMoment })]);
+checkCameraClearance('little-mermaid', [...floorScenes, ...named({ princeMoment, rescueMoment, shoreMoment, palaceMoment, danceMoment, wishMoment, foamMoment })]);
 
 test('little-mermaid: the play camera is 30% closer than the standard story pose in every scene', () => {
   const authored = { garden: { target: [0, 1.6, 0] }, air: { position: [0, 4.8, 10.5], target: [0, 1.8, 0] } };

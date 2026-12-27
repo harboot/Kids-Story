@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
-import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const pose = { position: [0, 4.2, 10.5], target: [0, 1, 0] };
@@ -30,26 +28,8 @@ test('the default cinematic keeps the camera above the floor, inside the scene, 
   for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(DEFAULT_INTRO, seaFloorHeight, 21, scale);
 });
 
-test('scene 10 follows the story: the sunrise, the sisters saying goodbye, the foam rising, her appearing among the clouds, then the clouds and spirits', () => {
-  const intro = createStoryIntro(AIR_INTRO);
-  assert.equal(intro.duration, 14);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] < 3, 'starts low over the sea, facing the sunrise');
-  run(intro, 2.6);
-  const sister = AIR_LAYOUT.sisters[0];
-  assert.ok(dist(intro.apply(pose).target, [sister.x, 1, sister.z]) < .5, 'her sisters');
-  run(intro, 2);
-  assert.ok(dist(intro.apply(pose).target, [AIR_LAYOUT.foam.x, .5, AIR_LAYOUT.foam.z]) < .5, 'the foam');
-  run(intro, 6);
-  const face = intro.apply(pose);
-  assert.ok(face.position[1] > AIR_LAYOUT.hero.y + 1, 'up among the clouds');
-  assert.ok(dist(face.target, [AIR_LAYOUT.hero.x, AIR_LAYOUT.hero.y + 1.4, AIR_LAYOUT.hero.z]) < .5, 'the daughter of the air');
-  run(intro, 3.5);
-  assert.deepEqual(intro.apply(pose), pose);
-});
-
 test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {
-  const intro = createStoryIntro(AIR_INTRO);
+  const intro = createStoryIntro(DEFAULT_INTRO);
   intro.play();
   run(intro, 1);
   intro.hurry();
@@ -65,26 +45,6 @@ test('cinematic data is validated', () => {
   assert.throws(() => validateIntro({ duration: 3, keys: [] }));
   assert.throws(() => validateIntro({ duration: 3, keys: [{ t: 4, look: [0, 0, 0], angle: 0, distance: 1, height: 1 }] }));
   assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
-});
-
-test('scene 9 follows the story: the ship of lanterns, the girl coming up on deck, the prince knowing her, their dance, then the Little Mermaid at the rail', () => {
-  const L = PARTY_LAYOUT;
-  const intro = createStoryIntro(PARTY_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 10, 'starts high in the starry sky');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { target } = intro.apply(pose);
-    const last = order[order.length - 1];
-    if (!order.length && near(target, L.couple.x + 2.4, L.couple.z + .8, .3)) order.push('girl');
-    if (last !== 'couple' && near(target, L.couple.x, L.couple.z, .3)) order.push('couple');
-    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .3)) order.push('mermaid');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['girl', 'couple', 'mermaid']);
-  assert.deepEqual(intro.apply(pose), pose);
 });
 
 test('a moment with world angles can circle all the way round, turning the short way between keys', () => {

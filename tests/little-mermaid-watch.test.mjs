@@ -1,3 +1,4 @@
+import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/little-mermaid/index.js';
@@ -21,9 +22,11 @@ checkFilms(story, {
   palace: { ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3) },
   cave: { ground: seaFloorHeight },
   garden: { ground: () => 0, hero: 'Little Mermaid dancing' },
+  party: { ground: (x, z) => (Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK : SEA_LEVEL), hero: 'Little Mermaid at the rail' },
+  air: { ground: () => 0, hero: 'Little Mermaid, daughter of the air' },
 }, {
   hero: 'Little Mermaid',
-  characters: ['Little Mermaid', 'Big sister Coral', 'Big sister Pearl', 'Sea witch', 'Prince in the waves', 'Prince on the sand', 'Kind girl', 'Little Mermaid dancing', 'Prince in the garden'],
+  characters: ['Little Mermaid', 'Big sister Coral', 'Big sister Pearl', 'Sea witch', 'Prince in the waves', 'Prince on the sand', 'Kind girl', 'Little Mermaid dancing', 'Prince in the garden', 'Little Mermaid at the rail', 'Girl dancing', 'Prince dancing', 'Little Mermaid, daughter of the air'],
   splashes: { storm: { name: 'Prince in the waves', at: 21 } }, // he hits the water
 });
 
