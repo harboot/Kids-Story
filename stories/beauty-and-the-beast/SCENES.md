@@ -20,7 +20,9 @@
 - `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
 - Gerbang berpasangan membingkai jalan. Jaga lintasan tengah kosong agar Belle dan Beast dapat lewat bersama.
+### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
+- `room.js` membangun interior terbuka dari depan. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 5–10 dan penutup.
+- Scene 6–10 dan penutup.

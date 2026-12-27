@@ -46,5 +46,17 @@ export const scenes=Object.freeze([Object.freeze({
     "“I do.” Belle waved as Father headed home.",
     "The Beast bowed and led Belle inside."
   ]
+}),Object.freeze({id:'the-enchanted-castle',
+  "title": "The Enchanted Castle",
+  "text": "Belle explored a hall where a tiny ship sailed through the air and a brass flower opened to greet her. The castle was full of surprises.",
+  "narration": [
+    "Belle followed a striped carpet into a high hall.",
+    "A little ship rocked gently on a stand.",
+    "Up it sailed, high above the floor!",
+    "Belle waved. The ship dipped its bow.",
+    "Across the hall a brass bud began to stir.",
+    "It unfolded, petal by petal. Belle laughed.",
+    "“There’s more to see,” the Beast said with a bow."
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});
