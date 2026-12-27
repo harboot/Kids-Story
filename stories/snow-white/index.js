@@ -4,9 +4,10 @@ import { createRoyalGardenScene } from './royal-garden-scene.js';
 import { createMagicMirrorScene } from './magic-mirror-scene.js';
 import { createHuntsmanScene } from './huntsman-scene.js';
 import { createCottageScene } from './cottage-scene.js';
+import { createAppleScene } from './apple-scene.js';
 import { createWorkshopScene } from './workshop-scene.js';
 import { createDinnerScene } from './dinner-scene.js';
 import { createMineScene } from './mine-scene.js';
 export default { ...metadata, translations: { id }, load() {
-  return { sceneFactories: [{ id: 'royal-garden', build: createRoyalGardenScene }, { id: 'magic-mirror', build: createMagicMirrorScene }, { id: 'huntsman', build: createHuntsmanScene }, { id: 'little-cottage', build: createCottageScene }, { id: 'seven-dwarfs', build: createMineScene }, { id: 'cottage-dinner', build: createDinnerScene }, { id: 'secret-workshop', build: createWorkshopScene }] };
+  return { sceneFactories: [{ id: 'royal-garden', build: createRoyalGardenScene }, { id: 'magic-mirror', build: createMagicMirrorScene }, { id: 'huntsman', build: createHuntsmanScene }, { id: 'little-cottage', build: createCottageScene }, { id: 'seven-dwarfs', build: createMineScene }, { id: 'cottage-dinner', build: createDinnerScene }, { id: 'secret-workshop', build: createWorkshopScene }, { id: 'enchanted-apple', build: createAppleScene }] };
 } };

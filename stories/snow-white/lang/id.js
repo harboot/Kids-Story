@@ -30,5 +30,9 @@ export default {
       title: 'Ruang Rahasia Sang Ratu',
       text: 'Ratu yang iri pergi ke ruang rahasianya dan menggunakan sihir untuk menjampi sebuah apel merah. Ia menyamar sebagai seorang nenek pengembara dan meletakkan apel itu di keranjang. Sihirnya akan membuat Putri Salju tertidur lelap.',
     },
+    'enchanted-apple': {
+      title: 'Apel Ajaib',
+      text: 'Seorang nenek pengembara datang ke taman pondok dan menawarkan apel merah kepada Putri Salju. Setelah satu gigitan, sihir membuatnya mengantuk dan ia perlahan berbaring. Nenek itu pergi sementara hewan-hewan hutan tetap berada di dekatnya.',
+    },
   },
 };

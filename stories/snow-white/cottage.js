@@ -11,9 +11,9 @@ export function cottageGround(x,z){return cottageClear(x,z)?COTTAGE.floor:0;}
 // The seven dwarfs' shared cottage. A fixed cutaway across the front, real
 // walls/windows, ceiling and roof. Future dinner and garden scenes reuse this layout.
 export const DINNER_TABLE={x:2.52,z:.19,settings:[[-1.02,-1.14,0],[0,-1.14,0],[1.02,-1.14,0],[-1.02,1.14,Math.PI],[0,1.14,Math.PI],[1.02,1.14,Math.PI],[1.96,0,-Math.PI/2]]};
-export function createCottage(THREE,scene,kit,sound,{dinner=false}={}){
+export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false,x=0,z=0}={}){
   const {mesh,matte,box,round,facet}=kit,{halfWidth:X,back:B,front:F,wallHeight:H,floor:Y}=COTTAGE;
-  const root=addGroup(THREE,scene,'Seven Dwarfs cottage'),room=addGroup(THREE,root,'Cottage interior',0,Y,0);
+  const root=addGroup(THREE,scene,'Seven Dwarfs cottage',x,0,z),room=addGroup(THREE,root,'Cottage interior',0,Y,0);
   const b=(t,x,y,z,sx,sy,sz,parent=room)=>mesh(box,matte(t),x,y,z,sx,sy,sz,parent);
   const wood=0x916243,oak=0xb58b5f,dark=0x654a3e,wall=0xe6d2a8,beam=0x886047,stone=0xaa9c88,roof=0x83564d;
   const D=F-B,Z=(F+B)/2;
@@ -55,12 +55,35 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false}={}){
     mesh(g,new THREE.MeshLambertMaterial({color:0xc59b78,side:THREE.DoubleSide,flatShading:true}),0,0,0,1,1,1,room);
   }
   b(stone,4.08,H+1.0,B+1.1,.76,2.45,.76);b(0x867568,4.08,H+2.26,B+1.1,.98,.19,.98);
+  if(exterior){
+    // Same roof, walls and door as the interior scene, but a solid finished
+    // facade for the outdoor garden. The window panes are recessed in the wall.
+    wallWithHoles(own,wall,'x',{at:F,from:-X,to:X,height:H,holes:[{c:-.05,y:1.32,w:1.40,h:2.64},{c:-3.55,y:2.40,w:1.65,h:1.5},{c:3.50,y:2.40,w:1.65,h:1.5}]});
+    for(const xx of [-3.55,3.50]){
+      b(0x83aab8,xx,2.40,F+.02,1.63,1.48,.055);
+      for(const dx of [-.84,0,.84])b(beam,xx+dx,2.4,F+.23,.10,1.62,.13);
+      for(const dy of [-.78,0,.78])b(beam,xx,2.4+dy,F+.23,1.76,.10,.13);
+      b(oak,xx,1.57,F+.36,1.95,.14,.42);
+      for(const side of [-1,1])b(0xa96557,xx+side*1.06,2.40,F+.24,.44,1.52,.13);
+      b(wood,xx,1.48,F+.48,1.38,.24,.36);
+      for(let j=0;j<7;j++){
+        const xx2=xx-.54+j*.18;
+        mesh(round,matte(0x71964f),xx2,1.65,F+.52,.11,.13,.11,room);
+        mesh(round,matte([0xe4a8af,0xf0cc7b,0xf5e5c4][j%3]),xx2,1.78,F+.53,.10,.075,.09,room);
+      }
+    }
+    for(const xx of [-5.30,-1.18,1.18,5.30])b(beam,xx,H/2,F+.19,.20,H,.15);
+    for(const y of [.18,4.55])b(beam,0,y,F+.20,X*2,.17,.15);
+    for(const xx of [-.82,.72])b(beam,xx,1.35,F+.21,.15,2.73,.15);
+    b(beam,-.05,2.68,F+.22,1.78,.17,.16);
+  }else{
   // The missing front is drawn as lines, not a half-finished wall.
   const lines=[];const line=(a,c)=>lines.push(...a,...c);
   for(const [x,y,w,h] of [[0,H/2,X*2,H],[-.05,1.32,1.40,2.64],[-3.55,2.40,1.65,1.5],[3.50,2.40,1.65,1.50]]){
     const a=[x-w/2,y-h/2,F],c=[x+w/2,y-h/2,F],d=[x+w/2,y+h/2,F],e=[x-w/2,y+h/2,F];line(a,c);line(c,d);line(d,e);line(e,a);
   }
   const wire=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3)),new THREE.LineBasicMaterial({color:0xc2ad91,transparent:true,opacity:.36}));wire.name='Cottage front wall wireframe';room.add(wire);
+  }
   // Real swinging wooden door, opening outward away from the walking route.
   const doorRoot=addGroup(THREE,room,'Cottage entrance',.70,0,F+.035),door=addGroup(THREE,doorRoot,'Cottage door hinge');
   for(let i=0;i<6;i++)b(i%2?oak:wood,-(i+.5)*.233,1.32,0,.225,2.62,.11,door);
@@ -70,6 +93,7 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false}={}){
   let doorTime=4,open=0;
   const entrance={id:'cottage-door',object:doorRoot,hit:doorHit,onTap(){doorTime=0;sound('door');},reset(){doorTime=4;open=0;door.rotation.y=0;},update(dt,{storyOpen=0}={}){doorTime+=dt;const want=Math.max(storyOpen,hold(doorTime,[0,1.6],.6));open+=Math.max(-dt*2.1,Math.min(dt*2.1,want-open));door.rotation.y=2.65*open;}};
   b(stone,-.05,-.038,F+.40,1.75,.14,.80);
+  if(exterior)return {root,entrance};
   // Seven distinct beds; each blanket and pillow lifts gently when touched.
   const colors=[0x8b9f82,0xc59b73,0xc18e93,0x83a7b3,0x9b91b7,0xd0b771,0x7e9d9a];
   const beds=[];
