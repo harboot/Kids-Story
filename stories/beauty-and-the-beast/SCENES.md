@@ -28,7 +28,9 @@
 - `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah.
 ### Scene 8: The Royal Dance (`the-royal-dance`)
 - Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
+### Scene 9: The Last Petal (`the-last-petal`)
+- Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 9–10 dan penutup.
+- Scene 10–10 dan penutup.
