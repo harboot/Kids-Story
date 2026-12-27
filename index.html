@@ -130,7 +130,7 @@
       </div>
       <div id="coloring-actions">
         <button id="coloring-play" type="button" aria-label="Play" title="Play" data-i18n-label="coloring.play" hidden><img class="story-control-icon" src="./assets/icons/navigation/play.webp" alt="" width="28" height="28"></button>
-        <button id="coloring-clear" class="coloring-swatch coloring-eraser" type="button" aria-label="Clear all" title="Clear all" hidden><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5M10 10.5v6M14 10.5v6"/></svg></button>
+        <button id="coloring-clear" class="coloring-swatch coloring-eraser" type="button" aria-label="Clear all" title="Clear all" hidden><img class="story-control-icon" src="./assets/icons/actions/clear-all.webp" alt="" width="28" height="28"></button>
       </div>
     </section>
     <div id="ar-status" role="status" hidden></div>
@@ -195,7 +195,7 @@
         </svg>
       </div>
       <div id="ar-placement-controls" class="ar-tools" hidden>
-        <button id="ar-place" type="button" data-i18n="ar.place" disabled>Place here</button>
+        <button id="ar-place" type="button" disabled><img class="ar-action-icon" src="./assets/icons/actions/ar-place.webp" alt="" width="24" height="24"><span id="ar-place-label" data-i18n="ar.place">Place here</span></button>
         <button id="ar-cancel-move" type="button" data-i18n="ar.cancelMove" hidden>Cancel move</button>
       </div>
       <p id="ar-debug" hidden></p>
@@ -205,10 +205,10 @@
           <output id="ar-model-name" aria-live="polite"></output>
           <button id="ar-model-next" type="button" aria-label="Next model" data-i18n-label="ar.nextModel"><img class="story-control-icon" src="./assets/icons/navigation/next.webp" alt="" width="28" height="28"></button>
         </div>
-        <button id="ar-move" type="button" data-i18n="ar.move">↔ Move</button>
+        <button id="ar-move" type="button"><img class="ar-action-icon" src="./assets/icons/actions/ar-move.webp" alt="" width="24" height="24"><span data-i18n="ar.move">Move</span></button>
         <button id="ar-smaller" type="button" aria-label="Make smaller" data-i18n-label="ar.smaller">−</button>
         <button id="ar-bigger" type="button" aria-label="Make bigger" data-i18n-label="ar.bigger">+</button>
-        <button id="ar-rotate" type="button" data-i18n="ar.rotate">↻ Rotate</button>
+        <button id="ar-rotate" type="button"><img class="ar-action-icon" src="./assets/icons/actions/ar-rotate.webp" alt="" width="24" height="24"><span data-i18n="ar.rotate">Rotate</span></button>
         <button id="ar-clean-view" type="button" aria-label="Hide UI for screenshot; tap the screen to restore" data-i18n-label="ar.hideUiLabel" data-i18n="ar.hideUi">Hide UI</button>
       </div>
       <img id="ar-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false">

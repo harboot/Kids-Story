@@ -171,6 +171,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   } });
   const controls = $('#ar-controls'), cancelMove = $('#ar-cancel-move'), arBack = $('#ar-back');
   const placementControls = $('#ar-placement-controls'), placeButton = $('#ar-place'), debugPanel = $('#ar-debug');
+  const placeLabel = $('#ar-place-label');
   const debugAR = url.searchParams.get('arDebug') === '1';
   let debugTimer;
   function refreshARDebug() {
@@ -186,7 +187,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const scanning = ar.state === 'active' && ['scanning', 'ready'].includes(placement.status);
     placementControls.hidden = !scanning;
     placeButton.disabled = placement.status !== 'ready';
-    placeButton.textContent = placement.moving ? t('ar.moveHere') : arWords().place ?? t('ar.place');
+    placeLabel.textContent = placement.moving ? t('ar.moveHere') : arWords().place ?? t('ar.place');
     cancelMove.hidden = !placement.moving || !scanning;
     arOverlay.toggleAttribute('data-placement', scanning);
     arHint.sync(ar.state === 'active' ? placement.status : null);
