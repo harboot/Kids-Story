@@ -12,7 +12,8 @@ objects to see them react.
   disliked how it sounded and had it removed).
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - After the welcome screen, Choose Story appears (no scene picker; a story starts at its
-  first scene). Fullscreen, Sound and Choose Story sit at the top right, as in Kids-World.
+  first scene). Sound and Choose Story sit at the top right. The Fullscreen button is on
+  Choose Story only, never on another page (user, 2026-12-27); fullscreen stays on in the story.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).
 - Choose Story has a category carousel (All Stories, Fairy Tales, Legends, Learning, Great People for true lives); its label shows the number of visible stories, counted from the catalog. Set the category in the catalog and display its colored label on the lower-right of the thumbnail.
   Follow the [story title rules](docs/NEW-STORY.md#story-titles) for every new or renamed title.
