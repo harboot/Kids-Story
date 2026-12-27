@@ -37,36 +37,9 @@ const lookAt = (name, y) => { const { x, z } = at(name); return [x, y, z]; };
 
 export const TREASURE_POSE = playPose();
 
-/**
- * The 10-second opening cinematic follows the story text: down from the world
- * above onto the little shipwreck, then past each treasure in the order the text
- * names them (spoon, mirror, music box), and finally the Little Mermaid's
- * wondering face ("Who made these?") before settling on the normal view.
- */
-export const TREASURE_INTRO = Object.freeze({
-  duration: 10,
-  keys: Object.freeze([
-    { t: 0, look: [L.wreck.x, .8, L.wreck.z], angle: 3, distance: 2.5, height: 9 },
-    { t: 2, look: [L.wreck.x, 1.2, L.wreck.z], angle: 2.7, distance: 4.4, height: 1.8 },
-    { t: 3.6, look: lookAt('spoon', .4), angle: L.spoon.a, distance: 2.4, height: 1.1 },
-    { t: 5.1, look: lookAt('mirror', 1.1), angle: L.mirror.a, distance: 2.6, height: .7 },
-    { t: 6.6, look: lookAt('musicBox', .7), angle: L.musicBox.a + .1, distance: 2.6, height: 1 },
-    { t: 8, look: [L.hero.x, 2.7, L.hero.z], angle: 0, distance: 2.4, height: .3 },
-  ]),
-});
-
 // Where she hovers to look at a treasure: just in front of it (toward the middle).
 const beside = name => { const { x, z } = at(name), r = Math.hypot(x, z), k = (r - .95) / r; return [x * k, 1.75, z * k]; };
 const HOME = [L.hero.x, L.hero.y, L.hero.z];
-// The opening's story actions, in step with the camera: she swims out of the wreck,
-// stops at the spoon (it floats up glittering), the mirror (it flashes her own light
-// back) and the music box (it opens and plays), then swims back and wonders "Who
-// made these?". Each stop: [arrive, leave, treasure, when it reacts].
-export const TREASURE_STEPS = Object.freeze({
-  from: [L.wreck.x, 2.4, L.wreck.z + 1.6],
-  stops: Object.freeze([[3.1, 4.3, 'spoon', 3.4], [4.7, 5.8, 'mirror', 4.9], [6.2, 7.3, 'musicBox', 6.4]]),
-  home: 7.9, wonder: 8.1, settle: 10.6,
-});
 // The story tap on the music box: she swims to it, it opens and plays, she twirls
 // slowly beside it to the tune, then swims home (MUSIC_CINEMATIC circles the box).
 export const MUSIC_DANCE = Object.freeze({ arrive: 1.4, open: 1.6, twirl: [2.1, 5.3], leave: 5.6, home: 6.8 });
@@ -85,7 +58,7 @@ export const MUSIC_CINEMATIC = Object.freeze({
 // treasures), the Little Mermaid wondering at the things from above, and a few of
 // scene 1's creatures for life.
 export function createTreasureScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: TREASURE_INTRO, ...TREASURE_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...TREASURE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: SEA.water, fog: [14, 44], fogColor: SEA.water,
@@ -126,33 +99,6 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
   };
   const faceOf = (spot, name) => { const { x, z } = at(name); return Math.atan2(x - spot[0], z - spot[2]); };
 
-  // The opening: she visits the treasures in the order of the text.
-  const T = TREASURE_STEPS;
-  let story = 0;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < T.home) story = T.home;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      if (story < T.home + .6) {
-        let from = T.from, leaveAt = 0, done = false;
-        for (const [arrive, leave, name] of T.stops) {
-          const spot = beside(name);
-          if (story < arrive) { glide(story, leaveAt, arrive, from, spot, faceOf(spot, name)); done = true; break; }
-          if (story < leave) { glide(1, 0, 1, spot, spot, faceOf(spot, name)); tv.swim = 0; done = true; break; }
-          from = spot; leaveAt = leave;
-        }
-        if (!done) glide(story, leaveAt, T.home, from, HOME, L.hero.yaw);
-        tv.weight = 1 - smooth((story - T.home) / .6);
-      }
-      for (const [, , name, when] of T.stops) if (passed(when)) treasure[name].onTap();
-      if (passed(T.wonder)) hero.onTap();
-      if (passed(T.settle)) { hero.reset(); for (const t of Object.values(treasure)) t.reset(); } // their next taps start from the first reaction
-    },
-    reset() { story = 0; tv.weight = tv.swim = 0; },
-  };
-
   // The story tap on the music box (MUSIC_CINEMATIC).
   const M = MUSIC_DANCE, spot = beside('musicBox');
   let dance = -1, twirl = 0;
@@ -176,10 +122,10 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
   };
   const boxTarget = {
     ...treasure.musicBox,
-    cinematic: () => (dance < 0 && story > T.settle ? MUSIC_CINEMATIC : null),
+    cinematic: () => (dance < 0 ? MUSIC_CINEMATIC : null),
     onTap() {
-      if (dance < 0 && story > T.settle) { dance = 0; sound('swimOn'); return; }
-      treasure.musicBox.onTap(); // during the opening or her dance: it plays again
+      if (dance < 0) { dance = 0; sound('swimOn'); return; }
+      treasure.musicBox.onTap(); // during her dance: it plays again
     },
   };
   const targets = [hero, ...things.map(t => (t === treasure.musicBox ? boxTarget : t))];
@@ -192,7 +138,6 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
     music: MUSIC.treasures,
     update(dt) {
       time += dt;
-      if (!film.playing) opening.update(dt); // the film directs her instead
       dancing.update(dt);
       sea.update(dt);
       sparkles.update(dt);
@@ -200,7 +145,7 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
       for (const thing of things) thing.update(dt, time);
     },
     reset() {
-      time = 0; sea.reset(); sparkles.clear(); hero.reset(); opening.reset(); dancing.reset();
+      time = 0; sea.reset(); sparkles.clear(); hero.reset(); dancing.reset();
       for (const thing of things) thing.reset();
       film.reset();
     },

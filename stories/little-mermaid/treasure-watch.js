@@ -1,9 +1,8 @@
 // Watch mode's own film of scene 2 (core/story-watch.js): still cameras with soft cuts,
 // and the Little Mermaid acting out the text, unhurried. The opening and the taps of the
 // scene stay as they are (user, 2026-12-27: no time limit, calm camera).
-const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
-/** 0 → 1 over [a, a + edge], back to 0 over [b - edge, b]. */
-const hold = (t, a, b, edge = 1) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
+import { smooth } from '../../core/story-timeline.js';
+import { between as hold, createFilm, glide as move } from '../../core/story-watch.js';
 
 /** When each part starts (seconds): the wreck, the spoon, the mirror, the music box, her face, the world above. */
 export const TREASURE_FILM = Object.freeze({ wreck: 0, spoon: 8, mirror: 23, box: 37, wonder: 54, above: 64, end: 72 });
@@ -19,21 +18,16 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
   const WRECK = [0, 2.5, -3.6], ARRIVE = [.3, 2.2, -.9];
   const SPOON = [sx, 1.55, sz], MIRROR = [mx, 1.45, mz], BOX = [bx, 1.65, bz], HOME = [0, 2, .2];
 
-  const shots = Object.freeze([
+  const shots = [
     { at: F.wreck, look: [.2, 1.7, -2.6], angle: .25, distance: 7.4, height: 1.7, push: .1 },
     { at: F.spoon, look: [(s.x + sx) / 2, 1.3, (s.z + sz) / 2], angle: .35, distance: 4.2, height: 1.2, push: .12 },
     { at: F.mirror, look: [(m.x + mx) / 2, 1.5, (m.z + mz) / 2], angle: -.35, distance: 4.4, height: .7, push: .1 },
     { at: F.box, look: [(b.x + bx) / 2, 1.35, (b.z + bz) / 2], angle: -1.15, distance: 4.2, height: 1.1, push: .14 },
     { at: F.wonder, look: [HOME[0], 2.55, HOME[2]], angle: .2, distance: 2.7, height: .25, push: .08 },
     { at: F.above, look: [0, 3.3, 0], angle: 0, distance: 7.6, height: -.4, push: 0 },
-  ]);
+  ];
 
-  const glide = (t, t0, t1, from, to, yaw) => {
-    const u = smooth((t - t0) / (t1 - t0));
-    travel.position.set(from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u);
-    travel.yaw = yaw;
-    travel.swim = Math.sin(Math.PI * u) * .45;
-  };
+  const glide = (...path) => move(travel, ...path);
   const near = (spot, dx, dy, dz) => [spot[0] + dx, spot[1] + dy, spot[2] + dz];
 
   // The spoon leaves the sand for her hands and goes back.
@@ -50,9 +44,7 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
     spoon.root.rotation.y = homeYaw + (travel.yaw + Math.PI / 2 + Math.sin((t - F.spoon) * .7) * .5 - homeYaw) * k;
   }
 
-  let time = 0, playing = false;
-  function act(t, before) {
-    const passed = at => before < at && t >= at;
+  function act(t, passed) {
     travel.weight = 1;
     travel.hold = travel.reach = travel.think = travel.nod = travel.tilt = travel.lean = travel.shut = 0;
     let carried = 0;
@@ -103,29 +95,17 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
     if (passed(F.above + 3)) sparkles.emit({ x: 0, y: 4.6, z: .2 }, { amount: 8, spread: 1.4, tint: 0xfff6c8 });
   }
 
-  return {
+  return createFilm({
     duration: F.end,
     shots,
-    captionTimes: Object.freeze([0, F.wonder]),
-    get playing() { return playing; },
-    start() {
-      time = 0; playing = true;
-      for (const one of passersby) one.visible = false; // no fish across a still camera
-      act(0, 0);
-    },
-    update(dt) {
-      if (!playing) return;
-      const before = time;
-      time += dt;
-      act(time, before);
-    },
+    captionTimes: [0, F.wonder],
+    act,
+    start() { for (const one of passersby) one.visible = false; }, // no fish across a still camera
     reset() {
-      playing = false;
-      time = 0;
       for (const one of passersby) one.visible = true;
       musicBox.hold(0);
       spoon.root.position.copy(home);
       spoon.root.rotation.y = homeYaw;
     },
-  };
+  });
 }

@@ -27,6 +27,7 @@ export default Object.freeze({
   'story.failed': 'Cerita tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.',
   'watch.start': 'Tonton',
   'watch.stop': 'Berhenti',
+  'watch.next': 'Scene berikutnya ›',
   'story.replay': 'Putar ulang pembukaan',
   'story.hide': 'Sembunyikan cerita',
   'story.show': 'Tampilkan cerita',

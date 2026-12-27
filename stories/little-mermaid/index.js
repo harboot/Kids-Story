@@ -31,8 +31,6 @@ const builders = {
 export default {
   ...metadata,
   translations: { id },
-  // Scenes that Watch mode plays one after another (a trial, user 2026-12-27).
-  watchScenes: ['under-the-sea', 'treasures', 'birthday'],
   arModels: { 'full-story': createLittleMermaidAR },
   arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
   coloring: { 'full-story': createLittleMermaidColoring },

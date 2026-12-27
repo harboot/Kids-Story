@@ -3,10 +3,6 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { UNDER_THE_SEA_INTRO } from '../stories/little-mermaid/under-the-sea-scene.js';
-import { MERMAIDS } from '../stories/little-mermaid/mermaids.js';
-import { TREASURE_INTRO, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
-import { BIRTHDAY_INTRO, BIRTHDAY_LAYOUT } from '../stories/little-mermaid/birthday-scene.js';
 import { SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
 import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
 import { BALCONY, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
@@ -34,66 +30,9 @@ test('the default cinematic lasts ten seconds and ends exactly on the normal pos
   close(intro.apply(pose).position, pose.position, 'end pose');
 });
 
-test('scene 1 follows the story: from above, down to the deep floor, close on the Little Mermaid, then a turn round the sea life', () => {
-  const hero = MERMAIDS.find(m => m.id === 'little-mermaid');
-  const heroPoint = [hero.x, hero.y + .5, hero.z];
-  const intro = createStoryIntro(UNDER_THE_SEA_INTRO);
-  assert.equal(intro.duration, 10, 'ten seconds, unhurried');
-  intro.play();
-  const start = intro.apply(pose);
-  assert.ok(start.position[1] > 18, 'starts very high above');
-  assert.ok(Math.hypot(start.position[0] - hero.x, start.position[2] - hero.z) < 1.5, 'looking straight down on her');
-  run(intro, 2.4);
-  assert.ok(intro.apply(pose).position[1] < 6, 'spirals down toward the floor');
-  run(intro, 1.6);
-  const close = intro.apply(pose);
-  assert.ok(dist(close.position, heroPoint) < 3, 'close-up of the Little Mermaid');
-  assert.ok(close.position[2] > hero.z, 'seen from the front, where she faces');
-  run(intro, 6.1);
-  assert.equal(intro.active, false);
-  assert.deepEqual(intro.apply(pose), pose, 'ends on the normal pose');
-});
-
 test('the default cinematic keeps the camera above the floor, inside the scene, and moving smoothly (landscape and portrait)', () => {
   // Each story checks its own cinematics: tests/<story>-camera.test.mjs (tests/helpers/story-checks.mjs).
   for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(DEFAULT_INTRO, seaFloorHeight, 21, scale);
-});
-
-test('scene 2 follows the story: down onto the wreck, then the spoon, the mirror, the music box and her wondering face', () => {
-  const L = TREASURE_LAYOUT;
-  const spot = name => [Math.sin(L[name].a) * L[name].r, 0, Math.cos(L[name].a) * L[name].r];
-  const intro = createStoryIntro(TREASURE_INTRO);
-  intro.play();
-  const near = (point, [x, , z], limit) => Math.hypot(point[0] - x, point[2] - z) < limit;
-  const start = intro.apply(pose).position;
-  assert.ok(start[1] > 9 && near(start, [L.wreck.x, 0, L.wreck.z], 3), 'starts above the wreck');
-  const visits = [];
-  for (let frame = 0; frame <= 10 * 60; frame++) {
-    const { position } = intro.apply(pose);
-    for (const name of ['spoon', 'mirror', 'musicBox']) if (!visits.includes(name) && near(position, spot(name), 2.8)) visits.push(name);
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(visits, ['spoon', 'mirror', 'musicBox'], 'treasures in the order the text names them');
-  assert.deepEqual(intro.apply(pose), pose);
-});
-
-test('scene 3 follows the story: from the starry sky to her first look at the surface, then the ship and the laughing prince', () => {
-  const L = BIRTHDAY_LAYOUT;
-  const intro = createStoryIntro(BIRTHDAY_INTRO);
-  assert.equal(intro.duration, 10);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 18, 'starts high in the night sky');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 10 * 60; frame++) {
-    const { position, target } = intro.apply(pose);
-    if (!order.includes('mermaid') && near(position, L.hero.x, L.hero.z, 3.5) && position[1] < 3) order.push('mermaid');
-    if (!order.includes('ship') && near(target, L.ship.x, L.ship.z, 1.5)) order.push('ship');
-    if (!order.includes('prince') && near(position, L.ship.x, L.ship.z + .6, 3.6) && position[1] < 4) order.push('prince');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['mermaid', 'ship', 'prince']);
-  assert.deepEqual(intro.apply(pose), pose);
 });
 
 test('scene 4 follows the story: the storm clouds, the ship, the prince falling into the sea, then the Little Mermaid carrying him', () => {
@@ -134,7 +73,7 @@ test('scene 10 follows the story: the sunrise, the sisters saying goodbye, the f
 });
 
 test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {
-  const intro = createStoryIntro(UNDER_THE_SEA_INTRO);
+  const intro = createStoryIntro(STORM_INTRO);
   intro.play();
   run(intro, 1);
   intro.hurry();

@@ -114,14 +114,14 @@ objects to see them react.
 
 ## Watch mode
 
-A trial on The Little Mermaid's first three scenes (user, 2026-12-27): `▶ Watch` plays them
-one after another as an animation, with the scene's own story text as subtitles (no voice).
-A story lists them in `watchScenes`; each such scene returns `watch` (`core/story-watch.js`):
-one long camera plan joined from its opening and tap cinematics, plus timed story actions.
-The user found that rushed and dizzying (2026-12-27): Watch mode has no time limit, puts the
-story first and keeps the camera calm. Scene 2 therefore has its own film
-(`treasure-watch.js`): still shots (`shotPose`) with soft cuts (`cutShade`) and its own acting.
-Do not add it to other scenes or stories until the user says so.
+A trial on The Little Mermaid's first three scenes (user, 2026-12-27). These scenes have no
+opening cinematic: they open still, and the cinematic button on the story card plays their
+film (`watch: createFilm(…)`, `core/story-watch.js`, directed in `*-watch.js`): the
+characters act the scene's text, which shows as subtitles (no voice). No time limit; put the
+story first; keep the camera calm (still shots, soft cuts, no orbiting). It never starts by
+itself and never moves to another scene: a Next scene button appears at its end. Tap
+cinematics in play stay as they are. Do not add it to other scenes or stories until the user
+says so.
 
 ## Wide and rich places
 

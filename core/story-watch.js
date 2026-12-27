@@ -1,51 +1,42 @@
-// THREE-free helpers of Watch mode (core/story-shell.js): the story plays by itself,
-// scene after scene, with its text as subtitles. A scene that can be watched returns
-// `watch: { plan, start(), update(dt) }`:
-//   plan     one long camera cinematic (core/story-intro.js), made with composeWatchPlan;
-//            or a film of its own: `duration` and `shots` (still cameras, soft cuts),
-//            with `captionTimes` (when each sentence of the scene's text appears)
-//   start()  called after reset(), when the scene's opening starts again
-//   update() the further story actions after the opening (called before the scene's update)
-const TAU = Math.PI * 2;
-
-/** The key that holds the scene's normal pose at time `t` (angle 0 is the start side). */
-export function restKey({ position, target }, t, angle = 0) {
-  return { t, look: [...target], angle, distance: Math.hypot(position[0] - target[0], position[2] - target[2]), height: position[1] - target[1] };
-}
+// THREE-free helpers of Watch mode (core/story-shell.js). A scene with a film has no
+// opening cinematic (user, 2026-12-27): it opens still, and the cinematic button on the
+// story card plays the film: still cameras with soft cuts, the characters acting the
+// scene's text without hurry, that text as subtitles. Such a scene returns
+// `watch: createFilm({ … })`; its own reset() calls the film's reset().
+import { smooth } from './story-timeline.js';
 
 /**
- * Joins camera acts into one plan. Each act is { at = 0, keys, absolute }: the keys of
- * an opening or of a tap cinematic, shifted by `at` seconds. Angles continue from the
- * act before by the short way round; inside an `absolute` act every key does so too.
+ * A scene's film. `act(t, passed)` directs the characters at `t` seconds; `passed(at)` is
+ * true on the one step that passes `at` (a cue). `start` and `reset` set up and put back
+ * what the film moves. `captionTimes` says when each sentence of the text appears.
  */
-export function composeWatchPlan(duration, acts) {
-  const keys = [];
-  let last = null;
-  for (const { at = 0, keys: list, absolute = false } of acts) {
-    let turn = null;
-    for (const key of list) {
-      if (turn === null || absolute) turn = last === null ? 0 : TAU * Math.round((last - key.angle) / TAU);
-      last = key.angle + turn;
-      keys.push(Object.freeze({ ...key, t: key.t + at, angle: last }));
-    }
-  }
-  return Object.freeze({ duration, endAngle: TAU * Math.round((last ?? 0) / TAU), keys: Object.freeze(keys) });
-}
-
-/**
- * A story clock for cues: `cues` is [[time, action], …]; `update(dt)` runs every action
- * whose time is passed, once each.
- */
-export function createCues(cues) {
-  let time = 0;
+export function createFilm({ duration, shots, captionTimes, act, start, reset }) {
+  let time = 0, playing = false;
   return {
-    start() { time = 0; },
+    duration,
+    shots: Object.freeze(shots),
+    captionTimes: captionTimes && Object.freeze(captionTimes),
+    get playing() { return playing; },
+    start() { time = 0; playing = true; start?.(); act(0, () => false); },
     update(dt) {
+      if (!playing) return;
       const before = time;
       time += dt;
-      for (const [at, action] of cues) if (before < at && time >= at) action();
+      act(time, at => before < at && time >= at);
     },
+    reset() { playing = false; time = 0; reset?.(); },
   };
+}
+
+/** 0 → 1 over `edge` seconds from a, and back to 0 over the `edge` seconds before b. */
+export const between = (t, a, b, edge = 1) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
+
+/** Moves a `travel` contract slowly from one spot to another over [t0, t1], facing `yaw`. */
+export function glide(travel, t, t0, t1, from, to, yaw) {
+  const u = smooth((t - t0) / (t1 - t0));
+  travel.position.set(from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u);
+  travel.yaw = yaw;
+  travel.swim = Math.sin(Math.PI * u) * .45;
 }
 
 /** The sentences of `text` with the time each one appears, shared out by their length. */

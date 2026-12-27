@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/little-mermaid/index.js';
+import { TREASURE_FILM } from '../stories/little-mermaid/treasure-watch.js';
 import { SOUNDS } from '../stories/little-mermaid/audio.js';
-import { MUSIC_CINEMATIC, MUSIC_DANCE, TREASURE_LAYOUT, TREASURE_STEPS } from '../stories/little-mermaid/treasure-scene.js';
+import { MUSIC_CINEMATIC, MUSIC_DANCE, TREASURE_LAYOUT } from '../stories/little-mermaid/treasure-scene.js';
 
-// Scene 2 tells its story: in the opening the Little Mermaid swims from the wreck to
-// the spoon, the mirror and the music box (each reacts as she arrives), then home to
-// wonder; a story tap on the music box makes her swim over and twirl to its tune.
+// Scene 2 tells its story: in its film the Little Mermaid goes to the spoon, the mirror
+// and the music box (each reacts), then wonders; a story tap on the music box makes her
+// swim over and twirl to its tune.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'treasures');
 const build = () => {
@@ -21,19 +22,19 @@ const H = TREASURE_LAYOUT.hero;
 const away = hero => Math.hypot(hero.position.x - H.x, hero.position.z - H.z);
 const near = (hero, name) => { const { r, a } = TREASURE_LAYOUT[name]; return Math.hypot(hero.position.x - Math.sin(a) * r, hero.position.z - Math.cos(a) * r); };
 
-test('scene 2 opening timeline: at each stop she is beside its treasure and it reacts', () => {
+test('scene 2 film: she visits each treasure in the order of the text and it reacts', () => {
   const { loader, scene, played } = build();
   const hero = scene.scene.getObjectByName('Little Mermaid');
+  scene.watch.start();
   let t = 0;
-  const until = when => { run(scene, when - t); t = when; };
-  const sounds = { spoon: SOUNDS.spoon, mirror: SOUNDS.mirror, musicBox: SOUNDS.musicBox };
-  for (const [arrive, leave, name] of TREASURE_STEPS.stops) {
-    until((arrive + leave) / 2);
-    assert.ok(near(hero, name) < 1.3, `beside the ${name} (${near(hero, name).toFixed(2)})`);
-    assert.ok(played.includes(sounds[name]), `the ${name} reacts`);
+  const until = when => { for (; t < when * 60; t++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  for (const [name, at, sound] of [['spoon', TREASURE_FILM.spoon, SOUNDS.spoon], ['mirror', TREASURE_FILM.mirror, SOUNDS.mirror], ['musicBox', TREASURE_FILM.box, SOUNDS.musicBox]]) {
+    until(at + 9);
+    assert.ok(near(hero, name) < 1.6, `beside the ${name} (${near(hero, name).toFixed(2)})`);
+    assert.ok(played.includes(sound), `the ${name} reacts`);
   }
-  until(TREASURE_STEPS.settle + .2);
-  assert.ok(away(hero) < .05, 'home again');
+  until(TREASURE_FILM.wonder + 5);
+  assert.ok(away(hero) < .2, 'home again');
   assert.ok(played.includes(SOUNDS.wonder), '"Who made these?"');
   loader.unload();
 });
@@ -42,8 +43,7 @@ test('scene 2 story tap: the music box plays a camera moment while she twirls be
   const { loader, scene } = build();
   const box = scene.tapTargets.find(t => t.id === 'music-box');
   const hero = scene.scene.getObjectByName('Little Mermaid');
-  assert.equal(box.cinematic(), null, 'not during the opening');
-  run(scene, TREASURE_STEPS.settle + .5);
+  run(scene, 1);
   assert.equal(box.cinematic(), MUSIC_CINEMATIC);
   assert.ok(MUSIC_CINEMATIC.fromPose && MUSIC_CINEMATIC.keys.every(k => k.t > 0 && k.t < MUSIC_CINEMATIC.duration));
   box.onTap({});
