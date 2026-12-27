@@ -245,14 +245,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   background: linear-gradient(145deg, #ffedb7, #e9b95d); color: #173e55; font-family: inherit; font-size: clamp(14px, 4vw, 18px); font-weight: 800; line-height: 1.2;
   box-shadow: 0 6px 0 #81572877, 0 14px 24px #0004; cursor: pointer; touch-action: manipulation; }
 .startup-enter[data-start="read"] { grid-column: 1 / -1; font-size: clamp(18px, 5vw, 23px); }
-.startup-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 13px; }
+.startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
 .startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
 .startup-label span[aria-hidden] { font-size: 1.2em; }
 .startup-note { font-size: 12px; font-weight: 700; color: #7a2630; }
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
 #startup-update[hidden] { display: none; }
-.startup-enter[data-start="read"] .startup-art { aspect-ratio: 5 / 2; max-height: 24dvh; }
+.startup-enter[data-start="read"] .startup-art { aspect-ratio: 9 / 4; max-height: 24dvh; }
 /* The sparkles make room for the cards. */
 #startup-update:has(.startup-enter:not([hidden])) .startup-sparkles { display: none; }
 @media (orientation: landscape) and (max-height: 620px) {
@@ -260,7 +260,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   .startup-enter[data-start="read"] { grid-column: auto; font-size: 17px; }
   .startup-enter { font-size: 14px; }
   #startup-update .startup-logo { width: min(40vw, 260px); }
-  .startup-enter[data-start="read"] .startup-art { aspect-ratio: 3 / 2; max-height: none; }
+  .startup-enter[data-start="read"] .startup-art { aspect-ratio: 7 / 4; max-height: none; }
 }
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
