@@ -6,7 +6,7 @@ import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-m
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
-import { createColoringScreen, fitPage, pagePoint } from '../core/coloring/coloring-screen.js';
+import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
 
 const content = createLittleMermaidColoring({ THREE }), figure = readFigure(THREE, content.figure, content), page = drawPage(figure);
 const number = id => COLORING_PARTS.indexOf(id) + 1;
@@ -95,6 +95,14 @@ test('the picture fills the width of a phone and scrolls; it never gets endlessl
   assert.ok(wide.height < 760 && wide.hidden > 0);
 });
 
+test('a wide drawing takes the full height of a phone and scrolls sideways', () => {
+  const car = { width: 600, height: 400 }, size = fitPage({ width: 360, height: 500 }, car);
+  assert.deepEqual(size, { width: 750, height: 500, hidden: 0, aside: 390 });
+  assert.equal(sideways({ width: 360, height: 500 }, car), true);
+  assert.equal(sideways({ width: 800, height: 300 }, car), false, 'on a wide screen it already fills the height');
+  assert.equal(sideways({ width: 360, height: 500 }, page), false, 'a tall drawing keeps the bar on the right');
+});
+
 test('Play has the sea and the creatures of scene 1, and what is tapped acts', () => {
   const own = createLittleMermaidColoring({ THREE }), scene = new THREE.Scene();
   scene.add(own.object);
@@ -145,8 +153,8 @@ test('only the painted mermaid has a Play shadow, following the sand and fading 
   assert.ok(highest > lowest && faint < dark && faint > 0);
 });
 
-test('the palette has sixteen colors and no white', () => {
-  assert.equal(PALETTE.length, 16);
+test('the palette has fifteen colors and no white', () => {
+  assert.equal(PALETTE.length, 15);
   assert.deepEqual(paintColor(ERASER), [255, 255, 255]);
   for (let i = 1; i <= PALETTE.length; i++) assert.ok(Math.min(...paintColor(i)) < 200, PALETTE[i - 1].id);
   const pixels = new Uint8ClampedArray(page.part.length * 4);
@@ -193,7 +201,7 @@ function fakePage() {
     toggleAttribute(name, on) { if (on) this.attributes[name] = ''; else delete this.attributes[name]; },
     addEventListener(name, run) { (this.listeners[name] ??= []).push(run); },
     fire(name, event = {}) { for (const run of this.listeners[name] ?? []) run({ button: 0, pointerId: 1, target: this, preventDefault() {}, ...event }); },
-    append(child) { this.children.push(child); }, focus() {},
+    append(...added) { this.children.push(...added); }, focus() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: page.width, height: page.height }),
     getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }),
   });
@@ -211,7 +219,8 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
     return own;
   };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
-  assert.equal($('#coloring-palette').children.length, 18);
+  assert.equal($('#coloring-palette').children.length, 18, '15 colors, eraser, undo, clear all');
+  assert.deepEqual($('#coloring-palette').children.slice(15, 18).map(button => button === $('#coloring-clear')), [false, false, true]);
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
@@ -219,7 +228,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   $('#coloring-palette').children[5].fire('click');
   stroke();
   assert.equal(dot(), 6);
-  $('#coloring-palette').children[16].fire('click');
+  $('#coloring-palette').children[15].fire('click');
   stroke();
   assert.equal(dot(), ERASER);
   $('#coloring-palette').children[1].fire('click');
@@ -229,7 +238,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.equal($('#coloring-message').hidden, false);
   $('#coloring-clear').fire('click');
   assert.equal(screen.paint.empty, true);
-  const undo = $('#coloring-palette').children[17];
+  const undo = $('#coloring-palette').children[16];
   assert.equal(undo.disabled, false);
   undo.fire('click');
   assert.equal(dot(), 2, 'undo brings back what was cleared');

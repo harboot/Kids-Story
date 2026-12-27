@@ -456,16 +456,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story[data-coloring] > :not(#coloring):not(#view) { visibility: hidden; pointer-events: none; }
 #story[data-coloring="play"] #view { visibility: visible; }
 #coloring { position: absolute; inset: 0; z-index: 50; display: grid; gap: 8px; touch-action: none;
-  grid-template: "back play" auto "models models" auto "stage stage" minmax(0, 1fr) "tools tools" auto / auto auto;
+  grid-template: "back models play" auto "stage stage stage" minmax(0, 1fr) "tools tools tools" auto / auto minmax(0, 1fr) auto;
   padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
     calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
   background: #d9f1f7; }
 #coloring[hidden], #coloring [hidden] { display: none; }
 #story[data-coloring="play"] #coloring { background: none; }
 #coloring-back { grid-area: back; justify-self: start; }
-#coloring-models { grid-area: models; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: 700; }
+#coloring-models { grid-area: models; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
+#coloring-models button { flex: none; width: 40px; height: 40px; }
+#coloring-model-name { min-width: 0; overflow-wrap: anywhere; }
 #coloring-actions { grid-area: play; justify-self: end; display: flex; align-items: center; gap: 10px; }
-#coloring-play { min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px;
+#coloring-play { min-height: 48px; padding: 0 16px; white-space: nowrap; border: 0; border-radius: 24px;
   color: #fff; background: #17785d; box-shadow: 0 3px 12px #06263d55; font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
 #coloring-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content;
   max-width: 80vw; padding: 14px 20px; border-radius: 18px; background: var(--surface); font-size: 18px; text-align: center; z-index: 1; pointer-events: none; }
@@ -475,6 +477,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #coloring-scroll { flex: none; position: relative; width: 40px; touch-action: none; cursor: pointer; border-radius: 20px; background: #ffffff8c; }
 #coloring-thumb { position: absolute; left: 4px; right: 4px; top: 0; display: grid; place-items: center; border-radius: 16px; background: #17785d; box-shadow: 0 2px 6px #06263d44; pointer-events: none; }
 #coloring-thumb::before { content: "↕\fe0e"; color: #fff; font: 700 22px/1 system-ui, sans-serif; }
+#coloring-view[data-sideways] { flex-direction: column; }
+#coloring-view[data-sideways] #coloring-scroll { width: auto; height: 40px; }
+#coloring-view[data-sideways] #coloring-thumb { top: 4px; bottom: 4px; right: auto; }
+#coloring-view[data-sideways] #coloring-thumb::before { content: "↔\fe0e"; }
 #coloring-tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 #coloring-palette { display: grid; grid-template-columns: repeat(6, 44px); gap: clamp(4px, 1.8vw, 8px); }
 .coloring-swatch { width: 44px; height: 44px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
