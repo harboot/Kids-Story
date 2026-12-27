@@ -10,6 +10,10 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'huntsman',
   title: 'The Huntsman',
   text: 'The jealous Queen sent a huntsman to take Snow White deep into the forest. But he felt sorry for the princess and told her to run away to safety. Snow White thanked him and followed the woodland path.',
+}), Object.freeze({
+  id: 'little-cottage',
+  title: 'The Little Cottage',
+  text: 'As evening came, Snow White wandered through the forest and found a little cottage. Inside were seven tiny chairs and seven little beds. She tidied the rooms and rested, grateful to have found shelter.',
 })]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

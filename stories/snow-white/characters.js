@@ -40,10 +40,10 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
   for(let i=0;i<7;i++){const a=(i-3)*.32;const leaf=mesh(new THREE.OctahedronGeometry(.049),gold,Math.sin(a)*.18,.035+.055*(1-Math.abs(i-3)/3),Math.cos(a)*.16,1,1.8,.58,crown);leaf.rotation.z=-a*.5;}
   mesh(new THREE.TorusGeometry(.17,.018,6,24,Math.PI),gold,0,0,0,1,1,1,crown).rotation.x=Math.PI/2;
   const hit=createHitBox(THREE,object,{radius:.85,y:1.21});
-  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
+  const travel=createTravel({x,z,yaw},['walk','wave','bow','fear','relief','sweep','rest']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
   const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:1});
   let time=0,reaction=4,amount=0;
-  const hero={id:'snow-white',object,hit,travel,
+  const hero={id:'snow-white',object,hit,travel,rightHand:rig.sockets.get('rightHand'),
     get busy(){return reaction<2.4;},
     onTap(){reaction=0;sound('hello');},
     update(dt){
@@ -52,15 +52,17 @@ export function createSnowWhite(THREE, scene, kit, { x=0, z=0, yaw=0, sound=()=>
       amount+=Math.max(-dt*2,Math.min(dt*2,target-amount));
       const w=mover.update(travel);rig.reset();
       const wave=Math.max(amount,travel.wave*w);
-      const walking=travel.walk*w,fear=travel.fear*w,relief=travel.relief*w;
+      const walking=travel.walk*w,fear=travel.fear*w,relief=travel.relief*w,sweep=travel.sweep*w,rest=travel.rest*w;
       object.position.y=walkPose(turn,stride.update(dt,walking),walking,{armFree:1-wave});
       turn('head',.04*Math.sin(time*1.7)+.15*travel.bow*w,.07*Math.sin(time*.8),.03*Math.sin(time));
       turn('chest',.14*travel.bow*w+.10*fear);
-      turn('head',.12*fear-.09*relief);
+      turn('head',.12*fear-.09*relief+.20*rest+.15*sweep);
+      turn('rightShoulder',-.65*sweep,0,-.13*sweep+.27*sweep*Math.sin(time*4));turn('rightElbow',-.75*sweep);
+      turn('leftShoulder',-.35*rest);turn('leftElbow',-.8*rest);
       turn('leftShoulder',-.65*fear,0,.12*fear);turn('leftElbow',-1.05*fear);
       wavePose(turn,wave,time*5,{side:'right'});
       skirt.rotation.z=.025*Math.sin(time*2)*walking;
-      face.update(dt,{expression:fear>.2?'sad':'smile',closed:false,talking:false});
+      face.update(dt,{expression:fear>.2?'sad':'smile',closed:rest>.65,talking:false});
     },
     reset(){time=amount=0;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;skirt.rotation.z=0;},
   };
