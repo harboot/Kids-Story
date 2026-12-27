@@ -120,3 +120,31 @@ test('adaptive graphics resizes the drawing buffer without changing CSS framing 
   assert.ok(sizes.every(s=>s[0]===300 && s[1]===200 && s[2]===false));
   view.dispose();
 });
+
+test('every fullscreen button enters and leaves fullscreen, and they stay in step', async t => {
+  const button = () => Object.assign(new EventTarget(), { hidden: true, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } });
+  const canvas = Object.assign(new EventTarget(), { clientWidth: 300, clientHeight: 200 }), buttons = [button(), button()];
+  class FakeRenderer {
+    shadowMap = {}; xr = {}; renderLists = { dispose() {} };
+    setClearAlpha() {} setPixelRatio() {} setSize() {} dispose() {}
+  }
+  const page = Object.assign(new EventTarget(), { fullscreenEnabled: true, fullscreenElement: null });
+  const change = element => { page.fullscreenElement = element; page.dispatchEvent(new Event('fullscreenchange')); };
+  page.exitFullscreen = async () => change(null);
+  const game = { dataset: {}, async requestFullscreen() { change(game); } };
+  const globals = { ResizeObserver: class { observe() {} disconnect() {} }, window: new EventTarget(), document: page };
+  for (const [key, value] of Object.entries(globals)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    t.after(() => { if (old) Object.defineProperty(globalThis, key, old); else delete globalThis[key]; });
+  }
+  const view = createView({ ...THREE, WebGLRenderer: FakeRenderer }, { game, canvas, fullscreen: buttons, touchDevice: true });
+  const pressed = () => buttons.map(b => b.attributes['aria-pressed']);
+  assert.deepEqual(buttons.map(b => b.hidden), [false, false]);
+  buttons[1].dispatchEvent(new Event('click'));
+  assert.equal(page.fullscreenElement, game);
+  assert.deepEqual(pressed(), ['true', 'true']);
+  buttons[0].dispatchEvent(new Event('click'));
+  assert.deepEqual(pressed(), ['false', 'false']);
+  view.dispose();
+});

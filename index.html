@@ -109,9 +109,12 @@
       </div>
       <div id="coloring-tools">
         <div id="coloring-palette" role="group" aria-label="Colors" data-i18n-label="coloring.palette" hidden></div>
-        <button id="coloring-clear" type="button" hidden></button>
       </div>
-      <button id="coloring-play" type="button" hidden><span aria-hidden="true">▶</span> <span data-i18n="coloring.play">Play</span></button>
+      <div id="coloring-actions">
+        <button id="coloring-fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
+        <button id="coloring-play" type="button" hidden><span aria-hidden="true">▶</span> <span data-i18n="coloring.play">Play</span></button>
+        <button id="coloring-clear" class="hud-button" type="button" aria-label="Clear all" title="Clear all" hidden><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5M10 10.5v6M14 10.5v6"/></svg></button>
+      </div>
     </section>
     <div id="ar-status" role="status" hidden></div>
     <section id="ar-overlay" aria-label="Augmented reality" data-i18n-label="ar.overlay" hidden>

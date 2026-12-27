@@ -60,7 +60,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     label();
   });
   palette.append(undoButton);
-  const disarm = () => { clearTimeout(clearTimer); clearTimer = null; };
+  const disarm = () => { if (clearTimer === null) return; clearTimeout(clearTimer); clearTimer = null; say(null); };
   function label() {
     for (const { number, button } of swatches) {
       const words = t(number === ERASER ? 'coloring.eraser' : `color.${PALETTE[number - 1].id}`);
@@ -71,7 +71,9 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     undoButton.setAttribute('aria-label', t('coloring.undo'));
     undoButton.title = t('coloring.undo');
     undoButton.disabled = !current?.paint.canUndo;
-    clearButton.textContent = t(clearTimer === null ? 'coloring.clear' : 'coloring.clearAgain');
+    const clearWords = t(clearTimer === null ? 'coloring.clear' : 'coloring.clearAgain');
+    clearButton.setAttribute('aria-label', clearWords);
+    clearButton.title = clearWords;
     clearButton.toggleAttribute('data-armed', clearTimer !== null);
     back.setAttribute('aria-label', t(mode === 'play' ? 'coloring.again' : 'coloring.close'));
   }
@@ -198,7 +200,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   });
   clearButton.addEventListener('click', () => {
     if (mode !== 'draw') return;
-    if (clearTimer === null) clearTimer = setTimeout(() => { clearTimer = null; label(); }, CONFIRM_MS);
+    if (clearTimer === null) { clearTimer = setTimeout(() => { disarm(); label(); }, CONFIRM_MS); say(t('coloring.clearAgain')); }
     else { disarm(); current.paint.clear(); refresh(); }
     label();
   });

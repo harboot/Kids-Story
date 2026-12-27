@@ -52,7 +52,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
-  const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
+  const view = createView(THREE, { game: root, canvas, fullscreen: [$('#fullscreen'), $('#coloring-fullscreen')], touchDevice,
     contextLost() { display.contextLost(); syncPlayback(); ar.stop(); },
     contextRestored() {
       display.contextRestored();

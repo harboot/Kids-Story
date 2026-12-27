@@ -145,8 +145,8 @@ test('only the painted mermaid has a Play shadow, following the sand and fading 
   assert.ok(highest > lowest && faint < dark && faint > 0);
 });
 
-test('the palette has ten colors and no white', () => {
-  assert.equal(PALETTE.length, 10);
+test('the palette has sixteen colors and no white', () => {
+  assert.equal(PALETTE.length, 16);
   assert.deepEqual(paintColor(ERASER), [255, 255, 255]);
   for (let i = 1; i <= PALETTE.length; i++) assert.ok(Math.min(...paintColor(i)) < 200, PALETTE[i - 1].id);
   const pixels = new Uint8ClampedArray(page.part.length * 4);
@@ -211,7 +211,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
     return own;
   };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
-  assert.equal($('#coloring-palette').children.length, 12);
+  assert.equal($('#coloring-palette').children.length, 18);
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
@@ -219,16 +219,17 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   $('#coloring-palette').children[5].fire('click');
   stroke();
   assert.equal(dot(), 6);
-  $('#coloring-palette').children[10].fire('click');
+  $('#coloring-palette').children[16].fire('click');
   stroke();
   assert.equal(dot(), ERASER);
   $('#coloring-palette').children[1].fire('click');
   stroke();
   $('#coloring-clear').fire('click');
   assert.equal(dot(), 2, 'the first tap only asks');
+  assert.equal($('#coloring-message').hidden, false);
   $('#coloring-clear').fire('click');
   assert.equal(screen.paint.empty, true);
-  const undo = $('#coloring-palette').children[11];
+  const undo = $('#coloring-palette').children[17];
   assert.equal(undo.disabled, false);
   undo.fire('click');
   assert.equal(dot(), 2, 'undo brings back what was cleared');

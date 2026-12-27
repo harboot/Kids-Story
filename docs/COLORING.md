@@ -13,7 +13,8 @@ Do not copy the screen or renderer.
   The large front-view drawing uses the story's existing 3D model, not an unrelated image.
   Keep the face features readable and the limbs separated. Multiple characters are stacked
   vertically on the page, not squeezed across the phone.
-- Same ten colors, one brush constrained to the part of the figure, eraser instead of white,
+- Top right: Fullscreen, Play, then the Clear All icon (asks for a second tap).
+- Same sixteen colors, one brush constrained to the part of the figure, eraser instead of white,
   then Undo (30 steps, including erase and Clear All). The picture is as large as the
   screen permits, with a right-side vertical scroll bar as needed; no pinch or zoom.
 - Play is standard 3D, not AR: reveal the exact painted character in a recognizable
