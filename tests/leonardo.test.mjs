@@ -13,9 +13,11 @@ import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_
 import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
 import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
+import { ROOM } from '../stories/leonardo/studio.js';
+import { WORKSHOP } from '../stories/leonardo/workshop.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { AR_CYCLE, AR_SCALE, createLeonardoAR } from '../stories/leonardo/ar-adapter.js';
-import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, measurePlace, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Leonardo da Vinci: Painter and Inventor" (stories/leonardo/SCENES.md).
 checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'painter', angel: 'apprentice', ball: 'apprentice', horse: 'maestro', supper: 'maestro', notebooks: 'maestro', smile: 'maestro', 'great-bird': 'maestro', lion: 'elder' }, scenery: /^(antonio|francesco|rico|kite|basket|butterflies|hen|sheep|olive|bench|mill|fish|tower|sun|piero|shield|table|jar|bat|candle|chest|cat|curtain|verrocchio|lorenzo|painting|grinding|statue|dog|eggs|bell|pigeon|clay|marco|nina|ball|crane|gears|paolo|giant|steed|ladder|drawings|matteo|prior|paint|notebook|mirror|woodpecker|basin|lisa|musician|jester|cat|boat|cage|wing|paper|king|lion|memories)$/ });
@@ -64,6 +66,16 @@ test('hills: within the phone budget', () => {
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`shield: the cameras clear the walls, the easel and everybody (scale ${scale})`, () => {
   for (const plan of [SHIELD_INTRO, ...Object.values(SHIELD_CINEMATICS)]) assertCameraClear(plan, shieldGround, 20, scale, SHIELD_POSE);
+});
+
+test('shield and angel: the rooms have a ceiling that the camera never reaches, and no city outside', async () => {
+  const { createSceneOrbit } = await import('../core/scene-orbit.js');
+  for (const [pose, room] of [[SHIELD_POSE, ROOM], [ANGEL_POSE, WORKSHOP]]) {
+    const orbit = createSceneOrbit(pose); orbit.setDistanceScale(1.45);
+    orbit.drag(0, 100, 1000, 100); orbit.update(1 / 60); // tilted up as far as it goes
+    for (const turn of [-2, 1, 1]) { orbit.nudge(turn * pose.turnLimit); const [x, y, z] = orbit.pose().position; assert.ok(y < room.height - .5 && Math.abs(x) < room.half - .5 && z < room.front, `camera at ${x}, ${y}, ${z}`); }
+  }
+  for (const index of [1, 2]) { const b = open(index); assert.ok(measurePlace(b.scene.scene).around < 10000, 'only what the windows show'); b.loader.unload(); }
 });
 
 test('shield: Father comes in, jumps, and the room settles; twice', () => {

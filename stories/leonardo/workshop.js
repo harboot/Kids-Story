@@ -3,9 +3,9 @@ import { sideFrame, wallWithHoles } from '../../core/outside.js';
 import { createCountry } from './country.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 
-// Verrocchio's workshop in Florence by day, a doll's house whose front is open (+z): a
-// tiled floor, three tall arches over the roofs of the city, shelves and plaster heads.
-export const WORKSHOP = Object.freeze({ half: 9, back: -6.6, front: 9.5, height: 7.4 });
+// Verrocchio's workshop in Florence by day, its front open (+z) behind the camera: a ceiling,
+// a tiled floor, three tall arches over the roofs of the city, shelves and plaster heads.
+export const WORKSHOP = Object.freeze({ half: 9, back: -6.6, front: 9.5, height: 8.4 });
 const ARCHES = [-4.2, 0, 4.2];
 /** The windows in each side wall: { c, y, w, h } (core/outside.js). */
 const SIDE_WINDOWS = Object.freeze([Object.freeze({ c: 1.6, y: 3.9, w: 2.3, h: 2.8 }), Object.freeze({ c: 4.8, y: 3.9, w: 2.3, h: 2.8 })]);
@@ -28,8 +28,12 @@ export function createWorkshop(THREE, scene, kit) {
   }
   for (const s of [-1, 1]) { { const x = s * (H + .2); wallWithHoles(own, 0xe4c494, 'z', { at: x, from: B, to: F, height: T, holes: SIDE_WINDOWS }); for (const hole of SIDE_WINDOWS) sideFrame(own, 0xc89870, x, hole); } for (let z = B + .2; z < F; z += 3.2) wall(0x7a5030, s * (H - .06), T / 2, z, .2, T, .3); }
   wall(0x7a5030, 0, T - .1, B + .15, H * 2, .3, .4);
+  // The ceiling with its beams, and posts that close the back corners. The camera stays below it.
+  own.box(0xf4e0bc, 0, T + .2, (B + F) / 2, H * 2 + .8, .2, F - B + .8);
+  for (let z = B + 3.1; z < F; z += 3.1) wall(0x7a5030, 0, T - .02, z, H * 2, .24, .34);
+  for (const s of [-1, 1]) wall(0x7a5030, s * (H + .1), T / 2, B - .1, .5, T, .5);
   // Beyond the arches: the blue sky, the red roofs of Florence, the great dome and hills.
-  createCountry(THREE, scene, kit, 'day');
+  createCountry(THREE, scene, kit, 'day', { indoor: true });
   for (let i = 0; i < 30; i++) { const x = -11 + i * .76, z = B - 3 - 3.4 * chance(i + 6), h = 1.2 + 1.5 * chance(i + 40) - .15 * (i % 2); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8, 0xe0a878][i % 4], x, h / 2 + .2, z, .72, h, .5); own.cone([0xc4533a, 0xd8673f][i % 2], x, h + .48, z, .62, .55, 4).rotation.y = Math.PI / 4; own.box(0x5a4a5a, x, h * .65, z + .27, .16, .24, .02); }
   own.pipe(0xf6e6c8, 1.3, 2.4, B - 6, 1.2, 1.2, 2.2, 8); kit.mesh(new THREE.SphereGeometry(1.35, 8, 6, 0, TAU, 0, Math.PI / 2), lambert(THREE, 0xc4533a), 1.3, 3.5, B - 6, 1, 1.25, 1, room).name = 'Dome'; own.pipe(0xf6e6c8, 1.3, 5.4, B - 6, .2, .24, .6, 8); own.ball(0xf0c860, 1.3, 5.9, B - 6, .18);
   own.box(0xf4ead2, 3.2, 2.9, B - 5.4, .8, 5, .8); own.cone(0xc4533a, 3.2, 5.8, B - 5.4, .65, .8, 4).rotation.y = Math.PI / 4;

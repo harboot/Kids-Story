@@ -3,10 +3,10 @@ import { sideFrame, wallWithHoles } from '../../core/outside.js';
 import { createCountry } from './country.js';
 import { TAU, chance, createInstances, lambert, shapesOf } from './props.js';
 
-// Leonardo's room in the evening, a doll's house whose front is open (+z): a plank floor,
+// Leonardo's room in the evening, its front open (+z) behind the camera: a ceiling, a plank floor,
 // stone walls, a window with the sunset over the hills, a door, shelves of jars and
 // drawings pinned to the wall.
-export const ROOM = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 7.2 });
+export const ROOM = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 8.4 });
 export const WINDOW = Object.freeze({ x: -2.4, y: 3.5, w: 2.6, h: 2.4 });
 export const DOOR = Object.freeze({ x: -5.6 });
 /** The windows in each side wall: { c, y, w, h } (core/outside.js). */
@@ -23,12 +23,16 @@ export function createStudio(THREE, scene, kit) {
   wall(0xc8a880, (-H + left) / 2, T / 2, B - .2, left + H, T, .4); wall(0xc8a880, (H + right) / 2, T / 2, B - .2, H - right, T, .4); wall(0xc8a880, wx, low / 2, B - .2, ww, low, .4); wall(0xc8a880, wx, (high + T) / 2, B - .2, ww, T - high, .4);
   for (const s of [-1, 1]) { { const x = s * (H + .2); wallWithHoles(own, 0xb89870, 'z', { at: x, from: B, to: F, height: T, holes: SIDE_WINDOWS }); for (const hole of SIDE_WINDOWS) sideFrame(own, 0x5a3820, x, hole); } for (let z = B + .2; z < F; z += 3.1) wall(0x5a3820, s * (H - .06), T / 2, z, .2, T, .3); }
   wall(0x5a3820, 0, T - .1, B + .15, H * 2, .3, .4);
+  // The ceiling with its beams, and posts that close the back corners. The camera stays below it.
+  own.box(0xd8bc94, 0, T + .2, (B + F) / 2, H * 2 + .8, .2, F - B + .8);
+  for (let z = B + 3.1; z < F; z += 3.1) wall(0x5a3820, 0, T - .02, z, H * 2, .24, .34);
+  for (const s of [-1, 1]) wall(0x5a3820, s * (H + .1), T / 2, B - .1, .5, T, .5);
   // Stones that show through the plaster.
   const stones = createInstances(THREE, room, 'Wall stones', kit.box, lambert(THREE, 0xffffff), 90);
   for (let i = 0; i < 90; i++) { let x = -H + .5 + (2 * H - 1) * chance(i + 2), y = .3 + (T - .8) * chance(i + 41); if (Math.abs(x - wx) < ww / 2 + .5 && Math.abs(y - wy) < wh / 2 + .5) y = .4; stones.put(i, [x, y, B + .01], [.35 + .3 * chance(i), .2 + .12 * chance(i + 8), .04]); stones.color(i, [0xb09070, 0xd8bc94, 0xa88868][i % 3]); }
   // Window frame and sill; beyond it the country in the evening (country.js).
   for (const x of [left, wx, right]) wall(0x5a3820, x, wy, B + .08, x === wx ? .09 : .2, wh + .2, .16); for (const y of [low, wy, high]) wall(0x5a3820, wx, y, B + .1, ww + .2, y === wy ? .09 : .2, .16); wall(0x7a5030, wx, low - .13, B + .3, ww + .6, .12, .55);
-  createCountry(THREE, scene, kit, 'evening');
+  createCountry(THREE, scene, kit, 'evening', { indoor: true });
   // The door in its stone arch.
   own.box(0x6a4428, DOOR.x, 1.55, B + .04, 1.7, 3.1, .08); for (const s of [-1, 0, 1]) own.box(0x4a2e1c, DOOR.x + s * .45, 1.55, B + .09, .05, 3, .02); own.ball(0xf0c860, DOOR.x + .55, 1.5, B + .12, .09);
   for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI; own.box(i % 2 ? 0xe0cca8 : 0xc8b490, DOOR.x + Math.sin(a) * 1.05, 3.05 + Math.cos(a) * .55, B + .1, .34, .3, .14); }
