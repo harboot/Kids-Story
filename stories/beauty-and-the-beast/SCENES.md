@@ -33,6 +33,5 @@
 ### Scene 10: The Broken Spell (`the-broken-spell`)
 - `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan.
 ## Penutup dan AR
-- AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
-## Belum dikerjakan
-- Penutup.
+- Scene 11 The Complete Story (`full-story`) memakai `reading.js` dan `lang/id.js`. Sumber sejarah disimpan di versi Inggris dan dipakai kedua bahasa.
+- `ar-adapter.js` memasangkan Belle dan Beast tanpa diorama. Bayangan berada di root AR. `spell.js` menyelaraskan dua rig sehingga arah wajah tetap sama saat berganti wujud. Buang hit box sebelum mengukur model.

@@ -4,6 +4,7 @@
 const last = 'full-story';
 export const storyActivities = Object.freeze({
   ar: Object.freeze({
+    'beauty-and-the-beast': last,
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last,
     'ugly-duckling': last, aladdin: last, cinderella: last, 'snow-white': last,
     'malin-kundang': last, 'danau-toba': last, prambanan: last, 'monkey-king': last, nezha: last, thor: last,

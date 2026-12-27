@@ -121,4 +121,36 @@ export default {
     "Mereka membuka taman untuk semua orang dan hidup bahagia selamanya."
   ]
 }},
+  ar: { character: 'Belle dan si Buruk Rupa', place: 'Taruh Keduanya' },
+  reading:{
+    title:'Si Cantik dan Si Buruk Rupa',
+    sections:[
+      {heading:'Cahaya di hutan',paragraphs:[
+        'Setiap hari pasar, Belle mampir ke toko buku dalam perjalanan pulang. Kadang ia tak sabar menceritakan bacaannya kepada Ayah. Belum lagi melewati pintu, ia sudah mulai berkisah.',
+        'Suatu pagi Ayah pergi mengadakan perjalanan. Saat senja ia tersesat di hutan pinus. Dua kali ia melewati papan penunjuk yang sama! Serombongan kunang-kunang menuntunnya ke kastil dengan jendela bercahaya bak lilin. Ayah berseru memanggil penghuni kastil dan pintu pun terbuka.',
+      ]},
+      {heading:'Mawar untuk Belle',paragraphs:[
+        'Setelah tidur nyenyak semalaman, Ayah melangkah ke taman. Sekuntum mawar merah sedang mekar disinari matahari pagi. “Belle pasti suka,” katanya sambil memetiknya. Dari belakang terdengar suara berat bertanya, “Mengapa kau mengambil mawarku tanpa izin?”',
+        'Ayah menoleh. Di jalan setapak berdiri sosok besar berkumis perak, si Buruk Rupa. Ayah meminta maaf. Si Buruk Rupa mengizinkannya pulang untuk berpamitan, tetapi memintanya kembali dan tinggal di kastil.',
+        'Setelah mendengar cerita Ayah, Belle ikut kembali ke kastil. “Bolehkah aku tinggal menggantikan Ayah?” tanyanya. “Hanya jika itu keinginanmu,” jawab si Buruk Rupa. Belle mengangguk dan melambai hingga Ayah tak tampak lagi.',
+      ]},
+      {heading:'Pulau dan topi',paragraphs:[
+        'Di dalam kastil, sebuah kapal kecil berlayar di udara. Belle melambai dan haluan kapal menunduk membalasnya. Bunga kuningan mekar di dekatnya. Namun kejutan terbesar adalah ruangan berisi buku yang tersusun hampir setinggi langit-langit.',
+        '“Kita pergi ke mana?” tanya Belle sambil memutar globe. “Ke sini!” jawab si Buruk Rupa. Ia membuka atlas dan menunjuk pulau kecil berwarna hijau. Belle membacakan kisah pelaut yang topinya tertiup angin ke laut. “Aku tahu kelanjutannya,” kata si Buruk Rupa. “Paus memakai topi itu pulang!”',
+        'Sejak itu mereka bertemu setiap sore. Pada suatu hari bersalju, mereka melihat burung berdada merah mematuk biji-bijian. Seekor burung terbang mendekati si Buruk Rupa. Ia membungkuk begitu sopan hingga Belle tertawa dan berputar. Ia pun ikut berputar.',
+      ]},
+      {heading:'Kelopak terakhir',paragraphs:[
+        'Malam itu mereka berdansa di bawah bintang keemasan. Ketika alunan musik mereda, Belle teringat betapa banyak cerita yang ingin ia bagikan kepada Ayah. “Aku rindu Ayah,” katanya. “Kalau begitu, pulanglah untuk menjenguknya,” jawab si Buruk Rupa. “Aku akan menunggu.”',
+        'Ayah sehat dan gembira menyambut Belle. Kali ini Belle bercerita tentang sahabatnya. Ketika ia kembali ke kastil, taman begitu sunyi. Ia menemukan si Buruk Rupa di dekat mawar. Tubuhnya terlalu lemah untuk berdiri tegak.',
+        'Kelopak merah terakhir jatuh ke tanah. “Aku sudah kembali,” bisik Belle. “Aku mencintaimu.” Percikan emas mengelilingi si Buruk Rupa. Ketika cahaya memudar, tampak seorang pangeran dengan tatapan lembut yang sama.',
+        '“Kau menerimaku sebagai sahabat,” katanya. “Kau mematahkan kutukan.” Matahari menyinari seluruh kastil. Sejak itu gerbang taman terbuka bagi siapa saja. Setiap kali Ayah datang untuk mendengarkan cerita, ia selalu meminta kisah paus dan topi.',
+      ]},
+    ],
+    factsHeading:'Satu dongeng, banyak pencerita',
+    facts:[
+      'Gabrielle-Suzanne de Villeneuve menulis dongeng Prancis La Belle et la Bête pada tahun 1740.',
+      'Pada tahun 1756, Jeanne-Marie Leprince de Beaumont menceritakannya kembali dalam versi yang lebih pendek untuk anak-anak.',
+      'Ada beberapa peri dalam cerita Villeneuve. Beaumont hanya mempertahankan satu peri.',
+    ],
+  },
 };
