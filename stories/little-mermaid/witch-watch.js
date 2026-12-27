@@ -39,11 +39,10 @@ export function createWitchFilm({ hero, witch, cauldron, sound, layout: L, gate:
     h.position.set(...at.position);
     h.yaw = second >= 1 ? H.yaw : at.yaw + Math.sin((t - W.pause[0]) * 1.2) * .7 * between(t, W.pause[0], W.pause[1], 1);
     h.weight = 1 - smooth((second - .8) / .2);
-    h.swim = first < 1 ? smooth(first / .2) * .7 : second > 0 && second < 1 ? .7 * (1 - smooth((second - .8) / .2)) : 0;
-    h.think = between(t, F.offer + 4, F.yes, 1.2);
-    h.nod = .8 * between(t, F.yes + 1, F.yes + 5, 1);
-    h.tilt = .6 * between(t, F.face + 2, F.end - 1, 1.4);
-    if (h.think || h.nod || h.tilt) { h.weight = 1; h.position.set(H.x, H.y, H.z); h.yaw = H.yaw; }
+    h.swim = .7 * (between(t, W.swim[0], W.swim[1], 1.5) + between(t, W.swimOn[0], W.swimOn[1], 1.2));
+    const think = between(t, F.offer + 4, F.yes, 1.2), nod = between(t, F.yes + 1, F.yes + 5, 1), tilt = between(t, F.face + 2, F.end - 1, 1.4);
+    h.think = think; h.nod = .8 * nod; h.tilt = .6 * tilt;
+    if (think || nod || tilt) { h.weight = Math.max(think, nod, tilt); h.position.set(H.x, H.y, H.z); h.yaw = H.yaw; }
     // The witch, busy at her cauldron, turns to face her visitor.
     const w = witch.travel;
     w.position.set(L.witch.x, L.witch.y, L.witch.z);

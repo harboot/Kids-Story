@@ -14,6 +14,7 @@ export const BEACH_STEPS = Object.freeze({
 
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
+const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 
 export function createBeachFilm({ hero, prince, girl, chapel, beach, sound, layout: L, peek: PEEK }) {
   const B = BEACH_STEPS;
@@ -43,8 +44,10 @@ export function createBeachFilm({ hero, prince, girl, chapel, beach, sound, layo
       h.weight = 1; h.swim = .6 * Math.sin(Math.PI * span(t, B.push)); h.hold = 1 - smooth((t - B.push[1]) / 1);
     } else if (t < F.face) { // round the rock to hide
       const u = span(t, B.hide), at = hidePath.progress(smooth(u));
-      setHero(at.position[0], .3 + .3 * u, at.position[2], u > .9 ? at.yaw + (L.hero.yaw - at.yaw) * smooth((u - .9) / .1) : at.yaw);
-      h.weight = 1 - smooth((u - .75) / .25); h.swim = u > 0 && u < 1 ? .7 : 0;
+      // She turns round gently at both ends of the swim.
+      const yaw = turnTo(-Math.PI / 2, at.yaw, smooth(u / .3));
+      setHero(at.position[0], .3 + .3 * u, at.position[2], turnTo(yaw, L.hero.yaw, smooth((u - .8) / .2)));
+      h.weight = 1 - smooth((u - .75) / .25); h.swim = .7 * between(t, B.hide[0], B.hide[1], 1.5);
     } else { // up beside the rock, looking at him
       const up = smooth((t - F.face) / 2.5);
       setHero(L.hero.x + (PEEK.x - L.hero.x) * up, L.hero.y + (PEEK.y - L.hero.y) * up, L.hero.z + (PEEK.z - L.hero.z) * up,

@@ -41,12 +41,12 @@ export function createPalaceFilm({ mermaids, palace, coast, sound, layout: L, pr
       if (i === 2 && u >= 1) { // Pearl turns and points out the palace
         const p = between(t, P.point[0], P.point[1], 1.5);
         m.position.set(home.x, home.y + coast.seaHeight(home.x, home.z) * .8, home.z);
-        m.yaw = turnTo(home.yaw, -Math.PI / 2, p); m.point = p; m.weight = p > 0 ? 1 : 0;
+        m.yaw = turnTo(home.yaw, -Math.PI / 2, p); m.point = p; m.weight = p; // eased, so she never jerks
       }
     });
     const h = hero.travel;
     const think = between(t, F.think + 2, F.point, 1.4), wonder = between(t, F.face + 1, F.end - .5, 1.4);
-    if (think || wonder) { h.weight = 1; h.position.set(H.x, H.y + coast.seaHeight(H.x, H.z) * .8, H.z); h.yaw = H.yaw; }
+    if (think || wonder) { h.weight = Math.max(think, wonder); h.position.set(H.x, H.y + coast.seaHeight(H.x, H.z) * .8, H.z); h.yaw = H.yaw; }
     h.think = think; h.tilt = .7 * wonder;
     if (passed(P.swim[0])) sound('swimOn');
     if (passed(F.think + 8)) hero.onTap(); // she sighs, thinking of him
