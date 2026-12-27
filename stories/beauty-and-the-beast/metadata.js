@@ -70,5 +70,17 @@ export const scenes=Object.freeze([Object.freeze({
     "“A whale wore it home!” They both laughed.",
     "“Another story tomorrow?” asked Belle. “Please!”"
   ]
+}),Object.freeze({id:'a-day-together',
+  "title": "A Day Together",
+  "text": "Snow covered the castle garden. Belle and the Beast watched little birds swoop down to a feeder, then danced in the falling snow.",
+  "narration": [
+    "By morning, snow had covered every path.",
+    "Belle spotted a little red breast in the branches.",
+    "“Let’s give them room,” she whispered.",
+    "The birds swooped down for seeds.",
+    "One fluttered so close that the Beast bowed to it.",
+    "Belle spun around, and the Beast copied her.",
+    "They waved as the flock flew home."
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

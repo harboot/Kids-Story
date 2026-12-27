@@ -72,5 +72,17 @@ export default {
     "“Paus memakainya pulang!” Mereka tertawa bersama.",
     "“Besok kita baca lagi?” tanya Belle. “Tentu!”"
   ]
+  },'a-day-together':{
+  "title": "Sehari Bersama",
+  "text": "Salju menyelimuti taman kastil. Belle dan si Buruk Rupa mengamati burung kecil terbang ke tempat makan, lalu menari di bawah salju.",
+  "narration": [
+    "Pagi itu, salju menutupi setiap jalan setapak.",
+    "Belle melihat burung berdada merah di antara ranting.",
+    "“Ayo kita mundur sedikit,” bisiknya.",
+    "Burung-burung menukik untuk memakan biji-bijian.",
+    "Seekor burung terbang begitu dekat hingga si Buruk Rupa membungkuk menyapanya.",
+    "Belle berputar dan si Buruk Rupa menirunya.",
+    "Mereka melambai saat kawanan burung terbang pulang."
+  ]
 }},
 };
