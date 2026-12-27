@@ -132,3 +132,7 @@ Sepuluh scene dan halaman bacaan dengan AR. Sumber: *Þrymskviða* (domain publi
 - File: `reading.js`, `ar-adapter.js`.
 - Program AR ada di `AR_THOR_STEPS`. Awan dan kilat memakai `createThunder` dari scene, diperkecil lewat grup `AR small sky`.
 - `createHammerFlight` bekerja di ruang induk palu, jadi jalurnya tetap benar walau model AR diperkecil dan diputar.
+- `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-27): Thor dengan Mjolnir, 12 bagian (mata, alis,
+  mulut tidak bisa diwarnai; palu yang terbang memakai cat yang sama). Mainkan: gelanggang scene 1 bersama Thrud,
+  Magni, kambing, burung gagak, dan tumpukan batu; aksi bergantian (memanggil petir, melempar palu mengelilingi
+  gelanggang, tertawa), tanpa lemparan saat reduced motion. Tes: `tests/thor-coloring.test.mjs`.
