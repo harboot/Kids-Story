@@ -9,7 +9,7 @@ import { createClam, createCrab } from './seabed-creatures.js';
 import { createShipwreck } from './treasures.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
-import { createPathMover } from '../../core/path-mover.js';
+import { createBeachFilm } from './beach-watch.js';
 import { playPose } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'beach');
@@ -37,14 +37,6 @@ const L = BEACH_LAYOUT;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
 
-// The opening's story actions, in step with the camera: at dawn the Little Mermaid
-// pushes the prince through the shallows onto the sand, the chapel bell rings, she
-// swims round behind the rock to hide, the kind girl comes running and kneels
-// beside him, he opens his eyes and looks at her, and the Little Mermaid peeks out.
-export const BEACH_STEPS = Object.freeze({
-  push: [.4, 3.4], pushFrom: 4.8, bell: 4, hide: [4.6, 6.4], run: [5.8, 8.4], runFrom: [-9, 4.6],
-  kneel: 8.5, wake: 9.3, peek: 9.8, settle: 12.6,
-});
 // The story tap on her: from over her shoulder the prince smiles at the girl, then
 // her face, sad but glad that he is safe, and she dives under the water.
 export const SHORE_MOMENT = Object.freeze({ up: [.2, 1], kneel: 1.2, wake: 1.7, down: [4.7, 5.5], splash: 5, back: [5.6, 6.8] });
@@ -63,29 +55,10 @@ export const SHORE_CINEMATIC = Object.freeze({
 
 export const BEACH_POSE = playPose();
 
-/**
- * The 12-second opening cinematic follows the story text: high over the morning
- * sea, low in the water beside the Little Mermaid as she brings the prince ashore
- * ("she laid the prince on a sandy beach"), toward the chapel as its bell rings,
- * the kind girl running down to find him, the two of them, and last from behind
- * the rock where the Little Mermaid watches, before settling on the normal view.
- */
-export const BEACH_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [3, 1, 0], angle: 1.4, distance: 6, height: 12 },
-    { t: 2.2, look: [3.4, .8, .6], angle: 1.9, distance: 4.4, height: 1.5 },
-    { t: 4.2, look: [-7, 2.6, -2], angle: .9, distance: 8, height: 1.6 },
-    { t: 6.4, look: [-4.5, 1.1, 3.4], angle: .5, distance: 4.6, height: 1.6 },
-    { t: 8.4, look: [.4, .7, 1], angle: .45, distance: 3.4, height: 1.8 },
-    { t: 10.3, look: [1, .8, 1], angle: 1.3, distance: 6.6, height: 1.4 },
-  ]),
-});
-
 // Scene 5: saved on the shore. Reuses the Little Mermaid (who now peeks from
 // behind a rock), the prince and the clam; adds the beach, chapel and girl.
 export function createBeachScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BEACH_INTRO, ...BEACH_POSE, orbitGround: (x, z) => beachHeight(x, z) });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...BEACH_POSE, orbitGround: (x, z) => beachHeight(x, z) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: BEACH.sky, fog: [20, 60], fogColor: BEACH.fog,
@@ -111,48 +84,10 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
   const props = [chapel, tree, shell, pelican, ...crabs, wreck];
   let time = 0;
 
-  // The opening: what the story text says happens, as the camera flies in.
-  const B = BEACH_STEPS;
-  const hidePath = createPathMover([[3.8, 0, L.prince.z], [5.1, 0, -.3], [6.7, 0, 1.1], [L.hero.x, 0, L.hero.z]]);
-  const [runX, runZ] = B.runFrom, runYaw = Math.atan2(L.girl.x - runX, L.girl.z - runZ);
-  let story = 0;
   const calm = figure => { if (!figure.busy) figure.reset(); }; // next tap starts from the first reaction (never cut one short)
   const setHero = (x, y, z, yaw) => { hero.travel.position.set(x, y + beach.seaHeight(x, z) * .8, z); hero.travel.yaw = yaw; };
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < B.settle) story = B.settle;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      const t = hero.travel;
-      if (story < B.settle) {
-        // She pushes him through the shallows; he comes to rest on the sand.
-        const u = smooth(span(story, B.push)), px = B.pushFrom + (L.prince.x - B.pushFrom) * u;
-        prince.travel.weight = 1; prince.travel.x = px;
-        if (story < B.hide[0]) {
-          setHero(Math.max(px + 1.3, 3.8), .3, L.prince.z, -Math.PI / 2);
-          t.weight = 1; t.swim = .6 * (1 - u); t.hold = 1 - smooth((story - B.push[1]) / .5);
-        } else { // round the rock to hide behind it
-          const h = span(story, B.hide), at = hidePath.progress(smooth(h));
-          setHero(at.position[0], .3 + .3 * h, at.position[2], h > .9 ? at.yaw + (L.hero.yaw - at.yaw) * smooth((h - .9) / .1) : at.yaw);
-          t.weight = 1 - smooth((h - .75) / .25); t.swim = h < 1 ? .8 : 0; t.hold = 0;
-        }
-        // The girl runs down from the chapel path.
-        const r = span(story, B.run), e = smooth(r);
-        girl.travel.weight = 1 - smooth((story - B.run[1]) / .3);
-        girl.travel.x = runX + (L.girl.x - runX) * e; girl.travel.z = runZ + (L.girl.z - runZ) * e;
-        girl.travel.yaw = runYaw;
-        girl.travel.walk = r > 0 && r < 1 ? smooth(r / .1) * (1 - smooth((r - .9) / .1)) : 0;
-      }
-      if (passed(B.push[0])) sound('swimOn');
-      if (passed(B.bell)) chapel.onTap();
-      if (passed(B.kneel) && !girl.busy) girl.onTap(); // she kneels beside him
-      if (passed(B.wake) && !prince.busy) prince.onTap(); // he opens his eyes and looks at her
-      if (passed(B.peek)) hero.onTap(); // the Little Mermaid peeks out from behind the rock
-      if (passed(B.settle)) { prince.travel.weight = girl.travel.weight = 0; t.weight = t.swim = t.hold = 0; hero.reset(); chapel.reset(); calm(girl); calm(prince); } // taps start from the first reaction
-    },
-    reset() { story = 0; prince.travel.weight = girl.travel.weight = 0; hero.travel.weight = hero.travel.swim = hero.travel.hold = 0; },
-  };
+  // Watch mode's film (beach-watch.js).
+  const film = createBeachFilm({ hero, prince, girl, chapel, beach, sound, layout: L, peek: PEEK });
 
   // The story tap on her (SHORE_CINEMATIC): up beside the rock to watch, then down.
   const M = SHORE_MOMENT;
@@ -180,17 +115,16 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   const heroTarget = {
     ...hero,
-    cinematic: () => (moment < 0 && story > B.settle ? SHORE_CINEMATIC : null),
-    onTap() { if (moment < 0 && story > B.settle) { moment = 0; sound('peek'); return; } hero.onTap(); },
+    cinematic: () => (moment < 0 ? SHORE_CINEMATIC : null),
+    onTap() { if (moment < 0) { moment = 0; sound('peek'); return; } hero.onTap(); },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [heroTarget, prince, girl, ...props].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.beach,
     update(dt) {
       time += dt;
       beach.update(dt);
-      opening.update(dt);
       shoreMoment.update(dt);
       hero.update(dt, time);
       prince.update(dt);
@@ -202,6 +136,6 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
       for (const crab of crabs) crab.update(dt, time);
       wreck.update(dt, time);
     },
-    reset() { time = 0; beach.reset(); hero.reset(); prince.reset(); girl.reset(); for (const prop of props) prop.reset(); opening.reset(); shoreMoment.reset(); },
-  });
+    reset() { time = 0; beach.reset(); hero.reset(); prince.reset(); girl.reset(); for (const prop of props) prop.reset(); shoreMoment.reset(); film.reset(); },
+  }), { watch: film });
 }

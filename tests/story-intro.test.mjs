@@ -3,9 +3,6 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
-import { BALCONY, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
-import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
 import { GARDEN_INTRO, GARDEN_LAYOUT, WAKE } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
@@ -69,66 +66,6 @@ test('cinematic data is validated', () => {
   assert.throws(() => validateIntro({ duration: 3, keys: [] }));
   assert.throws(() => validateIntro({ duration: 3, keys: [{ t: 4, look: [0, 0, 0], angle: 0, distance: 1, height: 1 }] }));
   assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
-});
-
-test('scene 5 follows the story: over the morning sea, the prince brought ashore, the chapel, the kind girl, then the Little Mermaid behind the rock', () => {
-  const L = BEACH_LAYOUT;
-  const intro = createStoryIntro(BEACH_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 10, 'starts high over the sea');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { target, position } = intro.apply(pose);
-    if (!order.includes('shallows') && near(target, 3.4, L.prince.z, .6) && position[1] < 3) order.push('shallows');
-    if (order.includes('shallows') && !order.includes('chapel') && target[0] < -6) order.push('chapel');
-    if (order.includes('chapel') && !order.includes('girl') && near(target, -4.5, 3.4, .6)) order.push('girl');
-    if (order.includes('girl') && !order.includes('mermaid') && frame > 9.6 * 60 && Math.hypot(position[0] - L.hero.x, position[2] - L.hero.z) < 2.5) order.push('mermaid');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['shallows', 'chapel', 'girl', 'mermaid']);
-  assert.deepEqual(intro.apply(pose), pose);
-});
-
-test('scene 6 follows the story: the sisters swimming in, toward the palace, its balcony, then the Little Mermaid thinking of the prince', () => {
-  const L = PALACE_LAYOUT;
-  const intro = createStoryIntro(PALACE_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 9, 'starts high in the dusk sky');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { position, target } = intro.apply(pose);
-    if (!order.includes('swim') && position[0] > 9 && position[1] < 3) order.push('swim'); // low behind them, out at sea
-    if (order.includes('swim') && !order.includes('balcony') && near(target, BALCONY[0], BALCONY[2], 1)) order.push('balcony');
-    if (order.includes('balcony') && !order.includes('mermaid') && near(position, L.hero.x, L.hero.z, 3.5) && position[1] < 3) order.push('mermaid');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['swim', 'balcony', 'mermaid']);
-  assert.deepEqual(intro.apply(pose), pose);
-});
-
-test('scene 7 follows the story: in through the cave entrance with the Little Mermaid, the sea witch, the cauldron, her singing, the potion, then her face as she says yes', () => {
-  const L = WITCH_LAYOUT;
-  const intro = createStoryIntro(WITCH_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { target } = intro.apply(pose);
-    const last = order[order.length - 1];
-    if (last !== 'gate' && !order.length && near(target, -2.4, -7.6, .4)) order.push('gate');
-    if (last !== 'witch' && near(target, L.witch.x + .6, L.witch.z - .3, .4)) order.push('witch');
-    if (last !== 'cauldron' && near(target, L.cauldron.x, L.cauldron.z, .4)) order.push('cauldron');
-    if (last !== 'mermaid' && near(target, L.hero.x, L.hero.z, .4)) order.push('mermaid');
-    if (last !== 'potion' && near(target, L.potion.x, L.potion.z, .4)) order.push('potion');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['gate', 'witch', 'cauldron', 'mermaid', 'potion', 'mermaid']);
-  assert.deepEqual(intro.apply(pose), pose);
 });
 
 test('scene 8 follows the story: the palace, her waking on the path, the prince coming, the walk into the garden, then her dancing', () => {

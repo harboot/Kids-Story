@@ -7,7 +7,7 @@ import { CAVE, createAnemone, createCauldron, createCave, createCrocodile, creat
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
-import { createPathMover } from '../../core/path-mover.js';
+import { createWitchFilm } from './witch-watch.js';
 import { playPose, stayBefore } from './camera.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'cave');
@@ -45,13 +45,6 @@ const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(
 const GATE = { x: -2.4, z: -7.6 }; // the entrance arch with the whirlpool (cave.js)
 const MOUTH = [L.hero.x + Math.sin(L.hero.yaw) * .3, L.hero.y + 1.75, L.hero.z + Math.cos(L.hero.yaw) * .3];
 
-// The opening's story actions, in step with the camera: she swims in through the
-// whirlpool, stops halfway, unsure, then goes on; the witch turns from her cauldron,
-// raises her shell staff and the cauldron bubbles in many colours; the Little
-// Mermaid sings, her voice flies as notes into the bottle, and the bottle glows.
-export const WITCH_STEPS = Object.freeze({
-  swim: [.3, 1.7], pause: [1.7, 2.3], swimOn: [2.3, 3.4], turn: [3.4, 4.3], staff: 5, sing: 7, settle: 12,
-});
 // The story tap on her: she sings again and the camera follows her voice from her
 // face along the notes into the bottle, then back to her face, quiet now.
 export const VOICE_CINEMATIC = Object.freeze({
@@ -65,27 +58,6 @@ export const VOICE_CINEMATIC = Object.freeze({
 });
 
 export const WITCH_POSE = playPose();
-
-/**
- * The 12-second opening cinematic follows the story text: down to the glowing
- * cave's entrance, behind the Little Mermaid as she swims in, beside her as she
- * stops, unsure, the old sea witch by her cauldron ("I will give you legs"), the
- * bubbling colours, the Little Mermaid singing, the bottle filling with her voice,
- * then her face as she says yes.
- */
-export const WITCH_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [GATE.x, 1.6, GATE.z], angle: .3, distance: 5, height: 6 },
-    { t: 1.8, look: [-1.2, 2.4, -5.6], angle: 3.6, distance: 3, height: .8 },
-    { t: 3.4, look: [.5, 2.6, -3.5], angle: 1.2, distance: 3.2, height: .5 },
-    { t: 4.8, look: [L.witch.x + .6, 2.1, L.witch.z - .3], angle: .9, distance: 3.6, height: .9 },
-    { t: 6.2, look: [L.cauldron.x, 1.6, L.cauldron.z], angle: .6, distance: 4, height: 1.2 },
-    { t: 7.6, look: [L.hero.x, 2.6, L.hero.z], angle: -.6, distance: 2.8, height: .4 },
-    { t: 9.2, look: [L.potion.x, 1.3, L.potion.z], angle: .2, distance: 2.8, height: 1.1 },
-    { t: 10.6, look: [L.hero.x, 2.6, L.hero.z], angle: -.9, distance: 3.2, height: .5 },
-  ]),
-});
 
 /** A staff with a spiral shell on top, held in her right hand. */
 function addShellStaff(THREE, kit, hand) {
@@ -102,7 +74,7 @@ function addShellStaff(THREE, kit, hand) {
 // (the witch is a mermaid too) and the fish ideas from scene 1.
 export function createWitchScene({ THREE, scene, audio, reducedMotion = () => false }) {
   // The camera stays in front of the entrance arch as it turns.
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WITCH_INTRO, ...WITCH_POSE, orbitGround: stayBefore(Math.atan2(GATE.x, GATE.z), 6.2) });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...WITCH_POSE, orbitGround: stayBefore(Math.atan2(GATE.x, GATE.z), 6.2) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: CAVE.fog, fog: [13, 40], fogColor: CAVE.fog,
@@ -135,56 +107,24 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   witch.onTap = () => { witchTap(); witchSpark = .7; };
 
-  // The opening: what the story text says happens, as the camera flies in.
-  const W = WITCH_STEPS;
-  const swimIn = createPathMover([[GATE.x, 2.2, GATE.z + .4], [.5, 2.6, -3.5], [L.hero.x, L.hero.y, L.hero.z]]);
-  const half = Math.hypot(.5 - GATE.x, -3.5 - GATE.z - .4) / swimIn.length; // where she stops, unsure
-  const toCauldron = Math.atan2(L.cauldron.x - L.witch.x, L.cauldron.z - L.witch.z);
-  let story = 0;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < W.settle) story = W.settle;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      if (story < W.settle) {
-        const first = span(story, W.swim), second = span(story, W.swimOn), u = half * smooth(first) + (1 - half) * smooth(second);
-        const at = swimIn.progress(u), t = hero.travel;
-        const look = story > W.pause[0] && story < W.pause[1] ? Math.sin(Math.PI * span(story, W.pause)) * .6 : 0; // a look round
-        t.position.set(...at.position);
-        t.yaw = second >= 1 ? turnTo(at.yaw, L.hero.yaw, 1) : at.yaw + look;
-        t.weight = 1 - smooth((second - .8) / .2);
-        t.swim = first < 1 ? smooth(first / .2) * .8 : second > 0 && second < 1 ? .8 * (1 - smooth((second - .8) / .2)) : 0;
-        // The witch, busy at her cauldron, turns to face her visitor.
-        const w = witch.travel;
-        w.position.set(L.witch.x, L.witch.y, L.witch.z);
-        w.yaw = turnTo(toCauldron, L.witch.yaw, smooth(span(story, W.turn)));
-        w.weight = 1 - smooth(span(story, W.turn));
-      }
-      if (passed(W.swim[0])) sound('whirlpool');
-      if (passed(W.staff)) { witch.onTap(); cauldron.onTap(); } // the staff rises, the cauldron bubbles in colours
-      if (passed(W.sing)) hero.onTap(); // she sings, her voice flies into the bottle
-      if (passed(W.settle)) { hero.reset(); witch.reset(); cauldron.reset(); } // taps start from the first reaction
-    },
-    reset() { story = 0; for (const { travel } of [hero, witch]) travel.weight = travel.swim = 0; },
-  };
+  // Watch mode's film (witch-watch.js).
+  const film = createWitchFilm({ hero, witch, cauldron, sound, layout: L, gate: GATE });
 
   // The story tap on her (VOICE_CINEMATIC).
   let moment = -1;
   const heroTarget = {
     ...hero,
-    cinematic: () => (moment < 0 && story > W.settle ? VOICE_CINEMATIC : null),
-    onTap() { if (moment < 0 && story > W.settle) moment = 0; hero.onTap(); },
+    cinematic: () => (moment < 0 ? VOICE_CINEMATIC : null),
+    onTap() { if (moment < 0) moment = 0; hero.onTap(); },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [heroTarget, witch, cauldron, potion, ...anemones, ...puffers, shark, crocodile, cave.whirlpool]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.cave,
     update(dt) {
       time += dt;
       cave.update(dt);
-      opening.update(dt);
       if (moment >= 0 && (moment += dt) > VOICE_CINEMATIC.duration) moment = -1;
       hero.update(dt, time);
       witch.update(dt, time);
@@ -201,10 +141,10 @@ export function createWitchScene({ THREE, scene, audio, reducedMotion = () => fa
       crocodile.update(dt);
     },
     reset() {
-      time = 0; witchSpark = -1; moment = -1; opening.reset();
+      time = 0; witchSpark = -1; moment = -1; film.reset();
       cave.reset(); hero.reset(); witch.reset(); cauldron.reset(); potion.reset(); notes.reset(); shark.reset(); crocodile.reset();
       for (const puffer of puffers) puffer.reset();
       for (const anemone of anemones) anemone.reset();
     },
-  });
+  }), { watch: film });
 }
