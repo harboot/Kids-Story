@@ -38,5 +38,9 @@ export default {
       title: 'Putri yang Tertidur',
       text: 'Ketujuh kurcaci menemukan Putri Salju tertidur karena sihir. Mereka membuat tempat beristirahat dari kaca yang indah dan menjaga sahabat mereka. Suatu hari, seorang pangeran datang melalui hutan dan menawarkan bantuan.',
     },
+    'happily-ever-after': {
+      title: 'Bahagia Selamanya',
+      text: 'Pangeran membantu membawa Putri Salju ke taman kerajaan, tempat sihir itu akhirnya menghilang. Ia membuka mata dan berterima kasih kepada tujuh sahabatnya. Mereka merayakan kebahagiaan dengan bunga dan tarian, lalu hidup bahagia selamanya.',
+    },
   },
 };

@@ -54,7 +54,7 @@ function makeTool(THREE,kit,rig,spec){
   return g;
 }
 
-export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},mining=false,dinner=false,watching=false}={}){
+export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},mining=false,dinner=false,watching=false,celebrating=false}={}){
   const object=addGroup(THREE,scene,spec.name,x,0,z,yaw);
   const rig=createHumanoidCharacter({version:1,id:spec.id,body:{height:spec.height,preset:spec.preset,headSize:1.34,legLength:.77,armLength:.87,handSize:1.12,handPose:'grip',footSize:1.12},
     skin:{color:spec.skin},face:{preset:spec.face,expression:'smile',eyeSize:1.13,noseShape:'button',noseSize:1.13,facialHair:spec.beard,facialHairColor:spec.hair,eyebrowColor:spec.hair},
@@ -102,7 +102,7 @@ export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},min
   let time=0,reaction=4,amount=0,workBlend=0,phase=DWARFS.indexOf(spec)*.8;
   const dwarf={id:spec.id,object,hit,rig,travel,spec,tool,
     get activity(){return workBlend;},get busy(){return reaction<2.4;},
-    onTap(){reaction=0;sound(watching?'relief':dinner?'dishes':spec.role==='pick'||spec.role==='hammer'?'mine-tink':spec.role==='lantern'||spec.role==='signal'?'miner-call':'gem');},
+    onTap(){reaction=0;sound(watching?'relief':celebrating?'hello':dinner?'dishes':spec.role==='pick'||spec.role==='hammer'?'mine-tink':spec.role==='lantern'||spec.role==='signal'?'miner-call':'gem');},
     update(dt,{idleWork=0}={}){
       time+=dt;reaction+=dt;phase+=dt*4.5;
       const want=hold(reaction,[0,1.65],.72);amount+=Math.max(-dt*1.9,Math.min(dt*1.9,want-amount));
@@ -136,6 +136,8 @@ export function createDwarf(THREE,scene,kit,spec,{x=0,z=0,yaw=0,sound=()=>{},min
         turn('leftShoulder',-.48*sit);turn('leftElbow',-.62*sit);
         turn('head',.12*eat*(1-sip),0,.04*eat);
         if(spoon){spoon.visible=sit>.7;spoon.rotation.x=-.25-.6*sip;}
+      }
+      if(dinner||celebrating){
         // Dancing is a gentle alternating step, not just a floating root.
         const step=Math.sin(phase*.9)*dance;
         turn('leftHip',-.26*step);turn('rightHip',.26*step);
