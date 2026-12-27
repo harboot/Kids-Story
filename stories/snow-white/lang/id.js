@@ -1,6 +1,7 @@
 export default {
   title: 'Putri Salju dan Tujuh Kurcaci',
   canvasLabel: 'Dongeng 3D interaktif Putri Salju dan Tujuh Kurcaci',
+  ar: { character: 'Putri Salju dan tujuh kurcaci', place: 'Taruh Putri Salju dan Sahabat', placed: 'Sentuh karakter untuk menyapa.' },
   scenes: {
     'royal-garden': {
       title: 'Putri di Kerajaan',
@@ -42,5 +43,42 @@ export default {
       title: 'Bahagia Selamanya',
       text: 'Pangeran membantu membawa Putri Salju ke taman kerajaan, tempat sihir itu akhirnya menghilang. Ia membuka mata dan berterima kasih kepada tujuh sahabatnya. Mereka merayakan kebahagiaan dengan bunga dan tarian, lalu hidup bahagia selamanya.',
     },
+  },
+  reading: {
+    cardText: 'Baca dongeng lengkap Putri Salju dan temukan kisah di baliknya.',
+    title: 'Putri Salju dan Tujuh Kurcaci',
+    sections: [
+      { heading: 'Putri yang baik hati dan cermin ajaib', paragraphs: [
+        'Pada zaman dahulu, Putri Salju tinggal di istana yang indah. Ia suka berjalan-jalan di taman kerajaan dan menyapa kelinci serta burung. Kebaikan hatinya membuat semua merasa diterima.',
+        'Sang Ratu memiliki cermin ajaib dan sering bertanya siapa yang paling cantik di negeri itu. Ketika cermin memperlihatkan Putri Salju, Ratu menjadi iri. Ia menyuruh seorang pemburu membawa sang putri jauh ke dalam hutan.',
+      ] },
+      { heading: 'Rumah kecil di hutan', paragraphs: [
+        'Sang pemburu merasa kasihan kepada Putri Salju. Ia meminta sang putri menyusuri jalan setapak untuk menemukan tempat yang aman. Putri Salju berterima kasih dan bergegas pergi hingga menemukan sebuah pondok kecil.',
+        'Di dalamnya ada tujuh tempat tidur dan tujuh kursi kecil! Putri Salju menyapu lantai, merapikan pondok dan beristirahat, bersyukur telah menemukan tempat berlindung.',
+      ] },
+      { heading: 'Tujuh sahabat baru', paragraphs: [
+        'Pondok itu milik tujuh kurcaci: Oak, Pip, Flint, Moss, Berry, Pebble, dan Spark. Mereka bekerja bersama di tambang pegunungan untuk mengumpulkan kristal berkilau. Setelah seharian bekerja, mereka pun pulang.',
+        'Para kurcaci menyambut Putri Salju. Mereka menikmati sup dan roti bersama, tertawa dan menari. Pondok kecil itu menjadi rumah yang bahagia dan penuh persahabatan.',
+      ] },
+      { heading: 'Apel ajaib', paragraphs: [
+        'Sementara itu, Ratu yang iri pergi ke ruang rahasianya. Ia menjampi sebuah apel merah dengan sihir dan menyamar sebagai seorang nenek pengembara.',
+        'Nenek itu mengunjungi taman pondok dan menawarkan apel kepada Putri Salju. Setelah satu gigitan, sang putri menjadi sangat mengantuk dan perlahan berbaring. Hewan-hewan hutan tetap berada di dekatnya.',
+      ] },
+      { heading: 'Sahabat yang membutuhkan pertolongan', paragraphs: [
+        'Ketujuh kurcaci menemukan Putri Salju tertidur karena sihir. Mereka membuat tempat beristirahat dari kaca yang indah dan menjaga sahabat mereka. Seorang pangeran datang melalui hutan dan menawarkan bantuan.',
+        'Bersama para kurcaci, pangeran membantu membawa Putri Salju kembali ke taman kerajaan. Sihir itu akhirnya menghilang, dan ia membuka matanya.',
+      ] },
+      { heading: 'Bahagia selamanya', paragraphs: [
+        'Putri Salju berterima kasih kepada pangeran dan ketujuh kurcaci. Bunga-bunga memenuhi taman kerajaan, dan para sahabatnya menari bersama di bawah hiasan warna-warni.',
+        'Sang putri tidak pernah melupakan sahabat yang menjaganya. Kebaikan mereka lebih berharga daripada mahkota mana pun, dan mereka hidup bahagia selamanya.',
+      ] },
+    ],
+    factsHeading: 'Tahukah Kamu?',
+    facts: [
+      'Bersaudara Grimm mengumpulkan dan membagikan dongeng Putri Salju dari Jerman.',
+      'Dalam sebuah kumpulan dongeng Grimm berbahasa Inggris yang lama, Putri Salju disebut Snowdrop.',
+      'Dalam versi itu, ketujuh kurcaci mencari emas di pegunungan.',
+      'Nama para kurcaci dan tambang kristal dalam cerita interaktif ini adalah pilihan asli untuk adaptasi ini.',
+    ],
   },
 };
