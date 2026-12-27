@@ -20,8 +20,8 @@ test('huff: only Wolfie blows the house down, and Pip shows only in the fallen h
   run(3);
   assert.equal(heap().visible, false, 'a tap only wobbles the standing house');
   assert.equal(pip.object.visible, false);
-  target('wolfie').onTap(); // first variation: huff and puff
-  run(5);
+  target('wolfie').onTap(); // his big blow (the story tap)
+  run(6.4);
   assert.equal(heap().visible, true, "Wolfie's huff blows the house down");
   assert.equal(pip.object.visible, true, 'Pip is seen in the heap');
   house.onTap();
