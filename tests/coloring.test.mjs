@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-mermaid/coloring.js';
-import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
+import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
 import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
@@ -296,4 +296,24 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   await screen.open('mermaid', createLittleMermaidColoring);
   assert.equal(dot(), 2, 'the painting is still there');
   screen.close();
+});
+
+test('lines keep their width on the screen, and a narrow strip does not thicken them', () => {
+  // Two squares of different parts with a strip of a third between them, drawn 1 page pixel to 1.
+  const piece = (x0, x1, part) => {
+    const points = Float32Array.of(x0, 0, 0, x1, 0, 0, x1, 100, 0, x0, 100, 0);
+    return { points, index: [0, 1, 2, 0, 2, 3], colors: new Float32Array(12), pieceOf: new Int32Array(4).fill(part), shade: new Float32Array(4).fill(1) };
+  };
+  const figure = strip => ({ box: { min: { x: 0, y: 0 }, max: { x: 100, y: 100 } }, pieces: [{ part: 0 }, { part: 1 }, { part: 2 }],
+    meshes: [piece(0, 50, 0), piece(50, 50 + strip, 1), piece(50 + strip, 100, 2)] });
+  const widest = (strip, unit) => {
+    const drawing = drawPage(figure(strip), 1040, unit), row = Math.floor(drawing.y(50));
+    let run = 0, most = 0;
+    for (let x = Math.floor(drawing.x(20)); x < drawing.x(80); x++) most = Math.max(most, run = drawing.art[(row * drawing.width + x) * 4 + 3] > 127 ? run + 1 : 0);
+    return { most, drawing };
+  };
+  for (const unit of [3, 6]) assert.ok(Math.abs(widest(30, unit).most - LINE.outline * unit) <= 1, `${unit} page pixels to one`);
+  const { most, drawing } = widest(.3, 6); // the strip is 3 page pixels wide
+  assert.ok(most <= LINE.outline * 6 + 1, `${most}`);
+  assert.ok(drawing.part.includes(2), 'the strip can still be painted');
 });

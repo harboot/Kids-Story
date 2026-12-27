@@ -5,6 +5,9 @@
 export const PAGE_HEIGHT = 1536; // pixels
 export const FEATURE = 255; // eyes, brows, mouth: always drawn, never painted
 const MARGIN = .02, SIDE = .008, EMPTY = -1;
+/** Line widths on the screen, in CSS pixels, the same on every drawing (user, 2026-12-27). */
+export const LINE = Object.freeze({ outline: 2, inner: 1 });
+const SCREEN = 360; // CSS pixels: how wide the picture is taken to be until the screen says
 const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
 
 /**
@@ -73,8 +76,10 @@ export function pageView({ min, max }, height = PAGE_HEIGHT) {
 /**
  * Rasterizes the figure: `part` is the part + 1 of every pixel (0 outside, FEATURE for a
  * feature), and `art` the RGBA layer that lies over the paint (outlines, features, soft shading).
+ * `unit` is how many page pixels one CSS pixel of the screen shows; `draw(unit)` gives the art
+ * for another size, and a `unit` of null leaves it to the caller.
  */
-export function drawPage(figure, height = PAGE_HEIGHT) {
+export function drawPage(figure, height = PAGE_HEIGHT, unit) {
   const view = pageView(figure.box, height), { width } = view, size = width * height;
   const depth = new Float32Array(size).fill(-Infinity), piece = new Int32Array(size).fill(EMPTY), light = new Float32Array(size);
   const tint = new Map(); // features keep their own color
@@ -102,12 +107,42 @@ export function drawPage(figure, height = PAGE_HEIGHT) {
   }
   const part = new Uint8Array(size);
   for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) { const p = figure.pieces[piece[i]].part; part[i] = p === FEATURE ? FEATURE : p + 1; }
-  return { ...view, part, art: drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint }) };
+  const draw = unit => drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint }, unit);
+  return { ...view, part, draw, art: unit === null ? null : draw(unit ?? width / SCREEN) };
+}
+
+/**
+ * The pieces as the lines see them. A strip narrower than a line, between two other pieces,
+ * would get a line on each side and look like one very thick one: it counts as its neighbor.
+ * Only the lines change; the strip keeps its own part and its own paint.
+ */
+function absorbSlivers({ width, height, part, piece, depth }, narrow) {
+  const pieces = piece.slice(), parts = part.slice(), depths = depth.slice();
+  const pass = (count, length, index) => {
+    for (let line = 0; line < count; line++) for (let start = 0, end; start < length; start = end) {
+      const first = index(line, start), id = pieces[first];
+      for (end = start + 1; end < length && pieces[index(line, end)] === id; end++);
+      if (end - start > narrow || !start || end === length) continue;
+      const before = index(line, start - 1), after = index(line, end);
+      // Never the background, and never an eye or a mouth.
+      if ([first, before, after].some(at => !parts[at] || parts[at] === FEATURE)) continue;
+      for (let i = start; i < end; i++) {
+        const at = index(line, i);
+        pieces[at] = pieces[before];
+        parts[at] = parts[before];
+        depths[at] = depths[before];
+      }
+    }
+  };
+  pass(height, width, (y, x) => y * width + x);
+  pass(width, height, (x, y) => y * width + x);
+  return { piece: pieces, part: parts, depth: depths };
 }
 
 const INK = [58, 45, 72];
-function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
-  const fine = width / 527; // line widths, on a page of any size
+function drawArt({ width, height, scale, part: painted, piece: drawn, depth: front, light, tint }, unit) {
+  const fine = width / 527; // how far apart in depth overlapping pieces are, on a page of any size
+  const { piece, part, depth } = absorbSlivers({ width, height, part: painted, piece: drawn, depth: front }, Math.round(LINE.outline * unit));
   const size = width * height, ink = new Float32Array(size), art = new Uint8ClampedArray(size * 4);
   const bright = at => { const c = tint.get(at); return Boolean(c) && luminance(...c) > .7; };
   /** How strong the line between two neighboring pixels is: 0 none, 1 thin (inside a part), 2 bold. */
@@ -122,7 +157,8 @@ function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
     return Math.abs(depth[a] - depth[b]) * scale > 2.5 * fine ? 1 : 0;
   }
   function stroke(at, strength) { // a soft round dot, so lines come out smooth
-    const r = (strength === 2 ? 2.6 : 1.5) * fine, reach = Math.ceil(r), x = at % width, y = (at - x) / width, dark = strength === 2 ? 1 : .6;
+    // A dot of radius r draws a line 2r - 1 page pixels wide.
+    const r = ((strength === 2 ? LINE.outline : LINE.inner) * unit + 1) / 2, reach = Math.ceil(r), x = at % width, y = (at - x) / width, dark = strength === 2 ? 1 : .75;
     for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
       const px = x + dx, py = y + dy;
       if (px < 0 || py < 0 || px >= width || py >= height) continue;
@@ -136,7 +172,7 @@ function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
   }
   const srgb = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055);
   for (let i = 0; i < size; i++) {
-    const own = part[i] === FEATURE ? tint.get(i) : null, under = own ? 1 : part[i] ? (1 - light[i]) * .45 : 0, over = ink[i];
+    const own = painted[i] === FEATURE ? tint.get(i) : null, under = own ? 1 : painted[i] ? (1 - light[i]) * .45 : 0, over = ink[i];
     const alpha = over + under * (1 - over);
     if (!alpha) continue;
     for (let k = 0; k < 3; k++) art[i * 4 + k] = (INK[k] * over + (own ? srgb(own[k]) : INK[k]) * under * (1 - over)) / alpha;
