@@ -96,6 +96,7 @@ objects to see them react.
   `lookDownLimit` (turn on one spot, ABC Land), `freeOrbit` (turn over the top as well,
   When I Grow Up scene 10; `tests/free-orbit.test.mjs`), `humanView` (a figure's own view,
   with BACK).
+- Coloring mode is only on The Complete Story when a story opts in. Follow [docs/COLORING.md](docs/COLORING.md) for its original character, common drawing UI, 3D Play stage, camera, character-only soft shadows and tests. Never copy the UI or renderer into a story.
 - An AR model may take taps: its content returns `tap(raycaster)`, and `arText` may give
   `placed`, the line shown once it stands (nusantara, scene 1).
 - Every AR model (`arModels`) has a soft shadow on the real surface: `createSoftShadow`
