@@ -22,5 +22,9 @@ export default {
       title: 'Tujuh Kurcaci',
       text: 'Pondok kecil itu adalah milik tujuh kurcaci yang bekerja bersama di tambang kristal yang indah. Mereka menggali, memilah permata berkilau, dan mengisi gerobak tambang. Saat jam kerja berakhir, mereka bersiap pulang tanpa mengetahui kejutan yang menanti.',
     },
+    'cottage-dinner': {
+      title: 'Makan Malam di Pondok',
+      text: 'Ketujuh kurcaci menyambut Putri Salju di rumah mereka. Mereka menikmati sup hangat dan roti bersama, lalu pondok kecil itu dipenuhi tawa dan tarian. Putri Salju bahagia memiliki tujuh sahabat baru.',
+    },
   },
 };

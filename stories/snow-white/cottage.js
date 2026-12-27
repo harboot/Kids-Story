@@ -10,7 +10,8 @@ export function cottageGround(x,z){return cottageClear(x,z)?COTTAGE.floor:0;}
 
 // The seven dwarfs' shared cottage. A fixed cutaway across the front, real
 // walls/windows, ceiling and roof. Future dinner and garden scenes reuse this layout.
-export function createCottage(THREE,scene,kit,sound){
+export const DINNER_TABLE={x:2.52,z:.19,settings:[[-1.02,-1.14,0],[0,-1.14,0],[1.02,-1.14,0],[-1.02,1.14,Math.PI],[0,1.14,Math.PI],[1.02,1.14,Math.PI],[1.96,0,-Math.PI/2]]};
+export function createCottage(THREE,scene,kit,sound,{dinner=false}={}){
   const {mesh,matte,box,round,facet}=kit,{halfWidth:X,back:B,front:F,wallHeight:H,floor:Y}=COTTAGE;
   const root=addGroup(THREE,scene,'Seven Dwarfs cottage'),room=addGroup(THREE,root,'Cottage interior',0,Y,0);
   const b=(t,x,y,z,sx,sy,sz,parent=room)=>mesh(box,matte(t),x,y,z,sx,sy,sz,parent);
@@ -87,20 +88,25 @@ export function createCottage(THREE,scene,kit,sound){
       update(dt){age+=dt;const want=hold(age,[0,1.4],.55);amount+=Math.max(-dt*2,Math.min(dt*2,want-amount));quilt.position.y=.56+.13*amount;pillow.position.y=.61+.09*amount;}});
   }
   // Seven dwarf chairs, bowls and mugs around a long dining table.
-  const table=addGroup(THREE,room,'Seven place dining table',2.75,0,.15);
-  b(wood,0,.79,0,2.20,.16,1.27,table);
-  for(const x of [-.88,.88])for(const z of [-.48,.48])b(dark,x,.36,z,.15,.72,.15,table);
-  b(oak,0,.53,0,1.80,.10,.15,table);
-  const settings=[[-.72,-.82,0],[0,-.82,0],[.72,-.82,0],[-.72,.82,Math.PI],[0,.82,Math.PI],[.72,.82,Math.PI],[1.39,0,-Math.PI/2]];
-  const mugs=[];
+  const table=addGroup(THREE,room,'Seven place dining table',dinner?DINNER_TABLE.x:2.75,0,dinner?DINNER_TABLE.z:.15);
+  b(wood,0,.79,0,dinner?3.12:2.20,.16,1.27,table);
+  for(const x of (dinner?[-1.30,1.30]:[-.88,.88]))for(const z of [-.48,.48])b(dark,x,.36,z,.15,.72,.15,table);
+  b(oak,0,.53,0,dinner?2.60:1.80,.10,.15,table);
+  const settings=dinner?DINNER_TABLE.settings:[[-.72,-.82,0],[0,-.82,0],[.72,-.82,0],[-.72,.82,Math.PI],[0,.82,Math.PI],[.72,.82,Math.PI],[1.39,0,-Math.PI/2]];
+  const mugs=[],chairs=[];
   settings.forEach(([x,z,yaw],i)=>{
-    const chair=addGroup(THREE,table,'Dwarf chair '+(i+1),x,0,z,yaw),seat=matte(colors[i]);
-    b(wood,0,.42,0,.52,.13,.50,chair);mesh(box,seat,0,.498,0,.46,.055,.45,chair);
-    for(const s of [-1,1])for(const t of [-1,1])b(dark,s*.19,.22,t*.18,.08,.44,.08,chair);
-    for(const s of [-1,1])b(wood,s*.19,.76,-.20,.075,.65,.08,chair);
-    b(wood,0,1.00,-.20,.48,.16,.08,chair);
-    const mx=x*.69,mz=z*.60;
+    const chair=addGroup(THREE,table,'Dwarf chair '+(i+1),x,0,z,yaw),seat=matte(colors[i]);chairs.push(chair);
+    b(wood,0,.42,0,dinner?.66:.52,.13,dinner?.58:.50,chair);mesh(box,seat,0,.498,0,dinner?.60:.46,.055,dinner?.53:.45,chair);
+    for(const s of [-1,1])for(const t of [-1,1])b(dark,s*(dinner?.265:.19),.22,t*(dinner?.235:.18),.08,.44,.08,chair);
+    for(const s of [-1,1])b(wood,s*(dinner?.265:.19),.76,dinner?-.265:-.20,.075,.65,.08,chair);
+    b(wood,0,1.00,dinner?-.265:-.20,dinner?.62:.48,.16,.08,chair);
+    if(dinner)b(dark,0,.25,.30,.59,.07,.17,chair);
+    const mx=x*(dinner?.72:.69),mz=z*(dinner?.46:.60);
     mesh(new THREE.CylinderGeometry(.15,.095,.075,12),matte(0xd3b287),mx,.92,mz,1,1,1,table);
+    if(dinner){
+      const soup=mesh(new THREE.CylinderGeometry(.133,.113,.018,14),matte(0xd7a65b),mx,.968,mz,1,1,1,table);soup.name='Soup bowl '+(i+1);
+      for(let j=0;j<3;j++)mesh(box,matte([0xf2c078,0x86a16d,0xd98c61][j]),mx+(j-1)*.047,.982,mz+.028*Math.sin(j*2.4),.043,.017,.045,table).rotation.y=j*.8;
+    }
     const cup=addGroup(THREE,table,'Dwarf mug '+(i+1),mx+.18,1.00,mz);
     mesh(new THREE.CylinderGeometry(.075,.065,.17,10),matte(colors[i]),0,0,0,1,1,1,cup);
     mesh(new THREE.TorusGeometry(.058,.015,6,12),matte(colors[i]),.075,0,0,1,1,1,cup);mugs.push(cup);
@@ -135,7 +141,7 @@ export function createCottage(THREE,scene,kit,sound){
   mesh(box,new THREE.MeshBasicMaterial({color:0xffcf86}),0,-.15,0,.27,.32,.27,lamp);
   for(const s of [-1,1])for(const t of [-1,1])b(dark,s*.16,-.16,t*.16,.034,.36,.034,lamp);
   const glow=new THREE.PointLight(0xffd79e,3.1,9);glow.position.set(0,-.12,0);lamp.add(glow);
-  return {root,entrance,beds,dining,hearth};
+  return {root,entrance,beds,dining,hearth,table,chairs};
 }
 
 // Broom handle tracks the actual hand socket. Its brush remains just above the floor.
