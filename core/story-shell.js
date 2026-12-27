@@ -677,6 +677,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     languageMenu?.close();
     pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
+    picker.dataset.purpose = purpose;
     const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
