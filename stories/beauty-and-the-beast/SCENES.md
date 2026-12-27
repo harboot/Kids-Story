@@ -22,7 +22,9 @@
 - Gerbang berpasangan membingkai jalan. Jaga lintasan tengah kosong agar Belle dan Beast dapat lewat bersama.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
 - `room.js` membangun interior terbuka dari depan. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
+### Scene 6: A Growing Friendship (`a-growing-friendship`)
+- Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri, rak tetap statis.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 6–10 dan penutup.
+- Scene 7–10 dan penutup.
