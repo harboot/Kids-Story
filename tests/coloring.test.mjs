@@ -114,6 +114,37 @@ test('Play has the sea and the creatures of scene 1, and what is tapped acts', (
   assert.equal(own.tap(ray), null);
 });
 
+test('only the painted mermaid has a Play shadow, following the sand and fading as she rises', () => {
+  const own = createLittleMermaidColoring({ THREE }), scene = new THREE.Scene();
+  assert.equal(own.object.getObjectByName('Coloring mermaid shadow'), undefined);
+  scene.add(own.object);
+  own.stage(scene);
+  const shadows = [];
+  scene.traverse(node => { if (/shadow/i.test(node.name)) shadows.push(node); });
+  assert.deepEqual(shadows.map(node => node.name), ['Coloring mermaid shadow']);
+  const shadow = shadows[0], floor = scene.getObjectByName('Sea floor');
+  scene.updateMatrixWorld(true);
+  const center = own.figure.getWorldPosition(new THREE.Vector3());
+  assert.equal(shadow.position.x, center.x);
+  assert.equal(shadow.position.z, center.z);
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  const vertex = new THREE.Vector3(), positions = shadow.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i += 19) {
+    vertex.fromBufferAttribute(positions, i).applyMatrix4(shadow.matrixWorld);
+    ray.ray.origin.set(vertex.x, 5, vertex.z);
+    const ground = ray.intersectObject(floor, false)[0].point.y;
+    assert.ok(Math.abs(vertex.y - ground - .025) < 1e-6);
+  }
+  let highest = -Infinity, lowest = Infinity, dark = 0, faint = 0;
+  for (let i = 0; i < 50; i++) {
+    own.update(.1);
+    const y = own.figure.position.y, opacity = shadow.material.opacity;
+    if (y > highest) { highest = y; faint = opacity; }
+    if (y < lowest) { lowest = y; dark = opacity; }
+  }
+  assert.ok(highest > lowest && faint < dark && faint > 0);
+});
+
 test('the palette has ten colors and no white', () => {
   assert.equal(PALETTE.length, 10);
   assert.deepEqual(paintColor(ERASER), [255, 255, 255]);
