@@ -69,6 +69,30 @@ function createSketch(THREE, scene, kit) {
   return { book, page, hide, show(amount) { page.visible = amount > .02; page.scale.setScalar(.001 + .999 * amount); page.position.y = 1.8 + .5 * amount; } };
 }
 
+/** A little bird on his left hand at the cage; he lifts it and it flies away. */
+function createHandBird(THREE, scene, kit, man) {
+  const bird = addGroup(THREE, scene, 'Hand bird'), b = shapesOf(THREE, kit)(bird);
+  b.ball(0x3f8fd8, 0, 0, 0, .1, .09, .14); b.ball(0xffd23a, 0, -.03, .05, .075, .06, .08); b.ball(0x3f8fd8, 0, .09, .11, .07); b.cone(0xff9a3a, 0, .085, .2, .025, .08, 5).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) b.ball(0x23150e, s * .05, .11, .15, .016); b.box(0x2f6aa8, 0, .01, -.17, .07, .02, .14);
+  const wings = [-1, 1].map(s => { const wing = addGroup(THREE, bird, 'Hand bird wing', s * .08, .03, 0); shapesOf(THREE, kit)(wing).ball(0x2f6aa8, s * .11, 0, -.01, .13, .018, .08); return { wing, s }; });
+  const from = new THREE.Vector3(), LEAVES = S.free[0] + .2, GONE = LEAVES + 2.6;
+  bird.visible = false;
+  return {
+    hide() { bird.visible = false; },
+    /** `t` is the opening's time. */
+    fly(t) {
+      bird.visible = t > S.walk[0] && t < GONE;
+      if (!bird.visible) return;
+      const u = Math.max(0, (t - LEAVES) / (GONE - LEAVES));
+      if (!u) { man.joint('leftWrist').getWorldPosition(from); from.y += .08; }
+      bird.position.set(from.x + 3.2 * u * u, from.y + 3.4 * u - .8 * u * u, from.z - 2.6 * u * u);
+      bird.rotation.y = man.object.rotation.y + .8 * Math.min(1, u * 2);
+      bird.scale.setScalar(Math.max(.001, Math.min(1, (t - S.walk[0]) * 2, (GONE - t) * 2)));
+      for (const { wing, s } of wings) wing.rotation.z = s * (u ? .9 * Math.sin(t * 16) : .1 + .08 * Math.sin(t * 5));
+    },
+  };
+}
+
 export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'great-bird'), ...GREAT_BIRD_POSE, renderScene: scene, intro: GREAT_BIRD_INTRO });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -83,6 +107,7 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
   // Rico's two leaf wings.
   const leaves = [-1, 1].map(s => { const leaf = addGroup(THREE, rico.object, 'Leaf wing', s * .22, .3, 0), l = shapesOf(THREE, kit)(leaf); l.ball(0x6ab83a, s * .34, 0, 0, .36, .025, .19); l.box(0x3f7a2a, s * .34, .03, 0, .62, .012, .02); return { leaf, s }; });
   const kite = createKiteBird(THREE, scene, kit, { sound });
+  const handBird = createHandBird(THREE, scene, kit, man);
   const sketch = createSketch(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
   const go = createPathMover([[0, 0, 0], [1.4, 0, -.4], [L.cage.x, 0, L.cage.z]]), back = createPathMover([[L.cage.x, 0, L.cage.z], [1, 0, -.3], [0, 0, 0]]);
 
@@ -96,7 +121,7 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.4, tint });
   function calm() {
-    sketch.hide(); friends.state.free = 1; friends.state.flap = 0; soaring = flapping = 0; rico.look = rico.hop = rico.copy = 0;
+    handBird.hide(); sketch.hide(); friends.state.free = 1; friends.state.flap = 0; soaring = flapping = 0; rico.look = rico.hop = rico.copy = 0;
     Object.assign(man.travel, { weight: 0, walk: 0, draw: 0, point: 0, cheer: 0, wave: 0, nod: 0, gaze: 0, glide: 0, paint: 0 }); man.update(0);
   }
   function holdBook(amount) {
@@ -123,7 +148,7 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
     else if (t >= S.walk[0]) { const way = go.progress(smooth(part(t, S.walk))); at = { x: way.position[0], z: way.position[2] }; want = t < S.walk[1] - .4 ? way.yaw : L.cage.yaw; moving = hold(t, [S.walk[0], S.walk[1] - .3], .3); }
     heading = turnToward(heading, want, dt);
     const draw = hold(t, [S.draw[0], S.draw[1] - .6], .6);
-    stand({ x: at.x, z: at.z, yaw: heading, walk: moving, point: hold(t, [3.8, 4.6], .5), gaze: hold(t, [5, 6.8], .7), draw, cheer: hold(t, S.cheer, .7) });
+    stand({ x: at.x, z: at.z, yaw: heading, walk: moving, point: hold(t, [3.4, 5.4], .5), gaze: hold(t, [5, 6.8], .7), draw, cheer: hold(t, S.cheer, .7) });
     holdBook(draw);
     sketch.show(hold(t, [10, 11.6], .7));
     friends.state.free = smooth(part(t, S.free));
@@ -174,6 +199,7 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
     beat = (beat + step) % (Math.PI * 2); fly(step); flapLeaves(beat);
     for (const thing of [man, friends, rico, kite, sky, sparkles]) thing.update(step);
+    if (!clock.settled) handBird.fly(t);
   }
   function reset() {
     for (const thing of [clock, trick, man, friends, rico, kite, sky]) thing.reset();

@@ -26,6 +26,8 @@ Kategori Great People (`people`). Cerita tokoh nyata, sepuluh scene direncanakan
 - `hills.js` (`createHills`, `hillAt`, `streamAt`), `hills-friends.js` (benda ketuk; bagian yang bergerak sendiri dibungkus group agar tidak digabung).
 - `country.js`: kota dan bukit di sekeliling scene 2 sampai 8 dan 10 (`day`, `gold`, `evening`, `night`, `painting`). `keep(x, z)` menjaga agar tidak menabrak bangunan scene; `round` untuk kamera 360° (scene 10). `indoor` (scene 2, 3, 6, 7): hanya yang terlihat dari jendela. Scene 6 mewarnai langitnya sendiri, jadi tanpa kubah langit.
 - Depan ruangan (z > -2, |x| < 15) dikosongkan untuk kamera.
+- Leonardo kidal (`lefty` di `people.js`): melukis, menulis, menggambar, menunjuk, dan melambai dengan tangan kiri; kuas dan pena dipasang di pergelangan kiri (`createBrush`).
+- Lukisan Lisa (`portrait.js`) bidang datar berlapis: tiap lapisan beda kedalaman agar tidak berkedip.
 - Scene 2, 3, 6, 7: kamera di dalam ruangan, ada plafon (tinggi 8,4) di atas jangkauan kamera, tanpa map luas.
 
 ## Scene

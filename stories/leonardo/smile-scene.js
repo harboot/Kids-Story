@@ -12,7 +12,7 @@ import { leonardoPose } from './camera.js';
 import { LOGGIA, LOGGIA_PLACES, createLoggia, createLoggiaFriends } from './loggia.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { createPortrait } from './portrait.js';
 import { TAU, shapesOf } from './props.js';
 import { createRico } from './rico.js';
@@ -27,7 +27,7 @@ export const SMILE_LAYOUT = Object.freeze({
 });
 const L = SMILE_LAYOUT;
 /** Where he stands to paint: beside the panel, facing it. */
-const PAINT = Object.freeze({ x: .75, z: -.25, yaw: 2.2 });
+const PAINT = Object.freeze({ x: .78, z: -.1, yaw: 2.2 });
 export const SMILE_STEPS = Object.freeze({ paint: [1.4, 6.8], juggle: [5, 10.4], step: [7.2, 9], smile: [8.4, 11.6], cheer: [11.6, 12.8], settle: 13.8 });
 const S = SMILE_STEPS;
 export const smileGround = (x, z) => Math.max(
@@ -59,9 +59,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 /** The brush, the lute, the jester's balls and the notes of the song. */
-function createBits(THREE, scene, kit) {
-  const own = shapesOf(THREE, kit), brush = addGroup(THREE, scene, 'Paint brush'), b = own(brush);
-  b.pipe(0xb98250, 0, 0, 0, .025, .025, .5, 6).rotation.x = Math.PI / 2; b.ball(0xc8606a, 0, 0, .3, .05, .05, .09);
+function createBits(THREE, scene, kit, painter) {
+  const own = shapesOf(THREE, kit), brush = createBrush(THREE, kit, painter, { tip: 0xc8606a });
   const balls = [0xffd23a, 0x3f6ac4, 0xd8443a].map(tint => { const one = addGroup(THREE, scene, 'Juggling ball'); own(one).ball(tint, 0, 0, 0, .13); return one; });
   const notes = Array.from({ length: 6 }, (_, i) => { const note = addGroup(THREE, scene, 'Music note'), n = own(note), tint = [0x3f6ac4, 0xd8443a, 0x3f8a4a][i % 3]; n.ball(tint, 0, 0, 0, .1, .075, .05); n.box(tint, .09, .18, 0, .025, .36, .025); n.box(tint, .15, .33, 0, .13, .06, .025); return note; });
   const hide = () => { brush.visible = false; for (const one of [...balls, ...notes]) one.visible = false; };
@@ -94,7 +93,7 @@ export function createSmileScene({ THREE, scene, audio, reducedMotion = () => fa
   stool.pipe(0x9a6a40, 0, .4, 0, .48, .48, .1, 14); for (let i = 0; i < 3; i++) stool.pipe(0x7a5030, .3 * Math.sin(i * 2.1), .18, .3 * Math.cos(i * 2.1), .06, .07, .38, 6);
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
   const painting = createPortrait(THREE, scene, kit, { ...L.painting, sound });
-  const bits = createBits(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const bits = createBits(THREE, scene, kit, man), sparkles = createSparkles(THREE, scene, { count: 70 });
   const stepOut = createPathMover([[PAINT.x, 0, PAINT.z], [.4, 0, .35], [0, 0, 0]]);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
@@ -115,10 +114,8 @@ export function createSmileScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const who of people) who.update(0);
   }
   function holdBrush(amount) {
-    const yaw = man.travel.weight ? man.travel.yaw : L.leonardo.yaw;
     bits.brush.visible = amount > .1;
-    bits.brush.position.set(man.object.position.x + Math.sin(yaw) * .66 - Math.cos(yaw) * .3, 1.5 + .08 * Math.sin(man.travel.paint * 9), man.object.position.z + Math.cos(yaw) * .66 + Math.sin(yaw) * .3);
-    bits.brush.rotation.set(0, yaw, 0); bits.brush.scale.setScalar(.001 + .999 * amount);
+    bits.brush.scale.setScalar(.001 + .999 * amount);
   }
   const stand = (who, at, more) => Object.assign(who.travel, { weight: 1, x: at.x, z: at.z, yaw: at.yaw, ...more });
   /** Lisa keeps her hands folded, the player holds the lute. */

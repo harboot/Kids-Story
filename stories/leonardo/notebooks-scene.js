@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { shapesOf } from './props.js';
 import { createRico } from './rico.js';
 import { STUDY, STUDY_PLACES, createNotebook, createStudy, createStudyFriends } from './study.js';
@@ -26,7 +26,7 @@ export const NOTEBOOKS_LAYOUT = Object.freeze({
 });
 const L = NOTEBOOKS_LAYOUT;
 /** Where he stands to write: beside the book, facing it. */
-const DESK = Object.freeze({ x: .7, z: -.3, yaw: 2.2 });
+const DESK = Object.freeze({ x: 1.55, z: .23, yaw: 2.2 });
 export const NOTEBOOKS_STEPS = Object.freeze({ write: [1, 6.2], step: [6.4, 8], read: [7.4, 10], wonder: [9.6, 11.6], cheer: [11.8, 13], settle: 13.8 });
 const S = NOTEBOOKS_STEPS;
 export const notebooksGround = (x, z) => Math.max(
@@ -60,9 +60,9 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const DOT = [[-.13, .22], [-.04, .31], [.09, .3], [.15, .19], [.09, .09], [0, .02], [0, -.08], [0, -.26]];
 
 /** His quill, and the question marks of blue light. */
-function createBits(THREE, scene, kit) {
-  const own = shapesOf(THREE, kit), quill = addGroup(THREE, scene, 'Quill'), q = own(quill);
-  q.pipe(0xd8c4a0, 0, 0, .1, .014, .014, .36, 5).rotation.x = Math.PI / 2; q.ball(0xffffff, 0, .03, -.14, .03, .1, .17);
+function createBits(THREE, scene, kit, writer) {
+  const own = shapesOf(THREE, kit), quill = createBrush(THREE, kit, writer, { tip: 0x4a2e22, wood: 0xd8c4a0, name: 'Quill' }), q = own(quill);
+  q.ball(0xffffff, 0, .06, .03, .04, .16, .07); // the feather end, behind his hand
   const marks = Array.from({ length: 5 }, () => { const mark = addGroup(THREE, scene, 'Question mark'), m = own(mark); DOT.forEach(([x, y], i) => m.ball(0x7ac4ff, x, y, 0, i === DOT.length - 1 ? .07 : .055)); return mark; });
   const hide = () => { quill.visible = false; for (const mark of marks) mark.visible = false; };
   hide();
@@ -87,7 +87,7 @@ export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () =
   // Oil lamps on stands at both sides.
   for (const x of [-3.9, 3.4]) { const lamp = shapesOf(THREE, kit)(addGroup(THREE, scene, 'Oil lamp', x, 0, -4)); lamp.pipe(0x5a5a62, 0, .9, 0, .05, .09, 1.8, 7); lamp.pipe(0x5a5a62, 0, .05, 0, .3, .35, .1, 10); lamp.pipe(0xc4673f, 0, 1.86, 0, .26, .14, .16, 10); lamp.ball(0xffb52e, 0, 2.08, 0, .09, .17, .09); lamp.ball(0xfff2a8, 0, 2.04, .04, .045, .09, .045); }
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
-  const bits = createBits(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const bits = createBits(THREE, scene, kit, man), sparkles = createSparkles(THREE, scene, { count: 70 });
   const stepOut = createPathMover([[DESK.x, 0, DESK.z], [.4, 0, .3], [0, 0, 0]]);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
@@ -104,12 +104,10 @@ export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () =
     bits.hide(); notebook.written = 1; notebook.read = 0; friends.state.turn = 0; rico.look = rico.hop = rico.copy = 0;
     Object.assign(man.travel, { weight: 0, walk: 0, paint: 0, point: 0, cheer: 0, wave: 0, nod: 0, gaze: 0 }); man.update(0);
   }
-  /** The quill in front of his writing hand. */
+  /** The quill in his writing hand. */
   function holdQuill(amount) {
-    const yaw = man.travel.weight ? man.travel.yaw : L.leonardo.yaw;
     bits.quill.visible = amount > .1;
-    bits.quill.position.set(man.object.position.x + Math.sin(yaw) * .66 - Math.cos(yaw) * .3, 1.5 + .06 * Math.sin(man.travel.paint * 9), man.object.position.z + Math.cos(yaw) * .66 + Math.sin(yaw) * .3);
-    bits.quill.rotation.set(0, yaw, 0); bits.quill.scale.setScalar(.001 + .999 * amount);
+    bits.quill.scale.setScalar(.001 + .999 * amount);
   }
   const stand = more => Object.assign(man.travel, { weight: 1, x: man.travel.x, z: man.travel.z, ...more });
 

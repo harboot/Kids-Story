@@ -19,7 +19,7 @@ export function createLoggia(THREE, scene, kit) {
   own.box(STONE, 0, 1.05, B, H * 2, .18, .6); own.box(TRIM, 0, .12, B, H * 2, .24, .5);
   for (let x = -H + .4; x < H; x += .8) { own.pipe(STONE, x, .58, B, .12, .12, .8, 8); own.ball(STONE, x, .55, B, .17, .17, .17); }
   for (const x of [-8.6, -4.8, 4.8, 8.6]) { own.pipe(STONE, x, 3, B, .22, .26, 4, 10); own.box(TRIM, x, 5.05, B, .65, .22, .65); }
-  for (const [x, w] of [[-6.7, 3.8], [0, 9.6], [6.7, 3.8]]) for (let i = 0; i <= 14; i++) { const a = -Math.PI / 2 + i / 14 * Math.PI; own.box(i % 2 ? STONE : TRIM, x + Math.sin(a) * w / 2, 5.2 + Math.cos(a) * 1.3, B, w / 9, .3, .35).rotation.z = -Math.atan(Math.sin(a) * 2.6 / w); }
+  createArches(THREE, room, kit, B);
   own.box(STONE, 0, 6.95, B, H * 2 + .6, .5, .6); own.box(0xc4533a, 0, 7.4, B, H * 2 + 1, .45, 1);
   for (const s of [-1, 1]) { own.box(0xecd4a8, s * (H + .2), 2.6, (B + F) / 2, .4, 5.2, F - B); own.box(TRIM, s * (H + .15), 5.3, (B + F) / 2, .55, .25, F - B); own.pipe(0xc4673f, s * 7.9, .4, -4.6, .45, .32, .8, 10); for (let i = 0; i < 6; i++) own.ball(i % 2 ? 0x5a9a4a : 0x6aaa54, s * 7.9 + .3 * Math.sin(i * 2), 1 + .25 * (i % 3), -4.6 + .3 * Math.cos(i * 2), .34); }
   // River with a bridge, roofs of the city and cypresses.
@@ -27,6 +27,21 @@ export function createLoggia(THREE, scene, kit) {
   for (const x of [-12, -9, -6, -3]) own.box(TRIM, x, -2.6, -14, .7, 1.2, 1.6); own.box(STONE, -7.5, -1.9, -14, 11, .3, 2);
   for (let i = 0; i < 44; i++) { const x = -26 + i * 1.2 + chance(i), z = -18 - 6 * chance(i + 5), h = 1.4 + 2.2 * chance(i + 70); own.box([0xf4d8a0, 0xe8b880, 0xf6e6c8, 0xe0a878][i % 4], x, -3.2 + h / 2, z, 1.1, h, 1); own.cone([0xc4533a, 0xd8673f][i % 2], x, -3.2 + h + .35, z, 1, .7, 4).rotation.y = Math.PI / 4; }
   for (let i = 0; i < 14; i++) { const x = -30 + i * 4.6 + 2 * chance(i + 2); own.ball(0x3f6a4a, x, -1.6, -11.5 - 9 * (i % 2), .45, 1.7, .45); }
+}
+
+/**
+ * The three round arches. Their stones are cut to fit: neighbours share their edges and
+ * never lie over each other, which would flicker.
+ */
+function createArches(THREE, parent, kit, z) {
+  const arches = addGroup(THREE, parent, 'Arches'), tints = [TRIM, STONE].map(color => lambert(THREE, color)), STONES = 15, SPRING = 5.16, DEPTH = .36;
+  for (const [x, w] of [[-6.7, 3.8], [0, 9.6], [6.7, 3.8]]) {
+    const at = (rx, ry, i) => { const a = -Math.PI / 2 + i / STONES * Math.PI; return new THREE.Vector2(x + Math.sin(a) * rx, SPRING + Math.cos(a) * ry); };
+    for (let i = 0; i < STONES; i++) {
+      const shape = new THREE.Shape([at(w / 2, 1.52, i), at(w / 2, 1.52, i + 1), at(w / 2 - .32, 1.2, i + 1), at(w / 2 - .32, 1.2, i)]);
+      kit.mesh(new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: false }), tints[i % 2], 0, 0, z - DEPTH / 2, 1, 1, 1, arches);
+    }
+  }
 }
 
 /** The cat on the parapet and the boat on the river. */
