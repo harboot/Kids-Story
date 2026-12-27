@@ -590,7 +590,7 @@ export function createWolf({ THREE, scene, sound = () => {}, reducedMotion = () 
   const reaction = dinner ? createTapReaction({ duration: 2.6, variations: 2,
     apply(t, variation) {
       const calm = reducedMotion() ? .4 : 1;
-      sorry = !variation ? hold(t, 0, .8, .25) * calm : 0;
+      sorry = !variation ? hold(t, 0, .75, .25) * calm : 0; // back to 0 by the end, never a snap
       eat = variation ? hold(t, 0, .82, .2) * calm : 0;
     },
     rest() { sorry = 0; eat = 0; } }) : huffs > 1 ? createTapReaction({ duration: huffing + tiredTime, variations: 1,

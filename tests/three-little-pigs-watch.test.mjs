@@ -15,4 +15,6 @@ checkFilms(story, {
   puff: { ground: (x, z) => (Math.abs(x - STICKS_LAYOUT.house.x) < 3 && Math.abs(z - STICKS_LAYOUT.house.z) < 2.8 ? STICKS_LAYOUT.house.height + 2 : 0), hero: 'Wolfie' },
   chase: { ground: (x, z) => (Math.abs(x - BRICKS_LAYOUT.house.x) < 4.5 && Math.abs(z - BRICKS_LAYOUT.house.z) < 2.9 ? 7.4 : 0), hero: 'Wolfie' },
   strong: { ground: (x, z) => (Math.abs(x - BRICKS_LAYOUT.house.x) < 4.5 && Math.abs(z - BRICKS_LAYOUT.house.z) < 2.9 ? 7.4 : 0), hero: 'Wolfie' },
+  chimney: { ground: (x, z) => (Math.abs(x - BRICKS_LAYOUT.house.x) < 4.5 && Math.abs(z - BRICKS_LAYOUT.house.z) < 2.9 ? 7.4 : 0), hero: 'Wolfie' },
+  dinner: { ground: (x, z) => (Math.abs(x - BRICKS_LAYOUT.house.x) < 4.5 && Math.abs(z - BRICKS_LAYOUT.house.z) < 2.9 ? 7.4 : 0), hero: 'Mother Pig' },
 }, { characters: ['Mother Pig', 'Pip', 'Pod', 'Penny', 'Wolfie'] });

@@ -11,6 +11,7 @@ import { createBrickHouse, createOwl, createSheep } from './bricks.js';
 import { BRICKS_LAYOUT, NIGHT, NIGHT_LAND, buildBrickHill } from './bricks-scene.js';
 import { createBrickInterior, createCat, createSoapTub, createSoupPot, createWashing } from './interior.js';
 import { createStorySound } from './audio.js';
+import { createChimneyFilm } from './chimney-watch.js';
 import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'chimney');
@@ -38,11 +39,6 @@ export const CHIMNEY_LAYOUT = Object.freeze({
 const C = CHIMNEY_LAYOUT;
 for (const id of ['pip', 'pod', 'penny']) C[id].yaw = face(C[id], TUB);
 
-// The opening's story actions, in step with the camera (seconds): Wolfie is already up
-// on the roof (no ladder; user decision) and tiptoes along it to the chimney, peeks
-// over its top, then down he goes, Wheee! Plop into the soap tub; the pigs burst out
-// laughing, and he blows the foam off his beard. Play starts with him in the tub.
-export const CHIMNEY_STEPS = Object.freeze({ sneak: [.4, 2.6], peek: [2.9, 4.2], slide: 4.5, foam: 9, settle: 12 });
 export const SNEAK_FROM = Object.freeze({ x: C.wolfie.x, z: C.wolfie.z + 1.7 }); // further along the roof slope
 
 // The story tap on Wolfie in the tub (every other tap): he climbs back up the chimney
@@ -58,24 +54,6 @@ export const CLIMB_CINEMATIC = Object.freeze({
   ]),
 });
 
-/**
- * The 12-second opening cinematic follows the story text: up to Wolfie tiptoeing on
- * the moonlit roof, close on the chimney top as he peeks in, down along the chimney
- * to the soap tub in the fireplace (plop!), round to the three little pigs laughing,
- * then close on Wolfie with his foam beard.
- */
-export const CHIMNEY_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [H.x + 2.4, 5.2, H.z + CHIMNEY_Z + 1], angle: .9, distance: 7.5, height: 2 },
-    { t: 2.8, look: [H.x + W + .5, 6.6, H.z + CHIMNEY_Z], angle: .6, distance: 4.6, height: .6 },
-    { t: 5, look: [H.x + W + .3, 3.2, H.z + CHIMNEY_Z], angle: .8, distance: 6, height: .4 },
-    { t: 7, look: [TUB.x, .9, TUB.z], angle: .7, distance: 6.6, height: 1.2 },
-    { t: 9.2, look: [H.x - .6, 1.2, H.z + 1], angle: -.1, distance: 6.6, height: 1.6 },
-    { t: 10.6, look: [TUB.x, 1.3, TUB.z], angle: .7, distance: 5.5, height: .9 },
-  ]),
-});
-
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
@@ -83,7 +61,7 @@ const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / e
 // Scene 9: Wolfie slides down the chimney and lands, plop, in the tub of soap foam.
 export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const target = [H.x, 1.8, H.z + .6];
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: CHIMNEY_INTRO, target, position: [H.x, 5.2, H.z + .6 + 10.5] });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, target, position: [H.x, 5.2, H.z + .6 + 10.5] });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: NIGHT.sky, fog: [30, 105], fogColor: NIGHT.fog,
@@ -119,7 +97,7 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
   const foamPuff = () => { bubbles.emit(at.set(TUB.x, tub.rim + .9, TUB.z), { amount: 14, spread: .4, speed: 1.2, size: .1 }); sparkles.emit(at, { amount: 10, spread: .4, speed: 1.2, size: .1, life: 1.2, tint: 0xffffff }); };
   const wolfie = createWolf({ ...ctx, onBlow: foamPuff, onSneeze: foamPuff }, { ...C.wolfie, yaw: Math.PI / 2 });
   const top = house.chimneyTop, roof = { x: C.wolfie.x, y: C.wolfie.y, z: C.wolfie.z }, inTub = { x: TUB.x, y: tub.rim - 1.05, z: TUB.z };
-  let state = 'roof', clock = 0, tubTaps = 0, plopped = false, again = false;
+  let slide = 3, state = 'roof', clock = 0, tubTaps = 0, plopped = false, again = false;
   const SLIDE = 3;
   const pose = (s, down) => { // s: 0 on the roof .. 1 in the tub
     let px, py, pz = roof.z, yaw;
@@ -134,26 +112,28 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
   const wolfTarget = {
     id: 'wolfie', object: wolfie.root, hit: wolfie.hit,
     onTap() {
-      if (state === 'roof') { state = 'down'; clock = 0; plopped = false; sound('whee'); }
+      if (state === 'roof') this.drop(SLIDE);
       else if (state === 'tub') {
         const climb = tubTaps % 2 === 0;
         tubTaps++;
-        if (climb) { state = 'up'; clock = 0; again = true; sound('huff'); } else wolfie.onTap();
+        if (climb) { slide = SLIDE; state = 'up'; clock = 0; again = true; sound('huff'); } else wolfie.onTap();
       }
     },
+    /** Down the chimney from the roof in `seconds` (the film takes it a little slower). */
+    drop(seconds) { if (state === 'roof') { slide = seconds; state = 'down'; clock = 0; plopped = false; sound('whee'); } },
     get state() { return state; },
     get climbing() { return state === 'tub' && tubTaps % 2 === 0; },
     update(dt) {
       wolfie.update(dt);
       if (state === 'down' || state === 'up') {
-        clock += dt / SLIDE;
+        clock += dt / slide;
         const s = state === 'down' ? clock : 1 - clock;
         pose(Math.min(1, Math.max(0, s)), state === 'down');
         if (state === 'down' && clock > .85 && !plopped) { plopped = true; tub.plop(); for (const pig of pigs) pig.onTap(); }
         if (clock >= 1) { state = state === 'down' ? 'tub' : 'roof'; clock = 0; pose(state === 'tub' ? 1 : 0, true); }
       } else if (state === 'roof' && again) { // up again: a breath at the top, and down he goes once more
         clock += dt;
-        if (clock > CLIMB.down - SLIDE) { again = false; state = 'down'; clock = 0; plopped = false; sound('whee'); }
+        if (clock > CLIMB.down - SLIDE) { again = false; slide = SLIDE; state = 'down'; clock = 0; plopped = false; sound('whee'); }
       }
     },
     /** In the tub at once (play starts after the opening, or with reduced motion). */
@@ -163,43 +143,15 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
 
   const things = [wolfTarget, ...pigs, tub, pot, washing, cat, owl, sheep];
 
-  // The opening: what the story text says happens, played as the camera flies in.
-  const S = CHIMNEY_STEPS;
-  let story = 0, heading = Math.PI; // Wolfie's heading on the roof: along it, then to the chimney
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle; // straight to play: Wolfie in the tub
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      if (before > S.settle + .1) return;
-      if (story < S.slide) { // tiptoeing along the roof to the chimney
-        const u = smooth((story - S.sneak[0]) / (S.sneak[1] - S.sneak[0]));
-        const yaw = story < S.sneak[1] - .1 ? Math.PI : Math.PI / 2;
-        const turn = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading)) * (1 - Math.exp(-dt * 7));
-        heading += Math.max(-dt * 3.5, Math.min(dt * 3.5, turn));
-        Object.assign(wolfie.travel, {
-          x: lerp(SNEAK_FROM.x, C.wolfie.x, u), z: lerp(SNEAK_FROM.z, C.wolfie.z, u), yaw: heading,
-          walk: hold(story, S.sneak[0], S.sneak[1] - .2, .35) * .6, knock: 0, weight: 1 - smooth((story - S.peek[1]) / .3),
-        });
-      }
-      if (passed(S.slide)) { Object.assign(wolfie.travel, { weight: 0, walk: 0 }); if (wolfTarget.state === 'roof') wolfTarget.onTap(); } // Wheee!
-      if (passed(S.foam) && wolfTarget.state === 'tub' && !wolfie.busy) { wolfie.blow(); for (const pig of pigs) if (!pig.busy) pig.onTap(); } // a foam beard, and more laughter
-      if (passed(S.settle)) { // play starts: Wolfie in the tub
-        if (wolfTarget.state !== 'tub') wolfTarget.land();
-        for (const pig of pigs) if (!pig.busy) pig.reset();
-      }
-    },
-    reset() { story = 0; heading = Math.PI; Object.assign(wolfie.travel, { weight: 0, walk: 0, knock: 0 }); },
-  };
-  const ready = () => story > S.settle && wolfTarget.climbing;
-  const wolfStoryTarget = { ...wolfTarget, cinematic: () => (ready() ? CLIMB_CINEMATIC : null), onTap() { if (story > S.settle) wolfTarget.onTap(); } };
+  // Watch mode's film (chimney-watch.js).
+  const film = createChimneyFilm({ wolfie, wolf: wolfTarget, pigs, pot, sound, layout: C, house: H, halfWidth: W, chimneyZ: CHIMNEY_Z, from: SNEAK_FROM });
+  const ready = () => !film.playing && wolfTarget.climbing;
+  const wolfStoryTarget = { ...wolfTarget, cinematic: () => (ready() ? CLIMB_CINEMATIC : null), onTap() { wolfTarget.onTap(); } };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: things.map(thing => (thing === wolfTarget ? wolfStoryTarget : thing)).map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.chimney,
     update(dt) {
-      opening.update(dt);
       for (const thing of things) thing.update(dt);
       house.update(dt);
       bubbles.update(dt);
@@ -209,6 +161,6 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
       fireflies.update(dt);
       sparkles.update(dt);
     },
-    reset() { bubbles.clear(); splash.clear(); sparkles.clear(); house.reset(); for (const thing of things) thing.reset(); opening.reset(); },
-  });
+    reset() { bubbles.clear(); splash.clear(); sparkles.clear(); house.reset(); for (const thing of things) thing.reset(); film.reset(); },
+  }), { watch: film });
 }
