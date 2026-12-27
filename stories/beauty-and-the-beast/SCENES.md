@@ -26,7 +26,9 @@
 - Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri, rak tetap statis.
 ### Scene 7: A Day Together (`a-day-together`)
 - `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah.
+### Scene 8: The Royal Dance (`the-royal-dance`)
+- Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 8–10 dan penutup.
+- Scene 9–10 dan penutup.

@@ -42,6 +42,7 @@ const OLD = Object.freeze({
 const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({
+  'beauty-and-the-beast/the-royal-dance': 'castle interior with ceiling and window scenery',
   'beauty-and-the-beast/a-growing-friendship': 'castle interior with ceiling and window scenery',
   'beauty-and-the-beast/the-enchanted-castle': 'castle interior with ceiling and window scenery',
   'snow-white/magic-mirror': 'closed royal chamber; only window scenery, no wide map',
