@@ -13,8 +13,9 @@ the shared helpers existed and still copy some of them: follow this page where t
   stays out of the repository.
 - Public-domain tale, original character designs (never a film adaptation's look).
 - 9 or 10 scenes. Each scene: a story card text of one to three short sentences
-  (`tests/stories.test.mjs` checks the count; keep it short for portrait), an opening of
-  up to 14 seconds that *shows* the beat with characters acting, and one story tap.
+  (`tests/stories.test.mjs` checks the count; keep it short for portrait), a film of about
+  70 seconds that acts it out ([WATCH.md](WATCH.md), instead of an opening cinematic), and one
+  story tap.
 
 ## 2. Files
 
@@ -26,7 +27,8 @@ stories/<id>/
   audio.js         SOUNDS (core/audio-cues.js format), music, createStorySound
   characters.js    the cast (Universal Humanoid rig from core/humanoid/)
   <set>.js         sets and props, reused by later scenes with a seed or options
-  <scene>-scene.js one file per scene: layout, STEPS, INTRO, story tap, build
+  <scene>-scene.js one file per scene: layout, story tap, build
+  <scene>-watch.js its film (WATCH.md)
   SCENES.md        notes for agents, in Indonesian: rules, user decisions, module functions,
                    pitfalls (no story text, click lists or timings)
   thumbnail.webp   480 × 270
@@ -101,6 +103,9 @@ Extra headings inside a section are `###`.
 
 ## 3. A scene, built on the shared helpers
 
+The example below still shows an opening (`MEADOW_STEPS`, `MEADOW_INTRO`), as older stories
+have. A new scene replaces that part with a film: see [WATCH.md](WATCH.md).
+
 ```js
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
 import { createStoryClock, createActionClock, createStoryTap, hold, span, smooth, turnToward } from '../../core/story-timeline.js';
@@ -165,7 +170,7 @@ Copy these and fill in the story's own lists:
 
 - `tests/<id>-scale-tempo.test.mjs`: `checkScaleAndTempo(story, { main, scenery })`.
 - `tests/<id>-camera.test.mjs`: `checkCameraClearance('<id>', [{ name, plan, ground, reach }])`
-  for every `*_INTRO` and story-tap `*_CINEMATIC`, using the ground functions the scenes
+  for every story-tap `*_CINEMATIC` (and `*_INTRO` of an older scene), using the ground functions the scenes
   export.
 - `tests/<id>-merge.test.mjs`: `checkMergeSafety(story)`.
 - A test per scene for its story beats (who is where at which step, the story tap
@@ -186,8 +191,8 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
 - [ ] No tappable figure smaller than 1.4; the scene's main character is the largest.
 - [ ] Reactions 1.6 to 2.6 s, driven by phase clocks; waves eased over ≥ .7 s; story code
       never re-triggers a figure while it is `busy`.
-- [ ] The opening shows the beat (up to 14 s), settles with `createStoryClock`, and
-      `reset()` puts everything back (the replay button plays it again).
+- [ ] The film shows the beat ([WATCH.md](WATCH.md)), passes `checkFilms` and
+      `scripts/check-watch.mjs`, and `reset()` puts everything back.
 - [ ] One story tap with `createStoryTap` (every other tap) and a `fromPose` cinematic.
 - [ ] Camera keys clear roofs and props in landscape and portrait (1.45×), move less than
       .45 per frame (allow ≥ 2.4 s for a far jump), and never enter an interior's walls

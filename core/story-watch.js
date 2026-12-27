@@ -1,7 +1,7 @@
 // THREE-free helpers of Watch mode (core/story-shell.js). A scene with a film has no
 // opening cinematic (user, 2026-12-27): it opens still, and the cinematic button on the
-// story card plays the film: still cameras with soft cuts, the characters acting the
-// scene's text without hurry, that text as subtitles. Such a scene returns
+// story card plays the film: slowly gliding cameras with soft cuts, the characters acting
+// the scene's text, that text as subtitles (docs/WATCH.md). Such a scene returns
 // `watch: createFilm({ … })`; its own reset() calls the film's reset().
 import { smooth } from './story-timeline.js';
 

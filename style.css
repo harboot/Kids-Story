@@ -39,7 +39,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #watch-caption:empty, #watch-caption[hidden] { display: none; }
 /* The soft cut of a film: under the buttons and the subtitles. */
 #watch-shade { position: absolute; inset: 0; background: #06263d; pointer-events: none; z-index: 0; }
-.hud-top, #watch-caption { z-index: 1; }
+.hud-top { z-index: 1; }
+#watch-caption { z-index: 2; } /* in front of the logo */
 #story:not([data-state="playing"]) #watch-shade { display: none; }
 #scene-position { min-width: 64px; padding: 8px 12px; border-radius: 24px; text-align: center; background: var(--surface);
   font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
