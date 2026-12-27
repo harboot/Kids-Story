@@ -17,9 +17,9 @@
 <body>
   <section id="startup-update" aria-label="Story update" data-i18n-label="startup.label">
     <div class="startup-actions">
-      <button id="language" class="hud-button" type="button" aria-label="Choose language" title="Choose language" data-i18n-label="language.choose" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
+      <button id="language" class="hud-button" type="button" aria-label="Choose language" title="Choose language" data-i18n-label="language.choose" aria-haspopup="menu" aria-expanded="false" hidden><img class="startup-control-icon" src="./assets/icons/homepage/language.webp" alt="" width="26" height="26"></button>
       <div id="language-list" role="menu" aria-label="Choose language" data-i18n-label="language.choose" hidden></div>
-      <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
+      <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden><img class="startup-control-icon fullscreen-enter-icon" src="./assets/icons/homepage/fullscreen-enter.webp" alt="" width="26" height="26"><img class="startup-control-icon fullscreen-exit-icon" src="./assets/icons/homepage/fullscreen-exit.webp" alt="" width="26" height="26"></button>
     </div>
     <div class="startup-flyers" aria-hidden="true">
       <svg class="flyer flyer-1" viewBox="0 0 40 32" focusable="false"><g class="wings"><path d="M19 15C14 1 1 1 2 10s9 9 17 7zM21 15C26 1 39 1 38 10s-9 9-17 7z" fill="#ff8dbb"/><path d="M19 18C10 17 6 24 9 28s10 2 10-10zM21 18c9-1 13 6 10 10s-10 2-10-10z" fill="#ffd93b"/></g><path d="M20 9v18M20 10l-4-6M20 10l4-6" stroke="#3a2d48" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -31,9 +31,9 @@
     <p role="status" data-i18n="startup.checking">Checking for updates…</p>
     <progress aria-label="Story preparation progress" data-i18n-label="startup.progress" max="100"></progress>
     <div class="startup-choices">
-      <button id="startup-enter" class="startup-enter" type="button" data-start="read" hidden><img class="startup-art" src="./assets/homepage/read.webp" alt="" width="880" height="415"><span class="startup-label"><span aria-hidden="true">📖</span><span data-i18n="startup.start">Start Reading</span></span></button>
-      <button class="startup-enter" type="button" data-start="ar" hidden><img class="startup-art" src="./assets/homepage/ar.webp" alt="" width="440" height="386"><span class="startup-label"><span aria-hidden="true">✨</span><span data-i18n="home.ar">Meet Them in AR</span></span><span class="startup-note" data-i18n="home.arUnsupported" hidden>Not supported on this device</span></button>
-      <button class="startup-enter" type="button" data-start="coloring" hidden><img class="startup-art" src="./assets/homepage/coloring.webp" alt="" width="440" height="386"><span class="startup-label"><span aria-hidden="true">🎨</span><span data-i18n="home.coloring">Let's Color</span></span></button>
+      <button id="startup-enter" class="startup-enter" type="button" data-start="read" hidden><img class="startup-art" src="./assets/homepage/read.webp" alt="" width="880" height="415"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/read.webp" alt="" width="32" height="32"><span data-i18n="startup.start">Start Reading</span></span></button>
+      <button class="startup-enter" type="button" data-start="ar" hidden><img class="startup-art" src="./assets/homepage/ar.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/ar.webp" alt="" width="32" height="32"><span data-i18n="home.ar">Meet Them in AR</span></span><span class="startup-note" data-i18n="home.arUnsupported" hidden>Not supported on this device</span></button>
+      <button class="startup-enter" type="button" data-start="coloring" hidden><img class="startup-art" src="./assets/homepage/coloring.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/coloring.webp" alt="" width="32" height="32"><span data-i18n="home.coloring">Let's Color</span></span></button>
     </div>
   </section>
   <main id="story" data-state="choosing" inert>
