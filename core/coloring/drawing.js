@@ -1,0 +1,142 @@
+// The coloring page is drawn from the 3D model itself: a front view, rasterized on the CPU
+// (no WebGL, so tests can run it), that knows for every pixel which part of the character is
+// there. The same view gives each vertex its place on the page, so the child's colors land on
+// the model exactly where they were painted (paint-texture.js).
+export const PAGE_HEIGHT = 1280; // pixels
+export const FEATURE = 255; // eyes, brows, mouth: always drawn, never painted
+const MARGIN = .035, EMPTY = -1;
+const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
+
+/**
+ * Every mesh of `figure` with its vertices in the figure's own space. Each connected piece
+ * of a mesh (a scale, a lock of hair, a pearl) gets one part: `partOf(mesh name, [r, g, b])`
+ * takes the piece's mean linear color and returns one of `parts`, or null for a feature.
+ */
+export function readFigure(THREE, figure, { parts, partOf }) {
+  figure.updateWorldMatrix(true, true);
+  const toFigure = figure.matrixWorld.clone().invert(), matrix = new THREE.Matrix4(), point = new THREE.Vector3();
+  const pieces = [], meshes = [], box = new THREE.Box3();
+  figure.traverseVisible(mesh => {
+    const { position, color } = mesh.geometry?.attributes ?? {};
+    if (!mesh.isMesh || mesh.isInstancedMesh || !position || !color) return;
+    const count = position.count, index = mesh.geometry.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i);
+    const parent = Int32Array.from({ length: count }, (_, i) => i);
+    const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+    for (let i = 0; i < index.length; i += 3) {
+      const a = find(index[i]);
+      parent[find(index[i + 1])] = a;
+      parent[find(index[i + 2])] = a;
+    }
+    const sums = new Map(), points = new Float32Array(count * 3);
+    matrix.multiplyMatrices(toFigure, mesh.matrixWorld);
+    for (let i = 0; i < count; i++) {
+      point.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(points, i * 3);
+      box.expandByPoint(point);
+      const root = find(i), sum = sums.get(root) ?? sums.set(root, [0, 0, 0, 0]).get(root);
+      sum[0] += color.getX(i); sum[1] += color.getY(i); sum[2] += color.getZ(i); sum[3]++;
+    }
+    const own = new Map();
+    for (const [root, [r, g, b, n]] of sums) {
+      const id = partOf(mesh.name, [r / n, g / n, b / n]), part = id === null ? FEATURE : parts.indexOf(id);
+      if (part < 0) throw new RangeError(`Unknown coloring part ${id}`);
+      own.set(root, pieces.length);
+      pieces.push({ part, light: luminance(r / n, g / n, b / n) });
+    }
+    meshes.push({ mesh, points, index, pieceOf: Int32Array.from({ length: count }, (_, i) => own.get(find(i))) });
+  });
+  // How light each part is on average: its own light and dark accents stay visible as soft shading.
+  const mean = new Map();
+  for (const { part, light } of pieces) { const m = mean.get(part) ?? mean.set(part, [0, 0]).get(part); m[0] += light; m[1]++; }
+  for (const item of meshes) {
+    const { color } = item.mesh.geometry.attributes;
+    item.shade = Float32Array.from({ length: color.count }, (_, i) => {
+      const { part } = pieces[item.pieceOf[i]];
+      if (part === FEATURE) return 1;
+      const [sum, n] = mean.get(part);
+      return Math.min(1, Math.max(.72, .94 * luminance(color.getX(i), color.getY(i), color.getZ(i)) / (sum / n)));
+    });
+  }
+  return { meshes, pieces, box };
+}
+
+/** The front view: maps (x, y) of the figure to page pixels, y down. */
+export function pageView({ min, max }, height = PAGE_HEIGHT) {
+  const margin = (max.y - min.y) * MARGIN, scale = height / (max.y - min.y + margin * 2);
+  const width = Math.ceil((max.x - min.x + margin * 2) * scale), left = (min.x + max.x) / 2 - width / scale / 2, top = max.y + margin;
+  return { width, height, scale, x: x => (x - left) * scale, y: y => (top - y) * scale };
+}
+
+/**
+ * Rasterizes the figure: `part` is the part + 1 of every pixel (0 outside, FEATURE for a
+ * feature), and `art` the RGBA layer that lies over the paint (outlines, features, soft shading).
+ */
+export function drawPage(figure, height = PAGE_HEIGHT) {
+  const view = pageView(figure.box, height), { width } = view, size = width * height;
+  const depth = new Float32Array(size).fill(-Infinity), piece = new Int32Array(size).fill(EMPTY), light = new Float32Array(size);
+  const tint = new Map(); // features keep their own color
+  for (const { mesh, points, index, pieceOf, shade } of figure.meshes) {
+    const { color } = mesh.geometry.attributes;
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i], b = index[i + 1], c = index[i + 2];
+      const ax = view.x(points[a * 3]), ay = view.y(points[a * 3 + 1]), bx = view.x(points[b * 3]), by = view.y(points[b * 3 + 1]);
+      const cx = view.x(points[c * 3]), cy = view.y(points[c * 3 + 1]), area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (Math.abs(area) < 1e-9) continue;
+      const az = points[a * 3 + 2], bz = points[b * 3 + 2], cz = points[c * 3 + 2], id = pieceOf[a], feature = figure.pieces[id].part === FEATURE;
+      const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - .5)), x1 = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - .5));
+      const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - .5)), y1 = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - .5));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const px = x + .5, py = y + .5;
+        const v = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / area, w = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / area, u = 1 - v - w;
+        if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
+        const z = u * az + v * bz + w * cz, at = y * width + x;
+        if (z <= depth[at]) continue;
+        depth[at] = z;
+        piece[at] = id;
+        light[at] = u * shade[a] + v * shade[b] + w * shade[c];
+        if (feature) tint.set(at, [color.getX(a), color.getY(a), color.getZ(a)]);
+      }
+    }
+  }
+  const part = new Uint8Array(size);
+  for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) { const p = figure.pieces[piece[i]].part; part[i] = p === FEATURE ? FEATURE : p + 1; }
+  return { ...view, part, art: drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint }) };
+}
+
+const INK = [58, 45, 72];
+function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
+  const size = width * height, ink = new Float32Array(size), art = new Uint8ClampedArray(size * 4);
+  const bright = at => { const c = tint.get(at); return Boolean(c) && luminance(...c) > .7; };
+  /** How strong the line between two neighboring pixels is: 0 none, 1 thin (inside a part), 2 bold. */
+  function edge(a, b) {
+    if (piece[a] === piece[b]) return 0;
+    if (part[a] !== part[b]) {
+      if (part[a] === FEATURE || part[b] === FEATURE) return !part[a] || !part[b] ? 2 : bright(part[a] === FEATURE ? a : b) ? 1 : 0;
+      return 2;
+    }
+    if (part[a] === FEATURE) return 0;
+    // Joints and other pieces that lie flush are one surface; overlapping ones get a line.
+    return Math.abs(depth[a] - depth[b]) * scale > 2.5 ? 1 : 0;
+  }
+  function stroke(at, strength) { // a soft round dot, so lines come out smooth
+    const r = strength === 2 ? 2.6 : 1.5, reach = Math.ceil(r), x = at % width, y = (at - x) / width, dark = strength === 2 ? 1 : .6;
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+      const px = x + dx, py = y + dy;
+      if (px < 0 || py < 0 || px >= width || py >= height) continue;
+      const cover = Math.min(1, r - Math.hypot(dx, dy)) * dark, to = py * width + px;
+      if (cover > ink[to]) ink[to] = cover;
+    }
+  }
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const at = y * width + x, line = Math.max(x + 1 < width ? edge(at, at + 1) : 0, y + 1 < height ? edge(at, at + width) : 0);
+    if (line) stroke(at, line);
+  }
+  const srgb = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055);
+  for (let i = 0; i < size; i++) {
+    const own = part[i] === FEATURE ? tint.get(i) : null, under = own ? 1 : part[i] ? (1 - light[i]) * .45 : 0, over = ink[i];
+    const alpha = over + under * (1 - over);
+    if (!alpha) continue;
+    for (let k = 0; k < 3; k++) art[i * 4 + k] = (INK[k] * over + (own ? srgb(own[k]) : INK[k]) * under * (1 - over)) / alpha;
+    art[i * 4 + 3] = alpha * 255;
+  }
+  return art;
+}

@@ -442,3 +442,38 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 
 /* The watermark belongs to the XR DOM overlay, so it remains in native screenshots. */
 #ar-watermark { position: absolute; z-index: -1; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
+
+/* Coloring page (core/coloring/): the drawing covers the story; Play shows the 3D view behind it. */
+#story[data-coloring] > :not(#coloring):not(#view) { visibility: hidden; pointer-events: none; }
+#story[data-coloring="play"] #view { visibility: visible; }
+#coloring { position: absolute; inset: 0; z-index: 50; display: grid; gap: 8px; touch-action: none;
+  grid-template: "back play" auto "stage stage" minmax(0, 1fr) "tools tools" auto / auto auto;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: #d9f1f7; }
+#coloring[hidden], #coloring [hidden] { display: none; }
+#story[data-coloring="play"] #coloring { background: none; }
+#coloring-back { grid-area: back; justify-self: start; }
+#coloring-play { grid-area: play; justify-self: end; min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px;
+  color: #fff; background: #17785d; box-shadow: 0 3px 12px #06263d55; font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
+#coloring-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content;
+  max-width: 80vw; padding: 14px 20px; border-radius: 18px; background: var(--surface); font-size: 18px; text-align: center; z-index: 1; pointer-events: none; }
+#coloring-stage { grid-area: stage; position: relative; touch-action: none; cursor: crosshair; }
+#coloring-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+#coloring-tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#coloring-palette { display: grid; grid-template-columns: repeat(6, 44px); gap: clamp(4px, 1.8vw, 8px); }
+.coloring-swatch { width: 44px; height: 44px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
+.coloring-swatch[aria-pressed="true"] { outline: 4px solid var(--ink); transform: scale(1.06); }
+.coloring-eraser { display: grid; place-items: center; border-radius: 14px; color: var(--ink); background: #fff; }
+#coloring-clear { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; color: var(--ink); background: var(--surface);
+  box-shadow: 0 2px 6px #06263d44; font: inherit; font-weight: 700; cursor: pointer; }
+#coloring-clear[data-armed] { color: #fff; background: #b3323b; }
+@media (orientation: landscape) {
+  #coloring { grid-template: "back stage play" auto "back stage tools" minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
+  #coloring-tools { justify-content: center; }
+  #coloring-palette { grid-template-columns: repeat(3, 44px); }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  #coloring-palette { gap: 6px; }
+  #coloring-play, #coloring-clear { min-height: 44px; }
+}

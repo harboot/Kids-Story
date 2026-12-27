@@ -182,7 +182,25 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       else showARStatus(message);
     },
   });
+  // A reading page may offer coloring (`coloring` in the story definition, a factory per scene
+  // id); the screen and its tools load on the first tap.
+  const colorButton = $('#enter-coloring');
+  let colorPages = {}, coloring = null, colorLoading = false;
+  colorButton.addEventListener('click', async () => {
+    const create = colorPages[active?.id], id = `${storyId}/${active?.id}`;
+    if (!create || colorLoading || coloring?.mode || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
+    colorLoading = true;
+    try {
+      const { createColoringScreen } = await import('./coloring/coloring-screen.js');
+      coloring ??= createColoringScreen({ THREE, root, view, reducedMotion, onClose: () => colorButton.focus({ preventScroll: true }) });
+      if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) coloring.open(id, create);
+    } catch (error) {
+      console.error(error);
+      showARStatus(t('coloring.failed'));
+    } finally { colorLoading = false; }
+  });
   function refreshARButton() {
+    colorButton.hidden = !active?.reading || Boolean(drone) || typeof colorPages[active.id] !== 'function';
     arButton.hidden = !active || Boolean(drone)
       || typeof arModels[active.id] !== 'function';
     arStatus.hidden = true;
@@ -506,6 +524,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       storyId = id;
       story = definition;
       arModels = definition.arModels ?? {};
+      colorPages = definition.coloring ?? {};
       arText = definition.arText ?? {};
       const requested = sceneFactories.findIndex(entry => entry.id === sceneId);
       manager.mount(sceneFactories, Math.max(0, requested));

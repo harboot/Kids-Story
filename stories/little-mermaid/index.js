@@ -12,6 +12,7 @@ import { createGardenScene } from './garden-scene.js';
 import { createPartyScene } from './party-scene.js';
 import { createAirScene } from './air-scene.js';
 import { createLittleMermaidAR } from './ar-adapter.js';
+import { createLittleMermaidColoring } from './coloring.js';
 import id from './lang/id.js';
 
 const builders = {
@@ -32,6 +33,7 @@ export default {
   translations: { id },
   arModels: { 'full-story': createLittleMermaidAR },
   arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
+  coloring: { 'full-story': createLittleMermaidColoring },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },
