@@ -39,6 +39,7 @@ test('the drawing shows every part of the mermaid, with her face features and ou
 });
 
 test('every piece belongs to a part, and the face keeps its features', () => {
+  const figure = readFigure(THREE, createLittleMermaidColoring({ THREE }).figure, content); // before drawPage settles the details
   const pieces = name => figure.meshes.filter(m => m.mesh.name === name).flatMap(m => [...new Set(m.pieceOf)].map(i => figure.pieces[i].part));
   assert.deepEqual(new Set(pieces('eyes')), new Set([FEATURE]));
   assert.equal(count(pieces('face'), FEATURE), 4); // two brows, two shapes of the mouth
@@ -318,4 +319,24 @@ test('lines keep their width on the screen, and a narrow strip does not thicken 
   const { most, drawing } = widest(.3, 6); // the strip is 3 page pixels wide
   assert.ok(most <= LINE.outline * 6 + 1, `${most}`);
   assert.ok(drawing.part.includes(2), 'the strip can still be painted');
+});
+
+test('a detail too small to paint keeps its own color, and a thin scrap takes the paint round it', () => {
+  // A square of one part with, on it, a jewel and a hair-thin streak of another; 1 page pixel to 1.
+  const piece = (x0, x1, y0, y1, z, id) => {
+    const points = Float32Array.of(x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z);
+    return { points, index: [0, 1, 2, 0, 2, 3], colors: new Float32Array(12), pieceOf: new Int32Array(4).fill(id), shade: new Float32Array(4).fill(1) };
+  };
+  const figure = { box: { min: { x: 0, y: 0 }, max: { x: 100, y: 100 } },
+    pieces: [{ part: 0, color: [1, 1, 1] }, { part: 1, color: [1, 0, 0] }, { part: 1, color: [0, 1, 0] }, { part: 1, color: [0, 0, 1] }, { part: 2, color: [1, 1, 0] }],
+    meshes: [piece(0, 100, 0, 100, 0, 0), piece(20, 24, 20, 24, 1, 1), piece(50, 80, 60, 60.3, 1, 2), piece(10, 60, 75, 95, 1, 3), piece(80, 84, 10, 14, 1, 4)] };
+  const drawing = drawPage(figure, 1040), at = (x, y) => Math.floor(drawing.y(y)) * drawing.width + Math.floor(drawing.x(x));
+  assert.equal(drawing.part[at(22, 22)], FEATURE, 'the jewel is given');
+  assert.deepEqual([...drawing.art.subarray(at(22, 22) * 4, at(22, 22) * 4 + 4)], [255, 0, 0, 255]);
+  assert.equal(figure.pieces[1].part, FEATURE, 'in Play too');
+  assert.equal(drawing.part[at(65, 60.15)], 1, 'the streak belongs to the square');
+  assert.equal(figure.pieces[2].part, 0);
+  assert.equal(drawing.part[at(30, 85)], 2, 'what is large enough is painted as before');
+  assert.equal(figure.pieces[3].part, 1);
+  assert.equal(drawing.part[at(82, 12)], 3, 'a part that is small everywhere stays paintable');
 });
