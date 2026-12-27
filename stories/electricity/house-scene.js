@@ -11,24 +11,28 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const HOUSE_POSE=Object.freeze({position:[0,17.4,18.3],target:[0,1.4,0],framing:{far:FAR,verticalFov:64,minVerticalFov:52,portraitFovScale:1.2},lookUpLimit:65});
+// A closer normal orbit prioritises the four rooms, not the distant scenery.
+export const HOUSE_POSE=Object.freeze({position:[0,14.9,15.6],target:[0,1.4,0],framing:{far:FAR,verticalFov:72,minVerticalFov:52,maxDistanceScale:1.28,portraitFovScale:1.16},lookUpLimit:65});
 export const HOUSE_STEPS=Object.freeze({meter:.8,bedroom:2.6,living:5.0,kitchen:7.4,laundry:10.0,settle:14.0});
 const S=HOUSE_STEPS;
-export function houseGround(x,z){return Math.abs(x)<8.85&&Math.abs(z)<8.85?5.8:.05;}
-const key=(t,angle,distance,height)=>({t,look:HOUSE_POSE.target,angle,distance,height});
+// The roof and upper walls are wireframe only; solid furniture is below 3.1.
+export function houseGround(x,z){return Math.abs(x)<8.85&&Math.abs(z)<8.85?3.1:.05;}
+const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
+const BED=Object.freeze([-4.65,1.2,-4.25]),LIVING=Object.freeze([-4.35,1.2,4.65]);
+const KITCHEN=Object.freeze([5.0,1.35,3.45]),LAUNDRY=Object.freeze([4.35,1.25,-4.65]);
 export const HOUSE_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,2.65,18.5,14.5),
-  key(2.8,Math.PI,15.2,12.6),
-  key(5.3,-Math.PI/2,15.2,12.6),
-  key(7.8,0,15.2,12.5),
-  key(10.3,Math.PI/2,15.2,12.6),
-  key(13,0,18.3,16),
+  key(0,HOUSE_POSE.target,-2.4,14.0,11.5),
+  key(3.15,BED,Math.PI,6.0,4.8),
+  key(5.45,LIVING,-Math.PI/2,6.0,4.8),
+  key(8.55,KITCHEN,0,5.9,4.55),
+  key(10.75,LAUNDRY,Math.PI/2,6.0,4.8),
+  key(13.1,HOUSE_POSE.target,0,15.6,13.5),
 ]});
 export const HOUSE_CINEMATIC=Object.freeze({duration:12.0,absolute:true,fromPose:true,keys:[
-  key(2.0,-1.22,15.0,12.5),
-  key(4.5,-Math.PI/2,15.0,12.5),
-  key(7.0,0,15.2,12.5),
-  key(9.5,Math.PI/2,15.2,12.6),
+  key(2.85,BED,-2.35,6.0,4.8),
+  key(4.55,LIVING,-Math.PI/2,6.0,4.8),
+  key(7.45,KITCHEN,0,5.9,4.55),
+  key(9.75,LAUNDRY,Math.PI/2,6.0,4.8),
 ]});
 function reaction(){
   let age=4,level=0;

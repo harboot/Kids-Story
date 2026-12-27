@@ -632,22 +632,42 @@ test('Scene 9: square four-sided home, full central orbit, lit fridge only when 
   assert.equal(scene.config.turnRange,undefined);
   const mid=find('Niko').position.clone().add(find('Lumi').position).multiplyScalar(.5);
   assert.equal(scene.target[0],mid.x);assert.equal(scene.target[2],mid.z);
-  assert.ok(HOUSE_INTRO.keys.every(k=>k.look===HOUSE_POSE.target));
-  assert.ok(HOUSE_CINEMATIC.keys.every(k=>k.look===HOUSE_POSE.target));
-  const corners=[];
-  for(const part of house.children){
-    const b=new THREE.Box3().setFromObject(part,true);
-    if(b.isEmpty())continue;
-    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])corners.push(new THREE.Vector3(x,y,z));
-  }
-  for(const aspect of [16/9,.6,9/19.5]){
+  // Normal view stays centred and closer, while individual cinematic shots
+  // intentionally crop the outer wireframe to feature the active room.
+  assert.ok(Math.hypot(...scene.position.map((v,i)=>v-scene.target[i]))<21);
+  const centres=scene.tapTargets.map(t=>new THREE.Box3().setFromObject(t.object,true).getCenter(new THREE.Vector3()));
+  const roomCentres=quadrants.map(q=>q.getWorldPosition(new THREE.Vector3()));
+  const floorCorners=[[-8.52,0,-8.52],[-8.52,0,8.52],[8.52,0,-8.52],[8.52,0,8.52]].map(p=>new THREE.Vector3(...p));
+  for(const aspect of [16/9,.61,9/19.5]){
     const {framing,distanceScale}=adaptStoryFraming(scene.config.framing,aspect);
     for(let i=0;i<16;i++){
       const a=i*Math.PI/8,camera=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.1,240);
       const [,py,pz]=scene.position,[tx,ty,tz]=scene.target;
       camera.position.set(tx+pz*distanceScale*Math.sin(a),ty+(py-ty)*distanceScale,tz+pz*distanceScale*Math.cos(a));
       camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();
-      for(const p of corners){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<=1&&Math.abs(v.y)<=1,'all four rooms and roof fit the normal orbit');}
+      for(const p of [...centres,...roomCentres]){
+        const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<1&&Math.abs(v.y)<1,'all rooms and appliance centres remain in view');
+      }
+      if(aspect===.61){
+        const xs=floorCorners.map(p=>p.clone().project(camera).x);
+        assert.ok((Math.max(...xs)-Math.min(...xs))/2>.65,'house occupies at least 65% of typical phone width');
+      }
+    }
+    for(const plan of [HOUSE_INTRO,HOUSE_CINEMATIC]){
+      const closeKeys=plan.keys.filter(k=>k.distance<8);
+      assert.equal(closeKeys.length,4);
+      for(const [i,k] of closeKeys.entries()){
+        const [x,y,z]=k.look;
+        assert.ok(Math.hypot(x-roomCentres[i].x,z-roomCentres[i].z)<2,'close-up aimed inside its own room');
+        assert.ok(Math.hypot(k.distance,k.height)<8,'distinct close-up distance');
+        const cam=new THREE.PerspectiveCamera(framing.verticalFov,aspect,.1,240);
+        cam.position.set(x+Math.sin(k.angle)*k.distance*distanceScale,y+k.height*distanceScale,z+Math.cos(k.angle)*k.distance*distanceScale);
+        cam.lookAt(...k.look);cam.updateMatrixWorld();
+        for(const object of scene.tapTargets.filter(t=>t.object.parent?.parent===quadrants[i])){
+          const v=new THREE.Box3().setFromObject(object.object,true).getCenter(new THREE.Vector3()).project(cam);
+          assert.ok(Math.abs(v.x)<.95&&Math.abs(v.y)<.95,object.id+' visible in cinematic close-up');
+        }
+      }
     }
   }
   for(const [id,room] of [['home-computer',0],['lamp',1],['home-fridge',2],['home-washer',3]]){
