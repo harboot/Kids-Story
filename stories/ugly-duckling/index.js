@@ -12,12 +12,14 @@ import { createSpringScene } from './spring-scene.js';
 import { createReflectionScene } from './reflection-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createUglyDucklingAR } from './ar-adapter.js';
+import { createUglyDucklingColoring } from './coloring.js';
 import id from './lang/id.js';
 
 export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createUglyDucklingAR },
+  coloring: { 'full-story': createUglyDucklingColoring },
   arText: { character: 'the Ugly Duckling', place: 'Place Duckling' },
   load() {
     return { sceneFactories: [
