@@ -46,7 +46,7 @@ export function createObjectPreviewCamera(THREE, model, aspect) {
   return camera;
 }
 
-export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, contextRestored, onInvalidate = () => {} }) {
+export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, contextRestored, onFullscreen = () => {}, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
@@ -117,9 +117,9 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   const enterFullscreen = game.requestFullscreen || game.webkitRequestFullscreen;
   if (enterFullscreen && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
-    const buttons = [fullscreen].flat(); // the story's own, and the coloring page's
+    fullscreen.hidden = false;
     const full = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const toggle = async () => {
+    fullscreen.addEventListener('click', async () => {
       try {
         if (full()) {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -130,25 +130,21 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       } catch (error) {
         console.warn('Fullscreen is unavailable.', error);
       }
-    };
-    for (const button of buttons) {
-      button.hidden = false;
-      button.addEventListener('click', toggle, { signal });
-    }
+    }, { signal });
     function syncFullscreen() {
       const label = t(full() ? 'fullscreen.exit' : 'fullscreen.enter');
-      for (const button of buttons) {
-        button.setAttribute('aria-label', label);
-        button.setAttribute('aria-pressed', String(full()));
-        button.title = label;
-      }
+      fullscreen.setAttribute('aria-label', label);
+      fullscreen.setAttribute('aria-pressed', String(full()));
+      fullscreen.title = label;
       resize();
     }
     syncFullscreen();
     const unwatch = onLanguageChange(syncFullscreen);
     signal.addEventListener('abort', unwatch, { once: true });
-    document.addEventListener('fullscreenchange', syncFullscreen, { signal });
-    document.addEventListener('webkitfullscreenchange', syncFullscreen, { signal });
+    for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, () => {
+      syncFullscreen();
+      onFullscreen(full());
+    }, { signal });
   }
 
   canvas.addEventListener('webglcontextlost', event => {
