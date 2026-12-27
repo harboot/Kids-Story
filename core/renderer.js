@@ -117,9 +117,9 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   const enterFullscreen = game.requestFullscreen || game.webkitRequestFullscreen;
   if (enterFullscreen && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
-    fullscreen.hidden = false;
+    const buttons = [fullscreen].flat(); // the story's own, and the coloring page's
     const full = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    fullscreen.addEventListener('click', async () => {
+    const toggle = async () => {
       try {
         if (full()) {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -130,12 +130,18 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       } catch (error) {
         console.warn('Fullscreen is unavailable.', error);
       }
-    }, { signal });
+    };
+    for (const button of buttons) {
+      button.hidden = false;
+      button.addEventListener('click', toggle, { signal });
+    }
     function syncFullscreen() {
       const label = t(full() ? 'fullscreen.exit' : 'fullscreen.enter');
-      fullscreen.setAttribute('aria-label', label);
-      fullscreen.setAttribute('aria-pressed', String(full()));
-      fullscreen.title = label;
+      for (const button of buttons) {
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(full()));
+        button.title = label;
+      }
       resize();
     }
     syncFullscreen();

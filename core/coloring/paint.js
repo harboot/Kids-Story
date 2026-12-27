@@ -3,9 +3,12 @@
 import { FEATURE } from './drawing.js';
 
 export const PALETTE = Object.freeze([
-  { id: 'red', color: '#e8414b' }, { id: 'orange', color: '#ff9330' }, { id: 'yellow', color: '#ffd93b' }, { id: 'green', color: '#4fbf5b' },
-  { id: 'aqua', color: '#33c9c5' }, { id: 'blue', color: '#3d7be0' }, { id: 'purple', color: '#9a5fd6' }, { id: 'pink', color: '#ff8dbb' },
-  { id: 'peach', color: '#f6c49c' }, { id: 'brown', color: '#8a5636' },
+  { id: 'red', color: '#e8414b' }, { id: 'orange', color: '#ff9330' }, { id: 'yellow', color: '#ffd93b' },
+  { id: 'lime', color: '#a6d93f' }, { id: 'green', color: '#3fae52' }, { id: 'aqua', color: '#33c9c5' },
+  { id: 'sky', color: '#7cc8f8' }, { id: 'blue', color: '#3d7be0' }, { id: 'navy', color: '#2b3f8c' },
+  { id: 'purple', color: '#9a5fd6' }, { id: 'magenta', color: '#d63fa6' }, { id: 'pink', color: '#ff8dbb' },
+  { id: 'peach', color: '#f6c49c' }, { id: 'brown', color: '#8a5636' }, { id: 'gray', color: '#9aa3ad' },
+  { id: 'black', color: '#2e2b33' },
 ].map(Object.freeze));
 export const ERASER = 0;
 export const UNDO_STEPS = 30;
