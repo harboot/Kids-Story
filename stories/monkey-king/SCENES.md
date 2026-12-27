@@ -112,3 +112,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`.
 - `ar-adapter.js` — AR di halaman terakhir (`arModels['full-story']`): Wukong sendirian setinggi 1 m dengan tongkat,
   program 27 dtk (melambai, menaungi mata, memutar tongkat, kung fu, membungkuk). Tanpa terbang, lompat, atau salto;
   `stand()` menapakkan kaki di lantai tiap frame. Tes: `tests/ar-monkey-king.test.mjs`.
+- `coloring.js` — halaman mewarnai dari halaman terakhir (user, 2026-12-27): Wukong berpakaian lengkap dengan tongkat,
+  lengan agak terbuka untuk gambar; 11 bagian (ikat kepala, gelang lengan, dan pelindung kaki = satu bagian `gold`;
+  mata, hidung, alis, permata, belang harimau tidak bisa diwarnai). Mainkan: padang rumput scene 1 bersama kawanan
+  monyet, bangau, rusa; aksi bergantian (salto, putar tongkat, garuk kepala, melambai, kung fu), tanpa salto saat
+  reduced motion. Tes: `tests/monkey-king-coloring.test.mjs`.

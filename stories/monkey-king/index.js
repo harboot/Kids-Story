@@ -12,12 +12,14 @@ import { createWestScene } from './west-scene.js';
 import { createTricksterScene } from './trickster-scene.js';
 import { createScrollsScene } from './scrolls-scene.js';
 import { createMonkeyKingAR } from './ar-adapter.js';
+import { createMonkeyKingColoring } from './coloring.js';
 import id from './lang/id.js';
 
 export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createMonkeyKingAR },
+  coloring: { 'full-story': createMonkeyKingColoring },
   arText: { character: 'the Monkey King', place: 'Place the Monkey King' },
   load() {
     return { sceneFactories: [

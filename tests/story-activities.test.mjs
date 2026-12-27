@@ -30,11 +30,14 @@ test('a short list shows only its stories and skips categories without any', () 
   next.listeners.click();
   assert.equal(label.dataset.category, 'fairy-tales');
   next.listeners.click();
+  assert.equal(label.dataset.category, 'legends');
+  next.listeners.click();
   assert.equal(label.dataset.category, 'all');
   previous.listeners.click();
-  assert.equal(label.dataset.category, 'fairy-tales');
+  assert.equal(label.dataset.category, 'legends');
   purpose = 'read';
-  next.listeners.click(); next.listeners.click(); // to a category without coloring
+  next.listeners.click(); // to a category without coloring
+  assert.ok(!shown().some(id => id in storyActivities.coloring), label.dataset.category);
   purpose = 'coloring';
   gallery.render();
   assert.equal(label.dataset.category, 'all', 'never opens on an empty category');
