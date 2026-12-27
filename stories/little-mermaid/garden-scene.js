@@ -9,6 +9,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
+import { createGardenFilm } from './garden-watch.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'garden');
 
@@ -78,14 +79,6 @@ const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
 export const WAKE = Object.freeze({ x: .4, z: -6.2 });
 const MEET = Object.freeze({ x: -.7, z: -5.5 }), PRINCE_FROM = Object.freeze({ x: -4.2, z: -7.4 });
 
-// The opening's story actions, in step with the camera: she lies on the path and
-// opens her eyes, looks down at her new legs, stands up on wobbly feet; the prince
-// comes and holds out his hand; they walk down into the garden, she begins to
-// dance and the guests clap.
-export const GARDEN_STEPS = Object.freeze({
-  look: [1.8, 2.8], rise: [2.8, 3.8], wobble: [3.6, 5.6], come: [3.4, 5.2], offer: [5, 6.6],
-  walk: [6.4, 8.4], dance: 8.6, settle: 11.8,
-});
 // The story tap on her: she twirls, then dances an arabesque, while the camera
 // goes all the way round her; the prince and the guests clap at the end.
 export const DANCE_MOMENT = Object.freeze({ arabesque: 3, clap: 4.4 });
@@ -97,29 +90,10 @@ export const DANCE_CINEMATIC = Object.freeze({
 
 export const GARDEN_POSE = playPose({ target: [0, 1.6, 0] });
 
-/**
- * The 12-second opening cinematic follows the story text: the great palace far
- * back, low beside her as she wakes on the path ("she woke on the palace steps with
- * two legs"), her face as she stands, the prince who comes to her, behind them as
- * they walk into the smiling garden, round the dance, then her dancing face.
- */
-export const GARDEN_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [0, 8, -40], angle: .2, distance: 22, height: 4 }, // the great palace and its steps far back
-    { t: 2, look: [WAKE.x, .3, WAKE.z], angle: .6, distance: 2.6, height: 1.3 },
-    { t: 3.7, look: [WAKE.x, 1.4, WAKE.z], angle: .3, distance: 2.6, height: .3 },
-    { t: 5.4, look: [(WAKE.x + MEET.x) / 2, 1.3, (WAKE.z + MEET.z) / 2], angle: 1.3, distance: 3.6, height: .6 },
-    { t: 7.4, look: [-.6, 1.2, -3.8], angle: 3, distance: 4, height: 1 },
-    { t: 9.3, look: [L.hero.x, 1.2, L.hero.z], angle: -.9, distance: 5, height: 1.6 },
-    { t: 10.8, look: [L.hero.x, 1.6, L.hero.z], angle: .2, distance: 2.8, height: .4 },
-  ]),
-});
-
 // Scene 8: dancing at the palace. Reuses the palace from scene 6 (in morning
 // light, steps down to the lawn), the prince and the voice notes from scene 7.
 export function createGardenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: GARDEN_INTRO, ...GARDEN_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...GARDEN_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: GARDEN.sky, fog: [30, 105], fogColor: GARDEN.fog,
@@ -170,43 +144,8 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
 
   const clappers = visitors.filter((v, i) => L.visitors[i].action === 'clap');
 
-  // The opening: what the story text says happens, as the camera flies in.
-  const G = GARDEN_STEPS;
-  const toHer = Math.atan2(WAKE.x - MEET.x, WAKE.z - MEET.z);
-  let story = 0;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < G.settle) story = G.settle;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      if (story < G.settle) {
-        const h = hero.travel, p = prince.travel, rise = smooth(span(story, G.rise)), walk = span(story, G.walk), e = smooth(walk);
-        const steps = walk > 0 && walk < 1 ? smooth(walk / .1) * (1 - smooth((walk - .9) / .1)) : 0;
-        // She wakes lying on the path, looks at her feet, stands up wobbly, then walks down.
-        h.weight = 1 - smooth((walk - .85) / .15);
-        h.x = WAKE.x + (L.hero.x - WAKE.x) * e; h.z = WAKE.z + (L.hero.z - WAKE.z) * e;
-        h.yaw = walk > 0 ? Math.atan2(L.hero.x - WAKE.x, L.hero.z - WAKE.z) + (L.hero.yaw - Math.atan2(L.hero.x - WAKE.x, L.hero.z - WAKE.z)) * smooth((walk - .8) / .2) : rise * (toHer + Math.PI); // face up while lying, then toward the prince
-        h.lie = 1 - rise;
-        h.look = Math.sin(Math.PI * span(story, G.look)) * (1 - rise) + Math.sin(Math.PI * span(story, [G.rise[1], G.wobble[1]])) * .6;
-        h.wobble = Math.sin(Math.PI * span(story, G.wobble));
-        h.walk = steps;
-        // The prince comes along the path, holds out his hand, and walks down with her.
-        const come = span(story, G.come), c = smooth(come);
-        const offer = Math.sin(Math.PI * span(story, G.offer));
-        p.weight = 1 - smooth((walk - .85) / .15);
-        p.x = walk > 0 ? MEET.x + (L.prince.x - MEET.x) * e : PRINCE_FROM.x + (MEET.x - PRINCE_FROM.x) * c;
-        p.z = walk > 0 ? MEET.z + (L.prince.z - MEET.z) * e : PRINCE_FROM.z + (MEET.z - PRINCE_FROM.z) * c;
-        p.yaw = walk > 0 ? Math.atan2(L.prince.x - MEET.x, L.prince.z - MEET.z) + (L.prince.yaw - Math.atan2(L.prince.x - MEET.x, L.prince.z - MEET.z)) * smooth((walk - .8) / .2)
-          : Math.atan2(MEET.x - PRINCE_FROM.x, MEET.z - PRINCE_FROM.z) + (toHer - Math.atan2(MEET.x - PRINCE_FROM.x, MEET.z - PRINCE_FROM.z)) * smooth((come - .8) / .2);
-        p.walk = (come > 0 && come < 1 ? smooth(come / .1) * (1 - smooth((come - .9) / .1)) : 0) + steps;
-        p.offer = offer;
-      }
-      if (passed(G.dance)) { hero.onTap(); for (const v of clappers) v.onTap(); } // she dances, the guests clap
-      if (passed(G.settle)) { hero.travel.weight = prince.travel.weight = 0; for (const f of [hero, prince]) if (!f.busy) f.reset(); for (const v of clappers) v.reset(); } // taps start from the first reaction
-    },
-    reset() { story = 0; hero.travel.weight = prince.travel.weight = 0; },
-  };
+  // Watch mode's film (garden-watch.js).
+  const film = createGardenFilm({ hero, prince, clappers, harpist, sound, layout: L, wake: WAKE, meet: MEET, from: PRINCE_FROM });
 
   // The story tap on her (DANCE_CINEMATIC).
   const D = DANCE_MOMENT;
@@ -225,22 +164,21 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   };
   const heroTarget = {
     ...hero,
-    cinematic: () => (moment < 0 && story > G.settle ? DANCE_CINEMATIC : null),
-    onTap() { if (moment < 0 && story > G.settle) moment = 0; hero.onTap(); },
+    cinematic: () => (moment < 0 ? DANCE_CINEMATIC : null),
+    onTap() { if (moment < 0) moment = 0; hero.onTap(); },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [heroTarget, ...things.slice(1), palace.palace].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.garden,
     update(dt) {
       garden.update(dt);
-      opening.update(dt);
       danceMoment.update(dt);
       palace.update(dt);
       updateFireworks(dt);
       notes.update(dt);
       for (const thing of things) thing.update(dt);
     },
-    reset() { queue.length = 0; fireworks.clear(); garden.reset(); palace.reset(); notes.reset(); for (const thing of things) thing.reset(); opening.reset(); danceMoment.reset(); },
-  });
+    reset() { queue.length = 0; fireworks.clear(); garden.reset(); palace.reset(); notes.reset(); for (const thing of things) thing.reset(); danceMoment.reset(); film.reset(); },
+  }), { watch: film });
 }

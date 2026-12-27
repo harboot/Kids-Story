@@ -20,9 +20,10 @@ checkFilms(story, {
   beach: { ground: (x, z) => Math.max(beachHeight(x, z), .3) },
   palace: { ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3) },
   cave: { ground: seaFloorHeight },
+  garden: { ground: () => 0, hero: 'Little Mermaid dancing' },
 }, {
   hero: 'Little Mermaid',
-  characters: ['Little Mermaid', 'Big sister Coral', 'Big sister Pearl', 'Sea witch', 'Prince in the waves', 'Prince on the sand', 'Kind girl'],
+  characters: ['Little Mermaid', 'Big sister Coral', 'Big sister Pearl', 'Sea witch', 'Prince in the waves', 'Prince on the sand', 'Kind girl', 'Little Mermaid dancing', 'Prince in the garden'],
   splashes: { storm: { name: 'Prince in the waves', at: 21 } }, // he hits the water
 });
 

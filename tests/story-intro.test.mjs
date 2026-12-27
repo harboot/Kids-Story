@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { GARDEN_INTRO, GARDEN_LAYOUT, WAKE } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, PARTY_LAYOUT } from '../stories/little-mermaid/party-scene.js';
 import { AIR_INTRO, AIR_LAYOUT } from '../stories/little-mermaid/air-scene.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -66,26 +65,6 @@ test('cinematic data is validated', () => {
   assert.throws(() => validateIntro({ duration: 3, keys: [] }));
   assert.throws(() => validateIntro({ duration: 3, keys: [{ t: 4, look: [0, 0, 0], angle: 0, distance: 1, height: 1 }] }));
   assert.throws(() => validateIntro({ ...DEFAULT_INTRO, endAngle: 1 }), /2π/);
-});
-
-test('scene 8 follows the story: the palace, her waking on the path, the prince coming, the walk into the garden, then her dancing', () => {
-  const L = GARDEN_LAYOUT;
-  const intro = createStoryIntro(GARDEN_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 10, 'starts high, looking at the palace');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { target } = intro.apply(pose);
-    const last = order[order.length - 1];
-    if (!order.length && near(target, WAKE.x, WAKE.z, .3) && target[1] < .6) order.push('wake');
-    if (last === 'wake' && near(target, (WAKE.x - .7) / 2, (WAKE.z - 5.5) / 2, .3)) order.push('prince');
-    if (last === 'prince' && near(target, L.hero.x, L.hero.z, .3) && target[1] > 1.4) order.push('dance');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['wake', 'prince', 'dance']);
-  assert.deepEqual(intro.apply(pose), pose);
 });
 
 test('scene 9 follows the story: the ship of lanterns, the girl coming up on deck, the prince knowing her, their dance, then the Little Mermaid at the rail', () => {
