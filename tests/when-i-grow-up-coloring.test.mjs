@@ -5,6 +5,8 @@ import story from '../stories/when-i-grow-up/index.js';
 import { COLORING_ACTION_EVERY, COLORING_FIRST_ACTION, COLORING_PARTS, createFireTruckColoring } from '../stories/when-i-grow-up/coloring-fire-truck.js';
 import { COLORING_PARTS as TEDDY_PARTS, createTeddyColoring } from '../stories/when-i-grow-up/coloring-teddy.js';
 import { COLORING_PARTS as CAR_PARTS, createPoliceCarColoring } from '../stories/when-i-grow-up/coloring-police-car.js';
+import { COLORING_PARTS as PLANE_PARTS, createPlaneColoring } from '../stories/when-i-grow-up/coloring-plane.js';
+import { COLORING_PARTS as DIGGER_PARTS, createDiggerColoring } from '../stories/when-i-grow-up/coloring-digger.js';
 import { createColoringScreen } from '../core/coloring/coloring-screen.js';
 import { drawPage, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { createPaintedFigure } from '../core/coloring/paint-texture.js';
@@ -14,9 +16,9 @@ import { measureScene } from './helpers/story-checks.mjs';
 const content = createFireTruckColoring({ THREE }), figure = readFigure(THREE, content.figure, content);
 const page = drawPage(figure, content.page.height), painted = createPaintedFigure(THREE, figure, page, COLORING_PARTS.length);
 
-test('When I Grow Up offers a drawing in its first three scenes', () => {
-  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police']);
-  assert.equal(story.scenes[2].id, 'police');
+test('When I Grow Up offers a drawing in its first five scenes', () => {
+  assert.deepEqual(Object.keys(story.coloring), ['firefighter', 'doctor', 'police', 'pilot', 'builder']);
+  assert.deepEqual(story.scenes.slice(0, 5).map(scene => scene.id), Object.keys(story.coloring));
   assert.equal(story.scenes[0].id, 'firefighter');
 });
 
@@ -200,6 +202,81 @@ test('the police car: every part can be painted, and in Play it drives at the cr
   ray.set(at.clone().setZ(at.z + 8), new THREE.Vector3(0, 0, -1));
   assert.equal(content.tap(ray), 'police-car');
   run(8);
+});
+
+/** A drawing with every part big enough to paint, and its Play: set, budget, a clear view and taps. */
+function check(create, parts, { id, set, shadow, smallest, sides, heights, hit }) {
+  const content = create({ THREE }), read = readFigure(THREE, content.figure, content), drawing = drawPage(read, content.page.height);
+  const count = new Map();
+  for (const part of drawing.part) count.set(part, (count.get(part) ?? 0) + 1);
+  parts.forEach((part, i) => assert.ok(count.get(i + 1) > smallest, `${part}: ${count.get(i + 1)}`));
+  assert.ok(drawing.width / drawing.height < 2.1, `${drawing.width} × ${drawing.height}`);
+  const { image } = createPaintedFigure(THREE, read, drawing, parts.length).texture;
+  assert.ok(image.width <= 4096 && image.height <= 4096, `${image.width} × ${image.height}`);
+
+  const scene = new THREE.Scene();
+  scene.add(content.object);
+  const view = content.stage(scene);
+  const run = seconds => { for (let t = 0; t < seconds - 1e-6; t += .05) content.update(.05); scene.updateMatrixWorld(true); };
+  const budget = measureScene(scene);
+  assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
+  assert.ok(scene.getObjectByName(shadow));
+
+  scene.updateMatrixWorld(true);
+  const scenery = [], ray = new THREE.Raycaster(), eye = new THREE.Vector3(), point = new THREE.Vector3(), way = new THREE.Vector3();
+  scene.getObjectByName(set).traverseVisible(node => { if (node.isMesh && !node.isInstancedMesh && node.material.visible) scenery.push(node); });
+  for (const aspect of [.46, 1.78]) for (const angle of [-.5, -.25, 0, .25, .5]) {
+    const far = Math.max(view.height, view.width / aspect) / 2 / Math.tan(view.fov * Math.PI / 360);
+    eye.set(view.target[0] + Math.sin(angle) * far, view.target[1] + view.rise, view.target[2] + Math.cos(angle) * far);
+    for (const side of sides) for (const y of heights) {
+      point.set(view.target[0] + side * Math.cos(angle), y, view.target[2] - side * Math.sin(angle));
+      way.subVectors(point, eye);
+      ray.far = way.length() - .1;
+      ray.set(eye, way.normalize());
+      const [blocked] = ray.intersectObjects(scenery, false);
+      assert.ok(!blocked, `${aspect}/${angle}/${side}/${y}: ${blocked?.object.parent.name} at ${blocked?.point.toArray()}`);
+    }
+  }
+  ray.far = Infinity;
+
+  return { content, scene, run, tap() {
+    const at = scene.getObjectByName(hit).getWorldPosition(new THREE.Vector3());
+    ray.set(at.clone().setZ(at.z + 12), new THREE.Vector3(0, 0, -1));
+    assert.equal(content.tap(ray), id);
+  } };
+}
+
+test('the plane: every part can be painted, and in Play it spins its propeller and hops', () => {
+  const { scene, run, tap } = check(createPlaneColoring, PLANE_PARTS, { id: 'plane', set: 'Coloring airport', shadow: 'Coloring plane shadow', smallest: 2000, sides: [-2, 0, 2], heights: [.6, 1.5, 2.4], hit: 'Plane coloring hit area' });
+  const plane = scene.getObjectByName('Plane'), rotor = scene.getObjectByName('Coloring propeller');
+  assert.equal(scene.getObjectByName('Coloring plane lean').rotation.x, 0, 'level in Play');
+  run(1.5 + 1.5);
+  assert.ok(rotor.rotation.z > 5, 'the engine by itself');
+  run(7 + 7 - 1.5);
+  let high = 0;
+  for (let i = 0; i < 100; i++) { run(.05); high = Math.max(high, plane.position.y); }
+  assert.ok(high > 1, 'and a hop');
+  run(3);
+  assert.ok(Math.abs(plane.position.y) < .001, 'and lands');
+  tap();
+  run(5);
+});
+
+test('the digger: every part can be painted, and in Play it scoops and drives', () => {
+  const { scene, run, tap } = check(createDiggerColoring, DIGGER_PARTS, { id: 'digger', set: 'Coloring building site', shadow: 'Coloring digger shadow', smallest: 2000, sides: [-1.5, 0, 1.5], heights: [.6, 1.4, 2.2], hit: 'Digger coloring hit area' });
+  const digger = scene.getObjectByName('Digger'), boom = scene.getObjectByName('Digger boom');
+  const start = digger.position.clone(), folded = boom.rotation.x;
+  let lifted = 0;
+  for (let i = 0; i < 90; i++) { run(.05); lifted = Math.max(lifted, boom.rotation.x - folded); }
+  assert.ok(lifted > .2, 'it scoops by itself');
+  run(7 + 7 - 4.5);
+  let far = 0;
+  for (let i = 0; i < 100; i++) { run(.05); far = Math.max(far, digger.position.distanceTo(start)); }
+  assert.ok(far > .8, 'and it drives');
+  run(3);
+  assert.ok(digger.position.distanceTo(start) < .01, 'and comes back');
+  tap();
+  run(6);
 });
 
 test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves once', async () => {
