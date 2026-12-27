@@ -6,8 +6,8 @@ import { BLOW_CINEMATIC } from '../stories/three-little-pigs/huff-scene.js';
 import { PUFF_BLOW_CINEMATIC } from '../stories/three-little-pigs/puff-scene.js';
 import { SLAM_CINEMATIC, SLIP_CINEMATIC, chaseGround } from '../stories/three-little-pigs/chase-scene.js';
 import { STAND_CINEMATIC } from '../stories/three-little-pigs/strong-scene.js';
-import { CHIMNEY_INTRO, CLIMB_CINEMATIC } from '../stories/three-little-pigs/chimney-scene.js';
-import { DINNER_INTRO, SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
+import { CLIMB_CINEMATIC } from '../stories/three-little-pigs/chimney-scene.js';
+import { SHARE_CINEMATIC } from '../stories/three-little-pigs/dinner-scene.js';
 import { checkCameraClearance } from './helpers/story-checks.mjs';
 
 // The Three Little Pigs: camera clearance.
@@ -32,10 +32,8 @@ const chase = { ground: chaseGround, reach: 30 }; // up to the brick house
 const slamDoor = { ...chase, plan: SLAM_CINEMATIC }; // scene 7's story tap on the door
 const slip = { ...chase, plan: SLIP_CINEMATIC }; // and on Wolfie
 const stand = { ...bricks, plan: STAND_CINEMATIC }; // scene 8's story tap on the house
-const chimney = { ...bricks, plan: CHIMNEY_INTRO }; // the same house, its front open
 const climb = { ...bricks, plan: CLIMB_CINEMATIC }; // scene 9's story tap on Wolfie
-const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
 const share = { ...bricks, plan: SHARE_CINEMATIC }; // scene 10's story tap on the soup pot
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, podDance, oneMoreRow, bigBlow, puffBlow, slamDoor, slip, stand, chimney, climb, dinner, share })]);
+checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, podDance, oneMoreRow, bigBlow, puffBlow, slamDoor, slip, stand, climb, share })]);

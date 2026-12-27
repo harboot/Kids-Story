@@ -4,7 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/three-little-pigs/index.js';
 import { SOUNDS } from '../stories/three-little-pigs/audio.js';
-import { CHIMNEY_INTRO, CHIMNEY_LAYOUT as C, CHIMNEY_STEPS as S, CLIMB, CLIMB_CINEMATIC, SNEAK_FROM } from '../stories/three-little-pigs/chimney-scene.js';
+import { CHIMNEY_LAYOUT as C, CLIMB, CLIMB_CINEMATIC, SNEAK_FROM } from '../stories/three-little-pigs/chimney-scene.js';
+import { CHIMNEY_FILM, CHIMNEY_STEPS as S } from '../stories/three-little-pigs/chimney-watch.js';
 
 // Scene 9 tells its story (cinematic plan v2, user decision: no ladder, Wolfie is
 // already on the roof): he tiptoes to the chimney, peeks, slides down, Wheee, plop
@@ -26,49 +27,35 @@ const parts = scene => {
 };
 const at = (object, spot, limit) => Math.hypot(object.position.x - spot.x, object.position.z - spot.z) < limit;
 
-test('scene 9 opening: Wolfie tiptoes along the roof, slides down the chimney into the tub, and play starts with him there', () => {
-  const { loader, scene, cues, clear } = build();
+test('scene 9 film: Wolfie tiptoes along the roof and slides down the chimney into the tub', () => {
+  const { loader, scene, cues } = build();
   const { wolfie, inTub } = parts(scene);
-  assert.ok(CHIMNEY_INTRO.duration <= 14 && S.settle <= CHIMNEY_INTRO.duration);
-  run(scene, .2);
+  scene.watch.start();
+  let time = 0;
+  const until = when => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  until(.2);
   assert.ok(at(wolfie.object, SNEAK_FROM, .1) && wolfie.object.position.y > 4, 'up on the roof, away from the chimney');
-  run(scene, S.peek[0]);
+  until(CHIMNEY_FILM.peek + 2);
   assert.ok(at(wolfie.object, C.wolfie, .05), 'by the chimney');
-  run(scene, S.slide + 1 - S.peek[0] - .2);
+  until(S.slide + .8);
   assert.ok(cues().includes(SOUNDS.whee), 'Wheee!');
   assert.ok(!inTub());
-  run(scene, S.foam - S.slide - 1 + .5);
+  until(S.slide + 4);
   assert.ok(inTub(), 'plop, into the soap tub');
-  run(scene, S.settle - S.foam);
-  assert.ok(inTub(), 'play starts with him in the tub');
-  const first = new Set(cues());
   scene.reset();
-  clear();
-  run(scene, .2);
-  assert.ok(at(wolfie.object, SNEAK_FROM, .1), 'a reset (the replay button) plays the opening again');
-  run(scene, S.settle + .5);
-  for (const cue of first) assert.ok(cues().includes(cue), 'with the same sounds');
-  loader.unload();
-});
-
-test('scene 9 opening is calm: no joint, and Wolfie himself on the roof, turns more than 0.13 rad a frame', () => {
-  const { loader, scene } = build();
-  const { wolfie } = parts(scene);
-  const joints = [];
-  wolfie.object.traverse(node => { if (/Shoulder|Elbow|Hip|Knee|spine|chest|head/.test(node.name)) joints.push(node); });
-  scene.update(1 / 60);
-  const last = joints.map(j => j.quaternion.clone());
-  let worst = 0;
-  for (let i = 0; i < (S.settle + .5) * 60; i++) { scene.update(1 / 60); joints.forEach((j, k) => { worst = Math.max(worst, j.quaternion.angleTo(last[k])); last[k].copy(j.quaternion); }); }
-  assert.ok(worst < .13, `worst step ${worst.toFixed(3)}`);
+  assert.ok(at(wolfie.object, C.wolfie, .05) && wolfie.object.position.y > 4, 'after the film he is up on the roof, ready to be tapped');
+  wolfie.onTap({});
+  run(scene, 4);
+  assert.ok(inTub(), 'a tap and down he goes');
   loader.unload();
 });
 
 test('scene 9 story tap: every other tap on Wolfie in the tub he climbs up and slides down again, with a camera moment', () => {
   const { loader, scene, cues, clear } = build();
   const { wolfie, inTub } = parts(scene);
-  assert.equal(wolfie.cinematic(), null, 'not during the opening');
-  run(scene, S.settle + .5);
+  assert.equal(wolfie.cinematic(), null, 'on the roof a tap just sends him down');
+  wolfie.onTap({});
+  run(scene, 4);
   assert.equal(wolfie.cinematic(), CLIMB_CINEMATIC);
   assert.ok(CLIMB_CINEMATIC.fromPose && CLIMB_CINEMATIC.keys.every(k => k.t > 0 && k.t < CLIMB_CINEMATIC.duration));
   wolfie.onTap({});
