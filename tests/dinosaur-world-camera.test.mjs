@@ -39,13 +39,18 @@ for(const index of [0,1,2,3,4,5,6,7,8,9])test('Dinosaur View uses shared single/
     assert.notEqual(scene.directTap,true,'normal Dinosaur View must allow camera focus');
     const shell=readFileSync(new URL('../core/story-shell.js',import.meta.url),'utf8');
     const start=shell.indexOf('  const taps = createTapInteractions');
-    const end=shell.indexOf('\n  for (const name',start);
+    // Extract only the handler registration, not subsequent canvas listeners.
+    // The shell can register more listeners after this closing delimiter.
+    assert.ok(start>=0,'shared tap handlers are present');
+    const closing=shell.indexOf('\n  });',start);
+    assert.ok(closing>start,'shared tap handler registration is complete');
+    const end=closing+'\n  });'.length;
     const focus=createTapFocus(),size={radius:3,distance:10},point=[1,1,2];
-    let reactions=0,entered=0,sceneryPicks=0;
+    let reactions=0,entered=0,sceneryPicks=0,boosts=0;
     const context={
       createTapInteractions:(_three,handlers)=>handlers,THREE:{},canvas:{},view:{camera:{}},
       active:scene,drone:null,savedOrbit:null,focus,focusSize:size,
-      audio:{unlock(){}},intro:{hurry(){},active:false},moment:{active:false},
+      loop:{boost(){boosts++;}},audio:{unlock(){}},intro:{hurry(){},active:false},moment:{active:false},
       reducedMotion:()=>false,enterHumanView:()=>{entered++},
       tapPoint:()=>point,sizeOf:()=>size,focusAmount,
       focusOn:(p,s,action)=>focus.focus(p,action,{amount:focusAmount(s)}),
@@ -55,10 +60,12 @@ for(const index of [0,1,2,3,4,5,6,7,8,9])test('Dinosaur View uses shared single/
     const dino={...scene.tapTargets[0],onTap:()=>{reactions++}};
     const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)focus.update(1/60);};
     handlers.runAction(dino,{});
+    assert.equal(boosts,1,'tap boosts the shared render loop');
     assert.equal(focus.amount,TAP_FOCUS.amount);
     assert.equal(reactions,0);
     run(.2);
     assert.equal(handlers.onDoubleTap(),true);
+    assert.equal(boosts,2,'double tap also boosts rendering');
     assert.equal(focus.amount,TAP_FOCUS.double);
     run(1);
     assert.equal(reactions,1,'double tap does not play the next action');
@@ -66,6 +73,7 @@ for(const index of [0,1,2,3,4,5,6,7,8,9])test('Dinosaur View uses shared single/
     assert.equal(focus.active,false);
     handlers.onMiss({bounds:{},x:1,y:1});
     assert.equal(sceneryPicks,1);
+    assert.equal(boosts,3,'scenery tap boosts rendering');
     assert.equal(focus.amount,.3);
     assert.equal(handlers.onDoubleTap(),true);
     assert.equal(focus.amount,.5);
