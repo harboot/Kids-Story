@@ -1,7 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
-import { createPatternGround, waves } from '../../core/terrain.js';
+import { createPatternGround } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
+import { createFlowerGarden } from './flower-garden.js';
 const TAU=Math.PI*2;
 
 export function gardenGround(x,z) {
@@ -13,8 +14,8 @@ export function createRoyalGarden(THREE,scene,kit){
   const {mesh,box,round,facet,matte}=kit;
   const stone=matte(0xe4cfaa),trim=matte(0xf5e3c2),roof=matte(0x376c75),dark=matte(0x425065),gold=matte(0xe1b477);
   scene.add(createPatternGround(THREE,{size:220,segments:104,tint(x,z,h){
-    const r=Math.hypot(x,z), path=Math.abs(x)<1.22||Math.abs(z)<1.15||Math.abs(r-5.3)<.65;
-    return path&&r<17 ? (h>.5?0xd7c7a5:0xe1d0b0): [0x8ebc73,0x99c77b,0x85ae71,0x94bb77][Math.floor(h*4)];
+    const palette=Math.hypot(x,z)<15?[0x8fb86f,0x92bb72,0x95bd74,0x8eb86e]:[0x8ebc73,0x99c77b,0x85ae71,0x94bb77];
+    return palette[Math.floor(h*4)];
   }}));
   const castle=addGroup(THREE,scene,'Royal castle',0,0,-19);
   const cylinder=new THREE.CylinderGeometry(1,1,1,12);
@@ -52,20 +53,7 @@ export function createRoyalGarden(THREE,scene,kit){
   for(let i=0;i<72;i++){const a=i*2.399963, r=15+((i*13)%40);const x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<11&&z<-11&&z>-26)continue;tree(x,z,1.8+(i%5)*.32);}
   for(let i=0;i<24;i++){const a=i/24*TAU;const r=68+i%3*9;mesh(round,matte([0x81a99a,0x90b7a2,0x7da795][i%3]),Math.cos(a)*r,2,Math.sin(a)*r,12+i%4*3,8+i%5*2,12+i%3*5);}
   for(let i=0;i<10;i++){const a=i/10*TAU;const g=addGroup(THREE,scene,'Cloud',Math.cos(a)*44,18+i%3*3,Math.sin(a)*44);for(let j=0;j<4;j++)mesh(round,matte(0xf8f5e9),(j-1.5)*1.6,Math.sin(j)*.4,0,2.1,1.05,1.25,g);}
-  // Symmetric flower beds with low hedges and short rose standards; open sightlines.
-  const flowers=[0xe8949c,0xf3d38a,0xf5ece2,0xb47fc1];
-  for(const sx of [-1,1])for(const sz of [-1,1]){
-    const bed=addGroup(THREE,scene,'Rose bed',sx*6.8,0,sz*3.5);
-    mesh(box,matte(0x9d7758),0,.045,0,2.5,.09,3.55,bed);
-    for(const x of [-1.25,1.25])mesh(box,stone,x,.13,0,.18,.24,3.65,bed);
-    for(const z of [-1.78,1.78])mesh(box,stone,0,.13,z,2.65,.24,.17,bed);
-    for(let i=0;i<24;i++){
-      const x=(i%4-1.5)*.57,z=(Math.floor(i/4)-2.5)*.53,h=.36+.09*(i%3);
-      mesh(cylinder,matte(0x548c4b),x,h*.5,z,.025,h,.025,bed);
-      mesh(facet,matte(0x6da44f),x+.07,h*.55,z,.16,.06,.1,bed);
-      mesh(round,matte(flowers[(i+sx+sz+4)%4]),x,h,z,.16,.13,.16,bed);
-    }
-  }
+  createFlowerGarden(THREE,scene,kit);
   for(const x of [-10,10])for(const z of [-7,0,7])tree(x,z,2.35);
   // Stone benches and ornamental lanterns in the middle ground.
   for(const x of [-9,9])for(const z of [-3,4]){

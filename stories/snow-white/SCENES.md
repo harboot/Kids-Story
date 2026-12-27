@@ -7,12 +7,15 @@
 ## Tokoh
 - `characters.js`: Snow White memakai rig Universal Humanoid, gaun merah anggur dengan bordir emas, mahkota kecil, rambut panjang hitam; dipakai ulang di scene berikutnya.
 - `animals.js`: kelinci dan burung dengan kelompok bagian tubuh animasi tersendiri.
+- `royal-staff.js`: dua pelayan membawa keranjang, dua tukang kebun membawa penyiram dan dua pengawal berperisai; masing-masing rig Universal Humanoid.
 ## Modul bersama
 - `garden.js`: istana, taman, air mancur dan fungsi ketinggian untuk kamera.
 - `music.js` skor instrumental asli melalui engine yang sudah ada; `audio.js` efek suara.
 ## Scene
 ### Scene 1: The Princess of the Kingdom (`royal-garden`)
 - Air mancur menggerakkan instance tetesan secara kontinu; bagian bergerak perlu tetap bernama.
+- `flower-garden.js` membuat parterre bunga, jalur batu, dan pot dalam batch instance per geometri. Jaga jalur dan pusat kamera bebas. Staf berjalan atau bekerja di pinggir petak; pengawal tetap di pintu masuk taman (pengguna 2026-12-27).
+- Scene memakai `mergeColoredParts` tanpa penggabungan bagian wajah; pertahankan pengujian warna, animasi dan anggaran mesh.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
