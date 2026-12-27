@@ -6,13 +6,16 @@ import {GARDEN_POSE,GARDEN_INTRO,GARDEN_CINEMATIC,gardenGround} from '../stories
 import {MIRROR_POSE,MIRROR_INTRO,MIRROR_REPLAY,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
 import {FOREST_POSE,FOREST_INTRO,FOREST_REPLAY,forestGround} from '../stories/snow-white/huntsman-scene.js';
 import {COTTAGE_POSE,COTTAGE_INTRO,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
+import {MINE_POSE,MINE_INTRO,MINE_REPLAY,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
+import {DWARFS} from '../stories/snow-white/dwarfs.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen','huntsman':'snow-white','little-cottage':'snow-white'},scenery:/^(fountain|magic-mirror|fireplace|forest-log|cottage-door|bed-\d+|dining-table|cottage-hearth|broom)$/,retap:true});
+checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen','huntsman':'snow-white','little-cottage':'snow-white'},scenery:/^(fountain|magic-mirror|fireplace|forest-log|cottage-door|bed-\d+|dining-table|cottage-hearth|broom|oak-crystals|flint-crystals|moss-crystals|sorting-bench|mine-cart)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
-checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror opening',plan:MIRROR_INTRO,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest opening',plan:FOREST_INTRO,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage opening',plan:COTTAGE_INTRO,ground:cottageGround,pose:COTTAGE_POSE,reach:24},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18}]);
+checkColorMerge(story,'seven-dwarfs');
+checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror opening',plan:MIRROR_INTRO,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest opening',plan:FOREST_INTRO,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage opening',plan:COTTAGE_INTRO,ground:cottageGround,pose:COTTAGE_POSE,reach:24},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine opening",plan:MINE_INTRO,ground:mineGround,pose:MINE_POSE,reach:24},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18}]);
 test('the princess walks and greets her friends, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -107,4 +110,32 @@ test('Snow White enters the cottage, sweeps, then rests; seven beds and seven ch
  const table=scene.tapTargets.find(t=>t.id==='dining-table');table.onTap({});frame(.85);assert.ok(Array.from({length:7},(_,i)=>find('Dwarf mug '+(i+1))).some(cup=>cup.position.y>1.03));
  const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(dust.visible);frame(4);assert.ok(!dust.visible);
  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));loader.unload();
+});
+
+test('seven distinct dwarfs work at the crystal mine, cart rolls and tap reactions replay',()=>{
+ const {scene,loader}=buildScene(story.load().sceneFactories,4),find=name=>scene.scene.getObjectByName(name);
+ const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+ assert.equal(new Set(DWARFS.map(d=>d.coat)).size,7);
+ assert.equal(new Set(DWARFS.map(d=>d.role)).size,7);
+ for(const d of DWARFS){
+   assert.ok(find(d.name)&&find(d.name+' mining tool')&&find(d.id+' mine shadow'));
+   assert.ok(scene.tapTargets.some(t=>t.id===d.id));
+ }
+ assert.ok(find('Crystal mine entrance')&&find('Tunnel crystal veins').count>=30);
+ assert.ok(find('Valley pine trunks').count>=100);
+ const cart=find('Crystal mine cart'),wheel=find('Cart wheel'),spark=find('oak-crystals sparks'),oak=find('Oak'),joint=oak.getObjectByName('rightShoulder');
+ const initial=joint.quaternion.clone();
+ frame(2.6);assert.ok(joint.quaternion.angleTo(initial)>.1);assert.ok(spark.visible);
+ frame(4.2);assert.ok(cart.position.z>0);assert.ok(Math.abs(wheel.rotation.x)>1);
+ frame(7.8);
+ assert.ok(Math.abs(cart.position.z+.9)<.08);
+ DWARFS.forEach((d,i)=>assert.ok(Math.abs(find(d.name).rotation.y-MINE_CAST[i].yaw)<.01));
+ const target=scene.tapTargets.find(t=>t.id==='mine-cart');assert.ok(target.cinematic());target.onTap({});frame(2);
+ assert.ok(cart.position.z>0);frame(6);assert.equal(target.cinematic(),null);
+ scene.tapTargets.find(t=>t.id==='oak-crystals').onTap({});frame(.7);assert.ok(spark.visible);
+ scene.reset();assert.equal(cart.position.z,-.9);assert.ok(!spark.visible);
+ const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+ assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+ assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+ loader.unload();
 });

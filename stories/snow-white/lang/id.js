@@ -18,5 +18,9 @@ export default {
       title: 'Pondok Kecil',
       text: 'Menjelang malam, Putri Salju berjalan di hutan dan menemukan sebuah pondok kecil. Di dalamnya ada tujuh kursi kecil dan tujuh tempat tidur. Ia merapikan ruangan lalu beristirahat, bersyukur telah menemukan tempat berlindung.',
     },
+    'seven-dwarfs': {
+      title: 'Tujuh Kurcaci',
+      text: 'Pondok kecil itu adalah milik tujuh kurcaci yang bekerja bersama di tambang kristal yang indah. Mereka menggali, memilah permata berkilau, dan mengisi gerobak tambang. Saat jam kerja berakhir, mereka bersiap pulang tanpa mengetahui kejutan yang menanti.',
+    },
   },
 };
