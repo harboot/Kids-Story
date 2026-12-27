@@ -37,6 +37,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   width: max-content; max-width: min(720px, calc(100% - 28px)); margin: 0; padding: 10px 18px; border-radius: 18px; text-align: center;
   background: #06263dcc; color: #fff; font-size: clamp(16px, 2.2vw, 22px); line-height: 1.4; pointer-events: none; }
 #watch-caption:empty, #watch-caption[hidden] { display: none; }
+/* The soft cut of a film: under the buttons and the subtitles. */
+#watch-shade { position: absolute; inset: 0; background: #06263d; pointer-events: none; z-index: 0; }
+.hud-top, #watch-caption { z-index: 1; }
+#story:not([data-state="playing"]) #watch-shade { display: none; }
 /* Portrait: the top row is full, so the Watch button stands under it. */
 @media (orientation: portrait) {
   #watch-story { position: absolute; top: calc(70px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); }
