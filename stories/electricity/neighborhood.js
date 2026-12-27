@@ -1,11 +1,11 @@
 import { createOutside, wallWithHoles } from '../../core/outside.js';
 import { addGroup } from '../../core/geometry.js';
 
-export function createNeighborhood(THREE, scene, kit) {
+export function createNeighborhood(THREE, scene, kit, { daylight=false }={}) {
   const out = createOutside(THREE,scene,kit.shapes,{
-    sky:{below:0x243957,horizon:0xf2ac82,above:0x566eaa},
+    sky:daylight?{below:0x91aeb2,horizon:0xe5eece,above:0x72b8e4}:{below:0x243957,horizon:0xf2ac82,above:0x566eaa},
     tints:[0x688d65,0x758e5d,0x72996c], edge:0x718476,
-    tone:{color:0x526c99,amount:.22},
+    tone:daylight?{color:0xbce2c6,amount:.08}:{color:0x526c99,amount:.22},
   });
   out.own.box(0x647284,0,.025,-10,150,.05,4.5);
   out.own.box(0xbec0b0,0,.07,-7,150,.13,1.3);
@@ -19,14 +19,14 @@ export function createNeighborhood(THREE, scene, kit) {
   for(let i=0;i<10;i++) out.block(-38+i*8,-35,5,5+(i%4)*2.5,0x8798b0,0xffcf9a);
   out.trees(150,14,64,[0x4f8866,0x699d70,0x497a65],(x,z)=> Math.abs(z+10)>4 && Math.abs(z+17)>3 && Math.abs(z-17)>3);
   out.hills([0x697e91,0x7e8e9a],24,7);
-  out.clouds(0xffd8be,12);
+  out.clouds(daylight?0xfff4e5:0xffd8be,12);
   for(let i=0;i<7;i++) out.car((i-3)*10,-10.3,Math.PI/2,[0xe06a4b,0x75bac6,0xe6ce79][i%3]);
   // A row of glowing streetlamps in the middle layer, not the family's outage.
   for(let i=-4;i<=4;i++){
     const x=i*12+2;
     out.own.pipe(0x41566c,x,1.8,-7.5,.07,.11,3.6,8);
     out.own.box(0x41566c,x,3.6,-7.7,.1,.1,.65);
-    out.raw.ball(0xffdc87,x,3.52,-8,.22,.12,.22);
+    out.raw.ball(daylight?0xb5c4c4:0xffdc87,x,3.52,-8,.22,.12,.22);
   }
 }
 

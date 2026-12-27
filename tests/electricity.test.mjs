@@ -10,6 +10,9 @@ import { GENERATOR_INTRO,GENERATOR_POSE,GENERATOR_STEPS,GENERATOR_CINEMATIC,gene
 import { GRID_INTRO,GRID_POSE,GRID_STEPS,GRID_CINEMATIC,gridGround } from '../stories/electricity/grid-scene.js';
 import { TOWN_INTRO,TOWN_POSE,TOWN_STEPS,TOWN_CINEMATIC,townGround } from '../stories/electricity/town-scene.js';
 import { HOUSE_INTRO,HOUSE_POSE,HOUSE_STEPS,HOUSE_CINEMATIC,houseGround } from '../stories/electricity/house-scene.js';
+import { SAVING_INTRO,SAVING_POSE,SAVING_CINEMATIC,savingGround } from '../stories/electricity/saving-scene.js';
+import { SAVING_STEPS } from '../stories/electricity/saving-model.js';
+import { createSavingAR } from '../stories/electricity/ar-saving.js';
 import { createHouseAR } from '../stories/electricity/ar-house.js';
 import { createTownAR } from '../stories/electricity/ar-town.js';
 import { createGridAR } from '../stories/electricity/ar-grid.js';
@@ -23,7 +26,7 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain|home-meter|home-computer|home-desk-lamp|home-fridge|home-microwave|home-washer)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain|home-meter|home-computer|home-desk-lamp|home-fridge|home-microwave|home-washer|saving-curtains|saving-display)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
   {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
@@ -44,6 +47,8 @@ checkCameraClearance(story.id,[
   {name:'town demonstration',plan:TOWN_CINEMATIC,ground:townGround,pose:TOWN_POSE},
   {name:'home appliances opening',plan:HOUSE_INTRO,ground:houseGround,pose:HOUSE_POSE,reach:42},
   {name:'home appliances demonstration',plan:HOUSE_CINEMATIC,ground:houseGround,pose:HOUSE_POSE,reach:42},
+  {name:'energy saving opening',plan:SAVING_INTRO,ground:savingGround,pose:SAVING_POSE},
+  {name:'energy saving demonstration',plan:SAVING_CINEMATIC,ground:savingGround,pose:SAVING_POSE},
 ]);
 
 test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
@@ -514,4 +519,50 @@ test('Scene 9 AR: working appliances, floor shadow and reduced motion',()=>{
   const calm=createHouseAR({THREE,reducedMotion:()=>true});calm.update(1);
   assert.equal(calm.object.getObjectByName('Washing drum').rotation.z,0);
   assert.ok(calm.object.getObjectByName('Home meter display').material.emissiveIntensity>1);
+});
+
+
+test('Scene 10: daylight, persistent appliance switches, demand display and replay',()=>{
+  const {loader,scene}=buildScene(story.load().sceneFactories,9);
+  const find=name=>scene.scene.getObjectByName(name),run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const lamp=find('Room lamp light'),screen=find('Television picture'),rotor=find('Fan rotor'),curtain=find('Curtain panel'),meter=id=>find('Usage indicator '+id).material.emissiveIntensity;
+  for(let replay=0;replay<2;replay++){
+    scene.reset();run(1);
+    assert.ok(lamp.intensity>10&&screen.visible&&meter('fan')>1);
+    assert.equal(curtain.scale.x,1);
+    run(2);assert.ok(curtain.scale.x<.4);assert.ok(lamp.intensity>10);
+    run(2);assert.equal(lamp.intensity,0);assert.ok(screen.visible);assert.equal(meter('lamp'),0);
+    run(2);assert.equal(screen.visible,false);assert.ok(meter('fan')>1);
+    run(SAVING_STEPS.settle-7+.2);
+    assert.equal(meter('fan'),0);assert.ok(find('Energy saving leaf indicator').material.emissiveIntensity>1.5);
+    const phase=rotor.rotation.z;run(.4);assert.equal(rotor.rotation.z,phase);
+  }
+  const tap=id=>scene.tapTargets.find(t=>t.id===id).onTap({});
+  tap('lamp');run(4);assert.ok(lamp.intensity>10&&meter('lamp')>1);
+  tap('lamp');run(4);assert.equal(lamp.intensity,0);
+  tap('fan');run(3);const phase=rotor.rotation.z;run(.2);assert.notEqual(rotor.rotation.z,phase);
+  tap('fan');run(3);assert.equal(meter('fan'),0);
+  tap('saving-curtains');run(2);assert.equal(curtain.scale.x,1);
+  tap('saving-curtains');run(2);assert.ok(curtain.scale.x<.4);
+  const hero=scene.tapTargets.find(t=>t.id==='niko');
+  assert.equal(hero.cinematic(),SAVING_CINEMATIC);hero.onTap({});run(1);assert.ok(lamp.intensity>10);
+  run(11);assert.equal(lamp.intensity,0);
+  scene.reset();run(7);tap('tv');run(7);assert.equal(screen.visible,true); // opening taps persist
+  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
+  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
+  assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+test('Scene 10 AR: automatic energy saving cycle and reduced motion',()=>{
+  const {object,update}=createSavingAR({THREE});
+  const find=name=>object.getObjectByName(name),run=seconds=>{for(let i=0;i<seconds*60;i++)update(1/60);};
+  run(1);assert.notEqual(find('Fan rotor').rotation.z,0);assert.ok(find('Television picture').visible);
+  run(11);assert.equal(find('Television picture').visible,false);assert.ok(find('Curtain panel').scale.x<.4);
+  assert.ok(find('Energy saving leaf indicator').material.emissiveIntensity>1.5);
+  assert.ok(find('AR saving energy shadow'));
+  const bounds=new THREE.Box3().setFromObject(object,true);assert.ok(bounds.max.y<.5&&bounds.min.y>=-.01);
+  run(5);assert.ok(find('Television picture').visible);
+  const calm=createSavingAR({THREE,reducedMotion:()=>true});calm.update(1);
+  assert.equal(calm.object.getObjectByName('Fan rotor').rotation.z,0);
+  assert.ok(calm.object.getObjectByName('Energy saving leaf indicator').material.emissiveIntensity>1.5);
 });
