@@ -15,7 +15,10 @@
 - Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
 ### Scene 2: Lost in the Forest (`lost-in-the-forest`)
 - `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus.
+### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
+- `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
+- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 3–10 dan penutup.
+- Scene 4–10 dan penutup.
