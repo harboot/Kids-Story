@@ -7,7 +7,7 @@ import { SHORE_CINEMATIC, BEACH_POSE } from '../stories/little-mermaid/beach-sce
 import { beachHeight } from '../stories/little-mermaid/beach.js';
 import { PALACE_CINEMATIC, PALACE_LAYOUT, PALACE_POSE } from '../stories/little-mermaid/palace-scene.js';
 import { VOICE_CINEMATIC, WITCH_POSE } from '../stories/little-mermaid/witch-scene.js';
-import { DANCE_CINEMATIC, GARDEN_INTRO, GARDEN_POSE } from '../stories/little-mermaid/garden-scene.js';
+import { DANCE_CINEMATIC, GARDEN_POSE } from '../stories/little-mermaid/garden-scene.js';
 import { PARTY_INTRO, WISH_CINEMATIC, PARTY_POSE } from '../stories/little-mermaid/party-scene.js';
 import { DECK, SEA_LEVEL } from '../stories/little-mermaid/party.js';
 import { AIR_INTRO, AIR_LAYOUT, FOAM_CINEMATIC, AIR_POSE } from '../stories/little-mermaid/air-scene.js';
@@ -28,7 +28,6 @@ const rescueMoment = { plan: RESCUE_CINEMATIC, pose: STORM_POSE, ground: () => 1
 const shoreMoment = { plan: SHORE_CINEMATIC, pose: BEACH_POSE, ground: (x, z) => Math.max(beachHeight(x, z), .3), reach: 30 }; // above the sand and the morning sea
 const palaceMoment = { plan: PALACE_CINEMATIC, pose: PALACE_POSE, ground: (x, z) => Math.max(beachHeight(x, z, PALACE_LAYOUT.shore, 1), .3), reach: 30 };
 const danceMoment = { plan: DANCE_CINEMATIC, pose: GARDEN_POSE, ground: () => 0, reach: 30 };
-const garden = { plan: GARDEN_INTRO, pose: GARDEN_POSE, ground: (x, z) => (Math.abs(x) < 12 && z < -16 ? 7 : 0), reach: 30 }; // the lawn, and the great palace far back
 const partyGround = (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3);
 const wishMoment = { plan: WISH_CINEMATIC, pose: PARTY_POSE, ground: partyGround, reach: 30 };
 const party = { plan: PARTY_INTRO, pose: PARTY_POSE, ground: (x, z) => (x < -2.4 && x > -7.6 && Math.abs(z) < 3 ? DECK + 4.2 : Math.abs(x) < 9.5 && Math.abs(z) < 3.3 ? DECK + .7 : SEA_LEVEL + .3), reach: 30 }; // deck, tent, sea
@@ -37,7 +36,7 @@ const foamMoment = { plan: FOAM_CINEMATIC, pose: AIR_POSE, ground: (x, z) => (Ma
 const air = { plan: AIR_INTRO, pose: AIR_POSE, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('little-mermaid', [...floorScenes, ...named({ princeMoment, rescueMoment, shoreMoment, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment })]);
+checkCameraClearance('little-mermaid', [...floorScenes, ...named({ princeMoment, rescueMoment, shoreMoment, palaceMoment, danceMoment, party, wishMoment, air, foamMoment })]);
 
 test('little-mermaid: the play camera is 30% closer than the standard story pose in every scene', () => {
   const authored = { garden: { target: [0, 1.6, 0] }, air: { position: [0, 4.8, 10.5], target: [0, 1.8, 0] } };

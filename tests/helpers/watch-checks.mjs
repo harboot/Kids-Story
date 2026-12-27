@@ -15,12 +15,12 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
   const factories = story.load().sceneFactories;
   const build = id => buildScene(factories, factories.findIndex(entry => entry.id === id));
 
-  for (const [id, { ground }] of Object.entries(films)) {
+  for (const [id, { ground, hero: own = heroName }] of Object.entries(films)) {
     test(`${id}: no opening cinematic; the film is calm, clear of the ground and plays twice the same`, () => {
       const { loader, scene } = build(id);
       assert.equal(scene.config.intro, undefined);
       const { shots, duration } = scene.watch;
-      const hero = scene.scene.getObjectByName(heroName);
+      const hero = scene.scene.getObjectByName(own);
       for (let i = 0; i < 60; i++) scene.update(1 / 60);
       const still = hero.position.clone();
       for (let round = 0; round < 2; round++) {
