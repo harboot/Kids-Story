@@ -148,3 +148,7 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
   gambar (sayap terlihat), baling-baling buatan sendiri, kaca depan dilepas. Mainkan: bandara scene 4; mesin, lambaian, lompatan.
 - `coloring-digger.js`: scene 5 (`coloring.builder`, user 2026-12-27: "lalu eskavator"). 13 bagian; gundukan tanah tidak
   digambar. Mainkan: lokasi proyek scene 5; menggali, lambaian, maju-mundur.
+- `coloring-robot.js`: scene 6 (`coloring['it-engineer']`, user 2026-12-27: "lanjut robot dan pizza"). 14 bagian; mata dan mulut
+  tidak diwarnai. Mainkan: lab scene 6; menari, berputar, disoraki.
+- `coloring-pizza.js`: scene 7 (`coloring.chef`). 9 bagian, dilihat dari atas; topping dibuat sendiri karena topping `pizza.js`
+  instanced. Mainkan: di meja dapur scene 7; berputar, dilempar, disoraki.
