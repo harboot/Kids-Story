@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { createStoryIntro, DEFAULT_INTRO, validateIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { SPLASH, STORM_INTRO, STORM_LAYOUT } from '../stories/little-mermaid/storm-scene.js';
 import { BEACH_INTRO, BEACH_LAYOUT } from '../stories/little-mermaid/beach-scene.js';
 import { BALCONY, PALACE_INTRO, PALACE_LAYOUT } from '../stories/little-mermaid/palace-scene.js';
 import { WITCH_INTRO, WITCH_LAYOUT } from '../stories/little-mermaid/witch-scene.js';
@@ -35,25 +34,6 @@ test('the default cinematic keeps the camera above the floor, inside the scene, 
   for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(DEFAULT_INTRO, seaFloorHeight, 21, scale);
 });
 
-test('scene 4 follows the story: the storm clouds, the ship, the prince falling into the sea, then the Little Mermaid carrying him', () => {
-  const L = STORM_LAYOUT;
-  const intro = createStoryIntro(STORM_INTRO);
-  assert.equal(intro.duration, 12);
-  intro.play();
-  assert.ok(intro.apply(pose).position[1] > 11, 'starts up among the clouds');
-  const order = [];
-  const near = (p, x, z, limit) => Math.hypot(p[0] - x, p[2] - z) < limit;
-  for (let frame = 0; frame <= 12 * 60; frame++) {
-    const { position, target } = intro.apply(pose);
-    if (frame > 60 && !order.includes('ship') && near(target, L.ship.x, L.ship.z, 1.6) && position[1] < 5) order.push('ship');
-    if (order.includes('ship') && !order.includes('fall') && near(target, SPLASH.x, SPLASH.z, 1)) order.push('fall');
-    if (order.includes('fall') && !order.includes('carry') && frame > 9 * 60 && position[1] < 3.5) order.push('carry');
-    intro.update(1 / 60);
-  }
-  assert.deepEqual(order, ['ship', 'fall', 'carry']);
-  assert.deepEqual(intro.apply(pose), pose);
-});
-
 test('scene 10 follows the story: the sunrise, the sisters saying goodbye, the foam rising, her appearing among the clouds, then the clouds and spirits', () => {
   const intro = createStoryIntro(AIR_INTRO);
   assert.equal(intro.duration, 14);
@@ -73,7 +53,7 @@ test('scene 10 follows the story: the sunrise, the sisters saying goodbye, the f
 });
 
 test('a tap or drag hurries the cinematic to a smooth finish; replay restarts it', () => {
-  const intro = createStoryIntro(STORM_INTRO);
+  const intro = createStoryIntro(AIR_INTRO);
   intro.play();
   run(intro, 1);
   intro.hurry();

@@ -10,6 +10,7 @@ import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { playPose, stayBefore } from './camera.js';
+import { createStormFilm, STORM_STEPS } from './storm-watch.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'storm');
 const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
@@ -43,37 +44,11 @@ export const DRIFT = Object.freeze({ x: L.prince.x - 2.5, z: L.prince.z - 1.5 })
 // She carries him in front of her, his head on her shoulder: this far behind him.
 const CARRY_GAP = 1.2;
 
-// The opening's story actions, in step with the camera: lightning, the tall waves
-// heel the ship over, the prince slips from the rail and falls into the sea, the
-// Little Mermaid darts to him, holds him tight and swims with him away from the
-// ship, then lets him float on the calmer swell where she can watch over him.
-export const STORM_STEPS = Object.freeze({
-  lightning: [.3, 5.2], waves: 1.6, heel: 2, fall: [3.4, 4.6],
-  dart: [5.8, 7.6], hug: [7.6, 8.4], carry: [8.4, 10.8], home: [10.8, 12], settle: 12.3,
-});
 // The story tap on her: a big wave washes the prince away from his spot; she darts
 // after him, catches him and carries him back, the camera beside them.
 export const RESCUE_MOMENT = Object.freeze({ slip: [.5, 2], dart: [1.4, 3.2], hug: [3.2, 3.9], carry: [3.9, 6.2], home: [6.2, 7.4] });
 
 export const STORM_POSE = playPose();
-
-/**
- * The 12-second opening cinematic follows the story text: among the storm clouds
- * above the heeling ship ("Suddenly a storm came"), down to the prince at the rail,
- * following him into the sea, low over the tall waves as the Little Mermaid darts
- * to him, close as she holds him tight, then alongside them as she swims him away.
- */
-export const STORM_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [L.ship.x, 3, L.ship.z], angle: .5, distance: 7, height: 11 },
-    { t: 2.2, look: [L.ship.x + .1, 2.2, L.ship.z + 1.2], angle: .9, distance: 5.5, height: 1.6 },
-    { t: 4.3, look: [SPLASH.x, .8, SPLASH.z], angle: .45, distance: 5.2, height: 2 },
-    { t: 6.4, look: [.3, .9, -2], angle: 1.5, distance: 6.5, height: 2 },
-    { t: 8.2, look: [SPLASH.x - .3, 1, SPLASH.z - .5], angle: 1.2, distance: 3.8, height: 1.7 },
-    { t: 10.2, look: [-.5, 1, -2.2], angle: 1.8, distance: 4.4, height: 1.7 },
-  ]),
-});
 
 // The story tap's camera: beside the prince as the wave takes him, close as she
 // catches him, alongside them on the way back, then both home again.
@@ -87,7 +62,7 @@ export const RESCUE_CINEMATIC = Object.freeze({
   ]),
 });
 
-// One rescue (opening or story tap): she darts from her spot to just behind the
+// One rescue (film or story tap): she darts from her spot to just behind the
 // prince at the start of `carry` (a path for him), holds him, carries him along it
 // to his spot in the waves, lets him go and swims back to her own spot.
 function createRescue(steps, carryPoints) {
@@ -137,7 +112,7 @@ function createRescue(steps, carryPoints) {
 // deck), prince and Little Mermaid (who now carries him).
 export function createStormScene({ THREE, scene, audio, reducedMotion = () => false }) {
   // The camera stays in front of the ship as it turns.
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STORM_INTRO, ...STORM_POSE, orbitGround: stayBefore(L.ship.yaw + Math.PI, 6.6) });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...STORM_POSE, orbitGround: stayBefore(L.ship.yaw + Math.PI, 6.6) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: STORM.zenith, fog: [16, 55], fogColor: STORM.fog,
@@ -155,40 +130,11 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   const debris = createDebris(context, { keepOut: [{ ...L.hero, r: 2.2 }, { ...L.ship, r: 4 }, ...L.planks.map(p => ({ ...p, r: 1.4 }))] });
   let time = 0;
   const clouds = sea.tapTargets.find(target => target.id === 'clouds'), waves = sea.tapTargets.find(target => target.id === 'waves');
-  const rail = new THREE.Vector3();
   const princeHome = [L.prince.x, L.prince.z];
 
-  // The opening: what the story text says happens, as the camera flies in.
-  const S = STORM_STEPS;
-  const openingRescue = createRescue(S, [[SPLASH.x, SPLASH.z], [.2, -2.3], princeHome]);
-  let story = 0;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle;
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      for (const when of S.lightning) if (passed(when)) clouds.onTap({});
-      if (passed(S.waves)) waves.onTap({});
-      if (passed(S.heel)) ship.ship.onTap(); // a tall wave heels the ship right over
-      if (passed(S.hug[0])) sound('hug');
-      if (story < S.settle) {
-        const p = prince.travel, at = openingRescue.carryStart;
-        if (story < S.carry[0]) {
-          // On the deck at the rail, then over the side and into the sea, then afloat.
-          ship.deckPoint(...RAIL, rail);
-          const u = span(story, S.fall), e = smooth(u), water = sea.height(SPLASH.x, SPLASH.z) * .9;
-          p.weight = 1; p.float = u >= 1; p.lie = e; p.flail = Math.sin(Math.PI * u);
-          p.position.set(rail.x + (SPLASH.x - rail.x) * e, rail.y + (water - rail.y) * u + 1.6 * u * (1 - u), rail.z + (SPLASH.z - rail.z) * e);
-          p.yaw = turnTo(L.ship.yaw, at.yaw, e);
-        }
-        openingRescue.apply(story, hero, prince, sea);
-      }
-      if (passed(S.fall[1])) { sea.splash.emit({ x: SPLASH.x, y: .2, z: SPLASH.z }, { amount: 16, speed: 2.4, spread: .6 }); sound('plank'); }
-      if (passed(S.settle)) { prince.travel.weight = 0; hero.reset(); ship.reset(); } // taps start from the first reaction
-    },
-    reset() { story = 0; hero.travel.weight = hero.travel.swim = hero.travel.hold = 0; prince.travel.weight = 0; },
-  };
+  // Watch mode's film (storm-watch.js).
+  const film = createStormFilm({ hero, prince, ship, sea, sound, clouds, waves, rail: RAIL, splash: SPLASH, layout: L,
+    rescue: createRescue(STORM_STEPS, [[SPLASH.x, SPLASH.z], [.2, -2.3], princeHome]) });
 
   // The story tap on her (RESCUE_CINEMATIC).
   const R = RESCUE_MOMENT;
@@ -213,11 +159,11 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   };
   const heroTarget = {
     ...hero,
-    cinematic: () => (moment < 0 && story > S.settle ? RESCUE_CINEMATIC : null),
-    onTap() { if (moment < 0 && story > S.settle) { moment = 0; return; } hero.onTap(); },
+    cinematic: () => (moment < 0 ? RESCUE_CINEMATIC : null),
+    onTap() { if (moment < 0) { moment = 0; return; } hero.onTap(); },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [heroTarget, prince, ship.ship, ...planks]
       .map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))
       .concat(sea.tapTargets),
@@ -226,13 +172,12 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
       time += dt;
       sea.update(dt);
       ship.update(dt, time);
-      opening.update(dt);
       rescueMoment.update(dt);
       hero.update(dt, time);
       prince.update(dt, time);
       for (const plank of planks) plank.update(dt, time);
       debris.update(dt);
     },
-    reset() { time = 0; sea.reset(); ship.reset(); hero.reset(); prince.reset(); for (const plank of planks) plank.reset(); opening.reset(); rescueMoment.reset(); },
-  });
+    reset() { time = 0; sea.reset(); ship.reset(); hero.reset(); prince.reset(); for (const plank of planks) plank.reset(); rescueMoment.reset(); film.reset(); },
+  }), { watch: film });
 }

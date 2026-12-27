@@ -7,8 +7,8 @@ import { buildScene } from './helpers/story-checks.mjs';
 
 // Watch mode (core/story-watch.js): the films that replace the opening cinematics.
 const factories = story.load().sceneFactories;
-const FILMS = ['under-the-sea', 'treasures', 'birthday'];
-const GROUND = { 'under-the-sea': seaFloorHeight, treasures: seaFloorHeight, birthday: () => .25 };
+const FILMS = ['under-the-sea', 'treasures', 'birthday', 'storm'];
+const GROUND = { 'under-the-sea': seaFloorHeight, treasures: seaFloorHeight, birthday: () => .25, storm: () => 0 };
 const build = id => buildScene(factories, factories.findIndex(entry => entry.id === id));
 
 for (const id of FILMS) test(`${id}: no opening cinematic; the film is calm, clear of the ground and plays twice the same`, () => {
