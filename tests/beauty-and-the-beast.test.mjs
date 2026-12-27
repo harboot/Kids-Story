@@ -143,3 +143,47 @@ test('The prince emerges under the spell and walks out with Belle',()=>watchScen
   if(t===26)assert.ok(prince.visible&&!spark.visible);
   if(t===69)assert.ok(prince.position.z>1.8&&find('Belle').position.z>1.8);
 }));
+
+import {stories} from '../story.js';
+import {storyActivities} from '../stories/activities.js';
+import {sceneText} from '../core/story-text.js';
+import {setLanguage} from '../core/i18n.js';
+import {disposeObjectTree} from '../core/scene-loader.js';
+
+test('Library entry loads ten films and one bilingual reading with shared sources',async()=>{
+  const entry=stories[story.id],module=(await entry.loadModule()).default;
+  const factories=module.load().sceneFactories;
+  assert.equal(factories.length,11);
+  assert.deepEqual(factories.map(f=>f.id),entry.scenes.map(s=>s.id));
+  const {scene,loader}=buildScene(factories,10);
+  try{
+    for(const [code,title] of [['en','Beauty and the Beast'],['id','Si Cantik dan Si Buruk Rupa']]){
+      setLanguage(code);
+      const {reading}=sceneText(module,scene);
+      assert.equal(reading.title,title);
+      assert.equal(reading.sections.length,4);
+      assert.ok(reading.facts[0].includes('1740')&&reading.facts[1].includes('1756'));
+      assert.equal(new URL(reading.sources[0].url).hostname,'blogs.lib.umich.edu');
+    }
+  }finally{setLanguage('en');loader.unload();}
+});
+test('Homepage AR opens the pair, waves and changes form both ways',async()=>{
+  const module=(await stories[story.id].loadModule()).default;
+  assert.equal(storyActivities.ar[story.id],'full-story');
+  for(const calm of [false,true]){
+    const model=module.arModels[storyActivities.ar[story.id]]({THREE,reducedMotion:()=>calm});
+    const find=n=>model.object.getObjectByName(n),prince=find('Prince'),halo=find('Spell sparks');
+    const tap=x=>model.tap(new THREE.Raycaster(new THREE.Vector3(x,.46,2),new THREE.Vector3(0,0,-1)));
+    const run=n=>{for(let i=0;i<n;i++)model.update(1/60);};
+    assert.ok(find('AR Belle shadow')&&find('AR Beast shadow')&&!find('Hit area')&&!find('Moonstone castle'));
+    assert.equal(tap(2),false);
+    const arm=find('Belle').getObjectByName('rightShoulder'),start=arm.quaternion.clone();
+    assert.ok(tap(-.262));run(calm?130:60);
+    assert.ok(arm.quaternion.angleTo(start)>.6&&!prince.visible);
+    for(const next of [true,false]){
+      assert.ok(tap(.262));run(40);assert.equal(halo.visible,!calm);
+      run(90);assert.equal(prince.visible,next);assert.ok(!halo.visible);
+    }
+    disposeObjectTree(model.object);
+  }
+});

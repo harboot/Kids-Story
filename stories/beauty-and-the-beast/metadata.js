@@ -1,3 +1,4 @@
+import {completeStoryMetadata} from '../../core/story-reading.js';
 export const scenes=Object.freeze([Object.freeze({
   id:'belles-village',title:"Belle’s Village",
   text:'Belle lived with her father in a cheerful little village. She loved reading and greeting her neighbours at the market. One morning, her father told her he was going on a journey.',
@@ -118,5 +119,5 @@ export const scenes=Object.freeze([Object.freeze({
     "Sunshine poured through the castle windows.",
     "Together they opened the garden to all and lived happily ever after."
   ]
-})]);
+}),completeStoryMetadata]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

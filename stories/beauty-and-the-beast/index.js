@@ -10,4 +10,30 @@ import { createWinterScene } from './winter-scene.js';
 import { createDanceScene } from './dance-scene.js';
 import { createPetalScene } from './petal-scene.js';
 import { createFinaleScene } from './finale-scene.js';
-export default {...metadata,translations:{id},load(){return{sceneFactories:[{id:'belles-village',build:createVillageScene},{id:'lost-in-the-forest',build:createForestScene},{id:'the-forbidden-rose',build:createRoseScene},{id:'belle-meets-the-beast',build:createMeetingScene},{id:'the-enchanted-castle',build:createEnchantedScene},{id:'a-growing-friendship',build:createLibraryScene},{id:'a-day-together',build:createWinterScene},{id:'the-royal-dance',build:createDanceScene},{id:'the-last-petal',build:createPetalScene},{id:'the-broken-spell',build:createFinaleScene}]};}};
+import {createReadingScene} from '../../core/story-reading.js';
+import {reading} from './reading.js';
+import {createBeautyAR} from './ar-adapter.js';
+
+const builders = {
+  'belles-village': createVillageScene,
+  'lost-in-the-forest': createForestScene,
+  'the-forbidden-rose': createRoseScene,
+  'belle-meets-the-beast': createMeetingScene,
+  'the-enchanted-castle': createEnchantedScene,
+  'a-growing-friendship': createLibraryScene,
+  'a-day-together': createWinterScene,
+  'the-royal-dance': createDanceScene,
+  'the-last-petal': createPetalScene,
+  'the-broken-spell': createFinaleScene,
+};
+
+export default {
+  ...metadata,
+  translations: { id },
+  arModels: { 'full-story': createBeautyAR },
+  arText: { character: 'Belle and the Beast', place: 'Place Both' },
+  load() {
+    return { sceneFactories: metadata.scenes.map(({id,kind}) =>
+      kind === 'reading' ? createReadingScene(reading) : {id,build:builders[id]}) };
+  },
+};
