@@ -102,7 +102,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
   function watchCaptions(watch) {
-    const lines = captionSchedule(sceneText(story, active).text, watch.duration);
+    const { text, narration } = sceneText(story, active);
+    const lines = narration?.map(line => ({ at: 0, text: line })) ?? captionSchedule(text, watch.duration);
     return watch.captionTimes ? lines.map((line, i) => ({ ...line, at: watch.captionTimes[i] ?? line.at })) : lines;
   }
   function shadeWatch(value) {

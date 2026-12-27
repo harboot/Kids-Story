@@ -9,11 +9,30 @@ export const metadata = Object.freeze({
       id: 'under-the-sea',
       title: 'Life Under the Sea',
       text: 'Deep in the blue sea lives the Little Mermaid. Every day she plays with the fish, the crabs, the starfish, the octopus and her two big sisters.',
+      narration: [
+        'Deep in the blue sea, there was a coral garden.',
+        'Here lived the Little Mermaid. “Hello!” she waved.',
+        'Every day she played with the little clownfish.',
+        'She said hello to the crab and the starfish.',
+        'Then she went to visit her friend the octopus.',
+        '“Come and play!” Her two big sisters swam in.',
+        'Round and round they twirled, all together.',
+      ], // Watch mode's lines, one per moment (docs/WATCH.md)
     }),
     Object.freeze({
       id: 'treasures',
       title: 'Treasures from Above',
       text: "One day, the Little Mermaid found strange treasures from the world above: a rusty silver spoon, a cracked mirror and an old music box. 'Who made these?' she wondered.",
+      narration: [
+        'One day, the Little Mermaid swam out of an old wreck.',
+        '“What is this?” She picked up a silver spoon.',
+        'She turned it over and over. How curious!',
+        'Nearby lay a cracked mirror. She saw herself in it!',
+        'Next, she opened an old music box.',
+        'Music floated out. She closed her eyes to listen.',
+        '“Who made all these things?” she wondered.',
+        'She looked up, up toward the world of people.',
+      ], // Watch mode's lines, one per moment (docs/WATCH.md)
     }),
     Object.freeze({
       id: 'birthday',
