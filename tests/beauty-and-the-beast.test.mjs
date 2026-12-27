@@ -5,11 +5,11 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose)$/,retap:true});
+checkScaleAndTempo(story,{main:{'belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 test('Belle explores the market, reads, greets her neighbours, and waves to her father in Watch mode',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=n=>scene.scene.getObjectByName(n);
   const belle=find('Belle'),father=find('Belle’s father'),book=find('Book front hinge'),drops=find('Fountain moving droplets');
@@ -80,4 +80,14 @@ test('Father takes a rose before the Beast approaches',()=>watchScene(2,(t,find)
   if(t===0||t===15)assert.equal(flower.position.x,-1.65);
   if(t===26)assert.ok(beast.position.z<-7&&flower.position.x>-1.5);
   if(t===46)assert.ok(beast.position.z>-.5&&flower.position.distanceTo(find('Belle’s father').position)<1.8);
+}));
+
+checkColorMerge(story,'belle-meets-the-beast');
+import {gateGround} from '../stories/beauty-and-the-beast/meeting-scene.js';
+checkCameraClearance(story.id,[{name:'Castle gate',plan:COURT_REPLAY,pose:COURT_POSE,ground:gateGround,reach:15}]);
+test('Belle stays while Father goes home through the garden',()=>watchScene(3,(t,find)=>{
+  const belle=find('Belle'),father=find('Belle’s father'),beast=find('Beast');
+  if(t===0)assert.equal(belle.position.z,.57);
+  if(t===26)assert.ok(belle.position.distanceTo(beast.position)<2.2&&father.position.x<belle.position.x);
+  if(t===69)assert.ok(belle.position.z<-4&&beast.position.z<belle.position.z&&father.position.z>7);
 }));

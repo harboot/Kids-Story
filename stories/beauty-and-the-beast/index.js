@@ -3,4 +3,5 @@ import id from './lang/id.js';
 import { createVillageScene } from './village-scene.js';
 import { createForestScene } from './forest-scene.js';
 import { createRoseScene } from './rose-scene.js';
-export default {...metadata,translations:{id},load(){return{sceneFactories:[{id:'belles-village',build:createVillageScene},{id:'lost-in-the-forest',build:createForestScene},{id:'the-forbidden-rose',build:createRoseScene}]};}};
+import { createMeetingScene } from './meeting-scene.js';
+export default {...metadata,translations:{id},load(){return{sceneFactories:[{id:'belles-village',build:createVillageScene},{id:'lost-in-the-forest',build:createForestScene},{id:'the-forbidden-rose',build:createRoseScene},{id:'belle-meets-the-beast',build:createMeetingScene}]};}};
