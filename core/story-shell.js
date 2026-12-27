@@ -195,7 +195,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       else showARStatus(message);
     },
   });
-  // A reading page may offer coloring (`coloring` in the story definition, a factory per scene
+  // A scene may offer coloring (`coloring` in the story definition, a factory per scene
   // id); the screen and its tools load on the first tap.
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
@@ -209,15 +209,25 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         colorButton.focus({ preventScroll: true });
         if (purpose === 'coloring') openPicker();
       } });
-      if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) coloring.open(id, create);
+      if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) coloring.open(id, create, coloringChoice(active.id));
     } catch (error) {
       console.error(error);
       showARStatus(t('coloring.failed'));
     } finally { colorLoading = false; }
   }
   colorButton.addEventListener('click', openColoring);
+  // A story with a drawing per scene: ‹ and › on the coloring page change the drawing.
+  function coloringChoice(sceneId) {
+    const ids = (story?.scenes ?? []).map(scene => scene.id).filter(id => typeof colorPages[id] === 'function');
+    if (ids.length < 2) return null;
+    let at = ids.indexOf(sceneId);
+    return {
+      label: () => `${storyText(story)?.scenes?.[ids[at]]?.title ?? story.scenes.find(scene => scene.id === ids[at]).title} (${at + 1}/${ids.length})`,
+      turn(step) { at = (at + step + ids.length) % ids.length; return [`${storyId}/${ids[at]}`, colorPages[ids[at]]]; },
+    };
+  }
   function refreshARButton() {
-    colorButton.hidden = !active?.reading || Boolean(drone) || typeof colorPages[active.id] !== 'function';
+    colorButton.hidden = !active || Boolean(drone) || typeof colorPages[active.id] !== 'function';
     arButton.hidden = !active || Boolean(drone)
       || typeof arModels[active.id] !== 'function';
     arStatus.hidden = true;

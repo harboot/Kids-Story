@@ -105,6 +105,11 @@
     <section id="coloring" aria-label="Coloring" data-i18n-label="coloring.title" hidden>
       <button id="coloring-back" class="hud-button" type="button">←</button>
       <p id="coloring-message" role="status" hidden></p>
+      <div id="coloring-models" hidden>
+        <button id="coloring-model-prev" class="hud-button" type="button" aria-label="Previous model" data-i18n-label="ar.previousModel">‹</button>
+        <output id="coloring-model-name" aria-live="polite"></output>
+        <button id="coloring-model-next" class="hud-button" type="button" aria-label="Next model" data-i18n-label="ar.nextModel">›</button>
+      </div>
       <div id="coloring-view" hidden>
         <div id="coloring-stage">
           <canvas id="coloring-paint" width="0" height="0"></canvas>
