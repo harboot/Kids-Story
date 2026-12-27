@@ -10,6 +10,7 @@ import { createPizzaColoring } from './coloring-pizza.js';
 import { createRobotColoring } from './coloring-robot.js';
 import { createRocketColoring } from './coloring-rocket.js';
 import { createTractorColoring } from './coloring-tractor.js';
+import { createBoardColoring } from './coloring-board.js';
 import { createDiggerAR } from './ar-digger.js';
 import { createFarmerAR } from './ar-farmer.js';
 import { createFireTruckAR } from './ar-fire-truck.js';
@@ -43,7 +44,7 @@ export default {
   coloring: { firefighter: createFireTruckColoring, doctor: createTeddyColoring, police: createPoliceCarColoring,
     pilot: createPlaneColoring, builder: createDiggerColoring,
     'it-engineer': createRobotColoring, chef: createPizzaColoring,
-    farmer: createTractorColoring, astronaut: createRocketColoring },
+    farmer: createTractorColoring, teacher: createBoardColoring, astronaut: createRocketColoring },
   arText: {
     firefighter: { character: 'the fire truck', place: 'Place Fire Truck' },
     doctor: { character: 'the friendly syringe', place: 'Place Syringe' },
