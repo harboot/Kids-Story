@@ -15,8 +15,8 @@ const CAST = {
   walker: { name:'Village walker',height:1.69,preset:'normal',skin:'#c99570',hair:'short',hairColor:'#684b37',coat:'#648a89',trousers:'#6f6056',face:'round' },
 };
 
-export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costume='village'}={}){
-  const spec=CAST[id], object=addGroup(THREE,scene,spec.name,home.x,0,home.z,home.yaw??0);
+export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costume='village',spec=CAST[id]}={}){
+  const object=addGroup(THREE,scene,spec.name,home.x,0,home.z,home.yaw??0);
   const rig=createHumanoidCharacter({version:1,id,body:{height:spec.height,preset:spec.preset,headSize:1.2,handPose:'relaxed'},
     skin:{color:spec.skin},face:{preset:spec.face,expression:'smile',eyeSize:1.10,eyeColor:'#594537',facialHair:spec.beard??'none',facialHairColor:spec.hairColor},
     hair:{style:spec.hair,color:spec.hairColor},clothing:{top:{style:'long_sleeve_shirt',color:spec.coat},bottom:{style:'trousers',color:spec.trousers},footwear:{style:'boots',color:'#684b3c'}}});
@@ -58,7 +58,7 @@ export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costum
     mesh(new THREE.CylinderGeometry(.205,.205,.035,14),gold,0,.217,0,1,1,1,head);
     mesh(box,brown,-.23,-.09,.025,.20,.28,.14,hips).rotation.z=.08;
     mesh(box,brown,0,.025,.18,.06,.48,.04,chest).rotation.z=-.52;
-  }else{
+  }else if(costume==='village'){
     if(id==='baker'||id==='florist'){
       mesh(box,cream,0,-.04,.145,.29,.34,.035,chest);
       mesh(box,cream,0,-.15,.14,.35,.38,.05,hips);

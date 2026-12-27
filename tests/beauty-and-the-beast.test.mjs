@@ -5,11 +5,11 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 test('Belle explores the market, reads, greets her neighbours, and waves to her father in Watch mode',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=n=>scene.scene.getObjectByName(n);
   const belle=find('Belle'),father=find('Belle’s father'),book=find('Book front hinge'),drops=find('Fountain moving droplets');
@@ -56,3 +56,28 @@ test('Father tries a side road, follows the lights and reaches the castle',()=>{
   assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));
   loader.unload();
 });
+
+import {COURT_POSE,COURT_REPLAY} from '../stories/beauty-and-the-beast/court.js';
+checkColorMerge(story,'the-forbidden-rose');
+checkCameraClearance(story.id,[{name:'Rose garden',plan:COURT_REPLAY,pose:COURT_POSE,ground:forestGround,reach:15}]);
+function watchScene(index,inspect){
+  const {scene,loader}=buildScene(story.load().sceneFactories,index);
+  const find=n=>scene.scene.getObjectByName(n);
+  const stats=measureScene(scene.scene);
+  assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));
+  for(let i=0;i<2;i++){
+    scene.watch.start();
+    for(let frame=1;frame<=69*60;frame++){
+      scene.watch.update(1/60);scene.update(1/60);
+      if(frame%60===0)inspect(frame/60,find);
+    }
+    scene.reset();inspect(0,find);
+  }
+  loader.unload();
+}
+test('Father takes a rose before the Beast approaches',()=>watchScene(2,(t,find)=>{
+  const flower=find('Gift rose'),beast=find('Beast');
+  if(t===0||t===15)assert.equal(flower.position.x,-1.65);
+  if(t===26)assert.ok(beast.position.z<-7&&flower.position.x>-1.5);
+  if(t===46)assert.ok(beast.position.z>-.5&&flower.position.distanceTo(find('Belle’s father').position)<1.8);
+}));

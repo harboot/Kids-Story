@@ -24,5 +24,17 @@ export default {
     "Di balik kunang-kunang tampak kastil bermenara perak.",
     "“Permisi! Bolehkah aku bermalam di sini?”"
   ]
+  },'the-forbidden-rose':{
+  "title": "Mawar Terlarang",
+  "text": "Setelah bermalam di kastil, Ayah memetik mawar untuk Belle. Si Buruk Rupa memergokinya dan meminta Ayah kembali setelah berpamitan di rumah.",
+  "narration": [
+    "Pagi itu, Ayah melangkah ke taman.",
+    "Sekuntum mawar merah mengingatkannya pada Belle.",
+    "“Hadiah untuk putriku,” katanya sambil memetik mawar.",
+    "Terdengar langkah berat di belakangnya.",
+    "“Mengapa kau mengambil mawarku tanpa izin?” tanya si Buruk Rupa.",
+    "“Maafkan aku. Aku hanya ingin membuat Belle tersenyum.”",
+    "“Pulanglah untuk berpamitan. Lalu kembalilah dan tinggallah di sini.”"
+  ]
 }},
 };

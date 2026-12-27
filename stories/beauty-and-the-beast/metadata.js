@@ -22,5 +22,17 @@ export const scenes=Object.freeze([Object.freeze({
     "Beyond the fireflies stood a castle with silver towers.",
     "“Hello! May I rest here tonight?”"
   ]
+}),Object.freeze({id:'the-forbidden-rose',
+  "title": "The Forbidden Rose",
+  "text": "After a quiet night at the castle, Father picked a rose for Belle. The Beast caught him and asked him to return after saying goodbye at home.",
+  "narration": [
+    "In the morning, Father stepped into a garden.",
+    "One red rose reminded him of Belle.",
+    "“A gift for my daughter,” he said, picking it.",
+    "Heavy footsteps sounded behind him.",
+    "“Why take my rose without asking?” said the Beast.",
+    "“I’m sorry. I only wanted to make Belle smile.”",
+    "“Go home and say goodbye. Then come back and stay.”"
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});
