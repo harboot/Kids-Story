@@ -58,5 +58,17 @@ export const scenes=Object.freeze([Object.freeze({
     "It unfolded, petal by petal. Belle laughed.",
     "“There’s more to see,” the Beast said with a bow."
   ]
+}),Object.freeze({id:'a-growing-friendship',
+  "title": "A Growing Friendship",
+  "text": "The Beast showed Belle his library. When she read aloud, he made up a funny ending. By sunset they had planned another story hour.",
+  "narration": [
+    "“I have something to show you,” said the Beast.",
+    "Shelves of books rose almost to the ceiling.",
+    "Belle spun a globe. “Where shall we go?”",
+    "“To an island!” The Beast opened a great atlas.",
+    "Belle read about a sailor who lost his hat.",
+    "“A whale wore it home!” They both laughed.",
+    "“Another story tomorrow?” asked Belle. “Please!”"
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

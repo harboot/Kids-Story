@@ -60,5 +60,17 @@ export default {
     "Kelopak bunga itu terbuka satu per satu. Belle tertawa.",
     "“Masih ada lagi,” kata si Buruk Rupa sambil membungkuk."
   ]
+  },'a-growing-friendship':{
+  "title": "Persahabatan yang Tumbuh",
+  "text": "Si Buruk Rupa mengajak Belle ke perpustakaan. Saat Belle membaca, ia mengarang akhir cerita yang lucu. Sore itu mereka sepakat untuk membaca bersama lagi.",
+  "narration": [
+    "“Ada yang ingin kutunjukkan,” kata si Buruk Rupa.",
+    "Rak buku menjulang hampir setinggi langit-langit.",
+    "Belle memutar globe. “Kita pergi ke mana?”",
+    "“Ke sebuah pulau!” Si Buruk Rupa membuka atlas besar.",
+    "Belle membaca kisah pelaut yang kehilangan topinya.",
+    "“Paus memakainya pulang!” Mereka tertawa bersama.",
+    "“Besok kita baca lagi?” tanya Belle. “Tentu!”"
+  ]
 }},
 };
