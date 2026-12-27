@@ -9,9 +9,9 @@ export const FOREST_PATH=[[-8,-80],[-4,-35],[-2,-16],[-.8,-7],[0,0],[1.8,6],[5,1
 export const forestGround=(x,z)=>Math.hypot(x,z)<13?0:Math.max(0,.32*Math.sin(x*.13)*Math.cos(z*.12));
 // A forest ring well outside the free camera orbit, with low plants and rocks near the path.
 // Batched per geometry: individual colors and scales, only a handful of draw calls.
-export function createSnowForest(THREE,scene,kit,{dense=false}={}){
+export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=()=>false}={}){
   const {round,facet,matte,mesh}=kit,root=addGroup(THREE,scene,'Snow White woodland');
-  createDome(THREE,scene,{above:0x82b5ca,horizon:0xd8e5c9,below:0x9bb9a0});
+  createDome(THREE,scene,dusk?{above:0x647da8,horizon:0xefb894,below:0x9b9eac}:{above:0x82b5ca,horizon:0xd8e5c9,below:0x9bb9a0});
   const greens=[0x76965a,0x719155,0x829d5e,0x8ca76c],earth=[0xc5a27b,0xc7aa80,0xb99a75,0xd0b68c];
   root.add(createPatternGround(THREE,{size:220,segments:150,name:'Woodland ground',height:forestGround,tint(x,z,h){
     const distance=distanceToPath(FOREST_PATH,x,z),isPath=distance<1.55+.28*Math.sin(z*.25);
@@ -48,22 +48,23 @@ export function createSnowForest(THREE,scene,kit,{dense=false}={}){
     tree(x,z,6.3+(i%7)*.72,i);
   }
   for(let i=0;i<22;i++){const a=i*TAU/22,r=71+i%3*8;put('Distant wooded hills',round,[0x8bb1a3,0x7ba79a,0x98b7a4][i%3],Math.cos(a)*r,2,Math.sin(a)*r,15+(i%4)*2,8+(i%6)*1.3,13+(i%3)*3);}
-  for(let i=0;i<9;i++){const a=i*TAU/9;for(let j=0;j<4;j++)put('Clouds',round,0xf3efe0,Math.cos(a)*53+(j-1.5)*2.0,20+i%3*3+Math.sin(j)*.6,Math.sin(a)*53,2.8,1.1,1.65);}
+  for(let i=0;i<9;i++){const a=i*TAU/9;for(let j=0;j<4;j++)put('Clouds',round,dusk?0xd8b8b1:0xf3efe0,Math.cos(a)*53+(j-1.5)*2.0,20+i%3*3+Math.sin(j)*.6,Math.sin(a)*53,2.8,1.1,1.65);}
   // Ferns, grass, wildflowers and mushrooms cluster in the foreground but leave the trail clear.
   const blossom=[0xf3d477,0xe8b0c6,0xf4eee0,0x95acd9];
   for(let i=0;i<280;i++){
     const a=i*2.399963,r=2.4+(i*7%100)*.13,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(distanceToPath(FOREST_PATH,x,z)<1.75||Math.hypot(x+1.3,z+.65)<1.5||Math.hypot(x-1.25,z-1.6)<1.35)continue;
+    if(clear(x,z)||distanceToPath(FOREST_PATH,x,z)<1.75||Math.hypot(x+1.3,z+.65)<1.5||Math.hypot(x-1.25,z-1.6)<1.35)continue;
     const y=forestGround(x,z),k=.65+hash2(x,z)*.55;
     for(let j=0;j<3;j++){const b=j*2.4+i;put('Forest grass',grass,leaf[(i+j)%leaf.length],x+.18*Math.cos(b),y+.18*k,z+.18*Math.sin(b),.055*k,.38*k,.065*k,.18*Math.sin(b),b,.23*Math.cos(b));}
     if(i%3===0)for(let j=0;j<5;j++){const b=j*TAU/5+i;put('Fern fronds',round,leaf[(j+2)%leaf.length],x+.25*k*Math.sin(b),y+.17*k,z+.25*k*Math.cos(b),.09*k,.055*k,.37*k,.25,b,0);}
     if(i%5===0){const c=blossom[i%4];put('Wildflower stems',branch,0x58844b,x,y+.18,z,.025,.36,.025);for(let j=0;j<5;j++){const b=j*TAU/5;put('Woodland petals',round,c,x+.065*Math.cos(b),y+.36,z+.065*Math.sin(b),.052,.033,.052);}put('Flower centers',facet,0xe8b44f,x,y+.39,z,.042,.035,.042);}
     if(i%12===0&&r>4){put('Mushroom stems',branch,0xe8d5b5,x,y+.12,z,.075,.24,.075);put('Mushroom caps',round,i%24?0xc36e50:0xe4c38b,x,y+.26,z,.18,.095,.18);}
   }
-  for(let i=0;i<26;i++){const a=i*2.4,r=4.0+i%5*1.1,x=Math.sin(a)*r,z=Math.cos(a)*r;if(distanceToPath(FOREST_PATH,x,z)<1.8)continue;
+  for(let i=0;i<26;i++){const a=i*2.4,r=4.0+i%5*1.1,x=Math.sin(a)*r,z=Math.cos(a)*r;if(clear(x,z)||distanceToPath(FOREST_PATH,x,z)<1.8)continue;
     put('Mossy woodland stones',facet,i%3?0x9faaa0:0x788f75,x,.13,z,.28+i%3*.10,.25+i%2*.10,.35,0,a,0);
   }
   for(const [x,z,s] of [[-4.4,-3.4,1],[4.5,-3.0,1.1],[-5.7,4.0,.85],[5.8,5,.95]]){
+    if(clear(x,z))continue;
     for(let i=0;i<5;i++)put('Woodland shrubs',round,leaf[i%5],x+Math.cos(i*2.4)*.5*s,.43*s,z+Math.sin(i*2.4)*.5*s,.59*s,.49*s,.60*s);
   }
   if(dense)for(let i=0;i<16;i++){const a=i*TAU/16;tree(Math.cos(a)*13.6,Math.sin(a)*13.6,7.2+i%4,i);}

@@ -14,5 +14,9 @@ export default {
       title: 'Sang Pemburu',
       text: 'Ratu yang iri menyuruh seorang pemburu membawa Putri Salju jauh ke dalam hutan. Namun ia merasa kasihan dan meminta sang putri pergi menyelamatkan diri. Putri Salju berterima kasih lalu menyusuri jalan setapak.',
     },
+    'little-cottage': {
+      title: 'Pondok Kecil',
+      text: 'Menjelang malam, Putri Salju berjalan di hutan dan menemukan sebuah pondok kecil. Di dalamnya ada tujuh kursi kecil dan tujuh tempat tidur. Ia merapikan ruangan lalu beristirahat, bersyukur telah menemukan tempat berlindung.',
+    },
   },
 };
