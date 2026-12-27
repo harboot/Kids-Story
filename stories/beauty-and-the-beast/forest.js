@@ -8,9 +8,10 @@ export function forestGround(x,z){
   if(Math.abs(x)<9&&z<-11&&z>-20)return 10;
   return Math.hypot(x,z)>13?8:0;
 }
-export function woodland(THREE,scene,{mesh,box,matte,facet,round}){
+export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false){
   scene.add(createPatternGround(THREE,{size:224,segments:144,tint(x,z,h){
     const road=Math.abs(x-1.45*Math.sin(z*.52))<1.6||Math.abs(z+1)<1.15;
+    if(snow)return (road?[0xc8d9e2,0xc0d4e1]:[0xeeeefc,0xfafaff])[+(h>.5)];
     return (road?[0xb09679,0xc2a687]:[0x496e62,0x587d68])[+(h>.5)];
   }}));
   const rows=[[],[],[],[]];
@@ -39,9 +40,9 @@ export function woodland(THREE,scene,{mesh,box,matte,facet,round}){
     scene.add(group);
   }
   batch(0,'Pine trunks',box,[0x584454,0x654951]);
-  batch(1,'Forest canopy',new THREE.ConeGeometry(1,1,8),[0x214657,0x305865,0x3c706d,0x2d5655]);
+  batch(1,'Forest canopy',new THREE.ConeGeometry(1,1,8),[0x214657,0x305865,snow?0xd8e5ec:0x3c706d,0x2d5655]);
   batch(2,'Violet peaks',round,[0x605c80,0x747699]);
-  batch(3,'Heather and moss',facet,[0x6c9151,0x849762,0xbe839a,0x486d53]);
+  batch(3,'Heather and moss',facet,snow?[0xe7edf7,0xb8cfdf]:[0x6c9151,0x849762,0xbe839a,0x486d53]);
 }
 export function forest(THREE,scene,kit,sound){
   woodland(THREE,scene,kit);
